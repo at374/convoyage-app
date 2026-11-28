@@ -3502,6 +3502,12 @@ const REMI185_MEHUN=[
  'Brinay','Cerbois','Chéry','Lazenay','Limeux','Lury-sur-Arnon','Méreau','Poisieux',
  'Preuilly','Quincy','Sainte-Thorette'
 ];
+const REMI18_LOCAL_SERVICES=[
+ ['18-318',[4],'Graçay','Maison France Services, mairie, marché (place du Gapion) ou Carrefour Contact','09:05','11:00',REMI185_VIERZON],
+ ['18-317',[6],'Vierzon','Hôpital, Forum République, Leclerc (Decour) ou Super U (Orée de Sologne)','09:25','11:25',REMI185_VIERZON],
+ ['18-316',[3],'Mehun-sur-Yèvre','Maison de santé, place du 14 Juillet, marché ou Intermarché','09:20','11:30',REMI185_MEHUN],
+ ['18-315',[6],'Vierzon','Hôpital, Forum République, Leclerc (Decour) ou Super U (Orée de Sologne)','09:20','11:30',REMI185_MEHUN]
+];
 const REMI185_CORRIDOR=['Vierzon','Vignoux-sur-Barangeon','Allouis','Mehun-sur-Yèvre','Berry-Bouy','Saint-Doulchard','Bourges'];
 function remi185FeederReference(task,a,b){
  const day=parisDayParts(task.latestArrival||task.earliestDeparture)?.day;
@@ -3518,10 +3524,12 @@ function remi185FeederReference(task,a,b){
  const town=outbound||inbound,other=outbound?end:start;
  if(town===other)return null;
  const west=REMI185_VIERZON.includes(town);
+ if(west&&date.getUTCDay()===6)return null;
  const access=west?'Vierzon Gare SNCF (quai C)':'Mehun-sur-Yèvre, arrêt 14 Juillet, ou Bourges Gare Routière';
- const times=west&&other!=='Vierzon'?(outbound?' Correspondance car signalée à 7 h 30 au départ de Vierzon.':' Correspondance navette signalée à l’arrivée du car à 18 h 06 à Vierzon.'):(!outbound&&start==='Vierzon'?' Correspondance navette signalée à 18 h 40 à Mehun-sur-Yèvre, arrêt 14 Juillet.':'');
+ const times=west&&other!=='Vierzon'?(outbound?' Correspondance car signalée à 7 h 30 au départ de Vierzon.':' Le car arrive à 18 h 06 à Vierzon, départ de la navette à 18 h 20.'):(!outbound&&start==='Vierzon'?' Correspondance navette signalée à 18 h 40 à Mehun-sur-Yèvre, arrêt 14 Juillet.':'');
  return {
   name:'Rémi+ ligne 185 · '+(outbound?town+' → '+other:other+' → '+town),
+  ...(west?{timetable:[outbound?'07:30':'18:20'],timetableLabel:outbound?'Arrivée à la gare de Vierzon':'Départ de la navette à la gare de Vierzon'}:{}),
   status:'Navette sur réservation · correspondance à confirmer',
   phone:'0 806 70 33 33',
   note:'Point de correspondance indiqué : '+access+'.'+times+' Appeler avant 17 h le '+remiBookingDeadline(date)+'. Rémi confirme le point de prise en charge et le car compatible.',
@@ -3820,22 +3828,23 @@ const REMI36_LOCAL_SERVICES=[
  [65,[1],"Levroux","Marché (centre)","08:45","11:45"],
  [65,[1,4],"Levroux","Centre hospitalier, Super U, Boischaut Champagne ou mairie","08:45","11:30"]
 ];
-function remi36LocalReferences(task,a,b){
+function remiLocalReferences(task,a,b){
  const day=parisDayParts(task.latestArrival||task.earliestDeparture)?.day;
  if(!day||day<'2026-09-01'||day>'2027-08-31'||REMI_ROAD_HOLIDAYS.has(day))return [];
  const date=new Date(day+'T12:00:00Z'),weekday=date.getUTCDay();
  const start=remiTownText(task.fromCity||task.from?.city||task.from?.town||a);
  const end=remiTownText(task.toCity||task.to?.city||task.to?.town||b);
  const matches=[];
- for(const [id,days,city,stop,arrive,back,localFlyer] of REMI36_LOCAL_SERVICES){
+ for(const [id,days,city,stop,arrive,back,localFlyer] of [...REMI36_LOCAL_SERVICES,...REMI18_LOCAL_SERVICES]){
   if(!days.includes(weekday))continue;
   const outbound=end.includes(remiTownText(city));
   if(outbound===start.includes(remiTownText(city)))continue;
+  const cher=typeof id==='string';
   const ids=[id].flat();
   const groups=[...REMI433_FEEDERS,REMI_V_FEEDER,...REMI_F_I_FEEDERS,...REMI_ABQS_FEEDERS]
    .filter(group=>ids.some(number=>group.flyer.includes('/36-'+number+'.pdf')));
-  const towns=groups.flatMap(group=>group.towns);
-  const flyer=localFlyer?'https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/36-'+localFlyer+'.pdf':groups[0].flyer;
+  const towns=cher?localFlyer:groups.flatMap(group=>group.towns);
+  const flyer=cher?'https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/'+id+'.pdf':localFlyer?'https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/36-'+localFlyer+'.pdf':groups[0].flyer;
   const town=towns.find(name=>(outbound?start:end).includes(remiTownText(name)));
   if(!town)continue;
   const direction=outbound?town+' → '+city:city+' → '+town;
@@ -3894,7 +3903,7 @@ function tadFor(task){
  if(remi800)base.push(remi800);
  const remi800Local=remi800LocalReference(task||{},a,b);
  if(remi800Local)base.push(remi800Local);
- base.push(...remi36LocalReferences(task||{},a,b));
+ base.push(...remiLocalReferences(task||{},a,b));
  const remiChateauroux=remiChateaurouxFeederReference(task||{},a,b);
  if(remiChateauroux)base.push(remiChateauroux);
  const pipa=/pipa|parc industriel de la plaine de l.?ain|saint[- ]?vulbas/i.test(a+' '+b);
