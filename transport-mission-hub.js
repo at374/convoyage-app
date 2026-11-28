@@ -1146,9 +1146,11 @@ const LOCAL_GTFS_NETWORKS=[
  ['tac','TAC Annemasse','tac-annemasse.zip',[46.1,5.98,46.27,6.42]],
  // 28/11/2026 : TPG n'avait aucun flux horaires câblé (seul transport.opendata.ch en direct), d'où le
  // bouton « Tous les horaires » toujours indisponible pour les trajets suisses/transfrontaliers. Flux
- // extrait de l'horaire officiel suisse, agence TPG seule (scripts/build_regional_gtfs.py, entrée
- // 'tpg-geneve'). Emprise Genève + communes françaises limitrophes (Archamps, Annemasse, Saint-Julien…).
- ['tpg_geneve','TPG Genève','tpg-geneve.zip',[46.05,5.90,46.35,6.30]],
+ // extrait de l'horaire officiel suisse, agence TPG (scripts/build_regional_gtfs.py, entrée 'tpg-geneve').
+ // 29/11/2026 : même flux élargi à l'agence Alpbus Fournier (ligne 272 Annecy↔Genève, commercialisée
+ // « en partenariat avec tpg ») — bounds étendues au sud jusqu'à Annecy pour couvrir tout son tracé.
+ // Emprise Genève + communes françaises limitrophes (Archamps, Annemasse, Saint-Julien…) + Annecy.
+ ['tpg_geneve','TPG Genève + Alpbus Fournier (272)','tpg-geneve.zip',[45.85,5.90,46.35,6.30]],
  ['synchro','Synchro Chambéry','synchro-chambery.zip',[45.494,5.814,45.779,6.196]],
  ['tcl','TCL Lyon','tcl-lyon.zip',[45.55,4.6,46.02,5.1]],
  ['cars_isere','Cars Région Isère','cars-region-isere.zip',[44.534,4.728,45.913,6.308]],

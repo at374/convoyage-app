@@ -332,12 +332,17 @@ FILTERED_MIRROR = [
     # horaires » possible). Horaire officiel suisse (opentransportdata.swiss, tout le pays) filtré à la
     # seule agence TPG via 'pattern' (comme les extraits de l'agrégat Oùra) : 'resolve' retrouve l'adresse
     # réelle du jour (le nom de fichier change à chaque publication), 'url' n'est qu'un repli/référence.
+    # 29/11/2026 (Laurent : ligne 272 Alpbus Fournier Annecy↔Genève absente malgré sa présence dans l'horaire
+    # suisse) : l'agence GTFS de cette ligne transfrontalière est « Alpbus Fournier » (commercialisée « en
+    # partenariat avec tpg », cf. docs/sources-tarifs/tpg-272-alpbus.txt), pas « TPG » elle-même — ajoutée au
+    # pattern pour qu'elle soit extraite avec le reste du réseau genevois (même flux source, même 'resolve').
     # Emprise Genève + communes françaises limitrophes desservies par TPG (Archamps, Annemasse, Saint-Julien,
-    # Versoix…) — documentaire ici (extract() ne filtre que par agence) ; sert à LOCAL_GTFS_NETWORKS côté app.
-    {'id': 'tpg-geneve', 'network': 'TPG (Genève, zone 10 et lignes transfrontalières)',
+    # Versoix…) et, pour la 272, jusqu'à Annecy — documentaire ici (extract() ne filtre que par agence) ;
+    # sert à LOCAL_GTFS_NETWORKS côté app.
+    {'id': 'tpg-geneve', 'network': 'TPG (Genève, zone 10 et lignes transfrontalières) + Alpbus Fournier (ligne 272 Annecy↔Genève)',
      'url': 'https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020',
-     'resolve': mobilitydata_swiss_gtfs_url, 'pattern': r'\btpg\b|transports publics genevois',
-     'bounds': [46.05, 5.90, 46.35, 6.30], 'download_limit': 1_500_000_000},
+     'resolve': mobilitydata_swiss_gtfs_url, 'pattern': r'\btpg\b|transports publics genevois|alpbus',
+     'bounds': [45.85, 5.90, 46.35, 6.30], 'download_limit': 1_500_000_000},
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [
