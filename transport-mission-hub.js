@@ -3542,7 +3542,17 @@ const REMI18_GUERCHE_LOCAL_TOWNS=["Marseilles-lès-Aubigny","Menetou-Couture","J
 const REMI18_SANCERGUES_TOWNS=["Herry","Groises","Lugny-Champagne","Saint-Martin-des-Champs","Sancergues","Charentonnay","Sévry","Argenvières","Jussy-le-Chaudrier","Couy","Saint-Léger-le-Petit","Précy","Garigny","Beffes"];
 const REMI18_BAUGY_TOWNS=["Étréchy","Chaumoux-Marcilly","Gron","Villabon","Nohant-en-Goût","Villequiers","Farges-en-Septaine","Osmoy","Baugy","Savigny-en-Septaine","Soye-en-Septaine","Avord","Crosses","Jussy-Champagne","Vornay"];
 const REMI18_SANCERROIS_TOWNS=["Sancerre","Saint-Satur","Bannay","Boulleret","Savigny-en-Sancerre","Sury-en-Vaux","Verdigny","Bué","Crézancy-en-Sancerre","Veaugues","Vinon","Ménétréol-sous-Sancerre","Thauvenay","Saint-Bouize","Couargues","Sens-Beaujeu","Subligny","Menetou-Râtel","Santranges","Belleville-sur-Loire","Concressault","Barlieu","Sury-près-Léré","Léré","Dampierre-en-Crot","Vailly-sur-Sauldre","Sury-ès-Bois","Assigny","Villegenon","Thou","Sainte-Gemme-en-Sancerrois","Jars","Le Noyer","Gardefort","Feux","Jalognes"];
+const REMI18_AUBIGNY_TOWNS=["Aubigny-sur-Nère","Oizon","Ennordres","Ménétréol-sur-Sauldre","Sainte-Montaine","Argent-sur-Sauldre","Blancafort","Clémont","Brinon-sur-Sauldre","Ivoy-le-Pré","La Chapelle-d’Angillon","Presly","Nançay","Méry-ès-Bois"];
+const REMI18_ANGILLON_TOWNS=["Ennordres","Ménétréol-sur-Sauldre","Ivoy-le-Pré","La Chapelle-d’Angillon","Presly","Nançay","Méry-ès-Bois"];
+const REMI18_PAYS_FORT_TOWNS=["Concressault","Barlieu","Dampierre-en-Crot","Vailly-sur-Sauldre","Villegenon"];
 const REMI18_LOCAL_SERVICES=[
+ ["18-300",[2],"Aubigny-sur-Nère","France Services, marché, Intermarché ou Carrefour Market","09:30","11:30",REMI18_AUBIGNY_TOWNS,null],
+ ["18-300",[4],"Aubigny-sur-Nère","France Services, marché, Intermarché ou Carrefour Market","14:00","16:00",REMI18_AUBIGNY_TOWNS,null],
+ ["18-300",[6],"Aubigny-sur-Nère","France Services, marché, Intermarché ou Carrefour Market","09:45","11:30",REMI18_AUBIGNY_TOWNS,null],
+ ["18-351",[1,2,3,4,5],"Aubigny-sur-Nère","Parking du Pré qui Danse",["06:55","10:15"],["16:45","18:45"],REMI18_AUBIGNY_TOWNS,"Ligne 100"],
+ ["18-352",[1,2,3,4,5],"La Chapelle-d'Angillon","Alain Fournier","07:10","18:30",REMI18_ANGILLON_TOWNS,"Ligne 100"],
+ ["18-371",[1,2,3,4,5],"Aubigny-sur-Nère","Parking du Pré qui Danse","06:55","18:45",REMI18_PAYS_FORT_TOWNS,"Ligne 100"],
+ ["18-326",[6],"Aubigny-sur-Nère","Marché, centre-ville, Intermarché ou Carrefour Market","09:45","11:30",REMI18_PAYS_FORT_TOWNS,null],
  ["18-326",[2],"Aubigny-sur-Nère","France Travail, Intermarché, Carrefour Market ou marché","09:30","11:45",REMI18_SANCERROIS_TOWNS,null],
  ["18-375",[1,2,3,4,5],"Cosne-Cours-sur-Loire","Gare SNCF · matin",["06:30","07:25"],["17:30","19:00"],REMI18_SANCERROIS_TOWNS,"Train"],
  ["18-375",[1,2,3,4,5,6],"Cosne-Cours-sur-Loire","Gare SNCF, centre-ville ou Monte Cassino · après-midi","14:40","19:00",REMI18_SANCERROIS_TOWNS,"Train"],
