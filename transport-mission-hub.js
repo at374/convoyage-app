@@ -3797,6 +3797,12 @@ const REMI_ABQS_FEEDERS=[
 ];
 // Dessertes locales publiées dans les fiches Rémi+ des secteurs A, B, I, Q et 433.
 const REMI36_LOCAL_SERVICES=[
+ [[53,54],[3],"Vatan","Marché, Champagne Boischauts ou Carrefour Market","09:30","11:45","06"],
+ [[53,54],[6],"Issoudun","Centre hospitalier La Tour Blanche, Leclerc ou arrêt Jardin","14:30","17:15","07"],
+ [55,[3],"La Châtre","Centre hospitalier, marché, Super U, Mission locale ou La Châtre Sainte-Sévère","14:00","16:30","08"],
+ [55,[6],"La Châtre","Centre hospitalier, marché ou Super U","09:00","11:45","08"],
+ [66,[2],"Valençay","Pôle de santé, hôpital, Champ de Foire, Écueillé Valençay ou Intermarché","09:30","11:30","03"],
+ [66,[3],"Écueillé","Maison de santé ou marché (arrêt Mairie)","09:30","11:30","04"],
  [59,[2],"Argenton-sur-Creuse","Avenue Rollinat, marché, maison de santé, Clos Saint-Joseph, Mission locale ou Vallée de la Creuse","14:00","16:45"],
  [59,[6],"Argenton-sur-Creuse","Avenue Rollinat, marché ou Carrefour Market","09:00","12:00"],
  [60,[3],"Le Blanc","Centre hospitalier, maison de santé, Leclerc ou marché (place André Gasnier)","09:30","11:45"],
@@ -3821,11 +3827,15 @@ function remi36LocalReferences(task,a,b){
  const start=remiTownText(task.fromCity||task.from?.city||task.from?.town||a);
  const end=remiTownText(task.toCity||task.to?.city||task.to?.town||b);
  const matches=[];
- for(const [id,days,city,stop,arrive,back] of REMI36_LOCAL_SERVICES){
+ for(const [id,days,city,stop,arrive,back,localFlyer] of REMI36_LOCAL_SERVICES){
   if(!days.includes(weekday))continue;
   const outbound=end.includes(remiTownText(city));
   if(outbound===start.includes(remiTownText(city)))continue;
-  const {towns,flyer}=[...REMI433_FEEDERS,...REMI_F_I_FEEDERS,...REMI_ABQS_FEEDERS].find(g=>g.flyer.includes('/36-'+id+'.pdf'));
+  const ids=[id].flat();
+  const groups=[...REMI433_FEEDERS,REMI_V_FEEDER,...REMI_F_I_FEEDERS,...REMI_ABQS_FEEDERS]
+   .filter(group=>ids.some(number=>group.flyer.includes('/36-'+number+'.pdf')));
+  const towns=groups.flatMap(group=>group.towns);
+  const flyer=localFlyer?'https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/36-'+localFlyer+'.pdf':groups[0].flyer;
   const town=towns.find(name=>(outbound?start:end).includes(remiTownText(name)));
   if(!town)continue;
   const direction=outbound?town+' → '+city:city+' → '+town;
