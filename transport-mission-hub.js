@@ -3533,7 +3533,12 @@ const REMI18_150_TOWNS_2=["Bouzais","Orval","Bruère-Allichamps","Marçais","Sai
 // Communes confirmées dans la recherche Rémi+ par code INSEE.
 const REMI18_LEVET_TOWNS=["Levet","Lapan","Corquoy","Serruelles","Châteauneuf-sur-Cher","Chavannes","Saint-Baudel","Venesmes","Saint-Loup-des-Chaumes","Uzay-le-Venon","Villecelin","Crézançay-sur-Cher","Montlouis","Saint-Symphorien","La Celle-Condé","Chambon","Vallenay","Lignières"];
 const REMI18_DUNOIS_TOWNS=["Bannegon","Le Pondy","Thaumiers","Verneuil","Raymond","Osmery","Saint-Denis-de-Palin","Lantan","Saint-Germain-des-Bois","Dun-sur-Auron","Bussy","Contres","Parnay","Chalivoy-Milon","Cogny"];
+const REMI18_GUERCHE_LOCAL_TOWNS=["Marseilles-lès-Aubigny","Menetou-Couture","Jouet-sur-l'Aubois","Saint-Hilaire-de-Gondilly","Cours-les-Barres","Torteron","Le Chautay","La Guerche-sur-l'Aubois","Cuffy","Germigny-l'Exempt","Apremont-sur-Allier","La Chapelle-Hugon"];
 const REMI18_LOCAL_SERVICES=[
+ ["18-307",[2],"La Guerche-sur-l'Aubois","Maison de santé, place du Général-de-Gaulle, mairie, Bi1 ou Netto","09:30","11:30",REMI18_GUERCHE_LOCAL_TOWNS],
+ ["18-307",[4],"La Guerche-sur-l'Aubois","Maison de santé, place du Général-de-Gaulle, mairie, Bi1 ou Netto","14:00","16:30",REMI18_GUERCHE_LOCAL_TOWNS],
+ ["18-327",[5],"Baugy","Marché (place du Champ de Foire)","09:30","11:30",REMI18_GUERCHE_LOCAL_TOWNS],
+ ["18-328",[1,2,3,4,5],"Nevers","Hôpital, Carrefour (arrêt TANEO) ou gare SNCF","14:00","18:30",[...REMI18_GUERCHE_LOCAL_TOWNS,'Beffes']],
  ["18-324",[1,6],"Nérondes","Maison de Santé Pluridisciplinaire, Hôtel de Ville (Marché), Intermarché","09:30","11:30",["Ourouer-les-Bourdelins","Blet","Mornay-Berry","Chassy","Nérondes","Bengy-sur-Craon","Tendron","Flavigny","Cornusse","Ignol","Croisy","Charly"],null],
  ["18-370",[1,2,3,4,5],"Nérondes","Gare SNCF","07:00","18:55",["Ourouer-les-Bourdelins","Blet","Mornay-Berry","Chassy","Nérondes","Bengy-sur-Craon","Tendron","Flavigny","Cornusse","Ignol","Croisy","Charly"],"Train"],
  ["18-325",[3],"Sancoins","Marché","09:30","11:30",["Ourouer-les-Bourdelins","Blet","Mornay-Berry","Chassy","Nérondes","Bengy-sur-Craon","Tendron","Flavigny","Cornusse","Ignol","Croisy","Charly"],null],
