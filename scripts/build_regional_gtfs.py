@@ -15,30 +15,37 @@ import time, argparse, csv, hashlib, io, json, os, re, sys, tempfile, unicodedat
 
 UA = {'User-Agent': 'ConvoyageUltra-GTFS/1.0'}
 MAX_OUT = 12 * 1024 * 1024
-SWISS_TIMETABLE_DATASET = 'https://data.opentransportdata.swiss/api/3/action/package_show?id=timetable-2026-gtfs2020'
-# 28/11/2026 : opentransportdata.swiss renvoie 403 Forbidden à notre UA applicatif (probable pare-feu
-# anti-bot sur ce portail) — y compris sur l'API JSON, pas seulement sur le téléchargement du zip.
-# On s'identifie ici comme un navigateur courant, uniquement pour ce producteur.
-SWISS_UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
-                          'Chrome/131.0.0.0 Safari/537.36',
-            'Accept': 'application/json, */*;q=0.8',
-            'Accept-Language': 'fr-CH,fr;q=0.9,en;q=0.8'}
-def latest_swiss_gtfs_url():
-    """Horaire officiel suisse (opentransportdata.swiss) : republié sous un nom de fichier daté à chaque
-    mise à jour (ex. ...FP2026_20261201...) — on interroge le catalogue au moment du build plutôt que de
-    figer une adresse qui deviendrait vite un lien mort (même logique que transport-catalogue.js côté app)."""
-    with urllib.request.urlopen(urllib.request.Request(SWISS_TIMETABLE_DATASET, headers=SWISS_UA), timeout=90) as r:
-        payload = json.load(r)
-    if payload.get('success') is not True:
-        raise SystemExit('Catalogue GTFS suisse indisponible')
-    resources = [res for res in payload.get('result', {}).get('resources', [])
-                 if re.search(r'\.zip(?:$|[?#])', res.get('url') or '', re.I)
-                 and str(res.get('url') or '').startswith('https://')
-                 and re.search(r'gtfs', str(res.get('name') or res.get('description') or ''), re.I)]
-    if not resources:
-        raise SystemExit('Aucune archive GTFS trouvée dans le catalogue suisse')
-    resources.sort(key=lambda res: str(res.get('name') or ''), reverse=True)
-    return resources[0]['url']
+# 28/11/2026 : opentransportdata.swiss (portail officiel suisse) renvoie 403 Forbidden à toute requête
+# automatisée — y compris avec un User-Agent de navigateur courant, et même depuis un vrai navigateur
+# (pare-feu anti-robot/anti-datacenter, pas une simple vérification d'en-tête). On passe par le miroir
+# MobilityData (mobilitydatabase.org), qui republie ce même flux GTFS officiel suisse sans ce blocage.
+# Authentification : jeton de rafraîchissement (compte gratuit Laurent) stocké dans le secret GitHub
+# MOBILITYDATA_REFRESH_TOKEN, jamais dans le dépôt — voir .github/workflows/build-regional-gtfs.yml.
+MOBILITYDATA_FEED_ID = 'mdb-2898'  # "Switzerland Aggregate 2026" (SKI+) — même jeu de données que timetable-2026-gtfs2020
+def mobilitydata_swiss_gtfs_url():
+    """Dernier horaire officiel suisse (agrégat national), via le miroir MobilityData plutôt que le
+    portail suisse direct (bloqué pour tout client automatisé, cf. commentaire ci-dessus)."""
+    refresh_token = os.environ.get('MOBILITYDATA_REFRESH_TOKEN')
+    if not refresh_token:
+        raise SystemExit('MOBILITYDATA_REFRESH_TOKEN manquant (secret GitHub non configuré ou absent en local)')
+    token_req = urllib.request.Request('https://api.mobilitydatabase.org/v1/tokens',
+        data=json.dumps({'refresh_token': refresh_token}).encode('utf-8'),
+        headers={**UA, 'Content-Type': 'application/json', 'Accept': 'application/json'})
+    with urllib.request.urlopen(token_req, timeout=60) as r:
+        access_token = json.load(r).get('access_token')
+    if not access_token:
+        raise SystemExit('MobilityData : jeton de rafraîchissement refusé (access_token absent de la réponse)')
+    datasets_req = urllib.request.Request(
+        'https://api.mobilitydatabase.org/v1/gtfs_feeds/%s/datasets' % MOBILITYDATA_FEED_ID,
+        headers={**UA, 'Accept': 'application/json', 'Authorization': 'Bearer ' + access_token})
+    with urllib.request.urlopen(datasets_req, timeout=90) as r:
+        datasets = json.load(r)
+    # L'API renvoie l'historique du plus récent au plus ancien ; on garde le premier avec une URL hébergée.
+    datasets = datasets if isinstance(datasets, list) else datasets.get('datasets', [])
+    hosted = next((d.get('hosted_url') for d in datasets if d.get('hosted_url')), None)
+    if not hosted:
+        raise SystemExit('MobilityData : aucune archive hébergée trouvée pour ' + MOBILITYDATA_FEED_ID)
+    return hosted
 # Réseaux extraits de l'agrégat : motifs sur agency_name / agency_id (normalisés sans accents, minuscules).
 EXTRACT = [
     {'id': 'jybus-rumilly', 'network': "J'y bus Rumilly", 'pattern': r"j.?y ?bus|rumilly", 'bounds': [45.80, 5.85, 45.93, 6.05]},
@@ -329,8 +336,8 @@ FILTERED_MIRROR = [
     # Versoix…) — documentaire ici (extract() ne filtre que par agence) ; sert à LOCAL_GTFS_NETWORKS côté app.
     {'id': 'tpg-geneve', 'network': 'TPG (Genève, zone 10 et lignes transfrontalières)',
      'url': 'https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020',
-     'resolve': latest_swiss_gtfs_url, 'pattern': r'\btpg\b|transports publics genevois',
-     'bounds': [46.05, 5.90, 46.35, 6.30], 'download_limit': 1_500_000_000, 'headers': SWISS_UA},
+     'resolve': mobilitydata_swiss_gtfs_url, 'pattern': r'\btpg\b|transports publics genevois',
+     'bounds': [46.05, 5.90, 46.35, 6.30], 'download_limit': 1_500_000_000},
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [

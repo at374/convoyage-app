@@ -30,6 +30,11 @@ jobs:
       - name: Tests hors ligne du script
         run: python3 -I tests/python/test_build_regional_gtfs.py
       - name: Télécharger, extraire et valider
+        env:
+          # 28/11/2026 : opentransportdata.swiss (portail officiel suisse) bloque les requêtes automatisées
+          # (403, même avec un User-Agent de navigateur) — on passe par le miroir MobilityData à la place,
+          # qui republie ce même flux GTFS officiel. Secret créé par Laurent dans les réglages du dépôt.
+          MOBILITYDATA_REFRESH_TOKEN: ${{ secrets.MOBILITYDATA_REFRESH_TOKEN }}
         run: python3 -I scripts/build_regional_gtfs.py --out data/gtfs
       - uses: actions/setup-node@v4
         with:
