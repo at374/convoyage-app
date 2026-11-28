@@ -13,7 +13,7 @@ Généré le 2026-11-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | remi36_800 (semaine) | remi36-800-trousseau.zip | 707 | OK | 2026-11-30 16:47:00 retrouvée (12 départs proposés) |
 | remi36_800 (samedi) | remi36-800-trousseau.zip | 707 | OK | 2026-12-05 06:59:00 retrouvée (5 départs proposés) |
 | remi36_abfiq (dimanche) | remi36-abfiq.zip | 1098 | OK | 2026-11-29 12:10:00 retrouvée (3 départs proposés) |
-| remi36_abfiq (semaine) | remi36-abfiq.zip | 1098 | OK | 2026-11-30 06:20:00 retrouvée (4 départs proposés) |
+| remi36_abfiq (semaine) | remi36-abfiq.zip | 1098 | OK | 2026-11-30 07:20:00 retrouvée (4 départs proposés) |
 | remi36_abfiq (samedi) | remi36-abfiq.zip | 1098 | OK | 2026-12-05 08:30:00 retrouvée (2 départs proposés) |
 | remi18_regular (semaine) | remi18-regular.zip | 919 | OK | 2026-11-30 06:03:00 retrouvée (6 départs proposés) |
 | remi18_regular (samedi) | remi18-regular.zip | 919 | OK | 2026-12-05 09:00:00 retrouvée (3 départs proposés) |
