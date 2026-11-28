@@ -2720,17 +2720,30 @@ function dayScheduleTables(feed){
  }
  return feed.dayScheduleTables;
 }
-// Tous les départs du jour de CETTE ligne entre les DEUX arrêts de CETTE étape — même mécanique que le
-// bouton Y51 historique (sibra-planner.js::datedInterurbanRides), généralisée à tout réseau GTFS câblé.
-// These two stops identify the Star't C service even when a journey provider
-// sends its mode prefix as part of the line name and misattributes the operator.
+// Plusieurs fournisseurs (suisses via transport.opendata.ch/OJP — catégorie « B »/« T »/etc.
+// collée devant le numéro —, mais aussi certains réseaux français comme Star't Thonon) renvoient
+// un nom de ligne préfixé par le code du mode, redondant avec le mode déjà affiché à côté
+// (« Bus B 82 », « Bus B C » au lieu de « Bus 82 », « Bus C »). On retire ce préfixe dès qu'il en
+// reste un identifiant de ligne après lui, pour tout transport (France comme Suisse) — une ligne
+// réellement nommée par une seule lettre (ex. ligne de bus/tram « B » sans numéro ni suite) n'a
+// jamais d'espace derrière et n'est donc jamais touchée.
+const BUS_LINE_PREFIX_RE=/^(b|bus|nfb|nfo|kb|exb)\s+(\S.*)$/i;
+function stripBusLinePrefix(l){
+ if(l.mode!=='Bus'||!l.line)return l;
+ const m=String(l.line).trim().match(BUS_LINE_PREFIX_RE);
+ if(!m)return l;
+ return {...l,line:m[2].trim()};
+}
+// Ces deux arrêts identifient le service Star't C même après le retrait générique ci-dessus
+// (le fournisseur y ajoutait parfois « but » après la lettre de ligne).
 const THONON_C_URL='https://www.star-t.fr/se-deplacer/lignes-et-horaires/ligne-bus-c-0';
 function thononCStops(l){
  return /^(?:thonon les bains )?les arts$/.test(scheduleLabel(l.from))&&
   /^(?:thonon(?: les bains)? )?serres mun(?:icipales)?$/.test(scheduleLabel(l.to));
 }
-function normalizeThononBus(l){
- if(l.mode!=='Bus'||!thononCStops(l)||!/^b c(?: but)?$/.test(scheduleLabel(l.line)))return l;
+function normalizeThononBus(o){
+ const l=stripBusLinePrefix(o);
+ if(l.mode!=='Bus'||!thononCStops(l)||!/^c(?: but)?$/.test(scheduleLabel(l.line)))return l;
  return {...l,line:'C',provider:"Star't Thonon",terminus:'Saint-Disdille Campings'};
 }
 function scheduleSourceForLeg(l,useRaw=true){
@@ -2754,12 +2767,23 @@ function scheduleSourceForLeg(l,useRaw=true){
  const voiron={lat:45.373,lon:5.589};
  const isVoiron31=String(l.line).trim()==='31'&&[fromPoint,toPoint].every(point=>point&&meters(point,voiron)<=5000);
  const provider=scheduleLabel(name);
- const matches=LOCAL_GTFS_NETWORKS.filter(([id,label,,bounds])=>{
-  if([fromPoint,toPoint].some(point=>point&&!nearTransportBounds(point,bounds,200)))return false;
-  const aliases=[scheduleLabel(id),scheduleLabel(label)];
-  return provider&&aliases.some(alias=>alias===provider||(
-   provider.length>=3&&alias.startsWith(provider+' ')));
- });
+ // Le nom d'opérateur réel (agency.txt du GTFS/OTP2, ex. « M Réso - Métropole Grenobloise ») est presque
+ // toujours plus long ou formulé différemment que le libellé interne court (« M Réso Grenoble ») : exiger
+ // que ce libellé commence par le nom d'opérateur complet ne correspond quasiment jamais en pratique, et
+ // désactivait silencieusement le bouton « Tous les horaires » pour des réseaux pourtant câblés (constaté
+ // sur M Réso Grenoble). Le découpage géographique (bounds) identifie déjà le réseau de façon fiable ; le
+ // nom ne sert plus qu'à départager les rares cas où plusieurs réseaux voisins se recouvrent.
+ const boundsMatches=LOCAL_GTFS_NETWORKS.filter(([,,,bounds])=>
+  ![fromPoint,toPoint].some(point=>point&&!nearTransportBounds(point,bounds,200)));
+ let matches=boundsMatches;
+ if(boundsMatches.length>1&&provider){
+  const named=boundsMatches.filter(([id,label])=>{
+   const aliases=[scheduleLabel(id),scheduleLabel(label)];
+   return aliases.some(alias=>alias===provider||provider.includes(alias)||alias.includes(provider)||
+    (provider.length>=3&&alias.startsWith(provider+' ')));
+  });
+  if(named.length)matches=named;
+ }
  const file=isVoiron31?'mreso-voironnais.zip':matches.length===1?matches[0][2]:null;
  const networkUrls=[
   ...(raw?.networkUrls||[]),
