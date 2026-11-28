@@ -2144,12 +2144,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const sourceTitle=document.createElement('summary');sourceTitle.textContent='Réglages, abonnements et autres recherches';
       sourcePanel.appendChild(sourceTitle);
       for(const child of Array.from(panel.childNodes))sourcePanel.appendChild(child);
-      const hero=document.createElement('header');hero.className='cp-transport-hero';
-      const eyebrow=document.createElement('span');eyebrow.className='cp-transport-eyebrow';eyebrow.textContent='CONVOYAGE ULTRA · TRANSPORTS';
-      const title=document.createElement('h2');title.textContent='Tes trajets, au même endroit';
-      const lead=document.createElement('p');lead.textContent='Recherche automatique à partir des adresses de ta mission.';
-      const margin=document.createElement('small');margin.textContent='Arrivée : 5 min minimum avant la prise en charge. Horaires et prix à vérifier avant de partir.';
-      hero.append(eyebrow,title,lead,margin);panel.appendChild(hero);
+      // 28/11/2026 (demande Laurent : retirer ce bandeau de toutes les fiches transport) : le nœud `hero`
+      // reste créé, vide et sans classe (donc sans fond/bordure/marge visibles), uniquement parce que
+      // `hero.insertAdjacentElement`/`hero.after` plus bas s'en servent comme point d'ancrage pour insérer
+      // les onglets et le bouton d'actualisation au même endroit dans la fiche.
+      const hero=document.createElement('header');panel.appendChild(hero);
       const transportDestinations={},legacySources={};
       for(const [key,label,route] of [['Aller','01 · Aller',home+' → '+from],['Jonction','02 · Jonction · Mission suivante',next?to+' → '+nextOrigin:'Aucune prochaine mission prévue'],['Retour','03 · Retour',to+' → '+home]]){
         const section=document.createElement('section');section.className='cp-transport-direction';section.dataset.transportDirection=key;
