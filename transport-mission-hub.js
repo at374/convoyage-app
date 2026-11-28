@@ -4054,6 +4054,18 @@ function nextDepartureAfterMiss(view,now=Date.now()){
    !(j.reasons||[]).some(r=>/horaires incohérents|annulée|hors plage de jour/.test(r)))
   .sort((a,b)=>ms(a.departure)-ms(b.departure)||ms(a.arrival)-ms(b.arrival))[0]||null;
 }
+// 28/11/2026 : extraite de selectJourneyCards pour être réutilisée par les boutons « Rechercher un
+// autre trajet avant/après » (évite de dupliquer la logique d'identification d'une même course).
+function boardingKey(j){
+ const ride=j?.legs?.find(l=>!isFoot(l));
+ if(!ride||!Number.isFinite(ms(ride.departure)))return null;
+ const norm=s=>String(s||'').toLowerCase().trim();
+ const raw=ride.gtfsRaw;
+ if(raw?.tripId)return JSON.stringify([ride.mode,norm(raw.networkId||raw.network||ride.provider),raw.tripId,
+  raw.date||raw.serviceDate||parisDayParts(ride.departure)?.day]);
+ return JSON.stringify([ride.mode,norm(raw?.network||ride.provider),norm(ride.line),
+  norm(ride.from),Math.floor(ms(ride.departure)/60000)]);
+}
 function selectJourneyCards(view,next,limit=6){
  const others=[...(view.picks||[]).map(p=>p.journey),...(view.others||[])].filter(j=>j!==next);
  const quality=j=>j.feasible?0:j.scheduled?1:j.computing?3:2;
@@ -4063,16 +4075,6 @@ function selectJourneyCards(view,next,limit=6){
   .sort((a,b)=>quality(a.journey)-quality(b.journey)||a.missing-b.missing||
    (deadline?gap(a.journey)-gap(b.journey):ms(a.journey.departure)-ms(b.journey.departure))||
    a.journey.durationMinutes-b.journey.durationMinutes);
- const boardingKey=j=>{
-  const ride=j?.legs?.find(l=>!isFoot(l));
-  if(!ride||!Number.isFinite(ms(ride.departure)))return null;
-  const norm=s=>String(s||'').toLowerCase().trim();
-  const raw=ride.gtfsRaw;
-  if(raw?.tripId)return JSON.stringify([ride.mode,norm(raw.networkId||raw.network||ride.provider),raw.tripId,
-   raw.date||raw.serviceDate||parisDayParts(ride.departure)?.day]);
-  return JSON.stringify([ride.mode,norm(raw?.network||ride.provider),norm(ride.line),
-   norm(ride.from),Math.floor(ms(ride.departure)/60000)]);
- };
  const seen=new Set([boardingKey(next)]),selected=[];
  const available=Math.max(0,limit-(next?1:0));
  for(const {journey} of ranked){
@@ -4083,6 +4085,26 @@ function selectJourneyCards(view,next,limit=6){
   selected.push(journey);
  }
  return selected;
+}
+// 28/11/2026 (demande Laurent : boutons « Rechercher un autre trajet avant/après ») : parmi les
+// propositions déjà reçues mais pas affichées dans les 6 cartes de base, cherche celles dont le départ
+// est avant (resp. après) la fenêtre actuellement affichée, les plus proches de cette fenêtre en premier
+// (pour qu'un clic répété agrandisse la fenêtre d'un cran à la fois, sans sauter des horaires).
+function extraJourneysAtEdge(view,next,excludeKeys,direction,boundaryMs,count){
+ if(!(count>0)||!Number.isFinite(boundaryMs))return[];
+ const pool=[...(view.picks||[]).map(p=>p.journey),...(view.others||[])].filter(j=>j!==next);
+ const seen=new Set(excludeKeys);
+ const candidates=pool.filter(journey=>{
+  const dep=ms(journey.departure);
+  if(!Number.isFinite(dep))return false;
+  if(direction==='before'?!(dep<boundaryMs):!(dep>boundaryMs))return false;
+  const key=boardingKey(journey);
+  if(key&&seen.has(key))return false;
+  if(key)seen.add(key);
+  return true;
+ });
+ candidates.sort((a,b)=>direction==='before'?ms(b.departure)-ms(a.departure):ms(a.departure)-ms(b.departure));
+ return candidates.slice(0,count);
 }
 function viewFingerprint(v){
  const schedules=j=>JSON.stringify((j.legs||[]).filter(leg=>!isFoot(leg)).map(({gtfsRaw:r})=>
@@ -4103,9 +4125,9 @@ function render(host,v){
    node.querySelectorAll('.cp-hub-dayline[aria-expanded="true"]'),button=>button.getAttribute('data-ride-key')))]));
  host.textContent='';host.setAttribute('data-transport-hub',VERSION);
  const next=nextDepartureAfterMiss(v);
- const timeline=selectJourneyCards(v,next).map(journey=>({journey,labels:null}))
+ const coreTimeline=selectJourneyCards(v,next).map(journey=>({journey,labels:null}))
   .sort((x,y)=>ms(x.journey.departure)-ms(y.journey.departure)||ms(x.journey.arrival)-ms(y.journey.arrival));
- const count=timeline.length+Number(!!next)+(v.alternatives?.length||0);
+ const count=coreTimeline.length+Number(!!next)+(v.alternatives?.length||0);
  const countText=count+' trajet'+(count>1?'s':'')+(v.done?' affiché'+(count>1?'s':''):' provisoire'+(count>1?'s':''));
  const head=el(doc,'p','cp-hub-progress',count?countText:v.done?
   (v.previousArrival?.length?'Aucun nouveau trajet complet trouvé':Object.keys(v.errors||{}).length?
@@ -4158,6 +4180,32 @@ function render(host,v){
   host.appendChild(group);
  }
 
+ // 28/11/2026 (demande Laurent) : boutons « Rechercher un autre trajet avant/après ». Chaque fiche
+ // (host, un par direction Aller/Jonction/Retour) garde son propre compteur de clics, en dehors des
+ // 6 trajets de base — on recherche, parmi les propositions déjà reçues mais pas affichées, celles dont
+ // le départ est juste avant (resp. après) la fenêtre de base, les plus proches en premier, pour que
+ // chaque clic agrandisse la fenêtre d'un cran sans sauter d'horaire.
+ const moreState=host.__cpMore||(host.__cpMore={before:0,after:0});
+ const coreKeysBase=[boardingKey(next),...coreTimeline.map(it=>boardingKey(it.journey))];
+ const boundaryBefore=coreTimeline.length?ms(coreTimeline[0].journey.departure):NaN;
+ const boundaryAfter=coreTimeline.length?ms(coreTimeline[coreTimeline.length-1].journey.departure):NaN;
+ const beforeExtras=extraJourneysAtEdge(v,next,coreKeysBase,'before',boundaryBefore,moreState.before).map(journey=>({journey,labels:null}));
+ if(beforeExtras.length<moreState.before)moreState.before=beforeExtras.length;
+ const afterExcludeKeys=[...coreKeysBase,...beforeExtras.map(it=>boardingKey(it.journey))];
+ const afterExtras=extraJourneysAtEdge(v,next,afterExcludeKeys,'after',boundaryAfter,moreState.after).map(journey=>({journey,labels:null}));
+ if(afterExtras.length<moreState.after)moreState.after=afterExtras.length;
+ const hasMoreBefore=coreTimeline.length>0&&extraJourneysAtEdge(v,next,coreKeysBase,'before',boundaryBefore,moreState.before+1).length>moreState.before;
+ const hasMoreAfter=coreTimeline.length>0&&extraJourneysAtEdge(v,next,afterExcludeKeys,'after',boundaryAfter,moreState.after+1).length>moreState.after;
+ const moreBtn=(dir,enabled)=>{
+  const word=dir==='before'?'avant':'après';
+  const btn=el(doc,'button','cp-hub-ordre cp-hub-more',enabled?'Rechercher un autre trajet '+word:'Pas de trajet trouvé '+word);
+  btn.type='button';
+  if(enabled)btn.onclick=()=>{moreState[dir]++;host.__cpFp=null;render(host,v);};
+  else btn.disabled=true;
+  return btn;
+ };
+ const timeline=[...beforeExtras,...coreTimeline,...afterExtras]
+  .sort((x,y)=>ms(x.journey.departure)-ms(y.journey.departure)||ms(x.journey.arrival)-ms(y.journey.arrival));
  if(ordreInverse)timeline.reverse();
  if(next){
   const late=Number.isFinite(next.slackMinutes)&&next.slackMinutes<0;
@@ -4174,7 +4222,9 @@ function render(host,v){
   btn.onclick=()=>{ordreInverse=!ordreInverse;try{(globalThis.CPAccount?.storage || globalThis.localStorage)?.setItem('cp_hub_ordre',ordreInverse?'desc':'asc');}catch(_){}host.__cpFp=null;render(host,v);};
   host.appendChild(btn);
  }
+ if(coreTimeline.length)host.appendChild(moreBtn('before',hasMoreBefore));
  for(const item of timeline)addCard(host,item.journey,item.labels);
+ if(coreTimeline.length)host.appendChild(moreBtn('after',hasMoreAfter));
  if(v.done&&v.total>timeline.length&&timeline.length)
   host.appendChild(el(doc,'p','cp-hub-note',timeline.length+' trajets affichés sur '+v.total+' propositions comparées.'));
  // Regrouper les informations techniques et anomalies dans un seul accordéon.
@@ -4371,7 +4421,7 @@ function render(host,v){
 }
 
 const api={VERSION,selectJourneyCards,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
- marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,dayScheduleForLeg,gtfsTablesForDaySchedule,hmFromSeconds};
+ marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,dayScheduleForLeg,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
 })(typeof window!=='undefined'?window:globalThis);

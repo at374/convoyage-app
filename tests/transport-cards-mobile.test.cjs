@@ -116,9 +116,26 @@ test('cars : horaires reçus mais aucune proposition retenue, diagnostic explici
 });
 
 test('liste unique : sélection limitée puis triée par heure de départ (Aller, Jonction, Retour)',()=>{
+ // 28/11/2026 : la sélection de base (6 trajets) est désormais nommée coreTimeline — la liste réellement
+ // affichée (timeline) y ajoute les trajets "avant/après" demandés par le convoyeur, voir boutons dédiés.
  assert.match(hub,/const timeline=/);
  assert.match(hub,/ms\(x\.journey\.departure\)-ms\(y\.journey\.departure\)/);
- assert.match(hub,/const timeline=selectJourneyCards\(v,next\)/);
+ assert.match(hub,/const coreTimeline=selectJourneyCards\(v,next\)/);
+});
+
+test('boutons « Rechercher un autre trajet avant/après » : un par fiche (Aller, Jonction, Retour), placés avant la première carte et après la dernière',()=>{
+ // 28/11/2026 (demande Laurent) : même fiche render() pour les 3 directions, donc une seule implémentation
+ // sert les 3 — pas de code dupliqué par direction à auditer séparément.
+ assert.match(hub,/function extraJourneysAtEdge\(view,next,excludeKeys,direction,boundaryMs,count\)/);
+ assert.match(hub,/const moreState=host\.__cpMore\|\|\(host\.__cpMore=\{before:0,after:0\}\)/);
+ const beforeBtnIdx=hub.indexOf("if(coreTimeline.length)host.appendChild(moreBtn('before',hasMoreBefore));");
+ const cardsLoopIdx=hub.indexOf('for(const item of timeline)addCard(host,item.journey,item.labels);');
+ const afterBtnIdx=hub.indexOf("if(coreTimeline.length)host.appendChild(moreBtn('after',hasMoreAfter));");
+ const counterIdx=hub.indexOf("timeline.length+' trajets affichés sur '+v.total+' propositions comparées.'");
+ assert.ok(beforeBtnIdx>0&&cardsLoopIdx>beforeBtnIdx&&afterBtnIdx>cardsLoopIdx&&counterIdx>afterBtnIdx,
+  'ordre attendu : bouton avant < cartes < bouton après < compteur');
+ // Le compteur « X trajets affichés » doit se baser sur timeline.length (qui inclut les ajouts), pas coreTimeline.length.
+ assert.match(hub,/if\(v\.done&&v\.total>timeline\.length&&timeline\.length\)/);
 });
 
 test('mission sur plusieurs jours : un onglet par jour avec Aller et Retour cherchés ce jour-là',()=>{

@@ -726,6 +726,10 @@ html:root[data-style]:not([data-style="classique"]) #ecran[data-vue="reglages"] 
 
 /* 20/11/2026 : bouton d'inversion de l'ordre des trajets */
 .cp-hub-ordre{display:block;width:100%;margin:8px 0;padding:10px 12px;border:1px solid #70b7e8;border-radius:10px;background:#cdeaff;color:#123d72;font-weight:600;font-size:.9rem;text-align:left}
+/* 28/11/2026 : boutons « Rechercher un autre trajet avant/après » — mêmes proportions que le bouton
+   d'ordre, mais marge réduite (ils encadrent directement la liste) et grisés une fois épuisés. */
+.cp-hub-more{margin:4px 0;text-align:center}
+.cp-hub-more:disabled{background:#2a2f36;color:#8a8f98;border-color:#3a3f46;font-weight:500;cursor:default}
 
 /* 20/11/2026 : étapes de trajet en cartes pleines (style C), couleurs liées à la palette choisie en haut de l'application */
 :root{--lg-s:66%;--lg-l:38%;--lg-rot:0}
