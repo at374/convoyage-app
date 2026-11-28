@@ -3795,6 +3795,46 @@ const REMI_ABQS_FEEDERS=[
  {"line":"A","stop":"Levroux · Place de La Poste","arrive":"07:50","back":"19:05","flyer":"https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/36-65.pdf?v=ce134c3d4cc8d47d","towns":["Rouvres-les-Bois","Baudres","Bouges-le-Château","Moulins-sur-Céphons","Bretagne","Levroux","Francillon","Brion","Villegongis","Vineuil"]},
  {"line":"S","stop":"Pellevoisin · Bourg","arrive":"06:20","back":"19:20","flyer":"https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/36-66.pdf?v=ce134c3d4cc8d47d","towns":["Écueillé","Jeu-Maloches","Gehée","Préaux","Heugnes","Selles-sur-Nahon","Frédille","Pellevoisin","Villegouin"]}
 ];
+// Dessertes locales publiées dans les fiches Rémi+ des secteurs A, B, I et Q.
+const REMI36_LOCAL_SERVICES=[
+ [52,[2],"Chabris","Maison de santé, mairie, marché, Pays de Bazelle ou Super U","09:45","11:45"],
+ [52,[6],"Chabris","Mairie, marché, Pays de Bazelle ou Super U","09:45","11:45"],
+ [57,[3],"Aigurande","Maison médicale Claude Monet, Marche Berrichonne, marché ou Intermarché","09:15","11:45"],
+ [57,[5],"Aigurande","Marché (centre) ou Intermarché","09:30","11:30"],
+ [58,[2,4],"Neuvy-Saint-Sépulchre","Place du Champ de Foire, maison de santé, Val de Bouzanne ou U Express","09:30","11:45"],
+ [62,[4],"Le Blanc","Place du Champ de Foire","09:00","11:00"],
+ [62,[6],"Le Blanc","Centre hospitalier, maison de santé, Leclerc ou marché (place André Gasnier)","09:00","11:30"],
+ [65,[1],"Levroux","Marché (centre)","08:45","11:45"],
+ [65,[1,4],"Levroux","Centre hospitalier, Super U, Boischaut Champagne ou mairie","08:45","11:30"]
+];
+function remi36LocalReferences(task,a,b){
+ const day=parisDayParts(task.latestArrival||task.earliestDeparture)?.day;
+ if(!day||day<'2026-09-01'||day>'2027-08-31'||REMI_ROAD_HOLIDAYS.has(day))return [];
+ const date=new Date(day+'T12:00:00Z'),weekday=date.getUTCDay();
+ const start=remiTownText(task.fromCity||task.from?.city||task.from?.town||a);
+ const end=remiTownText(task.toCity||task.to?.city||task.to?.town||b);
+ const matches=[];
+ for(const [id,days,city,stop,arrive,back] of REMI36_LOCAL_SERVICES){
+  if(!days.includes(weekday))continue;
+  const outbound=end.includes(remiTownText(city));
+  if(outbound===start.includes(remiTownText(city)))continue;
+  const {towns,flyer}=[...REMI_F_I_FEEDERS,...REMI_ABQS_FEEDERS].find(g=>g.flyer.includes('/36-'+id+'.pdf'));
+  const town=towns.find(name=>(outbound?start:end).includes(remiTownText(name)));
+  if(!town)continue;
+  const direction=outbound?town+' → '+city:city+' → '+town;
+  matches.push({
+   name:'Rémi+ desserte locale · '+direction+' · '+stop,
+   status:'Navette sur réservation',
+   timetable:[outbound?arrive:back],
+   timetableDirection:direction,
+   timetableLabel:outbound?'Arrivée prévue à destination':'Départ de la navette au retour',
+   phone:'0 806 70 33 33',
+   note:'Appeler avant 17 h le '+remiBookingDeadline(date)+'. Rémi confirme l’arrêt et l’heure de prise en charge.',
+   url:flyer
+  });
+ }
+ return matches;
+}
 function remiChateaurouxFeederReference(task,a,b){
  const day=parisDayParts(task.latestArrival||task.earliestDeparture)?.day;
  if(!day||day<'2026-09-01'||day>'2027-08-31'||REMI_ROAD_HOLIDAYS.has(day))return null;
@@ -3837,6 +3877,7 @@ function tadFor(task){
  if(remi800)base.push(remi800);
  const remi800Local=remi800LocalReference(task||{},a,b);
  if(remi800Local)base.push(remi800Local);
+ base.push(...remi36LocalReferences(task||{},a,b));
  const remiChateauroux=remiChateaurouxFeederReference(task||{},a,b);
  if(remiChateauroux)base.push(remiChateauroux);
  const pipa=/pipa|parc industriel de la plaine de l.?ain|saint[- ]?vulbas/i.test(a+' '+b);
