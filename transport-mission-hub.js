@@ -3502,7 +3502,11 @@ const REMI185_MEHUN=[
  'Brinay','Cerbois','Chéry','Lazenay','Limeux','Lury-sur-Arnon','Méreau','Poisieux',
  'Preuilly','Quincy','Sainte-Thorette'
 ];
+// Communes desservies par la navette Rémi+ vers le train à Mehun, vérifiées par code INSEE.
+const REMI18_MEHUN_RAIL_TOWNS=['Cerbois','Lazenay','Limeux','Poisieux','Preuilly','Quincy','Sainte-Thorette'];
 const REMI18_LOCAL_SERVICES=[
+ ['18-363',[1,2,3,4,5],'Vierzon','Gare SNCF','07:20','18:25',REMI185_MEHUN,'Train'],
+ ['18-364',[1,2,3,4,5],'Mehun-sur-Yèvre','Gare SNCF','08:05','18:55',REMI18_MEHUN_RAIL_TOWNS,'Train'],
  ['18-318',[4],'Graçay','Maison France Services, mairie, marché (place du Gapion) ou Carrefour Contact','09:05','11:00',REMI185_VIERZON],
  ['18-317',[6],'Vierzon','Hôpital, Forum République, Leclerc (Decour) ou Super U (Orée de Sologne)','09:25','11:25',REMI185_VIERZON],
  ['18-316',[3],'Mehun-sur-Yèvre','Maison de santé, place du 14 Juillet, marché ou Intermarché','09:20','11:30',REMI185_MEHUN],
@@ -3835,7 +3839,7 @@ function remiLocalReferences(task,a,b){
  const start=remiTownText(task.fromCity||task.from?.city||task.from?.town||a);
  const end=remiTownText(task.toCity||task.to?.city||task.to?.town||b);
  const matches=[];
- for(const [id,days,city,stop,arrive,back,localFlyer] of [...REMI36_LOCAL_SERVICES,...REMI18_LOCAL_SERVICES]){
+ for(const [id,days,city,stop,arrive,back,localFlyer,connection] of [...REMI36_LOCAL_SERVICES,...REMI18_LOCAL_SERVICES]){
   if(!days.includes(weekday))continue;
   const outbound=end.includes(remiTownText(city));
   if(outbound===start.includes(remiTownText(city)))continue;
@@ -3849,13 +3853,13 @@ function remiLocalReferences(task,a,b){
   if(!town)continue;
   const direction=outbound?town+' → '+city:city+' → '+town;
   matches.push({
-   name:'Rémi+ desserte locale · '+direction+' · '+stop,
+   name:'Rémi+ '+(connection?'correspondance train':'desserte locale')+' · '+direction+' · '+stop,
    status:'Navette sur réservation',
    timetable:[outbound?arrive:back],
    timetableDirection:direction,
    timetableLabel:outbound?'Arrivée prévue à destination':'Départ de la navette au retour',
    phone:'0 806 70 33 33',
-   note:'Appeler avant 17 h le '+remiBookingDeadline(date)+'. Rémi confirme l’arrêt et l’heure de prise en charge.',
+   note:'Appeler avant 17 h le '+remiBookingDeadline(date)+'. Rémi confirme l’arrêt et l’heure de prise en charge.'+(connection?' Vérifier l’horaire du train pour cette date.':''),
    url:flyer
   });
  }
