@@ -23,8 +23,9 @@ test('extraJourneysAtEdge « avant » : renvoie les départs antérieurs, le plu
  const boundary=new Date(at(9,0)).getTime();
  const picked=H.extraJourneysAtEdge(view,null,[],'before',boundary,2);
  assert.equal(picked.length,2);
- assert.equal(picked[0].legs[0].line,'12'); // 8h45, le plus proche de 9h00 en venant d'avant
- assert.equal(picked[1].legs[0].line,'11'); // puis 8h30
+ assert.equal(picked[0].journey.legs[0].line,'12'); // 8h45, le plus proche de 9h00 en venant d'avant
+ assert.equal(picked[0].relaxed,false); // vient du pool normal (others), pas du pool relâché
+ assert.equal(picked[1].journey.legs[0].line,'11'); // puis 8h30
 });
 
 test('extraJourneysAtEdge « après » : renvoie les départs postérieurs, le plus proche de la borne en premier',()=>{
@@ -32,8 +33,8 @@ test('extraJourneysAtEdge « après » : renvoie les départs postérieurs, le p
  const boundary=new Date(at(9,30)).getTime();
  const picked=H.extraJourneysAtEdge(view,null,[],'after',boundary,2);
  assert.equal(picked.length,2);
- assert.equal(picked[0].legs[0].line,'20'); // 10h00, le plus proche de 9h30 en venant d'après
- assert.equal(picked[1].legs[0].line,'21'); // puis 10h30
+ assert.equal(picked[0].journey.legs[0].line,'20'); // 10h00, le plus proche de 9h30 en venant d'après
+ assert.equal(picked[1].journey.legs[0].line,'21'); // puis 10h30
 });
 
 test('extraJourneysAtEdge : respecte les clés déjà affichées (pas de doublon)',()=>{
@@ -43,7 +44,31 @@ test('extraJourneysAtEdge : respecte les clés déjà affichées (pas de doublon
  const keyB=H.boardingKey(b);
  const picked=H.extraJourneysAtEdge(view,null,[keyB],'before',boundary,5);
  assert.equal(picked.length,1);
- assert.equal(picked[0].legs[0].line,'30');
+ assert.equal(picked[0].journey.legs[0].line,'30');
+});
+
+test('extraJourneysAtEdge : se replie sur hiddenPool (trajets écartés par rank, marche/marge) une fois le pool normal épuisé',()=>{
+ // 28/11/2026 (cas réel Thonon↔Epagny : bouton « pas de trajet trouvé après » alors que des trajets
+ // existaient, simplement écartés par rank() pour marche trop longue/arrivée trop tôt) : ces trajets
+ // sont exposés via view.hiddenPool (calculé dans view(), transport-mission-hub.js) et doivent être
+ // repêchés par le bouton, marqués `relaxed:true`, uniquement quand le pool normal ne suffit pas.
+ const normal=trip('70',8,0);
+ const hidden1=trip('71',8,20),hidden2=trip('72',8,40);
+ const view={others:[normal],hiddenPool:[hidden1,hidden2]};
+ const boundary=new Date(at(9,0)).getTime();
+ const picked=H.extraJourneysAtEdge(view,null,[],'before',boundary,3);
+ assert.equal(picked.length,3);
+ assert.equal(picked[0].journey.legs[0].line,'70');assert.equal(picked[0].relaxed,false); // pool normal d'abord
+ assert.equal(picked[1].journey.legs[0].line,'72');assert.equal(picked[1].relaxed,true); // puis hiddenPool, le plus proche de la borne
+ assert.equal(picked[2].journey.legs[0].line,'71');assert.equal(picked[2].relaxed,true);
+});
+
+test('extraJourneysAtEdge : ne touche pas à hiddenPool si le pool normal couvre déjà le compte demandé',()=>{
+ const view={others:[trip('80',8,0),trip('81',8,30)],hiddenPool:[trip('82',8,45)]};
+ const boundary=new Date(at(9,0)).getTime();
+ const picked=H.extraJourneysAtEdge(view,null,[],'before',boundary,2);
+ assert.equal(picked.length,2);
+ assert.ok(picked.every(p=>!p.relaxed));
 });
 
 test('extraJourneysAtEdge : renvoie moins que demandé quand le vivier est épuisé (pas plus disponible)',()=>{

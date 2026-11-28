@@ -2314,12 +2314,22 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const remainingMs=s.pending&&Array.isArray(s.deadlines)&&s.deadlines.length?Math.max(0,Math.max(...s.deadlines)-Date.now()):0;
   const tooEarly=s.items.filter(j=>!j.computing&&(j.reasons.includes('départ avant la fin de la mission précédente')||j.reasons.includes('départ avant la relance')||j.reasons.includes('trajet hors plage de jour ou date de mission')||j.reasons.some(r=>r.startsWith('arrivée trop tôt pour le créneau choisi')||!s.task.afterMissedTransport&&r.startsWith('marche trop longue'))));
   const ranked=rank(s.items.filter(j=>!tooEarly.includes(j)),s.task,!!s.task.afterMissedTransport);
-  const alternativeCandidates=(includeFinalAlternatives||s.pending===0)&&!ranked.total?tooEarly.filter(j=>
+  // 28/11/2026 (demande Laurent : « il faudrait qu'il refasse une recherche spécifique » pour les boutons
+  // avant/après, quand le créneau souhaité ne contient aucun trajet « normal ») : ces trajets existent déjà
+  // dans s.items (déjà interrogés auprès des moteurs), seulement écartés par rank() pour une marche trop
+  // longue ou une arrivée trop tôt — pas besoin d'une nouvelle requête réseau pour les retrouver. On calcule
+  // ce pool relâché systématiquement (pas seulement quand il n'y a AUCUN trajet normal) pour que les boutons
+  // avant/après (extraJourneysAtEdge, plus bas) puissent s'y replier ; v.alternatives et son déclenchement
+  // (!ranked.total) restent inchangés, c'est un champ distinct, seulement consommé par ces boutons.
+  const relaxedCandidates=tooEarly.filter(j=>
    !j.reasons.includes('départ avant la fin de la mission précédente')&&
    !j.reasons.includes('départ avant la relance')&&
    !j.reasons.includes('trajet hors plage de jour ou date de mission')&&
-   (j.slackMinutes===null||j.slackMinutes>=j.marginMinutes)):[];
-  const alternateRank=rank(alternativeCandidates,s.task,true);
+   (j.slackMinutes===null||j.slackMinutes>=j.marginMinutes));
+  const relaxedRank=rank(relaxedCandidates,s.task,true);
+  const hiddenPool=[...relaxedRank.picks.map(p=>p.journey),...relaxedRank.others];
+  const alternativeCandidates=(includeFinalAlternatives||s.pending===0)&&!ranked.total?relaxedCandidates:[];
+  const alternateRank=(includeFinalAlternatives||s.pending===0)&&!ranked.total?relaxedRank:rank([],s.task,true);
   const alternatives=[...alternateRank.picks.map(p=>p.journey),...alternateRank.others]
    .sort((a,b)=>a.slackMinutes-b.slackMinutes||a.walkMeters-b.walkMeters).slice(0,3);
   // 22/11/2026 (Laurent : « toujours pas de Y51 après 13h01 », quasi tous les trajets écartés comme « avant la fin
@@ -2334,7 +2344,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    return (j.source||j.sources?.[0]||'?')+' : véhicule '+(vehicleLeg?.departure?new Date(vehicleLeg.departure).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—')+
     ' → départ retenu (après marche) '+(j.departure?new Date(j.departure).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—');
   });
-  return {task:s.task,...ranked,alternatives,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:tooEarly.filter(j=>j.reasons.includes('trajet hors plage de jour ou date de mission')).length},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
+  return {task:s.task,...ranked,alternatives,hiddenPool,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:tooEarly.filter(j=>j.reasons.includes('trajet hors plage de jour ou date de mission')).length},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
   // 20/11/2026 (demande Laurent) : pouvoir suggérer la trottinette électrique quand des trajets sont écartés
   // uniquement pour une marche trop longue — seulement si l'option n'est pas déjà activée dans les Réglages.
   scooterEnabled:!!(scooter&&scooter.enabled),
@@ -4090,11 +4100,18 @@ function selectJourneyCards(view,next,limit=6){
 // propositions déjà reçues mais pas affichées dans les 6 cartes de base, cherche celles dont le départ
 // est avant (resp. après) la fenêtre actuellement affichée, les plus proches de cette fenêtre en premier
 // (pour qu'un clic répété agrandisse la fenêtre d'un cran à la fois, sans sauter des horaires).
+// 28/11/2026 (demande Laurent, suite à un cas réel Thonon↔Epagny où le bouton répondait « pas de trajet
+// trouvé » alors que d'autres trains existaient visiblement) : le pool normal (picks+others) ne contient
+// QUE les trajets retenus par rank() pour cette mission — ceux écartés pour une marche trop longue ou une
+// arrivée trop tôt (déjà reçus des moteurs, juste pas conservés) n'y figurent pas, même si un train réel
+// existe à cet horaire. Plutôt que de lancer une nouvelle recherche réseau (ces trajets sont déjà en
+// mémoire), on se replie sur view.hiddenPool (calculé dans view(), mêmes critères que les « alternatives »
+// déjà affichées quand aucun trajet normal n'est trouvé) une fois le pool normal épuisé, marqué `relaxed`
+// pour que render() l'affiche avec un repère visuel distinct.
 function extraJourneysAtEdge(view,next,excludeKeys,direction,boundaryMs,count){
  if(!(count>0)||!Number.isFinite(boundaryMs))return[];
- const pool=[...(view.picks||[]).map(p=>p.journey),...(view.others||[])].filter(j=>j!==next);
  const seen=new Set(excludeKeys);
- const candidates=pool.filter(journey=>{
+ const collect=(list,relaxed)=>list.filter(j=>j!==next).filter(journey=>{
   const dep=ms(journey.departure);
   if(!Number.isFinite(dep))return false;
   if(direction==='before'?!(dep<boundaryMs):!(dep>boundaryMs))return false;
@@ -4102,9 +4119,12 @@ function extraJourneysAtEdge(view,next,excludeKeys,direction,boundaryMs,count){
   if(key&&seen.has(key))return false;
   if(key)seen.add(key);
   return true;
- });
- candidates.sort((a,b)=>direction==='before'?ms(b.departure)-ms(a.departure):ms(a.departure)-ms(b.departure));
- return candidates.slice(0,count);
+ }).map(journey=>({journey,relaxed}));
+ const byTime=(a,b)=>direction==='before'?ms(b.journey.departure)-ms(a.journey.departure):ms(a.journey.departure)-ms(b.journey.departure);
+ const primary=collect([...(view.picks||[]).map(p=>p.journey),...(view.others||[])],false).sort(byTime);
+ if(primary.length>=count)return primary.slice(0,count);
+ const relaxed=collect(view.hiddenPool||[],true).sort(byTime);
+ return [...primary,...relaxed].slice(0,count);
 }
 function viewFingerprint(v){
  const schedules=j=>JSON.stringify((j.legs||[]).filter(leg=>!isFoot(leg)).map(({gtfsRaw:r})=>
@@ -4189,10 +4209,14 @@ function render(host,v){
  const coreKeysBase=[boardingKey(next),...coreTimeline.map(it=>boardingKey(it.journey))];
  const boundaryBefore=coreTimeline.length?ms(coreTimeline[0].journey.departure):NaN;
  const boundaryAfter=coreTimeline.length?ms(coreTimeline[coreTimeline.length-1].journey.departure):NaN;
- const beforeExtras=extraJourneysAtEdge(v,next,coreKeysBase,'before',boundaryBefore,moreState.before).map(journey=>({journey,labels:null}));
+ // 28/11/2026 : un trajet venu du pool relâché (hiddenPool — écarté pour marche trop longue ou arrivée trop
+ // tôt, mais réellement reçu des moteurs) garde une étiquette visible pour ne jamais paraître aussi fiable
+ // qu'un trajet normalement retenu.
+ const relaxedLabel=['Hors critères habituels (marche ou marge) — à vérifier'];
+ const beforeExtras=extraJourneysAtEdge(v,next,coreKeysBase,'before',boundaryBefore,moreState.before).map(({journey,relaxed})=>({journey,labels:relaxed?relaxedLabel:null}));
  if(beforeExtras.length<moreState.before)moreState.before=beforeExtras.length;
  const afterExcludeKeys=[...coreKeysBase,...beforeExtras.map(it=>boardingKey(it.journey))];
- const afterExtras=extraJourneysAtEdge(v,next,afterExcludeKeys,'after',boundaryAfter,moreState.after).map(journey=>({journey,labels:null}));
+ const afterExtras=extraJourneysAtEdge(v,next,afterExcludeKeys,'after',boundaryAfter,moreState.after).map(({journey,relaxed})=>({journey,labels:relaxed?relaxedLabel:null}));
  if(afterExtras.length<moreState.after)moreState.after=afterExtras.length;
  const hasMoreBefore=coreTimeline.length>0&&extraJourneysAtEdge(v,next,coreKeysBase,'before',boundaryBefore,moreState.before+1).length>moreState.before;
  const hasMoreAfter=coreTimeline.length>0&&extraJourneysAtEdge(v,next,afterExcludeKeys,'after',boundaryAfter,moreState.after+1).length>moreState.after;
