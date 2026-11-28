@@ -3547,6 +3547,9 @@ const REMI18_ANGILLON_TOWNS=["Ennordres","Ménétréol-sur-Sauldre","Ivoy-le-Pr�
 const REMI18_PAYS_FORT_TOWNS=["Concressault","Barlieu","Dampierre-en-Crot","Vailly-sur-Sauldre","Villegenon"];
 const REMI18_HENRICHEMONT_TOWNS=["Henrichemont","Menetou-Salon","Achères","Neuilly-en-Sancerre","Neuvy-Deux-Clochers","Montigny","Humbligny","Morogues","Parassy","Aubinges","Les Aix-d’Angillon","Rians","Saint-Céols","Soulangis","Saint-Martin-d’Auxigny","Quantilly","Saint-Georges-sur-Moulon","Allogny","La Chapelotte","Saint-Palais","Allouis","Saint-Éloy-de-Gy","Vignoux-sous-les-Aix","Vasselay","Sainte-Solange","Azy","Brécy","Moulins-sur-Yèvre"];
 const REMI18_LOCAL_SERVICES=[
+ ["18-376",[1,2,3,4,5],"Saint-Germain-du-Puy","Nelson Mandela (avenue du Général-de-Gaulle)","06:55","18:45",["Moulins-sur-Yèvre","Nohant-en-Goût","Farges-en-Septaine","Osmoy"],"Ligne 120"],
+ ["18-314",[2,5],"Saint-Florent-sur-Cher","Place de la République / mairie ou Carrefour Market","09:40","11:40",["Civray","Plou","Villeneuve-sur-Cher","Saint-Caprais","Saugy","Lunery","Primelles","Mareuil-sur-Arnon"],null],
+ ["18-362",[1,2,3,4,5],"Saint-Florent-sur-Cher","Place de la République / mairie","13:20","19:05",["Civray","Morthomiers","Plou","Villeneuve-sur-Cher","Saint-Caprais","Saugy","Lunery","Primelles","Mareuil-sur-Arnon"],"Ligne V"],
  ["18-333",[3],"Henrichemont","Maison de santé, centre-ville ou Intermarché","09:15","11:45",REMI18_HENRICHEMONT_TOWNS,null],
  ["18-319",[2],"Les Aix-d'Angillon","Place Nationale (marché), Carrefour Market ou centre culturel","09:15","11:45",REMI18_HENRICHEMONT_TOWNS,null],
  ["18-319",[4],"Les Aix-d'Angillon","Place Nationale (marché), Carrefour Market ou centre culturel","14:00","16:30",REMI18_HENRICHEMONT_TOWNS,null],
