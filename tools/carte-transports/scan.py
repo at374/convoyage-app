@@ -34,7 +34,7 @@ for f in sorted(glob.glob(R+'*.zip')):
 json.dump(out,open(sys.argv[1] if len(sys.argv)>1 else 'scan.json','w'),ensure_ascii=False)
 print(len(out),[o for o in out if 'err' in o][:5])
 import datetime
-t=datetime.date(2026,11,20)
+t=datetime.date.today()
 low=[(o['end'],o['name']) for o in out if o.get('end') and o['end']<(t+datetime.timedelta(days=14)).strftime('%Y%m%d')]
 print(sorted(low)[:20], len(low))
 print([o['name'] for o in out if not o.get('end')][:10])
