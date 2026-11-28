@@ -3504,7 +3504,17 @@ const REMI185_MEHUN=[
 ];
 // Communes desservies par la navette Rémi+ vers le train à Mehun, vérifiées par code INSEE.
 const REMI18_MEHUN_RAIL_TOWNS=['Cerbois','Lazenay','Limeux','Poisieux','Preuilly','Quincy','Sainte-Thorette'];
+const REMI18_150_TOWNS_1=["Châteaumeillant","Le Châtelet","Ardenais","Loye-sur-Arnon","Arcomps","Saint-Saturnin","Culan","Vesdun","Reigny","Saint-Maur","Ids-Saint-Roch","Sidiailles"];
+const REMI18_150_TOWNS_2=["Bouzais","Orval","Bruère-Allichamps","Marçais","Saint-Amand-Montrond"];
 const REMI18_LOCAL_SERVICES=[
+ ["18-311",[1,5],"Châteaumeillant","Maison de santé, mairie, marché, Intermarché ou Espace France Services","09:30","11:30",REMI18_150_TOWNS_1,null],
+ ["18-331",[4],"Le Châtelet","Centre-ville / marché","09:35","11:25",REMI18_150_TOWNS_1,null],
+ ["18-330",[1],"Lignières","Centre-ville, marché ou halle","10:15","12:05",REMI18_150_TOWNS_1,null],
+ ["18-309",[3,6],"Saint-Amand-Montrond","Hôpital, Promenade Dubreuil, Intermarché ou Espace France Services","09:45","12:25",REMI18_150_TOWNS_2,null],
+ ["18-357",[1,2,3,4,5],"Saint-Amand-Montrond","Promenade Dubreuil / avenue de la République","07:30","17:20",REMI18_150_TOWNS_2,"Ligne 150"],
+ ["18-359",[1,2,3,4,5],"Châteaumeillant","Rue de la Libération","07:00","18:50",REMI18_150_TOWNS_1,"Ligne F"],
+ ["18-358",[1,2,3,4,5,6],"Saint-Amand-Montrond","Promenade Dubreuil / avenue de la République",["07:30","13:40"],"19:15",REMI18_150_TOWNS_1,"Ligne 150"],
+ ["18-358",[1,2,3,4,5,6],"Orval","Gare SNCF de Saint-Amand-Montrond – Orval","08:45","18:35",REMI18_150_TOWNS_1,"Train"],
  ['18-363',[1,2,3,4,5],'Vierzon','Gare SNCF','07:20','18:25',REMI185_MEHUN,'Train'],
  ['18-364',[1,2,3,4,5],'Mehun-sur-Yèvre','Gare SNCF','08:05','18:55',REMI18_MEHUN_RAIL_TOWNS,'Train'],
  ['18-318',[4],'Graçay','Maison France Services, mairie, marché (place du Gapion) ou Carrefour Contact','09:05','11:00',REMI185_VIERZON],
@@ -3576,7 +3586,7 @@ function remi800LocalReference(task,a,b){
   return {
    name:'Rémi+ desserte locale · '+direction,
    status:'Navette sur réservation',
-   timetable:[outbound?arrive:back],
+   timetable:[outbound?arrive:back].flat(),
    timetableDirection:direction,
    timetableLabel:outbound?'Arrivée prévue à destination':'Départ de la navette au retour',
    phone:'0 806 70 33 33',
@@ -3853,13 +3863,13 @@ function remiLocalReferences(task,a,b){
   if(!town)continue;
   const direction=outbound?town+' → '+city:city+' → '+town;
   matches.push({
-   name:'Rémi+ '+(connection?'correspondance train':'desserte locale')+' · '+direction+' · '+stop,
+   name:'Rémi+ '+(connection==='Train'?'correspondance train':connection?'correspondance '+connection:'desserte locale')+' · '+direction+' · '+stop,
    status:'Navette sur réservation',
    timetable:[outbound?arrive:back],
    timetableDirection:direction,
    timetableLabel:outbound?'Arrivée prévue à destination':'Départ de la navette au retour',
    phone:'0 806 70 33 33',
-   note:'Appeler avant 17 h le '+remiBookingDeadline(date)+'. Rémi confirme l’arrêt et l’heure de prise en charge.'+(connection?' Vérifier l’horaire du train pour cette date.':''),
+   note:'Appeler avant 17 h le '+remiBookingDeadline(date)+'. Rémi confirme l’arrêt et l’heure de prise en charge.'+(connection==='Train'?' Vérifier l’horaire du train pour cette date.':connection?' Vérifier l’horaire du car pour cette date.':''),
    url:flyer
   });
  }
