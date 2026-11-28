@@ -3528,11 +3528,11 @@ function remi185FeederReference(task,a,b){
 }
 // Points Navette Relais des grilles commerciales Rémi 800 du 10/11/2026.
 const REMI800_FEEDERS=[
- {stop:'Clion-sur-Indre · Centre',towns:[
+ {stop:'Clion-sur-Indre · Bourg (Centre)',flyer:'36-63',arrive:'06:45',back:'19:05',towns:[
   'Arpheuilles','Châtillon-sur-Indre','Cléré-du-Bois','Clion-sur-Indre','Fléré-la-Rivière',
   'Le Tranger','Murs','Palluau-sur-Indre','Saint-Cyran-du-Jambot','Saint-Médard'
  ]},
- {stop:'Buzançais · Gare SNCF',towns:[
+ {stop:'Buzançais · Gare SNCF',flyer:'36-64',arrive:'07:40',back:'18:55',towns:[
   'Argy','Buzançais','Chézelles','La Chapelle-Orthemale','Méobecq','Neuillay-les-Bois',
   'Niherne','Saint-Genou','Saint-Lactencin','Sougé','Vendœuvres','Villedieu-sur-Indre'
  ]}
@@ -3545,7 +3545,9 @@ const REMI800_CORRIDOR=[
 ];
 function remi800FeederReference(task,a,b){
  const day=parisDayParts(task.latestArrival||task.earliestDeparture)?.day;
- if(!day||day<'2026-11-10'||day>'2027-08-31')return null;
+ if(!day||day<'2026-11-10'||day>'2027-08-31'||REMI_ROAD_HOLIDAYS.has(day))return null;
+ const date=new Date(day+'T12:00:00Z'),weekday=date.getUTCDay();
+ if(weekday===0||weekday===6)return null;
  const start=remiTownText(task.fromCity||task.from?.city||task.from?.town||a);
  const end=remiTownText(task.toCity||task.to?.city||task.to?.town||b);
  const find=(list,text)=>list.find(town=>text.includes(remiTownText(town)));
@@ -3553,23 +3555,28 @@ function remi800FeederReference(task,a,b){
  const feeder=text=>{
   for(const group of REMI800_FEEDERS){
    const town=find(group.towns,text);
-   if(town)return {town,stop:group.stop};
+   if(town)return {town,...group};
   }
   return null;
  };
  const outbound=otherEnd&&feeder(start),inbound=otherStart&&feeder(end);
  const connection=outbound||inbound;
  if(!connection)return null;
- const {town,stop}=connection,other=outbound?otherEnd:otherStart;
+ const {town,stop,flyer,arrive,back}=connection,other=outbound?otherEnd:otherStart;
  if(town===other)return null;
- const date=new Date(day+'T12:00:00Z');
  const direction=outbound?town+' → '+other:other+' → '+town;
+ const chateauroux=other==='Châteauroux';
  return {
   name:'Rémi+ ligne 800 · '+direction,
   status:'Navette sur réservation · correspondance à confirmer',
+  ...(chateauroux?{
+   timetable:[outbound?arrive:back],
+   timetableDirection:direction,
+   timetableLabel:outbound?'Arrivée prévue au point de correspondance':'Départ du point de correspondance'
+  }:{}),
   phone:'0 806 70 33 33',
-  note:'Point de correspondance indiqué : '+stop+'. Appeler avant 17 h le '+remiBookingDeadline(date)+'. Rémi confirme les jours de fonctionnement, la prise en charge et le car compatible.',
-  url:'https://bo.remi-centrevaldeloire.fr/sites/default/files/2026-10/LIGNE%20800-%20Tours%20Chtx%20%C3%A0%20partir%20du%2010%20nov26.pdf'
+  note:'Point de correspondance indiqué : '+stop+'. Appeler avant 17 h le '+remiBookingDeadline(date)+'. Service du lundi au vendredi, hors jours fériés. Rémi confirme la prise en charge et le car compatible.',
+  url:'https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/'+flyer+'.pdf?v=ce134c3d4cc8d47d'
  };
 }
 // Données des fiches Rémi+ 36-59, 36-60 et 36-61 et de la recherche officielle par commune.
