@@ -3533,8 +3533,8 @@ const REMI185_MEHUN=[
 ];
 // Communes desservies par la navette Rémi+ vers le train à Mehun, vérifiées par code INSEE.
 const REMI18_MEHUN_RAIL_TOWNS=['Cerbois','Lazenay','Limeux','Poisieux','Preuilly','Quincy','Sainte-Thorette'];
-const REMI18_150_TOWNS_1=["Châteaumeillant","Le Châtelet","Ardenais","Loye-sur-Arnon","Arcomps","Saint-Saturnin","Culan","Vesdun","Reigny","Saint-Maur","Ids-Saint-Roch","Sidiailles","Ainay-le-Vieil","La Celette","Épineuil-le-Fleuriel","Saulzais-le-Potier"];
-const REMI18_150_TOWNS_2=["Bouzais","Orval","Bruère-Allichamps","Marçais","Saint-Amand-Montrond","Charenton-du-Cher","Drevant","La Groutte","Colombiers","Meillant","Vernais","Saint-Pierre-les-Étieux","Arpheuilles","Coust","Bessais-le-Fromental"];
+const REMI18_150_TOWNS_1=["Châteaumeillant","Le Châtelet","Ardenais","Loye-sur-Arnon","Arcomps","Saint-Saturnin","Culan","Vesdun","Reigny","Saint-Maur","Ids-Saint-Roch","Sidiailles","Ainay-le-Vieil","La Celette","Épineuil-le-Fleuriel","Saulzais-le-Potier","Ineuil","Morlac","Saint-Hilaire-en-Lignières","Touchay","Rezay","Saint-Pierre-les-Bois","Maisonnais","Beddes","Saint-Jeanvrin","Saint-Georges-de-Poisieux","Faverdines","La Perche","Saint-Christophe-le-Chaudry","Saint-Vitte","Saint-Priest-la-Marche","Préveranges"];
+const REMI18_150_TOWNS_2=["Bouzais","Orval","Bruère-Allichamps","Marçais","Saint-Amand-Montrond","Charenton-du-Cher","Drevant","La Groutte","Colombiers","Meillant","Vernais","Saint-Pierre-les-Étieux","Arpheuilles","Coust","Bessais-le-Fromental","La Celle","Farges-Allichamps","Nozières","Orcenais"];
 // Communes confirmées dans la recherche Rémi+ par code INSEE.
 const REMI18_LEVET_TOWNS=["Levet","Lapan","Corquoy","Serruelles","Châteauneuf-sur-Cher","Chavannes","Saint-Baudel","Venesmes","Saint-Loup-des-Chaumes","Uzay-le-Venon","Villecelin","Crézançay-sur-Cher","Montlouis","Saint-Symphorien","La Celle-Condé","Chambon","Vallenay","Lignières"];
 const REMI18_DUNOIS_TOWNS=["Bannegon","Le Pondy","Thaumiers","Verneuil","Raymond","Osmery","Saint-Denis-de-Palin","Lantan","Saint-Germain-des-Bois","Dun-sur-Auron","Bussy","Contres","Parnay","Chalivoy-Milon","Cogny"];
@@ -3951,7 +3951,9 @@ function remiLocalReferences(task,a,b){
    .filter(group=>ids.some(number=>group.flyer.includes('/36-'+number+'.pdf')));
   const towns=cher?localFlyer:groups.flatMap(group=>group.towns);
   const flyer=cher?'https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/'+id+'.pdf':localFlyer?'https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/36-'+localFlyer+'.pdf':groups[0].flyer;
-  const town=towns.find(name=>(outbound?start:end).includes(remiTownText(name)));
+  const origin=outbound?start:end;
+  const town=towns.find(name=>origin.includes(remiTownText(name))&&
+   (name!=='La Celle'||!origin.includes(remiTownText('La Celle-Condé'))));
   if(!town)continue;
   const direction=outbound?town+' → '+city:city+' → '+town;
   matches.push({
