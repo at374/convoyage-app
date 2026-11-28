@@ -3539,7 +3539,11 @@ const REMI18_150_TOWNS_2=["Bouzais","Orval","Bruère-Allichamps","Marçais","Sai
 const REMI18_LEVET_TOWNS=["Levet","Lapan","Corquoy","Serruelles","Châteauneuf-sur-Cher","Chavannes","Saint-Baudel","Venesmes","Saint-Loup-des-Chaumes","Uzay-le-Venon","Villecelin","Crézançay-sur-Cher","Montlouis","Saint-Symphorien","La Celle-Condé","Chambon","Vallenay","Lignières"];
 const REMI18_DUNOIS_TOWNS=["Bannegon","Le Pondy","Thaumiers","Verneuil","Raymond","Osmery","Saint-Denis-de-Palin","Lantan","Saint-Germain-des-Bois","Dun-sur-Auron","Bussy","Contres","Parnay","Chalivoy-Milon","Cogny"];
 const REMI18_GUERCHE_LOCAL_TOWNS=["Marseilles-lès-Aubigny","Menetou-Couture","Jouet-sur-l'Aubois","Saint-Hilaire-de-Gondilly","Cours-les-Barres","Torteron","Le Chautay","La Guerche-sur-l'Aubois","Cuffy","Germigny-l'Exempt","Apremont-sur-Allier","La Chapelle-Hugon"];
+const REMI18_SANCERGUES_TOWNS=["Herry","Groises","Lugny-Champagne","Saint-Martin-des-Champs","Sancergues","Charentonnay","Sévry","Argenvières","Jussy-le-Chaudrier","Couy","Saint-Léger-le-Petit","Précy","Garigny","Beffes"];
 const REMI18_LOCAL_SERVICES=[
+ ["18-305",[3],"Sancergues","Maison de santé, mairie, centre, France Services ou marché","09:30","11:45",REMI18_SANCERGUES_TOWNS,null,null],
+ ["18-306",[3,6],"La Charité-sur-Loire","Place du Général-de-Gaulle, parkings Super U, Aldi ou Intermarché","09:45","11:30",REMI18_SANCERGUES_TOWNS,null,null],
+ ["18-354",[1,2,3,4,5],"Sancergues","Collège","13:30","19:20",REMI18_SANCERGUES_TOWNS,"Ligne 120"," Pour la navette du matin et les autres retours, confirmer l’heure auprès de Rémi : les horaires publiés diffèrent selon la source."],
  ["18-307",[2],"La Guerche-sur-l'Aubois","Maison de santé, place du Général-de-Gaulle, mairie, Bi1 ou Netto","09:30","11:30",REMI18_GUERCHE_LOCAL_TOWNS],
  ["18-307",[4],"La Guerche-sur-l'Aubois","Maison de santé, place du Général-de-Gaulle, mairie, Bi1 ou Netto","14:00","16:30",REMI18_GUERCHE_LOCAL_TOWNS],
  ["18-327",[5],"Baugy","Marché (place du Champ de Foire)","09:30","11:30",REMI18_GUERCHE_LOCAL_TOWNS],
@@ -3905,7 +3909,7 @@ function remiLocalReferences(task,a,b){
  const start=remiTownText(task.fromCity||task.from?.city||task.from?.town||a);
  const end=remiTownText(task.toCity||task.to?.city||task.to?.town||b);
  const matches=[];
- for(const [id,days,city,stop,arrive,back,localFlyer,connection] of [...REMI36_LOCAL_SERVICES,...REMI18_LOCAL_SERVICES]){
+ for(const [id,days,city,stop,arrive,back,localFlyer,connection,serviceNote] of [...REMI36_LOCAL_SERVICES,...REMI18_LOCAL_SERVICES]){
   if(!days.includes(weekday))continue;
   const outbound=end.includes(remiTownText(city));
   if(outbound===start.includes(remiTownText(city)))continue;
@@ -3925,7 +3929,7 @@ function remiLocalReferences(task,a,b){
    timetableDirection:direction,
    timetableLabel:outbound?'Arrivée prévue à destination':'Départ de la navette au retour',
    phone:'0 806 70 33 33',
-   note:'Appeler avant 17 h le '+remiBookingDeadline(date)+'. Rémi confirme l’arrêt et l’heure de prise en charge.'+(connection==='Train'?' Vérifier l’horaire du train pour cette date.':connection?' Vérifier l’horaire du car pour cette date.':''),
+   note:'Appeler avant 17 h le '+remiBookingDeadline(date)+'. Rémi confirme l’arrêt et l’heure de prise en charge.'+(connection==='Train'?' Vérifier l’horaire du train pour cette date.':connection?' Vérifier l’horaire du car pour cette date.':'')+(serviceNote||''),
    url:flyer
   });
  }
