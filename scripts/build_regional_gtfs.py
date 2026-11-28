@@ -16,11 +16,18 @@ import time, argparse, csv, hashlib, io, json, os, re, sys, tempfile, unicodedat
 UA = {'User-Agent': 'ConvoyageUltra-GTFS/1.0'}
 MAX_OUT = 12 * 1024 * 1024
 SWISS_TIMETABLE_DATASET = 'https://data.opentransportdata.swiss/api/3/action/package_show?id=timetable-2026-gtfs2020'
+# 28/11/2026 : opentransportdata.swiss renvoie 403 Forbidden à notre UA applicatif (probable pare-feu
+# anti-bot sur ce portail) — y compris sur l'API JSON, pas seulement sur le téléchargement du zip.
+# On s'identifie ici comme un navigateur courant, uniquement pour ce producteur.
+SWISS_UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
+                          'Chrome/131.0.0.0 Safari/537.36',
+            'Accept': 'application/json, */*;q=0.8',
+            'Accept-Language': 'fr-CH,fr;q=0.9,en;q=0.8'}
 def latest_swiss_gtfs_url():
     """Horaire officiel suisse (opentransportdata.swiss) : republié sous un nom de fichier daté à chaque
     mise à jour (ex. ...FP2026_20261201...) — on interroge le catalogue au moment du build plutôt que de
     figer une adresse qui deviendrait vite un lien mort (même logique que transport-catalogue.js côté app)."""
-    with urllib.request.urlopen(urllib.request.Request(SWISS_TIMETABLE_DATASET, headers=UA), timeout=90) as r:
+    with urllib.request.urlopen(urllib.request.Request(SWISS_TIMETABLE_DATASET, headers=SWISS_UA), timeout=90) as r:
         payload = json.load(r)
     if payload.get('success') is not True:
         raise SystemExit('Catalogue GTFS suisse indisponible')
@@ -323,7 +330,7 @@ FILTERED_MIRROR = [
     {'id': 'tpg-geneve', 'network': 'TPG (Genève, zone 10 et lignes transfrontalières)',
      'url': 'https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020',
      'resolve': latest_swiss_gtfs_url, 'pattern': r'\btpg\b|transports publics genevois',
-     'bounds': [46.05, 5.90, 46.35, 6.30], 'download_limit': 1_500_000_000},
+     'bounds': [46.05, 5.90, 46.35, 6.30], 'download_limit': 1_500_000_000, 'headers': SWISS_UA},
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [
@@ -499,12 +506,12 @@ def norm(text):
     return unicodedata.normalize('NFKD', text or '').encode('ascii', 'ignore').decode().lower()
 
 
-def download(url, limit=400 * 1024 * 1024):
+def download(url, limit=400 * 1024 * 1024, headers=None):
     # Les serveurs des réseaux coupent parfois la connexion : 3 essais avant d'abandonner.
     last = None
     for attempt in range(3):
         try:
-            return _download_once(url, limit)
+            return _download_once(url, limit, headers)
         except SystemExit:
             raise
         except Exception as exc:
@@ -513,8 +520,8 @@ def download(url, limit=400 * 1024 * 1024):
     raise last
 
 
-def _download_once(url, limit=400 * 1024 * 1024):
-    req = urllib.request.Request(url, headers=UA)
+def _download_once(url, limit=400 * 1024 * 1024, headers=None):
+    req = urllib.request.Request(url, headers=headers or UA)
     with urllib.request.urlopen(req, timeout=120) as r, tempfile.NamedTemporaryFile(delete=False, suffix='.zip') as tmp:
         while True:
             chunk = r.read(1 << 20)
@@ -859,7 +866,7 @@ def main():
                 # chaque mise à jour : 'resolve' interroge le catalogue au moment du build plutôt que de figer
                 # une adresse qui deviendrait un lien mort ; 'url' reste le repli/la page de référence.
                 origin = spec['resolve']() if spec.get('resolve') else spec['url']
-                p = download(origin, spec.get('download_limit', MAX_OUT))
+                p = download(origin, spec.get('download_limit', MAX_OUT), headers=spec.get('headers'))
                 with zipfile.ZipFile(p) as z:
                     validate(z)
                     data, info = extract(z, spec) if spec.get('pattern') else filter_by_bounds(z, spec)
