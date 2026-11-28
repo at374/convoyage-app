@@ -222,8 +222,18 @@ async function lireMesDevis(page, devisBucket) {
   }
   console.log(`[hiflow-sync] onglet devis : ${cliqueSur ? 'cliqué (' + cliqueSur + ')' : 'AUCUN sélecteur trouvé — page restée sur l’onglet par défaut'}`);
   await sleep(4000);
-  for (let i = 0; i < 60; i++) {
+  // 28/11/2026 (Laurent) : hiflow-sync-10min échoue en continu (HTTP 504 / DEADLINE_EXCEEDED, ~9 min de
+  // délai scheduler, ~15 min de timeout Cloud Run) depuis ce matin, avec un seul compte connecté — donc pas
+  // un problème de volume de convoyeurs. Cette boucle (jusqu'à 60 clics, 3,5 à 5,3 s chacun, soit jusqu'à
+  // ~5,3 min) n'a jamais eu de garde-fou de temps, et sa pagination n'a jamais été confirmée sur cet onglet
+  // précis (voir commentaire au-dessus) : si le bouton « désactivé » n'est jamais détecté comme tel ici, la
+  // boucle consomme ses 60 itérations à chaque passage, à elle seule capable de dépasser le délai du
+  // scheduler. Plafond d'itérations réduit à 20 et budget de temps global ajouté (90 s), en plus du plafond
+  // d'itérations : large marge pour une pagination réelle, sans pouvoir à elle seule menacer le cycle.
+  const debutPagination = Date.now();
+  for (let i = 0; i < 20; i++) {
     if (/\/login/.test(page.url())) throw new Error('déconnecté en cours de lecture');
+    if (Date.now() - debutPagination > 90000) { console.log('[hiflow-sync] devis : budget de temps de pagination atteint (90 s), arrêt.'); break; }
     const pag = (await page.$('.pagination-tableJourneyList')) || (await page.$('[class*="pagination-table"]'));
     if (!pag) break;
     const next = await pag.$('[data-action="next"]');
