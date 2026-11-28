@@ -3545,7 +3545,12 @@ const REMI18_SANCERROIS_TOWNS=["Sancerre","Saint-Satur","Bannay","Boulleret","Sa
 const REMI18_AUBIGNY_TOWNS=["Aubigny-sur-Nère","Oizon","Ennordres","Ménétréol-sur-Sauldre","Sainte-Montaine","Argent-sur-Sauldre","Blancafort","Clémont","Brinon-sur-Sauldre","Ivoy-le-Pré","La Chapelle-d’Angillon","Presly","Nançay","Méry-ès-Bois"];
 const REMI18_ANGILLON_TOWNS=["Ennordres","Ménétréol-sur-Sauldre","Ivoy-le-Pré","La Chapelle-d’Angillon","Presly","Nançay","Méry-ès-Bois"];
 const REMI18_PAYS_FORT_TOWNS=["Concressault","Barlieu","Dampierre-en-Crot","Vailly-sur-Sauldre","Villegenon"];
+const REMI18_HENRICHEMONT_TOWNS=["Henrichemont","Menetou-Salon","Achères","Neuilly-en-Sancerre","Neuvy-Deux-Clochers","Montigny","Humbligny","Morogues","Parassy","Aubinges","Les Aix-d’Angillon","Rians","Saint-Céols","Soulangis","Saint-Martin-d’Auxigny","Quantilly","Saint-Georges-sur-Moulon","Allogny","La Chapelotte","Saint-Palais","Allouis","Saint-Éloy-de-Gy","Vignoux-sous-les-Aix","Vasselay","Sainte-Solange","Azy","Brécy","Moulins-sur-Yèvre"];
 const REMI18_LOCAL_SERVICES=[
+ ["18-333",[3],"Henrichemont","Maison de santé, centre-ville ou Intermarché","09:15","11:45",REMI18_HENRICHEMONT_TOWNS,null],
+ ["18-319",[2],"Les Aix-d'Angillon","Place Nationale (marché), Carrefour Market ou centre culturel","09:15","11:45",REMI18_HENRICHEMONT_TOWNS,null],
+ ["18-319",[4],"Les Aix-d'Angillon","Place Nationale (marché), Carrefour Market ou centre culturel","14:00","16:30",REMI18_HENRICHEMONT_TOWNS,null],
+ ["18-367",[1,2,3,4,5],"Rians","Les Granges","06:35","19:10",REMI18_HENRICHEMONT_TOWNS,"Ligne 110"],
  ["18-300",[2],"Aubigny-sur-Nère","France Services, marché, Intermarché ou Carrefour Market","09:30","11:30",REMI18_AUBIGNY_TOWNS,null],
  ["18-300",[4],"Aubigny-sur-Nère","France Services, marché, Intermarché ou Carrefour Market","14:00","16:00",REMI18_AUBIGNY_TOWNS,null],
  ["18-300",[6],"Aubigny-sur-Nère","France Services, marché, Intermarché ou Carrefour Market","09:45","11:30",REMI18_AUBIGNY_TOWNS,null],
@@ -3558,8 +3563,8 @@ const REMI18_LOCAL_SERVICES=[
  ["18-375",[1,2,3,4,5,6],"Cosne-Cours-sur-Loire","Gare SNCF, centre-ville ou Monte Cassino · après-midi","14:40","19:00",REMI18_SANCERROIS_TOWNS,"Train"],
  ["18-302",[4],"Saint-Satur","Marché, centre-ville ou France Services / La Poste","09:45","11:05",REMI18_SANCERROIS_TOWNS,null],
  ["18-304",[4,5],"Sancerre","Maison de santé, centre-bourg ou Carrefour Market","09:30","11:20",REMI18_SANCERROIS_TOWNS,null],
- ["18-353",[1,2,3,4,5],"Sancerre","Avenue de Verdun · matin","06:10","19:30",REMI18_SANCERROIS_TOWNS,"Ligne 110"],
- ["18-353",[1,2,3,4,5,6],"Sancerre","Avenue de Verdun · fin de matinée","11:30","19:30",REMI18_SANCERROIS_TOWNS,"Ligne 110"],
+ ["18-353",[1,2,3,4,5],"Sancerre","Avenue de Verdun · matin","06:10","19:30",[...REMI18_SANCERROIS_TOWNS,'Neuvy-Deux-Clochers'],"Ligne 110"],
+ ["18-353",[1,2,3,4,5,6],"Sancerre","Avenue de Verdun · fin de matinée","11:30","19:30",[...REMI18_SANCERROIS_TOWNS,'Neuvy-Deux-Clochers'],"Ligne 110"],
  ["18-303",[5],"Vailly-sur-Sauldre","Marché","10:00","11:00",REMI18_SANCERROIS_TOWNS,null],
  ["18-321",[4],"Avord","Maison de santé, marché, Intermarché ou France Services","09:15","11:35",REMI18_BAUGY_TOWNS,null],
  ["18-368",[1,2,3,4,5],"Avord","Gare SNCF","07:15","18:45",REMI18_BAUGY_TOWNS,"Train"],
