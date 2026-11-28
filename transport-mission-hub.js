@@ -3540,7 +3540,12 @@ const REMI18_LEVET_TOWNS=["Levet","Lapan","Corquoy","Serruelles","Châteauneuf-s
 const REMI18_DUNOIS_TOWNS=["Bannegon","Le Pondy","Thaumiers","Verneuil","Raymond","Osmery","Saint-Denis-de-Palin","Lantan","Saint-Germain-des-Bois","Dun-sur-Auron","Bussy","Contres","Parnay","Chalivoy-Milon","Cogny"];
 const REMI18_GUERCHE_LOCAL_TOWNS=["Marseilles-lès-Aubigny","Menetou-Couture","Jouet-sur-l'Aubois","Saint-Hilaire-de-Gondilly","Cours-les-Barres","Torteron","Le Chautay","La Guerche-sur-l'Aubois","Cuffy","Germigny-l'Exempt","Apremont-sur-Allier","La Chapelle-Hugon"];
 const REMI18_SANCERGUES_TOWNS=["Herry","Groises","Lugny-Champagne","Saint-Martin-des-Champs","Sancergues","Charentonnay","Sévry","Argenvières","Jussy-le-Chaudrier","Couy","Saint-Léger-le-Petit","Précy","Garigny","Beffes"];
+const REMI18_BAUGY_TOWNS=["Étréchy","Chaumoux-Marcilly","Gron","Villabon","Nohant-en-Goût","Villequiers","Farges-en-Septaine","Osmoy","Baugy","Savigny-en-Septaine","Soye-en-Septaine","Avord","Crosses","Jussy-Champagne","Vornay"];
 const REMI18_LOCAL_SERVICES=[
+ ["18-321",[4],"Avord","Maison de santé, marché, Intermarché ou France Services","09:15","11:35",REMI18_BAUGY_TOWNS,null],
+ ["18-368",[1,2,3,4,5],"Avord","Gare SNCF","07:15","18:45",REMI18_BAUGY_TOWNS,"Train"],
+ ["18-322",[5],"Baugy","Marché (place du Champ de Foire), Bi1 ou Maison départementale de l’action sociale","09:40","11:10",REMI18_BAUGY_TOWNS,null],
+ ["18-334",[3],"Sancoins","Marché","09:30","11:30",REMI18_BAUGY_TOWNS,null],
  ["18-305",[3],"Sancergues","Maison de santé, mairie, centre, France Services ou marché","09:30","11:45",REMI18_SANCERGUES_TOWNS,null,null],
  ["18-306",[3,6],"La Charité-sur-Loire","Place du Général-de-Gaulle, parkings Super U, Aldi ou Intermarché","09:45","11:30",REMI18_SANCERGUES_TOWNS,null,null],
  ["18-354",[1,2,3,4,5],"Sancergues","Collège","13:30","19:20",REMI18_SANCERGUES_TOWNS,"Ligne 120"," Pour la navette du matin et les autres retours, confirmer l’heure auprès de Rémi : les horaires publiés diffèrent selon la source."],
