@@ -3508,11 +3508,12 @@ const REMI18_150_TOWNS_1=["Châteaumeillant","Le Châtelet","Ardenais","Loye-sur
 const REMI18_150_TOWNS_2=["Bouzais","Orval","Bruère-Allichamps","Marçais","Saint-Amand-Montrond","Charenton-du-Cher","Drevant","La Groutte","Colombiers","Meillant","Vernais","Saint-Pierre-les-Étieux","Arpheuilles","Coust","Bessais-le-Fromental"];
 // Communes confirmées dans la recherche Rémi+ par code INSEE.
 const REMI18_LEVET_TOWNS=["Levet","Lapan","Corquoy","Serruelles","Châteauneuf-sur-Cher","Chavannes","Saint-Baudel","Venesmes","Saint-Loup-des-Chaumes","Uzay-le-Venon","Villecelin","Crézançay-sur-Cher","Montlouis","Saint-Symphorien","La Celle-Condé","Chambon","Vallenay","Lignières"];
+const REMI18_DUNOIS_TOWNS=["Bannegon","Le Pondy","Thaumiers","Verneuil","Raymond","Osmery","Saint-Denis-de-Palin","Lantan","Saint-Germain-des-Bois","Dun-sur-Auron","Bussy","Contres","Parnay","Chalivoy-Milon","Cogny"];
 const REMI18_LOCAL_SERVICES=[
- ["18-323",[2,6],"Dun-sur-Auron","Maison de santé, marché, Super U ou France Services","09:35","12:35",["Bannegon","Le Pondy","Thaumiers","Verneuil"]],
- ["18-369",[1,2,3,4,5],"Dun-sur-Auron","Halte routière","07:30","18:20",["Bannegon","Le Pondy","Thaumiers","Verneuil"],"Ligne 145"],
- ["18-335",[3],"Saint-Amand-Montrond","Centre hospitalier ou Promenade Dubreuil / avenue de la République","09:35","12:35",["Bannegon","Le Pondy","Thaumiers","Verneuil"]],
- ["18-336",[2],"Nevers","Hôpital, Carrefour (arrêt TANEO) ou gare SNCF","14:45","17:45",["Vernais","Bannegon","Bessais-le-Fromental"]],
+ ["18-323",[2,6],"Dun-sur-Auron","Maison de santé, marché, Super U ou France Services","09:35","12:35",REMI18_DUNOIS_TOWNS],
+ ["18-369",[1,2,3,4,5],"Dun-sur-Auron","Halte routière","07:30","18:20",REMI18_DUNOIS_TOWNS,"Ligne 145"],
+ ["18-335",[3],"Saint-Amand-Montrond","Centre hospitalier ou Promenade Dubreuil / avenue de la République","09:35","12:35",REMI18_DUNOIS_TOWNS],
+ ["18-336",[2],"Nevers","Hôpital, Carrefour (arrêt TANEO) ou gare SNCF","14:45","17:45",["Vernais","Bannegon","Bessais-le-Fromental","Ourouer-les-Bourdelins","Vereaux","Blet","Grossouvre","Sagonne","Neuvy-le-Barrois","Chaumont","Givardon","Sancoins","Mornay-sur-Allier","Neuilly-en-Dun","Augy-sur-Aubois","Saint-Aignan-des-Noyers"]],
  ["18-360",[1,2,3,4,5],"Levet","Mairie","07:55","18:50",REMI18_LEVET_TOWNS,"Ligne 150"],
  ["18-337",[4],"Levet","Maison de santé","13:45","16:00",REMI18_LEVET_TOWNS,null],
  ["18-361",[1,2,3,4,5],"Châteauneuf-sur-Cher","Gare SNCF","06:50","18:10",REMI18_LEVET_TOWNS,"Train"],
