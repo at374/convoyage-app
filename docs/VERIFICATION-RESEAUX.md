@@ -2,7 +2,7 @@
 
 Généré le 2026-11-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**492 / 493 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
+**497 / 499 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -26,6 +26,7 @@ Généré le 2026-11-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | tac (dimanche) | tac-annemasse.zip | 1357 | OK | 2026-11-29 08:30:00 retrouvée (10 départs proposés) |
 | tac (semaine) | tac-annemasse.zip | 1357 | OK | 2026-11-30 08:10:00 retrouvée (5 départs proposés) |
 | tac (samedi) | tac-annemasse.zip | 1357 | OK | 2026-12-05 06:35:00 retrouvée (2 départs proposés) |
+| tpg_geneve | tpg-geneve.zip |  | ÉCHEC | fichier absent |
 | synchro (dimanche) | synchro-chambery.zip | 6722 | OK | 2026-11-29 08:30:00 retrouvée (20 départs proposés) |
 | synchro (semaine) | synchro-chambery.zip | 6722 | OK | 2026-11-30 16:40:00 retrouvée (13 départs proposés) |
 | synchro (samedi) | synchro-chambery.zip | 6722 | OK | 2026-12-05 06:15:00 retrouvée (150 départs proposés) |
@@ -70,6 +71,8 @@ Généré le 2026-11-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | orizo_avignon (dimanche) | orizo-avignon.zip | 5781 | OK | 2026-11-29 16:43:00 retrouvée (13 départs proposés) |
 | orizo_avignon (semaine) | orizo-avignon.zip | 5781 | OK | 2026-11-30 06:29:00 retrouvée (236 départs proposés) |
 | orizo_avignon (samedi) | orizo-avignon.zip | 5781 | OK | 2026-12-05 18:39:00 retrouvée (214 départs proposés) |
+| tcvo_orange (semaine) | tcvo-orange.zip | 251 | OK | 2026-11-30 06:46:00 retrouvée (26 départs proposés) |
+| tcvo_orange (samedi) | tcvo-orange.zip | 251 | OK | 2026-12-05 06:46:00 retrouvée (26 départs proposés) |
 | agglo_bus_gap (semaine) | agglo-bus-gap.zip | 577 | OK | 2026-11-30 06:59:00 retrouvée (35 départs proposés) |
 | agglo_bus_gap (samedi) | agglo-bus-gap.zip | 577 | OK | 2026-12-05 06:59:00 retrouvée (2 départs proposés) |
 | altigo_briancon (semaine) | altigo-briancon.zip | 288 | OK | 2026-11-30 08:10:00 retrouvée (2 départs proposés) |
@@ -445,6 +448,9 @@ Généré le 2026-11-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | mobivie (samedi) | mobivie-vichy.zip | 753 | OK | 2026-12-05 14:10:00 retrouvée (74 départs proposés) |
 | le37 (semaine) | le37-roussillon.zip | 108 | OK | 2026-11-30 17:45:00 retrouvée (10 départs proposés) |
 | le37 (samedi) | le37-roussillon.zip | 108 | OK | 2026-12-05 17:45:00 retrouvée (10 départs proposés) |
+| panoramique_domes (dimanche) | navette-panoramique-domes.zip | 46 | OK | 2026-11-29 10:00:00 retrouvée (8 départs proposés) |
+| panoramique_domes (semaine) | navette-panoramique-domes.zip | 46 | OK | 2026-12-02 10:00:00 retrouvée (8 départs proposés) |
+| panoramique_domes (samedi) | navette-panoramique-domes.zip | 46 | OK | 2026-12-05 10:00:00 retrouvée (8 départs proposés) |
 | citea (dimanche) | citea-valence.zip | 17672 | OK | 2026-11-29 18:37:00 retrouvée (13 départs proposés) |
 | citea (semaine) | citea-valence.zip | 17672 | OK | 2026-11-30 17:59:00 retrouvée (62 départs proposés) |
 | citea (samedi) | citea-valence.zip | 17672 | OK | 2026-12-05 08:46:00 retrouvée (160 départs proposés) |
