@@ -15,6 +15,23 @@ import time, argparse, csv, hashlib, io, json, os, re, sys, tempfile, unicodedat
 
 UA = {'User-Agent': 'ConvoyageUltra-GTFS/1.0'}
 MAX_OUT = 12 * 1024 * 1024
+SWISS_TIMETABLE_DATASET = 'https://data.opentransportdata.swiss/api/3/action/package_show?id=timetable-2026-gtfs2020'
+def latest_swiss_gtfs_url():
+    """Horaire officiel suisse (opentransportdata.swiss) : republié sous un nom de fichier daté à chaque
+    mise à jour (ex. ...FP2026_20261201...) — on interroge le catalogue au moment du build plutôt que de
+    figer une adresse qui deviendrait vite un lien mort (même logique que transport-catalogue.js côté app)."""
+    with urllib.request.urlopen(urllib.request.Request(SWISS_TIMETABLE_DATASET, headers=UA), timeout=90) as r:
+        payload = json.load(r)
+    if payload.get('success') is not True:
+        raise SystemExit('Catalogue GTFS suisse indisponible')
+    resources = [res for res in payload.get('result', {}).get('resources', [])
+                 if re.search(r'\.zip(?:$|[?#])', res.get('url') or '', re.I)
+                 and str(res.get('url') or '').startswith('https://')
+                 and re.search(r'gtfs', str(res.get('name') or res.get('description') or ''), re.I)]
+    if not resources:
+        raise SystemExit('Aucune archive GTFS trouvée dans le catalogue suisse')
+    resources.sort(key=lambda res: str(res.get('name') or ''), reverse=True)
+    return resources[0]['url']
 # Réseaux extraits de l'agrégat : motifs sur agency_name / agency_id (normalisés sans accents, minuscules).
 EXTRACT = [
     {'id': 'jybus-rumilly', 'network': "J'y bus Rumilly", 'pattern': r"j.?y ?bus|rumilly", 'bounds': [45.80, 5.85, 45.93, 6.05]},
@@ -296,6 +313,17 @@ FILTERED_MIRROR = [
      # maxArchiveBytes) mais stop_times.txt décompressé à 66,53 Mo, au-dessus du plafond runtime
      # maxFileBytes=64 Mo (par fichier décompressé) ; horizon ajouté pour passer sous ce plafond.
      'bounds': [48.05, 1.35, 49.25, 3.60], 'horizon_days': 21, 'slim': True, 'download_limit': 30 * 1024 * 1024},
+    # 28/11/2026 (demande Laurent : le « B » en trop dans « Bus B 82 »/« Bus B M » venait de ce que TPG
+    # n'a jamais eu de flux horaires câblé — seul transport.opendata.ch en direct, sans bouton « Tous les
+    # horaires » possible). Horaire officiel suisse (opentransportdata.swiss, tout le pays) filtré à la
+    # seule agence TPG via 'pattern' (comme les extraits de l'agrégat Oùra) : 'resolve' retrouve l'adresse
+    # réelle du jour (le nom de fichier change à chaque publication), 'url' n'est qu'un repli/référence.
+    # Emprise Genève + communes françaises limitrophes desservies par TPG (Archamps, Annemasse, Saint-Julien,
+    # Versoix…) — documentaire ici (extract() ne filtre que par agence) ; sert à LOCAL_GTFS_NETWORKS côté app.
+    {'id': 'tpg-geneve', 'network': 'TPG (Genève, zone 10 et lignes transfrontalières)',
+     'url': 'https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020',
+     'resolve': latest_swiss_gtfs_url, 'pattern': r'\btpg\b|transports publics genevois',
+     'bounds': [46.05, 5.90, 46.35, 6.30], 'download_limit': 1_500_000_000},
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [
@@ -827,7 +855,11 @@ def main():
                 manifest['errors'][spec['id']] = 'erreur : %s' % e
         for spec in FILTERED_MIRROR:
             try:
-                p = download(spec['url'], spec.get('download_limit', MAX_OUT))
+                # Certaines sources (ex. l'horaire officiel suisse) republient sous un nom de fichier daté à
+                # chaque mise à jour : 'resolve' interroge le catalogue au moment du build plutôt que de figer
+                # une adresse qui deviendrait un lien mort ; 'url' reste le repli/la page de référence.
+                origin = spec['resolve']() if spec.get('resolve') else spec['url']
+                p = download(origin, spec.get('download_limit', MAX_OUT))
                 with zipfile.ZipFile(p) as z:
                     validate(z)
                     data, info = extract(z, spec) if spec.get('pattern') else filter_by_bounds(z, spec)
@@ -840,7 +872,7 @@ def main():
                 with open(os.path.join(args.out, name), 'wb') as f:
                     f.write(data)
                 manifest['networks'][spec['id']] = {'network': spec['network'], 'file': name, 'sha256': hashlib.sha256(data).hexdigest(),
-                                                    'bytes': len(data), 'origin': spec['url'], 'bounds': spec['bounds'], **info}
+                                                    'bytes': len(data), 'origin': origin, 'bounds': spec['bounds'], **info}
             except BaseException as e:
                 manifest['errors'][spec['id']] = 'erreur : %s' % e
     with open(os.path.join(args.out, 'manifest.json'), 'w', encoding='utf-8') as f:
