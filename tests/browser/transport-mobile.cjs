@@ -259,20 +259,21 @@ async function run(){
   assert.equal(await launcherCoveredBySheet(),true,'Mission sheet covers the background install launcher');
   await page.locator('#cpTransportSettings').evaluate(node=>{node.open=false;});
   await page.locator('.cp-transport-evidence').evaluateAll(nodes=>nodes.forEach(node=>{node.open=false;}));
-  await page.locator('.cp-transport-hero').scrollIntoViewIfNeeded();
+  assert.equal(await comparison.locator('.cp-transport-hero').count(),0,'The removed transport banner stays hidden');
+  await comparison.scrollIntoViewIfNeeded();
   await page.screenshot({path:path.join(output,'mobile-transport-workspace.png')});
   const originalStyle=await page.evaluate(()=>document.documentElement.dataset.style);
   for(const style of ['ultra','braise','crepuscule','jour','classique']){
    await page.evaluate(style=>{document.documentElement.dataset.style=style;},style);
    const palette=await page.locator('#cpTransportMissionDetails').evaluate(panel=>{
     const probe=document.createElement('span');probe.style.cssText='background:var(--fond);color:var(--accent)';panel.appendChild(probe);
-    const expected=getComputedStyle(probe),actual=getComputedStyle(panel),title=getComputedStyle(panel.querySelector('h2'));
+    const expected=getComputedStyle(probe),actual=getComputedStyle(panel),title=getComputedStyle(panel.querySelector('h4'));
     const result={background:actual.backgroundColor,expectedBackground:expected.backgroundColor,title:title.color,expectedTitle:expected.color,weight:Number(title.fontWeight)};probe.remove();return result;
    });
    assert.equal(palette.background,palette.expectedBackground,style+' uses the page background');
    assert.equal(palette.title,palette.expectedTitle,style+' uses its vivid heading accent');
    assert.ok(palette.weight>=800,style+' headings are bold');
-   await page.locator('.cp-transport-hero').scrollIntoViewIfNeeded();
+   await comparison.scrollIntoViewIfNeeded();
    await page.screenshot({path:path.join(output,'mobile-transport-style-'+style+'.png')});
   }
   await page.evaluate(style=>{if(style)document.documentElement.dataset.style=style;else delete document.documentElement.dataset.style;},originalStyle);
