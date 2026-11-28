@@ -3815,8 +3815,8 @@ const REMI36_LOCAL_SERVICES=[
  [57,[3],"Aigurande","Maison médicale Claude Monet, Marche Berrichonne, marché ou Intermarché","09:15","11:45"],
  [57,[5],"Aigurande","Marché (centre) ou Intermarché","09:30","11:30"],
  [58,[2,4],"Neuvy-Saint-Sépulchre","Place du Champ de Foire, maison de santé, Val de Bouzanne ou U Express","09:30","11:45"],
- [62,[4],"Le Blanc","Place du Champ de Foire","09:00","11:00"],
- [62,[6],"Le Blanc","Centre hospitalier, maison de santé, Leclerc ou marché (place André Gasnier)","09:00","11:30"],
+ [62,[4],"Mézières-en-Brenne","Place du Champ de Foire","09:00","11:00","15"],
+ [62,[6],"Le Blanc","Centre hospitalier, maison de santé, Leclerc ou marché (place André Gasnier)","09:00","11:30","22"],
  [65,[1],"Levroux","Marché (centre)","08:45","11:45"],
  [65,[1,4],"Levroux","Centre hospitalier, Super U, Boischaut Champagne ou mairie","08:45","11:30"]
 ];
