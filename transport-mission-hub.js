@@ -3506,7 +3506,16 @@ const REMI185_MEHUN=[
 const REMI18_MEHUN_RAIL_TOWNS=['Cerbois','Lazenay','Limeux','Poisieux','Preuilly','Quincy','Sainte-Thorette'];
 const REMI18_150_TOWNS_1=["Châteaumeillant","Le Châtelet","Ardenais","Loye-sur-Arnon","Arcomps","Saint-Saturnin","Culan","Vesdun","Reigny","Saint-Maur","Ids-Saint-Roch","Sidiailles"];
 const REMI18_150_TOWNS_2=["Bouzais","Orval","Bruère-Allichamps","Marçais","Saint-Amand-Montrond"];
+// Communes confirmées dans la recherche Rémi+ par code INSEE.
+const REMI18_LEVET_TOWNS=["Levet","Lapan","Corquoy","Serruelles","Châteauneuf-sur-Cher","Chavannes","Saint-Baudel","Venesmes","Saint-Loup-des-Chaumes","Uzay-le-Venon","Villecelin","Crézançay-sur-Cher","Montlouis","Saint-Symphorien","La Celle-Condé","Chambon","Vallenay","Lignières"];
 const REMI18_LOCAL_SERVICES=[
+ ["18-360",[1,2,3,4,5],"Levet","Mairie","07:55","18:50",REMI18_LEVET_TOWNS,"Ligne 150"],
+ ["18-337",[4],"Levet","Maison de santé","13:45","16:00",REMI18_LEVET_TOWNS,null],
+ ["18-361",[1,2,3,4,5],"Châteauneuf-sur-Cher","Gare SNCF","06:50","18:10",REMI18_LEVET_TOWNS,"Train"],
+ ["18-312",[6],"Châteauneuf-sur-Cher","Marché, mairie, La Poste, France Services ou Intermarché","09:45","11:45",REMI18_LEVET_TOWNS,null],
+ ["18-313",[1],"Lignières","Centre-ville, marché, halle ou Carrefour Market","09:00","11:30",[...REMI18_LEVET_TOWNS,'Chezal-Benoît'],null],
+ ["18-332",[3],"Saint-Amand-Montrond","Centre hospitalier ou Promenade Dubreuil / avenue de la République","09:30","11:45",REMI18_LEVET_TOWNS,null],
+ ["18-332",[4],"Saint-Amand-Montrond","Centre hospitalier ou Promenade Dubreuil / avenue de la République","15:15","17:45",REMI18_LEVET_TOWNS,null],
  ["18-311",[1,5],"Châteaumeillant","Maison de santé, mairie, marché, Intermarché ou Espace France Services","09:30","11:30",REMI18_150_TOWNS_1,null],
  ["18-331",[4],"Le Châtelet","Centre-ville / marché","09:35","11:25",REMI18_150_TOWNS_1,null],
  ["18-330",[1],"Lignières","Centre-ville, marché ou halle","10:15","12:05",REMI18_150_TOWNS_1,null],
