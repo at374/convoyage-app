@@ -3510,6 +3510,14 @@ const REMI18_150_TOWNS_2=["Bouzais","Orval","Bruère-Allichamps","Marçais","Sai
 const REMI18_LEVET_TOWNS=["Levet","Lapan","Corquoy","Serruelles","Châteauneuf-sur-Cher","Chavannes","Saint-Baudel","Venesmes","Saint-Loup-des-Chaumes","Uzay-le-Venon","Villecelin","Crézançay-sur-Cher","Montlouis","Saint-Symphorien","La Celle-Condé","Chambon","Vallenay","Lignières"];
 const REMI18_DUNOIS_TOWNS=["Bannegon","Le Pondy","Thaumiers","Verneuil","Raymond","Osmery","Saint-Denis-de-Palin","Lantan","Saint-Germain-des-Bois","Dun-sur-Auron","Bussy","Contres","Parnay","Chalivoy-Milon","Cogny"];
 const REMI18_LOCAL_SERVICES=[
+ ["18-324",[1,6],"Nérondes","Maison de Santé Pluridisciplinaire, Hôtel de Ville (Marché), Intermarché","09:30","11:30",["Ourouer-les-Bourdelins","Blet"],null],
+ ["18-370",[1,2,3,4,5],"Nérondes","Gare SNCF","07:00","18:55",["Ourouer-les-Bourdelins","Blet"],"Train"],
+ ["18-325",[3],"Sancoins","Marché","09:30","11:30",["Ourouer-les-Bourdelins","Blet"],null],
+ ["18-356",[1,2,3,4,5],"Blet","Eglise","07:20","18:30",["Vereaux","Grossouvre","Sagonne","Neuvy-le-Barrois","Chaumont","Givardon","Sancoins","Mornay-sur-Allier","Neuilly-en-Dun","Augy-sur-Aubois","Saint-Aignan-des-Noyers"],"Ligne 145"],
+ ["18-355",[1,2,3,4,5],"La Guerche-sur-l'Aubois","Gare SNCF","08:00","18:05",["Vereaux","Grossouvre","Sancoins"],"Train"],
+ ["18-329",[4],"Saint-Amand-Montrond","Centre Hospitalier Grannetières, Promenade Dubreuil/ Avenue de la République, Intermarché, Supermarché Leclerc","14:30","17:00",["Vereaux","Grossouvre","Sagonne","Neuvy-le-Barrois","Chaumont","Givardon","Sancoins","Mornay-sur-Allier","Neuilly-en-Dun","Augy-sur-Aubois","Saint-Aignan-des-Noyers"],null],
+ ["18-329",[6],"Saint-Amand-Montrond","Centre Hospitalier Grannetières, Promenade Dubreuil/ Avenue de la République, Intermarché, Supermarché Leclerc",["08:45","15:00"],["12:15","18:00"],["Vereaux","Grossouvre","Sagonne","Neuvy-le-Barrois","Chaumont","Givardon","Sancoins","Mornay-sur-Allier","Neuilly-en-Dun","Augy-sur-Aubois","Saint-Aignan-des-Noyers"],null],
+ ["18-308",[3,5],"Sancoins","Maison de Santé, Place Beurrière, Marché, Bi 1(ATAC), Intermarché","09:35","11:50",["Vereaux","Grossouvre","Sagonne","Neuvy-le-Barrois","Chaumont","Givardon","Sancoins","Mornay-sur-Allier","Neuilly-en-Dun","Augy-sur-Aubois","Saint-Aignan-des-Noyers"],null],
  ["18-323",[2,6],"Dun-sur-Auron","Maison de santé, marché, Super U ou France Services","09:35","12:35",REMI18_DUNOIS_TOWNS],
  ["18-369",[1,2,3,4,5],"Dun-sur-Auron","Halte routière","07:30","18:20",REMI18_DUNOIS_TOWNS,"Ligne 145"],
  ["18-335",[3],"Saint-Amand-Montrond","Centre hospitalier ou Promenade Dubreuil / avenue de la République","09:35","12:35",REMI18_DUNOIS_TOWNS],
