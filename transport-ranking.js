@@ -33,7 +33,7 @@
       Math.abs(cents-Math.round(cents))<1e-7?item.priceEUR:null;
     const isReturn=opts.direction==='return';
     const minimumMargin=opts.exactGPSReliable===true&&item.exactDestination===true&&item.accessVerified===true?5:15;
-    const margin=finite(opts.marginMinutes)?Math.max(minimumMargin,opts.marginMinutes):minimumMargin;
+    const margin=finite(opts.marginMinutes)?Math.max(5,opts.marginMinutes):minimumMargin;
     const earliestProvided=opts.earliestDeparture!=null;
     const earliestValid=!earliestProvided||validTime(opts.earliestDeparture);
     const earliest=earliestProvided&&earliestValid?Date.parse(opts.earliestDeparture):NaN;
@@ -118,7 +118,7 @@
       if(opts.earliestDeparture!=null&&Date.parse(x.departure)<Date.parse(opts.earliestDeparture))return false;
       if(opts.direction==='return')return x.slackMinutes===null||x.slackMinutes>=0;
       const minimum=opts.exactGPSReliable===true&&x.exactDestination===true&&x.accessVerified===true?5:15;
-      const margin=finite(opts.marginMinutes)?Math.max(minimum,opts.marginMinutes):minimum;
+      const margin=finite(opts.marginMinutes)?Math.max(5,opts.marginMinutes):minimum;
       return x.slackMinutes===null||x.slackMinutes>=margin;
     });
     const byPrice=(a,b)=>Number(b.feasible)-Number(a.feasible)||

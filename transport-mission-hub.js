@@ -3742,6 +3742,15 @@ const REMI_F_I_FEEDERS=[
   ]
  }
 ];
+// Fiches Rémi+ vérifiées par code INSEE dans la recherche officielle.
+const REMI_ABQS_FEEDERS=[
+ {"line":"A","stop":"Valençay · Place du Champ de foire","arrive":"06:20","back":"18:35","flyer":"https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/36-51.pdf?v=ce134c3d4cc8d47d","towns":["La Vernelle","Lye","Fontguenand","Villentrois-Faverolles-en-Berry","Valençay","Veuil","Luçay-le-Mâle","Vicq-sur-Nahon","Langé"]},
+ {"line":"B","stop":"Chabris · Mairie / Marché / CC Chabris Pays de Bazelle","arrive":"06:15","back":"19:30","flyer":"https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/36-52.pdf?v=ce134c3d4cc8d47d","towns":["Chabris","Menetou-sur-Nahon","Sembleçay","Dun-le-Poëlier","Val-Fouzon","Saint-Christophe-en-Bazelle","Anjouin","Bagneux","Poulaines","Orville"]},
+ {"line":"B","stop":"Vatan · Rue des Récollets","arrive":"06:40","back":"19:05","flyer":"https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/36-53.pdf?v=ce134c3d4cc8d47d","towns":["Buxeuil","Aize","Reboursin","Saint-Pierre-de-Jards","Saint-Florentin","Meunet-sur-Vatan","Luçay-le-Libre","Guilly","La Chapelle-Saint-Laurian","Vatan","Giroux","Fontenay","Liniez","Ménétréols-sous-Vatan"]},
+ {"line":"Q","stop":"Mézières-en-Brenne · Route de Châtellerault(Centre)","arrive":"06:20","back":"19:30","flyer":"https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/36-62.pdf?v=ce134c3d4cc8d47d","towns":["Obterre","Villiers","Saulnay","Paulnay","Sainte-Gemme","Azay-le-Ferron","Mézières-en-Brenne","Martizay","Saint-Michel-en-Brenne","Lingé","Migné"]},
+ {"line":"A","stop":"Levroux · Place de La Poste","arrive":"07:50","back":"19:05","flyer":"https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/36-65.pdf?v=ce134c3d4cc8d47d","towns":["Rouvres-les-Bois","Baudres","Bouges-le-Château","Moulins-sur-Céphons","Bretagne","Levroux","Francillon","Brion","Villegongis","Vineuil"]},
+ {"line":"S","stop":"Pellevoisin · Bourg","arrive":"06:20","back":"19:20","flyer":"https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/36-66.pdf?v=ce134c3d4cc8d47d","towns":["Écueillé","Jeu-Maloches","Gehée","Préaux","Heugnes","Selles-sur-Nahon","Frédille","Pellevoisin","Villegouin"]}
+];
 function remiChateaurouxFeederReference(task,a,b){
  const day=parisDayParts(task.latestArrival||task.earliestDeparture)?.day;
  if(!day||day<'2026-09-01'||day>'2027-08-31'||REMI_ROAD_HOLIDAYS.has(day))return null;
@@ -3753,7 +3762,7 @@ function remiChateaurouxFeederReference(task,a,b){
  const outward=to.includes(chateauroux);
  if(outward===from.includes(chateauroux))return null;
  const townText=outward?from:to;
- for(const {line='433',stop,arrive,back,flyer,towns} of [...REMI433_FEEDERS,REMI_V_FEEDER,...REMI_F_I_FEEDERS]){
+ for(const {line='433',stop,arrive,back,flyer,towns} of [...REMI433_FEEDERS,REMI_V_FEEDER,...REMI_F_I_FEEDERS,...REMI_ABQS_FEEDERS]){
   const town=towns.find(name=>townText.includes(remiTownText(name)));
   if(!town)continue;
   const direction=outward?town+' → Châteauroux':'Châteauroux → '+town;
