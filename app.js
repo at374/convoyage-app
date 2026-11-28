@@ -3274,7 +3274,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
               answer.itineraries, pickupDate, securityMarginMin).slice(0, 5);
             outboundStatus.textContent = options.length ?
               'Aller régional : ' + options.length +
-              ' proposition(s) théoriques depuis le point de domicile enregistré (adresse exacte non vérifiée) :' :
+              ' proposition(s) théoriques depuis le point de domicile enregistré (adresse exacte non vérifiée). Arrivée : ' + securityMarginMin + ' min minimum avant la prise en charge.' :
               'Aller régional : aucune arrivée compatible avec la marge minimale de 5 min. Transport non confirmé — vérifiez vous-même.';
             if (window.CPTransportAdapters && window.CPTransportRanking && options.length) {
               const ranked = window.CPTransportRanking.rank(
