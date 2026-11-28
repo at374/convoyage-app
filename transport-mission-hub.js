@@ -3795,8 +3795,15 @@ const REMI_ABQS_FEEDERS=[
  {"line":"A","stop":"Levroux · Place de La Poste","arrive":"07:50","back":"19:05","flyer":"https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/36-65.pdf?v=ce134c3d4cc8d47d","towns":["Rouvres-les-Bois","Baudres","Bouges-le-Château","Moulins-sur-Céphons","Bretagne","Levroux","Francillon","Brion","Villegongis","Vineuil"]},
  {"line":"S","stop":"Pellevoisin · Bourg","arrive":"06:20","back":"19:20","flyer":"https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/36-66.pdf?v=ce134c3d4cc8d47d","towns":["Écueillé","Jeu-Maloches","Gehée","Préaux","Heugnes","Selles-sur-Nahon","Frédille","Pellevoisin","Villegouin"]}
 ];
-// Dessertes locales publiées dans les fiches Rémi+ des secteurs A, B, I et Q.
+// Dessertes locales publiées dans les fiches Rémi+ des secteurs A, B, I, Q et 433.
 const REMI36_LOCAL_SERVICES=[
+ [59,[2],"Argenton-sur-Creuse","Avenue Rollinat, marché, maison de santé, Clos Saint-Joseph, Mission locale ou Vallée de la Creuse","14:00","16:45"],
+ [59,[6],"Argenton-sur-Creuse","Avenue Rollinat, marché ou Carrefour Market","09:00","12:00"],
+ [60,[3],"Le Blanc","Centre hospitalier, maison de santé, Leclerc ou marché (place André Gasnier)","09:30","11:45"],
+ [60,[6],"Le Blanc","Centre hospitalier, maison de santé, Leclerc ou marché (place André Gasnier)","09:15","11:45"],
+ [60,[5],"Ruffec","Communauté de communes Brenne-Val de Creuse","10:00","12:00"],
+ [61,[5],"Saint-Gaultier","Marché (place du Champ de Foire)","09:00","11:00"],
+ [61,[6],"Argenton-sur-Creuse","Centre / marché","10:15","12:45"],
  [52,[2],"Chabris","Maison de santé, mairie, marché, Pays de Bazelle ou Super U","09:45","11:45"],
  [52,[6],"Chabris","Mairie, marché, Pays de Bazelle ou Super U","09:45","11:45"],
  [57,[3],"Aigurande","Maison médicale Claude Monet, Marche Berrichonne, marché ou Intermarché","09:15","11:45"],
@@ -3818,7 +3825,7 @@ function remi36LocalReferences(task,a,b){
   if(!days.includes(weekday))continue;
   const outbound=end.includes(remiTownText(city));
   if(outbound===start.includes(remiTownText(city)))continue;
-  const {towns,flyer}=[...REMI_F_I_FEEDERS,...REMI_ABQS_FEEDERS].find(g=>g.flyer.includes('/36-'+id+'.pdf'));
+  const {towns,flyer}=[...REMI433_FEEDERS,...REMI_F_I_FEEDERS,...REMI_ABQS_FEEDERS].find(g=>g.flyer.includes('/36-'+id+'.pdf'));
   const town=towns.find(name=>(outbound?start:end).includes(remiTownText(name)));
   if(!town)continue;
   const direction=outbound?town+' → '+city:city+' → '+town;
