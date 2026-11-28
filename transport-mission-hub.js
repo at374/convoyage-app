@@ -3539,6 +3539,41 @@ const REMI800_FEEDERS=[
   'Niherne','Saint-Genou','Saint-Lactencin','Sougé','Vendœuvres','Villedieu-sur-Indre'
  ]}
 ];
+// Dessertes locales publiées dans les fiches Rémi+ 36-63 et 36-64.
+const REMI800_LOCAL_SERVICES=[
+ {sector:0,weekday:3,city:'Clion-sur-Indre',stop:'Bourg (centre) · Maison de santé',arrive:'09:45',back:'12:00'},
+ {sector:0,weekday:5,city:'Châtillon-sur-Indre',stop:'Centre hospitalier, marché (place du Mail) ou Intermarché',arrive:'09:45',back:'12:00'},
+ {sector:1,weekday:3,city:'Villedieu-sur-Indre',stop:'Rue Jean Jaurès · Maison de santé et marché',arrive:'09:35',back:'11:00'},
+ {sector:1,weekday:5,city:'Buzançais',stop:'Marché (place de Gaulle) ou Maison de santé',arrive:'09:45',back:'12:00'}
+];
+function remi800LocalReference(task,a,b){
+ const day=parisDayParts(task.latestArrival||task.earliestDeparture)?.day;
+ if(!day||day<'2026-11-10'||day>'2027-08-31'||REMI_ROAD_HOLIDAYS.has(day))return null;
+ const date=new Date(day+'T12:00:00Z');
+ const start=remiTownText(task.fromCity||task.from?.city||task.from?.town||a);
+ const end=remiTownText(task.toCity||task.to?.city||task.to?.town||b);
+ for(const service of REMI800_LOCAL_SERVICES){
+  const {sector,weekday,city,stop,arrive,back}=service;
+  if(date.getUTCDay()!==weekday)continue;
+  const outbound=end.includes(remiTownText(city));
+  if(outbound===start.includes(remiTownText(city)))continue;
+  const {towns,flyer}=REMI800_FEEDERS[sector];
+  const town=towns.find(name=>(outbound?start:end).includes(remiTownText(name)));
+  if(!town)continue;
+  const direction=outbound?town+' → '+city:city+' → '+town;
+  return {
+   name:'Rémi+ desserte locale · '+direction,
+   status:'Navette sur réservation',
+   timetable:[outbound?arrive:back],
+   timetableDirection:direction,
+   timetableLabel:outbound?'Arrivée prévue à destination':'Départ de la navette au retour',
+   phone:'0 806 70 33 33',
+   note:'Arrêts desservis : '+stop+'. Appeler avant 17 h le '+remiBookingDeadline(date)+'. Rémi confirme l’arrêt et l’heure de prise en charge.',
+   url:'https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/'+flyer+'.pdf?v=ce134c3d4cc8d47d'
+  };
+ }
+ return null;
+}
 const REMI800_CORRIDOR=[
  'Châteauroux','Buzançais','Saint-Genou','Clion-sur-Indre','Châtillon-sur-Indre','Fléré-la-Rivière',
  'Bridoré','Verneuil-sur-Indre','Saint-Jean-Saint-Germain','Perrusson','Loches','Chambourg-sur-Indre',
@@ -3800,6 +3835,8 @@ function tadFor(task){
  if(remi185)base.push(remi185);
  const remi800=remi800FeederReference(task||{},a,b);
  if(remi800)base.push(remi800);
+ const remi800Local=remi800LocalReference(task||{},a,b);
+ if(remi800Local)base.push(remi800Local);
  const remiChateauroux=remiChateaurouxFeederReference(task||{},a,b);
  if(remiChateauroux)base.push(remiChateauroux);
  const pipa=/pipa|parc industriel de la plaine de l.?ain|saint[- ]?vulbas/i.test(a+' '+b);
