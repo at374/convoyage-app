@@ -11,6 +11,7 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'alliance-auch',name:'Alliance Grand Auch',zone:'Occitanie',match:/alliance.*auch|alliance bus/i,sources:['https://transport.data.gouv.fr/resources/84228'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Collecteur et moteur existants ; équivalence du flux actuel et trajets à vérifier ; TAD hors GTFS statique'},
  {id:'lio-interurbain-occitanie',name:'liO cars interurbains Occitanie',zone:'Occitanie',match:/lio.*(interurbain|occitanie)/i,sources:['https://transport.data.gouv.fr/datasets/departement/65'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Moteur existant ; archive et couverture départementale à vérifier'},
  {id:'navettes-bagneres-mongie',name:'Navettes Bagnères-de-Bigorre La Mongie',zone:'Occitanie',match:/bagneres|mongie/i,sources:['https://transport.data.gouv.fr/datasets/departement/65'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'GTFS recensé ; calendrier saisonnier, URL individuelle et tarifs à vérifier'},
  {id:'tlp-tarbes-lourdes',name:'TLP Mobilités Tarbes Lourdes',zone:'Occitanie',match:/tlp|tarbes|lourdes/i,sources:['https://transport.data.gouv.fr/resources/83134'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Collecteur et moteur existants ; GTFS statique à vérifier en exécution ; GTFS-RT non validé (266 erreurs au 28/11/2026)'},
