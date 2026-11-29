@@ -2,7 +2,7 @@
 
 Généré le 2026-11-29 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**523 / 525 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
+**528 / 530 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -49,6 +49,11 @@ Généré le 2026-11-29 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | cars_deux_sevres (dimanche) | cars-region-deux-sevres.zip | 496 | OK | 2026-12-06 15:10:00 retrouvée (14 départs proposés) |
 | pybus_parthenay (semaine) | pybus-parthenay.zip | 41 | OK | 2026-11-30 07:23:00 retrouvée (8 départs proposés) |
 | pybus_parthenay (samedi) | pybus-parthenay.zip | 41 | OK | 2026-12-05 09:00:00 retrouvée (4 départs proposés) |
+| filbus_saint_maixent (semaine) | filbus-saint-maixent.zip | 15 | OK | 2026-11-30 09:16:00 retrouvée (16 départs proposés) |
+| tbus_thouars (semaine) | tbus-thouars.zip | 44 | OK | 2026-11-30 07:25:00 retrouvée (16 départs proposés) |
+| tbus_thouars (samedi) | tbus-thouars.zip | 44 | OK | 2026-12-05 12:08:00 retrouvée (6 départs proposés) |
+| trema_bressuire (semaine) | trema-bressuire.zip | 369 | OK | 2026-11-30 09:41:00 retrouvée (12 départs proposés) |
+| trema_bressuire (samedi) | trema-bressuire.zip | 369 | OK | 2026-12-05 09:41:00 retrouvée (4 départs proposés) |
 | cars_creuse (semaine) | cars-region-creuse.zip | 167 | OK | 2026-11-30 07:57:00 retrouvée (10 départs proposés) |
 | cars_creuse (samedi) | cars-region-creuse.zip | 167 | OK | 2026-12-05 13:26:00 retrouvée (4 départs proposés) |
 | cars_creuse (dimanche) | cars-region-creuse.zip | 167 | OK | 2026-12-06 06:31:00 retrouvée (5 départs proposés) |
