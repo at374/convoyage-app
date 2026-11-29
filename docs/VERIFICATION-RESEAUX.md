@@ -2,7 +2,7 @@
 
 Généré le 2026-11-29 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**528 / 530 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
+**534 / 536 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -54,6 +54,12 @@ Généré le 2026-11-29 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | tbus_thouars (samedi) | tbus-thouars.zip | 44 | OK | 2026-12-05 12:08:00 retrouvée (6 départs proposés) |
 | trema_bressuire (semaine) | trema-bressuire.zip | 369 | OK | 2026-11-30 09:41:00 retrouvée (12 départs proposés) |
 | trema_bressuire (samedi) | trema-bressuire.zip | 369 | OK | 2026-12-05 09:41:00 retrouvée (4 départs proposés) |
+| cars_charente_maritime (semaine) | cars-region-charente-maritime.zip | 740 | OK | 2026-11-30 12:45:00 retrouvée (2 départs proposés) |
+| cars_charente_maritime (samedi) | cars-region-charente-maritime.zip | 740 | OK | 2026-12-05 12:45:00 retrouvée (2 départs proposés) |
+| cars_charente_maritime (dimanche) | cars-region-charente-maritime.zip | 740 | OK | 2026-12-06 10:30:00 retrouvée (4 départs proposés) |
+| ariane_aunis (semaine) | ariane-aunis.zip | 20 | OK | 2026-11-30 08:15:00 retrouvée (2 départs proposés) |
+| respire_ile_de_re (semaine) | respire-ile-de-re.zip | 22 | OK | 2026-11-30 08:10:00 retrouvée (11 départs proposés) |
+| respire_ile_de_re (samedi) | respire-ile-de-re.zip | 22 | OK | 2026-12-05 08:10:00 retrouvée (11 départs proposés) |
 | cars_creuse (semaine) | cars-region-creuse.zip | 167 | OK | 2026-11-30 07:57:00 retrouvée (10 départs proposés) |
 | cars_creuse (samedi) | cars-region-creuse.zip | 167 | OK | 2026-12-05 13:26:00 retrouvée (4 départs proposés) |
 | cars_creuse (dimanche) | cars-region-creuse.zip | 167 | OK | 2026-12-06 06:31:00 retrouvée (5 départs proposés) |
