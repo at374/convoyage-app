@@ -316,6 +316,14 @@ async function runSync() {
     const page = await context.newPage();
     let reconnecteCeTour = false;
     if (!sessionStockee) { await loginDriiveMe(page, cred.email, cred.password); reconnecteCeTour = true; }
+    else {
+      // 29/11/2026 : avec une session restaurée, on ne passe jamais par loginDriiveMe() (qui fait le seul
+      // page.goto() du fichier) — la page neuve reste donc sur about:blank, où les fetch() à chemin relatif
+      // de dmFetch() échouent (« Failed to parse URL from /fr-FR/... », pas d'origine valide pour résoudre
+      // le chemin). Il faut quand même naviguer vers le site (les cookies restaurés s'appliquent) avant tout
+      // appel à dmFetch/dmVille/dmPages, sans remplir le formulaire de connexion.
+      await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+    }
 
     let resultat = await traiterLot(page, aLire, villeCache);
     if (resultat.connexionPerdue && !reconnecteCeTour) {
