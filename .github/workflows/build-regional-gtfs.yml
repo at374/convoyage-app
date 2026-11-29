@@ -53,96 +53,120 @@ jobs:
       - name: Tests hors ligne du script
         run: python3 -I tests/python/test_build_regional_gtfs.py
       - name: Télécharger, extraire et valider
+        id: build_feeds
         run: python3 -I scripts/build_regional_gtfs.py --out data/gtfs
       - name: Vérifier les trajets réels de BFC dans le moteur de mission
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/mobigo-bfc-real-slices.test.cjs
       - name: Vérifier les règles de montée Optymo avant raccordement
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/optymo-gtfs-access.test.cjs
       - name: Vérifier les horaires actifs Fluo Grand Est dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/fluo-grand-est-real-feed.test.cjs
       - name: Vérifier les horaires actifs Soléa dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/solea-mulhouse-real-feed.test.cjs
       - name: Vérifier les horaires actifs STAN dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/stan-nancy-real-feed.test.cjs
       - name: Vérifier les horaires actifs Grand Reims dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/grand-reims-real-feed.test.cjs
       - name: Vérifier les 18 réseaux terrestres des Pays de la Loire dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/pays-de-la-loire-real-feeds.test.cjs
       - name: Vérifier les 24 réseaux terrestres de Bretagne dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/bretagne-real-agency-feeds.test.cjs
       - name: Vérifier les agences terrestres IDFM réelles dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/idfm-real-agency-feeds.test.cjs
       - name: Vérifier les flux urbains Grand Est dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/grand-est-urban-real-feeds.test.cjs tests/grand-est-mission-providers-real.test.cjs
       - name: Vérifier Forbus sans sa ligne transfrontalière dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/forbus-real-feed.test.cjs
       - name: Vérifier TeMo’b sans sa ligne transfrontalière dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/temob-real-feed.test.cjs
       - name: Vérifier les réseaux urbains Hauts-de-France dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/hauts-de-france-urban-real-feeds.test.cjs
       - name: Vérifier les 28 réseaux de Normandie dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/normandie-real-agency-feeds.test.cjs
       - name: Vérifier les 19 réseaux JVMALIN dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/centre-val-de-loire-real-feeds.test.cjs
       - name: Vérifier les horaires ZOU Proximité PACA dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/paca-zou-proximity-real-feed.test.cjs
       - name: Vérifier les cars ZOU Express sans trains ni lignes frontalières
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/paca-zou-express-real-feed.test.cjs
       - name: Vérifier Lignes d’Azur et les deux services terrestres Mistral
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/paca-urban-real-feeds.test.cjs
       - name: Vérifier le bus M Réso de Voiron jusqu’à l’arrêt Louis Néel
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/mreso-voironnais-real-feed.test.cjs
       - name: Vérifier les fragments et horaires liO Occitanie dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/occitanie-lio-real-feed.test.cjs
       - name: Vérifier Tisséo, TaM et Tango dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/occitanie-urban-real-feeds.test.cjs
       - name: Vérifier les Cars Région Nouvelle-Aquitaine dans l’indexeur GTFS
+        if: ${{ !cancelled() && steps.build_feeds.outcome == 'success' }}
         env:
           REQUIRE_REAL_GTFS: '1'
         run: node --test tests/nouvelle-aquitaine-regional-cars-real-feed.test.cjs
       - name: Publier les flux validés
+        if: ${{ success() }}
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash

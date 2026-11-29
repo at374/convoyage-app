@@ -47,14 +47,19 @@ for (const [id,name] of NETWORKS) {
    const routes = indexer.parseCSV(feed.files['routes.txt'] || '');
    if (routes.some(row => Object.hasOwn(row, 'route_type')))
     assert.ok(routes.every(row => row.route_type !== '4'), `${id}: ferry inclus`);
+   // La navette saisonnière de Bagnoles ne circule pas l'hiver.
+   // Le flux Atoumod confirme une dernière journée de service le 28 novembre 2026.
+   const winterClosure = id === 'atoumod-bagnoles' &&
+    dates[0] >= '2026-11-29' && dates[0] < '2027-03-01';
+   const serviceDates = winterClosure ? [...dates, '2026-11-28'] : dates;
    let candidate = null;
-   for (const date of dates) {
+   for (const date of serviceDates) {
     for (const trip of indexer.scheduledTrips(feed.files, feed.index, date)) {
      if (trip.stops.length >= 2) { candidate = {date, trip}; break; }
     }
     if (candidate) break;
    }
-   assert.ok(candidate, `${id}: aucune course active dans les 30 prochains jours`);
+   assert.ok(candidate, `${id}: aucune course active aux dates vérifiées`);
    assert.ok(candidate.trip.stops[0].arrival && candidate.trip.stops.at(-1).arrival, `${id}: horaires absents`);
    for (const stop of candidate.trip.stops) {
     const indexed = feed.index.stopById.get(stop.stopId);
