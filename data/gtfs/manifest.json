@@ -3,6 +3,34 @@
  "generatedAt": "2026-11-29T10:35:47.201787+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+    "navettes-tignes": {
+      "network": "Navettes Tignes",
+      "file": "navettes-tignes.zip",
+      "sha256": "9da2931ca3909f0ce2be014eb36a3a7ac3561d34d51047dc6595fec69e9ffc70",
+      "bytes": 31038,
+      "bounds": [
+        45.45,
+        6.89,
+        45.52,
+        6.98
+      ],
+      "origin": "https://www.data.gouv.fr/api/1/datasets/r/9f5669e6-202f-4166-99e4-0e15586e1473",
+      "trips": 296
+    },
+    "navettes-val-disere": {
+      "network": "Navettes Val-d’Isère",
+      "file": "navettes-val-disere.zip",
+      "sha256": "f4c207092ec1d3648850960f4b2dc78aaa70faa568c65e8329966eb6ef42d9f6",
+      "bytes": 59919,
+      "bounds": [
+        45.43,
+        6.92,
+        45.5,
+        7.02
+      ],
+      "origin": "https://www.data.gouv.fr/api/1/datasets/r/d6c3eae8-fab6-4ff2-adc2-32bb2d213dd7",
+      "trips": 696
+    },
     "skibus-courchevel": {
       "network": "Skibus Courchevel",
       "file": "skibus-courchevel.zip",
