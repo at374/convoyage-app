@@ -11,6 +11,7 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'elios-villeneuvois',name:'Elios Grand Villeneuvois',zone:'Nouvelle-Aquitaine',match:/elios|villeneuvois/i,sources:['https://transport.data.gouv.fr/resources/82189'],fare:'Gratuit (0 €)',fareOk:true,recorded:[],note:'Gratuité confirmée par la collectivité ; archive, emprise, trajets et tarif moteur à valider'},
  {id:'mbus-montesquieu',name:"M'Bus Montesquieu",zone:'Nouvelle-Aquitaine',match:/montesquieu/i,sources:['https://transport.data.gouv.fr/resources/81555'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive, emprise et trajets à valider ; TAD à rechercher séparément'},
  {id:'proxbus-jalle',name:'Proxbus Jalle Eau Bourde',zone:'Nouvelle-Aquitaine',match:/proxbus|jalle.eau.bourde/i,sources:['https://transport.data.gouv.fr/resources/81557'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'TAD et sept anomalies de durée : ne pas activer le moteur avant validation des réservations et horaires'},
  {id:'alego-coban',name:'Alégo Bassin Nord',zone:'Nouvelle-Aquitaine',match:/alego|coban/i,sources:['https://transport.data.gouv.fr/resources/82155'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive et emprise à valider ; anomalies GTFS à contrôler ; TAD à vérifier'},
