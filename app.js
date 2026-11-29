@@ -381,16 +381,17 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (pauseActive()) return { couleur: 'gris', resume: 'En pause : heures de désactivation (reprise à ' + lirePause().fin.replace(':', 'h') + ')', details: [] };   // V146 : la nuit choisie, pas une panne
     return window.CPEtat.etat(etat.sources, Date.now(), { horsConnexion: !!etat.erreur });
   }
-  // V152 : fenêtre d'alerte bien visible quand il faut se reconnecter à Hiflow (reconnexion manuelle
-  // sur le téléphone). V327 (29/11/2026) : DriiveMe exclu — depuis le robot Cloud Run (lecture native
-  // coupée, cf. PLATEFORMES_LECTURE_NATIVE_SUSPENDUES dans plateformes.js), le téléphone continue
-  // d'écrire périodiquement un statut « pas connecté à DriiveMe » dans sources_etat sans rapport avec
-  // le vrai état du robot ; cette alerte poussait donc à tort à se reconnecter manuellement depuis le
-  // téléphone, ce qui relancerait un second lecteur en parallèle du robot (cause du blocage Cloudflare
-  // du 29/11/2026). Retirer 'driiveme' d'ici si on revient un jour à une lecture native pour DriiveMe.
+  // V152 : fenêtre d'alerte bien visible quand il faut se reconnecter manuellement sur le téléphone
+  // (Otoqi, Pop Valet). V327 (29/11/2026) : DriiveMe puis Hiflow exclus — les deux ont désormais leur
+  // propre robot Cloud Run et leur lecture native a été coupée (cf. PLATEFORMES_LECTURE_NATIVE_SUSPENDUES
+  // dans plateformes.js), mais le téléphone continue d'écrire périodiquement un statut « pas connecté »
+  // dans sources_etat sans rapport avec le vrai état du robot ; cette alerte poussait donc à tort à se
+  // reconnecter manuellement depuis le téléphone, ce qui relancerait un second lecteur en parallèle du
+  // robot (cause du blocage Cloudflare du 29/11/2026 sur DriiveMe). Retirer 'hiflow'/'conduisez' ou
+  // 'driiveme' d'ici si on revient un jour à une lecture native pour l'une de ces plateformes.
   function alerteConnexion() {
     try {
-      const lignes = (etat.sources || []).filter(s => /conduisez|hiflow|pop ?valet|otoqi/i.test(String(s.platform)) && s.ok === false && /connect|identifi|session|login/i.test(String(s.message || '')) && !/internet|réseau|reseau|serveur/i.test(String(s.message || '')));
+      const lignes = (etat.sources || []).filter(s => /pop ?valet|otoqi/i.test(String(s.platform)) && s.ok === false && /connect|identifi|session|login/i.test(String(s.message || '')) && !/internet|réseau|reseau|serveur/i.test(String(s.message || '')));
       const ancienne = document.getElementById('alerteCo');
       if (!lignes.length || pauseActive()) { if (ancienne) ancienne.remove(); return; }
       if (ancienne || (window.__coSnooze && Date.now() < window.__coSnooze)) return;
