@@ -11,6 +11,7 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'mio-millau',name:'Mio Millau',zone:'Occitanie',match:/mio.*millau|millau/i,sources:['https://transport.data.gouv.fr/resources/83978'],fare:'Gratuit (0 €)',fareOk:true,recorded:[],note:'Gratuité officielle depuis septembre 2025 ; archive et emprise à valider ; horaires 2026 uniquement'},
  {id:'evidence-cahors',name:'Evidence Grand Cahors',zone:'Occitanie',match:/evidence.*cahors|grand.cahors/i,sources:['https://transport.data.gouv.fr/datasets/region/76?format=GTFS'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'GTFS recensé ; archive individuelle et trajets à valider'},
  {id:'lebus-figeac',name:'Figeac Le Bus',zone:'Occitanie',match:/figeac/i,sources:['https://transport.data.gouv.fr/datasets/region/76?format=GTFS'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'GTFS et GTFS-RT recensés ; archive individuelle et trajets à valider'},
  {id:'tm-montauban',name:'Transports Montalbanais',zone:'Occitanie',match:/montalbanais|semtm/i,sources:['https://transport.data.gouv.fr/resources/84120'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'44 lignes ; archive et emprise à vérifier avant activation ; TAD à rechercher séparément'},
