@@ -349,6 +349,8 @@ FILTERED_MIRROR = [
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [
+    {'id': 'skibus-courchevel', 'network': 'Skibus Courchevel', 'dataset': 'skibus-courchevel-hiver',
+     'url': 'https://transport.data.gouv.fr/resources/84102/download', 'bounds': [45.39,6.52,45.49,6.68]},
     {'id': 'meribus-tarentaise', 'network': 'Méribus',
      'url': 'https://transport.data.gouv.fr/resources/82682/download', 'bounds': [45.36,6.54,45.45,6.59],
      'dataset': 'meribus-ete'},

@@ -3,6 +3,20 @@
  "generatedAt": "2026-11-29T10:35:47.201787+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+    "skibus-courchevel": {
+      "network": "Skibus Courchevel",
+      "file": "skibus-courchevel.zip",
+      "sha256": "53e08291adfaa6d0e5effa91602ab31934a5651b9608fa869aa993a0f937977a",
+      "bytes": 83607,
+      "bounds": [
+        45.39,
+        6.52,
+        45.49,
+        6.68
+      ],
+      "origin": "https://transport.data.gouv.fr/resources/84102/download",
+      "trips": 117
+    },
     "meribus-tarentaise": {
       "network": "Méribus",
       "file": "meribus-tarentaise.zip",
