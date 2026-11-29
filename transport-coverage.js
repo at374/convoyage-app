@@ -11,6 +11,8 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'lio-interurbain-occitanie',name:'liO cars interurbains Occitanie',zone:'Occitanie',match:/lio.*(interurbain|occitanie)/i,sources:['https://transport.data.gouv.fr/datasets/departement/65'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Moteur existant ; archive et couverture départementale à vérifier'},
+ {id:'navettes-bagneres-mongie',name:'Navettes Bagnères-de-Bigorre La Mongie',zone:'Occitanie',match:/bagneres|mongie/i,sources:['https://transport.data.gouv.fr/datasets/departement/65'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'GTFS recensé ; calendrier saisonnier, URL individuelle et tarifs à vérifier'},
  {id:'tlp-tarbes-lourdes',name:'TLP Mobilités Tarbes Lourdes',zone:'Occitanie',match:/tlp|tarbes|lourdes/i,sources:['https://transport.data.gouv.fr/resources/83134'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Collecteur et moteur existants ; GTFS statique à vérifier en exécution ; GTFS-RT non validé (266 erreurs au 28/11/2026)'},
  {id:'navette-oloron',name:'La Navette Oloron Sainte-Marie',zone:'Nouvelle-Aquitaine',match:/oloron/i,sources:['https://zenbus.net/gtfs/static/download.zip?dataset=oloron'],fare:'Gratuit (0 €)',fareOk:true,recorded:[],note:'Source officielle Zenbus ; archive et emprise à contrôler avant activation moteur'},
  {id:'idelis-pau',name:'Idelis Pau',zone:'Nouvelle-Aquitaine',match:/idelis/i,sources:['Collecteur existant idelis-pau'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Déjà déclaré dans le moteur ; archive et trajets à vérifier'},
