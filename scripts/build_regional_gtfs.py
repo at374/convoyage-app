@@ -114,6 +114,7 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'tub-decazeville', 'network': 'TUB Decazeville', 'url': 'https://transport.data.gouv.fr/resources/11492/download', 'bounds': [44.45,2.15,44.65,2.4]},
     {'id': 'agglobus-rodez', 'network': 'Agglobus Rodez', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/f17028a4-61ff-4b84-8856-f7c8937a2c28', 'bounds': [44.25,2.45,44.45,2.75]},
     {'id': 'mio-millau', 'network': 'Mio Millau', 'url': 'https://transport.data.gouv.fr/resources/83978/download', 'bounds': [44.04,2.99,44.15,3.15]},
     {'id': 'tm-montauban', 'network': 'Transports Montalbanais', 'url': 'https://transport.data.gouv.fr/resources/84120/download', 'bounds': [43.85,1.15,44.2,1.6]},
