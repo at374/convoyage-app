@@ -11,6 +11,7 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'cars-region-gironde',name:'Cars Régionaux 33',zone:'Nouvelle-Aquitaine',match:/cars.*(33|gironde)/i,sources:['https://transport.data.gouv.fr/resources/82338'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive et emprise à valider ; conditions TAD à vérifier'},
  {id:'respire-ile-de-re',name:'RespiRé',zone:'Nouvelle-Aquitaine',match:/respiré|respire/i,sources:['https://transport.data.gouv.fr/resources/8597'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Réseau saisonnier ; archive et trajets à valider ; GTFS-RT disponible mais non raccordé'},
  {id:'ariane-aunis',name:'Navette Ariane Aunis Atlantique',zone:'Nouvelle-Aquitaine',match:/ariane.*aunis|keolis_littoral/i,sources:['https://transport.data.gouv.fr/resources/83982'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive et emprise à valider ; TAD non renseigné dans le flux'},
  {id:'cars-region-charente-maritime',name:'Cars Régionaux 17',zone:'Nouvelle-Aquitaine',match:/cars.*(17|charente.maritime)/i,sources:['https://transport.data.gouv.fr/resources/82326'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive et emprise à valider ; exclure ferries ; contrôler durées nulles lignes 150/151/152/155'},
