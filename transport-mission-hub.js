@@ -1162,6 +1162,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['navettes-val-disere','Navettes Val-d’Isère','navettes-val-disere.zip',[45.43,6.92,45.5,7.02]],
  ['funiculaire-des-arcs','Funiculaire des Arcs','funiculaire-des-arcs.zip',[45.59,6.77,45.62,6.8]],
  ['navettes-bourg-saint-maurice','Navettes Bourg-Saint-Maurice – Les Arcs','navettes-bourg-saint-maurice.zip',[45.56,6.72,45.63,6.85]],
+ ['cars_correze','Cars Régionaux 19 - Corrèze','cars-region-correze.zip',[44.85,1.15,45.85,2.65]],
  ['agglobus_gueret','Agglo Bus Grand Guéret','agglobus-gueret.zip',[45.95,1.75,46.30,2.10]],
  ['navettes-loire-forez','Navettes Loire Forez','navettes-loire-forez.zip',[45.48,4.04,45.62,4.27]],
  ['transaltitude-isere','Transaltitude Isère','transaltitude-isere.zip',[44.89,4.97,45.24,6.14]],
