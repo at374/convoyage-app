@@ -1,0 +1,27 @@
+name: Inventaire national API transports
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/otp-pan-discover.cjs'
+      - 'tests/otp-pan-realtime-discovery.test.cjs'
+      - '.github/workflows/inventaire-api-transports.yml'
+  schedule:
+    - cron: '25 4 * * 1'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/otp-pan-discover.test.cjs tests/otp-pan-realtime-discovery.test.cjs
+      - run: node scripts/otp-pan-discover.cjs --national --realtime > inventaire-api-transports.json
+      - run: node -e "const x=require('./inventaire-api-transports.json'); if(!x.resourceCount) throw Error('Catalogue vide'); console.log(x.resourceCount+' ressources')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventaire-api-transports
+          path: inventaire-api-transports.json
