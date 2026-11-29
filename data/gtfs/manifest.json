@@ -3,6 +3,48 @@
  "generatedAt": "2026-11-29T10:35:47.201787+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+    "meribus-tarentaise": {
+      "network": "Méribus",
+      "file": "meribus-tarentaise.zip",
+      "sha256": "9e3fb6a6570fc3cea7b3f05646c2ecc6e1f8fbf63d46ad111534a91fded2f4ef",
+      "bytes": 117746,
+      "bounds": [
+        45.36,
+        6.54,
+        45.45,
+        6.59
+      ],
+      "origin": "https://transport.data.gouv.fr/resources/82682/download",
+      "trips": 687
+    },
+    "funiculaire-des-arcs": {
+      "network": "Funiculaire des Arcs",
+      "file": "funiculaire-des-arcs.zip",
+      "sha256": "aed0f2990ca1d9e8e72263ea703a129352f6d987a019398a6b3e88f8a64340c5",
+      "bytes": 5323,
+      "bounds": [
+        45.59,
+        6.77,
+        45.62,
+        6.8
+      ],
+      "origin": "https://transport.data.gouv.fr/resources/83848/download",
+      "trips": 94
+    },
+    "transaltitude-isere": {
+      "network": "Transaltitude Isère",
+      "file": "transaltitude-isere.zip",
+      "sha256": "fef53a2a46227f29ed0ac9f0f96a8ae3b738fdee8f3a01de1453a6df97ec3991",
+      "bytes": 16153,
+      "bounds": [
+        44.89,
+        4.97,
+        45.24,
+        6.14
+      ],
+      "origin": "https://www.data.gouv.fr/api/1/datasets/r/932fb155-53d5-4717-87e0-b42fe3aa538b",
+      "trips": 179
+    },
     "navespace-montmelian": {
       "network": "Nav'espace Montmélian",
       "file": "navespace-montmelian.zip",

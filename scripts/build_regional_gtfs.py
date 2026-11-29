@@ -114,6 +114,9 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'transaltitude-isere', 'network': 'Transaltitude Isère',
+     'url': 'https://www.data.gouv.fr/api/1/datasets/r/932fb155-53d5-4717-87e0-b42fe3aa538b', 'bounds': [44.89,4.97,45.24,6.14],
+     'keep_complete_trips': True, 'keep_transfers': True},
     {'id': 'remi36-433', 'network': 'Rémi 36 · 433 Poitiers – Le Blanc – Châteauroux',
      'url': 'https://fr.ftp.opendatasoft.com/centrevaldeloire/OKINAGTFS/GTFS_AO/REMI.zip',
      'pattern': r'remi\s*36', 'route_ids': {'REMI36:Line:433'},
@@ -346,6 +349,12 @@ FILTERED_MIRROR = [
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [
+    {'id': 'meribus-tarentaise', 'network': 'Méribus',
+     'url': 'https://transport.data.gouv.fr/resources/82682/download', 'bounds': [45.36,6.54,45.45,6.59],
+     'dataset': 'meribus-ete'},
+    {'id': 'funiculaire-des-arcs', 'network': 'Funiculaire des Arcs',
+     'url': 'https://transport.data.gouv.fr/resources/83848/download', 'bounds': [45.59,6.77,45.62,6.8],
+     'dataset': 'funiculaire-des-arcs'},
     {'id': 'navespace-montmelian', 'network': "Nav'espace Montmélian", 'dataset': 'navespace',
      'url': 'https://transport.data.gouv.fr/resources/84277/download', 'bounds': [45.47, 6.02, 45.51, 6.06]},
     {'id': 'tac-annemasse', 'network': 'TAC Annemasse', 'url': 'https://s3.eu-west-1.amazonaws.com/files.orchestra.ratpdev.com/networks/tp2a/exports/medias.zip', 'bounds': [46.1, 5.98, 46.27, 6.42]},
