@@ -114,6 +114,7 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'proxbus-jalle', 'network': 'Proxbus Jalle Eau Bourde', 'url': 'https://transport.data.gouv.fr/resources/81557/download', 'bounds': [44.60,-0.95,44.90,-0.50]},
     {'id': 'alego-coban', 'network': 'Alégo Bassin Nord', 'url': 'https://transport.data.gouv.fr/resources/82155/download', 'bounds': [44.55,-1.3,44.9,-0.7]},
     {'id': 'baia-cobas', 'network': 'Baïa Bassin Sud', 'url': 'https://transport.data.gouv.fr/resources/82319/download', 'bounds': [44.45,-1.35,44.75,-0.85]},
     {'id': 'cars-region-gironde', 'network': 'Cars Régionaux 33 - Gironde', 'url': 'https://transport.data.gouv.fr/resources/82338/download', 'bounds': [44.1,-1.4,45.7,0.4]},
