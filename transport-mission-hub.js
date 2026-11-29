@@ -1606,6 +1606,7 @@ async function gtfsCacheFetch(r,url,init){
  return response;
 }
 const BOARDING_REALTIME_FEEDS={
+ ge_solea:{name:'Soléa',url:'https://proxy.transport.data.gouv.fr/resource/solea-mulhouse-gtfs-rt'},
  'temob-thionville':{name:'TeMo’b',url:'https://proxy.transport.data.gouv.fr/resource/fluo-temob-thionville-gtfs-rt'},
  ge_grand_reims_mobilites:{name:'Grand Reims Mobilités',url:'https://proxy.transport.data.gouv.fr/resource/fluo-citura-reims-gtfs-rt'}
 };
