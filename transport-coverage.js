@@ -11,6 +11,7 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'proxbus-jalle',name:'Proxbus Jalle Eau Bourde',zone:'Nouvelle-Aquitaine',match:/proxbus|jalle.eau.bourde/i,sources:['https://transport.data.gouv.fr/resources/81557'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'TAD et sept anomalies de durée : ne pas activer le moteur avant validation des réservations et horaires'},
  {id:'alego-coban',name:'Alégo Bassin Nord',zone:'Nouvelle-Aquitaine',match:/alego|coban/i,sources:['https://transport.data.gouv.fr/resources/82155'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive et emprise à valider ; anomalies GTFS à contrôler ; TAD à vérifier'},
  {id:'baia-cobas',name:'Baïa Bassin Sud',zone:'Nouvelle-Aquitaine',match:/baia|cobas/i,sources:['https://transport.data.gouv.fr/resources/82319'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive et emprise à valider ; anomalies GTFS à contrôler ; TAD à vérifier'},
  {id:'cars-region-gironde',name:'Cars Régionaux 33',zone:'Nouvelle-Aquitaine',match:/cars.*(33|gironde)/i,sources:['https://transport.data.gouv.fr/resources/82338'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive et emprise à valider ; conditions TAD à vérifier'},
