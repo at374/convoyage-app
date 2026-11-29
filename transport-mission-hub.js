@@ -1175,6 +1175,8 @@ const LOCAL_GTFS_NETWORKS=[
  ['ariane_aunis','Navette Ariane Aunis Atlantique','ariane-aunis.zip',[46.15,-1.2,46.4,-0.6]],
  ['respire_ile_de_re','RespiRé','respire-ile-de-re.zip',[46.10,-1.57,46.28,-1.12]],
  ['cars_gironde','Cars Régionaux 33','cars-region-gironde.zip',[44.1,-1.4,45.7,0.4]],
+ ['alego_coban','Alégo Bassin Nord','alego-coban.zip',[44.55,-1.3,44.9,-0.7]],
+ ['baia_cobas','Baïa Bassin Sud','baia-cobas.zip',[44.45,-1.35,44.75,-0.85]],
  ['cars_creuse','Cars Régionaux 23 - Creuse','cars-region-creuse.zip',[45.5,1.1,46.6,2.8]],
  ['cars_correze','Cars Régionaux 19 - Corrèze','cars-region-correze.zip',[44.85,1.15,45.85,2.65]],
  ['agglobus_gueret','Agglo Bus Grand Guéret','agglobus-gueret.zip',[45.95,1.75,46.30,2.10]],
