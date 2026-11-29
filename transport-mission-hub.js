@@ -1172,6 +1172,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['tbus_thouars',"T'Bus Thouars",'tbus-thouars.zip',[46.9,-0.4,47.1,-0.05]],
  ['trema_bressuire','Tréma Bocage Bressuirais','trema-bressuire.zip',[46.65,-0.85,47.15,-0.15]],
  ['cars_charente_maritime','Cars Régionaux 17','cars-region-charente-maritime.zip',[45.0,-1.65,46.4,0.1]],
+ ['ariane_aunis','Navette Ariane Aunis Atlantique','ariane-aunis.zip',[46.15,-1.2,46.4,-0.6]],
  ['cars_creuse','Cars Régionaux 23 - Creuse','cars-region-creuse.zip',[45.5,1.1,46.6,2.8]],
  ['cars_correze','Cars Régionaux 19 - Corrèze','cars-region-correze.zip',[44.85,1.15,45.85,2.65]],
  ['agglobus_gueret','Agglo Bus Grand Guéret','agglobus-gueret.zip',[45.95,1.75,46.30,2.10]],
