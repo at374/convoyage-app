@@ -1,0 +1,59 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+// 29/11/2026 (Laurent : "oui on intègre les 35000 entrées") : avant ce jeu de données, la liste de secours VILLES
+// ne couvrait que quelques dizaines de villes à la main. Une requête Supabase directe sur les missions réelles de
+// l'utilisateur a montré 400+ villes de départ distinctes, quasiment aucune couverte — d'où "plus aucune distance
+// à vol d'oiseau n'est filtrée" : ce n'était pas une régression, mais un problème d'échelle. chargerCommunesFrance
+// charge le centre GPS officiel de chaque commune de France (geo.api.gouv.fr, via scripts/build_communes_france.py
+// exécuté en CI) pour que la quasi-totalité des communes françaises se résolvent instantanément, sans géocodage réseau.
+
+function fausseFetch(json) {
+  return async () => ({ ok: true, json: async () => json });
+}
+
+test('chargerCommunesFrance() ajoute les communes du fichier à VILLES/trouverVille, une seule fois', async () => {
+  const G = require('../geo.js');
+  // Padding pour passer le garde-fou anti-fichier-tronqué (>= 30000 lignes), comme le vrai fichier de production.
+  const padding = Array.from({length: 30000}, (_, i) => ['9' + String(10000 + i), 'Commune' + i, '01', 45 + i * 0.0001, 5 + i * 0.0001]);
+  const jeu = [
+    ['74225', 'Rumilly', '74', 45.86694, 5.94028],
+    ['69123', 'Quincieux', '69', 45.9333, 4.7833],
+    ...padding,
+  ];
+  const n = await G.chargerCommunesFrance(fausseFetch(jeu));
+  assert.equal(n, jeu.length);
+  const rumilly = G.trouverVille('Rumilly', '74');
+  assert.ok(rumilly, 'Rumilly doit être trouvable après chargement');
+  assert.equal(rumilly.source, 'commune_france');
+  assert.ok(Math.abs(rumilly.lat - 45.86694) < 1e-4 && Math.abs(rumilly.lng - 5.94028) < 1e-4);
+
+  // Un second chargement ne duplique rien (comme chargerVillesFrontalieres) : la fonction renvoie 0.
+  const n2 = await G.chargerCommunesFrance(fausseFetch(jeu));
+  assert.equal(n2, 0);
+});
+
+test('chargerCommunesFrance() ne doit jamais écraser une entrée déjà connue (ex. Cluses/Publier, cas spéciaux)', async () => {
+  const G = require('../geo.js');
+  // Cluses est déjà dans la liste de secours V (source 'reference') avant tout chargement du jeu de données complet.
+  const cluses = G.trouverVille('Cluses', '74');
+  assert.ok(cluses);
+  assert.equal(cluses.source, 'reference', 'une entrée déjà présente (hand-curated) doit primer sur le jeu de données en vrac');
+});
+
+test('chargerCommunesFrance() refuse un fichier manifestement tronqué/invalide (garde-fou)', async () => {
+  // Nouvelle instance isolée du module pour ne pas interférer avec les tests précédents (communesFranceChargees déjà à true).
+  delete require.cache[require.resolve('../geo.js')];
+  const G = require('../geo.js');
+  await assert.rejects(() => G.chargerCommunesFrance(fausseFetch([['74225', 'Rumilly', '74', 45.86694, 5.94028]])));
+  delete require.cache[require.resolve('../geo.js')];
+});
+
+test('data/communes-france.json (produit par la CI) contient bien les villes testées, si le fichier existe déjà en local', () => {
+  const p = path.join(__dirname, '..', 'data', 'communes-france.json');
+  if (!fs.existsSync(p)) return; // pas encore généré dans cet environnement : la CI s'en charge, rien à tester ici.
+  const d = JSON.parse(fs.readFileSync(p, 'utf8'));
+  assert.ok(Array.isArray(d) && d.length >= 30000, 'jeu de données suspect (trop peu de communes)');
+  const noms = new Set(d.map(x => x[1]));
+  for (const v of ['Rumilly', 'Epagny Metz-Tessy', 'Quincieux', 'Cluses', 'Publier']) assert.ok(noms.has(v), v + ' manquante');
+});

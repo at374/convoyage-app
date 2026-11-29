@@ -110,7 +110,15 @@
   const DEPARTEMENTS = {}; for (const [code, [nom, region, chefLieu, lat, lng]] of Object.entries(D)) DEPARTEMENTS[code] = { code, nom, region, chefLieu, lat, lng };
   const VILLES = [];
   const vu = new Set();
-  const ajouterVille = (nom, dep, lat, lng, source) => { const k = norm(nom) + '|' + dep; if (vu.has(k)) return; vu.add(k); VILLES.push({ nom, dep, lat, lng, n: norm(nom), source }); };
+  // Index nom normalisé -> entrées (pour que trouverVille() reste instantané même avec les ~35000 communes
+  // de France chargées par chargerCommunesFrance ci-dessous, au lieu d'un VILLES.filter() linéaire à chaque appel).
+  const indexVilles = new Map();
+  const ajouterVille = (nom, dep, lat, lng, source) => {
+    const k = norm(nom) + '|' + dep; if (vu.has(k)) return; vu.add(k);
+    const entree = { nom, dep, lat, lng, n: norm(nom), source };
+    VILLES.push(entree);
+    const l = indexVilles.get(entree.n); if (l) l.push(entree); else indexVilles.set(entree.n, [entree]);
+  };
   for (const d of Object.values(DEPARTEMENTS)) ajouterVille(d.chefLieu, d.code, d.lat, d.lng, 'reference');
   for (const [nom, dep, lat, lng] of V) ajouterVille(nom, dep, lat, lng, 'reference');
   for (const [nom, dep, lat, lng] of VF) ajouterVille(nom, dep, lat, lng, 'reference_etranger');
@@ -127,6 +135,24 @@
     if (!Array.isArray(j)) throw new Error('villes-frontalieres.json invalide');
     for (const [nom, pays, lat, lng] of j) ajouterVille(nom, '', lat, lng, 'frontaliere_' + pays);
     villesFrontalieresChargees = true;
+    return j.length;
+  }
+
+  // 29/11/2026 (Laurent : "oui on intègre les 35000 entrées") : le centre GPS officiel de TOUTE commune de
+  // France (geo.api.gouv.fr, via scripts/build_communes_france.py + CI), chargé une seule fois au démarrage.
+  // Remplace le besoin d'un géocodage réseau ville par ville, et la petite liste V ci-dessus à la main, pour
+  // la résolution de communes françaises ORDINAIRES — la liste V garde son utilité pour les cas spéciaux
+  // (ex. secteur France-Genève) qui doivent primer sur ce jeu de données en vrac (ajouterVille ignore un
+  // doublon : les entrées V/D déjà chargées plus haut restent donc prioritaires).
+  let communesFranceChargees = false;
+  async function chargerCommunesFrance(fetchFn) {
+    if (communesFranceChargees) return 0;
+    const r = await fetchFn('data/communes-france.json');
+    if (!r || !r.ok) throw new Error('communes-france.json');
+    const j = await r.json();
+    if (!Array.isArray(j) || j.length < 30000) throw new Error('communes-france.json invalide ou tronqué');
+    for (const [, nom, dep, lat, lng] of j) ajouterVille(nom, dep, lat, lng, 'commune_france');
+    communesFranceChargees = true;
     return j.length;
   }
 
@@ -148,7 +174,7 @@
 
   function trouverVille(nom, dep) {
     const n = norm(nom); if (!n) return null;
-    const l = VILLES.filter(v => v.n === n);
+    const l = indexVilles.get(n) || [];
     return (dep && l.find(v => v.dep === dep)) || (l.length === 1 || !dep ? l[0] : null) || null;
   }
 
@@ -421,7 +447,7 @@
     if (z.type === 'region') return REGIONS[z.code] || z.code;
     return z.nom + (z.dep ? ' (' + z.dep + ')' : '');
   }
-  const api = { POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres };
+  const api = { POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
