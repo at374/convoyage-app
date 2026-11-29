@@ -114,6 +114,7 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'capbus-agde', 'network': 'CapBus (Hérault Méditerranée)', 'dataset': 'gtfs-capbus', 'url': 'https://transport.data.gouv.fr/resources/64163/download', 'bounds': [43.2, 3.2, 43.7, 3.8]},
     {'id': 'ole-lunel', 'network': 'Olé (Lunel Agglo)', 'dataset': 'offre-de-transport-du-reseau-ole-lunel-agglo-gtfs-gtfs-rt-netex', 'url': '', 'bounds': [43.4, 3.8, 44.0, 4.4]},
     {'id': 'passe-pont-rabastens', 'network': 'Le Passe Pont Rabastens Couffouleux', 'url': 'https://transport.data.gouv.fr/resources/82196/download', 'bounds': [43.75,1.65,43.9,1.85]},
     {'id': 'libea-albi-periurbain', 'network': 'LibéA Albi périurbain', 'url': 'https://transport.data.gouv.fr/resources/81522/download', 'bounds': [43.65,1.75,44.2,2.5]},
