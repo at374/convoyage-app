@@ -919,7 +919,8 @@ function walkPairs(j,task){
 }
 function signature(j){
  return j.legs.filter(l=>!isFoot(l)).map(l=>[
-  String(l.provider||'').replace(/\s+/g,'').toLowerCase(),
+  // Les deux flux Zenbus publient les mêmes départs de cette navette interstations.
+  l.gtfsRaw?.routeId==='zenbus:Line:851340005:LOC'?'navette-tignes-val-disere':String(l.provider||'').replace(/\s+/g,'').toLowerCase(),
   String(l.line||'').replace(/\s+/g,'').toLowerCase(),
   scheduleLabel(l.from),scheduleLabel(l.to),
   l.fromPoint?.lat,l.fromPoint?.lon,l.toPoint?.lat,l.toPoint?.lon,
