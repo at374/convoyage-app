@@ -11,6 +11,8 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'na-perigueux',name:'Périmouv (Grand Périgueux)',zone:'Nouvelle-Aquitaine',match:/p[ée]rimouv|p[ée]rigueux/i,sources:['GTFS officiel Grand Périgueux'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Fournisseur existant ; validation réelle à vérifier'},
+ {id:'na-bergeracoise',name:'TUB (Bergerac)',zone:'Nouvelle-Aquitaine',match:/\btub\b|bergerac/i,sources:['GTFS officiel CA Bergeracoise'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Fournisseur existant ; validation réelle à vérifier'},
  {id:'cars-region-dordogne',name:'Cars Régionaux 24 - Dordogne',zone:'Nouvelle-Aquitaine',match:/cars.*dordogne|cars r[ée]gionaux 24/i,sources:['GTFS officiel PAN (ressource 82336)'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive, emprise et trajets à valider ; TAD à vérifier'},
  {id:'cars-region-haute-vienne',name:'Cars Régionaux 87 - Haute Vienne',zone:'Nouvelle-Aquitaine',match:/cars.*haute.vienne|cars r[ée]gionaux 87/i,sources:['GTFS officiel PAN (ressource 82340)'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive, emprise et trajets à valider ; avertissements horaires PAN'},
  {id:'cars-region-creuse',name:'Cars Régionaux 23 - Creuse',zone:'Nouvelle-Aquitaine',match:/cars.*creuse|cars r[ée]gionaux 23/i,sources:['GTFS officiel PAN (ressource 82330)'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive et emprise à valider ; anomalies horaires lignes 252 et 257'},
