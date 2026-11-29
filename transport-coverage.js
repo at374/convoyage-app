@@ -11,6 +11,8 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'na-grand-angouleme',name:'Möbius (Grand Angoulême)',zone:'Nouvelle-Aquitaine',match:/m[öo]bius|angoul[êe]me/i,sources:['GTFS officiel Möbius'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Fournisseur existant ; TAD et anomalies horaires à vérifier en réel'},
+ {id:'na-grand-cognac',name:'Transcom (Grand Cognac)',zone:'Nouvelle-Aquitaine',match:/transcom|grand cognac/i,sources:['GTFS officiel Nouvelle-Aquitaine Mobilités'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Fournisseur existant ; TAD et trajets à vérifier en réel'},
  {id:'cars-region-charente',name:'Cars Régionaux 16 - Charente',zone:'Nouvelle-Aquitaine',match:/cars.*charente(?! maritime)|cars r[ée]gionaux 16/i,sources:['GTFS officiel PAN (ressource 82324)'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive, emprise et trajets à valider'},
  {id:'na-perigueux',name:'Périmouv (Grand Périgueux)',zone:'Nouvelle-Aquitaine',match:/p[ée]rimouv|p[ée]rigueux/i,sources:['GTFS officiel Grand Périgueux'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Fournisseur existant ; validation réelle à vérifier'},
  {id:'na-bergeracoise',name:'TUB (Bergerac)',zone:'Nouvelle-Aquitaine',match:/\btub\b|bergerac/i,sources:['GTFS officiel CA Bergeracoise'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Fournisseur existant ; validation réelle à vérifier'},
