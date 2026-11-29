@@ -1,0 +1,40 @@
+name: Validate Tain Tournon official GTFS
+on:
+  pull_request:
+    paths:
+      - 'scripts/build_regional_gtfs.py'
+      - '.github/workflows/validate-tain-tournon.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  official-feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python3 - <<'PY'
+          import sys, zipfile, os, collections
+          sys.path.insert(0, 'scripts')
+          import build_regional_gtfs as b
+          spec = next(s for s in b.MIRROR if s['id'] == 'lebus-tain-tournon')
+          url = b.current_dataset_zip(spec['dataset'], spec['url'])
+          print('Source:', url, flush=True)
+          path = b.download(url, b.MAX_OUT)
+          try:
+              with zipfile.ZipFile(path) as z:
+                  trips, times = b.validate(z)
+                  _, routes = b.read_table(z, 'routes.txt')
+                  _, rows = b.read_table(z, 'stop_times.txt')
+                  print('Courses:', trips, 'Passages:', times)
+                  print('Lignes:', [(r['route_id'], r.get('route_short_name')) for r in routes])
+                  print('Montées:', collections.Counter(r.get('pickup_type', '') for r in rows))
+                  print('Descentes:', collections.Counter(r.get('drop_off_type', '') for r in rows))
+                  assert routes
+          finally:
+              os.remove(path)
+          PY
