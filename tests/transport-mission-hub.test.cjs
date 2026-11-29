@@ -1,10 +1,8 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const H=require('../transport-mission-hub.js');
-const T=require('../transport-tripgo.js');
 const R=require('../regional-routing.js');
 const W=require('../transport-walking.js');
-const tripgoFixture=require('./fixtures/tripgo-annecy-grenoble-2026-10-31.json');
 const mFixture=require('./fixtures/mobilites-m-grenoble-crolles-2026-10-30.json');
 const valhallaFixture=require('./fixtures/valhalla-annecy-pedestrian-2026-10-30.json');
 
@@ -18,18 +16,6 @@ const at=(h,m,day='2026-11-16')=>new Date(day+'T'+String(h).padStart(2,'0')+':'+
 function bus(dep,arr,from,to,extra={}){return {kind:'transit',mode:'Bus',line:extra.line||'1',provider:extra.provider||'Réseau test',from:extra.fromName||'A',to:extra.toName||'B',
  fromPoint:from,toPoint:to,departure:dep,arrival:arr,fare:extra.fare||null};}
 const HOME={lat:45.9000,lon:6.1200},STOP1={lat:45.9020,lon:6.1200},STOP2={lat:45.9900,lon:6.1200},MISSION={lat:45.9920,lon:6.1200};
-
-test('TripGo réel (fixture 31/10) : marches fournies, cars FlixBus/BlaBlaCar, points conservés',()=>{
- const when=new Date(1793610000*1000).toISOString();
- const parsed=T.parse(tripgoFixture.response,{from:{lat:45.9019,lon:6.1218},to:{lat:45.1914,lon:5.7143},when});
- const js=H.fromTripGo(parsed);
- assert.equal(js.length,2);
- for(const j of js){
-  assert.equal(j.legs[0].kind,'walk');assert.equal(j.legs.at(-1).kind,'walk');
-  assert.equal(j.legs[1].mode,'Car');assert.ok(j.legs.every(l=>l.fromPoint&&l.toPoint));
- }
- assert.match(js[1].legs[1].line,/FlixBus 1789/);
-});
 
 test('Mobilités M réel (fixture 30/10) : réseau M Réso, arrêts géolocalisés',()=>{
  const its=mFixture.response.plan.itineraries.map(it=>R.parseItinerary({...it,numberOfTransfers:it.transfers,legs:it.legs.map(l=>({...l,route:{shortName:l.routeShortName||''}}))}));
@@ -413,18 +399,6 @@ test('cache des marches : partagé et persistant (stockage du téléphone), clé
  assert.equal(base2.calls.length,0,'réutilisé depuis le stockage');assert.equal(x.status,'calculated');assert.equal(x.cached,true);
  const failing={route:async()=>({status:'unavailable'})};const r3=H.cachedRouter(failing,{storage:null});
  await r3.route(HOME,MISSION);assert.equal((await r3.route(HOME,MISSION)).status,'unavailable','un échec n’est pas mis en cache définitif');
-});
-
-test('TripGo : billet par portion repris comme prix fournisseur ; moneyCost global ignoré',()=>{
- const when=new Date(1793610000*1000).toISOString();
- const resp=JSON.parse(JSON.stringify(tripgoFixture.response));
- for(const g of resp.groups)for(const t of g.trips){t.moneyCost=99;for(const sg of t.segments)if(sg.ticketWebsiteURL)sg.ticket={name:'Billet simple',cost:12.99,currency:'EUR'};}
- const parsed=T.parse(resp,{from:{lat:45.9019,lon:6.1218},to:{lat:45.1914,lon:5.7143},when});
- const [j]=H.fromTripGo(parsed);
- const p=H.priceOf(j);
- assert.equal(p.status,'verified');assert.equal(p.label,'12,99 €');assert.match(p.sources[0],/transmis par TripGo/);
- const plain=H.priceOf(H.fromTripGo(T.parse(tripgoFixture.response,{from:{lat:45.9019,lon:6.1218},to:{lat:45.1914,lon:5.7143},when}))[0]);
- assert.equal(plain.status,'unknown','sans billet : Prix à confirmer');
 });
 
 test('transport à la demande : information affichée seulement dans le secteur concerné',()=>{

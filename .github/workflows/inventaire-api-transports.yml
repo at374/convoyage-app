@@ -1,0 +1,35 @@
+name: Inventaire national API transports
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/otp-pan-discover.cjs'
+      - 'tests/otp-pan-realtime-discovery.test.cjs'
+      - 'scripts/otp-pan-pair.cjs'
+      - 'tests/otp-pan-pair.test.cjs'
+      - '.github/workflows/inventaire-api-transports.yml'
+  schedule:
+    - cron: '25 4 * * 1'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/otp-pan-discover.test.cjs tests/otp-pan-realtime-discovery.test.cjs tests/otp-pan-pair.test.cjs
+      - run: node scripts/otp-pan-discover.cjs --national --realtime > inventaire-api-transports.json
+      - run: node -e "const x=require('./inventaire-api-transports.json'); if(!x.resourceCount) throw Error('Catalogue vide'); console.log(x.resourceCount+' ressources')"
+      - run: node scripts/otp-pan-discover.cjs --national > inventaire-gtfs.json
+      - run: node scripts/otp-pan-pair.cjs inventaire-gtfs.json inventaire-api-transports.json > correspondances-api.json
+      - run: node -e "const x=require('./correspondances-api.json'); console.log(JSON.stringify({pairs:x.pairs.length,unmatched:x.unmatched.length})); if(!x.pairs.length) throw Error('Aucune correspondance')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventaire-api-transports
+          path: |
+            inventaire-api-transports.json
+            inventaire-gtfs.json
+            correspondances-api.json
