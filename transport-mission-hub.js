@@ -3947,7 +3947,12 @@ const REMI36_LOCAL_SERVICES=[
  [65,[1,4],"Levroux","Centre hospitalier, Super U, Boischaut Champagne ou mairie","08:45","11:30"]
 ];
 const REMI37_CHATILLON_TOWNS=["Loché-sur-Indrois","Saint-Hippolyte","Villedômain","Bridoré","Verneuil-sur-Indre","Saint-Flovier","Charnizay"];
+const REMI37_LOCHES_TOWNS=["Loches","Beaulieu-lès-Loches","Perrusson","Saint-Jean-Saint-Germain","Chambourg-sur-Indre","Azay-sur-Indre","Dolus-le-Sec","Genillé","Chemillé-sur-Indrois","Loché-sur-Indrois","Betz-le-Château","Saint-Senoch","Varennes","Chanceaux-près-Loches","Tauxigny-Saint-Bauld","Saint-Quentin-sur-Indrois","Orbigny","Beaumont-Village","Ferrière-sur-Beaulieu","Montrésor","Manthelan","Villeloin-Coulangé","Nouans-les-Fontaines","Mouzay","Sennevières"];
 const REMI37_LOCAL_SERVICES=[
+ ["37-34",[3,5,6],"Loches","Hôpital, avenue de la Gare, place de Verdun, pôle social, France Services, Puygibault, MEETS, Vauzelles ou Grand Vau · matin","09:30","11:30",REMI37_LOCHES_TOWNS],
+ ["37-34",[2,3,5],"Loches","Hôpital, avenue de la Gare, place de Verdun, pôle social, France Services, Puygibault, MEETS, Vauzelles ou Grand Vau · après-midi","13:30","15:30",REMI37_LOCHES_TOWNS],
+ ["37-35",[3,5,6],"Perrusson","Centre commercial Leclerc · matin","09:30","11:30",REMI37_LOCHES_TOWNS],
+ ["37-35",[2,3,5],"Perrusson","Centre commercial Leclerc · après-midi","13:30","15:30",REMI37_LOCHES_TOWNS],
  ["37-44",[2,5],"Châtillon-sur-Indre","Avenue de Verdun, rue Jean Lurçat (Intermarché) ou rue Grande (mairie, marché et France Services)","09:30","11:30",REMI37_CHATILLON_TOWNS],
  ["37-44",[4],"Châtillon-sur-Indre","Avenue de Verdun, rue Jean Lurçat (Intermarché) ou rue Grande (mairie, marché et France Services)","13:30","15:30",REMI37_CHATILLON_TOWNS]
 ];
