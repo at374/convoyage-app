@@ -11,6 +11,7 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'cars-region-pyrenees-atlantiques',name:'Cars Régionaux 64',zone:'Nouvelle-Aquitaine',match:/cars.*(64|pyrenees.atlantiques)/i,sources:['https://transport.data.gouv.fr/resources/82346'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive et emprise à valider ; réservation TAD à contrôler avant activation'},
  {id:'cars-region-landes',name:'Cars Régionaux 40',zone:'Nouvelle-Aquitaine',match:/cars.*(40|landes)/i,sources:['https://transport.data.gouv.fr/resources/82342'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive et emprise à valider ; TAD à rechercher séparément'},
  {id:'biscabus',name:'Biscabus',zone:'Nouvelle-Aquitaine',match:/biscabus/i,sources:['https://transport.data.gouv.fr/datasets/region/75?format=GTFS'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Jeu officiel recensé ; URL individuelle, calendrier et archive à valider avant activation'},
  {id:'digo-landes',name:'DIGO Côte Landes Nature',zone:'Nouvelle-Aquitaine',match:/digo/i,sources:['https://transport.data.gouv.fr/datasets/region/75?format=GTFS'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Jeu officiel recensé ; URL individuelle, calendrier et archive à valider avant activation'},
