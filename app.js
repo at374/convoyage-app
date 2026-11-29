@@ -610,7 +610,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     Object.defineProperty(copy,'_cpTimingOriginal',{value:timing.original});
     return copy;
   }
-  const planningMissions = () => deLEdition(etat.missions).map(missionForPlanning);
+  // V281 : une réservation Otoqi qui n'est plus dans « Réservées » et qui est revenue dans « Disponibles » (vue plus récemment) n'est plus une mission acceptée : elle ne doit pas rester dans l'Agenda.
+  const planningMissions = () => {
+    const l = deLEdition(etat.missions), vues = new Map();
+    l.forEach(m => { if (m.kind === 'disponible' && m.status === 'disponible' && m.last_seen_at) vues.set(m.platform + '|' + m.external_id, Date.parse(m.last_seen_at)); });
+    return l.filter(m => !(m.kind === 'acceptee' && m.platform === 'Otoqi' && m.status !== 'terminee' && vues.has(m.platform + '|' + m.external_id) && vues.get(m.platform + '|' + m.external_id) > Date.parse(m.last_seen_at || m.updated_at || 0))).map(missionForPlanning);
+  };
   function agendaDateBlocks(m, plannedEnd, plannedStart) {
     const timing = missionTiming(m);
     const finish = plannedEnd || RT.fin(missionForPlanning(m));
