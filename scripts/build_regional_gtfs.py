@@ -114,6 +114,7 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'filbus-saint-maixent', 'network': 'Fil Bus Saint-Maixentais', 'dataset': 'fil-bus-saint-maixentais', 'url': 'https://transport.data.gouv.fr/resources/84279/download', 'bounds': [46.36,-0.30,46.46,-0.14]},
     {'id': 'pybus-parthenay', 'network': 'Pybus Parthenay', 'url': 'https://transport.data.gouv.fr/resources/82619/download', 'bounds': [46.60,-0.32,46.70,-0.18]},
     {'id': 'cars-region-deux-sevres', 'network': 'Cars Régionaux 79 - Deux Sèvres', 'url': 'https://transport.data.gouv.fr/resources/82334/download', 'bounds': [45.75,-1.1,47.3,0.8]},
     {'id': 'cars-region-vienne', 'network': 'Cars Régionaux 86 - Vienne', 'url': 'https://transport.data.gouv.fr/resources/82332/download', 'bounds': [45.8,-0.4,47.3,1.6]},
