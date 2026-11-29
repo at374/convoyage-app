@@ -580,6 +580,19 @@ def read_table(z, name):
         return reader.fieldnames, list(reader)
 
 
+def read_table_filtered(z, name, garder):
+    """Comme read_table, mais ne garde en mémoire que les lignes qui passent garder(ligne) : la liste
+    complète du fichier n'est jamais matérialisée. Utile pour stop_times.txt d'un flux national
+    volumineux (ex. l'horaire suisse entier pour n'en extraire que TPG) : sans ça, tout le fichier
+    (des dizaines de millions de lignes en objets Python) peut dépasser la RAM du runner CI et faire
+    annuler l'étape ("operation was canceled", constaté le 29/11/2026 sur tpg-geneve, 290 Mo compressés)."""
+    if name not in z.namelist():
+        return None, []
+    with z.open(name) as s:
+        reader = csv.DictReader(io.TextIOWrapper(s, encoding='utf-8-sig', newline=''))
+        return reader.fieldnames, [r for r in reader if garder(r)]
+
+
 def write_table(out, name, fields, rows):
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=fields, lineterminator='\n', extrasaction='ignore')
@@ -619,19 +632,18 @@ def extract(z, spec):
         return None, 'aucune agence correspondante'
     ag_ids = {a.get('agency_id') or '' for a in keep_ag}
     single = len(agencies) == 1
-    rfields, routes = read_table(z, 'routes.txt')
-    routes = [r for r in routes if (r.get('agency_id') or '') in ag_ids or (single and not r.get('agency_id'))]
+    rfields, routes = read_table_filtered(z, 'routes.txt', lambda r: (r.get('agency_id') or '') in ag_ids or (single and not r.get('agency_id')))
     if spec.get('route_ids'):
         routes = [r for r in routes if r['route_id'] in spec['route_ids']]
     route_ids = {r['route_id'] for r in routes}
-    tfields, trips = read_table(z, 'trips.txt')
-    trips = [t for t in trips if t['route_id'] in route_ids]
+    tfields, trips = read_table_filtered(z, 'trips.txt', lambda t: t['route_id'] in route_ids)
     if spec.get('trip_short_names'):
         trips = [t for t in trips if t.get('trip_short_name') in spec['trip_short_names']]
     trip_ids = {t['trip_id'] for t in trips}
     service_ids = {t['service_id'] for t in trips}
-    stfields, times = read_table(z, 'stop_times.txt')
-    times = [t for t in times if t['trip_id'] in trip_ids]
+    # stop_times.txt : de loin la plus grosse table d'un flux national (une ligne par passage à un
+    # arrêt) — filtrage en flux indispensable ici, voir read_table_filtered().
+    stfields, times = read_table_filtered(z, 'stop_times.txt', lambda t: t['trip_id'] in trip_ids)
     if spec.get('stop_access'):
         direction_by_trip = {t['trip_id']: t['direction_id'] for t in trips}
         for row in times:
