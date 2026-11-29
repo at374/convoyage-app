@@ -114,6 +114,7 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'cars-region-lot-et-garonne', 'network': 'Cars Régionaux 47', 'url': 'https://transport.data.gouv.fr/resources/82344/download', 'bounds': [43.9,-0.1,45.0,1.15]},
     {'id': 'elios-villeneuvois', 'network': 'Elios Grand Villeneuvois', 'url': 'https://transport.data.gouv.fr/resources/82189/download', 'bounds': [44.25,0.4,44.6,0.95]},
     {'id': 'mbus-montesquieu', 'network': "M'Bus Montesquieu", 'url': 'https://transport.data.gouv.fr/resources/81555/download', 'bounds': [44.50,-0.75,44.85,-0.35]},
     {'id': 'proxbus-jalle', 'network': 'Proxbus Jalle Eau Bourde', 'url': 'https://transport.data.gouv.fr/resources/81557/download', 'bounds': [44.60,-0.95,44.90,-0.50]},
