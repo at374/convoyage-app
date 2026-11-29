@@ -54,10 +54,10 @@ function env(name) {
   return v;
 }
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
-// Même pause de base, plus un aléa (± jusqu'à 40 % du temps de base) pour éviter un rythme de
-// requêtes parfaitement régulier vers DriiveMe — rend le trafic moins mécanique sans changer le
-// volume total ni la prudence de base (6-7 s / 2,5-3 s restent le plancher réel).
-function sleepAvecGigue(baseMs) { return sleep(Math.round(baseMs * (1 + Math.random() * 0.4))); }
+// Variation symétrique autour de la base (70 % à 130 %) plutôt qu'un simple étirement vers le haut :
+// un rythme vraiment varié (parfois plus court, parfois plus long) sans ralentir la rotation en
+// moyenne (la moyenne reste la base), pour éviter un trafic trop mécanique vers DriiveMe.
+function sleepAvecGigue(baseMs) { return sleep(Math.round(baseMs * (0.7 + Math.random() * 0.6))); }
 
 async function supabaseRpc(url, key, fn, args) {
   const r = await fetch(`${url}/rest/v1/rpc/${fn}`, {
