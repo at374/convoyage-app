@@ -51,6 +51,13 @@
     ['Villeurbanne', '69', 45.767, 4.880], ['Vénissieux', '69', 45.697, 4.886], ['Saint-Priest', '69', 45.696, 4.944], ['Chaponost', '69', 45.710, 4.742], ['Villefranche-sur-Saône', '69', 45.990, 4.718],
     ['Colombier-Saugnieu', '69', 45.726, 5.108], ['Blyes', '01', 45.845, 5.249], ['Oyonnax', '01', 46.257, 5.655], ['Vienne', '38', 45.525, 4.874], ['Bourgoin-Jallieu', '38', 45.586, 5.274], ['Voiron', '38', 45.364, 5.589],
     ['Annemasse', '74', 46.193, 6.234], ['Thonon-les-Bains', '74', 46.371, 6.479], ['Albertville', '73', 45.676, 6.392], ['Aix-les-Bains', '73', 45.689, 5.915], ['Roanne', '42', 46.036, 4.068],
+    // 29/11/2026 (Laurent : "ca ne fait pas 6 kms à vol d'oiseau" pour Cluses/Publier) : Cluses et Publier (74)
+    // étaient absentes de cette liste de secours. Quand le géocodage précis (service IGN, à l'adresse) échoue ou
+    // n'a pas encore été tenté, coordonnees() retombe alors sur le CHEF-LIEU DU DÉPARTEMENT (Annecy pour la 74) —
+    // or Annecy est tout près du domicile de l'utilisateur (Epagny Metz-Tessy), d'où un "≈6 km" totalement faux
+    // pour une mission qui part en réalité de Cluses, à ~39 km. Ajout des deux communes (point ville, précision
+    // correcte par rapport au repli département, mais toujours moins précis qu'une vraie adresse géocodée).
+    ['Cluses', '74', 46.061, 6.576], ['Publier', '74', 46.384, 6.500],
     ['Vichy', '03', 46.128, 3.426], ['Montluçon', '03', 46.340, 2.603], ['Montélimar', '26', 44.558, 4.751], ['Romans-sur-Isère', '26', 45.043, 5.051],
     ['Chalon-sur-Saône', '71', 46.781, 4.854], ['Beaune', '21', 47.025, 4.840], ['Dole', '39', 47.092, 5.490], ['Pontarlier', '25', 46.904, 6.354], ['Montbéliard', '25', 47.510, 6.798], ['Sochaux', '25', 47.509, 6.829], ['Sens', '89', 48.197, 3.283],
     ['Brest', '29', 48.390, -4.486], ['Morlaix', '29', 48.578, -3.828], ['Lorient', '56', 47.748, -3.370], ['Saint-Malo', '35', 48.649, -2.026], ['Vitré', '35', 48.124, -1.209],
