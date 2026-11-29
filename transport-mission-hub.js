@@ -3079,10 +3079,22 @@ function thononCStops(l){
  return /^(?:thonon les bains )?les arts$/.test(scheduleLabel(l.from))&&
   /^(?:thonon(?: les bains)? )?serres mun(?:icipales)?$/.test(scheduleLabel(l.to));
 }
+// 29/11/2026 : le couple d'arrêts ci-dessus n'identifie qu'UN segment de la ligne C (celui observé au
+// départ) ; tout autre trajet sur cette même ligne (ex. Pinsons → Les Arts, constaté sur une fiche réelle)
+// doit être reconnu aussi, sans dépendre des noms exacts des arrêts — mais sans se fier au seul nom de
+// ligne « C » (trop générique : d'autres réseaux en France ont aussi une ligne C sans rapport). On vérifie
+// à la place que les deux points tombent dans la zone déjà câblée pour Star't Thonon.
+const THONON_BOUNDS=(LOCAL_GTFS_NETWORKS.find(([id])=>id==='start_thonon')||[])[3]||null;
+function thononArea(l){
+ const a=pt(l.fromPoint),b=pt(l.toPoint);
+ return !!THONON_BOUNDS&&[a,b].every(point=>point&&nearTransportBounds(point,THONON_BOUNDS,1500));
+}
 function normalizeThononBus(o){
  const l=stripBusLinePrefix(o);
- if(l.mode!=='Bus'||!thononCStops(l)||!/^c(?: but)?$/.test(scheduleLabel(l.line)))return l;
- return {...l,line:'C',provider:"Star't Thonon",terminus:'Saint-Disdille Campings'};
+ if(l.mode!=='Bus'||!/^c(?: but)?$/.test(scheduleLabel(l.line)))return l;
+ const exact=thononCStops(l);
+ if(!exact&&!thononArea(l))return l;
+ return {...l,line:'C',provider:"Star't Thonon",...(exact?{terminus:'Saint-Disdille Campings'}:{})};
 }
 function scheduleSourceForLeg(l,useRaw=true){
  l=normalizeThononBus(l);
@@ -3375,6 +3387,24 @@ function card(doc,j,labels,expanded=false,task=null){
    root.CPSncfFallback?.terminusForLeg?.(l).then(value=>{
     if(value)legTitle.textContent=legTitle.textContent.replace('terminus non renseigné','direction '+value);
    }).catch(()=>{});
+  }else if(!direction&&['Bus','Train','Car'].includes(l.mode)){
+   // 29/11/2026 : le fournisseur en direct (OTP2/TripGo/OJP) ne renvoie pas toujours de terminus/headsign
+   // (constaté sur Star't Thonon), alors que le GTFS local déjà téléchargé pour "Tous les horaires" le
+   // connaît (trip_headsign). On réutilise cette même source pour compléter la direction affichée, en
+   // retrouvant la course par son horaire de départ (le GTFS ne porte pas d'identité de trajet partagée
+   // avec le fournisseur en direct).
+   const depMinute=parisDayParts(l.departure)?.minute;
+   const raw=Number.isFinite(depMinute)?scheduleSourceForLeg(l):null;
+   if(raw?.networkUrls?.length){
+    dayScheduleForLeg(raw).then(rows=>{
+     const depSeconds=depMinute*60;
+     const ride=rows.filter(row=>row.terminus)
+      .sort((a,b)=>Math.abs(a.departureSeconds-depSeconds)-Math.abs(b.departureSeconds-depSeconds))[0];
+     if(ride&&Math.abs(ride.departureSeconds-depSeconds)<=120){
+      legTitle.textContent=legTitle.textContent.replace('terminus non renseigné','direction '+ride.terminus);
+     }
+    }).catch(()=>{});
+   }
   }
   li.appendChild(el(doc,'div',null,clock(l.departure)+' '+(l.from||'?')+' → '+clock(l.arrival)+' '+(l.to||'?')+(l.agilePublishedDeparture?' · Heure à l’arrêt, départ affiché par l’opérateur à '+l.agilePublishedDeparture+' · arrivée au plus tard':'')+(l.delayMinutes?' · retard annoncé +'+durationText(l.delayMinutes):'')));
   if(l.gtfsBoardingUpdate&&Date.now()-l.gtfsBoardingUpdate.timestamp<=BOARDING_REALTIME_MAX_AGE){

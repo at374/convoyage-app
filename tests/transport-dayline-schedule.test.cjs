@@ -32,6 +32,13 @@ test('source : chaque étape motorisée a un bouton, même sans identifiants GTF
 test('source : datedInterurbanRides de sibra-planner.js réutilisé (pas réinventé) pour la requête générique',()=>{
  assert.match(hubSrc,/pl\.datedInterurbanRides\(tables,raw\.serviceDate,String\(route\),String\(from\),String\(to\)\)/);
 });
+test('source : terminus absent côté fournisseur en direct complété via le GTFS local déjà utilisé par "Tous les horaires"',()=>{
+ // 29/11/2026 : même logique que le repli SNCF existant (terminusForLeg) mais généralisée à tout
+ // Bus/Train/Car, en réutilisant scheduleSourceForLeg/dayScheduleForLeg plutôt qu'une source dédiée.
+ assert.match(hubSrc,/\}else if\(!direction&&\['Bus','Train','Car'\]\.includes\(l\.mode\)\)\{/);
+ assert.match(hubSrc,/const raw=Number\.isFinite\(depMinute\)\?scheduleSourceForLeg\(l\):null;/);
+ assert.match(hubSrc,/legTitle\.textContent=legTitle\.textContent\.replace\('terminus non renseigné','direction '\+ride\.terminus\);/);
+});
 
 const gtfsZip=path.join(__dirname,'..','data','gtfs','tao-orleans.zip');
 test('réel : dayScheduleForLeg retrouve les vrais départs du jour (TAO Orléans, ligne A)',{skip:!fs.existsSync(gtfsZip)&&'archive TAO Orléans absente (data/gtfs non généré)'},async()=>{
@@ -188,6 +195,46 @@ test('réel : le bus C de la fiche Thonon affiche tous ses départs et leur term
   assert.equal(hub.hmFromSeconds(rows.at(-1).departureSeconds),'19:26');
   const ride=rows.find(row=>hub.hmFromSeconds(row.departureSeconds)==='08:40');
   assert.equal(hub.hmFromSeconds(ride.arrivalSeconds),'08:57');
+  assert.match(ride.terminus,/^Saint Disdille campings$/i);
+ });
+
+test('réel : la ligne C de Star’t Thonon est reconnue sur un autre couple d’arrêts que celui déjà câblé, et son terminus renseigné',
+ {skip:!fs.existsSync(starZip)&&'archive Star’t absente'},async t=>{
+  // 29/11/2026 (retour utilisateur, capture d'écran) : seul le couple Les Arts/Serres Mun. était reconnu
+  // jusqu'ici (stop_id câblés en dur) ; un trajet réel Pinsons → Les Arts (16h52 → 17h05) tombait sur
+  // "Grille complète indisponible" malgré un GTFS local complet, et le fallback de lien affichait "tpg" au
+  // lieu de Star't (provider "But" capté à tort par ^but$ dans TICKET_LINKS). Les deux sont corrigés :
+  // normalizeThononBus reconnaît désormais n'importe quel couple d'arrêts de la ligne C dans la zone Star't
+  // Thonon (plus seulement le couple exact déjà câblé), et matchingStops accepte le nom d'arrêt sans le
+  // préfixe ville ("Thonon-les-Bains, Pinsons" -> "Pinsons").
+  const previous={fetch:globalThis.fetch,caches:globalThis.caches,
+   CPGTFSIndex:globalThis.CPGTFSIndex,CPGTFSLoader:globalThis.CPGTFSLoader,CPSibraPlanner:globalThis.CPSibraPlanner};
+  t.after(()=>Object.assign(globalThis,previous));
+  globalThis.CPGTFSIndex=require('../transport-gtfs-index.js');
+  globalThis.CPGTFSLoader=require('../transport-gtfs-loader.js');
+  // Ce trajet n'a pas de stop_id exacts (pas de routeId/from/to) : dayScheduleForLeg passe par le repli
+  // "tables" générique (dayScheduleFromTables), qui a besoin de sibra-planner.js (contrairement au test
+  // ci-dessus, qui emprunte le chemin indexé via routeId/from/to et n'en a pas besoin).
+  globalThis.CPSibraPlanner=require('../sibra-planner.js');
+  globalThis.caches=undefined;
+  globalThis.fetch=async url=>{
+   assert.match(String(url),/start-thonon\.zip$/);
+   return new Response(fs.readFileSync(starZip),{headers:{'content-type':'application/zip'}});
+  };
+  const hub=require('../transport-mission-hub.js');
+  const leg={mode:'Bus',line:'B C (But)',provider:'But',
+   from:'Thonon-les-Bains, Pinsons',to:'Thonon-les-Bains, Les Arts',
+   fromPoint:{lat:46.361271,lon:6.449962},toPoint:{lat:46.370025,lon:6.480892},
+   departure:'2026-11-23T16:52:00+01:00'};
+  assert.equal(hub.ticketLink(leg.provider).label,'Oùra','"But" seul ne doit plus être pris pour tpg');
+  const raw=hub.scheduleSourceForLeg(leg);
+  assert.ok(raw,'un réseau GTFS local doit être résolu malgré le provider "But" et l’absence de stop_id exacts');
+  assert.match(raw.networkUrls[0],/start-thonon\.zip$/);
+  const rows=await hub.dayScheduleForLeg(raw);
+  assert.equal(rows.length,21);
+  const ride=rows.find(row=>hub.hmFromSeconds(row.departureSeconds)==='16:52');
+  assert.ok(ride,'le départ réel de 16h52 doit être retrouvé');
+  assert.equal(hub.hmFromSeconds(ride.arrivalSeconds),'17:05');
   assert.match(ride.terminus,/^Saint Disdille campings$/i);
  });
 

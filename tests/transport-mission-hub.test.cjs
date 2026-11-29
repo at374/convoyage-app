@@ -415,6 +415,9 @@ test('prix inconnu : lien officiel d’achat par opérateur, jamais pour une por
  assert.equal(hub.ticketLink('Cars Région Haute-Savoie').url,'https://www.laregionvoustransporte.fr/');
  assert.equal(hub.ticketLink('Star Roanne').label,'Star Roanne');
  assert.equal(hub.ticketLink("Star't Thonon").label,"Star't");
+ // 29/11/2026 : "But" est le provider brut renvoyé par le fournisseur pour la ligne C de Star't Thonon
+ // (voir normalizeThononBus) — ^but$ a été retiré de la regex tpg pour cette raison, ne doit plus matcher tpg.
+ assert.notEqual(hub.ticketLink('But').label,'tpg');
  assert.equal(hub.ticketLink('Citéa (Valence Romans Mobilités)').url,'https://www.citea.fr/');
  assert.equal(hub.ticketLink('STAS (Saint-Étienne Métropole)').url,'https://www.reseau-stas.fr/');
  assert.equal(hub.ticketLink('T2C (Clermont Auvergne Métropole)').url,'https://www.t2c.fr/');
