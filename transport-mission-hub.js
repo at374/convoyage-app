@@ -1605,12 +1605,15 @@ async function gtfsCacheFetch(r,url,init){
  }
  return response;
 }
-const TEMOB_REALTIME_URL='https://proxy.transport.data.gouv.fr/resource/fluo-temob-thionville-gtfs-rt';
-const TEMOB_REALTIME_MAX_BYTES=512*1024;
-const TEMOB_REALTIME_MAX_AGE=5*60000;
+const BOARDING_REALTIME_FEEDS={
+ 'temob-thionville':{name:'TeMo’b',url:'https://proxy.transport.data.gouv.fr/resource/fluo-temob-thionville-gtfs-rt'},
+ ge_grand_reims_mobilites:{name:'Grand Reims Mobilités',url:'https://proxy.transport.data.gouv.fr/resource/fluo-citura-reims-gtfs-rt'}
+};
+const BOARDING_REALTIME_MAX_BYTES=512*1024;
+const BOARDING_REALTIME_MAX_AGE=5*60000;
 // GTFS-Realtime: read only the fields needed for a matched boarding prediction.
-function temobRealtimeDepartures(bytes,now=Date.now()){
- if(!(bytes instanceof Uint8Array)||bytes.length>TEMOB_REALTIME_MAX_BYTES)throw Error('Flux TeMo’b invalide');
+function gtfsRealtimeDepartures(bytes,now=Date.now()){
+ if(!(bytes instanceof Uint8Array)||bytes.length>BOARDING_REALTIME_MAX_BYTES)throw Error('Flux GTFS-RT invalide');
  const decode=new TextDecoder('utf-8',{fatal:true});
  function fields(data){
   let cursor=0;
@@ -1647,7 +1650,7 @@ function temobRealtimeDepartures(bytes,now=Date.now()){
  const feed=fields(bytes),header=nested(first(feed,1));
  const timestamp=number(first(header,3))*1000;
  const departures=new Map();
- if(!Number.isFinite(timestamp)||now-timestamp>TEMOB_REALTIME_MAX_AGE||timestamp-now>60000)return {timestamp,departures};
+ if(!Number.isFinite(timestamp)||now-timestamp>BOARDING_REALTIME_MAX_AGE||timestamp-now>60000)return {timestamp,departures};
  for(const value of feed.get(2)||[]){
   const entity=nested(value);
   if(!entity||first(entity,2)===1n)continue;
@@ -1669,7 +1672,7 @@ function temobRealtimeDepartures(bytes,now=Date.now()){
  }
  return {timestamp,departures};
 }
-function temobBoardingUpdate(row,feed){
+function gtfsBoardingUpdate(row,feed){
  if(!row.tripId||!row.from||!row.routeId||!row.serviceDate)return null;
  const planned=ms(row.departure);
  const candidates=feed.departures.get(JSON.stringify([row.tripId,String(row.from)]))||[];
@@ -1686,16 +1689,17 @@ function makeProviders(r,opts={}){
   };
 
  const fetcher=opts.fetcher||((url,init)=>gtfsCacheFetch(r,url,init));
- let temobSnapshot;
- function fetchTemobSnapshot(){
+ const boardingSnapshots=new Map();
+ function fetchBoardingSnapshot(source){
+  const previous=boardingSnapshots.get(source.url);
   const now=Date.now();
-  if(temobSnapshot&&now-temobSnapshot.at<30000)return temobSnapshot.promise;
+  if(previous&&now-previous.at<30000)return previous.promise;
   const promise=Promise.resolve().then(async()=>{
-   const response=await fetcher(TEMOB_REALTIME_URL,{signal:AbortSignal.timeout(1600),cache:'no-store',credentials:'omit'});
-   if(!response.ok||Number(response.headers.get('content-length'))>TEMOB_REALTIME_MAX_BYTES)return null;
-   return temobRealtimeDepartures(new Uint8Array(await response.arrayBuffer()));
+   const response=await fetcher(source.url,{signal:AbortSignal.timeout(1600),cache:'no-store',credentials:'omit'});
+   if(!response.ok||Number(response.headers.get('content-length'))>BOARDING_REALTIME_MAX_BYTES)return null;
+   return gtfsRealtimeDepartures(new Uint8Array(await response.arrayBuffer()));
   }).catch(()=>null);
-  temobSnapshot={at:now,promise};
+  boardingSnapshots.set(source.url,{at:now,promise});
   return promise;
  }
  const P={};
@@ -1954,13 +1958,14 @@ function makeProviders(r,opts={}){
      // géographique/horaire les élimine déjà à cette étape, avant même la vérification de marge.
      try{const dbg=r.__cpGtfsDebug&&r.__cpGtfsDebug.get(dbgKey);if(dbg)dbg.kept=(Array.isArray(dbg.kept)?dbg.kept:[]).concat(filtered.map(x=>x.departure));}catch(_){}
      const journeys=fromGTFS(filtered.concat(flexRows),name);
-     if(id==='temob-thionville'&&date===dateParts(Date.now()).date&&journeys.length&&!signal?.aborted){
-      const snapshot=await fetchTemobSnapshot();
+     const realtimeSource=BOARDING_REALTIME_FEEDS[id];
+     if(realtimeSource&&date===dateParts(Date.now()).date&&journeys.length&&!signal?.aborted){
+      const snapshot=await fetchBoardingSnapshot(realtimeSource);
       if(snapshot&&!signal?.aborted)for(const journey of journeys){
        if(journey.legs.length!==1)continue;
        const boarding=journey.legs[0],row=boarding.gtfsRaw;
-       const update=row&&temobBoardingUpdate(row,snapshot);
-       if(update)boarding.temobBoardingUpdate=update;
+       const update=row&&gtfsBoardingUpdate(row,snapshot);
+       if(update)boarding.gtfsBoardingUpdate={...update,source:realtimeSource.name};
       }
      }
      return journeys;
@@ -3358,8 +3363,8 @@ function card(doc,j,labels,expanded=false,task=null){
    }).catch(()=>{});
   }
   li.appendChild(el(doc,'div',null,clock(l.departure)+' '+(l.from||'?')+' → '+clock(l.arrival)+' '+(l.to||'?')+(l.agilePublishedDeparture?' · Heure à l’arrêt, départ affiché par l’opérateur à '+l.agilePublishedDeparture+' · arrivée au plus tard':'')+(l.delayMinutes?' · retard annoncé +'+durationText(l.delayMinutes):'')));
-  if(l.temobBoardingUpdate&&Date.now()-l.temobBoardingUpdate.timestamp<=TEMOB_REALTIME_MAX_AGE){
-   li.appendChild(el(doc,'small',null,'TeMo’b · retard à la montée : +'+durationText(l.temobBoardingUpdate.minutes)+' (flux temps réel)'));
+  if(l.gtfsBoardingUpdate&&Date.now()-l.gtfsBoardingUpdate.timestamp<=BOARDING_REALTIME_MAX_AGE){
+   li.appendChild(el(doc,'small',null,(l.gtfsBoardingUpdate.source||'GTFS-RT')+' · retard à la montée : +'+durationText(l.gtfsBoardingUpdate.minutes)+' (flux temps réel)'));
   }
   if(l.kind==='scooter'){
    li.appendChild(el(doc,'small',null,'Tracé calculé (OpenStreetMap, mode vélo) · durée estimée à '+(l.speedKmh||j.scooterSpeedKmh||15)+' km/h : réglages de l’application'));
@@ -4771,7 +4776,7 @@ function render(host,v){
  else if(v.done&&!v.picks.some(p=>p.journey.feasible))host.appendChild(el(doc,'p','cp-hub-none','Transport non confirmé : aucune proposition ne permet d’arriver avec la marge requise, ou une marche/correspondance n’a pas pu être calculée.'));
 }
 
-const api={VERSION,temobRealtimeDepartures,temobBoardingUpdate,selectJourneyCards,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,dayScheduleForLeg,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
