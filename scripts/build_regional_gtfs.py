@@ -326,8 +326,10 @@ MIRROR = [
      'license': 'Licence Ouverte 2.0', 'publisher': 'Métropole Nice Côte d’Azur'},
     # Occitanie urbain : GTFS réguliers; les offres TAD omises par les producteurs ne sont pas inventées.
     {'id': 'tisseo-toulouse', 'network': 'Tisséo Toulouse', 'dataset': 'tisseo-reseau-transport-urbain-toulousain',
-     'url': 'https://data.toulouse-metropole.fr/explore/dataset/tisseo-gtfs/files/fc1dda89077cf37e4f7521760e0ef4e9/download/',
-     'derive_bounds': True, 'license': 'ODbL', 'publisher': 'Tisséo Collectivités'},
+     'url': 'https://www.data.gouv.fr/api/1/datasets/r/64318177-f5b5-4144-a6be-2d0f22d26c77',
+     'bounds': [43.20, 0.90, 44.00, 1.95], 'derive_bounds': True, 'horizon_days': 21, 'slim': True, 'compact_ids': 'tis',
+     'keep_transfers': True, 'download_limit': 60 * 1024 * 1024,
+     'license': 'ODbL', 'publisher': 'Tisséo Collectivités'},
     {'id': 'tam-montpellier', 'network': 'TaM Montpellier', 'dataset': 'offre-de-transport-tam-en-temps-reel-gtfs-rt-urbain-et-suburbain',
      'url': 'https://gtfsproxy.e-tam.fr/COMMON/GTFS.zip',
      'derive_bounds': True, 'license': 'ODbL', 'publisher': 'Montpellier Méditerranée Métropole'},
@@ -1063,13 +1065,37 @@ def iter_gtfs_shards(data, target_stop_times_bytes=35 * 1024 * 1024):
 
 
 
+def trips_active_within(z, days):
+    """Identifiants des courses dont le service circule au moins un jour dans les `days` prochains jours."""
+    today = datetime.date.today()
+    window = {(today + datetime.timedelta(d)).strftime('%Y%m%d') for d in range(days)}
+    weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+    active = set()
+    _, cal = read_table(z, 'calendar.txt')
+    for c in cal:
+        for d in window:
+            if c['start_date'] <= d <= c['end_date']:
+                dt = datetime.datetime.strptime(d, '%Y%m%d')
+                if c.get(weekdays[dt.weekday()]) == '1':
+                    active.add(c['service_id'])
+                    break
+    _, cd = read_table(z, 'calendar_dates.txt')
+    for r in cd:
+        if r['date'] in window:
+            if r['exception_type'] == '1':
+                active.add(r['service_id'])
+    _, trips = read_table(z, 'trips.txt')
+    return {t['trip_id'] for t in trips if t['service_id'] in active}
+
+
 def filter_by_bounds(z, spec):
     """Réduit un flux GTFS mono-opérateur à une zone géographique (bbox sur les arrêts), pour les flux
     trop volumineux pour être recopiés tels quels (ex. TCL). Contrairement à extract(), le filtre
     sélectionne d'abord les arrêts dans la bbox, puis ne garde que les courses passant par au moins deux
     d'entre eux (un seul arrêt dans la zone ne permet aucun trajet local). Les arrêts hors zone de ces
     courses sont retirés : le flux produit ne couvre que des trajets internes à la bbox, jamais un
-    trajet qui en sortirait silencieusement sans l'indiquer."""
+    trajet qui en sortirait silencieusement sans l'indiquer. L'option keep_complete_trips conserve
+    la séquence entière des courses sélectionnées pour un extrait interrégional."""
     lat_min, lon_min, lat_max, lon_max = spec['bounds']
     sfields, stops = read_table(z, 'stops.txt')
     if not stops:
@@ -1089,8 +1115,14 @@ def filter_by_bounds(z, spec):
     if not in_zone:
         return None, 'aucun arrêt dans la zone géographique'
     stfields, times = read_table(z, 'stop_times.txt')
+    active_trips = None
+    if spec.get('horizon_days'):
+        # Flux trop lourd : on ne garde que les courses circulant dans les N prochains jours (rafraîchi chaque semaine).
+        active_trips = trips_active_within(z, int(spec['horizon_days']))
     by_trip = {}
     for t in times:
+        if active_trips is not None and t['trip_id'] not in active_trips:
+            continue
         by_trip.setdefault(t['trip_id'], []).append(t)
     kept_trip_ids, times = set(), []
     for trip_id, rows in by_trip.items():
@@ -1098,7 +1130,7 @@ def filter_by_bounds(z, spec):
         if len(local) < 2:
             continue
         kept_trip_ids.add(trip_id)
-        times.extend(local)
+        times.extend(rows if spec.get('keep_complete_trips') else local)
     if not kept_trip_ids:
         return None, 'aucune course avec au moins deux arrêts dans la zone'
     stop_ids = {t['stop_id'] for t in times}
@@ -1106,6 +1138,8 @@ def filter_by_bounds(z, spec):
     stops = [s for s in stops if s['stop_id'] in stop_ids or s['stop_id'] in parents]
     tfields, trips = read_table(z, 'trips.txt')
     trips = [t for t in trips if t['trip_id'] in kept_trip_ids]
+    if spec.get('keep_complete_trips') and 'shape_id' in tfields:
+        trips = [{**t, 'shape_id': ''} for t in trips]
     route_ids = {t['route_id'] for t in trips}
     service_ids = {t['service_id'] for t in trips}
     rfields, routes = read_table(z, 'routes.txt')
@@ -1113,11 +1147,26 @@ def filter_by_bounds(z, spec):
     ag_ids = {r.get('agency_id') or '' for r in routes}
     afields, agencies = read_table(z, 'agency.txt')
     keep_ag = [a for a in agencies if (a.get('agency_id') or '') in ag_ids or len(agencies) == 1]
+    trip_names = {t['trip_id']: t['trip_id'] for t in trips}
+    if spec.get('compact_ids'):
+        # Identifiants de courses très longs (jusqu'à la moitié de stop_times.txt) : numéros courts préfixés,
+        # mêmes courses et mêmes horaires, pour rester sous les 64 Mo décompressés acceptés par le chargeur.
+        trip_names = {t['trip_id']: '%s%d' % (spec['compact_ids'], i) for i, t in enumerate(trips, 1)}
+        trips = [{**t, 'trip_id': trip_names[t['trip_id']]} for t in trips]
+        times = [r for r in times if r['trip_id'] in trip_names]
+        for r in times:
+            r['trip_id'] = trip_names[r['trip_id']]
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as out:
         write_table(out, 'agency.txt', afields, keep_ag)
         write_table(out, 'routes.txt', rfields, routes)
         write_table(out, 'trips.txt', tfields, trips)
+        if spec.get('slim'):
+            # Colonnes facultatives vides ou à leur valeur par défaut : retirées pour alléger le flux.
+            defaults = {'pickup_type': {'', '0'}, 'drop_off_type': {'', '0'}, 'timepoint': {'', '1'},
+                        'stop_headsign': {''}, 'shape_dist_traveled': {''}}
+            drop = {c for c, ok in defaults.items() if c in stfields and all((r.get(c) or '') in ok for r in times)}
+            stfields = [c for c in stfields if c not in drop]
         write_table(out, 'stop_times.txt', stfields, times)
         write_table(out, 'stops.txt', sfields, stops)
         for cal in ('calendar.txt', 'calendar_dates.txt'):
@@ -1127,6 +1176,20 @@ def filter_by_bounds(z, spec):
         f, rows = read_table(z, 'feed_info.txt')
         if f:
             write_table(out, 'feed_info.txt', f, rows)
+        if spec.get('keep_transfers'):
+            f, rows = read_table(z, 'transfers.txt')
+            if f:
+                kept_stops = {s['stop_id'] for s in stops}
+                kept = []
+                for r in rows:
+                    if r.get('from_stop_id') not in kept_stops or r.get('to_stop_id') not in kept_stops:
+                        continue
+                    if any(r.get(k) and r[k] not in route_ids for k in ('from_route_id', 'to_route_id')):
+                        continue
+                    if any(r.get(k) and r[k] not in trip_names for k in ('from_trip_id', 'to_trip_id')):
+                        continue
+                    kept.append({**r, **{k: trip_names[r[k]] for k in ('from_trip_id', 'to_trip_id') if r.get(k)}})
+                write_table(out, 'transfers.txt', f, kept)
         # Tarifs officiels du producteur, limités aux lignes retenues dans la zone. Contrairement à
         # extract() (filtrage par agence, où un repli par agency_id est sûr), ici une ligne écartée par la
         # bbox peut partager son agence avec une ligne gardée : pas de repli par agence, seul fare_rules
@@ -1188,7 +1251,16 @@ def main():
                 origin = current_dataset_zip(spec['dataset'], spec['url'], spec.get('resource_keywords', [])) if spec.get('dataset') else spec['url']
                 p = download(origin, spec.get('download_limit', MAX_OUT))
                 with zipfile.ZipFile(p) as z:
-                    if spec.get('agency_pattern'):
+                    if spec.get('horizon_days'):
+                        validate(z)
+                        data, info = filter_by_bounds(z, spec)
+                        if data is None:
+                            raise ValueError(info)
+                        with zipfile.ZipFile(io.BytesIO(data)) as extracted:
+                            validate(extracted)
+                            bounds = stop_bounds(extracted) if spec.get('derive_bounds') else spec['bounds']
+                        info.pop('bounds', None)
+                    elif spec.get('agency_pattern'):
                         data, info = extract(z, {'pattern': spec['agency_pattern'],
                                                  'exclude_route_patterns': spec.get('exclude_route_patterns', []),
                                                  'exclude_route_types': spec.get('exclude_route_types', []),
