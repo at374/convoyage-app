@@ -783,8 +783,18 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // V137 : position du téléphone (service de localisation de Google sur Android), demandée UNE FOIS quand on touche « Ma position » ou qu'on choisit une distance — jamais en continu. Gardée seulement sur ce téléphone (jamais envoyée au serveur).
   // V138 : on cherche depuis « ma position » (GPS) ou depuis le domicile habituel (réglages) — au choix, gardé sur ce téléphone.
   const sourceRecherche = () => lireLocal('cp_depuis', 'position') === 'domicile' ? 'domicile' : 'position';
-  const pointRecherche = () => sourceRecherche() === 'domicile' ? RT.domicile(etat.reglages) : etat.pos;
-  const kmVolOiseau = m => { const p = pointRecherche(), c = p ? G.coordonnees(m, 'origin') : null; return c ? Math.round(G.volOiseauKm(p, c)) : null; };
+  // 29/11/2026 (Laurent : « il faut que cette vérification soit faite entre les deux adresses geocodées des deux
+  // villes [...], pas une ville eloignée ») : pointRecherche() ne regardait que la ville du domicile (réglages,
+  // synchronisés), jamais l'adresse exacte saisie dans Paramètres (cp_domicile_exact, gardée sur ce téléphone) —
+  // alors que cette adresse précise est déjà prioritaire ailleurs dans l'app (recherche de transports). On
+  // l'utilise ici aussi en priorité quand elle est renseignée et géolocalisée.
+  const domicilePrecis = () => { const a = lireLocal('cp_domicile_exact', null); return a && Number.isFinite(a.lat) && Number.isFinite(a.lon) ? { lat: a.lat, lng: a.lon, precision: a.precision === 'adresse' ? 'adresse' : 'rue' } : null; };
+  const pointRecherche = () => sourceRecherche() === 'domicile' ? (domicilePrecis() || RT.domicile(etat.reglages)) : etat.pos;
+  // Un repli au niveau « departement » (chef-lieu, ex. Annecy pour toute la Haute-Savoie) peut tomber par pure
+  // coïncidence tout près du domicile ou très loin de la vraie commune : jamais assez fiable pour un affichage
+  // en kilomètres qui se veut une vérification entre deux adresses géocodées. On n'affiche rien plutôt qu'un
+  // chiffre trompeusement précis dans ce cas (la carte masque alors simplement la ligne « à vol d'oiseau »).
+  const kmVolOiseau = m => { const p = pointRecherche(), c = p ? G.coordonnees(m, 'origin') : null; return c && c.precision !== 'departement' ? Math.round(G.volOiseauKm(p, c)) : null; };
   const positionRecente = minutes => !!(etat.pos && Date.now() - etat.pos.at < minutes * 60000);
   function infoPosition() {
     const i = $('posInfo'); if (!i) return;
