@@ -16,7 +16,14 @@ permissions:
   contents: write
   pages: write
 concurrency:
-  group: regional-gtfs
+  # 29/11/2026 : trouvé la vraie cause des 6 annulations en série ("operation was canceled"/"shutdown signal",
+  # puis "Canceling since a higher priority waiting request for regional-gtfs exists") : ce workflow tourne sur
+  # DEUX branches (main ET feature/transports-aura-suisse, toutes deux actives), mais le groupe de concurrence
+  # était partagé entre les deux SANS distinction de branche. Chaque nouveau push sur l'UNE OU L'AUTRE branche
+  # faisait annuler la requête plus ancienne encore en attente/en cours de démarrage pour ce même groupe — rien
+  # à voir avec un hasard externe ou un téléchargement qui traîne. On scope le groupe par ref pour que les deux
+  # branches cessent de se marcher dessus.
+  group: regional-gtfs-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build:
