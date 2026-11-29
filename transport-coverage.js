@@ -11,6 +11,7 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'navette-oloron',name:'La Navette Oloron Sainte-Marie',zone:'Nouvelle-Aquitaine',match:/oloron/i,sources:['https://zenbus.net/gtfs/static/download.zip?dataset=oloron'],fare:'Gratuit (0 €)',fareOk:true,recorded:[],note:'Source officielle Zenbus ; archive et emprise à contrôler avant activation moteur'},
  {id:'idelis-pau',name:'Idelis Pau',zone:'Nouvelle-Aquitaine',match:/idelis/i,sources:['Collecteur existant idelis-pau'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Déjà déclaré dans le moteur ; archive et trajets à vérifier'},
  {id:'na-pays-basque',name:'Txik Txak Pays basque',zone:'Nouvelle-Aquitaine',match:/txik.txak|pays.basque/i,sources:['https://transport.data.gouv.fr/resources/80701'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Collecteur existant ; équivalence avec GTFS 80701 à vérifier ; 28 avertissements et TAD à contrôler'},
  {id:'cars-region-pyrenees-atlantiques',name:'Cars Régionaux 64',zone:'Nouvelle-Aquitaine',match:/cars.*(64|pyrenees.atlantiques)/i,sources:['https://transport.data.gouv.fr/resources/82346'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive et emprise à valider ; réservation TAD à contrôler avant activation'},
