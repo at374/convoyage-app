@@ -2958,7 +2958,10 @@ const TICKET_LINKS=[
  [/blablacar(?:\s+bus|bus)|ouibus/i,'BlaBlaCar Bus','https://www.blablacar.fr/bus'],
  [/blablacar|covoiturage|carpool/i,'BlaBlaCar covoiturage','https://www.blablacar.fr/'],
  [/^(sbb|cff|ffs)\b|postauto|car postal|\bbls\b|\bmbc\b|\btl\b|travys|\btpn\b|\bcgn\b/i,'CFF','https://www.sbb.ch/fr'],
- [/\btpg\b|unireso|^but$|^afo$/i,'tpg','https://www.tpg.ch/fr/acheter'],
+ // Retiré « ^but$ » (29/11/2026) : ce code était censé reconnaître un éventuel short-code TPG, mais il
+ // capturait surtout le provider "But" renvoyé par le fournisseur pour la ligne C de Star't Thonon (cf.
+ // thononCStops ci-dessous), ce qui affichait à tort un lien tpg.ch au lieu du lien Star't pour ce réseau.
+ [/\btpg\b|unireso|^afo$/i,'tpg','https://www.tpg.ch/fr/acheter'],
  [/l[ée]man pass/i,'Léman Pass','https://www.lemanpass.com/points-de-vente/'],
  [/\btcl\b/i,'TCL','https://www.tcl.fr/'],
  [/sibra/i,'Sibra','https://www.sibra.fr/'],
@@ -3191,10 +3194,18 @@ function dayScheduleFromTables(raw,tables,pl){
  else if(raw.line){
   const matchingStops=(point,name)=>{
    const label=scheduleLabel(name);
+   // Plusieurs fournisseurs (dont Star't Thonon) libellent un arrêt « Ville, Nom de l'arrêt » (ex. « Thonon-les-Bains,
+   // Pinsons ») alors que stop_name dans le GTFS local ne porte que le nom de l'arrêt (« Pinsons ») : sans ce
+   // deuxième essai sur la partie après la dernière virgule, aucun arrêt ne matchait jamais par le nom pour ce
+   // réseau (seul le repli par distance pouvait fonctionner, de façon moins fiable) — constaté le 29/11/2026 sur
+   // la ligne C (Pinsons → Les Arts), en dehors du seul couple Les Arts/Serres Mun. déjà câblé en dur ailleurs.
+   const parts=String(name||'').split(',');
+   const shortLabel=parts.length>1?scheduleLabel(parts[parts.length-1]):null;
    const stops=tables.stops.flatMap(stop=>{
     const position=pt({lat:stop.stop_lat,lon:stop.stop_lon});
     const distance=point&&position?meters(point,position):null;
-    const named=!!label&&scheduleLabel(stop.stop_name)===label;
+    const stopLabel=scheduleLabel(stop.stop_name);
+    const named=(!!label&&stopLabel===label)||(!!shortLabel&&stopLabel===shortLabel);
     return named||(distance!==null&&distance<=100)?[{id:stop.stop_id,named,distance}]:[];
    });
    const named=stops.filter(stop=>stop.named&&(!point||stop.distance!==null&&stop.distance<=300));
