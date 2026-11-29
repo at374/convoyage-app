@@ -12,9 +12,19 @@ const feeds=[
  {id:'mistral-toulon',name:'Réseau Mistral Toulon',modes:new Set(['3'])},
  {id:'mistral-telepherique-faron',name:'Téléphérique du Faron',modes:new Set(['6'])}
 ];
-const dates=Array.from({length:7},(_,offset)=>{
- const d=new Date();d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10);
-});
+const TODAY=new Date().toISOString().slice(0,10);
+// Fermeture annoncée par le Réseau Mistral : https://www.reseaumistral.com/se-deplacer/lignes/ligne-telepherique-t
+const FARON_CLOSED_FROM='2026-11-26';
+const FARON_REOPENS='2027-02-07';
+function searchDates(id){
+ const closed=id==='mistral-telepherique-faron'&&FARON_CLOSED_FROM<=TODAY&&TODAY<FARON_REOPENS;
+ const start=closed?FARON_REOPENS:TODAY;
+ return Array.from({length:7},(_,offset)=>{
+  const d=new Date(start+'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate()+offset);
+  return d.toISOString().slice(0,10);
+ });
+}
 
 for(const expected of feeds)test(`${expected.name} réel : trajet actif indexé, sans ferry`,{
  skip:!fs.existsSync(path.join(DATA,expected.id+'.zip'))&&process.env.REQUIRE_REAL_GTFS!=='1'
@@ -26,6 +36,7 @@ for(const expected of feeds)test(`${expected.name} réel : trajet actif indexé,
  assert.ok(entry&&Array.isArray(entry.bounds)&&entry.bounds.length===4,`${expected.id}: manifeste/emprise absents`);
  const bytes=fs.readFileSync(archive);assert.ok(bytes.length<12*1024*1024,`${expected.id}: dépasse le plafond mobile`);
  let found=null;
+ const dates=searchDates(expected.id);
  for(const date of dates){
   const feed=await loader.loadResource({format:'GTFS',url:`https://example.org/${expected.id}.zip`},
    {fetcher:async()=>new Response(bytes),indexServiceDates:[date],retainSourceTables:true});
@@ -49,7 +60,7 @@ for(const expected of feeds)test(`${expected.name} réel : trajet actif indexé,
   }
   if(found)break;
  }
- assert.ok(found,`${expected.id}: aucune course directe active dans les sept jours`);
+ assert.ok(found,`${expected.id}: aucune course directe active du ${dates[0]} au ${dates.at(-1)}`);
  assert.match(found.journey.departure,/^\d{1,3}:[0-5]\d:[0-5]\d$/);
  assert.match(found.journey.arrival,/^\d{1,3}:[0-5]\d:[0-5]\d$/);
 });

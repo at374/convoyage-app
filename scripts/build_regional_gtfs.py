@@ -321,7 +321,7 @@ MIRROR = [
     {'id': 'lignes-azur-nice', 'network': "Lignes d'Azur Nice",
      'dataset': 'donnees-statiques-et-dynamiques-du-reseau-de-transport-lignes-dazur',
      'url': 'https://transport.data.gouv.fr/resources/83178/download',
-     'download_limit': 24 * 1024 * 1024, 'agency_pattern': 'lignes d.?azur',
+     'download_limit': 24 * 1024 * 1024, 'agency_pattern': 'lignes d.?azur', 'compact_ids': 'nice',
      'exclude_route_types': ['4'], 'derive_bounds': True,
      'license': 'Licence Ouverte 2.0', 'publisher': 'Métropole Nice Côte d’Azur'},
     # Occitanie urbain : GTFS réguliers; les offres TAD omises par les producteurs ne sont pas inventées.
@@ -697,6 +697,11 @@ def extract(z, spec, allow_oversize=False, table_cache=None):
     stops = [s for s in stops if s['stop_id'] in stop_ids or s['stop_id'] in parents]
     if not trips or not times:
         return None, 'agence trouvée mais aucune course'
+    if spec.get('compact_ids'):
+        # Conserve toutes les courses et horaires sous le plafond du chargeur.
+        trip_names = {trip['trip_id']: '%s%d' % (spec['compact_ids'], i) for i, trip in enumerate(trips, 1)}
+        trips = [{**trip, 'trip_id': trip_names[trip['trip_id']]} for trip in trips]
+        times = [{**row, 'trip_id': trip_names[row['trip_id']]} for row in times]
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as out:
         write_table(out, 'agency.txt', afields, keep_ag)
@@ -1170,7 +1175,8 @@ def main():
                     if spec.get('agency_pattern'):
                         data, info = extract(z, {'pattern': spec['agency_pattern'],
                                                  'exclude_route_patterns': spec.get('exclude_route_patterns', []),
-                                                 'exclude_route_types': spec.get('exclude_route_types', [])})
+                                                 'exclude_route_types': spec.get('exclude_route_types', []),
+                                                 'compact_ids': spec.get('compact_ids')})
                         if data is None:
                             raise ValueError(info)
                         with zipfile.ZipFile(io.BytesIO(data)) as extracted:
