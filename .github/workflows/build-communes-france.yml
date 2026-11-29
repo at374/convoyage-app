@@ -1,0 +1,55 @@
+name: Build communes France (coordonnées GPS)
+# Prépare data/communes-france.json : le centre GPS officiel de chaque commune de France (geo.api.gouv.fr),
+# pour que l'app résolve n'importe quelle ville instantanément et hors ligne (plus de géocodage réseau
+# ville par ville pour les communes ordinaires). Voir scripts/build_communes_france.py.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-communes-france.yml'
+      - 'scripts/build_communes_france.py'
+      - 'tests/build-communes-france.test.cjs'
+  schedule:
+    # Le 1er de chaque mois : les fusions/créations de communes françaises prennent effet au 1er janvier,
+    # mais quelques ajustements (changements de nom, de code) arrivent en cours d'année.
+    - cron: '23 3 1 * *'
+permissions:
+  contents: write
+concurrency:
+  group: communes-france-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Tests hors ligne du script
+        run: node --test tests/build-communes-france.test.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Télécharger les communes (geo.api.gouv.fr) et construire le jeu de données
+        run: python3 -I scripts/build_communes_france.py --out data/communes-france.json
+      - name: Publier si le jeu de données a changé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- data/communes-france.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh communes-france.json (geo.api.gouv.fr)'
+          for essai in 1 2 3; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            [ "$essai" = 3 ] && exit 1
+            sleep 5
+          done
