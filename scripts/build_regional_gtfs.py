@@ -114,6 +114,8 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'alego-coban', 'network': 'Alégo Bassin Nord', 'url': 'https://transport.data.gouv.fr/resources/82155/download', 'bounds': [44.55,-1.3,44.9,-0.7]},
+    {'id': 'baia-cobas', 'network': 'Baïa Bassin Sud', 'url': 'https://transport.data.gouv.fr/resources/82319/download', 'bounds': [44.45,-1.35,44.75,-0.85]},
     {'id': 'cars-region-gironde', 'network': 'Cars Régionaux 33 - Gironde', 'url': 'https://transport.data.gouv.fr/resources/82338/download', 'bounds': [44.1,-1.4,45.7,0.4]},
     {'id': 'respire-ile-de-re', 'network': 'RespiRé', 'url': 'https://transport.data.gouv.fr/resources/8597/download', 'bounds': [46.10,-1.57,46.28,-1.12]},
     {'id': 'ariane-aunis', 'network': 'Navette Ariane Aunis Atlantique', 'dataset': 'offre-de-transport-cc-aunis-atlantique', 'url': 'https://transport.data.gouv.fr/resources/83982/download', 'bounds': [46.15,-1.2,46.4,-0.6]},
