@@ -82,13 +82,18 @@ test('paramètres : marche et trottinette réglables dans l onglet Paramètres, 
 
 test('paramètres : adresse exacte du domicile localisée, gardée en local, prioritaire pour les transports',()=>{
  const src=fs.readFileSync(require.resolve('../app.js'),'utf8');
+ // V250 : un seul champ adresse (rAdr) ; la ville est dérivée du géocodage pour la synchro serveur,
+ // le numéro/la rue restent en local (cp_domicile_exact), jamais envoyés au serveur.
  assert.match(src,/id="rAdr"/);
- assert.match(src,/ecrireLocal\('cp_domicile_exact', \{ texte/);
+ assert.doesNotMatch(src,/id="rDom"/);
+ assert.match(src,/ecrireLocal\('cp_domicile_exact', precis \? \{ texte/);
  assert.match(src,/lireLocal\('cp_domicile_exact',null\)/);
  assert.match(src,/homeAdrOk\?\{lat:homeAdr\.lat,lon:homeAdr\.lon\}/);
- // jamais envoyée au serveur : absente de l'objet des réglages synchronisés
- const i=src.indexOf('const v = {');
- assert.ok(!/cp_domicile_exact|rAdr/.test(src.slice(i,i+1500)));
+ // seule la ville dérivée du géocodage est assignée à v (objet synchronisé) : jamais le texte saisi,
+ // ni les coordonnées précises ou le libellé exact de l'adresse.
+ const m=src.match(/Object\.assign\(v, \{ domicile_ville:[^;]*\}\);/);
+ assert.ok(m,'assignation de domicile_ville sur v introuvable');
+ assert.ok(!/texte|libelle|precision|\.lon\b/.test(m[0]));
 });
 
 test('billet SNCF : gares exactes à coller, boutons copier (SNCF Connect sans lien pré-rempli)',async()=>{

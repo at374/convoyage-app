@@ -314,8 +314,35 @@
     const pt = POINTS[cleAdresse(m, cote)]; if (pt) return { lat: pt.lat, lng: pt.lng, precision: pt.precision };
     const dep = departementMission(m, cote);
     const v = trouverVille(m[pre + '_city'] || (p && p.city), dep); if (v) return { lat: v.lat, lng: v.lng, precision: 'ville' };
+    // 29/11/2026 (Laurent, suite à Cluses/Publier absentes de la liste statique V : « on cherchera plutôt
+    // l'adresse geocodée de ville à ville sans adresse pour qu'on soit sûr ») : avant de retomber sur le centre
+    // du DÉPARTEMENT (bien trop grossier : un simple chef-lieu peut se trouver, par coïncidence, tout près ou
+    // très loin du point réel), on vérifie le cache d'un géocodage VILLE SEULE (nom de commune, sans adresse de
+    // rue — chercherVille ci-dessous), rempli en tâche de fond par l'appli pour toute commune non couverte par
+    // la liste statique. Ne dépend ni de la présence d'une adresse de rue ni de son succès de géocodage.
+    const cv = POINTS[cleVille(m[pre + '_city'] || (p && p.city), dep)]; if (cv) return { lat: cv.lat, lng: cv.lng, precision: cv.precision };
     if (dep) return { lat: DEPARTEMENTS[dep].lat, lng: DEPARTEMENTS[dep].lng, precision: 'departement' };
     return null;
+  }
+  // Clé de cache dédiée au géocodage « ville seule » (commune + département, sans adresse de rue) : distincte de
+  // cleAdresse() pour ne jamais être confondue avec un point d'adresse précise, même pour la même commune.
+  const cleVille = (nom, dep) => { const n = norm(nom); return n ? ['geo-ville-v1', dep || '', n].join('|') : ''; };
+  // Géocode une commune SEULE (son nom, éventuellement son département pour lever une ambiguïté d'homonymie),
+  // sans aucune adresse de rue — utilisé quand la commune n'est ni dans la liste statique VILLES, ni déjà
+  // résolue plus précisément par chercherPoint() (adresse complète). Plus fiable qu'un simple repli département,
+  // sans attendre qu'une adresse de rue précise soit elle-même géocodable.
+  async function chercherVille(nom, dep, fetchFn) {
+    const n = norm(nom); if (!n) return { cle: '', trouve: false };
+    const cle = cleVille(nom, dep);
+    const q = [String(nom).trim(), dep && DEPARTEMENTS[dep] ? DEPARTEMENTS[dep].nom : ''].filter(Boolean).join(' ');
+    const r = await fetchFn('https://data.geopf.fr/geocodage/search?limit=1&type=municipality&q=' + encodeURIComponent(q));
+    if (!r || !r.ok) throw new Error('service communes');
+    const j = await r.json(), f = j && j.features && j.features[0];
+    if (f && f.geometry && f.properties && f.properties.score >= 0.5) {
+      const [lng, lat] = f.geometry.coordinates;
+      if (Number.isFinite(lat) && Number.isFinite(lng)) return { cle, trouve: true, point: { lat, lng, precision: 'ville' } };
+    }
+    return { cle, trouve: false };
   }
   function volOiseauKm(a, b) {
     if (!a || !b) return null;
@@ -394,7 +421,7 @@
     if (z.type === 'region') return REGIONS[z.code] || z.code;
     return z.nom + (z.dep ? ' (' + z.dep + ')' : '');
   }
-  const api = { POINTS, adresseDe, cleAdresse, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres };
+  const api = { POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
