@@ -3946,6 +3946,11 @@ const REMI36_LOCAL_SERVICES=[
  [65,[1],"Levroux","Marché (centre)","08:45","11:45"],
  [65,[1,4],"Levroux","Centre hospitalier, Super U, Boischaut Champagne ou mairie","08:45","11:30"]
 ];
+const REMI37_CHATILLON_TOWNS=["Loché-sur-Indrois","Saint-Hippolyte","Villedômain","Bridoré","Verneuil-sur-Indre","Saint-Flovier","Charnizay"];
+const REMI37_LOCAL_SERVICES=[
+ ["37-44",[2,5],"Châtillon-sur-Indre","Avenue de Verdun, rue Jean Lurçat (Intermarché) ou rue Grande (mairie, marché et France Services)","09:30","11:30",REMI37_CHATILLON_TOWNS],
+ ["37-44",[4],"Châtillon-sur-Indre","Avenue de Verdun, rue Jean Lurçat (Intermarché) ou rue Grande (mairie, marché et France Services)","13:30","15:30",REMI37_CHATILLON_TOWNS]
+];
 function remiLocalReferences(task,a,b){
  const day=parisDayParts(task.latestArrival||task.earliestDeparture)?.day;
  if(!day||day<'2026-09-01'||day>'2027-08-31'||REMI_ROAD_HOLIDAYS.has(day))return [];
@@ -3953,16 +3958,16 @@ function remiLocalReferences(task,a,b){
  const start=remiTownText(task.fromCity||task.from?.city||task.from?.town||a);
  const end=remiTownText(task.toCity||task.to?.city||task.to?.town||b);
  const matches=[];
- for(const [id,days,city,stop,arrive,back,localFlyer,connection,serviceNote] of [...REMI36_LOCAL_SERVICES,...REMI18_LOCAL_SERVICES]){
+ for(const [id,days,city,stop,arrive,back,localFlyer,connection,serviceNote] of [...REMI36_LOCAL_SERVICES,...REMI18_LOCAL_SERVICES,...REMI37_LOCAL_SERVICES]){
   if(!days.includes(weekday))continue;
   const outbound=end.includes(remiTownText(city));
   if(outbound===start.includes(remiTownText(city)))continue;
-  const cher=typeof id==='string';
+  const hasDepartmentCode=typeof id==='string';
   const ids=[id].flat();
   const groups=[...REMI433_FEEDERS,REMI_V_FEEDER,...REMI_F_I_FEEDERS,...REMI_ABQS_FEEDERS]
    .filter(group=>ids.some(number=>group.flyer.includes('/36-'+number+'.pdf')));
-  const towns=cher?localFlyer:groups.flatMap(group=>group.towns);
-  const flyer=cher?'https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/'+id+'.pdf':localFlyer?'https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/36-'+localFlyer+'.pdf':groups[0].flyer;
+  const towns=hasDepartmentCode?localFlyer:groups.flatMap(group=>group.towns);
+  const flyer=hasDepartmentCode?'https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/'+id+'.pdf':localFlyer?'https://bo.remi-centrevaldeloire.fr/sites/default/files/tad/flyers/36-'+localFlyer+'.pdf':groups[0].flyer;
   const origin=outbound?start:end;
   const town=towns.find(name=>origin.includes(remiTownText(name))&&
    (name!=='La Celle'||!origin.includes(remiTownText('La Celle-Condé'))));
@@ -3971,7 +3976,7 @@ function remiLocalReferences(task,a,b){
   matches.push({
    name:'Rémi+ '+(connection==='Train'?'correspondance train':connection?'correspondance '+connection:'desserte locale')+' · '+direction+' · '+stop,
    status:'Navette sur réservation',
-   timetable:[outbound?arrive:back],
+   timetable:[outbound?arrive:back].flat(),
    timetableDirection:direction,
    timetableLabel:outbound?'Arrivée prévue à destination':'Départ de la navette au retour',
    phone:'0 806 70 33 33',
