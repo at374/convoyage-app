@@ -11,6 +11,7 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'max-mende',name:'MAX Mende Mobilités',zone:'Occitanie',match:/max.*mende|mende.*mobilit/i,sources:['https://transport.data.gouv.fr/resources/8487'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Collecteur et moteur existants ; GTFS valide au 28/08/2027 selon le PAN ; trajets et tarifs à vérifier'},
  {id:'navette-gaillac',name:'La Navette Gaillac',zone:'Occitanie',match:/navette.*Gaillac/i,sources:['https://transport.data.gouv.fr/resources/82583'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'113 erreurs de validation ; archive et horaires à vérifier avant activation'},
  {id:'navette-graulhet',name:'La Navette Graulhet',zone:'Occitanie',match:/navette.*Graulhet/i,sources:['https://transport.data.gouv.fr/resources/82584'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'39 erreurs de validation ; archive et horaires à vérifier avant activation'},
  {id:'bastibus-villefranche',name:'Bastibus Villefranche-de-Rouergue',zone:'Occitanie',match:/bastibus/i,sources:['https://transport.data.gouv.fr/datasets/reseau-urbain-villefranche-de-rouergue'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Version du 09/10/2026 annoncée valide jusque fin 2027 ; téléchargement et trois lignes à contrôler avant activation'},
