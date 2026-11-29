@@ -11,6 +11,7 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'pybus-parthenay',name:'Pybus Parthenay',zone:'Nouvelle-Aquitaine',match:/pybus|parthenay/i,sources:['GTFS officiel PAN (ressource 82619)'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive, emprise et trajets à valider'},
  {id:'na-niortais',name:'Tanlib (Niortais)',zone:'Nouvelle-Aquitaine',match:/tanlib|niortais/i,sources:['GTFS officiel CA du Niortais'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Fournisseur existant ; trajets et TAD à valider'},
  {id:'cars-region-deux-sevres',name:'Cars Régionaux 79 - Deux Sèvres',zone:'Nouvelle-Aquitaine',match:/cars r[ée]gionaux 79|cars.*deux.s[èe]vres/i,sources:['GTFS officiel PAN (ressource 82334)'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive, emprise et trajets à valider ; TAD et anomalies horaires à vérifier'},
  {id:'vitalis-poitiers',name:'Vitalis (Grand Poitiers)',zone:'Nouvelle-Aquitaine',match:/vitalis|grand poitiers/i,sources:['GTFS officiel Vitalis','https://www.vitalis-poitiers.fr/services/transport-a-la-demande/'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Flex’e-bus : compte gratuit et réservation en ligne au moins 2 h avant ; avant 9h30 mardi-vendredi réserver la veille avant 17h ; lundi, samedi, dimanche réserver le vendredi avant 17h ; jour férié la veille avant 17h. Information 05 49 44 66 88. TAD non confirmé sans réservation.'},
