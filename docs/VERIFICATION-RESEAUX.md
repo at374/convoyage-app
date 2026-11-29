@@ -2,7 +2,7 @@
 
 Généré le 2026-11-29 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**518 / 520 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
+**523 / 525 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -44,6 +44,11 @@ Généré le 2026-11-29 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | cars_vienne (semaine) | cars-region-vienne.zip | 285 | OK | 2026-11-30 06:26:00 retrouvée (1 départs proposés) |
 | cars_vienne (samedi) | cars-region-vienne.zip | 285 | OK | 2026-12-05 13:30:00 retrouvée (6 départs proposés) |
 | cars_vienne (dimanche) | cars-region-vienne.zip | 285 | OK | 2026-12-06 13:50:00 retrouvée (1 départs proposés) |
+| cars_deux_sevres (semaine) | cars-region-deux-sevres.zip | 496 | OK | 2026-11-30 08:55:00 retrouvée (7 départs proposés) |
+| cars_deux_sevres (samedi) | cars-region-deux-sevres.zip | 496 | OK | 2026-12-05 18:45:00 retrouvée (12 départs proposés) |
+| cars_deux_sevres (dimanche) | cars-region-deux-sevres.zip | 496 | OK | 2026-12-06 15:10:00 retrouvée (14 départs proposés) |
+| pybus_parthenay (semaine) | pybus-parthenay.zip | 41 | OK | 2026-11-30 07:23:00 retrouvée (8 départs proposés) |
+| pybus_parthenay (samedi) | pybus-parthenay.zip | 41 | OK | 2026-12-05 09:00:00 retrouvée (4 départs proposés) |
 | cars_creuse (semaine) | cars-region-creuse.zip | 167 | OK | 2026-11-30 07:57:00 retrouvée (10 départs proposés) |
 | cars_creuse (samedi) | cars-region-creuse.zip | 167 | OK | 2026-12-05 13:26:00 retrouvée (4 départs proposés) |
 | cars_creuse (dimanche) | cars-region-creuse.zip | 167 | OK | 2026-12-06 06:31:00 retrouvée (5 départs proposés) |
