@@ -33,6 +33,7 @@
     '#cpMsgSaisie button{background:var(--accent,#fbbf24);color:#1a1405;border:0;border-radius:12px;padding:0 16px;font:800 15px system-ui}' +
     '.cpFil{display:block;width:100%;text-align:left;background:var(--carte,#222);color:inherit;border:1px solid var(--ligne,#444);border-radius:12px;padding:10px 12px;font:inherit}.cpFil .nl{background:#e03131;color:#fff;border-radius:9px;padding:0 7px;font-weight:700;font-size:12px;margin-left:6px}.cpFil span{display:block;opacity:.7;font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '.cpVide{opacity:.7;text-align:center;margin:30px 10px}' +
+    '.cpCk{display:block;font-size:11px;opacity:.8;margin-bottom:4px}#cpSup{padding:8px 12px 0}#cpSupBtn{width:100%;background:#e03131;color:#fff;border:0;border-radius:10px;padding:10px;font:700 14px system-ui}' +
     '.cpAide{margin:10px 14px 0;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--alerte,#fbbf24) 22%,var(--carte,#222));border:1px solid var(--alerte,#fbbf24);font-size:14px}.cpImg{display:block;max-width:100%;max-height:200px;border-radius:8px;margin-top:6px;cursor:zoom-in}' +
     '#cpPrev{display:flex;gap:8px;padding:0 12px}#cpPrev:not(:empty){padding:8px 12px 0}.cpP{position:relative}.cpP img{width:62px;height:62px;object-fit:cover;border-radius:8px}.cpP b{position:absolute;top:-6px;right:-6px;background:#e03131;color:#fff;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;cursor:pointer}#cpPj{background:var(--carte,#222);color:inherit;border:1px solid var(--ligne,#444);border-radius:12px;padding:0 12px;font-size:20px}';
   document.head.appendChild(style);
@@ -84,11 +85,14 @@
     const adm = !!estAdmin;
     panneau.innerHTML = '<header>' + (adm ? '<button id="cpRet">←</button>' : '') + '<b>' + esc(adm ? (email || 'Convoyeur') : 'Message à l\'administrateur') + '</b><button id="cpFerme">Fermer</button></header>' +
       (adm ? '' : '<div class="cpAide">Pour toute remontée de bug, bien vouloir me faire des captures d\'écran et me donner les explications détaillées.</div>') +
-      '<div id="cpMsgCorps"></div><div id="cpPrev"></div><div id="cpMsgSaisie"><button id="cpPj" title="Joindre une image">📎</button><input type="file" id="cpFic" accept="image/*" multiple hidden><textarea id="cpTxt" maxlength="2000" placeholder="' + (adm ? 'Ta réponse…' : 'Décris le problème ou pose ta question…') + '"></textarea><button id="cpEnv">Envoyer</button></div>';
+      '<div id="cpMsgCorps"></div><div id="cpSup" hidden><button id="cpSupBtn"></button></div><div id="cpPrev"></div><div id="cpMsgSaisie"><button id="cpPj" title="Joindre une image">📎</button><input type="file" id="cpFic" accept="image/*" multiple hidden><textarea id="cpTxt" maxlength="2000" placeholder="' + (adm ? 'Ta réponse…' : 'Décris le problème ou pose ta question…') + '"></textarea><button id="cpEnv">Envoyer</button></div>';
     panneau.querySelector('#cpFerme').onclick = fermer;
     const ret = panneau.querySelector('#cpRet'); if (ret) ret.onclick = () => { if (minuteur) clearInterval(minuteur); boite(); };
     const corps = panneau.querySelector('#cpMsgCorps'), txt = panneau.querySelector('#cpTxt');
     let dernierId = -1; const pj = [];
+    const sel = new Set(), sup = panneau.querySelector('#cpSup'), supB = panneau.querySelector('#cpSupBtn'); let conf = false;
+    const majSup = () => { sup.hidden = !adm || !sel.size; conf = false; supB.textContent = 'Supprimer la sélection (' + sel.size + ')'; };
+    supB.onclick = async () => { if (!conf) { conf = true; supB.textContent = 'Confirmer : supprimer définitivement ' + sel.size + ' message(s) ?'; return; } try { await http('/rest/v1/messages_support?id=in.(' + [...sel].join(',') + ')', { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); sel.clear(); majSup(); dernierId = -2; await charger(); } catch (e) { alert('Suppression impossible : ' + e.message); } };
     const reduire = f => new Promise((ok, ko) => { const u = URL.createObjectURL(f), i = new Image(); i.onload = () => { const k = Math.min(1, 1100 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.7)); }; i.onerror = () => ko(new Error('Image illisible')); i.src = u; });
     const prev = panneau.querySelector('#cpPrev'), fic = panneau.querySelector('#cpFic');
     const majPrev = () => { prev.innerHTML = pj.map((s, n) => '<span class="cpP"><img src="' + s + '"><b data-n="' + n + '">×</b></span>').join(''); prev.querySelectorAll('b').forEach(b => b.onclick = () => { pj.splice(Number(b.dataset.n), 1); majPrev(); }); };
@@ -100,7 +104,8 @@
         const fin = l.length ? l[l.length - 1].id : 0;
         if (fin !== dernierId || corps.dataset.n !== String(l.length)) {
           const bas = corps.scrollHeight - corps.scrollTop - corps.clientHeight < 80 || dernierId === -1;
-          corps.innerHTML = l.length ? l.map(m => '<div class="cpm' + ((m.auteur === 'admin') === adm ? ' moi' : '') + '">' + esc(m.texte) + (Array.isArray(m.images) ? m.images.map(s => '<img class="cpImg" src="' + esc(s) + '">').join('') : '') + '<small>' + (m.auteur === 'admin' ? 'Admin' : 'Convoyeur') + ' · ' + heure(m.cree_le) + '</small></div>').join('') : '<div class="cpVide">Aucun message. Écris le premier ci-dessous.</div>';
+          corps.innerHTML = l.length ? l.map(m => '<div class="cpm' + ((m.auteur === 'admin') === adm ? ' moi' : '') + '">' + (adm ? '<label class="cpCk"><input type="checkbox" data-id="' + m.id + '"' + (sel.has(m.id) ? ' checked' : '') + '> sélectionner</label>' : '') + esc(m.texte) + (Array.isArray(m.images) ? m.images.map(s => '<img class="cpImg" src="' + esc(s) + '">').join('') : '') + '<small>' + (m.auteur === 'admin' ? 'Admin' : 'Convoyeur') + ' · ' + heure(m.cree_le) + '</small></div>').join('') : '<div class="cpVide">Aucun message. Écris le premier ci-dessous.</div>';
+          corps.querySelectorAll('.cpCk input').forEach(c => c.onchange = () => { const n = Number(c.dataset.id); if (c.checked) sel.add(n); else sel.delete(n); majSup(); });
           corps.querySelectorAll('.cpImg').forEach(im => im.onclick = () => { const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:2100;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center'; o.innerHTML = '<img src="' + im.src + '" style="max-width:100%;max-height:100%">'; o.onclick = () => o.remove(); document.body.appendChild(o); });
           corps.dataset.n = String(l.length); dernierId = fin;
           if (bas) corps.scrollTop = corps.scrollHeight;
