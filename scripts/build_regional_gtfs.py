@@ -813,6 +813,9 @@ def extract_idfm_agencies(source_zip, out_dir, origin):
         writers[network_id].writerows(rows)
     stack.close()
 
+    # Identifiants internes courts pour l'extrait La Défense–Saint-Cloud.
+    compact_network = 'idfm-idfm-1096'
+    compact_trip_ids = {}
     trip_map, service_ids = {}, {network_id: set() for network_id in network_agencies}
     trips_count = {network_id: 0 for network_id in network_agencies}
     trip_headers = {}
@@ -828,6 +831,9 @@ def extract_idfm_agencies(source_zip, out_dir, origin):
             if not trip_id or trip_id in trip_map:
                 raise ValueError('trip_id IDFM vide ou dupliqué: ' + trip_id)
             trip_map[trip_id] = network_id
+            if network_id == compact_network:
+                compact_trip_ids[trip_id] = 'ld%d' % (trips_count[network_id] + 1)
+                trip['trip_id'] = compact_trip_ids[trip_id]
             service_ids[network_id].add(trip.get('service_id') or '')
             writers[network_id].writerow(trip)
             trips_count[network_id] += 1
@@ -841,9 +847,12 @@ def extract_idfm_agencies(source_zip, out_dir, origin):
         stop_time_fields = reader.fieldnames
         stack, writers = writer_group('stop_times.txt', {network_id: stop_time_fields for network_id in route_rows})
         for stop_time in reader:
-            network_id = trip_map.get(stop_time.get('trip_id') or '')
+            trip_id = stop_time.get('trip_id') or ''
+            network_id = trip_map.get(trip_id)
             if not network_id:
                 continue
+            if network_id == compact_network:
+                stop_time['trip_id'] = compact_trip_ids[trip_id]
             writers[network_id].writerow(stop_time)
             used_stops[network_id].add(stop_time.get('stop_id') or '')
             for field in ('pickup_booking_rule_id', 'drop_off_booking_rule_id'):
@@ -913,7 +922,14 @@ def extract_idfm_agencies(source_zip, out_dir, origin):
                 a = stop_networks.get(transfer.get('from_stop_id') or '', set())
                 b = stop_networks.get(transfer.get('to_stop_id') or '', set())
                 for network_id in a.intersection(b):
-                    writers[network_id].writerow(transfer)
+                    if network_id == compact_network:
+                        references = {field: compact_trip_ids.get(transfer[field])
+                                      for field in ('from_trip_id', 'to_trip_id') if transfer.get(field)}
+                        if any(value is None for value in references.values()):
+                            continue
+                        writers[network_id].writerow({**transfer, **references})
+                    else:
+                        writers[network_id].writerow(transfer)
             stack.close()
 
     entries, errors = {}, {}
