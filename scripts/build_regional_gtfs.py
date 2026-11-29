@@ -114,6 +114,7 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'cars-region-creuse', 'network': 'Cars Régionaux 23 - Creuse', 'url': 'https://transport.data.gouv.fr/resources/82330/download', 'bounds': [45.5,1.1,46.6,2.8]},
     {'id': 'cars-region-correze', 'network': 'Cars Régionaux 19 - Corrèze',
      'url': 'https://transport.data.gouv.fr/resources/82328/download', 'bounds': [44.85, 1.15, 45.85, 2.65]},
     {'id': 'agglobus-gueret', 'network': 'Agglo Bus Grand Guéret', 'dataset': 'agglobus',
