@@ -118,8 +118,8 @@ Généré le 2026-11-29 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | zoom_chalon (semaine) | zoom-chalon.zip | 2693 | OK | 2026-11-30 06:00:00 retrouvée (342 départs proposés) |
 | zoom_chalon (samedi) | zoom-chalon.zip | 2693 | OK | 2026-12-05 06:00:00 retrouvée (284 départs proposés) |
 | zoom_chalon (dimanche) | zoom-chalon.zip | 2693 | OK | 2026-12-06 09:00:00 retrouvée (20 départs proposés) |
-| grandole_dole (semaine) | grandole-dole.zip | 654 | OK | 2026-11-30 07:08:00 retrouvée (4 départs proposés) |
-| grandole_dole (samedi) | grandole-dole.zip | 654 | OK | 2026-12-05 07:40:00 retrouvée (24 départs proposés) |
+| grandole_dole (semaine) | grandole-dole.zip | 654 | OK | 2026-11-30 06:27:00 retrouvée (124 départs proposés) |
+| grandole_dole (samedi) | grandole-dole.zip | 654 | OK | 2026-12-05 07:47:00 retrouvée (64 départs proposés) |
 | evolity_montbeliard (semaine) | evolity-montbeliard.zip | 2378 | OK | 2026-11-30 13:09:00 retrouvée (8 départs proposés) |
 | evolity_montbeliard (samedi) | evolity-montbeliard.zip | 2378 | OK | 2026-12-05 17:10:00 retrouvée (224 départs proposés) |
 | evolity_montbeliard (dimanche) | evolity-montbeliard.zip | 2378 | OK | 2026-12-06 12:30:00 retrouvée (80 départs proposés) |
