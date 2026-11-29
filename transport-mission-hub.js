@@ -1179,6 +1179,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['baia_cobas','Baïa Bassin Sud','baia-cobas.zip',[44.45,-1.35,44.75,-0.85]],
  ['mbus_montesquieu',"M'Bus Montesquieu",'mbus-montesquieu.zip',[44.50,-0.75,44.85,-0.35]],
  ['elios_villeneuvois','Elios Grand Villeneuvois','elios-villeneuvois.zip',[44.25,0.4,44.6,0.95]],
+ ['cars_landes','Cars Régionaux 40','cars-region-landes.zip',[43.45,-1.6,44.65,0.2]],
  ['cars_creuse','Cars Régionaux 23 - Creuse','cars-region-creuse.zip',[45.5,1.1,46.6,2.8]],
  ['cars_correze','Cars Régionaux 19 - Corrèze','cars-region-correze.zip',[44.85,1.15,45.85,2.65]],
  ['agglobus_gueret','Agglo Bus Grand Guéret','agglobus-gueret.zip',[45.95,1.75,46.30,2.10]],
