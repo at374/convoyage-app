@@ -1,0 +1,233 @@
+{
+ "note": "Trajets déjà lus (réponses enregistrées du 31/10/2026) : le test temps réel ne dépend plus du lecteur retiré.",
+ "recorded": {
+  "departure": "2026-10-31T09:14:18.000Z",
+  "arrival": "2026-10-31T10:42:34.000Z",
+  "legs": [
+   {
+    "ticket": null,
+    "mode": "wa_wal",
+    "modeInfo": "wa_wal",
+    "provider": null,
+    "serviceTripId": null,
+    "serviceShortName": null,
+    "routeId": null,
+    "fromStopCode": null,
+    "toStopCode": "NCY",
+    "ticketWebsiteURL": null,
+    "line": null,
+    "from": "Près de Annecy",
+    "to": "Annecy - Bus Station",
+    "fromPoint": {
+     "lat": 45.90187,
+     "lon": 6.12181
+    },
+    "toPoint": {
+     "lat": 45.90167,
+     "lon": 6.12128
+    },
+    "departure": "2026-10-31T09:14:18.000Z",
+    "arrival": "2026-10-31T09:15:00.000Z",
+    "distanceMeters": 49,
+    "realtimeReported": false,
+    "alerts": [],
+    "serviceConfirmed": false
+   },
+   {
+    "ticket": null,
+    "mode": "pt_pub",
+    "modeInfo": "pt_pub_bus",
+    "provider": "BlaBlaCar Bus",
+    "serviceTripId": "1298787731",
+    "serviceShortName": "51981",
+    "routeId": "8778225530",
+    "fromStopCode": "NCY",
+    "toStopCode": "XGE",
+    "ticketWebsiteURL": "https://www.blablacar.co.uk/bus?comuto_cmkt=UK_GMAPS-PRO_ALL_ALL&utm_medium=Partnership&utm_source=Gmaps&utm_campaign=UK_GMAPS-PRO_ALL_ALL",
+    "line": "BlaBlaCar Bus",
+    "from": "Annecy - Bus Station",
+    "to": "Grenoble - Bus Station",
+    "fromPoint": {
+     "lat": 45.90167,
+     "lon": 6.12128
+    },
+    "toPoint": {
+     "lat": 45.19283,
+     "lon": 5.71429
+    },
+    "departure": "2026-10-31T09:15:00.000Z",
+    "arrival": "2026-10-31T10:40:00.000Z",
+    "distanceMeters": null,
+    "realtimeReported": false,
+    "alerts": [],
+    "serviceConfirmed": false
+   },
+   {
+    "ticket": null,
+    "mode": "wa_wal",
+    "modeInfo": "wa_wal",
+    "provider": null,
+    "serviceTripId": null,
+    "serviceShortName": null,
+    "routeId": null,
+    "fromStopCode": "XGE",
+    "toStopCode": null,
+    "ticketWebsiteURL": null,
+    "line": null,
+    "from": "Grenoble - Bus Station",
+    "to": "Près de Grenoble",
+    "fromPoint": {
+     "lat": 45.19283,
+     "lon": 5.71429
+    },
+    "toPoint": {
+     "lat": 45.19143,
+     "lon": 5.71437
+    },
+    "departure": "2026-10-31T10:40:00.000Z",
+    "arrival": "2026-10-31T10:42:34.000Z",
+    "distanceMeters": 188,
+    "realtimeReported": false,
+    "alerts": [],
+    "serviceConfirmed": false
+   }
+  ],
+  "priceEUR": null,
+  "source": "TripGo",
+  "receivedAt": "2026-11-29T17:27:22.216Z",
+  "transportConfirmed": false,
+  "serviceConfirmed": false,
+  "accessVerified": false,
+  "alerts": [],
+  "evidence": {
+   "scheduleProvided": true,
+   "endpointCoordinatesMatched": true,
+   "startGapMeters": 3.4244177379190655,
+   "endGapMeters": 6.420127850000161,
+   "walkingProvided": true,
+   "realtimeReported": false,
+   "fareVerified": false,
+   "missing": [
+    "circulation à la date du trajet",
+    "perturbations éventuelles",
+    "accès physique au point GPS exact",
+    "prix du transport"
+   ]
+  }
+ },
+ "later": {
+  "departure": "2026-11-02T09:14:18.000Z",
+  "arrival": "2026-11-02T10:42:34.000Z",
+  "legs": [
+   {
+    "ticket": null,
+    "mode": "wa_wal",
+    "modeInfo": "wa_wal",
+    "provider": null,
+    "serviceTripId": null,
+    "serviceShortName": null,
+    "routeId": null,
+    "fromStopCode": null,
+    "toStopCode": "NCY",
+    "ticketWebsiteURL": null,
+    "line": null,
+    "from": "Près de Annecy",
+    "to": "Annecy - Bus Station",
+    "fromPoint": {
+     "lat": 45.90187,
+     "lon": 6.12181
+    },
+    "toPoint": {
+     "lat": 45.90167,
+     "lon": 6.12128
+    },
+    "departure": "2026-11-02T09:14:18.000Z",
+    "arrival": "2026-11-02T09:15:00.000Z",
+    "distanceMeters": 49,
+    "realtimeReported": false,
+    "alerts": [],
+    "serviceConfirmed": false
+   },
+   {
+    "ticket": null,
+    "mode": "pt_pub",
+    "modeInfo": "pt_pub_bus",
+    "provider": "BlaBlaCar Bus",
+    "serviceTripId": "1298787731",
+    "serviceShortName": "51981",
+    "routeId": "8778225530",
+    "fromStopCode": "NCY",
+    "toStopCode": "XGE",
+    "ticketWebsiteURL": "https://www.blablacar.co.uk/bus?comuto_cmkt=UK_GMAPS-PRO_ALL_ALL&utm_medium=Partnership&utm_source=Gmaps&utm_campaign=UK_GMAPS-PRO_ALL_ALL",
+    "line": "BlaBlaCar Bus",
+    "from": "Annecy - Bus Station",
+    "to": "Grenoble - Bus Station",
+    "fromPoint": {
+     "lat": 45.90167,
+     "lon": 6.12128
+    },
+    "toPoint": {
+     "lat": 45.19283,
+     "lon": 5.71429
+    },
+    "departure": "2026-11-02T09:15:00.000Z",
+    "arrival": "2026-11-02T10:40:00.000Z",
+    "distanceMeters": null,
+    "realtimeReported": false,
+    "alerts": [],
+    "serviceConfirmed": false
+   },
+   {
+    "ticket": null,
+    "mode": "wa_wal",
+    "modeInfo": "wa_wal",
+    "provider": null,
+    "serviceTripId": null,
+    "serviceShortName": null,
+    "routeId": null,
+    "fromStopCode": "XGE",
+    "toStopCode": null,
+    "ticketWebsiteURL": null,
+    "line": null,
+    "from": "Grenoble - Bus Station",
+    "to": "Près de Grenoble",
+    "fromPoint": {
+     "lat": 45.19283,
+     "lon": 5.71429
+    },
+    "toPoint": {
+     "lat": 45.19143,
+     "lon": 5.71437
+    },
+    "departure": "2026-11-02T10:40:00.000Z",
+    "arrival": "2026-11-02T10:42:34.000Z",
+    "distanceMeters": 188,
+    "realtimeReported": false,
+    "alerts": [],
+    "serviceConfirmed": false
+   }
+  ],
+  "priceEUR": null,
+  "source": "TripGo",
+  "receivedAt": "2026-11-29T17:27:22.217Z",
+  "transportConfirmed": false,
+  "serviceConfirmed": false,
+  "accessVerified": false,
+  "alerts": [],
+  "evidence": {
+   "scheduleProvided": true,
+   "endpointCoordinatesMatched": true,
+   "startGapMeters": 3.4244177379190655,
+   "endGapMeters": 6.420127850000161,
+   "walkingProvided": true,
+   "realtimeReported": false,
+   "fareVerified": false,
+   "missing": [
+    "circulation à la date du trajet",
+    "perturbations éventuelles",
+    "accès physique au point GPS exact",
+    "prix du transport"
+   ]
+  }
+ }
+}
