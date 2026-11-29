@@ -4121,6 +4121,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     appliquerPrefsNotif(prefNotif());
     afficher(); charger(true); setTimeout(questionPause, 1200);
     setTimeout(autoMajPeagesSiNecessaire, 4000);   // V243 : après l'affichage, sans gêner le démarrage ; indépendant de la connexion aux plateformes
+    // 29/11/2026 (Laurent : "on doit savoir sur toutes les fiches et afficher obligatoirement la distance en vol
+    // d'oiseau") : le centre GPS de TOUTE commune de France, chargé tout de suite au démarrage (avant même les
+    // communes frontalières ci-dessous) — c'est ce jeu de données qui permet au filtre et à l'affichage « distance
+    // à vol d'oiseau » de fonctionner pour la quasi-totalité des missions, sans attendre un géocodage réseau par
+    // ville. Dès qu'il est chargé, on réaffiche la liste pour que les distances/filtres se mettent à jour.
+    G.chargerCommunesFrance(u => fetch(u)).then(n => { if (n) try { listeMissions(); } catch (_) {} }).catch(() => {});
     // V246 (demande de Laurent) : communes des pays limitrophes (Suisse, Belgique, Luxembourg, Allemagne, Italie,
     // Espagne, Monaco, Andorre), chargées une fois au démarrage pour que le filtre « Ville + rayon » et les distances
     // sachent repérer ces villes sans attendre une recherche réseau par mission.
