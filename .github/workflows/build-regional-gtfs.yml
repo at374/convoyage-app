@@ -21,7 +21,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # 29/11/2026 : 45 -> 90 min. Le 5e run (46241363034) a enfin dépassé la fenêtre mystère de 12-18 min où les
+    # 4 précédents étaient annulés (cause externe toujours inexpliquée, mais probablement résolue depuis), pour
+    # finalement se faire tuer par NOTRE PROPRE timeout de 45 min — et cette terminaison forcée a empêché toute
+    # récupération des logs (même les nouveaux print() de diagnostic du commit dc8838b), donc impossible de voir
+    # où le temps a été passé. On augmente la marge pour laisser le build vraiment finir au moins une fois.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
