@@ -617,9 +617,19 @@ def current_dataset_zip(slug, fallback):
         api = 'https://www.data.gouv.fr/api/1/datasets/%s/' % slug
         with urllib.request.urlopen(urllib.request.Request(api, headers=UA), timeout=90) as r:
             meta = json.load(r)
-        res = [x for x in meta.get('resources', []) if str(x.get('url', '')).lower().endswith('.zip')
-               or str(x.get('format', '')).lower() in ('gtfs', 'zip')]
-        res.sort(key=lambda x: str(x.get('last_modified') or ''), reverse=True)
+        def gtfs_priority(x):
+            fmt = str(x.get('format') or '').strip().lower()
+            label = ' '.join(str(x.get(k) or '') for k in ('title', 'url')).lower()
+            if 'netex' in label or 'netex' in fmt or fmt in ('gtfs-rt', 'gtfsrt'):
+                return 0
+            if fmt == 'gtfs':
+                return 2
+            if fmt in ('zip', '') and 'gtfs' in label and 'gtfs-rt' not in label and 'gtfsrt' not in label:
+                return 1
+            return 0
+
+        res = [x for x in meta.get('resources', []) if gtfs_priority(x) and x.get('url')]
+        res.sort(key=lambda x: (gtfs_priority(x), str(x.get('last_modified') or '')), reverse=True)
         if res and res[0].get('url'):
             return res[0]['url']
     except Exception:
