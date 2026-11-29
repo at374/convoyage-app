@@ -1157,6 +1157,8 @@ const LOCAL_GTFS_NETWORKS=[
  ['navespace-montmelian',"Nav'espace Montmélian",'navespace-montmelian.zip',[45.47,6.02,45.51,6.06]],
  ['meribus-tarentaise','Méribus','meribus-tarentaise.zip',[45.36,6.54,45.45,6.59]],
  ['skibus-courchevel','Skibus Courchevel','skibus-courchevel.zip',[45.39,6.52,45.49,6.68]],
+ ['navettes-tignes','Navettes Tignes','navettes-tignes.zip',[45.45,6.89,45.52,6.98]],
+ ['navettes-val-disere','Navettes Val-d’Isère','navettes-val-disere.zip',[45.43,6.92,45.5,7.02]],
  ['funiculaire-des-arcs','Funiculaire des Arcs','funiculaire-des-arcs.zip',[45.59,6.77,45.62,6.8]],
  ['transaltitude-isere','Transaltitude Isère','transaltitude-isere.zip',[44.89,4.97,45.24,6.14]],
  ['tcl','TCL Lyon','tcl-lyon.zip',[45.55,4.6,46.02,5.1]],
