@@ -115,6 +115,8 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'max-mende', 'network': 'Max Mende Mobilités (bus urbains de Mende)',
+     'url': 'https://transport.data.gouv.fr/resources/8487/download', 'bounds': [44.46,3.43,44.58,3.58]},
     {'id': 'transaltitude-isere', 'network': 'Transaltitude Isère',
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/932fb155-53d5-4717-87e0-b42fe3aa538b', 'bounds': [44.89,4.97,45.24,6.14],
      'keep_complete_trips': True, 'keep_transfers': True},

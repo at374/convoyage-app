@@ -1164,6 +1164,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['navettes-bourg-saint-maurice','Navettes Bourg-Saint-Maurice – Les Arcs','navettes-bourg-saint-maurice.zip',[45.56,6.72,45.63,6.85]],
  ['navettes-loire-forez','Navettes Loire Forez','navettes-loire-forez.zip',[45.48,4.04,45.62,4.27]],
  ['transaltitude-isere','Transaltitude Isère','transaltitude-isere.zip',[44.89,4.97,45.24,6.14]],
+ ['max_mende','Max Mende Mobilités (Mende)','max-mende.zip',[44.46,3.43,44.58,3.58]],
  ['tcl','TCL Lyon','tcl-lyon.zip',[45.55,4.6,46.02,5.1]],
  ['cars_isere','Cars Région Isère','cars-region-isere.zip',[44.534,4.728,45.913,6.308]],
  ['cars_savoie','Cars Région Savoie','cars-region-savoie.zip',[45.05,5.62,45.80,7.19]],
