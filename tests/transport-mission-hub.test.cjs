@@ -1294,3 +1294,25 @@ test('la durée réelle de chaque moteur est affichée dans le détail par moteu
  assert.match(hub,/'❌ '\+n\+' : '\+e\+dureeTxt\(n\)/);
  assert.match(hub,/'✅ '\+n\+' : '\+count\+.*detail\+dureeTxt\(n\)/);
 });
+
+test('TeMo’b : retard affichable uniquement pour une course, un arrêt et une heure concordants',()=>{
+ const varint=value=>{const bytes=[];let left=BigInt(value);while(left>127n){bytes.push(Number(left&127n)|128);left>>=7n;}return [...bytes,Number(left)];};
+ const number=(field,value)=>[field*8,...varint(value)];
+ const block=(field,payload)=>[field*8+2,...varint(payload.length),...payload];
+ const str=(field,value)=>block(field,[...Buffer.from(value)]);
+ const planned='2026-11-29T15:50:00Z';
+ const now=Date.parse('2026-11-29T15:46:49Z');
+ const trip=[...str(1,'t1'),...str(3,'20261129'),...str(5,'D25')];
+ const event=[...number(1,90),...number(2,Date.parse(planned)/1000+90)];
+ const stop=[...str(4,'stop1'),...block(3,event)];
+ const update=[...block(1,trip),...block(2,stop)];
+ const message=new Uint8Array([...block(1,number(3,now/1000)),...block(2,block(3,update))]);
+ const row={tripId:'t1',routeId:'D25',from:'stop1',serviceDate:'2026-11-29',departure:planned};
+ const feed=H.temobRealtimeDepartures(message,now);
+ assert.deepEqual(H.temobBoardingUpdate(row,feed),{minutes:2,timestamp:now});
+ assert.equal(H.temobBoardingUpdate({...row,from:'stop2'},feed),null);
+ assert.equal(H.temobBoardingUpdate({...row,routeId:'D24'},feed),null);
+ assert.equal(H.temobBoardingUpdate({...row,departure:'2026-11-29T16:30:00Z'},feed),null);
+ assert.equal(H.temobRealtimeDepartures(message,now+301000).departures.size,0);
+ assert.throws(()=>H.temobRealtimeDepartures(message.subarray(0,-1),now));
+});
