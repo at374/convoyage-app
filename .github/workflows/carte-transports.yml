@@ -15,7 +15,7 @@ on:
       - 'tools/carte-transports/**'
       - '.github/workflows/carte-transports.yml'
   workflow_run:
-    workflows: ['Build regional GTFS (Oùra extracts + official mirrors)', 'Construire GTFS nationaux AURA (chaque semaine + manuel)', 'Build SIBRA daily GTFS data', 'Audit regional GTFS Oura']
+    workflows: ['Build regional GTFS (Oùra extracts + official mirrors)', 'Construire les extraits GTFS des opérateurs nationaux', 'Build SIBRA daily GTFS data', 'Audit regional GTFS Oura']
     types: [completed]
   schedule:
     - cron: '17 */6 * * *'
