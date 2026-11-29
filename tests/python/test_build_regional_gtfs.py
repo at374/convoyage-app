@@ -1,5 +1,5 @@
 """Tests hors ligne de scripts/build_regional_gtfs.py sur un agrégat Oùra de test."""
-import importlib.util, io, json, os, subprocess, sys, tempfile, unittest, zipfile
+import datetime, importlib.util, io, json, os, subprocess, sys, tempfile, unittest, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 def load_module():
@@ -150,6 +150,46 @@ class TMirrorConfig(unittest.TestCase):
         self.assertIn('citea-valence', ids)
         self.assertIn('stas-saint-etienne', ids)
         self.assertIn('t2c-clermont', ids)
+
+class TLargeSource(unittest.TestCase):
+    def test_validate_never_loads_the_large_tables(self):
+        m = load_module()
+        def refuse(*args):
+            raise AssertionError('validate() ne doit pas charger une table entière')
+        m.read_table = refuse
+        with zipfile.ZipFile(io.BytesIO(tcl_like_feed())) as z:
+            self.assertEqual(m.validate(z), (3, 6))
+
+    def test_horizon_keeps_only_upcoming_services(self):
+        m = load_module()
+        soon = (datetime.date.today() + datetime.timedelta(2)).strftime('%Y%m%d')
+        later = (datetime.date.today() + datetime.timedelta(12)).strftime('%Y%m%d')
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as z:
+            z.writestr('agency.txt', 'agency_id,agency_name\nTP,TPG\n')
+            z.writestr('routes.txt', 'route_id,agency_id\nR,TP\n')
+            z.writestr('trips.txt', 'route_id,service_id,trip_id\nR,A,T1\nR,B,T2\n')
+            z.writestr('stop_times.txt', 'trip_id,stop_id,stop_sequence\nT1,X,1\nT2,X,1\n')
+            z.writestr('stops.txt', 'stop_id,stop_name\nX,X\n')
+            z.writestr('calendar_dates.txt', 'service_id,date,exception_type\nA,%s,1\nB,%s,1\n' % (soon, later))
+        with zipfile.ZipFile(buf) as z:
+            data, info = m.extract_fitting(z, {'pattern': 'tpg', 'horizon_steps': [7]})
+            self.assertEqual((info['trips'], info['horizon_days']), (1, 7))
+            self.assertEqual(m.extract_fitting(z, {'pattern': 'tpg', 'horizon_steps': [21]})[1]['trips'], 2)
+            self.assertEqual(m.extract_fitting(z, {'pattern': 'tpg'})[1]['trips'], 2, 'sans horizon : tout')
+
+    def test_manifest_keeps_archives_built_elsewhere(self):
+        m = load_module()
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, 'ailleurs.zip'), 'wb').write(b'x')
+            json.dump({'networks': {'ailleurs': {'network': 'Ailleurs', 'file': 'ailleurs.zip'},
+                                    'absent': {'network': 'Absent', 'file': 'absent.zip'},
+                                    'tcl-lyon': {'network': 'TCL', 'file': 'ailleurs.zip'}}},
+                      open(os.path.join(d, 'manifest.json'), 'w'))
+            manifest = {'networks': {}}
+            m.keep_external_entries(d, manifest)
+            self.assertEqual(list(manifest['networks']), ['ailleurs'])
+            self.assertEqual(manifest['networks']['ailleurs']['bytes'], 1)
 
 if __name__ == '__main__':
     unittest.main()

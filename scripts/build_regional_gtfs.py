@@ -15,6 +15,7 @@ import gc, time, argparse, csv, hashlib, io, json, os, re, sys, tempfile, unicod
 
 UA = {'User-Agent': 'ConvoyageUltra-GTFS/1.0'}
 MAX_OUT = 12 * 1024 * 1024
+MAX_FILE = 64 * 1024 * 1024  # taille décompressée maximale d'une table acceptée par le chargeur de l'application
 # 28/11/2026 : opentransportdata.swiss (portail officiel suisse) renvoie 403 Forbidden à toute requête
 # automatisée — y compris avec un User-Agent de navigateur courant, et même depuis un vrai navigateur
 # (pare-feu anti-robot/anti-datacenter, pas une simple vérification d'en-tête). On passe par le miroir
@@ -345,7 +346,9 @@ FILTERED_MIRROR = [
     {'id': 'tpg-geneve', 'network': 'TPG (Genève, zone 10 et lignes transfrontalières) + Alpbus Fournier (ligne 272 Annecy↔Genève)',
      'url': 'https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020',
      'resolve': mobilitydata_swiss_gtfs_url, 'pattern': r'\btpg\b|transports publics genevois|alpbus',
-     'bounds': [45.85, 5.90, 46.35, 6.30], 'download_limit': 1_500_000_000},
+     'bounds': [45.85, 5.90, 46.35, 6.30], 'download_limit': 1_500_000_000,
+     # Horizon raccourci tant que le fichier dépasse les plafonds (rafraîchi chaque semaine).
+     'horizon_steps': [21, 14, 10]},
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [
@@ -622,6 +625,15 @@ def write_table(out, name, fields, rows):
     out.writestr(name, buf.getvalue())
 
 
+def count_rows(z, name):
+    """Nombre de lignes d'une table, lue en flux. validate() s'applique aussi à l'archive source complète :
+    charger tout stop_times.txt de l'horaire suisse saturait la mémoire du runner CI (29/11/2026)."""
+    with z.open(name) as s:
+        reader = csv.reader(io.TextIOWrapper(s, encoding='utf-8-sig', newline=''))
+        next(reader, None)
+        return sum(1 for row in reader if row)
+
+
 def validate(z):
     names = set(z.namelist())
     missing = [t for t in REQUIRED if t not in names]
@@ -629,11 +641,11 @@ def validate(z):
         raise ValueError('tables manquantes : ' + ', '.join(missing))
     if not ({'calendar.txt', 'calendar_dates.txt'} & names):
         raise ValueError('calendrier absent')
-    _, trips = read_table(z, 'trips.txt')
-    _, times = read_table(z, 'stop_times.txt')
+    trips = count_rows(z, 'trips.txt')
+    times = count_rows(z, 'stop_times.txt')
     if not trips or not times:
         raise ValueError('aucune course')
-    return len(trips), len(times)
+    return trips, times
 
 
 def agencies_report(z):
@@ -643,6 +655,38 @@ def agencies_report(z):
     for r in routes:
         count[r.get('agency_id') or ''] = count.get(r.get('agency_id') or '', 0) + 1
     return [{'agency_id': a.get('agency_id'), 'agency_name': a.get('agency_name'), 'routes': count.get(a.get('agency_id') or '', 0)} for a in agencies]
+
+
+def active_services(z, service_ids, days):
+    """Services parmi service_ids qui circulent entre hier (courses de nuit) et les `days` prochains jours.
+    Les deux calendriers sont filtrés en flux : celui d'un flux national ne tient pas en mémoire."""
+    today = datetime.date.today()
+    window = {(today + datetime.timedelta(d)).strftime('%Y%m%d'): (today + datetime.timedelta(d)).strftime('%A').lower()
+              for d in range(-1, days)}
+    _, exceptions = read_table_filtered(z, 'calendar_dates.txt',
+                                        lambda r: r['service_id'] in service_ids and r['date'] in window)
+    active = {r['service_id'] for r in exceptions if r['exception_type'] == '1'}
+    removed = {(r['service_id'], r['date']) for r in exceptions if r['exception_type'] == '2'}
+    _, calendar = read_table_filtered(z, 'calendar.txt', lambda r: r['service_id'] in service_ids)
+    for c in calendar:
+        if any(c['start_date'] <= d <= c['end_date'] and c.get(day) == '1' and (c['service_id'], d) not in removed
+               for d, day in window.items()):
+            active.add(c['service_id'])
+    return active
+
+
+def extract_fitting(z, spec):
+    """extract(), en raccourcissant l'horizon (horizon_steps) tant que le résultat est trop volumineux."""
+    result = (None, 'aucun horizon à essayer')
+    for days in spec.get('horizon_steps') or [spec.get('horizon_days')]:
+        result = extract(z, {**spec, 'horizon_days': days})
+        if result[0] is not None:
+            if days:
+                result[1]['horizon_days'] = days
+            return result
+        if 'trop volumineux' not in result[1]:
+            break
+    return result
 
 
 def extract(z, spec):
@@ -660,6 +704,9 @@ def extract(z, spec):
     tfields, trips = read_table_filtered(z, 'trips.txt', lambda t: t['route_id'] in route_ids)
     if spec.get('trip_short_names'):
         trips = [t for t in trips if t.get('trip_short_name') in spec['trip_short_names']]
+    if spec.get('horizon_days'):
+        actifs = active_services(z, {t['service_id'] for t in trips}, int(spec['horizon_days']))
+        trips = [t for t in trips if t['service_id'] in actifs]
     trip_ids = {t['trip_id'] for t in trips}
     service_ids = {t['service_id'] for t in trips}
     # stop_times.txt : de loin la plus grosse table d'un flux national (une ligne par passage à un
@@ -715,6 +762,10 @@ def extract(z, spec):
     data = buf.getvalue()
     if len(data) > MAX_OUT:
         return None, 'extrait trop volumineux (%d octets)' % len(data)
+    with zipfile.ZipFile(io.BytesIO(data)) as result:
+        largest = max(i.file_size for i in result.infolist())
+    if spec.get('horizon_steps') and largest > MAX_FILE:
+        return None, 'extrait trop volumineux une fois décompressé (%d octets)' % largest
     return data, {'agencies': [a.get('agency_name') for a in keep_ag], 'routes': len(routes), 'trips': len(trips), 'stops': len(stops), 'fares': bool(ff)}
 
 
@@ -871,6 +922,27 @@ def log(msg):
     print('[%s] %s' % (datetime.datetime.now(datetime.timezone.utc).strftime('%H:%M:%S'), msg), flush=True)
 
 
+def keep_external_entries(out, manifest):
+    """Garde dans le manifeste les archives présentes dans `out` mais construites ailleurs (réseaux nationaux
+    ajoutés depuis une autre branche) : sans cela la carte et l'application perdraient leur nom et leur taille.
+    Une entrée dont le fichier n'existe pas, ou gérée par ce script, n'est pas reprise."""
+    path = os.path.join(out, 'manifest.json')
+    if not os.path.exists(path):
+        return
+    with open(path, encoding='utf-8') as f:
+        previous = json.load(f).get('networks', {})
+    managed = {spec['id'] for specs in (EXTRACT, MIRROR, FILTERED_MIRROR) for spec in specs}
+    files = {n['file'] for n in manifest['networks'].values()}
+    for key, entry in previous.items():
+        name = entry.get('file') or ''
+        target = os.path.join(out, os.path.basename(name))
+        if key in managed or key in manifest['networks'] or name in files or not name or not os.path.isfile(target):
+            continue
+        with open(target, 'rb') as f:
+            data = f.read()
+        manifest['networks'][key] = {**entry, 'sha256': hashlib.sha256(data).hexdigest(), 'bytes': len(data)}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--aggregate', help='archive Oùra déjà téléchargée (tests)')
@@ -947,7 +1019,7 @@ def main():
                 log('miroir filtré : %s — téléchargé (%d octets), extraction…' % (spec['id'], os.path.getsize(p)))
                 with zipfile.ZipFile(p) as z:
                     validate(z)
-                    data, info = extract(z, spec) if spec.get('pattern') else filter_by_bounds(z, spec)
+                    data, info = extract_fitting(z, spec) if spec.get('pattern') else filter_by_bounds(z, spec)
                 if data is None:
                     manifest['errors'][spec['id']] = info
                     continue
@@ -964,6 +1036,7 @@ def main():
                 if p and os.path.exists(p):
                     os.remove(p)
                 gc.collect()
+    keep_external_entries(args.out, manifest)
     with open(os.path.join(args.out, 'manifest.json'), 'w', encoding='utf-8') as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
     print(json.dumps({'networks': list(manifest['networks']), 'errors': manifest['errors']}, ensure_ascii=False))
