@@ -3,6 +3,20 @@
  "generatedAt": "2026-11-29T10:35:47.201787+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+    "navespace-montmelian": {
+      "network": "Nav'espace Montmélian",
+      "file": "navespace-montmelian.zip",
+      "sha256": "4593d22acd7405b5ed0d2b5b04e422cba27748743be55ddf963a8a9fb89acebd",
+      "bytes": 7818,
+      "bounds": [
+        45.47,
+        6.02,
+        45.51,
+        6.06
+      ],
+      "origin": "https://transport.data.gouv.fr/resources/84277/download",
+      "trips": 9
+    },
   "jybus-rumilly": {
    "network": "J'y bus Rumilly",
    "file": "jybus-rumilly.zip",
