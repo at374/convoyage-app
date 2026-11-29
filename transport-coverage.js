@@ -11,6 +11,7 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'filbus-saint-maixent',name:'Fil Bus Saint-Maixentais',zone:'Nouvelle-Aquitaine',match:/fil\s*bus|saint.maixent/i,sources:['GTFS officiel PAN 84279','https://transport.data.gouv.fr/datasets/fil-bus-saint-maixentais'],fare:'Gratuit (0 €), confirmé par la collectivité',fareOk:true,recorded:[],note:'Archive et trajets à valider ; tarif moteur à intégrer'},
  {id:'pybus-parthenay',name:'Pybus Parthenay',zone:'Nouvelle-Aquitaine',match:/pybus|parthenay/i,sources:['GTFS officiel PAN (ressource 82619)'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive, emprise et trajets à valider'},
  {id:'na-niortais',name:'Tanlib (Niortais)',zone:'Nouvelle-Aquitaine',match:/tanlib|niortais/i,sources:['GTFS officiel CA du Niortais'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Fournisseur existant ; trajets et TAD à valider'},
  {id:'cars-region-deux-sevres',name:'Cars Régionaux 79 - Deux Sèvres',zone:'Nouvelle-Aquitaine',match:/cars r[ée]gionaux 79|cars.*deux.s[èe]vres/i,sources:['GTFS officiel PAN (ressource 82334)'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive, emprise et trajets à valider ; TAD et anomalies horaires à vérifier'},
