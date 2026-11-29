@@ -11,6 +11,7 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'cars-region-correze',name:'Cars Régionaux 19 - Corrèze',zone:'Nouvelle-Aquitaine',match:/cars.*corr[èe]ze|cars r[ée]gionaux 19/i,sources:['GTFS officiel PAN (ressource 82328)'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Source et fournisseur déclarés ; archive, emprise et trajets à valider'},
  {id:'agglobus-gueret',name:'Agglo Bus Grand Guéret',zone:'Nouvelle-Aquitaine',match:/gu[ée]ret/i,sources:['GTFS officiel PAN (ressource 79483)'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Collecteur et fournisseur enregistrés ; archive et trajets à valider'},
  // ---- AURA : réseaux urbains et interurbains
  {id:'sibra',name:'Sibra (Grand Annecy)',zone:'AURA',match:/^sibra\b/i,sources:['GTFS officiel Sibra'],fare:'Grille officielle 2,00 € (CGV 01/07/2026)',fareOk:true,recorded:['GTFS SIBRA du dépôt (data/sibra)']},
