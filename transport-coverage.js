@@ -11,6 +11,7 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'cars-region-charente-maritime',name:'Cars Régionaux 17',zone:'Nouvelle-Aquitaine',match:/cars.*(17|charente.maritime)/i,sources:['https://transport.data.gouv.fr/resources/82326'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive et emprise à valider ; exclure ferries ; contrôler durées nulles lignes 150/151/152/155'},
  {id:'trema-bressuire',name:'Tréma Bocage Bressuirais',zone:'Nouvelle-Aquitaine',match:/bressuir|trema.*agglo2b/i,sources:['GTFS officiel PAN 82363'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive, emprise et trajets à valider ; TAD à rechercher séparément'},
  {id:'tbus-thouars',name:"T'Bus Thouars",zone:'Nouvelle-Aquitaine',match:/thouars|t.?bus/i,sources:['GTFS officiel PAN 83533'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive, emprise et trajets à valider ; TAD non documenté dans le flux'},
  {id:'filbus-saint-maixent',name:'Fil Bus Saint-Maixentais',zone:'Nouvelle-Aquitaine',match:/fil\s*bus|saint.maixent/i,sources:['GTFS officiel PAN 84279','https://transport.data.gouv.fr/datasets/fil-bus-saint-maixentais'],fare:'Gratuit (0 €), confirmé par la collectivité',fareOk:true,recorded:[],note:'Archive et trajets à valider ; tarif moteur à intégrer'},
