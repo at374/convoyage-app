@@ -11,6 +11,7 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'agglobus-gueret',name:'Agglo Bus Grand Guéret',zone:'Nouvelle-Aquitaine',match:/gu[ée]ret/i,sources:['GTFS officiel PAN (ressource 79483)'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Collecteur et fournisseur enregistrés ; archive et trajets à valider'},
  // ---- AURA : réseaux urbains et interurbains
  {id:'sibra',name:'Sibra (Grand Annecy)',zone:'AURA',match:/^sibra\b/i,sources:['GTFS officiel Sibra'],fare:'Grille officielle 2,00 € (CGV 01/07/2026)',fareOk:true,recorded:['GTFS SIBRA du dépôt (data/sibra)']},
  {id:'tac',name:'TAC / Genevois français Mobilités (Annemasse, Saint-Julien, Archamps)',zone:'AURA',match:/^tac\b|genevois fran/i,sources:['GTFS officiel TAC (ajouté 13/11)'],fare:'Grille officielle 1,70 € (guide TAC, tarifs au 14/12/2025)',fareOk:true,recorded:['Flux officiel réel du 13/11/2026 (tâche serveur) : 496 courses lun. 16/11 ; recherche Annemasse → Saint-Julien et → Archamps OK']},
