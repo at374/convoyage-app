@@ -168,6 +168,11 @@
       }
     }
     effacerMesDonnees() { return this.requete('rpc/effacer_mes_donnees', { method: 'POST', body: '{}' }); }
+    // V250 (demande de Laurent) : signale soi-même (sans jamais rien demander au convoyeur) une ville dont ni le
+    // géocodage précis ni le géocodage "ville seule" n'ont abouti, pour qu'elle soit ajoutée à la liste de secours
+    // statique lors d'un passage périodique côté développement. Best-effort : une erreur ici ne doit jamais gêner
+    // l'affichage de la mission.
+    signalerVilleNonLocalisee(ville, departement) { return this.requete('rpc/signaler_ville_non_localisee', { method: 'POST', body: JSON.stringify({ p_ville: ville, p_departement: departement || '' }) }).catch(() => {}); }
     // ---------- V77 : notifications ----------
     async fonction(action) {
       const token = await this.jeton();
