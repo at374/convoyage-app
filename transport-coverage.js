@@ -11,6 +11,7 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'yego-macs',name:'Yégo MACS',zone:'Nouvelle-Aquitaine',match:/yego|yégo/i,sources:['https://transport.data.gouv.fr/datasets/reseau-yego-macs'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive à vérifier ; ligne 3 sur réservation en hiver ; activation après validation TAD'},
  {id:'cars-region-lot-et-garonne',name:'Cars Régionaux 47',zone:'Nouvelle-Aquitaine',match:/cars.*(47|lot.et.garonne)/i,sources:['https://transport.data.gouv.fr/resources/82344'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive actuelle et emprise à vérifier ; TAD et anomalies horaires à contrôler avant activation'},
  {id:'elios-villeneuvois',name:'Elios Grand Villeneuvois',zone:'Nouvelle-Aquitaine',match:/elios|villeneuvois/i,sources:['https://transport.data.gouv.fr/resources/82189'],fare:'Gratuit (0 €)',fareOk:true,recorded:[],note:'Gratuité confirmée par la collectivité ; archive, emprise, trajets et tarif moteur à valider'},
  {id:'mbus-montesquieu',name:"M'Bus Montesquieu",zone:'Nouvelle-Aquitaine',match:/montesquieu/i,sources:['https://transport.data.gouv.fr/resources/81555'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Archive, emprise et trajets à valider ; TAD à rechercher séparément'},
