@@ -669,10 +669,15 @@ def extract(z, spec):
         write_table(out, 'trips.txt', tfields, trips)
         write_table(out, 'stop_times.txt', stfields, times)
         write_table(out, 'stops.txt', sfields, stops)
+        # calendar_dates.txt peut être, lui aussi, une des plus grosses tables d'un flux national (une
+        # ligne par exception de service x jour, pour TOUTES les agences du pays) : filtrage en flux
+        # indispensable ici, pour la même raison que stop_times.txt ci-dessus (constaté le 29/11/2026 sur
+        # tpg-geneve : l'étape était encore annulée après le premier correctif, qui ne couvrait pas
+        # calendar_dates.txt — deuxième table bien plus grosse que prévu sur ce flux-ci).
         for cal in ('calendar.txt', 'calendar_dates.txt'):
-            f, rows = read_table(z, cal)
+            f, rows = read_table_filtered(z, cal, lambda r: r['service_id'] in service_ids)
             if f:
-                write_table(out, cal, f, [r for r in rows if r['service_id'] in service_ids])
+                write_table(out, cal, f, rows)
         f, rows = read_table(z, 'feed_info.txt')
         if f:
             write_table(out, 'feed_info.txt', f, rows)
