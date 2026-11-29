@@ -114,6 +114,7 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'cars-region-dordogne', 'network': 'Cars Régionaux 24 - Dordogne', 'url': 'https://transport.data.gouv.fr/resources/82336/download', 'bounds': [44.3,-0.1,45.9,2.0]},
     {'id': 'cars-region-haute-vienne', 'network': 'Cars Régionaux 87 - Haute Vienne', 'url': 'https://transport.data.gouv.fr/resources/82340/download', 'bounds': [45.3,0.5,46.5,2.3]},
     {'id': 'cars-region-creuse', 'network': 'Cars Régionaux 23 - Creuse', 'url': 'https://transport.data.gouv.fr/resources/82330/download', 'bounds': [45.5,1.1,46.6,2.8]},
     {'id': 'cars-region-correze', 'network': 'Cars Régionaux 19 - Corrèze',
