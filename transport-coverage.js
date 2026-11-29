@@ -11,6 +11,7 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'tad-tarn-agout',name:'TAD Tarn-Agout',zone:'Occitanie',match:/tad.*tarn.agout/i,sources:['https://cc-tarnagout.fr/transport-a-la-demande-tad/'],fare:'2 € par trajet ; correspondance liO sans supplément',fareOk:true,recorded:[],note:'Mercredi et samedi matin hors jours fériés ; réservation veille avant 16 h au 0 805 608 100 ; horaires confirmés par téléphone ; service annoncé pour les habitants, éligibilité des non-résidents à vérifier ; ne pas proposer comme trajet confirmé'},
  {id:'lisatis-lavaur',name:'LISATIS Lavaur',zone:'Occitanie',match:/lisatis/i,sources:['https://transport.data.gouv.fr/datasets/reseau-de-transport-urbain-lisatis'],fare:'Gratuit (0 €)',fareOk:true,recorded:[],note:'Source recensée au PAN ; archive et trajets à valider avant activation'},
  {id:'lislenbus',name:'Lislenbus Lisle-sur-Tarn',zone:'Occitanie',match:/lislenbus/i,sources:['https://transport.data.gouv.fr/datasets/departement/81?format=GTFS'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Source recensée au PAN ; archive et trajets à valider avant activation'},
  {id:'saint-sulpice-tarn',name:'Saint-Sulpice-la-Pointe',zone:'Occitanie',match:/saint.sulpice.la.pointe/i,sources:['https://transport.data.gouv.fr/datasets/departement/81?format=GTFS'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Source recensée au PAN ; archive et trajets à valider avant activation'},
