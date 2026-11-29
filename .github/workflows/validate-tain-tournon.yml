@@ -35,6 +35,10 @@ jobs:
                   print('Montées:', collections.Counter(r.get('pickup_type', '') for r in rows))
                   print('Descentes:', collections.Counter(r.get('drop_off_type', '') for r in rows))
                   assert routes
+                  import json
+                  with open('/tmp/tain-gtfs.json', 'w') as out:
+                      json.dump({n: z.read(n).decode('utf-8-sig') for n in z.namelist() if n.endswith('.txt')}, out)
           finally:
               os.remove(path)
           PY
+      - run: node scripts/test-tain-tournon-live.cjs /tmp/tain-gtfs.json
