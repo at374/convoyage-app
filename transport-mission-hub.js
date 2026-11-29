@@ -1152,6 +1152,7 @@ const LOCAL_GTFS_NETWORKS=[
  // Emprise Genève + communes françaises limitrophes (Archamps, Annemasse, Saint-Julien…) + Annecy.
  ['tpg_geneve','TPG Genève + Alpbus Fournier (272)','tpg-geneve.zip',[45.85,5.90,46.35,6.30]],
  ['synchro','Synchro Chambéry','synchro-chambery.zip',[45.494,5.814,45.779,6.196]],
+ ['navespace-montmelian',"Nav'espace Montmélian",'navespace-montmelian.zip',[45.47,6.02,45.51,6.06]],
  ['tcl','TCL Lyon','tcl-lyon.zip',[45.55,4.6,46.02,5.1]],
  ['cars_isere','Cars Région Isère','cars-region-isere.zip',[44.534,4.728,45.913,6.308]],
  ['cars_savoie','Cars Région Savoie','cars-region-savoie.zip',[45.05,5.62,45.80,7.19]],
