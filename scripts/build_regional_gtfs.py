@@ -824,6 +824,15 @@ def filter_by_bounds(z, spec):
     return data, {'routes': len(routes), 'trips': len(trips), 'stops': len(stops), 'fares': bool(ff), 'bounds': spec['bounds']}
 
 
+# 29/11/2026 : plusieurs runs CI ont été annulés ("operation was canceled" / "runner has received a
+# shutdown signal") sans qu'aucune sortie du script n'apparaisse dans les logs — impossible de savoir
+# sur quelle étape ça coinçait. Le script ne faisait qu'un seul print(), tout à la fin. On journalise
+# maintenant chaque étape (avec flush=True : stdout n'est pas un terminal en CI, donc bufferisé par
+# défaut) pour voir la prochaine fois où ça bloque, le cas échéant.
+def log(msg):
+    print('[%s] %s' % (datetime.datetime.now(datetime.timezone.utc).strftime('%H:%M:%S'), msg), flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--aggregate', help='archive Oùra déjà téléchargée (tests)')
@@ -836,13 +845,17 @@ def main():
     if args.aggregate:
         path, version, src = args.aggregate, 'fichier local', 'local'
     else:
+        log('agrégat Oùra : recherche de la dernière archive…')
         src, version = find_oura_aggregate()
+        log('agrégat Oùra : téléchargement de %s' % src)
         path = download(src)
+        log('agrégat Oùra : téléchargé (%d octets)' % os.path.getsize(path))
     with zipfile.ZipFile(path) as z:
         manifest['oura'] = {'source': src, 'version': version}
         with open(os.path.join(args.out, 'oura-agencies.json'), 'w', encoding='utf-8') as f:
             json.dump(agencies_report(z), f, ensure_ascii=False, indent=1)
         for spec in EXTRACT:
+            log('extraction (agrégat Oùra) : %s' % spec['id'])
             try:
                 data, info = extract(z, spec)
             except Exception as e:  # une erreur sur un réseau n'arrête pas les autres
@@ -859,6 +872,7 @@ def main():
                                                 'bytes': len(data), 'bounds': spec['bounds'], 'origin': 'agrégat Oùra', **info}
     if not args.offline:
         for spec in MIRROR:
+            log('téléchargement (miroir) : %s' % spec['id'])
             try:
                 origin = current_dataset_zip(spec['dataset'], spec['url']) if spec.get('dataset') else spec['url']
                 p = download(origin, MAX_OUT)
@@ -873,12 +887,15 @@ def main():
             except BaseException as e:
                 manifest['errors'][spec['id']] = 'erreur : %s' % e
         for spec in FILTERED_MIRROR:
+            log('miroir filtré : %s — résolution de l\'adresse…' % spec['id'])
             try:
                 # Certaines sources (ex. l'horaire officiel suisse) republient sous un nom de fichier daté à
                 # chaque mise à jour : 'resolve' interroge le catalogue au moment du build plutôt que de figer
                 # une adresse qui deviendrait un lien mort ; 'url' reste le repli/la page de référence.
                 origin = spec['resolve']() if spec.get('resolve') else spec['url']
+                log('miroir filtré : %s — téléchargement de %s' % (spec['id'], origin))
                 p = download(origin, spec.get('download_limit', MAX_OUT), headers=spec.get('headers'))
+                log('miroir filtré : %s — téléchargé (%d octets), extraction…' % (spec['id'], os.path.getsize(p)))
                 with zipfile.ZipFile(p) as z:
                     validate(z)
                     data, info = extract(z, spec) if spec.get('pattern') else filter_by_bounds(z, spec)
