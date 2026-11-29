@@ -143,6 +143,16 @@ class TMirrorConfig(unittest.TestCase):
         m = load_module()
         self._check(m.MIRROR)
 
+    def test_network_source_ids_are_unique_and_tain_uses_operator(self):
+        m = load_module()
+        specs = m.EXTRACT + m.MIRROR + m.FILTERED_MIRROR
+        ids = [spec['id'] for spec in specs]
+        self.assertEqual(len(ids), len(set(ids)), 'un réseau ne doit pas être extrait puis écrasé par un miroir')
+        operator = next(spec for spec in m.MIRROR if spec['id'] == 'lebus-tain-tournon')
+        self.assertIn('arche-agglo', operator['dataset'])
+        self.assertIn('/resources/84226/download', operator['url'])
+        self.assertNotIn('lebus-tain-tournon', {spec['id'] for spec in m.EXTRACT})
+
     def test_filtered_mirror_entries_well_formed(self):
         m = load_module()
         self._check(m.FILTERED_MIRROR)
