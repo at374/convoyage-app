@@ -1605,6 +1605,78 @@ async function gtfsCacheFetch(r,url,init){
  }
  return response;
 }
+const TEMOB_REALTIME_URL='https://proxy.transport.data.gouv.fr/resource/fluo-temob-thionville-gtfs-rt';
+const TEMOB_REALTIME_MAX_BYTES=512*1024;
+const TEMOB_REALTIME_MAX_AGE=5*60000;
+// GTFS-Realtime: read only the fields needed for a matched boarding prediction.
+function temobRealtimeDepartures(bytes,now=Date.now()){
+ if(!(bytes instanceof Uint8Array)||bytes.length>TEMOB_REALTIME_MAX_BYTES)throw Error('Flux TeMo’b invalide');
+ const decode=new TextDecoder('utf-8',{fatal:true});
+ function fields(data){
+  let cursor=0;
+  const result=new Map();
+  function integer(){
+   let value=0n;
+   for(let i=0;i<10;i++){
+    if(cursor>=data.length)break;
+    const byte=data[cursor++];
+    value|=BigInt(byte&127)<<BigInt(i*7);
+    if(byte<128&&(i<9||byte<=1))return value;
+   }
+   throw Error('Entier GTFS-RT invalide');
+  }
+  while(cursor<data.length){
+   const tag=Number(integer()),id=tag>>>3,wire=tag&7;
+   if(!id||tag>0xffffffff)throw Error('Champ GTFS-RT invalide');
+   let value;
+   if(wire===0)value=integer();
+   else if(wire===2||wire===1||wire===5){
+    const size=wire===2?Number(integer()):wire===1?8:4;
+    if(size>data.length-cursor)throw Error('Champ GTFS-RT tronqué');
+    value=data.subarray(cursor,cursor+size);cursor+=size;
+   }else throw Error('Type GTFS-RT non pris en charge');
+   if(!result.has(id))result.set(id,[]);
+   result.get(id).push(value);
+  }
+  return result;
+ }
+ const first=(m,id)=>m?.get(id)?.[0];
+ const nested=value=>value instanceof Uint8Array?fields(value):null;
+ const string=value=>value instanceof Uint8Array?decode.decode(value):'';
+ const number=value=>typeof value==='bigint'?Number(value):NaN;
+ const feed=fields(bytes),header=nested(first(feed,1));
+ const timestamp=number(first(header,3))*1000;
+ const departures=new Map();
+ if(!Number.isFinite(timestamp)||now-timestamp>TEMOB_REALTIME_MAX_AGE||timestamp-now>60000)return {timestamp,departures};
+ for(const value of feed.get(2)||[]){
+  const entity=nested(value);
+  if(!entity||first(entity,2)===1n)continue;
+  const update=nested(first(entity,3)),trip=nested(first(update,1));
+  const tripId=string(first(trip,1)),route=string(first(trip,5)),date=string(first(trip,3));
+  if(!tripId||[0n,undefined].includes(first(trip,4))===false)continue;
+  for(const value of update.get(2)||[]){
+   const stop=nested(value);
+   if(!stop||[0n,undefined].includes(first(stop,5))===false)continue;
+   const stopId=string(first(stop,4)),event=nested(first(stop,3)),delay=first(event,1);
+   const forecast=number(first(event,2))*1000;
+   if(!stopId||typeof delay!=='bigint'||!Number.isFinite(forecast))continue;
+   const seconds=Number(BigInt.asIntN(32,delay));
+   if(Math.abs(seconds)>6*3600)continue;
+   const key=JSON.stringify([tripId,stopId]),list=departures.get(key)||[];
+   list.push({route,date,planned:forecast-seconds*1000,seconds});
+   departures.set(key,list);
+  }
+ }
+ return {timestamp,departures};
+}
+function temobBoardingUpdate(row,feed){
+ if(!row.tripId||!row.from||!row.routeId||!row.serviceDate)return null;
+ const planned=ms(row.departure);
+ const candidates=feed.departures.get(JSON.stringify([row.tripId,String(row.from)]))||[];
+ const matches=candidates.filter(x=>(!x.route||x.route===String(row.routeId))&&
+  (!x.date||x.date===row.serviceDate.replace(/-/g,''))&&Math.abs(x.planned-planned)<=60000);
+ return matches.length===1&&matches[0].seconds>0?{minutes:Math.ceil(matches[0].seconds/60),timestamp:feed.timestamp}:null;
+}
 function makeProviders(r,opts={}){
   const dateParts=when=>{
    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',
@@ -1614,6 +1686,18 @@ function makeProviders(r,opts={}){
   };
 
  const fetcher=opts.fetcher||((url,init)=>gtfsCacheFetch(r,url,init));
+ let temobSnapshot;
+ function fetchTemobSnapshot(){
+  const now=Date.now();
+  if(temobSnapshot&&now-temobSnapshot.at<30000)return temobSnapshot.promise;
+  const promise=Promise.resolve().then(async()=>{
+   const response=await fetcher(TEMOB_REALTIME_URL,{signal:AbortSignal.timeout(1600),cache:'no-store',credentials:'omit'});
+   if(!response.ok||Number(response.headers.get('content-length'))>TEMOB_REALTIME_MAX_BYTES)return null;
+   return temobRealtimeDepartures(new Uint8Array(await response.arrayBuffer()));
+  }).catch(()=>null);
+  temobSnapshot={at:now,promise};
+  return promise;
+ }
  const P={};
  for(const line of ['360','380'])P['proximiti'+line]={
   name:'Proxim iTi Agile · ligne '+line,
@@ -1869,7 +1953,17 @@ function makeProviders(r,opts={}){
      // maintenant la liste des départs retenus, pour voir s'ils sont bien après midi ou si le filtre
      // géographique/horaire les élimine déjà à cette étape, avant même la vérification de marge.
      try{const dbg=r.__cpGtfsDebug&&r.__cpGtfsDebug.get(dbgKey);if(dbg)dbg.kept=(Array.isArray(dbg.kept)?dbg.kept:[]).concat(filtered.map(x=>x.departure));}catch(_){}
-     return fromGTFS(filtered.concat(flexRows),name);
+     const journeys=fromGTFS(filtered.concat(flexRows),name);
+     if(id==='temob-thionville'&&date===dateParts(Date.now()).date&&journeys.length&&!signal?.aborted){
+      const snapshot=await fetchTemobSnapshot();
+      if(snapshot&&!signal?.aborted)for(const journey of journeys){
+       if(journey.legs.length!==1)continue;
+       const boarding=journey.legs[0],row=boarding.gtfsRaw;
+       const update=row&&temobBoardingUpdate(row,snapshot);
+       if(update)boarding.temobBoardingUpdate=update;
+      }
+     }
+     return journeys;
     }};
   }
   // V306 : correspondances entre réseaux (ex. Taninges → Cluses en car Région à la demande, puis TER Cluses → Annecy).
@@ -3264,6 +3358,9 @@ function card(doc,j,labels,expanded=false,task=null){
    }).catch(()=>{});
   }
   li.appendChild(el(doc,'div',null,clock(l.departure)+' '+(l.from||'?')+' → '+clock(l.arrival)+' '+(l.to||'?')+(l.agilePublishedDeparture?' · Heure à l’arrêt, départ affiché par l’opérateur à '+l.agilePublishedDeparture+' · arrivée au plus tard':'')+(l.delayMinutes?' · retard annoncé +'+durationText(l.delayMinutes):'')));
+  if(l.temobBoardingUpdate&&Date.now()-l.temobBoardingUpdate.timestamp<=TEMOB_REALTIME_MAX_AGE){
+   li.appendChild(el(doc,'small',null,'TeMo’b · retard à la montée : +'+durationText(l.temobBoardingUpdate.minutes)+' (flux temps réel)'));
+  }
   if(l.kind==='scooter'){
    li.appendChild(el(doc,'small',null,'Tracé calculé (OpenStreetMap, mode vélo) · durée estimée à '+(l.speedKmh||j.scooterSpeedKmh||15)+' km/h : réglages de l’application'));
    const sm=mapSvg(doc,{legs:[l]});
@@ -4674,7 +4771,7 @@ function render(host,v){
  else if(v.done&&!v.picks.some(p=>p.journey.feasible))host.appendChild(el(doc,'p','cp-hub-none','Transport non confirmé : aucune proposition ne permet d’arriver avec la marge requise, ou une marche/correspondance n’a pas pu être calculée.'));
 }
 
-const api={VERSION,selectJourneyCards,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,temobRealtimeDepartures,temobBoardingUpdate,selectJourneyCards,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,dayScheduleForLeg,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
