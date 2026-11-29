@@ -3,6 +3,20 @@
  "generatedAt": "2026-11-29T10:35:47.201787+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+    "navettes-bourg-saint-maurice": {
+      "network": "Navettes Bourg-Saint-Maurice – Les Arcs",
+      "file": "navettes-bourg-saint-maurice.zip",
+      "sha256": "fb8c8152df80a858057d3bfc7bfe43090dc365cec3ac5d323cd36b8491839c8c",
+      "bytes": 51565,
+      "bounds": [
+        45.56,
+        6.72,
+        45.63,
+        6.85
+      ],
+      "origin": "https://transport.data.gouv.fr/resources/83626/download",
+      "trips": 427
+    },
     "navettes-tignes": {
       "network": "Navettes Tignes",
       "file": "navettes-tignes.zip",

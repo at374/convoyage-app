@@ -1161,6 +1161,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['navettes-tignes','Navettes Tignes','navettes-tignes.zip',[45.45,6.89,45.52,6.98]],
  ['navettes-val-disere','Navettes Val-d’Isère','navettes-val-disere.zip',[45.43,6.92,45.5,7.02]],
  ['funiculaire-des-arcs','Funiculaire des Arcs','funiculaire-des-arcs.zip',[45.59,6.77,45.62,6.8]],
+ ['navettes-bourg-saint-maurice','Navettes Bourg-Saint-Maurice – Les Arcs','navettes-bourg-saint-maurice.zip',[45.56,6.72,45.63,6.85]],
  ['transaltitude-isere','Transaltitude Isère','transaltitude-isere.zip',[44.89,4.97,45.24,6.14]],
  ['tcl','TCL Lyon','tcl-lyon.zip',[45.55,4.6,46.02,5.1]],
  ['cars_isere','Cars Région Isère','cars-region-isere.zip',[44.534,4.728,45.913,6.308]],
