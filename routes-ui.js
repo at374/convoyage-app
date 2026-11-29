@@ -52,7 +52,7 @@
     const P = pts.map(q => px(q, z)), xs = P.map(q => q[0]), ys = P.map(q => q[1]);
     const ox = (Math.min(...xs) + Math.max(...xs)) / 2 - W / 2, oy = (Math.min(...ys) + Math.max(...ys)) / 2 - H / 2, N = 2 ** z;
     let tuiles = '';
-    for (let tx = Math.floor(ox / 256); tx <= Math.floor((ox + W) / 256); tx++) for (let ty = Math.floor(oy / 256); ty <= Math.floor((oy + H) / 256); ty++) if (ty >= 0 && ty < N) tuiles += '<img alt="" decoding="async" loading="lazy" referrerpolicy="no-referrer" src="https://tile.openstreetmap.org/' + z + '/' + (((tx % N) + N) % N) + '/' + ty + '.png" style="position:absolute;left:' + ((tx * 256 - ox) / W * 100) + '%;top:' + ((ty * 256 - oy) / H * 100) + '%;width:' + (256 / W * 100) + '%;height:' + (256 / H * 100) + '%">';
+    for (let tx = Math.floor(ox / 256); tx <= Math.floor((ox + W) / 256); tx++) for (let ty = Math.floor(oy / 256); ty <= Math.floor((oy + H) / 256); ty++) if (ty >= 0 && ty < N) tuiles += '<img alt="" decoding="async" loading="lazy" referrerpolicy="origin" src="https://tile.openstreetmap.org/' + z + '/' + (((tx % N) + N) % N) + '/' + ty + '.png" style="position:absolute;left:' + ((tx * 256 - ox) / W * 100) + '%;top:' + ((ty * 256 - oy) / H * 100) + '%;width:' + (256 / W * 100) + '%;height:' + (256 / H * 100) + '%">';
     const pos = q => { const p = px(q, z); return [p[0] - ox, p[1] - oy]; };
     // V281 : les trois tracés (sans péage, avec péage, mixte) restent TOUS visibles : décalés côte à côte (voies parallèles) quand ils se superposent.
     // Le tracé « sans péage » est toujours dessiné (identique ou non au tracé avec péage) ; le mixte seulement s'il existe.
@@ -82,7 +82,7 @@
       const ax = Math.floor((x0 + OX) / t), bx = Math.floor((x1 + OX) / t), ay = Math.floor((y0 + OY) / t), by = Math.floor((y1 + OY) / t);
       if ((bx - ax + 1) * (by - ay + 1) > 36) return;
       const N = N0 * f; let h2 = '';
-      for (let a = ax; a <= bx; a++) for (let b = ay; b <= by; b++) if (b >= 0 && b < N) h2 += '<img alt="" referrerpolicy="no-referrer" src="https://tile.openstreetmap.org/' + (Z0 + k) + '/' + (((a % N) + N) % N) + '/' + b + '.png" style="position:absolute;left:' + ((a * t - OX) / W * 100) + '%;top:' + ((b * t - OY) / H * 100) + '%;width:' + (t / W * 100) + '%;height:' + (t / H * 100) + '%">';
+      for (let a = ax; a <= bx; a++) for (let b = ay; b <= by; b++) if (b >= 0 && b < N) h2 += '<img alt="" referrerpolicy="origin" src="https://tile.openstreetmap.org/' + (Z0 + k) + '/' + (((a % N) + N) % N) + '/' + b + '.png" style="position:absolute;left:' + ((a * t - OX) / W * 100) + '%;top:' + ((b * t - OY) / H * 100) + '%;width:' + (t / W * 100) + '%;height:' + (t / H * 100) + '%">';
       fin.innerHTML = h2;
     };
     const draw = () => { lim(); inn.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')'; box.style.touchAction = s > 1 ? 'none' : 'pan-y'; marques(); clearTimeout(tm); tm = setTimeout(() => { fine(); reoff(); }, 180); };
