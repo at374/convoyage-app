@@ -790,24 +790,21 @@
    "fares": false
   },
   "lebus-tain-tournon": {
-   "network": "Le Bus Tain-Tournon",
-   "file": "lebus-tain-tournon.zip",
-   "sha256": "ea8dd9b2fdbd55a9bd9e27698bc5558165d961484e74e94d3af0244af5ad26ef",
-   "bytes": 27148,
-   "bounds": [
-    44.99,
-    4.52,
-    45.16,
-    5.07
-   ],
-   "origin": "agrégat Oùra",
-   "agencies": [
-    "TAIN-TOURNON - ARCHE AGGLO LE BUS"
-   ],
-   "routes": 7,
-   "trips": 99,
-   "stops": 99,
-   "fares": false
+    "network": "Le Bus Tain-Tournon",
+    "file": "lebus-tain-tournon.zip",
+    "sha256": "74869783d452b86d824bd01f8587ad2639878fc2ffb8ba6df2998db5d26bb984",
+    "bytes": 31057,
+    "bounds": [
+      44.99,
+      4.52,
+      45.16,
+      5.07
+    ],
+    "origin": "https://transport.data.gouv.fr/resources/84226/download",
+    "routes": 7,
+    "trips": 99,
+    "stops": 100,
+    "fares": false
   },
   "smtut-thiers": {
    "network": "SMTUT Thiers",

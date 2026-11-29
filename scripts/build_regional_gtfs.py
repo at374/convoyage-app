@@ -85,7 +85,6 @@ EXTRACT = [
     {'id': 'velay-le-puy', 'network': 'Mobilité en Velay (Le Puy)', 'pattern': 'puy-en-velay', 'bounds': [44.97, 3.83, 45.09, 4.01]},
     {'id': 'rlv-riom', 'network': 'RLV Mobilités Riom', 'pattern': '\\briom\\b', 'bounds': [45.83, 3.02, 45.98, 3.24]},
     {'id': 'star-roanne', 'network': 'Star Roanne', 'pattern': '\\broanne\\b', 'bounds': [45.96, 3.78, 46.22, 4.26]},
-    {'id': 'lebus-tain-tournon', 'network': 'Le Bus Tain-Tournon', 'pattern': 'tain-tournon', 'bounds': [44.99, 4.52, 45.16, 5.07]},
     {'id': 'smtut-thiers', 'network': 'SMTUT Thiers', 'pattern': '\\bthiers\\b', 'bounds': [45.69, 3.36, 46.03, 3.74]},
     {'id': 'mobivie-vichy', 'network': 'MobiVie Vichy', 'pattern': '\\bvichy\\b', 'bounds': [46.06, 3.37, 46.17, 3.49]},
     {'id': 'le37-roussillon', 'network': 'Le 37 Péage-de-Roussillon', 'pattern': 'peage-de-roussillon', 'bounds': [45.3, 4.75, 45.47, 5.07]},
@@ -114,6 +113,11 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    # Le flux direct conserve les restrictions de montée et descente des services sur réservation.
+    {'id': 'lebus-tain-tournon', 'network': 'Le Bus Tain-Tournon',
+     'url': 'https://transport.data.gouv.fr/resources/84226/download',
+     'resolve': lambda: current_dataset_zip('arche-agglo-le-bus-horaires-du-reseau-de-lagglomeration-de-tain-tournon-07', 'https://transport.data.gouv.fr/resources/84226/download'),
+     'bounds': [44.99, 4.52, 45.16, 5.07], 'keep_complete_trips': True, 'keep_transfers': True},
     {'id': 'transaltitude-isere', 'network': 'Transaltitude Isère',
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/932fb155-53d5-4717-87e0-b42fe3aa538b', 'bounds': [44.89,4.97,45.24,6.14],
      'keep_complete_trips': True, 'keep_transfers': True},
