@@ -159,7 +159,9 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // V122 : période de plusieurs jours (DriiveMe) → « du ven. 09/10 au lun. 12/10 » ; même jour → heures comme avant.
   // V139 : dates et heures de mission en GROS et en couleur : rouge < 24 h, orange < 3 jours, vert au-delà, gris si dépassée.
   // V139 : villes de départ (vert) et d'arrivée (rouge) en gros ; adresses, km, durée et loueur lisibles.
-  const trajetHtml = m => { const t = String(trajet(m)), i = t.indexOf(' → '); return i < 0 ? esc(t) : `<span class="vD"><span class="fg fgD">⚑</span>${esc(t.slice(0, i))}</span> <span class="fl">→</span> <span class="vA"><span class="fg">🏁</span>${esc(t.slice(i + 3))}</span>`; };
+  // V212 : commune non trouvée précisément (position connue seulement au niveau du département) → mention d'alerte sous le nom de la ville concernée.
+  const villeIncertaine = (m, cote) => { const c = G.coordonnees(m, cote); return c && c.precision === 'departement' ? '<div class="villeIncertaine">⚠️ Attention ville à vérifier</div>' : ''; };
+  const trajetHtml = m => { const t = String(trajet(m)), i = t.indexOf(' → '); return i < 0 ? esc(t) : `<span class="vD"><span class="fg fgD">⚑</span>${esc(t.slice(0, i))}</span>${villeIncertaine(m, 'origin')} <span class="fl">→</span> <span class="vA"><span class="fg">🏁</span>${esc(t.slice(i + 3))}</span>${villeIncertaine(m, 'destination')}`; };
   // L'icône 🗺️ d'une carte de mission ouvre la visualisation du trajet SANS ouvrir la fiche.
   document.addEventListener('click', ev => { const ic = ev.target && ev.target.closest && ev.target.closest('[data-carte]'); if (!ic) return; ev.preventDefault(); ev.stopPropagation(); const m = etat.missions.find(x => x.platform + '|' + x.external_id === ic.dataset.carte); if (m) popupVol(m); }, true);
   const classeQuand = m => { const t = Date.parse(m.pickup_start || ''); if (!Number.isFinite(t)) return 'q-inconnu'; const f = Date.parse(m.pickup_end || m.delivery_end || '') || t; if (f < Date.now()) return 'q-passee'; const h = (t - Date.now()) / 3600000; return h < 24 ? 'q-urgent' : h < 72 ? 'q-proche' : 'q-ok'; };

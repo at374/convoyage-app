@@ -196,6 +196,9 @@ html[data-style]:not([data-style="classique"]) .quand.q-inconnu,:root[data-theme
 .trajet .vD{color:#15803d}.trajet .vA{color:#b91c1c}.trajet .fl{opacity:.8}
 html[data-style]:not([data-style="classique"]) .trajet .vD,:root[data-theme="dark"] .trajet .vD{color:#86efac}
 html[data-style]:not([data-style="classique"]) .trajet .vA,:root[data-theme="dark"] .trajet .vA{color:#fca5a5}
+/* V212 : ville dont la position exacte est inconnue (repli sur le département) → mention d'alerte sous le nom de la ville */
+.villeIncertaine{display:block;font-size:12px;font-weight:700;color:#92400e;background:#fff3cd;border-radius:6px;padding:1px 8px;margin:2px 0 4px;width:fit-content}
+:root[data-theme="dark"] .villeIncertaine{color:#fde68a;background:#453407}
 .mission .meta{font-size:15px;gap:4px;color:inherit}
 .mission .meta .adr b{font-size:16px;font-weight:800}
 .mission .meta .kms{font-size:17px}.mission .meta .kms b{font-weight:900}
