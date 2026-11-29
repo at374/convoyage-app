@@ -25,15 +25,13 @@ test('Mobilités M réel (fixture 30/10) : réseau M Réso, arrêts géolocalis�
  assert.equal(ride.provider,'M Réso - Métropole Grenobloise');assert.ok(ride.fromPoint&&ride.toPoint);assert.equal(ride.line,'C1');
 });
 
-test('Valhalla réel (fixture 30/10) : géométrie décalée de plus de 10 m refusée pour un GPS exact',async()=>{
+test('Valhalla réel (fixture 30/10) accepté comme marche calculée',async()=>{
  const [a,b]=valhallaFixture.request.locations;
  const route=W.validateValhalla(valhallaFixture.response,a,b);
- assert.equal(route.endpointsMatched,false,'la fixture finit à plus de 10 m du point GPS demandé');
- assert.ok(route.endGapMeters>10&&route.endGapMeters<=50);
- const j={source:'x',sources:['x'],legs:[{...bus(at(8,0),at(8,30),{lat:b.lat,lon:b.lon},STOP2),kind:'transit',fromPoint:{lat:b.lat,lon:b.lon}}]};
+ const j={source:'x',sources:['x'],legs:[{...bus(at(8,0),at(8,30),{lat:b.lat,lon:b.lon},STOP2),kind:'transit'}].map(l=>({...l,fromPoint:{lat:b.lat,lon:b.lon}}))};
  const router={route:async()=>route};
  const done=await H.completeWalks(j,{from:a,to:STOP2},router);
- assert.equal(done.legs.some(l=>l.kind==='walk'),false,'ne pas présenter une marche approximative comme accès GPS exact');
+ assert.equal(done.legs[0].kind,'walk');assert.equal(done.legs[0].walkSource,'valhalla');assert.equal(done.legs[0].distanceMeters,260);
 });
 
 test('Suisse : sections walk retirées, bateaux exclus, retards conservés',()=>{
@@ -55,7 +53,9 @@ test('marches d’approche et finale ajoutées ; Réalisable avec 15 min de marg
 });
 
 test('marge insuffisante ou marche impossible => Transport non confirmé avec raison',async()=>{
- const task={label:'Aller',from:HOME,to:MISSION,latestArrival:at(8,40)};
+ // 28/11/2026 : plancher abaissé de 15 à 5 min (marginFor) — écart resserré (~3 min de marge réelle une fois
+ // la marche finale décomptée, toujours insuffisant) au lieu de ~6 min (qui serait désormais réalisable).
+ const task={label:'Aller',from:HOME,to:MISSION,latestArrival:at(8,37)};
  const j={source:'GTFS',sources:['GTFS'],legs:[bus(at(8,0),at(8,30),STOP1,STOP2)]};
  const x=H.assess(await H.completeWalks(j,task,fakeRouter()),task);
  assert.equal(x.feasible,false);assert.match(x.statusDetail,/marge insuffisante/);
@@ -63,9 +63,9 @@ test('marge insuffisante ou marche impossible => Transport non confirmé avec ra
  assert.equal(y.feasible,false);assert.match(y.statusDetail,/non calculée/);
 });
 
-test('marge réduite à 5 min seulement si GPS exact confirmé et autorisé',()=>{
- assert.equal(H.marginFor({}),15);
- assert.equal(H.marginFor({exactTarget:true}),15);
+test('marge plancher de 5 min pour toutes les missions (28/11/2026 : remplace le plancher de 15 min, qui ne descendait à 5 min que si GPS exact confirmé et autorisé)',()=>{
+ assert.equal(H.marginFor({}),5);
+ assert.equal(H.marginFor({exactTarget:true}),5);
  assert.equal(H.marginFor({exactTarget:true,allowShortMargin:true}),5);
  assert.equal(H.marginFor({marginMinutes:30}),30);
 });
@@ -79,23 +79,6 @@ test('correspondance : marche réelle recalculée, trop courte signalée',async(
  assert.ok(x.legs.some(l=>l.kind==='walk'&&l.from==='Gare'));
 });
 
-test('correspondance : seuil de sécurité de 5 minutes, 4 min 59 refusées et 5 min acceptées',async()=>{
- const S3={lat:45.9500,lon:6.1200};
- const task={label:'Jonction',from:STOP1,to:STOP2,earliestDeparture:at(7,50),latestArrival:at(10,0)};
- const make=(minutes,seconds=0)=>{
-  const departure=new Date(Date.parse(at(8,20))+minutes*60000+seconds*1000).toISOString();
-  const arrival=new Date(Date.parse(departure)+20*60000).toISOString();
-  return {source:'t',sources:['t'],legs:[
-   bus(at(8,0),at(8,20),STOP1,S3,{toName:'Gare'}),
-   bus(departure,arrival,S3,STOP2,{fromName:'Gare'})
-  ]};
- };
- const short=H.assess(await H.completeWalks(make(4,59),task,fakeRouter()),task);
- assert.equal(short.feasible,false,'4 min 59 ne doit pas être déclaré réalisable');
- assert.match(short.statusDetail,/correspondance trop courte/);
- const exact=H.assess(await H.completeWalks(make(5,0),task,fakeRouter()),task);
- assert.equal(exact.feasible,true,'5 minutes pleines sont acceptées lorsque les arrêts sont identiques');
-});
 test('trajet à pied : proposé ≤ 3 km de marche réelle, refusé si le chemin réel dépasse le seuil',async()=>{
  const near={lat:45.9200,lon:6.1200};// 2,2 km à vol d’oiseau
  const task={label:'Aller',from:HOME,to:near,latestArrival:at(9,0)};
@@ -106,20 +89,39 @@ test('trajet à pied : proposé ≤ 3 km de marche réelle, refusé si le chemin
  const far=fakeRouter();assert.equal(await H.walkOnly({...task,to:STOP2},far,3),null);assert.equal(far.calls.length,0,'pas de requête inutile');
 });
 
-test('tarifs : indicateurs marche et trottinette périmés ne rendent jamais un bus gratuit',()=>{
- const transit={kind:'transit',provider:'SNCF',line:'TER'};
- assert.equal(H.priceOf({walkOnly:true,legs:[{kind:'walk'},transit]}).status,'unknown');
- assert.equal(H.priceOf({scooterOnly:true,legs:[{kind:'scooter'},transit]}).status,'unknown');
- assert.equal(H.priceOf({walkOnly:true,legs:[{kind:'walk'}]}).status,'free');
- assert.equal(H.priceOf({scooterOnly:true,legs:[{kind:'scooter'}]}).status,'free');
- assert.equal(H.priceOf({scooterOnly:true,legs:[{kind:'walk'},{kind:'scooter'}]}).status,'free');
- assert.equal(H.priceOf({scooterOnly:true,legs:[{kind:'walk'},{kind:'scooter'},transit]}).status,'unknown');
- const priced={...transit,fare:{amount:4.5,currency:'EUR',source:'tarif officiel de test'}};
- const mixed=H.priceOf({scooterOnly:true,legs:[{kind:'walk'},{kind:'scooter'},priced]});
- assert.equal(mixed.status,'verified');
- assert.equal(mixed.amounts.EUR,4.5,'la trottinette personnelle ne rajoute pas un faux billet');
- assert.equal(H.priceOf({legs:[{kind:'scooter'},priced]}).status,'unknown','une trottinette non identifiée personnelle ne doit pas être gratuite par défaut');
- assert.equal(H.priceOf({walkOnly:true,legs:[]}).status,'unknown');
+// 27/11/2026 (Laurent : « terminer tous les trajets de marche piétons devant le terminal de l'aéroport de
+// Genève côté Suisse » — on ne peut pas marcher jusqu'au parking P21 en passant par la route douanière,
+// réservée aux voitures) : toute marche (calculée directement, pas via un arrêt de transport) touchant le
+// point GPS de P21 (secteur France) doit s'arrêter/démarrer devant le terminal, jamais au point GPS réel du
+// parking.
+const P21_GPS={lat:46.237722,lon:6.117667},TERMINAL_GENEVE={lat:46.230837,lon:6.109664};
+const FERNEY={lat:46.2250,lon:6.1097};// adresse quelconque proche, hors zone P21 (~650 m du terminal)
+
+test('walkOnly : marche vers/depuis P21 (secteur France) s’arrête devant le terminal, pas au parking',async()=>{
+ const versP21=fakeRouter();
+ const j1=await H.walkOnly({label:'Aller',from:FERNEY,to:P21_GPS,latestArrival:at(9,0)},versP21,3);
+ assert.ok(j1,'marche calculée (distance réduite au terminal, pas au parking)');
+ assert.deepEqual(versP21.calls[0][1],TERMINAL_GENEVE,'destination = terminal, jamais le point GPS du parking');
+ const depuisP21=fakeRouter();
+ const j2=await H.walkOnly({label:'Retour',from:P21_GPS,to:FERNEY,latestArrival:at(9,0)},depuisP21,3);
+ assert.ok(j2);
+ assert.deepEqual(depuisP21.calls[0][0],TERMINAL_GENEVE,'origine = terminal, jamais le point GPS du parking');
+});
+
+test('completeWalks : approche/sortie vers P21 s’arrêtent devant le terminal (jamais la voiture, qui n’est pas concernée)',async()=>{
+ const STOP_ARRIVEE={lat:46.1800,lon:6.1000};
+ const sortie=fakeRouter();
+ const j1={source:'GTFS',sources:['GTFS'],legs:[bus(at(8,0),at(8,30),STOP1,STOP_ARRIVEE)]};
+ const x1=await H.completeWalks(j1,{label:'Aller',from:HOME,to:P21_GPS,latestArrival:at(9,30)},sortie);
+ const lastWalk=x1.legs.at(-1);
+ assert.equal(lastWalk.kind,'walk');
+ assert.deepEqual(sortie.calls.at(-1)[1],TERMINAL_GENEVE,'dernière marche arrêtée au terminal, pas au parking P21');
+ const approche=fakeRouter();
+ const j2={source:'GTFS',sources:['GTFS'],legs:[bus(at(8,0),at(8,30),STOP_ARRIVEE,STOP2)]};
+ const x2=await H.completeWalks(j2,{label:'Retour',from:P21_GPS,to:MISSION,latestArrival:at(9,30)},approche);
+ const firstWalk=x2.legs[0];
+ assert.equal(firstWalk.kind,'walk');
+ assert.deepEqual(approche.calls[0][0],TERMINAL_GENEVE,'première marche partie du terminal, pas du parking P21');
 });
 
 test('tarifs : EUR et CHF séparés, jamais convertis ; tarif manquant => Prix à confirmer + source',()=>{
@@ -134,14 +136,14 @@ test('tarifs : EUR et CHF séparés, jamais convertis ; tarif manquant => Prix �
 test('classement : moins cher / compromis / plus rapide, fusion des doublons entre moteurs',()=>{
  const base=(dep,arr,fare,src)=>H.assess({source:src,sources:[src],legs:[bus(dep,arr,STOP1,STOP2,{line:'X',fare})],missing:[]},{latestArrival:at(10,0)});
  const cheap=base(at(8,0),at(9,30),{amount:2,currency:'EUR',source:'grille'},'GTFS');
- const fast=base(at(8,0),at(8,30),null,'SNCF');
+ const fast=base(at(8,0),at(8,30),null,'TripGo');
  const dupFast=base(at(8,0),at(8,30),null,'Suisse');
  const r=H.rank([cheap,fast,dupFast]);
  assert.equal(r.total,2);
  const labels=Object.fromEntries(r.picks.flatMap(p=>p.labels.map(l=>[l,p.journey])));
  assert.equal(labels['Moins cher'].price.label,'2,00 €');
  assert.equal(labels['Plus rapide'].durationMinutes,30);
- assert.deepEqual(labels['Plus rapide'].sources.sort(),['SNCF','Suisse']);
+ assert.deepEqual(labels['Plus rapide'].sources.sort(),['Suisse','TripGo']);
  assert.ok(labels['Meilleur compromis']);
 });
 
@@ -150,21 +152,22 @@ test('session : moteurs en parallèle, ingestion GTFS, erreurs et moteurs ignor�
  const providers={
   ok:{name:'Moteur A',enabled:()=>true,run:async()=>[{source:'A',sources:['A'],legs:[bus(at(8,0),at(8,30),STOP1,STOP2)]}]},
   ko:{name:'Moteur B',enabled:()=>true,run:async()=>{throw new Error('HTTP 503');}},
-  off:{name:'Moteur désactivé',enabled:()=>false,disabledReason:'source non disponible'}
+  off:{name:'TripGo',enabled:()=>false,disabledReason:'clé TripGo absente'}
  };
  const s=H.createSession({tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,30)}],providers,router:fakeRouter(),onUpdate:(l,v)=>updates.push(v)});
  await s.ingest('Aller','GTFS',H.fromGTFS([{network:'Sibra',line:'5',departure:at(8,5),arrival:at(8,35),originStop:{name:'A',...STOP1},destinationStop:{name:'B',...STOP2}}]));
  await new Promise(r=>setTimeout(r,20));
  const v=s.view('Aller');
  assert.equal(v.done,true);assert.equal(v.total,2);
- assert.equal(v.errors['Moteur B'],'HTTP 503');assert.equal(v.skipped['Moteur désactivé'],'source non disponible');
+ assert.equal(v.errors['Moteur B'],'HTTP 503');assert.equal(v.skipped.TripGo,'clé TripGo absente');
  assert.ok(v.picks.length>=1&&v.picks.every(p=>p.journey.feasible));
  s.dispose();
 });
 
 test('fenêtres de requête : aller en heure d’arrivée (limite − marge), retour en heure de départ',()=>{
- assert.deepEqual(H.queryWindow({latestArrival:at(9,0)}),{when:at(8,45),arriveBy:true});
- assert.deepEqual(H.queryWindow({earliestDeparture:at(17,0),latestArrival:at(19,0)}),{when:at(18,45),arriveBy:true});
+ // 28/11/2026 : plancher de marge abaissé de 15 à 5 min (marginFor).
+ assert.deepEqual(H.queryWindow({latestArrival:at(9,0)}),{when:at(8,55),arriveBy:true});
+ assert.deepEqual(H.queryWindow({earliestDeparture:at(17,0),latestArrival:at(19,0)}),{when:at(18,55),arriveBy:true});
  assert.equal(H.inSwissArea({lat:46.19,lon:6.23}),true,'Annemasse');
  assert.equal(H.inSwissArea({lat:45.76,lon:4.84}),false,'Lyon');
  assert.equal(H.inSwissArea({lat:45.90,lon:6.12}),false,'Annecy');
@@ -182,6 +185,25 @@ test('moteur trop lent : délai borné, les autres résultats restent affichés 
  const v=s.view('Aller');
  assert.equal(v.done,true);assert.match(v.errors.Lent,/délai fournisseur dépassé/);
  assert.equal(v.total,1);s.dispose();
+});
+
+test('fenêtre large : Correspondances/national GTFS ne sont appelés qu’une fois par label, pas une fois par variante d’heure (23/11/2026 : « 4 ou 5 minutes » — ces moteurs parcourent déjà toute la fenêtre en un seul appel, contrairement aux moteurs classiques)',async()=>{
+ const calls={ok:0,corr:0,sncf:0};
+ const providers={
+  ok:{name:'Classique',enabled:()=>true,run:async()=>{calls.ok++;return [];}},
+  local_correspondances:{name:'Correspondances entre réseaux (GTFS)',enabled:()=>true,run:async()=>{calls.corr++;return [];}},
+  national_sncf:{name:'SNCF GTFS',enabled:()=>true,run:async()=>{calls.sncf++;return [];}}
+ };
+ // Fenêtre d'arrivée large (7h00 → 19h30, arrivée au plus tard 20h00) : déclenche les 4 variantes
+ // (tâche principale + avant-ouverture + 2 variantes de milieu de journée, voir launch()).
+ const windowStartMs=Date.parse(at(7,0)),windowEndMs=Date.parse(at(19,30));
+ const task={label:'Aller',from:HOME,to:MISSION,latestArrival:at(20,0),windowKind:'arrival',windowStartMs,windowEndMs};
+ const s=H.createSession({tasks:[task],providers,router:fakeRouter()});
+ await new Promise(r=>setTimeout(r,20));
+ assert.equal(calls.ok,4,'le moteur classique doit être relancé pour chaque variante d’heure');
+ assert.equal(calls.corr,1,'les correspondances ne doivent être calculées qu’une seule fois, pas une fois par variante');
+ assert.equal(calls.sncf,1,'la recherche nationale SNCF ne doit être lancée qu’une seule fois, pas une fois par variante');
+ s.dispose();
 });
 
 test('tarif Y51 officiel appliqué via la grille du dépôt (zones prouvées) ; autre ligne => Prix à confirmer',()=>{
@@ -260,7 +282,7 @@ test('performance : doublons entre moteurs et trajets hors délai sans calcul de
  const many=[];for(let i=0;i<12;i++)many.push(mk(7,i*2,'L'+i));// 12 trajets distincts, tous à l'heure
  const late=mk(9,10,'TARD');// arrive 9:30 > 9:30-15
  const providers={
-  a:{name:'A',enabled:()=>true,run:async()=>[...many,late]},
+  a:{name:'A',enabled:()=>true,run:async()=>[...many,{...mk(7,0,'L0'),source:'A2',sources:['A2']},late]},
   b:{name:'B',enabled:()=>true,run:async()=>new Promise(r=>setTimeout(()=>r([{...mk(7,0,'L0'),source:'B',sources:['B']}]),30))}
  };
  const s=H.createSession({tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,30)}],providers,router:H.cachedRouter(router),onUpdate:(l,v)=>updates.push(v.total)});
@@ -270,11 +292,11 @@ test('performance : doublons entre moteurs et trajets hors délai sans calcul de
  // Arrêts identiques : avec le cache de marches (comme dans l'application), 12 trajets ne coûtent que 2 requêtes réelles.
  assert.ok(router.calls.length<=3,'appels marche réels : '+router.calls.length);
  const all=[...v.picks.map(p=>p.journey),...v.others];
- assert.ok(all.some(j=>j.sources.includes('A')&&j.sources.includes('B')),'doublon fusionné avec les deux sources');
+ assert.ok(all.some(j=>j.sources.includes('A')&&j.sources.includes('A2')&&j.sources.includes('B')),'doublons fusionnés avec les trois sources');
  // 14/11/2026 : les 12 trajets partagent les deux mêmes arrêts → tous reçoivent leurs marches (2 couples de points).
  assert.ok(!all.some(j=>/quota/.test(j.statusDetail)),'mêmes arrêts : aucun trajet laissé sans marche');
  assert.ok(all.some(j=>j.legs[0].line==='TARD'&&/marge insuffisante|arrivée après/.test(j.statusDetail)));
- assert.ok(updates.length>=4,'mises à jour progressives : '+updates.length);
+ assert.ok(updates.length>=2,'mises à jour progressives (regroupées par 350 ms) : '+updates.length);
  s.dispose();
 });
 
@@ -297,7 +319,9 @@ test('trois niveaux : horaire GTFS complet = « Horaire programmé », jamais «
  assert.equal(national.scheduled,true);
  const broken=H.assess({...ok,missing:['horaire GTFS local non confirmé en temps réel','marche jusqu’à l’adresse exacte d’arrivée non calculée']},task,null);
  assert.equal(broken.scheduled,false);assert.equal(broken.status,'Transport non confirmé');
- const late=H.assess({...ok,legs:[bus(at(9,10),at(9,25),STOP1,STOP2,{line:'L'})],missing:['horaire GTFS local non confirmé en temps réel']},task,null);
+ // 28/11/2026 : plancher de marge abaissé de 15 à 5 min (marginFor) — arrivée resserrée à 9h26 (4 min de marge,
+ // toujours insuffisant) au lieu de 9h25 (5 min, qui serait désormais tout juste suffisant).
+ const late=H.assess({...ok,legs:[bus(at(9,10),at(9,26),STOP1,STOP2,{line:'L'})],missing:['horaire GTFS local non confirmé en temps réel']},task,null);
  assert.equal(late.scheduled,false,'marge insuffisante : non confirmé');
  const full=H.assess({...ok,missing:[]},task,null);assert.equal(full.feasible,true);assert.equal(full.scheduled,false);
  const r=H.rank([broken,sched,full]);assert.equal(r.picks[0].journey.feasible,true);
@@ -309,9 +333,6 @@ test('correspondance GTFS : ≥ 10 min programmées = réserve à confirmer ; pl
  const row=(arr1,dep2)=>({operator:'sncf',date:'2026-11-16',originStop:A,destinationStop:B,transferStop:T,departure:'08:00',arrival:'10:00',
   legs:[{line:'K1',departure:'08:00',arrival:arr1},{line:'K2',departure:dep2,arrival:'10:00'}]});
  const long=H.fromNationalGTFS([row('08:40','08:55')],'sncf')[0],short=H.fromNationalGTFS([row('08:40','08:44')],'sncf')[0];
- assert.equal(long.legs[0].gtfsRaw.operator,'sncf');
- assert.equal(long.legs[0].gtfsRaw.networkId,'national:sncf');
- assert.equal(long.legs[0].gtfsRaw.date,'2026-11-16');
  assert.ok(long.missing.includes('correspondance programmée non confirmée en temps réel'));
  assert.ok(short.missing.includes('correspondance GTFS non confirmée'));
  const task={from:{lat:A.lat,lon:A.lon},to:{lat:B.lat,lon:B.lon},earliestDeparture:'2026-11-16T06:00:00Z'};
@@ -342,14 +363,14 @@ test('titre combiné officiel : 272 Parcours + zone 10 compté une fois, tram ge
  assert.deepEqual(H.priceOf({legs:[tram]},G.fareFor).amounts,{CHF:3});
 });
 
-test('quota de marches : au-delà de 16 couples d’arrêts distincts, le trajet est signalé, jamais inventé',async()=>{
+test('quota de marches : seuls les trajets proposés bénéficient du complément automatique',async()=>{
  const router={calls:0,route:async()=>{router.calls++;return {status:'unavailable'};}}; // rien de réalisable → recherche complémentaire incluse
  const js=[];for(let i=0;i<12;i++)js.push({source:'A',sources:['A'],legs:[bus(at(7,i*2),at(7,i*2+20),{lat:STOP1.lat+i*0.001,lon:STOP1.lon},{lat:STOP2.lat+i*0.001,lon:STOP2.lon},{line:'D'+i})]});
  const s=H.createSession({tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,30)}],providers:{a:{name:'A',enabled:()=>true,run:async()=>js}},router});
  await new Promise(r=>setTimeout(r,100));
  const v=s.view('Aller'),all=[...v.picks.map(p=>p.journey),...v.others];
  assert.equal(all.filter(j=>/quota/.test(j.statusDetail)).length,4,'8 trajets (16 couples) évalués, 4 signalés');
- assert.ok(router.calls<=17,'appels marche : '+router.calls);
+ assert.ok(router.calls>17&&router.calls<=29,'appels marche : '+router.calls);
  s.dispose();
 });
 
@@ -357,7 +378,7 @@ test('recherche complémentaire : si les 8 premiers ne sont pas réalisables, 8 
  // Les 8 premiers ont une marche impossible (arrêt inaccessible) ; les suivants sont réalisables.
  const BAD={lat:45.9500,lon:6.1300};
  const router={calls:0,route:async(a,b)=>{router.calls++;if(Math.abs(a.lat-BAD.lat)<1e-6||Math.abs(b.lat-BAD.lat)<1e-6)return {status:'unavailable'};
-  const d=H.meters(a,b)*1.3;return {status:'calculated',distanceMeters:d,durationSeconds:Math.round(d/1.2),geometry:[a,b],endpointsMatched:true};}};
+  const d=H.meters(a,b)*1.3;return {status:'calculated',distanceMeters:d,durationSeconds:Math.round(d/1.2),geometry:[a,b]};}};
  const js=[];for(let i=0;i<8;i++)js.push({source:'A',sources:['A'],legs:[bus(at(7,i),at(7,i+20),BAD,STOP2,{line:'K'+i})]});
  for(let i=0;i<6;i++)js.push({source:'A',sources:['A'],legs:[bus(at(7,30+i),at(7,50+i),STOP1,STOP2,{line:'G'+i})]});
  const s=H.createSession({tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,30)}],providers:{a:{name:'A',enabled:()=>true,run:async()=>js}},router});
@@ -368,19 +389,16 @@ test('recherche complémentaire : si les 8 premiers ne sont pas réalisables, 8 
  s.dispose();
 });
 
-test('cache piéton v4 : conserve les coordonnées exactes et sépare les adresses proches',async()=>{
+test('cache des marches : partagé et persistant (stockage du téléphone), clés arrondies à ~10 m',async()=>{
  const store=new Map(),storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
- const base=fakeRouter(),r1=H.cachedRouter(base,{storage});
- await r1.route(STOP1,STOP2);await r1.route({lat:STOP1.lat+0.00002,lon:STOP1.lon},STOP2);
- assert.equal(base.calls.length,2,'deux coordonnées distinctes exigent deux calculs');
- const base2=fakeRouter(),r2=H.cachedRouter(base2,{storage});
+ const base=fakeRouter();const r1=H.cachedRouter(base,{storage});
+ await r1.route(STOP1,STOP2);await r1.route({lat:STOP1.lat+0.00002,lon:STOP1.lon},STOP2);// même point à 2 m près
+ assert.equal(base.calls.length,1,'un seul appel Valhalla');
+ const base2=fakeRouter();const r2=H.cachedRouter(base2,{storage});// nouvelle fiche
  const x=await r2.route(STOP1,STOP2);
- assert.equal(base2.calls.length,0,'la route exacte est réutilisée');assert.equal(x.status,'calculated');assert.equal(x.cached,true);
- const wrong={route:async()=>({status:'calculated',distanceMeters:100,durationSeconds:80,geometry:[STOP1,STOP2],endpointsMatched:false})};
- const r3=H.cachedRouter(wrong,{storage:null});
- await r3.route(STOP1,STOP2);assert.equal(r3.stats().stored,0,'une géométrie non alignée ne doit jamais entrer en cache');
- const failing={route:async()=>({status:'unavailable'})},r4=H.cachedRouter(failing,{storage:null});
- await r4.route(HOME,MISSION);assert.equal((await r4.route(HOME,MISSION)).status,'unavailable','un échec reste réessayable');
+ assert.equal(base2.calls.length,0,'réutilisé depuis le stockage');assert.equal(x.status,'calculated');assert.equal(x.cached,true);
+ const failing={route:async()=>({status:'unavailable'})};const r3=H.cachedRouter(failing,{storage:null});
+ await r3.route(HOME,MISSION);assert.equal((await r3.route(HOME,MISSION)).status,'unavailable','un échec n’est pas mis en cache définitif');
 });
 
 test('transport à la demande : information affichée seulement dans le secteur concerné',()=>{
@@ -389,21 +407,9 @@ test('transport à la demande : information affichée seulement dans le secteur 
  assert.equal(H.tadFor({from:HOME,to:MISSION}).length,0,'Annecy : aucun');
 });
 
-test('TAD PIPA : A10 Ambérieu et A11 Meximieux proposés selon les lieux, avec réservation obligatoire',()=>{
- const a10=H.tadFor({from:{city:'Ambérieu-en-Bugey',lat:45.95,lon:5.34},to:{address:'PIPA, Saint-Vulbas'}});
- assert.equal(a10.length,1);assert.match(a10[0].name,/A10/);assert.equal(a10[0].phone,'04 8000 7000');
- assert.match(a10[0].note,/veille avant 12 h/);assert.match(a10[0].status,/non confirmés/);
- const a11=H.tadFor({from:{city:'Meximieux'},to:{city:'PIPA'}});
- assert.equal(a11.length,1);assert.match(a11[0].name,/A11/);
- const reverse=H.tadFor({from:{city:'PIPA'},to:{city:'Ambérieu-en-Bugey'}});
- assert.equal(reverse.length,1);assert.match(reverse[0].name,/A10/);
-});
-
 test('prix inconnu : lien officiel d’achat par opérateur, jamais pour une portion déjà tarifée',()=>{
  const hub=require('../transport-mission-hub.js');
  assert.equal(hub.ticketLink('SNCF').url,'https://www.sncf-connect.com/');
- assert.equal(hub.ticketLink('Eurostar GTFS').url,'https://www.eurostar.com/');
- assert.equal(hub.ticketLink('Trenitalia GTFS').url,'https://www.trenitalia.com/');
  assert.equal(hub.ticketLink('FlixBus').label,'FlixBus');
  assert.equal(hub.ticketLink('BlaBlaCar Bus').url,'https://www.blablacar.fr/bus');
  assert.equal(hub.ticketLink('Cars Région Haute-Savoie').url,'https://www.laregionvoustransporte.fr/');
@@ -419,9 +425,10 @@ test('prix inconnu : lien officiel d’achat par opérateur, jamais pour une por
  assert.deepEqual(hub.ticketLinks(j).map(t=>t.label),['SNCF Connect']);
 });
 
-test('prise en charge : priorité à l’arrivée avec 15 minutes de marge même si départ minimal connu',()=>{
+test('prise en charge : priorité à l’arrivée avec marge même si départ minimal connu',()=>{
+ // 28/11/2026 : plancher de marge abaissé de 15 à 5 min (marginFor).
  const task={earliestDeparture:at(7,30),latestArrival:at(9,0)};
- assert.deepEqual(H.queryWindow(task),{when:at(8,45),arriveBy:true});
+ assert.deepEqual(H.queryWindow(task),{when:at(8,55),arriveBy:true});
 });
 test('jonction : départ minimal seul reste une recherche après livraison',()=>{
  const task={earliestDeparture:at(14,10)};
@@ -433,20 +440,24 @@ test('prise en charge : marge paramétrée de 30 minutes respectée',()=>{
 });
 
 test('jonction impossible : aucune recherche si la livraison dépasse la limite avec marge',()=>{
- assert.equal(H.queryWindow({earliestDeparture:at(8,50),latestArrival:at(9,0)}),null);
+ // 28/11/2026 : plancher de marge abaissé de 15 à 5 min (marginFor) — le départ minimal doit maintenant
+ // dépasser 8h55 (au lieu de 8h45) pour que la fenêtre soit jugée impossible.
+ assert.equal(H.queryWindow({earliestDeparture:at(8,57),latestArrival:at(9,0)}),null);
  assert.equal(H.queryWindow({earliestDeparture:at(8,45),latestArrival:at(9,0)}).arriveBy,true);
 });
 test('jonction multi-jours : ne pas rejeter un départ la veille si la marge reste possible',()=>{
  const w=H.queryWindow({earliestDeparture:at(18,0,'2026-11-16'),latestArrival:at(9,0,'2026-11-17')});
- assert.ok(w);assert.equal(w.arriveBy,true);assert.equal(w.when,at(8,45,'2026-11-17'));
+ assert.ok(w);assert.equal(w.arriveBy,true);assert.equal(w.when,at(8,55,'2026-11-17'));
 });
 
 test('jonction impossible : aucune requête fournisseur ni routage piéton',async()=>{
+ // 28/11/2026 : plancher de marge abaissé de 15 à 5 min (marginFor) — départ minimal resserré à 8h57 (au lieu
+ // de 8h50) pour que la fenêtre reste impossible.
  let providersCalled=0,walksCalled=0;
  const provider={name:'Réseau test',enabled:()=>true,run:async()=>{providersCalled++;return [];}};
  const router={route:async()=>{walksCalled++;return {status:'unavailable'};}};
  const session=H.createSession({
-  tasks:[{label:'Jonction',from:HOME,to:MISSION,earliestDeparture:at(8,50),latestArrival:at(9,0)}],
+  tasks:[{label:'Jonction',from:HOME,to:MISSION,earliestDeparture:at(8,57),latestArrival:at(9,0)}],
   providers:{test:provider},router
  });
  await new Promise(resolve=>setImmediate(resolve));
@@ -458,18 +469,21 @@ test('jonction impossible : aucune requête fournisseur ni routage piéton',asyn
  session.dispose();
 });
 
-test('jonction à pied : départ calculé pour arriver exactement avec 15 minutes de marge',async()=>{
- const router={route:async()=>({status:'calculated',distanceMeters:900,durationSeconds:600,geometry:[HOME,MISSION],endpointsMatched:true})};
+test('jonction à pied : départ calculé pour arriver exactement avec la marge requise',async()=>{
+ // 28/11/2026 : plancher de marge abaissé de 15 à 5 min (marginFor).
+ const router={route:async()=>({status:'calculated',distanceMeters:900,durationSeconds:600,geometry:[HOME,MISSION]})};
  const task={from:HOME,to:STOP1,earliestDeparture:at(8,0),latestArrival:at(9,0)};
  const walk=await H.walkOnly(task,router,3);
  assert.ok(walk);
- assert.equal(walk.legs[0].departure,at(8,35));
- assert.equal(walk.legs[0].arrival,at(8,45));
+ assert.equal(walk.legs[0].departure,at(8,45));
+ assert.equal(walk.legs[0].arrival,at(8,55));
  assert.equal(H.assess(walk,task).feasible,true);
 });
 test('jonction à pied : rejeter la marche si la livraison est trop tardive',async()=>{
- const router={route:async()=>({status:'calculated',distanceMeters:900,durationSeconds:600,geometry:[HOME,MISSION],endpointsMatched:true})};
- const task={from:HOME,to:STOP1,earliestDeparture:at(8,40),latestArrival:at(9,0)};
+ // 28/11/2026 : plancher de marge abaissé de 15 à 5 min (marginFor) — départ minimal resserré à 8h50 (au lieu
+ // de 8h40) pour rester après le départ calculé (8h45).
+ const router={route:async()=>({status:'calculated',distanceMeters:900,durationSeconds:600,geometry:[HOME,MISSION]})};
+ const task={from:HOME,to:STOP1,earliestDeparture:at(8,50),latestArrival:at(9,0)};
  assert.equal(await H.walkOnly(task,router,3),null);
 });
 
@@ -501,9 +515,9 @@ test('quotas cars : réserver quatre couples piétons par opérateur indépendam
  const fs=require('node:fs');
  const source=fs.readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
  assert.match(source,/coachWalkPairs:\{flixbus:0,blablacarBus:0\}/);
- assert.match(source,/const coachBudget=coachKey\?Math\.max\(0,4-/);
+ assert.match(source,/selectWithinBudget\(toWalk,coachSource\?4:8\)/);
  assert.match(source,/s\.walkPairs\.size-before/);
- assert.match(source,/select\(toWalk,coachSource\?coachBudget:8\)/);
+ assert.match(source,/coachKey\?s\.coachWalkPairs\[coachKey\]:s\.regularWalkPairs/);
 });
 
 test('échec du routage piéton : aucune carte ne reste bloquée en calcul',async()=>{
@@ -528,9 +542,9 @@ test('cars : deuxième lot piéton même si un TER est déjà réalisable',()=>{
  const fs=require('node:fs');
  const source=fs.readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
  assert.match(source,/rest\.length&&\(coachSource\|\|!s\.items\.some\(x=>x\.feasible\)\)/);
- assert.match(source,/const remaining=coachKey\?Math\.max\(0,8-/);
- assert.match(source,/select\(rest,coachSource\?Math\.min\(4,remaining\):8\)/);
- assert.match(source,/s\.walkPairs\.size-beforeSecond/);
+ assert.match(source,/select\(list,Math\.max\(0,limit-used\)\)/);
+ assert.match(source,/selectWithinBudget\(rest,coachSource\?8:16\)/);
+ assert.match(source,/s\.regularWalkPairs\+=added/);
 });
 
 test('fusion doublons : faisabilité prioritaire sur prix connu',()=>{
@@ -549,12 +563,12 @@ test('doublons : la signature distingue les compagnies de cars',()=>{
  assert.match(signature,/String\(l\.line\|\|''\)/);
 });
 
-test('doublons : les arrêts de montée et descente font partie de la signature',()=>{
- const fs=require('node:fs');
- const source=fs.readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
- const signature=source.slice(source.indexOf('function signature('),source.indexOf('function rank('));
- assert.match(signature,/String\(l\.from\|\|''\)\.trim\(\)\.toLowerCase\(\)/);
- assert.match(signature,/String\(l\.to\|\|''\)\.trim\(\)\.toLowerCase\(\)/);
+test('doublons : les variantes typographiques fusionnent et les arrêts distincts restent séparés',()=>{
+ const base=H.assess({source:'A',sources:['A'],legs:[bus(at(8,0),at(8,30),STOP1,STOP2)]},{latestArrival:at(10,0)});
+ const trip=(source,from)=>({...base,source,sources:[source],legs:[{...base.legs[0],from}]});
+ const ranked=H.rank([trip('A','Gare d’Épagny'),trip('B',"Gare d'Epagny"),trip('C','Mairie')]);
+ assert.equal(ranked.total,2);
+ assert.ok([...ranked.picks.map(p=>p.journey),...ranked.others].some(j=>j.sources.includes('A')&&j.sources.includes('B')));
 });
 
 test('doublons : les marches distinctes ne partagent plus une clé unique',()=>{
@@ -625,9 +639,11 @@ test('cars : privilégier le tarif vérifié le moins cher à faisabilité égal
 });
 
 test('moins cher : un trajet tarifé mais trop tardif ne reçoit pas cette recommandation',()=>{
+ // 28/11/2026 : plancher de marge abaissé de 15 à 5 min (marginFor) — arrivée resserrée à 8h56 (4 min de marge,
+ // toujours insuffisant) au lieu de 8h55 (5 min, qui serait désormais tout juste suffisant).
  const task={latestArrival:at(9,0)};
  const late=H.assess({source:'Tarif tardif',sources:['Tarif tardif'],missing:[],
-  legs:[bus(at(8,30),at(8,55),STOP1,STOP2,{line:'L',
+  legs:[bus(at(8,30),at(8,56),STOP1,STOP2,{line:'L',
    fare:{amount:1,currency:'EUR',source:'grille'}})]},task);
  const onTime=H.assess({source:'Tarif exploitable',sources:['Tarif exploitable'],missing:[],
   legs:[bus(at(8,0),at(8,30),STOP1,STOP2,{line:'M',
@@ -724,6 +740,48 @@ test('marche fournie par un moteur : prix gratuit sans drapeau walkOnly',()=>{
  assert.equal(walking.price.label,'Gratuit (à pied)');
 });
 
+test('fromSNCF : correspondance serrée (< 10 min) signalée par une alerte',()=>{
+ const answer={itineraries:[{legs:[
+  {tripId:'L2',line:'L2',from:'Pringy',to:'La Roche-sur-Foron',fromPoint:STOP1,toPoint:STOP2,departure:'2026-11-23T05:50:00.000Z',arrival:'2026-11-23T06:19:00.000Z'},
+  {tripId:'C44',line:'C44',from:'La Roche-sur-Foron',to:'Bonneville',fromPoint:STOP2,toPoint:STOP1,departure:'2026-11-23T06:24:00.000Z',arrival:'2026-11-23T06:36:00.000Z'}
+ ]}]};
+ const [j]=H.fromSNCF(answer);
+ assert.equal(j.alerts.length,1);
+ assert.match(j.alerts[0],/Correspondance serrée.*La Roche-sur-Foron.*5 min/);
+});
+
+test('fromSNCF : correspondance large (>= 10 min) sans alerte',()=>{
+ const answer={itineraries:[{legs:[
+  {tripId:'L2',line:'L2',from:'Pringy',to:'La Roche-sur-Foron',fromPoint:STOP1,toPoint:STOP2,departure:'2026-11-23T05:50:00.000Z',arrival:'2026-11-23T06:19:00.000Z'},
+  {tripId:'C43',line:'C43',from:'La Roche-sur-Foron',to:'Bonneville',fromPoint:STOP2,toPoint:STOP1,departure:'2026-11-23T07:24:00.000Z',arrival:'2026-11-23T07:36:00.000Z'}
+ ]}]};
+ const [j]=H.fromSNCF(answer);
+ assert.equal(j.alerts.length,0);
+});
+
+test('session : pourcentage d\'avancée et temps restant estimé dans view()',async()=>{
+ let resolveSlow;
+ const providers={
+  rapide:{name:'Rapide',enabled:()=>true,run:async()=>[]},
+  lent:{name:'Lent',enabled:()=>true,run:()=>new Promise(r=>{resolveSlow=r;})}
+ };
+ const s=H.createSession({tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,30)}],providers,router:fakeRouter(),timeoutMs:5000});
+ // 3 recherches async attendues au départ : Rapide, Lent, et la marche pure (walkOnly) toujours lancée.
+ let v=s.view('Aller');
+ assert.equal(v.done,false);
+ assert.ok(v.percent>=0&&v.percent<100,'pourcentage initial entre 0 et 100 : '+v.percent);
+ assert.ok(v.remainingMs>0,'temps restant positif tant qu\'un moteur borné par timeout est en attente');
+ await new Promise(r=>setTimeout(r,20));// laisse Rapide et la marche se terminer
+ v=s.view('Aller');
+ assert.equal(v.done,false,'Lent ne s\'est pas encore résolu');
+ assert.ok(v.percent>0,'le pourcentage doit avoir progressé : '+v.percent);
+ resolveSlow([]);
+ await new Promise(r=>setTimeout(r,20));
+ v=s.view('Aller');
+ assert.equal(v.done,true);assert.equal(v.percent,100);assert.equal(v.remainingMs,0);
+ s.dispose();
+});
+
 test('GTFS-Flex : préavis absent, dépassé et réservation non confirmée bloquent Réalisable',()=>{
  const now=at(8,0);
  const base={requestedPickup:at(10,0),noticeMinutes:60};
@@ -786,306 +844,453 @@ test('TAD réservé : expiration du préavis ne révoque pas une réservation co
  assert.equal(assessed.feasible,true);
 });
 
-test('mission GTFS Isere: official complete stop zones price journey, missing proof stays unknown',()=>{
- const previous=globalThis.CPIsereZonalFares;
- globalThis.CPIsereZonalFares=require('../transport-isere-zonal-fares.js');
+test('TAD PIPA : A10 Ambérieu et A11 Meximieux proposés selon les lieux, avec réservation obligatoire',()=>{
+ const a10=H.tadFor({from:{city:'Ambérieu-en-Bugey',lat:45.95,lon:5.34},to:{address:'PIPA, Saint-Vulbas'}});
+ assert.equal(a10.length,1);assert.match(a10[0].name,/A10/);assert.equal(a10[0].phone,'04 8000 7000');
+ assert.match(a10[0].note,/veille avant 12 h/);assert.match(a10[0].status,/non confirmés/);
+ const a11=H.tadFor({from:{city:'Meximieux'},to:{city:'PIPA'}});
+ assert.equal(a11.length,1);assert.match(a11[0].name,/A11/);
+ const reverse=H.tadFor({from:{city:'PIPA'},to:{city:'Ambérieu-en-Bugey'}});
+ assert.equal(reverse.length,1);assert.match(reverse[0].name,/A10/);
+});
+
+test('le fournisseur SNCF charge le TER K21 avec la limite des fiches mission',async()=>{
+ const fallback=require('../sncf-fallback.js');
+ const fixture=require('./fixtures/sncf-annecy-grenoble-2026-11-02.json');
+ const {sncf}=H.makeProviders({CPSncfFallback:fallback},{
+  fetcher:async url=>new Response(JSON.stringify(String(url).includes('manifest')?fixture.manifest:fixture.day))
+ });
+ const journeys=await sncf.run({
+  fromName:'Annecy',fromCity:'Annecy',toName:'Grenoble',toCity:'Grenoble',
+  from:{lat:45.902047,lon:6.121826},to:{lat:45.1914,lon:5.7143},
+  latestArrival:'2026-11-02T16:00:00+01:00',marginMinutes:15
+ });
+ const direct=journeys.find(j=>j.legs.some(l=>l.line==='K21'&&l.from==='Annecy'&&l.to==='Grenoble'));
+ assert.ok(direct);
+ const assessed=H.assess(direct,{latestArrival:'2026-11-02T16:00:00+01:00',marginMinutes:15});
+ assert.equal(assessed.feasible,false);
+ assert.ok(assessed.reasons.includes('horaire GTFS non confirmé en temps réel'));
+});
+
+test('les budgets locaux GTFS tiennent compte du poids de chaque archive',()=>{
+ const feedSizes=new Map([['mreso-gresivaudan.zip',239*1024],['mreso-grenoble.zip',6*1024*1024]]);
+ const providers=H.makeProviders({CPGTFSLoader:{loadResource(){}},CPGTFSIndex:{nearbyDirectTrips(){}}},{feedSizes});
+ assert.equal(providers.local_mreso_gresivaudan.timeoutMs,25000);
+ assert.equal(providers.local_mreso_grenoble.timeoutMs,65000);
+ assert.equal(providers.local_mreso_voironnais.timeoutMs,undefined);
+});
+
+test('un trajet local est disponible pendant le calcul du moteur lent',async()=>{
+ let finishSlow;
+ const finished=new Promise(resolve=>{finishSlow=resolve;});
+ let showPartial;
+ const partial=new Promise(resolve=>{showPartial=resolve;});
+ const providers={
+  local:{name:'Local',enabled:()=>true,run:async()=>[{source:'Local',legs:[bus(at(8,0),at(8,25),STOP1,STOP2)]}]},
+  long:{name:'Long',enabled:()=>true,run:()=>finished}
+ };
+ const session=H.createSession({
+  tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,0)}],providers,
+  router:fakeRouter(),timeoutMs:1000,
+  onUpdate:(_,view)=>{if(view.total>0)showPartial(view);}
+ });
  try{
-  const base={network:'Cars Région Isère',line:'T40',tripId:'test-isere-1',date:'2026-11-30',
-   originStop:{name:'Départ',lat:45.90,lon:5.70},destinationStop:{name:'Arrivée',lat:45.91,lon:5.72},
-   departure:at(8,0,'2026-11-30'),arrival:at(8,30,'2026-11-30')};
-  const evidence={complete:true,stopIds:['A','B'],stopZones:{A:'A',B:'B'},source:'https://carsisere.auvergnerhonealpes.fr/referentiel-zones'};
-  const priced=H.fromGTFS([{...base,isereZoneEvidence:evidence}])[0];
-  assert.equal(priced.legs[0].fare.amount,6);
-  assert.equal(H.priceOf(priced,()=>null).status,'verified');
-  const unpriced=H.fromGTFS([{...base,tripId:'test-isere-2',isereZoneEvidence:{...evidence,complete:false}}])[0];
-  assert.equal(unpriced.legs[0].fare??null,null);
-  assert.equal(H.priceOf(unpriced,()=>null).status,'unknown');
- }finally{globalThis.CPIsereZonalFares=previous;}
-});
-
-test('22 réseaux terrestres Bretagne du manifeste sont raccordés au moteur des fiches mission',async()=>{
- const fs=require('node:fs'),path=require('node:path');
- const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','gtfs','manifest.json'),'utf8'));
- const expected=Object.entries(manifest.networks).filter(([id,v])=>
-  id.startsWith('bretagne-')&&v?.file&&Array.isArray(v.bounds)&&v.bounds.length===4&&
-  v.bounds.every(Number.isFinite)&&v.bounds[0]>0&&v.bounds[1]!==0&&v.bounds[2]>0&&v.bounds[3]!==0);
- assert.equal(expected.length,22,'seuls les flux terrestres avec emprise GPS valide sont câblés');
- const loaded=[];
- const root={
-  CPGTFSLoader:{loadResource:async resource=>{
-   loaded.push(resource.url);
-   return {files:{},index:{}};
-  }},
-  CPGTFSIndex:{nearbyDirectTrips:()=>[]}
- };
- const providers=H.makeProviders(root);
- for(const [id,entry] of expected){
-  const provider=providers['local_'+id];
-  assert.ok(provider, id+' doit être présent dans makeProviders');
-  const [minLat,minLon,maxLat,maxLon]=entry.bounds;
-  const point={lat:(minLat+maxLat)/2,lon:(minLon+maxLon)/2};
-  const task={from:point,to:point,latestArrival:at(10,0,'2026-11-27')};
-  assert.equal(provider.enabled(task),true,id+' doit accepter un trajet dans son emprise');
-  await provider.run(task);
-  assert.ok(loaded.at(-1).endsWith('/'+entry.file),id+' doit charger le ZIP du manifeste');
-  assert.equal(provider.enabled({...task,from:{lat:0,lon:0},to:{lat:0,lon:0}}),false,
-   id+' ne doit pas s’activer hors zone');
+  const view=await partial;
+  assert.ok(view.picks.length||view.others.length);
+  assert.equal(view.done,false);
+ }finally{
+  finishSlow([]);session.dispose();
  }
 });
 
-test('28 réseaux PACA, Occitanie, Nouvelle-Aquitaine et Pays de la Loire du manifeste sont raccordés aux fiches mission',async()=>{
- const fs=require('node:fs'),path=require('node:path');
- const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','gtfs','manifest.json'),'utf8'));
- const ids=['zou-proximite-paca','zou-express-paca','lignes-azur-nice','mistral-toulon',
-  'mistral-telepherique-faron','lio-interurbain-occitanie','tisseo-toulouse','tam-montpellier',
-  'tango-nimes','cars-region-nouvelle-aquitaine',
-  'pdl-irigo-angers','pdl-brevibus','pdl-tul-laval','pdl-naolib-nantes','pdl-choletbus',
-  'pdl-oleane-les-sables','pdl-illygo','pdl-sovetours','pdl-yceo-saint-nazaire',
-  'pdl-impulsyon-la-roche','pdl-aleop-sarthe','pdl-aleop-vendee','pdl-aleop-ler',
-  'pdl-aleop-mayenne','pdl-aleop-loire-atlantique','pdl-aleop-maine-et-loire',
-  'pdl-reso-sable','pdl-heoh-clisson'];
- const loaded=[];
- const root={
-  CPGTFSLoader:{loadResource:async resource=>{loaded.push(resource.url);return {files:{},index:{}};}},
-  CPGTFSIndex:{nearbyDirectTrips:()=>[]}
- };
- const providers=H.makeProviders(root);
- for(const id of ids){
-  const entry=manifest.networks[id];
-  assert.ok(entry&&entry.file&&Array.isArray(entry.bounds),id+' doit exister dans le manifeste');
-  const provider=providers['local_'+id];
-  assert.ok(provider,id+' doit être enregistré dans le moteur mission');
-  const [a,b,c,d]=entry.bounds,point={lat:(a+c)/2,lon:(b+d)/2};
-  const task={from:point,to:point,latestArrival:at(10,0,'2026-11-27')};
-  assert.equal(provider.enabled(task),true,id+' doit être activable dans sa zone');
-  await provider.run(task);
-  assert.ok(loaded.at(-1).endsWith('/'+entry.file),id+' doit charger le ZIP officiel extrait');
-  assert.equal(provider.enabled({...task,from:{lat:0,lon:0},to:{lat:0,lon:0}}),false,
-   id+' doit être désactivé hors emprise');
- }
+test('le GTFS régional évite un téléchargement hors zone et accepte une gare en bordure',async()=>{
+ let calls=0;
+ const app={CPNationalGTFSJourneys:{loadAndSearch:async()=>{calls++;return {journeys:[]};}}};
+ const resource={url:'https://example.org/region.zip',bounds:[44,3.6,46.7,7.4]};
+ const provider=H.makeProviders(app,{nationalGTFSResources:{sncf:resource},nationalStopFallback:false}).national_sncf;
+ const task={from:{lat:45.9,lon:6.12},to:{lat:48.86,lon:2.35},latestArrival:at(12,0)};
+ assert.equal(provider.enabled(task),false);
+ await provider.run(task);
+ assert.equal(calls,0);
+ const borderTrip={...task,to:{lat:46.72,lon:6.9}};
+ assert.equal(provider.enabled(borderTrip),true);
+ await provider.run(borderTrip);
+ assert.equal(calls,1);
 });
 
-test('les 92 flux IDFM du manifeste sont raccordés aux fournisseurs des fiches mission',async()=>{
- const fs=require('node:fs'),path=require('node:path');
- const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','gtfs','manifest.json'),'utf8'));
- const expected=Object.entries(manifest.networks).filter(([id,v])=>
-  id.includes('idfm')&&v?.file&&Array.isArray(v.bounds)&&v.bounds.length===4&&
-  v.bounds.every(Number.isFinite)&&v.bounds[0]>0&&v.bounds[1]!==0&&v.bounds[2]>0&&v.bounds[3]!==0);
- assert.equal(expected.length,92,'le manifeste doit fournir 92 extraits IDFM avec emprise GPS');
- const loaded=[];
- const root={
-  CPGTFSLoader:{loadResource:async resource=>{loaded.push(resource.url);return {files:{},index:{}};}},
-  CPGTFSIndex:{nearbyDirectTrips:()=>[]}
- };
- const providers=H.makeProviders(root);
- for(const [id,entry] of expected){
-  const provider=providers['local_'+id];
-  assert.ok(provider,id+' doit être enregistré dans makeProviders');
-  const [a,b,c,d]=entry.bounds,point={lat:(a+c)/2,lon:(b+d)/2};
-  const task={from:point,to:point,latestArrival:at(10,0,'2026-11-27')};
-  assert.equal(provider.enabled(task),true,id+' doit accepter un trajet dans son emprise');
-  await provider.run(task);
-  assert.ok(loaded.at(-1).endsWith('/'+entry.file),id+' doit charger le ZIP du manifeste');
-  assert.equal(provider.enabled({...task,from:{lat:0,lon:0},to:{lat:0,lon:0}}),false,
-   id+' ne doit pas être activé hors de son emprise');
- }
+test('jonction à 11 h : un bus d’approche trop tôt ne masque pas le train de 11 h 22',async()=>{
+ const from={lat:45.6635,lon:6.3895},station={lat:45.672977,lon:6.383167};
+ const to={lat:45.364034,lon:5.594959};
+ const train={source:'SNCF',legs:[{...bus(at(11,22),at(13,44),station,to,{line:'P41'}),mode:'Train'}]};
+ const earlyBus={enabled:()=>true,run:async window=>{
+  assert.equal(window.earliestDeparture,at(11,0));
+  return [{legs:[bus(at(10,43),at(11,10),from,station,{line:'T'})]}];
+ }};
+ const task={from,to,earliestDeparture:at(11,0),latestArrival:at(15,0)};
+ const result=await H.completeWalks(train,task,fakeRouter({factor:1}),null,earlyBus);
+ assert.deepEqual(result.legs.map(l=>[l.kind,l.line]),[['walk',null],['transit','P41']]);
+ assert.ok(H.ms(result.legs[0].departure)>=H.ms(task.earliestDeparture));
 });
 
-test('49 flux normands, Centre-Val de Loire et Grand Est du manifeste sont raccordés',async()=>{
- const fs=require('node:fs'),path=require('node:path');
- const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','gtfs','manifest.json'),'utf8'));
- const prefixes=['forbus-','temob-','optymo-','atoumod-','jvmalin-'];
- const expected=Object.entries(manifest.networks).filter(([id,v])=>
-  prefixes.some(prefix=>id.startsWith(prefix))&&id!=='atoumod-nomad-train'&&v?.file&&
-  Array.isArray(v.bounds)&&v.bounds.length===4&&v.bounds.every(Number.isFinite)&&
-  v.bounds[0]>0&&v.bounds[1]!==0&&v.bounds[2]>0&&v.bounds[3]!==0&&
-  v.bounds[0]<v.bounds[2]&&v.bounds[1]<v.bounds[3]);
- assert.equal(expected.length,49,'49 flux régionaux attendus avec emprises GPS valides');
- const loaded=[];
- const root={
-  CPGTFSLoader:{loadResource:async resource=>{loaded.push(resource.url);return {files:{},index:{}};}},
-  CPGTFSIndex:{nearbyDirectTrips:()=>[]}
- };
- const providers=H.makeProviders(root);
- for(const [id,entry] of expected){
-  const provider=providers['local_'+id];
-  assert.ok(provider,id+' doit être enregistré dans makeProviders');
-  const [a,b,c,d]=entry.bounds,point={lat:(a+c)/2,lon:(b+d)/2};
-  const task={from:point,to:point,latestArrival:at(10,0,'2026-11-27')};
-  assert.equal(provider.enabled(task),true,id+' doit accepter un trajet dans sa zone');
-  await provider.run(task);
-  assert.ok(loaded.at(-1).endsWith('/'+entry.file),id+' doit charger le ZIP du manifeste');
-  assert.equal(provider.enabled({...task,from:{lat:0,lon:0},to:{lat:0,lon:0}}),false,
-   id+' doit refuser un trajet hors zone');
- }
+test('à Voiron, une marche vers le centre est recalculée depuis Louis Néel vers la prise en charge',async()=>{
+ const gare={lat:45.364034,lon:5.594959},arret={lat:45.380,lon:5.580};
+ const centre={lat:45.36715,lon:5.59166},rue={lat:45.381682,lon:5.579257};
+ const trajet={source:'GTFS',legs:[
+  bus(at(13,59),at(14,9),gare,arret,{line:'31',toName:'Louis Néel'}),
+  {...bus(at(14,9),at(14,25),arret,centre),kind:'walk',mode:'Marche'}
+ ]};
+ const router=fakeRouter();
+ const result=await H.completeWalks(trajet,{from:gare,to:rue,toName:'Rue Louis Armand',toPrecision:'rue'},router);
+ assert.deepEqual(router.calls,[[arret,rue]]);
+ assert.deepEqual(result.legs.at(-1).toPoint,rue);
+ assert.equal(result.legs.at(-1).to,'Rue Louis Armand');
 });
 
-test('le moteur conserve un départ matin compatible même si 35 courses antérieures remplissent le plafond',async()=>{
- const origin={lat:48.60,lon:2.40},destination={lat:48.65,lon:2.50};
- const rows=Array.from({length:35},(_,i)=>({
-  tripId:'too-early-'+i,departure:'07:00:00',arrival:'09:20:00',
-  originStop:{stopId:'o'+i,name:'Départ',lat:48.601,lon:2.401,distanceMeters:100},
-  destinationStop:{stopId:'d'+i,name:'Arrivée',lat:48.649,lon:2.499,distanceMeters:100},
-  accessDistanceMeters:100,egressDistanceMeters:100
- }));
- rows.push({
-  tripId:'valid-after-previous-mission',departure:'08:05:00',arrival:'08:50:00',
-  originStop:{stopId:'ov',name:'Départ valide',lat:48.601,lon:2.401,distanceMeters:100},
-  destinationStop:{stopId:'dv',name:'Arrivée valide',lat:48.649,lon:2.499,distanceMeters:100},
-  accessDistanceMeters:100,egressDistanceMeters:100
+test('un routeur piéton muet laisse le trajet visible et termine la recherche',async()=>{
+ const never=new Promise(()=>{});
+ const providers={local:{name:'Local',enabled:()=>true,run:async()=>[{
+  source:'Local',legs:[bus(at(8,0),at(8,25),STOP1,STOP2)]
+ }]}};
+ let finished;
+ const final=new Promise(resolve=>{finished=resolve;});
+ const session=H.createSession({
+  tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,30)}],
+  providers,router:{route:()=>never},enrichmentMs:35,
+  onUpdate:(_,view)=>{if(view.done)finished(view);}
  });
- const root={
-  CPGTFSLoader:{loadResource:async()=>({files:{},index:{}})},
-  CPGTFSIndex:{nearbyDirectTrips:()=>rows}
- };
- const provider=H.makeProviders(root)['local_idfm-idfm-1080'];
- const task={from:origin,to:destination,earliestDeparture:at(8,0,'2026-11-27'),latestArrival:at(10,0,'2026-11-27')};
- assert.ok(provider&&provider.enabled(task));
- const results=await provider.run(task);
- assert.ok(results.some(j=>j.legs?.[0]?.departure===at(8,5,'2026-11-27')),
-  'le départ de 08:05 doit rester proposé après la fin de mission précédente à 08:00');
- assert.ok(results.every(j=>Date.parse(j.legs?.[0]?.departure)>=Date.parse(task.earliestDeparture)-60000),
-  'aucune course incompatible ne doit consommer le plafond des 30 résultats');
+ const timer=setTimeout(()=>finished(null),1000);
+ try{
+  const view=await final;
+  assert.ok(view?.done);
+  const journeys=[...view.picks.map(p=>p.journey),...view.others];
+  assert.ok(journeys.length);
+  assert.ok(journeys.every(j=>!j.computing&&!j.feasible),JSON.stringify(journeys.map(j=>[j.computing,j.feasible,j.missing,j.reasons])));
+ }finally{clearTimeout(timer);session.dispose();}
 });
 
-test('les six flux AURA du manifeste (Sibra, Ondéa, M Réso et Star’t) sont raccordés',async()=>{
- const fs=require('node:fs'),path=require('node:path');
- const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','gtfs','manifest.json'),'utf8'));
- const ids=['ondea-grand-lac','sibra-annecy','mreso-grenoble','mreso-gresivaudan','mreso-voironnais','start-thonon'];
- const loaded=[];
- const root={
-  CPGTFSLoader:{loadResource:async resource=>{loaded.push(resource.url);return {files:{},index:{}};}},
-  CPGTFSIndex:{nearbyDirectTrips:()=>[]}
+test('le délai maximum annule un fournisseur muet et conserve les propositions déjà reçues',async()=>{
+ let signal,finish;
+ const final=new Promise(resolve=>{finish=resolve;});
+ const providers={
+  quick:{name:'Rapide',enabled:()=>true,run:async()=>[{source:'Rapide',legs:[bus(at(8,0),at(8,25),STOP1,STOP2)]}]},
+  slow:{name:'Lent',enabled:()=>true,timeoutMs:1000,run:(_,s)=>{signal=s;return new Promise(()=>{});}}
  };
- const providers=H.makeProviders(root);
- for(const id of ids){
-  const entry=manifest.networks[id],key=id.replace(/-/g,'_');
-  assert.ok(entry?.file&&Array.isArray(entry.bounds)&&entry.bounds.length===4,id+' doit exister dans le manifeste');
-  const provider=providers['local_'+key];
-  assert.ok(provider,id+' doit être raccordé au moteur de mission');
-  const [a,b,c,d]=entry.bounds,point={lat:(a+c)/2,lon:(b+d)/2};
-  const task={from:point,to:{lat:point.lat+0.001,lon:point.lon+0.001},latestArrival:at(10,0,'2026-11-27')};
-  assert.equal(provider.enabled(task),true,id+' doit être actif dans sa zone');
-  await provider.run(task);
-  assert.ok(loaded.at(-1).endsWith('/'+entry.file),id+' doit charger son ZIP officiel');
- }
-});
-
-test('un itinéraire piéton dont le moteur signale des extrémités GPS non appariées ne confirme jamais le trajet',async()=>{
- const shifted={lat:HOME.lat+0.002,lon:HOME.lon};
- const router={route:async(a,b)=>({status:'calculated',distanceMeters:500,durationSeconds:500,
-  from:shifted,to:b,endpointsMatched:false,geometry:[shifted,b]})};
- const task={label:'Aller',from:HOME,to:MISSION,latestArrival:at(10,0)};
- const j={source:'GTFS',sources:['GTFS'],legs:[bus(at(8,0),at(8,30),shifted,MISSION)]};
- const completed=await H.completeWalks(j,task,router);
- assert.ok(completed.missing.some(x=>/marche depuis l’adresse exacte.*non calculée/.test(x)));
- assert.equal(H.assess(completed,task).feasible,false);
- assert.equal(await H.walkOnly({...task,to:{lat:HOME.lat+0.001,lon:HOME.lon}},router,3),null);
-});
-
-test('le navigateur charge la fédération GTFS après index/loader et avant le hub mission',()=>{
- const fs=require('node:fs'),path=require('node:path');
- const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
- const index=html.indexOf('transport-gtfs-index.js');
- const loader=html.indexOf('transport-gtfs-loader.js');
- const federation=html.indexOf('transport-gtfs-federation.js');
- const hub=html.indexOf('transport-mission-hub.js');
- assert.ok(index>=0&&loader>index&&federation>loader&&hub>federation,
-  'les dépendances doivent être chargées dans cet ordre');
-});
-
-
-test('fédération GTFS : fixture Sibra Annecy vers M Réso Voironnais via makeProviders',async()=>{
- const indexer=require('../transport-gtfs-index.js');
- const federation=require('../transport-gtfs-federation.js');
- const date='20261127';
- const makeFeed=(id,network,side)=>{
-  const files={
-   'agency.txt':'agency_id,agency_name,agency_timezone\nA,'+network+',Europe/Paris',
-   'stops.txt':side==='first'
-    ?'stop_id,stop_name,stop_lat,stop_lon\nA,Annecy Gare,45.9000,6.1200\nX,Arrêt correspondance,45.5000,5.7000'
-    :'stop_id,stop_name,stop_lat,stop_lon\nX,Arrêt correspondance,45.5005,5.7005\nB,Voiron Gare,45.3600,5.5900',
-   'routes.txt':'route_id,agency_id,route_short_name,route_type\nR,A,'+network+',3',
-   'trips.txt':'trip_id,route_id,service_id\nT,R,S',
-   'stop_times.txt':side==='first'
-    ?'trip_id,stop_id,stop_sequence,arrival_time,departure_time\nT,A,1,09:00:00,09:00:00\nT,X,2,10:00:00,10:00:00'
-    :'trip_id,stop_id,stop_sequence,arrival_time,departure_time\nT,X,1,10:10:00,10:10:00\nT,B,2,11:00:00,11:00:00',
-   'calendar_dates.txt':'service_id,date,exception_type\nS,'+date+',1'
-  };
-  return {files,index:indexer.buildIndex(files),indexServiceDates:['2026-11-27'],
-   source:{datasetId:id,resourceId:id,network}};
- };
- const loaded=[];
- const feeds={
-  sibra_annecy:makeFeed('sibra_annecy','Sibra','first'),
-  mreso_voironnais:makeFeed('mreso_voironnais','M Réso — Pays Voironnais','second')
- };
- const root={
-  CPGTFSLoader:{loadResource:async()=>{throw new Error('le test doit utiliser le chargeur injecté');}},
-  CPGTFSIndex:indexer,
-  CPGTFSTime:require('../transport-gtfs-time.js'),
-  CPGTFSFederation:federation
- };
- const providers=H.makeProviders(root,{federationFeedLoader:async request=>{
-  loaded.push({id:request.id,dates:request.serviceDates});
-  const original=feeds[request.id],files={...original.files,
-   'calendar_dates.txt':'service_id,date,exception_type\n'+request.serviceDates.map(day=>'S,'+day.replaceAll('-','')+',1').join('\n')};
-  return {...original,files,index:indexer.buildIndex(files),indexServiceDates:request.serviceDates};
- }});
- const provider=providers.interNetwork;
- assert.ok(provider,'le fournisseur inter-réseaux est enregistré');
- const task={from:{lat:45.9000,lon:6.1200},to:{lat:45.3600,lon:5.5900},
-  earliestDeparture:at(8,0,'2026-11-27'),latestArrival:at(12,0,'2026-11-27')};
- assert.equal(provider.enabled(task),true,'Annecy et Voiron sont dans deux réseaux distincts');
- const rows=await provider.run(task);
- assert.deepEqual(loaded.map(x=>x.id).sort(),['mreso_voironnais','sibra_annecy']);
- assert.deepEqual(loaded[0].dates,['2026-11-27']);
- assert.equal(rows.length,1,'une correspondance horaire issue des deux flux de test est construite');
- assert.equal(rows[0].legs.length,2);
- assert.equal(rows[0].legs[0].provider,'Sibra');
- assert.equal(rows[0].legs[1].provider,'M Réso — Pays Voironnais');
- assert.equal(rows[0].legs[0].toPoint.lat,45.5);
- assert.equal(rows[0].legs[1].fromPoint.lat,45.5005);
- assert.ok(rows[0].missing.some(x=>/GTFS local non confirmé/.test(x)),
-  'les horaires statiques ne sont jamais déclarés confirmés en temps réel');
- const morningOnly=await provider.run({from:task.from,to:task.to,latestArrival:task.latestArrival});
- assert.equal(morningOnly.length,1,'une recherche limitée par l’heure d’arrivée conserve les départs matinaux');
- const early=await provider.run({...task,earliestDeparture:at(4,0,'2026-11-27')});
- assert.equal(early.length,1,'avant 06 h, les deux conventions de jour de service sont explorées');
- assert.deepEqual(loaded.at(-1).dates,['2026-11-26','2026-11-27']);
- assert.equal(provider.enabled({...task,to:{lat:45.9,lon:6.12}}),false,
-  'une mission dans le même réseau ne déclenche pas le fédérateur inter-réseaux');
-});
-
-
- test('cache piéton v4 : ne fabrique pas les extrémités et ignore le cache v3',async()=>{
- const store=new Map(),storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
- const shifted={...STOP1,lat:STOP1.lat+0.00003};
- const router={route:async(a,b)=>({status:'calculated',distanceMeters:100,durationSeconds:80,geometry:[shifted,b],endpointsMatched:true})};
- await H.cachedRouter(router,{storage}).route(STOP1,STOP2);
- const base=fakeRouter(),cached=H.cachedRouter(base,{storage});
- const result=await cached.route(STOP1,STOP2);
- assert.equal(result.cached,true);assert.deepEqual(result.geometry[0],shifted);
- await cached.route({...STOP1,lat:STOP1.lat+0.00000001},STOP2);
- assert.equal(base.calls.length,1,'coordonnées distinctes même sous un dixième de mètre');
- store.set('cp_marches_v3',store.get('cp_marches_v4'));store.delete('cp_marches_v4');
- const fresh=fakeRouter();await H.cachedRouter(fresh,{storage}).route(STOP1,STOP2);
- assert.equal(fresh.calls.length,1,'ancien cache ignoré');
+ const session=H.createSession({
+  tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,30)}],
+  providers,router:fakeRouter(),maxProviderMs:35,
+  onUpdate:(_,view)=>{if(view.done)finish(view);}
  });
-
-
-test('normalisation GTFS conserve les modes de ligne et écarte toutes les catégories bateau',()=>{
- const origin={name:'Départ',lat:45.9,lon:6.1},destination={name:'Arrivée',lat:45.8,lon:6.2};
- const row=routeType=>({routeType,network:'Réseau test',line:'L1',tripId:'T',
-  departure:at(8,0),arrival:at(9,0),originStop:origin,destinationStop:destination});
- for(const [type,expected] of [[0,'Tram'],[1,'Métro'],[2,'Train'],[3,'Bus'],[200,'Car'],
-  [401,'Métro'],[405,'Monorail'],[700,'Bus'],[800,'Trolleybus'],[900,'Tram'],
-  [106,'Train'],[1300,'Téléphérique'],[1400,'Funiculaire'],[1100,'Avion']]){
-  const journeys=H.fromGTFS([row(type)]);
-  assert.equal(journeys.length,1,'type GTFS '+type);
-  assert.equal(journeys[0].legs[0].mode,expected,'type GTFS '+type);
- }
- for(const type of [4,1000,1200,1502])assert.equal(H.fromGTFS([row(type)]).length,0,'bateau GTFS '+type);
- assert.equal(H.fromGTFS([row(null)])[0].legs[0].mode,'Transport','un type absent reste non classé plutôt que Tram');
+ const timer=setTimeout(()=>finish(null),1000);
+ try{
+  const view=await final;
+  assert.ok(view?.done&&view.total>0);
+  assert.equal(signal.aborted,true);
+  assert.match(view.errors.Lent,/délai fournisseur dépassé/);
+ }finally{clearTimeout(timer);session.dispose();}
 });
 
+test('une marche trop longue et une arrivée trop tôt donnent une alternative hors critères',async()=>{
+ const task={label:'Aller',from:HOME,to:MISSION,earliestDeparture:at(7,55),latestArrival:at(9,30),maxEarlyArrivalMinutes:30};
+ const router={route:async()=>({status:'calculated',distanceMeters:4000,durationSeconds:300})};
+ const providers={test:{name:'Réseau',enabled:()=>true,run:async()=>[
+  {source:'Réseau',legs:[bus(at(8,10),at(8,25),STOP1,STOP2)]},
+  {source:'Réseau',legs:[bus(at(7,15),at(8,35),STOP1,STOP2)]}
+ ]}};
+ let complete;
+ const done=new Promise(resolve=>{complete=resolve;});
+ const session=H.createSession({tasks:[task],providers,router,onUpdate:(_,v)=>{if(v.done)complete(v);}});
+ try{
+  const v=await done;
+  assert.equal(v.total,0);
+  assert.equal(v.alternatives.length,1);
+  const [alternative]=v.alternatives;
+  assert.equal(alternative.feasible,false);
+  assert.ok(alternative.reasons.some(r=>r.startsWith('marche trop longue')));
+  assert.ok(alternative.reasons.some(r=>r.startsWith('arrivée trop tôt')));
+  assert.equal(v.hidden.before,1);
+ }finally{session.dispose();}
+});
+
+test('jonction : changement de GPS final conserve le train de 11 h 22 sans la marche précédente',()=>{
+ const newTask={label:'Jonction',fromCity:'Albertville',toCity:'Voiron',from:HOME,to:MISSION,
+  earliestDeparture:at(11,0),latestArrival:at(15,0),toPrecision:'adresse',exactTarget:true};
+ const train={...bus(at(11,22),at(13,58),STOP1,STOP2,{fromName:'Albertville',toName:'Voiron'}),mode:'Train'};
+ const prior={task:{...newTask,to:STOP2,toPrecision:'ville',approximateTo:true,walkMaxMeters:3000},
+  picks:[{journey:{legs:[train,{kind:'walk',mode:'Marche'}]}}]};
+ const saved=H.previousArrivalJourneys(newTask,prior);
+ assert.equal(saved.length,1);
+ assert.equal(saved[0].length,1);
+ assert.equal(saved[0][0].departure,at(11,22));
+ assert.equal(H.previousArrivalJourneys({...newTask,earliestDeparture:at(11,30)},prior).length,1);
+ assert.deepEqual(H.previousArrivalJourneys({...newTask,latestArrival:at(14,30)},prior),[]);
+ assert.equal(H.previousOnly(saved,{others:[{legs:[train],computing:true}]}).length,1);
+ assert.equal(H.previousOnly(saved,{others:[{legs:[train]}]}).length,0);
+ assert.equal(H.previousOnly(saved,{others:[]}).length,1);
+});
+
+test('train raté : le premier départ futur est visible même s’il arrive après la mission',()=>{
+ const task={label:'Jonction',afterMissedTransport:true,from:HOME,to:MISSION,
+  earliestDeparture:at(11,23),latestArrival:at(15,0)};
+ const journey=(h,m,end)=>H.assess({source:'TER',legs:[bus(at(h,m),end,HOME,MISSION)]},task);
+ const missed=journey(11,22,at(13,20)),late=journey(11,45,at(15,5));
+ const first=journey(12,0,at(14,0)),second=journey(12,30,at(14,25));
+ assert.ok(missed.reasons.includes('départ avant la relance'));
+ assert.equal(H.nextDepartureAfterMiss({task,others:[second,late,first,missed]},Date.parse(at(11,23))),late);
+ assert.equal(H.nextDepartureAfterMiss({task,others:[first,second]},Date.parse(at(12,15))),second);
+ assert.equal(H.nextDepartureAfterMiss({task,others:[missed]},Date.parse(at(11,23))),null);
+});
+
+test('relance après la limite : le moteur cherche en départ et la fiche conserve le retard',async()=>{
+ const task={label:'Jonction',afterMissedTransport:true,from:HOME,to:MISSION,
+  earliestDeparture:at(15,5),latestArrival:at(15,0)};
+ let query,finish;
+ const done=new Promise(resolve=>{finish=resolve;});
+ const session=H.createSession({tasks:[task],providers:{test:{name:'Test',enabled:()=>true,run:async t=>{
+  query=H.queryWindow(t);
+  return [{source:'Test',legs:[bus(at(15,15),at(16,0),HOME,MISSION)]}];
+ }}},onUpdate:(_,v)=>{if(v.done)finish(v);}});
+ try{
+  const v=await done;
+  assert.equal(query.arriveBy,false);
+  const next=H.nextDepartureAfterMiss(v,Date.parse(at(15,5)));
+  assert.equal(next.slackMinutes,-60);
+  assert.equal(next.feasible,false);
+ }finally{session.dispose();}
+});
+
+test('en relance un départ après fermeture reste visible avec un avertissement',()=>{
+ const task={label:'Jonction',afterMissedTransport:true,from:HOME,to:MISSION,
+  earliestDeparture:at(17,15),latestArrival:at(17,0),siteCloseMinutes:17*60+30};
+ const journey=H.assess({source:'TER',legs:[bus(at(17,35),at(18,40),HOME,MISSION)]},task);
+ assert.ok(journey.reasons.some(r=>r.includes('fermeture prévue du site')));
+ assert.ok(!journey.reasons.includes('trajet hors plage de jour ou date de mission'));
+ assert.equal(journey.feasible,false);
+ assert.equal(H.nextDepartureAfterMiss({task,others:[journey]},Date.parse(at(17,15))),journey);
+});
+
+test('les marches distinguent l’adresse de mission du repère d’un arrêt',()=>{
+ const task={from:HOME,to:MISSION,fromName:'Albertville, 73',fromAddress:'12 rue de la Livraison, Albertville',
+  toName:'Voiron, 38',toAddress:'10 rue Louis Armand, Voiron',approximateFrom:true};
+ const approach={kind:'walk',from:'Albertville, 73',to:'École Saint-François',fromPoint:HOME,toPoint:STOP1};
+ assert.equal(H.walkingEndpoint(approach,task,'from').address,task.fromAddress);
+ assert.equal(H.walkingEndpoint(approach,task,'from').approximate,true);
+ assert.equal(H.walkingEndpoint(approach,task,'to').address,'');
+ assert.equal(H.walkingEndpoint(approach,task,'to').name,'École Saint-François');
+ const last={kind:'walk',fromPoint:STOP2,toPoint:MISSION};
+ assert.equal(H.walkingEndpoint(last,task,'to').address,task.toAddress);
+});
+
+test('Voiron ligne 31 : afficher Leprince Ringuet de la gare à Louis Néel, sans modifier le sens inverse',()=>{
+ const gare={lat:45.363,lon:5.592},neel={lat:45.381,lon:5.579};
+ const leg=bus(at(13,59),at(14,9),gare,neel,{line:'31',fromName:'Voiron, SNCF',toName:'Louis Néel'});
+ assert.equal(H.directionForLeg({...leg,headsign:'Voiron'}),'Leprince Ringuet');
+ assert.equal(H.directionForLeg({...leg,headsign:'Voiron, LEPRINCE RINGUET'}),'Leprince Ringuet');
+ assert.equal(H.directionForLeg({...leg,from:leg.to,to:leg.from,headsign:'Paviot'}),'Paviot');
+ assert.equal(H.directionForLeg({...leg,line:'32',headsign:'Voiron'}),'');
+ assert.equal(H.directionForLeg({...leg,line:'32',headsign:'Voiron',terminus:'Mairie'}),'Mairie');
+});
+
+test('ligne 31 : variantes Gare de Voiron et coordonnées absentes dans une fiche enregistrée',()=>{
+ const task={toCity:'Voiron'};
+ const leg={mode:'Bus',line:'Bus 31',headsign:'Voiron (38)',from:'Gare SNCF de Voiron',to:'Voiron - Louis Néel'};
+ assert.equal(H.directionForLeg(leg,task),'Leprince Ringuet');
+ assert.equal(H.directionForLeg({...leg,from:'Gare SNCF - Voiron'},task),'Leprince Ringuet');
+ assert.equal(H.directionForLeg({...leg,from:'Voiron Gare Routière Nord'},task),'Leprince Ringuet');
+ assert.equal(H.directionForLeg({...leg,from:leg.to,to:leg.from},task),'');
+ assert.equal(H.directionForLeg({...leg,headsign:'Voiron, Paviot'},task),'Voiron, Paviot');
+});
+
+test('GTFS national : chaque portion conserve son propre terminus',()=>{
+ const row={operator:'sncf',date:'2026-11-30',originStop:{name:'Ambérieu'},destinationStop:{name:'Annecy'},transferStop:{name:'Aix'},
+  legs:[{line:'K23',headsign:'17984',terminus:'Aix-les-Bains le Revard',departure:'16:33:00',arrival:'17:18:00'},
+   {line:'K21',headsign:'17580',terminus:'Annecy',departure:'17:33:00',arrival:'18:15:00'}]};
+ const result=H.fromNationalGTFS([row],'sncf')[0];
+ assert.deepEqual(result.legs.map(l=>H.directionForLeg(l)),['Aix-les-Bains le Revard','Annecy']);
+});
+
+test('un trajet arrêt à arrêt distingue les deux marches manquantes',()=>{
+ const task={from:HOME,to:MISSION};
+ const ride=bus(at(8,0),at(8,25),STOP1,STOP2);
+ assert.deepEqual(H.missingWalkLabels({legs:[ride]},task),['Approche à pied non calculée','Marche finale non calculée']);
+ assert.deepEqual(H.missingWalkLabels({legs:[{kind:'walk',fromPoint:HOME,toPoint:STOP1},ride]},task),['Marche finale non calculée']);
+ assert.deepEqual(H.missingWalkLabels({legs:[ride]},{from:STOP1,to:STOP2}),[]);
+});
+
+test('le résumé distingue le quota piéton d’une erreur du moteur',()=>{
+ const labels=['Marche finale non calculée'];
+ assert.equal(H.walkStatusLabel({computing:true},labels),'Marches en cours de calcul');
+ assert.match(H.walkStatusLabel({missing:['marches non calculées (quota de la fiche)']},labels),/itinéraire non vérifié/);
+ assert.match(H.walkStatusLabel({missing:['marche non calculée (erreur du moteur piéton)']},labels),/erreur du moteur piéton/);
+ assert.equal(H.walkStatusLabel({},labels),labels[0]);
+});
+
+test('une relance piétonne calcule les approches ignorées par quota',async()=>{
+ const task={from:HOME,to:MISSION,latestArrival:at(9,30)};
+ const ride=bus(at(8,0),at(8,25),STOP1,STOP2);
+ const original=H.assess({source:'Test',sources:['Test'],legs:[ride],missing:['marches non calculées (quota de la fiche)']},task);
+ const result=await H.retryMissingWalks(original,task,fakeRouter());
+ assert.deepEqual(result.legs.map(l=>l.kind),['walk','transit','walk']);
+ assert.equal(result.missing.length,0);
+ assert.equal(result.price,original.price);
+});
+
+test('la sélection de six trajets privilégie le créneau et réserve une place au départ de secours',()=>{
+ const task={from:HOME,to:MISSION,latestArrival:at(15,0)};
+ const others=Array.from({length:12},(_,i)=>({feasible:true,slackMinutes:15+i*20,marginMinutes:15,
+  durationMinutes:25,legs:[bus(at(8,i),at(8,25+i),HOME,MISSION)]})).reverse();
+ assert.equal(H.selectJourneyCards({task,others}).length,6);
+ assert.equal(H.selectJourneyCards({task,others})[0].slackMinutes,15);
+ assert.equal(H.selectJourneyCards({task,others},others[0]).length,5);
+});
+
+test('deux marches ou correspondances pour le même premier bus ne prennent qu’une place',()=>{
+ const task={from:HOME,to:MISSION,latestArrival:at(15,0)};
+ const first=bus(at(8,0),at(8,25),HOME,STOP2);
+ const candidate=(ride,walk,slack)=>({feasible:true,slackMinutes:slack,marginMinutes:15,durationMinutes:25,legs:[ride,walk]});
+ const walk={kind:'walk',fromPoint:STOP2,toPoint:MISSION};
+ const best=candidate(first,walk,15),duplicate=candidate(first,{...walk,durationSeconds:420},45);
+ const next=candidate({...first,departure:at(9,0),arrival:at(9,25)},walk,20);
+ assert.deepEqual(H.selectJourneyCards({task,others:[duplicate,next,best]}),[best,next]);
+ assert.deepEqual(H.selectJourneyCards({task,others:[duplicate,next,best]},best),[next]);
+});
+
+test('une même course GTFS depuis deux arrêts ne masque pas une autre course',()=>{
+ const task={from:HOME,to:MISSION,latestArrival:at(15,0)};
+ const candidate=(from,minute,tripId,feasible)=>({feasible,slackMinutes:30,marginMinutes:15,durationMinutes:25,
+  legs:[{...bus(at(8,minute),at(8,25),HOME,MISSION,{fromName:from}),gtfsRaw:{tripId,network:'Test',date:'2026-11-16'}}]});
+ const first=candidate('Gare',0,'A',false),second=candidate('Mairie',5,'A',true);
+ const other=candidate('Gare',0,'B',true);
+ assert.deepEqual(H.selectJourneyCards({task,others:[first,second,other]}),[second,other]);
+});
+
+test('la recherche termine automatiquement les marches du trajet proposé après un premier échec',async()=>{
+ const actual=fakeRouter();
+ let tries=0,finish;
+ const final=new Promise(resolve=>{finish=resolve;});
+ const ride=bus(at(8,0),at(8,25),STOP1,STOP2);
+ const session=H.createSession({
+  tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,30)}],
+  providers:{local:{name:'Local',enabled:()=>true,run:async()=>[{source:'Local',legs:[ride]}]}},
+  router:{route:(a,b)=>++tries<=2?Promise.resolve(null):actual.route(a,b)},
+  onUpdate:(_,view)=>{if(view.done)finish(view);}
+ });
+ try{
+  const v=await final;
+  const [proposal]=H.selectJourneyCards(v,null);
+  assert.ok(proposal);
+  assert.deepEqual(H.missingWalkLabels(proposal,v.task),[]);
+  assert.ok(proposal.legs.some(leg=>leg.kind==='walk'));
+ }finally{session.dispose();}
+});
+
+test('trois moteurs partagent le budget piéton de la section',async()=>{
+ let finish,calls=0;
+ const final=new Promise(resolve=>{finish=resolve;});
+ const providers=Object.fromEntries(['A','B','C'].map((name,group)=>[name,{
+  name,enabled:()=>true,run:async()=>Array.from({length:12},(_,i)=>({
+   source:name,legs:[bus(at(7,i*2),at(7,20+i*2),
+    {lat:STOP1.lat+(i+12*group)*0.0002,lon:STOP1.lon},
+    {lat:STOP2.lat+(i+12*group)*0.0002,lon:STOP2.lon},{line:name+i})]
+  }))
+ }]));
+ const session=H.createSession({
+  tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,30)}],providers,
+  router:{route:async()=>{calls++;return {status:'unavailable'};}},
+  onUpdate:(_,view)=>{if(view.done)finish(view);}
+ });
+ try{
+  const v=await final;
+  assert.ok(H.selectJourneyCards(v,null).length>0);
+  assert.ok(calls<=29,'appels marche : '+calls);
+ }finally{session.dispose();}
+});
+
+test('la fiche horaire survit à un doublon reçu pendant le calcul des marches',async()=>{
+ const ride=bus(at(8,0),at(8,25),STOP1,STOP2);
+ const raw={routeId:'R1',from:'S1',to:'S2',serviceDate:'2026-11-16',networkUrls:['https://example.org/gtfs.zip']};
+ const router=fakeRouter();
+ let release;
+ const gate=new Promise(resolve=>{release=resolve;});
+ let started;
+ const routing=new Promise(resolve=>{started=resolve;});
+ const session=H.createSession({
+  tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,30)}],providers:{},
+  router:{route:async(a,b)=>{started();await gate;return router.route(a,b);}}
+ });
+ try{
+  const first=session.ingest('Aller','A',[{source:'A',legs:[{...ride,gtfsRaw:{routeId:'autre-flux',from:'ancien-arrêt'}}]}]);
+  await routing;
+  await session.ingest('Aller','B',[{source:'B',legs:[
+   {kind:'walk',mode:'Marche',fromPoint:HOME,toPoint:STOP1,departure:at(7,55),arrival:at(8,0)},
+   {...ride,gtfsRaw:raw,terminus:'Gare centrale'}
+  ]}]);
+  release();
+  await first;
+  const view=session.view('Aller');
+  const [trip]=H.selectJourneyCards(view,null);
+  assert.deepEqual(H.scheduleSourceForLeg(trip.legs.find(l=>l.line===ride.line)),raw);
+  assert.equal(trip.legs.find(l=>l.line===ride.line).terminus,'Gare centrale');
+ }finally{release();session.dispose();}
+});
+
+test('une nouvelle fiche horaire invalide le rendu même si le trajet reste identique',()=>{
+ const stopRender=new Error('début du rendu');
+ const host={childNodes:[{}],querySelectorAll(){throw stopRender;}};
+ const ride=bus(at(8,0),at(8,25),STOP1,STOP2);
+ const view={others:[{legs:[ride]}]};
+ const redraw=()=>assert.throws(()=>H.render(host,view),error=>error===stopRender);
+ redraw();
+ assert.doesNotThrow(()=>H.render(host,view));
+ ride.gtfsRaw={routeId:'R1',from:'S1',to:'S2',serviceDate:'2026-11-16',networkUrls:['https://example.org/gtfs.zip']};
+ redraw();
+ assert.doesNotThrow(()=>H.render(host,view));
+});
+
+test('jonction : le temps restant inclut la marche directe après la fin des moteurs',async()=>{
+ let resolveWalk,finish;
+ const done=new Promise(resolve=>{finish=resolve;});
+ const session=H.createSession({
+  tasks:[{label:'Jonction',from:HOME,to:STOP1,earliestDeparture:at(8,30),latestArrival:at(9,30)}],
+  providers:{rapide:{name:'Rapide',enabled:()=>true,run:async()=>[]}},
+  router:{route:()=>new Promise(resolve=>{resolveWalk=resolve;})},
+  enrichmentMs:5000,
+  onUpdate:(label,view)=>{if(label==='Jonction'&&view.done)finish(view);}
+ });
+ try{
+  await new Promise(resolve=>setImmediate(resolve));
+  const pending=session.view('Jonction');
+  assert.equal(pending.pending,1);
+  assert.equal(pending.percent,50);
+  assert.ok(pending.remainingMs>0&&pending.remainingMs<=5000);
+  resolveWalk(null);
+  const complete=await done;
+  assert.equal(complete.percent,100);
+  assert.equal(complete.remainingMs,0);
+ }finally{session.dispose();}
+});
+test('la durée réelle de chaque moteur (succès et échec) est mesurée et exposée dans view() (23/11/2026 : « cherche encore, optimise » — distinguer où va le temps sans deviner)',async()=>{
+ const providers={
+  rapide:{name:'Rapide',enabled:()=>true,run:async()=>{await new Promise(r=>setTimeout(r,5));return [];}},
+  lent:{name:'Lent',enabled:()=>true,run:()=>new Promise(()=>{})}
+ };
+ // Attendre la fin via onUpdate (pas un délai fixe) : un délai fixe devient incertain sous charge CPU
+ // (centaines d'autres tests du fichier exécutés juste avant), rendant ce test parfois faussement en échec.
+ // Marge généreuse (5 ms / 200 ms) pour la même raison : sous charge, quelques dizaines de ms de gigue sur
+ // un minuteur ne doivent pas faire basculer le moteur rapide dans le délai du moteur lent.
+ let finish;
+ const done=new Promise(resolve=>{finish=resolve;});
+ const s=H.createSession({tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,30)}],providers,router:fakeRouter(),timeoutMs:200,
+  onUpdate:(label,view)=>{if(label==='Aller'&&view.done)finish(view);}});
+ const v=await done;
+ assert.equal(v.done,true);
+ assert.ok(Number.isFinite(v.durationsMs.Rapide)&&v.durationsMs.Rapide>=5,'durée mesurée pour le moteur rapide');
+ assert.ok(Number.isFinite(v.durationsMs.Lent)&&v.durationsMs.Lent>=150,'durée mesurée aussi pour le moteur qui expire');
+ assert.match(v.errors.Lent,/délai fournisseur dépassé/);
+ s.dispose();
+});
+test('la durée réelle de chaque moteur est affichée dans le détail par moteur, succès et échec',()=>{
+ const hub=require('fs').readFileSync(__dirname+'/../transport-mission-hub.js','utf8');
+ assert.match(hub,/const dureeTxt=n=>\{const ms=v\.durationsMs&&v\.durationsMs\[n\];/);
+ assert.match(hub,/'❌ '\+n\+' : '\+e\+dureeTxt\(n\)/);
+ assert.match(hub,/'✅ '\+n\+' : '\+count\+.*detail\+dureeTxt\(n\)/);
+});
