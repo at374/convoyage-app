@@ -13,6 +13,13 @@
  * dans la table Supabase « plateforme_curseurs » pour reprendre où il s'était arrêté à l'appel suivant.
  * Cloud Scheduler doit donc appeler /sync toutes les ~5 minutes pour couvrir la France en continu.
  *
+ * Anti-blocage (29/11/2026, suite à un vrai blocage Cloudflare HTTP 429 « trop de lectures ») :
+ *  - La session de connexion (cookies) est gardée d'un appel à l'autre (table plateforme_sessions) —
+ *    on ne se reconnecte que lorsqu'elle s'avère vraiment expirée, jamais systématiquement.
+ *  - Un blocage Cloudflare déclenche une pause qui s'allonge à chaque échec consécutif (20 → 40 → 80 →
+ *    160 min, plafonnée à 180 min) ; tant qu'elle n'est pas écoulée (prochain_essai, table sources_etat),
+ *    l'appel entier est sauté sans la moindre requête vers driiveme.com.
+ *
  * LIMITE CONNUE (V1 de ce service, volontairement simple pour démarrer) :
  *  - Pas encore de lecture des fiches détail (créneaux horaires exacts, adresse précise, véhicule) :
  *    seules les informations de la liste (ville, département, prix, dates du jour, distance) sont envoyées.
@@ -214,7 +221,7 @@ async function dmPages(page, cote, idVille) {
 // rejouer une seule fois après reconnexion, quand la session restaurée (storageState) s'avère expirée.
 async function traiterLot(page, aLire, villeCache) {
   const missionsBucket = {};
-  let statut = 'ok', detail = null, depsOk = 0, connexionPerdue = false;
+  let statut = 'ok', detail = null, depsOk = 0, connexionPerdue = false, cloudflareBloque = false;
   for (const pas of aLire) {
     try {
       const v = await dmVille(page, pas.dep, villeCache);
@@ -230,11 +237,32 @@ async function traiterLot(page, aLire, villeCache) {
       detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.dep + ' : ' + e.message;
       console.error(`[driiveme-sync] ${detail}`);
       if (e && e.connexion) { connexionPerdue = true; break; }
-      if (e && e.bloque) break; // Cloudflare : on arrête ce passage, le curseur reprendra plus loin au prochain appel.
+      if (e && e.bloque) { cloudflareBloque = true; break; } // Cloudflare : on arrête ce passage, le curseur reprendra plus loin au prochain appel.
     }
     await sleep(PAUSE_VILLE_MS);
   }
-  return { missionsBucket, statut, detail, depsOk, connexionPerdue };
+  return { missionsBucket, statut, detail, depsOk, connexionPerdue, cloudflareBloque };
+}
+
+// ---------- Pause progressive anti-Cloudflare (colonnes prochain_essai / echecs_consecutifs, 29/11/2026) ----------
+// Avant ce commit, un blocage Cloudflare (HTTP 429/403) était simplement journalisé et le lot abandonné —
+// mais Cloud Scheduler rappelait quand même 5 min plus tard, retentant une connexion/lecture immédiatement,
+// ce qui ne laisse jamais le temps au blocage de se lever et peut même l'aggraver. On calcule maintenant une
+// pause qui s'allonge à chaque échec consécutif (20 → 40 → 80 → 160, plafonnée à 180 min, avec un peu
+// d'aléatoire pour ne pas re-essayer pile à la même seconde que d'autres appels), et on saute l'appel entier
+// (aucune requête vers driiveme.com, pas même une connexion) tant qu'elle n'est pas écoulée.
+const PAUSE_BASE_MIN = 20, PAUSE_FACTEUR = 2, PAUSE_MAX_MIN = 180;
+function calculerPauseMin(echecsConsecutifs) {
+  const base = Math.min(PAUSE_BASE_MIN * Math.pow(PAUSE_FACTEUR, Math.max(0, echecsConsecutifs - 1)), PAUSE_MAX_MIN);
+  return Math.round(base * (0.8 + Math.random() * 0.4));
+}
+async function lireEtat(url, key, userId) {
+  const r = await fetch(`${url}/rest/v1/sources_etat?user_id=eq.${userId}&platform=eq.${PLATFORM}&select=ok,prochain_essai,echecs_consecutifs`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
+  if (!r.ok) return null;
+  const rows = await r.json();
+  return (rows && rows[0]) || null;
 }
 
 function listePassesNationale() {
@@ -252,6 +280,14 @@ async function runSync() {
   const USER_ID = env('DRIIVEME_USER_ID');
   const LOT = Math.max(1, Number(process.env.DRIIVEME_LOT) || 4);
 
+  // Toujours en pause (blocage Cloudflare précédent) ? On saute l'appel entier — aucune requête vers
+  // driiveme.com, pas même une tentative de connexion — tant que `prochain_essai` n'est pas atteint.
+  const etatPrecedent = await lireEtat(SUPABASE_URL, SERVICE_KEY, USER_ID).catch(() => null);
+  if (etatPrecedent && etatPrecedent.prochain_essai && Date.parse(etatPrecedent.prochain_essai) > Date.now()) {
+    console.log(`[driiveme-sync] toujours en pause anti-Cloudflare jusqu'à ${etatPrecedent.prochain_essai}, appel ignoré`);
+    return { statut: 'en_pause', prochain_essai: etatPrecedent.prochain_essai };
+  }
+
   const [cred] = await supabaseRpc(SUPABASE_URL, SERVICE_KEY, 'lire_identifiant_plateforme', { p_user_id: USER_ID, p_platform: PLATFORM });
   if (!cred || !cred.email || !cred.password) throw new Error('aucun identifiant DriiveMe enregistré pour cet utilisateur');
 
@@ -267,7 +303,7 @@ async function runSync() {
   const sessionStockee = await lireSession(SUPABASE_URL, SERVICE_KEY, USER_ID).catch(() => null);
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   let missionsBucket = {}, villeCache = {};
-  let statut = 'ok', detail = null, depsOk = 0, connexion = false;
+  let statut = 'ok', detail = null, depsOk = 0, connexion = false, cloudflareBloque = false;
   let context = null;
   try {
     // Réutilise la session de l'appel précédent si on en a une (pas de reconnexion = pas de formulaire
@@ -289,6 +325,7 @@ async function runSync() {
     }
     ({ missionsBucket, statut, detail, depsOk } = resultat);
     connexion = resultat.connexionPerdue;
+    cloudflareBloque = resultat.cloudflareBloque;
     console.log(`[driiveme-sync] lot ${cur0}-${(cur0 + aLire.length - 1) % passes.length} (sur ${passes.length}) : ${depsOk}/${aLire.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
   } catch (e) {
     statut = 'erreur'; detail = e.message;
@@ -319,10 +356,20 @@ async function runSync() {
     } else { console.warn('[driiveme-sync] tour national incomplet : purge ignorée par sécurité'); }
     await ecrireCycle(SUPABASE_URL, SERVICE_KEY, USER_ID, null, false);
   } else if (!connexion) { await ecrireCycle(SUPABASE_URL, SERVICE_KEY, USER_ID, cycleStartedAt, cycleFailed); }
+  // Pause progressive : s'allonge à chaque blocage Cloudflare consécutif, se remet à zéro dès qu'un appel
+  // repasse sans blocage (même si ce même appel a par ailleurs un souci sans rapport, ex. ville introuvable).
+  let echecsConsecutifs = 0, prochainEssai = null, messageFinal = detail || `${rows.length} missions, lot ${cur0}/${passes.length}`;
+  if (cloudflareBloque) {
+    const echecsPrecedents = (etatPrecedent && etatPrecedent.ok === false && Number.isFinite(etatPrecedent.echecs_consecutifs)) ? etatPrecedent.echecs_consecutifs : 0;
+    echecsConsecutifs = echecsPrecedents + 1;
+    const pauseMin = calculerPauseMin(echecsConsecutifs);
+    prochainEssai = new Date(Date.now() + pauseMin * 60000).toISOString();
+    messageFinal = `DriiveMe refuse les lectures (HTTP 429/403, Cloudflare) ; pause de ${pauseMin} min (échec consécutif n°${echecsConsecutifs})`;
+  }
   const etatResp = await fetch(`${SUPABASE_URL}/rest/v1/sources_etat?on_conflict=user_id,platform`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify([{ user_id: USER_ID, platform: PLATFORM, lu_le: new Date().toISOString(), maj_le: new Date().toISOString(), ok: statut !== 'erreur', message: detail || `${rows.length} missions, lot ${cur0}/${passes.length}` }]),
+    body: JSON.stringify([{ user_id: USER_ID, platform: PLATFORM, lu_le: new Date().toISOString(), maj_le: new Date().toISOString(), ok: statut !== 'erreur', message: messageFinal, echecs_consecutifs: echecsConsecutifs, prochain_essai: prochainEssai }]),
   }).catch((e) => { console.error(`[driiveme-sync] écriture sources_etat échouée : ${e.message}`); return null; });
   if (etatResp && !etatResp.ok) console.error(`[driiveme-sync] sources_etat refusé (${etatResp.status}) : ${(await etatResp.text()).slice(0, 300)}`);
 
