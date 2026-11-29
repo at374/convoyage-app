@@ -114,6 +114,7 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'mio-millau', 'network': 'Mio Millau', 'url': 'https://transport.data.gouv.fr/resources/83978/download', 'bounds': [44.04,2.99,44.15,3.15]},
     {'id': 'tm-montauban', 'network': 'Transports Montalbanais', 'url': 'https://transport.data.gouv.fr/resources/84120/download', 'bounds': [43.85,1.15,44.2,1.6]},
     {'id': 'navette-oloron', 'network': 'La Navette Oloron', 'url': 'https://zenbus.net/gtfs/static/download.zip?dataset=oloron', 'bounds': [43.14,-0.67,43.23,-0.55]},
     {'id': 'cars-region-pyrenees-atlantiques', 'network': 'Cars Régionaux 64', 'url': 'https://transport.data.gouv.fr/resources/82346/download', 'bounds': [42.75,-1.85,43.65,0.15]},
