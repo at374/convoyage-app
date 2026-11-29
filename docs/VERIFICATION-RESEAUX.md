@@ -2,7 +2,7 @@
 
 Généré le 2026-11-29 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**543 / 545 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
+**547 / 549 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -69,6 +69,10 @@ Généré le 2026-11-29 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | baia_cobas (semaine) | baia-cobas.zip | 1341 | OK | 2026-11-30 08:05:00 retrouvée (50 départs proposés) |
 | baia_cobas (samedi) | baia-cobas.zip | 1341 | OK | 2026-12-05 08:05:00 retrouvée (50 départs proposés) |
 | baia_cobas (dimanche) | baia-cobas.zip | 1341 | OK | 2026-12-06 09:53:00 retrouvée (5 départs proposés) |
+| mbus_montesquieu (semaine) | mbus-montesquieu.zip | 33 | OK | 2026-11-30 18:30:00 retrouvée (24 départs proposés) |
+| mbus_montesquieu (samedi) | mbus-montesquieu.zip | 33 | OK | 2026-12-05 12:01:00 retrouvée (6 départs proposés) |
+| elios_villeneuvois (semaine) | elios-villeneuvois.zip | 789 | OK | 2026-11-30 06:15:00 retrouvée (16 départs proposés) |
+| elios_villeneuvois (samedi) | elios-villeneuvois.zip | 789 | OK | 2026-12-05 07:45:00 retrouvée (18 départs proposés) |
 | cars_creuse (semaine) | cars-region-creuse.zip | 167 | OK | 2026-11-30 07:57:00 retrouvée (10 départs proposés) |
 | cars_creuse (samedi) | cars-region-creuse.zip | 167 | OK | 2026-12-05 13:26:00 retrouvée (4 départs proposés) |
 | cars_creuse (dimanche) | cars-region-creuse.zip | 167 | OK | 2026-12-06 06:31:00 retrouvée (5 départs proposés) |
