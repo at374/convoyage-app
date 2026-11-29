@@ -2,7 +2,7 @@
 
 Généré le 2026-11-29 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**500 / 501 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
+**518 / 520 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -32,6 +32,25 @@ Généré le 2026-11-29 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | synchro (semaine) | synchro-chambery.zip | 6722 | OK | 2026-11-30 16:40:00 retrouvée (13 départs proposés) |
 | synchro (samedi) | synchro-chambery.zip | 6722 | OK | 2026-12-05 06:15:00 retrouvée (150 départs proposés) |
 | synchro (dimanche) | synchro-chambery.zip | 6722 | OK | 2026-12-06 08:30:00 retrouvée (20 départs proposés) |
+| cars_haute_vienne (semaine) | cars-region-haute-vienne.zip | 308 | OK | 2026-11-30 08:30:00 retrouvée (5 départs proposés) |
+| cars_haute_vienne (samedi) | cars-region-haute-vienne.zip | 308 | OK | 2026-12-05 12:55:00 retrouvée (3 départs proposés) |
+| cars_haute_vienne (dimanche) | cars-region-haute-vienne.zip | 308 | OK | 2026-12-06 19:50:00 retrouvée (2 départs proposés) |
+| cars_dordogne (semaine) | cars-region-dordogne.zip | 442 | OK | 2026-11-30 08:40:00 retrouvée (3 départs proposés) |
+| cars_dordogne (samedi) | cars-region-dordogne.zip | 442 | OK | 2026-12-05 08:40:00 retrouvée (3 départs proposés) |
+| cars_dordogne (dimanche) | cars-region-dordogne.zip | 442 | OK | 2026-12-06 15:15:00 retrouvée (1 départs proposés) |
+| cars_charente (semaine) | cars-region-charente.zip | 228 | OK | 2026-11-30 07:42:00 retrouvée (6 départs proposés) |
+| cars_charente (samedi) | cars-region-charente.zip | 228 | OK | 2026-12-05 07:42:00 retrouvée (3 départs proposés) |
+| cars_charente (dimanche) | cars-region-charente.zip | 228 | OK | 2026-12-06 09:00:00 retrouvée (1 départs proposés) |
+| cars_vienne (semaine) | cars-region-vienne.zip | 285 | OK | 2026-11-30 06:26:00 retrouvée (1 départs proposés) |
+| cars_vienne (samedi) | cars-region-vienne.zip | 285 | OK | 2026-12-05 13:30:00 retrouvée (6 départs proposés) |
+| cars_vienne (dimanche) | cars-region-vienne.zip | 285 | OK | 2026-12-06 13:50:00 retrouvée (1 départs proposés) |
+| cars_creuse (semaine) | cars-region-creuse.zip | 167 | OK | 2026-11-30 07:57:00 retrouvée (10 départs proposés) |
+| cars_creuse (samedi) | cars-region-creuse.zip | 167 | OK | 2026-12-05 13:26:00 retrouvée (4 départs proposés) |
+| cars_creuse (dimanche) | cars-region-creuse.zip | 167 | OK | 2026-12-06 06:31:00 retrouvée (5 départs proposés) |
+| cars_correze (semaine) | cars-region-correze.zip | 180 | OK | 2026-11-30 12:00:00 retrouvée (2 départs proposés) |
+| cars_correze (samedi) | cars-region-correze.zip | 180 | OK | 2026-12-05 08:00:00 retrouvée (2 départs proposés) |
+| cars_correze (dimanche) | cars-region-correze.zip | 180 | OK | 2026-12-06 16:45:00 retrouvée (1 départs proposés) |
+| agglobus_gueret | agglobus-gueret.zip | 117 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | max_mende (semaine) | max-mende.zip | 266 | OK | 2026-11-30 07:12:00 retrouvée (36 départs proposés) |
 | max_mende (samedi) | max-mende.zip | 266 | OK | 2026-12-05 08:35:00 retrouvée (4 départs proposés) |
 | tcl (semaine) | tcl-lyon.zip | 107103 | OK | 2026-11-30 06:00:00 retrouvée (52 départs proposés) |
