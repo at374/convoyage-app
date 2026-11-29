@@ -114,6 +114,7 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'totoom-occitanie', 'network': 'TOTOOM (Occitanie)', 'dataset': 'lignes-totoom-1', 'url': 'https://transport.data.gouv.fr/resources/84275/download', 'bounds': [43.3, 3.6, 43.95, 4.4]},
     {'id': 'transpor-pays-or', 'network': 'TranspOr (Pays de l Or)', 'dataset': 'offre-transport-en-commun-du-reseau-transpor-gtfs', 'url': '', 'bounds': [43.45, 3.8, 43.8, 4.2]},
     {'id': 'capbus-agde', 'network': 'CapBus (Hérault Méditerranée)', 'dataset': 'gtfs-capbus', 'url': 'https://transport.data.gouv.fr/resources/64163/download', 'bounds': [43.2, 3.2, 43.7, 3.8]},
     {'id': 'ole-lunel', 'network': 'Olé (Lunel Agglo)', 'dataset': 'offre-de-transport-du-reseau-ole-lunel-agglo-gtfs-gtfs-rt-netex', 'url': '', 'bounds': [43.4, 3.8, 44.0, 4.4]},
