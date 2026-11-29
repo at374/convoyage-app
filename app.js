@@ -1199,7 +1199,10 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     l = G.filtrer(l, etat.zones, etat.rayon);
     l = FI.appliquer(l, etat.plus, m => CALC.dureeEstimee(m).heures);   // V96 : client, véhicule, distance, durée
     // V137/V138 : distance maximale DEPUIS MA POSITION, comptée À VOL D'OISEAU ; départ de position inconnue → gardé.
-    const kmDeMoi = m => { const p = pointRecherche(), c = p ? G.coordonnees(m, 'origin') : null; return c ? G.volOiseauKm(p, c) : null; };
+    // V250 : un point de repli « departement » (chef-lieu, faute de ville géocodée) est trop grossier pour filtrer
+    // ou trier par distance — une ville peut être très proche OU très loin de son chef-lieu. On le traite comme
+    // une distance inconnue (gardé par le filtre, en fin de tri), cohérent avec l'affichage (kmVolOiseau ci-dessous).
+    const kmDeMoi = m => { const p = pointRecherche(), c = p ? G.coordonnees(m, 'origin') : null; return c && c.precision !== 'departement' ? G.volOiseauKm(p, c) : null; };
     if (etat.posMax > 0 && pointRecherche()) l = l.filter(m => { const d = kmDeMoi(m); return d == null || d <= etat.posMax; });
     // Texte libre (sans choisir de suggestion) : recherche simple, comme avant.
     if (q) l = l.filter(m => q.split(/[\s,]+/).filter(Boolean).some(t => [m.from_city, m.to_city, m.from_department, m.to_department, m.origin_address, m.destination_address].some(v => norm(v).includes(t))));
