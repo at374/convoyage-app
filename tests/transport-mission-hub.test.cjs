@@ -1308,11 +1308,11 @@ test('TeMo’b : retard affichable uniquement pour une course, un arrêt et une 
  const update=[...block(1,trip),...block(2,stop)];
  const message=new Uint8Array([...block(1,number(3,now/1000)),...block(2,block(3,update))]);
  const row={tripId:'t1',routeId:'D25',from:'stop1',serviceDate:'2026-11-29',departure:planned};
- const feed=H.temobRealtimeDepartures(message,now);
- assert.deepEqual(H.temobBoardingUpdate(row,feed),{minutes:2,timestamp:now});
- assert.equal(H.temobBoardingUpdate({...row,from:'stop2'},feed),null);
- assert.equal(H.temobBoardingUpdate({...row,routeId:'D24'},feed),null);
- assert.equal(H.temobBoardingUpdate({...row,departure:'2026-11-29T16:30:00Z'},feed),null);
- assert.equal(H.temobRealtimeDepartures(message,now+301000).departures.size,0);
- assert.throws(()=>H.temobRealtimeDepartures(message.subarray(0,-1),now));
+ const feed=H.gtfsRealtimeDepartures(message,now);
+ assert.deepEqual(H.gtfsBoardingUpdate(row,feed),{minutes:2,timestamp:now});
+ assert.equal(H.gtfsBoardingUpdate({...row,from:'stop2'},feed),null);
+ assert.equal(H.gtfsBoardingUpdate({...row,routeId:'D24'},feed),null);
+ assert.equal(H.gtfsBoardingUpdate({...row,departure:'2026-11-29T16:30:00Z'},feed),null);
+ assert.equal(H.gtfsRealtimeDepartures(message,now+301000).departures.size,0);
+ assert.throws(()=>H.gtfsRealtimeDepartures(message.subarray(0,-1),now));
 });
