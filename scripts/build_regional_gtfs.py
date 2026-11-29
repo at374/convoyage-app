@@ -114,6 +114,7 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'cars-region-charente-maritime', 'network': 'Cars Régionaux 17 - Charente Maritime', 'url': 'https://transport.data.gouv.fr/resources/82326/download', 'bounds': [45.0,-1.65,46.4,0.1]},
     {'id': 'trema-bressuire', 'network': 'Tréma Bocage Bressuirais', 'dataset': 'offre-de-transport-ca-du-bocage-bressuirais-1', 'url': 'https://transport.data.gouv.fr/resources/82363/download', 'bounds': [46.65,-0.85,47.15,-0.15]},
     {'id': 'tbus-thouars', 'network': "T'Bus Thouars", 'dataset': 'offre-de-transport-cc-du-thouarsais', 'url': 'https://transport.data.gouv.fr/resources/83533/download', 'bounds': [46.9,-0.4,47.1,-0.05]},
     {'id': 'filbus-saint-maixent', 'network': 'Fil Bus Saint-Maixentais', 'dataset': 'fil-bus-saint-maixentais', 'url': 'https://transport.data.gouv.fr/resources/84279/download', 'bounds': [46.36,-0.30,46.46,-0.14]},
