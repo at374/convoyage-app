@@ -13,7 +13,13 @@
 const lireLoc = () => { try { const v = JSON.parse(globalThis.CPAccount?.storage?.getItem(CLE) || 'null'); if (!Array.isArray(v)) return null; const f = v.filter(x => CODES.indexOf(x) >= 0); return f.length ? f : null; } catch (_) { return null; } };
   const ecrireLoc = v => { try { globalThis.CPAccount?.storage?.setItem(CLE, JSON.stringify(v)); if (globalThis.CPAccount?.storage?.getItem(CLE) !== JSON.stringify(v)) DG.err = 'stockage : relecture différente'; } catch (e) { try { DG.err = 'stockage : ' + (e && e.name); } catch (_) {} } };
   const memes = (a, b) => JSON.stringify((a || []).slice().sort()) === JSON.stringify((b || []).slice().sort());
-  const natif = v => { try { if (window.CPNatif && typeof window.CPNatif.reglerPlateformes === 'function') window.CPNatif.reglerPlateformes(JSON.stringify(v || ED.toutes)); } catch (_) {} };
+  // V326 : pendant la mise à l'épreuve du robot Cloud Run DriiveMe (session persistante + pause
+  // anti-Cloudflare), on évite que le téléphone lise AUSSI DriiveMe en parallèle — deux lecteurs
+  // simultanés sur le même compte, c'est plus suspect pour Cloudflare pour rien de plus en couverture.
+  // DriiveMe reste coché et affiché normalement (missions synchronisées par le robot) : seule la
+  // lecture native sur ce téléphone est coupée. Retirer 'DriiveMe' d'ici pour revenir à la normale.
+  const PLATEFORMES_LECTURE_NATIVE_SUSPENDUES = ['DriiveMe'];
+  const natif = v => { try { if (window.CPNatif && typeof window.CPNatif.reglerPlateformes === 'function') { const liste = (v || ED.toutes).filter(x => PLATEFORMES_LECTURE_NATIVE_SUSPENDUES.indexOf(x) < 0); window.CPNatif.reglerPlateformes(JSON.stringify(liste)); } } catch (_) {} };
   // Met la liste à jour SUR PLACE : l'application garde la même référence.
   const appliquer = v => { const liste = v && v.length ? ED.toutes.filter(x => v.indexOf(x) >= 0) : ED.toutes.slice(); ED.plateformes.splice(0, ED.plateformes.length, ...liste); };
 

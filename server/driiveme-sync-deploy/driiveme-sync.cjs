@@ -46,7 +46,7 @@ const CPSync = require('./driiveme-vendor/sync-core.js');
 const PLATFORM = 'DriiveMe';
 const BASE_URL = 'https://www.driiveme.com';
 const LOGIN_URL = BASE_URL + '/fr-FR/connexion.html';
-const PAUSE_VILLE_MS = 6000, PAUSE_PAGE_MS = 2500, MAX_PAGES = 10, TAILLE_PAGE = CPDriiveMe.TAILLE_PAGE;
+const PAUSE_VILLE_MS = 7000, PAUSE_PAGE_MS = 3000, MAX_PAGES = 10, TAILLE_PAGE = CPDriiveMe.TAILLE_PAGE;
 
 function env(name) {
   const v = process.env[name];
@@ -54,6 +54,10 @@ function env(name) {
   return v;
 }
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+// Même pause de base, plus un aléa (± jusqu'à 40 % du temps de base) pour éviter un rythme de
+// requêtes parfaitement régulier vers DriiveMe — rend le trafic moins mécanique sans changer le
+// volume total ni la prudence de base (6-7 s / 2,5-3 s restent le plancher réel).
+function sleepAvecGigue(baseMs) { return sleep(Math.round(baseMs * (1 + Math.random() * 0.4))); }
 
 async function supabaseRpc(url, key, fn, args) {
   const r = await fetch(`${url}/rest/v1/rpc/${fn}`, {
@@ -198,7 +202,7 @@ async function dmVille(page, codeDep, cache) {
 async function dmPages(page, cote, idVille) {
   const out = new Map(); let pages = 0, retente = false, complet = false;
   for (let p = 1; p <= MAX_PAGES; p++) {
-    if (p > 1) await sleep(PAUSE_PAGE_MS);
+    if (p > 1) await sleepAvecGigue(PAUSE_PAGE_MS);
     const q = (cote === 'arrivee' ? 'departureCityId=&arrivalCityId=' + idVille : 'departureCityId=' + idVille + '&arrivalCityId=') + '&minDate=&vehicleType=0&driverType=&page=' + p;
     const r = await dmFetch(page, '/fr-FR/component/transport-list?' + q, {});
     if ((r.statut === 401 || (r.redirige && !/component\/transport-list/.test(r.url))) && !retente) { retente = true; await sleep(4000); p--; continue; }
@@ -239,7 +243,7 @@ async function traiterLot(page, aLire, villeCache) {
       if (e && e.connexion) { connexionPerdue = true; break; }
       if (e && e.bloque) { cloudflareBloque = true; break; } // Cloudflare : on arrête ce passage, le curseur reprendra plus loin au prochain appel.
     }
-    await sleep(PAUSE_VILLE_MS);
+    await sleepAvecGigue(PAUSE_VILLE_MS);
   }
   return { missionsBucket, statut, detail, depsOk, connexionPerdue, cloudflareBloque };
 }
