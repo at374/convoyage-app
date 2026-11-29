@@ -1156,6 +1156,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['synchro','Synchro Chambéry','synchro-chambery.zip',[45.494,5.814,45.779,6.196]],
  ['navespace-montmelian',"Nav'espace Montmélian",'navespace-montmelian.zip',[45.47,6.02,45.51,6.06]],
  ['meribus-tarentaise','Méribus','meribus-tarentaise.zip',[45.36,6.54,45.45,6.59]],
+ ['skibus-courchevel','Skibus Courchevel','skibus-courchevel.zip',[45.39,6.52,45.49,6.68]],
  ['funiculaire-des-arcs','Funiculaire des Arcs','funiculaire-des-arcs.zip',[45.59,6.77,45.62,6.8]],
  ['transaltitude-isere','Transaltitude Isère','transaltitude-isere.zip',[44.89,4.97,45.24,6.14]],
  ['tcl','TCL Lyon','tcl-lyon.zip',[45.55,4.6,46.02,5.1]],
