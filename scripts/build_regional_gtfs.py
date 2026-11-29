@@ -114,6 +114,7 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'lislenbus', 'network': 'Lislenbus (Lisle-sur-Tarn)', 'dataset': 'reseau-urbain-lislenbus-commune-de-lisle-sur-tarn', 'url': '', 'bounds': [43.75, 1.65, 44.0, 2.0]},
     {'id': 'lisatis-lavaur', 'network': 'LISATIS (Lavaur)', 'dataset': 'reseau-de-transport-urbain-lisatis', 'url': 'https://transport.data.gouv.fr/resources/84087/download', 'bounds': [43.6, 1.65, 43.8, 1.95]},
     {'id': 'totoom-occitanie', 'network': 'TOTOOM (Occitanie)', 'dataset': 'lignes-totoom-1', 'url': 'https://transport.data.gouv.fr/resources/84275/download', 'bounds': [43.3, 3.6, 43.95, 4.4]},
     {'id': 'transpor-pays-or', 'network': 'TranspOr (Pays de l Or)', 'dataset': 'offre-transport-en-commun-du-reseau-transpor-gtfs', 'url': '', 'bounds': [43.45, 3.8, 43.8, 4.2]},
