@@ -114,6 +114,7 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'cars-region-pyrenees-atlantiques', 'network': 'Cars Régionaux 64', 'url': 'https://transport.data.gouv.fr/resources/82346/download', 'bounds': [42.75,-1.85,43.65,0.15]},
     {'id': 'cars-region-landes', 'network': 'Cars Régionaux 40', 'url': 'https://transport.data.gouv.fr/resources/82342/download', 'bounds': [43.45,-1.6,44.65,0.2]},
     {'id': 'yego-macs', 'network': 'Yego MACS', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/c5c0943e-0830-46ac-ba18-0d95a7227a4a', 'bounds': [43.45,-1.55,43.95,-1.05]},
     {'id': 'cars-region-lot-et-garonne', 'network': 'Cars Régionaux 47', 'url': 'https://transport.data.gouv.fr/resources/82344/download', 'bounds': [43.9,-0.1,45.0,1.15]},
