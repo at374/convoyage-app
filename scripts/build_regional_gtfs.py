@@ -349,6 +349,8 @@ FILTERED_MIRROR = [
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [
+    {'id': 'navettes-loire-forez', 'network': 'Navettes Loire Forez', 'dataset': 'navettes-de-loire-forez-agglomeration',
+     'url': 'https://www.data.gouv.fr/api/1/datasets/r/4536fa0a-b880-47ba-9f94-42a6303e584b', 'bounds': [45.48,4.04,45.62,4.27]},
     {'id': 'navettes-bourg-saint-maurice', 'network': 'Navettes Bourg-Saint-Maurice – Les Arcs', 'dataset': 'navettes-bourg-saint-maurice',
      'url': 'https://transport.data.gouv.fr/resources/83626/download', 'bounds': [45.56,6.72,45.63,6.85]},
     {'id': 'navettes-tignes', 'network': 'Navettes Tignes', 'dataset': 'navettes-tignes',

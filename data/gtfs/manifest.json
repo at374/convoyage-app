@@ -3,6 +3,20 @@
  "generatedAt": "2026-11-29T10:35:47.201787+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+    "navettes-loire-forez": {
+      "network": "Navettes Loire Forez",
+      "file": "navettes-loire-forez.zip",
+      "sha256": "53b7b4d047caa2c92cdc9af77d886287715b7e2400df752a4d1fad35da9a13c3",
+      "bytes": 65735,
+      "bounds": [
+        45.48,
+        4.04,
+        45.62,
+        4.27
+      ],
+      "origin": "https://www.data.gouv.fr/api/1/datasets/r/4536fa0a-b880-47ba-9f94-42a6303e584b",
+      "trips": 120
+    },
     "navettes-bourg-saint-maurice": {
       "network": "Navettes Bourg-Saint-Maurice – Les Arcs",
       "file": "navettes-bourg-saint-maurice.zip",
