@@ -2,7 +2,7 @@
 
 Généré le 2026-11-29 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**534 / 536 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
+**543 / 545 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -60,6 +60,15 @@ Généré le 2026-11-29 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | ariane_aunis (semaine) | ariane-aunis.zip | 20 | OK | 2026-11-30 08:15:00 retrouvée (2 départs proposés) |
 | respire_ile_de_re (semaine) | respire-ile-de-re.zip | 22 | OK | 2026-11-30 08:10:00 retrouvée (11 départs proposés) |
 | respire_ile_de_re (samedi) | respire-ile-de-re.zip | 22 | OK | 2026-12-05 08:10:00 retrouvée (11 départs proposés) |
+| cars_gironde (semaine) | cars-region-gironde.zip | 1897 | OK | 2026-11-30 07:10:00 retrouvée (14 départs proposés) |
+| cars_gironde (samedi) | cars-region-gironde.zip | 1897 | OK | 2026-12-05 07:15:00 retrouvée (3 départs proposés) |
+| cars_gironde (dimanche) | cars-region-gironde.zip | 1897 | OK | 2026-12-06 09:20:00 retrouvée (1 départs proposés) |
+| alego_coban (semaine) | alego-coban.zip | 1128 | OK | 2026-11-30 19:01:00 retrouvée (27 départs proposés) |
+| alego_coban (samedi) | alego-coban.zip | 1128 | OK | 2026-12-05 18:11:00 retrouvée (12 départs proposés) |
+| alego_coban (dimanche) | alego-coban.zip | 1128 | OK | 2026-12-06 09:11:00 retrouvée (3 départs proposés) |
+| baia_cobas (semaine) | baia-cobas.zip | 1341 | OK | 2026-11-30 08:05:00 retrouvée (50 départs proposés) |
+| baia_cobas (samedi) | baia-cobas.zip | 1341 | OK | 2026-12-05 08:05:00 retrouvée (50 départs proposés) |
+| baia_cobas (dimanche) | baia-cobas.zip | 1341 | OK | 2026-12-06 09:53:00 retrouvée (5 départs proposés) |
 | cars_creuse (semaine) | cars-region-creuse.zip | 167 | OK | 2026-11-30 07:57:00 retrouvée (10 départs proposés) |
 | cars_creuse (samedi) | cars-region-creuse.zip | 167 | OK | 2026-12-05 13:26:00 retrouvée (4 départs proposés) |
 | cars_creuse (dimanche) | cars-region-creuse.zip | 167 | OK | 2026-12-06 06:31:00 retrouvée (5 départs proposés) |
