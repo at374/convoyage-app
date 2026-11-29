@@ -85,7 +85,6 @@ EXTRACT = [
     {'id': 'velay-le-puy', 'network': 'Mobilité en Velay (Le Puy)', 'pattern': 'puy-en-velay', 'bounds': [44.97, 3.83, 45.09, 4.01]},
     {'id': 'rlv-riom', 'network': 'RLV Mobilités Riom', 'pattern': '\\briom\\b', 'bounds': [45.83, 3.02, 45.98, 3.24]},
     {'id': 'star-roanne', 'network': 'Star Roanne', 'pattern': '\\broanne\\b', 'bounds': [45.96, 3.78, 46.22, 4.26]},
-    {'id': 'lebus-tain-tournon', 'network': 'Le Bus Tain-Tournon', 'pattern': 'tain-tournon', 'bounds': [44.99, 4.52, 45.16, 5.07]},
     {'id': 'smtut-thiers', 'network': 'SMTUT Thiers', 'pattern': '\\bthiers\\b', 'bounds': [45.69, 3.36, 46.03, 3.74]},
     {'id': 'mobivie-vichy', 'network': 'MobiVie Vichy', 'pattern': '\\bvichy\\b', 'bounds': [46.06, 3.37, 46.17, 3.49]},
     {'id': 'le37-roussillon', 'network': 'Le 37 Péage-de-Roussillon', 'pattern': 'peage-de-roussillon', 'bounds': [45.3, 4.75, 45.47, 5.07]},
@@ -349,6 +348,10 @@ FILTERED_MIRROR = [
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [
+    # Source propre ARCHE Agglo : règles de montée/descente officielles (pas l'agrégat Oùra).
+    {'id': 'lebus-tain-tournon', 'network': 'Le Bus Tain-Tournon',
+     'dataset': 'arche-agglo-le-bus-horaires-du-reseau-de-lagglomeration-de-tain-tournon-07',
+     'url': 'https://transport.data.gouv.fr/resources/84226/download', 'bounds': [44.99, 4.52, 45.16, 5.07]},
     {'id': 'navettes-loire-forez', 'network': 'Navettes Loire Forez', 'dataset': 'navettes-de-loire-forez-agglomeration',
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/4536fa0a-b880-47ba-9f94-42a6303e584b', 'bounds': [45.48,4.04,45.62,4.27]},
     {'id': 'navettes-bourg-saint-maurice', 'network': 'Navettes Bourg-Saint-Maurice – Les Arcs', 'dataset': 'navettes-bourg-saint-maurice',
