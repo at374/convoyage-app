@@ -11,6 +11,7 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'tub-decazeville',name:'TUB Decazeville',zone:'Occitanie',match:/tub.*decazeville|transports urbains du bassin/i,sources:['https://transport.data.gouv.fr/resources/11492'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'2 lignes sur 3 annoncées ; archive, emprise et calendrier à vérifier avant activation'},
  {id:'agglobus-rodez',name:'Agglobus Rodez',zone:'Occitanie',match:/agglobus.*rodez|rodez.*agglobus/i,sources:['https://transport.data.gouv.fr/datasets/transport-du-reseau-urbain-agglobus-et-de-transports-scolaires-gtfs'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Lien officiel identifié ; archive, emprise et restrictions scolaires à vérifier avant activation'},
  {id:'mio-millau',name:'Mio Millau',zone:'Occitanie',match:/mio.*millau|millau/i,sources:['https://transport.data.gouv.fr/resources/83978'],fare:'Gratuit (0 €)',fareOk:true,recorded:[],note:'Gratuité officielle depuis septembre 2025 ; archive et emprise à valider ; horaires 2026 uniquement'},
  {id:'evidence-cahors',name:'Evidence Grand Cahors',zone:'Occitanie',match:/evidence.*cahors|grand.cahors/i,sources:['https://transport.data.gouv.fr/datasets/region/76?format=GTFS'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'GTFS recensé ; archive individuelle et trajets à valider'},
