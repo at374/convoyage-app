@@ -1165,6 +1165,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['cars_haute_vienne','Cars Régionaux 87 - Haute Vienne','cars-region-haute-vienne.zip',[45.3,0.5,46.5,2.3]],
  ['cars_dordogne','Cars Régionaux 24 - Dordogne','cars-region-dordogne.zip',[44.3,-0.1,45.9,2.0]],
  ['cars_charente','Cars Régionaux 16 - Charente','cars-region-charente.zip',[44.9,-0.6,46.4,1.2]],
+ ['cars_vienne','Cars Régionaux 86 - Vienne','cars-region-vienne.zip',[45.8,-0.4,47.3,1.6]],
  ['cars_creuse','Cars Régionaux 23 - Creuse','cars-region-creuse.zip',[45.5,1.1,46.6,2.8]],
  ['cars_correze','Cars Régionaux 19 - Corrèze','cars-region-correze.zip',[44.85,1.15,45.85,2.65]],
  ['agglobus_gueret','Agglo Bus Grand Guéret','agglobus-gueret.zip',[45.95,1.75,46.30,2.10]],
