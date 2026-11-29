@@ -11,7 +11,7 @@ fare_attributes / fare_rules quand le producteur les publie. Chaque fichier est 
 obligatoires, calendrier, références) et plafonné en taille ; un manifeste daté (SHA-256) est écrit.
 Usage : python3 scripts/build_regional_gtfs.py [--aggregate fichier.zip] [--out data/gtfs] [--offline]
 """
-import time, argparse, csv, hashlib, io, json, os, re, sys, tempfile, unicodedata, urllib.request, zipfile, datetime
+import gc, time, argparse, csv, hashlib, io, json, os, re, sys, tempfile, unicodedata, urllib.request, zipfile, datetime
 
 UA = {'User-Agent': 'ConvoyageUltra-GTFS/1.0'}
 MAX_OUT = 12 * 1024 * 1024
@@ -907,6 +907,7 @@ def main():
     if not args.offline:
         for spec in MIRROR:
             log('téléchargement (miroir) : %s' % spec['id'])
+            p = None
             try:
                 origin = current_dataset_zip(spec['dataset'], spec['url']) if spec.get('dataset') else spec['url']
                 p = download(origin, MAX_OUT)
@@ -920,8 +921,18 @@ def main():
                                                     'bytes': len(data), 'bounds': spec['bounds'], 'origin': origin, 'trips': trips}
             except BaseException as e:
                 manifest['errors'][spec['id']] = 'erreur : %s' % e
+            finally:
+                # 29/11/2026 : le fichier temporaire téléchargé (delete=False dans _download_once) n'était
+                # jamais effacé ni la mémoire explicitement libérée entre réseaux, dans une boucle qui en
+                # traite une quarantaine à la suite dans le même process — dont idfm-paris (145 Mo) et
+                # tpg-geneve (290 Mo) l'un juste après l'autre. Contributeur possible (en plus du filtrage en
+                # flux déjà fait dans extract()) aux annulations répétées du runner CI à ce stade.
+                if p and os.path.exists(p):
+                    os.remove(p)
+                gc.collect()
         for spec in FILTERED_MIRROR:
             log('miroir filtré : %s — résolution de l\'adresse…' % spec['id'])
+            p = None
             try:
                 # Certaines sources (ex. l'horaire officiel suisse) republient sous un nom de fichier daté à
                 # chaque mise à jour : 'resolve' interroge le catalogue au moment du build plutôt que de figer
@@ -945,6 +956,10 @@ def main():
                                                     'bytes': len(data), 'origin': origin, 'bounds': spec['bounds'], **info}
             except BaseException as e:
                 manifest['errors'][spec['id']] = 'erreur : %s' % e
+            finally:
+                if p and os.path.exists(p):
+                    os.remove(p)
+                gc.collect()
     with open(os.path.join(args.out, 'manifest.json'), 'w', encoding='utf-8') as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
     print(json.dumps({'networks': list(manifest['networks']), 'errors': manifest['errors']}, ensure_ascii=False))
