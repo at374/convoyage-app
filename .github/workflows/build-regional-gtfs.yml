@@ -36,6 +36,10 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Un passage mis en file d'attente repart de la dernière version de sa branche : sinon il écrase
+          # le calendrier publié par le passage précédent et la publication échoue en conflit (29/11/2026).
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
