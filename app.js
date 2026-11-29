@@ -506,6 +506,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
   // Cherche tout de suite (sans attendre la liste) les points GPS des deux bouts d'UNE mission ; renvoie vrai si un nouveau point a été trouvé.
   const transportPointRequests = new Map();
+  const villesDejaSignalees = new Set();   // V250 : un seul signalement par ville non localisée, par session (évite de spammer le serveur à chaque rendu)
   async function pointsMission(m, onPoint) {
     let n = 0;
     await Promise.all(['origin', 'destination'].map(async cote => {
@@ -543,6 +544,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         }
         const rv = await transportPointRequests.get(cleV);
         if (rv && rv.trouve) { G.POINTS[cleV] = rv.point; gpsMem.pts[cleV] = rv.point; n++; ecrireLocal('cp_gps', gpsMem); if (onPoint) onPoint(cote); }
+        // V250 (demande de Laurent : « c'est pas au convoyeur de le signaler ») : le service a répondu, mais sans
+        // trouver cette commune (nom inhabituel, orthographe de la plateforme...) → signalé tout seul, pour un
+        // ajout à la liste de secours statique lors d'un prochain passage, sans que le convoyeur n'ait à le faire.
+        // (Une panne réseau/service — capturée plus bas — n'est PAS une « ville introuvable » : on ne la signale pas.)
+        else if (rv && api?.connecte && !villesDejaSignalees.has(cleV)) { villesDejaSignalees.add(cleV); api.signalerVilleNonLocalisee(nomVille, dep); }
       } catch (_) { /* Une commune non géocodable ne doit pas bloquer l'autre bout. */ }
     }));
     return n > 0;
