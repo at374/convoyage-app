@@ -11,6 +11,9 @@
 const STORE='cp_diag_transports_v1',VALID_DAYS=30;
 // match : motif reconnu dans le nom d'opérateur/réseau des étapes renvoyées par les moteurs.
 const NETWORKS=[
+ {id:'lisatis-lavaur',name:'LISATIS Lavaur',zone:'Occitanie',match:/lisatis/i,sources:['https://transport.data.gouv.fr/datasets/reseau-de-transport-urbain-lisatis'],fare:'Gratuit (0 €)',fareOk:true,recorded:[],note:'Source recensée au PAN ; archive et trajets à valider avant activation'},
+ {id:'lislenbus',name:'Lislenbus Lisle-sur-Tarn',zone:'Occitanie',match:/lislenbus/i,sources:['https://transport.data.gouv.fr/datasets/departement/81?format=GTFS'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Source recensée au PAN ; archive et trajets à valider avant activation'},
+ {id:'saint-sulpice-tarn',name:'Saint-Sulpice-la-Pointe',zone:'Occitanie',match:/saint.sulpice.la.pointe/i,sources:['https://transport.data.gouv.fr/datasets/departement/81?format=GTFS'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Source recensée au PAN ; archive et trajets à valider avant activation'},
  {id:'max-mende',name:'MAX Mende Mobilités',zone:'Occitanie',match:/max.*mende|mende.*mobilit/i,sources:['https://transport.data.gouv.fr/resources/8487'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Collecteur et moteur existants ; GTFS valide au 28/08/2027 selon le PAN ; trajets et tarifs à vérifier'},
  {id:'navette-gaillac',name:'La Navette Gaillac',zone:'Occitanie',match:/navette.*Gaillac/i,sources:['https://transport.data.gouv.fr/resources/82583'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'113 erreurs de validation ; archive et horaires à vérifier avant activation'},
  {id:'navette-graulhet',name:'La Navette Graulhet',zone:'Occitanie',match:/navette.*Graulhet/i,sources:['https://transport.data.gouv.fr/resources/82584'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'39 erreurs de validation ; archive et horaires à vérifier avant activation'},
