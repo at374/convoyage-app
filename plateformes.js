@@ -90,7 +90,10 @@ const ecrireServeur = async v => { const uid = idUtilisateur(); if (!uid) throw 
     if (cur.indexOf('Otoqi') >= 0 || cur.indexOf('PopValet') >= 0) h += '<p class="doux">Pop Valet et Otoqi : ouvrez leur application et connectez-vous-y. Convoyage Ultra les lit ensuite depuis le téléphone, une fois la lecture autorisée avec la roue ⚙ (en haut à droite) de l\'application Android.</p>';
     if (!(window.CPNatif && window.CPNatif.ouvrirConnexion)) h += '<p class="doux">La lecture des plateformes se fait uniquement dans l\'application Android (roue ⚙ en haut à droite).</p>';
     if (cur.indexOf('Hiflow') >= 0) h += blocAutoLecture('Hiflow', '10 min');
-    // V323 : lecture automatique DriiveMe retirée — le site détecte et bloque le robot (Cloud Run), impossible à contourner.
+    // V325 : lecture automatique DriiveMe rétablie — le robot Cloud Run réutilise désormais sa session
+    // (cookies) au lieu de se reconnecter à chaque passage, et observe une pause progressive si le site
+    // le bloque, ce qui règle la détection qui avait motivé le retrait en V323.
+    if (cur.indexOf('DriiveMe') >= 0) h += blocAutoLecture('DriiveMe', '5 min');
     return h;
   }
 
@@ -181,8 +184,8 @@ const ecrireServeur = async v => { const uid = idUtilisateur(); if (!uid) throw 
     c.innerHTML = '<h2>Mes plateformes</h2><p class="doux">Coche celles que tu utilises : l\'appli ne lit et n\'affiche que celles-là.</p>' + lignes(cur) + '<button class="cpPlatBtn" id="cpPlatSave">Enregistrer mes plateformes</button><div class="cpPlatMsg" id="cpPlatMsg2"></div><div class="cpPlatMsg" id="cpPlatDiag"></div>' + connexions(cur);
     ec.insertBefore(c, ec.firstChild); majDiag();
     c.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-conn]'); if (b) ouvrirConnexion(b.getAttribute('data-conn')); });
-    // V323 : seul Hiflow a encore un robot de lecture automatique fonctionnel.
-    for (const plat of ['Hiflow']) {
+    // V325 : DriiveMe de nouveau disponible en lecture automatique (voir note dans connexions()).
+    for (const plat of ['Hiflow', 'DriiveMe']) {
       const p = plat.replace(/[^a-zA-Z]/g, '');
       const msgEl = () => c.querySelector('#cpAuto' + p + 'Msg');
       const ba = c.querySelector('[data-auto-on="' + plat + '"]'); if (ba) ba.onclick = () => activerAuto(msgEl(), c, plat);
