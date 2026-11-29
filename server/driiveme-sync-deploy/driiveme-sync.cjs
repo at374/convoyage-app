@@ -82,6 +82,24 @@ async function lireCurseur(url, key, userId) {
 async function ecrireCurseur(url, key, userId, position) {
   await supabaseUpsert(url, key, 'plateforme_curseurs', [{ user_id: userId, platform: PLATFORM, position, updated_at: new Date().toISOString() }], 'user_id,platform');
 }
+// ---------- Session persistante (table plateforme_sessions, 29/11/2026) ----------
+// Avant ce commit, runSync() se reconnectait TOUJOURS depuis zéro (navigateur neuf + formulaire de connexion
+// rempli) à CHAQUE appel — soit jusqu'à ~280 connexions/jour (Cloud Scheduler toutes les ~5 min, 24h/24). Ce
+// rythme de reconnexion a fini par faire bloquer le compte par l'anti-robot de DriiveMe (Cloudflare, HTTP 429
+// « trop de lectures », constaté le 29/11/2026). On garde maintenant les cookies de connexion (Playwright
+// storageState) d'un appel à l'autre, et on ne se reconnecte que quand cette session restaurée s'avère
+// vraiment expirée — au lieu de le faire systématiquement.
+async function lireSession(url, key, userId) {
+  const r = await fetch(`${url}/rest/v1/plateforme_sessions?user_id=eq.${userId}&platform=eq.${PLATFORM}&select=state`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
+  if (!r.ok) return null;
+  const rows = await r.json();
+  return (rows && rows[0] && rows[0].state) || null;
+}
+async function ecrireSession(url, key, userId, state) {
+  await supabaseUpsert(url, key, 'plateforme_sessions', [{ user_id: userId, platform: PLATFORM, state, updated_at: new Date().toISOString() }], 'user_id,platform');
+}
 async function lireCycle(url, key, userId) {
   const q = new URLSearchParams({ user_id: 'eq.' + userId, platform: 'eq.' + PLATFORM, select: 'cycle_started_at,failed' });
   const r = await fetch(url + '/rest/v1/plateforme_sync_cycles?' + q.toString(), { headers: { apikey: key, Authorization: 'Bearer ' + key } });
@@ -192,6 +210,33 @@ async function dmPages(page, cote, idVille) {
   return { missions: [...out.values()], pages, complet };
 }
 
+// Traite un lot de départements/côtés sur une page déjà connectée. Isolé de runSync() pour pouvoir le
+// rejouer une seule fois après reconnexion, quand la session restaurée (storageState) s'avère expirée.
+async function traiterLot(page, aLire, villeCache) {
+  const missionsBucket = {};
+  let statut = 'ok', detail = null, depsOk = 0, connexionPerdue = false;
+  for (const pas of aLire) {
+    try {
+      const v = await dmVille(page, pas.dep, villeCache);
+      if (!v) { statut = 'partiel'; detail = 'ville introuvable pour le département ' + pas.dep; continue; }
+      const x = await dmPages(page, pas.cote, v.id);
+      if (x.complet) depsOk++; else { statut = 'partiel'; detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.dep + ' : liste incomplète'; }
+      for (const m of x.missions) {
+        const prev = missionsBucket[m.external_id] || {};
+        missionsBucket[m.external_id] = { ...prev, ...m, platform: 'DriiveMe', first_seen_at: prev.first_seen_at || new Date().toISOString(), last_seen_at: new Date().toISOString() };
+      }
+    } catch (e) {
+      statut = e && e.connexion ? 'erreur' : 'partiel';
+      detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.dep + ' : ' + e.message;
+      console.error(`[driiveme-sync] ${detail}`);
+      if (e && e.connexion) { connexionPerdue = true; break; }
+      if (e && e.bloque) break; // Cloudflare : on arrête ce passage, le curseur reprendra plus loin au prochain appel.
+    }
+    await sleep(PAUSE_VILLE_MS);
+  }
+  return { missionsBucket, statut, detail, depsOk, connexionPerdue };
+}
+
 function listePassesNationale() {
   // Côté départ ET arrivée, pour tous les départements (geo.js) : couverture nationale complète, par rotation.
   const codes = Object.keys(CPGeo.DEPARTEMENTS).sort();
@@ -219,37 +264,40 @@ async function runSync() {
   // Ne jamais chevaucher la fin du tour : le dernier lot peut être plus petit (ex. 2 sur 4).
   const aLire = passes.slice(cur0, Math.min(cur0 + LOT, passes.length));
 
+  const sessionStockee = await lireSession(SUPABASE_URL, SERVICE_KEY, USER_ID).catch(() => null);
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
-  const missionsBucket = {};
-  const villeCache = {};
+  let missionsBucket = {}, villeCache = {};
   let statut = 'ok', detail = null, depsOk = 0, connexion = false;
+  let context = null;
   try {
-    const page = await browser.newPage();
-    await loginDriiveMe(page, cred.email, cred.password);
-    for (const pas of aLire) {
-      try {
-        const v = await dmVille(page, pas.dep, villeCache);
-        if (!v) { statut = 'partiel'; detail = 'ville introuvable pour le département ' + pas.dep; continue; }
-        const x = await dmPages(page, pas.cote, v.id);
-        if (x.complet) depsOk++; else { statut = 'partiel'; detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.dep + ' : liste incomplète'; }
-        for (const m of x.missions) {
-          const prev = missionsBucket[m.external_id] || {};
-          missionsBucket[m.external_id] = { ...prev, ...m, platform: 'DriiveMe', first_seen_at: prev.first_seen_at || new Date().toISOString(), last_seen_at: new Date().toISOString() };
-        }
-      } catch (e) {
-        statut = e && e.connexion ? 'erreur' : 'partiel';
-        detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.dep + ' : ' + e.message;
-        console.error(`[driiveme-sync] ${detail}`);
-        if (e && e.connexion) { connexion = true; break; }
-        if (e && e.bloque) break; // Cloudflare : on arrête ce passage, le curseur reprendra plus loin au prochain appel.
-      }
-      await sleep(PAUSE_VILLE_MS);
+    // Réutilise la session de l'appel précédent si on en a une (pas de reconnexion = pas de formulaire
+    // de connexion rempli = beaucoup moins visible pour l'anti-robot) ; sinon, contexte neuf + connexion.
+    context = sessionStockee ? await browser.newContext({ storageState: sessionStockee }).catch(() => browser.newContext()) : await browser.newContext();
+    const page = await context.newPage();
+    let reconnecteCeTour = false;
+    if (!sessionStockee) { await loginDriiveMe(page, cred.email, cred.password); reconnecteCeTour = true; }
+
+    let resultat = await traiterLot(page, aLire, villeCache);
+    if (resultat.connexionPerdue && !reconnecteCeTour) {
+      // La session restaurée (cookies d'un appel précédent) est expirée : une seule reconnexion, puis on
+      // rejoue ce même lot — jamais deux reconnexions dans le même appel (pour ne pas reproduire le rythme
+      // qui a causé le blocage).
+      console.log('[driiveme-sync] session restaurée expirée, reconnexion puis nouvel essai du lot');
+      await loginDriiveMe(page, cred.email, cred.password);
+      reconnecteCeTour = true;
+      resultat = await traiterLot(page, aLire, villeCache);
     }
+    ({ missionsBucket, statut, detail, depsOk } = resultat);
+    connexion = resultat.connexionPerdue;
     console.log(`[driiveme-sync] lot ${cur0}-${(cur0 + aLire.length - 1) % passes.length} (sur ${passes.length}) : ${depsOk}/${aLire.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
   } catch (e) {
     statut = 'erreur'; detail = e.message;
     console.error(`[driiveme-sync] échec général : ${e.message}`);
   } finally {
+    // Sauve les cookies à jour même en cas d'échec partiel (une page peut avoir rafraîchi un jeton de
+    // session) ; en cas d'échec total avant toute connexion réussie, storageState() reste bénin (pas de
+    // cookies) et sera simplement remplacé par le prochain appel.
+    if (context) await context.storageState().then((state) => ecrireSession(SUPABASE_URL, SERVICE_KEY, USER_ID, state)).catch((e) => console.error(`[driiveme-sync] sauvegarde session échouée : ${e.message}`));
     await browser.close();
   }
 
