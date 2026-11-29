@@ -202,7 +202,7 @@ test('DriiveMe : la livraison ne peut pas commencer avant la prise en charge',()
 test('suivi GPS : arrivée à la livraison + marge 15 min met à jour retours et jonctions',()=>{
  const app=fs.readFileSync(require.resolve('../app.js'),'utf8');
  assert.ok(app.includes("RAYON_ARRIVEE_M = 400"));
- assert.ok(app.includes("arriveeHiflow(original)"));
+ assert.match(app, /original\.kind === 'acceptee' && original\.platform && original\.external_id != null \? arriveeGps\(key\)/);
  assert.ok(app.includes("navigator.geolocation.getCurrentPosition(pos =>"));
  assert.ok(app.includes("MARGE_ARRIVEE_MIN * 60000"));
  assert.ok(app.includes("arriveeGps(key)"));
@@ -213,11 +213,14 @@ test('suivi GPS : arrivée à la livraison + marge 15 min met à jour retours et
  assert.ok(app.includes("const startIso=first?plancher(firstStart)"));
 });
 
-test('suivi GPS : reprise au premier plan sans attente, ignore les relevés en roulant',()=>{
+test('suivi GPS : reprise au premier plan, cadence de 10 min et détection d’arrivée suspendue en roulant',()=>{
  const app=fs.readFileSync(require.resolve('../app.js'),'utf8');
  assert.ok(app.includes('suiviReprise ||'));
- assert.ok(app.includes('suiviTimer = setTimeout(suiviMaj, 10 * 60000)'));
- assert.ok(app.includes('if (!suiviRefus && !document.hidden && navigator.geolocation) suiviTimer = setTimeout(suiviMaj, 10 * 60000)'));
+ assert.ok(app.includes('SUIVI_CONVOYAGE_INTERVALLE_MS = 10 * 60000'));
+ assert.ok(app.includes('suiviReprise = true; setTimeout(() => { suiviReprise = false; }, 20000); suiviMaj();'));
+ assert.ok(app.includes('if (!suiviRefus && !document.hidden && gpsDisponible)'));
+ assert.ok(app.includes('missions.length ? (echantillonDu ? SUIVI_CONVOYAGE_INTERVALLE_MS'));
+ assert.ok(app.includes('suiviTimer = setTimeout(() => { suiviTimer = null; suiviMaj(true); }, delay)'));
  assert.ok(app.includes('{ enableHighAccuracy: false, maximumAge: 5 * 60000, timeout: 25000 }'));
  assert.ok(!app.includes('watchPosition(suiviTraiter'));
  assert.ok(app.includes("vit > 3"));
@@ -246,8 +249,8 @@ test('fluidité : recherches des jours non affichés différées, pas de redessi
  assert.ok(src.includes('host.__cpFp===fp'));
  assert.ok(app.includes('t.lazy=transportDays[t.label]!==activeDay'));
  assert.ok(app.includes('startDayLabels(day)'));
- assert.ok(app.includes('Date.now()-dernierDefilement<250'));
- assert.ok(app.includes('tasks.map(({lazy,...r})=>r)'));
+ assert.ok(app.includes('performance.now()-dernierDefilement<250'));
+ assert.ok(app.includes('allTasks.map(({lazy,...r})=>r)'));
 });
 test('classement : meilleur compromis = arrive le plus tôt, propositions triées par départ',()=>{
  const src=fs.readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
