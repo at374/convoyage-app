@@ -70,3 +70,19 @@ test('parseDetail interprète correctement un créneau réel (jour + mois en tou
 test('parseDetail renvoie null si le texte « Départ entre le » est absent (page inattendue) — jamais de créneau inventé', () => {
   assert.equal(CPDriiveMe.parseDetail('<p>Page de connexion</p>', '2026-11'), null);
 });
+
+// 30/11/2026 (Laurent : « Plus aucune adresse ne remonte de driiveme pour les nouvelles missions ») : régression
+// causée par le commit convoyage-tel 2edbcb9 (« le téléphone ne lit plus DriiveMe en parallèle du robot Cloud
+// Run ») — l'adresse précise et le véhicule n'étaient lus QUE par le téléphone (parseInfos), jamais par ce
+// service ; une fois le téléphone désactivé sur DriiveMe, plus rien n'extrayait ces informations. parseInfos
+// relit la MÊME page déjà récupérée pour le créneau (rd.texte) : aucune requête HTTP supplémentaire.
+test('parseInfos (adresse précise + véhicule) est appelée sur la même fiche détail déjà récupérée pour le créneau, sans requête supplémentaire', () => {
+  assert.equal(typeof CPDriiveMe.parseInfos, 'function');
+  assert.match(source, /const infos = CPDriiveMe\.parseInfos\(rd\.texte\);/);
+});
+
+test('adresse et véhicule lus sont fusionnés dans la mission sans écraser un champ déjà présent par un vide', () => {
+  assert.match(source, /if \(infos\.origin_address\) \{ m\.origin_address = infos\.origin_address; m\.origin = \{ \.\.\.\(m\.origin \|\| \{\}\), \.\.\.infos\.origin \}; \}/);
+  assert.match(source, /if \(infos\.destination_address\) \{ m\.destination_address = infos\.destination_address; m\.destination = \{ \.\.\.\(m\.destination \|\| \{\}\), \.\.\.infos\.destination \}; \}/);
+  assert.match(source, /if \(infos\.vehicle\) m\.vehicle = infos\.vehicle;/);
+});

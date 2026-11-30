@@ -511,6 +511,16 @@ async function runSync() {
             const base = m.dates && m.dates.pickup_start ? m.dates.pickup_start.slice(0, 7) : null;
             const creneau = CPDriiveMe.parseDetail(rd.texte, base);
             if (creneau) { Object.assign(m.dates, creneau); detailsLus++; } else detailsEchoues++;
+            // 30/11/2026 : depuis que le téléphone ne lit plus DriiveMe en parallèle (commit convoyage-tel
+            // 2edbcb9), plus rien n'extrayait l'adresse précise et le véhicule (lus jusqu'ici uniquement par
+            // le téléphone, via la même fiche détail) — adresse/véhicule manquaient sur toute mission nouvelle
+            // depuis. parseInfos lit la MÊME page déjà récupérée ci-dessus : aucune requête supplémentaire.
+            const infos = CPDriiveMe.parseInfos(rd.texte);
+            if (infos) {
+              if (infos.origin_address) { m.origin_address = infos.origin_address; m.origin = { ...(m.origin || {}), ...infos.origin }; }
+              if (infos.destination_address) { m.destination_address = infos.destination_address; m.destination = { ...(m.destination || {}), ...infos.destination }; }
+              if (infos.vehicle) m.vehicle = infos.vehicle;
+            }
           } else detailsEchoues++;
         } catch (e) {
           if (e && e.bloque) { cloudflareBloque = true; break; } // un blocage doit arrêter tout de suite, comme pour la liste.
