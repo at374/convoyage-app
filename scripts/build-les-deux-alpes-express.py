@@ -1,6 +1,7 @@
-"""Build the winter 2026–27 Les 2 Alpes lines 1 to 7 GTFS.
+"""Build the winter 2026–27 Les 2 Alpes lines 1 to 8 GTFS.
 Usage: python build-les-deux-alpes-express.py official-stop-source.zip output.zip
 Stop source: https://transport-data-gouv-fr-resource-history-prod.cellar-c2.services.clever-cloud.com/83810/83810.20260122.171349.183237.zip
+Line 8: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_LIGNE-8.pdf
 Line 7: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_LIGNE-7.pdf
 Line 6: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_LIGNE-6-NOCTURNE.pdf
 Line 5: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_LIGNE-5-NOCTURNE.pdf
@@ -193,6 +194,47 @@ def mont_de_lans_courses():
     )
 
 
+# Stop coordinates from the summer and school feeds displayed by BusMaps:
+# https://busmaps.com/en/france/public_transit-line-BRD-VENOSC-3369399635-162965850
+# https://busmaps.com/en/france/public_transit-line-Bdo03-332425496-1342731547
+VENOSC_VALLEY_STOPS = {
+    'oisans-gare': ('Le Bourg-d’Oisans – Gare routière', 45.062957, 6.025029),
+    'les-ougiers': ('Venosc – Les Ougiers', 44.994892, 6.079008),
+    'venosc-ballatin': ('Venosc – Ballatin', 44.988976, 6.115710),
+    'venosc-sellier': ('Venosc – Place du Sellier', 44.990200, 6.116982),
+    'venosc-eglise': ('Venosc – Église', 44.990276, 6.114961),
+    'venosc-ville': ('Venosc – Ville', 44.992844, 6.116157),
+    'venosc-telecabine-vallee': ('Télécabine de Venosc – gare aval', 44.987482, 6.115640),
+    'bourg-arud': ('Venosc – Bourg d’Arud', 44.987001, 6.120940),
+    'alleau': ('Venosc – L’Alleau', 44.984692, 6.121753),
+}
+
+# Pont Escoffier appears in the PDF but its boarding coordinates are unverified.
+# Keep the other published calls while leaving this stop out of routing.
+VALLEY_OUTBOUND_STOPS = tuple(VENOSC_VALLEY_STOPS) + ('venosc-telecabine-vallee',)
+VALLEY_INBOUND_STOPS = (
+    'venosc-telecabine-vallee', 'alleau', 'bourg-arud', 'venosc-ville', 'venosc-eglise',
+    'venosc-sellier', 'venosc-ballatin', 'les-ougiers', 'oisans-gare'
+)
+
+VALLEY_OUTBOUND_TIMES = (
+    '06:45 07:00 -- -- -- -- 07:06 -- -- --',
+    '08:00 08:15 -- -- -- -- 08:21 08:25 08:27 08:30',
+    '11:30 11:45 -- -- -- -- 11:51 11:55 11:57 12:00',
+    '12:30 12:40 12:45 12:47 12:49 12:51 12:52 12:56 12:58 13:00',
+    '15:00 15:15 -- -- -- -- 15:21 15:25 15:27 15:30',
+    '16:55 17:05 17:10 17:12 17:14 17:16 17:17 17:21 17:23 17:30',
+)
+VALLEY_INBOUND_TIMES = (
+    '-- 07:27 07:29 07:34 07:36 07:38 07:40 07:45 07:55',
+    '08:30 -- -- -- -- 08:36 -- 08:47 09:00',
+    '12:00 -- -- -- -- 12:06 -- 12:17 12:30',
+    '13:00 -- -- -- -- -- -- 13:17 13:30',
+    '15:30 -- -- -- -- -- -- 15:47 16:00',
+    '18:00 -- -- -- -- 18:06 -- 18:17 18:30',
+)
+
+
 def write_table(archive, name, fields, rows):
     buffer = io.StringIO(newline='')
     writer = csv.writer(buffer, lineterminator='\n')
@@ -212,6 +254,7 @@ def build(source, output):
     stops = {stop_id: (name, *coordinates[stop_id]) for stop_id, name, _ in STOPS + JANDRI_STOPS}
     stops.update({stop_id: (name, *coordinates[stop_id]) for stop_id, name in SOLEIL_STOPS})
     stops.update(MONT_DE_LANS_STOPS)
+    stops.update(VENOSC_VALLEY_STOPS)
     trips = []
     times = []
     for index, departure in enumerate(range(430, 1156, 25), start=1):
@@ -280,6 +323,21 @@ def build(source, output):
                 arrival = clock(start + offset)
                 times.append((trip_id, arrival, arrival, stop_id, sequence,
                               int(sequence == len(stop_ids)), int(sequence == 1)))
+    valley_directions = (
+        (VALLEY_OUTBOUND_STOPS, VALLEY_OUTBOUND_TIMES),
+        (VALLEY_INBOUND_STOPS, VALLEY_INBOUND_TIMES),
+    )
+    for direction, (stop_ids, timetable) in enumerate(valley_directions):
+        for course, departure_times in enumerate(timetable, start=1):
+            scheduled_stops = [(stop_id, time) for stop_id, time in zip(
+                stop_ids, departure_times.split(), strict=True
+            ) if time != '--']
+            trip_id = f'venosc-valley-{direction}-{course}'
+            trips.append(('8', 'winter', trip_id, stops[scheduled_stops[-1][0]][0], direction))
+            for sequence, (stop_id, time) in enumerate(scheduled_stops, start=1):
+                arrival = time + ':00'
+                times.append((trip_id, arrival, arrival, stop_id, sequence,
+                              int(sequence == len(scheduled_stops)), int(sequence == 1)))
     with ZipFile(output, 'w') as archive:
         write_table(archive, 'agency', 'agency_id,agency_name,agency_url,agency_timezone',
                     [('l2a', 'Navettes Les 2 Alpes', 'https://www.mairie2alpes.fr/mon-quotidien/transport-et-stationnement/navettes-gratuites/', 'Europe/Paris')])
@@ -287,7 +345,8 @@ def build(source, output):
                     [('1', 'l2a', '1', 'Les 2 Alpes Express', 3), ('2', 'l2a', '2', '1800 Jandri', 3),
                      ('3', 'l2a', '3', 'Télécabine de Venosc – 1800', 3), ('4', 'l2a', '4', 'Zone du Soleil', 3),
                      ('5', 'l2a', '5', 'Nocturne 1800', 3), ('6', 'l2a', '6', 'Nocturne Zone du Soleil', 3),
-                     ('7', 'l2a', '7', 'Les 2 Alpes – Mont-de-Lans', 3)])
+                     ('7', 'l2a', '7', 'Les 2 Alpes – Mont-de-Lans', 3),
+                     ('8', 'l2a', '8', 'Venosc – Le Bourg-d’Oisans', 3)])
         write_table(archive, 'stops', 'stop_id,stop_name,stop_lat,stop_lon',
                     [(stop_id, *values) for stop_id, values in stops.items()])
         write_table(archive, 'calendar', 'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
