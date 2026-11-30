@@ -62,6 +62,17 @@ const PLATFORM = 'DriiveMe';
 const BASE_URL = 'https://www.driiveme.com';
 const LOGIN_URL = BASE_URL + '/fr-FR/connexion.html';
 const PAUSE_VILLE_MS = 7000, PAUSE_PAGE_MS = 3000, MAX_PAGES = 10, TAILLE_PAGE = CPDriiveMe.TAILLE_PAGE;
+// 30/11/2026 (Laurent : « beaucoup d'heures non précisées alors qu'on a toujours un créneau entre heure et
+// heure ») : la liste (parseListe) ne donne que le jour ; seule la fiche détail de chaque mission
+// (parseDetail) donne le créneau horaire exact. La visiter pour TOUTES les missions à CHAQUE lecture
+// multiplierait le trafic vers DriiveMe par le nombre de missions vues par lot — le genre de volume qui a
+// déjà causé un blocage Cloudflare. Choix validé avec Laurent : on ne la visite qu'une seule fois, pour les
+// missions jamais encore vues (absentes de Supabase), et on ne la retente jamais après (succès ou échec) —
+// le créneau jour est conservé si la lecture échoue. DETAIL_MAX_PAR_APPEL plafonne le nombre de fiches
+// détail visitées en plus par appel (une rafale inhabituelle de nouvelles missions ne doit pas, à elle
+// seule, démultiplier le trafic d'un coup) ; les missions non traitées cette fois faute de place gardent
+// leur créneau jour tant qu'une place ne se libère pas.
+const PAUSE_DETAIL_MS = 4000, DETAIL_MAX_PAR_APPEL = 20;
 // 30/11/2026 (Laurent : région de résidence relue plus souvent que le reste de la France, choisie dans les
 // Réglages de l'app — cf. lireRegionPrioritaire ci-dessous) : en plus de la rotation nationale normale
 // (listePassesNationale, un tour complet ~8h), on relit en boucle les départements d'UNE région prioritaire
@@ -238,6 +249,10 @@ async function dmFetch(page, chemin, opts) {
   }, { chemin, post, body: post ? String((opts && opts.body) || '') : '' });
   if (!res.ok) throw new Error('page DriiveMe injoignable (' + res.erreur + ')');
   return res;
+}
+// Fiche détail d'une mission (page complète, pas un fragment) : mêmes codes d'erreur que les autres lectures.
+async function dmDetail(page, url) {
+  return dmFetch(page, url, {});
 }
 async function dmVille(page, codeDep, cache) {
   if (cache[codeDep]) return cache[codeDep];
@@ -471,6 +486,38 @@ async function runSync() {
       if (resultatRegion.connexionPerdue) connexion = true;
       if (resultatRegion.statut !== 'ok' && statut === 'ok') statut = 'partiel';
       console.log(`[driiveme-sync] lot région ${REGION_PRIORITAIRE} ${curRegion0}-${(curRegion0 + aRegion.length - 1) % passesRegion.length} (sur ${passesRegion.length}) : ${depsOkRegion}/${aRegion.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
+    }
+
+    // Créneau horaire exact (fiche détail), uniquement pour les missions jamais encore vues (cf. constantes
+    // ci-dessus) : on vérifie d'abord lesquelles, parmi celles lues ce tour-ci, sont déjà connues de Supabase.
+    const idsBucket = Object.keys(missionsBucket);
+    if (idsBucket.length && !connexion && !cloudflareBloque) {
+      let idsConnus = new Set();
+      try {
+        const rc = await fetch(`${SUPABASE_URL}/rest/v1/missions?user_id=eq.${USER_ID}&platform=eq.DriiveMe&kind=eq.disponible&external_id=in.(${idsBucket.map(encodeURIComponent).join(',')})&select=external_id`, {
+          headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
+        });
+        if (rc.ok) { const lignes = await rc.json(); idsConnus = new Set(lignes.map((x) => x.external_id)); }
+      } catch (e) { console.error(`[driiveme-sync] vérification des missions déjà connues échouée (créneau jour conservé pour ce tour) : ${e.message}`); }
+      const idsNouveaux = idsBucket.filter((id) => !idsConnus.has(id)).slice(0, DETAIL_MAX_PAR_APPEL);
+      let detailsLus = 0, detailsEchoues = 0;
+      for (const id of idsNouveaux) {
+        const m = missionsBucket[id]; if (!m || !m.detail_url) continue;
+        try {
+          const rd = await dmDetail(page, m.detail_url);
+          if (rd.statut === 403 || rd.statut === 429) { const e = new Error('DriiveMe refuse la lecture de la fiche détail (HTTP ' + rd.statut + ')'); e.bloque = true; throw e; }
+          if (rd.statut >= 200 && rd.statut < 300) {
+            const base = m.dates && m.dates.pickup_start ? m.dates.pickup_start.slice(0, 7) : null;
+            const creneau = CPDriiveMe.parseDetail(rd.texte, base);
+            if (creneau) { Object.assign(m.dates, creneau); detailsLus++; } else detailsEchoues++;
+          } else detailsEchoues++;
+        } catch (e) {
+          if (e && e.bloque) { cloudflareBloque = true; break; } // un blocage doit arrêter tout de suite, comme pour la liste.
+          detailsEchoues++;
+        }
+        await sleepAvecGigue(PAUSE_DETAIL_MS);
+      }
+      if (detailsLus || detailsEchoues) console.log(`[driiveme-sync] fiches détail (créneau horaire exact) : ${detailsLus}/${idsNouveaux.length} nouvelle(s) mission(s) lue(s), ${detailsEchoues} échec(s) (créneau jour conservé)`);
     }
   } catch (e) {
     statut = 'erreur'; detail = e.message;
