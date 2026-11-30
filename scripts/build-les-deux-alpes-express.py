@@ -1,6 +1,7 @@
-"""Build the winter 2026–27 Les 2 Alpes lines 1 to 5 GTFS.
+"""Build the winter 2026–27 Les 2 Alpes lines 1 to 6 GTFS.
 Usage: python build-les-deux-alpes-express.py official-stop-source.zip output.zip
 Stop source: https://transport-data-gouv-fr-resource-history-prod.cellar-c2.services.clever-cloud.com/83810/83810.20260122.171349.183237.zip
+Line 6: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_LIGNE-6-NOCTURNE.pdf
 Line 5: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_LIGNE-5-NOCTURNE.pdf
 Line 4: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-4.pdf
 Line 3: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-3.pdf
@@ -144,6 +145,29 @@ NOCTURNE_1800_STOPS = (
 NOCTURNE_1800_OFFSETS = (0, 1, 2, 4, 6, 7, 12, 14, 15, 16, 17, 18, 21, 22, 23, 24, 25, 30)
 
 
+NOCTURNE_SOLEIL_STOPS = [stop_id for stop_id, _ in SOLEIL_STOPS]
+NOCTURNE_SOLEIL_WITH_VENOSC = NOCTURNE_SOLEIL_STOPS[:5] + ['61103'] + NOCTURNE_SOLEIL_STOPS[5:]
+NOCTURNE_SOLEIL_OFFSETS = (0, 1, 2, 3, 4, 9, 10, 11, 18, 19, 20, 21, 22, 26)
+NOCTURNE_SOLEIL_VENOSC_OFFSETS = NOCTURNE_SOLEIL_OFFSETS[:5] + (7,) + NOCTURNE_SOLEIL_OFFSETS[5:]
+
+
+def nocturne_soleil_courses():
+    yield ('winter', '19:20 19:46 20:12 20:38', NOCTURNE_SOLEIL_WITH_VENOSC, NOCTURNE_SOLEIL_VENOSC_OFFSETS)
+    late_departures = '21:04 21:30 21:56 22:22'
+    yield ('usual_nocturne', late_departures, NOCTURNE_SOLEIL_STOPS, NOCTURNE_SOLEIL_OFFSETS)
+    yield ('venosc_thursday', late_departures, NOCTURNE_SOLEIL_WITH_VENOSC, NOCTURNE_SOLEIL_VENOSC_OFFSETS)
+    yield ('winter', '22:48 23:08', NOCTURNE_SOLEIL_STOPS, (0, 1, 2, 3, 4, 8, 9, 10, 12, 13, 14, 15, 16, 20))
+
+
+def calendar_exceptions():
+    yield from school_service_dates()
+    first_thursday = date(2026, 12, 24)
+    last_thursday = date(2027, 3, 11)
+    for offset in range(0, (last_thursday - first_thursday).days + 1, 7):
+        day = (first_thursday + timedelta(days=offset)).strftime('%Y%m%d')
+        yield ('usual_nocturne', day, 2)
+
+
 def write_table(archive, name, fields, rows):
     buffer = io.StringIO(newline='')
     writer = csv.writer(buffer, lineterminator='\n')
@@ -210,19 +234,31 @@ def build(source, output):
             arrival = clock(start + offset)
             times.append((trip_id, arrival, arrival, stop_id, sequence,
                           int(sequence == len(NOCTURNE_1800_STOPS)), int(sequence == 1)))
+    for service, departures, stop_ids, offsets in nocturne_soleil_courses():
+        for departure in departures.split():
+            hour, minute = map(int, departure.split(':'))
+            start = hour * 60 + minute
+            trip_id = 'nocturne-soleil-' + departure.replace(':', '') + '-' + service
+            trips.append(('6', service, trip_id, 'Prince des Écrins', 0))
+            for sequence, (stop_id, offset) in enumerate(zip(stop_ids, offsets, strict=True), start=1):
+                arrival = clock(start + offset)
+                times.append((trip_id, arrival, arrival, stop_id, sequence,
+                              int(sequence == len(stop_ids)), int(sequence == 1)))
     with ZipFile(output, 'w') as archive:
         write_table(archive, 'agency', 'agency_id,agency_name,agency_url,agency_timezone',
                     [('l2a', 'Navettes Les 2 Alpes', 'https://www.mairie2alpes.fr/mon-quotidien/transport-et-stationnement/navettes-gratuites/', 'Europe/Paris')])
         write_table(archive, 'routes', 'route_id,agency_id,route_short_name,route_long_name,route_type',
                     [('1', 'l2a', '1', 'Les 2 Alpes Express', 3), ('2', 'l2a', '2', '1800 Jandri', 3),
                      ('3', 'l2a', '3', 'Télécabine de Venosc – 1800', 3), ('4', 'l2a', '4', 'Zone du Soleil', 3),
-                     ('5', 'l2a', '5', 'Nocturne 1800', 3)])
+                     ('5', 'l2a', '5', 'Nocturne 1800', 3), ('6', 'l2a', '6', 'Nocturne Zone du Soleil', 3)])
         write_table(archive, 'stops', 'stop_id,stop_name,stop_lat,stop_lon',
                     [(stop_id, *values) for stop_id, values in stops.items()])
         write_table(archive, 'calendar', 'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
                     [('winter', 1, 1, 1, 1, 1, 1, 1, '20261128', '20270502'),
-                     ('peak', 1, 1, 1, 1, 1, 1, 1, '20261219', '20270502')])
-        write_table(archive, 'calendar_dates', 'service_id,date,exception_type', school_service_dates())
+                     ('peak', 1, 1, 1, 1, 1, 1, 1, '20261219', '20270502'),
+                     ('usual_nocturne', 1, 1, 1, 1, 1, 1, 1, '20261128', '20270502'),
+                     ('venosc_thursday', 0, 0, 0, 1, 0, 0, 0, '20261224', '20270311')])
+        write_table(archive, 'calendar_dates', 'service_id,date,exception_type', calendar_exceptions())
         write_table(archive, 'trips', 'route_id,service_id,trip_id,trip_headsign,direction_id', trips)
         write_table(archive, 'stop_times', 'trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type', times)
 

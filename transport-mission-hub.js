@@ -1360,7 +1360,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['velay', "Mobilité en Velay (Le Puy)", 'velay-le-puy.zip', [44.97,3.83,45.09,4.01]],
  ['rlv', "RLV Mobilités Riom", 'rlv-riom.zip', [45.83,3.02,45.98,3.24]],
  ['star_roanne', "Star Roanne", 'star-roanne.zip', [45.96,3.78,46.22,4.26]],
- ['les_deux_alpes_express','Les 2 Alpes · lignes 1 à 5','les-deux-alpes-express.zip',[44.998,6.11,45.029,6.135]],
+ ['les_deux_alpes_express','Les 2 Alpes · lignes 1 à 6','les-deux-alpes-express.zip',[44.998,6.11,45.029,6.135]],
  ['lebus', "Le Bus Tain-Tournon", 'lebus-tain-tournon.zip', [44.99,4.52,45.16,5.07]],
  ['smtut', "SMTUT Thiers", 'smtut-thiers.zip', [45.69,3.36,46.03,3.74]],
  ['mobivie', "MobiVie Vichy", 'mobivie-vichy.zip', [46.06,3.37,46.17,3.49]],
