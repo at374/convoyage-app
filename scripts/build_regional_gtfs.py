@@ -114,9 +114,6 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
-    {'id': 'saint-sulpice-tarn', 'network': 'Saint-Sulpice-la-Pointe', 'url': 'https://transport.data.gouv.fr/resources/84089/download', 'bounds': [43.69, 1.59, 43.83, 1.83]},
-    {'id': 'lislenbus', 'network': 'Lislenbus (Lisle-sur-Tarn)', 'dataset': 'reseau-urbain-lislenbus-commune-de-lisle-sur-tarn', 'url': '', 'bounds': [43.75, 1.65, 44.0, 2.0]},
-    {'id': 'lisatis-lavaur', 'network': 'LISATIS (Lavaur)', 'dataset': 'reseau-de-transport-urbain-lisatis', 'url': 'https://transport.data.gouv.fr/resources/84087/download', 'bounds': [43.6, 1.65, 43.8, 1.95]},
     {'id': 'totoom-occitanie', 'network': 'TOTOOM (Occitanie)', 'dataset': 'lignes-totoom-1', 'url': 'https://transport.data.gouv.fr/resources/84275/download', 'bounds': [43.3, 3.6, 43.95, 4.4]},
     {'id': 'transpor-pays-or', 'network': 'TranspOr (Pays de l Or)', 'dataset': 'offre-transport-en-commun-du-reseau-transpor-gtfs', 'url': '', 'bounds': [43.45, 3.8, 43.8, 4.2]},
     {'id': 'capbus-agde', 'network': 'CapBus (Hérault Méditerranée)', 'dataset': 'gtfs-capbus', 'url': 'https://transport.data.gouv.fr/resources/64163/download', 'bounds': [43.2, 3.2, 43.7, 3.8]},
@@ -397,6 +394,16 @@ FILTERED_MIRROR = [
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [
+    {'id': 'lisatis-lavaur', 'network': 'LISATIS (Lavaur)', 
+     'url': 'https://zenbus.net/gtfs/static/download.zip?dataset=lavaur', 'bounds': [43.662,1.776,43.733,1.849]},
+    {'id': 'lislenbus', 'network': 'Lislenbus (Lisle-sur-Tarn)', 'dataset': 'reseau-urbain-lislenbus-commune-de-lisle-sur-tarn', 
+     'url': 'https://static.data.gouv.fr/resources/reseau-urbain-lislenbus-commune-de-lisle-sur-tarn/20260924-144426/gtfs-lisle2.zip', 'bounds': [43.819,1.77,43.883,1.843]},
+    {'id': 'saint-sulpice-tarn', 'network': 'Saint-Sulpice-la-Pointe', 
+     'url': 'https://zenbus.net/gtfs/static/download.zip?dataset=saint-sulpice-la-pointe', 'bounds': [43.737,1.641,43.798,1.723]},
+    {'id': 'navette-gaillac', 'network': 'La Navette Gaillac', 'dataset': 'reseau-urbain-la-navette-commune-de-gaillac', 
+     'url': 'https://static.data.gouv.fr/resources/reseau-urbain-la-navette-commune-de-gaillac/20260831-123430/gtfs-gaillac.zip', 'bounds': [43.863,1.851,43.94,1.938]},
+    {'id': 'navette-graulhet', 'network': 'La Navette Graulhet', 'dataset': 'reseau-urbain-la-navette-commune-de-graulhet', 
+     'url': 'https://static.data.gouv.fr/resources/reseau-urbain-la-navette-commune-de-graulhet/20260831-123536/gtfs-graulhet.zip', 'bounds': [43.735,1.941,43.792,2.042]},
     # Source propre ARCHE Agglo : règles de montée/descente officielles (pas l'agrégat Oùra).
     {'id': 'lebus-tain-tournon', 'network': 'Le Bus Tain-Tournon',
      'dataset': 'arche-agglo-le-bus-horaires-du-reseau-de-lagglomeration-de-tain-tournon-07',
