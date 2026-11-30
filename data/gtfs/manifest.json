@@ -3,6 +3,22 @@
  "generatedAt": "2026-11-30T18:52:03.538595+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+  "bourg-landry": {
+    "network": "Haute-Tarentaise · Bourg-Saint-Maurice – Landry",
+    "file": "bourg-landry.zip",
+    "bounds": [
+      45.566,
+      6.729,
+      45.621,
+      6.779
+    ],
+    "bytes": 2524,
+    "sha256": "fe72f9bf6639a866fe0ba3b9bb198b611df8aa5fdcee7c2218ef6e97e6918b7f",
+    "origin": "https://www.lesarcs.com/fr/guide-pratique-les-arcs/se-deplacer-et-se-stationner/navettes-bourg-saint-maurice",
+    "trips": 12,
+    "routes": 1,
+    "stops": 12
+  },
   "peisey-nordic-express": {
     "network": "Peisey-Vallandry · Nordic Express",
     "file": "peisey-nordic-express.zip",
