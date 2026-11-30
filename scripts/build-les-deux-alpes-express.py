@@ -1,0 +1,74 @@
+"""Build the winter 2026–27 Les 2 Alpes Express GTFS.
+Usage: python build-les2alpes.py official-stop-source.zip output.zip
+Stop source: https://transport-data-gouv-fr-resource-history-prod.cellar-c2.services.clever-cloud.com/83810/83810.20260122.171349.183237.zip
+Timetable: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-1.pdf
+"""
+import csv
+import io
+import sys
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+# Stop IDs follow the former official line 1, including platforms by direction.
+STOPS = [
+    ('60203', 'Parking de la Passerelle', 0),
+    ('112100', 'Les Glaciers', 1),
+    ('60301', 'Maison Médicale', 2),
+    ('61703', "Mur d’Escalade", 3),
+    ('60400', 'Palais des Sports', 4),
+    ('168503', 'Diamant', 6),
+    ('60603', 'Les Bleuets', 7),
+    ('61103', 'Télécabine de Venosc', 10),
+    ('61203', 'Télémixte du Diable', 12),
+    ('61303', 'Les Vikings', 13),
+    ('61403', 'Côte Brune', 14),
+    ('60500', 'Maison du Tourisme – Jandri', 17),
+    ('60401', 'Palais des Sports', 18),
+    ('61703', "Mur d’Escalade", 19),
+    ('60301', 'Maison Médicale', 20),
+    ('112101', 'Les Glaciers', 21),
+    ('60203', 'Parking de la Passerelle', 22),
+]
+
+
+def write_table(archive, name, fields, rows):
+    buffer = io.StringIO(newline='')
+    writer = csv.writer(buffer, lineterminator='\n')
+    writer.writerow(fields.split(','))
+    writer.writerows(rows)
+    archive.writestr(ZipInfo(name + '.txt'), buffer.getvalue(), ZIP_DEFLATED)
+
+
+def clock(minutes):
+    return f'{minutes // 60:02d}:{minutes % 60:02d}:00'
+
+
+def build(source, output):
+    with ZipFile(source) as archive:
+        records = csv.DictReader(io.StringIO(archive.read('stops.txt').decode('utf-8-sig')))
+        coordinates = {r['stop_id']: (r['stop_lat'], r['stop_lon']) for r in records}
+    stops = {stop_id: (name, *coordinates[stop_id]) for stop_id, name, _ in STOPS}
+    trips = []
+    times = []
+    for index, departure in enumerate(range(430, 1156, 25), start=1):
+        trip_id = f'express-{index:02d}'
+        trips.append(('1', 'winter', trip_id, 'Parking de la Passerelle (boucle)', 0))
+        for sequence, (stop_id, _, offset) in enumerate(STOPS, start=1):
+            # The last circuit arrives three minutes later at the terminal.
+            terminal = sequence == len(STOPS)
+            arrival = clock(departure + offset + (3 if terminal and departure == 1155 else 0))
+            times.append((trip_id, arrival, arrival, stop_id, sequence, int(terminal), int(sequence == 1)))
+    with ZipFile(output, 'w') as archive:
+        write_table(archive, 'agency', 'agency_id,agency_name,agency_url,agency_timezone',
+                    [('l2a', 'Navettes Les 2 Alpes', 'https://www.mairie2alpes.fr/mon-quotidien/transport-et-stationnement/navettes-gratuites/', 'Europe/Paris')])
+        write_table(archive, 'routes', 'route_id,agency_id,route_short_name,route_long_name,route_type',
+                    [('1', 'l2a', '1', 'Les 2 Alpes Express', 3)])
+        write_table(archive, 'stops', 'stop_id,stop_name,stop_lat,stop_lon',
+                    [(stop_id, *values) for stop_id, values in stops.items()])
+        write_table(archive, 'calendar', 'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
+                    [('winter', 1, 1, 1, 1, 1, 1, 1, '20261128', '20270502')])
+        write_table(archive, 'trips', 'route_id,service_id,trip_id,trip_headsign,direction_id', trips)
+        write_table(archive, 'stop_times', 'trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type', times)
+
+
+if __name__ == '__main__':
+    build(*sys.argv[1:])
