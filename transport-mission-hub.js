@@ -1953,7 +1953,7 @@ function makeProviders(r,opts={}){
       }
       const feed=localFeed=await promise;
       _feedInfo={archiveBytes:feed.archiveBytes,expandedBytes:feed.expandedBytes,trips:feed.files?.trips?.length??null,stopTimes:feed.files?.stop_times?.length??null};
-      rows=attachGTFSFares(feed,r.CPGTFSIndex.nearbyDirectTrips(feed.files,feed.index,date,pt(task.from),pt(task.to),radiusMeters),r.CPGTFSFares);
+      rows=attachGTFSFares(feed,r.CPGTFSIndex.nearbyDirectTrips(feed.files,feed.index,date,pt(task.from),pt(task.to),radiusMeters,{clockSeconds:String(clock).split(':').reduce((n,v)=>n*60+Number(v),0)*(String(clock).split(':').length===2?60:1),arriveBy:!!w.arriveBy}),r.CPGTFSFares);
      }
      // 21/11/2026 : diagnostic temporaire (bug Y51 « 0 proposition reçue » en direct, non reproduit en simulation) —
      // capture la taille réelle du flux et le nombre de candidats bruts pour voir où ça diverge sur le téléphone.
