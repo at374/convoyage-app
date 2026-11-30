@@ -1,11 +1,13 @@
-"""Build the winter 2026–27 Les 2 Alpes lines 1 to 3 GTFS.
+"""Build the winter 2026–27 Les 2 Alpes lines 1 to 4 GTFS.
 Usage: python build-les-deux-alpes-express.py official-stop-source.zip output.zip
 Stop source: https://transport-data-gouv-fr-resource-history-prod.cellar-c2.services.clever-cloud.com/83810/83810.20260122.171349.183237.zip
+Line 4: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-4.pdf
 Line 3: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-3.pdf
 Line 2: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-2.pdf
 Line 1: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-1.pdf
 """
 import csv
+from datetime import date, timedelta
 import io
 import sys
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -88,6 +90,51 @@ def venosc_courses():
     yield ('winter', '14:10', VENOSC_STOPS[:21], VENOSC_TO_JANDRI)
 
 
+SOLEIL_STOPS = [
+    ('60803', 'Prince des Écrins'),
+    ('60703', 'Alpheratz'),
+    ('60903', 'Pléiades'),
+    ('61003', 'Zone du Soleil'),
+    ('60603', 'Les Bleuets'),
+    ('61203', 'Télémixte du Diable'),
+    ('61303', 'Les Vikings'),
+    ('61403', 'Côte Brune'),
+    ('60500', 'Maison du Tourisme – Jandri'),
+    ('175303', 'Terres de Venosc'),
+    ('60603', 'Les Bleuets'),
+    ('62203', 'Le Belvédère'),
+    ('60703', 'Alpheratz'),
+    ('60803', 'Prince des Écrins'),
+]
+
+SOLEIL_OFFSETS = (0, 1, 2, 3, 4, 8, 9, 10, 17, 18, 19, 20, 21, 25)
+
+
+def soleil_courses():
+    yield ('winter', '07:00', 5, (0, 1, 2, 7, 8, 9, 10, 11, 15))
+    yield ('peak', '07:10', 5, (0, 1, 2, 7, 8, 9, 10, 11, 15))
+    yield ('winter', (
+        '07:15 07:40 08:05 08:15 08:30 08:40 08:55 09:05 09:20 09:30 09:45 10:10 '
+        '10:35 11:00 11:10 11:25 11:35 11:50 12:00 12:15 12:25 12:40 12:50 13:05 '
+        '13:15 13:30 13:40 13:55 14:20 14:45 15:10 15:35 15:45 16:00 16:10 16:25 '
+        '16:35 16:50 17:00 17:15 17:25 17:40 17:50 18:05 18:30 18:55'
+    ), 0, SOLEIL_OFFSETS)
+    yield ('peak', '07:25 07:50 09:55 10:20 10:45 14:05 14:30 14:55 15:20 18:15 18:40 19:05',
+           0, SOLEIL_OFFSETS)
+    yield ('school', '08:10 08:35 09:00 09:25 09:50 10:15 15:40 16:05 16:30 16:55 17:20 17:45',
+           0, SOLEIL_OFFSETS)
+
+
+def school_service_dates():
+    # The timetable does not name a zone. Use Grenoble's official zone A dates:
+    # https://www1.ac-grenoble.fr/media/39033/download
+    for first_monday in (date(2026, 12, 21), date(2027, 2, 15)):
+        for offset in range(14):
+            day = first_monday + timedelta(days=offset)
+            if day.weekday() < 5:
+                yield ('school', day.strftime('%Y%m%d'), 1)
+
+
 def write_table(archive, name, fields, rows):
     buffer = io.StringIO(newline='')
     writer = csv.writer(buffer, lineterminator='\n')
@@ -105,6 +152,7 @@ def build(source, output):
         records = csv.DictReader(io.StringIO(archive.read('stops.txt').decode('utf-8-sig')))
         coordinates = {r['stop_id']: (r['stop_lat'], r['stop_lon']) for r in records}
     stops = {stop_id: (name, *coordinates[stop_id]) for stop_id, name, _ in STOPS + JANDRI_STOPS}
+    stops.update({stop_id: (name, *coordinates[stop_id]) for stop_id, name in SOLEIL_STOPS})
     trips = []
     times = []
     for index, departure in enumerate(range(430, 1156, 25), start=1):
@@ -134,17 +182,28 @@ def build(source, output):
             for sequence, (stop_id, offset) in enumerate(zip(stop_ids, offsets, strict=True), start=1):
                 arrival = clock(start + offset)
                 times.append((trip_id, arrival, arrival, stop_id, sequence, int(sequence == len(stop_ids)), int(sequence == 1)))
+    for service, departures, first_stop, offsets in soleil_courses():
+        stop_ids = [stop_id for stop_id, _ in SOLEIL_STOPS[first_stop:]]
+        for departure in departures.split():
+            hour, minute = map(int, departure.split(':'))
+            start = hour * 60 + minute
+            trip_id = 'soleil-' + departure.replace(':', '')
+            trips.append(('4', service, trip_id, 'Prince des Écrins', 0))
+            for sequence, (stop_id, offset) in enumerate(zip(stop_ids, offsets, strict=True), start=1):
+                arrival = clock(start + offset)
+                times.append((trip_id, arrival, arrival, stop_id, sequence, int(sequence == len(stop_ids)), int(sequence == 1)))
     with ZipFile(output, 'w') as archive:
         write_table(archive, 'agency', 'agency_id,agency_name,agency_url,agency_timezone',
                     [('l2a', 'Navettes Les 2 Alpes', 'https://www.mairie2alpes.fr/mon-quotidien/transport-et-stationnement/navettes-gratuites/', 'Europe/Paris')])
         write_table(archive, 'routes', 'route_id,agency_id,route_short_name,route_long_name,route_type',
                     [('1', 'l2a', '1', 'Les 2 Alpes Express', 3), ('2', 'l2a', '2', '1800 Jandri', 3),
-                     ('3', 'l2a', '3', 'Télécabine de Venosc – 1800', 3)])
+                     ('3', 'l2a', '3', 'Télécabine de Venosc – 1800', 3), ('4', 'l2a', '4', 'Zone du Soleil', 3)])
         write_table(archive, 'stops', 'stop_id,stop_name,stop_lat,stop_lon',
                     [(stop_id, *values) for stop_id, values in stops.items()])
         write_table(archive, 'calendar', 'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
                     [('winter', 1, 1, 1, 1, 1, 1, 1, '20261128', '20270502'),
                      ('peak', 1, 1, 1, 1, 1, 1, 1, '20261219', '20270502')])
+        write_table(archive, 'calendar_dates', 'service_id,date,exception_type', school_service_dates())
         write_table(archive, 'trips', 'route_id,service_id,trip_id,trip_headsign,direction_id', trips)
         write_table(archive, 'stop_times', 'trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type', times)
 
