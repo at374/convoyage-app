@@ -165,10 +165,11 @@ self.onmessage=async({data})=>{
    try{candidates=CPGTFSFlexCourses.nearby(feed,date,from,to,radius||3000);}catch(_){/* Keep scheduled results. */}
   }
   // Frequency windows are separate from fixed departures and reservation candidates.
-  const frequencyCandidates=CPGTFSIndex.nearbyIntervalFrequencyTrips(feed.files,feed.index,date,from,to,radius||3000)
+  let frequencyCandidates=[];
+  try{frequencyCandidates=(CPGTFSIndex.nearbyIntervalFrequencyTrips?.(feed.files,feed.index,date,from,to,radius||3000)||[])
    .filter(x=>arriveBy?x.departureWindowStartSeconds+x.rideSeconds<=sec(clock):x.departureWindowEndSeconds>sec(clock))
    .sort((a,b)=>(a.accessDistanceMeters+a.egressDistanceMeters)-(b.accessDistanceMeters+b.egressDistanceMeters))
-   .slice(0,30);
+   .slice(0,30);}catch(_){/* Keep scheduled and flex results even with an older cached index. */}
   self.postMessage({id,rows,candidates,frequencyCandidates});
  }catch(e){self.postMessage({id,error:String(e&&e.message||e)});}
 };
