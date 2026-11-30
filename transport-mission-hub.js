@@ -1970,11 +1970,11 @@ function makeProviders(r,opts={}){
      // clé par le label de la mission (label|réseau), et launch() vide l'entrée au DÉBUT de chaque nouvelle
      // recherche pour ce label (voir plus bas) — seules les variantes de la recherche en cours s'accumulent.
      if(typeof opts.onFrequencyCandidates==='function'){
-      const sec=t=>{const a=String(t||'').split(':').map(Number);return a.length===3&&a.every(Number.isFinite)?a[0]*3600+a[1]*60+a[2]:NaN;};
+      const sec=t=>{const a=String(t||'').split(':').map(Number);return (a.length===2||a.length===3)&&a.every(Number.isFinite)?a[0]*3600+a[1]*60+(a[2]||0):NaN;};
       const windows=(frequencyCandidates??(localFeed?r.CPGTFSIndex.nearbyIntervalFrequencyTrips?.(localFeed.files,localFeed.index,date,pt(task.from),pt(task.to),radiusMeters):[])??[])
        .filter(x=>w.arriveBy?x.departureWindowStartSeconds+x.rideSeconds<=sec(clock):x.departureWindowEndSeconds>sec(clock))
        .sort((a,b)=>(a.accessDistanceMeters+a.egressDistanceMeters)-(b.accessDistanceMeters+b.egressDistanceMeters)).slice(0,30);
-      if(windows.length)opts.onFrequencyCandidates(windows.map(x=>({...x,network:name,networkUrls:urls,serviceConfirmed:false})),task);
+      if(windows.length){try{opts.onFrequencyCandidates(windows.map(x=>({...x,network:name,networkUrls:urls,serviceConfirmed:false})),task);}catch(e){r.console?.warn?.('GTFS frequency display callback failed',e);}}
      }
      const dbgKey=task.label+'|'+name+' GTFS';
      try{const map=r.__cpGtfsDebug||(r.__cpGtfsDebug=new Map());const prev=map.get(dbgKey);
