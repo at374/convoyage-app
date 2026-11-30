@@ -26,3 +26,8 @@ assert.equal(nearby[0].from,'A');
 assert.equal(nearby[0].to,'B');
 assert.equal(nearby[0].walkingRouteConfirmed,false);
 assert.equal(g.nearbyIntervalFrequencyTrips(files,index,'2026-12-05',{lat:45,lon:6},{lat:45.01,lon:6},100).length,0);
+
+// Bounded generation preserves the original cadence and inclusive upper bound.
+assert.deepEqual([...g.exactFrequencyTrips(index,'T',{minStartSeconds:32701,maxStartSeconds:33600})].map(x=>x.instanceStartSeconds),[33000,33600]);
+assert.equal([...g.exactFrequencyTrips(index,'T',{minStartSeconds:34200})].length,0);
+assert.equal([...g.exactFrequencyTrips(index,'T',{maxStartSeconds:32399})].length,0);
