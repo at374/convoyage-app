@@ -4699,6 +4699,24 @@ function tadFor(task){
    bookingUrl:'https://tad.trans-landes.fr/',phone:'05 58 56 80 86',status:'À réserver — prise en charge non confirmée',
    note:'Selon le calendrier de la fiche du 7 septembre 2026 au 11 juin 2027. Réserver avant 17 h 30 la veille, ou le samedi avant midi pour un trajet le lundi. Correspondances avec les cars régionaux 415 et 511 à la gare routière. Confirmer l’arrêt et le départ auprès de Trans-Landes.'});
  }
+ // Circuits Lakéo publiés à compter du 6 juillet 2026.
+ const lakeoCircuits=[
+  [1,/\b(?:biscarrosse|parentis[- ]en[- ]born|gastes|sainte[- ]eulalie[- ]en[- ]born)\b/i,/\bmimizan\b/i,'Lundi vers Mimizan'],
+  [2,/\b(?:lue|ychoux)\b/i,/\bsanguinet\b/i,'Mardi vers Sanguinet'],
+  [3,/\b(?:sanguinet|biscarrosse)\b/i,/\bparentis[- ]en[- ]born\b/i,'Mercredi vers Parentis-en-Born'],
+  [3,/\bsanguinet\b/i,/\bbiscarrosse\b/i,'Mercredi vers Biscarrosse'],
+  [4,/\b(?:sainte[- ]eulalie[- ]en[- ]born|gastes|lue|ychoux)\b/i,/\bparentis[- ]en[- ]born\b/i,'Jeudi vers Parentis-en-Born'],
+  [4,/\b(?:parentis[- ]en[- ]born|ychoux|lue)\b/i,/\bmimizan\b/i,'Jeudi vers Mimizan'],
+  [5,/\b(?:lue|sainte[- ]eulalie[- ]en[- ]born|gastes|parentis[- ]en[- ]born)\b/i,/\bbiscarrosse\b/i,'Vendredi vers Biscarrosse']
+ ];
+ for(const [serviceDay,origin,destination,service] of lakeoCircuits){
+  if((!day||day>='2026-07-06'&&weekday===serviceDay)&&
+     ((origin.test(scheduleLabel(a))&&destination.test(scheduleLabel(b)))||(origin.test(scheduleLabel(b))&&destination.test(scheduleLabel(a))))){
+   base.push({name:'Lakéo TAD · '+service,url:'https://www.ccgrandslacs.fr/vivre-ici/mobilite/transport-a-la-demande/',
+    bookingUrl:'https://tad.trans-landes.fr/',phone:'05 58 56 87 54',status:'À réserver — prise en charge non confirmée',
+    note:'Hors jours fériés. Tarif publié : 2,50 € le trajet, 4,50 € aller-retour. Réserver avant 17 h la veille. Faire confirmer l’arrêt et le créneau, transmis par SMS après réservation.'});
+  }
+ }
  for(const line of ['360','380'])base.push(...proximitiReferences(task||{},line));
  const remiU=remiUVacationReference(task||{});
  if(remiU)base.push(remiU);
