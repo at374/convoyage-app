@@ -4564,6 +4564,35 @@ function tadFor(task){
     ((valAzun.test(a)&&argeles.test(b))||(valAzun.test(b)&&argeles.test(a)))){
   base.push({"name":"PTi’Bus Val d’Azun · Arrens-Marsous ↔ Argelès-Gazost","url":"https://ccpvg.fr/app/uploads/1/2026/08/Flyer-TAD-Arrens-Argeles-Lourdes-sept-dec-2026.pdf","phone":"0 805 608 100","status":"À réserver — prise en charge non confirmée","note":"Fiche valable jusqu’au 31 décembre 2026. Service du lundi au vendredi hors jours fériés. Appeler de 8 h à 16 h au plus tard la veille, ou le vendredi pour le lundi. Tarif indiqué : 2 € le trajet. Correspondance liO 965 à Argelès-Gazost."});
  }
+
+ // S72: only the courses explicitly marked "sur réservation" in the winter timetable.
+ if(day>='2026-12-12'&&day<='2027-04-17'){
+  const weekday=new Date(day+'T12:00:00Z').getUTCDay();
+  const stops=[
+   {name:'Landry – Gare SNCF',pattern:/\blandry\b/i,lat:45.5739785,lon:6.7337776},
+   {name:'Montchavin – Poste de Police',pattern:/\bmontchavin\b/i,lat:45.5602489,lon:6.7339975},
+   {name:'Les Coches – Office de tourisme',pattern:/\bles coches\b/i,lat:45.5551580,lon:6.7268179}
+  ];
+  const match=(endpoint,label)=>{
+   const point=pt(endpoint);
+   if(point)return stops.findIndex(stop=>meters(point,stop)<=400);
+   const matches=stops.filter(stop=>stop.pattern.test(label));
+   return matches.length===1?stops.indexOf(matches[0]):-1;
+  };
+  const from=match(task?.from,a),to=match(task?.to,b);
+  if(weekday&&from>=0&&to>=0&&from!==to){
+   const uphill=from<to;
+   const hours=weekday===6
+    ?(uphill?[['17:20','17:40','17:50']]:[['18:20','18:00','17:50']])
+    :(uphill?[['13:45','14:05','14:15']]:[['10:00','09:40','09:30'],['16:00','15:40','15:30']]);
+   base.push({name:'Cars Région Savoie · S72',url:'https://www.altibus.com/wp-content/uploads/S72-Landry-Montchavin-Les-Coches.pdf',
+    bookingUrl:'https://www.altibus.com/les-fiches-horaires/',status:'À réserver — prise en charge non confirmée',
+    note:'Réserver auprès d’Altibus et vérifier la disponibilité et le tarif. L’heure d’arrivée est indicative.',
+    timetableDirection:stops[from].name+' → '+stops[to].name,
+    timetableLabel:'Heure de départ → heure d’arrivée indicative',
+    timetable:hours.map(row=>row[from]+'–'+row[to])});
+  }
+ }
  // Lignes du marché publiées par la Communauté de communes Pyrénées Vallées des Gaves.
  if(!day||new Date(day+'T12:00:00Z').getUTCDay()===2){
   const marketLines=[
