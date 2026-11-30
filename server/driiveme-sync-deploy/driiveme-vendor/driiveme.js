@@ -23,7 +23,7 @@
   };
   // HTML du fragment → { missions: [...], cartes: n }. Une carte illisible est comptée mais ignorée (jamais de mission inventée).
   function parseListe(html) {
-    const parts = String(html || '').split(/<div class="block-trajet\b/).slice(1), missions = []; let locations = 0, indisponibles = 0;
+    const parts = String(html || '').split(/<div class="block-trajet\b/).slice(1), missions = []; let locations = 0, indisponibles = 0, echantillonDatesVides = null;
     for (const c of parts) {
       const id = (/-details-(\d{4,12})\.html/.exec(c) || [])[1]; const d = bloc(c, 'departure'), a = bloc(c, 'arrival');
       if (!id || !d || !a) {
@@ -41,6 +41,13 @@
       const duree = (/Dur[ée]e du trajet[\s\S]*?class="value">([^<]+)</.exec(c) || [])[1];
       const fin = /Fin de l(?:'|&#0?39;|&#x27;)offre le<br\s*\/?>\s*(\d{2}\/\d{2}\/\d{4})\s+(\d{2}):(\d{2})/.exec(c);
       const du = val('filterDateBeginAvailabilityValue'), au = val('filterDateEndAvailabilityValue');
+      // 30/11/2026 (Laurent : « on ne les voit pas sur l'application » — en fait elles s'affichent mais sans
+      // date, « Date à préciser » : constaté en base, les dates de la LISTE étaient vides sur 100% des
+      // missions lues depuis la reconnexion de ce matin, contre ~5% en temps normal avant le blocage, alors
+      // que la fiche détail d'une mission, elle, affiche bien ses dates — cf. capture de Laurent). Sonde
+      // temporaire : capture le HTML brut de la première carte sans date rencontrée, pour diagnostiquer sans
+      // qu'il ait besoin de faire quoi que ce soit — à retirer une fois la cause trouvée.
+      if (!du && !au && !echantillonDatesVides) echantillonDatesVides = c.slice(0, 900);
       const client = propre((/propos[ée]e par ([^<]+)</.exec(c) || [])[1] || '');
       missions.push({
         external_id: id, ids: { driiveme: id }, from: d.ville, to: a.ville, from_department: dep(d.cp), to_department: dep(a.cp),
@@ -52,7 +59,7 @@
         client, detail_url: href ? HOTE + href : '', status_raw: 'available'
       });
     }
-    return { missions, cartes: parts.length, locations, indisponibles };
+    return { missions, cartes: parts.length, locations, indisponibles, echantillonDatesVides };
   }
   // Réponse de « /fr-FR/search/cities » (JSON) → villes [{ id, nom, cp, dep }].
   function villes(json) {
