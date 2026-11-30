@@ -15,7 +15,9 @@ on:
       - 'tools/carte-transports/**'
       - '.github/workflows/carte-transports.yml'
   workflow_run:
-    workflows: ['Build regional GTFS (Oùra extracts + official mirrors)', 'Construire les extraits GTFS des opérateurs nationaux', 'Build SIBRA daily GTFS data', 'Audit regional GTFS Oura']
+    # 30/11/2026 : « + » est un caractère de motif ; sans la forme échappée, la fin de la construction régionale ne
+    # relançait jamais la carte.
+    workflows: ['Build regional GTFS (Oùra extracts + official mirrors)', 'Build regional GTFS (Oùra extracts \+ official mirrors)', 'Construire les extraits GTFS des opérateurs nationaux', 'Build SIBRA daily GTFS data', 'Audit regional GTFS Oura']
     types: [completed]
   schedule:
     - cron: '17 */6 * * *'
