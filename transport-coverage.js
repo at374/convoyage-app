@@ -105,7 +105,7 @@ const NETWORKS=[
  // Confirmé le 13/11/2026 : grille zonale officielle complète sur carsisere.auvergnerhonealpes.fr/en/titres-et-tarifs/75/les-tarifs-/14
  // (Titre 1 trajet, standard : 1 zone 4,10 € … 6 zones 12,10 €). Toujours non appliqué : aucune donnée de zone
  // par arrêt disponible dans le pipeline pour déterminer combien de zones un trajet donné traverse.
- {id:'cars-38',name:'Cars Région Isère',zone:'AURA',match:/is[èe]re/i,sources:['Extrait GTFS de l’agrégat Oùra (tâche serveur hebdomadaire)'],fare:'Zonal confirmé (4,10 € à 12,10 €, zones par arrêt toujours indisponibles)',fareOk:false,recorded:['Extrait officiel Oùra du 13/11/2026 : 502 lignes, 2 163 courses lun. 16/11 ; recherche Grenoble → Voiron OK (17 trajets)'],note:'Via TripGo (non vérifié)'},
+ {id:'cars-38',name:'Cars Région Isère',zone:'AURA',match:/is[èe]re/i,sources:['Extrait GTFS de l’agrégat Oùra (tâche serveur hebdomadaire)'],fare:'Zonal confirmé (4,10 € à 12,10 €, zones par arrêt toujours indisponibles)',fareOk:false,recorded:['Extrait officiel Oùra du 13/11/2026 : 502 lignes, 2 163 courses lun. 16/11 ; recherche Grenoble → Voiron OK (17 trajets)'],note:'Couverture partielle via GTFS officiel Oùra ; autres lignes à vérifier'},
  // Confirmé le 13/11/2026 : PAS un tarif réseau unique comme l'Ain. Plusieurs fiches officielles datées
  // (altibus.com / cars-region-savoie.fr) montrent des tarifs différents par ligne touristique/TAD :
  // S80 3,00 € l'aller (+18 ans), S66/S32/S33/S40/S41 12,50 €/8,90 € (+26/-26 ans), S70 8,50 €/6,10 €. Pas de
