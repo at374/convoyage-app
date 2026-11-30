@@ -66,13 +66,15 @@ function scheduledTrips(files,index,date){
  const services=servicesForDate(files,date);
  const results=[];
  for(const [tripId,trip] of index.tripById){
-  if(!services.has(trip.service_id)||index.frequencyByTrip?.has(tripId))continue;
-  const times=index.timesByTrip.get(tripId)||[];
+  if(!services.has(trip.service_id))continue;
+  const instances=index.frequencyByTrip?.has(tripId)?exactFrequencyTrips(index,tripId):[{times:index.timesByTrip.get(tripId)||[]}];
+  for(const instance of instances){
+  const times=instance.times;
   if(times.length<2)continue;
   const route=index.routeById.get(trip.route_id);
   if(!route)continue;
   results.push({
-   tripId,serviceId:trip.service_id,routeId:trip.route_id,
+   tripId,frequencyInstanceStartSeconds:instance.instanceStartSeconds??null,serviceId:trip.service_id,routeId:trip.route_id,
    line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),
    stops:times.map(t=>({
     stopId:t.stop_id,stopName:index.stopById.get(t.stop_id)?.stop_name||'',
@@ -80,6 +82,7 @@ function scheduledTrips(files,index,date){
    })),
    serviceScheduled:true,serviceConfirmed:false
   });
+  }
  }
  return results;
 }
