@@ -4717,6 +4717,28 @@ function tadFor(task){
     note:'Hors jours fériés. Tarif publié : 2,50 € le trajet, 4,50 € aller-retour. Réserver avant 17 h la veille. Faire confirmer l’arrêt et le créneau, transmis par SMS après réservation.'});
   }
  }
+ // Le samedi, Digo alterne selon le numéro de semaine ISO.
+ if(!day||[2,3,4,5,6].includes(weekday)){
+  const origins=[
+   [1,/\b(?:lit et mixe|mixe|saint girons|vielle saint girons|vielle|leon|saint michel escalus|castets)\b/,[3,5],1,'Mercredi, vendredi et samedi en semaine impaire.'],
+   [2,/\b(?:saint julien en born|uza|levignacq|linxe|taller|castets)\b/,[2,4],0,'Mardi, jeudi et samedi en semaine paire.']
+  ];
+  const first=scheduleLabel(a),second=scheduleLabel(b),destination=/\b(?:saint paul les dax|dax)\b/;
+  let parity=null;
+  if(weekday===6){
+   const thursday=new Date(Date.parse(day+'T12:00:00Z')-2*86400000);
+   const january=Date.UTC(thursday.getUTCFullYear(),0,1);
+   parity=Math.ceil((thursday.getTime()-january)/604800000)%2;
+  }
+  for(const [line,origin,days,saturday,service] of origins){
+   if((!day||days.includes(weekday)||parity===saturday)&&
+      ((origin.test(first)&&destination.test(second))||(origin.test(second)&&destination.test(first)))){
+    base.push({name:'Digo · TAD '+line,url:'https://digo-cln.fr/transport-a-la-demande-cote-landes-nature/',bookingUrl:'https://tad.trans-landes.fr/',
+     phone:'05 58 56 87 52',status:'À réserver — prise en charge non confirmée',
+     note:service+' Hors jours fériés. Destinations : Grand Mail, gare SNCF et hôpital de Dax. Réserver la veille jusqu’à 16 h. Tarif publié : 1 € l’aller ou 2 € aller-retour, en espèces. Confirmer l’arrêt et le créneau.'});
+   }
+  }
+ }
  for(const line of ['360','380'])base.push(...proximitiReferences(task||{},line));
  const remiU=remiUVacationReference(task||{});
  if(remiU)base.push(remiU);
