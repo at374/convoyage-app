@@ -3,6 +3,22 @@
  "generatedAt": "2026-11-30T18:52:03.538595+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+  "arc-chantel": {
+    "network": "Les Arcs · Arc 1800 – Chantel",
+    "file": "arc-chantel.zip",
+    "bounds": [
+      45.57,
+      6.777,
+      45.581,
+      6.793
+    ],
+    "bytes": 4143,
+    "sha256": "d69047131f7ddff9d7988e2ce7a3afab3a939c896a8132d422f20dd01c0592ca",
+    "origin": "https://www.lesarcs.com/fr/guide-pratique-les-arcs/se-deplacer-et-se-stationner/navettes-arc-1800",
+    "trips": 90,
+    "routes": 1,
+    "stops": 9
+  },
   "arc-courbaton": {
     "network": "Les Arcs · Arc 1600 – Courbaton",
     "file": "arc-courbaton.zip",
