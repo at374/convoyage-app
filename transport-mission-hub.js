@@ -1366,6 +1366,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['rlv', "RLV Mobilités Riom", 'rlv-riom.zip', [45.83,3.02,45.98,3.24]],
  ['star_roanne', "Star Roanne", 'star-roanne.zip', [45.96,3.78,46.22,4.26]],
  ['plagne_montalbert','La Plagne · Aime Gare – Montalbert','plagne-montalbert.zip',[45.515,6.619,45.562,6.658]],
+ ['peisey_nordic_express','Peisey-Vallandry · Nordic Express','peisey-nordic-express.zip',[45.546,6.753,45.584,6.79]],
  ['savoie_s71','Cars Région Savoie · S71 Aime–La Plagne','savoie-s71.zip',[45.498,6.641,45.562,6.715]],
  ['savoie_s72','Cars Région Savoie · S72 Landry–Les Coches','savoie-s72.zip',[45.548,6.719,45.581,6.742]],
  ['plagne_altitude','La Plagne · navettes d’altitude','plagne-altitude.zip',[45.499,6.657,45.568,6.743]],
