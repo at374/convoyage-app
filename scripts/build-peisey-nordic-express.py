@@ -1,4 +1,4 @@
-"""Peisey-Vallandry Nordic Express, winter 2026–27.
+"""Peisey-Vallandry circuits C and D, winter 2026–27.
 Timetable: https://www.peisey-vallandry.com/brochures-plans.html
 Coordinates: OpenStreetMap contributors (boarding platforms).
 """
@@ -16,6 +16,8 @@ STOPS = [
     # Tourist office guide: large parking area with shuttle stop at Pont Baudin.
     # https://www.peisey-vallandry.com/medias/documents/flipbook/18/
     ('pont-baudin', 'Site nordique – Pont Baudin (parking)', 45.529056, 6.783639),
+    ('vanoise', 'Plan-Peisey – Hôtel La Vanoise', 45.5499218, 6.7647428),
+    ('chalets', 'Vallandry – Les Chalets de Bellecôte', 45.5596283, 6.7654125),
 ]
 COURSES = [
     (('charvet', 'villards', 'vallandry-sud', 'pont-baudin'), (
@@ -29,6 +31,43 @@ COURSES = [
 ]
 
 
+# Circuit D winter sheet. A dash denotes an unserved stop.
+INTERSTATIONS = [
+    (('vanoise', 'vallandry-nord', 'chalets', 'villards'), (
+        '- 08:05 08:10 08:15', '08:35 08:45 08:50 08:55', '09:15 09:25 09:30 -',
+        '09:45 09:55 10:00 10:05', '10:25 10:35 10:40 -', '10:55 11:05 11:10 -',
+        '11:25 11:35 11:40 11:45', '12:05 12:15 12:20 -', '12:35 12:45 12:50 12:55',
+        '13:15 13:25 13:30 -', '13:45 13:55 14:00 -', '14:15 14:25 14:30 14:35',
+        '14:55 15:05 15:10 -', '15:25 15:35 15:40 15:45', '16:05 16:15 16:20 -',
+        '16:35 16:45 16:50 16:55', '17:15 17:25 17:30 17:35', '17:55 18:05 18:10 -',
+        '18:25 18:35 18:40 18:45', '19:05 19:15 19:20 -', '19:35 19:45 19:50 19:55',
+        '20:15 20:25 20:30 20:35', '22:00 22:10 22:15 22:20', '22:40 22:50 22:55 -',
+        '23:10 23:20 23:25 23:30', '23:50 23:56 - -',
+    )),
+    (('villards', 'chalets', 'vallandry-sud', 'vanoise'), (
+        '08:15 08:20 08:25 08:35', '08:55 09:00 09:05 09:15', '- 09:30 09:35 09:45',
+        '10:05 10:10 10:15 10:25', '- 10:40 10:45 10:55', '- 11:10 11:15 11:25',
+        '11:45 11:50 11:55 12:05', '- 12:20 12:25 12:35', '12:55 13:00 13:05 13:15',
+        '- 13:30 13:35 13:45', '- 14:00 14:05 14:15', '14:35 14:40 14:45 14:55',
+        '- 15:10 15:15 14:55', '15:45 15:50 15:55 16:05', '- 16:20 16:25 16:35',
+        '16:55 17:00 17:05 17:15', '17:35 17:40 17:45 17:55', '- 18:10 18:15 18:25',
+        '18:45 18:50 18:55 19:05', '- 19:20 19:25 19:35', '19:55 20:00 20:05 20:15',
+        '20:35 21:45 21:50 22:00', '22:20 22:25 22:30 22:40', '- 22:55 23:00 23:10',
+        '23:30 23:35 23:40 23:50',
+    )),
+]
+
+
+def interstations_calls():
+    for direction, (stops, departures) in enumerate(INTERSTATIONS):
+        for number, timetable in enumerate(departures, start=1):
+            calls = [(stop, time) for stop, time in zip(stops, timetable.split(), strict=True) if time != '-']
+            # The operator's 15:10 row lists a 14:55 arrival; keep only its valid calls.
+            if calls[-1][1] < calls[-2][1]:
+                calls.pop()
+            yield direction, number, calls
+
+
 def build(output):
     trips, times = [], []
     for direction, (stops, departures) in enumerate(COURSES):
@@ -39,11 +78,18 @@ def build(output):
             for sequence, (stop, time) in enumerate(zip(stops, timetable.split(), strict=True), start=1):
                 clock = time + ':00'
                 times.append((trip_id, clock, clock, stop, sequence, int(sequence == len(stops)), int(sequence == 1)))
+    stop_names = {stop_id: name for stop_id, name, _, _ in STOPS}
+    for direction, number, calls in interstations_calls():
+        trip_id = f'd-{direction}-{number}'
+        trips.append(('D', 'winter', trip_id, stop_names[calls[-1][0]], direction))
+        for sequence, (stop, time) in enumerate(calls, start=1):
+            clock = time + ':00'
+            times.append((trip_id, clock, clock, stop, sequence, int(sequence == len(calls)), int(sequence == 1)))
     with ZipFile(output, 'w') as archive:
         write_table(archive, 'agency', 'agency_id,agency_name,agency_url,agency_timezone',
                     [('peisey', 'Navettes Peisey-Vallandry', 'https://www.peisey-vallandry.com/navettes-bus.html', 'Europe/Paris')])
         write_table(archive, 'routes', 'route_id,agency_id,route_short_name,route_long_name,route_type',
-                    [('C', 'peisey', 'C', 'Nordic Express', 3)])
+                    [('C', 'peisey', 'C', 'Nordic Express', 3), ('D', 'peisey', 'D', 'Inter-stations', 3)])
         write_table(archive, 'stops', 'stop_id,stop_name,stop_lat,stop_lon', STOPS)
         write_table(archive, 'calendar',
                     'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',

@@ -12,12 +12,12 @@
       45.584,
       6.794
     ],
-    "bytes": 1686,
-    "sha256": "4a4f537d85b6a334132c369a3405cc88cd7e24762d8763bb7370f59192a4b249",
+    "bytes": 3121,
+    "sha256": "e484acc9cddbb92c0805654a1f3eab095be27a75dc6ea3430011316b53f2589f",
     "origin": "https://www.peisey-vallandry.com/brochures-plans.html",
-    "trips": 11,
-    "routes": 1,
-    "stops": 5
+    "trips": 62,
+    "routes": 2,
+    "stops": 7
   },
   "jybus-rumilly": {
    "network": "J'y bus Rumilly",
