@@ -3,6 +3,86 @@
  "generatedAt": "2026-11-29T21:58:49.735022+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+    "lisatis-lavaur": {
+      "network": "LISATIS (Lavaur)",
+      "file": "lisatis-lavaur.zip",
+      "sha256": "9b48b198a13f8288776102e857187138b63267244171457f79ba785cf83c34d9",
+      "bytes": 62310,
+      "bounds": [
+        43.662,
+        1.776,
+        43.733,
+        1.849
+      ],
+      "origin": "https://zenbus.net/gtfs/static/download.zip?dataset=lavaur",
+      "trips": 88,
+      "routes": 3,
+      "stops": 84
+    },
+    "lislenbus": {
+      "network": "Lislenbus (Lisle-sur-Tarn)",
+      "file": "lislenbus.zip",
+      "sha256": "c91e99b2320cf1d63a122cf5496e1093c19f81b920abf67dfc92af267fbee97e",
+      "bytes": 15620,
+      "bounds": [
+        43.819,
+        1.77,
+        43.883,
+        1.843
+      ],
+      "origin": "https://static.data.gouv.fr/resources/reseau-urbain-lislenbus-commune-de-lisle-sur-tarn/20260924-144426/gtfs-lisle2.zip",
+      "trips": 21,
+      "routes": 2,
+      "stops": 70
+    },
+    "saint-sulpice-tarn": {
+      "network": "Saint-Sulpice-la-Pointe",
+      "file": "saint-sulpice-tarn.zip",
+      "sha256": "4dae2c50d03a346e399fe57ca3beb9e5926ca21ab5202e18adf8d85d12388947",
+      "bytes": 32652,
+      "bounds": [
+        43.737,
+        1.641,
+        43.798,
+        1.723
+      ],
+      "origin": "https://zenbus.net/gtfs/static/download.zip?dataset=saint-sulpice-la-pointe",
+      "trips": 70,
+      "routes": 2,
+      "stops": 73
+    },
+    "navette-gaillac": {
+      "network": "La Navette Gaillac",
+      "file": "navette-gaillac.zip",
+      "sha256": "72977f2d06e474036aff66680423a708af65745ca5e10c6204ea17c02a01a22b",
+      "bytes": 25927,
+      "bounds": [
+        43.863,
+        1.851,
+        43.94,
+        1.938
+      ],
+      "origin": "https://static.data.gouv.fr/resources/reseau-urbain-la-navette-commune-de-gaillac/20260831-123430/gtfs-gaillac.zip",
+      "trips": 113,
+      "routes": 6,
+      "stops": 147
+    },
+    "navette-graulhet": {
+      "network": "La Navette Graulhet",
+      "file": "navette-graulhet.zip",
+      "sha256": "5a1c03a71008e940a5cca0b06e9cbf5a3bad21ed368791bae7d6c6a574ef5756",
+      "bytes": 18757,
+      "bounds": [
+        43.735,
+        1.941,
+        43.792,
+        2.042
+      ],
+      "origin": "https://static.data.gouv.fr/resources/reseau-urbain-la-navette-commune-de-graulhet/20260831-123536/gtfs-graulhet.zip",
+      "trips": 39,
+      "routes": 2,
+      "stops": 80
+    },
   "jybus-rumilly": {
    "network": "J'y bus Rumilly",
    "file": "jybus-rumilly.zip",
