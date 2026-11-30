@@ -57,6 +57,7 @@ const { chromium } = require('playwright');
 const CPGeo = require('./driiveme-vendor/geo.js');
 const CPDriiveMe = require('./driiveme-vendor/driiveme.js');
 const CPSync = require('./driiveme-vendor/sync-core.js');
+const { evaluerAlertesFiltrees } = require('./alertes-filtre.cjs');
 
 const PLATFORM = 'DriiveMe';
 const BASE_URL = 'https://www.driiveme.com';
@@ -626,6 +627,13 @@ const server = http.createServer(async (req, res) => {
   if (expected && req.headers['x-sync-secret'] !== expected) { res.writeHead(401, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'unauthorized' })); return; }
   try {
     const result = await runSync();
+    // 30/11/2026 : évaluation des alertes "nouvelle mission" selon les filtres de Laurent (toutes plateformes,
+    // puisqu'elle ne lit/écrit que Supabase) — indépendante de la synchro DriiveMe elle-même : une erreur ici
+    // (ou un blocage Cloudflare DriiveMe) ne doit jamais empêcher cette réponse de refléter la synchro DriiveMe.
+    try {
+      const SUPABASE_URL = env('SUPABASE_URL'), SERVICE_KEY = env('SUPABASE_SERVICE_ROLE_KEY'), USER_ID = env('DRIIVEME_USER_ID');
+      result.alertes_filtrees = await evaluerAlertesFiltrees(SUPABASE_URL, SERVICE_KEY, USER_ID);
+    } catch (e) { console.error(`[driiveme-sync] évaluation des alertes filtrées échouée : ${e.message}`); }
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(result));
   } catch (e) {

@@ -51,6 +51,13 @@
     ['Villeurbanne', '69', 45.767, 4.880], ['Vénissieux', '69', 45.697, 4.886], ['Saint-Priest', '69', 45.696, 4.944], ['Chaponost', '69', 45.710, 4.742], ['Villefranche-sur-Saône', '69', 45.990, 4.718],
     ['Colombier-Saugnieu', '69', 45.726, 5.108], ['Blyes', '01', 45.845, 5.249], ['Oyonnax', '01', 46.257, 5.655], ['Vienne', '38', 45.525, 4.874], ['Bourgoin-Jallieu', '38', 45.586, 5.274], ['Voiron', '38', 45.364, 5.589],
     ['Annemasse', '74', 46.193, 6.234], ['Thonon-les-Bains', '74', 46.371, 6.479], ['Albertville', '73', 45.676, 6.392], ['Aix-les-Bains', '73', 45.689, 5.915], ['Roanne', '42', 46.036, 4.068],
+    // 29/11/2026 (Laurent : "ca ne fait pas 6 kms à vol d'oiseau" pour Cluses/Publier) : Cluses et Publier (74)
+    // étaient absentes de cette liste de secours. Quand le géocodage précis (service IGN, à l'adresse) échoue ou
+    // n'a pas encore été tenté, coordonnees() retombe alors sur le CHEF-LIEU DU DÉPARTEMENT (Annecy pour la 74) —
+    // or Annecy est tout près du domicile de l'utilisateur (Epagny Metz-Tessy), d'où un "≈6 km" totalement faux
+    // pour une mission qui part en réalité de Cluses, à ~39 km. Ajout des deux communes (point ville, précision
+    // correcte par rapport au repli département, mais toujours moins précis qu'une vraie adresse géocodée).
+    ['Cluses', '74', 46.061, 6.576], ['Publier', '74', 46.384, 6.500],
     ['Vichy', '03', 46.128, 3.426], ['Montluçon', '03', 46.340, 2.603], ['Montélimar', '26', 44.558, 4.751], ['Romans-sur-Isère', '26', 45.043, 5.051],
     ['Chalon-sur-Saône', '71', 46.781, 4.854], ['Beaune', '21', 47.025, 4.840], ['Dole', '39', 47.092, 5.490], ['Pontarlier', '25', 46.904, 6.354], ['Montbéliard', '25', 47.510, 6.798], ['Sochaux', '25', 47.509, 6.829], ['Sens', '89', 48.197, 3.283],
     ['Brest', '29', 48.390, -4.486], ['Morlaix', '29', 48.578, -3.828], ['Lorient', '56', 47.748, -3.370], ['Saint-Malo', '35', 48.649, -2.026], ['Vitré', '35', 48.124, -1.209],
@@ -73,15 +80,81 @@
     ['Orange', '84', 44.138, 4.807], ['Carpentras', '84', 44.055, 5.048], ['Cavaillon', '84', 43.837, 5.038],
     ['Cannes', '06', 43.552, 7.017], ['Antibes', '06', 43.580, 7.125], ['Grasse', '06', 43.659, 6.922], ['Menton', '06', 43.775, 7.497], ['Fréjus', '83', 43.433, 6.737], ['Hyères', '83', 43.120, 6.130]
   ];
+  // V245 (demande de Laurent) : villes des pays limitrophes, pour les missions transfrontalières — la base géographique
+  // ci-dessus et la recherche d'adresse (api-adresse.data.gouv.fr) sont France uniquement, donc une mission vers ces
+  // villes n'avait aucun point GPS fiable (filtre « rayon / distance max » et trajets faux ou sans résultat). dep = ''
+  // (pas de département français) ; [nom, dep, lat, lng].
+  const VF = [
+    // Suisse
+    ['Genève', '', 46.204, 6.143], ['Lausanne', '', 46.520, 6.633], ['Nyon', '', 46.383, 6.240], ['Montreux', '', 46.430, 6.911],
+    ['Fribourg', '', 46.806, 7.161], ['Bâle', '', 47.559, 7.588], ['Bienne', '', 47.136, 7.247], ['Neuchâtel', '', 46.990, 6.931],
+    ['Lugano', '', 46.004, 8.952], ['Vevey', '', 46.461, 6.842], ['Sion', '', 46.233, 7.360],
+    // Belgique
+    ['Bruxelles', '', 50.850, 4.352], ['Mons', '', 50.454, 3.952], ['Charleroi', '', 50.412, 4.444], ['Tournai', '', 50.606, 3.389],
+    ['Liège', '', 50.633, 5.567], ['Namur', '', 50.467, 4.867], ['Mouscron', '', 50.744, 3.217],
+    // Luxembourg
+    ['Luxembourg', '', 49.611, 6.132], ['Esch-sur-Alzette', '', 49.496, 5.981],
+    // Allemagne (zone frontalière)
+    ['Fribourg-en-Brisgau', '', 47.999, 7.842], ['Karlsruhe', '', 49.006, 8.404], ['Sarrebruck', '', 49.235, 6.996],
+    ['Kehl', '', 48.573, 7.811], ['Bade-Bade', '', 48.760, 8.240],
+    // Italie (zone frontalière)
+    ['Turin', '', 45.070, 7.687], ['Aoste', '', 45.737, 7.320], ['Vintimille', '', 43.791, 7.608], ['Coni', '', 44.384, 7.543], ['Suse', '', 45.137, 7.049],
+    // Espagne (zone frontalière)
+    ['Barcelone', '', 41.385, 2.174], ['Gérone', '', 41.983, 2.825], ['Saint-Sébastien', '', 43.263, -1.972], ['Figueras', '', 42.267, 2.962], ['Pampelune', '', 42.813, -1.646],
+    // Autres micro-États voisins
+    ['Andorre-la-Vieille', '', 42.506, 1.522], ['Monaco', '', 43.738, 7.425]
+  ];
   const norm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'`\-_.]/g, ' ')
     .replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').replace(/\s+/g, ' ').trim();
 
   const DEPARTEMENTS = {}; for (const [code, [nom, region, chefLieu, lat, lng]] of Object.entries(D)) DEPARTEMENTS[code] = { code, nom, region, chefLieu, lat, lng };
   const VILLES = [];
   const vu = new Set();
-  const ajouterVille = (nom, dep, lat, lng, source) => { const k = norm(nom) + '|' + dep; if (vu.has(k)) return; vu.add(k); VILLES.push({ nom, dep, lat, lng, n: norm(nom), source }); };
+  // Index nom normalisé -> entrées (pour que trouverVille() reste instantané même avec les ~35000 communes
+  // de France chargées par chargerCommunesFrance ci-dessous, au lieu d'un VILLES.filter() linéaire à chaque appel).
+  const indexVilles = new Map();
+  const ajouterVille = (nom, dep, lat, lng, source) => {
+    const k = norm(nom) + '|' + dep; if (vu.has(k)) return; vu.add(k);
+    const entree = { nom, dep, lat, lng, n: norm(nom), source };
+    VILLES.push(entree);
+    const l = indexVilles.get(entree.n); if (l) l.push(entree); else indexVilles.set(entree.n, [entree]);
+  };
   for (const d of Object.values(DEPARTEMENTS)) ajouterVille(d.chefLieu, d.code, d.lat, d.lng, 'reference');
   for (const [nom, dep, lat, lng] of V) ajouterVille(nom, dep, lat, lng, 'reference');
+  for (const [nom, dep, lat, lng] of VF) ajouterVille(nom, dep, lat, lng, 'reference_etranger');
+
+  // V246 (demande de Laurent) : TOUTES les communes des pays limitrophes à moins de 150 km de la France (Suisse, Belgique,
+  // Luxembourg, Allemagne, Italie, Espagne, Monaco, Andorre — 5817 communes, source GeoNames), pas seulement les grandes
+  // villes de VF ci-dessus. Chargé une seule fois au démarrage (fichier séparé : trop volumineux pour être inline ici).
+  let villesFrontalieresChargees = false;
+  async function chargerVillesFrontalieres(fetchFn) {
+    if (villesFrontalieresChargees) return 0;
+    const r = await fetchFn('villes-frontalieres.json');
+    if (!r || !r.ok) throw new Error('villes-frontalieres.json');
+    const j = await r.json();
+    if (!Array.isArray(j)) throw new Error('villes-frontalieres.json invalide');
+    for (const [nom, pays, lat, lng] of j) ajouterVille(nom, '', lat, lng, 'frontaliere_' + pays);
+    villesFrontalieresChargees = true;
+    return j.length;
+  }
+
+  // 29/11/2026 (Laurent : "oui on intègre les 35000 entrées") : le centre GPS officiel de TOUTE commune de
+  // France (geo.api.gouv.fr, via scripts/build_communes_france.py + CI), chargé une seule fois au démarrage.
+  // Remplace le besoin d'un géocodage réseau ville par ville, et la petite liste V ci-dessus à la main, pour
+  // la résolution de communes françaises ORDINAIRES — la liste V garde son utilité pour les cas spéciaux
+  // (ex. secteur France-Genève) qui doivent primer sur ce jeu de données en vrac (ajouterVille ignore un
+  // doublon : les entrées V/D déjà chargées plus haut restent donc prioritaires).
+  let communesFranceChargees = false;
+  async function chargerCommunesFrance(fetchFn) {
+    if (communesFranceChargees) return 0;
+    const r = await fetchFn('data/communes-france.json');
+    if (!r || !r.ok) throw new Error('communes-france.json');
+    const j = await r.json();
+    if (!Array.isArray(j) || j.length < 30000) throw new Error('communes-france.json invalide ou tronqué');
+    for (const [, nom, dep, lat, lng] of j) ajouterVille(nom, dep, lat, lng, 'commune_france');
+    communesFranceChargees = true;
+    return j.length;
+  }
 
   // Code département à partir de « 69 », « FR-69 », « 2a », « 974 » ou d'un code postal.
   function codeDepartement(v) {
@@ -101,7 +174,7 @@
 
   function trouverVille(nom, dep) {
     const n = norm(nom); if (!n) return null;
-    const l = VILLES.filter(v => v.n === n);
+    const l = indexVilles.get(n) || [];
     return (dep && l.find(v => v.dep === dep)) || (l.length === 1 || !dep ? l[0] : null) || null;
   }
 
@@ -114,27 +187,188 @@
   // Coordonnées : GPS fourni par la plateforme > ville connue > chef-lieu du département. précision indiquée.
   // V138 : points GPS d'adresses cherchés via le service officiel d'adresses (api-adresse.data.gouv.fr), gardés sur l'appareil. Précision : 'adresse' | 'rue' | 'ville'.
   const POINTS = {};
-  const adresseDe = (m, cote) => { const p = m[cote] || {}, pre = cote === 'origin' ? 'from' : 'to'; const a = String(m[cote + '_address'] || p.address || p.street || '').trim(), v = String(m[pre + '_city'] || p.city || '').trim(); const cp = String(p.postal_code || (/\b(\d{5})\b/.exec(a) || [])[1] || '').trim(); return { a, v, cp, d: m[pre + '_department'] || '' }; };
-  const cleAdresse = (m, cote) => { const x = adresseDe(m, cote); return x.v && (x.a || x.cp) ? [x.a, x.cp || x.d, x.v].map(y => String(y).toLowerCase()).join('|') : ''; };
+  const adresseDe = (m, cote) => {
+    const p = m[cote] || {}, pre = cote === 'origin' ? 'from' : 'to';
+    const v = String(m[pre + '_city'] || p.city || '').trim(), d = m[pre + '_department'] || '';
+    const mail = m.mail_info?.[cote === 'origin' ? 'depart' : 'arrivee']?.adresse;
+    const candidates = [m[cote + '_address'], p.address, p.street, m[pre + '_address'], mail]
+      .filter(value => typeof value === 'string')
+      .map(value => value.replace(/\\+(?=['’])/g, '').replace(/\b[0-9a-f]{16,}\b/gi, '').replace(/^[\s,;:\-–]+/, '').trim())
+      .filter(Boolean);
+    const city = norm(v);
+    const a = candidates.find(value => !city || norm(value).replace(/\b(?:\d{5}|\d{2})\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim() !== city) || '';
+    const cp = String(p.postal_code || (/\b(\d{5})\b/.exec(a) || [])[1] || '').trim();
+    return { a, v, cp, d };
+  };
+  const cleAdresse = (m, cote) => { const x = adresseDe(m, cote); return x.v ? ['geo-v4', x.a, x.cp || x.d, x.v].map(y => String(y).toLowerCase()).join('|') : ''; };
   async function chercherPoint(m, cote, fetchFn) {
     const cle = cleAdresse(m, cote); if (!cle) return null;
-    const x = adresseDe(m, cote); const q = [x.a, x.cp, x.v].filter(Boolean).join(' ');
-    // V2.39 : ancien service (api-adresse.data.gouv.fr) décommissionné fin janvier 2026, remplacé par l'IGN
-    // (data.geopf.fr/geocodage) — même moteur, mêmes paramètres et même format de réponse GeoJSON (iso-fonctionnel).
-    const r = await fetchFn('https://data.geopf.fr/geocodage/search?limit=1&q=' + encodeURIComponent(q) + (x.cp ? '&postcode=' + encodeURIComponent(x.cp) : ''));
-    if (!r || !r.ok) throw new Error('service adresses');
-    const j = await r.json(), f = j && j.features && j.features[0]; if (!f || !f.geometry || !(f.properties && f.properties.score >= 0.5)) return { cle, trouve: false };
-    const t = f.properties.type, [lng, lat] = f.geometry.coordinates; if (!Number.isFinite(lat) || !Number.isFinite(lng)) return { cle, trouve: false };
-    return { cle, trouve: true, point: { lat, lng, precision: t === 'housenumber' ? 'adresse' : t === 'street' ? 'rue' : t === 'locality' ? 'rue' : 'ville' } };
+    const x = adresseDe(m, cote), txt = [x.a, x.v, x.d].join(' ');
+    // V243 : pays limitrophes (Suisse, Italie, Espagne, Belgique, Allemagne, Luxembourg, Monaco, Andorre) : le service français ne les connaît pas → recherche de la commune par son nom.
+    const PAYS = [['CH', /suisse|switzerland|schweiz|svizzera/i], ['IT', /italie|italy|italia/i], ['ES', /espagne|spain|espa[nñ]a/i], ['BE', /belgique|belgium|belgi[eë]/i], ['DE', /allemagne|germany|deutschland/i], ['LU', /luxembourg/i], ['MC', /monaco/i], ['AD', /andorr/i]];
+    let pays = ''; for (const [c, re] of PAYS) if (re.test(txt)) { pays = c; break; } if (!pays && /^(CH|IT|ES|BE|DE|LU|MC|AD)$/i.test(String(x.d).trim())) pays = String(x.d).trim().toUpperCase();
+    if (!pays) {
+      // Requêtes de plus en plus larges (« se rapprocher au mieux », demande du 17/11/2026 : « Aéroport De Genève – Secteur France
+      // Route Douanière, 01210 Ferney-Voltaire » n'était pas trouvée) : 1) adresse complète ; 2) sans nom de lieu avant « – » ou « , » ;
+      // 3) la voie seule avec code postal et commune ; 4) la commune seule. La précision rendue dit ce qui a vraiment été trouvé.
+      const sansLieu = String(x.a || '').replace(/(\b\d{1,4}(?:\s*(?:bis|ter))?)\s*[,–—-]\s*(?=(?:rue|avenue|route|chemin|boulevard|bd|impasse|allée|allee|place|quai|faubourg)\b)/gi, '$1 ').split(/\s[–—-]\s/).pop().replace(/^secteur\s+\S+\s+/i, '').replace(/\(.*?\)/g, ' ').trim();
+      const voie = sansLieu.replace(/^.*?\b((?:route|rue|avenue|chemin|boulevard|bd|impasse|allée|allee|place|quai|zone|zi|za|rond-point)\b.*)$/i, '$1');
+      const essais = [];
+      const ajoute = (q, commune) => { if (q && !essais.some(e => e.q === q)) essais.push({ q, commune: !!commune }); };
+      ajoute([x.a, x.cp || (x.a ? '' : x.d), x.v].filter(Boolean).join(' '), !x.a);
+      if (x.a) { ajoute([sansLieu, x.cp, x.v].filter(Boolean).join(' ')); ajoute([voie, x.cp, x.v].filter(Boolean).join(' ')); ajoute([x.cp, x.v].filter(Boolean).join(' '), true); }
+      // 28/11/2026 (Laurent : trajet piéton vers « 43 Rue des Epinettes » alors que la bonne adresse est
+      // « 453 Rue des Epinettes », Chambéry 73) : quand le numéro est séparé du nom de la voie par une virgule
+      // ou un tiret (« 453, Rue des Epinettes », format fréquent des plateformes) au lieu d'une simple espace,
+      // cette extraction ne trouvait aucun numéro — et la vérification stricte du numéro renvoyé par le
+      // géocodeur (quelques lignes plus bas) était alors purement et simplement sautée, laissant passer
+      // n'importe quelle adresse plausible de la bonne rue, même avec un numéro différent de celui demandé.
+      const numero = sansLieu.match(/\b(\d{1,4})(?:\s*(bis|ter))?(?:\s*[,–—-]\s*|\s+)(?:rue|avenue|route|chemin|boulevard|bd|impasse|allée|allee|place|quai|faubourg)\b/i);
+      const numDemande = numero ? (numero[1] + (numero[2] || '')).toLowerCase() : '';
+      const numeroOK = p => String(p.housenumber || '').toLowerCase().replace(/\s/g, '') === numDemande;
+      const communeCompatible = p => {
+        const communes = [p.city, p.municipality, p.oldcity].filter(Boolean);
+        return !communes.length || communes.some(v => norm(v) === norm(x.v));
+      };
+      if (numero && x.cp) essais.push({ q: [sansLieu.replace(/\b\d{5}\b/g, ''), x.v].filter(Boolean).join(' '), commune: false, sansCP: true });
+      if (numero) {
+        const mots = norm(sansLieu.replace(/\b\d{5}\b/g, '')).replace(/\bd\s+(?=\w)/g, '').trim();
+        const q = [mots, x.v].filter(Boolean).join(' ');
+        if (!essais.some(e => e.q === q && e.sansCP)) essais.push({q, commune:false, sansCP:true});
+      }
+      let meilleur = null;
+      for (const es of essais) {
+        // V279 : ancien service (api-adresse.data.gouv.fr) décommissionné fin janvier 2026, remplacé par l'IGN
+        // (data.geopf.fr/geocodage) — même moteur, mêmes paramètres et même format de réponse GeoJSON (iso-fonctionnel).
+        const r = await fetchFn('https://data.geopf.fr/geocodage/search?limit=1&q=' + encodeURIComponent(es.q) + (x.cp && !es.sansCP ? '&postcode=' + encodeURIComponent(x.cp) : '') + (es.commune ? '&type=municipality' : ''));
+        if (!r || !r.ok) throw new Error('service adresses');
+        const j = await r.json(), f = j && j.features && j.features[0];
+        if (f && f.geometry && f.properties && f.properties.score >= 0.5) {
+          const t = f.properties.type, [lng, lat] = f.geometry.coordinates;
+          if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+          const precision = t === 'housenumber' ? 'adresse' : t === 'street' || t === 'locality' ? 'rue' : 'ville';
+          const point = { lat, lng, precision };
+          if (precision === 'adresse' && !communeCompatible(f.properties)) continue;
+          if (numero && precision === 'adresse' && !numeroOK(f.properties)) continue;
+          if (numero && precision !== 'adresse') continue;
+          if (numero && f.properties.street) {
+            const motsVoie = v => norm(v).replace(/\b(?:d|de|du|des|la|le|les|l)\b/g,' ').replace(/\s+/g,' ').trim();
+            const demandee = motsVoie(sansLieu.slice(numero.index + numero[0].indexOf(numero[1]) + numero[1].length).replace(/^\s*(?:bis|ter)\b/i,'').replace(/^\s*[,\-–—]\s*/,'').split(/\b\d{5}\b|,/)[0]);
+            const trouvee = motsVoie(f.properties.street);
+            if (demandee && trouvee && demandee !== trouvee && !demandee.startsWith(trouvee+' ')) continue;
+          }
+          if (precision === 'adresse' || !x.a) return { cle, trouve: true, point };
+          if (!meilleur || (meilleur.precision === 'ville' && precision === 'rue')) meilleur = point;
+        }
+      }
+      if (numero) {
+        const motsVoie = v => norm(v).replace(/\b(?:d|de|du|des|la|le|les|l)\b/g,' ').replace(/\s+/g,' ').trim();
+        const rue = sansLieu.slice(numero.index + numero[0].indexOf(numero[1]) + numero[1].length).replace(/^\s*(?:bis|ter)\b/i,'').replace(/^\s*[,\-–—]\s*/,'').split(/\b\d{5}\b|,/)[0].trim();
+        const communeOK = p => [p.city,p.municipality,p.oldcity].some(v => v && norm(v) === norm(x.v));
+        const voieOK = v => !!v && motsVoie(v) === motsVoie(rue);
+        const base = 'https://data.geopf.fr/geocodage/search?limit=5&q=';
+        const rv = await fetchFn(base + encodeURIComponent([motsVoie(rue),x.v].join(' ')) + '&type=street');
+        if (rv && rv.ok) {
+          const jv = await rv.json();
+          for (const v of (jv.features || [])) {
+            const p = v.properties || {}, nom = p.name || p.street;
+            if (p.type !== 'street' || !voieOK(nom) || !communeOK(p)) continue;
+            const num = numero[0].match(/^\d{1,4}\s*(?:bis|ter)?/i)[0].trim();
+            const rn = await fetchFn(base + encodeURIComponent([num,nom,p.postcode,p.city].filter(Boolean).join(' ')) + '&type=housenumber');
+            if (!rn || !rn.ok) continue;
+            const jn = await rn.json();
+            for (const f of (jn.features || [])) {
+              const a = f.properties || {};
+              if (a.type !== 'housenumber' || a.score < 0.5 || norm(a.housenumber || '').replace(/\s/g,'') !== norm(num).replace(/\s/g,'') || !voieOK(a.street) || !communeOK(a)) continue;
+              const [lng,lat] = f.geometry?.coordinates || [];
+              if (Number.isFinite(lat) && Number.isFinite(lng)) return {cle,trouve:true,point:{lat,lng,precision:'adresse'}};
+            }
+          }
+        }
+      }
+      if (numero) return { cle, trouve: false };
+      if (meilleur) return { cle, trouve: true, point: meilleur };
+      if (codeDepartement(x.d)) return { cle, trouve: false };   // département français connu : pas de recherche à l'étranger
+    }
+    if (!x.v) return { cle, trouve: false };
+    const r2 = await fetchFn('https://geocoding-api.open-meteo.com/v1/search?count=10&language=fr&format=json&name=' + encodeURIComponent(x.v));
+    if (!r2 || !r2.ok) throw new Error('service communes');
+    const j2 = await r2.json(), LIM = ['FR', 'CH', 'IT', 'ES', 'BE', 'DE', 'LU', 'MC', 'AD'];
+    const l = ((j2 && j2.results) || []).filter(e => Number.isFinite(e.latitude) && Number.isFinite(e.longitude) && LIM.indexOf(String(e.country_code || '').toUpperCase()) >= 0);
+    const e = (pays && l.find(z => String(z.country_code).toUpperCase() === pays)) || (!pays && l[0]) || null;
+    return e ? { cle, trouve: true, point: { lat: e.latitude, lng: e.longitude, precision: 'ville' } } : { cle, trouve: false };
   }
+  // Vrai si le point (lat,lng) est (à 400 m près) le centre de la commune de la mission alors qu'une adresse de rue est indiquée.
+  function centreCommune(m, cote, lat, lng) {
+    const x = adresseDe(m, cote); if (!x.a || x.a.length < 4) return false;
+    const pre = cote === 'origin' ? 'from' : 'to', v = trouverVille(m[pre + '_city'] || (m[cote] && m[cote].city), departementMission(m, cote));
+    if (!v || !Number.isFinite(v.lat) || !Number.isFinite(v.lng)) return false;
+    const R = 6371, rad = z => z * Math.PI / 180, dLat = rad(lat - v.lat), dLng = rad(lng - v.lng);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(v.lat)) * Math.cos(rad(lat)) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h))) < 0.4;
+  }
+  // Demande de Laurent (18/11/2026) : toute mission « Aéroport de Genève – Secteur France » ou à Ferney-Voltaire utilise
+  // le point GPS du parking des loueurs (P21) donné par lui : 46.237722, 6.117667. Prioritaire sur tout autre point.
+  // Même point GPS (parking P21) pour prendre en charge et pour livrer. L'entrée des retours (46.232278, 6.110413) n'est pas utilisée.
+  const GENEVE_SECTEUR_FRANCE = { lat: 46.237722, lng: 6.117667 };
+  const estSecteurFranceGeneve = (m, cote) => {
+    const p = (m && m[cote]) || {}, pre = cote === 'origin' ? 'from' : 'to';
+    const t = norm([m && m[cote + '_address'], p.address, p.street, p.name, p.label, m && m[pre + '_city'], p.city, m && m[pre + '_name']].filter(x => typeof x === 'string').join(' '));
+    return /ferney[\s-]*voltaire/.test(t) || (/secteur\s+france/.test(t) && /geneve/.test(t));
+  };
   function coordonnees(m, cote) {
+    if (estSecteurFranceGeneve(m, cote)) return { lat: GENEVE_SECTEUR_FRANCE.lat, lng: GENEVE_SECTEUR_FRANCE.lng, precision: 'gps' };
     const p = m[cote]; const pre = cote === 'origin' ? 'from' : 'to';
-    if (p && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)) && p.lat !== null && p.lng !== null && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180 && !(Number(p.lat) === 0 && Number(p.lng) === 0)) return { lat: Number(p.lat), lng: Number(p.lng), precision: 'gps' };
+    if (p && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)) && p.lat !== null && p.lng !== null && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180 && !(Number(p.lat) === 0 && Number(p.lng) === 0)) {
+      // V307 : adresse numérotée trouvée par le service officiel à plus de 150 m du GPS de la plateforme (ex. 1040 route de Bellegarde, Epagny) : le point officiel est retenu.
+      // GPS fourni par la plateforme mais qui n'est que le centre de la commune (adresse de rue connue ailleurs dans la commune) :
+      // un point d'adresse trouvé par le service officiel est alors préféré.
+      const cache = POINTS[cleAdresse(m, cote)];
+      if (cache && ((cache.precision === 'adresse' || cache.precision === 'rue') && centreCommune(m, cote, Number(p.lat), Number(p.lng)) || (['adresse','rue'].includes(cache.precision) && volOiseauKm(cache, { lat: Number(p.lat), lng: Number(p.lng) }) * 1000 > (cache.precision==='adresse'?150:400)))) return { lat: cache.lat, lng: cache.lng, precision: cache.precision };
+      // 23/11/2026 (Laurent : arrivée GPS jamais détectée à une livraison Albertville) : certaines plateformes (Hiflow)
+      // donnent pour « destination » le centre de la commune, même quand une adresse de rue précise est fournie à côté
+      // (deux missions avec des rues différentes à Albertville partageaient exactement le même point). Faute d'un
+      // meilleur point mis en cache (adresse/rue), ce centre-ville était jusqu'ici étiqueté « gps » (point exact) :
+      // le suivi d'arrivée appliquait alors le rayon serré (300 m) autour d'un point qui peut être à plus de 300 m
+      // de la vraie adresse, et l'arrivée n'était jamais détectée. On le requalifie en « ville » (rayon large,
+      // 800 m) quand il n'a rien de plus qu'un centre de commune, sans toucher aux coordonnées elles-mêmes.
+      if (!(cache && (cache.precision === 'adresse' || cache.precision === 'rue')) && centreCommune(m, cote, Number(p.lat), Number(p.lng))) {
+        return { lat: Number(p.lat), lng: Number(p.lng), precision: 'ville' };
+      }
+      return { lat: Number(p.lat), lng: Number(p.lng), precision: 'gps' };
+    }
     const pt = POINTS[cleAdresse(m, cote)]; if (pt) return { lat: pt.lat, lng: pt.lng, precision: pt.precision };
     const dep = departementMission(m, cote);
     const v = trouverVille(m[pre + '_city'] || (p && p.city), dep); if (v) return { lat: v.lat, lng: v.lng, precision: 'ville' };
+    // 29/11/2026 (Laurent, suite à Cluses/Publier absentes de la liste statique V : « on cherchera plutôt
+    // l'adresse geocodée de ville à ville sans adresse pour qu'on soit sûr ») : avant de retomber sur le centre
+    // du DÉPARTEMENT (bien trop grossier : un simple chef-lieu peut se trouver, par coïncidence, tout près ou
+    // très loin du point réel), on vérifie le cache d'un géocodage VILLE SEULE (nom de commune, sans adresse de
+    // rue — chercherVille ci-dessous), rempli en tâche de fond par l'appli pour toute commune non couverte par
+    // la liste statique. Ne dépend ni de la présence d'une adresse de rue ni de son succès de géocodage.
+    const cv = POINTS[cleVille(m[pre + '_city'] || (p && p.city), dep)]; if (cv) return { lat: cv.lat, lng: cv.lng, precision: cv.precision };
     if (dep) return { lat: DEPARTEMENTS[dep].lat, lng: DEPARTEMENTS[dep].lng, precision: 'departement' };
     return null;
+  }
+  // Clé de cache dédiée au géocodage « ville seule » (commune + département, sans adresse de rue) : distincte de
+  // cleAdresse() pour ne jamais être confondue avec un point d'adresse précise, même pour la même commune.
+  const cleVille = (nom, dep) => { const n = norm(nom); return n ? ['geo-ville-v1', dep || '', n].join('|') : ''; };
+  // Géocode une commune SEULE (son nom, éventuellement son département pour lever une ambiguïté d'homonymie),
+  // sans aucune adresse de rue — utilisé quand la commune n'est ni dans la liste statique VILLES, ni déjà
+  // résolue plus précisément par chercherPoint() (adresse complète). Plus fiable qu'un simple repli département,
+  // sans attendre qu'une adresse de rue précise soit elle-même géocodable.
+  async function chercherVille(nom, dep, fetchFn) {
+    const n = norm(nom); if (!n) return { cle: '', trouve: false };
+    const cle = cleVille(nom, dep);
+    const q = [String(nom).trim(), dep && DEPARTEMENTS[dep] ? DEPARTEMENTS[dep].nom : ''].filter(Boolean).join(' ');
+    const r = await fetchFn('https://data.geopf.fr/geocodage/search?limit=1&type=municipality&q=' + encodeURIComponent(q));
+    if (!r || !r.ok) throw new Error('service communes');
+    const j = await r.json(), f = j && j.features && j.features[0];
+    if (f && f.geometry && f.properties && f.properties.score >= 0.5) {
+      const [lng, lat] = f.geometry.coordinates;
+      if (Number.isFinite(lat) && Number.isFinite(lng)) return { cle, trouve: true, point: { lat, lng, precision: 'ville' } };
+    }
+    return { cle, trouve: false };
   }
   function volOiseauKm(a, b) {
     if (!a || !b) return null;
@@ -189,7 +423,10 @@
     if (zone.type === 'ville') {
       const nomM = norm(m[pre + '_city'] || (m[c] && m[c].city));
       if (nomM && nomM === norm(zone.nom)) { const d = departementMission(m, c); if (!zone.dep || !d || d === zone.dep) return true; }
-      if (rayonKm > 0 && zone.lat != null) { const p = coordonnees(m, c); if (p && p.precision !== 'departement') return routeKm(zone, p) <= rayonKm; }
+      // V246 (demande de Laurent) : une ville non répertoriée ou sans point GPS précis ne doit pas disparaître silencieusement
+      // du filtre « Ville + rayon » — on la garde (comme le fait déjà le filtre « distance depuis ma position »), le badge
+      // de précision (mentionGps) indiquant ensuite qu'elle est approximative ou inconnue.
+      if (rayonKm > 0 && zone.lat != null) { const p = coordonnees(m, c); if (!p || p.precision === 'departement') return true; return routeKm(zone, p) <= rayonKm; }
       return false;
     }
     return false;
@@ -210,7 +447,7 @@
     if (z.type === 'region') return REGIONS[z.code] || z.code;
     return z.nom + (z.dep ? ' (' + z.dep + ')' : '');
   }
-  const api = { POINTS, cleAdresse, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone };
+  const api = { POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

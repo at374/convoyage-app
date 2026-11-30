@@ -849,7 +849,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (manuel) toast('Localisation…');
     navigator.geolocation.getCurrentPosition(p => {
       etat.pos = { lat: Math.round(p.coords.latitude * 1000) / 1000, lng: Math.round(p.coords.longitude * 1000) / 1000, at: Date.now() };
-      ecrireLocal('cp_position', etat.pos); infoPosition(); if ($('liste')) listeMissions(); if (manuel) toast('Position mise à jour');
+      ecrireLocal('cp_position', etat.pos); infoPosition(); if ($('liste')) listeMissions(); if (manuel) toast('Position mise à jour'); syncFiltresAlertes();
     }, e => { if (manuel || etat.posMax > 0) toast(e && e.code === 1 ? 'Localisation refusée : autorise-la pour Convoyage (réglages du téléphone ou du site)' : 'Position introuvable pour l’instant'); },
     { enableHighAccuracy: false, timeout: 20000, maximumAge: 5 * 60000 });   // une seule lecture, position récente (≤ 5 min) réutilisée
   }
@@ -4074,7 +4074,21 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     } catch (e) { toast(String(e.message || e)); }
     etatNotifications();
   }
-  function memoriser() { ecrireLocal('cp_preferences', { filtre: etat.filtre, recherche: etat.recherche, tri: etat.tri, zones: etat.zones, cote: etat.cote, rayon: etat.rayon, plan: etat.plan, plus: etat.plus, posMax: etat.posMax }); }
+  function memoriser() { ecrireLocal('cp_preferences', { filtre: etat.filtre, recherche: etat.recherche, tri: etat.tri, zones: etat.zones, cote: etat.cote, rayon: etat.rayon, plan: etat.plan, plus: etat.plus, posMax: etat.posMax }); syncFiltresAlertes(); }
+  // 30/11/2026 (demande de Laurent) : copie des filtres Missions (lieu/rayon, position/domicile, « plus de
+  // filtres ») vers Réglages, pour que le robot serveur (driiveme-sync) ne crée une alerte « nouvelle mission »
+  // que pour les missions qui y correspondent, au lieu de toutes — jusqu'ici ces filtres ne vivaient que sur ce
+  // téléphone. Un peu différé (1,5 s) pour ne pas enchaîner un appel réseau à chaque clic pendant un réglage.
+  let syncFiltresTimer = null;
+  function syncFiltresAlertes() {
+    if (!api) return;
+    clearTimeout(syncFiltresTimer);
+    syncFiltresTimer = setTimeout(() => {
+      const v = { filtre_zones: etat.zones, filtre_rayon_km: etat.rayon, filtre_pos_max_km: etat.posMax, filtre_pos_source: sourceRecherche(), filtre_plus: etat.plus || {} };
+      if (etat.pos) { v.filtre_position_lat = etat.pos.lat; v.filtre_position_lng = etat.pos.lng; v.filtre_position_at = new Date(etat.pos.at).toISOString(); }
+      api.enregistrerReglages(v).catch(() => {});
+    }, 1500);
+  }
 
   // ---------- Navigation ----------
   for (const b of document.querySelectorAll('#onglets button')) b.onclick = () => { etat.onglet = b.dataset.onglet; afficher(); window.scrollTo(0, 0); };
