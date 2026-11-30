@@ -1,4 +1,4 @@
-"""Build the Aime Gare – Montalbert portion of the winter shuttle timetable.
+"""Build the Aime Gare and village portions of the winter shuttle timetable.
 
 https://www.la-plagne.com/sites/default/files/brochures/pdf/Affiche%20navette%20gratuite%20saison%20hiver%202026-2027.pdf
 """
@@ -10,12 +10,14 @@ from runpy import run_path
 
 write_table = run_path(str(Path(__file__).with_name('build-plagne-altitude.py')))['write_table']
 
-# Coordinates from the three corresponding stop pages on la-plagne.com.
+# Coordinates from the corresponding stop pages on la-plagne.com.
 STOPS = [
     ('aime-gare', 'Aime Gare SNCF', 45.554627, 6.649081),
     ('longefoy', 'Longefoy', 45.536465, 6.627566),
     ('montalbert', 'Montalbert Centre', 45.535383, 6.637319),
 ]
+
+MONTVILLIERS = ('montvilliers', 'Montvilliers', 45.54, 6.6477)
 
 # Each row gives the passage times in travel order.
 COURSES = (
@@ -32,22 +34,40 @@ COURSES = (
 )
 
 
+def services():
+    for service, direction, hours in COURSES:
+        stops = STOPS if direction == 0 else STOPS[::-1]
+        yield service, direction, stops, hours
+
+    _, longefoy, montalbert = STOPS
+    for service, last_departure in (('winter1', '19:05 19:10'), ('winter2', '19:15 19:20')):
+        for direction, stops, hours in (
+            (0, (MONTVILLIERS, longefoy, montalbert), '09:05 09:10 09:15'),
+            (0, (longefoy, montalbert), '11:50 11:55'),
+            (0, (MONTVILLIERS, longefoy, montalbert), '16:55 17:00 17:05'),
+            (1, (montalbert, longefoy, MONTVILLIERS), '08:55 09:00 09:05'),
+            (1, (montalbert, longefoy), '11:45 11:50'),
+            (1, (montalbert, longefoy, MONTVILLIERS), '16:45 16:50 16:55'),
+            (1, (montalbert, longefoy), last_departure),
+        ):
+            yield service, direction, stops, hours
+
+
 def build(output):
     trips = []
     times = []
-    for number, (service, direction, hours) in enumerate(COURSES, start=1):
-        stops = STOPS if direction == 0 else STOPS[::-1]
+    for number, (service, direction, stops, hours) in enumerate(services(), start=1):
         trip = f'montalbert-{number}'
         trips.append(('montalbert', service, trip, stops[-1][1], direction))
         for sequence, (stop, value) in enumerate(zip(stops, hours.split(), strict=True), start=1):
             clock = value + ':00'
-            times.append((trip, clock, clock, stop[0], sequence, int(sequence == 3), int(sequence == 1)))
+            times.append((trip, clock, clock, stop[0], sequence, int(sequence == len(stops)), int(sequence == 1)))
     with ZipFile(output, 'w') as archive:
         write_table(archive, 'agency', 'agency_id,agency_name,agency_url,agency_timezone',
                     [('plagne', 'Navettes de La Plagne', 'https://www.la-plagne.com/', 'Europe/Paris')])
         write_table(archive, 'routes', 'route_id,agency_id,route_short_name,route_long_name,route_type',
-                    [('montalbert', 'plagne', 'Montalbert', 'Aime Gare – Montalbert Centre', 3)])
-        write_table(archive, 'stops', 'stop_id,stop_name,stop_lat,stop_lon', STOPS)
+                    [('montalbert', 'plagne', 'Montalbert', 'Navette de Montalbert', 3)])
+        write_table(archive, 'stops', 'stop_id,stop_name,stop_lat,stop_lon', [*STOPS, MONTVILLIERS])
         write_table(archive, 'calendar',
                     'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
                     [('winter1', 1, 1, 1, 1, 1, 0, 1, '20261213', '20270117'),
