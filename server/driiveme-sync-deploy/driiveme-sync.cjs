@@ -67,13 +67,19 @@ const PAUSE_VILLE_MS = 7000, PAUSE_PAGE_MS = 3000, MAX_PAGES = 10, TAILLE_PAGE =
 // heure ») : la liste (parseListe) ne donne que le jour ; seule la fiche détail de chaque mission
 // (parseDetail) donne le créneau horaire exact. La visiter pour TOUTES les missions à CHAQUE lecture
 // multiplierait le trafic vers DriiveMe par le nombre de missions vues par lot — le genre de volume qui a
-// déjà causé un blocage Cloudflare. Choix validé avec Laurent : on ne la visite qu'une seule fois, pour les
-// missions jamais encore vues (absentes de Supabase), et on ne la retente jamais après (succès ou échec) —
-// le créneau jour est conservé si la lecture échoue. DETAIL_MAX_PAR_APPEL plafonne le nombre de fiches
-// détail visitées en plus par appel (une rafale inhabituelle de nouvelles missions ne doit pas, à elle
-// seule, démultiplier le trafic d'un coup) ; les missions non traitées cette fois faute de place gardent
-// leur créneau jour tant qu'une place ne se libère pas.
-const PAUSE_DETAIL_MS = 4000, DETAIL_MAX_PAR_APPEL = 20;
+// déjà causé un blocage Cloudflare. DETAIL_MAX_PAR_APPEL plafonne le nombre de fiches détail visitées en
+// plus par appel (une rafale inhabituelle de nouvelles missions ne doit pas, à elle seule, démultiplier le
+// trafic d'un coup) ; les missions non traitées cette fois faute de place gardent leur créneau jour tant
+// qu'une place ne se libère pas.
+//
+// 30/11/2026 (suite) : les missions neuves restent prioritaires sur ce quota. Mais une mission déjà connue
+// de Supabase dont la fiche détail n'a encore jamais pu être lue avec succès (adresse/véhicule absents, cf.
+// colonne adresse_tentatives) reste éligible au budget restant, jusqu'à MAX_TENTATIVES_ADRESSE essais —
+// sinon une rafale dépassant le quota d'un coup (scan national) laissait ces missions sans adresse pour
+// toujours (« déjà connue » = jamais retentée, constaté : 482 missions disponibles sans adresse en base).
+// Au-delà de MAX_TENTATIVES_ADRESSE échecs, on arrête de la retenter : soit la page ne donne vraiment pas
+// l'adresse pour cette mission, soit elle a disparu — pas la peine de continuer à payer le quota pour elle.
+const PAUSE_DETAIL_MS = 4000, DETAIL_MAX_PAR_APPEL = 20, MAX_TENTATIVES_ADRESSE = 8;
 // 30/11/2026 (Laurent : région de résidence relue plus souvent que le reste de la France, choisie dans les
 // Réglages de l'app — cf. lireRegionPrioritaire ci-dessous) : en plus de la rotation nationale normale
 // (listePassesNationale, un tour complet ~8h), on relit en boucle les départements d'UNE région prioritaire
@@ -433,6 +439,7 @@ async function runSync() {
   let missionsBucket = {}, villeCache = {};
   let statut = 'ok', detail = null, depsOk = 0, connexion = false, cloudflareBloque = false;
   let depsOkRegion = 0; // uniquement pour le journal ; n'influence jamais cycleFailed/purge (logique nationale)
+  let tentativesAJour = {}; // adresse_tentatives à écrire pour les missions de rattrapage encore sans adresse
   let context = null;
   try {
     const optsContexte = {
@@ -489,21 +496,35 @@ async function runSync() {
       console.log(`[driiveme-sync] lot région ${REGION_PRIORITAIRE} ${curRegion0}-${(curRegion0 + aRegion.length - 1) % passesRegion.length} (sur ${passesRegion.length}) : ${depsOkRegion}/${aRegion.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
     }
 
-    // Créneau horaire exact (fiche détail), uniquement pour les missions jamais encore vues (cf. constantes
-    // ci-dessus) : on vérifie d'abord lesquelles, parmi celles lues ce tour-ci, sont déjà connues de Supabase.
+    // Créneau horaire exact + adresse/véhicule (fiche détail) : missions jamais encore vues (prioritaires),
+    // et missions déjà connues de Supabase mais toujours sans adresse (rattrapage, cf. constantes ci-dessus).
     const idsBucket = Object.keys(missionsBucket);
-    if (idsBucket.length && !connexion && !cloudflareBloque) {
-      let idsConnus = new Set();
+    // Lecture de l'existant (déjà connu ? adresse déjà là ? combien de tentatives ?) faite inconditionnellement
+    // (même en cas de blocage) : sert aussi à remplir adresse_tentatives sans trou pour TOUTES les missions du
+    // lot avant l'upsert plus bas, pas seulement celles effectivement relues cette fois-ci.
+    let idsConnus = new Set(), tentativesExistantes = new Map(), aRelire = [];
+    if (idsBucket.length) {
       try {
-        const rc = await fetch(`${SUPABASE_URL}/rest/v1/missions?user_id=eq.${USER_ID}&platform=eq.DriiveMe&kind=eq.disponible&external_id=in.(${idsBucket.map(encodeURIComponent).join(',')})&select=external_id`, {
+        const rc = await fetch(`${SUPABASE_URL}/rest/v1/missions?user_id=eq.${USER_ID}&platform=eq.DriiveMe&kind=eq.disponible&external_id=in.(${idsBucket.map(encodeURIComponent).join(',')})&select=external_id,origin,destination,adresse_tentatives`, {
           headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
         });
-        if (rc.ok) { const lignes = await rc.json(); idsConnus = new Set(lignes.map((x) => x.external_id)); }
+        if (rc.ok) {
+          const lignes = await rc.json();
+          idsConnus = new Set(lignes.map((x) => x.external_id));
+          tentativesExistantes = new Map(lignes.map((x) => [x.external_id, Number(x.adresse_tentatives) || 0]));
+          aRelire = lignes.filter((x) => !(x.origin && x.origin.street) && !(x.destination && x.destination.street) && (Number(x.adresse_tentatives) || 0) < MAX_TENTATIVES_ADRESSE);
+        }
       } catch (e) { console.error(`[driiveme-sync] vérification des missions déjà connues échouée (créneau jour conservé pour ce tour) : ${e.message}`); }
-      const idsNouveaux = idsBucket.filter((id) => !idsConnus.has(id)).slice(0, DETAIL_MAX_PAR_APPEL);
-      let detailsLus = 0, detailsEchoues = 0;
-      for (const id of idsNouveaux) {
+    }
+    if (idsBucket.length && !connexion && !cloudflareBloque) {
+      const idsNouveaux = idsBucket.filter((id) => !idsConnus.has(id));
+      const idsARattraper = aRelire.map((x) => x.external_id).filter((id) => missionsBucket[id]);
+      const candidats = idsNouveaux.concat(idsARattraper).slice(0, DETAIL_MAX_PAR_APPEL);
+      let detailsLus = 0, detailsEchoues = 0, adressesTrouvees = 0, adressesEchouees = 0;
+      for (const id of candidats) {
         const m = missionsBucket[id]; if (!m || !m.detail_url) continue;
+        const estRattrapage = tentativesExistantes.has(id);
+        let adresseTrouvee = false;
         try {
           const rd = await dmDetail(page, m.detail_url);
           if (rd.statut === 403 || rd.statut === 429) { const e = new Error('DriiveMe refuse la lecture de la fiche détail (HTTP ' + rd.statut + ')'); e.bloque = true; throw e; }
@@ -517,8 +538,8 @@ async function runSync() {
             // depuis. parseInfos lit la MÊME page déjà récupérée ci-dessus : aucune requête supplémentaire.
             const infos = CPDriiveMe.parseInfos(rd.texte);
             if (infos) {
-              if (infos.origin_address) { m.origin_address = infos.origin_address; m.origin = { ...(m.origin || {}), ...infos.origin }; }
-              if (infos.destination_address) { m.destination_address = infos.destination_address; m.destination = { ...(m.destination || {}), ...infos.destination }; }
+              if (infos.origin_address) { m.origin_address = infos.origin_address; m.origin = { ...(m.origin || {}), ...infos.origin }; adresseTrouvee = true; }
+              if (infos.destination_address) { m.destination_address = infos.destination_address; m.destination = { ...(m.destination || {}), ...infos.destination }; adresseTrouvee = true; }
               if (infos.vehicle) m.vehicle = infos.vehicle;
             }
           } else detailsEchoues++;
@@ -526,10 +547,24 @@ async function runSync() {
           if (e && e.bloque) { cloudflareBloque = true; break; } // un blocage doit arrêter tout de suite, comme pour la liste.
           detailsEchoues++;
         }
+        // Compte une tentative de plus pour toute fiche relue (nouvelle ou rattrapage) qui reste sans
+        // adresse à l'issue de cet essai — sert uniquement à plafonner les essais sur une fiche qui résiste
+        // (succès = plus besoin de retenter, compteur sans importance). Explicite pour CHAQUE candidat
+        // (même valeur inchangée) afin que la ligne envoyée à l'upsert ait toujours la même forme.
+        if (estRattrapage) {
+          if (adresseTrouvee) adressesTrouvees++; else adressesEchouees++;
+        }
+        if (!adresseTrouvee) tentativesAJour[id] = (tentativesExistantes.get(id) || 0) + 1;
         await sleepAvecGigue(PAUSE_DETAIL_MS);
       }
-      if (detailsLus || detailsEchoues) console.log(`[driiveme-sync] fiches détail (créneau horaire exact) : ${detailsLus}/${idsNouveaux.length} nouvelle(s) mission(s) lue(s), ${detailsEchoues} échec(s) (créneau jour conservé)`);
+      if (adressesTrouvees || adressesEchouees) console.log(`[driiveme-sync] rattrapage adresse/véhicule (missions déjà connues) : ${adressesTrouvees} récupérée(s), ${adressesEchouees} toujours sans adresse`);
+      if (detailsLus || detailsEchoues) console.log(`[driiveme-sync] fiches détail (créneau horaire exact) : ${detailsLus}/${candidats.length} fiche(s) lue(s) (${idsNouveaux.length} nouvelle(s), ${idsARattraper.length} rattrapage(s) proposé(s)), ${detailsEchoues} échec(s) (créneau jour conservé)`);
     }
+    // adresse_tentatives explicite pour CHAQUE mission du lot (pas seulement les candidats relus), pour que
+    // toutes les lignes envoyées à l'upsert ci-dessous aient la même forme de clés JSON : inchangé pour les
+    // missions déjà connues non retentées ce tour-ci (valeur lue plus haut), 0 pour les missions vraiment
+    // nouvelles jamais encore vues (valeur par défaut de la colonne, explicite pour la même raison).
+    for (const id of idsBucket) if (!(id in tentativesAJour)) tentativesAJour[id] = tentativesExistantes.get(id) || 0;
   } catch (e) {
     statut = 'erreur'; detail = e.message;
     console.error(`[driiveme-sync] échec général : ${e.message}`);
@@ -556,7 +591,15 @@ async function runSync() {
   }
 
   const store = { cp70_missions_autres: { DriiveMe: missionsBucket }, cp72_acceptees: {}, cp50_hiflow_missions: {}, cp96_factures: {}, cp95_devis: {}, cp98_attente: {} };
-  const rows = CPSync.buildRows(store, USER_ID, { plateformes: ['DriiveMe'] }).map((r) => ({ ...r, first_seen_at: undefined }));
+  const rows = CPSync.buildRows(store, USER_ID, { plateformes: ['DriiveMe'] }).map((r) => ({
+    ...r, first_seen_at: undefined,
+    // adresse_tentatives explicite sur CHAQUE ligne (jamais une clé seulement sur certaines lignes de ce même
+    // envoi groupé : PostgREST construit l'upsert à partir de l'union des clés JSON du lot, une clé absente
+    // sur une ligne donnée repartirait comme NULL, pas comme « inchangé » — ce qui violerait la contrainte
+    // NOT NULL de la colonne et casserait l'upsert en entier). Valeur inchangée pour les missions non
+    // retentées ce tour-ci, incrémentée pour celles relues et toujours sans adresse (cf. boucle plus haut).
+    adresse_tentatives: Object.prototype.hasOwnProperty.call(tentativesAJour, r.external_id) ? tentativesAJour[r.external_id] : 0,
+  }));
   await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'missions', rows, 'user_id,platform,external_id,kind');
 
   // 30/11/2026 (Laurent : « il faut trouver comment relire les missions impérativement » — plus une seule

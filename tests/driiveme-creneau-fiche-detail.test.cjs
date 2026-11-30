@@ -31,7 +31,7 @@ test('la fiche détail n\'est visitée que pour les missions absentes de Supabas
 });
 
 test('le nombre de fiches détail visitées par appel est plafonné (DETAIL_MAX_PAR_APPEL)', () => {
-  assert.match(source, /const PAUSE_DETAIL_MS = 4000, DETAIL_MAX_PAR_APPEL = 20;/);
+  assert.match(source, /const PAUSE_DETAIL_MS = 4000, DETAIL_MAX_PAR_APPEL = 20, MAX_TENTATIVES_ADRESSE = 8;/);
   assert.match(source, /\.slice\(0, DETAIL_MAX_PAR_APPEL\)/);
 });
 
@@ -82,7 +82,23 @@ test('parseInfos (adresse précise + véhicule) est appelée sur la même fiche 
 });
 
 test('adresse et véhicule lus sont fusionnés dans la mission sans écraser un champ déjà présent par un vide', () => {
-  assert.match(source, /if \(infos\.origin_address\) \{ m\.origin_address = infos\.origin_address; m\.origin = \{ \.\.\.\(m\.origin \|\| \{\}\), \.\.\.infos\.origin \}; \}/);
-  assert.match(source, /if \(infos\.destination_address\) \{ m\.destination_address = infos\.destination_address; m\.destination = \{ \.\.\.\(m\.destination \|\| \{\}\), \.\.\.infos\.destination \}; \}/);
+  assert.match(source, /if \(infos\.origin_address\) \{ m\.origin_address = infos\.origin_address; m\.origin = \{ \.\.\.\(m\.origin \|\| \{\}\), \.\.\.infos\.origin \}; adresseTrouvee = true; \}/);
+  assert.match(source, /if \(infos\.destination_address\) \{ m\.destination_address = infos\.destination_address; m\.destination = \{ \.\.\.\(m\.destination \|\| \{\}\), \.\.\.infos\.destination \}; adresseTrouvee = true; \}/);
   assert.match(source, /if \(infos\.vehicle\) m\.vehicle = infos\.vehicle;/);
+});
+
+test('une mission déjà connue mais toujours sans adresse est retentée (rattrapage), pas seulement les missions neuves', () => {
+  assert.match(source, /select=external_id,origin,destination,adresse_tentatives/);
+  assert.match(source, /aRelire = lignes\.filter\(\(x\) => !\(x\.origin && x\.origin\.street\) && !\(x\.destination && x\.destination\.street\) && \(Number\(x\.adresse_tentatives\) \|\| 0\) < MAX_TENTATIVES_ADRESSE\)/);
+  assert.match(source, /const candidats = idsNouveaux\.concat\(idsARattraper\)\.slice\(0, DETAIL_MAX_PAR_APPEL\);/);
+});
+
+test('le rattrapage est plafonné par mission (adresse_tentatives) et ne retente plus au-delà de MAX_TENTATIVES_ADRESSE', () => {
+  assert.match(source, /\(Number\(x\.adresse_tentatives\) \|\| 0\) < MAX_TENTATIVES_ADRESSE/);
+  assert.match(source, /if \(!adresseTrouvee\) tentativesAJour\[id\] = \(tentativesExistantes\.get\(id\) \|\| 0\) \+ 1;/);
+});
+
+test('adresse_tentatives est envoyée explicitement sur CHAQUE ligne de l\'upsert (jamais une clé absente sur certaines lignes du même envoi groupé)', () => {
+  assert.match(source, /adresse_tentatives: Object\.prototype\.hasOwnProperty\.call\(tentativesAJour, r\.external_id\) \? tentativesAJour\[r\.external_id\] : 0,/);
+  assert.match(source, /for \(const id of idsBucket\) if \(!\(id in tentativesAJour\)\) tentativesAJour\[id\] = tentativesExistantes\.get\(id\) \|\| 0;/);
 });
