@@ -35,14 +35,18 @@
  *   DRIIVEME_USER_ID          uuid Supabase (auth.users.id) pour qui on synchronise
  *   PORT                      port HTTP (fourni par Cloud Run)
  *   DRIIVEME_LOT              (optionnel) nombre de départements (x2 côtés) lus par appel — défaut 4
- *   DRIIVEME_REGION_PRIORITAIRE (optionnel) code région (CPGeo.REGIONS, ex. "ARA") relu en boucle rapide
- *                              (voir LOT_REGION) EN PLUS de la rotation nationale ci-dessus ; vide/absent =
- *                              désactivé, aucun changement de comportement. 30/11/2026 (Laurent : sa région,
- *                              Auvergne-Rhône-Alpes, doit se rafraîchir toutes les 30 min plutôt que d'attendre
- *                              le tour national complet, ~8h) — demande volontairement limitée à SA région (et
- *                              espacée de 30 min, pas à chaque appel) après l'avoir chiffré avec lui : toute la
- *                              relire à chaque appel (10 min) aurait multiplié le trafic par 6 en continu, soit
- *                              le genre de volume qui a déclenché le blocage Cloudflare corrigé plus tôt ce jour.
+ *   DRIIVEME_REGION_PRIORITAIRE (optionnel) code région de REPLI (CPGeo.REGIONS, ex. "ARA") relu en boucle
+ *                              rapide (voir LOT_REGION) EN PLUS de la rotation nationale ci-dessus ; vide/
+ *                              absent = désactivé, aucun changement de comportement. 30/11/2026 (Laurent : sa
+ *                              région, Auvergne-Rhône-Alpes, doit se rafraîchir toutes les 30 min plutôt que
+ *                              d'attendre le tour national complet, ~8h) — demande volontairement limitée à
+ *                              SA région (et espacée de 30 min, pas à chaque appel) après l'avoir chiffré avec
+ *                              lui : toute la relire à chaque appel (10 min) aurait multiplié le trafic par 6
+ *                              en continu, soit le genre de volume qui a déclenché le blocage Cloudflare
+ *                              corrigé plus tôt ce jour. DEPUIS : piloté depuis les Réglages de l'app
+ *                              (reglages.region_prioritaire, menu déroulant — jamais de texte libre), qui ont
+ *                              toujours priorité sur cette variable ; elle ne sert plus que de valeur de repli
+ *                              (ligne absente en base) ou pour un déploiement sans interface de réglage.
  *   DRIIVEME_LOT_REGION        (optionnel) nombre de départements régionaux (x2 côtés) lus par appel — défaut 8
  *                              (avec 12 départements ARA = 24 passes, 8/appel boucle la région en 3 appels,
  *                              donc ~30 min au rythme Cloud Scheduler de ~10 min/appel)
@@ -58,14 +62,14 @@ const PLATFORM = 'DriiveMe';
 const BASE_URL = 'https://www.driiveme.com';
 const LOGIN_URL = BASE_URL + '/fr-FR/connexion.html';
 const PAUSE_VILLE_MS = 7000, PAUSE_PAGE_MS = 3000, MAX_PAGES = 10, TAILLE_PAGE = CPDriiveMe.TAILLE_PAGE;
-// 30/11/2026 (Laurent : région de résidence relue plus souvent que le reste de la France) : en plus de la
-// rotation nationale normale (listePassesNationale, un tour complet ~8h), on relit en boucle les départements
-// d'UNE région prioritaire (la sienne, p. ex. Auvergne-Rhône-Alpes) à un rythme indépendant et bien plus
-// rapide — 30 min pour boucler toute la région, au lieu d'attendre le tour national complet. Désactivé par
-// défaut (DRIIVEME_REGION_PRIORITAIRE vide) pour ne rien changer tant que ce n'est pas explicitement configuré
-// sur ce déploiement ; LOT_REGION est dimensionné pour qu'une région de 12 départements (24 passes départ +
-// arrivée) boucle en 3 appels (~10 min chacun) = ~30 min.
-const REGION_PRIORITAIRE = (process.env.DRIIVEME_REGION_PRIORITAIRE || '').trim();
+// 30/11/2026 (Laurent : région de résidence relue plus souvent que le reste de la France, choisie dans les
+// Réglages de l'app — cf. lireRegionPrioritaire ci-dessous) : en plus de la rotation nationale normale
+// (listePassesNationale, un tour complet ~8h), on relit en boucle les départements d'UNE région prioritaire
+// à un rythme indépendant et bien plus rapide — 30 min pour boucler toute la région, au lieu d'attendre le
+// tour national complet. Désactivé par défaut (aucun réglage et variable d'environnement absente) pour ne
+// rien changer tant que ce n'est pas explicitement configuré ; LOT_REGION est dimensionné pour qu'une région
+// de 12 départements (24 passes départ + arrivée) boucle en 3 appels (~10 min chacun) = ~30 min.
+const REGION_PRIORITAIRE_DEFAUT = (process.env.DRIIVEME_REGION_PRIORITAIRE || '').trim();
 const LOT_REGION = Math.max(1, Number(process.env.DRIIVEME_LOT_REGION) || 8);
 
 function env(name) {
@@ -328,6 +332,21 @@ async function lireEtat(url, key, userId) {
   const rows = await r.json();
   return (rows && rows[0]) || null;
 }
+// 30/11/2026 (Laurent : « une case dans les Réglages où chaque convoyeur rentre sa région », synchronisée
+// plutôt que fixée une fois pour toutes par variable d'environnement) : lue à CHAQUE appel — un changement
+// fait dans l'app prend effet au prochain appel (~10 min), jamais besoin de redéployer. `region_prioritaire`
+// est un code CPGeo.REGIONS (ex. 'ARA'), choisi dans un menu déroulant côté app (jamais de texte libre) et
+// contraint côté base (004_region_prioritaire.sql) : aucune valeur invalide possible ici. Repli sur la
+// variable d'environnement DRIIVEME_REGION_PRIORITAIRE si la ligne n'existe pas encore ou que le réglage est
+// vide, pour ne rien casser tant que la colonne n'est pas migrée sur un éventuel autre déploiement.
+async function lireRegionPrioritaire(url, key, userId) {
+  const r = await fetch(`${url}/rest/v1/reglages?user_id=eq.${userId}&select=region_prioritaire`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
+  if (!r.ok) return null;
+  const rows = await r.json().catch(() => null);
+  return (rows && rows[0] && rows[0].region_prioritaire) || null;
+}
 
 function listePassesNationale() {
   // Côté départ ET arrivée, pour tous les départements (geo.js) : couverture nationale complète, par rotation.
@@ -376,7 +395,10 @@ async function runSync() {
   const aLire = passes.slice(cur0, Math.min(cur0 + LOT, passes.length));
 
   // Rotation régionale prioritaire (30/11/2026) : curseur indépendant, sous une autre clé de la même table,
-  // pour ne jamais interférer avec le curseur/cycle national (purge, détection de blocage) ci-dessus.
+  // pour ne jamais interférer avec le curseur/cycle national (purge, détection de blocage) ci-dessus. Le
+  // réglage choisi dans l'app (reglages.region_prioritaire) a toujours priorité ; DRIIVEME_REGION_PRIORITAIRE
+  // ne sert plus que de repli si la ligne n'existe pas encore ou que le réglage est vide.
+  const REGION_PRIORITAIRE = (await lireRegionPrioritaire(SUPABASE_URL, SERVICE_KEY, USER_ID).catch(() => null)) || REGION_PRIORITAIRE_DEFAUT;
   const CLE_CURSEUR_REGION = PLATFORM + ':region:' + REGION_PRIORITAIRE;
   const passesRegion = listePassesRegion(REGION_PRIORITAIRE);
   const curRegion0 = passesRegion.length ? (await lireCurseur(SUPABASE_URL, SERVICE_KEY, USER_ID, CLE_CURSEUR_REGION)) % passesRegion.length : 0;

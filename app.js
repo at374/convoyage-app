@@ -1448,7 +1448,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     } catch (_) { /* pas de connexion ou fichier indisponible : on retentera au prochain démarrage */ }
   }
   function vueReglages() {
-    const r = { statut: 'micro', taux_cotisations: 21.2, cout_km: 0, prix_minimum: 0, alertes_nouvelles: true, alertes_prix: true, domicile_ville: null, domicile_lat: null, domicile_lng: null, cout_transport_km: 0.12, vitesse_liaison: 60, marge_minutes: 60, rayon_retour_km: 60, attente_max_h: 24, carte_sncf: 'aucune', trottinette: false, ...(etat.reglages || {}) };
+    const r = { statut: 'micro', taux_cotisations: 21.2, cout_km: 0, prix_minimum: 0, alertes_nouvelles: true, alertes_prix: true, domicile_ville: null, domicile_lat: null, domicile_lng: null, cout_transport_km: 0.12, vitesse_liaison: 60, marge_minutes: 60, rayon_retour_km: 60, attente_max_h: 24, carte_sncf: 'aucune', trottinette: false, region_prioritaire: '', ...(etat.reglages || {}) };
     $('ecran').innerHTML = `<div class="carte plusFiltres"><h2>Rentabilité</h2>
       <label for="rStatut">Statut</label><select id="rStatut"><option value="micro">Micro-entrepreneur</option><option value="autre">Autre statut</option></select>
       <label for="rTaux">Taux de cotisations (%)</label><input id="rTaux" type="number" step="0.1" min="0" max="60" inputmode="decimal">
@@ -1459,6 +1459,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       <h2 style="margin-top:16px">Approche, retours et liaisons</h2>
       <label for="rAdr">Adresse de ton domicile (numéro, rue, code postal, ville) : point de départ et de retour</label><input id="rAdr" autocomplete="street-address" placeholder="ex. 12 rue de la Gare 74000 Annecy">
       <p class="doux" id="rAdrEtat">Seule la VILLE est enregistrée avec tes réglages (sert à estimer l’approche et le retour, synchronisé entre tes appareils). Le numéro et la rue restent uniquement sur ce téléphone, jamais envoyés à notre serveur — ils servent juste à calculer des départs/retours plus précis, depuis ta porte. Seul le service public d’adresses (IGN / Géoplateforme) reçoit l’adresse complète pour la localiser.</p>
+      <label for="rRegion">Ta région (relue en priorité sur DriiveMe)</label><select id="rRegion"><option value="">Aucune — rotation nationale normale (DriiveMe met jusqu’à ~8h à tout relire)</option>${Object.entries(G.REGIONS).map(([code, nom]) => `<option value="${code}">${esc(nom)}</option>`).join('')}</select>
+      <p class="doux">DriiveMe relit toute la France en tournant département par département (~8h pour un tour complet) : en choisissant ta région, elle est relue en boucle toutes les ~30 min en plus de cette rotation normale, sans y toucher. Hiflow n’est pas concerné : il relit déjà toutes les régions à chaque passage.</p>
       <label for="rTr">Coût des transports de liaison (€/km : train, car, covoiturage)</label><input id="rTr" type="number" step="0.01" min="0" max="2" inputmode="decimal">
       <label for="rVit">Vitesse moyenne porte à porte de ces liaisons (km/h)</label><input id="rVit" type="number" step="1" min="10" max="300" inputmode="numeric">
       <label for="rMarge">Marge de sécurité entre deux missions (minutes)</label><input id="rMarge" type="number" step="5" min="0" max="600" inputmode="numeric">
@@ -1486,7 +1488,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       <div class="carte plusFiltres"><h2>Compte</h2><p class="doux">${esc(api?.session?.email || '')}</p>
       <div class="boutons"><button id="dOk" class="second">Se déconnecter</button><button id="eOk" class="danger">Effacer mes données</button></div></div>
       <p class="doux" style="text-align:center">Convoyage Ultra · outil d’aide à la décision : aucune mission n’est acceptée à ta place.</p>`;
-    $('rStatut').value = r.statut; $('rTaux').value = r.taux_cotisations; $('rKm').value = r.cout_km; $('rMin').value = r.prix_minimum; $('rNv').checked = !!r.alertes_nouvelles;
+    $('rStatut').value = r.statut; $('rTaux').value = r.taux_cotisations; $('rKm').value = r.cout_km; $('rMin').value = r.prix_minimum; $('rNv').checked = !!r.alertes_nouvelles; $('rRegion').value = r.region_prioritaire || '';
     { const C = window.CPTransportCoverage, H = window.CPTransportHub, inv = $('rCouvInv');
       if (C && inv) { C.renderInventory(inv, C.inventory(window.CPAccount?.storage));
         try { const last = JSON.parse(globalThis.CPAccount?.storage?.getItem(C.STORE) || '{}').lastReport; if (last) $('rDiagOut').textContent = C.reportText(last, C.inventory(window.CPAccount?.storage)); } catch (_) {}
@@ -1511,7 +1513,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     { const a = lireLocal('cp_domicile_exact', null); $('rAdr').value = (a && a.texte) || r.domicile_ville || ''; if (a && a.texte) $('rAdrEtat').textContent = '✅ Adresse localisée (' + (a.precision === 'adresse' ? 'numéro exact' : 'rue') + ') : ' + a.libelle + '. Le numéro et la rue restent uniquement sur ce téléphone.'; } $('rTr').value = r.cout_transport_km; $('rVit').value = r.vitesse_liaison; $('rMarge').value = r.marge_minutes; $('rRayon').value = r.rayon_retour_km; $('rAtt').value = r.attente_max_h; $('rSncf').value = r.carte_sncf || 'aucune'; $('rTrot').checked = r.trottinette === true;
     $('rOk').onclick = async () => {
       const v = { statut: $('rStatut').value, taux_cotisations: Number($('rTaux').value), cout_km: Number($('rKm').value), prix_minimum: Number($('rMin').value), alertes_nouvelles: $('rNv').checked, alertes_prix: false,
-        cout_transport_km: Number($('rTr').value), vitesse_liaison: Number($('rVit').value), marge_minutes: Math.round(Number($('rMarge').value)), rayon_retour_km: Math.round(Number($('rRayon').value)), attente_max_h: Math.round(Number($('rAtt').value)), carte_sncf: $('rSncf').value, trottinette: $('rTrot').checked };
+        cout_transport_km: Number($('rTr').value), vitesse_liaison: Number($('rVit').value), marge_minutes: Math.round(Number($('rMarge').value)), rayon_retour_km: Math.round(Number($('rRayon').value)), attente_max_h: Math.round(Number($('rAtt').value)), carte_sncf: $('rSncf').value, trottinette: $('rTrot').checked,
+        region_prioritaire: $('rRegion').value || null };
       if (!(v.taux_cotisations >= 0 && v.taux_cotisations <= 60) || !(v.cout_km >= 0 && v.cout_km <= 5) || !(v.prix_minimum >= 0)) return toast('Valeurs hors limites');
       if (!(v.cout_transport_km >= 0 && v.cout_transport_km <= 2) || !(v.vitesse_liaison >= 10 && v.vitesse_liaison <= 300) || !(v.marge_minutes >= 0 && v.marge_minutes <= 600) || !(v.rayon_retour_km >= 1 && v.rayon_retour_km <= 500) || !(v.attente_max_h >= 1 && v.attente_max_h <= 96)) return toast('Valeurs de liaison hors limites');
       { const t = $('rAdr').value.trim();
