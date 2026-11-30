@@ -1,6 +1,7 @@
-"""Build the winter 2026–27 Les 2 Alpes lines 1 to 4 GTFS.
+"""Build the winter 2026–27 Les 2 Alpes lines 1 to 5 GTFS.
 Usage: python build-les-deux-alpes-express.py official-stop-source.zip output.zip
 Stop source: https://transport-data-gouv-fr-resource-history-prod.cellar-c2.services.clever-cloud.com/83810/83810.20260122.171349.183237.zip
+Line 5: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_LIGNE-5-NOCTURNE.pdf
 Line 4: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-4.pdf
 Line 3: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-3.pdf
 Line 2: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-2.pdf
@@ -135,6 +136,14 @@ def school_service_dates():
                 yield ('school', day.strftime('%Y%m%d'), 1)
 
 
+# The nocturne follows the 1800 loop with an extra stop at La Passerelle.
+NOCTURNE_1800_STOPS = (
+    '60500 60401 61703 156203 61903 62003 59403 59503 59603 59803 59903 60103 '
+    '60203 112100 60301 61703 60400 60500'
+).split()
+NOCTURNE_1800_OFFSETS = (0, 1, 2, 4, 6, 7, 12, 14, 15, 16, 17, 18, 21, 22, 23, 24, 25, 30)
+
+
 def write_table(archive, name, fields, rows):
     buffer = io.StringIO(newline='')
     writer = csv.writer(buffer, lineterminator='\n')
@@ -192,12 +201,22 @@ def build(source, output):
             for sequence, (stop_id, offset) in enumerate(zip(stop_ids, offsets, strict=True), start=1):
                 arrival = clock(start + offset)
                 times.append((trip_id, arrival, arrival, stop_id, sequence, int(sequence == len(stop_ids)), int(sequence == 1)))
+    for start in range(19 * 60, 23 * 60 + 1, 30):
+        trip_id = f'nocturne-1800-{start // 60:02d}{start % 60:02d}'
+        trips.append(('5', 'winter', trip_id, 'Maison du Tourisme – Jandri (boucle)', 0))
+        for sequence, (stop_id, offset) in enumerate(
+            zip(NOCTURNE_1800_STOPS, NOCTURNE_1800_OFFSETS, strict=True), start=1
+        ):
+            arrival = clock(start + offset)
+            times.append((trip_id, arrival, arrival, stop_id, sequence,
+                          int(sequence == len(NOCTURNE_1800_STOPS)), int(sequence == 1)))
     with ZipFile(output, 'w') as archive:
         write_table(archive, 'agency', 'agency_id,agency_name,agency_url,agency_timezone',
                     [('l2a', 'Navettes Les 2 Alpes', 'https://www.mairie2alpes.fr/mon-quotidien/transport-et-stationnement/navettes-gratuites/', 'Europe/Paris')])
         write_table(archive, 'routes', 'route_id,agency_id,route_short_name,route_long_name,route_type',
                     [('1', 'l2a', '1', 'Les 2 Alpes Express', 3), ('2', 'l2a', '2', '1800 Jandri', 3),
-                     ('3', 'l2a', '3', 'Télécabine de Venosc – 1800', 3), ('4', 'l2a', '4', 'Zone du Soleil', 3)])
+                     ('3', 'l2a', '3', 'Télécabine de Venosc – 1800', 3), ('4', 'l2a', '4', 'Zone du Soleil', 3),
+                     ('5', 'l2a', '5', 'Nocturne 1800', 3)])
         write_table(archive, 'stops', 'stop_id,stop_name,stop_lat,stop_lon',
                     [(stop_id, *values) for stop_id, values in stops.items()])
         write_table(archive, 'calendar', 'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
