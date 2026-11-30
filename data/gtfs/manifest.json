@@ -4,25 +4,25 @@
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
     "tm-montauban-periurbain": {
-      "network": "TGM Montauban périurbain",
-      "file": "tm-montauban-periurbain.zip",
-      "origin": "https://transport.data.gouv.fr/resources/84120/download",
-      "bounds": [
-        43.85,
-        1.15,
-        44.2,
-        1.6
-      ],
-      "agencies": [
-        "SEMTM"
-      ],
-      "routes": 26,
-      "trips": 104,
-      "stops": 315,
-      "fares": false,
-      "bytes": 22359,
-      "sha256": "471afabd5c86aca03c759811d88748def7129666e821ac16e23d3ea952a1f51c"
-    },
+    "network": "TGM Montauban périurbain",
+    "file": "tm-montauban-periurbain.zip",
+    "origin": "https://transport.data.gouv.fr/resources/84120/download",
+    "bounds": [
+      43.85,
+      1.15,
+      44.2,
+      1.6
+    ],
+    "agencies": [
+      "SEMTM"
+    ],
+    "routes": 28,
+    "trips": 112,
+    "stops": 319,
+    "fares": false,
+    "bytes": 41018,
+    "sha256": "c77bc96d63958420411bb35310730e8916885de7da1d070f5c225f379dcb833d"
+  },
     "lisatis-lavaur": {
       "network": "LISATIS (Lavaur)",
       "file": "lisatis-lavaur.zip",
