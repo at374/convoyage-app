@@ -56,6 +56,19 @@ test('ne compte que les échecs VRAIMENT consécutifs : repart de zéro si le de
   assert.match(source, /etatPrecedent && etatPrecedent\.ok === false && Number\.isFinite\(etatPrecedent\.echecs_consecutifs\)/);
 });
 
+// 30/11/2026 (Laurent : « ca aurait deja du se debloquer tu dois trouver ») : bug réel découvert — `ok`
+// était calculé comme `statut !== 'erreur'`, mais un blocage Cloudflare met toujours `statut` à 'partiel'
+// (jamais 'erreur', cf. traiterLot), donc `ok` valait `true` MÊME pendant un blocage. Le test ci-dessus
+// (« ne compte que les échecs VRAIMENT consécutifs ») ne pouvait pas détecter ça : il vérifie seulement que
+// la condition `etatPrecedent.ok === false` existe, pas que `ok` est correctement écrit à `false` quand un
+// blocage vient d'avoir lieu. Résultat réel observé en base : la pause restait bloquée à 20 min (« échec
+// n°1 ») en boucle pendant plus de 24h au lieu de s'allonger (20 → 40 → 80 → 160), et le robot retentait
+// trop souvent pour laisser le blocage Cloudflare se lever.
+test('un blocage Cloudflare enregistre ok=false (sinon le prochain appel ne verra jamais le blocage précédent et la pause ne s’allongera jamais)', () => {
+  assert.match(source, /const ok = statut !== 'erreur' && !cloudflareBloque;/);
+  assert.match(source, /ok,\s*message: messageFinal/, 'le corps envoyé à sources_etat doit utiliser cette variable ok, pas un calcul inline équivalent à statut !== \'erreur\' seul');
+});
+
 test('migration 003_backoff : ajoute juste le compteur, sans toucher au reste de la table partagée sources_etat', () => {
   assert.match(migration, /alter table public\.sources_etat add column if not exists echecs_consecutifs integer not null default 0;/);
 });

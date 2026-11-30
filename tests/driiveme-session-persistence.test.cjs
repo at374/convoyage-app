@@ -15,7 +15,10 @@ const migration = fs.readFileSync(path.join(root, 'server/driiveme-sync-deploy/0
 
 test('runSync() tente de réutiliser une session stockée avant de se reconnecter', () => {
   assert.match(source, /const sessionStockee = await lireSession\(SUPABASE_URL, SERVICE_KEY, USER_ID\)/);
-  assert.match(source, /context = sessionStockee \? await browser\.newContext\(\{ storageState: sessionStockee \}\)/);
+  // 30/11/2026 : le contexte prend en plus des options anti-détection (user-agent, langue, fuseau —
+  // cf. driiveme-backoff-cloudflare.test.cjs), mais la règle reste la même : storageState réutilisé quand
+  // une session est stockée, jamais de reconnexion systématique.
+  assert.match(source, /context = sessionStockee\s*\n\s*\? await browser\.newContext\(\{ \.\.\.optsContexte, storageState: sessionStockee \}\)/);
   assert.match(source, /if \(!sessionStockee\) \{ await loginDriiveMe\(page, cred\.email, cred\.password\); reconnecteCeTour = true; \}/);
 });
 

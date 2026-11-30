@@ -314,14 +314,32 @@ async function runSync() {
   const aLire = passes.slice(cur0, Math.min(cur0 + LOT, passes.length));
 
   const sessionStockee = await lireSession(SUPABASE_URL, SERVICE_KEY, USER_ID).catch(() => null);
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+  // 30/11/2026 (Laurent : « il faut trouver la parade pour que le robot passe ») : jusqu'ici le contexte
+  // Playwright n'avait aucun habillage — pas de user-agent explicite, pas de langue/fuseau, et surtout
+  // navigator.webdriver resté à `true` (signal classique que Cloudflare utilise pour repérer un navigateur
+  // piloté). --disable-blink-features=AutomationControlled retire le bandeau « Chrome est contrôlé par un
+  // logiciel de test automatisé » et quelques signaux d'automatisation ; le script d'init masque
+  // navigator.webdriver avant que la moindre page de driiveme.com ne s'exécute. Ça ne garantit pas de
+  // passer un blocage déjà posé (seule la pause progressive ci-dessus peut le laisser se lever), mais ça
+  // réduit le risque d'en déclencher un nouveau.
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-blink-features=AutomationControlled'] });
   let missionsBucket = {}, villeCache = {};
   let statut = 'ok', detail = null, depsOk = 0, connexion = false, cloudflareBloque = false;
   let context = null;
   try {
+    const optsContexte = {
+      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+      viewport: { width: 1280, height: 800 },
+      locale: 'fr-FR',
+      timezoneId: 'Europe/Paris',
+      extraHTTPHeaders: { 'Accept-Language': 'fr-FR,fr;q=0.9' },
+    };
     // Réutilise la session de l'appel précédent si on en a une (pas de reconnexion = pas de formulaire
     // de connexion rempli = beaucoup moins visible pour l'anti-robot) ; sinon, contexte neuf + connexion.
-    context = sessionStockee ? await browser.newContext({ storageState: sessionStockee }).catch(() => browser.newContext()) : await browser.newContext();
+    context = sessionStockee
+      ? await browser.newContext({ ...optsContexte, storageState: sessionStockee }).catch(() => browser.newContext(optsContexte))
+      : await browser.newContext(optsContexte);
+    await context.addInitScript(() => { Object.defineProperty(navigator, 'webdriver', { get: () => undefined }); });
     const page = await context.newPage();
     let reconnecteCeTour = false;
     if (!sessionStockee) { await loginDriiveMe(page, cred.email, cred.password); reconnecteCeTour = true; }
@@ -387,10 +405,18 @@ async function runSync() {
     prochainEssai = new Date(Date.now() + pauseMin * 60000).toISOString();
     messageFinal = `DriiveMe refuse les lectures (HTTP 429/403, Cloudflare) ; pause de ${pauseMin} min (échec consécutif n°${echecsConsecutifs})`;
   }
+  // 30/11/2026 (Laurent : « ca aurait deja du se debloquer tu dois trouver ») : bug trouvé dans le correctif
+  // de la veille — `ok` était calculé comme `statut !== 'erreur'`, mais un blocage Cloudflare met `statut` à
+  // 'partiel' (jamais 'erreur', cf. traiterLot ci-dessus), donc `ok` était enregistré à `true` MÊME pendant un
+  // blocage. Au passage suivant, lireEtat() voyait `etatPrecedent.ok === true` et la condition de la ligne
+  // ci-dessus (`etatPrecedent.ok === false`) remettait `echecsPrecedents` à 0 à chaque fois : la pause restait
+  // bloquée à 20 min (échec « n°1 ») en boucle pendant plus de 24h, au lieu de s'allonger (20 → 40 → 80 → 160),
+  // et le robot retentait trop souvent pour laisser le blocage se lever. `ok` doit refléter le blocage.
+  const ok = statut !== 'erreur' && !cloudflareBloque;
   const etatResp = await fetch(`${SUPABASE_URL}/rest/v1/sources_etat?on_conflict=user_id,platform`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify([{ user_id: USER_ID, platform: PLATFORM, lu_le: new Date().toISOString(), maj_le: new Date().toISOString(), ok: statut !== 'erreur', message: messageFinal, echecs_consecutifs: echecsConsecutifs, prochain_essai: prochainEssai }]),
+    body: JSON.stringify([{ user_id: USER_ID, platform: PLATFORM, lu_le: new Date().toISOString(), maj_le: new Date().toISOString(), ok, message: messageFinal, echecs_consecutifs: echecsConsecutifs, prochain_essai: prochainEssai }]),
   }).catch((e) => { console.error(`[driiveme-sync] écriture sources_etat échouée : ${e.message}`); return null; });
   if (etatResp && !etatResp.ok) console.error(`[driiveme-sync] sources_etat refusé (${etatResp.status}) : ${(await etatResp.text()).slice(0, 300)}`);
 
