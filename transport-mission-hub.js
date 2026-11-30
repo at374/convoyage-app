@@ -4620,6 +4620,14 @@ function tadFor(task){
    phone:'05 58 56 87 50',status:'À réserver — prise en charge non confirmée',
    note:'Service gratuit, de 9 h à 12 h et de 13 h 30 à 16 h 30 selon le secteur, hors jours fériés. Réserver la veille avant 17 h, ou le samedi avant 12 h pour le lundi. Inscription avant le premier trajet. Confirmer l’adresse, l’arrêt Yégo et le créneau.'});
  }
+ const orthe=/\b(?:b[ée]lus|cagnotte|cauneille|hastingues|labatut|oeyregave|orist|orthevielle|pey|port[- ]de[- ]lanne|saint[- ]cricq[- ]du[- ]gave|saint[- ][ée]tienne[- ]d['’]orthe|saint[- ]lon[- ]les[- ]mines|sorde[- ]l['’]abbaye)\b/i;
+ const peyrehorade=/\bpeyrehorade\b/i;
+ if((weekday===null||weekday===3||weekday===5)&&
+    ((orthe.test(a)&&peyrehorade.test(b))||(orthe.test(b)&&peyrehorade.test(a)))){
+  base.push({name:'Transp’Orthe · Pays d’Orthe ↔ Peyrehorade',url:'https://www.trans-landes.fr/se-deplacer/tad/transp-orthe/peyrehorade/',bookingUrl:'https://tad.trans-landes.fr/',
+   phone:'05 58 56 80 88',status:'À réserver — prise en charge non confirmée',
+   note:'Mercredi et vendredi. Tarif adulte publié : 1 € le trajet ou 2 € aller-retour. Réserver au plus tard la veille à 16 h. Une réservation jusqu’à 1 h avant est possible si le service est déjà déclenché dans la commune et selon les places. Confirmer l’arrêt et le créneau.'});
+ }
  for(const line of ['360','380'])base.push(...proximitiReferences(task||{},line));
  const remiU=remiUVacationReference(task||{});
  if(remiU)base.push(remiU);
