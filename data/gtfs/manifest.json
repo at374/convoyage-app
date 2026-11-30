@@ -22,18 +22,18 @@
   "plagne-altitude": {
     "network": "La Plagne · navettes d’altitude",
     "file": "plagne-altitude.zip",
-    "sha256": "de668f7057affef5091a90d2ffc4f4482cdb29dce23b9ae56d97f9d89c14af57",
-    "bytes": 4289,
+    "sha256": "bd9a673999a8a4468fd4101905ec0da6fdfe27edb215a96757b7679c90b67556",
+    "bytes": 4716,
     "bounds": [
       45.499,
       6.657,
-      45.544,
-      6.708
+      45.568,
+      6.743
     ],
     "origin": "https://www.la-plagne.com/sites/default/files/brochures/pdf/PLAGNE%20CENTRE%20%20PLAGNE%201800%20%20PLAGNE%20BELLECOTE%20hiver%202026%202027.pdf",
-    "trips": 134,
-    "routes": 3,
-    "stops": 7
+    "trips": 143,
+    "routes": 4,
+    "stops": 10
   },
     "figeac-le-bus": {
       "network": "Figeac – Le Bus",
