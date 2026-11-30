@@ -66,7 +66,7 @@ function scheduledTrips(files,index,date){
  const services=servicesForDate(files,date);
  const results=[];
  for(const [tripId,trip] of index.tripById){
-  if(!services.has(trip.service_id))continue;
+  if(!services.has(trip.service_id)||index.frequencyByTrip?.has(tripId))continue;
   const times=index.timesByTrip.get(tripId)||[];
   if(times.length<2)continue;
   const route=index.routeById.get(trip.route_id);
@@ -103,7 +103,7 @@ function directCandidates(files,index,date,origins,destinations){
  const services=servicesForDate(files,date),journeys=[];
  if(!origins.size||!destinations.size)return journeys;
  for(const [tripId,trip] of tripsAtStops(index,origins.keys())){
-  if(!services.has(trip.service_id))continue;
+  if(!services.has(trip.service_id)||index.frequencyByTrip?.has(tripId))continue;
   const route=index.routeById.get(trip.route_id);
   if(!route)continue;
   const times=index.timesByTrip.get(tripId)||[];
@@ -238,7 +238,7 @@ function boundaryLegs(files,index,date,origins,destinations,{maxLegs=50000,minDe
  // Keep only legs starting near the origin or ending near the destination.
  trips: for(const [tripId,trip] of trips){
   if(++tripsSeen%2000===0&&Date.now()-startedAt>budgetMs){searchTruncated=true;break trips;}
-  if(!services.has(trip.service_id))continue;
+  if(!services.has(trip.service_id)||index.frequencyByTrip?.has(tripId))continue;
   const route=index.routeById.get(trip.route_id);if(!route)continue;
   const times=index.timesByTrip.get(tripId)||[];
   const targets=times.flatMap((time,position)=>destinations.has(time.stop_id)?[position]:[]);
@@ -392,7 +392,14 @@ function buildIndex(files,{serviceIds=null}={}){
   timesByTrip.get(time.trip_id).push(time);
  }
  for(const list of timesByTrip.values())list.sort((a,b)=>Number(a.stop_sequence)-Number(b.stop_sequence));
- return {stopById,routeById,tripById,timesByTrip,skippedStopTimes,sourceTrips:tripById.size+inactiveTrips.size,
+ const frequencyByTrip=new Map();
+ for(const row of csvRows(files['frequencies.txt']||'')){
+  if(!tripById.has(row.trip_id))continue;
+  if(!frequencyByTrip.has(row.trip_id))frequencyByTrip.set(row.trip_id,[]);
+  // Retain even malformed rows: never expose their template as a scheduled departure.
+  frequencyByTrip.get(row.trip_id).push(row);
+ }
+ return {stopById,routeById,tripById,timesByTrip,frequencyByTrip,skippedStopTimes,sourceTrips:tripById.size+inactiveTrips.size,
    counts:{stops:stopById.size,routes:routeById.size,trips:tripById.size,stopTimes},
    serviceConfirmed:false};
 }
