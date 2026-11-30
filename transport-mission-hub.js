@@ -4565,6 +4565,35 @@ function tadFor(task){
   base.push({"name":"PTi’Bus Val d’Azun · Arrens-Marsous ↔ Argelès-Gazost","url":"https://ccpvg.fr/app/uploads/1/2026/08/Flyer-TAD-Arrens-Argeles-Lourdes-sept-dec-2026.pdf","phone":"0 805 608 100","status":"À réserver — prise en charge non confirmée","note":"Fiche valable jusqu’au 31 décembre 2026. Service du lundi au vendredi hors jours fériés. Appeler de 8 h à 16 h au plus tard la veille, ou le vendredi pour le lundi. Tarif indiqué : 2 € le trajet. Correspondance liO 965 à Argelès-Gazost."});
  }
 
+
+ // S71 Friday evening: booking by noon the previous day, per Altibus.
+ if(day>='2026-12-18'&&day<='2027-03-26'&&new Date(day+'T12:00:00Z').getUTCDay()===5){
+  const stops=[
+   ['Aime – Gare routière',/\baime\b/i,'20:00',{lat:45.554627,lon:6.649081}],
+   ['Plagne 1800',/\bplagne[ -]+1800\b/i,'20:35'],
+   ['Plagne Bellecôte',/\b(?:plagne[ -]+)?bellec[ôo]te\b/i,'20:45',{lat:45.5149499,lon:6.6974908}],
+   ['Belle Plagne',/\bbelle[ -]+plagne\b/i,'20:50'],
+   ['Plagne Centre – Gare routière',/\bplagne[ -]+centre\b/i,'21:00',{lat:45.5067884,lon:6.6755677}],
+   ['Plagne Villages – Télébus',/\bplagne[ -]+villages?\b.*\bt[ée]l[ée]bus\b/i,'21:10',{lat:45.5062200,lon:6.6843224}],
+   ['Plagne Soleil',/\bplagne[ -]+soleil\b/i,'21:15'],
+   ['Plagne Aime 2000',/\baime[ -]+2000\b/i,'21:35',{lat:45.510015,lon:6.667830}]
+  ];
+  const match=(endpoint,label)=>{
+   const point=pt(endpoint);
+   if(point)return stops.findIndex(([, , ,stop])=>stop&&meters(point,stop)<=250);
+   const labelWithoutAime2000=label.replace(/\baime[ -]+2000\b/gi,'');
+   const matches=stops.filter(([,pattern],index)=>pattern.test(index===0?labelWithoutAime2000:label));
+   return matches.length===1?stops.indexOf(matches[0]):-1;
+  };
+  const from=match(task?.from,a),to=match(task?.to,b);
+  if(from>=0&&to>from){
+   base.push({name:'Cars Région Savoie · S71',url:'https://www.altibus.com/wp-content/uploads/S71-Aime-La-Plagne-station.pdf',
+    bookingUrl:'https://www.altibus.com/les-fiches-horaires/',status:'À réserver — prise en charge non confirmée',
+    note:'Réserver la veille avant midi (jeudi). Vérifier le quai, le tarif et la disponibilité auprès d’Altibus.',
+    timetableDirection:stops[from][0]+' → '+stops[to][0],timetableLabel:'Heure de départ → heure d’arrivée indicative',
+    timetable:[stops[from][2]+'–'+stops[to][2]]});
+  }
+ }
  // S72: only the courses explicitly marked "sur réservation" in the winter timetable.
  if(day>='2026-12-12'&&day<='2027-04-17'){
   const weekday=new Date(day+'T12:00:00Z').getUTCDay();
