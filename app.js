@@ -2855,7 +2855,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
               let entries=frequencyByLabel.get(label);
               if(!entries){entries=new Map();frequencyByLabel.set(label,entries);}
               for(const c of candidates||[]){
-                const key=JSON.stringify([c.network,c.date,c.tripId,c.fromStopId,c.toStopId,c.departureWindowStartSeconds,c.departureWindowEndSeconds]);
+                const key=JSON.stringify([c.network,c.date,c.tripId,c.from,c.to,c.departureWindowStartSeconds,c.departureWindowEndSeconds]);
                 entries.set(key,{...c,serviceConfirmed:false});
               }
             },
