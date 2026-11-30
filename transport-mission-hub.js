@@ -4688,6 +4688,17 @@ function tadFor(task){
    status:'Sous conditions d’accès — prise en charge non confirmée',
    note:'Sur réservation, jusqu’à trois allers-retours par semaine. Pour les PMR : domicile vers une adresse à Dax ou Saint-Paul-lès-Dax. Pour les plus de 80 ans : domicile vers un arrêt de substitution. Préciser sa situation à Trans-Landes et faire confirmer la desserte et le créneau.'});
  }
+ const biscabusLocal=/\b(?:biscarrosse|navarrosse|maguide|mountagnotte)\b/i;
+ // Le dépliant publie un calendrier distinct pour les samedis et des services sans réservation à Noël.
+ const biscabusSpecial=day&&((day>='2026-12-19'&&day<='2027-01-03')||
+  ['2026-11-11','2027-03-29','2027-05-01','2027-05-06','2027-05-08','2027-05-17'].includes(day));
+ const biscabusSaturday=weekday===6&&((day>='2026-09-07'&&day<='2026-10-31')||(day>='2027-04-03'&&day<='2027-06-05'));
+ const biscabusWeekday=weekday>=1&&weekday<=5&&day>='2026-11-02'&&day<='2027-06-11';
+ if(biscabusLocal.test(a)&&biscabusLocal.test(b)&&(!day||!biscabusSpecial&&(biscabusSaturday||biscabusWeekday))){
+  base.push({name:'Biscabus · plage, lac et bourg sur réservation',url:'https://www.trans-landes.fr/se-deplacer/tad/biscabus/demande/',
+   bookingUrl:'https://tad.trans-landes.fr/',phone:'05 58 56 80 86',status:'À réserver — prise en charge non confirmée',
+   note:'Selon le calendrier de la fiche du 7 septembre 2026 au 11 juin 2027. Réserver avant 17 h 30 la veille, ou le samedi avant midi pour un trajet le lundi. Correspondances avec les cars régionaux 415 et 511 à la gare routière. Confirmer l’arrêt et le départ auprès de Trans-Landes.'});
+ }
  for(const line of ['360','380'])base.push(...proximitiReferences(task||{},line));
  const remiU=remiUVacationReference(task||{});
  if(remiU)base.push(remiU);
