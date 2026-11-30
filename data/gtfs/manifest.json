@@ -3,6 +3,22 @@
  "generatedAt": "2026-11-29T21:58:49.735022+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+  "plagne-altitude": {
+    "network": "La Plagne · navette d’altitude vers Bellecôte",
+    "file": "plagne-altitude.zip",
+    "sha256": "9ded46febb8c96648c27cbeee0835182b17481a33044fdb0541fe8887554ab7f",
+    "bytes": 2113,
+    "bounds": [
+      45.499,
+      6.665,
+      45.522,
+      6.708
+    ],
+    "origin": "https://www.la-plagne.com/sites/default/files/brochures/pdf/PLAGNE%20CENTRE%20%20PLAGNE%201800%20%20PLAGNE%20BELLECOTE%20hiver%202026%202027.pdf",
+    "trips": 58,
+    "routes": 1,
+    "stops": 2
+  },
     "figeac-le-bus": {
       "network": "Figeac – Le Bus",
       "file": "figeac-le-bus.zip",
