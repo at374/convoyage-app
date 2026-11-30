@@ -153,7 +153,7 @@ self.onmessage=async({data})=>{
   const all=CPGTFSIndex.nearbyDirectTrips(feed.files,feed.index,date,from,to,radius||3000),best=new Map();
   for(const x of all){
    if(!(arriveBy?sec(x.arrival)<=sec(clock):sec(x.departure)>=sec(clock)))continue;
-   const k=String(x.tripId||'')+'|'+date,a=Number(x.accessDistanceMeters),e=Number(x.egressDistanceMeters);
+   const k=String(x.tripId||'')+'|'+date+'|'+(x.frequencyInstanceStartSeconds??''),a=Number(x.accessDistanceMeters),e=Number(x.egressDistanceMeters);
    if(!k||!Number.isFinite(a)||!Number.isFinite(e))continue;
    const score=a+e,prev=best.get(k);
    if(directMeters>0&&score>=directMeters)continue;
