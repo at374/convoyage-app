@@ -29,11 +29,30 @@ COURSES = [
     ('holiday', 1, '08:25 08:45 09:05 09:45'),
 ]
 
+# Sunday variants via Plagne Centre. The separate Bellecôte branches
+# are kept out of this extract until their boarding points are checked.
+SUNDAY = [
+    ('sun_mid_full', 0, '11:15 12:00 12:35'),
+    ('sun_mid_short', 0, '12:50 13:35 14:10'),
+    ('sun_early_short', 0, '13:45 14:30 15:05'),
+    ('sun_mid_full', 0, '15:10 15:55 16:30'),
+    ('sun_early_full', 0, '16:25 17:10 17:45'),
+    ('sun_early_short', 0, '17:10 17:55 18:30'),
+    ('sun_mid_short', 1, '07:55 08:20 09:10'),
+    ('sun_mid_full', 1, '09:15 09:40 10:30'),
+    ('sun_mid_full', 1, '13:30 13:55 14:45'),
+    ('sun_mid_short', 1, '14:30 14:55 15:45'),
+    ('sun_mid_full', 1, '15:35 16:00 16:50'),
+    ('sun_mid_full', 1, '17:00 17:25 18:15'),
+]
+
 
 def build(path):
     trips, times = [], []
-    for index, (service, direction, hours) in enumerate(COURSES, start=1):
+    for index, (service, direction, hours) in enumerate(COURSES + SUNDAY, start=1):
         stops = [STOPS[i] for i in (3, 2, 1, 0)] if direction else STOPS
+        if service.startswith('sun_'):
+            stops = [stop for stop in stops if stop[0] != 'bellecote']
         trip = f's71-{index}'
         trips.append(('S71', service, trip, stops[-1][1], direction))
         for seq, (stop, time) in enumerate(zip(stops, hours.split(), strict=True), start=1):
@@ -51,6 +70,10 @@ def build(path):
                         ('short', 1, 1, 1, 1, 1, 0, 0, '20261214', '20270402'),
                         ('late', 1, 1, 1, 1, 1, 0, 0, '20261214', '20270423'),
                         ('spring', 1, 1, 1, 1, 1, 0, 0, '20261217', '20270329'),
+                        ('sun_mid_full', 0, 0, 0, 0, 0, 0, 1, '20261220', '20270418'),
+                        ('sun_mid_short', 0, 0, 0, 0, 0, 0, 1, '20261220', '20270321'),
+                        ('sun_early_short', 0, 0, 0, 0, 0, 0, 1, '20261213', '20270321'),
+                        ('sun_early_full', 0, 0, 0, 0, 0, 0, 1, '20261213', '20270418'),
                         ('friday', 0, 0, 0, 0, 1, 0, 0, '20261218', '20270326'),
                     ])
         write_table(archive, 'calendar_dates', 'service_id,date,exception_type',
