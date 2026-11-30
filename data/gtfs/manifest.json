@@ -916,10 +916,10 @@
    "fares": false
   },
   "les-deux-alpes-express": {
-    "network": "Les 2 Alpes · lignes 1 à 5",
+    "network": "Les 2 Alpes · lignes 1 à 6",
     "file": "les-deux-alpes-express.zip",
-    "sha256": "2b89b931ee8ca033341a416829c5532a62abfef2550603e9fd77ecfdcf5f5fa0",
-    "bytes": 19111,
+    "sha256": "0a2ff0360d88ced1ad4c50b2d3196f81baa0e9a950b99a1ea7cf8c2158cc31d2",
+    "bytes": 20900,
     "bounds": [
       44.998,
       6.11,
@@ -927,8 +927,8 @@
       6.135
     ],
     "origin": "https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-1.pdf",
-    "trips": 168,
-    "routes": 5,
+    "trips": 182,
+    "routes": 6,
     "stops": 29
   },
   "lebus-tain-tournon": {
