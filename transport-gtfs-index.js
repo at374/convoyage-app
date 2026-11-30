@@ -106,10 +106,12 @@ function directCandidates(files,index,date,origins,destinations){
  const services=servicesForDate(files,date),journeys=[];
  if(!origins.size||!destinations.size)return journeys;
  for(const [tripId,trip] of tripsAtStops(index,origins.keys())){
-  if(!services.has(trip.service_id)||index.frequencyByTrip?.has(tripId))continue;
+  if(!services.has(trip.service_id))continue;
   const route=index.routeById.get(trip.route_id);
   if(!route)continue;
-  const times=index.timesByTrip.get(tripId)||[];
+  const instances=index.frequencyByTrip?.has(tripId)?exactFrequencyTrips(index,tripId):[{times:index.timesByTrip.get(tripId)||[]}];
+  for(const instance of instances){
+  const times=instance.times;
   for(let i=0;i<times.length;i++){
    const start=times[i],from=origins.get(start.stop_id);
    if(!from||!regularAccess(start.pickup_type)||minutes(start.departure_time)===null)continue;
@@ -121,11 +123,12 @@ function directCandidates(files,index,date,origins,destinations){
     found.add(end.stop_id);
     const arrival=minutes(end.arrival_time);
     if(arrival===null||arrival<minutes(start.departure_time)||!regularAccess(end.drop_off_type))continue;
-    journeys.push({tripId,routeId:trip.route_id,line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),date,
+    journeys.push({tripId,frequencyInstanceStartSeconds:instance.instanceStartSeconds??null,routeId:trip.route_id,line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),date,
      from:start.stop_id,to:end.stop_id,departure:start.departure_time,arrival:end.arrival_time,
      serviceScheduled:true,serviceConfirmed:false,onDemand:demandAccess(start.pickup_type)||demandAccess(end.drop_off_type),
      exactOrigin:false,exactDestination:false,accessVerified:false,priceEUR:null});
    }
+  }
   }
  }
  return journeys.sort((a,b)=>minutes(a.departure)-minutes(b.departure));
