@@ -4101,20 +4101,20 @@
    "horizon_days": 21
   },
   "savoie-s71": {
-   "network": "Cars Région Savoie · S71 Aime–La Plagne",
-   "file": "savoie-s71.zip",
-   "bounds": [
-    45.498,
-    6.641,
-    45.562,
-    6.705
-   ],
-   "bytes": 1822,
-   "sha256": "a7f74ce14038b2226569eb0302572e1d2ff111d6910fe4c5ec6af83c1f7b8795",
-   "origin": "https://www.altibus.com/wp-content/uploads/S71-Aime-La-Plagne-station.pdf",
-   "trips": 10,
-   "routes": 1,
-   "stops": 4
+    "network": "Cars Région Savoie · S71 Aime–La Plagne",
+    "file": "savoie-s71.zip",
+    "bounds": [
+      45.498,
+      6.641,
+      45.562,
+      6.705
+    ],
+    "bytes": 2224,
+    "sha256": "1fca708d2a0ea590dc5b148090a1d527daadeb1df40c7207eb5ab06d089a1292",
+    "origin": "https://www.altibus.com/wp-content/uploads/S71-Aime-La-Plagne-station.pdf",
+    "trips": 23,
+    "routes": 1,
+    "stops": 4
   },
   "plagne-montalbert": {
    "network": "La Plagne · Aime Gare – Montalbert",
