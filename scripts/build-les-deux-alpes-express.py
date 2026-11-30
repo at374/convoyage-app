@@ -1,6 +1,7 @@
-"""Build the winter 2026–27 Les 2 Alpes lines 1 and 2 GTFS.
+"""Build the winter 2026–27 Les 2 Alpes lines 1 to 3 GTFS.
 Usage: python build-les-deux-alpes-express.py official-stop-source.zip output.zip
 Stop source: https://transport-data-gouv-fr-resource-history-prod.cellar-c2.services.clever-cloud.com/83810/83810.20260122.171349.183237.zip
+Line 3: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-3.pdf
 Line 2: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-2.pdf
 Line 1: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-1.pdf
 """
@@ -64,6 +65,29 @@ JANDRI_PEAK = set((
 ).split())
 
 
+# The row order follows the municipal grid, including repeated stops.
+VENOSC_STOPS = (
+    '61103 61203 61303 61403 60500 60401 61703 60301 112101 60203 '
+    '112100 60301 61703 60400 168503 60603 61103 61203 61303 61403 60500 '
+    '60401 61703 156203 61903 62003 59403 59503 59603 59803 59903 60103 '
+    '112100 60301 61703 60400 168503 60603 61103 61203 61303 61403 60500'
+).split()
+
+VENOSC_TO_BLEUETS = (0, 2, 3, 4, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 21, 22)
+VENOSC_TO_JANDRI = VENOSC_TO_BLEUETS + (25, 27, 28, 29, 32)
+JANDRI_VIA_1800 = (0, 1, 2, 4, 6, 7, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 28, 30, 31, 32, 35)
+
+
+def venosc_courses():
+    yield ('winter', '07:10 07:35 08:00', VENOSC_STOPS[:16], VENOSC_TO_BLEUETS)
+    yield ('winter', '08:25', VENOSC_STOPS[:21] + VENOSC_STOPS[23:],
+           VENOSC_TO_JANDRI + tuple(42 + offset for offset in JANDRI_VIA_1800[3:]))
+    yield ('winter', '09:52 10:45 15:52 16:27 17:02 17:37 18:12', VENOSC_STOPS[20:], JANDRI_VIA_1800)
+    yield ('peak', '12:39', VENOSC_STOPS[4:16], (0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 12, 13))
+    yield ('peak', '12:55 13:20 13:45', VENOSC_STOPS[:16], VENOSC_TO_BLEUETS)
+    yield ('winter', '14:10', VENOSC_STOPS[:21], VENOSC_TO_JANDRI)
+
+
 def write_table(archive, name, fields, rows):
     buffer = io.StringIO(newline='')
     writer = csv.writer(buffer, lineterminator='\n')
@@ -101,11 +125,21 @@ def build(source, output):
             terminal = sequence == len(JANDRI_STOPS)
             arrival = clock(start + offset + (5 if terminal and departure >= '18:15' else 0))
             times.append((trip_id, arrival, arrival, stop_id, sequence, int(terminal), int(sequence == 1)))
+    for service, departures, stop_ids, offsets in venosc_courses():
+        for departure in departures.split():
+            hour, minute = map(int, departure.split(':'))
+            start = hour * 60 + minute
+            trip_id = 'venosc-' + departure.replace(':', '')
+            trips.append(('3', service, trip_id, stops[stop_ids[-1]][0], 0))
+            for sequence, (stop_id, offset) in enumerate(zip(stop_ids, offsets, strict=True), start=1):
+                arrival = clock(start + offset)
+                times.append((trip_id, arrival, arrival, stop_id, sequence, int(sequence == len(stop_ids)), int(sequence == 1)))
     with ZipFile(output, 'w') as archive:
         write_table(archive, 'agency', 'agency_id,agency_name,agency_url,agency_timezone',
                     [('l2a', 'Navettes Les 2 Alpes', 'https://www.mairie2alpes.fr/mon-quotidien/transport-et-stationnement/navettes-gratuites/', 'Europe/Paris')])
         write_table(archive, 'routes', 'route_id,agency_id,route_short_name,route_long_name,route_type',
-                    [('1', 'l2a', '1', 'Les 2 Alpes Express', 3), ('2', 'l2a', '2', '1800 Jandri', 3)])
+                    [('1', 'l2a', '1', 'Les 2 Alpes Express', 3), ('2', 'l2a', '2', '1800 Jandri', 3),
+                     ('3', 'l2a', '3', 'Télécabine de Venosc – 1800', 3)])
         write_table(archive, 'stops', 'stop_id,stop_name,stop_lat,stop_lon',
                     [(stop_id, *values) for stop_id, values in stops.items()])
         write_table(archive, 'calendar', 'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
