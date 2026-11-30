@@ -4640,6 +4640,20 @@ function tadFor(task){
      ' Les pages de réservation indiquent la veille à 16 h, la fiche horaire de septembre indique 17 h. Réserver avant 16 h par précaution et confirmer l’arrêt et le créneau.'});
   }
  }
+ const seignanxOrigin=/\b(?:biarrotte|biaudos|saint[- ]andr[ée][- ]de[- ]seignanx|saint[- ]barth[ée]lemy|saint[- ]laurent[- ]de[- ]gosse)\b/i;
+ const seignanxRoutes=[
+  [1,/\bsaint[- ](?:andr[ée]|martin)[- ]de[- ]seignanx\b/i,[2,4,6],'Mardi et jeudi matin et après-midi, samedi matin.'],
+  [2,/\b(?:saint[- ]martin[- ]de[- ]seignanx|ondres|tarnos)\b/i,[3,6],'Mercredi matin et après-midi, samedi après-midi.'],
+  [3,/\bbayonne\b/i,[5],'Vendredi matin et après-midi. À Bayonne, arrêt Réduit Boufflers.']
+ ];
+ for(const [line,destination,days,service] of seignanxRoutes){
+  if((!day||day>='2026-11-03'&&days.includes(weekday))&&
+     ((seignanxOrigin.test(a)&&destination.test(b))||(seignanxOrigin.test(b)&&destination.test(a)))){
+   base.push({name:'Seignanx mobilités · itinéraire '+line,url:'https://www.trans-landes.fr/se-deplacer/tad/tad-seignanx-mobilites/itineraire-'+line+'/',
+    bookingUrl:'https://tad.trans-landes.fr/',phone:'05 58 56 87 56',status:'À réserver — prise en charge non confirmée',
+    note:service+' Hors jours fériés. Tarif publié : 1 € le trajet. Réserver avant 17 h la veille, ou le dernier jour ouvré en cas de férié. L’opérateur confirme l’arrêt et l’heure de prise en charge.'});
+  }
+ }
  for(const line of ['360','380'])base.push(...proximitiReferences(task||{},line));
  const remiU=remiUVacationReference(task||{});
  if(remiU)base.push(remiU);
