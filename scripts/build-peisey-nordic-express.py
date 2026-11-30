@@ -1,4 +1,4 @@
-"""Peisey-Vallandry circuits C and D, winter 2026–27.
+"""Peisey-Vallandry circuits B, B bis, C and D, winter 2026–27.
 Timetable: https://www.peisey-vallandry.com/brochures-plans.html
 Coordinates: OpenStreetMap contributors (boarding platforms).
 """
@@ -18,6 +18,9 @@ STOPS = [
     ('pont-baudin', 'Site nordique – Pont Baudin (parking)', 45.529056, 6.783639),
     ('vanoise', 'Plan-Peisey – Hôtel La Vanoise', 45.5499218, 6.7647428),
     ('chalets', 'Vallandry – Les Chalets de Bellecôte', 45.5596283, 6.7654125),
+    # Published stopping places, OSM platforms 9954360216 and 5603051084.
+    ('roscanvel', 'Peisey Village – Place Roscanvel', 45.5431585, 6.7572327),
+    ('villaret', 'Le Villaret – Télévillage', 45.5484832, 6.7545761),
 ]
 COURSES = [
     (('charvet', 'villards', 'vallandry-sud', 'pont-baudin'), (
@@ -68,6 +71,20 @@ def interstations_calls():
             yield direction, number, calls
 
 
+def valley_courses():
+    uphill = ('pont-baudin', 'roscanvel', 'villaret')
+    for route, direction, departures in (
+        ('B', 0, (*range(495, 1156, 30), 1205)),
+        ('B', 1, (*range(510, 1141, 30), 1180)),
+        ('Bbis', 0, range(540, 1081, 30)),
+        ('Bbis', 1, range(525, 1066, 30)),
+    ):
+        stops = uphill[::-1] if direction else uphill
+        offsets = (0, 5, 15) if direction else (0, 10, 15)
+        for departure in departures:
+            yield route, direction, departure, tuple(zip(stops, offsets, strict=True))
+
+
 def build(output):
     trips, times = [], []
     for direction, (stops, departures) in enumerate(COURSES):
@@ -85,15 +102,26 @@ def build(output):
         for sequence, (stop, time) in enumerate(calls, start=1):
             clock = time + ':00'
             times.append((trip_id, clock, clock, stop, sequence, int(sequence == len(calls)), int(sequence == 1)))
+    for route, direction, departure, calls in valley_courses():
+        for service in ('winter',) if route == 'B' else ('christmas', 'february'):
+            trip_id = f'{route}-{direction}-{departure}-{service}'
+            trips.append((route, service, trip_id, stop_names[calls[-1][0]], direction))
+            for sequence, (stop, offset) in enumerate(calls, start=1):
+                minute = departure + offset
+                clock = f'{minute // 60:02d}:{minute % 60:02d}:00'
+                times.append((trip_id, clock, clock, stop, sequence, int(sequence == len(calls)), int(sequence == 1)))
     with ZipFile(output, 'w') as archive:
         write_table(archive, 'agency', 'agency_id,agency_name,agency_url,agency_timezone',
                     [('peisey', 'Navettes Peisey-Vallandry', 'https://www.peisey-vallandry.com/navettes-bus.html', 'Europe/Paris')])
         write_table(archive, 'routes', 'route_id,agency_id,route_short_name,route_long_name,route_type',
-                    [('C', 'peisey', 'C', 'Nordic Express', 3), ('D', 'peisey', 'D', 'Inter-stations', 3)])
+                    [('C', 'peisey', 'C', 'Nordic Express', 3), ('D', 'peisey', 'D', 'Inter-stations', 3), ('B', 'peisey', 'B', 'Le Villaret – Site nordique', 3),
+                     ('Bbis', 'peisey', 'B bis', 'Le Villaret – Site nordique (vacances)', 3)])
         write_table(archive, 'stops', 'stop_id,stop_name,stop_lat,stop_lon', STOPS)
         write_table(archive, 'calendar',
                     'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
-                    [('winter', 1, 1, 1, 1, 1, 1, 1, '20261212', '20270424')])
+                    [('winter', 1, 1, 1, 1, 1, 1, 1, '20261212', '20270424'),
+                     ('christmas', 1, 1, 1, 1, 1, 1, 1, '20261219', '20270103'),
+                     ('february', 1, 1, 1, 1, 1, 1, 1, '20270206', '20270307')])
         write_table(archive, 'trips', 'route_id,service_id,trip_id,trip_headsign,direction_id', trips)
         write_table(archive, 'stop_times',
                     'trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type', times)
