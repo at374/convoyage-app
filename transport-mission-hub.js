@@ -4444,6 +4444,13 @@ function remiChateaurouxFeederReference(task,a,b){
 function tadFor(task){
  const pts=[pt(task?.from),pt(task?.to)].filter(Boolean),base=TAD.filter(t=>pts.some(p=>p.lat>=t.bounds[0]&&p.lat<=t.bounds[2]&&p.lon>=t.bounds[1]&&p.lon<=t.bounds[3]));
  const a=endpointText(task?.from)+' '+String(task?.fromName||task?.fromCity||task?.origin||''),b=endpointText(task?.to)+' '+String(task?.toName||task?.toCity||task?.destination||'');
+ const valAzun=/\b(?:arrens|marsous|aucun|bun|gaillagos|arcizans[- ]dessus|arras[- ]en[- ]lavedan)\b/i;
+ const argeles=/\bargel[èe]s[- ]gazost\b/i;
+ const day=parisDayParts(task?.latestArrival||task?.earliestDeparture)?.day;
+ if((!day||day>='2026-09-01'&&day<='2026-12-31')&&
+    ((valAzun.test(a)&&argeles.test(b))||(valAzun.test(b)&&argeles.test(a)))){
+  base.push({"name":"PTi’Bus Val d’Azun · Arrens-Marsous ↔ Argelès-Gazost","url":"https://ccpvg.fr/app/uploads/1/2026/08/Flyer-TAD-Arrens-Argeles-Lourdes-sept-dec-2026.pdf","phone":"0 805 608 100","status":"À réserver — prise en charge non confirmée","note":"Fiche valable jusqu’au 31 décembre 2026. Service du lundi au vendredi hors jours fériés. Appeler de 8 h à 16 h au plus tard la veille, ou le vendredi pour le lundi. Tarif indiqué : 2 € le trajet. Correspondance liO 965 à Argelès-Gazost."});
+ }
  for(const line of ['360','380'])base.push(...proximitiReferences(task||{},line));
  const remiU=remiUVacationReference(task||{});
  if(remiU)base.push(remiU);
