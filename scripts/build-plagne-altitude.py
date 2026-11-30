@@ -2,6 +2,7 @@
 
 Timetable: https://www.la-plagne.com/sites/default/files/brochures/pdf/PLAGNE%20CENTRE%20%20PLAGNE%201800%20%20PLAGNE%20BELLECOTE%20hiver%202026%202027.pdf
 Villages timetable: https://www.la-plagne.com/sites/default/files/brochures/pdf/Plagne%20Villages%20-%20Plagne%20Soleil%202026%202027.pdf
+Charmettes timetable: https://www.la-plagne.com/sites/default/files/brochures/pdf/Les%20Charmettes%20Plagne%20Centre%20Aime%202000%20hiver%202026%202027.pdf
 Season: https://www.la-plagne.com/dates-d-ouverture
 """
 import csv
@@ -19,6 +20,10 @@ STOPS = [
     # OSM boarding platforms 5777501741 and 5777501744.
     ('villages-telebus', 'Plagne Villages – Télébus', 45.5062200, 6.6843224),
     ('villages-sommet', 'Plagne Villages – Sommet', 45.5044323, 6.6883934),
+    # Coordinates published by La Plagne for the named shuttle stops.
+    ('charmettes', 'Les Charmettes', 45.535493, 6.671799),
+    ('bobsleigh', 'Piste de Bobsleigh', 45.519837, 6.683011),
+    ('aime2000', 'Plagne Aime 2000', 45.510015, 6.667830),
 ]
 
 # The published column « Plagne 1800 » has no named platform, and
@@ -63,12 +68,27 @@ def build(output):
         ):
             time = clock(departure + offset)
             times.append((trip_id, time, time, stop, sequence, int(sequence == 3), int(sequence == 1)))
+    charmettes_stops = ('charmettes', 'bobsleigh', 'centre', 'aime2000')
+    outbound = [420, 475, *range(540, 1201, 60), 1350, 1410]
+    inbound = [*range(450, 1171, 60), 1320, 1380, 1440]
+    for direction, departures, stop_ids, terminus in (
+        (0, outbound, charmettes_stops, 'Plagne Aime 2000'),
+        (1, inbound, charmettes_stops[::-1], 'Les Charmettes'),
+    ):
+        for departure in departures:
+            trip_id = f'charmettes-{direction}-{departure}'
+            offsets = (0, 10, 25, 35) if direction == 0 and departure == 475 else (0, 10, 20, 30)
+            trips.append(('charmettes', 'winter', trip_id, terminus, direction))
+            for sequence, (stop, offset) in enumerate(zip(stop_ids, offsets, strict=True), start=1):
+                time = clock(departure + offset)
+                times.append((trip_id, time, time, stop, sequence, int(sequence == 4), int(sequence == 1)))
     with ZipFile(output, 'w') as archive:
         write_table(archive, 'agency', 'agency_id,agency_name,agency_url,agency_timezone',
                     [('plagne', 'Navettes de La Plagne', OPERATOR_URL, 'Europe/Paris')])
         write_table(archive, 'routes', 'route_id,agency_id,route_short_name,route_long_name,route_type',
                     [('centre-bellecote', 'plagne', 'Bellecôte', 'Plagne Centre – Plagne Bellecôte', 3),
-                     ('villages', 'plagne', 'Villages', 'Plagne Soleil – Plagne Villages', 3)])
+                     ('villages', 'plagne', 'Villages', 'Plagne Soleil – Plagne Villages', 3),
+                     ('charmettes', 'plagne', 'Charmettes', 'Les Charmettes – Plagne Aime 2000', 3)])
         write_table(archive, 'stops', 'stop_id,stop_name,stop_lat,stop_lon', STOPS)
         write_table(archive, 'calendar',
                     'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
