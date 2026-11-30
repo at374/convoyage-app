@@ -391,12 +391,13 @@ function frequencyWindows(index,tripId){
  return result;
 }
 // Generate exact departures only; end_time is exclusive.
-function* exactFrequencyTrips(index,tripId){
+function* exactFrequencyTrips(index,tripId,{minStartSeconds=-Infinity,maxStartSeconds=Infinity}={}){
  const times=index.timesByTrip.get(tripId)||[];
  const format=seconds=>[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
  for(const window of frequencyWindows(index,tripId)){
   if(!window.exactTimes)continue;
-  for(let start=window.startSeconds;start<window.endSeconds;start+=window.headwaySeconds){
+  const first=window.startSeconds+Math.max(0,Math.ceil((minStartSeconds-window.startSeconds)/window.headwaySeconds))*window.headwaySeconds;
+  for(let start=first;start<window.endSeconds&&start<=maxStartSeconds;start+=window.headwaySeconds){
    const offset=start-window.templateStartSeconds;
    const rows=times.map(row=>{
     const shifted={...row};
