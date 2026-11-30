@@ -244,9 +244,12 @@ function boundaryLegs(files,index,date,origins,destinations,{maxLegs=50000,minDe
  // Keep only legs starting near the origin or ending near the destination.
  trips: for(const [tripId,trip] of trips){
   if(++tripsSeen%2000===0&&Date.now()-startedAt>budgetMs){searchTruncated=true;break trips;}
-  if(!services.has(trip.service_id)||index.frequencyByTrip?.has(tripId))continue;
+  if(!services.has(trip.service_id))continue;
   const route=index.routeById.get(trip.route_id);if(!route)continue;
-  const times=index.timesByTrip.get(tripId)||[];
+  const instances=index.frequencyByTrip?.has(tripId)?exactFrequencyTrips(index,tripId):[{times:index.timesByTrip.get(tripId)||[]}];
+  for(const instance of instances){
+  if(Date.now()-startedAt>budgetMs){searchTruncated=true;break trips;}
+  const times=instance.times;
   const targets=times.flatMap((time,position)=>destinations.has(time.stop_id)?[position]:[]);
   for(let i=0;i<times.length;i++){
    const start=times[i],fromOrigin=origins.has(start.stop_id);
@@ -261,12 +264,13 @@ function boundaryLegs(files,index,date,origins,destinations,{maxLegs=50000,minDe
     const arrivalMinutes=minutes(end.arrival_time);
     if(arrivalMinutes===null||Math.round(arrivalMinutes*60)>maxArrivalSeconds||arrivalMinutes<departureMinutes||
        !(Number(end.stop_sequence)>Number(start.stop_sequence))||!regularAccess(end.drop_off_type)||start.stop_id===end.stop_id)continue;
-    const leg={tripId,routeId:trip.route_id,line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),
+    const leg={tripId,frequencyInstanceStartSeconds:instance.instanceStartSeconds??null,routeId:trip.route_id,line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),
      from:start.stop_id,to:end.stop_id,departure:start.departure_time,arrival:end.arrival_time,
      departureMinutes,arrivalMinutes,serviceConfirmed:false,onDemand:demandAccess(start.pickup_type)||demandAccess(end.drop_off_type)};
     if(fromOrigin&&!add(firstByStop,{...leg,toTransfer:end.stop_id}))break trips;
     if(destinations.has(end.stop_id)&&!add(secondByStop,{...leg,toTransfer:start.stop_id}))break trips;
    }
+  }
   }
  }
  return {firstByStop,secondByStop,searchTruncated};
@@ -341,7 +345,7 @@ function transferCandidates(files,index,date,origins,destinations,{
     const b=second[i],waitSeconds=Math.round(b.departureMinutes*60)-Math.round(a.arrivalMinutes*60),waitMinutes=waitSeconds/60;
     if(waitSeconds>maxWaitMinutes*60)break;
     if(++examined>maxExaminedPairs||(examined%500===0&&Date.now()-startedAt>budgetMs)){searchTruncated=true;break pairs;}
-    if(a.tripId===b.tripId||a.from===b.to)continue;
+    if((a.tripId===b.tripId&&a.frequencyInstanceStartSeconds===b.frequencyInstanceStartSeconds)||a.from===b.to)continue;
     const seconds=required(stopId,a,b);
     if(seconds===null||waitSeconds<seconds)continue;
     if(journeys.length>=maxCandidates){searchTruncated=true;break pairs;}
