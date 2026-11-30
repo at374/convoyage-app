@@ -3,6 +3,22 @@
  "generatedAt": "2026-11-29T21:58:49.735022+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+  "savoie-s72": {
+    "network": "Cars Région Savoie · S72 Landry–Les Coches",
+    "file": "savoie-s72.zip",
+    "bounds": [
+      45.548,
+      6.719,
+      45.581,
+      6.742
+    ],
+    "bytes": 1657,
+    "sha256": "c5d104cbf305dc6507de2c5b05b2188cca8ebed46dce24432b236ff58ce2587c",
+    "origin": "https://www.altibus.com/wp-content/uploads/S72-Landry-Montchavin-Les-Coches.pdf",
+    "trips": 14,
+    "routes": 1,
+    "stops": 3
+  },
   "plagne-montalbert": {
     "network": "La Plagne · Aime Gare – Montalbert",
     "file": "plagne-montalbert.zip",
