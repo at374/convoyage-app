@@ -4490,6 +4490,16 @@ function tadFor(task){
    status:'À réserver — prise en charge non confirmée',
    note:'Gratuit, entre arrêts désignés. Mercredi et samedi : 9 h à 18 h de novembre à mai, 8 h à 19 h 30 de juin à octobre. Jeudi : 8 h à 14 h. Hors jours fériés. Par téléphone, réserver avant 17 h la veille ou le jour ouvré précédent. Confirmer les arrêts et le créneau.'});
  }
+ // Desserte en Soule vérifiée dans la liste des destinations officielles TXIK TXAK.
+ const souleCommune=/\b(?:maul[ée]on[- ]licharre|tardets[- ]sorholus|licq[- ]ath[ée]rey|barcus|ch[ée]raute)\b/i;
+ const souleDepose=/\b(?:maul[ée]on[- ]licharre|tardets[- ]sorholus|barcus|ch[ée]raute|l.h[ôo]pital[- ]saint[- ]blaise)\b/i;
+ if((!day||new Date(day+'T12:00:00Z').getUTCDay()!==0)&&
+    ((souleCommune.test(a)&&souleDepose.test(b))||(souleCommune.test(b)&&souleDepose.test(a)))){
+  base.push({name:'TXIK TXAK · transport à la demande en Soule',url:'https://www.txiktxak.fr/vos-moyens-de-transport-a-la-carte/le-service-de-transport-a-la-demande/',
+   bookingUrl:'https://txiktxak-paysbasque.simpliciti.fr/',phone:'05 47 75 76 64',
+   status:'Desserte et créneau à vérifier — réservation obligatoire',
+   note:'Du lundi au samedi, hors jours fériés. Réservation possible jusqu’à une heure avant le départ, sous réserve de disponibilité. Tarif publié : 1,40 € le voyage. La desserte s’effectue entre une adresse et un point de dépose autorisé. Vérifier les adresses exactes auprès de TXIK TXAK.'});
+ }
  for(const line of ['360','380'])base.push(...proximitiReferences(task||{},line));
  const remiU=remiUVacationReference(task||{});
  if(remiU)base.push(remiU);
