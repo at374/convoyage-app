@@ -471,7 +471,7 @@ async function runSync() {
   // contre ~5% en temps normal avant le blocage) alors que la fiche détail, elle, a bien ses dates. À retirer
   // une fois la cause trouvée.
   if (echantillonDatesVides && !cloudflareBloque && !blocageSilencieux) {
-    messageFinal += ` | échantillon carte sans date : ${echantillonDatesVides.replace(/\s+/g, ' ').slice(0, 500)}`;
+    messageFinal += ` | échantillon carte sans date : ${echantillonDatesVides.replace(/\s+/g, ' ').slice(0, 2500)}`;
   }
   // 30/11/2026 (Laurent : « ca aurait deja du se debloquer tu dois trouver ») : bug trouvé dans le correctif
   // de la veille — `ok` était calculé comme `statut !== 'erreur'`, mais un blocage Cloudflare met `statut` à

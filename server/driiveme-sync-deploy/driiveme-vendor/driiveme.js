@@ -47,7 +47,14 @@
       // que la fiche détail d'une mission, elle, affiche bien ses dates — cf. capture de Laurent). Sonde
       // temporaire : capture le HTML brut de la première carte sans date rencontrée, pour diagnostiquer sans
       // qu'il ait besoin de faire quoi que ce soit — à retirer une fois la cause trouvée.
-      if (!du && !au && !echantillonDatesVides) echantillonDatesVides = c.slice(0, 900);
+      // 30/11/2026 (suite) : le premier échantillon (0-900) ne montrait que le bloc villes (qui, lui, se lit
+      // très bien) — le format a changé plus loin dans la carte. On cherche directement si le nom de l'attribut
+      // existe encore quelque part (sous une autre forme d'écriture) ; sinon on dit explicitement qu'il est
+      // absent et on montre un bloc plus large pour repérer ce qui l'a remplacé.
+      if (!du && !au && !echantillonDatesVides) {
+        const idx = c.indexOf('ilterDateBeginAvailability');
+        echantillonDatesVides = idx >= 0 ? c.slice(Math.max(0, idx - 250), idx + 450) : '[attribut filterDateBeginAvailabilityValue absent de la carte] ' + c.slice(0, 2500);
+      }
       const client = propre((/propos[ée]e par ([^<]+)</.exec(c) || [])[1] || '');
       missions.push({
         external_id: id, ids: { driiveme: id }, from: d.ville, to: a.ville, from_department: dep(d.cp), to_department: dep(a.cp),
