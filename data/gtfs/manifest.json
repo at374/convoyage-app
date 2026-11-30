@@ -3,6 +3,22 @@
  "generatedAt": "2026-11-30T18:52:03.538595+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+  "arc-1600-2000": {
+    "network": "Les Arcs · Arc 1600 – Arc 1950/2000",
+    "file": "arc-1600-2000.zip",
+    "bounds": [
+      45.566,
+      6.78,
+      45.605,
+      6.84
+    ],
+    "bytes": 17252,
+    "sha256": "9c1107ed4a63a26a81285224ed51760ffed0e133d73bc8f2151169a6a9c164a0",
+    "origin": "https://www.lesarcs.com/fr/guide-pratique-les-arcs/se-deplacer-et-se-stationner/navettes-arc-1600",
+    "trips": 282,
+    "routes": 1,
+    "stops": 16
+  },
   "arc-1600-1800": {
     "network": "Les Arcs · Arc 1600 – Arc 1800",
     "file": "arc-1600-1800.zip",
