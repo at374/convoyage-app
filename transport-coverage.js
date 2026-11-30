@@ -301,7 +301,11 @@ function stateOf(n,diag,now=Date.now()){
 function inventory(storage,now=Date.now()){
  const diag=load(storage);
  const rows=NETWORKS.map(n=>{const d=DETAILS[n.id]||{};const real=diag?.networks?.[n.id]||null;const state=stateOf(n,diag,now);
+  // Réseau ajouté sans fiche détaillée : blocage, action et niveau de tarif prudents par défaut (jamais « vérifiés »).
   return {...n,match:undefined,...d,state,real,
+   tarif:d.tarif||(n.fareOk?'partiels':'manquants'),
+   blocage:d.blocage||'Pas encore vérifié en réel (voir la note du réseau)',
+   action:d.action||'Contrôler la source officielle, puis lancer le diagnostic téléphone',
    horaires:state==='Validé en réel'?'réels':d.horaires||'indisponibles',
    marche:real?(real.walked>0?'calculée (réel)':'non calculée (réel)'):(n.recorded.length?'calculée (données enregistrées)':'non vérifiée'),
    couverture:state==='Validé en réel'?'validée':state==='Non raccordé'?'absente':'partielle',
