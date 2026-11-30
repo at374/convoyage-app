@@ -4654,6 +4654,31 @@ function tadFor(task){
     note:service+' Hors jours fériés. Tarif publié : 1 € le trajet. Réserver avant 17 h la veille, ou le dernier jour ouvré en cas de férié. L’opérateur confirme l’arrêt et l’heure de prise en charge.'});
   }
  }
+ const saintPaulDax=/\bsaint[- ]paul[- ]l[èe]s[- ]dax\b/i;
+ const daxCity=text=>/\bdax\b/i.test(text)&&!saintPaulDax.test(text)&&!/\bb[ée]nesse[- ]l[èe]s[- ]dax\b/i.test(text);
+ const couralinRoutes=[
+  ['A',/\b(?:herm|gourbera)\b/i,text=>saintPaulDax.test(text)],
+  ['B',/\bt[ée]thieu\b/i,text=>saintPaulDax.test(text)],
+  ['C',/\b(?:candresse|yzosse)\b/i,daxCity],
+  ['D',/\bsaugnac[- ]et[- ]cambran\b/i,daxCity],
+  ['E',/\b(?:siest|heugas|b[ée]nesse[- ]l[èe]s[- ]dax|saint[- ]pandelon)\b/i,daxCity],
+  ['F',/\b(?:rivi[èe]re[- ]saas[- ]et[- ]gourby|angoum[ée]|m[ée]es)\b/i,daxCity],
+  ['G',/\b(?:tercis[- ]les[- ]bains|oeyreluy)\b/i,daxCity]
+ ];
+ // Calendrier 2026–2027 de la zone A (académie de Bordeaux).
+ const zoneAHoliday=day&&[['2026-10-17','2026-11-02'],['2026-12-19','2027-01-04'],
+  ['2027-02-13','2027-03-01'],['2027-04-10','2027-04-26']].some(([start,end])=>day>=start&&day<end);
+ if(weekday!==0){
+  for(const [line,origin,destination] of couralinRoutes){
+   if(line==='G'&&day&&weekday!==6&&!zoneAHoliday)continue;
+   if((origin.test(a)&&destination(b))||(origin.test(b)&&destination(a))){
+    base.push({name:'Couralin+ · ligne '+line,url:'https://www.trans-landes.fr/se-deplacer/tad/couralin/'+line.toLowerCase()+'/',
+     bookingUrl:'https://tad.trans-landes.fr/',phone:'05 58 56 80 85',status:'À réserver — prise en charge non confirmée',
+     note:(line==='G'?'Samedi toute l’année et en semaine pendant les vacances de la zone A (calendrier 2026–2027 intégré hors été). ':'Du lundi au samedi. ')+
+      'Hors jours fériés. Pour le lundi, réserver le samedi avant midi. Pour les autres jours, la page générale indique 17 h la veille et certaines fiches de ligne 16 h. Vérifier la limite, l’arrêt et le créneau auprès de Trans-Landes.'});
+   }
+  }
+ }
  for(const line of ['360','380'])base.push(...proximitiReferences(task||{},line));
  const remiU=remiUVacationReference(task||{});
  if(remiU)base.push(remiU);
