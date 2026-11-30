@@ -4481,6 +4481,15 @@ function tadFor(task){
    }
   }
  }
+ const aspe=/\b(?:sarrance|bedous|aydius|osse[- ]en[- ]aspe|l[ée]es[- ]athas|accous|lescun|cette[- ]eygun|etsaut|borce|urdos)\b/i;
+ const aspeFrom=a.match(aspe)?.[0],aspeTo=b.match(aspe)?.[0];
+ if(aspeFrom&&aspeTo&&scheduleLabel(aspeFrom)!==scheduleLabel(aspeTo)&&
+    (!day||[3,4,6].includes(new Date(day+'T12:00:00Z').getUTCDay()))){
+  base.push({name:'Mou Ha · TAD vallée d’Aspe',url:'https://www.hautbearn.fr/vivre-habiter/se-deplacer/transports-en-commun',
+   bookingUrl:'https://start.tpo-resa.padam.io',phone:'05 64 19 02 59',
+   status:'À réserver — prise en charge non confirmée',
+   note:'Gratuit, entre arrêts désignés. Mercredi et samedi : 9 h à 18 h de novembre à mai, 8 h à 19 h 30 de juin à octobre. Jeudi : 8 h à 14 h. Hors jours fériés. Par téléphone, réserver avant 17 h la veille ou le jour ouvré précédent. Confirmer les arrêts et le créneau.'});
+ }
  for(const line of ['360','380'])base.push(...proximitiReferences(task||{},line));
  const remiU=remiUVacationReference(task||{});
  if(remiU)base.push(remiU);
