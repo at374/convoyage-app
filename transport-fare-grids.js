@@ -8,6 +8,9 @@
 'use strict';
 // Entrées vérifiées uniquement. Laisser vide plutôt qu'approximatif.
 const GRIDS=[
+ {network:'Les Arcs',operatorPattern:'^Les Arcs · Arc 1600 – Arc 1800$',modes:['Bus'],amount:0,currency:'EUR',
+  product:'Navette gratuite',validFrom:'2026-12-12',validUntil:'2027-04-24',
+  source:'https://www.hautetarentaise.fr/cms_viewFile.php?idtf=254034&path=Guide-Mobilite-Hiver-2026-2027-interactif.pdf#page=13',checkedAt:'2026-11-30',flat:true},
  {network:'Haute-Tarentaise',operatorPattern:'^Haute-Tarentaise · Bourg-Saint-Maurice – Landry$',modes:['Bus'],amount:0,currency:'EUR',
   product:'Navette gratuite',validFrom:'2026-12-12',validUntil:'2027-04-24',
   source:'https://www.hautetarentaise.fr/cms_viewFile.php?idtf=254034&path=Guide-Mobilite-Hiver-2026-2027-interactif.pdf#page=13',checkedAt:'2026-11-30',flat:true},

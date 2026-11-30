@@ -3,6 +3,22 @@
  "generatedAt": "2026-11-30T18:52:03.538595+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+  "arc-1600-1800": {
+    "network": "Les Arcs · Arc 1600 – Arc 1800",
+    "file": "arc-1600-1800.zip",
+    "bounds": [
+      45.565,
+      6.77,
+      45.604,
+      6.801
+    ],
+    "bytes": 14248,
+    "sha256": "62c3d094e5f835349f6bcaf8dccfd0cf63770a0118226f932da7848d26395836",
+    "origin": "https://www.lesarcs.com/fr/guide-pratique-les-arcs/se-deplacer-et-se-stationner/navettes-arc-1800",
+    "trips": 296,
+    "routes": 1,
+    "stops": 13
+  },
   "bourg-landry": {
     "network": "Haute-Tarentaise · Bourg-Saint-Maurice – Landry",
     "file": "bourg-landry.zip",
