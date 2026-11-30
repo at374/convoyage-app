@@ -5,6 +5,7 @@ ENV PORT=8080
 COPY package.json ./package.json
 RUN npm install --omit=dev
 COPY driiveme-sync.cjs ./driiveme-sync.cjs
+COPY alertes-filtre.cjs ./alertes-filtre.cjs
 COPY driiveme-vendor ./driiveme-vendor
 EXPOSE 8080
 CMD ["node", "driiveme-sync.cjs"]
