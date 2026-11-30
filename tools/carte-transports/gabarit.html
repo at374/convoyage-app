@@ -37,6 +37,24 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{text-align:left;
 <div style="display:grid;gap:10px;align-content:start"><div id="info">Touchez un point pour voir le réseau.</div><div id="list"></div></div>
 </section>
 <section><h2>Mises à jour automatiques</h2><table id="wf"></table></section>
+<section id="reseaux-a-raccorder" aria-labelledby="titre-restants">
+<h2 id="titre-restants">Réseaux à raccorder</h2>
+<p class="sub">Écarts vérifiés au 30 novembre 2026. Cette liste sera complétée au fil de l’inventaire national.</p>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th scope="col">Territoire</th><th scope="col">Réseau ou service</th><th scope="col">Travail restant</th></tr></thead>
+<tbody>
+<tr><td>Savoie</td><td><a href="https://transport.data.gouv.fr/datasets/transport-urbain-par-cable-courchevel-hiver-2026-2027">Courchevel · transport par câble</a></td><td>Prendre en charge les fréquences de passage du GTFS.</td></tr>
+<tr><td>Isère</td><td><a href="https://transport.data.gouv.fr/datasets/gtfs-les-2alpes-saison-hiver-2025-2026">Les Deux Alpes · navettes</a></td><td>Récupérer un calendrier valable après le 27 novembre 2026.</td></tr>
+<tr><td>Savoie</td><td><a href="https://www.la-plagne.com/decouvrir-la-plagne/pratique/navettes-liaisons/navettes-liaisons-en-altitude">La Plagne · navettes d’altitude</a></td><td>Intégrer les fiches horaires officielles ou un GTFS exploitable.</td></tr>
+<tr><td>Landes</td><td><a href="https://transport.data.gouv.fr/datasets/offre-de-transport-cc-cote-landes-nature">Digo · navettes estivales</a></td><td>Récupérer des horaires estivaux à jour. Le service Digo à la demande est déjà raccordé.</td></tr>
+<tr><td>Landes</td><td><a href="https://www.trans-landes.fr/se-deplacer/lignes/escape-te/horaires/">Escape Te ! · extension vers Arjuzanx Lac</a></td><td>Vérifier le calendrier de réservation de l’été 2027.</td></tr>
+<tr><td>Hautes-Pyrénées</td><td><a href="https://transport.data.gouv.fr/datasets/tad-arrens-marsous-lourdes">PTi’Bus · liaison directe vers Lourdes</a></td><td>Vérifier le prochain calendrier de la desserte estivale. La liaison Arrens–Argelès est déjà référencée.</td></tr>
+</tbody></table>
+</div>
+<h3>Inventaire national à vérifier</h3>
+<p class="sub">Sur les 489 jeux GTFS relevés dans le catalogue national, 158 ont été rapprochés du manifeste par leur adresse de source et 331 restent à examiner par opérateur et par territoire. Ce dernier chiffre inclut des réseaux déjà couverts sous une autre référence. <a href="https://transport.data.gouv.fr/api/datasets">Catalogue national</a></p>
+</section>
 <section><h2>À surveiller</h2><div id="watch"></div><p class="sub">Rémi 36 · ligne L (Mouhet – Tilly – Argenton-sur-Creuse) : horaires à Argenton et téléphone de réservation dans les fiches mission.</p></section>
 </main>
 <script>
