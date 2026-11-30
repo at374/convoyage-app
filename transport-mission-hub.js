@@ -4621,12 +4621,24 @@ function tadFor(task){
    note:'Service gratuit, de 9 h à 12 h et de 13 h 30 à 16 h 30 selon le secteur, hors jours fériés. Réserver la veille avant 17 h, ou le samedi avant 12 h pour le lundi. Inscription avant le premier trajet. Confirmer l’adresse, l’arrêt Yégo et le créneau.'});
  }
  const orthe=/\b(?:b[ée]lus|cagnotte|cauneille|hastingues|labatut|oeyregave|orist|orthevielle|pey|port[- ]de[- ]lanne|saint[- ]cricq[- ]du[- ]gave|saint[- ][ée]tienne[- ]d['’]orthe|saint[- ]lon[- ]les[- ]mines|sorde[- ]l['’]abbaye)\b/i;
+ const arrigans=/\b(?:estibeaux|habas|gaas|mimbaste|misson|mouscard[èe]s|ossages|pouillon|tilh)\b/i;
  const peyrehorade=/\bpeyrehorade\b/i;
- if((weekday===null||weekday===3||weekday===5)&&
-    ((orthe.test(a)&&peyrehorade.test(b))||(orthe.test(b)&&peyrehorade.test(a)))){
-  base.push({name:'Transp’Orthe · Pays d’Orthe ↔ Peyrehorade',url:'https://www.trans-landes.fr/se-deplacer/tad/transp-orthe/peyrehorade/',bookingUrl:'https://tad.trans-landes.fr/',
-   phone:'05 58 56 80 88',status:'À réserver — prise en charge non confirmée',
-   note:'Mercredi et vendredi. Tarif adulte publié : 1 € le trajet ou 2 € aller-retour. Réserver au plus tard la veille à 16 h. Une réservation jusqu’à 1 h avant est possible si le service est déjà déclenché dans la commune et selon les places. Confirmer l’arrêt et le créneau.'});
+ // Jours et plages sur place d’après la fiche Trans-Landes en vigueur au 01/09/2026.
+ const transportheServices=[
+  ['Pays d’Orthe',orthe,'Peyrehorade',peyrehorade,[3,5],'Mercredi et vendredi, de 9 h à 11 h ou de 9 h 45 à 11 h 45 sur place.','peyrehorade/',1],
+  ['Pays d’Orthe',new RegExp(orthe.source+'|'+peyrehorade.source,'i'),'Dax',/\bdax\b/i,[2,4,6],'Mardi, jeudi et samedi, de 14 h 30 à 17 h 30 sur place.','dax/',1.5],
+  ['Arrigans',arrigans,'Peyrehorade',peyrehorade,[4,5],'Jeudi de 9 h 30 à 11 h 30, vendredi de 14 h 30 à 17 h 30 sur place.','arrigan-peyrehorade/',1],
+  ['Arrigans',arrigans,'Dax',/\bdax\b/i,[3,6],'Mercredi de 14 h 30 à 17 h 30, samedi de 9 h à 11 h sur place.','arrigan-dax/',1.5],
+  ['Arrigans',arrigans,'Orthez',/\borthez\b/i,[2],'Mardi, de 9 h 30 à 11 h 30 sur place.','arrigan-orthez/',1.5]
+ ];
+ for(const [sector,origin,city,destination,days,window,page,price] of transportheServices){
+  if((weekday===null||days.includes(weekday))&&
+     ((origin.test(a)&&destination.test(b))||(origin.test(b)&&destination.test(a)))){
+   base.push({name:'Transp’Orthe · '+sector+' ↔ '+city,url:'https://www.trans-landes.fr/se-deplacer/tad/transp-orthe/'+page,
+    bookingUrl:'https://tad.trans-landes.fr/',phone:'05 58 56 80 88',status:'À réserver — prise en charge non confirmée',
+    note:window+' Tarif adulte : '+(price===1?'1 € le trajet, 2 € aller-retour.':'1,50 € le trajet, 3 € aller-retour.')+
+     ' Les pages de réservation indiquent la veille à 16 h, la fiche horaire de septembre indique 17 h. Réserver avant 16 h par précaution et confirmer l’arrêt et le créneau.'});
+  }
  }
  for(const line of ['360','380'])base.push(...proximitiReferences(task||{},line));
  const remiU=remiUVacationReference(task||{});
