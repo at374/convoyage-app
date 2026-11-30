@@ -1,6 +1,7 @@
-"""Build the published Plagne Centre → Bellecôte winter bus timetable.
+"""Build the published winter bus timetables for La Plagne.
 
 Timetable: https://www.la-plagne.com/sites/default/files/brochures/pdf/PLAGNE%20CENTRE%20%20PLAGNE%201800%20%20PLAGNE%20BELLECOTE%20hiver%202026%202027.pdf
+Villages timetable: https://www.la-plagne.com/sites/default/files/brochures/pdf/Plagne%20Villages%20-%20Plagne%20Soleil%202026%202027.pdf
 Season: https://www.la-plagne.com/dates-d-ouverture
 """
 import csv
@@ -15,6 +16,9 @@ OPERATOR_URL = 'https://www.la-plagne.com/decouvrir-la-plagne/pratique/navettes-
 STOPS = [
     ('centre', 'Plagne Centre – Gare routière', 45.5067276, 6.6757305),
     ('bellecote', 'Plagne Bellecôte', 45.5149499, 6.6974908),
+    # OSM boarding platforms 5777501741 and 5777501744.
+    ('villages-telebus', 'Plagne Villages – Télébus', 45.5062200, 6.6843224),
+    ('villages-sommet', 'Plagne Villages – Sommet', 45.5044323, 6.6883934),
 ]
 
 # The published column « Plagne 1800 » has no named platform, and
@@ -49,11 +53,22 @@ def build(output):
             (trip_id, first, first, 'centre', 1, 0, 1),
             (trip_id, last, last, 'bellecote', 2, 1, 0),
         ])
+    # The Soleil column does not distinguish the Cervin and Granges platforms.
+    # Use the three timed calls whose boarding points are unambiguous.
+    for departure in range(8 * 60 + 55, 23 * 60 + 16, 20):
+        trip_id = f'villages-{departure // 60:02d}{departure % 60:02d}'
+        trips.append(('villages', 'winter', trip_id, 'Plagne Villages – Télébus (boucle)', 0))
+        for sequence, (stop, offset) in enumerate(
+            [('villages-telebus', 0), ('villages-sommet', 5), ('villages-telebus', 10)], start=1
+        ):
+            time = clock(departure + offset)
+            times.append((trip_id, time, time, stop, sequence, int(sequence == 3), int(sequence == 1)))
     with ZipFile(output, 'w') as archive:
         write_table(archive, 'agency', 'agency_id,agency_name,agency_url,agency_timezone',
                     [('plagne', 'Navettes de La Plagne', OPERATOR_URL, 'Europe/Paris')])
         write_table(archive, 'routes', 'route_id,agency_id,route_short_name,route_long_name,route_type',
-                    [('centre-bellecote', 'plagne', 'Bellecôte', 'Plagne Centre – Plagne Bellecôte', 3)])
+                    [('centre-bellecote', 'plagne', 'Bellecôte', 'Plagne Centre – Plagne Bellecôte', 3),
+                     ('villages', 'plagne', 'Villages', 'Plagne Soleil – Plagne Villages', 3)])
         write_table(archive, 'stops', 'stop_id,stop_name,stop_lat,stop_lon', STOPS)
         write_table(archive, 'calendar',
                     'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
