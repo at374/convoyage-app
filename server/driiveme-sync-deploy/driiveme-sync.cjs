@@ -35,6 +35,17 @@
  *   DRIIVEME_USER_ID          uuid Supabase (auth.users.id) pour qui on synchronise
  *   PORT                      port HTTP (fourni par Cloud Run)
  *   DRIIVEME_LOT              (optionnel) nombre de départements (x2 côtés) lus par appel — défaut 4
+ *   DRIIVEME_REGION_PRIORITAIRE (optionnel) code région (CPGeo.REGIONS, ex. "ARA") relu en boucle rapide
+ *                              (voir LOT_REGION) EN PLUS de la rotation nationale ci-dessus ; vide/absent =
+ *                              désactivé, aucun changement de comportement. 30/11/2026 (Laurent : sa région,
+ *                              Auvergne-Rhône-Alpes, doit se rafraîchir toutes les 30 min plutôt que d'attendre
+ *                              le tour national complet, ~8h) — demande volontairement limitée à SA région (et
+ *                              espacée de 30 min, pas à chaque appel) après l'avoir chiffré avec lui : toute la
+ *                              relire à chaque appel (10 min) aurait multiplié le trafic par 6 en continu, soit
+ *                              le genre de volume qui a déclenché le blocage Cloudflare corrigé plus tôt ce jour.
+ *   DRIIVEME_LOT_REGION        (optionnel) nombre de départements régionaux (x2 côtés) lus par appel — défaut 8
+ *                              (avec 12 départements ARA = 24 passes, 8/appel boucle la région en 3 appels,
+ *                              donc ~30 min au rythme Cloud Scheduler de ~10 min/appel)
  */
 'use strict';
 const http = require('node:http');
@@ -47,6 +58,15 @@ const PLATFORM = 'DriiveMe';
 const BASE_URL = 'https://www.driiveme.com';
 const LOGIN_URL = BASE_URL + '/fr-FR/connexion.html';
 const PAUSE_VILLE_MS = 7000, PAUSE_PAGE_MS = 3000, MAX_PAGES = 10, TAILLE_PAGE = CPDriiveMe.TAILLE_PAGE;
+// 30/11/2026 (Laurent : région de résidence relue plus souvent que le reste de la France) : en plus de la
+// rotation nationale normale (listePassesNationale, un tour complet ~8h), on relit en boucle les départements
+// d'UNE région prioritaire (la sienne, p. ex. Auvergne-Rhône-Alpes) à un rythme indépendant et bien plus
+// rapide — 30 min pour boucler toute la région, au lieu d'attendre le tour national complet. Désactivé par
+// défaut (DRIIVEME_REGION_PRIORITAIRE vide) pour ne rien changer tant que ce n'est pas explicitement configuré
+// sur ce déploiement ; LOT_REGION est dimensionné pour qu'une région de 12 départements (24 passes départ +
+// arrivée) boucle en 3 appels (~10 min chacun) = ~30 min.
+const REGION_PRIORITAIRE = (process.env.DRIIVEME_REGION_PRIORITAIRE || '').trim();
+const LOT_REGION = Math.max(1, Number(process.env.DRIIVEME_LOT_REGION) || 8);
 
 function env(name) {
   const v = process.env[name];
@@ -82,16 +102,18 @@ async function supabaseUpsert(url, key, table, rows, onConflict) {
 }
 
 // ---------- Curseur de rotation (table plateforme_curseurs, V322) ----------
-async function lireCurseur(url, key, userId) {
-  const r = await fetch(`${url}/rest/v1/plateforme_curseurs?user_id=eq.${userId}&platform=eq.${PLATFORM}&select=position`, {
+// `cle` permet de garder, sous la même table, un curseur INDÉPENDANT pour la rotation régionale prioritaire
+// (30/11/2026) sans toucher au curseur national ni à la table — une simple valeur de `platform` différente.
+async function lireCurseur(url, key, userId, cle = PLATFORM) {
+  const r = await fetch(`${url}/rest/v1/plateforme_curseurs?user_id=eq.${userId}&platform=eq.${encodeURIComponent(cle)}&select=position`, {
     headers: { apikey: key, Authorization: `Bearer ${key}` },
   });
   if (!r.ok) return 0;
   const rows = await r.json();
   return (rows && rows[0] && Number.isFinite(rows[0].position)) ? rows[0].position : 0;
 }
-async function ecrireCurseur(url, key, userId, position) {
-  await supabaseUpsert(url, key, 'plateforme_curseurs', [{ user_id: userId, platform: PLATFORM, position, updated_at: new Date().toISOString() }], 'user_id,platform');
+async function ecrireCurseur(url, key, userId, position, cle = PLATFORM) {
+  await supabaseUpsert(url, key, 'plateforme_curseurs', [{ user_id: userId, platform: cle, position, updated_at: new Date().toISOString() }], 'user_id,platform');
 }
 // ---------- Session persistante (table plateforme_sessions, 29/11/2026) ----------
 // Avant ce commit, runSync() se reconnectait TOUJOURS depuis zéro (navigateur neuf + formulaire de connexion
@@ -315,6 +337,17 @@ function listePassesNationale() {
   for (const c of codes) passes.push({ cote: 'arrivee', dep: c });
   return passes;
 }
+// 30/11/2026 : mêmes passes que listePassesNationale(), mais restreintes aux départements d'UNE région
+// (code CPGeo.REGIONS, ex. 'ARA' pour Auvergne-Rhône-Alpes) — pour la rotation prioritaire plus rapide.
+// Code région inconnu ou vide → liste vide (la priorité régionale reste simplement désactivée).
+function listePassesRegion(codeRegion) {
+  if (!codeRegion) return [];
+  const codes = Object.keys(CPGeo.DEPARTEMENTS).filter((c) => CPGeo.DEPARTEMENTS[c].region === codeRegion).sort();
+  const passes = [];
+  for (const c of codes) passes.push({ cote: 'depart', dep: c });
+  for (const c of codes) passes.push({ cote: 'arrivee', dep: c });
+  return passes;
+}
 
 async function runSync() {
   const SUPABASE_URL = env('SUPABASE_URL');
@@ -342,6 +375,13 @@ async function runSync() {
   // Ne jamais chevaucher la fin du tour : le dernier lot peut être plus petit (ex. 2 sur 4).
   const aLire = passes.slice(cur0, Math.min(cur0 + LOT, passes.length));
 
+  // Rotation régionale prioritaire (30/11/2026) : curseur indépendant, sous une autre clé de la même table,
+  // pour ne jamais interférer avec le curseur/cycle national (purge, détection de blocage) ci-dessus.
+  const CLE_CURSEUR_REGION = PLATFORM + ':region:' + REGION_PRIORITAIRE;
+  const passesRegion = listePassesRegion(REGION_PRIORITAIRE);
+  const curRegion0 = passesRegion.length ? (await lireCurseur(SUPABASE_URL, SERVICE_KEY, USER_ID, CLE_CURSEUR_REGION)) % passesRegion.length : 0;
+  const aRegion = passesRegion.slice(curRegion0, Math.min(curRegion0 + LOT_REGION, passesRegion.length));
+
   const sessionStockee = await lireSession(SUPABASE_URL, SERVICE_KEY, USER_ID).catch(() => null);
   // 30/11/2026 (Laurent : « il faut trouver la parade pour que le robot passe ») : jusqu'ici le contexte
   // Playwright n'avait aucun habillage — pas de user-agent explicite, pas de langue/fuseau, et surtout
@@ -354,6 +394,7 @@ async function runSync() {
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-blink-features=AutomationControlled'] });
   let missionsBucket = {}, villeCache = {};
   let statut = 'ok', detail = null, depsOk = 0, connexion = false, cloudflareBloque = false;
+  let depsOkRegion = 0; // uniquement pour le journal ; n'influence jamais cycleFailed/purge (logique nationale)
   let context = null;
   try {
     const optsContexte = {
@@ -395,6 +436,20 @@ async function runSync() {
     connexion = resultat.connexionPerdue;
     cloudflareBloque = resultat.cloudflareBloque;
     console.log(`[driiveme-sync] lot ${cur0}-${(cur0 + aLire.length - 1) % passes.length} (sur ${passes.length}) : ${depsOk}/${aLire.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
+
+    // 30/11/2026 : lot régional prioritaire, sur la même session déjà connectée — seulement si la rotation
+    // nationale ci-dessus s'est bien déroulée (pas de déconnexion ni de blocage détecté). Son résultat
+    // (missions, statut) se fond avec celui du lot national, mais ni cycleFailed ni la purge nationale n'en
+    // dépendent jamais : un souci régional n'empêche pas le tour national de se terminer proprement.
+    if (aRegion.length && !connexion && !cloudflareBloque) {
+      const resultatRegion = await traiterLot(page, aRegion, villeCache);
+      Object.assign(missionsBucket, resultatRegion.missionsBucket);
+      depsOkRegion = resultatRegion.depsOk;
+      if (resultatRegion.cloudflareBloque) cloudflareBloque = true;
+      if (resultatRegion.connexionPerdue) connexion = true;
+      if (resultatRegion.statut !== 'ok' && statut === 'ok') statut = 'partiel';
+      console.log(`[driiveme-sync] lot région ${REGION_PRIORITAIRE} ${curRegion0}-${(curRegion0 + aRegion.length - 1) % passesRegion.length} (sur ${passesRegion.length}) : ${depsOkRegion}/${aRegion.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
+    }
   } catch (e) {
     statut = 'erreur'; detail = e.message;
     console.error(`[driiveme-sync] échec général : ${e.message}`);
@@ -412,6 +467,13 @@ async function runSync() {
   const curseurSuivant = connexion ? cur0 : (cur0 + aLire.length) % passes.length;
   if (!connexion) await ecrireCurseur(SUPABASE_URL, SERVICE_KEY, USER_ID, curseurSuivant);
   if (depsOk !== aLire.length || statut !== 'ok') cycleFailed = true;
+
+  // Curseur régional : avance uniquement si on a effectivement pu le lire ce tour-ci (jamais si la session
+  // a sauté avant ou pendant, ni s'il n'y a aucun département dans cette région — code inconnu ou désactivée).
+  if (aRegion.length && !connexion) {
+    const curseurRegionSuivant = (curRegion0 + aRegion.length) % passesRegion.length;
+    await ecrireCurseur(SUPABASE_URL, SERVICE_KEY, USER_ID, curseurRegionSuivant, CLE_CURSEUR_REGION);
+  }
 
   const store = { cp70_missions_autres: { DriiveMe: missionsBucket }, cp72_acceptees: {}, cp50_hiflow_missions: {}, cp96_factures: {}, cp95_devis: {}, cp98_attente: {} };
   const rows = CPSync.buildRows(store, USER_ID, { plateformes: ['DriiveMe'] }).map((r) => ({ ...r, first_seen_at: undefined }));
