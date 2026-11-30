@@ -2740,8 +2740,8 @@
   "totoom-occitanie": {
    "network": "TOTOOM (Occitanie)",
    "file": "totoom-occitanie.zip",
-   "sha256": "c36d8e9323f3903e19fd37534336fd3b490d7641246a6c9906ce89b8b78aeb16",
-   "bytes": 12290,
+   "sha256": "84a7c2cbb1c56e3e1a488c85efc1a88c559f4b91dc6c39b751d73725c577b17d",
+   "bytes": 12282,
    "origin": "https://transport.data.gouv.fr/resources/84275/download",
    "bounds": [
     43.3,
@@ -2752,13 +2752,16 @@
    "routes": 5,
    "trips": 80,
    "stops": 21,
-   "fares": true
+   "fares": true,
+   "agencies": [
+    "SAS Totoom"
+   ]
   },
   "transpor-pays-or": {
    "network": "TranspOr (Pays de l Or)",
    "file": "transpor-pays-or.zip",
-   "sha256": "a773fdc002661fe92fe15bbfc9a589f155d9c20c71c296e6060e8dbfa450a071",
-   "bytes": 52227,
+   "sha256": "7d0f5d7e14dedec95e29063babb2f683210f99f74308516187fb174680e26eed",
+   "bytes": 31502,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/84a0902b-ed56-4a09-8eb7-bb58601ba084",
    "bounds": [
     43.45,
@@ -2766,10 +2769,13 @@
     43.8,
     4.2
    ],
-   "routes": 6,
-   "trips": 172,
-   "stops": 329,
-   "fares": false
+   "routes": 5,
+   "trips": 157,
+   "stops": 114,
+   "fares": false,
+   "agencies": [
+    "Transp'Or"
+   ]
   },
   "capbus-agde": {
    "network": "CapBus (Hérault Méditerranée)",
@@ -3869,8 +3875,8 @@
   "naolib-nantes": {
    "network": "Naolib (Nantes Métropole)",
    "file": "naolib-nantes.zip",
-   "sha256": "e5e673be3db2cf5c049c8df21a6b000bf9f5c28636a134a9a2124a3f2647a875",
-   "bytes": 6615996,
+   "sha256": "06faf909da390885e7a8bc406c0ff44e5d639aeb0987f4a1b486c46178f4201e",
+   "bytes": 6480793,
    "origin": "https://transport.data.gouv.fr/resources/84101/download",
    "bounds": [
     47.13,
@@ -3881,13 +3887,14 @@
    "routes": 94,
    "trips": 47630,
    "stops": 3362,
-   "fares": true
+   "fares": true,
+   "horizon_days": 7
   },
   "tbm-bordeaux": {
    "network": "TBM (Bordeaux Métropole)",
    "file": "tbm-bordeaux.zip",
-   "sha256": "752335dcf78d798c7c9c1dc1253d5c3579add8aa779091bd18d698afcc2a7a93",
-   "bytes": 8266283,
+   "sha256": "5fa2b15bb80b3e23b446a5f17a6c0440dd7bf85b698e7671f6dc97eb40195fef",
+   "bytes": 7193296,
    "origin": "https://transport.data.gouv.fr/resources/83024/download",
    "bounds": [
     44.75,
@@ -3898,7 +3905,8 @@
    "routes": 123,
    "trips": 38042,
    "stops": 5200,
-   "fares": false
+   "fares": false,
+   "horizon_days": 6
   },
   "irigo-angers": {
    "network": "Irigo (Angers Loire Métropole)",

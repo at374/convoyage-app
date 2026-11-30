@@ -265,6 +265,7 @@ function attachGTFSFares(feed,rows,F=root.CPGTFSFares){
 // Consignes de réservation d'un transport à la demande selon le réseau (sources : fiches horaires et sites des réseaux, 18/11/2026).
 function bookingNote(nets){
  const n=String(nets||'');
+ if(/totoom/i.test(n))return '📞 TOTOOM : réservation obligatoire, au plus tard 2 h avant le départ, sur totoom.fr, l’application Totoom ou au 07 71 10 02 45';
  if(/ginko/i.test(n))return '📞 transport à la demande Ginko : à réserver jusqu’à la veille avant 18 h, sur ginko.voyage ou au 03 70 27 71 60 (lundi–samedi 7 h–19 h) ; pas de réservation le dimanche et les jours fériés pour le lendemain';
  if(/divia/i.test(n))return '📞 transport à la demande Divia : compte à créer au préalable (appli « Divia à la demande », divia.fr ou 03 80 11 29 29, lundi–samedi 7 h–19 h) ; délai exact de réservation à confirmer auprès de Divia';
  if(/mobigo/i.test(n))return '📞 transport à la demande Mobigo : à réserver à l’avance, au plus tard la veille ; renseignements et réservation au 03 80 11 29 29 ; délai et numéro exacts sur la fiche horaire de la ligne';
@@ -1139,6 +1140,10 @@ function nationalResourceForTrip(resources,operator,from,to){
 // sur l'étendue réelle des arrêts (marge ~3 km). Les réseaux urbains « 5 métropoles / villes de France »
 // ajoutés le 20/11 ont un écart résiduel de 10-12 % (quelques km, suburbs) jugé mineur, non corrigé ici.
 const LOCAL_GTFS_NETWORKS=[
+ ['totoom-occitanie','TOTOOM','totoom-occitanie.zip',[43.38,3.66,43.71,4.23]],
+ ['transpor-pays-or','Transp’Or (Pays de l’Or)','transpor-pays-or.zip',[43.49,3.87,43.69,4.15]],
+ ['capbus-agde','CapBus (Agde)','capbus-agde.zip',[43.26,3.39,43.48,3.54]],
+ ['ole-lunel','Olé (Lunel Agglo)','ole-lunel.zip',[43.62,3.99,43.82,4.2]],
  ['remi36_433','Rémi 36 · 433 Poitiers – Le Blanc – Châteauroux','remi36-433.zip',[46.52,0.28,46.86,1.75]],
  ['remi36_800','Rémi 36 · 800 Tours – Loches – Châteauroux','remi36-800-trousseau.zip',[46.75,0.64,47.44,1.76]],
  ['remi36_abfiq','Rémi 36 · lignes A, B, F, I et Q','remi36-abfiq.zip',[46.39,0.90,47.30,2.38]],

@@ -124,8 +124,14 @@ FILTERED_MIRROR = [
      'excluded_service_periods': (
          ('20261017', '20261101'), ('20261219', '20270103'), ('20270206', '20270221'),
          ('20270403', '20270418'), ('20270506', '20270509'), ('20270703', '20270829'))},
-    {'id': 'totoom-occitanie', 'network': 'TOTOOM (Occitanie)', 'dataset': 'lignes-totoom-1', 'url': 'https://transport.data.gouv.fr/resources/84275/download', 'bounds': [43.3, 3.6, 43.95, 4.4]},
-    {'id': 'transpor-pays-or', 'network': 'TranspOr (Pays de l Or)', 'dataset': 'offre-transport-en-commun-du-reseau-transpor-gtfs', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/84a0902b-ed56-4a09-8eb7-bb58601ba084', 'bounds': [43.45, 3.8, 43.8, 4.2]},
+    # 30/11/2026 : réservation obligatoire (au plus tard 2 h avant, fiches SNCF Gares & Connexions et office de
+    # tourisme) alors que le flux indique des montées libres : chaque passage est marqué « à réserver ».
+    {'id': 'totoom-occitanie', 'network': 'TOTOOM (Occitanie)', 'dataset': 'lignes-totoom-1', 'url': 'https://transport.data.gouv.fr/resources/84275/download', 'bounds': [43.3, 3.6, 43.95, 4.4],
+     'pattern': r'totoom', 'booking_required': True},
+    {'id': 'transpor-pays-or', 'network': 'TranspOr (Pays de l Or)', 'dataset': 'offre-transport-en-commun-du-reseau-transpor-gtfs', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/84a0902b-ed56-4a09-8eb7-bb58601ba084', 'bounds': [43.45, 3.8, 43.8, 4.2],
+     # 30/11/2026 : la route « TAD » du flux n'a pas de vrais horaires (tous les arrêts par ordre alphabétique,
+     # à une minute d'écart) : seules les lignes régulières 1 à 5 sont gardées.
+     'pattern': r'transp.?or', 'route_ids': {'7', 'L1', 'L2', 'L5', 'LIGNE_4'}},
     {'id': 'capbus-agde', 'network': 'CapBus (Hérault Méditerranée)', 'dataset': 'gtfs-capbus', 'url': 'https://transport.data.gouv.fr/resources/64163/download', 'bounds': [43.2, 3.2, 43.7, 3.8]},
     {'id': 'ole-lunel', 'network': 'Olé (Lunel Agglo)', 'dataset': 'offre-de-transport-du-reseau-ole-lunel-agglo-gtfs-gtfs-rt-netex', 'url': 'https://transport.data.gouv.fr/resources/83852/download', 'bounds': [43.4, 3.8, 44.0, 4.4]},
     {'id': 'passe-pont-rabastens', 'network': 'Le Passe Pont Rabastens Couffouleux', 'url': 'https://transport.data.gouv.fr/resources/82196/download', 'bounds': [43.75,1.65,43.9,1.85]},
@@ -310,13 +316,17 @@ FILTERED_MIRROR = [
     # pour tenter un premier câblage, même à très court horizon.
     {'id': 'naolib-nantes', 'network': 'Naolib (Nantes Métropole)',
      'url': 'https://transport.data.gouv.fr/resources/84101/download',
-     'bounds': [47.13, -1.70, 47.33, -1.40], 'horizon_days': 7, 'slim': True, 'compact_ids': 'nao', 'download_limit': 60 * 1024 * 1024},
+     'bounds': [47.13, -1.70, 47.33, -1.40], 'horizon_days': 7, 'slim': True, 'compact_ids': 'nao',
+     # 30/11/2026 : 71,6 Mo décompressés (refusé par l'application) → repli sur un horizon plus court si besoin.
+     'horizon_steps': [7, 6, 5], 'download_limit': 60 * 1024 * 1024},
     # 20/11/2026 : horizon réduit 45->15j puis 15->6j — à 15j l'archive réelle décompressait encore à
     # 89,4 Mo (~5,96 Mo/j, ratio non linéaire avec l'estimation à 45j), toujours au-delà des 64 Mo
     # maxFileBytes du moteur. 6j vise ~36 Mo, avec marge.
     {'id': 'tbm-bordeaux', 'network': 'TBM (Bordeaux Métropole)',
      'url': 'https://transport.data.gouv.fr/resources/83024/download',
-     'bounds': [44.75, -0.70, 44.95, -0.45], 'horizon_days': 6, 'slim': True, 'download_limit': 60 * 1024 * 1024},
+     'bounds': [44.75, -0.70, 44.95, -0.45], 'horizon_days': 6, 'slim': True, 'compact_ids': 'tbm',
+     # 30/11/2026 : 83,3 Mo décompressés (refusé par l'application) → identifiants courts et repli d'horizon.
+     'horizon_steps': [6, 5, 4], 'download_limit': 60 * 1024 * 1024},
     # Irigo Angers : lien stable data.gouv.fr (toujours le GTFS en vigueur, même adresse à chaque republication).
     # Le réseau comprend un tramway (lignes A/B/C) → même traitement préventif horizon_days/slim que les autres métros.
     {'id': 'irigo-angers', 'network': 'Irigo (Angers Loire Métropole)',
@@ -758,10 +768,12 @@ def active_services(z, service_ids, days):
 
 
 def extract_fitting(z, spec):
-    """extract(), en raccourcissant l'horizon (horizon_steps) tant que le résultat est trop volumineux."""
+    """extract() ou filter_by_bounds(), en raccourcissant l'horizon (horizon_steps) tant que le résultat est
+    trop volumineux."""
+    reduce = extract if spec.get('pattern') else filter_by_bounds
     result = (None, 'aucun horizon à essayer')
     for days in spec.get('horizon_steps') or [spec.get('horizon_days')]:
-        result = extract(z, {**spec, 'horizon_days': days})
+        result = reduce(z, {**spec, 'horizon_days': days})
         if result[0] is not None:
             if days:
                 result[1]['horizon_days'] = days
@@ -804,6 +816,11 @@ def extract(z, spec):
                 row['pickup_type'] = '1'
             if excluded or quay.startswith(access.get('no_drop_off', ())):
                 row['drop_off_type'] = '1'
+    if spec.get('booking_required'):
+        stfields = list(stfields) + [c for c in ('pickup_type',) if c not in stfields]
+        for row in times:
+            if (row.get('pickup_type') or '0') == '0':
+                row['pickup_type'] = '2'
     stop_ids = {t['stop_id'] for t in times}
     sfields, stops = read_table(z, 'stops.txt')
     parents = {s.get('parent_station') for s in stops if s['stop_id'] in stop_ids and s.get('parent_station')}
@@ -959,8 +976,9 @@ def filter_by_bounds(z, spec):
         if spec.get('slim'):
             # Colonnes facultatives vides ou à leur valeur par défaut : retirées pour alléger le flux.
             defaults = {'pickup_type': {'', '0'}, 'drop_off_type': {'', '0'}, 'timepoint': {'', '1'},
-                        'stop_headsign': {''}, 'shape_dist_traveled': {''}}
+                        'stop_headsign': {''}}
             drop = {c for c, ok in defaults.items() if c in stfields and all((r.get(c) or '') in ok for r in times)}
+            drop.add('shape_dist_traveled')  # jamais lue par les moteurs, souvent la colonne la plus lourde
             stfields = [c for c in stfields if c not in drop]
         write_table(out, 'stop_times.txt', stfields, times)
         write_table(out, 'stops.txt', sfields, stops)
@@ -1004,6 +1022,11 @@ def filter_by_bounds(z, spec):
     data = buf.getvalue()
     if len(data) > MAX_OUT:
         return None, 'extrait géographique trop volumineux (%d octets) : réduire la bbox' % len(data)
+    if spec.get('horizon_steps'):
+        with zipfile.ZipFile(io.BytesIO(data)) as result:
+            largest = max(i.file_size for i in result.infolist())
+        if largest > MAX_FILE:
+            return None, 'extrait trop volumineux une fois décompressé (%d octets)' % largest
     return data, {'routes': len(routes), 'trips': len(trips), 'stops': len(stops), 'fares': bool(ff), 'bounds': spec['bounds']}
 
 
@@ -1113,7 +1136,7 @@ def main():
                 log('miroir filtré : %s — téléchargé (%d octets), extraction…' % (spec['id'], os.path.getsize(p)))
                 with zipfile.ZipFile(p) as z:
                     validate(z)
-                    data, info = extract_fitting(z, spec) if spec.get('pattern') else filter_by_bounds(z, spec)
+                    data, info = extract_fitting(z, spec)
                 if data is None:
                     manifest['errors'][spec['id']] = info
                     continue

@@ -56,16 +56,30 @@ test('réel : dayScheduleForLeg retrouve les vrais départs du jour (TAO Orléan
   }};
   delete require.cache[require.resolve('../transport-mission-hub.js')];
   const hub=require('../transport-mission-hub.js');
-  // Arrêts et ligne réels, vérifiés directement dans l'archive (trips.txt/stop_times.txt/calendar.txt) :
-  // trajet ORLEANS:VehicleJourney:A_A_467_12_A01_7_063500 de la ligne A, actif le 22/11/2026 (dimanche).
+  // Arrêts et ligne réels de la ligne A. L'archive ne garde que les jours à venir : le dimanche testé et son
+  // premier départ attendu sont relus directement dans trips.txt/stop_times.txt/calendar_dates.txt (30/11/2026).
+  const from='ORLEANS:StopArea:THOPIT1',to='ORLEANS:StopArea:TFLORA1';
+  const {files}=await globalThis.CPGTFSLoader.extractGTFS(new Uint8Array(bytes));
+  const table=name=>globalThis.CPGTFSIndex.parseCSV(files[name]);
+  const added=table('calendar_dates.txt').filter(r=>r.exception_type==='1');
+  const day=added.map(r=>r.date).sort().find(d=>new Date(d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6)+'T12:00:00Z').getUTCDay()===0);
+  assert.ok(day,'au moins un dimanche dans l’archive');
+  const services=new Set(added.filter(r=>r.date===day).map(r=>r.service_id));
+  const trips=new Set(table('trips.txt').filter(r=>r.route_id==='ORLEANS:Line:A'&&services.has(r.service_id)).map(r=>r.trip_id));
+  const calls=new Map();
+  for(const r of table('stop_times.txt'))if(trips.has(r.trip_id)&&(r.stop_id===from||r.stop_id===to)){
+   const c=calls.get(r.trip_id)||{};c[r.stop_id]=r;calls.set(r.trip_id,c);
+  }
+  const expected=[...calls.values()].filter(c=>c[from]&&c[to]&&Number(c[from].stop_sequence)<Number(c[to].stop_sequence))
+   .map(c=>c[from].departure_time).sort()[0];
   const raw={networkUrls:['https://local.test/data/gtfs/tao-orleans.zip'],routeId:'ORLEANS:Line:A',
-   from:'ORLEANS:StopArea:THOPIT1',to:'ORLEANS:StopArea:TFLORA1',serviceDate:'2026-11-22'};
+   from,to,serviceDate:day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6)};
   const rows=await hub.dayScheduleForLeg(raw);
   assert.ok(rows.length>10,'plusieurs dizaines de départs attendus sur une ligne urbaine toute la journée, trouvé '+rows.length);
   assert.ok(rows.every(r=>Number.isFinite(r.departureSeconds)&&Number.isFinite(r.arrivalSeconds)&&r.arrivalSeconds>=r.departureSeconds));
   // Résultat trié par heure croissante, sans doublon (même trip_id + même heure de départ).
   for(let i=1;i<rows.length;i++)assert.ok(rows[i].departureSeconds>=rows[i-1].departureSeconds);
-  assert.equal(hub.hmFromSeconds(rows[0].departureSeconds),'06:35');
+  assert.equal(hub.hmFromSeconds(rows[0].departureSeconds),expected.slice(0,5));
   // Rejoué : doit réutiliser le cache (réseau+jour), pas re-télécharger ni re-planter.
   const originalIndexer=globalThis.CPGTFSIndex;
   let repeatedScans=0;
