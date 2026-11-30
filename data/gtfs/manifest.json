@@ -3,6 +3,22 @@
  "generatedAt": "2026-11-30T18:52:03.538595+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+  "savoie-s80": {
+    "network": "Cars Région Savoie · S80 Bourg-Saint-Maurice – La Rosière",
+    "file": "savoie-s80.zip",
+    "bounds": [
+      45.605,
+      6.765,
+      45.635,
+      6.87
+    ],
+    "bytes": 3652,
+    "sha256": "75c51266afa212f2852621e038ff3f6c035349edfc914d8edf28e43348b008fd",
+    "origin": "https://www.larosiere.net/wp-content/uploads/2026/10/horaires-26-27-VD.pdf",
+    "trips": 24,
+    "routes": 1,
+    "stops": 18
+  },
   "seez-ecudets": {
     "network": "Haute-Tarentaise · Séez – Les Écudets",
     "file": "seez-ecudets.zip",
