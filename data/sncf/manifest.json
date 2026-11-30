@@ -2,79 +2,79 @@
   "schemaVersion": 1,
   "source": "SNCF Voyageurs / GTFS",
   "sourceUrl": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
-  "sourceSha256": "8ea0007945aa524eda17d0733e14c57eae939469e50430afd8a8d2811ac19952",
-  "sourceVersion": "2026-11-28",
+  "sourceSha256": "6524dc80fd92ec665dea731441fff0d2c1b18f20e62182bead493e75892f6cfa",
+  "sourceVersion": "2026-11-29",
   "feedValidity": [
-    "20261128",
-    "20270430"
+    "20261129",
+    "20270531"
   ],
-  "generatedAt": "2026-11-29T11:57:15.322372+00:00",
+  "generatedAt": "2026-11-30T13:41:35.574230+00:00",
   "license": "ODbL — SNCF conditions apply",
   "licenseUrl": "https://data.sncf.com/explore/dataset/horaires-sncf/",
   "scope": "scheduled railway station-to-station only; no realtime, fares or walking",
   "dates": {
-    "2026-11-28": {
-      "file": "sncf-2026-11-28.json",
-      "sha256": "8aa38fcd3e4866978354d184b3003f213b1e90ff16dad6d85627a72354b1d80f",
-      "bytes": 2059629,
-      "trips": 5656,
-      "stations": 2792,
-      "excludedTrips": 0
-    },
     "2026-11-29": {
       "file": "sncf-2026-11-29.json",
-      "sha256": "112cde09a006bd8a7c8554cc7cd99ebd27ba08432907959eeb03946e1cb8d0d2",
-      "bytes": 1861415,
-      "trips": 5153,
-      "stations": 2792,
+      "sha256": "cc871e3505d1b524a7f2dbc70c233acfb59f293d487e5af6a9210997b0a2fb9e",
+      "bytes": 1842179,
+      "trips": 5077,
+      "stations": 2789,
       "excludedTrips": 0
     },
     "2026-11-30": {
       "file": "sncf-2026-11-30.json",
-      "sha256": "44994bd3c24a0c5f2d12b2c5caf8928ad60c598b3ca4f4282a6cf180f68e0506",
-      "bytes": 3283316,
-      "trips": 9736,
-      "stations": 2792,
+      "sha256": "ad2181d5e2ef766de56651b0f7a2513906baf01cf8eb6216c519cd2735fe6441",
+      "bytes": 3278345,
+      "trips": 9724,
+      "stations": 2789,
       "excludedTrips": 0
     },
     "2026-12-01": {
       "file": "sncf-2026-12-01.json",
-      "sha256": "a190cb312a35ff649bac35f01b852bd4e7f51a46636cf4356c2b90ac3ce3d937",
-      "bytes": 3289600,
+      "sha256": "b3e1fff15a792f23109dbb2059bd7914a3100cdb308df4c649945a2f8e99dd7c",
+      "bytes": 3289319,
       "trips": 9761,
-      "stations": 2792,
+      "stations": 2789,
       "excludedTrips": 0
     },
     "2026-12-02": {
       "file": "sncf-2026-12-02.json",
-      "sha256": "4ef9c45e9356346b8ef52cc08061cd3b4e3a2e642a6917144f4a8f9b2d3232b6",
-      "bytes": 3301855,
+      "sha256": "b900d1fba0b2ef362ed296843a139db3292ef83a93a0bc1c8b4b50e0de12b918",
+      "bytes": 3301574,
       "trips": 9807,
-      "stations": 2792,
+      "stations": 2789,
       "excludedTrips": 0
     },
     "2026-12-03": {
       "file": "sncf-2026-12-03.json",
-      "sha256": "ab5fb6577e04ab0f094bc5765b4adfa7759530f37054c9522a5fac8f584c5f9c",
-      "bytes": 3304813,
+      "sha256": "42990b78319680d7b9706c784077d96cabd03c7a258704cfa623915ae3c2caab",
+      "bytes": 3304532,
       "trips": 9818,
-      "stations": 2792,
+      "stations": 2789,
       "excludedTrips": 0
     },
     "2026-12-04": {
       "file": "sncf-2026-12-04.json",
-      "sha256": "3e2fc8c03e3f952dc5d2357e731729c8b5a7b49c7fc9a41e0721492115f0ffb2",
-      "bytes": 3370885,
+      "sha256": "bd400856390edf1c5296da4ad63126069d87ffd3c257eaffc0a058e0d64d5861",
+      "bytes": 3370601,
       "trips": 10033,
-      "stations": 2792,
+      "stations": 2789,
       "excludedTrips": 0
     },
     "2026-12-05": {
       "file": "sncf-2026-12-05.json",
-      "sha256": "fae839e3cce254265b308c9aca8e60087fe86343af151c0fb13febaacfc76f9d",
-      "bytes": 2056818,
-      "trips": 5772,
-      "stations": 2792,
+      "sha256": "e98bc12a035d8695784c2f43a10a6a3e8504e25d3f05e516c6a159b577fc3bff",
+      "bytes": 2056797,
+      "trips": 5773,
+      "stations": 2789,
+      "excludedTrips": 0
+    },
+    "2026-12-06": {
+      "file": "sncf-2026-12-06.json",
+      "sha256": "7881d5fd07a347683a24377b3b0985fba86c61a399d2697d001dead4450893ec",
+      "bytes": 1846962,
+      "trips": 5128,
+      "stations": 2789,
       "excludedTrips": 0
     }
   }
