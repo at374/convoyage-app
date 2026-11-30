@@ -234,7 +234,7 @@ async function dmVille(page, codeDep, cache) {
   return cache[codeDep];
 }
 async function dmPages(page, cote, idVille) {
-  const out = new Map(); let pages = 0, retente = false, complet = false, echantillonDatesVides = null;
+  const out = new Map(); let pages = 0, retente = false, complet = false;
   for (let p = 1; p <= MAX_PAGES; p++) {
     if (p > 1) await sleepAvecGigue(PAUSE_PAGE_MS);
     const q = (cote === 'arrivee' ? 'departureCityId=&arrivalCityId=' + idVille : 'departureCityId=' + idVille + '&arrivalCityId=') + '&minDate=&vehicleType=0&driverType=&page=' + p;
@@ -244,7 +244,6 @@ async function dmPages(page, cote, idVille) {
     if (r.statut === 403 || r.statut === 429) { const e = new Error('DriiveMe refuse les lectures (HTTP ' + r.statut + ') : pause avant le prochain essai'); e.bloque = true; throw e; }
     if (r.statut < 200 || r.statut >= 300) throw new Error('HTTP ' + r.statut);
     const x = CPDriiveMe.parseListe(r.texte); pages++;
-    if (x.echantillonDatesVides && !echantillonDatesVides) echantillonDatesVides = x.echantillonDatesVides;
     // V1.77 côté téléphone : une liste faite seulement de trajets à 1 € (« locations ») = session expirée.
     if (x.missions.length >= 5 && x.missions.every((m) => m.fee != null && Number(m.fee) <= 1.01)) {
       if (!retente) { retente = true; await sleep(4000); p--; continue; }
@@ -253,20 +252,19 @@ async function dmPages(page, cote, idVille) {
     let nouveaux = 0; for (const m of x.missions) if (!out.has(m.external_id)) { out.set(m.external_id, m); nouveaux++; }
     if (x.cartes < TAILLE_PAGE || !nouveaux) { complet = true; break; }
   }
-  return { missions: [...out.values()], pages, complet, echantillonDatesVides };
+  return { missions: [...out.values()], pages, complet };
 }
 
 // Traite un lot de départements/côtés sur une page déjà connectée. Isolé de runSync() pour pouvoir le
 // rejouer une seule fois après reconnexion, quand la session restaurée (storageState) s'avère expirée.
 async function traiterLot(page, aLire, villeCache) {
   const missionsBucket = {};
-  let statut = 'ok', detail = null, depsOk = 0, connexionPerdue = false, cloudflareBloque = false, echantillonDatesVides = null;
+  let statut = 'ok', detail = null, depsOk = 0, connexionPerdue = false, cloudflareBloque = false;
   for (const pas of aLire) {
     try {
       const v = await dmVille(page, pas.dep, villeCache);
       if (!v) { statut = 'partiel'; detail = 'ville introuvable pour le département ' + pas.dep; continue; }
       const x = await dmPages(page, pas.cote, v.id);
-      if (x.echantillonDatesVides && !echantillonDatesVides) echantillonDatesVides = x.echantillonDatesVides;
       if (x.complet) depsOk++; else { statut = 'partiel'; detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.dep + ' : liste incomplète'; }
       for (const m of x.missions) {
         const prev = missionsBucket[m.external_id] || {};
@@ -281,7 +279,7 @@ async function traiterLot(page, aLire, villeCache) {
     }
     await sleepAvecGigue(PAUSE_VILLE_MS);
   }
-  return { missionsBucket, statut, detail, depsOk, connexionPerdue, cloudflareBloque, echantillonDatesVides };
+  return { missionsBucket, statut, detail, depsOk, connexionPerdue, cloudflareBloque };
 }
 
 // ---------- Pause progressive anti-Cloudflare (colonnes prochain_essai / echecs_consecutifs, 29/11/2026) ----------
@@ -355,7 +353,7 @@ async function runSync() {
   // réduit le risque d'en déclencher un nouveau.
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-blink-features=AutomationControlled'] });
   let missionsBucket = {}, villeCache = {};
-  let statut = 'ok', detail = null, depsOk = 0, connexion = false, cloudflareBloque = false, echantillonDatesVides = null;
+  let statut = 'ok', detail = null, depsOk = 0, connexion = false, cloudflareBloque = false;
   let context = null;
   try {
     const optsContexte = {
@@ -396,7 +394,6 @@ async function runSync() {
     ({ missionsBucket, statut, detail, depsOk } = resultat);
     connexion = resultat.connexionPerdue;
     cloudflareBloque = resultat.cloudflareBloque;
-    echantillonDatesVides = resultat.echantillonDatesVides;
     console.log(`[driiveme-sync] lot ${cur0}-${(cur0 + aLire.length - 1) % passes.length} (sur ${passes.length}) : ${depsOk}/${aLire.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
   } catch (e) {
     statut = 'erreur'; detail = e.message;
@@ -464,14 +461,6 @@ async function runSync() {
     messageFinal = cloudflareBloque
       ? `DriiveMe refuse les lectures (HTTP 429/403, Cloudflare) ; pause de ${pauseMin} min (échec consécutif n°${echecsConsecutifs})`
       : `DriiveMe répond mais 0 mission sur tout le tour en cours (blocage silencieux probable) ; pause de ${pauseMin} min, session effacée (échec consécutif n°${echecsConsecutifs})`;
-  }
-  // 30/11/2026 : sonde temporaire (cf. plus haut dans driiveme.js) — fait apparaître dans sources_etat.message
-  // un extrait de la carte sans date, le temps de comprendre pourquoi filterDateBeginAvailabilityValue /
-  // filterDateEndAvailabilityValue reviennent vides depuis la reconnexion (100% des missions lues depuis,
-  // contre ~5% en temps normal avant le blocage) alors que la fiche détail, elle, a bien ses dates. À retirer
-  // une fois la cause trouvée.
-  if (echantillonDatesVides && !cloudflareBloque && !blocageSilencieux) {
-    messageFinal += ` | échantillon carte sans date : ${echantillonDatesVides.replace(/\s+/g, ' ').slice(0, 2500)}`;
   }
   // 30/11/2026 (Laurent : « ca aurait deja du se debloquer tu dois trouver ») : bug trouvé dans le correctif
   // de la veille — `ok` était calculé comme `statut !== 'erreur'`, mais un blocage Cloudflare met `statut` à

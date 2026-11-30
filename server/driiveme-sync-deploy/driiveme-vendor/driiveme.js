@@ -23,7 +23,7 @@
   };
   // HTML du fragment → { missions: [...], cartes: n }. Une carte illisible est comptée mais ignorée (jamais de mission inventée).
   function parseListe(html) {
-    const parts = String(html || '').split(/<div class="block-trajet\b/).slice(1), missions = []; let locations = 0, indisponibles = 0, echantillonDatesVides = null;
+    const parts = String(html || '').split(/<div class="block-trajet\b/).slice(1), missions = []; let locations = 0, indisponibles = 0;
     for (const c of parts) {
       const id = (/-details-(\d{4,12})\.html/.exec(c) || [])[1]; const d = bloc(c, 'departure'), a = bloc(c, 'arrival');
       if (!id || !d || !a) {
@@ -40,20 +40,15 @@
       const km = (/Distance du trajet[\s\S]*?class="value">\s*([\d\s]+)\s*km/.exec(c) || [])[1];
       const duree = (/Dur[ée]e du trajet[\s\S]*?class="value">([^<]+)</.exec(c) || [])[1];
       const fin = /Fin de l(?:'|&#0?39;|&#x27;)offre le<br\s*\/?>\s*(\d{2}\/\d{2}\/\d{4})\s+(\d{2}):(\d{2})/.exec(c);
-      const du = val('filterDateBeginAvailabilityValue'), au = val('filterDateEndAvailabilityValue');
-      // 30/11/2026 (Laurent : « on ne les voit pas sur l'application » — en fait elles s'affichent mais sans
-      // date, « Date à préciser » : constaté en base, les dates de la LISTE étaient vides sur 100% des
-      // missions lues depuis la reconnexion de ce matin, contre ~5% en temps normal avant le blocage, alors
-      // que la fiche détail d'une mission, elle, affiche bien ses dates — cf. capture de Laurent). Sonde
-      // temporaire : capture le HTML brut de la première carte sans date rencontrée, pour diagnostiquer sans
-      // qu'il ait besoin de faire quoi que ce soit — à retirer une fois la cause trouvée.
-      // 30/11/2026 (suite) : le premier échantillon (0-900) ne montrait que le bloc villes (qui, lui, se lit
-      // très bien) — le format a changé plus loin dans la carte. On cherche directement si le nom de l'attribut
-      // existe encore quelque part (sous une autre forme d'écriture) ; sinon on dit explicitement qu'il est
-      // absent et on montre un bloc plus large pour repérer ce qui l'a remplacé.
-      if (!du && !au && !echantillonDatesVides) {
-        const idx = c.indexOf('ilterDateBeginAvailability');
-        echantillonDatesVides = idx >= 0 ? c.slice(Math.max(0, idx - 250), idx + 450) : '[attribut filterDateBeginAvailabilityValue absent de la carte] ' + c.slice(0, 2500);
+      let du = val('filterDateBeginAvailabilityValue'), au = val('filterDateEndAvailabilityValue');
+      // 30/11/2026 : DriiveMe a retiré ces champs cachés des cartes de la liste (la sonde temporaire posée
+      // plus tôt dans la journée l'a confirmé) et affiche désormais la disponibilité en texte visible :
+      // <span class="availability"><i class="fal fa-clock"></i> Départ du 26/11/2026 au 02/12/2026 …</span>.
+      // On lit ce texte en repli quand les champs cachés sont absents ; la fiche détail (parseDetail) reste
+      // inchangée et continue de fournir le créneau horaire exact.
+      if (!du && !au) {
+        const av = /class="availability"[\s\S]{0,60}?D[ée]part du\s+(\d{2}\/\d{2}\/\d{4})(?:\s+au\s+(\d{2}\/\d{2}\/\d{4}))?/.exec(c);
+        if (av) { du = av[1]; au = av[2] || av[1]; }
       }
       const client = propre((/propos[ée]e par ([^<]+)</.exec(c) || [])[1] || '');
       missions.push({
@@ -66,7 +61,7 @@
         client, detail_url: href ? HOTE + href : '', status_raw: 'available'
       });
     }
-    return { missions, cartes: parts.length, locations, indisponibles, echantillonDatesVides };
+    return { missions, cartes: parts.length, locations, indisponibles };
   }
   // Réponse de « /fr-FR/search/cities » (JSON) → villes [{ id, nom, cp, dep }].
   function villes(json) {
