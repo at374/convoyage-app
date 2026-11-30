@@ -13,6 +13,8 @@ STOPS = [
     ('bellecote', 'Plagne Bellecôte', 45.5149499, 6.6974908),
     ('centre', 'Plagne Centre – Gare routière', 45.5067884, 6.6755677),
     ('aime2000', 'Plagne Aime 2000', 45.510015, 6.667830),
+    # Published coordinates of the Belle Plagne railway shuttle stop.
+    ('belleplagne', 'Belle Plagne', 45.508415, 6.706104),
 ]
 # The intervening calls are omitted until the S71 boarding points are verified.
 COURSES = [
@@ -122,15 +124,32 @@ def calendar_exceptions():
             yield f'sat_{index}', day, 2 if period else 1
 
 
+def calls_with_belle_plagne(direction, hours, stop_indices):
+    for index, time in zip(stop_indices, hours.split(), strict=True):
+        if index != 1 or (direction == 1 and stop_indices != (3, 2, 1, 0)):
+            yield STOPS[index], time
+            continue
+        # The published uphill calls are five minutes after Bellecôte.
+        # Only the full weekday downhill rows publish this call, five minutes before.
+        hour, minute = map(int, time.split(':'))
+        nearby = hour * 60 + minute + (-5 if direction else 5)
+        belle_plagne = (STOPS[4], f'{nearby // 60:02d}:{nearby % 60:02d}')
+        if direction:
+            yield belle_plagne
+        yield STOPS[index], time
+        if not direction:
+            yield belle_plagne
+
+
 def build(path):
     trips, times = [], []
     for index, (service, direction, hours, stop_indices) in enumerate(scheduled_courses(), start=1):
-        stops = [STOPS[i] for i in stop_indices]
+        calls = list(calls_with_belle_plagne(direction, hours, stop_indices))
         trip = f's71-{index}'
-        trips.append(('S71', service, trip, stops[-1][1], direction))
-        for seq, (stop, time) in enumerate(zip(stops, hours.split(), strict=True), start=1):
+        trips.append(('S71', service, trip, calls[-1][0][1], direction))
+        for seq, (stop, time) in enumerate(calls, start=1):
             clock = time + ':00'
-            times.append((trip, clock, clock, stop[0], seq, int(seq == len(stops)), int(seq == 1)))
+            times.append((trip, clock, clock, stop[0], seq, int(seq == len(calls)), int(seq == 1)))
     with ZipFile(path, 'w') as archive:
         write_table(archive, 'agency', 'agency_id,agency_name,agency_url,agency_timezone',
                     [('savoie', 'Cars Région Savoie', 'https://www.altibus.com/', 'Europe/Paris')])

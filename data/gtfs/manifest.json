@@ -4109,12 +4109,12 @@
       45.562,
       6.705
     ],
-    "bytes": 3742,
-    "sha256": "a266634cb9561e5bb8a0ed189b6a2951e13e3c2819a733431ba36f9c136114e1",
+    "bytes": 3923,
+    "sha256": "98bf1ccade1c69ffa3364e8486a49f31b618e9db3bf96987b4c9ba8be6f7d35a",
     "origin": "https://www.altibus.com/wp-content/uploads/S71-Aime-La-Plagne-station.pdf",
     "trips": 89,
     "routes": 1,
-    "stops": 4
+    "stops": 5
   },
   "plagne-montalbert": {
    "network": "La Plagne · Aime Gare – Montalbert",
