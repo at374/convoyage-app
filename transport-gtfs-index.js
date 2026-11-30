@@ -443,6 +443,20 @@ function intervalFrequencyTrips(files,index,date,originStopId,destinationStopId)
  return results;
 }
 // Conservative planning estimate, never a confirmed individual departure.
+function nearbyIntervalFrequencyTrips(files,index,date,origin,destination,radiusMeters=700){
+ if(!origin||!destination||!index.frequencyByTrip?.size)return [];
+ const origins=nearbyStops(index,origin.lat,origin.lon,radiusMeters);
+ const destinations=nearbyStops(index,destination.lat,destination.lon,radiusMeters);
+ const results=[];
+ for(const a of origins)for(const b of destinations){
+  for(const row of intervalFrequencyTrips(files,index,date,a.stopId,b.stopId)){
+   results.push({...row,originStop:{...a},destinationStop:{...b},
+    accessDistanceMeters:a.distanceMeters,egressDistanceMeters:b.distanceMeters,
+    walkingRouteConfirmed:false});
+  }
+ }
+ return results;
+}
 function estimateIntervalJourney(window,readySeconds){
  if(!Number.isFinite(readySeconds)||window.exactTimes!==false)return null;
  const earliest=Math.max(readySeconds,window.departureWindowStartSeconds);
@@ -490,7 +504,7 @@ function buildIndex(files,{serviceIds=null}={}){
    counts:{stops:stopById.size,routes:routeById.size,trips:tripById.size,stopTimes},
    serviceConfirmed:false};
 }
-const api={parseCSV,csvRows,activeServices,buildIndex,scheduledTrips,directTrips,transferTrips,nearbyStops,nearbyDirectTrips,nearbyTransferTrips,boundaryLegs,frequencyWindows,exactFrequencyTrips,intervalFrequencyTrips,estimateIntervalJourney};
+const api={parseCSV,csvRows,activeServices,buildIndex,scheduledTrips,directTrips,transferTrips,nearbyStops,nearbyDirectTrips,nearbyTransferTrips,boundaryLegs,frequencyWindows,exactFrequencyTrips,intervalFrequencyTrips,nearbyIntervalFrequencyTrips,estimateIntervalJourney};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPGTFSIndex=api;
 })(typeof window!=='undefined'?window:globalThis);
