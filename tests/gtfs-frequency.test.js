@@ -31,3 +31,8 @@ assert.equal(g.nearbyIntervalFrequencyTrips(files,index,'2026-12-05',{lat:45,lon
 assert.deepEqual([...g.exactFrequencyTrips(index,'T',{minStartSeconds:32701,maxStartSeconds:33600})].map(x=>x.instanceStartSeconds),[33000,33600]);
 assert.equal([...g.exactFrequencyTrips(index,'T',{minStartSeconds:34200})].length,0);
 assert.equal([...g.exactFrequencyTrips(index,'T',{maxStartSeconds:32399})].length,0);
+
+const origin={lat:45,lon:6},destination={lat:45.01,lon:6};
+assert.deepEqual(g.nearbyDirectTrips(files,index,date,origin,destination,100,{clockSeconds:33000}).map(x=>x.departure),['09:10:00','09:20:00']);
+assert.deepEqual(g.nearbyDirectTrips(files,index,date,origin,destination,100,{clockSeconds:33480,arriveBy:true}).map(x=>x.departure),['09:00:00','09:10:00']);
+assert.equal(g.nearbyDirectTrips(files,index,date,origin,destination,100).length,3);
