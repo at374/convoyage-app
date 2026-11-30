@@ -3,6 +3,22 @@
  "generatedAt": "2026-11-30T18:52:03.538595+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+  "peisey-nordic-express": {
+    "network": "Peisey-Vallandry · Nordic Express",
+    "file": "peisey-nordic-express.zip",
+    "bounds": [
+      45.546,
+      6.753,
+      45.584,
+      6.79
+    ],
+    "bytes": 1555,
+    "sha256": "178d5f9d33fa2197cd903488fc4357ff844199bd26711279a20c906a61e29ce8",
+    "origin": "https://www.peisey-vallandry.com/brochures-plans.html",
+    "trips": 11,
+    "routes": 1,
+    "stops": 4
+  },
   "jybus-rumilly": {
    "network": "J'y bus Rumilly",
    "file": "jybus-rumilly.zip",
