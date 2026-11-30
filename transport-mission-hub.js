@@ -4451,6 +4451,20 @@ function tadFor(task){
     ((valAzun.test(a)&&argeles.test(b))||(valAzun.test(b)&&argeles.test(a)))){
   base.push({"name":"PTi’Bus Val d’Azun · Arrens-Marsous ↔ Argelès-Gazost","url":"https://ccpvg.fr/app/uploads/1/2026/08/Flyer-TAD-Arrens-Argeles-Lourdes-sept-dec-2026.pdf","phone":"0 805 608 100","status":"À réserver — prise en charge non confirmée","note":"Fiche valable jusqu’au 31 décembre 2026. Service du lundi au vendredi hors jours fériés. Appeler de 8 h à 16 h au plus tard la veille, ou le vendredi pour le lundi. Tarif indiqué : 2 € le trajet. Correspondance liO 965 à Argelès-Gazost."});
  }
+ // Lignes du marché publiées par la Communauté de communes Pyrénées Vallées des Gaves.
+ if(!day||new Date(day+'T12:00:00Z').getUTCDay()===2){
+  const marketLines=[
+   ['Artalens-Souin', /\b(?:artalens|souin|vier[- ]bordes|ar[bg]ouix|ayros|saint[- ]pastous|boo[- ]silhen)\b/i],
+   ['Estaing', /\b(?:estaing|sireix|arcizans[- ]avant|uz|saint[- ]savin)\b/i],
+   ['Gez', /\b(?:gez|s[èe]re[- ]en[- ]lavedan|salles|ouzous|agos[- ]vidalos|agos|vidalos|ayzac[- ]ost|ayzac|ost)\b/i],
+   ['Préchac', /\b(?:pr[ée]chac|beaucens|villelongue|soulom|pierrefitte[- ]nestalas|adast|lau[- ]balagnas)\b/i]
+  ];
+  for(const [origin, stops] of marketLines){
+   if((argeles.test(a)&&stops.test(b))||(argeles.test(b)&&stops.test(a))){
+    base.push({...{"url":"https://ccpvg.fr/vie-pratique/transports/ptibus-transports-a-la-demandes/","phone":"0 805 608 100","status":"À réserver — prise en charge non confirmée","note":"Le mardi matin. Appeler de 8 h à 16 h au plus tard la veille. Tarif publié : 1 € par trajet ou 2 € aller-retour, à régler en espèces au chauffeur. Confirmer l’arrêt, le créneau et la disponibilité auprès de la centrale."},name:'PTi’Bus marché · '+origin+' ↔ Argelès-Gazost'});
+   }
+  }
+ }
  for(const line of ['360','380'])base.push(...proximitiReferences(task||{},line));
  const remiU=remiUVacationReference(task||{});
  if(remiU)base.push(remiU);
