@@ -1,6 +1,7 @@
-"""Build the winter 2026–27 Les 2 Alpes lines 1 to 6 GTFS.
+"""Build the winter 2026–27 Les 2 Alpes lines 1 to 7 GTFS.
 Usage: python build-les-deux-alpes-express.py official-stop-source.zip output.zip
 Stop source: https://transport-data-gouv-fr-resource-history-prod.cellar-c2.services.clever-cloud.com/83810/83810.20260122.171349.183237.zip
+Line 7: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_LIGNE-7.pdf
 Line 6: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_LIGNE-6-NOCTURNE.pdf
 Line 5: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_LIGNE-5-NOCTURNE.pdf
 Line 4: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-4.pdf
@@ -168,6 +169,30 @@ def calendar_exceptions():
         yield ('usual_nocturne', day, 2)
 
 
+# Coordinates from the summer bus stop feed displayed by BusMaps:
+# https://busmaps.com/fr/france/public_transit-line-MTL-2ALP-3371198356-1223697119
+MONT_DE_LANS_STOPS = {
+    'mont-de-lans-giratoire': ('Giratoire de Mont-de-Lans Village', 45.036392, 6.132293),
+    'mont-de-lans-telesiege': ('Mont-de-Lans – Télésiège', 45.033464, 6.126702),
+    'bons-les-oras': ('Bons – Les Oras', 45.034348, 6.119017),
+    'bons-centre': ('Bons – Centre', 45.035134, 6.115020),
+}
+
+
+def mont_de_lans_courses():
+    villages = tuple(MONT_DE_LANS_STOPS)
+    yield (
+        0, '07:00 08:05 11:00 13:15 14:10 17:15 18:15 19:15 20:20',
+        villages + ('112100', '60301', '60400', '60500'),
+        (0, 2, 5, 6, 16, 17, 19, 20),
+    )
+    yield (
+        1, '09:30 12:15 13:45 16:45 17:45 18:45 19:40 23:30',
+        ('60500', '60401', '60301', '112101') + villages[::-1],
+        (0, 2, 5, 6, 16, 17, 18, 20),
+    )
+
+
 def write_table(archive, name, fields, rows):
     buffer = io.StringIO(newline='')
     writer = csv.writer(buffer, lineterminator='\n')
@@ -186,6 +211,7 @@ def build(source, output):
         coordinates = {r['stop_id']: (r['stop_lat'], r['stop_lon']) for r in records}
     stops = {stop_id: (name, *coordinates[stop_id]) for stop_id, name, _ in STOPS + JANDRI_STOPS}
     stops.update({stop_id: (name, *coordinates[stop_id]) for stop_id, name in SOLEIL_STOPS})
+    stops.update(MONT_DE_LANS_STOPS)
     trips = []
     times = []
     for index, departure in enumerate(range(430, 1156, 25), start=1):
@@ -244,13 +270,24 @@ def build(source, output):
                 arrival = clock(start + offset)
                 times.append((trip_id, arrival, arrival, stop_id, sequence,
                               int(sequence == len(stop_ids)), int(sequence == 1)))
+    for direction, departures, stop_ids, offsets in mont_de_lans_courses():
+        for departure in departures.split():
+            hour, minute = map(int, departure.split(':'))
+            start = hour * 60 + minute
+            trip_id = 'mont-de-lans-' + departure.replace(':', '')
+            trips.append(('7', 'winter', trip_id, stops[stop_ids[-1]][0], direction))
+            for sequence, (stop_id, offset) in enumerate(zip(stop_ids, offsets, strict=True), start=1):
+                arrival = clock(start + offset)
+                times.append((trip_id, arrival, arrival, stop_id, sequence,
+                              int(sequence == len(stop_ids)), int(sequence == 1)))
     with ZipFile(output, 'w') as archive:
         write_table(archive, 'agency', 'agency_id,agency_name,agency_url,agency_timezone',
                     [('l2a', 'Navettes Les 2 Alpes', 'https://www.mairie2alpes.fr/mon-quotidien/transport-et-stationnement/navettes-gratuites/', 'Europe/Paris')])
         write_table(archive, 'routes', 'route_id,agency_id,route_short_name,route_long_name,route_type',
                     [('1', 'l2a', '1', 'Les 2 Alpes Express', 3), ('2', 'l2a', '2', '1800 Jandri', 3),
                      ('3', 'l2a', '3', 'Télécabine de Venosc – 1800', 3), ('4', 'l2a', '4', 'Zone du Soleil', 3),
-                     ('5', 'l2a', '5', 'Nocturne 1800', 3), ('6', 'l2a', '6', 'Nocturne Zone du Soleil', 3)])
+                     ('5', 'l2a', '5', 'Nocturne 1800', 3), ('6', 'l2a', '6', 'Nocturne Zone du Soleil', 3),
+                     ('7', 'l2a', '7', 'Les 2 Alpes – Mont-de-Lans', 3)])
         write_table(archive, 'stops', 'stop_id,stop_name,stop_lat,stop_lon',
                     [(stop_id, *values) for stop_id, values in stops.items()])
         write_table(archive, 'calendar', 'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
