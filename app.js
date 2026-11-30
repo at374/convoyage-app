@@ -2774,7 +2774,20 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           panel.__cpDefer=setTimeout(flush,performance.now()-dernierDefilement<250?300:0);
         };
         const existingSearch=onlyJonction?null:transportSearches.get(memoryKey);
-        if(existingSearch&&!refresh&&existingSearch.signature===signature){
+        // 30/11/2026 (Laurent : « rien ne s'affiche », fiche figée tant que la page n'est pas rechargée) :
+        // une recherche abandonnée en plein calcul (ex. le rafraîchissement automatique au suivi GPS qui
+        // reconstruit toute la fiche et reclique sur le bouton pendant qu'une recherche tournait encore,
+        // cf. suivreHorloge plus haut) reste dans transportSearches sans jamais recevoir le moindre résultat
+        // (ses promesses/worker restent orphelins), car detach() ne la détruit que si pending est vide. Tant
+        // que la page n'est pas rechargée, chaque nouveau clic la réutilisait telle quelle (même signature),
+        // rejouait un attach() qui ne rejoue RIEN (updates vide) et n'affichait donc jamais aucun résultat ni
+        // aucun indicateur de recherche — recharger la page (qui vide transportSearches) était le seul moyen
+        // de s'en sortir. On ne réutilise donc une recherche existante que si elle a déjà produit un résultat
+        // (updates non vide) ou qu'elle est encore raisonnablement récente (moins de 3 min, le budget le plus
+        // long d'un moteur national/correspondances étant de 150 s) ; sinon on la considère abandonnée et on
+        // relance une recherche neuve (existingSearch?.dispose() juste en dessous s'en charge).
+        const existingSearchUsable=existingSearch&&(existingSearch.updates.size>0||Date.now()-existingSearch.createdAt<180000);
+        if(existingSearchUsable&&!refresh&&existingSearch.signature===signature){
           attachedSearch=existingSearch;
           transportHub=existingSearch.session;
           existingSearch.attach(panel,displayUpdate);
@@ -2788,7 +2801,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         }
         existingSearch?.dispose();
         const search=onlyJonction?null:{
-          signature,views:{...cachedViews},updates:new Map(),pending:new Set(),
+          signature,views:{...cachedViews},updates:new Map(),pending:new Set(),createdAt:Date.now(),
           attach(owner,listener){
             this.owner=owner;this.listener=listener;
             for(const [label,{view,updatedAt}] of this.updates){

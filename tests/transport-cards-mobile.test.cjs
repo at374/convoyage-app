@@ -230,7 +230,7 @@ test('une grille déjà en cache ne masque pas l’actualisation de la jonction 
  const updates=[];
  const panel={};
  const session={};
- const active={signature:'mission',session,attach(owner,listener){
+ const active={signature:'mission',session,updates:new Map(),createdAt:Date.now(),attach(owner,listener){
   assert.equal(owner,panel);
   listener('Jonction',{done:false,percent:40});
   this.listener=listener;
@@ -247,4 +247,33 @@ test('une grille déjà en cache ne masque pas l’actualisation de la jonction 
   {label:'Jonction',view:{done:false,percent:40}},
   {label:'Jonction',view:{done:true,percent:100}}
  ]);
+});
+
+// 30/11/2026 (Laurent : « rien ne s'affiche », fiche Annecy → Ambérieu-en-Bugey figée au clic sur
+// « Visualisation des transports » jusqu'à recharger la page) : une recherche abandonnée en plein calcul
+// (panel détruit pendant que des moteurs tournaient encore, ex. le rafraîchissement automatique du suivi
+// GPS qui reconstruit toute la fiche) reste dans transportSearches sans jamais recevoir le moindre résultat
+// (son attach() ne rejoue rien, updates est vide) ; elle ne doit donc plus être réutilisée telle quelle une
+// fois trop ancienne (ici : vieille de plus de 3 min et toujours sans aucun résultat).
+test('une recherche abandonnée (aucun résultat reçu, trop ancienne) n’est pas réutilisée telle quelle',()=>{
+ const {runInNewContext}=require('node:vm');
+ const section=app.slice(app.indexOf('        const existingSearch=onlyJonction?null:'),
+  app.indexOf('        for(const t of remainingTasks){',app.indexOf('        const existingSearch=onlyJonction?null:')));
+ const panel={};
+ const session={};
+ let attached=false;
+ const stale={signature:'mission',session,updates:new Map(),createdAt:Date.now()-4*60000,
+  attach(){attached=true;}};
+ const context={onlyJonction:false,refresh:false,signature:'mission',memoryKey:'key',
+  transportSearches:new Map([['key',stale]]),remainingTasks:[],attachedSearch:null,transportHub:null,panel,
+  activeDay:'2026-11-26',startDayLabels:()=>{assert.fail('startDayLabels ne doit pas être appelé pour une recherche abandonnée');},
+  displayUpdate:()=>{}};
+ // remainingTasks est vide ici (hors-sujet pour ce test) : le code retombe alors sur son propre
+ // raccourci légitime « plus rien à chercher » (return true), qu'on ignore volontairement — seul compte
+ // ici le fait que la recherche abandonnée n'a pas été ré-attachée (attach jamais appelé, attachedSearch
+ // et transportHub restés à null).
+ runInNewContext('(function(){\n'+section+'\n})()',context);
+ assert.equal(attached,false);
+ assert.equal(context.attachedSearch,null);
+ assert.equal(context.transportHub,null);
 });
