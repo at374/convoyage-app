@@ -4577,39 +4577,53 @@ function tadFor(task){
  // Peisey-Vallandry A: the Landry–Peisey portion is sold through Altibus.
  if(day>='2026-12-12'&&day<='2027-04-24'){
   const stops=[
-   {name:'Landry – Gare SNCF',pattern:/\blandry\b/i,points:[{lat:45.5739785,lon:6.7337776}]},
+   {name:'Landry – Parking du Perrey',pattern:/\bperrey\b/i,points:[{lat:45.5761144,lon:6.7342751}]},
+   {name:'Landry – Gare SNCF',pattern:/\blandry\b.*\b(?:gare|sncf)\b|\b(?:gare|sncf)\b.*\blandry\b/i,points:[{lat:45.5739785,lon:6.7337776}]},
    {name:'Peisey Village – Place Roscanvel',pattern:/\b(?:roscanvel|peisey[ -]+village)\b/i,points:[{lat:45.5431585,lon:6.7572327}]},
    {name:'Vallandry – Office de tourisme',pattern:/\bvallandry\b/i,points:[{lat:45.5540339,lon:6.7618643},{lat:45.5538222,lon:6.7619687}]},
-   {name:'Plan-Peisey – Hôtel La Vanoise',pattern:/\b(?:plan[ -]+peisey|la vanoise)\b/i,points:[{lat:45.5499218,lon:6.7647428}]}
+   // Tourist office location for the parking area named in the timetable.
+   {name:'Plan-Peisey – Cristaux Blancs',pattern:/\bcristaux blancs\b/i,points:[{lat:45.548276,lon:6.76441}]},
+   {name:'Plan-Peisey – Hôtel La Vanoise',pattern:/\b(?:h[oô]tel )?la vanoise\b/i,points:[{lat:45.5499218,lon:6.7647428}]}
   ];
   const match=(endpoint,label)=>{
    const point=pt(endpoint);
-   if(point)return stops.findIndex(stop=>stop.points.some(stopPoint=>meters(point,stopPoint)<=200));
+   if(point){
+    let closest=-1,distance=200;
+    stops.forEach((stop,index)=>{
+     const offset=Math.min(...stop.points.map(stopPoint=>meters(point,stopPoint)));
+     if(offset<distance){closest=index;distance=offset;}
+    });
+    return closest;
+   }
    const matches=stops.filter(stop=>stop.pattern.test(label));
-   return matches.length===1?stops.indexOf(matches[0]):-1;
+   if(matches.length)return matches.length===1?stops.indexOf(matches[0]):-1;
+   if(/\blandry\b/i.test(label))return 1;
+   if(/\bplan[ -]+peisey\b/i.test(label))return 5;
+   return -1;
   };
   const from=match(task?.from,a),to=match(task?.to,b);
-  if(from>=0&&to>=0&&from!==to&&(from===0||to===0)){
+  const uphill=from<2;
+  if(from>=0&&to>=0&&uphill!==(to<2)){
    const saturday=new Date(day+'T12:00:00Z').getUTCDay()===6;
    // Columns follow the order of stops above, including the downhill timetable.
-   const hours=from===0
+   const hours=uphill
     ?(saturday?[
-      '07:25 07:45 07:55 -','08:35 08:55 09:05 -','12:00 12:20 12:30 -','13:10 13:30 13:40 -',
-      '14:35 14:55 15:05 -','16:15 16:35 16:45 -','17:55 18:15 18:25 -'
+      '- 07:25 07:45 07:55 08:00 -','- 08:35 08:55 09:05 09:10 -','- 12:00 12:20 12:30 12:35 -','- 13:10 13:30 13:40 13:45 -',
+      '- 14:35 14:55 15:05 15:10 -','- 16:15 16:35 16:45 16:50 -','- 17:55 18:15 18:25 18:30 -'
      ]:[
-      '08:06 08:20 08:25 08:30','10:01 10:15 10:20 10:30','12:01 12:15 12:20 12:30',
-      '14:01 14:15 14:20 14:30','15:11 15:25 15:30 15:40','16:56 17:10 17:15 17:25',
-      '18:06 18:20 18:25 18:35','19:26 19:45 19:55 20:05','20:56 21:15 21:25 21:35',
-      '22:26 22:45 22:55 23:05'
+      '08:05 08:06 08:20 08:25 08:28 08:30','10:00 10:01 10:15 10:20 10:26 10:30','12:00 12:01 12:15 12:20 12:26 12:30',
+      '14:00 14:01 14:15 14:20 14:26 14:30','15:10 15:11 15:25 15:30 15:36 15:40','16:55 16:56 17:10 17:15 17:21 17:25',
+      '18:05 18:06 18:20 18:25 18:31 18:35','19:25 19:26 19:45 19:55 20:03 20:05','20:55 20:56 21:15 21:25 21:33 21:35',
+      '22:25 22:26 22:45 22:55 23:03 23:05'
      ])
     :(saturday?[
-      '08:35 08:10 08:03 -','09:45 09:20 09:13 -','13:10 12:45 12:38 -','14:20 13:55 13:48 -',
-      '16:15 15:50 15:43 -','17:55 17:30 17:23 -','19:05 18:40 18:33 -','24:24 24:00 23:56 -'
+      '- 08:35 08:10 08:03 08:00 -','- 09:45 09:20 09:13 09:10 -','- 13:10 12:45 12:38 12:35 -','- 14:20 13:55 13:48 13:45 -',
+      '- 16:15 15:50 15:43 15:40 -','- 17:55 17:30 17:23 17:20 -','- 19:05 18:40 18:33 18:30 -','24:25 24:24 24:00 23:56 23:50 -'
      ]:[
-      '09:44 09:30 09:25 09:15','11:14 11:00 10:55 10:45','13:14 13:00 12:55 12:45',
-      '15:04 14:50 14:45 14:35','16:49 16:35 16:30 16:20','17:59 17:45 17:40 17:30',
-      '19:19 19:05 18:50 18:40','20:49 20:35 20:20 20:10','22:19 22:05 21:50 21:40',
-      '23:49 23:35 23:20 23:10','24:29 24:15 24:00 23:50'
+      '09:45 09:44 09:30 09:25 09:16 09:15','11:15 11:14 11:00 10:55 10:46 10:45','13:15 13:14 13:00 12:55 12:46 12:45',
+      '15:05 15:04 14:50 14:45 14:36 14:35','16:50 16:49 16:35 16:30 16:21 16:20','18:00 17:59 17:45 17:40 17:31 17:30',
+      '19:20 19:19 19:05 18:50 18:41 18:40','20:50 20:49 20:35 20:20 20:11 20:10','22:20 22:19 22:05 21:50 21:41 21:40',
+      '23:50 23:49 23:35 23:20 23:11 23:10','24:30 24:29 24:15 24:00 23:51 23:50'
      ]);
    const clock=time=>time.startsWith('24:')?'00:'+time.slice(3)+' (J+1)':time;
    const timetable=hours.map(row=>row.split(' '))
@@ -4617,8 +4631,8 @@ function tadFor(task){
     .map(row=>clock(row[from])+'–'+clock(row[to]));
    if(timetable.length)base.push({
     name:'Peisey-Vallandry · Circuit A',url:'https://www.peisey-vallandry.com/brochures-plans.html',
-    bookingUrl:'https://booking-one.altibus.com/',status:'À réserver — prise en charge non confirmée',
-    note:'Portion Landry–Peisey payante. Vérifier le tarif et la disponibilité auprès d’Altibus. J+1 indique le lendemain de la date de service.',
+    bookingUrl:'https://booking.altibus.com/minisite/landry',status:'À réserver — prise en charge non confirmée',
+    note:'Portion Landry–Peisey payante. Vérifier le tarif et la disponibilité auprès d’Altibus. J+1 indique le lendemain de la date de service.'+([from,to].includes(4)?' Pour Cristaux Blancs, vérifier le point d’embarquement près du parking.':''),
     timetableDirection:stops[from].name+' → '+stops[to].name,
     timetableLabel:'Heure de départ → heure d’arrivée indicative',timetable
    });
