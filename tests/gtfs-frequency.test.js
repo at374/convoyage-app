@@ -19,3 +19,10 @@ assert.equal(g.estimateIntervalJourney(windows[0],36000).serviceConfirmed,false)
 const legs=g.boundaryLegs(files,index,date,new Map([['A',true]]),new Map([['B',true]]));
 assert.equal(legs.firstByStop.get('B').length,3);
 assert.equal(legs.secondByStop.get('A').length,3);
+
+const nearby=g.nearbyIntervalFrequencyTrips(files,index,date,{lat:45,lon:6},{lat:45.01,lon:6},100);
+assert.equal(nearby.length,1);
+assert.equal(nearby[0].from,'A');
+assert.equal(nearby[0].to,'B');
+assert.equal(nearby[0].walkingRouteConfirmed,false);
+assert.equal(g.nearbyIntervalFrequencyTrips(files,index,'2026-12-05',{lat:45,lon:6},{lat:45.01,lon:6},100).length,0);
