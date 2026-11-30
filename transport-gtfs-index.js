@@ -102,14 +102,20 @@ function terminusOf(index,times){
 }
 function regularAccess(value){return value===undefined||value===''||value==='0'||value==='2'||value==='3';}
 function demandAccess(value){return value==='2'||value==='3';}
-function directCandidates(files,index,date,origins,destinations){
+function directCandidates(files,index,date,origins,destinations,options={}){
  const services=servicesForDate(files,date),journeys=[];
  if(!origins.size||!destinations.size)return journeys;
  for(const [tripId,trip] of tripsAtStops(index,origins.keys())){
   if(!services.has(trip.service_id))continue;
   const route=index.routeById.get(trip.route_id);
   if(!route)continue;
-  const instances=index.frequencyByTrip?.has(tripId)?exactFrequencyTrips(index,tripId):[{times:index.timesByTrip.get(tripId)||[]}];
+  const bounds={};
+  if(index.frequencyByTrip?.has(tripId)&&Number.isFinite(options.clockSeconds)){
+   const times=index.timesByTrip.get(tripId)||[],base=minutes(times[0]?.departure_time);
+   const offsets=times.filter(t=>(options.arriveBy?destinations:origins).has(t.stop_id)).map(t=>minutes(options.arriveBy?t.arrival_time:t.departure_time)).filter(t=>t!==null).map(t=>Math.round((t-base)*60));
+   if(base!==null&&offsets.length){if(options.arriveBy)bounds.maxStartSeconds=options.clockSeconds-Math.min(...offsets);else bounds.minStartSeconds=options.clockSeconds-Math.max(...offsets);}
+  }
+  const instances=index.frequencyByTrip?.has(tripId)?exactFrequencyTrips(index,tripId,bounds):[{times:index.timesByTrip.get(tripId)||[]}];
   for(const instance of instances){
   const times=instance.times;
   for(let i=0;i<times.length;i++){
@@ -198,11 +204,11 @@ function nearbyStops(index,lat,lon,radiusMeters=700){
  }
  return stops.map(stop=>({...stop}));
 }
-function nearbyDirectTrips(files,index,date,origin,destination,radiusMeters=700){
+function nearbyDirectTrips(files,index,date,origin,destination,radiusMeters=700,options={}){
  if(!origin||!destination)return [];
  const origins=new Map(nearbyStops(index,origin.lat,origin.lon,radiusMeters).map(stop=>[stop.stopId,stop]));
  const destinations=new Map(nearbyStops(index,destination.lat,destination.lon,radiusMeters).map(stop=>[stop.stopId,stop]));
- return directCandidates(files,index,date,origins,destinations).map(trip=>{
+ return directCandidates(files,index,date,origins,destinations,options).map(trip=>{
   const from=origins.get(trip.from),to=destinations.get(trip.to);
   return {...trip,originStop:{...from},destinationStop:{...to},
    accessDistanceMeters:from.distanceMeters,egressDistanceMeters:to.distanceMeters};
