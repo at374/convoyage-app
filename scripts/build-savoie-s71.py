@@ -29,8 +29,7 @@ COURSES = [
     ('holiday', 1, '08:25 08:45 09:05 09:45'),
 ]
 
-# Sunday variants via Plagne Centre. The separate Bellecôte branches
-# are kept out of this extract until their boarding points are checked.
+# Sunday variants serving Plagne Centre without passing through Bellecôte.
 SUNDAY = [
     ('sun_mid_full', 0, '11:15 12:00 12:35'),
     ('sun_mid_short', 0, '12:50 13:35 14:10'),
@@ -46,13 +45,36 @@ SUNDAY = [
     ('sun_mid_full', 1, '17:00 17:25 18:15'),
 ]
 
+# Separate Sunday variants via Bellecôte, in the order published by Altibus.
+SUNDAY_BELLECOTE = [
+    ('sun_mid_full', 0, '11:15 12:00'),
+    ('sun_mid_short', 0, '12:50 13:35'),
+    ('sun_early_short', 0, '13:45 14:30'),
+    ('sun_mid_full', 0, '15:10 15:55'),
+    ('sun_early_full', 0, '16:25 17:10'),
+    ('sun_early_short', 0, '17:10 17:55'),
+    ('sun_mid_short', 1, '08:25 08:30 09:10'),
+    ('sun_mid_full', 1, '09:45 09:50 10:30'),
+    ('sun_mid_full', 1, '14:00 14:05 14:45'),
+    ('sun_mid_short', 1, '15:00 15:05 15:45'),
+    ('sun_mid_full', 1, '16:05 16:10 16:50'),
+    ('sun_mid_full', 1, '17:30 17:35 18:15'),
+]
+
+
+def scheduled_courses():
+    yield from ((service, direction, hours, (3, 2, 1, 0) if direction else (0, 1, 2, 3))
+                for service, direction, hours in COURSES)
+    yield from ((service, direction, hours, (3, 2, 0) if direction else (0, 2, 3))
+                for service, direction, hours in SUNDAY)
+    yield from ((service, direction, hours, (2, 1, 0) if direction else (0, 1))
+                for service, direction, hours in SUNDAY_BELLECOTE)
+
 
 def build(path):
     trips, times = [], []
-    for index, (service, direction, hours) in enumerate(COURSES + SUNDAY, start=1):
-        stops = [STOPS[i] for i in (3, 2, 1, 0)] if direction else STOPS
-        if service.startswith('sun_'):
-            stops = [stop for stop in stops if stop[0] != 'bellecote']
+    for index, (service, direction, hours, stop_indices) in enumerate(scheduled_courses(), start=1):
+        stops = [STOPS[i] for i in stop_indices]
         trip = f's71-{index}'
         trips.append(('S71', service, trip, stops[-1][1], direction))
         for seq, (stop, time) in enumerate(zip(stops, hours.split(), strict=True), start=1):
