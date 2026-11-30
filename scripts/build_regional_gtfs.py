@@ -114,6 +114,12 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    # Lignes périurbaines ouvertes à tous selon le règlement de la SEMTM.
+    {'id': 'tm-montauban-periurbain', 'network': 'TGM Montauban périurbain',
+     'url': 'https://transport.data.gouv.fr/resources/84120/download', 'bounds': [43.85,1.15,44.2,1.6],
+     'pattern': r'^semtm$', 'route_ids': {line + '-31' for line in (
+         '21', '22', '23', '24', '25', '26', '27', '31', '32', '33', '34', '42', '43', '44', '45', '46',
+         'N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N10', 'N11', 'N12', 'N13')}},
     {'id': 'totoom-occitanie', 'network': 'TOTOOM (Occitanie)', 'dataset': 'lignes-totoom-1', 'url': 'https://transport.data.gouv.fr/resources/84275/download', 'bounds': [43.3, 3.6, 43.95, 4.4]},
     {'id': 'transpor-pays-or', 'network': 'TranspOr (Pays de l Or)', 'dataset': 'offre-transport-en-commun-du-reseau-transpor-gtfs', 'url': '', 'bounds': [43.45, 3.8, 43.8, 4.2]},
     {'id': 'capbus-agde', 'network': 'CapBus (Hérault Méditerranée)', 'dataset': 'gtfs-capbus', 'url': 'https://transport.data.gouv.fr/resources/64163/download', 'bounds': [43.2, 3.2, 43.7, 3.8]},
