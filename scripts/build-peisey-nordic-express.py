@@ -13,15 +13,18 @@ STOPS = [
     ('villards', 'Arc 1800 – Gare Les Villards', 45.5718331, 6.7783582),
     ('vallandry-sud', 'Vallandry – Office de tourisme', 45.5540339, 6.7618643),
     ('vallandry-nord', 'Vallandry – Office de tourisme', 45.5538222, 6.7619687),
+    # Tourist office guide: large parking area with shuttle stop at Pont Baudin.
+    # https://www.peisey-vallandry.com/medias/documents/flipbook/18/
+    ('pont-baudin', 'Site nordique – Pont Baudin (parking)', 45.529056, 6.783639),
 ]
 COURSES = [
-    (('charvet', 'villards', 'vallandry-sud'), (
-        '07:40 07:45 08:00', '09:30 09:35 09:50', '12:15 12:20 12:35',
-        '15:15 15:20 15:35', '16:45 16:50 17:05', '18:15 18:20 18:35',
+    (('charvet', 'villards', 'vallandry-sud', 'pont-baudin'), (
+        '07:40 07:45 08:00 08:20', '09:30 09:35 09:50 10:10', '12:15 12:20 12:35 12:55',
+        '15:15 15:20 15:35 15:55', '16:45 16:50 17:05 17:25', '18:15 18:20 18:35 18:55',
     )),
-    (('vallandry-nord', 'villards', 'charvet'), (
-        '09:05 09:20 09:25', '10:50 11:05 11:10', '14:05 14:20 14:25',
-        '16:20 16:35 16:40', '17:50 18:05 18:10',
+    (('pont-baudin', 'vallandry-nord', 'villards', 'charvet'), (
+        '08:45 09:05 09:20 09:25', '10:30 10:50 11:05 11:10', '13:45 14:05 14:20 14:25',
+        '16:00 16:20 16:35 16:40', '17:30 17:50 18:05 18:10',
     )),
 ]
 
