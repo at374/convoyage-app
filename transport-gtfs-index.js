@@ -364,6 +364,22 @@ function nearbyTransferTrips(files,index,date,origin,destination,radiusMeters=70
  const destinations=new Map(nearbyStops(index,destination.lat,destination.lon,radiusMeters).map(stop=>[stop.stopId,stop]));
  return transferCandidates(files,index,date,origins,destinations,options);
 }
+// Frequency windows use the first stop departure as the template origin.
+function frequencyWindows(index,tripId){
+ const times=index.timesByTrip.get(tripId)||[];
+ const base=minutes(times[0]?.departure_time);
+ if(base===null||times.length<2)return [];
+ const result=[];
+ for(const row of index.frequencyByTrip?.get(tripId)||[]){
+  const start=minutes(row.start_time),end=minutes(row.end_time);
+  const headway=Number(row.headway_secs);
+  if(start===null||end===null||end<=start||!Number.isSafeInteger(headway)||headway<=0||
+     !['','0','1',undefined].includes(row.exact_times))continue;
+  result.push({startSeconds:Math.round(start*60),endSeconds:Math.round(end*60),
+   headwaySeconds:headway,exactTimes:row.exact_times==='1',templateStartSeconds:Math.round(base*60)});
+ }
+ return result;
+}
 function buildIndex(files,{serviceIds=null}={}){
  if(!files||typeof files!=='object')throw new TypeError('GTFS files required');
  const stopById=new Map(),routeById=new Map(),tripById=new Map(),inactiveTrips=new Set();
@@ -403,7 +419,7 @@ function buildIndex(files,{serviceIds=null}={}){
    counts:{stops:stopById.size,routes:routeById.size,trips:tripById.size,stopTimes},
    serviceConfirmed:false};
 }
-const api={parseCSV,csvRows,activeServices,buildIndex,scheduledTrips,directTrips,transferTrips,nearbyStops,nearbyDirectTrips,nearbyTransferTrips,boundaryLegs};
+const api={parseCSV,csvRows,activeServices,buildIndex,scheduledTrips,directTrips,transferTrips,nearbyStops,nearbyDirectTrips,nearbyTransferTrips,boundaryLegs,frequencyWindows};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPGTFSIndex=api;
 })(typeof window!=='undefined'?window:globalThis);
