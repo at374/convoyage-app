@@ -2316,9 +2316,18 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       };
       const maybeShiftMissionAfterLatePickup=(label,view)=>{
         if(label!=='Aller'||!liveReroutePosition||!view?.done||liveDelayPlan)return false;
-        const candidate=(view.picks||[]).map(item=>item.journey).filter(j=>j?.delayEligible&&Number.isFinite(Date.parse(j.adjustedPickup||'')))
+        // 30/11/2026 (Laurent : « pourquoi il me propose une prise en charge à 09h12 alors qu'il y a un trajet
+        // qui arrive avant ») : ce filtre ne retenait que les trajets marqués delayEligible (en retard par
+        // rapport à l'heure de mission d'origine), en écartant tout trajet réalisable (feasible) pourtant à
+        // l'heure, trouvé par la même recherche depuis la position GPS actuelle — alors que view.picks contient
+        // les deux (« Plus rapide »/« Meilleur compromis »/« Moins cher » sont calculés sur TOUS les trajets ;
+        // le trajet « en retard » n'est ajouté qu'EN PLUS, pour task.afterMissedTransport). Un trajet réalisable
+        // à l'heure prime donc toujours sur un trajet seulement « en retard sous justificatif », puisqu'il
+        // arrive forcément plus tôt. La prise en charge se calcule désormais pour tout trajet exploitable
+        // (feasible ou delayEligible), pas seulement ceux déjà en retard.
+        const candidate=(view.picks||[]).map(item=>item.journey).filter(j=>j&&(j.feasible||j.delayEligible)&&Number.isFinite(Date.parse(j.arrival||'')))
           .sort((a,b)=>Date.parse(a.arrival)-Date.parse(b.arrival))[0];
-        const pickupAt=candidate?Date.parse(candidate.adjustedPickup):NaN;
+        const pickupAt=candidate?Date.parse(candidate.arrival)+(Number(candidate.marginMinutes)||0)*60000:NaN;
         const duration=Date.parse(transportDelivery||'')-Date.parse(transportPickup||'');
         if(!Number.isFinite(pickupAt)||!Number.isFinite(duration)||duration<=0)return false;
         liveDelayPlan={pickupAt:new Date(pickupAt).toISOString(),deliveryAt:new Date(pickupAt+duration).toISOString()};
