@@ -126,7 +126,10 @@ FILTERED_MIRROR = [
     {'id': 'tub-decazeville', 'network': 'TUB Decazeville', 'url': 'https://transport.data.gouv.fr/resources/11492/download', 'bounds': [44.45,2.15,44.65,2.4]},
     {'id': 'agglobus-rodez', 'network': 'Agglobus Rodez', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/f17028a4-61ff-4b84-8856-f7c8937a2c28', 'bounds': [44.25,2.45,44.45,2.75]},
     {'id': 'mio-millau', 'network': 'Mio Millau', 'url': 'https://transport.data.gouv.fr/resources/83978/download', 'bounds': [44.04,2.99,44.15,3.15]},
-    {'id': 'tm-montauban', 'network': 'Transports Montalbanais', 'url': 'https://transport.data.gouv.fr/resources/84120/download', 'bounds': [43.85,1.15,44.2,1.6]},
+    # Les services scolaires, PMR et sur réservation sont distincts des lignes urbaines.
+    {'id': 'tm-montauban-urbain', 'network': 'Transports Montalbanais', 'url': 'https://transport.data.gouv.fr/resources/84120/download', 'bounds': [43.85,1.15,44.2,1.6],
+     'pattern': r'^semtm$',
+     'route_ids': {line + '-31' for line in ('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'M', 'UNIV')}},
     {'id': 'navette-oloron', 'network': 'La Navette Oloron', 'url': 'https://zenbus.net/gtfs/static/download.zip?dataset=oloron', 'bounds': [43.14,-0.67,43.23,-0.55]},
     {'id': 'cars-region-pyrenees-atlantiques', 'network': 'Cars Régionaux 64', 'url': 'https://transport.data.gouv.fr/resources/82346/download', 'bounds': [42.75,-1.85,43.65,0.15]},
     {'id': 'cars-region-landes', 'network': 'Cars Régionaux 40', 'url': 'https://transport.data.gouv.fr/resources/82342/download', 'bounds': [43.45,-1.6,44.65,0.2]},
