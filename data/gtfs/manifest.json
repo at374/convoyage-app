@@ -4109,10 +4109,10 @@
       45.562,
       6.705
     ],
-    "bytes": 2441,
-    "sha256": "8a4289558e2abb013e8c7127511aa26ef6c3f5df49c53e06a96e445be3b292aa",
+    "bytes": 3742,
+    "sha256": "a266634cb9561e5bb8a0ed189b6a2951e13e3c2819a733431ba36f9c136114e1",
     "origin": "https://www.altibus.com/wp-content/uploads/S71-Aime-La-Plagne-station.pdf",
-    "trips": 35,
+    "trips": 89,
     "routes": 1,
     "stops": 4
   },
