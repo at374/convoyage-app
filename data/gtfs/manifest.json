@@ -2819,22 +2819,25 @@
    "stops": 143,
    "fares": false
   },
-  "tm-montauban": {
-   "network": "Transports Montalbanais",
-   "file": "tm-montauban.zip",
-   "sha256": "cbca54f7adb1b9670869b41f2363044dba89c45c197d762510c8ee5821a9f5f2",
-   "bytes": 267313,
-   "origin": "https://transport.data.gouv.fr/resources/84120/download",
-   "bounds": [
-    43.85,
-    1.15,
-    44.2,
-    1.6
-   ],
-   "routes": 44,
-   "trips": 1471,
-   "stops": 773,
-   "fares": false
+  "tm-montauban-urbain": {
+    "network": "Transports Montalbanais",
+    "file": "tm-montauban-urbain.zip",
+    "sha256": "4c706a0fdd0882a5ebe6b27cb5e620dce5a70936c2a54feb852480561aa0c9d7",
+    "bytes": 243637,
+    "origin": "https://transport.data.gouv.fr/resources/84120/download",
+    "bounds": [
+      43.85,
+      1.15,
+      44.2,
+      1.6
+    ],
+    "routes": 10,
+    "trips": 1330,
+    "stops": 485,
+    "fares": false,
+    "agencies": [
+      "SEMTM"
+    ]
   },
   "navette-oloron": {
    "network": "La Navette Oloron",
