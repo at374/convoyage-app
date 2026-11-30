@@ -119,7 +119,11 @@ FILTERED_MIRROR = [
      'url': 'https://transport.data.gouv.fr/resources/84120/download', 'bounds': [43.85,1.15,44.2,1.6],
      'pattern': r'^semtm$', 'route_ids': {line + '-31' for line in (
          '21', '22', '23', '24', '25', '26', '27', '31', '32', '33', '34', '42', '43', '44', '45', '46',
-         'N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N10', 'N11', 'N12', 'N13')}},
+         'N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N10', 'N11', 'N12', 'N13', 'P1', 'P2')},
+     # Calendrier scolaire TGM 2026–2027 publié avec la fiche P1/P2.
+     'excluded_service_periods': (
+         ('20261017', '20261101'), ('20261219', '20270103'), ('20270206', '20270221'),
+         ('20270403', '20270418'), ('20270506', '20270509'), ('20270703', '20270829'))},
     {'id': 'totoom-occitanie', 'network': 'TOTOOM (Occitanie)', 'dataset': 'lignes-totoom-1', 'url': 'https://transport.data.gouv.fr/resources/84275/download', 'bounds': [43.3, 3.6, 43.95, 4.4]},
     {'id': 'transpor-pays-or', 'network': 'TranspOr (Pays de l Or)', 'dataset': 'offre-transport-en-commun-du-reseau-transpor-gtfs', 'url': '', 'bounds': [43.45, 3.8, 43.8, 4.2]},
     {'id': 'capbus-agde', 'network': 'CapBus (Hérault Méditerranée)', 'dataset': 'gtfs-capbus', 'url': 'https://transport.data.gouv.fr/resources/64163/download', 'bounds': [43.2, 3.2, 43.7, 3.8]},
@@ -817,6 +821,18 @@ def extract(z, spec):
         # calendar_dates.txt — deuxième table bien plus grosse que prévu sur ce flux-ci).
         for cal in ('calendar.txt', 'calendar_dates.txt'):
             f, rows = read_table_filtered(z, cal, lambda r: r['service_id'] in service_ids)
+            if cal == 'calendar_dates.txt' and spec.get('excluded_service_periods'):
+                excluded = set()
+                for first, last in spec['excluded_service_periods']:
+                    day = datetime.date.fromisoformat(first)
+                    end = datetime.date.fromisoformat(last)
+                    while day <= end:
+                        excluded.add(day.strftime('%Y%m%d'))
+                        day += datetime.timedelta(days=1)
+                f = f or ['service_id', 'date', 'exception_type']
+                rows = [row for row in rows if row['date'] not in excluded]
+                rows.extend({'service_id': service, 'date': day, 'exception_type': '2'}
+                            for service in sorted(service_ids) for day in sorted(excluded))
             if f:
                 write_table(out, cal, f, rows)
         f, rows = read_table(z, 'feed_info.txt')
