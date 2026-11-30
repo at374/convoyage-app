@@ -4441,6 +4441,115 @@ function remiChateaurouxFeederReference(task,a,b){
  }
  return null;
 }
+// Communes et communes de dépose du sélecteur officiel TXIK TXAK (30/11/2026).
+// https://www.txiktxak.fr/vos-moyens-de-transport-a-la-carte/le-service-de-transport-a-la-demande/
+const TXIK_TAD_DESTINATIONS=new Map([
+["souraide","ahetze|ainhoa|arbonne|arcangues|ascain|ayherre|bassussarry|bonloc|cambo les bains|espelette|halsou|hasparren|itxassou|jatxou|larressorre|louhossoa|macaye|saint pee sur nivelle|sare|souraide|ustaritz"],
+["sare","ahetze|ainhoa|arbonne|ascain|biriatou|cambo les bains|espelette|halsou|itxassou|jatxou|larressorre|louhossoa|saint pee sur nivelle|sare|souraide|urrugne|ustaritz"],
+["ascain","ahetze|ainhoa|arbonne|ascain|biriatou|cambo les bains|espelette|halsou|itxassou|jatxou|saint pee sur nivelle|sare|souraide|urrugne|ustaritz"],
+["halsou","ahetze|ainhoa|arbonne|ayherre|bonloc|briscous|cambo les bains|espelette|halsou|hasparren|itxassou|jatxou|la bastide clairence|lahonce|larressorre|louhossoa|macaye|mendionde|saint pee sur nivelle|souraide|urcuit|urt|ustaritz"],
+["ahetze|arbonne","ahetze|anglet|arbonne|biarritz|bidart|guethary|saint jean de luz"],
+["masparraute","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|ayherre|bardos|behasque lapiste|bidache|bonloc|guiche|hasparren|helette|iholdi|isturits|la bastide clairence|mendionde|osserain rivareyte|saint martin d arberoue|saint palais|sames|uhart mixe"],
+["beguios","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|ayherre|bardos|behasque lapiste|bidache|bonloc|hasparren|helette|iholdi|irissarry|isturits|la bastide clairence|larceveau arros cibits|macaye|mendionde|osserain rivareyte|saint martin d arberoue|saint palais|uhart mixe"],
+["luxe sumberraute","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|ayherre|bardos|behasque lapiste|bidache|bonloc|hasparren|helette|iholdi|irissarry|isturits|mendionde|osserain rivareyte|saint martin d arberoue|saint palais|uhart mixe"],
+["beyrie sur joyeuse","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|ayherre|behasque lapiste|bonloc|cheraute|hasparren|helette|iholdi|irissarry|isturits|larceveau arros cibits|mauleon licharre|mendionde|osserain rivareyte|saint jean le vieux|saint martin d arberoue|saint palais|uhart mixe"],
+["charritte de bas","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|barcus|behasque lapiste|cheraute|l hopital saint blaise|larceveau arros cibits|mauleon licharre|osserain rivareyte|saint palais|tardets sorholus|uhart mixe"],
+["amendeuix oneix","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|bardos|behasque lapiste|bidache|cheraute|helette|iholdi|irissarry|mauleon licharre|osserain rivareyte|saint palais|uhart mixe"],
+["ilharre|labets biscay","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|bardos|behasque lapiste|bidache|guiche|iholdi|la bastide clairence|osserain rivareyte|saint palais|sames|uhart mixe"],
+["bergouey viellenave","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|bardos|behasque lapiste|bidache|guiche|la bastide clairence|osserain rivareyte|saint palais|sames"],
+["gabat","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|bardos|behasque lapiste|bidache|iholdi|la bastide clairence|larceveau arros cibits|osserain rivareyte|saint palais|uhart mixe"],
+["garris","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|behasque lapiste|bidache|cheraute|helette|iholdi|irissarry|la bastide clairence|larceveau arros cibits|mauleon licharre|mendionde|osserain rivareyte|saint palais|uhart mixe"],
+["aicirits camou suhast|saint palais","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|behasque lapiste|bidache|cheraute|helette|iholdi|irissarry|larceveau arros cibits|mauleon licharre|osserain rivareyte|saint palais|uhart mixe"],
+["arberats sillegue|arbouet sussaute","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|behasque lapiste|bidache|cheraute|iholdi|larceveau arros cibits|mauleon licharre|osserain rivareyte|saint palais|uhart mixe"],
+["osserain rivareyte","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|behasque lapiste|bidache|cheraute|mauleon licharre|osserain rivareyte|saint palais|uhart mixe"],
+["orsanco","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|behasque lapiste|cheraute|helette|iholdi|irissarry|ispoure|larceveau arros cibits|mauleon licharre|mendionde|osserain rivareyte|saint jean le vieux|saint jean pied de port|saint palais|uhart mixe"],
+["behasque lapiste","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|behasque lapiste|cheraute|helette|iholdi|irissarry|larceveau arros cibits|mauleon licharre|osserain rivareyte|saint palais|uhart mixe"],
+["larribar sorhapuru","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|behasque lapiste|cheraute|iholdi|irissarry|larceveau arros cibits|mauleon licharre|osserain rivareyte|saint palais|uhart mixe"],
+["domezain berraute","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|behasque lapiste|cheraute|iholdi|larceveau arros cibits|mauleon licharre|osserain rivareyte|saint palais|uhart mixe"],
+["aroue ithorots olhaiby|etcharry","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|behasque lapiste|cheraute|mauleon licharre|osserain rivareyte|saint palais|uhart mixe"],
+["lantabat","aicirits camou suhast|aroue ithorots olhaiby|arraute charritte|behasque lapiste|helette|iholdi|irissarry|irouleguy|ispoure|larceveau arros cibits|macaye|mendionde|osserain rivareyte|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arrossa|saint palais|uhart cize|uhart mixe"],
+["saint etienne de baigorry","aicirits camou suhast|aroue ithorots olhaiby|banca|behasque lapiste|cambo les bains|helette|iholdi|irissarry|irouleguy|ispoure|itxassou|larceveau arros cibits|macaye|mendionde|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arrossa|uhart cize"],
+["ainharp|berrogain laruns|espes undurein|garindein|idaux mendy|musculdy","aicirits camou suhast|aroue ithorots olhaiby|barcus|behasque lapiste|cheraute|l hopital saint blaise|larceveau arros cibits|mauleon licharre|saint palais|tardets sorholus|uhart mixe"],
+["arrast larrebieu","aicirits camou suhast|aroue ithorots olhaiby|barcus|behasque lapiste|cheraute|l hopital saint blaise|mauleon licharre|osserain rivareyte|saint palais|tardets sorholus|uhart mixe"],
+["moncayolle larrory mendibieu","aicirits camou suhast|aroue ithorots olhaiby|barcus|behasque lapiste|cheraute|l hopital saint blaise|mauleon licharre|saint palais|tardets sorholus|uhart mixe"],
+["arhansus|juxue","aicirits camou suhast|aroue ithorots olhaiby|behasque lapiste|cheraute|iholdi|irissarry|ispoure|larceveau arros cibits|mauleon licharre|saint jean le vieux|saint jean pied de port|saint palais|uhart cize|uhart mixe"],
+["uhart mixe","aicirits camou suhast|aroue ithorots olhaiby|behasque lapiste|cheraute|iholdi|irissarry|larceveau arros cibits|mauleon licharre|osserain rivareyte|saint palais|uhart mixe"],
+["pagolle","aicirits camou suhast|aroue ithorots olhaiby|behasque lapiste|cheraute|iholdi|l hopital saint blaise|larceveau arros cibits|mauleon licharre|saint jean le vieux|saint palais|tardets sorholus|uhart mixe"],
+["lohitzun oyhercq","aicirits camou suhast|aroue ithorots olhaiby|behasque lapiste|cheraute|iholdi|larceveau arros cibits|mauleon licharre|osserain rivareyte|saint palais|uhart mixe"],
+["lichos","aicirits camou suhast|aroue ithorots olhaiby|behasque lapiste|cheraute|mauleon licharre|osserain rivareyte|saint palais|uhart mixe"],
+["la bastide clairence","aicirits camou suhast|arraute charritte|ayherre|bardos|behasque lapiste|bidache|bonloc|briscous|cambo les bains|guiche|halsou|hasparren|helette|isturits|itxassou|jatxou|la bastide clairence|lahonce|larressorre|macaye|mendionde|saint martin d arberoue|saint palais|sames|urcuit|urt|ustaritz"],
+["isturits","aicirits camou suhast|arraute charritte|ayherre|bardos|behasque lapiste|bidache|bonloc|briscous|cambo les bains|guiche|hasparren|helette|iholdi|irissarry|isturits|itxassou|la bastide clairence|larressorre|louhossoa|macaye|mendionde|osses|saint martin d arberoue|saint martin d arrossa|saint palais"],
+["saint esteben","aicirits camou suhast|arraute charritte|ayherre|bardos|behasque lapiste|bidache|bonloc|briscous|cambo les bains|hasparren|helette|iholdi|irissarry|irouleguy|ispoure|isturits|itxassou|la bastide clairence|louhossoa|macaye|mendionde|osses|saint jean pied de port|saint martin d arberoue|saint martin d arrossa|saint palais|uhart cize"],
+["saint martin d arberoue","aicirits camou suhast|arraute charritte|ayherre|bardos|behasque lapiste|bidache|bonloc|briscous|cambo les bains|hasparren|helette|iholdi|irissarry|isturits|itxassou|la bastide clairence|louhossoa|macaye|mendionde|osses|saint martin d arberoue|saint martin d arrossa|saint palais"],
+["bonloc","aicirits camou suhast|arraute charritte|ayherre|bardos|behasque lapiste|bidache|bonloc|briscous|cambo les bains|hasparren|helette|iholdi|irissarry|isturits|itxassou|la bastide clairence|louhossoa|macaye|mendionde|saint martin d arberoue|saint palais|ustaritz"],
+["oregue","aicirits camou suhast|arraute charritte|ayherre|bardos|behasque lapiste|bidache|bonloc|briscous|guiche|hasparren|helette|iholdi|irissarry|isturits|la bastide clairence|lahonce|macaye|mendionde|saint martin d arberoue|saint palais|sames|uhart mixe|urcuit|urt"],
+["arraute charritte","aicirits camou suhast|arraute charritte|ayherre|bardos|behasque lapiste|bidache|bonloc|guiche|hasparren|helette|iholdi|isturits|la bastide clairence|larceveau arros cibits|mendionde|osserain rivareyte|saint martin d arberoue|saint palais|sames|urt"],
+["came","aicirits camou suhast|arraute charritte|ayherre|bardos|behasque lapiste|bidache|bonloc|guiche|hasparren|isturits|la bastide clairence|lahonce|saint martin d arberoue|saint palais|sames|urcuit|urt"],
+["meharin","aicirits camou suhast|arraute charritte|ayherre|bardos|behasque lapiste|bidache|bonloc|hasparren|helette|iholdi|irissarry|isturits|la bastide clairence|larceveau arros cibits|macaye|mendionde|osses|saint martin d arberoue|saint martin d arrossa|saint palais|uhart mixe"],
+["amorots succos","aicirits camou suhast|arraute charritte|ayherre|bardos|behasque lapiste|bidache|bonloc|hasparren|helette|iholdi|irissarry|isturits|la bastide clairence|macaye|mendionde|osserain rivareyte|saint martin d arberoue|saint palais|uhart mixe"],
+["ayherre","aicirits camou suhast|arraute charritte|ayherre|bardos|bidache|bonloc|briscous|cambo les bains|guiche|halsou|hasparren|helette|iholdi|irissarry|isturits|itxassou|jatxou|la bastide clairence|lahonce|larressorre|louhossoa|macaye|mendionde|saint martin d arberoue|saint palais|urcuit|urt|ustaritz"],
+["bidache|guiche","aicirits camou suhast|arraute charritte|ayherre|bardos|bidache|bonloc|briscous|guiche|hasparren|isturits|la bastide clairence|lahonce|saint martin d arberoue|saint palais|sames|urcuit|urt"],
+["armendarits","aicirits camou suhast|arraute charritte|ayherre|behasque lapiste|bonloc|cambo les bains|hasparren|helette|iholdi|irissarry|irouleguy|ispoure|isturits|itxassou|larceveau arros cibits|louhossoa|macaye|mendionde|osses|saint jean le vieux|saint jean pied de port|saint martin d arberoue|saint martin d arrossa|saint palais|uhart cize|uhart mixe"],
+["arancou","aicirits camou suhast|arraute charritte|bardos|behasque lapiste|bidache|guiche|la bastide clairence|osserain rivareyte|saint palais|sames"],
+["irissarry","aicirits camou suhast|ayherre|banca|behasque lapiste|bonloc|cambo les bains|hasparren|helette|iholdi|irissarry|irouleguy|ispoure|isturits|itxassou|larceveau arros cibits|louhossoa|macaye|mendionde|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arberoue|saint martin d arrossa|saint palais|uhart cize|uhart mixe"],
+["helette","aicirits camou suhast|ayherre|bardos|behasque lapiste|bonloc|briscous|cambo les bains|espelette|halsou|hasparren|helette|iholdi|irissarry|irouleguy|ispoure|isturits|itxassou|jatxou|la bastide clairence|larceveau arros cibits|larressorre|louhossoa|macaye|mendionde|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arberoue|saint martin d arrossa|saint palais|souraide|uhart cize|uhart mixe|ustaritz"],
+["iholdy","aicirits camou suhast|ayherre|behasque lapiste|bonloc|cambo les bains|hasparren|helette|iholdi|irissarry|irouleguy|ispoure|isturits|itxassou|larceveau arros cibits|louhossoa|macaye|mendionde|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arberoue|saint martin d arrossa|saint palais|uhart cize|uhart mixe"],
+["suhescun","aicirits camou suhast|ayherre|behasque lapiste|bonloc|hasparren|helette|iholdi|irissarry|irouleguy|ispoure|isturits|larceveau arros cibits|macaye|mendionde|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arberoue|saint martin d arrossa|saint palais|uhart cize|uhart mixe"],
+["viodos abense de bas","aicirits camou suhast|barcus|behasque lapiste|cheraute|iholdi|l hopital saint blaise|larceveau arros cibits|mauleon licharre|tardets sorholus|uhart mixe"],
+["ordiarp","aicirits camou suhast|barcus|behasque lapiste|cheraute|l hopital saint blaise|larceveau arros cibits|mauleon licharre|saint palais|tardets sorholus|uhart mixe"],
+["cheraute|gotein libarrenx|mauleon licharre","aicirits camou suhast|barcus|behasque lapiste|cheraute|l hopital saint blaise|larceveau arros cibits|mauleon licharre|tardets sorholus|uhart mixe"],
+["larceveau arros cibits","aicirits camou suhast|behasque lapiste|cheraute|helette|iholdi|irissarry|irouleguy|ispoure|larceveau arros cibits|mauleon licharre|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arrossa|saint palais|uhart cize|uhart mixe"],
+["ostabat asme","aicirits camou suhast|behasque lapiste|cheraute|iholdi|irissarry|ispoure|larceveau arros cibits|mauleon licharre|osses|saint jean le vieux|saint jean pied de port|saint martin d arrossa|saint palais|uhart cize|uhart mixe"],
+["bunus|hosta|saint just ibarre","aicirits camou suhast|behasque lapiste|cheraute|iholdi|irissarry|ispoure|larceveau arros cibits|mauleon licharre|saint jean le vieux|saint jean pied de port|saint palais|tardets sorholus|uhart cize|uhart mixe"],
+["ibarrolle","aicirits camou suhast|behasque lapiste|cheraute|iholdi|irissarry|ispoure|larceveau arros cibits|mauleon licharre|saint jean le vieux|saint jean pied de port|saint palais|uhart mixe"],
+["ainhice mongelos|jaxu|lacarre","aicirits camou suhast|behasque lapiste|helette|iholdi|irissarry|irouleguy|ispoure|larceveau arros cibits|mendionde|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arrossa|saint palais|uhart cize"],
+["gamarthe","aicirits camou suhast|behasque lapiste|helette|iholdi|irissarry|irouleguy|ispoure|larceveau arros cibits|mendionde|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arrossa|saint palais|uhart cize|uhart mixe"],
+["espelette","ainhoa|arcangues|ascain|ayherre|bassussarry|bonloc|briscous|cambo les bains|espelette|halsou|hasparren|helette|irissarry|itxassou|jatxou|la bastide clairence|lahonce|larressorre|louhossoa|macaye|mendionde|osses|saint pee sur nivelle|souraide|urcuit|ustaritz|villefranque"],
+["larressore","ainhoa|arcangues|ayherre|bassussarry|bonloc|briscous|cambo les bains|espelette|halsou|hasparren|itxassou|jatxou|la bastide clairence|larressorre|macaye|mendionde|mouguerre|osses|saint pee sur nivelle|saint pierre d irube|souraide|urcuit|urt|ustaritz|villefranque"],
+["jatxou","ainhoa|arcangues|ayherre|bassussarry|bonloc|cambo les bains|espelette|halsou|hasparren|itxassou|jatxou|la bastide clairence|lahonce|larressorre|macaye|mouguerre|saint pee sur nivelle|saint pierre d irube|souraide|urcuit|urt|ustaritz|villefranque"],
+["ainhoa","ainhoa|ascain|ayherre|bonloc|cambo les bains|espelette|halsou|hasparren|itxassou|jatxou|larressorre|louhossoa|mendionde|saint pee sur nivelle|sare|souraide|ustaritz"],
+["saint pee sur nivelle","ainhoa|ascain|cambo les bains|espelette|halsou|itxassou|jatxou|larressorre|saint pee sur nivelle|souraide|ustaritz"],
+["macaye","ainhoa|ayherre|bonloc|briscous|cambo les bains|espelette|halsou|hasparren|helette|iholdi|irissarry|irouleguy|ispoure|isturits|itxassou|jatxou|la bastide clairence|larressorre|louhossoa|macaye|mendionde|osses|saint jean pied de port|saint martin d arberoue|saint martin d arrossa|souraide|uhart cize|ustaritz"],
+["cambo les bains","ainhoa|ayherre|bonloc|briscous|cambo les bains|espelette|halsou|hasparren|helette|irissarry|isturits|itxassou|jatxou|la bastide clairence|lahonce|larressorre|macaye|mendionde|saint martin d arberoue|saint pierre d irube|souraide|urcuit|urt|ustaritz|villefranque"],
+["louhossoa","ainhoa|ayherre|bonloc|cambo les bains|espelette|halsou|hasparren|helette|iholdi|irissarry|ispoure|isturits|itxassou|jatxou|larressorre|louhossoa|macaye|mendionde|osses|saint martin d arberoue|saint martin d arrossa|saint pee sur nivelle|souraide|uhart cize|ustaritz"],
+["itxassou","ainhoa|ayherre|bonloc|cambo les bains|espelette|halsou|hasparren|helette|irissarry|itxassou|jatxou|la bastide clairence|lahonce|larressorre|macaye|mendionde|osses|saint pee sur nivelle|souraide|urcuit|ustaritz|villefranque"],
+["arcangues|bassussarry","anglet|arcangues|bassussarry|bayonne|biarritz|bidart"],
+["ustaritz","arcangues|ascain|ayherre|bassussarry|bonloc|briscous|cambo les bains|espelette|hasparren|itxassou|jatxou|lahonce|larressorre|saint pee sur nivelle|saint pierre d irube|sare|souraide|urcuit|ustaritz|villefranque"],
+["bardos","arraute charritte|ayherre|bardos|bidache|bonloc|briscous|guiche|hasparren|isturits|la bastide clairence|lahonce|mouguerre|saint martin d arberoue|sames|urcuit|urt"],
+["saint martin d arrossa","ayherre|banca|bonloc|cambo les bains|espelette|helette|iholdi|irissarry|irouleguy|ispoure|itxassou|larceveau arros cibits|larressorre|louhossoa|macaye|mendionde|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arrossa|souraide|uhart cize"],
+["osses","ayherre|banca|bonloc|cambo les bains|hasparren|helette|iholdi|irissarry|irouleguy|ispoure|isturits|itxassou|larceveau arros cibits|louhossoa|macaye|mendionde|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arberoue|saint martin d arrossa|uhart cize"],
+["hasparren","ayherre|bardos|bidache|bonloc|briscous|cambo les bains|espelette|guiche|halsou|hasparren|helette|irissarry|isturits|itxassou|jatxou|la bastide clairence|lahonce|larressorre|louhossoa|macaye|mendionde|saint martin d arberoue|sames|urcuit|urt|ustaritz"],
+["briscous|lahonce|urcuit|urt","ayherre|bardos|bidache|bonloc|briscous|cambo les bains|guiche|halsou|hasparren|jatxou|la bastide clairence|lahonce|larressorre|mouguerre|saint pierre d irube|sames|urcuit|urt|ustaritz|villefranque"],
+["sames","ayherre|bardos|bidache|bonloc|briscous|guiche|hasparren|la bastide clairence|lahonce|sames|urcuit|urt"],
+["mendionde","ayherre|bardos|bonloc|briscous|cambo les bains|espelette|halsou|hasparren|helette|iholdi|irissarry|ispoure|isturits|itxassou|jatxou|la bastide clairence|lahonce|larressorre|louhossoa|macaye|mendionde|osses|saint martin d arberoue|saint martin d arrossa|souraide|uhart cize|urcuit|urt|ustaritz|villefranque"],
+["bidarray","ayherre|bonloc|cambo les bains|espelette|hasparren|helette|iholdi|irissarry|irouleguy|ispoure|itxassou|larressorre|louhossoa|macaye|mendionde|osses|saint etienne de baigorry|saint jean pied de port|saint martin d arrossa|uhart cize"],
+["irouleguy|ispoure|uhart cize","banca|helette|iholdi|irissarry|irouleguy|ispoure|larceveau arros cibits|mendionde|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arrossa|uhart cize"],
+["saint jean pied de port","banca|helette|iholdi|irissarry|irouleguy|ispoure|louhossoa|macaye|osses|saint jean pied de port|saint martin d arrossa|uhart cize"],
+["banca","banca|irissarry|irouleguy|ispoure|osses|saint etienne de baigorry|saint jean pied de port|saint martin d arrossa|uhart cize"],
+["aussurucq|menditte|ossas suhare|sauguis saint etienne","barcus|cheraute|l hopital saint blaise|larceveau arros cibits|mauleon licharre|tardets sorholus"],
+["alcay alcabehety sunharette|alos sibas abense|barcus|camou cihigue|etchebar|haux|l hopital saint blaise|lacarry arhan charritte de haut|laguinge restoue|larrau|lichans sunhar|licq atherey|montory|sainte engrace|tardets sorholus|trois villes","barcus|cheraute|l hopital saint blaise|mauleon licharre|tardets sorholus"],
+["roquiague","barcus|cheraute|l hopital saint blaise|mauleon licharre|tardets sorholus|uhart mixe"],
+["biriatou|urrugne","biriatou|hendaye|saint jean de luz|urrugne"],
+["anhaux","helette|iholdi|irissarry|irouleguy|ispoure|larceveau arros cibits|larressorre|mendionde|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arrossa|uhart cize"],
+["ascarat","helette|iholdi|irissarry|irouleguy|ispoure|larceveau arros cibits|mendionde|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arrossa|uhart cize"],
+["saint jean le vieux","helette|iholdi|irissarry|irouleguy|ispoure|larceveau arros cibits|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arrossa|uhart cize"],
+["bustince iriberry","iholdi|irissarry|irouleguy|ispoure|larceveau arros cibits|mendionde|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arrossa|uhart cize"],
+["ahaxe alciette bascassan|aincille|behorleguy|bussunarits sarrasquette|caro|esterencuby|lasse|lecumberry|mendive|saint michel","iholdi|irissarry|irouleguy|ispoure|larceveau arros cibits|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arrossa|uhart cize"],
+["arneguy","iholdi|irissarry|irouleguy|ispoure|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arrossa|uhart cize"],
+["aldudes","irouleguy|ispoure|osses|saint etienne de baigorry|saint jean le vieux|saint jean pied de port|saint martin d arrossa|uhart cize"],
+["urepel","irouleguy|ispoure|saint etienne de baigorry|saint jean pied de port|uhart cize"],
+["mouguerre","mouguerre"],
+["villefranque","saint pierre d irube|villefranque"],
+].flatMap(([origins,destinations])=>{
+ const points=new Set(destinations.split('|'));
+ return origins.split('|').map(origin=>[origin,points]);
+}));
+const TXIK_TAD_COMMUNES=[...new Set([...TXIK_TAD_DESTINATIONS.keys(),
+ ...[...TXIK_TAD_DESTINATIONS.values()].flatMap(points=>[...points])])].sort((a,b)=>b.length-a.length);
+function txikTadCommune(value){
+ const label=' '+scheduleLabel(value)+' ';
+ return TXIK_TAD_COMMUNES.find(name=>label.includes(' '+name+' '));
+}
 function tadFor(task){
  const pts=[pt(task?.from),pt(task?.to)].filter(Boolean),base=TAD.filter(t=>pts.some(p=>p.lat>=t.bounds[0]&&p.lat<=t.bounds[2]&&p.lon>=t.bounds[1]&&p.lon<=t.bounds[3]));
  const a=endpointText(task?.from)+' '+String(task?.fromName||task?.fromCity||task?.origin||''),b=endpointText(task?.to)+' '+String(task?.toName||task?.toCity||task?.destination||'');
@@ -4490,12 +4599,10 @@ function tadFor(task){
    status:'À réserver — prise en charge non confirmée',
    note:'Gratuit, entre arrêts désignés. Mercredi et samedi : 9 h à 18 h de novembre à mai, 8 h à 19 h 30 de juin à octobre. Jeudi : 8 h à 14 h. Hors jours fériés. Par téléphone, réserver avant 17 h la veille ou le jour ouvré précédent. Confirmer les arrêts et le créneau.'});
  }
- // Desserte en Soule vérifiée dans la liste des destinations officielles TXIK TXAK.
- const souleCommune=/\b(?:maul[ée]on[- ]licharre|tardets[- ]sorholus|licq[- ]ath[ée]rey|barcus|ch[ée]raute)\b/i;
- const souleDepose=/\b(?:maul[ée]on[- ]licharre|tardets[- ]sorholus|barcus|ch[ée]raute|l.h[ôo]pital[- ]saint[- ]blaise)\b/i;
- if((!day||new Date(day+'T12:00:00Z').getUTCDay()!==0)&&
-    ((souleCommune.test(a)&&souleDepose.test(b))||(souleCommune.test(b)&&souleDepose.test(a)))){
-  base.push({name:'TXIK TXAK · transport à la demande en Soule',url:'https://www.txiktxak.fr/vos-moyens-de-transport-a-la-carte/le-service-de-transport-a-la-demande/',
+ const fromTad=txikTadCommune(a),toTad=txikTadCommune(b);
+ if(fromTad&&toTad&&(!day||new Date(day+'T12:00:00Z').getUTCDay()!==0)&&
+    (TXIK_TAD_DESTINATIONS.get(fromTad)?.has(toTad)||TXIK_TAD_DESTINATIONS.get(toTad)?.has(fromTad))){
+  base.push({name:'TXIK TXAK · transport à la demande',url:'https://www.txiktxak.fr/vos-moyens-de-transport-a-la-carte/le-service-de-transport-a-la-demande/',
    bookingUrl:'https://txiktxak-paysbasque.simpliciti.fr/',phone:'05 47 75 76 64',
    status:'Desserte et créneau à vérifier — réservation obligatoire',
    note:'Du lundi au samedi, hors jours fériés. Réservation possible jusqu’à une heure avant le départ, sous réserve de disponibilité. Tarif publié : 1,40 € le voyage. La desserte s’effectue entre une adresse et un point de dépose autorisé. Vérifier les adresses exactes auprès de TXIK TXAK.'});
