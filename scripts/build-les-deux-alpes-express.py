@@ -1,7 +1,8 @@
-"""Build the winter 2026–27 Les 2 Alpes Express GTFS.
-Usage: python build-les2alpes.py official-stop-source.zip output.zip
+"""Build the winter 2026–27 Les 2 Alpes lines 1 and 2 GTFS.
+Usage: python build-les-deux-alpes-express.py official-stop-source.zip output.zip
 Stop source: https://transport-data-gouv-fr-resource-history-prod.cellar-c2.services.clever-cloud.com/83810/83810.20260122.171349.183237.zip
-Timetable: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-1.pdf
+Line 2: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-2.pdf
+Line 1: https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-1.pdf
 """
 import csv
 import io
@@ -30,6 +31,39 @@ STOPS = [
 ]
 
 
+JANDRI_STOPS = [
+    ('60500', 'Maison du Tourisme – Jandri', 0),
+    ('60401', 'Palais des Sports', 1),
+    ('61703', "Mur d’Escalade", 2),
+    ('156203', 'Belle Étoile', 4),
+    ('61903', 'Le Lautaret', 6),
+    ('62003', 'La Meije', 7),
+    ('59403', 'Village 1800', 12),
+    ('59503', 'Petite Aiguille', 14),
+    ('59603', 'Arc-en-Ciel', 15),
+    ('59803', 'Vénéon', 16),
+    ('59903', 'La Buissonnière', 17),
+    ('60103', 'Les Prairies', 18),
+    ('112100', 'Les Glaciers', 19),
+    ('60301', 'Maison Médicale', 20),
+    ('61703', "Mur d’Escalade", 21),
+    ('60400', 'Palais des Sports', 22),
+    ('60500', 'Maison du Tourisme – Jandri', 25),
+]
+
+JANDRI_DEPARTURES = (
+    '07:00 07:30 07:45 08:00 08:15 08:30 08:45 09:00 09:15 09:30 09:45 10:00 10:30 '
+    '11:00 11:15 11:30 11:45 12:00 12:15 12:30 12:45 13:00 13:15 13:30 13:45 14:00 '
+    '14:30 15:00 15:30 15:45 16:00 16:15 16:30 16:45 17:00 17:15 17:30 17:45 18:00 18:15 18:30'
+).split()
+
+# The municipal timetable marks these departures with a red outline.
+JANDRI_PEAK = set((
+    '07:45 08:15 08:45 09:15 09:45 11:15 11:45 12:15 12:45 '
+    '13:15 13:45 15:45 16:15 16:45 17:15 17:45 18:15'
+).split())
+
+
 def write_table(archive, name, fields, rows):
     buffer = io.StringIO(newline='')
     writer = csv.writer(buffer, lineterminator='\n')
@@ -46,7 +80,7 @@ def build(source, output):
     with ZipFile(source) as archive:
         records = csv.DictReader(io.StringIO(archive.read('stops.txt').decode('utf-8-sig')))
         coordinates = {r['stop_id']: (r['stop_lat'], r['stop_lon']) for r in records}
-    stops = {stop_id: (name, *coordinates[stop_id]) for stop_id, name, _ in STOPS}
+    stops = {stop_id: (name, *coordinates[stop_id]) for stop_id, name, _ in STOPS + JANDRI_STOPS}
     trips = []
     times = []
     for index, departure in enumerate(range(430, 1156, 25), start=1):
@@ -57,15 +91,26 @@ def build(source, output):
             terminal = sequence == len(STOPS)
             arrival = clock(departure + offset + (3 if terminal and departure == 1155 else 0))
             times.append((trip_id, arrival, arrival, stop_id, sequence, int(terminal), int(sequence == 1)))
+    for index, departure in enumerate(JANDRI_DEPARTURES, start=1):
+        hour, minute = map(int, departure.split(':'))
+        start = 60 * hour + minute
+        trip_id = f'jandri-{index:02d}'
+        service = 'peak' if departure in JANDRI_PEAK else 'winter'
+        trips.append(('2', service, trip_id, 'Maison du Tourisme – Jandri (boucle)', 0))
+        for sequence, (stop_id, _, offset) in enumerate(JANDRI_STOPS, start=1):
+            terminal = sequence == len(JANDRI_STOPS)
+            arrival = clock(start + offset + (5 if terminal and departure >= '18:15' else 0))
+            times.append((trip_id, arrival, arrival, stop_id, sequence, int(terminal), int(sequence == 1)))
     with ZipFile(output, 'w') as archive:
         write_table(archive, 'agency', 'agency_id,agency_name,agency_url,agency_timezone',
                     [('l2a', 'Navettes Les 2 Alpes', 'https://www.mairie2alpes.fr/mon-quotidien/transport-et-stationnement/navettes-gratuites/', 'Europe/Paris')])
         write_table(archive, 'routes', 'route_id,agency_id,route_short_name,route_long_name,route_type',
-                    [('1', 'l2a', '1', 'Les 2 Alpes Express', 3)])
+                    [('1', 'l2a', '1', 'Les 2 Alpes Express', 3), ('2', 'l2a', '2', '1800 Jandri', 3)])
         write_table(archive, 'stops', 'stop_id,stop_name,stop_lat,stop_lon',
                     [(stop_id, *values) for stop_id, values in stops.items()])
         write_table(archive, 'calendar', 'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
-                    [('winter', 1, 1, 1, 1, 1, 1, 1, '20261128', '20270502')])
+                    [('winter', 1, 1, 1, 1, 1, 1, 1, '20261128', '20270502'),
+                     ('peak', 1, 1, 1, 1, 1, 1, 1, '20261219', '20270502')])
         write_table(archive, 'trips', 'route_id,service_id,trip_id,trip_headsign,direction_id', trips)
         write_table(archive, 'stop_times', 'trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type', times)
 
