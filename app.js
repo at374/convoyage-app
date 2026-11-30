@@ -4173,6 +4173,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (!api.connecte) return ecranConnexion(erreurLien());
     appliquerPrefsNotif(prefNotif());
     afficher(); charger(true); setTimeout(questionPause, 1200);
+    syncFiltresAlertes();   // 30/11/2026 : filtres déjà en place avant ce correctif (ex. ceux déjà choisis par Laurent) : à envoyer dès ce premier démarrage, pas seulement au prochain changement.
     setTimeout(autoMajPeagesSiNecessaire, 4000);   // V243 : après l'affichage, sans gêner le démarrage ; indépendant de la connexion aux plateformes
     // 29/11/2026 (Laurent : "on doit savoir sur toutes les fiches et afficher obligatoirement la distance en vol
     // d'oiseau") : le centre GPS de TOUTE commune de France, chargé tout de suite au démarrage (avant même les
