@@ -6,18 +6,18 @@
   "plagne-montalbert": {
     "network": "La Plagne · Aime Gare – Montalbert",
     "file": "plagne-montalbert.zip",
-    "sha256": "11c94b8bc1c7bacaf4c6d59672594785064c46c074602fa7d26c70b58158e25d",
-    "bytes": 1732,
+    "sha256": "0079163a6c68d56cb35ff80ed95ac517d02804429f9d3872e30e7b2035fb6274",
+    "bytes": 3432,
     "bounds": [
-      45.527,
+      45.515,
       6.619,
       45.562,
       6.658
     ],
     "origin": "https://www.la-plagne.com/sites/default/files/brochures/pdf/Affiche%20navette%20gratuite%20saison%20hiver%202026-2027.pdf",
-    "trips": 24,
+    "trips": 57,
     "routes": 1,
-    "stops": 4
+    "stops": 9
   },
   "plagne-altitude": {
     "network": "La Plagne · navettes d’altitude",

@@ -1360,7 +1360,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['velay', "Mobilité en Velay (Le Puy)", 'velay-le-puy.zip', [44.97,3.83,45.09,4.01]],
  ['rlv', "RLV Mobilités Riom", 'rlv-riom.zip', [45.83,3.02,45.98,3.24]],
  ['star_roanne', "Star Roanne", 'star-roanne.zip', [45.96,3.78,46.22,4.26]],
- ['plagne_montalbert','La Plagne · Aime Gare – Montalbert','plagne-montalbert.zip',[45.527,6.619,45.562,6.658]],
+ ['plagne_montalbert','La Plagne · Aime Gare – Montalbert','plagne-montalbert.zip',[45.515,6.619,45.562,6.658]],
  ['plagne_altitude','La Plagne · navettes d’altitude','plagne-altitude.zip',[45.499,6.657,45.544,6.708]],
  ['les_deux_alpes_express','Les 2 Alpes · lignes 1 à 8','les-deux-alpes-express.zip',[44.977,6.016,45.071,6.145]],
  ['lebus', "Le Bus Tain-Tournon", 'lebus-tain-tournon.zip', [44.99,4.52,45.16,5.07]],
