@@ -3,6 +3,22 @@
  "generatedAt": "2026-11-30T18:52:03.538595+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+  "seez-ecudets": {
+    "network": "Haute-Tarentaise · Séez – Les Écudets",
+    "file": "seez-ecudets.zip",
+    "bounds": [
+      45.615,
+      6.794,
+      45.638,
+      6.828
+    ],
+    "bytes": 1810,
+    "sha256": "b97643b01a925aefbb669ec03d8c8c52f8e7bdaa221e16aaafc9361d2459e26e",
+    "origin": "https://seez.fr/wp-content/uploads/Horaires-de-la-navette-Ecudets-hiver-26-27.pdf",
+    "trips": 8,
+    "routes": 1,
+    "stops": 7
+  },
   "bourg-seez": {
     "network": "Haute-Tarentaise · Bourg-Saint-Maurice – Séez",
     "file": "bourg-seez.zip",

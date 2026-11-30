@@ -1366,6 +1366,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['rlv', "RLV Mobilités Riom", 'rlv-riom.zip', [45.83,3.02,45.98,3.24]],
  ['star_roanne', "Star Roanne", 'star-roanne.zip', [45.96,3.78,46.22,4.26]],
  ['plagne_montalbert','La Plagne · Aime Gare – Montalbert','plagne-montalbert.zip',[45.515,6.619,45.562,6.658]],
+ ['seez_ecudets','Haute-Tarentaise · Séez – Les Écudets','seez-ecudets.zip',[45.615,6.794,45.638,6.828]],
  ['bourg_seez','Haute-Tarentaise · Bourg-Saint-Maurice – Séez','bourg-seez.zip',[45.609,6.765,45.629,6.810]],
  ['arc_chantel','Les Arcs · Arc 1800 – Chantel','arc-chantel.zip',[45.570,6.777,45.581,6.793]],
  ['arc_courbaton','Les Arcs · Arc 1600 – Courbaton','arc-courbaton.zip',[45.594,6.790,45.608,6.805]],
