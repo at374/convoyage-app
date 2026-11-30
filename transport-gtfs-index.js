@@ -414,10 +414,11 @@ function* exactFrequencyTrips(index,tripId){
  }
 }
 // Non-exact frequency service is an interval, not a timetable.
-function intervalFrequencyTrips(files,index,date,originStopId,destinationStopId){
- const services=servicesForDate(files,date),results=[];
+function intervalFrequencyTrips(files,index,date,originStopId,destinationStopId,prepared){
+ const services=prepared?.services||servicesForDate(files,date),results=[];
  if(originStopId===destinationStopId)return results;
- for(const [tripId,trip] of tripsAtStops(index,[originStopId])){
+ for(const [tripId,trip] of (prepared?.trips||tripsAtStops(index,[originStopId]))){
+  if(!index.frequencyByTrip?.has(tripId))continue;
   if(!services.has(trip.service_id))continue;
   const times=index.timesByTrip.get(tripId)||[],route=index.routeById.get(trip.route_id);
   if(!route)continue;
@@ -447,12 +448,16 @@ function nearbyIntervalFrequencyTrips(files,index,date,origin,destination,radius
  if(!origin||!destination||!index.frequencyByTrip?.size)return [];
  const origins=nearbyStops(index,origin.lat,origin.lon,radiusMeters);
  const destinations=nearbyStops(index,destination.lat,destination.lon,radiusMeters);
- const results=[];
- for(const a of origins)for(const b of destinations){
-  for(const row of intervalFrequencyTrips(files,index,date,a.stopId,b.stopId)){
+ const results=[],services=servicesForDate(files,date);
+ for(const a of origins){
+  const trips=[...tripsAtStops(index,[a.stopId])].filter(([id])=>index.frequencyByTrip.has(id));
+  if(!trips.length)continue;
+  for(const b of destinations){
+  for(const row of intervalFrequencyTrips(files,index,date,a.stopId,b.stopId,{services,trips})){
    results.push({...row,originStop:{...a},destinationStop:{...b},
     accessDistanceMeters:a.distanceMeters,egressDistanceMeters:b.distanceMeters,
     walkingRouteConfirmed:false});
+  }
   }
  }
  return results;
