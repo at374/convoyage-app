@@ -8,7 +8,7 @@
 'use strict';
 // Entrées vérifiées uniquement. Laisser vide plutôt qu'approximatif.
 const GRIDS=[
- {network:'Peisey-Vallandry',operatorPattern:'^Peisey-Vallandry · Nordic Express$',modes:['Bus'],includeLines:'^[CD]$',amount:0,currency:'EUR',
+ {network:'Peisey-Vallandry',operatorPattern:'^Peisey-Vallandry · Nordic Express$',modes:['Bus'],includeLines:'^(?:[BCD]|B bis)$',amount:0,currency:'EUR',
   product:'Navette gratuite',validFrom:'2026-12-12',validUntil:'2027-04-24',source:'https://www.peisey-vallandry.com/brochures-plans.html',checkedAt:'2026-11-30',flat:true},
  // Navettes hivernales gratuites, sources officielles des stations.
  {network:'Les 2 Alpes',operatorPattern:'^Les 2 Alpes · lignes 1 à 8$',modes:['Bus'],amount:0,currency:'EUR',
