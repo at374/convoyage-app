@@ -8,6 +8,9 @@
 'use strict';
 // Entrées vérifiées uniquement. Laisser vide plutôt qu'approximatif.
 const GRIDS=[
+ {network:'Haute-Tarentaise',operatorPattern:'^Haute-Tarentaise · Bourg-Saint-Maurice – Séez$',modes:['Bus'],amount:0,currency:'EUR',
+  product:'Navette gratuite',validFrom:'2026-12-12',validUntil:'2027-04-30',
+  source:'https://seez.fr/vivre-a-seez/transports/',checkedAt:'2026-11-30',flat:true},
  {network:'Les Arcs',operatorPattern:'^Les Arcs · Arc 1800 – Chantel$',modes:['Bus'],amount:0,currency:'EUR',
   product:'Navette gratuite',validFrom:'2026-12-12',validUntil:'2027-04-24',
   source:'https://www.hautetarentaise.fr/cms_viewFile.php?idtf=254034&path=Guide-Mobilite-Hiver-2026-2027-interactif.pdf#page=11',checkedAt:'2026-11-30',flat:true},

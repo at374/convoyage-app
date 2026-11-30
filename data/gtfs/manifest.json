@@ -3,6 +3,22 @@
  "generatedAt": "2026-11-30T18:52:03.538595+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+  "bourg-seez": {
+    "network": "Haute-Tarentaise · Bourg-Saint-Maurice – Séez",
+    "file": "bourg-seez.zip",
+    "bounds": [
+      45.609,
+      6.765,
+      45.629,
+      6.81
+    ],
+    "bytes": 3956,
+    "sha256": "d02bbfea13183a5fa72e7efece65d44f620d78280b9388bfc53174c15ababf08",
+    "origin": "https://seez.fr/wp-content/uploads/FH-LigneC-2026-2027-HD.pdf",
+    "trips": 47,
+    "routes": 1,
+    "stops": 16
+  },
   "arc-chantel": {
     "network": "Les Arcs · Arc 1800 – Chantel",
     "file": "arc-chantel.zip",
