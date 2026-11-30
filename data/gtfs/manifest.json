@@ -2078,18 +2078,20 @@
    "trips": 589
   },
   "ge-ritmo": {
-   "network": "Ritmo (CA de Haguenau)",
-   "file": "ge-ritmo.zip",
-   "sha256": "9a3bdce12a5e57b8c66282fd40a540b168cef2fddb7a21a5fc28c3dcf64d12a9",
-   "bytes": 546441,
-   "bounds": [
-    47.4,
-    3.5,
-    50.2,
-    8.3
-   ],
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/2a30dd89-438e-40e5-bc27-0f9173f11f95",
-   "trips": 1622
+    "network": "Ritmo (CA de Haguenau)",
+    "file": "ge-ritmo.zip",
+    "sha256": "c9ff7e82db3664ef6ad093da8d4dcf83a92199ca1a0b8159b01e14c844926ea1",
+    "bytes": 492756,
+    "bounds": [
+      47.4,
+      3.5,
+      50.2,
+      8.3
+    ],
+    "origin": "https://zenbus.net/gtfs/static/download.zip?dataset=haguenau",
+    "trips": 1721,
+    "routes": 10,
+    "stops": 349
   },
   "ge-tum": {
    "network": "TUM (Commune de Sainte-Ménéhould)",
