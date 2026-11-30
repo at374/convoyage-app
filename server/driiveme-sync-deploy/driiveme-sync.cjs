@@ -125,6 +125,26 @@ async function marquerMissionsAbsentes(url, key, userId, cycleStartedAt) {
   const r = await fetch(url + '/rest/v1/missions?' + q.toString(), { method: 'PATCH', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key, Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'plus_vue' }) });
   if (!r.ok) throw new Error('marquage missions DriiveMe absentes: ' + r.status + ' ' + await r.text());
 }
+// 30/11/2026 (Laurent : « il faut trouver comment relire les missions impérativement ») : compte les missions
+// DriiveMe réellement vues (ajoutées ou rafraîchies) depuis le début du tour en cours — sert à détecter un
+// blocage SILENCIEUX (voir plus bas, juste après l'upsert des missions dans runSync()).
+async function compterMissionsVuesDepuis(url, key, userId, depuisIso) {
+  const q = new URLSearchParams({ user_id: 'eq.' + userId, platform: 'eq.' + PLATFORM, last_seen_at: 'gte.' + depuisIso, select: 'external_id' });
+  const r = await fetch(`${url}/rest/v1/missions?${q.toString()}`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}`, Prefer: 'count=exact', Range: '0-0' },
+  });
+  if (!r.ok) return null;
+  const cr = r.headers.get('content-range');
+  const m = cr && /\/(\d+)$/.exec(cr);
+  return m ? Number(m[1]) : null;
+}
+// Efface la session stockée (cookies) pour forcer une reconnexion neuve au prochain appel, quand on soupçonne
+// que la session réutilisée (plutôt que l'IP elle-même) est en cause dans un blocage silencieux.
+async function supprimerSession(url, key, userId) {
+  await fetch(`${url}/rest/v1/plateforme_sessions?user_id=eq.${userId}&platform=eq.${PLATFORM}`, {
+    method: 'DELETE', headers: { apikey: key, Authorization: `Bearer ${key}`, Prefer: 'return=minimal' },
+  });
+}
 
 // ---------- Connexion ----------
 // V2 : premier test réel (20/11/2026) en timeout sur #email après 15 s — probablement un bandeau cookies
@@ -265,6 +285,10 @@ async function traiterLot(page, aLire, villeCache) {
 // d'aléatoire pour ne pas re-essayer pile à la même seconde que d'autres appels), et on saute l'appel entier
 // (aucune requête vers driiveme.com, pas même une connexion) tant qu'elle n'est pas écoulée.
 const PAUSE_BASE_MIN = 20, PAUSE_FACTEUR = 2, PAUSE_MAX_MIN = 180;
+// Un département isolé à 0 mission est normal (zone rurale, heure creuse) ; un tour qui n'en voit STRICTEMENT
+// AUCUNE sur au moins ce nombre de lectures (15 départements des deux côtés) ne peut raisonnablement pas être
+// un hasard, vu les ~270 missions vues en moyenne par jour en temps normal (constaté le 28/11/2026).
+const SEUIL_PASSES_SILENCE = 30;
 function calculerPauseMin(echecsConsecutifs) {
   const base = Math.min(PAUSE_BASE_MIN * Math.pow(PAUSE_FACTEUR, Math.max(0, echecsConsecutifs - 1)), PAUSE_MAX_MIN);
   return Math.round(base * (0.8 + Math.random() * 0.4));
@@ -387,6 +411,32 @@ async function runSync() {
   const store = { cp70_missions_autres: { DriiveMe: missionsBucket }, cp72_acceptees: {}, cp50_hiflow_missions: {}, cp96_factures: {}, cp95_devis: {}, cp98_attente: {} };
   const rows = CPSync.buildRows(store, USER_ID, { plateformes: ['DriiveMe'] }).map((r) => ({ ...r, first_seen_at: undefined }));
   await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'missions', rows, 'user_id,platform,external_id,kind');
+
+  // 30/11/2026 (Laurent : « il faut trouver comment relire les missions impérativement » — plus une seule
+  // mission vue depuis la veille alors que chaque appel se termine en ok=true, « 0 missions, lot X/202 »,
+  // sans jamais déclencher la détection Cloudflare 401/403/429 ci-dessus) : cette détection ne voit que les
+  // blocages EXPLICITES (code HTTP). Or DriiveMe peut tout aussi bien répondre 200 avec une page qui ressemble
+  // à une liste vide normale (aucune carte « block-trajet »), sans jamais renvoyer un code d'erreur — un
+  // blocage SILENCIEUX, indétectable par codes HTTP seuls (observé : 0 mission sur 72 lectures consécutives
+  // du tour commencé ce matin, alors que ~270 avaient été vues en une seule journée le 28/11). On traite donc
+  // ce cas comme un blocage (même pause progressive ci-dessous, qui remet aussi cycleFailed à true pour ne
+  // jamais purger les missions existantes sur la foi d'un tour qui n'a en réalité rien vu), et on efface la
+  // session stockée pour forcer une reconnexion neuve au prochain essai (si la session est en cause plutôt
+  // que l'IP elle-même).
+  let blocageSilencieux = false;
+  if (!connexion && !cloudflareBloque) {
+    const passesTraiteesCycle = curseurSuivant > 0 ? curseurSuivant : passes.length;
+    if (passesTraiteesCycle >= SEUIL_PASSES_SILENCE) {
+      const vuesCycle = await compterMissionsVuesDepuis(SUPABASE_URL, SERVICE_KEY, USER_ID, cycleStartedAt).catch(() => null);
+      if (vuesCycle === 0) {
+        blocageSilencieux = true;
+        cycleFailed = true;
+        console.warn(`[driiveme-sync] 0 mission vue sur ${passesTraiteesCycle} lectures de ce tour (depuis ${cycleStartedAt}) : blocage silencieux probable, session effacée.`);
+        await supprimerSession(SUPABASE_URL, SERVICE_KEY, USER_ID).catch((e) => console.error(`[driiveme-sync] suppression session échouée : ${e.message}`));
+      }
+    }
+  }
+
   // Purge seulement au retour du curseur à zéro et après un tour national sans aucune erreur.
   if (curseurSuivant === 0 && !connexion) {
     if (!cycleFailed && depsOk === aLire.length) {
@@ -398,12 +448,14 @@ async function runSync() {
   // Pause progressive : s'allonge à chaque blocage Cloudflare consécutif, se remet à zéro dès qu'un appel
   // repasse sans blocage (même si ce même appel a par ailleurs un souci sans rapport, ex. ville introuvable).
   let echecsConsecutifs = 0, prochainEssai = null, messageFinal = detail || `${rows.length} missions, lot ${cur0}/${passes.length}`;
-  if (cloudflareBloque) {
+  if (cloudflareBloque || blocageSilencieux) {
     const echecsPrecedents = (etatPrecedent && etatPrecedent.ok === false && Number.isFinite(etatPrecedent.echecs_consecutifs)) ? etatPrecedent.echecs_consecutifs : 0;
     echecsConsecutifs = echecsPrecedents + 1;
     const pauseMin = calculerPauseMin(echecsConsecutifs);
     prochainEssai = new Date(Date.now() + pauseMin * 60000).toISOString();
-    messageFinal = `DriiveMe refuse les lectures (HTTP 429/403, Cloudflare) ; pause de ${pauseMin} min (échec consécutif n°${echecsConsecutifs})`;
+    messageFinal = cloudflareBloque
+      ? `DriiveMe refuse les lectures (HTTP 429/403, Cloudflare) ; pause de ${pauseMin} min (échec consécutif n°${echecsConsecutifs})`
+      : `DriiveMe répond mais 0 mission sur tout le tour en cours (blocage silencieux probable) ; pause de ${pauseMin} min, session effacée (échec consécutif n°${echecsConsecutifs})`;
   }
   // 30/11/2026 (Laurent : « ca aurait deja du se debloquer tu dois trouver ») : bug trouvé dans le correctif
   // de la veille — `ok` était calculé comme `statut !== 'erreur'`, mais un blocage Cloudflare met `statut` à
@@ -412,7 +464,7 @@ async function runSync() {
   // ci-dessus (`etatPrecedent.ok === false`) remettait `echecsPrecedents` à 0 à chaque fois : la pause restait
   // bloquée à 20 min (échec « n°1 ») en boucle pendant plus de 24h, au lieu de s'allonger (20 → 40 → 80 → 160),
   // et le robot retentait trop souvent pour laisser le blocage se lever. `ok` doit refléter le blocage.
-  const ok = statut !== 'erreur' && !cloudflareBloque;
+  const ok = statut !== 'erreur' && !cloudflareBloque && !blocageSilencieux;
   const etatResp = await fetch(`${SUPABASE_URL}/rest/v1/sources_etat?on_conflict=user_id,platform`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, Prefer: 'resolution=merge-duplicates,return=minimal' },

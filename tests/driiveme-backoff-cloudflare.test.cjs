@@ -44,7 +44,9 @@ test('runSync() saute l’appel entier (sans RPC identifiants, sans navigateur) 
 
 test('un blocage Cloudflare incrémente echecs_consecutifs et fixe prochain_essai ; un appel sans blocage les remet à zéro', () => {
   assert.match(source, /cloudflareBloque = resultat\.cloudflareBloque/);
-  assert.match(source, /if \(cloudflareBloque\) \{/);
+  // 30/11/2026 : la même pause progressive couvre aussi le blocage silencieux (cf.
+  // tests/driiveme-blocage-silencieux.test.cjs) — le test ne porte ici que sur le cas Cloudflare explicite.
+  assert.match(source, /if \(cloudflareBloque \|\| blocageSilencieux\) \{/);
   assert.match(source, /echecsConsecutifs = echecsPrecedents \+ 1;/);
   assert.match(source, /prochainEssai = new Date\(Date\.now\(\) \+ pauseMin \* 60000\)\.toISOString\(\);/);
   // Hors blocage, echecsConsecutifs et prochainEssai restent à leur valeur initiale (0 / null) : remise à zéro.
@@ -65,7 +67,9 @@ test('ne compte que les échecs VRAIMENT consécutifs : repart de zéro si le de
 // n°1 ») en boucle pendant plus de 24h au lieu de s'allonger (20 → 40 → 80 → 160), et le robot retentait
 // trop souvent pour laisser le blocage Cloudflare se lever.
 test('un blocage Cloudflare enregistre ok=false (sinon le prochain appel ne verra jamais le blocage précédent et la pause ne s’allongera jamais)', () => {
-  assert.match(source, /const ok = statut !== 'erreur' && !cloudflareBloque;/);
+  // 30/11/2026 : `ok` reflète aussi le blocage silencieux (même raisonnement, cf.
+  // tests/driiveme-blocage-silencieux.test.cjs).
+  assert.match(source, /const ok = statut !== 'erreur' && !cloudflareBloque && !blocageSilencieux;/);
   assert.match(source, /ok,\s*message: messageFinal/, 'le corps envoyé à sources_etat doit utiliser cette variable ok, pas un calcul inline équivalent à statut !== \'erreur\' seul');
 });
 
