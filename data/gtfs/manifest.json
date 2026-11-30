@@ -7,17 +7,17 @@
     "network": "Peisey-Vallandry · Nordic Express",
     "file": "peisey-nordic-express.zip",
     "bounds": [
-      45.546,
+      45.521,
       6.753,
       45.584,
-      6.79
+      6.794
     ],
-    "bytes": 1555,
-    "sha256": "178d5f9d33fa2197cd903488fc4357ff844199bd26711279a20c906a61e29ce8",
+    "bytes": 1686,
+    "sha256": "4a4f537d85b6a334132c369a3405cc88cd7e24762d8763bb7370f59192a4b249",
     "origin": "https://www.peisey-vallandry.com/brochures-plans.html",
     "trips": 11,
     "routes": 1,
-    "stops": 4
+    "stops": 5
   },
   "jybus-rumilly": {
    "network": "J'y bus Rumilly",
