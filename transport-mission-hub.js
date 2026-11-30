@@ -4607,6 +4607,19 @@ function tadFor(task){
    status:'Desserte et créneau à vérifier — réservation obligatoire',
    note:'Du lundi au samedi, hors jours fériés. Réservation possible jusqu’à une heure avant le départ, sous réserve de disponibilité. Tarif publié : 1,40 € le voyage. La desserte s’effectue entre une adresse et un point de dépose autorisé. Vérifier les adresses exactes auprès de TXIK TXAK.'});
  }
+ const yegoAreas=[
+  [/\b(?:azur|magescq|soustons[- ]costemale)\b/i,/\bsoustons\b/i,[1,3,5]],
+  [/\b(?:orx|saubrigues)\b/i,/\b(?:labenne|saint[- ]vincent[- ]de[- ]tyrosse)\b/i,[2,4,6]],
+  [/\b(?:josse|saubusse|saint[- ]jean[- ]de[- ]marsacq|sainte[- ]marie[- ]de[- ]gosse|saint[- ]martin[- ]de[- ]hinx)\b/i,
+   /\bsaint[- ]vincent[- ]de[- ]tyrosse\b/i,[2,4,6]]
+ ];
+ const weekday=day?new Date(day+'T12:00:00Z').getUTCDay():null;
+ if(yegoAreas.some(([origin,destination,days])=>(weekday===null||days.includes(weekday))&&
+    ((origin.test(a)&&destination.test(b))||(origin.test(b)&&destination.test(a))))){
+  base.push({name:'Yégo à la demande · MACS',url:'https://www.yego.fr/a-la-demande/',bookingUrl:'https://tad.trans-landes.fr/',
+   phone:'05 58 56 87 50',status:'À réserver — prise en charge non confirmée',
+   note:'Service gratuit, de 9 h à 12 h et de 13 h 30 à 16 h 30 selon le secteur, hors jours fériés. Réserver la veille avant 17 h, ou le samedi avant 12 h pour le lundi. Inscription avant le premier trajet. Confirmer l’adresse, l’arrêt Yégo et le créneau.'});
+ }
  for(const line of ['360','380'])base.push(...proximitiReferences(task||{},line));
  const remiU=remiUVacationReference(task||{});
  if(remiU)base.push(remiU);
