@@ -2842,11 +2842,23 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const ojpSession=api?.connecte?{url:api.url,cle:api.cle,accessToken:api.session.access_token}:null;
         // Les GTFS-Flex sont affichés comme informations de service, jamais comme trajets datés inventés.
         const flexByLabel=new Map();
+        const frequencyByLabel=new Map();
+        const frequencyFor=label=>[...(frequencyByLabel.get(label)?.values()||[])].flat();
         const flexFor=label=>[...(flexByLabel.get(label)?.values()||[])].flat();
         const hubFetch=refresh?(url,init)=>regionalFetch(url,{...init,cache:'no-store'}):regionalFetch;
         const session=Hub.createSession({tasks:remainingTasks,router,fareFor,timeoutMs:35000,maxProviderMs:90000,walkMaxKm:Number(lireLocal('cp_marche_max_km',3)),scooterRouter,scooter:{enabled:scooterOn,maxKm:Number(lireLocal('cp_trot_max_km',8)),speedKmh:Number(lireLocal('cp_trot_vitesse_kmh',15))},
           providers:Hub.makeProviders(window,{fetcher:hubFetch,feedSizes:transportFeedSizes,regionalEndpoint:window.CP_REGIONAL_ROUTING_ENDPOINT,
             nationalGTFSResources:window.CP_NATIONAL_GTFS_RESOURCES||{},ojpSession,
+            onFrequencyCandidates:(candidates,task)=>{
+              const label=task?.label;
+              if(!label||(!search&&!panel.isConnected))return;
+              let entries=frequencyByLabel.get(label);
+              if(!entries){entries=new Map();frequencyByLabel.set(label,entries);}
+              for(const c of candidates||[]){
+                const key=JSON.stringify([c.network,c.date,c.tripId,c.from,c.to,c.departureWindowStartSeconds,c.departureWindowEndSeconds]);
+                entries.set(key,{...c,serviceConfirmed:false});
+              }
+            },
             onFlexCandidates:({task:gtfsTask,network,candidates})=>{
               const label=gtfsTask?.label;
               if(!label||(!search&&!panel.isConnected))return;
@@ -2860,7 +2872,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             otpEndpoint:window.CP_OTP_ENDPOINT,otpQuery:window.CPOTPClient?.buildQuery,otpTimeoutMs:30000}),
           onUpdate:(label,view)=>{
             if(search&&transportSearches.get(memoryKey)!==search)return;
-            view={...view,flexCandidates:flexFor(label)};
+            view={...view,flexCandidates:flexFor(label),frequencyCandidates:frequencyFor(label)};
             if(label==='Jonction'&&previousArrival.length)view.previousArrival=Hub.previousOnly(previousArrival,view);
             maybeStartLiveReroute(label,view);
             if(maybeShiftMissionAfterLatePickup(label,view))return;
