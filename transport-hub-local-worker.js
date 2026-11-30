@@ -2,7 +2,7 @@
    se font ICI, hors du fil de l'écran (l'application ne se fige plus pendant le calcul). Résultat identique au calcul
    sur le fil principal : mêmes fonctions (transport-gtfs-loader / -index / -fares). */
 'use strict';
-importScripts('transport-catalogue.js','transport-gtfs-index.js?v=frequences-gtfs-20261130','transport-gtfs-time.js','transport-gtfs-federation.js?v=transferts-gtfs-20261125','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=index-mission-20261125','transport-gtfs-flex-courses.js');
+importScripts('transport-catalogue.js','transport-gtfs-index.js?v=frequences-bornes-20261130','transport-gtfs-time.js','transport-gtfs-federation.js?v=transferts-gtfs-20261125','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=index-mission-20261125','transport-gtfs-flex-courses.js');
 const feeds=new Map();
 const downloads=new Map();
 const cacheFetch=async(url,init)=>{
@@ -149,8 +149,8 @@ self.onmessage=async({data})=>{
  try{
   const feed=await feedFor(urls,date);
   // Pré-sélection (même règle que le fil principal) : un seul passage par véhicule (le plus proche à pied), avant d'envoyer le résultat à l'écran.
-  const sec=t=>{const a=String(t||'').split(':').map(Number);return a.length===3&&a.every(Number.isFinite)?a[0]*3600+a[1]*60+a[2]:NaN;};
-  const all=CPGTFSIndex.nearbyDirectTrips(feed.files,feed.index,date,from,to,radius||3000),best=new Map();
+  const sec=t=>{const a=String(t||'').split(':').map(Number);return (a.length===2||a.length===3)&&a.every(Number.isFinite)?a[0]*3600+a[1]*60+(a[2]||0):NaN;};
+  const all=CPGTFSIndex.nearbyDirectTrips(feed.files,feed.index,date,from,to,radius||3000,{clockSeconds:sec(clock),arriveBy}),best=new Map();
   for(const x of all){
    if(!(arriveBy?sec(x.arrival)<=sec(clock):sec(x.departure)>=sec(clock)))continue;
    const k=String(x.tripId||'')+'|'+date+'|'+(x.frequencyInstanceStartSeconds??''),a=Number(x.accessDistanceMeters),e=Number(x.egressDistanceMeters);
