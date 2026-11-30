@@ -1941,8 +1941,8 @@ function makeProviders(r,opts={}){
      // 5000 m déjà utilisé par OpenTripPlanner (ligne ~1270), qui lui trouvait bien ce trajet.
      const radiusMeters=Math.max(5000,Number.isFinite(task.walkMaxMeters)&&task.walkMaxMeters>0?task.walkMaxMeters*1.5:5000);
      // Calcul hors du fil de l'écran (Web Worker) ; en cas d'échec du worker, ancien calcul sur le fil principal (même résultat).
-     let rows=null,_viaWorker=false,_feedInfo=null,localFeed=null,workerCandidates=null;
-     if(canWorker()){_viaWorker=true;try{({rows,candidates:workerCandidates}=await workerRows(id+'|'+date,urls,date,pt(task.from),pt(task.to),{clock,arriveBy:!!w.arriveBy,directMeters:meters(pt(task.from),pt(task.to)),radius:radiusMeters,includeFlex:typeof opts.onFlexCandidates==='function'||!!opts.flexBookings}));}catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}}
+     let rows=null,_viaWorker=false,_feedInfo=null,localFeed=null,workerCandidates=null,frequencyCandidates=null;
+     if(canWorker()){_viaWorker=true;try{({rows,candidates:workerCandidates,frequencyCandidates}=await workerRows(id+'|'+date,urls,date,pt(task.from),pt(task.to),{clock,arriveBy:!!w.arriveBy,directMeters:meters(pt(task.from),pt(task.to)),radius:radiusMeters,includeFlex:typeof opts.onFlexCandidates==='function'||!!opts.flexBookings}));}catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}}
      if(rows===null){
       _viaWorker=false;
       let promise=cache.get(id+'|'+date);
@@ -1969,6 +1969,13 @@ function makeProviders(r,opts={}){
      // missions, autres dates), au lieu des seules variantes de LA recherche en cours. On préfixe désormais la
      // clé par le label de la mission (label|réseau), et launch() vide l'entrée au DÉBUT de chaque nouvelle
      // recherche pour ce label (voir plus bas) — seules les variantes de la recherche en cours s'accumulent.
+     if(typeof opts.onFrequencyCandidates==='function'){
+      const sec=t=>{const a=String(t||'').split(':').map(Number);return a.length===3&&a.every(Number.isFinite)?a[0]*3600+a[1]*60+a[2]:NaN;};
+      const windows=(frequencyCandidates??(localFeed?r.CPGTFSIndex.nearbyIntervalFrequencyTrips?.(localFeed.files,localFeed.index,date,pt(task.from),pt(task.to),radiusMeters):[])??[])
+       .filter(x=>w.arriveBy?x.departureWindowStartSeconds+x.rideSeconds<=sec(clock):x.departureWindowEndSeconds>sec(clock))
+       .sort((a,b)=>(a.accessDistanceMeters+a.egressDistanceMeters)-(b.accessDistanceMeters+b.egressDistanceMeters)).slice(0,30);
+      if(windows.length)opts.onFrequencyCandidates(windows.map(x=>({...x,network:name,networkUrls:urls,serviceConfirmed:false})),task);
+     }
      const dbgKey=task.label+'|'+name+' GTFS';
      try{const map=r.__cpGtfsDebug||(r.__cpGtfsDebug=new Map());const prev=map.get(dbgKey);
       map.set(dbgKey,{at:Date.now(),date,clock,from:pt(task.from),to:pt(task.to),radiusMeters,url:urls[0],viaWorker:_viaWorker,rawCandidates:Array.isArray(rows)?rows.length:null,feed:_feedInfo,kept:(prev&&Array.isArray(prev.kept))?prev.kept:[]});}catch(_){}
