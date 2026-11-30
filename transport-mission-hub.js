@@ -4465,6 +4465,22 @@ function tadFor(task){
    }
   }
  }
+ if(!day||new Date(day+'T12:00:00Z').getUTCDay()===1){
+  const luz=/\bluz[- ](?:saint|st\.?)[- ]sauveur\b/i;
+  const marketLines=[
+   ['Barèges', /\b(?:bar[èe]ges|sers|betpouey|viey|viella|esterre)\b/i],
+   ['Gavarnie', /\b(?:gavarnie|g[èe]dre|pragn[èe]res)\b/i],
+   ['Viscos', /\b(?:viscos|ch[èe]ze|saligos|sassis|esqui[èe]ze[- ]s[èe]re)\b/i]
+  ];
+  for(const [origin,stops] of marketLines){
+   if((luz.test(a)&&stops.test(b))||(luz.test(b)&&stops.test(a))){
+    base.push({name:'PTi’Bus marché · '+origin+' ↔ Luz-Saint-Sauveur',
+     url:'https://ccpvg.fr/vie-pratique/transports/ptibus-transports-a-la-demandes/',phone:'0 805 608 100',
+     status:'À réserver — prise en charge non confirmée',
+     note:'Le lundi matin. Réserver le vendredi de 8 h à 16 h. Tarif publié : 1 € par trajet ou 2 € aller-retour, à régler en espèces au chauffeur. Faire confirmer l’arrêt et le créneau.'});
+   }
+  }
+ }
  for(const line of ['360','380'])base.push(...proximitiReferences(task||{},line));
  const remiU=remiUVacationReference(task||{});
  if(remiU)base.push(remiU);
