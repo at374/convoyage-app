@@ -207,33 +207,38 @@ VENOSC_VALLEY_STOPS = {
     'venosc-telecabine-vallee': ('Télécabine de Venosc – gare aval', 44.987482, 6.115640),
     'bourg-arud': ('Venosc – Bourg d’Arud', 44.987001, 6.120940),
     'alleau': ('Venosc – L’Alleau', 44.984692, 6.121753),
+    # Boarding platforms from the OpenStreetMap stop area:
+    # https://www.openstreetmap.org/relation/3578852
+    'escoffier-venosc': ('Pont Escoffier', 45.0066989, 6.0689939),
+    'escoffier-oisans': ('Pont Escoffier', 45.0065547, 6.0694440),
 }
 
-# Pont Escoffier appears in the PDF but its boarding coordinates are unverified.
-# Keep the other published calls while leaving this stop out of routing.
-VALLEY_OUTBOUND_STOPS = tuple(VENOSC_VALLEY_STOPS) + ('venosc-telecabine-vallee',)
+VALLEY_OUTBOUND_STOPS = (
+    'oisans-gare', 'escoffier-venosc', 'les-ougiers', 'venosc-ballatin',
+    'venosc-sellier', 'venosc-eglise', 'venosc-ville', 'venosc-telecabine-vallee',
+    'bourg-arud', 'alleau', 'venosc-telecabine-vallee'
+)
 VALLEY_INBOUND_STOPS = (
     'venosc-telecabine-vallee', 'alleau', 'bourg-arud', 'venosc-ville', 'venosc-eglise',
-    'venosc-sellier', 'venosc-ballatin', 'les-ougiers', 'oisans-gare'
+    'venosc-sellier', 'venosc-ballatin', 'les-ougiers', 'escoffier-oisans', 'oisans-gare'
 )
 
 VALLEY_OUTBOUND_TIMES = (
-    '06:45 07:00 -- -- -- -- 07:06 -- -- --',
-    '08:00 08:15 -- -- -- -- 08:21 08:25 08:27 08:30',
-    '11:30 11:45 -- -- -- -- 11:51 11:55 11:57 12:00',
-    '12:30 12:40 12:45 12:47 12:49 12:51 12:52 12:56 12:58 13:00',
-    '15:00 15:15 -- -- -- -- 15:21 15:25 15:27 15:30',
-    '16:55 17:05 17:10 17:12 17:14 17:16 17:17 17:21 17:23 17:30',
+    '06:45 -- 07:00 -- -- -- -- 07:06 -- -- --',
+    '08:00 -- 08:15 -- -- -- -- 08:21 08:25 08:27 08:30',
+    '11:30 -- 11:45 -- -- -- -- 11:51 11:55 11:57 12:00',
+    '12:30 12:38 12:40 12:45 12:47 12:49 12:51 12:52 12:56 12:58 13:00',
+    '15:00 -- 15:15 -- -- -- -- 15:21 15:25 15:27 15:30',
+    '16:55 17:03 17:05 17:10 17:12 17:14 17:16 17:17 17:21 17:23 17:30',
 )
 VALLEY_INBOUND_TIMES = (
-    '-- 07:27 07:29 07:34 07:36 07:38 07:40 07:45 07:55',
-    '08:30 -- -- -- -- 08:36 -- 08:47 09:00',
-    '12:00 -- -- -- -- 12:06 -- 12:17 12:30',
-    '13:00 -- -- -- -- -- -- 13:17 13:30',
-    '15:30 -- -- -- -- -- -- 15:47 16:00',
-    '18:00 -- -- -- -- 18:06 -- 18:17 18:30',
+    '-- 07:27 07:29 07:34 07:36 07:38 07:40 07:45 07:46 07:55',
+    '08:30 -- -- -- -- 08:36 -- 08:47 -- 09:00',
+    '12:00 -- -- -- -- 12:06 -- 12:17 -- 12:30',
+    '13:00 -- -- -- -- -- -- 13:17 -- 13:30',
+    '15:30 -- -- -- -- -- -- 15:47 -- 16:00',
+    '18:00 -- -- -- -- 18:06 -- 18:17 -- 18:30',
 )
-
 
 def write_table(archive, name, fields, rows):
     buffer = io.StringIO(newline='')
