@@ -1366,7 +1366,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['rlv', "RLV Mobilités Riom", 'rlv-riom.zip', [45.83,3.02,45.98,3.24]],
  ['star_roanne', "Star Roanne", 'star-roanne.zip', [45.96,3.78,46.22,4.26]],
  ['plagne_montalbert','La Plagne · Aime Gare – Montalbert','plagne-montalbert.zip',[45.515,6.619,45.562,6.658]],
- ['savoie_s71','Cars Région Savoie · S71 Aime–La Plagne','savoie-s71.zip',[45.498,6.641,45.562,6.705]],
+ ['savoie_s71','Cars Région Savoie · S71 Aime–La Plagne','savoie-s71.zip',[45.498,6.641,45.562,6.715]],
  ['savoie_s72','Cars Région Savoie · S72 Landry–Les Coches','savoie-s72.zip',[45.548,6.719,45.581,6.742]],
  ['plagne_altitude','La Plagne · navettes d’altitude','plagne-altitude.zip',[45.499,6.657,45.568,6.743]],
  ['les_deux_alpes_express','Les 2 Alpes · lignes 1 à 8','les-deux-alpes-express.zip',[44.977,6.016,45.071,6.145]],
@@ -4576,9 +4576,9 @@ function tadFor(task){
  if(day>='2026-12-18'&&day<='2027-03-26'&&new Date(day+'T12:00:00Z').getUTCDay()===5){
   const stops=[
    ['Aime – Gare routière',/\baime\b/i,'20:00',{lat:45.554627,lon:6.649081}],
-   ['Plagne 1800',/\bplagne[ -]+1800\b/i,'20:35'],
+   ['Plagne 1800',/\bplagne[ -]+1800\b/i,'20:35',{lat:45.514393,lon:6.677120}],
    ['Plagne Bellecôte',/\b(?:plagne[ -]+)?bellec[ôo]te\b/i,'20:45',{lat:45.5149499,lon:6.6974908}],
-   ['Belle Plagne',/\bbelle[ -]+plagne\b/i,'20:50'],
+   ['Belle Plagne',/\bbelle[ -]+plagne\b/i,'20:50',{lat:45.508415,lon:6.706104}],
    ['Plagne Centre – Gare routière',/\bplagne[ -]+centre\b/i,'21:00',{lat:45.5067884,lon:6.6755677}],
    ['Plagne Villages – Télébus',/\bplagne[ -]+villages?\b.*\bt[ée]l[ée]bus\b/i,'21:10',{lat:45.5062200,lon:6.6843224}],
    ['Plagne Soleil',/\bplagne[ -]+soleil\b/i,'21:15'],
