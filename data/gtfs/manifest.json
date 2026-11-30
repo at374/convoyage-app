@@ -3,6 +3,38 @@
  "generatedAt": "2026-11-29T21:58:49.735022+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+    "figeac-le-bus": {
+      "network": "Figeac – Le Bus",
+      "file": "figeac-le-bus.zip",
+      "sha256": "907c35bdf518770588dde83e921ba12f4c89bc1e63dc9450324b1c41a82c34fa",
+      "bytes": 102771,
+      "bounds": [
+        44.551,
+        1.955,
+        44.648,
+        2.065
+      ],
+      "origin": "https://zenbus.net/gtfs/static/download.zip?dataset=figeac",
+      "trips": 185,
+      "routes": 13,
+      "stops": 174
+    },
+    "sarlat-bus": {
+      "network": "Sarlat Bus",
+      "file": "sarlat-bus.zip",
+      "sha256": "9d9773e58ddcd3a776d6e7ff318aaca723c1ef647652ff76a2b183b8b84594fd",
+      "bytes": 83850,
+      "bounds": [
+        44.838,
+        1.186,
+        44.941,
+        1.258
+      ],
+      "origin": "https://zenbus.net/gtfs/static/download.zip?dataset=Sarlat",
+      "trips": 14,
+      "routes": 2,
+      "stops": 66
+    },
     "tm-montauban-periurbain": {
     "network": "TGM Montauban périurbain",
     "file": "tm-montauban-periurbain.zip",

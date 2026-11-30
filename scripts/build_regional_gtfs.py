@@ -407,6 +407,8 @@ FILTERED_MIRROR = [
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [
+    {'id': 'figeac-le-bus', 'network': 'Figeac – Le Bus', 'url': 'https://zenbus.net/gtfs/static/download.zip?dataset=figeac', 'bounds': [44.551,1.955,44.648,2.065]},
+    {'id': 'sarlat-bus', 'network': 'Sarlat Bus', 'url': 'https://zenbus.net/gtfs/static/download.zip?dataset=Sarlat', 'bounds': [44.838,1.186,44.941,1.258]},
     {'id': 'lisatis-lavaur', 'network': 'LISATIS (Lavaur)', 
      'url': 'https://zenbus.net/gtfs/static/download.zip?dataset=lavaur', 'bounds': [43.662,1.776,43.733,1.849]},
     {'id': 'lislenbus', 'network': 'Lislenbus (Lisle-sur-Tarn)', 'dataset': 'reseau-urbain-lislenbus-commune-de-lisle-sur-tarn', 

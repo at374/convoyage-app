@@ -1621,6 +1621,8 @@ const LOCAL_GTFS_NETWORKS=[
  ["navette-oloron","La Navette Oloron","navette-oloron.zip",[43.14,-0.67,43.23,-0.55]],
  ["proxbus-jalle","Proxbus Jalle Eau Bourde","proxbus-jalle.zip",[44.6,-0.95,44.9,-0.5]],
  ["yego-macs","Yego MACS","yego-macs.zip",[43.45,-1.55,43.95,-1.05]],
+ ["figeac-le-bus","Figeac – Le Bus","figeac-le-bus.zip",[44.551,1.955,44.648,2.065]],
+ ["sarlat-bus","Sarlat Bus","sarlat-bus.zip",[44.838,1.186,44.941,1.258]],
  ["tm-montauban-urbain","Transports Montalbanais","tm-montauban-urbain.zip",[43.85,1.15,44.2,1.6]],
  ["tm-montauban-periurbain","TGM Montauban périurbain","tm-montauban-periurbain.zip",[43.85,1.15,44.2,1.6]],
 ["bretagne-lineotim-periurbain","Linéotim Morlaix périurbain","bretagne-lineotim-periurbain.zip",[48.46243,-3.9692,48.71194,-3.58751]],
