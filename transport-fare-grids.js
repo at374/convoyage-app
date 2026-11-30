@@ -8,6 +8,9 @@
 'use strict';
 // Entrées vérifiées uniquement. Laisser vide plutôt qu'approximatif.
 const GRIDS=[
+ {network:'Haute-Tarentaise',operatorPattern:'^Haute-Tarentaise · Bourg-Saint-Maurice – Landry$',modes:['Bus'],amount:0,currency:'EUR',
+  product:'Navette gratuite',validFrom:'2026-12-12',validUntil:'2027-04-24',
+  source:'https://www.hautetarentaise.fr/cms_viewFile.php?idtf=254034&path=Guide-Mobilite-Hiver-2026-2027-interactif.pdf#page=13',checkedAt:'2026-11-30',flat:true},
  {network:'Peisey-Vallandry',operatorPattern:'^Peisey-Vallandry · Nordic Express$',modes:['Bus'],includeLines:'^(?:[BCD]|B bis)$',amount:0,currency:'EUR',
   product:'Navette gratuite',validFrom:'2026-12-12',validUntil:'2027-04-24',source:'https://www.peisey-vallandry.com/brochures-plans.html',checkedAt:'2026-11-30',flat:true},
  // Navettes hivernales gratuites, sources officielles des stations.
