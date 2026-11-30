@@ -413,6 +413,35 @@ function* exactFrequencyTrips(index,tripId){
   }
  }
 }
+// Non-exact frequency service is an interval, not a timetable.
+function intervalFrequencyTrips(files,index,date,originStopId,destinationStopId){
+ const services=servicesForDate(files,date),results=[];
+ if(originStopId===destinationStopId)return results;
+ for(const [tripId,trip] of tripsAtStops(index,[originStopId])){
+  if(!services.has(trip.service_id))continue;
+  const times=index.timesByTrip.get(tripId)||[],route=index.routeById.get(trip.route_id);
+  if(!route)continue;
+  for(const window of frequencyWindows(index,tripId)){
+   if(window.exactTimes)continue;
+   for(let i=0;i<times.length;i++){
+    const a=times[i],dep=minutes(a.departure_time);
+    if(a.stop_id!==originStopId||dep===null||!regularAccess(a.pickup_type))continue;
+    for(let j=i+1;j<times.length;j++){
+     const b=times[j],arr=minutes(b.arrival_time);
+     if(b.stop_id!==destinationStopId||arr===null||arr<dep||!regularAccess(b.drop_off_type))continue;
+     const offset=Math.round(dep*60)-window.templateStartSeconds;
+     results.push({tripId,routeId:trip.route_id,date,from:a.stop_id,to:b.stop_id,
+      line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),
+      departureWindowStartSeconds:window.startSeconds+offset,departureWindowEndSeconds:window.endSeconds+offset,
+      headwaySeconds:window.headwaySeconds,rideSeconds:Math.round((arr-dep)*60),
+      frequencyBased:true,exactTimes:false,serviceScheduled:true,serviceConfirmed:false,accessVerified:false,
+      onDemand:demandAccess(a.pickup_type)||demandAccess(b.drop_off_type),priceEUR:null});
+    }
+   }
+  }
+ }
+ return results;
+}
 function buildIndex(files,{serviceIds=null}={}){
  if(!files||typeof files!=='object')throw new TypeError('GTFS files required');
  const stopById=new Map(),routeById=new Map(),tripById=new Map(),inactiveTrips=new Set();
@@ -452,7 +481,7 @@ function buildIndex(files,{serviceIds=null}={}){
    counts:{stops:stopById.size,routes:routeById.size,trips:tripById.size,stopTimes},
    serviceConfirmed:false};
 }
-const api={parseCSV,csvRows,activeServices,buildIndex,scheduledTrips,directTrips,transferTrips,nearbyStops,nearbyDirectTrips,nearbyTransferTrips,boundaryLegs,frequencyWindows,exactFrequencyTrips};
+const api={parseCSV,csvRows,activeServices,buildIndex,scheduledTrips,directTrips,transferTrips,nearbyStops,nearbyDirectTrips,nearbyTransferTrips,boundaryLegs,frequencyWindows,exactFrequencyTrips,intervalFrequencyTrips};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPGTFSIndex=api;
 })(typeof window!=='undefined'?window:globalThis);
