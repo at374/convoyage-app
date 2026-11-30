@@ -3024,6 +3024,7 @@ function mapSvg(doc,j){
 // Adresses : sites des opérateurs nationaux et agency_url publiés dans les flux officiels (agrégat Oùra) ;
 // les réseaux dont le flux ne donne pas de site voyageur renvoient vers le portail régional Oùra.
 const TICKET_LINKS=[
+ [/^cars région savoie · s7[12](?:\s|$)/i,'Altibus','https://booking-one.altibus.com/'],
  [/sncf|\bter\b|tgv|intercit|ouigo|l[ée]man express/i,'SNCF Connect','https://www.sncf-connect.com/'],
  [/flixbus/i,'FlixBus','https://www.flixbus.fr/'],
  [/blablacar(?:\s+bus|bus)|ouibus/i,'BlaBlaCar Bus','https://www.blablacar.fr/bus'],
@@ -4594,7 +4595,7 @@ function tadFor(task){
   const from=match(task?.from,a),to=match(task?.to,b);
   if(from>=0&&to>from){
    base.push({name:'Cars Région Savoie · S71',url:'https://www.altibus.com/wp-content/uploads/S71-Aime-La-Plagne-station.pdf',
-    bookingUrl:'https://www.altibus.com/les-fiches-horaires/',status:'À réserver — prise en charge non confirmée',
+    bookingUrl:'https://booking-one.altibus.com/',status:'À réserver — prise en charge non confirmée',
     note:'Réserver la veille avant midi (jeudi). Vérifier le quai, le tarif et la disponibilité auprès d’Altibus.',
     timetableDirection:stops[from][0]+' → '+stops[to][0],timetableLabel:'Heure de départ → heure d’arrivée indicative',
     timetable:[stops[from][2]+'–'+stops[to][2]]});
@@ -4621,7 +4622,7 @@ function tadFor(task){
     ?(uphill?[['17:20','17:40','17:50']]:[['18:20','18:00','17:50']])
     :(uphill?[['13:45','14:05','14:15']]:[['10:00','09:40','09:30'],['16:00','15:40','15:30']]);
    base.push({name:'Cars Région Savoie · S72',url:'https://www.altibus.com/wp-content/uploads/S72-Landry-Montchavin-Les-Coches.pdf',
-    bookingUrl:'https://www.altibus.com/les-fiches-horaires/',status:'À réserver — prise en charge non confirmée',
+    bookingUrl:'https://booking-one.altibus.com/',status:'À réserver — prise en charge non confirmée',
     note:'Réserver auprès d’Altibus et vérifier la disponibilité et le tarif. L’heure d’arrivée est indicative.',
     timetableDirection:stops[from].name+' → '+stops[to].name,
     timetableLabel:'Heure de départ → heure d’arrivée indicative',
