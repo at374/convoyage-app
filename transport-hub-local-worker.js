@@ -2,7 +2,7 @@
    se font ICI, hors du fil de l'écran (l'application ne se fige plus pendant le calcul). Résultat identique au calcul
    sur le fil principal : mêmes fonctions (transport-gtfs-loader / -index / -fares). */
 'use strict';
-importScripts('transport-catalogue.js','transport-gtfs-index.js?v=proximite-gtfs-20261125','transport-gtfs-time.js','transport-gtfs-federation.js?v=transferts-gtfs-20261125','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=index-mission-20261125','transport-gtfs-flex-courses.js');
+importScripts('transport-catalogue.js','transport-gtfs-index.js?v=frequences-gtfs-20261130','transport-gtfs-time.js','transport-gtfs-federation.js?v=transferts-gtfs-20261125','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=index-mission-20261125','transport-gtfs-flex-courses.js');
 const feeds=new Map();
 const downloads=new Map();
 const cacheFetch=async(url,init)=>{
@@ -164,6 +164,11 @@ self.onmessage=async({data})=>{
   if(includeFlex){
    try{candidates=CPGTFSFlexCourses.nearby(feed,date,from,to,radius||3000);}catch(_){/* Keep scheduled results. */}
   }
-  self.postMessage({id,rows,candidates});
+  // Frequency windows are separate from fixed departures and reservation candidates.
+  const frequencyCandidates=CPGTFSIndex.nearbyIntervalFrequencyTrips(feed.files,feed.index,date,from,to,radius||3000)
+   .filter(x=>arriveBy?x.departureWindowStartSeconds+x.rideSeconds<=sec(clock):x.departureWindowEndSeconds>sec(clock))
+   .sort((a,b)=>(a.accessDistanceMeters+a.egressDistanceMeters)-(b.accessDistanceMeters+b.egressDistanceMeters))
+   .slice(0,30);
+  self.postMessage({id,rows,candidates,frequencyCandidates});
  }catch(e){self.postMessage({id,error:String(e&&e.message||e)});}
 };
