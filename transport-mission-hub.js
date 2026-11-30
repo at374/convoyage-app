@@ -4667,17 +4667,26 @@ function tadFor(task){
  ];
  // Calendrier 2026–2027 de la zone A (académie de Bordeaux).
  const zoneAHoliday=day&&[['2026-10-17','2026-11-02'],['2026-12-19','2027-01-04'],
-  ['2027-02-13','2027-03-01'],['2027-04-10','2027-04-26']].some(([start,end])=>day>=start&&day<end);
+  ['2027-02-13','2027-03-01'],['2027-04-10','2027-04-26'],['2027-07-03','2027-09-02']].some(([start,end])=>day>=start&&day<end);
  if(weekday!==0){
   for(const [line,origin,destination] of couralinRoutes){
    if(line==='G'&&day&&weekday!==6&&!zoneAHoliday)continue;
    if((origin.test(a)&&destination(b))||(origin.test(b)&&destination(a))){
     base.push({name:'Couralin+ · ligne '+line,url:'https://www.trans-landes.fr/se-deplacer/tad/couralin/'+line.toLowerCase()+'/',
      bookingUrl:'https://tad.trans-landes.fr/',phone:'05 58 56 80 85',status:'À réserver — prise en charge non confirmée',
-     note:(line==='G'?'Samedi toute l’année et en semaine pendant les vacances de la zone A (calendrier 2026–2027 intégré hors été). ':'Du lundi au samedi. ')+
+     note:(line==='G'?'Samedi toute l’année et en semaine pendant les vacances de la zone A (calendrier 2026–2027). ':'Du lundi au samedi. ')+
       'Hors jours fériés. Pour le lundi, réserver le samedi avant midi. Pour les autres jours, la page générale indique 17 h la veille et certaines fiches de ligne 16 h. Vérifier la limite, l’arrêt et le créneau auprès de Trans-Landes.'});
    }
   }
+ }
+ const grandDax=/\b(?:angoum[ée]|b[ée]nesse[- ]l[èe]s[- ]dax|candresse|gourbera|herm|heugas|m[ée]es|narrosse|oeyreluy|rivi[èe]re[- ]saas[- ]et[- ]gourby|saint[- ]pandelon|saint[- ]vincent[- ]de[- ]paul|saugnac[- ]et[- ]cambran|seyresse|siest|tercis[- ]les[- ]bains|t[ée]thieu|yzosse)\b/i;
+ const daxPole=text=>daxCity(text)||saintPaulDax.test(text);
+ const daxArea=text=>daxPole(text)||grandDax.test(text);
+ if(weekday!==0&&((daxArea(a)&&daxPole(b))||(daxArea(b)&&daxPole(a)))){
+  base.push({name:'Couralin+ · substitution PMR et plus de 80 ans',url:'https://www.grand-dax.fr/vivre-au-grand-dax/deplacements-et-transports/transport-de-substitution/',
+   bookingUrl:'https://tad.trans-landes.fr/',phone:'05 58 56 80 85',
+   status:'Sous conditions d’accès — prise en charge non confirmée',
+   note:'Sur réservation, jusqu’à trois allers-retours par semaine. Pour les PMR : domicile vers une adresse à Dax ou Saint-Paul-lès-Dax. Pour les plus de 80 ans : domicile vers un arrêt de substitution. Préciser sa situation à Trans-Landes et faire confirmer la desserte et le créneau.'});
  }
  for(const line of ['360','380'])base.push(...proximitiReferences(task||{},line));
  const remiU=remiUVacationReference(task||{});
