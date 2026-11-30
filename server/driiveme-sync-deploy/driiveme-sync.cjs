@@ -128,15 +128,20 @@ async function marquerMissionsAbsentes(url, key, userId, cycleStartedAt) {
 // 30/11/2026 (Laurent : « il faut trouver comment relire les missions impérativement ») : compte les missions
 // DriiveMe réellement vues (ajoutées ou rafraîchies) depuis le début du tour en cours — sert à détecter un
 // blocage SILENCIEUX (voir plus bas, juste après l'upsert des missions dans runSync()).
+// 30/11/2026 (suite) : PAS de `Prefer: count=exact` + `Range: 0-0` ici — PostgREST répond 416 (plage non
+// satisfaisable) quand le total est justement 0, c'est-à-dire exactement le cas qu'on cherche à détecter ;
+// `!r.ok` renvoyait alors `null` en silence (jamais `0`), donc la détection ne se déclenchait JAMAIS tant
+// qu'il n'y avait réellement aucune mission (confirmé en production : lot 80/202, toujours 0 mission, mais
+// `echecs_consecutifs` resté à 0). On lit simplement les lignes elles-mêmes (volume toujours modeste : quelques
+// centaines au plus) et on compte la longueur du tableau renvoyé — aucune plage demandée, donc pas de 416 possible.
 async function compterMissionsVuesDepuis(url, key, userId, depuisIso) {
   const q = new URLSearchParams({ user_id: 'eq.' + userId, platform: 'eq.' + PLATFORM, last_seen_at: 'gte.' + depuisIso, select: 'external_id' });
   const r = await fetch(`${url}/rest/v1/missions?${q.toString()}`, {
-    headers: { apikey: key, Authorization: `Bearer ${key}`, Prefer: 'count=exact', Range: '0-0' },
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
   });
   if (!r.ok) return null;
-  const cr = r.headers.get('content-range');
-  const m = cr && /\/(\d+)$/.exec(cr);
-  return m ? Number(m[1]) : null;
+  const rows = await r.json().catch(() => null);
+  return Array.isArray(rows) ? rows.length : null;
 }
 // Efface la session stockée (cookies) pour forcer une reconnexion neuve au prochain appel, quand on soupçonne
 // que la session réutilisée (plutôt que l'IP elle-même) est en cause dans un blocage silencieux.

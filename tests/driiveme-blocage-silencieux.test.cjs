@@ -28,7 +28,18 @@ test('un tour avec 0 mission sur un nombre significatif de lectures est traité 
 test('la détection de blocage silencieux ne compte que les missions vues DEPUIS le début du tour en cours (pas les plus anciennes)', () => {
   assert.match(source, /async function compterMissionsVuesDepuis\(url, key, userId, depuisIso\) \{/);
   assert.match(source, /last_seen_at: 'gte\.' \+ depuisIso/);
-  assert.match(source, /Prefer: 'count=exact', Range: '0-0'/);
+});
+
+// 30/11/2026 (suite, constaté en production) : la première version utilisait `Prefer: count=exact` +
+// `Range: '0-0'`, mais PostgREST répond 416 (plage non satisfaisable) quand le total est justement 0 — le cas
+// qu'on cherche à détecter — et `!r.ok` renvoyait alors `null` en silence au lieu de `0`, donc la détection ne
+// se déclenchait JAMAIS tant qu'il n'y avait réellement aucune mission (lot 80/202, 0 mission, mais
+// echecs_consecutifs resté à 0). On ne doit plus jamais redemander une Range explicite ici.
+test('compterMissionsVuesDepuis ne demande pas de plage explicite (évite le 416 PostgREST quand le total est 0, précisément le cas à détecter)', () => {
+  assert.doesNotMatch(source, /Range: '0-0'/);
+  assert.doesNotMatch(source, /Prefer: 'count=exact'/);
+  assert.match(source, /const rows = await r\.json\(\)\.catch\(\(\) => null\);/);
+  assert.match(source, /return Array\.isArray\(rows\) \? rows\.length : null;/);
 });
 
 test('un blocage silencieux interdit la purge des missions existantes (cycleFailed forcé à true)', () => {
