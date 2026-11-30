@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/build-regional-gtfs.yml'
       - 'scripts/build_regional_gtfs.py'
+      - 'scripts/publier_gtfs.py'
       - 'scripts/verifier-reseaux.cjs'
       - 'scripts/moteurs_regionaux_paires.py'
   schedule:
@@ -44,7 +45,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Tests hors ligne du script
-        run: python3 -I tests/python/test_build_regional_gtfs.py
+        run: |
+          python3 -I tests/python/test_build_regional_gtfs.py
+          python3 -I tests/python/test_publier_gtfs.py
       - name: Télécharger, extraire et valider
         env:
           # 28/11/2026 : opentransportdata.swiss (portail officiel suisse) bloque les requêtes automatisées
@@ -71,14 +74,20 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          depart=$(git rev-parse HEAD)
           git commit -m 'Refresh regional GTFS extracts and mirrors'
+          produit=$(git rev-parse HEAD)
           # Publie sur la branche qui a déclenché la tâche (jamais main depuis une branche de travail).
-          # Une autre tâche de données peut publier en même temps : on se replace sur la dernière version (jamais de force-push).
-          for essai in 1 2 3; do
+          # Des ajouts peuvent arriver pendant la construction : on repart de la dernière version de la branche
+          # (copie locale du serveur uniquement) et on y rejoue les données produites. Jamais de force-push.
+          for essai in 1 2 3 4 5; do
             git fetch origin "${GITHUB_REF_NAME}"
-            git rebase "origin/${GITHUB_REF_NAME}"
+            git reset --hard "origin/${GITHUB_REF_NAME}"
+            python3 -I scripts/publier_gtfs.py "$depart" "$produit"
+            if git diff --cached --quiet; then break; fi
+            git commit -m 'Refresh regional GTFS extracts and mirrors'
             git push origin "HEAD:${GITHUB_REF_NAME}" && break
-            [ "$essai" = 3 ] && exit 1
-            sleep 5
+            [ "$essai" = 5 ] && exit 1
+            sleep 10
           done
           if [ "${GITHUB_REF_NAME}" = "main" ]; then gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" || true; fi

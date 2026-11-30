@@ -235,7 +235,7 @@ FILTERED_MIRROR = [
     {'id': 'tcl-lyon', 'network': 'TCL', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/abebedc6-28cf-4e2e-9c64-db57a40156f8',
      'bounds': [45.74, 4.81, 45.77, 4.87], 'download_limit': 60 * 1024 * 1024},
     {'id': 'citea-valence', 'network': 'Citéa (Valence Romans Mobilités)',
-     'url': 'https://static.data.gouv.fr/resources/ce-jeu-de-donnees-contient-la-liste-des-arrets-des-horaires-et-des-parcours-theoriques-du-reseau-de-transport-urbain-et-interurbain-de-vrm/20261022-080050/gtfs-nov2026-juin2027-citea.zip',
+     'url': 'https://www.data.gouv.fr/api/1/datasets/r/46bf6b5c-68c1-4198-a982-caeee88540a3',
      'bounds': [44.85, 4.80, 45.10, 5.15], 'download_limit': 60 * 1024 * 1024},
     {'id': 'stas-saint-etienne', 'network': 'STAS (Saint-Étienne Métropole)',
      'url': 'https://bus-prod.saint-etienne-metropole.fr/Public/stas/api/gtfs.aspx',
@@ -506,8 +506,9 @@ MIRROR = [
     {'id': 'altigo-briancon', 'network': 'Altigo (Briançonnais)',
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/3ee23301-f454-4175-ba53-4734c30d5245', 'bounds': [44.8, 6.4, 45.15, 6.8]},
     # 18/11/2026 : couronne Sud (Occitanie, PACA) — villes desservies depuis la vallée du Rhône.
-    {'id': 'tango-nimes', 'network': 'Tango (Nîmes Métropole)', 'dataset': 'offre-de-transport-du-reseau-tango-de-nimes-metropole-gtfs-gtfs-rt',
-     'url': 'https://static.data.gouv.fr/resources/offre-de-transport-du-reseau-tango-de-nimes-metropole-gtfs-gtfs-rt/20261116-062814/gtfs-production.zip', 'bounds': [43.7, 4.15, 44.0, 4.55]},
+    # 30/11/2026 : ancienne adresse datée en erreur 404 ; adresse stable data.gouv.fr de la ressource 82911.
+    {'id': 'tango-nimes', 'network': 'Tango (Nîmes Métropole)',
+     'url': 'https://www.data.gouv.fr/api/1/datasets/r/15aeb8a5-1cca-4bb9-ae5f-b6e67e4ff2ab', 'bounds': [43.7, 4.15, 44.0, 4.55]},
     {'id': 'alesy-ales', 'network': "Ales'y (Alès)", 'dataset': 'horaires-theoriques-des-lignes-urbaines-et-interurbaines-sur-le-reseau-alesy-gtfs',
      'url': 'https://static.data.gouv.fr/resources/horaires-theoriques-des-lignes-urbaines-et-interurbaines-sur-le-reseau-alesy-gtfs/20261102-092556/gtfs-is-20261102.zip', 'bounds': [43.95, 3.9, 44.35, 4.4]},
     {'id': 'sankeo-perpignan', 'network': 'Sankéo (Perpignan)', 'dataset': 'gtfs-sankeo',
