@@ -8,6 +8,16 @@
 'use strict';
 // Entrées vérifiées uniquement. Laisser vide plutôt qu'approximatif.
 const GRIDS=[
+ // Navettes hivernales gratuites, sources officielles des stations.
+ {network:'Les 2 Alpes',operatorPattern:'^Les 2 Alpes · lignes 1 à 8$',modes:['Bus'],amount:0,currency:'EUR',
+  product:'Navette gratuite',validFrom:'2026-11-28',validUntil:'2027-05-02',
+  source:'https://www.mairie2alpes.fr/mon-quotidien/transport-et-stationnement/navettes-gratuites/',checkedAt:'2026-11-30',flat:true},
+ {network:'La Plagne (altitude)',operatorPattern:'^La Plagne · navettes d.altitude$',modes:['Bus'],amount:0,currency:'EUR',
+  product:'Navette gratuite',validFrom:'2026-12-12',validUntil:'2027-04-25',
+  source:'https://www.la-plagne.com/decouvrir-la-plagne/pratique/navettes-liaisons/navettes-liaisons-en-altitude',checkedAt:'2026-11-30',flat:true},
+ {network:'La Plagne (Montalbert)',operatorPattern:'^La Plagne · Aime Gare – Montalbert$',modes:['Bus'],amount:0,currency:'EUR',
+  product:'Navette gratuite',validFrom:'2026-12-13',validUntil:'2027-04-16',
+  source:'https://www.la-plagne.com/decouvrir-la-plagne/pratique/navettes-liaisons/navettes-et-liaisons-a-la-plagne-montalbert',checkedAt:'2026-11-30',flat:true},
  // Haute-Savoie : tarif PLAT OFFICIEL sur les seules lignes listées dans la grille
  // régionale « Tarifs au 1er mars 2026 », mise à jour septembre 2026.
  // ATTENTION : Y02/Y21/Y22/Y51/Y62/Y63/272/274 disposent de grilles séparées et sont exclus.
