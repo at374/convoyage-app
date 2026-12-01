@@ -4110,7 +4110,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     } catch (e) { toast(String(e.message || e)); }
     etatNotifications();
   }
-  function memoriser() { ecrireLocal('cp_preferences', { filtre: etat.filtre, recherche: etat.recherche, tri: etat.tri, zones: etat.zones, cote: etat.cote, rayon: etat.rayon, plan: etat.plan, plus: etat.plus, posMax: etat.posMax }); syncFiltresAlertes(); }
+  function memoriser() { const avant=lireLocal('cp_preferences',{})||{}; ecrireLocal('cp_preferences', { filtre: etat.filtre, recherche: etat.recherche, tri: etat.tri, zones: etat.zones, cote: etat.cote, rayon: etat.rayon, plan: etat.plan, plus: etat.plus, posMax: etat.posMax }); if(JSON.stringify([avant.zones||[],avant.rayon||0,avant.posMax||0,avant.plus||{}])!==JSON.stringify([etat.zones||[],etat.rayon||0,etat.posMax||0,etat.plus||{}]))syncFiltresAlertes(); }
   // 30/11/2026 (demande de Laurent) : copie des filtres Missions (lieu/rayon, position/domicile, « plus de
   // filtres ») vers Réglages, pour que le robot serveur (driiveme-sync) ne crée une alerte « nouvelle mission »
   // que pour les missions qui y correspondent, au lieu de toutes — jusqu'ici ces filtres ne vivaient que sur ce
