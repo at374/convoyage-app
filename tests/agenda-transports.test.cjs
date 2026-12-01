@@ -896,7 +896,7 @@ function setup(mode='agenda'){
  const m={platform:'Hiflow',external_id:'test',delivery_end:'2026-11-02T10:30:00+01:00'};
  const panel=new Element(),newButton={dataset:{},click(){calls.push('newButton');}},feedback=new Element();
  const calls=[];
- const context={Intl,Date,Map,api:null,m,panel,timing:{original:m,deadline:m.delivery_end},etat:{onglet:mode},depuis:null,
+ const context={Intl,Date,Map,api:null,m,panel,next:null,timing:{original:m,deadline:m.delivery_end},etat:{onglet:mode},depuis:null,
   document:{createElement:()=>new Element()},bt:{click(){throw Error('Old button must not be reused');}},
   transportPlanKey:'["Hiflow","test"]',transportPlannedReturn:null,transportPickup:'2026-10-30T12:00:00+01:00',
   formatParis:x=>new Date(x).toLocaleString('fr-FR',{timeZone:'Europe/Paris'}),
@@ -911,7 +911,7 @@ const {context,calls,m,feedback,newButton}=setup();const before=JSON.stringify(m
 vm.runInContext("planningInput.value='2026-10-30T13:30';planningButton.onclick();",context);
 assert.equal(vm.runInContext('transportReturnPlans.get(transportPlanKey)',context),'2026-10-30T12:30:00.000Z');
 assert.deepEqual(calls.slice(0,3),['agenda','detail','newButton']);
-assert(calls.at(-1).includes('Livraison prévue prise en compte'));assert(feedback.scrolled);assert(newButton.dataset.transportRefreshAt);
+assert(calls.at(-1).includes('Livraison prévue prise en compte'));assert(feedback.scrolled);assert(newButton.dataset.transportRefreshAt);assert.equal(newButton.dataset.transportRefreshLabel,'Retour');
 assert.equal(JSON.stringify(m),before);
 for(const value of ['2026-10-30T11:59','2026-11-03T13:30','2026-02-30T13:30','']){
  const result=setup();vm.runInContext(`planningInput.value=${JSON.stringify(value)};planningButton.onclick();`,result.context);

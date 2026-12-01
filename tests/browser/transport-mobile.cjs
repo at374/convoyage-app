@@ -206,6 +206,14 @@ async function run(){
   const buttonColour=await page.locator('#btnTransportsMission').evaluate(e=>getComputedStyle(e).backgroundColor);
   assert.equal(buttonColour,'rgb(205, 234, 255)','The existing light-blue transport button is preserved');
   assert.equal(await page.locator('#cpTransportMissionDetails').count(),0,'Mission does not open transport results before the button is pressed');
+  await page.evaluate(()=>{
+   const hub=window.CPTransportHub, createSession=hub.createSession;
+   window.__transportTestSessions=[];
+   hub.createSession=options=>{
+    window.__transportTestSessions.push(options.tasks.map(task=>task.label));
+    return createSession(options);
+   };
+  });
   await page.locator('#btnTransportsMission').click();
   await page.locator('#cpTransportMissionDetails').waitFor();
   assert.equal(await page.locator('#cpTransportSettings').evaluate(node=>node.open),false,'Settings stay collapsed after opening Transports');
@@ -236,6 +244,10 @@ async function run(){
   await page.waitForFunction(()=>[...document.querySelectorAll('.cp-transport-evidence')].some(node=>node.textContent.includes('Jonction régionale : 4 proposition')));
   await release('12');
   await page.waitForFunction(()=>document.querySelector('#cpTransportMissionDetails')?.textContent.includes('Aller régional'));
+  const initiatedScopes=await page.evaluate(()=>window.__transportTestSessions);
+  assert.ok(initiatedScopes.length>0,'The unified hub launched at least one search');
+  assert.ok(initiatedScopes.every(labels=>labels.length===1),'Automatic searches and changing the delivery plan start one section at a time');
+
   // The official provider request and late geocoding resolve asynchronously; wait for its C11 leg before snapshotting.
   await page.waitForFunction(()=>document.querySelector('#cpTransportMissionDetails')?.textContent.includes('C11'),null,{timeout:15000});
   const openGtfsAgenda=()=>page.locator('[data-gtfs-agenda] > summary').click();

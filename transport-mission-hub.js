@@ -2949,15 +2949,17 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    const request=new AbortController();
    const abort=()=>request.abort();
    requests.add(request);
-   let requestTimer;
+   let requestTimer,onAbort;
    // 23/11/2026 (Laurent : « cherche encore, optimise ») : pour distinguer enfin téléchargement/calcul lents
    // d'un simple appel réellement bloqué, le temps RÉEL de chaque moteur (succès ou échec) est désormais mesuré
    // et affiché dans « Détail par moteur » — plus besoin de deviner où va le temps à la prochaine remontée.
    const startedAt=Date.now();
    const bounded=new Promise((resolve,reject)=>{
+    onAbort=()=>reject(new Error('recherche annulée'));
+    request.signal.addEventListener('abort',onAbort,{once:true});
     requestTimer=setTimeout(()=>{reject(new Error('délai fournisseur dépassé ('+Math.round(limitMs/1000)+' s)'));abort();},limitMs);
     Promise.resolve().then(()=>p.run(variant,request.signal)).then(resolve,reject);
-   }).finally(()=>{clearTimeout(requestTimer);requests.delete(request);});
+   }).finally(()=>{clearTimeout(requestTimer);request.signal.removeEventListener('abort',onAbort);requests.delete(request);});
    let activeDeadline=deadline;
    bounded.then(js=>{
     const idx=state[label].deadlines.indexOf(activeDeadline);
@@ -3000,7 +3002,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   launch(task);
  }
  return {start:label=>{const f=lazy[label];if(f){delete lazy[label];if(!disposed)f();}},ingest:(label,source,journeys)=>add(label,source,journeys),view,
-  dispose:()=>{if(disposed)return;disposed=true;controller.abort();requests.forEach(request=>request.abort());providers.dispose?.();router?.dispose?.();scooterRouter?.dispose?.();},signal:controller.signal};
+  dispose:()=>{if(disposed)return;disposed=true;controller.abort();requests.forEach(request=>request.abort());Object.values(timers).forEach(clearTimeout);providers.dispose?.();router?.dispose?.();scooterRouter?.dispose?.();},signal:controller.signal};
 }
 
 /* ---------- Affichage (cartes Android) ---------- */
@@ -5174,7 +5176,7 @@ function render(host,v){
  if(v.cpCachedPreview){
   const stale=j=>({...j,feasible:false,scheduled:false,delayEligible:false,status:'Transport non confirmé — résultat antérieur'});
   v={...v,picks:(v.picks||[]).map(p=>({...p,journey:stale(p.journey)})),
-   others:(v.others||[]).map(stale),alternatives:(v.alternatives||[]).map(stale)};
+   others:(v.others||[]).map(stale),alternatives:(v.alternatives||[]).map(stale),hiddenPool:(v.hiddenPool||[]).map(stale)};
  }
  const doc=host.ownerDocument;
  // Rien de changé depuis le dernier dessin : on ne reconstruit pas la liste (évite saccades et perte de position au défilement).
