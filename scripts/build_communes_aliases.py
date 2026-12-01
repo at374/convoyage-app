@@ -30,19 +30,27 @@ def historical_aliases(rows, events):
         key = (e["DATE_EFF"], e["COM_AV"], e["LIBELLE_AV"])
         groups.setdefault(key, set()).add(e["COM_AP"])
     ordered = sorted(groups.items())
+    by_code = {}
+    for (date, old, name), targets in ordered:
+        by_code.setdefault(old, {}).setdefault(date, set()).update(targets)
     aliases = set()
     for (date, old, name), targets in ordered:
         if len(targets) != 1:
             continue
         code = next(iter(targets))
         ambiguous = False
-        for (later, before, _), successors in ordered:
-            if later <= date or before != code:
-                continue
+        cursor = date
+        while True:
+            future = by_code.get(code, {})
+            later = min((d for d in future if d > cursor), default=None)
+            if later is None:
+                break
+            successors = future[later]
             if len(successors) != 1:
                 ambiguous = True
                 break
             code = next(iter(successors))
+            cursor = later
         parent = current.get(code)
         if ambiguous or not parent or (old == code and name == parent["LIBELLE"]):
             continue
