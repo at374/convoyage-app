@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s66": {
+    "network": "Cars Région Savoie · S66 Moûtiers – Pralognan",
+    "file": "savoie-s66.zip",
+    "bounds": [
+      45.372,
+      6.522,
+      45.495,
+      6.73
+    ],
+    "bytes": 7445,
+    "sha256": "9c553fdb782b57dfaa8fd066184ebd3d4c703e2803620c0406d6afcbfef5b1d3",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 39,
+    "routes": 1,
+    "stops": 31
+  },
   "savoie-s64": {
     "network": "Cars Région Savoie · S64 Moûtiers – Méribel",
     "file": "savoie-s64.zip",
