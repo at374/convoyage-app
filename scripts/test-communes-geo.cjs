@@ -14,5 +14,10 @@ const rows = require('../data/communes-aliases.json');
   ]}));
   assert.equal(geo.aliasCommune('Ancien','01')?.parentCode,'01003');
   assert.equal(geo.aliasCommune('Ambigu','01'),null);
-  console.log('INSEE alias integration tests passed');
+  const france = require('../data/communes-france.json');
+  await geo.chargerCommunesFrance(async()=>({ok:true,json:async()=>france}));
+  for (const [name,dep,expected] of [['Longvic CEDEX','21','Longvic'],['St Cannat France','13','Saint-Cannat'],['Saint-Priest','69','Saint-Priest'],['Ambérieu-en-Bugey','01','Ambérieu-en-Bugey'],['Rosoy-le-Vieil','45','Rosoy-le-Vieil'],['Quincieux','69','Quincieux']]) {
+    assert.equal(geo.norm(geo.trouverVille(name,dep)?.nom),geo.norm(expected),name);
+  }
+  console.log('INSEE alias and national locality integration tests passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
