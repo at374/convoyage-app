@@ -2302,13 +2302,24 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           retry.textContent='Réessayer avec le GPS';retry.onclick=requestLiveReroute;status.appendChild(retry);
         };
         if(!navigator.geolocation){fail('Position GPS inaccessible.');return;}
-        navigator.geolocation.getCurrentPosition(position=>{
+        navigator.geolocation.getCurrentPosition(async position=>{
           const c=position?.coords,lat=Number(c?.latitude),lon=Number(c?.longitude),accuracy=Number(c?.accuracy);
           if(!Number.isFinite(lat)||!Number.isFinite(lon)||!Number.isFinite(accuracy)||accuracy>150||
              Math.abs(lat)>90||Math.abs(lon)>180||(lat===0&&lon===0)){
             fail('La position GPS reçue est trop imprécise pour recalculer.');return;
           }
-          liveReroutePosition={lat,lon,accuracy};liveRerouteRunning=false;
+          liveReroutePosition={lat,lon,accuracy,address:null,city:''};
+          try {
+            const response=await fetch('https://data.geopf.fr/geocodage/reverse?limit=1&lon='+encodeURIComponent(lon)+'&lat='+encodeURIComponent(lat),{signal:AbortSignal.timeout(3500)});
+            const data=response.ok?await response.json():null;
+            const p=data?.features?.[0]?.properties;
+            if(p?.label&&['housenumber','street'].includes(p.type)){
+              liveReroutePosition.address='À proximité : '+p.label;
+              liveReroutePosition.city=p.city||'';
+            }
+          }catch(_){}
+          liveRerouteRunning=false;
+          if(!panel.isConnected)return;
           if(status?.isConnected)status.textContent='Position GPS précise reçue. Recherche des prochains transports…';
           const route=transportDestinations.Aller?.querySelector('.cp-transport-route');
           if(route)route.textContent='Position GPS actuelle → adresse de prise en charge';
@@ -2690,7 +2701,10 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           const target=tasks.find(task=>task.label==='Aller');
           if(target){
             target.from={lat:liveReroutePosition.lat,lon:liveReroutePosition.lon};
-            target.fromName='Position GPS actuelle';target.earliestDeparture=new Date(liveRerouteAt).toISOString();
+            target.fromName='Position GPS actuelle';
+            target.fromAddress=liveReroutePosition.address||('GPS '+liveReroutePosition.lat.toFixed(6)+', '+liveReroutePosition.lon.toFixed(6));
+            target.fromCity=liveReroutePosition.city||'';
+            target.earliestDeparture=new Date(liveRerouteAt).toISOString();
             target.plannedArrivalDeadline=pickupDate||target.latestArrival;
             target.latestArrival=parisIso(parisServiceDay(new Date(liveRerouteAt).toISOString()),23,59);
             target.afterMissedTransport=true;target.allowJustifiedDelay=true;
