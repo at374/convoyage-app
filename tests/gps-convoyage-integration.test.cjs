@@ -51,7 +51,11 @@ test('Actualisation indépendante : chaque section dispose de son bouton et ne r
 test('Cache indépendant : les signatures Aller, Jonction et Retour sont persistées séparément', () => {
   assert.match(app, /const taskSignatures=Object\.fromEntries\(allTasks/);
   assert.match(app, /stored\.partSignatures\?\.\[label\]===taskSignatures\[label\]/);
-  assert.match(app, /partSignatures:taskSignatures/);
+  assert.ok(app.includes('partSignatures:{...stored?.partSignatures,'));
+  assert.ok(app.includes('filter(k=>!search.views[k].cpCachedPreview)'));
+  assert.ok(app.includes('map(k=>[k,taskSignatures[k]])'));
+  assert.ok(app.includes('search.views[label]={...previous,cpCachedPreview:true}'));
+  assert.ok(app.includes('!stored.views[label]?.cpCachedPreview'));
 });
 
 
