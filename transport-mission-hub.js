@@ -3039,6 +3039,7 @@ function mapSvg(doc,j){
 // Adresses : sites des opérateurs nationaux et agency_url publiés dans les flux officiels (agrégat Oùra) ;
 // les réseaux dont le flux ne donne pas de site voyageur renvoient vers le portail régional Oùra.
 const TICKET_LINKS=[
+ [/^cars région savoie · s82\/s83$/i,'Altibus','https://booking-one.altibus.com/'],
  [/^cars région savoie · s7[12](?:\s|$)/i,'Altibus','https://booking-one.altibus.com/'],
  [/sncf|\bter\b|tgv|intercit|ouigo|l[ée]man express/i,'SNCF Connect','https://www.sncf-connect.com/'],
  [/flixbus/i,'FlixBus','https://www.flixbus.fr/'],
