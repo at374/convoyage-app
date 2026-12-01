@@ -175,11 +175,23 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // V139 : villes de départ (vert) et d'arrivée (rouge) en gros ; adresses, km, durée et loueur lisibles.
   // V212 : commune non trouvée précisément (position connue seulement au niveau du département) → mention d'alerte sous le nom de la ville concernée.
   const villeIncertaine = (m, cote) => { const c = G.coordonnees(m, cote); return c && c.precision === 'departement' ? '<div class="villeIncertaine">⚠️ Attention ville à vérifier</div>' : ''; };
+  const chargementsEurope = new Map();
+  function chargerPaysMission(pays) {
+    if (!pays || pays === 'FR' || chargementsEurope.has(pays)) return;
+    const job = Promise.allSettled([
+      G.chargerCommunesEurope(pays, u => fetch(u)),
+      G.chargerCodesPostauxEurope(pays, u => fetch(u))
+    ]).then(results => {
+      if (results.some(r => r.status === 'fulfilled')) try { listeMissions(); } catch (_) {}
+    });
+    chargementsEurope.set(pays, job);
+  }
   const libelleCommuneMission = (m, cote, original) => {
     const pre = cote === 'origin' ? 'from' : 'to';
     const nom = m[pre + '_city'] || m[cote]?.city;
     const pays = G.paysMission(m, cote);
     if (pays && pays !== 'FR') {
+      chargerPaysMission(pays);
       const ville = G.trouverVilleEurope(nom, pays);
       return (ville?.nom || nom || original) + ' (' + pays + ')';
     }
