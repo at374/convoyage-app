@@ -13,7 +13,7 @@ LAST = date(2027, 5, 2)
 WEEKDAYS = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
 
 
-def build(source, output, lines=('S82', 'S83'), first=FIRST, last=LAST):
+def build(source, output, lines=('S82', 'S83'), first=FIRST, last=LAST, weekdays=range(7)):
     with ZipFile(source) as feed:
         def rows(table):
             with feed.open(table + '.txt') as file:
@@ -29,6 +29,8 @@ def build(source, output, lines=('S82', 'S83'), first=FIRST, last=LAST):
         dates = []
         for offset in range((last - first).days + 1):
             day = first + timedelta(days=offset)
+            if day.weekday() not in weekdays:
+                continue
             key = day.strftime('%Y%m%d')
             for service in sorted(services):
                 calendar = calendars.get(service)

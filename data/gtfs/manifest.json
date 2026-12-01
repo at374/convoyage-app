@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s61": {
+    "network": "Cars Région Savoie · S61 Moûtiers – Doucy",
+    "file": "savoie-s61.zip",
+    "bounds": [
+      45.48,
+      6.449,
+      45.51,
+      6.537
+    ],
+    "bytes": 2243,
+    "sha256": "6d778ea42083d3adfe9d787af48e74f33e9fe4f23625239826bb4d837582838d",
+    "origin": "https://api.oura3.cityway.fr/dataflow/offre-tc/download?dataFormat=GTFS&dataProfil=OPENDATA&provider=CARS_REGION_73_TOURISME",
+    "trips": 12,
+    "routes": 1,
+    "stops": 7
+  },
   "savoie-s62": {
     "network": "Cars Région Savoie · S62 Moûtiers – Valmorel",
     "file": "savoie-s62.zip",
