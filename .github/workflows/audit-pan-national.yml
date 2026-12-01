@@ -1,0 +1,22 @@
+name: Audit national des sources GTFS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/audit-pan-national.cjs', '.github/workflows/audit-pan-national.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/audit-pan-national.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-pan-national
+          path: tmp/audit-pan-national.json
