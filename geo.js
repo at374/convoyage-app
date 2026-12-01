@@ -172,6 +172,28 @@
   }
   const cpDans = t => { const m = String(t || '').match(/\b(\d{5})\b/); return m ? m[1] : null; };
 
+  const aliasesCommunes = new Map();
+  async function chargerAliasesCommunes(fetchFn) {
+    const response = await fetchFn('data/communes-aliases.json');
+    if (!response?.ok) throw new Error('communes-aliases.json');
+    const rows = await response.json();
+    if (!Array.isArray(rows) || !rows.length) throw new Error('Aliases communes invalides');
+    const index = new Map();
+    for (const [ancien, dep, ancienCode, actuel, parentDep, parentCode] of rows) {
+      const key = norm(ancien) + '|' + dep;
+      const list = index.get(key) || [];
+      list.push({ancien, dep, ancienCode, actuel, parentDep, parentCode});
+      index.set(key, list);
+    }
+    aliasesCommunes.clear();
+    for (const [key, list] of index) aliasesCommunes.set(key, list);
+    return rows.length;
+  }
+  function aliasCommune(nom, dep) {
+    const list = aliasesCommunes.get(norm(nom) + '|' + codeDepartement(dep)) || [];
+    return list.length === 1 ? list[0] : null;
+  }
+
   function trouverVille(nom, dep) {
     const n = norm(String(nom || '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').replace(/\bFrance\s*$/i, '').trim()).replace(/^st\b/, 'saint').replace(/^ste\b/, 'sainte'); if (!n) return null;
     const d = codeDepartement(dep);
@@ -453,7 +475,7 @@
     if (z.type === 'region') return REGIONS[z.code] || z.code;
     return z.nom + (z.dep ? ' (' + z.dep + ')' : '');
   }
-  const api = { POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
+  const api = { chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
