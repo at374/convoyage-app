@@ -173,10 +173,44 @@ async function marquerMissionsAbsentes(url, key, userId, cycleStartedAt) {
 // « disponible » dans l'app avec un « vérifié le » vieux de 2-3 jours) : la purge ci-dessus exige un tour
 // national ENTIER sans le moindre accroc (cf. `cycleFailed`) — avec ~202 lots et des blocages Cloudflare
 // réguliers (pauses de 20 à 180 min), un tour parfaitement propre de bout en bout est rarissime, donc cette
-// purge ne se déclenche quasiment jamais en pratique et les fiches réservées restent indéfiniment. Ce filet
-// de sécurité tourne à CHAQUE appel, indépendamment du tour national : il marque `plus_vue` toute mission
-// DriiveMe non revue depuis `heures` — assez long pour largement couvrir un tour complet même avec plusieurs
-// pauses anti-blocage, assez court pour ne plus laisser une fiche réservée traîner plusieurs jours.
+// purge ne se déclenche quasiment jamais en pratique et les fiches réservées restent indéfiniment.
+//
+// Purge PRÉCISE (remplace le seuil fixe en heures testé plus tôt dans la journée) : on sait exactement,
+// département par département et par côté (départ/arrivée), quand chaque zone a été relue avec succès pour
+// la dernière fois (table plateforme_passes_etat, alimentée à chaque passe réussie). Une mission est marquée
+// disparue dès que LA zone où elle vit (son département de départ, côté « depart », OU son département
+// d'arrivée, côté « arrivee ») a été relue APRÈS sa dernière apparition sans qu'elle y réapparaisse — preuve
+// certaine, pas une estimation de durée. Beaucoup plus réactif qu'un seuil fixe pour les zones lues souvent,
+// et sans le risque de retirer à tort une mission dont la zone n'a tout simplement pas encore été relue.
+async function enregistrerPassesReussies(url, key, userId, passesReussies) {
+  if (!passesReussies.length) return;
+  const maintenant = new Date().toISOString();
+  const lignes = passesReussies.map((p) => ({ user_id: userId, platform: PLATFORM, cote: p.cote, dep: p.dep, lu_le: maintenant }));
+  await supabaseUpsert(url, key, 'plateforme_passes_etat', lignes, 'user_id,platform,cote,dep');
+}
+async function marquerMissionsDisparuesPrecisement(url, key, userId) {
+  const [rEtat, rMissions] = await Promise.all([
+    fetch(`${url}/rest/v1/plateforme_passes_etat?user_id=eq.${userId}&platform=eq.${PLATFORM}&select=cote,dep,lu_le`, { headers: { apikey: key, Authorization: `Bearer ${key}` } }),
+    fetch(`${url}/rest/v1/missions?user_id=eq.${userId}&platform=eq.${PLATFORM}&kind=eq.disponible&status=eq.disponible&select=external_id,from_department,to_department,last_seen_at`, { headers: { apikey: key, Authorization: `Bearer ${key}` } }),
+  ]);
+  if (!rEtat.ok) throw new Error('lecture plateforme_passes_etat: ' + rEtat.status + ' ' + await rEtat.text());
+  if (!rMissions.ok) throw new Error('lecture missions (purge précise): ' + rMissions.status + ' ' + await rMissions.text());
+  const etat = new Map((await rEtat.json()).map((x) => [x.cote + '|' + x.dep, x.lu_le]));
+  const missions = await rMissions.json();
+  const idsDisparus = missions.filter((m) => {
+    const vuDepart = m.from_department && etat.get('depart|' + m.from_department);
+    const vuArrivee = m.to_department && etat.get('arrivee|' + m.to_department);
+    return (vuDepart && vuDepart > m.last_seen_at) || (vuArrivee && vuArrivee > m.last_seen_at);
+  }).map((m) => m.external_id);
+  if (!idsDisparus.length) return 0;
+  const q = new URLSearchParams({ user_id: 'eq.' + userId, platform: 'eq.' + PLATFORM, external_id: 'in.(' + idsDisparus.map(encodeURIComponent).join(',') + ')' });
+  const r = await fetch(url + '/rest/v1/missions?' + q.toString(), { method: 'PATCH', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key, Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'plus_vue' }) });
+  if (!r.ok) throw new Error('marquage missions DriiveMe disparues (précis): ' + r.status + ' ' + await r.text());
+  return idsDisparus.length;
+}
+// Filet de secours (seuil large, 48h) pour les cas que la purge précise ci-dessus ne couvre pas : missions
+// sans département connu (ex. export étranger), ou avant que plateforme_passes_etat ne soit assez rempli
+// (premier déploiement). Tourne lui aussi à chaque appel, indépendamment du tour national.
 async function marquerMissionsStagnantes(url, key, userId, heures) {
   const seuil = new Date(Date.now() - heures * 3600 * 1000).toISOString();
   const q = new URLSearchParams({ user_id: 'eq.' + userId, platform: 'eq.' + PLATFORM, kind: 'eq.disponible', status: 'eq.disponible', last_seen_at: 'lt.' + seuil, select: 'external_id' });
@@ -323,12 +357,15 @@ async function dmPages(page, cote, idVille) {
 async function traiterLot(page, aLire, villeCache) {
   const missionsBucket = {};
   let statut = 'ok', detail = null, depsOk = 0, connexionPerdue = false, cloudflareBloque = false;
+  // 01/12/2026 : chaque passe réussie (x.complet) ici est enregistrée par l'appelant (table
+  // plateforme_passes_etat) pour la purge précise par zone — cf. marquerMissionsDisparuesPrecisement.
+  const passesReussies = [];
   for (const pas of aLire) {
     try {
       const v = await dmVille(page, pas.dep, villeCache);
       if (!v) { statut = 'partiel'; detail = 'ville introuvable pour le département ' + pas.dep; continue; }
       const x = await dmPages(page, pas.cote, v.id);
-      if (x.complet) depsOk++; else { statut = 'partiel'; detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.dep + ' : liste incomplète'; }
+      if (x.complet) { depsOk++; passesReussies.push({ cote: pas.cote, dep: pas.dep }); } else { statut = 'partiel'; detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.dep + ' : liste incomplète'; }
       for (const m of x.missions) {
         const prev = missionsBucket[m.external_id] || {};
         missionsBucket[m.external_id] = { ...prev, ...m, platform: 'DriiveMe', first_seen_at: prev.first_seen_at || new Date().toISOString(), last_seen_at: new Date().toISOString() };
@@ -342,7 +379,7 @@ async function traiterLot(page, aLire, villeCache) {
     }
     await sleepAvecGigue(PAUSE_VILLE_MS);
   }
-  return { missionsBucket, statut, detail, depsOk, connexionPerdue, cloudflareBloque };
+  return { missionsBucket, statut, detail, depsOk, connexionPerdue, cloudflareBloque, passesReussies };
 }
 
 // ---------- Pause progressive anti-Cloudflare (colonnes prochain_essai / echecs_consecutifs, 29/11/2026) ----------
@@ -453,6 +490,7 @@ async function runSync() {
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-blink-features=AutomationControlled'] });
   let missionsBucket = {}, villeCache = {};
   let statut = 'ok', detail = null, depsOk = 0, connexion = false, cloudflareBloque = false;
+  let passesReussies = []; // (cote, dep) relus avec succès ce tour-ci, pour la purge précise par zone
   let depsOkRegion = 0; // uniquement pour le journal ; n'influence jamais cycleFailed/purge (logique nationale)
   let tentativesAJour = {}; // adresse_tentatives à écrire pour les missions de rattrapage encore sans adresse
   let context = null;
@@ -492,7 +530,7 @@ async function runSync() {
       reconnecteCeTour = true;
       resultat = await traiterLot(page, aLire, villeCache);
     }
-    ({ missionsBucket, statut, detail, depsOk } = resultat);
+    ({ missionsBucket, statut, detail, depsOk, passesReussies } = resultat);
     connexion = resultat.connexionPerdue;
     cloudflareBloque = resultat.cloudflareBloque;
     console.log(`[driiveme-sync] lot ${cur0}-${(cur0 + aLire.length - 1) % passes.length} (sur ${passes.length}) : ${depsOk}/${aLire.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
@@ -505,6 +543,7 @@ async function runSync() {
       const resultatRegion = await traiterLot(page, aRegion, villeCache);
       Object.assign(missionsBucket, resultatRegion.missionsBucket);
       depsOkRegion = resultatRegion.depsOk;
+      passesReussies = passesReussies.concat(resultatRegion.passesReussies);
       if (resultatRegion.cloudflareBloque) cloudflareBloque = true;
       if (resultatRegion.connexionPerdue) connexion = true;
       if (resultatRegion.statut !== 'ok' && statut === 'ok') statut = 'partiel';
@@ -650,12 +689,20 @@ async function runSync() {
     } else { console.warn('[driiveme-sync] tour national incomplet : purge ignorée par sécurité'); }
     await ecrireCycle(SUPABASE_URL, SERVICE_KEY, USER_ID, null, false);
   } else if (!connexion) { await ecrireCycle(SUPABASE_URL, SERVICE_KEY, USER_ID, cycleStartedAt, cycleFailed); }
-  // Filet de sécurité (cf. commentaire sur marquerMissionsStagnantes) : indépendant du tour national, à
-  // chaque appel. 30h : couvre largement un tour complet même avec quelques pauses anti-blocage, sans
-  // laisser une fiche réservée traîner des jours comme c'était le cas.
+  // Purge précise par zone (01/12/2026, remplace le seuil fixe testé plus tôt) : enregistre d'abord les
+  // passes réussies de ce tour-ci, puis marque disparue toute mission dont la zone (départ ou arrivée) vient
+  // d'être relue sans qu'elle y réapparaisse. Tourne à chaque appel, indépendamment du tour national complet.
   try {
-    const nbStagnantes = await marquerMissionsStagnantes(SUPABASE_URL, SERVICE_KEY, USER_ID, 30);
-    if (nbStagnantes) console.log(`[driiveme-sync] ${nbStagnantes} mission(s) non revue(s) depuis 30h marquée(s) plus_vue (filet de sécurité)`);
+    await enregistrerPassesReussies(SUPABASE_URL, SERVICE_KEY, USER_ID, passesReussies);
+    const nbDisparues = await marquerMissionsDisparuesPrecisement(SUPABASE_URL, SERVICE_KEY, USER_ID);
+    if (nbDisparues) console.log(`[driiveme-sync] ${nbDisparues} mission(s) disparue(s) détectée(s) par zone (purge précise)`);
+  } catch (e) { console.error(`[driiveme-sync] purge précise par zone échouée : ${e.message}`); }
+  // Filet de secours (cf. commentaire sur marquerMissionsStagnantes) pour ce que la purge précise ne couvre
+  // pas (départements manquants, démarrage à froid) : seuil large pour ne jamais retirer à tort une mission
+  // dont la zone n'a simplement pas encore été relue.
+  try {
+    const nbStagnantes = await marquerMissionsStagnantes(SUPABASE_URL, SERVICE_KEY, USER_ID, 48);
+    if (nbStagnantes) console.log(`[driiveme-sync] ${nbStagnantes} mission(s) non revue(s) depuis 48h marquée(s) plus_vue (filet de secours)`);
   } catch (e) { console.error(`[driiveme-sync] purge par ancienneté échouée : ${e.message}`); }
   // Pause progressive : s'allonge à chaque blocage Cloudflare consécutif, se remet à zéro dès qu'un appel
   // repasse sans blocage (même si ce même appel a par ailleurs un souci sans rapport, ex. ville introuvable).
