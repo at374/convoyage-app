@@ -4247,9 +4247,35 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
 
     { const br = $('btnRetirer'); if (br) br.onclick = () => { if (!window.confirm('Retirer cette mission de ton Agenda sur ce téléphone ? (rien n’est supprimé chez Hiflow ni sur le serveur ; tu peux tout remettre dans Réglages)')) return; const t = lireLocal('cp_masquees', []) || []; const k = m.platform + '|' + m.external_id; if (!t.includes(k)) t.push(k); ecrireLocal('cp_masquees', t); etat.missions = etat.missions.filter(x => !(x.kind === 'acceptee' && x.platform + '|' + x.external_id === k)); actualiserSuiviApresSynchro(); ecrireLocal('cp_cache', { missions: etat.missions, alertes: etat.alertes, reglages: etat.reglages, chargeLe: etat.chargeLe, factures: etat.factures }); $('feuille').hidden = true; afficher(); toast('Retirée de l’Agenda'); }; }
     { const cle = m.platform + '|' + m.external_id, sauve = msg => { ecrireLocal('cp_cache', { missions: etat.missions, alertes: etat.alertes, reglages: etat.reglages, chargeLe: etat.chargeLe, factures: etat.factures }); actualiserSuiviApresSynchro(); $('feuille').hidden = true; afficher(); toast(msg); };
-      const b1 = $('btnAnnMoi'); if (b1) b1.onclick = () => { if (!window.confirm('Marquer cette mission comme annulée par toi ? Elle reste dans l’Agenda, sans bloquer le planning ni générer de prestation. Une pénalité peut être due selon le délai avant la prise en charge.')) return; const o = lireLocal('cp_annul', {}) || {}; o[cle] = { pen: null, at: new Date().toISOString() }; ecrireLocal('cp_annul', o); window.CPFiltres.francais(etat.missions); sauve('Mission marquée annulée'); };
-      const b2 = $('btnPenAnn'); if (b2) b2.onclick = () => { const val = $('inPenAnn').value.trim().replace(',', '.'), o = lireLocal('cp_annul', {}) || {}; o[cle] = { ...o[cle], pen: val === '' || !Number.isFinite(Number(val)) ? null : Math.max(0, Number(val)) }; ecrireLocal('cp_annul', o); window.CPFiltres.francais(etat.missions); sauve('Pénalité enregistrée'); };
-      const b3 = $('btnAnnRetire'); if (b3) b3.onclick = () => { const o = lireLocal('cp_annul', {}) || {}; delete o[cle]; ecrireLocal('cp_annul', o); for (const x of etat.missions) if (x.kind === 'acceptee' && x.platform + '|' + x.external_id === cle && x._statutOrig !== undefined) { x.status = x._statutOrig; delete x._statutOrig; x.annulee_par_moi = false; } sauve('Annulation retirée'); };
+      const b1 = $('btnAnnMoi'), b2 = $('btnPenAnn'), b3 = $('btnAnnRetire');
+      let enregistrement = false;
+      const enregistrer = async (valeur, msg) => {
+        if (enregistrement || !api?.connecte) { toast('Connexion nécessaire pour synchroniser l’annulation'); return; }
+        enregistrement = true;
+        const compte = api.session.user_id;
+        ++revisionAnnulations;
+        for (const b of [b1,b2,b3]) if (b) b.disabled = true;
+        try {
+          await api.enregistrerAnnulationConvoyeur(m.platform, m.external_id, valeur);
+          if (!api.connecte || api.session.user_id !== compte) return;
+          ++revisionAnnulations;
+          const o = lireLocal('cp_annul', {}) || {};
+          if (valeur.active === false) {
+            delete o[cle];
+            for (const x of etat.missions) if (x.kind === 'acceptee' && x.platform + '|' + x.external_id === cle) {
+              if (x._statutOrig !== undefined) x.status = x._statutOrig;
+              delete x._statutOrig; delete x.annulee_par_moi; delete x.annulation_le; delete x.penalite_plateforme;
+            }
+          } else o[cle] = { at: valeur.at || null, pen: valeur.pen };
+          ecrireLocal('cp_annul', o);
+          window.CPFiltres.francais(etat.missions);
+          sauve(msg);
+        } catch (e) { toast('Enregistrement non confirmé : réessaie après reconnexion'); }
+        finally { enregistrement = false; for (const b of [b1,b2,b3]) if (b) b.disabled = false; }
+      };
+      if (b1) b1.onclick = () => { if (!window.confirm('Marquer cette mission comme annulée par toi ? Elle reste dans l’Agenda, sans bloquer le planning ni générer de prestation. Une pénalité peut être due selon le délai avant la prise en charge.')) return; enregistrer({ pen: null, at: new Date().toISOString() }, 'Mission annulée — synchronisée'); };
+      if (b2) b2.onclick = () => { const val = $('inPenAnn').value.trim().replace(',', '.'), o = (lireLocal('cp_annul', {}) || {})[cle]; if (!o) return; if (val !== '' && (!Number.isFinite(Number(val)) || Number(val) < 0 || Number(val) > 9999999999.99)) { toast('Montant de pénalité invalide'); return; } enregistrer({ ...o, pen: val === '' ? null : Math.round(Number(val)*100)/100 }, 'Pénalité enregistrée et synchronisée'); };
+      if (b3) b3.onclick = () => { const o = (lireLocal('cp_annul', {}) || {})[cle] || {}; enregistrer({ ...o, active: false }, 'Annulation retirée — synchronisée'); };
     }
     const transportDetailButton = $('btnTransportsMission');
     // Le moteur de recherche de la fiche connaît déjà les tâches Retour et Jonction.
