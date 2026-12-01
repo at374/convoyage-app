@@ -42,3 +42,33 @@ jobs:
             }
           }
           JS
+      - name: Valider les courses et la réservation du samedi
+        if: always()
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const table = require('./scripts/alti22-hiver-2026-2027.json');
+          assert.equal(table.rows.length, 28);
+          const minutes = value => {
+            assert.match(value, /^([01]\d|2[0-3]):[0-5]\d$/);
+            return Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+          };
+          const invalid = [];
+          for (const row of table.rows) {
+            assert.equal(row.times.length, table.stops[row.direction].length);
+            const times = row.times.map(minutes);
+            if (times.some((time, i) => i > 0 && time < times[i - 1])) {
+              assert.equal(row.review, 'non_monotonic_stop_times');
+              invalid.push(row.times[0]);
+            } else {
+              assert.equal(row.review, undefined);
+            }
+            if (row.direction === 'to_albertville' && row.service.includes('Sam')) {
+              assert.equal(row.saturdayBooking, 'previous_day_before_12:00');
+            } else {
+              assert.equal(row.saturdayBooking, undefined);
+            }
+          }
+          assert.deepEqual(invalid, ['14:45']);
+          console.log('ALTI22_TIMETABLE_CHECK_OK');
+          JS
