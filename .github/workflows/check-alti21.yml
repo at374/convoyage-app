@@ -1,0 +1,35 @@
+name: Audit Alti 21
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Tester les deux versions de l’Alti 21
+        run: |
+          mkdir -p /tmp/repo-alti /tmp/source-alti
+          unzip -q data/gtfs/tra-albertville.zip -d /tmp/repo-alti
+          curl -fsSL --retry 2 --max-time 60 'https://transport.data.gouv.fr/resources/84135/download' -o /tmp/source-alti.zip
+          unzip -q /tmp/source-alti.zip -d /tmp/source-alti
+          node <<'JS'
+          const fs = require('node:fs'), api = require('./transport-gtfs-index');
+          for (const root of ['/tmp/repo-alti', '/tmp/source-alti']) {
+            const files = Object.fromEntries(fs.readdirSync(root).filter(x=>x.endsWith('.txt')).map(x=>[x,fs.readFileSync(root+'/'+x,'utf8')]));
+            const index = api.buildIndex(files);
+            const routes = [...index.routeById.values()].filter(x=>x.route_short_name==='21'||x.route_id==='ARLYSERE:Line:58:LOC');
+            const stops = [...index.stopById.values()];
+            const gare=stops.filter(x=>/gare/i.test(x.stop_name)&&/albertville/i.test(x.stop_id+' '+x.stop_name));
+            const areches=stops.filter(x=>/capitaine bulle/i.test(x.stop_name));
+            const routeIds=new Set(routes.map(x=>x.route_id));
+            const tripIds=new Set([...index.tripById.values()].filter(t=>routeIds.has(t.route_id)).map(t=>t.trip_id));
+            console.log('ALTI_SOURCE',root,JSON.stringify({routes,gare,areches,trips:tripIds.size,routesTotal:index.routeById.size}));
+            for(const date of ['2026-12-01','2026-12-19','2026-12-21','2026-12-31','2027-01-04','2027-04-09']){
+              const results=[[gare,areches],[areches,gare]].map(([from,to])=>from.flatMap(a=>to.flatMap(b=>api.directTrips(files,index,date,a.stop_id,b.stop_id))).filter(leg=>tripIds.has(leg.tripId)).map(x=>[x.departure,x.arrival]));
+              console.log('ALTI_JOUR', root,date,JSON.stringify(results));
+            }
+          }
+          JS
