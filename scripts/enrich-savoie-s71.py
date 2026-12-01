@@ -70,14 +70,22 @@ with ZipFile('/tmp/s71.zip') as source, ZipFile(sys.argv[2]) as base:
             if not original_days[trip] or not original_days[trip] <= regional_days[other]:
                 continue
             keys = [(row['stop_id'].split(':')[3], row['departure_time']) for row in candidate]
-            if any(keys.count(anchor) != 1 for anchor in anchors):
+            # The operator's Sunday timetable includes Plagne 1800 Bas even
+            # when the corresponding regional journey omits that call.
+            sunday = trip in {f's71-{n}' for n in range(13, 18)}
+            optional = {i for i, anchor in enumerate(anchors)
+                        if sunday and anchor[0] == '102436' and anchor not in keys}
+            if any(keys.count(anchor) != 1 for i, anchor in enumerate(anchors) if i not in optional):
                 continue
-            indices = [keys.index(anchor) for anchor in anchors]
-            if indices != sorted(indices):
+            indices = [keys.index(anchor) if i not in optional else None
+                       for i, anchor in enumerate(anchors)]
+            matched = [index for index in indices if index is not None]
+            if matched != sorted(matched):
                 continue
             inserts = [[row for row in candidate[left+1:right] if row['stop_id'] in candidates
                         and row['pickup_type'] in ('0', '1') and row['drop_off_type'] in ('0', '1')
                         and calls[i]['departure_time'] <= row['arrival_time'] <= row['departure_time'] <= calls[i+1]['arrival_time']]
+                       if left is not None and right is not None else []
                        for i, (left, right) in enumerate(zip(indices, indices[1:]))]
             if any(inserts):
                 options.append(inserts)
