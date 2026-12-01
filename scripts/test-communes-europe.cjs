@@ -34,6 +34,14 @@ const geo = require('../geo.js');
   await geo.chargerPaysEuropeMission(collision,'origin',async()=>({ok:true,json:async()=>({'8888|localite lacœur fictive':['CH'],'8888|localite lacoeur fictive':['BE']})}));
   assert.equal(geo.paysMission(collision,'origin'),null);
   assert.equal(geo.paysMissionIncertain(collision,'origin'),true);
+  // Le CP peut être inclus dans le nom brut Otoqi, avec un faux département français.
+  const suisse = mission('Le Grand-Saconnex (1218)','12',null);
+  await geo.chargerPaysEuropeMission(suisse,'origin',async()=>({ok:true,json:async()=>({'1218|le grand saconnex':['CH']})}));
+  assert.equal(geo.paysMission(suisse,'origin'),'CH');
+  assert.equal(geo.departementMission(suisse,'origin'),null);
+  await geo.chargerCommunesEurope('CH',async()=>({ok:true,json:async()=>[[1,'Le Grand-Saconnex','Le Grand-Saconnex',[],46.2319,6.1209]]}));
+  assert.equal(geo.trouverVilleEurope(suisse.from_city,'CH').nom,'Le Grand-Saconnex');
+  assert.equal(geo.coordonnees(suisse,'origin').precision,'ville');
   await geo.chargerVillesFrontalieres(async()=>({ok:true,json:async()=>[
     ['Heers','BE',50.7538,5.3021],
     ['Bruxelles','BE',50.85,4.35],
