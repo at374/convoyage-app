@@ -1,6 +1,7 @@
 """Cars Région S80 winter timetable published by La Rosière.
 
 Stop locations: Navettes Bourg-Saint-Maurice GTFS and OpenStreetMap contributors.
+Altibus stop map: https://www.google.com/maps/d/viewer?mid=11jR7DCLwP_cAsnIcLOuURTkQp-2o38nO
 """
 import sys
 from pathlib import Path
@@ -17,7 +18,8 @@ COLUMNS = [
     ('contamines', 'Séez – Les Contamines', 45.62344000, 6.79486389),
     ('seez', 'Séez Centre', 45.62309000, 6.79897000),
     ('croix', 'Séez – Croix du Breuil', 45.6209115, 6.8061348),
-    None,  # Villard-Dessus Val Joli
+    # OpenStreetMap platform 5777885683, by the Auberge Val Joli.
+    ('val-joli', 'Villard-Dessus – Val Joli', 45.6267225, 6.8124984),
     ('montvalezan', 'Montvalezan – Chef-Lieu', 45.6115855, 6.8467326),
     ('perrieres', 'Les Perrières', 45.6129566, 6.8510931),
     ('champaix', 'Le Champaix', 45.6138890, 6.8485932),
@@ -25,7 +27,8 @@ COLUMNS = [
     ('villaret', 'Le Villaret', 45.6125806, 6.8598595),
     ('genievre', 'Le Genièvre', 45.6141331, 6.8558895),
     ('planzanut', 'Planzanut', 45.6169220, 6.8518947),
-    None,  # Le Châtelard
+    # Altibus stop map.
+    ('chatelard', 'Le Châtelard', 45.6157, 6.8612),
     ('combaz', 'La Combaz', 45.6172040, 6.8553058),
     ('pre-four', 'Le Pré du Four', 45.6184528, 6.8502345),
     ('camping-foret', 'La Rosière – Camping la Forêt', 45.6230088, 6.8554413),
@@ -33,7 +36,8 @@ COLUMNS = [
     ('rosiere', 'La Rosière Centre – Office de tourisme', 45.6267960, 6.8499792),
     ('pistes', 'La Rosière – Parking des Pistes', 45.6290144, 6.8479318),
     None,  # Écrin Blanc
-    None,  # Club Med
+    # Altibus stop map.
+    ('club-med', 'La Rosière – Club Med', 45.6296, 6.8556),
 ]
 # Saturday 19:00 from Bourg-Saint-Maurice is reservation-only, outside this feed.
 TIMETABLES = (

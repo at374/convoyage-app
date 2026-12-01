@@ -12,12 +12,12 @@
       45.635,
       6.87
     ],
-    "bytes": 3652,
-    "sha256": "75c51266afa212f2852621e038ff3f6c035349edfc914d8edf28e43348b008fd",
+    "bytes": 4017,
+    "sha256": "2df49686d3e7d2da617af3a7b20207fbde8c90d77ce4dd678cd7fdfdb0877246",
     "origin": "https://www.larosiere.net/wp-content/uploads/2026/10/horaires-26-27-VD.pdf",
     "trips": 24,
     "routes": 1,
-    "stops": 18
+    "stops": 21
   },
   "seez-ecudets": {
     "network": "Haute-Tarentaise · Séez – Les Écudets",
