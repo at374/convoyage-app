@@ -65,6 +65,20 @@
   // V139 : missions que TOI as retirées de l'Agenda (« pas acceptée ») : mémorisées sur ce téléphone, jamais effacées du serveur.
   const masquees = () => new Set(lireLocal('cp_masquees', []) || []);
   // V276 : une mission DriiveMe « disponible » qui n'a plus été vue depuis plus de 90 min alors que l'APK a lu DriiveMe depuis (autres missions plus récentes) n'est plus sur le site : on la retire.
+  // Normalise les adresses structurées reçues de Supabase, sans inventer de rue.
+  const normaliserAdresses = missions => (missions || []).map(m => {
+    if (!m || !['Hiflow', 'DriiveMe'].includes(m.platform)) return m;
+    const copie = { ...m };
+    for (const cote of ['origin', 'destination']) {
+      const p = m[cote] || {}, cle = cote + '_address';
+      const rue = typeof p.street === 'string' ? p.street.trim() : '';
+      if (!rue || String(m[cle] || '').trim()) continue;
+      const ville = p.city || (cote === 'origin' ? m.from_city : m.to_city);
+      const localite = [p.postal_code, ville].filter(Boolean).join(' ');
+      copie[cle] = [rue, localite].filter(Boolean).join(', ');
+    }
+    return copie;
+  });
   const deLEdition = l => { const mq = masquees(); return (l || []).filter(m => EDITION.plateformes.includes(m.platform) && !(m.kind === 'acceptee' && mq.has(m.platform + '|' + m.external_id)) && !(m.kind === 'acceptee' && m.platform === 'Hiflow' && m.status === 'annulee')); };   // V278 : une mission Hiflow annulée quitte l'Agenda et redevient disponible
   // V90 : lien direct vers la page de devis Hiflow d'une mission disponible (le devis se fait et s'envoie sur Hiflow, par toi).
   const lienDevis = m => m && m.platform === 'Hiflow' && m.kind !== 'acceptee' && /^\d{6,9}$/.test(String(m.external_id || '')) ? (/^https:\/\/partenaire\.expedicar\.com\/transfer\/\d+\/quotation/.test(m.detail_url || '') ? m.detail_url : 'https://partenaire.expedicar.com/transfer/' + m.external_id + '/quotation') : null;
@@ -150,7 +164,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   etat.pos = lireLocal('cp_position', null); etat.posMax = Number(etat.posMax) || 0;   // V137 : position du téléphone, prise seulement sur demande, gardée sur ce téléphone
   if (!lireLocal('cp_tri_v144', null)) { etat.tri = 'date'; ecrireLocal('cp_tri_v144', 1); }   // V146 : tri par date de départ (la plus proche en haut), plateformes mélangées — par défaut une seule fois, ton choix est gardé ensuite
   // Données gardées sur l'appareil : consultables hors connexion.
-  const cache = lireLocal('cp_cache', null); if (cache) { etat.factures = cache.factures || []; etat.missions = window.CPFiltres.francais(deLEdition(cache.missions)); etat.alertes = seulesNouvelles(cache.alertes); etat.reglages = cache.reglages || null; etat.chargeLe = cache.chargeLe; }
+  const cache = lireLocal('cp_cache', null); if (cache) { etat.factures = cache.factures || []; etat.missions = normaliserAdresses(window.CPFiltres.francais(deLEdition(cache.missions))); etat.alertes = seulesNouvelles(cache.alertes); etat.reglages = cache.reglages || null; etat.chargeLe = cache.chargeLe; }
 
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 3500); }
   const fmtDate = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
@@ -293,7 +307,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const alertesNouv = seulesNouvelles(alertes);
       const avant = new Set(etat.alertes.map(a => a.id));
       const nouvelles = alertesNouv.filter(a => !a.lue && !avant.has(a.id));
-      Object.assign(etat, { missions: window.CPFiltres.francais(deLEdition(missions)), alertes: alertesNouv, reglages, chargeLe: new Date().toISOString(), erreur: '' });
+      Object.assign(etat, { missions: normaliserAdresses(window.CPFiltres.francais(deLEdition(missions))), alertes: alertesNouv, reglages, chargeLe: new Date().toISOString(), erreur: '' });
       actualiserSuiviApresSynchro();
       ecrireLocal('cp_cache', { missions: etat.missions, alertes: etat.alertes, reglages: etat.reglages, chargeLe: etat.chargeLe, factures: etat.factures });
       if (etat.chargeLeDejaVu && nouvelles.length && !pauseActive()) notifier(nouvelles);
