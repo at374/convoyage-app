@@ -342,6 +342,29 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     $('pNon').onclick = () => { enregistrerPause('non', '19:00', '07:00'); $('feuille').hidden = true; toast('Toujours actif'); };
   }
 
+  // Les anciennes saisies locales ne remplacent jamais une ligne distante, même retirée.
+  let revisionAnnulations = 0;
+  async function synchroniserAnnulations(generation, revision) {
+    const valide = () => api.connecte && generation === generationChargementMissions && revision === revisionAnnulations;
+    let rows = await api.annulationsConvoyeur();
+    if (!valide()) return;
+    const local = lireLocal('cp_annul', {}) || {};
+    const connus = new Set(rows.map(x => x.platform + '|' + x.external_id));
+    let migration = false;
+    for (const [cle, valeur] of Object.entries(local)) {
+      if (!valide()) return;
+      if (connus.has(cle) || !valeur) continue;
+      const i = cle.indexOf('|');
+      if (i <= 0 || i === cle.length - 1) continue;
+      await api.enregistrerAnnulationConvoyeur(cle.slice(0,i), cle.slice(i+1), valeur, true);
+      migration = true;
+    }
+    if (migration) rows = await api.annulationsConvoyeur();
+    if (!valide()) return;
+    const partage = {};
+    for (const x of rows) if (x.active) partage[x.platform + '|' + x.external_id] = { at: x.annulee_le, pen: x.penalite };
+    ecrireLocal('cp_annul', partage);
+  }
   let generationChargementMissions = 0;
   async function charger(silencieux) {
     if (!api?.connecte) return;
@@ -355,6 +378,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       try { sources = await api.sourcesEtat(); } catch (_) {}   // V114
       if (!api.connecte || generation !== generationChargementMissions) return;
       etat.sources = sources;
+      try { await synchroniserAnnulations(generation, revisionAnnulations); } catch (e) { console.warn('Synchronisation annulations indisponible', e.message); }
+      if (!api.connecte || generation !== generationChargementMissions) return;
       const alertesNouv = seulesNouvelles(alertes);
       const avant = new Set(etat.alertes.map(a => a.id));
       const nouvelles = alertesNouv.filter(a => !a.lue && !avant.has(a.id));
