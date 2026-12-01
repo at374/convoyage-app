@@ -289,10 +289,47 @@
     }
     return '';
   }
+  // Recherche par nom sans code postal : conserver uniquement le résultat utile,
+  // pas les 256 fichiers ni les référentiels complets de tous les pays en mémoire.
+  const paysEuropeNoms = new Map(), paysEuropeNomsPending = new Map();
+  function shardNomEurope(nom) {
+    let h = 0;
+    for (const c of nom) h = (h * 31 + c.codePointAt(0)) & 255;
+    return h.toString(16).padStart(2, '0');
+  }
+  async function chargerPaysEuropeNom(nom, fetchFn) {
+    const key = normCommune(nom);
+    if (!key || paysEuropeNoms.has(key)) return false;
+    const shard = shardNomEurope(key);
+    let job = paysEuropeNomsPending.get(shard);
+    if (!job) {
+      job = (async () => {
+        const r = await fetchFn('data/pays-europe-noms/' + shard + '.json');
+        if (!r?.ok) throw new Error('Index noms Europe indisponible');
+        const data = await r.json();
+        if (!data || Array.isArray(data) || typeof data !== 'object') throw new Error('Index noms Europe invalide');
+        return data;
+      })().finally(() => paysEuropeNomsPending.delete(shard));
+      paysEuropeNomsPending.set(shard, job);
+    }
+    const data = await job;
+    const matches = Object.prototype.hasOwnProperty.call(data,key) && Array.isArray(data[key]) ? data[key] : [];
+    paysEuropeNoms.set(key, [...new Set(matches.filter(v => typeof v === 'string' && /^[A-Z]{2}$/.test(v) && v !== 'FR'))]);
+    return true;
+  }
+  function paysEuropeParNom(nom) {
+    const matches = paysEuropeNoms.get(normCommune(nom));
+    return matches?.length === 1 ? matches[0] : null;
+  }
   async function chargerPaysEuropeMission(m, cote, fetchFn) {
     const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
     const postal = postalMission(m,cote), nom = m[pre + '_city'] || p.city;
-    if (!nom || !postal || !communesFranceChargees || paysMission(m,cote)) return false;
+    if (!nom || !communesFranceChargees || paysMission(m,cote)) return false;
+    if (!postal) {
+      const dep = codeDepartement(m[pre+'_department']);
+      if (aliasCommune(nom,dep) || (indexVilles.get(normCommune(nom)) || []).some(v=>DEPARTEMENTS[v.dep])) return false;
+      return chargerPaysEuropeNom(nom,fetchFn);
+    }
     const shard = shardPostalEurope(postal);
     if (paysEuropeShards.has(shard)) return false;
     if (paysEuropePending.has(shard)) return paysEuropePending.get(shard);
@@ -354,6 +391,12 @@
     if (communesFranceChargees && !(indexVilles.get(normCommune(nom)) || []).some(v => DEPARTEMENTS[v.dep])) {
       const inferred = paysEuropeParPostal(nom, postal);
       if (inferred) return inferred;
+      if (!postal && !aliasCommune(nom,codeDepartement(d))) {
+        const byName = paysEuropeParNom(nom);
+        if (byName) return byName;
+        // Un index européen complet signalant une ambiguïté prime sur l'index frontalier partiel.
+        if (paysEuropeNoms.has(normCommune(nom))) return null;
+      }
     }
     // Infer only from a unique indexed foreign country, after the national index is loaded.
     if (communesFranceChargees && villesFrontalieresChargees) {
