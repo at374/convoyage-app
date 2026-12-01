@@ -8,6 +8,9 @@
 'use strict';
 // Entrées vérifiées uniquement. Laisser vide plutôt qu'approximatif.
 const GRIDS=[
+ {network:'Tignes',operatorPattern:'^Navettes Tignes$',modes:['Bus'],
+  includeLines:'^(?:1550|1800|2100)$',amount:0,currency:'EUR',product:'Navette gratuite',
+  validFrom:'2026-11-27',validUntil:'2026-12-11',source:'https://www.tignes.net/guide-station/mobilite/se-deplacer',checkedAt:'2026-12-01',flat:true},
  {network:'Valbus',operatorPattern:'^Navettes Val-d[’\\x27]Isère$',modes:['Bus'],
   includeLines:'^(?:B|J|RD|RT)$',amount:0,currency:'EUR',product:'Navette gratuite',
   validFrom:'2026-11-28',validUntil:'2027-05-02',source:'https://www.mairie-valdisere.fr/vie-quotidienne/se-deplacer/vos-trajets-du-quotidien/',checkedAt:'2026-12-01',flat:true},
