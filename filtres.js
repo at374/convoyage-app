@@ -100,8 +100,9 @@
       const g = mois.get(k) || { mois: k, lignes: [], prestation: 0, frais: 0, annulees: 0, prestationAnnulees: 0 };
       const pr = n(m.fee) ?? 0, fr = Object.entries(m.fees || {}).filter(([c]) => !/^(devis|facture)_/.test(c)).map(([, v]) => n(v) ?? 0).reduce((s, x) => s + x, 0);
       const etat = n(m.fees && m.fees.facture_attente) || 0, confirme = etat > 0;   // V98 : montant réel lu dans « Mes factures » (1 = à valider par toi, 2 = en cours de préparation)
-      g.lignes.push({ mission: m, annulee, prestation: pr, frais: arr(fr), date: ref, etat, confirme });
-      if (annulee && !confirme) { g.annulees++; g.prestationAnnulees = arr(g.prestationAnnulees + (m.annulee_par_moi ? 0 : pr)); } else { g.prestation = arr(g.prestation + pr); g.frais = arr(g.frais + fr); }
+      const annuleeParMoi = annulee && !!m.annulee_par_moi;
+      g.lignes.push({ mission: m, annulee, prestation: annuleeParMoi ? 0 : pr, frais: annuleeParMoi ? 0 : arr(fr), date: ref, etat: annuleeParMoi ? 0 : etat, confirme: annuleeParMoi ? false : confirme });
+      if (annulee && (!confirme || annuleeParMoi)) { g.annulees++; g.prestationAnnulees = arr(g.prestationAnnulees + (m.annulee_par_moi ? 0 : pr)); } else { g.prestation = arr(g.prestation + pr); g.frais = arr(g.frais + fr); }
       mois.set(k, g);
     }
     const l = [...mois.values()].sort((a, b) => b.mois.localeCompare(a.mois));
