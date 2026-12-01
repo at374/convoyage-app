@@ -42,11 +42,25 @@ def build(source, destination):
                     vacation_services.add(row['service_id'])
                 else:
                     vacation_services.discard(row['service_id'])
+        school_reference = [date(2026, 12, 7) + timedelta(days=i) for i in range(5)]
+        school_services = {}
+        for reference in school_reference:
+            key = reference.strftime('%Y%m%d')
+            weekday = reference.strftime('%A').lower()
+            active = {row['service_id'] for row in read('calendar')
+                      if row['start_date'] <= key <= row['end_date'] and row[weekday] == '1'}
+            for row in read('calendar_dates'):
+                if row['date'] == key:
+                    if row['exception_type'] == '1':
+                        active.add(row['service_id'])
+                    else:
+                        active.discard(row['service_id'])
+            school_services[reference.weekday()] = active
         route = next(row for row in read('routes') if row['route_id'] == ROUTE_ID)
         agency = next(row for row in read('agency') if row['agency_id'] == route['agency_id'])
         stops = {row['stop_id']: row for row in read('stops')}
         eligible = {row['trip_id']: row for row in read('trips')
-                    if row['route_id'] == ROUTE_ID and row['service_id'] in services | vacation_services}
+                    if row['route_id'] == ROUTE_ID and row['service_id'] in services | vacation_services | set().union(*school_services.values())}
         calls = {trip: [] for trip in eligible}
         for row in read('stop_times'):
             if row['trip_id'] in calls:
@@ -75,10 +89,27 @@ def build(source, destination):
         for (group, pair), trip in sorted(selected.items()):
             service = 'vacation' if group == 'vacation' else ('extra' if pair in EXTRA else 'regular')
             scheduled.append((trip, f'{trip}:{service}', service))
+        first_school, last_school = date(2027, 1, 4), date(2027, 7, 2)
+        school_exceptions = {
+            date(2027, 3, 29), date(2027, 5, 6), date(2027, 5, 7), date(2027, 5, 17)
+        }
+        school_days = {weekday: [] for weekday in school_services}
+        for offset in range((last_school - first_school).days + 1):
+            day = first_school + timedelta(days=offset)
+            if (day.weekday() < 5 and day not in school_exceptions
+                    and not date(2027, 2, 13) <= day <= date(2027, 2, 28)
+                    and not date(2027, 4, 10) <= day <= date(2027, 4, 25)):
+                school_days[day.weekday()].append(day)
+        for weekday, active in school_services.items():
+            service = f'school-{weekday}'
+            scheduled.extend((trip, f'{trip}:{service}', service)
+                             for trip, row in sorted(eligible.items()) if row['service_id'] in active)
         vacation_days = [start + timedelta(days=offset)
                          for start in (date(2027, 2, 15), date(2027, 4, 12))
                          for offset in range(12) if offset % 7 < 5]
         extra_days = [date(2027, 2, 6) + timedelta(weeks=i) for i in range(5)]
+        # The operator marks the Ascension bridge as a vacation day.
+        vacation_days.append(date(2027, 5, 7))
         times = [dict(row, trip_id=key) for trip, key, _ in scheduled for row in calls[trip]]
         used = {row['stop_id'] for row in times}
         first, last = date(2027, 1, 3), date(2027, 4, 4)
@@ -101,7 +132,9 @@ def build(source, destination):
             write_table(output, 'calendar_dates', 'service_id,date,exception_type',
                         [('regular', day.strftime('%Y%m%d'), 1) for day in sorted(days)] +
                         [('extra', day.strftime('%Y%m%d'), 1) for day in extra_days] +
-                        [('vacation', day.strftime('%Y%m%d'), 1) for day in vacation_days])
+                        [('vacation', day.strftime('%Y%m%d'), 1) for day in vacation_days] +
+                        [(f'school-{weekday}', day.strftime('%Y%m%d'), 1)
+                         for weekday, days in school_days.items() for day in days])
 
 if __name__ == '__main__':
     build(sys.argv[1], sys.argv[2])
