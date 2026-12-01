@@ -57,3 +57,34 @@ test('data/communes-france.json (produit par la CI) contient bien les villes tes
   const noms = new Set(d.map(x => x[1]));
   for (const v of ['Rumilly', 'Epagny Metz-Tessy', 'Quincieux', 'Cluses', 'Publier']) assert.ok(noms.has(v), v + ' manquante');
 });
+
+
+test('variantes de communes françaises : ligatures, apostrophes et CEDEX', async () => {
+  delete require.cache[require.resolve('../geo.js')];
+  const G = require('../geo.js');
+  const rows = [
+    ['67204','Hœnheim','67',48.6,7.75],
+    ['59009',"Villeneuve-d'Ascq",'59',50.6,3.14],
+    ['21355','Longvic','21',47.28,5.06]
+  ];
+  await G.chargerCommunesFrance(fausseFetch(Array.from({length:30000},(_,i)=>rows[i%rows.length])));
+  assert.equal(G.trouverVille('Hoenheim','67').codeInsee,'67204');
+  assert.equal(G.trouverVille("Villeneuve- D\\'Ascq",'59').codeInsee,'59009');
+  assert.equal(G.trouverVille('Longvic CEDEX 02','21').codeInsee,'21355');
+  assert.equal(G.trouverVille('Hoenheim','74'),null);
+  delete require.cache[require.resolve('../geo.js')];
+});
+
+test('variantes européennes : nom, code postal, GPS et pays restent cohérents', async () => {
+  delete require.cache[require.resolve('../geo.js')];
+  const G = require('../geo.js');
+  await G.chargerCommunesEurope('CH',fausseFetch([[1,'Cœur','Coeur',[],46,6],[2,"L'Abbaye","L'Abbaye",[],46.6,6.3]]));
+  await G.chargerCodesPostauxEurope('CH',fausseFetch([['1344',"L'Abbaye"],['1111','Cœur']]));
+  assert.equal(G.trouverVilleEurope("L\\'Abbaye",'CH').id,2);
+  assert.equal(G.trouverVilleEurope('Coeur','CH').id,1);
+  assert.equal(G.verifierCodePostalEurope("L\\'Abbaye",'CH','1344'),true);
+  assert.equal(G.verifierCodePostalEurope('Coeur','CH','1344'),false);
+  assert.equal(G.verifierGpsEurope("L\\'Abbaye",'CH',46.6,6.3),true);
+  assert.equal(G.trouverVilleEurope('Coeur','IT'),null);
+  delete require.cache[require.resolve('../geo.js')];
+});
