@@ -68,7 +68,7 @@ function search({operator,files,index,date,from,to,radiusMeters=1200,maxResults=
  const better=(a,b)=>(access(a)+egress(a))-(access(b)+egress(b))||seconds(a.arrival)-seconds(b.arrival);
  const groups=new Map();
  for(const x of candidates.filter(x=>seconds(x.departure)>=min&&seconds(x.arrival)<=max)){
-  const key=[x.legs?.[0]?.tripId||x.tripId||'',x.date||''].join('|');
+  const key=[x.legs?.[0]?.tripId||x.tripId||'',x.date||'',x.legs?.[0]?.frequencyInstanceStartSeconds??x.frequencyInstanceStartSeconds??''].join('|');
   const g=groups.get(key)||{direct:null,transfer:null};
   const slot=x.legs?'transfer':'direct';
   if(!g[slot]||better(x,g[slot])<0)g[slot]=x;
@@ -86,7 +86,7 @@ function search({operator,files,index,date,from,to,radiusMeters=1200,maxResults=
  return useful
   .sort((a,b)=>seconds(a.departure)-seconds(b.departure)||seconds(a.arrival)-seconds(b.arrival))
   .slice(0,maxResults).map(x=>({
-   operator,tripId:x.tripId,routeId:x.routeId,line:x.line,headsign:x.headsign||'',terminus:x.terminus||null,date:x.date,departure:x.departure,arrival:x.arrival,
+   operator,tripId:x.tripId,frequencyInstanceStartSeconds:x.frequencyInstanceStartSeconds??null,routeId:x.routeId,line:x.line,headsign:x.headsign||'',terminus:x.terminus||null,date:x.date,departure:x.departure,arrival:x.arrival,
    fromStopId:x.from,toStopId:x.to,originStop:{...x.originStop},destinationStop:{...x.destinationStop},
    accessDistanceMeters:x.accessDistanceMeters,egressDistanceMeters:x.egressDistanceMeters,
    serviceScheduled:true,serviceConfirmed:false,priceEUR:null,priceStatus:'unavailable',
