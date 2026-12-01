@@ -1164,6 +1164,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['meribus-tarentaise','Méribus','meribus-tarentaise.zip',[45.36,6.54,45.45,6.59]],
  ['skibus-courchevel','Skibus Courchevel','skibus-courchevel.zip',[45.39,6.52,45.49,6.68]],
  ['navettes-tignes','Navettes Tignes','navettes-tignes.zip',[45.45,6.89,45.52,6.98]],
+ ['tignes_2100_hiver','Tignes · Circuit 2100','tignes-2100-hiver.zip',[45.448,6.892,45.477,6.921]],
  ['tignes_1800_hiver','Tignes · Circuit 1800','tignes-1800-hiver.zip',[45.464,6.902,45.501,6.933]],
  ['tignes_1550_hiver','Tignes · Circuit 1550','tignes-1550-hiver.zip',[45.490,6.914,45.513,6.933]],
  ['navettes-val-disere','Navettes Val-d’Isère','navettes-val-disere.zip',[45.43,6.92,45.5,7.02]],
