@@ -4116,13 +4116,22 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // que pour les missions qui y correspondent, au lieu de toutes — jusqu'ici ces filtres ne vivaient que sur ce
   // téléphone. Un peu différé (1,5 s) pour ne pas enchaîner un appel réseau à chaque clic pendant un réglage.
   let syncFiltresTimer = null;
+  let syncFiltresDernier = null;
   function syncFiltresAlertes() {
     if (!api) return;
     clearTimeout(syncFiltresTimer);
     syncFiltresTimer = setTimeout(() => {
       const v = { filtre_zones: etat.zones, filtre_rayon_km: etat.rayon, filtre_pos_max_km: etat.posMax, filtre_pos_source: sourceRecherche(), filtre_plus: etat.plus || {} };
       if (etat.pos) { v.filtre_position_lat = etat.pos.lat; v.filtre_position_lng = etat.pos.lng; v.filtre_position_at = new Date(etat.pos.at).toISOString(); }
-      api.enregistrerReglages(v).catch(() => {});
+      const compte=api.session?.user_id;
+      const signature=JSON.stringify(v);
+      if(syncFiltresDernier?.compte===compte&&syncFiltresDernier.signature===signature)return;
+      const precedent=syncFiltresDernier;
+      const tentative={compte,signature};
+      syncFiltresDernier=tentative;
+      api.enregistrerReglages(v).catch(() => {
+        if(syncFiltresDernier===tentative)syncFiltresDernier=precedent;
+      });
     }, 1500);
   }
 
