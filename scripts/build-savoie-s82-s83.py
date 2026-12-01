@@ -13,13 +13,13 @@ LAST = date(2027, 5, 2)
 WEEKDAYS = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
 
 
-def build(source, output):
+def build(source, output, lines=('S82', 'S83'), first=FIRST, last=LAST):
     with ZipFile(source) as feed:
         def rows(table):
             with feed.open(table + '.txt') as file:
                 return list(csv.DictReader(io.TextIOWrapper(file, encoding='utf-8-sig')))
 
-        routes = [row for row in rows('routes') if row['route_short_name'] in ('S82', 'S83')]
+        routes = [row for row in rows('routes') if row['route_short_name'] in lines]
         route_ids = {row['route_id'] for row in routes}
         trips = [row for row in rows('trips') if row['route_id'] in route_ids]
         services = {row['service_id'] for row in trips}
@@ -27,8 +27,8 @@ def build(source, output):
         exceptions = {(row['service_id'], row['date']): row['exception_type']
                       for row in rows('calendar_dates') if row['service_id'] in services}
         dates = []
-        for offset in range((LAST - FIRST).days + 1):
-            day = FIRST + timedelta(days=offset)
+        for offset in range((last - first).days + 1):
+            day = first + timedelta(days=offset)
             key = day.strftime('%Y%m%d')
             for service in sorted(services):
                 calendar = calendars.get(service)

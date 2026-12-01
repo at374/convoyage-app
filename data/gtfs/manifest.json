@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s62": {
+    "network": "Cars Région Savoie · S62 Moûtiers – Valmorel",
+    "file": "savoie-s62.zip",
+    "bounds": [
+      45.453,
+      6.436,
+      45.508,
+      6.537
+    ],
+    "bytes": 4638,
+    "sha256": "7ac75d973e8fc29e562522752bfb52c5a2c88f8683425f61c7081902c7d69bd8",
+    "origin": "https://api.oura3.cityway.fr/dataflow/offre-tc/download?dataFormat=GTFS&dataProfil=OPENDATA&provider=CARS_REGION_73_TOURISME",
+    "trips": 33,
+    "routes": 1,
+    "stops": 16
+  },
   "savoie-s82-s83": {
     "network": "Cars Région Savoie · S82/S83",
     "file": "savoie-s82-s83.zip",
