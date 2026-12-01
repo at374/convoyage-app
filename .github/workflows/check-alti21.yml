@@ -34,3 +34,24 @@ jobs:
             }
           }
           JS
+          python scripts/build-alti21-dimanches.py /tmp/source-alti.zip /tmp/alti21.zip
+          unzip -q /tmp/alti21.zip -d /tmp/alti21
+          node <<'JS'
+          const fs=require('node:fs'), assert=require('node:assert/strict'), api=require('./transport-gtfs-index');
+          const root='/tmp/alti21/';
+          const files=Object.fromEntries(fs.readdirSync(root).map(x=>[x,fs.readFileSync(root+x,'utf8')]));
+          const index=api.buildIndex(files), stops=[...index.stopById.values()];
+          const gare=stops.filter(x=>/gare/i.test(x.stop_name)&&x.stop_id.startsWith('FR:73011:'));
+          const areches=stops.filter(x=>/capitaine bulle/i.test(x.stop_name));
+          const trips=(date,a,b)=>a.flatMap(x=>b.flatMap(y=>api.directTrips(files,index,date,x.stop_id,y.stop_id)));
+          for(const date of ['2027-01-03','2027-03-29','2027-04-04']){
+            assert.equal(trips(date,gare,areches).length,2);
+            assert.equal(trips(date,areches,gare).length,2);
+          }
+          assert.equal(trips('2027-03-30',gare,areches).length,0);
+          console.log('ALTI_META '+JSON.stringify(index.counts));
+          JS
+          sha256sum /tmp/alti21.zip
+          echo ALTI_BASE64_BEGIN
+          base64 /tmp/alti21.zip
+          echo ALTI_BASE64_END
