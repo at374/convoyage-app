@@ -1,0 +1,39 @@
+name: Audit arrêts S71
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Vérifier la S35 publiée
+        run: |
+          site=https://at374.github.io/convoyage-app
+          curl -fsSL "$site/carte-transports.html?audit=s35-427" -o /tmp/map
+          grep -F 'S35 Saint-Jean-de-Maurienne ↔ Les Bottières' /tmp/map
+          curl -fsSL "$site/data/gtfs/savoie-s35.zip?audit=427" -o /tmp/s35.zip
+          cmp /tmp/s35.zip data/gtfs/savoie-s35.zip
+      - name: Comparer les quais de la S71
+        run: |
+          curl -fsSL --retry 2 --max-time 120 'https://api.oura3.cityway.fr/dataflow/offre-tc/download?dataFormat=GTFS&dataProfil=OPENDATA&provider=CARS_REGION_73_TOURISME' -o /tmp/full.zip
+          python - <<'PY'
+          from datetime import date
+          from runpy import run_path
+          from zipfile import ZipFile
+          from io import TextIOWrapper
+          import csv
+          build = run_path('scripts/build-savoie-s82-s83.py')['build']
+          build('/tmp/full.zip', '/tmp/s71.zip', ('S71',), date(2026, 12, 12), date(2027, 4, 24))
+          def stops(path):
+              with ZipFile(path) as archive, archive.open('stops.txt') as table:
+                  return {row['stop_id']: row['stop_name'] for row in csv.DictReader(TextIOWrapper(table, encoding='utf-8-sig'))}
+          current = stops('data/gtfs/savoie-s71.zip')
+          full = stops('/tmp/s71.zip')
+          print('S71_COUNTS', len(current), len(full))
+          for key, name in full.items():
+              if key not in current:
+                  print('S71_MISSING', key, name)
+          PY
