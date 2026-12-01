@@ -109,3 +109,9 @@ jobs:
                       exact = [r['departure_time'] for r in regional[other] if r['stop_id'].split(':')[3] == aliases[row['stop_id']]]
                       print('S71_DIFF', trip, current[row['stop_id']], row['departure_time'], exact)
           PY
+          python scripts/enrich-savoie-s71.py /tmp/full.zip /tmp/base-original.zip /tmp/out-s71.zip | tee /tmp/enrich
+          grep -F '"s71-17"' /tmp/enrich
+          sha256sum /tmp/out-s71.zip
+          echo S71_BASE64_BEGIN
+          base64 /tmp/out-s71.zip
+          echo S71_BASE64_END
