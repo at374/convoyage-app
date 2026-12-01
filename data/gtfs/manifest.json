@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s33": {
+    "network": "Cars Région Savoie · S33 Saint-Jean-de-Maurienne – Albiez",
+    "file": "savoie-s33.zip",
+    "bounds": [
+      45.186,
+      6.304,
+      45.289,
+      6.363
+    ],
+    "bytes": 4253,
+    "sha256": "b5c98ec5444f98482f12ddf8b5df0a1b017926ec6404d56564fbbaf078131b07",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 19,
+    "routes": 1,
+    "stops": 19
+  },
   "savoie-s32": {
     "network": "Cars Région Savoie · S32 Saint-Jean-de-Maurienne – Saint-Sorlin-d’Arves",
     "file": "savoie-s32.zip",
