@@ -23,6 +23,24 @@ jobs:
           key: playwright-chromium-shell-1.62.1-${{ runner.os }}
       - run: npx playwright install --with-deps --only-shell chromium
         timeout-minutes: 12
+      - name: Vérifier la source officielle Courchevel
+        run: |
+          python - <<'PY'
+          import sys, zipfile, os
+          sys.path.insert(0, 'scripts')
+          import build_regional_gtfs as b
+          spec = next(s for s in b.MIRROR if s['id'] == 'skibus-courchevel')
+          url = b.current_dataset_zip(spec['dataset'], spec['url'])
+          p = b.download(url, b.MAX_OUT)
+          try:
+              with zipfile.ZipFile(p) as z:
+                  b.validate(z)
+                  print('Courchevel source:', url, 'files:', z.namelist())
+                  if 'frequencies.txt' not in z.namelist():
+                      print('Source officielle sans fréquences : validation réelle impossible sur ce flux')
+          finally:
+              os.remove(p)
+          PY
       - run: node --test tests/gtfs-frequency.test.js tests/transport-mission-hub.test.cjs tests/national-stop-fallback.test.cjs tests/transport-profitability-verified-only.test.cjs tests/transport-cards-mobile.test.cjs tests/transport-otp-adapter.test.cjs tests/transport-otp-client.test.cjs tests/transport-otp-hub.test.cjs
       - run: node tests/browser/transport-mobile.cjs
       - uses: actions/upload-artifact@v4
