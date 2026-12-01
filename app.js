@@ -99,7 +99,7 @@
     if (!/Android/i.test(ua) || !/^(DriiveMe|PopValet|Otoqi)$/.test(plat)) return null;
     return 'intent://ouvrir/' + plat.toLowerCase() + '#Intent;scheme=convoyagetel;package=fr.convoyagepro.tel;S.browser_fallback_url=' + encodeURIComponent(site) + ';end';
   }
-  const VERSION_APP = 'V278 (2.0.128)';
+  const VERSION_APP = 'V279 (2.0.129)';
 
   // V278 : style commun des étapes de trajet (bande colorée selon la ligne, gris pour marche/attente) — mise en forme seule, texte inchangé.
   window.CPEtapeStyle = (el, nom) => { try { const n = String(nom || 'Transport'); const marche = /marche|attente|correspondance/i.test(n); let h = 7; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 997; el.classList.add('etapeC'); if (marche) el.classList.add('marche'); else el.style.setProperty('--lh', String((h * 137) % 360)); } catch (_) {} };
@@ -2250,6 +2250,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       // Détecter une correspondance réellement dépassée sur l'aller et repartir d'une position GPS fraîche.
       // La position n'est gardée qu'en mémoire pendant cette fiche, sans suivi continu ni écriture dans l'agenda.
       let liveRerouteAttempted=false,liveRerouteRunning=false,liveReroutePosition=null,liveRerouteAt=0,liveDelayPlan=null,liveRerouteStatus=null;
+      let delayedReturnQueued=false;
       let missedConnectionTimer=null,missedConnectionCandidate=null;
       const missedLegTime=value=>{
         if(typeof value==='string'){
@@ -2371,7 +2372,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         if(!Number.isFinite(pickupAt)||!Number.isFinite(duration)||duration<=0)return false;
         liveDelayPlan={pickupAt:new Date(pickupAt).toISOString(),deliveryAt:new Date(pickupAt+duration).toISOString()};
         if(liveRerouteStatus?.isConnected)liveRerouteStatus.textContent='Retard estimé : prise en charge proposée à '+fmtDate(liveDelayPlan.pickupAt)+', livraison estimée à '+fmtDate(liveDelayPlan.deliveryAt)+'. Recalcul du retour et de la mission suivante…';
-        startTransportHub();return true;
+        queueMicrotask(()=>{if(panel.isConnected&&!$('feuille').hidden)startTransportHub();});
       };
       let missedJunctionPosition=null;
       if(next&&deliveryDate&&next.pickup_start){
@@ -2683,7 +2684,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const etaDeparture=convoyage?.status==='en_route'?convoyage.etaDepartureAt:null;
         const departureAfterDelivery=iso=>etaDeparture&&(!iso||Date.parse(etaDeparture)>Date.parse(iso))?etaDeparture:iso;
         const jonctionStart=plancher(departureAfterDelivery(nextDay&&delivDay&&nextDay>delivDay?parisIso(nextDay,4,0):deliveryDate));
-        const jonctionEarliest=missedAt&&jonctionStart?new Date(Math.max(missedAt,Date.parse(jonctionStart))).toISOString():jonctionStart;
+        const jonctionEarliest=missedJunctionPosition&&missedAt&&jonctionStart?new Date(Math.max(missedAt,Date.parse(jonctionStart))).toISOString():jonctionStart;
         const tasks=[];
         // Les messages sont reconstruits sans doublons lors d'une actualisation des moteurs.
         if(!onlyJonction)for(const section of Object.values(transportDestinations))section.querySelectorAll('.cp-transport-approx').forEach(n=>n.remove());
@@ -2743,7 +2744,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           }
         }else if(pickupDate)tasks.push({...allerBase,label:'Aller',latestArrival:pickupEndIso||pickupDate,siteCloseMinutes:closeFor(pickupEndIso||pickupDate),...(pickupEndIso?{windowKind:'arrival',windowStartMs:Date.parse(pickupDate),windowEndMs:Date.parse(pickupEndIso)-securityMarginMin*60000}:{})});
         if(next&&deliveryDate&&next.pickup_start)tasks.push({label:'Jonction',from:gp(dest),to:gp(nextOrigin2),toPrecision:nextOrigin2?.precision,fromName:to||'Livraison',toName:nextOrigin||'Mission suivante',fromAddress:deliveryAddress,toAddress:missionAddress(next,'origin'),fromCity:m.to_city||'',toCity:next.from_city||'',
-          earliestDeparture:jonctionEarliest,latestArrival:jonctionLatest,...(missedAt?{afterMissedTransport:true}:{}),siteCloseMinutes:closeFor(jonctionLatest),...(jonctionLatest!==next.pickup_start?{windowKind:'arrival',windowStartMs:Date.parse(next.pickup_start),windowEndMs:Date.parse(jonctionLatest)-securityMarginMin*60000}:{}),marginMinutes:securityMarginMin,exactTarget:exactGps(nextOrigin2),approximateFrom:!exact(dest),approximateTo:!exact(nextOrigin2),approximateEndpoint:!exact(dest)||!exact(nextOrigin2),allowShortMargin:short});
+          earliestDeparture:jonctionEarliest,latestArrival:jonctionLatest,...(missedJunctionPosition&&missedAt?{afterMissedTransport:true}:{}),siteCloseMinutes:closeFor(jonctionLatest),...(jonctionLatest!==next.pickup_start?{windowKind:'arrival',windowStartMs:Date.parse(next.pickup_start),windowEndMs:Date.parse(jonctionLatest)-securityMarginMin*60000}:{}),marginMinutes:securityMarginMin,exactTarget:exactGps(nextOrigin2),approximateFrom:!exact(dest),approximateTo:!exact(nextOrigin2),approximateEndpoint:!exact(dest)||!exact(nextOrigin2),allowShortMargin:short});
         if(deliveryDate&&multiRetour.length){
           for(const d of multiRetour){
             const first=d===dDay0,last=d===dDay1;
@@ -2982,7 +2983,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             view={...view,flexCandidates:flexFor(label)};
             if(label==='Jonction'&&previousArrival.length)view.previousArrival=Hub.previousOnly(previousArrival,view);
             maybeStartLiveReroute(label,view);
-            if(maybeShiftMissionAfterLatePickup(label,view))return;
+            maybeShiftMissionAfterLatePickup(label,view);
+            if(view.done&&scope==='Jonction décalée'&&!individual&&!refresh&&!delayedReturnQueued&&transportDestinations['Retour décalé']){
+              delayedReturnQueued=true;
+              queueMicrotask(()=>{if(panel.isConnected&&!$('feuille').hidden)startTransportHub(false,'Retour décalé');});
+            }
             if(!search){displayUpdate(label,view);return;}
             search.updates.set(label,{view,updatedAt:Date.now()});
             if(view.done){
