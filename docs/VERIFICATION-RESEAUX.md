@@ -2,7 +2,7 @@
 
 Généré le 2026-12-01 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1208 / 1260 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
+**1212 / 1268 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -44,13 +44,21 @@ Généré le 2026-12-01 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | synchro (samedi) | synchro-chambery.zip | 12699 | OK | 2026-12-05 06:15:00 retrouvée (150 départs proposés) |
 | synchro (dimanche) | synchro-chambery.zip | 12699 | OK | 2026-12-06 08:30:00 retrouvée (20 départs proposés) |
 | navespace-montmelian (semaine) | navespace-montmelian.zip | 9 | OK | 2026-12-02 07:30:00 retrouvée (8 départs proposés) |
+| cars-region-puy-de-dome | cars-region-puy-de-dome.zip |  | ÉCHEC | fichier absent |
+| alpe-huez-navettes | alpe-huez-navettes.zip |  | ÉCHEC | fichier absent |
+| valmobus-valmorel | valmobus-valmorel.zip |  | ÉCHEC | fichier absent |
+| skibus-belleville (semaine) | skibus-belleville.zip | 146 | OK | 2026-12-02 19:40:00 retrouvée (12 départs proposés) |
+| skibus-belleville (dimanche) | skibus-belleville.zip | 146 | OK | 2026-12-06 09:15:00 retrouvée (4 départs proposés) |
+| colette-saisies | colette-saisies.zip | 2 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | meribus-tarentaise (samedi) | meribus-tarentaise.zip | 687 | OK | 2026-12-05 07:15:00 retrouvée (28 départs proposés) |
 | meribus-tarentaise (dimanche) | meribus-tarentaise.zip | 687 | OK | 2026-12-06 07:15:00 retrouvée (28 départs proposés) |
 | meribus-tarentaise (semaine) | meribus-tarentaise.zip | 687 | OK | 2026-12-07 07:15:00 retrouvée (28 départs proposés) |
 | skibus-courchevel (semaine) | skibus-courchevel.zip | 454 | OK | 2026-12-02 07:10:00 retrouvée (2 départs proposés) |
 | skibus-courchevel (samedi) | skibus-courchevel.zip | 454 | OK | 2026-12-05 08:15:00 retrouvée (25 départs proposés) |
 | skibus-courchevel (dimanche) | skibus-courchevel.zip | 454 | OK | 2026-12-06 08:15:00 retrouvée (25 départs proposés) |
-| navettes-tignes (semaine) | navettes-tignes.zip | 194 | OK | 2026-12-02 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (semaine) | navettes-tignes.zip | 296 | OK | 2026-12-02 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (samedi) | navettes-tignes.zip | 296 | OK | 2026-12-05 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (dimanche) | navettes-tignes.zip | 296 | OK | 2026-12-06 08:30:00 retrouvée (8 départs proposés) |
 | tignes_2100_hiver | tignes-2100-hiver.zip | 57 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | tignes_1800_hiver | tignes-1800-hiver.zip | 175 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | tignes_1550_hiver | tignes-1550-hiver.zip | 27 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
