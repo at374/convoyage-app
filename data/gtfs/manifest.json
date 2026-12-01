@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s50-s51": {
+    "network": "Cars Région Savoie · S50 / S51 Modane – Valfréjus / La Norma",
+    "file": "savoie-s50-s51.zip",
+    "bounds": [
+      45.163,
+      6.644,
+      45.226,
+      6.732
+    ],
+    "bytes": 4427,
+    "sha256": "5608dfcd15347e5ecbe8ae208acd690d72889953304631955555174ee76f668b",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 56,
+    "routes": 2,
+    "stops": 9
+  },
   "savoie-s53": {
     "network": "Cars Région Savoie · S53 Modane – Bonneval-sur-Arc",
     "file": "savoie-s53.zip",
