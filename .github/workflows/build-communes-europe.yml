@@ -1,6 +1,11 @@
 name: Build European locality references
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/build_communes_europe.py'
+      - 'scripts/build_codes_postaux_europe.py'
+      - '.github/workflows/build-communes-europe.yml'
 permissions:
   contents: read
 jobs:
