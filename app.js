@@ -79,7 +79,7 @@
     }
     return copie;
   });
-  const deLEdition = l => { const mq = masquees(); return (l || []).filter(m => EDITION.plateformes.includes(m.platform) && !(m.kind === 'acceptee' && mq.has(m.platform + '|' + m.external_id))); };   // Les missions acceptées annulées restent dans l'agenda et la facturation; la disponibilité est filtrée séparément.
+  const deLEdition = l => { const mq = masquees(); return (l || []).filter(m => EDITION.plateformes.includes(m.platform) && !(m.kind === 'acceptee' && m.status !== 'annulee' && !(lireLocal('cp_annul', {}) || {})[m.platform + '|' + m.external_id] && mq.has(m.platform + '|' + m.external_id))); };   // Les missions acceptées annulées restent dans l'agenda et la facturation; la disponibilité est filtrée séparément.
   // V90 : lien direct vers la page de devis Hiflow d'une mission disponible (le devis se fait et s'envoie sur Hiflow, par toi).
   const lienDevis = m => m && m.platform === 'Hiflow' && m.kind !== 'acceptee' && /^\d{6,9}$/.test(String(m.external_id || '')) ? (/^https:\/\/partenaire\.expedicar\.com\/transfer\/\d+\/quotation/.test(m.detail_url || '') ? m.detail_url : 'https://partenaire.expedicar.com/transfer/' + m.external_id + '/quotation') : null;
   // V93 : sur le téléphone, les devis Hiflow se font dans l'APPLICATION « Hiflow Partner » (pas sur le site) :
@@ -1328,7 +1328,13 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // Une annulation tardive est une prestation prévue, pas un encaissement confirmé.
   function mentionAnnulation(m) {
     if (m.status !== 'annulee') return '';
-    if (m.annulee_par_moi) return 'Annulée par toi — pénalité éventuelle';
+    if (m.annulee_par_moi) {
+      const o = (lireLocal('cp_annul', {}) || {})[m.platform+'|'+m.external_id] || {};
+      const at = Date.parse(o.at || ''), pickup = Date.parse(m.pickup_start || '');
+      const hours = (pickup-at)/3600000;
+      const delay = Number.isFinite(hours) ? (hours < 0 ? 'après la prise en charge' : Math.floor(hours)+' h '+Math.floor((hours%1)*60)+' min avant la prise en charge') : 'date d’annulation à préciser';
+      return 'Annulée par toi — '+delay+' — '+(o.pen != null ? 'pénalité : '+euros(Number(o.pen)) : Number.isFinite(hours)&&hours>72 ? 'pénalité selon conditions de la plateforme' : 'pénalité à confirmer par la plateforme');
+    }
     const annulation = (m.modifications || []).filter(z => z.champ === 'statut' && z.a === 'annulee').map(z => Date.parse(z.le || '')).filter(Number.isFinite).sort((a,b)=>b-a)[0];
     const depart = Date.parse(m.pickup_start || '');
     const montant = Number(m.fee);
@@ -1783,7 +1789,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const toutes = (m.modifications || []).slice().reverse(), vues = new Set(), mods = toutes.filter(z => { const k = [z.champ, z.de, z.a].join('|'); if (vues.has(k)) return false; vues.add(k); return true; });
     const kAn = m.platform + '|' + m.external_id, ovA = (lireLocal('cp_annul', {}) || {})[kAn];
     const e = ovA ? null : ETATS[x.etat];
-    const manu = m.status === 'terminee' ? '' : ovA ? `<p><span class="etiq ko">Annulée par toi</span> Pénalité possible de la plateforme : montant à confirmer par toi si elle est retenue.<br><input id="inPenAnn" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Montant (€)" value="${ovA.pen != null ? esc(String(ovA.pen)) : ''}" style="width:120px"> <button id="btnPenAnn" class="second" type="button">Enregistrer</button> <button id="btnAnnRetire" class="second" type="button">Annuler l’annulation</button></p>` : (m.status === 'annulee' ? '' : '<p><button id="btnAnnMoi" class="second" type="button">❌ J’ai annulé cette mission</button></p>');
+    const manu = m.status === 'terminee' ? '' : ovA ? `<p><span class="etiq ko">${esc(mentionAnnulation(m))}</span> Pénalité possible de la plateforme : montant à confirmer par toi si elle est retenue.<br><input id="inPenAnn" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Montant (€)" value="${ovA.pen != null ? esc(String(ovA.pen)) : ''}" style="width:120px"> <button id="btnPenAnn" class="second" type="button">Enregistrer</button> <button id="btnAnnRetire" class="second" type="button">Annuler l’annulation</button></p>` : (m.status === 'annulee' ? '' : '<p><button id="btnAnnMoi" class="second" type="button">❌ J’ai annulé cette mission</button></p>');
     if (!mods.length && !e && !manu) return '';
     return `<div class="carte" id="historique"><h2>📋 Suivi de la mission</h2>${manu}
       ${e ? `<p><span class="etiq ${e[1]}">${esc(x.etat === 'annulee' ? mentionAnnulation(m) : e[0])}</span>${x.etat === 'annulee' ? ' Cette mission reste dans l’historique ; elle ne bloque plus le planning.' : ''}</p>` : ''}
@@ -1828,7 +1834,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     $('feuilleContenu').innerHTML = `<div class="doux"><span class="etiq">${esc(PLATS[m.platform])}</span> <span class="verif">${esc(verifPast(m))}</span> n° ${esc(m.external_id)}${m.validation === 'non_validee' ? ' · lecture non validée : vérifie sur le site' : ''}${verifFiche(m) ? '<br>🕒 ' + esc(verifFiche(m)) : ''}</div>
       <h2 id="feuilleTitre" class="trajet" style="font-size:20px">${esc(trajet(m))}</h2>
       ${dv && !dv.accepte && m.kind !== 'acceptee' ? `<div style="background:#ffe8a3;color:#222;border-radius:8px;padding:6px 10px;margin:6px 0;font-weight:600">📝 Devis envoyé · n° ${esc(dv.n)} (envoyé, en attente)${dv.total != null ? ' · total ' + esc(euros(dv.total)) : ''}</div>` : ''}
-      ${m.kind === 'acceptee' ? '<button id="btnRetirer" class="second" type="button">Masquer de l’Agenda</button>' : ''}
+      ${m.kind === 'acceptee' && m.status !== 'annulee' ? '<button id="btnRetirer" class="second" type="button">Masquer de l’Agenda</button>' : ''}
       ${lienDevis(m) ? `<a href="${esc(lienAppliHiflow() || lienDevis(m))}"${lienAppliHiflow() ? '' : ' target="_blank" rel="noopener"'} id="lienDevis" data-numero="${esc(m.external_id)}"><button style="width:100%;margin:4px 0 2px">📱 Faire le devis dans l’application Hiflow</button></a><p class="doux" style="margin:0 0 8px">Mission n° <b>${esc(m.external_id)}</b> (copié en touchant le bouton) · ${esc(trajet(m))}</p>` : ''}
       ${m.kind === 'acceptee' ? agendaDateBlocks(m) : bkDates(m, arriveeTxt(m))}
       ${vehHtml(m)}${repriseHtml(m)}${compHtml(m)}
@@ -4216,8 +4222,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
 
     { const br = $('btnRetirer'); if (br) br.onclick = () => { if (!window.confirm('Retirer cette mission de ton Agenda sur ce téléphone ? (rien n’est supprimé chez Hiflow ni sur le serveur ; tu peux tout remettre dans Réglages)')) return; const t = lireLocal('cp_masquees', []) || []; const k = m.platform + '|' + m.external_id; if (!t.includes(k)) t.push(k); ecrireLocal('cp_masquees', t); etat.missions = etat.missions.filter(x => !(x.kind === 'acceptee' && x.platform + '|' + x.external_id === k)); actualiserSuiviApresSynchro(); ecrireLocal('cp_cache', { missions: etat.missions, alertes: etat.alertes, reglages: etat.reglages, chargeLe: etat.chargeLe, factures: etat.factures }); $('feuille').hidden = true; afficher(); toast('Retirée de l’Agenda'); }; }
     { const cle = m.platform + '|' + m.external_id, sauve = msg => { ecrireLocal('cp_cache', { missions: etat.missions, alertes: etat.alertes, reglages: etat.reglages, chargeLe: etat.chargeLe, factures: etat.factures }); actualiserSuiviApresSynchro(); $('feuille').hidden = true; afficher(); toast(msg); };
-      const b1 = $('btnAnnMoi'); if (b1) b1.onclick = () => { if (!window.confirm('Marquer cette mission comme annulée par toi ? Elle sort du planning et des revenus. Une pénalité de la plateforme reste possible (montant à confirmer par toi).')) return; const o = lireLocal('cp_annul', {}) || {}; o[cle] = { pen: null }; ecrireLocal('cp_annul', o); window.CPFiltres.francais(etat.missions); sauve('Mission marquée annulée'); };
-      const b2 = $('btnPenAnn'); if (b2) b2.onclick = () => { const val = $('inPenAnn').value.trim().replace(',', '.'), o = lireLocal('cp_annul', {}) || {}; o[cle] = { pen: val === '' || !Number.isFinite(Number(val)) ? null : Math.max(0, Number(val)) }; ecrireLocal('cp_annul', o); window.CPFiltres.francais(etat.missions); sauve('Pénalité enregistrée'); };
+      const b1 = $('btnAnnMoi'); if (b1) b1.onclick = () => { if (!window.confirm('Marquer cette mission comme annulée par toi ? Elle reste dans l’Agenda, sans bloquer le planning ni générer de prestation. Une pénalité peut être due selon le délai avant la prise en charge.')) return; const o = lireLocal('cp_annul', {}) || {}; o[cle] = { pen: null, at: new Date().toISOString() }; ecrireLocal('cp_annul', o); window.CPFiltres.francais(etat.missions); sauve('Mission marquée annulée'); };
+      const b2 = $('btnPenAnn'); if (b2) b2.onclick = () => { const val = $('inPenAnn').value.trim().replace(',', '.'), o = lireLocal('cp_annul', {}) || {}; o[cle] = { ...o[cle], pen: val === '' || !Number.isFinite(Number(val)) ? null : Math.max(0, Number(val)) }; ecrireLocal('cp_annul', o); window.CPFiltres.francais(etat.missions); sauve('Pénalité enregistrée'); };
       const b3 = $('btnAnnRetire'); if (b3) b3.onclick = () => { const o = lireLocal('cp_annul', {}) || {}; delete o[cle]; ecrireLocal('cp_annul', o); for (const x of etat.missions) if (x.kind === 'acceptee' && x.platform + '|' + x.external_id === cle && x._statutOrig !== undefined) { x.status = x._statutOrig; delete x._statutOrig; x.annulee_par_moi = false; } sauve('Annulation retirée'); };
     }
     const transportDetailButton = $('btnTransportsMission');
