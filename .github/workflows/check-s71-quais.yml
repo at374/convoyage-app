@@ -49,4 +49,30 @@ jobs:
               for key in sorted(targets):
                   calls = [r for r in picked if r['stop_id'] == key]
                   print('S71_QUAI', full[key], sorted({(r['departure_time'], trips[r['trip_id']]['trip_headsign']) for r in calls}))
+          from collections import defaultdict
+          def calls_by_trip(path):
+              with ZipFile(path) as archive, archive.open('stop_times.txt') as table:
+                  calls = defaultdict(list)
+                  for row in csv.DictReader(TextIOWrapper(table, encoding='utf-8-sig')):
+                      calls[row['trip_id']].append(row)
+                  return {trip: sorted(rows, key=lambda row: int(row['stop_sequence'])) for trip, rows in calls.items()}
+          aliases = {'aime': '102425', 'centre': '102428', 'bellecote': '102426', 'aime2000': '102408',
+                     'belleplagne': '102427', 'plagne1800-bas': '102436'}
+          target_names = ('Village', 'Soleil')
+          original = calls_by_trip('data/gtfs/savoie-s71.zip')
+          regional = calls_by_trip('/tmp/s71.zip')
+          for trip, calls in original.items():
+              anchors = {(aliases[row['stop_id']], row['departure_time']) for row in calls}
+              matches = []
+              for other, candidate in regional.items():
+                  common = [i for i, row in enumerate(candidate)
+                            if (row['stop_id'].split(':')[3], row['departure_time']) in anchors]
+                  if len(common) < 2:
+                      continue
+                  extra = [(full[row['stop_id']], row['departure_time']) for row in candidate[common[0]+1:common[-1]]
+                           if any(name in full[row['stop_id']] for name in target_names)]
+                  if extra:
+                      matches.append((other, len(common), extra))
+              if matches:
+                  print('S71_MATCH', trip, matches)
           PY
