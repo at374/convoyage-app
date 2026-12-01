@@ -17,6 +17,12 @@ on:
     paths:
       - 'geo.js'
       - 'app.js'
+      - 'data/communes-aliases.json'
+      - 'scripts/test-communes-geo.cjs'
+      - 'scripts/test-communes-europe.cjs'
+      - 'scripts/build_pays_europe.py'
+      - 'scripts/build_communes_aliases.py'
+      - 'scripts/test_communes_aliases.py'
       - 'tests/geo-communes-france.test.cjs'
       - '.github/workflows/communes-regression.yml'
   workflow_dispatch:
