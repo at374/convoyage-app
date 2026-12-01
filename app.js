@@ -611,6 +611,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       // liste statique ni une adresse précise ne l'ont déjà résolue.
       const pre = cote === 'origin' ? 'from' : 'to', p0 = m[cote] || {};
       const nomVille = m[pre + '_city'] || p0.city; if (!nomVille) return;
+      const paysVille = G.paysMission(m,cote);
+      if (paysVille && paysVille !== 'FR') return; // ne jamais géocoder une commune étrangère via IGN France
       const dep = G.departementMission(m, cote);
       if (G.trouverVille(nomVille, dep)) return;   // déjà couverte par la liste statique
       const cleV = G.cleVille(nomVille, dep); if (!cleV || G.POINTS[cleV]) return;
@@ -1260,9 +1262,9 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     box.hidden = false;
     for (const b of box.querySelectorAll('[data-sugg]')) b.onclick = () => {
       const s = l[Number(b.dataset.sugg)];
-      const z = s.type === 'ville' ? { type: 'ville', nom: s.nom, dep: s.dep, lat: s.lat, lng: s.lng } : { type: s.type, code: s.code };
+      const z = s.type === 'ville' ? { type: 'ville', nom: s.nom, dep: s.dep, pays: s.pays || null, geonamesId: s.geonamesId || null, codeInsee: s.codeInsee || null, lat: s.lat, lng: s.lng } : { type: s.type, code: s.code };
       z.cote = etat.cote;
-      if (!etat.zones.some(x => x.type === z.type && x.cote === z.cote && (x.code || x.nom + x.dep) === (z.code || z.nom + z.dep))) etat.zones.push(z);
+      if (!etat.zones.some(x => x.type === z.type && x.cote === z.cote && (x.code || [x.nom,x.dep,x.pays,x.geonamesId,x.codeInsee].join('|')) === (z.code || [z.nom,z.dep,z.pays,z.geonamesId,z.codeInsee].join('|')))) etat.zones.push(z);
       etat.recherche = ''; memoriser(); afficher();
     };
   }
@@ -1379,7 +1381,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     $('pZone').oninput = () => {
       const box = $('pSugg'), l = G.suggestions($('pZone').value, { villes: villesConnues(), max: 6 }); chargerVillesNet($('pZone').value, () => { if ($('pZone')) $('pZone').oninput(); });
       box.innerHTML = l.map((x, i) => `<button role="option" data-pz="${i}">${esc(x.libelle)}<small>${esc(x.detail)}</small></button>`).join(''); box.hidden = !l.length;
-      for (const b of box.querySelectorAll('[data-pz]')) b.onclick = () => { const x = l[Number(b.dataset.pz)]; lire(); p.zones.push(x.type === 'ville' ? { type: 'ville', nom: x.nom, dep: x.dep, lat: x.lat, lng: x.lng } : { type: x.type, code: x.code }); memoriser(); afficher(); };
+      for (const b of box.querySelectorAll('[data-pz]')) b.onclick = () => { const x = l[Number(b.dataset.pz)]; lire(); p.zones.push(x.type === 'ville' ? { type: 'ville', nom: x.nom, dep: x.dep, pays: x.pays || null, geonamesId: x.geonamesId || null, codeInsee: x.codeInsee || null, lat: x.lat, lng: x.lng } : { type: x.type, code: x.code }); memoriser(); afficher(); };
     };
     $('pGo').onclick = () => { lire(); memoriser(); calculerPlanning(); };
     if (etat.planResultat) afficherPlans(etat.planResultat);
