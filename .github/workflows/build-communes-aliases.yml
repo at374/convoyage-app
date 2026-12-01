@@ -1,0 +1,33 @@
+name: Build INSEE municipality aliases
+on:
+  workflow_dispatch:
+    inputs:
+      communes_url:
+        description: Official INSEE communes CSV URL
+        required: true
+      movements_url:
+        description: Official INSEE movements CSV URL
+        required: true
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download official CSV inputs
+        env:
+          COMMUNES_URL: ${{ inputs.communes_url }}
+          MOVEMENTS_URL: ${{ inputs.movements_url }}
+        run: |
+          curl --fail --location --proto '=https' --retry 3 --output /tmp/communes.csv "$COMMUNES_URL"
+          curl --fail --location --proto '=https' --retry 3 --output /tmp/movements.csv "$MOVEMENTS_URL"
+      - run: python scripts/build_communes_aliases.py --source /tmp/communes.csv --history /tmp/movements.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: insee-municipality-aliases
+          path: data/communes-aliases.json
+          if-no-files-found: error
