@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s53": {
+    "network": "Cars Région Savoie · S53 Modane – Bonneval-sur-Arc",
+    "file": "savoie-s53.zip",
+    "bounds": [
+      45.183,
+      6.648,
+      45.384,
+      7.063
+    ],
+    "bytes": 12179,
+    "sha256": "0dd865d17e13d180b8b31b2d0676379539f5e3de9a9cc5b859cb81979b190cc7",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 48,
+    "routes": 1,
+    "stops": 47
+  },
   "savoie-s52": {
     "network": "Cars Région Savoie · S52 Modane – Val Cenis",
     "file": "savoie-s52.zip",
