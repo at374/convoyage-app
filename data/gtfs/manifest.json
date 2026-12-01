@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s41": {
+    "network": "Cars Région Savoie · S41 Saint-Michel-de-Maurienne – Valmeinier",
+    "file": "savoie-s41.zip",
+    "bounds": [
+      45.161,
+      6.459,
+      45.228,
+      6.507
+    ],
+    "bytes": 3611,
+    "sha256": "b4740f7e2e1c135a06525396be78388a85000c4deedd5e86d278e318796ba8d0",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 20,
+    "routes": 1,
+    "stops": 14
+  },
   "savoie-s42": {
     "network": "Cars Région Savoie · S42 Saint-Michel-de-Maurienne – Orelle",
     "file": "savoie-s42.zip",
