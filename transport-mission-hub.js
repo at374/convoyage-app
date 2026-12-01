@@ -4647,6 +4647,37 @@ function tadFor(task){
   }
  }
 
+ // S80 Saturday evening: the winter timetable requires a reservation.
+ if(day>='2026-12-12'&&day<='2027-04-17'&&new Date(day+'T12:00:00Z').getUTCDay()===6){
+  const stops=[
+   ['Bourg-Saint-Maurice – Gare routière',/\bgare (?:routiere|sncf)\b/i,'19:00',{lat:45.61905806,lon:6.770915}],
+   ['Bourg-Saint-Maurice – Camping',/\bcamping\b.*\bbourg saint maurice\b|\bbourg saint maurice\b.*\bcamping\b/i,'19:03',{lat:45.62256,lon:6.78467}],
+   ['Séez – Les Contamines',/\bles contamines\b/i,'19:05',{lat:45.62344,lon:6.79486389}],
+   ['Séez Centre',/\bseez centre\b/i,'19:06',{lat:45.62309,lon:6.79897}],
+   ['Séez – Croix du Breuil',/\bcroix du breuil\b/i,'19:09',{lat:45.6209115,lon:6.8061348}],
+   ['Villard-Dessus – Val Joli',/\bval joli\b/i,'19:14',{lat:45.6267225,lon:6.8124984}],
+   ['La Rosière – Place des Eucherts',/\bplace des eucherts\b/i,'19:45',{lat:45.6253391,lon:6.8635442}],
+   ['La Rosière Centre – Office de tourisme',/\bla rosiere centre\b|\bla rosiere\b.*\boffice de tourisme\b/i,'19:50',{lat:45.626796,lon:6.8499792}],
+   ['La Rosière – Parking des Pistes',/\bparking des pistes\b/i,'19:55',{lat:45.6290144,lon:6.8479318}]
+  ];
+  const match=(endpoint,label)=>{
+   const point=pt(endpoint);
+   if(point)return stops.map((stop,index)=>({index,distance:meters(point,stop[3])}))
+    .filter(stop=>stop.distance<=150).sort((left,right)=>left.distance-right.distance)[0]?.index??-1;
+   const normalized=label.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-–]/g,' ').replace(/\s+/g,' ');
+   const matches=stops.filter(([,pattern],index)=>pattern.test(normalized)&&(index!==0||/\bbourg saint maurice\b/i.test(normalized)));
+   return matches.length===1?stops.indexOf(matches[0]):-1;
+  };
+  const from=match(task?.from,a),to=match(task?.to,b);
+  if(from>=0&&to>from){
+   base.push({name:'Cars Région Savoie · S80',url:'https://www.larosiere.net/wp-content/uploads/2026/10/horaires-26-27-VD.pdf',
+    bookingUrl:'https://booking-one.altibus.com/',status:'À réserver — prise en charge non confirmée',
+    note:'Réservation obligatoire via Altibus. Aller simple plein tarif publié : 3 €. Vérifier la disponibilité auprès d’Altibus.',
+    timetableDirection:stops[from][0]+' → '+stops[to][0],timetableLabel:'Heure de départ → heure d’arrivée indicative',
+    timetable:[stops[from][2]+'–'+stops[to][2]]});
+  }
+ }
+
  // S71 Friday evening: booking by noon the previous day, per Altibus.
  if(day>='2026-12-18'&&day<='2027-03-26'&&new Date(day+'T12:00:00Z').getUTCDay()===5){
   const stops=[
