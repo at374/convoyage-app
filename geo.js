@@ -173,7 +173,7 @@
   const cpDans = t => { const m = String(t || '').match(/\b(\d{5})\b/); return m ? m[1] : null; };
 
   function trouverVille(nom, dep) {
-    const n = norm(String(nom || '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').trim()); if (!n) return null;
+    const n = norm(String(nom || '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').replace(/\bFrance\s*$/i, '').trim()).replace(/^st\b/, 'saint').replace(/^ste\b/, 'sainte'); if (!n) return null;
     const d = codeDepartement(dep);
     const l = indexVilles.get(n) || [];
     if (!d) return l.length === 1 ? l[0] : null;
