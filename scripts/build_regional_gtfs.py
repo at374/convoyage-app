@@ -834,6 +834,10 @@ def extract(z, spec):
         write_table(out, 'trips.txt', tfields, trips)
         write_table(out, 'stop_times.txt', stfields, times)
         write_table(out, 'stops.txt', sfields, stops)
+        # Garder les fréquences des courses retenues (ne pas les transformer en départs fixes).
+        f, rows = read_table_filtered(z, 'frequencies.txt', lambda r: r['trip_id'] in trip_ids)
+        if f and rows:
+            write_table(out, 'frequencies.txt', f, rows)
         # calendar_dates.txt peut être, lui aussi, une des plus grosses tables d'un flux national (une
         # ligne par exception de service x jour, pour TOUTES les agences du pays) : filtrage en flux
         # indispensable ici, pour la même raison que stop_times.txt ci-dessus (constaté le 29/11/2026 sur
@@ -982,6 +986,10 @@ def filter_by_bounds(z, spec):
             stfields = [c for c in stfields if c not in drop]
         write_table(out, 'stop_times.txt', stfields, times)
         write_table(out, 'stops.txt', sfields, stops)
+        # Les fréquences doivent suivre le renommage éventuel des identifiants de courses.
+        f, rows = read_table_filtered(z, 'frequencies.txt', lambda r: r['trip_id'] in trip_names)
+        if f and rows:
+            write_table(out, 'frequencies.txt', f, [{**r, 'trip_id': trip_names[r['trip_id']]} for r in rows])
         for cal in ('calendar.txt', 'calendar_dates.txt'):
             f, rows = read_table(z, cal)
             if f:
