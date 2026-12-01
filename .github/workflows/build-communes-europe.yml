@@ -7,7 +7,7 @@ on:
       - 'scripts/build_codes_postaux_europe.py'
       - '.github/workflows/build-communes-europe.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   generate:
     runs-on: ubuntu-latest
@@ -26,3 +26,18 @@ jobs:
             data/communes-europe/
             data/codes-postaux-europe/
           if-no-files-found: error
+      - name: Save European references on development branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'fix/communes-cedex-ambiguite'
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: |
+          tar -cf /tmp/europe.tar data/communes-europe data/codes-postaux-europe
+          git fetch origin "$HEAD_BRANCH"
+          git checkout -B "$HEAD_BRANCH" "origin/$HEAD_BRANCH"
+          tar -xf /tmp/europe.tar
+          git add data/communes-europe data/codes-postaux-europe
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Generate European locality and postal references"
+          git push origin "HEAD:$HEAD_BRANCH"
