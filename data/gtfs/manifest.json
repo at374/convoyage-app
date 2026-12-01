@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s64": {
+    "network": "Cars Région Savoie · S64 Moûtiers – Méribel",
+    "file": "savoie-s64.zip",
+    "bounds": [
+      45.3621,
+      6.522,
+      45.4947,
+      6.591
+    ],
+    "bytes": 4469,
+    "sha256": "d2ba53ba945da1f4527ff33f57b3ef93d1e2dcc49dc0d1bae32438ae2027a1db",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 35,
+    "routes": 1,
+    "stops": 12
+  },
   "savoie-s63": {
     "network": "Cars Région Savoie · S63 Moûtiers – Val Thorens",
     "file": "savoie-s63.zip",
