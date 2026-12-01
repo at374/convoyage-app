@@ -1,0 +1,24 @@
+const assert = require('node:assert/strict');
+const geo = require('../geo.js');
+(async () => {
+  const france = require('../data/communes-france.json');
+  await geo.chargerCommunesFrance(async()=>({ok:true,json:async()=>france}));
+  const mission = (city,dep,cp) => ({from_city:city,from_department:dep,origin:{postal_code:cp}});
+  const italy = mission('Milano','2A','20121');
+  const germany = mission('Korntal-Münchingen','70','70825');
+  const ambiguous = mission('Ville homonyme fictive','01','11111');
+  const data = {'20121|milano':['IT'],'70825|korntal munchingen':['DE'],'11111|ville homonyme fictive':['BE','DE']};
+  const fetcher = async url => {
+    assert.match(url,/^data\/pays-europe\/[a-f0-9]{2}\.json$/);
+    return {ok:true,json:async()=>data};
+  };
+  for (const [m,pays] of [[italy,'IT'],[germany,'DE'],[ambiguous,null]]) {
+    await geo.chargerPaysEuropeMission(m,'origin',fetcher);
+    assert.equal(geo.paysMission(m,'origin'),pays,m.from_city);
+    if(pays) assert.equal(geo.departementMission(m,'origin'),null);
+  }
+  assert.equal(geo.paysMission({from_department:'DE',origin:{country:'Italie'}},'origin'),'IT');
+  assert.equal(geo.paysMission({from_department:'DE',origin_address:'Milano, Italia'},'origin'),'IT');
+  assert.equal(geo.paysMission({from_city:'Annecy',from_department:'74',origin:{country_code:'FR'}},'origin'),'FR');
+  console.log('European country resolution tests passed');
+})().catch(e=>{console.error(e);process.exitCode=1;});
