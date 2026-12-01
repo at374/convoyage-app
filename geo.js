@@ -347,9 +347,19 @@
     }
     return null;
   }
+  // Sans pays explicite ni commune française reconnue, un code postal numérique
+  // ne suffit pas à attribuer un département français (ex. 70825 en Allemagne).
+  function paysMissionIncertain(m,cote) {
+    if (!communesFranceChargees || paysMission(m,cote)) return false;
+    const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
+    const nom = m[pre+'_city'] || p.city;
+    if (!nom || !postalMission(m,cote)) return false;
+    const dep = codeDepartement(m[pre+'_department']) || departementDuCodePostal(postalMission(m,cote));
+    return !aliasCommune(nom,dep) && !trouverVille(nom,dep) && !(indexVilles.get(norm(nom)) || []).some(v=>DEPARTEMENTS[v.dep]);
+  }
   function departementMission(m, cote) {
     const pre = cote === 'origin' ? 'from' : 'to';
-    const pays = paysMission(m, cote); if (pays && pays !== 'FR') return null;
+    const pays = paysMission(m, cote); if ((pays && pays !== 'FR') || paysMissionIncertain(m,cote)) return null;
     return codeDepartement(m[pre + '_department']) || departementDuCodePostal(cpDans(m[cote + '_address']) || (m[cote] && m[cote].postal_code) || '') ||
       (trouverVille(m[pre + '_city']) || {}).dep || null;
   }
@@ -371,8 +381,12 @@
   };
   const cleAdresse = (m, cote) => { const x = adresseDe(m, cote); return x.v ? ['geo-v5', paysMission(m,cote) || '', x.a, x.cp || x.d, x.v].map(y => String(y).toLowerCase()).join('|') : ''; };
   async function chercherPoint(m, cote, fetchFn) {
+    if (paysMissionIncertain(m,cote)) {
+      try { await chargerPaysEuropeMission(m,cote,fetchFn); } catch (_) {}
+    }
     const cle = cleAdresse(m, cote); if (!cle) return null;
-    const x = adresseDe(m, cote), txt = [x.a, x.v, x.d].join(' ');
+    if (paysMissionIncertain(m,cote)) return {cle,trouve:false};
+    const x = adresseDe(m, cote);
     // V243 : pays limitrophes (Suisse, Italie, Espagne, Belgique, Allemagne, Luxembourg, Monaco, Andorre) : le service français ne les connaît pas → recherche de la commune par son nom.
     const pays = paysMission(m,cote);
     if (!pays || pays === 'FR') {
@@ -514,6 +528,7 @@
       if (v && verifierCodePostalEurope(nom, pays, postal) !== false) return {lat:v.lat, lng:v.lng, precision:'ville'};
       return null;
     }
+    if (paysMissionIncertain(m,cote)) return null;
     const dep = departementMission(m, cote);
     const v = trouverVille(m[pre + '_city'] || (p && p.city), dep); if (v) return { lat: v.lat, lng: v.lng, precision: 'ville' };
     // 29/11/2026 (Laurent, suite à Cluses/Publier absentes de la liste statique V : « on cherchera plutôt
@@ -651,7 +666,7 @@
     if (z.type === 'region') return REGIONS[z.code] || z.code;
     return z.nom + ((z.pays || z.dep) ? ' (' + (z.pays || z.dep) + ')' : '');
   }
-  const api = { chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
+  const api = { paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
