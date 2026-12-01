@@ -2536,8 +2536,18 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             // Le conteneur historique est invisible ; les cartes restent dans le hub.
             const after=rechercheBadges[label]?.isConnected?rechercheBadges[label]:pointInsertion(label);
             after.insertAdjacentElement('afterend',host);}
-          if(view.done)masquerRecherche(label);else host.hidden=false;
-          try{Hub.render(host,view);}catch(_){}
+          if(view.done&&!view.cpCachedPreview)masquerRecherche(label);else host.hidden=false;
+          if(view.cpCachedPreview){
+            host.dataset.cpCachedPreview='1';
+          }else delete host.dataset.cpCachedPreview;
+          try{
+            Hub.render(host,view);
+            if(view.cpCachedPreview){
+              const note=document.createElement('p');note.className='doux';note.setAttribute('role','status');
+              note.textContent='Résultats précédents — non revalidés'+(view.savedAt?' · '+fmtDate(new Date(view.savedAt).toISOString()):'');
+              host.prepend(note);
+            }
+          }catch(_){}
           delete pendingViews[label];
         }
         try{updateDayTabs?.();}catch(_){}
@@ -2557,6 +2567,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const missionKey=transportMissionKey,cacheKey=transportAccountKey,memoryKey=transportMemoryKey;
         const stored=transportViewCache.get(memoryKey)||(cacheKey?lireLocal(cacheKey,{})[missionKey]:null);
         const refresh=!!bt.dataset.transportRefreshAt&&!panel.cpRefreshStarted;
+        // Afficher le dernier résultat connu avant même le géocodage et le recalcul.
+        for(const [label,view] of Object.entries(stored?.views||{})){
+          if(!transportDestinations[label]||!view?.done||!view.total||hubHosts[label]?.isConnected)continue;
+          pendingViews[label]={...view,savedAt:view.savedAt||stored.savedAt,cpCachedPreview:true};
+        }
+        renderPending();
         if(!onlyJonction&&!panel.cpGeoTried&&(!stored||refresh)){
           const manque=[[m,'origin'],[m,'destination'],[next,'origin']].filter(([mm,cote])=>{
             if(!mm)return false;const c=G.coordonnees(mm,cote);
@@ -2813,7 +2829,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         }
         if(!remainingTasks.length)return true;
         for(const t of remainingTasks){
-          if(hubHosts[t.label]&&!(t.label==='Jonction'&&junctionHasPrevious))hubHosts[t.label].hidden=true;
+          if(hubHosts[t.label]&&!(t.label==='Jonction'&&junctionHasPrevious)&&!hubHosts[t.label].dataset.cpCachedPreview)hubHosts[t.label].hidden=true;
           if(!t.lazy)afficherRecherche(t.label);
         }
         existingSearch?.dispose();
