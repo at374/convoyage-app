@@ -443,6 +443,8 @@ MIRROR = [
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/d6c3eae8-fab6-4ff2-adc2-32bb2d213dd7', 'bounds': [45.43,6.92,45.5,7.02]},
     {'id': 'skibus-courchevel', 'network': 'Skibus Courchevel', 'dataset': 'skibus-courchevel-hiver',
      'url': 'https://transport.data.gouv.fr/resources/84102/download', 'bounds': [45.39,6.52,45.49,6.68]},
+    {'id': 'skibus-belleville', 'network': 'Skibus Vallée des Belleville', 'dataset': 'skibus-vallee-des-belleville',
+     'url': 'https://transport.data.gouv.fr/resources/83787/download', 'bounds': [45.28,6.45,45.42,6.63]},
     {'id': 'colette-saisies', 'network': "Col’ette – Les Saisies", 'dataset': 'navette-colette-savoie-les-saisies',
      'url': 'https://transport.data.gouv.fr/resources/84203/download', 'bounds': [45.70,6.45,45.83,6.67]},
     {'id': 'meribus-tarentaise', 'network': 'Méribus',
