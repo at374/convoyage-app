@@ -2293,16 +2293,24 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           const tracked=key==='Retour'?null:missionEnCours();
           const inProgress=key!=='Retour'&&m.kind==='acceptee'&&(window.CPAgenda.etat(missionForPlanning(m),Date.now())==='en_cours'||
             (tracked&&missionTiming(tracked).key===transportMissionKey));
-          if(key==='Retour'||inProgress){
+          // Avant la livraison, le retour est une prévision depuis le lieu de livraison.
+          // GPS uniquement pour la mission acceptée pendant sa fenêtre de livraison,
+          // ou après une arrivée réellement détectée le même jour (trajet retour).
+          const now=Date.now(), currentTiming=missionTiming(m);
+          const deliveryBegin=deliveryStartFloor ?? Date.parse(deliveryDate||'');
+          const deliveryLimit=Date.parse(currentTiming.deadline||deliveryDate||'');
+          const detectedAt=Date.parse(arriveeGps(currentTiming.key)?.arrivee||'');
+          const sameDay=(a,b)=>Number.isFinite(a)&&new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris'}).format(a)===new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris'}).format(b);
+          const returnLive=key==='Retour'&&m.kind==='acceptee'&&!/^(annulee|cancelled|canceled)$/i.test(String(m.status||''))&&(
+            (Number.isFinite(deliveryBegin)&&Number.isFinite(deliveryLimit)&&now>=deliveryBegin&&now<=deliveryLimit)||
+            (Number.isFinite(detectedAt)&&now>=detectedAt&&sameDay(detectedAt,now)));
+          if(key==='Retour'&&!returnLive){
+            delete livePositions.Retour;
+            path.textContent=to+' → '+home;
+          }
+          if(returnLive||inProgress){
             refreshDirection.disabled=true;
-            livePositions[key]={};
-            for(const label of Object.keys(transportDestinations)){
-              if(label!==key&&!label.startsWith(key+'@'))continue;
-              hubHosts[label]?.remove();
-              delete pendingViews[label];
-              delete lastViews[label];
-              masquerRecherche(label);
-            }
+            // Ne supprimer les horaires précédents qu'après obtention d'un GPS valide.
             path.textContent='Recherche du GPS actuel…';
             try{
               const coords=await new Promise((resolve,reject)=>{
@@ -2320,11 +2328,20 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
                 junctionHub?.dispose();
                 junctionHub=null;
               }
+              for(const label of Object.keys(transportDestinations)){
+                if(label!==key&&!label.startsWith(key+'@'))continue;
+                hubHosts[label]?.remove();
+                delete pendingViews[label];
+                delete lastViews[label];
+                masquerRecherche(label);
+              }
               livePositions[key]={...position,earliest:new Date(Date.now()).toISOString()};
               path.textContent=position.address+' → '+{Aller:from,Jonction:nextOrigin,Retour:home}[key];
             }catch(_){
-              path.textContent='Position GPS indisponible ou imprécise. Réessaie pour actualiser ce trajet.';
-              return;
+              path.textContent=(key==='Retour'?to+' → '+home:'Trajet précédent')+' · GPS indisponible ou imprécis ; horaires précédents conservés.';
+              if(key!=='Retour')return;
+              // Sans GPS, conserver/rechercher le retour prévu depuis la livraison.
+              delete livePositions.Retour;
             }finally{refreshDirection.disabled=false;}
           }
           bt.dataset.transportRefreshAt=String(Date.now());
