@@ -72,3 +72,23 @@ jobs:
           assert.deepEqual(invalid, ['14:45']);
           console.log('ALTI22_TIMETABLE_CHECK_OK');
           JS
+      - name: Chercher les quais dans le référentiel national
+        if: always()
+        run: |
+          curl -fsSL --retry 2 --max-time 120 'https://transport.data.gouv.fr/resources/81333/download' -o /tmp/stops-national.csv
+          python - <<'PY'
+          import csv, re, unicodedata
+          from pathlib import Path
+          with Path('/tmp/stops-national.csv').open(encoding='utf-8-sig', newline='') as stream:
+              sample = stream.read(4096)
+              stream.seek(0)
+              dialect = csv.Sniffer().sniff(sample, delimiters=',;\t')
+              rows = csv.DictReader(stream, dialect=dialect)
+              print('ALTI22_COLUMNS', rows.fieldnames)
+              for row in rows:
+                  line = ' '.join(str(v) for v in row.values())
+                  line = unicodedata.normalize('NFKD', line).encode('ascii', 'ignore').decode().lower()
+                  if not re.search(r'nantailly|pemonts|saisies|\bcarrets\b', line):
+                      continue
+                  print('ALTI22_STOP', row)
+          PY
