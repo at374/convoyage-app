@@ -1371,6 +1371,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['plagne_montalbert','La Plagne · Aime Gare – Montalbert','plagne-montalbert.zip',[45.515,6.619,45.562,6.658]],
  ['sainte_foy_villaroger','Haute-Tarentaise · Sainte-Foy – Villaroger','sainte-foy-villaroger.zip',[45.578,6.859,45.600,6.889]],
  ['sainte_foy_village','Sainte-Foy · Navette Village','sainte-foy-village.zip',[45.568,6.879,45.606,6.899]],
+ ['savoie_s61','Cars Région Savoie · S61 Moûtiers – Doucy','savoie-s61.zip',[45.480,6.449,45.510,6.537]],
  ['savoie_s62','Cars Région Savoie · S62 Moûtiers – Valmorel','savoie-s62.zip',[45.453,6.436,45.508,6.537]],
  ['savoie_s82_s83','Cars Région Savoie · S82/S83','savoie-s82-s83.zip',[45.45,6.765,45.630,6.973]],
  ['savoie_s80','Cars Région Savoie · S80 Bourg-Saint-Maurice – La Rosière','savoie-s80.zip',[45.605,6.765,45.635,6.870]],
