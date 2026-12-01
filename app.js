@@ -1325,6 +1325,17 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
   // V79 : Agenda complet — états (à venir, en cours, passée, annulée ?, terminée), conflits horaires, modifications.
   const ETATS = { en_cours: ['en cours', 'ok'], annulee: ['annulée', 'ko'], terminee: ['terminée', ''], passee: ['passée', ''], date_inconnue: ['date à préciser', 'nv'] };
+  // Une annulation tardive est une prestation prévue, pas un encaissement confirmé.
+  function mentionAnnulation(m) {
+    if (m.status !== 'annulee') return '';
+    if (m.annulee_par_moi) return 'Annulée par toi — pénalité éventuelle';
+    const annulation = (m.modifications || []).filter(z => z.champ === 'statut' && z.a === 'annulee').map(z => Date.parse(z.le || '')).filter(Number.isFinite).sort((a,b)=>b-a)[0];
+    const depart = Date.parse(m.pickup_start || '');
+    const montant = Number(m.fee);
+    const tardive = Number.isFinite(annulation) && Number.isFinite(depart) && annulation >= depart;
+    return 'Annulée par la plateforme' + (m.client ? ' · ' + m.client : '') +
+      (tardive && m.fee != null && Number.isFinite(montant) && montant > 0 ? ' — prestation prévue à 100 % : ' + euros(montant) + ' (à confirmer sur facture)' : '');
+  }
   function vueAgenda() {
     const agendaMissions = planningMissions();
     const A = window.CPAgenda.analyser(agendaMissions, etat.reglages);
@@ -1345,7 +1356,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const nb = (x.etat === 'a_venir' || x.etat === 'en_cours') ? resume[x.cle] : 0;
       const e = x.etat === 'annulee' && m.annulee_par_moi ? ['annulée par toi', 'ko'] : ETATS[x.etat];
       const modifs = (m.modifications || []).filter(z => z.champ !== 'statut').slice(-2);
-      const extra = (e ? `<div><span class="etiq ${e[1]}">${esc(e[0])}</span></div>` : '') +
+      const extra = (e ? `<div><span class="etiq ${e[1]}">${esc(x.etat === 'annulee' ? mentionAnnulation(m) : e[0])}</span></div>` : '') +
         modifs.map(z => `<div class="modifLigne">✏️ ${esc(window.CPAgenda.libelleModification(z))}</div>`).join('') +
         (nb ? `<div class="retoursBadge">🔁 ${nb} retour${nb > 1 ? 's' : ''} possible${nb > 1 ? 's' : ''} après cette mission</div>` : '');
       html += carteMission(m, i, extra, agendaDateBlocks(m,x.fin)).replace('class="mission', `class="mission etat-${x.etat}${''}`);
@@ -1775,7 +1786,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const manu = m.status === 'terminee' ? '' : ovA ? `<p><span class="etiq ko">Annulée par toi</span> Pénalité possible de la plateforme : montant à confirmer par toi si elle est retenue.<br><input id="inPenAnn" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Montant (€)" value="${ovA.pen != null ? esc(String(ovA.pen)) : ''}" style="width:120px"> <button id="btnPenAnn" class="second" type="button">Enregistrer</button> <button id="btnAnnRetire" class="second" type="button">Annuler l’annulation</button></p>` : (m.status === 'annulee' ? '' : '<p><button id="btnAnnMoi" class="second" type="button">❌ J’ai annulé cette mission</button></p>');
     if (!mods.length && !e && !manu) return '';
     return `<div class="carte" id="historique"><h2>📋 Suivi de la mission</h2>${manu}
-      ${e ? `<p><span class="etiq ${e[1]}">${esc(e[0])}</span>${x.etat === 'annulee' ? ' Elle n’apparaît plus dans tes missions acceptées sur ' + esc(PLATS[m.platform] || m.platform) + '. Vérifie sur le site avant de t’organiser autrement.' : ''}</p>` : ''}
+      ${e ? `<p><span class="etiq ${e[1]}">${esc(x.etat === 'annulee' ? mentionAnnulation(m) : e[0])}</span>${x.etat === 'annulee' ? ' Cette mission reste dans l’historique ; elle ne bloque plus le planning.' : ''}</p>` : ''}
       ${mods.length ? '<p class="doux">Modifications relevées :</p>' + (l => l(mods.slice(0, 5)) + (mods.length > 5 ? `<details><summary class="doux">Voir les ${mods.length - 5} autres</summary>${l(mods.slice(5))}</details>` : ''))(zs => zs.map(z => `<div class="modifLigne">✏️ ${esc(window.CPAgenda.libelleModification(z))}${z.le ? ' <span class="doux">(' + esc(fmtDate(z.le)) + ')</span>' : ''}</div>`).join('')) + (toutes.length > mods.length ? `<p class="doux">${toutes.length - mods.length} répétition(s) du même changement masquée(s).</p>` : '') : ''}</div>`;
   }
   // V95 : mission acceptée déjà livrée (fin passée) → plus de retours proposés.
