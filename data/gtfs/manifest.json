@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s30": {
+    "network": "Cars Région Savoie · S30 Saint-Avre-la-Chambre – Saint-François-Longchamp",
+    "file": "savoie-s30.zip",
+    "bounds": [
+      45.332,
+      6.281,
+      45.434,
+      6.375
+    ],
+    "bytes": 7085,
+    "sha256": "b7ce007566b9ca2fd8630a4ca789c46c75e4943f5d59bd5d575969a35e1fb1fd",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 31,
+    "routes": 1,
+    "stops": 35
+  },
   "savoie-s31": {
     "network": "Cars Région Savoie · S31 Saint-Jean-de-Maurienne – La Toussuire",
     "file": "savoie-s31.zip",
