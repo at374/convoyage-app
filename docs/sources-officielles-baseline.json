@@ -1,6 +1,10 @@
 {
   "description": "Baseline des sources officielles data.gouv.fr suivies pour Convoyage Ultra. Un job planifie compare les dates last_modified actuelles a celles-ci ; toute difference signale une mise a jour a analyser.",
   "derniere_verification": "2026-11-09",
+  "derniere_tentative_echouee": {
+    "date": "2026-12-01",
+    "raison": "Echec reseau constant (curl: (35) Recv failure: Connection reset by peer, apres tunnel CONNECT etabli) sur data.gouv.fr ET static.data.gouv.fr, racine et chemins API, sur ~10 tentatives espacees sur plus de 5 minutes. api.github.com repondait normalement pendant la meme fenetre (HTTP 200) : le blocage est specifique a data.gouv.fr ce jour-la, pas une panne generale du proxy de sortie. Aucune comparaison last_modified n'a pu etre faite -- les valeurs ci-dessous restent celles du 9 novembre 2026, ni confirmees ni infirmees. Voir docs/TRANSMISSION-CLAUDE-PEAGES-2026.md, section du 1er decembre 2026."
+  },
   "sources": [
     {
       "nom": "Gares de peage du reseau routier national concede (MTE)",
