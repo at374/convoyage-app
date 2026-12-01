@@ -9,7 +9,8 @@ from zipfile import ZipFile
 
 write_table = run_path(str(Path(__file__).with_name('build-plagne-altitude.py')))['write_table']
 ROUTE_ID = 'ARLYSERE:Line:58:LOC'
-REFERENCE_DAY = '20261220'
+# The Saturday columns publish the same four schedules as winter Sundays.
+REFERENCE_DAY = '20261219'
 EXPECTED = {('10:45:00', '11:23:00'), ('18:35:00', '19:13:00'),
             ('08:30:00', '09:15:00'), ('17:20:00', '18:00:00')}
 
@@ -19,7 +20,7 @@ def build(source, destination):
             with archive.open(name + '.txt') as table:
                 return list(csv.DictReader(TextIOWrapper(table, encoding='utf-8-sig')))
         services = {row['service_id'] for row in read('calendar')
-                    if row['start_date'] <= REFERENCE_DAY <= row['end_date'] and row['sunday'] == '1'}
+                    if row['start_date'] <= REFERENCE_DAY <= row['end_date'] and row['saturday'] == '1'}
         for row in read('calendar_dates'):
             if row['date'] == REFERENCE_DAY:
                 if row['exception_type'] == '1':
