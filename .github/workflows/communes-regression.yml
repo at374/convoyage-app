@@ -2,6 +2,10 @@ name: Communes regression
 on:
   pull_request:
     paths:
+      - 'geo.js'
+      - 'app.js'
+      - 'data/communes-aliases.json'
+      - 'scripts/test-communes-geo.cjs'
       - 'scripts/build_communes_aliases.py'
       - 'scripts/test_communes_aliases.py'
       - '.github/workflows/communes-regression.yml'
@@ -18,3 +22,4 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s scripts -p test_communes_aliases.py -v
       - run: node --check geo.js && node --check app.js
+      - run: node scripts/test-communes-geo.cjs
