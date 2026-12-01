@@ -202,7 +202,7 @@ test('le bouton Train raté relance uniquement la jonction sans réinitialiser l
  assert.match(click,/startTransportHub\(true\)/);
  assert.doesNotMatch(click,/reopenTransport\(/);
  assert.match(app,/tasks\.splice\(0,tasks\.length,junction\)/);
- assert.match(app,/const resetLabels=onlyJonction\?\['Jonction'\]/);
+ assert.match(app,/const resetLabels=tasks\.map\(t=>t\.label\)/);
  assert.match(app,/if\(onlyJonction\)\{junctionOverride=true;junctionHub\?\.dispose\(\)/);
 });
 
@@ -210,7 +210,7 @@ test('recherche transport : progression et actualisation accessibles avant les c
  assert.match(app,/hero\.after\(refreshTransport\)/);
  assert.match(app,/b\.bar=document\.createElement\('progress'\)/);
  assert.match(app,/Temps restant/);
- assert.match(app,/if\(!view\.done\)\{afficherRecherche\(label,view\);return;\}/);
+ assert.match(app,/if\(!view\.done\)\{\s*afficherRecherche\(label,view\);/);
  assert.match(app,/performance\.now\(\)-dernierDefilement<250/);
 });
 
@@ -225,8 +225,8 @@ test('navigation entre missions : réutilisation de la recherche active et rempl
 
 test('une grille déjà en cache ne masque pas l’actualisation de la jonction en cours',()=>{
  const {runInNewContext}=require('node:vm');
- const section=app.slice(app.indexOf('        const existingSearch=onlyJonction?null:'),
-  app.indexOf('        for(const t of remainingTasks){',app.indexOf('        const existingSearch=onlyJonction?null:')));
+ const section=app.slice(app.indexOf('        const ownSearch=onlyJonction?null:'),
+  app.indexOf('        for(const t of remainingTasks){',app.indexOf('        const ownSearch=onlyJonction?null:')));
  const updates=[];
  const panel={};
  const session={};
@@ -235,13 +235,13 @@ test('une grille déjà en cache ne masque pas l’actualisation de la jonction 
   listener('Jonction',{done:false,percent:40});
   this.listener=listener;
  }};
- const context={onlyJonction:false,refresh:false,signature:'mission',memoryKey:'key',
-  transportSearches:new Map([['key',active]]),remainingTasks:[],attachedSearch:null,transportHub:null,panel,
+ const context={onlyJonction:false,refresh:false,signature:'mission',searchSignature:'mission',searchKey:'key',memoryKey:'key',
+  transportSearches:new Map([['key',active]]),remainingTasks:[],attachedSearches:new Set(),transportHub:null,panel,
   activeDay:'2026-11-26',startDayLabels:day=>assert.equal(day,'2026-11-26'),
   displayUpdate:(label,view)=>updates.push({label,view})};
  assert.equal(runInNewContext('(function(){\n'+section+'\n})()',context),true);
  assert.equal(context.transportHub,session);
- assert.equal(context.attachedSearch,active);
+ assert.equal(context.attachedSearches.has(active),true);
  active.listener('Jonction',{done:true,percent:100});
  assert.deepEqual(updates,[
   {label:'Jonction',view:{done:false,percent:40}},
@@ -257,15 +257,15 @@ test('une grille déjà en cache ne masque pas l’actualisation de la jonction 
 // fois trop ancienne (ici : vieille de plus de 3 min et toujours sans aucun résultat).
 test('une recherche abandonnée (aucun résultat reçu, trop ancienne) n’est pas réutilisée telle quelle',()=>{
  const {runInNewContext}=require('node:vm');
- const section=app.slice(app.indexOf('        const existingSearch=onlyJonction?null:'),
-  app.indexOf('        for(const t of remainingTasks){',app.indexOf('        const existingSearch=onlyJonction?null:')));
+ const section=app.slice(app.indexOf('        const ownSearch=onlyJonction?null:'),
+  app.indexOf('        for(const t of remainingTasks){',app.indexOf('        const ownSearch=onlyJonction?null:')));
  const panel={};
  const session={};
  let attached=false;
  const stale={signature:'mission',session,updates:new Map(),createdAt:Date.now()-4*60000,
   attach(){attached=true;}};
- const context={onlyJonction:false,refresh:false,signature:'mission',memoryKey:'key',
-  transportSearches:new Map([['key',stale]]),remainingTasks:[],attachedSearch:null,transportHub:null,panel,
+ const context={onlyJonction:false,refresh:false,signature:'mission',searchSignature:'mission',searchKey:'key',memoryKey:'key',
+  transportSearches:new Map([['key',stale]]),remainingTasks:[],attachedSearches:new Set(),transportHub:null,panel,
   activeDay:'2026-11-26',startDayLabels:()=>{assert.fail('startDayLabels ne doit pas être appelé pour une recherche abandonnée');},
   displayUpdate:()=>{}};
  // remainingTasks est vide ici (hors-sujet pour ce test) : le code retombe alors sur son propre
@@ -274,6 +274,6 @@ test('une recherche abandonnée (aucun résultat reçu, trop ancienne) n’est p
  // et transportHub restés à null).
  runInNewContext('(function(){\n'+section+'\n})()',context);
  assert.equal(attached,false);
- assert.equal(context.attachedSearch,null);
+ assert.equal(context.attachedSearches.size,0);
  assert.equal(context.transportHub,null);
 });

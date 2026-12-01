@@ -137,6 +137,11 @@ async function run(){
     // Isolated diagnostic RPC: never forward to a real backend or allow mission/account writes.
     if(request.method()==='POST'&&url.pathname==='/rest/v1/rpc/signaler_ville_non_localisee')return json(route,null);
     const readPost=request.method()==='POST'&&['/rest/v1/rpc/mon_statut','/storage/v1/object/sign/apk/version.json'].includes(url.pathname);
+    if(request.method()==='POST'&&url.pathname==='/rest/v1/reglages'){
+     const [fields]=request.postDataJSON();
+     assert.ok(Object.keys(fields).filter(key=>key!=='user_id').every(key=>key.startsWith('filtre_')));
+     return json(route,[]);
+    }
     if(request.method()!=='GET'&&!readPost)blockedWrites.push({method:request.method(),path:url.pathname});
     const backendMissions=regionalPassScenario?[{...missions[0],from_city:'Annecy',to_city:regionalFareScenario?'Albertville':'Duingt',origin_address:'12 rue Exemple 74000 Annecy',destination_address:regionalFareScenario?'14 rue Exemple 73200 Albertville':'14 rue Exemple 74410 Duingt'}]:railScenario?[{...missions[0],pickup_start:'2026-11-02T16:00:00+01:00',pickup_end:'2026-11-02T16:00:00+01:00',delivery_end:'2026-11-02T18:00:00+01:00'}]:missions;
     const backendSettings=regionalPassScenario?{...settings,domicile_ville:'Annecy',domicile_lat:45.9016985,domicile_lng:6.1201612}:railScenario?{...settings,domicile_ville:'Annecy',domicile_lat:45.902047,domicile_lng:6.121826}:settings;
@@ -201,6 +206,14 @@ async function run(){
   const buttonColour=await page.locator('#btnTransportsMission').evaluate(e=>getComputedStyle(e).backgroundColor);
   assert.equal(buttonColour,'rgb(205, 234, 255)','The existing light-blue transport button is preserved');
   assert.equal(await page.locator('#cpTransportMissionDetails').count(),0,'Mission does not open transport results before the button is pressed');
+  await page.evaluate(()=>{
+   const hub=window.CPTransportHub, createSession=hub.createSession;
+   window.__transportTestSessions=[];
+   hub.createSession=options=>{
+    window.__transportTestSessions.push(options.tasks.map(task=>task.label));
+    return createSession(options);
+   };
+  });
   await page.locator('#btnTransportsMission').click();
   await page.locator('#cpTransportMissionDetails').waitFor();
   assert.equal(await page.locator('#cpTransportSettings').evaluate(node=>node.open),false,'Settings stay collapsed after opening Transports');
@@ -231,6 +244,10 @@ async function run(){
   await page.waitForFunction(()=>[...document.querySelectorAll('.cp-transport-evidence')].some(node=>node.textContent.includes('Jonction régionale : 4 proposition')));
   await release('12');
   await page.waitForFunction(()=>document.querySelector('#cpTransportMissionDetails')?.textContent.includes('Aller régional'));
+  const initiatedScopes=await page.evaluate(()=>window.__transportTestSessions);
+  assert.ok(initiatedScopes.length>0,'The unified hub launched at least one search');
+  assert.ok(initiatedScopes.every(labels=>labels.length===1),'Automatic searches and changing the delivery plan start one section at a time');
+
   // The official provider request and late geocoding resolve asynchronously; wait for its C11 leg before snapshotting.
   await page.waitForFunction(()=>document.querySelector('#cpTransportMissionDetails')?.textContent.includes('C11'),null,{timeout:15000});
   const openGtfsAgenda=()=>page.locator('[data-gtfs-agenda] > summary').click();

@@ -635,7 +635,7 @@ function cachedRouter(router,{storage=null,key='cp_marches_v1',ttlDays=30,maxEnt
     saved[k]={t:Date.now(),d:x.durationSeconds,m:x.distanceMeters,g,s:Array.isArray(x.steps)?x.steps.slice(0,25):undefined};persist();
    }else memory.delete(k); // échec : on pourra réessayer plus tard
    return x;
-  });
+  }).catch(error=>{memory.delete(k);throw error;});
   memory.set(k,r);return r;
  }
  return {route,stats:()=>({hits,misses,stored:Object.keys(saved).length,...(router.stats?router.stats():{})}),dispose:()=>router.dispose?.()};
@@ -2736,8 +2736,12 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
  function view(label,includeFinalAlternatives=false){const s=state[label];
   const percent=s.total?Math.min(100,Math.round((s.total-s.pending)/s.total*100)):(s.pending===0?100:0);
   const remainingMs=s.pending&&Array.isArray(s.deadlines)&&s.deadlines.length?Math.max(0,Math.max(...s.deadlines)-Date.now()):0;
-  const tooEarly=s.items.filter(j=>!j.computing&&(j.reasons.includes('départ avant la fin de la mission précédente')||j.reasons.includes('départ avant la relance')||j.reasons.includes('trajet hors plage de jour ou date de mission')||j.reasons.some(r=>r.startsWith('arrivée trop tôt pour le créneau choisi')||!s.task.afterMissedTransport&&r.startsWith('marche trop longue'))));
-  const ranked=rank(s.items.filter(j=>!tooEarly.includes(j)),s.task,!!s.task.afterMissedTransport);
+  const tooEarly=[],eligible=[];
+  for(const j of s.items){
+   const excluded=!j.computing&&(j.reasons.includes('départ avant la fin de la mission précédente')||j.reasons.includes('départ avant la relance')||j.reasons.includes('trajet hors plage de jour ou date de mission')||j.reasons.some(r=>r.startsWith('arrivée trop tôt pour le créneau choisi')||!s.task.afterMissedTransport&&r.startsWith('marche trop longue')));
+   (excluded?tooEarly:eligible).push(j);
+  }
+  const ranked=rank(eligible,s.task,!!s.task.afterMissedTransport);
   // 28/11/2026 (demande Laurent : « il faudrait qu'il refasse une recherche spécifique » pour les boutons
   // avant/après, quand le créneau souhaité ne contient aucun trajet « normal ») : ces trajets existent déjà
   // dans s.items (déjà interrogés auprès des moteurs), seulement écartés par rank() pour une marche trop
@@ -2945,15 +2949,17 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    const request=new AbortController();
    const abort=()=>request.abort();
    requests.add(request);
-   let requestTimer;
+   let requestTimer,onAbort;
    // 23/11/2026 (Laurent : « cherche encore, optimise ») : pour distinguer enfin téléchargement/calcul lents
    // d'un simple appel réellement bloqué, le temps RÉEL de chaque moteur (succès ou échec) est désormais mesuré
    // et affiché dans « Détail par moteur » — plus besoin de deviner où va le temps à la prochaine remontée.
    const startedAt=Date.now();
    const bounded=new Promise((resolve,reject)=>{
+    onAbort=()=>reject(new Error('recherche annulée'));
+    request.signal.addEventListener('abort',onAbort,{once:true});
     requestTimer=setTimeout(()=>{reject(new Error('délai fournisseur dépassé ('+Math.round(limitMs/1000)+' s)'));abort();},limitMs);
     Promise.resolve().then(()=>p.run(variant,request.signal)).then(resolve,reject);
-   }).finally(()=>{clearTimeout(requestTimer);requests.delete(request);});
+   }).finally(()=>{clearTimeout(requestTimer);request.signal.removeEventListener('abort',onAbort);requests.delete(request);});
    let activeDeadline=deadline;
    bounded.then(js=>{
     const idx=state[label].deadlines.indexOf(activeDeadline);
@@ -2996,7 +3002,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   launch(task);
  }
  return {start:label=>{const f=lazy[label];if(f){delete lazy[label];if(!disposed)f();}},ingest:(label,source,journeys)=>add(label,source,journeys),view,
-  dispose:()=>{if(disposed)return;disposed=true;controller.abort();requests.forEach(request=>request.abort());providers.dispose?.();router?.dispose?.();scooterRouter?.dispose?.();},signal:controller.signal};
+  dispose:()=>{if(disposed)return;disposed=true;controller.abort();requests.forEach(request=>request.abort());Object.values(timers).forEach(clearTimeout);providers.dispose?.();router?.dispose?.();scooterRouter?.dispose?.();},signal:controller.signal};
 }
 
 /* ---------- Affichage (cartes Android) ---------- */
@@ -5107,7 +5113,7 @@ function viewFingerprint(v){
  const schedules=j=>JSON.stringify((j.legs||[]).filter(leg=>!isFoot(leg)).map(({gtfsRaw:r})=>
   r?[r.networkUrls,r.routeId,r.from,r.to,r.serviceDate]:null));
  const one=j=>j?[signature(j)||'',ms(j.departure),ms(j.arrival),j.computing?1:0,j.feasible?1:0,j.scheduled?1:0,(j.reasons||[]).length,(j.missing||[]).length,j.price&&j.price.status,(j.sources||[]).length,j.walkMeters,schedules(j),j.legs?.map(l=>directionForLeg(l,v.task)).join('|'),walkStatusLabel(j,missingWalkLabels(j,v.task))].join(','):'';
- return [v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,
+ return [v.cpCachedPreview?1:0,v.cpPartialPreview?1:0,v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,
   (v.flexCandidates||[]).map(c=>JSON.stringify([c.network,c.tripId,c.pickupWindow,c.pickupRule])).join('|'),Object.entries(v.errors||{}).map(([k,e])=>k+e).join('|'),Object.entries(v.received||{}).join('|'),ordreInverse?'desc':'asc'].join('#');
 }
 function tignes1550EveningFor(task){
@@ -5167,6 +5173,11 @@ function tignesContinuousService(task){
 }
 
 function render(host,v){
+ if(v.cpCachedPreview){
+  const stale=j=>({...j,feasible:false,scheduled:false,delayEligible:false,status:'Transport non confirmé — résultat antérieur'});
+  v={...v,picks:(v.picks||[]).map(p=>({...p,journey:stale(p.journey)})),
+   others:(v.others||[]).map(stale),alternatives:(v.alternatives||[]).map(stale),hiddenPool:(v.hiddenPool||[]).map(stale)};
+ }
  const doc=host.ownerDocument;
  // Rien de changé depuis le dernier dessin : on ne reconstruit pas la liste (évite saccades et perte de position au défilement).
  {const fp=viewFingerprint(v);if(host.__cpFp===fp&&host.childNodes.length)return;host.__cpFp=fp;}

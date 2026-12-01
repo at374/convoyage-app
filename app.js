@@ -99,7 +99,7 @@
     if (!/Android/i.test(ua) || !/^(DriiveMe|PopValet|Otoqi)$/.test(plat)) return null;
     return 'intent://ouvrir/' + plat.toLowerCase() + '#Intent;scheme=convoyagetel;package=fr.convoyagepro.tel;S.browser_fallback_url=' + encodeURIComponent(site) + ';end';
   }
-  const VERSION_APP = 'V278 (2.0.128)';
+  const VERSION_APP = 'V279 (2.0.129)';
 
   // V278 : style commun des étapes de trajet (bande colorée selon la ligne, gris pour marche/attente) — mise en forme seule, texte inchangé.
   window.CPEtapeStyle = (el, nom) => { try { const n = String(nom || 'Transport'); const marche = /marche|attente|correspondance/i.test(n); let h = 7; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 997; el.classList.add('etapeC'); if (marche) el.classList.add('marche'); else el.style.setProperty('--lh', String((h * 137) % 360)); } catch (_) {} };
@@ -342,7 +342,14 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     s.onchange = () => { appliquerPrefsNotif({ on: a.checked, son: s.checked }); toast(s.checked ? 'Son et vibration activés' : 'Notifications sans son ni vibration'); };
   }
   // V229 : GROSSE ALERTE quand une nouvelle mission te ramène vers ton domicile pendant une mission commencée (règles de l'onglet Retours).
-  const missionEnCours = () => { const now = Date.now(); return etat.missions.find(m => { if (m.kind !== 'acceptee') return false; const p = Date.parse(m.pickup_start || ''), f = Date.parse(m.delivery_end || m.delivery_start || ''); return Number.isFinite(p) && Number.isFinite(f) && p <= now && now <= f + 3600000; }) || null; };
+  const missionEnCours = () => {
+    const suivi=lireLocal(SUIVI_CONVOYAGE_KEY,{});
+    return etat.missions.find(m=>{
+      if(m.kind!=='acceptee'||['annulee','terminee','cancelled','canceled','completed'].includes(m.status))return false;
+      const key=missionTiming(m).key;
+      return suivi[key]?.status==='en_route'&&!arriveeGps(key);
+    })||null;
+  };
   const retourVus = new Set(lireLocal('cp_retour_vus', []));   // V233 : mémorisé, pour ne jamais perdre ni répéter une alerte de retour
   const memoRetourVus = () => ecrireLocal('cp_retour_vus', [...retourVus].slice(-200));
   function alerteRetour(nouvelles) {
@@ -2127,6 +2134,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           const updatedButton = $('btnTransportsMission');
           if (!updatedButton) throw new Error('Bouton transports indisponible');
           updatedButton.dataset.transportRefreshAt = String(Date.now());
+          updatedButton.dataset.transportRefreshLabel=next?'Jonction':'Retour';
           updatedButton.click();
           const feedback = $('cpTransportMissionDetails')?.querySelector('[data-planning-feedback]');
           if (feedback) feedback.scrollIntoView({behavior:'smooth',block:'center'});
@@ -2147,7 +2155,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             if (etat.onglet === 'agenda') vueAgenda();
             detail(timing.original, depuis);
             const b = $('btnTransportsMission');
-            if (b) { b.dataset.transportRefreshAt = String(Date.now()); b.click(); }
+            if (b) { b.dataset.transportRefreshAt = String(Date.now()); b.dataset.transportRefreshLabel=next?'Jonction':'Retour'; b.click(); }
           } catch (_) {}
           return true;
         };
@@ -2242,6 +2250,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       // Détecter une correspondance réellement dépassée sur l'aller et repartir d'une position GPS fraîche.
       // La position n'est gardée qu'en mémoire pendant cette fiche, sans suivi continu ni écriture dans l'agenda.
       let liveRerouteAttempted=false,liveRerouteRunning=false,liveReroutePosition=null,liveRerouteAt=0,liveDelayPlan=null,liveRerouteStatus=null;
+      let delayedReturnQueued=false;
       let missedConnectionTimer=null,missedConnectionCandidate=null;
       const missedLegTime=value=>{
         if(typeof value==='string'){
@@ -2283,6 +2292,19 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         }
         return null;
       };
+      // A missed connection always starts at the measured point, even offline.
+      const origineTransportManque=async(lat,lon)=>{
+        let address='GPS '+lat.toFixed(6)+', '+lon.toFixed(6),city='';
+        try{
+          const response=await fetch('https://data.geopf.fr/geocodage/reverse?limit=1&lon='+encodeURIComponent(lon)+'&lat='+encodeURIComponent(lat),{signal:AbortSignal.timeout(3500)});
+          const result=response.ok?await response.json():null;
+          const point=result?.features?.[0]?.properties;
+          if(point?.label&&['housenumber','street'].includes(point.type)){
+            address='À proximité : '+point.label;city=point.city||'';
+          }
+        }catch(_){}
+        return {lat,lon,address,city};
+      };
       const requestLiveReroute=()=>{
         if(liveRerouteRunning||liveReroutePosition||!panel.isConnected)return;
         liveRerouteRunning=true;liveRerouteAttempted=true;liveRerouteAt=Date.now();
@@ -2302,17 +2324,18 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           retry.textContent='Réessayer avec le GPS';retry.onclick=requestLiveReroute;status.appendChild(retry);
         };
         if(!navigator.geolocation){fail('Position GPS inaccessible.');return;}
-        navigator.geolocation.getCurrentPosition(position=>{
+        navigator.geolocation.getCurrentPosition(async position=>{
           const c=position?.coords,lat=Number(c?.latitude),lon=Number(c?.longitude),accuracy=Number(c?.accuracy);
           if(!Number.isFinite(lat)||!Number.isFinite(lon)||!Number.isFinite(accuracy)||accuracy>150||
              Math.abs(lat)>90||Math.abs(lon)>180||(lat===0&&lon===0)){
             fail('La position GPS reçue est trop imprécise pour recalculer.');return;
           }
-          liveReroutePosition={lat,lon,accuracy};liveRerouteRunning=false;
+          liveReroutePosition=await origineTransportManque(lat,lon);liveRerouteRunning=false;
+          if(!panel.isConnected)return;
           if(status?.isConnected)status.textContent='Position GPS précise reçue. Recherche des prochains transports…';
           const route=transportDestinations.Aller?.querySelector('.cp-transport-route');
           if(route)route.textContent='Position GPS actuelle → adresse de prise en charge';
-          startTransportHub();
+          startTransportHub(false,'Aller');
         },()=>fail('Position GPS indisponible ou autorisation refusée.'),{
           enableHighAccuracy:true,maximumAge:15000,timeout:15000
         });
@@ -2349,17 +2372,31 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         if(!Number.isFinite(pickupAt)||!Number.isFinite(duration)||duration<=0)return false;
         liveDelayPlan={pickupAt:new Date(pickupAt).toISOString(),deliveryAt:new Date(pickupAt+duration).toISOString()};
         if(liveRerouteStatus?.isConnected)liveRerouteStatus.textContent='Retard estimé : prise en charge proposée à '+fmtDate(liveDelayPlan.pickupAt)+', livraison estimée à '+fmtDate(liveDelayPlan.deliveryAt)+'. Recalcul du retour et de la mission suivante…';
-        startTransportHub();return true;
+        queueMicrotask(()=>{if(panel.isConnected&&!$('feuille').hidden)startTransportHub();});
       };
+      let missedJunctionPosition=null;
       if(next&&deliveryDate&&next.pickup_start){
         const missed=document.createElement('button');
         missed.type='button';missed.className='second';
         missed.textContent='Train raté · chercher le suivant';
-        missed.onclick=()=>{
-          missedAt=Date.now();
-          bt.dataset.transportMissedAt=String(missedAt);
-          afficherRecherche('Jonction');
-          startTransportHub(true);
+        missed.onclick=async()=>{
+          if(!navigator.geolocation){toast('Position GPS inaccessible.');return;}
+          if(missed.disabled)return;
+          missed.disabled=true;
+          try{
+            const coords=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(
+              position=>resolve(position.coords),reject,{enableHighAccuracy:true,maximumAge:15000,timeout:15000}));
+            const lat=Number(coords.latitude),lon=Number(coords.longitude),accuracy=Number(coords.accuracy);
+            if(!Number.isFinite(lat)||!Number.isFinite(lon)||!Number.isFinite(accuracy)||accuracy>150||
+               Math.abs(lat)>90||Math.abs(lon)>180||(lat===0&&lon===0))throw Error('Position GPS trop imprécise.');
+            missedJunctionPosition=await origineTransportManque(lat,lon);
+            if(!panel.isConnected||$('feuille').hidden)return;
+            missedAt=Date.now();
+            bt.dataset.transportMissedAt=String(missedAt);
+            afficherRecherche('Jonction');
+            startTransportHub(true);
+          }catch(_){toast('Position GPS indisponible ou trop imprécise. Le trajet précédent reste visible.');}
+          finally{missed.disabled=false;}
         };
         legacySources.Jonction.insertAdjacentElement('beforebegin',missed);
       }
@@ -2414,10 +2451,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       {const rank=k=>k.startsWith('Aller')?0:k.startsWith('Jonction')?1:2;
         Object.keys(transportDestinations).sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b)).forEach(k=>panel.appendChild(transportDestinations[k]));}
       const transportMissionKey=missionTiming(m).key;
+      bt.dataset.transportMissionKey=transportMissionKey;
       const transportAccountKey=transportCacheKey();
       const transportMemoryKey=transportAccountKey+'|'+transportMissionKey;
       const availableTransportDays=[...new Set(Object.values(transportDays).filter(Boolean))].sort();
-      let updateDayTabs=()=>{};const labelState={};const pendingViews={};let renderPending=()=>{};let activeDay=null;let transportHub=null,junctionHub=null,junctionOverride=false,attachedSearch=null;
+      let updateDayTabs=()=>{};const labelState={};const pendingViews={};let renderPending=()=>{};let activeDay=null;let transportHub=null,junctionHub=null,junctionOverride=false;
+      const attachedSearches=new Set();
       const lastViews={};
       const hubFor=label=>label==='Jonction'&&junctionOverride?junctionHub:transportHub;
       const startDayLabels=day=>{try{for(const [l,d] of Object.entries(transportDays))if(d===day){hubFor(l)?.start(l);}}catch(_){}};
@@ -2439,6 +2478,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           }
           startDayLabels(day);
           renderPending();
+          if(bt.cpRefreshHub)bt.cpRefreshHub();
         };
         for(const day of availableTransportDays){
           const button=document.createElement('button');
@@ -2536,8 +2576,19 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             // Le conteneur historique est invisible ; les cartes restent dans le hub.
             const after=rechercheBadges[label]?.isConnected?rechercheBadges[label]:pointInsertion(label);
             after.insertAdjacentElement('afterend',host);}
-          if(view.done)masquerRecherche(label);else host.hidden=false;
-          try{Hub.render(host,view);}catch(_){}
+          if(view.done&&!view.cpCachedPreview)masquerRecherche(label);else host.hidden=false;
+          if(view.cpCachedPreview){
+            host.dataset.cpCachedPreview='1';
+          }else delete host.dataset.cpCachedPreview;
+          try{
+            Hub.render(host,view);
+            if(view.cpCachedPreview||view.cpPartialPreview){
+              host.querySelector('.cp-transport-preview-note')?.remove();
+              const note=document.createElement('p');note.className='doux cp-transport-preview-note';note.setAttribute('role','status');
+              note.textContent=view.cpPartialPreview?'Résultats provisoires — recherche en cours':'Résultats précédents — non revalidés'+(view.savedAt?' · '+fmtDate(new Date(view.savedAt).toISOString()):'');
+              host.prepend(note);
+            }
+          }catch(_){}
           delete pendingViews[label];
         }
         try{updateDayTabs?.();}catch(_){}
@@ -2557,8 +2608,23 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const missionKey=transportMissionKey,cacheKey=transportAccountKey,memoryKey=transportMemoryKey;
         const stored=transportViewCache.get(memoryKey)||(cacheKey?lireLocal(cacheKey,{})[missionKey]:null);
         const refresh=!!bt.dataset.transportRefreshAt&&!panel.cpRefreshStarted;
-        if(!onlyJonction&&!panel.cpGeoTried&&(!stored||refresh)){
-          const manque=[[m,'origin'],[m,'destination'],[next,'origin']].filter(([mm,cote])=>{
+        const refreshLabel=refresh?(bt.dataset.transportRefreshLabel||null):null;
+        const convoyage=lireLocal(SUIVI_CONVOYAGE_KEY,{})[missionKey];
+        const apresPriseEnCharge=m.status==='terminee'||!!arriveeGps(missionKey)||convoyage?.status==='en_route';
+        const prochainTrajet=next?'Jonction':'Retour';
+        const autoLabel=liveDelayPlan?(next?'Jonction décalée':'Retour décalé'):apresPriseEnCharge?prochainTrajet:'Aller';
+        const scope=onlyJonction?'Jonction':onlyLabel||refreshLabel||(refresh?'':autoLabel);
+        const individual=!!(onlyLabel||refreshLabel);
+        const searchKey=memoryKey+'|'+(individual?'manuel:'+scope:'automatique');
+        // Afficher le dernier résultat connu avant même le géocodage et le recalcul.
+        for(const [label,view] of Object.entries(stored?.views||{})){
+          if(!transportDestinations[label]||!view?.done||!view.total||hubHosts[label]?.isConnected)continue;
+          pendingViews[label]={...view,savedAt:view.savedAt||stored.savedAt,cpCachedPreview:true};
+        }
+        renderPending();
+        if(!onlyJonction&&!(panel.cpGeoTried ||= new Set()).has(scope)){
+          const endpoints=scope==='Aller'?[[m,'origin']]:scope.startsWith('Jonction')?[[m,'destination'],[next,'origin']]:scope.startsWith('Retour')?[[m,'destination']]:[[m,'origin'],[m,'destination'],[next,'origin']];
+          const manque=endpoints.filter(([mm,cote])=>{
             if(!mm)return false;const c=G.coordonnees(mm,cote);
             // Adresse de rue connue mais seul le centre de la commune est disponible (ex. « 25 route de la Salle, Annecy ») : chercher le vrai point.
             const rue=G.adresseDe(mm,cote).a;
@@ -2566,11 +2632,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             const centre=c&&c.precision==='gps'&&G.centreCommune&&G.centreCommune(mm,cote,Number(c.lat),Number(c.lng));
             return !c||c.precision==='departement'||(rue.length>3&&!!cle&&(!cache||cache.precision==='ville')&&(c.precision==='ville'||c.precision==='gps'||centre));});
           if(manque.length){
-            panel.cpGeoTried=true;
-            for(const [label,section] of Object.entries(transportDestinations))if(!section.hidden)afficherRecherche(label,{percent:0,remainingMs:5500});
+            panel.cpGeoTried.add(scope);
+            for(const [label,section] of Object.entries(transportDestinations))if(!section.hidden&&(!scope||label===scope||label.startsWith(scope+'@')))afficherRecherche(label,{percent:0,remainingMs:5500});
             const note=document.createElement('p');note.className='doux cp-transport-geo';note.setAttribute('role','status');
             note.textContent='📍 Recherche des coordonnées GPS des adresses…';panel.appendChild(note);
             const gpsAbort=new AbortController();
+            panel.cpGeocodeAbort=gpsAbort;
             let gpsTimer;
             const limit=new Promise(resolve=>{gpsTimer=setTimeout(()=>{gpsAbort.abort();resolve();},5500);});
             const geocoding=Promise.all(manque.map(async([mm,cote])=>{
@@ -2583,7 +2650,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
               }}catch(_){}
             }));
             Promise.race([geocoding,limit]).finally(()=>clearTimeout(gpsTimer)).then(()=>{
-              note.remove();if(panel.isConnected&&!panel.hidden)startTransportHub();
+              note.remove();if(panel.isConnected&&!panel.hidden&&!$('feuille').hidden)startTransportHub(onlyJonction,onlyLabel);
             });
             return;
           }
@@ -2614,8 +2681,10 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         // les trajets cherchés sont ceux du jour de la mission (départ dès 04:00 ce jour-là, au cas où l'on dormirait sur place).
         const nextDay=next?parisServiceDay(next.pickup_start):null,delivDay=deliveryDate?parisServiceDay(deliveryDate):null;
         const jonctionLatest=next?next.pickup_start:null;
-        const jonctionStart=plancher(nextDay&&delivDay&&nextDay>delivDay?parisIso(nextDay,4,0):deliveryDate);
-        const jonctionEarliest=missedAt&&jonctionStart?new Date(Math.max(missedAt,Date.parse(jonctionStart))).toISOString():jonctionStart;
+        const etaDeparture=convoyage?.status==='en_route'?convoyage.etaDepartureAt:null;
+        const departureAfterDelivery=iso=>etaDeparture&&(!iso||Date.parse(etaDeparture)>Date.parse(iso))?etaDeparture:iso;
+        const jonctionStart=plancher(departureAfterDelivery(nextDay&&delivDay&&nextDay>delivDay?parisIso(nextDay,4,0):deliveryDate));
+        const jonctionEarliest=missedJunctionPosition&&missedAt&&jonctionStart?new Date(Math.max(missedAt,Date.parse(jonctionStart))).toISOString():jonctionStart;
         const tasks=[];
         // Les messages sont reconstruits sans doublons lors d'une actualisation des moteurs.
         if(!onlyJonction)for(const section of Object.values(transportDestinations))section.querySelectorAll('.cp-transport-approx').forEach(n=>n.remove());
@@ -2675,22 +2744,22 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           }
         }else if(pickupDate)tasks.push({...allerBase,label:'Aller',latestArrival:pickupEndIso||pickupDate,siteCloseMinutes:closeFor(pickupEndIso||pickupDate),...(pickupEndIso?{windowKind:'arrival',windowStartMs:Date.parse(pickupDate),windowEndMs:Date.parse(pickupEndIso)-securityMarginMin*60000}:{})});
         if(next&&deliveryDate&&next.pickup_start)tasks.push({label:'Jonction',from:gp(dest),to:gp(nextOrigin2),toPrecision:nextOrigin2?.precision,fromName:to||'Livraison',toName:nextOrigin||'Mission suivante',fromAddress:deliveryAddress,toAddress:missionAddress(next,'origin'),fromCity:m.to_city||'',toCity:next.from_city||'',
-          earliestDeparture:jonctionEarliest,latestArrival:jonctionLatest,...(missedAt?{afterMissedTransport:true}:{}),siteCloseMinutes:closeFor(jonctionLatest),...(jonctionLatest!==next.pickup_start?{windowKind:'arrival',windowStartMs:Date.parse(next.pickup_start),windowEndMs:Date.parse(jonctionLatest)-securityMarginMin*60000}:{}),marginMinutes:securityMarginMin,exactTarget:exactGps(nextOrigin2),approximateFrom:!exact(dest),approximateTo:!exact(nextOrigin2),approximateEndpoint:!exact(dest)||!exact(nextOrigin2),allowShortMargin:short});
+          earliestDeparture:jonctionEarliest,latestArrival:jonctionLatest,...(missedJunctionPosition&&missedAt?{afterMissedTransport:true}:{}),siteCloseMinutes:closeFor(jonctionLatest),...(jonctionLatest!==next.pickup_start?{windowKind:'arrival',windowStartMs:Date.parse(next.pickup_start),windowEndMs:Date.parse(jonctionLatest)-securityMarginMin*60000}:{}),marginMinutes:securityMarginMin,exactTarget:exactGps(nextOrigin2),approximateFrom:!exact(dest),approximateTo:!exact(nextOrigin2),approximateEndpoint:!exact(dest)||!exact(nextOrigin2),allowShortMargin:short});
         if(deliveryDate&&multiRetour.length){
           for(const d of multiRetour){
             const first=d===dDay0,last=d===dDay1;
             const firstStart=deliveryStartFloor!==null?new Date(deliveryStartFloor+securityMarginMin*60000).toISOString():(deliveryStartIso||deliveryDate);
-            const startIso=first?plancher(firstStart):parisIso(d,8,0);
+            const startIso=first?plancher(departureAfterDelivery(firstStart)):parisIso(d,8,0);
             const endMs=last&&deliveryEndMs?deliveryEndMs:Date.parse(siteEnd(d));
             tasks.push({...retourBase,label:d===dPlan?'Retour':'Retour@'+d,siteCloseMinutes:closeFor(last?origT.delivery_end:null),earliestDeparture:first?startIso:parisIso(d,4,0),
               windowKind:'departure',windowStartMs:Date.parse(startIso),windowEndMs:endMs});
           }
-        }else if(deliveryDate)tasks.push({...retourBase,label:'Retour',siteCloseMinutes:closeFor(origT.delivery_end),earliestDeparture:plancher(deliveryStartIso||deliveryDate),...(deliveryStartIso?{windowKind:'departure',windowStartMs:Date.parse(plancher(deliveryStartIso)),windowEndMs:deliveryEndMs}:{})});
+        }else if(deliveryDate)tasks.push({...retourBase,label:'Retour',siteCloseMinutes:closeFor(origT.delivery_end),earliestDeparture:plancher(departureAfterDelivery(deliveryStartIso||deliveryDate)),...(deliveryStartIso?{windowKind:'departure',windowStartMs:Date.parse(plancher(departureAfterDelivery(deliveryStartIso))),windowEndMs:deliveryEndMs}:{})});
         if(liveReroutePosition&&Date.now()-liveRerouteAt<5*60000){
           const target=tasks.find(task=>task.label==='Aller');
           if(target){
             target.from={lat:liveReroutePosition.lat,lon:liveReroutePosition.lon};
-            target.fromName='Position GPS actuelle';target.earliestDeparture=new Date(liveRerouteAt).toISOString();
+            target.fromName='Position GPS actuelle';target.fromAddress=liveReroutePosition.address;target.fromCity=liveReroutePosition.city;target.earliestDeparture=new Date(liveRerouteAt).toISOString();
             target.plannedArrivalDeadline=pickupDate||target.latestArrival;
             target.latestArrival=parisIso(parisServiceDay(new Date(liveRerouteAt).toISOString()),23,59);
             target.afterMissedTransport=true;target.allowJustifiedDelay=true;
@@ -2727,27 +2796,33 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const allTasks=tasks.slice();
         if(onlyJonction){
           const junction=tasks.find(t=>t.label==='Jonction');
-          if(!junction)return;
+          if(!junction||!missedJunctionPosition)return;
+          const {lat,lon,address,city}=missedJunctionPosition;
+          Object.assign(junction,{from:{lat,lon},fromName:'Position GPS actuelle',fromAddress:address,fromCity:city,earliestDeparture:new Date(missedAt).toISOString(),
+            approximateFrom:false,approximateEndpoint:junction.approximateTo});
           tasks.splice(0,tasks.length,junction);
         }else if(junctionOverride){
           const index=tasks.findIndex(t=>t.label==='Jonction');
           if(index>=0)tasks.splice(index,1);
         }
-        if(onlyLabel)tasks.splice(0,tasks.length,...tasks.filter(t=>t.label===onlyLabel));
-        if(availableTransportDays.length>1&&activeDay)for(const t of tasks)t.lazy=transportDays[t.label]!==activeDay;
+        if(scope&&!onlyJonction){
+          const scoped=tasks.filter(t=>t.label===scope||t.label.startsWith(scope+'@'));
+          const selected=scoped.find(t=>transportDays[t.label]===activeDay)||scoped.find(t=>t.label===scope);
+          tasks.splice(0,tasks.length,...(selected?[selected]:[]));
+        }
+        if(!scope&&availableTransportDays.length>1&&activeDay)for(const t of tasks)t.lazy=transportDays[t.label]!==activeDay;
         const commonSignature=JSON.stringify([Hub.VERSION,lireLocal('cp_marche_max_km',3),(etat.reglages||{}).trottinette===true,lireLocal('cp_trot_vitesse_kmh',15),lireLocal('cp_trot_max_km',8),lireLocal('cp_domicile_exact',null)]);
         const taskSignatures=Object.fromEntries(allTasks.map(({lazy,...task})=>[task.label,JSON.stringify([task,commonSignature])]));
         const signature=JSON.stringify([commonSignature,allTasks.map(({lazy,...r})=>r)]);
-        if(!refresh&&(onlyJonction?junctionHub:transportHub)?.signatureKey===signature)return;
+        const searchSignature=JSON.stringify(tasks.map(t=>[t.label,taskSignatures[t.label]]));
         // 22/11/2026 (cache « visualisé une fois, instantané ensuite ») : une vue déjà calculée pour cette
         // mission existe et rien de pertinent n'a changé (même signature) — on la réaffiche directement,
         // sans recalcul ni requête réseau, au lieu de relancer une recherche complète à chaque clic.
         if(!onlyJonction)panel.cpRefreshStarted=true;
-        const refreshLabel=refresh?(bt.dataset.transportRefreshLabel||null):null;
         if(refreshLabel)delete bt.dataset.transportRefreshLabel;
         const cachedViews=!onlyJonction&&stored?.views&&(!refresh||!!refreshLabel)?Object.fromEntries(
           Object.entries(stored.views).filter(([label])=>
-            label!==refreshLabel&&(
+            label!==refreshLabel&&!(refreshLabel&&label.startsWith(refreshLabel+'@'))&&!stored.views[label]?.cpCachedPreview&&(
               stored.partSignatures?.[label]===taskSignatures[label]||
               (!stored.partSignatures&&stored.signature===signature)
             )
@@ -2756,7 +2831,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const olderJonction=lastViews.Jonction||stored?.views?.Jonction||stored?.olderJonction;
         const recalculatedJonction=tasks.find(t=>t.label==='Jonction'&&!cachedViews.Jonction);
         const previousArrival=recalculatedJonction?Hub.previousArrivalJourneys(recalculatedJonction,olderJonction):[];
-        const resetLabels=onlyJonction?['Jonction']:(onlyLabel?[onlyLabel]:Object.keys(transportDestinations).filter(label=>label!=='Jonction'||!junctionOverride));
+        const resetLabels=tasks.map(t=>t.label);
         for(const label of resetLabels){delete labelState[label];delete pendingViews[label];}
         for(const [label,view] of Object.entries(cachedViews)){
           masquerRecherche(label);
@@ -2770,18 +2845,34 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const remainingTasks=tasks.filter(t=>!cachedViews[t.label]);
         if(onlyJonction){junctionOverride=true;junctionHub?.dispose();junctionHub=null;}
         else{
-          if(attachedSearch)attachedSearch.detach(panel);
-          transportHub=null;
+          if(!individual)transportHub=null;
         }
         const displayUpdate=(label,view)=>{
           if(!panel.isConnected||$('feuille').hidden||!transportDestinations[label]||(!onlyJonction&&junctionOverride&&label==='Jonction'))return;
           maybeStartLiveReroute(label,view);
           labelState[label]={done:view.done,total:view.total||view.previousArrival?.length||0};
-          if(!view.done){afficherRecherche(label,view);return;}
+          if(!view.done){
+            afficherRecherche(label,view);
+            if(view.total>0){
+              pendingViews[label]={...view,cpPartialPreview:true};
+              if(!panel.__cpPartialTimer){
+                const flushPartial=()=>{
+                  panel.__cpPartialTimer=null;
+                  if(!panel.isConnected||$('feuille').hidden)return;
+                  if(performance.now()-dernierDefilement<250)panel.__cpPartialTimer=setTimeout(flushPartial,250);
+                  else renderPending();
+                };
+                panel.__cpPartialTimer=setTimeout(flushPartial,350);
+              }
+            }
+            return;
+          }
           const badge=rechercheBadges[label];
           if(badge?.isConnected){badge.percent=badge.bar.value=100;mettreAJourProgression(badge);}
           if(view.total>0)lastViews[label]=view;
-          pendingViews[label]=view;
+          const previous=lastViews[label]||stored?.views?.[label];
+          pendingViews[label]=view.total>0||!previous?.total?view:{...previous,cpCachedPreview:true,savedAt:previous.savedAt||stored?.savedAt};
+          if(!view.total&&previous?.total)masquerRecherche(label);
           const flush=()=>{
             if(!panel.isConnected||$('feuille').hidden)return;
             if(performance.now()-dernierDefilement<250){panel.__cpDefer=setTimeout(flush,300);return;}
@@ -2790,7 +2881,9 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           clearTimeout(panel.__cpDefer);
           panel.__cpDefer=setTimeout(flush,performance.now()-dernierDefilement<250?300:0);
         };
-        const existingSearch=onlyJonction?null:transportSearches.get(memoryKey);
+        const ownSearch=onlyJonction?null:transportSearches.get(searchKey);
+        const existingSearch=ownSearch||(!onlyJonction&&!refresh&&[...transportSearches.entries()].find(([key,search])=>
+          key.startsWith(memoryKey+'|')&&search.signature===searchSignature)?.[1]);
         // 30/11/2026 (Laurent : « rien ne s'affiche », fiche figée tant que la page n'est pas rechargée) :
         // une recherche abandonnée en plein calcul (ex. le rafraîchissement automatique au suivi GPS qui
         // reconstruit toute la fiche et reclique sur le bouton pendant qu'une recherche tournait encore,
@@ -2803,22 +2896,34 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         // (updates non vide) ou qu'elle est encore raisonnablement récente (moins de 3 min, le budget le plus
         // long d'un moteur national/correspondances étant de 150 s) ; sinon on la considère abandonnée et on
         // relance une recherche neuve (existingSearch?.dispose() juste en dessous s'en charge).
-        const existingSearchUsable=existingSearch&&(existingSearch.updates.size>0||Date.now()-existingSearch.createdAt<180000);
-        if(existingSearchUsable&&!refresh&&existingSearch.signature===signature){
-          attachedSearch=existingSearch;
+        const existingSearchUsable=existingSearch&&(
+          (existingSearch.pending?.size===0&&existingSearch.updates.size>0&&Array.from(existingSearch.updates.values()).every(u=>u.view.done))
+          || Date.now()-existingSearch.createdAt<180000
+        );
+        if(existingSearchUsable&&!refresh&&existingSearch.signature===searchSignature){
+          attachedSearches.add(existingSearch);
           transportHub=existingSearch.session;
           existingSearch.attach(panel,displayUpdate);
           startDayLabels(activeDay);
           return true;
         }
-        if(!remainingTasks.length)return true;
+        if(!remainingTasks.length){if(ownSearch&&ownSearch.signature!==searchSignature)ownSearch.dispose();return true;}
         for(const t of remainingTasks){
-          if(hubHosts[t.label]&&!(t.label==='Jonction'&&junctionHasPrevious))hubHosts[t.label].hidden=true;
+          if(hubHosts[t.label]&&!(t.label==='Jonction'&&junctionHasPrevious)&&!hubHosts[t.label].dataset.cpCachedPreview){
+            const previous=lastViews[t.label]||stored?.views?.[t.label];
+            if(previous?.total)pendingViews[t.label]={...previous,savedAt:previous.savedAt||stored?.savedAt,cpCachedPreview:true};
+            else hubHosts[t.label].hidden=true;
+          }
           if(!t.lazy)afficherRecherche(t.label);
         }
-        existingSearch?.dispose();
+        renderPending();
+        ownSearch?.dispose();
+        if(individual&&refresh){
+          const automatic=transportSearches.get(memoryKey+'|automatique');
+          if(automatic?.signature===searchSignature)automatic.dispose();
+        }
         const search=onlyJonction?null:{
-          signature,views:{...cachedViews},updates:new Map(),pending:new Set(),createdAt:Date.now(),
+          signature:searchSignature,views:{},updates:new Map(),pending:new Set(),createdAt:Date.now(),
           attach(owner,listener){
             this.owner=owner;this.listener=listener;
             for(const [label,{view,updatedAt}] of this.updates){
@@ -2831,14 +2936,15 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             if(!this.pending.size)this.dispose();
           },
           dispose(){
-            if(transportSearches.get(memoryKey)===this)transportSearches.delete(memoryKey);
+            if(transportSearches.get(searchKey)===this)transportSearches.delete(searchKey);
+            attachedSearches.delete(this);
             this.session?.dispose();
           }
         };
         if(search){
           search.attach(panel,displayUpdate);
-          attachedSearch=search;
-          transportSearches.set(memoryKey,search);
+          attachedSearches.add(search);
+          transportSearches.set(searchKey,search);
         }
         let router=null;
         try{router=Hub.cachedRouter(window.CPTransportWalking?.createRouter({fetcher:regionalFetch,maxRequests:150,intervalMs:1100}),{storage:window.CPAccount?.storage});}catch(_){}
@@ -2873,21 +2979,30 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             allowOTP:typeof window.CP_OTP_ENDPOINT==='string'&&!!window.CPOTPClient?.buildQuery,
             otpEndpoint:window.CP_OTP_ENDPOINT,otpQuery:window.CPOTPClient?.buildQuery,otpTimeoutMs:30000}),
           onUpdate:(label,view)=>{
-            if(search&&transportSearches.get(memoryKey)!==search)return;
+            if(search&&transportSearches.get(searchKey)!==search)return;
             view={...view,flexCandidates:flexFor(label)};
             if(label==='Jonction'&&previousArrival.length)view.previousArrival=Hub.previousOnly(previousArrival,view);
             maybeStartLiveReroute(label,view);
-            if(maybeShiftMissionAfterLatePickup(label,view))return;
+            maybeShiftMissionAfterLatePickup(label,view);
+            if(view.done&&scope==='Jonction décalée'&&!individual&&!refresh&&!delayedReturnQueued&&transportDestinations['Retour décalé']){
+              delayedReturnQueued=true;
+              queueMicrotask(()=>{if(panel.isConnected&&!$('feuille').hidden)startTransportHub(false,'Retour décalé');});
+            }
             if(!search){displayUpdate(label,view);return;}
             search.updates.set(label,{view,updatedAt:Date.now()});
             if(view.done){
               search.pending.delete(label);
               const savedAt=Date.now();
-              search.views[label]={...view,savedAt};
+              const previous=(transportViewCache.get(memoryKey)||stored)?.views?.[label];
+              if(view.total>0||!previous?.total)search.views[label]={...view,savedAt};
+              else {
+                search.views[label]={...previous,cpCachedPreview:true};
+              }
               // Conserver les autres jours jusqu'à ce que leurs nouveaux résultats soient prêts.
-              const retained=stored?.views||{};
+              const latest=transportViewCache.get(memoryKey)||stored;
+              const retained=latest?.views||{};
               const views={...retained,...search.views};
-              const entry={signature,partSignatures:taskSignatures,views,savedAt,...(olderJonction&&!views.Jonction?{olderJonction}:{})};
+              const entry={signature,partSignatures:{...latest?.partSignatures,...Object.fromEntries(Object.keys(search.views).filter(k=>!search.views[k].cpCachedPreview).map(k=>[k,taskSignatures[k]]))},views,savedAt,...(olderJonction&&!views.Jonction?{olderJonction}:{})};
               transportViewCache.set(memoryKey,entry);
               clearTimeout(transportSaveTimers.get(memoryKey));
               const persist=()=>{
@@ -2903,20 +3018,23 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             search.listener?.(label,view);
             if(!search.owner&&!search.pending.size)search.dispose();
           }});
-        session.signatureKey=signature;
+        session.signatureKey=searchSignature;
         if(onlyJonction)junctionHub=session;
         else{search.session=transportHub=session;startDayLabels(activeDay);}
+        return true;
       };
       const hubObserver=typeof MutationObserver==='function'?new MutationObserver(()=>{
         if(!panel.isConnected||panel.hidden||$('feuille').hidden){
-          attachedSearch?.detach(panel);junctionHub?.dispose();
-          clearInterval(progressTimer);clearTimeout(panel.__cpDefer);
+          for(const search of attachedSearches)search.detach(panel);
+          attachedSearches.clear();junctionHub?.dispose();panel.cpGeocodeAbort?.abort();
+          clearTimeout(missedConnectionTimer);
+          clearInterval(progressTimer);clearTimeout(panel.__cpDefer);clearTimeout(panel.__cpPartialTimer);
           transportHub=null;junctionHub=null;hubObserver.disconnect();
         }
       }):null;
       hubObserver?.observe($('feuille'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
       bt.cpRefreshHub=startTransportHub;
-      const reuseTransportSearch=startTransportHub();
+      startTransportHub();
       // Les recherches secondaires sont chargées à la demande quand les résultats sont déjà disponibles.
       function initializeTransportSources(){
       // Réveil du serveur OTP2 (démarrage à froid) dès l'ouverture des transports : une requête légère, au plus une fois toutes les 5 min.
@@ -3923,7 +4041,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         estimate.appendChild(y51JourRes);
       }
       }
-      if(reuseTransportSearch){
+      {
         const loadSources=event=>{
           if(!event.currentTarget.open)return;
           for(const details of sourceDetails)details.removeEventListener('toggle',loadSources);
@@ -3931,7 +4049,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         };
         const sourceDetails=[sourcePanel,...Object.values(legacySources)];
         for(const details of sourceDetails)details.addEventListener('toggle',loadSources);
-      }else initializeTransportSources();
+      }
       bt.setAttribute('aria-controls', panel.id);
       bt.setAttribute('aria-expanded', 'true');
       panel.setAttribute('role', 'region');
@@ -3968,19 +4086,14 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         if (transportDetailButton.dataset.cpPrefetchStarted === 'true') {
           clearInterval(timer); transportPrefetchTimers.delete(prefetchKey); return;
         }
-        const arrivalKnown = arriveeGps(missionTiming(m).key);
-        if (!arrivalKnown) {
-          let finish = null;
-          try { finish = RT.fin(missionForPlanning(m)); } catch (_) {}
-          if (!finish || !Number.isFinite(finish.t)) return;
-          const remaining = finish.t - Date.now();
-          if (remaining > 15 * 60000 || remaining < 0) return;
-        }
+        const key=missionTiming(m).key;
+        if(!arriveeGps(key)&&!lireLocal(SUIVI_CONVOYAGE_KEY,{})[key]?.approcheDeclencheeAt)return;
         transportDetailButton.dataset.cpPrefetchStarted = 'true';
         clearInterval(timer); transportPrefetchTimers.delete(prefetchKey);
         // Le clic réutilise exactement les moteurs, filtres, signatures et caches de la fiche.
         try {
-          if (!$('cpTransportMissionDetails')) transportDetailButton.click();
+          if ($('cpTransportMissionDetails')) return;
+          transportDetailButton.click();
           const prefetchPanel = $('cpTransportMissionDetails');
           if (prefetchPanel && prefetchPanel.isConnected) {
             prefetchPanel.dataset.cpPrefetched = 'true';
@@ -4000,6 +4113,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       if (openPanel && !openPanel.hidden) {
         transportDetailButton.cpRefreshGTFS?.();
         transportDetailButton.cpRefreshRegional?.();
+        transportDetailButton.cpRefreshHub?.();
       }
     });
   }
@@ -4045,6 +4159,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   document.addEventListener('cp-livraison-approche', ev => {
     const key = ev.detail?.key;
     if (!key) return;
+    const button=$('btnTransportsMission');
+    if(!$('feuille').hidden&&button?.dataset.transportMissionKey===key&&button.cpRefreshHub){
+      button.cpRefreshHub();
+      return;
+    }
     prefetchLivraisonEnAttente.set(key, Date.now());
     if ($('feuille').hidden) viderPrefetchLivraison();
     else if (!prefetchLivraisonTimer) prefetchLivraisonTimer = setInterval(viderPrefetchLivraison, 30000);
@@ -4088,19 +4207,29 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     } catch (e) { toast(String(e.message || e)); }
     etatNotifications();
   }
-  function memoriser() { ecrireLocal('cp_preferences', { filtre: etat.filtre, recherche: etat.recherche, tri: etat.tri, zones: etat.zones, cote: etat.cote, rayon: etat.rayon, plan: etat.plan, plus: etat.plus, posMax: etat.posMax }); syncFiltresAlertes(); }
+  function memoriser() { const avant=lireLocal('cp_preferences',{})||{}; ecrireLocal('cp_preferences', { filtre: etat.filtre, recherche: etat.recherche, tri: etat.tri, zones: etat.zones, cote: etat.cote, rayon: etat.rayon, plan: etat.plan, plus: etat.plus, posMax: etat.posMax }); if(JSON.stringify([avant.zones||[],avant.rayon||0,avant.posMax||0,avant.plus||{}])!==JSON.stringify([etat.zones||[],etat.rayon||0,etat.posMax||0,etat.plus||{}]))syncFiltresAlertes(); }
   // 30/11/2026 (demande de Laurent) : copie des filtres Missions (lieu/rayon, position/domicile, « plus de
   // filtres ») vers Réglages, pour que le robot serveur (driiveme-sync) ne crée une alerte « nouvelle mission »
   // que pour les missions qui y correspondent, au lieu de toutes — jusqu'ici ces filtres ne vivaient que sur ce
   // téléphone. Un peu différé (1,5 s) pour ne pas enchaîner un appel réseau à chaque clic pendant un réglage.
   let syncFiltresTimer = null;
+  let syncFiltresDernier = null;
   function syncFiltresAlertes() {
     if (!api) return;
     clearTimeout(syncFiltresTimer);
     syncFiltresTimer = setTimeout(() => {
       const v = { filtre_zones: etat.zones, filtre_rayon_km: etat.rayon, filtre_pos_max_km: etat.posMax, filtre_pos_source: sourceRecherche(), filtre_plus: etat.plus || {} };
       if (etat.pos) { v.filtre_position_lat = etat.pos.lat; v.filtre_position_lng = etat.pos.lng; v.filtre_position_at = new Date(etat.pos.at).toISOString(); }
-      api.enregistrerReglages(v).catch(() => {});
+      const compte=api.session?.user_id;
+      if(etat.reglages&&Object.keys(v).every(key=>JSON.stringify(etat.reglages[key])===JSON.stringify(v[key])))return;
+      const signature=JSON.stringify(v);
+      if(syncFiltresDernier?.compte===compte&&syncFiltresDernier.signature===signature)return;
+      const precedent=syncFiltresDernier;
+      const tentative={compte,signature};
+      syncFiltresDernier=tentative;
+      api.enregistrerReglages(v).catch(() => {
+        if(syncFiltresDernier===tentative)syncFiltresDernier=precedent;
+      });
     }, 1500);
   }
 

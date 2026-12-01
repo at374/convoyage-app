@@ -32,7 +32,7 @@ test('Pont Android : service natif démarré, points et arrivées récupérés, 
 
 test('Pré-calcul des transports : seuil T-15, panneau conservé masqué et minuteur nettoyé', () => {
   assert.match(app, /const transportPrefetchTimers = new Map\(\)/);
-  assert.match(app, /remaining > 15 \* 60000 \|\| remaining < 0/);
+  assert.match(app, /!arriveeGps\(key\)&&!lireLocal\(SUIVI_CONVOYAGE_KEY,\{\}\)\[key\]\?\.approcheDeclencheeAt/);
   assert.match(app, /setInterval\(tickPrefetch, 30000\)/);
   assert.match(app, /prefetchPanel\.dataset\.cpPrefetched = 'true'/);
   assert.match(app, /prefetchPanel\.style\.display = 'none'/);
@@ -42,16 +42,20 @@ test('Actualisation indépendante : chaque section dispose de son bouton et ne r
   assert.match(app, /Actualiser '\+key/);
   assert.match(app, /transportRefreshLabel=key/);
   assert.match(app, /startTransportHub\(false,key\)/);
-  assert.match(app, /if\(onlyLabel\)tasks\.splice/);
+  assert.match(app, /onlyLabel\|\|refreshLabel\|\|\(refresh\?'':autoLabel\)/);
   assert.match(app, /const cachedViews=!onlyJonction&&stored\?\.views&&\(!refresh\|\|!!refreshLabel\)/);
-  assert.match(app, /const resetLabels=onlyJonction\?\['Jonction'\]:\(onlyLabel\?\[onlyLabel\]/);
-  assert.ok(app.includes('if(!refresh&&(onlyJonction?junctionHub:transportHub)?.signatureKey===signature)return;'));
+  assert.match(app, /const resetLabels=tasks\.map\(t=>t\.label\)/);
+  assert.ok(app.includes('existingSearch.signature===searchSignature'));
 });
 
 test('Cache indépendant : les signatures Aller, Jonction et Retour sont persistées séparément', () => {
   assert.match(app, /const taskSignatures=Object\.fromEntries\(allTasks/);
   assert.match(app, /stored\.partSignatures\?\.\[label\]===taskSignatures\[label\]/);
-  assert.match(app, /partSignatures:taskSignatures/);
+  assert.ok(app.includes('partSignatures:{...latest?.partSignatures,'));
+  assert.ok(app.includes('filter(k=>!search.views[k].cpCachedPreview)'));
+  assert.ok(app.includes('map(k=>[k,taskSignatures[k]])'));
+  assert.ok(app.includes('search.views[label]={...previous,cpCachedPreview:true}'));
+  assert.ok(app.includes('!stored.views[label]?.cpCachedPreview'));
 });
 
 
@@ -75,4 +79,26 @@ test('GPS convoyage : aucun réveil permanent hors mission, reprise à la procha
   assert.match(app, /SUIVI_CONVOYAGE_INTERVALLE_MS = 10 \* 60000/);
   assert.doesNotMatch(app, /navigator\.geolocation\.watchPosition/);
   assert.match(app, /!\['annulee','terminee','cancelled','canceled','completed'\]/);
+});
+
+test('Recherche sélective : l’heure dépassée seule ne termine jamais l’Aller', () => {
+  const {runInNewContext}=require('node:vm');
+  const start=app.indexOf("        const convoyage=lireLocal(SUIVI_CONVOYAGE_KEY,{})[missionKey];");
+  const end=app.indexOf("        const individual=",start);
+  assert.ok(start>0&&end>start);
+  const select=overrides=>runInNewContext('(function(){'+app.slice(start,end)+';return scope;})()',{
+    lireLocal:()=>({}), SUIVI_CONVOYAGE_KEY:'gps', missionKey:'m', m:{status:'acceptee',pickup_start:'2026-01-01'},
+    arriveeGps:()=>null,next:null,liveDelayPlan:null,onlyJonction:false,onlyLabel:null,refresh:false,refreshLabel:null,
+    ...overrides
+  });
+  assert.equal(select({}), 'Aller');
+  assert.equal(select({lireLocal:()=>({m:{status:'prise_en_charge'}})}), 'Aller');
+  assert.equal(select({lireLocal:()=>({m:{status:'en_route'}})}), 'Retour');
+  assert.equal(select({lireLocal:()=>({m:{status:'en_route'}}),next:{}}), 'Jonction');
+  assert.equal(select({arriveeGps:()=>({arrivee:'2026-12-01'}),next:{}}), 'Jonction');
+  assert.equal(select({m:{status:'terminee'}}), 'Retour');
+  assert.equal(select({refresh:true}), '');
+  assert.equal(select({onlyLabel:'Retour',next:{}}), 'Retour');
+  assert.equal(select({onlyJonction:true}), 'Jonction');
+  assert.equal(select({liveDelayPlan:{},next:{}}), 'Jonction décalée');
 });
