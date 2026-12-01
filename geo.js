@@ -536,6 +536,17 @@
       if (aliasCommune(v.nom, v.dep)) continue;
       const s = score(v.n); if (s >= 0) res.push({ type: 'ville', nom: v.nom, dep: v.dep, codeInsee: v.codeInsee || null, lat: v.lat, lng: v.lng, libelle: v.nom + (v.dep ? ' (' + v.dep + ')' : ''), detail: 'ville' + (v.dep && DEPARTEMENTS[v.dep] ? ' · ' + DEPARTEMENTS[v.dep].nom : ''), s: s + 0.3 });
     }
+    if (types.includes('ville') && !numero) for (const [pays, index] of indexEurope) {
+      const ids = new Set();
+      for (const [key, entries] of index) {
+        const rank = score(key); if (rank < 0) continue;
+        for (const v of entries) {
+          if (ids.has(v.id)) continue;
+          ids.add(v.id);
+          res.push({type:'ville', nom:v.nom, dep:'', pays, geonamesId:v.id, lat:v.lat, lng:v.lng, libelle:v.nom+' ('+pays+')', detail:'ville · '+pays, s:rank+0.3});
+        }
+      }
+    }
     res.sort((a, b) => a.s - b.s || a.libelle.localeCompare(b.libelle, 'fr'));
     const vus = new Set(); const out = [];
     for (const r of res) { const k = r.type + '|' + r.libelle; if (vus.has(k)) continue; vus.add(k); delete r.s; out.push(r); if (out.length >= max) break; }
@@ -550,6 +561,12 @@
     if (zone.type === 'region') { const d = departementMission(m, c); return !!(d && DEPARTEMENTS[d].region === zone.code); }
     if (zone.type === 'ville') {
       const raw = m[pre + '_city'] || (m[c] && m[c].city);
+      if (zone.pays) {
+        if (paysMission(m, c) !== zone.pays) return false;
+        const v = trouverVilleEurope(raw, zone.pays);
+        if (zone.geonamesId && v) return String(zone.geonamesId) === String(v.id);
+        return norm(raw) === norm(zone.nom) && !zone.geonamesId;
+      }
       const depM = departementMission(m, c);
       const alias = aliasCommune(raw, depM);
       if (alias && norm(alias.actuel) === norm(zone.nom) && (!zone.dep || zone.dep === alias.parentDep)) return true;
