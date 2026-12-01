@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s63": {
+    "network": "Cars Région Savoie · S63 Moûtiers – Val Thorens",
+    "file": "savoie-s63.zip",
+    "bounds": [
+      45.2901,
+      6.4773,
+      45.4947,
+      6.5876
+    ],
+    "bytes": 9438,
+    "sha256": "24190c053e8161905f6c635dc6f8a270fa894ab06fc81aad375204e8c3b26db9",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 53,
+    "routes": 1,
+    "stops": 30
+  },
   "savoie-s61": {
     "network": "Cars Région Savoie · S61 Moûtiers – Doucy",
     "file": "savoie-s61.zip",
