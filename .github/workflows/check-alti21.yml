@@ -1,0 +1,70 @@
+name: Alti 21 renforts
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Vérifier la carte et le GTFS déjà publiés
+        run: |
+          site=https://at374.github.io/convoyage-app
+          curl -fsSL --max-time 25 "$site/carte-transports.html?audit=$GITHUB_RUN_ID" -o /tmp/map
+          grep -Fq 'Deux allers-retours réguliers le samedi du 2 janvier au 26 juin 2027' /tmp/map
+          curl -fsSL --max-time 25 "$site/data/gtfs/arlysere-alti21-dimanches.zip?audit=$GITHUB_RUN_ID" -o /tmp/live.zip
+          cmp /tmp/live.zip data/gtfs/arlysere-alti21-dimanches.zip
+      - name: Tester les deux versions de l’Alti 21
+        if: always()
+        run: |
+          mkdir -p /tmp/repo-alti /tmp/source-alti
+          unzip -q data/gtfs/tra-albertville.zip -d /tmp/repo-alti
+          curl -fsSL --retry 2 --max-time 60 'https://transport.data.gouv.fr/resources/84135/download' -o /tmp/source-alti.zip
+          unzip -q /tmp/source-alti.zip -d /tmp/source-alti
+          node <<'JS'
+          const fs = require('node:fs'), api = require('./transport-gtfs-index');
+          for (const root of ['/tmp/repo-alti', '/tmp/source-alti']) {
+            const files = Object.fromEntries(fs.readdirSync(root).filter(x=>x.endsWith('.txt')).map(x=>[x,fs.readFileSync(root+'/'+x,'utf8')]));
+            const index = api.buildIndex(files);
+            const routes = [...index.routeById.values()].filter(x=>x.route_short_name==='21'||x.route_id==='ARLYSERE:Line:58:LOC');
+            const stops = [...index.stopById.values()];
+            if(!stops.some(x=>/gare/i.test(x.stop_name)&&x.stop_id.startsWith('FR:73011:'))) console.log('ALTI_GARES',JSON.stringify(stops.filter(x=>/gare/i.test(x.stop_name)).map(x=>[x.stop_id,x.stop_name])));
+            const gare=stops.filter(x=>/gare/i.test(x.stop_name)&&x.stop_id.startsWith('FR:73011:'));
+            const areches=stops.filter(x=>/capitaine bulle/i.test(x.stop_name));
+            const routeIds=new Set(routes.map(x=>x.route_id));
+            const tripIds=new Set([...index.tripById.values()].filter(t=>routeIds.has(t.route_id)).map(t=>t.trip_id));
+            console.log('ALTI_SOURCE',root,JSON.stringify({routes,gare,areches,trips:tripIds.size,routesTotal:index.routeById.size}));
+            for(const date of ['2026-12-01','2026-12-19','2026-12-21','2026-12-31','2027-01-04','2027-04-09']){
+              const results=[[gare,areches],[areches,gare]].map(([from,to])=>from.flatMap(a=>to.flatMap(b=>api.directTrips(files,index,date,a.stop_id,b.stop_id))).filter(leg=>tripIds.has(leg.tripId)||leg.routeId==='ARLYSERE:Line:58:LOC').map(x=>[x.departure,x.arrival]));
+              console.log('ALTI_JOUR', root,date,JSON.stringify(results));
+            }
+          }
+          JS
+          python scripts/build-alti21-dimanches.py /tmp/source-alti.zip /tmp/alti21.zip
+          unzip -q /tmp/alti21.zip -d /tmp/alti21
+          node <<'JS'
+          const fs=require('node:fs'), assert=require('node:assert/strict'), api=require('./transport-gtfs-index');
+          const root='/tmp/alti21/';
+          const files=Object.fromEntries(fs.readdirSync(root).map(x=>[x,fs.readFileSync(root+x,'utf8')]));
+          const index=api.buildIndex(files), stops=[...index.stopById.values()];
+          const gare=stops.filter(x=>/gare/i.test(x.stop_name)&&x.stop_id.startsWith('FR:73011:'));
+          const areches=stops.filter(x=>/capitaine bulle/i.test(x.stop_name));
+          const trips=(date,a,b)=>a.flatMap(x=>b.flatMap(y=>api.directTrips(files,index,date,x.stop_id,y.stop_id)));
+          for(const date of ['2027-01-02','2027-01-03','2027-03-29','2027-04-04','2027-06-26']){
+            assert.equal(trips(date,gare,areches).length,2);
+            assert.equal(trips(date,areches,gare).length,2);
+          }
+          for(const date of ['2027-03-30','2027-05-01','2027-05-08','2027-07-03']) assert.equal(trips(date,gare,areches).length,0);
+          for(const date of ['2027-02-06','2027-02-13','2027-02-20','2027-02-27','2027-03-06']){
+            assert.equal(trips(date,gare,areches).length,5);
+            assert.equal(trips(date,areches,gare).length,5);
+          }
+          assert.equal(trips('2027-03-13',gare,areches).length,2);
+          console.log('ALTI_META '+JSON.stringify(index.counts));
+          JS
+          sha256sum /tmp/alti21.zip
+          echo ALTI_BASE64_BEGIN
+          base64 /tmp/alti21.zip
+          echo ALTI_BASE64_END
