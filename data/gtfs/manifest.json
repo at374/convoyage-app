@@ -4644,6 +4644,22 @@
    "fares": false,
    "horizon_days": 21
   },
+  "savoie-s71-matin": {
+    "network": "Cars Région Savoie · S71 Aime–La Plagne (matin)",
+    "file": "savoie-s71-matin.zip",
+    "bounds": [
+      45.494,
+      6.638,
+      45.565,
+      6.717
+    ],
+    "bytes": 2095,
+    "sha256": "1c94e13896a9c0a2ef83a6a648ba0cf9af44ec7b75e4302f9741d497bd0d0814",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 3,
+    "routes": 1,
+    "stops": 19
+  },
   "savoie-s71": {
     "network": "Cars Région Savoie · S71 Aime–La Plagne",
     "file": "savoie-s71.zip",

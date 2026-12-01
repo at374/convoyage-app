@@ -1400,6 +1400,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['arc_1600_1800','Les Arcs · Arc 1600 – Arc 1800','arc-1600-1800.zip',[45.565,6.770,45.604,6.801]],
  ['bourg_landry','Haute-Tarentaise · Bourg-Saint-Maurice – Landry','bourg-landry.zip',[45.566,6.729,45.621,6.779]],
  ['peisey_nordic_express','Peisey-Vallandry · Nordic Express','peisey-nordic-express.zip',[45.521,6.753,45.584,6.794]],
+ ['savoie_s71_matin','Cars Région Savoie · S71 Aime–La Plagne (matin)','savoie-s71-matin.zip',[45.494,6.638,45.565,6.717]],
  ['savoie_s71','Cars Région Savoie · S71 Aime–La Plagne','savoie-s71.zip',[45.498,6.641,45.562,6.715]],
  ['savoie_s72','Cars Région Savoie · S72 Landry–Les Coches','savoie-s72.zip',[45.548,6.719,45.581,6.742]],
  ['plagne_altitude','La Plagne · navettes d’altitude','plagne-altitude.zip',[45.499,6.657,45.568,6.743]],
