@@ -61,6 +61,33 @@ jobs:
           target_names = ('Village', 'Soleil')
           original = calls_by_trip('data/gtfs/savoie-s71.zip')
           regional = calls_by_trip('/tmp/s71.zip')
+          def service_days(path):
+              from datetime import timedelta
+              with ZipFile(path) as archive:
+                  def table(name):
+                      filename = name + '.txt'
+                      if filename not in archive.namelist():
+                          return []
+                      with archive.open(filename) as file:
+                          return list(csv.DictReader(TextIOWrapper(file, encoding='utf-8-sig')))
+                  active = defaultdict(set)
+                  weekdays = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
+                  for row in table('calendar'):
+                      day = date.fromisoformat(row['start_date'])
+                      end = date.fromisoformat(row['end_date'])
+                      while day <= end:
+                          if row[weekdays[day.weekday()]] == '1':
+                              active[row['service_id']].add(day.strftime('%Y%m%d'))
+                          day += timedelta(days=1)
+                  for row in table('calendar_dates'):
+                      days = active[row['service_id']]
+                      if row['exception_type'] == '1':
+                          days.add(row['date'])
+                      else:
+                          days.discard(row['date'])
+                  return {row['trip_id']: active[row['service_id']] for row in table('trips')}
+          original_days = service_days('data/gtfs/savoie-s71.zip')
+          regional_days = service_days('/tmp/s71.zip')
           for trip, calls in original.items():
               anchors = {(aliases[row['stop_id']], row['departure_time']) for row in calls}
               matches = []
@@ -72,7 +99,7 @@ jobs:
                   extra = [(full[row['stop_id']], row['departure_time']) for row in candidate[common[0]+1:common[-1]]
                            if any(name in full[row['stop_id']] for name in target_names)]
                   if extra:
-                      matches.append((other, len(common), extra))
+                      matches.append((other, len(common), len(original_days[trip]), len(original_days[trip] & regional_days[other]), sorted(original_days[trip] - regional_days[other])[:4], extra))
               if matches:
                   print('S71_MATCH', trip, matches)
           PY
