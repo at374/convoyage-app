@@ -37,39 +37,43 @@ assert.deepEqual(g.nearbyDirectTrips(files,index,date,origin,destination,100,{cl
 assert.deepEqual(g.nearbyDirectTrips(files,index,date,origin,destination,100,{clockSeconds:33480,arriveBy:true}).map(x=>x.departure),['09:00:00','09:10:00']);
 assert.equal(g.nearbyDirectTrips(files,index,date,origin,destination,100).length,3);
 
-/* Regression on the actual archived Courchevel feed, not synthetic stops. */
+/* Real archived GTFS regression: only use frequency records actually published. */
 {
  const {execFileSync}=require('node:child_process');
- const archive=require('node:path').join(__dirname,'../data/gtfs/skibus-courchevel.zip');
- const names=execFileSync('unzip',['-Z1',archive],{encoding:'utf8'}).trim().split(/\r?\n/);
- const actual={};
- for(const file of ['stops.txt','routes.txt','trips.txt','stop_times.txt','calendar.txt','calendar_dates.txt','frequencies.txt']){
-  const name=names.find(n=>n.split('/').pop()===file);
-  if(name)actual[file]=execFileSync('unzip',['-p',archive,name],{encoding:'utf8',maxBuffer:32*1024*1024});
- }
- assert.ok(actual['frequencies.txt'],'Courchevel must contain frequencies.txt');
- const idx=g.buildIndex(actual);
- assert.ok(idx.frequencyByTrip.size>0,'real frequency rows indexed');
+ const path=require('node:path');
+ const archives=['mreso-grenoble','mreso-gresivaudan','mreso-voironnais','navettes-tignes','navettes-val-disere'];
  let verified=null;
- for(const [id] of idx.frequencyByTrip){
-  const stops=idx.timesByTrip.get(id)||[];
-  if(stops.length<2)continue;
-  const from=stops[0].stop_id,to=stops[stops.length-1].stop_id;
-  if(from===to)continue;
-  for(let day=0;day<150;day++){
-   const date=new Date(Date.UTC(2026,11,1+day)).toISOString().slice(0,10);
-   const windows=g.intervalFrequencyTrips(actual,idx,date,from,to).filter(w=>w.tripId===id);
-   if(!windows.length)continue;
-   const w=windows[0],estimate=g.estimateIntervalJourney(w,w.departureWindowStartSeconds);
-   if(!estimate)continue;
-   assert.equal(estimate.serviceConfirmed,false);
-   assert.equal(estimate.estimated,true);
-   assert.equal(estimate.estimatedArrivalSeconds,estimate.estimatedDepartureSeconds+w.rideSeconds);
-   verified={date,line:w.line,from:idx.stopById.get(from)?.stop_name,to:idx.stopById.get(to)?.stop_name,headwaySeconds:w.headwaySeconds};
-   break;
+ for(const network of archives){
+  const archive=path.join(__dirname,'../data/gtfs',network+'.zip');
+  const names=execFileSync('unzip',['-Z1',archive],{encoding:'utf8'}).trim().split(/\r?\n/);
+  const actual={};
+  for(const file of ['stops.txt','routes.txt','trips.txt','stop_times.txt','calendar.txt','calendar_dates.txt','frequencies.txt']){
+   const name=names.find(n=>n.split('/').pop()===file);
+   if(name)actual[file]=execFileSync('unzip',['-p',archive,name],{encoding:'utf8',maxBuffer:128*1024*1024});
+  }
+  assert.ok(actual['frequencies.txt'],network+' contains frequencies.txt');
+  const idx=g.buildIndex(actual);
+  for(const [id] of idx.frequencyByTrip){
+   const stops=idx.timesByTrip.get(id)||[];
+   if(stops.length<2)continue;
+   const from=stops[0].stop_id,to=stops[stops.length-1].stop_id;
+   if(from===to)continue;
+   for(let day=0;day<150;day++){
+    const date=new Date(Date.UTC(2026,11,1+day)).toISOString().slice(0,10);
+    const windows=g.intervalFrequencyTrips(actual,idx,date,from,to).filter(w=>w.tripId===id);
+    if(!windows.length)continue;
+    const w=windows[0],estimate=g.estimateIntervalJourney(w,w.departureWindowStartSeconds);
+    if(!estimate)continue;
+    assert.equal(estimate.serviceConfirmed,false);
+    assert.equal(estimate.estimated,true);
+    assert.equal(estimate.estimatedArrivalSeconds,estimate.estimatedDepartureSeconds+w.rideSeconds);
+    verified={network,date,line:w.line,from:idx.stopById.get(from)?.stop_name,to:idx.stopById.get(to)?.stop_name,headwaySeconds:w.headwaySeconds};
+    break;
+   }
+   if(verified)break;
   }
   if(verified)break;
  }
- assert.ok(verified,'at least one active real Courchevel interval trip in winter 2026–27');
- console.log('Courchevel archive:',JSON.stringify(verified));
+ assert.ok(verified,'at least one active real AURA interval trip in winter 2026–27');
+ console.log('Official archived frequency regression:',JSON.stringify(verified));
 }
