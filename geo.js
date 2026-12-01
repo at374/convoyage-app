@@ -216,6 +216,31 @@
   }
 
   // Côté d'une mission : 'origin' (départ) ou 'destination' (arrivée).
+  const indexEurope = new Map();
+  async function chargerCommunesEurope(pays, fetchFn) {
+    const code = String(pays || '').toUpperCase();
+    if (!/^[A-Z]{2}$/.test(code) || code === 'FR') return 0;
+    if (indexEurope.has(code)) return indexEurope.get(code).size;
+    const r = await fetchFn('data/communes-europe/' + code + '.json');
+    if (!r?.ok) throw new Error('Referentiel Europe indisponible: ' + code);
+    const rows = await r.json();
+    if (!Array.isArray(rows) || !rows.length) throw new Error('Referentiel Europe invalide');
+    const index = new Map();
+    for (const [id, nom, ascii, aliases, lat, lng] of rows) {
+      if (!id || !nom || !Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+      const ville = {id, nom, pays:code, lat, lng};
+      for (const key of new Set([nom, ascii, ...(Array.isArray(aliases) ? aliases : [])].map(norm).filter(Boolean))) {
+        const list = index.get(key) || [];
+        list.push(ville); index.set(key, list);
+      }
+    }
+    indexEurope.set(code, index);
+    return index.size;
+  }
+  function trouverVilleEurope(nom, pays) {
+    const list = indexEurope.get(String(pays || '').toUpperCase())?.get(norm(nom)) || [];
+    return list.length === 1 ? list[0] : null;
+  }
   function paysMission(m, cote) {
     const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
     const codes = new Set('FR AL AD AT BE BA BG BY CH CY CZ DE DK EE ES FI GB GR HR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SK SM TR UA VA XK'.split(' '));
@@ -515,7 +540,7 @@
     if (z.type === 'region') return REGIONS[z.code] || z.code;
     return z.nom + (z.dep ? ' (' + z.dep + ')' : '');
   }
-  const api = { paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
+  const api = { chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
