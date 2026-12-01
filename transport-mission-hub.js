@@ -635,7 +635,7 @@ function cachedRouter(router,{storage=null,key='cp_marches_v1',ttlDays=30,maxEnt
     saved[k]={t:Date.now(),d:x.durationSeconds,m:x.distanceMeters,g,s:Array.isArray(x.steps)?x.steps.slice(0,25):undefined};persist();
    }else memory.delete(k); // échec : on pourra réessayer plus tard
    return x;
-  });
+  }).catch(error=>{memory.delete(k);throw error;});
   memory.set(k,r);return r;
  }
  return {route,stats:()=>({hits,misses,stored:Object.keys(saved).length,...(router.stats?router.stats():{})}),dispose:()=>router.dispose?.()};
