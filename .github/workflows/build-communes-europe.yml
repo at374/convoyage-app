@@ -5,6 +5,7 @@ on:
     paths:
       - 'scripts/build_communes_europe.py'
       - 'scripts/build_codes_postaux_europe.py'
+      - 'scripts/build_pays_europe.py'
       - '.github/workflows/build-communes-europe.yml'
 permissions:
   contents: write
@@ -19,23 +20,25 @@ jobs:
           python-version: '3.12'
       - run: python scripts/build_communes_europe.py
       - run: python scripts/build_codes_postaux_europe.py
+      - run: python scripts/build_pays_europe.py
       - uses: actions/upload-artifact@v4
         with:
           name: european-locality-references
           path: |
             data/communes-europe/
             data/codes-postaux-europe/
+            data/pays-europe/
           if-no-files-found: error
       - name: Save European references on development branch
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'fix/communes-cedex-ambiguite'
         env:
           HEAD_BRANCH: ${{ github.head_ref }}
         run: |
-          tar -cf /tmp/europe.tar data/communes-europe data/codes-postaux-europe
+          tar -cf /tmp/europe.tar data/communes-europe data/codes-postaux-europe data/pays-europe
           git fetch origin "$HEAD_BRANCH"
           git checkout -B "$HEAD_BRANCH" "origin/$HEAD_BRANCH"
           tar -xf /tmp/europe.tar
-          git add data/communes-europe data/codes-postaux-europe
+          git add data/communes-europe data/codes-postaux-europe data/pays-europe
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
