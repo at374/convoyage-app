@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s34": {
+    "network": "Cars Région Savoie · S34 Saint-Jean-de-Maurienne – Les Karellis",
+    "file": "savoie-s34.zip",
+    "bounds": [
+      45.218,
+      6.338,
+      45.289,
+      6.418
+    ],
+    "bytes": 2771,
+    "sha256": "1f7aca00cb81ba9580c169f4c15f62b1c428cf057f9d95df443cf1d7c30c15a1",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 17,
+    "routes": 1,
+    "stops": 7
+  },
   "savoie-s40": {
     "network": "Cars Région Savoie · S40 Saint-Michel-de-Maurienne – Valloire",
     "file": "savoie-s40.zip",
