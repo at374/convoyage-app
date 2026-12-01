@@ -178,6 +178,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   const libelleCommuneMission = (m, cote, original) => {
     const pre = cote === 'origin' ? 'from' : 'to';
     const nom = m[pre + '_city'] || m[cote]?.city;
+    const pays = G.paysMission(m, cote);
+    if (pays && pays !== 'FR') {
+      const ville = G.trouverVilleEurope(nom, pays);
+      return (ville?.nom || nom || original) + ' (' + pays + ')';
+    }
     const dep = G.departementMission(m, cote);
     const alias = G.aliasCommune(nom, dep);
     if (alias) return alias.actuel + ' (' + alias.parentDep + ') – ' + alias.ancien + ' (' + alias.dep + ')';
