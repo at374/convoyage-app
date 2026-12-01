@@ -196,10 +196,22 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     });
     chargementsEurope.set(pays, job);
   }
+  const paysEuropeRecherches = new Map();
+  function rechercherPaysEurope(m,cote) {
+    const pre = cote === 'origin' ? 'from' : 'to';
+    const key = JSON.stringify([m[pre+'_city'],m[pre+'_department'],m[pre+'_postal_code'],m[cote+'_address'],m[cote]?.city,m[cote]?.postal_code,m[cote]?.address]);
+    if (paysEuropeRecherches.has(key)) return;
+    paysEuropeRecherches.set(key,true);
+    G.chargerPaysEuropeMission(m,cote,u=>fetch(u)).then(changed=>{
+      if (changed) try { listeMissions(); } catch (_) {}
+      else paysEuropeRecherches.delete(key);
+    }).catch(()=>{setTimeout(()=>paysEuropeRecherches.delete(key),60000);});
+  }
   const libelleCommuneMission = (m, cote, original) => {
     const pre = cote === 'origin' ? 'from' : 'to';
     const nom = m[pre + '_city'] || m[cote]?.city;
     const pays = G.paysMission(m, cote);
+    if (!pays) rechercherPaysEurope(m,cote);
     if (pays && pays !== 'FR') {
       chargerPaysMission(pays);
       const ville = G.trouverVilleEurope(nom, pays);
