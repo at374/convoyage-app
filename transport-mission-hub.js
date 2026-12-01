@@ -1161,6 +1161,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['tpg_geneve','TPG Genève + Alpbus Fournier (272)','tpg-geneve.zip',[45.85,5.90,46.35,6.30]],
  ['synchro','Synchro Chambéry','synchro-chambery.zip',[45.494,5.814,45.779,6.196]],
  ['navespace-montmelian',"Nav'espace Montmélian",'navespace-montmelian.zip',[45.47,6.02,45.51,6.06]],
+ ['cars-region-puy-de-dome','Cars Région Puy-de-Dôme','cars-region-puy-de-dome.zip',[45.15,2.38,46.32,4.12]],
  ['alpe-huez-navettes','Navettes Alpe d’Huez','alpe-huez-navettes.zip',[45.02,6.00,45.14,6.15]],
  ['valmobus-valmorel','Valmobus Valmorel','valmobus-valmorel.zip',[45.42,6.38,45.55,6.52]],
  ['skibus-belleville','Skibus Vallée des Belleville','skibus-belleville.zip',[45.28,6.45,45.42,6.63]],
