@@ -103,3 +103,9 @@ jobs:
               if matches:
                   print('S71_MATCH', trip, matches)
           PY
+          python scripts/build-savoie-s71.py /tmp/base-s71.zip
+          python scripts/enrich-savoie-s71.py /tmp/full.zip /tmp/base-s71.zip /tmp/out-s71.zip
+          sha256sum /tmp/out-s71.zip
+          echo S71_BASE64_BEGIN
+          base64 /tmp/out-s71.zip
+          echo S71_BASE64_END
