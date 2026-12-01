@@ -18,3 +18,28 @@ jobs:
           curl --fail --silent --show-error --location --retry 2 --max-time 120 'https://api.oura3.cityway.fr/dataflow/offre-tc/download?dataFormat=GTFS&dataProfil=OPENDATA&provider=CARS_REGION_73_TOURISME' -o /tmp/savoie.zip
           python scripts/build-savoie-s40.py /tmp/savoie.zip /tmp/savoie-s40.zip
           unzip -l /tmp/savoie-s40.zip
+          mkdir /tmp/s40-feed
+          unzip -oq /tmp/savoie-s40.zip -d /tmp/s40-feed
+          node <<'JS'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const indexer = require('./transport-gtfs-index.js');
+          const root = '/tmp/s40-feed';
+          const files = Object.fromEntries(fs.readdirSync(root).map(file => [file, fs.readFileSync(root + '/' + file, 'utf8')]));
+          const index = indexer.buildIndex(files);
+          const stops = [...index.stopById.values()];
+          const gare = stops.filter(stop => /gare routi/i.test(stop.stop_name));
+          const verneys = stops.filter(stop => /verneys/i.test(stop.stop_name));
+          for (const date of ['2026-12-12', '2027-04-10']) {
+            for (const [from, to] of [[gare, verneys], [verneys, gare]]) {
+              const legs = from.flatMap(a => to.flatMap(b => indexer.directTrips(files, index, date, a.stop_id, b.stop_id)));
+              assert(legs.length, date + ' has no trip in one direction');
+              console.log(date, from[0].stop_name, to[0].stop_name, legs.map(x => [x.departure, x.arrival]));
+            }
+          }
+          console.log(JSON.stringify({counts: index.counts, stops}));
+          JS
+          sha256sum /tmp/savoie-s40.zip
+          echo S40_BASE64_BEGIN
+          base64 /tmp/savoie-s40.zip
+          echo S40_BASE64_END
