@@ -1161,6 +1161,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['tpg_geneve','TPG Genève + Alpbus Fournier (272)','tpg-geneve.zip',[45.85,5.90,46.35,6.30]],
  ['synchro','Synchro Chambéry','synchro-chambery.zip',[45.494,5.814,45.779,6.196]],
  ['navespace-montmelian',"Nav'espace Montmélian",'navespace-montmelian.zip',[45.47,6.02,45.51,6.06]],
+ ['skibus-belleville','Skibus Vallée des Belleville','skibus-belleville.zip',[45.28,6.45,45.42,6.63]],
  ['colette-saisies','Col’ette – Les Saisies','colette-saisies.zip',[45.70,6.45,45.83,6.67]],
  ['meribus-tarentaise','Méribus','meribus-tarentaise.zip',[45.36,6.54,45.45,6.59]],
  ['skibus-courchevel','Skibus Courchevel','skibus-courchevel.zip',[45.39,6.52,45.49,6.68]],
