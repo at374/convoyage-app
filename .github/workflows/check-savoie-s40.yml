@@ -1,0 +1,20 @@
+name: Vérification GTFS S40
+on:
+  pull_request:
+    paths:
+      - 'scripts/build-savoie-s40.py'
+      - '.github/workflows/check-savoie-s40.yml'
+permissions:
+  contents: read
+jobs:
+  gtfs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extraire le flux hivernal
+        run: |
+          curl --fail --silent --show-error --location --retry 2 --max-time 120 'https://api.oura3.cityway.fr/dataflow/offre-tc/download?dataFormat=GTFS&dataProfil=OPENDATA&provider=CARS_REGION_73_TOURISME' -o /tmp/savoie.zip
+          python scripts/build-savoie-s40.py /tmp/savoie.zip /tmp/savoie-s40.zip
+          unzip -l /tmp/savoie-s40.zip
