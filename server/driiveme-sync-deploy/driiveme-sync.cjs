@@ -169,6 +169,21 @@ async function marquerMissionsAbsentes(url, key, userId, cycleStartedAt) {
   const r = await fetch(url + '/rest/v1/missions?' + q.toString(), { method: 'PATCH', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key, Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'plus_vue' }) });
   if (!r.ok) throw new Error('marquage missions DriiveMe absentes: ' + r.status + ' ' + await r.text());
 }
+// 01/12/2026 (Laurent : des fiches réservées sur DriiveMe — donc disparues du site — restaient affichées
+// « disponible » dans l'app avec un « vérifié le » vieux de 2-3 jours) : la purge ci-dessus exige un tour
+// national ENTIER sans le moindre accroc (cf. `cycleFailed`) — avec ~202 lots et des blocages Cloudflare
+// réguliers (pauses de 20 à 180 min), un tour parfaitement propre de bout en bout est rarissime, donc cette
+// purge ne se déclenche quasiment jamais en pratique et les fiches réservées restent indéfiniment. Ce filet
+// de sécurité tourne à CHAQUE appel, indépendamment du tour national : il marque `plus_vue` toute mission
+// DriiveMe non revue depuis `heures` — assez long pour largement couvrir un tour complet même avec plusieurs
+// pauses anti-blocage, assez court pour ne plus laisser une fiche réservée traîner plusieurs jours.
+async function marquerMissionsStagnantes(url, key, userId, heures) {
+  const seuil = new Date(Date.now() - heures * 3600 * 1000).toISOString();
+  const q = new URLSearchParams({ user_id: 'eq.' + userId, platform: 'eq.' + PLATFORM, kind: 'eq.disponible', status: 'eq.disponible', last_seen_at: 'lt.' + seuil, select: 'external_id' });
+  const r = await fetch(url + '/rest/v1/missions?' + q.toString(), { method: 'PATCH', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key, Prefer: 'return=representation' }, body: JSON.stringify({ status: 'plus_vue' }) });
+  if (!r.ok) throw new Error('marquage missions DriiveMe stagnantes: ' + r.status + ' ' + await r.text());
+  return (await r.json()).length;
+}
 // 30/11/2026 (Laurent : « il faut trouver comment relire les missions impérativement ») : compte les missions
 // DriiveMe réellement vues (ajoutées ou rafraîchies) depuis le début du tour en cours — sert à détecter un
 // blocage SILENCIEUX (voir plus bas, juste après l'upsert des missions dans runSync()).
@@ -635,6 +650,13 @@ async function runSync() {
     } else { console.warn('[driiveme-sync] tour national incomplet : purge ignorée par sécurité'); }
     await ecrireCycle(SUPABASE_URL, SERVICE_KEY, USER_ID, null, false);
   } else if (!connexion) { await ecrireCycle(SUPABASE_URL, SERVICE_KEY, USER_ID, cycleStartedAt, cycleFailed); }
+  // Filet de sécurité (cf. commentaire sur marquerMissionsStagnantes) : indépendant du tour national, à
+  // chaque appel. 30h : couvre largement un tour complet même avec quelques pauses anti-blocage, sans
+  // laisser une fiche réservée traîner des jours comme c'était le cas.
+  try {
+    const nbStagnantes = await marquerMissionsStagnantes(SUPABASE_URL, SERVICE_KEY, USER_ID, 30);
+    if (nbStagnantes) console.log(`[driiveme-sync] ${nbStagnantes} mission(s) non revue(s) depuis 30h marquée(s) plus_vue (filet de sécurité)`);
+  } catch (e) { console.error(`[driiveme-sync] purge par ancienneté échouée : ${e.message}`); }
   // Pause progressive : s'allonge à chaque blocage Cloudflare consécutif, se remet à zéro dès qu'un appel
   // repasse sans blocage (même si ce même appel a par ailleurs un souci sans rapport, ex. ville introuvable).
   let echecsConsecutifs = 0, prochainEssai = null, messageFinal = detail || `${rows.length} missions, lot ${cur0}/${passes.length}`;

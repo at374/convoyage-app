@@ -102,3 +102,12 @@ test('adresse_tentatives est envoyée explicitement sur CHAQUE ligne de l\'upser
   assert.match(source, /adresse_tentatives: Object\.prototype\.hasOwnProperty\.call\(tentativesAJour, r\.external_id\) \? tentativesAJour\[r\.external_id\] : 0,/);
   assert.match(source, /for \(const id of idsBucket\) if \(!\(id in tentativesAJour\)\) tentativesAJour\[id\] = tentativesExistantes\.get\(id\) \|\| 0;/);
 });
+
+test('les missions réservées (disparues de DriiveMe) sont purgées même quand le tour national de 202 lots reste incomplet', () => {
+  // La purge historique exige un tour national entier sans le moindre accroc (cf. cycleFailed) — avec des
+  // blocages Cloudflare réguliers, ce tour parfait n'arrive quasiment jamais, donc les fiches réservées
+  // restaient affichées indéfiniment. Ce filet de sécurité tourne à chaque appel, indépendamment du tour.
+  assert.match(source, /async function marquerMissionsStagnantes\(url, key, userId, heures\)/);
+  assert.match(source, /last_seen_at: 'lt\.' \+ seuil/);
+  assert.match(source, /const nbStagnantes = await marquerMissionsStagnantes\(SUPABASE_URL, SERVICE_KEY, USER_ID, 30\);/);
+});
