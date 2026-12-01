@@ -151,7 +151,16 @@
     if (!r || !r.ok) throw new Error('communes-france.json');
     const j = await r.json();
     if (!Array.isArray(j) || j.length < 30000) throw new Error('communes-france.json invalide ou tronqué');
-    for (const [, nom, dep, lat, lng] of j) ajouterVille(nom, dep, lat, lng, 'commune_france');
+    for (const [code, nom, dep, lat, lng] of j) {
+      ajouterVille(nom, dep, lat, lng, 'commune_france');
+      const matches = (indexVilles.get(norm(nom)) || []).filter(v => v.dep === dep);
+      if (matches.length === 1) {
+        const v = matches[0];
+        if (!v.codesInsee) v.codesInsee = [];
+        if (!v.codesInsee.includes(String(code))) v.codesInsee.push(String(code));
+        v.codeInsee = v.codesInsee.length === 1 ? v.codesInsee[0] : null;
+      }
+    }
     communesFranceChargees = true;
     return j.length;
   }
@@ -435,7 +444,7 @@
     }
     if (types.includes('ville') && !numero) for (const v of VILLES.concat(options.villes || [])) {
       if (aliasCommune(v.nom, v.dep)) continue;
-      const s = score(v.n); if (s >= 0) res.push({ type: 'ville', nom: v.nom, dep: v.dep, lat: v.lat, lng: v.lng, libelle: v.nom + (v.dep ? ' (' + v.dep + ')' : ''), detail: 'ville' + (v.dep && DEPARTEMENTS[v.dep] ? ' · ' + DEPARTEMENTS[v.dep].nom : ''), s: s + 0.3 });
+      const s = score(v.n); if (s >= 0) res.push({ type: 'ville', nom: v.nom, dep: v.dep, codeInsee: v.codeInsee || null, lat: v.lat, lng: v.lng, libelle: v.nom + (v.dep ? ' (' + v.dep + ')' : ''), detail: 'ville' + (v.dep && DEPARTEMENTS[v.dep] ? ' · ' + DEPARTEMENTS[v.dep].nom : ''), s: s + 0.3 });
     }
     res.sort((a, b) => a.s - b.s || a.libelle.localeCompare(b.libelle, 'fr'));
     const vus = new Set(); const out = [];
@@ -454,6 +463,9 @@
       const depM = departementMission(m, c);
       const alias = aliasCommune(raw, depM);
       if (alias && norm(alias.actuel) === norm(zone.nom) && (!zone.dep || zone.dep === alias.parentDep)) return true;
+      if (zone.codeInsee && alias) return String(zone.codeInsee) === String(alias.parentCode);
+      const commune = trouverVille(raw, depM);
+      if (zone.codeInsee && commune?.codeInsee && rayonKm <= 0) return String(zone.codeInsee) === commune.codeInsee;
       const nomM = norm(raw);
       if (nomM && nomM === norm(zone.nom)) { const d = departementMission(m, c); if (!zone.dep || !d || d === zone.dep) return true; }
       // V246 (demande de Laurent) : une ville non répertoriée ou sans point GPS précis ne doit pas disparaître silencieusement
