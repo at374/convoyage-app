@@ -108,7 +108,7 @@
     .replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').replace(/\s+/g, ' ').trim();
 
   // Normalisation réservée aux noms de communes (ligatures, apostrophes échappées, CEDEX).
-  const normCommune = s => norm(String(s || '').replace(/\\(?=['’])/g, '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').replace(/\bFrance\s*$/i, '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').trim());
+  const normCommune = s => norm(String(s || '').replace(/\s*\(\s*\d{4,5}\s*\)\s*$/, '').replace(/\\(?=['’])/g, '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').replace(/\bFrance\s*$/i, '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').trim());
 
   const DEPARTEMENTS = {}; for (const [code, [nom, region, chefLieu, lat, lng]] of Object.entries(D)) DEPARTEMENTS[code] = { code, nom, region, chefLieu, lat, lng };
   const VILLES = [];
@@ -287,7 +287,8 @@
       const match = String(a || '').match(/\b(?:\d{4}-\d{3}|\d{2}-\d{3}|\d{5}|\d{4})\b/);
       if (match) return match[0];
     }
-    return '';
+    const suffix = String(m[pre+'_city'] || p.city || '').match(/\(\s*(\d{4,5})\s*\)\s*$/);
+    return suffix ? suffix[1] : '';
   }
   // Recherche par nom sans code postal : conserver uniquement le résultat utile,
   // pas les 256 fichiers ni les référentiels complets de tous les pays en mémoire.
