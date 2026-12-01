@@ -563,14 +563,24 @@ async function runSync() {
     let idsConnus = new Set(), tentativesExistantes = new Map(), aRelire = [];
     if (idsBucket.length) {
       try {
-        const rc = await fetch(`${SUPABASE_URL}/rest/v1/missions?user_id=eq.${USER_ID}&platform=eq.DriiveMe&kind=eq.disponible&external_id=in.(${idsBucket.map(encodeURIComponent).join(',')})&select=external_id,origin,destination,adresse_tentatives`, {
+        const rc = await fetch(`${SUPABASE_URL}/rest/v1/missions?user_id=eq.${USER_ID}&platform=eq.DriiveMe&kind=eq.disponible&external_id=in.(${idsBucket.map(encodeURIComponent).join(',')})&select=external_id,origin,destination,origin_address,destination_address,adresse_tentatives`, {
           headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
         });
         if (rc.ok) {
           const lignes = await rc.json();
           idsConnus = new Set(lignes.map((x) => x.external_id));
+          for (const x of lignes) {
+            const m = missionsBucket[x.external_id];
+            if (!m) continue;
+            for (const cote of ['origin', 'destination']) {
+              if (x[cote] && x[cote].street && !(m[cote] && m[cote].street)) {
+                m[cote] = { ...(m[cote] || {}), ...x[cote] };
+                if (x[cote + '_address']) m[cote + '_address'] = x[cote + '_address'];
+              }
+            }
+          }
           tentativesExistantes = new Map(lignes.map((x) => [x.external_id, Number(x.adresse_tentatives) || 0]));
-          aRelire = lignes.filter((x) => !(x.origin && x.origin.street) && !(x.destination && x.destination.street) && (Number(x.adresse_tentatives) || 0) < MAX_TENTATIVES_ADRESSE);
+          aRelire = lignes.filter((x) => (!(x.origin && x.origin.street) || !(x.destination && x.destination.street)) && (Number(x.adresse_tentatives) || 0) < MAX_TENTATIVES_ADRESSE);
         }
       } catch (e) { console.error(`[driiveme-sync] vérification des missions déjà connues échouée (créneau jour conservé pour ce tour) : ${e.message}`); }
     }
@@ -609,6 +619,7 @@ async function runSync() {
         // adresse à l'issue de cet essai — sert uniquement à plafonner les essais sur une fiche qui résiste
         // (succès = plus besoin de retenter, compteur sans importance). Explicite pour CHAQUE candidat
         // (même valeur inchangée) afin que la ligne envoyée à l'upsert ait toujours la même forme.
+        adresseTrouvee = Boolean(m.origin && m.origin.street && m.destination && m.destination.street);
         if (estRattrapage) {
           if (adresseTrouvee) adressesTrouvees++; else adressesEchouees++;
         }
