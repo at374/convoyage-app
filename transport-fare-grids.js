@@ -8,6 +8,8 @@
 'use strict';
 // Entrées vérifiées uniquement. Laisser vide plutôt qu'approximatif.
 const GRIDS=[
+ {network:'Tignes',operatorPattern:'^Tignes · Circuit 1800$',modes:['Bus'],includeLines:'^1800$',amount:0,currency:'EUR',
+  product:'Navette gratuite',validFrom:'2026-12-12',validUntil:'2027-05-02',source:'https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_1800_HIVER.pdf',checkedAt:'2026-12-01',flat:true},
  {network:'Tignes',operatorPattern:'^Tignes · Circuit 1550$',modes:['Bus'],includeLines:'^1550$',amount:0,currency:'EUR',
   product:'Navette gratuite',validFrom:'2026-12-12',validUntil:'2027-05-02',source:'https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_1550_HIVER.pdf',checkedAt:'2026-12-01',flat:true},
  {network:'Tignes',operatorPattern:'^Navettes Tignes$',modes:['Bus'],
