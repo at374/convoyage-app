@@ -12,11 +12,18 @@ const geo = require('../geo.js');
     assert.match(url,/^data\/pays-europe\/[a-f0-9]{2}\.json$/);
     return {ok:true,json:async()=>data};
   };
+  for (const m of [italy,germany,ambiguous]) {
+    assert.equal(geo.paysMissionIncertain(m,'origin'),true);
+    assert.equal(geo.departementMission(m,'origin'),null);
+    assert.equal(geo.coordonnees(m,'origin'),null);
+  }
   for (const [m,pays] of [[italy,'IT'],[germany,'DE'],[ambiguous,null]]) {
     await geo.chargerPaysEuropeMission(m,'origin',fetcher);
     assert.equal(geo.paysMission(m,'origin'),pays,m.from_city);
     if(pays) assert.equal(geo.departementMission(m,'origin'),null);
   }
+  assert.equal(geo.paysMissionIncertain(ambiguous,'origin'),true);
+  assert.equal(geo.departementMission(ambiguous,'origin'),null);
   assert.equal(geo.paysMission({from_department:'DE',origin:{country:'Italie'}},'origin'),'IT');
   assert.equal(geo.paysMission({from_department:'DE',origin_address:'Milano, Italia'},'origin'),'IT');
   assert.equal(geo.paysMission({from_city:'Annecy',from_department:'74',origin:{country_code:'FR'}},'origin'),'FR');
