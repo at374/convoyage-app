@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s31": {
+    "network": "Cars Région Savoie · S31 Saint-Jean-de-Maurienne – La Toussuire",
+    "file": "savoie-s31.zip",
+    "bounds": [
+      45.227,
+      6.246,
+      45.289,
+      6.363
+    ],
+    "bytes": 4294,
+    "sha256": "efcaa90cd0da7af5399bae0445feebf4f48ee740c4d26f896414b2b36f9dc166",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 21,
+    "routes": 1,
+    "stops": 13
+  },
   "savoie-s33": {
     "network": "Cars Région Savoie · S33 Saint-Jean-de-Maurienne – Albiez",
     "file": "savoie-s33.zip",
