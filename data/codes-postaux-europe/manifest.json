@@ -1,0 +1,170 @@
+{
+  "source": "https://www.geonames.org/export/zip/",
+  "countries": {
+    "AD": {
+      "count": 7
+    },
+    "AL": {
+      "count": 494
+    },
+    "AM": {
+      "count": 772
+    },
+    "AT": {
+      "count": 18890
+    },
+    "AZ": {
+      "count": 1186
+    },
+    "BA": {
+      "unavailable": true
+    },
+    "BE": {
+      "count": 2785
+    },
+    "BG": {
+      "count": 5303
+    },
+    "BY": {
+      "count": 3132
+    },
+    "CH": {
+      "count": 4477
+    },
+    "CY": {
+      "count": 1127
+    },
+    "CZ": {
+      "count": 15507
+    },
+    "DE": {
+      "count": 23296
+    },
+    "DK": {
+      "count": 1159
+    },
+    "EE": {
+      "count": 5398
+    },
+    "ES": {
+      "count": 37867
+    },
+    "FI": {
+      "count": 3576
+    },
+    "FO": {
+      "count": 130
+    },
+    "GB": {
+      "count": 27450
+    },
+    "GE": {
+      "unavailable": true
+    },
+    "GG": {
+      "count": 14
+    },
+    "GI": {
+      "count": 1
+    },
+    "GR": {
+      "unavailable": true
+    },
+    "HR": {
+      "count": 6774
+    },
+    "HU": {
+      "count": 3571
+    },
+    "IE": {
+      "count": 139
+    },
+    "IM": {
+      "count": 87
+    },
+    "IS": {
+      "count": 195
+    },
+    "IT": {
+      "count": 18415
+    },
+    "JE": {
+      "count": 5
+    },
+    "LI": {
+      "count": 13
+    },
+    "LT": {
+      "count": 21869
+    },
+    "LU": {
+      "count": 4519
+    },
+    "LV": {
+      "count": 6101
+    },
+    "MC": {
+      "count": 29
+    },
+    "MD": {
+      "count": 1753
+    },
+    "ME": {
+      "unavailable": true
+    },
+    "MK": {
+      "count": 220
+    },
+    "MT": {
+      "count": 73
+    },
+    "NL": {
+      "count": 4334
+    },
+    "NO": {
+      "count": 5132
+    },
+    "PL": {
+      "count": 72899
+    },
+    "PT": {
+      "count": 206942
+    },
+    "RO": {
+      "count": 37915
+    },
+    "RS": {
+      "count": 1155
+    },
+    "RU": {
+      "count": 43538
+    },
+    "SE": {
+      "count": 18887
+    },
+    "SI": {
+      "count": 556
+    },
+    "SJ": {
+      "count": 8
+    },
+    "SK": {
+      "count": 5233
+    },
+    "SM": {
+      "count": 26
+    },
+    "TR": {
+      "count": 36307
+    },
+    "UA": {
+      "count": 29571
+    },
+    "VA": {
+      "count": 1
+    },
+    "XK": {
+      "unavailable": true
+    }
+  }
+}
