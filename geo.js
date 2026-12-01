@@ -211,6 +211,12 @@
     const exact = l.filter(v => v.dep === d);
     if (exact.length) return exact.length === 1 ? exact[0] : null;
     if (!communesFranceChargees) return null;
+    // Les anciens noms officiels (renommages et fusions) précèdent les préfixes approximatifs.
+    const alias = aliasCommune(n, d);
+    if (alias) {
+      const current = (indexVilles.get(norm(alias.actuel)) || []).filter(v => v.dep === alias.parentDep && String(v.codeInsee) === String(alias.parentCode));
+      return current.length === 1 ? current[0] : null;
+    }
     // Un nom abrégé ne peut être résolu que sur le référentiel national complet.
     const candidates = VILLES.filter(v => v.dep === d && (v.n === n || v.n.startsWith(n + ' ')));
     return candidates.length === 1 ? candidates[0] : null;
