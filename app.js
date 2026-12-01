@@ -174,8 +174,58 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // V139 : dates et heures de mission en GROS et en couleur : rouge < 24 h, orange < 3 jours, vert au-delà, gris si dépassée.
   // V139 : villes de départ (vert) et d'arrivée (rouge) en gros ; adresses, km, durée et loueur lisibles.
   // V212 : commune non trouvée précisément (position connue seulement au niveau du département) → mention d'alerte sous le nom de la ville concernée.
-  const villeIncertaine = (m, cote) => { const c = G.coordonnees(m, cote); return c && c.precision === 'departement' ? '<div class="villeIncertaine">⚠️ Attention ville à vérifier</div>' : ''; };
-  const trajetHtml = m => { const t = String(trajet(m)), i = t.indexOf(' → '); return i < 0 ? esc(t) : `<span class="vD"><span class="fg fgD">⚑</span>${esc(t.slice(0, i))}</span>${villeIncertaine(m, 'origin')} <span class="fl">→</span> <span class="vA"><span class="fg">🏁</span>${esc(t.slice(i + 3))}</span>${villeIncertaine(m, 'destination')}`; };
+  const villeIncertaine = (m, cote) => {
+    const p = m[cote] || {}, pre = cote === 'origin' ? 'from' : 'to';
+    const nom = m[pre + '_city'] || p.city;
+    const pays = G.paysMission(m, cote);
+    const c = G.coordonnees(m, cote);
+    const foreign = pays && pays !== 'FR';
+    const postal = foreign ? G.verifierCodePostalEurope(nom, pays, p.postal_code) : null;
+    const gps = foreign ? G.verifierGpsEurope(nom, pays, p.lat, p.lng) : null;
+    if (G.paysMissionIncertain(m,cote)) return '<div class="villeIncertaine">⚠️ Attention ville à vérifier — pays non confirmé</div>';
+    if (gps === false || postal === false) return '<div class="villeIncertaine">⚠️ Attention ville à vérifier — incohérence géographique</div>';
+    return !c || c.precision === 'departement' ? '<div class="villeIncertaine">⚠️ Attention ville à vérifier</div>' : '';
+  };
+  const chargementsEurope = new Map();
+  function chargerPaysMission(pays) {
+    if (!pays || pays === 'FR' || chargementsEurope.has(pays)) return;
+    const job = Promise.allSettled([
+      G.chargerCommunesEurope(pays, u => fetch(u)),
+      G.chargerCodesPostauxEurope(pays, u => fetch(u))
+    ]).then(results => {
+      if (results.some(r => r.status === 'fulfilled')) try { listeMissions(); } catch (_) {}
+    });
+    chargementsEurope.set(pays, job);
+  }
+  const paysEuropeRecherches = new Map();
+  function rechercherPaysEurope(m,cote) {
+    const pre = cote === 'origin' ? 'from' : 'to';
+    const key = JSON.stringify([m[pre+'_city'],m[pre+'_department'],m[pre+'_postal_code'],m[cote+'_address'],m[cote]?.city,m[cote]?.postal_code,m[cote]?.address]);
+    if (paysEuropeRecherches.has(key)) return;
+    paysEuropeRecherches.set(key,true);
+    G.chargerPaysEuropeMission(m,cote,u=>fetch(u)).then(changed=>{
+      if (changed) try { listeMissions(); } catch (_) {}
+      else paysEuropeRecherches.delete(key);
+    }).catch(()=>{setTimeout(()=>paysEuropeRecherches.delete(key),60000);});
+  }
+  const libelleCommuneMission = (m, cote, original) => {
+    const pre = cote === 'origin' ? 'from' : 'to';
+    const nom = m[pre + '_city'] || m[cote]?.city;
+    const pays = G.paysMission(m, cote);
+    if (!pays) rechercherPaysEurope(m,cote);
+    if (G.paysMissionIncertain(m,cote)) return nom || original;
+    if (pays && pays !== 'FR') {
+      chargerPaysMission(pays);
+      const ville = G.trouverVilleEurope(nom, pays);
+      return (ville?.nom || nom || original) + ' (' + pays + ')';
+    }
+    const dep = G.departementMission(m, cote);
+    const alias = G.aliasCommune(nom, dep);
+    if (alias) return alias.actuel + ' (' + alias.parentDep + ') – ' + alias.ancien + ' (' + alias.dep + ')';
+    const ville = G.trouverVille(nom, dep);
+    return ville && ville.dep ? ville.nom + ' (' + ville.dep + ')' : original;
+  };
+  const trajetHtml = m => { const t = String(trajet(m)), i = t.indexOf(' → '); return i < 0 ? esc(t) : `<span class="vD"><span class="fg fgD">⚑</span>${esc(libelleCommuneMission(m, 'origin', t.slice(0, i)))}</span>${villeIncertaine(m, 'origin')} <span class="fl">→</span> <span class="vA"><span class="fg">🏁</span>${esc(libelleCommuneMission(m, 'destination', t.slice(i + 3)))}</span>${villeIncertaine(m, 'destination')}`; };
   // L'icône 🗺️ d'une carte de mission ouvre la visualisation du trajet SANS ouvrir la fiche.
   document.addEventListener('click', ev => { const ic = ev.target && ev.target.closest && ev.target.closest('[data-carte]'); if (!ic) return; ev.preventDefault(); ev.stopPropagation(); const m = etat.missions.find(x => x.platform + '|' + x.external_id === ic.dataset.carte); if (m) popupVol(m); }, true);
   const classeQuand = m => { const t = Date.parse(m.pickup_start || ''); if (!Number.isFinite(t)) return 'q-inconnu'; const f = Date.parse(m.pickup_end || m.delivery_end || '') || t; if (f < Date.now()) return 'q-passee'; const h = (t - Date.now()) / 3600000; return h < 24 ? 'q-urgent' : h < 72 ? 'q-proche' : 'q-ok'; };
@@ -472,7 +522,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   let gpsOccupe = false, gpsTimer = null;
   function planifierGps() { if (gpsTimer || gpsOccupe) return; gpsTimer = setTimeout(async () => { gpsTimer = null; gpsOccupe = true; let n = 0, nb = 0;
     try { for (const m of etat.missions.slice(0, 400)) for (const cote of ['origin', 'destination']) { if (nb >= 25) break; const cle = G.cleAdresse(m, cote); if (!cle || G.POINTS[cle] || (gpsMem.rate[cle] && Date.now() - gpsMem.rate[cle] < 864e5)) continue; const c0 = m[cote]; if (c0 && Number.isFinite(Number(c0.lat)) && Number(c0.lat) !== 0) continue; nb++;
-      try { const r = await G.chercherPoint(m, cote, u => fetch(u)); if (r && r.trouve) { G.POINTS[cle] = r.point; gpsMem.pts[cle] = r.point; n++; } else gpsMem.rate[cle] = Date.now(); } catch (_) { gpsMem.rate[cle] = Date.now(); } }
+      try { const r = await G.chercherPoint(m, cote, u => fetch(u)); if (r && r.trouve) { const resolvedKey = r.cle || cle;
+          G.POINTS[resolvedKey] = r.point; gpsMem.pts[resolvedKey] = r.point; n++; } else gpsMem.rate[cle] = Date.now(); } catch (_) { gpsMem.rate[cle] = Date.now(); } }
     } finally { gpsOccupe = false; ecrireLocal('cp_gps', gpsMem); if (n) listeMissions(); } }, 1500); }
   const mentionGps = (m, cote) => { const c = G.coordonnees(m, cote); const t = !c ? ['⚠️', 'aucun point GPS (lieu inconnu)'] : c.precision === 'gps' ? ['📍', 'point GPS exact (donné par la plateforme)'] : c.precision === 'adresse' ? ['📍', 'point GPS de l’adresse (vérifié)'] : c.precision === 'rue' ? ['📍', 'point GPS de la rue (vérifié)'] : c.precision === 'ville' ? ['📌', 'approximatif : centre de la ville'] : ['📌', 'approximatif : centre du département']; return `<span class="doux gpsInfo">${t[0]} ${esc(t[1])}</span>`; };
   // V138 : fenêtre « trajet à vol d'oiseau » : schéma départ → arrivée (sans fond de carte, rien n'est téléchargé), distance à vol d'oiseau et route estimée.
@@ -563,6 +614,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       // liste statique ni une adresse précise ne l'ont déjà résolue.
       const pre = cote === 'origin' ? 'from' : 'to', p0 = m[cote] || {};
       const nomVille = m[pre + '_city'] || p0.city; if (!nomVille) return;
+      const paysVille = G.paysMission(m,cote);
+      if ((paysVille && paysVille !== 'FR') || G.paysMissionIncertain(m,cote)) return; // aucun géocodage IGN sans pays fiable
       const dep = G.departementMission(m, cote);
       if (G.trouverVille(nomVille, dep)) return;   // déjà couverte par la liste statique
       const cleV = G.cleVille(nomVille, dep); if (!cleV || G.POINTS[cleV]) return;
@@ -1212,9 +1265,9 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     box.hidden = false;
     for (const b of box.querySelectorAll('[data-sugg]')) b.onclick = () => {
       const s = l[Number(b.dataset.sugg)];
-      const z = s.type === 'ville' ? { type: 'ville', nom: s.nom, dep: s.dep, lat: s.lat, lng: s.lng } : { type: s.type, code: s.code };
+      const z = s.type === 'ville' ? { type: 'ville', nom: s.nom, dep: s.dep, pays: s.pays || null, geonamesId: s.geonamesId || null, codeInsee: s.codeInsee || null, lat: s.lat, lng: s.lng } : { type: s.type, code: s.code };
       z.cote = etat.cote;
-      if (!etat.zones.some(x => x.type === z.type && x.cote === z.cote && (x.code || x.nom + x.dep) === (z.code || z.nom + z.dep))) etat.zones.push(z);
+      if (!etat.zones.some(x => x.type === z.type && x.cote === z.cote && (x.code || [x.nom,x.dep,x.pays,x.geonamesId,x.codeInsee].join('|')) === (z.code || [z.nom,z.dep,z.pays,z.geonamesId,z.codeInsee].join('|')))) etat.zones.push(z);
       etat.recherche = ''; memoriser(); afficher();
     };
   }
@@ -1331,7 +1384,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     $('pZone').oninput = () => {
       const box = $('pSugg'), l = G.suggestions($('pZone').value, { villes: villesConnues(), max: 6 }); chargerVillesNet($('pZone').value, () => { if ($('pZone')) $('pZone').oninput(); });
       box.innerHTML = l.map((x, i) => `<button role="option" data-pz="${i}">${esc(x.libelle)}<small>${esc(x.detail)}</small></button>`).join(''); box.hidden = !l.length;
-      for (const b of box.querySelectorAll('[data-pz]')) b.onclick = () => { const x = l[Number(b.dataset.pz)]; lire(); p.zones.push(x.type === 'ville' ? { type: 'ville', nom: x.nom, dep: x.dep, lat: x.lat, lng: x.lng } : { type: x.type, code: x.code }); memoriser(); afficher(); };
+      for (const b of box.querySelectorAll('[data-pz]')) b.onclick = () => { const x = l[Number(b.dataset.pz)]; lire(); p.zones.push(x.type === 'ville' ? { type: 'ville', nom: x.nom, dep: x.dep, pays: x.pays || null, geonamesId: x.geonamesId || null, codeInsee: x.codeInsee || null, lat: x.lat, lng: x.lng } : { type: x.type, code: x.code }); memoriser(); afficher(); };
     };
     $('pGo').onclick = () => { lire(); memoriser(); calculerPlanning(); };
     if (etat.planResultat) afficherPlans(etat.planResultat);
@@ -4393,6 +4446,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     // à vol d'oiseau » de fonctionner pour la quasi-totalité des missions, sans attendre un géocodage réseau par
     // ville. Dès qu'il est chargé, on réaffiche la liste pour que les distances/filtres se mettent à jour.
     G.chargerCommunesFrance(u => fetch(u)).then(n => { if (n) try { listeMissions(); } catch (_) {} }).catch(() => {});
+    G.chargerAliasesCommunes(u => fetch(u)).then(n => { if (n) try { listeMissions(); } catch (_) {} }).catch(() => {});
     // V246 (demande de Laurent) : communes des pays limitrophes (Suisse, Belgique, Luxembourg, Allemagne, Italie,
     // Espagne, Monaco, Andorre), chargées une fois au démarrage pour que le filtre « Ville + rayon » et les distances
     // sachent repérer ces villes sans attendre une recherche réseau par mission.

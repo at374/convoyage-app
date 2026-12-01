@@ -151,7 +151,16 @@
     if (!r || !r.ok) throw new Error('communes-france.json');
     const j = await r.json();
     if (!Array.isArray(j) || j.length < 30000) throw new Error('communes-france.json invalide ou tronqué');
-    for (const [, nom, dep, lat, lng] of j) ajouterVille(nom, dep, lat, lng, 'commune_france');
+    for (const [code, nom, dep, lat, lng] of j) {
+      ajouterVille(nom, dep, lat, lng, 'commune_france');
+      const matches = (indexVilles.get(norm(nom)) || []).filter(v => v.dep === dep);
+      if (matches.length === 1) {
+        const v = matches[0];
+        if (!v.codesInsee) v.codesInsee = [];
+        if (!v.codesInsee.includes(String(code))) v.codesInsee.push(String(code));
+        v.codeInsee = v.codesInsee.length === 1 ? v.codesInsee[0] : null;
+      }
+    }
     communesFranceChargees = true;
     return j.length;
   }
@@ -172,15 +181,191 @@
   }
   const cpDans = t => { const m = String(t || '').match(/\b(\d{5})\b/); return m ? m[1] : null; };
 
+  const aliasesCommunes = new Map();
+  async function chargerAliasesCommunes(fetchFn) {
+    const response = await fetchFn('data/communes-aliases.json');
+    if (!response?.ok) throw new Error('communes-aliases.json');
+    const rows = await response.json();
+    if (!Array.isArray(rows) || !rows.length) throw new Error('Aliases communes invalides');
+    const index = new Map();
+    for (const [ancien, dep, ancienCode, actuel, parentDep, parentCode] of rows) {
+      const key = norm(ancien) + '|' + dep;
+      const list = index.get(key) || [];
+      list.push({ancien, dep, ancienCode, actuel, parentDep, parentCode});
+      index.set(key, list);
+    }
+    aliasesCommunes.clear();
+    for (const [key, list] of index) aliasesCommunes.set(key, list);
+    return rows.length;
+  }
+  function aliasCommune(nom, dep) {
+    const list = aliasesCommunes.get(norm(nom) + '|' + codeDepartement(dep)) || [];
+    return list.length && list.every(v => v.parentCode === list[0].parentCode) ? list[0] : null;
+  }
+
   function trouverVille(nom, dep) {
-    const n = norm(nom); if (!n) return null;
+    const n = norm(String(nom || '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').replace(/\bFrance\s*$/i, '').trim()).replace(/^st\b/, 'saint').replace(/^ste\b/, 'sainte'); if (!n) return null;
+    const d = codeDepartement(dep);
     const l = indexVilles.get(n) || [];
-    return (dep && l.find(v => v.dep === dep)) || (l.length === 1 || !dep ? l[0] : null) || null;
+    if (!d) return l.length === 1 ? l[0] : null;
+    const exact = l.filter(v => v.dep === d);
+    if (exact.length) return exact.length === 1 ? exact[0] : null;
+    if (!communesFranceChargees) return null;
+    // Les anciens noms officiels (renommages et fusions) précèdent les préfixes approximatifs.
+    const alias = aliasCommune(n, d);
+    if (alias) {
+      const current = (indexVilles.get(norm(alias.actuel)) || []).filter(v => v.dep === alias.parentDep && String(v.codeInsee) === String(alias.parentCode));
+      return current.length === 1 ? current[0] : null;
+    }
+    // Un nom abrégé ne peut être résolu que sur le référentiel national complet.
+    const candidates = VILLES.filter(v => v.dep === d && (v.n === n || v.n.startsWith(n + ' ')));
+    return candidates.length === 1 ? candidates[0] : null;
   }
 
   // Côté d'une mission : 'origin' (départ) ou 'destination' (arrivée).
+  const indexEurope = new Map();
+  async function chargerCommunesEurope(pays, fetchFn) {
+    const code = String(pays || '').toUpperCase();
+    if (!/^[A-Z]{2}$/.test(code) || code === 'FR') return 0;
+    if (indexEurope.has(code)) return indexEurope.get(code).size;
+    const r = await fetchFn('data/communes-europe/' + code + '.json');
+    if (!r?.ok) throw new Error('Referentiel Europe indisponible: ' + code);
+    const rows = await r.json();
+    if (!Array.isArray(rows) || !rows.length) throw new Error('Referentiel Europe invalide');
+    const index = new Map();
+    for (const [id, nom, ascii, aliases, lat, lng] of rows) {
+      if (!id || !nom || !Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+      const ville = {id, nom, pays:code, lat, lng};
+      for (const key of new Set([nom, ascii, ...(Array.isArray(aliases) ? aliases : [])].map(norm).filter(Boolean))) {
+        const list = index.get(key) || [];
+        list.push(ville); index.set(key, list);
+      }
+    }
+    indexEurope.set(code, index);
+    return index.size;
+  }
+  const indexPostauxEurope = new Map();
+  const normaliserPostalEurope = cp => String(cp || '').toUpperCase().replace(/[\s-]/g, '');
+  async function chargerCodesPostauxEurope(pays, fetchFn) {
+    const code = String(pays || '').toUpperCase();
+    if (!/^[A-Z]{2}$/.test(code) || code === 'FR') return 0;
+    if (indexPostauxEurope.has(code)) return indexPostauxEurope.get(code).size;
+    const r = await fetchFn('data/codes-postaux-europe/' + code + '.json');
+    if (!r?.ok) throw new Error('Codes postaux indisponibles: ' + code);
+    const rows = await r.json();
+    if (!Array.isArray(rows) || !rows.length) throw new Error('Codes postaux invalides');
+    const index = new Map();
+    for (const [postal, nom, admin1, admin2, admin3] of rows) {
+      const key = normaliserPostalEurope(postal);
+      if (!key || !nom) continue;
+      const list = index.get(key) || [];
+      list.push({nom, admin1, admin2, admin3});
+      index.set(key, list);
+    }
+    indexPostauxEurope.set(code, index);
+    return index.size;
+  }
+  function verifierCodePostalEurope(nom, pays, postal) {
+    const index = indexPostauxEurope.get(String(pays || '').toUpperCase());
+    if (!index || !postal || !nom) return null;
+    return (index.get(normaliserPostalEurope(postal)) || []).some(v => norm(v.nom) === norm(nom));
+  }
+  const paysEuropeShards = new Map(), paysEuropePending = new Map();
+  function shardPostalEurope(postal) {
+    let h = 0;
+    for (const c of normaliserPostalEurope(postal)) h = (h * 31 + c.codePointAt(0)) & 255;
+    return h.toString(16).padStart(2, '0');
+  }
+  function postalMission(m, cote) {
+    const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
+    const cp = p.postal_code || m[pre + '_postal_code'] || m[pre + '_postcode'];
+    if (cp) return String(cp);
+    for (const a of [m[cote + '_address'], p.address, m[pre + '_address']]) {
+      const match = String(a || '').match(/\b(?:\d{4}-\d{3}|\d{2}-\d{3}|\d{5}|\d{4})\b/);
+      if (match) return match[0];
+    }
+    return '';
+  }
+  async function chargerPaysEuropeMission(m, cote, fetchFn) {
+    const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
+    const postal = postalMission(m,cote), nom = m[pre + '_city'] || p.city;
+    if (!nom || !postal || !communesFranceChargees || paysMission(m,cote)) return false;
+    const shard = shardPostalEurope(postal);
+    if (paysEuropeShards.has(shard)) return false;
+    if (paysEuropePending.has(shard)) return paysEuropePending.get(shard);
+    const job = (async () => {
+      const r = await fetchFn('data/pays-europe/' + shard + '.json');
+      if (!r?.ok) throw new Error('Index pays Europe indisponible');
+      const data = await r.json();
+      if (!data || Array.isArray(data) || typeof data !== 'object') throw new Error('Index pays Europe invalide');
+      paysEuropeShards.set(shard, data);
+      return true;
+    })().finally(() => paysEuropePending.delete(shard));
+    paysEuropePending.set(shard,job);
+    return job;
+  }
+  function paysEuropeParPostal(nom, postal) {
+    if (!nom || !postal) return null;
+    const matches = paysEuropeShards.get(shardPostalEurope(postal))?.[normaliserPostalEurope(postal) + '|' + norm(nom)];
+    return Array.isArray(matches) && matches.length === 1 ? matches[0] : null;
+  }
+  function verifierGpsEurope(nom, pays, lat, lng) {
+    const index = indexEurope.get(String(pays || '').toUpperCase());
+    if (!index || lat == null || lng == null || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng)) || Math.abs(lat)>90 || Math.abs(lng)>180 || (Number(lat)===0 && Number(lng)===0)) return null;
+    const candidates = index.get(norm(nom)) || [];
+    if (!candidates.length) return null;
+    const distances = candidates.map(v => volOiseauKm(v, {lat:Number(lat), lng:Number(lng)}));
+    return Math.min(...distances) <= 30;
+  }
+  function trouverVilleEurope(nom, pays) {
+    const list = indexEurope.get(String(pays || '').toUpperCase())?.get(norm(nom)) || [];
+    return list.length === 1 ? list[0] : null;
+  }
+  function paysMission(m, cote) {
+    const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
+    const codes = new Set('FR AL AD AT BE BA BG BY CH CY CZ DE DK EE ES FI GB GR HR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SK SM TR UA VA XK'.split(' '));
+    const noms = {france:'FR', allemagne:'DE', germany:'DE', deutschland:'DE', italie:'IT', italy:'IT', italia:'IT', suisse:'CH', switzerland:'CH', schweiz:'CH', svizzera:'CH', belgique:'BE', belgium:'BE', espagne:'ES', spain:'ES', luxembourg:'LU', portugal:'PT', autriche:'AT', austria:'AT', 'pays bas':'NL', netherlands:'NL', 'royaume uni':'GB', 'united kingdom':'GB', monaco:'MC', andorre:'AD'};
+    for (const raw of [p.country_code, p.country, m[pre + '_country_code'], m[pre + '_country']]) {
+      const t = String(raw || '').trim();
+      if (codes.has(t.toUpperCase())) return t.toUpperCase();
+      if (noms[norm(t)]) return noms[norm(t)];
+    }
+    for (const raw of [m[cote + '_address'], p.address, m[pre + '_address']]) {
+      const t = norm(raw || '');
+      for (const [name, code] of Object.entries(noms)) if (t === name || t.endsWith(' ' + name)) return code;
+    }
+    const d = String(m[pre + '_department'] || '').trim().toUpperCase();
+    if (codes.has(d) && d !== 'FR') return d;
+    const nom = m[pre + '_city'] || p.city;
+    const postal = postalMission(m,cote);
+    // A partial European index cannot establish global uniqueness.
+    // Use postal evidence only when no French exact-name candidate exists.
+    if (communesFranceChargees && !(indexVilles.get(norm(nom)) || []).some(v => DEPARTEMENTS[v.dep])) {
+      const inferred = paysEuropeParPostal(nom, postal);
+      if (inferred) return inferred;
+    }
+    // Infer only from a unique indexed foreign country, after the national index is loaded.
+    if (communesFranceChargees && villesFrontalieresChargees) {
+      const city = norm(m[pre + '_city'] || p.city || '');
+      const matches = indexVilles.get(city) || [];
+      const foreign = new Set(matches.map(v => /^frontaliere_([A-Z]{2})$/i.exec(v.source || '')?.[1]?.toUpperCase()).filter(Boolean));
+      if (foreign.size === 1 && !matches.some(v => DEPARTEMENTS[v.dep])) return [...foreign][0];
+    }
+    return null;
+  }
+  // Sans pays explicite ni commune française reconnue, un code postal numérique
+  // ne suffit pas à attribuer un département français (ex. 70825 en Allemagne).
+  function paysMissionIncertain(m,cote) {
+    if (!communesFranceChargees || paysMission(m,cote)) return false;
+    const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
+    const nom = m[pre+'_city'] || p.city;
+    if (!nom || !postalMission(m,cote)) return false;
+    const dep = codeDepartement(m[pre+'_department']) || departementDuCodePostal(postalMission(m,cote));
+    return !aliasCommune(nom,dep) && !trouverVille(nom,dep) && !(indexVilles.get(norm(nom)) || []).some(v=>DEPARTEMENTS[v.dep]);
+  }
   function departementMission(m, cote) {
     const pre = cote === 'origin' ? 'from' : 'to';
+    const pays = paysMission(m, cote); if ((pays && pays !== 'FR') || paysMissionIncertain(m,cote)) return null;
     return codeDepartement(m[pre + '_department']) || departementDuCodePostal(cpDans(m[cote + '_address']) || (m[cote] && m[cote].postal_code) || '') ||
       (trouverVille(m[pre + '_city']) || {}).dep || null;
   }
@@ -200,14 +385,17 @@
     const cp = String(p.postal_code || (/\b(\d{5})\b/.exec(a) || [])[1] || '').trim();
     return { a, v, cp, d };
   };
-  const cleAdresse = (m, cote) => { const x = adresseDe(m, cote); return x.v ? ['geo-v4', x.a, x.cp || x.d, x.v].map(y => String(y).toLowerCase()).join('|') : ''; };
+  const cleAdresse = (m, cote) => { const x = adresseDe(m, cote); return x.v ? ['geo-v5', paysMission(m,cote) || '', x.a, x.cp || x.d, x.v].map(y => String(y).toLowerCase()).join('|') : ''; };
   async function chercherPoint(m, cote, fetchFn) {
+    if (paysMissionIncertain(m,cote)) {
+      try { await chargerPaysEuropeMission(m,cote,fetchFn); } catch (_) {}
+    }
     const cle = cleAdresse(m, cote); if (!cle) return null;
-    const x = adresseDe(m, cote), txt = [x.a, x.v, x.d].join(' ');
+    if (paysMissionIncertain(m,cote)) return {cle,trouve:false};
+    const x = adresseDe(m, cote);
     // V243 : pays limitrophes (Suisse, Italie, Espagne, Belgique, Allemagne, Luxembourg, Monaco, Andorre) : le service français ne les connaît pas → recherche de la commune par son nom.
-    const PAYS = [['CH', /suisse|switzerland|schweiz|svizzera/i], ['IT', /italie|italy|italia/i], ['ES', /espagne|spain|espa[nñ]a/i], ['BE', /belgique|belgium|belgi[eë]/i], ['DE', /allemagne|germany|deutschland/i], ['LU', /luxembourg/i], ['MC', /monaco/i], ['AD', /andorr/i]];
-    let pays = ''; for (const [c, re] of PAYS) if (re.test(txt)) { pays = c; break; } if (!pays && /^(CH|IT|ES|BE|DE|LU|MC|AD)$/i.test(String(x.d).trim())) pays = String(x.d).trim().toUpperCase();
-    if (!pays) {
+    const pays = paysMission(m,cote);
+    if (!pays || pays === 'FR') {
       // Requêtes de plus en plus larges (« se rapprocher au mieux », demande du 17/11/2026 : « Aéroport De Genève – Secteur France
       // Route Douanière, 01210 Ferney-Voltaire » n'était pas trouvée) : 1) adresse complète ; 2) sans nom de lieu avant « – » ou « , » ;
       // 3) la voie seule avec code postal et commune ; 4) la commune seule. La précision rendue dit ce qui a vraiment été trouvé.
@@ -293,9 +481,9 @@
     if (!x.v) return { cle, trouve: false };
     const r2 = await fetchFn('https://geocoding-api.open-meteo.com/v1/search?count=10&language=fr&format=json&name=' + encodeURIComponent(x.v));
     if (!r2 || !r2.ok) throw new Error('service communes');
-    const j2 = await r2.json(), LIM = ['FR', 'CH', 'IT', 'ES', 'BE', 'DE', 'LU', 'MC', 'AD'];
-    const l = ((j2 && j2.results) || []).filter(e => Number.isFinite(e.latitude) && Number.isFinite(e.longitude) && LIM.indexOf(String(e.country_code || '').toUpperCase()) >= 0);
-    const e = (pays && l.find(z => String(z.country_code).toUpperCase() === pays)) || (!pays && l[0]) || null;
+    const j2 = await r2.json();
+    const l = ((j2 && j2.results) || []).filter(e => Number.isFinite(e.latitude) && Number.isFinite(e.longitude) && norm(e.name) === norm(x.v) && (!pays || String(e.country_code || '').toUpperCase() === pays));
+    const e = l.length === 1 ? l[0] : null;
     return e ? { cle, trouve: true, point: { lat: e.latitude, lng: e.longitude, precision: 'ville' } } : { cle, trouve: false };
   }
   // Vrai si le point (lat,lng) est (à 400 m près) le centre de la commune de la mission alors qu'une adresse de rue est indiquée.
@@ -338,6 +526,15 @@
       return { lat: Number(p.lat), lng: Number(p.lng), precision: 'gps' };
     }
     const pt = POINTS[cleAdresse(m, cote)]; if (pt) return { lat: pt.lat, lng: pt.lng, precision: pt.precision };
+    const pays = paysMission(m, cote);
+    if (pays && pays !== 'FR') {
+      const nom = m[pre + '_city'] || (p && p.city);
+      const postal = p?.postal_code || cpDans(m[cote + '_address']);
+      const v = trouverVilleEurope(nom, pays);
+      if (v && verifierCodePostalEurope(nom, pays, postal) !== false) return {lat:v.lat, lng:v.lng, precision:'ville'};
+      return null;
+    }
+    if (paysMissionIncertain(m,cote)) return null;
     const dep = departementMission(m, cote);
     const v = trouverVille(m[pre + '_city'] || (p && p.city), dep); if (v) return { lat: v.lat, lng: v.lng, precision: 'ville' };
     // 29/11/2026 (Laurent, suite à Cluses/Publier absentes de la liste statique V : « on cherchera plutôt
@@ -385,9 +582,9 @@
     const out = [], deja = new Set(VILLES.map(v => v.n + '|' + v.dep));
     for (const m of missions || []) for (const cote of ['origin', 'destination']) {
       const nom = m[(cote === 'origin' ? 'from' : 'to') + '_city']; if (!nom) continue;
-      const dep = departementMission(m, cote); const k = norm(nom) + '|' + dep; if (deja.has(k)) continue; deja.add(k);
+      const pays = paysMission(m,cote), dep = departementMission(m, cote); if (aliasCommune(nom, dep)) continue; const k = norm(nom) + '|' + (pays && pays !== 'FR' ? pays : dep); if (deja.has(k)) continue; deja.add(k);
       const c = coordonnees(m, cote);
-      out.push({ nom, dep, lat: c ? c.lat : null, lng: c ? c.lng : null, n: norm(nom), source: 'missions', precision: c ? c.precision : null });
+      out.push({ nom, dep, pays: pays && pays !== 'FR' ? pays : null, lat: c ? c.lat : null, lng: c ? c.lng : null, n: norm(nom), source: 'missions', precision: c ? c.precision : null });
     }
     return out;
   }
@@ -406,7 +603,20 @@
       if (s >= 0) res.push({ type: 'departement', code: d.code, libelle: d.nom + ' (' + d.code + ')', detail: 'département · ' + REGIONS[d.region], s: s + 0.1 });
     }
     if (types.includes('ville') && !numero) for (const v of VILLES.concat(options.villes || [])) {
-      const s = score(v.n); if (s >= 0) res.push({ type: 'ville', nom: v.nom, dep: v.dep, lat: v.lat, lng: v.lng, libelle: v.nom + (v.dep ? ' (' + v.dep + ')' : ''), detail: 'ville' + (v.dep && DEPARTEMENTS[v.dep] ? ' · ' + DEPARTEMENTS[v.dep].nom : ''), s: s + 0.3 });
+      if (aliasCommune(v.nom, v.dep)) continue;
+      const pays = v.pays || /^frontaliere_([A-Z]{2})$/i.exec(v.source || '')?.[1]?.toUpperCase() || null;
+      const s = score(v.n); if (s >= 0) res.push({ type: 'ville', nom: v.nom, dep: v.dep, pays, codeInsee: v.codeInsee || null, lat: v.lat, lng: v.lng, libelle: v.nom + ((pays || v.dep) ? ' (' + (pays || v.dep) + ')' : ''), detail: 'ville' + (pays ? ' · ' + pays : v.dep && DEPARTEMENTS[v.dep] ? ' · ' + DEPARTEMENTS[v.dep].nom : ''), s: s + 0.3 });
+    }
+    if (types.includes('ville') && !numero) for (const [pays, index] of indexEurope) {
+      const ids = new Set();
+      for (const [key, entries] of index) {
+        const rank = score(key); if (rank < 0) continue;
+        for (const v of entries) {
+          if (ids.has(v.id)) continue;
+          ids.add(v.id);
+          res.push({type:'ville', nom:v.nom, dep:'', pays, geonamesId:v.id, lat:v.lat, lng:v.lng, libelle:v.nom+' ('+pays+')', detail:'ville · '+pays, s:rank+0.3});
+        }
+      }
     }
     res.sort((a, b) => a.s - b.s || a.libelle.localeCompare(b.libelle, 'fr'));
     const vus = new Set(); const out = [];
@@ -421,7 +631,22 @@
     if (zone.type === 'departement') return departementMission(m, c) === zone.code;
     if (zone.type === 'region') { const d = departementMission(m, c); return !!(d && DEPARTEMENTS[d].region === zone.code); }
     if (zone.type === 'ville') {
-      const nomM = norm(m[pre + '_city'] || (m[c] && m[c].city));
+      const raw = m[pre + '_city'] || (m[c] && m[c].city);
+      if (zone.pays) {
+        if (paysMission(m, c) !== zone.pays) return false;
+        const v = trouverVilleEurope(raw, zone.pays);
+        if (zone.geonamesId && v) return String(zone.geonamesId) === String(v.id);
+        return norm(raw) === norm(zone.nom) && !zone.geonamesId;
+      }
+      const paysM = paysMission(m,c);
+      if (paysM && paysM !== 'FR' && zone.dep && DEPARTEMENTS[zone.dep]) return false;
+      const depM = departementMission(m, c);
+      const alias = aliasCommune(raw, depM);
+      if (alias && norm(alias.actuel) === norm(zone.nom) && (!zone.dep || zone.dep === alias.parentDep)) return true;
+      if (zone.codeInsee && alias) return String(zone.codeInsee) === String(alias.parentCode);
+      const commune = trouverVille(raw, depM);
+      if (zone.codeInsee && commune?.codeInsee && rayonKm <= 0) return String(zone.codeInsee) === commune.codeInsee;
+      const nomM = norm(raw);
       if (nomM && nomM === norm(zone.nom)) { const d = departementMission(m, c); if (!zone.dep || !d || d === zone.dep) return true; }
       // V246 (demande de Laurent) : une ville non répertoriée ou sans point GPS précis ne doit pas disparaître silencieusement
       // du filtre « Ville + rayon » — on la garde (comme le fait déjà le filtre « distance depuis ma position »), le badge
@@ -445,9 +670,9 @@
   function libelleZone(z) {
     if (z.type === 'departement') return DEPARTEMENTS[z.code] ? DEPARTEMENTS[z.code].nom + ' (' + z.code + ')' : z.code;
     if (z.type === 'region') return REGIONS[z.code] || z.code;
-    return z.nom + (z.dep ? ' (' + z.dep + ')' : '');
+    return z.nom + ((z.pays || z.dep) ? ' (' + (z.pays || z.dep) + ')' : '');
   }
-  const api = { POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
+  const api = { paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
