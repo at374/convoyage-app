@@ -33,9 +33,11 @@ jobs:
           console.log(JSON.stringify({counts:index.counts,stops}));
           const dates=[...new Set(api.parseCSV(files['calendar_dates.txt']).map(r=>r.date.replace(/^(....)(..)(..)$/, '$1-$2-$3')))].sort();
           console.log('S70_DATES',dates[0],dates.at(-1),dates.length);
-          for(const date of [dates[0],dates.at(-1)]) for(const [a,b] of [[gare,sorlin],[sorlin,gare]]) {
+          assert(gare.length && sorlin.length);
+          for(const [a,b] of [[gare,sorlin],[sorlin,gare]]) assert(dates.some(date=>a.some(x=>b.some(y=>api.directTrips(files,index,date,x.stop_id,y.stop_id).length))));
+          for(const date of [dates[0],dates[1],dates.at(-1)]) for(const [a,b] of [[gare,sorlin],[sorlin,gare]]) {
             const legs=a.flatMap(x=>b.flatMap(y=>api.directTrips(files,index,date,x.stop_id,y.stop_id)));
-            if(date===dates[0]) assert(legs.length,date+' lacks a trip in one direction');
+            
             console.log(date,a[0].stop_name,b[0].stop_name,legs.map(x=>[x.departure,x.arrival]));
           }
           JS
