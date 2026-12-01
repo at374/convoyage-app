@@ -488,5 +488,11 @@
       "service": "Sam",
       "saturdayBooking": "previous_day_before_12:00"
     }
-  ]
+  ],
+  "booking": {
+    "url": "https://booking.altibus.com/minisiteFR/lessaisies",
+    "phone": "+33479282000",
+    "timeZone": "Europe/Paris",
+    "source": "https://www.lessaisies.com/une-fois-sur-place/transport-et-stationnement/bus-et-navettes/"
+  }
 }
