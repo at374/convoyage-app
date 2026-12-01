@@ -2738,6 +2738,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const remainingMs=s.pending&&Array.isArray(s.deadlines)&&s.deadlines.length?Math.max(0,Math.max(...s.deadlines)-Date.now()):0;
   const tooEarly=[],eligible=[];
   for(const j of s.items){
+   if(s.task.liveReturn&&!(ms(j.departure)>=ms(s.task.earliestDeparture)))continue;
    const excluded=!j.computing&&(j.reasons.includes('départ avant la fin de la mission précédente')||j.reasons.includes('départ avant la relance')||j.reasons.includes('trajet hors plage de jour ou date de mission')||j.reasons.some(r=>r.startsWith('arrivée trop tôt pour le créneau choisi')||!s.task.afterMissedTransport&&r.startsWith('marche trop longue')));
    (excluded?tooEarly:eligible).push(j);
   }

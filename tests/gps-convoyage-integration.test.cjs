@@ -102,3 +102,42 @@ test('Recherche sélective : l’heure dépassée seule ne termine jamais l’Al
   assert.equal(select({onlyJonction:true}), 'Jonction');
   assert.equal(select({liveDelayPlan:{},next:{}}), 'Jonction décalée');
 });
+
+test('Actualiser Retour repart du GPS actuel lorsque la livraison est passée et préserve la préparation future',async()=>{
+  const {runInNewContext}=require('node:vm');
+  const from=app.indexOf('        refreshDirection.onclick=async()=>{');
+  const to=app.indexOf('        section.appendChild(refreshDirection);',from);
+  assert.ok(from>=0&&to>from);
+  const simulate=async(deliveryDate,hasGps=true)=>{
+    const calls=[];
+    const button={dataset:{},disabled:false};
+    const context={
+      refreshDirection:button,panel:{isConnected:true},Date,deliveryDate,
+      parisServiceDay:value=>value.slice(0,10),activeDay:null,key:'Retour',m:{status:'acceptee'},
+      arriveeGps:()=>null,transportMissionKey:'mission',transportDestinations:{Retour:{}},
+      isReturnLabel:label=>label==='Retour',hubHosts:{Retour:{remove:()=>calls.push('cache masqué')}},
+      pendingViews:{},lastViews:{},masquerRecherche:()=>{},path:{},home:'Domicile',liveReturn:null,bt:button,
+      navigator:hasGps?{geolocation:{getCurrentPosition:success=>{
+        calls.push('GPS');
+        success({coords:{latitude:46.37,longitude:6.48,accuracy:10}});
+      }}}:{},
+      origineTransportManque:async(lat,lon)=>({lat,lon,address:'Position réelle',city:''}),
+      $:()=>({hidden:false}),startTransportHub:(...args)=>calls.push(args)
+    };
+    runInNewContext(app.slice(from,to),context);
+    const pressedAt=Date.now();
+    await button.onclick();
+    return {calls,context,pressedAt};
+  };
+  const live=await simulate(new Date(Date.now()-60000).toISOString());
+  assert.deepEqual(live.calls,['cache masqué','GPS',[false,'Retour']]);
+  assert.equal(live.context.liveReturn.lat,46.37);
+  assert.ok(Date.parse(live.context.liveReturn.earliest)>=live.pressedAt);
+  assert.match(live.context.path.textContent,/Position réelle → Domicile/);
+  const future=await simulate(new Date(Date.now()+86400000).toISOString());
+  assert.deepEqual(future.calls,[[false,'Retour']]);
+  assert.equal(future.context.liveReturn,null);
+  const noGps=await simulate(new Date(Date.now()-60000).toISOString(),false);
+  assert.deepEqual(noGps.calls,['cache masqué']);
+  assert.match(noGps.context.path.textContent,/GPS indisponible/);
+});

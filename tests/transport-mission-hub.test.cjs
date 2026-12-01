@@ -1319,3 +1319,28 @@ test('TeMo’b : retard affichable uniquement pour une course, un arrêt et une 
  assert.equal(H.gtfsRealtimeDepartures(message,now+301000).departures.size,0);
  assert.throws(()=>H.gtfsRealtimeDepartures(message.subarray(0,-1),now));
 });
+
+test('Retour GPS à 18 h 21 : écarte les trajets partis, même pendant le calcul et au-delà de la fermeture du site',async()=>{
+ const earliestDeparture=at(18,21);
+ const times=[at(16,48),at(18,20),at(18,25)];
+ let finish;
+ const final=new Promise(resolve=>{finish=resolve;});
+ const session=H.createSession({
+  tasks:[{label:'Retour',from:STOP1,to:STOP2,earliestDeparture,liveReturn:true}],
+  providers:{test:{name:'Horaires test',enabled:()=>true,run:async task=>{
+   assert.deepEqual(task.from,STOP1);
+   assert.equal(H.queryWindow(task).when,earliestDeparture);
+   return times.map((departure,i)=>({source:'Horaires test',legs:[bus(departure,at(20,46),STOP1,STOP2,{line:String(i)})]}));
+  }}},
+  onUpdate:(_,view)=>{
+   for(const journey of [...view.picks.map(p=>p.journey),...view.others,...view.hiddenPool]){
+    assert.ok(Date.parse(journey.departure)>=Date.parse(earliestDeparture));
+   }
+   if(view.done)finish(view);
+  }
+ });
+ try{
+  const result=await final;
+  assert.deepEqual(H.selectJourneyCards(result,null).map(j=>j.departure),[times[2]]);
+ }finally{session.dispose();}
+});
