@@ -5069,6 +5069,24 @@ function viewFingerprint(v){
  return [v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,
   (v.flexCandidates||[]).map(c=>JSON.stringify([c.network,c.tripId,c.pickupWindow,c.pickupRule])).join('|'),Object.entries(v.errors||{}).map(([k,e])=>k+e).join('|'),Object.entries(v.received||{}).join('|'),ordreInverse?'desc':'asc'].join('#');
 }
+function tignes1550EveningFor(task){
+ const start=parisDayParts(task?.earliestDeparture),end=parisDayParts(task?.latestArrival);
+ const day=(end||start)?.day;
+ if(!day||day<'2026-12-12'||day>'2027-05-02')return [];
+ const lac={lat:45.469638,lon:6.907286};
+ const brevieres={lat:45.50687,lon:6.921583};
+ const near=(endpoint,point,radius)=>{
+  const location=pt(endpoint);
+  return location&&meters(location,point)<=radius;
+ };
+ const towardLac=near(task?.from,brevieres,450)&&near(task?.to,lac,500);
+ const towardBrevieres=near(task?.from,lac,500)&&near(task?.to,brevieres,450);
+ const trips=towardLac?[[1245,1275],[1365,1395]]:towardBrevieres?[[1275,1305],[1395,1425]]:[];
+ return trips.filter(([departure,arrival])=>
+  (start?.day!==day||departure>=start.minute)&&(end?.day!==day||arrival<=end.minute))
+  .map(([departure,arrival])=>hmFromSeconds(departure*60)+' → '+hmFromSeconds(arrival*60));
+}
+
 function tignesContinuousService(task){
  const start=parisDayParts(task?.earliestDeparture),end=parisDayParts(task?.latestArrival);
  const day=(end||start)?.day;
@@ -5372,6 +5390,15 @@ function render(host,v){
   }
  }
 
+ const tignesEvening=v.done?tignes1550EveningFor(v.task):[];
+ if(tignesEvening.length){
+  const note=el(doc,'p','cp-hub-note','Tignes 1550 · Navette gratuite du soir entre Les Brévières et Tignes le Lac : '+tignesEvening.join(' · ')+'. Arrêt exact au Lac à confirmer. ');
+  const link=el(doc,'a',null,'Consulter la fiche officielle');
+  link.href='https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_1550_HIVER.pdf';
+  link.target='_blank';link.rel='noopener noreferrer';
+  note.appendChild(link);
+  host.appendChild(note);
+ }
  if(v.done&&tignesContinuousService(v.task)){
   const note=el(doc,'p','cp-hub-note','Tignes 2100 · Navette gratuite en service continu de 8 h 30 à 20 h 30. Heure de passage non confirmée. ');
   const link=el(doc,'a',null,'Consulter la fiche officielle');
