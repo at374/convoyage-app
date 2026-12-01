@@ -1690,7 +1690,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     $('dOk').onclick = deconnecter;
     $('eOk').onclick = async () => {
       if (!confirm('Effacer définitivement toutes tes missions, alertes et réglages du serveur ? L’extension renverra les missions à sa prochaine synchronisation si elle reste connectée.')) return;
-      try { await api.effacerMesDonnees(); globalThis.CPAccount?.storage?.removeItem('cp_cache'); Object.assign(etat, { missions: [], alertes: [], reglages: null }); actualiserSuiviApresSynchro(); toast('Données effacées'); afficher(); } catch (e) { toast(e.message); }
+      try { ++generationChargementMissions; ++revisionAnnulations; await api.effacerMesDonnees(); ++generationChargementMissions; ++revisionAnnulations; globalThis.CPAccount?.storage?.removeItem('cp_cache'); globalThis.CPAccount?.storage?.removeItem('cp_annul'); Object.assign(etat, { missions: [], alertes: [], reglages: null, factures: [] }); actualiserSuiviApresSynchro(); toast('Données effacées'); afficher(); } catch (e) { toast(e.message); }
     };
   }
   const duree = h => { const t = Math.round(h * 60); return t < 60 ? t + ' min' : Math.floor(t / 60) + ' h' + (t % 60 ? String(t % 60).padStart(2, '0') : ''); };
