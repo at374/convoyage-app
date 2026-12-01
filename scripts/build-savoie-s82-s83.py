@@ -13,7 +13,7 @@ LAST = date(2027, 5, 2)
 WEEKDAYS = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
 
 
-def build(source, output, lines=('S82', 'S83'), first=FIRST, last=LAST, weekdays=range(7)):
+def build(source, output, lines=('S82', 'S83'), first=FIRST, last=LAST, weekdays=range(7), stop_filter=None):
     with ZipFile(source) as feed:
         def rows(table):
             with feed.open(table + '.txt') as file:
@@ -22,6 +22,13 @@ def build(source, output, lines=('S82', 'S83'), first=FIRST, last=LAST, weekdays
         routes = [row for row in rows('routes') if row['route_short_name'] in lines]
         route_ids = {row['route_id'] for row in routes}
         trips = [row for row in rows('trips') if row['route_id'] in route_ids]
+        trip_ids = {row['trip_id'] for row in trips}
+        times = [row for row in rows('stop_times') if row['trip_id'] in trip_ids]
+        if stop_filter is not None:
+            calls = {}
+            for row in times:
+                calls.setdefault(row['trip_id'], []).append(row)
+            trips = [row for row in trips if stop_filter(calls.get(row['trip_id'], []))]
         services = {row['service_id'] for row in trips}
         calendars = {row['service_id']: row for row in rows('calendar') if row['service_id'] in services}
         exceptions = {(row['service_id'], row['date']): row['exception_type']
@@ -43,7 +50,7 @@ def build(source, output, lines=('S82', 'S83'), first=FIRST, last=LAST, weekdays
         active_services = {service for service, _, _ in dates}
         trips = [row for row in trips if row['service_id'] in active_services]
         trip_ids = {row['trip_id'] for row in trips}
-        times = [row for row in rows('stop_times') if row['trip_id'] in trip_ids]
+        times = [row for row in times if row['trip_id'] in trip_ids]
         stop_ids = {row['stop_id'] for row in times}
         stops = [row for row in rows('stops') if row['stop_id'] in stop_ids]
         agency_ids = {row['agency_id'] for row in routes}
