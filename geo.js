@@ -229,6 +229,13 @@
       const t = norm(raw || '');
       for (const [name, code] of Object.entries(noms)) if (t === name || t.endsWith(' ' + name)) return code;
     }
+    // Infer only from a unique indexed foreign country, after the national index is loaded.
+    if (communesFranceChargees && villesFrontalieresChargees) {
+      const city = norm(m[pre + '_city'] || p.city || '');
+      const matches = indexVilles.get(city) || [];
+      const foreign = new Set(matches.map(v => /^frontaliere_([A-Z]{2})$/i.exec(v.source || '')?.[1]?.toUpperCase()).filter(Boolean));
+      if (foreign.size === 1 && !matches.some(v => DEPARTEMENTS[v.dep])) return [...foreign][0];
+    }
     return null;
   }
   function departementMission(m, cote) {
