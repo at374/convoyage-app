@@ -184,26 +184,29 @@ async function marquerMissionsAbsentes(url, key, userId, cycleStartedAt) {
 // et sans le risque de retirer à tort une mission dont la zone n'a tout simplement pas encore été relue.
 async function enregistrerPassesReussies(url, key, userId, passesReussies) {
   if (!passesReussies.length) return;
-  const maintenant = new Date().toISOString();
-  const lignes = passesReussies.map((p) => ({ user_id: userId, platform: PLATFORM, cote: p.cote, dep: p.dep, lu_le: maintenant }));
+  // Horodatage du début de la passe, jamais de sa fin.
+  const lignes = passesReussies.map((p) => ({ user_id: userId, platform: PLATFORM, cote: p.cote, dep: p.dep, lu_le: p.debut }));
   await supabaseUpsert(url, key, 'plateforme_passes_etat', lignes, 'user_id,platform,cote,dep');
 }
-async function marquerMissionsDisparuesPrecisement(url, key, userId) {
+async function marquerMissionsDisparuesPrecisement(url, key, userId, passesReussies, idsVus) {
   const [rEtat, rMissions] = await Promise.all([
     fetch(`${url}/rest/v1/plateforme_passes_etat?user_id=eq.${userId}&platform=eq.${PLATFORM}&select=cote,dep,lu_le`, { headers: { apikey: key, Authorization: `Bearer ${key}` } }),
     fetch(`${url}/rest/v1/missions?user_id=eq.${userId}&platform=eq.${PLATFORM}&kind=eq.disponible&status=eq.disponible&select=external_id,from_department,to_department,last_seen_at`, { headers: { apikey: key, Authorization: `Bearer ${key}` } }),
   ]);
   if (!rEtat.ok) throw new Error('lecture plateforme_passes_etat: ' + rEtat.status + ' ' + await rEtat.text());
   if (!rMissions.ok) throw new Error('lecture missions (purge précise): ' + rMissions.status + ' ' + await rMissions.text());
-  const etat = new Map((await rEtat.json()).map((x) => [x.cote + '|' + x.dep, x.lu_le]));
+  // Ne pas réutiliser les anciens horodatages potentiellement erronés.
+  const etat = new Map(passesReussies.map((x) => [x.cote + '|' + x.dep, x.debut]));
   const missions = await rMissions.json();
   const idsDisparus = missions.filter((m) => {
     const vuDepart = m.from_department && etat.get('depart|' + m.from_department);
     const vuArrivee = m.to_department && etat.get('arrivee|' + m.to_department);
-    return (vuDepart && vuDepart > m.last_seen_at) || (vuArrivee && vuArrivee > m.last_seen_at);
+    if (idsVus.has(String(m.external_id))) return false;
+    const vu = Date.parse(m.last_seen_at);
+    return (vuDepart && Date.parse(vuDepart) > vu) || (vuArrivee && Date.parse(vuArrivee) > vu);
   }).map((m) => m.external_id);
   if (!idsDisparus.length) return 0;
-  const q = new URLSearchParams({ user_id: 'eq.' + userId, platform: 'eq.' + PLATFORM, external_id: 'in.(' + idsDisparus.map(encodeURIComponent).join(',') + ')' });
+  const q = new URLSearchParams({ user_id: 'eq.' + userId, platform: 'eq.' + PLATFORM, kind: 'eq.disponible', status: 'eq.disponible', external_id: 'in.(' + idsDisparus.map(encodeURIComponent).join(',') + ')' });
   const r = await fetch(url + '/rest/v1/missions?' + q.toString(), { method: 'PATCH', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key, Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'plus_vue' }) });
   if (!r.ok) throw new Error('marquage missions DriiveMe disparues (précis): ' + r.status + ' ' + await r.text());
   return idsDisparus.length;
@@ -364,8 +367,9 @@ async function traiterLot(page, aLire, villeCache) {
     try {
       const v = await dmVille(page, pas.dep, villeCache);
       if (!v) { statut = 'partiel'; detail = 'ville introuvable pour le département ' + pas.dep; continue; }
+      const debut = new Date().toISOString();
       const x = await dmPages(page, pas.cote, v.id);
-      if (x.complet) { depsOk++; passesReussies.push({ cote: pas.cote, dep: pas.dep }); } else { statut = 'partiel'; detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.dep + ' : liste incomplète'; }
+      if (x.complet) { depsOk++; passesReussies.push({ cote: pas.cote, dep: pas.dep, debut }); } else { statut = 'partiel'; detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.dep + ' : liste incomplète'; }
       for (const m of x.missions) {
         const prev = missionsBucket[m.external_id] || {};
         missionsBucket[m.external_id] = { ...prev, ...m, platform: 'DriiveMe', first_seen_at: prev.first_seen_at || new Date().toISOString(), last_seen_at: new Date().toISOString() };
@@ -694,14 +698,15 @@ async function runSync() {
   // d'être relue sans qu'elle y réapparaisse. Tourne à chaque appel, indépendamment du tour national complet.
   try {
     await enregistrerPassesReussies(SUPABASE_URL, SERVICE_KEY, USER_ID, passesReussies);
-    const nbDisparues = await marquerMissionsDisparuesPrecisement(SUPABASE_URL, SERVICE_KEY, USER_ID);
+    const nbDisparues = (!connexion && !cloudflareBloque && !blocageSilencieux) ? await marquerMissionsDisparuesPrecisement(SUPABASE_URL, SERVICE_KEY, USER_ID, passesReussies, new Set(rows.map(r => String(r.external_id)))) : 0;
     if (nbDisparues) console.log(`[driiveme-sync] ${nbDisparues} mission(s) disparue(s) détectée(s) par zone (purge précise)`);
   } catch (e) { console.error(`[driiveme-sync] purge précise par zone échouée : ${e.message}`); }
   // Filet de secours (cf. commentaire sur marquerMissionsStagnantes) pour ce que la purge précise ne couvre
   // pas (départements manquants, démarrage à froid) : seuil large pour ne jamais retirer à tort une mission
   // dont la zone n'a simplement pas encore été relue.
   try {
-    const nbStagnantes = await marquerMissionsStagnantes(SUPABASE_URL, SERVICE_KEY, USER_ID, 48);
+    // Une ancienneté seule ne prouve pas une disparition.
+    const nbStagnantes = 0;
     if (nbStagnantes) console.log(`[driiveme-sync] ${nbStagnantes} mission(s) non revue(s) depuis 48h marquée(s) plus_vue (filet de secours)`);
   } catch (e) { console.error(`[driiveme-sync] purge par ancienneté échouée : ${e.message}`); }
   // Pause progressive : s'allonge à chaque blocage Cloudflare consécutif, se remet à zéro dès qu'un appel
