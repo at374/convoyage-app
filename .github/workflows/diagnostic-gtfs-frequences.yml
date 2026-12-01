@@ -24,6 +24,14 @@ jobs:
                   names = z.namelist()
                   print(label, 'tables:', names, flush=True)
                   print(label, 'frequencies:', any(n.rsplit('/',1)[-1]=='frequencies.txt' for n in names), flush=True)
+          import pathlib
+          for archive in sorted(pathlib.Path('data/gtfs').glob('*.zip')):
+              try:
+                  with zipfile.ZipFile(archive) as z:
+                      if any(n.rsplit('/',1)[-1]=='frequencies.txt' for n in z.namelist()):
+                          print('RESEAU AVEC FREQUENCES:', archive.name, flush=True)
+              except (OSError, zipfile.BadZipFile) as e:
+                  print('Archive illisible:', archive.name, str(e), flush=True)
           inspect('data/gtfs/skibus-courchevel.zip', 'Archive locale')
           spec = next(s for s in b.MIRROR if s['id']=='skibus-courchevel')
           url = b.current_dataset_zip(spec['dataset'], spec['url'])
