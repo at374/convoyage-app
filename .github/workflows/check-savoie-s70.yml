@@ -1,0 +1,45 @@
+name: Vérification GTFS S70
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  gtfs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Vérifier la carte publique S81
+        continue-on-error: true
+        run: |
+          curl -fsSL --max-time 25 'https://at374.github.io/convoyage-app/carte-transports.html?check=s81-425' -o /tmp/current-map.html
+          grep -Fq 'S81 Bourg-Saint-Maurice ↔ Sainte-Foy-Tarentaise' /tmp/current-map.html
+          curl -fsSL --max-time 25 'https://at374.github.io/convoyage-app/data/gtfs/savoie-s81.zip?check=425' -o /tmp/current-s81.zip
+          echo 'e12951b2d6f9294bf80ba5411ec2797834f11d07a587fcfd6fb49ec0efad4524  /tmp/current-s81.zip' | sha256sum --check
+          echo S81_PUBLICATION_OK
+      - name: Extraire et tester le GTFS S70
+        run: |
+          curl -fsSL --retry 2 --max-time 120 'https://api.oura3.cityway.fr/dataflow/offre-tc/download?dataFormat=GTFS&dataProfil=OPENDATA&provider=CARS_REGION_73_TOURISME' -o /tmp/savoie.zip
+          python scripts/build-savoie-s70.py /tmp/savoie.zip /tmp/s70.zip
+          unzip -q /tmp/s70.zip -d /tmp/s70
+          node <<'JS'
+          const fs=require('node:fs'), assert=require('node:assert/strict'), api=require('./transport-gtfs-index');
+          const dir='/tmp/s70/';
+          const files=Object.fromEntries(fs.readdirSync(dir).map(name=>[name,fs.readFileSync(dir+name,'utf8')]));
+          const index=api.buildIndex(files);
+          const stops=[...index.stopById.values()];
+          const gare=stops.filter(s=>/gare routi/i.test(s.stop_name));
+          const sorlin=stops.filter(s=>/ramaz/i.test(s.stop_name));
+          console.log(JSON.stringify({counts:index.counts,stops}));
+          const dates=[...new Set(api.parseCSV(files['calendar_dates.txt']).map(r=>r.date.replace(/^(....)(..)(..)$/, '$1-$2-$3')))].sort();
+          console.log('S70_DATES',dates[0],dates.at(-1),dates.length);
+          for(const date of [dates[0],dates.at(-1)]) for(const [a,b] of [[gare,sorlin],[sorlin,gare]]) {
+            const legs=a.flatMap(x=>b.flatMap(y=>api.directTrips(files,index,date,x.stop_id,y.stop_id)));
+            if(date===dates[0]) assert(legs.length,date+' lacks a trip in one direction');
+            console.log(date,a[0].stop_name,b[0].stop_name,legs.map(x=>[x.departure,x.arrival]));
+          }
+          JS
+          sha256sum /tmp/s70.zip
+          echo S70_BASE64_BEGIN
+          base64 /tmp/s70.zip
+          echo S70_BASE64_END
