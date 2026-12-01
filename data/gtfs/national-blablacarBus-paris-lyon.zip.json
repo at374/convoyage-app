@@ -1,8 +1,8 @@
 {
   "operator": "blablacarBus",
   "file": "national-blablacarBus-paris-lyon.zip",
-  "sha256": "c9f3101228c24cdf5fa025d1733ff9dbd9707df41d0eea953046e272c307f9bd",
-  "bytes": 54710,
+  "sha256": "2e8eb25c4c4ee7bd67064c9382f55cf09b4ff98b3366697c3d4519164445b141",
+  "bytes": 52147,
   "bounds": [
     45.55,
     2.15,
@@ -14,8 +14,8 @@
   "excludedOutOfRegionDetourTrips": 16,
   "keepsCompleteTrips": false,
   "details": {
-    "routes": 633,
-    "trips": 633,
+    "routes": 621,
+    "trips": 621,
     "stops": 19,
     "fares": false,
     "bounds": [

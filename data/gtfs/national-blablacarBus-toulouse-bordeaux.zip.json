@@ -1,8 +1,8 @@
 {
   "operator": "blablacarBus",
   "file": "national-blablacarBus-toulouse-bordeaux.zip",
-  "sha256": "7558c3a070d010e03179803b5ddbe03c4f9d1fa352f34ff554bf591000001947",
-  "bytes": 15028,
+  "sha256": "940da9859857d3a4b790981a0d46a0a87f70cc8e0ef5cb2f4a1a4e8c6094bc46",
+  "bytes": 14849,
   "bounds": [
     43.35,
     -0.85,
@@ -14,8 +14,8 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": true,
   "details": {
-    "routes": 102,
-    "trips": 102,
+    "routes": 105,
+    "trips": 105,
     "stops": 43,
     "fares": false,
     "bounds": [

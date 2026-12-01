@@ -1,8 +1,8 @@
 {
   "operator": "blablacarBus",
   "file": "national-blablacarBus-paris-marseille.zip",
-  "sha256": "213d19be431e3c69874f5f21ab2c0e1ee58db871efe854ce2fa8df7b3ae70784",
-  "bytes": 101967,
+  "sha256": "6b67103e6818dd51487d08997bad2c1b6750f1a5c8dae0e5de426a7ad1d67e62",
+  "bytes": 98880,
   "bounds": [
     43.1,
     2.15,
@@ -14,8 +14,8 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": true,
   "details": {
-    "routes": 871,
-    "trips": 871,
+    "routes": 863,
+    "trips": 863,
     "stops": 200,
     "fares": false,
     "bounds": [

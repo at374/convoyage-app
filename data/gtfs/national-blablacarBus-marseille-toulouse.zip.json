@@ -1,8 +1,8 @@
 {
   "operator": "blablacarBus",
   "file": "national-blablacarBus-marseille-toulouse.zip",
-  "sha256": "df710934cf902e38a1b3bdd452394a8d29840f4007697656999f1c06eb13cf98",
-  "bytes": 36843,
+  "sha256": "6749579a9181e10f53caf33d5da5f4549f6ac6fb1a35c19ead6a352b358c8b20",
+  "bytes": 36112,
   "bounds": [
     43.05,
     1.25,
@@ -14,8 +14,8 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": true,
   "details": {
-    "routes": 277,
-    "trips": 277,
+    "routes": 281,
+    "trips": 281,
     "stops": 88,
     "fares": false,
     "bounds": [
