@@ -561,9 +561,9 @@
     const out = [], deja = new Set(VILLES.map(v => v.n + '|' + v.dep));
     for (const m of missions || []) for (const cote of ['origin', 'destination']) {
       const nom = m[(cote === 'origin' ? 'from' : 'to') + '_city']; if (!nom) continue;
-      const dep = departementMission(m, cote); if (aliasCommune(nom, dep)) continue; const k = norm(nom) + '|' + dep; if (deja.has(k)) continue; deja.add(k);
+      const pays = paysMission(m,cote), dep = departementMission(m, cote); if (aliasCommune(nom, dep)) continue; const k = norm(nom) + '|' + (pays && pays !== 'FR' ? pays : dep); if (deja.has(k)) continue; deja.add(k);
       const c = coordonnees(m, cote);
-      out.push({ nom, dep, lat: c ? c.lat : null, lng: c ? c.lng : null, n: norm(nom), source: 'missions', precision: c ? c.precision : null });
+      out.push({ nom, dep, pays: pays && pays !== 'FR' ? pays : null, lat: c ? c.lat : null, lng: c ? c.lng : null, n: norm(nom), source: 'missions', precision: c ? c.precision : null });
     }
     return out;
   }
@@ -583,7 +583,8 @@
     }
     if (types.includes('ville') && !numero) for (const v of VILLES.concat(options.villes || [])) {
       if (aliasCommune(v.nom, v.dep)) continue;
-      const s = score(v.n); if (s >= 0) res.push({ type: 'ville', nom: v.nom, dep: v.dep, codeInsee: v.codeInsee || null, lat: v.lat, lng: v.lng, libelle: v.nom + (v.dep ? ' (' + v.dep + ')' : ''), detail: 'ville' + (v.dep && DEPARTEMENTS[v.dep] ? ' · ' + DEPARTEMENTS[v.dep].nom : ''), s: s + 0.3 });
+      const pays = v.pays || /^frontaliere_([A-Z]{2})$/i.exec(v.source || '')?.[1]?.toUpperCase() || null;
+      const s = score(v.n); if (s >= 0) res.push({ type: 'ville', nom: v.nom, dep: v.dep, pays, codeInsee: v.codeInsee || null, lat: v.lat, lng: v.lng, libelle: v.nom + ((pays || v.dep) ? ' (' + (pays || v.dep) + ')' : ''), detail: 'ville' + (pays ? ' · ' + pays : v.dep && DEPARTEMENTS[v.dep] ? ' · ' + DEPARTEMENTS[v.dep].nom : ''), s: s + 0.3 });
     }
     if (types.includes('ville') && !numero) for (const [pays, index] of indexEurope) {
       const ids = new Set();
@@ -616,6 +617,8 @@
         if (zone.geonamesId && v) return String(zone.geonamesId) === String(v.id);
         return norm(raw) === norm(zone.nom) && !zone.geonamesId;
       }
+      const paysM = paysMission(m,c);
+      if (paysM && paysM !== 'FR' && zone.dep && DEPARTEMENTS[zone.dep]) return false;
       const depM = departementMission(m, c);
       const alias = aliasCommune(raw, depM);
       if (alias && norm(alias.actuel) === norm(zone.nom) && (!zone.dep || zone.dep === alias.parentDep)) return true;
@@ -646,7 +649,7 @@
   function libelleZone(z) {
     if (z.type === 'departement') return DEPARTEMENTS[z.code] ? DEPARTEMENTS[z.code].nom + ' (' + z.code + ')' : z.code;
     if (z.type === 'region') return REGIONS[z.code] || z.code;
-    return z.nom + (z.dep ? ' (' + z.dep + ')' : '');
+    return z.nom + ((z.pays || z.dep) ? ' (' + (z.pays || z.dep) + ')' : '');
   }
   const api = { chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
   root.CPGeo = api;
