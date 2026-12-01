@@ -271,6 +271,14 @@
     }
     return matches.length === 1 ? matches[0] : null;
   }
+  function verifierGpsEurope(nom, pays, lat, lng) {
+    const index = indexEurope.get(String(pays || '').toUpperCase());
+    if (!index || lat == null || lng == null || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng)) || Math.abs(lat)>90 || Math.abs(lng)>180 || (Number(lat)===0 && Number(lng)===0)) return null;
+    const candidates = index.get(norm(nom)) || [];
+    if (!candidates.length) return null;
+    const distances = candidates.map(v => volOiseauKm(v, {lat:Number(lat), lng:Number(lng)}));
+    return Math.min(...distances) <= 30;
+  }
   function trouverVilleEurope(nom, pays) {
     const list = indexEurope.get(String(pays || '').toUpperCase())?.get(norm(nom)) || [];
     return list.length === 1 ? list[0] : null;
@@ -607,7 +615,7 @@
     if (z.type === 'region') return REGIONS[z.code] || z.code;
     return z.nom + (z.dep ? ' (' + z.dep + ')' : '');
   }
-  const api = { chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
+  const api = { verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
