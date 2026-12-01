@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s35": {
+    "network": "Cars Région Savoie · S35 Saint-Jean-de-Maurienne – Les Bottières",
+    "file": "savoie-s35.zip",
+    "bounds": [
+      45.255,
+      6.287,
+      45.289,
+      6.367
+    ],
+    "bytes": 2838,
+    "sha256": "1116f81098ff765e061583ccb4233616fd30b5745f83d2d362a25917c43dcfcf",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 9,
+    "routes": 1,
+    "stops": 15
+  },
   "savoie-s70": {
     "network": "Cars Région Savoie · S70 Aime – Plagne Montalbert",
     "file": "savoie-s70.zip",
