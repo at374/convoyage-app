@@ -1,0 +1,107 @@
+name: Audit arrêts S71
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Vérifier les courses matinales publiées
+        run: |
+          site=https://at374.github.io/convoyage-app
+          curl -fsSL --max-time 25 "$site/carte-transports.html?audit=$GITHUB_RUN_ID" -o /tmp/map
+          grep -Fq 'Trois courses matinales arrivent à Aime à 7 h 45' /tmp/map
+          curl -fsSL --max-time 25 "$site/data/gtfs/savoie-s71-matin.zip?audit=$GITHUB_RUN_ID" -o /tmp/live.zip
+          cmp /tmp/live.zip data/gtfs/savoie-s71-matin.zip
+      - name: Comparer les quais de la S71
+        if: always()
+        run: |
+          curl -fsSL --retry 2 --max-time 120 'https://api.oura3.cityway.fr/dataflow/offre-tc/download?dataFormat=GTFS&dataProfil=OPENDATA&provider=CARS_REGION_73_TOURISME' -o /tmp/full.zip
+          python - <<'PY'
+          from datetime import date
+          from runpy import run_path
+          from zipfile import ZipFile
+          from io import TextIOWrapper
+          import csv
+          build = run_path('scripts/build-savoie-s82-s83.py')['build']
+          build('/tmp/full.zip', '/tmp/s71.zip', ('S71',), date(2026, 12, 12), date(2027, 4, 24))
+          def stops(path):
+              with ZipFile(path) as archive, archive.open('stops.txt') as table:
+                  return {row['stop_id']: row['stop_name'] for row in csv.DictReader(TextIOWrapper(table, encoding='utf-8-sig'))}
+          run_path('scripts/build-savoie-s71.py')['build']('/tmp/base-original.zip')
+          current = stops('/tmp/base-original.zip')
+          full = stops('/tmp/s71.zip')
+          print('S71_COUNTS', len(current), len(full))
+          for key, name in full.items():
+              if key not in current:
+                  print('S71_MISSING', key, name)
+          with ZipFile('/tmp/s71.zip') as archive:
+              def rows(name):
+                  with archive.open(name + '.txt') as table:
+                      return list(csv.DictReader(TextIOWrapper(table, encoding='utf-8-sig')))
+              targets = {key for key, name in full.items() if 'Village' in name or 'Soleil' in name}
+              from collections import Counter
+              picked = [r for r in rows('stop_times') if r['stop_id'] in targets]
+              print('S71_FLAGS', Counter((r['pickup_type'], r['drop_off_type']) for r in picked))
+              trips = {t['trip_id']: t for t in rows('trips')}
+              dates = rows('calendar_dates')
+              for key in sorted(targets):
+                  calls = [r for r in picked if r['stop_id'] == key]
+                  print('S71_QUAI', full[key], sorted({(r['departure_time'], trips[r['trip_id']]['trip_headsign']) for r in calls}))
+          from collections import defaultdict
+          def calls_by_trip(path):
+              with ZipFile(path) as archive, archive.open('stop_times.txt') as table:
+                  calls = defaultdict(list)
+                  for row in csv.DictReader(TextIOWrapper(table, encoding='utf-8-sig')):
+                      calls[row['trip_id']].append(row)
+                  return {trip: sorted(rows, key=lambda row: int(row['stop_sequence'])) for trip, rows in calls.items()}
+          aliases = {'aime': '102425', 'centre': '102428', 'bellecote': '102426', 'aime2000': '102408',
+                     'belleplagne': '102427', 'plagne1800-bas': '102436'}
+          target_names = ('Village', 'Soleil')
+          original = calls_by_trip('/tmp/base-original.zip')
+          regional = calls_by_trip('/tmp/s71.zip')
+          def service_days(path):
+              from datetime import timedelta
+              with ZipFile(path) as archive:
+                  def table(name):
+                      filename = name + '.txt'
+                      if filename not in archive.namelist():
+                          return []
+                      with archive.open(filename) as file:
+                          return list(csv.DictReader(TextIOWrapper(file, encoding='utf-8-sig')))
+                  active = defaultdict(set)
+                  weekdays = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
+                  for row in table('calendar'):
+                      day = date.fromisoformat(row['start_date'])
+                      end = date.fromisoformat(row['end_date'])
+                      while day <= end:
+                          if row[weekdays[day.weekday()]] == '1':
+                              active[row['service_id']].add(day.strftime('%Y%m%d'))
+                          day += timedelta(days=1)
+                  for row in table('calendar_dates'):
+                      days = active[row['service_id']]
+                      if row['exception_type'] == '1':
+                          days.add(row['date'])
+                      else:
+                          days.discard(row['date'])
+                  return {row['trip_id']: active[row['service_id']] for row in table('trips')}
+          original_days = service_days('/tmp/base-original.zip')
+          regional_days = service_days('/tmp/s71.zip')
+          for trip, calls in original.items():
+              anchors = {(aliases[row['stop_id']], row['departure_time']) for row in calls}
+              matches = []
+              for other, candidate in regional.items():
+                  common = [i for i, row in enumerate(candidate)
+                            if (row['stop_id'].split(':')[3], row['departure_time']) in anchors]
+                  if len(common) < 2 or not original_days[trip] <= regional_days[other]:
+                      continue
+                  extra = [(full[row['stop_id']], row['departure_time']) for row in candidate[common[0]+1:common[-1]]
+                           if any(name in full[row['stop_id']] for name in target_names)]
+                  if extra:
+                      matches.append((other, len(common), len(original_days[trip]), len(original_days[trip] & regional_days[other]), sorted(original_days[trip] - regional_days[other])[:4], extra))
+              if calls[-1]['stop_id'] == 'aime' and matches:
+                  print('S71_RETOUR', trip, calls[-1]['arrival_time'], matches)
+          PY
