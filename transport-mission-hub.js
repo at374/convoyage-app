@@ -1366,6 +1366,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['rlv', "RLV Mobilités Riom", 'rlv-riom.zip', [45.83,3.02,45.98,3.24]],
  ['star_roanne', "Star Roanne", 'star-roanne.zip', [45.96,3.78,46.22,4.26]],
  ['plagne_montalbert','La Plagne · Aime Gare – Montalbert','plagne-montalbert.zip',[45.515,6.619,45.562,6.658]],
+ ['sainte_foy_village','Sainte-Foy · Navette Village','sainte-foy-village.zip',[45.568,6.879,45.606,6.899]],
  ['savoie_s80','Cars Région Savoie · S80 Bourg-Saint-Maurice – La Rosière','savoie-s80.zip',[45.605,6.765,45.635,6.870]],
  ['seez_ecudets','Haute-Tarentaise · Séez – Les Écudets','seez-ecudets.zip',[45.615,6.794,45.638,6.828]],
  ['bourg_seez','Haute-Tarentaise · Bourg-Saint-Maurice – Séez','bourg-seez.zip',[45.609,6.765,45.629,6.810]],

@@ -3,6 +3,22 @@
  "generatedAt": "2026-11-30T18:52:03.538595+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+  "sainte-foy-village": {
+    "network": "Sainte-Foy · Navette Village",
+    "file": "sainte-foy-village.zip",
+    "bounds": [
+      45.568,
+      6.879,
+      45.606,
+      6.899
+    ],
+    "bytes": 2478,
+    "sha256": "ea73e2c9e33a2118d851794bd3744bfc1edb9b80c398ea91a310e6f3213e285f",
+    "origin": "https://www.saintefoy-tarentaise.fr/wp-content/uploads/2026/11/Horaire-navette-Sainte-Foy-hiver.pdf",
+    "trips": 21,
+    "routes": 1,
+    "stops": 10
+  },
   "savoie-s80": {
     "network": "Cars Région Savoie · S80 Bourg-Saint-Maurice – La Rosière",
     "file": "savoie-s80.zip",

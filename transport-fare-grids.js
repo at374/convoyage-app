@@ -8,6 +8,8 @@
 'use strict';
 // Entrées vérifiées uniquement. Laisser vide plutôt qu'approximatif.
 const GRIDS=[
+ {network:'Sainte-Foy-Tarentaise',operatorPattern:'^Sainte-Foy · Navette Village$',modes:['Bus'],amount:0,currency:'EUR',
+  product:'Navette gratuite',validFrom:'2026-12-12',validUntil:'2027-04-25',source:'https://www.saintefoy-tarentaise.fr/wp-content/uploads/2026/11/Horaire-navette-Sainte-Foy-hiver.pdf',checkedAt:'2026-12-01',flat:true},
  {network:'Cars Région Savoie',operatorPattern:'^Cars Région Savoie · S80 Bourg-Saint-Maurice – La Rosière$',modes:['Bus'],includeLines:'^S80$',amount:3,currency:'EUR',
   product:'Aller simple plein tarif',validFrom:'2026-12-12',validUntil:'2027-04-17',
   source:'https://www.larosiere.net/wp-content/uploads/2026/10/horaires-26-27-VD.pdf',checkedAt:'2026-11-30',flat:true},
