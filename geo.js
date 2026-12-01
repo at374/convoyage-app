@@ -117,7 +117,7 @@
   // de France chargées par chargerCommunesFrance ci-dessous, au lieu d'un VILLES.filter() linéaire à chaque appel).
   const indexVilles = new Map();
   const ajouterVille = (nom, dep, lat, lng, source) => {
-    const k = normCommune(nom) + '|' + dep; if (vu.has(k)) return; vu.add(k);
+    const k = normCommune(nom) + '|' + dep + (source.startsWith('frontaliere_') ? '|' + source + '|' + lat + '|' + lng : ''); if (vu.has(k)) return; vu.add(k);
     const entree = { nom, dep, lat, lng, n: normCommune(nom), source };
     VILLES.push(entree);
     const l = indexVilles.get(entree.n); if (l) l.push(entree); else indexVilles.set(entree.n, [entree]);
