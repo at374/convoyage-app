@@ -4647,6 +4647,32 @@ function tadFor(task){
   }
  }
 
+ // S81 winter weekends require a phone reservation at least 24 hours ahead.
+ if(day>='2026-12-12'&&day<='2027-04-17'&&[0,6].includes(new Date(day+'T12:00:00Z').getUTCDay())){
+  const gare={lat:45.6194,lon:6.7717};
+  const sainteFoyStops=[
+   {lat:45.6032,lon:6.8624}, // Viclaire
+   {lat:45.5904,lon:6.8837}, // Chef-lieu
+   {lat:45.5728,lon:6.8861}, // La Thuile
+   {lat:45.5788,lon:6.8937}, // La Bataillette
+   {lat:45.5756,lon:6.8943}  // Centre station
+  ];
+  const near=(endpoint,label,stops,pattern)=>{
+   const point=pt(endpoint);
+   return point?stops.some(stop=>meters(point,stop)<=250):pattern.test(label);
+  };
+  const bourg=/\bbourg[- ]saint[- ]maurice\b/i;
+  const sainteFoy=/\b(?:sainte[- ]foy|viclaire|la thuile|bataillette)\b/i;
+  const uphill=near(task?.from,a,[gare],bourg)&&near(task?.to,b,sainteFoyStops,sainteFoy);
+  const downhill=near(task?.to,b,[gare],bourg)&&near(task?.from,a,sainteFoyStops,sainteFoy);
+  if(uphill||downhill){
+   base.push({name:'Cars Région Savoie · S81 Bourg-Saint-Maurice ↔ Sainte-Foy-Tarentaise',
+    url:'https://www.saintefoy-tarentaise.com/offres/navette-entre-bourg-saint-maurice-et-sainte-foy-station-sainte-foy-tarentaise-fr-4389920/',
+    phone:'04 80 00 70 00',status:'À réserver — prise en charge non confirmée',
+    note:'Service le samedi et le dimanche. Réserver par téléphone au moins 24 h à l’avance et confirmer l’horaire, l’arrêt et le tarif. Arrêts à Sainte-Foy : Viclaire, chef-lieu, La Thuile, La Bataillette et centre station (place des Charmettes).'});
+  }
+ }
+
  // S80 Saturday evening: the winter timetable requires a reservation.
  if(day>='2026-12-12'&&day<='2027-04-17'&&new Date(day+'T12:00:00Z').getUTCDay()===6){
   const stops=[
