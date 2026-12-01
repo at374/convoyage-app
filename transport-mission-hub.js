@@ -5090,17 +5090,29 @@ function tignes1550EveningFor(task){
 function tignesContinuousService(task){
  const start=parisDayParts(task?.earliestDeparture),end=parisDayParts(task?.latestArrival);
  const day=(end||start)?.day;
- if(!day||day<'2026-12-12'||day>'2027-05-02')return false;
- if((start?.day===day&&start.minute>=20*60+30)||(end?.day===day&&end.minute<=8*60+30))return false;
+ if(!day||day<'2026-12-12'||day>'2027-05-02')return null;
+ const from=pt(task?.from),to=pt(task?.to);
+ if(!from||!to)return null;
+ const inWindow=(first,last)=>
+  (start?.day!==day||start.minute<last)&&(end?.day!==day||end.minute>first);
+ const gare={lat:45.469638,lon:6.907286};
+ const boisses={lat:45.495601,lon:6.927233};
+ const towardBoisses=meters(from,gare)<300&&meters(to,boisses)<300;
+ const towardGare=meters(from,boisses)<300&&meters(to,gare)<300;
+ if(day>='2026-12-19'){
+  const afternoon=towardBoisses?['15 h','18 h',900,1080]:towardGare?['14 h 45','17 h 45',885,1065]:null;
+  if(afternoon&&inWindow(afternoon[2],afternoon[3]))return {
+   line:'Tignes 1800',period:'de '+afternoon[0]+' à '+afternoon[1],sheet:'TIGNES_1800_HIVER.pdf'
+  };
+ }
+ if(!inWindow(510,1230))return null;
  const stops=[
   {lat:45.471012,lon:6.914346}, // Le Lavachet
-  {lat:45.469638,lon:6.907286}, // Gare routière
+  gare,
   {lat:45.468845,lon:6.907728}, // Tovière
   {lat:45.453125,lon:6.898104}  // Val Claret – Grande Motte
  ];
- const nearby=endpoint=>{
-  const point=pt(endpoint);
-  if(!point)return -1;
+ const nearby=point=>{
   let best=-1,distance=300;
   stops.forEach((stop,index)=>{
    const offset=meters(point,stop);
@@ -5108,8 +5120,9 @@ function tignesContinuousService(task){
   });
   return best;
  };
- const from=nearby(task?.from),to=nearby(task?.to);
- return from>=0&&to>=0&&from!==to;
+ const origin=nearby(from),destination=nearby(to);
+ return origin>=0&&destination>=0&&origin!==destination?
+  {line:'Tignes 2100',period:'de 8 h 30 à 20 h 30',sheet:'TIGNES_2100_HIVER.pdf'}:null;
 }
 
 function render(host,v){
@@ -5399,10 +5412,11 @@ function render(host,v){
   note.appendChild(link);
   host.appendChild(note);
  }
- if(v.done&&tignesContinuousService(v.task)){
-  const note=el(doc,'p','cp-hub-note','Tignes 2100 · Navette gratuite en service continu de 8 h 30 à 20 h 30. Heure de passage non confirmée. ');
+ const continuous=v.done?tignesContinuousService(v.task):null;
+ if(continuous){
+  const note=el(doc,'p','cp-hub-note',continuous.line+' · Navette gratuite en service continu '+continuous.period+'. Heure de passage non confirmée. ');
   const link=el(doc,'a',null,'Consulter la fiche officielle');
-  link.href='https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_2100_HIVER.pdf';
+  link.href='https://public.tignes.net/TIGNES.NET/NAVETTES/'+continuous.sheet;
   link.target='_blank';link.rel='noopener noreferrer';
   note.appendChild(link);
   host.appendChild(note);
