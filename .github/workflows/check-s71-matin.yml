@@ -1,0 +1,48 @@
+name: Audit S71 matin
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Vérifier les onze courses publiées
+        run: |
+          site=https://at374.github.io/convoyage-app
+          curl -fsSL --max-time 25 "$site/carte-transports.html?audit=$GITHUB_RUN_ID" -o /tmp/map
+          grep -Fq 'raccordés à onze courses' /tmp/map
+          curl -fsSL --max-time 25 "$site/data/gtfs/savoie-s71.zip?audit=$GITHUB_RUN_ID" -o /tmp/live.zip
+          cmp /tmp/live.zip data/gtfs/savoie-s71.zip
+      - name: Vérifier les courses matinales dans le GTFS
+        if: always()
+        run: |
+          curl -fsSL --retry 2 --max-time 120 'https://api.oura3.cityway.fr/dataflow/offre-tc/download?dataFormat=GTFS&dataProfil=OPENDATA&provider=CARS_REGION_73_TOURISME' -o /tmp/full.zip
+          python - <<'PY'
+          from datetime import date
+          from runpy import run_path
+          from zipfile import ZipFile
+          from io import TextIOWrapper
+          from collections import defaultdict
+          import csv, json
+          build = run_path('scripts/build-savoie-s82-s83.py')['build']
+          build('/tmp/full.zip', '/tmp/region-s71.zip', ('S71',), date(2026, 12, 12), date(2027, 4, 24))
+          with ZipFile('/tmp/region-s71.zip') as archive:
+              def rows(name):
+                  with archive.open(name + '.txt') as table:
+                      return list(csv.DictReader(TextIOWrapper(table, encoding='utf-8-sig')))
+              stops = {row['stop_id']: row for row in rows('stops')}
+              services = defaultdict(list)
+              for row in rows('calendar_dates'):
+                  services[row['service_id']].append(row['date'])
+              calls = defaultdict(list)
+              for row in rows('stop_times'):
+                  calls[row['trip_id']].append(row)
+              for trip in rows('trips'):
+                  journey = sorted(calls[trip['trip_id']], key=lambda r:int(r['stop_sequence']))
+                  if any(r['arrival_time'] == '07:45:00' and ':102425:' in r['stop_id'] for r in journey):
+                      print('S71_MATIN', json.dumps({'trip':trip['trip_id'], 'dates':sorted(services[trip['service_id']]),
+                          'calls':[[stops[r['stop_id']], r['departure_time'], r['pickup_type'], r['drop_off_type']] for r in journey]}, ensure_ascii=False))
+          PY
