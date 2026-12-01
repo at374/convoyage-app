@@ -14,10 +14,13 @@ const rows = require('../data/communes-aliases.json');
   ]}));
   assert.equal(geo.aliasCommune('Ancien','01')?.parentCode,'01003');
   assert.equal(geo.aliasCommune('Ambigu','01'),null);
+  await geo.chargerAliasesCommunes(async()=>({ok:true,json:async()=>rows}));
   const france = require('../data/communes-france.json');
   await geo.chargerCommunesFrance(async()=>({ok:true,json:async()=>france}));
-  for (const [name,dep,expected] of [['Longvic CEDEX','21','Longvic'],['St Cannat France','13','Saint-Cannat'],['Saint-Priest','69','Saint-Priest'],['Ambérieu-en-Bugey','01','Ambérieu-en-Bugey'],['Rosoy-le-Vieil','45','Rosoy-le-Vieil'],['Quincieux','69','Quincieux']]) {
+  for (const [name,dep,expected] of [['Longvic CEDEX','21','Longvic'],['St Cannat France','13','Saint-Cannat'],['Saint-Priest','69','Saint-Priest'],['Ambérieu-en-Bugey','01','Ambérieu-en-Bugey'],['Rosoy-le-Vieil','45','Rozoy-le-Vieil'],['Quincieux','69','Quincieux']]) {
     assert.equal(geo.norm(geo.trouverVille(name,dep)?.nom),geo.norm(expected),name);
   }
+  assert.equal(geo.trouverVille('Rosoy-le-Vieil','45')?.codeInsee,'45265');
+  assert.equal(geo.trouverVille('Seynod','74')?.codeInsee,'74010');
   console.log('INSEE alias and national locality integration tests passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
