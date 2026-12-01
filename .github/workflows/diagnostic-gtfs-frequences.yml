@@ -30,6 +30,17 @@ jobs:
                   with zipfile.ZipFile(archive) as z:
                       if any(n.rsplit('/',1)[-1]=='frequencies.txt' for n in z.namelist()):
                           print('RESEAU AVEC FREQUENCES:', archive.name, flush=True)
+                          import csv, io, collections
+                          fn = next(n for n in z.namelist() if n.rsplit('/',1)[-1]=='frequencies.txt')
+                          rows = list(csv.DictReader(io.TextIOWrapper(z.open(fn),encoding='utf-8-sig')))
+                          counts = collections.Counter((r.get('exact_times') or '0') for r in rows)
+                          print('FREQUENCES DETAIL:', archive.name, 'rows=',len(rows),'exact_times=',dict(counts),'sample=',rows[:2],flush=True)
+                          for table in ('calendar.txt','calendar_dates.txt'):
+                              n = next((n for n in z.namelist() if n.rsplit('/',1)[-1]==table),None)
+                              if n:
+                                  dates = list(csv.DictReader(io.TextIOWrapper(z.open(n),encoding='utf-8-sig')))
+                                  keys = ('start_date','end_date') if table=='calendar.txt' else ('date',)
+                                  print('CALENDRIER:',archive.name,table, {k:(min((x[k] for x in dates if x.get(k)),default=''),max((x[k] for x in dates if x.get(k)),default='')) for k in keys},flush=True)
               except (OSError, zipfile.BadZipFile) as e:
                   print('Archive illisible:', archive.name, str(e), flush=True)
           inspect('data/gtfs/skibus-courchevel.zip', 'Archive locale')
