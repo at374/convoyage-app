@@ -2797,7 +2797,9 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           const badge=rechercheBadges[label];
           if(badge?.isConnected){badge.percent=badge.bar.value=100;mettreAJourProgression(badge);}
           if(view.total>0)lastViews[label]=view;
-          pendingViews[label]=view;
+          const previous=lastViews[label]||stored?.views?.[label];
+          pendingViews[label]=view.total>0||!previous?.total?view:{...previous,cpCachedPreview:true,savedAt:previous.savedAt||stored?.savedAt};
+          if(!view.total&&previous?.total)masquerRecherche(label);
           const flush=()=>{
             if(!panel.isConnected||$('feuille').hidden)return;
             if(performance.now()-dernierDefilement<250){panel.__cpDefer=setTimeout(flush,300);return;}
@@ -2899,7 +2901,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             if(view.done){
               search.pending.delete(label);
               const savedAt=Date.now();
-              search.views[label]={...view,savedAt};
+              const previous=stored?.views?.[label];
+              if(view.total>0||!previous?.total)search.views[label]={...view,savedAt};
+              else {
+                search.views[label]=previous;
+              }
               // Conserver les autres jours jusqu'à ce que leurs nouveaux résultats soient prêts.
               const retained=stored?.views||{};
               const views={...retained,...search.views};
