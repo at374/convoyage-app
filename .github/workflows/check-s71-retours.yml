@@ -13,9 +13,10 @@ jobs:
         run: |
           site=https://at374.github.io/convoyage-app
           curl -fsSL --max-time 25 "$site/carte-transports.html?audit=$GITHUB_RUN_ID" -o /tmp/map
-          grep -Fq 'Trois courses matinales arrivent à Aime à 7 h 45' /tmp/map
+          grep -F 'Trois courses matinales arrivent à Aime à 7 h 45' /tmp/map
           curl -fsSL --max-time 25 "$site/data/gtfs/savoie-s71-matin.zip?audit=$GITHUB_RUN_ID" -o /tmp/live.zip
           cmp /tmp/live.zip data/gtfs/savoie-s71-matin.zip
+          echo S71_MATIN_PUBLIC
       - name: Comparer les quais de la S71
         if: always()
         run: |
