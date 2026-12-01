@@ -200,7 +200,7 @@
   }
   function aliasCommune(nom, dep) {
     const list = aliasesCommunes.get(norm(nom) + '|' + codeDepartement(dep)) || [];
-    return list.length === 1 ? list[0] : null;
+    return list.length && list.every(v => v.parentCode === list[0].parentCode) ? list[0] : null;
   }
 
   function trouverVille(nom, dep) {
@@ -209,7 +209,8 @@
     const l = indexVilles.get(n) || [];
     if (!d) return l.length === 1 ? l[0] : null;
     const exact = l.filter(v => v.dep === d);
-    if (!communesFranceChargees) return exact.length === 1 ? exact[0] : null;
+    if (exact.length) return exact.length === 1 ? exact[0] : null;
+    if (!communesFranceChargees) return null;
     // Un nom abrégé ne peut être résolu que sur le référentiel national complet.
     const candidates = VILLES.filter(v => v.dep === d && (v.n === n || v.n.startsWith(n + ' ')));
     return candidates.length === 1 ? candidates[0] : null;
