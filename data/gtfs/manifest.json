@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s82-s83": {
+    "network": "Cars Région Savoie · S82/S83",
+    "file": "savoie-s82-s83.zip",
+    "bounds": [
+      45.45,
+      6.765,
+      45.63,
+      6.973
+    ],
+    "bytes": 10958,
+    "sha256": "a05737ead41152f6e4655ea282d9a0d79b278391ad4d728111f34d02dd8973e3",
+    "origin": "https://api.oura3.cityway.fr/dataflow/offre-tc/download?dataFormat=GTFS&dataProfil=OPENDATA&provider=CARS_REGION_73_TOURISME",
+    "trips": 99,
+    "routes": 2,
+    "stops": 20
+  },
   "savoie-s80": {
     "network": "Cars Région Savoie · S80 Bourg-Saint-Maurice – La Rosière",
     "file": "savoie-s80.zip",
