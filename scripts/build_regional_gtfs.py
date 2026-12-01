@@ -443,6 +443,8 @@ MIRROR = [
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/d6c3eae8-fab6-4ff2-adc2-32bb2d213dd7', 'bounds': [45.43,6.92,45.5,7.02]},
     {'id': 'skibus-courchevel', 'network': 'Skibus Courchevel', 'dataset': 'skibus-courchevel-hiver',
      'url': 'https://transport.data.gouv.fr/resources/84102/download', 'bounds': [45.39,6.52,45.49,6.68]},
+    {'id': 'valmobus-valmorel', 'network': 'Valmobus Valmorel', 'dataset': 'horaires-theoriques-et-temps-reel-de-la-station-de-ski-valmorel-gtfs-gtfs-rt',
+     'url': 'https://www.data.gouv.fr/api/1/datasets/r/300108a3-f8c1-4bc8-873e-f1243d49716b', 'bounds': [45.42,6.38,45.55,6.52]},
     {'id': 'skibus-belleville', 'network': 'Skibus Vallée des Belleville', 'dataset': 'skibus-vallee-des-belleville',
      'url': 'https://transport.data.gouv.fr/resources/83787/download', 'bounds': [45.28,6.45,45.42,6.63]},
     {'id': 'colette-saisies', 'network': "Col’ette – Les Saisies", 'dataset': 'navette-colette-savoie-les-saisies',
