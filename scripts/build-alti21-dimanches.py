@@ -17,6 +17,9 @@ EXPECTED = {('10:45:00', '11:23:00'), ('18:35:00', '19:13:00'),
 EXTRA = {('07:25:00', '08:03:00'), ('13:00:00', '13:38:00'), ('16:30:00', '17:08:00'),
          ('06:35:00', '07:20:00'), ('11:45:00', '12:30:00'), ('14:00:00', '14:40:00')}
 
+VACATION = {('08:15:00', '08:53:00'), ('18:35:00', '19:13:00'),
+            ('07:15:00', '07:55:00'), ('16:25:00', '17:05:00')}
+
 def build(source, destination):
     with ZipFile(source) as archive:
         def read(name):
@@ -30,11 +33,20 @@ def build(source, destination):
                     services.add(row['service_id'])
                 else:
                     services.discard(row['service_id'])
+        vacation_day = '20261221'
+        vacation_services = {row['service_id'] for row in read('calendar')
+                             if row['start_date'] <= vacation_day <= row['end_date'] and row['monday'] == '1'}
+        for row in read('calendar_dates'):
+            if row['date'] == vacation_day:
+                if row['exception_type'] == '1':
+                    vacation_services.add(row['service_id'])
+                else:
+                    vacation_services.discard(row['service_id'])
         route = next(row for row in read('routes') if row['route_id'] == ROUTE_ID)
         agency = next(row for row in read('agency') if row['agency_id'] == route['agency_id'])
         stops = {row['stop_id']: row for row in read('stops')}
         eligible = {row['trip_id']: row for row in read('trips')
-                    if row['route_id'] == ROUTE_ID and row['service_id'] in services}
+                    if row['route_id'] == ROUTE_ID and row['service_id'] in services | vacation_services}
         calls = {trip: [] for trip in eligible}
         for row in read('stop_times'):
             if row['trip_id'] in calls:
@@ -49,16 +61,25 @@ def build(source, destination):
                             and any('capitaine bulle' in s['stop_name'].lower() for s in endpoints)):
                         continue
                     times = first['departure_time'], last['arrival_time']
-                    if times in EXPECTED | EXTRA:
-                        if times in selected and selected[times] != trip:
+                    for group, active, expected in (('weekend', services, EXPECTED | EXTRA), ('vacation', vacation_services, VACATION)):
+                        if eligible[trip]['service_id'] not in active or times not in expected:
+                            continue
+                        key = (group, times)
+                        if key in selected and selected[key] != trip:
                             raise ValueError(f'Ambiguous Sunday journey: {times}')
-                        selected[times] = trip
-        if set(selected) != EXPECTED | EXTRA:
-            raise ValueError(f'Missing expected Sunday journeys: {(EXPECTED | EXTRA) - set(selected)}')
-        trip_ids = set(selected.values())
-        extra_ids = {selected[key] for key in EXTRA}
+                        selected[key] = trip
+        expected_keys = {('weekend', pair) for pair in EXPECTED | EXTRA} | {('vacation', pair) for pair in VACATION}
+        if set(selected) != expected_keys:
+            raise ValueError(f'Missing expected journeys: {expected_keys - set(selected)}')
+        scheduled = []
+        for (group, pair), trip in sorted(selected.items()):
+            service = 'vacation' if group == 'vacation' else ('extra' if pair in EXTRA else 'regular')
+            scheduled.append((trip, f'{trip}:{service}', service))
+        vacation_days = [start + timedelta(days=offset)
+                         for start in (date(2027, 2, 15), date(2027, 4, 12))
+                         for offset in range(12) if offset % 7 < 5]
         extra_days = [date(2027, 2, 6) + timedelta(weeks=i) for i in range(5)]
-        times = [row for trip in sorted(trip_ids) for row in calls[trip]]
+        times = [dict(row, trip_id=key) for trip, key, _ in scheduled for row in calls[trip]]
         used = {row['stop_id'] for row in times}
         first, last = date(2027, 1, 3), date(2027, 4, 4)
         days = {first + timedelta(weeks=i) for i in range((last-first).days//7+1)}
@@ -72,14 +93,15 @@ def build(source, destination):
                 ('agency', [agency], 'agency_id,agency_name,agency_url,agency_timezone'),
                 ('routes', [dict(route, route_short_name='21')], 'route_id,agency_id,route_short_name,route_long_name,route_type'),
                 ('stops', [stops[key] for key in sorted(used)], 'stop_id,stop_name,stop_lat,stop_lon'),
-                ('trips', [dict(eligible[key], service_id='alti21-extra-2027' if key in extra_ids else 'alti21-sunday-2027') for key in sorted(trip_ids)], 'route_id,service_id,trip_id,trip_headsign,direction_id'),
+                ('trips', [dict(eligible[trip], trip_id=key, service_id=service) for trip, key, service in scheduled], 'route_id,service_id,trip_id,trip_headsign,direction_id'),
                 ('stop_times', times, 'trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type'),
             ):
                 keys = header.split(',')
                 write_table(output, name, header, ([row.get(key, '') for key in keys] for row in rows))
             write_table(output, 'calendar_dates', 'service_id,date,exception_type',
-                        [('alti21-sunday-2027', day.strftime('%Y%m%d'), 1) for day in sorted(days)] +
-                        [('alti21-extra-2027', day.strftime('%Y%m%d'), 1) for day in extra_days])
+                        [('regular', day.strftime('%Y%m%d'), 1) for day in sorted(days)] +
+                        [('extra', day.strftime('%Y%m%d'), 1) for day in extra_days] +
+                        [('vacation', day.strftime('%Y%m%d'), 1) for day in vacation_days])
 
 if __name__ == '__main__':
     build(sys.argv[1], sys.argv[2])
