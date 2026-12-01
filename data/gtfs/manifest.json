@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s32": {
+    "network": "Cars Région Savoie · S32 Saint-Jean-de-Maurienne – Saint-Sorlin-d’Arves",
+    "file": "savoie-s32.zip",
+    "bounds": [
+      45.182,
+      6.208,
+      45.289,
+      6.363
+    ],
+    "bytes": 5757,
+    "sha256": "6c73383458b5c8149b993f81963767d23573ce5cc49d358d1242bb698e0c5ca1",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 27,
+    "routes": 1,
+    "stops": 20
+  },
   "savoie-s34": {
     "network": "Cars Région Savoie · S34 Saint-Jean-de-Maurienne – Les Karellis",
     "file": "savoie-s34.zip",
