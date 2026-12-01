@@ -1115,6 +1115,22 @@
     "routes": 1,
     "stops": 2
   },
+  "tignes-1800-hiver": {
+    "network": "Tignes · Circuit 1800",
+    "file": "tignes-1800-hiver.zip",
+    "bounds": [
+      45.464,
+      6.902,
+      45.501,
+      6.933
+    ],
+    "bytes": 3662,
+    "sha256": "0bd88d7a379f8cb1eb15ba4d9b2b757f51aeedb5b5b3ba1c598cd1d53a0588dc",
+    "origin": "https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_1800_HIVER.pdf",
+    "trips": 175,
+    "routes": 1,
+    "stops": 2
+  },
   "navettes-tignes": {
    "network": "Navettes Tignes",
    "file": "navettes-tignes.zip",
