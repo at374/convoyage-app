@@ -728,12 +728,12 @@
       45.77,
       6.59
     ],
-    "bytes": 5045,
-    "sha256": "4463f0f8af98b7602132129d580b22516cee0092225e64a239d683a653aa7f7a",
+    "bytes": 15201,
+    "sha256": "eb6d3bb147520dbf7218965ee0b15222e20287d3225463005525db51c848a299",
     "origin": "https://www.mobilites-arlysere.fr/line/ligne-21/",
-    "trips": 14,
+    "trips": 87,
     "routes": 1,
-    "stops": 47
+    "stops": 61
   },
   "tra-albertville": {
    "network": "TRA Mobilité Albertville",
