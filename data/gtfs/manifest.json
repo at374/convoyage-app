@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s70": {
+    "network": "Cars Région Savoie · S70 Aime – Plagne Montalbert",
+    "file": "savoie-s70.zip",
+    "bounds": [
+      45.511,
+      6.617,
+      45.565,
+      6.659
+    ],
+    "bytes": 3868,
+    "sha256": "ffa1e38cb9fe89267768b780028354e9e6cdbf4b1e948ab9bd9415d2bdd19b0d",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 19,
+    "routes": 1,
+    "stops": 13
+  },
   "savoie-s81": {
     "network": "Cars Région Savoie · S81 Bourg-Saint-Maurice – Sainte-Foy-Tarentaise",
     "file": "savoie-s81.zip",
