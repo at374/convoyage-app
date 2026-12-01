@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s81": {
+    "network": "Cars Région Savoie · S81 Bourg-Saint-Maurice – Sainte-Foy-Tarentaise",
+    "file": "savoie-s81.zip",
+    "bounds": [
+      45.562,
+      6.761,
+      45.634,
+      6.905
+    ],
+    "bytes": 2540,
+    "sha256": "e12951b2d6f9294bf80ba5411ec2797834f11d07a587fcfd6fb49ec0efad4524",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 10,
+    "routes": 1,
+    "stops": 13
+  },
   "savoie-s30": {
     "network": "Cars Région Savoie · S30 Saint-Avre-la-Chambre – Saint-François-Longchamp",
     "file": "savoie-s30.zip",
