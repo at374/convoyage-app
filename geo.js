@@ -413,7 +413,7 @@
     const out = [], deja = new Set(VILLES.map(v => v.n + '|' + v.dep));
     for (const m of missions || []) for (const cote of ['origin', 'destination']) {
       const nom = m[(cote === 'origin' ? 'from' : 'to') + '_city']; if (!nom) continue;
-      const dep = departementMission(m, cote); const k = norm(nom) + '|' + dep; if (deja.has(k)) continue; deja.add(k);
+      const dep = departementMission(m, cote); if (aliasCommune(nom, dep)) continue; const k = norm(nom) + '|' + dep; if (deja.has(k)) continue; deja.add(k);
       const c = coordonnees(m, cote);
       out.push({ nom, dep, lat: c ? c.lat : null, lng: c ? c.lng : null, n: norm(nom), source: 'missions', precision: c ? c.precision : null });
     }
@@ -434,6 +434,7 @@
       if (s >= 0) res.push({ type: 'departement', code: d.code, libelle: d.nom + ' (' + d.code + ')', detail: 'département · ' + REGIONS[d.region], s: s + 0.1 });
     }
     if (types.includes('ville') && !numero) for (const v of VILLES.concat(options.villes || [])) {
+      if (aliasCommune(v.nom, v.dep)) continue;
       const s = score(v.n); if (s >= 0) res.push({ type: 'ville', nom: v.nom, dep: v.dep, lat: v.lat, lng: v.lng, libelle: v.nom + (v.dep ? ' (' + v.dep + ')' : ''), detail: 'ville' + (v.dep && DEPARTEMENTS[v.dep] ? ' · ' + DEPARTEMENTS[v.dep].nom : ''), s: s + 0.3 });
     }
     res.sort((a, b) => a.s - b.s || a.libelle.localeCompare(b.libelle, 'fr'));
@@ -449,7 +450,11 @@
     if (zone.type === 'departement') return departementMission(m, c) === zone.code;
     if (zone.type === 'region') { const d = departementMission(m, c); return !!(d && DEPARTEMENTS[d].region === zone.code); }
     if (zone.type === 'ville') {
-      const nomM = norm(m[pre + '_city'] || (m[c] && m[c].city));
+      const raw = m[pre + '_city'] || (m[c] && m[c].city);
+      const depM = departementMission(m, c);
+      const alias = aliasCommune(raw, depM);
+      if (alias && norm(alias.actuel) === norm(zone.nom) && (!zone.dep || zone.dep === alias.parentDep)) return true;
+      const nomM = norm(raw);
       if (nomM && nomM === norm(zone.nom)) { const d = departementMission(m, c); if (!zone.dep || !d || d === zone.dep) return true; }
       // V246 (demande de Laurent) : une ville non répertoriée ou sans point GPS précis ne doit pas disparaître silencieusement
       // du filtre « Ville + rayon » — on la garde (comme le fait déjà le filtre « distance depuis ma position »), le badge
