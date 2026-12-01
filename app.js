@@ -99,7 +99,7 @@
     if (!/Android/i.test(ua) || !/^(DriiveMe|PopValet|Otoqi)$/.test(plat)) return null;
     return 'intent://ouvrir/' + plat.toLowerCase() + '#Intent;scheme=convoyagetel;package=fr.convoyagepro.tel;S.browser_fallback_url=' + encodeURIComponent(site) + ';end';
   }
-  const VERSION_APP = 'V281 (2.0.131)';
+  const VERSION_APP = 'V282 (2.0.132)';
 
   // V278 : style commun des étapes de trajet (bande colorée selon la ligne, gris pour marche/attente) — mise en forme seule, texte inchangé.
   window.CPEtapeStyle = (el, nom) => { try { const n = String(nom || 'Transport'); const marche = /marche|attente|correspondance/i.test(n); let h = 7; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 997; el.classList.add('etapeC'); if (marche) el.classList.add('marche'); else el.style.setProperty('--lh', String((h * 137) % 360)); } catch (_) {} };
@@ -2222,8 +2222,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       // les onglets et le bouton d'actualisation au même endroit dans la fiche.
       const hero=document.createElement('header');panel.appendChild(hero);
       const transportDestinations={},legacySources={};
-      let liveReturn=null;
-      const isReturnLabel=label=>label==='Retour'||label.startsWith('Retour@');
+      const livePositions={};
+      const livePositionFor=label=>livePositions[label.split('@')[0]];
       for(const [key,label,route] of [['Aller','01 · Aller',home+' → '+from],['Jonction','02 · Jonction · Mission suivante',next?to+' → '+nextOrigin:'Aucune prochaine mission prévue'],['Retour','03 · Retour',to+' → '+home]]){
         const section=document.createElement('section');section.className='cp-transport-direction';section.dataset.transportDirection=key;
         const heading=document.createElement('h3');heading.textContent=label;
@@ -2235,11 +2235,15 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         refreshDirection.setAttribute('aria-label','Actualiser uniquement le trajet '+key);
         refreshDirection.onclick=async()=>{
           if(!panel.isConnected)return;
-          if(key==='Retour'){
+          if(key==='Jonction'&&!next)return;
+          const tracked=key==='Retour'?null:missionEnCours();
+          const inProgress=key!=='Retour'&&m.kind==='acceptee'&&(window.CPAgenda.etat(missionForPlanning(m),Date.now())==='en_cours'||
+            (tracked&&missionTiming(tracked).key===transportMissionKey));
+          if(key==='Retour'||inProgress){
             refreshDirection.disabled=true;
-            liveReturn={};
+            livePositions[key]={};
             for(const label of Object.keys(transportDestinations)){
-              if(!isReturnLabel(label))continue;
+              if(label!==key&&!label.startsWith(key+'@'))continue;
               hubHosts[label]?.remove();
               delete pendingViews[label];
               delete lastViews[label];
@@ -2257,10 +2261,15 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
                  Math.abs(lat)>90||Math.abs(lon)>180||(lat===0&&lon===0))throw Error('GPS imprécis');
               const position=await origineTransportManque(lat,lon);
               if(!panel.isConnected||$('feuille').hidden)return;
-              liveReturn={...position,earliest:new Date(Date.now()).toISOString()};
-              path.textContent=position.address+' → '+home;
+              if(key==='Jonction'){
+                junctionOverride=false;
+                junctionHub?.dispose();
+                junctionHub=null;
+              }
+              livePositions[key]={...position,earliest:new Date(Date.now()).toISOString()};
+              path.textContent=position.address+' → '+{Aller:from,Jonction:nextOrigin,Retour:home}[key];
             }catch(_){
-              path.textContent='Position GPS indisponible ou imprécise. Réessaie pour actualiser le retour.';
+              path.textContent='Position GPS indisponible ou imprécise. Réessaie pour actualiser ce trajet.';
               return;
             }finally{refreshDirection.disabled=false;}
           }
@@ -2649,13 +2658,13 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const searchKey=memoryKey+'|'+(individual?'manuel:'+scope:'automatique');
         // Afficher le dernier résultat connu avant même le géocodage et le recalcul.
         for(const [label,view] of Object.entries(stored?.views||{})){
-          if(liveReturn&&isReturnLabel(label))continue;
+          if(livePositionFor(label))continue;
           if(!transportDestinations[label]||!view?.done||!view.total||hubHosts[label]?.isConnected)continue;
           pendingViews[label]={...view,savedAt:view.savedAt||stored.savedAt,cpCachedPreview:true};
         }
         renderPending();
         if(!onlyJonction&&!(panel.cpGeoTried ||= new Set()).has(scope)){
-          const endpoints=scope==='Aller'?[[m,'origin']]:scope.startsWith('Jonction')?[[m,'destination'],[next,'origin']]:scope.startsWith('Retour')?(liveReturn?[]:[[m,'destination']]):[[m,'origin'],[m,'destination'],[next,'origin']];
+          const endpoints=scope==='Aller'?[[m,'origin']]:scope.startsWith('Jonction')?(livePositions.Jonction?[[next,'origin']]:[[m,'destination'],[next,'origin']]):scope.startsWith('Retour')?(livePositions.Retour?[]:[[m,'destination']]):[[m,'origin'],[m,'destination'],[next,'origin']];
           const manque=endpoints.filter(([mm,cote])=>{
             if(!mm)return false;const c=G.coordonnees(mm,cote);
             // Adresse de rue connue mais seul le centre de la commune est disponible (ex. « 25 route de la Salle, Annecy ») : chercher le vrai point.
@@ -2775,7 +2784,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
               windowKind:'arrival',windowStartMs:Date.parse(startIso),windowEndMs:Date.parse(endIso)-securityMarginMin*60000});
           }
         }else if(pickupDate)tasks.push({...allerBase,label:'Aller',latestArrival:pickupEndIso||pickupDate,siteCloseMinutes:closeFor(pickupEndIso||pickupDate),...(pickupEndIso?{windowKind:'arrival',windowStartMs:Date.parse(pickupDate),windowEndMs:Date.parse(pickupEndIso)-securityMarginMin*60000}:{})});
-        if(next&&deliveryDate&&next.pickup_start)tasks.push({label:'Jonction',from:gp(dest),to:gp(nextOrigin2),toPrecision:nextOrigin2?.precision,fromName:to||'Livraison',toName:nextOrigin||'Mission suivante',fromAddress:deliveryAddress,toAddress:missionAddress(next,'origin'),fromCity:m.to_city||'',toCity:next.from_city||'',
+        if(next&&(deliveryDate||livePositions.Jonction?.earliest)&&next.pickup_start)tasks.push({label:'Jonction',from:gp(dest),to:gp(nextOrigin2),toPrecision:nextOrigin2?.precision,fromName:to||'Livraison',toName:nextOrigin||'Mission suivante',fromAddress:deliveryAddress,toAddress:missionAddress(next,'origin'),fromCity:m.to_city||'',toCity:next.from_city||'',
           earliestDeparture:jonctionEarliest,latestArrival:jonctionLatest,...(missedJunctionPosition&&missedAt?{afterMissedTransport:true}:{}),siteCloseMinutes:closeFor(jonctionLatest),...(jonctionLatest!==next.pickup_start?{windowKind:'arrival',windowStartMs:Date.parse(next.pickup_start),windowEndMs:Date.parse(jonctionLatest)-securityMarginMin*60000}:{}),marginMinutes:securityMarginMin,exactTarget:exactGps(nextOrigin2),approximateFrom:!exact(dest),approximateTo:!exact(nextOrigin2),approximateEndpoint:!exact(dest)||!exact(nextOrigin2),allowShortMargin:short});
         if(deliveryDate&&multiRetour.length){
           for(const d of multiRetour){
@@ -2825,14 +2834,22 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           if(next&&nextOrigin2)addShiftedSection('Jonction décalée','02 bis · Mission suivante avec livraison décalée',
             transportDestinations.Jonction,'Livraison estimée '+fmtDate(shiftedDelivery)+' → '+nextOrigin,'Jonction');
         }
-        if(liveReturn?.earliest){
-          // This is a new door-to-door journey from the current point. The
-          // delivery site's closing time and multi-day window no longer apply.
-          const index=tasks.findIndex(t=>t.label==='Retour');
-          const task={...retourBase,label:'Retour',from:{lat:liveReturn.lat,lon:liveReturn.lon},
-            fromName:'Position GPS actuelle',fromAddress:liveReturn.address,fromCity:liveReturn.city,
-            approximateFrom:false,approximateEndpoint:retourBase.approximateTo,
-            earliestDeparture:liveReturn.earliest,liveReturn:true};
+        for(const [label,position] of Object.entries(livePositions)){
+          if(!position.earliest||onlyJonction)continue;
+          const index=tasks.findIndex(t=>t.label===label);
+          const base=label==='Retour'?retourBase:tasks[index]||(label==='Aller'?allerBase:null);
+          if(!base)continue;
+          const task={...base,label,from:{lat:position.lat,lon:position.lon},
+            fromName:'Position GPS actuelle',fromAddress:position.address,fromCity:position.city,
+            approximateFrom:false,approximateEndpoint:base.approximateTo,
+            earliestDeparture:position.earliest,liveGps:true};
+          if(Date.parse(task.latestArrival)<=Date.parse(position.earliest)){
+            task.plannedArrivalDeadline=task.latestArrival;
+            task.latestArrival=parisIso(parisServiceDay(position.earliest),23,59);
+            delete task.windowKind;
+            delete task.windowStartMs;
+            delete task.windowEndMs;
+          }
           if(index>=0)tasks[index]=task;else tasks.push(task);
         }
         const allTasks=tasks.slice();
@@ -2849,7 +2866,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         }
         if(scope&&!onlyJonction){
           const scoped=tasks.filter(t=>t.label===scope||t.label.startsWith(scope+'@'));
-          const selected=scoped.find(t=>t.liveReturn)||scoped.find(t=>transportDays[t.label]===activeDay)||scoped.find(t=>t.label===scope);
+          const selected=scoped.find(t=>t.liveGps)||scoped.find(t=>transportDays[t.label]===activeDay)||scoped.find(t=>t.label===scope);
           tasks.splice(0,tasks.length,...(selected?[selected]:[]));
         }
         if(!scope&&availableTransportDays.length>1&&activeDay)for(const t of tasks)t.lazy=transportDays[t.label]!==activeDay;
@@ -2864,7 +2881,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         if(refreshLabel)delete bt.dataset.transportRefreshLabel;
         const cachedViews=!onlyJonction&&stored?.views&&(!refresh||!!refreshLabel)?Object.fromEntries(
           Object.entries(stored.views).filter(([label])=>
-            !(liveReturn&&isReturnLabel(label))&&label!==refreshLabel&&!(refreshLabel&&label.startsWith(refreshLabel+'@'))&&!stored.views[label]?.cpCachedPreview&&(
+            !livePositionFor(label)&&label!==refreshLabel&&!(refreshLabel&&label.startsWith(refreshLabel+'@'))&&!stored.views[label]?.cpCachedPreview&&(
               stored.partSignatures?.[label]===taskSignatures[label]||
               (!stored.partSignatures&&stored.signature===signature)
             )
@@ -2872,7 +2889,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         ):{};
         const olderJonction=lastViews.Jonction||stored?.views?.Jonction||stored?.olderJonction;
         const recalculatedJonction=tasks.find(t=>t.label==='Jonction'&&!cachedViews.Jonction);
-        const previousArrival=recalculatedJonction?Hub.previousArrivalJourneys(recalculatedJonction,olderJonction):[];
+        const previousArrival=recalculatedJonction&&!recalculatedJonction.liveGps?Hub.previousArrivalJourneys(recalculatedJonction,olderJonction):[];
         const resetLabels=tasks.map(t=>t.label);
         for(const label of resetLabels){delete labelState[label];delete pendingViews[label];}
         for(const [label,view] of Object.entries(cachedViews)){
@@ -2889,10 +2906,13 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         else{
           if(!individual)transportHub=null;
         }
-        const isObsoleteReturn=(label,view)=>liveReturn&&isReturnLabel(label)&&
-          (!view.task?.liveReturn||view.task.earliestDeparture!==liveReturn.earliest);
+        const isObsoleteGps=(label,view)=>{
+          const position=livePositionFor(label);
+          return position&&!(onlyJonction&&label==='Jonction')&&
+            (!view.task?.liveGps||view.task.earliestDeparture!==position.earliest);
+        };
         const displayUpdate=(label,view)=>{
-          if(isObsoleteReturn(label,view))return;
+          if(isObsoleteGps(label,view))return;
           if(!panel.isConnected||$('feuille').hidden||!transportDestinations[label]||(!onlyJonction&&junctionOverride&&label==='Jonction'))return;
           maybeStartLiveReroute(label,view);
           labelState[label]={done:view.done,total:view.total||view.previousArrival?.length||0};
@@ -2915,7 +2935,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           const badge=rechercheBadges[label];
           if(badge?.isConnected){badge.percent=badge.bar.value=100;mettreAJourProgression(badge);}
           if(view.total>0)lastViews[label]=view;
-          const previous=view.task?.liveReturn?null:lastViews[label]||stored?.views?.[label];
+          const previous=view.task?.liveGps?null:lastViews[label]||stored?.views?.[label];
           pendingViews[label]=view.total>0||!previous?.total?view:{...previous,cpCachedPreview:true,savedAt:previous.savedAt||stored?.savedAt};
           if(!view.total&&previous?.total)masquerRecherche(label);
           const flush=()=>{
@@ -2955,7 +2975,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         if(!remainingTasks.length){if(ownSearch&&ownSearch.signature!==searchSignature)ownSearch.dispose();return true;}
         for(const t of remainingTasks){
           if(hubHosts[t.label]&&!(t.label==='Jonction'&&junctionHasPrevious)&&!hubHosts[t.label].dataset.cpCachedPreview){
-            const previous=t.liveReturn?null:lastViews[t.label]||stored?.views?.[t.label];
+            const previous=t.liveGps?null:lastViews[t.label]||stored?.views?.[t.label];
             if(previous?.total)pendingViews[t.label]={...previous,savedAt:previous.savedAt||stored?.savedAt,cpCachedPreview:true};
             else hubHosts[t.label].hidden=true;
           }
@@ -3025,7 +3045,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             otpEndpoint:window.CP_OTP_ENDPOINT,otpQuery:window.CPOTPClient?.buildQuery,otpTimeoutMs:30000}),
           onUpdate:(label,view)=>{
             if(search&&transportSearches.get(searchKey)!==search)return;
-            if(isObsoleteReturn(label,view)){
+            if(isObsoleteGps(label,view)){
               if(view.done)search?.pending.delete(label);
               return;
             }
@@ -3042,7 +3062,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             if(view.done){
               search.pending.delete(label);
               const savedAt=Date.now();
-              const previous=view.task?.liveReturn?null:(transportViewCache.get(memoryKey)||stored)?.views?.[label];
+              const previous=view.task?.liveGps?null:(transportViewCache.get(memoryKey)||stored)?.views?.[label];
               if(view.total>0||!previous?.total)search.views[label]={...view,savedAt};
               else {
                 search.views[label]={...previous,cpCachedPreview:true};

@@ -1326,7 +1326,7 @@ test('Retour GPS à 18 h 21 : écarte les trajets partis, même pendant le calcu
  let finish;
  const final=new Promise(resolve=>{finish=resolve;});
  const session=H.createSession({
-  tasks:[{label:'Retour',from:STOP1,to:STOP2,earliestDeparture,liveReturn:true}],
+  tasks:[{label:'Retour',from:STOP1,to:STOP2,earliestDeparture,liveGps:true}],
   providers:{test:{name:'Horaires test',enabled:()=>true,run:async task=>{
    assert.deepEqual(task.from,STOP1);
    assert.equal(H.queryWindow(task).when,earliestDeparture);
