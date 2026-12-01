@@ -107,6 +107,9 @@
   const norm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'`\-_.]/g, ' ')
     .replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').replace(/\s+/g, ' ').trim();
 
+  // Normalisation réservée aux noms de communes (ligatures, apostrophes échappées, CEDEX).
+  const normCommune = s => norm(String(s || '').replace(/\\(?=['’])/g, '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').replace(/\bFrance\s*$/i, '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').trim());
+
   const DEPARTEMENTS = {}; for (const [code, [nom, region, chefLieu, lat, lng]] of Object.entries(D)) DEPARTEMENTS[code] = { code, nom, region, chefLieu, lat, lng };
   const VILLES = [];
   const vu = new Set();
@@ -114,8 +117,8 @@
   // de France chargées par chargerCommunesFrance ci-dessous, au lieu d'un VILLES.filter() linéaire à chaque appel).
   const indexVilles = new Map();
   const ajouterVille = (nom, dep, lat, lng, source) => {
-    const k = norm(nom) + '|' + dep; if (vu.has(k)) return; vu.add(k);
-    const entree = { nom, dep, lat, lng, n: norm(nom), source };
+    const k = normCommune(nom) + '|' + dep; if (vu.has(k)) return; vu.add(k);
+    const entree = { nom, dep, lat, lng, n: normCommune(nom), source };
     VILLES.push(entree);
     const l = indexVilles.get(entree.n); if (l) l.push(entree); else indexVilles.set(entree.n, [entree]);
   };
@@ -153,7 +156,7 @@
     if (!Array.isArray(j) || j.length < 30000) throw new Error('communes-france.json invalide ou tronqué');
     for (const [code, nom, dep, lat, lng] of j) {
       ajouterVille(nom, dep, lat, lng, 'commune_france');
-      const matches = (indexVilles.get(norm(nom)) || []).filter(v => v.dep === dep);
+      const matches = (indexVilles.get(normCommune(nom)) || []).filter(v => v.dep === dep);
       if (matches.length === 1) {
         const v = matches[0];
         if (!v.codesInsee) v.codesInsee = [];
@@ -189,7 +192,7 @@
     if (!Array.isArray(rows) || !rows.length) throw new Error('Aliases communes invalides');
     const index = new Map();
     for (const [ancien, dep, ancienCode, actuel, parentDep, parentCode] of rows) {
-      const key = norm(ancien) + '|' + dep;
+      const key = normCommune(ancien) + '|' + dep;
       const list = index.get(key) || [];
       list.push({ancien, dep, ancienCode, actuel, parentDep, parentCode});
       index.set(key, list);
@@ -199,12 +202,12 @@
     return rows.length;
   }
   function aliasCommune(nom, dep) {
-    const list = aliasesCommunes.get(norm(nom) + '|' + codeDepartement(dep)) || [];
+    const list = aliasesCommunes.get(normCommune(nom) + '|' + codeDepartement(dep)) || [];
     return list.length && list.every(v => v.parentCode === list[0].parentCode) ? list[0] : null;
   }
 
   function trouverVille(nom, dep) {
-    const n = norm(String(nom || '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').replace(/\bFrance\s*$/i, '').trim()).replace(/^st\b/, 'saint').replace(/^ste\b/, 'sainte'); if (!n) return null;
+    const n = normCommune(nom); if (!n) return null;
     const d = codeDepartement(dep);
     const l = indexVilles.get(n) || [];
     if (!d) return l.length === 1 ? l[0] : null;
@@ -214,7 +217,7 @@
     // Les anciens noms officiels (renommages et fusions) précèdent les préfixes approximatifs.
     const alias = aliasCommune(n, d);
     if (alias) {
-      const current = (indexVilles.get(norm(alias.actuel)) || []).filter(v => v.dep === alias.parentDep && String(v.codeInsee) === String(alias.parentCode));
+      const current = (indexVilles.get(normCommune(alias.actuel)) || []).filter(v => v.dep === alias.parentDep && String(v.codeInsee) === String(alias.parentCode));
       return current.length === 1 ? current[0] : null;
     }
     // Un nom abrégé ne peut être résolu que sur le référentiel national complet.
@@ -340,7 +343,7 @@
     const postal = postalMission(m,cote);
     // A partial European index cannot establish global uniqueness.
     // Use postal evidence only when no French exact-name candidate exists.
-    if (communesFranceChargees && !(indexVilles.get(norm(nom)) || []).some(v => DEPARTEMENTS[v.dep])) {
+    if (communesFranceChargees && !(indexVilles.get(normCommune(nom)) || []).some(v => DEPARTEMENTS[v.dep])) {
       const inferred = paysEuropeParPostal(nom, postal);
       if (inferred) return inferred;
     }
@@ -361,7 +364,7 @@
     const nom = m[pre+'_city'] || p.city;
     if (!nom || !postalMission(m,cote)) return false;
     const dep = codeDepartement(m[pre+'_department']) || departementDuCodePostal(postalMission(m,cote));
-    return !aliasCommune(nom,dep) && !trouverVille(nom,dep) && !(indexVilles.get(norm(nom)) || []).some(v=>DEPARTEMENTS[v.dep]);
+    return !aliasCommune(nom,dep) && !trouverVille(nom,dep) && !(indexVilles.get(normCommune(nom)) || []).some(v=>DEPARTEMENTS[v.dep]);
   }
   function departementMission(m, cote) {
     const pre = cote === 'origin' ? 'from' : 'to';
@@ -584,7 +587,7 @@
       const nom = m[(cote === 'origin' ? 'from' : 'to') + '_city']; if (!nom) continue;
       const pays = paysMission(m,cote), dep = departementMission(m, cote); if (aliasCommune(nom, dep)) continue; const k = norm(nom) + '|' + (pays && pays !== 'FR' ? pays : dep); if (deja.has(k)) continue; deja.add(k);
       const c = coordonnees(m, cote);
-      out.push({ nom, dep, pays: pays && pays !== 'FR' ? pays : null, lat: c ? c.lat : null, lng: c ? c.lng : null, n: norm(nom), source: 'missions', precision: c ? c.precision : null });
+      out.push({ nom, dep, pays: pays && pays !== 'FR' ? pays : null, lat: c ? c.lat : null, lng: c ? c.lng : null, n: normCommune(nom), source: 'missions', precision: c ? c.precision : null });
     }
     return out;
   }
