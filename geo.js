@@ -465,6 +465,14 @@
       return { lat: Number(p.lat), lng: Number(p.lng), precision: 'gps' };
     }
     const pt = POINTS[cleAdresse(m, cote)]; if (pt) return { lat: pt.lat, lng: pt.lng, precision: pt.precision };
+    const pays = paysMission(m, cote);
+    if (pays && pays !== 'FR') {
+      const nom = m[pre + '_city'] || (p && p.city);
+      const postal = p?.postal_code || cpDans(m[cote + '_address']);
+      const v = trouverVilleEurope(nom, pays);
+      if (v && verifierCodePostalEurope(nom, pays, postal) !== false) return {lat:v.lat, lng:v.lng, precision:'ville'};
+      return null;
+    }
     const dep = departementMission(m, cote);
     const v = trouverVille(m[pre + '_city'] || (p && p.city), dep); if (v) return { lat: v.lat, lng: v.lng, precision: 'ville' };
     // 29/11/2026 (Laurent, suite à Cluses/Publier absentes de la liste statique V : « on cherchera plutôt
