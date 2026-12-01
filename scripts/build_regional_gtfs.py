@@ -443,6 +443,8 @@ MIRROR = [
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/d6c3eae8-fab6-4ff2-adc2-32bb2d213dd7', 'bounds': [45.43,6.92,45.5,7.02]},
     {'id': 'skibus-courchevel', 'network': 'Skibus Courchevel', 'dataset': 'skibus-courchevel-hiver',
      'url': 'https://transport.data.gouv.fr/resources/84102/download', 'bounds': [45.39,6.52,45.49,6.68]},
+    {'id': 'cars-region-puy-de-dome', 'network': 'Cars Région Puy-de-Dôme', 'dataset': 'reseau-interurbain-cars-region-puy-de-dome-63',
+     'url': 'https://www.data.gouv.fr/api/1/datasets/r/fff9c08f-6172-4c94-b46e-c0144ae0bd10', 'bounds': [45.15,2.38,46.32,4.12]},
     {'id': 'alpe-huez-navettes', 'network': "Navettes Alpe d’Huez", 'dataset': 'horaires-theoriques-et-temps-reel-des-navettes-hivernales-de-lalpe-dhuez-gtfs-gtfs-rt',
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/c3fa69f0-f8b1-4324-be67-be72baf80ceb', 'bounds': [45.02,6.00,45.14,6.15]},
     {'id': 'valmobus-valmorel', 'network': 'Valmobus Valmorel', 'dataset': 'horaires-theoriques-et-temps-reel-de-la-station-de-ski-valmorel-gtfs-gtfs-rt',
