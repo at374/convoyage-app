@@ -173,9 +173,15 @@
   const cpDans = t => { const m = String(t || '').match(/\b(\d{5})\b/); return m ? m[1] : null; };
 
   function trouverVille(nom, dep) {
-    const n = norm(nom); if (!n) return null;
+    const n = norm(String(nom || '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').trim()); if (!n) return null;
+    const d = codeDepartement(dep);
     const l = indexVilles.get(n) || [];
-    return (dep && l.find(v => v.dep === dep)) || (l.length === 1 || !dep ? l[0] : null) || null;
+    if (!d) return l.length === 1 ? l[0] : null;
+    const exact = l.filter(v => v.dep === d);
+    if (!communesFranceChargees) return exact.length === 1 ? exact[0] : null;
+    // Un nom abrégé ne peut être résolu que sur le référentiel national complet.
+    const candidates = VILLES.filter(v => v.dep === d && (v.n === n || v.n.startsWith(n + ' ')));
+    return candidates.length === 1 ? candidates[0] : null;
   }
 
   // Côté d'une mission : 'origin' (départ) ou 'destination' (arrivée).
