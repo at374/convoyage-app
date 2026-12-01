@@ -13,7 +13,7 @@ on:
         description: Official INSEE movements CSV URL
         required: true
 permissions:
-  contents: read
+  contents: write
 jobs:
   generate:
     runs-on: ubuntu-latest
@@ -35,3 +35,18 @@ jobs:
           name: insee-municipality-aliases
           path: data/communes-aliases.json
           if-no-files-found: error
+      - name: Save generated reference on development branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'fix/communes-cedex-ambiguite'
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: |
+          cp data/communes-aliases.json /tmp/generated-aliases.json
+          git fetch origin "$HEAD_BRANCH"
+          git checkout -B "$HEAD_BRANCH" "origin/$HEAD_BRANCH"
+          cp /tmp/generated-aliases.json data/communes-aliases.json
+          git add data/communes-aliases.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Generate INSEE 2026 municipality aliases"
+          git push origin "HEAD:$HEAD_BRANCH"
