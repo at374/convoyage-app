@@ -221,6 +221,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     }
     const dep = G.departementMission(m, cote);
     const alias = G.aliasCommune(nom, dep);
+    if (alias && alias.actuel === 'Annecy' && alias.ancien === 'Annecy' && String(alias.parentDep) === '74' && String(alias.dep) === '74') return 'Annecy (74)';
     if (alias) return alias.actuel + ' (' + alias.parentDep + ') – ' + alias.ancien + ' (' + alias.dep + ')';
     const ville = G.trouverVille(nom, dep);
     return ville && ville.dep ? ville.nom + ' (' + ville.dep + ')' : original;
