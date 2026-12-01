@@ -34,5 +34,14 @@ const geo = require('../geo.js');
   await geo.chargerPaysEuropeMission(collision,'origin',async()=>({ok:true,json:async()=>({'8888|localite lacœur fictive':['CH'],'8888|localite lacoeur fictive':['BE']})}));
   assert.equal(geo.paysMission(collision,'origin'),null);
   assert.equal(geo.paysMissionIncertain(collision,'origin'),true);
+  await geo.chargerVillesFrontalieres(async()=>({ok:true,json:async()=>[
+    ['Heers','BE',50.7538,5.3021],
+    ['Bruxelles','BE',50.85,4.35],
+    ['Localite frontaliere fictive','BE',50,4],
+    ['Localite frontaliere fictive','DE',49,7]
+  ]}));
+  assert.equal(geo.paysMission({from_city:'Heers'},'origin'),'BE');
+  assert.equal(geo.paysMission({from_city:'Bruxelles'},'origin'),'BE');
+  assert.equal(geo.paysMission({from_city:'Localite frontaliere fictive'},'origin'),null);
   console.log('European country resolution tests passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
