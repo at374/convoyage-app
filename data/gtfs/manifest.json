@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s42": {
+    "network": "Cars Région Savoie · S42 Saint-Michel-de-Maurienne – Orelle",
+    "file": "savoie-s42.zip",
+    "bounds": [
+      45.197,
+      6.461,
+      45.228,
+      6.556
+    ],
+    "bytes": 2210,
+    "sha256": "38a5198f71d07d62f470a8b7812b9c7dd905ac46e0fea4af7c1670ecf378f814",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 14,
+    "routes": 1,
+    "stops": 5
+  },
   "savoie-s50-s51": {
     "network": "Cars Région Savoie · S50 / S51 Modane – Valfréjus / La Norma",
     "file": "savoie-s50-s51.zip",
