@@ -264,13 +264,44 @@
     if (!index || !postal || !nom) return null;
     return (index.get(normaliserPostalEurope(postal)) || []).some(v => norm(v.nom) === norm(nom));
   }
+  const paysEuropeShards = new Map(), paysEuropePending = new Map();
+  function shardPostalEurope(postal) {
+    let h = 0;
+    for (const c of normaliserPostalEurope(postal)) h = (h * 31 + c.codePointAt(0)) & 255;
+    return h.toString(16).padStart(2, '0');
+  }
+  function postalMission(m, cote) {
+    const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
+    const cp = p.postal_code || m[pre + '_postal_code'] || m[pre + '_postcode'];
+    if (cp) return String(cp);
+    for (const a of [m[cote + '_address'], p.address, m[pre + '_address']]) {
+      const match = String(a || '').match(/\b(?:\d{4}-\d{3}|\d{2}-\d{3}|\d{5}|\d{4})\b/);
+      if (match) return match[0];
+    }
+    return '';
+  }
+  async function chargerPaysEuropeMission(m, cote, fetchFn) {
+    const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
+    const postal = postalMission(m,cote), nom = m[pre + '_city'] || p.city;
+    if (!nom || !postal || !communesFranceChargees || paysMission(m,cote)) return false;
+    const shard = shardPostalEurope(postal);
+    if (paysEuropeShards.has(shard)) return false;
+    if (paysEuropePending.has(shard)) return paysEuropePending.get(shard);
+    const job = (async () => {
+      const r = await fetchFn('data/pays-europe/' + shard + '.json');
+      if (!r?.ok) throw new Error('Index pays Europe indisponible');
+      const data = await r.json();
+      if (!data || Array.isArray(data) || typeof data !== 'object') throw new Error('Index pays Europe invalide');
+      paysEuropeShards.set(shard, data);
+      return true;
+    })().finally(() => paysEuropePending.delete(shard));
+    paysEuropePending.set(shard,job);
+    return job;
+  }
   function paysEuropeParPostal(nom, postal) {
     if (!nom || !postal) return null;
-    const matches = [];
-    for (const pays of indexPostauxEurope.keys()) {
-      if (verifierCodePostalEurope(nom, pays, postal) === true && trouverVilleEurope(nom, pays)) matches.push(pays);
-    }
-    return matches.length === 1 ? matches[0] : null;
+    const matches = paysEuropeShards.get(shardPostalEurope(postal))?.[normaliserPostalEurope(postal) + '|' + norm(nom)];
+    return Array.isArray(matches) && matches.length === 1 ? matches[0] : null;
   }
   function verifierGpsEurope(nom, pays, lat, lng) {
     const index = indexEurope.get(String(pays || '').toUpperCase());
@@ -288,7 +319,7 @@
     const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
     const codes = new Set('FR AL AD AT BE BA BG BY CH CY CZ DE DK EE ES FI GB GR HR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SK SM TR UA VA XK'.split(' '));
     const noms = {france:'FR', allemagne:'DE', germany:'DE', deutschland:'DE', italie:'IT', italy:'IT', italia:'IT', suisse:'CH', switzerland:'CH', schweiz:'CH', svizzera:'CH', belgique:'BE', belgium:'BE', espagne:'ES', spain:'ES', luxembourg:'LU', portugal:'PT', autriche:'AT', austria:'AT', 'pays bas':'NL', netherlands:'NL', 'royaume uni':'GB', 'united kingdom':'GB', monaco:'MC', andorre:'AD'};
-    for (const raw of [p.country_code, p.country, m[pre + '_country_code'], m[pre + '_country'], m[pre + '_department']]) {
+    for (const raw of [p.country_code, p.country, m[pre + '_country_code'], m[pre + '_country']]) {
       const t = String(raw || '').trim();
       if (codes.has(t.toUpperCase())) return t.toUpperCase();
       if (noms[norm(t)]) return noms[norm(t)];
@@ -297,8 +328,10 @@
       const t = norm(raw || '');
       for (const [name, code] of Object.entries(noms)) if (t === name || t.endsWith(' ' + name)) return code;
     }
+    const d = String(m[pre + '_department'] || '').trim().toUpperCase();
+    if (codes.has(d) && d !== 'FR') return d;
     const nom = m[pre + '_city'] || p.city;
-    const postal = p.postal_code || cpDans(m[cote + '_address']);
+    const postal = postalMission(m,cote);
     // A partial European index cannot establish global uniqueness.
     // Use postal evidence only when no French exact-name candidate exists.
     if (communesFranceChargees && !(indexVilles.get(norm(nom)) || []).some(v => DEPARTEMENTS[v.dep])) {
@@ -336,14 +369,13 @@
     const cp = String(p.postal_code || (/\b(\d{5})\b/.exec(a) || [])[1] || '').trim();
     return { a, v, cp, d };
   };
-  const cleAdresse = (m, cote) => { const x = adresseDe(m, cote); return x.v ? ['geo-v4', x.a, x.cp || x.d, x.v].map(y => String(y).toLowerCase()).join('|') : ''; };
+  const cleAdresse = (m, cote) => { const x = adresseDe(m, cote); return x.v ? ['geo-v5', paysMission(m,cote) || '', x.a, x.cp || x.d, x.v].map(y => String(y).toLowerCase()).join('|') : ''; };
   async function chercherPoint(m, cote, fetchFn) {
     const cle = cleAdresse(m, cote); if (!cle) return null;
     const x = adresseDe(m, cote), txt = [x.a, x.v, x.d].join(' ');
     // V243 : pays limitrophes (Suisse, Italie, Espagne, Belgique, Allemagne, Luxembourg, Monaco, Andorre) : le service français ne les connaît pas → recherche de la commune par son nom.
-    const PAYS = [['CH', /suisse|switzerland|schweiz|svizzera/i], ['IT', /italie|italy|italia/i], ['ES', /espagne|spain|espa[nñ]a/i], ['BE', /belgique|belgium|belgi[eë]/i], ['DE', /allemagne|germany|deutschland/i], ['LU', /luxembourg/i], ['MC', /monaco/i], ['AD', /andorr/i]];
-    let pays = ''; for (const [c, re] of PAYS) if (re.test(txt)) { pays = c; break; } if (!pays && /^(CH|IT|ES|BE|DE|LU|MC|AD)$/i.test(String(x.d).trim())) pays = String(x.d).trim().toUpperCase();
-    if (!pays) {
+    const pays = paysMission(m,cote);
+    if (!pays || pays === 'FR') {
       // Requêtes de plus en plus larges (« se rapprocher au mieux », demande du 17/11/2026 : « Aéroport De Genève – Secteur France
       // Route Douanière, 01210 Ferney-Voltaire » n'était pas trouvée) : 1) adresse complète ; 2) sans nom de lieu avant « – » ou « , » ;
       // 3) la voie seule avec code postal et commune ; 4) la commune seule. La précision rendue dit ce qui a vraiment été trouvé.
@@ -429,9 +461,9 @@
     if (!x.v) return { cle, trouve: false };
     const r2 = await fetchFn('https://geocoding-api.open-meteo.com/v1/search?count=10&language=fr&format=json&name=' + encodeURIComponent(x.v));
     if (!r2 || !r2.ok) throw new Error('service communes');
-    const j2 = await r2.json(), LIM = ['FR', 'CH', 'IT', 'ES', 'BE', 'DE', 'LU', 'MC', 'AD'];
-    const l = ((j2 && j2.results) || []).filter(e => Number.isFinite(e.latitude) && Number.isFinite(e.longitude) && LIM.indexOf(String(e.country_code || '').toUpperCase()) >= 0);
-    const e = (pays && l.find(z => String(z.country_code).toUpperCase() === pays)) || (!pays && l[0]) || null;
+    const j2 = await r2.json();
+    const l = ((j2 && j2.results) || []).filter(e => Number.isFinite(e.latitude) && Number.isFinite(e.longitude) && norm(e.name) === norm(x.v) && (!pays || String(e.country_code || '').toUpperCase() === pays));
+    const e = l.length === 1 ? l[0] : null;
     return e ? { cle, trouve: true, point: { lat: e.latitude, lng: e.longitude, precision: 'ville' } } : { cle, trouve: false };
   }
   // Vrai si le point (lat,lng) est (à 400 m près) le centre de la commune de la mission alors qu'une adresse de rue est indiquée.
@@ -616,7 +648,7 @@
     if (z.type === 'region') return REGIONS[z.code] || z.code;
     return z.nom + (z.dep ? ' (' + z.dep + ')' : '');
   }
-  const api = { verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
+  const api = { chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
