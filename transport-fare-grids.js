@@ -8,6 +8,9 @@
 'use strict';
 // Entrées vérifiées uniquement. Laisser vide plutôt qu'approximatif.
 const GRIDS=[
+ {network:'Tignes – Val d’Isère',operatorPattern:'^(?:Navettes Tignes|Navettes Val-d[’\x27]Isère)$',modes:['Bus'],
+  includeLines:'^Navette liaison$',amount:0,currency:'EUR',product:'Navette gratuite',
+  validFrom:'2026-11-28',validUntil:'2027-05-02',source:'https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_VDI_HIVER.pdf',checkedAt:'2026-12-01',flat:true},
  {network:'Haute-Tarentaise',operatorPattern:'^Haute-Tarentaise · Sainte-Foy – Villaroger$',modes:['Bus'],amount:0,currency:'EUR',
   product:'Navette gratuite',validFrom:'2026-12-19',validUntil:'2027-01-03',source:'https://www.saintefoy-tarentaise.fr/wp-content/uploads/2026/11/Horaire-navette-Sainte-Foy-hiver.pdf#page=2',checkedAt:'2026-12-01',flat:true},
  {network:'Haute-Tarentaise',operatorPattern:'^Haute-Tarentaise · Sainte-Foy – Villaroger$',modes:['Bus'],amount:0,currency:'EUR',
