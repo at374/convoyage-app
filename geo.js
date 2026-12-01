@@ -263,6 +263,14 @@
     if (!index || !postal || !nom) return null;
     return (index.get(normaliserPostalEurope(postal)) || []).some(v => norm(v.nom) === norm(nom));
   }
+  function paysEuropeParPostal(nom, postal) {
+    if (!nom || !postal) return null;
+    const matches = [];
+    for (const pays of indexPostauxEurope.keys()) {
+      if (verifierCodePostalEurope(nom, pays, postal) === true && trouverVilleEurope(nom, pays)) matches.push(pays);
+    }
+    return matches.length === 1 ? matches[0] : null;
+  }
   function trouverVilleEurope(nom, pays) {
     const list = indexEurope.get(String(pays || '').toUpperCase())?.get(norm(nom)) || [];
     return list.length === 1 ? list[0] : null;
@@ -279,6 +287,14 @@
     for (const raw of [m[cote + '_address'], p.address, m[pre + '_address']]) {
       const t = norm(raw || '');
       for (const [name, code] of Object.entries(noms)) if (t === name || t.endsWith(' ' + name)) return code;
+    }
+    const nom = m[pre + '_city'] || p.city;
+    const postal = p.postal_code || cpDans(m[cote + '_address']);
+    // A partial European index cannot establish global uniqueness.
+    // Use postal evidence only when no French exact-name candidate exists.
+    if (communesFranceChargees && !(indexVilles.get(norm(nom)) || []).some(v => DEPARTEMENTS[v.dep])) {
+      const inferred = paysEuropeParPostal(nom, postal);
+      if (inferred) return inferred;
     }
     // Infer only from a unique indexed foreign country, after the national index is loaded.
     if (communesFranceChargees && villesFrontalieresChargees) {
