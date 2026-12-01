@@ -1976,8 +1976,8 @@ function makeProviders(r,opts={}){
      // 5000 m déjà utilisé par OpenTripPlanner (ligne ~1270), qui lui trouvait bien ce trajet.
      const radiusMeters=Math.max(5000,Number.isFinite(task.walkMaxMeters)&&task.walkMaxMeters>0?task.walkMaxMeters*1.5:5000);
      // Calcul hors du fil de l'écran (Web Worker) ; en cas d'échec du worker, ancien calcul sur le fil principal (même résultat).
-     let rows=null,_viaWorker=false,_feedInfo=null,localFeed=null,workerCandidates=null;
-     if(canWorker()){_viaWorker=true;try{({rows,candidates:workerCandidates}=await workerRows(id+'|'+date,urls,date,pt(task.from),pt(task.to),{clock,arriveBy:!!w.arriveBy,directMeters:meters(pt(task.from),pt(task.to)),radius:radiusMeters,includeFlex:typeof opts.onFlexCandidates==='function'||!!opts.flexBookings}));}catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}}
+     let rows=null,_viaWorker=false,_feedInfo=null,localFeed=null,workerCandidates=null,frequencyCandidates=null;
+     if(canWorker()){_viaWorker=true;try{({rows,candidates:workerCandidates,frequencyCandidates}=await workerRows(id+'|'+date,urls,date,pt(task.from),pt(task.to),{clock,arriveBy:!!w.arriveBy,directMeters:meters(pt(task.from),pt(task.to)),radius:radiusMeters,includeFlex:typeof opts.onFlexCandidates==='function'||!!opts.flexBookings}));}catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}}
      if(rows===null){
       _viaWorker=false;
       let promise=cache.get(id+'|'+date);
@@ -1988,7 +1988,7 @@ function makeProviders(r,opts={}){
       }
       const feed=localFeed=await promise;
       _feedInfo={archiveBytes:feed.archiveBytes,expandedBytes:feed.expandedBytes,trips:feed.files?.trips?.length??null,stopTimes:feed.files?.stop_times?.length??null};
-      rows=attachGTFSFares(feed,r.CPGTFSIndex.nearbyDirectTrips(feed.files,feed.index,date,pt(task.from),pt(task.to),radiusMeters),r.CPGTFSFares);
+      rows=attachGTFSFares(feed,r.CPGTFSIndex.nearbyDirectTrips(feed.files,feed.index,date,pt(task.from),pt(task.to),radiusMeters,{clockSeconds:String(clock).split(':').reduce((n,v)=>n*60+Number(v),0)*(String(clock).split(':').length===2?60:1),arriveBy:!!w.arriveBy}),r.CPGTFSFares);
      }
      // 21/11/2026 : diagnostic temporaire (bug Y51 « 0 proposition reçue » en direct, non reproduit en simulation) —
      // capture la taille réelle du flux et le nombre de candidats bruts pour voir où ça diverge sur le téléphone.
@@ -2004,6 +2004,14 @@ function makeProviders(r,opts={}){
      // missions, autres dates), au lieu des seules variantes de LA recherche en cours. On préfixe désormais la
      // clé par le label de la mission (label|réseau), et launch() vide l'entrée au DÉBUT de chaque nouvelle
      // recherche pour ce label (voir plus bas) — seules les variantes de la recherche en cours s'accumulent.
+     if(signal?.aborted)return [];
+     if(typeof opts.onFrequencyCandidates==='function'){
+      const sec=t=>{const a=String(t||'').split(':').map(Number);return (a.length===2||a.length===3)&&a.every(Number.isFinite)?a[0]*3600+a[1]*60+(a[2]||0):NaN;};
+      const windows=(frequencyCandidates??(localFeed?r.CPGTFSIndex.nearbyIntervalFrequencyTrips?.(localFeed.files,localFeed.index,date,pt(task.from),pt(task.to),radiusMeters):[])??[])
+       .filter(x=>w.arriveBy?x.departureWindowStartSeconds+x.rideSeconds<=sec(clock):x.departureWindowEndSeconds>sec(clock))
+       .sort((a,b)=>(a.accessDistanceMeters+a.egressDistanceMeters)-(b.accessDistanceMeters+b.egressDistanceMeters)).slice(0,30);
+      if(windows.length){try{opts.onFrequencyCandidates(windows.map(x=>({...x,network:name,networkUrls:urls,serviceConfirmed:false})),task);}catch(e){r.console?.warn?.('GTFS frequency display callback failed',e);}}
+     }
      const dbgKey=task.label+'|'+name+' GTFS';
      try{const map=r.__cpGtfsDebug||(r.__cpGtfsDebug=new Map());const prev=map.get(dbgKey);
       map.set(dbgKey,{at:Date.now(),date,clock,from:pt(task.from),to:pt(task.to),radiusMeters,url:urls[0],viaWorker:_viaWorker,rawCandidates:Array.isArray(rows)?rows.length:null,feed:_feedInfo,kept:(prev&&Array.isArray(prev.kept))?prev.kept:[]});}catch(_){}
@@ -5114,7 +5122,7 @@ function viewFingerprint(v){
   r?[r.networkUrls,r.routeId,r.from,r.to,r.serviceDate]:null));
  const one=j=>j?[signature(j)||'',ms(j.departure),ms(j.arrival),j.computing?1:0,j.feasible?1:0,j.scheduled?1:0,(j.reasons||[]).length,(j.missing||[]).length,j.price&&j.price.status,(j.sources||[]).length,j.walkMeters,schedules(j),j.legs?.map(l=>directionForLeg(l,v.task)).join('|'),walkStatusLabel(j,missingWalkLabels(j,v.task))].join(','):'';
  return [v.cpCachedPreview?1:0,v.cpPartialPreview?1:0,v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,
-  (v.flexCandidates||[]).map(c=>JSON.stringify([c.network,c.tripId,c.pickupWindow,c.pickupRule])).join('|'),Object.entries(v.errors||{}).map(([k,e])=>k+e).join('|'),Object.entries(v.received||{}).join('|'),ordreInverse?'desc':'asc'].join('#');
+  JSON.stringify(v.frequencyCandidates||[]),(v.flexCandidates||[]).map(c=>JSON.stringify([c.network,c.tripId,c.pickupWindow,c.pickupRule])).join('|'),Object.entries(v.errors||{}).map(([k,e])=>k+e).join('|'),Object.entries(v.received||{}).join('|'),ordreInverse?'desc':'asc'].join('#');
 }
 function tignes1550EveningFor(task){
  const start=parisDayParts(task?.earliestDeparture),end=parisDayParts(task?.latestArrival);
@@ -5415,6 +5423,21 @@ function render(host,v){
 // A GTFS-Flex window describes where/when a TAD can be REQUESTED.
  // It must never appear among ranked scheduled routes until a real booking
  // and concrete pickup/drop-off times are confirmed by the operator.
+ if(Array.isArray(v.frequencyCandidates)&&v.frequencyCandidates.length){
+  const group=el(doc,'section','cp-hub-flex-info');
+  group.appendChild(el(doc,'h3',null,'Transports à fréquence'));
+  group.appendChild(el(doc,'p','cp-hub-note','Transport non confirmé : intervalles de passage, sans heure de départ garantie.'));
+  const clock=n=>Number.isFinite(n)?String(Math.floor(n/3600)).padStart(2,'0')+':'+String(Math.floor(n%3600/60)).padStart(2,'0'):'?';
+  for(const c of v.frequencyCandidates.slice(0,30)){
+   const card=el(doc,'details','cp-hub-flex-card');
+   card.appendChild(el(doc,'summary',null,[c.network,c.line,c.headsign||c.terminus].filter(Boolean).join(' · ')));
+   card.appendChild(el(doc,'p',null,clock(c.departureWindowStartSeconds)+'–'+clock(c.departureWindowEndSeconds)+' · Passage toutes les '+(c.headwaySeconds/60)+' min'));
+   card.appendChild(el(doc,'p',null,[c.originStop?.name||c.originStop?.stop_name,c.destinationStop?.name||c.destinationStop?.stop_name].filter(Boolean).join(' → ')));
+   card.appendChild(el(doc,'p','cp-hub-note','Transport non confirmé · Marche réelle et prix à vérifier'+(c.onDemand?' · Réservation à vérifier':'')));
+   group.appendChild(card);
+  }
+  host.appendChild(group);
+ }
  if(Array.isArray(v.flexCandidates)&&v.flexCandidates.length){
   const safe=v.flexCandidates.filter(c=>c?.kind==='gtfs-flex-candidate'&&c.pickupWindow);
   const seen=new Set(),selected=[];
