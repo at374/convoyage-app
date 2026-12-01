@@ -42,3 +42,41 @@ jobs:
             }
           }
           JS
+          python scripts/build-alti21-dimanches.py /tmp/source-alti.zip /tmp/alti21.zip
+          unzip -q /tmp/alti21.zip -d /tmp/alti21
+          node <<'JS'
+          const fs=require('node:fs'), assert=require('node:assert/strict'), api=require('./transport-gtfs-index');
+          const root='/tmp/alti21/';
+          const files=Object.fromEntries(fs.readdirSync(root).map(x=>[x,fs.readFileSync(root+x,'utf8')]));
+          const index=api.buildIndex(files), stops=[...index.stopById.values()];
+          const gare=stops.filter(x=>/gare/i.test(x.stop_name)&&x.stop_id.startsWith('FR:73011:'));
+          const areches=stops.filter(x=>/capitaine bulle/i.test(x.stop_name));
+          const trips=(date,a,b)=>a.flatMap(x=>b.flatMap(y=>api.directTrips(files,index,date,x.stop_id,y.stop_id)));
+          for(const date of ['2027-01-02','2027-01-03','2027-03-29','2027-04-04','2027-06-26']){
+            assert.equal(trips(date,gare,areches).length,2);
+            assert.equal(trips(date,areches,gare).length,2);
+          }
+          for(const date of ['2027-05-01','2027-05-08','2027-07-03']) assert.equal(trips(date,gare,areches).length,0);
+          for(const date of ['2027-02-06','2027-02-13','2027-02-20','2027-02-27','2027-03-06']){
+            assert.equal(trips(date,gare,areches).length,5);
+            assert.equal(trips(date,areches,gare).length,5);
+          }
+          assert.equal(trips('2027-03-13',gare,areches).length,2);
+          for(const date of ['2027-02-15','2027-02-26','2027-04-12','2027-04-23']){
+            assert.deepEqual(trips(date,gare,areches).map(x=>x.departure).sort(),['08:15:00','18:35:00']);
+            assert.deepEqual(trips(date,areches,gare).map(x=>x.departure).sort(),['07:15:00','16:25:00']);
+          }
+          for(const [date,out,back] of [['2027-01-04',5,5],['2027-01-05',5,4],['2027-01-06',6,5],['2027-04-26',5,5],['2027-05-07',2,2],['2027-07-02',5,4]]){
+            assert.equal(trips(date,gare,areches).length,out,date);
+            assert.equal(trips(date,areches,gare).length,back,date);
+          }
+          for(const date of ['2027-05-06','2027-05-17','2027-07-05']){
+            assert.equal(trips(date,gare,areches).length,0,date);
+            assert.equal(trips(date,areches,gare).length,0,date);
+          }
+          console.log('ALTI_META '+JSON.stringify(index.counts));
+          JS
+          sha256sum /tmp/alti21.zip
+          echo ALTI_BASE64_BEGIN
+          base64 /tmp/alti21.zip
+          echo ALTI_BASE64_END
