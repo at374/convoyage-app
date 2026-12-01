@@ -46,3 +46,24 @@ jobs:
                       print('S71_MATIN', json.dumps({'trip':trip['trip_id'], 'dates':sorted(services[trip['service_id']]),
                           'calls':[[stops[r['stop_id']], r['departure_time'], r['pickup_type'], r['drop_off_type']] for r in journey]}, ensure_ascii=False))
           PY
+          python scripts/build-savoie-s71-matin.py /tmp/full.zip /tmp/s71-matin.zip
+          unzip -q /tmp/s71-matin.zip -d /tmp/s71-matin
+          node <<'JS'
+          const fs = require('node:fs'), assert = require('node:assert/strict'), api = require('./transport-gtfs-index');
+          const root = '/tmp/s71-matin/';
+          const files = Object.fromEntries(fs.readdirSync(root).map(name => [name, fs.readFileSync(root + name, 'utf8')]));
+          const index = api.buildIndex(files);
+          const stops = [...index.stopById.values()];
+          const id = number => stops.find(s => s.stop_id.includes(':' + number + ':')).stop_id;
+          for (const date of ['2027-02-20', '2027-02-27', '2027-03-06']) {
+            for (const origin of [102407, 102409, 102427]) {
+              assert(api.directTrips(files, index, date, id(origin), id(102425)).some(leg => leg.arrival === '07:45:00'));
+            }
+          }
+          assert.equal(api.directTrips(files, index, '2027-02-13', id(102407), id(102425)).length, 0);
+          console.log('S71_META ' + JSON.stringify({counts: index.counts, stops}));
+          JS
+          sha256sum /tmp/s71-matin.zip
+          echo S71_BASE64_BEGIN
+          base64 /tmp/s71-matin.zip
+          echo S71_BASE64_END
