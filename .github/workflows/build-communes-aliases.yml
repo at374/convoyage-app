@@ -1,5 +1,9 @@
 name: Build INSEE municipality aliases
 on:
+  pull_request:
+    paths:
+      - 'scripts/build_communes_aliases.py'
+      - '.github/workflows/build-communes-aliases.yml'
   workflow_dispatch:
     inputs:
       communes_url:
@@ -20,8 +24,8 @@ jobs:
           python-version: '3.12'
       - name: Download official CSV inputs
         env:
-          COMMUNES_URL: ${{ inputs.communes_url }}
-          MOVEMENTS_URL: ${{ inputs.movements_url }}
+          COMMUNES_URL: ${{ inputs.communes_url || 'https://www.insee.fr/fr/statistiques/fichier/8740222/v_commune_2026.csv' }}
+          MOVEMENTS_URL: ${{ inputs.movements_url || 'https://www.insee.fr/fr/statistiques/fichier/8740222/v_mvt_commune_2026.csv' }}
         run: |
           curl --fail --location --proto '=https' --retry 3 --output /tmp/communes.csv "$COMMUNES_URL"
           curl --fail --location --proto '=https' --retry 3 --output /tmp/movements.csv "$MOVEMENTS_URL"
