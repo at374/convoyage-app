@@ -1371,6 +1371,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['plagne_montalbert','La Plagne · Aime Gare – Montalbert','plagne-montalbert.zip',[45.515,6.619,45.562,6.658]],
  ['sainte_foy_villaroger','Haute-Tarentaise · Sainte-Foy – Villaroger','sainte-foy-villaroger.zip',[45.578,6.859,45.600,6.889]],
  ['sainte_foy_village','Sainte-Foy · Navette Village','sainte-foy-village.zip',[45.568,6.879,45.606,6.899]],
+ ['savoie_s50_s51','Cars Région Savoie · S50 / S51 Modane – Valfréjus / La Norma','savoie-s50-s51.zip',[45.163, 6.644, 45.226, 6.732]],
  ['savoie_s53','Cars Région Savoie · S53 Modane – Bonneval-sur-Arc','savoie-s53.zip',[45.183, 6.648, 45.384, 7.063]],
  ['savoie_s52','Cars Région Savoie · S52 Modane – Val Cenis','savoie-s52.zip',[45.185, 6.65, 45.294, 6.891]],
  ['savoie_s66','Cars Région Savoie · S66 Moûtiers – Pralognan','savoie-s66.zip',[45.372, 6.522, 45.495, 6.73]],
@@ -3046,6 +3047,7 @@ function mapSvg(doc,j){
 // Adresses : sites des opérateurs nationaux et agency_url publiés dans les flux officiels (agrégat Oùra) ;
 // les réseaux dont le flux ne donne pas de site voyageur renvoient vers le portail régional Oùra.
 const TICKET_LINKS=[
+ [/^cars région savoie · s50 \/ s51(?:\s|$)/i,'Altibus','https://booking-one.altibus.com/'],
  [/^cars région savoie · s53(?:\s|$)/i,'Altibus','https://booking-one.altibus.com/'],
  [/^cars région savoie · s52(?:\s|$)/i,'Altibus','https://booking-one.altibus.com/'],
  [/^cars région savoie · s66(?:\s|$)/i,'Altibus','https://booking-one.altibus.com/'],
