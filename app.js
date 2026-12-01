@@ -174,7 +174,17 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // V139 : dates et heures de mission en GROS et en couleur : rouge < 24 h, orange < 3 jours, vert au-delà, gris si dépassée.
   // V139 : villes de départ (vert) et d'arrivée (rouge) en gros ; adresses, km, durée et loueur lisibles.
   // V212 : commune non trouvée précisément (position connue seulement au niveau du département) → mention d'alerte sous le nom de la ville concernée.
-  const villeIncertaine = (m, cote) => { const c = G.coordonnees(m, cote); return c && c.precision === 'departement' ? '<div class="villeIncertaine">⚠️ Attention ville à vérifier</div>' : ''; };
+  const villeIncertaine = (m, cote) => {
+    const p = m[cote] || {}, pre = cote === 'origin' ? 'from' : 'to';
+    const nom = m[pre + '_city'] || p.city;
+    const pays = G.paysMission(m, cote);
+    const c = G.coordonnees(m, cote);
+    const foreign = pays && pays !== 'FR';
+    const postal = foreign ? G.verifierCodePostalEurope(nom, pays, p.postal_code) : null;
+    const gps = foreign ? G.verifierGpsEurope(nom, pays, p.lat, p.lng) : null;
+    if (gps === false || postal === false) return '<div class="villeIncertaine">⚠️ Attention ville à vérifier — incohérence géographique</div>';
+    return !c || c.precision === 'departement' ? '<div class="villeIncertaine">⚠️ Attention ville à vérifier</div>' : '';
+  };
   const chargementsEurope = new Map();
   function chargerPaysMission(pays) {
     if (!pays || pays === 'FR' || chargementsEurope.has(pays)) return;
