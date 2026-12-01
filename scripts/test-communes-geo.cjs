@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+const geo = require('../geo.js');
+const rows = require('../data/communes-aliases.json');
+(async () => {
+  await geo.chargerAliasesCommunes(async () => ({ok:true,json:async()=>rows}));
+  for (const [name,dep,code] of [['Seynod','74','74010'],['Cran-Gevrier','74','74010'],['Annecy-le-Vieux','74','74010'],['Chéméré','44','44005'],['Tripleville','41','41173'],['Velaine-en-Haye','54','54557']]) {
+    assert.equal(geo.aliasCommune(name,dep)?.parentCode,code,name);
+  }
+  await geo.chargerAliasesCommunes(async()=>({ok:true,json:async()=>[
+    ['Ancien','01','01001','Actuel','01','01003'],
+    ['Ancien','01','01002','Actuel','01','01003'],
+    ['Ambigu','01','01004','Nord','01','01005'],
+    ['Ambigu','01','01004','Sud','01','01006']
+  ]}));
+  assert.equal(geo.aliasCommune('Ancien','01')?.parentCode,'01003');
+  assert.equal(geo.aliasCommune('Ambigu','01'),null);
+  console.log('INSEE alias integration tests passed');
+})().catch(e=>{console.error(e);process.exitCode=1;});
