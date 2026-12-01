@@ -5069,6 +5069,31 @@ function viewFingerprint(v){
  return [v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,
   (v.flexCandidates||[]).map(c=>JSON.stringify([c.network,c.tripId,c.pickupWindow,c.pickupRule])).join('|'),Object.entries(v.errors||{}).map(([k,e])=>k+e).join('|'),Object.entries(v.received||{}).join('|'),ordreInverse?'desc':'asc'].join('#');
 }
+function tignesContinuousService(task){
+ const start=parisDayParts(task?.earliestDeparture),end=parisDayParts(task?.latestArrival);
+ const day=(end||start)?.day;
+ if(!day||day<'2026-12-12'||day>'2027-05-02')return false;
+ if((start?.day===day&&start.minute>=20*60+30)||(end?.day===day&&end.minute<=8*60+30))return false;
+ const stops=[
+  {lat:45.471012,lon:6.914346}, // Le Lavachet
+  {lat:45.469638,lon:6.907286}, // Gare routière
+  {lat:45.468845,lon:6.907728}, // Tovière
+  {lat:45.453125,lon:6.898104}  // Val Claret – Grande Motte
+ ];
+ const nearby=endpoint=>{
+  const point=pt(endpoint);
+  if(!point)return -1;
+  let best=-1,distance=300;
+  stops.forEach((stop,index)=>{
+   const offset=meters(point,stop);
+   if(offset<distance){best=index;distance=offset;}
+  });
+  return best;
+ };
+ const from=nearby(task?.from),to=nearby(task?.to);
+ return from>=0&&to>=0&&from!==to;
+}
+
 function render(host,v){
  const doc=host.ownerDocument;
  // Rien de changé depuis le dernier dessin : on ne reconstruit pas la liste (évite saccades et perte de position au défilement).
@@ -5347,6 +5372,14 @@ function render(host,v){
   }
  }
 
+ if(v.done&&tignesContinuousService(v.task)){
+  const note=el(doc,'p','cp-hub-note','Tignes 2100 · Navette gratuite en service continu de 8 h 30 à 20 h 30. Heure de passage non confirmée. ');
+  const link=el(doc,'a',null,'Consulter la fiche officielle');
+  link.href='https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_2100_HIVER.pdf';
+  link.target='_blank';link.rel='noopener noreferrer';
+  note.appendChild(link);
+  host.appendChild(note);
+ }
  const tads=tadFor(v.task);
 
  if(v.done&&tads.length){
