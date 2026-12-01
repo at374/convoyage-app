@@ -1099,6 +1099,22 @@
    "origin": "https://static.data.gouv.fr/resources/navettes-bourg-saint-maurice/20260908-133753/gtfs-07-09-2026-08-00.zip",
    "trips": 427
   },
+  "tignes-1550-hiver": {
+    "network": "Tignes · Circuit 1550",
+    "file": "tignes-1550-hiver.zip",
+    "bounds": [
+      45.49,
+      6.914,
+      45.513,
+      6.933
+    ],
+    "bytes": 1664,
+    "sha256": "22fc9d755be6628e0983db9f7c3be1eb9926260655f7562d79bab15f0a7a3c75",
+    "origin": "https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_1550_HIVER.pdf",
+    "trips": 27,
+    "routes": 1,
+    "stops": 2
+  },
   "navettes-tignes": {
    "network": "Navettes Tignes",
    "file": "navettes-tignes.zip",
