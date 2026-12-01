@@ -3,6 +3,22 @@
  "generatedAt": "2026-11-30T18:52:03.538595+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+  "sainte-foy-villaroger": {
+    "network": "Haute-Tarentaise · Sainte-Foy – Villaroger",
+    "file": "sainte-foy-villaroger.zip",
+    "bounds": [
+      45.578,
+      6.859,
+      45.6,
+      6.889
+    ],
+    "bytes": 2358,
+    "sha256": "5531de15cd6b15358030015220cc7ad7364c4d9d8c21d1ec696cbf1ae8940b28",
+    "origin": "https://www.saintefoy-tarentaise.fr/wp-content/uploads/2026/11/Horaire-navette-Sainte-Foy-hiver.pdf#page=2",
+    "trips": 36,
+    "routes": 1,
+    "stops": 5
+  },
   "sainte-foy-village": {
     "network": "Sainte-Foy · Navette Village",
     "file": "sainte-foy-village.zip",
