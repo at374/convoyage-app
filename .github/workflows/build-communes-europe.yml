@@ -6,6 +6,7 @@ on:
       - 'scripts/build_communes_europe.py'
       - 'scripts/build_codes_postaux_europe.py'
       - 'scripts/build_pays_europe.py'
+      - 'scripts/test-communes-europe-real.cjs'
       - '.github/workflows/build-communes-europe.yml'
 permissions:
   contents: write
@@ -21,6 +22,7 @@ jobs:
       - run: python scripts/build_communes_europe.py
       - run: python scripts/build_codes_postaux_europe.py
       - run: python scripts/build_pays_europe.py
+      - run: node scripts/test-communes-europe-real.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: european-locality-references
