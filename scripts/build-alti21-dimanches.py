@@ -1,0 +1,74 @@
+"""Extend the Alti 21 Sunday timetable into 2027 per the Arlysère sheet."""
+import csv
+import sys
+from datetime import date, timedelta
+from io import TextIOWrapper
+from pathlib import Path
+from runpy import run_path
+from zipfile import ZipFile
+
+write_table = run_path(str(Path(__file__).with_name('build-plagne-altitude.py')))['write_table']
+ROUTE_ID = 'ARLYSERE:Line:58:LOC'
+REFERENCE_DAY = '20261220'
+EXPECTED = {('10:45:00', '11:23:00'), ('18:35:00', '19:13:00'),
+            ('08:30:00', '09:15:00'), ('17:20:00', '18:00:00')}
+
+def build(source, destination):
+    with ZipFile(source) as archive:
+        def read(name):
+            with archive.open(name + '.txt') as table:
+                return list(csv.DictReader(TextIOWrapper(table, encoding='utf-8-sig')))
+        services = {row['service_id'] for row in read('calendar')
+                    if row['start_date'] <= REFERENCE_DAY <= row['end_date'] and row['sunday'] == '1'}
+        for row in read('calendar_dates'):
+            if row['date'] == REFERENCE_DAY:
+                if row['exception_type'] == '1':
+                    services.add(row['service_id'])
+                else:
+                    services.discard(row['service_id'])
+        route = next(row for row in read('routes') if row['route_id'] == ROUTE_ID)
+        agency = next(row for row in read('agency') if row['agency_id'] == route['agency_id'])
+        stops = {row['stop_id']: row for row in read('stops')}
+        eligible = {row['trip_id']: row for row in read('trips')
+                    if row['route_id'] == ROUTE_ID and row['service_id'] in services}
+        calls = {trip: [] for trip in eligible}
+        for row in read('stop_times'):
+            if row['trip_id'] in calls:
+                calls[row['trip_id']].append(row)
+        selected = {}
+        for trip, rows in calls.items():
+            rows.sort(key=lambda row: int(row['stop_sequence']))
+            for i, first in enumerate(rows):
+                for last in rows[i + 1:]:
+                    endpoints = [stops[row['stop_id']] for row in (first, last)]
+                    if not (any(s['stop_id'].startswith('FR:73011:') and 'gare' in s['stop_name'].lower() for s in endpoints)
+                            and any('capitaine bulle' in s['stop_name'].lower() for s in endpoints)):
+                        continue
+                    times = first['departure_time'], last['arrival_time']
+                    if times in EXPECTED:
+                        if times in selected and selected[times] != trip:
+                            raise ValueError(f'Ambiguous Sunday journey: {times}')
+                        selected[times] = trip
+        if set(selected) != EXPECTED:
+            raise ValueError(f'Missing expected Sunday journeys: {EXPECTED - set(selected)}')
+        trip_ids = set(selected.values())
+        times = [row for trip in sorted(trip_ids) for row in calls[trip]]
+        used = {row['stop_id'] for row in times}
+        first, last = date(2027, 1, 3), date(2027, 4, 4)
+        days = {first + timedelta(weeks=i) for i in range((last-first).days//7+1)}
+        days.add(date(2027, 3, 29))
+        with ZipFile(destination, 'w') as output:
+            for name, rows, header in (
+                ('agency', [agency], 'agency_id,agency_name,agency_url,agency_timezone'),
+                ('routes', [dict(route, route_short_name='21')], 'route_id,agency_id,route_short_name,route_long_name,route_type'),
+                ('stops', [stops[key] for key in sorted(used)], 'stop_id,stop_name,stop_lat,stop_lon'),
+                ('trips', [dict(eligible[key], service_id='alti21-sunday-2027') for key in sorted(trip_ids)], 'route_id,service_id,trip_id,trip_headsign,direction_id'),
+                ('stop_times', times, 'trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type'),
+            ):
+                keys = header.split(',')
+                write_table(output, name, header, ([row.get(key, '') for key in keys] for row in rows))
+            write_table(output, 'calendar_dates', 'service_id,date,exception_type',
+                        [('alti21-sunday-2027', day.strftime('%Y%m%d'), 1) for day in sorted(days)])
+
+if __name__ == '__main__':
+    build(sys.argv[1], sys.argv[2])
