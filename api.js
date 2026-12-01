@@ -158,6 +158,19 @@
     async sourcesEtat() { try { return (await this.requete('sources_etat?select=*')) || []; } catch (_) { return null; } }
     marquerLues() { return this.requete('alertes?lue=eq.false', { method: 'PATCH', body: JSON.stringify({ lue: true }), headers: { prefer: 'return=minimal' } }); }
     marquerLue(id) { return this.requete('alertes?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ lue: true }), headers: { prefer: 'return=minimal' } }); }
+    async annulationsConvoyeur() {
+      const rows = [];
+      for (let offset = 0; ; offset += 500) {
+        const page = await this.requete('annulations_convoyeur?select=platform,external_id,annulee_le,penalite,active,updated_at&order=platform,external_id&limit=500&offset=' + offset);
+        if (!Array.isArray(page)) throw new Error('Lecture des annulations impossible');
+        rows.push(...page);
+        if (page.length < 500) return rows;
+      }
+    }
+    async enregistrerAnnulationConvoyeur(platform, externalId, valeur, ancien = false) {
+      const row = { user_id: this.session.user_id, platform: String(platform), external_id: String(externalId), annulee_le: valeur.at || null, penalite: valeur.pen == null ? null : Number(valeur.pen), active: valeur.active !== false, updated_at: new Date().toISOString() };
+      return this.requete('annulations_convoyeur?on_conflict=user_id,platform,external_id', { method: 'POST', body: JSON.stringify([row]), headers: { prefer: 'resolution=' + (ancien ? 'ignore-duplicates' : 'merge-duplicates') + ',return=minimal' } });
+    }
     async reglages() { const r = await this.requete('reglages?select=*'); return (r && r[0]) || null; }
     async enregistrerReglages(v) {
       const envoi = w => this.requete('reglages?on_conflict=user_id', { method: 'POST', body: JSON.stringify([{ ...w, user_id: this.session.user_id }]), headers: { prefer: 'resolution=merge-duplicates,return=minimal' } });
