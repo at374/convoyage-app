@@ -239,7 +239,7 @@
     for (const [id, nom, ascii, aliases, lat, lng] of rows) {
       if (!id || !nom || !Number.isFinite(lat) || !Number.isFinite(lng)) continue;
       const ville = {id, nom, pays:code, lat, lng};
-      for (const key of new Set([nom, ascii, ...(Array.isArray(aliases) ? aliases : [])].map(norm).filter(Boolean))) {
+      for (const key of new Set([nom, ascii, ...(Array.isArray(aliases) ? aliases : [])].map(normCommune).filter(Boolean))) {
         const list = index.get(key) || [];
         list.push(ville); index.set(key, list);
       }
@@ -271,7 +271,7 @@
   function verifierCodePostalEurope(nom, pays, postal) {
     const index = indexPostauxEurope.get(String(pays || '').toUpperCase());
     if (!index || !postal || !nom) return null;
-    return (index.get(normaliserPostalEurope(postal)) || []).some(v => norm(v.nom) === norm(nom));
+    return (index.get(normaliserPostalEurope(postal)) || []).some(v => normCommune(v.nom) === normCommune(nom));
   }
   const paysEuropeShards = new Map(), paysEuropePending = new Map();
   function shardPostalEurope(postal) {
@@ -315,13 +315,13 @@
   function verifierGpsEurope(nom, pays, lat, lng) {
     const index = indexEurope.get(String(pays || '').toUpperCase());
     if (!index || lat == null || lng == null || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng)) || Math.abs(lat)>90 || Math.abs(lng)>180 || (Number(lat)===0 && Number(lng)===0)) return null;
-    const candidates = index.get(norm(nom)) || [];
+    const candidates = index.get(normCommune(nom)) || [];
     if (!candidates.length) return null;
     const distances = candidates.map(v => volOiseauKm(v, {lat:Number(lat), lng:Number(lng)}));
     return Math.min(...distances) <= 30;
   }
   function trouverVilleEurope(nom, pays) {
-    const list = indexEurope.get(String(pays || '').toUpperCase())?.get(norm(nom)) || [];
+    const list = indexEurope.get(String(pays || '').toUpperCase())?.get(normCommune(nom)) || [];
     return list.length === 1 ? list[0] : null;
   }
   function paysMission(m, cote) {
@@ -349,7 +349,7 @@
     }
     // Infer only from a unique indexed foreign country, after the national index is loaded.
     if (communesFranceChargees && villesFrontalieresChargees) {
-      const city = norm(m[pre + '_city'] || p.city || '');
+      const city = normCommune(m[pre + '_city'] || p.city || '');
       const matches = indexVilles.get(city) || [];
       const foreign = new Set(matches.map(v => /^frontaliere_([A-Z]{2})$/i.exec(v.source || '')?.[1]?.toUpperCase()).filter(Boolean));
       if (foreign.size === 1 && !matches.some(v => DEPARTEMENTS[v.dep])) return [...foreign][0];
