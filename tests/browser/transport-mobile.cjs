@@ -137,6 +137,11 @@ async function run(){
     // Isolated diagnostic RPC: never forward to a real backend or allow mission/account writes.
     if(request.method()==='POST'&&url.pathname==='/rest/v1/rpc/signaler_ville_non_localisee')return json(route,null);
     const readPost=request.method()==='POST'&&['/rest/v1/rpc/mon_statut','/storage/v1/object/sign/apk/version.json'].includes(url.pathname);
+    if(request.method()==='POST'&&url.pathname==='/rest/v1/reglages'){
+     const [fields]=request.postDataJSON();
+     assert.ok(Object.keys(fields).filter(key=>key!=='user_id').every(key=>key.startsWith('filtre_')));
+     return json(route,[]);
+    }
     if(request.method()!=='GET'&&!readPost)blockedWrites.push({method:request.method(),path:url.pathname});
     const backendMissions=regionalPassScenario?[{...missions[0],from_city:'Annecy',to_city:regionalFareScenario?'Albertville':'Duingt',origin_address:'12 rue Exemple 74000 Annecy',destination_address:regionalFareScenario?'14 rue Exemple 73200 Albertville':'14 rue Exemple 74410 Duingt'}]:railScenario?[{...missions[0],pickup_start:'2026-11-02T16:00:00+01:00',pickup_end:'2026-11-02T16:00:00+01:00',delivery_end:'2026-11-02T18:00:00+01:00'}]:missions;
     const backendSettings=regionalPassScenario?{...settings,domicile_ville:'Annecy',domicile_lat:45.9016985,domicile_lng:6.1201612}:railScenario?{...settings,domicile_ville:'Annecy',domicile_lat:45.902047,domicile_lng:6.121826}:settings;
