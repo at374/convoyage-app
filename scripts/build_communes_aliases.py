@@ -20,9 +20,40 @@ def build(rows):
                      parent["LIBELLE"], parent["DEP"], parent["COM"]))
     return sorted(aliases)
 
+def historical_aliases(rows, events):
+    """Follow unambiguous chronological COM-to-COM transitions only."""
+    current = {r["COM"]: r for r in rows if r["TYPECOM"] == "COM"}
+    groups = {}
+    for e in events:
+        if e["TYPECOM_AV"] != "COM" or e["TYPECOM_AP"] != "COM":
+            continue
+        key = (e["DATE_EFF"], e["COM_AV"], e["LIBELLE_AV"])
+        groups.setdefault(key, set()).add(e["COM_AP"])
+    ordered = sorted(groups.items())
+    aliases = set()
+    for (date, old, name), targets in ordered:
+        if len(targets) != 1:
+            continue
+        code = next(iter(targets))
+        ambiguous = False
+        for (later, before, _), successors in ordered:
+            if later <= date or before != code:
+                continue
+            if len(successors) != 1:
+                ambiguous = True
+                break
+            code = next(iter(successors))
+        parent = current.get(code)
+        if ambiguous or not parent or (old == code and name == parent["LIBELLE"]):
+            continue
+        dep = old[:3] if old.startswith(("97", "98")) else old[:2]
+        aliases.add((name, dep, old, parent["LIBELLE"], parent["DEP"], code))
+    return aliases
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--source", required=True, help="Official INSEE communes CSV")
+    p.add_argument("--history", help="INSEE commune movement CSV")
     p.add_argument("--out", default="data/communes-aliases.json")
     args = p.parse_args()
     with open(args.source, encoding="utf-8-sig", newline="") as f:
@@ -32,6 +63,13 @@ if __name__ == "__main__":
             raise ValueError("Invalid INSEE COG schema")
         rows = list(reader)
     aliases = build(rows)
+    if args.history:
+        with open(args.history, encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
+            required = {"DATE_EFF", "TYPECOM_AV", "TYPECOM_AP", "COM_AV", "COM_AP", "LIBELLE_AV"}
+            if not required.issubset(reader.fieldnames or []):
+                raise ValueError("Invalid INSEE movement schema")
+            aliases = sorted(set(aliases) | historical_aliases(rows, list(reader)))
     if len(rows) < 30000 or not aliases:
         raise ValueError("Incomplete COG input")
     out = Path(args.out)
