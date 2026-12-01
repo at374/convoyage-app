@@ -301,7 +301,15 @@
       if (!r?.ok) throw new Error('Index pays Europe indisponible');
       const data = await r.json();
       if (!data || Array.isArray(data) || typeof data !== 'object') throw new Error('Index pays Europe invalide');
-      paysEuropeShards.set(shard, data);
+      // Index historique : harmoniser les clés en mémoire sans perdre les pays homonymes.
+      const harmonise = Object.create(null);
+      for (const [key, countries] of Object.entries(data)) {
+        const sep = key.indexOf('|');
+        if (sep < 1 || !Array.isArray(countries)) continue;
+        const k = key.slice(0, sep) + '|' + normCommune(key.slice(sep + 1));
+        harmonise[k] = [...new Set([...(harmonise[k] || []), ...countries])];
+      }
+      paysEuropeShards.set(shard, harmonise);
       return true;
     })().finally(() => paysEuropePending.delete(shard));
     paysEuropePending.set(shard,job);
@@ -309,7 +317,7 @@
   }
   function paysEuropeParPostal(nom, postal) {
     if (!nom || !postal) return null;
-    const matches = paysEuropeShards.get(shardPostalEurope(postal))?.[normaliserPostalEurope(postal) + '|' + norm(nom)];
+    const matches = paysEuropeShards.get(shardPostalEurope(postal))?.[normaliserPostalEurope(postal) + '|' + normCommune(nom)];
     return Array.isArray(matches) && matches.length === 1 ? matches[0] : null;
   }
   function verifierGpsEurope(nom, pays, lat, lng) {
