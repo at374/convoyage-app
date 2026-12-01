@@ -728,10 +728,10 @@
       45.77,
       6.59
     ],
-    "bytes": 3071,
-    "sha256": "dc7bbc401552a384100e491bcb3e4bc10ece90117eb8ffb728c43ea8b1f8f5d2",
+    "bytes": 4219,
+    "sha256": "3627d932c11a667ec1cfa5e0f7214222cb5f60ac386754de8494f3ff87eaff4a",
     "origin": "https://www.mobilites-arlysere.fr/line/ligne-21/",
-    "trips": 4,
+    "trips": 10,
     "routes": 1,
     "stops": 47
   },
