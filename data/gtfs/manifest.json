@@ -35,6 +35,22 @@
     "routes": 1,
     "stops": 10
   },
+  "savoie-s40": {
+    "network": "Cars Région Savoie · S40 Saint-Michel-de-Maurienne – Valloire",
+    "file": "savoie-s40.zip",
+    "bounds": [
+      45.136,
+      6.342,
+      45.289,
+      6.507
+    ],
+    "bytes": 8037,
+    "sha256": "f9347053f597ea96a6ae1e59264914fcb320de1b2f41d35c47203df59d88ae47",
+    "origin": "https://transport.data.gouv.fr/resources/84247",
+    "trips": 45,
+    "routes": 2,
+    "stops": 33
+  },
   "savoie-s41": {
     "network": "Cars Région Savoie · S41 Saint-Michel-de-Maurienne – Valmeinier",
     "file": "savoie-s41.zip",
