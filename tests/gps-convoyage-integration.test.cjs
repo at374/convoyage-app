@@ -103,7 +103,7 @@ test('Recherche sélective : l’heure dépassée seule ne termine jamais l’Al
   assert.equal(select({liveDelayPlan:{},next:{}}), 'Jonction décalée');
 });
 
-test('Actualiser Retour repart du GPS actuel lorsque la livraison est passée et préserve la préparation future',async()=>{
+test('Actualiser Retour repart du GPS actuel même sans preuve de livraison ou sur un onglet futur',async()=>{
   const {runInNewContext}=require('node:vm');
   const from=app.indexOf('        refreshDirection.onclick=async()=>{');
   const to=app.indexOf('        section.appendChild(refreshDirection);',from);
@@ -113,7 +113,7 @@ test('Actualiser Retour repart du GPS actuel lorsque la livraison est passée et
     const button={dataset:{},disabled:false};
     const context={
       refreshDirection:button,panel:{isConnected:true},Date,deliveryDate,
-      parisServiceDay:value=>value.slice(0,10),activeDay:null,key:'Retour',m:{status:'acceptee'},
+      parisServiceDay:value=>value.slice(0,10),activeDay:deliveryDate.slice(0,10),key:'Retour',m:{status:'acceptee'},
       arriveeGps:()=>null,transportMissionKey:'mission',transportDestinations:{Retour:{}},
       isReturnLabel:label=>label==='Retour',hubHosts:{Retour:{remove:()=>calls.push('cache masqué')}},
       pendingViews:{},lastViews:{},masquerRecherche:()=>{},path:{},home:'Domicile',liveReturn:null,bt:button,
@@ -135,8 +135,8 @@ test('Actualiser Retour repart du GPS actuel lorsque la livraison est passée et
   assert.ok(Date.parse(live.context.liveReturn.earliest)>=live.pressedAt);
   assert.match(live.context.path.textContent,/Position réelle → Domicile/);
   const future=await simulate(new Date(Date.now()+86400000).toISOString());
-  assert.deepEqual(future.calls,[[false,'Retour']]);
-  assert.equal(future.context.liveReturn,null);
+  assert.deepEqual(future.calls,['cache masqué','GPS',[false,'Retour']]);
+  assert.equal(future.context.liveReturn.lat,46.37);
   const noGps=await simulate(new Date(Date.now()-60000).toISOString(),false);
   assert.deepEqual(noGps.calls,['cache masqué']);
   assert.match(noGps.context.path.textContent,/GPS indisponible/);
