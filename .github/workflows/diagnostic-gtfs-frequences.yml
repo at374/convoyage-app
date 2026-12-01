@@ -1,0 +1,36 @@
+name: Diagnostic indépendant des fréquences GTFS
+on:
+  push:
+    branches: [feature/gtfs-frequency-loader]
+    paths: ['.github/workflows/diagnostic-gtfs-frequences.yml', 'scripts/build_regional_gtfs.py', 'tests/gtfs-frequency.test.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comparer archive locale et source officielle
+        run: |
+          python3 - <<'PY'
+          import sys, zipfile, os
+          sys.path.insert(0, 'scripts')
+          import build_regional_gtfs as b
+          def inspect(path, label):
+              with zipfile.ZipFile(path) as z:
+                  b.validate(z)
+                  names = z.namelist()
+                  print(label, 'tables:', names, flush=True)
+                  print(label, 'frequencies:', any(n.rsplit('/',1)[-1]=='frequencies.txt' for n in names), flush=True)
+          inspect('data/gtfs/skibus-courchevel.zip', 'Archive locale')
+          spec = next(s for s in b.MIRROR if s['id']=='skibus-courchevel')
+          url = b.current_dataset_zip(spec['dataset'], spec['url'])
+          print('Source:',url,flush=True)
+          p = b.download(url,b.MAX_OUT)
+          try:
+              inspect(p,'Source officielle')
+          finally:
+              os.remove(p)
+          PY
