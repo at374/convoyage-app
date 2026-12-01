@@ -67,12 +67,14 @@ function scheduledTrips(files,index,date){
  const results=[];
  for(const [tripId,trip] of index.tripById){
   if(!services.has(trip.service_id))continue;
-  const times=index.timesByTrip.get(tripId)||[];
+  const instances=index.frequencyByTrip?.has(tripId)?exactFrequencyTrips(index,tripId):[{times:index.timesByTrip.get(tripId)||[]}];
+  for(const instance of instances){
+  const times=instance.times;
   if(times.length<2)continue;
   const route=index.routeById.get(trip.route_id);
   if(!route)continue;
   results.push({
-   tripId,serviceId:trip.service_id,routeId:trip.route_id,
+   tripId,frequencyInstanceStartSeconds:instance.instanceStartSeconds??null,serviceId:trip.service_id,routeId:trip.route_id,
    line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),
    stops:times.map(t=>({
     stopId:t.stop_id,stopName:index.stopById.get(t.stop_id)?.stop_name||'',
@@ -80,6 +82,7 @@ function scheduledTrips(files,index,date){
    })),
    serviceScheduled:true,serviceConfirmed:false
   });
+  }
  }
  return results;
 }
@@ -99,14 +102,22 @@ function terminusOf(index,times){
 }
 function regularAccess(value){return value===undefined||value===''||value==='0'||value==='2'||value==='3';}
 function demandAccess(value){return value==='2'||value==='3';}
-function directCandidates(files,index,date,origins,destinations){
+function directCandidates(files,index,date,origins,destinations,options={}){
  const services=servicesForDate(files,date),journeys=[];
  if(!origins.size||!destinations.size)return journeys;
  for(const [tripId,trip] of tripsAtStops(index,origins.keys())){
   if(!services.has(trip.service_id))continue;
   const route=index.routeById.get(trip.route_id);
   if(!route)continue;
-  const times=index.timesByTrip.get(tripId)||[];
+  const bounds={};
+  if(index.frequencyByTrip?.has(tripId)&&Number.isFinite(options.clockSeconds)){
+   const times=index.timesByTrip.get(tripId)||[],base=minutes(times[0]?.departure_time);
+   const offsets=times.filter(t=>(options.arriveBy?destinations:origins).has(t.stop_id)).map(t=>minutes(options.arriveBy?t.arrival_time:t.departure_time)).filter(t=>t!==null).map(t=>Math.round((t-base)*60));
+   if(base!==null&&offsets.length){if(options.arriveBy)bounds.maxStartSeconds=options.clockSeconds-Math.min(...offsets);else bounds.minStartSeconds=options.clockSeconds-Math.max(...offsets);}
+  }
+  const instances=index.frequencyByTrip?.has(tripId)?exactFrequencyTrips(index,tripId,bounds):[{times:index.timesByTrip.get(tripId)||[]}];
+  for(const instance of instances){
+  const times=instance.times;
   for(let i=0;i<times.length;i++){
    const start=times[i],from=origins.get(start.stop_id);
    if(!from||!regularAccess(start.pickup_type)||minutes(start.departure_time)===null)continue;
@@ -118,11 +129,12 @@ function directCandidates(files,index,date,origins,destinations){
     found.add(end.stop_id);
     const arrival=minutes(end.arrival_time);
     if(arrival===null||arrival<minutes(start.departure_time)||!regularAccess(end.drop_off_type))continue;
-    journeys.push({tripId,routeId:trip.route_id,line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),date,
+    journeys.push({tripId,frequencyInstanceStartSeconds:instance.instanceStartSeconds??null,routeId:trip.route_id,line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),date,
      from:start.stop_id,to:end.stop_id,departure:start.departure_time,arrival:end.arrival_time,
      serviceScheduled:true,serviceConfirmed:false,onDemand:demandAccess(start.pickup_type)||demandAccess(end.drop_off_type),
      exactOrigin:false,exactDestination:false,accessVerified:false,priceEUR:null});
    }
+  }
   }
  }
  return journeys.sort((a,b)=>minutes(a.departure)-minutes(b.departure));
@@ -192,11 +204,11 @@ function nearbyStops(index,lat,lon,radiusMeters=700){
  }
  return stops.map(stop=>({...stop}));
 }
-function nearbyDirectTrips(files,index,date,origin,destination,radiusMeters=700){
+function nearbyDirectTrips(files,index,date,origin,destination,radiusMeters=700,options={}){
  if(!origin||!destination)return [];
  const origins=new Map(nearbyStops(index,origin.lat,origin.lon,radiusMeters).map(stop=>[stop.stopId,stop]));
  const destinations=new Map(nearbyStops(index,destination.lat,destination.lon,radiusMeters).map(stop=>[stop.stopId,stop]));
- return directCandidates(files,index,date,origins,destinations).map(trip=>{
+ return directCandidates(files,index,date,origins,destinations,options).map(trip=>{
   const from=origins.get(trip.from),to=destinations.get(trip.to);
   return {...trip,originStop:{...from},destinationStop:{...to},
    accessDistanceMeters:from.distanceMeters,egressDistanceMeters:to.distanceMeters};
@@ -240,7 +252,10 @@ function boundaryLegs(files,index,date,origins,destinations,{maxLegs=50000,minDe
   if(++tripsSeen%2000===0&&Date.now()-startedAt>budgetMs){searchTruncated=true;break trips;}
   if(!services.has(trip.service_id))continue;
   const route=index.routeById.get(trip.route_id);if(!route)continue;
-  const times=index.timesByTrip.get(tripId)||[];
+  const instances=index.frequencyByTrip?.has(tripId)?exactFrequencyTrips(index,tripId):[{times:index.timesByTrip.get(tripId)||[]}];
+  for(const instance of instances){
+  if(Date.now()-startedAt>budgetMs){searchTruncated=true;break trips;}
+  const times=instance.times;
   const targets=times.flatMap((time,position)=>destinations.has(time.stop_id)?[position]:[]);
   for(let i=0;i<times.length;i++){
    const start=times[i],fromOrigin=origins.has(start.stop_id);
@@ -255,12 +270,13 @@ function boundaryLegs(files,index,date,origins,destinations,{maxLegs=50000,minDe
     const arrivalMinutes=minutes(end.arrival_time);
     if(arrivalMinutes===null||Math.round(arrivalMinutes*60)>maxArrivalSeconds||arrivalMinutes<departureMinutes||
        !(Number(end.stop_sequence)>Number(start.stop_sequence))||!regularAccess(end.drop_off_type)||start.stop_id===end.stop_id)continue;
-    const leg={tripId,routeId:trip.route_id,line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),
+    const leg={tripId,frequencyInstanceStartSeconds:instance.instanceStartSeconds??null,routeId:trip.route_id,line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),
      from:start.stop_id,to:end.stop_id,departure:start.departure_time,arrival:end.arrival_time,
      departureMinutes,arrivalMinutes,serviceConfirmed:false,onDemand:demandAccess(start.pickup_type)||demandAccess(end.drop_off_type)};
     if(fromOrigin&&!add(firstByStop,{...leg,toTransfer:end.stop_id}))break trips;
     if(destinations.has(end.stop_id)&&!add(secondByStop,{...leg,toTransfer:start.stop_id}))break trips;
    }
+  }
   }
  }
  return {firstByStop,secondByStop,searchTruncated};
@@ -335,7 +351,7 @@ function transferCandidates(files,index,date,origins,destinations,{
     const b=second[i],waitSeconds=Math.round(b.departureMinutes*60)-Math.round(a.arrivalMinutes*60),waitMinutes=waitSeconds/60;
     if(waitSeconds>maxWaitMinutes*60)break;
     if(++examined>maxExaminedPairs||(examined%500===0&&Date.now()-startedAt>budgetMs)){searchTruncated=true;break pairs;}
-    if(a.tripId===b.tripId||a.from===b.to)continue;
+    if((a.tripId===b.tripId&&a.frequencyInstanceStartSeconds===b.frequencyInstanceStartSeconds)||a.from===b.to)continue;
     const seconds=required(stopId,a,b);
     if(seconds===null||waitSeconds<seconds)continue;
     if(journeys.length>=maxCandidates){searchTruncated=true;break pairs;}
@@ -363,6 +379,103 @@ function nearbyTransferTrips(files,index,date,origin,destination,radiusMeters=70
  const origins=new Map(nearbyStops(index,origin.lat,origin.lon,radiusMeters).map(stop=>[stop.stopId,stop]));
  const destinations=new Map(nearbyStops(index,destination.lat,destination.lon,radiusMeters).map(stop=>[stop.stopId,stop]));
  return transferCandidates(files,index,date,origins,destinations,options);
+}
+// Frequency windows use the first stop departure as the template origin.
+function frequencyWindows(index,tripId){
+ const times=index.timesByTrip.get(tripId)||[];
+ const base=minutes(times[0]?.departure_time);
+ if(base===null||times.length<2)return [];
+ const result=[];
+ for(const row of index.frequencyByTrip?.get(tripId)||[]){
+  const start=minutes(row.start_time),end=minutes(row.end_time);
+  const headway=Number(row.headway_secs);
+  if(start===null||end===null||end<=start||!Number.isSafeInteger(headway)||headway<=0||
+     !['','0','1',undefined].includes(row.exact_times))continue;
+  result.push({startSeconds:Math.round(start*60),endSeconds:Math.round(end*60),
+   headwaySeconds:headway,exactTimes:row.exact_times==='1',templateStartSeconds:Math.round(base*60)});
+ }
+ return result;
+}
+// Generate exact departures only; end_time is exclusive.
+function* exactFrequencyTrips(index,tripId,{minStartSeconds=-Infinity,maxStartSeconds=Infinity}={}){
+ const times=index.timesByTrip.get(tripId)||[];
+ const format=seconds=>[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+ for(const window of frequencyWindows(index,tripId)){
+  if(!window.exactTimes)continue;
+  const first=window.startSeconds+Math.max(0,Math.ceil((minStartSeconds-window.startSeconds)/window.headwaySeconds))*window.headwaySeconds;
+  for(let start=first;start<window.endSeconds&&start<=maxStartSeconds;start+=window.headwaySeconds){
+   const offset=start-window.templateStartSeconds;
+   const rows=times.map(row=>{
+    const shifted={...row};
+    for(const key of ['arrival_time','departure_time']){
+     const value=minutes(row[key]);
+     if(value===null)continue;
+     const seconds=Math.round(value*60)+offset;
+     if(seconds<0||seconds>=3600000)return null;
+     shifted[key]=format(seconds);
+    }
+    return shifted;
+   });
+   if(rows.every(Boolean))yield {tripId,instanceStartSeconds:start,times:rows};
+  }
+ }
+}
+// Non-exact frequency service is an interval, not a timetable.
+function intervalFrequencyTrips(files,index,date,originStopId,destinationStopId,prepared){
+ const services=prepared?.services||servicesForDate(files,date),results=[];
+ if(originStopId===destinationStopId)return results;
+ for(const [tripId,trip] of (prepared?.trips||tripsAtStops(index,[originStopId]))){
+  if(!index.frequencyByTrip?.has(tripId))continue;
+  if(!services.has(trip.service_id))continue;
+  const times=index.timesByTrip.get(tripId)||[],route=index.routeById.get(trip.route_id);
+  if(!route)continue;
+  for(const window of frequencyWindows(index,tripId)){
+   if(window.exactTimes)continue;
+   for(let i=0;i<times.length;i++){
+    const a=times[i],dep=minutes(a.departure_time);
+    if(a.stop_id!==originStopId||dep===null||!regularAccess(a.pickup_type))continue;
+    for(let j=i+1;j<times.length;j++){
+     const b=times[j],arr=minutes(b.arrival_time);
+     if(b.stop_id!==destinationStopId||arr===null||arr<dep||!regularAccess(b.drop_off_type))continue;
+     const offset=Math.round(dep*60)-window.templateStartSeconds;
+     results.push({tripId,routeId:trip.route_id,date,from:a.stop_id,to:b.stop_id,
+      line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),
+      departureWindowStartSeconds:window.startSeconds+offset,departureWindowEndSeconds:window.endSeconds+offset,
+      headwaySeconds:window.headwaySeconds,rideSeconds:Math.round((arr-dep)*60),
+      frequencyBased:true,exactTimes:false,serviceScheduled:true,serviceConfirmed:false,accessVerified:false,
+      onDemand:demandAccess(a.pickup_type)||demandAccess(b.drop_off_type),priceEUR:null});
+    }
+   }
+  }
+ }
+ return results;
+}
+// Conservative planning estimate, never a confirmed individual departure.
+function nearbyIntervalFrequencyTrips(files,index,date,origin,destination,radiusMeters=700){
+ if(!origin||!destination||!index.frequencyByTrip?.size)return [];
+ const origins=nearbyStops(index,origin.lat,origin.lon,radiusMeters);
+ const destinations=nearbyStops(index,destination.lat,destination.lon,radiusMeters);
+ const results=[],services=servicesForDate(files,date);
+ for(const a of origins){
+  const trips=[...tripsAtStops(index,[a.stopId])].filter(([id])=>index.frequencyByTrip.has(id));
+  if(!trips.length)continue;
+  for(const b of destinations){
+  for(const row of intervalFrequencyTrips(files,index,date,a.stopId,b.stopId,{services,trips})){
+   results.push({...row,originStop:{...a},destinationStop:{...b},
+    accessDistanceMeters:a.distanceMeters,egressDistanceMeters:b.distanceMeters,
+    walkingRouteConfirmed:false});
+  }
+  }
+ }
+ return results;
+}
+function estimateIntervalJourney(window,readySeconds){
+ if(!Number.isFinite(readySeconds)||window.exactTimes!==false)return null;
+ const earliest=Math.max(readySeconds,window.departureWindowStartSeconds);
+ const latest=earliest+window.headwaySeconds;
+ if(latest>=window.departureWindowEndSeconds)return null;
+ return {...window,earliestDepartureSeconds:earliest,estimatedDepartureSeconds:latest,
+  estimatedArrivalSeconds:latest+window.rideSeconds,estimated:true,serviceConfirmed:false};
 }
 function buildIndex(files,{serviceIds=null}={}){
  if(!files||typeof files!=='object')throw new TypeError('GTFS files required');
@@ -392,11 +505,18 @@ function buildIndex(files,{serviceIds=null}={}){
   timesByTrip.get(time.trip_id).push(time);
  }
  for(const list of timesByTrip.values())list.sort((a,b)=>Number(a.stop_sequence)-Number(b.stop_sequence));
- return {stopById,routeById,tripById,timesByTrip,skippedStopTimes,sourceTrips:tripById.size+inactiveTrips.size,
+ const frequencyByTrip=new Map();
+ for(const row of csvRows(files['frequencies.txt']||'')){
+  if(!tripById.has(row.trip_id))continue;
+  if(!frequencyByTrip.has(row.trip_id))frequencyByTrip.set(row.trip_id,[]);
+  // Retain even malformed rows: never expose their template as a scheduled departure.
+  frequencyByTrip.get(row.trip_id).push(row);
+ }
+ return {stopById,routeById,tripById,timesByTrip,frequencyByTrip,skippedStopTimes,sourceTrips:tripById.size+inactiveTrips.size,
    counts:{stops:stopById.size,routes:routeById.size,trips:tripById.size,stopTimes},
    serviceConfirmed:false};
 }
-const api={parseCSV,csvRows,activeServices,buildIndex,scheduledTrips,directTrips,transferTrips,nearbyStops,nearbyDirectTrips,nearbyTransferTrips,boundaryLegs};
+const api={parseCSV,csvRows,activeServices,buildIndex,scheduledTrips,directTrips,transferTrips,nearbyStops,nearbyDirectTrips,nearbyTransferTrips,boundaryLegs,frequencyWindows,exactFrequencyTrips,intervalFrequencyTrips,nearbyIntervalFrequencyTrips,estimateIntervalJourney};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPGTFSIndex=api;
 })(typeof window!=='undefined'?window:globalThis);
