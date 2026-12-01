@@ -2542,9 +2542,9 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           }else delete host.dataset.cpCachedPreview;
           try{
             Hub.render(host,view);
-            if(view.cpCachedPreview){
+            if(view.cpCachedPreview||view.cpPartialPreview){
               const note=document.createElement('p');note.className='doux';note.setAttribute('role','status');
-              note.textContent='Résultats précédents — non revalidés'+(view.savedAt?' · '+fmtDate(new Date(view.savedAt).toISOString()):'');
+              note.textContent=view.cpPartialPreview?'Résultats provisoires — recherche en cours':'Résultats précédents — non revalidés'+(view.savedAt?' · '+fmtDate(new Date(view.savedAt).toISOString()):'');
               host.prepend(note);
             }
           }catch(_){}
@@ -2793,7 +2793,17 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           if(!panel.isConnected||$('feuille').hidden||!transportDestinations[label]||(!onlyJonction&&junctionOverride&&label==='Jonction'))return;
           maybeStartLiveReroute(label,view);
           labelState[label]={done:view.done,total:view.total||view.previousArrival?.length||0};
-          if(!view.done){afficherRecherche(label,view);return;}
+          if(!view.done){
+            afficherRecherche(label,view);
+            if(view.total>0){
+              pendingViews[label]={...view,cpPartialPreview:true};
+              if(!panel.__cpPartialTimer)panel.__cpPartialTimer=setTimeout(()=>{
+                panel.__cpPartialTimer=null;
+                if(panel.isConnected&&!$('feuille').hidden&&performance.now()-dernierDefilement>=250)renderPending();
+              },350);
+            }
+            return;
+          }
           const badge=rechercheBadges[label];
           if(badge?.isConnected){badge.percent=badge.bar.value=100;mettreAJourProgression(badge);}
           if(view.total>0)lastViews[label]=view;
