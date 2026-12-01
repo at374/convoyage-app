@@ -35,18 +35,21 @@ jobs:
           HEAD_BRANCH: ${{ github.head_ref }}
         run: |
           tar -cf /tmp/europe.tar data/communes-europe data/codes-postaux-europe data/pays-europe
-          git fetch origin "$HEAD_BRANCH"
-          git checkout -B "$HEAD_BRANCH" "origin/$HEAD_BRANCH"
-          tar -xf /tmp/europe.tar
-          git add data/communes-europe data/codes-postaux-europe data/pays-europe
-          if git diff --cached --quiet; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Generate European locality and postal references"
+          # Never checkout over the generated files in the build workspace.
+          # Rebuild a clean publishing commit on the latest remote head on every retry.
           for attempt in 1 2 3 4 5; do
-            if git push origin "HEAD:$HEAD_BRANCH"; then exit 0; fi
             git fetch origin "$HEAD_BRANCH"
-            git rebase "origin/$HEAD_BRANCH" || { git rebase --abort; exit 1; }
+            publish_dir=$(mktemp -d)
+            git worktree add --detach "$publish_dir" "origin/$HEAD_BRANCH"
+            (
+              cd "$publish_dir"
+              tar -xf /tmp/europe.tar
+              git add data/communes-europe data/codes-postaux-europe data/pays-europe
+              if git diff --cached --quiet; then exit 0; fi
+              git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Generate European locality and postal references"
+              git push origin "HEAD:$HEAD_BRANCH"
+            ) && { git worktree remove "$publish_dir"; exit 0; }
+            git worktree remove --force "$publish_dir"
             sleep "$((attempt * 3))"
           done
           exit 1
