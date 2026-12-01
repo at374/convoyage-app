@@ -2821,7 +2821,10 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         // (updates non vide) ou qu'elle est encore raisonnablement récente (moins de 3 min, le budget le plus
         // long d'un moteur national/correspondances étant de 150 s) ; sinon on la considère abandonnée et on
         // relance une recherche neuve (existingSearch?.dispose() juste en dessous s'en charge).
-        const existingSearchUsable=existingSearch&&(existingSearch.updates.size>0||Date.now()-existingSearch.createdAt<180000);
+        const existingSearchUsable=existingSearch&&(
+          (existingSearch.pending.size===0&&existingSearch.updates.size>0&&Array.from(existingSearch.updates.values()).every(u=>u.view.done))
+          || Date.now()-existingSearch.createdAt<180000
+        );
         if(existingSearchUsable&&!refresh&&existingSearch.signature===signature){
           attachedSearch=existingSearch;
           transportHub=existingSearch.session;
