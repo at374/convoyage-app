@@ -1,4 +1,4 @@
-"""Extend the Alti 21 Sunday timetable into 2027 per the Arlysère sheet."""
+"""Extend the regular Alti 21 weekend timetable into 2027 per the Arlysère sheet."""
 import csv
 import sys
 from datetime import date, timedelta
@@ -58,6 +58,10 @@ def build(source, destination):
         first, last = date(2027, 1, 3), date(2027, 4, 4)
         days = {first + timedelta(weeks=i) for i in range((last-first).days//7+1)}
         days.add(date(2027, 3, 29))
+        first_saturday, last_saturday = date(2027, 1, 2), date(2027, 6, 26)
+        holidays = {date(2027, 5, 1), date(2027, 5, 8)}
+        days.update(day for i in range((last_saturday-first_saturday).days//7+1)
+                    if (day := first_saturday + timedelta(weeks=i)) not in holidays)
         with ZipFile(destination, 'w') as output:
             for name, rows, header in (
                 ('agency', [agency], 'agency_id,agency_name,agency_url,agency_timezone'),
