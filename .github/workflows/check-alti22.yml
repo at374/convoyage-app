@@ -85,3 +85,18 @@ jobs:
           for row in stops:
               print('ALTI22_ZENBUS', json.dumps({key: row.get(key) for key in ('stop_id', 'stop_name', 'stop_lat', 'stop_lon')}, ensure_ascii=False))
           PY
+      - name: Relever les points d’arrêt cartographiés
+        if: always()
+        run: |
+          curl -fsSL --max-time 50 --get 'https://overpass.kumi.systems/api/interpreter' --data-urlencode 'data=[out:json][timeout:25];(nwr["public_transport"]["name"](45.62,6.35,45.80,6.67);nwr["highway"="bus_stop"]["name"](45.62,6.35,45.80,6.67););out center;' -o /tmp/osm-stops.json
+          python - <<'PY'
+          import json, re, unicodedata
+          with open('/tmp/osm-stops.json') as file:
+              rows = json.load(file)['elements']
+          for row in rows:
+              name = row.get('tags', {}).get('name', '')
+              key = unicodedata.normalize('NFKD', name).encode('ascii', 'ignore').decode().lower()
+              if re.search(r'nantail|pemont|carret|belambra|office de tourisme|parking du col|le col|mont.blanc|le praz', key):
+                  point = row.get('center', row)
+                  print('ALTI22_OSM', json.dumps([name, row['type'], row['id'], point['lat'], point['lon']], ensure_ascii=False))
+          PY
