@@ -2763,7 +2763,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         if(refreshLabel)delete bt.dataset.transportRefreshLabel;
         const cachedViews=!onlyJonction&&stored?.views&&(!refresh||!!refreshLabel)?Object.fromEntries(
           Object.entries(stored.views).filter(([label])=>
-            label!==refreshLabel&&(
+            label!==refreshLabel&&!stored.views[label]?.cpCachedPreview&&(
               stored.partSignatures?.[label]===taskSignatures[label]||
               (!stored.partSignatures&&stored.signature===signature)
             )
@@ -2904,12 +2904,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
               const previous=stored?.views?.[label];
               if(view.total>0||!previous?.total)search.views[label]={...view,savedAt};
               else {
-                search.views[label]=previous;
+                search.views[label]={...previous,cpCachedPreview:true};
               }
               // Conserver les autres jours jusqu'à ce que leurs nouveaux résultats soient prêts.
               const retained=stored?.views||{};
               const views={...retained,...search.views};
-              const entry={signature,partSignatures:taskSignatures,views,savedAt,...(olderJonction&&!views.Jonction?{olderJonction}:{})};
+              const entry={signature,partSignatures:{...stored?.partSignatures,...Object.fromEntries(Object.keys(search.views).filter(k=>!search.views[k].cpCachedPreview).map(k=>[k,taskSignatures[k]]))},views,savedAt,...(olderJonction&&!views.Jonction?{olderJonction}:{})};
               transportViewCache.set(memoryKey,entry);
               clearTimeout(transportSaveTimers.get(memoryKey));
               const persist=()=>{
