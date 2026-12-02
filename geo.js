@@ -461,6 +461,7 @@
     const cle = cleAdresse(m, cote); if (!cle) return null;
     if (paysMissionIncertain(m,cote)) return {cle,trouve:false};
     const x = adresseDe(m, cote);
+    const ayvens = pointAyvensVerifie(m,cote); if (ayvens) return {cle,trouve:true,point:ayvens};
     // V243 : pays limitrophes (Suisse, Italie, Espagne, Belgique, Allemagne, Luxembourg, Monaco, Andorre) : le service français ne les connaît pas → recherche de la commune par son nom.
     const pays = paysMission(m,cote);
     if (!pays || pays === 'FR') {
@@ -590,7 +591,16 @@
     const t = norm([m && m[cote + '_address'], p.address, p.street, p.name, p.label, m && m[pre + '_city'], p.city, m && m[pre + '_name']].filter(x => typeof x === 'string').join(' '));
     return /ferney[\s-]*voltaire/.test(t) || (/secteur\s+france/.test(t) && /geneve/.test(t));
   };
+  // IGN verified 2026-12-02, workflow 46895545840, exact house number 75.
+  function pointAyvensVerifie(m,cote) {
+    const x=adresseDe(m,cote);
+    const address=norm(x.a).replace(/[^a-z0-9]+/g,' ').trim();
+    if(norm(x.v).trim()==='saint priest' && /^75 chemin du charbonnier(?: 69800)?(?: saint priest)?$/.test(address))
+      return {lat:45.691022,lng:4.907942,precision:'adresse'};
+    return null;
+  }
   function coordonnees(m, cote) {
+    const ayvens = pointAyvensVerifie(m,cote); if (ayvens) return ayvens;
     if (estSecteurFranceGeneve(m, cote)) return { lat: GENEVE_SECTEUR_FRANCE.lat, lng: GENEVE_SECTEUR_FRANCE.lng, precision: 'gps' };
     const p = m[cote]; const pre = cote === 'origin' ? 'from' : 'to';
     if (p && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)) && p.lat !== null && p.lng !== null && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180 && !(Number(p.lat) === 0 && Number(p.lng) === 0)) {
