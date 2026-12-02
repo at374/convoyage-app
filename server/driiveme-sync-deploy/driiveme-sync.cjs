@@ -629,6 +629,32 @@ async function runSync() {
       if (adressesTrouvees || adressesEchouees) console.log(`[driiveme-sync] rattrapage adresse/véhicule (missions déjà connues) : ${adressesTrouvees} récupérée(s), ${adressesEchouees} toujours sans adresse`);
       if (detailsLus || detailsEchoues) console.log(`[driiveme-sync] fiches détail (créneau horaire exact) : ${detailsLus}/${candidats.length} fiche(s) lue(s) (${idsNouveaux.length} nouvelle(s), ${idsARattraper.length} rattrapage(s) proposé(s)), ${detailsEchoues} échec(s) (créneau jour conservé)`);
     }
+    // Recontrôle borné des anciennes fiches, même hors des départements actuellement balayés.
+    // Ne jamais réécrire une mission depuis une réponse ambiguë, ni supprimer sur la seule ancienneté.
+    if (!connexion && !cloudflareBloque && depsOk > 0) {
+      try {
+        const q = new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.'+PLATFORM,kind:'eq.disponible',status:'eq.disponible',last_seen_at:'lt.'+new Date(Date.now()-60*60000).toISOString(),select:'external_id,detail_url,last_seen_at',order:'last_seen_at.asc',limit:'30'});
+        const headers = {apikey:SERVICE_KEY,Authorization:'Bearer '+SERVICE_KEY};
+        const rr = await fetch(SUPABASE_URL+'/rest/v1/missions?'+q, {headers});
+        if (!rr.ok) throw new Error('lecture anciennes missions HTTP '+rr.status);
+        const candidates = (await rr.json()).filter(m => !missionsBucket[m.external_id] && /^\d+$/.test(String(m.external_id))).filter(m => {
+          try { const u = new URL(m.detail_url,'https://www.driiveme.com'); return u.origin === 'https://www.driiveme.com' && u.pathname.startsWith('/fr-FR/mission/') && u.pathname.endsWith('-details-'+m.external_id+'.html'); } catch (_) { return false; }
+        }).slice(0,3);
+        for (const m of candidates) {
+          await sleepAvecGigue(PAUSE_DETAIL_MS);
+          const rd = await dmDetail(page,m.detail_url);
+          if (rd.statut === 403 || rd.statut === 429) { cloudflareBloque=true; break; }
+          if (rd.statut === 401 || rd.redirige) { connexion=true; break; }
+          // 404/410 explicites uniquement. Un HTML 200 peut être une page de connexion ou une erreur.
+          if (rd.statut !== 404 && rd.statut !== 410) continue;
+          const filtre = new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.'+PLATFORM,kind:'eq.disponible',status:'eq.disponible',external_id:'eq.'+m.external_id,last_seen_at:'eq.'+m.last_seen_at});
+          const patch = await fetch(SUPABASE_URL+'/rest/v1/missions?'+filtre,{method:'PATCH',headers:{...headers,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({status:'plus_vue'})});
+          if (!patch.ok) throw new Error('retrait fiche indisponible HTTP '+patch.status);
+          console.log('[driiveme-sync] fiche ancienne introuvable : '+m.external_id);
+        }
+      } catch(e) { console.warn('[driiveme-sync] recontrôle fiches anciennes : '+e.message); }
+    }
+
     // adresse_tentatives explicite pour CHAQUE mission du lot (pas seulement les candidats relus), pour que
     // toutes les lignes envoyées à l'upsert ci-dessous aient la même forme de clés JSON : inchangé pour les
     // missions déjà connues non retentées ce tour-ci (valeur lue plus haut), 0 pour les missions vraiment
