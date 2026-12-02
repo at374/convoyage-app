@@ -3733,37 +3733,37 @@
    "fares": false
   },
   "mobigo-bfc-jura": {
-   "network": "Mobigo Bourgogne-Franche-Comté (Jura, Ain, Suisse)",
+   "network": "Mobigo Jura (39)",
    "file": "mobigo-bfc-jura.zip",
-   "sha256": "3a6f080c96ff4eb4cf156f5a3239552918548e796871541501ed79eddde98f3c",
-   "bytes": 37544,
-   "origin": "https://transport.data.gouv.fr/resources/83931/download",
+   "bytes": 51847,
+   "sha256": "b38312775ca836552ccd44fb726120f5cdd564661c1768bb37d9241976bc91dc",
+   "origin": "https://exs.mobigo2.cityway.fr/gtfs.aspx?key=OPENDATA&operatorCode=UT39",
    "bounds": [
-    46.2,
-    5.3,
-    47.1,
-    6.3
+    46.14,
+    4.97,
+    47.39,
+    6.22
    ],
-   "routes": 15,
-   "trips": 208,
-   "stops": 501,
+   "routes": 14,
+   "trips": 180,
+   "stops": 266,
    "fares": false
   },
   "mobigo-bfc-saone-et-loire": {
-   "network": "Mobigo Bourgogne-Franche-Comté (Saône-et-Loire)",
+   "network": "Mobigo Saône-et-Loire (71)",
    "file": "mobigo-bfc-saone-et-loire.zip",
-   "sha256": "70e180cd382df0adf8fa03ad9d00a7bb53bfce3f90281e22692e00eb5ea4a366",
-   "bytes": 91675,
-   "origin": "https://transport.data.gouv.fr/resources/83931/download",
+   "bytes": 44557,
+   "sha256": "ce68fadfed80882f290e3cd64cbeceac1e276b9bacffcb2303a8bae5f5dd4f6d",
+   "origin": "https://exs.mobigo2.cityway.fr/gtfs.aspx?key=OPENDATA&operatorCode=UT71",
    "bounds": [
-    46.15,
-    3.8,
-    47.15,
-    5.3
+    46.19,
+    3.15,
+    47.5,
+    5.61
    ],
-   "routes": 37,
-   "trips": 500,
-   "stops": 1250,
+   "routes": 20,
+   "trips": 254,
+   "stops": 240,
    "fares": false
   },
   "tisseo-toulouse": {
