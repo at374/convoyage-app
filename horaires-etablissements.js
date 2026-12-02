@@ -54,7 +54,28 @@
     const service=side==='origin'?e.retrait:e.depot;
     return {nom:e.nom,source:e.source,creneaux:slots,confirme:false,service:service||null,exception:'Fermeture exceptionnelle et service convoyage à vérifier'};
   }
-  const api={key,validate,enrich,reference,indicatif};
+  // File de recherche Internet : dédoublonner les établissements, conserver les dates et services.
+  // Une requête de recherche ne constitue jamais une validation des horaires.
+  function recherches(missions,cache,now=Date.now()){
+    const out=new Map();
+    for(const m of missions||[]){
+      if(m.kind!=='disponible'||(m.status&&m.status!=='disponible'))continue;
+      for(const side of ['origin','destination']){
+        const k=key(m,side);
+        if(!k)continue;
+        const t=Date.parse(side==='origin'?m.pickup_start:m.delivery_end||m.delivery_start||m.pickup_start);
+        if(!Number.isFinite(t)||t<now)continue;
+        const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'}).format(new Date(t));
+        if(validate(cache?.[k]?.[day],day,now))continue;
+        const p=m[side]||{};
+        const address=[p.street||p.address||m[side+'_address'],p.postal_code||p.postcode,p.city||m[side==='origin'?'from_city':'to_city'],p.country_code||p.country].filter(Boolean).join(', ');
+        if(!out.has(k))out.set(k,{key:k,address,query:address+' garage concession parc automobile horaires ouverture convoyage',dates:new Set(),services:new Set(),priorite:t});
+        const item=out.get(k);item.dates.add(day);item.services.add(side==='origin'?'retrait':'depot');item.priorite=Math.min(item.priorite,t);
+      }
+    }
+    return [...out.values()].sort((a,b)=>a.priorite-b.priorite).map(x=>({...x,dates:[...x.dates].sort(),services:[...x.services]}));
+  }
+  const api={key,validate,enrich,reference,indicatif,recherches};
   root.CPHorairesEtablissements=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
