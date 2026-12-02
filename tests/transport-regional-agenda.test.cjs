@@ -26,7 +26,7 @@ function setup(plan,fetcher){
   transportAddressPoint:p=>!!p&&['adresse','gps'].includes(p.precision),
   $:id=>id==='feuille'?sheet:button,regionalEngineReady:true,regionalProviderReady:true,regionalEndpointConfigured:false,
   regionalPointsReady:(a,b)=>api.supportsPublic(a,b),regionalFetch:fetcher,
-  pickupDate:'2026-11-02T13:00:00+01:00',deliveryDate:'2026-11-02T10:00:00+01:00',securityMarginMin:5,
+  pickupDate:'2026-11-02T13:00:00+01:00',searchPickupDate:'2026-11-02T13:00:00+01:00',searchNextPickupDate:next.pickup_start,deliveryDate:'2026-11-02T10:00:00+01:00',securityMarginMin:5,
   formatParis:value=>new Date(value).toISOString()};
  vm.runInNewContext(code,context);return {panel,button,sheet,current,next,context};
 }
