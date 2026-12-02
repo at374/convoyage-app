@@ -415,7 +415,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         G.chargerAliasesCommunes(u=>fetch(u))
       ]);
       if (!api.connecte || generation !== generationChargementMissions) return;
-      const alertMissions = [...new Set(alertesNouv.map(missionDeAlerte).filter(Boolean))];
+      const alertMissions = [...new Set(alertesNouv.map(a=>missionDeAlerte(a) || missionDepuisTexteAlerte(a.message)?.mission).filter(Boolean))];
       await Promise.allSettled(alertMissions.flatMap(m=>['origin','destination'].map(cote=>G.chargerPaysEuropeMission(m,cote,u=>fetch(u)))));
       if (!api.connecte || generation !== generationChargementMissions) return;
       actualiserSuiviApresSynchro();
@@ -1514,13 +1514,22 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
   // V90 : alerte → sa mission (fiche avec « Faire le devis »).
   const missionDeAlerte = a => a && a.external_id ? etat.missions.find(m => m.platform === a.platform && String(m.external_id) === String(a.external_id) && (a.type === 'mission_acceptee' || a.type === 'mission_modifiee' || a.type === 'mission_annulee' ? m.kind === 'acceptee' : m.kind !== 'acceptee')) || null : null;
+  function missionDepuisTexteAlerte(message) {
+    const match = String(message || '').match(/^([^:]+:\s*)(.*?)(\s+→\s+)(.*?)(\s+[—–]\s+.*)$/s);
+    return match ? {match, mission:{from_city:match[2].trim(),to_city:match[4].trim()}} : null;
+  }
   function messageAlerte(a) {
-    const m = missionDeAlerte(a), message = String(a.message || '');
-    if (!m || !message.includes(' → ')) return message;
-    // Keep the original price, dates and alert wording; replace only the route.
-    const match = message.match(/^([^:]+:\s*)(.*?)(\s+→\s+)(.*?)(\s+[—–]\s+.*)$/s);
-    if (!match) return message;
-    return match[1] + trajet(m) + match[5];
+    const message = String(a.message || '');
+    const parsed = missionDepuisTexteAlerte(message);
+    if (!parsed) return message;
+    const m = missionDeAlerte(a);
+    if (m) return parsed.match[1] + trajet(m) + parsed.match[5];
+    // Historical alerts may outlive their mission. Only replace confirmed foreign cities.
+    const format = (raw,cote) => {
+      const pays = G.paysMission(parsed.mission,cote);
+      return pays && pays !== 'FR' ? libelleVilleEtrangere(G.trouverVilleEurope(raw,pays)?.nom || raw,pays) : raw;
+    };
+    return parsed.match[1] + format(parsed.match[2],'origin') + parsed.match[3] + format(parsed.match[4],'destination') + parsed.match[5];
   }
   function vueAlertes() {
     const l = seulesNouvelles(etat.alertes);
