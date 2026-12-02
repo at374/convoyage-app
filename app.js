@@ -2156,6 +2156,10 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const limit = rule.latestPickup({day:serviceDay,roadSeconds:seconds,pickupEnd:unspecified ? undefined : mission.pickup_end,deliveryEnd:mission.delivery_end});
         return limit && Date.parse(limit)>start ? limit : null;
       };
+      // Resolve both road endpoints before calculating the deadline, rather than freezing
+      // the original 09:00 limit while address geocoding is still pending.
+      await Promise.allSettled([pointsMission(m),...(next?[pointsMission(next)]:[])]);
+      if (!panel.isConnected || $('btnTransportsMission') !== bt || $('feuille').hidden) return;
       const extendedPickup = await flexibleDeadline(timing.original || m,pickupDate);
       if (!panel.isConnected || $('btnTransportsMission') !== bt || $('feuille').hidden) return;
       const searchPickupDate = extendedPickup || pickupDate;
@@ -3047,7 +3051,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           tasks.splice(0,tasks.length,...(selected?[selected]:[]));
         }
         if(!scope&&availableTransportDays.length>1&&activeDay)for(const t of tasks)t.lazy=transportDays[t.label]!==activeDay;
-        const commonSignature=JSON.stringify([Hub.VERSION,lireLocal('cp_marche_max_km',3),(etat.reglages||{}).trottinette===true,lireLocal('cp_trot_vitesse_kmh',15),lireLocal('cp_trot_max_km',8),lireLocal('cp_domicile_exact',null)]);
+        const commonSignature=JSON.stringify([Hub.VERSION,'toll-free-delivery-1500-v1',lireLocal('cp_marche_max_km',3),(etat.reglages||{}).trottinette===true,lireLocal('cp_trot_vitesse_kmh',15),lireLocal('cp_trot_max_km',8),lireLocal('cp_domicile_exact',null)]);
         const taskSignatures=Object.fromEntries(allTasks.map(({lazy,...task})=>[task.label,JSON.stringify([task,commonSignature])]));
         const signature=JSON.stringify([commonSignature,allTasks.map(({lazy,...r})=>r)]);
         const searchSignature=JSON.stringify(tasks.map(t=>[t.label,taskSignatures[t.label]]));
