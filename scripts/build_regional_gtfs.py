@@ -463,6 +463,8 @@ MIRROR = [
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/9f5669e6-202f-4166-99e4-0e15586e1473', 'bounds': [45.45,6.89,45.52,6.98]},
     {'id': 'navettes-val-disere', 'network': 'Navettes Val-d’Isère', 'dataset': 'navettes-val-disere',
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/d6c3eae8-fab6-4ff2-adc2-32bb2d213dd7', 'bounds': [45.43,6.92,45.5,7.02]},
+    {'id': 'courchevel-cable', 'network': 'Courchevel transport par câble', 'dataset': 'transport-urbain-par-cable-courchevel-hiver-2026-2027',
+     'url': 'https://transport.data.gouv.fr/resources/84308/download', 'bounds': [45.39,6.52,45.49,6.68]},
     {'id': 'skibus-courchevel', 'network': 'Skibus Courchevel', 'dataset': 'skibus-courchevel-hiver',
      'url': 'https://transport.data.gouv.fr/resources/84102/download', 'bounds': [45.39,6.52,45.49,6.68]},
     {'id': 'alpe-huez-navettes', 'network': "Navettes Alpe d’Huez", 'dataset': 'horaires-theoriques-et-temps-reel-des-navettes-hivernales-de-lalpe-dhuez-gtfs-gtfs-rt',
