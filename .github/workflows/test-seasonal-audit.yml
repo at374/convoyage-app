@@ -1,0 +1,26 @@
+name: Seasonal GTFS audit
+on:
+  push:
+    branches: [fix/audit-seasonal-service-dates]
+  pull_request:
+    paths:
+      - scripts/moteurs_regionaux_paires.py
+      - .github/workflows/test-seasonal-audit.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  alti21:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 scripts/moteurs_regionaux_paires.py /tmp/alti21.json tra_alti21_dimanches
+      - run: cat /tmp/alti21.json
+      - run: node scripts/verifier-reseaux.cjs /tmp/alti21.json /tmp/alti21.md
+      - run: cat /tmp/alti21.md
