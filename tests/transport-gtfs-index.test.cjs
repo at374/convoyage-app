@@ -147,3 +147,30 @@ assert.equal(specialHeader.name,'last');
  const boundary=boundaryLegs(calendar,oneSide,day,new Map([['A',true]]),new Map());
  assert.equal(boundary.firstByStop.get('B')[0].tripId,'T1');
 }
+
+
+{
+ const {frequencyWindows,nearbyFrequencyWindows}=require('../transport-gtfs-index.js');
+ const files={
+  'stops.txt':'stop_id,stop_name,stop_lat,stop_lon\nA,Base,45,6\nB,Milieu,45.01,6.01\nC,Sommet,45.02,6.02',
+  'routes.txt':'route_id,route_short_name,route_type\nR,Cable,6',
+  'trips.txt':'route_id,service_id,trip_id\nR,S,T\nR,S,E',
+  'stop_times.txt':'trip_id,arrival_time,departure_time,stop_id,stop_sequence\nT,00:00:00,00:00:00,A,1\nT,00:05:00,00:05:00,B,2\nT,00:12:00,00:12:00,C,3\nE,00:00:00,00:00:00,A,1\nE,00:05:00,00:05:00,C,2',
+  'calendar_dates.txt':'service_id,date,exception_type\nS,20261204,1',
+  'frequencies.txt':'trip_id,start_time,end_time,headway_secs,exact_times\nT,09:00:00,10:00:00,600,0\nE,11:00:00,11:30:00,600,1'
+ };
+ const idx=buildIndex(files),day='2026-12-04';
+ const windows=frequencyWindows(files,idx,day,'B','C');
+ assert.equal(windows.length,1);
+ assert.equal(windows[0].windowStart,'09:05:00');
+ assert.equal(windows[0].windowEndExclusive,'10:05:00');
+ assert.equal(windows[0].estimatedRideSeconds,420);
+ assert.equal(windows[0].headwaySeconds,600);
+ assert.equal(windows[0].serviceConfirmed,false);
+ assert.equal(windows[0].serviceScheduled,false);
+ assert.equal(frequencyWindows(files,idx,'2026-12-03','B','C').length,0);
+ assert.equal(frequencyWindows(files,idx,day,'C','B').length,0);
+ assert.deepEqual(directTrips(files,idx,day,'A','C').map(t=>t.departure),['11:00:00','11:10:00','11:20:00']);
+ assert.equal(nearbyFrequencyWindows(files,idx,day,{lat:45.01,lon:6.01},{lat:45.02,lon:6.02},100).length,1);
+ assert.equal(nearbyFrequencyWindows(files,idx,day,{lat:46,lon:6},{lat:45.02,lon:6.02},100).length,0);
+}
