@@ -1469,7 +1469,6 @@ const LOCAL_GTFS_NETWORKS=[
  ["temob-thionville","TeMo'b Thionville-Fensch","temob-thionville.zip",[49.286631,5.936856,49.504588,6.341696]],
  ["tadao-lens","TADAO Lens-Liévin","tadao-lens.zip",[50.368141,2.321316,50.632855,3.070861]],
  ["trace-colmar","TRACE Colmar","trace-colmar.zip",[48.002982,7.223971,48.127668,7.448601]],
- ["imagine-epinal","Imagine Épinal","imagine-epinal.zip",[47.948099,6.039117,48.408799,6.542488]],
  ["papillon-cosne","Papillon Cosne-Cours-sur-Loire","papillon-cosne.zip",[47.36,2.85,47.46,3]],
  ["zou-proximite-paca","ZOU Proximité (cars régionaux PACA)","zou-proximite-paca.zip",[43.09314,4.61792,44.8984,7.49791]],
  ["zou-express-paca","ZOU Express (cars régionaux PACA)","zou-express-paca.zip",[43.12723,4.80777,45.19287,7.28615]],
