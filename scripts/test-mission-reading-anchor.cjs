@@ -37,4 +37,20 @@ ctx.$=id=>id==='liste'?zone:id==='onglets'?{hidden:false,getBoundingClientRect:(
 check([['Hiflow','1',-120,190],['Otoqi','2',90]], [['Hiflow','1',-20,190],['Otoqi','2',290]], [200]);
 check([['Hiflow','1',730]], [['Hiflow','1',930]], []);
 check([['Hiflow','1',80]], [['Hiflow','1',180]], [100]);
-console.log('11 mission reading anchor scenarios passed');
+// Check the automatic refresh dispatcher with controlled scroll timestamps and timers.
+let clock=1000, pending=new Map(), timerId=0, full=0, partial=0;
+ctx.performance={now:()=>clock};
+ctx.dernierDefilement=-Infinity;
+ctx.setTimeout=(fn)=>{pending.set(++timerId,fn);return timerId;};
+ctx.clearTimeout=id=>pending.delete(id);
+ctx.afficher=()=>{full++;};
+ctx.listeMissions=()=>{partial++;};
+const refresh=vm.runInContext('rafraichirLectureMissions',vm.isContext(ctx)?ctx:vm.createContext(ctx));
+render([['Hiflow','1',100]]);
+refresh(); assert.equal(partial,1);
+ctx.dernierDefilement=clock; refresh(true); refresh(); assert.equal(full,0); assert.equal(pending.size,1);
+clock+=300;
+const run=[...pending.values()][0];pending.clear();run(); assert.equal(full,1);assert.equal(partial,1);
+ctx.etat.onglet='agenda';refresh(true);assert.equal(full,2);
+refresh();assert.equal(partial,1);
+console.log('15 mission reading anchor and automatic refresh scenarios passed');
