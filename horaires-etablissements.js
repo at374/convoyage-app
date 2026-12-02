@@ -66,19 +66,30 @@
       for(const side of ['origin','destination']){
         const k=key(m,side);
         if(!k)continue;
-        const t=Date.parse(side==='origin'?m.pickup_start:m.delivery_end||m.delivery_start||m.pickup_start);
+        const start=Date.parse(side==='origin'?m.pickup_start:m.delivery_start||m.delivery_end);
+        const end=Date.parse(side==='origin'?m.pickup_end||m.pickup_start:m.delivery_end||m.delivery_start);
+        const t=Math.max(start,now);
+        if(!Number.isFinite(end)||end<t)continue;
         if(!Number.isFinite(t)||t<now)continue;
-        const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'}).format(new Date(t));
+        const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'});
         const service=side==='origin'?'retrait':'depot';
-        const cached=cache?.[k]?.[service]?.[day];
-        if(validate(cached,day,now)&&cached.rendez_vous_obligatoire!==true)continue;
+        const last=fmt.format(new Date(end)), firstDay=fmt.format(new Date(t));
+        const days=[];
+        // Calendrier civil, indépendant des journées de 23 ou 25 heures.
+        for(let i=0;i<31;i++){
+          const day=new Date(Date.parse(firstDay+'T12:00:00Z')+i*86400000).toISOString().slice(0,10);
+          if(day>last)break;
+          const cached=cache?.[k]?.[service]?.[day];
+          if(!validate(cached,day,now)||cached.rendez_vous_obligatoire===true)days.push(day);
+        }
+        if(!days.length)continue;
         const p=m[side]||{};
         const address=[p.street||p.address||m[side+'_address'],p.postal_code||p.postcode,p.city||m[side==='origin'?'from_city':'to_city'],p.country_code||p.country].filter(Boolean).join(', ');
-        if(!out.has(k))out.set(k,{key:k,address,query:address+' garage concession parc automobile horaires ouverture convoyage',dates:new Set(),services:new Set(),priorite:t});
-        const item=out.get(k);item.dates.add(day);item.services.add(side==='origin'?'retrait':'depot');item.priorite=Math.min(item.priorite,t);
+        if(!out.has(k))out.set(k,{key:k,address,query:address+' garage concession parc automobile horaires ouverture convoyage',dates:new Set(),services:new Set(),besoins:new Map(),priorite:t});
+        const item=out.get(k);for(const day of days){item.dates.add(day);item.besoins.set(service+'|'+day,{service,date:day});}item.services.add(service);item.priorite=Math.min(item.priorite,t);
       }
     }
-    return [...out.values()].sort((a,b)=>a.priorite-b.priorite).map(x=>({...x,dates:[...x.dates].sort(),services:[...x.services]}));
+    return [...out.values()].sort((a,b)=>a.priorite-b.priorite).map(x=>({...x,dates:[...x.dates].sort(),services:[...x.services],besoins:[...x.besoins.values()]}));
   }
   // Convertir les heures locales du référentiel sans supposer un décalage UTC fixe.
   function heureLocale(day,hhmm){
