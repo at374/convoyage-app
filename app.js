@@ -537,8 +537,13 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
   // V89 : la ville est TOUJOURS suivie de son département : « Valence (26) » (département de la plateforme, sinon code postal, sinon ville connue).
   function lieu(m, cote) {
-    const v = cote === 'origin' ? m.from_city : m.to_city; if (!v) return '?';
-    const d = G.departementMission(m, cote); return d && !new RegExp('\\(' + d + '\\)\\s*$').test(v) ? v + ' (' + d + ')' : v;
+    const pre = cote === 'origin' ? 'from' : 'to';
+    const raw = m[pre + '_city'] || m[cote]?.city;
+    if (!raw) return '?';
+    const pays = G.paysMission(m, cote);
+    const d = pays && pays !== 'FR' ? pays : G.departementMission(m, cote);
+    const v = String(raw).replace(/\s*\((?:\d{2,3}|2[AB]|[A-Z]{2})\)\s*$/i, '').trim();
+    return d ? v + ' (' + d + ')' : v;
   }
   const trajet = m => lieu(m, 'origin') + ' → ' + lieu(m, 'destination');
   // V75 : mode confidentiel Hiflow → l'adresse exacte est volontairement restée sur l'ordinateur.
@@ -855,7 +860,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const lieu = (v, d) => esc(v || '?') + (d ? ' (' + esc(String(d).toUpperCase()) + ')' : '');
     const blocAttente = attente.length ? `<div class="carte" id="aFacturer"><h2>À facturer — pas encore dans une facture validée</h2>` + attente.map(g => `<h3>${esc(nomMois(g.mois))}</h3><table class="tableau">
         ${ligne('Missions effectuées — prestations', esc(euros(g.prestation)))}${g.frais ? ligne('Frais à rembourser', esc(euros(g.frais))) : ''}${g.annulees ? ligne(g.annulees + ' mission' + (g.annulees > 1 ? 's' : '') + ' annulée' + (g.annulees > 1 ? 's' : '') + ' — montant prévu', esc(euros(g.prestationAnnulees))) : ''}</table>
-        ${g.lignes.map(x => `<div class="factureLigne" data-afacturer="${esc(x.mission.external_id)}"><span><b>${lieu(x.mission.from_city, G.departementMission(x.mission, 'origin'))} → ${lieu(x.mission.to_city, G.departementMission(x.mission, 'destination'))}</b> · ${x.date != null ? esc(jour(new Date(x.date).toISOString())) : 'date ?'}</span><span>${x.mission.annulee_par_moi ? '' : esc(euros(x.prestation))} <span class="etiq ${x.annulee ? 'ko' : 'nv'}">${x.annulee ? (x.mission.annulee_par_moi ? 'annulée par toi — pénalité possible : ' + (x.mission.penalite_plateforme != null ? esc(euros(x.mission.penalite_plateforme)) : 'montant à confirmer') : x.confirme ? 'annulée — payée' : 'annulée — payée si annulation tardive') : 'effectuée'}</span>${x.etat === 1 ? ' <span class="etiq nv">à valider sur Hiflow</span>' : x.etat === 2 ? ' <span class="etiq ok">facture en préparation</span>' : ''}</span></div>`).join('')}`).join('') +
+        ${g.lignes.map(x => `<div class="factureLigne" data-afacturer="${esc(x.mission.external_id)}"><span><b>${lieu(x.mission, 'origin')} → ${lieu(x.mission, 'destination')}</b> · ${x.date != null ? esc(jour(new Date(x.date).toISOString())) : 'date ?'}</span><span>${x.mission.annulee_par_moi ? '' : esc(euros(x.prestation))} <span class="etiq ${x.annulee ? 'ko' : 'nv'}">${x.annulee ? (x.mission.annulee_par_moi ? 'annulée par toi — pénalité possible : ' + (x.mission.penalite_plateforme != null ? esc(euros(x.mission.penalite_plateforme)) : 'montant à confirmer') : x.confirme ? 'annulée — payée' : 'annulée — payée si annulation tardive') : 'effectuée'}</span>${x.etat === 1 ? ' <span class="etiq nv">à valider sur Hiflow</span>' : x.etat === 2 ? ' <span class="etiq ok">facture en préparation</span>' : ''}</span></div>`).join('')}`).join('') +
       '<p class="doux">Ces montants ne sont pas comptés dans les totaux ni dans le bénéfice tant que Hiflow n’a pas validé la facture. « annulée — payée » : montant réellement dû, lu dans « Mes factures » de Hiflow (il compte dans les prestations ci-dessus). « payée si annulation tardive » : montant prévu, pas encore confirmé par Hiflow.</p></div>' : '';
     if (!mois.length) { $('ecran').innerHTML = blocAttente + '<div class="vide">Aucune facture reçue. Ouvre « Mes factures » sur Hiflow (ordinateur), onglets « Factures en cours de paiement » et « Factures payées » : elles arrivent ici automatiquement.</div>'; return; }
     $('ecran').innerHTML = blocAttente + annees.map(a => `<div class="carte" data-annee="${esc(a.annee)}"><h2>Année ${esc(a.annee)} — ${a.nb} facture${a.nb > 1 ? 's' : ''} validée${a.nb > 1 ? 's' : ''}</h2><table class="tableau">
