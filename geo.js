@@ -444,6 +444,13 @@
     const city = norm(v);
     const a = candidates.find(value => !city || norm(value).replace(/\b(?:\d{5}|\d{2})\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim() !== city) || '';
     const cp = String(p.postal_code || (/\b(\d{5})\b/.exec(a) || [])[1] || '').trim();
+    // User-confirmed Ayvens site: apply only when the street and operator (or confirmed mission) agree.
+    const operator = norm([m[cote + '_name'],m[pre + '_name'],p.name,p.label,p.company,p.address,m.provider,m.prestataire,m.client,m.customer,m.company,...candidates].filter(x=>typeof x==='string').join(' '));
+    const missionIds = [m.id,m.mission_id,m.external_id,m.platform_id,m.reference,m.number,m.mission_number,m.platform_mission_id];
+    const confirmedMission = missionIds.some(id=>/^(?:hiflow[-_: ]?)?1300971$/i.test(String(id||'')));
+    const unnumbered = /^(?:chemin du charbonnier)(?:\s+(?:69200|69800))?(?:\s+saint priest)?$/.test(norm(a));
+    if (city === 'saint priest' && unnumbered && (/\bayvens\b/.test(operator)||confirmedMission))
+      return {a:'75 chemin du Charbonnier, 69800 Saint-Priest',v,cp:'69800',d};
     return { a, v, cp, d };
   };
   const cleAdresse = (m, cote) => { const x = adresseDe(m, cote); return x.v ? ['geo-v6', paysMission(m,cote) || '', x.a, x.cp || x.d, x.v].map(y => String(y).toLowerCase()).join('|') : ''; };
