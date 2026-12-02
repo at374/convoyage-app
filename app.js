@@ -614,7 +614,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const dispo = etat.missions.filter(estDisponible).filter(m => !FI.deliveryCarNonRevue(m,deliveryCarSource()));
         for (const bouton of document.querySelectorAll('[data-filtre]')) {
           const p = bouton.dataset.filtre;
-          const label = (p === 'toutes' ? 'Toutes' : PLATS[p]) + ' ' + (p === 'toutes' ? dispo.length : dispo.filter(m => m.platform === p).length);
+          const label = p === 'acceptees' ? '✅ Acceptées ' + listeDevis('acceptees').length : p === 'devis' ? '📝 Devis envoyés ' + listeDevis('devis').length : (p === 'toutes' ? 'Toutes' : (PLATS[p] || p)) + ' ' + (p === 'toutes' ? dispo.length : dispo.filter(m => m.platform === p).length);
           if (bouton.textContent !== label) bouton.textContent = label;
         }
       }
