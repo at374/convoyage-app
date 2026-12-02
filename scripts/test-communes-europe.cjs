@@ -55,6 +55,23 @@ const geo = require('../geo.js');
     assert.equal(geo.coordonnees(m,'origin').precision,'ville');
     assert.equal(geo.paysMission({from_city:city},'origin'),'CH');
   }
+  // All supported European countries: use the actual national name index,
+  // not a hardcoded exception for the city reported by the user.
+  const realNames = async url => ({ok:true,json:async()=>require('../'+url)});
+  for (const [city,pays] of [['Cuneo','IT'],['Stuttgart','DE'],['Le Grand-Saconnex','CH']]) {
+    const m = mission(city+' (12)','12',null);
+    m.platform='DriiveMe';
+    await geo.chargerPaysEuropeMission(m,'origin',realNames);
+    assert.equal(geo.paysMission(m,'origin'),pays,city);
+    assert.equal(geo.departementMission(m,'origin'),null,city);
+  }
+  for (const pays of 'AL AD AT BE BA BG BY CH CY CZ DE DK EE ES FI GB GR HR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SK SM TR UA VA XK'.split(' ')) {
+    const m = {from_city:'Localite test ('+pays+')',to_city:'Localite test ('+pays+')'};
+    assert.equal(geo.paysMission(m,'origin'),pays);
+    assert.equal(geo.paysMission(m,'destination'),pays);
+    assert.equal(geo.departementMission(m,'origin'),null);
+    assert.equal(geo.departementMission(m,'destination'),null);
+  }
   await geo.chargerVillesFrontalieres(async()=>({ok:true,json:async()=>[
     ['Heers','BE',50.7538,5.3021],
     ['Bruxelles','BE',50.85,4.35],
