@@ -9015,6 +9015,23 @@
    "trips": 14,
    "routes": 1,
    "stops": 3
+  },
+  "mobigo-bfc-nievre": {
+   "network": "Mobigo Nièvre (58)",
+   "file": "mobigo-bfc-nievre.zip",
+   "bytes": 78284,
+   "sha256": "9ba81e1872c5451d596e91428f461217995e6668cd4c3d4bf124cf05d97f732a",
+   "origin": "https://exs.mobigo2.cityway.fr/gtfs.aspx?key=OPENDATA&operatorCode=UT58",
+   "bounds": [
+    46.66,
+    2.82,
+    47.6,
+    4.29
+   ],
+   "routes": 27,
+   "trips": 240,
+   "stops": 380,
+   "fares": false
   }
  },
  "errors": {

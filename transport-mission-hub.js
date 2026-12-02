@@ -268,6 +268,7 @@ function bookingNote(nets){
  if(/totoom/i.test(n))return '📞 TOTOOM : réservation obligatoire, au plus tard 2 h avant le départ, sur totoom.fr, l’application Totoom ou au 07 71 10 02 45';
  if(/ginko/i.test(n))return '📞 transport à la demande Ginko : à réserver jusqu’à la veille avant 18 h, sur ginko.voyage ou au 03 70 27 71 60 (lundi–samedi 7 h–19 h) ; pas de réservation le dimanche et les jours fériés pour le lendemain';
  if(/divia/i.test(n))return '📞 transport à la demande Divia : compte à créer au préalable (appli « Divia à la demande », divia.fr ou 03 80 11 29 29, lundi–samedi 7 h–19 h) ; délai exact de réservation à confirmer auprès de Divia';
+ if(/mobigo.*nièvre/i.test(n))return '📞 Mobigo Nièvre : réservation obligatoire pour cette course. Consulte le délai de la ligne sur tad.viamobigo.fr ou au 03 80 11 29 29';
  if(/mobigo/i.test(n))return '📞 transport à la demande Mobigo : à réserver à l’avance, au plus tard la veille ; renseignements et réservation au 03 80 11 29 29 ; délai et numéro exacts sur la fiche horaire de la ligne';
  if(/haute[- ]savoie|y9[234]/i.test(n))return '📞 transport à la demande : à réserver 24 h à l’avance (la veille avant 16 h ; le vendredi avant 16 h pour un lundi) au 04 8000 7000';
  return '📞 transport à la demande : à réserver à l’avance (numéro et délai sur la fiche horaire de la ligne, repérer le petit téléphone)';
@@ -1335,6 +1336,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['rtm_marseille','RTM (Marseille)','rtm-marseille.zip',[43.23,5.33,43.36,5.48]],
  ['trema_macon','TréMA (Mâcon)','trema-macon.zip',[46.092,4.401,46.537,4.945]],
  ['lio_occitanie_nord','liO Occitanie (Gard, Lozère)','lio-occitanie-nord.zip',[44.0,3.3,44.95,4.7]],
+ ['mobigo_bfc_nievre','Mobigo Nièvre (58)','mobigo-bfc-nievre.zip',[46.66,2.82,47.60,4.29]],
  ['mobigo_bfc_haute_saone','Mobigo Haute-Saône (70)','mobigo-bfc-haute-saone.zip',[47.20,5.30,48.10,6.95]],
  ['mobigo_bfc_cote_d_or','Mobigo Côte-d’Or (21)','mobigo-bfc-cote-d-or.zip',[46.85,4.0,48.15,5.6]],
  ['mobigo_bfc_doubs','Mobigo Doubs (25)','mobigo-bfc-doubs.zip',[46.50,5.60,47.65,7.15]],
