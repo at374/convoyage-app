@@ -3254,14 +3254,18 @@ async function tclLineSource(raw){
  if(!tclManifestPromise||Date.now()-tclManifestAt>3600000){
   tclManifestAt=Date.now();
   tclManifestPromise=(async()=>{
-   try{const response=await root.fetch(TCL_LINE_BASE+'manifest.json',{cache:'no-store'});
-    if(!response.ok)return null;
-    const j=await response.json();return j?.schemaVersion===1&&j.lines?j.lines:null;
-   }catch(_){return null;}
+   for(const url of [TCL_LINE_BASE+'manifest.json','https://raw.githubusercontent.com/at374/convoyage-app/main/data/tcl-lines/manifest.json']){
+    try{const response=await root.fetch(url,{cache:'no-store'});
+     if(!response.ok)continue;
+     const j=await response.json();
+     if(j?.schemaVersion===1&&j.lines&&Object.keys(j.lines).length>76)return j.lines;
+    }catch(_){}
+   }
+   return null;
   })();
  }
  const lines=await tclManifestPromise;
- if(!lines)return null;
+ if(!lines){tclManifestAt=Date.now()-3500000;return null;}
  const label=scheduleLabel(raw.line);
  const matches=Object.entries(lines).filter(([k])=>scheduleLabel(k)===label);
  if(matches.length!==1)return null;
@@ -3273,7 +3277,9 @@ async function tclLineSource(raw){
 function scheduleSourceForLeg(l,useRaw=true){
  l=normalizeThononBus(l);
  const raw=l.gtfsRaw;
- if(/\btcl\b/i.test(String(l.provider||''))&&l.line){
+ const tclEvidence=[l.provider,raw?.network].some(v=>/\btcl\b/i.test(String(v||'')))||
+  (raw?.networkUrls||[]).some(url=>/\/tcl-lyon\.zip(?:$|\?)/i.test(String(url)));
+ if(tclEvidence&&l.line){
   const serviceDate=raw?.serviceDate||parisDayParts(l.departure)?.day;
   if(serviceDate)return {tclLine:true,network:'TCL',sourceUrl:'https://www.tcl.fr/',serviceDate,
    line:String(l.line).trim().replace(/^(?:bus|metro|métro|tram|tramway|funiculaire)\s+/i,''),
