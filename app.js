@@ -222,6 +222,17 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       else paysEuropeRecherches.delete(key);
     }).catch(()=>{setTimeout(()=>paysEuropeRecherches.delete(key),60000);});
   }
+  // Country codes remain unchanged internally; only display labels are translated.
+  const nomsPaysAffichage = Object.freeze({"FR":"France","AL":"Albanie","AD":"Andorre","AT":"Autriche","BE":"Belgique","BA":"Bosnie-Herzégovine","BG":"Bulgarie","BY":"Biélorussie","CH":"Suisse","CY":"Chypre","CZ":"Tchéquie","DE":"Allemagne","DK":"Danemark","EE":"Estonie","ES":"Espagne","FI":"Finlande","GB":"Royaume-Uni","GR":"Grèce","HR":"Croatie","HU":"Hongrie","IE":"Irlande","IS":"Islande","IT":"Italie","LI":"Liechtenstein","LT":"Lituanie","LU":"Luxembourg","LV":"Lettonie","MC":"Monaco","MD":"Moldavie","ME":"Monténégro","MK":"Macédoine du Nord","MT":"Malte","NL":"Pays-Bas","NO":"Norvège","PL":"Pologne","PT":"Portugal","RO":"Roumanie","RS":"Serbie","RU":"Russie","SE":"Suède","SI":"Slovénie","SK":"Slovaquie","SM":"Saint-Marin","TR":"Turquie","UA":"Ukraine","VA":"Vatican","XK":"Kosovo"});
+  const nomPaysAffichage = code => nomsPaysAffichage[code] || code;
+  function libelleVilleEtrangere(raw, pays) {
+    const label = String(raw || '').trim();
+    const name = nomPaysAffichage(pays);
+    const suffix = label.match(/\s*\(([^()]*)\)\s*$/);
+    const token = suffix?.[1]?.trim();
+    const strip = token && (token.toUpperCase() === pays || token.toLowerCase() === name.toLowerCase() || /^(?:\d{2,5}|2[AB])$/i.test(token));
+    return (strip ? label.slice(0,suffix.index).trim() : label) + ' (' + name + ')';
+  }
   const libelleCommuneMission = (m, cote, original) => {
     const pre = cote === 'origin' ? 'from' : 'to';
     const nom = m[pre + '_city'] || m[cote]?.city;
@@ -231,9 +242,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (pays && pays !== 'FR') {
       chargerPaysMission(pays);
       const ville = G.trouverVilleEurope(nom, pays);
-      const label = String(ville?.nom || nom || original || '').trim();
-      const match = label.match(/\s*\(\s*([A-Z]{2})\s*\)\s*$/i);
-      return (match && match[1].toUpperCase() === pays ? label.slice(0,match.index).trim() : label) + ' (' + pays + ')';
+      return libelleVilleEtrangere(ville?.nom || nom || original, pays);
     }
     const dep = G.departementMission(m, cote);
     const alias = G.aliasCommune(nom, dep);
@@ -486,7 +495,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     document.getElementById('rcFermer').onclick = fermer;
     try { if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 900]); } catch (_) {}
     try { const ac = new (window.AudioContext || window.webkitAudioContext)(); [0, 0.35, 0.7].forEach(s => { const o = ac.createOscillator(), g = ac.createGain(); o.connect(g); g.connect(ac.destination); o.frequency.value = 880; g.gain.value = 0.2; o.start(ac.currentTime + s); o.stop(ac.currentTime + s + 0.2); }); } catch (_) {}
-    try { if (prefNotif().on && 'Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(reg => { if (reg) reg.showNotification('🏠 Retour vers ton domicile', { body: liste.map(e => (e.c.from_city || '?') + ' → ' + (e.c.to_city || '?')).join(' | '), icon: 'icones/icone-192.png', tag: 'retour-domicile', requireInteraction: true, vibrate: [500, 200, 500, 200, 900] }); }); } catch (_) {}
+    try { if (prefNotif().on && 'Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(reg => { if (reg) reg.showNotification('🏠 Retour vers ton domicile', { body: liste.map(e => trajet(e.c)).join(' | '), icon: 'icones/icone-192.png', tag: 'retour-domicile', requireInteraction: true, vibrate: [500, 200, 500, 200, 900] }); }); } catch (_) {}
   }
   async function notifier(liste) {
     toast(messageAlerte(liste[0]));
@@ -567,7 +576,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const raw = m[pre + '_city'] || m[cote]?.city;
     if (!raw) return '?';
     const pays = G.paysMission(m, cote);
-    const d = pays && pays !== 'FR' ? pays : G.departementMission(m, cote);
+    if (pays && pays !== 'FR') return libelleVilleEtrangere(G.trouverVilleEurope(raw,pays)?.nom || raw,pays);
+    const d = G.departementMission(m, cote);
     const v = String(raw).replace(/\s*\((?:\d{2,3}|2[AB]|[A-Z]{2})\)\s*$/i, '').trim();
     return d ? v + ' (' + d + ')' : v;
   }
