@@ -160,6 +160,7 @@
       const matches = (indexVilles.get(normCommune(nom)) || []).filter(v => v.dep === dep);
       if (matches.length === 1) {
         const v = matches[0];
+        v.nom = nom; v.lat = lat; v.lng = lng; // Current official spelling and coordinates take precedence over static fallback.
         if (!v.codesInsee) v.codesInsee = [];
         if (!v.codesInsee.includes(String(code))) v.codesInsee.push(String(code));
         v.codeInsee = v.codesInsee.length === 1 ? v.codesInsee[0] : null;
@@ -172,14 +173,14 @@
   // Code département à partir de « 69 », « FR-69 », « 2a », « 974 » ou d'un code postal.
   function codeDepartement(v) {
     const s = String(v == null ? '' : v).trim().toUpperCase().replace(/^FR[-\s]?/, '');
-    if (DEPARTEMENTS[s]) return s;
+    if (DEPARTEMENTS[s] || /^(975|977|978|984|986|987|988|989)$/.test(s)) return s;
     if (/^\d$/.test(s) && DEPARTEMENTS['0' + s]) return '0' + s;
     const cp = s.match(/^(\d{5})$/); if (cp) return departementDuCodePostal(cp[1]);
     return null;
   }
   function departementDuCodePostal(cp) {
     const s = String(cp); if (!/^\d{5}$/.test(s)) return null;
-    if (/^97[1-6]/.test(s)) return DEPARTEMENTS[s.slice(0, 3)] ? s.slice(0, 3) : null;
+    if (/^9[78]\d/.test(s)) return codeDepartement(s.slice(0, 3));
     if (s.startsWith('20')) return Number(s) < 20200 ? '2A' : '2B';
     return DEPARTEMENTS[s.slice(0, 2)] ? s.slice(0, 2) : null;
   }
@@ -665,7 +666,7 @@
     // rue — chercherVille ci-dessous), rempli en tâche de fond par l'appli pour toute commune non couverte par
     // la liste statique. Ne dépend ni de la présence d'une adresse de rue ni de son succès de géocodage.
     const cv = POINTS[cleVille(m[pre + '_city'] || (p && p.city), dep)]; if (cv) return { lat: cv.lat, lng: cv.lng, precision: cv.precision };
-    if (dep) return { lat: DEPARTEMENTS[dep].lat, lng: DEPARTEMENTS[dep].lng, precision: 'departement' };
+    if (dep && DEPARTEMENTS[dep]) return { lat: DEPARTEMENTS[dep].lat, lng: DEPARTEMENTS[dep].lng, precision: 'departement' };
     return null;
   }
   // Clé de cache dédiée au géocodage « ville seule » (commune + département, sans adresse de rue) : distincte de
@@ -712,23 +713,30 @@
 
   // Suggestions : à partir de 3 lettres (ou d'un numéro de département). Villes, départements, régions.
   function suggestions(texte, options = {}) {
-    const q = norm(texte), max = options.max || 8;
+    const max = options.max || 8;
+    const qualified = /^(.+?)\s*\(\s*(\d{2,3}|2[AB])\s*\)\s*$/i.exec(String(texte || '').trim());
+    const wantedDep = qualified ? codeDepartement(qualified[2]) : null;
+    const q = normCommune(qualified && wantedDep ? qualified[1] : texte);
     const numero = /^(\d{1,3}|2a|2b)$/i.test(String(texte || '').trim());
-    if (!numero && q.length < 3) return [];
-    const types = options.types || ['ville', 'departement', 'region'];
+    if (!numero && !q.length) return [];
+    const shortExact = !numero && q.length < 3;
+    const types = wantedDep ? ['ville'] : options.types || ['ville', 'departement', 'region'];
     const res = [];
-    const score = n => { if (n === q) return 0; if (n.startsWith(q)) return 1; if (n.split(' ').some(w => w.startsWith(q))) return 2; if (n.includes(q)) return 3; return -1; };
+    const score = n => { if (n === q) return 0; if (shortExact) return -1; if (n.startsWith(q)) return 1; if (n.split(' ').some(w => w.startsWith(q))) return 2; if (n.includes(q)) return 3; return -1; };
     if (types.includes('region')) for (const [code, nom] of Object.entries(REGIONS)) { const s = score(norm(nom)); if (s >= 0 && !numero) res.push({ type: 'region', code, libelle: nom, detail: 'région', s: s + 0.2 }); }
     if (types.includes('departement')) for (const d of Object.values(DEPARTEMENTS)) {
       const s = numero ? (d.code.toLowerCase() === String(texte).trim().toLowerCase().padStart(d.code.length === 3 ? 3 : 2, '0') ? 0 : -1) : score(norm(d.nom));
       if (s >= 0) res.push({ type: 'departement', code: d.code, libelle: d.nom + ' (' + d.code + ')', detail: 'département · ' + REGIONS[d.region], s: s + 0.1 });
     }
-    if (types.includes('ville') && !numero) for (const v of VILLES.concat(options.villes || [])) {
-      if (aliasCommune(v.nom, v.dep)) continue;
+    if (types.includes('ville') && !numero) for (const v of (wantedDep ? (indexVilles.get(normCommune(qualified[1])) || []) : VILLES.concat(options.villes || []))) {
+      if (wantedDep && v.dep !== wantedDep) continue;
+      const alias = aliasCommune(v.nom, v.dep);
+      // A merged commune may retain its own name (e.g. Annecy): hide only obsolete names.
+      if (alias && !v.codeInsee && (normCommune(alias.actuel) !== normCommune(v.nom) || String(alias.parentDep) !== String(v.dep))) continue;
       const pays = v.pays || /^frontaliere_([A-Z]{2})$/i.exec(v.source || '')?.[1]?.toUpperCase() || null;
-      const s = score(v.n); if (s >= 0) res.push({ type: 'ville', nom: v.nom, dep: v.dep, pays, codeInsee: v.codeInsee || null, lat: v.lat, lng: v.lng, libelle: v.nom + ((pays || v.dep) ? ' (' + (pays || v.dep) + ')' : ''), detail: 'ville' + (pays ? ' · ' + pays : v.dep && DEPARTEMENTS[v.dep] ? ' · ' + DEPARTEMENTS[v.dep].nom : ''), s: s + 0.3 });
+      const s = score(normCommune(v.nom)); if (s >= 0) res.push({ type: 'ville', nom: v.nom, dep: v.dep, pays, codeInsee: v.codeInsee || null, lat: v.lat, lng: v.lng, libelle: v.nom + ((pays || v.dep) ? ' (' + (pays || v.dep) + ')' : ''), detail: 'ville' + (pays ? ' · ' + pays : v.dep && DEPARTEMENTS[v.dep] ? ' · ' + DEPARTEMENTS[v.dep].nom : ''), s: s + 0.3 });
     }
-    if (types.includes('ville') && !numero) for (const [pays, index] of indexEurope) {
+    if (types.includes('ville') && !numero && !wantedDep) for (const [pays, index] of indexEurope) {
       const ids = new Set();
       for (const [key, entries] of index) {
         const rank = score(key); if (rank < 0) continue;
@@ -750,7 +758,7 @@
   function correspondCote(m, zone, cote, rayonKm) {
     const c = cote === 'depart' ? 'origin' : 'destination', pre = cote === 'depart' ? 'from' : 'to';
     if (zone.type === 'departement') return departementMission(m, c) === zone.code;
-    if (zone.type === 'region') { const d = departementMission(m, c); return !!(d && DEPARTEMENTS[d].region === zone.code); }
+    if (zone.type === 'region') { const d = departementMission(m, c); return !!(d && DEPARTEMENTS[d]?.region === zone.code); }
     if (zone.type === 'ville') {
       const raw = m[pre + '_city'] || (m[c] && m[c].city);
       if (zone.pays) {

@@ -22,5 +22,26 @@ const rows = require('../data/communes-aliases.json');
   }
   assert.equal(geo.trouverVille('Rosoy-le-Vieil','45')?.codeInsee,'45265');
   assert.equal(geo.trouverVille('Seynod','74')?.codeInsee,'74010');
+  // Every official commune must be represented by its current name, even if a historical alias shares it.
+  // Group by exact normalized name to avoid testing the UI's seven-result limit.
+  const groups = new Map();
+  for (const [code,nom,dep] of france) {
+    const key = geo.norm(nom);
+    if(key.length<3) continue;
+    const list=groups.get(key)||[];
+    list.push({nom,dep}); groups.set(key,list);
+  }
+  for(const [key,list] of groups) {
+    if (!list.some(v=>geo.aliasCommune(v.nom,v.dep))) continue;
+    const suggestions=geo.suggestions(key,{types:['ville'],max:500});
+    for(const v of list) assert.ok(suggestions.some(x=>geo.norm(x.nom)===key&&x.dep===v.dep),v.nom+' ('+v.dep+') missing');
+  }
+  for (const [code,nom,dep] of france.filter(row=>row[1].length<3)) {
+    assert.ok(geo.suggestions(nom,{types:['ville'],max:500}).some(v=>v.nom===nom&&v.dep===dep),nom+' ('+dep+') missing');
+  }
+  const annecy = geo.suggestions('Annecy').filter(v=>v.type==='ville'&&v.nom==='Annecy'&&v.dep==='74');
+  assert.equal(annecy.length,1,'Annecy must remain selectable after loading historical aliases');
+  assert.equal(annecy[0].codeInsee,'74010');
+  assert.equal(geo.suggestions('Seynod').some(v=>v.nom==='Seynod'&&v.dep==='74'),false);
   console.log('INSEE alias and national locality integration tests passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
