@@ -443,7 +443,32 @@ function buildIndex(files,{serviceIds=null}={}){
    counts:{stops:stopById.size,routes:routeById.size,trips:tripById.size,stopTimes},
    serviceConfirmed:false};
 }
-const api={parseCSV,csvRows,activeServices,buildIndex,scheduledTrips,directTrips,transferTrips,nearbyStops,nearbyDirectTrips,nearbyTransferTrips,boundaryLegs};
+// Non-exact frequencies describe service windows, never fixed departures.
+function frequencyWindows(files,index,date,originStopId,destinationStopId){
+ const active=servicesForDate(files,date),results=[];
+ const clock=sec=>[Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(v=>String(v).padStart(2,'0')).join(':');
+ for(const [tripId,{trip,times,frequencies}] of index.frequencyTemplates||[]){
+  if(!active.has(trip.service_id)||!times.length||originStopId===destinationStopId)continue;
+  const route=index.routeById.get(trip.route_id),base=minutes(times[0].departure_time);
+  if(!route||base===null)continue;
+  for(let i=0;i<times.length;i++){
+   const a=times[i],dep=minutes(a.departure_time);
+   if(a.stop_id!==originStopId||dep===null||!regularAccess(a.pickup_type))continue;
+   for(let j=i+1;j<times.length;j++){
+    const b=times[j],arr=minutes(b.arrival_time);
+    if(b.stop_id!==destinationStopId||arr===null||arr<dep||!regularAccess(b.drop_off_type))continue;
+    for(const f of frequencies){
+     if(f.exactTimes)continue;
+     const start=Math.round((minutes(f.start_time)+dep-base)*60),end=Math.round((minutes(f.end_time)+dep-base)*60);
+     if(start<0||end<=start)continue;
+     results.push({tripId,routeId:trip.route_id,line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),date,from:a.stop_id,to:b.stop_id,windowStart:clock(start),windowEndExclusive:clock(end),headwaySeconds:f.headwaySeconds,estimatedRideSeconds:Math.round((arr-dep)*60),frequencyBased:true,serviceScheduled:false,serviceConfirmed:false,accessVerified:false,onDemand:demandAccess(a.pickup_type)||demandAccess(b.drop_off_type)});
+    }
+   }
+  }
+ }
+ return results;
+}
+const api={parseCSV,csvRows,activeServices,buildIndex,frequencyWindows,scheduledTrips,directTrips,transferTrips,nearbyStops,nearbyDirectTrips,nearbyTransferTrips,boundaryLegs};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPGTFSIndex=api;
 })(typeof window!=='undefined'?window:globalThis);
