@@ -34,7 +34,27 @@
     }
     return {...m,horaires_ouverture:hours};
   }
-  const api={key,validate,enrich};
+  // Référentiel indicatif : ne transforme jamais des horaires hebdomadaires en ouverture datée confirmée.
+  const countryCode=x=>({france:'fr',fr:'fr'}[norm(x)]||norm(x));
+  function reference(m,side,ref){
+    const p=m?.[side]||{},pre=side==='origin'?'from':'to';
+    const street=norm(p.street||p.address||m?.[side+'_address']),city=norm(p.city||m?.[pre+'_city']);
+    const postal=norm(p.postal_code||p.postcode),country=countryCode(p.country_code||p.country);
+    if(!/^\d+\b/.test(street)||!city||!postal||!country)return null;
+    const matches=(ref?.etablissements||[]).filter(e=>countryCode(e.pays)===country&&norm(e.code_postal)===postal&&norm(e.ville)===city&&norm(e.rue)===street);
+    return matches.length===1?matches[0]:null;
+  }
+  function indicatif(m,side,day,ref){
+    const e=reference(m,side,ref);
+    if(!e||!/^\d{4}-\d{2}-\d{2}$/.test(day))return null;
+    const i=new Date(day+'T12:00:00Z').getUTCDay(),keys=['dim','lun','mar','mer','jeu','ven','sam'];
+    const h=e.horaires_habituels||{};
+    const slots=h[keys[i]]??(i>=1&&i<=4?h.lun_jeu:undefined)??(i>=1&&i<=5?h.lun_ven:undefined);
+    if(!Array.isArray(slots))return null;
+    const service=side==='origin'?e.retrait:e.depot;
+    return {nom:e.nom,source:e.source,creneaux:slots,confirme:false,service:service||null,exception:'Fermeture exceptionnelle et service convoyage à vérifier'};
+  }
+  const api={key,validate,enrich,reference,indicatif};
   root.CPHorairesEtablissements=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
