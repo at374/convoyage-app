@@ -1965,7 +1965,7 @@ function makeProviders(r,opts={}){
     // Préparation à l'avance : seulement le téléchargement (gardé sur le téléphone), sans lecture du fichier, pour ne jamais figer l'écran.
     prefetch:async()=>{
      const urls=[...new Set([deployedBase?deployedBase+file:null,'https://raw.githubusercontent.com/at374/convoyage-app/main/data/gtfs/'+file,
-      'https://at374.github.io/convoyage-app/data/gtfs/'+file,base+file].filter(Boolean))];
+      'https://at374.github.io/convoyage-app/data/gtfs/'+file,base+file,file==='courchevel-cable.zip'?'https://transport.data.gouv.fr/resources/84308/download':null].filter(Boolean))];
      for(const u of urls){try{const x=await fetcher(u);if(x&&x.ok){await x.arrayBuffer();return true;}}catch(_){}}
      return false;
     },
@@ -1976,7 +1976,7 @@ function makeProviders(r,opts={}){
      // que les tâches de la branche publiée rafraîchissent) ; sinon main puis le site publié.
      // L'ancienne branche Transports n'intervient qu'en dernier recours.
      const urls=[...new Set([deployedBase?deployedBase+file:null,'https://raw.githubusercontent.com/at374/convoyage-app/main/data/gtfs/'+file,
-      'https://at374.github.io/convoyage-app/data/gtfs/'+file,base+file].filter(Boolean))];
+      'https://at374.github.io/convoyage-app/data/gtfs/'+file,base+file,file==='courchevel-cable.zip'?'https://transport.data.gouv.fr/resources/84308/download':null].filter(Boolean))];
      const {date,clock}=dateParts(when),resource={format:'GTFS',url:urls[0],fallbackUrls:urls.slice(1)};
      // 21/11/2026 : bug Y51/Albertville réel — l'adresse de livraison exacte et le domicile sont tous deux
      // à plus de 3 km à vol d'oiseau du plus proche arrêt Y51 (confirmé : 0 candidat à 3000 m, 126 à 5000 m,
@@ -2107,7 +2107,7 @@ function makeProviders(r,opts={}){
    const sncfFeed=['sncf_ter','SNCF (TER, TGV)','national-sncf-aura.zip',[44.0,3.6,46.7,7.4]];
    const area=b=>(b[2]-b[0])*(b[3]-b[1]);
    const urlsFor=file=>[...new Set([deployedBase?deployedBase+file:null,'https://raw.githubusercontent.com/at374/convoyage-app/main/data/gtfs/'+file,
-      'https://at374.github.io/convoyage-app/data/gtfs/'+file,base+file].filter(Boolean))];
+      'https://at374.github.io/convoyage-app/data/gtfs/'+file,base+file,file==='courchevel-cable.zip'?'https://transport.data.gouv.fr/resources/84308/download':null].filter(Boolean))];
    const feedFor=(id,name,file,date)=>{
     const key='x|'+id+'|'+date;let promise=cache.get(key);
     if(!promise){
@@ -2412,7 +2412,7 @@ function makeProviders(r,opts={}){
  // comme aujourd'hui) : jamais d'horaire inventé ni de ligne mal identifiée.
  const normId=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
  const otpUrlsFor=file=>[...new Set([deployedBase?deployedBase+file:null,'https://raw.githubusercontent.com/at374/convoyage-app/main/data/gtfs/'+file,
-      'https://at374.github.io/convoyage-app/data/gtfs/'+file,base+file].filter(Boolean))];
+      'https://at374.github.io/convoyage-app/data/gtfs/'+file,base+file,file==='courchevel-cable.zip'?'https://transport.data.gouv.fr/resources/84308/download':null].filter(Boolean))];
  const reseauOtp=feedId=>{
   const n=normId(feedId);if(!n)return null;
   for(const [id,nom,fichier] of localNetworks){
