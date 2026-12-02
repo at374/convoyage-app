@@ -172,14 +172,14 @@
   // Code département à partir de « 69 », « FR-69 », « 2a », « 974 » ou d'un code postal.
   function codeDepartement(v) {
     const s = String(v == null ? '' : v).trim().toUpperCase().replace(/^FR[-\s]?/, '');
-    if (DEPARTEMENTS[s]) return s;
+    if (DEPARTEMENTS[s] || /^(975|977|978|984|986|987|988|989)$/.test(s)) return s;
     if (/^\d$/.test(s) && DEPARTEMENTS['0' + s]) return '0' + s;
     const cp = s.match(/^(\d{5})$/); if (cp) return departementDuCodePostal(cp[1]);
     return null;
   }
   function departementDuCodePostal(cp) {
     const s = String(cp); if (!/^\d{5}$/.test(s)) return null;
-    if (/^97[1-6]/.test(s)) return DEPARTEMENTS[s.slice(0, 3)] ? s.slice(0, 3) : null;
+    if (/^9[78]\d/.test(s)) return codeDepartement(s.slice(0, 3));
     if (s.startsWith('20')) return Number(s) < 20200 ? '2A' : '2B';
     return DEPARTEMENTS[s.slice(0, 2)] ? s.slice(0, 2) : null;
   }
