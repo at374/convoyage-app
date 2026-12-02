@@ -101,13 +101,23 @@
       "retrait": {
         "rendez_vous_obligatoire": true,
         "preavis_h": 48,
-        "source": "https://www.bca.com/fr/BCAuto-Encheres/Contact/Nos-centres/Formulaire-de-rendez-vous-Ingrandes/"
+        "source": "https://www.bca.com/fr/BCAuto-Encheres/Contact/Nos-centres/Formulaire-de-rendez-vous-Ingrandes/",
+        "bon_sortie_imprime_obligatoire": true,
+        "duree_rendez_vous_minutes": 15,
+        "source_horaires": "https://www.bca.com/Templates/Global/Pages/LayoutPage.aspx?epslanguage=fr&id=7576"
       },
       "depot": {
         "rendez_vous": "a_verifier",
         "horaires_specifiques": "a_verifier"
       },
-      "confirmation_exceptionnelle": false
+      "confirmation_exceptionnelle": false,
+      "source_alternative": "https://www.bca.com/Templates/Global/Pages/LayoutPage.aspx?epslanguage=en&id=7576",
+      "divergence_horaires": {
+        "matin_fr": "08:00",
+        "matin_en": "09:00",
+        "statut": "a_verifier",
+        "regle": "Rendez-vous communiqué par le client prioritaire; sans confirmation, ne pas considérer un retrait avant 09:00 comme fiable."
+      }
     }
   ]
 }
