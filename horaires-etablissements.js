@@ -133,9 +133,9 @@
     const limite=Math.max(0,Math.min(100,Number.isFinite(max)?Math.floor(max):20));
     for(const item of file.filter(autoriserAdresse).slice(0,limite)){
       try{
-        const reponse=await fournisseur({adresse:item.address,requete:item.query,besoins:item.besoins});
+        const reponse=await fournisseur({key:item.key,adresse:item.address,requete:item.query,besoins:item.besoins});
         // Un résultat Internet est une piste documentaire, jamais une confirmation.
-        resultats.push({key:item.key,besoins:item.besoins,statut:'a_verifier',sources:Array.isArray(reponse?.sources)?reponse.sources.filter(x=>typeof x?.url==='string'&&/^https:\/\//i.test(x.url)).slice(0,10).map(x=>({url:x.url,titre:String(x.titre||'').slice(0,200),extrait:String(x.extrait||'').slice(0,2000)})):[]});
+        resultats.push({key:item.key,besoins:item.besoins,statut:['identite_non_confirmee','aucune_source','recherche_indisponible'].includes(reponse?.statut)?reponse.statut:'a_verifier',verifie:false,documents:Array.isArray(reponse?.documents)?reponse.documents.slice(0,3).filter(d=>typeof d?.source==='string'&&/^https:\/\//i.test(d.source)).map(d=>({source:d.source,verifie:false,structured:Array.isArray(d.structured)?d.structured.slice(0,50):[],evidence:Array.isArray(d.evidence)?d.evidence.slice(0,30).map(x=>String(x).slice(0,500)):[]})):[],sources:Array.isArray(reponse?.sources)?reponse.sources.filter(x=>typeof x?.url==='string'&&/^https:\/\//i.test(x.url)).slice(0,10).map(x=>({url:x.url,titre:String(x.titre||'').slice(0,200),extrait:String(x.extrait||'').slice(0,2000)})):[]});
       }catch(_){resultats.push({key:item.key,besoins:item.besoins,statut:'recherche_indisponible',sources:[]});}
     }
     return {resultats,restants:Math.max(0,file.length-resultats.length)};
