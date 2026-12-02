@@ -970,7 +970,7 @@ function rank(items,task={},includeLongWalk=false){
   const better=firstDifference>=0&&qj[firstDifference]>qo[firstDifference]?j:old;
   seen.set(k,{...better,sources:[...new Set([...(old.sources||[]),...(j.sources||[])])]});
  }
- let all=[...seen.values()].filter(j=>!Array.isArray(j.reasons)||!(j.reasons.includes('trajet hors plage de jour ou date de mission')||!includeLongWalk&&j.reasons.some(r=>String(r).startsWith('marche trop longue'))));
+ let all=[...seen.values()].filter(j=>!Array.isArray(j.reasons)||!((!task.afterMissedTransport&&j.reasons.includes('arrivée après l’heure de mission'))||j.reasons.includes('trajet hors plage de jour ou date de mission')||!includeLongWalk&&j.reasons.some(r=>String(r).startsWith('marche trop longue'))));
  // 21/11/2026 : un même véhicule réel (même ligne GTFS, même course, même date) ressort parfois de
  // plusieurs moteurs à la fois (trajet direct, correspondance même réseau, correspondance inter-réseaux),
  // chacun avec sa propre fiche — signature() les traite comme des itinéraires différents puisque la suite
@@ -2760,7 +2760,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const tooEarly=[],eligible=[];
   for(const j of s.items){
    if(s.task.liveGps&&!(ms(j.departure)>=ms(s.task.earliestDeparture)))continue;
-   const excluded=!j.computing&&(j.reasons.includes('départ avant la fin de la mission précédente')||j.reasons.includes('départ avant la relance')||j.reasons.includes('trajet hors plage de jour ou date de mission')||j.reasons.some(r=>r.startsWith('arrivée trop tôt pour le créneau choisi')||!s.task.afterMissedTransport&&r.startsWith('marche trop longue')));
+   const excluded=!j.computing&&((!s.task.afterMissedTransport&&j.reasons.includes('arrivée après l’heure de mission'))||j.reasons.includes('départ avant la fin de la mission précédente')||j.reasons.includes('départ avant la relance')||j.reasons.includes('trajet hors plage de jour ou date de mission')||j.reasons.some(r=>r.startsWith('arrivée trop tôt pour le créneau choisi')||!s.task.afterMissedTransport&&r.startsWith('marche trop longue')));
    (excluded?tooEarly:eligible).push(j);
   }
   const ranked=rank(eligible,s.task,!!s.task.afterMissedTransport);
