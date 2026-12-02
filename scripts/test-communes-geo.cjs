@@ -22,5 +22,9 @@ const rows = require('../data/communes-aliases.json');
   }
   assert.equal(geo.trouverVille('Rosoy-le-Vieil','45')?.codeInsee,'45265');
   assert.equal(geo.trouverVille('Seynod','74')?.codeInsee,'74010');
+  const annecy = geo.suggestions('Annecy').filter(v=>v.type==='ville'&&v.nom==='Annecy'&&v.dep==='74');
+  assert.equal(annecy.length,1,'Annecy must remain selectable after loading historical aliases');
+  assert.equal(annecy[0].codeInsee,'74010');
+  assert.equal(geo.suggestions('Seynod').some(v=>v.nom==='Seynod'&&v.dep==='74'),false);
   console.log('INSEE alias and national locality integration tests passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
