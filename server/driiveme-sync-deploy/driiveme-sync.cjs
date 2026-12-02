@@ -55,6 +55,7 @@
 const http = require('node:http');
 const { chromium } = require('playwright');
 const CPGeo = require('./driiveme-vendor/geo.js');
+const GeoEurope = require('./geo-europe.cjs');
 const CPDriiveMe = require('./driiveme-vendor/driiveme.js');
 const CPSync = require('./driiveme-vendor/sync-core.js');
 const { evaluerAlertesFiltrees } = require('./alertes-filtre.cjs');
@@ -687,6 +688,10 @@ async function runSync() {
     await ecrireCurseur(SUPABASE_URL, SERVICE_KEY, USER_ID, curseurRegionSuivant, CLE_CURSEUR_REGION);
   }
 
+  try {
+    const n = await GeoEurope.enrichir(missionsBucket);
+    if (n) console.log('[driiveme-sync] pays étrangers confirmés par référentiel : '+n);
+  } catch (e) { console.warn('[driiveme-sync] référentiel européen indisponible : '+e.message); }
   const store = { cp70_missions_autres: { DriiveMe: missionsBucket }, cp72_acceptees: {}, cp50_hiflow_missions: {}, cp96_factures: {}, cp95_devis: {}, cp98_attente: {} };
   const rows = CPSync.buildRows(store, USER_ID, { plateformes: ['DriiveMe'] }).map((r) => ({
     ...r, first_seen_at: undefined,
