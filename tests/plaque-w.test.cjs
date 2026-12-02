@@ -40,3 +40,26 @@ test('mission Hiflow acceptée Albertville–Chambéry conserve l’exigence sou
   assert.equal(plaqueW.detect(acceptedMission), true);
   assert.match(plaqueW.render(acceptedMission), /aria-label="Plaque W garage"/);
 });
+
+const CPNetW=require('../server/hiflow-sync-deploy/hiflow-vendor/net-core.js');
+const CPSyncW=require('../server/hiflow-sync-deploy/hiflow-vendor/sync-core.js');
+test('Cloud Run Hiflow list preserves explicit W requirement through Supabase row and rose SVG',()=>{
+  const [m]=CPNetW.trajetsHiflow({response:{journeys:[{id_journey:1302217,vehicle:{brand:'BYD',model:'Atto 3',type:'Suv',engine_type:'electric',competences:['Plaque W garage obligatoire']}}]}});
+  assert.deepEqual(m.vehicle.competences,['Plaque W garage obligatoire']);
+  const rows=CPSyncW.buildRows({cp50_hiflow_missions:{1302217:{...m,status:'available',last_seen_at:'2026-12-02T22:16:00Z'}},cp72_acceptees:{Hiflow:{}},cp70_missions_autres:{},cp96_factures:{},cp95_devis:{},cp98_attente:{}},'test-user',{plateformes:['Hiflow']});
+  const row=rows.find(x=>x.external_id==='1302217');
+  assert.ok(row);
+  assert.match(plaqueW.render(row),/fill="#f0559f"/);
+});
+test('Cloud Run Hiflow booking preserves W requirement on journey',()=>{
+  const [m]=CPNetW.reservationsHiflow({response:{booking:[{id_booking:1302217,journey:{required_competences:[{label:'Plaque W garage',required:true}]},vehicle:{model:'Atto 3'}}]}});
+  assert.equal(plaqueW.detect(m),true);
+});
+test('Cloud Run Hiflow never infers W from electric vehicle or client',()=>{
+  const [m]=CPNetW.trajetsHiflow({response:{journeys:[{id_journey:1302217,vehicle:{model:'Atto 3',engine_type:'electric'},brand:{company:'Cosmobilis - Bymycar Sud Est'}}]}});
+  assert.equal(plaqueW.render(m),'');
+});
+test('Cloud Run Hiflow explicit negative W requirement takes precedence',()=>{
+  const [m]=CPNetW.trajetsHiflow({response:{journeys:[{id_journey:1302217,required_competences:['Plaque W garage obligatoire'],vehicle:{plaque_w_required:false}}]}});
+  assert.equal(plaqueW.detect(m),false);
+});
