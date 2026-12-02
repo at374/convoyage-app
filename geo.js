@@ -272,6 +272,10 @@
   function verifierCodePostalEurope(nom, pays, postal) {
     const index = indexPostauxEurope.get(String(pays || '').toUpperCase());
     if (!index || !postal || !nom || /^(?:\d{1,2}|2[AB])$/i.test(String(postal).trim())) return null;
+    // Genève Aéroport uses 1215 for postal addresses in Le Grand-Saconnex (ordinary NPA 1218).
+    // Swiss UID register: https://www.uid.admin.ch/Detail.aspx?uid_id=CHE-142.507.802
+    if (String(pays).toUpperCase() === 'CH' && normaliserPostalEurope(postal) === '1215' &&
+        ['le grand saconnex','grand saconnex'].includes(normCommune(nom).replace(/-/g,' '))) return true;
     return (index.get(normaliserPostalEurope(postal)) || []).some(v => normCommune(v.nom) === normCommune(nom));
   }
   const paysEuropeShards = new Map(), paysEuropePending = new Map();
