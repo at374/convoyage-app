@@ -23,6 +23,15 @@
   const transportPrefetchTimers = new Map();
   const transportSelectedDays = new Map();
   const transportCacheKey = () => api?.session?.user_id ? 'cp_transport_views_v2:' + api.session.user_id : '';
+  // A stale journey must never be shown as a fallback for changed GPS endpoints.
+  const sameTransportEndpoints = (view,task) => {
+    if(!view?.task || !task)return false;
+    return ['from','to'].every(side=>{
+      const a=view.task[side], b=task[side];
+      return a&&b&&Number.isFinite(Number(a.lat))&&Number.isFinite(Number(b.lat))&&
+        Number(a.lat)===Number(b.lat)&&Number(a.lon??a.lng)===Number(b.lon??b.lng);
+    });
+  };
   function saveTransportViews(key, missionKey, entry) {
     if (!key) return;
     const saved = lireLocal(key, {});
@@ -2777,8 +2786,10 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         // Afficher le dernier résultat connu avant même le géocodage et le recalcul.
         for(const [label,view] of Object.entries(stored?.views||{})){
           if(livePositionFor(label))continue;
+          // Coordinates are not yet resolved for this search: defer cached previews until task validation.
           if(!transportDestinations[label]||!view?.done||!view.total||hubHosts[label]?.isConnected)continue;
-          pendingViews[label]={...view,savedAt:view.savedAt||stored.savedAt,cpCachedPreview:true};
+          // Do not display unvalidated stored results before the current tasks are built.
+          continue;
         }
         renderPending();
         if(!onlyJonction&&!(panel.cpGeoTried ||= new Set()).has(scope)){
@@ -3053,7 +3064,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           const badge=rechercheBadges[label];
           if(badge?.isConnected){badge.percent=badge.bar.value=100;mettreAJourProgression(badge);}
           if(view.total>0)lastViews[label]=view;
-          const previous=view.task?.liveGps?null:lastViews[label]||stored?.views?.[label];
+          const candidate=lastViews[label]||stored?.views?.[label];
+          const previous=!view.task?.liveGps&&sameTransportEndpoints(candidate,view.task)?candidate:null;
           pendingViews[label]=view.total>0||!previous?.total?view:{...previous,cpCachedPreview:true,savedAt:previous.savedAt||stored?.savedAt};
           if(!view.total&&previous?.total)masquerRecherche(label);
           const flush=()=>{
@@ -3093,7 +3105,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         if(!remainingTasks.length){if(ownSearch&&ownSearch.signature!==searchSignature)ownSearch.dispose();return true;}
         for(const t of remainingTasks){
           if(hubHosts[t.label]&&!(t.label==='Jonction'&&junctionHasPrevious)&&!hubHosts[t.label].dataset.cpCachedPreview){
-            const previous=t.liveGps?null:lastViews[t.label]||stored?.views?.[t.label];
+            const candidate=lastViews[t.label]||stored?.views?.[t.label];
+            const previous=!t.liveGps&&sameTransportEndpoints(candidate,t)?candidate:null;
             if(previous?.total)pendingViews[t.label]={...previous,savedAt:previous.savedAt||stored?.savedAt,cpCachedPreview:true};
             else hubHosts[t.label].hidden=true;
           }
@@ -3192,7 +3205,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             if(view.done){
               search.pending.delete(label);
               const savedAt=Date.now();
-              const previous=view.task?.liveGps?null:(transportViewCache.get(memoryKey)||stored)?.views?.[label];
+              const candidate=(transportViewCache.get(memoryKey)||stored)?.views?.[label];
+              const previous=!view.task?.liveGps&&sameTransportEndpoints(candidate,view.task)?candidate:null;
               if(view.total>0||!previous?.total)search.views[label]={...view,savedAt};
               else {
                 search.views[label]={...previous,cpCachedPreview:true};
