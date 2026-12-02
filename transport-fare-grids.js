@@ -647,7 +647,22 @@ function alesyFare(leg){
  if(za===1&&zb===1)return {amount:1.10,currency:'EUR',network:"Ales'Y zone 1",validityMinutes:60,source:src};
  return {amount:1.80,currency:'EUR',network:"Ales'Y zone 2 / entre zones",validityMinutes:90,source:src};
 }
+// INFLEX: only a proven cross-border pair; never assume a country from an unknown stop.
+function distribusInflexFare(leg){
+ if(!leg||leg.kind==='walk'||leg.mode!=='Bus'||!/^Distribus \(CA Saint-Louis Agglomération\)$/i.test(String(leg.provider||'').trim()))return null;
+ const day=typeof leg.departure==='string'?leg.departure.slice(0,10):'';
+ if(day<'2026-12-02'||day>'2026-12-31')return null;
+ const line=String(leg.line||'').trim();
+ if(!/^(603|604|608)$/.test(line))return null;
+ const norm=v=>String(typeof v==='string'?v:(v&&(v.name||v.stopName||v.label)||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const fr=v=>/^(?:stl |saint louis |saint louis$|sierentz |sierentz$)/.test(v)&&!/\bfrontiere\b/.test(v);
+ const ch=v=>line==='608'?/^(?:(?:basel|bale|allschwil) )?bachgraben$/.test(v):/^(?:(?:basel|bale) )?schifflande$/.test(v);
+ const x=norm(leg.from),y=norm(leg.to);
+ if(!((fr(x)&&ch(y))||(ch(x)&&fr(y))))return null;
+ return {amount:day<'2026-12-13'?3.3:3.8,currency:'EUR',network:'Distribus Inflex',validityMinutes:null,source:day<'2026-12-13'?'https://www.distribus.com/se-deplacer/se-rendre-en-suisse':'https://www.distribus.com/actualites/evolution-des-tarifs-des-transports-suisses-compter-du-13-decembre-2026'};
+}
 function fareFor(leg,grids){
+ const inflex=distribusInflexFare(leg);if(inflex)return inflex;
  if(!Array.isArray(grids))grids=GRIDS;
  const zoned=officialZoneFare(leg);if(zoned)return zoned;
  const alesy=alesyFare(leg);if(alesy)return alesy;
