@@ -1992,7 +1992,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const exact=p=>p&&['gps','adresse'].includes(p.precision);
     if(!Hub||!home||!origin||!dest){host.textContent='Journée complète non confirmée : domicile ou adresse manquant.';return;}
     const pt=p=>({lat:Number(p.lat),lon:Number(p.lng)});
-    const start=Date.parse(x.mission.pickup_start||'');
+    const start=x.pickupAvant??Date.parse(x.mission.pickup_start||'');
     if(!Number.isFinite(start))return;
     const day=t=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'}).format(new Date(t));
     const tasks=[{label:'Approche',from:pt(home),to:pt(origin),latestArrival:new Date(start).toISOString(),marginMinutes:5,exactTarget:exact(origin),approximateEndpoint:!exact(home)||!exact(origin),fromName:'Domicile',toName:adresse(x.mission,'origin')},
@@ -2023,7 +2023,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         }
         const status=document.createElement('strong');
         const compatibleJour=RT.verifierJourneeAvant(missionForPlanning(m),x,check,best.Approche,best['Retour domicile'],planningMissions().filter(z=>z.kind==='acceptee'),5);
-        status.textContent=compatibleJour&&jonctionConfirmee&&best.Approche?.feasible&&best['Retour domicile']?.feasible?'Journée réalisable selon les trajets calculés — aucune réservation effectuée':'Journée complète non confirmée';
+        status.textContent=compatibleJour&&check.horairesConfirmes===true&&jonctionConfirmee&&best.Approche?.feasible&&best['Retour domicile']?.feasible?'Journée réalisable selon les trajets calculés — aucune réservation effectuée':(check.horairesConfirmes?'Journée complète non confirmée':'Journée non confirmée — Horaires d’ouverture à vérifier');
         host.appendChild(status);
         if(tasks.every(t=>views.get(t.label)?.done)){session?.dispose();avantJourSessions.delete(session);}
       }});
@@ -2052,8 +2052,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const check=RT.verifierJonctionAvant(missionForPlanning(m),x,x.finMission,planningMissions().filter(z=>z.kind==='acceptee'));
         if(!check){host.textContent='Jonction incompatible : délai de livraison ou conflit Agenda.';return;}
         const pickup=check.pickup;
-        const compatible=x.dureeAvantConfirmee&&x.dureeCibleConfirmee;
-        host.textContent='Même point GPS · Aucun transport nécessaire · 0 € · Marge '+x.margeMinutes+' min · Prise en charge '+fmtDate(new Date(pickup).toISOString())+' · Livraison prévue '+fmtDate(new Date(check.delivery).toISOString())+' · '+(compatible?'Jonction compatible (hors approche domicile et retour)':'À vérifier — enchaînement non confirmé');
+        const compatible=check.horairesConfirmes===true&&x.dureeAvantConfirmee&&x.dureeCibleConfirmee;
+        host.textContent='Même point GPS · Aucun transport nécessaire · 0 € · Marge '+x.margeMinutes+' min · Prise en charge '+fmtDate(new Date(pickup).toISOString())+' · Livraison prévue '+fmtDate(new Date(check.delivery).toISOString())+' · '+(compatible?'Jonction compatible (hors approche domicile et retour)':'À vérifier — enchaînement non confirmé')+(check.horairesConfirmes?'':' · Horaires d’ouverture à vérifier');
         boutonJourneeAvant(m,x,check,host,compatible);
         return;
       }
@@ -2087,9 +2087,9 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           const check=RT.verifierJonctionAvant(missionForPlanning(m),x,end,planningMissions().filter(z=>z.kind==='acceptee'));
           if(!check)continue;
           const pickup=check.pickup;
-          const confirmed=j.feasible&&x.dureeAvantConfirmee&&x.dureeCibleConfirmee;
+          const confirmed=check.horairesConfirmes===true&&j.feasible&&x.dureeAvantConfirmee&&x.dureeCibleConfirmee;
           const price=j.price?.status==='free'?' · Gratuit':j.price?.status==='verified'? ' · '+Object.entries(j.price.amounts||{}).map(([c,n])=>n+' '+c).join(' + '):' · Prix à confirmer';
-          line.textContent=p.labels.join(' / ')+' : '+fmtDate(j.departure)+' → '+fmtDate(j.arrival)+price+' · Prise en charge '+fmtDate(new Date(pickup).toISOString())+' · Livraison prévue '+fmtDate(new Date(check.delivery).toISOString())+' · '+(confirmed?'Jonction compatible (hors approche domicile et retour)': 'À vérifier — enchaînement non confirmé');
+          line.textContent=p.labels.join(' / ')+' : '+fmtDate(j.departure)+' → '+fmtDate(j.arrival)+price+' · Prise en charge '+fmtDate(new Date(pickup).toISOString())+' · Livraison prévue '+fmtDate(new Date(check.delivery).toISOString())+' · '+(confirmed?'Jonction compatible (hors approche domicile et retour)': 'À vérifier — enchaînement non confirmé')+(check.horairesConfirmes?'':' · Horaires d’ouverture à vérifier');
           host.appendChild(line);
           if(!dayChoice||confirmed&&!dayChoice.confirmed)dayChoice={check,confirmed};
           for(const l of j.legs||[]){const leg=document.createElement('div');leg.className='doux';leg.textContent=[l.mode,l.line,l.from+' → '+l.to,fmtDate(l.departure)+' – '+fmtDate(l.arrival)].filter(Boolean).join(' · ');host.appendChild(leg);}
@@ -2113,7 +2113,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const c=x.mission,l=x.liaison;
         return '<div class="retourBloc"><button type="button" class="retour'+clsPlat(c.platform)+'" data-avant="'+i+'">'+plaqueW(c)+
           '<div class="haut"><span class="etiq">'+esc(PLATS[c.platform]||c.platform)+'</span><div class="prix">'+(c.fee!=null?esc(euros(c.fee)):'?')+'</div></div><div class="trajet">'+trajetHtml(c)+'</div><div class="verifLigne"><span class="verif">'+esc(verifPast(c))+'</span></div>'+
-          bkDates(c,arriveeTxt(c))+bk('bkTr','TRANSPORT DE JONCTION — ESTIMATION',ligne('De → À',(c.to_city||'arrivée')+' → '+(m.from_city||'départ'))+ligne('Moyen',l.mode||'transport')+ligne('Distance','≈ '+l.km+' km')+ligne('Durée',duree(l.heures))+ligne('Coût estimé',euros(l.cout))+ligne(x.dureeAvantConfirmee?'Livraison précédente (sans péage + remise)':'Livraison précédente estimée',fmtDate(new Date(x.finMission).toISOString()))+ligne('Marge de sécurité',x.margeMinutes+' min')+ligne('Prêt après marge (estimé)',fmtDate(new Date(x.arrivee).toISOString()))+ligne('Prise en charge proposée',fmtDate(new Date(x.pickupPropose).toISOString()))+ligne('Prise en charge au plus tard'+(x.dureeCibleConfirmee?' (sans péage + remise)':' (estimation)'),fmtDate(new Date(x.pickupLimite).toISOString())))+
+          bkDates(c,arriveeTxt(c))+bk('bkTr','TRANSPORT DE JONCTION — ESTIMATION',ligne('De → À',(c.to_city||'arrivée')+' → '+(m.from_city||'départ'))+ligne('Moyen',l.mode||'transport')+ligne('Distance','≈ '+l.km+' km')+ligne('Durée',duree(l.heures))+ligne('Coût estimé',euros(l.cout))+ligne(x.dureeAvantConfirmee?'Livraison précédente (sans péage + remise)':'Livraison précédente estimée',fmtDate(new Date(x.finMission).toISOString()))+ligne('Horaires des quatre établissements',x.horairesConfirmes?'Vérifiés':'Horaires d’ouverture à vérifier')+ligne('Première prise en charge proposée',fmtDate(new Date(x.pickupAvant).toISOString()))+ligne('Marge de sécurité',x.margeMinutes+' min')+ligne('Prêt après marge (estimé)',fmtDate(new Date(x.arrivee).toISOString()))+ligne('Prise en charge proposée',fmtDate(new Date(x.pickupPropose).toISOString()))+ligne('Prise en charge au plus tard'+(x.dureeCibleConfirmee?' (sans péage + remise)':' (estimation)'),fmtDate(new Date(x.pickupLimite).toISOString())))+
           bk('bkTr','TRANSPORT NON CONFIRMÉ','Horaires réels, adresse exacte et durée du convoyage à vérifier.')+'</button><div class="bk bkTr" data-avant-transport="'+i+'">Transports réels à rechercher</div>'+liensTransports(c.to_city,c.to_department,m.from_city,m.from_department,'')+'</div>';
       }).join(''):'<p>Aucune mission avant compatible trouvée avec les horaires renseignés.</p>')+'</div>';
   }
