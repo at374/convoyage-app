@@ -101,18 +101,14 @@ test('Ayvens Saint-Priest: correction du numéro et du code postal, sans invente
  const a=G.adresseDe(m,'origin');
  assert.equal(a.a,'75 chemin du Charbonnier, 69800 Saint-Priest');
  assert.equal(a.cp,'69800');
- const urls=[];
- // Coordonnées synthétiques: test de logique, pas une validation du site réel.
- const result=await G.chercherPoint(m,'origin',async u=>{
-  urls.push(decodeURIComponent(u));
-  return {ok:true,json:async()=>({features:[{geometry:{coordinates:[4.91,45.68]},properties:{score:0.99,type:'housenumber',housenumber:'75',street:'Chemin du Charbonnier',city:'Saint-Priest',postcode:'69800'}}]})};
- });
- assert.equal(result.point.precision,'adresse');
- assert.ok(urls[0].includes('75 chemin du Charbonnier'));
- assert.ok(urls[0].includes('postcode=69800'));
- G.POINTS[result.cle]=result.point;
- try{assert.deepEqual(G.coordonnees(m,'origin'),result.point);}
- finally{delete G.POINTS[result.cle];}
+ const result=await G.chercherPoint(m,'origin',async()=>{throw new Error('Unnecessary network lookup for verified address');});
+ const expected={lat:45.691022,lng:4.907942,precision:'adresse'};
+ assert.deepEqual(result.point,expected);
+ assert.deepEqual(G.coordonnees(m,'origin'),expected);
+ const explicit={to_city:'Saint-Priest',to_department:'69',destination_address:'75 chemin du Charbonnier, 69800 Saint-Priest'};
+ assert.deepEqual(G.coordonnees(explicit,'destination'),expected);
+ const other={...explicit,destination_address:'77 chemin du Charbonnier, 69800 Saint-Priest'};
+ assert.notDeepEqual(G.coordonnees(other,'destination'),expected);
 });
 
 test('Ayvens: ne pas remplacer une autre adresse ni un autre numéro',()=>{
