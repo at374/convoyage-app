@@ -321,6 +321,24 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       }
     }
     console.log(`[hiflow-sync] régions : ${regionsOk}/${REGIONS.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
+    // Lecture ciblée des fiches de devis actifs, sans clic sur une action commerciale.
+    const actifs = Object.values(devisBucket).filter(q => /^(pending|sent|submitted|waiting|en attente)$/i.test(q.statut) && /^\d{6,9}$/.test(String(q.id_journey)) && !(q.competences || []).some(x => /^(Plaque W|Plaque W garage obligatoire)$/i.test(x)));
+    const ids = [...new Set(actifs.map(q => String(q.id_journey)))].slice(0, 5);
+    const limite = Date.now() + 30000;
+    let confirms = 0;
+    for (const id of ids) {
+      if (Date.now() >= limite) break;
+      try {
+        await page.goto(BASE_URL + '/transfer/' + id + '/quotation', {waitUntil:'domcontentloaded', timeout:Math.min(6000,limite-Date.now())});
+        if (!page.url().includes('/transfer/'+id+'/quotation')) continue;
+        const option = page.getByText(/^Option w-garage$/i, {exact:true}).first();
+        await option.waitFor({state:'visible', timeout:Math.max(1,Math.min(1500,limite-Date.now()))});
+        for (const q of actifs.filter(q => String(q.id_journey) === id)) q.competences = ['Plaque W'];
+        confirms++;
+      } catch (_) { /* Absence de preuve : aucune compétence ajoutée. */ }
+    }
+    console.log('[hiflow-sync] option W fiches devis : '+confirms+' confirmées / '+ids.length+' ciblées');
+
   } catch (e) {
     statut = 'erreur';
     detail = e.message;
