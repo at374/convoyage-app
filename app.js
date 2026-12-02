@@ -1961,7 +1961,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
   async function actualiserAvantsSansPeage(m) {
     const box=document.getElementById('missionsAvant');if(!box)return;
-    const h=await avantRouteSansPeage(m);
+    const [,h]=await Promise.all([chargerCatalogueHoraires(),avantRouteSansPeage(m)]);
     if(!box.isConnected)return;
     if(h==null){rechercherJonctionsAvant(m);return;}
     box.outerHTML=blocAvants(m,h);
@@ -2104,9 +2104,20 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const precedents=detail.avants||[];
     for(const b of document.querySelectorAll('#feuilleContenu [data-avant]'))b.onclick=()=>{const x=precedents[Number(b.dataset.avant)];if(x)detail(x.mission);};
   }
+  let catalogueHoraires=null,chargementCatalogueHoraires=null;
+  chargerCatalogueHoraires();
+  function chargerCatalogueHoraires(){
+    if(catalogueHoraires)return Promise.resolve(catalogueHoraires);
+    if(!chargementCatalogueHoraires)chargementCatalogueHoraires=fetch('data/horaires-etablissements-sources.json',{cache:'no-cache'})
+      .then(r=>r.ok?r.json():null)
+      .then(r=>{if(r?.schema===1&&Array.isArray(r.etablissements))catalogueHoraires=r;return catalogueHoraires;})
+      .catch(()=>null).finally(()=>{chargementCatalogueHoraires=null;});
+    return chargementCatalogueHoraires;
+  }
   function missionAvecHoraires(m){
     const H=window.CPHorairesEtablissements;
-    return H?H.enrich(m,lireLocal('cp_horaires_etablissements_v1',{})): {...m,horaires_ouverture:{}};
+    const cache=lireLocal('cp_horaires_etablissements_v1',{});
+    return H?.enrichCatalogue?H.enrichCatalogue(m,cache,catalogueHoraires):H?H.enrich(m,cache): {...m,horaires_ouverture:{}};
   }
   function blocAvants(m, dureeSansPeageH, dureesAvant) {
     const candidates=RT.avants(missionAvecHoraires(missionForPlanning(m)),etat.missions.filter(estDisponible).map(missionAvecHoraires),etat.reglages,{acceptees:planningMissions().filter(x=>x.kind==='acceptee'),dureeSansPeageH,dureesAvant});
