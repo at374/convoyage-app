@@ -105,3 +105,18 @@ test('département INSEE prioritaire sur le code postal aéroportuaire, sans con
   assert.equal(G.departementMission({from_city:'Paray-Vieille-Poste',from_department:'CH'},'origin'),null);
   delete require.cache[require.resolve('../geo.js')];
 });
+
+ test('Vauciennes: homonymes, département erroné, GPS et code postal contradictoires', async () => {
+  delete require.cache[require.resolve('../geo.js')];
+  const G = require('../geo.js');
+  const rows = [['60658','Vauciennes','60',49.23,3.04],['51597','Vauciennes','51',49.05,3.89]];
+  await G.chargerCommunesFrance(fausseFetch(Array.from({length:30000},(_,i)=>rows[i%2])));
+  const mission = origin => ({from_city:'Vauciennes',from_department:'02',origin});
+  assert.equal(G.departementMission(mission({postal_code:'60117'}),'origin'),'60');
+  assert.equal(G.departementMission(mission({postal_code:'51480'}),'origin'),'51');
+  assert.equal(G.departementMission(mission({lat:49.23,lng:3.04}),'origin'),'60');
+  assert.equal(G.departementMission(mission({lat:49.05,lng:3.89,postal_code:'60117'}),'origin'),null);
+  assert.equal(G.departementMission(mission({}),'origin'),null);
+  assert.equal(G.departementMission({to_city:'Vauciennes',to_department:'02',destination:{postal_code:'51480'}},'destination'),'51');
+  delete require.cache[require.resolve('../geo.js')];
+});
