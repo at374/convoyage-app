@@ -132,3 +132,13 @@ test('robot: preserves previously known quotation metadata only for the same use
   assert.equal(rows[2].fees.devis_numero,88);
   assert.equal(rows[3].fees,null);
 });
+
+test('quotation parser accepts empty lists and skips malformed entries independently', () => {
+  assert.deepEqual(CPNet.devisHiflow({response:{quotations:[]}}),[]);
+  assert.equal(CPNet.devisHiflow({response:{}}),null);
+  const json=reponseDevis('en attente');
+  json.response.quotations.unshift(null,{}, {id_quotation:'invalid'});
+  const parsed=CPNet.devisHiflow(json);
+  assert.equal(parsed.length,1);
+  assert.equal(parsed[0].id_quotation,'1290066');
+});
