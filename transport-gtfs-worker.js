@@ -105,6 +105,15 @@ self.onmessage=async({data})=>{
     }
     // Apply mission ordering before the result cap, including across networks.
     if(query.method!=='nearbyDirectTrips')rows.sort((a,b)=>(order==='latestDeparture'?-1:1)*(Date.parse(a.departure)-Date.parse(b.departure)));
+   }else if(query.method==='nearbyFrequencyWindows'){
+    const radius=query.radiusMeters??700;
+    if(!Number.isFinite(radius)||radius<=0||radius>5000)throw new Error('Invalid GTFS search radius');
+    rows=[];
+    for(const current of feeds){
+     scope(current,query.date);
+     rows.push(...CPGTFSIndex.nearbyFrequencyWindows(current.files,current.index,query.date,query.origin,query.destination,radius).map(row=>({...row,networkId:current.source.datasetId||current.source.resourceId,network:current.source.network})));
+    }
+    rows.sort((a,b)=>a.accessDistanceMeters+a.egressDistanceMeters-b.accessDistanceMeters-b.egressDistanceMeters||a.windowStart.localeCompare(b.windowStart));
    }else if(query.method==='nearbyStops')rows=CPGTFSIndex.nearbyStops(feed.index,query.lat,query.lon,query.radiusMeters??700);
    else throw new Error('Unsupported GTFS worker query');
    result={rows:rows.slice(0,limit).map(row=>['missionJourneys','missionDirectTrips'].includes(query.method)?withFareScope(feeds,row):row),truncated:searchTruncated||rows.length>limit,searchTruncated,
