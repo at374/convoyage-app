@@ -1937,8 +1937,41 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       <p class="doux">Rien n’est réservé : ouvre la mission sur sa plateforme pour la prendre.</p></div>`;
   }
   // Missions rémunérées avant la mission sélectionnée : ne jamais présenter une estimation comme un transport confirmé.
-  function blocAvants(m) {
-    const candidates=RT.avants(missionForPlanning(m),etat.missions.filter(estDisponible),etat.reglages,{acceptees:planningMissions().filter(x=>x.kind==='acceptee')});
+  const avantRoutes=new Map();
+  async function avantRouteSansPeage(m) {
+    const a=G.coordonnees(m,'origin'),b=G.coordonnees(m,'destination');
+    if(!a||!b||![a,b].every(p=>['gps','adresse'].includes(p.precision)))return null;
+    const key=[a.lat,a.lng,b.lat,b.lng].join('|');
+    const cached=avantRoutes.get(key);if(cached&&Date.now()-cached.at<3600000)return cached.promise;
+    const promise=(async()=>{const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);
+      try {
+        const response=await fetch('https://valhalla1.openstreetmap.de/route',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:JSON.stringify({locations:[{lat:a.lat,lon:a.lng},{lat:b.lat,lon:b.lng}],costing:'auto',costing_options:{auto:{use_tolls:0}},directions_options:{units:'kilometers'}})});
+        if(!response.ok)return null;
+        const trip=(await response.json()).trip;
+        if(!trip||!Array.isArray(trip.legs)||!trip.legs.length||trip.summary?.has_toll!==false&&trip.legs.some(l=>!Array.isArray(l.maneuvers)||l.maneuvers.some(x=>x.toll)))return null;
+        if(trip.summary?.has_toll===true||trip.legs.some(l=>l.maneuvers?.some(x=>x.toll)))return null;
+        const seconds=Number(trip.summary?.time);
+        return Number.isFinite(seconds)&&seconds>0?seconds/3600+0.5:null;
+      }catch(_){return null;}finally{clearTimeout(timer);}
+    })();
+    avantRoutes.set(key,{at:Date.now(),promise});
+    if(avantRoutes.size>100)avantRoutes.delete(avantRoutes.keys().next().value);
+    promise.then(v=>{if(v==null&&avantRoutes.get(key)?.promise===promise)avantRoutes.delete(key);});
+    return promise;
+  }
+  async function actualiserAvantsSansPeage(m) {
+    const box=document.getElementById('missionsAvant');if(!box)return;
+    const h=await avantRouteSansPeage(m);
+    if(!box.isConnected||h==null)return;
+    box.outerHTML=blocAvants(m,h);
+    brancherAvants();
+  }
+  function brancherAvants(){
+    const precedents=detail.avants||[];
+    for(const b of document.querySelectorAll('#feuilleContenu [data-avant]'))b.onclick=()=>{const x=precedents[Number(b.dataset.avant)];if(x)detail(x.mission);};
+  }
+  function blocAvants(m, dureeSansPeageH) {
+    const candidates=RT.avants(missionForPlanning(m),etat.missions.filter(estDisponible),etat.reglages,{acceptees:planningMissions().filter(x=>x.kind==='acceptee'),dureeSansPeageH});
     detail.avants=candidates.slice(0,6);
     const ligne=(l,v)=>'<div class="rd"><span>'+esc(l)+'</span><b>'+esc(v)+'</b></div>';
     return '<div class="carte" id="missionsAvant"><h2>Mission avant possible</h2><p class="doux">Livraison le même jour à moins de 50 km du départ de la mission sélectionnée, jonction et marge comprises. Toutes plateformes activées. Présélection estimative : horaires et prix des transports à confirmer.</p>'+
@@ -1946,7 +1979,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const c=x.mission,l=x.liaison;
         return '<div class="retourBloc"><button type="button" class="retour'+clsPlat(c.platform)+'" data-avant="'+i+'">'+plaqueW(c)+
           '<div class="haut"><span class="etiq">'+esc(PLATS[c.platform]||c.platform)+'</span><div class="prix">'+(c.fee!=null?esc(euros(c.fee)):'?')+'</div></div><div class="trajet">'+trajetHtml(c)+'</div><div class="verifLigne"><span class="verif">'+esc(verifPast(c))+'</span></div>'+
-          bkDates(c,arriveeTxt(c))+bk('bkTr','TRANSPORT DE JONCTION — ESTIMATION',ligne('De → À',(c.to_city||'arrivée')+' → '+(m.from_city||'départ'))+ligne('Moyen',l.mode||'transport')+ligne('Distance','≈ '+l.km+' km')+ligne('Durée',duree(l.heures))+ligne('Coût estimé',euros(l.cout))+ligne('Livraison précédente estimée',fmtDate(new Date(x.finMission).toISOString()))+ligne('Prêt après marge (estimé)',fmtDate(new Date(x.arrivee).toISOString())))+
+          bkDates(c,arriveeTxt(c))+bk('bkTr','TRANSPORT DE JONCTION — ESTIMATION',ligne('De → À',(c.to_city||'arrivée')+' → '+(m.from_city||'départ'))+ligne('Moyen',l.mode||'transport')+ligne('Distance','≈ '+l.km+' km')+ligne('Durée',duree(l.heures))+ligne('Coût estimé',euros(l.cout))+ligne('Livraison précédente estimée',fmtDate(new Date(x.finMission).toISOString()))+ligne('Prêt après marge (estimé)',fmtDate(new Date(x.arrivee).toISOString()))+ligne('Prise en charge proposée',fmtDate(new Date(x.pickupPropose).toISOString()))+ligne('Prise en charge au plus tard'+(x.dureeCibleConfirmee?' (sans péage + remise)':' (estimation)'),fmtDate(new Date(x.pickupLimite).toISOString())))+
           bk('bkTr','TRANSPORT NON CONFIRMÉ','Horaires réels, adresse exacte et durée du convoyage à vérifier.')+'</button>'+liensTransports(c.to_city,c.to_department,m.from_city,m.from_department,'')+'</div>';
       }).join(''):'<p>Aucune mission avant compatible trouvée avec les horaires renseignés.</p>')+'</div>';
   }
@@ -2019,8 +2052,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     for (const a of document.querySelectorAll('#feuilleContenu [data-numero]')) a.addEventListener('click', () => { try { navigator.clipboard && navigator.clipboard.writeText(a.dataset.numero).then(() => toast('N° ' + a.dataset.numero + ' copié : colle-le dans la recherche de l’application Hiflow'), () => {}); } catch (_) {} });
     for (const b of document.querySelectorAll('#feuilleContenu [data-suite]')) b.addEventListener('click', () => { const z = etat.missions.find(x => x.platform === m.platform && String(x.external_id) === b.dataset.suite); if (z) detail(z); });
     $('feuille').hidden = false; $('feuille').querySelector('.feuilleBoite').scrollTop = 0;
-    const precedents = detail.avants || [];
-    for (const b of document.querySelectorAll('#feuilleContenu [data-avant]')) b.onclick = () => { const x=precedents[Number(b.dataset.avant)]; if(x)detail(x.mission); };
+    brancherAvants();
+    if(document.getElementById('missionsAvant'))actualiserAvantsSansPeage(m).catch(()=>{});
     const suivants = detail.retours || [], dest = G.coordonnees(m, 'destination');
     for (const b of document.querySelectorAll('[data-retour]')) b.onclick = () => detail(suivants[Number(b.dataset.retour)].mission, dest);
     { const bv = $('btnVol'); if (bv) bv.onclick = () => { try { const g = document.querySelector('[data-rmode="voiture"]'); if (g) { g.scrollIntoView({ block: 'center' }); g.click(); return; } } catch (_) {} popupVol(m); }; }
