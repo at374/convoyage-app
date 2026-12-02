@@ -1983,7 +1983,56 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     rechercherJonctionsAvant(m);
   }
   let avantSession=null;
-  function arreterJonctionsAvant(){if(avantSession){avantSession.dispose();avantSession=null;}}
+  function arreterJonctionsAvant(){if(avantSession){avantSession.dispose();avantSession=null;}for(const session of avantJourSessions)session.dispose();avantJourSessions.clear();}
+  const avantJourSessions=new Set();
+  function verifierJourneeAvant(m,x,check,host,jonctionConfirmee){
+    if(!host.isConnected)return;
+    const Hub=window.CPTransportHub,home=domicilePrecis()||RT.domicile(etat.reglages);
+    const origin=G.coordonnees(x.mission,'origin'),dest=G.coordonnees(m,'destination');
+    const exact=p=>p&&['gps','adresse'].includes(p.precision);
+    if(!Hub||!home||!origin||!dest){host.textContent='Journée complète non confirmée : domicile ou adresse manquant.';return;}
+    const pt=p=>({lat:Number(p.lat),lon:Number(p.lng)});
+    const start=Date.parse(x.mission.pickup_start||'');
+    if(!Number.isFinite(start))return;
+    const day=t=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'}).format(new Date(t));
+    const tasks=[{label:'Approche',from:pt(home),to:pt(origin),latestArrival:new Date(start).toISOString(),marginMinutes:5,exactTarget:exact(origin),approximateEndpoint:!exact(home)||!exact(origin),fromName:'Domicile',toName:adresse(x.mission,'origin')},
+      {label:'Retour domicile',from:pt(dest),to:pt(home),earliestDeparture:new Date(check.delivery).toISOString(),marginMinutes:5,approximateEndpoint:!exact(dest)||!exact(home),fromName:adresse(m,'destination'),toName:'Domicile'}];
+    let router=null;try{router=Hub.cachedRouter(window.CPTransportWalking?.createRouter({fetcher:regionalFetch,maxRequests:50,intervalMs:1100}),{storage:window.CPAccount?.storage});}catch(_){}
+    const views=new Map();
+    host.textContent='Vérification approche et retour au domicile…';
+    let session;
+    session=Hub.createSession({tasks,router,walkMaxKm:Number(lireLocal('cp_marche_max_km',3)),timeoutMs:35000,
+      providers:Hub.makeProviders(window,{fetcher:regionalFetch,regionalEndpoint:window.CP_REGIONAL_ROUTING_ENDPOINT,nationalGTFSResources:window.CP_NATIONAL_GTFS_RESOURCES||{}}),
+      onUpdate:(label,v)=>{
+        if(!host.isConnected){session?.dispose();avantJourSessions.delete(session);return;}
+        views.set(label,v);
+        const best={};
+        host.textContent='';
+        for(const t of tasks){
+          const q=views.get(t.label);
+          const options=[...(q?.picks||[]).map(p=>p.journey),...(q?.others||[])].filter(j=>{
+            const dep=Date.parse(j.departure),arr=Date.parse(j.arrival);
+            return (j.feasible||j.scheduled)&&Number.isFinite(dep)&&Number.isFinite(arr)&&day(dep)===day(start)&&day(arr)===day(start)&&
+              (t.label==='Approche'?arr+5*60000<=start:dep>=check.delivery);
+          });
+          const j=options.find(j=>j.feasible)||options[0];
+          best[t.label]=j;
+          const p=document.createElement('p');
+          p.textContent=t.label+' : '+(j?fmtDate(j.departure)+' → '+fmtDate(j.arrival)+(j.feasible?'':' · Horaire programmé, à confirmer'):q?.done?'Transport non confirmé':'Recherche…');
+          host.appendChild(p);
+        }
+        const status=document.createElement('strong');
+        status.textContent=jonctionConfirmee&&best.Approche?.feasible&&best['Retour domicile']?.feasible?'Journée réalisable selon les trajets calculés — aucune réservation effectuée':'Journée complète non confirmée';
+        host.appendChild(status);
+        if(tasks.every(t=>views.get(t.label)?.done)){session?.dispose();avantJourSessions.delete(session);}
+      }});
+    avantJourSessions.add(session);
+  }
+  function boutonJourneeAvant(m,x,check,host,confirmed){
+    const button=document.createElement('button');button.type='button';button.className='second';button.textContent='Vérifier la journée complète depuis le domicile';
+    button.onclick=()=>{button.disabled=true;const panel=document.createElement('div');host.appendChild(panel);verifierJourneeAvant(m,x,check,panel,confirmed);};
+    host.appendChild(button);
+  }
   function rechercherJonctionsAvant(m){
     arreterJonctionsAvant();
     const Hub=window.CPTransportHub,box=document.getElementById('missionsAvant');
@@ -2004,6 +2053,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const pickup=check.pickup;
         const compatible=x.dureeAvantConfirmee&&x.dureeCibleConfirmee;
         host.textContent='Même point GPS · Aucun transport nécessaire · 0 € · Marge '+x.margeMinutes+' min · Prise en charge '+fmtDate(new Date(pickup).toISOString())+' · Livraison prévue '+fmtDate(new Date(check.delivery).toISOString())+' · '+(compatible?'Jonction compatible (hors approche domicile et retour)':'À vérifier — enchaînement non confirmé');
+        boutonJourneeAvant(m,x,check,host,compatible);
         return;
       }
       host.textContent='Recherche des transports réels…';
@@ -2027,6 +2077,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         if(!host)return;
         const x=candidates[i];
         const rows=(v.picks||[]).filter(p=>p.journey?.feasible||p.journey?.scheduled);
+        let dayChoice=null;
         host.textContent='';
         for(const p of rows){
           const j=p.journey,line=document.createElement('p');
@@ -2039,8 +2090,10 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           const price=j.price?.status==='free'?' · Gratuit':j.price?.status==='verified'? ' · '+Object.entries(j.price.amounts||{}).map(([c,n])=>n+' '+c).join(' + '):' · Prix à confirmer';
           line.textContent=p.labels.join(' / ')+' : '+fmtDate(j.departure)+' → '+fmtDate(j.arrival)+price+' · Prise en charge '+fmtDate(new Date(pickup).toISOString())+' · Livraison prévue '+fmtDate(new Date(check.delivery).toISOString())+' · '+(confirmed?'Jonction compatible (hors approche domicile et retour)': 'À vérifier — enchaînement non confirmé');
           host.appendChild(line);
+          if(!dayChoice||confirmed&&!dayChoice.confirmed)dayChoice={check,confirmed};
           for(const l of j.legs||[]){const leg=document.createElement('div');leg.className='doux';leg.textContent=[l.mode,l.line,l.from+' → '+l.to,fmtDate(l.departure)+' – '+fmtDate(l.arrival)].filter(Boolean).join(' · ');host.appendChild(leg);}
         }
+        if(v.done&&dayChoice)boutonJourneeAvant(m,x,dayChoice.check,host,dayChoice.confirmed);
         if(!host.childNodes.length)host.textContent=v.done?'Transport non confirmé : aucun trajet compatible trouvé.':'Recherche des transports réels…';
         if(v.done&&!done.has(label)){done.add(label);active--;pump();}
       }});
