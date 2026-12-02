@@ -17,3 +17,6 @@ test('delivery deadline cannot be exceeded',()=>assert.equal(search(first,{...ta
 test('outside 50 km excluded',()=>assert.equal(search({...first,destination:p(46)}).length,0));
 test('other day excluded',()=>assert.equal(search({...first,pickup_start:'2026-12-06T08:00:00+01:00'}).length,0));
 test('own mission excluded',()=>assert.equal(search({...first,platform:target.platform,external_id:target.external_id}).length,0));
+
+test('agenda conflict during second convoyage excluded',()=>{const conflict={platform:'Otoqi',external_id:'3',kind:'acceptee',pickup_start:time('13:00'),delivery_end:time('14:00')};assert.equal(RT.avants(target,[first],{marge_minutes:60},{...opts,acceptees:[conflict]}).length,0);});
+test('agenda appointment after both deliveries allowed',()=>{const conflict={platform:'Otoqi',external_id:'3',kind:'acceptee',pickup_start:time('16:00'),delivery_end:time('18:00')};assert.equal(RT.avants(target,[first],{marge_minutes:60},{...opts,acceptees:[conflict]}).length,1);});
