@@ -130,10 +130,12 @@ test('une adresse BAN locale départage des homonymes quand le code postal ne co
   const rows = [['60658','Vauciennes','60',49.23,3.04],['51597','Vauciennes','51',49.05,3.89]];
   await G.chargerCommunesFrance(fausseFetch(Array.from({length:30000},(_,i)=>rows[i%2])));
   await G.chargerAdressesHomonymes(fausseFetch({vauciennes:[
-    ['10','','Rue Exemple','60'],['11','','Rue Exemple','60'],['11','','Rue Exemple','51']
+    ['10','','Rue Exemple','60',49.23,3.04],['11','','Rue Exemple','60'],['11','','Rue Exemple','51']
   ]}));
   const m = (street, postal_code='02600') => ({from_city:'Vauciennes',from_department:'02',origin:{street,postal_code}});
   assert.equal(G.departementMission(m('10 rue Exemple'),'origin'),'60');
+  assert.deepEqual(G.coordonnees(m('10 rue Exemple'),'origin'),{lat:49.23,lng:3.04,precision:'adresse'});
+  assert.equal(G.coordonnees(m('10 rue Exemple','51480'),'origin').precision,'ville');
   assert.equal(G.departementMission(m('11 rue Exemple'),'origin'),null);
   assert.equal(G.departementMission(m('12 rue Exemple'),'origin'),null);
   assert.equal(G.departementMission(m('10 rue Exemple','51480'),'origin'),'51');
