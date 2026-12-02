@@ -27,9 +27,19 @@ for id_,file,b in nets:
     # Les services de montagne peuvent commencer plusieurs semaines après le contrôle.
     seasonal = id_.startswith(('savoie_s','skibus-','navettes-tignes','navettes-val-disere','navettes-bourg-saint-maurice','alpe-huez-','valmobus-','colette-','meribus-','transaltitude-'))
     horizon = 60 if seasonal else 8
-    for dd in range(horizon):
+    dates={start+datetime.timedelta(dd) for dd in range(horizon)}
+    # Pour les services saisonniers ponctuels, tester aussi les dates explicitement
+    # ajoutées au calendrier officiel au-delà de la fenêtre ordinaire.
+    if seasonal:
+        for exceptions in cd.values():
+            for day, kind in exceptions.items():
+                if kind != '1':continue
+                try: d=datetime.datetime.strptime(day,'%Y%m%d').date()
+                except ValueError:continue
+                if start<=d<=start+datetime.timedelta(days=365):dates.add(d)
+    for d in sorted(dates):
         if len(founds)==3:break
-        d=start+datetime.timedelta(dd);cls='semaine' if d.weekday()<5 else ('samedi' if d.weekday()==5 else 'dimanche')
+        cls='semaine' if d.weekday()<5 else ('samedi' if d.weekday()==5 else 'dimanche')
         if cls in founds:continue
         for t in trips:
             if not active(t['service_id'],d):continue
@@ -51,7 +61,7 @@ for id_,file,b in nets:
                     break
                 if cls in founds:break
             if cls in founds:break
-    if not founds: out.append({'id':id_,'file':file,'trips':len(trips),'error':f'aucune course dans l’emprise sur {horizon} jours'})
+    if not founds: out.append({'id':id_,'file':file,'trips':len(trips),'error':f'aucune course dans l’emprise sur {horizon} jours'+(' ni aux dates exceptionnelles futures' if seasonal else '')})
     for f in founds.values(): out.append({'id':id_,'file':file,'trips':len(trips),**f})
 json.dump(out,open(sys.argv[1],'w'))
 print(len(out),[o['id']+': '+o['error'] for o in out if 'error' in o])
