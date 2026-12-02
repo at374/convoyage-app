@@ -1900,7 +1900,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const suivants = detail.retours || [], dest = G.coordonnees(m, 'destination');
     for (const b of document.querySelectorAll('[data-retour]')) b.onclick = () => detail(suivants[Number(b.dataset.retour)].mission, dest);
     { const bv = $('btnVol'); if (bv) bv.onclick = () => { try { const g = document.querySelector('[data-rmode="voiture"]'); if (g) { g.scrollIntoView({ block: 'center' }); g.click(); return; } } catch (_) {} popupVol(m); }; }
-    { const bt = $('btnTransportsMission'); if (bt) bt.onclick = () => {
+    { const bt = $('btnTransportsMission'); if (bt) bt.onclick = async () => {
       const existing = $('cpTransportMissionDetails');
       if (existing) {
         if (!existing.hidden) {
@@ -2129,6 +2129,23 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const suiviPlancherMs = timing.gps ? Math.ceil(Date.now() / 300000) * 300000 : 0;
       const plancher = iso => suiviPlancherMs && iso && Date.parse(iso) < suiviPlancherMs ? new Date(suiviPlancherMs).toISOString() : iso;
       const pickupDate = Number.isFinite(Date.parse(transportPickup || '')) ? transportPickup : null;
+      // Extend only explicitly flexible same-day pickup windows. Fixed appointments stay unchanged.
+      const flexibleDeadline = async (mission, pickup) => {
+        const rule = window.CPDeliveryDeadline;
+        const start = Date.parse(pickup || ''), end = Date.parse(mission.pickup_end || '');
+        if (!rule || !Number.isFinite(start) || !Number.isFinite(end) || end <= start || hfDates(mission)) return null;
+        const day = value => new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));
+        const serviceDay = day(start);
+        if (serviceDay !== day(end)) return null;
+        const a = G.coordonnees(mission,'origin'), b = G.coordonnees(mission,'destination');
+        if (![a,b].every(p => p && ['gps','adresse'].includes(p.precision))) return null;
+        const seconds = await rule.requestTollFreeSeconds(a,b);
+        const limit = rule.latestPickup({day:serviceDay,roadSeconds:seconds,pickupEnd:mission.pickup_end,deliveryEnd:mission.delivery_end});
+        return limit && Date.parse(limit)>start ? limit : null;
+      };
+      const extendedPickup = await flexibleDeadline(timing.original || m,pickupDate);
+      if (!panel.isConnected || $('btnTransportsMission') !== bt || $('feuille').hidden) return;
+      const searchPickupDate = extendedPickup || pickupDate;
       const deliveryDate = Number.isFinite(Date.parse(transportDelivery || '')) ?
         transportDelivery : null;
       // Fenêtres de la mission : prise en charge (début–fin) et livraison (début–fin) ; marge de sécurité ajoutée.
@@ -2140,7 +2157,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       // Une heure de prise en charge affichée est la cible du transport, pas la fin de livraison moins la durée voiture.
       // Seule une véritable fenêtre de prise en charge multi-jours peut ouvrir d'autres jours de recherche.
       // Un retard justifié reste traité exclusivement par la relance explicite après correspondance manquée.
-      const pickupEndIso = null;
+      const pickupEndIso = extendedPickup;
       const deliveryStartIso = !transportPlannedReturn && deliveryStartFloor !== null && okT(orig.delivery_end) && Date.parse(orig.delivery_end) > deliveryStartFloor ? new Date(deliveryStartFloor + securityMarginMin * 60000).toISOString() : null;
       const deliveryEndMs = deliveryStartIso ? Date.parse(orig.delivery_end) + securityMarginMin * 60000 : null;
       const connectionBudgetMin = nextGapMin == null ? null : nextGapMin - securityMarginMin;
@@ -3290,7 +3307,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           {lat:Number(homeLat),lon:Number(homeLon)} : null;
         const gtfsTasks = [];
         if (pickupDate) gtfsTasks.push({label:'Aller',from:homePoint,
-          to:point(G.coordonnees(m,'origin')),latestArrival:pickupDate,marginMinutes:securityMarginMin});
+          to:point(G.coordonnees(m,'origin')),latestArrival:searchPickupDate,marginMinutes:securityMarginMin});
         if (deliveryDate) gtfsTasks.push({label:'Retour',from:point(G.coordonnees(m,'destination')),
           to:homePoint,earliestDeparture:deliveryDate});
         if (next && deliveryDate && next.pickup_start) gtfsTasks.push({label:'Jonction',
@@ -3502,7 +3519,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         if (homeReady && pickupDate && Number.isFinite(Date.parse(pickupDate))) {
           const pickupGps = G.coordonnees(m,'origin');
           if (transportAddressPoint(pickupGps)) {
-            const limit = Date.parse(pickupDate) - securityMarginMin * 60000;
+            const limit = Date.parse(searchPickupDate) - securityMarginMin * 60000;
             swissSuggestions('Aller',{lat:homeLat,lon:homeLon},
               {lat:pickupGps.lat,lon:pickupGps.lng},new Date(limit).toISOString(),true,
               r => Number.isFinite(Date.parse(r.departure)) &&
@@ -3562,7 +3579,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
               'aucun train direct ou avec une correspondance trouvé dans les journées chargées.');
             if (window.CPTransportAdapters && window.CPTransportRanking) {
               const normalized = window.CPTransportAdapters.withVerifiedFares(window.CPTransportAdapters.adaptSNCF(itineraries));
-              const deadline = label === 'Aller' && pickupDate ? pickupDate :
+              const deadline = label === 'Aller' && searchPickupDate ? searchPickupDate :
                 label === 'Jonction' && next?.pickup_start ? next.pickup_start : null;
               const choices = window.CPTransportRanking.rank(normalized,{
                 deadline,earliestDeparture:label === 'Retour' || label === 'Jonction' ? deliveryDate : null,
@@ -3597,7 +3614,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           });
         });
         if (pickupDate) railSearch('Aller',()=>({fromStation:homeStation(),toStation:missionStation(m,'origin'),
-          when:new Date(Date.parse(pickupDate)-securityMarginMin*60000).toISOString(),arriveBy:true,latestArrival:new Date(Date.parse(pickupDate)-securityMarginMin*60000).toISOString()}));
+          when:new Date(Date.parse(searchPickupDate)-securityMarginMin*60000).toISOString(),arriveBy:true,latestArrival:new Date(Date.parse(searchPickupDate)-securityMarginMin*60000).toISOString()}));
         if (deliveryDate) railSearch('Retour',()=>({fromStation:missionStation(m,'destination'),toStation:homeStation(),when:deliveryDate,arriveBy:false}));
         if (next && deliveryDate) railSearch('Jonction',()=>({fromStation:missionStation(m,'destination'),
           toStation:missionStation(next,'origin'),when:deliveryDate,arriveBy:false,
@@ -3663,7 +3680,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       });
       // Regional outbound itinerary: use only a known home reference point
       // and the exact GPS pickup, with a 30-minute arrival buffer.
-      regionalSlot('Aller', () => [regionalHome(),regionalPoint(G.coordonnees(m,'origin')),pickupDate,securityMarginMin], (panel,signal) => {
+      regionalSlot('Aller', () => [regionalHome(),regionalPoint(G.coordonnees(m,'origin')),searchPickupDate,securityMarginMin], (panel,signal) => {
       if (regionalEngineReady && regionalProviderReady && pickupDate) {
         const pickupGps = G.coordonnees(m, 'origin');
         const homeLat = Number(etat.reglages?.domicile_lat);
@@ -3678,7 +3695,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           outboundStatus.setAttribute('role', 'status');
           outboundStatus.textContent = 'Aller régional : recherche des itinéraires…';
           panel.appendChild(outboundStatus);
-          const earliest = new Date(Date.parse(pickupDate) - 6 * 3600000);
+          const earliest = new Date(Date.parse(searchPickupDate) - 6 * 3600000);
           window.CPRegionalRouting.plan({
             signal,
             endpoint:window.CP_REGIONAL_ROUTING_ENDPOINT,
@@ -3686,13 +3703,13 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             to:{lat:pickupGps.lat,lon:pickupGps.lng},
             departure:earliest.toISOString(),
             ...(!regionalEndpointConfigured ? {arrivalDeadline:
-              new Date(Date.parse(pickupDate)-securityMarginMin*60000).toISOString()} : {}),
+              new Date(Date.parse(searchPickupDate)-securityMarginMin*60000).toISOString()} : {}),
             refresh: !!bt.dataset.transportRefreshAt,
             fetcher:regionalFetch
           }).then(answer => {
             if (!regionalActive() || !outboundStatus.isConnected) return;
             const options = window.CPRegionalRouting.feasibleBefore(
-              answer.itineraries, pickupDate, securityMarginMin).slice(0, 5);
+              answer.itineraries, searchPickupDate, securityMarginMin).slice(0, 5);
             outboundStatus.textContent = options.length ?
               'Aller régional : ' + options.length +
               ' proposition(s) théoriques depuis le point de domicile enregistré (adresse exacte non vérifiée). Arrivée : ' + securityMarginMin + ' min minimum avant la prise en charge.' :
@@ -3700,7 +3717,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             if (window.CPTransportAdapters && window.CPTransportRanking && options.length) {
               const ranked = window.CPTransportRanking.rank(
                 window.CPTransportAdapters.withVerifiedFares(window.CPTransportAdapters.adaptRegional(options,'Régional')),
-                {deadline:pickupDate,marginMinutes:securityMarginMin});
+                {deadline:searchPickupDate,marginMinutes:securityMarginMin});
               if (ranked.length) {
                 showRegionalChoices(outboundStatus, ranked, 'Aller · comparer');
               }
@@ -3759,7 +3776,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
               outbound.className = 'doux';
               outbound.style.marginTop = '8px';
               outbound.setAttribute('role', 'status');
-              const pickupMs = Date.parse(transportPickup || '');
+              const pickupMs = Date.parse(searchPickupDate || '');
               const pickupDay = Number.isFinite(pickupMs) ? (() => {
                 const p = new Intl.DateTimeFormat('en-GB', {
                   timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit'
