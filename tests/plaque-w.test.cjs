@@ -60,6 +60,19 @@ test('Cloud Run Hiflow never infers W from electric vehicle or client',()=>{
   assert.equal(plaqueW.render(m),'');
 });
 test('Cloud Run Hiflow explicit negative W requirement takes precedence',()=>{
-  const [m]=CPNetW.trajetsHiflow({response:{journeys:[{id_journey:1302217,required_competences:['Plaque W garage obligatoire'],vehicle:{plaque_w_required:false}}]}});
+  const [m]=CPNetW.trajetsHiflow({response:{journeys:[{id_journey:1302217,required_competences:[{label:'Plaque W garage',required:false}],vehicle:{}}]}});
   assert.equal(plaqueW.detect(m),false);
+});
+
+test('Hiflow ignores W flags and requirements outside competencies',()=>{
+  const [m]=CPNetW.trajetsHiflow({response:{journeys:[{id_journey:1302217,requirements:['Plaque W garage obligatoire'],plaque_w_required:true,vehicle:{plaqueWRequired:true}}]}});
+  assert.deepEqual(m.vehicle.competences,[]);
+  assert.equal(plaqueW.detect(m),false);
+});
+test('Hiflow explicit empty competencies clear prior W but absent competencies do not',()=>{
+  const parse=vehicle=>CPNetW.trajetsHiflow({response:{journeys:[{id_journey:1302217,vehicle}]}})[0].vehicle.competences;
+  assert.deepEqual(parse({competences:[]}),['Plaque W non obligatoire']);
+  assert.deepEqual(parse({competences:['Permis B']}),['Plaque W non obligatoire']);
+  assert.deepEqual(parse({}),[]);
+  assert.deepEqual(parse({competences:[123]}),[]);
 });
