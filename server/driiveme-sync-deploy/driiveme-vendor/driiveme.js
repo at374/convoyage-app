@@ -8,6 +8,20 @@
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&nbsp;/g, ' ');
   const propre = s => decode(String(s == null ? '' : s).replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
   const dep = cp => { const s = String(cp); if (/^97[1-6]/.test(s)) return s.slice(0, 3); if (s.startsWith('20')) return Number(s) < 20200 ? '2A' : '2B'; return s.slice(0, 2); };
+  const normLieu = x => String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  function paysAdresse(city, cp, context='') {
+    const n=normLieu(city), t=normLieu(context);
+    const countries={france:'FR',allemagne:'DE',germany:'DE',deutschland:'DE',suisse:'CH',switzerland:'CH',italie:'IT',italy:'IT',belgique:'BE',belgium:'BE',espagne:'ES',spain:'ES',luxembourg:'LU',autriche:'AT',austria:'AT',portugal:'PT','pays bas':'NL',netherlands:'NL'};
+    for(const [name,code] of Object.entries(countries)) if(t===name||t.endsWith(' '+name)||n.endsWith(' '+name))return code;
+    if(n==='korntal munchingen'&&String(cp)==='70825')return 'DE';
+    if(n==='stuttgart'&&/^70\d{3}$/.test(String(cp)))return 'DE';
+    return null;
+  }
+  function lieu(city,cp,context=''){
+    const country=paysAdresse(city,cp,context);
+    return {city,postal_code:cp,...(country?{country_code:country,country}: {})};
+  }
+  const depLieu=p=>p.country_code&&p.country_code!=='FR'?null:dep(p.postal_code);
   // « AAAA-MM-JJ » (ou « JJ/MM/AAAA ») + heure de Paris → instant ISO.
   function iso(jour, h, m) {
     let y, mo, d; let t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(jour || ''); if (t) { y = +t[1]; mo = +t[2]; d = +t[3]; } else { t = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(jour || ''); if (!t) return null; y = +t[3]; mo = +t[2]; d = +t[1]; }
@@ -52,8 +66,8 @@
       }
       const client = propre((/propos[ée]e par ([^<]+)</.exec(c) || [])[1] || '');
       missions.push({
-        external_id: id, ids: { driiveme: id }, from: d.ville, to: a.ville, from_department: dep(d.cp), to_department: dep(a.cp),
-        origin: { city: d.ville, postal_code: d.cp, country: 'France' }, destination: { city: a.ville, postal_code: a.cp, country: 'France' },
+        external_id: id, ids: { driiveme: id }, from: d.ville, to: a.ville, from_department: depLieu(lieu(d.ville,d.cp,d.zone)), to_department: depLieu(lieu(a.ville,a.cp,a.zone)),
+        origin: lieu(d.ville,d.cp,d.zone), destination: lieu(a.ville,a.cp,a.zone),
         zone_depart: d.zone, zone_arrivee: a.zone,
         dates: { pickup_start: iso(du, 0, 0), pickup_end: iso(au, 23, 59), delivery_end: iso(au, 23, 59) },
         pickup_text: du && au ? (du === au ? du : du + ' → ' + au) : '', offre_fin: fin ? iso(fin[1], +fin[2], +fin[3]) : null,
@@ -110,7 +124,7 @@ const nz = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLow
 const adr = lignes => {
 const l = lignes.filter(s => !/^(Comment |Voir la carte)/i.test(s)); let p = -1; for (let i = l.length - 1; i >= 0; i--) if (/^\d{5}\s+\S/.test(l[i])) { p = i; break; }
 if (p < 0) return null; const m = /^(\d{5})\s+(.+)$/.exec(l[p]); const rue = (p >= 2 ? l.slice(1, p) : l.slice(0, p)).join(', ').slice(0, 150);
-return { street: rue, postal_code: m[1], city: m[2].slice(0, 80), country: 'France', address: ((rue ? rue + ', ' : '') + l[p]).slice(0, 250) };
+return { street: rue, postal_code: m[1], city: m[2].slice(0, 80), ...lieu(m[2].slice(0,80),m[1],l.slice(p+1).join(' ')), address: ((rue ? rue + ', ' : '') + l[p]).slice(0, 250) };
 };
 let A = null, B = null, reprise = null;
 const iT = L.findIndex(s => /^Trajet$/i.test(s));
@@ -135,8 +149,8 @@ if (reprise) { const iR = L.findIndex((s, i) => /^V[ée]hicule [àa] reprendre$/
 const suites = []; const rxA = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi; let mm; const src = String(html || '');
 while ((mm = rxA.exec(src)) && suites.length < 15) { if (!/list-group-item/.test(mm[1])) continue; const h = /href="([^"]*-details-(\d+)\.html)"/.exec(mm[1]); if (!h || suites.some(z => z.id === h[2])) continue; const tt = decode(mm[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim(); suites.push({ id: h[2], href: h[1], texte: tt.slice(0, 200) }); }
 if (!A && !B && !veh && !suites.length) return null;
-const res = {}; if (A) { res.origin_address = A.address; res.origin = { street: A.street, postal_code: A.postal_code, city: A.city, country: A.country }; }
-if (B) { res.destination_address = B.address; res.destination = { street: B.street, postal_code: B.postal_code, city: B.city, country: B.country }; }
+const res = {}; if (A) { res.origin_address = A.address; res.origin = { street: A.street, postal_code: A.postal_code, city: A.city, country: A.country, country_code: A.country_code }; }
+if (B) { res.destination_address = B.address; res.destination = { street: B.street, postal_code: B.postal_code, city: B.city, country: B.country, country_code: B.country_code }; }
 if (veh) res.vehicle = veh; if (suites.length) res.suites = suites; return res;
 }
 // V1.99 : une mission « suite possible » construite depuis sa fiche (adresses, véhicule, dates) et le texte du lien (km, durée, prix). Jamais de clic sur Réserver : on lit seulement la page.
@@ -148,14 +162,14 @@ const km = /(\d[\d\s]*)\s*km/.exec(p[1] || ''); const pm = /(\d[\d\s]*)(?:[,.](\
 const prix = pm ? Number(pm[1].replace(/\s/g, '') + '.' + String(pm[2] || '0').padEnd(2, '0')) : null;
 const du = det && det.pickup_start ? String(det.pickup_start).slice(0, 10) : '', au = det && det.pickup_end ? String(det.pickup_end).slice(0, 10) : du;
 return {
-external_id: String(s.id), ids: { driiveme: String(s.id) }, from: o.city, to: d.city, from_department: dep(o.postal_code), to_department: dep(d.postal_code),
+external_id: String(s.id), ids: { driiveme: String(s.id) }, from: o.city, to: d.city, from_department: depLieu({...o,country_code:o.country_code||paysAdresse(o.city,o.postal_code,o.country)}), to_department: depLieu({...d,country_code:d.country_code||paysAdresse(d.city,d.postal_code,d.country)}),
 origin: { ...o }, destination: { ...d }, origin_address: inf.origin_address || '', destination_address: inf.destination_address || '',
 dates: det || {}, pickup_text: du ? (du === au ? du : du + ' → ' + au) : '', offre_fin: null,
 fee: prix, fee_key: 'prix', distance_km: km ? Number(km[1].replace(/\s/g, '')) : null, duration: p[2] || '', vehicle: inf.vehicle || '',
 client: '', detail_url: HOTE + s.href, status_raw: 'available', infos: true, creneau: !!det
 };
 }
-const api = { statutFiche, parseInfos, parseDetail, parseListe, missionSuite, villes, villeDuDepartement, iso, dep, HOTE, TAILLE_PAGE: 20 };
+const api = { paysAdresse, lieu, depLieu, statutFiche, parseInfos, parseDetail, parseListe, missionSuite, villes, villeDuDepartement, iso, dep, HOTE, TAILLE_PAGE: 20 };
   root.CPDriiveMe = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
