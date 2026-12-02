@@ -9083,6 +9083,23 @@
    "trips": 205,
    "stops": 98,
    "fares": false
+  },
+  "mobigo-bfc-yonne": {
+   "network": "Mobigo Yonne (89)",
+   "file": "mobigo-bfc-yonne.zip",
+   "bytes": 30655,
+   "sha256": "b4b08d30a2be91870307bd7da4ec7f71ffbe6725950d1231b5ad82b0ad569ebb",
+   "origin": "https://exs.mobigo2.cityway.fr/gtfs.aspx?key=OPENDATA&operatorCode=UT89",
+   "bounds": [
+    47.4,
+    2.89,
+    48.41,
+    4.4
+   ],
+   "routes": 22,
+   "trips": 99,
+   "stops": 181,
+   "fares": false
   }
  },
  "errors": {
