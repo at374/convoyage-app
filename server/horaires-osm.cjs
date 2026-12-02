@@ -6,7 +6,10 @@ function createProvider({endpoint,fetcher=globalThis.fetch}={}){
   return async function lookup({etablissement}={}){
     const {lat,lng,nom,rue,numero,code_postal}=etablissement||{};
     if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180||!nom||!rue||!numero||!code_postal)throw new Error('Identité professionnelle exacte requise');
-    const q='[out:json][timeout:15];nwr(around:80,'+lat+','+lng+')[shop~"^(car|car_repair)$"];out tags center;';
+    // Pour les sites logistiques, les tags sont moins uniformes : élargir les
+    // candidats sans assouplir la vérification du nom et de l'adresse.
+    const zone='(around:80,'+lat+','+lng+')';
+    const q='[out:json][timeout:15];(nwr'+zone+'[shop~"^(car|car_repair|car_auction)$"];nwr'+zone+'[office=logistics];nwr'+zone+'[industrial~"^(warehouse|logistics|automotive)$"];nwr'+zone+'[amenity=vehicle_inspection];nwr'+zone+'[landuse=industrial][name];);out tags center;';
     const response=await fetcher(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({data:q}),signal:AbortSignal.timeout(20000)});
     if(!response.ok)throw new Error('Overpass HTTP '+response.status);
     const data=await response.json();
