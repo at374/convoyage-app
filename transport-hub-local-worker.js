@@ -164,6 +164,16 @@ self.onmessage=async({data})=>{
   if(includeFlex){
    try{candidates=CPGTFSFlexCourses.nearby(feed,date,from,to,radius||3000);}catch(_){/* Keep scheduled results. */}
   }
-  self.postMessage({id,rows,candidates});
+  // Frequency windows are separate from scheduled journeys and Flex bookings.
+  // Never synthesize a confirmed departure from an approximate headway.
+  let frequencyWindows=[];
+  if(typeof CPGTFSIndex.nearbyFrequencyWindows==='function'){
+   const cutoff=sec(clock);
+   frequencyWindows=CPGTFSIndex.nearbyFrequencyWindows(feed.files,feed.index,date,from,to,radius||3000)
+    .filter(x=>!Number.isFinite(cutoff)||(arriveBy?sec(x.windowStart)+x.estimatedRideSeconds<=cutoff:sec(x.windowEndExclusive)>cutoff))
+    .filter(x=>!(directMeters>0)||x.accessDistanceMeters+x.egressDistanceMeters<directMeters)
+    .slice(0,100);
+  }
+  self.postMessage({id,rows,candidates,frequencyWindows});
  }catch(e){self.postMessage({id,error:String(e&&e.message||e)});}
 };
