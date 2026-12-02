@@ -20,3 +20,15 @@ test('own mission excluded',()=>assert.equal(search({...first,platform:target.pl
 
 test('agenda conflict during second convoyage excluded',()=>{const conflict={platform:'Otoqi',external_id:'3',kind:'acceptee',pickup_start:time('13:00'),delivery_end:time('14:00')};assert.equal(RT.avants(target,[first],{marge_minutes:60},{...opts,acceptees:[conflict]}).length,0);});
 test('agenda appointment after both deliveries allowed',()=>{const conflict={platform:'Otoqi',external_id:'3',kind:'acceptee',pickup_start:time('16:00'),delivery_end:time('18:00')};assert.equal(RT.avants(target,[first],{marge_minutes:60},{...opts,acceptees:[conflict]}).length,1);});
+
+const trajet=(a,b)=>({departure:time(a),arrival:time(b)});
+const checkAt=(h,agenda=[])=>RT.verifierJonctionAvant(target,search()[0],Date.parse(time(h)),agenda);
+test('real junction recalculates both pickup and delivery',()=>{const c=checkAt('10:45');assert.equal(c.pickup,Date.parse(time('10:50')));assert.equal(c.delivery,Date.parse(time('16:20')));});
+test('real junction arriving after calculated deadline rejected',()=>assert.equal(checkAt('11:30'),null));
+test('real junction cannot depart from a delivery not yet finished',()=>assert.equal(checkAt('09:59'),null));
+test('real junction creates new agenda conflict after second pickup shifts',()=>{const conflict={platform:'Otoqi',external_id:'3',kind:'acceptee',pickup_start:time('16:00'),delivery_end:time('18:00')};assert.equal(checkAt('10:45',[conflict]),null);});
+test('full same-day itinerary is compatible',()=>{const x=search()[0],c=checkAt('10:00');assert.equal(RT.verifierJourneeAvant(target,x,c,trajet('06:30','07:50'),trajet('15:45','17:00'),[]),true);});
+test('home approach without adequate margin rejected',()=>assert.equal(RT.verifierJourneeAvant(target,search()[0],checkAt('10:00'),trajet('06:30','07:58'),trajet('15:45','17:00'),[]),false));
+test('return departing before actual delivery rejected',()=>assert.equal(RT.verifierJourneeAvant(target,search()[0],checkAt('10:00'),trajet('06:30','07:50'),trajet('15:00','17:00'),[]),false));
+test('return next day rejected for same-day itinerary',()=>assert.equal(RT.verifierJourneeAvant(target,search()[0],checkAt('10:00'),trajet('06:30','07:50'),{departure:time('23:30'),arrival:'2026-12-08T00:30:00+01:00'},[]),false));
+test('agenda conflict during approach or home return rejected',()=>{const x=search()[0],c=checkAt('10:00');for(const [a,b] of [['07:00','07:30'],['16:00','16:30']]){const busy={platform:'Otoqi',external_id:'3',kind:'acceptee',pickup_start:time(a),delivery_end:time(b)};assert.equal(RT.verifierJourneeAvant(target,x,c,trajet('06:30','07:50'),trajet('15:45','17:00'),[busy]),false);}});
