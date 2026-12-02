@@ -39,14 +39,37 @@ function createCache(db){
     }
     return out;
   }
-  return {enregistrer,lire};
+  // Réutiliser les recherches récentes, même lorsque les horaires ne sont pas confirmés.
+  async function recherchesRecentes(keys,now=Date.now()){
+    const out=new Set();
+    const ids=[...new Set(keys)].filter(k=>typeof k==='string');
+    for(let i=0;i<ids.length;i+=30){
+      let offset=0;
+      while(true){
+        const {data,error}=await db.from('horaires_recherches').select('etablissement_key,service,jour,consulte_le,statut').in('etablissement_key',ids.slice(i,i+30)).gt('consulte_le',new Date(now-7*86400000).toISOString()).order('etablissement_key').order('service').order('jour').range(offset,offset+499);
+        if(error)throw new Error('Lecture des recherches récentes impossible');
+        for(const row of data||[]){
+          const ttl=row.statut==='a_verifier'?7*86400000:86400000;
+          const age=now-Date.parse(row.consulte_le);
+          if(age>=0&&age<ttl)out.add(JSON.stringify([row.etablissement_key,row.service,row.jour]));
+        }
+        if(!data||data.length<500)break;
+        offset+=data.length;
+      }
+    }
+    return out;
+  }
+  return {enregistrer,lire,recherchesRecentes};
 }
 async function cycle({db,missions,registre=[],overpassEndpoint,max=20,now=Date.now()}){
   const cache=createCache(db),allowed=new Set(registre.map(x=>x.key));
   const keys=(missions||[]).flatMap(m=>['origin','destination'].map(side=>H.key(m,side))).filter(k=>k&&allowed.has(k));
   const verified=await cache.lire(keys,now);
+  const recent=await cache.recherchesRecentes(keys,now);
   const provider=createRecherche({registre,overpassEndpoint});
-  const result=await H.collecter(missions,verified,provider,{now,max,autoriserAdresse:item=>allowed.has(item.key)});
+  const needs=item=>item.besoins.filter(b=>!recent.has(JSON.stringify([item.key,b.service,b.date])));
+  const result=await H.collecter(missions,verified,async item=>provider({...item,besoins:needs(item)}),{now,max,autoriserAdresse:item=>allowed.has(item.key)&&needs(item).length>0});
+  for(const item of result.resultats)item.besoins=needs(item);
   const saved=await cache.enregistrer(result.resultats,now);
   return {etablissements:result.resultats.length,enregistrements:saved,restants:result.restants};
 }
