@@ -81,7 +81,7 @@
   function ouverture(m,side,at,limit=Infinity) {
     if(!Number.isFinite(at)||at>limit)return {t:null,confirme:false};
     const day=jourParis(at), record=m.horaires_ouverture?.[side]?.[day];
-    if(!record||record.verifie!==true||!Array.isArray(record.creneaux))return {t:at,confirme:false};
+    if(!record||!(record.verifie===true||record.indicatif===true)||!Array.isArray(record.creneaux))return {t:at,confirme:false};
     let t=Infinity;
     for(const slot of record.creneaux){
       const a=Date.parse(slot.debut),b=Date.parse(slot.fin);
@@ -89,7 +89,7 @@
       const ready=Math.max(at,a);
       if(ready<b&&ready<=limit&&jourParis(ready)===day)t=Math.min(t,ready);
     }
-    return {t:Number.isFinite(t)?t:null,confirme:Number.isFinite(t)};
+    return {t:Number.isFinite(t)?t:null,confirme:record.verifie===true&&Number.isFinite(t)};
   }
   function limiteAvant(source, dureeSansPeageH) {
     const debutMs=debut(source), finMs=Date.parse(source.delivery_end||source.delivery_start||'');
