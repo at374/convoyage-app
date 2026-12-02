@@ -19,18 +19,24 @@ STOPS = [
     ('vallee', 'Centre de la Vallée', 46.3800497, 5.8365848),  # OSM 9470994334
     ('avril', 'Place du 9 Avril', 46.391358, 5.864299),  # Mobigo 200601
     ('gare', 'Gare SNCF', 46.3892388, 5.8601315),  # OSM 2491627761
+    ('capucine-nord', 'Capucine CPAM', 46.3960919, 5.8632147),  # OSM 9471561910
+    ('capucine-sud', 'Capucine CPAM', 46.3956233, 5.8627418),  # OSM 9471561881
+    ('de-gaulle-nord', 'Général de Gaulle', 46.3987509, 5.8631230),  # OSM 9471563538
+    ('de-gaulle-sud', 'Général de Gaulle', 46.3986207, 5.8629577),  # OSM 9471563540
     ('dunant', 'Henri Dunant', 46.3976955, 5.8605556),  # OSM 9471563575
     ('avignonnets', 'Les Avignonnets', 46.3973450, 5.8612635),  # OSM 9463194271
     ('musee', 'Musée de la Pipe', 46.3868749, 5.8666054),  # OSM 6544308529
 ]
 DIRECTIONS = [
     (
-        [('etables-depart', 0), ('vallee', 4), ('avril', 12), ('gare', 16), ('dunant', 23)],
+        [('etables-depart', 0), ('vallee', 4), ('avril', 12), ('gare', 16),
+         ('capucine-nord', 19), ('de-gaulle-nord', 20), ('dunant', 23)],
         '06:00 07:00 08:30 09:30 10:30 11:20 12:15 13:30 14:30 15:30 16:25 17:30 19:00',
         '08:30 09:30 10:30 11:20',
     ),
     (
-        [('dunant', 0), ('avignonnets', 1), ('gare', 7), ('avril', 11), ('musee', 13),
+        [('dunant', 0), ('avignonnets', 1), ('de-gaulle-sud', 4), ('capucine-sud', 5),
+         ('gare', 7), ('avril', 11), ('musee', 13),
          ('vallee', 18), ('etables-arrivee', 23)],
         '06:30 07:30 09:00 10:00 10:55 11:50 14:00 15:00 16:00 17:00 18:00',
         '09:00 10:00 11:00 12:00',

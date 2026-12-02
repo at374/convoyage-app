@@ -9122,8 +9122,8 @@
   "urbus-saint-claude": {
    "network": "Urbus Saint-Claude · ligne 1",
    "file": "urbus-saint-claude.zip",
-   "sha256": "a4c562c587f91f5dfec844339fd96214709b7b23b6b258d962c7d8d5cbfe7ecf",
-   "bytes": 2690,
+   "sha256": "330c83290114117928cdea310b5d7b3847e7599b0c6ba94c146ba16d8e307645",
+   "bytes": 3153,
    "bounds": [
     46.35,
     5.79,
