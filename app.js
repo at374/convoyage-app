@@ -488,9 +488,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
 
   // ---------- V114 : pastille verte / orange / rouge en haut ----------
+  const plateformesVisibles = () => window.CPPlateformes?.choisies?.() || EDITION.plateformes;
+  const plateformeVisible = p => plateformesVisibles().some(x => cleP(x) === cleP(p));
   function etatPlateformes() {
     if (pauseActive()) return { couleur: 'gris', resume: 'En pause : heures de désactivation (reprise à ' + lirePause().fin.replace(':', 'h') + ')', details: [] };   // V146 : la nuit choisie, pas une panne
-    return window.CPEtat.etat(etat.sources, Date.now(), { horsConnexion: !!etat.erreur });
+    return window.CPEtat.etat(etat.sources, Date.now(), { horsConnexion: !!etat.erreur, plateformes: plateformesVisibles() });
   }
   // V152 : fenêtre d'alerte bien visible quand il faut se reconnecter manuellement sur le téléphone
   // (Otoqi, Pop Valet). V327 (29/11/2026) : DriiveMe puis Hiflow exclus — les deux ont désormais leur
@@ -502,7 +504,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // 'driiveme' d'ici si on revient un jour à une lecture native pour l'une de ces plateformes.
   function alerteConnexion() {
     try {
-      const lignes = (etat.sources || []).filter(s => /pop ?valet|otoqi/i.test(String(s.platform)) && s.ok === false && /connect|identifi|session|login/i.test(String(s.message || '')) && !/internet|réseau|reseau|serveur/i.test(String(s.message || '')));
+      const lignes = (etat.sources || []).filter(s => plateformeVisible(s.platform) && /pop ?valet|otoqi/i.test(String(s.platform)) && s.ok === false && /connect|identifi|session|login/i.test(String(s.message || '')) && !/internet|réseau|reseau|serveur/i.test(String(s.message || '')));
       const ancienne = document.getElementById('alerteCo');
       if (!lignes.length || pauseActive()) { if (ancienne) ancienne.remove(); return; }
       if (ancienne || (window.__coSnooze && Date.now() < window.__coSnooze)) return;
