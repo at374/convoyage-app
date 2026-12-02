@@ -36,6 +36,9 @@ const rows = require('../data/communes-aliases.json');
     const suggestions=geo.suggestions(key,{types:['ville'],max:500});
     for(const v of list) assert.ok(suggestions.some(x=>geo.norm(x.nom)===key&&x.dep===v.dep),v.nom+' ('+v.dep+') missing');
   }
+  for (const [code,nom,dep] of france.filter(row=>row[1].length<3)) {
+    assert.ok(geo.suggestions(nom,{types:['ville'],max:500}).some(v=>v.nom===nom&&v.dep===dep),nom+' ('+dep+') missing');
+  }
   const annecy = geo.suggestions('Annecy').filter(v=>v.type==='ville'&&v.nom==='Annecy'&&v.dep==='74');
   assert.equal(annecy.length,1,'Annecy must remain selectable after loading historical aliases');
   assert.equal(annecy[0].codeInsee,'74010');
