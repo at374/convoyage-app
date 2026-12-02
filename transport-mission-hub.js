@@ -2754,6 +2754,36 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
  // Un trajet qui part avant la fin de la mission précédente (souvent à cause de la marche d'accès) est impossible,
  // pas « non confirmé » : il n'est plus affiché, seul son nombre est indiqué (178 cartes inutiles sur 1 013 au
  // diagnostic réel du 14/11/2026).
+ async function searchExtra(label,direction,boundary){
+  const s=state[label];if(disposed||!s||s.extraSearching||!Number.isFinite(boundary))return;
+  const task=s.task,early=ms(task.earliestDeparture),late=ms(task.latestArrival);
+  const pivot=boundary+(direction==='before'?-60000:60000);
+  if(direction==='before'&&Number.isFinite(early)&&pivot<=early||direction==='after'&&Number.isFinite(late)&&pivot>=late-marginFor(task)*60000)return;
+  const variant={...task,windowKind:undefined,windowStartMs:undefined,windowEndMs:undefined,
+   ...(direction==='before'?{latestArrival:new Date(pivot).toISOString()}:{earliestDeparture:new Date(Math.max(pivot,Number.isFinite(early)?early:pivot)).toISOString(),latestArrival:undefined})};
+  if(!queryWindow(variant))return;
+  s.extraSearching=true;s.pending++;s.total=(s.total||0)+1;
+  const deadline=Date.now()+25000;(s.deadlines||=[]).push(deadline);
+  emitNow(label);
+  const request=new AbortController();requests.add(request);
+  try{
+   await Promise.all(Object.values(providers).map(async p=>{
+    try{
+     if(!p.enabled(variant))return;
+     const rows=await until(Promise.resolve().then(()=>p.run(variant,request.signal)),deadline,[]);
+     if(disposed||!Array.isArray(rows))return;
+     const candidates=rows.filter(j=>{
+      const dep=ms(j.legs?.[0]?.departure);
+      return Number.isFinite(dep)&&(direction==='before'?dep<boundary:dep>boundary);
+     });
+     await add(label,p.name,candidates,Date.now()+enrichmentMs);
+    }catch(_){}
+   }));
+  }finally{
+   request.abort();requests.delete(request);
+   if(!disposed){s.extraSearching=false;s.pending--;s.deadlines=s.deadlines.filter(t=>t!==deadline);emitNow(label);}
+  }
+ }
  async function recalculateExtra(label,journey){
   const s=state[label];if(disposed||!s||!router)return;
   const key=signature(journey);
@@ -2820,7 +2850,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    return (j.source||j.sources?.[0]||'?')+' : véhicule '+(vehicleLeg?.departure?new Date(vehicleLeg.departure).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—')+
     ' → départ retenu (après marche) '+(j.departure?new Date(j.departure).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—');
   });
-  return {task:s.task,...ranked,alternatives,hiddenPool,recalculateExtra:journey=>recalculateExtra(label,journey),hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:tooEarly.filter(j=>j.reasons.includes('trajet hors plage de jour ou date de mission')).length},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
+  return {task:s.task,...ranked,alternatives,hiddenPool,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary)=>searchExtra(label,direction,boundary),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:tooEarly.filter(j=>j.reasons.includes('trajet hors plage de jour ou date de mission')).length},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
   // 20/11/2026 (demande Laurent) : pouvoir suggérer la trottinette électrique quand des trajets sont écartés
   // uniquement pour une marche trop longue — seulement si l'option n'est pas déjà activée dans les Réglages.
   scooterEnabled:!!(scooter&&scooter.enabled),
@@ -5226,7 +5256,7 @@ function viewFingerprint(v){
  const schedules=j=>JSON.stringify((j.legs||[]).filter(leg=>!isFoot(leg)).map(({gtfsRaw:r})=>
   r?[r.networkUrls,r.routeId,r.from,r.to,r.serviceDate]:null));
  const one=j=>j?[signature(j)||'',ms(j.departure),ms(j.arrival),j.computing?1:0,j.feasible?1:0,j.scheduled?1:0,(j.reasons||[]).length,(j.missing||[]).length,j.price&&j.price.status,(j.sources||[]).length,j.walkMeters,schedules(j),j.legs?.map(l=>directionForLeg(l,v.task)).join('|'),walkStatusLabel(j,missingWalkLabels(j,v.task))].join(','):'';
- return [v.cpCachedPreview?1:0,v.cpPartialPreview?1:0,v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,
+ return [v.extraSearching?1:0,v.cpCachedPreview?1:0,v.cpPartialPreview?1:0,v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,
   JSON.stringify(v.frequencyWindows||[]),
   (v.flexCandidates||[]).map(c=>JSON.stringify([c.network,c.tripId,c.pickupWindow,c.pickupRule])).join('|'),Object.entries(v.errors||{}).map(([k,e])=>k+e).join('|'),Object.entries(v.received||{}).join('|'),ordreInverse?'desc':'asc'].join('#');
 }
@@ -5380,7 +5410,8 @@ function render(host,v){
  const hasMoreAfter=coreTimeline.length>0&&extraJourneysAtEdge(v,next,afterExcludeKeys,'after',boundaryAfter,moreState.after+1).length>moreState.after;
  const moreBtn=(dir,enabled)=>{
   const word=dir==='before'?'avant':'après';
-  const btn=el(doc,'button','cp-hub-ordre cp-hub-more',enabled?'Rechercher un autre trajet '+word:'Pas de trajet trouvé '+word);
+  const canSearch=!!v.searchExtra&&!v.cpCachedPreview&&!v.extraSearching;
+  const btn=el(doc,'button','cp-hub-ordre cp-hub-more',v.extraSearching?'Recherche en cours…':enabled||canSearch?'Rechercher un autre trajet '+word:'Pas de trajet trouvé '+word);
   btn.type='button';
   if(enabled)btn.onclick=()=>{
    const before=dir==='before',index=moreState[dir];
@@ -5388,6 +5419,7 @@ function render(host,v){
    moreState[dir]++;host.__cpFp=null;render(host,v);
    if(extra&&missingWalkLabels(extra.journey,v.task).length)v.recalculateExtra?.(extra.journey);
   };
+  else if(canSearch)btn.onclick=()=>{const boundary=dir==='before'?ms(beforeExtras.at(-1)?.journey.departure??coreTimeline[0]?.journey.departure):ms(afterExtras.at(-1)?.journey.departure??coreTimeline.at(-1)?.journey.departure);moreState[dir]++;v.searchExtra(dir,boundary);};
   else btn.disabled=true;
   return btn;
  };
