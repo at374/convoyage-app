@@ -2133,7 +2133,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           connectionBudgetMin + ' min, après réservation d’une marge minimale de 5 min. ' +
           'Transport non confirmé — vérifiez vous-même.';
       const nextOrigin = next && locationText(next.origin_address || next.from_address,
-        next.from_city, next.from_department);
+        next.from_city, G.departementMission(next, 'origin'));
       panel.innerHTML = '<div class="bkt">🚌 TRANSPORTS DE LA MISSION</div>' +
         '<details id="cpSibraFareReference" class="doux" style="margin:8px 0"><summary>Tarifs et abonnement SIBRA — secteur Annecy</summary>' +
         '<p>Repères consultés le 31/10/2026 : 1 voyage à 2,50 € à bord ou 2,00 € en achat digital / rechargement (support éventuel en supplément). ' +
