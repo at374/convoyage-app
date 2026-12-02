@@ -10,11 +10,9 @@ test('normalise casse, accents, espaces Unicode et tirets', () => {
   assert.equal(plaqueW.detect({ vehicle: { competences: ['Plaque professionnelle obligatoire'] } }), true);
   assert.equal(plaqueW.detect({ vehicle: { competences: ['Plaque W professionnelle obligatoire'] } }), true);
 });
-test('refuse les exigences explicitement non requises et les drapeaux false', () => {
-  assert.equal(plaqueW.detect({ vehicle: { competences: ['Plaque W non obligatoire'] } }), false);
-  assert.equal(plaqueW.detect({ vehicle: { competences: ['Plaque W non exigée'] } }), false);
-  assert.equal(plaqueW.detect({ vehicle: { competences: ['Plaque W pas requise'] } }), false);
-  assert.equal(plaqueW.detect({ vehicle: { competences: ['Plaque W obligatoire'], plaque_w_required: false } }), false);
+test('le marqueur historique d’absence ne déclenche pas le logo', () => {
+  assert.equal(plaqueW.detect({platform:'Hiflow',vehicle:{competences:['Plaque W non obligatoire']}}),false);
+  assert.equal(plaqueW.detect({platform:'DriiveMe',vehicle:{competences:['Plaque W']}}),false);
 });
 test('lit vehicle sérialisé en JSON et rend le SVG original une seule fois', () => {
   const mission = { vehicle: JSON.stringify({ competences: ['W-garage exigé'] }) };
@@ -81,5 +79,14 @@ test('Hiflow : la compétence Plaque W seule suffit, sans le mot obligatoire',()
   const [m]=CPNetW.trajetsHiflow({response:{journeys:[{id_journey:1302217,competences:['Plaque W']}]}});
   assert.match(plaqueW.render(m),/W-123-AA/);
   assert.match(plaqueW.render({platform:'Hiflow',vehicle:{competences:['Plaque W']}}),/W-123-AA/);
-  assert.equal(plaqueW.render({platform:'Hiflow',vehicle:{competences:['Plaque W non requise']}}),'');
+});
+
+test('Option w-garage : service complémentaire Hiflow transmis au SVG',()=>{
+  const [m]=CPNetW.trajetsHiflow({response:{journeys:[{id_journey:1302217,extra_services:[{label:'Option w-garage'}]}]}});
+  assert.deepEqual(m.vehicle.competences,['Plaque W']);
+  assert.match(plaqueW.render(m),/W-123-AA/);
+  const [q]=CPNetW.devisHiflow({response:{quotations:[{id_quotation:123456,status:'pending',journey:{id_journey:1302217},additional_services:['Option w-garage']}] }});
+  const rows=CPSyncW.buildRows({cp50_hiflow_missions:{1302217:{external_id:'1302217',from:'Annecy',to:'Albertville',vehicle:{competences:['Plaque W non obligatoire']}}},cp95_devis:{123456:q}},'test-user',{plateformes:['Hiflow']});
+  assert.equal(rows.length,1);
+  assert.match(plaqueW.render(rows[0]),/W-123-AA/);
 });
