@@ -89,7 +89,7 @@ with ZipFile('/tmp/s71.zip') as source, ZipFile(sys.argv[2]) as base:
             indices = [keys.index(anchor) if i not in optional else None
                        for i, anchor in enumerate(anchors)]
             matched = [index for index in indices if index is not None]
-            if matched != sorted(matched):
+            if any(left >= right for left, right in zip(matched, matched[1:])):
                 continue
             inserts = [[row for row in candidate[left+1:right] if row['stop_id'] in candidates
                         and row['pickup_type'] in ('0', '1') and row['drop_off_type'] in ('0', '1')
