@@ -95,3 +95,29 @@ test('un numéro avec suffixe et séparateur doit correspondre dans la bonne com
  assert.equal(result.point.precision, 'adresse');
  assert.ok(Math.abs(result.point.lat - 45.83) < 1e-8);
 });
+
+test('Ayvens Saint-Priest: correction du numéro et du code postal, sans inventer de GPS',async()=>{
+ const m={id:1300971,from_city:'Saint-Priest',from_department:'69',origin_address:'chemin du charbonnier, 69200 Saint-Priest',origin:{lat:45.696,lng:4.944,postal_code:'69200'}};
+ const a=G.adresseDe(m,'origin');
+ assert.equal(a.a,'75 chemin du Charbonnier, 69800 Saint-Priest');
+ assert.equal(a.cp,'69800');
+ const urls=[];
+ // Coordonnées synthétiques: test de logique, pas une validation du site réel.
+ const result=await G.chercherPoint(m,'origin',async u=>{
+  urls.push(decodeURIComponent(u));
+  return {ok:true,json:async()=>({features:[{geometry:{coordinates:[4.91,45.68]},properties:{score:0.99,type:'housenumber',housenumber:'75',street:'Chemin du Charbonnier',city:'Saint-Priest',postcode:'69800'}}]})};
+ });
+ assert.equal(result.point.precision,'adresse');
+ assert.ok(urls[0].includes('75 chemin du Charbonnier'));
+ assert.ok(urls[0].includes('postcode=69800'));
+ G.POINTS[result.cle]=result.point;
+ try{assert.deepEqual(G.coordonnees(m,'origin'),result.point);}
+ finally{delete G.POINTS[result.cle];}
+});
+
+test('Ayvens: ne pas remplacer une autre adresse ni un autre numéro',()=>{
+ const base={from_city:'Saint-Priest',from_department:'69',provider:'Ayvens'};
+ assert.equal(G.adresseDe({...base,origin_address:'77 chemin du Charbonnier, 69800 Saint-Priest'},'origin').a,'77 chemin du Charbonnier, 69800 Saint-Priest');
+ assert.equal(G.adresseDe({...base,provider:'Autre',origin_address:'chemin du Charbonnier, 69200 Saint-Priest'},'origin').a,'chemin du Charbonnier, 69200 Saint-Priest');
+ assert.equal(G.adresseDe({...base,origin_address:'chemin du Charbonnier, 69200 Saint-Priest'},'origin').cp,'69800');
+});
