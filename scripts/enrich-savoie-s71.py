@@ -96,9 +96,14 @@ with ZipFile('/tmp/s71.zip') as source, ZipFile(sys.argv[2]) as base:
                         and calls[i]['departure_time'] <= row['arrival_time'] <= row['departure_time'] <= calls[i+1]['arrival_time']]
                        if left is not None and right is not None else []
                        for i, (left, right) in enumerate(zip(indices, indices[1:]))]
-            if any(inserts):
-                options.append(inserts)
-        if len(options) == 1:
+            # Several regional trip IDs may describe the same published service.
+            # Accept only when every compatible candidate agrees on the inserted calls,
+            # including cases where one candidate contains no additional stop.
+            options.append(inserts)
+        signatures = {tuple(tuple((row['stop_id'], row['arrival_time'], row['departure_time'],
+                                  row['pickup_type'], row['drop_off_type']) for row in group)
+                            for group in option) for option in options}
+        if len(signatures) == 1 and any(options[0]):
             changed.append(trip)
             expanded = []
             for row, inserts in zip(calls[:-1], options[0]):
