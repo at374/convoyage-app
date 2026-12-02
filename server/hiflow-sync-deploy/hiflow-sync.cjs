@@ -330,6 +330,26 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   };
   const rows = CPSync.buildRows(store, USER_ID, { plateformes: ['Hiflow'] }).map((r) => ({ ...r, first_seen_at: undefined }));
 
+  // Preserve previously confirmed quotation metadata when this scan has no evidence
+  // about that journey. Never revive a quotation explicitly rejected by Hiflow.
+  const observedJourneys = new Set(Object.values(devisBucket).map(q => String(q.id_journey || '')).filter(Boolean));
+  const unknown = rows.filter(r => r.kind === 'disponible' && !observedJourneys.has(String(r.external_id)) && !r.fees?.devis_numero);
+  for (let i=0;i<unknown.length;i+=100) {
+    const batch = unknown.slice(i,i+100);
+    const ids = batch.map(r => String(r.external_id)).filter(id => /^\d{5,10}$/.test(id));
+    if (!ids.length) continue;
+    const params = new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.disponible',external_id:'in.('+ids.join(',')+')',select:'external_id,fees','fees->>devis_numero':'not.is.null'});
+    const response = await fetch(SUPABASE_URL+'/rest/v1/missions?'+params, {headers:{apikey:SERVICE_KEY,Authorization:'Bearer '+SERVICE_KEY}});
+    if (!response.ok) throw new Error('lecture des devis précédents impossible : '+response.status);
+    const previous = new Map((await response.json()).map(r=>[String(r.external_id),r.fees]));
+    for (const row of batch) {
+      const fees = previous.get(String(row.external_id));
+      if (!fees?.devis_numero) continue;
+      const metadata = Object.fromEntries(Object.entries(fees).filter(([k])=>k.startsWith('devis_')));
+      row.fees = {...(row.fees || {}),...metadata};
+    }
+  }
+
   await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'missions', rows, 'user_id,platform,external_id,kind');
 
   // Sécurité (comme purgerApresLecture côté téléphone) : ne JAMAIS marquer « plus_vue » sur une lecture
