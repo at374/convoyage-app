@@ -2165,12 +2165,23 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         new Promise(resolve=>setTimeout(resolve,750))
       ]);
       if (!panel.isConnected || $('btnTransportsMission') !== bt || $('feuille').hidden) return;
-      const extendedPickup = await flexibleDeadline(timing.original || m,pickupDate);
-      if (!panel.isConnected || $('btnTransportsMission') !== bt || $('feuille').hidden) return;
-      const searchPickupDate = extendedPickup || pickupDate;
-      const extendedNextPickup = next ? await flexibleDeadline(next._cpTimingOriginal || next,next.pickup_start) : null;
-      if (!panel.isConnected || $('btnTransportsMission') !== bt || $('feuille').hidden) return;
-      const searchNextPickupDate = next ? (extendedNextPickup || next.pickup_start) : null;
+      let extendedPickup = null, extendedNextPickup = null;
+      let searchPickupDate = pickupDate, searchNextPickupDate = next ? next.pickup_start : null;
+      let deadlineGeneration = 0;
+      const refreshDeliveryDeadline = async () => {
+        const generation = ++deadlineGeneration;
+        const [currentLimit,nextLimit] = await Promise.all([
+          flexibleDeadline(timing.original || m,pickupDate),
+          next ? flexibleDeadline(next._cpTimingOriginal || next,next.pickup_start) : null
+        ]);
+        if (generation !== deadlineGeneration || !panel.isConnected || $('btnTransportsMission') !== bt || $('feuille').hidden) return;
+        if (currentLimit === extendedPickup && nextLimit === extendedNextPickup) return;
+        extendedPickup = currentLimit; extendedNextPickup = nextLimit;
+        searchPickupDate = currentLimit || pickupDate;
+        searchNextPickupDate = next ? (nextLimit || next.pickup_start) : null;
+        bt.cpRefreshGTFS?.(); bt.cpRefreshRegional?.(); bt.cpRefreshHub?.();
+      };
+      bt.cpRefreshDeliveryDeadline = () => refreshDeliveryDeadline().catch(()=>{});
       const deliveryDate = Number.isFinite(Date.parse(transportDelivery || '')) ?
         transportDelivery : null;
       // Fenêtres de la mission : prise en charge (début–fin) et livraison (début–fin) ; marge de sécurité ajoutée.
@@ -2182,7 +2193,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       // Une heure de prise en charge affichée est la cible du transport, pas la fin de livraison moins la durée voiture.
       // Seule une véritable fenêtre de prise en charge multi-jours peut ouvrir d'autres jours de recherche.
       // Un retard justifié reste traité exclusivement par la relance explicite après correspondance manquée.
-      const pickupEndIso = extendedPickup;
+      
       const deliveryStartIso = !transportPlannedReturn && deliveryStartFloor !== null && okT(orig.delivery_end) && Date.parse(orig.delivery_end) > deliveryStartFloor ? new Date(deliveryStartFloor + securityMarginMin * 60000).toISOString() : null;
       const deliveryEndMs = deliveryStartIso ? Date.parse(orig.delivery_end) + securityMarginMin * 60000 : null;
       const connectionBudgetMin = nextGapMin == null ? null : nextGapMin - securityMarginMin;
@@ -2969,7 +2980,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
               deadlineEstimated:!endIsRealPickupEnd,
               windowKind:'arrival',windowStartMs:Date.parse(startIso),windowEndMs:Date.parse(endIso)-securityMarginMin*60000});
           }
-        }else if(pickupDate)tasks.push({...allerBase,label:'Aller',latestArrival:pickupEndIso||pickupDate,siteCloseMinutes:closeFor(pickupEndIso||pickupDate),...(pickupEndIso?{windowKind:'arrival',windowStartMs:Date.parse(pickupDate),windowEndMs:Date.parse(pickupEndIso)-securityMarginMin*60000}:{})});
+        }else if(pickupDate)tasks.push({...allerBase,label:'Aller',latestArrival:extendedPickup||pickupDate,siteCloseMinutes:closeFor(extendedPickup||pickupDate),...(extendedPickup?{windowKind:'arrival',windowStartMs:Date.parse(pickupDate),windowEndMs:Date.parse(extendedPickup)-securityMarginMin*60000}:{})});
         if(next&&(deliveryDate||livePositions.Jonction?.earliest)&&next.pickup_start)tasks.push({label:'Jonction',from:gp(dest),to:gp(nextOrigin2),toPrecision:nextOrigin2?.precision,fromName:to||'Livraison',toName:nextOrigin||'Mission suivante',fromAddress:deliveryAddress,toAddress:missionAddress(next,'origin'),fromCity:m.to_city||'',toCity:next.from_city||'',
           earliestDeparture:jonctionEarliest,latestArrival:jonctionLatest,...(missedJunctionPosition&&missedAt?{afterMissedTransport:true}:{}),siteCloseMinutes:closeFor(jonctionLatest),...(jonctionLatest!==next.pickup_start?{windowKind:'arrival',windowStartMs:Date.parse(next.pickup_start),windowEndMs:Date.parse(jonctionLatest)-securityMarginMin*60000}:{}),marginMinutes:securityMarginMin,exactTarget:exactGps(nextOrigin2),approximateFrom:!exact(dest),approximateTo:!exact(nextOrigin2),approximateEndpoint:!exact(dest)||!exact(nextOrigin2),allowShortMargin:short});
         if(deliveryDate&&multiRetour.length){
@@ -3305,6 +3316,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       hubObserver?.observe($('feuille'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
       bt.cpRefreshHub=startTransportHub;
       startTransportHub();
+      bt.cpRefreshDeliveryDeadline();
       // Les recherches secondaires sont chargées à la demande quand les résultats sont déjà disponibles.
       function initializeTransportSources(){
       // Réveil du serveur OTP2 (démarrage à froid) dès l'ouverture des transports : une requête légère, au plus une fois toutes les 5 min.
@@ -3364,6 +3376,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       }
       if (next) pointsMission(next, () => {
         if (!panel.isConnected || panel.hidden || $('feuille').hidden || $('btnTransportsMission') !== bt) return;
+        bt.cpRefreshDeliveryDeadline?.();
         bt.cpRefreshGTFS?.();
         bt.cpRefreshRegional?.();
         bt.cpRefreshHub?.();
@@ -4407,6 +4420,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       if ($('gpsD')) $('gpsD').innerHTML = mentionGps(m, 'destination');
       const openPanel = $('cpTransportMissionDetails');
       if (openPanel && !openPanel.hidden) {
+        transportDetailButton.cpRefreshDeliveryDeadline?.();
         transportDetailButton.cpRefreshGTFS?.();
         transportDetailButton.cpRefreshRegional?.();
         transportDetailButton.cpRefreshHub?.();
