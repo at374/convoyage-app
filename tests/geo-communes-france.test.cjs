@@ -88,3 +88,20 @@ test('variantes européennes : nom, code postal, GPS et pays restent cohérents'
   assert.equal(G.trouverVilleEurope('Coeur','IT'),null);
   delete require.cache[require.resolve('../geo.js')];
 });
+
+test('département INSEE prioritaire sur le code postal aéroportuaire, sans confusion étrangère ou homonyme', async () => {
+  delete require.cache[require.resolve('../geo.js')];
+  const G = require('../geo.js');
+  const rows = [
+    ['91479','Paray-Vieille-Poste','91',48.71,2.36],
+    ['01001','Commune Homonyme','01',46,5],
+    ['02001','Commune Homonyme','02',49,3]
+  ];
+  await G.chargerCommunesFrance(fausseFetch(Array.from({length:30000},(_,i)=>rows[i%rows.length])));
+  const m = {from_city:'Paray-Vieille-Poste',from_department:'94',origin:{postal_code:'94390'}};
+  assert.equal(G.departementMission(m,'origin'),'91');
+  assert.equal(G.departementMission({to_city:'Paray-Vieille-Poste',to_department:'94'},'destination'),'91');
+  assert.equal(G.departementMission({from_city:'Commune Homonyme',from_department:'02'},'origin'),'02');
+  assert.equal(G.departementMission({from_city:'Paray-Vieille-Poste',from_department:'CH'},'origin'),null);
+  delete require.cache[require.resolve('../geo.js')];
+});
