@@ -22,7 +22,7 @@ function setup(plan,fetcher){
  const context={AbortController,window:{CPSncfFallback:plan?{plan}:api},document:{createElement:()=>new Element()},panel,sourcePanel:panel,transportDestinations:{Aller:panel,Retour:panel,Jonction:panel},legacySources:{},bt:button,
   $:id=>id==='feuille'?sheet:button,m:current,next,etat:{reglages:{domicile_ville:'Annecy',domicile_lat:45.902047,domicile_lng:6.121826}},
   G:{coordonnees:(m,side)=>m?.[side==='origin'?'o':'d'],trouverVille:()=>null},transportAddressPoint:()=>false,
-  pickupDate:'2026-11-02T16:00:00+01:00',deliveryDate:'2026-11-02T17:00:00+01:00',securityMarginMin:5,
+  pickupDate:'2026-11-02T16:00:00+01:00',searchPickupDate:'2026-11-02T16:00:00+01:00',searchNextPickupDate:next.pickup_start,deliveryDate:'2026-11-02T17:00:00+01:00',securityMarginMin:5,
   regionalFetch:fetcher,formatParis:v=>new Date(v).toLocaleString('fr-FR',{timeZone:'Europe/Paris'}),Date};
  vm.runInNewContext(slotCode+railCode,context);return {panel,button,sheet,current,next,context};
 }
