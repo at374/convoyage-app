@@ -91,7 +91,9 @@
     }
     return copie;
   });
-  const deLEdition = l => { const mq = masquees(); return (l || []).filter(m => EDITION.plateformes.includes(m.platform) && !(m.kind === 'acceptee' && m.status !== 'annulee' && !(lireLocal('cp_annul', {}) || {})[m.platform + '|' + m.external_id] && mq.has(m.platform + '|' + m.external_id))); };   // Les missions acceptées annulées restent dans l'agenda et la facturation; la disponibilité est filtrée séparément.
+  function plateformesVisibles() { return window.CPPlateformes?.choisies?.() || EDITION.plateformes; }
+  function plateformeVisible(p) { const cle = x => String(x || '').toLowerCase().replace(/[^a-z]/g, ''); return plateformesVisibles().some(x => cle(x) === cle(p)); }
+  const deLEdition = l => { const mq = masquees(); return (l || []).filter(m => plateformeVisible(m.platform) && !(m.kind === 'acceptee' && m.status !== 'annulee' && !(lireLocal('cp_annul', {}) || {})[m.platform + '|' + m.external_id] && mq.has(m.platform + '|' + m.external_id))); };   // Les missions acceptées annulées restent dans l'agenda et la facturation; la disponibilité est filtrée séparément.
   // V90 : lien direct vers la page de devis Hiflow d'une mission disponible (le devis se fait et s'envoie sur Hiflow, par toi).
   const lienDevis = m => m && m.platform === 'Hiflow' && m.kind !== 'acceptee' && /^\d{6,9}$/.test(String(m.external_id || '')) ? (/^https:\/\/partenaire\.expedicar\.com\/transfer\/\d+\/quotation/.test(m.detail_url || '') ? m.detail_url : 'https://partenaire.expedicar.com/transfer/' + m.external_id + '/quotation') : null;
   // V93 : sur le téléphone, les devis Hiflow se font dans l'APPLICATION « Hiflow Partner » (pas sur le site) :
@@ -167,7 +169,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   let api = cfg ? new window.CPApi(cfg.url, cfg.anonKey) : null;
 
   // V138 : l'onglet Alertes ne montre que les NOUVELLES missions (ni missions acceptées, ni hausses de prix, ni modifications ou annulations).
-  const seulesNouvelles = l => (l || []).filter(a => !['mission_acceptee', 'hausse_prix', 'mission_modifiee', 'mission_annulee'].includes(a.type) && (!a.platform || !window.CP_EDITION || !window.CP_EDITION.plateformes || window.CP_EDITION.plateformes.includes(a.platform)));   // V232 : seulement les plateformes choisies
+  const seulesNouvelles = l => (l || []).filter(a => !['mission_acceptee', 'hausse_prix', 'mission_modifiee', 'mission_annulee'].includes(a.type) && (!a.platform || plateformeVisible(a.platform)));   // V232 : seulement les plateformes choisies
   const etat = { onglet: 'missions', missions: [], alertes: [], reglages: null, filtre: 'toutes', recherche: '', tri: 'recent', zones: [], cote: 'tous', rayon: 0, chargeLe: null, erreur: '', plus: {}, factures: [], facturesServeur: true, sources: undefined };
   const G = window.CPGeo, RT = window.CPRetours, CALC = window.CPCalc;
   { const mq = document.getElementById('marque'); if (mq && !document.getElementById('versionApp')) { const v = document.createElement('span'); v.id = 'versionApp'; v.className = 'version'; v.textContent = VERSION_APP + versionApk(); mq.appendChild(v); } }
@@ -488,8 +490,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
 
   // ---------- V114 : pastille verte / orange / rouge en haut ----------
-  const plateformesVisibles = () => window.CPPlateformes?.choisies?.() || EDITION.plateformes;
-  const plateformeVisible = p => plateformesVisibles().some(x => cleP(x) === cleP(p));
+
   function etatPlateformes() {
     if (pauseActive()) return { couleur: 'gris', resume: 'En pause : heures de désactivation (reprise à ' + lirePause().fin.replace(':', 'h') + ')', details: [] };   // V146 : la nuit choisie, pas une panne
     return window.CPEtat.etat(etat.sources, Date.now(), { horsConnexion: !!etat.erreur, plateformes: plateformesVisibles() });
@@ -542,7 +543,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // ---------- Affichage ----------
   function afficher() {
     $('onglets').hidden = false; $('actualiser').hidden = false; majPastille();
-    const nonLues = etat.alertes.filter(a => !a.lue).length; const b = $('badge'); b.hidden = !nonLues; b.textContent = nonLues > 99 ? '99+' : nonLues;
+    const nonLues = seulesNouvelles(etat.alertes).filter(a => !a.lue).length; const b = $('badge'); b.hidden = !nonLues; b.textContent = nonLues > 99 ? '99+' : nonLues;
     for (const x of document.querySelectorAll('#onglets button')) x.classList.toggle('actif', x.dataset.onglet === etat.onglet);
     const titres = { missions: 'Missions disponibles', agenda: 'Agenda — missions acceptées', planning: 'Multi Jours', factures: 'Factures validées et bénéfice', alertes: 'Alertes', reglages: 'Réglages' };
     $('sousTitre').textContent = titres[etat.onglet] + (etat.chargeLe ? ' · mis à jour ' + heure(etat.chargeLe) : '');
@@ -862,7 +863,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // V96 : factures VALIDÉES par la plateforme (dont payées) : totaux par mois et bénéfice ; date de paiement indiquée.
   function vueFactures() {
     const taux = (etat.reglages && etat.reglages.taux_cotisations) ?? 21.2;
-    const mois = FI.parMois(etat.factures, taux, etat.missions), annees = FI.parAnnee(mois);
+    const mois = FI.parMois(etat.factures.filter(f => !f.platform || plateformeVisible(f.platform)), taux, etat.missions.filter(m => plateformeVisible(m.platform))), annees = FI.parAnnee(mois);
     if (!etat.facturesServeur) { $('ecran').innerHTML = '<div class="vide">Factures indisponibles : le serveur n’a pas encore été mis à jour. Dans Supabase → SQL Editor, exécute le fichier <b>supabase/maj_V96.sql</b>, puis ouvre « Mes factures » sur Hiflow (ordinateur).</div>'; return; }
     const nomMois = k => { if (k === 'inconnu') return 'Date inconnue'; const d = new Date(k + '-15T12:00:00Z'); const t = d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }); return t.charAt(0).toUpperCase() + t.slice(1); };
     const jour = iso => iso ? new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Paris' }) : '?';
@@ -905,11 +906,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const d = Date.parse(m.delivery_end || m.delivery_start || m.pickup_start || (m.pickup_text ? String(m.pickup_text).replace(' ', 'T') : '') || ''); return !(Number.isFinite(d) && d < Date.now()); };   // V123 : plus aucune marge — une mission dont l'heure est dépassée disparaît toute seule   // V122 : une mission DriiveMe dont la période est finie (ex. « ven. 09/10 00:00-23:59 » vue le 10/10) n'est plus disponible
   // V278 : filtre « Devis / acceptées » : missions disponibles avec devis envoyé + missions acceptées à venir
   const listeDevis = (mode) => deLEdition(etat.missions).filter(m => { if (!m) return false; if (m.kind === 'disponible') return mode !== 'acceptees' && estSuiviDisponible(m) && !!(m.fees && m.fees.devis_numero); if (m.kind === 'acceptee') { if (mode === 'devis') return false; if (m.status === 'annulee' || m.status === 'terminee') return false; const d = Date.parse(m.delivery_end || m.delivery_start || m.pickup_start || ''); return !(Number.isFinite(d) && d < Date.now()); } return false; });
-  const deliveryCarSource = () => (etat.sources || []).find(s => s.platform === 'DeliveryCar');
+  const deliveryCarSource = () => (etat.sources || []).find(s => plateformeVisible(s.platform) && s.platform === 'DeliveryCar');
   function vueMissions() {
     const dispo = etat.missions.filter(estDisponible);
     const source = deliveryCarSource(), revues = dispo.filter(m => !FI.deliveryCarNonRevue(m, source));
-    const puces = (EDITION.plateformes.length > 1 ? ['toutes'].concat(EDITION.plateformes) : []).map(p => `<button class="puce${etat.filtre === p ? ' actif' : ''}" data-filtre="${p}">${p === 'toutes' ? 'Toutes' : esc(PLATS[p])} ${p === 'toutes' ? revues.length : revues.filter(m => m.platform === p).length}</button>`).join('');
+    const puces = (plateformesVisibles().length > 1 ? ['toutes'].concat(plateformesVisibles()) : []).map(p => `<button class="puce${etat.filtre === p ? ' actif' : ''}" data-filtre="${p}">${p === 'toutes' ? 'Toutes' : esc(PLATS[p])} ${p === 'toutes' ? revues.length : revues.filter(m => m.platform === p).length}</button>`).join('');
     const aVille = etat.zones.some(z => z.type === 'ville');
     const rapAct = (etat.recherche ? 1 : 0) + (etat.tri && etat.tri !== 'recent' ? 1 : 0) + (['acceptees', 'devis'].includes(etat.filtre) ? 1 : 0) + ((etat.plus || {}).dateDeb ? 1 : 0) + ((etat.plus || {}).dateFin ? 1 : 0) + (etat.cote && etat.cote !== 'tous' ? 1 : 0) + (etat.rayon > 0 ? 1 : 0) + (etat.posMax > 0 ? 1 : 0);
     $('ecran').innerHTML = `<div class="puces" role="group" aria-label="Plateformes">${puces}</div>
@@ -1493,7 +1494,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // V90 : alerte → sa mission (fiche avec « Faire le devis »).
   const missionDeAlerte = a => a && a.external_id ? etat.missions.find(m => m.platform === a.platform && String(m.external_id) === String(a.external_id) && (a.type === 'mission_acceptee' || a.type === 'mission_modifiee' || a.type === 'mission_annulee' ? m.kind === 'acceptee' : m.kind !== 'acceptee')) || null : null;
   function vueAlertes() {
-    const l = etat.alertes;
+    const l = seulesNouvelles(etat.alertes);
     $('ecran').innerHTML = (l.some(a => !a.lue) ? '<button id="toutLu" class="second" style="width:100%">Tout marquer comme lu</button>' : '') +
       (l.length ? l.map(a => `<div class="carte alerte${clsPlat(a.platform)}${a.lue ? '' : ' nonlue'}${missionDeAlerte(a) ? ' cliquable' : ''}" data-alerte="${esc(a.id)}"><span>${({ hausse_prix: '📈', mission_acceptee: '✅', mission_modifiee: '✏️', mission_annulee: '❌' })[a.type] || '🆕'}</span><div><div class="msg">${a.lue ? '' : '<span class="etiq nv pNouveau">NOUVEAU</span> '}${esc(a.message)}</div><div class="doux">${esc(fmtDate(a.created_at))}${a.lue ? ' · ✓ déjà lue' : ''}</div></div></div>`).join('')
         : '<div class="vide">Aucune alerte. Tu seras prévenu des nouvelles missions.</div>');
@@ -1501,7 +1502,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const lireAlerte = (el, a) => {
       if (!a || a.lue) return; a.lue = true; el.classList.remove('nonlue'); const e = el.querySelector('.pNouveau'); if (e) e.remove();
       const d = el.querySelector('.doux'); if (d && !/déjà lue/.test(d.textContent)) d.textContent += ' · ✓ déjà lue';
-      const nb = etat.alertes.filter(x => !x.lue).length, bd = $('badge'); if (bd) { bd.hidden = !nb; bd.textContent = nb > 99 ? '99+' : nb; }
+      const nb = seulesNouvelles(etat.alertes).filter(x => !x.lue).length, bd = $('badge'); if (bd) { bd.hidden = !nb; bd.textContent = nb > 99 ? '99+' : nb; }
       if (!nb) { const t = $('toutLu'); if (t) t.remove(); }
       try { const r = api.marquerLue && api.marquerLue(a.id); if (r && r.catch) r.catch(() => { a.lue = false; }); } catch (_) {}
     };
