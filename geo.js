@@ -446,7 +446,7 @@
     const cp = String(p.postal_code || (/\b(\d{5})\b/.exec(a) || [])[1] || '').trim();
     return { a, v, cp, d };
   };
-  const cleAdresse = (m, cote) => { const x = adresseDe(m, cote); return x.v ? ['geo-v5', paysMission(m,cote) || '', x.a, x.cp || x.d, x.v].map(y => String(y).toLowerCase()).join('|') : ''; };
+  const cleAdresse = (m, cote) => { const x = adresseDe(m, cote); return x.v ? ['geo-v6', paysMission(m,cote) || '', x.a, x.cp || x.d, x.v].map(y => String(y).toLowerCase()).join('|') : ''; };
   async function chercherPoint(m, cote, fetchFn) {
     if (paysMissionIncertain(m,cote)) {
       try { await chargerPaysEuropeMission(m,cote,fetchFn); } catch (_) {}
@@ -497,7 +497,7 @@
           if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
           const precision = t === 'housenumber' ? 'adresse' : t === 'street' || t === 'locality' ? 'rue' : 'ville';
           const point = { lat, lng, precision };
-          if (precision === 'adresse' && !communeCompatible(f.properties)) continue;
+          if (precision !== 'ville' && !communeCompatible(f.properties)) continue;
           if (numero && precision === 'adresse' && !numeroOK(f.properties)) continue;
           if (numero && precision !== 'adresse') continue;
           if (numero && f.properties.street) {
@@ -536,6 +536,24 @@
         }
       }
       if (numero) return { cle, trouve: false };
+      // A street without house number must also be searched without an inconsistent postcode.
+      if (x.a && x.cp && (!meilleur || meilleur.precision === 'ville')) {
+        const rue = voie.split(/\b\d{5}\b|,/)[0].trim();
+        if (/^(?:route|rue|avenue|chemin|boulevard|bd|impasse|allée|allee|place|quai|faubourg)\b/i.test(rue)) {
+          const normaliseVoie = v => norm(v).replace(/\b(?:d|de|du|des|la|le|les|l)\b/g,' ').replace(/\s+/g,' ').trim();
+          const response = await fetchFn('https://data.geopf.fr/geocodage/search?limit=5&type=street&q=' + encodeURIComponent([rue,x.v].join(' ')));
+          if (response?.ok) {
+            const j = await response.json();
+            for (const f of (j.features || [])) {
+              const p = f.properties || {};
+              if (p.type !== 'street' || !(p.score >= 0.5) || ![p.city,p.municipality,p.oldcity].some(v=>v&&norm(v)===norm(x.v))) continue;
+              if (normaliseVoie(p.name || p.street || '') !== normaliseVoie(rue)) continue;
+              const [lng,lat] = f.geometry?.coordinates || [];
+              if (Number.isFinite(lat) && Number.isFinite(lng)) return {cle,trouve:true,point:{lat,lng,precision:'rue'}};
+            }
+          }
+        }
+      }
       if (meilleur) return { cle, trouve: true, point: meilleur };
       if (codeDepartement(x.d)) return { cle, trouve: false };   // département français connu : pas de recherche à l'étranger
     }
