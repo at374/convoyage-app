@@ -43,8 +43,16 @@
     const p=m?.[side]||{},pre=side==='origin'?'from':'to';
     const street=norm(p.street||p.address||m?.[side+'_address']),city=norm(p.city||m?.[pre+'_city']);
     const postal=norm(p.postal_code||p.postcode),country=countryCode(p.country_code||p.country);
-    if(!/^\d+\b/.test(street)||!city||!postal||!country)return null;
-    const matches=(ref?.etablissements||[]).filter(e=>countryCode(e.pays)===country&&norm(e.code_postal)===postal&&norm(e.ville)===city&&norm(e.rue)===street);
+    if(!street||!city||!postal||!country)return null;
+    const numbered=/^\d+\b/.test(street);
+    const identities=[p.site,p.company,p.name,p.establishment_name].map(norm).filter(Boolean);
+    const matches=(ref?.etablissements||[]).filter(e=>{
+      if(countryCode(e.pays)!==country||norm(e.code_postal)!==postal||norm(e.ville)!==city||norm(e.rue)!==street)return false;
+      if(numbered)return true;
+      // Un parc sans numéro doit avoir une identité de site explicite.
+      // Le seul nom de rue ou de groupe commercial ne suffit pas.
+      return !!e.site&&identities.some(x=>x===norm(e.site)||x===norm(e.nom));
+    });
     return matches.length===1?matches[0]:null;
   }
   function indicatif(m,side,day,ref){
