@@ -103,6 +103,9 @@ if (Array.isArray(v.suites)) { const L = v.suites.slice(0, 8).map(s => ({ id: st
     if (!r || !q || !Number.isSafeInteger(Number(q.id_quotation)) || Number(q.id_quotation)<=0 || REFUS.test(q.statut || '')) return r;
     const f = q.prestation == null ? { ...(r.fees || {}) } : {};
     for (const [k, v] of Object.entries(q.frais || {})) if (Number(v) > 0) f[k] = Number(v);
+    if (Array.isArray(q.competences) && q.competences.some(x => /^(Plaque W|Plaque W garage obligatoire)$/i.test(x))) {
+      r.vehicle = {...(r.vehicle || {}), competences:[...new Set([...(r.vehicle?.competences || []).filter(x=>x !== 'Plaque W non obligatoire'), 'Plaque W'])]};
+    }
     if (q.prestation != null) r.fee = q.prestation;
     r.fees = { ...f, devis_numero: Number(q.id_quotation), ...(q.total != null ? { devis_total: q.total } : {}), devis_accepte: q.statut === 'accepted' ? 1 : 0 };
     return r;
