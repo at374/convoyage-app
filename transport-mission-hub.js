@@ -2754,6 +2754,66 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
  // Un trajet qui part avant la fin de la mission précédente (souvent à cause de la marche d'accès) est impossible,
  // pas « non confirmé » : il n'est plus affiché, seul son nombre est indiqué (178 cartes inutiles sur 1 013 au
  // diagnostic réel du 14/11/2026).
+ async function searchExtra(label,direction,boundary){
+  const s=state[label];if(disposed||!s||s.extraSearching||!Number.isFinite(boundary))return;
+  const task=s.task,early=ms(task.earliestDeparture),late=ms(task.latestArrival);
+  const pivot=boundary+(direction==='before'?-60000:60000);
+  if(direction==='before'&&Number.isFinite(early)&&pivot<=early||direction==='after'&&Number.isFinite(late)&&pivot>=late-marginFor(task)*60000)return;
+  const variant={...task,windowKind:undefined,windowStartMs:undefined,windowEndMs:undefined,
+   ...(direction==='before'?{latestArrival:new Date(pivot).toISOString()}:{earliestDeparture:new Date(Math.max(pivot,Number.isFinite(early)?early:pivot)).toISOString(),latestArrival:undefined})};
+  if(!queryWindow(variant))return;
+  s.extraSearching=true;s.pending++;s.total=(s.total||0)+1;
+  const deadline=Date.now()+25000;(s.deadlines||=[]).push(deadline);
+  emitNow(label);
+  const request=new AbortController();requests.add(request);
+  try{
+   await Promise.all(Object.values(providers).map(async p=>{
+    try{
+     if(!p.enabled(variant))return;
+     const rows=await until(Promise.resolve().then(()=>p.run(variant,request.signal)),deadline,[]);
+     if(disposed||!Array.isArray(rows))return;
+     const candidates=rows.filter(j=>{
+      const dep=ms(j.legs?.[0]?.departure);
+      return Number.isFinite(dep)&&(direction==='before'?dep<boundary:dep>boundary);
+     });
+     await add(label,p.name,candidates,Date.now()+enrichmentMs);
+     if(disposed)return;
+     const extra=s.items.filter(j=>!j.computing&&missingWalkLabels(j,s.task).length&&candidates.some(x=>signature(x)===signature(j)))
+      .sort((a,b)=>Math.abs(ms(a.departure)-boundary)-Math.abs(ms(b.departure)-boundary))[0];
+     if(extra)await recalculateExtra(label,extra);
+    }catch(_){}
+   }));
+  }finally{
+   request.abort();requests.delete(request);
+   if(!disposed){s.extraSearching=false;s.pending--;s.deadlines=s.deadlines.filter(t=>t!==deadline);emitNow(label);}
+  }
+ }
+ async function recalculateExtra(label,journey){
+  const s=state[label];if(disposed||!s||!router)return;
+  const key=signature(journey);
+  const old=s.items.includes(journey)?journey:s.bySignature.get(key);
+  if(!old||old.computing||!missingWalkLabels(old,s.task).length)return;
+  const i=s.items.indexOf(old);if(i<0)return;
+  const pending={...old,computing:true,feasible:false,scheduled:false};
+  s.items[i]=pending;
+  for(const [k,value] of s.bySignature)if(value===old)s.bySignature.set(k,pending);
+  const deadline=Date.now()+25000;
+  s.pending++;s.total++;(s.deadlines||=[]).push(deadline);
+  emitNow(label);
+  let updated=old;
+  try{
+   const bounded={route:(a,b)=>disposed||Date.now()>=deadline?Promise.resolve(null):until(router.route(a,b),deadline,null)};
+   const result=await retryMissingWalks(old,s.task,bounded,fareFor);
+   if(result&&missingWalkLabels(result,s.task).length<missingWalkLabels(old,s.task).length)updated=result;
+  }catch(_){}
+  finally{
+   if(!disposed){
+    const index=s.items.indexOf(pending);if(index>=0)s.items[index]=updated;
+    for(const [k,value] of s.bySignature)if(value===pending)s.bySignature.set(k,updated);
+    s.pending--;s.deadlines=s.deadlines.filter(t=>t!==deadline);emitNow(label);
+   }
+  }
+ }
  function view(label,includeFinalAlternatives=false){const s=state[label];
   const percent=s.total?Math.min(100,Math.round((s.total-s.pending)/s.total*100)):(s.pending===0?100:0);
   const remainingMs=s.pending&&Array.isArray(s.deadlines)&&s.deadlines.length?Math.max(0,Math.max(...s.deadlines)-Date.now()):0;
@@ -2794,7 +2854,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    return (j.source||j.sources?.[0]||'?')+' : véhicule '+(vehicleLeg?.departure?new Date(vehicleLeg.departure).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—')+
     ' → départ retenu (après marche) '+(j.departure?new Date(j.departure).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—');
   });
-  return {task:s.task,...ranked,alternatives,hiddenPool,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:tooEarly.filter(j=>j.reasons.includes('trajet hors plage de jour ou date de mission')).length},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
+  return {task:s.task,...ranked,alternatives,hiddenPool,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary)=>searchExtra(label,direction,boundary),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:tooEarly.filter(j=>j.reasons.includes('trajet hors plage de jour ou date de mission')).length},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
   // 20/11/2026 (demande Laurent) : pouvoir suggérer la trottinette électrique quand des trajets sont écartés
   // uniquement pour une marche trop longue — seulement si l'option n'est pas déjà activée dans les Réglages.
   scooterEnabled:!!(scooter&&scooter.enabled),
@@ -5200,7 +5260,7 @@ function viewFingerprint(v){
  const schedules=j=>JSON.stringify((j.legs||[]).filter(leg=>!isFoot(leg)).map(({gtfsRaw:r})=>
   r?[r.networkUrls,r.routeId,r.from,r.to,r.serviceDate]:null));
  const one=j=>j?[signature(j)||'',ms(j.departure),ms(j.arrival),j.computing?1:0,j.feasible?1:0,j.scheduled?1:0,(j.reasons||[]).length,(j.missing||[]).length,j.price&&j.price.status,(j.sources||[]).length,j.walkMeters,schedules(j),j.legs?.map(l=>directionForLeg(l,v.task)).join('|'),walkStatusLabel(j,missingWalkLabels(j,v.task))].join(','):'';
- return [v.cpCachedPreview?1:0,v.cpPartialPreview?1:0,v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,
+ return [v.extraSearching?1:0,v.cpCachedPreview?1:0,v.cpPartialPreview?1:0,v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,(v.hiddenPool||[]).map(one).join(';'),
   JSON.stringify(v.frequencyWindows||[]),
   (v.flexCandidates||[]).map(c=>JSON.stringify([c.network,c.tripId,c.pickupWindow,c.pickupRule])).join('|'),Object.entries(v.errors||{}).map(([k,e])=>k+e).join('|'),Object.entries(v.received||{}).join('|'),ordreInverse?'desc':'asc'].join('#');
 }
@@ -5346,17 +5406,25 @@ function render(host,v){
  // qu'un trajet normalement retenu.
  const relaxedLabel=['Hors critères habituels (marche ou marge) — à vérifier'];
  const beforeExtras=extraJourneysAtEdge(v,next,coreKeysBase,'before',boundaryBefore,moreState.before).map(({journey,relaxed})=>({journey,labels:relaxed?relaxedLabel:null}));
- if(beforeExtras.length<moreState.before)moreState.before=beforeExtras.length;
+ if(!v.extraSearching&&beforeExtras.length<moreState.before)moreState.before=beforeExtras.length;
  const afterExcludeKeys=[...coreKeysBase,...beforeExtras.map(it=>boardingKey(it.journey))];
  const afterExtras=extraJourneysAtEdge(v,next,afterExcludeKeys,'after',boundaryAfter,moreState.after).map(({journey,relaxed})=>({journey,labels:relaxed?relaxedLabel:null}));
- if(afterExtras.length<moreState.after)moreState.after=afterExtras.length;
+ if(!v.extraSearching&&afterExtras.length<moreState.after)moreState.after=afterExtras.length;
  const hasMoreBefore=coreTimeline.length>0&&extraJourneysAtEdge(v,next,coreKeysBase,'before',boundaryBefore,moreState.before+1).length>moreState.before;
  const hasMoreAfter=coreTimeline.length>0&&extraJourneysAtEdge(v,next,afterExcludeKeys,'after',boundaryAfter,moreState.after+1).length>moreState.after;
  const moreBtn=(dir,enabled)=>{
   const word=dir==='before'?'avant':'après';
-  const btn=el(doc,'button','cp-hub-ordre cp-hub-more',enabled?'Rechercher un autre trajet '+word:'Pas de trajet trouvé '+word);
+  const canSearch=!!v.searchExtra&&!v.cpCachedPreview&&!v.extraSearching;
+  const btn=el(doc,'button','cp-hub-ordre cp-hub-more',v.extraSearching?'Recherche en cours…':enabled||canSearch?'Rechercher un autre trajet '+word:'Pas de trajet trouvé '+word);
   btn.type='button';
-  if(enabled)btn.onclick=()=>{moreState[dir]++;host.__cpFp=null;render(host,v);};
+  if(v.extraSearching)btn.disabled=true;
+  else if(enabled)btn.onclick=()=>{
+   const before=dir==='before',index=moreState[dir];
+   const extra=extraJourneysAtEdge(v,next,before?coreKeysBase:afterExcludeKeys,dir,before?boundaryBefore:boundaryAfter,index+1)[index];
+   moreState[dir]++;host.__cpFp=null;render(host,v);
+   if(extra&&missingWalkLabels(extra.journey,v.task).length)v.recalculateExtra?.(extra.journey);
+  };
+  else if(canSearch)btn.onclick=()=>{const boundary=dir==='before'?ms(beforeExtras.at(-1)?.journey.departure??coreTimeline[0]?.journey.departure):ms(afterExtras.at(-1)?.journey.departure??coreTimeline.at(-1)?.journey.departure);moreState[dir]++;v.searchExtra(dir,boundary);};
   else btn.disabled=true;
   return btn;
  };

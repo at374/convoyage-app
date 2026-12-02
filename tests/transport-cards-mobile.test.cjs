@@ -12,7 +12,7 @@ const hub=fs.readFileSync(path.join(root,'transport-mission-hub.js'),'utf8');
 test('fiche mission : moteur automatique raccordé et sans formulaire de recherche manuel',()=>{
  assert.match(html,/transport-mission-hub\.js\?v=/);
  assert.match(app,/window\.CPTransportHub/);
- assert.match(app,/view=\{\.\.\.view,flexCandidates:flexFor\(label\)\}/);
+ assert.match(app,/view=\{\.\.\.view,flexCandidates:flexFor\(label\),frequencyWindows:frequencyFor\(label\)\}/);
  assert.match(app,/startTransportHub\(\)/);
 });
 test('cartes Android : styles chargés avec cache invalidé et prix mis en évidence',()=>{
@@ -277,3 +277,10 @@ test('une recherche abandonnée (aucun résultat reçu, trop ancienne) n’est p
  assert.equal(context.attachedSearches.size,0);
  assert.equal(context.transportHub,null);
 });
+
+ test('avant/après : le clic déclenche le recalcul ciblé des marches hors quota initial',()=>{
+ assert.match(hub,/if\(extra&&missingWalkLabels\(extra\.journey,v\.task\)\.length\)v\.recalculateExtra\?\.\(extra\.journey\)/);
+ assert.match(hub,/recalculateExtra:journey=>recalculateExtra\(label,journey\)/);
+ assert.match(hub,/const result=await retryMissingWalks\(old,s\.task,bounded,fareFor\)/);
+ assert.match(hub,/const pending=\{\.\.\.old,computing:true,feasible:false,scheduled:false\}/);
+ });
