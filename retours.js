@@ -106,7 +106,8 @@
       // Une fenêtre de livraison ne mesure pas la durée de conduite.
       // Présélection seulement : distance / vitesse + remise, avant routage sans péage.
       const distance=n(c.distance_km)??G.routeKm(o,d);
-      const conduite=Number.isFinite(distance)&&distance>0?distance/C.VITESSE_CONDUITE+0.5:null;
+      const conduiteVerifiee=n(options.dureesAvant?.[cle(c)]);
+      const conduite=conduiteVerifiee??(Number.isFinite(distance)&&distance>0?distance/C.VITESSE_CONDUITE+0.5:null);
       if(conduite==null)continue;
       const finReelle=Math.max(a+conduite*H,Number.isFinite(livraisonMin)?livraisonMin:0);
       if(Number.isFinite(livraisonMax)&&finReelle>livraisonMax)continue;
@@ -117,7 +118,7 @@
       if(arrivee>limite||jourParis(arrivee)!==jourParis(debutCible??limite))continue;
       if(agenda.some(x=>a<x.b&&Math.max(arrivee,debutCible??arrivee)>x.a))continue;
       const pickupPropose=Math.max(arrivee,debutCible??arrivee);
-      res.push({mission:c,liaison,arrivee,finMission:finReelle,pickupPropose,pickupLimite:limite,dureeCibleConfirmee:dureeVerifiee!=null,estimations:['transport de jonction non confirmé','durée de convoyage à vérifier'],statut:'estime'});
+      res.push({mission:c,liaison,arrivee,finMission:finReelle,pickupPropose,pickupLimite:limite,dureeCibleConfirmee:dureeVerifiee!=null,dureeAvantConfirmee:conduiteVerifiee!=null,estimations:['transport de jonction non confirmé','durée de convoyage à vérifier'],statut:'estime'});
     }
     return res.sort((a,b)=>a.liaison.cout-b.liaison.cout||b.arrivee-a.arrivee);
   }
