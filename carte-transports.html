@@ -28,7 +28,7 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{text-align:left;
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
 <main>
-<header><h1>Carte des transports de Convoyage Ultra</h1><p class="sub">Dernière mise à jour : <b>02/12/2026 à 12:54</b> · ce qui est construit dans les fichiers horaires de l'application</p></header>
+<header><h1>Carte des transports de Convoyage Ultra</h1><p class="sub">Dernière mise à jour : <b>02/12/2026 à 12:58</b> · ce qui est construit dans les fichiers horaires de l'application</p></header>
 <section class="row" id="kpi"></section>
 <section class="map">
 <div><button id="zoomR" type="button" hidden style="margin:0 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit">🔍 Tout voir (revenir à la France entière)</button><svg id="svg" viewBox="0 0 780 710" role="img" aria-label="Carte de France des réseaux de transport couverts"></svg>
@@ -37,6 +37,11 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{text-align:left;
 <div style="display:grid;gap:10px;align-content:start"><div id="info">Touchez un point pour voir le réseau.</div><div id="list"></div></div>
 </section>
 <section><h2>Mises à jour automatiques</h2><table id="wf"></table></section>
+<section aria-labelledby="titre-tarifs-mobigo">
+<h2 id="titre-tarifs-mobigo">Tarification Mobigo — Bourgogne-Franche-Comté</h2>
+<p>Règles tarifaires intégrées au code pour les cars Mobigo de la Nièvre (58), de l’Yonne (89), de la Haute-Saône (70), de la Côte-d’Or (21), du Doubs (25), du Jura (39) et de la Saône-et-Loire (71) : 2 € par trajet simple sur les lignes couvertes. Sans correspondance gratuite ; exceptions locales et lignes non couvertes à vérifier. Les TER sont exclus. Validité retenue jusqu’au 31 décembre 2026 ; tarifs 2027 à confirmer.</p>
+<p class="sub"><a href="https://www.viamobigo.fr/">Source officielle Mobigo</a> · Code intégré et testé ; déploiement à confirmer.</p>
+</section>
 <section id="reseaux-a-raccorder" aria-labelledby="titre-restants">
 <h2 id="titre-restants">Réseaux à raccorder</h2>
 <p class="sub">Écarts vérifiés au 30 novembre 2026. Cette liste sera complétée au fil de l’inventaire national.</p>
