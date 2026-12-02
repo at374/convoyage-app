@@ -325,15 +325,18 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     const actifs = Object.values(devisBucket).filter(q => /^(pending|sent|submitted|waiting|en attente)$/i.test(q.statut) && /^\d{6,9}$/.test(String(q.id_journey)) && !(q.competences || []).some(x => /^(Plaque W|Plaque W garage obligatoire)$/i.test(x)));
     const candidats = [...new Set([...actifs.map(q => String(q.id_journey)), ...Object.values(missionsBucket).filter(m => /^\d{6,9}$/.test(String(m.external_id)) && !(m.vehicle?.competences || []).some(x => /^(Plaque W|Plaque W garage obligatoire)$/i.test(x))).map(m => String(m.external_id))])];
     // Rotation déterministe : ne pas relire systématiquement les cinq mêmes fiches.
+    candidats.sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
     const debut = candidats.length ? Math.floor(Date.now()/600000)*5 % candidats.length : 0;
     const ids = candidats.slice(debut).concat(candidats.slice(0,debut)).slice(0,5);
     const limite = Date.now() + 30000;
     let confirms = 0;
     for (const id of ids) {
-      if (Date.now() >= limite) break;
+      const restant = limite - Date.now();
+      if (restant <= 0) break;
       try {
-        await page.goto(BASE_URL + '/transfer/' + id + '/quotation', {waitUntil:'domcontentloaded', timeout:Math.min(6000,limite-Date.now())});
-        if (!page.url().includes('/transfer/'+id+'/quotation')) continue;
+        await page.goto(BASE_URL + '/transfer/' + id + '/quotation', {waitUntil:'domcontentloaded', timeout:Math.min(6000,restant)});
+        const destination = new URL(page.url());
+        if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') continue;
         const option = page.getByText(/^Option w-garage$/i, {exact:true}).first();
         await option.waitFor({state:'visible', timeout:Math.max(1,Math.min(1500,limite-Date.now()))});
         for (const q of actifs.filter(q => String(q.id_journey) === id)) q.competences = ['Plaque W'];
