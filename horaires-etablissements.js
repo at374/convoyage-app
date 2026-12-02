@@ -124,7 +124,23 @@
     }
     return out;
   }
-  const api={key,validate,enrich,reference,indicatif,recherches,enrichCatalogue,heureLocale};
+  // Exécuteur indépendant du fournisseur. Seules les adresses professionnelles
+  // explicitement identifiées sont transmises à un service externe.
+  async function collecter(missions,cache,fournisseur,{now=Date.now(),max=20,autoriserAdresse=()=>false}={}){
+    if(typeof fournisseur!=='function')throw new TypeError('Fournisseur de recherche requis');
+    const file=recherches(missions,cache,now);
+    const resultats=[];
+    const limite=Math.max(0,Math.min(100,Number.isFinite(max)?Math.floor(max):20));
+    for(const item of file.filter(autoriserAdresse).slice(0,limite)){
+      try{
+        const reponse=await fournisseur({adresse:item.address,requete:item.query,besoins:item.besoins});
+        // Un résultat Internet est une piste documentaire, jamais une confirmation.
+        resultats.push({key:item.key,besoins:item.besoins,statut:'a_verifier',sources:Array.isArray(reponse?.sources)?reponse.sources.filter(x=>typeof x?.url==='string'&&/^https:\/\//i.test(x.url)).slice(0,10).map(x=>({url:x.url,titre:String(x.titre||'').slice(0,200),extrait:String(x.extrait||'').slice(0,2000)})):[]});
+      }catch(_){resultats.push({key:item.key,besoins:item.besoins,statut:'recherche_indisponible',sources:[]});}
+    }
+    return {resultats,restants:Math.max(0,file.length-resultats.length)};
+  }
+  const api={key,validate,enrich,reference,indicatif,recherches,enrichCatalogue,heureLocale,collecter};
   root.CPHorairesEtablissements=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
