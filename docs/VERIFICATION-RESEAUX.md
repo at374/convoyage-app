@@ -2,7 +2,7 @@
 
 Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1255 / 1305 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
+**1307 / 1337 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -51,7 +51,7 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | valmobus-valmorel | valmobus-valmorel.zip |  | ÉCHEC | fichier absent |
 | skibus-belleville (semaine) | skibus-belleville.zip | 146 | OK | 2026-12-03 19:50:00 retrouvée (936 départs proposés) |
 | skibus-belleville (dimanche) | skibus-belleville.zip | 146 | OK | 2026-12-06 17:30:00 retrouvée (10 départs proposés) |
-| colette-saisies | colette-saisies.zip | 2 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
+| colette-saisies | colette-saisies.zip | 2 | ÉCHEC | aucune course dans l’emprise sur 60 jours |
 | meribus-tarentaise (samedi) | meribus-tarentaise.zip | 687 | OK | 2026-12-05 07:15:00 retrouvée (28 départs proposés) |
 | meribus-tarentaise (dimanche) | meribus-tarentaise.zip | 687 | OK | 2026-12-06 07:15:00 retrouvée (28 départs proposés) |
 | meribus-tarentaise (semaine) | meribus-tarentaise.zip | 687 | OK | 2026-12-07 07:15:00 retrouvée (28 départs proposés) |
@@ -61,9 +61,7 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | courchevel-cable (semaine) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-04 07:30:00 non retrouvée (0 départs proposés) |
 | courchevel-cable (samedi) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-05 07:30:00 non retrouvée (0 départs proposés) |
 | courchevel-cable (dimanche) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-06 07:30:00 non retrouvée (0 départs proposés) |
-| navettes-tignes (semaine) | navettes-tignes.zip | 296 | OK | 2026-12-03 08:30:00 retrouvée (8 départs proposés) |
-| navettes-tignes (samedi) | navettes-tignes.zip | 296 | OK | 2026-12-05 08:30:00 retrouvée (8 départs proposés) |
-| navettes-tignes (dimanche) | navettes-tignes.zip | 296 | OK | 2026-12-06 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (semaine) | navettes-tignes.zip | 194 | OK | 2026-12-03 08:30:00 retrouvée (8 départs proposés) |
 | tignes_2100_hiver | tignes-2100-hiver.zip | 57 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | tignes_1800_hiver | tignes-1800-hiver.zip | 175 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | tignes_1550_hiver | tignes-1550-hiver.zip | 27 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
@@ -237,12 +235,10 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | ge_sitac (samedi) | ge-sitac.zip | 2637 | OK | 2026-12-05 07:35:00 retrouvée (4 départs proposés) |
 | ge_isibus (semaine) | ge-isibus.zip | 105 | OK | 2026-12-03 06:09:00 retrouvée (26 départs proposés) |
 | ge_isibus (samedi) | ge-isibus.zip | 105 | OK | 2026-12-05 06:09:00 retrouvée (26 départs proposés) |
-| ge_grand_reims_mobilites (semaine) | ge-grand-reims-mobilites.zip | 17832 | OK | 2026-12-03 17:26:00 retrouvée (428 départs proposés) |
-| ge_grand_reims_mobilites (samedi) | ge-grand-reims-mobilites.zip | 17832 | OK | 2026-12-05 15:44:00 retrouvée (5 départs proposés) |
-| ge_grand_reims_mobilites (dimanche) | ge-grand-reims-mobilites.zip | 17832 | OK | 2026-12-06 08:18:00 retrouvée (120 départs proposés) |
+| ge_grand_reims_mobilites (semaine) | ge-grand-reims-mobilites.zip | 18581 | OK | 2026-12-03 19:14:00 retrouvée (14 départs proposés) |
 | ge_mouveo (semaine) | ge-mouveo.zip | 1016 | OK | 2026-12-03 06:13:00 retrouvée (252 départs proposés) |
 | ge_mouveo (samedi) | ge-mouveo.zip | 1016 | OK | 2026-12-05 11:20:00 retrouvée (222 départs proposés) |
-| ge_ticea (semaine) | ge-ticea.zip | 198 | OK | 2026-12-03 07:20:00 retrouvée (3 départs proposés) |
+| ge_ticea (semaine) | ge-ticea.zip | 198 | OK | 2026-12-03 07:10:00 retrouvée (2 départs proposés) |
 | ge_ticea (samedi) | ge-ticea.zip | 198 | OK | 2026-12-05 06:40:00 retrouvée (5 départs proposés) |
 | ge_trace (semaine) | ge-trace.zip | 1762 | OK | 2026-12-03 07:00:00 retrouvée (28 départs proposés) |
 | ge_trace (samedi) | ge-trace.zip | 1762 | OK | 2026-12-05 10:55:00 retrouvée (81 départs proposés) |
@@ -260,9 +256,9 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | ge_le_met (dimanche) | ge-le-met.zip | 29412 | OK | 2026-12-06 09:50:00 retrouvée (16 départs proposés) |
 | ge_transavold (semaine) | ge-transavold.zip | 765 | OK | 2026-12-03 13:35:00 retrouvée (6 départs proposés) |
 | ge_transavold (samedi) | ge-transavold.zip | 765 | OK | 2026-12-05 13:35:00 retrouvée (6 départs proposés) |
-| ge_solea (semaine) | ge-solea.zip | 15641 | OK | 2026-12-03 17:20:00 retrouvée (56 départs proposés) |
-| ge_solea (samedi) | ge-solea.zip | 15641 | OK | 2026-12-05 07:00:00 retrouvée (3 départs proposés) |
-| ge_solea (dimanche) | ge-solea.zip | 15641 | OK | 2026-12-06 09:30:00 retrouvée (7 départs proposés) |
+| ge_solea (semaine) | ge-solea.zip | 13660 | OK | 2026-12-03 06:48:00 retrouvée (125 départs proposés) |
+| ge_solea (samedi) | ge-solea.zip | 13660 | OK | 2026-12-05 16:42:00 retrouvée (123 départs proposés) |
+| ge_solea (dimanche) | ge-solea.zip | 13660 | OK | 2026-12-06 19:21:00 retrouvée (69 départs proposés) |
 | ge_distribus (semaine) | ge-distribus.zip | 1615 | OK | 2026-12-03 06:56:00 retrouvée (2 départs proposés) |
 | ge_distribus (samedi) | ge-distribus.zip | 1615 | OK | 2026-12-05 16:32:00 retrouvée (122 départs proposés) |
 | ge_distribus (dimanche) | ge-distribus.zip | 1615 | OK | 2026-12-06 16:55:00 retrouvée (90 départs proposés) |
@@ -561,31 +557,64 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | plagne_montalbert | plagne-montalbert.zip | 57 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | sainte_foy_villaroger | sainte-foy-villaroger.zip | 36 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | sainte_foy_village | sainte-foy-village.zip | 21 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s35 | savoie-s35.zip | 9 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s70 | savoie-s70.zip | 19 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s81 | savoie-s81.zip | 10 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s30 | savoie-s30.zip | 31 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s31 | savoie-s31.zip | 21 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s33 | savoie-s33.zip | 19 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s32 | savoie-s32.zip | 27 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s34 | savoie-s34.zip | 17 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s40 | savoie-s40.zip | 45 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s41 | savoie-s41.zip | 20 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
+| savoie_s35 (samedi) | savoie-s35.zip | 9 | OK | 2026-12-19 08:15:00 retrouvée (4 départs proposés) |
+| savoie_s35 (dimanche) | savoie-s35.zip | 9 | OK | 2026-12-20 08:00:00 retrouvée (2 départs proposés) |
+| savoie_s35 (semaine) | savoie-s35.zip | 9 | OK | 2026-12-21 08:00:00 retrouvée (2 départs proposés) |
+| savoie_s70 (samedi) | savoie-s70.zip | 19 | OK | 2026-12-12 12:30:00 retrouvée (3 départs proposés) |
+| savoie_s70 (dimanche) | savoie-s70.zip | 19 | OK | 2026-12-13 16:20:00 retrouvée (2 départs proposés) |
+| savoie_s81 (samedi) | savoie-s81.zip | 10 | OK | 2026-12-12 08:00:00 retrouvée (3 départs proposés) |
+| savoie_s81 (dimanche) | savoie-s81.zip | 10 | OK | 2026-12-13 13:05:00 retrouvée (2 départs proposés) |
+| savoie_s30 (samedi) | savoie-s30.zip | 31 | OK | 2026-12-19 07:55:00 retrouvée (16 départs proposés) |
+| savoie_s30 (dimanche) | savoie-s30.zip | 31 | OK | 2026-12-20 07:55:00 retrouvée (8 départs proposés) |
+| savoie_s30 (semaine) | savoie-s30.zip | 31 | OK | 2026-12-21 07:55:00 retrouvée (12 départs proposés) |
+| savoie_s31 (samedi) | savoie-s31.zip | 21 | OK | 2026-12-19 08:15:00 retrouvée (16 départs proposés) |
+| savoie_s31 (dimanche) | savoie-s31.zip | 21 | OK | 2026-12-20 12:10:00 retrouvée (4 départs proposés) |
+| savoie_s31 (semaine) | savoie-s31.zip | 21 | OK | 2026-12-21 12:40:00 retrouvée (4 départs proposés) |
+| savoie_s33 (samedi) | savoie-s33.zip | 19 | OK | 2026-12-19 09:50:00 retrouvée (4 départs proposés) |
+| savoie_s33 (dimanche) | savoie-s33.zip | 19 | OK | 2026-12-20 11:30:00 retrouvée (2 départs proposés) |
+| savoie_s33 (semaine) | savoie-s33.zip | 19 | OK | 2026-12-21 14:00:00 retrouvée (2 départs proposés) |
+| savoie_s32 (samedi) | savoie-s32.zip | 27 | OK | 2026-12-19 08:00:00 retrouvée (7 départs proposés) |
+| savoie_s32 (dimanche) | savoie-s32.zip | 27 | OK | 2026-12-20 15:50:00 retrouvée (2 départs proposés) |
+| savoie_s32 (semaine) | savoie-s32.zip | 27 | OK | 2026-12-21 12:40:00 retrouvée (3 départs proposés) |
+| savoie_s34 (samedi) | savoie-s34.zip | 17 | OK | 2026-12-19 07:40:00 retrouvée (14 départs proposés) |
+| savoie_s34 (dimanche) | savoie-s34.zip | 17 | OK | 2026-12-20 09:50:00 retrouvée (10 départs proposés) |
+| savoie_s34 (semaine) | savoie-s34.zip | 17 | OK | 2026-12-21 07:45:00 retrouvée (4 départs proposés) |
+| savoie_s40 (samedi) | savoie-s40.zip | 45 | OK | 2026-12-12 07:50:00 retrouvée (7 départs proposés) |
+| savoie_s40 (semaine) | savoie-s40.zip | 45 | OK | 2026-12-14 07:10:00 retrouvée (5 départs proposés) |
+| savoie_s40 (dimanche) | savoie-s40.zip | 45 | OK | 2026-12-27 07:10:00 retrouvée (5 départs proposés) |
+| savoie_s41 (samedi) | savoie-s41.zip | 20 | OK | 2026-12-12 08:55:00 retrouvée (6 départs proposés) |
+| savoie_s41 (dimanche) | savoie-s41.zip | 20 | OK | 2026-12-27 11:45:00 retrouvée (3 départs proposés) |
 | savoie_s42 (samedi) | savoie-s42.zip | 14 | OK | 2026-12-05 07:50:00 retrouvée (7 départs proposés) |
 | savoie_s42 (dimanche) | savoie-s42.zip | 14 | OK | 2026-12-06 07:50:00 retrouvée (7 départs proposés) |
-| savoie_s50_s51 | savoie-s50-s51.zip | 56 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s53 | savoie-s53.zip | 48 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s52 | savoie-s52.zip | 30 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s66 | savoie-s66.zip | 39 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
+| savoie_s42 (semaine) | savoie-s42.zip | 14 | OK | 2026-12-21 07:50:00 retrouvée (7 départs proposés) |
+| savoie_s50_s51 (samedi) | savoie-s50-s51.zip | 56 | OK | 2026-12-19 11:05:00 retrouvée (5 départs proposés) |
+| savoie_s50_s51 (dimanche) | savoie-s50-s51.zip | 56 | OK | 2026-12-20 12:30:00 retrouvée (3 départs proposés) |
+| savoie_s50_s51 (semaine) | savoie-s50-s51.zip | 56 | OK | 2026-12-21 11:05:00 retrouvée (2 départs proposés) |
+| savoie_s53 (samedi) | savoie-s53.zip | 48 | OK | 2026-12-12 09:05:00 retrouvée (6 départs proposés) |
+| savoie_s53 (dimanche) | savoie-s53.zip | 48 | OK | 2026-12-13 12:30:00 retrouvée (3 départs proposés) |
+| savoie_s53 (semaine) | savoie-s53.zip | 48 | OK | 2026-12-14 08:50:00 retrouvée (6 départs proposés) |
+| savoie_s52 (samedi) | savoie-s52.zip | 30 | OK | 2026-12-12 10:55:00 retrouvée (10 départs proposés) |
+| savoie_s52 (dimanche) | savoie-s52.zip | 30 | OK | 2026-12-13 12:30:00 retrouvée (6 départs proposés) |
+| savoie_s52 (semaine) | savoie-s52.zip | 30 | OK | 2026-12-14 09:15:00 retrouvée (2 départs proposés) |
+| savoie_s66 (samedi) | savoie-s66.zip | 39 | OK | 2026-12-19 06:00:00 retrouvée (11 départs proposés) |
+| savoie_s66 (dimanche) | savoie-s66.zip | 39 | OK | 2026-12-20 07:00:00 retrouvée (5 départs proposés) |
+| savoie_s66 (semaine) | savoie-s66.zip | 39 | OK | 2026-12-21 07:50:00 retrouvée (4 départs proposés) |
 | savoie_s64 (samedi) | savoie-s64.zip | 35 | OK | 2026-12-05 09:30:00 retrouvée (4 départs proposés) |
 | savoie_s64 (dimanche) | savoie-s64.zip | 35 | OK | 2026-12-06 11:00:00 retrouvée (4 départs proposés) |
-| savoie_s63 | savoie-s63.zip | 53 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s61 | savoie-s61.zip | 12 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s62 | savoie-s62.zip | 33 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
+| savoie_s63 (samedi) | savoie-s63.zip | 53 | OK | 2026-12-19 06:00:00 retrouvée (15 départs proposés) |
+| savoie_s63 (dimanche) | savoie-s63.zip | 53 | OK | 2026-12-20 07:00:00 retrouvée (7 départs proposés) |
+| savoie_s63 (semaine) | savoie-s63.zip | 53 | OK | 2026-12-21 07:50:00 retrouvée (5 départs proposés) |
+| savoie_s61 (samedi) | savoie-s61.zip | 12 | OK | 2026-12-19 11:25:00 retrouvée (5 départs proposés) |
+| savoie_s61 (dimanche) | savoie-s61.zip | 12 | OK | 2026-12-20 13:15:00 retrouvée (2 départs proposés) |
+| savoie_s62 (samedi) | savoie-s62.zip | 33 | OK | 2026-12-19 07:15:00 retrouvée (18 départs proposés) |
+| savoie_s62 (dimanche) | savoie-s62.zip | 33 | OK | 2026-12-20 07:30:00 retrouvée (6 départs proposés) |
+| savoie_s62 (semaine) | savoie-s62.zip | 33 | OK | 2026-12-21 08:30:00 retrouvée (10 départs proposés) |
 | savoie_s82_s83 (semaine) | savoie-s82-s83.zip | 99 | OK | 2026-12-03 10:35:00 retrouvée (11 départs proposés) |
 | savoie_s82_s83 (samedi) | savoie-s82-s83.zip | 99 | OK | 2026-12-05 06:15:00 retrouvée (7 départs proposés) |
 | savoie_s82_s83 (dimanche) | savoie-s82-s83.zip | 99 | OK | 2026-12-06 15:40:00 retrouvée (6 départs proposés) |
-| savoie_s80 | savoie-s80.zip | 24 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
+| savoie_s80 (samedi) | savoie-s80.zip | 24 | OK | 2026-12-12 07:35:00 retrouvée (1 départs proposés) |
+| savoie_s80 (dimanche) | savoie-s80.zip | 24 | OK | 2026-12-13 07:35:00 retrouvée (1 départs proposés) |
+| savoie_s80 (semaine) | savoie-s80.zip | 24 | OK | 2026-12-14 07:35:00 retrouvée (1 départs proposés) |
 | seez_ecudets | seez-ecudets.zip | 8 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | bourg_seez | bourg-seez.zip | 47 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | arc_chantel | arc-chantel.zip | 90 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
@@ -594,9 +623,12 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | arc_1600_1800 | arc-1600-1800.zip | 296 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | bourg_landry | bourg-landry.zip | 12 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | peisey_nordic_express | peisey-nordic-express.zip | 185 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s71_matin | savoie-s71-matin.zip | 3 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s71 | savoie-s71.zip | 89 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s72 | savoie-s72.zip | 14 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
+| savoie_s71_matin | savoie-s71-matin.zip | 3 | ÉCHEC | aucune course dans l’emprise sur 60 jours |
+| savoie_s71 (samedi) | savoie-s71.zip | 89 | OK | 2026-12-12 11:35:00 retrouvée (3 départs proposés) |
+| savoie_s71 (dimanche) | savoie-s71.zip | 89 | OK | 2026-12-13 13:45:00 retrouvée (3 départs proposés) |
+| savoie_s71 (semaine) | savoie-s71.zip | 89 | OK | 2026-12-14 11:35:00 retrouvée (4 départs proposés) |
+| savoie_s72 (samedi) | savoie-s72.zip | 14 | OK | 2026-12-12 12:00:00 retrouvée (4 départs proposés) |
+| savoie_s72 (dimanche) | savoie-s72.zip | 14 | OK | 2026-12-13 13:45:00 retrouvée (2 départs proposés) |
 | plagne_altitude | plagne-altitude.zip | 143 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | les_deux_alpes_express (semaine) | les-deux-alpes-express.zip | 211 | OK | 2026-12-03 07:10:00 retrouvée (77 départs proposés) |
 | les_deux_alpes_express (samedi) | les-deux-alpes-express.zip | 211 | OK | 2026-12-05 07:10:00 retrouvée (77 départs proposés) |
