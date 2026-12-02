@@ -453,6 +453,24 @@
     if (communesFranceChargees) {
       const matches = (indexVilles.get(normCommune(nom)) || []).filter(v => DEPARTEMENTS[v.dep] && v.codesInsee?.length);
       if (matches.length === 1 && matches[0].codeInsee && !aliasCommune(nom, indique)) return matches[0].dep;
+      if (matches.length > 1 && !aliasCommune(nom, indique)) {
+        const p = m[cote] || {};
+        const postalDep = departementDuCodePostal(postalMission(m,cote));
+        const postaux = matches.filter(v => v.dep === postalDep);
+        const point = p.lat != null && p.lng != null && p.lat !== '' && p.lng !== '' &&
+          Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)) &&
+          Math.abs(Number(p.lat)) <= 90 && Math.abs(Number(p.lng)) <= 180 &&
+          !(Number(p.lat) === 0 && Number(p.lng) === 0) ? {lat:Number(p.lat),lng:Number(p.lng)} : null;
+        const distances = point ? matches.map(v => ({v, km:volOiseauKm(point,v)})).filter(x=>Number.isFinite(x.km)).sort((a,b)=>a.km-b.km) : [];
+        // Le GPS proche du centre officiel est une preuve de rapprochement, pas une limite communale.
+        // Exiger une séparation nette; en cas de contradiction avec le code postal, ne pas deviner.
+        const gps = distances.length > 1 && distances[0].km <= 3 && distances[1].km - distances[0].km >= 10 ? distances[0].v : null;
+        if (gps && postaux.length === 1 && gps.dep !== postaux[0].dep) return null;
+        if (gps) return gps.dep;
+        if (postaux.length === 1) return postaux[0].dep;
+        if (matches.some(v=>v.dep===indique)) return indique;
+        return null;
+      }
     }
     return indique || (trouverVille(nom) || {}).dep || null;
   }
