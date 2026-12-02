@@ -34,7 +34,7 @@
 
   function retours(source, disponibles, reglages, options = {}) {
     const r = { ...DEFAUTS, ...(reglages || {}) };
-    const marge = (n(r.marge_minutes) ?? DEFAUTS.marge_minutes) * 60000, rayon = n(r.rayon_retour_km) ?? DEFAUTS.rayon_retour_km, attenteMax = (n(r.attente_max_h) ?? DEFAUTS.attente_max_h) * H;
+    const rayon = n(r.rayon_retour_km) ?? DEFAUTS.rayon_retour_km, attenteMax = (n(r.attente_max_h) ?? DEFAUTS.attente_max_h) * H;
     const res = { source, compatibles: [], dateInconnue: [], autreJour: 0, conflits: 0, horsZone: 0, tropTot: 0, tropTard: 0, passees: 0, nonLocalisees: 0, finSource: fin(source), arriveeSource: G.coordonnees(source, 'destination') };
     const dest = res.arriveeSource, finS = res.finSource, dom = domicile(r);
     if (!dest) { res.raison = 'lieu_arrivee_inconnu'; return res; }
@@ -46,6 +46,7 @@
       { const lim = Date.parse(c.pickup_end || c.pickup_start || ''), lf = Date.parse(c.delivery_end || ''); if ((Number.isFinite(lim) && lim < maintenant) || (Number.isFinite(lf) && lf < maintenant)) { res.passees++; continue; } }   // V95 : livraison dépassée aussi
       const o = G.coordonnees(c, 'origin'); if (!o) { res.nonLocalisees++; continue; }
       const km = G.routeKm(dest, o); if (km > rayon) { res.horsZone++; continue; }
+      const margeMinutes=margeJonction(dest,o,r), marge=margeMinutes*60000;
       const cDest = G.coordonnees(c, 'destination');
       const retourKm = dom && cDest ? G.routeKm(cDest, dom) : null;
       let lien = C.liaisonMoinsChere(km, r);
@@ -53,7 +54,7 @@
         rapprocheKm: retourDirectKm != null && retourKm != null ? retourDirectKm - retourKm : null, retourDomicileKm: retourKm, estimations: [] };
       if (dest.precision !== 'gps' || o.precision !== 'gps') item.estimations.push('lieux localisés à la ' + (item.precision === 'departement' ? 'préfecture du département' : 'ville'));
       if (finS && finS.estimee) item.estimations.push('heure de livraison estimée');
-      const limite = Date.parse(c.pickup_end || c.pickup_start || ''), dc = debut(c);
+      const limite = Date.parse(c.pickup_end || c.pickup_start || ''), dc = debutPriseEnCharge(c);
       if (!finS || !Number.isFinite(limite)) { lien = C.liaisonMoinsChere(km, r); item.liaison = lien; item.rentabilite = C.rentabiliteComplete(c, r, { approcheKm: km, retourKm, approcheLiaison: lien }); res.dateInconnue.push(item); continue; }
       // V115 : même jour que l'arrivée de la mission de départ (créneaux de plusieurs jours : le jour d'arrivée doit en faire partie)
       { const j0 = jourParis(finS.t), d0 = Date.parse(c.pickup_start || c.pickup_end || ''), jd = jourParis(Number.isFinite(d0) ? d0 : limite), jf = jourParis(limite); if (j0 < jd || j0 > jf) { res.autreJour++; continue; } }
@@ -62,11 +63,20 @@
       if (!lien) { res.tropTot++; continue; }
       item.liaison = lien; item.rentabilite = C.rentabiliteComplete(c, r, { approcheKm: km, retourKm, approcheLiaison: lien });
       const arrivee = finS.t + lien.heures * H + marge;
-      const attente = dc != null ? Math.max(0, dc - arrivee) : 0;
+      const op=ouverture(c,'origin',Math.max(dc??arrivee,arrivee),limite);
+      if(op.t==null){res.tropTard++;continue;}
+      const a=op.t, attente=Math.max(0,a-arrivee);
       if (attente > attenteMax) { res.tropTard++; continue; }
-      const fc = fin(c); const a = Math.max(dc ?? arrivee, arrivee), b = fc ? Math.max(fc.t, a) : a;
+      const distance=n(c.distance_km)??(cDest?G.routeKm(o,cDest):null);
+      const duree=n(options.dureesSansPeage?.[cle(c)])??(distance>0?distance/C.VITESSE_CONDUITE+0.5:null);
+      const minimum=Date.parse(c.delivery_start||''),maximum=Date.parse(c.delivery_end||c.delivery_start||'');
+      const fc=fin(c);
+      const od=ouverture(c,'destination',duree>0?Math.max(a+duree*H,Number.isFinite(minimum)?minimum:0):Math.max(fc?.t??a,a),Number.isFinite(maximum)?maximum:Infinity);
+      const b=od.t;if(b==null){res.tropTard++;continue;}
+      if(!op.confirme||!od.confirme)item.estimations.push('Horaires d’ouverture à vérifier');
+      if(n(options.dureesSansPeage?.[cle(c)])==null)item.estimations.push('Durée sans péage à vérifier');
       if (agenda.some(x => a < x.b && b > x.a)) { res.conflits++; continue; }
-      Object.assign(item, { arrivee, attenteH: Math.round(attente / H * 10) / 10, statut: 'compatible' });
+      Object.assign(item, { arrivee, pickupPropose:a, finPrevue:b, margeMinutes, horairesConfirmes:op.confirme&&od.confirme, attenteH: Math.round(attente / H * 10) / 10, statut: 'compatible' });
       res.compatibles.push(item);
     }
     const tri = (x, y) => (y.rentabilite.parHeure ?? -1e9) - (x.rentabilite.parHeure ?? -1e9) || (y.rentabilite.net ?? -1e9) - (x.rentabilite.net ?? -1e9);
