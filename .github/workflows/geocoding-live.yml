@@ -36,12 +36,22 @@ jobs:
                           if p.get('type') == 'housenumber' and str(p.get('housenumber')) == '94' and norm(p.get('street', '')) == 'avenue d aix les bains' and p.get('citycode') == '74010':
                               matches.append(f)
           assert matches, 'No verified exact address returned'
+          PY
+      - name: Verify Ayvens independently
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse, unicodedata, re
+          def norm(s):
+              s = unicodedata.normalize('NFKD', s.lower())
+              return re.sub(r'[^a-z0-9]+', ' ', ''.join(c for c in s if not unicodedata.combining(c))).strip()
           url = 'https://data.geopf.fr/geocodage/search?' + urllib.parse.urlencode({'q':'75 chemin du Charbonnier 69800 Saint-Priest','limit':10,'type':'housenumber'})
           with urllib.request.urlopen(url, timeout=30) as response:
               features = json.load(response)['features']
           ayvens = []
           for f in features:
               p = f['properties']
+              print('AYVENS_CANDIDATE:', json.dumps({'properties':p,'coordinates':f['geometry']['coordinates']},ensure_ascii=False))
               if p.get('type') == 'housenumber' and str(p.get('housenumber')) == '75' and norm(p.get('street','')) == 'chemin du charbonnier' and norm(p.get('city','')) == 'saint priest' and str(p.get('postcode')) == '69800':
                   ayvens.append(f)
                   print('AYVENS_VERIFIED:', json.dumps({'address':p.get('label'),'coordinates':f['geometry']['coordinates'],'score':p.get('score')},ensure_ascii=False))
