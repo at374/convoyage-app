@@ -545,7 +545,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // Preserve the visible mission by stable identity, not its changing list index.
   function ancreLectureMissions() {
     if (etat.onglet !== 'missions' || !$('liste')) return [];
-    const top = 0, bottom = window.innerHeight;
+    // Sticky header and fixed navigation hide part of the viewport.
+    const header = typeof document !== 'undefined' ? document.querySelector('.barre') : null;
+    const nav = $('onglets');
+    const top = Math.max(0, header?.getBoundingClientRect().bottom || 0);
+    const navTop = nav && !nav.hidden ? nav.getBoundingClientRect().top : window.innerHeight;
+    const bottom = navTop > top ? Math.min(window.innerHeight, navTop) : window.innerHeight;
     return Array.from($('liste').querySelectorAll('.mission[data-i]')).map(el => {
       const m = listeAffichee[Number(el.dataset.i)], rect = el.getBoundingClientRect();
       return m && m.external_id != null && rect.height > 0 && rect.bottom > top && rect.top < bottom
