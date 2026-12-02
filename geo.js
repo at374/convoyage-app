@@ -453,16 +453,35 @@
       if (!r?.ok) throw new Error('adresses-communes-homonymes.json');
       for (const [commune, adresses] of Object.entries(await r.json())) {
         const index = new Map();
-        for (const [numero, suffixe, voie, departement] of adresses) {
+        for (const [numero, suffixe, voie, departement, lat, lng] of adresses) {
+          const point = Number.isFinite(lat) && Number.isFinite(lng) ? {lat,lng,precision:'adresse'} : null;
           for (const numeroComplet of [numero + suffixe, [numero, suffixe].filter(Boolean).join(' ')]) {
             const cle = norm(numeroComplet + ' ' + voie);
-            index.set(cle, index.has(cle) && index.get(cle) !== departement ? null : departement);
+            if (!index.has(cle)) {
+              index.set(cle, {dep:departement, point});
+            } else {
+              const precedent = index.get(cle);
+              if (precedent?.dep !== departement) index.set(cle, null);
+              else if (precedent.point?.lat !== point?.lat || precedent.point?.lng !== point?.lng) precedent.point = null;
+            }
           }
         }
         indexAdressesHomonymes.set(commune, index);
       }
       return indexAdressesHomonymes.size;
     }).catch(err => { chargementAdressesHomonymes = null; throw err; });
+  }
+
+  function adresseHomonyme(m, cote) {
+    const pre = cote === 'origin' ? 'from' : 'to';
+    const p = m[cote] || {};
+    const index = indexAdressesHomonymes.get(normCommune(m[pre + '_city'] || p.city));
+    return index?.get(norm(p.street || String(m[cote + '_address'] || '').split(',')[0]));
+  }
+
+  function pointAdresseHomonyme(m, cote) {
+    const adresse = adresseHomonyme(m, cote);
+    return adresse?.point && adresse.dep === departementMission(m,cote) ? adresse.point : null;
   }
 
   function departementMission(m, cote) {
@@ -491,9 +510,7 @@
         if (postaux.length === 1) return postaux[0].dep;
         if (matches.some(v=>v.dep===indique)) return indique;
         // Référentiel BAN local : une voie et un numéro exacts peuvent corriger un code postal hors des communes candidates.
-        const index = point ? null : indexAdressesHomonymes.get(normCommune(nom));
-        const rue = norm(p.street || String(m[cote + '_address'] || '').split(',')[0]);
-        const depAdresse = index?.get(rue);
+        const depAdresse = point ? null : adresseHomonyme(m,cote)?.dep;
         return matches.some(v=>v.dep===depAdresse) ? depAdresse : null;
       }
     }
@@ -698,7 +715,10 @@
       }
       return { lat: Number(p.lat), lng: Number(p.lng), precision: 'gps' };
     }
-    const pt = POINTS[cleAdresse(m, cote)]; if (pt) return { lat: pt.lat, lng: pt.lng, precision: pt.precision };
+    const pt = POINTS[cleAdresse(m, cote)];
+    const local = pointAdresseHomonyme(m,cote);
+    if (local && !['adresse','gps'].includes(pt?.precision)) return {...local};
+    if (pt) return { lat: pt.lat, lng: pt.lng, precision: pt.precision };
     const pays = paysMission(m, cote);
     if (pays && pays !== 'FR') {
       const nom = m[pre + '_city'] || (p && p.city);
