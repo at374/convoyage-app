@@ -270,7 +270,7 @@
   }
   function verifierCodePostalEurope(nom, pays, postal) {
     const index = indexPostauxEurope.get(String(pays || '').toUpperCase());
-    if (!index || !postal || !nom) return null;
+    if (!index || !postal || !nom || /^(?:\d{1,2}|2[AB])$/i.test(String(postal).trim())) return null;
     return (index.get(normaliserPostalEurope(postal)) || []).some(v => normCommune(v.nom) === normCommune(nom));
   }
   const paysEuropeShards = new Map(), paysEuropePending = new Map();
@@ -282,7 +282,7 @@
   function postalMission(m, cote) {
     const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
     const cp = p.postal_code || m[pre + '_postal_code'] || m[pre + '_postcode'];
-    if (cp) return String(cp);
+    if (cp && !/^(?:\d{1,2}|2[AB])$/i.test(String(cp).trim())) return String(cp).trim();
     for (const a of [m[cote + '_address'], p.address, m[pre + '_address']]) {
       const match = String(a || '').match(/\b(?:\d{4}-\d{3}|\d{2}-\d{3}|\d{5}|\d{4})\b/);
       if (match) return match[0];
