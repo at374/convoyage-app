@@ -22,14 +22,19 @@
   // lignes : tableau (peut être vide) ou null si la table n'existe pas encore sur le serveur.
   function etat(lignes, maintenant, options) {
     const now = maintenant == null ? Date.now() : maintenant, opt = options || {};
+    let choisies = Array.isArray(opt.plateformes) ? opt.plateformes : null;
+    if (!choisies) try { const c = JSON.parse(root.CPAccount?.storage?.getItem('cp_plats_choisies')); if (Array.isArray(c)) choisies = c; } catch (_) {}
+    const cle = x => String(x || '').toLowerCase().replace(/[^a-z]/g, '');
+    const active = p => !choisies || choisies.some(x => cle(x) === cle(p));
+    if (choisies && !choisies.length) return { couleur:'gris', resume:'Aucune plateforme activée', details:[] };
+    if (Array.isArray(lignes)) lignes = lignes.filter(l => active(l.platform));
     if (opt.horsConnexion) return { couleur: 'gris', resume: 'Hors connexion : état des plateformes inconnu', details: [] };
     if (lignes == null) return { couleur: 'gris', resume: 'État inconnu : le serveur n’est pas encore à jour (exécute maj_V114.sql dans Supabase)', details: [] };
     if (!lignes.length) return { couleur: 'gris', resume: 'Aucune plateforme lue pour l’instant : ouvre l’extension sur ton ordinateur ou ton VPS', details: [] };
     const details = lignes.map(l => ligne(l, now));
     // V146 : Pop Valet et Otoqi sont toujours listés, même avant la première lecture (gris, sans effet sur la couleur globale)
     // V300 : seulement les plateformes cochées par le convoyeur (chacune indépendante), Delivery Car comprise
-let choisies = null; try { const c = JSON.parse(globalThis.CPAccount?.storage?.getItem('cp_plats_choisies')); if (Array.isArray(c)) choisies = c; } catch (_) { }
-for (const p of ['PopValet', 'Otoqi', 'DeliveryCar']) if ((!choisies || choisies.includes(p)) && !details.some(d => d.platform === p)) details.push({ platform: p, ageMin: null, couleur: 'gris', texte: 'pas encore lue — ouvre ' + (p === 'PopValet' ? '« En attente » dans Pop Valet' : p === 'Otoqi' ? '« Disponibles » dans Otoqi' : '« Missions disponibles » (loupe) dans Delivery Car') + ' sur le téléphone (application Convoyage Tel 2.27)' });
+for (const p of ['PopValet', 'Otoqi', 'DeliveryCar']) if (active(p) && !details.some(d => d.platform === p)) details.push({ platform: p, ageMin: null, couleur: 'gris', texte: 'pas encore lue — ouvre ' + (p === 'PopValet' ? '« En attente » dans Pop Valet' : p === 'Otoqi' ? '« Disponibles » dans Otoqi' : '« Missions disponibles » (loupe) dans Delivery Car') + ' sur le téléphone (application Convoyage Tel 2.27)' });
     details.sort((a, b) => a.platform.localeCompare(b.platform, 'fr'));
     const maj = Math.max(...lignes.map(l => Date.parse(l.maj_le || '') || 0));
     if (maj && (now - maj) / 60000 > EXTENSION_MORTE_MIN) return { couleur: 'rouge', resume: 'L’extension n’a rien envoyé depuis ' + duree((now - maj) / 60000) + ' : ordinateur éteint, Chrome fermé ou connexion coupée ?', details, extensionMuette: true };
