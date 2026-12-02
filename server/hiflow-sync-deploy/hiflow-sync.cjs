@@ -218,7 +218,10 @@ async function lireMesDevis(page, devisBucket) {
   let cliqueSur = null;
   for (const sel of SELECTEURS_ONGLET) {
     const onglet = await page.$(sel).catch(() => null);
-    if (onglet) { await onglet.click().catch(() => {}); cliqueSur = sel; break; }
+    if (onglet) { try { await onglet.click({timeout:5000}); cliqueSur = sel; break; } catch (_) {} }
+  }
+  if (!cliqueSur) {
+    try { await page.getByText(/^Mes devis$/i).first().click({timeout:5000}); cliqueSur = 'Mes devis'; } catch (_) {}
   }
   console.log(`[hiflow-sync] onglet devis : ${cliqueSur ? 'cliqué (' + cliqueSur + ')' : 'AUCUN sélecteur trouvé — page restée sur l’onglet par défaut'}`);
   await sleep(4000);
@@ -241,8 +244,11 @@ async function lireMesDevis(page, devisBucket) {
     const disabled = await next.evaluate((n) => n.disabled || n.getAttribute('aria-disabled') === 'true' || /disabled/i.test(n.className || ''));
     if (disabled) break;
     await sleep(jitter(3500, 1800));
-    await next.click();
+    await next.click({timeout:5000});
+    // Give the final page's asynchronous response time to reach the capture handler.
+    await sleep(3500);
   }
+  console.log(`[hiflow-sync] fin lecture devis : ${Object.keys(devisBucket).length} devis captés`);
 }
 
 // Comme le téléphone (hf_factures_at) : « Mes factures » change rarement, on ne la relit pas à chaque passage.
