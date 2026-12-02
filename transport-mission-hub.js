@@ -1335,6 +1335,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['rtm_marseille','RTM (Marseille)','rtm-marseille.zip',[43.23,5.33,43.36,5.48]],
  ['trema_macon','TréMA (Mâcon)','trema-macon.zip',[46.092,4.401,46.537,4.945]],
  ['lio_occitanie_nord','liO Occitanie (Gard, Lozère)','lio-occitanie-nord.zip',[44.0,3.3,44.95,4.7]],
+ ['mobigo_bfc_doubs','Mobigo Doubs (25)','mobigo-bfc-doubs.zip',[46.50,5.60,47.65,7.15]],
  ['mobigo_bfc_jura','Mobigo Bourgogne-Franche-Comté (Jura)','mobigo-bfc-jura.zip',[46.2,5.3,47.1,6.3]],
  ['mobigo_bfc_saone_et_loire','Mobigo Bourgogne-Franche-Comté (Saône-et-Loire)','mobigo-bfc-saone-et-loire.zip',[46.19,3.15,47.5,5.56]],
  ['zou_express_nord','ZOU ! Express (Alpes du Sud)','zou-express-nord.zip',[44.0,5.0,45.2,7.2]],
