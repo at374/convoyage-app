@@ -85,3 +85,22 @@ test('hiflow-sync.cjs : « Mes devis » est bien lu à chaque synchro et branch�
   assert.match(src, /cp95_devis:\s*devisBucket/);
   assert.doesNotMatch(src, /cp95_devis:\s*\{\}/, 'régression : cp95_devis ne doit plus jamais rester vide en dur');
 });
+
+
+test('buildRows: confirmed quotation survives missing remuneration and numeric journey id', () => {
+  const store = {
+    cp50_hiflow_missions: { 1290066: { external_id: '1290066', from: 'Vénissieux', to: 'Cran-Gevrier', status: 'available', fee: 88, last_seen_at: '2026-12-02T14:35:00Z' } },
+    cp95_devis: { 42: { id_quotation: '42', id_journey: 1290066, statut: 'en attente', prestation: null } }
+  };
+  const m = CPSync.buildRows(store, 'user-1', { plateformes: ['Hiflow'] }).find(r => r.external_id === '1290066');
+  assert.ok(m);
+  assert.equal(m.fees.devis_numero, 42);
+  assert.equal(m.fees.devis_accepte, 0);
+  assert.equal(m.fee, 88);
+  assert.equal(m.fees.devis_total, undefined);
+});
+test('detailed mission sheet prioritizes accepted quotation over sent quotation', () => {
+  const src = fs.readFileSync(require.resolve('../app.js'), 'utf8');
+  const sheet = src.slice(src.indexOf('function detail(m, depuis)'));
+  assert.match(sheet, /devisAccepte\(m\) \? '[^\n]*Devis accepté[^\n]* : dv && !dv\.accepte/);
+});
