@@ -1,0 +1,14 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const G=require('../server/driiveme-sync-deploy/geo-europe.cjs');
+test('European postal references correct unique foreign matches and preserve ambiguous or French names',async()=>{
+ const rows=Array.from({length:30000},(_,i)=>[String(i),'Commune fictive '+i,'01',0,0]);rows.push(['67482','Strasbourg','67',48,7]);
+ const fixtures=[['Korntal-Münchingen','70825',['DE']],['Milano','20121',['IT']],['Bruxelles','1000',['BE']],['Genève','1201',['CH']],['Ville ambiguë','12345',['DE','IT']],['Strasbourg','67000',['DE']]];
+ const shards={};for(const [city,cp,countries] of fixtures){const key=G.shard(cp);(shards[key]??={})[cp+'|'+G.commune(city)]=countries;}
+ const missions=Object.fromEntries(fixtures.map(([city,cp],i)=>[i,{origin:{city,postal_code:cp},from_department:cp.slice(0,2)}]));
+ const fetchFn=async url=>({ok:true,json:async()=>url.endsWith('communes-france.json')?rows:shards[url.split('/').pop().replace('.json','')]||{}});
+ assert.equal(await G.enrichir(missions,fetchFn),4);
+ for(const [i,p] of ['DE','IT','BE','CH'].entries()){assert.equal(missions[i].origin.country_code,p);assert.equal(missions[i].from_department,null);}
+ assert.equal(missions[4].origin.country_code,undefined);
+ assert.equal(missions[5].from_department,'67');
+});
