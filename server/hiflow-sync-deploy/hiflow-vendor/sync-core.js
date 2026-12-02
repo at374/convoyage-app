@@ -56,6 +56,13 @@ if (Array.isArray(v.suites)) { const L = v.suites.slice(0, 8).map(s => ({ id: st
       detail_url: https(m.detail_url) || (platform === 'Hiflow' && kind === 'disponible' && /^\d{6,9}$/.test(str(m.external_id)) ? 'https://partenaire.expedicar.com/transfer/' + str(m.external_id) + '/quotation' : null),
       last_seen_at: iso(m.last_seen_at) || new Date().toISOString()   // jamais vide : la colonne est obligatoire
     };
+    // Un pays étranger explicitement reconnu ne doit jamais porter un département français.
+    const paysEtranger = p => {
+      const v = String(p?.country_code || p?.country || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      return /^(al|ad|at|be|ba|bg|by|ch|cy|cz|de|dk|ee|es|fi|gb|gr|hr|hu|ie|is|it|li|lt|lu|lv|mc|md|me|mk|mt|nl|no|pl|pt|ro|rs|ru|se|si|sk|sm|tr|ua|va|xk|allemagne|germany|deutschland|espagne|spain|italie|italy|italia|suisse|switzerland|belgique|belgium|luxembourg|autriche|austria|portugal|pays-bas|pays bas|netherlands|royaume-uni|united kingdom|monaco|andorre)$/.test(v);
+    };
+    if (paysEtranger(r.origin)) r.from_department = null;
+    if (paysEtranger(r.destination)) r.to_department = null;
     r.adresses_locales = false;
     if (platform === 'Hiflow' && options && options.confidentielHiflow === true) {
       r.origin_address = null; r.destination_address = null; r.origin = null; r.destination = null; r.adresses_locales = true;
