@@ -91,8 +91,20 @@
     }
     return {t:Number.isFinite(t)?t:null,confirme:record.verifie===true&&Number.isFinite(t)};
   }
+  // Une fenêtre à minuit est une date de disponibilité, pas une ouverture à minuit.
+  // Une heure explicite de la plateforme reste la borne minimale.
+  function debutPriseEnCharge(m) {
+    const t=debut(m);if(t==null)return null;
+    const fmt=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    if(fmt.format(new Date(t))!=='00:00')return t;
+    const record=m.horaires_ouverture?.origin?.[jourParis(t)];
+    if(record&&(record.verifie===true||record.indicatif===true)&&Array.isArray(record.creneaux))return t;
+    // 09h00 par défaut seulement si aucun horaire réel n'est connu ; reste non confirmé.
+    for(let i=1;i<=12;i++){const candidate=t+i*H;if(fmt.format(new Date(candidate))==='09:00')return candidate;}
+    return t+9*H;
+  }
   function limiteAvant(source, dureeSansPeageH) {
-    const debutMs=debut(source), finMs=Date.parse(source.delivery_end||source.delivery_start||'');
+    const debutMs=debutPriseEnCharge(source), finMs=Date.parse(source.delivery_end||source.delivery_start||'');
     const pickupEnd=Date.parse(source.pickup_end||'');
     if(debutMs==null)return null;
     if(source.kind==='acceptee'&&!Number.isFinite(pickupEnd))return debutMs;
@@ -120,7 +132,7 @@
   }
   function verifierJonctionAvant(source,item,arrival,acceptees) {
     if(!Number.isFinite(arrival)||arrival<item.finMission)return null;
-    const op=ouverture(source,'origin',Math.max(debut(source)??arrival,arrival+item.margeMinutes*60000),item.pickupLimite);
+    const op=ouverture(source,'origin',Math.max(debutPriseEnCharge(source)??arrival,arrival+item.margeMinutes*60000),item.pickupLimite);
     const pickup=op.t;if(pickup==null)return null;
     if(pickup>item.pickupLimite||jourParis(pickup)!==jourParis(item.finMission))return null;
     const h=item.dureeCibleH,minimum=Date.parse(source.delivery_start||''),maximum=Date.parse(source.delivery_end||source.delivery_start||'');
@@ -138,7 +150,7 @@
     const dureeVerifiee=n(options.dureeSansPeageH);
     const dureeCible=dureeVerifiee??(kmCible>0?kmCible/C.VITESSE_CONDUITE+0.5:null);
     const limite=limiteAvant(source,dureeCible);
-    const debutCible=debut(source), maintenant=options.maintenant??Date.now();
+    const debutCible=debutPriseEnCharge(source), maintenant=options.maintenant??Date.now();
     const res=[];
     if(!cible||cible.precision==='departement'||!Number.isFinite(limite)||limite<maintenant||(debutCible!=null&&limite<debutCible))return res;
     const agenda=occupe(options.acceptees,source);
@@ -148,7 +160,7 @@
       if(!o||!d||o.precision==='departement'||d.precision==='departement')continue;
       const km=G.routeKm(d,cible);if(!Number.isFinite(km)||km>=50)continue;
       const margeMinutes=margeJonction(d,cible,r),marge=margeMinutes*60000;
-      const raw=debut(c), livraisonMin=Date.parse(c.delivery_start||''), livraisonMax=Date.parse(c.delivery_end||c.delivery_start||'');
+      const raw=debutPriseEnCharge(c), livraisonMin=Date.parse(c.delivery_start||''), livraisonMax=Date.parse(c.delivery_end||c.delivery_start||'');
       if(raw==null||jourParis(raw)!==jourParis(debutCible??limite))continue;
       const endFirst=Date.parse(c.pickup_end||c.pickup_start||'');
       const op1=ouverture(c,'origin',Math.max(raw,maintenant),endFirst);
@@ -192,7 +204,7 @@
     const out = {}; for (const m of acceptees) out[cle(m)] = retours(m, dispo, reglages, { acceptees }).compatibles.length;
     return out;
   }
-  const api = { ouverture, verifierJourneeAvant, verifierJonctionAvant, margeJonction, limiteAvant, avants, retours, resumeAgenda, fin, debut, domicile, DEFAUTS, cle };
+  const api = { debutPriseEnCharge, ouverture, verifierJourneeAvant, verifierJonctionAvant, margeJonction, limiteAvant, avants, retours, resumeAgenda, fin, debut, domicile, DEFAUTS, cle };
   root.CPRetours = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
