@@ -76,6 +76,21 @@
   // Recherche inverse : mission livrée le même jour à moins de 50 km du départ cible.
   // Limite de prise en charge : le créneau explicite et la livraison sans péage
   // restent contraignants. Une durée estimée ne vaut jamais confirmation.
+  // Créneaux datés et vérifiés à l'adresse exacte. [] = fermé, absence = inconnu.
+  // Les heures locales sont converties en timestamps par la source, pas ici.
+  function ouverture(m,side,at,limit=Infinity) {
+    if(!Number.isFinite(at)||at>limit)return {t:null,confirme:false};
+    const day=jourParis(at), record=m.horaires_ouverture?.[side]?.[day];
+    if(!record||record.verifie!==true||!Array.isArray(record.creneaux))return {t:at,confirme:false};
+    let t=Infinity;
+    for(const slot of record.creneaux){
+      const a=Date.parse(slot.debut),b=Date.parse(slot.fin);
+      if(!Number.isFinite(a)||!Number.isFinite(b)||a>=b||jourParis(a)!==day)continue;
+      const ready=Math.max(at,a);
+      if(ready<b&&ready<=limit&&jourParis(ready)===day)t=Math.min(t,ready);
+    }
+    return {t:Number.isFinite(t)?t:null,confirme:Number.isFinite(t)};
+  }
   function limiteAvant(source, dureeSansPeageH) {
     const debutMs=debut(source), finMs=Date.parse(source.delivery_end||source.delivery_start||'');
     const pickupEnd=Date.parse(source.pickup_end||'');
@@ -97,7 +112,7 @@
   // Vérifier l'occupation depuis le départ du domicile jusqu'au retour.
   function verifierJourneeAvant(source,item,check,aller,retour,acceptees,marginMinutes=5) {
     if(!check||!aller||!retour)return false;
-    const start=debut(item.mission),a=Date.parse(aller.departure),b=Date.parse(aller.arrival),c=Date.parse(retour.departure),d=Date.parse(retour.arrival);
+    const start=item.pickupAvant??debut(item.mission),a=Date.parse(aller.departure),b=Date.parse(aller.arrival),c=Date.parse(retour.departure),d=Date.parse(retour.arrival);
     if(start==null||![a,b,c,d,check.pickup,check.delivery].every(Number.isFinite))return false;
     if(a>b||b+marginMinutes*60000>start||start>item.finMission||item.finMission>check.pickup||check.pickup>check.delivery||c<check.delivery||c>d)return false;
     if([a,b,c,d].some(t=>jourParis(t)!==jourParis(start)))return false;
@@ -105,14 +120,16 @@
   }
   function verifierJonctionAvant(source,item,arrival,acceptees) {
     if(!Number.isFinite(arrival)||arrival<item.finMission)return null;
-    const pickup=Math.max(debut(source)??arrival,arrival+item.margeMinutes*60000);
+    const op=ouverture(source,'origin',Math.max(debut(source)??arrival,arrival+item.margeMinutes*60000),item.pickupLimite);
+    const pickup=op.t;if(pickup==null)return null;
     if(pickup>item.pickupLimite||jourParis(pickup)!==jourParis(item.finMission))return null;
     const h=item.dureeCibleH,minimum=Date.parse(source.delivery_start||''),maximum=Date.parse(source.delivery_end||source.delivery_start||'');
-    const delivery=h>0?Math.max(pickup+h*H,Number.isFinite(minimum)?minimum:0):maximum;
-    const a=debut(item.mission);
+    const od=ouverture(source,'destination',h>0?Math.max(pickup+h*H,Number.isFinite(minimum)?minimum:0):maximum,Number.isFinite(maximum)?maximum:Infinity);
+    const delivery=od.t;
+    const a=item.pickupAvant??debut(item.mission);
     if(a==null||!Number.isFinite(delivery)||delivery<pickup||(Number.isFinite(maximum)&&delivery>maximum))return null;
     if(occupe(acceptees,source).some(x=>a<x.b&&delivery>x.a))return null;
-    return {pickup,delivery};
+    return {pickup,delivery,horairesConfirmes:item.horairesAvantConfirmes===true&&op.confirme&&od.confirme};
   }
   function avants(source, disponibles, reglages, options = {}) {
     const r={...DEFAUTS,...(reglages||{})};
@@ -131,15 +148,19 @@
       if(!o||!d||o.precision==='departement'||d.precision==='departement')continue;
       const km=G.routeKm(d,cible);if(!Number.isFinite(km)||km>=50)continue;
       const margeMinutes=margeJonction(d,cible,r),marge=margeMinutes*60000;
-      const a=debut(c), livraisonMin=Date.parse(c.delivery_start||''), livraisonMax=Date.parse(c.delivery_end||c.delivery_start||'');
-      if(a==null||a<maintenant||jourParis(a)!==jourParis(debutCible??limite))continue;
+      const raw=debut(c), livraisonMin=Date.parse(c.delivery_start||''), livraisonMax=Date.parse(c.delivery_end||c.delivery_start||'');
+      if(raw==null||jourParis(raw)!==jourParis(debutCible??limite))continue;
+      const endFirst=Date.parse(c.pickup_end||c.pickup_start||'');
+      const op1=ouverture(c,'origin',Math.max(raw,maintenant),endFirst);
+      const a=op1.t;if(a==null)continue;
       // Une fenêtre de livraison ne mesure pas la durée de conduite.
       // Présélection seulement : distance / vitesse + remise, avant routage sans péage.
       const distance=n(c.distance_km)??G.routeKm(o,d);
       const conduiteVerifiee=n(options.dureesAvant?.[cle(c)]);
       const conduite=conduiteVerifiee??(Number.isFinite(distance)&&distance>0?distance/C.VITESSE_CONDUITE+0.5:null);
       if(conduite==null)continue;
-      const finReelle=Math.max(a+conduite*H,Number.isFinite(livraisonMin)?livraisonMin:0);
+      const od1=ouverture(c,'destination',Math.max(a+conduite*H,Number.isFinite(livraisonMin)?livraisonMin:0),Number.isFinite(livraisonMax)?livraisonMax:Infinity);
+      const finReelle=od1.t;if(finReelle==null)continue;
       if(Number.isFinite(livraisonMax)&&finReelle>livraisonMax)continue;
       if(jourParis(finReelle)!==jourParis(debutCible??limite))continue;
       let liaison=C.liaisonMoinsChere(km,r,(limite-finReelle-marge)/H);
@@ -151,15 +172,17 @@
       if(!liaison)continue;
       const arrivee=finReelle+liaison.heures*H+marge;
       if(arrivee>limite||jourParis(arrivee)!==jourParis(debutCible??limite))continue;
-      const pickupPropose=Math.max(arrivee,debutCible??arrivee);
+      const op2=ouverture(source,'origin',Math.max(arrivee,debutCible??arrivee),limite);
+      const pickupPropose=op2.t;if(pickupPropose==null)continue;
       // Vérifier également l'occupation pendant le second convoyage.
       const finCibleMin=Date.parse(source.delivery_start||'');
       const finCibleMax=Date.parse(source.delivery_end||source.delivery_start||'');
-      const finCible=dureeCible>0?Math.max(pickupPropose+dureeCible*H,Number.isFinite(finCibleMin)?finCibleMin:0):finCibleMax;
+      const od2=ouverture(source,'destination',dureeCible>0?Math.max(pickupPropose+dureeCible*H,Number.isFinite(finCibleMin)?finCibleMin:0):finCibleMax,Number.isFinite(finCibleMax)?finCibleMax:Infinity);
+      const finCible=od2.t;
       if(!Number.isFinite(finCible)||finCible<pickupPropose)continue;
       if(Number.isFinite(finCibleMax)&&finCible>finCibleMax)continue;
       if(agenda.some(x=>a<x.b&&finCible>x.a))continue;
-      res.push({mission:c,liaison,arrivee,finMission:finReelle,pickupPropose,pickupLimite:limite,finCible,dureeCibleH:dureeCible,margeMinutes,dureeCibleConfirmee:dureeVerifiee!=null,dureeAvantConfirmee:conduiteVerifiee!=null,estimations:['transport de jonction non confirmé','durée de convoyage à vérifier'],statut:'estime'});
+      res.push({mission:c,liaison,arrivee,finMission:finReelle,pickupAvant:a,horairesAvantConfirmes:op1.confirme&&od1.confirme,horairesConfirmes:op1.confirme&&od1.confirme&&op2.confirme&&od2.confirme,pickupPropose,pickupLimite:limite,finCible,dureeCibleH:dureeCible,margeMinutes,dureeCibleConfirmee:dureeVerifiee!=null,dureeAvantConfirmee:conduiteVerifiee!=null,estimations:['transport de jonction non confirmé','durée de convoyage à vérifier'],statut:'estime'});
     }
     return res.sort((a,b)=>a.liaison.cout-b.liaison.cout||b.arrivee-a.arrivee);
   }
@@ -169,7 +192,7 @@
     const out = {}; for (const m of acceptees) out[cle(m)] = retours(m, dispo, reglages, { acceptees }).compatibles.length;
     return out;
   }
-  const api = { verifierJourneeAvant, verifierJonctionAvant, margeJonction, limiteAvant, avants, retours, resumeAgenda, fin, debut, domicile, DEFAUTS, cle };
+  const api = { ouverture, verifierJourneeAvant, verifierJonctionAvant, margeJonction, limiteAvant, avants, retours, resumeAgenda, fin, debut, domicile, DEFAUTS, cle };
   root.CPRetours = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
