@@ -37,4 +37,38 @@ ctx.$=id=>id==='liste'?zone:id==='onglets'?{hidden:false,getBoundingClientRect:(
 check([['Hiflow','1',-120,190],['Otoqi','2',90]], [['Hiflow','1',-20,190],['Otoqi','2',290]], [200]);
 check([['Hiflow','1',730]], [['Hiflow','1',930]], []);
 check([['Hiflow','1',80]], [['Hiflow','1',180]], [100]);
-console.log('11 mission reading anchor scenarios passed');
+// Check the automatic refresh dispatcher with controlled scroll timestamps and timers.
+let clock=1000, pending=new Map(), timerId=0, full=0, partial=0;
+ctx.performance={now:()=>clock};
+ctx.dernierDefilement=-Infinity;
+ctx.setTimeout=(fn)=>{pending.set(++timerId,fn);return timerId;};
+ctx.clearTimeout=id=>pending.delete(id);
+ctx.afficher=()=>{full++;};
+ctx.majPastille=()=>{full++;};
+ctx.seulesNouvelles=rows=>rows;
+ctx.etat.alertes=[];ctx.etat.missions=[];
+ctx.estDisponible=()=>true;
+ctx.FI={deliveryCarNonRevue:()=>false};
+ctx.deliveryCarSource=()=>null;
+ctx.document.querySelectorAll=()=>[];
+ctx.listeMissions=()=>{partial++;};
+const refresh=vm.runInContext('rafraichirLectureMissions',vm.isContext(ctx)?ctx:vm.createContext(ctx));
+render([['Hiflow','1',100]]);
+refresh(); assert.equal(partial,1);
+ctx.dernierDefilement=clock; refresh(true); refresh(); assert.equal(full,0); assert.equal(pending.size,1);
+clock+=300;
+const run=[...pending.values()][0];pending.clear();run(); assert.equal(full,1);assert.equal(partial,2);
+ctx.etat.onglet='agenda';refresh(true);assert.equal(full,2);
+refresh();assert.equal(partial,2);
+console.log('15 mission reading anchor and automatic refresh scenarios passed');
+
+// Exercise the exact DOM write guard from listeMissions without rendering unrelated UI.
+const guard=source.slice(source.indexOf('    if (zoneListe.__cpRenderedHtml === htmlListe)'),source.indexOf('    for (const b of zoneListe.querySelectorAll',source.indexOf('    if (zoneListe.__cpRenderedHtml === htmlListe)')));
+assert.ok(guard.includes('zoneListe.innerHTML = htmlListe'));
+let writes=0;
+const element={set innerHTML(value){writes++;}};
+const apply=new Function('zoneListe','htmlListe',guard);
+apply(element,'mission A');apply(element,'mission A');assert.equal(writes,1);
+apply(element,'mission B');assert.equal(writes,2);
+apply(element,'');apply(element,'');assert.equal(writes,3);
+console.log('Identical refresh DOM write guard passed');
