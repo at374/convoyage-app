@@ -108,7 +108,8 @@
     .replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').replace(/\s+/g, ' ').trim();
 
   // Normalisation réservée aux noms de communes (ligatures, apostrophes échappées, CEDEX).
-  const normCommune = s => norm(String(s || '').replace(/\s*\(\s*(?:\d{2,5}|2[AB])\s*\)\s*$/, '').replace(/\\(?=['’])/g, '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').replace(/\bFrance\s*$/i, '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').trim());
+  const countrySuffix = /\s*\(\s*(FR|AL|AD|AT|BE|BA|BG|BY|CH|CY|CZ|DE|DK|EE|ES|FI|GB|GR|HR|HU|IE|IS|IT|LI|LT|LU|LV|MC|MD|ME|MK|MT|NL|NO|PL|PT|RO|RS|RU|SE|SI|SK|SM|TR|UA|VA|XK)\s*\)\s*$/i;
+  const normCommune = s => norm(String(s || '').replace(countrySuffix, '').replace(/\s*\(\s*(?:\d{2,5}|2[AB])\s*\)\s*$/, '').replace(/\\(?=['’])/g, '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').replace(/\bFrance\s*$/i, '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').trim());
 
   const DEPARTEMENTS = {}; for (const [code, [nom, region, chefLieu, lat, lng]] of Object.entries(D)) DEPARTEMENTS[code] = { code, nom, region, chefLieu, lat, lng };
   const VILLES = [];
@@ -322,6 +323,13 @@
     const matches = paysEuropeNoms.get(normCommune(nom));
     return matches?.length === 1 ? matches[0] : null;
   }
+  function paysEuropeParGps(nom, candidates, p) {
+    if (!Array.isArray(candidates) || candidates.length < 2) return null;
+    const checks = candidates.map(code => [code, verifierGpsEurope(nom,code,p.lat,p.lng)]);
+    if (checks.some(([,ok])=>ok===null)) return null;
+    const matches = checks.filter(([,ok])=>ok===true);
+    return matches.length===1 ? matches[0][0] : null;
+  }
   async function chargerPaysEuropeMission(m, cote, fetchFn) {
     const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
     const postal = postalMission(m,cote), nom = m[pre + '_city'] || p.city;
@@ -329,7 +337,13 @@
     if (!postal) {
       const dep = codeDepartement(m[pre+'_department']);
       if (aliasCommune(nom,dep) || (indexVilles.get(normCommune(nom)) || []).some(v=>DEPARTEMENTS[v.dep])) return false;
-      return chargerPaysEuropeNom(nom,fetchFn);
+      const changed = await chargerPaysEuropeNom(nom,fetchFn);
+      const candidates = paysEuropeNoms.get(normCommune(nom)) || [];
+      if (candidates.length > 1 && p.lat != null && p.lng != null && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)) && Math.abs(Number(p.lat))<=90 && Math.abs(Number(p.lng))<=180 && (Number(p.lat)!==0 || Number(p.lng)!==0)) {
+        await Promise.allSettled(candidates.map(code=>chargerCommunesEurope(code,fetchFn)));
+        return changed || !!paysEuropeParGps(nom,candidates,p);
+      }
+      return changed;
     }
     const shard = shardPostalEurope(postal);
     if (paysEuropeShards.has(shard)) return false;
@@ -389,6 +403,8 @@
     const d = String(m[pre + '_department'] || '').trim().toUpperCase();
     if (codes.has(d) && d !== 'FR') return d;
     const nom = m[pre + '_city'] || p.city;
+    const suffix = String(nom || '').match(countrySuffix);
+    if (suffix) return suffix[1].toUpperCase();
     const postal = postalMission(m,cote);
     // A partial European index cannot establish global uniqueness.
     // Use postal evidence only when no French exact-name candidate exists.
@@ -398,6 +414,8 @@
       if (!postal && !aliasCommune(nom,codeDepartement(d))) {
         const byName = paysEuropeParNom(nom);
         if (byName) return byName;
+        const byGps = paysEuropeParGps(nom,paysEuropeNoms.get(normCommune(nom)),p);
+        if (byGps) return byGps;
         // Un index européen complet signalant une ambiguïté prime sur l'index frontalier partiel.
         if (paysEuropeNoms.has(normCommune(nom))) return null;
       }
