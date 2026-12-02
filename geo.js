@@ -323,6 +323,13 @@
     const matches = paysEuropeNoms.get(normCommune(nom));
     return matches?.length === 1 ? matches[0] : null;
   }
+  function paysEuropeParGps(nom, candidates, p) {
+    if (!Array.isArray(candidates) || candidates.length < 2) return null;
+    const checks = candidates.map(code => [code, verifierGpsEurope(nom,code,p.lat,p.lng)]);
+    if (checks.some(([,ok])=>ok===null)) return null;
+    const matches = checks.filter(([,ok])=>ok===true);
+    return matches.length===1 ? matches[0][0] : null;
+  }
   async function chargerPaysEuropeMission(m, cote, fetchFn) {
     const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
     const postal = postalMission(m,cote), nom = m[pre + '_city'] || p.city;
@@ -330,7 +337,13 @@
     if (!postal) {
       const dep = codeDepartement(m[pre+'_department']);
       if (aliasCommune(nom,dep) || (indexVilles.get(normCommune(nom)) || []).some(v=>DEPARTEMENTS[v.dep])) return false;
-      return chargerPaysEuropeNom(nom,fetchFn);
+      const changed = await chargerPaysEuropeNom(nom,fetchFn);
+      const candidates = paysEuropeNoms.get(normCommune(nom)) || [];
+      if (candidates.length > 1 && p.lat != null && p.lng != null && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)) && Math.abs(Number(p.lat))<=90 && Math.abs(Number(p.lng))<=180 && (Number(p.lat)!==0 || Number(p.lng)!==0)) {
+        await Promise.allSettled(candidates.map(code=>chargerCommunesEurope(code,fetchFn)));
+        return changed || !!paysEuropeParGps(nom,candidates,p);
+      }
+      return changed;
     }
     const shard = shardPostalEurope(postal);
     if (paysEuropeShards.has(shard)) return false;
@@ -401,6 +414,8 @@
       if (!postal && !aliasCommune(nom,codeDepartement(d))) {
         const byName = paysEuropeParNom(nom);
         if (byName) return byName;
+        const byGps = paysEuropeParGps(nom,paysEuropeNoms.get(normCommune(nom)),p);
+        if (byGps) return byGps;
         // Un index européen complet signalant une ambiguïté prime sur l'index frontalier partiel.
         if (paysEuropeNoms.has(normCommune(nom))) return null;
       }
