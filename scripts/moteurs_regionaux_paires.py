@@ -30,11 +30,23 @@ for id_,file,b in nets:
         for t in trips:
             if not active(t['service_id'],d):continue
             s=sorted(st.get(t['trip_id'],[]),key=lambda x:int(x['stop_sequence']))
-            if len(s)<2 or s[0]['stop_id'] not in stops or s[-1]['stop_id'] not in stops:continue
-            a,c=stops[s[0]['stop_id']],stops[s[-1]['stop_id']]
-            if not(inb(a) and inb(c)) or abs(a[0]-c[0])+abs(a[1]-c[1])<0.01:continue
-            if not('06:00:00'<=s[0]['departure_time']<='20:00:00'):continue
-            founds[cls]={'date':d.isoformat(),'jour':cls,'from':{'lat':a[0],'lon':a[1]},'to':{'lat':c[0],'lon':c[1]},'dep':s[0]['departure_time']};break
+            # Tester aussi les arrêts intermédiaires : une navette circulaire
+            # peut revenir à son point de départ. Conserver les horaires GTFS,
+            # ne jamais inventer une durée ni un arrêt.
+            candidates=[x for x in s if x['stop_id'] in stops and inb(stops[x['stop_id']])]
+            for i,first in enumerate(candidates[:-1]):
+                dep=first.get('departure_time','')
+                if not ('06:00:00'<=dep<='20:00:00') or first.get('pickup_type')=='1':continue
+                a=stops[first['stop_id']]
+                for last in reversed(candidates[i+1:]):
+                    arr=last.get('arrival_time','')
+                    if not arr or arr<=dep or last.get('drop_off_type')=='1':continue
+                    c=stops[last['stop_id']]
+                    if abs(a[0]-c[0])+abs(a[1]-c[1])<0.002:continue
+                    founds[cls]={'date':d.isoformat(),'jour':cls,'from':{'lat':a[0],'lon':a[1]},'to':{'lat':c[0],'lon':c[1]},'dep':dep}
+                    break
+                if cls in founds:break
+            if cls in founds:break
     if not founds: out.append({'id':id_,'file':file,'trips':len(trips),'error':'aucune course dans l’emprise sur 8 jours'})
     for f in founds.values(): out.append({'id':id_,'file':file,'trips':len(trips),**f})
 json.dump(out,open(sys.argv[1],'w'))
