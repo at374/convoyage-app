@@ -22,7 +22,7 @@ const lireLoc = () => { try { const v = JSON.parse(globalThis.CPAccount?.storage
   // (server/hiflow-sync-deploy/) — la lecture native en parallèle double le trafic vers Hiflow sans
   // gain de couverture, avec le même risque de blocage que celui rencontré sur DriiveMe ce matin.
   const PLATEFORMES_LECTURE_NATIVE_SUSPENDUES = ['DriiveMe', 'Hiflow'];
-  const natif = v => { try { if (window.CPNatif && typeof window.CPNatif.reglerPlateformes === 'function') { const liste = (v || ED.toutes).filter(x => PLATEFORMES_LECTURE_NATIVE_SUSPENDUES.indexOf(x) < 0); window.CPNatif.reglerPlateformes(JSON.stringify(liste)); } } catch (_) {} };
+  const natif = v => { try { if (window.CPNatif && typeof window.CPNatif.reglerPlateformes === 'function') { const visibles = v || ED.toutes; if (typeof window.CPNatif.reglerPlateformesVisibles === 'function') window.CPNatif.reglerPlateformesVisibles(JSON.stringify(visibles)); const liste = visibles.filter(x => PLATEFORMES_LECTURE_NATIVE_SUSPENDUES.indexOf(x) < 0); window.CPNatif.reglerPlateformes(JSON.stringify(liste)); } } catch (_) {} };
   // Met la liste à jour SUR PLACE : l'application garde la même référence.
   const appliquer = v => { const liste = v && v.length ? ED.toutes.filter(x => v.indexOf(x) >= 0) : ED.toutes.slice(); ED.plateformes.splice(0, ED.plateformes.length, ...liste); };
 
