@@ -2146,6 +2146,9 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const extendedPickup = await flexibleDeadline(timing.original || m,pickupDate);
       if (!panel.isConnected || $('btnTransportsMission') !== bt || $('feuille').hidden) return;
       const searchPickupDate = extendedPickup || pickupDate;
+      const extendedNextPickup = next ? await flexibleDeadline(next._cpTimingOriginal || next,next.pickup_start) : null;
+      if (!panel.isConnected || $('btnTransportsMission') !== bt || $('feuille').hidden) return;
+      const searchNextPickupDate = next ? (extendedNextPickup || next.pickup_start) : null;
       const deliveryDate = Number.isFinite(Date.parse(transportDelivery || '')) ?
         transportDelivery : null;
       // Fenêtres de la mission : prise en charge (début–fin) et livraison (début–fin) ; marge de sécurité ajoutée.
@@ -2871,7 +2874,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         // Jonction vers la mission suivante : fenêtre de prise en charge (début–fin) ; si elle a lieu un autre jour que la livraison,
         // les trajets cherchés sont ceux du jour de la mission (départ dès 04:00 ce jour-là, au cas où l'on dormirait sur place).
         const nextDay=next?parisServiceDay(next.pickup_start):null,delivDay=deliveryDate?parisServiceDay(deliveryDate):null;
-        const jonctionLatest=next?next.pickup_start:null;
+        const jonctionLatest=searchNextPickupDate;
         const etaDeparture=convoyage?.status==='en_route'?convoyage.etaDepartureAt:null;
         const departureAfterDelivery=iso=>etaDeparture&&(!iso||Date.parse(etaDeparture)>Date.parse(iso))?etaDeparture:iso;
         const jonctionStart=plancher(departureAfterDelivery(nextDay&&delivDay&&nextDay>delivDay?parisIso(nextDay,4,0):deliveryDate));
@@ -3312,7 +3315,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           to:homePoint,earliestDeparture:deliveryDate});
         if (next && deliveryDate && next.pickup_start) gtfsTasks.push({label:'Jonction',
           from:point(G.coordonnees(m,'destination')),to:point(G.coordonnees(next,'origin')),
-          earliestDeparture:deliveryDate,latestArrival:next.pickup_start,marginMinutes:securityMarginMin});
+          earliestDeparture:deliveryDate,latestArrival:searchNextPickupDate,marginMinutes:securityMarginMin});
         const signature = JSON.stringify(gtfsTasks);
         if (signature === gtfsTaskSignature) return;
         stopGTFSTransports();
@@ -3337,7 +3340,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       if (window.CPSwissTransport && next && deliveryDate && next.pickup_start) {
         const swissFrom = G.coordonnees(m, 'destination');
         const swissTo = G.coordonnees(next, 'origin');
-        const nextPickupMs = Date.parse(next.pickup_start);
+        const nextPickupMs = Date.parse(searchNextPickupDate);
         const swissZone = p => !window.CPTransportHub?.inSwissArea || (p && window.CPTransportHub.inSwissArea({lat:Number(p.lat),lon:Number(p.lng)}));
         if (transportAddressPoint(swissFrom) && transportAddressPoint(swissTo) && (swissZone(swissFrom) || swissZone(swissTo)) &&
             Number.isFinite(nextPickupMs) && nextPickupMs > Date.parse(deliveryDate)) {
@@ -3419,7 +3422,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         refresh();
       };
       bt.cpRefreshRegional = () => regionalRefreshers.forEach(refresh => refresh());
-      regionalSlot('Jonction', () => [regionalPoint(G.coordonnees(m,'destination')),regionalPoint(next && G.coordonnees(next,'origin')),deliveryDate,next?.pickup_start,securityMarginMin], (panel,signal) => {
+      regionalSlot('Jonction', () => [regionalPoint(G.coordonnees(m,'destination')),regionalPoint(next && G.coordonnees(next,'origin')),deliveryDate,searchNextPickupDate,securityMarginMin], (panel,signal) => {
       // Regional journeys use a configured endpoint or the public M provider,
       // only when both mission endpoints have exact GPS.
       if (regionalEngineReady && regionalProviderReady && next && deliveryDate) {
@@ -3443,7 +3446,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           }).then(answer => {
             if (!regionalActive() || !regionalStatus.isConnected) return;
             const options = window.CPRegionalRouting.feasibleBetween(
-              answer.itineraries, deliveryDate, next.pickup_start, securityMarginMin);
+              answer.itineraries, deliveryDate, searchNextPickupDate, securityMarginMin);
             regionalStatus.textContent = options.length ?
               'Jonction régionale : ' + options.length +
               ' proposition(s) théoriques, horaires et circulation à vérifier :' :
@@ -3451,7 +3454,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             if (window.CPTransportAdapters && window.CPTransportRanking && options.length) {
               const ranked = window.CPTransportRanking.rank(
                 window.CPTransportAdapters.withVerifiedFares(window.CPTransportAdapters.adaptRegional(options,'Régional')),
-                {deadline:next.pickup_start,earliestDeparture:deliveryDate,marginMinutes:securityMarginMin});
+                {deadline:searchNextPickupDate,earliestDeparture:deliveryDate,marginMinutes:securityMarginMin});
               if (ranked.length) {
                 showRegionalChoices(regionalStatus, ranked, 'Jonction mission · comparer');
               }
@@ -3580,7 +3583,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             if (window.CPTransportAdapters && window.CPTransportRanking) {
               const normalized = window.CPTransportAdapters.withVerifiedFares(window.CPTransportAdapters.adaptSNCF(itineraries));
               const deadline = label === 'Aller' && searchPickupDate ? searchPickupDate :
-                label === 'Jonction' && next?.pickup_start ? next.pickup_start : null;
+                label === 'Jonction' && searchNextPickupDate ? searchNextPickupDate : null;
               const choices = window.CPTransportRanking.rank(normalized,{
                 deadline,earliestDeparture:label === 'Retour' || label === 'Jonction' ? deliveryDate : null,
                 direction:label === 'Retour' ? 'return' : 'outbound',marginMinutes:securityMarginMin});
@@ -3618,7 +3621,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         if (deliveryDate) railSearch('Retour',()=>({fromStation:missionStation(m,'destination'),toStation:homeStation(),when:deliveryDate,arriveBy:false}));
         if (next && deliveryDate) railSearch('Jonction',()=>({fromStation:missionStation(m,'destination'),
           toStation:missionStation(next,'origin'),when:deliveryDate,arriveBy:false,
-          latestArrival:Date.parse(next.pickup_start)-securityMarginMin*60000}));
+          latestArrival:Date.parse(searchNextPickupDate)-securityMarginMin*60000}));
       }
       // Regional return from the exact delivery point to the configured home
       // coordinate (which may only represent a city centre, not a door).
