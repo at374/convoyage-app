@@ -1041,3 +1041,25 @@ console.log('PASS: Agenda click refreshes visible mission, uses new button, conf
   ]}}]};
   assert.equal(detect(walking),'2026-11-27T06:44:00.000Z','walking leg ignored');
 }
+
+
+ // Cache transport : aucune réutilisation si le GPS a changé ou est incomplet.
+{
+  const fs=require('node:fs'), vm=require('node:vm');
+  const source=fs.readFileSync(require('node:path').join(__dirname,'..','app.js'),'utf8');
+  const start=source.indexOf('const sameTransportEndpoints =');
+  const end=source.indexOf('function saveTransportViews',start);
+  assert.ok(start>=0&&end>start);
+  const same=vm.runInNewContext(source.slice(start,end)+';sameTransportEndpoints');
+  const from={lat:45.9,lon:6.1}, to={lat:45.691022,lon:4.907942};
+  const task={from,to};
+  assert.equal(same({task},task),true);
+  assert.equal(same({task:{from,to:{lat:45.696,lon:4.944}}},task),false);
+  assert.equal(same({task:{from:{lat:45.8,lon:6.1},to}},task),false);
+  assert.equal(same({task:{from,to:{lat:'45.691022',lng:'4.907942'}}},task),true);
+  for(const p of [{lat:null,lon:4.9},{lat:'',lon:4.9},{lat:45,lon:null},{lat:45,lon:''},{lat:45,lon:Infinity},{lat:91,lon:4},{lat:45,lon:181},{lat:0,lon:0}]){
+    const invalid={from,to:p};
+    assert.equal(same({task:invalid},invalid),false,JSON.stringify(p));
+  }
+  assert.equal(same(null,task),false);
+}
