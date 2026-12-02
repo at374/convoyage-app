@@ -448,7 +448,7 @@
     const operator = norm([m[cote + '_name'],m[pre + '_name'],p.name,p.label,p.company,p.address,m.provider,m.prestataire,m.client,m.customer,m.company,...candidates].filter(x=>typeof x==='string').join(' '));
     const missionIds = [m.id,m.mission_id,m.external_id,m.platform_id,m.reference,m.number,m.mission_number,m.platform_mission_id];
     const confirmedMission = missionIds.some(id=>/^(?:hiflow[-_: ]?)?1300971$/i.test(String(id||'')));
-    const unnumbered = /^(?:chemin du charbonnier)(?:\s+(?:69200|69800))?(?:\s+saint priest)?$/.test(norm(a));
+    const unnumbered = /^(?:chemin du charbonnier)(?:\s+(?:69200|69800))?(?:\s+saint priest)?$/.test(norm(a).replace(/[^a-z0-9]+/g,' ').trim());
     if (city === 'saint priest' && unnumbered && (/\bayvens\b/.test(operator)||confirmedMission))
       return {a:'75 chemin du Charbonnier, 69800 Saint-Priest',v,cp:'69800',d};
     return { a, v, cp, d };
