@@ -207,7 +207,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       G.chargerCommunesEurope(pays, u => fetch(u)),
       G.chargerCodesPostauxEurope(pays, u => fetch(u))
     ]).then(results => {
-      if (results.some(r => r.status === 'fulfilled')) try { listeMissions(); } catch (_) {}
+      if (results.some(r => r.status === 'fulfilled')) try { rafraichirLectureMissions(); } catch (_) {}
     });
     chargementsEurope.set(pays, job);
   }
@@ -218,7 +218,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (paysEuropeRecherches.has(key)) return;
     paysEuropeRecherches.set(key,true);
     G.chargerPaysEuropeMission(m,cote,u=>fetch(u)).then(changed=>{
-      if (changed) try { listeMissions(); } catch (_) {}
+      if (changed) try { rafraichirLectureMissions(); } catch (_) {}
       else paysEuropeRecherches.delete(key);
     }).catch(()=>{setTimeout(()=>paysEuropeRecherches.delete(key),60000);});
   }
@@ -411,8 +411,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       if (!api.connecte) return verrouillerEcran();
       if (!silencieux) toast('Hors connexion : dernières données affichées');
     }
-    const ancresLecture = ancreLectureMissions();
-    afficher(); restaurerLectureMissions(ancresLecture); ouvrirMissionDemandee();
+    rafraichirLectureMissions(true); ouvrirMissionDemandee();
   }
   // Notification tant que l'application est ouverte ou en arrière-plan récent. Les notifications
   // application fermée demandent l'envoi « push » (étape suivante, côté serveur).
@@ -571,7 +570,28 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       break;
     }
   }
+  // One path for every background list refresh, including asynchronous geography.
+  let rafraichissementLectureTimer = null, rafraichissementLectureComplet = false;
+  function rafraichirLectureMissions(complet = false) {
+    if (etat.onglet !== 'missions' || !$('liste')) { if (complet) afficher(); return; }
+    rafraichissementLectureComplet ||= complet;
+    if (rafraichissementLectureTimer !== null) clearTimeout(rafraichissementLectureTimer);
+    const executer = () => {
+      rafraichissementLectureTimer = null;
+      if (etat.onglet !== 'missions' || !$('liste')) { rafraichissementLectureComplet = false; return; }
+      if (performance.now() - dernierDefilement < 250) {
+        rafraichissementLectureTimer = setTimeout(executer, 250); return;
+      }
+      const ancres = ancreLectureMissions(), entier = rafraichissementLectureComplet;
+      rafraichissementLectureComplet = false;
+      if (entier) afficher(); else listeMissions();
+      restaurerLectureMissions(ancres);
+    };
+    executer();
+  }
   function afficher() {
+    // Native browser anchoring must not compete with our stable mission identity anchor.
+    document.documentElement.style.overflowAnchor = etat.onglet === 'missions' ? 'none' : '';
     $('onglets').hidden = false; $('actualiser').hidden = false; majPastille();
     const nonLues = seulesNouvelles(etat.alertes).filter(a => !a.lue).length; const b = $('badge'); b.hidden = !nonLues; b.textContent = nonLues > 99 ? '99+' : nonLues;
     for (const x of document.querySelectorAll('#onglets button')) x.classList.toggle('actif', x.dataset.onglet === etat.onglet);
@@ -600,7 +620,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     try { for (const m of etat.missions.slice(0, 400)) for (const cote of ['origin', 'destination']) { if (nb >= 25) break; const cle = G.cleAdresse(m, cote); if (!cle || G.POINTS[cle] || (gpsMem.rate[cle] && Date.now() - gpsMem.rate[cle] < 864e5)) continue; const c0 = m[cote]; if (c0 && Number.isFinite(Number(c0.lat)) && Number(c0.lat) !== 0) continue; nb++;
       try { const r = await G.chercherPoint(m, cote, u => fetch(u)); if (r && r.trouve) { const resolvedKey = r.cle || cle;
           G.POINTS[resolvedKey] = r.point; gpsMem.pts[resolvedKey] = r.point; n++; } else gpsMem.rate[cle] = Date.now(); } catch (_) { gpsMem.rate[cle] = Date.now(); } }
-    } finally { gpsOccupe = false; ecrireLocal('cp_gps', gpsMem); if (n) { const ancres = ancreLectureMissions(); listeMissions(); restaurerLectureMissions(ancres); } } }, 1500); }
+    } finally { gpsOccupe = false; ecrireLocal('cp_gps', gpsMem); if (n) rafraichirLectureMissions(); } }, 1500); }
   const mentionGps = (m, cote) => { const c = G.coordonnees(m, cote); const t = !c ? ['⚠️', 'aucun point GPS (lieu inconnu)'] : c.precision === 'gps' ? ['📍', 'point GPS exact (donné par la plateforme)'] : c.precision === 'adresse' ? ['📍', 'point GPS de l’adresse (vérifié)'] : c.precision === 'rue' ? ['📍', 'point GPS de la rue (vérifié)'] : c.precision === 'ville' ? ['📌', 'approximatif : centre de la ville'] : ['📌', 'approximatif : centre du département']; return `<span class="doux gpsInfo">${t[0]} ${esc(t[1])}</span>`; };
   // V138 : fenêtre « trajet à vol d'oiseau » : schéma départ → arrivée (sans fond de carte, rien n'est téléchargé), distance à vol d'oiseau et route estimée.
   function popupVol(m) {
@@ -999,7 +1019,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (manuel) toast('Localisation…');
     navigator.geolocation.getCurrentPosition(p => {
       etat.pos = { lat: Math.round(p.coords.latitude * 1000) / 1000, lng: Math.round(p.coords.longitude * 1000) / 1000, at: Date.now() };
-      ecrireLocal('cp_position', etat.pos); infoPosition(); if ($('liste')) listeMissions(); if (manuel) toast('Position mise à jour'); syncFiltresAlertes();
+      ecrireLocal('cp_position', etat.pos); infoPosition(); if ($('liste')) rafraichirLectureMissions(); if (manuel) toast('Position mise à jour'); syncFiltresAlertes();
     }, e => { if (manuel || etat.posMax > 0) toast(e && e.code === 1 ? 'Localisation refusée : autorise-la pour Convoyage (réglages du téléphone ou du site)' : 'Position introuvable pour l’instant'); },
     { enableHighAccuracy: false, timeout: 20000, maximumAge: 5 * 60000 });   // une seule lecture, position récente (≤ 5 min) réutilisée
   }
@@ -4596,12 +4616,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     // communes frontalières ci-dessous) — c'est ce jeu de données qui permet au filtre et à l'affichage « distance
     // à vol d'oiseau » de fonctionner pour la quasi-totalité des missions, sans attendre un géocodage réseau par
     // ville. Dès qu'il est chargé, on réaffiche la liste pour que les distances/filtres se mettent à jour.
-    G.chargerCommunesFrance(u => fetch(u)).then(n => { if (n) try { listeMissions(); } catch (_) {} }).catch(() => {});
-    G.chargerAliasesCommunes(u => fetch(u)).then(n => { if (n) try { listeMissions(); } catch (_) {} }).catch(() => {});
+    G.chargerCommunesFrance(u => fetch(u)).then(n => { if (n) try { rafraichirLectureMissions(); } catch (_) {} }).catch(() => {});
+    G.chargerAliasesCommunes(u => fetch(u)).then(n => { if (n) try { rafraichirLectureMissions(); } catch (_) {} }).catch(() => {});
     // V246 (demande de Laurent) : communes des pays limitrophes (Suisse, Belgique, Luxembourg, Allemagne, Italie,
     // Espagne, Monaco, Andorre), chargées une fois au démarrage pour que le filtre « Ville + rayon » et les distances
     // sachent repérer ces villes sans attendre une recherche réseau par mission.
-    setTimeout(() => { G.chargerVillesFrontalieres(u => fetch(u)).then(n => { if (n) try { listeMissions(); } catch (_) {} }).catch(() => {}); }, 2000);
+    setTimeout(() => { G.chargerVillesFrontalieres(u => fetch(u)).then(n => { if (n) try { rafraichirLectureMissions(); } catch (_) {} }).catch(() => {}); }, 2000);
   }
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js'); } catch (_) {} }
   function verrouillerEcran() {
