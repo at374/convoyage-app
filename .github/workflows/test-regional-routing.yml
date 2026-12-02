@@ -49,3 +49,7 @@ jobs:
         run: |
           python3 scripts/moteurs_regionaux_paires.py /tmp/neighbour-pairs.json cars_allier aleo mobivie maelis jvmalin-remi-18 jvmalin-agglobus-bourges jvmalin-remi-45 jvmalin-amelys-montargis ge_tcat ge_cmonbus
           node scripts/verifier-moteurs-regionaux.cjs /tmp/neighbour-pairs.json
+      - name: Validate TAO and Fluo on official timetables
+        run: |
+          python3 scripts/moteurs_regionaux_paires.py /tmp/tao-fluo-pairs.json tao_orleans fluo-grand-est jvmalin-tao-orleans jvmalin-tao-orleans_part_2 jvmalin-tao-orleans_part_3 jvmalin-tao-orleans_part_4 jvmalin-tao-orleans_part_5 jvmalin-tao-orleans_part_6
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/tao-fluo-pairs.json
