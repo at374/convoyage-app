@@ -85,8 +85,16 @@
     if(!Number.isFinite(finMs)||h==null||h<=0)return Number.isFinite(pickupEnd)?pickupEnd:debutMs;
     return Math.min(Number.isFinite(pickupEnd)?pickupEnd:Infinity,finMs-h*H);
   }
+  // Réduction réservée aux deux points GPS exacts, jamais aux centres de communes.
+  function margeJonction(a,b,reglages) {
+    const normale=Math.max(5,n(reglages?.marge_minutes)??60);
+    if(!a||!b||a.precision!=='gps'||b.precision!=='gps')return normale;
+    const km=G.volOiseauKm(a,b);
+    if(!Number.isFinite(km))return normale;
+    return km<=0.05?5:km<=0.5?Math.min(normale,10):normale;
+  }
   function avants(source, disponibles, reglages, options = {}) {
-    const r={...DEFAUTS,...(reglages||{})}, marge=(n(r.marge_minutes)??60)*60000;
+    const r={...DEFAUTS,...(reglages||{})};
     const cible=G.coordonnees(source,'origin'), destination=G.coordonnees(source,'destination');
     const kmCible=n(source.distance_km)??(cible&&destination?G.routeKm(cible,destination):null);
     const dureeVerifiee=n(options.dureeSansPeageH);
@@ -101,6 +109,7 @@
       const o=G.coordonnees(c,'origin'), d=G.coordonnees(c,'destination');
       if(!o||!d||o.precision==='departement'||d.precision==='departement')continue;
       const km=G.routeKm(d,cible);if(!Number.isFinite(km)||km>=50)continue;
+      const margeMinutes=margeJonction(d,cible,r),marge=margeMinutes*60000;
       const a=debut(c), livraisonMin=Date.parse(c.delivery_start||''), livraisonMax=Date.parse(c.delivery_end||c.delivery_start||'');
       if(a==null||a<maintenant||jourParis(a)!==jourParis(debutCible??limite))continue;
       // Une fenêtre de livraison ne mesure pas la durée de conduite.
@@ -112,13 +121,18 @@
       const finReelle=Math.max(a+conduite*H,Number.isFinite(livraisonMin)?livraisonMin:0);
       if(Number.isFinite(livraisonMax)&&finReelle>livraisonMax)continue;
       if(jourParis(finReelle)!==jourParis(debutCible??limite))continue;
-      const liaison=C.liaisonMoinsChere(km,r,(limite-finReelle-marge)/H);
+      let liaison=C.liaisonMoinsChere(km,r,(limite-finReelle-marge)/H);
+      const distanceJonction=G.volOiseauKm(d,cible);
+      if(liaison&&km<2&&Number.isFinite(distanceJonction)&&distanceJonction>0){
+        const heures=distanceJonction*1.25/4;
+        liaison=finReelle+heures*H+marge<=limite?{km:Math.round(distanceJonction*1250)/1000,heures,cout:0,mode:'marche estimée'}:null;
+      }
       if(!liaison)continue;
       const arrivee=finReelle+liaison.heures*H+marge;
       if(arrivee>limite||jourParis(arrivee)!==jourParis(debutCible??limite))continue;
       if(agenda.some(x=>a<x.b&&Math.max(arrivee,debutCible??arrivee)>x.a))continue;
       const pickupPropose=Math.max(arrivee,debutCible??arrivee);
-      res.push({mission:c,liaison,arrivee,finMission:finReelle,pickupPropose,pickupLimite:limite,dureeCibleConfirmee:dureeVerifiee!=null,dureeAvantConfirmee:conduiteVerifiee!=null,estimations:['transport de jonction non confirmé','durée de convoyage à vérifier'],statut:'estime'});
+      res.push({mission:c,liaison,arrivee,finMission:finReelle,pickupPropose,pickupLimite:limite,margeMinutes,dureeCibleConfirmee:dureeVerifiee!=null,dureeAvantConfirmee:conduiteVerifiee!=null,estimations:['transport de jonction non confirmé','durée de convoyage à vérifier'],statut:'estime'});
     }
     return res.sort((a,b)=>a.liaison.cout-b.liaison.cout||b.arrivee-a.arrivee);
   }
@@ -128,7 +142,7 @@
     const out = {}; for (const m of acceptees) out[cle(m)] = retours(m, dispo, reglages, { acceptees }).compatibles.length;
     return out;
   }
-  const api = { limiteAvant, avants, retours, resumeAgenda, fin, debut, domicile, DEFAUTS, cle };
+  const api = { margeJonction, limiteAvant, avants, retours, resumeAgenda, fin, debut, domicile, DEFAUTS, cle };
   root.CPRetours = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
