@@ -2133,14 +2133,20 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const flexibleDeadline = async (mission, pickup) => {
         const rule = window.CPDeliveryDeadline;
         const start = Date.parse(pickup || ''), end = Date.parse(mission.pickup_end || '');
-        if (!rule || !Number.isFinite(start) || !Number.isFinite(end) || end <= start || hfDates(mission)) return null;
-        const day = value => new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));
+        if (!rule || !Number.isFinite(start) || (mission.kind === 'acceptee' && mission.platform === 'Hiflow' && dMail(mission))) return null;
+        const day = value => {
+          const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value)).map(p=>[p.type,p.value]));
+          return parts.year+'-'+parts.month+'-'+parts.day;
+        };
+        const clock = value => new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(value));
         const serviceDay = day(start);
-        if (serviceDay !== day(end)) return null;
+        const unspecified = clock(start)==='00:00' && (!Number.isFinite(end) || (day(end)===serviceDay && ['00:00','23:59'].includes(clock(end))));
+        const flexible = Number.isFinite(end) && end>start && day(end)===serviceDay;
+        if (!unspecified && !flexible) return null;
         const a = G.coordonnees(mission,'origin'), b = G.coordonnees(mission,'destination');
         if (![a,b].every(p => p && ['gps','adresse'].includes(p.precision))) return null;
         const seconds = await rule.requestTollFreeSeconds(a,b);
-        const limit = rule.latestPickup({day:serviceDay,roadSeconds:seconds,pickupEnd:mission.pickup_end,deliveryEnd:mission.delivery_end});
+        const limit = rule.latestPickup({day:serviceDay,roadSeconds:seconds,pickupEnd:unspecified ? undefined : mission.pickup_end,deliveryEnd:mission.delivery_end});
         return limit && Date.parse(limit)>start ? limit : null;
       };
       const extendedPickup = await flexibleDeadline(timing.original || m,pickupDate);
