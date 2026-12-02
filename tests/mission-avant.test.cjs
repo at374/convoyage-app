@@ -137,3 +137,15 @@ test('unnumbered logistics site requires explicit matching site identity',()=>{
   assert.equal(HE.reference({origin:{...origin,site:'DVTA Parc 2'}},'origin',ref),ref.etablissements[0]);
   assert.equal(HE.reference({origin:{...origin,site:'DVTA Parc 2',postal_code:'86221'}},'origin',ref),null);
 });
+
+test('unnumbered site has the same cache and registry key only when explicitly identified',()=>{
+  const catalogue=require('../data/horaires-etablissements-sources.json');
+  const {registreDepuisCatalogue}=require('../server/horaires-registre.cjs');
+  const origin={street:'Impasse des Sables',city:'Ingrandes',postal_code:'86220',country:'France'};
+  const m={...heMission,origin:{...origin,site:'DVTA Parc 2'}};
+  const key=HE.key(m,'origin',catalogue);
+  assert.ok(key);
+  assert.equal(HE.key({...m,origin},'origin',catalogue),null);
+  assert.ok(registreDepuisCatalogue(catalogue).some(e=>e.key===key));
+  assert.ok(HE.recherches([m],{},heNow,catalogue).some(e=>e.key===key));
+});
