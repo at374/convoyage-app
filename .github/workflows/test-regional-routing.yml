@@ -45,3 +45,7 @@ jobs:
         run: |
           python3 scripts/moteurs_regionaux_paires.py /tmp/mobigo-bfc-pairs.json mobigo_bfc_nievre mobigo_bfc_yonne mobigo_bfc_cote_d_or mobigo_bfc_haute_saone mobigo_bfc_doubs mobigo_bfc_jura mobigo_bfc_saone_et_loire
           node scripts/verifier-moteurs-regionaux.cjs /tmp/mobigo-bfc-pairs.json
+      - name: Validate neighbouring networks on official timetables
+        run: |
+          python3 scripts/moteurs_regionaux_paires.py /tmp/neighbour-pairs.json cars_allier aleo mobivie maelis jvmalin-remi-18 jvmalin-agglobus-bourges jvmalin-remi-45 jvmalin-amelys-montargis ge_tcat ge_cmonbus
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/neighbour-pairs.json
