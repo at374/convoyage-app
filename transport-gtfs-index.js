@@ -468,7 +468,19 @@ function frequencyWindows(files,index,date,originStopId,destinationStopId){
  }
  return results;
 }
-const api={parseCSV,csvRows,activeServices,buildIndex,frequencyWindows,scheduledTrips,directTrips,transferTrips,nearbyStops,nearbyDirectTrips,nearbyTransferTrips,boundaryLegs};
+function nearbyFrequencyWindows(files,index,date,origin,destination,radiusMeters=700){
+ if(!origin||!destination||!index.frequencyTemplates?.size)return [];
+ const origins=nearbyStops(index,origin.lat,origin.lon,radiusMeters);
+ const destinations=nearbyStops(index,destination.lat,destination.lon,radiusMeters);
+ const results=[];
+ for(const a of origins)for(const b of destinations){
+  for(const window of frequencyWindows(files,index,date,a.stopId,b.stopId)){
+   results.push({...window,originStop:a,destinationStop:b,accessDistanceMeters:a.distanceMeters,egressDistanceMeters:b.distanceMeters});
+  }
+ }
+ return results.sort((a,b)=>a.accessDistanceMeters+a.egressDistanceMeters-b.accessDistanceMeters-b.egressDistanceMeters||a.windowStart.localeCompare(b.windowStart));
+}
+const api={parseCSV,csvRows,activeServices,buildIndex,frequencyWindows,nearbyFrequencyWindows,scheduledTrips,directTrips,transferTrips,nearbyStops,nearbyDirectTrips,nearbyTransferTrips,boundaryLegs};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPGTFSIndex=api;
 })(typeof window!=='undefined'?window:globalThis);
