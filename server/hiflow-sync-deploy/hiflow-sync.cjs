@@ -359,6 +359,23 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     }
   }
 
+  // Absence de compétence dans une réponse partielle ≠ retrait explicite de l'exigence.
+  for(const kind of ['disponible','acceptee']){
+    const missing=rows.filter(r=>r.kind===kind&&!r.vehicle?.competences?.length&&/^\d{5,10}$/.test(String(r.external_id)));
+    for(let i=0;i<missing.length;i+=100){
+      const batch=missing.slice(i,i+100);
+      const params=new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.'+kind,external_id:'in.('+batch.map(r=>r.external_id).join(',')+')',select:'external_id,vehicle'});
+      const response=await fetch(SUPABASE_URL+'/rest/v1/missions?'+params,{headers:{apikey:SERVICE_KEY,Authorization:'Bearer '+SERVICE_KEY}});
+      if(!response.ok)throw new Error('lecture des compétences précédentes impossible : '+response.status);
+      const previous=new Map((await response.json()).map(r=>[String(r.external_id),r.vehicle]));
+      for(const row of batch){
+        const old=previous.get(String(row.external_id));
+        const w=(Array.isArray(old?.competences)?old.competences:[]).filter(x=>typeof x==='string'&&/^(Plaque W garage obligatoire|Plaque W non obligatoire)$/i.test(x));
+        if(w.length)row.vehicle={...(row.vehicle||{}),competences:w};
+      }
+    }
+  }
+
   await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'missions', rows, 'user_id,platform,external_id,kind');
 
   // Sécurité (comme purgerApresLecture côté téléphone) : ne JAMAIS marquer « plus_vue » sur une lecture
