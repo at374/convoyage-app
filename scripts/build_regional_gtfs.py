@@ -280,14 +280,14 @@ FILTERED_MIRROR = [
     {'id': 'mobigo-bfc-doubs', 'network': 'Mobigo Doubs (25)',
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/a5f952a8-e0d1-439d-9881-b98fb6c202bb',
      'bounds': [46.50,5.53,47.67,7.15], 'keep_complete_trips': True, 'download_limit': 60 * 1024 * 1024},
-    {'id': 'mobigo-bfc-jura', 'network': 'Mobigo Bourgogne-Franche-Comté (Jura, Ain, Suisse)',
-     'url': 'https://transport.data.gouv.fr/resources/83931/download',
-     'bounds': [46.2, 5.3, 47.1, 6.3], 'download_limit': 120 * 1024 * 1024},
-    # 27/11/2026 : Mobigo Saône-et-Loire (départements limitrophes Rhône, Loire, Allier, Ain), même ressource
-    # officielle que l'extrait Jura ; courses complètes pour ne pas couper les lignes qui sortent de l'emprise.
-    {'id': 'mobigo-bfc-saone-et-loire', 'network': 'Mobigo Bourgogne-Franche-Comté (Saône-et-Loire)',
-     'url': 'https://transport.data.gouv.fr/resources/83931/download',
-     'bounds': [46.15, 3.80, 47.15, 5.30], 'keep_complete_trips': True, 'download_limit': 120 * 1024 * 1024},
+    {'id': 'mobigo-bfc-jura', 'network': 'Mobigo Jura (39)',
+     'url': 'https://exs.mobigo2.cityway.fr/gtfs.aspx?key=OPENDATA&operatorCode=UT39',
+     'bounds': [46.14, 4.97, 47.39, 6.22], 'keep_complete_trips': True, 'keep_transfers': True,
+     'download_limit': 60 * 1024 * 1024},
+    {'id': 'mobigo-bfc-saone-et-loire', 'network': 'Mobigo Saône-et-Loire (71)',
+     'url': 'https://exs.mobigo2.cityway.fr/gtfs.aspx?key=OPENDATA&operatorCode=UT71',
+     'bounds': [46.19, 3.15, 47.50, 5.61], 'keep_complete_trips': True, 'keep_transfers': True,
+     'download_limit': 60 * 1024 * 1024},
     # 27/11/2026 : la publication Tisséo dépasse 12 Mo (recopie brute refusée) -> extrait filtré, sans les tracés.
     {'id': 'tisseo-toulouse', 'network': 'Tisséo (Toulouse)',
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/64318177-f5b5-4144-a6be-2d0f22d26c77',

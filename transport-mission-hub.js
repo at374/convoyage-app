@@ -268,7 +268,7 @@ function bookingNote(nets){
  if(/totoom/i.test(n))return '📞 TOTOOM : réservation obligatoire, au plus tard 2 h avant le départ, sur totoom.fr, l’application Totoom ou au 07 71 10 02 45';
  if(/ginko/i.test(n))return '📞 transport à la demande Ginko : à réserver jusqu’à la veille avant 18 h, sur ginko.voyage ou au 03 70 27 71 60 (lundi–samedi 7 h–19 h) ; pas de réservation le dimanche et les jours fériés pour le lendemain';
  if(/divia/i.test(n))return '📞 transport à la demande Divia : compte à créer au préalable (appli « Divia à la demande », divia.fr ou 03 80 11 29 29, lundi–samedi 7 h–19 h) ; délai exact de réservation à confirmer auprès de Divia';
- if(/mobigo.*(?:nièvre|yonne)/i.test(n))return '📞 Mobigo : réservation obligatoire pour cette course. Consulte le délai de la ligne sur tad.viamobigo.fr ou au 03 80 11 29 29';
+ if(/mobigo.*(?:nièvre|yonne|jura|saône-et-loire)/i.test(n))return '📞 Mobigo : réservation obligatoire pour cette course. Consulte le délai de la ligne sur tad.viamobigo.fr ou au 03 80 11 29 29';
  if(/mobigo/i.test(n))return '📞 transport à la demande Mobigo : à réserver à l’avance, au plus tard la veille ; renseignements et réservation au 03 80 11 29 29 ; délai et numéro exacts sur la fiche horaire de la ligne';
  if(/haute[- ]savoie|y9[234]/i.test(n))return '📞 transport à la demande : à réserver 24 h à l’avance (la veille avant 16 h ; le vendredi avant 16 h pour un lundi) au 04 8000 7000';
  return '📞 transport à la demande : à réserver à l’avance (numéro et délai sur la fiche horaire de la ligne, repérer le petit téléphone)';
@@ -1341,8 +1341,8 @@ const LOCAL_GTFS_NETWORKS=[
  ['mobigo_bfc_haute_saone','Mobigo Haute-Saône (70)','mobigo-bfc-haute-saone.zip',[47.20,5.30,48.10,6.95]],
  ['mobigo_bfc_cote_d_or','Mobigo Côte-d’Or (21)','mobigo-bfc-cote-d-or.zip',[46.85,3.85,48.15,5.65]],
  ['mobigo_bfc_doubs','Mobigo Doubs (25)','mobigo-bfc-doubs.zip',[46.50,5.53,47.67,7.15]],
- ['mobigo_bfc_jura','Mobigo Bourgogne-Franche-Comté (Jura)','mobigo-bfc-jura.zip',[46.2,5.3,47.1,6.3]],
- ['mobigo_bfc_saone_et_loire','Mobigo Bourgogne-Franche-Comté (Saône-et-Loire)','mobigo-bfc-saone-et-loire.zip',[46.19,3.15,47.5,5.56]],
+ ['mobigo_bfc_jura','Mobigo Jura (39)','mobigo-bfc-jura.zip',[46.14,4.97,47.39,6.22]],
+ ['mobigo_bfc_saone_et_loire','Mobigo Saône-et-Loire (71)','mobigo-bfc-saone-et-loire.zip',[46.19,3.15,47.50,5.61]],
  ['zou_express_nord','ZOU ! Express (Alpes du Sud)','zou-express-nord.zip',[44.0,5.0,45.2,7.2]],
  ['zou_proximite_nord','ZOU ! Proximité (Hautes-Alpes, Vaucluse nord)','zou-proximite-nord.zip',[44.0,5.0,45.0,7.0]],
  ['cars_ain','Cars Région Ain','cars-region-ain.zip',[45.535,4.688,46.527,6.09]],
