@@ -5,7 +5,7 @@ function registreDepuisCatalogue(ref=catalogue){
   const entries=[];
   const seen=new Set(),duplicates=new Set();
   for(const e of ref.etablissements||[]){
-    const key=H.key({origin:{street:e.rue,city:e.ville,postal_code:e.code_postal,country:e.pays}},'origin');
+    const key=H.key({origin:{street:e.rue,city:e.ville,postal_code:e.code_postal,country:e.pays,site:e.site}},'origin',ref);
     if(!key||!e.nom)continue;
     if(seen.has(key)){duplicates.add(key);continue;}
     seen.add(key);
