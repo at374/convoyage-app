@@ -50,3 +50,41 @@ test('midnight placeholder without hours defaults to 09:00',()=>assert.equal(RT.
 test('midnight placeholder with verified opening uses actual opening',()=>{const c=withHours({...first,pickup_start:time('00:00'),pickup_end:time('11:00')},openings(['08:30','12:00']),morning);const x=search(c,withHours(target))[0];assert.equal(x.pickupAvant,Date.parse(time('08:30')));});
 test('midnight placeholder without hours retains unconfirmed status',()=>{const c={...first,pickup_start:time('00:00'),pickup_end:time('11:00')};const x=search(c)[0];assert.equal(x.pickupAvant,Date.parse(time('09:00')));assert.equal(x.horairesConfirmes,false);});
 test('explicit delivery start respected even if establishment opens earlier',()=>{const m=withHours({...target,delivery_start:time('16:30')},morning,morning);const x=search(withHours(first),m)[0];assert.equal(x.finCible,Date.parse(time('16:30')));});
+
+
+const HE=require('../horaires-etablissements.js');
+const heDay='2026-12-07';
+const heAddress={street:'28 Rue de la Poterie',city:'Mauléon',postal_code:'79700',country:'France'};
+const heMission={...first,origin:heAddress,pickup_start:time('00:00'),pickup_end:time('18:00')};
+const heReference={etablissements:[{nom:'Garage test',pays:'FR',code_postal:'79700',ville:'Mauléon',rue:'28 Rue de la Poterie',source:'https://example.org/horaires',horaires_habituels:{lun_ven:[['08:30','12:00'],['14:00','18:00']],dim:[]}}]};
+const heNow=Date.parse('2026-12-02T12:00:00Z');
+test('establishment key normalizes France and FR',()=>assert.equal(HE.key(heMission,'origin'),HE.key({...heMission,origin:{...heAddress,country:'FR'}},'origin')));
+test('catalogue refuses different street number or missing house number',()=>{
+  for(const street of ['29 Rue de la Poterie','Rue de la Poterie'])assert.equal(HE.reference({...heMission,origin:{...heAddress,street}},'origin',heReference),null);
+});
+test('catalogue refuses ambiguous duplicate establishment addresses',()=>assert.equal(HE.reference(heMission,'origin',{etablissements:[...heReference.etablissements,...heReference.etablissements]}),null));
+test('Paris local time respects winter and summer UTC offset',()=>{
+  assert.equal(HE.heureLocale('2026-12-07','08:30'),'2026-12-07T07:30:00.000Z');
+  assert.equal(HE.heureLocale('2026-07-06','08:30'),'2026-07-06T06:30:00.000Z');
+});
+test('catalogue produces indicative windows and preserves midday closure',()=>{
+  const m=HE.enrichCatalogue(heMission,{},heReference,heNow);
+  const rec=m.horaires_ouverture.origin[heDay];
+  assert.equal(rec.verifie,false);assert.equal(rec.indicatif,true);assert.equal(rec.creneaux.length,2);
+  assert.deepEqual(RT.ouverture(m,'origin',Date.parse(time('12:30'))),{t:Date.parse(time('14:00')),confirme:false});
+});
+test('verified date-specific closure overrides ordinary opening',()=>{
+  const rec={verifie:true,source:'https://example.org/exception',verifie_le:'2026-12-01T10:00:00Z',expire_le:'2026-12-08T10:00:00Z',creneaux:[]};
+  const m=HE.enrichCatalogue(heMission,{[HE.key(heMission,'origin')]:{[heDay]:rec}},heReference,heNow);
+  assert.equal(m.horaires_ouverture.origin[heDay].verifie,true);
+  assert.equal(RT.ouverture(m,'origin',Date.parse(time('09:00'))).t,null);
+});
+test('expired verified record falls back to unconfirmed catalogue',()=>{
+  const rec={verifie:true,source:'https://example.org/exception',verifie_le:'2026-12-01T10:00:00Z',expire_le:'2026-12-02T10:00:00Z',creneaux:[]};
+  const m=HE.enrichCatalogue(heMission,{[HE.key(heMission,'origin')]:{[heDay]:rec}},heReference,heNow);
+  assert.equal(m.horaires_ouverture.origin[heDay].verifie,false);
+});
+test('mandatory pickup appointment never inferred from regular opening hours',()=>{
+  const ref={etablissements:[{...heReference.etablissements[0],retrait:{rendez_vous_obligatoire:true}}]};
+  assert.equal(HE.enrichCatalogue(heMission,{},ref,heNow).horaires_ouverture.origin[heDay],undefined);
+});
