@@ -8,6 +8,7 @@
 'use strict';
 // Entrées vérifiées uniquement. Laisser vide plutôt qu'approximatif.
 const GRIDS=[
+ {"network":"Ginko Besançon","operatorPattern":"^Ginko \\(Besan[çc]on\\)$","modes":["Bus","Tram"],"excludeLines":"(?:gare|diabolo|clinique|access|tad)","amount":1.4,"currency":"EUR","product":"PASS carte bancaire 1h, samedi gratuit","validityMinutes":60,"validFrom":"2026-12-02","validUntil":"2026-12-31","source":"https://www.ginko.voyage/tarifs/titres-et-tarifs/tous-les-titres/","checkedAt":"2026-12-02","flat":true},
  {"network":"Divia Dijon","operatorPattern":"^Divia(?: Mobilités)?(?: \\(Dijon\\))?$","modes":["Bus","Tram"],"excludeLines":"(?:city|navette|diviacc[eè]s)","amount":2,"currency":"EUR","product":"Paiement bancaire sans contact à bord, correspondances 1 h","validityMinutes":60,"validFrom":"2026-12-02","validUntil":"2026-12-31","source":"https://information.divia.fr/titres-et-tarifs/ou-acheter-mon-titre/bus-tram/","checkedAt":"2026-12-02","flat":true},
  {"network":"Côte&Bus Beaune","operatorPattern":"^(?:C[ôo]te\\s*(?:&|et)\\s*Bus|C[ôo]t['’]Bus) \\(Beaune\\)$","modes":["Bus"],"includeLines":"^(?:1|2|4|B1|B2|C2|10|12|14|16|20|LR\\s*113)$","amount":1,"currency":"EUR","product":"Ticket unitaire","validFrom":"2026-12-02","validUntil":"2026-12-31","source":"https://www.sncf-connect.com/catalogue/description/reseau-cote-bus","checkedAt":"2026-12-02","flat":true},
  {"network":"AuxR_M le bus (Auxerre)","operatorPattern":"^(?:L[ée]o \\(Auxerre\\)|AuxR_M le bus(?: \\(Auxerre\\))?)$","modes":["Bus"],"amount":1.5,"currency":"EUR","product":"Ticket unitaire plein tarif, espèces ou carte bancaire à bord","validFrom":"2026-01-01","validUntil":"2026-12-31","source":"https://www.auxrmlebus.com/tarifs/","checkedAt":"2026-12-02","flat":true},
@@ -638,6 +639,7 @@ function fareFor(leg,grids){
   !(typeof e.includeLines==='string'&&!new RegExp(e.includeLines,'i').test(String(leg.line||'').trim())));
  if(matches.length!==1)return null; // ambiguïté = pas de prix
  const e=matches[0];
+ if(e.network==='Ginko Besançon' && new Date(day+'T12:00:00Z').getUTCDay()===6)return {amount:0,currency:'EUR',network:e.network,validityMinutes:null,source:'Samedi gratuit · https://www.besancon.fr/actualite/ginko-nouveaux-tarifs-a-partir-du-1er-juillet/'};
  return {amount:e.amount,currency:e.currency,network:e.network,validityMinutes:Number.isFinite(e.validityMinutes)?e.validityMinutes:null,
   source:e.network+' · '+e.product+' · '+e.source+' (vérifié le '+e.checkedAt+')'};
 }
