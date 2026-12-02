@@ -409,7 +409,37 @@ function buildIndex(files,{serviceIds=null}={}){
   if(start!==null&&end!==null&&end>start&&Number.isSafeInteger(headway)&&headway>0)
    frequencyTemplates.get(row.trip_id).frequencies.push({...row,headwaySeconds:headway,exactTimes:row.exact_times==='1'});
  }
- return {stopById,routeById,tripById,timesByTrip,frequencyTemplates,skippedStopTimes,sourceTrips:tripById.size+inactiveTrips.size+frequencyTemplates.size,
+ // Expand only explicitly scheduled frequencies. Non-exact services remain separate.
+ const sourceTrips=tripById.size+inactiveTrips.size+frequencyTemplates.size;
+ const formatClock=seconds=>{
+  const h=Math.floor(seconds/3600),m=Math.floor(seconds/60)%60,sec=seconds%60;
+  return [h,m,sec].map(v=>String(v).padStart(2,'0')).join(':');
+ };
+ let expandedFrequencyTrips=0,expandedFrequencyStopTimes=0;
+ for(const [id,{trip,times,frequencies}] of frequencyTemplates){
+  if(times.length<2)continue;
+  const base=minutes(times[0].departure_time);
+  if(base===null||times.some(t=>minutes(t.arrival_time)===null||minutes(t.departure_time)===null))continue;
+  const offsets=times.map(t=>[Math.round((minutes(t.arrival_time)-base)*60),Math.round((minutes(t.departure_time)-base)*60)]);
+  const exact=frequencies.filter(f=>f.exactTimes);
+  const count=exact.reduce((n,f)=>n+Math.ceil((minutes(f.end_time)-minutes(f.start_time))*60/f.headwaySeconds),0);
+  // Reject pathological feeds rather than silently truncating the timetable.
+  if(count>2000||expandedFrequencyTrips+count>20000||expandedFrequencyStopTimes+count*times.length>500000)continue;
+  const starts=new Set();
+  for(const f of exact){
+   const start=Math.round(minutes(f.start_time)*60),end=Math.round(minutes(f.end_time)*60);
+   for(let sec=start;sec<end;sec+=f.headwaySeconds){
+    if(starts.has(sec)||offsets.some(([a,d])=>sec+a<0||sec+d<0))continue;
+    starts.add(sec);
+    let key=id+'#frequency#'+sec;
+    while(tripById.has(key)||frequencyTemplates.has(key))key+='#';
+    tripById.set(key,{...trip,trip_id:key});
+    timesByTrip.set(key,times.map((t,i)=>({...t,trip_id:key,arrival_time:formatClock(sec+offsets[i][0]),departure_time:formatClock(sec+offsets[i][1])})));
+    expandedFrequencyTrips++;expandedFrequencyStopTimes+=times.length;
+   }
+  }
+ }
+ return {stopById,routeById,tripById,timesByTrip,frequencyTemplates,expandedFrequencyTrips,expandedFrequencyStopTimes,skippedStopTimes,sourceTrips,
    counts:{stops:stopById.size,routes:routeById.size,trips:tripById.size,stopTimes},
    serviceConfirmed:false};
 }
