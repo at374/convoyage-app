@@ -24,8 +24,23 @@ for id_,file,b in nets:
     for t in rd('stop_times.txt'): st.setdefault(t['trip_id'],[]).append(t)
     inb=lambda q:b[0]<=q[0]<=b[2] and b[1]<=q[1]<=b[3]
     founds={}
-    for dd in range(8):
-        d=start+datetime.timedelta(dd);cls='semaine' if d.weekday()<5 else ('samedi' if d.weekday()==5 else 'dimanche')
+    # Check the immediate week first, then future dates actually declared by the feed.
+    # Limit the fallback to one year; expired feeds must still fail.
+    horizon=start+datetime.timedelta(days=365)
+    candidates={start+datetime.timedelta(dd) for dd in range(8)}
+    for service in cal.values():
+        first=max(start,datetime.datetime.strptime(service['start_date'],'%Y%m%d').date())
+        last=min(horizon,datetime.datetime.strptime(service['end_date'],'%Y%m%d').date())
+        if first<=last:
+            candidates.update(first+datetime.timedelta(dd) for dd in range((last-first).days+1))
+    for exceptions in cd.values():
+        for key,kind in exceptions.items():
+            if kind=='1':
+                day=datetime.datetime.strptime(key,'%Y%m%d').date()
+                if start<=day<=horizon: candidates.add(day)
+    for d in sorted(candidates):
+        if len(founds)==3:break
+        cls='semaine' if d.weekday()<5 else ('samedi' if d.weekday()==5 else 'dimanche')
         if cls in founds:continue
         for t in trips:
             if not active(t['service_id'],d):continue
@@ -35,7 +50,7 @@ for id_,file,b in nets:
             if not(inb(a) and inb(c)) or abs(a[0]-c[0])+abs(a[1]-c[1])<0.01:continue
             if not('06:00:00'<=s[0]['departure_time']<='20:00:00'):continue
             founds[cls]={'date':d.isoformat(),'jour':cls,'from':{'lat':a[0],'lon':a[1]},'to':{'lat':c[0],'lon':c[1]},'dep':s[0]['departure_time']};break
-    if not founds: out.append({'id':id_,'file':file,'trips':len(trips),'error':'aucune course dans l’emprise sur 8 jours'})
+    if not founds: out.append({'id':id_,'file':file,'trips':len(trips),'error':'aucune course dans l’emprise sur les dates déclarées (12 mois maximum)'})
     for f in founds.values(): out.append({'id':id_,'file':file,'trips':len(trips),**f})
 json.dump(out,open(sys.argv[1],'w'))
 print(len(out),[o['id']+': '+o['error'] for o in out if 'error' in o])
