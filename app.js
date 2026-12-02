@@ -1962,7 +1962,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   async function actualiserAvantsSansPeage(m) {
     const box=document.getElementById('missionsAvant');if(!box)return;
     const h=await avantRouteSansPeage(m);
-    if(!box.isConnected||h==null)return;
+    if(!box.isConnected)return;
+    if(h==null){rechercherJonctionsAvant(m);return;}
     box.outerHTML=blocAvants(m,h);
     brancherAvants();
     const current=document.getElementById('missionsAvant');
@@ -1979,6 +1980,59 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if(!current?.isConnected)return;
     current.outerHTML=blocAvants(m,h,dureesAvant);
     brancherAvants();
+    rechercherJonctionsAvant(m);
+  }
+  let avantSession=null;
+  function arreterJonctionsAvant(){if(avantSession){avantSession.dispose();avantSession=null;}}
+  function rechercherJonctionsAvant(m){
+    arreterJonctionsAvant();
+    const Hub=window.CPTransportHub,box=document.getElementById('missionsAvant');
+    if(!Hub||!box)return;
+    const cible=G.coordonnees(m,'origin'),exact=p=>p&&['gps','adresse'].includes(p.precision);
+    if(!cible)return;
+    const candidates=(detail.avants||[]).slice(),tasks=[];
+    candidates.forEach((x,i)=>{
+      const d=G.coordonnees(x.mission,'destination');
+      if(!d)return;
+      const label='Avant '+i,host=box.querySelector('[data-avant-transport="'+i+'"]');
+      if(!host)return;
+      host.textContent='Recherche des transports réels…';
+      tasks.push({label,from:{lat:d.lat,lon:d.lng},to:{lat:cible.lat,lon:cible.lng},
+        fromName:adresse(x.mission,'destination'),toName:adresse(m,'origin'),
+        fromCity:x.mission.to_city,toCity:m.from_city,
+        earliestDeparture:new Date(x.finMission).toISOString(),latestArrival:new Date(x.pickupLimite).toISOString(),
+        marginMinutes:Math.max(15,Number(etat.reglages?.marge_minutes??60)),exactTarget:exact(cible),
+        approximateFrom:!exact(d),approximateTo:!exact(cible),approximateEndpoint:!exact(d)||!exact(cible),
+        maxEarlyArrivalMinutes:1440,lazy:true});
+    });
+    if(!tasks.length)return;
+    let router=null;try{router=Hub.cachedRouter(window.CPTransportWalking?.createRouter({fetcher:regionalFetch,maxRequests:100,intervalMs:1100}),{storage:window.CPAccount?.storage});}catch(_){}
+    let next=0,active=0;const done=new Set();
+    const pump=()=>{while(box.isConnected&&active<2&&next<tasks.length){const task=tasks[next++];active++;session.start(task.label);}};
+    const session=Hub.createSession({tasks,router,walkMaxKm:Number(lireLocal('cp_marche_max_km',3)),timeoutMs:35000,
+      providers:Hub.makeProviders(window,{fetcher:regionalFetch,regionalEndpoint:window.CP_REGIONAL_ROUTING_ENDPOINT,nationalGTFSResources:window.CP_NATIONAL_GTFS_RESOURCES||{},allowOTP:!!window.CP_OTP_ENDPOINT&&!!window.CPOTPClient?.buildQuery,otpEndpoint:window.CP_OTP_ENDPOINT,otpQuery:window.CPOTPClient?.buildQuery}),
+      onUpdate:(label,v)=>{
+        if(!box.isConnected){session.dispose();return;}
+        const i=Number(label.split(' ')[1]),host=box.querySelector('[data-avant-transport="'+i+'"]');
+        if(!host)return;
+        const x=candidates[i];
+        const rows=(v.picks||[]).filter(p=>p.journey?.feasible||p.journey?.scheduled);
+        host.textContent='';
+        for(const p of rows){
+          const j=p.journey,line=document.createElement('p');
+          const start=Date.parse(j.departure),end=Date.parse(j.arrival);
+          if(!Number.isFinite(start)||!Number.isFinite(end)||start<x.finMission||end+v.task.marginMinutes*60000>x.pickupLimite)continue;
+          const pickup=Math.max(Date.parse(m.pickup_start||'')||0,end+v.task.marginMinutes*60000);
+          const confirmed=j.feasible&&x.dureeAvantConfirmee&&x.dureeCibleConfirmee;
+          const price=j.price?.status==='free'?' · Gratuit':j.price?.status==='verified'? ' · '+Object.entries(j.price.amounts||{}).map(([c,n])=>n+' '+c).join(' + '):' · Prix à confirmer';
+          line.textContent=p.labels.join(' / ')+' : '+fmtDate(j.departure)+' → '+fmtDate(j.arrival)+price+' · Prise en charge '+fmtDate(new Date(pickup).toISOString())+' · '+(confirmed?'Jonction compatible (hors approche domicile et retour)': 'À vérifier — enchaînement non confirmé');
+          host.appendChild(line);
+          for(const l of j.legs||[]){const leg=document.createElement('div');leg.className='doux';leg.textContent=[l.mode,l.line,l.from+' → '+l.to,fmtDate(l.departure)+' – '+fmtDate(l.arrival)].filter(Boolean).join(' · ');host.appendChild(leg);}
+        }
+        if(!host.childNodes.length)host.textContent=v.done?'Transport non confirmé : aucun trajet compatible trouvé.':'Recherche des transports réels…';
+        if(v.done&&!done.has(label)){done.add(label);active--;pump();}
+      }});
+    avantSession=session;pump();
   }
   function brancherAvants(){
     const precedents=detail.avants||[];
@@ -1994,7 +2048,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         return '<div class="retourBloc"><button type="button" class="retour'+clsPlat(c.platform)+'" data-avant="'+i+'">'+plaqueW(c)+
           '<div class="haut"><span class="etiq">'+esc(PLATS[c.platform]||c.platform)+'</span><div class="prix">'+(c.fee!=null?esc(euros(c.fee)):'?')+'</div></div><div class="trajet">'+trajetHtml(c)+'</div><div class="verifLigne"><span class="verif">'+esc(verifPast(c))+'</span></div>'+
           bkDates(c,arriveeTxt(c))+bk('bkTr','TRANSPORT DE JONCTION — ESTIMATION',ligne('De → À',(c.to_city||'arrivée')+' → '+(m.from_city||'départ'))+ligne('Moyen',l.mode||'transport')+ligne('Distance','≈ '+l.km+' km')+ligne('Durée',duree(l.heures))+ligne('Coût estimé',euros(l.cout))+ligne(x.dureeAvantConfirmee?'Livraison précédente (sans péage + remise)':'Livraison précédente estimée',fmtDate(new Date(x.finMission).toISOString()))+ligne('Prêt après marge (estimé)',fmtDate(new Date(x.arrivee).toISOString()))+ligne('Prise en charge proposée',fmtDate(new Date(x.pickupPropose).toISOString()))+ligne('Prise en charge au plus tard'+(x.dureeCibleConfirmee?' (sans péage + remise)':' (estimation)'),fmtDate(new Date(x.pickupLimite).toISOString())))+
-          bk('bkTr','TRANSPORT NON CONFIRMÉ','Horaires réels, adresse exacte et durée du convoyage à vérifier.')+'</button>'+liensTransports(c.to_city,c.to_department,m.from_city,m.from_department,'')+'</div>';
+          bk('bkTr','TRANSPORT NON CONFIRMÉ','Horaires réels, adresse exacte et durée du convoyage à vérifier.')+'</button><div class="bk bkTr" data-avant-transport="'+i+'">Transports réels à rechercher</div>'+liensTransports(c.to_city,c.to_department,m.from_city,m.from_department,'')+'</div>';
       }).join(''):'<p>Aucune mission avant compatible trouvée avec les horaires renseignés.</p>')+'</div>';
   }
   function blocHistorique(m) {
@@ -2038,6 +2092,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
   function detail(m, depuis) {
     if (!m) return;
+    arreterJonctionsAvant();
     stopGTFSTransports();
     const r = renta(m, depuis);
     const itin = a => a ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(a)}` : '';
