@@ -470,7 +470,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const trouves = [];
       for (const al of nouvelles) {
         const c = missionDeAlerte(al); if (!c || c.kind === 'acceptee' || retourVus.has(RT.cle(c))) continue;
-        const res = RT.retours(missionForPlanning(src), [c], etat.reglages, { acceptees });
+        const res = RT.retours(missionAvecHoraires(missionForPlanning(src)), [missionAvecHoraires(c)], etat.reglages, { acceptees });
         const z = res.compatibles.find(x => RT.cle(x.mission) === RT.cle(c) && Number.isFinite(x.rapprocheKm) && x.rapprocheKm > 0 && !(res.finSource && x.arrivee != null && jP(x.arrivee) !== jP(res.finSource.t)));
         if (z) trouves.push({ c, z });
       }
@@ -1487,7 +1487,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const caches = A.items.length - items.length;
     listeAffichee = items.map(x => x.mission);
     if (!A.items.length) { $('ecran').innerHTML = '<div class="vide">Aucune mission acceptée. Elles arrivent automatiquement depuis « Mes trajets » (Hiflow), « Mes réservations » (DriiveMe), « Missions réservées » (Otoqi) et « Propositions réservées » (Pop Valet), ou d’un e-mail de confirmation Hiflow collé dans l’extension.</div>'; return; }
-    const resume = RT.resumeAgenda(agendaMissions, etat.reglages);
+    const resume = RT.resumeAgenda(agendaMissions.map(missionAvecHoraires), etat.reglages);
     // V139 : plus de bandeau « N conflits » dans l'Agenda (les estimations produisaient des dizaines de faux conflits).
     let html = false && A.conflits.length ? `<div class="carte conflit" id="conflits"><h2>⚠️ ${A.conflits.length} conflit${A.conflits.length > 1 ? 's' : ''} dans ton agenda</h2>${A.conflits.map(c => `<p>${esc(window.CPAgenda.libelleConflit(c))}</p>`).join('')}<p class="doux">Estimation (durées et liaisons approximatives) : vérifie sur les plateformes.</p></div>` : '';
     let jour = '';
@@ -1869,7 +1869,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // V78 : retours possibles après cette mission (toutes plateformes), estimés.
   function blocRetours(m) {
     const acceptees = planningMissions().filter(x => x.kind === 'acceptee');
-    const res = RT.retours(missionForPlanning(m), etat.missions.filter(estDisponible), etat.reglages, { acceptees: m.kind === 'acceptee' ? acceptees : acceptees.concat([m]) });
+    const res = RT.retours(missionAvecHoraires(missionForPlanning(m)), etat.missions.filter(estDisponible).map(missionAvecHoraires), etat.reglages, { acceptees: m.kind === 'acceptee' ? acceptees : acceptees.concat([m]) });
     // V223 : une mission « à la suite » doit pouvoir démarrer le MÊME JOUR que la fin de la mission précédente ; les jours suivants relèvent du Planning sur plusieurs jours
     const jP = ms => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(new Date(ms));
     const jSrc = (res.finSource && res.finSource.t) ? jP(res.finSource.t) : (Number.isFinite(Date.parse(m.delivery_end || m.delivery_start || '')) ? jP(Date.parse(m.delivery_end || m.delivery_start)) : '');
@@ -1903,7 +1903,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const dispoR = etat.missions.filter(estDisponible);
     const suites = (src, deja, prof) => {
       if (prof > 2) return [];
-      let r2; try { r2 = RT.retours(src, dispoR, etat.reglages, { acceptees: acceptees.concat(deja) }); } catch (_) { return []; }
+      let r2; try { r2 = RT.retours(missionAvecHoraires(src), dispoR.map(missionAvecHoraires), etat.reglages, { acceptees: acceptees.concat(deja) }); } catch (_) { return []; }
       return r2.compatibles.filter(z => memeJour(r2, z) && !deja.some(d => RT.cle(d) === RT.cle(z.mission))).slice(0, 2).map(z => ({ x: z, src, suite: suites(z.mission, deja.concat([z.mission]), prof + 1) }));
     };
     // V179 : étiquettes titrées, sections encadrées (Quand / Transport / Rentabilité), une carte par suggestion.
