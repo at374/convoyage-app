@@ -37,10 +37,19 @@
     return v || 'véhicule';
   }
   const lieu = (v, d) => (v || '?') + (d ? ' (FR' + String(d).toUpperCase() + ')' : '');
+  function lieuMission(m, cote) {
+    const pre = cote === 'origin' ? 'from' : 'to';
+    const geo = root.CPGeo;
+    const nom = m[pre + '_city'] || m[cote]?.city;
+    if (!geo?.departementMission) return lieu(nom, m[pre + '_department']);
+    const pays = geo.paysMission?.(m, cote);
+    if (pays && pays !== 'FR') return (nom || '?') + ' (' + pays + ')';
+    return lieu(nom, geo.departementMission(m, cote));
+  }
   // Fiche d'une mission : une ligne de prestation + une ligne par frais (débours).
   function fiche(m) {
     const dt = m.pickup_start || m.delivery_start || m.delivery_end || '';
-    const prest = { designation: 'Convoyage ' + vehicule(m) + ' entre ' + lieu(m.from_city, m.from_department) + ' ► ' + lieu(m.to_city, m.to_department) + ' le ' + jourCourt(dt), montant: num(m.fee) || 0, type: 'service_delivery' };
+    const prest = { designation: 'Convoyage ' + vehicule(m) + ' entre ' + lieuMission(m, 'origin') + ' ► ' + lieuMission(m, 'destination') + ' le ' + jourCourt(dt), montant: num(m.fee) || 0, type: 'service_delivery' };
     const frais = lignesFrais(m.fees);
     const total = arr(prest.montant + frais.reduce((s, x) => s + x.montant, 0));
     return { reference: m.external_id, prestation: prest, frais, total, date: dt };
@@ -182,7 +191,7 @@
     const verif = '<table class="tableau">' + ligne('Prestations — missions / facture', esc(eur(v.sp)) + ' / ' + (v.fp == null ? '?' : esc(eur(v.fp)))) + ligne('Frais — missions / facture', esc(eur(v.sf)) + ' / ' + (v.ff == null ? '?' : esc(eur(v.ff)))) + ligne('Missions — retrouvées / facture', v.liees.length + ' / ' + (fa.nb_trajets == null ? '?' : esc(fa.nb_trajets))) + '</table>' +
       (v.ok ? '<p>' + etiq('ok', 'Aucun écart') + '</p>' : '<p>' + (v.liees.length ? etiq('ko', 'À vérifier') : etiq('nv', 'Non vérifiable')) + '</p>' + (v.liees.length ? '' : '<p class="doux">Les missions de cette facture ne sont plus liées à elle dans l’application : les montants viennent de la facture Hiflow elle-même.</p>') + '<ul>' + v.probleme.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>');
     const missions = v.liees.map((m, i) => { const x = v.fiches[i], k = m.platform + '|' + m.external_id, env = L('cp_abby_envoye', {})[k];
-      return '<details class="carte"><summary><b>' + esc(lieu(m.from_city, m.from_department)) + ' → ' + esc(lieu(m.to_city, m.to_department)) + '</b> · ' + esc(eur(x.total)) + '</summary><table class="tableau">' + ligne(esc(x.prestation.designation), esc(eur(x.prestation.montant))) + x.frais.map(y => ligne(esc(y.designation) + ' <small>(débours)</small>', esc(eur(y.montant)))).join('') + '</table><p class="doux">Mission n° ' + esc(x.reference) + '</p>' +
+      return '<details class="carte"><summary><b>' + esc(lieuMission(m, 'origin')) + ' → ' + esc(lieuMission(m, 'destination')) + '</b> · ' + esc(eur(x.total)) + '</summary><table class="tableau">' + ligne(esc(x.prestation.designation), esc(eur(x.prestation.montant))) + x.frais.map(y => ligne(esc(y.designation) + ' <small>(débours)</small>', esc(eur(y.montant)))).join('') + '</table><p class="doux">Mission n° ' + esc(x.reference) + '</p>' +
         '<div class="boutons"><button class="second" data-cop="' + i + '">Copier pour Abby</button><button data-abby="' + i + '"' + (env ? ' disabled' : '') + '>' + (env ? 'Brouillon déjà créé' : 'Brouillon Abby') + '</button></div></details>'; }).join('');
     ouvrirFeuille('<h2>Facture n° ' + esc(fa.numero || fa.external_id) + '</h2><p>' + esc(jourIso(fa.emise_le)) + ' · ' + esc(eur(fa.total)) + ' · ' + (fa.statut === 'payee' ? etiq('ok', 'payée' + (fa.payee_le ? ' le ' + jourIso(fa.payee_le) : '')) : etiq('nv', 'validée, en attente de paiement')) + '</p>' + verif +
       '<label><input type="checkbox" id="fCoche"' + (val ? ' checked' : '') + '> Facture vérifiée et validée par moi</label>' + missions + '<div class="boutons"><button class="second" id="fPdfF">Version PDF</button></div><p class="doux" id="fMsg"></p>');
