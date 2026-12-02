@@ -232,6 +232,23 @@
     // Rubrique absente ou illisible : ne pas effacer l'information connue.
     return observed&&!uncertain?['Plaque W non obligatoire']:[];
   }
+  // Hiflow affiche « Option w-garage » dans Services complémentaires.
+  function optionW(...sources) {
+    for (const src of sources) {
+      if (!isObj(src)) continue;
+      for (const field of ['extra_services','brand_extra_services','additional_services','services_complementaires','services']) {
+        const raw = src[field];
+        for (const item of Array.isArray(raw) ? raw : typeof raw === 'string' ? [raw] : []) {
+          const label = typeof item === 'string' ? item : isObj(item) ? item.label || item.name || item.title : '';
+          if (/^option\s+w[\s-]garage$/i.test(clean(label))) return true;
+        }
+      }
+    }
+    return false;
+  }
+  function competencesMissionW(...sources) {
+    return optionW(...sources) ? ['Plaque W'] : competencesW(...sources);
+  }
   function trajetsHiflow(json) {
     const l = json && isObj(json.response) && Array.isArray(json.response.journeys) ? json.response.journeys : null;
     if (!l || !l.length || !isObj(l[0]) || l[0].id_journey == null) return null;
@@ -248,7 +265,7 @@
         distance_km: num(j.distance_km), duree_h: duree ? Math.round((+duree[1] + +duree[2] / 60) * 100) / 100 : null, journey_type: clean(j.type),
         devis_recus: num(j.total_quotations), services: clean(j.ids_brand_extra_services || '').split(',').filter(x => /^\d+$/.test(x)).slice(0, 20),
         client: societe(j.brand),   // V96 : nom de la SOCIÉTÉ cliente seulement (choix de Laurent) — jamais de personne ni de contact
-        status_raw: 'disponible', vehicle: { brand: clean(v.brand || ''), model: clean(v.model || ''), category: typeVehicule(v.type), energy: ENERGIES[clean(v.engine_type).toLowerCase()] || clean(v.engine_type || ''), competences: competencesW(j,v) } };
+        status_raw: 'disponible', vehicle: { brand: clean(v.brand || ''), model: clean(v.model || ''), category: typeVehicule(v.type), energy: ENERGIES[clean(v.engine_type).toLowerCase()] || clean(v.engine_type || ''), competences: competencesMissionW(j,v) } };
     }).filter(Boolean);
   }
 
@@ -282,7 +299,7 @@
         dates: Object.fromEntries(Object.entries(dates).filter(([, x]) => x)), fee: num(pr.conveyor_price) ?? num(pr.total_conveyor_fee), fee_key: 'pricing.conveyor_price', fees,
         distance_km: num(j.distance_km), duree_h: duree ? Math.round((+duree[1] + +duree[2] / 60) * 100) / 100 : null,
         status_raw: STATUTS_RESA[statut] || clean(b.booking_status || '').slice(0, 40), source_reservation: 'getBooking', client: societe(b.brand),
-        vehicle: { brand: clean(v.brand || ''), model: clean(v.model || ''), category: typeVehicule(v.category || v.type), energy: ENERGIES[clean(v.engine_type).toLowerCase()] || clean(v.engine_type || ''), competences: competencesW(b,j,v) } };
+        vehicle: { brand: clean(v.brand || ''), model: clean(v.model || ''), category: typeVehicule(v.category || v.type), energy: ENERGIES[clean(v.engine_type).toLowerCase()] || clean(v.engine_type || ''), competences: competencesMissionW(b,j,v) } };
     }).filter(Boolean);
   }
 
@@ -303,7 +320,8 @@
       const montants = { carburant: montant(p.gas_fee), peage: montant(p.toll_fee), taxi: montant(p.taxi_fee), transport: montant(p.extra_transport_fee), hebergement: montant(p.accommodation_fee), exceptionnels: montant(p.exceptional_fee) };
       // Normalize only the business fields already permitted by the journey parser.
       const mission = trajetsHiflow({response:{journeys:[{...j, stations:j.stations || j.station, dates:j.dates || j.date}]}})?.[0];
-      return { ...(mission?.from && mission?.to && mission?.dates?.pickup_start && mission?.dates?.delivery_end ? {mission} : {}), id_quotation: id, id_journey: idj, statut: clean(q.status || '').toLowerCase().slice(0, 30), prestation: montant(p.conveyor_remuneration),
+      const competences = competencesMissionW(q, q.vehicle, j, j.vehicle);
+      return { ...(mission?.from && mission?.to && mission?.dates?.pickup_start && mission?.dates?.delivery_end ? {mission} : {}), competences, id_quotation: id, id_journey: idj, statut: clean(q.status || '').toLowerCase().slice(0, 30), prestation: montant(p.conveyor_remuneration),
         frais: Object.fromEntries(Object.entries(montants).filter(([, v]) => v != null)), total: montant(p.total_conveyor_fee),
         remise_a_niveau: clean(p.gas_level_instruction || '').slice(0, 30), maj: dateSouple(dt.updated) || dateSouple(dt.created) };
     }).filter(Boolean);

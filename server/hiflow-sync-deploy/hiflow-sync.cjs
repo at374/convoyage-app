@@ -370,7 +370,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       const previous=new Map((await response.json()).map(r=>[String(r.external_id),r.vehicle]));
       for(const row of batch){
         const old=previous.get(String(row.external_id));
-        const w=(Array.isArray(old?.competences)?old.competences:[]).filter(x=>typeof x==='string'&&/^(Plaque W garage obligatoire|Plaque W non obligatoire)$/i.test(x));
+        const w=(Array.isArray(old?.competences)?old.competences:[]).filter(x=>typeof x==='string'&&/^(Plaque W|Plaque W garage obligatoire|Plaque W non obligatoire)$/i.test(x));
         if(w.length)row.vehicle={...(row.vehicle||{}),competences:w};
       }
     }
@@ -394,14 +394,14 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   const archivedIds = [...observedJourneys].filter(id=>/^\d{5,10}$/.test(id)&&!currentIds.has(id));
   for (let i=0;i<archivedIds.length;i+=100) {
     const ids=archivedIds.slice(i,i+100);
-    const params=new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.disponible',external_id:'in.('+ids.join(',')+')',select:'external_id,fee,fees'});
+    const params=new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.disponible',external_id:'in.('+ids.join(',')+')',select:'external_id,fee,fees,vehicle'});
     const response=await fetch(SUPABASE_URL+'/rest/v1/missions?'+params,{headers:{apikey:SERVICE_KEY,Authorization:'Bearer '+SERVICE_KEY}});
     if(!response.ok) throw new Error('lecture historique devis : '+response.status);
     for(const row of await response.json()){
       const q=CPSync.devisPour(row,'disponible',devisBucket);
       if(q && /^(pending|sent|submitted|waiting|en attente|accepted)$/i.test(q.statut)){
         const updated=CPSync.appliquerDevis({...row},q);
-        await supabasePatch(SUPABASE_URL,SERVICE_KEY,'missions',new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.disponible',external_id:'eq.'+row.external_id}).toString(),{fee:updated.fee,fees:updated.fees});
+        await supabasePatch(SUPABASE_URL,SERVICE_KEY,'missions',new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.disponible',external_id:'eq.'+row.external_id}).toString(),{fee:updated.fee,fees:updated.fees,...(updated.vehicle ? {vehicle:updated.vehicle} : {})});
       } else {
         const previous=devisBucket[String(row.fees?.devis_numero)];
         if(previous && String(previous.id_journey)===String(row.external_id) && /^(rejected|deleted|refused|cancel)/i.test(previous.statut)){
