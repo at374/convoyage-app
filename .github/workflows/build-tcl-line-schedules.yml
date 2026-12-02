@@ -22,6 +22,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify reproducible timetable archives
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import pathlib, tempfile, os
+          from build_tcl_line_schedules import StableZip
+          with tempfile.TemporaryDirectory() as folder:
+              p = pathlib.Path(folder)
+              csv = p / 'times.csv'
+              csv.write_text('trip_id,stop_id\n1,2\n')
+              for i in range(2):
+                  os.utime(csv, (1700000000 + i * 86400,) * 2)
+                  with StableZip(p / f'{i}.zip', 'w') as archive:
+                      archive.writestr('agency.txt', 'agency_id\nTCL\n')
+                      archive.write_csv(csv, 'stop_times.txt')
+              assert (p/'0.zip').read_bytes() == (p/'1.zip').read_bytes()
+              print('Identical timetables produce identical archives')
+          PY
       - name: Build full official line archives
         run: python scripts/build_tcl_line_schedules.py
       - name: Verify manifest and archive integrity
