@@ -64,7 +64,16 @@ with ZipFile('/tmp/s71.zip') as source, ZipFile(sys.argv[2]) as base:
     changed = []
     output = []
     for trip, calls in original.items():
-        anchors = [(aliases[row['stop_id']], row['departure_time']) for row in calls]
+        # Accept previously enriched regional stop IDs on subsequent runs.
+        def anchor_id(stop_id):
+            if stop_id in aliases:
+                return aliases[stop_id]
+            parts = stop_id.split(':')
+            return parts[3] if len(parts) > 3 else None
+        anchors = [(anchor_id(row['stop_id']), row['departure_time']) for row in calls]
+        if any(stop_id is None for stop_id, _ in anchors):
+            output.extend(dict(row, stop_sequence=i) for i, row in enumerate(calls, 1))
+            continue
         options = []
         for other, candidate in regional.items():
             if not original_days[trip] or not original_days[trip] <= regional_days[other]:
@@ -99,7 +108,8 @@ with ZipFile('/tmp/s71.zip') as source, ZipFile(sys.argv[2]) as base:
                     expanded.append(dict(insert, trip_id=trip))
             calls = expanded + calls[-1:]
         output.extend(dict(row, stop_sequence=i) for i, row in enumerate(calls, 1))
-    assert changed and added
+    existing_stop_ids = {row['stop_id'] for row in stops}
+    added -= existing_stop_ids
     writer = run_path('scripts/build-plagne-altitude.py')['write_table']
     with ZipFile(sys.argv[3], 'w') as archive:
         for name in base.namelist():
