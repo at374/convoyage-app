@@ -472,12 +472,38 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
   const CONSO_DEF = { petite: 5.0, moyenne: 5.6, routiere: 6.2, sport: 8.0, utilitaire: 7.5 };
   // V276 : modèle voisin ADEME quand le modèle exact n'est pas dans la base (ex. 5008 → 3008)
   const VOISIN = { '5008': '3008', 'partner': 'rifter', 'berlingo': 'rifter', 'expert': 'traveller', '5008 ii': '3008', 'c5 aircross': '3008' };
-  const PRIX_DEF = { gazole: 2.36, essence: 2.14 };
-  // V275 : plus de réglages carburant / consommation : consommation = ADEME ; prix = moyenne nationale officielle (data.economie.gouv.fr, flux instantané des stations), actualisée toutes les 6 h
-  const lireConso = () => { let p = Object.assign({}, PRIX_DEF); try { const j = JSON.parse(globalThis.CPAccount?.storage?.getItem('cp_prix_carb') || 'null'); if (j && j.gazole > 0 && j.essence > 0) p = { gazole: j.gazole, essence: j.essence }; } catch (_) {} return { c: Object.assign({}, CONSO_DEF), p }; };
-  const PRIX_URL = 'https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records?select=' + encodeURIComponent('avg(gazole_prix) as gazole, avg(e10_prix) as e10, count(*) as n') + '&limit=1';
-  let prixEnCours = false;
-  const prixMaj = async () => { try { const j = JSON.parse(globalThis.CPAccount?.storage?.getItem('cp_prix_carb') || 'null'); if (j && Date.now() - j.t < 6 * 3600000) return; } catch (_) {} if (prixEnCours) return; prixEnCours = true; try { const r = await fetch(PRIX_URL); if (!r.ok) throw new Error('prix'); const x = ((await r.json()).results || [])[0]; if (x && x.gazole > 1 && x.gazole < 4 && x.e10 > 1 && x.e10 < 4 && x.n > 1000) { globalThis.CPAccount?.storage?.setItem('cp_prix_carb', JSON.stringify({ gazole: Math.round(x.gazole * 1000) / 1000, essence: Math.round(x.e10 * 1000) / 1000, t: Date.now() })); majConso(); } } catch (_) { /* hors ligne : on garde le dernier prix connu */ } finally { prixEnCours = false; } };
+  // Daily official national snapshot, shared by Web and Android.
+  const PRIX_URL = 'https://at374.github.io/convoyage-app/data/fuel-prices.json';
+  const PRIX_KEY = 'cp_prix_carb_daily_v1';
+  const prixValides = j => j?.schemaVersion === 1 && j.currency === 'EUR' && j.unit === 'litre' &&
+    typeof j.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(j.date) && Number.isFinite(Date.parse(j.date)) &&
+    j.date <= new Date().toLocaleDateString('sv-SE', {timeZone:'Europe/Paris'}) &&
+    ['gazole','sp95','sp98','e10','e85','gplc'].every(k => {
+      const p = j.prices?.[k]; return typeof p?.eurPerLitre === 'number' && p.eurPerLitre >= 0.3 && p.eurPerLitre <= 5 && Number.isInteger(p.stations) && p.stations > 0;
+    });
+  let prixMemo = null, prixEnCours = false, prixDernierEssai = 0;
+  const lireConso = () => {
+    let j = prixMemo;
+    if (!j) try { const x = JSON.parse(globalThis.CPAccount?.storage?.getItem(PRIX_KEY) || 'null'); if (prixValides(x)) j = prixMemo = x; } catch (_) {}
+    const p = Object.fromEntries(['gazole','sp95','sp98','e10','e85','gplc'].map(k => [k, j?.prices?.[k]?.eurPerLitre ?? null]));
+    p.essence = p.e10;
+    return { c:Object.assign({}, CONSO_DEF), p, datePrix:j?.date || null };
+  };
+  const prixMaj = async () => {
+    if (prixEnCours || Date.now() - prixDernierEssai < 3600000) return;
+    prixEnCours = true; prixDernierEssai = Date.now();
+    try {
+      const r = await fetch(PRIX_URL, {cache:'no-store'});
+      if (!r.ok) return;
+      const j = await r.json();
+      const ancien = lireConso().datePrix;
+      if (!prixValides(j) || (ancien && j.date < ancien)) return;
+      prixMemo = j;
+      try { globalThis.CPAccount?.storage?.setItem(PRIX_KEY, JSON.stringify(j)); } catch (_) {}
+      majConso();
+    } catch (_) { /* Keep last valid snapshot, never substitute invented prices. */ }
+    finally { prixEnCours = false; }
+  };
   const sansAcc = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const CAT = [
     ['utilitaire', /master|transit|trafic|boxer|jumper|ducato|sprinter|vito|kangoo|partner|berlingo|expert|jumpy|movano|crafter|daily|fourgon|utilitaire|camion|doblo|combo|caddy|talento|vivaro|proace|nv ?200|nv ?300/],
@@ -505,8 +531,13 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
       l100 *= 1.1; // V276 : +10 % entre le cycle WLTP de laboratoire et la conduite réelle
     } else { if (!V.cat) return ''; l100 = Number(C.c[V.cat]); if (/hybrid/.test(V.en)) l100 *= 0.8;
       if (mn > 0) { const pts = [[19, 1.28], [39.5, 0.975], [56.5, 0.865], [92, 1.03]], v = km / (mn / 60); let f = pts[pts.length - 1][1]; if (v <= pts[0][0]) f = pts[0][1]; else if (v < pts[pts.length - 1][0]) for (let i = 1; i < pts.length; i++) if (v <= pts[i][0]) { const a = pts[i - 1], b = pts[i]; f = a[1] + (b[1] - a[1]) * (v - a[0]) / (b[0] - a[0]); break; } l100 *= f; } moy = !gaz && !/essence|gasoline|petrol|hybrid|ther/.test(V.en); }
-    if (!(l100 > 0)) return ''; const prix = moy ? (Number(C.p.gazole) + Number(C.p.essence)) / 2 : (gaz ? Number(C.p.gazole) : Number(C.p.essence)); if (!(prix > 0)) return '';
-    const L = km * l100 / 100; return (moy ? '⛽ ≈ ' : '⛽ ') + (Math.round(L * 10) / 10).toLocaleString('fr-FR') + ' L · ' + euro(L * prix);
+    if (!(l100 > 0)) return '';
+    const explicite = /\be85\b|bioethanol/.test(V.en) ? 'e85' : /\bgpl\b|\bgplc\b/.test(V.en) ? 'gplc' : /\bsp98\b/.test(V.en) ? 'sp98' : /\be10\b/.test(V.en) ? 'e10' : /\bsp95\b/.test(V.en) ? 'sp95' : null;
+    const prix = explicite ? C.p[explicite] : moy ? (C.p.gazole && C.p.essence ? (C.p.gazole + C.p.essence)/2 : null) : gaz ? C.p.gazole : C.p.essence;
+    const L = km * l100 / 100;
+    const volume = '⛽ ≈ ' + (Math.round(L * 10) / 10).toLocaleString('fr-FR') + ' L';
+    if (!(prix > 0) || !C.datePrix) return volume + ' · Prix carburant non disponible';
+    return volume + ' · ' + euro(L * prix) + ' · ' + prix.toLocaleString('fr-FR', {minimumFractionDigits:3, maximumFractionDigits:3}) + ' €/L (' + C.datePrix.split('-').reverse().join('/') + ')';
   };
   const majConso = () => { document.querySelectorAll('.etqC[data-ckm]').forEach(s => { const x = txtConso(Number(s.dataset.ckm), Number(s.dataset.cmin)); s.textContent = x; s.style.display = x ? '' : 'none'; }); };
   const ademeCharger = async V => {
@@ -540,7 +571,7 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
     const ec = document.getElementById('ecran'); if (!ec || ec.dataset.vue !== 'reglages' || document.getElementById('consoReg')) return;
     const C = lireConso(), d = document.createElement('div'); d.id = 'consoReg'; d.className = 'carte';
     const L = [['petite', 'Petite voiture (Twingo, Yaris…)'], ['moyenne', 'Voiture de taille moyenne (Clio, Scénic, Golf…)'], ['routiere', 'Véhicule routier (5008, Espace…)'], ['sport', 'Véhicule sport (BMW, Mercedes, Audi Sport…)'], ['utilitaire', 'Utilitaire fourgon (Master, Transit…)']];
-    d.innerHTML = '<b>⛽ Consommation moyenne aux 100 km</b><p class="doux">Valeurs de départ : moyennes constatées en conduite réelle (autoroute et route), à ajuster. Elles servent à estimer litres et coût sur chaque trajet quand le modèle du véhicule est reconnu.</p>' + L.map(([k, t]) => '<label>' + t + '</label><input type="number" step="0.1" min="2" max="30" inputmode="decimal" data-conso="' + k + '" value="' + C.c[k] + '"> <span class="doux">L/100 km</span>').join('') + '<label>Prix du gazole (€/L)</label><input type="number" step="0.01" min="0.5" max="5" inputmode="decimal" data-prix="gazole" value="' + C.p.gazole + '"><label>Prix de l’essence SP95-E10 (€/L)</label><input type="number" step="0.01" min="0.5" max="5" inputmode="decimal" data-prix="essence" value="' + C.p.essence + '"><p class="doux">Prix moyens nationaux au 3 octobre 2026 : gazole 2,363 €, SP95-E10 2,144 € (prix-carburant.eu).</p><button type="button" data-conso-reset>Remettre les valeurs de départ</button>';
+    d.innerHTML = '<b>⛽ Consommation moyenne aux 100 km</b><p class="doux">Valeurs de départ : moyennes constatées en conduite réelle (autoroute et route), à ajuster. Elles servent à estimer litres et coût sur chaque trajet quand le modèle du véhicule est reconnu.</p>' + L.map(([k, t]) => '<label>' + t + '</label><input type="number" step="0.1" min="2" max="30" inputmode="decimal" data-conso="' + k + '" value="' + C.c[k] + '"> <span class="doux">L/100 km</span>').join('') + '<label>Prix du gazole (€/L)</label><input type="number" step="0.01" min="0.5" max="5" inputmode="decimal" data-prix="gazole" value="' + C.p.gazole + '"><label>Prix de l’essence SP95-E10 (€/L)</label><input type="number" step="0.01" min="0.5" max="5" inputmode="decimal" data-prix="essence" value="' + C.p.essence + '"><p class="doux">Prix moyens nationaux officiels : actualisation quotidienne, dernière date indiquée sur les trajets.</p><button type="button" data-conso-reset>Remettre les valeurs de départ</button>';
     ec.appendChild(d);
     const sauver = () => { const j = { c: {}, p: {} }; d.querySelectorAll('[data-conso]').forEach(i => { const v = Number(String(i.value).replace(',', '.')); if (v > 0) j.c[i.dataset.conso] = v; }); d.querySelectorAll('[data-prix]').forEach(i => { const v = Number(String(i.value).replace(',', '.')); if (v > 0) j.p[i.dataset.prix] = v; }); try { globalThis.CPAccount?.storage?.setItem('cp_conso', JSON.stringify(j)); } catch (_) { } };
     d.addEventListener('change', sauver);
