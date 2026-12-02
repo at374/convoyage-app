@@ -8,6 +8,8 @@
 'use strict';
 // Entrées vérifiées uniquement. Laisser vide plutôt qu'approximatif.
 const GRIDS=[
+ {"network":"STAN Nancy","operatorPattern":"^STAN \\(Métropole du Grand Nancy\\)$","modes":["Bus","Tram","Trolleybus"],"excludeLines":"(?:citadine|r[ée]sago|handistan|TAD|TPMR|scolaire)","amount":1.8,"currency":"EUR","product":"Pass 1 préacheté, 60 min; gratuit week-end et jours fériés","validityMinutes":60,"validFrom":"2026-08-01","validUntil":"2026-12-31","source":"https://www.reseau-stan.com/titres-tarifs/tous-les-titres","checkedAt":"2026-12-02","flat":true},
+ {"network":"STAN Nancy","operatorPattern":"^STAN \\(Métropole du Grand Nancy\\)$","modes":["Bus","Tram","Trolleybus"],"amount":0,"currency":"EUR","product":"Citadine 1 gratuite","validityMinutes":60,"validFrom":"2026-08-01","validUntil":"2026-12-31","source":"https://www.reseau-stan.com/loffre-de-transport/gratuite","checkedAt":"2026-12-02","flat":true,"includeLines":"^Citadine\\s*1$"},
  {"network":"Colibri Toul","operatorPattern":"^Colibri \\(CC Terres Touloises\\)$","modes":["Bus"],"excludeLines":"(?:TIM|navette|TSR|TAD|scolaire|TPMR)","amount":1.1,"currency":"EUR","product":"Pass 1 trajet acheté auprès du conducteur","validFrom":"2026-12-02","validUntil":"2026-12-31","source":"https://www.reseau-colibri.fr/tarifs.jsp","checkedAt":"2026-12-02","flat":true},
  {"network":"Colibri Toul","operatorPattern":"^Colibri \\(CC Terres Touloises\\)$","modes":["Bus"],"amount":0,"currency":"EUR","product":"Navette centre-ville TIM gratuite","validFrom":"2026-04-01","validUntil":"2026-12-31","source":"https://www.intramuros.org/publication/actualite/826411","checkedAt":"2026-12-02","flat":true,"includeLines":"^TIM$"},
  {"network":"Sylvia Saint-Dié urbain","operatorPattern":"^SYLVIA \\(CA Saint Di[ée] des Vosges\\)$","modes":["Bus"],"includeLines":"^(?:L\\s*)?[1-5]$","amount":1,"currency":"EUR","product":"Ticket unitaire urbain; correspondances 60 min; aller-retour interdit","validityMinutes":60,"validFrom":"2026-12-02","validUntil":"2026-12-31","source":"https://sylvia.saint-die-des-vosges.fr/mon-voyage/nos-tarifs/","checkedAt":"2026-12-02","flat":true},
@@ -655,6 +657,7 @@ function fareFor(leg,grids){
   !(typeof e.includeLines==='string'&&!new RegExp(e.includeLines,'i').test(String(leg.line||'').trim())));
  if(matches.length!==1)return null; // ambiguïté = pas de prix
  const e=matches[0];
+ if(e.network==='STAN Nancy' && (e.amount===0 || [0,6].includes(new Date(day+'T12:00:00Z').getUTCDay()) || ['2026-08-15','2026-11-01','2026-11-11','2026-12-25'].includes(day)))return {amount:0,currency:'EUR',network:e.network,validityMinutes:null,source:e.source};
  if(e.network==='Ginko Besançon' && new Date(day+'T12:00:00Z').getUTCDay()===6)return {amount:0,currency:'EUR',network:e.network,validityMinutes:null,source:'Samedi gratuit · https://www.besancon.fr/actualite/ginko-nouveaux-tarifs-a-partir-du-1er-juillet/'};
  return {amount:e.amount,currency:e.currency,network:e.network,validityMinutes:Number.isFinite(e.validityMinutes)?e.validityMinutes:null,
   source:e.network+' · '+e.product+' · '+e.source+' (vérifié le '+e.checkedAt+')'};
