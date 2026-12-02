@@ -2158,7 +2158,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       };
       // Resolve both road endpoints before calculating the deadline, rather than freezing
       // the original 09:00 limit while address geocoding is still pending.
-      await Promise.allSettled([pointsMission(m),...(next?[pointsMission(next)]:[])]);
+      // Do not block the entire mobile workspace on a delayed geocoder.
+      // Existing per-direction geocoding callbacks continue to refresh transport results.
+      await Promise.race([
+        Promise.allSettled([pointsMission(m),...(next?[pointsMission(next)]:[])]),
+        new Promise(resolve=>setTimeout(resolve,750))
+      ]);
       if (!panel.isConnected || $('btnTransportsMission') !== bt || $('feuille').hidden) return;
       const extendedPickup = await flexibleDeadline(timing.original || m,pickupDate);
       if (!panel.isConnected || $('btnTransportsMission') !== bt || $('feuille').hidden) return;
