@@ -2001,7 +2001,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         fromName:adresse(x.mission,'destination'),toName:adresse(m,'origin'),
         fromCity:x.mission.to_city,toCity:m.from_city,
         earliestDeparture:new Date(x.finMission).toISOString(),latestArrival:new Date(x.pickupLimite).toISOString(),
-        marginMinutes:Math.max(15,Number(etat.reglages?.marge_minutes??60)),exactTarget:exact(cible),
+        marginMinutes:x.margeMinutes,exactTarget:exact(cible),
         approximateFrom:!exact(d),approximateTo:!exact(cible),approximateEndpoint:!exact(d)||!exact(cible),
         maxEarlyArrivalMinutes:1440,lazy:true});
     });
@@ -2047,7 +2047,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const c=x.mission,l=x.liaison;
         return '<div class="retourBloc"><button type="button" class="retour'+clsPlat(c.platform)+'" data-avant="'+i+'">'+plaqueW(c)+
           '<div class="haut"><span class="etiq">'+esc(PLATS[c.platform]||c.platform)+'</span><div class="prix">'+(c.fee!=null?esc(euros(c.fee)):'?')+'</div></div><div class="trajet">'+trajetHtml(c)+'</div><div class="verifLigne"><span class="verif">'+esc(verifPast(c))+'</span></div>'+
-          bkDates(c,arriveeTxt(c))+bk('bkTr','TRANSPORT DE JONCTION — ESTIMATION',ligne('De → À',(c.to_city||'arrivée')+' → '+(m.from_city||'départ'))+ligne('Moyen',l.mode||'transport')+ligne('Distance','≈ '+l.km+' km')+ligne('Durée',duree(l.heures))+ligne('Coût estimé',euros(l.cout))+ligne(x.dureeAvantConfirmee?'Livraison précédente (sans péage + remise)':'Livraison précédente estimée',fmtDate(new Date(x.finMission).toISOString()))+ligne('Prêt après marge (estimé)',fmtDate(new Date(x.arrivee).toISOString()))+ligne('Prise en charge proposée',fmtDate(new Date(x.pickupPropose).toISOString()))+ligne('Prise en charge au plus tard'+(x.dureeCibleConfirmee?' (sans péage + remise)':' (estimation)'),fmtDate(new Date(x.pickupLimite).toISOString())))+
+          bkDates(c,arriveeTxt(c))+bk('bkTr','TRANSPORT DE JONCTION — ESTIMATION',ligne('De → À',(c.to_city||'arrivée')+' → '+(m.from_city||'départ'))+ligne('Moyen',l.mode||'transport')+ligne('Distance','≈ '+l.km+' km')+ligne('Durée',duree(l.heures))+ligne('Coût estimé',euros(l.cout))+ligne(x.dureeAvantConfirmee?'Livraison précédente (sans péage + remise)':'Livraison précédente estimée',fmtDate(new Date(x.finMission).toISOString()))+ligne('Marge de sécurité',x.margeMinutes+' min')+ligne('Prêt après marge (estimé)',fmtDate(new Date(x.arrivee).toISOString()))+ligne('Prise en charge proposée',fmtDate(new Date(x.pickupPropose).toISOString()))+ligne('Prise en charge au plus tard'+(x.dureeCibleConfirmee?' (sans péage + remise)':' (estimation)'),fmtDate(new Date(x.pickupLimite).toISOString())))+
           bk('bkTr','TRANSPORT NON CONFIRMÉ','Horaires réels, adresse exacte et durée du convoyage à vérifier.')+'</button><div class="bk bkTr" data-avant-transport="'+i+'">Transports réels à rechercher</div>'+liensTransports(c.to_city,c.to_department,m.from_city,m.from_department,'')+'</div>';
       }).join(''):'<p>Aucune mission avant compatible trouvée avec les horaires renseignés.</p>')+'</div>';
   }
