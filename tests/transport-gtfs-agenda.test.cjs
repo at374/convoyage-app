@@ -116,7 +116,7 @@ test('actual Agenda call passes mission windows and triggers regional refresh wh
   panel,sourcePanel:panel,localCards:{},renderLocalCards:()=>{},bt:button,m:current,next,etat:{reglages:{domicile_lat:45.9,domicile_lng:6.1}},
   G:{coordonnees:(m,side)=>m[side==='origin'?'o':'d']},
   transportAddressPoint:p=>p&&['adresse','gps'].includes(p.precision),
-  pickupDate:'2026-11-02T10:00:00+01:00',deliveryDate:'2026-11-02T13:00:00+01:00',securityMarginMin:30,
+  pickupDate:'2026-11-02T10:00:00+01:00',searchPickupDate:'2026-11-02T10:00:00+01:00',searchNextPickupDate:next.pickup_start,deliveryDate:'2026-11-02T13:00:00+01:00',securityMarginMin:30,
   stopGTFSTransports(){stopped++;},$:(id)=>id==='feuille'?sheet:button,pointsMission:(m,cb)=>callbacks.push(cb),gtfsAgendaSession:null};
  vm.runInNewContext(code,context);
  assert.equal(calls.length,1);assert.deepEqual(Array.from(calls[0].tasks,t=>t.label),['Aller','Retour','Jonction']);
