@@ -86,11 +86,16 @@
       const o=G.coordonnees(c,'origin'), d=G.coordonnees(c,'destination');
       if(!o||!d||o.precision==='departement'||d.precision==='departement')continue;
       const km=G.routeKm(d,cible);if(!Number.isFinite(km)||km>=50)continue;
-      const a=debut(c), f=fin(c);
-      if(a==null||a<maintenant||!f||f.t<a||jourParis(a)!==jourParis(limite)||jourParis(f.t)!==jourParis(limite))continue;
-      const conduite=C.dureeEstimee(c).heures;
-      if(!Number.isFinite(conduite)||conduite<=0)continue;
-      const finReelle=Math.max(f.t,a+conduite*H);
+      const a=debut(c), livraisonMin=Date.parse(c.delivery_start||''), livraisonMax=Date.parse(c.delivery_end||c.delivery_start||'');
+      if(a==null||a<maintenant||jourParis(a)!==jourParis(limite))continue;
+      // Une fenêtre de livraison ne mesure pas la durée de conduite.
+      // Présélection seulement : distance / vitesse + remise, avant routage sans péage.
+      const distance=n(c.distance_km)??G.routeKm(o,d);
+      const conduite=Number.isFinite(distance)&&distance>0?distance/C.VITESSE_CONDUITE+0.5:null;
+      if(conduite==null)continue;
+      const finReelle=Math.max(a+conduite*H,Number.isFinite(livraisonMin)?livraisonMin:0);
+      if(Number.isFinite(livraisonMax)&&finReelle>livraisonMax)continue;
+      if(jourParis(finReelle)!==jourParis(limite))continue;
       const liaison=C.liaisonMoinsChere(km,r,(limite-finReelle-marge)/H);
       if(!liaison)continue;
       const arrivee=finReelle+liaison.heures*H+marge;
