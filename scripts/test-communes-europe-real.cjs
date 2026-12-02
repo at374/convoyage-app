@@ -26,5 +26,14 @@ const fetcher = async url => ({ok:true,json:async()=>JSON.parse(await fs.readFil
     assert.equal(geo.departementMission(m,'origin'),null);
     assert.equal(geo.correspond(m,{type:'departement',code:'70'},'depart',0),false);
   }
+  for (const city of ['Korntal-Münchingen','Korntal-Münchingen (70)']) {
+    for (const cote of ['origin','destination']) {
+      const pre=cote==='origin'?'from':'to';
+      const m={[pre+'_city']:city,[pre+'_department']:'70'};
+      await geo.chargerPaysEuropeMission(m,cote,fetcher);
+      assert.equal(geo.paysMission(m,cote),'DE',city+' '+cote);
+      assert.equal(geo.departementMission(m,cote),null);
+    }
+  }
   console.log('Real European postal references and mission filters verified');
 })().catch(e=>{console.error(e);process.exitCode=1;});
