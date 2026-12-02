@@ -421,8 +421,14 @@
   function departementMission(m, cote) {
     const pre = cote === 'origin' ? 'from' : 'to';
     const pays = paysMission(m, cote); if ((pays && pays !== 'FR') || paysMissionIncertain(m,cote)) return null;
-    return codeDepartement(m[pre + '_department']) || departementDuCodePostal(cpDans(m[cote + '_address']) || (m[cote] && m[cote].postal_code) || '') ||
-      (trouverVille(m[pre + '_city']) || {}).dep || null;
+    const nom = m[pre + '_city'] || m[cote]?.city;
+    const indique = codeDepartement(m[pre + '_department']) || departementDuCodePostal(postalMission(m,cote));
+    // Un nom officiel unique (INSEE) prime sur un département postal erroné.
+    if (communesFranceChargees) {
+      const matches = (indexVilles.get(normCommune(nom)) || []).filter(v => DEPARTEMENTS[v.dep] && v.codesInsee?.length);
+      if (matches.length === 1 && matches[0].codeInsee && !aliasCommune(nom, indique)) return matches[0].dep;
+    }
+    return indique || (trouverVille(nom) || {}).dep || null;
   }
   // Coordonnées : GPS fourni par la plateforme > ville connue > chef-lieu du département. précision indiquée.
   // V138 : points GPS d'adresses cherchés via le service officiel d'adresses (api-adresse.data.gouv.fr), gardés sur l'appareil. Précision : 'adresse' | 'rue' | 'ville'.
