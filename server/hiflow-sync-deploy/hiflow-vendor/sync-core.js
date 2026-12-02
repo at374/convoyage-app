@@ -87,15 +87,16 @@ if (Array.isArray(v.suites)) { const L = v.suites.slice(0, 8).map(s => ({ id: st
     if (kind === 'acceptee') {
       if (ids.id_quotation && dv[String(ids.id_quotation)]) return dv[String(ids.id_quotation)];
       const j = String(ids.id_journey || ''); if (!j) return null;
-      return l.filter(q => q.id_journey === j && q.statut === 'accepted').sort(recent)[0] || null;
+      return l.filter(q => String(q.id_journey || '') === j && q.statut === 'accepted').sort(recent)[0] || null;
     }
     const j = String(m.external_id || '');
-    return l.filter(q => q.id_journey === j && !REFUS.test(q.statut || '')).sort(recent)[0] || null;
+    return l.filter(q => String(q.id_journey || '') === j && !REFUS.test(q.statut || '')).sort(recent)[0] || null;
   }
   function appliquerDevis(r, q) {
-    if (!r || !q || q.prestation == null) return r;
-    const f = {}; for (const [k, v] of Object.entries(q.frais || {})) if (Number(v) > 0) f[k] = Number(v);
-    r.fee = q.prestation;
+    if (!r || !q || !Number.isSafeInteger(Number(q.id_quotation)) || Number(q.id_quotation)<=0 || REFUS.test(q.statut || '')) return r;
+    const f = q.prestation == null ? { ...(r.fees || {}) } : {};
+    for (const [k, v] of Object.entries(q.frais || {})) if (Number(v) > 0) f[k] = Number(v);
+    if (q.prestation != null) r.fee = q.prestation;
     r.fees = { ...f, devis_numero: Number(q.id_quotation), ...(q.total != null ? { devis_total: q.total } : {}), devis_accepte: q.statut === 'accepted' ? 1 : 0 };
     return r;
   }
