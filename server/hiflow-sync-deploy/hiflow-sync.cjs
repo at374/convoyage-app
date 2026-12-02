@@ -321,6 +321,31 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       }
     }
     console.log(`[hiflow-sync] régions : ${regionsOk}/${REGIONS.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
+    // Lecture ciblée des fiches de devis actifs, sans clic sur une action commerciale.
+    const actifs = Object.values(devisBucket).filter(q => /^(pending|sent|submitted|waiting|en attente)$/i.test(q.statut) && /^\d{6,9}$/.test(String(q.id_journey)) && !(q.competences || []).some(x => /^(Plaque W|Plaque W garage obligatoire)$/i.test(x)));
+    const candidats = [...new Set([...actifs.map(q => String(q.id_journey)), ...Object.values(missionsBucket).filter(m => /^\d{6,9}$/.test(String(m.external_id)) && !(m.vehicle?.competences || []).some(x => /^(Plaque W|Plaque W garage obligatoire)$/i.test(x))).map(m => String(m.external_id))])];
+    // Rotation déterministe : ne pas relire systématiquement les cinq mêmes fiches.
+    candidats.sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+    const debut = candidats.length ? Math.floor(Date.now()/600000)*5 % candidats.length : 0;
+    const ids = candidats.slice(debut).concat(candidats.slice(0,debut)).slice(0,5);
+    const limite = Date.now() + 30000;
+    let confirms = 0;
+    for (const id of ids) {
+      const restant = limite - Date.now();
+      if (restant <= 0) break;
+      try {
+        await page.goto(BASE_URL + '/transfer/' + id + '/quotation', {waitUntil:'domcontentloaded', timeout:Math.min(6000,restant)});
+        const destination = new URL(page.url());
+        if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') continue;
+        const option = page.getByText(/^Option w-garage$/i, {exact:true}).first();
+        await option.waitFor({state:'visible', timeout:Math.max(1,Math.min(1500,limite-Date.now()))});
+        for (const q of actifs.filter(q => String(q.id_journey) === id)) q.competences = ['Plaque W'];
+        if (missionsBucket[id]) { const m = missionsBucket[id]; m.vehicle = {...(m.vehicle || {}), competences:[...new Set([...(m.vehicle?.competences || []).filter(x=>x !== 'Plaque W non obligatoire'),'Plaque W'])]}; }
+        confirms++;
+      } catch (_) { /* Absence de preuve : aucune compétence ajoutée. */ }
+    }
+    console.log('[hiflow-sync] option W fiches ciblées : '+confirms+' confirmées / '+ids.length+' ciblées');
+
   } catch (e) {
     statut = 'erreur';
     detail = e.message;
@@ -361,7 +386,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
 
   // Absence de compétence dans une réponse partielle ≠ retrait explicite de l'exigence.
   for(const kind of ['disponible','acceptee']){
-    const missing=rows.filter(r=>r.kind===kind&&!r.vehicle?.competences?.length&&/^\d{5,10}$/.test(String(r.external_id)));
+    const missing=rows.filter(r=>r.kind===kind&&!(r.vehicle?.competences||[]).some(x=>/^(Plaque W|Plaque W garage obligatoire)$/i.test(x))&&/^\d{5,10}$/.test(String(r.external_id)));
     for(let i=0;i<missing.length;i+=100){
       const batch=missing.slice(i,i+100);
       const params=new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.'+kind,external_id:'in.('+batch.map(r=>r.external_id).join(',')+')',select:'external_id,vehicle'});
@@ -371,7 +396,11 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       for(const row of batch){
         const old=previous.get(String(row.external_id));
         const w=(Array.isArray(old?.competences)?old.competences:[]).filter(x=>typeof x==='string'&&/^(Plaque W|Plaque W garage obligatoire|Plaque W non obligatoire)$/i.test(x));
-        if(w.length)row.vehicle={...(row.vehicle||{}),competences:w};
+        // Le libellé de service confirmé (Plaque W canonique) prime sur le
+        // marqueur négatif synthétique issu de la seule rubrique compétences.
+        const current = row.vehicle?.competences || [];
+        if(w.includes('Plaque W')) row.vehicle={...(row.vehicle||{}),competences:[...new Set([...current.filter(x=>x!=='Plaque W non obligatoire'),'Plaque W'])]};
+        else if(!current.length && w.length) row.vehicle={...(row.vehicle||{}),competences:w};
       }
     }
   }

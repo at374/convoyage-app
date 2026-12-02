@@ -163,7 +163,7 @@ test('historical mission reconciliation updates sent quotes and marks explicitly
   assert.equal(patches[1].fees.devis_refuse,1);
 });
 
-test('robot preserves W only for same user, mission kind and missing competency evidence',async()=>{
+test('robot preserves confirmed W service across synthetic negative competency evidence, scoped to user and kind',async()=>{
   const src=fs.readFileSync(require.resolve('../server/hiflow-sync-deploy/hiflow-sync.cjs'),'utf8');
   const start=src.indexOf('  // Absence de compétence dans une réponse partielle');
   const end=src.indexOf('  await supabaseUpsert(SUPABASE_URL',start);
@@ -173,7 +173,8 @@ test('robot preserves W only for same user, mission kind and missing competency 
   const rows=[
     {kind:'disponible',external_id:'123456',vehicle:{model:'Atto 3'}},
     {kind:'disponible',external_id:'123457',vehicle:{competences:['Plaque W non obligatoire']}},
-    {kind:'acceptee',external_id:'123456',vehicle:{}}
+    {kind:'acceptee',external_id:'123456',vehicle:{}},
+    {kind:'disponible',external_id:'123458',vehicle:{competences:['Plaque W non obligatoire']}}
   ];
   let requests=0;
   await run(rows,'user-1','https://example.invalid','test',async url=>{
@@ -181,13 +182,14 @@ test('robot preserves W only for same user, mission kind and missing competency 
     const p=new URL(url).searchParams;
     assert.equal(p.get('user_id'),'eq.user-1');
     assert.equal(p.get('platform'),'eq.Hiflow');
-    assert.equal(p.get('external_id'),'in.(123456)');
-    return {ok:true,json:async()=>p.get('kind')==='eq.disponible'?[{external_id:'123456',vehicle:{competences:['Plaque W garage obligatoire']}}]:[]};
+    assert.equal(p.get('external_id'),p.get('kind')==='eq.disponible'?'in.(123456,123457,123458)':'in.(123456)');
+    return {ok:true,json:async()=>p.get('kind')==='eq.disponible'?[{external_id:'123456',vehicle:{competences:['Plaque W garage obligatoire']}},{external_id:'123457',vehicle:{competences:['Plaque W']}},{external_id:'123458',vehicle:{competences:['Plaque W garage obligatoire']}}]:[]};
   });
   assert.equal(requests,2);
   assert.deepEqual(rows[0].vehicle,{model:'Atto 3',competences:['Plaque W garage obligatoire']});
-  assert.deepEqual(rows[1].vehicle.competences,['Plaque W non obligatoire']);
+  assert.deepEqual(rows[1].vehicle.competences,['Plaque W']);
   assert.deepEqual(rows[2].vehicle,{});
+  assert.deepEqual(rows[3].vehicle.competences,['Plaque W non obligatoire']);
 });
 
 
