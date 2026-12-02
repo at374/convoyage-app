@@ -130,9 +130,15 @@
       if(!liaison)continue;
       const arrivee=finReelle+liaison.heures*H+marge;
       if(arrivee>limite||jourParis(arrivee)!==jourParis(debutCible??limite))continue;
-      if(agenda.some(x=>a<x.b&&Math.max(arrivee,debutCible??arrivee)>x.a))continue;
       const pickupPropose=Math.max(arrivee,debutCible??arrivee);
-      res.push({mission:c,liaison,arrivee,finMission:finReelle,pickupPropose,pickupLimite:limite,margeMinutes,dureeCibleConfirmee:dureeVerifiee!=null,dureeAvantConfirmee:conduiteVerifiee!=null,estimations:['transport de jonction non confirmé','durée de convoyage à vérifier'],statut:'estime'});
+      // Vérifier également l'occupation pendant le second convoyage.
+      const finCibleMin=Date.parse(source.delivery_start||'');
+      const finCibleMax=Date.parse(source.delivery_end||source.delivery_start||'');
+      const finCible=dureeCible>0?Math.max(pickupPropose+dureeCible*H,Number.isFinite(finCibleMin)?finCibleMin:0):finCibleMax;
+      if(!Number.isFinite(finCible)||finCible<pickupPropose)continue;
+      if(Number.isFinite(finCibleMax)&&finCible>finCibleMax)continue;
+      if(agenda.some(x=>a<x.b&&finCible>x.a))continue;
+      res.push({mission:c,liaison,arrivee,finMission:finReelle,pickupPropose,pickupLimite:limite,finCible,margeMinutes,dureeCibleConfirmee:dureeVerifiee!=null,dureeAvantConfirmee:conduiteVerifiee!=null,estimations:['transport de jonction non confirmé','durée de convoyage à vérifier'],statut:'estime'});
     }
     return res.sort((a,b)=>a.liaison.cout-b.liaison.cout||b.arrivee-a.arrivee);
   }
