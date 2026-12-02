@@ -1,0 +1,50 @@
+name: TCL complete line timetables
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 3 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build_tcl_line_schedules.py'
+      - '.github/workflows/build-tcl-line-schedules.yml'
+permissions:
+  contents: write
+concurrency:
+  group: tcl-line-schedules
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build full official line archives
+        run: python scripts/build_tcl_line_schedules.py
+      - name: Verify manifest and archive integrity
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib, zipfile
+          p = pathlib.Path('data/tcl-lines')
+          m = json.loads((p/'manifest.json').read_text())
+          assert len(m['lines']) > 76, 'TCL source appears incomplete'
+          for label, item in m['lines'].items():
+              f = p/item['file']
+              assert hashlib.sha256(f.read_bytes()).hexdigest() == item['sha256'], label
+              assert item['trips'] > 0 and item['stops'] > 1, label
+              with zipfile.ZipFile(f) as z:
+                  assert z.testzip() is None, label
+          print('Validated', len(m['lines']), 'lines')
+          PY
+      - name: Publish new timetable generation
+        run: |
+          git add data/tcl-lines
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh complete TCL line timetables'
+          git pull --rebase
+          git push
