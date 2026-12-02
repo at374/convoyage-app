@@ -1139,6 +1139,15 @@ def main():
                 p = download(origin, MAX_OUT)
                 with zipfile.ZipFile(p) as z:
                     trips, times = validate(z)
+                    if spec['id'] == 'courchevel-cable':
+                        if 'frequencies.txt' not in z.namelist() or not count_rows(z, 'frequencies.txt'):
+                            raise ValueError('fréquences Courchevel absentes')
+                        fields, stops = read_table(z, 'stops.txt')
+                        south, west, north, east = spec['bounds']
+                        for stop in stops:
+                            lat, lon = float(stop['stop_lat']), float(stop['stop_lon'])
+                            if not (south <= lat <= north and west <= lon <= east):
+                                raise ValueError('arrêt Courchevel hors périmètre : ' + stop['stop_id'])
                 data = open(p, 'rb').read()
                 name = spec['id'] + '.zip'
                 with open(os.path.join(args.out, name), 'wb') as f:
