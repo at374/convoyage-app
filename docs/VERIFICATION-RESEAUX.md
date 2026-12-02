@@ -2,7 +2,7 @@
 
 Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1307 / 1337 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
+**1309 / 1338 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -20,19 +20,19 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | remi36_433 (semaine) | remi36-433.zip | 285 | OK | 2026-12-03 18:00:00 retrouvée (4 départs proposés) |
 | remi36_433 (samedi) | remi36-433.zip | 285 | OK | 2026-12-05 08:25:00 retrouvée (3 départs proposés) |
 | remi36_433 (dimanche) | remi36-433.zip | 285 | OK | 2026-12-06 17:40:00 retrouvée (1 départs proposés) |
-| remi36_800 (semaine) | remi36-800-trousseau.zip | 707 | OK | 2026-12-03 06:47:00 retrouvée (12 départs proposés) |
-| remi36_800 (samedi) | remi36-800-trousseau.zip | 707 | OK | 2026-12-05 06:59:00 retrouvée (5 départs proposés) |
-| remi36_800 (dimanche) | remi36-800-trousseau.zip | 707 | OK | 2026-12-06 10:18:00 retrouvée (7 départs proposés) |
+| remi36_800 (semaine) | remi36-800-trousseau.zip | 707 | OK | 2026-12-03 06:59:00 retrouvée (12 départs proposés) |
+| remi36_800 (samedi) | remi36-800-trousseau.zip | 707 | OK | 2026-12-05 08:40:00 retrouvée (8 départs proposés) |
+| remi36_800 (dimanche) | remi36-800-trousseau.zip | 707 | OK | 2026-12-06 16:40:00 retrouvée (7 départs proposés) |
 | remi36_abfiq (semaine) | remi36-abfiq.zip | 1098 | OK | 2026-12-03 06:20:00 retrouvée (4 départs proposés) |
 | remi36_abfiq (samedi) | remi36-abfiq.zip | 1098 | OK | 2026-12-05 08:30:00 retrouvée (2 départs proposés) |
-| remi36_abfiq (dimanche) | remi36-abfiq.zip | 1098 | OK | 2026-12-06 13:10:00 retrouvée (3 départs proposés) |
+| remi36_abfiq (dimanche) | remi36-abfiq.zip | 1098 | OK | 2026-12-06 12:10:00 retrouvée (3 départs proposés) |
 | remi18_regular (semaine) | remi18-regular.zip | 919 | OK | 2026-12-03 06:03:00 retrouvée (6 départs proposés) |
 | remi18_regular (samedi) | remi18-regular.zip | 919 | OK | 2026-12-05 09:00:00 retrouvée (3 départs proposés) |
 | remi18_150_185 (semaine) | remi18-150-185.zip | 561 | OK | 2026-12-03 09:15:00 retrouvée (4 départs proposés) |
 | remi18_150_185 (samedi) | remi18-150-185.zip | 561 | OK | 2026-12-05 09:15:00 retrouvée (3 départs proposés) |
 | remi36_vs (semaine) | remi36-v-s.zip | 440 | OK | 2026-12-03 14:15:00 retrouvée (6 départs proposés) |
-| remi36_vs (samedi) | remi36-v-s.zip | 440 | OK | 2026-12-05 12:15:00 retrouvée (3 départs proposés) |
-| remi36_vs (dimanche) | remi36-v-s.zip | 440 | OK | 2026-12-06 19:35:00 retrouvée (1 départs proposés) |
+| remi36_vs (samedi) | remi36-v-s.zip | 440 | OK | 2026-12-05 08:00:00 retrouvée (3 départs proposés) |
+| remi36_vs (dimanche) | remi36-v-s.zip | 440 | OK | 2026-12-06 16:57:00 retrouvée (1 départs proposés) |
 | remi36_u (semaine) | remi36-u.zip | 80 | OK | 2026-12-03 06:40:00 retrouvée (4 départs proposés) |
 | tac (semaine) | tac-annemasse.zip | 1357 | OK | 2026-12-03 08:10:00 retrouvée (5 départs proposés) |
 | tac (samedi) | tac-annemasse.zip | 1357 | OK | 2026-12-05 06:35:00 retrouvée (2 départs proposés) |
@@ -51,7 +51,8 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | valmobus-valmorel | valmobus-valmorel.zip |  | ÉCHEC | fichier absent |
 | skibus-belleville (semaine) | skibus-belleville.zip | 146 | OK | 2026-12-03 19:50:00 retrouvée (936 départs proposés) |
 | skibus-belleville (dimanche) | skibus-belleville.zip | 146 | OK | 2026-12-06 17:30:00 retrouvée (10 départs proposés) |
-| colette-saisies | colette-saisies.zip | 2 | ÉCHEC | aucune course dans l’emprise sur 60 jours |
+| skibus-belleville (samedi) | skibus-belleville.zip | 146 | OK | 2027-03-27 19:50:00 retrouvée (1222 départs proposés) |
+| colette-saisies | colette-saisies.zip | 2 | ÉCHEC | aucune course dans l’emprise sur 60 jours ni aux dates exceptionnelles futures |
 | meribus-tarentaise (samedi) | meribus-tarentaise.zip | 687 | OK | 2026-12-05 07:15:00 retrouvée (28 départs proposés) |
 | meribus-tarentaise (dimanche) | meribus-tarentaise.zip | 687 | OK | 2026-12-06 07:15:00 retrouvée (28 départs proposés) |
 | meribus-tarentaise (semaine) | meribus-tarentaise.zip | 687 | OK | 2026-12-07 07:15:00 retrouvée (28 départs proposés) |
@@ -623,7 +624,7 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | arc_1600_1800 | arc-1600-1800.zip | 296 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | bourg_landry | bourg-landry.zip | 12 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | peisey_nordic_express | peisey-nordic-express.zip | 185 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
-| savoie_s71_matin | savoie-s71-matin.zip | 3 | ÉCHEC | aucune course dans l’emprise sur 60 jours |
+| savoie_s71_matin (samedi) | savoie-s71-matin.zip | 3 | OK | 2027-02-20 06:30:00 retrouvée (4 départs proposés) |
 | savoie_s71 (samedi) | savoie-s71.zip | 89 | OK | 2026-12-12 11:35:00 retrouvée (3 départs proposés) |
 | savoie_s71 (dimanche) | savoie-s71.zip | 89 | OK | 2026-12-13 13:45:00 retrouvée (3 départs proposés) |
 | savoie_s71 (semaine) | savoie-s71.zip | 89 | OK | 2026-12-14 11:35:00 retrouvée (4 départs proposés) |
