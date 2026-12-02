@@ -32,3 +32,15 @@ test('home approach without adequate margin rejected',()=>assert.equal(RT.verifi
 test('return departing before actual delivery rejected',()=>assert.equal(RT.verifierJourneeAvant(target,search()[0],checkAt('10:00'),trajet('06:30','07:50'),trajet('15:00','17:00'),[]),false));
 test('return next day rejected for same-day itinerary',()=>assert.equal(RT.verifierJourneeAvant(target,search()[0],checkAt('10:00'),trajet('06:30','07:50'),{departure:time('23:30'),arrival:'2026-12-08T00:30:00+01:00'},[]),false));
 test('agenda conflict during approach or home return rejected',()=>{const x=search()[0],c=checkAt('10:00');for(const [a,b] of [['07:00','07:30'],['16:00','16:30']]){const busy={platform:'Otoqi',external_id:'3',kind:'acceptee',pickup_start:time(a),delivery_end:time(b)};assert.equal(RT.verifierJourneeAvant(target,x,c,trajet('06:30','07:50'),trajet('15:45','17:00'),[busy]),false);}});
+
+const openings=(...slots)=>({'2026-12-07':{verifie:true,creneaux:slots.map(([a,b])=>({debut:time(a),fin:time(b)}))}});
+const morning=openings(['08:00','12:00'],['14:00','18:00']);
+const withHours=(m,origin=morning,destination=morning)=>({...m,horaires_ouverture:{origin,destination}});
+test('unknown opening hours never confirmed',()=>{const x=search()[0];assert.equal(x.horairesConfirmes,false);assert.equal(checkAt('10:00').horairesConfirmes,false);});
+test('closed establishment rejects combination',()=>assert.equal(search(withHours(first,openings(),morning)).length,0));
+test('lunch closure delays pickup until reopening',()=>{const h=RT.ouverture(withHours(target),'origin',Date.parse(time('12:15')),Date.parse(time('16:00')));assert.equal(h.t,Date.parse(time('14:00')));assert.equal(h.confirme,true);});
+test('reopening after pickup deadline rejects combination',()=>assert.equal(search(first,withHours(target,openings(['14:00','18:00']),morning)).length,0));
+test('all four verified establishments confirm opening hours',()=>{const m=withHours(target),c=withHours(first),x=search(c,m)[0];assert.equal(x.horairesConfirmes,true);assert.equal(RT.verifierJonctionAvant(m,x,Date.parse(time('10:00')),[]).horairesConfirmes,true);});
+test('one unknown delivery establishment prevents confirmation',()=>{const m=withHours(target,morning,{});assert.equal(search(withHours(first),m)[0].horairesConfirmes,false);});
+test('first pickup postponed to opening within platform window',()=>{const c=withHours({...first,pickup_end:time('11:00')},openings(['09:00','12:00']),morning);const x=search(c,withHours(target))[0];assert.equal(x.pickupAvant,Date.parse(time('09:00')));assert.equal(x.finMission,Date.parse(time('11:00')));});
+test('actual arrival after closing waits for reopening, then respects delivery deadline',()=>{const m=withHours(target,openings(['09:00','10:15'],['14:00','18:00']),morning);const x=search(withHours(first),m)[0];assert.equal(RT.verifierJonctionAvant(m,x,Date.parse(time('10:20')),[]),null);});
