@@ -50,5 +50,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update daily official fuel price averages"
-          git pull --rebase
-          git push
+          for attempt in $(seq 1 12); do
+            git fetch --no-tags origin main
+            if ! git rebase origin/main; then
+              git rebase --abort
+              echo 'Conflicting fuel data; refusing to overwrite' >&2
+              exit 1
+            fi
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 3))
+          done
+          echo 'Publication failed after 12 attempts' >&2
+          exit 1
