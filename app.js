@@ -1996,6 +1996,14 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       if(!d)return;
       const label='Avant '+i,host=box.querySelector('[data-avant-transport="'+i+'"]');
       if(!host)return;
+      // Même point GPS exact : pas de transport à rechercher, ni de billet à payer.
+      // Une simple proximité (même à quelques mètres) garde le contrôle de la marche.
+      if(d.precision==='gps'&&cible.precision==='gps'&&Number(d.lat)===Number(cible.lat)&&Number(d.lng)===Number(cible.lng)){
+        const pickup=Math.max(Date.parse(m.pickup_start||'')||0,x.finMission+x.margeMinutes*60000);
+        const compatible=pickup<=x.pickupLimite&&x.dureeAvantConfirmee&&x.dureeCibleConfirmee;
+        host.textContent='Même point GPS · Aucun transport nécessaire · 0 € · Marge '+x.margeMinutes+' min · Prise en charge '+fmtDate(new Date(pickup).toISOString())+' · '+(compatible?'Jonction compatible (hors approche domicile et retour)':'À vérifier — enchaînement non confirmé');
+        return;
+      }
       host.textContent='Recherche des transports réels…';
       tasks.push({label,from:{lat:d.lat,lon:d.lng},to:{lat:cible.lat,lon:cible.lng},
         fromName:adresse(x.mission,'destination'),toName:adresse(m,'origin'),
