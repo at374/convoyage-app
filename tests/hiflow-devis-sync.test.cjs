@@ -108,7 +108,7 @@ test('detailed mission sheet prioritizes accepted quotation over sent quotation'
 test('robot: preserves previously known quotation metadata only for the same user and unobserved journey', async () => {
   const src=fs.readFileSync(require.resolve('../server/hiflow-sync-deploy/hiflow-sync.cjs'),'utf8');
   const start=src.indexOf('  // Preserve previously confirmed quotation metadata');
-  const end=src.indexOf('  await supabaseUpsert(SUPABASE_URL',start);
+  const end=src.indexOf('  // Absence de compétence dans une réponse partielle',start);
   assert.ok(start>=0&&end>start);
   const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
   const run=new AsyncFunction('rows','devisBucket','USER_ID','SUPABASE_URL','SERVICE_KEY','fetch',src.slice(start,end));
@@ -161,4 +161,31 @@ test('historical mission reconciliation updates sent quotes and marks explicitly
   assert.equal(patches[0].fees.devis_numero,123);
   assert.equal(patches[0].fee,85);
   assert.equal(patches[1].fees.devis_refuse,1);
+});
+
+test('robot preserves W only for same user, mission kind and missing competency evidence',async()=>{
+  const src=fs.readFileSync(require.resolve('../server/hiflow-sync-deploy/hiflow-sync.cjs'),'utf8');
+  const start=src.indexOf('  // Absence de compétence dans une réponse partielle');
+  const end=src.indexOf('  await supabaseUpsert(SUPABASE_URL',start);
+  assert.ok(start>=0&&end>start);
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const run=new AsyncFunction('rows','USER_ID','SUPABASE_URL','SERVICE_KEY','fetch',src.slice(start,end));
+  const rows=[
+    {kind:'disponible',external_id:'123456',vehicle:{model:'Atto 3'}},
+    {kind:'disponible',external_id:'123457',vehicle:{competences:['Plaque W non obligatoire']}},
+    {kind:'acceptee',external_id:'123456',vehicle:{}}
+  ];
+  let requests=0;
+  await run(rows,'user-1','https://example.invalid','test',async url=>{
+    requests++;
+    const p=new URL(url).searchParams;
+    assert.equal(p.get('user_id'),'eq.user-1');
+    assert.equal(p.get('platform'),'eq.Hiflow');
+    assert.equal(p.get('external_id'),'in.(123456)');
+    return {ok:true,json:async()=>p.get('kind')==='eq.disponible'?[{external_id:'123456',vehicle:{competences:['Plaque W garage obligatoire']}}]:[]};
+  });
+  assert.equal(requests,2);
+  assert.deepEqual(rows[0].vehicle,{model:'Atto 3',competences:['Plaque W garage obligatoire']});
+  assert.deepEqual(rows[1].vehicle.competences,['Plaque W non obligatoire']);
+  assert.deepEqual(rows[2].vehicle,{});
 });
