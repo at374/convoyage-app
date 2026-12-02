@@ -18,5 +18,13 @@ const fetcher = async url => ({ok:true,json:async()=>JSON.parse(await fs.readFil
     assert.ok(geo.correspond(m,{type:'ville',nom:city,pays:country},'depart',0));
     assert.equal(geo.correspond(m,{type:'departement',code:dep},'depart',0),false);
   }
+  for (const city of ['Stuttgart','Stuttgart (70)']) {
+    const m={from_city:city,from_department:'70'};
+    assert.equal(geo.paysMissionIncertain(m,'origin'),true);
+    await geo.chargerPaysEuropeMission(m,'origin',fetcher);
+    assert.equal(geo.paysMission(m,'origin'),'DE');
+    assert.equal(geo.departementMission(m,'origin'),null);
+    assert.equal(geo.correspond(m,{type:'departement',code:'70'},'depart',0),false);
+  }
   console.log('Real European postal references and mission filters verified');
 })().catch(e=>{console.error(e);process.exitCode=1;});
