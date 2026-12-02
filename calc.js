@@ -143,7 +143,24 @@
     const e = x => Math.round(x * 10) / 10;
     return PEAGE_CLASSES.map(c => ({ classe: c.classe, nom: c.nom, detail: c.detail, euros: e(km * PEAGE_KM.moyen * c.coef), min: e(km * PEAGE_KM.bas * c.coef), max: e(km * PEAGE_KM.haut * c.coef) }));
   }
-  const api = { fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, LIAISON, VITESSE_CONDUITE };
+  // National pump-price snapshot: estimate only, separate from actual reimbursed expenses.
+  function coutCarburant(distanceKm, consommation, carburant, releve, date = new Date().toISOString().slice(0,10)) {
+    const km = n(distanceKm), litres100 = n(consommation);
+    const fuel = String(carburant || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+    const aliases = { diesel:'gazole', gasoil:'gazole', gazole:'gazole', sp95:'sp95', sp98:'sp98', 'sp95-e10':'e10', e10:'e10', e85:'e85', gpl:'gplc', gplc:'gplc' };
+    const key = aliases[fuel];
+    const p = key && releve?.prices?.[key], prix = p?.eurPerLitre;
+    const validDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(Date.parse(d)).toISOString().slice(0,10) === d;
+    if (km == null || km < 0 || litres100 == null || litres100 <= 0 || litres100 > 100 ||
+        releve?.schemaVersion !== 1 || releve.currency !== 'EUR' || releve.unit !== 'litre' ||
+        !validDay(date) || !validDay(releve.date) || releve.date > date ||
+        typeof prix !== 'number' || !Number.isFinite(prix) || prix < 0.3 || prix > 5 ||
+        !Number.isInteger(p.stations) || p.stations <= 0) return { connu:false, montant:null, estime:true };
+    const ageJours = Math.round((Date.parse(date)-Date.parse(releve.date))/86400000);
+    return { connu:true, estime:true, carburant:key, prixLitre:prix, litres:arr(km*litres100/100),
+      montant:arr(km*litres100*prix/100), datePrix:releve.date, ageJours, prixAncien:ageJours>1, stations:p.stations };
+  }
+  const api = { coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, LIAISON, VITESSE_CONDUITE };
   root.CPCalc = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
