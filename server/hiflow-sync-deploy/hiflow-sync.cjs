@@ -371,6 +371,29 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     }
   }
 
+  // Update quotations for journeys no longer in the available list, using only
+  // existing mission rows belonging to this conveyor; never invent an itinerary.
+  const currentIds = new Set(rows.filter(r=>r.kind==='disponible').map(r=>String(r.external_id)));
+  const archivedIds = [...observedJourneys].filter(id=>/^\d{5,10}$/.test(id)&&!currentIds.has(id));
+  for (let i=0;i<archivedIds.length;i+=100) {
+    const ids=archivedIds.slice(i,i+100);
+    const params=new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.disponible',external_id:'in.('+ids.join(',')+')',select:'external_id,fee,fees'});
+    const response=await fetch(SUPABASE_URL+'/rest/v1/missions?'+params,{headers:{apikey:SERVICE_KEY,Authorization:'Bearer '+SERVICE_KEY}});
+    if(!response.ok) throw new Error('lecture historique devis : '+response.status);
+    for(const row of await response.json()){
+      const q=CPSync.devisPour(row,'disponible',devisBucket);
+      if(q && /^(pending|sent|submitted|waiting|en attente|accepted)$/i.test(q.statut)){
+        const updated=CPSync.appliquerDevis({...row},q);
+        await supabasePatch(SUPABASE_URL,SERVICE_KEY,'missions',new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.disponible',external_id:'eq.'+row.external_id}).toString(),{fee:updated.fee,fees:updated.fees});
+      } else {
+        const previous=devisBucket[String(row.fees?.devis_numero)];
+        if(previous && String(previous.id_journey)===String(row.external_id) && /^(rejected|deleted|refused|cancel)/i.test(previous.statut)){
+          await supabasePatch(SUPABASE_URL,SERVICE_KEY,'missions',new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.disponible',external_id:'eq.'+row.external_id}).toString(),{fees:{...row.fees,devis_refuse:1}});
+        }
+      }
+    }
+  }
+
   if (facturesLues) {
     const factureRows = CPSync.buildFactures(store, USER_ID);
     if (factureRows.length) await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'factures', factureRows, 'user_id,platform,external_id');
