@@ -39,7 +39,12 @@ const geo = require('../geo.js');
   await geo.chargerPaysEuropeMission(suisse,'origin',async()=>({ok:true,json:async()=>({'1218|le grand saconnex':['CH']})}));
   assert.equal(geo.paysMission(suisse,'origin'),'CH');
   assert.equal(geo.departementMission(suisse,'origin'),null);
-  await geo.chargerCommunesEurope('CH',async()=>({ok:true,json:async()=>[[1,'Le Grand-Saconnex','Le Grand-Saconnex',[],46.2319,6.1209]]}));
+  await geo.chargerCommunesEurope('CH',async()=>({ok:true,json:async()=>require('../data/communes-europe/CH.json')}));
+  await geo.chargerCodesPostauxEurope('CH',async()=>({ok:true,json:async()=>require('../data/codes-postaux-europe/CH.json')}));
+  assert.equal(geo.verifierCodePostalEurope('Le Grand-Saconnex (CH)','CH','1218'),true);
+  assert.equal(geo.verifierCodePostalEurope('Le Grand-Saconnex (CH)','CH','9999'),false);
+  assert.equal(geo.verifierGpsEurope('Le Grand-Saconnex (CH)','CH',46.23188,6.12091),true);
+  assert.equal(geo.verifierGpsEurope('Le Grand-Saconnex (CH)','CH',48.8566,2.3522),false);
   assert.equal(geo.trouverVilleEurope(suisse.from_city,'CH').nom,'Le Grand-Saconnex');
   assert.equal(geo.coordonnees(suisse,'origin').precision,'ville');
   for (const city of ['Le Grand-Saconnex (CH)', 'Le Grand-Saconnex (ch)']) {
