@@ -267,7 +267,7 @@
   const dateSouple = v => { const t = clean(v || ''); if (!t) return null; const p = parisVersIso(t); if (p) return p; const x = Date.parse(t.replace(' ', 'T')); return Number.isFinite(x) ? new Date(x).toISOString() : null; };
   function devisHiflow(json) {
     const l = json && isObj(json.response) && Array.isArray(json.response.quotations) ? json.response.quotations : null;
-    if (!l || !l.length || !isObj(l[0]) || l[0].id_quotation == null) return null;
+    if (!l) return null; // An empty quotation list is a valid response; validate each entry independently.
     const montant = v => { const x = num(v); return x != null && x >= 0 && x < 100000 ? x : null; };
     return l.filter(isObj).map(q => {
       const id = clean(q.id_quotation), j = isObj(q.journey) ? q.journey : {}, idj = clean(j.id_journey || ''), p = isObj(q.pricing) ? q.pricing : {}, dt = isObj(q.dates) ? q.dates : {};
