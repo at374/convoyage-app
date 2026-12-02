@@ -1,0 +1,26 @@
+name: Mission reading anchor tests
+on:
+  pull_request:
+    paths:
+      - app.js
+      - scripts/test-mission-reading-anchor.cjs
+      - .github/workflows/test-mission-reading-anchor.yml
+  push:
+    branches:
+      - fix/mission-list-reading-anchor
+    paths:
+      - app.js
+      - scripts/test-mission-reading-anchor.cjs
+      - .github/workflows/test-mission-reading-anchor.yml
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check app.js
+      - run: node scripts/test-mission-reading-anchor.cjs
