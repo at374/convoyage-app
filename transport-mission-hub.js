@@ -1460,7 +1460,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['monrezo_creusot', "Monrézo (Le Creusot – Montceau-les-Mines)", 'monrezo-creusot.zip', [46.641,4.289,46.811,4.499]],
  ['moova_vesoul', "Moova (Vesoul)", 'moova-vesoul.zip', [47.523,6.034,47.670,6.241]],
  ['optymo_belfort', "Optymo (Belfort)", 'optymo-belfort.zip', [47.445,6.771,47.821,7.118]],
- ['tallis_lons', "Tallis (Lons-le-Saunier)", 'tallis-lons.zip', [46.664,5.524,46.692,5.584]],
+ ['tallis_lons', "Tallis (Lons-le-Saunier)", 'tallis-lons.zip', [46.64,5.49,46.72,5.62]],
  ['taneo_nevers', "Taneo (Nevers)", 'taneo-nevers.zip', [46.903,3.037,47.107,3.228]],
  ['tea_autun', "TEA (Autun)", 'tea-autun.zip', [46.948,4.284,46.967,4.316]],
  // Archives nationales présentes dans le dépôt : une entrée par fichier, y compris les flux fractionnés.
