@@ -1,0 +1,34 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const source = fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
+const start = source.indexOf('  function ancreLectureMissions()');
+const end = source.indexOf('  function afficher()',start);
+assert.ok(start >= 0 && end > start);
+const calls = [];
+let cards = [];
+const zone = {querySelectorAll:()=>cards};
+const ctx = {etat:{onglet:'missions'},listeAffichee:[],window:{innerHeight:800,scrollBy:v=>calls.push(v.top)},$:id=>id==='liste'?zone:null};
+const helpers = vm.runInNewContext(source.slice(start,end)+'\n({ancreLectureMissions,restaurerLectureMissions})',ctx);
+function render(rows) {
+  ctx.listeAffichee = rows.map(([platform,external_id])=>({platform,external_id,kind:'disponible'}));
+  cards = rows.map(([, ,top,height=200],i)=>({dataset:{i:String(i)},getBoundingClientRect:()=>({top,bottom:top+height,height})}));
+}
+function check(before,after,expected) {
+  calls.length=0; render(before);
+  const anchors=helpers.ancreLectureMissions();
+  render(after); helpers.restaurerLectureMissions(anchors);
+  assert.deepEqual(calls,expected);
+}
+const a=['Hiflow','1',-40], b=['Otoqi','2',160], c=['Hiflow','3',360];
+check([a,b,c],[['PopValet','4',-40],['Hiflow','1',160],['Otoqi','2',360]], [200]);
+check([a,b,c],[['Otoqi','2',-40],['Hiflow','3',160]],[-200]);
+check([a,b,c],[a,b,c],[]);
+check([a,b,c],[a,b,c,['PopValet','4',560]],[]);
+check([a,b,c],[['PopValet','1',-40],['Hiflow','1',160]], [200]);
+check([a,b,c],[['PopValet','5',0]],[]);
+check([a,b,c],[['Hiflow','1',0,0],['Otoqi','2',360]], [200]);
+ctx.etat.onglet='agenda';
+check([a,b,c],[['Hiflow','1',160]],[]);
+console.log('8 mission reading anchor scenarios passed');
