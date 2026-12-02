@@ -3248,9 +3248,39 @@ function normalizeThononBus(o){
  if(!exact&&!thononArea(l))return l;
  return {...l,line:'C',provider:"Star't Thonon",...(exact?{terminus:'Saint-Disdille Campings'}:{})};
 }
+const TCL_LINE_BASE='https://at374.github.io/convoyage-app/data/tcl-lines/';
+let tclManifestPromise=null,tclManifestAt=0;
+async function tclLineSource(raw){
+ if(!tclManifestPromise||Date.now()-tclManifestAt>3600000){
+  tclManifestAt=Date.now();
+  tclManifestPromise=(async()=>{
+   try{const response=await root.fetch(TCL_LINE_BASE+'manifest.json',{cache:'no-store'});
+    if(!response.ok)return null;
+    const j=await response.json();return j?.schemaVersion===1&&j.lines?j.lines:null;
+   }catch(_){return null;}
+  })();
+ }
+ const lines=await tclManifestPromise;
+ if(!lines)return null;
+ const label=scheduleLabel(raw.line);
+ const matches=Object.entries(lines).filter(([k])=>scheduleLabel(k)===label);
+ if(matches.length!==1)return null;
+ const file=matches[0][1]?.file;
+ if(typeof file!=='string'||!/^[a-f0-9]{24}-[a-f0-9]{16}\.zip$/.test(file))return null;
+ return {...raw,tclLine:false,networkUrls:[TCL_LINE_BASE+file,
+  'https://raw.githubusercontent.com/at374/convoyage-app/main/data/tcl-lines/'+file]};
+}
 function scheduleSourceForLeg(l,useRaw=true){
  l=normalizeThononBus(l);
  const raw=l.gtfsRaw;
+ if(/\btcl\b/i.test(String(l.provider||''))&&l.line){
+  const serviceDate=raw?.serviceDate||parisDayParts(l.departure)?.day;
+  if(serviceDate)return {tclLine:true,network:'TCL',sourceUrl:'https://www.tcl.fr/',serviceDate,
+   line:String(l.line).trim().replace(/^(?:bus|metro|métro|tram|tramway|funiculaire)\s+/i,''),
+   fromPoint:pt(l.fromPoint),toPoint:pt(l.toPoint),fromName:l.from,toName:l.to,
+   networkUrls:raw?.networkUrls||['https://at374.github.io/convoyage-app/data/gtfs/tcl-lyon.zip'],
+   ...(useRaw&&hasExactSchedule(raw)?{routeId:raw.routeId,from:raw.from,to:raw.to}:{})};
+ }
  if(useRaw&&hasExactSchedule(raw))return raw;
  const date=parisDayParts(l.departure)?.day;
  const fromPoint=pt(l.fromPoint),toPoint=pt(l.toPoint);
@@ -3305,6 +3335,16 @@ function scheduleLabel(value){
 }
 const daySchedulesByFeed=new WeakMap();
 async function dayScheduleForLeg(raw){
+ if(raw?.tclLine){
+  const full=await tclLineSource(raw);
+  if(full){
+   let rows=await dayScheduleForLeg(full).catch(()=>[]);
+   if(!rows.length&&full.routeId)rows=await dayScheduleForLeg({...full,routeId:null,from:null,to:null}).catch(()=>[]);
+   if(rows.length)return rows;
+  }
+  // Existing clipped feed can prove individual times but not a complete TCL grid.
+  return [];
+ }
  if(!raw?.networkUrls?.length||!raw.serviceDate)return [];
  const feed=await gtfsFeedForDaySchedule(raw);
  if(!feed)return [];
