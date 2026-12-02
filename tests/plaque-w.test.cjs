@@ -76,3 +76,10 @@ test('Hiflow explicit empty competencies clear prior W but absent competencies d
   assert.deepEqual(parse({}),[]);
   assert.deepEqual(parse({competences:[123]}),[]);
 });
+
+test('Hiflow : la compétence Plaque W seule suffit, sans le mot obligatoire',()=>{
+  const [m]=CPNetW.trajetsHiflow({response:{journeys:[{id_journey:1302217,competences:['Plaque W']}]}});
+  assert.match(plaqueW.render(m),/W-123-AA/);
+  assert.match(plaqueW.render({platform:'Hiflow',vehicle:{competences:['Plaque W']}}),/W-123-AA/);
+  assert.equal(plaqueW.render({platform:'Hiflow',vehicle:{competences:['Plaque W non requise']}}),'');
+});
