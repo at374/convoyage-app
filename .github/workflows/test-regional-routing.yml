@@ -5,7 +5,7 @@ on:
       - 'regional-routing.js'
       - 'scripts/moteurs_regionaux_paires.py'
       - 'scripts/verifier-moteurs-regionaux.cjs'
-      - 'data/gtfs/mobigo-bfc-nievre.zip'
+      - 'data/gtfs/mobigo-bfc-*.zip'
       - 'app.js'
       - 'tests/regional-routing.test.cjs'
       - 'tests/transport-regional-agenda.test.cjs'
@@ -16,7 +16,7 @@ on:
       - 'regional-routing.js'
       - 'scripts/moteurs_regionaux_paires.py'
       - 'scripts/verifier-moteurs-regionaux.cjs'
-      - 'data/gtfs/mobigo-bfc-nievre.zip'
+      - 'data/gtfs/mobigo-bfc-*.zip'
       - 'app.js'
       - 'tests/regional-routing.test.cjs'
       - 'tests/transport-regional-agenda.test.cjs'
@@ -41,7 +41,7 @@ jobs:
       - name: Run regional routing unit tests
         run: node --test tests/regional-routing.test.cjs tests/transport-regional-agenda.test.cjs
 
-      - name: Validate Mobigo Nièvre on official timetable
+      - name: Validate six Mobigo departmental networks on official timetables
         run: |
-          python3 scripts/moteurs_regionaux_paires.py /tmp/mobigo-nievre-pairs.json mobigo_bfc_nievre
-          node scripts/verifier-moteurs-regionaux.cjs /tmp/mobigo-nievre-pairs.json
+          python3 scripts/moteurs_regionaux_paires.py /tmp/mobigo-bfc-pairs.json mobigo_bfc_nievre mobigo_bfc_yonne mobigo_bfc_cote_d_or mobigo_bfc_haute_saone mobigo_bfc_doubs mobigo_bfc_jura
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/mobigo-bfc-pairs.json
