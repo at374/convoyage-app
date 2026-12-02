@@ -24,7 +24,11 @@ for id_,file,b in nets:
     for t in rd('stop_times.txt'): st.setdefault(t['trip_id'],[]).append(t)
     inb=lambda q:b[0]<=q[0]<=b[2] and b[1]<=q[1]<=b[3]
     founds={}
-    for dd in range(8):
+    # Les services de montagne peuvent commencer plusieurs semaines après le contrôle.
+    seasonal = id_.startswith(('savoie_s','skibus-','navettes-tignes','navettes-val-disere','navettes-bourg-saint-maurice','alpe-huez-','valmobus-','colette-','meribus-','transaltitude-'))
+    horizon = 60 if seasonal else 8
+    for dd in range(horizon):
+        if len(founds)==3:break
         d=start+datetime.timedelta(dd);cls='semaine' if d.weekday()<5 else ('samedi' if d.weekday()==5 else 'dimanche')
         if cls in founds:continue
         for t in trips:
@@ -47,7 +51,7 @@ for id_,file,b in nets:
                     break
                 if cls in founds:break
             if cls in founds:break
-    if not founds: out.append({'id':id_,'file':file,'trips':len(trips),'error':'aucune course dans l’emprise sur 8 jours'})
+    if not founds: out.append({'id':id_,'file':file,'trips':len(trips),'error':f'aucune course dans l’emprise sur {horizon} jours'})
     for f in founds.values(): out.append({'id':id_,'file':file,'trips':len(trips),**f})
 json.dump(out,open(sys.argv[1],'w'))
 print(len(out),[o['id']+': '+o['error'] for o in out if 'error' in o])
