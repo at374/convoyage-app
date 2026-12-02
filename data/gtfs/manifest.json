@@ -1111,10 +1111,10 @@
    "sha256": "961602ae8ea69f21719d3e0cdbc3879d8fe4238f72c3240c54b86605d7a1a2b7",
    "bytes": 6133106,
    "bounds": [
-    45.0,
+    45,
     5.5,
     45.45,
-    6.0
+    6
    ],
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/b6ec7ba4-09bc-46df-b9a1-79a2c2668cf2",
    "trips": 19577
@@ -1156,7 +1156,7 @@
     46.2,
     4.7,
     46.5,
-    5.0
+    5
    ],
    "origin": "https://static.data.gouv.fr/resources/offre-de-transport-du-reseau-trema-gtfs/20260821-115049/trema-gtfs-2026-08-21.zip",
    "trips": 6264
@@ -1198,7 +1198,7 @@
     46.7,
     4.75,
     46.85,
-    5.0
+    5
    ],
    "origin": "https://static.data.gouv.fr/resources/reseauzoom-horaires-theoriques/20251229-092806/gtfs-20251217-143039-stac-gc.zip",
    "trips": 2693
@@ -1209,7 +1209,7 @@
    "sha256": "5fc48d2daf3fc593b06c9f1d86bad940920b9fa0d6fcef220b71f25df6a2e294",
    "bytes": 425051,
    "bounds": [
-    47.0,
+    47,
     5.4,
     47.2,
     5.65
@@ -1421,7 +1421,7 @@
    "bounds": [
     43.7,
     4.15,
-    44.0,
+    44,
     4.55
    ],
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/15aeb8a5-1cca-4bb9-ae5f-b6e67e4ff2ab",
@@ -1450,7 +1450,7 @@
     42.6,
     2.8,
     42.8,
-    3.0
+    3
    ],
    "origin": "https://eur.mecatran.com/utw/ws/gtfsfeed/static/perpignan?apiKey=612f606b5e3b0a3e6e1f441a2c4a050f6a345b55",
    "trips": 19177
@@ -1489,7 +1489,7 @@
    "sha256": "4982b6519db86dcbda799091ff8020ef91edd672cf0279d3bedcc3d9e9073f8a",
    "bytes": 1162549,
    "bounds": [
-    43.0,
+    43,
     2.1,
     43.45,
     2.75
@@ -1881,7 +1881,7 @@
    "sha256": "c8e4f88f0cb42e824b576ed313b1de178157553c9f566d65962dc301183eb3ef",
    "bytes": 2000767,
    "bounds": [
-    46.0,
+    46,
     -1.24,
     46.27,
     -0.9
@@ -2455,8 +2455,8 @@
    "sha256": "885817e860f408e80c2c34a776e36f1833d7492095b67527d422fba3d459e75f",
    "bytes": 4359789,
    "bounds": [
-    46.0,
-    -2.0,
+    46,
+    -2,
     49.5,
     2.5
    ],
@@ -2469,8 +2469,8 @@
    "sha256": "70a556e8f2cf6b9a3450dd3d561c0c053f43933a373e62ef61a1a6fe44209ae7",
    "bytes": 2636472,
    "bounds": [
-    46.0,
-    -2.0,
+    46,
+    -2,
     49.5,
     2.5
    ],
@@ -2553,8 +2553,8 @@
    "sha256": "4f3ead53a9a5add9a64c589bab55a2dd41088377442d2f333dba5c3c7b345173",
    "bytes": 2112382,
    "bounds": [
-    43.0,
-    -5.0,
+    43,
+    -5,
     50.5,
     3.5
    ],
@@ -2567,8 +2567,8 @@
    "sha256": "071af4003037808908ba689ab25e44b2e5259758cb047554bda2123710b7ae09",
    "bytes": 5394272,
    "bounds": [
-    43.0,
-    -5.0,
+    43,
+    -5,
     50.5,
     3.5
    ],
@@ -2581,8 +2581,8 @@
    "sha256": "6879e8d6c481b8ca6459051d307acde86ac87e390edbce55c2841c8442381c99",
    "bytes": 3485801,
    "bounds": [
-    43.0,
-    -5.0,
+    43,
+    -5,
     50.5,
     3.5
    ],
@@ -2595,8 +2595,8 @@
    "sha256": "bc03d16183d81dded42140a84f986fa7603d4f7fbf52411f96906b898672d90e",
    "bytes": 2759174,
    "bounds": [
-    43.0,
-    -5.0,
+    43,
+    -5,
     50.5,
     3.5
    ],
@@ -2609,8 +2609,8 @@
    "sha256": "85857a83478ed598b4dbefec5c263be552ab6cff8b3387e6fbcbdea7a656a968",
    "bytes": 2826725,
    "bounds": [
-    43.0,
-    -5.0,
+    43,
+    -5,
     50.5,
     3.5
    ],
@@ -2623,8 +2623,8 @@
    "sha256": "cddeb4ab114d9ec85aae304768dafe2981a1e5d2c63831a83cf2dd98a5131ac7",
    "bytes": 644073,
    "bounds": [
-    43.0,
-    -5.0,
+    43,
+    -5,
     50.5,
     3.5
    ],
@@ -2637,7 +2637,7 @@
    "sha256": "9fab6252fe10e27dcf2f4f36367d6903bbc0ae796b8e26bf90196915cae3b123",
    "bytes": 4410320,
    "bounds": [
-    43.0,
+    43,
     5.75,
     43.25,
     6.15
@@ -2736,7 +2736,7 @@
    "bytes": 1640210,
    "bounds": [
     49.35,
-    0.0,
+    0,
     49.7,
     0.5
    ],
@@ -2847,7 +2847,7 @@
    "bounds": [
     43.4,
     3.8,
-    44.0,
+    44,
     4.4
    ],
    "routes": 6,
@@ -3088,7 +3088,7 @@
    "bounds": [
     43.9,
     -0.1,
-    45.0,
+    45,
     1.15
    ],
    "routes": 6,
@@ -3239,7 +3239,7 @@
    "bytes": 109380,
    "origin": "https://transport.data.gouv.fr/resources/82326/download",
    "bounds": [
-    45.0,
+    45,
     -1.65,
     46.4,
     0.1
@@ -3378,7 +3378,7 @@
     44.3,
     -0.1,
     45.9,
-    2.0
+    2
    ],
    "routes": 18,
    "trips": 442,
@@ -3635,7 +3635,7 @@
    "origin": "https://transport.data.gouv.fr/resources/83178/download",
    "bounds": [
     43.55,
-    7.0,
+    7,
     43.9,
     7.5
    ],
@@ -3721,7 +3721,7 @@
    "origin": "https://opendata.clermontmetropole.eu/api/v2/catalog/datasets/gtfs-smtc/alternative_exports/gtfs",
    "bounds": [
     45.72,
-    3.0,
+    3,
     45.85,
     3.2
    ],
@@ -3754,7 +3754,7 @@
    "bytes": 76038,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/d747fe79-2915-4cdd-8cc5-51a810baaca5",
    "bounds": [
-    44.0,
+    44,
     3.3,
     44.95,
     4.7
@@ -3892,7 +3892,7 @@
    "bounds": [
     43.2,
     0.9,
-    44.0,
+    44,
     1.95
    ],
    "routes": 126,
@@ -3908,10 +3908,10 @@
    "bytes": 114298,
    "origin": "https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/",
    "bounds": [
-    44.0,
-    5.0,
-    45.0,
-    7.0
+    44,
+    5,
+    45,
+    7
    ],
    "routes": 36,
    "trips": 612,
@@ -3925,8 +3925,8 @@
    "bytes": 91084,
    "origin": "https://transport.data.gouv.fr/resources/82285/download",
    "bounds": [
-    44.0,
-    5.0,
+    44,
+    5,
     45.2,
     7.2
    ],
@@ -4140,7 +4140,7 @@
    "bytes": 632854,
    "origin": "https://transport.data.gouv.fr/resources/83519/download",
    "bounds": [
-    47.0,
+    47,
     2.3,
     47.15,
     2.5
@@ -4967,21 +4967,6 @@
    "trips": 1762,
    "license": "Licence Ouverte 2.0"
   },
-  "imagine-epinal": {
-   "network": "Imagine Épinal",
-   "file": "imagine-epinal.zip",
-   "sha256": "3055898699e0f14f92bab805e2f2697eee9d4d5c0109c0287aa2648453555e25",
-   "bytes": 727748,
-   "bounds": [
-    47.948099,
-    6.039117,
-    48.408799,
-    6.542488
-   ],
-   "origin": "https://api.grandest2.cityway.fr/exs/GTFS?Key=OPENDATA&OperatorCode=IMAGINE",
-   "trips": 1242,
-   "license": "Licence Ouverte 2.0"
-  },
   "papillon-cosne": {
    "network": "Papillon Cosne-Cours-sur-Loire",
    "file": "papillon-cosne.zip",
@@ -4991,7 +4976,7 @@
     47.36,
     2.85,
     47.46,
-    3.0
+    3
    ],
    "origin": "https://transport.data.gouv.fr/resources/83859/download",
    "trips": 18,
@@ -9054,10 +9039,10 @@
    "sha256": "f479d43d3a76838354c33d1983951f292e9136a5fe32f3ab6abeede88bbde867",
    "bytes": 71609,
    "bounds": [
-    0.0,
+    0,
     -3.866818,
     48.612128,
-    0.0
+    0
    ],
    "origin": "https://www.korrigo.bzh/ftp/OPENDATA/KORRIGOBRET.gtfs.zip",
    "routes": 9,
@@ -9100,10 +9085,10 @@
    "sha256": "e605eebe499c824d1eed9279d5beb872bbc1bc7353d5fb80e013ff93e3c67245",
    "bytes": 21096,
    "bounds": [
-    0.0,
+    0,
     -3.9692,
     48.71194,
-    0.0
+    0
    ],
    "origin": "https://www.korrigo.bzh/ftp/OPENDATA/KORRIGOBRET.gtfs.zip",
    "routes": 13,
