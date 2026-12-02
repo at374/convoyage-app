@@ -9032,6 +9032,57 @@
    "trips": 240,
    "stops": 380,
    "fares": false
+  },
+  "mobigo-bfc-haute-saone": {
+   "network": "Mobigo Haute-Saône (70)",
+   "file": "mobigo-bfc-haute-saone.zip",
+   "sha256": "917d7896d2c4a2e610c3e37f7893cce6ade1b97102a0a2c7279ecc6592d812f4",
+   "bytes": 41263,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/27cc46db-561f-42c4-8ab2-8436e64c9921",
+   "bounds": [
+    47.2,
+    5.3,
+    48.1,
+    6.95
+   ],
+   "routes": 16,
+   "trips": 259,
+   "stops": 217,
+   "fares": false
+  },
+  "mobigo-bfc-cote-d-or": {
+   "network": "Mobigo Côte-d’Or (21)",
+   "file": "mobigo-bfc-cote-d-or.zip",
+   "sha256": "462e74715b05ac938c6ea47ca80d5298667a0506cf91c997127b692b47f3dc4e",
+   "bytes": 136366,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/151b2c7b-e8a9-4873-909e-d376eaeeb1e0",
+   "bounds": [
+    46.85,
+    3.85,
+    48.15,
+    5.65
+   ],
+   "routes": 33,
+   "trips": 730,
+   "stops": 784,
+   "fares": false
+  },
+  "mobigo-bfc-doubs": {
+   "network": "Mobigo Doubs (25)",
+   "file": "mobigo-bfc-doubs.zip",
+   "sha256": "786722266366869ba488265aaea306010b0e0f5437571fb12a1a7f65a0d9a7cd",
+   "bytes": 40506,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/a5f952a8-e0d1-439d-9881-b98fb6c202bb",
+   "bounds": [
+    46.5,
+    5.53,
+    47.67,
+    7.15
+   ],
+   "routes": 9,
+   "trips": 205,
+   "stops": 98,
+   "fares": false
   }
  },
  "errors": {
