@@ -189,3 +189,29 @@ test('robot preserves W only for same user, mission kind and missing competency 
   assert.deepEqual(rows[1].vehicle.competences,['Plaque W non obligatoire']);
   assert.deepEqual(rows[2].vehicle,{});
 });
+
+
+test('quotation-only journey 1302204 is restored without treating it as open availability', () => {
+  const payload = reponseDevis('pending');
+  const q = payload.response.quotations[0];
+  q.id_quotation = 987654;
+  q.journey = {id_journey:1302204, distance_km:44.3,
+    stations:{start:{address:{city:'Annecy',zip_code:'74000',street:"Avenue d'Aix-les-Bains"}},end:{address:{city:'Albertville',zip_code:'73200',street:'Rue Lieutenant Gustave Eysseric'}}},
+    dates:{start:'209912090900',end:'209912091200'}};
+  const parsed = CPNet.devisHiflow(payload)[0];
+  assert.ok(parsed.mission);
+  const store = {cp95_devis:{987654:parsed}};
+  const rows = CPSync.buildRows(store,'user-1',{plateformes:['Hiflow']});
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].external_id,'1302204');
+  assert.equal(rows[0].status,'plus_vue');
+  assert.equal(rows[0].fees.devis_numero,987654);
+  assert.equal(rows[0].fees.devis_accepte,0);
+  assert.equal(rows[0].from_city,'Annecy');
+  assert.equal(rows[0].to_city,'Albertville');
+  for(const statut of ['rejected','deleted','cancelled','expired','accepted','draft']){
+    assert.equal(CPSync.buildRows({cp95_devis:{987654:{...parsed,statut}}},'user-1',{plateformes:['Hiflow']}).length,0,statut);
+  }
+  assert.equal(CPSync.buildRows({cp95_devis:{987654:{...parsed,mission:undefined}}},'user-1',{plateformes:['Hiflow']}).length,0);
+  assert.equal(CPSync.buildRows({...store,cp72_acceptees:{Hiflow:{1:{external_id:'123456',ids:{id_journey:'1302204'}}}}},'user-1',{plateformes:['Hiflow']}).filter(r=>r.kind==='disponible').length,0);
+});

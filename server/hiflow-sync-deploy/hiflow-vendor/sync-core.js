@@ -138,6 +138,19 @@ if (Array.isArray(v.suites)) { const L = v.suites.slice(0, 8).map(s => ({ id: st
     const out = [], dv = store.cp95_devis || {}, fr = facturesParReservation(store);
     const list = store.cp50_hiflow_missions || {}, details = store.cp50_hiflow_details || {};
     for (const m of Object.values(list)) { const r = row(userId, 'Hiflow', 'disponible', m, details[String(m.external_id)], options); if (r) out.push(appliquerDevis(r, devisPour(m, 'disponible', dv))); }
+    // A confirmed pending quotation can describe a journey absent from the open list.
+    const knownJourneys = new Set(Object.values(list).map(m => String(m.external_id)));
+    const bookedJourneys = new Set(Object.values(store.cp72_acceptees?.Hiflow || {}).map(m => String(m.ids?.id_journey || '')));
+    for (const q of Object.values(dv)) {
+      const id = String(q.id_journey || '');
+      if (knownJourneys.has(id) || bookedJourneys.has(id) || !q.mission) continue;
+      const latest = devisPour({external_id:id}, 'disponible', dv);
+      if (latest !== q || !/^(pending|sent|submitted|waiting|en attente)$/i.test(q.statut)) continue;
+      const m = q.mission;
+      if (String(m.external_id) !== id || !m.from || !m.to || !iso(m.dates?.pickup_start) || !iso(m.dates?.delivery_end) || Date.parse(m.dates.delivery_end) <= Date.now()) continue;
+      const r = row(userId, 'Hiflow', 'disponible', m, details[id], options);
+      if (r) { r.status = 'plus_vue'; out.push(appliquerDevis(r, q)); knownJourneys.add(id); }
+    }
     for (const [p, bucket] of Object.entries(store.cp70_missions_autres || {})) for (const m of Object.values(bucket || {})) { const r = row(userId, p, 'disponible', m, null, options); if (r) out.push(r); }
     for (const [p, bucket] of Object.entries(store.cp72_acceptees || {})) for (const m of Object.values(bucket || {})) { const r = row(userId, p, 'acceptee', m, null, options); if (r) out.push(p === 'Hiflow' ? marquerFacture(appliquerDevis(r, devisPour(m, 'acceptee', dv)), m, fr) : r); }
     // V98 : trajets en attente de facture — complète la mission acceptée connue, sinon crée la ligne (mission annulée disparue de « Mes trajets »).
