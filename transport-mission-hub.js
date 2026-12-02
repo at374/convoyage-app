@@ -4848,13 +4848,17 @@ function tadFor(task){
   const weekday=new Date(day+'T12:00:00Z').getUTCDay();
   const names=['Moûtiers – Gare routière','Saint-Jean-de-Belleville – Chef-Lieu','Saint-Martin-de-Belleville – Mairie','Les Menuires – Gare routière','Val Thorens – Place des Arolles'];
   const patterns=[/\bmoutiers\b/,/\bsaint jean de belleville\b/,/\bsaint martin de belleville\b/,/\bles menuires\b/,/\bval thorens\b/];
-  // Commune-level references only, not a confirmed walk to a specific boarding point.
-  const match=label=>{
+  // Coordinates from the regional GTFS archive savoie-s63.zip (stops.txt).
+  const points=[[{lat:45.486743,lon:6.530031}],[{lat:45.429834,lon:6.485282},{lat:45.429978,lon:6.485332}],[{lat:45.379631,lon:6.504648}],[{lat:45.325465,lon:6.538239}],[{lat:45.298095,lon:6.579593}]];
+  const match=(endpoint,label)=>{
+   const point=pt(endpoint);
+   if(point)return points.map((group,index)=>({index,distance:Math.min(...group.map(stop=>meters(point,stop)))}))
+    .filter(x=>x.distance<=250).sort((a,b)=>a.distance-b.distance)[0]?.index??-1;
    const n=label.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-–]/g,' ');
    const hits=patterns.map((p,i)=>p.test(n)?i:-1).filter(i=>i>=0);
    return hits.length===1?hits[0]:-1;
   };
-  const from=match(a),to=match(b);
+  const from=match(task?.from,a),to=match(task?.to,b);
   if(from>=0&&to>=0&&from!==to){
    const up=from<to;let rows=[];
    if(weekday>=1&&weekday<=5&&day>='2026-11-23'&&day<='2026-12-18')
