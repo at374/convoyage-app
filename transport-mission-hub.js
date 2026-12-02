@@ -4843,6 +4843,30 @@ function tadFor(task){
   }
  }
 
+ // S63: published reservation-only services; never promoted to confirmed itineraries.
+ if(day>='2026-11-21'&&day<='2027-04-16'){
+  const weekday=new Date(day+'T12:00:00Z').getUTCDay();
+  const names=['Moûtiers – Gare routière','Saint-Jean-de-Belleville – Chef-Lieu','Saint-Martin-de-Belleville – Mairie','Les Menuires – Gare routière','Val Thorens – Place des Arolles'];
+  const patterns=[/\bmoutiers\b/,/\bsaint jean de belleville\b/,/\bsaint martin de belleville\b/,/\bles menuires\b/,/\bval thorens\b/];
+  // Commune-level references only, not a confirmed walk to a specific boarding point.
+  const match=label=>{
+   const n=label.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-–]/g,' ');
+   const hits=patterns.map((p,i)=>p.test(n)?i:-1).filter(i=>i>=0);
+   return hits.length===1?hits[0]:-1;
+  };
+  const from=match(a),to=match(b);
+  if(from>=0&&to>=0&&from!==to){
+   const up=from<to;let rows=[];
+   if(weekday>=1&&weekday<=5&&day>='2026-11-23'&&day<='2026-12-18')
+    rows=up?['11:30 11:50 12:00 12:15 12:45','13:30 13:50 14:00 14:15 14:45']:['14:30 14:05 13:55 13:45 13:15','16:25 16:00 15:50 15:40 15:10'];
+   if(weekday===6&&day<='2026-12-12')
+    rows=up?['09:30 09:50 10:00 10:15 10:45','13:15 13:35 13:45 14:00 14:30']:['12:45 12:20 12:10 12:00 11:30','16:15 15:50 15:40 15:30 15:00'];
+   if(weekday===0&&day<='2026-12-13')
+    rows=up?['11:00 11:20 11:30 11:45 12:15','13:30 13:50 14:00 14:15 14:45']:['15:00 14:35 14:25 14:15 13:45','16:55 16:30 16:20 16:10 15:40'];
+   if(up&&weekday===5&&day>='2026-12-25')rows.push('21:00 21:20 21:30 21:45 22:15');
+   if(rows.length)base.push({name:'Cars Région Savoie · S63',url:'https://www.valthorens.com/app/uploads/2026/11/ligne-s63-moutiers-val-thorens-hiver-26-27.pdf',bookingUrl:'https://www.oura.com/',phone:'04 80 00 70 00',status:'À réserver — prise en charge non confirmée',note:'Réserver la veille avant midi. Aller simple +26 ans : 12,50 €. Vérifier disponibilité, arrêt exact et accès piéton.',timetableDirection:names[from]+' → '+names[to],timetableLabel:'Horaires indicatifs (arrêt exact à vérifier)',timetable:rows.map(row=>{const h=row.split(' ');return h[from]+'–'+h[to];})});
+  }
+ }
  // S71 Friday evening: booking by noon the previous day, per Altibus.
  if(day>='2026-12-18'&&day<='2027-03-26'&&new Date(day+'T12:00:00Z').getUTCDay()===5){
   const stops=[
