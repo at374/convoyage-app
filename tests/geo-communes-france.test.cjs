@@ -135,6 +135,9 @@ test('une adresse BAN locale départage des homonymes quand le code postal ne co
   const m = (street, postal_code='02600') => ({from_city:'Vauciennes',from_department:'02',origin:{street,postal_code}});
   assert.equal(G.departementMission(m('10 rue Exemple'),'origin'),'60');
   assert.deepEqual(G.coordonnees(m('10 rue Exemple'),'origin'),{lat:49.23,lng:3.04,precision:'adresse'});
+  const pointLocal = await G.chercherPoint(m('10 rue Exemple'),'origin',() => { throw Error('Requête externe inattendue'); });
+  assert.deepEqual(pointLocal.point,{lat:49.23,lng:3.04,precision:'adresse'});
+  assert.equal(pointLocal.trouve,true);
   assert.equal(G.coordonnees(m('10 rue Exemple','51480'),'origin').precision,'ville');
   assert.equal(G.departementMission(m('11 rue Exemple'),'origin'),null);
   assert.equal(G.departementMission(m('12 rue Exemple'),'origin'),null);

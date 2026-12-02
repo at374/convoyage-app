@@ -4676,6 +4676,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     // ville. Dès qu'il est chargé, on réaffiche la liste pour que les distances/filtres se mettent à jour.
     G.chargerCommunesFrance(u => fetch(u)).then(n => { if (n) try { rafraichirLectureMissions(); } catch (_) {} }).catch(() => {});
     G.chargerAliasesCommunes(u => fetch(u)).then(n => { if (n) try { rafraichirLectureMissions(); } catch (_) {} }).catch(() => {});
+    G.chargerAdressesHomonymes?.(u => fetch(u)).then(n => { if (n) try { rafraichirLectureMissions(); } catch (_) {} }).catch(() => {});
     // V246 (demande de Laurent) : communes des pays limitrophes (Suisse, Belgique, Luxembourg, Allemagne, Italie,
     // Espagne, Monaco, Andorre), chargées une fois au démarrage pour que le filtre « Ville + rayon » et les distances
     // sachent repérer ces villes sans attendre une recherche réseau par mission.

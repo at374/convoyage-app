@@ -556,6 +556,12 @@
     if (paysMissionIncertain(m,cote)) return {cle,trouve:false};
     const x = adresseDe(m, cote);
     const ayvens = pointAyvensVerifie(m,cote); if (ayvens) return {cle,trouve:true,point:ayvens};
+    // Réutiliser le point d’entrée local avant toute requête géocodeur.
+    const local = pointAdresseHomonyme(m,cote);
+    if (local) {
+      const point = coordonnees(m,cote);
+      if (point?.precision === 'adresse' && point.lat === local.lat && point.lng === local.lng) return {cle,trouve:true,point};
+    }
     // V243 : pays limitrophes (Suisse, Italie, Espagne, Belgique, Allemagne, Luxembourg, Monaco, Andorre) : le service français ne les connaît pas → recherche de la commune par son nom.
     const pays = paysMission(m,cote);
     if (!pays || pays === 'FR') {
