@@ -205,6 +205,8 @@ async function lireMesTrajets(page, resaBucket) {
 // générique par préfixe de classe, sans jamais bloquer si aucun des deux n'existe (quelques devis tiennent
 // peut-être sur une seule page, sans pagination visible).
 async function lireMesDevis(page, devisBucket) {
+  // Arm before navigating: a successful click alone is not proof that quotations were read.
+  const responseDevis = page.waitForResponse(resp => /getConveyorJourneyQuotation/i.test(resp.url()) && resp.ok(), {timeout:25000}).catch(()=>null);
   await page.goto(LIST_URL.replace('#journeys', '#quotations'), { waitUntil: 'domcontentloaded' });
   // 23/11/2026 (diagnostic : premier déploiement sans effet visible, mission n°1290066 toujours sans
   // devis_numero après une synchro « ok ») : on ne sait pas encore si #quotations est un vrai onglet cliquable
@@ -222,6 +224,13 @@ async function lireMesDevis(page, devisBucket) {
     try { await page.getByText(/^Mes devis$/i).first().click({timeout:5000}); cliqueSur = 'Mes devis'; } catch (_) {}
   }
   console.log(`[hiflow-sync] onglet devis : ${cliqueSur ? 'cliqué (' + cliqueSur + ')' : 'AUCUN sélecteur trouvé — page restée sur l’onglet par défaut'}`);
+  const response = await responseDevis;
+  if (!response) throw new Error('Mes devis : aucune réponse Hiflow confirmée');
+  const payload = await response.json();
+  if (!Array.isArray(payload?.response?.quotations)) throw new Error('Mes devis : format de réponse non reconnu');
+  const parsed = CPNet.devisHiflow(payload) || [];
+  for (const q of parsed) if (q?.id_quotation) devisBucket[q.id_quotation] = {...(devisBucket[q.id_quotation] || {}),...q};
+  if (payload.response.quotations.length && !parsed.length) throw new Error('Mes devis : entrées reçues mais aucune reconnue');
   await sleep(4000);
   // 28/11/2026 (Laurent) : hiflow-sync-10min échoue en continu (HTTP 504 / DEADLINE_EXCEEDED, ~9 min de
   // délai scheduler, ~15 min de timeout Cloud Run) depuis ce matin, avec un seul compte connecté — donc pas
