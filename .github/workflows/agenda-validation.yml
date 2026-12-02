@@ -45,3 +45,6 @@ jobs:
         run: |
           node --check server/driiveme-sync-deploy/driiveme-sync.cjs
           node --test tests/driiveme-fiche-disponibilite.test.cjs tests/driiveme-rotation-purge.test.cjs tests/driiveme-backoff-cloudflare.test.cjs
+
+      - name: Run DriiveMe European geography regression tests
+        run: node --test tests/driiveme-geo-europe.test.cjs
