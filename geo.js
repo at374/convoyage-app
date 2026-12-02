@@ -444,6 +444,27 @@
     const dep = codeDepartement(m[pre+'_department']) || departementDuCodePostal(postalMission(m,cote));
     return !aliasCommune(nom,dep) && !trouverVille(nom,dep) && !(indexVilles.get(normCommune(nom)) || []).some(v=>DEPARTEMENTS[v.dep]);
   }
+  // Adresses publiques BAN, extractions départementales 51 et 60 (2026-12-02).
+  const indexAdressesHomonymes = new Map();
+  let chargementAdressesHomonymes;
+  function chargerAdressesHomonymes(fetchFn) {
+    return chargementAdressesHomonymes ||= Promise.resolve().then(async () => {
+      const r = await fetchFn('data/adresses-communes-homonymes.json');
+      if (!r?.ok) throw new Error('adresses-communes-homonymes.json');
+      for (const [commune, adresses] of Object.entries(await r.json())) {
+        const index = new Map();
+        for (const [numero, suffixe, voie, departement] of adresses) {
+          for (const numeroComplet of [numero + suffixe, [numero, suffixe].filter(Boolean).join(' ')]) {
+            const cle = norm(numeroComplet + ' ' + voie);
+            index.set(cle, index.has(cle) && index.get(cle) !== departement ? null : departement);
+          }
+        }
+        indexAdressesHomonymes.set(commune, index);
+      }
+      return indexAdressesHomonymes.size;
+    }).catch(err => { chargementAdressesHomonymes = null; throw err; });
+  }
+
   function departementMission(m, cote) {
     const pre = cote === 'origin' ? 'from' : 'to';
     const pays = paysMission(m, cote); if ((pays && pays !== 'FR') || paysMissionIncertain(m,cote)) return null;
@@ -469,7 +490,11 @@
         if (gps) return gps.dep;
         if (postaux.length === 1) return postaux[0].dep;
         if (matches.some(v=>v.dep===indique)) return indique;
-        return null;
+        // Référentiel BAN local : une voie et un numéro exacts peuvent corriger un code postal hors des communes candidates.
+        const index = point ? null : indexAdressesHomonymes.get(normCommune(nom));
+        const rue = norm(p.street || String(m[cote + '_address'] || '').split(',')[0]);
+        const depAdresse = index?.get(rue);
+        return matches.some(v=>v.dep===depAdresse) ? depAdresse : null;
       }
     }
     return indique || (trouverVille(nom) || {}).dep || null;
@@ -827,7 +852,7 @@
     if (z.type === 'region') return REGIONS[z.code] || z.code;
     return z.nom + ((z.pays || z.dep) ? ' (' + (z.pays || z.dep) + ')' : '');
   }
-  const api = { communeMissionAmbigue, paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
+  const api = { chargerAdressesHomonymes, communeMissionAmbigue, paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
