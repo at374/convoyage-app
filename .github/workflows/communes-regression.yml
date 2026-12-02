@@ -7,6 +7,7 @@ on:
       - 'data/communes-aliases.json'
       - 'scripts/test-communes-geo.cjs'
       - 'scripts/test-communes-europe.cjs'
+      - 'scripts/test-communes-europe-real.cjs'
       - 'scripts/build_pays_europe.py'
       - 'scripts/build_communes_aliases.py'
       - 'scripts/test_communes_aliases.py'
@@ -20,6 +21,7 @@ on:
       - 'data/communes-aliases.json'
       - 'scripts/test-communes-geo.cjs'
       - 'scripts/test-communes-europe.cjs'
+      - 'scripts/test-communes-europe-real.cjs'
       - 'scripts/build_pays_europe.py'
       - 'scripts/build_communes_aliases.py'
       - 'scripts/test_communes_aliases.py'
@@ -39,5 +41,6 @@ jobs:
       - run: python -m unittest discover -s scripts -p test_communes_aliases.py -v
       - run: node --check geo.js && node --check app.js
       - run: node scripts/test-communes-europe.cjs
+      - run: node scripts/test-communes-europe-real.cjs
       - run: node scripts/test-communes-geo.cjs
       - run: node --test tests/geo-communes-france.test.cjs
