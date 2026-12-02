@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "description": "Horaires habituels publiés par les établissements. Ne valent ni confirmation de fermeture exceptionnelle ni rendez-vous. Ne pas injecter comme créneaux datés vérifiés sans contrôle du service concerné.",
+  "etablissements": [
+    {
+      "nom": "Garage Les Marchais",
+      "pays": "FR",
+      "code_postal": "79700",
+      "ville": "Mauléon",
+      "rue": "28 Rue de la Poterie",
+      "source": "https://lesmarchais.fr/contacts/",
+      "source_adresse": "https://www.michelin.fr/auto/dealer-locator/mauleon/yjboowr-garage-les-marchais",
+      "consulte_le": "2026-12-02",
+      "horaires_habituels": {
+        "lun_ven": [
+          [
+            "08:00",
+            "12:00"
+          ],
+          [
+            "13:30",
+            "19:00"
+          ]
+        ],
+        "sam": [
+          [
+            "08:00",
+            "12:30"
+          ]
+        ]
+      },
+      "service": "garage",
+      "confirmation_exceptionnelle": false
+    },
+    {
+      "nom": "Renault Châtellerault - SODAC des Nations",
+      "pays": "FR",
+      "code_postal": "86100",
+      "ville": "Châtellerault",
+      "rue": "13 Avenue Honoré de Balzac",
+      "source": "https://concessionnaire.renault.fr/chatellerault.html",
+      "consulte_le": "2026-12-02",
+      "horaires_habituels": {
+        "lun_ven": [
+          [
+            "08:00",
+            "12:00"
+          ],
+          [
+            "14:00",
+            "19:00"
+          ]
+        ],
+        "sam": [
+          [
+            "09:00",
+            "12:00"
+          ],
+          [
+            "14:00",
+            "18:30"
+          ]
+        ],
+        "dim": []
+      },
+      "service": "concession",
+      "confirmation_exceptionnelle": false
+    },
+    {
+      "nom": "BCAuto Enchères - DVTA Parc 2",
+      "pays": "FR",
+      "code_postal": "86220",
+      "ville": "Ingrandes",
+      "rue": "Impasse des Sables",
+      "site": "DVTA Parc 2",
+      "source": "https://www.bca.com/Templates/Global/Pages/LayoutPage.aspx?epslanguage=fr&id=7576",
+      "consulte_le": "2026-12-02",
+      "horaires_habituels": {
+        "lun_jeu": [
+          [
+            "08:00",
+            "12:00"
+          ],
+          [
+            "14:00",
+            "17:00"
+          ]
+        ],
+        "ven": [
+          [
+            "08:00",
+            "12:00"
+          ],
+          [
+            "14:00",
+            "15:00"
+          ]
+        ]
+      },
+      "service": "centre logistique",
+      "retrait": {
+        "rendez_vous_obligatoire": true,
+        "preavis_h": 48,
+        "source": "https://www.bca.com/fr/BCAuto-Encheres/Contact/Nos-centres/Formulaire-de-rendez-vous-Ingrandes/"
+      },
+      "depot": {
+        "rendez_vous": "a_verifier",
+        "horaires_specifiques": "a_verifier"
+      },
+      "confirmation_exceptionnelle": false
+    }
+  ]
+}
