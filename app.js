@@ -400,6 +400,15 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const avant = new Set(etat.alertes.map(a => a.id));
       const nouvelles = alertesNouv.filter(a => !a.lue && !avant.has(a.id));
       Object.assign(etat, { missions: normaliserAdresses(window.CPFiltres.francais(deLEdition(missions))), alertes: alertesNouv, reglages, chargeLe: new Date().toISOString(), erreur: '' });
+      // Resolve countries for alerts before their first rendering or local notification.
+      await Promise.allSettled([
+        G.chargerCommunesFrance(u=>fetch(u)),
+        G.chargerAliasesCommunes(u=>fetch(u))
+      ]);
+      if (!api.connecte || generation !== generationChargementMissions) return;
+      const alertMissions = [...new Set(alertesNouv.map(missionDeAlerte).filter(Boolean))];
+      await Promise.allSettled(alertMissions.flatMap(m=>['origin','destination'].map(cote=>G.chargerPaysEuropeMission(m,cote,u=>fetch(u)))));
+      if (!api.connecte || generation !== generationChargementMissions) return;
       actualiserSuiviApresSynchro();
       ecrireLocal('cp_cache', { missions: etat.missions, alertes: etat.alertes, reglages: etat.reglages, chargeLe: etat.chargeLe, factures: etat.factures });
       if (etat.chargeLeDejaVu && nouvelles.length && !pauseActive()) notifier(nouvelles);
@@ -480,13 +489,13 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     try { if (prefNotif().on && 'Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(reg => { if (reg) reg.showNotification('🏠 Retour vers ton domicile', { body: liste.map(e => (e.c.from_city || '?') + ' → ' + (e.c.to_city || '?')).join(' | '), icon: 'icones/icone-192.png', tag: 'retour-domicile', requireInteraction: true, vibrate: [500, 200, 500, 200, 900] }); }); } catch (_) {}
   }
   async function notifier(liste) {
-    toast(liste[0].message);
+    toast(messageAlerte(liste[0]));
     try {
       if (!prefNotif().on || !('Notification' in window) || Notification.permission !== 'granted') return;
       const reg = await navigator.serviceWorker?.getRegistration();
       for (const a of liste.slice(0, 3)) {
         const titre = ({ hausse_prix: 'Hausse de prix', mission_acceptee: 'Mission acceptée', mission_modifiee: 'Mission modifiée', mission_annulee: 'Mission annulée ?' })[a.type] || 'Nouvelle mission';
-        if (reg) reg.showNotification(titre, { body: a.message, icon: 'icones/icone-192.png', tag: 'cp-' + a.id, silent: !prefNotif().son }); else new Notification(titre, { body: a.message, silent: !prefNotif().son });
+        if (reg) reg.showNotification(titre, { body: messageAlerte(a), icon: 'icones/icone-192.png', tag: 'cp-' + a.id, silent: !prefNotif().son }); else new Notification(titre, { body: messageAlerte(a), silent: !prefNotif().son });
       }
     } catch (_) {}
   }
@@ -1495,10 +1504,18 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
   // V90 : alerte → sa mission (fiche avec « Faire le devis »).
   const missionDeAlerte = a => a && a.external_id ? etat.missions.find(m => m.platform === a.platform && String(m.external_id) === String(a.external_id) && (a.type === 'mission_acceptee' || a.type === 'mission_modifiee' || a.type === 'mission_annulee' ? m.kind === 'acceptee' : m.kind !== 'acceptee')) || null : null;
+  function messageAlerte(a) {
+    const m = missionDeAlerte(a), message = String(a.message || '');
+    if (!m || !message.includes(' → ')) return message;
+    // Keep the original price, dates and alert wording; replace only the route.
+    const match = message.match(/^([^:]+:\s*)(.*?)(\s+→\s+)(.*?)(\s+[—–]\s+.*)$/s);
+    if (!match) return message;
+    return match[1] + trajet(m) + match[5];
+  }
   function vueAlertes() {
     const l = seulesNouvelles(etat.alertes);
     $('ecran').innerHTML = (l.some(a => !a.lue) ? '<button id="toutLu" class="second" style="width:100%">Tout marquer comme lu</button>' : '') +
-      (l.length ? l.map(a => `<div class="carte alerte${clsPlat(a.platform)}${a.lue ? '' : ' nonlue'}${missionDeAlerte(a) ? ' cliquable' : ''}" data-alerte="${esc(a.id)}"><span>${({ hausse_prix: '📈', mission_acceptee: '✅', mission_modifiee: '✏️', mission_annulee: '❌' })[a.type] || '🆕'}</span><div><div class="msg">${a.lue ? '' : '<span class="etiq nv pNouveau">NOUVEAU</span> '}${esc(a.message)}</div><div class="doux">${esc(fmtDate(a.created_at))}${a.lue ? ' · ✓ déjà lue' : ''}</div></div></div>`).join('')
+      (l.length ? l.map(a => `<div class="carte alerte${clsPlat(a.platform)}${a.lue ? '' : ' nonlue'}${missionDeAlerte(a) ? ' cliquable' : ''}" data-alerte="${esc(a.id)}"><span>${({ hausse_prix: '📈', mission_acceptee: '✅', mission_modifiee: '✏️', mission_annulee: '❌' })[a.type] || '🆕'}</span><div><div class="msg">${a.lue ? '' : '<span class="etiq nv pNouveau">NOUVEAU</span> '}${esc(messageAlerte(a))}</div><div class="doux">${esc(fmtDate(a.created_at))}${a.lue ? ' · ✓ déjà lue' : ''}</div></div></div>`).join('')
         : '<div class="vide">Aucune alerte. Tu seras prévenu des nouvelles missions.</div>');
     // V142 : toucher une alerte (nouvelle mission…) la marque aussitôt comme lue : couleur atténuée, étiquette « NOUVEAU » retirée, compteur mis à jour, et enregistré sur le compte.
     const lireAlerte = (el, a) => {
