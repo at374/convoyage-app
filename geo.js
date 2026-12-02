@@ -108,7 +108,7 @@
     .replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').replace(/\s+/g, ' ').trim();
 
   // Normalisation réservée aux noms de communes (ligatures, apostrophes échappées, CEDEX).
-  const normCommune = s => norm(String(s || '').replace(/\s*\(\s*\d{4,5}\s*\)\s*$/, '').replace(/\\(?=['’])/g, '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').replace(/\bFrance\s*$/i, '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').trim());
+  const normCommune = s => norm(String(s || '').replace(/\s*\(\s*(?:\d{2,5}|2[AB])\s*\)\s*$/, '').replace(/\\(?=['’])/g, '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').replace(/\bFrance\s*$/i, '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').trim());
 
   const DEPARTEMENTS = {}; for (const [code, [nom, region, chefLieu, lat, lng]] of Object.entries(D)) DEPARTEMENTS[code] = { code, nom, region, chefLieu, lat, lng };
   const VILLES = [];
@@ -414,7 +414,7 @@
     if (!communesFranceChargees || paysMission(m,cote)) return false;
     const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
     const nom = m[pre+'_city'] || p.city;
-    if (!nom || !postalMission(m,cote)) return false;
+    if (!nom) return false;
     const dep = codeDepartement(m[pre+'_department']) || departementDuCodePostal(postalMission(m,cote));
     return !aliasCommune(nom,dep) && !trouverVille(nom,dep) && !(indexVilles.get(normCommune(nom)) || []).some(v=>DEPARTEMENTS[v.dep]);
   }
