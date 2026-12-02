@@ -474,6 +474,14 @@
     }
     return indique || (trouverVille(nom) || {}).dep || null;
   }
+  function communeMissionAmbigue(m, cote) {
+    if (!communesFranceChargees) return false;
+    const pre = cote === 'origin' ? 'from' : 'to';
+    const nom = m[pre + '_city'] || m[cote]?.city;
+    const matches = indexVilles.get(normCommune(nom)) || [];
+    return matches.filter(v => DEPARTEMENTS[v.dep] && v.codesInsee?.length).length > 1
+      && !departementMission(m, cote);
+  }
   // Coordonnées : GPS fourni par la plateforme > ville connue > chef-lieu du département. précision indiquée.
   // V138 : points GPS d'adresses cherchés via le service officiel d'adresses (api-adresse.data.gouv.fr), gardés sur l'appareil. Précision : 'adresse' | 'rue' | 'ville'.
   const POINTS = {};
@@ -819,7 +827,7 @@
     if (z.type === 'region') return REGIONS[z.code] || z.code;
     return z.nom + ((z.pays || z.dep) ? ' (' + (z.pays || z.dep) + ')' : '');
   }
-  const api = { paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
+  const api = { communeMissionAmbigue, paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

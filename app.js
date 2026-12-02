@@ -197,6 +197,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const postal = foreign ? G.verifierCodePostalEurope(nom, pays, p.postal_code) : null;
     const gps = foreign ? G.verifierGpsEurope(nom, pays, p.lat, p.lng) : null;
     if (G.paysMissionIncertain(m,cote)) return '<div class="villeIncertaine">⚠️ Attention ville à vérifier — pays non confirmé</div>';
+    if (!foreign && G.communeMissionAmbigue?.(m,cote)) return '<div class="villeIncertaine">⚠️ Attention ville à vérifier — commune ambiguë</div>';
     if (gps === false || postal === false) return '<div class="villeIncertaine">⚠️ Attention ville à vérifier — incohérence géographique</div>';
     return !c || c.precision === 'departement' ? '<div class="villeIncertaine">⚠️ Attention ville à vérifier</div>' : '';
   };
