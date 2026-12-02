@@ -1,0 +1,52 @@
+name: Audit des arrêts Urbus Saint-Claude
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/audit-urbus-stops.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rechercher les arrêts manquants
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import csv, io, json, re, unicodedata, urllib.request, urllib.parse, zipfile
+          def norm(s):
+              return re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFKD',s.lower()).encode('ascii','ignore').decode()).strip()
+          terms=['perrieres','croix du bar','blaise','mouton','cimetiere','poyat','route de lyon','rte de lyon','caf','aiglon','pole emploi','rosset']
+          def matches(name):
+              return any(t in norm(name) for t in terms)
+          def local(lat,lon):
+              return 46.35 <= float(lat) <= 46.43 and 5.79 <= float(lon) <= 5.90
+          found=[]
+          with zipfile.ZipFile('data/gtfs/mobigo-bfc-jura.zip') as z:
+              for row in csv.DictReader(io.TextIOWrapper(z.open('stops.txt'),encoding='utf-8-sig')):
+                  if local(row['stop_lat'],row['stop_lon']) and matches(row['stop_name']):
+                      found.append(dict(source='Mobigo Jura',id=row['stop_id'],name=row['stop_name'],lat=row['stop_lat'],lon=row['stop_lon']))
+          print('MOBIGO:',json.dumps(found,ensure_ascii=False),flush=True)
+          query='[out:json][timeout:35];(nwr["highway"="bus_stop"](46.35,5.79,46.43,5.90);nwr["public_transport"="platform"](46.35,5.79,46.43,5.90);nwr["public_transport"="stop_position"](46.35,5.79,46.43,5.90););out center;'
+          try:
+              req=urllib.request.Request('https://overpass-api.de/api/interpreter',data=urllib.parse.urlencode({'data':query}).encode(),headers={'User-Agent':'ConvoyageUltra-stop-audit/1.0'})
+              with urllib.request.urlopen(req,timeout=60) as response:
+                  data=json.load(response)
+              for item in data['elements']:
+                  tags=item.get('tags',{})
+                  name=tags.get('name','')
+                  if matches(name):
+                      point=item.get('center',item)
+                      found.append(dict(source='OpenStreetMap',id=str(item['type'])+'/'+str(item['id']),name=name,lat=point.get('lat'),lon=point.get('lon'),tags=tags))
+          except Exception as exc:
+              print('OSM unavailable:',exc,flush=True)
+          print(json.dumps(found,ensure_ascii=False,indent=2))
+          with open('audit-urbus-stops.json','w') as f: json.dump(found,f,ensure_ascii=False,indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-urbus-stops
+          path: audit-urbus-stops.json
