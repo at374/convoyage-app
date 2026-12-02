@@ -204,6 +204,26 @@
     const a = num(pr.conveyor_price) ?? num(pr.total_conveyor_fee), b = instant ? num(pr.instant_booking_cost) : null;
     return a != null && b != null ? Math.max(a, b) : (a != null ? a : b);
   }
+  // Conserver exclusivement les exigences explicites de plaque W, sans données personnelles.
+  function competencesW(...sources) {
+    const out=[];
+    for(const src of sources){
+      if(!isObj(src))continue;
+      for(const field of ['competences','required_competences','requiredCompetences','requirements','vehicle_requirements','vehicleRequirements']){
+        const raw=src[field],list=Array.isArray(raw)?raw:typeof raw==='string'?[raw]:[];
+        for(const item of list){
+          const label=typeof item==='string'?item:isObj(item)?item.label||item.name||item.title:'';
+          const t=clean(label||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2010-\u2015\u2212]/g,'-').toLowerCase();
+          if(!/\b(?:plaques?\s+(?:w\b|garage\b|professionnelles?\b)|w[ -]?garage\b)/.test(t))continue;
+          if(/\b(?:non\s+(?:obligatoire|requise?|exigee?|necessaire)|pas\s+(?:requise?|obligatoire|exigee?)|facultative)\b/.test(t)||isObj(item)&&(item.required===false||item.mandatory===false))out.push('Plaque W non obligatoire');
+          else out.push('Plaque W garage obligatoire');
+        }
+      }
+      if(src.plaque_w_required===false||src.plaqueWRequired===false)out.push('Plaque W non obligatoire');
+      else if(src.plaque_w_required===true||src.plaqueWRequired===true)out.push('Plaque W garage obligatoire');
+    }
+    return out.includes('Plaque W non obligatoire')?['Plaque W non obligatoire']:[...new Set(out)];
+  }
   function trajetsHiflow(json) {
     const l = json && isObj(json.response) && Array.isArray(json.response.journeys) ? json.response.journeys : null;
     if (!l || !l.length || !isObj(l[0]) || l[0].id_journey == null) return null;
@@ -220,7 +240,7 @@
         distance_km: num(j.distance_km), duree_h: duree ? Math.round((+duree[1] + +duree[2] / 60) * 100) / 100 : null, journey_type: clean(j.type),
         devis_recus: num(j.total_quotations), services: clean(j.ids_brand_extra_services || '').split(',').filter(x => /^\d+$/.test(x)).slice(0, 20),
         client: societe(j.brand),   // V96 : nom de la SOCIÉTÉ cliente seulement (choix de Laurent) — jamais de personne ni de contact
-        status_raw: 'disponible', vehicle: { brand: clean(v.brand || ''), model: clean(v.model || ''), category: typeVehicule(v.type), energy: ENERGIES[clean(v.engine_type).toLowerCase()] || clean(v.engine_type || '') } };
+        status_raw: 'disponible', vehicle: { brand: clean(v.brand || ''), model: clean(v.model || ''), category: typeVehicule(v.type), energy: ENERGIES[clean(v.engine_type).toLowerCase()] || clean(v.engine_type || ''), competences: competencesW(j,v) } };
     }).filter(Boolean);
   }
 
@@ -254,7 +274,7 @@
         dates: Object.fromEntries(Object.entries(dates).filter(([, x]) => x)), fee: num(pr.conveyor_price) ?? num(pr.total_conveyor_fee), fee_key: 'pricing.conveyor_price', fees,
         distance_km: num(j.distance_km), duree_h: duree ? Math.round((+duree[1] + +duree[2] / 60) * 100) / 100 : null,
         status_raw: STATUTS_RESA[statut] || clean(b.booking_status || '').slice(0, 40), source_reservation: 'getBooking', client: societe(b.brand),
-        vehicle: { brand: clean(v.brand || ''), model: clean(v.model || ''), category: typeVehicule(v.category || v.type), energy: ENERGIES[clean(v.engine_type).toLowerCase()] || clean(v.engine_type || '') } };
+        vehicle: { brand: clean(v.brand || ''), model: clean(v.model || ''), category: typeVehicule(v.category || v.type), energy: ENERGIES[clean(v.engine_type).toLowerCase()] || clean(v.engine_type || ''), competences: competencesW(b,j,v) } };
     }).filter(Boolean);
   }
 
