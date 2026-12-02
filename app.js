@@ -2130,6 +2130,15 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const plancher = iso => suiviPlancherMs && iso && Date.parse(iso) < suiviPlancherMs ? new Date(suiviPlancherMs).toISOString() : iso;
       const pickupDate = Number.isFinite(Date.parse(transportPickup || '')) ? transportPickup : null;
       // Extend only explicitly flexible same-day pickup windows. Fixed appointments stay unchanged.
+      const tollFreeDurations = new Map();
+      const roadSecondsFor = async mission => {
+        const rule = window.CPDeliveryDeadline;
+        const a = G.coordonnees(mission,'origin'), b = G.coordonnees(mission,'destination');
+        if (!rule || ![a,b].every(p => p && ['gps','adresse'].includes(p.precision))) return null;
+        const key = [a.lat,a.lng,b.lat,b.lng].join('|');
+        if (!tollFreeDurations.has(key)) tollFreeDurations.set(key,rule.requestTollFreeSeconds(a,b));
+        return tollFreeDurations.get(key);
+      };
       const flexibleDeadline = async (mission, pickup) => {
         const rule = window.CPDeliveryDeadline;
         const start = Date.parse(pickup || ''), end = Date.parse(mission.pickup_end || '');
@@ -2143,9 +2152,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const unspecified = clock(start)==='00:00' && (!Number.isFinite(end) || (day(end)===serviceDay && ['00:00','23:59'].includes(clock(end))));
         const flexible = Number.isFinite(end) && end>start && day(end)===serviceDay;
         if (!unspecified && !flexible) return null;
-        const a = G.coordonnees(mission,'origin'), b = G.coordonnees(mission,'destination');
-        if (![a,b].every(p => p && ['gps','adresse'].includes(p.precision))) return null;
-        const seconds = await rule.requestTollFreeSeconds(a,b);
+        const seconds = await roadSecondsFor(mission);
         const limit = rule.latestPickup({day:serviceDay,roadSeconds:seconds,pickupEnd:unspecified ? undefined : mission.pickup_end,deliveryEnd:mission.delivery_end});
         return limit && Date.parse(limit)>start ? limit : null;
       };
@@ -2551,7 +2558,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         toast('⚠ Correspondance manquée : recherche d’un trajet actualisé depuis ta position.');
         requestLiveReroute();
       };
-      const maybeShiftMissionAfterLatePickup=(label,view)=>{
+      const maybeShiftMissionAfterLatePickup=async(label,view)=>{
         if(label!=='Aller'||!liveReroutePosition||!view?.done||liveDelayPlan)return false;
         // 30/11/2026 (Laurent : « pourquoi il me propose une prise en charge à 09h12 alors qu'il y a un trajet
         // qui arrive avant ») : ce filtre ne retenait que les trajets marqués delayEligible (en retard par
@@ -2565,8 +2572,19 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const candidate=(view.picks||[]).map(item=>item.journey).filter(j=>j&&(j.feasible||j.delayEligible)&&Number.isFinite(Date.parse(j.arrival||'')))
           .sort((a,b)=>Date.parse(a.arrival)-Date.parse(b.arrival))[0];
         const pickupAt=candidate?Date.parse(candidate.arrival)+(Number(candidate.marginMinutes)||0)*60000:NaN;
-        const duration=Date.parse(transportDelivery||'')-Date.parse(transportPickup||'');
-        if(!Number.isFinite(pickupAt)||!Number.isFinite(duration)||duration<=0)return false;
+        if(!Number.isFinite(pickupAt))return false;
+        const seconds=await roadSecondsFor(timing.original || m);
+        if(!panel.isConnected||$('feuille').hidden||liveDelayPlan)return false;
+        if(!Number.isFinite(seconds)||seconds<0){
+          if(liveRerouteStatus?.isConnected)liveRerouteStatus.textContent='Durée sans péage indisponible : livraison et retour non confirmés.';
+          return false;
+        }
+        const duration=Math.ceil(seconds/60)*60000;
+        const ceiling=window.CPDeliveryDeadline.latestPickup({day:parisServiceDay(new Date(pickupAt).toISOString()),roadSeconds:seconds,deliveryEnd:(timing.original||m).delivery_end});
+        if(!ceiling||pickupAt>Date.parse(ceiling)){
+          if(liveRerouteStatus?.isConnected)liveRerouteStatus.textContent='Livraison avant 15h00 impossible avec ce transport et le trajet sans péage.';
+          return false;
+        }
         liveDelayPlan={pickupAt:new Date(pickupAt).toISOString(),deliveryAt:new Date(pickupAt+duration).toISOString()};
         if(liveRerouteStatus?.isConnected)liveRerouteStatus.textContent='Retard estimé : prise en charge proposée à '+fmtDate(liveDelayPlan.pickupAt)+', livraison estimée à '+fmtDate(liveDelayPlan.deliveryAt)+'. Recalcul du retour et de la mission suivante…';
         queueMicrotask(()=>{if(panel.isConnected&&!$('feuille').hidden)startTransportHub();});
