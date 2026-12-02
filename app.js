@@ -411,7 +411,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       if (!api.connecte) return verrouillerEcran();
       if (!silencieux) toast('Hors connexion : dernières données affichées');
     }
-    afficher(); ouvrirMissionDemandee();
+    const ancresLecture = ancreLectureMissions();
+    afficher(); restaurerLectureMissions(ancresLecture); ouvrirMissionDemandee();
   }
   // Notification tant que l'application est ouverte ou en arrière-plan récent. Les notifications
   // application fermée demandent l'envoi « push » (étape suivante, côté serveur).
@@ -541,6 +542,30 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     $('feuille').hidden = false; $('feuille').querySelector('.feuilleBoite').scrollTop = 0;
   }
   // ---------- Affichage ----------
+  // Preserve the visible mission by stable identity, not its changing list index.
+  function ancreLectureMissions() {
+    if (etat.onglet !== 'missions' || !$('liste')) return [];
+    const top = 0, bottom = window.innerHeight;
+    return Array.from($('liste').querySelectorAll('.mission[data-i]')).map(el => {
+      const m = listeAffichee[Number(el.dataset.i)], rect = el.getBoundingClientRect();
+      return m && m.external_id != null && rect.height > 0 && rect.bottom > top && rect.top < bottom
+        ? {key: JSON.stringify([m.platform,m.external_id,m.kind]), top:rect.top} : null;
+    }).filter(Boolean);
+  }
+  function restaurerLectureMissions(ancres) {
+    if (!ancres.length || !$('liste') || etat.onglet !== 'missions') return;
+    const cartes = new Map(Array.from($('liste').querySelectorAll('.mission[data-i]')).map(el => {
+      const m = listeAffichee[Number(el.dataset.i)];
+      return m && m.external_id != null ? [JSON.stringify([m.platform,m.external_id,m.kind]),el] : ['',el];
+    }));
+    for (const a of ancres) {
+      const el = cartes.get(a.key);
+      if (!el || !el.getBoundingClientRect().height) continue;
+      const delta = el.getBoundingClientRect().top - a.top;
+      if (Math.abs(delta) > 0.5) window.scrollBy({top:delta,behavior:'instant'});
+      break;
+    }
+  }
   function afficher() {
     $('onglets').hidden = false; $('actualiser').hidden = false; majPastille();
     const nonLues = seulesNouvelles(etat.alertes).filter(a => !a.lue).length; const b = $('badge'); b.hidden = !nonLues; b.textContent = nonLues > 99 ? '99+' : nonLues;
@@ -570,7 +595,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     try { for (const m of etat.missions.slice(0, 400)) for (const cote of ['origin', 'destination']) { if (nb >= 25) break; const cle = G.cleAdresse(m, cote); if (!cle || G.POINTS[cle] || (gpsMem.rate[cle] && Date.now() - gpsMem.rate[cle] < 864e5)) continue; const c0 = m[cote]; if (c0 && Number.isFinite(Number(c0.lat)) && Number(c0.lat) !== 0) continue; nb++;
       try { const r = await G.chercherPoint(m, cote, u => fetch(u)); if (r && r.trouve) { const resolvedKey = r.cle || cle;
           G.POINTS[resolvedKey] = r.point; gpsMem.pts[resolvedKey] = r.point; n++; } else gpsMem.rate[cle] = Date.now(); } catch (_) { gpsMem.rate[cle] = Date.now(); } }
-    } finally { gpsOccupe = false; ecrireLocal('cp_gps', gpsMem); if (n) listeMissions(); } }, 1500); }
+    } finally { gpsOccupe = false; ecrireLocal('cp_gps', gpsMem); if (n) { const ancres = ancreLectureMissions(); listeMissions(); restaurerLectureMissions(ancres); } } }, 1500); }
   const mentionGps = (m, cote) => { const c = G.coordonnees(m, cote); const t = !c ? ['⚠️', 'aucun point GPS (lieu inconnu)'] : c.precision === 'gps' ? ['📍', 'point GPS exact (donné par la plateforme)'] : c.precision === 'adresse' ? ['📍', 'point GPS de l’adresse (vérifié)'] : c.precision === 'rue' ? ['📍', 'point GPS de la rue (vérifié)'] : c.precision === 'ville' ? ['📌', 'approximatif : centre de la ville'] : ['📌', 'approximatif : centre du département']; return `<span class="doux gpsInfo">${t[0]} ${esc(t[1])}</span>`; };
   // V138 : fenêtre « trajet à vol d'oiseau » : schéma départ → arrivée (sans fond de carte, rien n'est téléchargé), distance à vol d'oiseau et route estimée.
   function popupVol(m) {
