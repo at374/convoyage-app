@@ -8,6 +8,7 @@
 'use strict';
 // Entrées vérifiées uniquement. Laisser vide plutôt qu'approximatif.
 const GRIDS=[
+ {"network":"Cars Mobigo Yonne","operatorPattern":"^Mobigo Yonne \\(89\\)$","modes":["Bus"],"amount":2,"currency":"EUR","product":"Ticket unitaire car, sans correspondance gratuite","validFrom":"2026-12-02","validUntil":"2026-12-31","source":"https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/mobigo-ticket-unitaire/467","checkedAt":"2026-12-02","flat":true},
  {"network":"Cars Mobigo Nièvre","operatorPattern":"^Mobigo Nièvre \\(58\\)$","modes":["Bus"],"amount":2,"currency":"EUR","product":"Ticket unitaire car, sans correspondance gratuite","validFrom":"2026-12-02","validUntil":"2026-12-31","source":"https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/mobigo-ticket-unitaire/476","checkedAt":"2026-12-02","flat":true},
  {network:'Tignes',operatorPattern:'^Tignes · Circuit 2100$',modes:['Bus'],includeLines:'^2100$',amount:0,currency:'EUR',
   product:'Navette gratuite',validFrom:'2026-12-12',validUntil:'2027-05-02',source:'https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_2100_HIVER.pdf',checkedAt:'2026-12-01',flat:true},
