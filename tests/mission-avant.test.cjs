@@ -75,16 +75,28 @@ test('catalogue produces indicative windows and preserves midday closure',()=>{
 });
 test('verified date-specific closure overrides ordinary opening',()=>{
   const rec={verifie:true,source:'https://example.org/exception',verifie_le:'2026-12-01T10:00:00Z',expire_le:'2026-12-08T10:00:00Z',creneaux:[]};
-  const m=HE.enrichCatalogue(heMission,{[HE.key(heMission,'origin')]:{[heDay]:rec}},heReference,heNow);
+  const m=HE.enrichCatalogue(heMission,{[HE.key(heMission,'origin')]:{retrait:{[heDay]:rec}}},heReference,heNow);
   assert.equal(m.horaires_ouverture.origin[heDay].verifie,true);
   assert.equal(RT.ouverture(m,'origin',Date.parse(time('09:00'))).t,null);
 });
 test('expired verified record falls back to unconfirmed catalogue',()=>{
   const rec={verifie:true,source:'https://example.org/exception',verifie_le:'2026-12-01T10:00:00Z',expire_le:'2026-12-02T10:00:00Z',creneaux:[]};
-  const m=HE.enrichCatalogue(heMission,{[HE.key(heMission,'origin')]:{[heDay]:rec}},heReference,heNow);
+  const m=HE.enrichCatalogue(heMission,{[HE.key(heMission,'origin')]:{retrait:{[heDay]:rec}}},heReference,heNow);
   assert.equal(m.horaires_ouverture.origin[heDay].verifie,false);
 });
 test('mandatory pickup appointment never inferred from regular opening hours',()=>{
   const ref={etablissements:[{...heReference.etablissements[0],retrait:{rendez_vous_obligatoire:true}}]};
   assert.equal(HE.enrichCatalogue(heMission,{},ref,heNow).horaires_ouverture.origin[heDay],undefined);
+});
+
+test('pickup and delivery cache records remain independent at the same address',()=>{
+  const rec={verifie:true,source:'https://example.org/retrait',verifie_le:'2026-12-01T10:00:00Z',expire_le:'2026-12-08T10:00:00Z',creneaux:[]};
+  const m=HE.enrich({...heMission,destination:heAddress},{[HE.key(heMission,'origin')]:{retrait:{[heDay]:rec}}},heNow);
+  assert.equal(m.horaires_ouverture.origin[heDay].verifie,true);
+  assert.equal(m.horaires_ouverture.destination[heDay],undefined);
+});
+test('legacy cache without service identity cannot confirm either operation',()=>{
+  const rec={verifie:true,source:'https://example.org/old',verifie_le:'2026-12-01T10:00:00Z',expire_le:'2026-12-08T10:00:00Z',creneaux:[]};
+  const m=HE.enrich(heMission,{[HE.key(heMission,'origin')]:{[heDay]:rec}},heNow);
+  assert.equal(m.horaires_ouverture.origin[heDay],undefined);
 });
