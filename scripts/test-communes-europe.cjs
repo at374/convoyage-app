@@ -81,5 +81,25 @@ const geo = require('../geo.js');
   assert.equal(geo.paysMission({from_city:'Heers'},'origin'),'BE');
   assert.equal(geo.paysMission({from_city:'Bruxelles'},'origin'),'BE');
   assert.equal(geo.paysMission({from_city:'Localite frontaliere fictive'},'origin'),null);
+  // Test actual production display helper, without starting the browser app.
+  const app = require('node:fs').readFileSync(require('node:path').join(__dirname,'..','app.js'),'utf8');
+  const start = app.indexOf('  const nomsPaysAffichage =');
+  const end = app.indexOf('  const libelleCommuneMission =',start);
+  assert.ok(start >= 0 && end > start);
+  const display = require('node:vm').runInNewContext(app.slice(start,end)+'\n({libelleVilleEtrangere,nomPaysAffichage,nomsPaysAffichage})');
+  for (const [raw,pays,expected] of [
+    ['Cuneo (12)','IT','Cuneo (Italie)'],
+    ['Milano (2A)','IT','Milano (Italie)'],
+    ['Le Grand-Saconnex (CH)','CH','Le Grand-Saconnex (Suisse)'],
+    ['Le Grand-Saconnex (Suisse)','CH','Le Grand-Saconnex (Suisse)'],
+    ['Stuttgart (70)','DE','Stuttgart (Allemagne)'],
+    ['Bruxelles','BE','Bruxelles (Belgique)']
+  ]) assert.equal(display.libelleVilleEtrangere(raw,pays),expected);
+  for (const [code,name] of Object.entries(display.nomsPaysAffichage)) {
+    if(code==='FR') continue;
+    assert.notEqual(name,code);
+    assert.equal(display.libelleVilleEtrangere('Ville ('+code+')',code),'Ville ('+name+')');
+    assert.equal(display.libelleVilleEtrangere('Ville ('+name+')',code),'Ville ('+name+')');
+  }
   console.log('European country resolution tests passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
