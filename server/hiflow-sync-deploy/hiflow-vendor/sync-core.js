@@ -8,7 +8,7 @@
   const num = v => (v == null || v === '' || !Number.isFinite(Number(v))) ? null : Number(v);
   const iso = v => { const s = str(v); if (!s) return null; const t = Date.parse(s); return Number.isFinite(t) ? new Date(t).toISOString() : null; };
   const https = v => /^https:\/\/[^\s]+$/.test(str(v)) ? str(v).slice(0, 500) : null;
-  const PLACE_KEYS = ['name', 'street', 'postal_code', 'city', 'country', 'lat', 'lng'];
+  const PLACE_KEYS = ['name', 'street', 'postal_code', 'city', 'country', 'country_code', 'lat', 'lng'];
   function place(p) {
     if (!p || typeof p !== 'object') return null; const o = {};
     for (const k of PLACE_KEYS) if (p[k] != null && p[k] !== '') o[k] = (k === 'lat' || k === 'lng') ? num(p[k]) : str(p[k]).slice(0, 150);
