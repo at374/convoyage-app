@@ -2,16 +2,19 @@
 (function(root){
   'use strict';
   const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-  function key(m,side){
+  function key(m,side,ref){
     const p=m?.[side]||{};
     const pre=side==='origin'?'from':'to';
     const street=norm(p.street||p.address||m?.[side+'_address']);
     const city=norm(p.city||m?.[pre+'_city']);
     const postal=norm(p.postal_code||p.postcode);
     const country=countryCode(p.country_code||p.country);
-    // Sans numéro de rue, code postal, pays et ville, aucun partage entre missions.
-    if(!/^\d+\b/.test(street)||!city||!postal||!country)return null;
-    return [country,postal,city,street].join('|');
+    if(!street||!city||!postal||!country)return null;
+    if(/^\d+\b/.test(street))return [country,postal,city,street].join('|');
+    // La clé de site sans numéro doit provenir d'un référentiel explicite.
+    const e=reference(m,side,ref);
+    if(!e?.site)return null;
+    return [country,postal,city,street,'site',norm(e.site)].join('|');
   }
   function validate(record,day,now=Date.now()){
     if(!record||record.verifie!==true||!Array.isArray(record.creneaux)||!record.source||!record.verifie_le)return false;
@@ -24,11 +27,11 @@
       return Number.isFinite(a)&&Number.isFinite(b)&&a<b&&paris(a)===day&&paris(b)===day;
     });
   }
-  function enrich(m,cache,now=Date.now()){
+  function enrich(m,cache,now=Date.now(),ref){
     const hours={};
     for(const side of ['origin','destination']){
       hours[side]={};
-      const k=key(m,side);
+      const k=key(m,side,ref);
       const service=side==='origin'?'retrait':'depot';
       const records=k?cache?.[k]?.[service]||{}:{};
       for(const [day,r] of Object.entries(records))if(validate(r,day,now)&&r.rendez_vous_obligatoire!==true)hours[side][day]=r;
@@ -67,12 +70,12 @@
   }
   // File de recherche Internet : dédoublonner les établissements, conserver les dates et services.
   // Une requête de recherche ne constitue jamais une validation des horaires.
-  function recherches(missions,cache,now=Date.now()){
+  function recherches(missions,cache,now=Date.now(),ref){
     const out=new Map();
     for(const m of missions||[]){
       if(m.kind!=='disponible'||(m.status&&m.status!=='disponible'))continue;
       for(const side of ['origin','destination']){
-        const k=key(m,side);
+        const k=key(m,side,ref);
         if(!k)continue;
         const start=Date.parse(side==='origin'?m.pickup_start:m.delivery_start||m.delivery_end);
         const end=Date.parse(side==='origin'?m.pickup_end||m.pickup_start:m.delivery_end||m.delivery_start);
@@ -111,7 +114,7 @@
     return null;
   }
   function enrichCatalogue(m,cache,ref,now=Date.now()){
-    const out=enrich(m,cache,now);
+    const out=enrich(m,cache,now,ref);
     for(const side of ['origin','destination']){
       const start=Date.parse(side==='origin'?m.pickup_start:m.delivery_start||m.delivery_end);
       const end=Date.parse(side==='origin'?m.pickup_end||m.pickup_start:m.delivery_end||m.delivery_start);
@@ -134,9 +137,9 @@
   }
   // Exécuteur indépendant du fournisseur. Seules les adresses professionnelles
   // explicitement identifiées sont transmises à un service externe.
-  async function collecter(missions,cache,fournisseur,{now=Date.now(),max=20,autoriserAdresse=()=>false}={}){
+  async function collecter(missions,cache,fournisseur,{now=Date.now(),max=20,autoriserAdresse=()=>false,ref}={}){
     if(typeof fournisseur!=='function')throw new TypeError('Fournisseur de recherche requis');
-    const file=recherches(missions,cache,now);
+    const file=recherches(missions,cache,now,ref);
     const resultats=[];
     const limite=Math.max(0,Math.min(100,Number.isFinite(max)?Math.floor(max):20));
     for(const item of file.filter(autoriserAdresse).slice(0,limite)){
