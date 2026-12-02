@@ -2022,7 +2022,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           host.appendChild(p);
         }
         const status=document.createElement('strong');
-        status.textContent=jonctionConfirmee&&best.Approche?.feasible&&best['Retour domicile']?.feasible?'Journée réalisable selon les trajets calculés — aucune réservation effectuée':'Journée complète non confirmée';
+        const compatibleJour=RT.verifierJourneeAvant(missionForPlanning(m),x,check,best.Approche,best['Retour domicile'],planningMissions().filter(z=>z.kind==='acceptee'),5);
+        status.textContent=compatibleJour&&jonctionConfirmee&&best.Approche?.feasible&&best['Retour domicile']?.feasible?'Journée réalisable selon les trajets calculés — aucune réservation effectuée':'Journée complète non confirmée';
         host.appendChild(status);
         if(tasks.every(t=>views.get(t.label)?.done)){session?.dispose();avantJourSessions.delete(session);}
       }});
