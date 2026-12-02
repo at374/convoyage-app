@@ -233,7 +233,9 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const ville = G.trouverVilleEurope(nom, pays);
       const label = String(ville?.nom || nom || original || '').trim();
       // The raw platform name can already contain the country suffix.
-      const suffix = new RegExp('\\s*\\(\\s*' + pays + '\\s*\\)\\s*
+      const suffix = /\s*\(\s*([A-Z]{2})\s*\)\s*$/i;
+      const match = label.match(suffix);
+      return (match && match[1].toUpperCase() === pays ? label.slice(0,match.index).trim() : label) + ' (' + pays + ')';
     }
     const dep = G.departementMission(m, cote);
     const alias = G.aliasCommune(nom, dep);
