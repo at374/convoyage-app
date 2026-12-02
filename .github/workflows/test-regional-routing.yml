@@ -3,6 +3,9 @@ on:
   push:
     paths:
       - 'regional-routing.js'
+      - 'scripts/moteurs_regionaux_paires.py'
+      - 'scripts/verifier-moteurs-regionaux.cjs'
+      - 'data/gtfs/mobigo-bfc-nievre.zip'
       - 'app.js'
       - 'tests/regional-routing.test.cjs'
       - 'tests/transport-regional-agenda.test.cjs'
@@ -11,6 +14,9 @@ on:
   pull_request:
     paths:
       - 'regional-routing.js'
+      - 'scripts/moteurs_regionaux_paires.py'
+      - 'scripts/verifier-moteurs-regionaux.cjs'
+      - 'data/gtfs/mobigo-bfc-nievre.zip'
       - 'app.js'
       - 'tests/regional-routing.test.cjs'
       - 'tests/transport-regional-agenda.test.cjs'
@@ -34,3 +40,8 @@ jobs:
           node --check tests/regional-routing.test.cjs
       - name: Run regional routing unit tests
         run: node --test tests/regional-routing.test.cjs tests/transport-regional-agenda.test.cjs
+
+      - name: Validate Mobigo Nièvre on official timetable
+        run: |
+          python3 scripts/moteurs_regionaux_paires.py /tmp/mobigo-nievre-pairs.json mobigo_bfc_nievre
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/mobigo-nievre-pairs.json
