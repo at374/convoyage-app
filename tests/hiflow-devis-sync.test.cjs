@@ -197,7 +197,7 @@ test('quotation-only journey 1302204 is restored without treating it as open ava
   q.id_quotation = 987654;
   q.journey = {id_journey:1302204, distance_km:44.3,
     stations:{start:{address:{city:'Annecy',zip_code:'74000',street:"Avenue d'Aix-les-Bains"}},end:{address:{city:'Albertville',zip_code:'73200',street:'Rue Lieutenant Gustave Eysseric'}}},
-    dates:{start:'2099-12-09 09:00:00',end:'2099-12-09 12:00:00'}};
+    dates:{start:'209912090900',end:'209912091200'}};
   const parsed = CPNet.devisHiflow(payload)[0];
   assert.ok(parsed.mission);
   const store = {cp95_devis:{987654:parsed}};
