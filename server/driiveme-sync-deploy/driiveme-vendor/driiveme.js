@@ -75,6 +75,18 @@
   }
   // V1.70 : créneaux exacts lus sur la page détail d'une mission (« Départ entre le … / Arrivée entre le … »). La liste ne donne que le jour.
   const MOIS = { janvier: 1, fevrier: 2, mars: 3, avril: 4, mai: 5, juin: 6, juillet: 7, aout: 8, septembre: 9, octobre: 10, novembre: 11, decembre: 12 };
+  // A positive availability signal requires the actual mission detail and a visible booking control.
+  // Never infer unavailability from a generic occurrence of the word "reserved".
+  function statutFiche(html) {
+    const h = String(html || '').replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi, '');
+    const dates = parseDetail(h);
+    if (!dates || !/Arriv[ée]e entre le/i.test(h)) return 'incertain';
+    const controls = [...h.matchAll(/<(button|a)\b([^>]*)>([\s\S]*?)<\/\1>/gi)];
+    const norm = t => propre(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+    if (controls.some(c => /^reserver(?: ce trajet| cette mission)?$/.test(norm(c[3])) && !/\bdisabled\b|aria-disabled\s*=\s*["']true["']|\bhidden\b/i.test(c[2]))) return 'disponible';
+    // No reliable individual-detail reservation marker has yet been confirmed in production.
+    return 'incertain';
+  }
   function parseDetail(html, base) {
     const h = String(html || ''); const iD = h.search(/D[ée]part entre le/), iA = h.search(/Arriv[ée]e entre le/); if (iD < 0) return null;
     const bm = /^(\d{4})-(\d{2})/.exec(base || ''); const by = bm ? +bm[1] : new Date().getFullYear(), bmo = bm ? +bm[2] : new Date().getMonth() + 1;
@@ -143,7 +155,7 @@ fee: prix, fee_key: 'prix', distance_km: km ? Number(km[1].replace(/\s/g, '')) :
 client: '', detail_url: HOTE + s.href, status_raw: 'available', infos: true, creneau: !!det
 };
 }
-const api = { parseInfos, parseDetail, parseListe, missionSuite, villes, villeDuDepartement, iso, dep, HOTE, TAILLE_PAGE: 20 };
+const api = { statutFiche, parseInfos, parseDetail, parseListe, missionSuite, villes, villeDuDepartement, iso, dep, HOTE, TAILLE_PAGE: 20 };
   root.CPDriiveMe = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
