@@ -108,7 +108,8 @@
     .replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').replace(/\s+/g, ' ').trim();
 
   // Normalisation réservée aux noms de communes (ligatures, apostrophes échappées, CEDEX).
-  const normCommune = s => norm(String(s || '').replace(/\s*\(\s*(?:\d{2,5}|2[AB])\s*\)\s*$/, '').replace(/\\(?=['’])/g, '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').replace(/\bFrance\s*$/i, '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').trim());
+  const countrySuffix = /\s*\(\s*(FR|AL|AD|AT|BE|BA|BG|BY|CH|CY|CZ|DE|DK|EE|ES|FI|GB|GR|HR|HU|IE|IS|IT|LI|LT|LU|LV|MC|MD|ME|MK|MT|NL|NO|PL|PT|RO|RS|RU|SE|SI|SK|SM|TR|UA|VA|XK)\s*\)\s*$/i;
+  const normCommune = s => norm(String(s || '').replace(countrySuffix, '').replace(/\s*\(\s*(?:\d{2,5}|2[AB])\s*\)\s*$/, '').replace(/\\(?=['’])/g, '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').replace(/\bFrance\s*$/i, '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').trim());
 
   const DEPARTEMENTS = {}; for (const [code, [nom, region, chefLieu, lat, lng]] of Object.entries(D)) DEPARTEMENTS[code] = { code, nom, region, chefLieu, lat, lng };
   const VILLES = [];
@@ -389,6 +390,8 @@
     const d = String(m[pre + '_department'] || '').trim().toUpperCase();
     if (codes.has(d) && d !== 'FR') return d;
     const nom = m[pre + '_city'] || p.city;
+    const suffix = String(nom || '').match(countrySuffix);
+    if (suffix) return suffix[1].toUpperCase();
     const postal = postalMission(m,cote);
     // A partial European index cannot establish global uniqueness.
     // Use postal evidence only when no French exact-name candidate exists.
