@@ -4952,21 +4952,6 @@
    "license": "ODbL",
    "publisher": "Syndicat Mixte des Transports Artois-Gohelle"
   },
-  "trace-colmar": {
-   "network": "TRACE Colmar",
-   "file": "trace-colmar.zip",
-   "sha256": "2753ca4403ab3e40b84d88beae19a7c88e48272f7c29331822d2fc6d75523c94",
-   "bytes": 481962,
-   "bounds": [
-    48.002982,
-    7.223971,
-    48.127668,
-    7.448601
-   ],
-   "origin": "https://api.grandest2.cityway.fr/exs/GTFS?Key=OPENDATA&OperatorCode=CAC",
-   "trips": 1762,
-   "license": "Licence Ouverte 2.0"
-  },
   "papillon-cosne": {
    "network": "Papillon Cosne-Cours-sur-Loire",
    "file": "papillon-cosne.zip",
