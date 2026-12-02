@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import pathlib
+import shutil
 import tempfile
 import zipfile
 from collections import defaultdict
@@ -12,6 +13,23 @@ from contextlib import ExitStack
 from build_regional_gtfs import download, read_table, write_table, validate
 
 SOURCE = "https://www.data.gouv.fr/api/1/datasets/r/abebedc6-28cf-4e2e-9c64-db57a40156f8"
+
+class StableZip(zipfile.ZipFile):
+    """Identical timetable content must produce identical archive hashes."""
+    def entry(self, name):
+        info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        info.create_system = 3
+        info.external_attr = 0o100644 << 16
+        return info
+
+    def writestr(self, name, data):
+        return super().writestr(self.entry(name), data)
+
+    def write_csv(self, path, name):
+        with path.open('rb') as src, self.open(self.entry(name), 'w') as dst:
+            shutil.copyfileobj(src, dst, length=1024 * 1024)
+
 
 def build(source, destination):
     destination = pathlib.Path(destination)
@@ -79,12 +97,12 @@ def build(source, destination):
             services = {t['service_id'] for t in ts}
             tids = {t['trip_id'] for t in ts}
             tmp = pathlib.Path(temp) / (files[label] + '.zip')
-            with zipfile.ZipFile(tmp, 'w', compression=zipfile.ZIP_DEFLATED) as out:
+            with StableZip(tmp, 'w', compression=zipfile.ZIP_DEFLATED) as out:
                 out.writestr('agency.txt', z.read('agency.txt'))
                 write_table(out, 'routes.txt', rf, rs)
                 write_table(out, 'trips.txt', tf, ts)
                 write_table(out, 'stops.txt', sf, [stop_by_id[sid] for sid in sorted(ids)])
-                out.write(pathlib.Path(temp) / (files[label] + '.csv'), 'stop_times.txt')
+                out.write_csv(pathlib.Path(temp) / (files[label] + '.csv'), 'stop_times.txt')
                 for name, (fields, rows) in tables.items():
                     if fields:
                         key, allowed = ('trip_id', tids) if name == 'frequencies.txt' else ('service_id', services)
