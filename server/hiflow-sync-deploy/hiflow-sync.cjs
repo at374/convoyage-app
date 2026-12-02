@@ -386,7 +386,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
 
   // Absence de compétence dans une réponse partielle ≠ retrait explicite de l'exigence.
   for(const kind of ['disponible','acceptee']){
-    const missing=rows.filter(r=>r.kind===kind&&!r.vehicle?.competences?.length&&/^\d{5,10}$/.test(String(r.external_id)));
+    const missing=rows.filter(r=>r.kind===kind&&!(r.vehicle?.competences||[]).some(x=>/^(Plaque W|Plaque W garage obligatoire)$/i.test(x))&&/^\d{5,10}$/.test(String(r.external_id)));
     for(let i=0;i<missing.length;i+=100){
       const batch=missing.slice(i,i+100);
       const params=new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.'+kind,external_id:'in.('+batch.map(r=>r.external_id).join(',')+')',select:'external_id,vehicle'});
@@ -396,7 +396,11 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       for(const row of batch){
         const old=previous.get(String(row.external_id));
         const w=(Array.isArray(old?.competences)?old.competences:[]).filter(x=>typeof x==='string'&&/^(Plaque W|Plaque W garage obligatoire|Plaque W non obligatoire)$/i.test(x));
-        if(w.length)row.vehicle={...(row.vehicle||{}),competences:w};
+        // Le libellé de service confirmé (Plaque W canonique) prime sur le
+        // marqueur négatif synthétique issu de la seule rubrique compétences.
+        const current = row.vehicle?.competences || [];
+        if(w.includes('Plaque W')) row.vehicle={...(row.vehicle||{}),competences:[...new Set([...current.filter(x=>x!=='Plaque W non obligatoire'),'Plaque W'])]};
+        else if(!current.length && w.length) row.vehicle={...(row.vehicle||{}),competences:w};
       }
     }
   }
