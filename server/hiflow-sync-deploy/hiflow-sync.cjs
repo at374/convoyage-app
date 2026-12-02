@@ -120,6 +120,13 @@ function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteB
       let json; try { json = JSON.parse(text); } catch (_) { return; }
       const now = new Date().toISOString();
 
+      // Handle quotation responses before generic journey parsers can consume them.
+      if (Array.isArray(json?.response?.quotations)) {
+        const devis = CPNet.devisHiflow(json);
+        if (devis) for (const q of devis) if (q && q.id_quotation) devisBucket[q.id_quotation] = { ...(devisBucket[q.id_quotation] || {}), ...q };
+        console.log('[hiflow-sync] réponse devis : '+json.response.quotations.length+' entrées, '+(devis?.length || 0)+' reconnues');
+        return;
+      }
       const resa = CPNet.reservationsHiflow(json);
       if (resa) {
         for (const m of resa) {
@@ -148,15 +155,6 @@ function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteB
       if (attente) {
         for (const t of attente) if (t && t.id_booking) attenteBucket[t.id_booking] = { ...(attenteBucket[t.id_booking] || {}), ...t };
         return;
-      }
-      // 23/11/2026 (Laurent : un devis Hiflow envoyé — « en attente », n°1290066, Chambéry → Albertville —
-      // n'apparaissait nulle part dans Convoyage Ultra, ni dans « Missions disponibles » ni avec le badge
-      // « Devis envoyé ») : le parseur devisHiflow (getConveyorJourneyQuotation) existe dans net-core.js
-      // depuis le 01/10/2026, mais aucun bucket ne le recevait jamais ici — cp95_devis restait un objet
-      // vide codé en dur plus bas, pour TOUS les convoyeurs Hiflow depuis que ce robot existe. Branché.
-      const devis = CPNet.devisHiflow(json);
-      if (devis) {
-        for (const q of devis) if (q && q.id_quotation) devisBucket[q.id_quotation] = { ...(devisBucket[q.id_quotation] || {}), ...q };
       }
     } catch (_) { /* une réponse illisible ne doit jamais arrêter la lecture */ }
   });
