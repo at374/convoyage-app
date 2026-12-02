@@ -120,6 +120,13 @@ function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteB
       let json; try { json = JSON.parse(text); } catch (_) { return; }
       const now = new Date().toISOString();
 
+      // Handle quotation responses before generic journey parsers can consume them.
+      if (Array.isArray(json?.response?.quotations)) {
+        const devis = CPNet.devisHiflow(json);
+        if (devis) for (const q of devis) if (q && q.id_quotation) devisBucket[q.id_quotation] = { ...(devisBucket[q.id_quotation] || {}), ...q };
+        console.log('[hiflow-sync] réponse devis : '+json.response.quotations.length+' entrées, '+(devis?.length || 0)+' reconnues');
+        return;
+      }
       const resa = CPNet.reservationsHiflow(json);
       if (resa) {
         for (const m of resa) {
@@ -148,15 +155,6 @@ function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteB
       if (attente) {
         for (const t of attente) if (t && t.id_booking) attenteBucket[t.id_booking] = { ...(attenteBucket[t.id_booking] || {}), ...t };
         return;
-      }
-      // 23/11/2026 (Laurent : un devis Hiflow envoyé — « en attente », n°1290066, Chambéry → Albertville —
-      // n'apparaissait nulle part dans Convoyage Ultra, ni dans « Missions disponibles » ni avec le badge
-      // « Devis envoyé ») : le parseur devisHiflow (getConveyorJourneyQuotation) existe dans net-core.js
-      // depuis le 01/10/2026, mais aucun bucket ne le recevait jamais ici — cp95_devis restait un objet
-      // vide codé en dur plus bas, pour TOUS les convoyeurs Hiflow depuis que ce robot existe. Branché.
-      const devis = CPNet.devisHiflow(json);
-      if (devis) {
-        for (const q of devis) if (q && q.id_quotation) devisBucket[q.id_quotation] = { ...(devisBucket[q.id_quotation] || {}), ...q };
       }
     } catch (_) { /* une réponse illisible ne doit jamais arrêter la lecture */ }
   });
@@ -207,6 +205,8 @@ async function lireMesTrajets(page, resaBucket) {
 // générique par préfixe de classe, sans jamais bloquer si aucun des deux n'existe (quelques devis tiennent
 // peut-être sur une seule page, sans pagination visible).
 async function lireMesDevis(page, devisBucket) {
+  // Arm before navigating: a successful click alone is not proof that quotations were read.
+  const responseDevis = page.waitForResponse(resp => /getConveyorJourneyQuotation/i.test(resp.url()) && resp.ok(), {timeout:25000}).catch(()=>null);
   await page.goto(LIST_URL.replace('#journeys', '#quotations'), { waitUntil: 'domcontentloaded' });
   // 23/11/2026 (diagnostic : premier déploiement sans effet visible, mission n°1290066 toujours sans
   // devis_numero après une synchro « ok ») : on ne sait pas encore si #quotations est un vrai onglet cliquable
@@ -224,6 +224,13 @@ async function lireMesDevis(page, devisBucket) {
     try { await page.getByText(/^Mes devis$/i).first().click({timeout:5000}); cliqueSur = 'Mes devis'; } catch (_) {}
   }
   console.log(`[hiflow-sync] onglet devis : ${cliqueSur ? 'cliqué (' + cliqueSur + ')' : 'AUCUN sélecteur trouvé — page restée sur l’onglet par défaut'}`);
+  const response = await responseDevis;
+  if (!response) throw new Error('Mes devis : aucune réponse Hiflow confirmée');
+  const payload = await response.json();
+  if (!Array.isArray(payload?.response?.quotations)) throw new Error('Mes devis : format de réponse non reconnu');
+  const parsed = CPNet.devisHiflow(payload) || [];
+  for (const q of parsed) if (q?.id_quotation) devisBucket[q.id_quotation] = {...(devisBucket[q.id_quotation] || {}),...q};
+  if (payload.response.quotations.length && !parsed.length) throw new Error('Mes devis : entrées reçues mais aucune reconnue');
   await sleep(4000);
   // 28/11/2026 (Laurent) : hiflow-sync-10min échoue en continu (HTTP 504 / DEADLINE_EXCEEDED, ~9 min de
   // délai scheduler, ~15 min de timeout Cloud Run) depuis ce matin, avec un seul compte connecté — donc pas
@@ -332,6 +339,26 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   };
   const rows = CPSync.buildRows(store, USER_ID, { plateformes: ['Hiflow'] }).map((r) => ({ ...r, first_seen_at: undefined }));
 
+  // Preserve previously confirmed quotation metadata when this scan has no evidence
+  // about that journey. Never revive a quotation explicitly rejected by Hiflow.
+  const observedJourneys = new Set(Object.values(devisBucket).map(q => String(q.id_journey || '')).filter(Boolean));
+  const unknown = rows.filter(r => r.kind === 'disponible' && !observedJourneys.has(String(r.external_id)) && !r.fees?.devis_numero);
+  for (let i=0;i<unknown.length;i+=100) {
+    const batch = unknown.slice(i,i+100);
+    const ids = batch.map(r => String(r.external_id)).filter(id => /^\d{5,10}$/.test(id));
+    if (!ids.length) continue;
+    const params = new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.disponible',external_id:'in.('+ids.join(',')+')',select:'external_id,fees','fees->>devis_numero':'not.is.null'});
+    const response = await fetch(SUPABASE_URL+'/rest/v1/missions?'+params, {headers:{apikey:SERVICE_KEY,Authorization:'Bearer '+SERVICE_KEY}});
+    if (!response.ok) throw new Error('lecture des devis précédents impossible : '+response.status);
+    const previous = new Map((await response.json()).map(r=>[String(r.external_id),r.fees]));
+    for (const row of batch) {
+      const fees = previous.get(String(row.external_id));
+      if (!fees?.devis_numero) continue;
+      const metadata = Object.fromEntries(Object.entries(fees).filter(([k])=>k.startsWith('devis_')));
+      row.fees = {...(row.fees || {}),...metadata};
+    }
+  }
+
   await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'missions', rows, 'user_id,platform,external_id,kind');
 
   // Sécurité (comme purgerApresLecture côté téléphone) : ne JAMAIS marquer « plus_vue » sur une lecture
@@ -341,6 +368,29 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     const filtre = CPSync.filtreOrphelines(rows, PLATFORM, USER_ID);
     if (filtre) {
       await supabasePatch(SUPABASE_URL, SERVICE_KEY, 'missions', filtre, { status: 'plus_vue' });
+    }
+  }
+
+  // Update quotations for journeys no longer in the available list, using only
+  // existing mission rows belonging to this conveyor; never invent an itinerary.
+  const currentIds = new Set(rows.filter(r=>r.kind==='disponible').map(r=>String(r.external_id)));
+  const archivedIds = [...observedJourneys].filter(id=>/^\d{5,10}$/.test(id)&&!currentIds.has(id));
+  for (let i=0;i<archivedIds.length;i+=100) {
+    const ids=archivedIds.slice(i,i+100);
+    const params=new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.disponible',external_id:'in.('+ids.join(',')+')',select:'external_id,fee,fees'});
+    const response=await fetch(SUPABASE_URL+'/rest/v1/missions?'+params,{headers:{apikey:SERVICE_KEY,Authorization:'Bearer '+SERVICE_KEY}});
+    if(!response.ok) throw new Error('lecture historique devis : '+response.status);
+    for(const row of await response.json()){
+      const q=CPSync.devisPour(row,'disponible',devisBucket);
+      if(q && /^(pending|sent|submitted|waiting|en attente|accepted)$/i.test(q.statut)){
+        const updated=CPSync.appliquerDevis({...row},q);
+        await supabasePatch(SUPABASE_URL,SERVICE_KEY,'missions',new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.disponible',external_id:'eq.'+row.external_id}).toString(),{fee:updated.fee,fees:updated.fees});
+      } else {
+        const previous=devisBucket[String(row.fees?.devis_numero)];
+        if(previous && String(previous.id_journey)===String(row.external_id) && /^(rejected|deleted|refused|cancel)/i.test(previous.statut)){
+          await supabasePatch(SUPABASE_URL,SERVICE_KEY,'missions',new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.disponible',external_id:'eq.'+row.external_id}).toString(),{fees:{...row.fees,devis_refuse:1}});
+        }
+      }
     }
   }
 

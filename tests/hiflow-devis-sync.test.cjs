@@ -104,3 +104,61 @@ test('detailed mission sheet prioritizes accepted quotation over sent quotation'
   const sheet = src.slice(src.indexOf('function detail(m, depuis)'));
   assert.match(sheet, /devisAccepte\(m\) \? '[^\n]*Devis accepté[^\n]* : dv && !dv\.accepte/);
 });
+
+test('robot: preserves previously known quotation metadata only for the same user and unobserved journey', async () => {
+  const src=fs.readFileSync(require.resolve('../server/hiflow-sync-deploy/hiflow-sync.cjs'),'utf8');
+  const start=src.indexOf('  // Preserve previously confirmed quotation metadata');
+  const end=src.indexOf('  await supabaseUpsert(SUPABASE_URL',start);
+  assert.ok(start>=0&&end>start);
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const run=new AsyncFunction('rows','devisBucket','USER_ID','SUPABASE_URL','SERVICE_KEY','fetch',src.slice(start,end));
+  const rows=[
+    {kind:'disponible',external_id:'123456',fees:{peage:5}},
+    {kind:'disponible',external_id:'123457',fees:null},
+    {kind:'disponible',external_id:'123458',fees:{devis_numero:88}},
+    {kind:'acceptee',external_id:'123459',fees:null}
+  ];
+  let requests=0;
+  await run(rows,{99:{id_journey:'123457',statut:'rejected'}},'user-1','https://example.invalid','test',async url=>{
+    requests++;
+    const p=new URL(url).searchParams;
+    assert.equal(p.get('user_id'),'eq.user-1');
+    assert.equal(p.get('external_id'),'in.(123456)');
+    return {ok:true,json:async()=>[{external_id:'123456',fees:{devis_numero:77,devis_accepte:0,carburant:90}}]};
+  });
+  assert.equal(requests,1);
+  assert.deepEqual(rows[0].fees,{peage:5,devis_numero:77,devis_accepte:0});
+  assert.equal(rows[1].fees,null);
+  assert.equal(rows[2].fees.devis_numero,88);
+  assert.equal(rows[3].fees,null);
+});
+
+test('quotation parser accepts empty lists and skips malformed entries independently', () => {
+  assert.deepEqual(CPNet.devisHiflow({response:{quotations:[]}}),[]);
+  assert.equal(CPNet.devisHiflow({response:{}}),null);
+  const json=reponseDevis('en attente');
+  json.response.quotations.unshift(null,{}, {id_quotation:'invalid'});
+  const parsed=CPNet.devisHiflow(json);
+  assert.equal(parsed.length,1);
+  assert.equal(parsed[0].id_quotation,'1290066');
+});
+
+test('historical mission reconciliation updates sent quotes and marks explicitly refused quotes', async () => {
+  const src=fs.readFileSync(require.resolve('../server/hiflow-sync-deploy/hiflow-sync.cjs'),'utf8');
+  const start=src.indexOf('  // Update quotations for journeys no longer');
+  const end=src.indexOf('  if (facturesLues)',start);
+  assert.ok(start>=0&&end>start);
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const run=new AsyncFunction('rows','observedJourneys','devisBucket','USER_ID','SUPABASE_URL','SERVICE_KEY','fetch','CPSync','supabasePatch',src.slice(start,end));
+  const dv={123:{id_quotation:'123',id_journey:'123456',statut:'pending',prestation:85},124:{id_quotation:'124',id_journey:'123457',statut:'rejected'}};
+  const patches=[];
+  await run([],new Set(['123456','123457']),dv,'user-1','https://example.invalid','test',async url=>{
+    const params=new URL(url).searchParams;
+    assert.equal(params.get('user_id'),'eq.user-1');
+    return {ok:true,json:async()=>[{external_id:'123456',fee:70,fees:null},{external_id:'123457',fee:70,fees:{devis_numero:124}}]};
+  },CPSync,async (url,key,table,filter,patch)=>{assert.equal(new URLSearchParams(filter).get('user_id'),'eq.user-1');patches.push(patch);});
+  assert.equal(patches.length,2);
+  assert.equal(patches[0].fees.devis_numero,123);
+  assert.equal(patches[0].fee,85);
+  assert.equal(patches[1].fees.devis_refuse,1);
+});
