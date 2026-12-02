@@ -58,9 +58,7 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | skibus-courchevel (semaine) | skibus-courchevel.zip | 454 | OK | 2026-12-03 07:10:00 retrouvée (2 départs proposés) |
 | skibus-courchevel (samedi) | skibus-courchevel.zip | 454 | OK | 2026-12-05 08:15:00 retrouvée (25 départs proposés) |
 | skibus-courchevel (dimanche) | skibus-courchevel.zip | 454 | OK | 2026-12-06 08:15:00 retrouvée (25 départs proposés) |
-| navettes-tignes (semaine) | navettes-tignes.zip | 296 | OK | 2026-12-03 08:30:00 retrouvée (8 départs proposés) |
-| navettes-tignes (samedi) | navettes-tignes.zip | 296 | OK | 2026-12-05 08:30:00 retrouvée (8 départs proposés) |
-| navettes-tignes (dimanche) | navettes-tignes.zip | 296 | OK | 2026-12-06 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (semaine) | navettes-tignes.zip | 194 | OK | 2026-12-03 08:30:00 retrouvée (8 départs proposés) |
 | tignes_2100_hiver | tignes-2100-hiver.zip | 57 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | tignes_1800_hiver | tignes-1800-hiver.zip | 175 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | tignes_1550_hiver | tignes-1550-hiver.zip | 27 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
@@ -654,6 +652,8 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | optymo_belfort (semaine) | optymo-belfort.zip | 6846 | OK | 2026-12-03 06:03:00 retrouvée (112 départs proposés) |
 | optymo_belfort (samedi) | optymo-belfort.zip | 6846 | OK | 2026-12-05 06:05:00 retrouvée (78 départs proposés) |
 | optymo_belfort (dimanche) | optymo-belfort.zip | 6846 | OK | 2026-12-06 07:58:00 retrouvée (23 départs proposés) |
+| urbus_saint_claude (semaine) | urbus-saint-claude.zip | 32 | OK | 2026-12-03 06:00:00 retrouvée (13 départs proposés) |
+| urbus_saint_claude (samedi) | urbus-saint-claude.zip | 32 | OK | 2026-12-05 08:30:00 retrouvée (4 départs proposés) |
 | tallis_lons (semaine) | tallis-lons.zip | 80 | OK | 2026-12-03 07:30:00 retrouvée (2 départs proposés) |
 | taneo_nevers (semaine) | taneo-nevers.zip | 1592 | OK | 2026-12-03 09:15:00 retrouvée (10 départs proposés) |
 | taneo_nevers (samedi) | taneo-nevers.zip | 1592 | OK | 2026-12-05 07:20:00 retrouvée (5 départs proposés) |
