@@ -646,11 +646,13 @@ async function runSync() {
           if (rd.statut === 403 || rd.statut === 429) { cloudflareBloque=true; break; }
           if (rd.statut === 401 || rd.redirige) { connexion=true; break; }
           // 404/410 explicites uniquement. Un HTML 200 peut être une page de connexion ou une erreur.
-          if (rd.statut !== 404 && rd.statut !== 410) continue;
+          const disparue = rd.statut === 404 || rd.statut === 410;
+          const disponible = rd.statut === 200 && CPDriiveMe.statutFiche(rd.texte) === 'disponible';
+          if (!disparue && !disponible) continue;
           const filtre = new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.'+PLATFORM,kind:'eq.disponible',status:'eq.disponible',external_id:'eq.'+m.external_id,last_seen_at:'eq.'+m.last_seen_at});
-          const patch = await fetch(SUPABASE_URL+'/rest/v1/missions?'+filtre,{method:'PATCH',headers:{...headers,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({status:'plus_vue'})});
-          if (!patch.ok) throw new Error('retrait fiche indisponible HTTP '+patch.status);
-          console.log('[driiveme-sync] fiche ancienne introuvable : '+m.external_id);
+          const patch = await fetch(SUPABASE_URL+'/rest/v1/missions?'+filtre,{method:'PATCH',headers:{...headers,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(disparue ? {status:'plus_vue'} : {last_seen_at:new Date().toISOString()})});
+          if (!patch.ok) throw new Error('mise à jour fiche vérifiée HTTP '+patch.status);
+          console.log('[driiveme-sync] fiche ancienne '+(disparue?'introuvable':'disponible confirmée')+' : '+m.external_id);
         }
       } catch(e) { console.warn('[driiveme-sync] recontrôle fiches anciennes : '+e.message); }
     }
