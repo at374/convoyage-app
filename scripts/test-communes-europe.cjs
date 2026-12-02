@@ -42,6 +42,14 @@ const geo = require('../geo.js');
   await geo.chargerCommunesEurope('CH',async()=>({ok:true,json:async()=>[[1,'Le Grand-Saconnex','Le Grand-Saconnex',[],46.2319,6.1209]]}));
   assert.equal(geo.trouverVilleEurope(suisse.from_city,'CH').nom,'Le Grand-Saconnex');
   assert.equal(geo.coordonnees(suisse,'origin').precision,'ville');
+  for (const city of ['Le Grand-Saconnex (CH)', 'Le Grand-Saconnex (ch)']) {
+    const m = mission(city,'CH',null);
+    assert.equal(geo.paysMission(m,'origin'),'CH');
+    assert.equal(geo.paysMissionIncertain(m,'origin'),false);
+    assert.equal(geo.trouverVilleEurope(city,'CH').nom,'Le Grand-Saconnex');
+    assert.equal(geo.coordonnees(m,'origin').precision,'ville');
+    assert.equal(geo.paysMission({from_city:city},'origin'),'CH');
+  }
   await geo.chargerVillesFrontalieres(async()=>({ok:true,json:async()=>[
     ['Heers','BE',50.7538,5.3021],
     ['Bruxelles','BE',50.85,4.35],
