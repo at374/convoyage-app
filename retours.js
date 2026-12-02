@@ -94,6 +94,15 @@
     return km<=0.05?5:km<=0.5?Math.min(normale,10):normale;
   }
   // Revalider après réception d'un véritable horaire de jonction, avec l'Agenda courant.
+  // Vérifier l'occupation depuis le départ du domicile jusqu'au retour.
+  function verifierJourneeAvant(source,item,check,aller,retour,acceptees,marginMinutes=5) {
+    if(!check||!aller||!retour)return false;
+    const start=debut(item.mission),a=Date.parse(aller.departure),b=Date.parse(aller.arrival),c=Date.parse(retour.departure),d=Date.parse(retour.arrival);
+    if(start==null||![a,b,c,d,check.pickup,check.delivery].every(Number.isFinite))return false;
+    if(a>b||b+marginMinutes*60000>start||start>item.finMission||item.finMission>check.pickup||check.pickup>check.delivery||c<check.delivery||c>d)return false;
+    if([a,b,c,d].some(t=>jourParis(t)!==jourParis(start)))return false;
+    return !occupe(acceptees,source).some(x=>a<x.b&&d>x.a);
+  }
   function verifierJonctionAvant(source,item,arrival,acceptees) {
     if(!Number.isFinite(arrival)||arrival<item.finMission)return null;
     const pickup=Math.max(debut(source)??arrival,arrival+item.margeMinutes*60000);
@@ -160,7 +169,7 @@
     const out = {}; for (const m of acceptees) out[cle(m)] = retours(m, dispo, reglages, { acceptees }).compatibles.length;
     return out;
   }
-  const api = { verifierJonctionAvant, margeJonction, limiteAvant, avants, retours, resumeAgenda, fin, debut, domicile, DEFAUTS, cle };
+  const api = { verifierJourneeAvant, verifierJonctionAvant, margeJonction, limiteAvant, avants, retours, resumeAgenda, fin, debut, domicile, DEFAUTS, cle };
   root.CPRetours = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
