@@ -117,6 +117,9 @@ test('département INSEE prioritaire sur le code postal aéroportuaire, sans con
   assert.equal(G.departementMission(mission({lat:49.23,lng:3.04}),'origin'),'60');
   assert.equal(G.departementMission(mission({lat:49.05,lng:3.89,postal_code:'60117'}),'origin'),null);
   assert.equal(G.departementMission(mission({}),'origin'),null);
+  assert.equal(G.communeMissionAmbigue(mission({postal_code:'60117'}),'origin'),false);
+  assert.equal(G.communeMissionAmbigue(mission({}),'origin'),true);
+  assert.equal(G.communeMissionAmbigue(mission({lat:49.05,lng:3.89,postal_code:'60117'}),'origin'),true);
   assert.equal(G.departementMission({to_city:'Vauciennes',to_department:'02',destination:{postal_code:'51480'}},'destination'),'51');
   delete require.cache[require.resolve('../geo.js')];
 });
