@@ -36,4 +36,14 @@ jobs:
                           if p.get('type') == 'housenumber' and str(p.get('housenumber')) == '94' and norm(p.get('street', '')) == 'avenue d aix les bains' and p.get('citycode') == '74010':
                               matches.append(f)
           assert matches, 'No verified exact address returned'
+          url = 'https://data.geopf.fr/geocodage/search?' + urllib.parse.urlencode({'q':'75 chemin du Charbonnier 69800 Saint-Priest','limit':10,'type':'housenumber'})
+          with urllib.request.urlopen(url, timeout=30) as response:
+              features = json.load(response)['features']
+          ayvens = []
+          for f in features:
+              p = f['properties']
+              if p.get('type') == 'housenumber' and str(p.get('housenumber')) == '75' and norm(p.get('street','')) == 'chemin du charbonnier' and norm(p.get('city','')) == 'saint priest' and str(p.get('postcode')) == '69800':
+                  ayvens.append(f)
+                  print('AYVENS_VERIFIED:', json.dumps({'address':p.get('label'),'coordinates':f['geometry']['coordinates'],'score':p.get('score')},ensure_ascii=False))
+          assert ayvens, 'No verified Ayvens address returned'
           PY
