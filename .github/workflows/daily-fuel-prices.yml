@@ -1,0 +1,42 @@
+name: Daily fuel prices
+on:
+  schedule:
+    - cron: '0 4 * * *'
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: daily-fuel-prices
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Collect around 06:00 Paris time
+        env:
+          EVENT: ${{ github.event_name }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          if [ "$EVENT" = "schedule" ]; then
+            offset=$(TZ=Europe/Paris date +%z)
+            case "$offset:$CRON" in
+              "+0200:0 4 * * *"|"+0100:0 5 * * *") ;;
+              *) exit 0 ;;
+            esac
+          fi
+          python scripts/update_fuel_prices.py
+      - name: Publish latest valid prices
+        run: |
+          git add -- data/fuel-prices.json 2>/dev/null || exit 0
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update daily official fuel price averages"
+          git pull --rebase
+          git push
