@@ -1999,9 +1999,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       // Même point GPS exact : pas de transport à rechercher, ni de billet à payer.
       // Une simple proximité (même à quelques mètres) garde le contrôle de la marche.
       if(d.precision==='gps'&&cible.precision==='gps'&&Number(d.lat)===Number(cible.lat)&&Number(d.lng)===Number(cible.lng)){
-        const pickup=Math.max(Date.parse(m.pickup_start||'')||0,x.finMission+x.margeMinutes*60000);
-        const compatible=pickup<=x.pickupLimite&&x.dureeAvantConfirmee&&x.dureeCibleConfirmee;
-        host.textContent='Même point GPS · Aucun transport nécessaire · 0 € · Marge '+x.margeMinutes+' min · Prise en charge '+fmtDate(new Date(pickup).toISOString())+' · '+(compatible?'Jonction compatible (hors approche domicile et retour)':'À vérifier — enchaînement non confirmé');
+        const check=RT.verifierJonctionAvant(missionForPlanning(m),x,x.finMission,planningMissions().filter(z=>z.kind==='acceptee'));
+        if(!check){host.textContent='Jonction incompatible : délai de livraison ou conflit Agenda.';return;}
+        const pickup=check.pickup;
+        const compatible=x.dureeAvantConfirmee&&x.dureeCibleConfirmee;
+        host.textContent='Même point GPS · Aucun transport nécessaire · 0 € · Marge '+x.margeMinutes+' min · Prise en charge '+fmtDate(new Date(pickup).toISOString())+' · Livraison prévue '+fmtDate(new Date(check.delivery).toISOString())+' · '+(compatible?'Jonction compatible (hors approche domicile et retour)':'À vérifier — enchaînement non confirmé');
         return;
       }
       host.textContent='Recherche des transports réels…';
@@ -2030,10 +2032,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           const j=p.journey,line=document.createElement('p');
           const start=Date.parse(j.departure),end=Date.parse(j.arrival);
           if(!Number.isFinite(start)||!Number.isFinite(end)||start<x.finMission||end+v.task.marginMinutes*60000>x.pickupLimite)continue;
-          const pickup=Math.max(Date.parse(m.pickup_start||'')||0,end+v.task.marginMinutes*60000);
+          const check=RT.verifierJonctionAvant(missionForPlanning(m),x,end,planningMissions().filter(z=>z.kind==='acceptee'));
+          if(!check)continue;
+          const pickup=check.pickup;
           const confirmed=j.feasible&&x.dureeAvantConfirmee&&x.dureeCibleConfirmee;
           const price=j.price?.status==='free'?' · Gratuit':j.price?.status==='verified'? ' · '+Object.entries(j.price.amounts||{}).map(([c,n])=>n+' '+c).join(' + '):' · Prix à confirmer';
-          line.textContent=p.labels.join(' / ')+' : '+fmtDate(j.departure)+' → '+fmtDate(j.arrival)+price+' · Prise en charge '+fmtDate(new Date(pickup).toISOString())+' · '+(confirmed?'Jonction compatible (hors approche domicile et retour)': 'À vérifier — enchaînement non confirmé');
+          line.textContent=p.labels.join(' / ')+' : '+fmtDate(j.departure)+' → '+fmtDate(j.arrival)+price+' · Prise en charge '+fmtDate(new Date(pickup).toISOString())+' · Livraison prévue '+fmtDate(new Date(check.delivery).toISOString())+' · '+(confirmed?'Jonction compatible (hors approche domicile et retour)': 'À vérifier — enchaînement non confirmé');
           host.appendChild(line);
           for(const l of j.legs||[]){const leg=document.createElement('div');leg.className='doux';leg.textContent=[l.mode,l.line,l.from+' → '+l.to,fmtDate(l.departure)+' – '+fmtDate(l.arrival)].filter(Boolean).join(' · ');host.appendChild(leg);}
         }
