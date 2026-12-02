@@ -29,8 +29,11 @@
     for(const side of ['origin','destination']){
       hours[side]={};
       const k=key(m,side);
-      const records={...(k?cache?.[k]:{}),...m?.horaires_ouverture?.[side]};
-      for(const [day,r] of Object.entries(records))if(validate(r,day,now))hours[side][day]=r;
+      const service=side==='origin'?'retrait':'depot';
+      const records=k?cache?.[k]?.[service]||{}:{};
+      for(const [day,r] of Object.entries(records))if(validate(r,day,now)&&r.rendez_vous_obligatoire!==true)hours[side][day]=r;
+      // Les données spécifiques de la mission priment uniquement si elles sont encore valides.
+      for(const [day,r] of Object.entries(m?.horaires_ouverture?.[side]||{}))if(validate(r,day,now)&&r.rendez_vous_obligatoire!==true)hours[side][day]=r;
     }
     return {...m,horaires_ouverture:hours};
   }
@@ -66,7 +69,9 @@
         const t=Date.parse(side==='origin'?m.pickup_start:m.delivery_end||m.delivery_start||m.pickup_start);
         if(!Number.isFinite(t)||t<now)continue;
         const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'}).format(new Date(t));
-        if(validate(cache?.[k]?.[day],day,now))continue;
+        const service=side==='origin'?'retrait':'depot';
+        const cached=cache?.[k]?.[service]?.[day];
+        if(validate(cached,day,now)&&cached.rendez_vous_obligatoire!==true)continue;
         const p=m[side]||{};
         const address=[p.street||p.address||m[side+'_address'],p.postal_code||p.postcode,p.city||m[side==='origin'?'from_city':'to_city'],p.country_code||p.country].filter(Boolean).join(', ');
         if(!out.has(k))out.set(k,{key:k,address,query:address+' garage concession parc automobile horaires ouverture convoyage',dates:new Set(),services:new Set(),priorite:t});
