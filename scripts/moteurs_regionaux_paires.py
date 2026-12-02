@@ -38,18 +38,23 @@ for id_,file,b in nets:
             if kind=='1':
                 day=datetime.datetime.strptime(key,'%Y%m%d').date()
                 if start<=day<=horizon: candidates.add(day)
+    # Prepare only usable journeys once; avoid re-sorting every trip for every date.
+    eligible={}
+    for t in trips:
+        rows=sorted(st.get(t['trip_id'],[]),key=lambda x:int(x['stop_sequence']))
+        if len(rows)<2 or rows[0]['stop_id'] not in stops or rows[-1]['stop_id'] not in stops:continue
+        a,c=stops[rows[0]['stop_id']],stops[rows[-1]['stop_id']]
+        if not(inb(a) and inb(c)) or abs(a[0]-c[0])+abs(a[1]-c[1])<0.01:continue
+        dep=rows[0]['departure_time']
+        if not('06:00:00'<=dep<='20:00:00'):continue
+        eligible.setdefault(t['service_id'],{'from':{'lat':a[0],'lon':a[1]},'to':{'lat':c[0],'lon':c[1]},'dep':dep})
     for d in sorted(candidates):
         if len(founds)==3:break
         cls='semaine' if d.weekday()<5 else ('samedi' if d.weekday()==5 else 'dimanche')
         if cls in founds:continue
-        for t in trips:
-            if not active(t['service_id'],d):continue
-            s=sorted(st.get(t['trip_id'],[]),key=lambda x:int(x['stop_sequence']))
-            if len(s)<2 or s[0]['stop_id'] not in stops or s[-1]['stop_id'] not in stops:continue
-            a,c=stops[s[0]['stop_id']],stops[s[-1]['stop_id']]
-            if not(inb(a) and inb(c)) or abs(a[0]-c[0])+abs(a[1]-c[1])<0.01:continue
-            if not('06:00:00'<=s[0]['departure_time']<='20:00:00'):continue
-            founds[cls]={'date':d.isoformat(),'jour':cls,'from':{'lat':a[0],'lon':a[1]},'to':{'lat':c[0],'lon':c[1]},'dep':s[0]['departure_time']};break
+        for sid,pair in eligible.items():
+            if active(sid,d):
+                founds[cls]={'date':d.isoformat(),'jour':cls,**pair};break
     if not founds: out.append({'id':id_,'file':file,'trips':len(trips),'error':'aucune course dans l’emprise sur les dates déclarées (12 mois maximum)'})
     for f in founds.values(): out.append({'id':id_,'file':file,'trips':len(trips),**f})
 json.dump(out,open(sys.argv[1],'w'))
