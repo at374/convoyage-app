@@ -412,7 +412,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       // Resolve countries for alerts before their first rendering or local notification.
       await Promise.allSettled([
         G.chargerCommunesFrance(u=>fetch(u)),
-        G.chargerAliasesCommunes(u=>fetch(u))
+        G.chargerAliasesCommunes(u=>fetch(u)),
+        G.chargerAdressesHomonymes?.(u=>fetch(u))
       ]);
       if (!api.connecte || generation !== generationChargementMissions) return;
       const alertMissions = [...new Set(alertesNouv.map(a=>missionDeAlerte(a) || missionDepuisTexteAlerte(a.message)?.mission).filter(Boolean))];

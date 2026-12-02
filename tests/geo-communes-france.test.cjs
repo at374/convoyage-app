@@ -123,3 +123,19 @@ test('département INSEE prioritaire sur le code postal aéroportuaire, sans con
   assert.equal(G.departementMission({to_city:'Vauciennes',to_department:'02',destination:{postal_code:'51480'}},'destination'),'51');
   delete require.cache[require.resolve('../geo.js')];
 });
+
+test('une adresse BAN locale départage des homonymes quand le code postal ne correspond à aucun', async () => {
+  delete require.cache[require.resolve('../geo.js')];
+  const G = require('../geo.js');
+  const rows = [['60658','Vauciennes','60',49.23,3.04],['51597','Vauciennes','51',49.05,3.89]];
+  await G.chargerCommunesFrance(fausseFetch(Array.from({length:30000},(_,i)=>rows[i%2])));
+  await G.chargerAdressesHomonymes(fausseFetch({vauciennes:[
+    ['10','','Rue Exemple','60'],['11','','Rue Exemple','60'],['11','','Rue Exemple','51']
+  ]}));
+  const m = (street, postal_code='02600') => ({from_city:'Vauciennes',from_department:'02',origin:{street,postal_code}});
+  assert.equal(G.departementMission(m('10 rue Exemple'),'origin'),'60');
+  assert.equal(G.departementMission(m('11 rue Exemple'),'origin'),null);
+  assert.equal(G.departementMission(m('12 rue Exemple'),'origin'),null);
+  assert.equal(G.departementMission(m('10 rue Exemple','51480'),'origin'),'51');
+  delete require.cache[require.resolve('../geo.js')];
+});
