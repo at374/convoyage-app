@@ -8,7 +8,7 @@
     const street=norm(p.street||p.address||m?.[side+'_address']);
     const city=norm(p.city||m?.[pre+'_city']);
     const postal=norm(p.postal_code||p.postcode);
-    const country=norm(p.country_code||p.country);
+    const country=countryCode(p.country_code||p.country);
     // Sans numéro de rue, code postal, pays et ville, aucun partage entre missions.
     if(!/^\d+\b/.test(street)||!city||!postal||!country)return null;
     return [country,postal,city,street].join('|');
@@ -75,7 +75,40 @@
     }
     return [...out.values()].sort((a,b)=>a.priorite-b.priorite).map(x=>({...x,dates:[...x.dates].sort(),services:[...x.services]}));
   }
-  const api={key,validate,enrich,reference,indicatif,recherches};
+  // Convertir les heures locales du référentiel sans supposer un décalage UTC fixe.
+  function heureLocale(day,hhmm){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(hhmm))return null;
+    const base=Date.parse(day+'T'+hhmm+':00Z');
+    const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    for(const offset of [1,2]){
+      const t=base-offset*3600000;
+      if(fmt.format(new Date(t))===day+' '+hhmm)return new Date(t).toISOString();
+    }
+    return null;
+  }
+  function enrichCatalogue(m,cache,ref,now=Date.now()){
+    const out=enrich(m,cache,now);
+    for(const side of ['origin','destination']){
+      const start=Date.parse(side==='origin'?m.pickup_start:m.delivery_start||m.delivery_end);
+      const end=Date.parse(side==='origin'?m.pickup_end||m.pickup_start:m.delivery_end||m.delivery_start);
+      if(!Number.isFinite(start)||!Number.isFinite(end)||end<start)continue;
+      const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'});
+      const last=fmt.format(new Date(end));
+      for(let i=0;i<31;i++){
+        const day=fmt.format(new Date(start+i*86400000));
+        if(day>last)break;
+        if(out.horaires_ouverture[side][day])continue;
+        const h=indicatif(m,side,day,ref);
+        // Le catalogue actuel ne contient que des horaires français.
+        if(!h||countryCode(reference(m,side,ref)?.pays)!=='fr'||h.service?.rendez_vous_obligatoire)continue;
+        const creneaux=h.creneaux.map(([a,b])=>({debut:heureLocale(day,a),fin:heureLocale(day,b)}));
+        if(creneaux.some(x=>!x.debut||!x.fin||Date.parse(x.fin)<=Date.parse(x.debut)))continue;
+        out.horaires_ouverture[side][day]={...h,creneaux,indicatif:true,verifie:false};
+      }
+    }
+    return out;
+  }
+  const api={key,validate,enrich,reference,indicatif,recherches,enrichCatalogue,heureLocale};
   root.CPHorairesEtablissements=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
