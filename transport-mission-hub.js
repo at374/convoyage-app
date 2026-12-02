@@ -2777,6 +2777,10 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
       return Number.isFinite(dep)&&(direction==='before'?dep<boundary:dep>boundary);
      });
      await add(label,p.name,candidates,Date.now()+enrichmentMs);
+     if(disposed)return;
+     const extra=s.items.filter(j=>!j.computing&&missingWalkLabels(j,s.task).length&&candidates.some(x=>signature(x)===signature(j)))
+      .sort((a,b)=>Math.abs(ms(a.departure)-boundary)-Math.abs(ms(b.departure)-boundary))[0];
+     if(extra)await recalculateExtra(label,extra);
     }catch(_){}
    }));
   }finally{
@@ -5256,7 +5260,7 @@ function viewFingerprint(v){
  const schedules=j=>JSON.stringify((j.legs||[]).filter(leg=>!isFoot(leg)).map(({gtfsRaw:r})=>
   r?[r.networkUrls,r.routeId,r.from,r.to,r.serviceDate]:null));
  const one=j=>j?[signature(j)||'',ms(j.departure),ms(j.arrival),j.computing?1:0,j.feasible?1:0,j.scheduled?1:0,(j.reasons||[]).length,(j.missing||[]).length,j.price&&j.price.status,(j.sources||[]).length,j.walkMeters,schedules(j),j.legs?.map(l=>directionForLeg(l,v.task)).join('|'),walkStatusLabel(j,missingWalkLabels(j,v.task))].join(','):'';
- return [v.extraSearching?1:0,v.cpCachedPreview?1:0,v.cpPartialPreview?1:0,v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,
+ return [v.extraSearching?1:0,v.cpCachedPreview?1:0,v.cpPartialPreview?1:0,v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,(v.hiddenPool||[]).map(one).join(';'),
   JSON.stringify(v.frequencyWindows||[]),
   (v.flexCandidates||[]).map(c=>JSON.stringify([c.network,c.tripId,c.pickupWindow,c.pickupRule])).join('|'),Object.entries(v.errors||{}).map(([k,e])=>k+e).join('|'),Object.entries(v.received||{}).join('|'),ordreInverse?'desc':'asc'].join('#');
 }
@@ -5402,10 +5406,10 @@ function render(host,v){
  // qu'un trajet normalement retenu.
  const relaxedLabel=['Hors critères habituels (marche ou marge) — à vérifier'];
  const beforeExtras=extraJourneysAtEdge(v,next,coreKeysBase,'before',boundaryBefore,moreState.before).map(({journey,relaxed})=>({journey,labels:relaxed?relaxedLabel:null}));
- if(beforeExtras.length<moreState.before)moreState.before=beforeExtras.length;
+ if(!v.extraSearching&&beforeExtras.length<moreState.before)moreState.before=beforeExtras.length;
  const afterExcludeKeys=[...coreKeysBase,...beforeExtras.map(it=>boardingKey(it.journey))];
  const afterExtras=extraJourneysAtEdge(v,next,afterExcludeKeys,'after',boundaryAfter,moreState.after).map(({journey,relaxed})=>({journey,labels:relaxed?relaxedLabel:null}));
- if(afterExtras.length<moreState.after)moreState.after=afterExtras.length;
+ if(!v.extraSearching&&afterExtras.length<moreState.after)moreState.after=afterExtras.length;
  const hasMoreBefore=coreTimeline.length>0&&extraJourneysAtEdge(v,next,coreKeysBase,'before',boundaryBefore,moreState.before+1).length>moreState.before;
  const hasMoreAfter=coreTimeline.length>0&&extraJourneysAtEdge(v,next,afterExcludeKeys,'after',boundaryAfter,moreState.after+1).length>moreState.after;
  const moreBtn=(dir,enabled)=>{
@@ -5413,7 +5417,8 @@ function render(host,v){
   const canSearch=!!v.searchExtra&&!v.cpCachedPreview&&!v.extraSearching;
   const btn=el(doc,'button','cp-hub-ordre cp-hub-more',v.extraSearching?'Recherche en cours…':enabled||canSearch?'Rechercher un autre trajet '+word:'Pas de trajet trouvé '+word);
   btn.type='button';
-  if(enabled)btn.onclick=()=>{
+  if(v.extraSearching)btn.disabled=true;
+  else if(enabled)btn.onclick=()=>{
    const before=dir==='before',index=moreState[dir];
    const extra=extraJourneysAtEdge(v,next,before?coreKeysBase:afterExcludeKeys,dir,before?boundaryBefore:boundaryAfter,index+1)[index];
    moreState[dir]++;host.__cpFp=null;render(host,v);
