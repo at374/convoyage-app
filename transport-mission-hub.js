@@ -1986,8 +1986,8 @@ function makeProviders(r,opts={}){
      // 5000 m déjà utilisé par OpenTripPlanner (ligne ~1270), qui lui trouvait bien ce trajet.
      const radiusMeters=Math.max(5000,Number.isFinite(task.walkMaxMeters)&&task.walkMaxMeters>0?task.walkMaxMeters*1.5:5000);
      // Calcul hors du fil de l'écran (Web Worker) ; en cas d'échec du worker, ancien calcul sur le fil principal (même résultat).
-     let rows=null,_viaWorker=false,_feedInfo=null,localFeed=null,workerCandidates=null;
-     if(canWorker()){_viaWorker=true;try{({rows,candidates:workerCandidates}=await workerRows(id+'|'+date,urls,date,pt(task.from),pt(task.to),{clock,arriveBy:!!w.arriveBy,directMeters:meters(pt(task.from),pt(task.to)),radius:radiusMeters,includeFlex:typeof opts.onFlexCandidates==='function'||!!opts.flexBookings}));}catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}}
+     let rows=null,_viaWorker=false,_feedInfo=null,localFeed=null,workerCandidates=null,workerFrequencyWindows=null;
+     if(canWorker()){_viaWorker=true;try{({rows,candidates:workerCandidates,frequencyWindows:workerFrequencyWindows}=await workerRows(id+'|'+date,urls,date,pt(task.from),pt(task.to),{clock,arriveBy:!!w.arriveBy,directMeters:meters(pt(task.from),pt(task.to)),radius:radiusMeters,includeFlex:typeof opts.onFlexCandidates==='function'||!!opts.flexBookings}));}catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}}
      if(rows===null){
       _viaWorker=false;
       let promise=cache.get(id+'|'+date);
@@ -2021,6 +2021,18 @@ function makeProviders(r,opts={}){
      // GTFS-Flex metadata: course and booking windows are discovered automatically
      // from the same regional feed, never converted into invented fixed departures.
      // Only a separately supplied, operator-confirmed pickup AND arrival may yield a journey.
+     // Non-exact frequency information is informational, never a confirmed journey.
+     if(typeof opts.onFrequencyWindows==='function'&&!signal?.aborted){
+      try{
+       const windows=workerFrequencyWindows??(localFeed&&r.CPGTFSIndex.nearbyFrequencyWindows?.(localFeed.files,localFeed.index,date,pt(task.from),pt(task.to),radiusMeters))??[];
+       const seconds=t=>{const a=String(t||'').split(':').map(Number);return a.length===3&&a.every(Number.isFinite)?a[0]*3600+a[1]*60+a[2]:NaN;};
+       const cutoff=seconds(clock),direct=meters(pt(task.from),pt(task.to));
+       const relevant=windows.filter(x=>x.frequencyBased===true&&x.serviceConfirmed===false)
+        .filter(x=>w.arriveBy?seconds(x.windowStart)+x.estimatedRideSeconds<=cutoff:seconds(x.windowEndExclusive)>cutoff)
+        .filter(x=>!(direct>0)||x.accessDistanceMeters+x.egressDistanceMeters<direct).slice(0,100);
+       if(relevant.length)opts.onFrequencyWindows({task,network:name,windows:relevant});
+      }catch(_){/* Frequency metadata must not interrupt scheduled routing. */}
+     }
      const flexRows=[];
      if(r.CPGTFSFlexCourses?.nearby && (workerCandidates || localFeed)){
       try{
