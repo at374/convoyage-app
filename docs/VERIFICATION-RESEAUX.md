@@ -2,7 +2,7 @@
 
 Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1214 / 1269 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
+**1232 / 1287 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -58,7 +58,9 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | skibus-courchevel (semaine) | skibus-courchevel.zip | 454 | OK | 2026-12-03 07:10:00 retrouvée (2 départs proposés) |
 | skibus-courchevel (samedi) | skibus-courchevel.zip | 454 | OK | 2026-12-05 08:15:00 retrouvée (25 départs proposés) |
 | skibus-courchevel (dimanche) | skibus-courchevel.zip | 454 | OK | 2026-12-06 08:15:00 retrouvée (25 départs proposés) |
-| navettes-tignes (semaine) | navettes-tignes.zip | 194 | OK | 2026-12-03 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (semaine) | navettes-tignes.zip | 296 | OK | 2026-12-03 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (samedi) | navettes-tignes.zip | 296 | OK | 2026-12-05 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (dimanche) | navettes-tignes.zip | 296 | OK | 2026-12-06 08:30:00 retrouvée (8 départs proposés) |
 | tignes_2100_hiver | tignes-2100-hiver.zip | 57 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | tignes_1800_hiver | tignes-1800-hiver.zip | 175 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | tignes_1550_hiver | tignes-1550-hiver.zip | 27 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
@@ -443,11 +445,27 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | lio_occitanie_nord (semaine) | lio-occitanie-nord.zip | 423 | OK | 2026-12-03 11:45:00 retrouvée (2 départs proposés) |
 | lio_occitanie_nord (samedi) | lio-occitanie-nord.zip | 423 | OK | 2026-12-05 09:00:00 retrouvée (1 départs proposés) |
 | lio_occitanie_nord (dimanche) | lio-occitanie-nord.zip | 423 | OK | 2026-12-06 07:00:00 retrouvée (2 départs proposés) |
-| mobigo_bfc_jura (semaine) | mobigo-bfc-jura.zip | 208 | OK | 2026-12-03 17:20:00 retrouvée (5 départs proposés) |
-| mobigo_bfc_jura (samedi) | mobigo-bfc-jura.zip | 208 | OK | 2026-12-05 19:10:00 retrouvée (3 départs proposés) |
-| mobigo_bfc_jura (dimanche) | mobigo-bfc-jura.zip | 208 | OK | 2026-12-06 16:45:00 retrouvée (2 départs proposés) |
-| mobigo_bfc_saone_et_loire (semaine) | mobigo-bfc-saone-et-loire.zip | 500 | OK | 2026-12-03 07:05:00 retrouvée (5 départs proposés) |
-| mobigo_bfc_saone_et_loire (samedi) | mobigo-bfc-saone-et-loire.zip | 500 | OK | 2026-12-05 07:05:00 retrouvée (3 départs proposés) |
+| mobigo_bfc_yonne (semaine) | mobigo-bfc-yonne.zip | 99 | OK | 2026-12-03 07:36:00 retrouvée (1 départs proposés) |
+| mobigo_bfc_yonne (samedi) | mobigo-bfc-yonne.zip | 99 | OK | 2026-12-05 11:00:00 retrouvée (2 départs proposés) |
+| mobigo_bfc_yonne (dimanche) | mobigo-bfc-yonne.zip | 99 | OK | 2026-12-06 17:30:00 retrouvée (1 départs proposés) |
+| mobigo_bfc_nievre (semaine) | mobigo-bfc-nievre.zip | 240 | OK | 2026-12-03 15:57:00 retrouvée (2 départs proposés) |
+| mobigo_bfc_nievre (samedi) | mobigo-bfc-nievre.zip | 240 | OK | 2026-12-05 09:38:00 retrouvée (2 départs proposés) |
+| mobigo_bfc_nievre (dimanche) | mobigo-bfc-nievre.zip | 240 | OK | 2026-12-06 08:57:00 retrouvée (2 départs proposés) |
+| mobigo_bfc_haute_saone (semaine) | mobigo-bfc-haute-saone.zip | 259 | OK | 2026-12-03 06:36:00 retrouvée (1 départs proposés) |
+| mobigo_bfc_haute_saone (samedi) | mobigo-bfc-haute-saone.zip | 259 | OK | 2026-12-05 16:45:00 retrouvée (4 départs proposés) |
+| mobigo_bfc_haute_saone (dimanche) | mobigo-bfc-haute-saone.zip | 259 | OK | 2026-12-06 19:55:00 retrouvée (2 départs proposés) |
+| mobigo_bfc_cote_d_or (semaine) | mobigo-bfc-cote-d-or.zip | 730 | OK | 2026-12-03 16:00:00 retrouvée (1 départs proposés) |
+| mobigo_bfc_cote_d_or (samedi) | mobigo-bfc-cote-d-or.zip | 730 | OK | 2026-12-05 18:10:00 retrouvée (4 départs proposés) |
+| mobigo_bfc_cote_d_or (dimanche) | mobigo-bfc-cote-d-or.zip | 730 | OK | 2026-12-06 17:40:00 retrouvée (1 départs proposés) |
+| mobigo_bfc_doubs (semaine) | mobigo-bfc-doubs.zip | 205 | OK | 2026-12-03 07:10:00 retrouvée (17 départs proposés) |
+| mobigo_bfc_doubs (samedi) | mobigo-bfc-doubs.zip | 205 | OK | 2026-12-05 17:05:00 retrouvée (8 départs proposés) |
+| mobigo_bfc_doubs (dimanche) | mobigo-bfc-doubs.zip | 205 | OK | 2026-12-06 10:50:00 retrouvée (6 départs proposés) |
+| mobigo_bfc_jura (semaine) | mobigo-bfc-jura.zip | 180 | OK | 2026-12-03 17:20:00 retrouvée (5 départs proposés) |
+| mobigo_bfc_jura (samedi) | mobigo-bfc-jura.zip | 180 | OK | 2026-12-05 19:10:00 retrouvée (3 départs proposés) |
+| mobigo_bfc_jura (dimanche) | mobigo-bfc-jura.zip | 180 | OK | 2026-12-06 19:10:00 retrouvée (3 départs proposés) |
+| mobigo_bfc_saone_et_loire (semaine) | mobigo-bfc-saone-et-loire.zip | 254 | OK | 2026-12-03 19:21:00 retrouvée (16 départs proposés) |
+| mobigo_bfc_saone_et_loire (samedi) | mobigo-bfc-saone-et-loire.zip | 254 | OK | 2026-12-05 16:45:00 retrouvée (8 départs proposés) |
+| mobigo_bfc_saone_et_loire (dimanche) | mobigo-bfc-saone-et-loire.zip | 254 | OK | 2026-12-06 17:30:00 retrouvée (4 départs proposés) |
 | zou_express_nord (semaine) | zou-express-nord.zip | 820 | OK | 2026-12-03 07:05:46 retrouvée (4 départs proposés) |
 | zou_express_nord (samedi) | zou-express-nord.zip | 820 | OK | 2026-12-05 09:59:38 retrouvée (3 départs proposés) |
 | zou_express_nord (dimanche) | zou-express-nord.zip | 820 | OK | 2026-12-06 09:59:38 retrouvée (3 départs proposés) |
@@ -591,9 +609,9 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | citea (semaine) | citea-valence.zip | 30101 | OK | 2026-12-03 14:05:00 retrouvée (12 départs proposés) |
 | citea (samedi) | citea-valence.zip | 30101 | OK | 2026-12-05 08:22:00 retrouvée (24 départs proposés) |
 | citea (dimanche) | citea-valence.zip | 30101 | OK | 2026-12-06 14:53:00 retrouvée (14 départs proposés) |
-| stas (semaine) | stas-saint-etienne.zip | 19221 | OK | 2026-12-03 06:10:00 retrouvée (36 départs proposés) |
-| stas (samedi) | stas-saint-etienne.zip | 19221 | OK | 2026-12-05 06:50:00 retrouvée (15 départs proposés) |
-| stas (dimanche) | stas-saint-etienne.zip | 19221 | OK | 2026-12-06 08:50:00 retrouvée (12 départs proposés) |
+| stas (semaine) | stas-saint-etienne.zip | 43702 | OK | 2026-12-03 18:43:00 retrouvée (336 départs proposés) |
+| stas (samedi) | stas-saint-etienne.zip | 43702 | OK | 2026-12-05 06:00:00 retrouvée (132 départs proposés) |
+| stas (dimanche) | stas-saint-etienne.zip | 43702 | OK | 2026-12-06 07:31:00 retrouvée (70 départs proposés) |
 | t2c (semaine) | t2c-clermont.zip | 11371 | OK | 2026-12-03 12:20:00 retrouvée (88 départs proposés) |
 | t2c (samedi) | t2c-clermont.zip | 11371 | OK | 2026-12-05 15:25:00 retrouvée (162 départs proposés) |
 | t2c (dimanche) | t2c-clermont.zip | 11371 | OK | 2026-12-06 16:16:00 retrouvée (104 départs proposés) |
