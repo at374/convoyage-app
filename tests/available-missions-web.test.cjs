@@ -2,9 +2,38 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const app = fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8');
-test('Available list requires available status', () => {
-  assert.match(app, /const estDisponible = m => m\?\.status === 'disponible' && estSuiviDisponible\(m\)/);
+test('Available list retains pending Hiflow quotes only', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('  const PLAQUE_VILLE =');
+  const end = app.indexOf('  const deliveryCarSource =',start);
+  assert.ok(start >= 0 && end > start);
+  const etat = {missions: []};
+  const {estDisponible, listeDevis} = vm.runInNewContext(app.slice(start,end)+'\n({estDisponible,listeDevis})',{etat,deLEdition:l=>l});
+  const base = {platform:'Hiflow',kind:'disponible',status:'plus_vue',external_id:'123',delivery_end:'2099-12-01T12:00:00Z',fees:{devis_numero:'42'}};
+  const accepted = {...base,external_id:'456',kind:'acceptee',status:'acceptee'};
+  etat.missions = [base,accepted];
+  assert.equal(estDisponible(base),true);
+  assert.equal(estDisponible({...base,fees:{}}),false);
+  assert.equal(estDisponible({...base,platform:'DriiveMe'}),false);
+  assert.equal(estDisponible({...base,fees:{...base.fees,devis_refuse:1}}),false);
+  assert.equal(estDisponible({...base,fees:{...base.fees,devis_accepte:1}}),false);
+  assert.equal(estDisponible({...base,external_id:'456'}),false);
+  assert.equal(estDisponible({...base,delivery_end:'2000-01-01T00:00:00Z'}),false);
+  assert.equal(estDisponible({...base,status:'disponible',fees:{}}),true);
+  assert.equal(listeDevis('devis').length,1);
+  assert.equal(listeDevis('acceptees').length,1);
   assert.match(app, /etat\.missions\.filter\(estDisponible\)/);
+});
+test('Background refresh preserves special filter labels and counts', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('const label = p ===');
+  const end = app.indexOf('if (bouton.textContent !== label)',start);
+  assert.ok(start >= 0 && end > start);
+  const code = app.slice(start,end)+'\nlabel';
+  const context = {PLATS:{Hiflow:'Hiflow'},dispo:[{platform:'Hiflow'}],listeDevis:p=>p==='devis'?[1,2]:[1]};
+  for(const [p,expected] of [['acceptees','✅ Acceptées 1'],['devis','📝 Devis envoyés 2'],['toutes','Toutes 1'],['Hiflow','Hiflow 1']]){
+    assert.equal(vm.runInNewContext(code,{...context,p}),expected);
+  }
 });
 test('Return proposals exclude withdrawn missions', () => {
   assert.match(app, /RT\.retours\(missionForPlanning\(m\), etat\.missions\.filter\(estDisponible\)/);
