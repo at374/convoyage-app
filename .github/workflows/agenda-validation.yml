@@ -40,3 +40,8 @@ jobs:
         run: |
           node --check server/hiflow-sync-deploy/hiflow-sync.cjs
           node --test tests/hiflow-devis-sync.test.cjs tests/hiflow-devis-refuse.test.cjs
+
+      - name: Run DriiveMe availability regression tests
+        run: |
+          node --check server/driiveme-sync-deploy/driiveme-sync.cjs
+          node --test tests/driiveme-fiche-disponibilite.test.cjs tests/driiveme-rotation-purge.test.cjs tests/driiveme-backoff-cloudflare.test.cjs
