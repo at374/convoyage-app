@@ -207,22 +207,30 @@
   // Conserver exclusivement les exigences explicites de plaque W, sans données personnelles.
   function competencesW(...sources) {
     const out=[];
+    let observed=false, uncertain=false;
     for(const src of sources){
       if(!isObj(src))continue;
-      for(const field of ['competences','required_competences','requiredCompetences','requirements','vehicle_requirements','vehicleRequirements']){
-        const raw=src[field],list=Array.isArray(raw)?raw:typeof raw==='string'?[raw]:[];
+      // Hiflow : uniquement les rubriques explicites de compétences.
+      for(const field of ['competences','required_competences','requiredCompetences','competencies','required_competencies','requiredCompetencies']){
+        const raw=src[field];
+        if(!Array.isArray(raw)&&!(typeof raw==='string'&&raw.trim()))continue;
+        observed=true;
+        const list=Array.isArray(raw)?raw:[raw];
         for(const item of list){
           const label=typeof item==='string'?item:isObj(item)?item.label||item.name||item.title:'';
-          const t=clean(label||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2010-\u2015\u2212]/g,'-').toLowerCase();
+          if(typeof label!=='string'||!label.trim()){uncertain=true;continue;}
+          const t=clean(label).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2010-\u2015\u2212]/g,'-').toLowerCase();
           if(!/\b(?:plaques?\s+(?:w\b|garage\b|professionnelles?\b)|w[ -]?garage\b)/.test(t))continue;
-          if(/\b(?:non\s+(?:obligatoire|requise?|exigee?|necessaire)|pas\s+(?:requise?|obligatoire|exigee?)|facultative)\b/.test(t)||isObj(item)&&(item.required===false||item.mandatory===false))out.push('Plaque W non obligatoire');
+          if(/\b(?:non\s+(?:obligatoire|requise?|exigee?|necessaire)|pas\s+(?:requise?|obligatoire|exigee?)|facultative|sans\s+plaque\s+w|pas\s+de\s+plaque\s+w)\b/.test(t)||isObj(item)&&(item.required===false||item.mandatory===false))out.push('Plaque W non obligatoire');
           else out.push('Plaque W garage obligatoire');
         }
       }
-      if(src.plaque_w_required===false||src.plaqueWRequired===false)out.push('Plaque W non obligatoire');
-      else if(src.plaque_w_required===true||src.plaqueWRequired===true)out.push('Plaque W garage obligatoire');
     }
-    return out.includes('Plaque W non obligatoire')?['Plaque W non obligatoire']:[...new Set(out)];
+    if(out.includes('Plaque W non obligatoire'))return ['Plaque W non obligatoire'];
+    if(out.length)return [...new Set(out)];
+    // Liste explicite lisible sans W : retrait de l'ancienne exigence.
+    // Rubrique absente ou illisible : ne pas effacer l'information connue.
+    return observed&&!uncertain?['Plaque W non obligatoire']:[];
   }
   function trajetsHiflow(json) {
     const l = json && isObj(json.response) && Array.isArray(json.response.journeys) ? json.response.journeys : null;
