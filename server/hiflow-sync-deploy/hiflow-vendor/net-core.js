@@ -303,7 +303,8 @@
       const montants = { carburant: montant(p.gas_fee), peage: montant(p.toll_fee), taxi: montant(p.taxi_fee), transport: montant(p.extra_transport_fee), hebergement: montant(p.accommodation_fee), exceptionnels: montant(p.exceptional_fee) };
       // Normalize only the business fields already permitted by the journey parser.
       const mission = trajetsHiflow({response:{journeys:[{...j, stations:j.stations || j.station, dates:j.dates || j.date}]}})?.[0];
-      return { ...(mission?.from && mission?.to && mission?.dates?.pickup_start && mission?.dates?.delivery_end ? {mission} : {}), id_quotation: id, id_journey: idj, statut: clean(q.status || '').toLowerCase().slice(0, 30), prestation: montant(p.conveyor_remuneration),
+      const competences = competencesW(q, q.vehicle, j, j.vehicle);
+      return { ...(mission?.from && mission?.to && mission?.dates?.pickup_start && mission?.dates?.delivery_end ? {mission} : {}), competences, id_quotation: id, id_journey: idj, statut: clean(q.status || '').toLowerCase().slice(0, 30), prestation: montant(p.conveyor_remuneration),
         frais: Object.fromEntries(Object.entries(montants).filter(([, v]) => v != null)), total: montant(p.total_conveyor_fee),
         remise_a_niveau: clean(p.gas_level_instruction || '').slice(0, 30), maj: dateSouple(dt.updated) || dateSouple(dt.created) };
     }).filter(Boolean);
