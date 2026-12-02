@@ -104,3 +104,31 @@ test('detailed mission sheet prioritizes accepted quotation over sent quotation'
   const sheet = src.slice(src.indexOf('function detail(m, depuis)'));
   assert.match(sheet, /devisAccepte\(m\) \? '[^\n]*Devis accepté[^\n]* : dv && !dv\.accepte/);
 });
+
+test('robot: preserves previously known quotation metadata only for the same user and unobserved journey', async () => {
+  const src=fs.readFileSync(require.resolve('../server/hiflow-sync-deploy/hiflow-sync.cjs'),'utf8');
+  const start=src.indexOf('  // Preserve previously confirmed quotation metadata');
+  const end=src.indexOf('  await supabaseUpsert(SUPABASE_URL',start);
+  assert.ok(start>=0&&end>start);
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const run=new AsyncFunction('rows','devisBucket','USER_ID','SUPABASE_URL','SERVICE_KEY','fetch',src.slice(start,end));
+  const rows=[
+    {kind:'disponible',external_id:'123456',fees:{peage:5}},
+    {kind:'disponible',external_id:'123457',fees:null},
+    {kind:'disponible',external_id:'123458',fees:{devis_numero:88}},
+    {kind:'acceptee',external_id:'123459',fees:null}
+  ];
+  let requests=0;
+  await run(rows,{99:{id_journey:'123457',statut:'rejected'}},'user-1','https://example.invalid','test',async url=>{
+    requests++;
+    const p=new URL(url).searchParams;
+    assert.equal(p.get('user_id'),'eq.user-1');
+    assert.equal(p.get('external_id'),'in.(123456)');
+    return {ok:true,json:async()=>[{external_id:'123456',fees:{devis_numero:77,devis_accepte:0,carburant:90}}]};
+  });
+  assert.equal(requests,1);
+  assert.deepEqual(rows[0].fees,{peage:5,devis_numero:77,devis_accepte:0});
+  assert.equal(rows[1].fees,null);
+  assert.equal(rows[2].fees.devis_numero,88);
+  assert.equal(rows[3].fees,null);
+});
