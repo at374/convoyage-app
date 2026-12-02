@@ -40,7 +40,7 @@
   function lieuMission(m, cote) {
     const pre = cote === 'origin' ? 'from' : 'to';
     const geo = root.CPGeo;
-    const nom = m[pre + '_city'] || m[cote]?.city;
+    const nom = String(m[pre + '_city'] || m[cote]?.city || '').replace(/\s*\(\s*(?:\d{2,5}|2[AB]|(?:FR)?[A-Z]{2}|FR\d{2,3})\s*\)\s*$/i, '').trim();
     if (!geo?.departementMission) return lieu(nom, m[pre + '_department']);
     const pays = geo.paysMission?.(m, cote);
     if (pays && pays !== 'FR') return (nom || '?') + ' (' + pays + ')';
