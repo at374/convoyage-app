@@ -35,3 +35,8 @@ jobs:
           node tests/transport-geocode-missing.test.cjs
       - name: Run Plaque W competence regression tests
         run: node --test tests/plaque-w.test.cjs
+
+      - name: Run Hiflow quotation regression tests
+        run: |
+          node --check server/hiflow-sync-deploy/hiflow-sync.cjs
+          node --test tests/hiflow-devis-sync.test.cjs tests/hiflow-devis-refuse.test.cjs
