@@ -212,7 +212,7 @@ async function loadResource(resource,{fetcher=root.fetch,signal,timeoutMs=30000,
   }
   return {...extracted,files,index,indexServiceDates:dates,source:{datasetId:resolved.datasetId||null,resourceId:resolved.id||null,
    network:resolved.network||resource.network||null,url:resolved.url,updatedAt:resolved.updatedAt||null,loadedAt:new Date().toISOString()},
-   indexedStopTimes,skippedStopTimes:index.skippedStopTimes,rejectedStopTimes:index.counts.stopTimes-indexedStopTimes-index.skippedStopTimes,
+   indexedStopTimes,skippedStopTimes:index.skippedStopTimes,rejectedStopTimes:index.counts.stopTimes-indexedStopTimes-index.skippedStopTimes+(index.expandedFrequencyStopTimes||0),
    serviceConfirmed:false,faresVerified:false,accessVerified:false};
  })();
  try{return await Promise.race([job,deadline,cancellation]);}
