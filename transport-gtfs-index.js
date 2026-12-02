@@ -392,7 +392,24 @@ function buildIndex(files,{serviceIds=null}={}){
   timesByTrip.get(time.trip_id).push(time);
  }
  for(const list of timesByTrip.values())list.sort((a,b)=>Number(a.stop_sequence)-Number(b.stop_sequence));
- return {stopById,routeById,tripById,timesByTrip,skippedStopTimes,sourceTrips:tripById.size+inactiveTrips.size,
+ // Frequency templates are relative stop offsets, not published departures.
+ // Keep them separately until frequency-aware routing can handle them safely.
+ const frequencyTemplates=new Map();
+ for(const row of csvRows(files['frequencies.txt']||'')){
+  const trip=tripById.get(row.trip_id)||frequencyTemplates.get(row.trip_id)?.trip;
+  if(!trip)continue;
+  if(!frequencyTemplates.has(row.trip_id)){
+   const times=timesByTrip.get(row.trip_id)||[];
+   frequencyTemplates.set(row.trip_id,{trip,times,frequencies:[]});
+   tripById.delete(row.trip_id);
+   timesByTrip.delete(row.trip_id);
+   skippedStopTimes+=times.length;
+  }
+  const start=minutes(row.start_time),end=minutes(row.end_time),headway=Number(row.headway_secs);
+  if(start!==null&&end!==null&&end>start&&Number.isSafeInteger(headway)&&headway>0)
+   frequencyTemplates.get(row.trip_id).frequencies.push({...row,headwaySeconds:headway,exactTimes:row.exact_times==='1'});
+ }
+ return {stopById,routeById,tripById,timesByTrip,frequencyTemplates,skippedStopTimes,sourceTrips:tripById.size+inactiveTrips.size+frequencyTemplates.size,
    counts:{stops:stopById.size,routes:routeById.size,trips:tripById.size,stopTimes},
    serviceConfirmed:false};
 }
