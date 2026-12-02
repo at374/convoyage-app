@@ -48,3 +48,6 @@ jobs:
 
       - name: Run DriiveMe European geography regression tests
         run: node --test tests/driiveme-geo-europe.test.cjs
+
+      - name: Run inbound mission regression tests
+        run: node --test tests/mission-avant.test.cjs
