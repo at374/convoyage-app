@@ -4638,6 +4638,25 @@ function tadFor(task){
  const valAzun=/\b(?:arrens|marsous|aucun|bun|gaillagos|arcizans[- ]dessus|arras[- ]en[- ]lavedan)\b/i;
  const argeles=/\bargel[èe]s[- ]gazost\b/i;
  const day=parisDayParts(task?.latestArrival||task?.earliestDeparture)?.day;
+ const urbusLocal=(point,text)=>point
+  ?point.lat>=46.36&&point.lat<=46.41&&point.lon>=5.83&&point.lon<=5.90
+  :/\bsaint[- ]claude\b/i.test(text);
+ const urbusWeekday=day?new Date(day+'T12:00:00Z').getUTCDay():null;
+ if((!day||day>='2025-03-17')&&urbusLocal(pt(task?.from),a+' '+String(task?.fromCity||''))&&
+    urbusLocal(pt(task?.to),b+' '+String(task?.toCity||''))){
+  const urbusLines=[
+   ['T2','Henri Dunant ↔ Le Tomachon',[1,2,3,4,5,6],'Du lundi au samedi.'],
+   ['T3','Serger et Valèvre ↔ Place du 9 Avril',[2,4,5,6],'Mardi et vendredi après-midi, jeudi et samedi matin.']
+  ];
+  for(const [line,direction,days,calendar] of urbusLines){
+   if(urbusWeekday!==null&&!days.includes(urbusWeekday))continue;
+   base.push({name:'Urbus Saint-Claude · '+line+' · '+direction,
+    url:'https://www.urbus.fr/wp-content/uploads/2025/03/Depliant-'+line+'-10032025.pdf',
+    bookingUrl:'https://www.urbus.fr/urbus-a-la-demande/',phone:'03 84 45 66 77',
+    status:'À réserver — prise en charge non confirmée',
+    note:calendar+' Réserver avant midi pour le lendemain. Vérifier l’arrêt desservi et l’horaire avec Urbus.'});
+  }
+ }
  if((!day||day>='2026-09-01'&&day<='2026-12-31')&&
     ((valAzun.test(a)&&argeles.test(b))||(valAzun.test(b)&&argeles.test(a)))){
   base.push({"name":"PTi’Bus Val d’Azun · Arrens-Marsous ↔ Argelès-Gazost","url":"https://ccpvg.fr/app/uploads/1/2026/08/Flyer-TAD-Arrens-Argeles-Lourdes-sept-dec-2026.pdf","phone":"0 805 608 100","status":"À réserver — prise en charge non confirmée","note":"Fiche valable jusqu’au 31 décembre 2026. Service du lundi au vendredi hors jours fériés. Appeler de 8 h à 16 h au plus tard la veille, ou le vendredi pour le lundi. Tarif indiqué : 2 € le trajet. Correspondance liO 965 à Argelès-Gazost."});
