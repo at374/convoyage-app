@@ -2,7 +2,7 @@
 
 Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1230 / 1285 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
+**1229 / 1287 contrôles réussis (un par réseau et par type de jour : semaine, samedi, dimanche quand le réseau circule).**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -58,7 +58,12 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | skibus-courchevel (semaine) | skibus-courchevel.zip | 454 | OK | 2026-12-03 07:10:00 retrouvée (2 départs proposés) |
 | skibus-courchevel (samedi) | skibus-courchevel.zip | 454 | OK | 2026-12-05 08:15:00 retrouvée (25 départs proposés) |
 | skibus-courchevel (dimanche) | skibus-courchevel.zip | 454 | OK | 2026-12-06 08:15:00 retrouvée (25 départs proposés) |
-| navettes-tignes (semaine) | navettes-tignes.zip | 194 | OK | 2026-12-03 08:30:00 retrouvée (8 départs proposés) |
+| courchevel-cable (semaine) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-04 07:30:00 non retrouvée (0 départs proposés) |
+| courchevel-cable (samedi) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-05 07:30:00 non retrouvée (0 départs proposés) |
+| courchevel-cable (dimanche) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-06 07:30:00 non retrouvée (0 départs proposés) |
+| navettes-tignes (semaine) | navettes-tignes.zip | 296 | OK | 2026-12-03 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (samedi) | navettes-tignes.zip | 296 | OK | 2026-12-05 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (dimanche) | navettes-tignes.zip | 296 | OK | 2026-12-06 08:30:00 retrouvée (8 départs proposés) |
 | tignes_2100_hiver | tignes-2100-hiver.zip | 57 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | tignes_1800_hiver | tignes-1800-hiver.zip | 175 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | tignes_1550_hiver | tignes-1550-hiver.zip | 27 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
@@ -635,9 +640,9 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | idfm_paris (semaine) | idfm-paris.zip | 47602 | OK | 2026-12-03 06:00:00 retrouvée (318 départs proposés) |
 | idfm_paris (samedi) | idfm-paris.zip | 47602 | OK | 2026-12-05 06:00:00 retrouvée (10 départs proposés) |
 | idfm_paris (dimanche) | idfm-paris.zip | 47602 | OK | 2026-12-06 06:00:00 retrouvée (10 départs proposés) |
-| transilien_idf (semaine) | transilien-idf.zip | 27709 | OK | 2026-12-03 15:04:40 retrouvée (111 départs proposés) |
-| transilien_idf (samedi) | transilien-idf.zip | 27709 | OK | 2026-12-05 18:28:20 retrouvée (32 départs proposés) |
-| transilien_idf (dimanche) | transilien-idf.zip | 27709 | OK | 2026-12-06 18:28:20 retrouvée (32 départs proposés) |
+| transilien_idf (semaine) | transilien-idf.zip | 31589 | OK | 2026-12-03 09:47:00 retrouvée (20 départs proposés) |
+| transilien_idf (samedi) | transilien-idf.zip | 31589 | OK | 2026-12-05 09:56:20 retrouvée (60 départs proposés) |
+| transilien_idf (dimanche) | transilien-idf.zip | 31589 | OK | 2026-12-06 09:56:20 retrouvée (56 départs proposés) |
 | cherpa_issoire (semaine) | cherpa-issoire.zip | 66 | OK | 2026-12-03 07:07:00 retrouvée (44 départs proposés) |
 | cotebus_beaune (semaine) | cotebus-beaune.zip | 365 | OK | 2026-12-03 07:29:00 retrouvée (15 départs proposés) |
 | cotebus_beaune (samedi) | cotebus-beaune.zip | 365 | OK | 2026-12-05 08:24:00 retrouvée (2 départs proposés) |
@@ -668,9 +673,6 @@ Généré le 2026-12-02 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | tadao-lens (semaine) | tadao-lens.zip | 7363 | OK | 2026-12-03 16:40:00 retrouvée (8 départs proposés) |
 | tadao-lens (samedi) | tadao-lens.zip | 7363 | OK | 2026-12-05 08:00:00 retrouvée (2 départs proposés) |
 | tadao-lens (dimanche) | tadao-lens.zip | 7363 | OK | 2026-12-06 15:14:00 retrouvée (14 départs proposés) |
-| trace-colmar (semaine) | trace-colmar.zip | 1762 | OK | 2026-12-03 07:00:00 retrouvée (28 départs proposés) |
-| trace-colmar (samedi) | trace-colmar.zip | 1762 | OK | 2026-12-05 10:55:00 retrouvée (81 départs proposés) |
-| trace-colmar (dimanche) | trace-colmar.zip | 1762 | OK | 2026-12-06 09:12:00 retrouvée (33 départs proposés) |
 | papillon-cosne | papillon-cosne.zip | 18 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
 | zou-proximite-paca (semaine) | zou-proximite-paca.zip | 3160 | OK | 2026-12-03 08:50:00 retrouvée (8 départs proposés) |
 | zou-proximite-paca (samedi) | zou-proximite-paca.zip | 3160 | OK | 2026-12-05 08:50:00 retrouvée (8 départs proposés) |
