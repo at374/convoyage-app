@@ -1,0 +1,13 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {latestPickup} = require('../transport-delivery-deadline.js');
+const winter = {day:'2026-12-03', roadSeconds:12600};
+test('3h30 toll-free permits pickup at 11:30 Paris in winter',()=>assert.equal(latestPickup(winter),'2026-12-03T10:30:00.000Z'));
+test('summer local time',()=>assert.equal(latestPickup({...winter,day:'2026-07-03'}),'2026-07-03T09:30:00.000Z'));
+test('earlier platform delivery deadline',()=>assert.equal(latestPickup({...winter,deliveryEnd:'2026-12-03T14:00:00+01:00'}),'2026-12-03T09:30:00.000Z'));
+test('pickup window remains binding',()=>assert.equal(latestPickup({...winter,pickupEnd:'2026-12-03T10:00:00+01:00'}),'2026-12-03T09:00:00.000Z'));
+test('preparation and conservative minute rounding',()=>assert.equal(latestPickup({...winter,roadSeconds:12601,preparationMinutes:10}),'2026-12-03T10:19:00.000Z'));
+test('fixed appointment preserved if feasible',()=>assert.equal(latestPickup({...winter,fixedPickup:'2026-12-03T09:00:00+01:00'}),'2026-12-03T08:00:00.000Z'));
+test('fixed appointment incompatible with deadline',()=>assert.equal(latestPickup({...winter,fixedPickup:'2026-12-03T12:00:00+01:00'}),null));
+test('no estimated road duration means no calculated deadline',()=>assert.equal(latestPickup({...winter,roadSeconds:null}),null));
