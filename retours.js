@@ -73,13 +73,40 @@
     res.compatibles.sort(tri); res.dateInconnue.sort(tri);
     return res;
   }
+  // Recherche inverse : mission livrée le même jour à moins de 50 km du départ cible.
+  function avants(source, disponibles, reglages, options = {}) {
+    const r={...DEFAUTS,...(reglages||{})}, marge=(n(r.marge_minutes)??60)*60000;
+    const cible=G.coordonnees(source,'origin'), limite=Date.parse(source.pickup_end||source.pickup_start||'');
+    const debutCible=debut(source), maintenant=options.maintenant??Date.now();
+    const res=[];
+    if(!cible||cible.precision==='departement'||!Number.isFinite(limite)||limite<maintenant)return res;
+    const agenda=occupe(options.acceptees,source);
+    for(const c of disponibles||[]){
+      if(cle(c)===cle(source)||c.kind==='acceptee'||(c.status&&c.status!=='disponible'))continue;
+      const o=G.coordonnees(c,'origin'), d=G.coordonnees(c,'destination');
+      if(!o||!d||o.precision==='departement'||d.precision==='departement')continue;
+      const km=G.routeKm(d,cible);if(!Number.isFinite(km)||km>=50)continue;
+      const a=debut(c), f=fin(c);
+      if(a==null||a<maintenant||!f||f.t<a||jourParis(a)!==jourParis(limite)||jourParis(f.t)!==jourParis(limite))continue;
+      const conduite=C.dureeEstimee(c).heures;
+      if(!Number.isFinite(conduite)||conduite<=0)continue;
+      const finReelle=Math.max(f.t,a+conduite*H);
+      const liaison=C.liaisonMoinsChere(km,r,(limite-finReelle-marge)/H);
+      if(!liaison)continue;
+      const arrivee=finReelle+liaison.heures*H+marge;
+      if(arrivee>limite||jourParis(arrivee)!==jourParis(limite))continue;
+      if(agenda.some(x=>a<x.b&&Math.max(arrivee,debutCible??arrivee)>x.a))continue;
+      res.push({mission:c,liaison,arrivee,finMission:finReelle,estimations:['transport de jonction non confirmé','durée de convoyage à vérifier'],statut:'estime'});
+    }
+    return res.sort((a,b)=>a.liaison.cout-b.liaison.cout||b.arrivee-a.arrivee);
+  }
   // Nombre de retours compatibles pour chaque mission acceptée (affichage Agenda).
   function resumeAgenda(missions, reglages) {
     const acceptees = (missions || []).filter(m => m.kind === 'acceptee' && m.status !== 'annulee' && m.status !== 'terminee'), dispo = (missions || []).filter(m => m.kind === 'disponible');
     const out = {}; for (const m of acceptees) out[cle(m)] = retours(m, dispo, reglages, { acceptees }).compatibles.length;
     return out;
   }
-  const api = { retours, resumeAgenda, fin, debut, domicile, DEFAUTS, cle };
+  const api = { avants, retours, resumeAgenda, fin, debut, domicile, DEFAUTS, cle };
   root.CPRetours = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
