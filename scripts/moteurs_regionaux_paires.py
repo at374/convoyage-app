@@ -3,6 +3,11 @@ hub=open('transport-mission-hub.js',encoding='utf8').read()
 # Identifiants avec tirets et guillemets doubles compris : sans cela, les réseaux récents n'étaient jamais vérifiés (30/11/2026).
 nets=re.findall(r"""\[\s*['"]([\w-]+)['"],\s*(?:'[^']*'|"[^"]*"),\s*['"]([\w-]+\.zip)['"],\s*\[([-0-9.,\s]+)\]\]""",hub)
 start=datetime.date.today()+datetime.timedelta(1);out=[]
+selected=set(sys.argv[2:])
+if selected:
+    nets=[n for n in nets if n[0] in selected]
+    missing=selected-{n[0] for n in nets}
+    if missing: raise SystemExit('Unknown regional networks: '+', '.join(sorted(missing)))
 for id_,file,b in nets:
     b=[float(x) for x in b.split(',')];p='data/gtfs/'+file
     if not os.path.exists(p): out.append({'id':id_,'file':file,'error':'fichier absent'});continue
