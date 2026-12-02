@@ -374,10 +374,13 @@
     const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
     const codes = new Set('FR AL AD AT BE BA BG BY CH CY CZ DE DK EE ES FI GB GR HR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SK SM TR UA VA XK'.split(' '));
     const noms = {france:'FR', allemagne:'DE', germany:'DE', deutschland:'DE', italie:'IT', italy:'IT', italia:'IT', suisse:'CH', switzerland:'CH', schweiz:'CH', svizzera:'CH', belgique:'BE', belgium:'BE', espagne:'ES', spain:'ES', luxembourg:'LU', portugal:'PT', autriche:'AT', austria:'AT', 'pays bas':'NL', netherlands:'NL', 'royaume uni':'GB', 'united kingdom':'GB', monaco:'MC', andorre:'AD'};
+    const legacyDriiveMe = String(m.platform || m.plateforme || '').toLowerCase() === 'driiveme' && !p.country_code && !m[pre + '_country_code'];
     for (const raw of [p.country_code, p.country, m[pre + '_country_code'], m[pre + '_country']]) {
       const t = String(raw || '').trim();
-      if (codes.has(t.toUpperCase())) return t.toUpperCase();
-      if (noms[norm(t)]) return noms[norm(t)];
+      const code = codes.has(t.toUpperCase()) ? t.toUpperCase() : noms[norm(t)];
+      // Les anciens lecteurs DriiveMe forçaient France, même pour les adresses étrangères.
+      if (code === 'FR' && legacyDriiveMe) continue;
+      if (code) return code;
     }
     for (const raw of [m[cote + '_address'], p.address, m[pre + '_address']]) {
       const t = norm(raw || '');
