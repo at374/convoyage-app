@@ -1936,6 +1936,20 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       ${ecartes ? `<p class="doux">Écartées : ${esc(ecartes)}.</p>` : ''}
       <p class="doux">Rien n’est réservé : ouvre la mission sur sa plateforme pour la prendre.</p></div>`;
   }
+  // Missions rémunérées avant la mission sélectionnée : ne jamais présenter une estimation comme un transport confirmé.
+  function blocAvants(m) {
+    const candidates=RT.avants(missionForPlanning(m),etat.missions.filter(estDisponible),etat.reglages,{acceptees:planningMissions().filter(x=>x.kind==='acceptee')});
+    detail.avants=candidates.slice(0,6);
+    const ligne=(l,v)=>'<div class="rd"><span>'+esc(l)+'</span><b>'+esc(v)+'</b></div>';
+    return '<div class="carte" id="missionsAvant"><h2>Mission avant possible</h2><p class="doux">Livraison le même jour à moins de 50 km du départ de la mission sélectionnée, jonction et marge comprises. Toutes plateformes activées. Présélection estimative : horaires et prix des transports à confirmer.</p>'+
+      (detail.avants.length?detail.avants.map((x,i)=>{
+        const c=x.mission,l=x.liaison;
+        return '<div class="retourBloc"><button type="button" class="retour'+clsPlat(c.platform)+'" data-avant="'+i+'">'+plaqueW(c)+
+          '<div class="haut"><span class="etiq">'+esc(PLATS[c.platform]||c.platform)+'</span><div class="prix">'+(c.fee!=null?esc(euros(c.fee)):'?')+'</div></div><div class="trajet">'+trajetHtml(c)+'</div><div class="verifLigne"><span class="verif">'+esc(verifPast(c))+'</span></div>'+
+          bkDates(c,arriveeTxt(c))+bk('bkTr','TRANSPORT DE JONCTION — ESTIMATION',ligne('De → À',(c.to_city||'arrivée')+' → '+(m.from_city||'départ'))+ligne('Moyen',l.mode||'transport')+ligne('Distance','≈ '+l.km+' km')+ligne('Durée',duree(l.heures))+ligne('Coût estimé',euros(l.cout))+ligne('Livraison précédente estimée',fmtDate(new Date(x.finMission).toISOString()))+ligne('Prêt après marge (estimé)',fmtDate(new Date(x.arrivee).toISOString())))+
+          bk('bkTr','TRANSPORT NON CONFIRMÉ','Horaires réels, adresse exacte et durée du convoyage à vérifier.')+'</button>'+liensTransports(c.to_city,c.to_department,m.from_city,m.from_department,'')+'</div>';
+      }).join(''):'<p>Aucune mission avant compatible trouvée avec les horaires renseignés.</p>')+'</div>';
+  }
   function blocHistorique(m) {
     const A = window.CPAgenda.analyser(etat.missions, etat.reglages), x = A.parCle[RT.cle(m)] || { conflits: [], etat: '' };
     // V138 : journal lisible — mêmes changements répétés regroupés, 5 plus récents visibles, le reste dans « Voir les N autres ».
@@ -1998,13 +2012,15 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       ${mailBloc(m)}
       ${blocRenta(m, r, frais, dv, depuis)}
       ${m.kind === 'acceptee' ? blocHistorique(m) : ''}
-      ${m.status === 'annulee' || m.status === 'terminee' || (m.kind === 'acceptee' && missionPassee(m)) ? '' : blocRetours(m)}
+      ${m.status === 'annulee' || m.status === 'terminee' || (m.kind === 'acceptee' && missionPassee(m)) ? '' : blocAvants(m) + blocRetours(m)}
       ${m.vehicle && /[ée]lectri|\bev\b|\bbev\b/i.test(String(m.vehicle.energy || '')) ? `<div class="carte"><b>🔌 Véhicule électrique : calculer la charge</b><p class="doux" style="margin:4px 0">Le prix et le temps de charge dépendent de la voiture, de la borne et de l’itinéraire : ces sites les calculent (l’appli ne les connaît pas).</p><span class="liensTr"><a href="https://abetterrouteplanner.com/">⚡ A Better Routeplanner</a><a href="https://fr.chargemap.com/">🗺️ Chargemap (bornes et prix)</a>${(m.origin_address || m.from_city) && (m.destination_address || m.to_city) ? `<a href="${esc('https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(m.origin_address || m.from_city + ' ' + (m.from_department || '')) + '&destination=' + encodeURIComponent(m.destination_address || m.to_city + ' ' + (m.to_department || '')))}">📍 Itinéraire Google Maps</a>` : ''}</span></div>` : ''}
       ${(m.price_history || []).length ? bk('bkKm', 'PRIX', 'Premier prix : <b>' + esc(euros(m.price_history[0].de)) + '</b> · dernier prix : <b>' + esc(euros(m.price_history[m.price_history.length - 1].a)) + '</b>') : ''}
       ${m.platform === 'Hiflow' && lienAppliHiflow() ? `<a href="${esc(lienAppliHiflow())}" class="lienAppli" data-numero="${esc(m.external_id)}"><button style="width:100%;margin-top:6px">📱 Ouvrir l’application Hiflow</button></a>` : (lienAppliAutre(m.platform, lien) ? `<a href="${esc(lienAppliAutre(m.platform, lien))}"><button style="width:100%;margin-top:6px">📱 Ouvrir l’application ${esc(PLATS[m.platform])}</button></a>` : `<a href="${esc(lien)}" target="_blank" rel="noopener"><button style="width:100%;margin-top:6px">Ouvrir sur ${esc(PLATS[m.platform])}</button></a>`)}`;
     for (const a of document.querySelectorAll('#feuilleContenu [data-numero]')) a.addEventListener('click', () => { try { navigator.clipboard && navigator.clipboard.writeText(a.dataset.numero).then(() => toast('N° ' + a.dataset.numero + ' copié : colle-le dans la recherche de l’application Hiflow'), () => {}); } catch (_) {} });
     for (const b of document.querySelectorAll('#feuilleContenu [data-suite]')) b.addEventListener('click', () => { const z = etat.missions.find(x => x.platform === m.platform && String(x.external_id) === b.dataset.suite); if (z) detail(z); });
     $('feuille').hidden = false; $('feuille').querySelector('.feuilleBoite').scrollTop = 0;
+    const precedents = detail.avants || [];
+    for (const b of document.querySelectorAll('#feuilleContenu [data-avant]')) b.onclick = () => { const x=precedents[Number(b.dataset.avant)]; if(x)detail(x.mission); };
     const suivants = detail.retours || [], dest = G.coordonnees(m, 'destination');
     for (const b of document.querySelectorAll('[data-retour]')) b.onclick = () => detail(suivants[Number(b.dataset.retour)].mission, dest);
     { const bv = $('btnVol'); if (bv) bv.onclick = () => { try { const g = document.querySelector('[data-rmode="voiture"]'); if (g) { g.scrollIntoView({ block: 'center' }); g.click(); return; } } catch (_) {} popupVol(m); }; }
