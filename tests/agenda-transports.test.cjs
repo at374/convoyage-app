@@ -928,24 +928,28 @@ console.log('PASS: Agenda click refreshes visible mission, uses new button, conf
 
 }
 
-// Accepted missions must never inherit the flexible pickup window of an offer.
+// Fixed appointments must not inherit flexible offer deadlines.
+// Exercise the actual async calculation extracted from the application.
 {
   const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
   const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
-  const start=app.indexOf('const pickupEndImplicit =');
-  const end=app.indexOf('const deliveryStartIso =',start);
+  const rule=require('../transport-delivery-deadline.js');
+  const start=app.indexOf('const flexibleDeadline = async');
+  const end=app.indexOf('// Resolve both road endpoints',start);
   assert.ok(start>=0 && end>start);
-  const code=app.slice(start,end)+'\n pickupEndIso';
-  const pickupDate='2026-11-25T15:00:00+01:00';
-  const base={platform:'Hiflow',pickup_end:'2026-11-25T17:00:00+01:00',delivery_end:'2026-11-25T19:00:00+01:00',duree_h:2};
-  const evaluate=orig=>vm.runInNewContext(code,{orig,m:orig,pickupDate,okT:v=>Number.isFinite(Date.parse(v||''))});
-  for(const state of [{kind:'acceptee'},{status:'acceptee'}]){
-    assert.equal(evaluate({...base,...state}),null);
-    assert.equal(evaluate({...base,...state,pickup_end:null}),null);
-  }
-  assert.equal(evaluate(base),'2026-11-25T16:00:00.000Z');
-  assert.equal(evaluate({...base,pickup_end:null}),'2026-11-25T16:00:00.000Z');
-  console.log('PASS: accepted pickup at 15:00 cannot inherit a 17:00 deadline');
+  const evaluate=vm.runInNewContext(app.slice(start,end)+'\nflexibleDeadline',{
+    window:{CPDeliveryDeadline:rule},dMail:m=>m.mail_info,
+    roadSecondsFor:async()=>7200
+  });
+  const base={platform:'Hiflow',pickup_end:'2026-11-25T14:00:00+01:00',delivery_end:'2026-11-25T17:00:00+01:00'};
+  const pickup='2026-11-25T09:00:00+01:00';
+  (async()=>{
+    assert.equal(await evaluate(base,pickup),'2026-11-25T12:00:00.000Z');
+    assert.equal(await evaluate({...base,pickup_end:null},pickup),null);
+    assert.equal(await evaluate({...base,kind:'acceptee',mail_info:{pickup}},pickup),null);
+    assert.equal(await evaluate(base,'2026-11-25T14:30:00+01:00'),null);
+    console.log('PASS: flexible pickup uses toll-free duration; fixed appointments remain unchanged');
+  })().catch(error=>{console.error(error);process.exitCode=1;});
 }
 
 
