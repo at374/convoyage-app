@@ -2754,6 +2754,32 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
  // Un trajet qui part avant la fin de la mission précédente (souvent à cause de la marche d'accès) est impossible,
  // pas « non confirmé » : il n'est plus affiché, seul son nombre est indiqué (178 cartes inutiles sur 1 013 au
  // diagnostic réel du 14/11/2026).
+ async function recalculateExtra(label,journey){
+  const s=state[label];if(disposed||!s||!router)return;
+  const key=signature(journey);
+  const old=s.items.includes(journey)?journey:s.bySignature.get(key);
+  if(!old||old.computing||!missingWalkLabels(old,s.task).length)return;
+  const i=s.items.indexOf(old);if(i<0)return;
+  const pending={...old,computing:true,feasible:false,scheduled:false};
+  s.items[i]=pending;
+  for(const [k,value] of s.bySignature)if(value===old)s.bySignature.set(k,pending);
+  const deadline=Date.now()+25000;
+  s.pending++;s.total++;(s.deadlines||=[]).push(deadline);
+  emitNow(label);
+  let updated=old;
+  try{
+   const bounded={route:(a,b)=>disposed||Date.now()>=deadline?Promise.resolve(null):until(router.route(a,b),deadline,null)};
+   const result=await retryMissingWalks(old,s.task,bounded,fareFor);
+   if(result&&missingWalkLabels(result,s.task).length<missingWalkLabels(old,s.task).length)updated=result;
+  }catch(_){}
+  finally{
+   if(!disposed){
+    const index=s.items.indexOf(pending);if(index>=0)s.items[index]=updated;
+    for(const [k,value] of s.bySignature)if(value===pending)s.bySignature.set(k,updated);
+    s.pending--;s.deadlines=s.deadlines.filter(t=>t!==deadline);emitNow(label);
+   }
+  }
+ }
  function view(label,includeFinalAlternatives=false){const s=state[label];
   const percent=s.total?Math.min(100,Math.round((s.total-s.pending)/s.total*100)):(s.pending===0?100:0);
   const remainingMs=s.pending&&Array.isArray(s.deadlines)&&s.deadlines.length?Math.max(0,Math.max(...s.deadlines)-Date.now()):0;
@@ -2794,7 +2820,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    return (j.source||j.sources?.[0]||'?')+' : véhicule '+(vehicleLeg?.departure?new Date(vehicleLeg.departure).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—')+
     ' → départ retenu (après marche) '+(j.departure?new Date(j.departure).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—');
   });
-  return {task:s.task,...ranked,alternatives,hiddenPool,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:tooEarly.filter(j=>j.reasons.includes('trajet hors plage de jour ou date de mission')).length},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
+  return {task:s.task,...ranked,alternatives,hiddenPool,recalculateExtra:journey=>recalculateExtra(label,journey),hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:tooEarly.filter(j=>j.reasons.includes('trajet hors plage de jour ou date de mission')).length},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
   // 20/11/2026 (demande Laurent) : pouvoir suggérer la trottinette électrique quand des trajets sont écartés
   // uniquement pour une marche trop longue — seulement si l'option n'est pas déjà activée dans les Réglages.
   scooterEnabled:!!(scooter&&scooter.enabled),
@@ -5356,7 +5382,12 @@ function render(host,v){
   const word=dir==='before'?'avant':'après';
   const btn=el(doc,'button','cp-hub-ordre cp-hub-more',enabled?'Rechercher un autre trajet '+word:'Pas de trajet trouvé '+word);
   btn.type='button';
-  if(enabled)btn.onclick=()=>{moreState[dir]++;host.__cpFp=null;render(host,v);};
+  if(enabled)btn.onclick=()=>{
+   const before=dir==='before',index=moreState[dir];
+   const extra=extraJourneysAtEdge(v,next,before?coreKeysBase:afterExcludeKeys,dir,before?boundaryBefore:boundaryAfter,index+1)[index];
+   moreState[dir]++;host.__cpFp=null;render(host,v);
+   if(extra&&missingWalkLabels(extra.journey,v.task).length)v.recalculateExtra?.(extra.journey);
+  };
   else btn.disabled=true;
   return btn;
  };
