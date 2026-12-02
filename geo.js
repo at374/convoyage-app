@@ -724,7 +724,9 @@
       if (s >= 0) res.push({ type: 'departement', code: d.code, libelle: d.nom + ' (' + d.code + ')', detail: 'département · ' + REGIONS[d.region], s: s + 0.1 });
     }
     if (types.includes('ville') && !numero) for (const v of VILLES.concat(options.villes || [])) {
-      if (aliasCommune(v.nom, v.dep)) continue;
+      const alias = aliasCommune(v.nom, v.dep);
+      // A merged commune may retain its own name (e.g. Annecy): hide only obsolete names.
+      if (alias && (normCommune(alias.actuel) !== normCommune(v.nom) || String(alias.parentDep) !== String(v.dep))) continue;
       const pays = v.pays || /^frontaliere_([A-Z]{2})$/i.exec(v.source || '')?.[1]?.toUpperCase() || null;
       const s = score(v.n); if (s >= 0) res.push({ type: 'ville', nom: v.nom, dep: v.dep, pays, codeInsee: v.codeInsee || null, lat: v.lat, lng: v.lng, libelle: v.nom + ((pays || v.dep) ? ' (' + (pays || v.dep) + ')' : ''), detail: 'ville' + (pays ? ' · ' + pays : v.dep && DEPARTEMENTS[v.dep] ? ' · ' + DEPARTEMENTS[v.dep].nom : ''), s: s + 0.3 });
     }
