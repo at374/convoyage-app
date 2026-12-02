@@ -222,6 +222,17 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       else paysEuropeRecherches.delete(key);
     }).catch(()=>{setTimeout(()=>paysEuropeRecherches.delete(key),60000);});
   }
+  // Country codes remain unchanged internally; only display labels are translated.
+  const nomsPaysAffichage = Object.freeze({"FR":"France","AL":"Albanie","AD":"Andorre","AT":"Autriche","BE":"Belgique","BA":"Bosnie-Herzégovine","BG":"Bulgarie","BY":"Biélorussie","CH":"Suisse","CY":"Chypre","CZ":"Tchéquie","DE":"Allemagne","DK":"Danemark","EE":"Estonie","ES":"Espagne","FI":"Finlande","GB":"Royaume-Uni","GR":"Grèce","HR":"Croatie","HU":"Hongrie","IE":"Irlande","IS":"Islande","IT":"Italie","LI":"Liechtenstein","LT":"Lituanie","LU":"Luxembourg","LV":"Lettonie","MC":"Monaco","MD":"Moldavie","ME":"Monténégro","MK":"Macédoine du Nord","MT":"Malte","NL":"Pays-Bas","NO":"Norvège","PL":"Pologne","PT":"Portugal","RO":"Roumanie","RS":"Serbie","RU":"Russie","SE":"Suède","SI":"Slovénie","SK":"Slovaquie","SM":"Saint-Marin","TR":"Turquie","UA":"Ukraine","VA":"Vatican","XK":"Kosovo"});
+  const nomPaysAffichage = code => nomsPaysAffichage[code] || code;
+  function libelleVilleEtrangere(raw, pays) {
+    const label = String(raw || '').trim();
+    const name = nomPaysAffichage(pays);
+    const suffix = label.match(/\s*\(([^()]*)\)\s*$/);
+    const token = suffix?.[1]?.trim();
+    const strip = token && (token.toUpperCase() === pays || token.toLowerCase() === name.toLowerCase() || /^(?:\d{2,5}|2[AB])$/i.test(token));
+    return (strip ? label.slice(0,suffix.index).trim() : label) + ' (' + name + ')';
+  }
   const libelleCommuneMission = (m, cote, original) => {
     const pre = cote === 'origin' ? 'from' : 'to';
     const nom = m[pre + '_city'] || m[cote]?.city;
@@ -231,7 +242,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (pays && pays !== 'FR') {
       chargerPaysMission(pays);
       const ville = G.trouverVilleEurope(nom, pays);
-      return (ville?.nom || nom || original) + ' (' + pays + ')';
+      return libelleVilleEtrangere(ville?.nom || nom || original, pays);
     }
     const dep = G.departementMission(m, cote);
     const alias = G.aliasCommune(nom, dep);
@@ -398,6 +409,15 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const avant = new Set(etat.alertes.map(a => a.id));
       const nouvelles = alertesNouv.filter(a => !a.lue && !avant.has(a.id));
       Object.assign(etat, { missions: normaliserAdresses(window.CPFiltres.francais(deLEdition(missions))), alertes: alertesNouv, reglages, chargeLe: new Date().toISOString(), erreur: '' });
+      // Resolve countries for alerts before their first rendering or local notification.
+      await Promise.allSettled([
+        G.chargerCommunesFrance(u=>fetch(u)),
+        G.chargerAliasesCommunes(u=>fetch(u))
+      ]);
+      if (!api.connecte || generation !== generationChargementMissions) return;
+      const alertMissions = [...new Set(alertesNouv.map(a=>missionDeAlerte(a) || missionDepuisTexteAlerte(a.message)?.mission).filter(Boolean))];
+      await Promise.allSettled(alertMissions.flatMap(m=>['origin','destination'].map(cote=>G.chargerPaysEuropeMission(m,cote,u=>fetch(u)))));
+      if (!api.connecte || generation !== generationChargementMissions) return;
       actualiserSuiviApresSynchro();
       ecrireLocal('cp_cache', { missions: etat.missions, alertes: etat.alertes, reglages: etat.reglages, chargeLe: etat.chargeLe, factures: etat.factures });
       if (etat.chargeLeDejaVu && nouvelles.length && !pauseActive()) notifier(nouvelles);
@@ -475,16 +495,16 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     document.getElementById('rcFermer').onclick = fermer;
     try { if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 900]); } catch (_) {}
     try { const ac = new (window.AudioContext || window.webkitAudioContext)(); [0, 0.35, 0.7].forEach(s => { const o = ac.createOscillator(), g = ac.createGain(); o.connect(g); g.connect(ac.destination); o.frequency.value = 880; g.gain.value = 0.2; o.start(ac.currentTime + s); o.stop(ac.currentTime + s + 0.2); }); } catch (_) {}
-    try { if (prefNotif().on && 'Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(reg => { if (reg) reg.showNotification('🏠 Retour vers ton domicile', { body: liste.map(e => (e.c.from_city || '?') + ' → ' + (e.c.to_city || '?')).join(' | '), icon: 'icones/icone-192.png', tag: 'retour-domicile', requireInteraction: true, vibrate: [500, 200, 500, 200, 900] }); }); } catch (_) {}
+    try { if (prefNotif().on && 'Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(reg => { if (reg) reg.showNotification('🏠 Retour vers ton domicile', { body: liste.map(e => trajet(e.c)).join(' | '), icon: 'icones/icone-192.png', tag: 'retour-domicile', requireInteraction: true, vibrate: [500, 200, 500, 200, 900] }); }); } catch (_) {}
   }
   async function notifier(liste) {
-    toast(liste[0].message);
+    toast(messageAlerte(liste[0]));
     try {
       if (!prefNotif().on || !('Notification' in window) || Notification.permission !== 'granted') return;
       const reg = await navigator.serviceWorker?.getRegistration();
       for (const a of liste.slice(0, 3)) {
         const titre = ({ hausse_prix: 'Hausse de prix', mission_acceptee: 'Mission acceptée', mission_modifiee: 'Mission modifiée', mission_annulee: 'Mission annulée ?' })[a.type] || 'Nouvelle mission';
-        if (reg) reg.showNotification(titre, { body: a.message, icon: 'icones/icone-192.png', tag: 'cp-' + a.id, silent: !prefNotif().son }); else new Notification(titre, { body: a.message, silent: !prefNotif().son });
+        if (reg) reg.showNotification(titre, { body: messageAlerte(a), icon: 'icones/icone-192.png', tag: 'cp-' + a.id, silent: !prefNotif().son }); else new Notification(titre, { body: messageAlerte(a), silent: !prefNotif().son });
       }
     } catch (_) {}
   }
@@ -556,7 +576,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const raw = m[pre + '_city'] || m[cote]?.city;
     if (!raw) return '?';
     const pays = G.paysMission(m, cote);
-    const d = pays && pays !== 'FR' ? pays : G.departementMission(m, cote);
+    if (pays && pays !== 'FR') return libelleVilleEtrangere(G.trouverVilleEurope(raw,pays)?.nom || raw,pays);
+    const d = G.departementMission(m, cote);
     const v = String(raw).replace(/\s*\((?:\d{2,3}|2[AB]|[A-Z]{2})\)\s*$/i, '').trim();
     return d ? v + ' (' + d + ')' : v;
   }
@@ -1493,10 +1514,27 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
   // V90 : alerte → sa mission (fiche avec « Faire le devis »).
   const missionDeAlerte = a => a && a.external_id ? etat.missions.find(m => m.platform === a.platform && String(m.external_id) === String(a.external_id) && (a.type === 'mission_acceptee' || a.type === 'mission_modifiee' || a.type === 'mission_annulee' ? m.kind === 'acceptee' : m.kind !== 'acceptee')) || null : null;
+  function missionDepuisTexteAlerte(message) {
+    const match = String(message || '').match(/^([^:]+:\s*)(.*?)(\s+→\s+)(.*?)(\s+[—–]\s+.*)$/s);
+    return match ? {match, mission:{from_city:match[2].trim(),to_city:match[4].trim()}} : null;
+  }
+  function messageAlerte(a) {
+    const message = String(a.message || '');
+    const parsed = missionDepuisTexteAlerte(message);
+    if (!parsed) return message;
+    const m = missionDeAlerte(a);
+    if (m) return parsed.match[1] + trajet(m) + parsed.match[5];
+    // Historical alerts may outlive their mission. Only replace confirmed foreign cities.
+    const format = (raw,cote) => {
+      const pays = G.paysMission(parsed.mission,cote);
+      return pays && pays !== 'FR' ? libelleVilleEtrangere(G.trouverVilleEurope(raw,pays)?.nom || raw,pays) : raw;
+    };
+    return parsed.match[1] + format(parsed.match[2],'origin') + parsed.match[3] + format(parsed.match[4],'destination') + parsed.match[5];
+  }
   function vueAlertes() {
     const l = seulesNouvelles(etat.alertes);
     $('ecran').innerHTML = (l.some(a => !a.lue) ? '<button id="toutLu" class="second" style="width:100%">Tout marquer comme lu</button>' : '') +
-      (l.length ? l.map(a => `<div class="carte alerte${clsPlat(a.platform)}${a.lue ? '' : ' nonlue'}${missionDeAlerte(a) ? ' cliquable' : ''}" data-alerte="${esc(a.id)}"><span>${({ hausse_prix: '📈', mission_acceptee: '✅', mission_modifiee: '✏️', mission_annulee: '❌' })[a.type] || '🆕'}</span><div><div class="msg">${a.lue ? '' : '<span class="etiq nv pNouveau">NOUVEAU</span> '}${esc(a.message)}</div><div class="doux">${esc(fmtDate(a.created_at))}${a.lue ? ' · ✓ déjà lue' : ''}</div></div></div>`).join('')
+      (l.length ? l.map(a => `<div class="carte alerte${clsPlat(a.platform)}${a.lue ? '' : ' nonlue'}${missionDeAlerte(a) ? ' cliquable' : ''}" data-alerte="${esc(a.id)}"><span>${({ hausse_prix: '📈', mission_acceptee: '✅', mission_modifiee: '✏️', mission_annulee: '❌' })[a.type] || '🆕'}</span><div><div class="msg">${a.lue ? '' : '<span class="etiq nv pNouveau">NOUVEAU</span> '}${esc(messageAlerte(a))}</div><div class="doux">${esc(fmtDate(a.created_at))}${a.lue ? ' · ✓ déjà lue' : ''}</div></div></div>`).join('')
         : '<div class="vide">Aucune alerte. Tu seras prévenu des nouvelles missions.</div>');
     // V142 : toucher une alerte (nouvelle mission…) la marque aussitôt comme lue : couleur atténuée, étiquette « NOUVEAU » retirée, compteur mis à jour, et enregistré sur le compte.
     const lireAlerte = (el, a) => {
