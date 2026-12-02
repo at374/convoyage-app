@@ -28,8 +28,11 @@
     if(!view?.task || !task)return false;
     return ['from','to'].every(side=>{
       const a=view.task[side], b=task[side];
-      return a&&b&&Number.isFinite(Number(a.lat))&&Number.isFinite(Number(b.lat))&&
-        Number(a.lat)===Number(b.lat)&&Number(a.lon??a.lng)===Number(b.lon??b.lng);
+      const valid=(v,min,max)=>v!=null&&String(v).trim()!==''&&Number.isFinite(Number(v))&&Number(v)>=min&&Number(v)<=max;
+      const alon=a?.lon??a?.lng, blon=b?.lon??b?.lng;
+      return !!(a&&b&&valid(a.lat,-90,90)&&valid(b.lat,-90,90)&&valid(alon,-180,180)&&valid(blon,-180,180)&&
+        !(Number(a.lat)===0&&Number(alon)===0)&&!(Number(b.lat)===0&&Number(blon)===0)&&
+        Number(a.lat)===Number(b.lat)&&Number(alon)===Number(blon));
     });
   };
   function saveTransportViews(key, missionKey, entry) {
