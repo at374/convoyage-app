@@ -714,10 +714,11 @@
   function suggestions(texte, options = {}) {
     const q = norm(texte), max = options.max || 8;
     const numero = /^(\d{1,3}|2a|2b)$/i.test(String(texte || '').trim());
-    if (!numero && q.length < 3) return [];
+    if (!numero && !q.length) return [];
+    const shortExact = !numero && q.length < 3;
     const types = options.types || ['ville', 'departement', 'region'];
     const res = [];
-    const score = n => { if (n === q) return 0; if (n.startsWith(q)) return 1; if (n.split(' ').some(w => w.startsWith(q))) return 2; if (n.includes(q)) return 3; return -1; };
+    const score = n => { if (n === q) return 0; if (shortExact) return -1; if (n.startsWith(q)) return 1; if (n.split(' ').some(w => w.startsWith(q))) return 2; if (n.includes(q)) return 3; return -1; };
     if (types.includes('region')) for (const [code, nom] of Object.entries(REGIONS)) { const s = score(norm(nom)); if (s >= 0 && !numero) res.push({ type: 'region', code, libelle: nom, detail: 'région', s: s + 0.2 }); }
     if (types.includes('departement')) for (const d of Object.values(DEPARTEMENTS)) {
       const s = numero ? (d.code.toLowerCase() === String(texte).trim().toLowerCase().padStart(d.code.length === 3 ? 3 : 2, '0') ? 0 : -1) : score(norm(d.nom));
