@@ -5155,6 +5155,7 @@ function viewFingerprint(v){
   r?[r.networkUrls,r.routeId,r.from,r.to,r.serviceDate]:null));
  const one=j=>j?[signature(j)||'',ms(j.departure),ms(j.arrival),j.computing?1:0,j.feasible?1:0,j.scheduled?1:0,(j.reasons||[]).length,(j.missing||[]).length,j.price&&j.price.status,(j.sources||[]).length,j.walkMeters,schedules(j),j.legs?.map(l=>directionForLeg(l,v.task)).join('|'),walkStatusLabel(j,missingWalkLabels(j,v.task))].join(','):'';
  return [v.cpCachedPreview?1:0,v.cpPartialPreview?1:0,v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,
+  JSON.stringify(v.frequencyWindows||[]),
   (v.flexCandidates||[]).map(c=>JSON.stringify([c.network,c.tripId,c.pickupWindow,c.pickupRule])).join('|'),Object.entries(v.errors||{}).map(([k,e])=>k+e).join('|'),Object.entries(v.received||{}).join('|'),ordreInverse?'desc':'asc'].join('#');
 }
 function tignes1550EveningFor(task){
@@ -5452,6 +5453,27 @@ function render(host,v){
   while(host.childNodes.length>diagnosticStart)section.appendChild(host.childNodes[diagnosticStart]);
   section.ontoggle=()=>{host.dataset.cpDiagnosticsOpen=section.open?'true':'false';};
   host.appendChild(section);
+ }
+ // Frequency-based services are informational and excluded from ranked journeys.
+ if(Array.isArray(v.frequencyWindows)&&v.frequencyWindows.length){
+  const valid=v.frequencyWindows.filter(c=>c?.frequencyBased===true&&c.serviceConfirmed===false&&c.windowStart&&c.windowEndExclusive&&Number.isFinite(c.headwaySeconds)&&c.headwaySeconds>0);
+  if(valid.length){
+   const group=el(doc,'section','cp-hub-flex-info cp-hub-frequency-results');
+   group.appendChild(el(doc,'h3','cp-hub-tad-heading','Transports à fréquence régulière'));
+   group.appendChild(el(doc,'p','cp-hub-note','Plages de circulation publiées, pas des départs fixes. Horaire exact non confirmé. La faisabilité de la mission reste à vérifier.'));
+   const clock=t=>String(t).split(':').slice(0,2).join(':');
+   const fmt=s=>Number.isFinite(s)?(s>=3600?Math.floor(s/3600)+' h ':'')+Math.ceil(s%3600/60)+' min':'à vérifier';
+   for(const c of valid.slice(0,20)){
+    const card=el(doc,'details','cp-hub-flex-card');
+    card.appendChild(el(doc,'summary',null,[c.network,c.line,c.terminus?'→ '+c.terminus:'',clock(c.windowStart)+'–'+clock(c.windowEndExclusive)].filter(Boolean).join(' · ')));
+    card.appendChild(el(doc,'p','cp-hub-note',(c.originStop?.name||c.from)+' → '+(c.destinationStop?.name||c.to)+' · '+(c.date||'')));
+    card.appendChild(el(doc,'p','cp-hub-note','Passage environ toutes les '+fmt(c.headwaySeconds)+' · Trajet estimé : '+fmt(c.estimatedRideSeconds)));
+    card.appendChild(el(doc,'p','cp-hub-note','Transport non confirmé · Tarif et accès piéton à vérifier.'+(c.onDemand?' · Réservation à confirmer.':'')));
+    group.appendChild(card);
+   }
+   if(valid.length>20)group.appendChild(el(doc,'p','cp-hub-note',(valid.length-20)+' autre(s) plage(s) détectée(s).'));
+   host.appendChild(group);
+  }
  }
 // A GTFS-Flex window describes where/when a TAD can be REQUESTED.
  // It must never appear among ranked scheduled routes until a real booking
