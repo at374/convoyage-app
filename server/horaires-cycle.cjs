@@ -1,5 +1,6 @@
 'use strict';
 const H=require('../horaires-etablissements.js');
+const catalogue=require('../data/horaires-etablissements-sources.json');
 const {cycle,createCache}=require('./horaires-cache.cjs');
 const {registreDepuisCatalogue}=require('./horaires-registre.cjs');
 function restClient(base,secret,fetcher=globalThis.fetch){
@@ -44,7 +45,7 @@ async function run({db,execute=false,now=Date.now(),max=20,overpassEndpoint}){
   const cache=createCache(db);
   const verified=await cache.lire([...allowed],now);
   const recent=await cache.recherchesRecentes([...allowed],now);
-  const file=H.recherches(missions,verified,now);
+  const file=H.recherches(missions,verified,now,catalogue);
   const admissibles=file.filter(x=>allowed.has(x.key)&&x.besoins.some(b=>!recent.has(JSON.stringify([x.key,b.service,b.date]))));
   return {simulation:true,missions:missions.length,registre:allowed.size,etablissementsEnAttente:file.length,admissibles:admissibles.length,cycleMax:Math.min(max,admissibles.length)};
 }
