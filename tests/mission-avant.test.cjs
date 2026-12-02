@@ -128,3 +128,12 @@ test('approved collector downloads pinned public address and preserves unverifie
   const result=await collect(officialUrl);
   assert.equal(result.verifie,false);assert.equal(result.source,officialUrl);
 });
+
+test('unnumbered logistics site requires explicit matching site identity',()=>{
+  const ref={etablissements:[{nom:'BCAuto Enchères - DVTA Parc 2',site:'DVTA Parc 2',rue:'Impasse des Sables',ville:'Ingrandes',code_postal:'86220',pays:'FR'}]};
+  const origin={street:'Impasse des Sables',city:'Ingrandes',postal_code:'86220',country:'France'};
+  assert.equal(HE.reference({origin},'origin',ref),null);
+  assert.equal(HE.reference({origin:{...origin,company:'BCA'}},'origin',ref),null);
+  assert.equal(HE.reference({origin:{...origin,site:'DVTA Parc 2'}},'origin',ref),ref.etablissements[0]);
+  assert.equal(HE.reference({origin:{...origin,site:'DVTA Parc 2',postal_code:'86221'}},'origin',ref),null);
+});
