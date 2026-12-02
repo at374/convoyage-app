@@ -100,3 +100,31 @@ test('legacy cache without service identity cannot confirm either operation',()=
   const m=HE.enrich(heMission,{[HE.key(heMission,'origin')]:{[heDay]:rec}},heNow);
   assert.equal(m.horaires_ouverture.origin[heDay],undefined);
 });
+
+
+const {extractEvidence}=require('../server/horaires-sites-officiels.cjs');
+const {createCollector,publicIPv4}=require('../server/horaires-collecte-sites.cjs');
+const officialUrl='https://garage.example.com/contact';
+const officialHtml='<script type="application/ld+json">{"name":"Garage Test","openingHours":["Mo-Fr 08:00-12:00","Mo-Fr 14:00-18:00"]}</script><p>Retrait des véhicules sur rendez-vous obligatoire.</p>';
+test('official page extracts structured hours and appointment evidence without confirmation',()=>{
+  const r=extractEvidence(officialHtml,officialUrl);
+  assert.equal(r.verifie,false);assert.equal(r.structured.length,1);
+  assert.ok(r.evidence.some(x=>x.includes('rendez-vous obligatoire')));
+});
+test('collector refuses private and special-use IP addresses',()=>{
+  for(const ip of ['127.0.0.1','10.1.2.3','169.254.169.254','192.168.1.1','172.16.0.1','100.64.0.1','::1'])assert.equal(publicIPv4(ip),false);
+  assert.equal(publicIPv4('8.8.8.8'),true);
+});
+test('collector refuses pages outside approved list before DNS lookup',async()=>{
+  const collect=createCollector({approvedPages:[officialUrl],lookup:async()=>{throw new Error('DNS must not run');}});
+  await assert.rejects(collect('https://garage.example.com/other'),/Page non autorisée/);
+});
+test('collector refuses mixed public and private DNS answers',async()=>{
+  const collect=createCollector({approvedPages:[officialUrl],lookup:async()=>[{address:'8.8.8.8'},{address:'127.0.0.1'}],fetchPage:async()=>{throw new Error('Must not download');}});
+  await assert.rejects(collect(officialUrl),/Adresse réseau non publique/);
+});
+test('approved collector downloads pinned public address and preserves unverified status',async()=>{
+  const collect=createCollector({approvedPages:[officialUrl],lookup:async()=>[{address:'8.8.8.8'}],fetchPage:async(u,ip)=>{assert.equal(u.href,officialUrl);assert.equal(ip,'8.8.8.8');return officialHtml;}});
+  const result=await collect(officialUrl);
+  assert.equal(result.verifie,false);assert.equal(result.source,officialUrl);
+});
