@@ -9118,6 +9118,24 @@
    "trips": 99,
    "stops": 181,
    "fares": false
+  },
+  "urbus-saint-claude": {
+   "network": "Urbus Saint-Claude · ligne 1",
+   "file": "urbus-saint-claude.zip",
+   "sha256": "a4c562c587f91f5dfec844339fd96214709b7b23b6b258d962c7d8d5cbfe7ecf",
+   "bytes": 2690,
+   "bounds": [
+    46.35,
+    5.79,
+    46.43,
+    5.9
+   ],
+   "origin": "https://www.urbus.fr/wp-content/uploads/2025/03/Depliant-Ligne-1-10032025.pdf",
+   "stopSources": [
+    "https://www.openstreetmap.org/copyright",
+    "https://transport.data.gouv.fr/resources/84076"
+   ],
+   "trips": 32
   }
  },
  "errors": {
