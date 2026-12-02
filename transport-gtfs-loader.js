@@ -7,7 +7,7 @@ const gtfs=node?require('./transport-gtfs-index.js'):root.CPGTFSIndex;
 const DEFAULT_LIMITS=Object.freeze({maxArchiveBytes:20*1024*1024,maxFileBytes:64*1024*1024,
  maxExpandedBytes:128*1024*1024,maxEntries:128});
 const TABLES=new Set(['agency.txt','stops.txt','routes.txt','trips.txt','stop_times.txt',
- 'calendar.txt','calendar_dates.txt','transfers.txt','feed_info.txt','fare_attributes.txt','fare_rules.txt','fare_products.txt','fare_leg_rules.txt','fare_transfer_rules.txt','fare_media.txt','rider_categories.txt','timeframes.txt',
+ 'calendar.txt','calendar_dates.txt','frequencies.txt','transfers.txt','feed_info.txt','fare_attributes.txt','fare_rules.txt','fare_products.txt','fare_leg_rules.txt','fare_transfer_rules.txt','fare_media.txt','rider_categories.txt','timeframes.txt',
  'location_groups.txt','location_group_stops.txt','booking_rules.txt','locations.geojson']);
 const REQUIRED={
  'agency.txt':['agency_name','agency_timezone'],
@@ -131,6 +131,7 @@ async function extractGTFS(bytes,{signal,...options}={}){
 }
 function validateTables(files){
  const columnsByTable={...REQUIRED};
+ if(files['frequencies.txt']!==undefined)columnsByTable['frequencies.txt']=['trip_id','start_time','end_time','headway_secs'];
  if(files['calendar.txt']!==undefined)columnsByTable['calendar.txt']=['service_id','monday','tuesday','wednesday','thursday','friday','saturday','sunday','start_date','end_date'];
  if(files['calendar_dates.txt']!==undefined)columnsByTable['calendar_dates.txt']=['service_id','date','exception_type'];
  for(const [name,columns] of Object.entries(columnsByTable)){
@@ -198,7 +199,7 @@ async function loadResource(resource,{fetcher=root.fetch,signal,timeoutMs=30000,
   if(!index.counts.stops||!index.counts.routes||!index.sourceTrips||!index.counts.stopTimes||
     (!indexedStopTimes&&!index.skippedStopTimes&&!hasFlexWindows))
     throw new Error('Empty or disconnected GTFS index');
-  const files=retainSourceTables?extracted.files:Object.fromEntries(Object.entries(extracted.files).filter(([name])=>['agency.txt','calendar.txt','calendar_dates.txt','transfers.txt','feed_info.txt','fare_attributes.txt','fare_rules.txt','fare_products.txt','fare_leg_rules.txt','fare_transfer_rules.txt','fare_media.txt','rider_categories.txt','timeframes.txt','location_groups.txt','location_group_stops.txt','booking_rules.txt','locations.geojson'].includes(name)));
+  const files=retainSourceTables?extracted.files:Object.fromEntries(Object.entries(extracted.files).filter(([name])=>['agency.txt','calendar.txt','calendar_dates.txt','frequencies.txt','transfers.txt','feed_info.txt','fare_attributes.txt','fare_rules.txt','fare_products.txt','fare_leg_rules.txt','fare_transfer_rules.txt','fare_media.txt','rider_categories.txt','timeframes.txt','location_groups.txt','location_group_stops.txt','booking_rules.txt','locations.geojson'].includes(name)));
   // Keep only Flex window rows in compact mode, not the entire national / regional
   // stop_times table in Android memory. Serialize parsed rows to preserve valid CSV.
   if(!retainSourceTables&&hasFlexWindows){
