@@ -53,3 +53,8 @@ jobs:
         run: |
           python3 scripts/moteurs_regionaux_paires.py /tmp/tao-fluo-pairs.json tao_orleans fluo-grand-est jvmalin-tao-orleans jvmalin-tao-orleans_part_2 jvmalin-tao-orleans_part_3 jvmalin-tao-orleans_part_4 jvmalin-tao-orleans_part_5 jvmalin-tao-orleans_part_6
           node scripts/verifier-moteurs-regionaux.cjs /tmp/tao-fluo-pairs.json
+
+      - name: Validate circular shuttle services on official timetables
+        run: |
+          python3 scripts/moteurs_regionaux_paires.py /tmp/circular-pairs.json passe-pont-rabastens libea-albi-navettes bastibus-villefranche bretagne-pondibus-pontivy
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/circular-pairs.json
