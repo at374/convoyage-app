@@ -2049,7 +2049,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       // Même point GPS exact : pas de transport à rechercher, ni de billet à payer.
       // Une simple proximité (même à quelques mètres) garde le contrôle de la marche.
       if(d.precision==='gps'&&cible.precision==='gps'&&Number(d.lat)===Number(cible.lat)&&Number(d.lng)===Number(cible.lng)){
-        const check=RT.verifierJonctionAvant(missionForPlanning(m),x,x.finMission,planningMissions().filter(z=>z.kind==='acceptee'));
+        const check=RT.verifierJonctionAvant(missionAvecHoraires(missionForPlanning(m)),x,x.finMission,planningMissions().filter(z=>z.kind==='acceptee'));
         if(!check){host.textContent='Jonction incompatible : délai de livraison ou conflit Agenda.';return;}
         const pickup=check.pickup;
         const compatible=check.horairesConfirmes===true&&x.dureeAvantConfirmee&&x.dureeCibleConfirmee;
@@ -2084,7 +2084,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           const j=p.journey,line=document.createElement('p');
           const start=Date.parse(j.departure),end=Date.parse(j.arrival);
           if(!Number.isFinite(start)||!Number.isFinite(end)||start<x.finMission||end+v.task.marginMinutes*60000>x.pickupLimite)continue;
-          const check=RT.verifierJonctionAvant(missionForPlanning(m),x,end,planningMissions().filter(z=>z.kind==='acceptee'));
+          const check=RT.verifierJonctionAvant(missionAvecHoraires(missionForPlanning(m)),x,end,planningMissions().filter(z=>z.kind==='acceptee'));
           if(!check)continue;
           const pickup=check.pickup;
           const confirmed=check.horairesConfirmes===true&&j.feasible&&x.dureeAvantConfirmee&&x.dureeCibleConfirmee;
@@ -2104,8 +2104,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const precedents=detail.avants||[];
     for(const b of document.querySelectorAll('#feuilleContenu [data-avant]'))b.onclick=()=>{const x=precedents[Number(b.dataset.avant)];if(x)detail(x.mission);};
   }
+  function missionAvecHoraires(m){
+    const H=window.CPHorairesEtablissements;
+    return H?H.enrich(m,lireLocal('cp_horaires_etablissements_v1',{})): {...m,horaires_ouverture:{}};
+  }
   function blocAvants(m, dureeSansPeageH, dureesAvant) {
-    const candidates=RT.avants(missionForPlanning(m),etat.missions.filter(estDisponible),etat.reglages,{acceptees:planningMissions().filter(x=>x.kind==='acceptee'),dureeSansPeageH,dureesAvant});
+    const candidates=RT.avants(missionAvecHoraires(missionForPlanning(m)),etat.missions.filter(estDisponible).map(missionAvecHoraires),etat.reglages,{acceptees:planningMissions().filter(x=>x.kind==='acceptee'),dureeSansPeageH,dureesAvant});
     detail.avants=candidates.slice(0,6);
     const ligne=(l,v)=>'<div class="rd"><span>'+esc(l)+'</span><b>'+esc(v)+'</b></div>';
     return '<div class="carte" id="missionsAvant"><h2>Mission avant possible</h2><p class="doux">Livraison le même jour à moins de 50 km du départ de la mission sélectionnée, jonction et marge comprises. Toutes plateformes activées. Présélection estimative : horaires et prix des transports à confirmer.</p>'+
