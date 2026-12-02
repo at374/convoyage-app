@@ -93,6 +93,18 @@
     if(!Number.isFinite(km))return normale;
     return km<=0.05?5:km<=0.5?Math.min(normale,10):normale;
   }
+  // Revalider après réception d'un véritable horaire de jonction, avec l'Agenda courant.
+  function verifierJonctionAvant(source,item,arrival,acceptees) {
+    if(!Number.isFinite(arrival)||arrival<item.finMission)return null;
+    const pickup=Math.max(debut(source)??arrival,arrival+item.margeMinutes*60000);
+    if(pickup>item.pickupLimite||jourParis(pickup)!==jourParis(item.finMission))return null;
+    const h=item.dureeCibleH,minimum=Date.parse(source.delivery_start||''),maximum=Date.parse(source.delivery_end||source.delivery_start||'');
+    const delivery=h>0?Math.max(pickup+h*H,Number.isFinite(minimum)?minimum:0):maximum;
+    const a=debut(item.mission);
+    if(a==null||!Number.isFinite(delivery)||delivery<pickup||(Number.isFinite(maximum)&&delivery>maximum))return null;
+    if(occupe(acceptees,source).some(x=>a<x.b&&delivery>x.a))return null;
+    return {pickup,delivery};
+  }
   function avants(source, disponibles, reglages, options = {}) {
     const r={...DEFAUTS,...(reglages||{})};
     const cible=G.coordonnees(source,'origin'), destination=G.coordonnees(source,'destination');
@@ -138,7 +150,7 @@
       if(!Number.isFinite(finCible)||finCible<pickupPropose)continue;
       if(Number.isFinite(finCibleMax)&&finCible>finCibleMax)continue;
       if(agenda.some(x=>a<x.b&&finCible>x.a))continue;
-      res.push({mission:c,liaison,arrivee,finMission:finReelle,pickupPropose,pickupLimite:limite,finCible,margeMinutes,dureeCibleConfirmee:dureeVerifiee!=null,dureeAvantConfirmee:conduiteVerifiee!=null,estimations:['transport de jonction non confirmé','durée de convoyage à vérifier'],statut:'estime'});
+      res.push({mission:c,liaison,arrivee,finMission:finReelle,pickupPropose,pickupLimite:limite,finCible,dureeCibleH:dureeCible,margeMinutes,dureeCibleConfirmee:dureeVerifiee!=null,dureeAvantConfirmee:conduiteVerifiee!=null,estimations:['transport de jonction non confirmé','durée de convoyage à vérifier'],statut:'estime'});
     }
     return res.sort((a,b)=>a.liaison.cout-b.liaison.cout||b.arrivee-a.arrivee);
   }
@@ -148,7 +160,7 @@
     const out = {}; for (const m of acceptees) out[cle(m)] = retours(m, dispo, reglages, { acceptees }).compatibles.length;
     return out;
   }
-  const api = { margeJonction, limiteAvant, avants, retours, resumeAgenda, fin, debut, domicile, DEFAUTS, cle };
+  const api = { verifierJonctionAvant, margeJonction, limiteAvant, avants, retours, resumeAgenda, fin, debut, domicile, DEFAUTS, cle };
   root.CPRetours = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
