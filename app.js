@@ -2672,14 +2672,6 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       // les onglets et le bouton d'actualisation au même endroit dans la fiche.
       const hero=document.createElement('header');panel.appendChild(hero);
       const transportDestinations={},legacySources={};
-      const deliveryLabel=String(to||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
-      const airportFrance=/\bsecteur\s+(?:france|francais)\b/.test(deliveryLabel)&&/\b(?:aeroport|apt|gva)\b/.test(deliveryLabel)&&/\b(?:geneve|ferney)\b/.test(deliveryLabel);
-      const showAirportTransfer=section=>{
-        const note=document.createElement('p');
-        note.className='cp-hub-note';
-        note.textContent='Retour non confirmé depuis le secteur France. Sans billet d’avion valable, prévoir un transfert par la route via Ferney-Voltaire jusqu’aux transports côté suisse.';
-        section.appendChild(note);
-      };
       const livePositions={};
       const livePositionFor=label=>livePositions[label.split('@')[0]];
       for(const [key,label,route] of [['Aller','01 · Aller',home+' → '+from],['Jonction','02 · Jonction · Mission suivante',next?to+' → '+nextOrigin:'Aucune prochaine mission prévue'],['Retour','03 · Retour',to+' → '+home]]){
@@ -2687,7 +2679,6 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const heading=document.createElement('h3');heading.textContent=label;
         const path=document.createElement('p');path.className='cp-transport-route';path.textContent=route;
         section.append(heading,path);transportDestinations[key]=section;panel.appendChild(section);
-        if(key==='Retour'&&airportFrance)showAirportTransfer(section);
         const refreshDirection=document.createElement('button');
         refreshDirection.type='button';refreshDirection.className='second cp-transport-refresh';
         refreshDirection.textContent='🔄 Actualiser '+key;
@@ -2962,7 +2953,6 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const heading=document.createElement('h3');heading.textContent=(dir==='Aller'?'01 · Aller':'03 · Retour')+' · '+new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',weekday:'short',day:'2-digit',month:'short'}).format(new Date(d+'T12:00:00Z'));
         const path=document.createElement('p');path.className='cp-transport-route';path.textContent=dir==='Aller'?home+' → '+from:to+' → '+home;
         section.append(heading,path);transportDestinations[key]=section;panel.appendChild(section);
-        if(dir==='Retour'&&airportFrance)showAirportTransfer(section);
         const refreshDirection=document.createElement('button');
         refreshDirection.type='button';refreshDirection.className='second cp-transport-refresh';
         refreshDirection.textContent='🔄 Actualiser '+dir;
