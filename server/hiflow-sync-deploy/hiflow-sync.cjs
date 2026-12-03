@@ -407,7 +407,10 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
 
   // Absence de compétence dans une réponse partielle ≠ retrait explicite de l'exigence.
   for(const kind of ['disponible','acceptee']){
-    const missing=rows.filter(r=>r.kind===kind&&!(r.vehicle?.competences||[]).some(x=>/^(Plaque W|Plaque W garage obligatoire)$/i.test(x))&&/^\d{5,10}$/.test(String(r.external_id)));
+    const missing=rows.filter(r=>r.kind===kind&&/^\d{5,10}$/.test(String(r.external_id))&&(
+      !(r.vehicle?.competences||[]).some(x=>/^(Plaque W|Plaque W garage obligatoire)$/i.test(x)) ||
+      (r.fees?.devis_numero && ['brand','model','energy','category','gearbox'].some(k=>!r.vehicle?.[k]||/^(inconnu[e]?|unknown)$/i.test(r.vehicle[k])))
+    ));
     for(let i=0;i<missing.length;i+=100){
       const batch=missing.slice(i,i+100);
       const params=new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.'+kind,external_id:'in.('+batch.map(r=>r.external_id).join(',')+')',select:'external_id,vehicle'});
@@ -416,6 +419,15 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       const previous=new Map((await response.json()).map(r=>[String(r.external_id),r.vehicle]));
       for(const row of batch){
         const old=previous.get(String(row.external_id));
+        // Un devis partiel ne doit jamais effacer les caractéristiques connues du même trajet.
+        if (row.fees?.devis_numero && old) {
+          const merged = {...(row.vehicle || {})};
+          for (const k of ['brand','model','energy','category','gearbox']) {
+            if ((!merged[k] || /^(inconnu[e]?|unknown)$/i.test(merged[k])) &&
+                typeof old[k]==='string' && old[k].trim() && !/^(inconnu[e]?|unknown)$/i.test(old[k])) merged[k]=old[k];
+          }
+          if (Object.keys(merged).length) row.vehicle=merged;
+        }
         const w=(Array.isArray(old?.competences)?old.competences:[]).filter(x=>typeof x==='string'&&/^(Plaque W|Plaque W garage obligatoire|Plaque W non obligatoire)$/i.test(x));
         // Le libellé de service confirmé (Plaque W canonique) prime sur le
         // marqueur négatif synthétique issu de la seule rubrique compétences.
