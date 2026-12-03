@@ -2953,7 +2953,18 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const heading=document.createElement('h3');heading.textContent=(dir==='Aller'?'01 · Aller':'03 · Retour')+' · '+new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',weekday:'short',day:'2-digit',month:'short'}).format(new Date(d+'T12:00:00Z'));
         const path=document.createElement('p');path.className='cp-transport-route';path.textContent=dir==='Aller'?home+' → '+from:to+' → '+home;
         section.append(heading,path);transportDestinations[key]=section;panel.appendChild(section);
-
+        const refreshDirection=document.createElement('button');
+        refreshDirection.type='button';refreshDirection.className='second cp-transport-refresh';
+        refreshDirection.textContent='🔄 Actualiser '+dir;
+        refreshDirection.setAttribute('aria-label','Actualiser uniquement le trajet '+dir+' du jour affiché');
+        refreshDirection.onclick=()=>{
+          if(!panel.isConnected||activeDay!==d)return;
+          bt.dataset.transportRefreshAt=String(Date.now());
+          bt.dataset.transportRefreshLabel=key;
+          panel.cpRefreshStarted=false;
+          startTransportHub(false,key);
+        };
+        section.appendChild(refreshDirection);
       }
       // Ordre d'affichage : Aller, Jonction, Retour (les sections de jours supplémentaires ne passent plus en dessous).
       {const rank=k=>k.startsWith('Aller')?0:k.startsWith('Jonction')?1:2;
