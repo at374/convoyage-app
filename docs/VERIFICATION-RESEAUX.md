@@ -2,7 +2,7 @@
 
 Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1372 / 1386 contrôles réussis ; 1 calendriers expirés ; 13 échecs.**
+**1374 / 1388 contrôles réussis ; 1 calendriers expirés ; 13 échecs.**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -77,7 +77,9 @@ Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | courchevel-cable (semaine) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-04 07:30:00 non retrouvée (0 départs proposés) |
 | courchevel-cable (samedi) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-05 07:30:00 non retrouvée (0 départs proposés) |
 | courchevel-cable (dimanche) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-06 07:30:00 non retrouvée (0 départs proposés) |
-| navettes-tignes (semaine) | navettes-tignes.zip | 194 | OK | 2026-12-04 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (semaine) | navettes-tignes.zip | 296 | OK | 2026-12-04 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (samedi) | navettes-tignes.zip | 296 | OK | 2026-12-05 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (dimanche) | navettes-tignes.zip | 296 | OK | 2026-12-06 08:30:00 retrouvée (8 départs proposés) |
 | tignes_2100_hiver (samedi) | tignes-2100-hiver.zip | 57 | OK | 2026-12-12 06:30:00 retrouvée (20 départs proposés) |
 | tignes_2100_hiver (dimanche) | tignes-2100-hiver.zip | 57 | OK | 2026-12-13 06:30:00 retrouvée (20 départs proposés) |
 | tignes_2100_hiver (semaine) | tignes-2100-hiver.zip | 57 | OK | 2026-12-14 06:30:00 retrouvée (28 départs proposés) |
@@ -704,9 +706,9 @@ Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | t2c (semaine) | t2c-clermont.zip | 11371 | OK | 2026-12-04 06:30:00 retrouvée (18 départs proposés) |
 | t2c (samedi) | t2c-clermont.zip | 11371 | OK | 2026-12-05 06:30:00 retrouvée (18 départs proposés) |
 | t2c (dimanche) | t2c-clermont.zip | 11371 | OK | 2026-12-06 16:16:00 retrouvée (104 départs proposés) |
-| cts_strasbourg (semaine) | cts-strasbourg.zip | 39350 | OK | 2026-12-04 06:28:00 retrouvée (56 départs proposés) |
-| cts_strasbourg (samedi) | cts-strasbourg.zip | 39350 | OK | 2026-12-05 06:00:00 retrouvée (66 départs proposés) |
-| cts_strasbourg (dimanche) | cts-strasbourg.zip | 39350 | OK | 2026-12-06 07:50:00 retrouvée (84 départs proposés) |
+| cts_strasbourg (semaine) | cts-strasbourg.zip | 38262 | OK | 2026-12-04 06:28:00 retrouvée (56 départs proposés) |
+| cts_strasbourg (samedi) | cts-strasbourg.zip | 38262 | OK | 2026-12-05 06:00:00 retrouvée (66 départs proposés) |
+| cts_strasbourg (dimanche) | cts-strasbourg.zip | 38262 | OK | 2026-12-06 07:50:00 retrouvée (84 départs proposés) |
 | ilevia_lille (semaine) | ilevia-lille.zip | 37419 | OK | 2026-12-04 12:35:00 retrouvée (7 départs proposés) |
 | ilevia_lille (samedi) | ilevia-lille.zip | 37419 | OK | 2026-12-05 06:59:00 retrouvée (62 départs proposés) |
 | ilevia_lille (dimanche) | ilevia-lille.zip | 37419 | OK | 2026-12-06 16:32:00 retrouvée (29 départs proposés) |
