@@ -992,7 +992,7 @@ test('le délai maximum annule un fournisseur muet et conserve les propositions 
  }finally{clearTimeout(timer);session.dispose();}
 });
 
-test('une marche trop longue et une arrivée trop tôt donnent une alternative hors critères',async()=>{
+test('une marche trop longue est écartée même des alternatives',async()=>{
  const task={label:'Aller',from:HOME,to:MISSION,earliestDeparture:at(7,55),latestArrival:at(9,30),maxEarlyArrivalMinutes:30};
  const router={route:async()=>({status:'calculated',distanceMeters:4000,durationSeconds:300})};
  const providers={test:{name:'Réseau',enabled:()=>true,run:async()=>[
@@ -1005,12 +1005,9 @@ test('une marche trop longue et une arrivée trop tôt donnent une alternative h
  try{
   const v=await done;
   assert.equal(v.total,0);
-  assert.equal(v.alternatives.length,1);
-  const [alternative]=v.alternatives;
-  assert.equal(alternative.feasible,false);
-  assert.ok(alternative.reasons.some(r=>r.startsWith('marche trop longue')));
-  assert.ok(alternative.reasons.some(r=>r.startsWith('arrivée trop tôt')));
-  assert.equal(v.hidden.before,1);
+  assert.equal(v.alternatives.length,0);
+  assert.equal(v.hiddenPool.length,0);
+  assert.equal(v.others.length,0);
  }finally{session.dispose();}
 });
 
@@ -1445,4 +1442,52 @@ test('rail ranking retains distinct connections but merges exact duplicates',()=
  const ranked=H.rank([a,b,{...a}],task);
  const cards=H.selectJourneyCards({task,picks:ranked.picks,others:ranked.others},null);
  assert.equal(cards.length,2,'both rail connections must survive display selection');
+});
+
+test('mission search after uses arrival time and does not repeat earlier arrivals',()=>{
+ const local=h=>'2026-12-03T'+h+':00+01:00';
+ const trip=(departure,arrival)=>({departure:local(departure),arrival:local(arrival)});
+ const arrivingEarlier=trip('08:10','08:45');
+ const arrivingLater=trip('07:40','08:58');
+ const pastDeadline=trip('08:05','09:20');
+ const view={task:{latestArrival:local('09:00')},others:[arrivingEarlier,arrivingLater],latePool:[pastDeadline]};
+ const find=(view,direction,time)=>H.extraJourneysAtEdge(view,null,[],direction,Date.parse(local(time)),3).map(x=>x.journey);
+ assert.deepEqual(find(view,'after','08:56'),[arrivingLater,pastDeadline]);
+ const longWalk={...trip('07:50','08:59'),reasons:['marche trop longue (15,8 km)']};
+ assert.deepEqual(find({...view,hiddenPool:[longWalk]},'after','08:56'),[arrivingLater,pastDeadline]);
+ assert.deepEqual(find({...view,task:{...view.task,latestArrival:local('09:04'),pickupWindowImpossible:false}},'after','08:56'),[arrivingLater]);
+ assert.deepEqual(find({...view,task:{}},'after','07:54'),[arrivingEarlier]);
+ assert.deepEqual(find(view,'before','07:54'),[arrivingLater]);
+});
+
+test('pickup opens the window and the no-toll drive sets its latest usable time',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const src=fs.readFileSync(require.resolve('../app.js'),'utf8');
+ const a=src.indexOf('  function limitePriseEnChargeSansPeage(');
+ const b=src.indexOf('  async function actualiserAvantsSansPeage(',a);
+ const limit=vm.runInNewContext(src.slice(a,b)+';limitePriseEnChargeSansPeage');
+ const ts=t=>'2026-12-09T'+t+':00+01:00';
+ const mission={delivery_end:ts('15:00')};
+ const result=limit(mission,ts('09:00'),2.5);
+ assert.equal(result.iso,new Date(ts('12:30')).toISOString());
+ assert.equal(limit({...mission,pickup_end:ts('10:00')},ts('09:00'),2.5).iso,new Date(ts('10:00')).toISOString());
+ assert.equal(limit(mission,ts('09:00'),null).dureeAConfirmer,true);
+ assert.equal(limit({...mission,delivery_end:ts('10:00')},ts('09:00'),2.5).impossible,true);
+ const journey=arrival=>({legs:[{kind:'ride',mode:'Bus',departure:ts('08:50'),arrival:ts(arrival)}]});
+ assert.ok(!H.assess(journey('09:20'),{latestArrival:result.iso}).reasons.some(r=>/après l’heure|marge insuffisante/.test(r)));
+ assert.ok(H.assess(journey('12:31'),{latestArrival:result.iso}).reasons.some(r=>/après l’heure/.test(r)));
+});
+
+test('long provider walks can use a scooter only within its separate distance limit',async()=>{
+ const time=t=>'2026-12-03T'+t+':00+01:00';
+ const a={lat:45.70,lon:5.30},b={lat:45.71,lon:5.31},c={lat:45.75,lon:5.34};
+ const trip={legs:[{kind:'bus',mode:'Bus',from:'A',to:'B',fromPoint:a,toPoint:b,departure:time('12:00'),arrival:time('12:07')},
+  {kind:'walk',mode:'Marche',from:'B',to:'C',fromPoint:b,toPoint:c,departure:time('12:07'),arrival:time('15:17'),distanceMeters:15822,durationSeconds:11400}]};
+ const task={from:a,to:c,latestArrival:time('16:00'),walkMaxMeters:3000};
+ const router={route:async()=>({status:'calculated',distanceMeters:6000,durationSeconds:1440})};
+ const options={enabled:true,maxKm:8,speedKmh:15,router};
+ assert.equal((await H.completeWalks(trip,task,null,options)).legs.at(-1).kind,'scooter');
+ const overLimit=await H.completeWalks(trip,task,null,{...options,maxKm:5});
+ assert.equal(overLimit.legs.at(-1).kind,'walk');
+ assert.ok(H.assess(overLimit,task).reasons.some(r=>r.startsWith('marche trop longue')));
 });
