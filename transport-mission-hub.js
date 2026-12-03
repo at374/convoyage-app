@@ -1158,6 +1158,7 @@ function nationalResourceForTrip(resources,operator,from,to){
 // sur l'étendue réelle des arrêts (marge ~3 km). Les réseaux urbains « 5 métropoles / villes de France »
 // ajoutés le 20/11 ont un écart résiduel de 10-12 % (quelques km, suburbs) jugé mineur, non corrigé ici.
 const LOCAL_GTFS_NETWORKS=[
+ ['muvistrada-ajaccio','Muvistrada Ajaccio','muvistrada-ajaccio.zip',[41.85,8.58,42.05,8.95]],
  ['totoom-occitanie','TOTOOM','totoom-occitanie.zip',[43.38,3.66,43.71,4.23]],
  ['transpor-pays-or','Transp’Or (Pays de l’Or)','transpor-pays-or.zip',[43.49,3.87,43.69,4.15]],
  ['capbus-agde','CapBus (Agde)','capbus-agde.zip',[43.26,3.39,43.48,3.54]],
