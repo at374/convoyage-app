@@ -2878,7 +2878,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    return (j.source||j.sources?.[0]||'?')+' : véhicule '+(vehicleLeg?.departure?new Date(vehicleLeg.departure).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—')+
     ' → départ retenu (après marche) '+(j.departure?new Date(j.departure).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—');
   });
-  return {task:s.task,...ranked,alternatives,hiddenPool,latePool,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary)=>searchExtra(label,direction,boundary),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:tooEarly.filter(j=>j.reasons.includes('trajet hors plage de jour ou date de mission')).length},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
+  return {task:s.task,...ranked,alternatives,hiddenPool,latePool,extraSession:s,extraCandidates:eligible,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary)=>searchExtra(label,direction,boundary),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:tooEarly.filter(j=>j.reasons.includes('trajet hors plage de jour ou date de mission')).length},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
   // 20/11/2026 (demande Laurent) : pouvoir suggérer la trottinette électrique quand des trajets sont écartés
   // uniquement pour une marche trop longue — seulement si l'option n'est pas déjà activée dans les Réglages.
   scooterEnabled:!!(scooter&&scooter.enabled),
@@ -5458,7 +5458,9 @@ function render(host,v,walkMaxKm){
  // 6 trajets de base — on recherche, parmi les propositions déjà reçues mais pas affichées, celles dont
  // le départ est juste avant (resp. après) la fenêtre de base, les plus proches en premier, pour que
  // chaque clic agrandisse la fenêtre d'un cran sans sauter d'horaire.
- const moreState=host.__cpMore||(host.__cpMore={before:0,after:0});
+ const moreState=host.__cpMore?.session===v.extraSession&&host.__cpMore?host.__cpMore:(host.__cpMore={session:v.extraSession,before:0,after:0,retained:new Map(),active:false});
+ const extraKey=j=>boardingKey(j)||signature(j)||JSON.stringify([j.walkOnly,j.scooterOnly,j.departure,j.arrival]);
+ const currentCandidates=new Map([...(v.extraCandidates||[]),...(v.hiddenPool||[]),...(v.latePool||[])].map(j=>[extraKey(j),j]));
  const coreKeysBase=[boardingKey(next),...coreTimeline.map(it=>boardingKey(it.journey))];
  const boundaryBefore=coreTimeline.length?ms(coreTimeline[0].journey.departure):NaN;
  const boundaryAfter=coreTimeline.length?Math.max(...coreTimeline.map(it=>extraTime(it.journey,v.task,'after'))):NaN;
@@ -5480,16 +5482,25 @@ function render(host,v,walkMaxKm){
   btn.type='button';
   if(v.extraSearching)btn.disabled=true;
   else if(canSearch)btn.onclick=()=>{
-   const boundary=dir==='before'?Math.min(...[...coreTimeline,...beforeExtras].map(it=>extraTime(it.journey,v.task,dir))):Math.max(...[...coreTimeline,...afterExtras].map(it=>extraTime(it.journey,v.task,dir)));
+   const visible=timeline.map(it=>extraTime(it.journey,v.task,dir)).filter(Number.isFinite);
+   const boundary=dir==='before'?Math.min(...visible):Math.max(...visible);
    if(!Number.isFinite(boundary))return;
+   moreState.active=true;
+   for(const it of timeline)moreState.retained.set(extraKey(it.journey),it);
    moreState[dir]++;
    v.searchExtra(dir,boundary);
   };
   else btn.disabled=true;
   return btn;
  };
- const timeline=[...beforeExtras,...coreTimeline,...afterExtras]
-  .sort((x,y)=>ms(x.journey.departure)-ms(y.journey.departure)||ms(x.journey.arrival)-ms(y.journey.arrival));
+ const timelineMap=new Map();
+ if(moreState.active)for(const [key,it] of moreState.retained){
+  const journey=currentCandidates.get(key);
+  if(journey&&!(journey.legs||[]).some(l=>l.kind==='walk'&&Number(l.distanceMeters)>v.task.walkMaxMeters))timelineMap.set(key,{...it,journey});
+ }
+ for(const it of [...beforeExtras,...coreTimeline,...afterExtras])timelineMap.set(extraKey(it.journey),it);
+ if(next)timelineMap.delete(extraKey(next));
+ const timeline=[...timelineMap.values()].sort((x,y)=>ms(x.journey.departure)-ms(y.journey.departure)||ms(x.journey.arrival)-ms(y.journey.arrival));
  if(ordreInverse)timeline.reverse();
  if(next){
   const late=Number.isFinite(next.slackMinutes)&&next.slackMinutes<0;
@@ -5499,6 +5510,7 @@ function render(host,v,walkMaxKm){
  }else if(v.done&&v.task?.afterMissedTransport){
   host.appendChild(el(doc,'p','cp-hub-note','Aucun départ ultérieur trouvé parmi les propositions reçues.'));
  }
+ if(moreState.active)for(const it of timeline)moreState.retained.set(extraKey(it.journey),it);
  if(timeline.length>1){
   // 20/11/2026 : bouton pour inverser l'ordre (départ le plus tôt en premier ↔ départ le plus tard en premier), choix gardé sur ce téléphone.
   const btn=el(doc,'button','cp-hub-ordre',ordreInverse?'↕ Ordre décroissant (toucher pour passer en croissant)':'↕ Ordre croissant (toucher pour passer en décroissant)');
