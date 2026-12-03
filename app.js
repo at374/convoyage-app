@@ -3383,7 +3383,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         }
         if(scope&&!onlyJonction){
           const scoped=tasks.filter(t=>t.label===scope||t.label.startsWith(scope+'@'));
-          const selected=scoped.find(t=>t.liveGps)||scoped.find(t=>transportDays[t.label]===activeDay)||scoped.find(t=>t.label===scope);
+          const onSelectedDay=activeDay&&!scope.includes('@')?scoped.filter(t=>transportDays[t.label]===activeDay):scoped;
+          const selected=onSelectedDay.find(t=>t.liveGps)||onSelectedDay.find(t=>t.label===scope)||onSelectedDay[0];
           tasks.splice(0,tasks.length,...(selected?[selected]:[]));
         }
         if(!scope&&availableTransportDays.length>1&&activeDay)for(const t of tasks)t.lazy=transportDays[t.label]!==activeDay;
