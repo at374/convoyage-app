@@ -2,10 +2,12 @@
 
 Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1374 / 1388 contrôles réussis ; 1 calendriers expirés ; 13 échecs.**
+**1378 / 1392 contrôles réussis ; 1 calendriers expirés ; 13 échecs.**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
+| vai-embrun (semaine) | vai-embrun.zip | 97 | OK | 2026-12-04 08:06:00 retrouvée (26 départs proposés) |
+| vai-embrun (samedi) | vai-embrun.zip | 97 | OK | 2026-12-05 08:06:00 retrouvée (26 départs proposés) |
 | tig-issoudun (semaine) | tig-issoudun.zip | 15 | OK | 2026-12-04 08:20:00 retrouvée (3 départs proposés) |
 | tig-issoudun (samedi) | tig-issoudun.zip | 15 | OK | 2026-12-05 14:10:00 retrouvée (6 départs proposés) |
 | u-vagabondu | u-vagabondu.zip |  | ÉCHEC | fichier absent |
@@ -79,7 +81,9 @@ Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | courchevel-cable (semaine) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-04 07:30:00 non retrouvée (0 départs proposés) |
 | courchevel-cable (samedi) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-05 07:30:00 non retrouvée (0 départs proposés) |
 | courchevel-cable (dimanche) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-06 07:30:00 non retrouvée (0 départs proposés) |
-| navettes-tignes (semaine) | navettes-tignes.zip | 194 | OK | 2026-12-04 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (semaine) | navettes-tignes.zip | 296 | OK | 2026-12-04 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (samedi) | navettes-tignes.zip | 296 | OK | 2026-12-05 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (dimanche) | navettes-tignes.zip | 296 | OK | 2026-12-06 08:30:00 retrouvée (8 départs proposés) |
 | tignes_2100_hiver (samedi) | tignes-2100-hiver.zip | 57 | OK | 2026-12-12 06:30:00 retrouvée (20 départs proposés) |
 | tignes_2100_hiver (dimanche) | tignes-2100-hiver.zip | 57 | OK | 2026-12-13 06:30:00 retrouvée (20 départs proposés) |
 | tignes_2100_hiver (semaine) | tignes-2100-hiver.zip | 57 | OK | 2026-12-14 06:30:00 retrouvée (28 départs proposés) |
