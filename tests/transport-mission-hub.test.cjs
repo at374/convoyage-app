@@ -1434,3 +1434,12 @@ test('SNCF does not search wider when a direct train is already available',async
  await provider.run({from:{lat:45.9,lon:6.12},to:{lat:45.76,lon:4.85},latestArrival:at(12,0)});
  assert.deepEqual(radii,[3000]);
 });
+
+test('rail ranking retains distinct connections but merges exact duplicates',()=>{
+ const task={latestArrival:at(12,0)};
+ const ride=(dep,arr,from,to,id)=>({...bus(dep,arr,from,to,{line:id,provider:'SNCF'}),mode:'Train',gtfsRaw:{network:'SNCF',tripId:id,date:'2026-11-16'}});
+ const first=ride(at(8,0),at(8,30),HOME,STOP1,'T1');
+ const make=(id,minute)=>H.assess({source:'SNCF',sources:['SNCF'],missing:[],legs:[first,ride(at(9,minute),at(10,minute),STOP1,MISSION,id)]},task);
+ const a=make('T2',0),b=make('T3',20);
+ assert.equal(H.rank([a,b,{...a}],task).total,2);
+});
