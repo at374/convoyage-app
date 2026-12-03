@@ -243,3 +243,40 @@ test('quotation vehicle enriches incomplete open mission and preserves known fie
   assert.equal(only.vehicle.model,'ATTO 2 DMI');
   assert.ok(only.vehicle.competences.includes('Plaque W'));
 });
+
+test('robot preserves previously known vehicle fields when a mission becomes quotation-only',async()=>{
+  const src=fs.readFileSync(require.resolve('../server/hiflow-sync-deploy/hiflow-sync.cjs'),'utf8');
+  const start=src.indexOf('  // Absence de compétence dans une réponse partielle');
+  const end=src.indexOf('  await supabaseUpsert(SUPABASE_URL',start);
+  assert.ok(start>=0&&end>start);
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const run=new AsyncFunction('rows','USER_ID','SUPABASE_URL','SERVICE_KEY','fetch',src.slice(start,end));
+  const rows=[
+    {kind:'disponible',external_id:'1302204',status:'plus_vue',fee:55,fees:{devis_numero:5141545,devis_total:72.9,devis_accepte:0},vehicle:{brand:'BYD',energy:'inconnue',category:'Citadine'}},
+    {kind:'disponible',external_id:'1302205',vehicle:{competences:['Plaque W']},fees:{devis_numero:5141546}},
+    {kind:'disponible',external_id:'1302206',vehicle:{model:'Nouveau modèle',competences:['Plaque W']},fees:{devis_numero:5141547}},
+    {kind:'disponible',external_id:'1302207',vehicle:{}}
+  ];
+  const feesBefore=JSON.stringify(rows[0].fees);
+  await run(rows,'user-1','https://example.invalid','test',async url=>{
+    const p=new URL(url).searchParams;
+    assert.equal(p.get('user_id'),'eq.user-1');
+    assert.equal(p.get('platform'),'eq.Hiflow');
+    assert.equal(p.get('kind'),'eq.disponible');
+    assert.equal(p.get('external_id'),'in.(1302204,1302205,1302206,1302207)');
+    return {ok:true,json:async()=>[
+      {external_id:'1302204',vehicle:{brand:'BYD',model:'ATTO 2 DMI',energy:'hybride',category:'SUV',gearbox:'automatique',competences:['Plaque W']}},
+      {external_id:'1302205',vehicle:{brand:'Renault',model:'Clio'}},
+      {external_id:'1302206',vehicle:{model:'Ancien modèle',energy:'essence'}},
+      {external_id:'1302207',vehicle:{brand:'Peugeot',model:'208'}}
+    ]};
+  });
+  assert.deepEqual(rows[0].vehicle,{brand:'BYD',model:'ATTO 2 DMI',energy:'hybride',category:'Citadine',gearbox:'automatique',competences:['Plaque W']});
+  assert.equal(rows[0].status,'plus_vue');
+  assert.equal(rows[0].fee,55);
+  assert.equal(JSON.stringify(rows[0].fees),feesBefore);
+  assert.equal(rows[1].vehicle.model,'Clio');
+  assert.equal(rows[2].vehicle.model,'Nouveau modèle');
+  assert.equal(rows[2].vehicle.energy,'essence');
+  assert.deepEqual(rows[3].vehicle,{});
+});
