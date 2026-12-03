@@ -1444,7 +1444,7 @@ test('rail ranking retains distinct connections but merges exact duplicates',()=
  assert.equal(cards.length,2,'both rail connections must survive display selection');
 });
 
-test('mission search after uses arrival time and does not repeat earlier arrivals',()=>{
+test('mission search after uses departure time and includes late arrivals',()=>{
  const local=h=>'2026-12-03T'+h+':00+01:00';
  const trip=(departure,arrival)=>({departure:local(departure),arrival:local(arrival)});
  const arrivingEarlier=trip('08:10','08:45');
@@ -1452,10 +1452,10 @@ test('mission search after uses arrival time and does not repeat earlier arrival
  const pastDeadline=trip('08:05','09:20');
  const view={task:{latestArrival:local('09:00')},others:[arrivingEarlier,arrivingLater],latePool:[pastDeadline]};
  const find=(view,direction,time)=>H.extraJourneysAtEdge(view,null,[],direction,Date.parse(local(time)),3).map(x=>x.journey);
- assert.deepEqual(find(view,'after','08:56'),[arrivingLater,pastDeadline]);
+ assert.deepEqual(find(view,'after','07:54'),[pastDeadline,arrivingEarlier]);
  const longWalk={...trip('07:50','08:59'),reasons:['marche trop longue (15,8 km)']};
- assert.deepEqual(find({...view,hiddenPool:[longWalk]},'after','08:56'),[arrivingLater,pastDeadline]);
- assert.deepEqual(find({...view,task:{...view.task,latestArrival:local('09:04'),pickupWindowImpossible:false}},'after','08:56'),[arrivingLater]);
+ assert.deepEqual(find({...view,hiddenPool:[longWalk]},'after','07:39'),[arrivingLater,pastDeadline,arrivingEarlier]);
+ assert.deepEqual(find({...view,task:{...view.task,latestArrival:local('09:04'),pickupWindowImpossible:false}},'after','07:54'),[pastDeadline,arrivingEarlier]);
  assert.deepEqual(find({...view,task:{}},'after','07:54'),[arrivingEarlier]);
  assert.deepEqual(find(view,'before','07:54'),[arrivingLater]);
 });
