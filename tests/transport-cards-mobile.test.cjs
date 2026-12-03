@@ -321,3 +321,23 @@ test('la recherche ciblée ne bascule pas vers un autre jour si le jour sélecti
  assert.deepEqual(select([fourth,third],'Retour',false,null,days),[fourth]);
  assert.deepEqual(select([fourth,third],third.label,false,'2026-12-03',days),[third]);
 });
+test('une fiche flexible prépare Aller et Retour du jour choisi à l’ouverture',()=>{
+ const begin=app.indexOf('        const chercherLesDeux =');
+ const end=app.indexOf('        const individual=',begin);
+ assert.ok(begin>=0&&end>begin);
+ const scope=new Function('flexibleReturn','deliveryStartFloor','activeDay','apresPriseEnCharge','liveDelayPlan','onlyJonction','onlyLabel','refreshLabel','refresh','autoLabel',app.slice(begin,end)+'return scope;');
+ assert.equal(scope(true,null,'2026-12-08',false,false,false,null,null,false,'Aller'),'');
+ assert.equal(scope(true,null,'2026-12-08',false,false,false,'Retour',null,false,'Aller'),'Retour');
+ assert.equal(scope(true,null,'2026-12-08',true,false,false,null,null,false,'Retour'),'Retour');
+});
+test('la sélection initiale garde un trajet du matin dans un créneau flexible',()=>{
+ const H=require('../transport-mission-hub.js');
+ const time=h=>'2026-12-08T'+h+':00+01:00';
+ const ride=(i,dep,arr,slack)=>({departure:time(dep),arrival:time(arr),slackMinutes:slack,marginMinutes:5,durationMinutes:15,
+  legs:[{kind:'bus',mode:'Bus',line:String(i),departure:time(dep),arrival:time(arr)}]});
+ const morning=ride(1,'08:35','08:50',520);
+ const afternoon=Array.from({length:8},(_,i)=>ride(i+2,'16:50','17:05',25));
+ const selected=H.selectJourneyCards({task:{latestArrival:time('17:30'),windowKind:'arrival',windowStartMs:Date.parse(time('09:00'))},others:[...afternoon,morning]},null);
+ assert.equal(selected.length,6);
+ assert.ok(selected.includes(morning));
+});
