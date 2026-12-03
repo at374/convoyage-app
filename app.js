@@ -3200,7 +3200,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         if (aCalculer.length) {
           for (const mission of aCalculer) {
             const entree = {promise:null, valeur:null};
-            entree.promise = avantRouteSansPeage(mission).then(h => { entree.valeur = h; entree.promise = null; });
+            entree.promise = avantRouteSansPeage(mission).catch(() => null).then(h => { entree.valeur = h; entree.promise = null; });
             routes.set(mission, entree);
           }
         }
@@ -3301,7 +3301,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           if(target){
             target.from={lat:liveReroutePosition.lat,lon:liveReroutePosition.lon};
             target.fromName='Position GPS actuelle';target.fromAddress=liveReroutePosition.address;target.fromCity=liveReroutePosition.city;target.earliestDeparture=new Date(liveRerouteAt).toISOString();
-            target.plannedArrivalDeadline=pickupDate||target.latestArrival;
+            target.plannedArrivalDeadline=target.latestArrival||pickupDate;
             target.latestArrival=parisIso(parisServiceDay(new Date(liveRerouteAt).toISOString()),23,59);
             target.afterMissedTransport=true;target.allowJustifiedDelay=true;
             target.approximateFrom=false;target.approximateEndpoint=false;
