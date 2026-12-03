@@ -239,6 +239,7 @@ test('une grille déjà en cache ne masque pas l’actualisation de la jonction 
  const context={onlyJonction:false,refresh:false,signature:'mission',searchSignature:'mission',searchKey:'key',memoryKey:'key',
   transportSearches:new Map([['key',active]]),remainingTasks:[],attachedSearches:new Set(),transportHub:null,panel,
   activeDay:'2026-11-26',startDayLabels:day=>assert.equal(day,'2026-11-26'),
+  bindCachedSearches:current=>assert.equal(current,session),
   displayUpdate:(label,view)=>updates.push({label,view})};
  assert.equal(runInNewContext('(function(){\n'+section+'\n})()',context),true);
  assert.equal(context.transportHub,session);
@@ -266,10 +267,10 @@ test('une recherche abandonnée (aucun résultat reçu, trop ancienne) n’est p
  const stale={signature:'mission',session,updates:new Map(),createdAt:Date.now()-4*60000,
   attach(){attached=true;}};
  const context={onlyJonction:false,refresh:false,signature:'mission',searchSignature:'mission',searchKey:'key',memoryKey:'key',
-  transportSearches:new Map([['key',stale]]),remainingTasks:[],attachedSearches:new Set(),transportHub:null,panel,
+  transportSearches:new Map([['key',stale]]),tasks:[],attachedSearches:new Set(),transportHub:null,panel,
   activeDay:'2026-11-26',startDayLabels:()=>{assert.fail('startDayLabels ne doit pas être appelé pour une recherche abandonnée');},
   displayUpdate:()=>{}};
- // remainingTasks est vide ici (hors-sujet pour ce test) : le code retombe alors sur son propre
+ // tasks est vide ici (hors-sujet pour ce test) : le code retombe alors sur son propre
  // raccourci légitime « plus rien à chercher » (return true), qu'on ignore volontairement — seul compte
  // ici le fait que la recherche abandonnée n'a pas été ré-attachée (attach jamais appelé, attachedSearch
  // et transportHub restés à null).
