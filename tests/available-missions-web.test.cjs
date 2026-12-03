@@ -51,7 +51,7 @@ test('Return proposals exclude withdrawn missions', () => {
   assert.equal(result[0].horaires,true);
 });
 test('Older loads cannot overwrite newer mission lists', () => {
-  const load = app.slice(app.indexOf('async function charger(silencieux)'));
+  const load = app.slice(app.indexOf('async function charger(silencieux, ouvertureAgenda = false)'));
   assert.match(load, /generation !== generationChargementMissions\) return;[\s\S]*?Object\.assign\(etat, \{ missions:/);
 });
 test('Reconnect triggers refresh', () => {
