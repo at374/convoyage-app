@@ -2783,13 +2783,14 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const s=state[label];if(disposed||!s||s.extraSearching||!Number.isFinite(boundary))return [];
   const task=s.task,early=ms(task.earliestDeparture),late=ms(task.latestArrival);
   const byArrival=extraUsesArrival(task,direction),minute=60000,margin=marginFor(task)*minute;
-  const hardLimit=Number.isFinite(late)&&task.pickupWindowImpossible!==undefined?late-margin:Infinity;
-  if(task.pickupWindowImpossible||direction==='after'&&boundary>=hardLimit)return [];
+  // La limite de mission reste évaluée par assess() sur la tâche originale.
+  const hardLimit=direction==='after'?Infinity:(Number.isFinite(late)&&task.pickupWindowImpossible!==undefined?late-margin:Infinity);
+  if(task.pickupWindowImpossible&&direction!=='after')return [];
   // A fresh provider query on every click, including when a previous window was empty.
   const cursor=s.extraCursor?.[direction];
   const edge=Number.isFinite(cursor)?(direction==='before'?Math.min(cursor,boundary):Math.max(cursor,boundary)):boundary;
   const pivot=edge+(direction==='before'?-minute:minute);
-  const queryEnd=byArrival?Math.min(hardLimit,edge+7200000):Infinity;
+  const queryEnd=byArrival?edge+7200000:Infinity;
   const variant={...task,windowKind:undefined,windowStartMs:undefined,windowEndMs:undefined,
    ...(direction==='before'?{latestArrival:new Date(pivot+margin).toISOString()}:byArrival?{latestArrival:new Date(queryEnd+margin).toISOString()}:
     {earliestDeparture:new Date(Math.max(pivot,Number.isFinite(early)?early:pivot)).toISOString(),latestArrival:undefined})};
@@ -5361,7 +5362,7 @@ function selectJourneyCards(view,next,limit=6){
 // déjà affichées quand aucun trajet normal n'est trouvé) une fois le pool normal épuisé, marqué `relaxed`
 // pour que render() l'affiche avec un repère visuel distinct.
 function extraUsesArrival(task,direction){
- return direction==='after'&&Number.isFinite(ms(task?.latestArrival));
+ return false;
 }
 function extraTime(journey,task,direction){
  return ms(extraUsesArrival(task,direction)?journey?.arrival:journey?.departure);
@@ -5372,8 +5373,6 @@ function extraJourneysAtEdge(view,next,excludeKeys,direction,boundaryMs,count){
  const collect=(list,relaxed)=>list.filter(j=>j!==next).filter(journey=>{
   const time=extraTime(journey,view.task,direction);
   if(!Number.isFinite(time)||(journey.reasons||[]).some(r=>r.startsWith('marche trop longue')))return false;
-  if(extraUsesArrival(view.task,direction)&&view.task.pickupWindowImpossible!==undefined&&
-     (view.task.pickupWindowImpossible||time>ms(view.task.latestArrival)-marginFor(view.task)*60000))return false;
   if(direction==='before'?time>=boundaryMs:time<=boundaryMs)return false;
   const key=boardingKey(journey);
   if(key&&seen.has(key))return false;
@@ -5382,8 +5381,9 @@ function extraJourneysAtEdge(view,next,excludeKeys,direction,boundaryMs,count){
  }).map(journey=>({journey,relaxed}));
  const byTime=(a,b)=>(direction==='before'?-1:1)*(extraTime(a.journey,view.task,direction)-extraTime(b.journey,view.task,direction));
  const primary=collect([...(view.picks||[]).map(p=>p.journey),...(view.others||[])],false).sort(byTime);
- if(extraUsesArrival(view.task,direction)){
-  return [...primary,...collect(view.hiddenPool||[],true),...collect(view.latePool||[],false)].sort(byTime).slice(0,count);
+ if(direction==='after'){
+  const late=Number.isFinite(ms(view.task?.latestArrival))?collect(view.latePool||[],false):[];
+  return [...primary,...collect(view.hiddenPool||[],true),...late].sort(byTime).slice(0,count);
  }
  if(primary.length>=count)return primary.slice(0,count);
  const relaxed=collect(view.hiddenPool||[],true).sort(byTime);
