@@ -1158,6 +1158,7 @@ function nationalResourceForTrip(resources,operator,from,to){
 // sur l'étendue réelle des arrêts (marge ~3 km). Les réseaux urbains « 5 métropoles / villes de France »
 // ajoutés le 20/11 ont un écart résiduel de 10-12 % (quelques km, suburbs) jugé mineur, non corrigé ici.
 const LOCAL_GTFS_NETWORKS=[
+ ['vai-embrun','Vaï Embrun','vai-embrun.zip',[44.49,6.42,44.61,6.57]],
  ['tig-issoudun','TIG+R Issoudun','tig-issoudun.zip',[46.70,1.75,47.15,2.25]],
  ['u-vagabondu','U Vagabondu','u-vagabondu.zip',[41.95,8.48,42.45,9.12]],
  ['a-citadina','A Citadina Porto-Vecchio','a-citadina.zip',[41.45,9.12,41.72,9.42]],
