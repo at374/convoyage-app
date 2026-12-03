@@ -391,9 +391,9 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     ecrireLocal('cp_annul', partage);
   }
   let generationChargementMissions = 0;
-  async function charger(silencieux) {
+  async function charger(silencieux, ouvertureAgenda = false) {
     if (!api?.connecte) return;
-    if (silencieux && pauseActive()) return;   // V146 : heures de désactivation
+    if (silencieux && !ouvertureAgenda && pauseActive()) return;   // V146 : heures de désactivation
     const generation = ++generationChargementMissions;
     try {
       const [missions, alertes, reglages, factures] = await Promise.all([api.missions(), api.alertes(), api.reglages(), api.factures()]);
@@ -4884,7 +4884,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
 
   // ---------- Navigation ----------
-  for (const b of document.querySelectorAll('#onglets button')) b.onclick = () => { etat.onglet = b.dataset.onglet; afficher(); window.scrollTo(0, 0); };
+  for (const b of document.querySelectorAll('#onglets button')) b.onclick = () => {
+    etat.onglet = b.dataset.onglet;
+    afficher();
+    window.scrollTo(0, 0);
+    if (etat.onglet === 'agenda' && !window.CPNatif && pauseActive()) charger(true, true);
+  };
   $('actualiser').onclick = () => charger(false);
   $('pastille').onclick = feuilleEtat;
   setInterval(majPastille, 30000);
