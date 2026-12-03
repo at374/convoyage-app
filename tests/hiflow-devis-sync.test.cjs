@@ -217,3 +217,29 @@ test('quotation-only journey 1302204 is restored without treating it as open ava
   assert.equal(CPSync.buildRows({cp95_devis:{987654:{...parsed,mission:undefined}}},'user-1',{plateformes:['Hiflow']}).length,0);
   assert.equal(CPSync.buildRows({...store,cp72_acceptees:{Hiflow:{1:{external_id:'123456',ids:{id_journey:'1302204'}}}}},'user-1',{plateformes:['Hiflow']}).filter(r=>r.kind==='disponible').length,0);
 });
+
+test('quotation vehicle enriches incomplete open mission and preserves known fields and W', () => {
+  const payload = reponseDevis('pending');
+  const q = payload.response.quotations[0];
+  q.vehicle = {brand:'BYD',model:'ATTO 2 DMI',engine_type:'hybrid'};
+  q.additional_services = ['Option w-garage'];
+  q.journey = {id_journey:1290066, vehicle:{brand:'',model:null},
+    stations:{start:{address:{city:'Annecy',zip_code:'74000'}},end:{address:{city:'Albertville',zip_code:'73200'}}},
+    dates:{start:'209912090900',end:'209912091200'}};
+  const parsed = CPNet.devisHiflow(payload)[0];
+  assert.equal(parsed.mission.vehicle.brand,'BYD');
+  assert.equal(parsed.mission.vehicle.model,'ATTO 2 DMI');
+  assert.ok(parsed.mission.vehicle.energy);
+  const base = {external_id:'1290066',from:'Annecy',to:'Albertville',vehicle:{brand:'BYD',energy:'inconnue',category:'SUV'}};
+  const store = {cp95_devis:{1290066:parsed},cp50_hiflow_missions:{1290066:base}};
+  const row = CPSync.buildRows(store,'user-1',{plateformes:['Hiflow']})[0];
+  assert.equal(row.vehicle.model,'ATTO 2 DMI');
+  assert.equal(row.vehicle.energy,parsed.mission.vehicle.energy);
+  assert.equal(row.vehicle.category,'SUV');
+  assert.ok(row.vehicle.competences.includes('Plaque W'));
+  assert.equal(row.fees.devis_numero,1290066);
+  assert.equal(row.fee,82.6);
+  const only = CPSync.buildRows({cp95_devis:store.cp95_devis},'user-1',{plateformes:['Hiflow']})[0];
+  assert.equal(only.vehicle.model,'ATTO 2 DMI');
+  assert.ok(only.vehicle.competences.includes('Plaque W'));
+});

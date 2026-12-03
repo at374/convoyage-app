@@ -244,13 +244,12 @@ async function lireMesDevis(page, devisBucket) {
   for (let i = 0; i < 20; i++) {
     if (/\/login/.test(page.url())) throw new Error('déconnecté en cours de lecture');
     if (Date.now() - debutPagination > 90000) { console.log('[hiflow-sync] devis : budget de temps de pagination atteint (90 s), arrêt.'); break; }
-    const pag = (await page.$('.pagination-tableJourneyList')) || (await page.$('[class*="pagination-table"]'));
-    if (!pag) break;
-    const next = await pag.$('[data-action="next"]');
-    if (!next) break;
-    const disabled = await next.evaluate((n) => n.disabled || n.getAttribute('aria-disabled') === 'true' || /disabled/i.test(n.className || ''));
+    const next = page.locator('.pagination-tableJourneyList:visible [data-action="next"]:visible, [class*="pagination-table"]:visible [data-action="next"]:visible').first();
+    if (!(await next.count())) { console.log('[hiflow-sync] devis : aucune pagination suivante visible'); break; }
+    const disabled = await next.evaluate(n => n.disabled || n.getAttribute('aria-disabled') === 'true' || !!n.closest('.disabled,[aria-disabled="true"]'));
     if (disabled) break;
-    await sleep(jitter(3500, 1800));
+    await sleep(jitter(3500,1800));
+    if (!(await next.isVisible())) { console.log('[hiflow-sync] devis : pagination masquée avant clic'); break; }
     await next.click({timeout:5000});
     // Give the final page's asynchronous response time to reach the capture handler.
     await sleep(3500);
@@ -327,24 +326,33 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     // Rotation déterministe : ne pas relire systématiquement les cinq mêmes fiches.
     candidats.sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
     const debut = candidats.length ? Math.floor(Date.now()/600000)*5 % candidats.length : 0;
-    const ids = candidats.slice(debut).concat(candidats.slice(0,debut)).slice(0,5);
+    // Priorité aux devis dont les données véhicule sont absentes : la liste ouverte
+    // ne suffit pas à enrichir ces missions (ex. devis 1302204).
+    const devisIncomplets = [...new Set(actifs.filter(q => {
+      const v = missionsBucket[String(q.id_journey)]?.vehicle || q.mission?.vehicle;
+      return !v?.brand || !v?.model;
+    }).map(q => String(q.id_journey)))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+    const offsetDevis = devisIncomplets.length ? Math.floor(Date.now()/600000)*3 % devisIncomplets.length : 0;
+    const prioritaires = devisIncomplets.slice(offsetDevis).concat(devisIncomplets.slice(0,offsetDevis)).slice(0,3);
+    const ids = [...new Set([...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,5);
     const limite = Date.now() + 30000;
-    let confirms = 0;
+    let confirms = 0, redirections = 0, nonConfirmes = 0, tentatives = 0;
     for (const id of ids) {
       const restant = limite - Date.now();
       if (restant <= 0) break;
+      tentatives++;
       try {
         await page.goto(BASE_URL + '/transfer/' + id + '/quotation', {waitUntil:'domcontentloaded', timeout:Math.min(6000,restant)});
         const destination = new URL(page.url());
-        if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') continue;
+        if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') { redirections++; continue; }
         const option = page.getByText(/^Option w-garage$/i, {exact:true}).first();
-        await option.waitFor({state:'visible', timeout:Math.max(1,Math.min(1500,limite-Date.now()))});
+        await option.waitFor({state:'visible', timeout:Math.max(1,Math.min(3500,limite-Date.now()))});
         for (const q of actifs.filter(q => String(q.id_journey) === id)) q.competences = ['Plaque W'];
         if (missionsBucket[id]) { const m = missionsBucket[id]; m.vehicle = {...(m.vehicle || {}), competences:[...new Set([...(m.vehicle?.competences || []).filter(x=>x !== 'Plaque W non obligatoire'),'Plaque W'])]}; }
         confirms++;
-      } catch (_) { /* Absence de preuve : aucune compétence ajoutée. */ }
+      } catch (_) { nonConfirmes++; /* Absence de preuve : aucune compétence ajoutée. */ }
     }
-    console.log('[hiflow-sync] option W fiches ciblées : '+confirms+' confirmées / '+ids.length+' ciblées');
+    console.log('[hiflow-sync] option W fiches ciblées : '+confirms+' confirmées / '+ids.length+' ciblées · '+tentatives+' tentatives · '+redirections+' redirections · '+nonConfirmes+' sans confirmation');
 
   } catch (e) {
     statut = 'erreur';

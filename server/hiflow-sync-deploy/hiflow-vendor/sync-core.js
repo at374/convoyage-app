@@ -101,6 +101,15 @@ if (Array.isArray(v.suites)) { const L = v.suites.slice(0, 8).map(s => ({ id: st
   }
   function appliquerDevis(r, q) {
     if (!r || !q || !Number.isSafeInteger(Number(q.id_quotation)) || Number(q.id_quotation)<=0 || REFUS.test(q.statut || '')) return r;
+    // Un devis peut compléter le véhicule sans remplacer les champs déjà fiables.
+    const complement = vehicle(q.mission?.vehicle);
+    if (complement) {
+      const current = {...(r.vehicle || {})};
+      for (const k of ['brand','model','energy','category','gearbox']) {
+        if ((!current[k] || /^(inconnu[e]?|unknown)$/i.test(current[k])) && complement[k] && !/^(inconnu[e]?|unknown)$/i.test(complement[k])) current[k] = complement[k];
+      }
+      if (Object.keys(current).length) r.vehicle = current;
+    }
     const f = q.prestation == null ? { ...(r.fees || {}) } : {};
     for (const [k, v] of Object.entries(q.frais || {})) if (Number(v) > 0) f[k] = Number(v);
     if (Array.isArray(q.competences) && q.competences.some(x => /^(Plaque W|Plaque W garage obligatoire)$/i.test(x))) {

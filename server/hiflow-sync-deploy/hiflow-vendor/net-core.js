@@ -319,7 +319,12 @@
       if (!/^\d{3,10}$/.test(id) || !/^\d{5,10}$/.test(idj)) return null;
       const montants = { carburant: montant(p.gas_fee), peage: montant(p.toll_fee), taxi: montant(p.taxi_fee), transport: montant(p.extra_transport_fee), hebergement: montant(p.accommodation_fee), exceptionnels: montant(p.exceptional_fee) };
       // Normalize only the business fields already permitted by the journey parser.
-      const mission = trajetsHiflow({response:{journeys:[{...j, stations:j.stations || j.station, dates:j.dates || j.date}]}})?.[0];
+      // Le véhicule peut être fourni au niveau du devis plutôt que du trajet.
+      const vehicle = {...(isObj(q.vehicle) ? q.vehicle : {})};
+      for (const [k,v] of Object.entries(isObj(j.vehicle) ? j.vehicle : {})) {
+        if (v != null && v !== '') vehicle[k] = v;
+      }
+      const mission = trajetsHiflow({response:{journeys:[{...j, vehicle, stations:j.stations || j.station, dates:j.dates || j.date}]}})?.[0];
       const competences = competencesMissionW(q, q.vehicle, j, j.vehicle);
       return { ...(mission?.from && mission?.to && mission?.dates?.pickup_start && mission?.dates?.delivery_end ? {mission} : {}), competences, id_quotation: id, id_journey: idj, statut: clean(q.status || '').toLowerCase().slice(0, 30), prestation: montant(p.conveyor_remuneration),
         frais: Object.fromEntries(Object.entries(montants).filter(([, v]) => v != null)), total: montant(p.total_conveyor_fee),
