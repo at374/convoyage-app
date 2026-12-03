@@ -42,7 +42,7 @@ test('Actualisation indépendante : chaque section dispose de son bouton et ne r
   assert.match(app, /Actualiser '\+key/);
   assert.match(app, /transportRefreshLabel=key/);
   assert.match(app, /startTransportHub\(false,key\)/);
-  assert.match(app, /onlyLabel\|\|refreshLabel\|\|\(refresh\?'':autoLabel\)/);
+  assert.match(app, /onlyLabel\|\|refreshLabel\|\|\(refresh\|\|chercherLesDeux\?'':autoLabel\)/);
   assert.match(app, /const cachedViews=!onlyJonction&&stored\?\.views&&\(!refresh\|\|!!refreshLabel\)/);
   assert.match(app, /const resetLabels=tasks\.map\(t=>t\.label\)/);
   assert.ok(app.includes('existingSearch.signature===searchSignature'));
@@ -89,9 +89,12 @@ test('Recherche sélective : l’heure dépassée seule ne termine jamais l’Al
   const select=overrides=>runInNewContext('(function(){'+app.slice(start,end)+';return scope;})()',{
     lireLocal:()=>({}), SUIVI_CONVOYAGE_KEY:'gps', missionKey:'m', m:{status:'acceptee',pickup_start:'2026-01-01'},
     arriveeGps:()=>null,next:null,liveDelayPlan:null,onlyJonction:false,onlyLabel:null,refresh:false,refreshLabel:null,
+    flexibleReturn:false,deliveryStartFloor:null,activeDay:'2026-12-08',
     ...overrides
   });
   assert.equal(select({}), 'Aller');
+  assert.equal(select({flexibleReturn:true}), '');
+  assert.equal(select({flexibleReturn:true,onlyLabel:'Retour'}), 'Retour');
   assert.equal(select({lireLocal:()=>({m:{status:'prise_en_charge'}})}), 'Aller');
   assert.equal(select({lireLocal:()=>({m:{status:'en_route'}})}), 'Retour');
   assert.equal(select({lireLocal:()=>({m:{status:'en_route'}}),next:{}}), 'Jonction');
