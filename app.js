@@ -3305,7 +3305,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             const startIso=inferredReturn?plancher(departureAfterDelivery(new Date(estimatedMs).toISOString())):first?plancher(departureAfterDelivery(firstStart)):parisIso(d,8,0);
             const endMs=inferredReturn?Date.parse(dayEnd(d)):(last&&deliveryEndMs?deliveryEndMs:Date.parse(siteEnd(d)));
             if(inferredReturn&&Date.parse(startIso)-securityMarginMin*60000>Math.min(Date.parse(parisIso(d,15,0)),Date.parse(origT.delivery_end||'')||Infinity))continue;
-            tasks.push({...retourBase,label:d===dPlan?'Retour':'Retour@'+d,siteCloseMinutes:closeFor(last?origT.delivery_end:null),earliestDeparture:inferredReturn||first?startIso:parisIso(d,4,0),
+            tasks.push({...retourBase,label:d===dPlan?'Retour':'Retour@'+d,siteCloseMinutes:inferredReturn?1140:closeFor(last?origT.delivery_end:null),earliestDeparture:inferredReturn||first?startIso:parisIso(d,4,0),
               ...(inferredReturn?{convoyageSansPeageAVerifier:true,deadlineEstimated:true}:{}),
               windowKind:'departure',windowStartMs:Date.parse(startIso),windowEndMs:endMs});
           }
