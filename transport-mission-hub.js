@@ -517,6 +517,22 @@ async function completeWalks(j,task,router,scooter,regional){
   missing.push(...(best.missing||[]));
   return renameEnds({...best,legs:chosen},{fromName,toName}).legs;
  };
+ const scooterLeg=async(a,b,fromName,toName,{startMs,endMs})=>{
+  if(!scooter?.enabled||!scooter.router)return null;
+  {
+   let sr=null;try{sr=await scooter.router.route(a,b);}catch(_){}
+   const limit=(finite(scooter.maxKm)&&scooter.maxKm>0?scooter.maxKm:8)*1000,speed=finite(scooter.speedKmh)&&scooter.speedKmh>0?Math.min(30,Math.max(5,scooter.speedKmh)):15;
+   if(sr&&sr.status==='calculated'&&finite(sr.distanceMeters)&&sr.distanceMeters>=0&&sr.distanceMeters<=limit){
+    const seconds=Math.max(60,Math.round(sr.distanceMeters/(speed/3.6)));
+    const start=Number.isFinite(startMs)?startMs:endMs-seconds*1000;
+    if(!Number.isFinite(start)||Number.isFinite(endMs)&&start+seconds*1000>endMs)return null;
+    return [leg({kind:'scooter',mode:'Trottinette',from:fromName,to:toName,fromPoint:a,toPoint:b,
+     departure:new Date(start).toISOString(),arrival:new Date(start+seconds*1000).toISOString(),distanceMeters:sr.distanceMeters,durationSeconds:seconds,
+     walkSource:'valhalla-bicycle',geometry:sr.geometry,steps:sr.steps,speedKmh:speed})];
+   }
+  }
+  return null;
+ };
  const footLeg=async(a,b,fromName,toName,{startMs,endMs})=>{
   const r=await call(a,b);if(!r)return null;
   const walkMax=Number.isFinite(task.walkMaxMeters)?task.walkMaxMeters:null;
@@ -527,16 +543,9 @@ async function completeWalks(j,task,router,scooter,regional){
    const sub=await trySubstituteLongWalk(a,b,fromName,toName,{startMs,endMs});
    if(sub)return sub;
   }
-  if(walkMax!==null&&r.distanceMeters>walkMax&&scooter&&scooter.enabled&&scooter.router){
-   let sr=null;try{sr=await scooter.router.route(a,b);}catch(_){}
-   const limit=(finite(scooter.maxKm)&&scooter.maxKm>0?scooter.maxKm:8)*1000,speed=finite(scooter.speedKmh)&&scooter.speedKmh>0?Math.min(30,Math.max(5,scooter.speedKmh)):15;
-   if(sr&&sr.status==='calculated'&&finite(sr.distanceMeters)&&sr.distanceMeters>=0&&sr.distanceMeters<=limit){
-    const seconds=Math.max(60,Math.round(sr.distanceMeters/(speed/3.6)));
-    const start=Number.isFinite(startMs)?startMs:endMs-seconds*1000;
-    return [leg({kind:'scooter',mode:'Trottinette',from:fromName,to:toName,fromPoint:a,toPoint:b,
-     departure:new Date(start).toISOString(),arrival:new Date(start+seconds*1000).toISOString(),distanceMeters:sr.distanceMeters,durationSeconds:seconds,
-     walkSource:'valhalla-bicycle',geometry:sr.geometry,steps:sr.steps,speedKmh:speed})];
-   }
+  if(walkMax!==null&&r.distanceMeters>walkMax){
+   const replacement=await scooterLeg(a,b,fromName,toName,{startMs,endMs});
+   if(replacement)return replacement;
   }
   const start=Number.isFinite(startMs)?startMs:endMs-r.durationSeconds*1000;
   return [walkLeg(r,a,b,fromName,toName,start)];
@@ -550,7 +559,8 @@ async function completeWalks(j,task,router,scooter,regional){
  // fenêtre horaire que le trajet d'origine.
  for(let i=0;i<legs.length;i++){
   const l=legs[i];
-  if(l.kind!=='walk'||!finite(l.distanceMeters)||l.distanceMeters<=REGIONAL_WALK_THRESHOLD_M)continue;
+  const tooFar=Number.isFinite(task.walkMaxMeters)&&l.distanceMeters>task.walkMaxMeters;
+  if(l.kind!=='walk'||!finite(l.distanceMeters)||!tooFar&&l.distanceMeters<=REGIONAL_WALK_THRESHOLD_M)continue;
   if(!l.fromPoint||!l.toPoint)continue;
   const prev=legs[i-1],next=legs[i+1];
   const anchor=prev&&prev.kind!=='walk'&&Number.isFinite(ms(prev.arrival))?{startMs:ms(prev.arrival)}:
@@ -559,6 +569,8 @@ async function completeWalks(j,task,router,scooter,regional){
    Number.isFinite(ms(l.arrival))?{endMs:ms(l.arrival)}:null;
   if(!anchor)continue;
   let sub=null;try{sub=await trySubstituteLongWalk(l.fromPoint,l.toPoint,l.from,l.to,anchor);}catch(_){sub=null;}
+  if(!sub&&tooFar)sub=await scooterLeg(l.fromPoint,l.toPoint,l.from,l.to,{...anchor,
+   ...(next&&!isFoot(next)?{endMs:ms(next.departure)}:{})});
   if(sub&&sub.length){legs.splice(i,1,...sub);i+=sub.length-1;}
  }
  // Ne jamais qualifier de « réalisable » une marche moteur sans durée, distance ou horaires cohérents.
@@ -2826,6 +2838,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const remainingMs=s.pending&&Array.isArray(s.deadlines)&&s.deadlines.length?Math.max(0,Math.max(...s.deadlines)-Date.now()):0;
   const tooEarly=[],eligible=[];
   for(const j of s.items){
+   if(Number.isFinite(s.task.walkMaxMeters)&&j.legs.some(l=>l.kind==='walk'&&finite(l.distanceMeters)&&l.distanceMeters>s.task.walkMaxMeters))continue;
    if(s.task.liveGps&&!(ms(j.departure)>=ms(s.task.earliestDeparture)))continue;
    const excluded=!j.computing&&((!s.task.afterMissedTransport&&j.reasons.includes('arrivée après l’heure de mission'))||j.reasons.includes('départ avant la fin de la mission précédente')||j.reasons.includes('départ avant la relance')||j.reasons.includes('trajet hors plage de jour ou date de mission')||j.reasons.some(r=>r.startsWith('arrivée trop tôt pour le créneau choisi')||!s.task.afterMissedTransport&&r.startsWith('marche trop longue')));
    (excluded?tooEarly:eligible).push(j);
