@@ -114,6 +114,7 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'vai-embrun', 'network': 'Vaï Embrun', 'dataset': 'reseau-vai-embrun', 'url': 'https://transport.data.gouv.fr/resources/84175/download', 'bounds': [44.49,6.42,44.61,6.57]},
     {'id': 'tig-issoudun', 'network': 'TIG+R Issoudun', 'dataset': 'issoudun-offre-theorique-mobilite-reseau-urbain', 'url': 'https://transport.data.gouv.fr/resources/83531/download', 'bounds': [46.70,1.75,47.15,2.25]},
     {'id': 'u-vagabondu', 'network': 'U Vagabondu', 'url': 'https://transport.data.gouv.fr/resources/84068/download', 'bounds': [41.95,8.48,42.45,9.12]},
     {'id': 'a-citadina', 'network': 'A Citadina Porto-Vecchio', 'url': 'https://transport.data.gouv.fr/resources/81252/download', 'bounds': [41.45,9.12,41.72,9.42]},
