@@ -14,13 +14,14 @@ const P=hub.makeProviders({CPGTFSLoader:loader,CPGTFSIndex:index,fetch:fetcher},
   let state,detail='';
   try{
    const pr=P['local_'+p.id];
-   if(p.error){state='SANS COURSE';detail=p.error;}
+   if(p.status==='calendrier_expire' && /^\d{8}$/.test(p.last_service_date||'') && pr){state='CALENDRIER EXPIRÉ';detail='Dernière validité publiée : '+p.last_service_date+' — actualisation nécessaire, transport non confirmé';}
+   else if(p.error){state='SANS COURSE';detail=p.error;}
    else if(!pr){state='ABSENT';}
    else{const task={from:p.from,to:p.to,earliestDeparture:p.date+'T05:00:00+01:00'};
     if(!pr.enabled(task))state='HORS ZONE';
     else{const r=await pr.run(task);state=r.length?'OK':'ZÉRO';detail=r.length+' trajets le '+p.date;}}
   }catch(e){state='ERREUR';detail=String(e&&e.message).slice(0,160);}
-  if(state!=='OK'&&!KNOWN_EMPTY.has(p.id))bad++;
+  if(state!=='OK'&&state!=='CALENDRIER EXPIRÉ'&&!KNOWN_EMPTY.has(p.id))bad++;
   rows.push(p.id+' | '+state+' | '+detail);
  }
  console.log(rows.join('\n'));console.log(rows.length+' moteurs régionaux, '+bad+' en défaut');
