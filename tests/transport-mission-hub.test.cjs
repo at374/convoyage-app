@@ -1510,25 +1510,35 @@ test('cached transport views reject 15 km walks in every mission direction',()=>
 });
 
 
-test('additional-search buttons query providers even when hidden schedules exist',()=>{
+test('additional-search buttons query providers and retain previous cards on successive clicks',async()=>{
  const fs=require('node:fs'),vm=require('node:vm');
  const src=fs.readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
- const start=src.indexOf(' const moreBtn=(dir,enabled)=>{');
- const end=src.indexOf('\n const timelineMap=',start);
+ const start=src.indexOf(' const moreBtn=(dir)=>{');
+ const end=src.indexOf('\n moreState.latestView=v;',start);
  assert.ok(start>=0&&end>start);
- const calls=[],moreState={before:0,after:0,retained:new Map(),active:false};
+ const calls=[],moreState={retained:new Map(),active:false};
  const timeline=[{journey:{departure:100,arrival:300}},{journey:{departure:200,arrival:400}}];
- const v={task:{},searchExtra:(...args)=>calls.push(args)};
- const context={v,timeline,moreState,doc:{},el:()=>({}),extraKey:j=>j.departure,extraTime:(j,t,d)=>d==='before'?j.departure:j.arrival};
+ const answers=[[{departure:250,arrival:500}],[{departure:350,arrival:600}],[{departure:50,arrival:150}],[]];
+ const v={task:{},searchExtra:async(...args)=>{calls.push(JSON.parse(JSON.stringify(args)));return answers.shift();}};
+ const host={__cpMore:moreState};
+ const context={v,timeline,moreState,host,render:()=>{},doc:{},el:()=>({}),extraKey:j=>j.departure,extraTime:(j,t,d)=>d==='before'?j.departure:j.arrival};
  const button=vm.runInNewContext(src.slice(start,end)+';moreBtn',context);
- button('after',true).onclick();
- assert.deepEqual(calls,[['after',400]]);
- assert.equal(moreState.retained.size,2);
- timeline.push({journey:{departure:250,arrival:500}});
- button('after',true).onclick();
- button('before',true).onclick();
- assert.deepEqual(calls,[['after',400],['after',500],['before',100]]);
+ await button('after').onclick();
+ assert.deepEqual(calls[0],['after',400,[100,200]]);
  assert.equal(moreState.retained.size,3);
+ timeline.splice(0,timeline.length,...moreState.retained.values());
+ await button('after').onclick();
+ assert.deepEqual(calls[1],['after',500,[100,200,250]]);
+ assert.equal(moreState.retained.size,4);
+ timeline.splice(0,timeline.length,...moreState.retained.values());
+ await button('before').onclick();
+ assert.deepEqual(calls[2],['before',100,[100,200,250,350]]);
+ assert.equal(moreState.retained.size,5);
+ timeline.splice(0,timeline.length,...moreState.retained.values());
+ await button('before').onclick();
+ assert.deepEqual(calls[3],['before',50,[100,200,250,350,50]]);
+ assert.equal(moreState.retained.size,5);
+ assert.match(moreState.notice,/Aucun nouveau trajet/);
  v.extraSearching=true;
- assert.equal(button('after',true).disabled,true);
+ assert.equal(button('after').disabled,true);
 });
