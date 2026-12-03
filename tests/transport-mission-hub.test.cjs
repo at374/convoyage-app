@@ -1370,3 +1370,25 @@ test('automatic transport prefetch cannot trigger explicit scrolling',()=>{
  assert.match(src,/if \(navigationVolontaire\) existing\.scrollIntoView/);
  assert.match(src,/if \(navigationVolontaire\) panel\.scrollIntoView/);
 });
+
+test('TCL complete daily grid combines exact platform and equivalent stop departures',async()=>{
+ const src=require('node:fs').readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
+ const start=src.indexOf('async function dayScheduleForLeg(raw){');
+ const end=src.indexOf(' if(!raw?.networkUrls?.length',start);
+ const dedupStart=src.indexOf('function uniqueDayScheduleRows(rows){');
+ const dedupEnd=src.indexOf('function hmFromSeconds',dedupStart);
+ assert.ok(start>=0&&end>start&&dedupStart>=0&&dedupEnd>dedupStart);
+ const row=(d,a,t)=>({departureSeconds:d,arrivalSeconds:a,terminus:t});
+ const first=row(28800,29400,'Terminus A'),second=row(29400,30000,'Terminus A');
+ const calls=[];
+ const run=new Function('tclLineSource','readFeed',src.slice(dedupStart,dedupEnd)+src.slice(start,end)+' return readFeed(raw); } return dayScheduleForLeg;');
+ const raw={tclLine:true,line:'C1',routeId:'route1',from:'a1',to:'b1',fromName:'Départ',toName:'Arrivée',serviceDate:'2026-12-03'};
+ const schedule=run(async r=>({...r,tclLine:false,networkUrls:['full.zip']}),async r=>{calls.push(r);return r.routeId?[first]:[second,first];});
+ assert.deepEqual(await schedule(raw),[first,second]);
+ assert.equal(calls.length,2);
+ assert.equal(calls[1].routeId,null);
+ assert.equal(calls[1].serviceDate,raw.serviceDate);
+ assert.equal(calls[1].line,raw.line);
+ assert.equal(calls[1].fromName,raw.fromName);
+ assert.equal(calls[1].toName,raw.toName);
+});
