@@ -8,7 +8,7 @@ const end = source.indexOf('  function afficher()',start);
 assert.ok(start >= 0 && end > start);
 const calls = [];
 let cards = [];
-const zone = {querySelectorAll:()=>cards};
+const zone = {querySelectorAll:()=>cards,querySelector:()=>cards[0]||null};
 const ctx = {etat:{onglet:'missions'},listeAffichee:[],window:{innerHeight:800,scrollBy:v=>calls.push(v.top)},$:id=>id==='liste'?zone:null};
 const helpers = vm.runInNewContext(source.slice(start,end)+'\n({ancreLectureMissions,restaurerLectureMissions})',ctx);
 function render(rows) {
@@ -41,7 +41,7 @@ check([['Hiflow','1',80]], [['Hiflow','1',180]], [100]);
 let clock=1000, pending=new Map(), timerId=0, full=0, partial=0;
 ctx.performance={now:()=>clock};
 ctx.dernierDefilement=-Infinity;
-ctx.setTimeout=(fn)=>{pending.set(++timerId,fn);return timerId;};
+ctx.setTimeout=(fn,delay)=>{pending.set(++timerId,{fn,at:clock+delay});return timerId;};
 ctx.clearTimeout=id=>pending.delete(id);
 ctx.afficher=()=>{full++;};
 ctx.majPastille=()=>{full++;};
@@ -56,11 +56,19 @@ const refresh=vm.runInContext('rafraichirLectureMissions',vm.isContext(ctx)?ctx:
 render([['Hiflow','1',100]]);
 refresh(); assert.equal(partial,1);
 ctx.dernierDefilement=clock; refresh(true); refresh(); assert.equal(full,0); assert.equal(pending.size,1);
-clock+=300;
-const run=[...pending.values()][0];pending.clear();run(); assert.equal(full,1);assert.equal(partial,2);
-ctx.etat.onglet='agenda';refresh(true);assert.equal(full,2);
-refresh();assert.equal(partial,2);
-console.log('15 mission reading anchor and automatic refresh scenarios passed');
+const run=at=>{
+  const [id,timer]=[...pending.entries()][0];
+  assert.equal(timer.at,at);
+  pending.delete(id);clock=at;timer.fn();
+};
+clock=9000;ctx.dernierDefilement=clock;
+run(11000);assert.equal(full,0);assert.equal(partial,1);
+run(19000);assert.equal(full,1);assert.equal(partial,2);
+ctx.dernierDefilement=clock;refresh(true,true);
+run(19250);assert.equal(full,2);assert.equal(partial,3);
+ctx.etat.onglet='agenda';refresh(true);assert.equal(full,3);
+refresh();assert.equal(partial,3);
+console.log('Mission reading anchor, idle delay and manual refresh scenarios passed');
 
 // Exercise the exact DOM write guard from listeMissions without rendering unrelated UI.
 const guard=source.slice(source.indexOf('    if (zoneListe.__cpRenderedHtml === htmlListe)'),source.indexOf('    for (const b of zoneListe.querySelectorAll',source.indexOf('    if (zoneListe.__cpRenderedHtml === htmlListe)')));
