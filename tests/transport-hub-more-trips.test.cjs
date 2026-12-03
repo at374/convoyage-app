@@ -93,3 +93,20 @@ test('extraJourneysAtEdge : un trajet exactement à la borne n’est ni "avant" 
  assert.equal(H.extraJourneysAtEdge(view,null,[],'before',boundary,5).length,0);
  assert.equal(H.extraJourneysAtEdge(view,null,[],'after',boundary,5).length,0);
 });
+
+test('avant/après : validation de la chaîne piétonne complète et des horaires',()=>{
+ const points=Array.from({length:6},(_,i)=>({lat:45.9+i*.005,lon:6.12}));
+ const task={from:points[0],to:points[5],walkMaxMeters:3000};
+ const leg=(i,kind,start,end)=>({kind,fromPoint:points[i],toPoint:points[i+1],
+  departure:at(8,start),arrival:at(8,end),...(kind==='walk'?{distanceMeters:600,durationSeconds:(end-start)*60}:{})});
+ const legs=[leg(0,'walk',0,8),leg(1,'transit',10,20),leg(2,'walk',20,28),leg(3,'transit',35,45),leg(4,'walk',45,53)];
+ assert.equal(H.extraWalksComplete({legs},task),true);
+ for(const index of [0,2,4]){
+  assert.equal(H.extraWalksComplete({legs:legs.filter((_,i)=>i!==index)},task),false,'marche manquante '+index);
+  for(const patch of [{distanceMeters:3001},{distanceMeters:undefined},{durationSeconds:undefined},{durationSeconds:1},{distanceMeters:-1}]){
+   assert.equal(H.extraWalksComplete({legs:legs.map((l,i)=>i===index?{...l,...patch}:l)},task),false);
+  }
+ }
+ assert.equal(H.extraWalksComplete({legs,missing:['marches non calculées (quota de la fiche)']},task),false);
+ assert.equal(H.extraWalksComplete({legs}, {...task,walkMaxMeters:500}),false);
+});
