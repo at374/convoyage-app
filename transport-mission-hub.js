@@ -2789,8 +2789,9 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const cursor=s.extraCursor?.[direction];
   const edge=Number.isFinite(cursor)?(direction==='before'?Math.min(cursor,boundary):Math.max(cursor,boundary)):boundary;
   const pivot=edge+(direction==='before'?-minute:minute);
+  const queryEnd=byArrival?Math.min(hardLimit,edge+7200000):Infinity;
   const variant={...task,windowKind:undefined,windowStartMs:undefined,windowEndMs:undefined,
-   ...(direction==='before'?{latestArrival:new Date(pivot+margin).toISOString()}:
+   ...(direction==='before'?{latestArrival:new Date(pivot+margin).toISOString()}:byArrival?{latestArrival:new Date(queryEnd+margin).toISOString()}:
     {earliestDeparture:new Date(Math.max(pivot,Number.isFinite(early)?early:pivot)).toISOString(),latestArrival:undefined})};
   if(!queryWindow(variant))return [];
   s.extraSearching=true;s.pending++;s.total=(s.total||0)+1;
@@ -2806,16 +2807,19 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
      const rows=await until(Promise.resolve().then(()=>p.run(variant,request.signal)),deadline,[]);
      if(disposed||!Array.isArray(rows))return;
      const candidates=rows.filter(j=>{
-      const time=byArrival?ms(j.legs?.at(-1)?.arrival):ms(j.legs?.[0]?.departure);
-      return Number.isFinite(time)&&(direction==='before'?time<boundary:time>boundary)&&time<=hardLimit;
+      return Array.isArray(j?.legs)&&j.legs.length>0;
      });
      await add(label,p.name,candidates,Date.now()+enrichmentMs,returned);
     }catch(_){}
    }));
    if(!disposed){
+    const received=j=>returned.has(j)||[...returned].some(ref=>typeof ref==='string'&&s.bySignature.get(ref)===j);
+    const relevant=j=>{const time=extraTime(j,task,direction);return received(j)&&!excluded.has(boardingKey(j)||signature(j))&&Number.isFinite(time)&&(direction==='before'?time<boundary:time>boundary);};
+    const extra=s.items.filter(j=>relevant(j)&&!j.computing&&missingWalkLabels(j,s.task).length).sort((a,b)=>Math.abs(extraTime(a,task,direction)-boundary)-Math.abs(extraTime(b,task,direction)-boundary))[0];
+    if(extra){const at=s.items.indexOf(extra);await recalculateExtra(label,extra);if(s.items[at])returned.add(s.items[at]);}
     result=s.items.filter(j=>{
      const time=extraTime(j,task,direction),key=boardingKey(j)||signature(j);
-     return (returned.has(j)||[...returned].some(ref=>typeof ref==='string'&&s.bySignature.get(ref)===j))&&!excluded.has(key)&&!j.computing&&Number.isFinite(time)&&time<=hardLimit&&
+     return received(j)&&!excluded.has(key)&&!j.computing&&Number.isFinite(time)&&ms(j.arrival)<=hardLimit&&
       (direction==='before'?time<boundary:time>boundary)&&
       !(j.reasons||[]).some(r=>/départ avant|hors plage de jour|marche trop longue|horaires incohérents|annulée/.test(r))&&
       !(j.legs||[]).some(l=>l.kind==='walk'&&Number(l.distanceMeters)>task.walkMaxMeters);
@@ -5514,7 +5518,6 @@ function render(host,v,walkMaxKm){
  // tôt, mais réellement reçu des moteurs) garde une étiquette visible pour ne jamais paraître aussi fiable
  // qu'un trajet normalement retenu.
  const relaxedLabel=['Hors critères habituels (marche ou marge) — à vérifier'];
- const hasMoreBefore=true,hasMoreAfter=true;
  const moreBtn=(dir)=>{
   const word=dir==='before'?'avant':'après';
   const canSearch=!!v.searchExtra&&!v.cpCachedPreview&&!v.extraSearching&&!moreState.busy;
@@ -5532,7 +5535,8 @@ function render(host,v,walkMaxKm){
     if(host.__cpMore!==moreState)return;
     for(const journey of rows||[])moreState.retained.set(extraKey(journey),{journey,labels:null});
     if(!rows?.length)moreState.notice='Aucun nouveau trajet trouvé '+word+' dans cette recherche.';
-   }finally{
+   }catch(_){moreState.notice='Recherche supplémentaire indisponible. Réessayer.';}
+   finally{
     moreState.busy=false;
     if(host.__cpMore===moreState){host.__cpFp=null;render(host,moreState.latestView||v);}
    }
@@ -5566,9 +5570,9 @@ function render(host,v,walkMaxKm){
   btn.onclick=()=>{ordreInverse=!ordreInverse;try{(globalThis.CPAccount?.storage || globalThis.localStorage)?.setItem('cp_hub_ordre',ordreInverse?'desc':'asc');}catch(_){}host.__cpFp=null;render(host,v);};
   host.appendChild(btn);
  }
- if(coreTimeline.length||timeline.length)host.appendChild(moreBtn('before',hasMoreBefore));
+ if(coreTimeline.length||timeline.length)host.appendChild(moreBtn('before'));
  for(const item of timeline)addCard(host,item.journey,item.labels);
- if(coreTimeline.length||timeline.length)host.appendChild(moreBtn('after',hasMoreAfter));
+ if(coreTimeline.length||timeline.length)host.appendChild(moreBtn('after'));
  if(moreState.notice)host.appendChild(el(doc,'p','cp-hub-note',moreState.notice));
  if(v.done&&v.total>timeline.length&&timeline.length)
   host.appendChild(el(doc,'p','cp-hub-note',timeline.length+' trajets affichés sur '+v.total+' propositions comparées.'));
