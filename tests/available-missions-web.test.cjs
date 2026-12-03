@@ -36,7 +36,19 @@ test('Background refresh preserves special filter labels and counts', () => {
   }
 });
 test('Return proposals exclude withdrawn missions', () => {
-  assert.match(app, /RT\.retours\(missionForPlanning\(m\), etat\.missions\.filter\(estDisponible\)/);
+  const call = app.match(/RT\.retours\(missionAvecHoraires\(missionForPlanning\(m\)\), (etat\.missions\.filter\(estDisponible\)\.map\(missionAvecHoraires\)), etat\.reglages/);
+  assert.ok(call, 'Availability filtering must happen before opening-hours enrichment');
+  const vm = require('node:vm');
+  const missions = [{id:'open',status:'disponible'},{id:'withdrawn',status:'plus_vue'}];
+  const enriched = [];
+  const result = vm.runInNewContext(call[1], {
+    etat:{missions}, estDisponible:m=>m.status==='disponible',
+    missionAvecHoraires:m=>{enriched.push(m.id);return {...m,horaires:true};}
+  });
+  assert.deepEqual(enriched,['open']);
+  assert.equal(result.length,1);
+  assert.equal(result[0].id,'open');
+  assert.equal(result[0].horaires,true);
 });
 test('Older loads cannot overwrite newer mission lists', () => {
   const load = app.slice(app.indexOf('async function charger(silencieux)'));
