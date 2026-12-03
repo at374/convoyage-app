@@ -2779,21 +2779,26 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
  // Un trajet qui part avant la fin de la mission précédente (souvent à cause de la marche d'accès) est impossible,
  // pas « non confirmé » : il n'est plus affiché, seul son nombre est indiqué (178 cartes inutiles sur 1 013 au
  // diagnostic réel du 14/11/2026).
- async function searchExtra(label,direction,boundary){
-  const s=state[label];if(disposed||!s||s.extraSearching||!Number.isFinite(boundary))return;
+ async function searchExtra(label,direction,boundary,visibleKeys=[]){
+  const s=state[label];if(disposed||!s||s.extraSearching||!Number.isFinite(boundary))return [];
   const task=s.task,early=ms(task.earliestDeparture),late=ms(task.latestArrival);
-  const byArrival=extraUsesArrival(task,direction);
-  const pivot=boundary+(direction==='before'?-60000:60000);
-  if(direction==='before'&&Number.isFinite(early)&&pivot<=early)return;
-  const respectPickupLimit=byArrival&&task.pickupWindowImpossible!==undefined;
-  if(respectPickupLimit&&(task.pickupWindowImpossible||boundary>=late-marginFor(task)*60000))return;
+  const byArrival=extraUsesArrival(task,direction),minute=60000,margin=marginFor(task)*minute;
+  const hardLimit=Number.isFinite(late)&&task.pickupWindowImpossible!==undefined?late-margin:Infinity;
+  if(task.pickupWindowImpossible||direction==='after'&&boundary>=hardLimit)return [];
+  // A fresh provider query on every click, including when a previous window was empty.
+  const cursor=s.extraCursor?.[direction];
+  const edge=Number.isFinite(cursor)?(direction==='before'?Math.min(cursor,boundary):Math.max(cursor,boundary)):boundary;
+  const pivot=edge+(direction==='before'?-minute:minute);
   const variant={...task,windowKind:undefined,windowStartMs:undefined,windowEndMs:undefined,
-   ...(byArrival?{latestArrival:new Date(respectPickupLimit?Math.min(late,boundary+7200000+marginFor(task)*60000):Math.max(late,boundary)+7200000+marginFor(task)*60000).toISOString()}:direction==='before'?{latestArrival:new Date(pivot).toISOString()}:{earliestDeparture:new Date(Math.max(pivot,Number.isFinite(early)?early:pivot)).toISOString(),latestArrival:undefined})};
-  if(!queryWindow(variant))return;
+   ...(direction==='before'?{latestArrival:new Date(pivot+margin).toISOString()}:
+    {earliestDeparture:new Date(Math.max(pivot,Number.isFinite(early)?early:pivot)).toISOString(),latestArrival:undefined})};
+  if(!queryWindow(variant))return [];
   s.extraSearching=true;s.pending++;s.total=(s.total||0)+1;
   const deadline=Date.now()+25000;(s.deadlines||=[]).push(deadline);
   emitNow(label);
   const request=new AbortController();requests.add(request);
+  const returned=new Set(),excluded=new Set(visibleKeys);
+  let result=[];
   try{
    await Promise.all(Object.values(providers).map(async p=>{
     try{
@@ -2802,15 +2807,26 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
      if(disposed||!Array.isArray(rows))return;
      const candidates=rows.filter(j=>{
       const time=byArrival?ms(j.legs?.at(-1)?.arrival):ms(j.legs?.[0]?.departure);
-      return Number.isFinite(time)&&(direction==='before'?time<boundary:time>boundary);
+      return Number.isFinite(time)&&(direction==='before'?time<boundary:time>boundary)&&time<=hardLimit;
      });
+     for(const j of candidates){const key=signature(j);if(key)returned.add(key);}
      await add(label,p.name,candidates,Date.now()+enrichmentMs);
-     if(disposed)return;
-     const extra=s.items.filter(j=>!j.computing&&missingWalkLabels(j,s.task).length&&candidates.some(x=>signature(x)===signature(j)))
-      .sort((a,b)=>Math.abs(extraTime(a,task,direction)-boundary)-Math.abs(extraTime(b,task,direction)-boundary))[0];
-     if(extra)await recalculateExtra(label,extra);
     }catch(_){}
    }));
+   if(!disposed){
+    result=s.items.filter(j=>{
+     const time=extraTime(j,task,direction),key=boardingKey(j)||signature(j);
+     return returned.has(signature(j))&&!excluded.has(key)&&!j.computing&&Number.isFinite(time)&&time<=hardLimit&&
+      (direction==='before'?time<boundary:time>boundary)&&
+      !(j.reasons||[]).some(r=>/départ avant|hors plage de jour|marche trop longue|horaires incohérents|annulée/.test(r))&&
+      !(j.legs||[]).some(l=>l.kind==='walk'&&Number(l.distanceMeters)>task.walkMaxMeters);
+    }).sort((a,b)=>(direction==='before'?-1:1)*(extraTime(a,task,direction)-extraTime(b,task,direction)));
+    const seen=new Set();result=result.filter(j=>{const key=boardingKey(j)||signature(j);if(!key||seen.has(key))return false;seen.add(key);return true;}).slice(0,1);
+    // Retry an adjacent two-hour window if the request produced no additional route.
+    // Once a route is found, the next click starts at the new displayed edge.
+    (s.extraCursor||={})[direction]=result.length?null:edge+(direction==='before'?-7200000:7200000);
+   }
+   return result;
   }finally{
    request.abort();requests.delete(request);
    if(!disposed){s.extraSearching=false;s.pending--;s.deadlines=s.deadlines.filter(t=>t!==deadline);emitNow(label);}
@@ -2887,7 +2903,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    return (j.source||j.sources?.[0]||'?')+' : véhicule '+(vehicleLeg?.departure?new Date(vehicleLeg.departure).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—')+
     ' → départ retenu (après marche) '+(j.departure?new Date(j.departure).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—');
   });
-  return {task:s.task,...ranked,alternatives,hiddenPool,latePool,extraSession:s,extraCandidates:eligible,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary)=>searchExtra(label,direction,boundary),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:tooEarly.filter(j=>j.reasons.includes('trajet hors plage de jour ou date de mission')).length},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
+  return {task:s.task,...ranked,alternatives,hiddenPool,latePool,extraSession:s,extraCandidates:eligible,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary,visibleKeys)=>searchExtra(label,direction,boundary,visibleKeys),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:tooEarly.filter(j=>j.reasons.includes('trajet hors plage de jour ou date de mission')).length},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
   // 20/11/2026 (demande Laurent) : pouvoir suggérer la trottinette électrique quand des trajets sont écartés
   // uniquement pour une marche trop longue — seulement si l'option n'est pas déjà activée dans les Réglages.
   scooterEnabled:!!(scooter&&scooter.enabled),
@@ -5498,37 +5514,39 @@ function render(host,v,walkMaxKm){
  // tôt, mais réellement reçu des moteurs) garde une étiquette visible pour ne jamais paraître aussi fiable
  // qu'un trajet normalement retenu.
  const relaxedLabel=['Hors critères habituels (marche ou marge) — à vérifier'];
- const beforeExtras=extraJourneysAtEdge(v,next,coreKeysBase,'before',boundaryBefore,moreState.before).map(({journey,relaxed})=>({journey,labels:relaxed?relaxedLabel:null}));
- if(!v.extraSearching&&beforeExtras.length<moreState.before)moreState.before=beforeExtras.length;
- const afterExcludeKeys=[...coreKeysBase,...beforeExtras.map(it=>boardingKey(it.journey))];
- const afterExtras=extraJourneysAtEdge(v,next,afterExcludeKeys,'after',boundaryAfter,moreState.after).map(({journey,relaxed})=>({journey,labels:relaxed?relaxedLabel:null}));
- if(!v.extraSearching&&afterExtras.length<moreState.after)moreState.after=afterExtras.length;
- const hasMoreBefore=coreTimeline.length>0&&extraJourneysAtEdge(v,next,coreKeysBase,'before',boundaryBefore,moreState.before+1).length>moreState.before;
- const hasMoreAfter=coreTimeline.length>0&&extraJourneysAtEdge(v,next,afterExcludeKeys,'after',boundaryAfter,moreState.after+1).length>moreState.after;
- const moreBtn=(dir,enabled)=>{
+ const hasMoreBefore=true,hasMoreAfter=true;
+ const moreBtn=(dir)=>{
   const word=dir==='before'?'avant':'après';
-  const canSearch=!!v.searchExtra&&!v.cpCachedPreview&&!v.extraSearching;
-  const btn=el(doc,'button','cp-hub-ordre cp-hub-more',v.extraSearching?'Recherche en cours…':canSearch?'Rechercher un autre trajet '+word:'Pas de trajet trouvé '+word);
-  btn.type='button';
-  if(v.extraSearching)btn.disabled=true;
-  else if(canSearch)btn.onclick=()=>{
+  const canSearch=!!v.searchExtra&&!v.cpCachedPreview&&!v.extraSearching&&!moreState.busy;
+  const btn=el(doc,'button','cp-hub-ordre cp-hub-more',v.extraSearching||moreState.busy?'Recherche en cours…':'Rechercher un autre trajet '+word);
+  btn.type='button';btn.disabled=!canSearch;
+  if(canSearch)btn.onclick=async()=>{
    const visible=timeline.map(it=>extraTime(it.journey,v.task,dir)).filter(Number.isFinite);
    const boundary=dir==='before'?Math.min(...visible):Math.max(...visible);
    if(!Number.isFinite(boundary))return;
-   moreState.active=true;
+   moreState.active=true;moreState.busy=true;moreState.notice='';
    for(const it of timeline)moreState.retained.set(extraKey(it.journey),it);
-   moreState[dir]++;
-   v.searchExtra(dir,boundary);
+   host.__cpFp=null;render(host,v);
+   try{
+    const rows=await v.searchExtra(dir,boundary,[...moreState.retained.keys()]);
+    if(host.__cpMore!==moreState)return;
+    for(const journey of rows||[])moreState.retained.set(extraKey(journey),{journey,labels:null});
+    if(!rows?.length)moreState.notice='Aucun nouveau trajet trouvé '+word+' dans cette recherche.';
+   }finally{
+    moreState.busy=false;
+    if(host.__cpMore===moreState){host.__cpFp=null;render(host,moreState.latestView||v);}
+   }
   };
-  else btn.disabled=true;
   return btn;
  };
+ moreState.latestView=v;
  const timelineMap=new Map();
- if(moreState.active)for(const [key,it] of moreState.retained){
-  const journey=currentCandidates.get(key);
-  if(journey&&!(journey.legs||[]).some(l=>l.kind==='walk'&&Number(l.distanceMeters)>v.task.walkMaxMeters))timelineMap.set(key,{...it,journey});
- }
- for(const it of [...beforeExtras,...coreTimeline,...afterExtras])timelineMap.set(extraKey(it.journey),it);
+ if(moreState.active){
+  for(const [key,it] of moreState.retained){
+   const journey=currentCandidates.get(key)||it.journey;
+   if(!(journey.legs||[]).some(l=>l.kind==='walk'&&Number(l.distanceMeters)>v.task.walkMaxMeters))timelineMap.set(key,{...it,journey});
+  }
+ }else for(const it of coreTimeline)timelineMap.set(extraKey(it.journey),it);
  if(next)timelineMap.delete(extraKey(next));
  const timeline=[...timelineMap.values()].sort((x,y)=>ms(x.journey.departure)-ms(y.journey.departure)||ms(x.journey.arrival)-ms(y.journey.arrival));
  if(ordreInverse)timeline.reverse();
@@ -5548,9 +5566,10 @@ function render(host,v,walkMaxKm){
   btn.onclick=()=>{ordreInverse=!ordreInverse;try{(globalThis.CPAccount?.storage || globalThis.localStorage)?.setItem('cp_hub_ordre',ordreInverse?'desc':'asc');}catch(_){}host.__cpFp=null;render(host,v);};
   host.appendChild(btn);
  }
- if(coreTimeline.length)host.appendChild(moreBtn('before',hasMoreBefore));
+ if(coreTimeline.length||timeline.length)host.appendChild(moreBtn('before',hasMoreBefore));
  for(const item of timeline)addCard(host,item.journey,item.labels);
- if(coreTimeline.length)host.appendChild(moreBtn('after',hasMoreAfter));
+ if(coreTimeline.length||timeline.length)host.appendChild(moreBtn('after',hasMoreAfter));
+ if(moreState.notice)host.appendChild(el(doc,'p','cp-hub-note',moreState.notice));
  if(v.done&&v.total>timeline.length&&timeline.length)
   host.appendChild(el(doc,'p','cp-hub-note',timeline.length+' trajets affichés sur '+v.total+' propositions comparées.'));
  // Regrouper les informations techniques et anomalies dans un seul accordéon.
