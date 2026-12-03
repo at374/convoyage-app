@@ -2544,7 +2544,7 @@ function makeProviders(r,opts={}){
    // (search() : wait<margin*60000). 5 min est le minimum accepté par cette fonction (margin<5 lève une erreur) ;
    // en-dessous, aucune garantie de faisabilité réelle (quai différent, etc.), donc on ne descend pas plus bas.
    const answers=await Promise.allSettled(offsets.map(m=>r.CPSncfFallback.plan({from:{name:task.fromCity||'',point:pt(task.from)},to:{name:task.toCity||'',point:pt(task.to)},
-    when:new Date(base+m*60000).toISOString(),arriveBy:w.arriveBy,earliestDeparture:Number.isFinite(earliest)?new Date(earliest).toISOString():undefined,limit:20,transferMinutes:5,signal,fetcher})));
+    when:new Date(base+m*60000).toISOString(),arriveBy:w.arriveBy,earliestDeparture:Number.isFinite(earliest)?new Date(earliest).toISOString():undefined,limit:40,transferMinutes:5,signal,fetcher})));
    const successful=answers.filter(a=>a.status==='fulfilled').map(a=>a.value);
    if(!successful.length)throw answers[0].reason;
    const best=new Map();
@@ -2558,7 +2558,7 @@ function makeProviders(r,opts={}){
     const k=(it.legs||[]).map(l=>l.tripId+'@'+l.departure).join('>'),old=best.get(k);
     if(!old||Date.parse(it.arrival)<Date.parse(old.arrival))best.set(k,it);
    }
-   const list=[...best.values()].sort((x,y)=>Date.parse(x.departure)-Date.parse(y.departure)).slice(0,20);
+   const list=[...best.values()].sort((x,y)=>Date.parse(x.departure)-Date.parse(y.departure));
    return fromSNCF({itineraries:list,sourceVersion:successful[0]?.sourceVersion});}};
  return P;
 }

@@ -27,6 +27,15 @@ assert.equal(api.serviceBase('2026-07-30'),Date.parse('2026-07-29T22:00:00Z'));
 const direct=['direct','TER','',[[0,28800,28800,0,0],[1,30000,30000,0,0],[2,31200,31200,0,0]]];
 assert.equal(api.search([fixture('2026-10-30',[direct,b])],request).itineraries.length,1,'unnecessary slower transfer off a through train must be removed');
 
+
+const dense=api.validateDay(fixture('2026-10-30',Array.from({length:45},(_,i)=>['dense-'+i,'TER','',[[0,28800+i*180,28800+i*180,0,0],[2,30600+i*180,30600+i*180,0,0]]])),'2026-10-30',sha);
+assert.equal(api.search([dense],{...request,limit:20}).itineraries.length,20);
+const expanded=api.search([dense],{...request,limit:40}).itineraries;
+assert.equal(expanded.length,40);
+assert.equal(new Set(expanded.map(j=>j.legs[0].tripId)).size,40);
+assert.equal(expanded[39].legs[0].tripId,'dense-39');
+assert.throws(()=>api.search([dense],{...request,limit:41}),/Limite SNCF invalide/);
+
 (async()=>{
  const root=process.env.SNCF_DATA_DIR||path.join(__dirname,'..','data','sncf');
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json')));
