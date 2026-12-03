@@ -83,11 +83,30 @@
       }).finally(()=>{current.settled=true;if(pending.get(key)===current)pending.delete(key);});
       pending.set(key,current);
     }
+    return subscribe(entry,signal,()=>{if(pending.get(key)===entry)pending.delete(key);});
+  }
+  const pendingManifests=new WeakMap();
+  const defaultFetch=(...args)=>root.fetch(...args);
+  function loadManifest(fetcher,signal){
+    checkSignal(signal);
+    let entry=pendingManifests.get(fetcher);
+    if(!entry||entry.controller.signal.aborted){
+      entry={controller:new AbortController(),users:new Set(),settled:false};
+      const current=entry;
+      const discard=()=>{if(pendingManifests.get(fetcher)===current)pendingManifests.delete(fetcher);};
+      current.promise=json(BASE+'manifest.json',fetcher,current.controller.signal).finally(()=>{
+        current.settled=true;discard();
+      });
+      pendingManifests.set(fetcher,current);
+    }
+    return subscribe(entry,signal,()=>{if(pendingManifests.get(fetcher)===entry)pendingManifests.delete(fetcher);});
+  }
+  function subscribe(entry,signal,discard){
     return new Promise((resolve,reject)=>{
       const user={};let finished=false;entry.users.add(user);
       const cleanup=()=>{
         entry.users.delete(user);signal?.removeEventListener('abort',cancel);
-        if(!entry.settled&&!entry.users.size){entry.controller.abort();if(pending.get(key)===entry)pending.delete(key);}
+        if(!entry.settled&&!entry.users.size){entry.controller.abort();discard();}
       };
       const cancel=()=>{if(finished)return;finished=true;cleanup();reject(abortError());};
       signal?.addEventListener('abort',cancel,{once:true});
@@ -112,10 +131,12 @@
       const base=serviceBase(data.date);
       for(const t of data.trips){const events=t[3];
         for(let i=0;i<events.length-1;i++){const a=events[i];if(a[3]!==0)continue;
+          const fromHere=origins.has(a[0]),dep=base+a[2]*1000;
+          if((earliest!==null&&dep<earliest)||(!fromHere&&dep<(!options.arriveBy?threshold:threshold-43200000)))continue;
           for(let j=i+1;j<events.length;j++){const b=events[j];if(b[4]!==0)continue;
-            const dep=base+a[2]*1000,arr=base+b[1]*1000;
-            if(a[0]===b[0]||arr<dep||arr-dep>43200000||(earliest!==null&&dep<earliest)||(latest!==null&&arr>latest))continue;
-            const fromHere=origins.has(a[0]),toHere=destinations.has(b[0]);
+            const toHere=destinations.has(b[0]);if(!fromHere&&!toHere)continue;
+            const arr=base+b[1]*1000;
+            if(a[0]===b[0]||arr<dep||arr-dep>43200000||(latest!==null&&arr>latest))continue;
             if(fromHere&&toHere&&(!options.arriveBy?dep>=threshold:arr<=threshold))direct.push({legs:[makeLeg(data,t,a,b,base)],departure:dep,arrival:arr});
             if(fromHere&&!destinations.has(a[0])&&(!options.arriveBy?dep>=threshold:dep>=threshold-43200000)&&arr<=threshold+43200000){first.push(makeLeg(data,t,a,b,base));}
             if(toHere&&(!options.arriveBy?dep>=threshold:arr<=threshold)&&dep>=threshold-43200000){const id=data.stations[a[0]][0];if(!second.has(id))second.set(id,[]);second.get(id).push(makeLeg(data,t,a,b,base));}
@@ -124,11 +145,23 @@
       }
     }
     const combined=[];let combinations=0,truncated=false;
-    outer:for(const a of first){for(const b of second.get(a.toStationId)||[]){
-      if(++combinations>200000){truncated=true;break outer;}
-      const wait=b.departure-a.arrival;if(wait<margin*60000||wait>7200000||b.arrival-a.departure>43200000||(a.tripId===b.tripId&&a.serviceDate===b.serviceDate)||a.fromStationId===b.toStationId)continue;
-      combined.push({legs:[a,b],departure:a.departure,arrival:b.arrival,transferMinutes:wait/60000,transferWalkingVerified:false});
-    }}
+    for(const departures of second.values())departures.sort((a,b)=>a.departure-b.departure);
+    outer:for(const a of first){
+      const departures=second.get(a.toStationId);
+      if(!departures)continue;
+      const earliestTransfer=a.arrival+margin*60000,latestTransfer=a.arrival+7200000;
+      let start=0,end=departures.length;
+      while(start<end){
+        const mid=(start+end)>>>1;
+        if(departures[mid].departure<earliestTransfer)start=mid+1;else end=mid;
+      }
+      for(let i=start;i<departures.length&&departures[i].departure<=latestTransfer;i++){
+        if(++combinations>200000){truncated=true;break outer;}
+        const b=departures[i],wait=b.departure-a.arrival;
+        if(b.arrival-a.departure>43200000||(a.tripId===b.tripId&&a.serviceDate===b.serviceDate)||a.fromStationId===b.toStationId)continue;
+        combined.push({legs:[a,b],departure:a.departure,arrival:b.arrival,transferMinutes:wait/60000,transferWalkingVerified:false});
+      }
+    }
     const useful=combined.filter(x=>!direct.some(d=>d.legs[0].tripId===x.legs[0].tripId&&d.legs[0].serviceDate===x.legs[0].serviceDate&&d.legs[0].fromStationId===x.legs[0].fromStationId&&d.arrival<=x.arrival));
     const all=[...direct,...useful],seen=new Set();
     all.sort((a,b)=>options.arriveBy?b.departure-a.departure||a.legs.length-b.legs.length||a.arrival-b.arrival:a.departure-b.departure||a.arrival-b.arrival||a.legs.length-b.legs.length);
@@ -136,10 +169,10 @@
     return {status:!originFound||!destinationFound?'stations_not_found':results.length?'ok':'no_trains_in_loaded_days',itineraries:results,truncated,serviceDates:days.map(d=>d.date),transportConfirmed:false,realtime:false};
   }
   async function plan(options){
-    const fetcher=options.fetcher||((...args)=>root.fetch(...args));
+    const fetcher=options.fetcher||defaultFetch;
     if(typeof fetcher!=='function'||!Number.isFinite(Date.parse(options.when)))throw Error('Requête SNCF invalide');
     checkSignal(options.signal);
-    const manifest=await json(BASE+'manifest.json',fetcher,options.signal);
+    const manifest=await loadManifest(fetcher,options.signal);
     if(manifest.schemaVersion!==1||!manifest.dates||!/^[a-f0-9]{64}$/.test(manifest.sourceSha256))throw Error('Catalogue SNCF invalide');
     const day=localDate(options.when);if(!manifest.dates[day])throw Error('Calendrier SNCF non publié pour '+day);
     const previous=new Date(Date.parse(day+'T12:00:00Z')-86400000).toISOString().slice(0,10);
@@ -148,12 +181,12 @@
     checkSignal(options.signal);
     return {...search(days.filter(Boolean),options),sourceVersion:manifest.sourceVersion,sourceSha256:manifest.sourceSha256,licenseUrl:manifest.licenseUrl};
   }
-  async function terminusForLeg(leg,fetcher=root.fetch) {
+  async function terminusForLeg(leg,fetcher=defaultFetch) {
     const number=String(leg.headsign||'').trim();
     const departure=Date.parse(leg.departure),arrival=Date.parse(leg.arrival);
     if(!/^\d+$/.test(number)||!Number.isFinite(departure)||!Number.isFinite(arrival))return null;
     const day=localDate(departure);
-    const manifest=await json(BASE+'manifest.json',fetcher);
+    const manifest=await loadManifest(fetcher);
     const data=await loadDay(day,manifest,fetcher);
     const base=serviceBase(day);
     const name=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
