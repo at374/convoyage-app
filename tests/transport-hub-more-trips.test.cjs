@@ -110,3 +110,12 @@ test('avant/après : validation de la chaîne piétonne complète et des horaire
  assert.equal(H.extraWalksComplete({legs,missing:['marches non calculées (quota de la fiche)']},task),false);
  assert.equal(H.extraWalksComplete({legs}, {...task,walkMaxMeters:500}),false);
 });
+
+ test('Après : conserve les départs tardifs au-delà de la marge de mission',()=>{
+ const a=trip('21',13,54,20), b=trip('21',14,5,20), c=trip('21',14,20,20);
+ const view={task:{latestArrival:at(14,19),pickupWindowImpossible:false,marginMinutes:5},others:[a],latePool:[{...b,feasible:false,reasons:['arrivée après l’heure de mission']},{...c,feasible:false,reasons:['arrivée après l’heure de mission']}]};
+ const first=H.extraJourneysAtEdge(view,null,[H.boardingKey(a)],'after',Date.parse(a.arrival),1);
+ assert.equal(first.length,1);assert.equal(first[0].journey.departure,b.departure);assert.equal(first[0].journey.feasible,false);
+ const second=H.extraJourneysAtEdge(view,null,[H.boardingKey(a),H.boardingKey(b)],'after',Date.parse(b.arrival),1);
+ assert.equal(second.length,1);assert.equal(second[0].journey.departure,c.departure);
+ });
