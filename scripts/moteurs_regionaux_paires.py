@@ -70,7 +70,19 @@ for id_,file,b in nets:
     if not founds and seasonal and trips and covered and valid_days and max(valid_days)<start.strftime('%Y%m%d'):
         out.append({'id':id_,'file':file,'trips':len(trips),'status':'calendrier_expire','last_service_date':max(valid_days)})
         continue
-    if not founds: out.append({'id':id_,'file':file,'trips':len(trips),'error':f'aucune course dans l’emprise sur {horizon} jours'+(' ni aux dates exceptionnelles futures' if seasonal else '')})
+    if not founds:
+        # Diagnostic factuel sans modifier les critères de validation.
+        active_ids={t['trip_id'] for t in trips if any(active(t['service_id'], d) for d in dates)}
+        inside={sid for sid, q in stops.items() if inb(q)}
+        active_inside=[tid for tid in active_ids if sum(x['stop_id'] in inside for x in st.get(tid,[]))>=2]
+        bounds_actual=([min(q[0] for q in stops.values()),min(q[1] for q in stops.values()),
+                        max(q[0] for q in stops.values()),max(q[1] for q in stops.values())] if stops else [])
+        diagnostic=(f' ; services actifs : {len(active_ids)}/{len(trips)} courses'
+                    f' ; arrêts dans emprise : {len(inside)}/{len(stops)}'
+                    f' ; courses actives avec deux arrêts : {len(active_inside)}'
+                    f' ; dernière date publiée : {max(valid_days) if valid_days else "inconnue"}'
+                    f' ; emprise réelle : {bounds_actual}')
+        out.append({'id':id_,'file':file,'trips':len(trips),'error':f'aucune course dans l’emprise sur {horizon} jours'+(' ni aux dates exceptionnelles futures' if seasonal else '')+diagnostic})
     for f in founds.values(): out.append({'id':id_,'file':file,'trips':len(trips),**f})
 json.dump(out,open(sys.argv[1],'w'))
 print(len(out),[o['id']+': '+o['error'] for o in out if 'error' in o])
