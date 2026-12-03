@@ -2839,6 +2839,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // avant/après (extraJourneysAtEdge, plus bas) puissent s'y replier ; v.alternatives et son déclenchement
   // (!ranked.total) restent inchangés, c'est un champ distinct, seulement consommé par ces boutons.
   const relaxedCandidates=tooEarly.filter(j=>
+   !j.reasons.some(r=>r.startsWith('marche trop longue'))&&
    !j.reasons.includes('départ avant la fin de la mission précédente')&&
    !j.reasons.includes('départ avant la relance')&&
    !j.reasons.includes('trajet hors plage de jour ou date de mission')&&
@@ -5270,7 +5271,7 @@ function extraJourneysAtEdge(view,next,excludeKeys,direction,boundaryMs,count){
  const seen=new Set(excludeKeys);
  const collect=(list,relaxed)=>list.filter(j=>j!==next).filter(journey=>{
   const time=extraTime(journey,view.task,direction);
-  if(!Number.isFinite(time))return false;
+  if(!Number.isFinite(time)||(journey.reasons||[]).some(r=>r.startsWith('marche trop longue')))return false;
   if(extraUsesArrival(view.task,direction)&&view.task.pickupWindowImpossible!==undefined&&
      (view.task.pickupWindowImpossible||time>ms(view.task.latestArrival)-marginFor(view.task)*60000))return false;
   if(direction==='before'?time>=boundaryMs:time<=boundaryMs)return false;
