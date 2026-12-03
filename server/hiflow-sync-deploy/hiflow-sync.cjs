@@ -326,7 +326,15 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     // Rotation déterministe : ne pas relire systématiquement les cinq mêmes fiches.
     candidats.sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
     const debut = candidats.length ? Math.floor(Date.now()/600000)*5 % candidats.length : 0;
-    const ids = candidats.slice(debut).concat(candidats.slice(0,debut)).slice(0,5);
+    // Priorité aux devis dont les données véhicule sont absentes : la liste ouverte
+    // ne suffit pas à enrichir ces missions (ex. devis 1302204).
+    const devisIncomplets = [...new Set(actifs.filter(q => {
+      const v = missionsBucket[String(q.id_journey)]?.vehicle || q.mission?.vehicle;
+      return !v?.brand || !v?.model;
+    }).map(q => String(q.id_journey)))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+    const offsetDevis = devisIncomplets.length ? Math.floor(Date.now()/600000)*3 % devisIncomplets.length : 0;
+    const prioritaires = devisIncomplets.slice(offsetDevis).concat(devisIncomplets.slice(0,offsetDevis)).slice(0,3);
+    const ids = [...new Set([...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,5);
     const limite = Date.now() + 30000;
     let confirms = 0, redirections = 0, nonConfirmes = 0, tentatives = 0;
     for (const id of ids) {
