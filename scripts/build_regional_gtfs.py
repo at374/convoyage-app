@@ -114,6 +114,7 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'via-bastia', 'network': 'Via Bastia', 'url': 'https://transport.data.gouv.fr/resources/83962/download', 'bounds': [42.55,9.30,42.85,9.50]},
     {'id': 'muvistrada-ajaccio', 'network': 'Muvistrada Ajaccio', 'url': 'https://transport.data.gouv.fr/resources/83836/download', 'bounds': [41.85,8.58,42.05,8.95]},
     # Source départementale officielle : réduction côté serveur, sans couper les courses.
     {'id': 'cars-region-puy-de-dome', 'network': 'Cars Région Puy-de-Dôme',
