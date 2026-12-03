@@ -1459,3 +1459,21 @@ test('mission search after uses arrival time and does not repeat earlier arrival
  assert.deepEqual(find({...view,task:{}},'after','07:54'),[arrivingEarlier]);
  assert.deepEqual(find(view,'before','07:54'),[arrivingLater]);
 });
+
+test('pickup opens the window and the no-toll drive sets its latest usable time',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const src=fs.readFileSync(require.resolve('../app.js'),'utf8');
+ const a=src.indexOf('  function limitePriseEnChargeSansPeage(');
+ const b=src.indexOf('  async function actualiserAvantsSansPeage(',a);
+ const limit=vm.runInNewContext(src.slice(a,b)+';limitePriseEnChargeSansPeage');
+ const ts=t=>'2026-12-09T'+t+':00+01:00';
+ const mission={delivery_end:ts('15:00')};
+ const result=limit(mission,ts('09:00'),2.5);
+ assert.equal(result.iso,new Date(ts('12:30')).toISOString());
+ assert.equal(limit({...mission,pickup_end:ts('10:00')},ts('09:00'),2.5).iso,new Date(ts('10:00')).toISOString());
+ assert.equal(limit(mission,ts('09:00'),null).dureeAConfirmer,true);
+ assert.equal(limit({...mission,delivery_end:ts('10:00')},ts('09:00'),2.5).impossible,true);
+ const journey=arrival=>({legs:[{kind:'ride',mode:'Bus',departure:ts('08:50'),arrival:ts(arrival)}]});
+ assert.ok(!H.assess(journey('09:20'),{latestArrival:result.iso}).reasons.some(r=>/après l’heure|marge insuffisante/.test(r)));
+ assert.ok(H.assess(journey('12:31'),{latestArrival:result.iso}).reasons.some(r=>/après l’heure/.test(r)));
+});
