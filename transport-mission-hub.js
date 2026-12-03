@@ -5362,7 +5362,7 @@ function selectJourneyCards(view,next,limit=6){
 // déjà affichées quand aucun trajet normal n'est trouvé) une fois le pool normal épuisé, marqué `relaxed`
 // pour que render() l'affiche avec un repère visuel distinct.
 function extraUsesArrival(task,direction){
- return direction==='after'&&Number.isFinite(ms(task?.latestArrival));
+ return false;
 }
 function extraTime(journey,task,direction){
  return ms(extraUsesArrival(task,direction)?journey?.arrival:journey?.departure);
@@ -5381,7 +5381,7 @@ function extraJourneysAtEdge(view,next,excludeKeys,direction,boundaryMs,count){
  }).map(journey=>({journey,relaxed}));
  const byTime=(a,b)=>(direction==='before'?-1:1)*(extraTime(a.journey,view.task,direction)-extraTime(b.journey,view.task,direction));
  const primary=collect([...(view.picks||[]).map(p=>p.journey),...(view.others||[])],false).sort(byTime);
- if(extraUsesArrival(view.task,direction)){
+ if(direction==='after'){
   return [...primary,...collect(view.hiddenPool||[],true),...collect(view.latePool||[],false)].sort(byTime).slice(0,count);
  }
  if(primary.length>=count)return primary.slice(0,count);
