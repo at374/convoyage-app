@@ -593,13 +593,22 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
   // One path for every background list refresh, including asynchronous geography.
   let rafraichissementLectureTimer = null, rafraichissementLectureComplet = false;
+  let rafraichissementLectureDiffere = false;
+  const reprendreLectureApresFermeture = () => {
+    if (!rafraichissementLectureDiffere || $('feuille')?.hidden === false) return;
+    rafraichissementLectureDiffere = false;
+    rafraichirLectureMissions(rafraichissementLectureComplet);
+  };
+  if (typeof MutationObserver === 'function' && $('feuille')) new MutationObserver(reprendreLectureApresFermeture).observe($('feuille'), {attributes:true,attributeFilter:['hidden']});
   function rafraichirLectureMissions(complet = false) {
-    if (etat.onglet !== 'missions' || !$('liste')) { if (complet) afficher(); return; }
     rafraichissementLectureComplet ||= complet;
+    if ($('feuille')?.hidden === false) { rafraichissementLectureDiffere = true; return; }
+    if (etat.onglet !== 'missions' || !$('liste')) { const entier = rafraichissementLectureComplet; rafraichissementLectureComplet = false; if (entier) afficher(); return; }
     if (rafraichissementLectureTimer !== null) clearTimeout(rafraichissementLectureTimer);
     const executer = () => {
       rafraichissementLectureTimer = null;
       if (etat.onglet !== 'missions' || !$('liste')) { rafraichissementLectureComplet = false; return; }
+      if ($('feuille')?.hidden === false) { rafraichissementLectureDiffere = true; return; }
       if (performance.now() - dernierDefilement < 250) {
         rafraichissementLectureTimer = setTimeout(executer, 250); return;
       }
@@ -2201,17 +2210,22 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       ${m.platform === 'Hiflow' && lienAppliHiflow() ? `<a href="${esc(lienAppliHiflow())}" class="lienAppli" data-numero="${esc(m.external_id)}"><button style="width:100%;margin-top:6px">📱 Ouvrir l’application Hiflow</button></a>` : (lienAppliAutre(m.platform, lien) ? `<a href="${esc(lienAppliAutre(m.platform, lien))}"><button style="width:100%;margin-top:6px">📱 Ouvrir l’application ${esc(PLATS[m.platform])}</button></a>` : `<a href="${esc(lien)}" target="_blank" rel="noopener"><button style="width:100%;margin-top:6px">Ouvrir sur ${esc(PLATS[m.platform])}</button></a>`)}`;
     for (const a of document.querySelectorAll('#feuilleContenu [data-numero]')) a.addEventListener('click', () => { try { navigator.clipboard && navigator.clipboard.writeText(a.dataset.numero).then(() => toast('N° ' + a.dataset.numero + ' copié : colle-le dans la recherche de l’application Hiflow'), () => {}); } catch (_) {} });
     for (const b of document.querySelectorAll('#feuilleContenu [data-suite]')) b.addEventListener('click', () => { const z = etat.missions.find(x => x.platform === m.platform && String(x.external_id) === b.dataset.suite); if (z) detail(z); });
-    $('feuille').hidden = false; $('feuille').querySelector('.feuilleBoite').scrollTop = 0;
+    $('feuille').hidden = false;
+    const lectureBoite = $('feuille').querySelector('.feuilleBoite');
+    // La liste utilise son propre ancrage ; la fiche garde l'ancrage natif du navigateur.
+    lectureBoite.style.overflowAnchor = 'auto';
+    lectureBoite.scrollTop = 0;
     brancherAvants();
     if(document.getElementById('missionsAvant'))actualiserAvantsSansPeage(m).catch(()=>{});
     const suivants = detail.retours || [], dest = G.coordonnees(m, 'destination');
     for (const b of document.querySelectorAll('[data-retour]')) b.onclick = () => detail(suivants[Number(b.dataset.retour)].mission, dest);
     { const bv = $('btnVol'); if (bv) bv.onclick = () => { try { const g = document.querySelector('[data-rmode="voiture"]'); if (g) { g.scrollIntoView({ block: 'center' }); g.click(); return; } } catch (_) {} popupVol(m); }; }
-    { const bt = $('btnTransportsMission'); if (bt) bt.onclick = () => {
+    { const bt = $('btnTransportsMission'); if (bt) bt.onclick = (event) => {
+      const navigationVolontaire = event?.isTrusted === true;
       const existing = $('cpTransportMissionDetails');
       if (existing) {
         if (!existing.hidden) {
-          existing.scrollIntoView({behavior:'smooth',block:'start'});
+          if (navigationVolontaire) existing.scrollIntoView({behavior:'smooth',block:'start'});
           return;
         }
         stopGTFSTransports();
@@ -4578,12 +4592,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       bt.setAttribute('aria-expanded', 'true');
       panel.setAttribute('role', 'region');
       panel.setAttribute('aria-label', 'Détails des transports de la mission');
-      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (navigationVolontaire) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (error) {
         stopGTFSTransports();
         console.error('Transports mission : affichage incomplet', error);
         panel.innerHTML = '<div class="bkt">🚌 TRANSPORTS DE LA MISSION</div><p role="alert">Impossible de calculer les détails de transport pour cette mission. Transport non confirmé — vérifiez vous-même.</p>';
-        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (navigationVolontaire) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }; }
 

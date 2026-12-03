@@ -1286,7 +1286,10 @@ test('la durée réelle de chaque moteur (succès et échec) est mesurée et exp
   onUpdate:(label,view)=>{if(label==='Aller'&&view.done)finish(view);}});
  const v=await done;
  assert.equal(v.done,true);
- assert.ok(Number.isFinite(v.durationsMs.Rapide)&&v.durationsMs.Rapide>=5,'durée mesurée pour le moteur rapide');
+ // Node timers may fire slightly before the nominal delay; elapsed time is rounded by Date.now().
+ assert.ok(Number.isFinite(v.durationsMs.Rapide)&&v.durationsMs.Rapide>=0,'durée mesurée pour le moteur rapide');
+ assert.ok(!v.errors.Rapide,'le moteur rapide doit réussir');
+ assert.ok(v.durationsMs.Rapide<v.durationsMs.Lent,'le moteur rapide doit finir avant le moteur expiré');
  assert.ok(Number.isFinite(v.durationsMs.Lent)&&v.durationsMs.Lent>=150,'durée mesurée aussi pour le moteur qui expire');
  assert.match(v.errors.Lent,/délai fournisseur dépassé/);
  s.dispose();
@@ -1343,4 +1346,27 @@ test('Retour GPS à 18 h 21 : écarte les trajets partis, même pendant le calcu
   const result=await final;
   assert.deepEqual(H.selectJourneyCards(result,null).map(j=>j.departure),[times[2]]);
  }finally{session.dispose();}
+});
+
+test('mission reading: defer background list refresh until the sheet closes',()=>{
+ const src=require('node:fs').readFileSync(require.resolve('../app.js'),'utf8');
+ const start=src.indexOf('  let rafraichissementLectureTimer =');
+ const end=src.indexOf('  function afficher()',start);
+ assert.ok(start>=0&&end>start);
+ const feuille={hidden:false}, liste={}, etat={onglet:'missions',alertes:[],missions:[]};
+ let observer, renders=0, counters=0, restores=0;
+ class Observer{constructor(cb){observer=cb;}observe(){}}
+ const run=new Function('$','etat','MutationObserver','performance','dernierDefilement','ancreLectureMissions','restaurerLectureMissions','majPastille','seulesNouvelles','document','listeMissions','afficher','estDisponible','FI','deliveryCarSource',src.slice(start,end)+';return rafraichirLectureMissions;');
+ const refresh=run(k=>k==='feuille'?feuille:k==='liste'?liste:null,etat,Observer,{now:()=>1000},0,()=>[],()=>restores++,()=>counters++,a=>a,{querySelectorAll:()=>[]},()=>renders++,()=>renders++,()=>true,{deliveryCarNonRevue:()=>false},()=>null);
+ refresh(true);refresh(false);refresh(true);
+ assert.equal(renders,0);assert.equal(counters,0);
+ feuille.hidden=true;observer();
+ assert.equal(renders,1);assert.equal(counters,1);assert.equal(restores,1);
+ observer();assert.equal(renders,1);
+});
+test('automatic transport prefetch cannot trigger explicit scrolling',()=>{
+ const src=require('node:fs').readFileSync(require.resolve('../app.js'),'utf8');
+ assert.match(src,/const navigationVolontaire = event\?\.isTrusted === true/);
+ assert.match(src,/if \(navigationVolontaire\) existing\.scrollIntoView/);
+ assert.match(src,/if \(navigationVolontaire\) panel\.scrollIntoView/);
 });

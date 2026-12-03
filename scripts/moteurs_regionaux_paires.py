@@ -61,6 +61,15 @@ for id_,file,b in nets:
                     break
                 if cls in founds:break
             if cls in founds:break
+    # Un calendrier expiré ne prouve pas une fermeture officielle : seulement
+    # l'absence de validité future des horaires publiés. Ne jamais inventer de trajets.
+    service_ids={t['service_id'] for t in trips}
+    valid_days=[cal[s]['end_date'] for s in service_ids if s in cal and cal[s].get('end_date')]
+    valid_days += [day for s in service_ids for day,kind in cd.get(s,{}).items() if kind=='1']
+    covered=all(s in cal or any(k=='1' for k in cd.get(s,{}).values()) for s in service_ids)
+    if not founds and seasonal and trips and covered and valid_days and max(valid_days)<start.strftime('%Y%m%d'):
+        out.append({'id':id_,'file':file,'trips':len(trips),'status':'calendrier_expire','last_service_date':max(valid_days)})
+        continue
     if not founds: out.append({'id':id_,'file':file,'trips':len(trips),'error':f'aucune course dans l’emprise sur {horizon} jours'+(' ni aux dates exceptionnelles futures' if seasonal else '')})
     for f in founds.values(): out.append({'id':id_,'file':file,'trips':len(trips),**f})
 json.dump(out,open(sys.argv[1],'w'))
