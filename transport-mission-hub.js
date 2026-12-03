@@ -1158,6 +1158,7 @@ function nationalResourceForTrip(resources,operator,from,to){
 // sur l'étendue réelle des arrêts (marge ~3 km). Les réseaux urbains « 5 métropoles / villes de France »
 // ajoutés le 20/11 ont un écart résiduel de 10-12 % (quelques km, suburbs) jugé mineur, non corrigé ici.
 const LOCAL_GTFS_NETWORKS=[
+ ['u-vagabondu','U Vagabondu','u-vagabondu.zip',[41.95,8.48,42.45,9.12]],
  ['a-citadina','A Citadina Porto-Vecchio','a-citadina.zip',[41.45,9.12,41.72,9.42]],
  ['a-berlina','A Berlina','a-berlina.zip',[41.30,8.85,41.85,9.45]],
  ['a-balanina','A Balanina','a-balanina.zip',[42.40,8.75,42.70,9.20]],
