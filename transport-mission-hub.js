@@ -2764,8 +2764,10 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const byArrival=extraUsesArrival(task,direction);
   const pivot=boundary+(direction==='before'?-60000:60000);
   if(direction==='before'&&Number.isFinite(early)&&pivot<=early)return;
+  const respectPickupLimit=byArrival&&task.pickupWindowImpossible!==undefined;
+  if(respectPickupLimit&&(task.pickupWindowImpossible||boundary>=late-marginFor(task)*60000))return;
   const variant={...task,windowKind:undefined,windowStartMs:undefined,windowEndMs:undefined,
-   ...(byArrival?{latestArrival:new Date(Math.max(late,boundary)+7200000+marginFor(task)*60000).toISOString()}:direction==='before'?{latestArrival:new Date(pivot).toISOString()}:{earliestDeparture:new Date(Math.max(pivot,Number.isFinite(early)?early:pivot)).toISOString(),latestArrival:undefined})};
+   ...(byArrival?{latestArrival:new Date(respectPickupLimit?Math.min(late,boundary+7200000+marginFor(task)*60000):Math.max(late,boundary)+7200000+marginFor(task)*60000).toISOString()}:direction==='before'?{latestArrival:new Date(pivot).toISOString()}:{earliestDeparture:new Date(Math.max(pivot,Number.isFinite(early)?early:pivot)).toISOString(),latestArrival:undefined})};
   if(!queryWindow(variant))return;
   s.extraSearching=true;s.pending++;s.total=(s.total||0)+1;
   const deadline=Date.now()+25000;(s.deadlines||=[]).push(deadline);
@@ -5269,6 +5271,8 @@ function extraJourneysAtEdge(view,next,excludeKeys,direction,boundaryMs,count){
  const collect=(list,relaxed)=>list.filter(j=>j!==next).filter(journey=>{
   const time=extraTime(journey,view.task,direction);
   if(!Number.isFinite(time))return false;
+  if(extraUsesArrival(view.task,direction)&&view.task.pickupWindowImpossible!==undefined&&
+     (view.task.pickupWindowImpossible||time>ms(view.task.latestArrival)-marginFor(view.task)*60000))return false;
   if(direction==='before'?time>=boundaryMs:time<=boundaryMs)return false;
   const key=boardingKey(journey);
   if(key&&seen.has(key))return false;
