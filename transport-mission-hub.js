@@ -982,6 +982,9 @@ function rank(items,task={},includeLongWalk=false){
  // Le premier élément de j.legs est souvent une marche d'approche ajoutée par completeWalks() (de l'adresse
  // exacte jusqu'à l'arrêt) : c'est le premier véhicule (isFoot==false) qu'il faut identifier, pas legs[0].
  const boardingKey=j=>{const first=(j.legs||[]).find(l=>!isFoot(l)),g=first?.gtfsRaw;
+  // Rail alternatives sharing the first train can have different connections.
+  // Exact itinerary duplicates have already been merged by signature above.
+  if(first?.mode==='Train')return null;
   return g&&g.tripId?[String(g.network||first.provider||'').trim().toLowerCase(),String(g.tripId),String(g.date||'')].join('|'):null;};
  const byBoarding=new Map(),unboarded=[];
  const boardingQuality=j=>j.feasible?2:j.scheduled?1:0;
