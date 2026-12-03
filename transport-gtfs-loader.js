@@ -87,7 +87,7 @@ function inspectZip(bytes,options={}){
  intervals.sort((a,b)=>a[0]-b[0]);
  if(intervals.some((range,i)=>i&&range[0]<intervals[i-1][1]))throw new Error('Overlapping ZIP entries');
  if(prefixes.size>1)throw new Error('GTFS tables split across directories');
- for(const name of Object.keys(REQUIRED))if(!tables.has(name))throw new Error('Missing GTFS table: '+name);
+ for(const name of Object.keys(REQUIRED))if(!tables.has(name)&&!(name==='stops.txt'&&tables.has('locations.geojson')))throw new Error('Missing GTFS table: '+name);
  if(!tables.has('calendar.txt')&&!tables.has('calendar_dates.txt'))throw new Error('Missing GTFS service calendar');
  return {entries,expandedBytes,archiveBytes:bytes.length};
 }
@@ -131,6 +131,7 @@ async function extractGTFS(bytes,{signal,...options}={}){
 }
 function validateTables(files){
  const columnsByTable={...REQUIRED};
+ if(files['stops.txt']===undefined&&files['locations.geojson']!==undefined)delete columnsByTable['stops.txt'];
  if(files['frequencies.txt']!==undefined)columnsByTable['frequencies.txt']=['trip_id','start_time','end_time','headway_secs'];
  if(files['calendar.txt']!==undefined)columnsByTable['calendar.txt']=['service_id','monday','tuesday','wednesday','thursday','friday','saturday','sunday','start_date','end_date'];
  if(files['calendar_dates.txt']!==undefined)columnsByTable['calendar_dates.txt']=['service_id','date','exception_type'];
@@ -145,8 +146,13 @@ function validateTables(files){
  const has=(column)=>stopTimesHeader.includes(column);
  const scheduled=has('arrival_time')&&has('departure_time')&&has('stop_id');
  const flex=has('start_pickup_drop_off_window')&&has('end_pickup_drop_off_window')&&
-   (has('location_group_id')||has('stop_id'));
+   (has('location_group_id')||has('stop_id')||has('location_id'));
  if(!scheduled&&!flex)throw new Error('Missing scheduled or GTFS-Flex stop_times columns');
+ if(files['stops.txt']===undefined&&(!flex||!has('location_id')))throw new Error('Missing GTFS table: stops.txt');
+ if(flex&&has('location_id')&&files['locations.geojson']!==undefined){
+  const zones=JSON.parse(files['locations.geojson']);
+  if(zones.type!=='FeatureCollection'||!Array.isArray(zones.features)||!zones.features.some(f=>f.type==='Feature'&&f.id!=null&&['Polygon','MultiPolygon'].includes(f.geometry?.type)))throw new Error('Invalid GTFS-Flex zones');
+ }
  if(has('location_group_id')&&flex&&files['location_groups.txt']!==undefined&&
     files['location_group_stops.txt']===undefined)
    throw new Error('Missing GTFS-Flex location_group_stops.txt');
@@ -196,7 +202,8 @@ async function loadResource(resource,{fetcher=root.fetch,signal,timeoutMs=30000,
   const headers=rawStopTimes.slice(0,rawStopTimes.indexOf('\n')<0?rawStopTimes.length:rawStopTimes.indexOf('\n'))
    .replace(/\r$/,'').replace(/^\uFEFF/,'').split(',');
   const hasFlexWindows=headers.includes('start_pickup_drop_off_window')&&headers.includes('end_pickup_drop_off_window');
-  if(!index.counts.stops||!index.counts.routes||!index.sourceTrips||!index.counts.stopTimes||
+  const zonalOnly=hasFlexWindows&&headers.includes('location_id')&&extracted.files['locations.geojson']!==undefined;
+  if((!index.counts.stops&&!zonalOnly)||!index.counts.routes||!index.sourceTrips||!index.counts.stopTimes||
     (!indexedStopTimes&&!index.skippedStopTimes&&!hasFlexWindows))
     throw new Error('Empty or disconnected GTFS index');
   const files=retainSourceTables?extracted.files:Object.fromEntries(Object.entries(extracted.files).filter(([name])=>['agency.txt','calendar.txt','calendar_dates.txt','frequencies.txt','transfers.txt','feed_info.txt','fare_attributes.txt','fare_rules.txt','fare_products.txt','fare_leg_rules.txt','fare_transfer_rules.txt','fare_media.txt','rider_categories.txt','timeframes.txt','location_groups.txt','location_group_stops.txt','booking_rules.txt','locations.geojson'].includes(name)));
