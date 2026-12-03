@@ -12,6 +12,8 @@ on:
       - 'transport-swiss-ain.js'
       - 'transport-gtfs-index.js'
       - 'transport-gtfs-loader.js'
+      - 'transport-gtfs-flex-courses.js'
+      - 'test-gtfs-flex-zones.js'
       - 'transport-gtfs-worker.js'
       - 'transport-gtfs-federation.js'
       - 'transport-gtfs-agenda.js'
@@ -54,6 +56,8 @@ on:
       - 'transport-swiss-ain.js'
       - 'transport-gtfs-index.js'
       - 'transport-gtfs-loader.js'
+      - 'transport-gtfs-flex-courses.js'
+      - 'test-gtfs-flex-zones.js'
       - 'transport-gtfs-worker.js'
       - 'transport-gtfs-federation.js'
       - 'transport-gtfs-agenda.js'
@@ -108,6 +112,8 @@ jobs:
       - run: node --check transport-swiss-ain.js
       - run: node --check transport-gtfs-index.js
       - run: node --check transport-gtfs-loader.js
+      - run: node --check transport-gtfs-flex-courses.js
+      - run: node --test test-gtfs-flex-zones.js
       - run: node --check transport-gtfs-worker.js
       - run: node --check transport-gtfs-federation.js
       - run: node --check transport-gtfs-agenda.js
