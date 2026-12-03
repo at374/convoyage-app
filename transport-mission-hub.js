@@ -3405,7 +3405,13 @@ async function dayScheduleForLeg(raw){
   const full=await tclLineSource(raw);
   if(full){
    let rows=await dayScheduleForLeg(full).catch(()=>[]);
-   if(!rows.length&&full.routeId)rows=await dayScheduleForLeg({...full,routeId:null,from:null,to:null}).catch(()=>[]);
+   // Exact platform IDs may cover only one boarding position in the full line feed.
+   // Keep exact departures and also resolve named/geolocated stops on the same line.
+   // The stop sequence in datedInterurbanRides enforces the requested direction.
+   if(full.routeId&&full.from&&full.to&&(full.fromName||full.fromPoint)&&(full.toName||full.toPoint)){
+    const additional=await dayScheduleForLeg({...full,routeId:null,from:null,to:null}).catch(()=>[]);
+    rows=uniqueDayScheduleRows([...rows,...additional]);
+   }
    if(rows.length)return rows;
   }
   // Existing clipped feed can prove individual times but not a complete TCL grid.

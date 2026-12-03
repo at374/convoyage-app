@@ -1370,3 +1370,50 @@ test('automatic transport prefetch cannot trigger explicit scrolling',()=>{
  assert.match(src,/if \(navigationVolontaire\) existing\.scrollIntoView/);
  assert.match(src,/if \(navigationVolontaire\) panel\.scrollIntoView/);
 });
+
+test('TCL complete daily grid combines exact platform and equivalent stop departures',async()=>{
+ const src=require('node:fs').readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
+ const start=src.indexOf('async function dayScheduleForLeg(raw){');
+ const end=src.indexOf(' if(!raw?.networkUrls?.length',start);
+ const dedupStart=src.indexOf('function uniqueDayScheduleRows(rows){');
+ const dedupEnd=src.indexOf('function hmFromSeconds',dedupStart);
+ assert.ok(start>=0&&end>start&&dedupStart>=0&&dedupEnd>dedupStart);
+ const row=(d,a,t)=>({departureSeconds:d,arrivalSeconds:a,terminus:t});
+ const first=row(28800,29400,'Terminus A'),second=row(29400,30000,'Terminus A');
+ const calls=[];
+ const run=new Function('tclLineSource','readFeed',src.slice(dedupStart,dedupEnd)+src.slice(start,end)+' return readFeed(raw); } return dayScheduleForLeg;');
+ const raw={tclLine:true,line:'C1',routeId:'route1',from:'a1',to:'b1',fromName:'Départ',toName:'Arrivée',serviceDate:'2026-12-03'};
+ const schedule=run(async r=>({...r,tclLine:false,networkUrls:['full.zip']}),async r=>{calls.push(r);return r.routeId?[first]:[second,first];});
+ assert.deepEqual(await schedule(raw),[first,second]);
+ assert.equal(calls.length,2);
+ assert.equal(calls[1].routeId,null);
+ assert.equal(calls[1].serviceDate,raw.serviceDate);
+ assert.equal(calls[1].line,raw.line);
+ assert.equal(calls[1].fromName,raw.fromName);
+ assert.equal(calls[1].toName,raw.toName);
+});
+
+test('TCL C1 real archived timetable: both directions match independent GTFS stop sequence and calendar enumeration',async()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const manifest=require('../data/tcl-lines/manifest.json');
+ const line=manifest.lines.C1;
+ const loader=require('../transport-gtfs-loader.js');
+ const planner=require('../sibra-planner.js');
+ const index=require('../transport-gtfs-index.js');
+ const file=fs.readFileSync(path.join(__dirname,'../data/tcl-lines',line.file));
+ const day='2026-12-03';
+ const feed=await loader.loadResource({format:'GTFS',url:'https://example.invalid/'+line.file},{fetcher:async()=>new Response(file,{headers:{'content-type':'application/zip'}}),retainSourceTables:true,indexServiceDates:[day]});
+ assert.ok(feed);
+ const table=n=>planner.parseGtfsCsv(feed.files[n+'.txt']||'');
+ const tables={stops:table('stops'),routes:table('routes'),trips:table('trips'),stop_times:table('stop_times'),calendar:table('calendar'),calendar_dates:table('calendar_dates')};
+ const key=day.replaceAll('-',''), services=new Set(tables.calendar.filter(x=>x.start_date<=key&&x.end_date>=key&&x.thursday==='1').map(x=>x.service_id));
+ for(const x of tables.calendar_dates.filter(x=>x.date===key)){if(x.exception_type==='1')services.add(x.service_id);else if(x.exception_type==='2')services.delete(x.service_id);}
+ const trips=new Map(tables.trips.filter(t=>services.has(t.service_id)).map(t=>[t.trip_id,t]));
+ const grouped=new Map();
+ for(const x of tables.stop_times){if(!trips.has(x.trip_id))continue;if(!grouped.has(x.trip_id))grouped.set(x.trip_id,[]);grouped.get(x.trip_id).push(x);}
+ const pairs=new Map();
+ for(const [id,stops] of grouped){stops.sort((a,b)=>Number(a.stop_sequence)-Number(b.stop_sequence));for(let i=0;i<stops.length-1;i++){const a=stops[i],b=stops[i+1];if(a.stop_id===b.stop_id||a.pickup_type==='1'||b.drop_off_type==='1')continue;const k=JSON.stringify([trips.get(id).route_id,a.stop_id,b.stop_id]);if(!pairs.has(k))pairs.set(k,new Set());pairs.get(k).add(id);}}
+ assert.ok(pairs.size>0,'C1 archive must contain active departures on the audited day');
+ const chosen=[...pairs].sort((a,b)=>b[1].size-a[1].size).slice(0,12);
+ for(const [k,expected] of chosen){const [route,from,to]=JSON.parse(k);const rides=index.directTrips(feed.files,feed.index,day,from,to).filter(x=>String(x.routeId)===route);const actual=new Set(rides.map(x=>x.tripId));for(const id of expected)assert.ok(actual.has(id),'Missing C1 trip '+id+' for '+k);}
+});
