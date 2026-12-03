@@ -5366,7 +5366,22 @@ function tignesContinuousService(task){
   {line:'Tignes 2100',period:'de 8 h 30 à 20 h 30',sheet:'TIGNES_2100_HIVER.pdf'}:null;
 }
 
-function render(host,v){
+function enforceWalkingLimit(view,walkMaxKm){
+ const km=Number(walkMaxKm);
+ const limit=Number.isFinite(km)&&km>0?km*1000:
+  Number.isFinite(view.task?.walkMaxMeters)?view.task.walkMaxMeters:3000;
+ const allowed=j=>j&&!(j.legs||[]).some(l=>l.kind==='walk'&&Number.isFinite(Number(l.distanceMeters))&&Number(l.distanceMeters)>limit);
+ const picks=(view.picks||[]).filter(p=>allowed(p.journey));
+ const others=(view.others||[]).filter(allowed);
+ const removed=(view.picks||[]).length-picks.length+(view.others||[]).length-others.length;
+ return {...view,task:{...view.task,walkMaxMeters:limit},picks,others,
+  total:Math.max(0,Number(view.total||0)-removed),
+  alternatives:(view.alternatives||[]).filter(allowed),
+  hiddenPool:(view.hiddenPool||[]).filter(allowed),
+  latePool:(view.latePool||[]).filter(allowed)};
+}
+function render(host,v,walkMaxKm){
+ v=enforceWalkingLimit(v,walkMaxKm);
  if(v.cpCachedPreview){
   const stale=j=>({...j,feasible:false,scheduled:false,delayEligible:false,status:'Transport non confirmé — résultat antérieur'});
   v={...v,picks:(v.picks||[]).map(p=>({...p,journey:stale(p.journey)})),
@@ -5729,7 +5744,7 @@ function render(host,v){
  else if(v.done&&!v.picks.some(p=>p.journey.feasible))host.appendChild(el(doc,'p','cp-hub-none','Transport non confirmé : aucune proposition ne permet d’arriver avec la marge requise, ou une marche/correspondance n’a pas pu être calculée.'));
 }
 
-const api={VERSION,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,enforceWalkingLimit,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,dayScheduleForLeg,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
