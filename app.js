@@ -2939,7 +2939,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       // Planifié = jour retenu par le planning ; la fenêtre réelle de la mission (début → fin) peut commencer plus tôt (ex. 18/11 alors que le plan dit 19/11).
       const pPlan=parisServiceDay(pickupDate),dPlan=parisServiceDay(deliveryDate);
       const pDay0=(pPlan&&parisServiceDay(origT.pickup_start)&&parisServiceDay(origT.pickup_start)<pPlan?parisServiceDay(origT.pickup_start):pPlan),pDay1=parisServiceDay(origT.pickup_end)||pPlan;
-      const dDay0=(dPlan&&deliveryStartFloor!==null&&parisServiceDay(new Date(deliveryStartFloor).toISOString())<dPlan?parisServiceDay(new Date(deliveryStartFloor).toISOString()):dPlan),dDay1=parisServiceDay(origT.delivery_end)||dPlan;
+      const flexibleReturn=!transportPlannedReturn&&origT.kind!=='acceptee'&&origT.status!=='acceptee'&&pDay0&&pDay1&&pDay1>pDay0&&!!dPlan;
+      const dDay0=(dPlan&&deliveryStartFloor!==null&&parisServiceDay(new Date(deliveryStartFloor).toISOString())<dPlan?parisServiceDay(new Date(deliveryStartFloor).toISOString()):flexibleReturn&&deliveryStartFloor===null?pDay0:dPlan),dDay1=parisServiceDay(origT.delivery_end)||dPlan;
       const multiAller=[],multiRetour=[];
       if(origT.kind!=='acceptee'&&origT.status!=='acceptee'&&pDay0&&pDay1&&pDay1>pDay0){for(let d=pDay0,n=0;d<=pDay1&&n<10;d=dayAfter(d),n++)multiAller.push(d);}
       if(dDay0&&dDay1&&dDay1>dDay0){for(let d=dDay0,n=0;d<=dDay1&&n<10;d=dayAfter(d),n++)multiRetour.push(d);}
@@ -3000,7 +3001,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           tabs.appendChild(button);buttons.push(button);
         }
         hero.insertAdjacentElement('afterend',tabs);
-        {const today=parisServiceDay(new Date().toISOString());selectDay((missedAt&&transportDays.Jonction)||availableTransportDays.find(d=>d===transportSelectedDays.get(transportMemoryKey))||availableTransportDays.find(d=>d>=today)||transportDays.Aller||availableTransportDays[0]);}
+        {const today=parisServiceDay(new Date().toISOString());selectDay((missedAt&&transportDays.Jonction)||availableTransportDays.find(d=>d>=today&&d===transportSelectedDays.get(transportMemoryKey))||availableTransportDays.find(d=>d>=today)||transportDays.Aller||availableTransportDays[0]);}
         // Un onglet de jour n'apparaît que si au moins un transport compatible avec le créneau existe (ou si la recherche est en cours).
         updateDayTabs=()=>{
           const empty=day=>{const ls=Object.entries(transportDays).filter(([,d])=>d===day).map(([l])=>l);
@@ -3290,9 +3291,16 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           for(const d of multiRetour){
             const first=d===dDay0,last=d===dDay1;
             const firstStart=deliveryStartFloor!==null?new Date(deliveryStartFloor+securityMarginMin*60000).toISOString():(deliveryStartIso||deliveryDate);
-            const startIso=first?plancher(departureAfterDelivery(firstStart)):parisIso(d,8,0);
-            const endMs=last&&deliveryEndMs?deliveryEndMs:Date.parse(siteEnd(d));
-            tasks.push({...retourBase,label:d===dPlan?'Retour':'Retour@'+d,siteCloseMinutes:closeFor(last?origT.delivery_end:null),earliestDeparture:first?startIso:parisIso(d,4,0),
+            const routeHours=Number(routes.get(m)?.valeur);
+            const knownDuration=Number.isFinite(routeHours)&&routeHours>0;
+            const pickupFloor=Math.max(Date.parse(parisIso(d,9,0)),Date.parse(origT.pickup_start||'')||0);
+            const inferredReturn=flexibleReturn&&deliveryStartFloor===null;
+            const estimatedMs=pickupFloor+(knownDuration?routeHours*3600000:0)+2*securityMarginMin*60000;
+            const startIso=inferredReturn?plancher(departureAfterDelivery(new Date(estimatedMs).toISOString())):first?plancher(departureAfterDelivery(firstStart)):parisIso(d,8,0);
+            const endMs=Math.min(last&&Number.isFinite(Date.parse(origT.delivery_end||''))?Date.parse(origT.delivery_end):Infinity,Date.parse(siteEnd(d)));
+            if(inferredReturn&&Date.parse(startIso)>endMs)continue;
+            tasks.push({...retourBase,label:d===dPlan?'Retour':'Retour@'+d,siteCloseMinutes:closeFor(last?origT.delivery_end:null),earliestDeparture:inferredReturn||first?startIso:parisIso(d,4,0),
+              ...(inferredReturn?{convoyageSansPeageAVerifier:true,deadlineEstimated:true}:{}),
               windowKind:'departure',windowStartMs:Date.parse(startIso),windowEndMs:endMs});
           }
         }else if(deliveryDate)tasks.push({...retourBase,label:'Retour',siteCloseMinutes:closeFor(origT.delivery_end),earliestDeparture:plancher(departureAfterDelivery(deliveryStartIso||deliveryDate)),...(deliveryStartIso?{windowKind:'departure',windowStartMs:Date.parse(plancher(departureAfterDelivery(deliveryStartIso))),windowEndMs:deliveryEndMs}:{})});
