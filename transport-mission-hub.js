@@ -5382,7 +5382,8 @@ function extraJourneysAtEdge(view,next,excludeKeys,direction,boundaryMs,count){
  const byTime=(a,b)=>(direction==='before'?-1:1)*(extraTime(a.journey,view.task,direction)-extraTime(b.journey,view.task,direction));
  const primary=collect([...(view.picks||[]).map(p=>p.journey),...(view.others||[])],false).sort(byTime);
  if(direction==='after'){
-  return [...primary,...collect(view.hiddenPool||[],true),...collect(view.latePool||[],false)].sort(byTime).slice(0,count);
+  const late=Number.isFinite(ms(view.task?.latestArrival))?collect(view.latePool||[],false):[];
+  return [...primary,...collect(view.hiddenPool||[],true),...late].sort(byTime).slice(0,count);
  }
  if(primary.length>=count)return primary.slice(0,count);
  const relaxed=collect(view.hiddenPool||[],true).sort(byTime);
