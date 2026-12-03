@@ -114,6 +114,7 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'u-vagabondu', 'network': 'U Vagabondu', 'url': 'https://transport.data.gouv.fr/resources/84068/download', 'bounds': [41.95,8.48,42.45,9.12]},
     {'id': 'a-citadina', 'network': 'A Citadina Porto-Vecchio', 'url': 'https://transport.data.gouv.fr/resources/81252/download', 'bounds': [41.45,9.12,41.72,9.42]},
     {'id': 'a-berlina', 'network': 'A Berlina', 'url': 'https://transport.data.gouv.fr/resources/82995/download', 'bounds': [41.30,8.85,41.85,9.45]},
     {'id': 'a-balanina', 'network': 'A Balanina', 'url': 'https://transport.data.gouv.fr/resources/84323/download', 'bounds': [42.40,8.75,42.70,9.20]},
