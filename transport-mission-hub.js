@@ -3133,6 +3133,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
  };
  for(const task of tasks){
   const label=task.label;state[label]={task,items:[],pending:0,errors:{},skipped:{},received:{},discarded:{},bySignature:new Map(),walkPairs:new Set(),regularWalkPairs:0,coachWalkPairs:{flixbus:0,blablacarBus:0}};
+  if(task.extraOnly)continue;
   if(task.lazy){state[label].pending=1;lazy[label]=()=>{state[label].pending--;launch(task);};continue;}
   launch(task);
  }
