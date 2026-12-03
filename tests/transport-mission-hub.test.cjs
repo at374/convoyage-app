@@ -1508,3 +1508,27 @@ test('cached transport views reject 15 km walks in every mission direction',()=>
   assert.equal(view.picks.length,1,'original cached view remains unchanged');
  }
 });
+
+
+test('additional-search buttons query providers even when hidden schedules exist',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const src=fs.readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
+ const start=src.indexOf(' const moreBtn=(dir,enabled)=>{');
+ const end=src.indexOf('\n const timelineMap=',start);
+ assert.ok(start>=0&&end>start);
+ const calls=[],moreState={before:0,after:0,retained:new Map(),active:false};
+ const timeline=[{journey:{departure:100,arrival:300}},{journey:{departure:200,arrival:400}}];
+ const v={task:{},searchExtra:(...args)=>calls.push(args)};
+ const context={v,timeline,moreState,doc:{},el:()=>({}),extraKey:j=>j.departure,extraTime:(j,t,d)=>d==='before'?j.departure:j.arrival};
+ const button=vm.runInNewContext(src.slice(start,end)+';moreBtn',context);
+ button('after',true).onclick();
+ assert.deepEqual(calls,[['after',400]]);
+ assert.equal(moreState.retained.size,2);
+ timeline.push({journey:{departure:250,arrival:500}});
+ button('after',true).onclick();
+ button('before',true).onclick();
+ assert.deepEqual(calls,[['after',400],['after',500],['before',100]]);
+ assert.equal(moreState.retained.size,3);
+ v.extraSearching=true;
+ assert.equal(button('after',true).disabled,true);
+});
