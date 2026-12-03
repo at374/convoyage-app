@@ -336,7 +336,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     const prioritaires = devisIncomplets.slice(offsetDevis).concat(devisIncomplets.slice(0,offsetDevis)).slice(0,3);
     // Diagnostic ciblé uniquement si la mission est déjà visible pour ce compte.
     const diagnosticId = String(process.env.HIFLOW_W_DIAGNOSTIC_JOURNEY || '1302204');
-    const diagnosticVisible = actifs.some(q => String(q.id_journey) === diagnosticId) || Object.values(missionsBucket).some(m => String(m.external_id) === diagnosticId);
+    const diagnosticVisible = Object.values(devisBucket).some(q => String(q.id_journey) === diagnosticId && !/^(rejected|deleted|refused|cancelled|expired|draft)$/i.test(q.statut)) || Object.values(missionsBucket).some(m => String(m.external_id) === diagnosticId);
     const diagnostic = /^\d{6,9}$/.test(diagnosticId) && diagnosticVisible ? [diagnosticId] : [];
     const ids = [...new Set([...diagnostic,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,5);
     console.log('[hiflow-sync] option W diagnostic : '+(diagnosticVisible?'mission ciblée présente':'mission ciblée absente des données lues'));
@@ -354,7 +354,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         const option = page.getByText(/\bOption\s+w\s*[-‐‑–]\s*garage\b/i).and(page.locator(':visible')).first();
         await option.waitFor({state:'visible', timeout:Math.max(1,Math.min(id===diagnosticId?8000:3500,limite-Date.now()))});
         if (id===diagnosticId) console.log('[hiflow-sync] option W diagnostic : service visible confirmé');
-        for (const q of actifs.filter(q => String(q.id_journey) === id)) q.competences = ['Plaque W'];
+        for (const q of Object.values(devisBucket).filter(q => String(q.id_journey) === id && !/^(rejected|deleted|refused|cancelled|expired|draft)$/i.test(q.statut))) q.competences = ['Plaque W'];
         if (missionsBucket[id]) { const m = missionsBucket[id]; m.vehicle = {...(m.vehicle || {}), competences:[...new Set([...(m.vehicle?.competences || []).filter(x=>x !== 'Plaque W non obligatoire'),'Plaque W'])]}; }
         confirms++;
       } catch (_) {
