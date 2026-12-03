@@ -1103,6 +1103,61 @@ def keep_external_entries(out, manifest):
         manifest['networks'][key] = {**entry, 'sha256': hashlib.sha256(data).hexdigest(), 'bytes': len(data)}
 
 
+def refresh_atoumod(out, manifest):
+    """Actualise les réseaux Atoumod existants depuis un téléchargement partagé."""
+    path = os.path.join(out, 'manifest.json')
+    if not os.path.isfile(path):
+        return
+    with open(path, encoding='utf-8') as f:
+        previous = json.load(f).get('networks', {})
+    entries = [(key, entry) for key, entry in previous.items()
+               if key.startswith('atoumod-') and entry.get('agencies') and entry.get('origin')]
+    if not entries:
+        return
+    p = None
+    try:
+        origin = current_dataset_zip('base-de-donnees-multimodale-des-reseaux-de-transport-public-normands',
+                                     entries[0][1]['origin'])
+        p = download(origin, 400 * 1024 * 1024)
+        with zipfile.ZipFile(p) as z:
+            validate(z)
+            for key, entry in entries:
+                try:
+                    pattern = '^(?:' + '|'.join(re.escape(norm(a)) for a in entry['agencies']) + ')$'
+                    spec = {'id': key, 'pattern': pattern, 'bounds': entry['bounds'],
+                            'horizon_steps': [None, 60, 45, 30, 21, 14, 7]}
+                    data, info = extract_fitting(z, spec)
+                    if data is None:
+                        raise ValueError(info)
+                    with zipfile.ZipFile(io.BytesIO(data)) as check:
+                        validate(check)
+                        _, trips = read_table(check, 'trips.txt')
+                        if not active_services(check, {t['service_id'] for t in trips}, 30):
+                            raise ValueError('aucune course active dans les 30 prochains jours')
+                    name = key + '.zip'
+                    target = os.path.join(out, name)
+                    with tempfile.NamedTemporaryFile(dir=out, delete=False) as tmp:
+                        tmp.write(data)
+                        tmp_path = tmp.name
+                    try:
+                        os.replace(tmp_path, target)
+                    finally:
+                        if os.path.exists(tmp_path):
+                            os.remove(tmp_path)
+                    manifest['networks'][key] = {**entry, **info, 'file': name, 'origin': origin,
+                                                  'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+                except Exception as exc:
+                    manifest['errors'][key] = 'Atoumod : %s' % exc
+                finally:
+                    gc.collect()
+    except Exception as exc:
+        for key, _ in entries:
+            manifest['errors'][key] = 'Atoumod : %s' % exc
+    finally:
+        if p and os.path.exists(p):
+            os.remove(p)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--aggregate', help='archive Oùra déjà téléchargée (tests)')
@@ -1254,6 +1309,8 @@ def main():
                 if p and os.path.exists(p):
                     os.remove(p)
                 gc.collect()
+    if not args.offline:
+        refresh_atoumod(args.out, manifest)
     keep_external_entries(args.out, manifest)
     with open(os.path.join(args.out, 'manifest.json'), 'w', encoding='utf-8') as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
