@@ -3193,9 +3193,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const nextDay=next?parisServiceDay(next.pickup_start):null,delivDay=deliveryDate?parisServiceDay(deliveryDate):null;
         const itineraireAller = !scope || scope === 'Aller' || scope.startsWith('Aller@');
         const itineraireJonction = !scope || scope === 'Jonction' || scope === 'Jonction décalée';
+        const itineraireRetourEstime = flexibleReturn && deliveryStartFloor === null &&
+          (scope === 'Retour' || scope.startsWith('Retour@'));
+        const calculerDureeMission = itineraireAller || itineraireRetourEstime;
         const routes = panel.cpPickupRoutes ||= new Map();
         const aCalculer = [
-          itineraireAller && pickupDate && okT(origT.delivery_end) ? m : null,
+          calculerDureeMission && pickupDate && okT(origT.delivery_end) ? m : null,
           itineraireJonction && next?.pickup_start && okT(next.delivery_end) ? next : null
         ].filter(x => x && !routes.has(x));
         if (aCalculer.length) {
@@ -3205,7 +3208,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             routes.set(mission, entree);
           }
         }
-        const attenteRoutes = [itineraireAller ? routes.get(m)?.promise : null,
+        const attenteRoutes = [calculerDureeMission ? routes.get(m)?.promise : null,
           itineraireJonction ? routes.get(next)?.promise : null].filter(Boolean);
         if (attenteRoutes.length) {
           Promise.allSettled(attenteRoutes).then(() => {
