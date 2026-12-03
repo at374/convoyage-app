@@ -2558,7 +2558,7 @@ function makeProviders(r,opts={}){
     const k=(it.legs||[]).map(l=>l.tripId+'@'+l.departure).join('>'),old=best.get(k);
     if(!old||Date.parse(it.arrival)<Date.parse(old.arrival))best.set(k,it);
    }
-   const list=[...best.values()].sort((x,y)=>Date.parse(x.departure)-Date.parse(y.departure);
+   const list=[...best.values()].sort((x,y)=>Date.parse(x.departure)-Date.parse(y.departure));
    return fromSNCF({itineraries:list,sourceVersion:successful[0]?.sourceVersion});}};
  return P;
 }
