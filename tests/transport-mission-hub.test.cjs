@@ -1480,3 +1480,17 @@ test('pickup opens the window and the no-toll drive sets its latest usable time'
  assert.ok(!H.assess(journey('09:20'),{latestArrival:result.iso}).reasons.some(r=>/après l’heure|marge insuffisante/.test(r)));
  assert.ok(H.assess(journey('12:31'),{latestArrival:result.iso}).reasons.some(r=>/après l’heure/.test(r)));
 });
+
+test('long provider walks can use a scooter only within its separate distance limit',async()=>{
+ const time=t=>'2026-12-03T'+t+':00+01:00';
+ const a={lat:45.70,lon:5.30},b={lat:45.71,lon:5.31},c={lat:45.75,lon:5.34};
+ const trip={legs:[{kind:'bus',mode:'Bus',from:'A',to:'B',fromPoint:a,toPoint:b,departure:time('12:00'),arrival:time('12:07')},
+  {kind:'walk',mode:'Marche',from:'B',to:'C',fromPoint:b,toPoint:c,departure:time('12:07'),arrival:time('15:17'),distanceMeters:15822,durationSeconds:11400}]};
+ const task={from:a,to:c,latestArrival:time('16:00'),walkMaxMeters:3000};
+ const router={route:async()=>({status:'calculated',distanceMeters:6000,durationSeconds:1440})};
+ const options={enabled:true,maxKm:8,speedKmh:15,router};
+ assert.equal((await H.completeWalks(trip,task,null,options)).legs.at(-1).kind,'scooter');
+ const overLimit=await H.completeWalks(trip,task,null,{...options,maxKm:5});
+ assert.equal(overLimit.legs.at(-1).kind,'walk');
+ assert.ok(H.assess(overLimit,task).reasons.some(r=>r.startsWith('marche trop longue')));
+});
