@@ -982,6 +982,9 @@ function rank(items,task={},includeLongWalk=false){
  // Le premier élément de j.legs est souvent une marche d'approche ajoutée par completeWalks() (de l'adresse
  // exacte jusqu'à l'arrêt) : c'est le premier véhicule (isFoot==false) qu'il faut identifier, pas legs[0].
  const boardingKey=j=>{const first=(j.legs||[]).find(l=>!isFoot(l)),g=first?.gtfsRaw;
+  // Rail alternatives sharing the first train can have different connections.
+  // Exact itinerary duplicates have already been merged by signature above.
+  if(first?.mode==='Train')return null;
   return g&&g.tripId?[String(g.network||first.provider||'').trim().toLowerCase(),String(g.tripId),String(g.date||'')].join('|'):null;};
  const byBoarding=new Map(),unboarded=[];
  const boardingQuality=j=>j.feasible?2:j.scheduled?1:0;
@@ -5206,6 +5209,11 @@ function boardingKey(j){
  if(!ride||!Number.isFinite(ms(ride.departure)))return null;
  const norm=s=>String(s||'').toLowerCase().trim();
  const raw=ride.gtfsRaw;
+ // A rail journey is identified by its complete sequence of vehicles, not just its first train.
+ if(ride.mode==='Train')return JSON.stringify(['rail',j.legs.filter(l=>!isFoot(l)).map(l=>{
+  const g=l.gtfsRaw;
+  return [l.mode,norm(g?.networkId||g?.network||l.provider),g?.tripId||norm(l.line),g?.date||g?.serviceDate||parisDayParts(l.departure)?.day,Math.floor(ms(l.departure)/60000),Math.floor(ms(l.arrival)/60000),norm(l.to)];
+ })]);
  if(raw?.tripId)return JSON.stringify([ride.mode,norm(raw.networkId||raw.network||ride.provider),raw.tripId,
   raw.date||raw.serviceDate||parisDayParts(ride.departure)?.day]);
  return JSON.stringify([ride.mode,norm(raw?.network||ride.provider),norm(ride.line),
