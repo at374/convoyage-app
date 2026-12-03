@@ -1423,6 +1423,14 @@ test('SNCF searches wider stations when only indirect journeys are found',async(
  const app={CPNationalGTFSJourneys:{loadAndSearch:async p=>{radii.push(p.radiusMeters);return {journeys:p.radiusMeters===3000?[{legs:[{},{}]}]:[]};}}};
  const resource={url:'https://example.org/region.zip',bounds:[44,3.6,46.7,7.4]};
  const provider=H.makeProviders(app,{nationalGTFSResources:{sncf:resource}}).national_sncf;
- try{await provider.run({from:{lat:45.9,lon:6.12},to:{lat:45.76,lon:4.85},latestArrival:at(12,0)});}catch(e){if(radii.length!==2)throw e;}
+ await provider.run({from:{lat:45.9,lon:6.12},to:{lat:45.76,lon:4.85},latestArrival:at(12,0)});
  assert.deepEqual(radii,[3000,5000]);
+});
+
+test('SNCF does not search wider when a direct train is already available',async()=>{
+ const radii=[];
+ const app={CPNationalGTFSJourneys:{loadAndSearch:async p=>{radii.push(p.radiusMeters);return {journeys:[{operator:'sncf',date:'2026-12-03',departure:'08:00:00',arrival:'10:00:00',originStop:{name:'Annecy',lat:45.9,lon:6.12},destinationStop:{name:'Lyon',lat:45.76,lon:4.85},tripId:'test-direct'}]};}}};
+ const provider=H.makeProviders(app,{nationalGTFSResources:{sncf:{url:'https://example.org/region.zip',bounds:[44,3.6,46.7,7.4]}}}).national_sncf;
+ await provider.run({from:{lat:45.9,lon:6.12},to:{lat:45.76,lon:4.85},latestArrival:at(12,0)});
+ assert.deepEqual(radii,[3000]);
 });
