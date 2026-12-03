@@ -3268,11 +3268,17 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           for(const d of multiAller){
             const first=d===pDay0,last=d===pDay1;
             const firstStart=Number.isFinite(Date.parse(origT.pickup_start||''))?new Date(Date.parse(origT.pickup_start)).toISOString():pickupDate;
-            const startIso=first?firstStart:parisIso(d,8,0);
+            const startIso=new Date(Math.max(Date.parse(parisIso(d,9,0)),first?Date.parse(firstStart):0)).toISOString();
             const endIsRealPickupEnd=last&&origT.pickup_end&&Number.isFinite(Date.parse(origT.pickup_end));
             const siteLimit=endIsRealPickupEnd?new Date(Date.parse(origT.pickup_end)).toISOString():siteEnd(d);
             if (routes.get(m)?.valeur && parisServiceDay(limiteAller.iso)<d) continue;
-            const endIso=routes.get(m)?.valeur&&Date.parse(limiteAller.iso)<Date.parse(siteLimit)?limiteAller.iso:siteLimit;
+            const routeHours=Number(routes.get(m)?.valeur);
+            const knownDuration=Number.isFinite(routeHours)&&routeHours>0;
+            const deliveryLimit=Math.min(Date.parse(parisIso(d,15,0)),Date.parse(origT.delivery_end||'')||Infinity);
+            const latestPickup=knownDuration?deliveryLimit-routeHours*3600000-securityMarginMin*60000:Infinity;
+            const endMs=Math.min(Date.parse(siteLimit),Date.parse(limiteAller.iso)||Infinity,latestPickup);
+            if(endMs<Date.parse(startIso))continue;
+            const endIso=new Date(endMs).toISOString();
             // Jour intermédiaire (ou dernier jour sans pickup_end exploitable) : l'heure limite n'est pas celle
             // annoncée par la plateforme mais une estimation (agence/parc supposé fermé) — à signaler dans l'UI (20/11/2026).
             tasks.push({...allerBase,label:d===pPlan?'Aller':'Aller@'+d,earliestDeparture:first?undefined:parisIso(d,4,0),latestArrival:endIso,siteCloseMinutes:closeFor(last&&origT.pickup_end?endIso:null),
@@ -3298,7 +3304,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             const estimatedMs=pickupFloor+(knownDuration?routeHours*3600000:0)+2*securityMarginMin*60000;
             const startIso=inferredReturn?plancher(departureAfterDelivery(new Date(estimatedMs).toISOString())):first?plancher(departureAfterDelivery(firstStart)):parisIso(d,8,0);
             const endMs=Math.min(last&&Number.isFinite(Date.parse(origT.delivery_end||''))?Date.parse(origT.delivery_end):Infinity,Date.parse(siteEnd(d)));
-            if(inferredReturn&&Date.parse(startIso)>endMs)continue;
+            if(inferredReturn&&Date.parse(startIso)>Math.min(endMs,Date.parse(parisIso(d,15,0))))continue;
             tasks.push({...retourBase,label:d===dPlan?'Retour':'Retour@'+d,siteCloseMinutes:closeFor(last?origT.delivery_end:null),earliestDeparture:inferredReturn||first?startIso:parisIso(d,4,0),
               ...(inferredReturn?{convoyageSansPeageAVerifier:true,deadlineEstimated:true}:{}),
               windowKind:'departure',windowStartMs:Date.parse(startIso),windowEndMs:endMs});
