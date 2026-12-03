@@ -8,7 +8,7 @@
  */
 (function(root){
 'use strict';
-const VERSION='hub-20261203-arrivees-apres';
+const VERSION='hub-20261203-extra-strict';
 const SWISS_BOX={minLat:45.80,maxLat:47.90,minLon:5.90,maxLon:10.60};
 const GENEVA={lat:46.2044,lon:6.1432};
 // Parking des loueurs P21 (Genève, secteur France) : point GPS donné par Laurent. Seule la MARCHE vers/depuis P21 passe par l'intérieur
@@ -2809,14 +2809,13 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
       const time=byArrival?ms(j.legs?.at(-1)?.arrival):ms(j.legs?.[0]?.departure);
       return Number.isFinite(time)&&(direction==='before'?time<boundary:time>boundary)&&time<=hardLimit;
      });
-     for(const j of candidates){const key=signature(j);if(key)returned.add(key);}
-     await add(label,p.name,candidates,Date.now()+enrichmentMs);
+     await add(label,p.name,candidates,Date.now()+enrichmentMs,returned);
     }catch(_){}
    }));
    if(!disposed){
     result=s.items.filter(j=>{
      const time=extraTime(j,task,direction),key=boardingKey(j)||signature(j);
-     return returned.has(signature(j))&&!excluded.has(key)&&!j.computing&&Number.isFinite(time)&&time<=hardLimit&&
+     return (returned.has(j)||[...returned].some(ref=>typeof ref==='string'&&s.bySignature.get(ref)===j))&&!excluded.has(key)&&!j.computing&&Number.isFinite(time)&&time<=hardLimit&&
       (direction==='before'?time<boundary:time>boundary)&&
       !(j.reasons||[]).some(r=>/départ avant|hors plage de jour|marche trop longue|horaires incohérents|annulée/.test(r))&&
       !(j.legs||[]).some(l=>l.kind==='walk'&&Number(l.distanceMeters)>task.walkMaxMeters);
@@ -2909,7 +2908,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   scooterEnabled:!!(scooter&&scooter.enabled),
   diag:(()=>{const c={};let noTimes=0;for(const j of s.items){if(j.durationMinutes===null||j.durationMinutes===undefined)noTimes++;for(const r of new Set([...(j.reasons||[]),...(j.missing||[])].map(r=>String(r).replace(/\d+/g,'N').slice(0,90))))c[r]=(c[r]||0)+1;}
    return {evaluated:s.items.length,noTimes,reasons:Object.entries(c).sort((x,y)=>y[1]-x[1]).slice(0,5)};})()};}
- async function add(label,source,journeys,deadline=Date.now()+enrichmentMs){
+ async function add(label,source,journeys,deadline=Date.now()+enrichmentMs,returned=null){
   const boundedRouter=engine=>engine&&({route:(a,b)=>Date.now()>=deadline||controller.signal.aborted?
    Promise.resolve(null):until(engine.route(a,b),deadline,null)});
   const walking=boundedRouter(router),cycling=boundedRouter(scooterRouter);
@@ -2942,10 +2941,11 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    const key=signature(j),known=key&&(s.bySignature.get(key)||queuedBySignature.get(key));
    if(known){known.sources=[...new Set([...(known.sources||[known.source]),...(j.sources||[j.source])])];
     mergeRideDetails(known,j);
+    if(returned){returned.add(known);if(key)returned.add(key);}
     continue;}
    const quick=assess(j,s.task,fareFor);
    if(quick.reasons.some(r=>immediateRejection.test(r))){
-    if(key)s.bySignature.set(key,quick);s.items.push(quick);continue;
+    if(key)s.bySignature.set(key,quick);s.items.push(quick);if(returned){returned.add(quick);if(key)returned.add(key);}continue;
    }
    if(key)queuedBySignature.set(key,j);
    toWalk.push({j,key,quick});
@@ -2965,7 +2965,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const pendingCard=new Map();
   for(const t of toWalk){
    const p=assess({...t.j,missing:[...(t.j.missing||[]),'marches en cours de calcul']},s.task,fareFor);p.computing=true;
-   pendingCard.set(t,p);s.items.push(p);if(t.key)s.bySignature.set(t.key,p);
+   pendingCard.set(t,p);s.items.push(p);if(t.key)s.bySignature.set(t.key,p);if(returned){returned.add(p);if(t.key)returned.add(t.key);}
   }
   emit(label);
   const replace=(t,a)=>{const old=pendingCard.get(t);const i=s.items.indexOf(old);
@@ -2973,7 +2973,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
     a.sources=[...new Set([...(a.sources||[]),...(old.sources||[])])];
     mergeRideDetails(a,old);
    }
-   if(i>=0)s.items[i]=a;else s.items.push(a);if(t.key)s.bySignature.set(t.key,a);};
+   if(i>=0)s.items[i]=a;else s.items.push(a);if(t.key)s.bySignature.set(t.key,a);if(returned){returned.delete(old);returned.add(a);}};
   const walkBatch=batch=>Promise.all(batch.map(t=>completeWalks(t.j,s.task,walking,{enabled:!!(scooter&&scooter.enabled&&cycling),router:cycling,maxKm:scooter&&scooter.maxKm,speedKmh:scooter&&scooter.speedKmh},nearby).then(x=>{
    if(disposed)return;replace(t,assess(x,s.task,fareFor));emit(label);
   }).catch(()=>{
