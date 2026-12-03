@@ -39,7 +39,12 @@
     if (!key) return;
     const saved = lireLocal(key, {});
     delete saved[missionKey];
-    if(entry) saved[missionKey] = entry;
+    if(entry?.views){
+      // Les états de session restent en mémoire. Le cache disque contient seulement les résultats.
+      const snapshot=({extraSession,searchExtra,recalculateExtra,extraCandidates,...view})=>view;
+      saved[missionKey]={...entry,views:Object.fromEntries(Object.entries(entry.views).map(([label,view])=>[label,snapshot(view)]))};
+      if(entry.olderJonction)saved[missionKey].olderJonction=snapshot(entry.olderJonction);
+    }else if(entry) saved[missionKey] = entry;
     const missions = Object.keys(saved);
     while (JSON.stringify(saved).length > 1500000 && missions.length > 1) delete saved[missions.shift()];
     ecrireLocal(key, saved);
@@ -3612,17 +3617,20 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             }
             if(!search){displayUpdate(label,view);return;}
             search.updates.set(label,{view,updatedAt:Date.now()});
-            if(view.done){
-              search.pending.delete(label);
+            if(view.done)search.pending.delete(label);
+            else search.pending.add(label);
+            const latest=transportViewCache.get(memoryKey)||stored;
+            const candidate=latest?.views?.[label];
+            const firstJourneys=!candidate?.total&&view.total>0&&(view.picks?.length||view.others?.length||view.alternatives?.length);
+            if(view.done||firstJourneys){
               const savedAt=Date.now();
-              const candidate=(transportViewCache.get(memoryKey)||stored)?.views?.[label];
               const previous=!view.task?.liveGps&&sameTransportEndpoints(candidate,view.task)?candidate:null;
-              if(view.total>0||!previous?.total)search.views[label]={...view,savedAt};
+              if(!view.done)search.views[label]={...view,cpCachedPreview:true,savedAt};
+              else if(view.total>0||!previous?.total)search.views[label]={...view,savedAt};
               else {
                 search.views[label]={...previous,cpCachedPreview:true};
               }
               // Conserver les autres jours jusqu'à ce que leurs nouveaux résultats soient prêts.
-              const latest=transportViewCache.get(memoryKey)||stored;
               const retained=latest?.views||{};
               const views={...retained,...search.views};
               const entry={signature,partSignatures:{...latest?.partSignatures,...Object.fromEntries(Object.keys(search.views).filter(k=>!search.views[k].cpCachedPreview).map(k=>[k,taskSignatures[k]]))},views,savedAt,...(olderJonction&&!views.Jonction?{olderJonction}:{})};
@@ -3636,8 +3644,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
                 transportSaveTimers.delete(memoryKey);
                 if(transportViewCache.get(memoryKey)===entry)saveTransportViews(cacheKey,missionKey,entry);
               };
-              transportSaveTimers.set(memoryKey,setTimeout(persist,300));
-            }else search.pending.add(label);
+              if(firstJourneys){
+                transportSaveTimers.delete(memoryKey);
+                saveTransportViews(cacheKey,missionKey,entry);
+              }else transportSaveTimers.set(memoryKey,setTimeout(persist,300));
+            }
             search.listener?.(label,view);
             if(!search.owner&&!search.pending.size)search.dispose();
           }});
