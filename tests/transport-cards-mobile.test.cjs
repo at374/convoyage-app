@@ -308,3 +308,16 @@ test('un retour estimatif ciblé charge la durée routière de la mission',()=>{
  assert.match(app,/calculerDureeMission && pickupDate/);
  assert.match(app,/attenteRoutes = \[calculerDureeMission \?/);
 });
+
+test('la recherche ciblée ne bascule pas vers un autre jour si le jour sélectionné est vide',()=>{
+ const begin=app.indexOf('        if(scope&&!onlyJonction){');
+ const end=app.indexOf('        if(!scope&&availableTransportDays',begin);
+ assert.ok(begin>=0&&end>begin);
+ const select=new Function('tasks','scope','onlyJonction','activeDay','transportDays',app.slice(begin,end)+'return tasks;');
+ const days={Retour:'2026-12-04','Retour@2026-12-03':'2026-12-03'};
+ const fourth={label:'Retour'}, third={label:'Retour@2026-12-03'};
+ assert.deepEqual(select([fourth],'Retour',false,'2026-12-03',days),[]);
+ assert.deepEqual(select([fourth,third],'Retour',false,'2026-12-03',days),[third]);
+ assert.deepEqual(select([fourth,third],'Retour',false,null,days),[fourth]);
+ assert.deepEqual(select([fourth,third],third.label,false,'2026-12-03',days),[third]);
+});
