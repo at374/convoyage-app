@@ -1456,6 +1456,9 @@ test('mission search after uses arrival time and does not repeat earlier arrival
  const view={task:{latestArrival:local('09:00')},others:[arrivingEarlier,arrivingLater],latePool:[pastDeadline]};
  const find=(view,direction,time)=>H.extraJourneysAtEdge(view,null,[],direction,Date.parse(local(time)),3).map(x=>x.journey);
  assert.deepEqual(find(view,'after','08:56'),[arrivingLater,pastDeadline]);
+ const longWalk={...trip('07:50','08:59'),reasons:['marche trop longue (15,8 km)']};
+ assert.deepEqual(find({...view,hiddenPool:[longWalk]},'after','08:56'),[arrivingLater,pastDeadline]);
+ assert.deepEqual(find({...view,task:{...view.task,latestArrival:local('09:04'),pickupWindowImpossible:false}},'after','08:56'),[arrivingLater]);
  assert.deepEqual(find({...view,task:{}},'after','07:54'),[arrivingEarlier]);
  assert.deepEqual(find(view,'before','07:54'),[arrivingLater]);
 });
