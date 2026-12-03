@@ -142,7 +142,7 @@ test('boutons « Rechercher un autre trajet avant/après » : un par fiche (Alle
 test('mission sur plusieurs jours : un onglet par jour avec Aller et Retour cherchés ce jour-là',()=>{
  assert.match(app,/transportDays\['Aller@'\+d\]=d/);
  assert.match(app,/transportDays\['Retour@'\+d\]=d/);
-  assert.match(app,/const startIso=first\?firstStart:parisIso\(d,8,0\)/);
+  assert.match(app,/const startIso=new Date\(Math\.max\(Date\.parse\(parisIso\(d,9,0\)\),first\?Date\.parse\(firstStart\):0\)\)\.toISOString\(\)/);
  assert.match(app,/const parisIso=\(day,hh,mm\)=>/);
 });
 
@@ -287,3 +287,24 @@ test('une recherche abandonnée (aucun résultat reçu, trop ancienne) n’est p
  assert.match(hub,/const result=await retryMissingWalks\(old,s\.task,bounded,fareFor\)/);
  assert.match(hub,/const pending=\{\.\.\.old,computing:true,feasible:false,scheduled:false\}/);
  });
+
+ test('mission flexible sans début de livraison : retours estimatifs sur chaque jour possible',()=>{
+ assert.match(app,/flexibleReturn&&deliveryStartFloor===null\?pDay0:dPlan/);
+ assert.match(app,/const estimatedMs=pickupFloor\+\(knownDuration\?routeHours\*3600000:0\)\+2\*securityMarginMin\*60000/);
+ assert.match(app,/convoyageSansPeageAVerifier:true,deadlineEstimated:true/);
+ assert.match(app,/const deliveryLimit=Math.min\(Date.parse\(parisIso\(d,15,0\)\)/);
+ });
+test('un retour estimatif ciblé charge la durée routière de la mission',()=>{
+ const from=app.indexOf('        const itineraireAller =');
+ const to=app.indexOf('        const routes = panel.cpPickupRoutes',from);
+ assert.ok(from>=0&&to>from);
+ const calculate=new Function('scope','flexibleReturn','deliveryStartFloor',
+  app.slice(from,to)+'return calculerDureeMission;');
+ assert.equal(calculate('Retour@2026-12-03',true,null),true);
+ assert.equal(calculate('Retour',true,null),true);
+ assert.equal(calculate('Retour',true,Date.now()),false);
+ assert.equal(calculate('Retour',false,null),false);
+ assert.equal(calculate('Aller',false,null),true);
+ assert.match(app,/calculerDureeMission && pickupDate/);
+ assert.match(app,/attenteRoutes = \[calculerDureeMission \?/);
+});
