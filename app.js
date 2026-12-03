@@ -3303,8 +3303,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             const inferredReturn=flexibleReturn&&deliveryStartFloor===null;
             const estimatedMs=pickupFloor+(knownDuration?routeHours*3600000:0)+2*securityMarginMin*60000;
             const startIso=inferredReturn?plancher(departureAfterDelivery(new Date(estimatedMs).toISOString())):first?plancher(departureAfterDelivery(firstStart)):parisIso(d,8,0);
-            const endMs=Math.min(last&&Number.isFinite(Date.parse(origT.delivery_end||''))?Date.parse(origT.delivery_end):Infinity,Date.parse(siteEnd(d)));
-            if(inferredReturn&&Date.parse(startIso)>Math.min(endMs,Date.parse(parisIso(d,15,0))))continue;
+            const endMs=inferredReturn?Date.parse(dayEnd(d)):(last&&deliveryEndMs?deliveryEndMs:Date.parse(siteEnd(d)));
+            if(inferredReturn&&Date.parse(startIso)-securityMarginMin*60000>Math.min(Date.parse(parisIso(d,15,0)),Date.parse(origT.delivery_end||'')||Infinity))continue;
             tasks.push({...retourBase,label:d===dPlan?'Retour':'Retour@'+d,siteCloseMinutes:closeFor(last?origT.delivery_end:null),earliestDeparture:inferredReturn||first?startIso:parisIso(d,4,0),
               ...(inferredReturn?{convoyageSansPeageAVerifier:true,deadlineEstimated:true}:{}),
               windowKind:'departure',windowStartMs:Date.parse(startIso),windowEndMs:endMs});
