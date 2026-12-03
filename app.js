@@ -41,7 +41,7 @@
     delete saved[missionKey];
     if(entry?.views){
       // Les états de session restent en mémoire. Le cache disque contient seulement les résultats.
-      const snapshot=({extraSession,searchExtra,recalculateExtra,extraCandidates,...view})=>view;
+      const snapshot=({extraSession,searchExtra,recalculateExtra,extraCandidates,onExtraRetained,...view})=>view;
       saved[missionKey]={...entry,views:Object.fromEntries(Object.entries(entry.views).map(([label,view])=>[label,snapshot(view)]))};
       if(entry.olderJonction)saved[missionKey].olderJonction=snapshot(entry.olderJonction);
     }else if(entry) saved[missionKey] = entry;
@@ -3105,7 +3105,17 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             host.dataset.cpCachedPreview='1';
           }else delete host.dataset.cpCachedPreview;
           try{
-            Hub.render(host,view,Number(lireLocal('cp_marche_max_km',3)));
+            const cached=transportViewCache.get(transportMemoryKey)||(transportAccountKey?lireLocal(transportAccountKey,{})[transportMissionKey]:null);
+            const prior=cached?.views?.[label];
+            const extraRetained=!view.task?.liveGps&&sameTransportEndpoints(prior,view.task)&&JSON.stringify(prior.task)===JSON.stringify(view.task)?prior.extraRetained:undefined;
+            Hub.render(host,{...view,extraRetained:extraRetained||view.extraRetained,onExtraRetained:items=>{
+              const latest=transportViewCache.get(transportMemoryKey)||(transportAccountKey?lireLocal(transportAccountKey,{})[transportMissionKey]:null);
+              const previous=latest?.views?.[label];
+              if(view.task?.liveGps||!previous||!sameTransportEndpoints(previous,view.task)||JSON.stringify(previous.task)!==JSON.stringify(view.task))return;
+              const entry={...latest,views:{...latest.views,[label]:{...previous,extraRetained:items}}};
+              transportViewCache.set(transportMemoryKey,entry);
+              saveTransportViews(transportAccountKey,transportMissionKey,entry);
+            }},Number(lireLocal('cp_marche_max_km',3)));
             if(view.cpCachedPreview||view.cpPartialPreview){
               host.querySelector('.cp-transport-preview-note')?.remove();
               const note=document.createElement('p');note.className='doux cp-transport-preview-note';note.setAttribute('role','status');
@@ -3145,7 +3155,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         for(const [label,view] of Object.entries(stored?.views||{})){
           if(livePositionFor(label))continue;
           // Coordinates are not yet resolved for this search: defer cached previews until task validation.
-          if(!transportDestinations[label]||!view?.done||!view.total||hubHosts[label]?.isConnected)continue;
+          if(!transportDestinations[label]||!view?.total||hubHosts[label]?.isConnected)continue;
           // Do not display unvalidated stored results before the current tasks are built.
           continue;
         }
@@ -3621,7 +3631,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             else search.pending.add(label);
             const latest=transportViewCache.get(memoryKey)||stored;
             const candidate=latest?.views?.[label];
-            const firstJourneys=!candidate?.total&&view.total>0&&(view.picks?.length||view.others?.length||view.alternatives?.length);
+            const hasJourneys=v=>!!(v&&(v.picks?.length||v.others?.length||v.alternatives?.length));
+            const firstJourneys=!hasJourneys(candidate)&&view.total>0&&hasJourneys(view);
             if(view.done||firstJourneys){
               const savedAt=Date.now();
               const previous=!view.task?.liveGps&&sameTransportEndpoints(candidate,view.task)?candidate:null;
@@ -3630,6 +3641,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
               else {
                 search.views[label]={...previous,cpCachedPreview:true};
               }
+              if(previous?.extraRetained&&JSON.stringify(previous.task)===JSON.stringify(view.task))search.views[label].extraRetained=previous.extraRetained;
               // Conserver les autres jours jusqu'à ce que leurs nouveaux résultats soient prêts.
               const retained=latest?.views||{};
               const views={...retained,...search.views};

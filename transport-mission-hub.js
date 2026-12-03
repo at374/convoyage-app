@@ -2815,13 +2815,21 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    if(!disposed){
     const received=j=>returned.has(j)||[...returned].some(ref=>typeof ref==='string'&&s.bySignature.get(ref)===j);
     const relevant=j=>{const time=extraTime(j,task,direction);return received(j)&&!excluded.has(boardingKey(j)||signature(j))&&Number.isFinite(time)&&(direction==='before'?time<boundary:time>boundary);};
-    const extra=s.items.filter(j=>relevant(j)&&!j.computing&&missingWalkLabels(j,s.task).length).sort((a,b)=>Math.abs(extraTime(a,task,direction)-boundary)-Math.abs(extraTime(b,task,direction)-boundary))[0];
-    if(extra){const at=s.items.indexOf(extra);await recalculateExtra(label,extra);if(s.items[at])returned.add(s.items[at]);}
+    const candidates=s.items.filter(j=>relevant(j)&&!j.computing).sort((a,b)=>Math.abs(extraTime(a,task,direction)-boundary)-Math.abs(extraTime(b,task,direction)-boundary));
+    const extraDeadline=Date.now()+25000;
+    for(const extra of candidates){
+     if(disposed||Date.now()>=extraDeadline)break;
+     const at=s.items.indexOf(extra);
+     if(!extraWalksComplete(extra,task))await recalculateExtra(label,extra,extraDeadline);
+     const updated=s.items[at];if(updated)returned.add(updated);
+     if(updated&&relevant(updated)&&extraWalksComplete(updated,task)&&ms(updated.arrival)<=hardLimit&&
+       !(updated.reasons||[]).some(r=>/départ avant|hors plage de jour|marche trop longue|horaires incohérents|annulée|correspondance trop courte/.test(r)))break;
+    }
     result=s.items.filter(j=>{
      const time=extraTime(j,task,direction),key=boardingKey(j)||signature(j);
-     return received(j)&&!excluded.has(key)&&!j.computing&&Number.isFinite(time)&&ms(j.arrival)<=hardLimit&&
+     return received(j)&&!excluded.has(key)&&!j.computing&&extraWalksComplete(j,task)&&Number.isFinite(time)&&ms(j.arrival)<=hardLimit&&
       (direction==='before'?time<boundary:time>boundary)&&
-      !(j.reasons||[]).some(r=>/départ avant|hors plage de jour|marche trop longue|horaires incohérents|annulée/.test(r))&&
+      !(j.reasons||[]).some(r=>/départ avant|hors plage de jour|marche trop longue|horaires incohérents|annulée|correspondance trop courte/.test(r))&&
       !(j.legs||[]).some(l=>l.kind==='walk'&&Number(l.distanceMeters)>task.walkMaxMeters);
     }).sort((a,b)=>{
      const missing=missingWalkLabels(a,task).length-missingWalkLabels(b,task).length;
@@ -2838,23 +2846,23 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    if(!disposed){s.extraSearching=false;s.pending--;s.deadlines=s.deadlines.filter(t=>t!==deadline);emitNow(label);}
   }
  }
- async function recalculateExtra(label,journey){
+ async function recalculateExtra(label,journey,extraDeadline=Infinity){
   const s=state[label];if(disposed||!s||!router)return;
   const key=signature(journey);
   const old=s.items.includes(journey)?journey:s.bySignature.get(key);
-  if(!old||old.computing||!missingWalkLabels(old,s.task).length)return;
+  if(!old||old.computing||extraWalksComplete(old,s.task))return;
   const i=s.items.indexOf(old);if(i<0)return;
   const pending={...old,computing:true,feasible:false,scheduled:false};
   s.items[i]=pending;
   for(const [k,value] of s.bySignature)if(value===old)s.bySignature.set(k,pending);
-  const deadline=Date.now()+25000;
+  const deadline=Math.min(Date.now()+25000,extraDeadline);
   s.pending++;s.total++;(s.deadlines||=[]).push(deadline);
   emitNow(label);
   let updated=old;
   try{
    const bounded={route:(a,b)=>disposed||Date.now()>=deadline?Promise.resolve(null):until(router.route(a,b),deadline,null)};
    const result=await retryMissingWalks(old,s.task,bounded,fareFor);
-   if(result&&missingWalkLabels(result,s.task).length<missingWalkLabels(old,s.task).length)updated=result;
+   if(result&&extraWalksComplete(result,s.task))updated=result;
   }catch(_){}
   finally{
    if(!disposed){
@@ -3615,6 +3623,17 @@ function missingWalkLabels(journey,task){
  if(legs.some((l,i)=>i>0&&!isFoot(l)&&!isFoot(legs[i-1])&&uncovered(legs[i-1].toPoint,l.fromPoint)))
   labels.push('Marche de correspondance non calculée');
  return labels;
+}
+function extraWalksComplete(journey,task){
+ const legs=journey?.legs||[];
+ if(!legs.length||!pt(task?.from)||!pt(task?.to))return false;
+ const connected=(a,b)=>!!pt(a)&&!!pt(b)&&meters(pt(a),pt(b))<=SAME_POINT_M;
+ if(!connected(pointMarcheP21(pt(task.from)),legs[0].fromPoint)||!connected(legs.at(-1).toPoint,pointMarcheP21(pt(task.to))))return false;
+ if(legs.some((l,i)=>i>0&&!connected(legs[i-1].toPoint,l.fromPoint)))return false;
+ if(legs.some(l=>l.kind==='walk'&&(!finite(l.distanceMeters)||l.distanceMeters<0||!finite(l.durationSeconds)||l.durationSeconds<0||
+  !Number.isFinite(ms(l.departure))||!Number.isFinite(ms(l.arrival))||Math.abs(ms(l.arrival)-ms(l.departure)-l.durationSeconds*1000)>1000||
+  Number.isFinite(task.walkMaxMeters)&&l.distanceMeters>task.walkMaxMeters)))return false;
+ return !(journey.missing||[]).some(reason=>/marches?.*(?:non calculée|en cours de calcul|sans durée)|positions? GPS.*(?:inconnue|non vérifiées)/i.test(reason));
 }
 function walkStatusLabel(journey,labels){
  if(journey.computing)return 'Marches en cours de calcul';
@@ -5528,6 +5547,10 @@ function render(host,v,walkMaxKm){
  // chaque clic agrandisse la fenêtre d'un cran sans sauter d'horaire.
  const moreState=host.__cpMore?.session===v.extraSession&&host.__cpMore?host.__cpMore:(host.__cpMore={session:v.extraSession,before:0,after:0,retained:new Map(),active:false});
  const extraKey=j=>boardingKey(j)||signature(j)||JSON.stringify([j.walkOnly,j.scooterOnly,j.departure,j.arrival]);
+ if(!moreState.active&&Array.isArray(v.extraRetained)&&v.extraRetained.length){
+  moreState.active=true;
+  for(const item of v.extraRetained)if(item?.journey)moreState.retained.set(extraKey(item.journey),item);
+ }
  const currentCandidates=new Map([...(v.extraCandidates||[]),...(v.hiddenPool||[]),...(v.latePool||[])].map(j=>[extraKey(j),j]));
  const coreKeysBase=[boardingKey(next),...coreTimeline.map(it=>boardingKey(it.journey))];
  const boundaryBefore=coreTimeline.length?ms(coreTimeline[0].journey.departure):NaN;
@@ -5552,6 +5575,7 @@ function render(host,v,walkMaxKm){
     const rows=await v.searchExtra(dir,boundary,[...moreState.retained.keys()]);
     if(host.__cpMore!==moreState)return;
     for(const journey of rows||[])moreState.retained.set(extraKey(journey),{journey,labels:null});
+    if(rows?.length)v.onExtraRetained?.([...moreState.retained.values()]);
     if(!rows?.length)moreState.notice='Aucun nouveau trajet trouvé '+word+' dans cette recherche.';
    }catch(_){moreState.notice='Recherche supplémentaire indisponible. Réessayer.';}
    finally{
@@ -5565,7 +5589,8 @@ function render(host,v,walkMaxKm){
  const timelineMap=new Map();
  if(moreState.active){
   for(const [key,it] of moreState.retained){
-   const journey=currentCandidates.get(key)||it.journey;
+   const candidate=currentCandidates.get(key);
+   const journey=candidate&&extraWalksComplete(candidate,v.task)&&!candidate.computing?candidate:it.journey;
    if(!(journey.legs||[]).some(l=>l.kind==='walk'&&Number(l.distanceMeters)>v.task.walkMaxMeters))timelineMap.set(key,{...it,journey});
   }
  }else for(const it of coreTimeline)timelineMap.set(extraKey(it.journey),it);
@@ -5826,7 +5851,7 @@ function render(host,v,walkMaxKm){
  else if(v.done&&!v.picks.some(p=>p.journey.feasible))host.appendChild(el(doc,'p','cp-hub-none','Transport non confirmé : aucune proposition ne permet d’arriver avec la marge requise, ou une marche/correspondance n’a pas pu être calculée.'));
 }
 
-const api={VERSION,enforceWalkingLimit,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,extraWalksComplete,enforceWalkingLimit,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,dayScheduleForLeg,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;

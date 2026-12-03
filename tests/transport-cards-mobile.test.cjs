@@ -282,8 +282,9 @@ test('une recherche abandonnée (aucun résultat reçu, trop ancienne) n’est p
 
  test('avant/après : le clic déclenche le recalcul ciblé des marches hors quota initial',()=>{
  assert.match(hub,/v\.searchExtra\(dir,boundary,\[\.\.\.moreState\.retained\.keys\(\)\]\)/);
- assert.match(hub,/await recalculateExtra\(label,extra\)/);
- assert.match(hub,/relevant\(j\)&&!j\.computing&&missingWalkLabels\(j,s\.task\)\.length/);
+ assert.match(hub,/await recalculateExtra\(label,extra,extraDeadline\)/);
+ assert.match(hub,/relevant\(j\)&&!j\.computing/);
+ assert.match(hub,/!j\.computing&&extraWalksComplete\(j,task\)/);
  assert.match(hub,/recalculateExtra:journey=>recalculateExtra\(label,journey\)/);
  assert.match(hub,/const result=await retryMissingWalks\(old,s\.task,bounded,fareFor\)/);
  assert.match(hub,/const pending=\{\.\.\.old,computing:true,feasible:false,scheduled:false\}/);
@@ -361,3 +362,10 @@ test('des cartes restaurées peuvent lancer Avant et Après sans recharger la li
   assert.deepEqual(calls,['2026-12-08T14:04:00.000Z','2026-12-08T16:05:00.000Z']);
  } finally {session.dispose();}
 });
+
+ test('avant/après : conservation persistante de la liste étendue',()=>{
+ assert.match(hub,/v\.onExtraRetained\?\.\(\[\.\.\.moreState\.retained\.values\(\)\]\)/);
+ assert.match(hub,/Array\.isArray\(v\.extraRetained\)/);
+ assert.match(app,/extraRetained:items/);
+ assert.match(app,/saveTransportViews\(transportAccountKey,transportMissionKey,entry\)/);
+ });
