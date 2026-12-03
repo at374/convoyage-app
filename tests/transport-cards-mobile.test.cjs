@@ -350,7 +350,7 @@ test('des cartes restaurées peuvent lancer Avant et Après sans recharger la li
  const session=createSession({
   tasks:[{label:'Aller',extraOnly:true,from:{lat:45.94,lon:6.07},to:{lat:45.90,lon:6.12},
    latestArrival:'2026-12-08T17:30:00+01:00',marginMinutes:5,serviceDay:'2026-12-08'}],
-  providers:{bus:{name:'Bus',enabled:()=>true,run:async task=>{calls.push(task.latestArrival);return [];}}}
+  providers:{bus:{name:'Bus',enabled:()=>true,run:async task=>{calls.push({arrival:task.latestArrival,departure:task.earliestDeparture});return [];}}}
  });
  try {
   session.start('Aller');
@@ -359,7 +359,7 @@ test('des cartes restaurées peuvent lancer Avant et Après sans recharger la li
   const boundary=Date.parse('2026-12-08T15:00:00+01:00');
   await view.searchExtra('before',boundary,[]);
   await view.searchExtra('after',boundary,[]);
-  assert.deepEqual(calls,['2026-12-08T14:04:00.000Z','2026-12-08T16:05:00.000Z']);
+  assert.deepEqual(calls,[{arrival:'2026-12-08T14:04:00.000Z',departure:undefined},{arrival:undefined,departure:'2026-12-08T14:01:00.000Z'}]);
  } finally {session.dispose();}
 });
 
