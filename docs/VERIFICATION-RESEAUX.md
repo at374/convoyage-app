@@ -2,10 +2,19 @@
 
 Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1358 / 1371 contrôles réussis ; 1 calendriers expirés ; 12 échecs.**
+**1369 / 1382 contrôles réussis ; 1 calendriers expirés ; 12 échecs.**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
+| a-balanina (semaine) | a-balanina.zip | 107 | OK | 2026-12-04 08:00:00 retrouvée (2 départs proposés) |
+| via-strada-corse (semaine) | via-strada-corse.zip | 83 | OK | 2026-12-04 17:15:00 retrouvée (2 départs proposés) |
+| via-strada-corse (samedi) | via-strada-corse.zip | 83 | OK | 2026-12-05 07:00:00 retrouvée (2 départs proposés) |
+| via-bastia (semaine) | via-bastia.zip | 994 | OK | 2026-12-04 14:30:00 retrouvée (45 départs proposés) |
+| via-bastia (samedi) | via-bastia.zip | 994 | OK | 2026-12-05 17:05:00 retrouvée (292 départs proposés) |
+| via-bastia (dimanche) | via-bastia.zip | 994 | OK | 2026-12-06 08:00:00 retrouvée (12 départs proposés) |
+| muvistrada-ajaccio (semaine) | muvistrada-ajaccio.zip | 974 | OK | 2026-12-04 07:00:00 retrouvée (20 départs proposés) |
+| muvistrada-ajaccio (samedi) | muvistrada-ajaccio.zip | 974 | OK | 2026-12-05 07:00:00 retrouvée (20 départs proposés) |
+| muvistrada-ajaccio (dimanche) | muvistrada-ajaccio.zip | 974 | OK | 2026-12-06 08:10:00 retrouvée (4 départs proposés) |
 | totoom-occitanie (semaine) | totoom-occitanie.zip | 80 | OK | 2026-12-04 07:00:00 retrouvée (7 départs proposés) |
 | totoom-occitanie (samedi) | totoom-occitanie.zip | 80 | OK | 2026-12-05 07:00:00 retrouvée (7 départs proposés) |
 | totoom-occitanie (dimanche) | totoom-occitanie.zip | 80 | OK | 2026-12-06 07:00:00 retrouvée (7 départs proposés) |
@@ -62,7 +71,9 @@ Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | courchevel-cable (semaine) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-04 07:30:00 non retrouvée (0 départs proposés) |
 | courchevel-cable (samedi) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-05 07:30:00 non retrouvée (0 départs proposés) |
 | courchevel-cable (dimanche) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-06 07:30:00 non retrouvée (0 départs proposés) |
-| navettes-tignes (semaine) | navettes-tignes.zip | 194 | OK | 2026-12-04 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (semaine) | navettes-tignes.zip | 296 | OK | 2026-12-04 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (samedi) | navettes-tignes.zip | 296 | OK | 2026-12-05 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (dimanche) | navettes-tignes.zip | 296 | OK | 2026-12-06 08:30:00 retrouvée (8 départs proposés) |
 | tignes_2100_hiver (samedi) | tignes-2100-hiver.zip | 57 | OK | 2026-12-12 06:30:00 retrouvée (20 départs proposés) |
 | tignes_2100_hiver (dimanche) | tignes-2100-hiver.zip | 57 | OK | 2026-12-13 06:30:00 retrouvée (20 départs proposés) |
 | tignes_2100_hiver (semaine) | tignes-2100-hiver.zip | 57 | OK | 2026-12-14 06:30:00 retrouvée (28 départs proposés) |
@@ -402,9 +413,9 @@ Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | tisseo_toulouse (semaine) | tisseo-toulouse.zip | 42364 | OK | 2026-12-04 06:06:39 retrouvée (449 départs proposés) |
 | tisseo_toulouse (samedi) | tisseo-toulouse.zip | 42364 | OK | 2026-12-05 10:36:19 retrouvée (289 départs proposés) |
 | tisseo_toulouse (dimanche) | tisseo-toulouse.zip | 42364 | OK | 2026-12-06 11:09:19 retrouvée (193 départs proposés) |
-| mistral_toulon (semaine) | mistral-toulon.zip | 11528 | OK | 2026-12-04 06:00:00 retrouvée (42 départs proposés) |
-| mistral_toulon (samedi) | mistral-toulon.zip | 11528 | OK | 2026-12-05 06:55:00 retrouvée (27 départs proposés) |
-| mistral_toulon (dimanche) | mistral-toulon.zip | 11528 | OK | 2026-12-06 09:05:00 retrouvée (9 départs proposés) |
+| mistral_toulon (semaine) | mistral-toulon.zip | 11522 | OK | 2026-12-04 06:00:00 retrouvée (42 départs proposés) |
+| mistral_toulon (samedi) | mistral-toulon.zip | 11522 | OK | 2026-12-05 06:55:00 retrouvée (27 départs proposés) |
+| mistral_toulon (dimanche) | mistral-toulon.zip | 11522 | OK | 2026-12-06 09:05:00 retrouvée (9 départs proposés) |
 | agglobus_bourges (semaine) | agglobus-bourges.zip | 3518 | OK | 2026-12-04 07:24:00 retrouvée (2 départs proposés) |
 | agglobus_bourges (samedi) | agglobus-bourges.zip | 3518 | OK | 2026-12-05 13:40:00 retrouvée (8 départs proposés) |
 | agglobus_bourges (dimanche) | agglobus-bourges.zip | 3518 | OK | 2026-12-06 14:16:00 retrouvée (96 départs proposés) |
