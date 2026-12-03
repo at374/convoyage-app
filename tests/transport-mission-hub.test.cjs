@@ -1344,3 +1344,26 @@ test('Retour GPS à 18 h 21 : écarte les trajets partis, même pendant le calcu
   assert.deepEqual(H.selectJourneyCards(result,null).map(j=>j.departure),[times[2]]);
  }finally{session.dispose();}
 });
+
+test('mission reading: defer background list refresh until the sheet closes',()=>{
+ const src=require('node:fs').readFileSync(require.resolve('../app.js'),'utf8');
+ const start=src.indexOf('  let rafraichissementLectureTimer =');
+ const end=src.indexOf('  function afficher()',start);
+ assert.ok(start>=0&&end>start);
+ const feuille={hidden:false}, liste={}, etat={onglet:'missions',alertes:[],missions:[]};
+ let observer, renders=0, counters=0, restores=0;
+ class Observer{constructor(cb){observer=cb;}observe(){}}
+ const run=new Function('$','etat','MutationObserver','performance','dernierDefilement','ancreLectureMissions','restaurerLectureMissions','majPastille','seulesNouvelles','document','listeMissions','afficher','estDisponible','FI','deliveryCarSource',src.slice(start,end)+';return rafraichirLectureMissions;');
+ const refresh=run(k=>k==='feuille'?feuille:k==='liste'?liste:null,etat,Observer,{now:()=>1000},0,()=>[],()=>restores++,()=>counters++,a=>a,{querySelectorAll:()=>[]},()=>renders++,()=>renders++,()=>true,{deliveryCarNonRevue:()=>false},()=>null);
+ refresh(true);refresh(false);refresh(true);
+ assert.equal(renders,0);assert.equal(counters,0);
+ feuille.hidden=true;observer();
+ assert.equal(renders,1);assert.equal(counters,1);assert.equal(restores,1);
+ observer();assert.equal(renders,1);
+});
+test('automatic transport prefetch cannot trigger explicit scrolling',()=>{
+ const src=require('node:fs').readFileSync(require.resolve('../app.js'),'utf8');
+ assert.match(src,/const navigationVolontaire = event\?\.isTrusted === true/);
+ assert.match(src,/if \(navigationVolontaire\) existing\.scrollIntoView/);
+ assert.match(src,/if \(navigationVolontaire\) panel\.scrollIntoView/);
+});
