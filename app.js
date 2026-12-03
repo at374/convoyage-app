@@ -594,13 +594,13 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // One path for every background list refresh, including asynchronous geography.
   let rafraichissementLectureTimer = null, rafraichissementLectureComplet = false;
   function rafraichirLectureMissions(complet = false) {
-    if (etat.onglet !== 'missions' || !$('liste')) { if (complet) afficher(); return; }
+    if (etat.onglet !== 'missions' || !$('liste')) { if (complet && $('feuille').hidden) afficher(); return; }
     rafraichissementLectureComplet ||= complet;
     if (rafraichissementLectureTimer !== null) clearTimeout(rafraichissementLectureTimer);
     const executer = () => {
       rafraichissementLectureTimer = null;
       if (etat.onglet !== 'missions' || !$('liste')) { rafraichissementLectureComplet = false; return; }
-      if (performance.now() - dernierDefilement < 250) {
+      if (!$('feuille').hidden || performance.now() - dernierDefilement < 250) {
         rafraichissementLectureTimer = setTimeout(executer, 250); return;
       }
       const ancres = ancreLectureMissions(), entier = rafraichissementLectureComplet;
@@ -2207,11 +2207,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const suivants = detail.retours || [], dest = G.coordonnees(m, 'destination');
     for (const b of document.querySelectorAll('[data-retour]')) b.onclick = () => detail(suivants[Number(b.dataset.retour)].mission, dest);
     { const bv = $('btnVol'); if (bv) bv.onclick = () => { try { const g = document.querySelector('[data-rmode="voiture"]'); if (g) { g.scrollIntoView({ block: 'center' }); g.click(); return; } } catch (_) {} popupVol(m); }; }
-    { const bt = $('btnTransportsMission'); if (bt) bt.onclick = () => {
+    { const bt = $('btnTransportsMission'); if (bt) bt.onclick = (event) => {
+      const navigationVolontaire = event?.isTrusted === true;
       const existing = $('cpTransportMissionDetails');
       if (existing) {
         if (!existing.hidden) {
-          existing.scrollIntoView({behavior:'smooth',block:'start'});
+          if (navigationVolontaire) existing.scrollIntoView({behavior:'smooth',block:'start'});
           return;
         }
         stopGTFSTransports();
@@ -4578,12 +4579,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       bt.setAttribute('aria-expanded', 'true');
       panel.setAttribute('role', 'region');
       panel.setAttribute('aria-label', 'Détails des transports de la mission');
-      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (navigationVolontaire) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (error) {
         stopGTFSTransports();
         console.error('Transports mission : affichage incomplet', error);
         panel.innerHTML = '<div class="bkt">🚌 TRANSPORTS DE LA MISSION</div><p role="alert">Impossible de calculer les détails de transport pour cette mission. Transport non confirmé — vérifiez vous-même.</p>';
-        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (navigationVolontaire) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }; }
 
