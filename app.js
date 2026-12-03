@@ -3088,7 +3088,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             host.dataset.cpCachedPreview='1';
           }else delete host.dataset.cpCachedPreview;
           try{
-            Hub.render(host,view);
+            Hub.render(host,view,Number(lireLocal('cp_marche_max_km',3)));
             if(view.cpCachedPreview||view.cpPartialPreview){
               host.querySelector('.cp-transport-preview-note')?.remove();
               const note=document.createElement('p');note.className='doux cp-transport-preview-note';note.setAttribute('role','status');
