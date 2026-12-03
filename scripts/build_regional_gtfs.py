@@ -1230,7 +1230,8 @@ def main():
                 # Certaines sources (ex. l'horaire officiel suisse) republient sous un nom de fichier daté à
                 # chaque mise à jour : 'resolve' interroge le catalogue au moment du build plutôt que de figer
                 # une adresse qui deviendrait un lien mort ; 'url' reste le repli/la page de référence.
-                origin = spec['resolve']() if spec.get('resolve') else spec['url']
+                origin = (spec['resolve']() if spec.get('resolve') else
+                          current_dataset_zip(spec['dataset'], spec['url']) if spec.get('dataset') else spec['url'])
                 log('miroir filtré : %s — téléchargement de %s' % (spec['id'], origin))
                 p = download(origin, spec.get('download_limit', MAX_OUT), headers=spec.get('headers'))
                 log('miroir filtré : %s — téléchargé (%d octets), extraction…' % (spec['id'], os.path.getsize(p)))
