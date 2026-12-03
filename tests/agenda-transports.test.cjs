@@ -928,22 +928,19 @@ console.log('PASS: Agenda click refreshes visible mission, uses new button, conf
 
 }
 
-// Accepted missions must never inherit the flexible pickup window of an offer.
+// The pickup opening also applies to accepted missions without a fixed appointment.
 {
   const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
   const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
-  const start=app.indexOf('const pickupEndIso =');
-  const end=app.indexOf('const deliveryStartIso =',start);
+  const start=app.indexOf('  function limitePriseEnChargeSansPeage(');
+  const end=app.indexOf('  async function actualiserAvantsSansPeage(',start);
   assert.ok(start>=0 && end>start);
-  const code=app.slice(start,end)+'\n pickupEndIso';
-  const base={platform:'Hiflow',pickup_end:'2026-11-25T17:00:00+01:00',delivery_end:'2026-11-25T19:00:00+01:00',duree_h:2};
-  for(const state of [{kind:'acceptee'},{status:'acceptee'}]){
-    assert.equal(vm.runInNewContext(code,{orig:{...base,...state}}),null);
-    assert.equal(vm.runInNewContext(code,{orig:{...base,...state,pickup_end:null}}),null);
-  }
-  console.log('PASS: accepted pickup at 15:00 cannot inherit a 17:00 deadline');
+  const limit=vm.runInNewContext(app.slice(start,end)+';limitePriseEnChargeSansPeage');
+  const iso=h=>'2026-11-25T'+h+':00+01:00';
+  const mission={platform:'Hiflow',kind:'acceptee',pickup_end:iso('17:00'),delivery_end:iso('19:00')};
+  assert.equal(limit(mission,iso('15:00'),2.5).iso,new Date(iso('16:30')).toISOString());
+  assert.equal(limit({...mission,pickup_end:iso('16:00')},iso('15:00'),2.5).iso,new Date(iso('16:00')).toISOString());
 }
-
 
 // Missed transfers trigger a fresh GPS search even when the original search finished before departure.
 {
