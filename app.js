@@ -3001,7 +3001,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           tabs.appendChild(button);buttons.push(button);
         }
         hero.insertAdjacentElement('afterend',tabs);
-        {const today=parisServiceDay(new Date().toISOString());selectDay((missedAt&&transportDays.Jonction)||availableTransportDays.find(d=>d>=today&&d===transportSelectedDays.get(transportMemoryKey))||availableTransportDays.find(d=>d>=today)||transportDays.Aller||availableTransportDays[0]);}
+        {const today=parisServiceDay(new Date().toISOString());selectDay((missedAt&&transportDays.Jonction)||availableTransportDays.find(d=>d===transportSelectedDays.get(transportMemoryKey))||availableTransportDays.find(d=>d>=today)||transportDays.Aller||availableTransportDays[0]);}
         // Un onglet de jour n'apparaît que si au moins un transport compatible avec le créneau existe (ou si la recherche est en cours).
         updateDayTabs=()=>{
           const empty=day=>{const ls=Object.entries(transportDays).filter(([,d])=>d===day).map(([l])=>l);
