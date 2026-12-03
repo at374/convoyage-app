@@ -1446,3 +1446,16 @@ test('rail ranking retains distinct connections but merges exact duplicates',()=
  const cards=H.selectJourneyCards({task,picks:ranked.picks,others:ranked.others},null);
  assert.equal(cards.length,2,'both rail connections must survive display selection');
 });
+
+test('mission search after uses arrival time and does not repeat earlier arrivals',()=>{
+ const local=h=>'2026-12-03T'+h+':00+01:00';
+ const trip=(departure,arrival)=>({departure:local(departure),arrival:local(arrival)});
+ const arrivingEarlier=trip('08:10','08:45');
+ const arrivingLater=trip('07:40','08:58');
+ const pastDeadline=trip('08:05','09:20');
+ const view={task:{latestArrival:local('09:00')},others:[arrivingEarlier,arrivingLater],latePool:[pastDeadline]};
+ const find=(view,direction,time)=>H.extraJourneysAtEdge(view,null,[],direction,Date.parse(local(time)),3).map(x=>x.journey);
+ assert.deepEqual(find(view,'after','08:56'),[arrivingLater,pastDeadline]);
+ assert.deepEqual(find({...view,task:{}},'after','07:54'),[arrivingEarlier]);
+ assert.deepEqual(find(view,'before','07:54'),[arrivingLater]);
+});
