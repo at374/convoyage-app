@@ -5302,7 +5302,21 @@ function selectJourneyCards(view,next,limit=6){
    a.journey.durationMinutes-b.journey.durationMinutes);
  const seen=new Set([boardingKey(next)]),selected=[];
  const available=Math.max(0,limit-(next?1:0));
+ const task=view.task;
+ if(available>1&&task?.windowKind==='arrival'&&Number.isFinite(task.windowStartMs)){
+  const opening=parisDayParts(task.windowStartMs);
+  if(opening&&opening.minute<720){
+   const noon=task.windowStartMs+(720-opening.minute)*60000;
+   const morning=ranked.find(({journey})=>!journey.computing&&ms(journey.arrival)<noon&&
+    (!boardingKey(journey)||!seen.has(boardingKey(journey))));
+   if(morning){
+    selected.push(morning.journey);
+    seen.add(boardingKey(morning.journey));
+   }
+  }
+ }
  for(const {journey} of ranked){
+  if(selected.includes(journey))continue;
   if(selected.length>=available)break;
   const key=boardingKey(journey);
   if(key&&seen.has(key))continue;
