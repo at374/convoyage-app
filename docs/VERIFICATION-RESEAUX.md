@@ -2,10 +2,12 @@
 
 Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1369 / 1382 contrôles réussis ; 1 calendriers expirés ; 12 échecs.**
+**1371 / 1384 contrôles réussis ; 1 calendriers expirés ; 12 échecs.**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
+| a-berlina (semaine) | a-berlina.zip | 28 | OK | 2026-12-04 07:15:00 retrouvée (2 départs proposés) |
+| a-berlina (samedi) | a-berlina.zip | 28 | OK | 2026-12-05 07:15:00 retrouvée (2 départs proposés) |
 | a-balanina (semaine) | a-balanina.zip | 107 | OK | 2026-12-04 08:00:00 retrouvée (2 départs proposés) |
 | via-strada-corse (semaine) | via-strada-corse.zip | 83 | OK | 2026-12-04 17:15:00 retrouvée (2 départs proposés) |
 | via-strada-corse (samedi) | via-strada-corse.zip | 83 | OK | 2026-12-05 07:00:00 retrouvée (2 départs proposés) |
@@ -722,7 +724,7 @@ Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | idfm_paris (samedi) | idfm-paris.zip | 53346 | OK | 2026-12-05 06:00:04 retrouvée (45 départs proposés) |
 | idfm_paris (dimanche) | idfm-paris.zip | 53346 | OK | 2026-12-06 06:00:04 retrouvée (27 départs proposés) |
 | transilien_idf (semaine) | transilien-idf.zip | 30520 | OK | 2026-12-04 09:03:40 retrouvée (111 départs proposés) |
-| transilien_idf (samedi) | transilien-idf.zip | 30520 | OK | 2026-12-05 17:55:30 retrouvée (14 départs proposés) |
+| transilien_idf (samedi) | transilien-idf.zip | 30520 | OK | 2026-12-05 09:01:00 retrouvée (60 départs proposés) |
 | transilien_idf (dimanche) | transilien-idf.zip | 30520 | OK | 2026-12-06 07:10:00 retrouvée (34 départs proposés) |
 | cherpa_issoire (semaine) | cherpa-issoire.zip | 66 | OK | 2026-12-04 07:07:00 retrouvée (44 départs proposés) |
 | cotebus_beaune (semaine) | cotebus-beaune.zip | 365 | OK | 2026-12-04 07:29:00 retrouvée (15 départs proposés) |
