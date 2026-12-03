@@ -1442,4 +1442,7 @@ test('rail ranking retains distinct connections but merges exact duplicates',()=
  const make=(id,minute)=>H.assess({source:'SNCF',sources:['SNCF'],missing:[],legs:[first,ride(at(9,minute),at(10,minute),STOP1,MISSION,id)]},task);
  const a=make('T2',0),b=make('T3',20);
  assert.equal(H.rank([a,b,{...a}],task).total,2);
+ const ranked=H.rank([a,b,{...a}],task);
+ const cards=H.selectJourneyCards({task,picks:ranked.picks,others:ranked.others},null);
+ assert.equal(cards.length,2,'both rail connections must survive display selection');
 });
