@@ -3145,7 +3145,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         for(const [label,view] of Object.entries(stored?.views||{})){
           if(livePositionFor(label))continue;
           // Coordinates are not yet resolved for this search: defer cached previews until task validation.
-          if(!transportDestinations[label]||!view?.done||!view.total||hubHosts[label]?.isConnected)continue;
+          if(!transportDestinations[label]||!view?.total||hubHosts[label]?.isConnected)continue;
           // Do not display unvalidated stored results before the current tasks are built.
           continue;
         }
@@ -3621,7 +3621,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             else search.pending.add(label);
             const latest=transportViewCache.get(memoryKey)||stored;
             const candidate=latest?.views?.[label];
-            const firstJourneys=!candidate?.total&&view.total>0&&(view.picks?.length||view.others?.length||view.alternatives?.length);
+            const hasJourneys=v=>!!(v&&(v.picks?.length||v.others?.length||v.alternatives?.length));
+            const firstJourneys=!hasJourneys(candidate)&&view.total>0&&hasJourneys(view);
             if(view.done||firstJourneys){
               const savedAt=Date.now();
               const previous=!view.task?.liveGps&&sameTransportEndpoints(candidate,view.task)?candidate:null;
