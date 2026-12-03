@@ -548,8 +548,8 @@ MIRROR = [
      'url': 'https://static.data.gouv.fr/resources/versions-des-horaires-theoriques-des-lignes-du-reseau-de-bus-au-format-gtfs/20260907-053329/gtfs-2026-09-v2.zip', 'bounds': [46.92, 3.05, 47.08, 3.28]},
     # 28/11/2026 : voisin de la Drôme. Jeu officiel « Réseau urbain TCVO » (transport.data.gouv.fr, ressource 82715,
     # ODbL + conditions particulières), calendrier du 01/09/2026 au 31/08/2027.
-    {'id': 'tcvo-orange', 'network': 'TCVO (Orange)',
-     'url': 'https://www.data.gouv.fr/api/1/datasets/r/d6c75600-f730-421e-93df-74a143d3e723', 'bounds': [44.05, 4.70, 44.22, 4.92]},
+    {'id': 'tcvo-orange', 'network': 'TCVO (Orange)', 'dataset': 'transport-en-commun-de-la-ville-dorange-ccpop-1',
+     'url': 'https://transport.data.gouv.fr/resources/82715/download', 'bounds': [44.05, 4.70, 44.22, 4.92]},
     {'id': 'orizo-avignon', 'network': 'Orizo (Grand Avignon)', 'dataset': 'gtfs-et-gtfs-rt-reseau-orizo-grand-avignon',
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/40b26c33-9be2-47ea-a46c-8bda9f63273e', 'bounds': [43.85, 4.7, 44.05, 4.95]},
     {'id': 'agglo-bus-gap', 'network': "L'Agglo en Bus (Gap)", 'dataset': 'horaires-theoriques-et-temps-reels-du-reseau-de-transports-lagglo-en-bus-communaute-dagglomeration-gap-tallard-durance',
