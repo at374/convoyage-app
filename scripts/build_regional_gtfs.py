@@ -1123,7 +1123,7 @@ def refresh_atoumod(out, manifest):
             validate(z)
             for key, entry in entries:
                 try:
-                    pattern = '^(?:' + '|'.join(re.escape(norm(a)) for a in entry['agencies']) + ')
+                    pattern = '^(?:' + '|'.join(re.escape(norm(a)) for a in entry['agencies']) + ')$'
                     spec = {'id': key, 'pattern': pattern, 'bounds': entry['bounds'],
                             'horizon_steps': [None, 60, 45, 30, 21, 14, 7]}
                     data, info = extract_fitting(z, spec)
