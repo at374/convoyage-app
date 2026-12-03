@@ -3474,7 +3474,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           if(view.total>0)lastViews[label]=view;
           const candidate=lastViews[label]||stored?.views?.[label];
           const previous=!view.task?.liveGps&&sameTransportEndpoints(candidate,view.task)?candidate:null;
-          pendingViews[label]=view.total>0||!previous?.total?view:{...previous,cpCachedPreview:true,cpExtraReady:true,searchExtra:view.searchExtra,savedAt:previous.savedAt||stored?.savedAt};
+          pendingViews[label]=view.total>0||!previous?.total?view:{...previous,cpCachedPreview:true,cpExtraReady:true,extraSession:view.extraSession,searchExtra:view.searchExtra,savedAt:previous.savedAt||stored?.savedAt};
           if(!view.total&&previous?.total)masquerRecherche(label);
           const flush=()=>{
             if(!panel.isConnected||$('feuille').hidden)return;
