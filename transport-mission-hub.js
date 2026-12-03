@@ -794,6 +794,8 @@ function flexBookingCheck(booking,now=Date.now()){
 }
 function assess(j,task,fareFor){
  const reasons=[...(j.missing||[])];
+ if(task.pickupWindowImpossible)reasons.push('livraison impossible dans le délai avec le convoyage sans péage');
+ if(task.convoyageSansPeageAVerifier)reasons.push('durée du convoyage sans péage à vérifier');
  const flex=j.flexBooking?flexBookingCheck(j.flexBooking,task.now??Date.now()):null;
  if(flex?.reason)reasons.push(flex.reason);
  // Un centre-ville permet de chercher, mais ne confirme jamais l'arrivée à l'adresse exacte.
