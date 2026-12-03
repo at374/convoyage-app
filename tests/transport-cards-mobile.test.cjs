@@ -239,6 +239,7 @@ test('une grille déjà en cache ne masque pas l’actualisation de la jonction 
  const context={onlyJonction:false,refresh:false,signature:'mission',searchSignature:'mission',searchKey:'key',memoryKey:'key',
   transportSearches:new Map([['key',active]]),remainingTasks:[],attachedSearches:new Set(),transportHub:null,panel,
   activeDay:'2026-11-26',startDayLabels:day=>assert.equal(day,'2026-11-26'),
+  bindCachedSearches:current=>assert.equal(current,session),
   displayUpdate:(label,view)=>updates.push({label,view})};
  assert.equal(runInNewContext('(function(){\n'+section+'\n})()',context),true);
  assert.equal(context.transportHub,session);
@@ -266,10 +267,10 @@ test('une recherche abandonnée (aucun résultat reçu, trop ancienne) n’est p
  const stale={signature:'mission',session,updates:new Map(),createdAt:Date.now()-4*60000,
   attach(){attached=true;}};
  const context={onlyJonction:false,refresh:false,signature:'mission',searchSignature:'mission',searchKey:'key',memoryKey:'key',
-  transportSearches:new Map([['key',stale]]),remainingTasks:[],attachedSearches:new Set(),transportHub:null,panel,
+  transportSearches:new Map([['key',stale]]),tasks:[],attachedSearches:new Set(),transportHub:null,panel,
   activeDay:'2026-11-26',startDayLabels:()=>{assert.fail('startDayLabels ne doit pas être appelé pour une recherche abandonnée');},
   displayUpdate:()=>{}};
- // remainingTasks est vide ici (hors-sujet pour ce test) : le code retombe alors sur son propre
+ // tasks est vide ici (hors-sujet pour ce test) : le code retombe alors sur son propre
  // raccourci légitime « plus rien à chercher » (return true), qu'on ignore volontairement — seul compte
  // ici le fait que la recherche abandonnée n'a pas été ré-attachée (attach jamais appelé, attachedSearch
  // et transportHub restés à null).
@@ -307,4 +308,56 @@ test('un retour estimatif ciblé charge la durée routière de la mission',()=>{
  assert.equal(calculate('Aller',false,null),true);
  assert.match(app,/calculerDureeMission && pickupDate/);
  assert.match(app,/attenteRoutes = \[calculerDureeMission \?/);
+});
+
+test('la recherche ciblée ne bascule pas vers un autre jour si le jour sélectionné est vide',()=>{
+ const begin=app.indexOf('        if(scope&&!onlyJonction){');
+ const end=app.indexOf('        if(!scope&&availableTransportDays',begin);
+ assert.ok(begin>=0&&end>begin);
+ const select=new Function('tasks','scope','onlyJonction','activeDay','transportDays',app.slice(begin,end)+'return tasks;');
+ const days={Retour:'2026-12-04','Retour@2026-12-03':'2026-12-03'};
+ const fourth={label:'Retour'}, third={label:'Retour@2026-12-03'};
+ assert.deepEqual(select([fourth],'Retour',false,'2026-12-03',days),[]);
+ assert.deepEqual(select([fourth,third],'Retour',false,'2026-12-03',days),[third]);
+ assert.deepEqual(select([fourth,third],'Retour',false,null,days),[fourth]);
+ assert.deepEqual(select([fourth,third],third.label,false,'2026-12-03',days),[third]);
+});
+test('une fiche flexible prépare Aller et Retour du jour choisi à l’ouverture',()=>{
+ const begin=app.indexOf('        const chercherLesDeux =');
+ const end=app.indexOf('        const individual=',begin);
+ assert.ok(begin>=0&&end>begin);
+ const scope=new Function('flexibleReturn','deliveryStartFloor','activeDay','apresPriseEnCharge','liveDelayPlan','onlyJonction','onlyLabel','refreshLabel','refresh','autoLabel',app.slice(begin,end)+'return scope;');
+ assert.equal(scope(true,null,'2026-12-08',false,false,false,null,null,false,'Aller'),'');
+ assert.equal(scope(true,null,'2026-12-08',false,false,false,'Retour',null,false,'Aller'),'Retour');
+ assert.equal(scope(true,null,'2026-12-08',true,false,false,null,null,false,'Retour'),'Retour');
+});
+test('la sélection initiale garde un trajet du matin dans un créneau flexible',()=>{
+ const H=require('../transport-mission-hub.js');
+ const time=h=>'2026-12-08T'+h+':00+01:00';
+ const ride=(i,dep,arr,slack)=>({departure:time(dep),arrival:time(arr),slackMinutes:slack,marginMinutes:5,durationMinutes:15,
+  legs:[{kind:'bus',mode:'Bus',line:String(i),departure:time(dep),arrival:time(arr)}]});
+ const morning=ride(1,'08:35','08:50',520);
+ const afternoon=Array.from({length:8},(_,i)=>ride(i+2,'16:50','17:05',25));
+ const selected=H.selectJourneyCards({task:{latestArrival:time('17:30'),windowKind:'arrival',windowStartMs:Date.parse(time('09:00'))},others:[...afternoon,morning]},null);
+ assert.equal(selected.length,6);
+ assert.ok(selected.includes(morning));
+});
+
+test('des cartes restaurées peuvent lancer Avant et Après sans recharger la liste',async()=>{
+ const {createSession}=require('../transport-mission-hub.js');
+ const calls=[];
+ const session=createSession({
+  tasks:[{label:'Aller',extraOnly:true,from:{lat:45.94,lon:6.07},to:{lat:45.90,lon:6.12},
+   latestArrival:'2026-12-08T17:30:00+01:00',marginMinutes:5,serviceDay:'2026-12-08'}],
+  providers:{bus:{name:'Bus',enabled:()=>true,run:async task=>{calls.push(task.latestArrival);return [];}}}
+ });
+ try {
+  session.start('Aller');
+  assert.deepEqual(calls,[]);
+  const view=session.view('Aller');
+  const boundary=Date.parse('2026-12-08T15:00:00+01:00');
+  await view.searchExtra('before',boundary,[]);
+  await view.searchExtra('after',boundary,[]);
+  assert.deepEqual(calls,['2026-12-08T14:04:00.000Z','2026-12-08T16:05:00.000Z']);
+ } finally {session.dispose();}
 });

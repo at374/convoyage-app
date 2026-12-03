@@ -3133,6 +3133,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
  };
  for(const task of tasks){
   const label=task.label;state[label]={task,items:[],pending:0,errors:{},skipped:{},received:{},discarded:{},bySignature:new Map(),walkPairs:new Set(),regularWalkPairs:0,coachWalkPairs:{flixbus:0,blablacarBus:0}};
+  if(task.extraOnly)continue;
   if(task.lazy){state[label].pending=1;lazy[label]=()=>{state[label].pending--;launch(task);};continue;}
   launch(task);
  }
@@ -5302,7 +5303,21 @@ function selectJourneyCards(view,next,limit=6){
    a.journey.durationMinutes-b.journey.durationMinutes);
  const seen=new Set([boardingKey(next)]),selected=[];
  const available=Math.max(0,limit-(next?1:0));
+ const task=view.task;
+ if(available>1&&task?.windowKind==='arrival'&&Number.isFinite(task.windowStartMs)){
+  const opening=parisDayParts(task.windowStartMs);
+  if(opening&&opening.minute<720){
+   const noon=task.windowStartMs+(720-opening.minute)*60000;
+   const morning=ranked.find(({journey})=>!journey.computing&&ms(journey.arrival)<noon&&
+    (!boardingKey(journey)||!seen.has(boardingKey(journey))));
+   if(morning){
+    selected.push(morning.journey);
+    seen.add(boardingKey(morning.journey));
+   }
+  }
+ }
  for(const {journey} of ranked){
+  if(selected.includes(journey))continue;
   if(selected.length>=available)break;
   const key=boardingKey(journey);
   if(key&&seen.has(key))continue;
@@ -5356,7 +5371,7 @@ function viewFingerprint(v){
  const schedules=j=>JSON.stringify((j.legs||[]).filter(leg=>!isFoot(leg)).map(({gtfsRaw:r})=>
   r?[r.networkUrls,r.routeId,r.from,r.to,r.serviceDate]:null));
  const one=j=>j?[signature(j)||'',ms(j.departure),ms(j.arrival),j.computing?1:0,j.feasible?1:0,j.scheduled?1:0,(j.reasons||[]).length,(j.missing||[]).length,j.price&&j.price.status,(j.sources||[]).length,j.walkMeters,schedules(j),j.legs?.map(l=>directionForLeg(l,v.task)).join('|'),walkStatusLabel(j,missingWalkLabels(j,v.task))].join(','):'';
- return [v.extraSearching?1:0,v.cpCachedPreview?1:0,v.cpPartialPreview?1:0,v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,(v.hiddenPool||[]).map(one).join(';'),(v.latePool||[]).map(one).join(';'),
+ return [v.searchExtra?1:0,v.extraSearching?1:0,v.cpCachedPreview?1:0,v.cpPartialPreview?1:0,v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,(v.hiddenPool||[]).map(one).join(';'),(v.latePool||[]).map(one).join(';'),
   JSON.stringify(v.frequencyWindows||[]),
   (v.flexCandidates||[]).map(c=>JSON.stringify([c.network,c.tripId,c.pickupWindow,c.pickupRule])).join('|'),Object.entries(v.errors||{}).map(([k,e])=>k+e).join('|'),Object.entries(v.received||{}).join('|'),ordreInverse?'desc':'asc'].join('#');
 }
