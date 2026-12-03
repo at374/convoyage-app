@@ -341,3 +341,22 @@ test('la sélection initiale garde un trajet du matin dans un créneau flexible'
  assert.equal(selected.length,6);
  assert.ok(selected.includes(morning));
 });
+
+test('des cartes restaurées peuvent lancer Avant et Après sans recharger la liste',async()=>{
+ const {createSession}=require('../transport-mission-hub.js');
+ const calls=[];
+ const session=createSession({
+  tasks:[{label:'Aller',extraOnly:true,from:{lat:45.94,lon:6.07},to:{lat:45.90,lon:6.12},
+   latestArrival:'2026-12-08T17:30:00+01:00',marginMinutes:5,serviceDay:'2026-12-08'}],
+  providers:{bus:{name:'Bus',enabled:()=>true,run:async task=>{calls.push(task.latestArrival);return [];}}}
+ });
+ try {
+  session.start('Aller');
+  assert.deepEqual(calls,[]);
+  const view=session.view('Aller');
+  const boundary=Date.parse('2026-12-08T15:00:00+01:00');
+  await view.searchExtra('before',boundary,[]);
+  await view.searchExtra('after',boundary,[]);
+  assert.deepEqual(calls,['2026-12-08T14:04:00.000Z','2026-12-08T16:05:00.000Z']);
+ } finally {session.dispose();}
+});
