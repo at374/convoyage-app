@@ -294,3 +294,17 @@ test('une recherche abandonnée (aucun résultat reçu, trop ancienne) n’est p
  assert.match(app,/convoyageSansPeageAVerifier:true,deadlineEstimated:true/);
  assert.match(app,/const deliveryLimit=Math.min\(Date.parse\(parisIso\(d,15,0\)\)/);
  });
+test('un retour estimatif ciblé charge la durée routière de la mission',()=>{
+ const from=app.indexOf('        const itineraireAller =');
+ const to=app.indexOf('        const routes = panel.cpPickupRoutes',from);
+ assert.ok(from>=0&&to>from);
+ const calculate=new Function('scope','flexibleReturn','deliveryStartFloor',
+  app.slice(from,to)+'return calculerDureeMission;');
+ assert.equal(calculate('Retour@2026-12-03',true,null),true);
+ assert.equal(calculate('Retour',true,null),true);
+ assert.equal(calculate('Retour',true,Date.now()),false);
+ assert.equal(calculate('Retour',false,null),false);
+ assert.equal(calculate('Aller',false,null),true);
+ assert.match(app,/calculerDureeMission && pickupDate/);
+ assert.match(app,/attenteRoutes = \[calculerDureeMission \?/);
+});
