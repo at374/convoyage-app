@@ -339,7 +339,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     const diagnosticVisible = actifs.some(q => String(q.id_journey) === diagnosticId) || Object.values(missionsBucket).some(m => String(m.external_id) === diagnosticId);
     const diagnostic = /^\d{6,9}$/.test(diagnosticId) && diagnosticVisible ? [diagnosticId] : [];
     const ids = [...new Set([...diagnostic,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,5);
-    if (diagnosticVisible) console.log('[hiflow-sync] option W diagnostic : mission ciblée présente');
+    console.log('[hiflow-sync] option W diagnostic : '+(diagnosticVisible?'mission ciblée présente':'mission ciblée absente des données lues'));
     const limite = Date.now() + 30000;
     let confirms = 0, redirections = 0, nonConfirmes = 0, tentatives = 0;
     for (const id of ids) {
@@ -349,9 +349,9 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       try {
         await page.goto(BASE_URL + '/transfer/' + id + '/quotation', {waitUntil:'domcontentloaded', timeout:Math.min(6000,restant)});
         const destination = new URL(page.url());
-        if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') { redirections++; continue; }
+        if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') { redirections++; if (id===diagnosticId) console.log('[hiflow-sync] option W diagnostic : redirection'); continue; }
         // Match the exact service words even when an icon or nested span shares the label.
-        const option = page.getByText(/\bOption\s+w\s*[-‐‑–]\s*garage\b/i).filter({visible:true}).first();
+        const option = page.getByText(/\bOption\s+w\s*[-‐‑–]\s*garage\b/i).and(page.locator(':visible')).first();
         await option.waitFor({state:'visible', timeout:Math.max(1,Math.min(id===diagnosticId?8000:3500,limite-Date.now()))});
         if (id===diagnosticId) console.log('[hiflow-sync] option W diagnostic : service visible confirmé');
         for (const q of actifs.filter(q => String(q.id_journey) === id)) q.competences = ['Plaque W'];
@@ -359,7 +359,10 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         confirms++;
       } catch (_) {
         nonConfirmes++;
-        if (id===diagnosticId) console.log('[hiflow-sync] option W diagnostic : service non confirmé');
+        if (id===diagnosticId) {
+          const rubrique = await page.getByText(/Services complémentaires/i).and(page.locator(':visible')).count().catch(()=>0);
+          console.log('[hiflow-sync] option W diagnostic : service non confirmé · rubrique visible='+Boolean(rubrique));
+        }
       }
     }
     console.log('[hiflow-sync] option W fiches ciblées : '+confirms+' confirmées / '+ids.length+' ciblées · '+tentatives+' tentatives · '+redirections+' redirections · '+nonConfirmes+' sans confirmation');
