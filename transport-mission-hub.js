@@ -3833,7 +3833,28 @@ function card(doc,j,labels,expanded=false,task=null){
  };
  if(c.addEventListener)c.addEventListener('toggle',()=>{if(c.open)buildBody();});
  // Environnements DOM sans événement toggle : construction au clic sur le résumé.
- if(s.addEventListener)s.addEventListener('click',()=>{if(!bodyBuilt)buildBody();});
+ if(s.addEventListener)s.addEventListener('click',event=>{
+  if(!c.open){if(!bodyBuilt)buildBody();return;}
+  if(event.defaultPrevented||event.target?.closest?.('a,button,input,select,textarea'))return;
+  // Close explicitly so the summary can keep its viewport position rather than
+  // letting the browser choose a new scroll anchor inside the collapsed body.
+  if(!s.getBoundingClientRect||!event.preventDefault)return;
+  event.preventDefault();
+  const top=s.getBoundingClientRect().top;
+  const scrollParents=[];
+  const scrolling=doc.scrollingElement;
+  for(let parent=c.parentElement;parent;parent=parent.parentElement){
+   if(parent===scrolling)continue;
+   const overflow=doc.defaultView?.getComputedStyle(parent).overflowY;
+   if(/auto|scroll|overlay/.test(overflow||''))scrollParents.push(parent);
+  }
+  if(scrolling)scrollParents.push(scrolling);
+  c.open=false;
+  for(const parent of scrollParents){
+   const delta=s.getBoundingClientRect().top-top;
+   if(Math.abs(delta)>0.5)parent.scrollTop+=delta;
+  }
+ });
  // Une carte déjà ouverte à son insertion ne déclenche pas toujours toggle.
  // Construire immédiatement le contenu de la première proposition visible.
  if(c.open)buildBody();
