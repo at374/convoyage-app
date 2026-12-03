@@ -3121,7 +3121,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const apresPriseEnCharge=m.status==='terminee'||!!arriveeGps(missionKey)||convoyage?.status==='en_route';
         const prochainTrajet=next?'Jonction':'Retour';
         const autoLabel=liveDelayPlan?(next?'Jonction décalée':'Retour décalé'):apresPriseEnCharge?prochainTrajet:'Aller';
-        const scope=onlyJonction?'Jonction':onlyLabel||refreshLabel||(refresh?'':autoLabel);
+        const chercherLesDeux = flexibleReturn && deliveryStartFloor === null && !!activeDay && !apresPriseEnCharge && !liveDelayPlan;
+        const scope=onlyJonction?'Jonction':onlyLabel||refreshLabel||(refresh||chercherLesDeux?'':autoLabel);
         const individual=!!(onlyLabel||refreshLabel);
         const searchKey=memoryKey+'|'+(individual?'manuel:'+scope:'automatique');
         // Afficher le dernier résultat connu avant même le géocodage et le recalcul.
