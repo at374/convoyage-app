@@ -6,6 +6,17 @@
   'use strict';
   const BASE='data/sncf/';
   const cache=new Map(),pending=new Map();
+  const CACHE_MAX_DAYS=4,CACHE_MAX_BYTES=24*1024*1024;
+  let cacheBytes=0;
+  function rememberDay(key,data){
+    // Approximate retained size from the actual number of stops and events.
+    const bytes=1024+data.stations.length*256+data.trips.reduce((n,t)=>n+256+t[3].length*96,0);
+    if(bytes>CACHE_MAX_BYTES)return;
+    while(cache.size&&(cache.size>=CACHE_MAX_DAYS||cacheBytes+bytes>CACHE_MAX_BYTES)){
+      const oldest=cache.keys().next().value;cacheBytes-=cache.get(oldest).bytes;cache.delete(oldest);
+    }
+    cache.set(key,{data,bytes});cacheBytes+=bytes;
+  }
   const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   function validDate(value){return /^20\d{2}-\d{2}-\d{2}$/.test(value)&&new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value;}
   function localDate(value){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));}
@@ -60,7 +71,7 @@
     checkSignal(signal);
     const resource=manifest.dates[day];if(!resource||resource.file!=='sncf-'+day+'.json'||!/^[a-f0-9]{64}$/.test(resource.sha256))throw Error('Calendrier SNCF non publié pour '+day);
     const key=manifest.sourceSha256+'|'+resource.sha256+'|'+day;
-    if(cache.has(key))return cache.get(key);
+    if(cache.has(key)){const hit=cache.get(key);cache.delete(key);cache.set(key,hit);return hit.data;}
     let entry=pending.get(key);
     if(!entry||entry.controller.signal.aborted){
       entry={controller:new AbortController(),users:new Set(),settled:false};const current=entry;
@@ -68,7 +79,7 @@
       current.promise=json(BASE+resource.file+'?v='+resource.sha256.slice(0,16),fetcher,current.controller.signal,timeoutMs).then(value=>{
         checkSignal(current.controller.signal);
         const data=validateDay(value,day,manifest.sourceSha256);
-        if(cache.size>=16)cache.delete(cache.keys().next().value);cache.set(key,data);return data;
+        rememberDay(key,data);return data;
       }).finally(()=>{current.settled=true;if(pending.get(key)===current)pending.delete(key);});
       pending.set(key,current);
     }
