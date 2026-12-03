@@ -2355,10 +2355,9 @@ function makeProviders(r,opts={}){
      const initialRows=Array.isArray(result?.journeys)?result.journeys:[];
      // Coaches can have a distant terminal even when nearby indirect services
      // exist. Search farther for a DIRECT coach, not just when results are empty.
-     // SNCF keeps the cheaper empty-only fallback to limit GTFS query load.
+     // Rail also needs the bounded fallback if nearby stations offer only indirect journeys.
      const hasDirect=initialRows.some(j=>j&&(!Array.isArray(j.legs)||j.legs.length<=1));
-     const needExpanded=!initialRows.length||
-      (operator!=='sncf'&&!hasDirect);
+     const needExpanded=!initialRows.length||!hasDirect;
      let rows=initialRows;
      if(needExpanded&&!signal?.aborted&&opts.nationalStopFallback!==false){
       // Un échec du repli ne doit jamais faire perdre les résultats à 3 km (constaté en navigateur réel le 14/11/2026 :
