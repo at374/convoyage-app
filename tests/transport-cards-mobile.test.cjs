@@ -127,7 +127,8 @@ test('boutons « Rechercher un autre trajet avant/après » : un par fiche (Alle
  // 28/11/2026 (demande Laurent) : même fiche render() pour les 3 directions, donc une seule implémentation
  // sert les 3 — pas de code dupliqué par direction à auditer séparément.
  assert.match(hub,/function extraJourneysAtEdge\(view,next,excludeKeys,direction,boundaryMs,count\)/);
- assert.match(hub,/const moreState=host\.__cpMore\|\|\(host\.__cpMore=\{before:0,after:0\}\)/);
+ assert.match(hub,/host\.__cpMore\?\.session===v\.extraSession/);
+ assert.match(hub,/retained:new Map\(\),active:false/);
  const beforeBtnIdx=hub.indexOf("if(coreTimeline.length)host.appendChild(moreBtn('before',hasMoreBefore));");
  const cardsLoopIdx=hub.indexOf('for(const item of timeline)addCard(host,item.journey,item.labels);');
  const afterBtnIdx=hub.indexOf("if(coreTimeline.length)host.appendChild(moreBtn('after',hasMoreAfter));");
@@ -279,7 +280,9 @@ test('une recherche abandonnée (aucun résultat reçu, trop ancienne) n’est p
 });
 
  test('avant/après : le clic déclenche le recalcul ciblé des marches hors quota initial',()=>{
- assert.match(hub,/if\(extra&&missingWalkLabels\(extra\.journey,v\.task\)\.length\)v\.recalculateExtra\?\.\(extra\.journey\)/);
+ assert.match(hub,/v\.searchExtra\(dir,boundary\)/);
+ assert.match(hub,/if\(extra\)await recalculateExtra\(label,extra\)/);
+ assert.match(hub,/missingWalkLabels\(j,s\.task\)\.length&&candidates\.some/);
  assert.match(hub,/recalculateExtra:journey=>recalculateExtra\(label,journey\)/);
  assert.match(hub,/const result=await retryMissingWalks\(old,s\.task,bounded,fareFor\)/);
  assert.match(hub,/const pending=\{\.\.\.old,computing:true,feasible:false,scheduled:false\}/);
