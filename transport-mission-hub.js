@@ -5547,6 +5547,10 @@ function render(host,v,walkMaxKm){
  // chaque clic agrandisse la fenêtre d'un cran sans sauter d'horaire.
  const moreState=host.__cpMore?.session===v.extraSession&&host.__cpMore?host.__cpMore:(host.__cpMore={session:v.extraSession,before:0,after:0,retained:new Map(),active:false});
  const extraKey=j=>boardingKey(j)||signature(j)||JSON.stringify([j.walkOnly,j.scooterOnly,j.departure,j.arrival]);
+ if(!moreState.active&&Array.isArray(v.extraRetained)&&v.extraRetained.length){
+  moreState.active=true;
+  for(const item of v.extraRetained)if(item?.journey)moreState.retained.set(extraKey(item.journey),item);
+ }
  const currentCandidates=new Map([...(v.extraCandidates||[]),...(v.hiddenPool||[]),...(v.latePool||[])].map(j=>[extraKey(j),j]));
  const coreKeysBase=[boardingKey(next),...coreTimeline.map(it=>boardingKey(it.journey))];
  const boundaryBefore=coreTimeline.length?ms(coreTimeline[0].journey.departure):NaN;
@@ -5571,6 +5575,7 @@ function render(host,v,walkMaxKm){
     const rows=await v.searchExtra(dir,boundary,[...moreState.retained.keys()]);
     if(host.__cpMore!==moreState)return;
     for(const journey of rows||[])moreState.retained.set(extraKey(journey),{journey,labels:null});
+    if(rows?.length)v.onExtraRetained?.([...moreState.retained.values()]);
     if(!rows?.length)moreState.notice='Aucun nouveau trajet trouvé '+word+' dans cette recherche.';
    }catch(_){moreState.notice='Recherche supplémentaire indisponible. Réessayer.';}
    finally{
@@ -5584,7 +5589,8 @@ function render(host,v,walkMaxKm){
  const timelineMap=new Map();
  if(moreState.active){
   for(const [key,it] of moreState.retained){
-   const journey=currentCandidates.get(key)||it.journey;
+   const candidate=currentCandidates.get(key);
+   const journey=candidate&&extraWalksComplete(candidate,v.task)&&!candidate.computing?candidate:it.journey;
    if(!(journey.legs||[]).some(l=>l.kind==='walk'&&Number(l.distanceMeters)>v.task.walkMaxMeters))timelineMap.set(key,{...it,journey});
   }
  }else for(const it of coreTimeline)timelineMap.set(extraKey(it.journey),it);
