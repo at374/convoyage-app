@@ -3421,6 +3421,13 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const junctionHasPrevious=!!previousArrival.length;
         renderPending();
         const remainingTasks=tasks.filter(t=>!cachedViews[t.label]);
+        const bindCachedSearches=session=>{
+          for(const label of Object.keys(cachedViews)){
+            const searchExtra=session.view(label)?.searchExtra;
+            if(searchExtra&&pendingViews[label])pendingViews[label]={...pendingViews[label],searchExtra};
+          }
+          renderPending();
+        };
         if(onlyJonction){junctionOverride=true;junctionHub?.dispose();junctionHub=null;}
         else{
           if(!individual)transportHub=null;
@@ -3489,10 +3496,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           attachedSearches.add(existingSearch);
           transportHub=existingSearch.session;
           existingSearch.attach(panel,displayUpdate);
+          bindCachedSearches(existingSearch.session);
           startDayLabels(activeDay);
           return true;
         }
-        if(!remainingTasks.length){if(ownSearch&&ownSearch.signature!==searchSignature)ownSearch.dispose();return true;}
+        if(!tasks.length){if(ownSearch&&ownSearch.signature!==searchSignature)ownSearch.dispose();return true;}
         for(const t of remainingTasks){
           if(hubHosts[t.label]&&!(t.label==='Jonction'&&junctionHasPrevious)&&!hubHosts[t.label].dataset.cpCachedPreview){
             const candidate=lastViews[t.label]||stored?.views?.[t.label];
@@ -3552,7 +3560,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const frequencyFor=label=>[...(frequencyByLabel.get(label)?.values()||[])];
         const flexFor=label=>[...(flexByLabel.get(label)?.values()||[])].flat();
         const hubFetch=refresh?(url,init)=>regionalFetch(url,{...init,cache:'no-store'}):regionalFetch;
-        const session=Hub.createSession({tasks:remainingTasks,router,fareFor,timeoutMs:35000,maxProviderMs:90000,walkMaxKm:Number(lireLocal('cp_marche_max_km',3)),scooterRouter,scooter:{enabled:scooterOn,maxKm:Number(lireLocal('cp_trot_max_km',8)),speedKmh:Number(lireLocal('cp_trot_vitesse_kmh',15))},
+        const session=Hub.createSession({tasks:tasks.map(t=>cachedViews[t.label]?{...t,extraOnly:true}:t),router,fareFor,timeoutMs:35000,maxProviderMs:90000,walkMaxKm:Number(lireLocal('cp_marche_max_km',3)),scooterRouter,scooter:{enabled:scooterOn,maxKm:Number(lireLocal('cp_trot_max_km',8)),speedKmh:Number(lireLocal('cp_trot_vitesse_kmh',15))},
           providers:Hub.makeProviders(window,{fetcher:hubFetch,feedSizes:transportFeedSizes,regionalEndpoint:window.CP_REGIONAL_ROUTING_ENDPOINT,
             nationalGTFSResources:window.CP_NATIONAL_GTFS_RESOURCES||{},ojpSession,
             onFrequencyWindows:({task:gtfsTask,network,windows})=>{
@@ -3577,6 +3585,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             allowOTP:typeof window.CP_OTP_ENDPOINT==='string'&&!!window.CPOTPClient?.buildQuery,
             otpEndpoint:window.CP_OTP_ENDPOINT,otpQuery:window.CPOTPClient?.buildQuery,otpTimeoutMs:30000}),
           onUpdate:(label,view)=>{
+            if(cachedViews[label])return;
             if(search&&transportSearches.get(searchKey)!==search)return;
             if(isObsoleteGps(label,view)){
               if(view.done)search?.pending.delete(label);
@@ -3621,6 +3630,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             search.listener?.(label,view);
             if(!search.owner&&!search.pending.size)search.dispose();
           }});
+        bindCachedSearches(session);
         session.signatureKey=searchSignature;
         if(onlyJonction)junctionHub=session;
         else{search.session=transportHub=session;startDayLabels(activeDay);}
