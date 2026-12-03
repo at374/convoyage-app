@@ -129,9 +129,9 @@ test('boutons « Rechercher un autre trajet avant/après » : un par fiche (Alle
  assert.match(hub,/function extraJourneysAtEdge\(view,next,excludeKeys,direction,boundaryMs,count\)/);
  assert.match(hub,/host\.__cpMore\?\.session===v\.extraSession/);
  assert.match(hub,/retained:new Map\(\),active:false/);
- const beforeBtnIdx=hub.indexOf("if(coreTimeline.length)host.appendChild(moreBtn('before',hasMoreBefore));");
+ const beforeBtnIdx=hub.indexOf("if(coreTimeline.length||timeline.length)host.appendChild(moreBtn('before'));");
  const cardsLoopIdx=hub.indexOf('for(const item of timeline)addCard(host,item.journey,item.labels);');
- const afterBtnIdx=hub.indexOf("if(coreTimeline.length)host.appendChild(moreBtn('after',hasMoreAfter));");
+ const afterBtnIdx=hub.indexOf("if(coreTimeline.length||timeline.length)host.appendChild(moreBtn('after'));");
  const counterIdx=hub.indexOf("timeline.length+' trajets affichés sur '+v.total+' propositions comparées.'");
  assert.ok(beforeBtnIdx>0&&cardsLoopIdx>beforeBtnIdx&&afterBtnIdx>cardsLoopIdx&&counterIdx>afterBtnIdx,
   'ordre attendu : bouton avant < cartes < bouton après < compteur');
@@ -280,9 +280,9 @@ test('une recherche abandonnée (aucun résultat reçu, trop ancienne) n’est p
 });
 
  test('avant/après : le clic déclenche le recalcul ciblé des marches hors quota initial',()=>{
- assert.match(hub,/v\.searchExtra\(dir,boundary\)/);
- assert.match(hub,/if\(extra\)await recalculateExtra\(label,extra\)/);
- assert.match(hub,/missingWalkLabels\(j,s\.task\)\.length&&candidates\.some/);
+ assert.match(hub,/v\.searchExtra\(dir,boundary,\[\.\.\.moreState\.retained\.keys\(\)\]\)/);
+ assert.match(hub,/await recalculateExtra\(label,extra\)/);
+ assert.match(hub,/relevant\(j\)&&!j\.computing&&missingWalkLabels\(j,s\.task\)\.length/);
  assert.match(hub,/recalculateExtra:journey=>recalculateExtra\(label,journey\)/);
  assert.match(hub,/const result=await retryMissingWalks\(old,s\.task,bounded,fareFor\)/);
  assert.match(hub,/const pending=\{\.\.\.old,computing:true,feasible:false,scheduled:false\}/);
