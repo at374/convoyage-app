@@ -1179,18 +1179,31 @@ def main():
             p = None
             try:
                 origin = current_dataset_zip(spec['dataset'], spec['url']) if spec.get('dataset') else spec['url']
-                p = download(origin, MAX_OUT)
-                with zipfile.ZipFile(p) as z:
-                    trips, times = validate(z)
-                    if spec['id'] == 'courchevel-cable':
-                        if 'frequencies.txt' not in z.namelist() or not count_rows(z, 'frequencies.txt'):
-                            raise ValueError('fréquences Courchevel absentes')
-                        fields, stops = read_table(z, 'stops.txt')
-                        south, west, north, east = spec['bounds']
-                        for stop in stops:
-                            lat, lon = float(stop['stop_lat']), float(stop['stop_lon'])
-                            if not (south <= lat <= north and west <= lon <= east):
-                                raise ValueError('arrêt Courchevel hors périmètre : ' + stop['stop_id'])
+                origins = list(dict.fromkeys([origin, spec['url']]))
+                failures = []
+                for candidate in origins:
+                    try:
+                        origin = candidate
+                        p = download(origin, MAX_OUT)
+                        with zipfile.ZipFile(p) as z:
+                            trips, times = validate(z)
+                            if spec['id'] == 'courchevel-cable':
+                                if 'frequencies.txt' not in z.namelist() or not count_rows(z, 'frequencies.txt'):
+                                    raise ValueError('fréquences Courchevel absentes')
+                                fields, stops = read_table(z, 'stops.txt')
+                                south, west, north, east = spec['bounds']
+                                for stop in stops:
+                                    lat, lon = float(stop['stop_lat']), float(stop['stop_lon'])
+                                    if not (south <= lat <= north and west <= lon <= east):
+                                        raise ValueError('arrêt Courchevel hors périmètre : ' + stop['stop_id'])
+                        break
+                    except (Exception, SystemExit) as e:
+                        failures.append('%s : %s' % (candidate, e))
+                        if p and os.path.exists(p):
+                            os.remove(p)
+                        p = None
+                else:
+                    raise ValueError(' ; '.join(failures))
                 data = open(p, 'rb').read()
                 name = spec['id'] + '.zip'
                 with open(os.path.join(args.out, name), 'wb') as f:
