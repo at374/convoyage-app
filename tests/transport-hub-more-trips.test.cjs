@@ -114,8 +114,15 @@ test('avant/après : validation de la chaîne piétonne complète et des horaire
  test('Après : conserve les départs tardifs au-delà de la marge de mission',()=>{
  const a=trip('21',13,54,20), b=trip('21',14,5,20), c=trip('21',14,20,20);
  const view={task:{latestArrival:at(14,19),pickupWindowImpossible:false,marginMinutes:5},others:[a],latePool:[{...b,feasible:false,reasons:['arrivée après l’heure de mission']},{...c,feasible:false,reasons:['arrivée après l’heure de mission']}]};
- const first=H.extraJourneysAtEdge(view,null,[H.boardingKey(a)],'after',Date.parse(a.arrival),1);
+ const first=H.extraJourneysAtEdge(view,null,[H.boardingKey(a)],'after',Date.parse(a.departure),1);
  assert.equal(first.length,1);assert.equal(first[0].journey.departure,b.departure);assert.equal(first[0].journey.feasible,false);
- const second=H.extraJourneysAtEdge(view,null,[H.boardingKey(a),H.boardingKey(b)],'after',Date.parse(b.arrival),1);
+ const second=H.extraJourneysAtEdge(view,null,[H.boardingKey(a),H.boardingKey(b)],'after',Date.parse(b.departure),1);
  assert.equal(second.length,1);assert.equal(second[0].journey.departure,c.departure);
+ });
+
+ test('Après : un trajet plus rapide partant après 17h25 reste visible même s’il arrive avant 18h33',()=>{
+ const a=trip('Y22',17,25,68), b=trip('30',17,40,29), c=trip('10',18,0,20);
+ const view={task:{latestArrival:at(18,30),pickupWindowImpossible:false},others:[a,b,c]};
+ const result=H.extraJourneysAtEdge(view,null,[H.boardingKey(a)],'after',Date.parse(a.departure),2);
+ assert.deepEqual(result.map(x=>x.journey.departure),[b.departure,c.departure]);
  });
