@@ -114,6 +114,7 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'a-berlina', 'network': 'A Berlina', 'url': 'https://transport.data.gouv.fr/resources/82995/download', 'bounds': [41.30,8.85,41.85,9.45]},
     {'id': 'a-balanina', 'network': 'A Balanina', 'url': 'https://transport.data.gouv.fr/resources/84323/download', 'bounds': [42.40,8.75,42.70,9.20]},
     # PAN: sauvegarde officielle du 07/07/2026, source producteur indisponible au 03/12/2026.
     {'id': 'via-strada-corse', 'network': 'Via Strada Corse', 'url': 'https://transport-data-gouv-fr-resource-history-prod.cellar-c2.services.clever-cloud.com/83200/83200.20260707.131624.006772.zip', 'bounds': [41.30,8.48,43.04,9.60]},
