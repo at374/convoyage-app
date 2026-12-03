@@ -5476,16 +5476,15 @@ function render(host,v,walkMaxKm){
  const moreBtn=(dir,enabled)=>{
   const word=dir==='before'?'avant':'après';
   const canSearch=!!v.searchExtra&&!v.cpCachedPreview&&!v.extraSearching;
-  const btn=el(doc,'button','cp-hub-ordre cp-hub-more',v.extraSearching?'Recherche en cours…':enabled||canSearch?'Rechercher un autre trajet '+word:'Pas de trajet trouvé '+word);
+  const btn=el(doc,'button','cp-hub-ordre cp-hub-more',v.extraSearching?'Recherche en cours…':canSearch?'Rechercher un autre trajet '+word:'Pas de trajet trouvé '+word);
   btn.type='button';
   if(v.extraSearching)btn.disabled=true;
-  else if(enabled)btn.onclick=()=>{
-   const before=dir==='before',index=moreState[dir];
-   const extra=extraJourneysAtEdge(v,next,before?coreKeysBase:afterExcludeKeys,dir,before?boundaryBefore:boundaryAfter,index+1)[index];
-   moreState[dir]++;host.__cpFp=null;render(host,v);
-   if(extra&&missingWalkLabels(extra.journey,v.task).length)v.recalculateExtra?.(extra.journey);
+  else if(canSearch)btn.onclick=()=>{
+   const boundary=dir==='before'?Math.min(...[...coreTimeline,...beforeExtras].map(it=>extraTime(it.journey,v.task,dir))):Math.max(...[...coreTimeline,...afterExtras].map(it=>extraTime(it.journey,v.task,dir)));
+   if(!Number.isFinite(boundary))return;
+   moreState[dir]++;
+   v.searchExtra(dir,boundary);
   };
-  else if(canSearch)btn.onclick=()=>{const boundary=dir==='before'?ms(beforeExtras.at(-1)?.journey.departure??coreTimeline[0]?.journey.departure):(afterExtras.length?extraTime(afterExtras.at(-1).journey,v.task,'after'):boundaryAfter);moreState[dir]++;v.searchExtra(dir,boundary);};
   else btn.disabled=true;
   return btn;
  };
