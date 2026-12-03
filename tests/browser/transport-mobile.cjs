@@ -378,8 +378,15 @@ async function run(){
   assert.doesNotMatch(await railSummary.innerText(),/Réalisable/);
   assert.equal(await page.locator('.feuilleBoite').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true,'SNCF card fits mobile width');
   await railCard.screenshot({path:path.join(output,'mobile-annecy-grenoble.png')});
-  await railSummary.click();
-  assert.equal(await railCard.evaluate(node=>node.open),false,'SNCF card closes');
+  // Keep the summary at the same viewport Y when closing a long card.
+  await railSummary.scrollIntoViewIfNeeded();
+  const collapsePosition=await railSummary.evaluate(node=>{
+   const before=node.getBoundingClientRect().top;
+   node.click();
+   return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve({before,after:node.getBoundingClientRect().top,open:node.parentElement.open}))));
+  });
+  assert.equal(collapsePosition.open,false,'SNCF card closes');
+  assert.ok(Math.abs(collapsePosition.after-collapsePosition.before)<=2,'Collapsing keeps the summary in place: '+JSON.stringify(collapsePosition));
   // Exercise the current mission renderer with an unbooked GTFS-Flex window.
   await page.locator('#cpTransportMissionDetails').evaluate(panel=>{
    const host=panel.ownerDocument.createElement('div');
