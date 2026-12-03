@@ -113,7 +113,7 @@
     if (!/Android/i.test(ua) || !/^(DriiveMe|PopValet|Otoqi)$/.test(plat)) return null;
     return 'intent://ouvrir/' + plat.toLowerCase() + '#Intent;scheme=convoyagetel;package=fr.convoyagepro.tel;S.browser_fallback_url=' + encodeURIComponent(site) + ';end';
   }
-  const VERSION_APP = 'V421 (2.0.134)';
+  const VERSION_APP = 'V422 (2.0.135)';
 
   // V278 : style commun des étapes de trajet (bande colorée selon la ligne, gris pour marche/attente) — mise en forme seule, texte inchangé.
   window.CPEtapeStyle = (el, nom) => { try { const n = String(nom || 'Transport'); const marche = /marche|attente|correspondance/i.test(n); let h = 7; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 997; el.classList.add('etapeC'); if (marche) el.classList.add('marche'); else el.style.setProperty('--lh', String((h * 137) % 360)); } catch (_) {} };
@@ -1974,6 +1974,19 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     promise.then(v=>{if(v==null&&avantRoutes.get(key)?.promise===promise)avantRoutes.delete(key);});
     return promise;
   }
+  function limitePriseEnChargeSansPeage(m, ouverture, dureeH) {
+    const debut = Date.parse(ouverture || ''), livraison = Date.parse(m.delivery_end || '');
+    const fin = Date.parse(m.pickup_end || '');
+    const finPriseEnCharge = fin > debut ? fin : Infinity;
+    const calculee = Number.isFinite(livraison) && Number.isFinite(dureeH) && dureeH > 0;
+    const limite = calculee ? Math.min(finPriseEnCharge, livraison - dureeH * 3600000)
+      : Number.isFinite(finPriseEnCharge) ? finPriseEnCharge : debut;
+    return {
+      iso: Number.isFinite(limite) ? new Date(limite).toISOString() : ouverture,
+      impossible: calculee && limite < debut,
+      dureeAConfirmer: Number.isFinite(livraison) && !calculee
+    };
+  }
   async function actualiserAvantsSansPeage(m) {
     const box=document.getElementById('missionsAvant');if(!box)return;
     const [,h]=await Promise.all([chargerCatalogueHoraires(),avantRouteSansPeage(m)]);
@@ -2464,10 +2477,6 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       // une plateforme qui annonce une arrivée « dès » une date antérieure au départ est ramenée au départ.
       const deliveryStartFloor = (() => { const d = Date.parse(orig.delivery_start || ''), p = Date.parse(orig.pickup_start || ''); if (!Number.isFinite(d)) return null;
         if (!Number.isFinite(p)) return d; const h = Number(orig.duree_h || m.duree_h); const floor = p + (Number.isFinite(h) && h > 0 && h < 24 ? h * 3600000 : 0); return Math.max(d, floor); })();
-      // Une heure de prise en charge affichée est la cible du transport, pas la fin de livraison moins la durée voiture.
-      // Seule une véritable fenêtre de prise en charge multi-jours peut ouvrir d'autres jours de recherche.
-      // Un retard justifié reste traité exclusivement par la relance explicite après correspondance manquée.
-      const pickupEndIso = null;
       const deliveryStartIso = !transportPlannedReturn && deliveryStartFloor !== null && okT(orig.delivery_end) && Date.parse(orig.delivery_end) > deliveryStartFloor ? new Date(deliveryStartFloor + securityMarginMin * 60000).toISOString() : null;
       const deliveryEndMs = deliveryStartIso ? Date.parse(orig.delivery_end) + securityMarginMin * 60000 : null;
       const connectionBudgetMin = nextGapMin == null ? null : nextGapMin - securityMarginMin;
@@ -3181,7 +3190,31 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         // Jonction vers la mission suivante : fenêtre de prise en charge (début–fin) ; si elle a lieu un autre jour que la livraison,
         // les trajets cherchés sont ceux du jour de la mission (départ dès 04:00 ce jour-là, au cas où l'on dormirait sur place).
         const nextDay=next?parisServiceDay(next.pickup_start):null,delivDay=deliveryDate?parisServiceDay(deliveryDate):null;
-        const jonctionLatest=next?next.pickup_start:null;
+        const itineraireAller = !scope || scope === 'Aller' || scope.startsWith('Aller@');
+        const itineraireJonction = !scope || scope === 'Jonction' || scope === 'Jonction décalée';
+        const routes = panel.cpPickupRoutes ||= new Map();
+        const aCalculer = [
+          itineraireAller && pickupDate && okT(origT.delivery_end) ? m : null,
+          itineraireJonction && next?.pickup_start && okT(next.delivery_end) ? next : null
+        ].filter(x => x && !routes.has(x));
+        if (aCalculer.length) {
+          for (const mission of aCalculer) {
+            const entree = {promise:null, valeur:null};
+            entree.promise = avantRouteSansPeage(mission).then(h => { entree.valeur = h; entree.promise = null; });
+            routes.set(mission, entree);
+          }
+        }
+        const attenteRoutes = [itineraireAller ? routes.get(m)?.promise : null,
+          itineraireJonction ? routes.get(next)?.promise : null].filter(Boolean);
+        if (attenteRoutes.length) {
+          Promise.allSettled(attenteRoutes).then(() => {
+            if (panel.isConnected && !panel.hidden && !$('feuille').hidden) startTransportHub(onlyJonction, onlyLabel);
+          });
+          return;
+        }
+        const limiteAller = limitePriseEnChargeSansPeage(origT, pickupDate, routes.get(m)?.valeur);
+        const limiteJonction = next ? limitePriseEnChargeSansPeage(next, next.pickup_start, routes.get(next)?.valeur) : null;
+        const jonctionLatest = limiteJonction?.iso;
         const etaDeparture=convoyage?.status==='en_route'?convoyage.etaDepartureAt:null;
         const departureAfterDelivery=iso=>etaDeparture&&(!iso||Date.parse(etaDeparture)>Date.parse(iso))?etaDeparture:iso;
         const jonctionStart=plancher(departureAfterDelivery(nextDay&&delivDay&&nextDay>delivDay?parisIso(nextDay,4,0):deliveryDate));
@@ -3236,16 +3269,23 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             const firstStart=Number.isFinite(Date.parse(origT.pickup_start||''))?new Date(Date.parse(origT.pickup_start)).toISOString():pickupDate;
             const startIso=first?firstStart:parisIso(d,8,0);
             const endIsRealPickupEnd=last&&origT.pickup_end&&Number.isFinite(Date.parse(origT.pickup_end));
-            const endIso=endIsRealPickupEnd?new Date(Date.parse(origT.pickup_end)).toISOString():siteEnd(d);
+            const siteLimit=endIsRealPickupEnd?new Date(Date.parse(origT.pickup_end)).toISOString():siteEnd(d);
+            if (routes.get(m)?.valeur && parisServiceDay(limiteAller.iso)<d) continue;
+            const endIso=routes.get(m)?.valeur&&Date.parse(limiteAller.iso)<Date.parse(siteLimit)?limiteAller.iso:siteLimit;
             // Jour intermédiaire (ou dernier jour sans pickup_end exploitable) : l'heure limite n'est pas celle
             // annoncée par la plateforme mais une estimation (agence/parc supposé fermé) — à signaler dans l'UI (20/11/2026).
             tasks.push({...allerBase,label:d===pPlan?'Aller':'Aller@'+d,earliestDeparture:first?undefined:parisIso(d,4,0),latestArrival:endIso,siteCloseMinutes:closeFor(last&&origT.pickup_end?endIso:null),
-              deadlineEstimated:!endIsRealPickupEnd,
+              deadlineEstimated:!endIsRealPickupEnd,pickupWindowImpossible:limiteAller.impossible,convoyageSansPeageAVerifier:limiteAller.dureeAConfirmer,
               windowKind:'arrival',windowStartMs:Date.parse(startIso),windowEndMs:Date.parse(endIso)-securityMarginMin*60000});
           }
-        }else if(pickupDate)tasks.push({...allerBase,label:'Aller',latestArrival:pickupEndIso||pickupDate,siteCloseMinutes:closeFor(pickupEndIso||pickupDate),...(pickupEndIso?{windowKind:'arrival',windowStartMs:Date.parse(pickupDate),windowEndMs:Date.parse(pickupEndIso)-securityMarginMin*60000}:{})});
+        }else if(pickupDate){
+          const endIso = limiteAller.iso;
+          tasks.push({...allerBase,label:'Aller',latestArrival:endIso,siteCloseMinutes:closeFor(endIso),
+            pickupWindowImpossible:limiteAller.impossible,convoyageSansPeageAVerifier:limiteAller.dureeAConfirmer,
+            ...(Date.parse(endIso)>Date.parse(pickupDate)?{windowKind:'arrival',windowStartMs:Date.parse(pickupDate),windowEndMs:Date.parse(endIso)-securityMarginMin*60000}:{})});
+        }
         if(next&&(deliveryDate||livePositions.Jonction?.earliest)&&next.pickup_start)tasks.push({label:'Jonction',from:gp(dest),to:gp(nextOrigin2),toPrecision:nextOrigin2?.precision,fromName:to||'Livraison',toName:nextOrigin||'Mission suivante',fromAddress:deliveryAddress,toAddress:missionAddress(next,'origin'),fromCity:m.to_city||'',toCity:next.from_city||'',
-          earliestDeparture:jonctionEarliest,latestArrival:jonctionLatest,...(missedJunctionPosition&&missedAt?{afterMissedTransport:true}:{}),siteCloseMinutes:closeFor(jonctionLatest),...(jonctionLatest!==next.pickup_start?{windowKind:'arrival',windowStartMs:Date.parse(next.pickup_start),windowEndMs:Date.parse(jonctionLatest)-securityMarginMin*60000}:{}),marginMinutes:securityMarginMin,exactTarget:exactGps(nextOrigin2),approximateFrom:!exact(dest),approximateTo:!exact(nextOrigin2),approximateEndpoint:!exact(dest)||!exact(nextOrigin2),allowShortMargin:short});
+          earliestDeparture:jonctionEarliest,latestArrival:jonctionLatest,pickupWindowImpossible:limiteJonction.impossible,convoyageSansPeageAVerifier:limiteJonction.dureeAConfirmer,...(missedJunctionPosition&&missedAt?{afterMissedTransport:true}:{}),siteCloseMinutes:closeFor(jonctionLatest),...(Date.parse(jonctionLatest)>Date.parse(next.pickup_start)?{windowKind:'arrival',windowStartMs:Date.parse(next.pickup_start),windowEndMs:Date.parse(jonctionLatest)-securityMarginMin*60000}:{}),marginMinutes:securityMarginMin,exactTarget:exactGps(nextOrigin2),approximateFrom:!exact(dest),approximateTo:!exact(nextOrigin2),approximateEndpoint:!exact(dest)||!exact(nextOrigin2),allowShortMargin:short});
         if(deliveryDate&&multiRetour.length){
           for(const d of multiRetour){
             const first=d===dDay0,last=d===dDay1;
@@ -3275,7 +3315,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           if(next&&nextOrigin2&&jonctionLatest)tasks.push({label:'Jonction décalée',from:gp(dest),to:gp(nextOrigin2),
             fromName:'Livraison estimée '+fmtDate(shiftedDelivery),toName:nextOrigin||'Mission suivante',
             fromAddress:deliveryAddress,toAddress:missionAddress(next,'origin'),fromCity:m.to_city||'',toCity:next.from_city||'',
-            earliestDeparture:shiftedDelivery,latestArrival:jonctionLatest,marginMinutes:securityMarginMin,
+            earliestDeparture:shiftedDelivery,latestArrival:jonctionLatest,pickupWindowImpossible:limiteJonction.impossible,convoyageSansPeageAVerifier:limiteJonction.dureeAConfirmer,marginMinutes:securityMarginMin,
             exactTarget:exactGps(nextOrigin2),approximateFrom:!exact(dest),approximateTo:!exact(nextOrigin2),
             approximateEndpoint:!exact(dest)||!exact(nextOrigin2),allowShortMargin:false});
           const addShiftedSection=(label,title,after,routeText,dayKey)=>{
