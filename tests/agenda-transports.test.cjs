@@ -987,7 +987,7 @@ console.log('PASS: Agenda click refreshes visible mission, uses new button, conf
   assert.match(app,/setAttribute\('role','alert'\)/);
   assert.match(app,/toast\('⚠ Correspondance manquée/);
   assert.match(app,/startTransportHub\(\);/);
-  assert.match(app,/target\.plannedArrivalDeadline=pickupDate\|\|target\.latestArrival/);
+  assert.match(app,/target\.plannedArrivalDeadline=target\.latestArrival\|\|pickupDate/);
   assert.match(app,/target\.allowJustifiedDelay=true/);
   assert.match(app,/Retour décalé/);
   assert.match(app,/Jonction décalée/);
