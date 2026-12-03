@@ -116,7 +116,7 @@ EXTRACT = [
 FILTERED_MIRROR = [
     {'id': 'vai-embrun', 'network': 'Vaï Embrun', 'dataset': 'reseau-vai-embrun', 'url': 'https://transport.data.gouv.fr/resources/84175/download', 'bounds': [44.49,6.42,44.61,6.57]},
     {'id': 'tig-issoudun', 'network': 'TIG+R Issoudun', 'dataset': 'issoudun-offre-theorique-mobilite-reseau-urbain', 'url': 'https://transport.data.gouv.fr/resources/83531/download', 'bounds': [46.70,1.75,47.15,2.25]},
-    {'id': 'u-vagabondu', 'network': 'U Vagabondu', 'url': 'https://transport.data.gouv.fr/resources/84068/download', 'bounds': [41.95,8.48,42.45,9.12]},
+    {'id': 'u-vagabondu', 'network': 'U Vagabondu', 'dataset': 'u-vagabondu', 'url': 'https://transport.data.gouv.fr/resources/84068/download', 'bounds': [41.95,8.48,42.45,9.12]},
     {'id': 'a-citadina', 'network': 'A Citadina Porto-Vecchio', 'url': 'https://transport.data.gouv.fr/resources/81252/download', 'bounds': [41.45,9.12,41.72,9.42]},
     {'id': 'a-berlina', 'network': 'A Berlina', 'url': 'https://transport.data.gouv.fr/resources/82995/download', 'bounds': [41.30,8.85,41.85,9.45]},
     {'id': 'a-balanina', 'network': 'A Balanina', 'url': 'https://transport.data.gouv.fr/resources/84323/download', 'bounds': [42.40,8.75,42.70,9.20]},
