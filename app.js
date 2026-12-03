@@ -595,20 +595,20 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   let rafraichissementLectureTimer = null, rafraichissementLectureComplet = false;
   let rafraichissementLectureDiffere = false;
   const reprendreLectureApresFermeture = () => {
-    if (!rafraichissementLectureDiffere || !$('feuille').hidden) return;
+    if (!rafraichissementLectureDiffere || $('feuille')?.hidden === false) return;
     rafraichissementLectureDiffere = false;
     rafraichirLectureMissions(rafraichissementLectureComplet);
   };
   if (typeof MutationObserver === 'function' && $('feuille')) new MutationObserver(reprendreLectureApresFermeture).observe($('feuille'), {attributes:true,attributeFilter:['hidden']});
   function rafraichirLectureMissions(complet = false) {
     rafraichissementLectureComplet ||= complet;
-    if (!$('feuille').hidden) { rafraichissementLectureDiffere = true; return; }
+    if ($('feuille')?.hidden === false) { rafraichissementLectureDiffere = true; return; }
     if (etat.onglet !== 'missions' || !$('liste')) { const entier = rafraichissementLectureComplet; rafraichissementLectureComplet = false; if (entier) afficher(); return; }
     if (rafraichissementLectureTimer !== null) clearTimeout(rafraichissementLectureTimer);
     const executer = () => {
       rafraichissementLectureTimer = null;
       if (etat.onglet !== 'missions' || !$('liste')) { rafraichissementLectureComplet = false; return; }
-      if (!$('feuille').hidden) { rafraichissementLectureDiffere = true; return; }
+      if ($('feuille')?.hidden === false) { rafraichissementLectureDiffere = true; return; }
       if (performance.now() - dernierDefilement < 250) {
         rafraichissementLectureTimer = setTimeout(executer, 250); return;
       }
