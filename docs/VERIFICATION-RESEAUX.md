@@ -2,10 +2,14 @@
 
 Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1371 / 1384 contrôles réussis ; 1 calendriers expirés ; 12 échecs.**
+**1372 / 1386 contrôles réussis ; 1 calendriers expirés ; 13 échecs.**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
+| u-vagabondu | u-vagabondu.zip |  | ÉCHEC | fichier absent |
+| a-citadina (semaine) | a-citadina.zip | 72 | OK | 2026-12-04 08:00:00 retrouvée (576 départs proposés) |
+| a-citadina (samedi) | a-citadina.zip | 72 | OK | 2026-12-05 08:00:00 retrouvée (576 départs proposés) |
+| a-citadina (dimanche) | a-citadina.zip | 72 | OK | 2026-12-06 08:00:00 retrouvée (288 départs proposés) |
 | a-berlina (semaine) | a-berlina.zip | 28 | OK | 2026-12-04 07:15:00 retrouvée (2 départs proposés) |
 | a-berlina (samedi) | a-berlina.zip | 28 | OK | 2026-12-05 07:15:00 retrouvée (2 départs proposés) |
 | a-balanina (semaine) | a-balanina.zip | 107 | OK | 2026-12-04 08:00:00 retrouvée (2 départs proposés) |
@@ -73,9 +77,7 @@ Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | courchevel-cable (semaine) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-04 07:30:00 non retrouvée (0 départs proposés) |
 | courchevel-cable (samedi) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-05 07:30:00 non retrouvée (0 départs proposés) |
 | courchevel-cable (dimanche) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-06 07:30:00 non retrouvée (0 départs proposés) |
-| navettes-tignes (semaine) | navettes-tignes.zip | 296 | OK | 2026-12-04 08:30:00 retrouvée (8 départs proposés) |
-| navettes-tignes (samedi) | navettes-tignes.zip | 296 | OK | 2026-12-05 08:30:00 retrouvée (8 départs proposés) |
-| navettes-tignes (dimanche) | navettes-tignes.zip | 296 | OK | 2026-12-06 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (semaine) | navettes-tignes.zip | 194 | OK | 2026-12-04 08:30:00 retrouvée (8 départs proposés) |
 | tignes_2100_hiver (samedi) | tignes-2100-hiver.zip | 57 | OK | 2026-12-12 06:30:00 retrouvée (20 départs proposés) |
 | tignes_2100_hiver (dimanche) | tignes-2100-hiver.zip | 57 | OK | 2026-12-13 06:30:00 retrouvée (20 départs proposés) |
 | tignes_2100_hiver (semaine) | tignes-2100-hiver.zip | 57 | OK | 2026-12-14 06:30:00 retrouvée (28 départs proposés) |
@@ -308,7 +310,7 @@ Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | simouv_valenciennes (semaine) | simouv-valenciennes.zip | 13416 | OK | 2026-12-04 06:43:00 retrouvée (3 départs proposés) |
 | simouv_valenciennes (samedi) | simouv-valenciennes.zip | 13416 | OK | 2026-12-05 06:10:00 retrouvée (15 départs proposés) |
 | simouv_valenciennes (dimanche) | simouv-valenciennes.zip | 13416 | OK | 2026-12-06 08:00:00 retrouvée (24 départs proposés) |
-| pastel_saint_quentin | pastel-saint-quentin.zip | 3250 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
+| pastel_saint_quentin | pastel-saint-quentin.zip | 3250 | ÉCHEC | aucune course dans l’emprise sur 8 jours ; services actifs : 0/3250 courses ; arrêts dans emprise : 338/338 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20261203 ; emprise réelle : [49.817862, 3.25119, 49.86818, 3.32898] |
 | bibus_brest (semaine) | bibus-brest.zip | 7797 | OK | 2026-12-04 06:36:00 retrouvée (130 départs proposés) |
 | bibus_brest (samedi) | bibus-brest.zip | 7797 | OK | 2026-12-05 07:01:00 retrouvée (84 départs proposés) |
 | bibus_brest (dimanche) | bibus-brest.zip | 7797 | OK | 2026-12-06 08:20:00 retrouvée (60 départs proposés) |
@@ -513,7 +515,7 @@ Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | chamonix (semaine) | chamonix-bus.zip | 1492 | OK | 2026-12-04 17:31:00 retrouvée (28 départs proposés) |
 | chamonix (samedi) | chamonix-bus.zip | 1492 | OK | 2026-12-05 17:31:00 retrouvée (28 départs proposés) |
 | chamonix (dimanche) | chamonix-bus.zip | 1492 | OK | 2026-12-06 06:33:00 retrouvée (56 départs proposés) |
-| proximiti | proximiti-bonneville.zip | 317 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
+| proximiti | proximiti-bonneville.zip | 317 | ÉCHEC | aucune course dans l’emprise sur 8 jours ; services actifs : 0/317 courses ; arrêts dans emprise : 444/444 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20271212 ; emprise réelle : [45.922567, 6.183488, 46.215224, 6.515278] |
 | mobivals (semaine) | mobivals-valserhone.zip | 1200 | OK | 2026-12-04 10:46:00 retrouvée (16 départs proposés) |
 | mobivals (samedi) | mobivals-valserhone.zip | 1200 | OK | 2026-12-05 09:26:00 retrouvée (8 départs proposés) |
 | tra_alti21_dimanches (samedi) | arlysere-alti21-dimanches.zip | 87 | OK | 2027-01-02 08:30:00 retrouvée (2 départs proposés) |
@@ -986,7 +988,7 @@ Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | idfm-idfm-operator-100-route-idfm-c01383 (semaine) | idfm-idfm-operator-100-route-idfm-c01383.zip | 3918 | OK | 2026-12-04 09:01:00 retrouvée (245 départs proposés) |
 | idfm-idfm-operator-100-route-idfm-c01383 (samedi) | idfm-idfm-operator-100-route-idfm-c01383.zip | 3918 | OK | 2026-12-05 18:10:10 retrouvée (183 départs proposés) |
 | idfm-idfm-operator-100-route-idfm-c01383 (dimanche) | idfm-idfm-operator-100-route-idfm-c01383.zip | 3918 | OK | 2026-12-06 14:27:05 retrouvée (144 départs proposés) |
-| idfm-idfm-operator-100-route-idfm-c01385 | idfm-idfm-operator-100-route-idfm-c01385.zip | 1170 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
+| idfm-idfm-operator-100-route-idfm-c01385 | idfm-idfm-operator-100-route-idfm-c01385.zip | 1170 | ÉCHEC | aucune course dans l’emprise sur 8 jours ; services actifs : 1170/1170 courses ; arrêts dans emprise : 6/6 ; courses actives avec deux arrêts : 1170 ; dernière date publiée : 20261226 ; emprise réelle : [48.88451986846613, 2.341883998768131, 48.88580839926459, 2.3431564075688756] |
 | idfm-idfm-operator-100-route-idfm-c01374 (semaine) | idfm-idfm-operator-100-route-idfm-c01374.zip | 2662 | OK | 2026-12-04 13:09:00 retrouvée (427 départs proposés) |
 | idfm-idfm-operator-100-route-idfm-c01374 (samedi) | idfm-idfm-operator-100-route-idfm-c01374.zip | 2662 | OK | 2026-12-05 14:14:50 retrouvée (359 départs proposés) |
 | idfm-idfm-operator-100-route-idfm-c01374 (dimanche) | idfm-idfm-operator-100-route-idfm-c01374.zip | 2662 | OK | 2026-12-06 06:53:25 retrouvée (283 départs proposés) |
@@ -1023,11 +1025,11 @@ Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | idfm-idfm-operator-1047-route-idfm-c02344 (semaine) | idfm-idfm-operator-1047-route-idfm-c02344.zip | 2097 | OK | 2026-12-04 09:30:00 retrouvée (73 départs proposés) |
 | idfm-idfm-operator-1047-route-idfm-c02344 (samedi) | idfm-idfm-operator-1047-route-idfm-c02344.zip | 2097 | OK | 2026-12-05 07:40:00 retrouvée (53 départs proposés) |
 | idfm-idfm-operator-1047-route-idfm-c02344 (dimanche) | idfm-idfm-operator-1047-route-idfm-c02344.zip | 2097 | OK | 2026-12-06 06:06:00 retrouvée (46 départs proposés) |
-| idfm-idfm-operator-1047-route-idfm-c02469 | idfm-idfm-operator-1047-route-idfm-c02469.zip | 17 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
+| idfm-idfm-operator-1047-route-idfm-c02469 | idfm-idfm-operator-1047-route-idfm-c02469.zip | 17 | ÉCHEC | aucune course dans l’emprise sur 8 jours ; services actifs : 0/17 courses ; arrêts dans emprise : 32/32 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20261128 ; emprise réelle : [48.799517049755266, 2.0509073862704676, 48.91551023871715, 2.0951827834510732] |
 | idfm-idfm-operator-1047-route-idfm-c02529 (semaine) | idfm-idfm-operator-1047-route-idfm-c02529.zip | 2646 | OK | 2026-12-04 06:19:00 retrouvée (172 départs proposés) |
 | idfm-idfm-operator-1047-route-idfm-c02529 (samedi) | idfm-idfm-operator-1047-route-idfm-c02529.zip | 2646 | OK | 2026-12-05 16:33:30 retrouvée (69 départs proposés) |
 | idfm-idfm-operator-1047-route-idfm-c02529 (dimanche) | idfm-idfm-operator-1047-route-idfm-c02529.zip | 2646 | OK | 2026-12-06 06:02:00 retrouvée (61 départs proposés) |
-| idfm-idfm-operator-100-route-idfm-c02534 | idfm-idfm-operator-100-route-idfm-c02534.zip | 221 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
+| idfm-idfm-operator-100-route-idfm-c02534 | idfm-idfm-operator-100-route-idfm-c02534.zip | 221 | ÉCHEC | aucune course dans l’emprise sur 8 jours ; services actifs : 0/221 courses ; arrêts dans emprise : 15/15 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20261213 ; emprise réelle : [48.8944797112822, 2.2835321622100335, 48.931284360550684, 2.313811250330742] |
 | idfm-idfm-operator-1055-route-idfm-c02896 (semaine) | idfm-idfm-operator-1055-route-idfm-c02896.zip | 28 | OK | 2026-12-04 11:35:00 retrouvée (140 départs proposés) |
 | idfm-idfm-operator-1055-route-idfm-c02896 (samedi) | idfm-idfm-operator-1055-route-idfm-c02896.zip | 28 | OK | 2026-12-05 11:35:00 retrouvée (140 départs proposés) |
 | idfm-idfm-operator-1055-route-idfm-c02896 (dimanche) | idfm-idfm-operator-1055-route-idfm-c02896.zip | 28 | OK | 2026-12-06 11:35:00 retrouvée (140 départs proposés) |
@@ -1035,7 +1037,7 @@ Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | idfm-idfm-1046 (dimanche) | idfm-idfm-1046.zip | 1543 | OK | 2026-12-06 16:50:00 retrouvée (17 départs proposés) |
 | idfm-idfm-71 (samedi) | idfm-idfm-71.zip | 5181 | OK | 2026-12-05 14:40:00 retrouvée (151 départs proposés) |
 | idfm-idfm-71 (dimanche) | idfm-idfm-71.zip | 5181 | OK | 2026-12-06 18:55:00 retrouvée (41 départs proposés) |
-| mistral-telepherique-faron | mistral-telepherique-faron.zip | 344 | ÉCHEC | aucune course dans l’emprise sur 60 jours ni aux dates exceptionnelles futures |
+| mistral-telepherique-faron | mistral-telepherique-faron.zip | 344 | ÉCHEC | aucune course dans l’emprise sur 60 jours ni aux dates exceptionnelles futures ; services actifs : 0/344 courses ; arrêts dans emprise : 2/2 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20270831 ; emprise réelle : [43.137293, 5.930214, 43.149344, 5.93441] |
 | atoumod-altobus-alencon (semaine) | atoumod-altobus-alencon.zip | 3456 | OK | 2026-12-04 13:43:00 retrouvée (24 départs proposés) |
 | atoumod-altobus-alencon (samedi) | atoumod-altobus-alencon.zip | 3456 | OK | 2026-12-05 07:20:00 retrouvée (28 départs proposés) |
 | atoumod-altobus-alencon (dimanche) | atoumod-altobus-alencon.zip | 3456 | OK | 2026-12-06 18:45:00 retrouvée (6 départs proposés) |
@@ -1046,7 +1048,7 @@ Généré le 2026-12-03 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | atoumod-astrobus-lisieux (semaine) | atoumod-astrobus-lisieux.zip | 749 | OK | 2026-12-04 17:20:00 retrouvée (3 départs proposés) |
 | atoumod-astrobus-lisieux (samedi) | atoumod-astrobus-lisieux.zip | 749 | OK | 2026-12-05 08:51:00 retrouvée (4 départs proposés) |
 | atoumod-astrobus-lisieux (dimanche) | atoumod-astrobus-lisieux.zip | 749 | OK | 2026-12-06 08:55:00 retrouvée (12 départs proposés) |
-| atoumod-bagnoles | atoumod-bagnoles.zip | 48 | ÉCHEC | aucune course dans l’emprise sur 8 jours |
+| atoumod-bagnoles | atoumod-bagnoles.zip | 48 | ÉCHEC | aucune course dans l’emprise sur 8 jours ; services actifs : 0/48 courses ; arrêts dans emprise : 35/35 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20261128 ; emprise réelle : [48.544596, -0.428659, 48.560294, -0.40251] |
 | atoumod-ibus-bernay (semaine) | atoumod-ibus-bernay.zip | 14 | OK | 2026-12-04 07:57:00 retrouvée (14 départs proposés) |
 | atoumod-ibus-bernay (samedi) | atoumod-ibus-bernay.zip | 14 | OK | 2026-12-05 07:57:00 retrouvée (14 départs proposés) |
 | atoumod-bybus-bayeux (semaine) | atoumod-bybus-bayeux.zip | 35 | OK | 2026-12-04 07:53:00 retrouvée (12 départs proposés) |
