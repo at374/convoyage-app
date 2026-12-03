@@ -1353,7 +1353,7 @@ test('mission reading: defer background list refresh until the sheet closes',()=
  const start=src.indexOf('  let rafraichissementLectureTimer =');
  const end=src.indexOf('  function afficher()',start);
  assert.ok(start>=0&&end>start);
- const feuille={hidden:false}, liste={}, etat={onglet:'missions',alertes:[],missions:[]};
+ const feuille={hidden:false}, liste={querySelector:()=>null}, etat={onglet:'missions',alertes:[],missions:[]};
  let observer, renders=0, counters=0, restores=0;
  class Observer{constructor(cb){observer=cb;}observe(){}}
  const run=new Function('$','etat','MutationObserver','performance','dernierDefilement','ancreLectureMissions','restaurerLectureMissions','majPastille','seulesNouvelles','document','listeMissions','afficher','estDisponible','FI','deliveryCarSource',src.slice(start,end)+';return rafraichirLectureMissions;');
