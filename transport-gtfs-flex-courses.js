@@ -26,10 +26,36 @@ function bookingRuleInfo(rule,id){
   bookingUrl:rule.booking_url||null,phoneNumber:rule.phone_number||null,infoUrl:rule.info_url||null,
   message:rule.message||null};
 }
+// Zone matching is informational only: never synthesize a stop or a booking.
+function zoneContains(geometry,point){
+ if(!geometry||!point||!Number.isFinite(point.lat)||!Number.isFinite(point.lon))return false;
+ const polygons=geometry.type==='Polygon'?[geometry.coordinates]:geometry.type==='MultiPolygon'?geometry.coordinates:[];
+ function ringContains(ring){
+  if(!Array.isArray(ring)||ring.length<4||!ring.every(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])))return false;
+  let inside=false;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+   const [x,y]=ring[i],[u,v]=ring[j];
+   if((y>point.lat)!==(v>point.lat)&&point.lon<(u-x)*(point.lat-y)/(v-y)+x)inside=!inside;
+  }
+  return inside;
+ }
+ return Array.isArray(polygons)&&polygons.some(p=>Array.isArray(p)&&p.length&&ringContains(p[0])&&!p.slice(1).some(ringContains));
+}
+function readZones(files){
+ const zones=new Map();
+ try{
+  const collection=JSON.parse(files['locations.geojson']||'{}');
+  if(collection.type==='FeatureCollection')for(const f of collection.features||[]){
+   if(f.type==='Feature'&&f.id!=null&&['Polygon','MultiPolygon'].includes(f.geometry?.type))zones.set(String(f.id),f.geometry);
+  }
+ }catch(_){}
+ return zones;
+}
 function extract(files,index,date,{limit=2000}={}){
  if(!files||!index||!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||!Number.isSafeInteger(limit)||limit<1||limit>20000)throw Error('Invalid GTFS-Flex input');
  const agencies=[...G.csvRows(files['agency.txt']||'')];
  const active=G.activeServices(files,date),rules=new Map([...G.csvRows(files['booking_rules.txt']||'')].filter(r=>r.booking_rule_id).map(r=>[r.booking_rule_id,r]));
+ const zones=readZones(files);
  const groups=new Map();
  for(const r of G.csvRows(files['location_group_stops.txt']||'')){if(!index.stopById.has(r.stop_id))continue;if(!groups.has(r.location_group_id))groups.set(r.location_group_id,[]);groups.get(r.location_group_id).push(r.stop_id);}
  const trips=new Map();
@@ -40,9 +66,10 @@ function extract(files,index,date,{limit=2000}={}){
   if(r.pickup_booking_rule_id&&!rules.has(r.pickup_booking_rule_id)||r.drop_off_booking_rule_id&&!rules.has(r.drop_off_booking_rule_id))continue;
   if(!['','0','1','2','3'].includes(r.pickup_type||'')||!['','0','1','2','3'].includes(r.drop_off_type||''))continue;
   const stopIds=r.location_group_id?groups.get(r.location_group_id)||[]:r.stop_id&&index.stopById.has(r.stop_id)?[r.stop_id]:[];
-  if(!stopIds.length)continue;
+  const zoneId=r.location_id&&zones.has(r.location_id)?r.location_id:null;
+  if(!stopIds.length&&!zoneId)continue;
   if(!trips.has(r.trip_id))trips.set(r.trip_id,[]);
-  trips.get(r.trip_id).push({sequence,start,end,stopIds,pickup:r.pickup_type!=='1',dropoff:r.drop_off_type!=='1',pickupRule:r.pickup_booking_rule_id||null,dropoffRule:r.drop_off_booking_rule_id||null});
+  trips.get(r.trip_id).push({sequence,start,end,stopIds,zoneId,pickup:r.pickup_type!=='1',dropoff:r.drop_off_type!=='1',pickupRule:r.pickup_booking_rule_id||null,dropoffRule:r.drop_off_booking_rule_id||null});
  }
  const found=[];
  outer:for(const [tripId,stops] of trips){
@@ -59,6 +86,7 @@ function extract(files,index,date,{limit=2000}={}){
    const info=id=>{const s=index.stopById.get(id)||{};const lat=s.stop_lat===''?NaN:Number(s.stop_lat),lon=s.stop_lon===''?NaN:Number(s.stop_lon);return {id,name:s.stop_name||'',point:Number.isFinite(lat)&&Number.isFinite(lon)?{lat,lon}:null};};
    found.push({kind:'gtfs-flex-candidate',tripId,routeId:trip.route_id,date,line:route.route_short_name||route.route_long_name||'',
     timeZone:agency?.agency_timezone||null,fromStopIds:a.stopIds.slice(),toStopIds:b.stopIds.slice(),fromStops:a.stopIds.map(info),toStops:b.stopIds.map(info),
+    fromZoneId:a.zoneId,toZoneId:b.zoneId,
     pickupWindow:{startSeconds:a.start,endSeconds:a.end},dropoffWindow:{startSeconds:b.start,endSeconds:b.end},
     pickupBookingRuleId:a.pickupRule,dropoffBookingRuleId:b.dropoffRule,
     pickupRule:bookingRuleInfo(pickupRule,a.pickupRule),dropoffRule:bookingRuleInfo(dropoffRule,b.dropoffRule),
@@ -71,7 +99,7 @@ function extract(files,index,date,{limit=2000}={}){
 }
 function attachBooking(candidate,booking){
  if(!candidate||candidate.kind!=='gtfs-flex-candidate')throw Error('GTFS-Flex candidate required');
- const matches=booking&&booking.tripId===candidate.tripId&&booking.date===candidate.date&&candidate.fromStopIds.includes(booking.fromStopId)&&candidate.toStopIds.includes(booking.toStopId);
+ const matches=!candidate.fromZoneId&&!candidate.toZoneId&&booking&&booking.tripId===candidate.tripId&&booking.date===candidate.date&&candidate.fromStopIds.includes(booking.fromStopId)&&candidate.toStopIds.includes(booking.toStopId);
  const pickup=typeof booking?.requestedPickup==='string'?Date.parse(booking.requestedPickup):NaN;
  const pickupLocal=serviceSeconds(booking?.requestedPickup,candidate.date,candidate.timeZone);
  const within=pickupLocal!==null&&pickupLocal>=candidate.pickupWindow.startSeconds&&pickupLocal<=candidate.pickupWindow.endSeconds;
@@ -107,8 +135,10 @@ function nearby(feed,date,from,to,radius){
    Math.cos(point.lat*rad)*Math.cos(stop.point.lat*rad)*Math.sin((point.lon-stop.point.lon)*rad/2)**2;
   return 12742000*Math.asin(Math.min(1,Math.sqrt(a)))<=radius;
  };
+ const zones=readZones(feed.files);
  return extract(feed.files,feed.index,date,{limit:2000}).filter(course=>
-  course.fromStops.some(stop=>within(from,stop))&&course.toStops.some(stop=>within(to,stop)));
+  (course.fromZoneId?zoneContains(zones.get(course.fromZoneId),from):course.fromStops.some(stop=>within(from,stop)))&&
+  (course.toZoneId?zoneContains(zones.get(course.toZoneId),to):course.toStops.some(stop=>within(to,stop))));
 }
-const api={extract,nearby,attachBooking,toHubRow};if(typeof module==='object'&&module.exports)module.exports=api;root.CPGTFSFlexCourses=api;
+const api={extract,nearby,attachBooking,toHubRow,zoneContains};if(typeof module==='object'&&module.exports)module.exports=api;root.CPGTFSFlexCourses=api;
 })(typeof window!=='undefined'?window:globalThis);
