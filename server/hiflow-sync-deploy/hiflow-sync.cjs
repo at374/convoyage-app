@@ -334,7 +334,12 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     }).map(q => String(q.id_journey)))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
     const offsetDevis = devisIncomplets.length ? Math.floor(Date.now()/600000)*3 % devisIncomplets.length : 0;
     const prioritaires = devisIncomplets.slice(offsetDevis).concat(devisIncomplets.slice(0,offsetDevis)).slice(0,3);
-    const ids = [...new Set([...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,5);
+    // Diagnostic ciblé uniquement si la mission est déjà visible pour ce compte.
+    const diagnosticId = String(process.env.HIFLOW_W_DIAGNOSTIC_JOURNEY || '1302204');
+    const diagnosticVisible = actifs.some(q => String(q.id_journey) === diagnosticId) || Object.values(missionsBucket).some(m => String(m.external_id) === diagnosticId);
+    const diagnostic = /^\d{6,9}$/.test(diagnosticId) && diagnosticVisible ? [diagnosticId] : [];
+    const ids = [...new Set([...diagnostic,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,5);
+    if (diagnosticVisible) console.log('[hiflow-sync] option W diagnostic : mission ciblée présente');
     const limite = Date.now() + 30000;
     let confirms = 0, redirections = 0, nonConfirmes = 0, tentatives = 0;
     for (const id of ids) {
@@ -345,12 +350,17 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         await page.goto(BASE_URL + '/transfer/' + id + '/quotation', {waitUntil:'domcontentloaded', timeout:Math.min(6000,restant)});
         const destination = new URL(page.url());
         if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') { redirections++; continue; }
-        const option = page.getByText(/^Option w-garage$/i, {exact:true}).first();
-        await option.waitFor({state:'visible', timeout:Math.max(1,Math.min(3500,limite-Date.now()))});
+        // Match the exact service words even when an icon or nested span shares the label.
+        const option = page.getByText(/\bOption\s+w\s*[-‐‑–]\s*garage\b/i).filter({visible:true}).first();
+        await option.waitFor({state:'visible', timeout:Math.max(1,Math.min(id===diagnosticId?8000:3500,limite-Date.now()))});
+        if (id===diagnosticId) console.log('[hiflow-sync] option W diagnostic : service visible confirmé');
         for (const q of actifs.filter(q => String(q.id_journey) === id)) q.competences = ['Plaque W'];
         if (missionsBucket[id]) { const m = missionsBucket[id]; m.vehicle = {...(m.vehicle || {}), competences:[...new Set([...(m.vehicle?.competences || []).filter(x=>x !== 'Plaque W non obligatoire'),'Plaque W'])]}; }
         confirms++;
-      } catch (_) { nonConfirmes++; /* Absence de preuve : aucune compétence ajoutée. */ }
+      } catch (_) {
+        nonConfirmes++;
+        if (id===diagnosticId) console.log('[hiflow-sync] option W diagnostic : service non confirmé');
+      }
     }
     console.log('[hiflow-sync] option W fiches ciblées : '+confirms+' confirmées / '+ids.length+' ciblées · '+tentatives+' tentatives · '+redirections+' redirections · '+nonConfirmes+' sans confirmation');
 
