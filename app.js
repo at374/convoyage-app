@@ -113,7 +113,7 @@
     if (!/Android/i.test(ua) || !/^(DriiveMe|PopValet|Otoqi)$/.test(plat)) return null;
     return 'intent://ouvrir/' + plat.toLowerCase() + '#Intent;scheme=convoyagetel;package=fr.convoyagepro.tel;S.browser_fallback_url=' + encodeURIComponent(site) + ';end';
   }
-  const VERSION_APP = 'V420 (2.0.133)';
+  const VERSION_APP = 'V421 (2.0.134)';
 
   // V278 : style commun des étapes de trajet (bande colorée selon la ligne, gris pour marche/attente) — mise en forme seule, texte inchangé.
   window.CPEtapeStyle = (el, nom) => { try { const n = String(nom || 'Transport'); const marche = /marche|attente|correspondance/i.test(n); let h = 7; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 997; el.classList.add('etapeC'); if (marche) el.classList.add('marche'); else el.style.setProperty('--lh', String((h * 137) % 360)); } catch (_) {} };
@@ -432,7 +432,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       if (!api.connecte) return verrouillerEcran();
       if (!silencieux) toast('Hors connexion : dernières données affichées');
     }
-    rafraichirLectureMissions(true); ouvrirMissionDemandee();
+    rafraichirLectureMissions(true, !silencieux); ouvrirMissionDemandee();
   }
   // Notification tant que l'application est ouverte ou en arrière-plan récent. Les notifications
   // application fermée demandent l'envoi « push » (étape suivante, côté serveur).
@@ -593,27 +593,33 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
   // One path for every background list refresh, including asynchronous geography.
   let rafraichissementLectureTimer = null, rafraichissementLectureComplet = false;
-  let rafraichissementLectureDiffere = false;
+  let rafraichissementLectureDiffere = false, rafraichissementLectureManuel = false;
+  const DELAI_LECTURE_APRES_DEFILEMENT = 10000;
   const reprendreLectureApresFermeture = () => {
     if (!rafraichissementLectureDiffere || $('feuille')?.hidden === false) return;
     rafraichissementLectureDiffere = false;
     rafraichirLectureMissions(rafraichissementLectureComplet);
   };
   if (typeof MutationObserver === 'function' && $('feuille')) new MutationObserver(reprendreLectureApresFermeture).observe($('feuille'), {attributes:true,attributeFilter:['hidden']});
-  function rafraichirLectureMissions(complet = false) {
+  function rafraichirLectureMissions(complet = false, manuel = false) {
     rafraichissementLectureComplet ||= complet;
+    rafraichissementLectureManuel ||= manuel;
     if ($('feuille')?.hidden === false) { rafraichissementLectureDiffere = true; return; }
-    if (etat.onglet !== 'missions' || !$('liste')) { const entier = rafraichissementLectureComplet; rafraichissementLectureComplet = false; if (entier) afficher(); return; }
+    if (etat.onglet !== 'missions' || !$('liste')) { const entier = rafraichissementLectureComplet; rafraichissementLectureComplet = false; rafraichissementLectureManuel = false; if (entier) afficher(); return; }
     if (rafraichissementLectureTimer !== null) clearTimeout(rafraichissementLectureTimer);
     const executer = () => {
       rafraichissementLectureTimer = null;
-      if (etat.onglet !== 'missions' || !$('liste')) { rafraichissementLectureComplet = false; return; }
+      if (etat.onglet !== 'missions' || !$('liste')) { rafraichissementLectureComplet = false; rafraichissementLectureManuel = false; return; }
       if ($('feuille')?.hidden === false) { rafraichissementLectureDiffere = true; return; }
-      if (performance.now() - dernierDefilement < 250) {
-        rafraichissementLectureTimer = setTimeout(executer, 250); return;
+      const delai = rafraichissementLectureManuel || !$('liste').querySelector('.mission')
+        ? 250 : DELAI_LECTURE_APRES_DEFILEMENT;
+      const attente = delai - (performance.now() - dernierDefilement);
+      if (attente > 0) {
+        rafraichissementLectureTimer = setTimeout(executer, attente); return;
       }
       const ancres = ancreLectureMissions(), entier = rafraichissementLectureComplet;
       rafraichissementLectureComplet = false;
+      rafraichissementLectureManuel = false;
       if (entier) {
         // Refresh counters without replacing the entire mission screen or its filters.
         majPastille();
