@@ -2823,7 +2823,10 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
       (direction==='before'?time<boundary:time>boundary)&&
       !(j.reasons||[]).some(r=>/départ avant|hors plage de jour|marche trop longue|horaires incohérents|annulée/.test(r))&&
       !(j.legs||[]).some(l=>l.kind==='walk'&&Number(l.distanceMeters)>task.walkMaxMeters);
-    }).sort((a,b)=>(direction==='before'?-1:1)*(extraTime(a,task,direction)-extraTime(b,task,direction)));
+    }).sort((a,b)=>{
+     const missing=missingWalkLabels(a,task).length-missingWalkLabels(b,task).length;
+     return missing||(direction==='before'?-1:1)*(extraTime(a,task,direction)-extraTime(b,task,direction));
+    });
     const seen=new Set();result=result.filter(j=>{const key=boardingKey(j)||signature(j);if(!key||seen.has(key))return false;seen.add(key);return true;}).slice(0,1);
     // Retry an adjacent two-hour window if the request produced no additional route.
     // Once a route is found, the next click starts at the new displayed edge.
