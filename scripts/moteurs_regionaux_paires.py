@@ -25,7 +25,7 @@ for id_,file,b in nets:
     inb=lambda q:b[0]<=q[0]<=b[2] and b[1]<=q[1]<=b[3]
     founds={}
     # Les services de montagne peuvent commencer plusieurs semaines après le contrôle.
-    seasonal = id_.startswith(('savoie_s','skibus-','navettes-tignes','navettes-val-disere','navettes-bourg-saint-maurice','alpe-huez-','valmobus-','colette-','meribus-','transaltitude-'))
+    seasonal = id_.startswith(('savoie_s','skibus-','navettes-tignes','navettes-val-disere','navettes-bourg-saint-maurice','alpe-huez-','valmobus-','colette-','meribus-','transaltitude-','tignes_','funiculaire-des-arcs','tra_alti21','plagne_','sainte_foy_','seez_','bourg_','arc_','peisey_','courchevel-cable','mistral-telepherique-'))
     horizon = 60 if seasonal else 8
     dates={start+datetime.timedelta(dd) for dd in range(horizon)}
     # Pour les services saisonniers ponctuels, tester aussi les dates explicitement
