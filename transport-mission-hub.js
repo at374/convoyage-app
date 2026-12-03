@@ -2774,13 +2774,25 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const s=state[label];if(disposed||!s||s.extraSearching||!Number.isFinite(boundary))return;
   const task=s.task,early=ms(task.earliestDeparture),late=ms(task.latestArrival);
   const byArrival=extraUsesArrival(task,direction);
-  const pivot=boundary+(direction==='before'?-60000:60000);
-  if(direction==='before'&&Number.isFinite(early)&&pivot<=early)return;
+  const frontier=(s.extraFrontier||={});
+  const previous=frontier[direction];
+  if(Number.isFinite(previous))boundary=direction==='before'?Math.min(boundary,previous):Math.max(boundary,previous);
+  const step=120*60000,margin=marginFor(task)*60000;
   const respectPickupLimit=byArrival&&task.pickupWindowImpossible!==undefined;
-  if(respectPickupLimit&&(task.pickupWindowImpossible||boundary>=late-marginFor(task)*60000))return;
+  const day=parisDayParts(new Date(boundary).toISOString());
+  if(!day)return;
+  // Do not advance to another service day when the current day is exhausted.
+  const dayStart=boundary-day.minute*60000-(boundary%60000);
+  const dayEnd=dayStart+24*3600000-60000;
+  const floor=Math.max(dayStart,Number.isFinite(early)?early:dayStart);
+  const ceiling=Math.min(dayEnd,respectPickupLimit?late-margin:dayEnd);
+  if(direction==='before'&&boundary<=floor||direction==='after'&&(boundary>=ceiling||respectPickupLimit&&task.pickupWindowImpossible))return;
+  const edge=direction==='before'?Math.max(floor,boundary-step):Math.min(ceiling,boundary+step);
   const variant={...task,windowKind:undefined,windowStartMs:undefined,windowEndMs:undefined,
-   ...(byArrival?{latestArrival:new Date(respectPickupLimit?Math.min(late,boundary+7200000+marginFor(task)*60000):Math.max(late,boundary)+7200000+marginFor(task)*60000).toISOString()}:direction==='before'?{latestArrival:new Date(pivot).toISOString()}:{earliestDeparture:new Date(Math.max(pivot,Number.isFinite(early)?early:pivot)).toISOString(),latestArrival:undefined})};
+   ...(byArrival?{latestArrival:new Date(edge+margin).toISOString()}:direction==='before'?{latestArrival:new Date(Math.max(floor,boundary-60000)+margin).toISOString()}:{earliestDeparture:new Date(boundary+60000).toISOString(),latestArrival:undefined})};
   if(!queryWindow(variant))return;
+  // Advance only after a provider has successfully returned, including an empty result.
+  let answered=false;
   s.extraSearching=true;s.pending++;s.total=(s.total||0)+1;
   const deadline=Date.now()+25000;(s.deadlines||=[]).push(deadline);
   emitNow(label);
@@ -2791,9 +2803,10 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
      if(!p.enabled(variant))return;
      const rows=await until(Promise.resolve().then(()=>p.run(variant,request.signal)),deadline,[]);
      if(disposed||!Array.isArray(rows))return;
+     answered=true;
      const candidates=rows.filter(j=>{
       const time=byArrival?ms(j.legs?.at(-1)?.arrival):ms(j.legs?.[0]?.departure);
-      return Number.isFinite(time)&&(direction==='before'?time<boundary:time>boundary);
+      return Number.isFinite(time)&&(direction==='before'?time<boundary&&time>=edge:time>boundary&&time<=edge);
      });
      await add(label,p.name,candidates,Date.now()+enrichmentMs);
      if(disposed)return;
@@ -2804,7 +2817,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    }));
   }finally{
    request.abort();requests.delete(request);
-   if(!disposed){s.extraSearching=false;s.pending--;s.deadlines=s.deadlines.filter(t=>t!==deadline);emitNow(label);}
+   if(!disposed){if(answered)frontier[direction]=edge;s.extraSearching=false;s.pending--;s.deadlines=s.deadlines.filter(t=>t!==deadline);emitNow(label);}
   }
  }
  async function recalculateExtra(label,journey){
