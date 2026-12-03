@@ -1417,3 +1417,12 @@ test('TCL C1 real archived timetable: both directions match independent GTFS sto
  const chosen=[...pairs].sort((a,b)=>b[1].size-a[1].size).slice(0,12);
  for(const [k,expected] of chosen){const [route,from,to]=JSON.parse(k);const rides=index.directTrips(feed.files,feed.index,day,from,to).filter(x=>String(x.routeId)===route);const actual=new Set(rides.map(x=>x.tripId));for(const id of expected)assert.ok(actual.has(id),'Missing C1 trip '+id+' for '+k);}
 });
+
+test('SNCF searches wider stations when only indirect journeys are found',async()=>{
+ const radii=[];
+ const app={CPNationalGTFSJourneys:{loadAndSearch:async p=>{radii.push(p.radiusMeters);return {journeys:p.radiusMeters===3000?[{legs:[{},{}]}]:[]};}}};
+ const resource={url:'https://example.org/region.zip',bounds:[44,3.6,46.7,7.4]};
+ const provider=H.makeProviders(app,{nationalGTFSResources:{sncf:resource}}).national_sncf;
+ try{await provider.run({from:{lat:45.9,lon:6.12},to:{lat:45.76,lon:4.85},latestArrival:at(12,0)});}catch(e){if(radii.length!==2)throw e;}
+ assert.deepEqual(radii,[3000,5000]);
+});
