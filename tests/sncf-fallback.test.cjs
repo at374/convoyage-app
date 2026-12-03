@@ -36,7 +36,26 @@ assert.equal(new Set(expanded.map(j=>j.legs[0].tripId)).size,40);
 assert.equal(expanded[39].legs[0].tripId,'dense-39');
 assert.throws(()=>api.search([dense],{...request,limit:41}),/Limite SNCF invalide/);
 
+const windowTrips=[37201,37200,30599,30600].map((departure,i)=>['window-'+i,'TER','',[[1,departure,departure,0,0],[2,departure+900,departure+900,0,0]]]);
+assert.deepEqual(api.search([fixture('2026-10-30',[a,...windowTrips])],request).itineraries.map(x=>x.legs[1].tripId),['window-3','window-1']);
+
 (async()=>{
+ const concurrentDate='2026-10-30';
+ const concurrentManifest={schemaVersion:1,sourceSha256:sha,dates:{[concurrentDate]:{file:'sncf-'+concurrentDate+'.json',sha256:sha,bytes:1024}}};
+ const concurrentUrls=[];
+ const fetchConcurrent=async url=>{
+  concurrentUrls.push(url);
+  return {ok:true,json:async()=>url.endsWith('manifest.json')?concurrentManifest:fixture(concurrentDate,[a,b])};
+ };
+ const cancelled=new AbortController();
+ const first=api.plan({...request,fetcher:fetchConcurrent,signal:cancelled.signal});
+ const second=api.plan({...request,fetcher:fetchConcurrent});
+ cancelled.abort();
+ await assert.rejects(first,{name:'AbortError'});
+ assert.equal((await second).itineraries.length,1);
+ assert.equal(concurrentUrls.filter(url=>url.endsWith('manifest.json')).length,1);
+ await Promise.all([api.plan({...request,fetcher:fetchConcurrent}),api.plan({...request,fetcher:fetchConcurrent})]);
+ assert.equal(concurrentUrls.filter(url=>url.endsWith('manifest.json')).length,2,'reuse an active manifest request, then refresh it on a later search');
  const root=process.env.SNCF_DATA_DIR||path.join(__dirname,'..','data','sncf');
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json')));
  let checked=0;
