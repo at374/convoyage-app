@@ -44,6 +44,29 @@ assert.throws(()=>api.search([dense],{...request,limit:41}),/Limite SNCF invalid
   const bytes=fs.readFileSync(path.join(root,entry.file));assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),entry.sha256);
   const loaded=api.validateDay(JSON.parse(bytes),date,manifest.sourceSha256);assert.equal(loaded.trips.length,entry.trips);checked++;
  }
+
+ // Exercise a fresh module so the production-data checks cannot mask eviction.
+ const isolated={module:{exports:{}},exports:{},Intl,Date,Map,Set,Promise,AbortController,DOMException,setTimeout,clearTimeout};
+ vm.createContext(isolated);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'..','sncf-fallback.js'),'utf8'),isolated);
+ const fresh=isolated.module.exports;
+ const syntheticDates=Array.from({length:6},(_,i)=>'2026-10-'+String(10+i*2));
+ const counts=new Map();
+ const syntheticManifest={schemaVersion:1,sourceSha256:sha,sourceVersion:'cache-test',dates:Object.fromEntries(syntheticDates.map(date=>[date,{file:'sncf-'+date+'.json',sha256:sha,bytes:1024}]))};
+ const syntheticFetch=async url=>{
+  if(url.endsWith('manifest.json'))return {ok:true,json:async()=>syntheticManifest};
+  const date=url.match(/sncf-(20\d{2}-\d{2}-\d{2})\.json/)[1];
+  counts.set(date,(counts.get(date)||0)+1);
+  return {ok:true,json:async()=>fixture(date,[direct])};
+ };
+ const lookup=date=>fresh.plan({...request,when:date+'T07:50:00+02:00',fetcher:syntheticFetch});
+ for(const date of syntheticDates.slice(0,4))await lookup(date);
+ await lookup(syntheticDates[0]); // refresh least-recently-used entry
+ await lookup(syntheticDates[4]); // evicts date 1, not date 0
+ await lookup(syntheticDates[0]);
+ assert.equal(counts.get(syntheticDates[0]),1,'recently used day must remain cached');
+ await lookup(syntheticDates[1]);
+ assert.equal(counts.get(syntheticDates[1]),2,'least recently used day must reload');
  const urls=[];
  const fetcher=async url=>{urls.push(url);assert.match(url,/^data\/sncf\/(manifest|sncf-20\d{2}-\d{2}-\d{2})\.json(?:\?v=[a-f0-9]{16})?$/);const filename=url.split('/').at(-1).split('?')[0];return {ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(root,filename)))};};
  const dates=Object.keys(manifest.dates).sort();const target=manifest.dates['2026-10-30']?'2026-10-30':dates[1]||dates[0];
