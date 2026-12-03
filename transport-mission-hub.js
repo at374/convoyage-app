@@ -2815,8 +2815,13 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    if(!disposed){
     const received=j=>returned.has(j)||[...returned].some(ref=>typeof ref==='string'&&s.bySignature.get(ref)===j);
     const relevant=j=>{const time=extraTime(j,task,direction);return received(j)&&!excluded.has(boardingKey(j)||signature(j))&&Number.isFinite(time)&&(direction==='before'?time<boundary:time>boundary);};
-    const extra=s.items.filter(j=>relevant(j)&&!j.computing&&missingWalkLabels(j,s.task).length).sort((a,b)=>Math.abs(extraTime(a,task,direction)-boundary)-Math.abs(extraTime(b,task,direction)-boundary))[0];
-    if(extra){const at=s.items.indexOf(extra);await recalculateExtra(label,extra);if(s.items[at])returned.add(s.items[at]);}
+    const incomplete=s.items.filter(j=>relevant(j)&&!j.computing&&missingWalkLabels(j,s.task).length)
+     .sort((a,b)=>Math.abs(extraTime(a,task,direction)-boundary)-Math.abs(extraTime(b,task,direction)-boundary)).slice(0,3);
+    await Promise.all(incomplete.map(async extra=>{
+     const at=s.items.indexOf(extra);
+     await recalculateExtra(label,extra);
+     if(s.items[at])returned.add(s.items[at]);
+    }));
     result=s.items.filter(j=>{
      const time=extraTime(j,task,direction),key=boardingKey(j)||signature(j);
      return received(j)&&!excluded.has(key)&&!j.computing&&Number.isFinite(time)&&ms(j.arrival)<=hardLimit&&
