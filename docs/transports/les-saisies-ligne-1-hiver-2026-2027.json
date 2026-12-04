@@ -1450,5 +1450,12 @@
       }
     ],
     "result": "La ligne 1 de 19 h 20 part une minute avant l’arrivée de la dernière ligne 2. Du 20 au 26 mars, la grille ne propose plus de correspondance vers Le Signal pour cette arrivée."
+  },
+  "prototypeValidation": {
+    "checks": 1632,
+    "indexedTrips": 67,
+    "indexedStops": 17,
+    "scope": "Test local par identifiants d’arrêt avec calendrier quotidien provisoire, sans GPS ni marche.",
+    "result": "La grille est reproduite dans les deux sens. Les huit courses du soir sont exclues après le 19 mars et toutes les courses sont exclues hors de la période de la brochure."
   }
 }
