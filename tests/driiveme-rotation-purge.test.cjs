@@ -126,8 +126,8 @@ test('department city lookup retries known alternatives and rejects wrong depart
     return {statut:200,texte:JSON.stringify({suggestions:name==='Massy'?[{id:42,name:'Massy',subName:'91300'}]:name==='Koungou'?[{id:43,name:'Koungou',subName:'97600'}]:[{id:99,name:'Paris',subName:'75001'}]})};
   });
   const cache={};
-  assert.deepEqual(await lookup(null,'91',cache),{id:42,nom:'Massy'});
-  assert.deepEqual(await lookup(null,'976',cache),{id:43,nom:'Koungou'});
+  assert.deepEqual(await lookup(null,'91',cache),{id:42,nom:'Massy',couvertureConfirmee:false});
+  assert.deepEqual(await lookup(null,'976',cache),{id:43,nom:'Koungou',couvertureConfirmee:false});
   const n=calls.length;
   assert.equal((await lookup(null,'91',cache)).id,42);
   assert.equal(calls.length,n);
@@ -141,4 +141,18 @@ test('city lookup does not retry after authentication or rate limit failure',asy
     await assert.rejects(lookup(null,'91',{}),e=>statut===401?e.connexion===true:e.bloque===true);
     assert.equal(calls,1);
   }
+});
+
+test('fallback city missions are retained without authorizing department purge',async()=>{
+  const a=source.indexOf('async function traiterLot('),b=source.indexOf('// ---------- Pause progressive',a);
+  assert.ok(a>=0&&b>a);
+  const lot=new Function('dmVille','dmPages','sleepAvecGigue','PAUSE_VILLE_MS',source.slice(a,b)+';return traiterLot;')(
+    async(_page,dep)=>({id:42,nom:'Test',couvertureConfirmee:dep==='74'}),
+    async()=>({complet:true,missions:[{external_id:'mission-1'}]}),async()=>{},0);
+  const result=await lot(null,[{cote:'depart',dep:'91'},{cote:'arrivee',dep:'74'}],{});
+  assert.equal(result.statut,'partiel');
+  assert.equal(result.depsOk,1);
+  assert.deepEqual(result.passesReussies.map(p=>[p.cote,p.dep]),[['arrivee','74']]);
+  assert.ok(result.missionsBucket['mission-1']);
+  assert.match(result.detail,/purge exclue/);
 });
