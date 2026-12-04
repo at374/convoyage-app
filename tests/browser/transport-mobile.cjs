@@ -389,7 +389,7 @@ async function run(){
   assert.ok(Math.abs(collapsePosition.after-collapsePosition.before)<=2,'Collapsing keeps the summary in place: '+JSON.stringify(collapsePosition));
   // Exercise the actual extra-search buttons with deterministic new journey cards.
   await page.evaluate(()=>{
-   const host=document.createElement('div');host.id='browser-extra-check';document.body.appendChild(host);
+   const host=document.createElement('div');host.id='browser-extra-check';document.querySelector('#cpTransportMissionDetails').appendChild(host);
    const time=h=>'2026-11-02T'+h+':00+01:00';
    const ride=(i,h,a)=>({departure:time(h),arrival:time(a),durationMinutes:15,slackMinutes:30,marginMinutes:5,
     legs:[{kind:'bus',mode:'Bus',line:'Extra '+i,from:'A',to:'B',departure:time(h),arrival:time(a)}],reasons:[],missing:[],sources:['Test'],price:{status:'unknown'}});
