@@ -2,7 +2,7 @@
    se font ICI, hors du fil de l'écran (l'application ne se fige plus pendant le calcul). Résultat identique au calcul
    sur le fil principal : mêmes fonctions (transport-gtfs-loader / -index / -fares). */
 'use strict';
-importScripts('transport-catalogue.js','transport-gtfs-index.js?v=proximite-gtfs-20261125','transport-gtfs-time.js','transport-gtfs-federation.js?v=transferts-gtfs-20261125','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=index-mission-20261125','transport-gtfs-flex-courses.js');
+importScripts('transport-catalogue.js','transport-gtfs-index.js?v=proximite-gtfs-20261125','transport-gtfs-time.js','transport-gtfs-federation.js?v=transferts-gtfs-20261125','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=low-memory-20261204','transport-gtfs-flex-courses.js');
 const feeds=new Map();
 let readyFeedLimit=6;
 const downloads=new Map();
@@ -142,7 +142,7 @@ const runNational=async data=>{
 };
 self.onmessage=async({data})=>{
  const {id,op}=data||{};
- if(data?.lowMemory===true){readyFeedLimit=1;const ready=[...feeds].filter(([,entry])=>entry.done);while(ready.length>readyFeedLimit)feeds.delete(ready.shift()[0]);}
+ if(data?.lowMemory===true){self.__cpGtfsLowMemory=true;readyFeedLimit=1;const ready=[...feeds].filter(([,entry])=>entry.done);while(ready.length>readyFeedLimit)feeds.delete(ready.shift()[0]);}
  if(op==='correspondances'){
   try{self.postMessage({id,rows:await runCorrespondances(data)});}
   catch(e){self.postMessage({id,error:String(e&&e.message||e)});}
