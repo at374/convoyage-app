@@ -791,12 +791,17 @@
       "latitude": 45.753309,
       "longitude": 6.54487,
       "source": "https://www.lessaisies.com/offres/les-carrets-les-saisies-fr-4069713/"
+    },
+    {
+      "name": "Les Drabons",
+      "latitude": 45.739704,
+      "longitude": 6.508097,
+      "source": "https://www.lessaisies.com/offres/les-drabons-bisanne-1500-fr-4206283/"
     }
   ],
   "stopsToLocate": [
     "La Perle des Alpes",
     "Bisanne 1500 Station",
-    "Les Drabons",
     "Akasha",
     "Pierre à l'Ane"
   ]
