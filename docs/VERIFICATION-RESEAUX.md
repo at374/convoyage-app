@@ -2,16 +2,22 @@
 
 Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1393 / 1409 contrôles réussis ; 3 calendriers expirés ; 13 échecs.**
+**1402 / 1417 contrôles réussis ; 2 calendriers expirés ; 13 échecs.**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
-| zou_proximite_paillon (samedi) | zou-proximite-paillon.zip | 87 | OK | 2026-12-05 06:00:00 retrouvée (45 départs proposés) |
-| zou_proximite_paillon (dimanche) | zou-proximite-paillon.zip | 87 | OK | 2026-12-06 08:30:00 retrouvée (6 départs proposés) |
-| zou_proximite_paillon (semaine) | zou-proximite-paillon.zip | 87 | OK | 2026-12-07 06:00:00 retrouvée (54 départs proposés) |
-| zou_proximite_nice_vallees (samedi) | zou-proximite-nice-vallees.zip | 22 | OK | 2026-12-05 14:30:00 retrouvée (3 départs proposés) |
-| zou_proximite_nice_vallees (dimanche) | zou-proximite-nice-vallees.zip | 22 | OK | 2026-12-06 08:20:00 retrouvée (2 départs proposés) |
-| zou_proximite_nice_vallees (semaine) | zou-proximite-nice-vallees.zip | 22 | OK | 2026-12-07 14:30:00 retrouvée (5 départs proposés) |
+| zou_proximite_sophia (samedi) | zou-proximite-sophia.zip | 1000 | OK | 2026-12-05 15:30:00 retrouvée (102 départs proposés) |
+| zou_proximite_sophia (dimanche) | zou-proximite-sophia.zip | 1000 | OK | 2026-12-06 08:30:00 retrouvée (39 départs proposés) |
+| zou_proximite_sophia (semaine) | zou-proximite-sophia.zip | 1000 | OK | 2026-12-07 15:30:00 retrouvée (124 départs proposés) |
+| zou_proximite_nice_menton (samedi) | zou-proximite-nice-menton.zip | 289 | OK | 2026-12-05 18:45:00 retrouvée (24 départs proposés) |
+| zou_proximite_nice_menton (dimanche) | zou-proximite-nice-menton.zip | 289 | OK | 2026-12-06 17:00:00 retrouvée (6 départs proposés) |
+| zou_proximite_nice_menton (semaine) | zou-proximite-nice-menton.zip | 289 | OK | 2026-12-07 18:45:00 retrouvée (24 départs proposés) |
+| zou_proximite_paillon (samedi) | zou-proximite-paillon.zip | 145 | OK | 2026-12-05 08:25:00 retrouvée (2 départs proposés) |
+| zou_proximite_paillon (dimanche) | zou-proximite-paillon.zip | 145 | OK | 2026-12-06 08:30:00 retrouvée (6 départs proposés) |
+| zou_proximite_paillon (semaine) | zou-proximite-paillon.zip | 145 | OK | 2026-12-07 08:25:00 retrouvée (5 départs proposés) |
+| zou_proximite_nice_vallees (samedi) | zou-proximite-nice-vallees.zip | 52 | OK | 2026-12-05 14:30:00 retrouvée (3 départs proposés) |
+| zou_proximite_nice_vallees (dimanche) | zou-proximite-nice-vallees.zip | 52 | OK | 2026-12-06 17:00:00 retrouvée (1 départs proposés) |
+| zou_proximite_nice_vallees (semaine) | zou-proximite-nice-vallees.zip | 52 | OK | 2026-12-07 14:30:00 retrouvée (2 départs proposés) |
 | zou_proximite_forcalquier (samedi) | zou-proximite-forcalquier.zip | 426 | OK | 2026-12-05 07:45:00 retrouvée (2 départs proposés) |
 | zou_proximite_forcalquier (dimanche) | zou-proximite-forcalquier.zip | 426 | OK | 2026-12-06 07:45:00 retrouvée (2 départs proposés) |
 | zou_proximite_forcalquier (semaine) | zou-proximite-forcalquier.zip | 426 | OK | 2026-12-07 07:45:00 retrouvée (2 départs proposés) |
@@ -98,7 +104,9 @@ Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | courchevel-cable (samedi) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-05 07:30:00 non retrouvée (0 départs proposés) |
 | courchevel-cable (dimanche) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-06 07:30:00 non retrouvée (0 départs proposés) |
 | courchevel-cable (semaine) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-07 07:30:00 non retrouvée (0 départs proposés) |
-| navettes-tignes | navettes-tignes.zip | 194 | EXPIRÉ | Dernière date de validité publiée : 20261204 ; aucun trajet validé |
+| navettes-tignes (samedi) | navettes-tignes.zip | 296 | OK | 2026-12-05 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (dimanche) | navettes-tignes.zip | 296 | OK | 2026-12-06 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (semaine) | navettes-tignes.zip | 296 | OK | 2026-12-07 08:30:00 retrouvée (8 départs proposés) |
 | tignes_2100_hiver (samedi) | tignes-2100-hiver.zip | 57 | OK | 2026-12-12 06:30:00 retrouvée (20 départs proposés) |
 | tignes_2100_hiver (dimanche) | tignes-2100-hiver.zip | 57 | OK | 2026-12-13 06:30:00 retrouvée (20 départs proposés) |
 | tignes_2100_hiver (semaine) | tignes-2100-hiver.zip | 57 | OK | 2026-12-14 06:30:00 retrouvée (28 départs proposés) |
