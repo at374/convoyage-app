@@ -244,3 +244,41 @@ test('Abbeville Nord : six tarifs A16 concordent avec la grille Sanef 2026', () 
     for (const value of values) assert.deepEqual(value, [c1, c2], station);
   }
 });
+
+test('A16 Boulogne–Abbeville : les 22 autres relations lisibles concordent en classes 1 et 2', () => {
+  // SANEF, grille au 1er février 2026, pages 2 et 3.
+  // https://www.groupe.sanef.com/sites/default/files/2026-01/2026_02-Grille-Sanef.pdf
+  const tarifs = decoderPrix();
+  const stations = idxByNorm();
+  const reference = [
+    ["BOULOGNE EST (péage d'Herquelingue)","BOULOGNE SUD N°28",1.1,1.6],
+    ["BOULOGNE EST (péage d'Herquelingue)","NEUFCHÂTEL-HARDELOT N°27",1.9,2.8],
+    ["BOULOGNE SUD N°28","NEUFCHÂTEL-HARDELOT N°27",1.1,1.5],
+    ["BOULOGNE EST (péage d'Herquelingue)","ETAPLES / LE TOUQUET N°26",3.5,5.1],
+    ["BOULOGNE SUD N°28","ETAPLES / LE TOUQUET N°26",1.7,2.7],
+    ["NEUFCHÂTEL-HARDELOT N°27","ETAPLES / LE TOUQUET N°26",1.2,1.6],
+    ["BOULOGNE EST (péage d'Herquelingue)","BERCK N°25",4.7,7.4],
+    ["BOULOGNE SUD N°28","BERCK N°25",3.4,5.1],
+    ["NEUFCHÂTEL-HARDELOT N°27","BERCK N°25",2.2,3.4],
+    ["ETAPLES / LE TOUQUET N°26","BERCK N°25",1.2,1.7],
+    ["BOULOGNE EST (péage d'Herquelingue)","LA CÔTE PICARDE N°24",6.8,10.5],
+    ["BOULOGNE SUD N°28","LA CÔTE PICARDE N°24",5.1,8.3],
+    ["NEUFCHÂTEL-HARDELOT N°27","LA CÔTE PICARDE N°24",4.3,7],
+    ["ETAPLES / LE TOUQUET N°26","LA CÔTE PICARDE N°24",3.1,4.8],
+    ["BERCK N°25","LA CÔTE PICARDE N°24",1.9,2.7],
+    ["BOULOGNE EST (péage d'Herquelingue)","ABBEVILLE EST N°22",10.3,15.2],
+    ["BOULOGNE SUD N°28","ABBEVILLE EST N°22",8.5,12.8],
+    ["NEUFCHÂTEL-HARDELOT N°27","ABBEVILLE EST N°22",7.2,11.2],
+    ["ETAPLES / LE TOUQUET N°26","ABBEVILLE EST N°22",6.5,9.4],
+    ["BERCK N°25","ABBEVILLE EST N°22",4.9,7.3],
+    ["LA CÔTE PICARDE N°24","ABBEVILLE EST N°22",2.7,4],
+    ["ABBEVILLE NORD N°23","ABBEVILLE EST N°22",1.1,1.7]
+  ];
+  for (const [origin, destination, c1, c2] of reference) {
+    const origins = stations.get(norm(origin)) || [];
+    const destinations = stations.get(norm(destination)) || [];
+    const values = origins.flatMap(a => destinations.map(b => tarifs.get(Math.min(a, b) * 1000 + Math.max(a, b)))).filter(Boolean);
+    assert.ok(values.length, origin + ' → ' + destination);
+    for (const value of values) assert.deepEqual(value, [c1, c2], origin + ' → ' + destination);
+  }
+});
