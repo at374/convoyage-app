@@ -35,3 +35,57 @@ test('cycle state migration is service-role only and user isolated', () => {
   assert.match(migration, /revoke all on public\.plateforme_sync_cycles from anon, authenticated/i);
   assert.match(migration, /grant all on public\.plateforme_sync_cycles to service_role/i);
 });
+
+test('overlapping national and regional scans upsert one row per side and department, newest successful scan first', async () => {
+  const start = source.indexOf('function dedupliquerPassesReussies(');
+  const end = source.indexOf('async function marquerMissionsDisparuesPrecisement(', start);
+  assert.ok(start >= 0 && end > start);
+  const calls = [];
+  const save = new Function('PLATFORM', 'supabaseUpsert', source.slice(start,end)+';return enregistrerPassesReussies;')('DriiveMe', async (...args) => calls.push(args));
+  const recent = '2026-12-04T15:02:00.000Z', older = '2026-12-04T15:00:00.000Z';
+  await save('https://example.invalid','test-key','user-test',[
+    {cote:'depart',dep:'74',debut:recent},
+    {cote:'depart',dep:'74',debut:older},
+    {cote:'arrivee',dep:'74',debut:older},
+    {cote:'depart',dep:'69',debut:older},
+    {cote:'depart',dep:'69',debut:recent}
+  ]);
+  assert.equal(calls.length,1);
+  assert.equal(calls[0][2],'plateforme_passes_etat');
+  assert.equal(calls[0][4],'user_id,platform,cote,dep');
+  assert.deepEqual(calls[0][3].map(({cote,dep,lu_le})=>[cote,dep,lu_le]),[
+    ['depart','74',recent],['arrivee','74',older],['depart','69',recent]
+  ]);
+  await save('https://example.invalid','test-key','user-test',[]);
+  assert.equal(calls.length,1);
+});
+
+test('precise purge retains the newest successful timestamp and protects missions seen this cycle', async () => {
+  const start=source.indexOf('function dedupliquerPassesReussies(');
+  const end=source.indexOf('// Filet de secours',start);
+  assert.ok(start>=0&&end>start);
+  const calls=[];
+  const missions=[
+    {external_id:'absente',from_department:'74',last_seen_at:'2026-12-04T15:01:00Z'},
+    {external_id:'vue',from_department:'74',last_seen_at:'2026-12-04T15:01:00Z'},
+    {external_id:'recente',from_department:'74',last_seen_at:'2026-12-04T15:03:00Z'},
+    {external_id:'autre',from_department:'73',last_seen_at:'2026-12-04T15:01:00Z'}
+  ];
+  const fetchMock=async (url,options)=>{
+    calls.push({url,options});
+    return {ok:true,json:async()=>url.includes('/missions?')?missions:[]};
+  };
+  const purge=new Function('PLATFORM','fetch','supabaseUpsert',source.slice(start,end)+';return marquerMissionsDisparuesPrecisement;')('DriiveMe',fetchMock,async()=>{});
+  assert.equal(await purge('https://example.invalid','key','user',[
+    {cote:'depart',dep:'74',debut:'2026-12-04T15:02:00Z'},
+    {cote:'depart',dep:'74',debut:'2026-12-04T15:00:00Z'}
+  ],new Set(['vue'])),1);
+  const patch=calls.find(c=>c.options.method==='PATCH');
+  assert.ok(patch);
+  assert.equal(new URL(patch.url).searchParams.get('external_id'),'in.(absente)');
+  assert.equal(new URL(patch.url).searchParams.get('status'),'eq.disponible');
+});
+
+test('precise purge errors are reported as partial and remain visible in diagnostics',()=>{
+  assert.match(source,/if \(statut === 'ok'\) statut = 'partiel';\s*detail = \[detail, 'purge précise par zone échouée : '/);
+});
