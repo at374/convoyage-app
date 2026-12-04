@@ -3181,7 +3181,7 @@ function mapSvg(doc,j){
  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
  for(const p of pts){x0=Math.min(x0,mx(p.lon));x1=Math.max(x1,mx(p.lon));y0=Math.min(y0,my(p.lat));y1=Math.max(y1,my(p.lat));}
  const spanX=Math.max(x1-x0,1e-7),spanY=Math.max(y1-y0,1e-7);
- const z=Math.max(3,Math.min(17,Math.floor(Math.min(Math.log2((W-2*PAD)/(spanX*T)),Math.log2((H-2*PAD)/(spanY*T))))));
+ const z=Math.max(3,Math.min(19,Math.floor(Math.min(Math.log2((W-2*PAD)/(spanX*T)),Math.log2((H-2*PAD)/(spanY*T))))));
  const scale=T*Math.pow(2,z),cx=(x0+x1)/2*scale,cy=(y0+y1)/2*scale;
  const X=p=>W/2+(mx(p.lon)*scale-cx),Y=p=>H/2+(my(p.lat)*scale-cy);
  const NS='http://www.w3.org/2000/svg',svg=doc.createElementNS(NS,'svg');
@@ -3216,6 +3216,59 @@ function mapSvg(doc,j){
   if(l.kind==='walk'||l.kind==='scooter')pl.setAttribute('stroke-dasharray',l.kind==='walk'?'7 5':'2 6');svg.appendChild(pl);
  }
  for(const [p,color] of [[pts[0],'#16a34a'],[pts[pts.length-1],'#dc2626']]){const ci=doc.createElementNS(NS,'circle');ci.setAttribute('cx',X(p));ci.setAttribute('cy',Y(p));ci.setAttribute('r','7');ci.setAttribute('fill',color);ci.setAttribute('stroke','#ffffff');ci.setAttribute('stroke-width','2');svg.appendChild(ci);}
+ // Interactive viewport: keep the original geometry and request only visible detailed tiles.
+ if(svg.addEventListener&&svg.style&&doc.defaultView){
+  const layers=doc.createElementNS(NS,'g'),detail=doc.createElementNS(NS,'g');
+  const original=Array.from(svg.childNodes).slice(1);
+  for(const node of original)layers.appendChild(node);
+  svg.appendChild(layers);
+  const firstTrace=original.find(node=>node.tagName.toLowerCase()!=='image');
+  layers.insertBefore(detail,firstTrace||null);
+  const max=2**(19-z);let zoom=1,dx=0,dy=0,timer;
+  const pointers=new Map();
+  const point=e=>{const b=svg.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height];};
+  const paint=()=>{
+   dx=Math.max(W*(1-zoom),Math.min(0,dx));dy=Math.max(H*(1-zoom),Math.min(0,dy));
+   layers.setAttribute('transform','translate('+dx+' '+dy+') scale('+zoom+')');
+   svg.style.touchAction=zoom>1?'none':'pan-y pinch-zoom';
+   for(const node of original){
+    if(node.tagName.toLowerCase()==='circle')node.setAttribute('r',7/zoom);
+    if(node.tagName.toLowerCase()==='polyline'){
+     if(!node.hasAttribute('data-base-width'))node.setAttribute('data-base-width',node.getAttribute('stroke-width'));
+     node.setAttribute('stroke-width',Number(node.getAttribute('data-base-width'))/zoom);
+    }
+   }
+   clearTimeout(timer);
+   timer=setTimeout(()=>{
+    if(!svg.isConnected)return;
+    const k=Math.min(19-z,Math.floor(Math.log2(zoom)));
+    detail.replaceChildren();
+    if(k<1)return;
+    const f=2**k,t=T/f,N=n*f,ox=cx-W/2,oy=cy-H/2;
+    const a=Math.floor((ox-dx/zoom)/t),b=Math.floor((ox+(W-dx)/zoom)/t);
+    const c=Math.max(0,Math.floor((oy-dy/zoom)/t)),d=Math.min(N-1,Math.floor((oy+(H-dy)/zoom)/t));
+    if((b-a+1)*(d-c+1)>36)return;
+    for(let i=a;i<=b;i++)for(let q=c;q<=d;q++){
+     const im=doc.createElementNS(NS,'image');
+     im.setAttribute('x',i*t-ox);im.setAttribute('y',q*t-oy);im.setAttribute('width',t);im.setAttribute('height',t);
+     im.setAttribute('href','https://tile.openstreetmap.org/'+(z+k)+'/'+(((i%N)+N)%N)+'/'+q+'.png');detail.appendChild(im);
+    }
+   },180);
+  };
+  const zoomAt=(x,y,target)=>{const prev=zoom;zoom=Math.max(1,Math.min(max,target));dx=x-(x-dx)*zoom/prev;dy=y-(y-dy)*zoom/prev;paint();};
+  const controls=doc.createElementNS(NS,'g');controls.setAttribute('class','cp-hub-map-controls');
+  for(const [i,label,title,action] of [[0,'+','Agrandir',()=>zoomAt(W/2,H/2,zoom*2)],[1,'−','Réduire',()=>zoomAt(W/2,H/2,zoom/2)],[2,'⟳','Recentrer',()=>{zoom=1;dx=dy=0;paint();}]]){
+   const g=doc.createElementNS(NS,'g');g.setAttribute('transform','translate(5 '+(5+i*35)+')');g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label',title);g.style.cursor='pointer';
+   const rect=doc.createElementNS(NS,'rect');rect.setAttribute('width',32);rect.setAttribute('height',32);rect.setAttribute('rx',5);rect.setAttribute('fill','#fff');rect.setAttribute('stroke','#999');g.appendChild(rect);
+   const txt=doc.createElementNS(NS,'text');txt.setAttribute('x',16);txt.setAttribute('y',23);txt.setAttribute('text-anchor','middle');txt.setAttribute('font-size','23');txt.setAttribute('fill','#222');txt.textContent=label;g.appendChild(txt);
+   g.addEventListener('pointerdown',e=>e.stopPropagation());g.addEventListener('click',e=>{e.stopPropagation();action();});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action();}});controls.appendChild(g);
+  }
+  svg.appendChild(controls);svg.style.touchAction='pan-y pinch-zoom';
+  svg.addEventListener('dblclick',e=>{const [x,y]=point(e);zoomAt(x,y,zoom*2);});
+  svg.addEventListener('pointerdown',e=>{pointers.set(e.pointerId,point(e));try{svg.setPointerCapture(e.pointerId);}catch(_){}});
+  svg.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId),p=point(e);const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)?.[1];pointers.set(e.pointerId,p);if(other){const d=Math.hypot(old[0]-other[0],old[1]-other[1]);if(d>0)zoomAt((p[0]+other[0])/2,(p[1]+other[1])/2,zoom*Math.hypot(p[0]-other[0],p[1]-other[1])/d);}else if(zoom>1){dx+=p[0]-old[0];dy+=p[1]-old[1];paint();}});
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(event,e=>pointers.delete(e.pointerId));
+ }
  const att=doc.createElementNS(NS,'text');att.setAttribute('x',W-4);att.setAttribute('y',H-5);att.setAttribute('text-anchor','end');att.setAttribute('font-size','9');att.setAttribute('fill','#333');att.textContent='© OpenStreetMap';svg.appendChild(att);
  return svg;
 }
