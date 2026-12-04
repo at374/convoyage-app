@@ -643,7 +643,32 @@
           }
         }
       }
-      if (numero) return { cle, trouve: false };
+      if (numero) {
+        // Fallback: nearest numbered address on the same verified street and commune.
+        const normVoie = v => norm(v || '').replace(/\b(?:d|de|du|des|la|le|les|l)\b/g,' ').replace(/\s+/g,' ').trim();
+        const rue = sansLieu.slice(numero.index + numero[0].indexOf(numero[1]) + numero[1].length).replace(/^\s*(?:bis|ter)\b/i,'').replace(/^\s*[,\-–—]\s*/,'').split(/\b\d{5}\b|,/)[0].trim();
+        const communeOK = p => [p.city,p.municipality,p.oldcity].some(v=>v&&norm(v)===norm(x.v));
+        const candidats=[];
+        for(const q of [[rue,x.cp,x.v],[numero[1],rue,x.cp,x.v]]) {
+          const res=await fetchFn('https://data.geopf.fr/geocodage/search?limit=20&type=housenumber&q='+encodeURIComponent(q.filter(Boolean).join(' ')));
+          if(!res?.ok)continue;
+          for(const f of ((await res.json()).features||[])){
+            const p=f.properties||{}, [lng,lat]=f.geometry?.coordinates||[];
+            const n=/^\d+/.exec(String(p.housenumber||''));
+            if(p.type!=='housenumber'||!(p.score>=0.5)||!n||!communeOK(p)||normVoie(p.street)!==normVoie(rue)||!Number.isFinite(lat)||!Number.isFinite(lng))continue;
+            if(x.cp&&String(p.postcode||'')!==String(x.cp))continue;
+            candidats.push({lat,lng,precision:'rue',ecart:Math.abs(Number(n[0])-Number(numero[1]))});
+          }
+        }
+        candidats.sort((a,b)=>a.ecart-b.ecart);
+        if(candidats.length){const {lat,lng,precision}=candidats[0];return {cle,trouve:true,point:{lat,lng,precision}};}
+        const res=await fetchFn('https://data.geopf.fr/geocodage/search?limit=10&type=street&q='+encodeURIComponent([rue,x.cp,x.v].filter(Boolean).join(' ')));
+        if(res?.ok)for(const f of ((await res.json()).features||[])){
+          const p=f.properties||{},[lng,lat]=f.geometry?.coordinates||[];
+          if(p.type==='street'&&p.score>=0.5&&communeOK(p)&&normVoie(p.street||p.name)===normVoie(rue)&&(!x.cp||String(p.postcode)===String(x.cp))&&Number.isFinite(lat)&&Number.isFinite(lng))return {cle,trouve:true,point:{lat,lng,precision:'rue'}};
+        }
+        return {cle,trouve:false};
+      }
       // A street without house number must also be searched without an inconsistent postcode.
       if (x.a && x.cp && (!meilleur || meilleur.precision === 'ville')) {
         const rue = voie.split(/\b\d{5}\b|,/)[0].trim();
