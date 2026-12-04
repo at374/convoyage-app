@@ -9315,8 +9315,8 @@
   "zou-proximite-forcalquier": {
    "network": "ZOU ! Proximité (Avignon, Apt, Forcalquier, Manosque, Digne)",
    "file": "zou-proximite-forcalquier.zip",
-   "sha256": "6823a098c840e8c7269d34e7977b7fd524684c7649ec2fc997e9fd99af9276a2",
-   "bytes": 90730,
+   "sha256": "43d87a4693a4719d9ecf56f30dee006813b62139016c1be969c7c8a1b2cc647d",
+   "bytes": 89773,
    "origin": "https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/",
    "bounds": [
     43.8,
@@ -9327,9 +9327,9 @@
    "agencies": [
     "ZOU ! Proximité"
    ],
-   "routes": 16,
-   "trips": 427,
-   "stops": 761,
+   "routes": 15,
+   "trips": 426,
+   "stops": 729,
    "fares": false
   }
  },
