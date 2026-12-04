@@ -25,9 +25,9 @@
   // Only evict persisted, inactive views. Pending writes and running searches
   // keep their entries until the normal save/cleanup path completes.
   function limiterVuesTransport(protegee) {
-    if (!appareilMemoireReduite()) return;
+    const maxVues = appareilMemoireReduite()?2:4;
     for (const key of transportViewCache.keys()) {
-      if (transportViewCache.size <= 2) break;
+      if (transportViewCache.size <= maxVues) break;
       if (key === protegee || transportSaveTimers.has(key)) continue;
       if ([...transportSearches.keys()].some(k => k.startsWith(key+'|'))) continue;
       transportViewCache.delete(key);
@@ -1512,9 +1512,9 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     planifierGps();
     const zoneListe = $('liste'); if (!zoneListe) return;
     const memoireReduite = appareilMemoireReduite();
-    const taillePage = 40;
+    const taillePage = memoireReduite ? 40 : 80;
     if (conserverPage !== true) zoneListe.__cpMissionLimit = taillePage;
-    const limite = memoireReduite ? (zoneListe.__cpMissionLimit || taillePage) : Infinity;
+    const limite = zoneListe.__cpMissionLimit || taillePage;
     const q = normaliserRechercheMission(etat.recherche);
     let l = etat.missions.filter(estDisponible);
     const total = l.length;
