@@ -966,14 +966,24 @@
       "name": "Les Saisies - Le Signal",
       "latitude": 45.760645,
       "longitude": 6.533492,
-      "source": "https://www.lessaisies.com/offres/le-signal-les-saisies-fr-4070000/"
+      "source": "https://www.lessaisies.com/offres/le-signal-les-saisies-fr-4069999/"
+    },
+    {
+      "name": "Les Culas",
+      "latitude": 45.741644,
+      "longitude": 6.556918,
+      "source": "https://www.lessaisies.com/offres/les-culas-hauteluce-fr-4069315/"
+    },
+    {
+      "name": "Portes des Saisies",
+      "latitude": 45.749621,
+      "longitude": 6.547455,
+      "source": "https://www.lessaisies.com/offres/les-portes-des-saisies-les-saisies-fr-4070251/"
     }
   ],
   "stopsToLocate": [
     "Bouchère",
-    "Les Culas",
     "Arc en Ciel",
-    "Portes des Saisies",
     "Chardons",
     "Le Col"
   ]
