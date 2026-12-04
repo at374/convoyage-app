@@ -382,6 +382,22 @@
       const xx = prixExact(P, sh, tms, km); return { x: xx, n: garesTraversees(P, sh, i0, i1), v: P.v, part: P.partiel };
     }
   };
+  // Comparaison conservatrice et ordonnée des deux polylignes, sans échantillonnage des sommets.
+  const tracesPeageCompatibles = (a, b) => {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length < 2 || b.length < 2) return false;
+    const valid = p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]);
+    if (!a.every(valid) || !b.every(valid)) return false;
+    const rayon = 0.015;
+    const suit = (src, dst) => {
+      let j = 0;
+      for (const p of src) {
+        while (j < dst.length - 1 && !toucheBretelle(dst[j], dst[j+1], p, rayon)) j++;
+        if (j >= dst.length - 1) return false;
+      }
+      return true;
+    };
+    return dist(...a[0], ...b[0]) < rayon && dist(...a[a.length-1], ...b[b.length-1]) < rayon && suit(a,b) && suit(b,a);
+  };
   const estimerPeage = async (r, out) => {
     window.CPPh('péage');
     const zone = out.querySelector('[data-peage]');
@@ -399,14 +415,15 @@
       try { const ck = [a[1], a[0], b[1], b[0]].map(n => Number(n).toFixed(3)).join('|'), pp = window.CPValP && window.CPValP[ck]; if (pp) j = await att(pp); } catch (_) { j = null; }
       if (!(j && j.trip && j.trip.legs && j.trip.legs[0] && j.trip.legs[0].maneuvers)) j = await att(valRoute({ locations: [{ lat: a[1], lon: a[0] }, { lat: b[1], lon: b[0] }], costing: 'auto', costing_options: { auto: { use_tolls: 1.0 } }, directions_options: { language: 'fr-FR', units: 'kilometers' } }));
       window.CPT('tracé péage', tV);
-      const leg = j && j.trip && j.trip.legs && j.trip.legs[0];
+      let leg = j && j.trip && j.trip.legs && j.trip.legs[0];
+      if (leg && (!leg.shape || !tracesPeageCompatibles(A.map(p => [p[1], p[0]]), dec6(leg.shape)))) { leg = null; }
       // V261 : si le serveur de tracé ne répond pas, le prix se calcule sur l'itinéraire Google déjà reçu (points rapprochés tous les 150 m).
       let sh, tms, km = 0, viaGoogle = false, PARTV = null;
       if (leg && leg.maneuvers) {
         try { suisse = passeEnSuisse(dec6(leg.shape)); } catch (_) { suisse = false; }
         tms = leg.maneuvers.filter(m => m.toll);
         for (const m of tms) km += Number(m.length) || 0;
-        if (km < 1) { put('💶 <b>Aucun péage</b> sur ce trajet.', true); return; }
+        if (!tms.length) { put('💶 <b>Aucun péage</b> sur ce trajet.', true); return; }
         sh = dec6(leg.shape);
       } else {
         viaGoogle = true;
