@@ -979,12 +979,27 @@
       "latitude": 45.749621,
       "longitude": 6.547455,
       "source": "https://www.lessaisies.com/offres/les-portes-des-saisies-les-saisies-fr-4070251/"
+    },
+    {
+      "name": "Chardons",
+      "latitude": 45.7582536,
+      "longitude": 6.5366426,
+      "source": "https://www.openstreetmap.org/node/9568412729",
+      "note": "Arrêt de bus cartographié. Côté de la chaussée par sens à confirmer."
     }
   ],
   "stopsToLocate": [
     "Bouchère",
     "Arc en Ciel",
-    "Chardons",
     "Le Col"
+  ],
+  "unverifiedStopLandmarks": [
+    {
+      "name": "Le Col",
+      "latitude": 45.761186,
+      "longitude": 6.533658,
+      "source": "https://www.lessaisies.com/offres/parking-du-col-bus-les-saisies-fr-4068940/",
+      "note": "Parking du Col – Bus, distinct du Signal. Point d’embarquement de la ligne 3 à confirmer."
+    }
   ]
 }
