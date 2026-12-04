@@ -25,7 +25,7 @@ for id_,file,b in nets:
     inb=lambda q:b[0]<=q[0]<=b[2] and b[1]<=q[1]<=b[3]
     founds={}
     # Les services de montagne peuvent commencer plusieurs semaines après le contrôle.
-    seasonal = id_.startswith(('savoie_s','skibus-','navettes-tignes','navettes-val-disere','navettes-bourg-saint-maurice','alpe-huez-','valmobus-','colette-','meribus-','transaltitude-','tignes_','funiculaire-des-arcs','tra_alti21','plagne_','sainte_foy_','seez_','bourg_','arc_','peisey_','courchevel-cable','mistral-telepherique-'))
+    seasonal = id_.startswith(('savoie_s','skibus-','navettes-tignes','navettes-val-disere','navettes-bourg-saint-maurice','alpe-huez-','valmobus-','colette-','meribus-','transaltitude-','tignes_','funiculaire-des-arcs','tra_alti21','plagne_','sainte_foy_','seez_','bourg_','arc_','peisey_','courchevel-cable','mistral-telepherique-','biscabus_'))
     horizon = 60 if seasonal else 8
     dates={start+datetime.timedelta(dd) for dd in range(horizon)}
     # Pour les services saisonniers ponctuels, tester aussi les dates explicitement
@@ -67,7 +67,7 @@ for id_,file,b in nets:
     valid_days=[cal[s]['end_date'] for s in service_ids if s in cal and cal[s].get('end_date')]
     valid_days += [day for s in service_ids for day,kind in cd.get(s,{}).items() if kind=='1']
     covered=all(s in cal or any(k=='1' for k in cd.get(s,{}).values()) for s in service_ids)
-    if not founds and seasonal and trips and covered and valid_days and max(valid_days)<start.strftime('%Y%m%d'):
+    if not founds and trips and covered and valid_days and max(valid_days)<start.strftime('%Y%m%d'):
         out.append({'id':id_,'file':file,'trips':len(trips),'status':'calendrier_expire','last_service_date':max(valid_days)})
         continue
     if not founds:
