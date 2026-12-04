@@ -2,10 +2,13 @@
 
 Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1401 / 1418 contrôles réussis ; 3 calendriers expirés ; 14 échecs.**
+**1404 / 1421 contrôles réussis ; 3 calendriers expirés ; 14 échecs.**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
+| pays_de_gex (samedi) | pays-de-gex.zip | 3332 | OK | 2026-12-05 19:47:00 retrouvée (34 départs proposés) |
+| pays_de_gex (dimanche) | pays-de-gex.zip | 3332 | OK | 2026-12-06 16:40:00 retrouvée (20 départs proposés) |
+| pays_de_gex (semaine) | pays-de-gex.zip | 3332 | OK | 2026-12-07 19:24:00 retrouvée (42 départs proposés) |
 | biscabus_biscarrosse | biscabus-biscarrosse.zip | 44 | ÉCHEC | aucune course dans l’emprise sur 8 jours ; services actifs : 0/44 courses ; arrêts dans emprise : 60/60 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20270103 ; emprise réelle : [44.383747, -1.2511218, 44.456054, -1.1477709] |
 | sud_gironde_mobilites (samedi) | sud-gironde-mobilites.zip | 186 | OK | 2026-12-05 09:30:00 retrouvée (5 départs proposés) |
 | sud_gironde_mobilites (semaine) | sud-gironde-mobilites.zip | 186 | OK | 2026-12-07 06:30:00 retrouvée (43 départs proposés) |
