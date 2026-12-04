@@ -31,11 +31,13 @@ function dist(a, b) {
   return 2 * R * Math.asin(Math.sqrt(x));
 }
 
-test('Auberives est le seul nom present a la fois dans aprr.g et overlay.gares', () => {
+test('Les ajouts GPS sur des gares existantes sont explicitement déclarés', () => {
   const aprrNames = new Set(aprr.g.map(g => g[0]));
   const dup = overlay.gares.filter(g => aprrNames.has(g.nom));
-  assert.equal(dup.length, 1);
-  assert.equal(dup[0].nom, 'Auberives');
+  assert.ok(dup.some(g => g.nom === 'Auberives'));
+  for (const gare of dup.filter(g => g.nom !== 'Auberives')) {
+    assert.deepEqual(gare.ajout, gare.points, gare.nom);
+  }
 });
 
 test('les deux points Auberives sont a 0,109km (au-dessus du seuil jumelle 0,06km, en-dessous du seuil barriere 0,3km)', () => {
