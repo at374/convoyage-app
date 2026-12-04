@@ -16,12 +16,12 @@
    "agencies": [
     "ZOU ! Proximité"
    ],
-   "routes": 13,
-   "trips": 1000,
-   "stops": 954,
+   "routes": 16,
+   "trips": 1171,
+   "stops": 1125,
    "fares": false,
-   "sha256": "172fcaf9a9e9edc38a4decfbb9f015b323c52cd6dec525fe3857f02cbabb717e",
-   "bytes": 369879
+   "sha256": "ab2b30c0559ef7f47820517501f634c57e6d503dc3b31a20602710df46bec0be",
+   "bytes": 414867
   },
   "zou-proximite-nice-menton": {
    "network": "ZOU ! Proximité (Nice, Monaco, Menton)",
