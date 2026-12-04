@@ -45,7 +45,7 @@ ctx.setTimeout=(fn,delay)=>{pending.set(++timerId,{fn,at:clock+delay});return ti
 ctx.clearTimeout=id=>pending.delete(id);
 ctx.afficher=()=>{full++;};
 ctx.majPastille=()=>{full++;};
-ctx.seulesNouvelles=rows=>rows;
+ctx.alertesVisibles = () => ctx.etat.alertes;
 ctx.etat.alertes=[];ctx.etat.missions=[];
 ctx.estDisponible=()=>true;
 ctx.FI={deliveryCarNonRevue:()=>false};
