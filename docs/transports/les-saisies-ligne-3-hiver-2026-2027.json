@@ -1021,5 +1021,34 @@
       "2027-03-27"
     ],
     "result": "Toutes les paires et bornes contrôlées reproduisent la grille. Les renforts sont exclus le samedi et hors de leur période. Les arrêts omis sur certaines courses ne sont pas proposés."
+  },
+  "archivedGtfsStopLocations": {
+    "note": "Centres des géohashs des fiches Transitland issues du flux Zenbus. Positions historiques à confirmer pour l’hiver 2026–2027 et par sens.",
+    "points": [
+      {
+        "name": "Arc en Ciel",
+        "latitude": 45.748194,
+        "longitude": 6.547578,
+        "source": "https://www.transit.land/explore/stops/s-u0hskbpy99-arcenciel"
+      },
+      {
+        "name": "Arc en Ciel",
+        "latitude": 45.748194,
+        "longitude": 6.547503,
+        "source": "https://www.transit.land/explore/stops/s-u0hskbpwxc-arcenciel"
+      },
+      {
+        "name": "Bouchère",
+        "latitude": 45.747078,
+        "longitude": 6.57617,
+        "source": "https://www.transit.land/explore/stops/s-u0hsm8h85c-bouch%C3%A8re"
+      },
+      {
+        "name": "Bouchère",
+        "latitude": 45.747019,
+        "longitude": 6.576181,
+        "source": "https://www.transit.land/explore/stops/s-u0hsjxuxsn-bouch%C3%A8re"
+      }
+    ]
   }
 }
