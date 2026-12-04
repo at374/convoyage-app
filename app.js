@@ -775,6 +775,9 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           G.POINTS[cle] = r.point; gpsMem.pts[cle] = r.point; n++;
           ecrireLocal('cp_gps', gpsMem);
           if (onPoint) onPoint(cote);
+        } else if (r?.trouve && current && current.lat === r.point.lat && current.lng === r.point.lng && current.precision === r.point.precision) {
+          // Concurrent callers sharing this successful lookup each receive its completion.
+          n++; if (onPoint) onPoint(cote);
         }
       } catch (_) { /* One missing address cannot block the other endpoint. */ }
       // 29/11/2026 (Laurent : « on cherchera plutôt l'adresse geocodée de ville à ville sans adresse pour qu'on
