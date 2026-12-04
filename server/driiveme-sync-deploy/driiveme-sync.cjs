@@ -343,7 +343,7 @@ async function dmVille(page, codeDep, cache) {
   let j = null; try { j = JSON.parse(r.texte); } catch (_) { throw new Error('réponse illisible (recherche de la ville ' + nom + ')'); }
   const v = CPDriiveMe.villeDuDepartement(CPDriiveMe.villes(j), codeDep, nom, CPGeo.norm);
   if (!v) continue;
-  cache[codeDep] = { id: v.id, nom: v.nom };
+  cache[codeDep] = { id: v.id, nom: v.nom, couvertureConfirmee: CPGeo.norm(v.nom) === CPGeo.norm(d.chefLieu) && nom === d.chefLieu };
   return cache[codeDep];
   }
   return null;
@@ -384,7 +384,12 @@ async function traiterLot(page, aLire, villeCache) {
       if (!v) { statut = 'partiel'; detail = 'ville introuvable pour le département ' + pas.dep; continue; }
       const debut = new Date().toISOString();
       const x = await dmPages(page, pas.cote, v.id);
-      if (x.complet) { depsOk++; passesReussies.push({ cote: pas.cote, dep: pas.dep, debut }); } else { statut = 'partiel'; detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.dep + ' : liste incomplète'; }
+      if (x.complet && v.couvertureConfirmee === true) {
+        depsOk++; passesReussies.push({ cote: pas.cote, dep: pas.dep, debut });
+      } else {
+        statut = 'partiel';
+        detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.dep + (x.complet ? ' : ville alternative, couverture départementale non confirmée (purge exclue)' : ' : liste incomplète');
+      }
       for (const m of x.missions) {
         const prev = missionsBucket[m.external_id] || {};
         missionsBucket[m.external_id] = { ...prev, ...m, platform: 'DriiveMe', first_seen_at: prev.first_seen_at || new Date().toISOString(), last_seen_at: new Date().toISOString() };
