@@ -804,13 +804,27 @@ async function runSync() {
   return { statut, nb_missions: rows.length, lot_ok: depsOk, lot_total: aLire.length, curseur_suivant: curseurSuivant, total_passes: passes.length, detail };
 }
 
+// Protège aussi l'évaluation des alertes : une seconde requête ne doit pas
+// relancer la lecture ni les notifications pendant un cycle actif.
+function creerVerrouSynchronisation() {
+  let actif = false;
+  return async function executer(operation) {
+    if (actif) return { statut: 'deja_en_cours' };
+    actif = true;
+    try { return await operation(); }
+    finally { actif = false; }
+  };
+}
+const executerSynchronisation = creerVerrouSynchronisation();
+
 const server = http.createServer(async (req, res) => {
   if (req.url === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ status: 'ok' })); return; }
   if (req.method !== 'POST' || req.url !== '/sync') { res.writeHead(404, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'not_found' })); return; }
   const expected = process.env.DRIIVEME_SYNC_SECRET;
   if (expected && req.headers['x-sync-secret'] !== expected) { res.writeHead(401, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'unauthorized' })); return; }
   try {
-    const result = await runSync();
+    const result = await executerSynchronisation(async () => {
+      const result = await runSync();
     // 30/11/2026 : évaluation des alertes "nouvelle mission" selon les filtres de Laurent (toutes plateformes,
     // puisqu'elle ne lit/écrit que Supabase) — indépendante de la synchro DriiveMe elle-même : une erreur ici
     // (ou un blocage Cloudflare DriiveMe) ne doit jamais empêcher cette réponse de refléter la synchro DriiveMe.
@@ -818,6 +832,9 @@ const server = http.createServer(async (req, res) => {
       const SUPABASE_URL = env('SUPABASE_URL'), SERVICE_KEY = env('SUPABASE_SERVICE_ROLE_KEY'), USER_ID = env('DRIIVEME_USER_ID');
       result.alertes_filtrees = await evaluerAlertesFiltrees(SUPABASE_URL, SERVICE_KEY, USER_ID);
     } catch (e) { console.error(`[driiveme-sync] évaluation des alertes filtrées échouée : ${e.message}`); }
+      return result;
+    });
+    if (result.statut === 'deja_en_cours') console.log('[driiveme-sync] synchronisation déjà en cours : appel ignoré');
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(result));
   } catch (e) {

@@ -89,3 +89,29 @@ test('precise purge retains the newest successful timestamp and protects mission
 test('precise purge errors are reported as partial and remain visible in diagnostics',()=>{
   assert.match(source,/if \(statut === 'ok'\) statut = 'partiel';\s*detail = \[detail, 'purge précise par zone échouée : '/);
 });
+
+test('sync lock skips overlapping requests including alert evaluation and releases on completion', async () => {
+  const start=source.indexOf('function creerVerrouSynchronisation()');
+  const end=source.indexOf('const executerSynchronisation =',start);
+  assert.ok(start>=0&&end>start);
+  const create=new Function(source.slice(start,end)+';return creerVerrouSynchronisation;')();
+  const execute=create();
+  let finish, calls=0;
+  const first=execute(async()=>{calls++; await new Promise(resolve=>{finish=resolve;});return {statut:'ok'};});
+  assert.deepEqual(await execute(async()=>{calls++;}),{statut:'deja_en_cours'});
+  assert.equal(calls,1);
+  finish();
+  assert.deepEqual(await first,{statut:'ok'});
+  assert.equal(await execute(async()=>++calls),2);
+});
+test('sync lock releases after failure', async()=>{
+  const start=source.indexOf('function creerVerrouSynchronisation()');
+  const end=source.indexOf('const executerSynchronisation =',start);
+  const execute=new Function(source.slice(start,end)+';return creerVerrouSynchronisation();')();
+  await assert.rejects(execute(async()=>{throw new Error('test failure');}),/test failure/);
+  assert.equal(await execute(async()=>42),42);
+});
+test('HTTP handler protects both sync and filtered alerts in the same lock',()=>{
+  const handler=source.slice(source.indexOf('const server = http.createServer'));
+  assert.match(handler,/await executerSynchronisation\(async \(\) => \{[\s\S]*?await runSync\(\)[\s\S]*?await evaluerAlertesFiltrees\([\s\S]*?return result;\s*\}\)/);
+});
