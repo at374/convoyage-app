@@ -651,7 +651,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           if (bouton.textContent !== label) bouton.textContent = label;
         }
       }
-      listeMissions();
+      listeMissions(true);
       restaurerLectureMissions(ancres);
     };
     executer();
@@ -1490,9 +1490,14 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const correspondantes = new Set(appliquerFiltresMissions(missions, q).map(cle));
     return l.filter(a => a.external_id != null && correspondantes.has(cle(a)));
   }
-  function listeMissions() {
+  function listeMissions(conserverPage = false) {
     planifierGps();
     const zoneListe = $('liste'); if (!zoneListe) return;
+    let memoireReduite = false;
+    try { memoireReduite = window.CPNatif?.modeMemoireReduite?.() === true || (Number(navigator.deviceMemory)>0 && Number(navigator.deviceMemory)<=3); } catch (_) {}
+    const taillePage = 40;
+    if (conserverPage !== true) zoneListe.__cpMissionLimit = taillePage;
+    const limite = memoireReduite ? (zoneListe.__cpMissionLimit || taillePage) : Infinity;
     const q = normaliserRechercheMission(etat.recherche);
     let l = etat.missions.filter(estDisponible);
     const total = l.length;
@@ -1511,13 +1516,15 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const nonRevues = anciennes.length ? `<details class="plusFiltres"><summary>Delivery Car · ${anciennes.length} offre(s) non revue(s) au dernier balayage</summary><p class="doux">Disponibilité à vérifier dans Delivery Car.</p>${anciennes.map((m, i) => carteMission(m, l.length + i)).join('')}</details>` : '';
     const lesPuces = puces(q);
     const htmlListe = `${lesPuces.n ? `<div id="puces" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${lesPuces.h}</div><p class="doux" id="compte">${l.length} mission(s) sur ${total} correspondent à tes filtres <button id="toutVoir" class="lienBouton">Tout afficher</button></p>` : ''}` +
-      (l.length ? (() => { let jr = ''; return l.map((m, i) => { let h = ''; { const d = Date.parse(m.pickup_start || ''); const j = Number.isFinite(d) ? new Date(d).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Date à préciser'; if (j !== jr) { h = '<div class="jour">' + esc(j) + '</div>'; jr = j; } } return h + carteMission(m, i); }).join(''); })() : `<div class="vide">${total ? 'Aucune mission ne correspond à tes filtres.' : 'Aucune mission reçue pour l’instant. Vérifie que l’extension de ton ordinateur est connectée à ton compte (Sources → Application téléphone).'}</div>`) + nonRevues;
+      (l.length ? (() => { let jr = ''; return l.slice(0,limite).map((m, i) => { let h = ''; { const d = Date.parse(m.pickup_start || ''); const j = Number.isFinite(d) ? new Date(d).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Date à préciser'; if (j !== jr) { h = '<div class="jour">' + esc(j) + '</div>'; jr = j; } } return h + carteMission(m, i); }).join(''); })() : `<div class="vide">${total ? 'Aucune mission ne correspond à tes filtres.' : 'Aucune mission reçue pour l’instant. Vérifie que l’extension de ton ordinateur est connectée à ton compte (Sources → Application téléphone).'}</div>`) + (l.length > limite ? `<p class="doux">${limite} missions affichées sur ${l.length}</p><button id="cpMissionsPlus" class="second" type="button">Afficher les ${Math.min(taillePage,l.length-limite)} missions suivantes</button>` : '') + nonRevues;
     // Identical refresh: keep existing cards, focus, expanded details and scroll.
     if (zoneListe.__cpRenderedHtml === htmlListe) return;
     zoneListe.innerHTML = htmlListe;
     zoneListe.__cpRenderedHtml = htmlListe;
     for (const b of zoneListe.querySelectorAll('.mission')) b.onclick = () => detail(listeAffichee[Number(b.dataset.i)]);
     for (const b of zoneListe.querySelectorAll('[data-rm]')) b.onclick = ev => { ev.stopPropagation(); retirerPuce(b.dataset.rm); };
+    const plus = $('cpMissionsPlus');
+    if (plus) plus.onclick = () => { const ancres = ancreLectureMissions(); zoneListe.__cpMissionLimit = limite + taillePage; listeMissions(true); restaurerLectureMissions(ancres); const suivante = zoneListe.querySelector('.mission[data-i="'+limite+'"]'); suivante?.scrollIntoView?.({block:'nearest'}); };
     const tv = $('toutVoir'); if (tv) tv.onclick = () => { etat.zones = []; etat.recherche = ''; etat.plus = {}; etat.filtre = 'toutes'; memoriser(); afficher(); };   // V99 : retirer tous les filtres d'un coup
   }
   // V79 : Agenda complet — états (à venir, en cours, passée, annulée ?, terminée), conflits horaires, modifications.
