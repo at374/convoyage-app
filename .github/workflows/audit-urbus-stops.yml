@@ -11,7 +11,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - name: Rechercher les arrêts manquants
@@ -32,6 +32,16 @@ jobs:
                   if local(row['stop_lat'],row['stop_lon']) and matches(row['stop_name']):
                       found.append(dict(source='Mobigo Jura',id=row['stop_id'],name=row['stop_name'],lat=row['stop_lat'],lon=row['stop_lon']))
           print('MOBIGO:',json.dumps(found,ensure_ascii=False),flush=True)
+          # Retrieve route relations and their ordered platform members, not merely nearby stops.
+          route_query='[out:json][timeout:35];relation["route"="bus"](46.35,5.79,46.43,5.90);out body;'
+          try:
+              req=urllib.request.Request('https://overpass-api.de/api/interpreter',data=urllib.parse.urlencode({'data':route_query}).encode(),headers={'User-Agent':'ConvoyageUltra-stop-audit/1.0'})
+              with urllib.request.urlopen(req,timeout=60) as response:
+                  routes=json.load(response)
+              for item in routes['elements']:
+                  print('ROUTE',json.dumps({'id':item['id'],'tags':item.get('tags',{}),'members':[m for m in item.get('members',[]) if m.get('type')=='node' or 'platform' in m.get('role','')]},ensure_ascii=False),flush=True)
+          except Exception as exc:
+              print('ROUTE_LOOKUP_ERROR',exc,flush=True)
           query='[out:json][timeout:35];(nwr["highway"="bus_stop"](46.35,5.79,46.43,5.90);nwr["public_transport"="platform"](46.35,5.79,46.43,5.90);nwr["public_transport"="stop_position"](46.35,5.79,46.43,5.90););out center;'
           try:
               req=urllib.request.Request('https://overpass-api.de/api/interpreter',data=urllib.parse.urlencode({'data':query}).encode(),headers={'User-Agent':'ConvoyageUltra-stop-audit/1.0'})
