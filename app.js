@@ -3574,8 +3574,13 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const remainingTasks=tasks.filter(t=>!cachedViews[t.label]);
         const bindCachedSearches=session=>{
           for(const label of Object.keys(cachedViews)){
-            const searchExtra=session.view(label)?.searchExtra;
-            if(searchExtra&&pendingViews[label])pendingViews[label]={...pendingViews[label],searchExtra};
+            const live=session.view(label);
+            if(!live?.searchExtra)continue;
+            // renderPending() has already consumed pendingViews; restore the displayed cache and bind its live search.
+            const current=pendingViews[label]||lastViews[label]||cachedViews[label];
+            if(!current)continue;
+            const bound={...current,extraSession:live.extraSession,searchExtra:live.searchExtra,recalculateExtra:live.recalculateExtra,cpExtraReady:true};
+            lastViews[label]=pendingViews[label]=bound;
           }
           renderPending();
         };

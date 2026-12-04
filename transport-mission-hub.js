@@ -2880,9 +2880,10 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
      return missing||(direction==='before'?-1:1)*(extraTime(a,task,direction)-extraTime(b,task,direction));
     });
     const seen=new Set();result=result.filter(j=>{const key=boardingKey(j)||signature(j);if(!key||seen.has(key))return false;seen.add(key);return true;}).slice(0,1);
-    // Retry an adjacent two-hour window if the request produced no additional route.
-    // Once a route is found, the next click starts at the new displayed edge.
-    (s.extraCursor||={})[direction]=result.length?null:edge+(direction==='before'?-7200000:7200000);
+    // Providers do not guarantee exhaustive coverage of a two-hour window.
+    // Advance only one minute after an empty search to avoid skipping unexamined departures.
+    // A successful search resets the cursor to the newly displayed edge.
+    (s.extraCursor||={})[direction]=result.length?null:pivot;
    }
    return result;
   }finally{
