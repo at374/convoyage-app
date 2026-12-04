@@ -222,3 +222,25 @@ test('le prix HORDAIN<->BAPAUME deja present (5,2 / 8,1 EUR) est confirme par le
   const v = prix.get(Math.min(hordain, bapaume) * 1000 + Math.max(hordain, bapaume));
   assert.deepEqual(v, [5.2, 8.1]);
 });
+
+test('Abbeville Nord : six tarifs A16 concordent avec la grille Sanef 2026', () => {
+  // Grille officielle du 1er février, pages 2 et 3, ligne Abbeville Nord.
+  // https://www.groupe.sanef.com/sites/default/files/2026-01/2026_02-Grille-Sanef.pdf
+  const tarifs = decoderPrix();
+  const stations = idxByNorm();
+  const destinations = stations.get('ABBEVILLENORD');
+  assert.ok(destinations?.length);
+  for (const [station, c1, c2] of [
+    ['BOULOGNE EST', 9.3, 13.9],
+    ['BOULOGNE SUD', 7.7, 11.4],
+    ['NEUFCHÂTEL-HARDELOT', 6.5, 9.9],
+    ['ETAPLES / LE TOUQUET', 5.2, 8.7],
+    ['BERCK', 4.1, 5.8],
+    ['LA CÔTE PICARDE', 1.8, 2.6],
+  ]) {
+    const origins = stations.get(norm(station)) || [];
+    const values = origins.flatMap(a => destinations.map(b => tarifs.get(Math.min(a, b) * 1000 + Math.max(a, b)))).filter(Boolean);
+    assert.ok(values.length, station);
+    for (const value of values) assert.deepEqual(value, [c1, c2], station);
+  }
+});
