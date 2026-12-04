@@ -264,11 +264,20 @@
   };
   // Barrières franchies le long du tracé ; une barrière vue sur des points voisins (deux sens) ne compte qu'une fois.
   const barrieresTraversees = (O, sh, i0, i1) => {
-    const vus = []; let der = null, dernierK = -999;
+    const vus = [], last = new Map();
+    let km = 0;
     for (let k = i0; k <= i1; k++) {
       if (!sh[k]) continue;
+      const prev = k > i0 ? sh[k - 1] : null;
+      if (prev) km += dist(prev[0], prev[1], sh[k][0], sh[k][1]);
       for (const b of O.b) {
-        if (b.points.some(p => b.rampeKm ? toucheBretelle(sh[Math.max(i0, k - 1)], sh[k], p, b.rampeKm) : Math.abs(sh[k][0] - p[0]) < 0.01 && Math.abs(sh[k][1] - p[1]) < 0.015 && dist(sh[k][0], sh[k][1], p[0], p[1]) < 0.3)) { if (b.id !== der || k - dernierK > 50) vus.push({ id: b.id, k }); der = b.id; dernierK = k; break; }
+        if (!b.points.some(p => b.rampeKm ? toucheBretelle(prev || sh[k], sh[k], p, b.rampeKm) : Math.abs(sh[k][0] - p[0]) < 0.01 && Math.abs(sh[k][1] - p[1]) < 0.015 && dist(sh[k][0], sh[k][1], p[0], p[1]) < 0.3)) continue;
+        const old = last.get(b.id);
+        // Merge consecutive detections of the same toll independently of sampling density.
+        // A new passage requires leaving the detection area and returning after physical travel.
+        if (!old || (k > old.k + 1 && km - old.km > (b.rampeKm ? Math.max(0.06, 4 * b.rampeKm) : 0.6))) vus.push({ id: b.id, k });
+        last.set(b.id, { k, km });
+        break;
       }
     }
     return vus;
