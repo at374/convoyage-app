@@ -22,6 +22,19 @@
   // Pré-calcul automatique Retour/Jonction avant livraison estimée.
   const transportPrefetchTimers = new Map();
   const transportSelectedDays = new Map();
+  // Only evict persisted, inactive views. Pending writes and running searches
+  // keep their entries until the normal save/cleanup path completes.
+  function limiterVuesTransport(protegee) {
+    if (!appareilMemoireReduite()) return;
+    for (const key of transportViewCache.keys()) {
+      if (transportViewCache.size <= 2) break;
+      if (key === protegee || transportSaveTimers.has(key)) continue;
+      if ([...transportSearches.keys()].some(k => k.startsWith(key+'|'))) continue;
+      transportViewCache.delete(key);
+    }
+    while (transportSelectedDays.size > 32) transportSelectedDays.delete(transportSelectedDays.keys().next().value);
+  }
+  window.addEventListener('convoyage-memory-pressure',()=>limiterVuesTransport(null));
   const transportCacheKey = () => api?.session?.user_id ? 'cp_transport_views_v2:' + api.session.user_id : '';
   // A stale journey must never be shown as a fallback for changed GPS endpoints.
   const sameTransportEndpoints = (view,task) => {
@@ -3198,6 +3211,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
               const entry={...latest,views:{...latest.views,[label]:{...previous,extraRetained:items}}};
               transportViewCache.set(transportMemoryKey,entry);
               saveTransportViews(transportAccountKey,transportMissionKey,entry);
+              if(transportAccountKey)limiterVuesTransport(transportMemoryKey);
             }},Number(lireLocal('cp_marche_max_km',3)));
             if(view.cpCachedPreview||view.cpPartialPreview){
               host.querySelector('.cp-transport-preview-note')?.remove();
@@ -3738,10 +3752,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
                 }
                 transportSaveTimers.delete(memoryKey);
                 if(transportViewCache.get(memoryKey)===entry)saveTransportViews(cacheKey,missionKey,entry);
+                if(cacheKey)limiterVuesTransport(memoryKey);
               };
               if(firstJourneys){
                 transportSaveTimers.delete(memoryKey);
                 saveTransportViews(cacheKey,missionKey,entry);
+                if(cacheKey)limiterVuesTransport(memoryKey);
               }else transportSaveTimers.set(memoryKey,setTimeout(persist,300));
             }
             search.listener?.(label,view);
