@@ -748,12 +748,18 @@ async function runSync() {
     }
   }
 
-  // Purge seulement au retour du curseur à zéro et après un tour national sans aucune erreur.
+  // 04/12/2026 — URGENCE PRODUCTION (suite) : marquerMissionsAbsentes() DÉSACTIVÉE. Même défaut structurel que
+  // la purge précise par zone (cf. commentaire juste en dessous) : un « tour national complet sans erreur »
+  // ne prouve toujours que « chaque chef-lieu de département a été interrogé avec succès », jamais que CHAQUE
+  // mission du pays a réellement été revue — une mission dont la commune est loin du chef-lieu peut rester
+  // invisible à CE tour comme à tous les précédents, sans jamais être réellement indisponible. Quand les
+  // conditions réseau sont bonnes (peu/pas de blocages Cloudflare, ce qui arrive en heures creuses), les tours
+  // complets s'enchaînent vite et ce mécanisme purge alors en masse et en boucle — observé en production la
+  // nuit du 04 au 05/12/2026, juste après la désactivation de la purge précise par zone : plusieurs milliers
+  // de missions encore bien disponibles repurgées en quelques minutes à chaque tour complet. On garde la trace
+  // du cycle (ecrireCycle) pour le diagnostic, mais on ne purge plus jamais sur cette seule base.
   if (curseurSuivant === 0 && !connexion) {
-    if (!cycleFailed && depsOk === aLire.length) {
-      await marquerMissionsAbsentes(SUPABASE_URL, SERVICE_KEY, USER_ID, cycleStartedAt);
-      console.log('[driiveme-sync] tour national complet : missions absentes marquées plus_vue');
-    } else { console.warn('[driiveme-sync] tour national incomplet : purge ignorée par sécurité'); }
+    console.warn('[driiveme-sync] tour national complet : purge par tour désactivée (défaut structurel, cf. commentaire) — seul le filet de secours par ancienneté purge');
     await ecrireCycle(SUPABASE_URL, SERVICE_KEY, USER_ID, null, false);
   } else if (!connexion) { await ecrireCycle(SUPABASE_URL, SERVICE_KEY, USER_ID, cycleStartedAt, cycleFailed); }
   // 04/12/2026 — URGENCE PRODUCTION (Laurent : « je n'ai plus que 128 missions », puis « 1430 missions » après

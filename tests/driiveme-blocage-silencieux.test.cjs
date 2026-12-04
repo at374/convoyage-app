@@ -46,8 +46,11 @@ test('un blocage silencieux interdit la purge des missions existantes (cycleFail
   // La détection doit avoir lieu AVANT le bloc de purge (qui teste `!cycleFailed`), pour couvrir aussi le
   // cas rare où curseurSuivant revient à 0 dans le même appel qui détecte le blocage.
   const idxDetection = source.indexOf('let blocageSilencieux = false;');
-  const idxPurge = source.indexOf('Purge seulement au retour du curseur à zéro');
-  assert.ok(idxDetection > 0 && idxPurge > idxDetection, 'la détection du blocage silencieux doit précéder le bloc de purge');
+  // 04/12/2026 : marquerMissionsAbsentes n'est plus appelée (cf. tests/driiveme-rotation-purge.test.cjs), mais
+  // le bloc qui teste `curseurSuivant === 0` reste présent pour le suivi de cycle (ecrireCycle) — la détection
+  // du blocage doit toujours le précéder.
+  const idxPurge = source.indexOf("if (curseurSuivant === 0 && !connexion)");
+  assert.ok(idxDetection > 0 && idxPurge > idxDetection, 'la détection du blocage silencieux doit précéder le bloc de fin de cycle');
   assert.match(source, /blocageSilencieux = true;\s*\n\s*cycleFailed = true;/);
 });
 

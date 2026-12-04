@@ -12,12 +12,12 @@ test('DriiveMe rotation batches stop at the end and cannot skip departments', ()
   assert.match(source, /const curseurSuivant = connexion \? cur0 : \(cur0 \+ aLire\.length\) % passes\.length/);
 });
 
-test('DriiveMe only marks unavailable missions after a complete successful national cycle', () => {
+test("04/12/2026 — urgence prod (suite) : marquerMissionsAbsentes n'est plus appelée, même défaut structurel que la purge précise par zone (un tour complet sans erreur ne prouve pas que chaque mission a été revue, seulement que chaque chef-lieu a répondu)", () => {
   assert.match(source, /cur0 === 0 \? new Date\(\)\.toISOString\(\) : \(cyclePrecedent\?\.cycle_started_at \|\| null\)/);
   assert.match(source, /!cyclePrecedent\?\.cycle_started_at \|\| !!cyclePrecedent\.failed/);
   assert.match(source, /if \(curseurSuivant === 0 && !connexion\)/);
-  assert.match(source, /if \(!cycleFailed && depsOk === aLire\.length\)/);
-  assert.match(source, /await marquerMissionsAbsentes\(SUPABASE_URL, SERVICE_KEY, USER_ID, cycleStartedAt\)/);
+  assert.doesNotMatch(source, /await marquerMissionsAbsentes\(SUPABASE_URL/);
+  assert.match(source, /async function marquerMissionsAbsentes\(url, key, userId, cycleStartedAt\)/); // conservée, non appelée
   assert.match(source, /if \(depsOk !== aLire\.length \|\| statut !== 'ok'\) cycleFailed = true/);
 });
 
