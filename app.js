@@ -121,7 +121,7 @@
   });
   function plateformesVisibles() { return window.CPPlateformes?.choisies?.() || EDITION.plateformes; }
   function plateformeVisible(p) { const cle = x => String(x || '').toLowerCase().replace(/[^a-z]/g, ''); return plateformesVisibles().some(x => cle(x) === cle(p)); }
-  const deLEdition = l => { const mq = masquees(), annulations = lireLocal('cp_annul', {}) || {}; return (l || []).filter(m => plateformeVisible(m.platform) && !(m.kind === 'acceptee' && m.status !== 'annulee' && !annulations[m.platform + '|' + m.external_id] && mq.has(m.platform + '|' + m.external_id))); };   // Les missions acceptées annulées restent dans l'agenda et la facturation; la disponibilité est filtrée séparément.
+  const deLEdition = l => { const mq = masquees(), annulations = lireLocal('cp_annul', {}) || {}, clePlateforme = x => String(x || '').toLowerCase().replace(/[^a-z]/g, ''), visibles = new Set(plateformesVisibles().map(clePlateforme)); return (l || []).filter(m => visibles.has(clePlateforme(m.platform)) && !(m.kind === 'acceptee' && m.status !== 'annulee' && !annulations[m.platform + '|' + m.external_id] && mq.has(m.platform + '|' + m.external_id))); };   // Les missions acceptées annulées restent dans l'agenda et la facturation; la disponibilité est filtrée séparément.
   // V90 : lien direct vers la page de devis Hiflow d'une mission disponible (le devis se fait et s'envoie sur Hiflow, par toi).
   const lienDevis = m => m && m.platform === 'Hiflow' && m.kind !== 'acceptee' && /^\d{6,9}$/.test(String(m.external_id || '')) ? (/^https:\/\/partenaire\.expedicar\.com\/transfer\/\d+\/quotation/.test(m.detail_url || '') ? m.detail_url : 'https://partenaire.expedicar.com/transfer/' + m.external_id + '/quotation') : null;
   // V93 : sur le téléphone, les devis Hiflow se font dans l'APPLICATION « Hiflow Partner » (pas sur le site) :
@@ -426,7 +426,21 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     try {
       // Start independent requests together, but never gate mission rendering on secondary data.
       const secondaires = Promise.allSettled([api.alertes(), api.reglages(), api.factures()]);
+      let lectureComplete = false;
+      if (ouvertureAgenda && typeof api.missionsPrioritaires === 'function') {
+        api.missionsPrioritaires().then(rows => {
+          if (lectureComplete || !api.connecte || generation !== generationChargementMissions || !rows.length) return;
+          // Une lecture partielle ne supprime jamais les missions absentes de cette réponse.
+          const cle = m => JSON.stringify([m.platform, String(m.external_id), m.kind]);
+          const fusion = new Map(etat.missions.map(m => [cle(m), m]));
+          for (const m of rows) fusion.set(cle(m), m);
+          etat.missions = normaliserAdresses(window.CPFiltres.francais(deLEdition([...fusion.values()])));
+          rafraichirLectureMissions(true, true);
+          ouvrirMissionDemandee();
+        }).catch(e => console.warn('Lecture prioritaire indisponible', e.message));
+      }
       const missions = await api.missions();
+      lectureComplete = true;
       if (!api.connecte || generation !== generationChargementMissions) return;
       // Render and persist missions as soon as the core response is available; geography and diagnostics follow.
       etat.missions = normaliserAdresses(window.CPFiltres.francais(deLEdition(missions)));
