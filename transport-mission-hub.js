@@ -410,12 +410,14 @@ async function completeWalks(j,task,router,scooter,regional){
  const from=pt(task.from),to=pt(task.to);
  // La marche réelle (approche/sortie ci-dessous) s'arrête devant le terminal pour P21 : cf. pointMarcheP21 ci-dessus.
  const walkFrom=pointMarcheP21(from),walkTo=pointMarcheP21(to);
+ const startTolerance= ['gps','adresse'].includes(task.fromPrecision)?1:SAME_POINT_M;
+ const endTolerance= ['gps','adresse'].includes(task.toPrecision)?1:SAME_POINT_M;
  const transit=legs.filter(l=>l.kind!=='walk');
  if(!transit.length)return {...j,legs,missing:['aucun transport public dans la proposition']};
  const lastRide=transit.at(-1),lastLeg=legs.at(-1),providerEnd=pt(lastLeg.toPoint);
  // Une marche fournie vers un autre point doit être recalculée depuis le dernier arrêt.
  if(to&&['gps','adresse','rue'].includes(task.toPrecision)&&lastLeg.kind==='walk'&&
-    pt(lastRide.toPoint)&&(!providerEnd||meters(providerEnd,to)>SAME_POINT_M))
+    pt(lastRide.toPoint)&&(!providerEnd||meters(providerEnd,walkTo)>endTolerance))
   legs.splice(legs.indexOf(lastRide)+1);
 
  const call=async(a,b)=>{
@@ -581,7 +583,7 @@ async function completeWalks(j,task,router,scooter,regional){
  const first=legs[0];
  if(!from)missing.push('point GPS de départ inconnu');
  else if(!first.fromPoint)missing.push('position du début de la marche ou de l’arrêt inconnue');
- else if(meters(walkFrom,first.fromPoint)>SAME_POINT_M){
+ else if(meters(walkFrom,first.fromPoint)>startTolerance){
   const dep=ms(first.departure);
   const w=Number.isFinite(dep)?await footLeg(walkFrom,first.fromPoint,task.fromName||'Adresse de départ',first.from,{endMs:dep}):null;
   if(w&&w.length)legs.unshift(...w);
@@ -613,7 +615,7 @@ async function completeWalks(j,task,router,scooter,regional){
  const last=legs[legs.length-1];
  if(!to)missing.push('point GPS d’arrivée inconnu');
  else if(!last.toPoint)missing.push('position de la fin de la marche ou de l’arrêt inconnue');
- else if(meters(last.toPoint,walkTo)>SAME_POINT_M){
+ else if(meters(last.toPoint,walkTo)>endTolerance){
   const arr=ms(last.arrival);
   const w=Number.isFinite(arr)?await footLeg(last.toPoint,walkTo,last.to,task.toName||'Adresse d’arrivée',{startMs:arr}):null;
   if(w&&w.length)legs.push(...w);
@@ -623,10 +625,10 @@ async function completeWalks(j,task,router,scooter,regional){
 }
 // Cache des marches : partagé entre moteurs, directions et fiches (stockage local du téléphone, 30 jours).
 // Clés arrondies au 1/10 000 de degré (≈ 10 m) : deux arrêts « identiques » vus par deux moteurs partagent la marche.
-function cachedRouter(router,{storage=null,key='cp_marches_v1',ttlDays=30,maxEntries=400}={}){
+function cachedRouter(router,{storage=null,key='cp_marches_v2',ttlDays=30,maxEntries=400}={}){
  if(!router||typeof router.route!=='function')return router;
  const round=p=>({lat:Math.round(p.lat*1e4)/1e4,lon:Math.round(p.lon*1e4)/1e4});
- const id=(a,b)=>[round(a).lat,round(a).lon,round(b).lat,round(b).lon].join(',');
+ const id=(a,b)=>[a.lat,a.lon,b.lat,b.lon].join(',');
  let saved={};try{saved=JSON.parse(storage?.getItem(key)||'{}')||{};}catch(_){saved={};}
  const now=Date.now(),ttl=ttlDays*86400000;
  for(const k of Object.keys(saved))if(!(saved[k]&&now-saved[k].t<ttl))delete saved[k];
@@ -641,7 +643,7 @@ function cachedRouter(router,{storage=null,key='cp_marches_v1',ttlDays=30,maxEnt
   if(s){hits++;const r=Promise.resolve({status:'calculated',provider:(router.mode==='bicycle'?'Valhalla vélo':'Valhalla pedestrian')+' / OpenStreetMap (cache)',durationSeconds:s.d,distanceMeters:s.m,
    geometry:s.g||null,steps:s.s||null,from:{...a},to:{...b},endpointsMatched:true,cached:true});memory.set(k,r);return r;}
   misses++;
-  const r=Promise.resolve(router.route(round(a),round(b))).then(x=>{
+  const r=Promise.resolve(router.route(a,b)).then(x=>{
    if(x&&x.status==='calculated'){
     // géométrie allégée (≤ 40 points) pour le stockage
     const g=Array.isArray(x.geometry)?x.geometry.filter((_,i,arr)=>i%Math.max(1,Math.ceil(arr.length/40))===0||i===arr.length-1).map(round):null;
@@ -813,6 +815,12 @@ function assess(j,task,fareFor){
  // Un centre-ville permet de chercher, mais ne confirme jamais l'arrivée à l'adresse exacte.
  if(task.approximateEndpoint===true)reasons.push('point de départ ou d’arrivée approximatif (centre-ville) : adresse exacte à vérifier');
  const legs=j.legs;
+ for(const [side,actual] of [['from',legs[0]?.fromPoint],['to',legs.at(-1)?.toPoint]]){
+  if(!['gps','adresse'].includes(task[side+'Precision']))continue;
+  const expected=pointMarcheP21(pt(task[side]));
+  if(!expected||!pt(actual)||meters(expected,pt(actual))>1)
+   reasons.push('marche vers le point GPS exact '+(side==='from'?'de départ':'d’arrivée')+' non calculée');
+ }
  const dep=ms(legs[0]?.departure),arr=ms(legs[legs.length-1]?.arrival);
  let chrono=Number.isFinite(dep)&&Number.isFinite(arr)&&arr>=dep,prev=dep;
  for(const l of legs){const a=ms(l.departure),b=ms(l.arrival);
@@ -3690,8 +3698,9 @@ function missingWalkLabels(journey,task){
 function extraWalksComplete(journey,task){
  const legs=journey?.legs||[];
  if(!legs.length||!pt(task?.from)||!pt(task?.to))return false;
- const connected=(a,b)=>!!pt(a)&&!!pt(b)&&meters(pt(a),pt(b))<=SAME_POINT_M;
- if(!connected(pointMarcheP21(pt(task.from)),legs[0].fromPoint)||!connected(legs.at(-1).toPoint,pointMarcheP21(pt(task.to))))return false;
+ const connected=(a,b,tolerance=SAME_POINT_M)=>!!pt(a)&&!!pt(b)&&meters(pt(a),pt(b))<=tolerance;
+ const tolerance=side=>['gps','adresse'].includes(task[side+'Precision'])?1:SAME_POINT_M;
+ if(!connected(pointMarcheP21(pt(task.from)),legs[0].fromPoint,tolerance('from'))||!connected(legs.at(-1).toPoint,pointMarcheP21(pt(task.to)),tolerance('to')))return false;
  if(legs.some((l,i)=>i>0&&!connected(legs[i-1].toPoint,l.fromPoint)))return false;
  if(legs.some(l=>l.kind==='walk'&&(!finite(l.distanceMeters)||l.distanceMeters<0||!finite(l.durationSeconds)||l.durationSeconds<0||
   !Number.isFinite(ms(l.departure))||!Number.isFinite(ms(l.arrival))||Math.abs(ms(l.arrival)-ms(l.departure)-l.durationSeconds*1000)>1000||

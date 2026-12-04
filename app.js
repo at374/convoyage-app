@@ -38,12 +38,22 @@
   function saveTransportViews(key, missionKey, entry) {
     if (!key) return;
     const saved = lireLocal(key, {});
+    const oldEntry = saved[missionKey];
     delete saved[missionKey];
     if(entry?.views){
       // Les états de session restent en mémoire. Le cache disque contient seulement les résultats.
       const snapshot=({extraSession,searchExtra,recalculateExtra,extraCandidates,onExtraRetained,...view})=>view;
       saved[missionKey]={...entry,views:Object.fromEntries(Object.entries(entry.views).map(([label,view])=>[label,snapshot(view)]))};
       if(entry.olderJonction)saved[missionKey].olderJonction=snapshot(entry.olderJonction);
+      // Archive superseded endpoint results separately; never use as a route fallback.
+      const history = {...oldEntry?.endpointHistory};
+      for (const [label, prior] of Object.entries(oldEntry?.views || {})) {
+        const current = entry.views[label];
+        if (prior?.total > 0 && current?.task && !sameTransportEndpoints(prior,current.task)) {
+          history[label] = [{...snapshot(prior),cpCachedPreview:true,cpObsoleteAddress:true},...(history[label] || [])].slice(0,2);
+        }
+      }
+      if(Object.keys(history).length) saved[missionKey].endpointHistory = history;
     }else if(entry) saved[missionKey] = entry;
     const missions = Object.keys(saved);
     while (JSON.stringify(saved).length > 1500000 && missions.length > 1) delete saved[missions.shift()];
@@ -740,23 +750,34 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
   // Cherche tout de suite (sans attendre la liste) les points GPS des deux bouts d'UNE mission ; renvoie vrai si un nouveau point a été trouvé.
   const transportPointRequests = new Map();
+  const transportPointRetryAt = new Map();
   const villesDejaSignalees = new Set();   // V250 : un seul signalement par ville non localisée, par session (évite de spammer le serveur à chaque rendu)
   async function pointsMission(m, onPoint) {
     let n = 0;
     await Promise.all(['origin', 'destination'].map(async cote => {
       const cle = G.cleAdresse(m, cote);
-      if (!cle || G.POINTS[cle]) return;
+      const cached = G.POINTS[cle];
+      const address = G.adresseDe?.(m, cote)?.a || '';
+      const retry = !!cached && !['adresse','gps'].includes(cached.precision) && address.length > 3;
+      if (!cle || (cached && !retry)) return;
+      if (retry && !transportPointRequests.has(cle) && Date.now() - (transportPointRetryAt.get(cle) || 0) < 300000) return;
       try {
         if (!transportPointRequests.has(cle)) {
+          if (retry) transportPointRetryAt.set(cle, Date.now());
           const request = Promise.resolve().then(() => G.chercherPoint(m, cote, u => fetch(u)))
             .finally(() => transportPointRequests.delete(cle));
           transportPointRequests.set(cle, request);
         }
         const r = await transportPointRequests.get(cle);
-        if (r && r.trouve) {
+        const current = G.POINTS[cle];
+        const rank = p => ({departement:0,ville:1,rue:2,gps:3,adresse:4})[p?.precision] ?? -1;
+        if (r && r.trouve && (!current || rank(r.point) > rank(current))) {
           G.POINTS[cle] = r.point; gpsMem.pts[cle] = r.point; n++;
           ecrireLocal('cp_gps', gpsMem);
           if (onPoint) onPoint(cote);
+        } else if (r?.trouve && current && current.lat === r.point.lat && current.lng === r.point.lng && current.precision === r.point.precision) {
+          // Concurrent callers sharing this successful lookup each receive its completion.
+          n++; if (onPoint) onPoint(cote);
         }
       } catch (_) { /* One missing address cannot block the other endpoint. */ }
       // 29/11/2026 (Laurent : « on cherchera plutôt l'adresse geocodée de ville à ville sans adresse pour qu'on
@@ -3199,7 +3220,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             const rue=G.adresseDe(mm,cote).a;
             const cle=G.cleAdresse(mm,cote),cache=G.POINTS[cle];
             const centre=c&&c.precision==='gps'&&G.centreCommune&&G.centreCommune(mm,cote,Number(c.lat),Number(c.lng));
-            return !c||c.precision==='departement'||(rue.length>3&&!!cle&&(!cache||cache.precision==='ville')&&(c.precision==='ville'||c.precision==='gps'||centre));});
+            return !c||c.precision==='departement'||(rue.length>3&&!!cle&&(!cache||!['adresse','gps'].includes(cache.precision))&&(c.precision==='ville'||c.precision==='rue'||c.precision==='gps'||centre));});
           if(manque.length){
             panel.cpGeoTried.add(scope);
             for(const [label,section] of Object.entries(transportDestinations))if(!section.hidden&&(!scope||label===scope||label.startsWith(scope+'@')))afficherRecherche(label,{percent:0,remainingMs:5500});
