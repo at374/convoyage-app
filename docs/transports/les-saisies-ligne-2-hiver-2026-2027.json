@@ -730,5 +730,74 @@
         }
       ]
     }
+  ],
+  "stopLocations": [
+    {
+      "name": "Bisanne 1500 - Le Planay",
+      "latitude": 45.737001,
+      "longitude": 6.500211,
+      "source": "https://www.lessaisies.com/offres/le-planay-bisanne-1500-fr-4206255/"
+    },
+    {
+      "name": "La Râche",
+      "latitude": 45.736744,
+      "longitude": 6.501485,
+      "source": "https://www.lessaisies.com/offres/la-rache-bisanne-1500-fr-4206295/"
+    },
+    {
+      "name": "Alpages de Bisanne",
+      "latitude": 45.737892,
+      "longitude": 6.506756,
+      "source": "https://www.lessaisies.com/offres/alpages-de-bisanne-bisanne-1500-fr-4206269/"
+    },
+    {
+      "name": "Grand Panorama",
+      "latitude": 45.74073,
+      "longitude": 6.512571,
+      "source": "https://www.lessaisies.com/offres/le-grand-panorama-bisanne-1500-fr-4206239/"
+    },
+    {
+      "name": "Plan du Pré",
+      "latitude": 45.74636,
+      "longitude": 6.52787,
+      "source": "https://www.lessaisies.com/offres/plan-du-pre-les-saisies-fr-4068868/"
+    },
+    {
+      "name": "Le Hameau du Beaufortain",
+      "latitude": 45.746525,
+      "longitude": 6.530359,
+      "source": "https://www.lessaisies.com/offres/le-hameau-du-beaufortain-les-saisies-fr-4068657/"
+    },
+    {
+      "name": "CCAS",
+      "latitude": 45.746233,
+      "longitude": 6.5342,
+      "source": "https://www.lessaisies.com/offres/ccas-les-saisies-fr-4069618/"
+    },
+    {
+      "name": "Grand Tétras",
+      "latitude": 45.746967,
+      "longitude": 6.53552,
+      "source": "https://www.lessaisies.com/offres/grand-tetras-les-saisies-fr-4068669/"
+    },
+    {
+      "name": "Belambra",
+      "latitude": 45.746234,
+      "longitude": 6.536539,
+      "source": "https://www.lessaisies.com/offres/belambra-les-saisies-fr-4069695/"
+    },
+    {
+      "name": "Les Carrets",
+      "latitude": 45.753309,
+      "longitude": 6.54487,
+      "source": "https://www.lessaisies.com/offres/les-carrets-les-saisies-fr-4069713/"
+    }
+  ],
+  "stopsToLocate": [
+    "La Perle des Alpes",
+    "Bisanne 1500 Station",
+    "Les Drabons",
+    "Akasha",
+    "Pierre à l'Ane"
   ]
 }
