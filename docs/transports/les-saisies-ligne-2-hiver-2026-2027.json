@@ -804,5 +804,25 @@
     "Bisanne 1500 Station",
     "Akasha",
     "Pierre à l'Ane"
+  ],
+  "unverifiedStopLandmarks": [
+    {
+      "name": "Bisanne 1500 Station",
+      "latitude": 45.736993,
+      "longitude": 6.505243,
+      "source": "https://www.lessaisies.com/offres/les-rosieres-bisanne-1500-fr-4206244/",
+      "note": "Arrêt Les Rosières. L’équivalence avec Bisanne 1500 Station dans la grille actuelle reste à confirmer."
+    }
+  ],
+  "stopLocationChecks": [
+    {
+      "name": "Les Carrets",
+      "note": "Le point de l’office de tourisme et les deux quais cartographiés diffèrent d’environ 200 m. Confirmer les quais utilisés par la ligne 2 avant calcul des marches.",
+      "sources": [
+        "https://www.lessaisies.com/offres/les-carrets-les-saisies-fr-4069713/",
+        "https://www.openstreetmap.org/node/6206634161",
+        "https://www.openstreetmap.org/node/6206634164"
+      ]
+    }
   ]
 }
