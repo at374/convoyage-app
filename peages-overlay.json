@@ -82,16 +82,7 @@
     },
     {
       "id": "atmb-cluses-aval",
-      "points": [
-        [
-          46.04951,
-          6.58714
-        ],
-        [
-          46.04924,
-          6.58682
-        ]
-      ]
+      "points": [[46.0481876,6.589297],[46.0489314,6.589564]]
     },
     {
       "id": "atmb-nangy",
@@ -518,10 +509,10 @@
         ]
       ]
     },
-    {"id": "aprr-area-ouvert-scionzier", "points": [[46.0683799, 6.5537908]]},
-    {"id": "aprr-area-ouvert-bonneville-ouest", "points": [[46.0730418, 6.3821568]]},
-    {"id": "aprr-area-ouvert-bonneville-est", "points": [[46.070189, 6.4245371]]},
-    {"id": "aprr-area-ouvert-cluses-centre", "points": [[46.0469292, 6.5965979]]}
+    {"id": "aprr-area-ouvert-scionzier", "points": [[46.0682356,6.5536972],[46.068399,6.5537404]]},
+    {"id": "aprr-area-ouvert-bonneville-ouest", "points": [[46.0730513,6.3821413],[46.0734563,6.3829504]]},
+    {"id": "aprr-area-ouvert-bonneville-est", "points": [[46.0701298,6.4246072],[46.0701874,6.4244577]]},
+    {"id": "aprr-area-ouvert-cluses-centre", "points": [[46.0469502,6.5966093],[46.0466785,6.5964898]]}
   ],
   "tarifs": [
     {
