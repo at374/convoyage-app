@@ -1,0 +1,103 @@
+name: Audit Alti 22
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Vérifier la carte et le GTFS déjà publiés
+        run: |
+          site=https://at374.github.io/convoyage-app
+          curl -fsSL --max-time 25 "$site/carte-transports.html?audit=$GITHUB_RUN_ID" -o /tmp/map
+          grep -Fq 'Horaires de semaine en période scolaire du 4 janvier au 2 juillet 2027' /tmp/map
+          curl -fsSL --max-time 25 "$site/data/gtfs/arlysere-alti21-dimanches.zip?audit=$GITHUB_RUN_ID" -o /tmp/live.zip
+          cmp /tmp/live.zip data/gtfs/arlysere-alti21-dimanches.zip
+      - name: Tester les deux versions de l’Alti 21
+        if: always()
+        run: |
+          mkdir -p /tmp/repo-alti /tmp/source-alti
+          unzip -q data/gtfs/tra-albertville.zip -d /tmp/repo-alti
+          curl -fsSL --retry 2 --max-time 60 'https://transport.data.gouv.fr/resources/84135/download' -o /tmp/source-alti.zip
+          unzip -q /tmp/source-alti.zip -d /tmp/source-alti
+          node <<'JS'
+          const fs = require('node:fs'), api = require('./transport-gtfs-index');
+          for (const root of ['/tmp/repo-alti', '/tmp/source-alti']) {
+            const files = Object.fromEntries(fs.readdirSync(root).filter(x=>x.endsWith('.txt')).map(x=>[x,fs.readFileSync(root+'/'+x,'utf8')]));
+            const index = api.buildIndex(files);
+            const routes = [...index.routeById.values()].filter(x=>/^(?:ARL_L)?22$/.test(x.route_short_name)||/\b22\b/.test(x.route_long_name));
+            const stops = [...index.stopById.values()];
+            if(!stops.some(x=>/gare/i.test(x.stop_name)&&x.stop_id.startsWith('FR:73011:'))) console.log('ALTI_GARES',JSON.stringify(stops.filter(x=>/gare/i.test(x.stop_name)).map(x=>[x.stop_id,x.stop_name])));
+            const gare=stops.filter(x=>/gare/i.test(x.stop_name)&&x.stop_id.startsWith('FR:73011:'));
+            const areches=stops.filter(x=>/parking du col|le signal/i.test(x.stop_name));
+            const routeIds=new Set(routes.map(x=>x.route_id));
+            const tripIds=new Set([...index.tripById.values()].filter(t=>routeIds.has(t.route_id)).map(t=>t.trip_id));
+            console.log('ALTI_SOURCE',root,JSON.stringify({routes,gare,areches,trips:tripIds.size,routesTotal:index.routeById.size}));
+            for(const date of ['2026-12-18','2026-12-19','2026-12-20','2026-12-21','2026-12-22','2027-01-04','2027-04-10']){
+              const results=[[gare,areches],[areches,gare]].map(([from,to])=>from.flatMap(a=>to.flatMap(b=>api.directTrips(files,index,date,a.stop_id,b.stop_id))).filter(leg=>tripIds.has(leg.tripId)).map(x=>[x.departure,x.arrival]));
+              console.log('ALTI_JOUR', root,date,JSON.stringify(results));
+            }
+          }
+          JS
+      - name: Valider les courses et la réservation du samedi
+        if: always()
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const table = require('./scripts/alti22-hiver-2026-2027.json');
+          assert.equal(table.rows.length, 28);
+          const minutes = value => {
+            assert.match(value, /^([01]\d|2[0-3]):[0-5]\d$/);
+            return Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+          };
+          const invalid = [];
+          for (const row of table.rows) {
+            assert.equal(row.times.length, table.stops[row.direction].length);
+            const times = row.times.map(minutes);
+            if (times.some((time, i) => i > 0 && time < times[i - 1])) {
+              assert.equal(row.review, 'non_monotonic_stop_times');
+              invalid.push(row.times[0]);
+            } else {
+              assert.equal(row.review, undefined);
+            }
+            if (row.direction === 'to_albertville' && row.service.includes('Sam')) {
+              assert.equal(row.saturdayBooking, 'previous_day_before_12:00');
+            } else {
+              assert.equal(row.saturdayBooking, undefined);
+            }
+          }
+          assert.deepEqual(invalid, ['14:45']);
+          console.log('ALTI22_TIMETABLE_CHECK_OK');
+          JS
+      - name: Identifier les quais des navettes des Saisies
+        if: always()
+        run: |
+          curl -fsSL --retry 2 --max-time 60 'https://zenbus.net/gtfs/static/download.zip?dataset=lessaisies' -o /tmp/saisies.zip
+          python - <<'PY'
+          import csv, json
+          from io import TextIOWrapper
+          from zipfile import ZipFile
+          with ZipFile('/tmp/saisies.zip') as archive, archive.open('stops.txt') as table:
+              stops = list(csv.DictReader(TextIOWrapper(table, encoding='utf-8-sig')))
+          for row in stops:
+              print('ALTI22_ZENBUS', json.dumps({key: row.get(key) for key in ('stop_id', 'stop_name', 'stop_lat', 'stop_lon')}, ensure_ascii=False))
+          PY
+      - name: Relever les points d’arrêt cartographiés
+        if: always()
+        run: |
+          query='[out:json][timeout:12];(nwr["public_transport"]["name"~"Nantail|P.mont|Carret|Belambra|Office de Tourisme|Parking du Col|Mont.Blanc|Le Praz",i](45.62,6.35,45.80,6.67);nwr["highway"="bus_stop"]["name"~"Nantail|P.mont|Carret|Belambra|Office de Tourisme|Parking du Col|Mont.Blanc|Le Praz",i](45.62,6.35,45.80,6.67););out center;'
+          curl -fsSL --max-time 20 --get 'https://overpass-api.de/api/interpreter' --data-urlencode "data=$query" -o /tmp/osm-stops.json
+          python - <<'PY'
+          import json, re, unicodedata
+          with open('/tmp/osm-stops.json') as file:
+              rows = json.load(file)['elements']
+          for row in rows:
+              name = row.get('tags', {}).get('name', '')
+              key = unicodedata.normalize('NFKD', name).encode('ascii', 'ignore').decode().lower()
+              if re.search(r'nantail|pemont|carret|belambra|office de tourisme|parking du col|le col|mont.blanc|le praz', key):
+                  point = row.get('center', row)
+                  print('ALTI22_OSM', json.dumps([name, row['type'], row['id'], point['lat'], point['lon']], ensure_ascii=False))
+          PY
