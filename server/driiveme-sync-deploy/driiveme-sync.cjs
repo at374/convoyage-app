@@ -183,10 +183,19 @@ async function marquerMissionsAbsentes(url, key, userId, cycleStartedAt) {
 // d'arrivée, côté « arrivee ») a été relue APRÈS sa dernière apparition sans qu'elle y réapparaisse — preuve
 // certaine, pas une estimation de durée. Beaucoup plus réactif qu'un seuil fixe pour les zones lues souvent,
 // et sans le risque de retirer à tort une mission dont la zone n'a tout simplement pas encore été relue.
+function dedupliquerPassesReussies(passes) {
+  const uniques = new Map();
+  for (const p of passes) {
+    const k = p.cote + '|' + p.dep;
+    const precedent = uniques.get(k);
+    if (!precedent || Date.parse(p.debut) > Date.parse(precedent.debut)) uniques.set(k, p);
+  }
+  return [...uniques.values()];
+}
 async function enregistrerPassesReussies(url, key, userId, passesReussies) {
   if (!passesReussies.length) return;
   // Horodatage du début de la passe, jamais de sa fin.
-  const lignes = passesReussies.map((p) => ({ user_id: userId, platform: PLATFORM, cote: p.cote, dep: p.dep, lu_le: p.debut }));
+  const lignes = dedupliquerPassesReussies(passesReussies).map((p) => ({ user_id: userId, platform: PLATFORM, cote: p.cote, dep: p.dep, lu_le: p.debut }));
   await supabaseUpsert(url, key, 'plateforme_passes_etat', lignes, 'user_id,platform,cote,dep');
 }
 async function marquerMissionsDisparuesPrecisement(url, key, userId, passesReussies, idsVus) {
@@ -197,7 +206,7 @@ async function marquerMissionsDisparuesPrecisement(url, key, userId, passesReuss
   if (!rEtat.ok) throw new Error('lecture plateforme_passes_etat: ' + rEtat.status + ' ' + await rEtat.text());
   if (!rMissions.ok) throw new Error('lecture missions (purge précise): ' + rMissions.status + ' ' + await rMissions.text());
   // Ne pas réutiliser les anciens horodatages potentiellement erronés.
-  const etat = new Map(passesReussies.map((x) => [x.cote + '|' + x.dep, x.debut]));
+  const etat = new Map(dedupliquerPassesReussies(passesReussies).map((x) => [x.cote + '|' + x.dep, x.debut]));
   const missions = await rMissions.json();
   const idsDisparus = missions.filter((m) => {
     const vuDepart = m.from_department && etat.get('depart|' + m.from_department);
@@ -744,7 +753,11 @@ async function runSync() {
     await enregistrerPassesReussies(SUPABASE_URL, SERVICE_KEY, USER_ID, passesReussies);
     const nbDisparues = (!connexion && !cloudflareBloque && !blocageSilencieux) ? await marquerMissionsDisparuesPrecisement(SUPABASE_URL, SERVICE_KEY, USER_ID, passesReussies, new Set(rows.map(r => String(r.external_id)))) : 0;
     if (nbDisparues) console.log(`[driiveme-sync] ${nbDisparues} mission(s) disparue(s) détectée(s) par zone (purge précise)`);
-  } catch (e) { console.error(`[driiveme-sync] purge précise par zone échouée : ${e.message}`); }
+  } catch (e) {
+    if (statut === 'ok') statut = 'partiel';
+    detail = [detail, 'purge précise par zone échouée : ' + e.message].filter(Boolean).join(' · ');
+    console.error(`[driiveme-sync] purge précise par zone échouée : ${e.message}`);
+  }
   // Filet de secours (cf. commentaire sur marquerMissionsStagnantes) pour ce que la purge précise ne couvre
   // pas (départements manquants, démarrage à froid) : seuil large pour ne jamais retirer à tort une mission
   // dont la zone n'a simplement pas encore été relue.
