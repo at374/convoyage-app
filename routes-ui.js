@@ -169,7 +169,7 @@
     return bi;
   };
   // Positions des kiosques sur les bretelles, distinctes des voies principales.
-  const BRETELLES_PEAGE = [{"id":"aprr-area-ouvert-genay","points":[[45.9004394,4.8192932],[45.9002987,4.8194288]],"rampeKm":0.025},{"id":"aprr-area-ouvert-mionnay","points":[[45.8830042,4.8988918],[45.8830818,4.8990785]],"rampeKm":0.025},{"id":"adelac-ouvert-copponex","points":[[46.0500908,6.0805272],[46.0500358,6.0813407]],"rampeKm":0.01},{"id":"adelac-ouvert-cruseilles-a41n","points":[[45.9933364,6.1280537]],"rampeKm":0.008}];
+  const BRETELLES_PEAGE = [{"id":"aprr-area-ouvert-chesnes","points":[[45.65556,5.09793],[45.65572,5.09793]],"rampeKm":0.025},{"id":"aprr-area-ouvert-genay","points":[[45.9004394,4.8192932],[45.9002987,4.8194288]],"rampeKm":0.025},{"id":"aprr-area-ouvert-mionnay","points":[[45.8830042,4.8988918],[45.8830818,4.8990785]],"rampeKm":0.025},{"id":"adelac-ouvert-copponex","points":[[46.0500908,6.0805272],[46.0500358,6.0813407]],"rampeKm":0.01},{"id":"adelac-ouvert-cruseilles-a41n","points":[[45.9933364,6.1280537]],"rampeKm":0.008}];
   // Une barrière de bretelle exige le passage sur le segment GPS du trajet.
   const toucheBretelle = (a, b, p, rayon) => {
     if (!a || !b || p[0] < Math.min(a[0], b[0]) - 0.001 || p[0] > Math.max(a[0], b[0]) + 0.001 ||
