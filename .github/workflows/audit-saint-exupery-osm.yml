@@ -13,10 +13,27 @@ jobs:
         run: |
           python3 - <<'PY'
           import urllib.request, xml.etree.ElementTree as ET, math, json
-          url='https://api.openstreetmap.org/api/0.6/map?bbox=5.02,45.65,5.09,45.72'
-          req=urllib.request.Request(url,headers={'User-Agent':'ConvoyageUltra-A40-audit/1.0'})
-          with urllib.request.urlopen(req,timeout=60) as r:
-              root=ET.fromstring(r.read())
+          import time
+          root=ET.Element('osm')
+          seen=set()
+          for west in (5.02,5.055):
+              for south in (45.65,45.685):
+                  bbox=f'{west:.6f},{south:.6f},{west+0.035:.6f},{south+0.035:.6f}'
+                  url='https://api.openstreetmap.org/api/0.6/map?bbox='+bbox
+                  req=urllib.request.Request(url,headers={'User-Agent':'ConvoyageUltra-A40-audit/1.0'})
+                  try:
+                      with urllib.request.urlopen(req,timeout=60) as r:
+                          tile=ET.fromstring(r.read())
+                      print('Tile OK',bbox,len(tile))
+                      for e in tile:
+                          key=(e.tag,e.get('id'))
+                          if key not in seen:
+                              seen.add(key)
+                              root.append(e)
+                  except Exception as e:
+                      print('Tile failed',bbox,str(e))
+                      raise
+                  time.sleep(2)
           nodes={n.attrib['id']:n for n in root.findall('node')}
           def tags(e): return {t.attrib['k']:t.attrib['v'] for t in e.findall('tag')}
           ways=[(w.attrib['id'],tags(w),[n.attrib['ref'] for n in w.findall('nd')]) for w in root.findall('way') if tags(w).get('highway')]
