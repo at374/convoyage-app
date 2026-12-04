@@ -578,6 +578,17 @@
         "saturday"
       ],
       "note": "S’applique uniquement aux courses marquées (3). Aucun exemple retenu ne dépend de ce renfort."
+    },
+    "prototypeValidation": {
+      "checks": 28,
+      "testDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2027-03-26",
+        "2027-03-27"
+      ],
+      "scope": "Calcul par identifiants d’arrêt, sans GPS ni marche. Calendrier quotidien de test limité au chevauchement des dates publiées pour la ligne 5.",
+      "result": "Les quatre correspondances sont retrouvées avec 5 minutes de battement, exclues avec un minimum de 6 minutes et absentes après la période testée."
     }
   }
 }
