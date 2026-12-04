@@ -150,12 +150,10 @@
     // V248 : position corrigée de la barrière « St Martin Bellevue A41 N » : la grille officielle (31 km depuis Annecy Centre) la place à la jonction A41/A40 de Saint-Julien, pas à Allonzier.
     const CORR = { 'ST MARTIN BELLEVUE A41 N': [[46.1293, 6.0978], [46.1318, 6.1]] };
     j.g.forEach(g => { if (CORR[g[0]]) g[1] = CORR[g[0]]; });
-    PEAGES = { g: j.g, prix, conflits, v: j.v };
+    PEAGES = { g: j.g, prix, conflits, v: j.v, bretelles: BRETELLES_PEAGE };
     // V233 : stations et liaisons ajoutées (grilles officielles relues) — on ajoute seulement, on ne modifie jamais les 16 918 tarifs d'origine.
     try {
       const o = await fetch('peages-overlay.json').then(r => r.json());
-
-      PEAGES.bretelles = BRETELLES_PEAGE;
       for (const n of (o.gares || [])) { { const e = PEAGES.g.find(g => g[0] === n.nom); if (!e) PEAGES.g.push([n.nom, n.points]); else if (n.ajout) e[1] = e[1].concat(n.ajout); } }   // V295 : champ « ajout » de l'overlay = points supplémentaires d'une gare déjà en base (ex. Aubagne Est)
       const ix = nom => PEAGES.g.findIndex(g => g[0] === nom);
       for (const q of (o.paires || [])) { const x = ix(q[0]), y = ix(q[1]); enregistrerTarif(prix, conflits, x, y, [q[2], q[3], q[4]]); }
