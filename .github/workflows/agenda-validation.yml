@@ -34,7 +34,7 @@ jobs:
           node tests/geo-adresse-repli.test.cjs
           node tests/transport-geocode-missing.test.cjs
       - name: Run exact address and walking regression tests
-        run: node --test tests/geo-exact-address-priority.test.cjs tests/transport-address-history.test.cjs tests/transport-exact-walk-endpoints.test.cjs tests/transport-hub-more-trips.test.cjs
+        run: node --test tests/geo-exact-address-priority.test.cjs tests/geo-nearest-number.test.cjs tests/transport-address-history.test.cjs tests/transport-exact-walk-endpoints.test.cjs tests/transport-hub-more-trips.test.cjs
       - name: Run Plaque W competence regression tests
         run: node --test tests/plaque-w.test.cjs
 
