@@ -49,10 +49,6 @@ def mobilitydata_swiss_gtfs_url():
     return hosted
 # Réseaux extraits de l'agrégat : motifs sur agency_name / agency_id (normalisés sans accents, minuscules).
 EXTRACT = [
-    {'id': 'zou-proximite-forcalquier', 'network': 'ZOU ! Proximité (Forcalquier, Manosque, Digne)',
-     'url': 'https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/',
-     'pattern': r'^zop:2$', 'route_ids': {'ZOP:480', 'ZOP:482', 'ZOP:483'},
-     'bounds': [43.80, 5.74, 44.13, 6.26], 'keep_transfers': True, 'download_limit': 120 * 1024 * 1024},
     {'id': 'jybus-rumilly', 'network': "J'y bus Rumilly", 'pattern': r"j.?y ?bus|rumilly", 'bounds': [45.80, 5.85, 45.93, 6.05]},
     {'id': 'tam-amberieu', 'network': 'TAM Ambérieu-en-Bugey', 'pattern': r"\btam\b|amberieu", 'bounds': [45.90, 5.28, 46.02, 5.45]},
     {'id': 'cars-region-isere', 'network': 'Cars Région Isère', 'pattern': r"cars? region.*isere|\bisere\b", 'bounds': [44.69, 4.74, 45.89, 6.36]},
@@ -118,6 +114,10 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'zou-proximite-forcalquier', 'network': 'ZOU ! Proximité (Forcalquier, Manosque, Digne)',
+     'url': 'https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/',
+     'pattern': r'^zop:2$', 'route_ids': {'ZOP:480', 'ZOP:482', 'ZOP:483'},
+     'bounds': [43.80, 5.74, 44.13, 6.26], 'keep_transfers': True, 'download_limit': 120 * 1024 * 1024},
     {'id': 'vai-embrun', 'network': 'Vaï Embrun', 'dataset': 'reseau-vai-embrun', 'url': 'https://transport.data.gouv.fr/resources/84175/download', 'bounds': [44.49,6.42,44.61,6.57]},
     {'id': 'tig-issoudun', 'network': 'TIG+R Issoudun', 'dataset': 'issoudun-offre-theorique-mobilite-reseau-urbain', 'url': 'https://transport.data.gouv.fr/resources/83531/download', 'bounds': [46.70,1.75,47.15,2.25]},
     {'id': 'u-vagabondu', 'network': 'U Vagabondu', 'dataset': 'u-vagabondu', 'url': 'https://transport.data.gouv.fr/resources/84068/download', 'bounds': [41.95,8.48,42.45,9.12]},
