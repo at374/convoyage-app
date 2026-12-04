@@ -2,10 +2,13 @@
 
 Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1384 / 1400 contrôles réussis ; 3 calendriers expirés ; 13 échecs.**
+**1387 / 1403 contrôles réussis ; 3 calendriers expirés ; 13 échecs.**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
+| zou_proximite_forcalquier (samedi) | zou-proximite-forcalquier.zip | 227 | OK | 2026-12-05 07:25:00 retrouvée (5 départs proposés) |
+| zou_proximite_forcalquier (dimanche) | zou-proximite-forcalquier.zip | 227 | OK | 2026-12-06 19:20:00 retrouvée (1 départs proposés) |
+| zou_proximite_forcalquier (semaine) | zou-proximite-forcalquier.zip | 227 | OK | 2026-12-07 07:30:00 retrouvée (10 départs proposés) |
 | transcove_carpentras (samedi) | transcove-carpentras.zip | 694 | OK | 2026-12-05 06:17:00 retrouvée (24 départs proposés) |
 | transcove_carpentras (semaine) | transcove-carpentras.zip | 694 | OK | 2026-12-07 07:01:00 retrouvée (51 départs proposés) |
 | cmonbus_cavaillon (samedi) | cmonbus-cavaillon.zip | 551 | OK | 2026-12-05 08:00:00 retrouvée (24 départs proposés) |
@@ -165,9 +168,9 @@ Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | transaltitude-isere (semaine) | transaltitude-isere.zip | 179 | OK | 2026-12-07 15:45:00 retrouvée (1 départs proposés) |
 | max_mende (samedi) | max-mende.zip | 266 | OK | 2026-12-05 08:35:00 retrouvée (4 départs proposés) |
 | max_mende (semaine) | max-mende.zip | 266 | OK | 2026-12-07 07:12:00 retrouvée (36 départs proposés) |
-| tcl (samedi) | tcl-lyon.zip | 108260 | OK | 2026-12-05 06:00:00 retrouvée (48 départs proposés) |
-| tcl (dimanche) | tcl-lyon.zip | 108260 | OK | 2026-12-06 07:30:00 retrouvée (28 départs proposés) |
-| tcl (semaine) | tcl-lyon.zip | 108260 | OK | 2026-12-07 06:00:00 retrouvée (53 départs proposés) |
+| tcl (samedi) | tcl-lyon.zip | 104488 | OK | 2026-12-05 06:00:00 retrouvée (271 départs proposés) |
+| tcl (dimanche) | tcl-lyon.zip | 104488 | OK | 2026-12-06 06:30:00 retrouvée (284 départs proposés) |
+| tcl (semaine) | tcl-lyon.zip | 104488 | OK | 2026-12-07 06:00:00 retrouvée (52 départs proposés) |
 | cars_isere (samedi) | cars-region-isere.zip | 3868 | OK | 2026-12-05 17:30:00 retrouvée (4 départs proposés) |
 | cars_isere (dimanche) | cars-region-isere.zip | 3868 | OK | 2026-12-06 18:40:00 retrouvée (3 départs proposés) |
 | cars_isere (semaine) | cars-region-isere.zip | 3868 | OK | 2026-12-07 08:40:00 retrouvée (2 départs proposés) |
@@ -736,9 +739,9 @@ Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | tao_orleans (samedi) | tao-orleans.zip | 16749 | OK | 2026-12-05 07:13:00 retrouvée (84 départs proposés) |
 | tao_orleans (dimanche) | tao-orleans.zip | 16749 | OK | 2026-12-06 06:00:27 retrouvée (58 départs proposés) |
 | tao_orleans (semaine) | tao-orleans.zip | 16749 | OK | 2026-12-07 07:32:00 retrouvée (93 départs proposés) |
-| idfm_paris (samedi) | idfm-paris.zip | 54149 | OK | 2026-12-05 06:00:04 retrouvée (85 départs proposés) |
-| idfm_paris (dimanche) | idfm-paris.zip | 54149 | OK | 2026-12-06 06:00:04 retrouvée (3 départs proposés) |
-| idfm_paris (semaine) | idfm-paris.zip | 54149 | OK | 2026-12-07 06:00:04 retrouvée (1551 départs proposés) |
+| idfm_paris (samedi) | idfm-paris.zip | 54148 | OK | 2026-12-05 06:00:04 retrouvée (85 départs proposés) |
+| idfm_paris (dimanche) | idfm-paris.zip | 54148 | OK | 2026-12-06 06:00:04 retrouvée (3 départs proposés) |
+| idfm_paris (semaine) | idfm-paris.zip | 54148 | OK | 2026-12-07 06:00:04 retrouvée (1551 départs proposés) |
 | transilien_idf (samedi) | transilien-idf.zip | 26439 | OK | 2026-12-05 13:26:50 retrouvée (68 départs proposés) |
 | transilien_idf (dimanche) | transilien-idf.zip | 26439 | OK | 2026-12-06 12:54:00 retrouvée (15 départs proposés) |
 | transilien_idf (semaine) | transilien-idf.zip | 26439 | OK | 2026-12-07 09:29:00 retrouvée (76 départs proposés) |
