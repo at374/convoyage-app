@@ -815,6 +815,12 @@ function assess(j,task,fareFor){
  // Un centre-ville permet de chercher, mais ne confirme jamais l'arrivée à l'adresse exacte.
  if(task.approximateEndpoint===true)reasons.push('point de départ ou d’arrivée approximatif (centre-ville) : adresse exacte à vérifier');
  const legs=j.legs;
+ for(const [side,actual] of [['from',legs[0]?.fromPoint],['to',legs.at(-1)?.toPoint]]){
+  if(!['gps','adresse'].includes(task[side+'Precision']))continue;
+  const expected=pointMarcheP21(pt(task[side]));
+  if(!expected||!pt(actual)||meters(expected,pt(actual))>1)
+   reasons.push('marche vers le point GPS exact '+(side==='from'?'de départ':'d’arrivée')+' non calculée');
+ }
  const dep=ms(legs[0]?.departure),arr=ms(legs[legs.length-1]?.arrival);
  let chrono=Number.isFinite(dep)&&Number.isFinite(arr)&&arr>=dep,prev=dep;
  for(const l of legs){const a=ms(l.departure),b=ms(l.arrival);
@@ -3692,8 +3698,9 @@ function missingWalkLabels(journey,task){
 function extraWalksComplete(journey,task){
  const legs=journey?.legs||[];
  if(!legs.length||!pt(task?.from)||!pt(task?.to))return false;
- const connected=(a,b)=>!!pt(a)&&!!pt(b)&&meters(pt(a),pt(b))<=SAME_POINT_M;
- if(!connected(pointMarcheP21(pt(task.from)),legs[0].fromPoint)||!connected(legs.at(-1).toPoint,pointMarcheP21(pt(task.to))))return false;
+ const connected=(a,b,tolerance=SAME_POINT_M)=>!!pt(a)&&!!pt(b)&&meters(pt(a),pt(b))<=tolerance;
+ const tolerance=side=>['gps','adresse'].includes(task[side+'Precision'])?1:SAME_POINT_M;
+ if(!connected(pointMarcheP21(pt(task.from)),legs[0].fromPoint,tolerance('from'))||!connected(legs.at(-1).toPoint,pointMarcheP21(pt(task.to)),tolerance('to')))return false;
  if(legs.some((l,i)=>i>0&&!connected(legs[i-1].toPoint,l.fromPoint)))return false;
  if(legs.some(l=>l.kind==='walk'&&(!finite(l.distanceMeters)||l.distanceMeters<0||!finite(l.durationSeconds)||l.durationSeconds<0||
   !Number.isFinite(ms(l.departure))||!Number.isFinite(ms(l.arrival))||Math.abs(ms(l.arrival)-ms(l.departure)-l.durationSeconds*1000)>1000||
