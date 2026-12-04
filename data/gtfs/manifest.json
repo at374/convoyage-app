@@ -19,8 +19,8 @@
   "zou-proximite-forcalquier": {
    "network": "ZOU ! Proximité (Avignon, Apt, Forcalquier, Manosque, Digne)",
    "file": "zou-proximite-forcalquier.zip",
-   "sha256": "61f9a530bfc8db4f96e8c02ea8a8eb7093c4d1a2d6416a1628448ec387bd5294",
-   "bytes": 33452,
+   "sha256": "2d37f42633875886e0c163ea7d4cea1c6971f6cff0bfe1ac43c05ac23a85b62a",
+   "bytes": 34132,
    "origin": "https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/",
    "bounds": [
     43.8,
@@ -31,9 +31,9 @@
    "agencies": [
     "ZOU ! Proximité"
    ],
-   "routes": 4,
-   "trips": 210,
-   "stops": 192,
+   "routes": 5,
+   "trips": 215,
+   "stops": 206,
    "fares": false
   },
   "jybus-rumilly": {
