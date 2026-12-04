@@ -10,9 +10,9 @@ function extract(n) {
 }
 const {BRETELLES_PEAGE,barrieresTraversees,gareProche}=new Function(['dist','gareProche','BRETELLES_PEAGE','toucheBretelle','barrieresTraversees'].map(extract).join('\n')+'\nreturn {BRETELLES_PEAGE,barrieresTraversees,gareProche};')();
 const prefix='aprr-area-ouvert-';
-const ids=[prefix+'scionzier',prefix+'bonneville-ouest',prefix+'bonneville-est',prefix+'cluses-centre','atmb-cluses-aval'];
+const ids=[prefix+'scionzier',prefix+'bonneville-ouest',prefix+'bonneville-est',prefix+'cluses-centre','atmb-cluses-aval','atmb-cluses-plein'];
 const b=BRETELLES_PEAGE.filter(x=>ids.includes(x.id));
-assert.equal(b.length,5);
+assert.equal(b.length,6);
 // OSM map API audit run 47411345768, 2026-12-04.
 const routes=[
  [0,[[46.0683627,6.5529531],[46.0682356,6.5536972],[46.0681440,6.5544087]]],
@@ -21,8 +21,8 @@ const routes=[
  [1,[[46.0734244,6.3830306],[46.0734563,6.3829504],[46.0734880,6.3828737]]],
  [2,[[46.0699357,6.4243716],[46.0701298,6.4246072],[46.0703587,6.4248968]]],
  [2,[[46.0704327,6.4247614],[46.0701874,6.4244577],[46.0700017,6.4242253]]],
- [3,[[46.0467306,6.5979678],[46.0469502,6.5966093],[46.0471290,6.5958719]]],
- [3,[[46.0468376,6.5957596],[46.0466785,6.5964898],[46.0466215,6.5968060]]],
+ [5,[[46.0467306,6.5979678],[46.0469502,6.5966093],[46.0471290,6.5958719]]],
+ [5,[[46.0468376,6.5957596],[46.0466785,6.5964898],[46.0466215,6.5968060]]],
  [4,[[46.0482201,6.5892204],[46.0481876,6.5892970],[46.0481558,6.5893707]]],
  [4,[[46.0489104,6.5896493],[46.0489314,6.5895640],[46.0489507,6.5894853]]],
 ];
@@ -31,7 +31,7 @@ routes.forEach(([i,shape],n)=>test(ids[i]+' lane '+n+' both directions',()=>{
 }));
 test('coordinates match overlay and tariffs are preserved',()=>{
  const o=require('../peages-overlay.json');
- const prices=[[2.3,4.3],[1.3,2.3],[1.7,3.1],[2.5,4.3],[2.3,4.3]];
+ const prices=[[2.3,4.3],[1.3,2.3],[1.7,3.1],[2.5,4.3],[2.3,4.3],[4.8,8.6]];
  ids.forEach((id,i)=>{
   assert.deepEqual(o.barrieres.find(x=>x.id===id).points,b.find(x=>x.id===id).points);
   prices[i].forEach((a,c)=>assert.ok(o.tarifs.some(t=>t.b===id&&t.c===c+1&&t.a===a)));
@@ -48,7 +48,7 @@ test('Cluses Centre ramp geometry is distinct from the mainline booths',()=>{
  [[46.0466808,6.5955347],[46.0465240,6.5963818],[46.0464670,6.5966651]]
  ];
  for(const shape of shapes) for(const sh of [shape,[...shape].reverse()]) {
-  assert.deepEqual(barrieresTraversees({b},sh,0,sh.length-1),[]);
+  assert.deepEqual(barrieresTraversees({b},sh,0,sh.length-1).map(v=>v.id),[ids[3]]);
  }
 });
 
@@ -83,7 +83,7 @@ test('legacy toll radius also merges dense samples and retains distinct crossing
 test('Cluses tariff composition uses actual engine without adding a third full-route charge',()=>{
  const overlay=require('../peages-overlay.json');
  const engine=require('../peage-engine.js').creerMoteur({versions:overlay.tarifs.map(t=>({id:t.id,barrier_station_id:t.b||null,vehicle_class:t.c,amount_eur:t.a,status:t.s,effective_from:t.f,effective_to:t.t||null,tariff_context:t.k||null,source_url:t.u==null?null:overlay.u[t.u]}))});
- const cases=[[['aprr-area-ouvert-cluses-centre'],2.5,4.3],[['atmb-cluses-aval'],2.3,4.3],[['aprr-area-ouvert-cluses-centre','atmb-cluses-aval'],4.8,8.6]];
+ const cases=[[['aprr-area-ouvert-cluses-centre'],2.5,4.3],[['atmb-cluses-aval'],2.3,4.3],[['aprr-area-ouvert-cluses-centre','atmb-cluses-aval'],4.8,8.6],[['atmb-cluses-plein'],4.8,8.6]];
  for(const [ids,c1,c2] of cases) for(const order of [ids,[...ids].reverse()]) {
   const passages=order.map((id,k)=>({type:'barriere',station:id,group:id,passage:k}));
   for(const [c,expected] of [[1,c1],[2,c2]]) {
