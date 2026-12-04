@@ -1158,6 +1158,7 @@ function nationalResourceForTrip(resources,operator,from,to){
 // sur l'étendue réelle des arrêts (marge ~3 km). Les réseaux urbains « 5 métropoles / villes de France »
 // ajoutés le 20/11 ont un écart résiduel de 10-12 % (quelques km, suburbs) jugé mineur, non corrigé ici.
 const LOCAL_GTFS_NETWORKS=[
+ ['zou_proximite_sophia','ZOU ! Proximité (Nice, Vence, Sophia Antipolis)','zou-proximite-sophia.zip',[43.58,7.01,43.76,7.31]],
  ['zou_proximite_nice_menton','ZOU ! Proximité (Nice, Monaco, Menton)','zou-proximite-nice-menton.zip',[43.66,7.25,43.83,7.52]],
  ['zou_proximite_paillon','ZOU ! Proximité (Nice, Contes, L’Escarène, Lucéram et Peille)','zou-proximite-paillon.zip',[43.67,7.25,43.96,7.41]],
  ['zou_proximite_nice_vallees','ZOU ! Proximité (Nice, Valberg, Guillaumes, Entraunes)','zou-proximite-nice-vallees.zip',[43.64,6.72,44.21,7.24]],
