@@ -4,7 +4,7 @@
 'use strict';
 importScripts('transport-catalogue.js','transport-gtfs-index.js?v=proximite-gtfs-20261125','transport-gtfs-time.js','transport-gtfs-federation.js?v=transferts-gtfs-20261125','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=low-memory-20261204','transport-gtfs-flex-courses.js');
 const feeds=new Map();
-let readyFeedLimit=6;
+let readyFeedLimit=2;
 const downloads=new Map();
 const cacheFetch=async(url,init)=>{
  if(!self.caches||!/\/data\/gtfs\/[^/?]+\.zip(\?|$)/.test(String(url)))return fetch(url,init);
