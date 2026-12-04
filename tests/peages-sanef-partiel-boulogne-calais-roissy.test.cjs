@@ -282,3 +282,110 @@ test('A16 Boulogne–Abbeville : les 22 autres relations lisibles concordent en 
     for (const value of values) assert.deepEqual(value, [c1, c2], origin + ' → ' + destination);
   }
 });
+
+test('SANEF A26 : 89 couples vérifiés en classes 1 et 2', () => {
+  // Grille officielle applicable au 1er février 2026, pages 2 et 3.
+  // https://www.groupe.sanef.com/sites/default/files/2026-01/2026_02-Grille-Sanef.pdf
+  // Les cellules ambiguës de la version indexée restent hors de ce contrôle.
+  const tarifs = decoderPrix();
+  const stations = idxByNorm();
+  const reference = [
+    ["CALAIS (péage de Setques)","LILLERS N°5",5.5,9],
+    ["AIRE-SUR-LA-LYS N°4","LILLERS N°5",1.6,2.6],
+    ["CALAIS (péage de Setques)","BÉTHUNE N°6",7.1,10.6],
+    ["AIRE-SUR-LA-LYS N°4","BÉTHUNE N°6",2.8,4.2],
+    ["LILLERS N°5","BÉTHUNE N°6",1.1,1.5],
+    ["CALAIS (péage de Setques)","NŒUX-LES-MINES N°6.1",8,11.7],
+    ["AIRE-SUR-LA-LYS N°4","NŒUX-LES-MINES N°6.1",3.4,5],
+    ["LILLERS N°5","NŒUX-LES-MINES N°6.1",1.4,2.2],
+    ["BÉTHUNE N°6","NŒUX-LES-MINES N°6.1",0.5,0.7],
+    ["CALAIS (péage de Setques)","LIÉVIN N°6.2",8.7,12.8],
+    ["AIRE-SUR-LA-LYS N°4","LIÉVIN N°6.2",4.1,6],
+    ["LILLERS N°5","LIÉVIN N°6.2",1.9,3],
+    ["BÉTHUNE N°6","LIÉVIN N°6.2",1,1.7],
+    ["NŒUX-LES-MINES N°6.1","LIÉVIN N°6.2",0.5,0.8],
+    ["CALAIS (péage de Setques)","ARRAS NORD (A26) N°7",9.3,13.5],
+    ["AIRE-SUR-LA-LYS N°4","ARRAS NORD (A26) N°7",4.8,7.5],
+    ["LILLERS N°5","ARRAS NORD (A26) N°7",3,4.8],
+    ["BÉTHUNE N°6","ARRAS NORD (A26) N°7",2,3],
+    ["NŒUX-LES-MINES N°6.1","ARRAS NORD (A26) N°7",1.4,2.3],
+    ["LIÉVIN N°6.2","ARRAS NORD (A26) N°7",1,1.5],
+    ["CALAIS (péage de Setques)","MARQUION N°8",11.7,17],
+    ["AIRE-SUR-LA-LYS N°4","MARQUION N°8",8,11.2],
+    ["LILLERS N°5","MARQUION N°8",5.5,9.2],
+    ["BÉTHUNE N°6","MARQUION N°8",4.1,6.4],
+    ["NŒUX-LES-MINES N°6.1","MARQUION N°8",3.5,5.7],
+    ["LIÉVIN N°6.2","MARQUION N°8",3.3,4.8],
+    ["ARRAS NORD (A26) N°7","MARQUION N°8",2.2,3.6],
+    ["CALAIS (péage de Setques)","MASNIÈRES N°9",12.3,18.3],
+    ["AIRE-SUR-LA-LYS N°4","MASNIÈRES N°9",8.8,12.9],
+    ["LILLERS N°5","MASNIÈRES N°9",6.4,10.2],
+    ["BÉTHUNE N°6","MASNIÈRES N°9",5.8,9.2],
+    ["NŒUX-LES-MINES N°6.1","MASNIÈRES N°9",5.1,7.8],
+    ["LIÉVIN N°6.2","MASNIÈRES N°9",4.6,7.1],
+    ["ARRAS NORD (A26) N°7","MASNIÈRES N°9",3.5,5.4],
+    ["MARQUION N°8","MASNIÈRES N°9",1.2,1.7],
+    ["CALAIS (péage de Setques)","SAINT-QUENTIN SUD N°11",15.9,23.9],
+    ["AIRE-SUR-LA-LYS N°4","SAINT-QUENTIN SUD N°11",11.6,18],
+    ["LILLERS N°5","SAINT-QUENTIN SUD N°11",9.6,14.7],
+    ["BÉTHUNE N°6","SAINT-QUENTIN SUD N°11",8.9,13.5],
+    ["NŒUX-LES-MINES N°6.1","SAINT-QUENTIN SUD N°11",8.1,12.6],
+    ["LIÉVIN N°6.2","SAINT-QUENTIN SUD N°11",7.9,11.7],
+    ["ARRAS NORD (A26) N°7","SAINT-QUENTIN SUD N°11",7,11.2],
+    ["MARQUION N°8","SAINT-QUENTIN SUD N°11",4,6.2],
+    ["MASNIÈRES N°9","SAINT-QUENTIN SUD N°11",2.5,4],
+    ["SAINT-QUENTIN NORD N°10","SAINT-QUENTIN SUD N°11",0.8,1],
+    ["CALAIS (péage de Setques)","LA FÈRE N°12",16.9,25.1],
+    ["AIRE-SUR-LA-LYS N°4","LA FÈRE N°12",11.9,18.4],
+    ["LILLERS N°5","LA FÈRE N°12",10.3,15.4],
+    ["BÉTHUNE N°6","LA FÈRE N°12",9.8,14.6],
+    ["NŒUX-LES-MINES N°6.1","LA FÈRE N°12",9.3,14.1],
+    ["LIÉVIN N°6.2","LA FÈRE N°12",9.3,13.5],
+    ["ARRAS NORD (A26) N°7","LA FÈRE N°12",8.3,12.2],
+    ["MARQUION N°8","LA FÈRE N°12",5.3,8.1],
+    ["MASNIÈRES N°9","LA FÈRE N°12",4.2,6.1],
+    ["SAINT-QUENTIN NORD N°10","LA FÈRE N°12",2,3.3],
+    ["SAINT-QUENTIN SUD N°11","LA FÈRE N°12",1.5,2.2],
+    ["CALAIS (péage de Setques)","LAON N°13",19.7,29.7],
+    ["AIRE-SUR-LA-LYS N°4","LAON N°13",14.9,22.2],
+    ["LILLERS N°5","LAON N°13",12.7,19.4],
+    ["BÉTHUNE N°6","LAON N°13",11.9,18.4],
+    ["NŒUX-LES-MINES N°6.1","LAON N°13",11.7,17.6],
+    ["LIÉVIN N°6.2","LAON N°13",11,16.3],
+    ["ARRAS NORD (A26) N°7","LAON N°13",10.2,14.7],
+    ["MARQUION N°8","LAON N°13",7.1,11.1],
+    ["MASNIÈRES N°9","LAON N°13",5.8,9.2],
+    ["SAINT-QUENTIN NORD N°10","LAON N°13",3.9,5.4],
+    ["SAINT-QUENTIN SUD N°11","LAON N°13",2.9,4.6],
+    ["LA FÈRE N°12","LAON N°13",1.3,1.9],
+    ["CALAIS (péage de Setques)","GUIGNICOURT N°14",21.1,32.9],
+    ["AIRE-SUR-LA-LYS N°4","GUIGNICOURT N°14",16,24.7],
+    ["LILLERS N°5","GUIGNICOURT N°14",14.6,22.3],
+    ["BÉTHUNE N°6","GUIGNICOURT N°14",14.5,21.7],
+    ["NŒUX-LES-MINES N°6.1","GUIGNICOURT N°14",13.6,21],
+    ["LIÉVIN N°6.2","GUIGNICOURT N°14",13.3,19.8],
+    ["ARRAS NORD (A26) N°7","GUIGNICOURT N°14",12.4,19],
+    ["SAINT-QUENTIN NORD N°10","GUIGNICOURT N°14",6.2,10.1],
+    ["LA FÈRE N°12","GUIGNICOURT N°14",3.8,5.6],
+    ["LAON N°13","GUIGNICOURT N°14",2.2,3.6],
+    ["AIRE-SUR-LA-LYS N°4","REIMS (péage de Courcy)",21.5,32],
+    ["LILLERS N°5","REIMS (péage de Courcy)",20,28.6],
+    ["BÉTHUNE N°6","REIMS (péage de Courcy)",18.2,27.1],
+    ["NŒUX-LES-MINES N°6.1","REIMS (péage de Courcy)",17.5,26.2],
+    ["ARRAS NORD (A26) N°7","REIMS (péage de Courcy)",16.1,24],
+    ["MARQUION N°8","REIMS (péage de Courcy)",13.3,20.5],
+    ["MASNIÈRES N°9","REIMS (péage de Courcy)",11.8,16.9],
+    ["SAINT-QUENTIN NORD N°10","REIMS (péage de Courcy)",9.8,14.6],
+    ["LA FÈRE N°12","REIMS (péage de Courcy)",6.8,10.3],
+    ["LAON N°13","REIMS (péage de Courcy)",4.8,7.7],
+    ["GUIGNICOURT N°14","REIMS (péage de Courcy)",2.4,3.7]
+  ];
+  for (const [origin, destination, c1, c2] of reference) {
+    const origins = stations.get(norm(origin)) || [];
+    const destinations = stations.get(norm(destination)) || [];
+    const values = origins.flatMap(a => destinations.map(b => tarifs.get(Math.min(a, b) * 1000 + Math.max(a, b)))).filter(Boolean);
+    const label = origin + ' → ' + destination;
+    assert.ok(values.length, label);
+    for (const value of values) assert.deepEqual(value, [c1, c2], label);
+  }
+});
