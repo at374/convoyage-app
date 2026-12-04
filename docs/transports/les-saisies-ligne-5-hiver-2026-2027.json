@@ -459,7 +459,15 @@
       "latitude": 45.7727537,
       "longitude": 6.6409716,
       "landmark": "Gare aval de la télécabine de la Ruelle",
-      "source": "https://www.openstreetmap.org/node/320900886"
+      "source": "https://www.openstreetmap.org/node/320900886",
+      "corroboration": {
+        "site": "Parking de Belleville, gare aval de la télécabine de la Ruelle",
+        "status": "Site du terminus corroboré. Position du point d’embarquement sur le site à confirmer.",
+        "sources": [
+          "https://www.mairie-hauteluce.fr/stationnement/",
+          "https://politique.pappers.fr/commune/document/1b2cea43fabe03f0309d66e4fe7328bd820833e8"
+        ]
+      }
     }
   ],
   "prototypeValidation": {
@@ -488,7 +496,11 @@
       "daily": true,
       "source": "https://www.lessaisies.com/offres/belleville-hauteluce-fr-4068318/"
     },
-    "note": "La fiche d’arrêt indique une ouverture quotidienne, avec des dates différentes de celles de la brochure. Le GTFS intitulé Station des Saisies (ressource 84203) couvre uniquement la navette estivale Col’ette."
+    "note": "La fiche d’arrêt indique une ouverture quotidienne, avec des dates différentes de celles de la brochure. Le GTFS intitulé Station des Saisies (ressource 84203) couvre uniquement la navette estivale Col’ette.",
+    "historicalContext": {
+      "note": "Le rapport de présentation du PLU décrit les navettes hivernales comme quotidiennes pour la saison 2019–2020. Cette information ne fixe pas le calendrier 2026–2027.",
+      "source": "https://politique.pappers.fr/commune/document/1b2cea43fabe03f0309d66e4fe7328bd820833e8"
+    }
   },
   "transferExamples": {
     "status": "Correspondances théoriques relevées dans la brochure. Dates et point d’embarquement à Val Joly à confirmer.",
