@@ -1001,5 +1001,25 @@
       "source": "https://www.lessaisies.com/offres/parking-du-col-bus-les-saisies-fr-4068940/",
       "note": "Parking du Col – Bus, distinct du Signal. Point d’embarquement de la ligne 3 à confirmer."
     }
-  ]
+  ],
+  "prototypeValidation": {
+    "scope": "Test local du moteur GTFS sur les 15 arrêts localisés, en supposant les courses régulières quotidiennes sur la période de la brochure.",
+    "indexedStops": 15,
+    "indexedTrips": 37,
+    "cases": 1890,
+    "stopTimes": 541,
+    "skippedCalls": 16,
+    "dates": [
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-19",
+      "2026-12-20",
+      "2026-12-26",
+      "2027-03-19",
+      "2027-03-20",
+      "2027-03-26",
+      "2027-03-27"
+    ],
+    "result": "Toutes les paires et bornes contrôlées reproduisent la grille. Les renforts sont exclus le samedi et hors de leur période. Les arrêts omis sur certaines courses ne sont pas proposés."
+  }
 }
