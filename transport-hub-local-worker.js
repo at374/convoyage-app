@@ -85,7 +85,7 @@ const runCorrespondances=async data=>{
  // faire croire à une heure limite artificielle qui ne serait due qu'à la borne de scan.
  const {nets,date,from,to,window,realWindow,sameNetworkRadius,crossNetworkRadius,maxWaitMinutes}=data;
  const marginWindow=realWindow||window;
- const loaded=(await Promise.all(nets.map(async n=>{
+ const loadNetwork=async n=>{
   try{
    const feed=await feedFor(n.urls,date);
    // 21/11/2026 : datasetId doit être propagé dans source (CPGTFSFederation.crossNetworkTrips exige des
@@ -93,7 +93,13 @@ const runCorrespondances=async data=>{
    // ci-dessous pour que le bouton « Tous les horaires » fonctionne aussi sur les résultats de correspondance (Y22).
    return {...feed,source:{...feed.source,network:n.name,datasetId:n.id},__urls:n.urls,__bbox:n.bbox};
   }catch(_){return null;}
- }))).filter(Boolean);
+ };
+ // On modest devices, avoid inflating every archive concurrently. All networks
+ // and pairs are still examined; only the loading order changes.
+ const loaded=[];
+ if(data.lowMemory===true){
+  for(const n of nets){const feed=await loadNetwork(n);if(feed)loaded.push(feed);}
+ }else loaded.push(...(await Promise.all(nets.map(loadNetwork))).filter(Boolean));
  if(loaded.length<1)return [];
  const rows=[];
  for(let i=0;i<loaded.length;i++){
