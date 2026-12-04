@@ -4,6 +4,7 @@
 'use strict';
 importScripts('transport-catalogue.js','transport-gtfs-index.js?v=proximite-gtfs-20261125','transport-gtfs-time.js','transport-gtfs-federation.js?v=transferts-gtfs-20261125','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=index-mission-20261125','transport-gtfs-flex-courses.js');
 const feeds=new Map();
+let readyFeedLimit=6;
 const downloads=new Map();
 const cacheFetch=async(url,init)=>{
  if(!self.caches||!/\/data\/gtfs\/[^/?]+\.zip(\?|$)/.test(String(url)))return fetch(url,init);
@@ -51,7 +52,7 @@ const feedFor=async(urls,date)=>{
    {fetcher:cacheFetch,indexServiceDates:[date],retainSourceTables:false}).then(feed=>{
     entry.done=true;
     const ready=[...feeds].filter(([,value])=>value.done);
-    while(ready.length>6)feeds.delete(ready.shift()[0]);
+    while(ready.length>readyFeedLimit)feeds.delete(ready.shift()[0]);
     return feed;
    }).catch(error=>{feeds.delete(key);throw error;});
   feeds.set(key,entry);
@@ -135,6 +136,7 @@ const runNational=async data=>{
 };
 self.onmessage=async({data})=>{
  const {id,op}=data||{};
+ if(data?.lowMemory===true){readyFeedLimit=1;const ready=[...feeds].filter(([,entry])=>entry.done);while(ready.length>readyFeedLimit)feeds.delete(ready.shift()[0]);}
  if(op==='correspondances'){
   try{self.postMessage({id,rows:await runCorrespondances(data)});}
   catch(e){self.postMessage({id,error:String(e&&e.message||e)});}
