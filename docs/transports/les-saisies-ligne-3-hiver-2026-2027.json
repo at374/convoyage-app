@@ -894,5 +894,87 @@
         }
       ]
     }
+  ],
+  "stopLocations": [
+    {
+      "name": "Hauteluce - La Combe",
+      "latitude": 45.752178,
+      "longitude": 6.588321,
+      "source": "https://www.lessaisies.com/offres/la-combe-hauteluce-fr-4068587/"
+    },
+    {
+      "name": "Hauteluce Village",
+      "latitude": 45.749124,
+      "longitude": 6.583053,
+      "source": "https://www.lessaisies.com/offres/hauteluce-village-hauteluce-fr-4070167/"
+    },
+    {
+      "name": "Hauteluce - Le Chozal",
+      "latitude": 45.74979,
+      "longitude": 6.580757,
+      "source": "https://www.lessaisies.com/offres/le-chozal-hauteluce-fr-4068935/"
+    },
+    {
+      "name": "Le Praz",
+      "latitude": 45.748285,
+      "longitude": 6.578708,
+      "source": "https://www.lessaisies.com/offres/le-praz-hauteluce-fr-4068902/"
+    },
+    {
+      "name": "Les Pémonts",
+      "latitude": 45.744422,
+      "longitude": 6.567668,
+      "source": "https://www.lessaisies.com/offres/les-pemonts-hauteluce-fr-4070247/"
+    },
+    {
+      "name": "Nantailly",
+      "latitude": 45.743134,
+      "longitude": 6.555555,
+      "source": "https://www.lessaisies.com/offres/nantailly-hauteluce-fr-4068987/"
+    },
+    {
+      "name": "Les Carrets",
+      "latitude": 45.753309,
+      "longitude": 6.54487,
+      "source": "https://www.lessaisies.com/offres/les-carrets-les-saisies-fr-4069713/"
+    },
+    {
+      "name": "Chenavelle",
+      "latitude": 45.755383,
+      "longitude": 6.5448,
+      "source": "https://www.lessaisies.com/offres/chenavelle-les-saisies-fr-4069158/"
+    },
+    {
+      "name": "Le Very",
+      "latitude": 45.756308,
+      "longitude": 6.541377,
+      "source": "https://www.lessaisies.com/offres/le-very-les-saisies-fr-4069434/"
+    },
+    {
+      "name": "Office du Tourisme",
+      "latitude": 45.757366,
+      "longitude": 6.539007,
+      "source": "https://www.lessaisies.com/offres/office-de-tourisme-les-saisies-fr-4070043/"
+    },
+    {
+      "name": "Espace Erwin-Eckl",
+      "latitude": 45.759066,
+      "longitude": 6.534908,
+      "source": "https://www.lessaisies.com/offres/espace-erwin-eckl-les-saisies-fr-4068840/"
+    },
+    {
+      "name": "Les Saisies - Le Signal",
+      "latitude": 45.760645,
+      "longitude": 6.533492,
+      "source": "https://www.lessaisies.com/offres/le-signal-les-saisies-fr-4070000/"
+    }
+  ],
+  "stopsToLocate": [
+    "Bouchère",
+    "Les Culas",
+    "Arc en Ciel",
+    "Portes des Saisies",
+    "Chardons",
+    "Le Col"
   ]
 }
