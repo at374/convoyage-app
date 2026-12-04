@@ -848,5 +848,16 @@
         "source": "https://www.transit.land/explore/stops/s-u0hshn1q7d-bisanne1500station"
       }
     ]
-  }
+  },
+  "externalFeedChecks": [
+    {
+      "source": "https://transport.data.gouv.fr/resources/84135",
+      "result": "Archive datée du 29 juillet 2026 : 11 lignes et 309 arrêts. La navette N02 et l’arrêt La Perle des Alpes sont absents. LE PLANAY - CENTRE (45.6717, 6.5421) est un homonyme du terminus Bisanne 1500 - Le Planay (45.737001, 6.500211).",
+      "excludedStopId": "FR:73034:ZE:72745:ARLYSERE"
+    },
+    {
+      "source": "https://www.transit.land/explore/operators/o-zenbus~les~saisies/routes/r-u0hsh-2",
+      "result": "La version publique consultée passe directement de Le Planay à La Râche. Le point d’embarquement de La Perle des Alpes reste à localiser."
+    }
+  ]
 }
