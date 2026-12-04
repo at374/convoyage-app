@@ -1392,17 +1392,21 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // Préparation à l'avance (application ouverte) : de 12 h à 0 h avant la prise en charge d'une mission ACCEPTÉE de l'agenda, les fichiers d'horaires utiles
   // (aller, jonction, retour) sont téléchargés d'avance (sans être lus, pour ne pas figer l'écran) et gardés sur le téléphone : « Visualisation des transports » démarre sans attente réseau.
   const preparees = new Set(); let preparationEnCours = false;
+  const appareilMemoireReduite = () => { try { return window.CPNatif?.modeMemoireReduite?.() === true || (Number(navigator.deviceMemory)>0 && Number(navigator.deviceMemory)<=3); } catch (_) { return false; } };
   async function preparerTransports() {
-    if (preparationEnCours || document.hidden) return;
+    // Le préchargement spéculatif n'est pas nécessaire sur un appareil modeste.
+    // Le pré-calcul GPS à 15 minutes de la livraison est indépendant et conservé.
+    if (preparationEnCours || document.hidden || appareilMemoireReduite()) return;
     const Hub = window.CPTransportHub; if (!Hub || !Hub.makeProviders) return;
     preparationEnCours = true;
+    let P;
     try {
       const now = Date.now(), reg = etat.reglages || {};
       const hl = reg.domicile_lat, hn = reg.domicile_lng;
       const home = hl != null && hn != null && hl !== '' && hn !== '' && Number.isFinite(Number(hl)) && Number.isFinite(Number(hn)) ? { lat: Number(hl), lon: Number(hn) } : null;
       const liste = (etat.missions || []).filter(m => m.kind === 'acceptee' && m.platform && m.external_id != null && m.status !== 'annulee' && m.status !== 'terminee')
         .map(m => ({ m, t: missionTiming(m) })).filter(x => Number.isFinite(Date.parse(x.t.pickup || ''))).sort((a, b) => Date.parse(a.t.pickup) - Date.parse(b.t.pickup));
-      const P = Hub.makeProviders(window, {});
+      P = Hub.makeProviders(window, {});
       const pt = g => { const c = g && Number.isFinite(Number(g.lat)) && Number.isFinite(Number(g.lng)) ? g : null; return c ? { lat: Number(c.lat), lon: Number(c.lng) } : null; };
       for (let i = 0; i < liste.length; i++) {
         const { m, t } = liste[i], debut = Date.parse(t.pickup);
@@ -1410,6 +1414,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const cle = t.key + '|' + String(t.pickup).slice(0, 10);
         if (preparees.has(cle)) continue;
         preparees.add(cle);
+        while(preparees.size>128)preparees.delete(preparees.values().next().value);
         const suivante = liste[i + 1] ? liste[i + 1].m : null;
         try { await pointsMission(m); if (suivante) await pointsMission(suivante); } catch (_) { }
         const fin = t.planned || t.deadline;
@@ -1427,7 +1432,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           }
         }
       }
-    } finally { preparationEnCours = false; }
+    } finally { try { P?.dispose?.(); } finally { preparationEnCours = false; } }
   }
   setTimeout(preparerTransports, 8000); setInterval(preparerTransports, 15 * 60000);
   if (typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(preparerTransports, 3000); });
@@ -1493,8 +1498,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   function listeMissions(conserverPage = false) {
     planifierGps();
     const zoneListe = $('liste'); if (!zoneListe) return;
-    let memoireReduite = false;
-    try { memoireReduite = window.CPNatif?.modeMemoireReduite?.() === true || (Number(navigator.deviceMemory)>0 && Number(navigator.deviceMemory)<=3); } catch (_) {}
+    const memoireReduite = appareilMemoireReduite();
     const taillePage = 40;
     if (conserverPage !== true) zoneListe.__cpMissionLimit = taillePage;
     const limite = memoireReduite ? (zoneListe.__cpMissionLimit || taillePage) : Infinity;
