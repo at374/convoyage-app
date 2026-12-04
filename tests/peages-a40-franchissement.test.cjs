@@ -51,3 +51,14 @@ test('Cluses Centre ramp geometry is distinct from the mainline booths',()=>{
   assert.deepEqual(barrieresTraversees({b},sh,0,sh.length-1),[]);
  }
 });
+
+test('mixed route refuses a missing fixed toll even when closed-system price is complete',async()=>{
+ const make=(R,O,bar)=>new Function('dens','decode','calculPeage','chargerOverlay','barrieresTraversees',extract('prixTroncon')+'\nreturn prixTroncon;')(x=>x,x=>x,async()=>R,async()=>O,()=>bar);
+ const R={x:{c1:10,c2:20,reste:0,ouv:['scionzier']},n:1,h:[]};
+ const sh=[[46,6],[46.1,6.1]];
+ const O={m:{trajet:(_p,c)=>({complet:true,total:c===1?2.3:4.3})}};
+ assert.equal((await make(R,O,[])(sh)).x,null);
+ assert.equal((await make(R,null,[])(sh)).x,null);
+ assert.equal((await make(R,O,[{id:'aprr-area-ouvert-bonneville-est'}])(sh)).x,null);
+ assert.deepEqual((await make(R,O,[{id:'aprr-area-ouvert-scionzier'}])(sh)).x,{c1:12.3,c2:24.3});
+});
