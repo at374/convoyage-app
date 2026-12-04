@@ -64,17 +64,27 @@ jobs:
           import json, urllib.request, urllib.parse, unicodedata, re, math
           def norm(s):
               return re.sub(r'[^a-z0-9]+',' ',''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c))).strip()
-          query = {'q':'25 chemin de la Mouche 69230 Saint-Genis-Laval','limit':10,'type':'housenumber'}
-          url = 'https://data.geopf.fr/geocodage/search?' + urllib.parse.urlencode(query)
-          with urllib.request.urlopen(url,timeout=30) as response:
-              features=json.load(response)['features']
+          queries=[
+              {'q':'25 chemin de la Mouche 69230 Saint-Genis-Laval','limit':10,'type':'housenumber'},
+              {'q':'25 chemin de la Mouche Saint Genis Laval','limit':20},
+              {'q':'25 chemin de la Mouche','postcode':'69230','limit':20},
+              {'q':'25 chemin de la mouche','citycode':'69204','limit':20},
+              {'q':'chemin de la Mouche Saint Genis Laval','limit':20,'type':'street'},
+              {'q':'25 chemin de la Mouche 69230','limit':20},
+          ]
           matches=[]
-          for f in features:
-              p=f['properties']
-              coords=f['geometry']['coordinates']
-              print('MOUCHE_CANDIDATE:',json.dumps({'properties':p,'coordinates':coords},ensure_ascii=False))
-              if p.get('type')=='housenumber' and str(p.get('housenumber'))=='25' and norm(p.get('street',''))=='chemin de la mouche' and norm(p.get('city',''))=='saint genis laval' and str(p.get('postcode'))=='69230' and len(coords)==2 and all(math.isfinite(x) for x in coords):
-                  matches.append(f)
+          for query in queries:
+              print('MOUCHE_QUERY:',json.dumps(query,ensure_ascii=False))
+              url='https://data.geopf.fr/geocodage/search?'+urllib.parse.urlencode(query)
+              with urllib.request.urlopen(url,timeout=20) as response:
+                  features=json.load(response)['features']
+              print('MOUCHE_COUNT:',len(features))
+              for f in features:
+                  p=f['properties']
+                  coords=f['geometry']['coordinates']
+                  print('MOUCHE_CANDIDATE:',json.dumps({'properties':p,'coordinates':coords},ensure_ascii=False))
+                  if p.get('type')=='housenumber' and str(p.get('housenumber'))=='25' and norm(p.get('street',''))=='chemin de la mouche' and norm(p.get('city',''))=='saint genis laval' and str(p.get('postcode'))=='69230' and len(coords)==2 and all(math.isfinite(x) for x in coords):
+                      matches.append(f)
           assert matches, 'Exact address not verified'
           assert len({tuple(f['geometry']['coordinates']) for f in matches})==1, 'Conflicting coordinates'
           print('MOUCHE_VERIFIED:',json.dumps(matches[0],ensure_ascii=False))
