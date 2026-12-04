@@ -618,6 +618,8 @@ MIRROR = [
     {'id': 'na-pays-basque', 'network': 'CA Pays Basque (Bayonne, Biarritz, bus)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/b73f66c4-9aad-4a7f-807c-cdda002eae18', 'bounds': [43.05, -1.68, 43.54, -0.84]},
     {'id': 'na-grand-dax', 'network': 'Grand Dax (bus)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/1984dfab-a5e2-4a3a-8eda-96afa73c6fa0', 'bounds': [43.65, -1.13, 43.8, -0.97]},
     {'id': 'na-libournais', 'network': 'CA du Libournais (bus)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/c521df03-4d5c-4b38-afee-ef6c0f43a491', 'bounds': [44.8, -0.41, 45.08, 0.05]},
+    {'id': 'biscabus-biscarrosse', 'network': 'Biscabus Biscarrosse (saisonnier)', 'dataset': 'biscabus', 'url': 'https://transport.data.gouv.fr/resources/83203/download', 'bounds': [44.30, -1.32, 44.52, -1.05]},
+    {'id': 'sud-gironde-mobilites', 'network': 'Sud Gironde Mobilités', 'dataset': 'offre-de-transport-cc-sud-gironde', 'url': 'https://transport.data.gouv.fr/resources/83853/download', 'bounds': [44.25, -0.75, 44.75, 0.05]},
     {'id': 'na-grand-cognac', 'network': 'Grand Cognac (bus)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/7a0c4ec1-628d-4b72-b180-f0c2e750112f', 'bounds': [45.5, -0.44, 45.82, 0.03]},
     {'id': 'na-grand-angouleme', 'network': 'Grand Angoulême (bus)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/5c268fe2-3912-475b-9191-f3a6fe06a525', 'bounds': [45.49, -0.04, 45.8, 0.41]},
     {'id': 'na-la-rochelle', 'network': 'La Rochelle (bus)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/030b9c31-4237-4355-a4d5-842861d225be', 'bounds': [46.0, -1.24, 46.27, -0.9]},
