@@ -79,3 +79,17 @@ test('legacy toll radius also merges dense samples and retains distinct crossing
  assert.equal(count(Array.from({length:401},(_,i)=>[46,6+(i-200)*0.00001])),1);
  assert.equal(count([[46,5.99],[46,6],[46,6.01],[46.01,6.01],[46.01,6],[46,6],[46,5.99]]),2);
 });
+
+test('Cluses tariff composition uses actual engine without adding a third full-route charge',()=>{
+ const overlay=require('../peages-overlay.json');
+ const engine=require('../peage-engine.js').creerMoteur({versions:overlay.tarifs.map(t=>({id:t.id,barrier_station_id:t.b||null,vehicle_class:t.c,amount_eur:t.a,status:t.s,effective_from:t.f,effective_to:t.t||null,tariff_context:t.k||null,source_url:t.u==null?null:overlay.u[t.u]}))});
+ const cases=[[['aprr-area-ouvert-cluses-centre'],2.5,4.3],[['atmb-cluses-aval'],2.3,4.3],[['aprr-area-ouvert-cluses-centre','atmb-cluses-aval'],4.8,8.6]];
+ for(const [ids,c1,c2] of cases) for(const order of [ids,[...ids].reverse()]) {
+  const passages=order.map((id,k)=>({type:'barriere',station:id,group:id,passage:k}));
+  for(const [c,expected] of [[1,c1],[2,c2]]) {
+   const result=engine.trajet(passages,c,'2026-12-04');
+   assert.equal(result.complet,true);
+   assert.equal(result.total,expected);
+  }
+ }
+});
