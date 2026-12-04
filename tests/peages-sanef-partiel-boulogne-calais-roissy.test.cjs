@@ -59,9 +59,12 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const fs = require('node:fs');
+const path = require('node:path');
 const aprr = require('../peages-aprr.json');
 
-const SANEF_PATH = '/tmp/claude-0/-home-claude/c7c9ce3a-820f-532b-bac1-cdca9bdf0d53/scratchpad/sanef2026.txt';
+const SANEF_PATH = process.env.SANEF_TARIFS_PATH ||
+  path.join(__dirname, '..', 'data', 'sources-officielles', 'Tarifs_SANEF_2026.txt');
+const sourceSanefDisponible = fs.existsSync(SANEF_PATH);
 
 function isPureNumbers(l) { return /^[\s]*[\d,]+([\s]+[\d,]+)*[\s]*$/.test(l) && l.trim().length > 0; }
 function isAxisHeader(l) { return /AUTOROUTE/i.test(l) && !/[\d],[\d]/.test(l); }
@@ -117,7 +120,7 @@ function idxByNorm() {
   return m;
 }
 
-test('les 2 premieres sections (classe 1 et classe 2) du fichier SANEF parsent avec une integrite triangulaire parfaite (22 puis 33 gares, 0 anomalie)', () => {
+test('les 2 premieres sections (classe 1 et classe 2) du fichier SANEF parsent avec une integrite triangulaire parfaite (22 puis 33 gares, 0 anomalie)', { skip: !sourceSanefDisponible && 'Extraction officielle SANEF absente (SANEF_TARIFS_PATH)' }, () => {
   const all = fs.readFileSync(SANEF_PATH, 'utf8').split('\n');
   const c1 = cleanTables(parseSection(all.slice(9, 118)));
   const c2 = cleanTables(parseSection(all.slice(119, 228)));
@@ -125,7 +128,7 @@ test('les 2 premieres sections (classe 1 et classe 2) du fichier SANEF parsent a
   assert.deepEqual(c2.map(t => t.length), [22, 33]);
 });
 
-test('sur les 759 relations possibles de ces 2 sections, 0 divergence de prix (653 relations resolues)', () => {
+test('sur les 759 relations possibles de ces 2 sections, 0 divergence de prix (653 relations resolues)', { skip: !sourceSanefDisponible && 'Extraction officielle SANEF absente (SANEF_TARIFS_PATH)' }, () => {
   const all = fs.readFileSync(SANEF_PATH, 'utf8').split('\n');
   const c1 = cleanTables(parseSection(all.slice(9, 118)));
   const c2 = cleanTables(parseSection(all.slice(119, 228)));
@@ -150,7 +153,7 @@ test('sur les 759 relations possibles de ces 2 sections, 0 divergence de prix (6
   assert.ok(matched >= 650, 'trouve ' + matched);
 });
 
-test('seuls 4 noms restent non resolus par la seule normalisation dans ces 2 sections : AUMALE, L\'ISLE-ADAM, SAINT-OMER (reellement absents) et SENLIS (deja present ailleurs sous "PARIS / ROISSY", voir tests dedies ci-dessous)', () => {
+test('seuls 4 noms restent non resolus par la seule normalisation dans ces 2 sections : AUMALE, L\'ISLE-ADAM, SAINT-OMER (reellement absents) et SENLIS (deja present ailleurs sous "PARIS / ROISSY", voir tests dedies ci-dessous)', { skip: !sourceSanefDisponible && 'Extraction officielle SANEF absente (SANEF_TARIFS_PATH)' }, () => {
   const all = fs.readFileSync(SANEF_PATH, 'utf8').split('\n');
   const c1 = cleanTables(parseSection(all.slice(9, 118)));
   const idx = idxByNorm();
