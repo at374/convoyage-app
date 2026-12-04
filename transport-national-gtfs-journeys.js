@@ -19,7 +19,7 @@ function directForDay(files,index,date,from,to,radiusMeters){
  const direct=indexer.nearbyDirectTrips(files,index,date,from,to,radiusMeters);
  if(direct.length<=3000){
   cache.set(key,direct);
-  while(cache.size>(lowMemory()?1:6))cache.delete(cache.keys().next().value);
+  while(cache.size>(lowMemory()?1:2))cache.delete(cache.keys().next().value);
  }
  return direct;
 }
@@ -117,7 +117,7 @@ async function loadAndSearch({operator,resource,fetcher,signal,loadOptions={},fe
    indexServiceDates:[date],retainSourceTables:false});
   feedByDate?.set(date,pending);
   if(feedByDate){
-   while(feedByDate.size>(lowMemory()?1:4))feedByDate.delete(feedByDate.keys().next().value);
+   while(feedByDate.size>(lowMemory()?1:2))feedByDate.delete(feedByDate.keys().next().value);
    pending.catch(()=>{if(feedByDate.get(date)===pending)feedByDate.delete(date);});
   }
  }
