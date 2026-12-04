@@ -708,6 +708,8 @@
       // GPS fourni par la plateforme mais qui n'est que le centre de la commune (adresse de rue connue ailleurs dans la commune) :
       // un point d'adresse trouvé par le service officiel est alors préféré.
       const cache = POINTS[cleAdresse(m, cote)];
+      // A verified full address takes priority even when the platform point is nearby.
+      if (cache?.precision === 'adresse' && Number.isFinite(cache.lat) && Number.isFinite(cache.lng)) return { lat: cache.lat, lng: cache.lng, precision: 'adresse' };
       if (cache && ((cache.precision === 'adresse' || cache.precision === 'rue') && centreCommune(m, cote, Number(p.lat), Number(p.lng)) || (['adresse','rue'].includes(cache.precision) && volOiseauKm(cache, { lat: Number(p.lat), lng: Number(p.lng) }) * 1000 > (cache.precision==='adresse'?150:400)))) return { lat: cache.lat, lng: cache.lng, precision: cache.precision };
       // 23/11/2026 (Laurent : arrivée GPS jamais détectée à une livraison Albertville) : certaines plateformes (Hiflow)
       // donnent pour « destination » le centre de la commune, même quand une adresse de rue précise est fournie à côté
