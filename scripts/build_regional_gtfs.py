@@ -1190,19 +1190,23 @@ def main():
     ap.add_argument('--out', default='data/gtfs')
     ap.add_argument('--offline', action='store_true', help='ne pas télécharger les flux propres (tests)')
     ap.add_argument('--courchevel-only', action='store_true', help='actualiser uniquement le GTFS câble Courchevel')
+    ap.add_argument('--network', choices=sorted(s['id'] for s in MIRROR), help='actualiser un seul miroir GTFS officiel')
     args = ap.parse_args()
+    if args.network and (args.courchevel_only or args.offline or args.aggregate):
+        ap.error('--network incompatible avec --courchevel-only, --offline et --aggregate')
     os.makedirs(args.out, exist_ok=True)
-    if args.courchevel_only:
-        spec = next(s for s in MIRROR if s['id'] == 'courchevel-cable')
+    if args.courchevel_only or args.network:
+        network = 'courchevel-cable' if args.courchevel_only else args.network
+        spec = next(s for s in MIRROR if s['id'] == network)
         manifest_path = os.path.join(args.out, 'manifest.json')
         with open(manifest_path, encoding='utf-8') as f:
             manifest = json.load(f)
-        origin = current_dataset_zip(spec['dataset'], spec['url'])
+        origin = current_dataset_zip(spec['dataset'], spec['url']) if spec.get('dataset') else spec['url']
         p = download(origin, MAX_OUT)
         try:
             with zipfile.ZipFile(p) as z:
                 trips, times = validate(z)
-                if 'frequencies.txt' not in z.namelist() or not count_rows(z, 'frequencies.txt'):
+                if network == 'courchevel-cable' and ('frequencies.txt' not in z.namelist() or not count_rows(z, 'frequencies.txt')):
                     raise ValueError('fréquences Courchevel absentes')
                 _, stops = read_table(z, 'stops.txt')
                 south, west, north, east = spec['bounds']
