@@ -389,3 +389,28 @@ test('SANEF A26 : 89 couples vérifiés en classes 1 et 2', () => {
     for (const value of values) assert.deepEqual(value, [c1, c2], label);
   }
 });
+
+test('A26 Guignicourt et Courcy : la matrice concorde avec les tarifs recoupés dans l’overlay', () => {
+  const overlay = require('../peages-overlay.json');
+  const stations = idxByNorm();
+  const tarifs = decoderPrix();
+  // L’extraction HTML du PDF décale certaines cellules. Comparer à la
+  // matrice et aux relevés historiques de l’exploitant documentés dans src_paires.
+  for (const [origin, destination, c1, c2] of [
+    ['MARQUION', 'GUIGNICOURT', 9.4, 14.4],
+    ['MASNIÈRES', 'GUIGNICOURT', 8.3, 11.8],
+    ['SAINT-QUENTIN SUD', 'GUIGNICOURT', 6, 9.2],
+    ['CALAIS', 'REIMS', 26.6, 38.7],
+    ['LIÉVIN', 'REIMS', 16.6, 25.2],
+    ['SAINT-QUENTIN SUD', 'REIMS', 8.6, 12.6],
+  ]) {
+    const label = origin + ' → ' + destination;
+    const [a] = stations.get(norm(origin));
+    const [b] = stations.get(norm(destination));
+    assert.deepEqual(tarifs.get(Math.min(a, b) * 1000 + Math.max(a, b)), [c1, c2], label);
+    const sources = overlay.paires.filter(([x, y]) =>
+      (x === origin && y === destination) || (x === destination && y === origin));
+    assert.ok(sources.length >= 2, label);
+    for (const row of sources) assert.deepEqual(row.slice(2, 4), [c1, c2], label);
+  }
+});
