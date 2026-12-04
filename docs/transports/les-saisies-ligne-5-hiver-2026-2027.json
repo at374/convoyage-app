@@ -489,5 +489,49 @@
       "source": "https://www.lessaisies.com/offres/belleville-hauteluce-fr-4068318/"
     },
     "note": "La fiche d’arrêt indique une ouverture quotidienne, avec des dates différentes de celles de la brochure. Le GTFS intitulé Station des Saisies (ressource 84203) couvre uniquement la navette estivale Col’ette."
+  },
+  "transferExamples": {
+    "status": "Correspondances théoriques relevées dans la brochure. Dates et point d’embarquement à Val Joly à confirmer.",
+    "source": "https://www.lessaisies.com/app/uploads/les-saisies/2026/11/navettes-hiver-les-saisies-hauteluce-bisanne1500.pdf#page=6",
+    "journeys": [
+      {
+        "legs": [
+          {
+            "line": 3,
+            "from": "Les Saisies - Le Col",
+            "departure": "09:15",
+            "to": "Hauteluce - Le Chozal",
+            "arrival": "09:40"
+          },
+          {
+            "line": 5,
+            "from": "Hauteluce - Le Chozal",
+            "departure": "09:45",
+            "to": "Hauteluce Domaine skiable Val Joly",
+            "arrival": "10:20"
+          }
+        ],
+        "transferMinutes": 5
+      },
+      {
+        "legs": [
+          {
+            "line": 5,
+            "from": "Hauteluce Domaine skiable Val Joly",
+            "departure": "09:00",
+            "to": "Hauteluce - La Combe",
+            "arrival": "09:10"
+          },
+          {
+            "line": 3,
+            "from": "Hauteluce - La Combe",
+            "departure": "09:15",
+            "to": "Les Saisies - Le Signal",
+            "arrival": "09:45"
+          }
+        ],
+        "transferMinutes": 5
+      }
+    ]
   }
 }
