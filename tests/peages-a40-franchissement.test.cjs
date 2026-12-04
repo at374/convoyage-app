@@ -93,3 +93,15 @@ test('Cluses tariff composition uses actual engine without adding a third full-r
   }
  }
 });
+
+test('closed-system twin matching excludes fixed toll aliases but retains ordinary twins',()=>{
+ const source=extract('prixExact');
+ const start=source.indexOf('const jum =');
+ const end=source.indexOf('\n',start);
+ assert.ok(start>=0&&end>start);
+ const P={g:[['ORDINARY',[[46,6]]],['ORDINARY TWIN',[[46,6.0001]]],['SCIONZIER',[[46,6.0001]]],['FIXED ALIAS',[[46,6.0001]]]]};
+ const dist=new Function(extract('dist')+'\nreturn dist;')();
+ const jum=new Function('P','dist','OUV','bretelles','const jc = new Map();'+source.slice(start,end)+'\nreturn jum;')(P,dist,{SCIONZIER:[2.3,4.3]},[{id:'aprr-area-ouvert-fixed-alias'}]);
+ assert.deepEqual(jum(0),[0,1]);
+ assert.deepEqual(jum(1),[1,0]);
+});
