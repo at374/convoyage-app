@@ -1,0 +1,50 @@
+name: Audit winter Alti 22 source
+on:
+  pull_request:
+    paths:
+      - 'scripts/alti22-hiver-2026-2027.json'
+      - '.github/workflows/audit-alti22-source.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate timetable and inspect official GTFS stops
+        run: |
+          curl -fsSL --retry 2 --max-time 60 https://transport.data.gouv.fr/resources/84135/download -o /tmp/alti.zip
+          python3 - <<'PY'
+          import csv, io, json, zipfile, unicodedata, re
+          from pathlib import Path
+          table=json.loads(Path('scripts/alti22-hiver-2026-2027.json').read_text())
+          assert len(table['rows']) == 28
+          valid=[]
+          for row in table['rows']:
+              times=row['times']
+              assert len(times)==len(table['stops'][row['direction']])
+              assert all(re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]', t) for t in times)
+              if times != sorted(times):
+                  assert row.get('review') == 'non_monotonic_stop_times'
+              else:
+                  assert not row.get('review')
+                  valid.append(row)
+          assert len(valid)==27
+          def norm(s):
+              return ' '.join(re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFKD',s.lower()).encode('ascii','ignore').decode()).split())
+          with zipfile.ZipFile('/tmp/alti.zip') as z:
+              def read(n):
+                  path=next(p for p in z.namelist() if p.rsplit('/',1)[-1]==n+'.txt')
+                  return list(csv.DictReader(io.TextIOWrapper(z.open(path),encoding='utf-8-sig')))
+              routes=read('routes')
+              stops=read('stops')
+              print('LINE22',json.dumps([r for r in routes if norm(r.get('route_short_name','')) in ('22','arl l22','alti 22')],ensure_ascii=False))
+              for label in sorted(set(sum(table['stops'].values(),[]))):
+                  tokens=norm(label).split()
+                  query=' '.join(t for t in tokens if t not in ('albertville','les','saisies','du','de'))
+                  matches=[{k:s.get(k) for k in ('stop_id','stop_name','stop_lat','stop_lon')} for s in stops if query and query in norm(s.get('stop_name',''))]
+                  print('STOP_CANDIDATES',label,json.dumps(matches,ensure_ascii=False))
+          print('27 coherent timetable rows; candidates require manual geographic validation.')
+          PY
