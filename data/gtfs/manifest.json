@@ -3,6 +3,19 @@
  "generatedAt": "2026-12-04T05:08:37.484535+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+  "transagglo-manosque": {
+   "network": "Trans'Agglo (Manosque – DLVA)",
+   "file": "transagglo-manosque.zip",
+   "sha256": "e76964b154fc6809e3fa02052b33e11e2f80023f1f2c2168ffca3977c9a3d47b",
+   "bytes": 112190,
+   "origin": "https://transport.data.gouv.fr/resources/83789/download",
+   "bounds": [
+    43.6,
+    5.65,
+    44.02,
+    6.25
+   ]
+  },
   "zou-proximite-forcalquier": {
    "network": "ZOU ! Proximité (Forcalquier, Manosque, Digne)",
    "file": "zou-proximite-forcalquier.zip",
