@@ -824,5 +824,10 @@
         "https://www.openstreetmap.org/node/6206634164"
       ]
     }
-  ]
+  ],
+  "prototypeValidation": {
+    "checks": 846,
+    "scope": "Test local par identifiants d’arrêt, sans GPS ni marche. Circulation quotidienne supposée pendant la période de la brochure. Le renvoi (2) vers Bisanne reste à confirmer.",
+    "result": "Les courses de 18 h 10 et 19 h 10 depuis Le Planay terminent à Plan du Pré. Le premier départ vers Bisanne est à 8 h 25 de Plan du Pré et à 8 h 50 des Carrets."
+  }
 }
