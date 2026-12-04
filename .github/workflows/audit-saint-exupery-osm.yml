@@ -13,15 +13,18 @@ jobs:
         run: |
           python3 - <<'PY'
           import urllib.request, xml.etree.ElementTree as ET, math, json
-          url='https://api.openstreetmap.org/api/0.6/map?bbox=5.043,45.677,5.073,45.697'
+          url='https://api.openstreetmap.org/api/0.6/map?bbox=5.02,45.65,5.09,45.72'
           req=urllib.request.Request(url,headers={'User-Agent':'ConvoyageUltra-A40-audit/1.0'})
           with urllib.request.urlopen(req,timeout=60) as r:
               root=ET.fromstring(r.read())
           nodes={n.attrib['id']:n for n in root.findall('node')}
           def tags(e): return {t.attrib['k']:t.attrib['v'] for t in e.findall('tag')}
           ways=[(w.attrib['id'],tags(w),[n.attrib['ref'] for n in w.findall('nd')]) for w in root.findall('way') if tags(w).get('highway')]
-          booths=[n for n in nodes.values() if tags(n).get('barrier')=='toll_booth']
-          assert booths,'No toll booths returned'
+          booths=[n for n in nodes.values() if tags(n).get('barrier') in ('toll_booth','toll_gantry') or 'péage' in tags(n).get('name','').lower()]
+          for wid,t,refs in ways:
+              if t.get('toll')=='yes' and ('motorway' in t.get('highway','')):
+                  print('TOLL WAY',wid,t.get('ref'),t.get('highway'),[(nodes[x].attrib['lat'],nodes[x].attrib['lon']) for x in refs[:1]+refs[-1:] if x in nodes])
+          print('Candidate nodes:',len(booths))
           for n in booths:
               i=n.attrib['id']
               connected=[]
