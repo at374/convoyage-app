@@ -30,3 +30,17 @@ for (const [id, ramps, main] of fixtures) {
     }
   }
 }
+
+test('Chesnes exige le franchissement du péage de la bretelle', () => {
+  const barrier = barriers.find(item => item.id === 'aprr-area-ouvert-chesnes');
+  assert.ok(barrier);
+  // Segments de contrôle autour des points du référentiel officiel.
+  const main = [[45.65450, 5.09464], [45.65450, 5.09820]];
+  const ramp = [[45.65556, 5.09750], [45.65556, 5.09830]];
+  for (const points of [main, main.toReversed()]) {
+    assert.equal(detect({ b: [barrier] }, points, 0, 1).length, 0);
+  }
+  for (const points of [ramp, ramp.toReversed()]) {
+    assert.equal(detect({ b: [barrier] }, points, 0, 1).length, 1);
+  }
+});
