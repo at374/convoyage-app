@@ -62,3 +62,20 @@ test('mixed route refuses a missing fixed toll even when closed-system price is 
  assert.equal((await make(R,O,[{id:'aprr-area-ouvert-bonneville-est'}])(sh)).x,null);
  assert.deepEqual((await make(R,O,[{id:'aprr-area-ouvert-scionzier'}])(sh)).x,{c1:12.3,c2:24.3});
 });
+
+test('national toll deduplication is independent of GPS sampling density',()=>{
+ const barrier={id:'synthetic',points:[[46,6]],rampeKm:0.015};
+ const count=sh=>barrieresTraversees({b:[barrier]},sh,0,sh.length-1).length;
+ const dense=Array.from({length:201},(_,i)=>[46,6+(i-100)*0.000002]);
+ assert.equal(count(dense),1);
+ assert.equal(count([[46,5.999],[46,6.001]]),1);
+ const loop=[[46,5.999],[46,6],[46,6.001],[46.001,6.001],[46.001,6],[46,6],[46,5.999]];
+ assert.equal(count(loop),2);
+ assert.equal(count([...loop].reverse()),2);
+});
+test('legacy toll radius also merges dense samples and retains distinct crossings',()=>{
+ const barrier={id:'legacy',points:[[46,6]]};
+ const count=sh=>barrieresTraversees({b:[barrier]},sh,0,sh.length-1).length;
+ assert.equal(count(Array.from({length:401},(_,i)=>[46,6+(i-200)*0.00001])),1);
+ assert.equal(count([[46,5.99],[46,6],[46,6.01],[46.01,6.01],[46.01,6],[46,6],[46,5.99]]),2);
+});
