@@ -32,6 +32,12 @@ jobs:
           for name,points in [('Geneva A1',[(46.179,6.113),(46.231,6.111)]),('Geneva centre',[(46.204,6.147),(46.207,6.151)]),('France only',[(45.90,6.12),(45.93,6.12)])]:
               route=post('route',dict(locations=[dict(lat=a,lon=b) for a,b in points],costing='auto'))
               shape=decode(route['trip']['legs'][0]['shape'])
-              trace=post('trace_attributes',dict(shape=shape,costing='auto',shape_match='edge_walk'))
-              print(name, 'admins:',json.dumps(trace.get('admins')), 'edges:',json.dumps([{k:e.get(k) for k in ('road_class','use','toll','country_code','end_node','begin_shape_index','end_shape_index')} for e in trace.get('edges',[])]),flush=True)
+              trace=post('trace_attributes',dict(shape=shape,costing='auto',shape_match='map_snap',filters=dict(action='include',attributes=['edge.road_class','edge.use','edge.toll','edge.begin_shape_index','edge.end_shape_index','admin.country_code','node.admin_index','shape','matched.point','matched.type','matched.edge_index','matched.distance_from_trace_point'])))
+              admins=trace.get('admins',[])
+              edges=trace.get('edges',[])
+              assert edges and admins, (name,'missing attributes')
+              countries=[admins[e['end_node']['admin_index']]['country_code'] for e in edges]
+              required=any(c=='CH' and e.get('toll') is True and (e.get('road_class') in ('motorway','trunk') or e.get('use')=='ramp') for c,e in zip(countries,edges))
+              print(name, 'countries:',sorted(set(countries)), 'required:',required, 'edges:',len(edges),flush=True)
+              assert required == (name=='Geneva A1'), (name,required)
           PY
