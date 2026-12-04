@@ -113,20 +113,23 @@ test('les missions réservées (disparues de DriiveMe) sont purgées même quand
   assert.match(source, /const nbStagnantes = await marquerMissionsStagnantes\(SUPABASE_URL, SERVICE_KEY, USER_ID, 48\);/);
 });
 
-test('une mission disparue est détectée dès que SA zone (département de départ ou d\'arrivée) est confirmée relue sans elle, sans attendre un tour complet', () => {
-  // Plus précis qu'un seuil fixe en heures : on sait, zone par zone, quand chaque département/côté a été
-  // relu pour la dernière fois (plateforme_passes_etat) — une mission disparaît dès que SA zone a été
-  // reconfirmée après sa dernière apparition, au lieu d'attendre un délai estimé à l'aveugle.
+test('la purge précise par zone (enregistrerPassesReussies/marquerMissionsDisparuesPrecisement) reste définie mais n\'est plus appelée pour purger', () => {
+  // 04/12/2026 — URGENCE PRODUCTION : cette purge repose sur une hypothèse fausse (cf. commentaire au site
+  // d'appel dans runSync()) — dmVille()/dmPages() ne couvrent qu'UNE SEULE ville par département (chef-lieu
+  // ou alternative), jamais tout le département, donc « la zone a été relue sans cette mission » ne prouve
+  // rien. Les fonctions restent dans le code (bookkeeping / chantier futur), mais seul enregistrerPassesReussies
+  // est encore appelé — jamais marquerMissionsDisparuesPrecisement, qui ne doit plus purger quoi que ce soit.
   assert.match(source, /async function enregistrerPassesReussies\(url, key, userId, passesReussies\)/);
-  assert.match(source, /async function marquerMissionsDisparuesPrecisement\(url, key, userId\)/);
-  assert.match(source, /const vuDepart = m\.from_department && etat\.get\('depart\|' \+ m\.from_department\);/);
-  assert.match(source, /const vuArrivee = m\.to_department && etat\.get\('arrivee\|' \+ m\.to_department\);/);
-  assert.match(source, /return \(vuDepart && vuDepart > m\.last_seen_at\) \|\| \(vuArrivee && vuArrivee > m\.last_seen_at\);/);
+  assert.match(source, /async function marquerMissionsDisparuesPrecisement\(url, key, userId, passesReussies, idsVus\)/);
   assert.match(source, /await enregistrerPassesReussies\(SUPABASE_URL, SERVICE_KEY, USER_ID, passesReussies\);/);
-  assert.match(source, /const nbDisparues = await marquerMissionsDisparuesPrecisement\(SUPABASE_URL, SERVICE_KEY, USER_ID\);/);
+  assert.doesNotMatch(source, /const nbDisparues = .*marquerMissionsDisparuesPrecisement/);
+  assert.doesNotMatch(source, /await marquerMissionsDisparuesPrecisement\(SUPABASE_URL/);
+  // Seule purge active : le filet de secours par ancienneté.
+  assert.match(source, /const nbStagnantes = await marquerMissionsStagnantes\(SUPABASE_URL, SERVICE_KEY, USER_ID, 48\);/);
 });
 
-test('seules les passes réellement complètes (x.complet) sont enregistrées comme relues, jamais une zone partiellement lue', () => {
-  assert.match(source, /if \(x\.complet\) \{ depsOk\+\+; passesReussies\.push\(\{ cote: pas\.cote, dep: pas\.dep \}\); \}/);
+test('seules les passes réellement complètes (x.complet, couverture confirmée) sont enregistrées comme relues, jamais une zone partiellement lue ou une ville alternative non confirmée', () => {
+  assert.match(source, /if \(x\.complet && v\.couvertureConfirmee === true\) \{/);
+  assert.match(source, /depsOk\+\+; passesReussies\.push\(\{ cote: pas\.cote, dep: pas\.dep, debut \}\);/);
   assert.match(source, /passesReussies = passesReussies\.concat\(resultatRegion\.passesReussies\);/);
 });

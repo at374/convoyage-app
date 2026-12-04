@@ -86,8 +86,10 @@ test('precise purge retains the newest successful timestamp and protects mission
   assert.equal(new URL(patch.url).searchParams.get('status'),'eq.disponible');
 });
 
-test('precise purge errors are reported as partial and remain visible in diagnostics',()=>{
-  assert.match(source,/if \(statut === 'ok'\) statut = 'partiel';\s*detail = \[detail, 'purge précise par zone échouée : '/);
+test("04/12/2026 — purge précise désactivée en urgence : enregistrerPassesReussies est du bookkeeping sans effet sur le statut, seul l'échec du filet de secours (ancienneté) est reporté comme partiel", () => {
+  assert.doesNotMatch(source, /await marquerMissionsDisparuesPrecisement\(SUPABASE_URL/);
+  assert.match(source, /enregistrement des passes réussies échoué \(sans effet sur la purge\)/);
+  assert.match(source, /if \(statut === 'ok'\) statut = 'partiel';\s*detail = \[detail, 'purge par ancienneté échouée : '/);
 });
 
 test('sync lock skips overlapping requests including alert evaluation and releases on completion', async () => {

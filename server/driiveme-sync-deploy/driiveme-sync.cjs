@@ -756,26 +756,39 @@ async function runSync() {
     } else { console.warn('[driiveme-sync] tour national incomplet : purge ignorée par sécurité'); }
     await ecrireCycle(SUPABASE_URL, SERVICE_KEY, USER_ID, null, false);
   } else if (!connexion) { await ecrireCycle(SUPABASE_URL, SERVICE_KEY, USER_ID, cycleStartedAt, cycleFailed); }
-  // Purge précise par zone (01/12/2026, remplace le seuil fixe testé plus tôt) : enregistre d'abord les
-  // passes réussies de ce tour-ci, puis marque disparue toute mission dont la zone (départ ou arrivée) vient
-  // d'être relue sans qu'elle y réapparaisse. Tourne à chaque appel, indépendamment du tour national complet.
+  // 04/12/2026 — URGENCE PRODUCTION (Laurent : « je n'ai plus que 128 missions », puis « 1430 missions » après
+  // une restauration manuelle en base aussitôt reconsommée par CETTE MÊME purge) : la purge précise par zone
+  // est DÉSACTIVÉE. Au-delà des correctifs apportés ici même (horodatage de début de passe, déduplication,
+  // exclusion des villes alternatives non confirmées pour l'Essonne/Mayotte, idsVus pour ne pas purger une
+  // mission tout juste revue dans CE tour), le principe reste faux pour TOUT département, confirmé ou non :
+  // dmVille() résout UNE SEULE ville (son chef-lieu, ou une alternative), et dmPages() interroge DriiveMe pour
+  // CETTE ville précise (departureCityId/arrivalCityId) — avec un rayon de recherche propre à DriiveMe qu'on
+  // ne maîtrise pas. `x.complet` (et même `couvertureConfirmee`) ne prouvent que « cette recherche-ville est
+  // épuisée », jamais « tout le département a été vu ». Une mission dont la commune réelle est seulement
+  // éloignée du chef-lieu peut rester disponible sans jamais réapparaître dans cette recherche — aucun nombre
+  // de correctifs sur le NOM de la ville cherchée ne corrige un rayon de recherche trop court. Conséquence
+  // observée en prod : plusieurs milliers de missions DriiveMe bien disponibles marquées `plus_vue` à tort en
+  // quelques jours, à chaque nouveau déploiement de cette purge. enregistrerPassesReussies/
+  // marquerMissionsDisparuesPrecisement restent dans le code (utile si une purge par zone fiable devient un
+  // jour possible, p. ex. si DriiveMe expose une recherche par département plutôt que par ville), mais ne sont
+  // plus appelés. On enregistre quand même les passes réussies (bookkeeping, aucun effet de purge) pour garder
+  // l'historique si ce chantier reprend.
   try {
     await enregistrerPassesReussies(SUPABASE_URL, SERVICE_KEY, USER_ID, passesReussies);
-    const nbDisparues = (!connexion && !cloudflareBloque && !blocageSilencieux) ? await marquerMissionsDisparuesPrecisement(SUPABASE_URL, SERVICE_KEY, USER_ID, passesReussies, new Set(rows.map(r => String(r.external_id)))) : 0;
-    if (nbDisparues) console.log(`[driiveme-sync] ${nbDisparues} mission(s) disparue(s) détectée(s) par zone (purge précise)`);
+  } catch (e) {
+    console.error(`[driiveme-sync] enregistrement des passes réussies échoué (sans effet sur la purge) : ${e.message}`);
+  }
+  // Seule purge active : filet de secours par ancienneté, qui ne fait aucune hypothèse sur la couverture
+  // géographique d'une recherche — seulement qu'une mission encore disponible aurait dû réapparaître dans AU
+  // MOINS une recherche en 48h, tous départements confondus.
+  try {
+    const nbStagnantes = await marquerMissionsStagnantes(SUPABASE_URL, SERVICE_KEY, USER_ID, 48);
+    if (nbStagnantes) console.log(`[driiveme-sync] ${nbStagnantes} mission(s) non revue(s) depuis 48h marquée(s) plus_vue (filet de secours)`);
   } catch (e) {
     if (statut === 'ok') statut = 'partiel';
-    detail = [detail, 'purge précise par zone échouée : ' + e.message].filter(Boolean).join(' · ');
-    console.error(`[driiveme-sync] purge précise par zone échouée : ${e.message}`);
+    detail = [detail, 'purge par ancienneté échouée : ' + e.message].filter(Boolean).join(' · ');
+    console.error(`[driiveme-sync] purge par ancienneté échouée : ${e.message}`);
   }
-  // Filet de secours (cf. commentaire sur marquerMissionsStagnantes) pour ce que la purge précise ne couvre
-  // pas (départements manquants, démarrage à froid) : seuil large pour ne jamais retirer à tort une mission
-  // dont la zone n'a simplement pas encore été relue.
-  try {
-    // Une ancienneté seule ne prouve pas une disparition.
-    const nbStagnantes = 0;
-    if (nbStagnantes) console.log(`[driiveme-sync] ${nbStagnantes} mission(s) non revue(s) depuis 48h marquée(s) plus_vue (filet de secours)`);
-  } catch (e) { console.error(`[driiveme-sync] purge par ancienneté échouée : ${e.message}`); }
   // Pause progressive : s'allonge à chaque blocage Cloudflare consécutif, se remet à zéro dès qu'un appel
   // repasse sans blocage (même si ce même appel a par ailleurs un souci sans rapport, ex. ville introuvable).
   let echecsConsecutifs = 0, prochainEssai = null, messageFinal = detail || `${rows.length} missions, lot ${cur0}/${passes.length}`;
