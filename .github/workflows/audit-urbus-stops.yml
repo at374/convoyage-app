@@ -42,6 +42,24 @@ jobs:
                   print('ROUTE',json.dumps({'id':item['id'],'tags':item.get('tags',{}),'members':[m for m in item.get('members',[]) if m.get('type')=='node' or 'platform' in m.get('role','')]},ensure_ascii=False),flush=True)
           except Exception as exc:
               print('ROUTE_LOOKUP_ERROR',exc,flush=True)
+          # Fetch actual route geometry and every member directly from OSM as a fallback.
+          import xml.etree.ElementTree as ET
+          try:
+              with urllib.request.urlopen('https://api.openstreetmap.org/api/0.6/relation/13754709/full',timeout=60) as response:
+                  root=ET.fromstring(response.read())
+              nodes={n.get('id'):n for n in root.findall('node')}
+              relation=next(r for r in root.findall('relation') if r.get('id')=='13754709')
+              for member in relation.findall('member'):
+                  if member.get('type')=='node':
+                      n=nodes.get(member.get('ref'))
+                      if n is not None:
+                          print('URBUS_MEMBER',json.dumps({'id':n.get('id'),'lat':n.get('lat'),'lon':n.get('lon'),'role':member.get('role'),'tags':{t.get('k'):t.get('v') for t in n.findall('tag')}},ensure_ascii=False),flush=True)
+              for way in root.findall('way'):
+                  tags={t.get('k'):t.get('v') for t in way.findall('tag')}
+                  if 'highway' in tags:
+                      print('URBUS_WAY',json.dumps({'id':way.get('id'),'tags':tags,'points':[[nodes[n.get('ref')].get('lat'),nodes[n.get('ref')].get('lon')] for n in way.findall('nd') if n.get('ref') in nodes]},ensure_ascii=False),flush=True)
+          except Exception as exc:
+              print('DIRECT_OSM_ERROR',exc,flush=True)
           query='[out:json][timeout:35];(nwr["highway"="bus_stop"](46.35,5.79,46.43,5.90);nwr["public_transport"="platform"](46.35,5.79,46.43,5.90);nwr["public_transport"="stop_position"](46.35,5.79,46.43,5.90););out center;'
           try:
               req=urllib.request.Request('https://overpass-api.de/api/interpreter',data=urllib.parse.urlencode({'data':query}).encode(),headers={'User-Agent':'ConvoyageUltra-stop-audit/1.0'})
