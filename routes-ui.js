@@ -147,6 +147,7 @@
     // V233 : stations et liaisons ajoutées (grilles officielles relues) — on ajoute seulement, on ne modifie jamais les 16 918 tarifs d'origine.
     try {
       const o = await fetch('peages-overlay.json').then(r => r.json());
+
       for (const n of (o.gares || [])) { { const e = PEAGES.g.find(g => g[0] === n.nom); if (!e) PEAGES.g.push([n.nom, n.points]); else if (n.ajout) e[1] = e[1].concat(n.ajout); } }   // V295 : champ « ajout » de l'overlay = points supplémentaires d'une gare déjà en base (ex. Aubagne Est)
       const ix = nom => PEAGES.g.findIndex(g => g[0] === nom);
       for (const q of (o.paires || [])) { const x = ix(q[0]), y = ix(q[1]); const k = Math.min(x, y) * 1000 + Math.max(x, y); if (x >= 0 && y >= 0 && !prix.has(k)) prix.set(k, [q[2], q[3], q[4]]); }
@@ -158,6 +159,18 @@
     let bi = -1, bd = max; const dl = max / 111, dn = max / (111 * Math.max(0.2, Math.cos(lat * Math.PI / 180)));
     for (let a = Math.floor((lat - dl) / 0.02); a <= Math.floor((lat + dl) / 0.02); a++) for (let b = Math.floor((lon - dn) / 0.02); b <= Math.floor((lon + dn) / 0.02); b++) { const L = P.gi.get(a + ',' + b); if (!L) continue; for (const q of L) { if (Math.abs(q[1] - lat) > dl || Math.abs(q[2] - lon) > dn) continue; const d = dist(lat, lon, q[1], q[2]); if (d < bd || (d === bd && bi >= 0 && q[0] < bi)) { bd = d; bi = q[0]; } } }
     return bi;
+  };
+  // Positions des kiosques sur les bretelles, distinctes des voies principales.
+  const BRETELLES_PEAGE = [{"id":"aprr-area-ouvert-genay","points":[[45.9004394,4.8192932],[45.9002987,4.8194288]],"rampeKm":0.025},{"id":"aprr-area-ouvert-mionnay","points":[[45.8830042,4.8988918],[45.8830818,4.8990785]],"rampeKm":0.025},{"id":"adelac-ouvert-copponex","points":[[46.0500908,6.0805272],[46.0500358,6.0813407]],"rampeKm":0.025},{"id":"adelac-ouvert-cruseilles-a41n","points":[[45.9933364,6.1280537]],"rampeKm":0.008}];
+  // Une barrière de bretelle exige le passage sur le segment GPS du trajet.
+  const toucheBretelle = (a, b, p, rayon) => {
+    if (!a || !b || p[0] < Math.min(a[0], b[0]) - 0.001 || p[0] > Math.max(a[0], b[0]) + 0.001 ||
+        p[1] < Math.min(a[1], b[1]) - 0.002 || p[1] > Math.max(a[1], b[1]) + 0.002) return false;
+    const scale = Math.cos(p[0] * Math.PI / 180);
+    const x = (b[1] - a[1]) * scale, y = b[0] - a[0];
+    const length2 = x * x + y * y;
+    const t = length2 ? Math.max(0, Math.min(1, ((p[1] - a[1]) * scale * x + (p[0] - a[0]) * y) / length2)) : 0;
+    return dist(p[0], p[1], a[0] + t * y, a[1] + t * (b[1] - a[1])) < rayon;
   };
   const prixExact = (P, sh, tms, km) => {
     const f = tms[0], l = tms[tms.length - 1];
@@ -179,8 +192,9 @@
     // refuser (ou dans certains cas silencieusement omettre) le prix du reste du trajet -- cf. le garde-fou ligne
     // ~284 qui verifie que chaque nom ici a bien une barriere correspondante.
     const OUV = { 'CROTTET': [0.8, 1.2], 'FONTAINE-LARIVIERE': [3.1, 4.9], 'GENAY': [1.7, 2.5], 'LUSSE': [6.8, 10.7], 'MIONNAY': [1, 1.5], 'MYENNES': [4.2, 6], 'QUINCIEUX': [3.6, 5.6], 'VICHY': [1.2, 1.9], 'CHIGNIN BRETELLE': [1.0, 1.6], 'TOURNEAU Système Ouvert': [3.8, 5.8], 'BOISSE Système Ouvert': [2.4, 3.9], 'CHESNES': [2.3, 3.6], 'LE CROZET': [4.5, 7.1], 'SAINT EXUPERY': [2.3, 3.6], 'SCIONZIER': [2.3, 4.3], 'BONNEVILLE OUEST': [1.3, 2.3], 'BONNEVILLE EST': [1.7, 3.1], 'CLUSES CENTRE': [2.5, 4.3] }; // V282 : barrières ATMB A40 (grille officielle 2026)
+    const bretelles = BRETELLES_PEAGE;
     const ouv = [];
-    for (let q = hits.length - 1; q >= 0; q--) { if (OUV[P.g[hits[q].g][0]]) { if (!ouv.some(o => o.g === hits[q].g)) ouv.unshift(hits[q]); hits.splice(q, 1); } }
+    for (let q = hits.length - 1; q >= 0; q--) { if (OUV[P.g[hits[q].g][0]]) { const b = bretelles.find(v => v.id === 'aprr-area-ouvert-' + P.g[hits[q].g][0].toLowerCase()); if (!b && !ouv.some(o => o.g === hits[q].g)) ouv.unshift(hits[q]); hits.splice(q, 1); } }
     if (!hits.length && !ouv.length) return null;
     const cum = new Float64Array(sh.length); for (let k = 1; k < sh.length; k++) cum[k] = cum[k - 1] + dist(sh[k - 1][0], sh[k - 1][1], sh[k][0], sh[k][1]);
     const lon = (a, b) => cum[b] - cum[a];   // V247 : distances cumulées (le téléphone ne se fige plus)
@@ -237,7 +251,7 @@
       const j = await fetch('peages-overlay.json').then(r => r.json());
       const versions = j.tarifs.map(t => ({ id: t.id, barrier_station_id: t.b || null, vehicle_class: t.c, amount_eur: t.a, status: t.s, effective_from: t.f, effective_to: t.t || null, tariff_context: t.k || null, source_url: t.u == null ? null : j.u[t.u] }));
       const moteur = window.CPPeage.creerMoteur({ versions });
-      OVERLAY = { m: window.CPSanefGpsProtection ? window.CPSanefGpsProtection.protectEngine(moteur) : moteur, b: j.barrieres, v: j.v };
+      OVERLAY = { m: window.CPSanefGpsProtection ? window.CPSanefGpsProtection.protectEngine(moteur) : moteur, b: j.barrieres.map(b => BRETELLES_PEAGE.find(v => v.id === b.id) || b), v: j.v };
     } catch (_) { OVERLAY = false; }
     return OVERLAY;
   };
@@ -247,12 +261,12 @@
     for (let k = i0; k <= i1; k++) {
       if (!sh[k]) continue;
       for (const b of O.b) {
-        if (b.points.some(p => Math.abs(sh[k][0] - p[0]) < 0.01 && Math.abs(sh[k][1] - p[1]) < 0.015 && dist(sh[k][0], sh[k][1], p[0], p[1]) < 0.3)) { if (b.id !== der || k - dernierK > 50) vus.push({ id: b.id, k }); der = b.id; dernierK = k; break; }
+        if (b.points.some(p => b.rampeKm ? toucheBretelle(sh[Math.max(i0, k - 1)], sh[k], p, b.rampeKm) : Math.abs(sh[k][0] - p[0]) < 0.01 && Math.abs(sh[k][1] - p[1]) < 0.015 && dist(sh[k][0], sh[k][1], p[0], p[1]) < 0.3)) { if (b.id !== der || k - dernierK > 50) vus.push({ id: b.id, k }); der = b.id; dernierK = k; break; }
       }
     }
     return vus;
   };
-  const garesTraversees = (P, sh, i0, i1) => { let n = 0, der = -2; for (let k = i0; k <= i1; k++) { if (!sh[k]) continue; const g = gareProche(P, sh[k][0], sh[k][1], 0.4); if (g >= 0 && g !== der) { n++; der = g; } } return n; };
+  const garesTraversees = (P, sh, i0, i1) => { const exclus = new Set(BRETELLES_PEAGE.map(b => b.id.replace('aprr-area-ouvert-', '').toUpperCase())); let n = 0, der = -2; for (let k = i0; k <= i1; k++) { if (!sh[k]) continue; const g = gareProche(P, sh[k][0], sh[k][1], 0.4); if (g >= 0 && g !== der && !exclus.has(P.g[g][0])) { n++; der = g; } } return n; };
   // V239 (demande de Laurent à l'époque) : estimation « ≈ » sur les gares officielles les plus proches quand le
   // prix exact manquait. V244 : retiré à la demande de Laurent — avec la grille nationale désormais vérifiée à
   // 100 % (18 826 + 16 918 relations, 0 gap), il ne doit plus jamais s'afficher de prix approché : exact ou rien.
@@ -345,7 +359,7 @@
   // V293 : les 2 points UNK de la barrière d'Antibes (A8) retirés : ils sont maintenant des points de la gare « Antibes » (overlay), qui a 32 paires officielles (Antibes ↔ Mandelieu 1,70 / 2,60, Cagnes-ouest 1,70 / 2,50, etc.).
   const UNK = [[43.64504,1.49789],[43.63298,-1.39072],[43.46097,-1.50276],[43.37197,-1.67746],[43.51232,-1.22256],[48.94757,3.04036],[43.14434,5.76838],[48.91342,2.16271],[48.91354,2.15809],[49.32195,0.30849],[43.20492,5.59053],[43.32435,5.59803],[43.64715,1.50769],[48.78189,2.15976],[48.8301,2.1485],[48.8714,2.15683],[50.72292,2.16534],[50.7231,2.16714],[45.21646,6.46587],[47.98195,0.05435],[48.98384,1.68125],[49.23071,-0.07124],[48.8162,-0.12907],[48.81622,-0.12936]];
   let WK = null, WKID = 0; const WKATT = new Map();
-  const CODE_WORKER = () => 'const UNK=' + JSON.stringify(UNK) + ';const dist=' + dist + ';const joli=' + joli + ';const gareProche=' + gareProche + ';const prixExact=' + prixExact + ';const garesTraversees=' + garesTraversees + ';' +
+  const CODE_WORKER = () => 'const BRETELLES_PEAGE=' + JSON.stringify(BRETELLES_PEAGE) + ';const UNK=' + JSON.stringify(UNK) + ';const dist=' + dist + ';const joli=' + joli + ';const gareProche=' + gareProche + ';const prixExact=' + prixExact + ';const garesTraversees=' + garesTraversees + ';' +
     'let P=null;const charger=async base=>{const j=await (await fetch(base+"peages-aprr.json")).json();const prix=new Map();for(const s of j.p.split(";")){const [a,b,c1,c2,d]=s.split(",");const x=parseInt(a,36),y=parseInt(b,36);prix.set(Math.min(x,y)*1000+Math.max(x,y),[c1/10,c2/10,Number(d)]);}' +
     'const CORR={"ST MARTIN BELLEVUE A41 N":[[46.1293,6.0978],[46.1318,6.1]]};j.g.forEach(g=>{if(CORR[g[0]])g[1]=CORR[g[0]];});const Q={g:j.g,prix,v:j.v};' +
     'try{const o=await (await fetch(base+"peages-overlay.json")).json();for(const n of (o.gares||[])){{const e=Q.g.find(g=>g[0]===n.nom);if(!e)Q.g.push([n.nom,n.points]);else if(n.ajout)e[1]=e[1].concat(n.ajout);}}const ix=nom=>Q.g.findIndex(g=>g[0]===nom);for(const q of (o.paires||[])){const x=ix(q[0]),y=ix(q[1]);const k=Math.min(x,y)*1000+Math.max(x,y);if(x>=0&&y>=0&&!prix.has(k))prix.set(k,[q[2],q[3],q[4]]);}}catch(_){}return Q;};' +
