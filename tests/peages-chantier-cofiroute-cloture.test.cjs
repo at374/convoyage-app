@@ -20,7 +20,7 @@
 //    + continuation SANEF A26), PAS un tarif point-a-point direct au niveau de
 //    l'echangeur Ormes lui-meme. En extraire un "prix Ormes" exigerait de
 //    decomposer un prix combine -- une approximation interdite par le projet.
-//    Ormes reste donc dans UNK (refus explicite), aucun prix ajoute.
+//    Les prix combinés ne servent pas à créer un tarif fixe pour Ormes.
 //
 // 3) MISE A JOUR : "Saint Aignan Sur Cher" et "Selles Sur Cher" (Cofiroute,
 //    A85) resolus. Wikipedia (article A85, liste des sorties numerotees)
@@ -152,16 +152,15 @@ testAvecSource('"Ormes" (deja dans UNK) : ses relations Cofiroute sont toutes de
   }
 });
 
-test('"Ormes" reste dans UNK (aucun prix ajoute, aucune approximation)', () => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'routes-ui.js'), 'utf8');
-  const m = src.match(/const UNK = \[([\s\S]*?)\];/);
-  const UNK = JSON.parse('[' + m[1] + ']');
-  const ORMES = [49.05393, 4.28593];
-  const dist = (a, b, c, d) => { const R = 6371, t = Math.PI / 180, x = (c - a) * t, y = (d - b) * t, h = Math.sin(x / 2) ** 2 + Math.cos(a * t) * Math.cos(c * t) * Math.sin(y / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
-  const min = Math.min(...UNK.map(([lat, lon]) => dist(ORMES[0], ORMES[1], lat, lon)));
-  assert.ok(min < 0.05, 'Ormes devrait etre dans UNK, trouve a ' + min.toFixed(3) + 'km');
-  const overlay = require('../peages-overlay.json');
-  assert.ok(!overlay.gares.some(g => g.nom === 'Ormes'), 'aucune entree overlay.gares ne doit exister pour Ormes');
+test('Ormes correspond à la barrière Sanef Reims Nord, distincte des anciens points erronés', () => {
+  const { g } = require('../peages-aprr.json');
+  const station = g.find(([name]) => name === 'REIMS NORD (ORMES)');
+  assert.ok(station);
+  // Sanef, A26 PR 263+465. Positions OSM 1520347089 et 1520347114.
+  assert.ok(station[1].some(([lat, lon]) => Math.abs(lat - 49.2461410) < 0.0001
+    && Math.abs(lon - 3.9620327) < 0.0001));
+  assert.ok(station[1].some(([lat, lon]) => Math.abs(lat - 49.2463310) < 0.0001
+    && Math.abs(lon - 3.9625189) < 0.0001));
 });
 
 testAvecSource('"Saint Aignan Sur Cher" (Cofiroute, sortie A85 n.12) = "ST ROMAIN SUR CHER" (officiel, deja dans peages-aprr.json) : 0 ecart de prix sur 114 relations', () => {

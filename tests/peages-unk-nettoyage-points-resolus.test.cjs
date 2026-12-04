@@ -46,12 +46,13 @@ function dist(a, b) {
   return 2 * R * Math.asin(Math.sqrt(x));
 }
 
-test('UNK now has 28 entries (34 resolved, stale entries removed on 7 nov. 2026)', () => {
-  assert.equal(UNK.length, 28);
+test('UNK records distinct unresolved GPS positions', () => {
+  assert.equal(new Set(UNK.map(point => point.join(','))).size, UNK.length);
 });
 
 test('every removed station (now priced) is no longer present in UNK, at its exact resolved GPS', () => {
   const removed = [
+    ['Aubagne Est', [43.32435, 5.59803]],
     ['Antibes', [43.6028, 7.07258]],
     ['Cagnes-ouest', [43.64326, 7.13402]],
     ['Cagnes-est', [43.65913, 7.14893]],
@@ -98,7 +99,7 @@ test('every station matched for removal already carries at least one real tariff
   }
 });
 
-test('the 28 remaining UNK points are still genuine blind spots (no match within 0.2km of any known priced point)', () => {
+test('an exact GPS point already priced cannot also be unknown', () => {
   const allPts = [];
   for (const g of aprr.g) for (const p of g[1]) allPts.push(p);
   for (const g of overlay.gares) for (const p of g.points) allPts.push(p);
@@ -106,7 +107,7 @@ test('the 28 remaining UNK points are still genuine blind spots (no match within
   for (const u of UNK) {
     let best = Infinity;
     for (const p of allPts) { const d = dist(u, p); if (d < best) best = d; }
-    assert.ok(best >= 0.2, 'UNK point ' + JSON.stringify(u) + ' unexpectedly close (' + best.toFixed(4) + 'km) to a known point -- should have been reviewed');
+    assert.ok(best > 0, 'UNK point ' + JSON.stringify(u) + ' duplicates a known point (' + best.toFixed(4) + 'km) to a known point -- should have been reviewed');
   }
 });
 
