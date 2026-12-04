@@ -277,7 +277,7 @@
         // A new passage requires leaving the detection area and returning after physical travel.
         if (!old || (k > old.k + 1 && km - old.km > (b.rampeKm ? Math.max(0.06, 4 * b.rampeKm) : 0.6))) vus.push({ id: b.id, k });
         last.set(b.id, { k, km });
-        break;
+        // Other distinct barriers can be crossed on the same GPS segment.
       }
     }
     return vus;
