@@ -359,7 +359,9 @@ test('des cartes restaurées peuvent lancer Avant et Après sans recharger la li
   const boundary=Date.parse('2026-12-08T15:00:00+01:00');
   await view.searchExtra('before',boundary,[]);
   await view.searchExtra('after',boundary,[]);
-  assert.deepEqual(calls,[{arrival:'2026-12-08T14:04:00.000Z',departure:undefined},{arrival:undefined,departure:'2026-12-08T14:01:00.000Z'}]);
+  await view.searchExtra('after',boundary+60*60*1000,['previous-journey']);
+  await view.searchExtra('after',boundary+2*60*60*1000,['previous-journey','second-journey']);
+  assert.deepEqual(calls,[{arrival:'2026-12-08T14:04:00.000Z',departure:undefined},{arrival:undefined,departure:'2026-12-08T14:01:00.000Z'},{arrival:undefined,departure:'2026-12-08T15:01:00.000Z'},{arrival:undefined,departure:'2026-12-08T16:01:00.000Z'}]);
  } finally {session.dispose();}
 });
 
