@@ -1,0 +1,43 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const src=fs.readFileSync(require('node:path').join(__dirname,'../routes-ui.js'),'utf8');
+function extract(n) {
+ const start=src.indexOf('  const '+n+' =');
+ assert.ok(start>=0,n);
+ return src.slice(start,src.indexOf('\n  const ',start+1));
+}
+const {BRETELLES_PEAGE,barrieresTraversees,gareProche}=new Function(['dist','gareProche','BRETELLES_PEAGE','toucheBretelle','barrieresTraversees'].map(extract).join('\n')+'\nreturn {BRETELLES_PEAGE,barrieresTraversees,gareProche};')();
+const prefix='aprr-area-ouvert-';
+const ids=[prefix+'scionzier',prefix+'bonneville-ouest',prefix+'bonneville-est',prefix+'cluses-centre','atmb-cluses-aval'];
+const b=BRETELLES_PEAGE.filter(x=>ids.includes(x.id));
+assert.equal(b.length,5);
+// OSM map API audit run 47411345768, 2026-12-04.
+const routes=[
+ [0,[[46.0683627,6.5529531],[46.0682356,6.5536972],[46.0681440,6.5544087]]],
+ [0,[[46.0683366,6.5542164],[46.0683990,6.5537404],[46.0684511,6.5533876]]],
+ [1,[[46.0731042,6.3820757],[46.0730513,6.3821413],[46.0730074,6.3821968]]],
+ [1,[[46.0734244,6.3830306],[46.0734563,6.3829504],[46.0734880,6.3828737]]],
+ [2,[[46.0699357,6.4243716],[46.0701298,6.4246072],[46.0703587,6.4248968]]],
+ [2,[[46.0704327,6.4247614],[46.0701874,6.4244577],[46.0700017,6.4242253]]],
+ [3,[[46.0467306,6.5979678],[46.0469502,6.5966093],[46.0471290,6.5958719]]],
+ [3,[[46.0468376,6.5957596],[46.0466785,6.5964898],[46.0466215,6.5968060]]],
+ [4,[[46.0482201,6.5892204],[46.0481876,6.5892970],[46.0481558,6.5893707]]],
+ [4,[[46.0489104,6.5896493],[46.0489314,6.5895640],[46.0489507,6.5894853]]],
+];
+routes.forEach(([i,shape],n)=>test(ids[i]+' lane '+n+' both directions',()=>{
+ for(const sh of [shape,[...shape].reverse()]) assert.deepEqual(barrieresTraversees({b},sh,0,sh.length-1).map(v=>v.id),[ids[i]]);
+}));
+test('coordinates match overlay and tariffs are preserved',()=>{
+ const o=require('../peages-overlay.json');
+ const prices=[[2.3,4.3],[1.3,2.3],[1.7,3.1],[2.5,4.3],[2.3,4.3]];
+ ids.forEach((id,i)=>{
+  assert.deepEqual(o.barrieres.find(x=>x.id===id).points,b.find(x=>x.id===id).points);
+  prices[i].forEach((a,c)=>assert.ok(o.tarifs.some(t=>t.b===id&&t.c===c+1&&t.a===a)));
+ });
+});
+test('fixed-toll aliases cannot be counted by station proximity',()=>{
+ const P={g:['SCIONZIER','BONNEVILLE OUEST','BONNEVILLE EST','CLUSES CENTRE'].map((n,i)=>[n,b.find(x=>x.id===ids[i]).points]),bretelles:BRETELLES_PEAGE};
+ for(const g of P.g) assert.equal(gareProche(P,...g[1][0],0.4),-1);
+});
