@@ -9346,12 +9346,12 @@
    "agencies": [
     "ZOU ! Proximité"
    ],
-   "routes": 3,
-   "trips": 87,
-   "stops": 249,
+   "routes": 8,
+   "trips": 145,
+   "stops": 323,
    "fares": false,
-   "sha256": "9215f254a9eec9d8f16674f9e1008c1b74d6d959b36d7663a0a790adc42af749",
-   "bytes": 35512
+   "sha256": "d45627a2968116dcb54243e20452602e6384534cb6d1a4434c5894e083cb2195",
+   "bytes": 43450
   },
   "zou-proximite-nice-vallees": {
    "network": "ZOU ! Proximité (Nice, Valberg, Guillaumes, Entraunes)",
