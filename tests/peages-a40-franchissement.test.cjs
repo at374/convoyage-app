@@ -105,3 +105,13 @@ test('closed-system twin matching excludes fixed toll aliases but retains ordina
  assert.deepEqual(jum(0),[0,1]);
  assert.deepEqual(jum(1),[1,0]);
 });
+
+test('distinct toll groups on one GPS segment are not lost or repeated',()=>{
+ const barriers=[{id:'first',points:[[46,6]],rampeKm:0.008},{id:'second',points:[[46,6.0008]],rampeKm:0.008}];
+ const coarse=[[46,5.9998],[46,6.001]];
+ const dense=Array.from({length:121},(_,i)=>[46,5.9998+i*0.00001]);
+ for(const shape of [coarse,dense]) for(const sh of [shape,[...shape].reverse()]) {
+  const hits=barrieresTraversees({b:barriers},sh,0,sh.length-1);
+  assert.deepEqual(hits.map(x=>x.id).sort(),['first','second']);
+ }
+});
