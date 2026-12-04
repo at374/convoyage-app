@@ -421,8 +421,10 @@
   const chercherMixte = async (r, target) => {
     const zone = target.querySelector('[data-mixte]'); if (!zone) return;
     const ko = t => { zone.innerHTML = '<div class="doux">' + t + '</div>'; };
-    const B = window.__cpMix;
+    const B = target.__cpMix || window.__cpMix;
     if (!B) { ko('Relance « Voiture et péages » puis réessaie.'); return; }
+    if (!r.polyline) { ko('Trajet alternatif non calculable : tracé routier indisponible.'); return; }
+    if (r.toll?.status === 'aucun_peage') { ko('Le trajet rapide est indiqué sans péage : aucun gain de péage mixte à rechercher.'); return; }
     zone.innerHTML = '<div class="doux">🟣 Recherche du meilleur trajet mixte…</div>';
     try {
       window.CPPh('mixte');
@@ -585,10 +587,11 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
     const p = prix.status === 'aucun_peage' ? 'aucun' : (mode === 'DRIVE' && (prix.status === 'prix_inconnu' || prix.status === 'estimation')) ? 'oui (prix exact ci-dessous si disponible)' : 'non disponible';
     const kmH = '🛣 <b>' + (r.distanceKm ?? '—') + ' km</b>' + '<br>⏱️ <b>' + hm(r.durationMinutes) + '</b>';
     const info = mode === 'DRIVE'
-      ? BK('bkKm', 'TRAJET LE PLUS RAPIDE', kmH + tagsRapide(r)) + BK('bkAvec', 'AVEC PÉAGE', '<div data-peage>' + (prix.status === 'aucun_peage' ? '💶 <b>Aucun péage</b> sur ce trajet.' : '💶 Calcul du prix exact…') + '</div>') + (r.sansPeage && prix.status !== 'aucun_peage' ? BK('bkSans', 'SANS PÉAGE', '🛣 <b>' + (r.sansPeage.distanceKm ?? '—') + ' km</b><br>⏱️ <b>' + hm(r.sansPeage.durationMinutes) + '</b>' + tagsSans(r)) : '') + (prix.status !== 'aucun_peage' && r.sansPeage ? '<div data-mixte><div class="doux">🟣 Recherche du trajet mixte moins cher…</div></div>' : '') + '<p class="doux" style="font-size:.8rem">Distance et durée : Google Routes, à vérifier avant départ.</p>'
+      ? BK('bkKm', 'TRAJET LE PLUS RAPIDE', kmH + tagsRapide(r)) + BK('bkAvec', 'AVEC PÉAGE', '<div data-peage>' + (prix.status === 'aucun_peage' ? '💶 <b>Aucun péage</b> sur ce trajet.' : '💶 Calcul du prix exact…') + '</div>') + (r.sansPeage ? BK('bkSans', 'SANS PÉAGE', '🛣 <b>' + (r.sansPeage.distanceKm ?? '—') + ' km</b><br>⏱️ <b>' + hm(r.sansPeage.durationMinutes) + '</b>' + tagsSans(r)) : '') + '<div data-mixte><div class="doux">🟣 Recherche du trajet mixte moins cher…</div></div>' + '<p class="doux" style="font-size:.8rem">Distance et durée : Google Routes, à vérifier avant départ.</p>'
       : '<p class="doux" style="font-size:.75rem;margin:6px 0 2px">Calculé par Google Routes en mode transports en commun.</p>' + BK('bkKm', 'TRANSPORTS EN COMMUN', kmH) + BK('bkRen', 'PRIX', '🎟️ Le prix sera détaillé quand le calcul des prix SNCF et des autres transports sera activé.') + '<p class="doux" style="font-size:.8rem">Horaires et prix à vérifier sur le site du transporteur (liens ci-dessous).</p>';
     target.innerHTML = info; LAY('résultat');   // V186 : la carte et les villes passent avant les lignes d’infos
-    if (mode === 'DRIVE' && r.polyline) { try { target.innerHTML = carte(r) + (target.dataset.villes ? BK('bkLieu', 'ITINÉRAIRE', target.dataset.villes) : '') + info; } catch (_) { target.innerHTML = info; } estimerPeage(r, target).then(() => setTimeout(() => chercherMixte(r, target), 300), () => { }); }
+    if (mode === 'DRIVE' && !r.polyline) { const zone=target.querySelector('[data-mixte]'); if(zone)zone.textContent='Trajet alternatif non calculable : tracé routier indisponible.'; }
+    if (mode === 'DRIVE' && r.polyline) { try { target.innerHTML = carte(r) + (target.dataset.villes ? BK('bkLieu', 'ITINÉRAIRE', target.dataset.villes) : '') + info; } catch (_) { target.innerHTML = info; } Promise.resolve().then(() => estimerPeage(r, target)).catch(() => {}); setTimeout(() => chercherMixte(r, target), 300); }
   };
   const PEAGE_MEMO = new Map();
   const addBox = (host, id, origin, destination, departureTime, villes, tr, pts) => {
@@ -620,6 +623,7 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
       }
       try {
         const kk = mode + '|' + lieu(origin) + '|' + lieu(destination) + '|' + (departureTime || ''); let pr = EST.get(kk); if (!pr) { const t0 = performance.now(); pr = window.CPRoutes.estimate({ endpoint, accessToken: s?.access_token, refreshToken: s?.refresh_token, expiresAt: s?.expires_at, email: s?.email, userId: s?.user_id, supabaseUrl: c?.url, supabaseApiKey: c?.anonKey, origin, destination, mode, departureTime }); EST.set(kk, pr); pr.then(() => window.CPT('Google', t0), () => EST.delete(kk)); setTimeout(() => EST.delete(kk), 120000); } const r = await pr;
+        out.__cpMix = {...window.__cpMix, origin, destination, departureTime};
         render(out, r, mode === 'voiture' ? 'DRIVE' : 'TRANSIT');
       } catch (e) { out.textContent = /failed to fetch|networkerror|load failed|aborted/i.test(String(e.message || e)) ? 'Connexion au serveur de trajets impossible. Vérifie ta connexion (wifi ou 4G), puis réessaie.' : String(e.message || e); }
     });
