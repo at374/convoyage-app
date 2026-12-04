@@ -554,6 +554,7 @@ MIRROR = [
      'url': 'https://transport-data-gouv-fr-resource-history-prod.cellar-c2.services.clever-cloud.com/82715/82715.20260912.061615.294798.zip', 'bounds': [44.05, 4.70, 44.22, 4.92]},
     {'id': 'transcove-carpentras', 'network': "Trans’CoVe (Carpentras)", 'dataset': 'reseau-de-transport-transcove-de-la-communaute-dagglomeration-ventoux-comtat-venaissin', 'url': 'https://transport.data.gouv.fr/resources/84237/download', 'bounds': [43.94, 4.85, 44.25, 5.35]},
     {'id': 'cmonbus-cavaillon', 'network': 'Cmonbus (Luberon Monts de Vaucluse)', 'dataset': 'gtfs-reseau-cmonbus', 'url': 'https://transport.data.gouv.fr/resources/83394/download', 'bounds': [43.76, 4.99, 43.94, 5.22]},
+    {'id': 'transagglo-manosque', 'network': "Trans'Agglo (Manosque – DLVA)", 'dataset': 'reseau-de-transport-en-commun-trans-agglo-de-dlva', 'url': 'https://transport.data.gouv.fr/resources/83789/download', 'bounds': [43.60, 5.65, 44.02, 6.25]},
     {'id': 'tud-digne', 'network': 'TUD (Digne-les-Bains)', 'dataset': 'reseau-de-transport-urbains-dignois', 'url': 'https://transport.data.gouv.fr/resources/83915/download', 'bounds': [44.04, 6.10, 44.16, 6.31]},
     {'id': 'orizo-avignon', 'network': 'Orizo (Grand Avignon)', 'dataset': 'gtfs-et-gtfs-rt-reseau-orizo-grand-avignon',
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/40b26c33-9be2-47ea-a46c-8bda9f63273e', 'bounds': [43.85, 4.7, 44.05, 4.95]},
