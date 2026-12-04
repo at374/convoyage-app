@@ -1158,6 +1158,7 @@ function nationalResourceForTrip(resources,operator,from,to){
 // sur l'étendue réelle des arrêts (marge ~3 km). Les réseaux urbains « 5 métropoles / villes de France »
 // ajoutés le 20/11 ont un écart résiduel de 10-12 % (quelques km, suburbs) jugé mineur, non corrigé ici.
 const LOCAL_GTFS_NETWORKS=[
+ ['zou_proximite_forcalquier','ZOU ! Proximité (Forcalquier, Manosque, Digne)','zou-proximite-forcalquier.zip',[43.80, 5.74, 44.13, 6.26]],
  ["transcove_carpentras","Trans’CoVe (Carpentras)","transcove-carpentras.zip",[43.94,4.85,44.25,5.35]],
  ["cmonbus_cavaillon","Cmonbus (Cavaillon)","cmonbus-cavaillon.zip",[43.76,4.99,43.94,5.22]],
  ["transagglo_manosque","Trans’Agglo (Manosque – DLVA)","transagglo-manosque.zip",[43.6,5.65,44.02,6.25]],
