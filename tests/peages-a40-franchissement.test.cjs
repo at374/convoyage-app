@@ -41,3 +41,13 @@ test('fixed-toll aliases cannot be counted by station proximity',()=>{
  const P={g:['SCIONZIER','BONNEVILLE OUEST','BONNEVILLE EST','CLUSES CENTRE'].map((n,i)=>[n,b.find(x=>x.id===ids[i]).points]),bretelles:BRETELLES_PEAGE};
  for(const g of P.g) assert.equal(gareProche(P,...g[1][0],0.4),-1);
 });
+
+test('Cluses Centre ramp geometry is distinct from the mainline booths',()=>{
+ const shapes=[
+ [[46.0470660,6.5971210],[46.0471507,6.5967070],[46.0472422,6.5963050]],
+ [[46.0466808,6.5955347],[46.0465240,6.5963818],[46.0464670,6.5966651]]
+ ];
+ for(const shape of shapes) for(const sh of [shape,[...shape].reverse()]) {
+  assert.deepEqual(barrieresTraversees({b},sh,0,sh.length-1),[]);
+ }
+});
