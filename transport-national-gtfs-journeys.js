@@ -6,6 +6,7 @@ const loader=typeof module==='object'&&module.exports?require('./transport-gtfs-
 const OPERATORS=new Set(['sncf','blablacarBus','flixbus']);
 // Les fenêtres d’une même mission partagent les trajets directs de la journée.
 const directByIndex=new WeakMap();
+function lowMemory(){try{return root.__cpGtfsLowMemory===true||root.CPNatif?.modeMemoireReduite?.()===true||(Number(root.navigator?.deviceMemory)>0&&Number(root.navigator?.deviceMemory)<=3);}catch(_){return false;}}
 function directForDay(files,index,date,from,to,radiusMeters){
  let cache=directByIndex.get(index);
  if(!cache){cache=new Map();directByIndex.set(index,cache);}
@@ -18,7 +19,7 @@ function directForDay(files,index,date,from,to,radiusMeters){
  const direct=indexer.nearbyDirectTrips(files,index,date,from,to,radiusMeters);
  if(direct.length<=3000){
   cache.set(key,direct);
-  if(cache.size>6)cache.delete(cache.keys().next().value);
+  while(cache.size>(lowMemory()?1:6))cache.delete(cache.keys().next().value);
  }
  return direct;
 }
@@ -116,7 +117,7 @@ async function loadAndSearch({operator,resource,fetcher,signal,loadOptions={},fe
    indexServiceDates:[date],retainSourceTables:false});
   feedByDate?.set(date,pending);
   if(feedByDate){
-   if(feedByDate.size>4)feedByDate.delete(feedByDate.keys().next().value);
+   while(feedByDate.size>(lowMemory()?1:4))feedByDate.delete(feedByDate.keys().next().value);
    pending.catch(()=>{if(feedByDate.get(date)===pending)feedByDate.delete(date);});
   }
  }
