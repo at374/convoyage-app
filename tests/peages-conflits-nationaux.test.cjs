@@ -27,13 +27,18 @@ test('le worker signale les conflits nationaux sur les montants, pas les distanc
     const ids = [a, b].map(name => data.g.findIndex(row => row[0] === name)).sort((x, y) => x-y);
     return ids[0] * 1000 + ids[1];
   };
-  assert.equal(data.conflits.size, 15);
-  for (const [a, b] of [['Langon', 'Bazas A65'], ['La Ciotat', 'La Saulce']]) {
+  assert.equal(data.conflits.size, 10);
+  for (const [a, b] of [['La Ciotat', 'La Saulce']]) {
     assert.ok(data.conflits.has(key(a, b)), a + ' → ' + b);
   }
   assert.ok(!data.conflits.has(key('BEUZEVILLE N°28', 'BOURNEVILLE N°26')));
   assert.deepEqual(Array.from(data.prix.get(key('BEUZEVILLE N°28', 'BOURNEVILLE N°26'))).slice(0, 2), [4.6, 6.8]);
   assert.deepEqual(Array.from(data.prix.get(key('TOUTAINVILLE N°27', 'BOURNEVILLE N°26'))).slice(0, 2), [4.1, 6.5]);
+  // Journal officiel du 30 janvier 2026, A65, classes 1 et 2.
+  for (const [name, c1, c2] of [["Bazas A65",2,3.5],["Captieux A65",5.7,10],["Roquefort A65",11.5,20],["Garlin A65",19.9,34.3],["Thèze A65",25,43.6]]) {
+    assert.ok(!data.conflits.has(key('Langon', name)), name);
+    assert.deepEqual(Array.from(data.prix.get(key('Langon', name))).slice(0, 2), [c1, c2], name);
+  }
   assert.ok(!data.conflits.has(key('ANNECY CENTRE', 'ST MARTIN BELLEVUE A41 N')));
 });
 
