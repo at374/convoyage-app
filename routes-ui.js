@@ -280,6 +280,11 @@
         // Other distinct barriers can be crossed on the same GPS segment.
       }
     }
+    // Cluses Centre and the through motorway are alternative crossings of the same plaza.
+    // If GPS geometry intersects both nearby paths, do not claim an exact tariff.
+    const centre = vus.filter(v => v.id === 'aprr-area-ouvert-cluses-centre');
+    const plein = vus.filter(v => v.id === 'atmb-cluses-plein');
+    if (centre.some(c => plein.some(p => c.k === p.k || (Math.abs(c.k-p.k) === 1 && sh[c.k] && sh[p.k] && dist(sh[c.k][0],sh[c.k][1],sh[p.k][0],sh[p.k][1]) < 0.1)))) vus.ambiguous = true;
     return vus;
   };
   const garesTraversees = (P, sh, i0, i1) => { const exclus = new Set((P.bretelles || []).map(b => b.id.replace('aprr-area-ouvert-', '').replace(/-/g, ' ').toUpperCase())); let n = 0, der = -2; for (let k = i0; k <= i1; k++) { if (!sh[k]) continue; const g = gareProche(P, sh[k][0], sh[k][1], 0.4); if (g >= 0 && g !== der && !exclus.has(P.g[g][0])) { n++; der = g; } } return n; };
@@ -451,6 +456,7 @@
         const O = await chargerOverlay();
         const i0 = tms[0].begin_shape_index, i1 = tms[tms.length - 1].end_shape_index;
         const bar = O ? barrieresTraversees(O, sh, i0, i1) : [];
+        if (bar.ambiguous) { put('💶 <b>Prix exact non disponible</b> : passage de Cluses ambigu, tracé GPS à vérifier.', false); return; }
         if (x && x.ouv && x.ouv.length && !x.ouv.every(n => bar.some(v => v.id === 'aprr-area-ouvert-' + n))) { const ap = viaGoogle ? '' : approx(sh, tms, km, PARTV); put(ap || KO, false); return; }   // V265 : barrière à tarif fixe vue par les gares mais pas par le moteur de barrières : on ne devine pas
         if (bar.length) {
           const auj = new Date().toISOString().slice(0, 10), pas = bar.map((v, n) => ({ type: 'barriere', station: v.id, group: v.id, passage: n }));
@@ -478,7 +484,7 @@
   };
   // V263 : trajet mixte (une partie sans péage, une partie avec péage) : on coupe le trajet à une gare, on demande à Google les deux moitiés (rapide / sans péage) et on garde la combinaison la moins chère (prix exact officiel) avec peu de temps en plus.
   const dens = A => { const sh = [[A[0][1], A[0][0]]]; for (let q = 1; q < A.length; q++) { const p0 = sh[sh.length - 1], p1 = [A[q][1], A[q][0]], n = Math.ceil(dist(p0[0], p0[1], p1[0], p1[1]) / 0.15); for (let u = 1; u < n; u++) sh.push([p0[0] + (p1[0] - p0[0]) * u / n, p0[1] + (p1[1] - p0[1]) * u / n]); sh.push(p1); } return sh; };
-  const prixTroncon = async poly => { try { if (!poly) return null; const sh = dens(decode(poly)); const R = await calculPeage(sh, [{ begin_shape_index: 0, end_shape_index: sh.length - 1 }], 100, true); const O = await chargerOverlay(); const bar = O ? barrieresTraversees(O, sh, 0, sh.length - 1) : []; if (R.x && R.x.ouv && !R.x.ouv.every(n => bar.some(v => v.id === 'aprr-area-ouvert-' + n))) return { x: null, h: R.h || [] }; if (O) { if (bar.length) { const auj = new Date().toISOString().slice(0, 10), pas = bar.map((q, k) => ({ type: 'barriere', station: q.id, group: q.id, passage: k })); const t1 = O.m.trajet(pas, 1, auj), t2 = O.m.trajet(pas, 2, auj); const legOk = !!(R.x && R.x.reste < 3); if (t1.complet && t2.complet && (legOk || R.n === 0)) { const r2 = z => Math.round(z * 100) / 100; return { x: { c1: r2((legOk ? R.x.c1 : 0) + t1.total), c2: r2((legOk ? R.x.c2 : 0) + t2.total) }, h: R.h || [] }; } return { x: null, h: R.h || [] }; } } if (R.x && R.x.reste < 3) return { x: R.x, h: R.h || [] }; return { x: null, h: R.h || [] }; } catch (_) { return null; } };   // Un trajet mixte exige un prix officiel complet.
+  const prixTroncon = async poly => { try { if (!poly) return null; const sh = dens(decode(poly)); const R = await calculPeage(sh, [{ begin_shape_index: 0, end_shape_index: sh.length - 1 }], 100, true); const O = await chargerOverlay(); const bar = O ? barrieresTraversees(O, sh, 0, sh.length - 1) : []; if (bar.ambiguous) return { x: null, h: R.h || [] }; if (R.x && R.x.ouv && !R.x.ouv.every(n => bar.some(v => v.id === 'aprr-area-ouvert-' + n))) return { x: null, h: R.h || [] }; if (O) { if (bar.length) { const auj = new Date().toISOString().slice(0, 10), pas = bar.map((q, k) => ({ type: 'barriere', station: q.id, group: q.id, passage: k })); const t1 = O.m.trajet(pas, 1, auj), t2 = O.m.trajet(pas, 2, auj); const legOk = !!(R.x && R.x.reste < 3); if (t1.complet && t2.complet && (legOk || R.n === 0)) { const r2 = z => Math.round(z * 100) / 100; return { x: { c1: r2((legOk ? R.x.c1 : 0) + t1.total), c2: r2((legOk ? R.x.c2 : 0) + t2.total) }, h: R.h || [] }; } return { x: null, h: R.h || [] }; } } if (R.x && R.x.reste < 3) return { x: R.x, h: R.h || [] }; return { x: null, h: R.h || [] }; } catch (_) { return null; } };   // Un trajet mixte exige un prix officiel complet.
   const nomLieu = async (la, lo) => { try { const j = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=fr&lat=' + la + '&lon=' + lo).then(x => x.json()); const a = j.address || {}; return a.city || a.town || a.village || a.municipality || a.county || null; } catch (_) { return null; } };
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const chercherMixte = async (r, target) => {
