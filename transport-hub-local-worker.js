@@ -97,9 +97,11 @@ const runCorrespondances=async data=>{
  // On modest devices, avoid inflating every archive concurrently. All networks
  // and pairs are still examined; only the loading order changes.
  const loaded=[];
- if(data.lowMemory===true){
-  for(const n of nets){const feed=await loadNetwork(n);if(feed)loaded.push(feed);}
- }else loaded.push(...(await Promise.all(nets.map(loadNetwork))).filter(Boolean));
+ const parallelism=data.lowMemory===true?1:2;
+ for(let i=0;i<nets.length;i+=parallelism){
+  loaded.push(...(await Promise.all(nets.slice(i,i+parallelism).map(loadNetwork))).filter(Boolean));
+  await yieldToOtherPendingRequests();
+ }
  if(loaded.length<1)return [];
  const rows=[];
  for(let i=0;i<loaded.length;i++){
