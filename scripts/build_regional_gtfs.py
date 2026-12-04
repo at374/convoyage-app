@@ -114,6 +114,10 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
+    {'id': 'zou-proximite-paillon', 'network': 'ZOU ! Proximité (Nice, Contes, L’Escarène, Lucéram et Peille)',
+     'url': 'https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/',
+     'pattern': r'^zop:2$', 'route_ids': {'ZOP:610', 'ZOP:615', 'ZOP:616'},
+     'bounds': [43.67,7.25,43.96,7.41], 'keep_transfers': True, 'download_limit': 120 * 1024 * 1024},
     {'id': 'zou-proximite-nice-vallees', 'network': 'ZOU ! Proximité (Nice, Valberg, Guillaumes, Entraunes)',
      'url': 'https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/',
      'pattern': r'^zop:2$', 'route_ids': {'ZOP:670', 'ZOP:675'},
