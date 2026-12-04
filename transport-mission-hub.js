@@ -1917,9 +1917,10 @@ function makeProviders(r,opts={}){
  // worker était figé à 90 s pour TOUT appel, quel que soit le calcul demandé — il coupait donc court avant
  // même que le budget de 150 s prévu par l'appelant ne soit atteint. Rendu configurable par appel.
  const makeWorker=()=>{
-  let worker=null,workerSequence=0,workerDisposed=false;
+  let worker=null,workerSequence=0,workerDisposed=false,idleTimer=null;
   const workerPending=new Map();
   const stopWorker=error=>{
+   clearTimeout(idleTimer);idleTimer=null;
    const current=worker;worker=null;
    for(const request of workerPending.values()){clearTimeout(request.t);request.reject(error);}
    workerPending.clear();
@@ -1929,7 +1930,10 @@ function makeProviders(r,opts={}){
    workerDisposed=true;
    stopWorker(new Error('Recherche transport annulée'));
   };
+  const releaseIdle=()=>{clearTimeout(idleTimer);idleTimer=null;if(worker&&!workerPending.size)stopWorker(new Error('Worker inactif'));};
+  const scheduleIdle=()=>{if(lowMemoryDevice(r)&&!workerPending.size){clearTimeout(idleTimer);idleTimer=setTimeout(releaseIdle,15000);}};
   const run=(payload,timeoutMs=90000)=>new Promise((resolve,reject)=>{
+   clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
     try{worker=new r.Worker('transport-hub-local-worker.js?v=transferts-gtfs-20261125');}
@@ -1948,6 +1952,7 @@ function makeProviders(r,opts={}){
      const q=workerPending.get(data?.id);if(!q)return;
      workerPending.delete(data.id);clearTimeout(q.t);
      if(data.error)q.reject(new Error(data.error));else q.resolve(data);
+     scheduleIdle();
     };
    }
    const id=++workerSequence;
@@ -1956,14 +1961,16 @@ function makeProviders(r,opts={}){
     if(!workerPending.size)stopWorker(error);
     reject(error);},timeoutMs);
    workerPending.set(id,{resolve,reject,t});
-   try{worker.postMessage({id,...payload});}catch(e){workerPending.delete(id);clearTimeout(t);noteWorkerFail('postMessage: '+(e&&e.message||e));reject(e);}
+   try{worker.postMessage({id,...payload,lowMemory:lowMemoryDevice(r)});}catch(e){workerPending.delete(id);clearTimeout(t);noteWorkerFail('postMessage: '+(e&&e.message||e));reject(e);scheduleIdle();}
   });
-  return {run,dispose};
+  return {run,dispose,releaseIdle};
  };
  const localWorker=makeWorker(),connectionWorker=makeWorker(),nationalWorker=makeWorker();
  const nationalLoads=new AbortController();
  const nationalFeedCaches=[];
- Object.defineProperty(P,'dispose',{value:()=>{nationalLoads.abort();nationalFeedCaches.forEach(cache=>cache.clear());localWorker.dispose();connectionWorker.dispose();nationalWorker.dispose();}});
+ const releaseIdleWorkers=()=>{localWorker.releaseIdle();connectionWorker.releaseIdle();nationalWorker.releaseIdle();};
+ r.addEventListener?.('convoyage-memory-pressure',releaseIdleWorkers);
+ Object.defineProperty(P,'dispose',{value:()=>{r.removeEventListener?.('convoyage-memory-pressure',releaseIdleWorkers);nationalLoads.abort();nationalFeedCaches.forEach(cache=>cache.clear());localWorker.dispose();connectionWorker.dispose();nationalWorker.dispose();}});
  const workerCall=(payload,timeoutMs)=>(payload.op==='national'?nationalWorker:payload.op==='correspondances'?connectionWorker:localWorker).run(payload,timeoutMs);
  const workerRows=(key,urls,date,from,to,extra)=>workerCall({key,urls,date,from,to,radius:3000,...extra});
  // 21/11/2026 (Laurent : « l'écran se fige pendant la recherche ») : la recherche de correspondances
