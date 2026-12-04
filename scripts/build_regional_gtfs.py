@@ -116,7 +116,7 @@ EXTRACT = [
 FILTERED_MIRROR = [
     {'id': 'zou-proximite-forcalquier', 'network': 'ZOU ! Proximité (Avignon, Apt, Forcalquier, Manosque, Digne)',
      'url': 'https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/',
-     'pattern': r'^zop:2$', 'route_ids': {'ZOP:480', 'ZOP:482', 'ZOP:483', 'ZOP:915'},
+     'pattern': r'^zop:2$', 'route_ids': {'ZOP:480', 'ZOP:481', 'ZOP:482', 'ZOP:483', 'ZOP:915'},
      'bounds': [43.80, 4.76, 44.13, 6.26], 'keep_transfers': True, 'download_limit': 120 * 1024 * 1024},
     {'id': 'vai-embrun', 'network': 'Vaï Embrun', 'dataset': 'reseau-vai-embrun', 'url': 'https://transport.data.gouv.fr/resources/84175/download', 'bounds': [44.49,6.42,44.61,6.57]},
     {'id': 'tig-issoudun', 'network': 'TIG+R Issoudun', 'dataset': 'issoudun-offre-theorique-mobilite-reseau-urbain', 'url': 'https://transport.data.gouv.fr/resources/83531/download', 'bounds': [46.70,1.75,47.15,2.25]},
