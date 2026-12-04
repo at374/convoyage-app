@@ -3,6 +3,26 @@
  "generatedAt": "2026-12-04T06:16:18.754544+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+  "zou-proximite-nice-menton": {
+   "network": "ZOU ! Proximité (Nice, Monaco, Menton)",
+   "file": "zou-proximite-nice-menton.zip",
+   "origin": "https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/",
+   "bounds": [
+    43.66,
+    7.25,
+    43.83,
+    7.52
+   ],
+   "agencies": [
+    "ZOU ! Proximité"
+   ],
+   "routes": 6,
+   "trips": 289,
+   "stops": 396,
+   "fares": false,
+   "sha256": "0b6443ed9976f722fc7bfce023ea15698e7c9ea2bf29fa498d92a814339467ba",
+   "bytes": 115735
+  },
   "jybus-rumilly": {
    "network": "J'y bus Rumilly",
    "file": "jybus-rumilly.zip",
