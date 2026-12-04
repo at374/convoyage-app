@@ -2,10 +2,13 @@
 
 Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1399 / 1415 contrôles réussis ; 3 calendriers expirés ; 13 échecs.**
+**1404 / 1420 contrôles réussis ; 2 calendriers expirés ; 14 échecs.**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
+| biscabus_biscarrosse | biscabus-biscarrosse.zip | 44 | ÉCHEC | aucune course dans l’emprise sur 8 jours ; services actifs : 0/44 courses ; arrêts dans emprise : 60/60 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20270103 ; emprise réelle : [44.383747, -1.2511218, 44.456054, -1.1477709] |
+| sud_gironde_mobilites (samedi) | sud-gironde-mobilites.zip | 186 | OK | 2026-12-05 09:30:00 retrouvée (5 départs proposés) |
+| sud_gironde_mobilites (semaine) | sud-gironde-mobilites.zip | 186 | OK | 2026-12-07 06:30:00 retrouvée (43 départs proposés) |
 | zou_proximite_sophia (samedi) | zou-proximite-sophia.zip | 1000 | OK | 2026-12-05 15:30:00 retrouvée (102 départs proposés) |
 | zou_proximite_sophia (dimanche) | zou-proximite-sophia.zip | 1000 | OK | 2026-12-06 08:30:00 retrouvée (39 départs proposés) |
 | zou_proximite_sophia (semaine) | zou-proximite-sophia.zip | 1000 | OK | 2026-12-07 15:30:00 retrouvée (124 départs proposés) |
@@ -104,7 +107,9 @@ Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | courchevel-cable (samedi) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-05 07:30:00 non retrouvée (0 départs proposés) |
 | courchevel-cable (dimanche) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-06 07:30:00 non retrouvée (0 départs proposés) |
 | courchevel-cable (semaine) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-07 07:30:00 non retrouvée (0 départs proposés) |
-| navettes-tignes | navettes-tignes.zip | 194 | EXPIRÉ | Dernière date de validité publiée : 20261204 ; aucun trajet validé |
+| navettes-tignes (samedi) | navettes-tignes.zip | 296 | OK | 2026-12-05 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (dimanche) | navettes-tignes.zip | 296 | OK | 2026-12-06 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes (semaine) | navettes-tignes.zip | 296 | OK | 2026-12-07 08:30:00 retrouvée (8 départs proposés) |
 | tignes_2100_hiver (samedi) | tignes-2100-hiver.zip | 57 | OK | 2026-12-12 06:30:00 retrouvée (20 départs proposés) |
 | tignes_2100_hiver (dimanche) | tignes-2100-hiver.zip | 57 | OK | 2026-12-13 06:30:00 retrouvée (20 départs proposés) |
 | tignes_2100_hiver (semaine) | tignes-2100-hiver.zip | 57 | OK | 2026-12-14 06:30:00 retrouvée (28 départs proposés) |
@@ -425,9 +430,9 @@ Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | na_la_rochelle (samedi) | na-la-rochelle.zip | 5201 | OK | 2026-12-05 17:58:00 retrouvée (78 départs proposés) |
 | na_la_rochelle (dimanche) | na-la-rochelle.zip | 5201 | OK | 2026-12-06 08:32:00 retrouvée (44 départs proposés) |
 | na_la_rochelle (semaine) | na-la-rochelle.zip | 5201 | OK | 2026-12-07 08:40:00 retrouvée (108 départs proposés) |
-| na_chatellerault (samedi) | na-chatellerault.zip | 892 | OK | 2026-12-05 08:58:00 retrouvée (124 départs proposés) |
+| na_chatellerault (samedi) | na-chatellerault.zip | 892 | OK | 2026-12-05 09:58:00 retrouvée (124 départs proposés) |
 | na_chatellerault (dimanche) | na-chatellerault.zip | 892 | OK | 2026-12-06 09:30:00 retrouvée (6 départs proposés) |
-| na_chatellerault (semaine) | na-chatellerault.zip | 892 | OK | 2026-12-07 08:58:00 retrouvée (152 départs proposés) |
+| na_chatellerault (semaine) | na-chatellerault.zip | 892 | OK | 2026-12-07 09:58:00 retrouvée (152 départs proposés) |
 | na_niortais (samedi) | na-niortais.zip | 2857 | OK | 2026-12-05 10:35:00 retrouvée (48 départs proposés) |
 | na_niortais (dimanche) | na-niortais.zip | 2857 | OK | 2026-12-06 13:40:00 retrouvée (12 départs proposés) |
 | na_niortais (semaine) | na-niortais.zip | 2857 | OK | 2026-12-07 08:30:00 retrouvée (100 départs proposés) |
@@ -491,9 +496,9 @@ Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | palmbus_cannes (samedi) | palmbus-cannes.zip | 28323 | OK | 2026-12-05 06:00:05 retrouvée (396 départs proposés) |
 | palmbus_cannes (dimanche) | palmbus-cannes.zip | 28323 | OK | 2026-12-06 06:24:00 retrouvée (126 départs proposés) |
 | palmbus_cannes (semaine) | palmbus-cannes.zip | 28323 | OK | 2026-12-07 06:00:52 retrouvée (174 départs proposés) |
-| lignes_azur_nice (samedi) | lignes-azur-nice.zip | 40422 | OK | 2026-12-05 08:30:00 retrouvée (1110 départs proposés) |
-| lignes_azur_nice (dimanche) | lignes-azur-nice.zip | 40422 | OK | 2026-12-06 12:15:00 retrouvée (513 départs proposés) |
-| lignes_azur_nice (semaine) | lignes-azur-nice.zip | 40422 | OK | 2026-12-07 07:00:00 retrouvée (1320 départs proposés) |
+| lignes_azur_nice (samedi) | lignes-azur-nice.zip | 33665 | OK | 2026-12-05 08:30:00 retrouvée (1110 départs proposés) |
+| lignes_azur_nice (dimanche) | lignes-azur-nice.zip | 33665 | OK | 2026-12-06 12:15:00 retrouvée (513 départs proposés) |
+| lignes_azur_nice (semaine) | lignes-azur-nice.zip | 33665 | OK | 2026-12-07 07:00:00 retrouvée (1320 départs proposés) |
 | rtm_marseille (samedi) | rtm-marseille.zip | 51800 | OK | 2026-12-05 07:00:00 retrouvée (270 départs proposés) |
 | rtm_marseille (dimanche) | rtm-marseille.zip | 51800 | OK | 2026-12-06 06:30:00 retrouvée (42 départs proposés) |
 | rtm_marseille (semaine) | rtm-marseille.zip | 51800 | OK | 2026-12-07 07:00:00 retrouvée (357 départs proposés) |
@@ -751,9 +756,9 @@ Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | tao_orleans (samedi) | tao-orleans.zip | 16749 | OK | 2026-12-05 07:13:00 retrouvée (84 départs proposés) |
 | tao_orleans (dimanche) | tao-orleans.zip | 16749 | OK | 2026-12-06 06:00:27 retrouvée (58 départs proposés) |
 | tao_orleans (semaine) | tao-orleans.zip | 16749 | OK | 2026-12-07 07:32:00 retrouvée (93 départs proposés) |
-| idfm_paris (samedi) | idfm-paris.zip | 54148 | OK | 2026-12-05 06:00:04 retrouvée (85 départs proposés) |
-| idfm_paris (dimanche) | idfm-paris.zip | 54148 | OK | 2026-12-06 06:00:04 retrouvée (3 départs proposés) |
-| idfm_paris (semaine) | idfm-paris.zip | 54148 | OK | 2026-12-07 06:00:04 retrouvée (1551 départs proposés) |
+| idfm_paris (samedi) | idfm-paris.zip | 54149 | OK | 2026-12-05 06:00:04 retrouvée (85 départs proposés) |
+| idfm_paris (dimanche) | idfm-paris.zip | 54149 | OK | 2026-12-06 06:00:04 retrouvée (3 départs proposés) |
+| idfm_paris (semaine) | idfm-paris.zip | 54149 | OK | 2026-12-07 06:00:04 retrouvée (1551 départs proposés) |
 | transilien_idf (samedi) | transilien-idf.zip | 26872 | OK | 2026-12-05 15:40:00 retrouvée (254 départs proposés) |
 | transilien_idf (dimanche) | transilien-idf.zip | 26872 | OK | 2026-12-06 08:16:00 retrouvée (71 départs proposés) |
 | transilien_idf (semaine) | transilien-idf.zip | 26872 | OK | 2026-12-07 16:24:00 retrouvée (33 départs proposés) |
