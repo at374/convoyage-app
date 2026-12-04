@@ -52,7 +52,7 @@
  {
   "agency_id": "CARxREGIONxCANTAL:Network:1:LOC",
   "agency_name": "REGION - cars Région Cantal",
-  "routes": 19
+  "routes": 18
  },
  {
   "agency_id": "CARSxREGIONxAIN:Network:1:LOC",
@@ -82,7 +82,7 @@
  {
   "agency_id": "DROME:Network:1:LOC",
   "agency_name": "REGION - cars Région Drôme",
-  "routes": 134
+  "routes": 136
  },
  {
   "agency_id": "EVIAN:Network:1:LOC",

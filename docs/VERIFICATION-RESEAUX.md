@@ -2,7 +2,7 @@
 
 Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1404 / 1420 contrôles réussis ; 2 calendriers expirés ; 14 échecs.**
+**1401 / 1418 contrôles réussis ; 3 calendriers expirés ; 14 échecs.**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -107,9 +107,7 @@ Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | courchevel-cable (samedi) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-05 07:30:00 non retrouvée (0 départs proposés) |
 | courchevel-cable (dimanche) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-06 07:30:00 non retrouvée (0 départs proposés) |
 | courchevel-cable (semaine) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-07 07:30:00 non retrouvée (0 départs proposés) |
-| navettes-tignes (samedi) | navettes-tignes.zip | 296 | OK | 2026-12-05 08:30:00 retrouvée (8 départs proposés) |
-| navettes-tignes (dimanche) | navettes-tignes.zip | 296 | OK | 2026-12-06 08:30:00 retrouvée (8 départs proposés) |
-| navettes-tignes (semaine) | navettes-tignes.zip | 296 | OK | 2026-12-07 08:30:00 retrouvée (8 départs proposés) |
+| navettes-tignes | navettes-tignes.zip | 194 | EXPIRÉ | Dernière date de validité publiée : 20261204 ; aucun trajet validé |
 | tignes_2100_hiver (samedi) | tignes-2100-hiver.zip | 57 | OK | 2026-12-12 06:30:00 retrouvée (20 départs proposés) |
 | tignes_2100_hiver (dimanche) | tignes-2100-hiver.zip | 57 | OK | 2026-12-13 06:30:00 retrouvée (20 départs proposés) |
 | tignes_2100_hiver (semaine) | tignes-2100-hiver.zip | 57 | OK | 2026-12-14 06:30:00 retrouvée (28 départs proposés) |
@@ -188,14 +186,14 @@ Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | tcl (samedi) | tcl-lyon.zip | 104488 | OK | 2026-12-05 06:00:00 retrouvée (271 départs proposés) |
 | tcl (dimanche) | tcl-lyon.zip | 104488 | OK | 2026-12-06 06:30:00 retrouvée (284 départs proposés) |
 | tcl (semaine) | tcl-lyon.zip | 104488 | OK | 2026-12-07 06:00:00 retrouvée (52 départs proposés) |
-| cars_isere (samedi) | cars-region-isere.zip | 3868 | OK | 2026-12-05 17:30:00 retrouvée (4 départs proposés) |
-| cars_isere (dimanche) | cars-region-isere.zip | 3868 | OK | 2026-12-06 18:40:00 retrouvée (3 départs proposés) |
-| cars_isere (semaine) | cars-region-isere.zip | 3868 | OK | 2026-12-07 08:40:00 retrouvée (2 départs proposés) |
+| cars_isere (samedi) | cars-region-isere.zip | 3868 | OK | 2026-12-05 18:15:00 retrouvée (8 départs proposés) |
+| cars_isere (dimanche) | cars-region-isere.zip | 3868 | OK | 2026-12-06 08:50:00 retrouvée (2 départs proposés) |
+| cars_isere (semaine) | cars-region-isere.zip | 3868 | OK | 2026-12-07 16:05:00 retrouvée (13 départs proposés) |
 | cars_savoie (samedi) | cars-region-savoie.zip | 111 | OK | 2026-12-05 07:10:00 retrouvée (6 départs proposés) |
 | cars_savoie (semaine) | cars-region-savoie.zip | 111 | OK | 2026-12-07 07:15:00 retrouvée (2 départs proposés) |
-| cars_haute_savoie (samedi) | cars-region-haute-savoie.zip | 1183 | OK | 2026-12-05 18:00:00 retrouvée (5 départs proposés) |
-| cars_haute_savoie (dimanche) | cars-region-haute-savoie.zip | 1183 | OK | 2026-12-06 10:00:00 retrouvée (4 départs proposés) |
-| cars_haute_savoie (semaine) | cars-region-haute-savoie.zip | 1183 | OK | 2026-12-07 14:00:00 retrouvée (11 départs proposés) |
+| cars_haute_savoie (samedi) | cars-region-haute-savoie.zip | 1183 | OK | 2026-12-05 08:58:00 retrouvée (4 départs proposés) |
+| cars_haute_savoie (dimanche) | cars-region-haute-savoie.zip | 1183 | OK | 2026-12-06 17:30:00 retrouvée (6 départs proposés) |
+| cars_haute_savoie (semaine) | cars-region-haute-savoie.zip | 1183 | OK | 2026-12-07 19:10:00 retrouvée (14 départs proposés) |
 | mreso_grenoble (samedi) | mreso-grenoble.zip | 24692 | OK | 2026-12-05 08:57:00 retrouvée (298 départs proposés) |
 | mreso_grenoble (dimanche) | mreso-grenoble.zip | 24692 | OK | 2026-12-06 07:44:00 retrouvée (8 départs proposés) |
 | mreso_grenoble (semaine) | mreso-grenoble.zip | 24692 | OK | 2026-12-07 17:25:00 retrouvée (192 départs proposés) |
@@ -534,21 +532,21 @@ Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | zou_proximite_nord (samedi) | zou-proximite-nord.zip | 636 | OK | 2026-12-05 08:04:00 retrouvée (2 départs proposés) |
 | zou_proximite_nord (dimanche) | zou-proximite-nord.zip | 636 | OK | 2026-12-06 08:04:00 retrouvée (2 départs proposés) |
 | zou_proximite_nord (semaine) | zou-proximite-nord.zip | 636 | OK | 2026-12-07 08:04:00 retrouvée (2 départs proposés) |
-| cars_ain (samedi) | cars-region-ain.zip | 711 | OK | 2026-12-05 10:50:00 retrouvée (6 départs proposés) |
-| cars_ain (dimanche) | cars-region-ain.zip | 711 | OK | 2026-12-06 10:50:00 retrouvée (6 départs proposés) |
-| cars_ain (semaine) | cars-region-ain.zip | 711 | OK | 2026-12-07 14:38:00 retrouvée (28 départs proposés) |
+| cars_ain (samedi) | cars-region-ain.zip | 715 | OK | 2026-12-05 16:55:00 retrouvée (6 départs proposés) |
+| cars_ain (dimanche) | cars-region-ain.zip | 715 | OK | 2026-12-06 16:55:00 retrouvée (6 départs proposés) |
+| cars_ain (semaine) | cars-region-ain.zip | 715 | OK | 2026-12-07 14:38:00 retrouvée (28 départs proposés) |
 | jybus (samedi) | jybus-rumilly.zip | 402 | OK | 2026-12-05 06:40:00 retrouvée (64 départs proposés) |
 | jybus (semaine) | jybus-rumilly.zip | 402 | OK | 2026-12-07 13:44:00 retrouvée (87 départs proposés) |
 | tam (samedi) | tam-amberieu.zip | 93 | OK | 2026-12-05 11:24:00 retrouvée (10 départs proposés) |
 | tam (semaine) | tam-amberieu.zip | 93 | OK | 2026-12-07 11:55:00 retrouvée (6 départs proposés) |
-| rubis (samedi) | rubis-bourg.zip | 1121 | OK | 2026-12-05 12:20:00 retrouvée (60 départs proposés) |
-| rubis (semaine) | rubis-bourg.zip | 1121 | OK | 2026-12-07 08:23:00 retrouvée (120 départs proposés) |
-| evad (samedi) | evad-evian.zip | 965 | OK | 2026-12-05 14:15:00 retrouvée (30 départs proposés) |
-| evad (dimanche) | evad-evian.zip | 965 | OK | 2026-12-06 14:15:00 retrouvée (10 départs proposés) |
-| evad (semaine) | evad-evian.zip | 965 | OK | 2026-12-07 12:15:00 retrouvée (40 départs proposés) |
+| rubis (samedi) | rubis-bourg.zip | 1121 | OK | 2026-12-05 19:43:00 retrouvée (54 départs proposés) |
+| rubis (semaine) | rubis-bourg.zip | 1121 | OK | 2026-12-07 06:55:00 retrouvée (60 départs proposés) |
+| evad (samedi) | evad-evian.zip | 965 | OK | 2026-12-05 17:40:00 retrouvée (42 départs proposés) |
+| evad (dimanche) | evad-evian.zip | 965 | OK | 2026-12-06 09:35:00 retrouvée (2 départs proposés) |
+| evad (semaine) | evad-evian.zip | 965 | OK | 2026-12-07 14:40:00 retrouvée (42 départs proposés) |
 | chamonix (samedi) | chamonix-bus.zip | 1492 | OK | 2026-12-05 14:18:00 retrouvée (17 départs proposés) |
 | chamonix (dimanche) | chamonix-bus.zip | 1492 | OK | 2026-12-06 14:18:00 retrouvée (17 départs proposés) |
-| chamonix (semaine) | chamonix-bus.zip | 1492 | OK | 2026-12-07 09:08:00 retrouvée (23 départs proposés) |
+| chamonix (semaine) | chamonix-bus.zip | 1492 | OK | 2026-12-07 17:49:00 retrouvée (23 départs proposés) |
 | proximiti | proximiti-bonneville.zip | 317 | ÉCHEC | aucune course dans l’emprise sur 8 jours ; services actifs : 0/317 courses ; arrêts dans emprise : 444/444 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20271212 ; emprise réelle : [45.922567, 6.183488, 46.215224, 6.515278] |
 | mobivals (samedi) | mobivals-valserhone.zip | 1200 | OK | 2026-12-05 08:45:00 retrouvée (90 départs proposés) |
 | mobivals (semaine) | mobivals-valserhone.zip | 1200 | OK | 2026-12-07 10:30:00 retrouvée (170 départs proposés) |
@@ -559,11 +557,11 @@ Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | tra (semaine) | tra-albertville.zip | 372 | OK | 2026-12-07 06:43:00 retrouvée (19 départs proposés) |
 | duobus (samedi) | duobus-oyonnax.zip | 225 | OK | 2026-12-05 09:15:00 retrouvée (10 départs proposés) |
 | duobus (semaine) | duobus-oyonnax.zip | 225 | OK | 2026-12-07 06:10:00 retrouvée (40 départs proposés) |
-| ruban (samedi) | ruban-bourgoin.zip | 1898 | OK | 2026-12-05 14:30:00 retrouvée (152 départs proposés) |
-| ruban (semaine) | ruban-bourgoin.zip | 1898 | OK | 2026-12-07 09:20:00 retrouvée (116 départs proposés) |
-| lva (samedi) | lva-vienne.zip | 11125 | OK | 2026-12-05 07:56:00 retrouvée (26 départs proposés) |
+| ruban (samedi) | ruban-bourgoin.zip | 1898 | OK | 2026-12-05 19:30:00 retrouvée (152 départs proposés) |
+| ruban (semaine) | ruban-bourgoin.zip | 1898 | OK | 2026-12-07 07:45:00 retrouvée (266 départs proposés) |
+| lva (samedi) | lva-vienne.zip | 11125 | OK | 2026-12-05 07:22:00 retrouvée (29 départs proposés) |
 | lva (dimanche) | lva-vienne.zip | 11125 | OK | 2026-12-06 08:10:00 retrouvée (7 départs proposés) |
-| lva (semaine) | lva-vienne.zip | 11125 | OK | 2026-12-07 06:56:00 retrouvée (28 départs proposés) |
+| lva (semaine) | lva-vienne.zip | 11125 | OK | 2026-12-07 16:00:00 retrouvée (2 départs proposés) |
 | colibri (samedi) | colibri-miribel.zip | 64 | OK | 2026-12-05 07:23:00 retrouvée (16 départs proposés) |
 | colibri (semaine) | colibri-miribel.zip | 64 | OK | 2026-12-07 06:01:00 retrouvée (48 départs proposés) |
 | tico (semaine) | tico-montluel.zip | 22 | OK | 2026-12-07 11:00:00 retrouvée (11 départs proposés) |
@@ -574,46 +572,46 @@ Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | cars_loire (samedi) | cars-region-loire.zip | 2169 | OK | 2026-12-05 15:07:00 retrouvée (4 départs proposés) |
 | cars_loire (dimanche) | cars-region-loire.zip | 2169 | OK | 2026-12-06 18:55:00 retrouvée (2 départs proposés) |
 | cars_loire (semaine) | cars-region-loire.zip | 2169 | OK | 2026-12-07 19:25:00 retrouvée (22 départs proposés) |
-| cars_drome (samedi) | cars-region-drome.zip | 1414 | OK | 2026-12-05 12:15:00 retrouvée (2 départs proposés) |
-| cars_drome (dimanche) | cars-region-drome.zip | 1414 | OK | 2026-12-06 09:00:00 retrouvée (6 départs proposés) |
-| cars_drome (semaine) | cars-region-drome.zip | 1414 | OK | 2026-12-07 18:00:00 retrouvée (3 départs proposés) |
-| cars_ardeche (samedi) | cars-region-ardeche.zip | 1631 | OK | 2026-12-05 11:18:00 retrouvée (2 départs proposés) |
+| cars_drome (samedi) | cars-region-drome.zip | 1418 | OK | 2026-12-05 13:20:00 retrouvée (2 départs proposés) |
+| cars_drome (dimanche) | cars-region-drome.zip | 1418 | OK | 2026-12-06 10:55:00 retrouvée (6 départs proposés) |
+| cars_drome (semaine) | cars-region-drome.zip | 1418 | OK | 2026-12-07 06:10:00 retrouvée (2 départs proposés) |
+| cars_ardeche (samedi) | cars-region-ardeche.zip | 1631 | OK | 2026-12-05 18:10:00 retrouvée (7 départs proposés) |
 | cars_ardeche (dimanche) | cars-region-ardeche.zip | 1631 | OK | 2026-12-06 16:15:00 retrouvée (4 départs proposés) |
-| cars_ardeche (semaine) | cars-region-ardeche.zip | 1631 | OK | 2026-12-07 17:10:00 retrouvée (1 départs proposés) |
-| cars_allier (samedi) | cars-region-allier.zip | 928 | OK | 2026-12-05 12:30:00 retrouvée (2 départs proposés) |
-| cars_allier (dimanche) | cars-region-allier.zip | 928 | OK | 2026-12-06 17:30:00 retrouvée (1 départs proposés) |
-| cars_allier (semaine) | cars-region-allier.zip | 928 | OK | 2026-12-07 06:52:00 retrouvée (1 départs proposés) |
-| cars_cantal (samedi) | cars-region-cantal.zip | 239 | OK | 2026-12-05 08:10:00 retrouvée (3 départs proposés) |
-| cars_cantal (dimanche) | cars-region-cantal.zip | 239 | OK | 2026-12-06 10:55:00 retrouvée (2 départs proposés) |
-| cars_cantal (semaine) | cars-region-cantal.zip | 239 | OK | 2026-12-07 18:12:00 retrouvée (4 départs proposés) |
-| cars_haute_loire (samedi) | cars-region-haute-loire.zip | 247 | OK | 2026-12-05 12:20:00 retrouvée (2 départs proposés) |
-| cars_haute_loire (dimanche) | cars-region-haute-loire.zip | 247 | OK | 2026-12-06 17:00:00 retrouvée (1 départs proposés) |
-| cars_haute_loire (semaine) | cars-region-haute-loire.zip | 247 | OK | 2026-12-07 06:50:00 retrouvée (2 départs proposés) |
+| cars_ardeche (semaine) | cars-region-ardeche.zip | 1631 | OK | 2026-12-07 15:20:00 retrouvée (2 départs proposés) |
+| cars_allier (samedi) | cars-region-allier.zip | 928 | OK | 2026-12-05 08:10:00 retrouvée (2 départs proposés) |
+| cars_allier (dimanche) | cars-region-allier.zip | 928 | OK | 2026-12-06 12:20:00 retrouvée (2 départs proposés) |
+| cars_allier (semaine) | cars-region-allier.zip | 928 | OK | 2026-12-07 16:12:00 retrouvée (3 départs proposés) |
+| cars_cantal (samedi) | cars-region-cantal.zip | 227 | OK | 2026-12-05 10:50:00 retrouvée (3 départs proposés) |
+| cars_cantal (dimanche) | cars-region-cantal.zip | 227 | OK | 2026-12-06 16:50:00 retrouvée (2 départs proposés) |
+| cars_cantal (semaine) | cars-region-cantal.zip | 227 | OK | 2026-12-07 18:25:00 retrouvée (2 départs proposés) |
+| cars_haute_loire (samedi) | cars-region-haute-loire.zip | 247 | OK | 2026-12-05 18:25:00 retrouvée (2 départs proposés) |
+| cars_haute_loire (dimanche) | cars-region-haute-loire.zip | 247 | OK | 2026-12-06 18:25:00 retrouvée (1 départs proposés) |
+| cars_haute_loire (semaine) | cars-region-haute-loire.zip | 247 | OK | 2026-12-07 17:10:00 retrouvée (2 départs proposés) |
 | coqueligo (samedi) | coqueligo-annonay.zip | 368 | OK | 2026-12-05 14:05:00 retrouvée (14 départs proposés) |
 | coqueligo (semaine) | coqueligo-annonay.zip | 368 | OK | 2026-12-07 08:12:00 retrouvée (28 départs proposés) |
 | toutenbus (samedi) | toutenbus-aubenas.zip | 209 | OK | 2026-12-05 06:53:00 retrouvée (26 départs proposés) |
 | toutenbus (semaine) | toutenbus-aubenas.zip | 209 | OK | 2026-12-07 06:53:00 retrouvée (30 départs proposés) |
 | transcab (samedi) | transcab-aurillac.zip | 1627 | OK | 2026-12-05 07:05:00 retrouvée (10 départs proposés) |
 | transcab (dimanche) | transcab-aurillac.zip | 1627 | OK | 2026-12-06 09:05:00 retrouvée (2 départs proposés) |
-| transcab (semaine) | transcab-aurillac.zip | 1627 | OK | 2026-12-07 12:09:00 retrouvée (32 départs proposés) |
-| montelibus (samedi) | montelibus-montelimar.zip | 1250 | OK | 2026-12-05 08:40:00 retrouvée (12 départs proposés) |
-| montelibus (dimanche) | montelibus-montelimar.zip | 1250 | OK | 2026-12-06 06:45:00 retrouvée (5 départs proposés) |
-| montelibus (semaine) | montelibus-montelimar.zip | 1250 | OK | 2026-12-07 07:50:00 retrouvée (1 départs proposés) |
+| transcab (semaine) | transcab-aurillac.zip | 1627 | OK | 2026-12-07 13:05:00 retrouvée (170 départs proposés) |
+| montelibus (samedi) | montelibus-montelimar.zip | 1250 | OK | 2026-12-05 11:20:00 retrouvée (104 départs proposés) |
+| montelibus (dimanche) | montelibus-montelimar.zip | 1250 | OK | 2026-12-06 13:10:00 retrouvée (3 départs proposés) |
+| montelibus (semaine) | montelibus-montelimar.zip | 1250 | OK | 2026-12-07 14:30:00 retrouvée (104 départs proposés) |
 | maelis (samedi) | maelis-montlucon.zip | 661 | OK | 2026-12-05 07:30:00 retrouvée (24 départs proposés) |
 | maelis (dimanche) | maelis-montlucon.zip | 661 | OK | 2026-12-06 18:19:00 retrouvée (30 départs proposés) |
 | maelis (semaine) | maelis-montlucon.zip | 661 | OK | 2026-12-07 06:23:00 retrouvée (116 départs proposés) |
-| aleo (samedi) | aleo-moulins.zip | 767 | OK | 2026-12-05 18:26:00 retrouvée (76 départs proposés) |
-| aleo (semaine) | aleo-moulins.zip | 767 | OK | 2026-12-07 11:00:00 retrouvée (120 départs proposés) |
+| aleo (samedi) | aleo-moulins.zip | 767 | OK | 2026-12-05 09:46:00 retrouvée (76 départs proposés) |
+| aleo (semaine) | aleo-moulins.zip | 767 | OK | 2026-12-07 18:07:00 retrouvée (212 départs proposés) |
 | tcap (samedi) | tcap-privas.zip | 272 | OK | 2026-12-05 18:00:00 retrouvée (14 départs proposés) |
 | tcap (semaine) | tcap-privas.zip | 272 | OK | 2026-12-07 13:20:00 retrouvée (40 départs proposés) |
-| velay (samedi) | velay-le-puy.zip | 1196 | OK | 2026-12-05 10:50:00 retrouvée (42 départs proposés) |
-| velay (semaine) | velay-le-puy.zip | 1196 | OK | 2026-12-07 07:14:00 retrouvée (1 départs proposés) |
+| velay (samedi) | velay-le-puy.zip | 1196 | OK | 2026-12-05 07:40:00 retrouvée (36 départs proposés) |
+| velay (semaine) | velay-le-puy.zip | 1196 | OK | 2026-12-07 19:28:00 retrouvée (44 départs proposés) |
 | rlv (samedi) | rlv-riom.zip | 473 | OK | 2026-12-05 08:01:00 retrouvée (13 départs proposés) |
 | rlv (dimanche) | rlv-riom.zip | 473 | OK | 2026-12-06 15:40:00 retrouvée (16 départs proposés) |
 | rlv (semaine) | rlv-riom.zip | 473 | OK | 2026-12-07 06:31:00 retrouvée (26 départs proposés) |
-| star_roanne (samedi) | star-roanne.zip | 4153 | OK | 2026-12-05 08:00:00 retrouvée (2 départs proposés) |
-| star_roanne (dimanche) | star-roanne.zip | 4153 | OK | 2026-12-06 13:35:00 retrouvée (2 départs proposés) |
-| star_roanne (semaine) | star-roanne.zip | 4153 | OK | 2026-12-07 07:15:00 retrouvée (10 départs proposés) |
+| star_roanne (samedi) | star-roanne.zip | 4153 | OK | 2026-12-05 07:15:00 retrouvée (14 départs proposés) |
+| star_roanne (dimanche) | star-roanne.zip | 4153 | OK | 2026-12-06 09:08:00 retrouvée (3 départs proposés) |
+| star_roanne (semaine) | star-roanne.zip | 4153 | OK | 2026-12-07 14:14:00 retrouvée (29 départs proposés) |
 | plagne_montalbert (dimanche) | plagne-montalbert.zip | 57 | OK | 2026-12-13 07:50:00 retrouvée (2 départs proposés) |
 | plagne_montalbert (semaine) | plagne-montalbert.zip | 57 | OK | 2026-12-14 07:50:00 retrouvée (2 départs proposés) |
 | sainte_foy_villaroger (samedi) | sainte-foy-villaroger.zip | 36 | OK | 2026-12-19 08:55:00 retrouvée (6 départs proposés) |
@@ -738,9 +736,9 @@ Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | t2c (samedi) | t2c-clermont.zip | 11371 | OK | 2026-12-05 06:30:00 retrouvée (18 départs proposés) |
 | t2c (dimanche) | t2c-clermont.zip | 11371 | OK | 2026-12-06 16:16:00 retrouvée (104 départs proposés) |
 | t2c (semaine) | t2c-clermont.zip | 11371 | OK | 2026-12-07 06:30:00 retrouvée (18 départs proposés) |
-| cts_strasbourg (samedi) | cts-strasbourg.zip | 40274 | OK | 2026-12-05 06:00:00 retrouvée (66 départs proposés) |
-| cts_strasbourg (dimanche) | cts-strasbourg.zip | 40274 | OK | 2026-12-06 07:50:00 retrouvée (84 départs proposés) |
-| cts_strasbourg (semaine) | cts-strasbourg.zip | 40274 | OK | 2026-12-07 06:28:00 retrouvée (56 départs proposés) |
+| cts_strasbourg (samedi) | cts-strasbourg.zip | 41185 | OK | 2026-12-05 06:00:00 retrouvée (66 départs proposés) |
+| cts_strasbourg (dimanche) | cts-strasbourg.zip | 41185 | OK | 2026-12-06 07:50:00 retrouvée (84 départs proposés) |
+| cts_strasbourg (semaine) | cts-strasbourg.zip | 41185 | OK | 2026-12-07 06:28:00 retrouvée (56 départs proposés) |
 | ilevia_lille (samedi) | ilevia-lille.zip | 37555 | OK | 2026-12-05 17:20:00 retrouvée (14 départs proposés) |
 | ilevia_lille (dimanche) | ilevia-lille.zip | 37555 | OK | 2026-12-06 09:55:00 retrouvée (39 départs proposés) |
 | ilevia_lille (semaine) | ilevia-lille.zip | 37555 | OK | 2026-12-07 18:49:00 retrouvée (12 départs proposés) |
@@ -756,12 +754,12 @@ Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | tao_orleans (samedi) | tao-orleans.zip | 16749 | OK | 2026-12-05 07:13:00 retrouvée (84 départs proposés) |
 | tao_orleans (dimanche) | tao-orleans.zip | 16749 | OK | 2026-12-06 06:00:27 retrouvée (58 départs proposés) |
 | tao_orleans (semaine) | tao-orleans.zip | 16749 | OK | 2026-12-07 07:32:00 retrouvée (93 départs proposés) |
-| idfm_paris (samedi) | idfm-paris.zip | 54149 | OK | 2026-12-05 06:00:04 retrouvée (85 départs proposés) |
-| idfm_paris (dimanche) | idfm-paris.zip | 54149 | OK | 2026-12-06 06:00:04 retrouvée (3 départs proposés) |
-| idfm_paris (semaine) | idfm-paris.zip | 54149 | OK | 2026-12-07 06:00:04 retrouvée (1551 départs proposés) |
-| transilien_idf (samedi) | transilien-idf.zip | 26872 | OK | 2026-12-05 15:40:00 retrouvée (254 départs proposés) |
-| transilien_idf (dimanche) | transilien-idf.zip | 26872 | OK | 2026-12-06 08:16:00 retrouvée (71 départs proposés) |
-| transilien_idf (semaine) | transilien-idf.zip | 26872 | OK | 2026-12-07 16:24:00 retrouvée (33 départs proposés) |
+| idfm_paris (samedi) | idfm-paris.zip | 54147 | OK | 2026-12-05 06:00:04 retrouvée (85 départs proposés) |
+| idfm_paris (dimanche) | idfm-paris.zip | 54147 | OK | 2026-12-06 06:00:04 retrouvée (3 départs proposés) |
+| idfm_paris (semaine) | idfm-paris.zip | 54147 | OK | 2026-12-07 06:00:04 retrouvée (1551 départs proposés) |
+| transilien_idf (samedi) | transilien-idf.zip | 29576 | OK | 2026-12-05 15:16:10 retrouvée (105 départs proposés) |
+| transilien_idf (dimanche) | transilien-idf.zip | 29576 | OK | 2026-12-06 14:52:30 retrouvée (11 départs proposés) |
+| transilien_idf (semaine) | transilien-idf.zip | 29576 | OK | 2026-12-07 15:18:10 retrouvée (81 départs proposés) |
 | cherpa_issoire (semaine) | cherpa-issoire.zip | 66 | OK | 2026-12-07 07:07:00 retrouvée (44 départs proposés) |
 | cotebus_beaune (samedi) | cotebus-beaune.zip | 365 | OK | 2026-12-05 08:24:00 retrouvée (2 départs proposés) |
 | cotebus_beaune (semaine) | cotebus-beaune.zip | 365 | OK | 2026-12-07 07:29:00 retrouvée (15 départs proposés) |
