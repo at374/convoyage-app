@@ -1058,3 +1058,32 @@ console.log('PASS: Agenda click refreshes visible mission, uses new button, conf
   }
   assert.equal(same(null,task),false);
 }
+
+
+ // Regression: rendering consumes pendingViews before an extra-only session is bound.
+{
+  const fs=require('node:fs'),vm=require('node:vm');
+  const source=fs.readFileSync(require('node:path').join(__dirname,'..','app.js'),'utf8');
+  const start=source.indexOf('const bindCachedSearches=session=>{');
+  const end=source.indexOf('if(onlyJonction)',start);
+  assert.ok(start>=0&&end>start);
+  const cachedViews={},lastViews={},pendingViews={},rendered={};
+  const sessionId={};
+  const calls=[];
+  for(const label of ['Aller','Jonction','Retour']){
+    cachedViews[label]=lastViews[label]={task:{label},total:6,alternatives:[{id:label}]};
+  }
+  const session={view(label){return {extraSession:sessionId,searchExtra:(direction,boundary,keys)=>{calls.push({label,direction,boundary,keys});return [];},recalculateExtra(){}};}};
+  const renderPending=()=>{Object.assign(rendered,pendingViews);for(const label of Object.keys(pendingViews))delete pendingViews[label];};
+  const bind=vm.runInNewContext(source.slice(start,end)+';bindCachedSearches',{cachedViews,lastViews,pendingViews,renderPending});
+  bind(session);
+  for(const label of Object.keys(cachedViews)){
+    assert.equal(rendered[label].total,6);
+    assert.equal(rendered[label].alternatives,cachedViews[label].alternatives);
+    assert.equal(rendered[label].cpExtraReady,true);
+    assert.equal(rendered[label].extraSession,sessionId);
+    for(const direction of ['before','after']) rendered[label].searchExtra(direction,123,['old']);
+  }
+  assert.equal(calls.length,6);
+  assert.equal(Object.keys(pendingViews).length,0);
+}
