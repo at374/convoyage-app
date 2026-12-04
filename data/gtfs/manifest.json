@@ -9366,12 +9366,12 @@
    "agencies": [
     "ZOU ! Proximité"
    ],
-   "routes": 2,
-   "trips": 22,
-   "stops": 111,
+   "routes": 4,
+   "trips": 52,
+   "stops": 254,
    "fares": false,
-   "sha256": "bb0e5c8a83dbe948bc6d0fa196cd76560a10b5168c5b8746b42b37114a75bb8f",
-   "bytes": 9013
+   "sha256": "530372b55c2fe5c47bf71c157e8eeb73eaafd03c156dddda10915aedae076442",
+   "bytes": 18525
   }
  },
  "errors": {

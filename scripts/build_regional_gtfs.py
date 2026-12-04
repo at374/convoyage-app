@@ -120,7 +120,7 @@ FILTERED_MIRROR = [
      'bounds': [43.67,7.25,43.96,7.41], 'keep_transfers': True, 'download_limit': 120 * 1024 * 1024},
     {'id': 'zou-proximite-nice-vallees', 'network': 'ZOU ! Proximité (Nice, Valberg, Guillaumes, Entraunes)',
      'url': 'https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/',
-     'pattern': r'^zop:2$', 'route_ids': {'ZOP:670', 'ZOP:675'},
+     'pattern': r'^zop:2$', 'route_ids': {'ZOP:670', 'ZOP:671', 'ZOP:672', 'ZOP:675'},
      'bounds': [43.64,6.72,44.21,7.24], 'keep_transfers': True, 'download_limit': 120 * 1024 * 1024},
     {'id': 'zou-proximite-forcalquier', 'network': 'ZOU ! Proximité (Avignon, Apt, Forcalquier, Manosque, Digne)',
      'url': 'https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/',
