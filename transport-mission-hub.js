@@ -9,6 +9,14 @@
 (function(root){
 'use strict';
 const VERSION='hub-20261203-extra-strict';
+function lowMemoryDevice(win=root){
+ try{if(win.CPNatif?.modeMemoireReduite?.()===true)return true;}catch(_){}
+ return Number(win.navigator?.deviceMemory)>0&&Number(win.navigator.deviceMemory)<=3;
+}
+function trimMemoryCache(cache,limit){
+ while(cache.size>limit)cache.delete(cache.keys().next().value);
+}
+
 const SWISS_BOX={minLat:45.80,maxLat:47.90,minLon:5.90,maxLon:10.60};
 const GENEVA={lat:46.2044,lon:6.1432};
 // Parking des loueurs P21 (Genève, secteur France) : point GPS donné par Laurent. Seule la MARCHE vers/depuis P21 passe par l'intérieur
@@ -136,6 +144,7 @@ async function reverseGeocodeFR(win,lat,lon){
   }catch(_){return null;}
  })();
  reverseGeocodeCache.set(key,promise);
+ trimMemoryCache(reverseGeocodeCache,lowMemoryDevice(win)?32:256);
  promise.then(value=>{if(!value&&reverseGeocodeCache.get(key)===promise)reverseGeocodeCache.delete(key);});
  return promise;
 }
@@ -633,6 +642,7 @@ function cachedRouter(router,{storage=null,key='cp_marches_v2',ttlDays=30,maxEnt
  const now=Date.now(),ttl=ttlDays*86400000;
  for(const k of Object.keys(saved))if(!(saved[k]&&now-saved[k].t<ttl))delete saved[k];
  const memory=new Map();let hits=0,misses=0;
+ const remember=(k,value)=>{memory.set(k,value);trimMemoryCache(memory,lowMemoryDevice()?32:maxEntries);};
  const persist=()=>{try{const keys=Object.keys(saved);if(keys.length>maxEntries){keys.sort((x,y)=>saved[x].t-saved[y].t).slice(0,keys.length-maxEntries).forEach(k=>delete saved[k]);}
   storage?.setItem(key,JSON.stringify(saved));}catch(_){}};
  function route(a,b){
@@ -641,7 +651,7 @@ function cachedRouter(router,{storage=null,key='cp_marches_v2',ttlDays=30,maxEnt
   if(memory.has(k)){hits++;return memory.get(k);}
   const s=saved[k];
   if(s){hits++;const r=Promise.resolve({status:'calculated',provider:(router.mode==='bicycle'?'Valhalla vélo':'Valhalla pedestrian')+' / OpenStreetMap (cache)',durationSeconds:s.d,distanceMeters:s.m,
-   geometry:s.g||null,steps:s.s||null,from:{...a},to:{...b},endpointsMatched:true,cached:true});memory.set(k,r);return r;}
+   geometry:s.g||null,steps:s.s||null,from:{...a},to:{...b},endpointsMatched:true,cached:true});remember(k,r);return r;}
   misses++;
   const r=Promise.resolve(router.route(a,b)).then(x=>{
    if(x&&x.status==='calculated'){
@@ -651,9 +661,9 @@ function cachedRouter(router,{storage=null,key='cp_marches_v2',ttlDays=30,maxEnt
    }else memory.delete(k); // échec : on pourra réessayer plus tard
    return x;
   }).catch(error=>{memory.delete(k);throw error;});
-  memory.set(k,r);return r;
+  remember(k,r);return r;
  }
- return {route,stats:()=>({hits,misses,stored:Object.keys(saved).length,...(router.stats?router.stats():{})}),dispose:()=>router.dispose?.()};
+ return {route,stats:()=>({hits,misses,stored:Object.keys(saved).length,...(router.stats?router.stats():{})}),dispose:()=>{memory.clear();router.dispose?.();}};
 }
 async function walkOnly(task,router,maxKm){
  // Trajet 100 % piéton touchant P21 : s'arrête devant le terminal, jamais au point GPS du parking (cf. pointMarcheP21).
@@ -1863,6 +1873,7 @@ function makeProviders(r,opts={}){
    return gtfsRealtimeDepartures(new Uint8Array(await response.arrayBuffer()));
   }).catch(()=>null);
   boardingSnapshots.set(source.url,{at:now,promise});
+  trimMemoryCache(boardingSnapshots,lowMemoryDevice(r)?2:16);
   return promise;
  }
  const P={};
@@ -1981,7 +1992,7 @@ function makeProviders(r,opts={}){
   try{const l=r.location;if(l&&l.protocol==='https:'&&/(^|\.)github\.io$/.test(l.hostname))deployedBase=new URL('data/gtfs/',l.href).href;}catch(_){}
   // Les réseaux déjà lus restent en mémoire d'une recherche à l'autre (10 au maximum) : la 2e recherche et les actualisations de 5 min sont instantanées.
   const cache=r.__cpHubFeedCache||(r.__cpHubFeedCache=new Map());
-  if(!cache.__w){const o=cache.set.bind(cache);cache.set=(k,v)=>{o(k,v);while(cache.size>10)cache.delete(cache.keys().next().value);return cache;};cache.__w=true;}
+  if(!cache.__w){const o=cache.set.bind(cache);cache.set=(k,v)=>{o(k,v);trimMemoryCache(cache,lowMemoryDevice(r)?2:10);return cache;};cache.__w=true;}
   const inBounds=(p,b)=>p&&p.lat>=b[0]&&p.lon>=b[1]&&p.lat<=b[2]&&p.lon<=b[3];
   const toISO=(date,clock)=>{
    if(!/^\d{1,3}:[0-5]\d:[0-5]\d$/.test(clock||''))return null;
@@ -3374,6 +3385,11 @@ function ticketLinks(j){
  return [...seen.values()];
 }
 const dayScheduleTablesCache=new Map();
+root.addEventListener?.('convoyage-memory-pressure',()=>{
+ reverseGeocodeCache.clear();
+ dayScheduleTablesCache.clear();
+ root.__cpHubFeedCache?.clear();
+});
 async function gtfsFeedForDaySchedule(raw){
  const key=JSON.stringify([raw.serviceDate,raw.networkUrls]);
  let entry=dayScheduleTablesCache.get(key);
@@ -3393,7 +3409,7 @@ async function gtfsFeedForDaySchedule(raw){
  }
  dayScheduleTablesCache.delete(key);
  dayScheduleTablesCache.set(key,entry);
- if(dayScheduleTablesCache.size>4)dayScheduleTablesCache.delete(dayScheduleTablesCache.keys().next().value);
+ trimMemoryCache(dayScheduleTablesCache,lowMemoryDevice()?1:4);
  return entry.promise;
 }
 async function gtfsTablesForDaySchedule(raw){
@@ -3602,7 +3618,7 @@ async function dayScheduleForLeg(raw){
  }
  const schedule=uniqueDayScheduleRows(rows);
  cache.set(key,schedule);
- if(cache.size>64)cache.delete(cache.keys().next().value);
+ trimMemoryCache(cache,lowMemoryDevice()?16:64);
  return schedule.map(row=>({...row}));
 }
 function dayScheduleFromTables(raw,tables,pl){
