@@ -461,5 +461,19 @@
       "landmark": "Gare aval de la télécabine de la Ruelle",
       "source": "https://www.openstreetmap.org/node/320900886"
     }
-  ]
+  ],
+  "prototypeValidation": {
+    "scope": "Test local du moteur GTFS avec un calendrier quotidien sur la période de la brochure. Les coordonnées des quatre repères non confirmés sont exclues de l’index.",
+    "indexedStops": 9,
+    "indexedTrips": 22,
+    "indexedStopTimes": 198,
+    "checks": 288,
+    "testDates": [
+      "2026-12-11",
+      "2026-12-12",
+      "2027-03-26",
+      "2027-03-27"
+    ],
+    "result": "Les horaires des deux sens correspondent à la grille pour toutes les paires indexées. Aucun trajet avant ni après la saison."
+  }
 }
