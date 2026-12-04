@@ -1,0 +1,559 @@
+{
+  "line": 22,
+  "source": "https://www.lessaisies.com/app/uploads/les-saisies/2026/11/navettes-hiver-les-saisies-hauteluce-bisanne1500.pdf#page=9",
+  "operatorSource": "https://www.mobilites-arlysere.fr/wp-content/uploads/2024/11/FH22-Arlysere-Hiver.pdf",
+  "brochurePeriod": {
+    "start": "2026-12-19",
+    "end": "2027-04-10"
+  },
+  "status": "Transcription pour validation. Calendrier détaillé, courses sur réservation et ordre des arrêts à confirmer avant raccordement.",
+  "directions": [
+    {
+      "name": "Albertville → Les Saisies",
+      "stops": [
+        "Albertville Gare routière",
+        "Albertville Hôtel de Ville",
+        "Le Praz",
+        "Mont-Blanc",
+        "Les Pémonts",
+        "Nantailly",
+        "Les Carrets",
+        "Belambra",
+        "Office de Tourisme",
+        "Parking du Col"
+      ],
+      "courses": [
+        {
+          "times": [
+            "07:45",
+            "07:50",
+            "08:45",
+            "08:50",
+            "08:55",
+            "08:57",
+            "09:00",
+            "09:05",
+            "09:10",
+            "09:15"
+          ],
+          "days": "Sam"
+        },
+        {
+          "times": [
+            "10:55",
+            "11:00",
+            "11:55",
+            "12:00",
+            "12:05",
+            "12:07",
+            "12:10",
+            "12:15",
+            "12:20",
+            "12:25"
+          ],
+          "days": "Sam"
+        },
+        {
+          "times": [
+            "12:00",
+            "12:05",
+            "13:05",
+            "13:07",
+            "13:10",
+            "13:12",
+            "13:15",
+            "13:20",
+            "13:25",
+            "13:30"
+          ],
+          "days": "Sam"
+        },
+        {
+          "times": [
+            "12:00",
+            "12:05",
+            "12:50",
+            "12:55",
+            "13:00",
+            "13:03",
+            "13:06",
+            "13:08",
+            "13:10",
+            "13:15"
+          ],
+          "days": "Dim"
+        },
+        {
+          "times": [
+            "12:40",
+            "12:45",
+            "13:40",
+            "13:45",
+            "13:50",
+            "13:52",
+            "13:55",
+            "14:00",
+            "14:05",
+            "14:10"
+          ],
+          "days": "Lun, Mar, Mer, Jeu, Ven"
+        },
+        {
+          "times": [
+            "12:50",
+            "12:55",
+            "13:50",
+            "13:55",
+            "14:00",
+            "14:02",
+            "14:05",
+            "14:10",
+            "14:15",
+            "14:20"
+          ],
+          "days": "Sam"
+        },
+        {
+          "times": [
+            "13:45",
+            "13:50",
+            "14:45",
+            "14:50",
+            "14:55",
+            "14:57",
+            "15:00",
+            "15:05",
+            "15:10",
+            "15:15"
+          ],
+          "days": "Sam"
+        },
+        {
+          "times": [
+            "14:45",
+            "14:50",
+            "15:45",
+            "15:50",
+            "15:55",
+            "16:02",
+            "16:00",
+            "16:05",
+            "16:10",
+            "16:15"
+          ],
+          "days": "Sam",
+          "chronologyIssue": "Nantailly 16 h 02 après Les Carrets 16 h 00 dans la grille. Horaire à confirmer."
+        },
+        {
+          "times": [
+            "15:30",
+            "15:35",
+            "16:30",
+            "16:35",
+            "16:40",
+            "16:42",
+            "16:45",
+            "16:50",
+            "16:55",
+            "17:00"
+          ],
+          "days": "Sam"
+        },
+        {
+          "times": [
+            "15:40",
+            "15:45",
+            "16:40",
+            "16:45",
+            "16:50",
+            "16:52",
+            "16:55",
+            "17:00",
+            "17:05",
+            "17:10"
+          ],
+          "days": "Dim"
+        },
+        {
+          "times": [
+            "16:50",
+            "16:55",
+            "17:50",
+            "17:55",
+            "18:00",
+            "18:02",
+            "18:05",
+            "18:10",
+            "18:15",
+            "18:20"
+          ],
+          "days": "Lun, Mar, Mer, Jeu, Sam"
+        },
+        {
+          "times": [
+            "16:50",
+            "16:55",
+            "17:50",
+            "17:55",
+            "18:00",
+            "18:02",
+            "18:05",
+            "18:10",
+            "18:15",
+            "18:20"
+          ],
+          "days": "Ven vacs scolaires zone A"
+        },
+        {
+          "times": [
+            "17:45",
+            "17:50",
+            "18:45",
+            "18:50",
+            "18:55",
+            "18:57",
+            "19:00",
+            "19:05",
+            "19:10",
+            "19:15"
+          ],
+          "days": "Sam"
+        },
+        {
+          "times": [
+            "18:20",
+            "18:25",
+            "19:20",
+            "19:25",
+            "19:30",
+            "19:32",
+            "19:35",
+            "19:40",
+            "19:45",
+            "19:50"
+          ],
+          "days": "Ven période scolaire zone A"
+        }
+      ]
+    },
+    {
+      "name": "Les Saisies → Albertville",
+      "stops": [
+        "Parking du Col",
+        "Office de Tourisme",
+        "Les Carrets",
+        "Belambra",
+        "Nantailly",
+        "Les Pémonts",
+        "Le Praz",
+        "Mont-Blanc",
+        "Albertville Hôtel de Ville",
+        "Albertville Gare routière"
+      ],
+      "courses": [
+        {
+          "times": [
+            "06:05",
+            "06:07",
+            "06:11",
+            "06:13",
+            "06:15",
+            "06:17",
+            "06:21",
+            "06:25",
+            "07:05",
+            "07:10"
+          ],
+          "days": "Lun période scolaire zone A"
+        },
+        {
+          "times": [
+            "07:45",
+            "07:50",
+            "07:55",
+            "08:00",
+            "08:03",
+            "08:05",
+            "08:10",
+            "08:15",
+            "09:10",
+            "09:15"
+          ],
+          "days": "Sam",
+          "reservation": "Obligatoire le vendredi avant midi au départ de la station."
+        },
+        {
+          "times": [
+            "08:30",
+            "08:35",
+            "08:40",
+            "08:45",
+            "08:48",
+            "08:50",
+            "08:55",
+            "09:00",
+            "09:55",
+            "10:00"
+          ],
+          "days": "Sam",
+          "reservation": "Obligatoire le vendredi avant midi au départ de la station."
+        },
+        {
+          "times": [
+            "09:00",
+            "09:04",
+            "09:08",
+            "09:12",
+            "09:18",
+            "09:20",
+            "09:25",
+            "09:28",
+            "10:10",
+            "10:15"
+          ],
+          "days": "Dim"
+        },
+        {
+          "times": [
+            "09:25",
+            "09:30",
+            "09:35",
+            "09:40",
+            "09:43",
+            "09:45",
+            "09:50",
+            "09:55",
+            "10:50",
+            "10:55"
+          ],
+          "days": "Lun, Mar, Mer, Jeu, Ven, Sam"
+        },
+        {
+          "times": [
+            "11:30",
+            "11:35",
+            "11:40",
+            "11:45",
+            "11:48",
+            "11:50",
+            "11:55",
+            "12:00",
+            "12:55",
+            "13:00"
+          ],
+          "days": "Sam",
+          "reservation": "Obligatoire le vendredi avant midi au départ de la station."
+        },
+        {
+          "times": [
+            "12:45",
+            "12:50",
+            "12:55",
+            "13:00",
+            "13:03",
+            "13:05",
+            "13:10",
+            "13:15",
+            "14:10",
+            "14:15"
+          ],
+          "days": "Sam",
+          "reservation": "Obligatoire le vendredi avant midi au départ de la station."
+        },
+        {
+          "times": [
+            "13:45",
+            "13:50",
+            "13:55",
+            "14:00",
+            "14:03",
+            "14:05",
+            "14:10",
+            "14:15",
+            "15:10",
+            "15:15"
+          ],
+          "days": "Sam",
+          "reservation": "Obligatoire le vendredi avant midi au départ de la station."
+        },
+        {
+          "times": [
+            "14:00",
+            "14:04",
+            "14:08",
+            "14:12",
+            "14:18",
+            "14:20",
+            "14:25",
+            "14:28",
+            "15:10",
+            "15:15"
+          ],
+          "days": "Dim"
+        },
+        {
+          "times": [
+            "14:30",
+            "14:35",
+            "14:40",
+            "14:45",
+            "14:48",
+            "14:50",
+            "14:55",
+            "15:00",
+            "15:55",
+            "16:00"
+          ],
+          "days": "Lun, Mar, Mer, Jeu, Ven, Sam"
+        },
+        {
+          "times": [
+            "15:40",
+            "15:45",
+            "15:50",
+            "15:55",
+            "15:58",
+            "16:00",
+            "16:05",
+            "16:10",
+            "17:05",
+            "17:10"
+          ],
+          "days": "Sam",
+          "reservation": "Obligatoire le vendredi avant midi au départ de la station."
+        },
+        {
+          "times": [
+            "16:15",
+            "16:20",
+            "16:25",
+            "16:30",
+            "16:33",
+            "16:35",
+            "16:40",
+            "16:45",
+            "17:40",
+            "17:45"
+          ],
+          "days": "Sam",
+          "reservation": "Obligatoire le vendredi avant midi au départ de la station."
+        },
+        {
+          "times": [
+            "16:45",
+            "16:49",
+            "16:53",
+            "16:57",
+            "17:03",
+            "17:05",
+            "17:10",
+            "17:13",
+            "17:55",
+            "18:00"
+          ],
+          "days": "Dim"
+        },
+        {
+          "times": [
+            "17:30",
+            "17:35",
+            "17:40",
+            "17:45",
+            "17:48",
+            "17:50",
+            "17:55",
+            "18:00",
+            "18:55",
+            "19:00"
+          ],
+          "days": "Sam",
+          "reservation": "Obligatoire le vendredi avant midi au départ de la station."
+        }
+      ]
+    }
+  ],
+  "stopLocations": [
+    {
+      "name": "Albertville Gare routière",
+      "latitude": 45.672653,
+      "longitude": 6.38284,
+      "source": "https://transport.data.gouv.fr/resources/84135"
+    },
+    {
+      "name": "Albertville Hôtel de Ville",
+      "latitude": 45.675085,
+      "longitude": 6.392906,
+      "source": "https://transport.data.gouv.fr/resources/84135"
+    },
+    {
+      "name": "Le Praz",
+      "latitude": 45.748285,
+      "longitude": 6.578708,
+      "source": "https://www.lessaisies.com/offres/le-praz-hauteluce-fr-4068902/"
+    },
+    {
+      "name": "Mont-Blanc",
+      "latitude": 45.7491668,
+      "longitude": 6.583049,
+      "source": "https://www.openstreetmap.org/node/4045377989"
+    },
+    {
+      "name": "Les Pémonts",
+      "latitude": 45.744422,
+      "longitude": 6.567668,
+      "source": "https://www.lessaisies.com/offres/les-pemonts-hauteluce-fr-4070247/"
+    },
+    {
+      "name": "Nantailly",
+      "latitude": 45.743134,
+      "longitude": 6.555555,
+      "source": "https://www.lessaisies.com/offres/nantailly-hauteluce-fr-4068987/"
+    },
+    {
+      "name": "Les Carrets",
+      "latitude": 45.753309,
+      "longitude": 6.54487,
+      "source": "https://www.lessaisies.com/offres/les-carrets-les-saisies-fr-4069713/"
+    },
+    {
+      "name": "Belambra",
+      "latitude": 45.746234,
+      "longitude": 6.536539,
+      "source": "https://www.lessaisies.com/offres/belambra-les-saisies-fr-4069695/"
+    },
+    {
+      "name": "Office de Tourisme",
+      "latitude": 45.757366,
+      "longitude": 6.539007,
+      "source": "https://www.lessaisies.com/offres/office-de-tourisme-les-saisies-fr-4070043/"
+    },
+    {
+      "name": "Parking du Col",
+      "latitude": 45.761186,
+      "longitude": 6.533658,
+      "source": "https://www.lessaisies.com/offres/parking-du-col-bus-les-saisies-fr-4068940/"
+    }
+  ],
+  "directionalPlatformChecks": [
+    {
+      "name": "Les Carrets",
+      "outbound": {
+        "name": "Les Carrets",
+        "latitude": 45.7527095,
+        "longitude": 6.5422485,
+        "source": "https://www.openstreetmap.org/node/6206634164"
+      },
+      "inbound": {
+        "name": "Les Carrets",
+        "latitude": 45.752688,
+        "longitude": 6.5423562,
+        "source": "https://www.openstreetmap.org/node/6206634161"
+      },
+      "note": "Quais rattachés à l’Alti 22 dans les relations OSM. Point de la fiche touristique différent."
+    },
+    {
+      "name": "Parking du Col",
+      "note": "Les relations OSM terminent au Signal. La fiche hiver indique Parking du Col. Le point d’embarquement reste à vérifier."
+    }
+  ]
+}
