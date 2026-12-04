@@ -115,3 +115,30 @@ test('HTTP handler protects both sync and filtered alerts in the same lock',()=>
   const handler=source.slice(source.indexOf('const server = http.createServer'));
   assert.match(handler,/await executerSynchronisation\(async \(\) => \{[\s\S]*?await runSync\(\)[\s\S]*?await evaluerAlertesFiltrees\([\s\S]*?return result;\s*\}\)/);
 });
+
+test('department city lookup retries known alternatives and rejects wrong departments',async()=>{
+  const a=source.indexOf('async function dmVille('),b=source.indexOf('async function dmPages(',a);
+  const geo=require('../server/driiveme-sync-deploy/driiveme-vendor/geo.js');
+  const dm=require('../server/driiveme-sync-deploy/driiveme-vendor/driiveme.js');
+  const calls=[];
+  const lookup=new Function('CPGeo','CPDriiveMe','dmFetch',source.slice(a,b)+';return dmVille;')(geo,dm,async(_page,_url,opts)=>{
+    const name=new URLSearchParams(opts.body).get('query');calls.push(name);
+    return {statut:200,texte:JSON.stringify({suggestions:name==='Massy'?[{id:42,name:'Massy',subName:'91300'}]:name==='Koungou'?[{id:43,name:'Koungou',subName:'97600'}]:[{id:99,name:'Paris',subName:'75001'}]})};
+  });
+  const cache={};
+  assert.deepEqual(await lookup(null,'91',cache),{id:42,nom:'Massy'});
+  assert.deepEqual(await lookup(null,'976',cache),{id:43,nom:'Koungou'});
+  const n=calls.length;
+  assert.equal((await lookup(null,'91',cache)).id,42);
+  assert.equal(calls.length,n);
+});
+test('city lookup does not retry after authentication or rate limit failure',async()=>{
+  const a=source.indexOf('async function dmVille('),b=source.indexOf('async function dmPages(',a);
+  const geo=require('../server/driiveme-sync-deploy/driiveme-vendor/geo.js');
+  for(const statut of [401,403,429]){
+    let calls=0;
+    const lookup=new Function('CPGeo','CPDriiveMe','dmFetch',source.slice(a,b)+';return dmVille;')(geo,{},async()=>{calls++;return {statut};});
+    await assert.rejects(lookup(null,'91',{}),e=>statut===401?e.connexion===true:e.bloque===true);
+    assert.equal(calls,1);
+  }
+});
