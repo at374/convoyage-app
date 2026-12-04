@@ -115,3 +115,12 @@ test('distinct toll groups on one GPS segment are not lost or repeated',()=>{
   assert.deepEqual(hits.map(x=>x.id).sort(),['first','second']);
  }
 });
+
+test('ambiguous simultaneous Cluses crossings refuse an exact mixed tariff',async()=>{
+ const sh=[[46.0469502,6.5966093],[46.0471507,6.5967070]];
+ const bar=barrieresTraversees({b},sh,0,sh.length-1);
+ assert.equal(bar.ambiguous,true);
+ const make=new Function('dens','decode','calculPeage','chargerOverlay','barrieresTraversees',extract('prixTroncon')+'\nreturn prixTroncon;');
+ const price=make(x=>x,x=>x,async()=>({x:{c1:0,c2:0,reste:0},n:0,h:[]}),async()=>({b}),barrieresTraversees);
+ assert.equal((await price(sh)).x,null);
+});
