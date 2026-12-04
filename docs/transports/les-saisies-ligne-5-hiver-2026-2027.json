@@ -465,8 +465,11 @@
         "status": "Site du terminus corroboré. Position du point d’embarquement sur le site à confirmer.",
         "sources": [
           "https://www.mairie-hauteluce.fr/stationnement/",
-          "https://politique.pappers.fr/commune/document/1b2cea43fabe03f0309d66e4fe7328bd820833e8"
-        ]
+          "https://politique.pappers.fr/commune/document/1b2cea43fabe03f0309d66e4fe7328bd820833e8",
+          "https://www.lessaisies.com/app/uploads/les-saisies/2026/11/navettes-hiver-les-saisies-hauteluce-bisanne1500.pdf#page=3"
+        ],
+        "currentPlanName": "Hauteluce – Les Contamines (Télécabine de la Ruelle)",
+        "routingStatus": "Repère du terminus à titre indicatif. L’embarquement et la marche restent à confirmer."
       }
     }
   ],
