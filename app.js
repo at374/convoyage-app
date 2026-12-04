@@ -740,20 +740,28 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
   // Cherche tout de suite (sans attendre la liste) les points GPS des deux bouts d'UNE mission ; renvoie vrai si un nouveau point a été trouvé.
   const transportPointRequests = new Map();
+  const transportPointRetryAt = new Map();
   const villesDejaSignalees = new Set();   // V250 : un seul signalement par ville non localisée, par session (évite de spammer le serveur à chaque rendu)
   async function pointsMission(m, onPoint) {
     let n = 0;
     await Promise.all(['origin', 'destination'].map(async cote => {
       const cle = G.cleAdresse(m, cote);
-      if (!cle || G.POINTS[cle]) return;
+      const cached = G.POINTS[cle];
+      const address = G.adresseDe?.(m, cote)?.a || '';
+      const retry = !!cached && !['adresse','gps'].includes(cached.precision) && address.length > 3;
+      if (!cle || (cached && !retry)) return;
+      if (retry && !transportPointRequests.has(cle) && Date.now() - (transportPointRetryAt.get(cle) || 0) < 300000) return;
       try {
         if (!transportPointRequests.has(cle)) {
+          if (retry) transportPointRetryAt.set(cle, Date.now());
           const request = Promise.resolve().then(() => G.chercherPoint(m, cote, u => fetch(u)))
             .finally(() => transportPointRequests.delete(cle));
           transportPointRequests.set(cle, request);
         }
         const r = await transportPointRequests.get(cle);
-        if (r && r.trouve) {
+        const current = G.POINTS[cle];
+        const rank = p => ({departement:0,ville:1,rue:2,gps:3,adresse:4})[p?.precision] ?? -1;
+        if (r && r.trouve && (!current || rank(r.point) > rank(current))) {
           G.POINTS[cle] = r.point; gpsMem.pts[cle] = r.point; n++;
           ecrireLocal('cp_gps', gpsMem);
           if (onPoint) onPoint(cote);
@@ -3199,7 +3207,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             const rue=G.adresseDe(mm,cote).a;
             const cle=G.cleAdresse(mm,cote),cache=G.POINTS[cle];
             const centre=c&&c.precision==='gps'&&G.centreCommune&&G.centreCommune(mm,cote,Number(c.lat),Number(c.lng));
-            return !c||c.precision==='departement'||(rue.length>3&&!!cle&&(!cache||cache.precision==='ville')&&(c.precision==='ville'||c.precision==='gps'||centre));});
+            return !c||c.precision==='departement'||(rue.length>3&&!!cle&&(!cache||!['adresse','gps'].includes(cache.precision))&&(c.precision==='ville'||c.precision==='rue'||c.precision==='gps'||centre));});
           if(manque.length){
             panel.cpGeoTried.add(scope);
             for(const [label,section] of Object.entries(transportDestinations))if(!section.hidden&&(!scope||label===scope||label.startsWith(scope+'@')))afficherRecherche(label,{percent:0,remainingMs:5500});
