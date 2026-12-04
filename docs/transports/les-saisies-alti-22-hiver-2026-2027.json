@@ -471,5 +471,89 @@
         }
       ]
     }
+  ],
+  "stopLocations": [
+    {
+      "name": "Albertville Gare routière",
+      "latitude": 45.672653,
+      "longitude": 6.38284,
+      "source": "https://transport.data.gouv.fr/resources/84135"
+    },
+    {
+      "name": "Albertville Hôtel de Ville",
+      "latitude": 45.675085,
+      "longitude": 6.392906,
+      "source": "https://transport.data.gouv.fr/resources/84135"
+    },
+    {
+      "name": "Le Praz",
+      "latitude": 45.748285,
+      "longitude": 6.578708,
+      "source": "https://www.lessaisies.com/offres/le-praz-hauteluce-fr-4068902/"
+    },
+    {
+      "name": "Mont-Blanc",
+      "latitude": 45.7491668,
+      "longitude": 6.583049,
+      "source": "https://www.openstreetmap.org/node/4045377989"
+    },
+    {
+      "name": "Les Pémonts",
+      "latitude": 45.744422,
+      "longitude": 6.567668,
+      "source": "https://www.lessaisies.com/offres/les-pemonts-hauteluce-fr-4070247/"
+    },
+    {
+      "name": "Nantailly",
+      "latitude": 45.743134,
+      "longitude": 6.555555,
+      "source": "https://www.lessaisies.com/offres/nantailly-hauteluce-fr-4068987/"
+    },
+    {
+      "name": "Les Carrets",
+      "latitude": 45.753309,
+      "longitude": 6.54487,
+      "source": "https://www.lessaisies.com/offres/les-carrets-les-saisies-fr-4069713/"
+    },
+    {
+      "name": "Belambra",
+      "latitude": 45.746234,
+      "longitude": 6.536539,
+      "source": "https://www.lessaisies.com/offres/belambra-les-saisies-fr-4069695/"
+    },
+    {
+      "name": "Office de Tourisme",
+      "latitude": 45.757366,
+      "longitude": 6.539007,
+      "source": "https://www.lessaisies.com/offres/office-de-tourisme-les-saisies-fr-4070043/"
+    },
+    {
+      "name": "Parking du Col",
+      "latitude": 45.761186,
+      "longitude": 6.533658,
+      "source": "https://www.lessaisies.com/offres/parking-du-col-bus-les-saisies-fr-4068940/"
+    }
+  ],
+  "directionalPlatformChecks": [
+    {
+      "name": "Les Carrets",
+      "outbound": {
+        "name": "Les Carrets",
+        "latitude": 45.7527095,
+        "longitude": 6.5422485,
+        "source": "https://www.openstreetmap.org/node/6206634164"
+      },
+      "inbound": {
+        "name": "Les Carrets",
+        "latitude": 45.752688,
+        "longitude": 6.5423562,
+        "source": "https://www.openstreetmap.org/node/6206634161"
+      },
+      "note": "Quais rattachés à l’Alti 22 dans les relations OSM. Point de la fiche touristique différent."
+    },
+    {
+      "name": "Parking du Col",
+      "note": "Les relations OSM terminent au Signal. La fiche hiver indique Parking du Col. Le point d’embarquement reste à vérifier."
+    }
   ]
 }
