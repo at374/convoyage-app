@@ -136,6 +136,19 @@
       const txt = await r.text(); return txt ? JSON.parse(txt) : null;
     }
     // V147 : le serveur ne renvoie que 1000 lignes par requête, et la liste est triée de la plus ancienne à la plus récente : les vieilles missions (passées, acceptées, « plus vues ») remplissaient les 1000 places et les missions récentes n'arrivaient jamais. On lit maintenant toutes les pages.
+    // Démarrage : les missions actuelles ne doivent pas attendre la pagination de l'historique.
+    async missionsPrioritaires() {
+      const stamp = this.session?.stamp;
+      const maintenant = new Date().toISOString();
+      const dates = '&or=(delivery_end.gte.' + maintenant + ',delivery_start.gte.' + maintenant + ',pickup_start.gte.' + maintenant + ',and(delivery_end.is.null,delivery_start.is.null,pickup_start.is.null))';
+      const ordre = '&order=pickup_start.asc.nullslast,external_id.asc';
+      const resultats = await Promise.allSettled([
+        this.requete('missions?select=*&kind=eq.disponible&status=eq.disponible' + dates + ordre + '&limit=250'),
+        this.requete('missions?select=*&kind=eq.acceptee&status=not.in.(annulee,terminee)' + dates + ordre + '&limit=100')
+      ]);
+      if (!this.connecte || this.session.stamp !== stamp) throw new Error('Session modifiée');
+      return resultats.flatMap(r => r.status === 'fulfilled' && Array.isArray(r.value) ? r.value : []);
+    }
     async missions() {
       const stamp = this.session?.stamp;
       // V302 : on ne télécharge plus les milliers d'anciennes missions « plus vues » (inutiles) : seules restent celles qui ont un devis Hiflow. Ouverture bien plus rapide. Si le serveur refuse ce filtre, on relit tout comme avant.

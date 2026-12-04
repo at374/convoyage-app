@@ -9,6 +9,14 @@
 (function(root){
 'use strict';
 const VERSION='hub-20261203-extra-strict';
+function lowMemoryDevice(win=root){
+ try{if(win.CPNatif?.modeMemoireReduite?.()===true)return true;}catch(_){}
+ return Number(win.navigator?.deviceMemory)>0&&Number(win.navigator.deviceMemory)<=3;
+}
+function trimMemoryCache(cache,limit){
+ while(cache.size>limit)cache.delete(cache.keys().next().value);
+}
+
 const SWISS_BOX={minLat:45.80,maxLat:47.90,minLon:5.90,maxLon:10.60};
 const GENEVA={lat:46.2044,lon:6.1432};
 // Parking des loueurs P21 (Genève, secteur France) : point GPS donné par Laurent. Seule la MARCHE vers/depuis P21 passe par l'intérieur
@@ -136,6 +144,7 @@ async function reverseGeocodeFR(win,lat,lon){
   }catch(_){return null;}
  })();
  reverseGeocodeCache.set(key,promise);
+ trimMemoryCache(reverseGeocodeCache,lowMemoryDevice(win)?32:64);
  promise.then(value=>{if(!value&&reverseGeocodeCache.get(key)===promise)reverseGeocodeCache.delete(key);});
  return promise;
 }
@@ -633,6 +642,7 @@ function cachedRouter(router,{storage=null,key='cp_marches_v2',ttlDays=30,maxEnt
  const now=Date.now(),ttl=ttlDays*86400000;
  for(const k of Object.keys(saved))if(!(saved[k]&&now-saved[k].t<ttl))delete saved[k];
  const memory=new Map();let hits=0,misses=0;
+ const remember=(k,value)=>{memory.set(k,value);trimMemoryCache(memory,lowMemoryDevice()?32:Math.min(96,maxEntries));};
  const persist=()=>{try{const keys=Object.keys(saved);if(keys.length>maxEntries){keys.sort((x,y)=>saved[x].t-saved[y].t).slice(0,keys.length-maxEntries).forEach(k=>delete saved[k]);}
   storage?.setItem(key,JSON.stringify(saved));}catch(_){}};
  function route(a,b){
@@ -641,7 +651,7 @@ function cachedRouter(router,{storage=null,key='cp_marches_v2',ttlDays=30,maxEnt
   if(memory.has(k)){hits++;return memory.get(k);}
   const s=saved[k];
   if(s){hits++;const r=Promise.resolve({status:'calculated',provider:(router.mode==='bicycle'?'Valhalla vélo':'Valhalla pedestrian')+' / OpenStreetMap (cache)',durationSeconds:s.d,distanceMeters:s.m,
-   geometry:s.g||null,steps:s.s||null,from:{...a},to:{...b},endpointsMatched:true,cached:true});memory.set(k,r);return r;}
+   geometry:s.g||null,steps:s.s||null,from:{...a},to:{...b},endpointsMatched:true,cached:true});remember(k,r);return r;}
   misses++;
   const r=Promise.resolve(router.route(a,b)).then(x=>{
    if(x&&x.status==='calculated'){
@@ -651,9 +661,9 @@ function cachedRouter(router,{storage=null,key='cp_marches_v2',ttlDays=30,maxEnt
    }else memory.delete(k); // échec : on pourra réessayer plus tard
    return x;
   }).catch(error=>{memory.delete(k);throw error;});
-  memory.set(k,r);return r;
+  remember(k,r);return r;
  }
- return {route,stats:()=>({hits,misses,stored:Object.keys(saved).length,...(router.stats?router.stats():{})}),dispose:()=>router.dispose?.()};
+ return {route,stats:()=>({hits,misses,stored:Object.keys(saved).length,...(router.stats?router.stats():{})}),dispose:()=>{memory.clear();router.dispose?.();}};
 }
 async function walkOnly(task,router,maxKm){
  // Trajet 100 % piéton touchant P21 : s'arrête devant le terminal, jamais au point GPS du parking (cf. pointMarcheP21).
@@ -1863,6 +1873,7 @@ function makeProviders(r,opts={}){
    return gtfsRealtimeDepartures(new Uint8Array(await response.arrayBuffer()));
   }).catch(()=>null);
   boardingSnapshots.set(source.url,{at:now,promise});
+  trimMemoryCache(boardingSnapshots,lowMemoryDevice(r)?2:4);
   return promise;
  }
  const P={};
@@ -1906,9 +1917,10 @@ function makeProviders(r,opts={}){
  // worker était figé à 90 s pour TOUT appel, quel que soit le calcul demandé — il coupait donc court avant
  // même que le budget de 150 s prévu par l'appelant ne soit atteint. Rendu configurable par appel.
  const makeWorker=()=>{
-  let worker=null,workerSequence=0,workerDisposed=false;
+  let worker=null,workerSequence=0,workerDisposed=false,idleTimer=null;
   const workerPending=new Map();
   const stopWorker=error=>{
+   clearTimeout(idleTimer);idleTimer=null;
    const current=worker;worker=null;
    for(const request of workerPending.values()){clearTimeout(request.t);request.reject(error);}
    workerPending.clear();
@@ -1918,10 +1930,13 @@ function makeProviders(r,opts={}){
    workerDisposed=true;
    stopWorker(new Error('Recherche transport annulée'));
   };
+  const releaseIdle=()=>{clearTimeout(idleTimer);idleTimer=null;if(worker&&!workerPending.size)stopWorker(new Error('Worker inactif'));};
+  const scheduleIdle=()=>{if(!workerPending.size){clearTimeout(idleTimer);idleTimer=setTimeout(releaseIdle,lowMemoryDevice(r)?15000:30000);}};
   const run=(payload,timeoutMs=90000)=>new Promise((resolve,reject)=>{
+   clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=transferts-gtfs-20261125');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=low-memory-20261204');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -1937,6 +1952,7 @@ function makeProviders(r,opts={}){
      const q=workerPending.get(data?.id);if(!q)return;
      workerPending.delete(data.id);clearTimeout(q.t);
      if(data.error)q.reject(new Error(data.error));else q.resolve(data);
+     scheduleIdle();
     };
    }
    const id=++workerSequence;
@@ -1945,14 +1961,16 @@ function makeProviders(r,opts={}){
     if(!workerPending.size)stopWorker(error);
     reject(error);},timeoutMs);
    workerPending.set(id,{resolve,reject,t});
-   try{worker.postMessage({id,...payload});}catch(e){workerPending.delete(id);clearTimeout(t);noteWorkerFail('postMessage: '+(e&&e.message||e));reject(e);}
+   try{worker.postMessage({id,...payload,lowMemory:lowMemoryDevice(r)});}catch(e){workerPending.delete(id);clearTimeout(t);noteWorkerFail('postMessage: '+(e&&e.message||e));reject(e);scheduleIdle();}
   });
-  return {run,dispose};
+  return {run,dispose,releaseIdle};
  };
  const localWorker=makeWorker(),connectionWorker=makeWorker(),nationalWorker=makeWorker();
  const nationalLoads=new AbortController();
  const nationalFeedCaches=[];
- Object.defineProperty(P,'dispose',{value:()=>{nationalLoads.abort();nationalFeedCaches.forEach(cache=>cache.clear());localWorker.dispose();connectionWorker.dispose();nationalWorker.dispose();}});
+ const releaseIdleWorkers=()=>{localWorker.releaseIdle();connectionWorker.releaseIdle();nationalWorker.releaseIdle();};
+ r.addEventListener?.('convoyage-memory-pressure',releaseIdleWorkers);
+ Object.defineProperty(P,'dispose',{value:()=>{r.removeEventListener?.('convoyage-memory-pressure',releaseIdleWorkers);nationalLoads.abort();nationalFeedCaches.forEach(cache=>cache.clear());localWorker.dispose();connectionWorker.dispose();nationalWorker.dispose();}});
  const workerCall=(payload,timeoutMs)=>(payload.op==='national'?nationalWorker:payload.op==='correspondances'?connectionWorker:localWorker).run(payload,timeoutMs);
  const workerRows=(key,urls,date,from,to,extra)=>workerCall({key,urls,date,from,to,radius:3000,...extra});
  // 21/11/2026 (Laurent : « l'écran se fige pendant la recherche ») : la recherche de correspondances
@@ -1981,7 +1999,7 @@ function makeProviders(r,opts={}){
   try{const l=r.location;if(l&&l.protocol==='https:'&&/(^|\.)github\.io$/.test(l.hostname))deployedBase=new URL('data/gtfs/',l.href).href;}catch(_){}
   // Les réseaux déjà lus restent en mémoire d'une recherche à l'autre (10 au maximum) : la 2e recherche et les actualisations de 5 min sont instantanées.
   const cache=r.__cpHubFeedCache||(r.__cpHubFeedCache=new Map());
-  if(!cache.__w){const o=cache.set.bind(cache);cache.set=(k,v)=>{o(k,v);while(cache.size>10)cache.delete(cache.keys().next().value);return cache;};cache.__w=true;}
+  if(!cache.__w){const o=cache.set.bind(cache);cache.set=(k,v)=>{o(k,v);trimMemoryCache(cache,lowMemoryDevice(r)?2:3);return cache;};cache.__w=true;}
   const inBounds=(p,b)=>p&&p.lat>=b[0]&&p.lon>=b[1]&&p.lat<=b[2]&&p.lon<=b[3];
   const toISO=(date,clock)=>{
    if(!/^\d{1,3}:[0-5]\d:[0-5]\d$/.test(clock||''))return null;
@@ -2255,7 +2273,12 @@ function makeProviders(r,opts={}){
        catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}
       }
       if(rows===null){
-       const loaded=(await Promise.all(nets.map(n=>feedFor(n[0],n[1],n[2],date).then(feed=>({...feed,bbox:n[3]})).catch(()=>null)))).filter(Boolean);
+       const loaded=[],parallelism=lowMemoryDevice(r)?1:2;
+       for(let i=0;i<nets.length;i+=parallelism){
+        if(signal?.aborted)return [];
+        loaded.push(...(await Promise.all(nets.slice(i,i+parallelism).map(n=>feedFor(n[0],n[1],n[2],date).then(feed=>({...feed,bbox:n[3]})).catch(()=>null)))).filter(Boolean));
+        await new Promise(resolve=>setTimeout(resolve,0));
+       }
        if(signal?.aborted||loaded.length<1)return [];
        // 21/11/2026 : « Tous les horaires » (Y22) manquait sur les trajets de correspondance — fromGTFS()
        // lit networkUrls/serviceDate par JAMBE (r.legs[i]), jamais attachés ici (seul le moteur direct le
@@ -3237,6 +3260,7 @@ function mapSvg(doc,j){
   layers.insertBefore(detail,firstTrace||null);
   const max=2**(19-z);let zoom=1,dx=0,dy=0,timer;
   const pointers=new Map();
+  svg.__cpDisposeMap=()=>{clearTimeout(timer);pointers.clear();svg.__cpTiles?.disconnect();};
   const point=e=>{const b=svg.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height];};
   const paint=()=>{
    dx=Math.max(W*(1-zoom),Math.min(0,dx));dy=Math.max(H*(1-zoom),Math.min(0,dy));
@@ -3374,6 +3398,11 @@ function ticketLinks(j){
  return [...seen.values()];
 }
 const dayScheduleTablesCache=new Map();
+root.addEventListener?.('convoyage-memory-pressure',()=>{
+ reverseGeocodeCache.clear();
+ dayScheduleTablesCache.clear();
+ root.__cpHubFeedCache?.clear();
+});
 async function gtfsFeedForDaySchedule(raw){
  const key=JSON.stringify([raw.serviceDate,raw.networkUrls]);
  let entry=dayScheduleTablesCache.get(key);
@@ -3393,7 +3422,7 @@ async function gtfsFeedForDaySchedule(raw){
  }
  dayScheduleTablesCache.delete(key);
  dayScheduleTablesCache.set(key,entry);
- if(dayScheduleTablesCache.size>4)dayScheduleTablesCache.delete(dayScheduleTablesCache.keys().next().value);
+ trimMemoryCache(dayScheduleTablesCache,lowMemoryDevice()?1:2);
  return entry.promise;
 }
 async function gtfsTablesForDaySchedule(raw){
@@ -3602,7 +3631,7 @@ async function dayScheduleForLeg(raw){
  }
  const schedule=uniqueDayScheduleRows(rows);
  cache.set(key,schedule);
- if(cache.size>64)cache.delete(cache.keys().next().value);
+ trimMemoryCache(cache,lowMemoryDevice()?16:24);
  return schedule.map(row=>({...row}));
 }
 function dayScheduleFromTables(raw,tables,pl){
@@ -3758,11 +3787,16 @@ function card(doc,j,labels,expanded=false,task=null){
  c.appendChild(s);
  // Le détail et les polylignes SVG sont construits uniquement à la première ouverture.
  // Les cartes fermées restent légères, même si les moteurs renvoient beaucoup de trajets.
- let bodyBuilt=false;
+ let bodyBuilt=false,bodyNode=null;
+ const releaseBody=()=>{
+  if(!bodyNode)return;
+  for(const map of bodyNode.querySelectorAll('svg.cp-hub-map')){map.__cpTiles?.disconnect();map.__cpDisposeMap?.();}
+  bodyNode.remove();bodyNode=null;bodyBuilt=false;
+ };
  const buildBody=()=>{
   if(bodyBuilt)return;
   bodyBuilt=true;
-  const body=el(doc,'div','cp-hub-body');
+  const body=el(doc,'div','cp-hub-body');bodyNode=body;
   // Aide à la recherche de billet, juste sous le lien SNCF Connect (qui n'accepte pas de lien pré-rempli) :
   // noms exacts des gares à coller. Gare de départ = début du premier trajet SNCF, arrivée = fin du dernier.
   // Même aide pour tout réseau dont le billet s'achète sur un site (SNCF Connect, Cars Région, FlixBus, BlaBlaCar Bus…) : noms des arrêts à coller dans le site qui s'ouvre.
@@ -3958,7 +3992,7 @@ function card(doc,j,labels,expanded=false,task=null){
  body.appendChild(el(doc,'small','cp-hub-src','Sources : '+j.sources.join(', ')+(j.dataDate?' · données '+j.dataDate:'')));
   c.appendChild(body);
  };
- if(c.addEventListener)c.addEventListener('toggle',()=>{if(c.open)buildBody();});
+ if(c.addEventListener)c.addEventListener('toggle',()=>{if(c.open)buildBody();else releaseBody();});
  // Environnements DOM sans événement toggle : construction au clic sur le résumé.
  if(s.addEventListener)s.addEventListener('click',event=>{
   if(!c.open){if(!bodyBuilt)buildBody();return;}
@@ -3977,6 +4011,7 @@ function card(doc,j,labels,expanded=false,task=null){
   }
   if(scrolling)scrollParents.push(scrolling);
   c.open=false;
+  releaseBody();
   for(const parent of scrollParents){
    const delta=s.getBoundingClientRect().top-top;
    if(Math.abs(delta)>0.5)parent.scrollTop+=delta;

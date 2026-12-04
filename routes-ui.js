@@ -59,9 +59,7 @@
     // Le tracé « sans péage » est toujours dessiné (identique ou non au tracé avec péage) ; le mixte seulement s'il existe.
     const lanes = [['#1a9850', 2.2, '6 4', B || A], ['#1e63d8', 2.2, '', A]].concat(C ? [['#8e24aa', 2.2, '', C]] : []);
     const pxL = L => L.map(pos);
-    const decal = (P, o) => { if (!o || P.length < 2) return P; return P.map((p, i) => { const q = P[Math.max(0, i - 2)], r2 = P[Math.min(P.length - 1, i + 2)]; let tx = r2[0] - q[0], ty = r2[1] - q[1]; const n = Math.hypot(tx, ty) || 1; return [p[0] - ty / n * o, p[1] + tx / n * o]; }); };
-    const pas = 0; // Aucun décalage géographique des itinéraires.
-    const traces = lanes.map((ln, i) => { const o = (i - (lanes.length - 1) / 2) * pas; const bs = pxL(ln[3]); (window.__cpLn = window.__cpLn || []).push(bs); return '<polyline data-w="' + ln[1] + '" data-i="' + (window.__cpLn.length - 1) + '" data-o="' + o + '" points="' + decal(bs, o).map(p => p[0].toFixed(6) + ',' + p[1].toFixed(6)).join(' ') + '" fill="none" stroke="' + ln[0] + '" stroke-width="' + ln[1] + '"' + (ln[2] ? ' data-d="' + ln[2] + '" stroke-dasharray="' + ln[2] + '"' : '') + ' stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'; }).join('');
+    const traces = lanes.map((ln, i) => { const bs = pxL(ln[3]); return '<polyline data-w="' + ln[1] + '" data-i="' + i + '" points="' + bs.map(p => p[0].toFixed(6) + ',' + p[1].toFixed(6)).join(' ') + '" fill="none" stroke="' + ln[0] + '" stroke-width="' + ln[1] + '"' + (ln[2] ? ' data-d="' + ln[2] + '" stroke-dasharray="' + ln[2] + '"' : '') + ' stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'; }).join('');
     const a = pos(A[0]), b = pos(A[A.length - 1]);
     // Le point intermédiaire est celui transmis au moteur routier, pas le centre de la commune.
     const pivot = C && r.mixte.pivot;
@@ -77,9 +75,7 @@
     const Z0 = +box.dataset.z, OX = +box.dataset.ox, OY = +box.dataset.oy, W = +box.dataset.w, H = +box.dataset.h, N0 = 2 ** Z0;
     const maxScale = 2 ** Math.max(0, 19 - Z0);
     let s = 1, tx = 0, ty = 0, tm = 0;
-    const decal2 = (P, o) => { if (!o || P.length < 2) return P; return P.map((p, i) => { const q = P[Math.max(0, i - 2)], r2 = P[Math.min(P.length - 1, i + 2)]; let dx = r2[0] - q[0], dy = r2[1] - q[1]; const n = Math.hypot(dx, dy) || 1; return [p[0] - dy / n * o, p[1] + dx / n * o]; }); };
     const marques = () => { inn.querySelectorAll('polyline[data-i]').forEach(pl => { pl.setAttribute('stroke-width', (+pl.dataset.w / s).toFixed(3)); if (pl.dataset.d) pl.setAttribute('stroke-dasharray', pl.dataset.d.split(' ').map(x => (x / s).toFixed(2)).join(' ')); }); inn.querySelectorAll('circle').forEach(c => { c.setAttribute('r', ((+c.dataset.r || 5) / s).toFixed(2)); c.setAttribute('stroke-width', ((+c.dataset.sw || 1.5) / s).toFixed(2)); }); };
-    const reoff = () => { inn.querySelectorAll('polyline[data-i]').forEach(pl => { const P = (window.__cpLn || [])[+pl.dataset.i], o = +pl.dataset.o; if (!P) return; pl.setAttribute('points', decal2(P, o / s).map(p => p[0].toFixed(6) + ',' + p[1].toFixed(6)).join(' ')); }); };
     const lim = () => { const w = box.clientWidth, h = box.clientHeight; s = Math.max(1, Math.min(maxScale, s)); tx = Math.min(0, Math.max(w * (1 - s), tx)); ty = Math.min(0, Math.max(h * (1 - s), ty)); };
     const fine = () => {
       const k = Math.min(Math.floor(Math.log2(s)), 19 - Z0);
@@ -93,7 +89,7 @@
       fin.innerHTML = h2;
     };
     box.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const r = box.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, s * (e.deltaY < 0 ? 2 : 0.5)); }, {passive:false});
-    const draw = () => { lim(); inn.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')'; box.style.touchAction = s > 1 ? 'none' : 'pan-y'; marques(); clearTimeout(tm); tm = setTimeout(() => { fine(); reoff(); }, 180); };
+    const draw = () => { lim(); inn.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')'; box.style.touchAction = s > 1 ? 'none' : 'pan-y'; marques(); clearTimeout(tm); tm = setTimeout(() => { if (box.isConnected) fine(); }, 180); };
     const zoomAt = (cx, cy, ns) => { const o = s; s = Math.max(1, Math.min(maxScale, ns)); tx = cx - (cx - tx) * (s / o); ty = cy - (cy - ty) * (s / o); draw(); };
     const bt = (txt, top, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.style.cssText = 'position:absolute;left:6px;top:' + top + 'px;width:36px;height:36px;border-radius:8px;border:0;background:rgba(255,255,255,.92);color:#222;font:700 20px/1 system-ui;z-index:3;padding:0'; b.onclick = e => { e.stopPropagation(); fn(); }; box.appendChild(b); };
     bt('+', 6, () => zoomAt(box.clientWidth / 2, box.clientHeight / 2, s * 2));

@@ -22,6 +22,19 @@
   // Pré-calcul automatique Retour/Jonction avant livraison estimée.
   const transportPrefetchTimers = new Map();
   const transportSelectedDays = new Map();
+  // Only evict persisted, inactive views. Pending writes and running searches
+  // keep their entries until the normal save/cleanup path completes.
+  function limiterVuesTransport(protegee) {
+    const maxVues = appareilMemoireReduite()?2:4;
+    for (const key of transportViewCache.keys()) {
+      if (transportViewCache.size <= maxVues) break;
+      if (key === protegee || transportSaveTimers.has(key)) continue;
+      if ([...transportSearches.keys()].some(k => k.startsWith(key+'|'))) continue;
+      transportViewCache.delete(key);
+    }
+    while (transportSelectedDays.size > 32) transportSelectedDays.delete(transportSelectedDays.keys().next().value);
+  }
+  if (typeof window !== 'undefined') window.addEventListener?.('convoyage-memory-pressure',()=>limiterVuesTransport(null));
   const transportCacheKey = () => api?.session?.user_id ? 'cp_transport_views_v2:' + api.session.user_id : '';
   // A stale journey must never be shown as a fallback for changed GPS endpoints.
   const sameTransportEndpoints = (view,task) => {
@@ -108,7 +121,7 @@
   });
   function plateformesVisibles() { return window.CPPlateformes?.choisies?.() || EDITION.plateformes; }
   function plateformeVisible(p) { const cle = x => String(x || '').toLowerCase().replace(/[^a-z]/g, ''); return plateformesVisibles().some(x => cle(x) === cle(p)); }
-  const deLEdition = l => { const mq = masquees(); return (l || []).filter(m => plateformeVisible(m.platform) && !(m.kind === 'acceptee' && m.status !== 'annulee' && !(lireLocal('cp_annul', {}) || {})[m.platform + '|' + m.external_id] && mq.has(m.platform + '|' + m.external_id))); };   // Les missions acceptées annulées restent dans l'agenda et la facturation; la disponibilité est filtrée séparément.
+  const deLEdition = l => { const mq = masquees(), annulations = lireLocal('cp_annul', {}) || {}, clePlateforme = x => String(x || '').toLowerCase().replace(/[^a-z]/g, ''), visibles = new Set(plateformesVisibles().map(clePlateforme)); return (l || []).filter(m => visibles.has(clePlateforme(m.platform)) && !(m.kind === 'acceptee' && m.status !== 'annulee' && !annulations[m.platform + '|' + m.external_id] && mq.has(m.platform + '|' + m.external_id))); };   // Les missions acceptées annulées restent dans l'agenda et la facturation; la disponibilité est filtrée séparément.
   // V90 : lien direct vers la page de devis Hiflow d'une mission disponible (le devis se fait et s'envoie sur Hiflow, par toi).
   const lienDevis = m => m && m.platform === 'Hiflow' && m.kind !== 'acceptee' && /^\d{6,9}$/.test(String(m.external_id || '')) ? (/^https:\/\/partenaire\.expedicar\.com\/transfer\/\d+\/quotation/.test(m.detail_url || '') ? m.detail_url : 'https://partenaire.expedicar.com/transfer/' + m.external_id + '/quotation') : null;
   // V93 : sur le téléphone, les devis Hiflow se font dans l'APPLICATION « Hiflow Partner » (pas sur le site) :
@@ -128,7 +141,7 @@
     if (!/Android/i.test(ua) || !/^(DriiveMe|PopValet|Otoqi)$/.test(plat)) return null;
     return 'intent://ouvrir/' + plat.toLowerCase() + '#Intent;scheme=convoyagetel;package=fr.convoyagepro.tel;S.browser_fallback_url=' + encodeURIComponent(site) + ';end';
   }
-  const VERSION_APP = 'V427 (2.0.140)';
+  const VERSION_APP = 'V428 (2.0.141)';
 
   // V278 : style commun des étapes de trajet (bande colorée selon la ligne, gris pour marche/attente) — mise en forme seule, texte inchangé.
   window.CPEtapeStyle = (el, nom) => { try { const n = String(nom || 'Transport'); const marche = /marche|attente|correspondance/i.test(n); let h = 7; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 997; el.classList.add('etapeC'); if (marche) el.classList.add('marche'); else el.style.setProperty('--lh', String((h * 137) % 360)); } catch (_) {} };
@@ -175,7 +188,7 @@
   if (typeof document.addEventListener === 'function') { const marque = () => { dernierDefilement = performance.now(); }; document.addEventListener('scroll', marque, { capture: true, passive: true }); document.addEventListener('touchmove', marque, { capture: true, passive: true }); }
   const lireLocal = (k, d) => { try { return JSON.parse(globalThis.CPAccount?.storage?.getItem(k) || 'null') ?? d; } catch (_) { return d; } };
   // V301 : la copie locale (cp_cache) est plafonnée à ~1,2 Mo : des milliers de missions remplissaient les 5 Mo du téléphone et bloquaient tout enregistrement (choix des plateformes compris).
-const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.storage?.setItem(k, JSON.stringify(x)); return true; } catch (_) { return false; } }; try { if (k === 'cp_cache' && v && Array.isArray(v.missions)) { let ms = v.missions; { const now = Date.now(), vivante = x => { const d = Date.parse((x && (x.delivery_end || x.delivery_start || x.pickup_start)) || ''); return !Number.isFinite(d) || d >= now ? 0 : 1; }; ms = ms.map((x, i) => [x, i]).sort((a, b) => vivante(a[0]) - vivante(b[0]) || a[1] - b[1]).map(a => a[0]); } let s = JSON.stringify({ ...v, missions: ms }); while (s.length > 1200000 && ms.length > 50) { ms = ms.slice(0, Math.floor(ms.length / 2)); s = JSON.stringify({ ...v, missions: ms }); } if (ess({ ...v, missions: ms })) return; try { globalThis.CPAccount?.storage?.removeItem(k); } catch (_) {} for (const m of [400, 150, 50]) if (ess({ ...v, missions: ms.slice(0, m) })) return; return; } ess(v); } catch (_) {} };
+const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.storage?.setItem(k, JSON.stringify(x)); return true; } catch (_) { return false; } }; try { if (k === 'cp_cache' && v && Array.isArray(v.missions)) { let ms = v.missions; { const now = Date.now(), vivante = x => { const d = Date.parse((x && (x.delivery_end || x.delivery_start || x.pickup_start)) || ''); const active = !Number.isFinite(d) || d >= now; return x?.kind === 'acceptee' && x.status !== 'annulee' && x.status !== 'terminee' && active ? 0 : active ? 1 : 2; }; ms = ms.map((x, i) => [x, i]).sort((a, b) => vivante(a[0]) - vivante(b[0]) || a[1] - b[1]).map(a => a[0]); } let s = JSON.stringify({ ...v, missions: ms }); while (s.length > 1200000 && ms.length > 50) { ms = ms.slice(0, Math.floor(ms.length / 2)); s = JSON.stringify({ ...v, missions: ms }); } if (ess({ ...v, missions: ms })) return; for (const m of [400, 150, 50]) if (ess({ ...v, missions: ms.slice(0, m) })) return; return; } ess(v); } catch (_) {} };
   window.CP_BUS_ACTIF = lireLocal('cp_bus_actif', false) === true;   // V131 : bus locaux comptés dans les liaisons seulement si tu le demandes (réglage sur cet appareil)
 
   // ---------- Configuration du serveur ----------
@@ -411,9 +424,37 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (silencieux && !ouvertureAgenda && pauseActive()) return;   // V146 : heures de désactivation
     const generation = ++generationChargementMissions;
     try {
-      const [missions, alertes, reglages, factures] = await Promise.all([api.missions(), api.alertes(), api.reglages(), api.factures()]);
+      // Start independent requests together, but never gate mission rendering on secondary data.
+      const secondaires = Promise.allSettled([api.alertes(), api.reglages(), api.factures()]);
+      let lectureComplete = false;
+      if (ouvertureAgenda && typeof api.missionsPrioritaires === 'function') {
+        api.missionsPrioritaires().then(rows => {
+          if (lectureComplete || !api.connecte || generation !== generationChargementMissions || !rows.length) return;
+          // Une lecture partielle ne supprime jamais les missions absentes de cette réponse.
+          const cle = m => JSON.stringify([m.platform, String(m.external_id), m.kind]);
+          const fusion = new Map(etat.missions.map(m => [cle(m), m]));
+          for (const m of rows) fusion.set(cle(m), m);
+          etat.missions = normaliserAdresses(window.CPFiltres.francais(deLEdition([...fusion.values()])));
+          rafraichirLectureMissions(true, true);
+          ouvrirMissionDemandee();
+        }).catch(e => console.warn('Lecture prioritaire indisponible', e.message));
+      }
+      const missions = await api.missions();
+      lectureComplete = true;
       if (!api.connecte || generation !== generationChargementMissions) return;
-      etat.facturesServeur = factures !== null; if (factures) etat.factures = factures;   // V96
+      // Render and persist missions as soon as the core response is available; geography and diagnostics follow.
+      etat.missions = normaliserAdresses(window.CPFiltres.francais(deLEdition(missions)));
+      etat.chargeLe = new Date().toISOString();
+      etat.erreur = '';
+      ecrireLocal('cp_cache', { missions: etat.missions, alertes: etat.alertes, reglages: etat.reglages, chargeLe: etat.chargeLe, factures: etat.factures });
+      rafraichirLectureMissions(true, !silencieux);
+      ouvrirMissionDemandee();
+      const [a,r,f] = await secondaires;
+      if (!api.connecte || generation !== generationChargementMissions) return;
+      const alertes = a.status === 'fulfilled' ? a.value : etat.alertes;
+      const reglages = r.status === 'fulfilled' ? r.value : etat.reglages;
+      const factures = f.status === 'fulfilled' ? f.value : null;
+      etat.facturesServeur = factures !== null; if (factures) etat.factures = factures;
       let sources = null;
       try { sources = await api.sourcesEtat(); } catch (_) {}   // V114
       if (!api.connecte || generation !== generationChargementMissions) return;
@@ -651,7 +692,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           if (bouton.textContent !== label) bouton.textContent = label;
         }
       }
-      listeMissions();
+      listeMissions(true);
       restaurerLectureMissions(ancres);
     };
     executer();
@@ -1392,17 +1433,21 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // Préparation à l'avance (application ouverte) : de 12 h à 0 h avant la prise en charge d'une mission ACCEPTÉE de l'agenda, les fichiers d'horaires utiles
   // (aller, jonction, retour) sont téléchargés d'avance (sans être lus, pour ne pas figer l'écran) et gardés sur le téléphone : « Visualisation des transports » démarre sans attente réseau.
   const preparees = new Set(); let preparationEnCours = false;
+  const appareilMemoireReduite = () => { try { return window.CPNatif?.modeMemoireReduite?.() === true || (Number(navigator.deviceMemory)>0 && Number(navigator.deviceMemory)<=3); } catch (_) { return false; } };
   async function preparerTransports() {
-    if (preparationEnCours || document.hidden) return;
+    // Le préchargement spéculatif n'est pas nécessaire sur un appareil modeste.
+    // Le pré-calcul GPS à 15 minutes de la livraison est indépendant et conservé.
+    if (preparationEnCours || document.hidden || appareilMemoireReduite()) return;
     const Hub = window.CPTransportHub; if (!Hub || !Hub.makeProviders) return;
     preparationEnCours = true;
+    let P;
     try {
       const now = Date.now(), reg = etat.reglages || {};
       const hl = reg.domicile_lat, hn = reg.domicile_lng;
       const home = hl != null && hn != null && hl !== '' && hn !== '' && Number.isFinite(Number(hl)) && Number.isFinite(Number(hn)) ? { lat: Number(hl), lon: Number(hn) } : null;
       const liste = (etat.missions || []).filter(m => m.kind === 'acceptee' && m.platform && m.external_id != null && m.status !== 'annulee' && m.status !== 'terminee')
         .map(m => ({ m, t: missionTiming(m) })).filter(x => Number.isFinite(Date.parse(x.t.pickup || ''))).sort((a, b) => Date.parse(a.t.pickup) - Date.parse(b.t.pickup));
-      const P = Hub.makeProviders(window, {});
+      P = Hub.makeProviders(window, {});
       const pt = g => { const c = g && Number.isFinite(Number(g.lat)) && Number.isFinite(Number(g.lng)) ? g : null; return c ? { lat: Number(c.lat), lon: Number(c.lng) } : null; };
       for (let i = 0; i < liste.length; i++) {
         const { m, t } = liste[i], debut = Date.parse(t.pickup);
@@ -1410,6 +1455,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const cle = t.key + '|' + String(t.pickup).slice(0, 10);
         if (preparees.has(cle)) continue;
         preparees.add(cle);
+        while(preparees.size>128)preparees.delete(preparees.values().next().value);
         const suivante = liste[i + 1] ? liste[i + 1].m : null;
         try { await pointsMission(m); if (suivante) await pointsMission(suivante); } catch (_) { }
         const fin = t.planned || t.deadline;
@@ -1427,7 +1473,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           }
         }
       }
-    } finally { preparationEnCours = false; }
+    } finally { try { P?.dispose?.(); } finally { preparationEnCours = false; } }
   }
   setTimeout(preparerTransports, 8000); setInterval(preparerTransports, 15 * 60000);
   if (typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(preparerTransports, 3000); });
@@ -1490,9 +1536,13 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const correspondantes = new Set(appliquerFiltresMissions(missions, q).map(cle));
     return l.filter(a => a.external_id != null && correspondantes.has(cle(a)));
   }
-  function listeMissions() {
+  function listeMissions(conserverPage = false) {
     planifierGps();
     const zoneListe = $('liste'); if (!zoneListe) return;
+    const memoireReduite = appareilMemoireReduite();
+    const taillePage = memoireReduite ? 40 : 80;
+    if (conserverPage !== true) zoneListe.__cpMissionLimit = taillePage;
+    const limite = zoneListe.__cpMissionLimit || taillePage;
     const q = normaliserRechercheMission(etat.recherche);
     let l = etat.missions.filter(estDisponible);
     const total = l.length;
@@ -1511,13 +1561,15 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const nonRevues = anciennes.length ? `<details class="plusFiltres"><summary>Delivery Car · ${anciennes.length} offre(s) non revue(s) au dernier balayage</summary><p class="doux">Disponibilité à vérifier dans Delivery Car.</p>${anciennes.map((m, i) => carteMission(m, l.length + i)).join('')}</details>` : '';
     const lesPuces = puces(q);
     const htmlListe = `${lesPuces.n ? `<div id="puces" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${lesPuces.h}</div><p class="doux" id="compte">${l.length} mission(s) sur ${total} correspondent à tes filtres <button id="toutVoir" class="lienBouton">Tout afficher</button></p>` : ''}` +
-      (l.length ? (() => { let jr = ''; return l.map((m, i) => { let h = ''; { const d = Date.parse(m.pickup_start || ''); const j = Number.isFinite(d) ? new Date(d).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Date à préciser'; if (j !== jr) { h = '<div class="jour">' + esc(j) + '</div>'; jr = j; } } return h + carteMission(m, i); }).join(''); })() : `<div class="vide">${total ? 'Aucune mission ne correspond à tes filtres.' : 'Aucune mission reçue pour l’instant. Vérifie que l’extension de ton ordinateur est connectée à ton compte (Sources → Application téléphone).'}</div>`) + nonRevues;
+      (l.length ? (() => { let jr = ''; return l.slice(0,limite).map((m, i) => { let h = ''; { const d = Date.parse(m.pickup_start || ''); const j = Number.isFinite(d) ? new Date(d).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Date à préciser'; if (j !== jr) { h = '<div class="jour">' + esc(j) + '</div>'; jr = j; } } return h + carteMission(m, i); }).join(''); })() : `<div class="vide">${total ? 'Aucune mission ne correspond à tes filtres.' : 'Aucune mission reçue pour l’instant. Vérifie que l’extension de ton ordinateur est connectée à ton compte (Sources → Application téléphone).'}</div>`) + (l.length > limite ? `<p class="doux">${limite} missions affichées sur ${l.length}</p><button id="cpMissionsPlus" class="second" type="button">Afficher les ${Math.min(taillePage,l.length-limite)} missions suivantes</button>` : '') + nonRevues;
     // Identical refresh: keep existing cards, focus, expanded details and scroll.
     if (zoneListe.__cpRenderedHtml === htmlListe) return;
     zoneListe.innerHTML = htmlListe;
     zoneListe.__cpRenderedHtml = htmlListe;
     for (const b of zoneListe.querySelectorAll('.mission')) b.onclick = () => detail(listeAffichee[Number(b.dataset.i)]);
     for (const b of zoneListe.querySelectorAll('[data-rm]')) b.onclick = ev => { ev.stopPropagation(); retirerPuce(b.dataset.rm); };
+    const plus = $('cpMissionsPlus');
+    if (plus) plus.onclick = () => { const ancres = ancreLectureMissions(); zoneListe.__cpMissionLimit = limite + taillePage; listeMissions(true); restaurerLectureMissions(ancres); const suivante = zoneListe.querySelector('.mission[data-i="'+limite+'"]'); suivante?.scrollIntoView?.({block:'nearest'}); };
     const tv = $('toutVoir'); if (tv) tv.onclick = () => { etat.zones = []; etat.recherche = ''; etat.plus = {}; etat.filtre = 'toutes'; memoriser(); afficher(); };   // V99 : retirer tous les filtres d'un coup
   }
   // V79 : Agenda complet — états (à venir, en cours, passée, annulée ?, terminée), conflits horaires, modifications.
@@ -3187,6 +3239,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
               const entry={...latest,views:{...latest.views,[label]:{...previous,extraRetained:items}}};
               transportViewCache.set(transportMemoryKey,entry);
               saveTransportViews(transportAccountKey,transportMissionKey,entry);
+              if(transportAccountKey)limiterVuesTransport(transportMemoryKey);
             }},Number(lireLocal('cp_marche_max_km',3)));
             if(view.cpCachedPreview||view.cpPartialPreview){
               host.querySelector('.cp-transport-preview-note')?.remove();
@@ -3727,10 +3780,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
                 }
                 transportSaveTimers.delete(memoryKey);
                 if(transportViewCache.get(memoryKey)===entry)saveTransportViews(cacheKey,missionKey,entry);
+                if(cacheKey)limiterVuesTransport(memoryKey);
               };
               if(firstJourneys){
                 transportSaveTimers.delete(memoryKey);
                 saveTransportViews(cacheKey,missionKey,entry);
+                if(cacheKey)limiterVuesTransport(memoryKey);
               }else transportSaveTimers.set(memoryKey,setTimeout(persist,300));
             }
             search.listener?.(label,view);
@@ -5065,8 +5120,13 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (!api) return ecranConfiguration();
     const lien = lienAcces(); if (lien) return ecranMotDePasse(lien);
     if (!api.connecte) return ecranConnexion(erreurLien());
-    appliquerPrefsNotif(prefNotif());
-    afficher(); charger(true); setTimeout(questionPause, 1200);
+    // First paint from the account cache, before synchronous native bridges or network work.
+    if (!missionDemandee && etat.missions.some(m => m.kind === 'acceptee' && m.status !== 'annulee' && m.status !== 'terminee' && Number.isFinite(Date.parse(m.pickup_start || '')) && Date.parse(m.pickup_start) <= Date.now() && Date.parse(m.delivery_end || m.delivery_start || '') >= Date.now())) etat.onglet = 'agenda';
+    afficher();
+    ouvrirMissionDemandee();
+    setTimeout(() => { charger(true, true); }, 100);
+    setTimeout(() => { appliquerPrefsNotif(prefNotif()); }, 500);
+    setTimeout(questionPause, 1200);
     syncFiltresAlertes();   // 30/11/2026 : filtres déjà en place avant ce correctif (ex. ceux déjà choisis par Laurent) : à envoyer dès ce premier démarrage, pas seulement au prochain changement.
     setTimeout(autoMajPeagesSiNecessaire, 4000);   // V243 : après l'affichage, sans gêner le démarrage ; indépendant de la connexion aux plateformes
     // 29/11/2026 (Laurent : "on doit savoir sur toutes les fiches et afficher obligatoirement la distance en vol
@@ -5074,9 +5134,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     // communes frontalières ci-dessous) — c'est ce jeu de données qui permet au filtre et à l'affichage « distance
     // à vol d'oiseau » de fonctionner pour la quasi-totalité des missions, sans attendre un géocodage réseau par
     // ville. Dès qu'il est chargé, on réaffiche la liste pour que les distances/filtres se mettent à jour.
-    G.chargerCommunesFrance(u => fetch(u)).then(n => { if (n) try { rafraichirLectureMissions(); } catch (_) {} }).catch(() => {});
-    G.chargerAliasesCommunes(u => fetch(u)).then(n => { if (n) try { rafraichirLectureMissions(); } catch (_) {} }).catch(() => {});
-    G.chargerAdressesHomonymes?.(u => fetch(u)).then(n => { if (n) try { rafraichirLectureMissions(); } catch (_) {} }).catch(() => {});
+    setTimeout(async () => {
+      for (const load of [G.chargerCommunesFrance,G.chargerAliasesCommunes,G.chargerAdressesHomonymes]) {
+        if (typeof load !== 'function') continue;
+        try { const n = await load.call(G,u=>fetch(u)); if (n) rafraichirLectureMissions(etat.onglet==='agenda'); } catch (_) {}
+      }
+    }, 1500);
     // V246 (demande de Laurent) : communes des pays limitrophes (Suisse, Belgique, Luxembourg, Allemagne, Italie,
     // Espagne, Monaco, Andorre), chargées une fois au démarrage pour que le filtre « Ville + rayon » et les distances
     // sachent repérer ces villes sans attendre une recherche réseau par mission.
