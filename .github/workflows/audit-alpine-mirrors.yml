@@ -1,0 +1,54 @@
+name: Audit Alpine GTFS mirrors
+on:
+  push:
+    branches: [feat/audit-alpine-mirrors]
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        network: [navettes-val-disere, valmobus-valmorel, alpe-huez-navettes]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and validate targeted mirror
+        env:
+          NETWORK: ${{ matrix.network }}
+        run: |
+          mkdir -p /tmp/gtfs-audit
+          echo '{"networks":{},"errors":{}}' > /tmp/gtfs-audit/manifest.json
+          python3 scripts/build_regional_gtfs.py --network "$NETWORK" --out /tmp/gtfs-audit
+          cat /tmp/gtfs-audit/manifest.json
+      - name: Inspect winter calendars
+        env:
+          NETWORK: ${{ matrix.network }}
+        run: |
+          python3 - <<'PY'
+          import sys, os, zipfile, datetime, collections
+          sys.path.insert(0,'scripts')
+          import build_regional_gtfs as g
+          with zipfile.ZipFile('/tmp/gtfs-audit/'+os.environ['NETWORK']+'.zip') as z:
+              def rows(name):
+                  return g.read_table(z,name)[1] if name in z.namelist() else []
+              counts=collections.Counter(t['service_id'] for t in rows('trips.txt'))
+              cal=rows('calendar.txt')
+              exc=rows('calendar_dates.txt')
+              active=[]
+              for offset in range(90):
+                  day=datetime.date(2026,12,4)+datetime.timedelta(days=offset)
+                  d=day.strftime('%Y%m%d')
+                  ids={c['service_id'] for c in cal if c['start_date']<=d<=c['end_date'] and c[day.strftime('%A').lower()]=='1'}
+                  for c in exc:
+                      if c['date']==d:
+                          if c['exception_type']=='1': ids.add(c['service_id'])
+                          elif c['exception_type']=='2': ids.discard(c['service_id'])
+                  if sum(counts[i] for i in ids): active.append(d)
+              print('STOPS',len(rows('stops.txt')),'ACTIVE_DAYS',len(active),'FIRST_LAST',active[:1],active[-1:])
+              assert active, 'No active services in next 90 days'
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gtfs-${{ matrix.network }}
+          path: /tmp/gtfs-audit/
