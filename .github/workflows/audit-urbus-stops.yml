@@ -1,5 +1,7 @@
 name: Audit des arrêts Urbus Saint-Claude
 on:
+  pull_request:
+    paths: ['.github/workflows/audit-urbus-stops.yml']
   workflow_dispatch:
   push:
     branches: [main]
@@ -19,7 +21,7 @@ jobs:
           import csv, io, json, re, unicodedata, urllib.request, urllib.parse, zipfile
           def norm(s):
               return re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFKD',s.lower()).encode('ascii','ignore').decode()).strip()
-          terms=['perrieres','croix du bar','blaise','mouton','cimetiere','poyat','route de lyon','rte de lyon','caf','aiglon','pole emploi','rosset']
+          terms=['etapes','perrieres','croix du bar','blaise','mouton','cimetiere','poyat','route de lyon','rte de lyon','caf','aiglon','pole emploi','rosset']
           def matches(name):
               return any(t in norm(name) for t in terms)
           def local(lat,lon):
