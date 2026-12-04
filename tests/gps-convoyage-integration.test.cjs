@@ -123,6 +123,8 @@ test('Actualiser Retour utilise le GPS seulement pendant la livraison ou après 
       arriveeGps:()=>detected?{arrivee:detected}:null,transportMissionKey:'mission',transportDestinations:{[key]:{}},
       hubHosts:{[key]:{remove:()=>calls.push('cache masqué')}},
       pendingViews:{},lastViews:{},masquerRecherche:()=>{},path:{},home:'Domicile',livePositions:{},bt:button,
+      livePositionFor:()=>null,pickupDate:deliveryDate,lireLocal:()=>({}),SUIVI_CONVOYAGE_KEY:'suivi',
+      liveReroutePosition:null,liveDelayPlan:null,liveRerouteStatus:null,
       navigator:hasGps?{geolocation:{getCurrentPosition:success=>{
         calls.push('GPS');
         success({coords:{latitude:46.37,longitude:6.48,accuracy:10}});
