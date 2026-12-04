@@ -1562,14 +1562,56 @@
   "stopLocationChecks": [
     {
       "name": "Les Carrets",
-      "note": "Les deux quais OpenStreetMap sont rattachés à l’Alti 22, à environ 200 m du point de l’office de tourisme. La position du quai de la navette 1 reste à confirmer avant le calcul des marches.",
+      "note": "Les deux quais OpenStreetMap sont rattachés à l’Alti 22, à environ 200 m du point de l’office de tourisme. La position du quai de la navette 1 reste à confirmer avant le calcul des marches. L’archive de la ligne 1 situe aussi l’arrêt près des quais de l’Alti 22. Le quai de la saison 2026–2027 reste à confirmer.",
       "sources": [
         "https://www.lessaisies.com/offres/les-carrets-les-saisies-fr-4069713/",
         "https://www.openstreetmap.org/node/6206634161",
         "https://www.openstreetmap.org/node/6206634164",
         "https://www.openstreetmap.org/relation/13997032",
-        "https://www.openstreetmap.org/relation/13997033"
+        "https://www.openstreetmap.org/relation/13997033",
+        "https://www.transit.land/explore/stops/s-u0hskch09g-lescarrets"
       ]
     }
-  ]
+  ],
+  "archivedGtfsStopLocations": {
+    "note": "Centres des géohashs des fiches d’arrêt Transitland issues du flux Zenbus. Positions historiques à comparer au service hiver 2026–2027 avant utilisation. Les fiches Akasha affichent désormais La Forêt. Sens d’embarquement à confirmer.",
+    "points": [
+      {
+        "name": "Akasha",
+        "latitude": 45.746612,
+        "longitude": 6.54172,
+        "source": "https://www.transit.land/explore/stops/s-u0hshzgt34-akasha"
+      },
+      {
+        "name": "Akasha",
+        "latitude": 45.746596,
+        "longitude": 6.541924,
+        "source": "https://www.transit.land/explore/stops/s-u0hshzgtjz-akasha"
+      },
+      {
+        "name": "Le Col",
+        "latitude": 45.763456,
+        "longitude": 6.533609,
+        "source": "https://www.transit.land/explore/stops/s-u0hskdvxkn-lecol"
+      },
+      {
+        "name": "Les Carrets",
+        "latitude": 45.752668,
+        "longitude": 6.542439,
+        "source": "https://www.transit.land/explore/stops/s-u0hskch09g-lescarrets"
+      },
+      {
+        "name": "Pierre à l'Ane",
+        "latitude": 45.750265,
+        "longitude": 6.541355,
+        "source": "https://www.transit.land/explore/stops/s-u0hskbe68e-pierre%C3%A0l%C3%A2ne"
+      },
+      {
+        "name": "Pierre à l'Ane",
+        "latitude": 45.750184,
+        "longitude": 6.541452,
+        "source": "https://www.transit.land/explore/stops/s-u0hskbe64u-pierre%C3%A0l%C3%A2ne"
+      }
+    ]
+  }
 }
