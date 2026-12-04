@@ -63,3 +63,19 @@ jobs:
         run: |
           python3 scripts/moteurs_regionaux_paires.py /tmp/alpine-pairs.json skibus-belleville colette-saisies meribus-tarentaise skibus-courchevel navettes-tignes navettes-val-disere navettes-bourg-saint-maurice transaltitude-isere savoie_s35 savoie_s70 savoie_s81 savoie_s30 savoie_s31 savoie_s33 savoie_s32 savoie_s34 savoie_s40 savoie_s41 savoie_s42 savoie_s50_s51 savoie_s53 savoie_s52 savoie_s66 savoie_s64 savoie_s63 savoie_s61 savoie_s62 savoie_s82_s83 savoie_s80 savoie_s71_matin savoie_s71 savoie_s72
           node scripts/verifier-moteurs-regionaux.cjs /tmp/alpine-pairs.json
+
+      - name: Audit Biscabus and expired calendars on existing official archives
+        run: |
+          python3 scripts/moteurs_regionaux_paires.py /tmp/calendar-pairs.json biscabus_biscarrosse pastel_saint_quentin proximiti idfm-idfm-operator-1047-route-idfm-c02469 atoumod-bagnoles
+          python3 -m json.tool /tmp/calendar-pairs.json
+          python3 - <<'PY'
+          import json, datetime
+          rows = json.load(open('/tmp/calendar-pairs.json'))
+          for row in rows:
+              if row.get('status') == 'calendrier_expire':
+                  assert row['last_service_date'] < (datetime.date.today()+datetime.timedelta(days=1)).strftime('%Y%m%d'), row
+              if row.get('id') == 'biscabus_biscarrosse' and row.get('error', '').startswith('aucune course'):
+                  assert '60 jours' in row['error'], row
+          PY
+          node scripts/verifier-reseaux.cjs /tmp/calendar-pairs.json /tmp/calendar-audit.md || test -s /tmp/calendar-audit.md
+          cat /tmp/calendar-audit.md
