@@ -15,3 +15,6 @@
 - Tignes, Bourg-Saint-Maurice, Valmorel et Les Saisies : téléchargements déjà configurés ; vérifier les nouvelles archives plutôt que dupliquer les entrées.
 - Reconstruction régionale https://github.com/at374/convoyage-app/actions/runs/47447900163 : tests Python réussis, téléchargement en cours au dernier relevé. Ne pas lancer un second build concurrent inutilement.
 - Dernier audit national publié toujours 1404/1421 ; ne pas extrapoler un nouveau total à partir de l'audit ciblé. Vérifier la carte après publication effective des archives.
+
+## Clôture de la session
+PR 583 fusionnée (19caeff7739e3bb7b4eedd0663837d8b3a217eeb), validation Agenda réussie. Notes de la carte actualisées pour Biscabus, Proxim’iTi et Urbus. Publication générée à vérifier. Les quais Urbus restent candidats, non intégrés ; ne pas annoncer un nouveau raccordement. Dernier total national confirmé 1404/1421. Arrêt des modifications demandé par l’utilisateur.
