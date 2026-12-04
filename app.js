@@ -2656,7 +2656,29 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         bt.removeAttribute('aria-controls');
         bt.click();
       };
-      refreshTransport.onclick = reopenTransport;
+      refreshTransport.onclick = () => {
+        if(!panel.isConnected)return;
+        const now=Date.now();
+        const today=parisServiceDay(new Date(now).toISOString());
+        if(m.kind==='acceptee'&&(!activeDay||activeDay===today)){
+          const convoyage=lireLocal(SUIVI_CONVOYAGE_KEY,{})[transportMissionKey];
+          const delivered=!!arriveeGps(transportMissionKey)||m.status==='terminee';
+          const pickedUp=delivered||convoyage?.status==='en_route';
+          const deliveryBegin=deliveryStartFloor ?? Date.parse(deliveryDate||'');
+          const deliveryLimit=Date.parse(missionTiming(m).deadline||deliveryDate||'');
+          const deliveryWindow=Number.isFinite(deliveryBegin)&&Number.isFinite(deliveryLimit)&&now>=deliveryBegin&&now<=deliveryLimit;
+          if(delivered||deliveryWindow){
+            const direction=next?'Jonction':'Retour';
+            const button=transportDestinations[direction]?.querySelector('.cp-transport-refresh');
+            if(button){button.click();return;}
+          }
+          if(!pickedUp&&(livePositions.Aller||parisServiceDay(pickupDate)===today)){
+            const button=transportDestinations.Aller?.querySelector('.cp-transport-refresh');
+            if(button){button.click();return;}
+          }
+        }
+        reopenTransport();
+      };
       panel.appendChild(refreshTransport);
       if (bt.dataset.transportRefreshAt) {
         const refreshed = document.createElement('p');
@@ -2692,7 +2714,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           if(!panel.isConnected)return;
           if(key==='Jonction'&&!next)return;
           const tracked=key==='Retour'?null:missionEnCours();
-          const inProgress=key!=='Retour'&&m.kind==='acceptee'&&(window.CPAgenda.etat(missionForPlanning(m),Date.now())==='en_cours'||
+          const inProgress=key!=='Retour'&&m.kind==='acceptee'&&((key==='Aller'&&(!!livePositionFor(key)||(!activeDay||activeDay===parisServiceDay(new Date().toISOString()))&&parisServiceDay(pickupDate)===parisServiceDay(new Date().toISOString())&&!arriveeGps(transportMissionKey)&&lireLocal(SUIVI_CONVOYAGE_KEY,{})[transportMissionKey]?.status!=='en_route'))||window.CPAgenda.etat(missionForPlanning(m),Date.now())==='en_cours'||
             (tracked&&missionTiming(tracked).key===transportMissionKey));
           // Avant la livraison, le retour est une prévision depuis le lieu de livraison.
           // GPS uniquement pour la mission acceptée pendant sa fenêtre de livraison,
@@ -2737,6 +2759,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
                 masquerRecherche(label);
               }
               livePositions[key]={...position,earliest:new Date(Date.now()).toISOString()};
+              if(key==='Aller'){liveReroutePosition=null;liveDelayPlan=null;if(liveRerouteStatus?.isConnected)liveRerouteStatus.remove();}
               path.textContent=position.address+' → '+{Aller:from,Jonction:nextOrigin,Retour:home}[key];
             }catch(_){
               path.textContent=(key==='Retour'?to+' → '+home:'Trajet précédent')+' · GPS indisponible ou imprécis ; horaires précédents conservés.';
@@ -2818,7 +2841,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         return {lat,lon,address,city};
       };
       const requestLiveReroute=()=>{
-        if(liveRerouteRunning||liveReroutePosition||!panel.isConnected)return;
+        if(liveRerouteRunning||!panel.isConnected)return;
         liveRerouteRunning=true;liveRerouteAttempted=true;liveRerouteAt=Date.now();
         const section=transportDestinations.Aller;
         if(!liveRerouteStatus&&section){
@@ -2847,6 +2870,14 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           if(status?.isConnected)status.textContent='Position GPS précise reçue. Recherche des prochains transports…';
           const route=transportDestinations.Aller?.querySelector('.cp-transport-route');
           if(route)route.textContent='Position GPS actuelle → adresse de prise en charge';
+          liveRerouteAt=Date.now();
+          livePositions.Aller={...liveReroutePosition,earliest:new Date(liveRerouteAt).toISOString()};
+          for(const label of Object.keys(transportDestinations)){
+            if(label!=='Aller'&&!label.startsWith('Aller@'))continue;
+            hubHosts[label]?.remove();delete pendingViews[label];delete lastViews[label];masquerRecherche(label);
+          }
+          bt.dataset.transportRefreshAt=String(liveRerouteAt);
+          bt.dataset.transportRefreshLabel='Aller';panel.cpRefreshStarted=false;
           startTransportHub(false,'Aller');
         },()=>fail('Position GPS indisponible ou autorisation refusée.'),{
           enableHighAccuracy:true,maximumAge:15000,timeout:15000
@@ -3340,14 +3371,14 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
               windowKind:'departure',windowStartMs:Date.parse(startIso),windowEndMs:endMs});
           }
         }else if(deliveryDate)tasks.push({...retourBase,label:'Retour',siteCloseMinutes:closeFor(origT.delivery_end),earliestDeparture:plancher(departureAfterDelivery(deliveryStartIso||deliveryDate)),...(deliveryStartIso?{windowKind:'departure',windowStartMs:Date.parse(plancher(departureAfterDelivery(deliveryStartIso))),windowEndMs:deliveryEndMs}:{})});
-        if(liveReroutePosition&&Date.now()-liveRerouteAt<5*60000){
+        if(liveReroutePosition&&livePositions.Aller&&livePositions.Aller.earliest===new Date(liveRerouteAt).toISOString()){
           const target=tasks.find(task=>task.label==='Aller');
           if(target){
             target.from={lat:liveReroutePosition.lat,lon:liveReroutePosition.lon};
             target.fromName='Position GPS actuelle';target.fromAddress=liveReroutePosition.address;target.fromCity=liveReroutePosition.city;target.earliestDeparture=new Date(liveRerouteAt).toISOString();
             target.plannedArrivalDeadline=target.latestArrival||pickupDate;
             target.latestArrival=parisIso(parisServiceDay(new Date(liveRerouteAt).toISOString()),23,59);
-            target.afterMissedTransport=true;target.allowJustifiedDelay=true;
+            target.afterMissedTransport=true;target.allowJustifiedDelay=true;target.liveGps=true;
             target.approximateFrom=false;target.approximateEndpoint=false;
             target.marginMinutes=securityMarginMin;target.allowShortMargin=false;
             delete target.windowKind;delete target.windowStartMs;delete target.windowEndMs;
