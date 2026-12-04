@@ -38,12 +38,22 @@
   function saveTransportViews(key, missionKey, entry) {
     if (!key) return;
     const saved = lireLocal(key, {});
+    const oldEntry = saved[missionKey];
     delete saved[missionKey];
     if(entry?.views){
       // Les états de session restent en mémoire. Le cache disque contient seulement les résultats.
       const snapshot=({extraSession,searchExtra,recalculateExtra,extraCandidates,onExtraRetained,...view})=>view;
       saved[missionKey]={...entry,views:Object.fromEntries(Object.entries(entry.views).map(([label,view])=>[label,snapshot(view)]))};
       if(entry.olderJonction)saved[missionKey].olderJonction=snapshot(entry.olderJonction);
+      // Archive superseded endpoint results separately; never use as a route fallback.
+      const history = {...oldEntry?.endpointHistory};
+      for (const [label, prior] of Object.entries(oldEntry?.views || {})) {
+        const current = entry.views[label];
+        if (prior?.total > 0 && current?.task && !sameTransportEndpoints(prior,current.task)) {
+          history[label] = [{...snapshot(prior),cpCachedPreview:true,cpObsoleteAddress:true},...(history[label] || [])].slice(0,2);
+        }
+      }
+      if(Object.keys(history).length) saved[missionKey].endpointHistory = history;
     }else if(entry) saved[missionKey] = entry;
     const missions = Object.keys(saved);
     while (JSON.stringify(saved).length > 1500000 && missions.length > 1) delete saved[missions.shift()];
