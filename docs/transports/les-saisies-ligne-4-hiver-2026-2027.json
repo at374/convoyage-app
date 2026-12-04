@@ -1063,5 +1063,13 @@
   ],
   "stopsToLocate": [
     "Le Col"
-  ]
+  ],
+  "prototypeValidation": {
+    "scope": "Test local par identifiants d’arrêt, sans GPS ni marche. Les courses régulières sont supposées quotidiennes pendant la période de la brochure.",
+    "pairChecks": 576,
+    "pauseChecks": 2,
+    "indexedTrips": 80,
+    "indexedStopTimes": 560,
+    "result": "La grille est reproduite aux dates testées. Aucun départ du Signal vers les Hauts-Lieux entre 15 h 25 et 15 h 40. Renforts exclus le samedi et hors de leur période."
+  }
 }
