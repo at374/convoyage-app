@@ -831,5 +831,22 @@
     "checks": 846,
     "scope": "Test local par identifiants d’arrêt, sans GPS ni marche. Circulation quotidienne supposée pendant la période de la brochure. Le renvoi (2) vers Bisanne reste à confirmer.",
     "result": "Les courses de 18 h 10 et 19 h 10 depuis Le Planay terminent à Plan du Pré. Le premier départ vers Bisanne est à 8 h 25 de Plan du Pré et à 8 h 50 des Carrets."
+  },
+  "archivedGtfsStopLocations": {
+    "note": "Centres des géohashs des fiches Transitland issues du flux Zenbus. Positions historiques à confirmer pour l’hiver 2026–2027 et par sens.",
+    "points": [
+      {
+        "name": "Bisanne 1500 Station",
+        "latitude": 45.737251,
+        "longitude": 6.505746,
+        "source": "https://www.transit.land/explore/stops/s-u0hshn1qfc-bisanne1500station"
+      },
+      {
+        "name": "Bisanne 1500 Station",
+        "latitude": 45.73717,
+        "longitude": 6.505778,
+        "source": "https://www.transit.land/explore/stops/s-u0hshn1q7d-bisanne1500station"
+      }
+    ]
   }
 }
