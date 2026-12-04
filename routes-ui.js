@@ -47,7 +47,7 @@
     const C = r.mixte && r.mixte.pts && r.mixte.pts.length > 1 ? mg(r.mixte.pts) : null;
     const pts = A.concat(B || []).concat(C || []);
     const px = (q, z) => { const n = 256 * 2 ** z, s = Math.sin(q[1] * Math.PI / 180); return [(q[0] + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; };
-    let z = 14;
+    let z = 19;
     for (; z > 2; z--) { const P = pts.map(q => px(q, z)), xs = P.map(q => q[0]), ys = P.map(q => q[1]); if (Math.max(...xs) - Math.min(...xs) <= W * 0.88 && Math.max(...ys) - Math.min(...ys) <= H * 0.88) break; }
     const P = pts.map(q => px(q, z)), xs = P.map(q => q[0]), ys = P.map(q => q[1]);
     const ox = (Math.min(...xs) + Math.max(...xs)) / 2 - W / 2, oy = (Math.min(...ys) + Math.max(...ys)) / 2 - H / 2, N = 2 ** z;
@@ -69,13 +69,14 @@
     box.dataset.zoom = '1';
     const inn = box.querySelector('.cpIn'), fin = box.querySelector('.cpFin');
     const Z0 = +box.dataset.z, OX = +box.dataset.ox, OY = +box.dataset.oy, W = +box.dataset.w, H = +box.dataset.h, N0 = 2 ** Z0;
+    const maxScale = 2 ** Math.max(0, 19 - Z0);
     let s = 1, tx = 0, ty = 0, tm = 0;
     const decal2 = (P, o) => { if (!o || P.length < 2) return P; return P.map((p, i) => { const q = P[Math.max(0, i - 2)], r2 = P[Math.min(P.length - 1, i + 2)]; let dx = r2[0] - q[0], dy = r2[1] - q[1]; const n = Math.hypot(dx, dy) || 1; return [p[0] - dy / n * o, p[1] + dx / n * o]; }); };
     const marques = () => { inn.querySelectorAll('polyline[data-i]').forEach(pl => { pl.setAttribute('stroke-width', (+pl.dataset.w / s).toFixed(3)); if (pl.dataset.d) pl.setAttribute('stroke-dasharray', pl.dataset.d.split(' ').map(x => (x / s).toFixed(2)).join(' ')); }); inn.querySelectorAll('circle').forEach(c => { c.setAttribute('r', (5 / s).toFixed(2)); c.setAttribute('stroke-width', (1.5 / s).toFixed(2)); }); };
     const reoff = () => { inn.querySelectorAll('polyline[data-i]').forEach(pl => { const P = (window.__cpLn || [])[+pl.dataset.i], o = +pl.dataset.o; if (!P) return; pl.setAttribute('points', decal2(P, o / s).map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')); }); };
-    const lim = () => { const w = box.clientWidth, h = box.clientHeight; s = Math.max(1, Math.min(16, s)); tx = Math.min(0, Math.max(w * (1 - s), tx)); ty = Math.min(0, Math.max(h * (1 - s), ty)); };
+    const lim = () => { const w = box.clientWidth, h = box.clientHeight; s = Math.max(1, Math.min(maxScale, s)); tx = Math.min(0, Math.max(w * (1 - s), tx)); ty = Math.min(0, Math.max(h * (1 - s), ty)); };
     const fine = () => {
-      const k = Math.min(Math.floor(Math.log2(s)), 18 - Z0);
+      const k = Math.min(Math.floor(Math.log2(s)), 19 - Z0);
       if (k < 1) { fin.innerHTML = ''; return; }
       const w = box.clientWidth, h = box.clientHeight, f = 2 ** k, t = 256 / f;
       const x0 = (-tx / s) / w * W, y0 = (-ty / s) / h * H, x1 = x0 + W / s, y1 = y0 + H / s;
@@ -85,8 +86,9 @@
       for (let a = ax; a <= bx; a++) for (let b = ay; b <= by; b++) if (b >= 0 && b < N) h2 += '<img alt="" referrerpolicy="origin" src="https://tile.openstreetmap.org/' + (Z0 + k) + '/' + (((a % N) + N) % N) + '/' + b + '.png" style="position:absolute;left:' + ((a * t - OX) / W * 100) + '%;top:' + ((b * t - OY) / H * 100) + '%;width:' + (t / W * 100) + '%;height:' + (t / H * 100) + '%">';
       fin.innerHTML = h2;
     };
+    box.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const r = box.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, s * (e.deltaY < 0 ? 2 : 0.5)); }, {passive:false});
     const draw = () => { lim(); inn.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')'; box.style.touchAction = s > 1 ? 'none' : 'pan-y'; marques(); clearTimeout(tm); tm = setTimeout(() => { fine(); reoff(); }, 180); };
-    const zoomAt = (cx, cy, ns) => { const o = s; s = Math.max(1, Math.min(16, ns)); tx = cx - (cx - tx) * (s / o); ty = cy - (cy - ty) * (s / o); draw(); };
+    const zoomAt = (cx, cy, ns) => { const o = s; s = Math.max(1, Math.min(maxScale, ns)); tx = cx - (cx - tx) * (s / o); ty = cy - (cy - ty) * (s / o); draw(); };
     const bt = (txt, top, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.style.cssText = 'position:absolute;left:6px;top:' + top + 'px;width:36px;height:36px;border-radius:8px;border:0;background:rgba(255,255,255,.92);color:#222;font:700 20px/1 system-ui;z-index:3;padding:0'; b.onclick = e => { e.stopPropagation(); fn(); }; box.appendChild(b); };
     bt('+', 6, () => zoomAt(box.clientWidth / 2, box.clientHeight / 2, s * 2));
     bt('\u2212', 48, () => zoomAt(box.clientWidth / 2, box.clientHeight / 2, s / 2));
@@ -98,7 +100,7 @@
       try { box.setPointerCapture(e.pointerId); } catch (_) { }
       if (P.size === 2) { const q = [...P.values()]; d0 = Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]); }
       const n = Date.now();
-      if (P.size === 1 && n - last < 300) { const r = box.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, s > 1.5 ? 1 : s * 3); }
+      if (P.size === 1 && n - last < 300) { const r = box.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, s * 2); }
       if (P.size === 1) last = n;
     });
     box.addEventListener('pointermove', e => {
