@@ -375,5 +375,25 @@
         ]
       ]
     }
+  ],
+  "stopLocations": [
+    {
+      "name": "Hauteluce - Le Chozal",
+      "latitude": 45.74979,
+      "longitude": 6.580757,
+      "source": "https://www.lessaisies.com/offres/le-chozal-hauteluce-fr-4068935/"
+    },
+    {
+      "name": "Entre-Deux-Nants",
+      "latitude": 45.754738,
+      "longitude": 6.592849,
+      "source": "https://www.lessaisies.com/offres/entre-deux-nants-hauteluce-fr-4069593/"
+    },
+    {
+      "name": "Annuit",
+      "latitude": 45.758736,
+      "longitude": 6.603948,
+      "source": "https://www.lessaisies.com/offres/annuit-hauteluce-fr-4068977/"
+    }
   ]
 }
