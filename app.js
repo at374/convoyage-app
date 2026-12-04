@@ -188,7 +188,7 @@
   if (typeof document.addEventListener === 'function') { const marque = () => { dernierDefilement = performance.now(); }; document.addEventListener('scroll', marque, { capture: true, passive: true }); document.addEventListener('touchmove', marque, { capture: true, passive: true }); }
   const lireLocal = (k, d) => { try { return JSON.parse(globalThis.CPAccount?.storage?.getItem(k) || 'null') ?? d; } catch (_) { return d; } };
   // V301 : la copie locale (cp_cache) est plafonnée à ~1,2 Mo : des milliers de missions remplissaient les 5 Mo du téléphone et bloquaient tout enregistrement (choix des plateformes compris).
-const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.storage?.setItem(k, JSON.stringify(x)); return true; } catch (_) { return false; } }; try { if (k === 'cp_cache' && v && Array.isArray(v.missions)) { let ms = v.missions; { const now = Date.now(), vivante = x => { const d = Date.parse((x && (x.delivery_end || x.delivery_start || x.pickup_start)) || ''); return !Number.isFinite(d) || d >= now ? 0 : 1; }; ms = ms.map((x, i) => [x, i]).sort((a, b) => vivante(a[0]) - vivante(b[0]) || a[1] - b[1]).map(a => a[0]); } let s = JSON.stringify({ ...v, missions: ms }); while (s.length > 1200000 && ms.length > 50) { ms = ms.slice(0, Math.floor(ms.length / 2)); s = JSON.stringify({ ...v, missions: ms }); } if (ess({ ...v, missions: ms })) return; try { globalThis.CPAccount?.storage?.removeItem(k); } catch (_) {} for (const m of [400, 150, 50]) if (ess({ ...v, missions: ms.slice(0, m) })) return; return; } ess(v); } catch (_) {} };
+const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.storage?.setItem(k, JSON.stringify(x)); return true; } catch (_) { return false; } }; try { if (k === 'cp_cache' && v && Array.isArray(v.missions)) { let ms = v.missions; { const now = Date.now(), vivante = x => { const d = Date.parse((x && (x.delivery_end || x.delivery_start || x.pickup_start)) || ''); const active = !Number.isFinite(d) || d >= now; return x?.kind === 'acceptee' && x.status !== 'annulee' && x.status !== 'terminee' && active ? 0 : active ? 1 : 2; }; ms = ms.map((x, i) => [x, i]).sort((a, b) => vivante(a[0]) - vivante(b[0]) || a[1] - b[1]).map(a => a[0]); } let s = JSON.stringify({ ...v, missions: ms }); while (s.length > 1200000 && ms.length > 50) { ms = ms.slice(0, Math.floor(ms.length / 2)); s = JSON.stringify({ ...v, missions: ms }); } if (ess({ ...v, missions: ms })) return; try { globalThis.CPAccount?.storage?.removeItem(k); } catch (_) {} for (const m of [400, 150, 50]) if (ess({ ...v, missions: ms.slice(0, m) })) return; return; } ess(v); } catch (_) {} };
   window.CP_BUS_ACTIF = lireLocal('cp_bus_actif', false) === true;   // V131 : bus locaux comptés dans les liaisons seulement si tu le demandes (réglage sur cet appareil)
 
   // ---------- Configuration du serveur ----------
@@ -424,17 +424,23 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (silencieux && !ouvertureAgenda && pauseActive()) return;   // V146 : heures de désactivation
     const generation = ++generationChargementMissions;
     try {
-      const [missions, alertes, reglages, factures] = await Promise.all([api.missions(), api.alertes(), api.reglages(), api.factures()]);
+      // Start independent requests together, but never gate mission rendering on secondary data.
+      const secondaires = Promise.allSettled([api.alertes(), api.reglages(), api.factures()]);
+      const missions = await api.missions();
       if (!api.connecte || generation !== generationChargementMissions) return;
-      etat.facturesServeur = factures !== null; if (factures) etat.factures = factures;   // V96
       // Render and persist missions as soon as the core response is available; geography and diagnostics follow.
       etat.missions = normaliserAdresses(window.CPFiltres.francais(deLEdition(missions)));
-      etat.reglages = reglages;
       etat.chargeLe = new Date().toISOString();
       etat.erreur = '';
       ecrireLocal('cp_cache', { missions: etat.missions, alertes: etat.alertes, reglages: etat.reglages, chargeLe: etat.chargeLe, factures: etat.factures });
       rafraichirLectureMissions(true, !silencieux);
       ouvrirMissionDemandee();
+      const [a,r,f] = await secondaires;
+      if (!api.connecte || generation !== generationChargementMissions) return;
+      const alertes = a.status === 'fulfilled' ? a.value : etat.alertes;
+      const reglages = r.status === 'fulfilled' ? r.value : etat.reglages;
+      const factures = f.status === 'fulfilled' ? f.value : null;
+      etat.facturesServeur = factures !== null; if (factures) etat.factures = factures;
       let sources = null;
       try { sources = await api.sourcesEtat(); } catch (_) {}   // V114
       if (!api.connecte || generation !== generationChargementMissions) return;
@@ -5104,7 +5110,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (!missionDemandee && etat.missions.some(m => m.kind === 'acceptee' && m.status !== 'annulee' && m.status !== 'terminee' && Number.isFinite(Date.parse(m.pickup_start || '')) && Date.parse(m.pickup_start) <= Date.now() && Date.parse(m.delivery_end || m.delivery_start || '') >= Date.now())) etat.onglet = 'agenda';
     afficher();
     ouvrirMissionDemandee();
-    setTimeout(() => { appliquerPrefsNotif(prefNotif()); charger(true); }, 100);
+    setTimeout(() => { charger(true, true); }, 100);
+    setTimeout(() => { appliquerPrefsNotif(prefNotif()); }, 500);
     setTimeout(questionPause, 1200);
     syncFiltresAlertes();   // 30/11/2026 : filtres déjà en place avant ce correctif (ex. ceux déjà choisis par Laurent) : à envoyer dès ce premier démarrage, pas seulement au prochain changement.
     setTimeout(autoMajPeagesSiNecessaire, 4000);   // V243 : après l'affichage, sans gêner le démarrage ; indépendant de la connexion aux plateformes
