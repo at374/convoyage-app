@@ -167,7 +167,7 @@
     return bi;
   };
   // Positions des kiosques sur les bretelles, distinctes des voies principales.
-  const BRETELLES_PEAGE = [{"id":"aprr-area-ouvert-chesnes","points":[[45.65556,5.09793],[45.65572,5.09793]],"rampeKm":0.025},{"id":"aprr-area-ouvert-genay","points":[[45.9004394,4.8192932],[45.9002987,4.8194288]],"rampeKm":0.025},{"id":"aprr-area-ouvert-mionnay","points":[[45.8830042,4.8988918],[45.8830818,4.8990785]],"rampeKm":0.025},{"id":"adelac-ouvert-copponex","points":[[46.0500908,6.0805272],[46.0500358,6.0813407]],"rampeKm":0.01},{"id":"adelac-ouvert-cruseilles-a41n","points":[[45.9933364,6.1280537]],"rampeKm":0.008},{"id":"aprr-area-ouvert-chignin-bretelle","points":[[45.5133239,6.0028004],[45.5092056,6.0063453]],"rampeKm":0.008},{"id":"aprr-area-ouvert-saint-exupery","points":[[45.6726614,5.0516071],[45.6727889,5.0512264]],"rampeKm":0.025}];
+  const BRETELLES_PEAGE = [{"id":"aprr-area-ouvert-chesnes","points":[[45.65556,5.09793],[45.65572,5.09793]],"rampeKm":0.025},{"id":"aprr-area-ouvert-genay","points":[[45.9004394,4.8192932],[45.9002987,4.8194288]],"rampeKm":0.025},{"id":"aprr-area-ouvert-mionnay","points":[[45.8830042,4.8988918],[45.8830818,4.8990785]],"rampeKm":0.025},{"id":"adelac-ouvert-copponex","points":[[46.0500908,6.0805272],[46.0500358,6.0813407]],"rampeKm":0.01},{"id":"adelac-ouvert-cruseilles-a41n","points":[[45.9933364,6.1280537]],"rampeKm":0.008},{"id":"aprr-area-ouvert-chignin-bretelle","points":[[45.5133239,6.0028004],[45.5092056,6.0063453]],"rampeKm":0.008},{"id":"aprr-area-ouvert-saint-exupery","points":[[45.6726614,5.0516071],[45.6727889,5.0512264]],"rampeKm":0.025},{"id":"aprr-area-ouvert-scionzier","points":[[46.0682356,6.5536972],[46.068399,6.5537404]],"rampeKm":0.015},{"id":"aprr-area-ouvert-bonneville-ouest","points":[[46.0730513,6.3821413],[46.0734563,6.3829504]],"rampeKm":0.015},{"id":"aprr-area-ouvert-bonneville-est","points":[[46.0701298,6.4246072],[46.0701874,6.4244577]],"rampeKm":0.012},{"id":"aprr-area-ouvert-cluses-centre","points":[[46.0471507,6.596707],[46.046524,6.5963818]],"rampeKm":0.012},{"id":"atmb-cluses-plein","points":[[46.0469502,6.5966093],[46.0466785,6.5964898]],"rampeKm":0.012},{"id":"atmb-cluses-aval","points":[[46.0481876,6.589297],[46.0489314,6.589564]],"rampeKm":0.012}];
   // Une barrière de bretelle exige le passage sur le segment GPS du trajet.
   const toucheBretelle = (a, b, p, rayon) => {
     if (!a || !b || p[0] < Math.min(a[0], b[0]) - 0.001 || p[0] > Math.max(a[0], b[0]) + 0.001 ||
@@ -214,7 +214,7 @@
     hits.forEach(q => { if (P.g[q.g][0] === ENT) q.ent = true; if (P.g[q.g][0] === 'VOREPPE BARRIERE') q.vo = true; });
     // V246 : gares « jumelles » (mêmes coordonnées, ex. Dourdan / La Folie-B) : on essaie la plus proche d'abord, puis ses jumelles.
     const jc = new Map();
-    const jum = g => { if (jc.has(g)) return jc.get(g); const r = [g]; jc.set(g, r); P.g.forEach((o, i) => { if (i !== g && o[1].some(p => P.g[g][1].some(q => dist(p[0], p[1], q[0], q[1]) < 0.06))) r.push(i); }); return r; };
+    const jum = g => { if (jc.has(g)) return jc.get(g); const r = [g]; jc.set(g, r); P.g.forEach((o, i) => { if (i !== g && !OUV[o[0]] && !OUV[P.g[g][0]] && !bretelles.some(b => b.id === 'aprr-area-ouvert-' + o[0].toLowerCase().replace(/[^a-z0-9]+/g, '-')) && o[1].some(p => P.g[g][1].some(q => dist(p[0], p[1], q[0], q[1]) < 0.06))) r.push(i); }); return r; };
     // V245 : un trajet peut traverser plusieurs mailles tarifaires séparées (ex. A41 Annecy→Chambéry puis Chignin→Crolles) : on additionne les tronçons officiels.
     const paire = (x, y) => { const ds = x.ent ? [lon(i0, y.k)] : y.ent ? [lon(x.k, i1)] : [lon(x.k, y.k)]; if (x.vo) ds.push(lon(i0, y.k)); if (y.vo) ds.push(lon(x.k, i1)); for (const a of jum(x.g)) for (const b of jum(y.g)) { if (a === b) continue; const key = Math.min(a, b) * 1000 + Math.max(a, b); const v = P.prix.get(key); if (!v) continue; if (ds.some(d => { const q = v[2] / Math.max(1, d); return q >= 0.7 && q <= 1.9; })) return { v, a, b, conflit: P.conflits?.has(key) }; } return null; };
     const segs = [];
@@ -264,13 +264,27 @@
   };
   // Barrières franchies le long du tracé ; une barrière vue sur des points voisins (deux sens) ne compte qu'une fois.
   const barrieresTraversees = (O, sh, i0, i1) => {
-    const vus = []; let der = null, dernierK = -999;
+    const vus = [], last = new Map();
+    let km = 0;
     for (let k = i0; k <= i1; k++) {
       if (!sh[k]) continue;
+      const prev = k > i0 ? sh[k - 1] : null;
+      if (prev) km += dist(prev[0], prev[1], sh[k][0], sh[k][1]);
       for (const b of O.b) {
-        if (b.points.some(p => b.rampeKm ? toucheBretelle(sh[Math.max(i0, k - 1)], sh[k], p, b.rampeKm) : Math.abs(sh[k][0] - p[0]) < 0.01 && Math.abs(sh[k][1] - p[1]) < 0.015 && dist(sh[k][0], sh[k][1], p[0], p[1]) < 0.3)) { if (b.id !== der || k - dernierK > 50) vus.push({ id: b.id, k }); der = b.id; dernierK = k; break; }
+        if (!b.points.some(p => b.rampeKm ? toucheBretelle(prev || sh[k], sh[k], p, b.rampeKm) : Math.abs(sh[k][0] - p[0]) < 0.01 && Math.abs(sh[k][1] - p[1]) < 0.015 && dist(sh[k][0], sh[k][1], p[0], p[1]) < 0.3)) continue;
+        const old = last.get(b.id);
+        // Merge consecutive detections of the same toll independently of sampling density.
+        // A new passage requires leaving the detection area and returning after physical travel.
+        if (!old || (k > old.k + 1 && km - old.km > (b.rampeKm ? Math.max(0.06, 4 * b.rampeKm) : 0.6))) vus.push({ id: b.id, k });
+        last.set(b.id, { k, km });
+        // Other distinct barriers can be crossed on the same GPS segment.
       }
     }
+    // Cluses Centre and the through motorway are alternative crossings of the same plaza.
+    // If GPS geometry intersects both nearby paths, do not claim an exact tariff.
+    const centre = vus.filter(v => v.id === 'aprr-area-ouvert-cluses-centre');
+    const plein = vus.filter(v => v.id === 'atmb-cluses-plein');
+    if (centre.some(c => plein.some(p => c.k === p.k || (Math.abs(c.k-p.k) === 1 && sh[c.k] && sh[p.k] && dist(sh[c.k][0],sh[c.k][1],sh[p.k][0],sh[p.k][1]) < 0.1)))) vus.ambiguous = true;
     return vus;
   };
   const garesTraversees = (P, sh, i0, i1) => { const exclus = new Set((P.bretelles || []).map(b => b.id.replace('aprr-area-ouvert-', '').replace(/-/g, ' ').toUpperCase())); let n = 0, der = -2; for (let k = i0; k <= i1; k++) { if (!sh[k]) continue; const g = gareProche(P, sh[k][0], sh[k][1], 0.4); if (g >= 0 && g !== der && !exclus.has(P.g[g][0])) { n++; der = g; } } return n; };
@@ -442,6 +456,7 @@
         const O = await chargerOverlay();
         const i0 = tms[0].begin_shape_index, i1 = tms[tms.length - 1].end_shape_index;
         const bar = O ? barrieresTraversees(O, sh, i0, i1) : [];
+        if (bar.ambiguous) { put('💶 <b>Prix exact non disponible</b> : passage de Cluses ambigu, tracé GPS à vérifier.', false); return; }
         if (x && x.ouv && x.ouv.length && !x.ouv.every(n => bar.some(v => v.id === 'aprr-area-ouvert-' + n))) { const ap = viaGoogle ? '' : approx(sh, tms, km, PARTV); put(ap || KO, false); return; }   // V265 : barrière à tarif fixe vue par les gares mais pas par le moteur de barrières : on ne devine pas
         if (bar.length) {
           const auj = new Date().toISOString().slice(0, 10), pas = bar.map((v, n) => ({ type: 'barriere', station: v.id, group: v.id, passage: n }));
@@ -469,7 +484,7 @@
   };
   // V263 : trajet mixte (une partie sans péage, une partie avec péage) : on coupe le trajet à une gare, on demande à Google les deux moitiés (rapide / sans péage) et on garde la combinaison la moins chère (prix exact officiel) avec peu de temps en plus.
   const dens = A => { const sh = [[A[0][1], A[0][0]]]; for (let q = 1; q < A.length; q++) { const p0 = sh[sh.length - 1], p1 = [A[q][1], A[q][0]], n = Math.ceil(dist(p0[0], p0[1], p1[0], p1[1]) / 0.15); for (let u = 1; u < n; u++) sh.push([p0[0] + (p1[0] - p0[0]) * u / n, p0[1] + (p1[1] - p0[1]) * u / n]); sh.push(p1); } return sh; };
-  const prixTroncon = async poly => { try { if (!poly) return null; const sh = dens(decode(poly)); const R = await calculPeage(sh, [{ begin_shape_index: 0, end_shape_index: sh.length - 1 }], 100, true); const O = await chargerOverlay(); if (O) { const bar = barrieresTraversees(O, sh, 0, sh.length - 1); if (bar.length) { const auj = new Date().toISOString().slice(0, 10), pas = bar.map((q, k) => ({ type: 'barriere', station: q.id, group: q.id, passage: k })); const t1 = O.m.trajet(pas, 1, auj), t2 = O.m.trajet(pas, 2, auj); const legOk = !!(R.x && R.x.reste < 3); if (t1.complet && t2.complet && (legOk || R.n === 0)) { const r2 = z => Math.round(z * 100) / 100; return { x: { c1: r2((legOk ? R.x.c1 : 0) + t1.total), c2: r2((legOk ? R.x.c2 : 0) + t2.total) }, h: R.h || [] }; } return { x: null, h: R.h || [] }; } } if (R.x && R.x.reste < 3) return { x: R.x, h: R.h || [] }; return { x: null, h: R.h || [] }; } catch (_) { return null; } };   // Un trajet mixte exige un prix officiel complet.
+  const prixTroncon = async poly => { try { if (!poly) return null; const sh = dens(decode(poly)); const R = await calculPeage(sh, [{ begin_shape_index: 0, end_shape_index: sh.length - 1 }], 100, true); const O = await chargerOverlay(); const bar = O ? barrieresTraversees(O, sh, 0, sh.length - 1) : []; if (bar.ambiguous) return { x: null, h: R.h || [] }; if (R.x && R.x.ouv && !R.x.ouv.every(n => bar.some(v => v.id === 'aprr-area-ouvert-' + n))) return { x: null, h: R.h || [] }; if (O) { if (bar.length) { const auj = new Date().toISOString().slice(0, 10), pas = bar.map((q, k) => ({ type: 'barriere', station: q.id, group: q.id, passage: k })); const t1 = O.m.trajet(pas, 1, auj), t2 = O.m.trajet(pas, 2, auj); const legOk = !!(R.x && R.x.reste < 3); if (t1.complet && t2.complet && (legOk || R.n === 0)) { const r2 = z => Math.round(z * 100) / 100; return { x: { c1: r2((legOk ? R.x.c1 : 0) + t1.total), c2: r2((legOk ? R.x.c2 : 0) + t2.total) }, h: R.h || [] }; } return { x: null, h: R.h || [] }; } } if (R.x && R.x.reste < 3) return { x: R.x, h: R.h || [] }; return { x: null, h: R.h || [] }; } catch (_) { return null; } };   // Un trajet mixte exige un prix officiel complet.
   const nomLieu = async (la, lo) => { try { const j = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=fr&lat=' + la + '&lon=' + lo).then(x => x.json()); const a = j.address || {}; return a.city || a.town || a.village || a.municipality || a.county || null; } catch (_) { return null; } };
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const chercherMixte = async (r, target) => {
