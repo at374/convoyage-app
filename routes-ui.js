@@ -148,6 +148,7 @@
     try {
       const o = await fetch('peages-overlay.json').then(r => r.json());
 
+      PEAGES.bretelles = BRETELLES_PEAGE;
       for (const n of (o.gares || [])) { { const e = PEAGES.g.find(g => g[0] === n.nom); if (!e) PEAGES.g.push([n.nom, n.points]); else if (n.ajout) e[1] = e[1].concat(n.ajout); } }   // V295 : champ « ajout » de l'overlay = points supplémentaires d'une gare déjà en base (ex. Aubagne Est)
       const ix = nom => PEAGES.g.findIndex(g => g[0] === nom);
       for (const q of (o.paires || [])) { const x = ix(q[0]), y = ix(q[1]); const k = Math.min(x, y) * 1000 + Math.max(x, y); if (x >= 0 && y >= 0 && !prix.has(k)) prix.set(k, [q[2], q[3], q[4]]); }
@@ -192,7 +193,7 @@
     // refuser (ou dans certains cas silencieusement omettre) le prix du reste du trajet -- cf. le garde-fou ligne
     // ~284 qui verifie que chaque nom ici a bien une barriere correspondante.
     const OUV = { 'CROTTET': [0.8, 1.2], 'FONTAINE-LARIVIERE': [3.1, 4.9], 'GENAY': [1.7, 2.5], 'LUSSE': [6.8, 10.7], 'MIONNAY': [1, 1.5], 'MYENNES': [4.2, 6], 'QUINCIEUX': [3.6, 5.6], 'VICHY': [1.2, 1.9], 'CHIGNIN BRETELLE': [1.0, 1.6], 'TOURNEAU Système Ouvert': [3.8, 5.8], 'BOISSE Système Ouvert': [2.4, 3.9], 'CHESNES': [2.3, 3.6], 'LE CROZET': [4.5, 7.1], 'SAINT EXUPERY': [2.3, 3.6], 'SCIONZIER': [2.3, 4.3], 'BONNEVILLE OUEST': [1.3, 2.3], 'BONNEVILLE EST': [1.7, 3.1], 'CLUSES CENTRE': [2.5, 4.3] }; // V282 : barrières ATMB A40 (grille officielle 2026)
-    const bretelles = BRETELLES_PEAGE;
+    const bretelles = P.bretelles || [];
     const ouv = [];
     for (let q = hits.length - 1; q >= 0; q--) { if (OUV[P.g[hits[q].g][0]]) { const b = bretelles.find(v => v.id === 'aprr-area-ouvert-' + P.g[hits[q].g][0].toLowerCase()); if (!b && !ouv.some(o => o.g === hits[q].g)) ouv.unshift(hits[q]); hits.splice(q, 1); } }
     if (!hits.length && !ouv.length) return null;
@@ -266,7 +267,7 @@
     }
     return vus;
   };
-  const garesTraversees = (P, sh, i0, i1) => { const exclus = new Set(BRETELLES_PEAGE.map(b => b.id.replace('aprr-area-ouvert-', '').toUpperCase())); let n = 0, der = -2; for (let k = i0; k <= i1; k++) { if (!sh[k]) continue; const g = gareProche(P, sh[k][0], sh[k][1], 0.4); if (g >= 0 && g !== der && !exclus.has(P.g[g][0])) { n++; der = g; } } return n; };
+  const garesTraversees = (P, sh, i0, i1) => { const exclus = new Set((P.bretelles || []).map(b => b.id.replace('aprr-area-ouvert-', '').toUpperCase())); let n = 0, der = -2; for (let k = i0; k <= i1; k++) { if (!sh[k]) continue; const g = gareProche(P, sh[k][0], sh[k][1], 0.4); if (g >= 0 && g !== der && !exclus.has(P.g[g][0])) { n++; der = g; } } return n; };
   // V239 (demande de Laurent à l'époque) : estimation « ≈ » sur les gares officielles les plus proches quand le
   // prix exact manquait. V244 : retiré à la demande de Laurent — avec la grille nationale désormais vérifiée à
   // 100 % (18 826 + 16 918 relations, 0 gap), il ne doit plus jamais s'afficher de prix approché : exact ou rien.
@@ -361,7 +362,7 @@
   let WK = null, WKID = 0; const WKATT = new Map();
   const CODE_WORKER = () => 'const BRETELLES_PEAGE=' + JSON.stringify(BRETELLES_PEAGE) + ';const UNK=' + JSON.stringify(UNK) + ';const dist=' + dist + ';const joli=' + joli + ';const gareProche=' + gareProche + ';const prixExact=' + prixExact + ';const garesTraversees=' + garesTraversees + ';' +
     'let P=null;const charger=async base=>{const j=await (await fetch(base+"peages-aprr.json")).json();const prix=new Map();for(const s of j.p.split(";")){const [a,b,c1,c2,d]=s.split(",");const x=parseInt(a,36),y=parseInt(b,36);prix.set(Math.min(x,y)*1000+Math.max(x,y),[c1/10,c2/10,Number(d)]);}' +
-    'const CORR={"ST MARTIN BELLEVUE A41 N":[[46.1293,6.0978],[46.1318,6.1]]};j.g.forEach(g=>{if(CORR[g[0]])g[1]=CORR[g[0]];});const Q={g:j.g,prix,v:j.v};' +
+    'const CORR={"ST MARTIN BELLEVUE A41 N":[[46.1293,6.0978],[46.1318,6.1]]};j.g.forEach(g=>{if(CORR[g[0]])g[1]=CORR[g[0]];});const Q={g:j.g,prix,v:j.v,bretelles:BRETELLES_PEAGE};' +
     'try{const o=await (await fetch(base+"peages-overlay.json")).json();for(const n of (o.gares||[])){{const e=Q.g.find(g=>g[0]===n.nom);if(!e)Q.g.push([n.nom,n.points]);else if(n.ajout)e[1]=e[1].concat(n.ajout);}}const ix=nom=>Q.g.findIndex(g=>g[0]===nom);for(const q of (o.paires||[])){const x=ix(q[0]),y=ix(q[1]);const k=Math.min(x,y)*1000+Math.max(x,y);if(x>=0&&y>=0&&!prix.has(k))prix.set(k,[q[2],q[3],q[4]]);}}catch(_){}return Q;};' +
     'onmessage=async e=>{const m=e.data;try{if(!P)P=await charger(m.base);const x=prixExact(P,m.sh,m.tms,0);const n=garesTraversees(P,m.sh,m.i0,m.i1);const h=[];if(m.hits){let der=-2;for(let k=m.i0;k<=m.i1;k++){const g=gareProche(P,m.sh[k][0],m.sh[k][1],0.4);if(g>=0&&g!==der){h.push([m.sh[k][0],m.sh[k][1],P.g[g][0]]);der=g;}}}postMessage({id:m.id,x,n,v:P.v,h,part:P.partiel});}catch(err){postMessage({id:m.id,err:String(err)});}};';
   const calculPeage = async (sh, tms, km, hits) => {
