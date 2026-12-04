@@ -387,6 +387,37 @@ async function run(){
   });
   assert.equal(collapsePosition.open,false,'SNCF card closes');
   assert.ok(Math.abs(collapsePosition.after-collapsePosition.before)<=2,'Collapsing keeps the summary in place: '+JSON.stringify(collapsePosition));
+  // Exercise the actual extra-search buttons with deterministic new journey cards.
+  await page.evaluate(()=>{
+   const host=document.createElement('div');host.id='browser-extra-check';document.body.appendChild(host);
+   const time=h=>'2026-11-02T'+h+':00+01:00';
+   const ride=(i,h,a)=>({departure:time(h),arrival:time(a),durationMinutes:15,slackMinutes:30,marginMinutes:5,
+    legs:[{kind:'bus',mode:'Bus',line:'Extra '+i,from:'A',to:'B',departure:time(h),arrival:time(a)}],reasons:[],missing:[],sources:['Test'],price:{status:'unknown'}});
+   const rides=[ride(1,'09:00','09:15'),ride(2,'10:00','10:15'),ride(3,'11:00','11:15')];
+   const calls=[];window.__extraBrowserCalls=calls;
+   window.CPTransportHub.render(host,{task:{label:'Retour',walkMaxMeters:3000},done:true,total:1,picks:[],others:[rides[0]],errors:{},extraSession:{},
+    searchExtra:async(direction,boundary,keys)=>{calls.push({direction,boundary,keys});return calls.length<=2?[rides[calls.length]]:[];}});
+  });
+  const extraPanel=page.locator('#browser-extra-check');
+  const extraCards=extraPanel.locator('details.cp-hub-card');
+  const later=extraPanel.getByRole('button',{name:'Rechercher un autre trajet après',exact:true});
+  assert.equal(await extraCards.count(),1);
+  const originalKeys=await extraCards.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-journey-key')));
+  for(let i=0;i<2;i++){
+   await later.click();
+   await page.waitForFunction(count=>document.querySelectorAll('#browser-extra-check details.cp-hub-card').length===count,i+2);
+   const keys=await extraCards.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-journey-key')));
+   assert.ok(originalKeys.every(key=>keys.includes(key)));
+   assert.equal(new Set(keys).size,keys.length);
+  }
+  await later.click();
+  await page.waitForFunction(()=>document.querySelector('#browser-extra-check')?.textContent.includes('Aucun nouveau trajet trouvé'));
+  assert.equal(await extraCards.count(),3);
+  assert.equal(await later.isEnabled(),true);
+  const extraCalls=await page.evaluate(()=>window.__extraBrowserCalls);
+  assert.deepEqual(extraCalls.map(c=>c.direction),['after','after','after']);
+  assert.deepEqual(extraCalls.map(c=>c.boundary),['09:00','10:00','11:00'].map(h=>Date.parse('2026-11-02T'+h+':00+01:00')));
+  await extraPanel.evaluate(node=>node.remove());
   // Exercise the current mission renderer with an unbooked GTFS-Flex window.
   await page.locator('#cpTransportMissionDetails').evaluate(panel=>{
    const host=panel.ownerDocument.createElement('div');
