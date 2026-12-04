@@ -2,13 +2,19 @@
 
 Généré le 2026-12-04 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1387 / 1403 contrôles réussis ; 3 calendriers expirés ; 13 échecs.**
+**1393 / 1409 contrôles réussis ; 3 calendriers expirés ; 13 échecs.**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
-| zou_proximite_forcalquier (samedi) | zou-proximite-forcalquier.zip | 227 | OK | 2026-12-05 07:25:00 retrouvée (5 départs proposés) |
-| zou_proximite_forcalquier (dimanche) | zou-proximite-forcalquier.zip | 227 | OK | 2026-12-06 19:20:00 retrouvée (1 départs proposés) |
-| zou_proximite_forcalquier (semaine) | zou-proximite-forcalquier.zip | 227 | OK | 2026-12-07 07:30:00 retrouvée (10 départs proposés) |
+| zou_proximite_paillon (samedi) | zou-proximite-paillon.zip | 87 | OK | 2026-12-05 06:00:00 retrouvée (45 départs proposés) |
+| zou_proximite_paillon (dimanche) | zou-proximite-paillon.zip | 87 | OK | 2026-12-06 08:30:00 retrouvée (6 départs proposés) |
+| zou_proximite_paillon (semaine) | zou-proximite-paillon.zip | 87 | OK | 2026-12-07 06:00:00 retrouvée (54 départs proposés) |
+| zou_proximite_nice_vallees (samedi) | zou-proximite-nice-vallees.zip | 22 | OK | 2026-12-05 14:30:00 retrouvée (3 départs proposés) |
+| zou_proximite_nice_vallees (dimanche) | zou-proximite-nice-vallees.zip | 22 | OK | 2026-12-06 08:20:00 retrouvée (2 départs proposés) |
+| zou_proximite_nice_vallees (semaine) | zou-proximite-nice-vallees.zip | 22 | OK | 2026-12-07 14:30:00 retrouvée (5 départs proposés) |
+| zou_proximite_forcalquier (samedi) | zou-proximite-forcalquier.zip | 426 | OK | 2026-12-05 07:45:00 retrouvée (2 départs proposés) |
+| zou_proximite_forcalquier (dimanche) | zou-proximite-forcalquier.zip | 426 | OK | 2026-12-06 07:45:00 retrouvée (2 départs proposés) |
+| zou_proximite_forcalquier (semaine) | zou-proximite-forcalquier.zip | 426 | OK | 2026-12-07 07:45:00 retrouvée (2 départs proposés) |
 | transcove_carpentras (samedi) | transcove-carpentras.zip | 694 | OK | 2026-12-05 06:17:00 retrouvée (24 départs proposés) |
 | transcove_carpentras (semaine) | transcove-carpentras.zip | 694 | OK | 2026-12-07 07:01:00 retrouvée (51 départs proposés) |
 | cmonbus_cavaillon (samedi) | cmonbus-cavaillon.zip | 551 | OK | 2026-12-05 08:00:00 retrouvée (24 départs proposés) |
