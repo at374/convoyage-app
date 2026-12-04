@@ -71,5 +71,11 @@ const sourceApp = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 test('app.js synchronise les filtres Missions (lieu/rayon/position/plus) vers Réglages à chaque memoriser()', () => {
   assert.match(sourceApp, /function syncFiltresAlertes\(\)/);
   assert.match(sourceApp, /filtre_zones: etat\.zones, filtre_rayon_km: etat\.rayon, filtre_pos_max_km: etat\.posMax/);
-  assert.match(sourceApp, /memoriser\(\) \{ ecrireLocal\('cp_preferences', .*\); syncFiltresAlertes\(\); \}/);
+  assert.match(sourceApp, /function memoriser\(\) \{[^\n]*ecrireLocal\('cp_preferences',[^\n]*syncFiltresAlertes\(\);/);
+});
+
+test('le serveur compare la durée estimée au plafond comme la liste Missions', () => {
+  const mission = { distance_km: 350 };
+  assert.equal(correspondAuxFiltres(mission, { filtre_plus: { dureeMax: 4 } }), false);
+  assert.equal(correspondAuxFiltres(mission, { filtre_plus: { dureeMax: 6 } }), true);
 });

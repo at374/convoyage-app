@@ -30,6 +30,7 @@ const path = require('node:path');
 
 const CPGeo = require('./driiveme-vendor/geo.js');
 const CPFiltres = require('./driiveme-vendor/filtres.js');
+const CPCalc = require('./driiveme-vendor/calc.js');
 
 // Chargé une seule fois par processus (le fichier fait ~1,5 Mo, inutile de le relire à chaque appel).
 let communesChargees = null;
@@ -83,7 +84,7 @@ function correspondAuxFiltres(mission, reg) {
   }
   const plus = reg.filtre_plus && typeof reg.filtre_plus === 'object' ? reg.filtre_plus : {};
   if (Object.keys(plus).some((k) => plus[k] != null && plus[k] !== '')) {
-    if (CPFiltres.appliquer([mission], plus).length === 0) return false;
+    if (CPFiltres.appliquer([mission], plus, m => CPCalc.dureeEstimee(m).heures).length === 0) return false;
   }
   return true;
 }

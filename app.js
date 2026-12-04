@@ -436,9 +436,9 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       if (!api.connecte || generation !== generationChargementMissions) return;
       actualiserSuiviApresSynchro();
       ecrireLocal('cp_cache', { missions: etat.missions, alertes: etat.alertes, reglages: etat.reglages, chargeLe: etat.chargeLe, factures: etat.factures });
-      if (etat.chargeLeDejaVu && nouvelles.length && !pauseActive()) notifier(nouvelles);
+      if (etat.chargeLeDejaVu && nouvelles.length && !pauseActive()) notifier(alertesVisibles(nouvelles));
       // V233 : à chaque ouverture / retour au premier plan, on réexamine les alertes non lues de moins de 6 h (une alerte arrivée écran éteint n'était montrée qu'en petite notification)
-      if (!pauseActive()) alerteRetour(alertesNouv.filter(a => { if (a.lue) return false; const d = Date.parse(a.created_at || a.cree_le || a.date || ''); return !Number.isFinite(d) || Date.now() - d < 6 * 3600000; }));
+      if (!pauseActive()) alerteRetour(alertesVisibles(alertesNouv).filter(a => { if (a.lue) return false; const d = Date.parse(a.created_at || a.cree_le || a.date || ''); return !Number.isFinite(d) || Date.now() - d < 6 * 3600000; }));
       etat.chargeLeDejaVu = true;
       if (!silencieux) toast('Missions à jour');
     } catch (e) {
@@ -514,6 +514,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     try { if (prefNotif().on && 'Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(reg => { if (reg) reg.showNotification('🏠 Retour vers ton domicile', { body: liste.map(e => trajet(e.c)).join(' | '), icon: 'icones/icone-192.png', tag: 'retour-domicile', requireInteraction: true, vibrate: [500, 200, 500, 200, 900] }); }); } catch (_) {}
   }
   async function notifier(liste) {
+    if (!liste.length) return;
     toast(messageAlerte(liste[0]));
     try {
       if (!prefNotif().on || !('Notification' in window) || Notification.permission !== 'granted') return;
@@ -638,7 +639,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       if (entier) {
         // Refresh counters without replacing the entire mission screen or its filters.
         majPastille();
-        const nonLues = seulesNouvelles(etat.alertes).filter(a => !a.lue).length;
+        const nonLues = alertesVisibles().filter(a => !a.lue).length;
         const badge = $('badge');
         if (badge) { badge.hidden = !nonLues; badge.textContent = nonLues > 99 ? '99+' : nonLues; }
         const titre = $('sousTitre');
@@ -659,7 +660,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     // Native browser anchoring must not compete with our stable mission identity anchor.
     document.documentElement.style.overflowAnchor = etat.onglet === 'missions' ? 'none' : '';
     $('onglets').hidden = false; $('actualiser').hidden = false; majPastille();
-    const nonLues = seulesNouvelles(etat.alertes).filter(a => !a.lue).length; const b = $('badge'); b.hidden = !nonLues; b.textContent = nonLues > 99 ? '99+' : nonLues;
+    const nonLues = alertesVisibles().filter(a => !a.lue).length; const b = $('badge'); b.hidden = !nonLues; b.textContent = nonLues > 99 ? '99+' : nonLues;
     for (const x of document.querySelectorAll('#onglets button')) x.classList.toggle('actif', x.dataset.onglet === etat.onglet);
     const titres = { missions: 'Missions disponibles', agenda: 'Agenda — missions acceptées', planning: 'Multi Jours', factures: 'Factures validées et bénéfice', alertes: 'Alertes', reglages: 'Réglages' };
     $('sousTitre').textContent = titres[etat.onglet] + (etat.chargeLe ? ' · mis à jour ' + heure(etat.chargeLe) : '');
@@ -1460,24 +1461,43 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     return { n: P.length, h: P.join('') };
   }
   const retirerPuce = cle => { if (cle === 'plateforme') etat.filtre = 'toutes'; else if (cle === 'rayon') etat.rayon = 0; else if (cle === 'posMax') etat.posMax = 0; else if (cle === 'recherche') etat.recherche = ''; else if (cle.startsWith('zone:')) etat.zones.splice(Number(cle.slice(5)), 1); else if (cle.startsWith('plus:')) { etat.plus = Object.assign({}, etat.plus); delete etat.plus[cle.slice(5)]; } memoriser(); afficher(); };
-  function listeMissions() {
-    planifierGps();
-    const zoneListe = $('liste'); if (!zoneListe) return;
-    const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    const q = norm(etat.recherche);
-    let l = etat.missions.filter(estDisponible);
-    const total = l.length;
-    if (etat.filtre === 'devis' || etat.filtre === 'acceptees') l = listeDevis(etat.filtre); else if (etat.filtre !== 'toutes') l = l.filter(m => m.platform === etat.filtre);
+  function normaliserRechercheMission(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function kmDeMoi(m) { const p = pointRecherche(), c = p ? G.coordonnees(m, 'origin') : null; return c && c.precision !== 'departement' ? G.volOiseauKm(p, c) : null; }
+  function appliquerFiltresMissions(l, q) {
     l = G.filtrer(l, etat.zones, etat.rayon);
     l = FI.appliquer(l, etat.plus, m => CALC.dureeEstimee(m).heures);   // V96 : client, véhicule, distance, durée
     // V137/V138 : distance maximale DEPUIS MA POSITION, comptée À VOL D'OISEAU ; départ de position inconnue → gardé.
     // V250 : un point de repli « departement » (chef-lieu, faute de ville géocodée) est trop grossier pour filtrer
     // ou trier par distance — une ville peut être très proche OU très loin de son chef-lieu. On le traite comme
     // une distance inconnue (gardé par le filtre, en fin de tri), cohérent avec l'affichage (kmVolOiseau ci-dessous).
-    const kmDeMoi = m => { const p = pointRecherche(), c = p ? G.coordonnees(m, 'origin') : null; return c && c.precision !== 'departement' ? G.volOiseauKm(p, c) : null; };
     if (etat.posMax > 0 && pointRecherche()) l = l.filter(m => { const d = kmDeMoi(m); return d == null || d <= etat.posMax; });
     // Texte libre (sans choisir de suggestion) : recherche simple, comme avant.
-    if (q) l = l.filter(m => q.split(/[\s,]+/).filter(Boolean).some(t => [m.from_city, m.to_city, G.departementMission(m, 'origin'), G.departementMission(m, 'destination'), m.origin_address, m.destination_address].some(v => norm(v).includes(t))));
+    if (q) l = l.filter(m => q.split(/[\s,]+/).filter(Boolean).some(t => [m.from_city, m.to_city, G.departementMission(m, 'origin'), G.departementMission(m, 'destination'), m.origin_address, m.destination_address].some(v => normaliserRechercheMission(v).includes(t))));
+    return l;
+  }
+  function alertesVisibles(alertes = etat.alertes) {
+    const l = seulesNouvelles(alertes);
+    const q = normaliserRechercheMission(etat.recherche);
+    const filtre = etat.filtre;
+    if (filtre === 'devis' || filtre === 'acceptees') return [];
+    const filtreActif = (filtre && filtre !== 'toutes') || q || etat.zones.length ||
+      (etat.posMax > 0 && pointRecherche()) || FI.actifs(etat.plus || {});
+    if (!filtreActif) return l;
+    const cle = m => JSON.stringify([m.platform, String(m.external_id)]);
+    const cibles = new Set(l.filter(a => a.external_id != null).map(cle));
+    const missions = etat.missions.filter(m => estDisponible(m) && cibles.has(cle(m)) &&
+      (filtre === 'toutes' || !filtre || m.platform === filtre));
+    const correspondantes = new Set(appliquerFiltresMissions(missions, q).map(cle));
+    return l.filter(a => a.external_id != null && correspondantes.has(cle(a)));
+  }
+  function listeMissions() {
+    planifierGps();
+    const zoneListe = $('liste'); if (!zoneListe) return;
+    const q = normaliserRechercheMission(etat.recherche);
+    let l = etat.missions.filter(estDisponible);
+    const total = l.length;
+    if (etat.filtre === 'devis' || etat.filtre === 'acceptees') l = listeDevis(etat.filtre); else if (etat.filtre !== 'toutes') l = l.filter(m => m.platform === etat.filtre);
+    l = appliquerFiltresMissions(l, q);
     const cache = new Map(), ph = m => { if (!cache.has(m)) cache.set(m, renta(m)); return cache.get(m); };
     if (etat.tri === 'prix') l.sort((a, b) => (b.fee || 0) - (a.fee || 0));
     else if (etat.tri === 'heure') l.sort((a, b) => (ph(b).parHeure || 0) - (ph(a).parHeure || 0));
@@ -1643,7 +1663,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     return parsed.match[1] + format(parsed.match[2],'origin') + parsed.match[3] + format(parsed.match[4],'destination') + parsed.match[5];
   }
   function vueAlertes() {
-    const l = seulesNouvelles(etat.alertes);
+    const l = alertesVisibles();
     $('ecran').innerHTML = (l.some(a => !a.lue) ? '<button id="toutLu" class="second" style="width:100%">Tout marquer comme lu</button>' : '') +
       (l.length ? l.map(a => `<div class="carte alerte${clsPlat(a.platform)}${a.lue ? '' : ' nonlue'}${missionDeAlerte(a) ? ' cliquable' : ''}" data-alerte="${esc(a.id)}"><span>${({ hausse_prix: '📈', mission_acceptee: '✅', mission_modifiee: '✏️', mission_annulee: '❌' })[a.type] || '🆕'}</span><div><div class="msg">${a.lue ? '' : '<span class="etiq nv pNouveau">NOUVEAU</span> '}${esc(messageAlerte(a))}</div><div class="doux">${esc(fmtDate(a.created_at))}${a.lue ? ' · ✓ déjà lue' : ''}</div></div></div>`).join('')
         : '<div class="vide">Aucune alerte. Tu seras prévenu des nouvelles missions.</div>');
@@ -1651,7 +1671,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const lireAlerte = (el, a) => {
       if (!a || a.lue) return; a.lue = true; el.classList.remove('nonlue'); const e = el.querySelector('.pNouveau'); if (e) e.remove();
       const d = el.querySelector('.doux'); if (d && !/déjà lue/.test(d.textContent)) d.textContent += ' · ✓ déjà lue';
-      const nb = seulesNouvelles(etat.alertes).filter(x => !x.lue).length, bd = $('badge'); if (bd) { bd.hidden = !nb; bd.textContent = nb > 99 ? '99+' : nb; }
+      const nb = alertesVisibles().filter(x => !x.lue).length, bd = $('badge'); if (bd) { bd.hidden = !nb; bd.textContent = nb > 99 ? '99+' : nb; }
       if (!nb) { const t = $('toutLu'); if (t) t.remove(); }
       try { const r = api.marquerLue && api.marquerLue(a.id); if (r && r.catch) r.catch(() => { a.lue = false; }); } catch (_) {}
     };
