@@ -531,7 +531,53 @@
           }
         ],
         "transferMinutes": 5
+      },
+      {
+        "legs": [
+          {
+            "line": 3,
+            "from": "Les Saisies - Le Col",
+            "departure": "15:20",
+            "to": "Hauteluce - Le Chozal",
+            "arrival": "15:45"
+          },
+          {
+            "line": 5,
+            "from": "Hauteluce - Le Chozal",
+            "departure": "15:50",
+            "to": "Hauteluce Domaine skiable Val Joly",
+            "arrival": "16:05"
+          }
+        ],
+        "transferMinutes": 5
+      },
+      {
+        "legs": [
+          {
+            "line": 5,
+            "from": "Hauteluce Domaine skiable Val Joly",
+            "departure": "15:35",
+            "to": "Hauteluce - La Combe",
+            "arrival": "15:45"
+          },
+          {
+            "line": 3,
+            "from": "Hauteluce - La Combe",
+            "departure": "15:50",
+            "to": "Les Saisies - Le Signal",
+            "arrival": "16:20"
+          }
+        ],
+        "transferMinutes": 5
       }
-    ]
+    ],
+    "line3Reinforcement": {
+      "start": "2026-12-20",
+      "end": "2027-03-19",
+      "excludedWeekdays": [
+        "saturday"
+      ],
+      "note": "S’applique uniquement aux courses marquées (3). Aucun exemple retenu ne dépend de ce renfort."
+    }
   }
 }
