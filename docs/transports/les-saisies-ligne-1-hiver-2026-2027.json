@@ -1428,5 +1428,27 @@
         }
       ]
     }
-  ]
+  ],
+  "planDuPreTransferValidation": {
+    "checks": 18,
+    "scope": "Test GTFS par identifiants d’arrêt, sans calcul de marche, avec calendrier quotidien provisoire.",
+    "cases": [
+      {
+        "line2Departure": "18:10",
+        "planDuPreArrival": "18:21",
+        "line1Departure": "18:40",
+        "signalArrival": "18:58",
+        "waitMinutes": 19
+      },
+      {
+        "line2Departure": "19:10",
+        "planDuPreArrival": "19:21",
+        "line1Departure": "20:10",
+        "signalArrival": "20:25",
+        "waitMinutes": 49,
+        "lastEveningService": "2027-03-19"
+      }
+    ],
+    "result": "La ligne 1 de 19 h 20 part une minute avant l’arrivée de la dernière ligne 2. Du 20 au 26 mars, la grille ne propose plus de correspondance vers Le Signal pour cette arrivée."
+  }
 }
