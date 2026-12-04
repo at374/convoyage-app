@@ -590,5 +590,17 @@
       "scope": "Calcul par identifiants d’arrêt, sans GPS ni marche. Calendrier quotidien de test limité au chevauchement des dates publiées pour la ligne 5.",
       "result": "Les quatre correspondances sont retrouvées avec 5 minutes de battement, exclues avec un minimum de 6 minutes et absentes après la période testée."
     }
+  },
+  "historicalGtfsArchive": {
+    "source": "https://www.transit.land/data/feeds/f-zenbus~les~saisies/versions/9407d937cce12492129921505087ff5af045ffb2",
+    "sha1": "9407d937cce12492129921505087ff5af045ffb2",
+    "fetched": "2025-12-19",
+    "servicePeriod": {
+      "start": "2025-12-18",
+      "end": "2026-04-11"
+    },
+    "routeCount": 5,
+    "stopCount": 123,
+    "access": "La page publique expose les métadonnées. Transitland demande un compte pour accéder au contenu de la version. Les quais et leurs sens restent à vérifier dans stops.txt, trips.txt et stop_times.txt."
   }
 }
