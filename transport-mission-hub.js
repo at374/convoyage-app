@@ -3255,6 +3255,7 @@ function mapSvg(doc,j){
   layers.insertBefore(detail,firstTrace||null);
   const max=2**(19-z);let zoom=1,dx=0,dy=0,timer;
   const pointers=new Map();
+  svg.__cpDisposeMap=()=>{clearTimeout(timer);pointers.clear();svg.__cpTiles?.disconnect();};
   const point=e=>{const b=svg.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height];};
   const paint=()=>{
    dx=Math.max(W*(1-zoom),Math.min(0,dx));dy=Math.max(H*(1-zoom),Math.min(0,dy));
@@ -3781,11 +3782,16 @@ function card(doc,j,labels,expanded=false,task=null){
  c.appendChild(s);
  // Le détail et les polylignes SVG sont construits uniquement à la première ouverture.
  // Les cartes fermées restent légères, même si les moteurs renvoient beaucoup de trajets.
- let bodyBuilt=false;
+ let bodyBuilt=false,bodyNode=null;
+ const releaseBody=()=>{
+  if(!bodyNode)return;
+  for(const map of bodyNode.querySelectorAll('svg.cp-hub-map')){map.__cpTiles?.disconnect();map.__cpDisposeMap?.();}
+  bodyNode.remove();bodyNode=null;bodyBuilt=false;
+ };
  const buildBody=()=>{
   if(bodyBuilt)return;
   bodyBuilt=true;
-  const body=el(doc,'div','cp-hub-body');
+  const body=el(doc,'div','cp-hub-body');bodyNode=body;
   // Aide à la recherche de billet, juste sous le lien SNCF Connect (qui n'accepte pas de lien pré-rempli) :
   // noms exacts des gares à coller. Gare de départ = début du premier trajet SNCF, arrivée = fin du dernier.
   // Même aide pour tout réseau dont le billet s'achète sur un site (SNCF Connect, Cars Région, FlixBus, BlaBlaCar Bus…) : noms des arrêts à coller dans le site qui s'ouvre.
@@ -3981,7 +3987,7 @@ function card(doc,j,labels,expanded=false,task=null){
  body.appendChild(el(doc,'small','cp-hub-src','Sources : '+j.sources.join(', ')+(j.dataDate?' · données '+j.dataDate:'')));
   c.appendChild(body);
  };
- if(c.addEventListener)c.addEventListener('toggle',()=>{if(c.open)buildBody();});
+ if(c.addEventListener)c.addEventListener('toggle',()=>{if(c.open)buildBody();else if(lowMemoryDevice(doc.defaultView||root))releaseBody();});
  // Environnements DOM sans événement toggle : construction au clic sur le résumé.
  if(s.addEventListener)s.addEventListener('click',event=>{
   if(!c.open){if(!bodyBuilt)buildBody();return;}
@@ -4000,6 +4006,7 @@ function card(doc,j,labels,expanded=false,task=null){
   }
   if(scrolling)scrollParents.push(scrolling);
   c.open=false;
+  if(lowMemoryDevice(doc.defaultView||root))releaseBody();
   for(const parent of scrollParents){
    const delta=s.getBoundingClientRect().top-top;
    if(Math.abs(delta)>0.5)parent.scrollTop+=delta;
