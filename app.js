@@ -34,7 +34,7 @@
     }
     while (transportSelectedDays.size > 32) transportSelectedDays.delete(transportSelectedDays.keys().next().value);
   }
-  window.addEventListener('convoyage-memory-pressure',()=>limiterVuesTransport(null));
+  if (typeof window !== 'undefined') window.addEventListener?.('convoyage-memory-pressure',()=>limiterVuesTransport(null));
   const transportCacheKey = () => api?.session?.user_id ? 'cp_transport_views_v2:' + api.session.user_id : '';
   // A stale journey must never be shown as a fallback for changed GPS endpoints.
   const sameTransportEndpoints = (view,task) => {
