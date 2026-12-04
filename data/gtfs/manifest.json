@@ -3,6 +3,26 @@
  "generatedAt": "2026-12-04T05:43:57.534444+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
+  "zou-proximite-nice-vallees": {
+   "network": "ZOU ! Proximité (Nice, Valberg, Guillaumes, Entraunes)",
+   "file": "zou-proximite-nice-vallees.zip",
+   "origin": "https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/",
+   "bounds": [
+    43.64,
+    6.72,
+    44.21,
+    7.24
+   ],
+   "agencies": [
+    "ZOU ! Proximité"
+   ],
+   "routes": 2,
+   "trips": 22,
+   "stops": 111,
+   "fares": false,
+   "sha256": "bb0e5c8a83dbe948bc6d0fa196cd76560a10b5168c5b8746b42b37114a75bb8f",
+   "bytes": 9013
+  },
   "jybus-rumilly": {
    "network": "J'y bus Rumilly",
    "file": "jybus-rumilly.zip",
