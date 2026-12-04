@@ -2656,7 +2656,29 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         bt.removeAttribute('aria-controls');
         bt.click();
       };
-      refreshTransport.onclick = reopenTransport;
+      refreshTransport.onclick = () => {
+        if(!panel.isConnected)return;
+        const now=Date.now();
+        const today=parisServiceDay(new Date(now).toISOString());
+        if(m.kind==='acceptee'&&(!activeDay||activeDay===today)){
+          const convoyage=lireLocal(SUIVI_CONVOYAGE_KEY,{})[transportMissionKey];
+          const delivered=!!arriveeGps(transportMissionKey)||m.status==='terminee';
+          const pickedUp=delivered||convoyage?.status==='en_route';
+          const deliveryBegin=deliveryStartFloor ?? Date.parse(deliveryDate||'');
+          const deliveryLimit=Date.parse(missionTiming(m).deadline||deliveryDate||'');
+          const deliveryWindow=Number.isFinite(deliveryBegin)&&Number.isFinite(deliveryLimit)&&now>=deliveryBegin&&now<=deliveryLimit;
+          if(delivered||deliveryWindow){
+            const direction=next?'Jonction':'Retour';
+            const button=transportDestinations[direction]?.querySelector('.cp-transport-refresh');
+            if(button){button.click();return;}
+          }
+          if(!pickedUp&&(livePositions.Aller||parisServiceDay(pickupDate)===today)){
+            const button=transportDestinations.Aller?.querySelector('.cp-transport-refresh');
+            if(button){button.click();return;}
+          }
+        }
+        reopenTransport();
+      };
       panel.appendChild(refreshTransport);
       if (bt.dataset.transportRefreshAt) {
         const refreshed = document.createElement('p');
@@ -2692,7 +2714,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           if(!panel.isConnected)return;
           if(key==='Jonction'&&!next)return;
           const tracked=key==='Retour'?null:missionEnCours();
-          const inProgress=key!=='Retour'&&m.kind==='acceptee'&&((key==='Aller'&&!!livePositionFor(key))||window.CPAgenda.etat(missionForPlanning(m),Date.now())==='en_cours'||
+          const inProgress=key!=='Retour'&&m.kind==='acceptee'&&((key==='Aller'&&(!!livePositionFor(key)||(!activeDay||activeDay===parisServiceDay(new Date().toISOString()))&&parisServiceDay(pickupDate)===parisServiceDay(new Date().toISOString())&&!arriveeGps(transportMissionKey)&&lireLocal(SUIVI_CONVOYAGE_KEY,{})[transportMissionKey]?.status!=='en_route'))||window.CPAgenda.etat(missionForPlanning(m),Date.now())==='en_cours'||
             (tracked&&missionTiming(tracked).key===transportMissionKey));
           // Avant la livraison, le retour est une prévision depuis le lieu de livraison.
           // GPS uniquement pour la mission acceptée pendant sa fenêtre de livraison,
