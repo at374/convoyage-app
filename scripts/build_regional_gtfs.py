@@ -511,6 +511,9 @@ MIRROR = [
     {'id': 'funiculaire-des-arcs', 'network': 'Funiculaire des Arcs',
      'url': 'https://transport.data.gouv.fr/resources/83848/download', 'bounds': [45.59,6.77,45.62,6.8],
      'dataset': 'funiculaire-des-arcs'},
+    # 04/12/2026 : bus urbains du Pays de Gex (Ain), absents de l'agrégat Oùra ; jeu officiel de la CA (audit PAN).
+    {'id': 'pays-de-gex', 'network': 'Pays de Gex (bus urbains)',
+     'url': 'https://www.data.gouv.fr/api/1/datasets/r/95c73b12-d117-4faf-bb6f-abfe3c95eee1', 'bounds': [46.08, 5.80, 46.45, 6.20]},
     {'id': 'navespace-montmelian', 'network': "Nav'espace Montmélian", 'dataset': 'navespace',
      'url': 'https://transport.data.gouv.fr/resources/84277/download', 'bounds': [45.47, 6.02, 45.51, 6.06]},
     {'id': 'tac-annemasse', 'network': 'TAC Annemasse', 'url': 'https://s3.eu-west-1.amazonaws.com/files.orchestra.ratpdev.com/networks/tp2a/exports/medias.zip', 'bounds': [46.1, 5.98, 46.27, 6.42]},
