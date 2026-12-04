@@ -427,6 +427,14 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const [missions, alertes, reglages, factures] = await Promise.all([api.missions(), api.alertes(), api.reglages(), api.factures()]);
       if (!api.connecte || generation !== generationChargementMissions) return;
       etat.facturesServeur = factures !== null; if (factures) etat.factures = factures;   // V96
+      // Render and persist missions as soon as the core response is available; geography and diagnostics follow.
+      etat.missions = normaliserAdresses(window.CPFiltres.francais(deLEdition(missions)));
+      etat.reglages = reglages;
+      etat.chargeLe = new Date().toISOString();
+      etat.erreur = '';
+      ecrireLocal('cp_cache', { missions: etat.missions, alertes: etat.alertes, reglages: etat.reglages, chargeLe: etat.chargeLe, factures: etat.factures });
+      rafraichirLectureMissions(true, !silencieux);
+      ouvrirMissionDemandee();
       let sources = null;
       try { sources = await api.sourcesEtat(); } catch (_) {}   // V114
       if (!api.connecte || generation !== generationChargementMissions) return;
@@ -5092,8 +5100,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (!api) return ecranConfiguration();
     const lien = lienAcces(); if (lien) return ecranMotDePasse(lien);
     if (!api.connecte) return ecranConnexion(erreurLien());
-    appliquerPrefsNotif(prefNotif());
-    afficher(); charger(true); setTimeout(questionPause, 1200);
+    // First paint from the account cache, before synchronous native bridges or network work.
+    if (!missionDemandee && etat.missions.some(m => m.kind === 'acceptee' && m.status !== 'annulee' && m.status !== 'terminee' && Number.isFinite(Date.parse(m.pickup_start || '')) && Date.parse(m.pickup_start) <= Date.now() && Date.parse(m.delivery_end || m.delivery_start || '') >= Date.now())) etat.onglet = 'agenda';
+    afficher();
+    ouvrirMissionDemandee();
+    setTimeout(() => { appliquerPrefsNotif(prefNotif()); charger(true); }, 100);
+    setTimeout(questionPause, 1200);
     syncFiltresAlertes();   // 30/11/2026 : filtres déjà en place avant ce correctif (ex. ceux déjà choisis par Laurent) : à envoyer dès ce premier démarrage, pas seulement au prochain changement.
     setTimeout(autoMajPeagesSiNecessaire, 4000);   // V243 : après l'affichage, sans gêner le démarrage ; indépendant de la connexion aux plateformes
     // 29/11/2026 (Laurent : "on doit savoir sur toutes les fiches et afficher obligatoirement la distance en vol
@@ -5101,9 +5113,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     // communes frontalières ci-dessous) — c'est ce jeu de données qui permet au filtre et à l'affichage « distance
     // à vol d'oiseau » de fonctionner pour la quasi-totalité des missions, sans attendre un géocodage réseau par
     // ville. Dès qu'il est chargé, on réaffiche la liste pour que les distances/filtres se mettent à jour.
-    G.chargerCommunesFrance(u => fetch(u)).then(n => { if (n) try { rafraichirLectureMissions(); } catch (_) {} }).catch(() => {});
-    G.chargerAliasesCommunes(u => fetch(u)).then(n => { if (n) try { rafraichirLectureMissions(); } catch (_) {} }).catch(() => {});
-    G.chargerAdressesHomonymes?.(u => fetch(u)).then(n => { if (n) try { rafraichirLectureMissions(); } catch (_) {} }).catch(() => {});
+    setTimeout(async () => {
+      for (const load of [G.chargerCommunesFrance,G.chargerAliasesCommunes,G.chargerAdressesHomonymes]) {
+        if (typeof load !== 'function') continue;
+        try { const n = await load.call(G,u=>fetch(u)); if (n) rafraichirLectureMissions(etat.onglet==='agenda'); } catch (_) {}
+      }
+    }, 1500);
     // V246 (demande de Laurent) : communes des pays limitrophes (Suisse, Belgique, Luxembourg, Allemagne, Italie,
     // Espagne, Monaco, Andorre), chargées une fois au démarrage pour que le filtre « Ville + rayon » et les distances
     // sachent repérer ces villes sans attendre une recherche réseau par mission.
