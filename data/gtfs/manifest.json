@@ -4,24 +4,24 @@
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
   "zou-proximite-sophia": {
-   "network": "ZOU ! Proximité (Nice, Vence, Sophia Antipolis)",
+   "network": "ZOU ! Proximité (Nice, Sophia Antipolis, Grasse, Cannes)",
    "file": "zou-proximite-sophia.zip",
    "origin": "https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/",
    "bounds": [
-    43.58,
-    7.01,
+    43.53,
+    6.9,
     43.76,
     7.31
    ],
    "agencies": [
     "ZOU ! Proximité"
    ],
-   "routes": 4,
-   "trips": 99,
-   "stops": 197,
+   "routes": 8,
+   "trips": 239,
+   "stops": 425,
    "fares": false,
-   "sha256": "5a6f008858692d7c07ebf9ddafbf1c4cc535ca17f54c310cb09c4bceadd08904",
-   "bytes": 26991
+   "sha256": "0b3cc06ec1af48efc3b9db5d4d2252b17f3b324a1afd5cb86d40a807c2415960",
+   "bytes": 66517
   },
   "zou-proximite-nice-menton": {
    "network": "ZOU ! Proximité (Nice, Monaco, Menton)",
