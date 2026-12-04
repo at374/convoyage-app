@@ -326,7 +326,10 @@ async function dmDetail(page, url) {
 async function dmVille(page, codeDep, cache) {
   if (cache[codeDep]) return cache[codeDep];
   const d = CPGeo.DEPARTEMENTS[codeDep]; if (!d) return null;
-  const r = await dmFetch(page, '/fr-FR/search/cities', { method: 'POST', body: 'query=' + encodeURIComponent(d.chefLieu) });
+  const alternatives = { '91': ['Évry', 'Corbeil-Essonnes', 'Massy'], '976': ['Dzaoudzi', 'Koungou'] };
+  const noms = [...new Set([d.chefLieu, ...(alternatives[codeDep] || [])])];
+  for (const nom of noms) {
+  const r = await dmFetch(page, '/fr-FR/search/cities', { method: 'POST', body: 'query=' + encodeURIComponent(nom) });
   // 29/11/2026 : avant ce commit, un HTTP 401/403/429 ici (session expirée ou blocage anti-robot) tombait
   // dans l'erreur générique ci-dessous — traitée comme un simple échec « partiel » de ce département, sans
   // jamais déclencher la reconnexion (401) ni la pause progressive anti-Cloudflare (403/429) ; le lot
@@ -335,13 +338,15 @@ async function dmVille(page, codeDep, cache) {
   // déjà ces codes — n'est jamais atteint tant que dmVille() échoue). Mêmes codes, même traitement que dans
   // dmPages() : reconnexion unique si session expirée, pause progressive si blocage.
   if (r.statut === 401) { const e = new Error('non connecté à DriiveMe'); e.connexion = true; throw e; }
-  if (r.statut === 403 || r.statut === 429) { const e = new Error('DriiveMe refuse les lectures (HTTP ' + r.statut + ', recherche de la ville ' + d.chefLieu + ') : pause avant le prochain essai'); e.bloque = true; throw e; }
-  if (r.statut < 200 || r.statut >= 300) throw new Error('HTTP ' + r.statut + ' (recherche de la ville ' + d.chefLieu + ')');
-  let j = null; try { j = JSON.parse(r.texte); } catch (_) { throw new Error('réponse illisible (recherche de la ville ' + d.chefLieu + ')'); }
-  const v = CPDriiveMe.villeDuDepartement(CPDriiveMe.villes(j), codeDep, d.chefLieu, CPGeo.norm);
-  if (!v) return null;
-  cache[codeDep] = { id: v.id, nom: v.nom };
+  if (r.statut === 403 || r.statut === 429) { const e = new Error('DriiveMe refuse les lectures (HTTP ' + r.statut + ', recherche de la ville ' + nom + ') : pause avant le prochain essai'); e.bloque = true; throw e; }
+  if (r.statut < 200 || r.statut >= 300) throw new Error('HTTP ' + r.statut + ' (recherche de la ville ' + nom + ')');
+  let j = null; try { j = JSON.parse(r.texte); } catch (_) { throw new Error('réponse illisible (recherche de la ville ' + nom + ')'); }
+  const v = CPDriiveMe.villeDuDepartement(CPDriiveMe.villes(j), codeDep, nom, CPGeo.norm);
+  if (!v) continue;
+  cache[codeDep] = { id: v.id, nom: v.nom, couvertureConfirmee: CPGeo.norm(v.nom) === CPGeo.norm(d.chefLieu) && nom === d.chefLieu };
   return cache[codeDep];
+  }
+  return null;
 }
 async function dmPages(page, cote, idVille) {
   const out = new Map(); let pages = 0, retente = false, complet = false;
@@ -379,7 +384,12 @@ async function traiterLot(page, aLire, villeCache) {
       if (!v) { statut = 'partiel'; detail = 'ville introuvable pour le département ' + pas.dep; continue; }
       const debut = new Date().toISOString();
       const x = await dmPages(page, pas.cote, v.id);
-      if (x.complet) { depsOk++; passesReussies.push({ cote: pas.cote, dep: pas.dep, debut }); } else { statut = 'partiel'; detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.dep + ' : liste incomplète'; }
+      if (x.complet && v.couvertureConfirmee === true) {
+        depsOk++; passesReussies.push({ cote: pas.cote, dep: pas.dep, debut });
+      } else {
+        statut = 'partiel';
+        detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.dep + (x.complet ? ' : ville alternative, couverture départementale non confirmée (purge exclue)' : ' : liste incomplète');
+      }
       for (const m of x.missions) {
         const prev = missionsBucket[m.external_id] || {};
         missionsBucket[m.external_id] = { ...prev, ...m, platform: 'DriiveMe', first_seen_at: prev.first_seen_at || new Date().toISOString(), last_seen_at: new Date().toISOString() };
