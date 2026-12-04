@@ -384,16 +384,52 @@
       "source": "https://www.lessaisies.com/offres/le-chozal-hauteluce-fr-4068935/"
     },
     {
+      "name": "Hauteluce Village",
+      "latitude": 45.749124,
+      "longitude": 6.583053,
+      "source": "https://www.lessaisies.com/offres/hauteluce-village-hauteluce-fr-4070167/"
+    },
+    {
+      "name": "Hauteluce - La Combe",
+      "latitude": 45.752178,
+      "longitude": 6.588321,
+      "source": "https://www.lessaisies.com/offres/la-combe-hauteluce-fr-4068587/"
+    },
+    {
       "name": "Entre-Deux-Nants",
       "latitude": 45.754738,
       "longitude": 6.592849,
       "source": "https://www.lessaisies.com/offres/entre-deux-nants-hauteluce-fr-4069593/"
     },
     {
+      "name": "Le Tovet",
+      "latitude": 45.755517,
+      "longitude": 6.596754,
+      "source": "https://www.lessaisies.com/offres/le-tovet-hauteluce-fr-4068733/"
+    },
+    {
       "name": "Annuit",
       "latitude": 45.758736,
       "longitude": 6.603948,
       "source": "https://www.lessaisies.com/offres/annuit-hauteluce-fr-4068977/"
+    },
+    {
+      "name": "La Croix",
+      "latitude": 45.760982,
+      "longitude": 6.609259,
+      "source": "https://www.lessaisies.com/offres/la-croix-hauteluce-fr-4068102/"
+    },
+    {
+      "name": "Les Prés",
+      "latitude": 45.762883,
+      "longitude": 6.615428,
+      "source": "https://www.lessaisies.com/offres/les-pres-hauteluce-fr-4068639/"
+    },
+    {
+      "name": "Belleville",
+      "latitude": 45.768915,
+      "longitude": 6.62208,
+      "source": "https://www.lessaisies.com/offres/belleville-hauteluce-fr-4068317/"
     }
   ]
 }
