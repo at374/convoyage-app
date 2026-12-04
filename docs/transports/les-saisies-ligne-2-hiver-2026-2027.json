@@ -817,11 +817,13 @@
   "stopLocationChecks": [
     {
       "name": "Les Carrets",
-      "note": "Le point de l’office de tourisme et les deux quais cartographiés diffèrent d’environ 200 m. Confirmer les quais utilisés par la ligne 2 avant calcul des marches.",
+      "note": "Les deux quais OpenStreetMap sont rattachés à l’Alti 22, à environ 200 m du point de l’office de tourisme. La position du quai de la navette 2 reste à confirmer avant le calcul des marches.",
       "sources": [
         "https://www.lessaisies.com/offres/les-carrets-les-saisies-fr-4069713/",
         "https://www.openstreetmap.org/node/6206634161",
-        "https://www.openstreetmap.org/node/6206634164"
+        "https://www.openstreetmap.org/node/6206634164",
+        "https://www.openstreetmap.org/relation/13997032",
+        "https://www.openstreetmap.org/relation/13997033"
       ]
     }
   ],
