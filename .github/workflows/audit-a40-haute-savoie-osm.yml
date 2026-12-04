@@ -1,0 +1,49 @@
+name: Audit A40 Haute Savoie OSM
+on:
+  push:
+    branches: [audit/a40-haute-savoie-osm]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retrieve and inspect local road topology
+        run: |
+          python3 - <<'PY'
+          import urllib.request, xml.etree.ElementTree as ET, math, json
+          import time
+          root=ET.Element('osm')
+          seen=set()
+          sites={'Scionzier':(46.0683799,6.5537908),'Bonneville Ouest':(46.0730418,6.3821568),'Bonneville Est':(46.070189,6.4245371),'Cluses Centre':(46.0469292,6.5965979)}
+          for name,(lat,lon) in sites.items():
+              bbox=f'{lon-0.012:.7f},{lat-0.009:.7f},{lon+0.012:.7f},{lat+0.009:.7f}'
+              req=urllib.request.Request('https://api.openstreetmap.org/api/0.6/map?bbox='+bbox,headers={'User-Agent':'ConvoyageUltra-A40-audit/1.0'})
+              with urllib.request.urlopen(req,timeout=60) as r:
+                  tile=ET.fromstring(r.read())
+              print('Site',name,bbox,len(tile),flush=True)
+              for e in tile:
+                  key=(e.tag,e.get('id'))
+                  if key not in seen:
+                      seen.add(key)
+                      root.append(e)
+              time.sleep(2)
+          nodes={n.attrib['id']:n for n in root.findall('node')}
+          def tags(e): return {t.attrib['k']:t.attrib['v'] for t in e.findall('tag')}
+          ways=[(w.attrib['id'],tags(w),[n.attrib['ref'] for n in w.findall('nd')]) for w in root.findall('way') if tags(w).get('highway')]
+          booths=[n for n in nodes.values() if tags(n).get('barrier')=='toll_booth']
+          assert booths,'No toll booths returned'
+          for n in booths:
+              i=n.attrib['id']
+              connected=[]
+              for wid,t,refs in ways:
+                  if i not in refs: continue
+                  k=refs.index(i)
+                  connected.append({'id':wid,'tags':t,'nearby_nodes':[(x,nodes[x].attrib['lat'],nodes[x].attrib['lon']) for x in refs[max(0,k-2):k+3] if x in nodes]})
+              print(json.dumps({'node':i,'lat':n.attrib['lat'],'lon':n.attrib['lon'],'tags':tags(n),'connected':connected},ensure_ascii=False))
+          print('Total booths:',len(booths))
+          for name,(lat,lon) in sites.items():
+              distances=sorted((math.hypot((float(n.attrib['lat'])-lat)*111195,(float(n.attrib['lon'])-lon)*111195*math.cos(math.radians(lat))),n.attrib['id'],tags(n).get('name','')) for n in booths)
+              print('Nearest booths',name,distances[:4])
+          PY
