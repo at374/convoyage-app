@@ -431,5 +431,35 @@
       "longitude": 6.62208,
       "source": "https://www.lessaisies.com/offres/belleville-hauteluce-fr-4068317/"
     }
+  ],
+  "unverifiedStopLandmarks": [
+    {
+      "name": "L'Infernet",
+      "latitude": 45.7676967,
+      "longitude": 6.6231422,
+      "landmark": "Lieu-dit",
+      "source": "https://www.openstreetmap.org/node/7398820075"
+    },
+    {
+      "name": "La Chaudanne",
+      "latitude": 45.7712857,
+      "longitude": 6.6316828,
+      "landmark": "Lieu-dit",
+      "source": "https://www.openstreetmap.org/node/7398820073"
+    },
+    {
+      "name": "Centrale EDF",
+      "latitude": 45.7726499,
+      "longitude": 6.6381567,
+      "landmark": "Centre approximatif du bâtiment de la centrale de Belleville",
+      "source": "https://www.openstreetmap.org/way/365245787"
+    },
+    {
+      "name": "Hauteluce Domaine skiable Val Joly",
+      "latitude": 45.7727537,
+      "longitude": 6.6409716,
+      "landmark": "Gare aval de la télécabine de la Ruelle",
+      "source": "https://www.openstreetmap.org/node/320900886"
+    }
   ]
 }
