@@ -1354,8 +1354,8 @@ test('mission reading: defer background list refresh until the sheet closes',()=
  const feuille={hidden:false}, liste={querySelector:()=>null}, etat={onglet:'missions',alertes:[],missions:[]};
  let observer, renders=0, counters=0, restores=0;
  class Observer{constructor(cb){observer=cb;}observe(){}}
- const run=new Function('$','etat','MutationObserver','performance','dernierDefilement','ancreLectureMissions','restaurerLectureMissions','majPastille','seulesNouvelles','document','listeMissions','afficher','estDisponible','FI','deliveryCarSource',src.slice(start,end)+';return rafraichirLectureMissions;');
- const refresh=run(k=>k==='feuille'?feuille:k==='liste'?liste:null,etat,Observer,{now:()=>1000},0,()=>[],()=>restores++,()=>counters++,a=>a,{querySelectorAll:()=>[]},()=>renders++,()=>renders++,()=>true,{deliveryCarNonRevue:()=>false},()=>null);
+ const run=new Function('$','etat','MutationObserver','performance','dernierDefilement','ancreLectureMissions','restaurerLectureMissions','majPastille','seulesNouvelles','document','listeMissions','afficher','estDisponible','FI','deliveryCarSource','alertesVisibles',src.slice(start,end)+';return rafraichirLectureMissions;');
+ const refresh=run(k=>k==='feuille'?feuille:k==='liste'?liste:null,etat,Observer,{now:()=>1000},0,()=>[],()=>restores++,()=>counters++,a=>a,{querySelectorAll:()=>[]},()=>renders++,()=>renders++,()=>true,{deliveryCarNonRevue:()=>false},()=>null,()=>etat.alertes);
  refresh(true);refresh(false);refresh(true);
  assert.equal(renders,0);assert.equal(counters,0);
  feuille.hidden=true;observer();
