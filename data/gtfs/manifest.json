@@ -1,13 +1,13 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-03T23:16:58.438515+00:00",
+ "generatedAt": "2026-12-04T05:08:37.484535+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
   "jybus-rumilly": {
    "network": "J'y bus Rumilly",
    "file": "jybus-rumilly.zip",
-   "sha256": "8c66b9e93ebdff6dbaa17ac9d15dc9e593a66025067c988d983820fe5050bdec",
-   "bytes": 62750,
+   "sha256": "412e60c15a23803ba715dd1d07e769774a213a2e7a796fa2deaa96ba74c9f640",
+   "bytes": 62748,
    "bounds": [
     45.8,
     5.85,
@@ -26,8 +26,8 @@
   "tam-amberieu": {
    "network": "TAM Ambérieu-en-Bugey",
    "file": "tam-amberieu.zip",
-   "sha256": "c38b9c708a624d9d2ee69197db776e556ec5f4cbc7a6474fb545f96af3963e52",
-   "bytes": 13788,
+   "sha256": "f077f70537331c459e0165b459dac45cbe9bbaccfd3e09fa47d04aa51313aae7",
+   "bytes": 13777,
    "bounds": [
     45.9,
     5.28,
@@ -46,8 +46,8 @@
   "cars-region-isere": {
    "network": "Cars Région Isère",
    "file": "cars-region-isere.zip",
-   "sha256": "669eb5c3aca7101be7cef95f65ca7cdbe12f597df8d102432a4fd505d2a66d48",
-   "bytes": 688996,
+   "sha256": "bea528e8adaf9cc55719f852e11bbe97b5507972095059b6bfff55033fe2292d",
+   "bytes": 690085,
    "bounds": [
     44.69,
     4.74,
@@ -66,8 +66,8 @@
   "cars-region-haute-savoie": {
    "network": "Cars Région Haute-Savoie",
    "file": "cars-region-haute-savoie.zip",
-   "sha256": "1146f58d305016c1e767f5f7890affd374f00751b7a020bd7536587df3fe9cd1",
-   "bytes": 271693,
+   "sha256": "3378a616bef60a46c950b0322add00fc141322120e977c352110ac9319af1f18",
+   "bytes": 271538,
    "bounds": [
     45.9,
     6.3,
@@ -86,8 +86,8 @@
   "cars-region-ain": {
    "network": "Cars Région Ain",
    "file": "cars-region-ain.zip",
-   "sha256": "88ecb2650f2286375ce619a3b3efbabc5025c6ec713765ba1b73e5614c646516",
-   "bytes": 169409,
+   "sha256": "21ced4b477ea3cbceaf1d00ccbddce6a15acaf33b9147c8d3ef6288754240f63",
+   "bytes": 169359,
    "bounds": [
     45.75,
     4.75,
@@ -106,8 +106,8 @@
   "cars-region-savoie": {
    "network": "Cars Région Savoie",
    "file": "cars-region-savoie.zip",
-   "sha256": "bc6af3c04b7fbdb82d7931636fcbfb7f78ef7db5fd33d53af44b42348b3a53bc",
-   "bytes": 20817,
+   "sha256": "5f88d51c2559d66be98006e362d44e61be5bf6cb757b14cd64ef710efe089273",
+   "bytes": 20780,
    "bounds": [
     45.05,
     5.62,
@@ -126,8 +126,8 @@
   "rubis-bourg": {
    "network": "Rubis Bourg-en-Bresse",
    "file": "rubis-bourg.zip",
-   "sha256": "f7ea1c04e1daf80d409fc2e5a0b3cdab97ead64c4ee682ba302eab917b3e92bf",
-   "bytes": 232131,
+   "sha256": "062cf1c93b5b802e6c8534bb83ae599cb6c0b983fd770ef1736760e547c22780",
+   "bytes": 232284,
    "bounds": [
     46.15,
     5.05,
@@ -146,8 +146,8 @@
   "evad-evian": {
    "network": "ÉVA'D Évian",
    "file": "evad-evian.zip",
-   "sha256": "e044c833791c788a95ab432e7cbf55826ec507ea726ccd97c3ced56bd26ab6d5",
-   "bytes": 185177,
+   "sha256": "69434d193b6ba538c859b8a650e7dc14dabec33ff3e645177e2c807aabee9d28",
+   "bytes": 185219,
    "bounds": [
     46.24,
     6.45,
@@ -166,8 +166,8 @@
   "chamonix-bus": {
    "network": "Chamonix Bus",
    "file": "chamonix-bus.zip",
-   "sha256": "36e34dba73b6a0aa9dc5391fa1f2a09ecac9d16b2f0e274d51772c7e704ff427",
-   "bytes": 178376,
+   "sha256": "ef2ff36180d927d0923cce22feb78d74f63a62f1ce7d1dfc09dd2381ed4c2a6e",
+   "bytes": 178499,
    "bounds": [
     45.87,
     6.74,
@@ -186,8 +186,8 @@
   "proximiti-bonneville": {
    "network": "Proxim iTi Bonneville – La Roche",
    "file": "proximiti-bonneville.zip",
-   "sha256": "9f52da418263d6921b48bd7c757a5382c0c4fb2c8b332bd7685a27a4fd9fc143",
-   "bytes": 115157,
+   "sha256": "45a59d5a63c572906b1689b4405b200931648f0daa81de67d8ba5f79723a187c",
+   "bytes": 115158,
    "bounds": [
     45.91,
     6.17,
@@ -206,8 +206,8 @@
   "mobivals-valserhone": {
    "network": "Mobi'Vals Valserhône",
    "file": "mobivals-valserhone.zip",
-   "sha256": "7df961a63f5e9aca5a1042b7d88a661d372b7e26f9c4a461691db437a583982e",
-   "bytes": 162471,
+   "sha256": "1b4b09fbc9efcc1d19cdb2a9d7c75e68d7984203c035b58133c437be084ba813",
+   "bytes": 162437,
    "bounds": [
     46.08,
     5.76,
@@ -226,8 +226,8 @@
   "tra-albertville": {
    "network": "TRA Mobilité Albertville",
    "file": "tra-albertville.zip",
-   "sha256": "239e086ee23f1abb2f29fb3571e5295d5301dc9ff31e1417454434fa4814c82c",
-   "bytes": 62696,
+   "sha256": "e572bf879b664df34d7d086a3cbac11ed3eeb0a165a0995c064faee069d4bf0b",
+   "bytes": 62673,
    "bounds": [
     45.55,
     6.22,
@@ -246,8 +246,8 @@
   "duobus-oyonnax": {
    "network": "Duobus Oyonnax",
    "file": "duobus-oyonnax.zip",
-   "sha256": "b61fc419ab3f2e162dcf908b39cda4cf16e610916400df9b870e6da07f142887",
-   "bytes": 35673,
+   "sha256": "3818e91dd83362eb373d36e4c449955a8f1305ae79d716e8461dce8a6ad8918e",
+   "bytes": 35690,
    "bounds": [
     46.19,
     5.59,
@@ -266,8 +266,8 @@
   "ruban-bourgoin": {
    "network": "Ruban Bourgoin-Jallieu",
    "file": "ruban-bourgoin.zip",
-   "sha256": "b1ea09fa8f56fbc34741d061d1513c259f8b5b3d6f0906f0ceca557d1e74858a",
-   "bytes": 464194,
+   "sha256": "e2730b6efe08f3e42c71b60eaafbe6980cc517486c9ce60810d2b6269b5e20f1",
+   "bytes": 464335,
    "bounds": [
     45.48,
     5.08,
@@ -286,8 +286,8 @@
   "lva-vienne": {
    "network": "L'va Vienne",
    "file": "lva-vienne.zip",
-   "sha256": "bd7a2e370cc61f8c7e42bc6137b1df753d6da3cf19925996a1cd6346e795cd90",
-   "bytes": 2100606,
+   "sha256": "44325a3f2b84f8ce133e49161d8f41c7f2b95502d52198a853640357da630c76",
+   "bytes": 2098026,
    "bounds": [
     45.39,
     4.59,
@@ -306,8 +306,8 @@
   "colibri-miribel": {
    "network": "Colibri Miribel",
    "file": "colibri-miribel.zip",
-   "sha256": "76140e05bc299eb05894dd81466bc7b74afffec912b5ad31a1cec467636ab525",
-   "bytes": 17019,
+   "sha256": "47b3d50f0612fe91b3433ca9607429cd4282a6b29ef373894b30d8a5264f5dba",
+   "bytes": 17029,
    "bounds": [
     45.8,
     4.89,
@@ -326,8 +326,8 @@
   "tico-montluel": {
    "network": "TICO Montluel",
    "file": "tico-montluel.zip",
-   "sha256": "41ee9a1870ffba1c4526634936cc69ee5d0c977bd260ca7573643463c12acac0",
-   "bytes": 6942,
+   "sha256": "ee9399f4e2f2230079e5cfe891b381ff72f5737b31c4b5cbf5c32aec9b99d7d2",
+   "bytes": 6956,
    "bounds": [
     45.81,
     5.03,
@@ -346,8 +346,8 @@
   "saonibus-trevoux": {
    "network": "Saônibus Trévoux",
    "file": "saonibus-trevoux.zip",
-   "sha256": "d57981bf661f66315b8387af818906c65a2dc8dcc067f33954f45ebfc7c7f5b0",
-   "bytes": 8944,
+   "sha256": "5a1b7999ce2babccbc8f05b6bfbb947f492938016a955656b36027d42c686d7e",
+   "bytes": 8949,
    "bounds": [
     45.86,
     4.7,
@@ -366,8 +366,8 @@
   "cars-region-express": {
    "network": "Cars Région Express",
    "file": "cars-region-express.zip",
-   "sha256": "4bdac9a8e89cff9220a21d79629b5458635f32e598888ecf219c468b0964dec4",
-   "bytes": 57530,
+   "sha256": "492c3b3a7641fddc6b666b24faf6ad112b0e151b94204e234dfb7f96688245b6",
+   "bytes": 57523,
    "bounds": [
     44.35,
     2.8,
@@ -386,8 +386,8 @@
   "cars-region-loire": {
    "network": "Cars Région Loire",
    "file": "cars-region-loire.zip",
-   "sha256": "9b7a22f07f7e15d7ff624b76e902c338549a0b1436305825a4ef28f8eeca6884",
-   "bytes": 377759,
+   "sha256": "343bc8485751a0691e2e54cdde356d5183bce5f97d7d04899ead510578b2e111",
+   "bytes": 377889,
    "bounds": [
     45.23,
     3.68,
@@ -406,8 +406,8 @@
   "cars-region-drome": {
    "network": "Cars Région Drôme",
    "file": "cars-region-drome.zip",
-   "sha256": "0094cd4a02af93a38630ff6e215cd94159f7cf8cbb5db16fc9947c62ec5b2aa8",
-   "bytes": 236522,
+   "sha256": "2b4cb6c434e202b4105e542461c0c336e266551930e38a3041e567d9b79e38ed",
+   "bytes": 236563,
    "bounds": [
     44.04,
     4.63,
@@ -426,8 +426,8 @@
   "cars-region-ardeche": {
    "network": "Cars Région Ardèche",
    "file": "cars-region-ardeche.zip",
-   "sha256": "428e525a8e43cf56362bbc96a4bdd2008bef3e01fd15d87ad5bc1f8baf793c2c",
-   "bytes": 332503,
+   "sha256": "50f75686d3c59fa5302c1b6587e4ac589c3da4c852b5bf0cf20ca8bb962d4f74",
+   "bytes": 332421,
    "bounds": [
     44.25,
     3.85,
@@ -446,8 +446,8 @@
   "cars-region-allier": {
    "network": "Cars Région Allier",
    "file": "cars-region-allier.zip",
-   "sha256": "7336e2aced7acbfec7afe34e2e853ebb8cf3c033ebb17b773ddc6b72816f80ee",
-   "bytes": 151179,
+   "sha256": "e112b34f8edf05eb3205d2f2c3cf51227465fe1e211fbc414e04845e8da853f7",
+   "bytes": 151129,
    "bounds": [
     46.02,
     2.18,
@@ -466,8 +466,8 @@
   "cars-region-cantal": {
    "network": "Cars Région Cantal",
    "file": "cars-region-cantal.zip",
-   "sha256": "6f1e8be6ace50304fad6714af8a0d83a8aa57d63263cd4535e9e4e7148a88130",
-   "bytes": 49837,
+   "sha256": "cc2760eab64e51197f0c87a9381174da429d70a2bf056cbc877d0bc18e4962d1",
+   "bytes": 49902,
    "bounds": [
     44.67,
     2.18,
@@ -486,8 +486,8 @@
   "cars-region-haute-loire": {
    "network": "Cars Région Haute-Loire",
    "file": "cars-region-haute-loire.zip",
-   "sha256": "b74186b5cf89803f7db82056777d3fe483f5380ac2198bffdf5b48b9bd32b616",
-   "bytes": 56786,
+   "sha256": "54d5542e82205bf93585c93490da74beef8d8d11d275e8307199091d5f38446c",
+   "bytes": 56862,
    "bounds": [
     44.71,
     3.23,
@@ -506,8 +506,8 @@
   "coqueligo-annonay": {
    "network": "CoqueliGO Annonay",
    "file": "coqueligo-annonay.zip",
-   "sha256": "209dd2c88d42203499baeb2f3c6b32e72d7c7d32e686d2841d436de00d7108f3",
-   "bytes": 67643,
+   "sha256": "e189801e9a36a7c502b29e84c03e2e05ba72fbf2249a4121312eb5d75c436caa",
+   "bytes": 67645,
    "bounds": [
     45.21,
     4.62,
@@ -526,8 +526,8 @@
   "toutenbus-aubenas": {
    "network": "Tout'enbus Aubenas",
    "file": "toutenbus-aubenas.zip",
-   "sha256": "a33a7dc37e5f6a8c35b9fec96deaa0fb5316c1b0b26381b6fe6b97bf9fe02f20",
-   "bytes": 38530,
+   "sha256": "7a829ca9e4351e4c91914461236254c6a33c9f953029feb0ffc3e66931c28b8f",
+   "bytes": 38549,
    "bounds": [
     44.54,
     4.3,
@@ -546,8 +546,8 @@
   "transcab-aurillac": {
    "network": "Trans'Cab Aurillac",
    "file": "transcab-aurillac.zip",
-   "sha256": "01e351c3af9bc594e953f830c5c92cfd4aef143786e7179aeb7cb9df72a9ac72",
-   "bytes": 205112,
+   "sha256": "ca4446901a246be08a9064d12f66c24868a2f9c5532d56d45f416d40ecea2c15",
+   "bytes": 205100,
    "bounds": [
     44.8,
     2.22,
@@ -566,8 +566,8 @@
   "montelibus-montelimar": {
    "network": "Montélibus Montélimar",
    "file": "montelibus-montelimar.zip",
-   "sha256": "1c1f7b95b1607088bd9a338ca8c0a3328522d3937a82b1eab6527c938f911b06",
-   "bytes": 210331,
+   "sha256": "3ba8e9859b2026427497363602f75a503e2dcb8154637389975c988cb112acf6",
+   "bytes": 210315,
    "bounds": [
     44.44,
     4.69,
@@ -586,8 +586,8 @@
   "maelis-montlucon": {
    "network": "Maelis Montluçon",
    "file": "maelis-montlucon.zip",
-   "sha256": "78b537a2b258b1ed2eaeccd35a9aa42c04e0bf869477e3d3374841c29fd3345f",
-   "bytes": 169712,
+   "sha256": "76fcd995bb3afd386d0a156e20b4367c31f73f686ff4b13d79452c4b7e6f49a0",
+   "bytes": 169651,
    "bounds": [
     46.15,
     2.49,
@@ -606,8 +606,8 @@
   "aleo-moulins": {
    "network": "Aléo Moulins",
    "file": "aleo-moulins.zip",
-   "sha256": "f91beabc6e683f4fafc85decaba032689abfb0ee3e86a61ef3d92f7a9ed9ca24",
-   "bytes": 176975,
+   "sha256": "1d118dbdf75f4354e964a67fc89862a0ebc2edfb592da86960166a4ba05d0942",
+   "bytes": 176963,
    "bounds": [
     46.49,
     3.27,
@@ -626,8 +626,8 @@
   "tcap-privas": {
    "network": "T'CAP Privas",
    "file": "tcap-privas.zip",
-   "sha256": "0f596385bf7b94aad594a18440deb764f6862a2effe3d22955cbe877d1c836d0",
-   "bytes": 66046,
+   "sha256": "2174f272a4f95d4fd4fb98bd303dbfd397dc05051b2a6e189e9b6dcdec8e61c6",
+   "bytes": 66062,
    "bounds": [
     44.68,
     4.52,
@@ -646,8 +646,8 @@
   "velay-le-puy": {
    "network": "Mobilité en Velay (Le Puy)",
    "file": "velay-le-puy.zip",
-   "sha256": "40f7371bcc0f5b7b8a2b80b99ac3da0cc4736865a8713c32a2b7074df2bbe0bd",
-   "bytes": 141782,
+   "sha256": "83b24c48542a0a1c4e136fd49c97048cae2a37655a396f8db7c5516e130bb553",
+   "bytes": 141749,
    "bounds": [
     44.97,
     3.83,
@@ -666,8 +666,8 @@
   "rlv-riom": {
    "network": "RLV Mobilités Riom",
    "file": "rlv-riom.zip",
-   "sha256": "3c77e66dab59877a8c74e2a9032e63f5449f3c08abfde886cd9f601089f279b0",
-   "bytes": 89447,
+   "sha256": "3ddbab705afde5de00e74362e906aefd30cf91c73f6f0466f428fc19bff20ad4",
+   "bytes": 89434,
    "bounds": [
     45.83,
     3.02,
@@ -686,8 +686,8 @@
   "star-roanne": {
    "network": "Star Roanne",
    "file": "star-roanne.zip",
-   "sha256": "a3c56d3f63d6678779c3791df5f1078036a9b6535fbc0ca3444685219f5a657d",
-   "bytes": 701302,
+   "sha256": "bf0661a3944456a46a3dde923ebccc4e073d863be65a48b932b0d980d064497a",
+   "bytes": 700528,
    "bounds": [
     45.96,
     3.78,
@@ -706,8 +706,8 @@
   "smtut-thiers": {
    "network": "SMTUT Thiers",
    "file": "smtut-thiers.zip",
-   "sha256": "65c7d99c84a7ac27b59c9c466c62b02d2895093608c9c1b92eb533ebcba8ce90",
-   "bytes": 96408,
+   "sha256": "d3c8b953678211621d8032f086d934c7dad5a9e44d08ec52a14a9b2691fc9881",
+   "bytes": 96386,
    "bounds": [
     45.69,
     3.36,
@@ -726,8 +726,8 @@
   "mobivie-vichy": {
    "network": "MobiVie Vichy",
    "file": "mobivie-vichy.zip",
-   "sha256": "d52f6fdf1fd20d32e11717191e3adfd5167672844f9e1d0d462f90e724fc7c6b",
-   "bytes": 151823,
+   "sha256": "5ba6a9bad8fef39d4bff8548c5428f65b29cb0db5320a2e5bd95fdbb72bd85ef",
+   "bytes": 152388,
    "bounds": [
     46.06,
     3.37,
@@ -746,8 +746,8 @@
   "le37-roussillon": {
    "network": "Le 37 Péage-de-Roussillon",
    "file": "le37-roussillon.zip",
-   "sha256": "3fdce1499a1c0a8c391b00cd80c59e8a2180703451c4a9ef5f8c21a4fe97eb31",
-   "bytes": 26355,
+   "sha256": "df64f2dc8d91aa2ad3b8623a9ca74b0f0c0b0db691058d8c08e941dbc04e12dc",
+   "bytes": 26345,
    "bounds": [
     45.3,
     4.75,
@@ -766,8 +766,8 @@
   "navette-panoramique-domes": {
    "network": "Navette Panoramique des Dômes",
    "file": "navette-panoramique-domes.zip",
-   "sha256": "0a79e4c0232783367f736419c6ffe5d2cc58c9bd1881dd1a40c5f6df2299edf9",
-   "bytes": 2693,
+   "sha256": "c08d7887eeb8227fe89f777e529dc6626669a25044ddab523f0d7b589ac705ce",
+   "bytes": 2688,
    "bounds": [
     45.72,
     2.9,
@@ -786,7 +786,7 @@
   "figeac-le-bus": {
    "network": "Figeac – Le Bus",
    "file": "figeac-le-bus.zip",
-   "sha256": "c5ccd44ce24a4df7affdbc76321fcaa6848888a2bf5d2f5a27e6b4e6dcb25675",
+   "sha256": "e8d396903e992e518e1ea9fc8b9d79ca032cc50a066862de8830fae82b197919",
    "bytes": 102771,
    "bounds": [
     44.551,
@@ -800,7 +800,7 @@
   "sarlat-bus": {
    "network": "Sarlat Bus",
    "file": "sarlat-bus.zip",
-   "sha256": "d2df5d669cd74bb354a8f3bc9465cce7cf3afe7a373dc3f5d8ffe68377794934",
+   "sha256": "a3400ca63dc6cd89906efbae71720b6efcedcc4672ca8822b7fd0178ff9ded66",
    "bytes": 83850,
    "bounds": [
     44.838,
@@ -814,7 +814,7 @@
   "lisatis-lavaur": {
    "network": "LISATIS (Lavaur)",
    "file": "lisatis-lavaur.zip",
-   "sha256": "9785e7f20c1746f696c1603cdb316ba505c73037b1d84ecb97b226b4d7970314",
+   "sha256": "623602963f7f7da4591231869dc7710f7e7b24650dc2fa897c0c8ab5ccc61749",
    "bytes": 62310,
    "bounds": [
     43.662,
@@ -842,7 +842,7 @@
   "saint-sulpice-tarn": {
    "network": "Saint-Sulpice-la-Pointe",
    "file": "saint-sulpice-tarn.zip",
-   "sha256": "b8622b86872bd6872a1a8fc74fac4568f4df25abfc3f7b11b4806d5cb9f4e1d6",
+   "sha256": "aa6246b75feb2cde9d1913e33c73c7e48185839c62eeb3c03f1444e9e6cf2307",
    "bytes": 32652,
    "bounds": [
     43.737,
@@ -926,7 +926,7 @@
   "navettes-tignes": {
    "network": "Navettes Tignes",
    "file": "navettes-tignes.zip",
-   "sha256": "581835d1fea68683c6d9d9043ab046e26258bf7fc5c6f4af6f98f70ba8e00201",
+   "sha256": "f4c1f62e0bb849e3703ec2c139cb951c32b23d7d1538acc80c7309a49585cb27",
    "bytes": 28960,
    "bounds": [
     45.45,
@@ -940,7 +940,7 @@
   "navettes-val-disere": {
    "network": "Navettes Val-d’Isère",
    "file": "navettes-val-disere.zip",
-   "sha256": "26493b1d258ecc355510e13084bbf5c5f5e42dfe5cb950a41edbd8ab41839141",
+   "sha256": "a760fc135cf5b13c356dfb0b7f64616cd46a2fe2fa97085621eab82e8be0ea60",
    "bytes": 59919,
    "bounds": [
     45.43,
@@ -1108,8 +1108,8 @@
   "mreso-grenoble": {
    "network": "M Réso — Métropole grenobloise",
    "file": "mreso-grenoble.zip",
-   "sha256": "7869aa88a47c72060d15c1d5bf08478b3a7a12d00284b5b9dca9d8448561462e",
-   "bytes": 6133106,
+   "sha256": "90c5616f23f96d54f880d97aaa83f01ac99489dc5d2e4b55cac19898b5bc1f8d",
+   "bytes": 7254887,
    "bounds": [
     45.0,
     5.5,
@@ -1117,7 +1117,7 @@
     6.0
    ],
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/b6ec7ba4-09bc-46df-b9a1-79a2c2668cf2",
-   "trips": 19577
+   "trips": 24692
   },
   "mreso-gresivaudan": {
    "network": "M Réso — Grésivaudan",
@@ -1178,8 +1178,8 @@
   "ginko-besancon": {
    "network": "Ginko (Besançon)",
    "file": "ginko-besancon.zip",
-   "sha256": "d553005da05af36e89f4b589126792eb85e33587d1fb6842d51f2abe1a916371",
-   "bytes": 4702382,
+   "sha256": "41bd43c7a972ac85ee6201b87460ab90a6ed51f4fa77ee71e7145253f47d6197",
+   "bytes": 5058537,
    "bounds": [
     47.15,
     5.9,
@@ -1187,7 +1187,7 @@
     6.2
    ],
    "origin": "https://api.ginko.voyage/gtfs-ginko.zip",
-   "trips": 25276
+   "trips": 26280
   },
   "zoom-chalon": {
    "network": "Zoom (Chalon-sur-Saône)",
@@ -1388,7 +1388,7 @@
   "cmonbus-cavaillon": {
    "network": "Cmonbus (Luberon Monts de Vaucluse)",
    "file": "cmonbus-cavaillon.zip",
-   "sha256": "a4be35a098eb1dc8337a95b65af394521e486cc271659835705282018575cc43",
+   "sha256": "27f82677fa490b5723914a029842649bc78a416c4f703ec257fcaedeb41f07d7",
    "bytes": 274456,
    "bounds": [
     43.76,
@@ -1398,6 +1398,20 @@
    ],
    "origin": "https://app.pysae.com/api/v2/groups/cavaillon/gtfs/pub",
    "trips": 551
+  },
+  "tud-digne": {
+   "network": "TUD (Digne-les-Bains)",
+   "file": "tud-digne.zip",
+   "sha256": "72aea50a6887ffee9a4c25236fdd6cfb99bb39fe03156de729bdbe11d2adae62",
+   "bytes": 41452,
+   "bounds": [
+    44.04,
+    6.1,
+    44.16,
+    6.31
+   ],
+   "origin": "https://static.data.gouv.fr/resources/reseau-de-transport-urbains-dignois/20260317-131818/rtud-v16-gtfs-2026-03-17-14-14-15.zip",
+   "trips": 118
   },
   "orizo-avignon": {
    "network": "Orizo (Grand Avignon)",
@@ -1640,7 +1654,7 @@
   "libellus-castres": {
    "network": "Libellus (Castres)",
    "file": "libellus-castres.zip",
-   "sha256": "7d9c9af84b437e22b25b99daa555191dd5b2e56b6c3d97a7f470c99f8223f9e3",
+   "sha256": "78105d7f63163e941f4220b04ced383e70479c0e07fd1d33196b85d0e7a90e6e",
    "bytes": 475381,
    "bounds": [
     43.46,
@@ -1654,7 +1668,7 @@
   "alliance-auch": {
    "network": "Alliance bus (Auch)",
    "file": "alliance-auch.zip",
-   "sha256": "4b5434254aa0bba50b87780663d491bca2d345bbada395f616c5b143466a2344",
+   "sha256": "404fa817fb7da1a2af5c18102f91d92b93d0b157527f3e0759fcc73e74c51bf8",
    "bytes": 272021,
    "bounds": [
     43.59,
@@ -2116,7 +2130,7 @@
   "ge-ritmo": {
    "network": "Ritmo (CA de Haguenau)",
    "file": "ge-ritmo.zip",
-   "sha256": "a9c9eb35587c6e50ffa6f6cb9a090f849a6f7f8c301984cf48bf9aa49ee7ac3c",
+   "sha256": "2d15da43f44579bec75891a8f8dcc2673dab8ccf7a8a60426f868fd50d19f558",
    "bytes": 492756,
    "bounds": [
     47.4,
@@ -2494,8 +2508,8 @@
   "setram-lemans": {
    "network": "SETRAM (Le Mans Métropole)",
    "file": "setram-lemans.zip",
-   "sha256": "e6de42bf3477a872714be8e13aa893ea34b73e81f05ea82dd4b6caf0508c83cc",
-   "bytes": 2636473,
+   "sha256": "b4850cb35e40967af8fa97e983ab1e13a8fb520b8edbd1ca56af893264a7afa9",
+   "bytes": 2636472,
    "bounds": [
     46.0,
     -2.0,
@@ -2592,8 +2606,8 @@
   "astuce-rouen": {
    "network": "Astuce (Métropole Rouen Normandie)",
    "file": "astuce-rouen.zip",
-   "sha256": "04db0b9ca77202c8a05e303192f80dc9536309f5d1a7d207eb8ef186dd1ef695",
-   "bytes": 5360131,
+   "sha256": "baa56e9be75167a02418049be89980a52868d3f4f1e87015e0913c517d3785ee",
+   "bytes": 5476242,
    "bounds": [
     43.0,
     -5.0,
@@ -2601,7 +2615,7 @@
     3.5
    ],
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/c0ebcf01-954a-4d24-b2d8-a00333ffe937",
-   "trips": 22758
+   "trips": 23358
   },
   "izilo-lorient": {
    "network": "Izilo (Lorient Agglomération)",
@@ -2634,7 +2648,7 @@
   "sitac-calais": {
    "network": "Sitac (Calais)",
    "file": "sitac-calais.zip",
-   "sha256": "b196ef80779711e41bfb6344a78be5d26d62418ff2b24fe55461c568e4fa8f33",
+   "sha256": "a7dbe2c62477eea4c70f9a84cf447124e2666129bab8ffe678a471c695ae7a6c",
    "bytes": 2826725,
    "bounds": [
     43.0,
@@ -2690,8 +2704,8 @@
   "tam-montpellier": {
    "network": "TaM (Montpellier, urbain et suburbain)",
    "file": "tam-montpellier.zip",
-   "sha256": "951402b5f85c00c6adacfdef691f8d27dc74d3e05acdac37874ec1038d40d9e3",
-   "bytes": 6947242,
+   "sha256": "672004d8cfdec44077fdaa7bab5004eb658a84b611ecb5ccbc00f0932554c959",
+   "bytes": 7055628,
    "bounds": [
     43.45,
     3.5,
@@ -2699,7 +2713,7 @@
     4.15
    ],
    "origin": "https://gtfsproxy.e-tam.fr/COMMON/GTFS.zip",
-   "trips": 45060
+   "trips": 45764
   },
   "palmbus-cannes": {
    "network": "Palmbus (Cannes Pays de Lérins)",
@@ -2760,8 +2774,8 @@
   "lia-le-havre": {
    "network": "LiA (Le Havre Seine Métropole)",
    "file": "lia-le-havre.zip",
-   "sha256": "2a5eae6ddb7a0109ff7162f04aee54b2515f93d284fc6efc565524fc4914732b",
-   "bytes": 1640207,
+   "sha256": "15bfc797698121f62e62b7f1c2539d112ca1d04ef7bfdcdadb77300e57c0db9b",
+   "bytes": 1640202,
    "bounds": [
     49.35,
     0.0,
@@ -2774,7 +2788,7 @@
   "vai-embrun": {
    "network": "Vaï Embrun",
    "file": "vai-embrun.zip",
-   "sha256": "c8c04709d6f36bf40048d961c62b3d8dea2e8b85b5ee0f32a8a2b8953930b1db",
+   "sha256": "476f207a969364b095ba60cd78c211dbf4f9ec8b4f3fd93f897ea8e2ce19621b",
    "bytes": 15272,
    "origin": "https://transport.data.gouv.fr/resources/84175/download",
    "bounds": [
@@ -2791,7 +2805,7 @@
   "tig-issoudun": {
    "network": "TIG+R Issoudun",
    "file": "tig-issoudun.zip",
-   "sha256": "91a9e2f7ea4532abb9b9d7330d4cc2fb244cf326c1fa3581e2500d07e71f56ff",
+   "sha256": "f5bdc11995a8582d810e34df1780e1834c9769b1877e10b638df8e0bf0341ba4",
    "bytes": 6879,
    "origin": "https://transport.data.gouv.fr/resources/83531/download",
    "bounds": [
@@ -2808,7 +2822,7 @@
   "a-citadina": {
    "network": "A Citadina Porto-Vecchio",
    "file": "a-citadina.zip",
-   "sha256": "b541a04b61eb61da5809c8f7a238d0de1075ccb26f82ac2ebeba6db6b4a8f5da",
+   "sha256": "83a5a74d3214f16acbb03d8b49eed339ddbc44ae39c7d3d1cc542908e97e70a3",
    "bytes": 15293,
    "origin": "https://transport.data.gouv.fr/resources/81252/download",
    "bounds": [
@@ -2825,7 +2839,7 @@
   "a-berlina": {
    "network": "A Berlina",
    "file": "a-berlina.zip",
-   "sha256": "db2559be2a61ad825aa6bcf4efd104941da829fdc95ffe04621cac20fb061abf",
+   "sha256": "e624490cbb182c6ac6ae5a91218c6896ff0cf6f353d7e64b0d3ca369bab8b0c5",
    "bytes": 16757,
    "origin": "https://transport.data.gouv.fr/resources/82995/download",
    "bounds": [
@@ -2842,7 +2856,7 @@
   "a-balanina": {
    "network": "A Balanina",
    "file": "a-balanina.zip",
-   "sha256": "428965a06f75da60bceab7e78b990788990b1d0237c21523c3ef7517caf553ad",
+   "sha256": "07532349619c1fffa2da3226eccf4f03183d61aefbceef3ae481491dea9ee33c",
    "bytes": 20188,
    "origin": "https://transport.data.gouv.fr/resources/84323/download",
    "bounds": [
@@ -2859,7 +2873,7 @@
   "via-strada-corse": {
    "network": "Via Strada Corse",
    "file": "via-strada-corse.zip",
-   "sha256": "336081a2752cbbfc5bb641720c8a37bdb99d60e349df141db29e0176e0d38d2e",
+   "sha256": "e5c5c8407d9627d3786f7b063d901b0e1273ab5b88ef74053f421f64299675f3",
    "bytes": 71601,
    "origin": "https://transport-data-gouv-fr-resource-history-prod.cellar-c2.services.clever-cloud.com/83200/83200.20260707.131624.006772.zip",
    "bounds": [
@@ -2876,7 +2890,7 @@
   "via-bastia": {
    "network": "Via Bastia",
    "file": "via-bastia.zip",
-   "sha256": "a402576c4628d0c880a7133701c6ccfb8ef877a6f416720c3cc763c37ec83d7a",
+   "sha256": "c820c16d722022f8d5ece150f48f53d3d6da2e65f121176efe614c61db414f5d",
    "bytes": 214140,
    "origin": "https://transport.data.gouv.fr/resources/83962/download",
    "bounds": [
@@ -2893,7 +2907,7 @@
   "muvistrada-ajaccio": {
    "network": "Muvistrada Ajaccio",
    "file": "muvistrada-ajaccio.zip",
-   "sha256": "02c2f0d03986c8703edbbf406fac0a3206d2033c59aa972d69b2cb25f447e7b6",
+   "sha256": "8a330a02459bc4d910385633f0f4e3206a2a0dffa56344355ee43840aeff8415",
    "bytes": 109483,
    "origin": "https://transport.data.gouv.fr/resources/83836/download",
    "bounds": [
@@ -2910,7 +2924,7 @@
   "cars-region-puy-de-dome": {
    "network": "Cars Région Puy-de-Dôme",
    "file": "cars-region-puy-de-dome.zip",
-   "sha256": "7cdb6f72214feb4162432939ef75cd3a42aefb0442038ffc0102266f7d88171b",
+   "sha256": "9fe9ebb4f494e198cc075ac51e3d217c7d11271a3e2ad8243f4b537f68dfedb6",
    "bytes": 323165,
    "origin": "https://api.oura3.cityway.fr/dataflow/offre-tc/download?provider=PUY_DE_DOME&dataFormat=GTFS&dataProfil=OPENDATA",
    "bounds": [
@@ -2928,7 +2942,7 @@
   "tm-montauban-periurbain": {
    "network": "TGM Montauban périurbain",
    "file": "tm-montauban-periurbain.zip",
-   "sha256": "f5a66a9eddb2399186096fb5ba0d4b0fa9a90b78acd10ac13c6f4a305030d940",
+   "sha256": "c1b4e9d2fb8e84a53f4c66df5ee5bad030804db897dbdfaf35f088b2c162f767",
    "bytes": 41018,
    "origin": "https://transport.data.gouv.fr/resources/84120/download",
    "bounds": [
@@ -2948,7 +2962,7 @@
   "totoom-occitanie": {
    "network": "TOTOOM (Occitanie)",
    "file": "totoom-occitanie.zip",
-   "sha256": "f1f889188d6e62f066d24a145b01eb70fb8af1183038e0c4f3263e4e3434b264",
+   "sha256": "f46bc37517d274b4db7a9e93087b9210a69e3ca0026ee9c54b77bf8500081e8b",
    "bytes": 12288,
    "origin": "https://static.data.gouv.fr/resources/lignes-totoom-1/20261102-165443/gtfs-totoom-l1-l5-sas-totoom-20261102.zip",
    "bounds": [
@@ -2968,7 +2982,7 @@
   "transpor-pays-or": {
    "network": "TranspOr (Pays de l Or)",
    "file": "transpor-pays-or.zip",
-   "sha256": "5355e0519c300a400f7a91c0fb584e1fd0aa6f93f0435518383a02fed01eb9d4",
+   "sha256": "4d54089a10baf234b6efb730d60a4718a1882313ca8a4f0a7a3206ed02cba2f9",
    "bytes": 31817,
    "origin": "https://static.data.gouv.fr/resources/offre-transport-en-commun-du-reseau-transpor-gtfs/20260831-193302/transp-or-hiver-2026-2027-v2-enchainement-l3-gtfs-2026-08-31-21-32-35.zip",
    "bounds": [
@@ -2988,7 +3002,7 @@
   "capbus-agde": {
    "network": "CapBus (Hérault Méditerranée)",
    "file": "capbus-agde.zip",
-   "sha256": "9f5ff0f76989da8f367d1002217d71090d1a0a09eecd3ab82727cf94487fb90f",
+   "sha256": "1cafa5ee2e86682cb8708c7ac9dc7c44384d7f56222ee7b8cbdcf7420a6715f6",
    "bytes": 150685,
    "origin": "https://zenbus.net/gtfs/static/download.zip?dataset=agdecapbus68429531",
    "bounds": [
@@ -3005,7 +3019,7 @@
   "ole-lunel": {
    "network": "Olé (Lunel Agglo)",
    "file": "ole-lunel.zip",
-   "sha256": "3506f00aa98ca9636cee3986ab9f0d3f581786d8a5d8068d818d35524bed9bb7",
+   "sha256": "869e8ebbb2b9e691b414f2307120fbb43c135247141245470c04aabdb85086d3",
    "bytes": 54153,
    "origin": "https://transport.data.gouv.fr/resources/83852/download",
    "bounds": [
@@ -3022,7 +3036,7 @@
   "passe-pont-rabastens": {
    "network": "Le Passe Pont Rabastens Couffouleux",
    "file": "passe-pont-rabastens.zip",
-   "sha256": "d151ba7a83c409467a1a9630ae651708160ad791e1fde0632858725abc1d3c1d",
+   "sha256": "1670445e4fa2925a3e2bda3a75b2693af8866ce446f53af4d23d6a6a042e6633",
    "bytes": 10986,
    "origin": "https://transport.data.gouv.fr/resources/82196/download",
    "bounds": [
@@ -3039,7 +3053,7 @@
   "libea-albi-periurbain": {
    "network": "LibéA Albi périurbain",
    "file": "libea-albi-periurbain.zip",
-   "sha256": "1388b543b321223d11872e0e05de779ae6840ec256c6421aa49601488dbdd550",
+   "sha256": "36c4e86eb9d6f8278b0adb26568f8b306e5e53a96a695acca05b9f2618962d34",
    "bytes": 50971,
    "origin": "https://transport.data.gouv.fr/resources/81522/download",
    "bounds": [
@@ -3056,7 +3070,7 @@
   "libea-albi-navettes": {
    "network": "LibéA Albi navettes",
    "file": "libea-albi-navettes.zip",
-   "sha256": "6a3bd8984dbdb0ca30c119599f85c734d01461c2d47f936040a1a3709fc4f573",
+   "sha256": "ec925032c3bd9ed34adf7758926c2db3fac0eb7c3f5f65a529e497c8455bf538",
    "bytes": 12249,
    "origin": "https://transport.data.gouv.fr/resources/79728/download",
    "bounds": [
@@ -3073,7 +3087,7 @@
   "libea-albi-urbain": {
    "network": "LibéA Albi urbain",
    "file": "libea-albi-urbain.zip",
-   "sha256": "97414e706a5d78d260b6f21041bd0a6d5472e07d4134e6a917e39ceb9c3b47d5",
+   "sha256": "aa4f9b99774eddd5695890bf55bbf630b0c47f2ce8fb6cf9284a352cb9adc21e",
    "bytes": 402927,
    "origin": "https://transport.data.gouv.fr/resources/79687/download",
    "bounds": [
@@ -3090,7 +3104,7 @@
   "bastibus-villefranche": {
    "network": "Bastibus Villefranche-de-Rouergue",
    "file": "bastibus-villefranche.zip",
-   "sha256": "34c496d096d9cb797d445d1ee4fcdc75e39fbaf298782eba04b69d6267c31094",
+   "sha256": "069c5d7007140f94a6a5619c54706b0860db505c90cc83b8d83146389c574a58",
    "bytes": 5842,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/11c69ecf-c9c0-4f90-a163-10510b7558ef",
    "bounds": [
@@ -3107,7 +3121,7 @@
   "tub-decazeville": {
    "network": "TUB Decazeville",
    "file": "tub-decazeville.zip",
-   "sha256": "2e4e6abd2693b9e0aeeeea634f377d97e6712eff228f8c2d14a5058e09c97c20",
+   "sha256": "35d23b88f251d95f37a0bc64e6e2531585d1779b14eda74c6a9a90060a836cde",
    "bytes": 35189,
    "origin": "https://transport.data.gouv.fr/resources/11492/download",
    "bounds": [
@@ -3124,7 +3138,7 @@
   "agglobus-rodez": {
    "network": "Agglobus Rodez",
    "file": "agglobus-rodez.zip",
-   "sha256": "26216aeef4575d0fd58eeeabb857fcc3e524be846a7e6e344e1073ca71ec3c28",
+   "sha256": "8ee26e19d366a2383b6fe20c334aa8a893065e7d38b0d48ecd8dc3346261cea3",
    "bytes": 342686,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/f17028a4-61ff-4b84-8856-f7c8937a2c28",
    "bounds": [
@@ -3141,7 +3155,7 @@
   "mio-millau": {
    "network": "Mio Millau",
    "file": "mio-millau.zip",
-   "sha256": "7958156273cb09e509c08a7bfb43f0917ac5743bea86d59c6c9d6b0286dd3f47",
+   "sha256": "ed4d2287bf13c85ca26aea30ca8d3aeced9c1518bc7b35153dbe8f17675711a3",
    "bytes": 33411,
    "origin": "https://transport.data.gouv.fr/resources/83978/download",
    "bounds": [
@@ -3158,7 +3172,7 @@
   "tm-montauban-urbain": {
    "network": "Transports Montalbanais",
    "file": "tm-montauban-urbain.zip",
-   "sha256": "24cd7dadaf6681e150d84e122bf679f1cff6ef308f38727dbb1e67c96502bf5d",
+   "sha256": "531d36d57d0da5d9d0c1f753a3225c253c614805185376ce27690d6cc70d9ad4",
    "bytes": 243637,
    "origin": "https://transport.data.gouv.fr/resources/84120/download",
    "bounds": [
@@ -3178,7 +3192,7 @@
   "navette-oloron": {
    "network": "La Navette Oloron",
    "file": "navette-oloron.zip",
-   "sha256": "3f7c28e4af8be746b58a89651806f27e51d1d49bc0e6790a0f5a771b9bd04d53",
+   "sha256": "b8f35812e7d913b64eb63d39dfdb6aa962f0ad8f3466a34b057aedc51ddc1415",
    "bytes": 18782,
    "origin": "https://zenbus.net/gtfs/static/download.zip?dataset=oloron",
    "bounds": [
@@ -3195,7 +3209,7 @@
   "cars-region-pyrenees-atlantiques": {
    "network": "Cars Régionaux 64",
    "file": "cars-region-pyrenees-atlantiques.zip",
-   "sha256": "03dc74ca1dff0e70048cbd9460e99595e3f05effcca820180a000fcca51638fa",
+   "sha256": "d650687d7d18ef60dbc4c187e799e9596f97c55aaefeabbdf2a80ff58db5c895",
    "bytes": 75605,
    "origin": "https://transport.data.gouv.fr/resources/82346/download",
    "bounds": [
@@ -3212,7 +3226,7 @@
   "cars-region-landes": {
    "network": "Cars Régionaux 40",
    "file": "cars-region-landes.zip",
-   "sha256": "9576405093783eec22e6d826ba92e80bee3ece8b5be495c26a32ee88ae53c16f",
+   "sha256": "730db6d32e176a230dc0876ede06e9abc5c53844b580174b9e6a0af2e55e3166",
    "bytes": 23463,
    "origin": "https://transport.data.gouv.fr/resources/82342/download",
    "bounds": [
@@ -3229,7 +3243,7 @@
   "yego-macs": {
    "network": "Yego MACS",
    "file": "yego-macs.zip",
-   "sha256": "eb471d27949d399853b2363620eee8aec07705cff5725ea5a2a8fb7650a88698",
+   "sha256": "3c0f697eb4c212a606a1a4cc01aac2c2092abf8cf76cb2b8dc006502152ad546",
    "bytes": 115464,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/c5c0943e-0830-46ac-ba18-0d95a7227a4a",
    "bounds": [
@@ -3246,7 +3260,7 @@
   "cars-region-lot-et-garonne": {
    "network": "Cars Régionaux 47",
    "file": "cars-region-lot-et-garonne.zip",
-   "sha256": "95599f5649da5783d6e17b241ed260a6bc70d06f0ffe08aa70150943e909d016",
+   "sha256": "f2933d78beeeab36840a53b7d38a59e2744db499d69bdda3a238d78dfff60633",
    "bytes": 36745,
    "origin": "https://transport.data.gouv.fr/resources/82344/download",
    "bounds": [
@@ -3263,7 +3277,7 @@
   "elios-villeneuvois": {
    "network": "Elios Grand Villeneuvois",
    "file": "elios-villeneuvois.zip",
-   "sha256": "4cae8510dc65afd17b35241f48cef2f5c8514a70ef2aae1cabae1e982768237d",
+   "sha256": "04e68cfa62349d3b8a466b5c3d222390653d83f2aa660d5754990b963f87f6b2",
    "bytes": 98739,
    "origin": "https://transport.data.gouv.fr/resources/82189/download",
    "bounds": [
@@ -3280,7 +3294,7 @@
   "mbus-montesquieu": {
    "network": "M'Bus Montesquieu",
    "file": "mbus-montesquieu.zip",
-   "sha256": "512491445c585c84cbdd410fbf6e5bfb9a4d1159fc78079dca7ef617e7d4b2c8",
+   "sha256": "ca7fa6f6b824066b3cc13183057cbccd98c615e8b549ce2abd3557c4d26ce28a",
    "bytes": 5683,
    "origin": "https://transport.data.gouv.fr/resources/81555/download",
    "bounds": [
@@ -3297,7 +3311,7 @@
   "proxbus-jalle": {
    "network": "Proxbus Jalle Eau Bourde",
    "file": "proxbus-jalle.zip",
-   "sha256": "51b31ca604d7c6f06cadbf643f0cb3ea7064d918f2aece5298cb152127a26a57",
+   "sha256": "949fbd4f62685aa4d1ddb31061f744daccb8c43307bb22056c79a06d6352441d",
    "bytes": 23812,
    "origin": "https://transport.data.gouv.fr/resources/81557/download",
    "bounds": [
@@ -3314,7 +3328,7 @@
   "alego-coban": {
    "network": "Alégo Bassin Nord",
    "file": "alego-coban.zip",
-   "sha256": "0ed6aa280eb70faf0ac8a8a4d6cf5030588e464285bbb634606a1c659d21a573",
+   "sha256": "5041ede6257339770250226bc8674537e33c51ea60b2448c4e25cc78448f41f2",
    "bytes": 208519,
    "origin": "https://transport.data.gouv.fr/resources/82155/download",
    "bounds": [
@@ -3331,7 +3345,7 @@
   "baia-cobas": {
    "network": "Baïa Bassin Sud",
    "file": "baia-cobas.zip",
-   "sha256": "964a1415dbe646444ab815f9f88194ed7f5a3c901995845a6503a8cce0e716e1",
+   "sha256": "454e6ce83d3a786e350848248ef5538ecd6fc50a93eb2bfaaad89e51df67b847",
    "bytes": 298832,
    "origin": "https://transport.data.gouv.fr/resources/82319/download",
    "bounds": [
@@ -3348,7 +3362,7 @@
   "cars-region-gironde": {
    "network": "Cars Régionaux 33 - Gironde",
    "file": "cars-region-gironde.zip",
-   "sha256": "20f895c65c4bd5e76ce7d8874fa013a117721a2244eea7371739bc6b709d8623",
+   "sha256": "f84ecb5487f488cd2b1a806a14c75cac264d96395b6eb04b5f4d5b2b105cbc40",
    "bytes": 540279,
    "origin": "https://transport.data.gouv.fr/resources/82338/download",
    "bounds": [
@@ -3365,7 +3379,7 @@
   "respire-ile-de-re": {
    "network": "RespiRé",
    "file": "respire-ile-de-re.zip",
-   "sha256": "744a2b4a5c288f6eee2cf8062daa566fae2848177b0f97100b7c035aa56403ef",
+   "sha256": "4c49667460164f1fe0f9e6d7f16b36f2103299a9f40e5d921c74487b4bb53035",
    "bytes": 3580,
    "origin": "https://transport.data.gouv.fr/resources/8597/download",
    "bounds": [
@@ -3382,7 +3396,7 @@
   "ariane-aunis": {
    "network": "Navette Ariane Aunis Atlantique",
    "file": "ariane-aunis.zip",
-   "sha256": "34d799ea5717548f7c387c14fca5ca1cd4debe4d30e64f82e739c8071564c095",
+   "sha256": "b3de928468d8d18d5654b863941b182b35d2a1e9ceb387eb63632488b93a8db5",
    "bytes": 4130,
    "origin": "https://www.pigma.org/public/opendata/nouvelle_aquitaine_mobilites/publication/cc_aunis_atlantique-aggregated-gtfs.zip",
    "bounds": [
@@ -3399,7 +3413,7 @@
   "cars-region-charente-maritime": {
    "network": "Cars Régionaux 17 - Charente Maritime",
    "file": "cars-region-charente-maritime.zip",
-   "sha256": "ede5ec0cde391a2114cbaeb3b6e716c5f3fea9deae503e9d5a2b9a6dad37903b",
+   "sha256": "e117fcf900e6f83715b72cbca9b70fd7718e87836a6e6e579bc460d657cb9de0",
    "bytes": 109380,
    "origin": "https://transport.data.gouv.fr/resources/82326/download",
    "bounds": [
@@ -3416,7 +3430,7 @@
   "trema-bressuire": {
    "network": "Tréma Bocage Bressuirais",
    "file": "trema-bressuire.zip",
-   "sha256": "d7bc84d1850edf134adee285b53ef086644c6594f9f2e862123c8a3b0bfd8d5b",
+   "sha256": "8eefb5a16105b8342967dc8929cbfb4c926f5fa705e98761816e3477022b1f70",
    "bytes": 84300,
    "origin": "https://transport.data.gouv.fr/resources/82363/download",
    "bounds": [
@@ -3433,7 +3447,7 @@
   "tbus-thouars": {
    "network": "T'Bus Thouars",
    "file": "tbus-thouars.zip",
-   "sha256": "c63df8a055f29f4bcdacc033ed0fd844ba7b3482224d9a40c48e39f798de4fa4",
+   "sha256": "2c1fdacb25760bac646edcffc35b23597736acf8f0dba431107b5c1de55e7a2e",
    "bytes": 9893,
    "origin": "https://www.pigma.org/public/opendata/nouvelle_aquitaine_mobilites/publication/cc_du_thouarsais-aggregated-gtfs.zip",
    "bounds": [
@@ -3450,7 +3464,7 @@
   "filbus-saint-maixent": {
    "network": "Fil Bus Saint-Maixentais",
    "file": "filbus-saint-maixent.zip",
-   "sha256": "cdf44857ca1a14cd87ff5970a2ff39896a76575a155066d87f56fc3d25215261",
+   "sha256": "963ca8f347f76ec09b337b43a696360b026a56bc70f7c521fb900edbcc6ee46e",
    "bytes": 6044,
    "origin": "https://transport.data.gouv.fr/resources/84279/download",
    "bounds": [
@@ -3467,7 +3481,7 @@
   "pybus-parthenay": {
    "network": "Pybus Parthenay",
    "file": "pybus-parthenay.zip",
-   "sha256": "0c91e2db302cf100f3e085ee2855b85be82f8344d5b937d4f4b1346e11e87bb4",
+   "sha256": "003082008d410b94e30eba6abcf99ab8fd5369f0c83cf1a62af1c15f0e9ab18a",
    "bytes": 7816,
    "origin": "https://transport.data.gouv.fr/resources/82619/download",
    "bounds": [
@@ -3484,7 +3498,7 @@
   "cars-region-deux-sevres": {
    "network": "Cars Régionaux 79 - Deux Sèvres",
    "file": "cars-region-deux-sevres.zip",
-   "sha256": "90370aa4f17341512d41aff5afc74a8b6c2839d5560868bf3973c6001d443d03",
+   "sha256": "86df87350d815a7ffbc034a491cba33c59b3d425c73a686cfa35b9cbb426f45d",
    "bytes": 92569,
    "origin": "https://transport.data.gouv.fr/resources/82334/download",
    "bounds": [
@@ -3501,7 +3515,7 @@
   "cars-region-vienne": {
    "network": "Cars Régionaux 86 - Vienne",
    "file": "cars-region-vienne.zip",
-   "sha256": "525176078a8015ec099538e28cfbe1d815299c2e4e5bf7bc8dbe3074509d79fa",
+   "sha256": "17fa88a59e4d86648f7f61024eb5a8ffcbb9e05447717210ac47d3b9850c86ed",
    "bytes": 88651,
    "origin": "https://transport.data.gouv.fr/resources/82332/download",
    "bounds": [
@@ -3518,7 +3532,7 @@
   "cars-region-charente": {
    "network": "Cars Régionaux 16 - Charente",
    "file": "cars-region-charente.zip",
-   "sha256": "5f46d310775c3905ad4a919a7f65e230cf1bab8a02e813371038ed9f6cc999ea",
+   "sha256": "c67e03df36e05cd142879bf0f6ad7795a8d76f07dd1fb11cb23b14c1652f8bb4",
    "bytes": 100225,
    "origin": "https://transport.data.gouv.fr/resources/82324/download",
    "bounds": [
@@ -3535,7 +3549,7 @@
   "cars-region-dordogne": {
    "network": "Cars Régionaux 24 - Dordogne",
    "file": "cars-region-dordogne.zip",
-   "sha256": "a85903804a381688df44248008c71bb1a4b86107b327ba1f5d8ecd41598ef7b1",
+   "sha256": "e24a4b3f6fe252911d15de3e4106d59a903cc63c58f85d9a96eb3d4a201cd07a",
    "bytes": 104804,
    "origin": "https://transport.data.gouv.fr/resources/82336/download",
    "bounds": [
@@ -3552,7 +3566,7 @@
   "cars-region-haute-vienne": {
    "network": "Cars Régionaux 87 - Haute Vienne",
    "file": "cars-region-haute-vienne.zip",
-   "sha256": "3ed89afcaf299a0fa43987e0b0ad0096252c36d3f3d87add5aa2738aa6422b24",
+   "sha256": "1bec69bad8c7f133fe75087e45dd0ecfd50c9087a469d6dacbae64119ad9b7b5",
    "bytes": 96363,
    "origin": "https://transport.data.gouv.fr/resources/82340/download",
    "bounds": [
@@ -3569,7 +3583,7 @@
   "cars-region-creuse": {
    "network": "Cars Régionaux 23 - Creuse",
    "file": "cars-region-creuse.zip",
-   "sha256": "3aa06894370fb3a62705a349f41c308bb1479b12d35f906ba3f389e7c21f61d6",
+   "sha256": "ff1b96ea3091e6f868a96074db4dbe548ddc953712d3a6122e208b705500ef3a",
    "bytes": 50079,
    "origin": "https://transport.data.gouv.fr/resources/82330/download",
    "bounds": [
@@ -3586,7 +3600,7 @@
   "cars-region-correze": {
    "network": "Cars Régionaux 19 - Corrèze",
    "file": "cars-region-correze.zip",
-   "sha256": "5db6a02ecd9c78b431569a015cfae5fbcc525734dc2bea97169333f0f734abbe",
+   "sha256": "33d554dbf277e7a85f90fafcc23c447412b787864f5321a64bf6b1d244279c67",
    "bytes": 57631,
    "origin": "https://transport.data.gouv.fr/resources/82328/download",
    "bounds": [
@@ -3603,7 +3617,7 @@
   "agglobus-gueret": {
    "network": "Agglo Bus Grand Guéret",
    "file": "agglobus-gueret.zip",
-   "sha256": "2fe089006befa0fb52b6c4e7cabc11c80c039413f9d84b9bb533f826bc6c48da",
+   "sha256": "3454a28b61c5e39c48e587fcf225c006ab2ee148685f65335fa67f9f4c881c6f",
    "bytes": 18106,
    "origin": "https://transport.data.gouv.fr/resources/79483/download",
    "bounds": [
@@ -3620,7 +3634,7 @@
   "max-mende": {
    "network": "Max Mende Mobilités (bus urbains de Mende)",
    "file": "max-mende.zip",
-   "sha256": "81a36b7a0bb83df200edf75a3a377c6999d65c10743d276bd9a72212f19b5013",
+   "sha256": "de07758498eebae9d2d5048af605339b862e47984dbdffb986d4a421087b7ae9",
    "bytes": 46393,
    "origin": "https://transport.data.gouv.fr/resources/8487/download",
    "bounds": [
@@ -3637,7 +3651,7 @@
   "transaltitude-isere": {
    "network": "Transaltitude Isère",
    "file": "transaltitude-isere.zip",
-   "sha256": "3ab9933c88ad1a99d7c11c04dddbe36b75d9381f7be0417fd78928080b8a1f85",
+   "sha256": "bc6ff36a77838a1391257e0a172001048768ce673b3addcecd731236f54ef38c",
    "bytes": 16153,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/932fb155-53d5-4717-87e0-b42fe3aa538b",
    "bounds": [
@@ -3654,7 +3668,7 @@
   "remi36-433": {
    "network": "Rémi 36 · 433 Poitiers – Le Blanc – Châteauroux",
    "file": "remi36-433.zip",
-   "sha256": "0f6fb62a78469cd047074fa9379fa07c6181fb7817440d7bdff5614b1d1b4f3d",
+   "sha256": "fa38c0f5deadca42960161a3ef18ce79c40f11c122ee8e1aac9693b07243b97c",
    "bytes": 27437,
    "origin": "https://fr.ftp.opendatasoft.com/centrevaldeloire/OKINAGTFS/GTFS_AO/REMI.zip",
    "bounds": [
@@ -3674,7 +3688,7 @@
   "remi36-800-trousseau": {
    "network": "Rémi 36 · 800 Tours – Loches – Châteauroux",
    "file": "remi36-800-trousseau.zip",
-   "sha256": "f5d683a05a5be00a1ab0935cc678c4b5e5cb52cc08d6aba46469d5cfcf6da9c7",
+   "sha256": "283db3004245befd46b9fa9d5e310125723daa86eed70503c22a1974221c11e1",
    "bytes": 95691,
    "origin": "https://fr.ftp.opendatasoft.com/centrevaldeloire/OKINAGTFS/GTFS_AO/REMI.zip",
    "bounds": [
@@ -3694,7 +3708,7 @@
   "remi36-abfiq": {
    "network": "Rémi 36 · lignes A, B, F, I et Q",
    "file": "remi36-abfiq.zip",
-   "sha256": "4d74a2cf5f725b3a48685e3b7f37cbf6d3fde962b64e4c1618b298bf8535d304",
+   "sha256": "d53dff64e4688cf3884ef0567a10f00bd167877636c16e4edf0740e0963c5a84",
    "bytes": 60634,
    "origin": "https://fr.ftp.opendatasoft.com/centrevaldeloire/OKINAGTFS/GTFS_AO/REMI.zip",
    "bounds": [
@@ -3714,7 +3728,7 @@
   "remi18-regular": {
    "network": "Rémi 18 · lignes 100, 105, 110, 120, 145, 160, 190 et 235",
    "file": "remi18-regular.zip",
-   "sha256": "6d9cbf7c7c766f721ec365b90bc949ce2c469d1f9c4779dfab277969b6a0dd94",
+   "sha256": "2b44327e0dd74c869e514973d75c3a4b114d5da3786801b1d6bef6c83be0ffa7",
    "bytes": 69173,
    "origin": "https://fr.ftp.opendatasoft.com/centrevaldeloire/OKINAGTFS/GTFS_AO/REMI.zip",
    "bounds": [
@@ -3734,7 +3748,7 @@
   "remi18-150-185": {
    "network": "Rémi 18 · lignes 150 et 185",
    "file": "remi18-150-185.zip",
-   "sha256": "0da2e292d1dc86c498654a3c5a2530b1e60523d87aac1b3b159f2713dbcab8b1",
+   "sha256": "af69d6c29b3b459287e07a238474e759460f3589b5aa6ced9fc7c201cf8ba561",
    "bytes": 46380,
    "origin": "https://fr.ftp.opendatasoft.com/centrevaldeloire/OKINAGTFS/GTFS_AO/REMI.zip",
    "bounds": [
@@ -3754,7 +3768,7 @@
   "remi36-v-s": {
    "network": "Rémi 36 · lignes V et S",
    "file": "remi36-v-s.zip",
-   "sha256": "7f43d5a588926a476827de00ec3371f2eb727f2ae08239d2c41f875e02ba0138",
+   "sha256": "003b2617ba323e98fb582eead43977264d4b7ef476b52782ac8c8d03d02e74bd",
    "bytes": 37005,
    "origin": "https://fr.ftp.opendatasoft.com/centrevaldeloire/OKINAGTFS/GTFS_AO/REMI.zip",
    "bounds": [
@@ -3774,7 +3788,7 @@
   "remi36-u": {
    "network": "Rémi 36 · U Vierzon – Issoudun",
    "file": "remi36-u.zip",
-   "sha256": "591f62c60b6472a3f0f681cf3ffbda7a0433154ce71fd1528c30cb7d703cd659",
+   "sha256": "562055e731edb51facd717be8389d56e883970fc80ec42616b4c2d5eabcaef68",
    "bytes": 6348,
    "origin": "https://fr.ftp.opendatasoft.com/centrevaldeloire/OKINAGTFS/GTFS_AO/REMI.zip",
    "bounds": [
@@ -3794,7 +3808,7 @@
   "lignes-azur-nice": {
    "network": "Lignes d'Azur (Nice)",
    "file": "lignes-azur-nice.zip",
-   "sha256": "8cafbccbb6e65e7bda1d0ef33b944f848cc381e950430053e7ba7a65b852a9d5",
+   "sha256": "4fb960a3f1be740badbee6dd72ad6fdd203f91e8d5d0590a369e8e26c746164e",
    "bytes": 5737106,
    "origin": "https://transport.data.gouv.fr/resources/83178/download",
    "bounds": [
@@ -3811,8 +3825,8 @@
   "rtm-marseille": {
    "network": "RTM (Marseille)",
    "file": "rtm-marseille.zip",
-   "sha256": "dcc56c8e3b108ea30f45ad2eb8619e8d6caab5394b453704ff02b552c0ed9e6a",
-   "bytes": 5674813,
+   "sha256": "3e89cd164a639db1040888b98aef2d70c504ee1e165cdfe7331cd6853a0c42a9",
+   "bytes": 5740144,
    "origin": "https://transport.data.gouv.fr/resources/39589/download",
    "bounds": [
     43.25,
@@ -3821,7 +3835,7 @@
     5.46
    ],
    "routes": 111,
-   "trips": 49949,
+   "trips": 51800,
    "stops": 1779,
    "fares": false,
    "horizon_days": 45
@@ -3829,7 +3843,7 @@
   "tcl-lyon": {
    "network": "TCL",
    "file": "tcl-lyon.zip",
-   "sha256": "ef291ee5ca98d90cf2f62e5e2a826dfe4676fffa83ae18b1b7ddaf3522b0c3bc",
+   "sha256": "f8893e9f3a2772087fab42128ee1d7c04b1bd19282eed06bc770d348c9a185f8",
    "bytes": 5246731,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/abebedc6-28cf-4e2e-9c64-db57a40156f8",
    "bounds": [
@@ -3846,7 +3860,7 @@
   "citea-valence": {
    "network": "Citéa (Valence Romans Mobilités)",
    "file": "citea-valence.zip",
-   "sha256": "fbf3866d692cd9f6a54804467ce2cd9e6e103944be4df1497fa48146a3d781ba",
+   "sha256": "032c4cfbc68c91cd6a2ae77dde899200af7fdcda53c866f01c6f41a5b312626f",
    "bytes": 7143844,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/46bf6b5c-68c1-4198-a982-caeee88540a3",
    "bounds": [
@@ -3863,7 +3877,7 @@
   "stas-saint-etienne": {
    "network": "STAS (Saint-Étienne Métropole)",
    "file": "stas-saint-etienne.zip",
-   "sha256": "18e623ef14ffd026d5723721e9ab73eb1d2ac517e440716a89eae67903dcc8d6",
+   "sha256": "1af7c8fa9bdfdbcdc8c1a03628d874f822c1972b308466f612fbc8515f0ac543",
    "bytes": 5581117,
    "origin": "https://bus-prod.saint-etienne-metropole.fr/Public/stas/api/gtfs.aspx",
    "bounds": [
@@ -3880,7 +3894,7 @@
   "t2c-clermont": {
    "network": "T2C (Clermont Auvergne Métropole, SMTC)",
    "file": "t2c-clermont.zip",
-   "sha256": "40470bdde4fbf4ad421d61ee0af847bbc35f8ec8e98b95fc05bbecd12b9be66b",
+   "sha256": "80410605c309729edc91aa7d2be51260a49a94bcc6bebeabe94c7fbd96eff398",
    "bytes": 3355099,
    "origin": "https://opendata.clermontmetropole.eu/api/v2/catalog/datasets/gtfs-smtc/alternative_exports/gtfs",
    "bounds": [
@@ -3897,7 +3911,7 @@
   "cherpa-issoire": {
    "network": "Cherpa (Agglo Pays d'Issoire)",
    "file": "cherpa-issoire.zip",
-   "sha256": "4941929873f958b6822c8813896793b632d26a9cb411e3ce873158e8726c8295",
+   "sha256": "4ed8b6b232abb9a5369d1958eb07470c5049e2ea188db63b911cb721a585c579",
    "bytes": 10194,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/7d54a219-8fe7-4635-a9fc-cefe5e57462e",
    "bounds": [
@@ -3914,8 +3928,8 @@
   "lio-occitanie-nord": {
    "network": "liO Occitanie (Gard, Lozère — limite Ardèche)",
    "file": "lio-occitanie-nord.zip",
-   "sha256": "7b97c14387e55f7d238281ea565dae94b6a8803bffe9c6d8e16cf59c97453279",
-   "bytes": 76038,
+   "sha256": "29c437fd5ab47cbd5091def79953c51d43803a2cc5b05e9e34ae7363c07306c3",
+   "bytes": 80122,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/d747fe79-2915-4cdd-8cc5-51a810baaca5",
    "bounds": [
     44.0,
@@ -3931,7 +3945,7 @@
   "mobigo-bfc-yonne": {
    "network": "Mobigo Yonne (89)",
    "file": "mobigo-bfc-yonne.zip",
-   "sha256": "e88ce02ec152c2b40d15988fb9d47e5fd19ffa63ed5623e7bdbb6b32cbfb2725",
+   "sha256": "657ba9f68e2d99738d8d69edba3a9f0a865e5b5ac1f69df505e3374187c6d5d9",
    "bytes": 30655,
    "origin": "https://exs.mobigo2.cityway.fr/gtfs.aspx?key=OPENDATA&operatorCode=UT89",
    "bounds": [
@@ -3948,7 +3962,7 @@
   "mobigo-bfc-nievre": {
    "network": "Mobigo Nièvre (58)",
    "file": "mobigo-bfc-nievre.zip",
-   "sha256": "0e44677d75b9b885afa1fc3a421dc4f51bd2f714a1ec0dbebeb27c6c3d395771",
+   "sha256": "df04bc01f06f0cadde91dbc845069b47c3c800e96fa1e30b54993025916c55b6",
    "bytes": 78284,
    "origin": "https://exs.mobigo2.cityway.fr/gtfs.aspx?key=OPENDATA&operatorCode=UT58",
    "bounds": [
@@ -3965,7 +3979,7 @@
   "mobigo-bfc-haute-saone": {
    "network": "Mobigo Haute-Saône (70)",
    "file": "mobigo-bfc-haute-saone.zip",
-   "sha256": "474029d9a5f01fb9a3cf98e44a3adad6d526d3b37a6979c341ef4bed868559ce",
+   "sha256": "22dfedb1da084b541f9c6a6e7a2731572016e6a107cc0b00368c1a2bd9e6b784",
    "bytes": 41263,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/27cc46db-561f-42c4-8ab2-8436e64c9921",
    "bounds": [
@@ -3982,7 +3996,7 @@
   "mobigo-bfc-cote-d-or": {
    "network": "Mobigo Côte-d’Or (21)",
    "file": "mobigo-bfc-cote-d-or.zip",
-   "sha256": "2e2d8b1bcd8f683c7bffb6dcc5b3b0d4a8e8313ebbef06b6e194b4374306a213",
+   "sha256": "12392afdc3aa952b66f932c32a9b84a59c9b82e604166ddd5e62b293302919f7",
    "bytes": 136366,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/151b2c7b-e8a9-4873-909e-d376eaeeb1e0",
    "bounds": [
@@ -3999,7 +4013,7 @@
   "mobigo-bfc-doubs": {
    "network": "Mobigo Doubs (25)",
    "file": "mobigo-bfc-doubs.zip",
-   "sha256": "0730e04fc26c8a6a339aa1dc41988c010a03cbd902c5663011467e41feb7b82b",
+   "sha256": "a12527b96b193c564f2762cfe462539434124d3947c3fe54c42061aa603a43e5",
    "bytes": 40506,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/a5f952a8-e0d1-439d-9881-b98fb6c202bb",
    "bounds": [
@@ -4016,7 +4030,7 @@
   "mobigo-bfc-jura": {
    "network": "Mobigo Jura (39)",
    "file": "mobigo-bfc-jura.zip",
-   "sha256": "5c82f4666a815f7270762df0c221d7d9ca5397df000f21a4a7dc86f207691187",
+   "sha256": "23e588e6dee9ddf3dd21c66ffa9dc20ca1d84528410ff52907f675a272be8433",
    "bytes": 51847,
    "origin": "https://exs.mobigo2.cityway.fr/gtfs.aspx?key=OPENDATA&operatorCode=UT39",
    "bounds": [
@@ -4033,7 +4047,7 @@
   "mobigo-bfc-saone-et-loire": {
    "network": "Mobigo Saône-et-Loire (71)",
    "file": "mobigo-bfc-saone-et-loire.zip",
-   "sha256": "4ceae32a100b8be57d551cb924f113c0b45015e23caa12e0bc0a1fbd90a25385",
+   "sha256": "01c1e66ad19ba7da64b162ac867b5902489eaa8743021e733f0d2ff3b49a2121",
    "bytes": 44557,
    "origin": "https://exs.mobigo2.cityway.fr/gtfs.aspx?key=OPENDATA&operatorCode=UT71",
    "bounds": [
@@ -4050,8 +4064,8 @@
   "tisseo-toulouse": {
    "network": "Tisséo (Toulouse)",
    "file": "tisseo-toulouse.zip",
-   "sha256": "d3e1141dc6319e53c89a79c9a09539081efd2c3fa4ecc97173becff406ffd9ed",
-   "bytes": 7766335,
+   "sha256": "c78ee39943176970a803d9a7da053633f4e25641a703242947308b0b36cd9e61",
+   "bytes": 7755859,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/64318177-f5b5-4144-a6be-2d0f22d26c77",
    "bounds": [
     43.2,
@@ -4059,17 +4073,17 @@
     44.0,
     1.95
    ],
-   "routes": 126,
-   "trips": 42364,
-   "stops": 5683,
+   "routes": 125,
+   "trips": 42347,
+   "stops": 5679,
    "fares": true,
    "horizon_days": 21
   },
   "zou-proximite-nord": {
    "network": "ZOU ! Proximité (Hautes-Alpes, Vaucluse nord — limite Drôme)",
    "file": "zou-proximite-nord.zip",
-   "sha256": "45494d5673a6bd2a26d5847c0d53ee46313972454934dc0ed0010df754d1eeb6",
-   "bytes": 114450,
+   "sha256": "5491b924e73133af5e79b9182f471b56a3dc7ec562aa35b4ef3aa65e9117630e",
+   "bytes": 116836,
    "origin": "https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/",
    "bounds": [
     44.0,
@@ -4077,16 +4091,16 @@
     45.0,
     7.0
    ],
-   "routes": 36,
-   "trips": 610,
-   "stops": 1131,
+   "routes": 37,
+   "trips": 636,
+   "stops": 1139,
    "fares": false
   },
   "zou-express-nord": {
    "network": "ZOU ! Express (Alpes du Sud — limites Isère, Drôme)",
    "file": "zou-express-nord.zip",
-   "sha256": "f8857ba2eade4a222e827d91919daedbfaeefc735e959031ec952e591b4ac962",
-   "bytes": 91394,
+   "sha256": "390d99e192a8c181efbcfbb5c56b005f14893bb6698de6b55eaf17f1c5c1f3d0",
+   "bytes": 91845,
    "origin": "https://transport.data.gouv.fr/resources/82285/download",
    "bounds": [
     44.0,
@@ -4095,14 +4109,14 @@
     7.2
    ],
    "routes": 21,
-   "trips": 820,
-   "stops": 418,
+   "trips": 822,
+   "stops": 419,
    "fares": false
   },
   "fil-bleu-tours": {
    "network": "Fil Bleu (Tours Métropole)",
    "file": "fil-bleu-tours.zip",
-   "sha256": "abfec8fd63fd79358c4a5615bd4d4c1c76026f4a87b4cc5e626521cf9adcf50d",
+   "sha256": "627cd9081c6168e913c9b86e219c8e7e079ce12af934cbecd04beac4c3c2c5ba",
    "bytes": 4026595,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/198b7602-5e74-4d88-b6bc-483af85a2430",
    "bounds": [
@@ -4120,8 +4134,8 @@
   "cts-strasbourg": {
    "network": "CTS (Strasbourg Eurométropole)",
    "file": "cts-strasbourg.zip",
-   "sha256": "b8cc56cffcd434d5b3cc92fc0d1b9745849a1fe438d761e05daac1539c38df1e",
-   "bytes": 5824740,
+   "sha256": "cb67dc5c80478d23115c4c4ff8c05faedfbd9915c8f85e45125f323c0254e250",
+   "bytes": 6118202,
    "origin": "https://transport.data.gouv.fr/resources/79220/download",
    "bounds": [
     48.48,
@@ -4130,16 +4144,16 @@
     7.82
    ],
    "routes": 47,
-   "trips": 38262,
-   "stops": 1305,
+   "trips": 40274,
+   "stops": 1307,
    "fares": false,
    "horizon_days": 28
   },
   "ilevia-lille": {
    "network": "ilévia (Métropole Européenne de Lille)",
    "file": "ilevia-lille.zip",
-   "sha256": "593ab0a807cfc3c80afbbd642d13f37d8a1fea7bec94e58081bb6800b1e2bd5d",
-   "bytes": 8395868,
+   "sha256": "5bf32974d8d3a60feab2c42b4b54b60dd00ce8ca823d0b56e341dfc2e1e7fb62",
+   "bytes": 8408705,
    "origin": "https://transport.data.gouv.fr/resources/81995/download",
    "bounds": [
     50.55,
@@ -4148,7 +4162,7 @@
     3.2
    ],
    "routes": 152,
-   "trips": 37419,
+   "trips": 37555,
    "stops": 4026,
    "fares": true,
    "horizon_days": 45
@@ -4156,8 +4170,8 @@
   "star-rennes": {
    "network": "STAR (Rennes Métropole)",
    "file": "star-rennes.zip",
-   "sha256": "9e0097ab83e1b486ac10a7ab4ba730c3efdbf5dff8483488ab69ede3e1f8b811",
-   "bytes": 3109975,
+   "sha256": "f4024210accfc9228f685035ea6f9789d1d40cc8dc9f6b7d81d750854e43b4fa",
+   "bytes": 3743912,
    "origin": "https://eu.ftp.opendatasoft.com/star/gtfs/GTFS_STAR_BUS_METRO_EN_COURS.zip",
    "bounds": [
     47.98,
@@ -4166,7 +4180,7 @@
     -1.55
    ],
    "routes": 145,
-   "trips": 26109,
+   "trips": 30214,
    "stops": 1609,
    "fares": true,
    "horizon_days": 5
@@ -4174,8 +4188,8 @@
   "naolib-nantes": {
    "network": "Naolib (Nantes Métropole)",
    "file": "naolib-nantes.zip",
-   "sha256": "8462709998a8555b0143c9c21890cf9c0ca694bfc154d0649736709a8b556dba",
-   "bytes": 6162206,
+   "sha256": "77ce48fd550dbcf762b995f3255da127221b914508bb59d8e7162dde8df3ba56",
+   "bytes": 5642863,
    "origin": "https://transport.data.gouv.fr/resources/84101/download",
    "bounds": [
     47.13,
@@ -4184,7 +4198,7 @@
     -1.4
    ],
    "routes": 95,
-   "trips": 45401,
+   "trips": 39268,
    "stops": 3362,
    "fares": true,
    "horizon_days": 7
@@ -4192,8 +4206,8 @@
   "tbm-bordeaux": {
    "network": "TBM (Bordeaux Métropole)",
    "file": "tbm-bordeaux.zip",
-   "sha256": "7022b3bbf5487d66e6a23486c9a27f20bf7ca67e94f2aa7a4fefb5f4db74154b",
-   "bytes": 6270088,
+   "sha256": "ee0179956a69aa69fbb785e0a29b88998dbeb92e3f1ec36f4b851c5fd0686267",
+   "bytes": 5309873,
    "origin": "https://transport.data.gouv.fr/resources/83024/download",
    "bounds": [
     44.75,
@@ -4202,7 +4216,7 @@
     -0.45
    ],
    "routes": 122,
-   "trips": 28800,
+   "trips": 22157,
    "stops": 5195,
    "fares": false,
    "horizon_days": 6
@@ -4210,7 +4224,7 @@
   "irigo-angers": {
    "network": "Irigo (Angers Loire Métropole)",
    "file": "irigo-angers.zip",
-   "sha256": "b581b517ff89f0a0b5bf219fc361775cbafe5f8a7fd041538218d99a2ab18b5a",
+   "sha256": "13d053bd9ea5fb64e41d60b3c5213cc5bb10cb36952b55e972672ed1ca395f2c",
    "bytes": 3211196,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/32f30b64-33f7-43bb-9b6f-34c21c2f83a3",
    "bounds": [
@@ -4228,8 +4242,8 @@
   "tao-orleans": {
    "network": "TAO (Orléans Métropole)",
    "file": "tao-orleans.zip",
-   "sha256": "92663d6a365a955508ccd7d546f5017e28bc6c1c3241746677b09ba0d386c37c",
-   "bytes": 3652884,
+   "sha256": "340588eff8189b33ef5989212212b1c9ba718554e4a6b6cc5176c2d41d0140a7",
+   "bytes": 3351621,
    "origin": "https://transport.data.gouv.fr/resources/83751/download",
    "bounds": [
     47.8,
@@ -4238,7 +4252,7 @@
     2.05
    ],
    "routes": 41,
-   "trips": 19088,
+   "trips": 16749,
    "stops": 1262,
    "fares": false,
    "horizon_days": 15
@@ -4246,7 +4260,7 @@
   "ametis-amiens": {
    "network": "Ametis (Amiens Métropole)",
    "file": "ametis-amiens.zip",
-   "sha256": "136e7da5aae7889967d6282b56e01eeb3845212816ab2701b744cc233dd9e907",
+   "sha256": "7c453d3f63ac542adbd3688e194bbd6fc00c8499763fb78547ba46a9a475a8e7",
    "bytes": 1704546,
    "origin": "https://transport.data.gouv.fr/resources/80705/download",
    "bounds": [
@@ -4264,7 +4278,7 @@
   "vitalis-poitiers": {
    "network": "Vitalis (Grand Poitiers)",
    "file": "vitalis-poitiers.zip",
-   "sha256": "80ea37568e21e0374643e0d026b24b7e8259a4444ab58e6692b573d331a92d0b",
+   "sha256": "a9422bb2176f25cb1fc7b3a996cf253554221951df67f2dfce91e9490b852cd3",
    "bytes": 961908,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/82146378-f019-4048-aa16-7328081b0369",
    "bounds": [
@@ -4282,7 +4296,7 @@
   "filibus-chartres": {
    "network": "Filibus (Chartres Métropole)",
    "file": "filibus-chartres.zip",
-   "sha256": "ef6c412df02a2c659f91caee71ea914425bbac64ca90340983962f201fbb150c",
+   "sha256": "3cd05f033c9d81e3bedb251c036ba719e7256ca1f78960e31deba396b0f82aaa",
    "bytes": 1925196,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/8d4c3e5c-1702-4649-b47a-b16c6016dcc6",
    "bounds": [
@@ -4300,7 +4314,7 @@
   "agglobus-bourges": {
    "network": "Agglobus (Bourges)",
    "file": "agglobus-bourges.zip",
-   "sha256": "0d04a7a2289643bc5b0fa6ebe5b2b20407d3908d6b9636c1fca00cb86392a77f",
+   "sha256": "ea12819ee3700fee8bdd2e5ef0f42c7d96bf6ceaa199dcd8f71d369fd3b047fa",
    "bytes": 632854,
    "origin": "https://transport.data.gouv.fr/resources/83519/download",
    "bounds": [
@@ -4318,7 +4332,7 @@
   "artis-arras": {
    "network": "Artis (CU d'Arras)",
    "file": "artis-arras.zip",
-   "sha256": "383b3b26a2fa67676e7a8f0c905bed9e192f16ad254b33336c9c4c0de616b004",
+   "sha256": "44af73697a5cae16f6b4ea0a2ef97069e233b2d9e197124007d1a53e224772fd",
    "bytes": 566467,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/4ded8fb3-a38d-45c5-b4a7-a2f6ac17ba4f",
    "bounds": [
@@ -4336,7 +4350,7 @@
   "eveole-douai": {
    "network": "Evéole (Douaisis)",
    "file": "eveole-douai.zip",
-   "sha256": "2703ade9b6f8bd06183ffba85ea263f033089823e3fe9ab7b464d8fd8d7550f8",
+   "sha256": "e19c8290ffc353b5be24895bc370498ca32f9cacf1d57319cdd3d27394385a1a",
    "bytes": 643736,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/99cf5e2f-87c2-4ff1-bc0d-32f04cc213ab",
    "bounds": [
@@ -4354,8 +4368,8 @@
   "idfm-paris": {
    "network": "Île-de-France Mobilités (Paris intra-muros)",
    "file": "idfm-paris.zip",
-   "sha256": "80968bf2203432f2a80af92e3d063e6d960b3bb9565deee66ee5121b2f7dc5bb",
-   "bytes": 8225956,
+   "sha256": "8e9df1d2f249455940e5fbe86a87efce70aeada8fc6a03ba965f3fb31dc20f5e",
+   "bytes": 8377461,
    "origin": "https://transport.data.gouv.fr/resources/80921/download",
    "bounds": [
     48.81,
@@ -4364,7 +4378,7 @@
     2.43
    ],
    "routes": 279,
-   "trips": 53346,
+   "trips": 54149,
    "stops": 6630,
    "fares": false,
    "horizon_days": 1
@@ -4372,8 +4386,8 @@
   "transilien-idf": {
    "network": "SNCF Transilien / RER (Île-de-France)",
    "file": "transilien-idf.zip",
-   "sha256": "1ac65d98ca821d4c5b19b5ce62dfec53ef14642aef2c9b8817428cd409bb66cd",
-   "bytes": 5750531,
+   "sha256": "b217d09c54e40983a63f49de7a6b341eec6371ce44e5b41ff58bdac3f549131f",
+   "bytes": 5005629,
    "origin": "https://eu.ftp.opendatasoft.com/sncf/gtfs/transilien-gtfs.zip",
    "bounds": [
     48.05,
@@ -4382,17 +4396,17 @@
     3.6
    ],
    "routes": 35,
-   "trips": 30520,
-   "stops": 2431,
+   "trips": 26439,
+   "stops": 2441,
    "fares": false,
    "horizon_days": 21
   },
   "tpg-geneve": {
    "network": "TPG (Genève, zone 10 et lignes transfrontalières) + Alpbus Fournier (ligne 272 Annecy↔Genève)",
    "file": "tpg-geneve.zip",
-   "sha256": "595de697870129451834461eebe23eba05bcc9cbc0cca34648f33fa170e61f46",
-   "bytes": 5237710,
-   "origin": "https://files.mobilitydatabase.org/mdb-2898/mdb-2898-202612010115/mdb-2898-202612010115.zip",
+   "sha256": "1cc52818cdd4dd0b357e42c1c3c97811d9bf242a0db8ce6136dfe4dc53fe3ab3",
+   "bytes": 5234847,
+   "origin": "https://files.mobilitydatabase.org/mdb-2898/mdb-2898-202612040154/mdb-2898-202612040154.zip",
    "bounds": [
     45.85,
     5.9,
@@ -4412,7 +4426,7 @@
   "atoumod-altobus-alencon": {
    "network": "Altobus Alençon",
    "file": "atoumod-altobus-alencon.zip",
-   "sha256": "08d007dd972123a776c580e8bf6514c010896136f581535dd6d278d84c0a5239",
+   "sha256": "b1cbb004bf5980f5c23287a1775fbbe0b9dad904eb872cefea15a2b93c2f7343",
    "bytes": 844990,
    "bounds": [
     48.389889,
@@ -4435,7 +4449,7 @@
   "atoumod-tiva-vire-noireau": {
    "network": "Tiva Vire au Noireau",
    "file": "atoumod-tiva-vire-noireau.zip",
-   "sha256": "60078db1e5d5421a3dd4407908d20e550ca41c40fda7f0c60467d7190b7186dd",
+   "sha256": "55c79ec56e9a991c09fa5a8b61d4640c40fe526ff6b2ec9d78f9e63ea2c9696c",
    "bytes": 7261,
    "bounds": [
     48.830491,
@@ -4458,7 +4472,7 @@
   "atoumod-argentanbus": {
    "network": "ArgentanBus",
    "file": "atoumod-argentanbus.zip",
-   "sha256": "f688b7a21fffec6335f3f8d012ebc4aac6d8e38dc6676ea59ea67c1ed28a8eb7",
+   "sha256": "b8daa3f4bd7f49f297dabed4d3e3c5911a75491c7d8aa2c528698e25c72e2d21",
    "bytes": 28601,
    "bounds": [
     48.702751,
@@ -4481,7 +4495,7 @@
   "atoumod-astrobus-lisieux": {
    "network": "Astrobus Lisieux",
    "file": "atoumod-astrobus-lisieux.zip",
-   "sha256": "377c38091393c180db33c120d79a3886b86ec9cdd0aa0838a1fa154b4e5abfb2",
+   "sha256": "365f7d2c9cb3a415946d119942b1636be156f8f24ad33578ed5ef7109db12692",
    "bytes": 152013,
    "bounds": [
     48.916253,
@@ -4504,7 +4518,7 @@
   "atoumod-ibus-bernay": {
    "network": "I’BUS Bernay",
    "file": "atoumod-ibus-bernay.zip",
-   "sha256": "ceed7b40cc014347e230c8ee7e2a21679b2bde03294f3820347bf741c1b83a15",
+   "sha256": "6ad32278269b07b9246ea25b1bf840d19cc8fb48789806b28379bdd933e7549d",
    "bytes": 7734,
    "bounds": [
     49.068666,
@@ -4527,7 +4541,7 @@
   "atoumod-bybus-bayeux": {
    "network": "Bybus Bayeux",
    "file": "atoumod-bybus-bayeux.zip",
-   "sha256": "f28873870eba72d3c7bbf3c62e14715367aa0ef27a455c05ec1f2f2d37a9d435",
+   "sha256": "e1d5e7dd80a5e3082f4846a9913b9cbdd43de43c7843db3447e7a8674c9b06a9",
    "bytes": 8500,
    "bounds": [
     49.267287,
@@ -4550,7 +4564,7 @@
   "atoumod-cosibus-coutances": {
    "network": "Cosibus Coutances",
    "file": "atoumod-cosibus-coutances.zip",
-   "sha256": "e15fbe4f1c6c02e02aef0b87e0e74fa980d153704bd2edb3be47f9b9e653be8e",
+   "sha256": "c43e92e3707d64daeaea5306685eace2a7ccdeda4b179a192ffb26e493793777",
    "bytes": 7565,
    "bounds": [
     49.033392,
@@ -4573,7 +4587,7 @@
   "atoumod-deep-mob-dieppe": {
    "network": "Deep Mob Dieppe",
    "file": "atoumod-deep-mob-dieppe.zip",
-   "sha256": "ba7978c0cc9178cd3e258c136c4ece7edb71ba56d14dea6d68ed800584df00a2",
+   "sha256": "7906ab70a48fa12ee5b38fa106794b19b851c8a60725637aaf9150c67f43fc4e",
    "bytes": 144115,
    "bounds": [
     49.86508,
@@ -4596,7 +4610,7 @@
   "atoumod-ficibus-fecamp": {
    "network": "Ficibus Fécamp",
    "file": "atoumod-ficibus-fecamp.zip",
-   "sha256": "ef6338ab7328a26c2f04a0095dbeb8bba7b593a1e925ec351ff93c5b858457a4",
+   "sha256": "5888f8e6031a6f5444d84c676dbd735024318936c1312011a54a2b2804fe6b60",
    "bytes": 50099,
    "bounds": [
     49.743522,
@@ -4619,7 +4633,7 @@
   "atoumod-hobus-honfleur": {
    "network": "Hobus Honfleur",
    "file": "atoumod-hobus-honfleur.zip",
-   "sha256": "fd37888027b7ba0caa4f345a60564096c877ec25a8a778530ee5f1115aef60b7",
+   "sha256": "7249a5904cda2f5105daa52036bf6910590097d3c6d962bfca1344834c3b70dd",
    "bytes": 28599,
    "bounds": [
     49.383285,
@@ -4642,7 +4656,7 @@
   "atoumod-le-bus-pont-audemer": {
    "network": "Le Bus Pont-Audemer",
    "file": "atoumod-le-bus-pont-audemer.zip",
-   "sha256": "a3b599e955671955ac0abe215e907db46970c29a5f1c07d6e81a48e271590e7d",
+   "sha256": "e71ec296af0a207bf1db8fc0cec643e1fbc397fcf9c5677ec6f1ec21496e74ac",
    "bytes": 6044,
    "bounds": [
     49.341263,
@@ -4665,7 +4679,7 @@
   "atoumod-lia-le-havre": {
    "network": "LiA Le Havre",
    "file": "atoumod-lia-le-havre.zip",
-   "sha256": "5c0ccc5221d314a1566e06717db2053353d6a952b3a366da16ace6236caa3453",
+   "sha256": "9ba52476447738e1069a742a4fda078d6093212e5d7953f559f6e223a394e812",
    "bytes": 1699841,
    "bounds": [
     49.459106,
@@ -4688,7 +4702,7 @@
   "atoumod-navette-pontorson": {
    "network": "Navette Pontorson–Mont-Saint-Michel",
    "file": "atoumod-navette-pontorson.zip",
-   "sha256": "628bd3041cf67ed87dd7e137e071e11742c9ddab3f0cd1377bb7ab58807a3bfc",
+   "sha256": "3ecf054dbb1c21f39ffff5aa590bbd79cf46d34307d30ef4d4113708303e92bc",
    "bytes": 7953,
    "bounds": [
     48.55235,
@@ -4711,7 +4725,7 @@
   "atoumod-nemus-flers": {
    "network": "Némus Flers",
    "file": "atoumod-nemus-flers.zip",
-   "sha256": "a29cef51f1e3458ecfb90110bc2821ee342bd510f4eb9aceafe7d319ef4fabc7",
+   "sha256": "a6699a778a1cb8b39f8f7075c6845d268f3c1ec213c8b7678d0b748ca32f7dab",
    "bytes": 34753,
    "bounds": [
     48.726472,
@@ -4734,7 +4748,7 @@
   "atoumod-neva-granville": {
    "network": "Néva Granville",
    "file": "atoumod-neva-granville.zip",
-   "sha256": "bda911e48e340049598aae96521c20f2fe154a2b21f845a9b43697136c759c2e",
+   "sha256": "935f08c33c70db89f2a7efeb7a5107a6596c670361fa01f6c8610202eca6fb97",
    "bytes": 94841,
    "bounds": [
     48.797412,
@@ -4757,7 +4771,7 @@
   "atoumod-rezobus-caux-seine": {
    "network": "Rézo’Bus Caux Seine",
    "file": "atoumod-rezobus-caux-seine.zip",
-   "sha256": "99a6e900022b58c16103cb0ed339a6a63934faa9e2c07b0a480ded405bc1cac0",
+   "sha256": "f40e731e5c49515770d5852e99602690c7caf489a1d034a79c971224817d33ae",
    "bytes": 63963,
    "bounds": [
     49.460448,
@@ -4780,7 +4794,7 @@
   "atoumod-semo-seine-eure": {
    "network": "Semo Seine-Eure",
    "file": "atoumod-semo-seine-eure.zip",
-   "sha256": "31caf3da245db23112cfb634825570cdf9184b0b6a2570c8718e70c347b84fc4",
+   "sha256": "153157b4ead4c80fa3f5c607da2906c25a18e188cc7e9c924a4fcf04c938d027",
    "bytes": 1071083,
    "bounds": [
     49.154514,
@@ -4803,7 +4817,7 @@
   "atoumod-slam-saint-lo": {
    "network": "SLAM Saint-Lô",
    "file": "atoumod-slam-saint-lo.zip",
-   "sha256": "08f56e0257b942e2f93f289c3b7cc9f8580bc220796be27cba8d76fcaccda66b",
+   "sha256": "7d82bcb4030cb5af302fe9d3378810b31465d38fa3aae5626c123b61de7e2e69",
    "bytes": 79868,
    "bounds": [
     48.983294,
@@ -4826,7 +4840,7 @@
   "atoumod-nomad-train": {
    "network": "Nomad Train Normandie",
    "file": "atoumod-nomad-train.zip",
-   "sha256": "6dbd500e017b87ec1024fb8efaa334870af17a88ebf419c16382f2e79b1455fa",
+   "sha256": "dfaf297ed7678bb4a6834490bea1c2b21548fcba363d4df2413039bf53ade026",
    "bytes": 180008,
    "bounds": [
     43.302666,
@@ -4849,7 +4863,7 @@
   "atoumod-sngo-vernon": {
    "network": "SN’go Vernon–Les Andelys",
    "file": "atoumod-sngo-vernon.zip",
-   "sha256": "d6efdd1cf57e16f84ee332d97449cfa2631192321a42499cd4322dda180892ee",
+   "sha256": "4da4c777a75220e88aa455fba3af9c474f2f513dfb72f5e226eaf2aba267b889",
    "bytes": 159352,
    "bounds": [
     49.010406,
@@ -4872,7 +4886,7 @@
   "atoumod-astuce-rouen": {
    "network": "Astuce Rouen",
    "file": "atoumod-astuce-rouen.zip",
-   "sha256": "99bc3efe76c77ccaadb584aa89e44e94c5378d129736a918e6f9de01b8d91907",
+   "sha256": "dcd2af486556bbbe10eb073d4b2fad7312f21a13f81edd812ee9a1ed662eab09",
    "bytes": 4221955,
    "bounds": [
     49.262402,
@@ -4895,7 +4909,7 @@
   "atoumod-transurbain-evreux": {
    "network": "Transurbain Évreux",
    "file": "atoumod-transurbain-evreux.zip",
-   "sha256": "7fedba43b12ebb0d22ba378d5da992e63d3184eaea31983d0048713d82a6d383",
+   "sha256": "aa296ee6adf481f55c445ae21b2d4bfc1dd74769d1012f97b0a8c68154cfb10f",
    "bytes": 597116,
    "bounds": [
     48.96367,
@@ -4918,7 +4932,7 @@
   "atoumod-twisto-caen": {
    "network": "Twisto Caen",
    "file": "atoumod-twisto-caen.zip",
-   "sha256": "9e25ba8c421988ff22ced289849566fa5c286c7507e4126a38114438942fe023",
+   "sha256": "05b9f3f1d31cfc4d1598ad579a4d84df659bb2e47eb895e8fcc78ab3ae4fd8e2",
    "bytes": 1752379,
    "bounds": [
     49.074348,
@@ -4941,7 +4955,7 @@
   "atoumod-vikibus-yvetot": {
    "network": "Vikibus Yvetot",
    "file": "atoumod-vikibus-yvetot.zip",
-   "sha256": "a434cf5250a8c431ed449445b6fca9aa49741b597437e2262ead269b12c8d6d4",
+   "sha256": "d04ea9bb6cf694eb45a848415ff9b42903a8634f4327085083af67486653faef",
    "bytes": 16545,
    "bounds": [
     49.606407,
@@ -4964,7 +4978,7 @@
   "atoumod-cap-cotentin": {
    "network": "Cap Cotentin",
    "file": "atoumod-cap-cotentin.zip",
-   "sha256": "54e03c227136d8be5778216ace39a903ea186fd087a592cc9aa562a02a2b8db5",
+   "sha256": "4fdbf2f5a13cd99afb3272e0d58ad1103834d7e20669e2a959435e8a9a21ed5e",
    "bytes": 1047893,
    "bounds": [
     48.104003,
@@ -4987,7 +5001,7 @@
   "atoumod-nomad-car": {
    "network": "Nomad Car Normandie",
    "file": "atoumod-nomad-car.zip",
-   "sha256": "223538f64f4bae15f9fa4fcd7e7ef3877c3af35614ea91433ce4929107451714",
+   "sha256": "12d20fff0618b7aa2d0179556bebdf00faaf55b1200cdd8a1383b112bef7a810",
    "bytes": 749013,
    "bounds": [
     48.226366,
@@ -5010,7 +5024,7 @@
   "atoumod-moca-caux-austreberthe": {
    "network": "MOCA Caux-Austreberthe",
    "file": "atoumod-moca-caux-austreberthe.zip",
-   "sha256": "0dc4cd72c75efa3c501adc5d47b04db7d102b3d781f1f6cf039823fea46ef15b",
+   "sha256": "a2294a5779d6883bee9af0905c6743a01d4e863b4a18a175931942062b645634",
    "bytes": 10616,
    "bounds": [
     49.527376,
@@ -9294,6 +9308,6 @@
  },
  "oura": {
   "source": "https://api.oura3.cityway.fr/dataflow/offre-tc/download?provider=OURA&dataFormat=GTFS&dataProfil=OPENDATA",
-  "version": "2026-12-03T05:37:52+00:00"
+  "version": "2026-12-03T22:20:01+00:00"
  }
 }
