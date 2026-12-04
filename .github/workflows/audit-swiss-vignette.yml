@@ -1,0 +1,43 @@
+name: Audit Swiss vignette attributes
+on:
+  pull_request:
+    paths:
+      - routes-ui.js
+      - .github/workflows/audit-swiss-vignette.yml
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect actual routing attributes
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          url='https://valhalla1.openstreetmap.de/'
+          def post(path,body):
+              req=urllib.request.Request(url+path,data=json.dumps(body).encode(),headers={'Content-Type':'application/json'})
+              with urllib.request.urlopen(req,timeout=60) as r: return json.load(r)
+          def decode(s):
+              vals=[]; i=0; a=b=0
+              while i<len(s):
+                  n=[]
+                  for _ in range(2):
+                      v=shift=0
+                      while True:
+                          c=ord(s[i])-63;i+=1;v|=(c&31)<<shift;shift+=5
+                          if c<32:break
+                      n.append(~(v>>1) if v&1 else v>>1)
+                  a+=n[0];b+=n[1];vals.append(dict(lat=a/1e6,lon=b/1e6))
+              return vals
+          for name,points in [('Geneva A1',[(46.179,6.113),(46.231,6.111)]),('Geneva centre',[(46.204,6.147),(46.207,6.151)]),('France only',[(45.90,6.12),(45.93,6.12)])]:
+              route=post('route',dict(locations=[dict(lat=a,lon=b) for a,b in points],costing='auto'))
+              shape=decode(route['trip']['legs'][0]['shape'])
+              trace=post('trace_attributes',dict(shape=shape,costing='auto',shape_match='map_snap',filters=dict(action='include',attributes=['edge.road_class','edge.use','edge.toll','edge.begin_shape_index','edge.end_shape_index','admin.country_code','node.admin_index','shape','matched.point','matched.type','matched.edge_index','matched.distance_from_trace_point'])))
+              admins=trace.get('admins',[])
+              edges=trace.get('edges',[])
+              assert edges and admins, (name,'missing attributes')
+              countries=[admins[e['end_node']['admin_index']]['country_code'] for e in edges]
+              required=any(c=='CH' and e.get('toll') is True and (e.get('road_class') in ('motorway','trunk') or e.get('use')=='ramp') for c,e in zip(countries,edges))
+              print(name, 'countries:',sorted(set(countries)), 'required:',required, 'edges:',len(edges),flush=True)
+              assert required == (name=='Geneva A1'), (name,required)
+          PY

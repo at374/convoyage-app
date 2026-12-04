@@ -291,7 +291,39 @@
   const CH = [[5.96,46.13],[6.05,46.25],[6.25,46.33],[6.55,46.45],[6.80,46.40],[6.85,46.15],[6.97,46.03],[7.05,45.92],[7.17,45.87],[7.45,45.92],[7.66,45.98],[7.87,45.94],[8.12,46.10],[8.45,46.25],[8.8,46.05],[8.85,45.97],[9.02,45.83],[9.15,45.9],[9.1,46.18],[9.28,46.5],[9.6,46.3],[10.05,46.2],[10.45,46.52],[10.45,46.87],[10.2,46.87],[9.88,47.0],[9.5,47.06],[9.53,47.27],[9.65,47.5],[9.4,47.65],[8.9,47.68],[8.55,47.8],[8.4,47.6],[7.9,47.57],[7.6,47.6],[7.5,47.5],[7.0,47.5],[6.9,47.3],[6.7,47.1],[6.4,46.8],[6.35,46.7],[6.15,46.45],[6.1,46.3]];
   const dansCH = (lat, lon) => { let in_ = false; for (let i = 0, j = CH.length - 1; i < CH.length; j = i++) { const [xi, yi] = CH[i], [xj, yj] = CH[j]; if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) in_ = !in_; } return in_; };
   const passeEnSuisse = sh => { let n = 0; for (let k = 0; k < sh.length; k += 4) { if (dansCH(sh[k][0], sh[k][1])) { if (++n >= 3) return true; } else n = 0; } return false; };
-  const NOTE_CH = '<div style="display:block;margin:6px 0;padding:5px 9px;border-radius:8px;background:#fff;color:#b00020;border:2px solid #d52b1e;font-weight:800;font-size:.95em;line-height:1.25">🇨🇭 Vignette suisse : 40 CHF <span style="font-weight:600;font-size:.85em">(à acheter avant la frontière, 1 an · hors total péages)</span></div>';
+  const NOTE_CH = '<div style="margin:6px 0;padding:5px 9px;border-radius:8px;background:#fff;color:#b00020;border:2px solid #d52b1e;font-weight:800">🇨🇭 Vignette suisse obligatoire : 40 CHF <span style="font-weight:600;font-size:.85em">(hors total des péages)</span></div>';
+  const NOTE_CH_INCERTAINE = '<div class="rd sub" style="color:#b00020;font-weight:700">🇨🇭 Vignette suisse à vérifier : type de route non confirmé.</div>';
+  // Match the actual polyline, not a second route between its endpoints.
+  const vignetteTrace = async pts => {
+    if (!Array.isArray(pts) || pts.length < 2) return '';
+    // Broad geographic prefilter deliberately includes border areas (Geneva, Basel, etc.).
+    if (!pts.some(p => p[0]>=5.8 && p[0]<=10.7 && p[1]>=45.7 && p[1]<=47.9)) return '';
+    const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(),12000);
+    try {
+      const response = await fetch('https://valhalla1.openstreetmap.de/trace_attributes', {
+        method:'POST', headers:{'Content-Type':'application/json'}, signal:ctl.signal,
+        body:JSON.stringify({shape:pts.map(p=>({lat:p[1],lon:p[0]})),costing:'auto',shape_match:'map_snap',filters:{action:'include',attributes:['edge.road_class','edge.use','edge.toll','edge.begin_shape_index','edge.end_shape_index','admin.country_code','node.admin_index','shape','matched.point','matched.type','matched.edge_index','matched.distance_from_trace_point']}})
+      });
+      if(!response.ok) return NOTE_CH_INCERTAINE;
+      const j=await response.json(), edges=j.edges;
+      if(!Array.isArray(edges)||!edges.length) return NOTE_CH_INCERTAINE;
+      // A matched route must identify the country for every relevant road edge.
+      let unknown=false;
+      for(const e of edges){
+        const country=e.country_code || j.admins?.[e.end_node?.admin_index]?.country_code;
+        if(!country){unknown=true;continue;}
+        if(!/^(CH|CHE)$/i.test(country))continue;
+        if(e.toll===true && (e.road_class==='motorway' || e.road_class==='trunk' || e.use==='ramp')) return NOTE_CH;
+        if(e.road_class==='motorway' || e.road_class==='trunk' || e.use==='ramp' || e.road_class==null) unknown=true;
+      }
+      return unknown ? NOTE_CH_INCERTAINE : '';
+    } catch(_) { return NOTE_CH_INCERTAINE; } finally {clearTimeout(timer);}
+  };
+  const afficherVignette = async (target,pts) => {
+    if(!target) return;
+    const note=await vignetteTrace(pts);
+    if(target.isConnected) target.innerHTML=note;
+  };
   // V283 (12 nov. 2026, demande de Laurent) : quand le tarif officiel exact manque, estimation « ≈ » = km à péage × tarif moyen local (médiane des tarifs officiels par case de 1° ; Classe 2 = 1,85 × Classe 1), arrondie à 0,10 €. Jamais ajoutée aux prix exacts.
   const TAUX_KM = {"47,3":0.126,"48,2":0.195,"47,2":0.146,"47,4":0.099,"48,3":0.112,"46,3":0.122,"46,5":0.098,"46,4":0.115,"47,5":0.097,"45,4":0.115,"45,3":0.116,"46,2":0.121,"48,1":0.183,"47,1":0.156,"46,1":0.146,"47,6":0.096,"48,4":0.099,"45,5":0.111,"48,5":0.099,"46,6":0.103,"48,6":0.099,"45,2":0.105,"43,3":0.104,"44,4":0.104,"43,4":0.101,"46,-2":0.103,"46,-1":0.108,"44,0":0.1,"43,0":0.098,"43,-1":0.095,"43,2":0.105,"44,3":0.132,"42,2":0.185,"45,-1":0.105,"48,0":0.182,"47,0":0.149,"47,-1":0.14,"48,-1":0.193,"46,0":0.111,"50,1":0.103,"49,1":0.1,"49,2":0.093,"50,2":0.095,"49,3":0.099,"49,5":0.099,"49,6":0.097,"49,0":0.101};
   // V300 (13 nov. 2026, demande de Laurent) : tarif au km des gares officielles les PLUS PROCHES du tronçon manquant (médiane des tarifs officiels c1/km des paires dont le milieu est dans la case de 0,25° ou ses 8 voisines, ≥ 6 paires) ; repli : médiane par case de 1° (TAUX_KM), puis 0,105.
@@ -412,7 +444,7 @@
     window.CPPh('péage');
     const zone = out.querySelector('[data-peage]');
     let suisse = false;
-    const put = (h, ok) => { if (!zone) return; let hh = h; if (suisse) { const h2 = h.replace(/(<div class="rd gros c2">[\s\S]*?<\/div>)/, '$1' + NOTE_CH); hh = h2 !== h ? h2 : h + NOTE_CH; } zone.innerHTML = hh; LAY('péage'); };   // V290 : liseret vert/rouge à gauche de « Avec péage » supprimé
+    const put = (h, ok) => { if (!zone) return; let hh = h;  zone.innerHTML = hh; LAY('péage'); };   // V290 : liseret vert/rouge à gauche de « Avec péage » supprimé
     const KO = '💶 <b>Prix exact non disponible</b> pour ce trajet.<div class="rd sub"><span>Aucune estimation affichée : seuls les tarifs officiels exacts sont montrés.</span></div>';
     try {
       const A = r.pts || decode(r.polyline);
@@ -532,9 +564,10 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
       const dmin = best.min - fast.min, eco1 = Math.round((fast.c1 - best.c1) * 100) / 100, eco2 = Math.round((fast.c2 - best.c2) * 100) / 100;
       const sg = v => (v >= 0 ? '−' : '+') + euro(Math.abs(v));
       const gros = '<div class="mixGros"><span class="mixPlus">⏱️ ' + (dmin >= 0 ? '+' : '−') + (Math.abs(dmin) >= 60 ? Math.floor(Math.abs(dmin) / 60) + (Math.abs(dmin) >= 120 ? ' heures' : ' heure') + (Math.abs(dmin) % 60 ? ' ' + (Math.abs(dmin) % 60) : '') : Math.abs(dmin) + ' min') + ' par rapport au trajet avec péage</span><span class="mixEco">💰 ' + sg(eco1) + ' (cl. 1) · ' + sg(eco2) + ' (cl. 2) par rapport au trajet avec péage</span></div>';
-      const chOf = p => { try { return !!p && passeEnSuisse(dens(decode(p))); } catch (_) { return false; } }; const noteMix = (chOf(best.lib.poly) || chOf(best.pay.poly)) ? NOTE_CH : '';
+      const chOf = p => { try { return !!p && passeEnSuisse(dens(decode(p))); } catch (_) { return false; } }; const noteMix = '<div data-vignette-mixte></div>';
       const corps = '<b>🟣 Point de bascule : ' + esc(piv) + '</b><br><br>' + (best.ordre === 'FT' ? ligL(dep, piv) + '<br><br>' + ligP(piv, arr) : ligP(dep, piv) + '<br><br>' + ligL(piv, arr)) + '<br><br><b>TOTAL MIXTE</b> : ' + k1(best.km) + ' km · ' + hm(best.min) + '<br>' + P12(best.c1, best.c2) + noteMix + etqs(etqConso(best.km, best.min)) + gros + '<span class="doux">Prix : tarifs officiels. Distance et durée : Google Routes, à vérifier avant départ.</span>';
       zone.innerHTML = BK('bkMixte', 'TRAJET MIXTE', corps);
+      afficherVignette(zone.querySelector('[data-vignette-mixte]'), pts);
     } catch (e) { ko('Trajet mixte indisponible pour l’instant (' + esc(String(e && e.message || e).slice(0, 80)) + ').'); }
   };
   // V267 : consommation moyenne, écarts du trajet sans péage, liens véhicule électrique
@@ -652,11 +685,11 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
     const p = prix.status === 'aucun_peage' ? 'aucun' : (mode === 'DRIVE' && (prix.status === 'prix_inconnu' || prix.status === 'estimation')) ? 'oui (prix exact ci-dessous si disponible)' : 'non disponible';
     const kmH = '🛣 <b>' + (r.distanceKm ?? '—') + ' km</b>' + '<br>⏱️ <b>' + hm(r.durationMinutes) + '</b>';
     const info = mode === 'DRIVE'
-      ? BK('bkKm', 'TRAJET LE PLUS RAPIDE', kmH + tagsRapide(r)) + BK('bkAvec', 'AVEC PÉAGE', '<div data-peage>' + (prix.status === 'aucun_peage' ? '💶 <b>Aucun péage</b> sur ce trajet.' : '💶 Calcul du prix exact…') + '</div>') + (r.sansPeage ? BK('bkSans', 'SANS PÉAGE', '🛣 <b>' + (r.sansPeage.distanceKm ?? '—') + ' km</b><br>⏱️ <b>' + hm(r.sansPeage.durationMinutes) + '</b>' + tagsSans(r)) : '') + '<div data-mixte><div class="doux">🟣 Recherche du trajet mixte moins cher…</div></div>' + '<p class="doux" style="font-size:.8rem">Distance et durée : Google Routes, à vérifier avant départ.</p>'
+      ? BK('bkKm', 'TRAJET LE PLUS RAPIDE', kmH + tagsRapide(r) + '<div data-vignette-rapide></div>') + BK('bkAvec', 'AVEC PÉAGE', '<div data-peage>' + (prix.status === 'aucun_peage' ? '💶 <b>Aucun péage</b> sur ce trajet.' : '💶 Calcul du prix exact…') + '</div>') + (r.sansPeage ? BK('bkSans', 'SANS PÉAGE', '🛣 <b>' + (r.sansPeage.distanceKm ?? '—') + ' km</b><br>⏱️ <b>' + hm(r.sansPeage.durationMinutes) + '</b>' + tagsSans(r) + '<div data-vignette-sans></div>') : '') + '<div data-mixte><div class="doux">🟣 Recherche du trajet mixte moins cher…</div></div>' + '<p class="doux" style="font-size:.8rem">Distance et durée : Google Routes, à vérifier avant départ.</p>'
       : '<p class="doux" style="font-size:.75rem;margin:6px 0 2px">Calculé par Google Routes en mode transports en commun.</p>' + BK('bkKm', 'TRANSPORTS EN COMMUN', kmH) + BK('bkRen', 'PRIX', '🎟️ Le prix sera détaillé quand le calcul des prix SNCF et des autres transports sera activé.') + '<p class="doux" style="font-size:.8rem">Horaires et prix à vérifier sur le site du transporteur (liens ci-dessous).</p>';
     target.innerHTML = info; LAY('résultat');   // V186 : la carte et les villes passent avant les lignes d’infos
     if (mode === 'DRIVE' && !r.polyline) { const zone=target.querySelector('[data-mixte]'); if(zone)zone.textContent='Trajet alternatif non calculable : tracé routier indisponible.'; }
-    if (mode === 'DRIVE' && r.polyline) { try { target.innerHTML = carte(r) + (target.dataset.villes ? BK('bkLieu', 'ITINÉRAIRE', target.dataset.villes) : '') + info; } catch (_) { target.innerHTML = info; } Promise.resolve().then(() => estimerPeage(r, target)).catch(() => {}); setTimeout(() => chercherMixte(r, target), 300); }
+    if (mode === 'DRIVE' && r.polyline) { try { target.innerHTML = carte(r) + (target.dataset.villes ? BK('bkLieu', 'ITINÉRAIRE', target.dataset.villes) : '') + info; } catch (_) { target.innerHTML = info; } afficherVignette(target.querySelector('[data-vignette-rapide]'), decode(r.polyline)); if(r.sansPeage?.polyline) afficherVignette(target.querySelector('[data-vignette-sans]'), decode(r.sansPeage.polyline)); Promise.resolve().then(() => estimerPeage(r, target)).catch(() => {}); setTimeout(() => chercherMixte(r, target), 300); }
   };
   const PEAGE_MEMO = new Map();
   const addBox = (host, id, origin, destination, departureTime, villes, tr, pts) => {
