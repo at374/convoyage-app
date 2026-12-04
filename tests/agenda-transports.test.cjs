@@ -803,7 +803,9 @@ const now = Date.parse('2026-10-27T08:00:00+01:00');
   const fs = require('node:fs');
   const source = fs.readFileSync(require('node:path').join(__dirname, '..', 'app.js'), 'utf8');
   assert.match(source, /refreshTransport\.textContent = '🔄 Actualiser maintenant'/);
-  assert.match(source, /refreshTransport\.onclick = reopenTransport/);
+  assert.match(source, /refreshTransport\.onclick = \(\) =>/);
+  assert.match(source, /reopenTransport\(\);/);
+  assert.match(source, /transportDestinations\.Aller\?\.querySelector/);
   assert.match(source, /panel\.remove\(\);[\s\S]*?bt\.click\(\);/);
   assert.match(source, /hero\.after\(refreshTransport\)/);
 }
