@@ -62,8 +62,13 @@
     const pas = lanes.length === 3 ? 4.2 : 3.2;
     const traces = lanes.map((ln, i) => { const o = (i - (lanes.length - 1) / 2) * pas; const bs = pxL(ln[3]); (window.__cpLn = window.__cpLn || []).push(bs); return '<polyline data-w="' + ln[1] + '" data-i="' + (window.__cpLn.length - 1) + '" data-o="' + o + '" points="' + decal(bs, o).map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '" fill="none" stroke="' + ln[0] + '" stroke-width="' + ln[1] + '"' + (ln[2] ? ' data-d="' + ln[2] + '" stroke-dasharray="' + ln[2] + '"' : '') + ' stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'; }).join('');
     const a = pos(A[0]), b = pos(A[A.length - 1]);
-    const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:100%">' + traces + '<circle cx="' + a[0].toFixed(1) + '" cy="' + a[1].toFixed(1) + '" r="5" fill="#1a9850" stroke="#fff" stroke-width="1.5"/><circle cx="' + b[0].toFixed(1) + '" cy="' + b[1].toFixed(1) + '" r="5" fill="#d93025" stroke="#fff" stroke-width="1.5"/></svg>';
-    return '<div class="cpCarte" data-z="' + z + '" data-ox="' + ox + '" data-oy="' + oy + '" data-w="' + W + '" data-h="' + H + '" style="position:relative;width:100%;aspect-ratio:480/540;overflow:hidden;border-radius:8px;margin-top:8px;background:#ddd;touch-action:pan-y"><div class="cpIn" style="position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0">' + tuiles + '<div class="cpFin" style="position:absolute;left:0;top:0;width:100%;height:100%"></div>' + svg + '</div>' + '<span style="position:absolute;right:2px;bottom:2px;font-size:10px;background:rgba(255,255,255,.8);color:#333;padding:0 4px;border-radius:3px">© OpenStreetMap</span></div><p class="doux">Bleu : avec péages · Vert pointillé : sans péage' + (C ? ' · Violet : trajet mixte' : '') + '. Si les tracés sont les mêmes, ils sont dessinés côte à côte.</p>';
+    // Le point intermédiaire est celui transmis au moteur routier, pas le centre de la commune.
+    const pivot = C && r.mixte.pivot;
+    const pv = pivot && Number.isFinite(pivot.lat) && Number.isFinite(pivot.lng) ? pos([pivot.lng,pivot.lat]) : null;
+    const transitionText = pivot ? (pivot.ordre === 'FT' ? 'Début de la portion avec péage' : 'Début de la portion sans péage') + ' — ' + pivot.nom : '';
+    const marker = pv ? '<circle data-mix-pivot="1" data-r="10" data-sw="2.5" cx="' + pv[0].toFixed(2) + '" cy="' + pv[1].toFixed(2) + '" r="10" fill="#8e24aa" stroke="white" stroke-width="2.5" role="button" tabindex="0" aria-label="' + esc(transitionText).replace(/"/g,'&quot;') + '" style="cursor:pointer"><title>' + esc(transitionText) + '</title></circle>' : '';
+    const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:100%">' + traces + '<circle cx="' + a[0].toFixed(1) + '" cy="' + a[1].toFixed(1) + '" r="5" fill="#1a9850" stroke="#fff" stroke-width="1.5"/><circle cx="' + b[0].toFixed(1) + '" cy="' + b[1].toFixed(1) + '" r="5" fill="#d93025" stroke="#fff" stroke-width="1.5"/>' + marker + '</svg>';
+    return '<div class="cpCarte" data-z="' + z + '" data-ox="' + ox + '" data-oy="' + oy + '" data-w="' + W + '" data-h="' + H + '" style="position:relative;width:100%;aspect-ratio:480/540;overflow:hidden;border-radius:8px;margin-top:8px;background:#ddd;touch-action:pan-y"><div class="cpIn" style="position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0">' + tuiles + '<div class="cpFin" style="position:absolute;left:0;top:0;width:100%;height:100%"></div>' + svg + '</div>' + '<span style="position:absolute;right:2px;bottom:2px;font-size:10px;background:rgba(255,255,255,.8);color:#333;padding:0 4px;border-radius:3px">© OpenStreetMap</span></div><p class="doux">Bleu : avec péages · Vert pointillé : sans péage' + (C ? ' · Violet : trajet mixte' + (pv ? ' · 🟣 Point de bascule : ' + esc(pivot.nom) : '') : '') + '. Si les tracés sont les mêmes, ils sont dessinés côte à côte.</p>';
   };
   const zoomer = box => {
     box.dataset.zoom = '1';
@@ -72,7 +77,7 @@
     const maxScale = 2 ** Math.max(0, 19 - Z0);
     let s = 1, tx = 0, ty = 0, tm = 0;
     const decal2 = (P, o) => { if (!o || P.length < 2) return P; return P.map((p, i) => { const q = P[Math.max(0, i - 2)], r2 = P[Math.min(P.length - 1, i + 2)]; let dx = r2[0] - q[0], dy = r2[1] - q[1]; const n = Math.hypot(dx, dy) || 1; return [p[0] - dy / n * o, p[1] + dx / n * o]; }); };
-    const marques = () => { inn.querySelectorAll('polyline[data-i]').forEach(pl => { pl.setAttribute('stroke-width', (+pl.dataset.w / s).toFixed(3)); if (pl.dataset.d) pl.setAttribute('stroke-dasharray', pl.dataset.d.split(' ').map(x => (x / s).toFixed(2)).join(' ')); }); inn.querySelectorAll('circle').forEach(c => { c.setAttribute('r', (5 / s).toFixed(2)); c.setAttribute('stroke-width', (1.5 / s).toFixed(2)); }); };
+    const marques = () => { inn.querySelectorAll('polyline[data-i]').forEach(pl => { pl.setAttribute('stroke-width', (+pl.dataset.w / s).toFixed(3)); if (pl.dataset.d) pl.setAttribute('stroke-dasharray', pl.dataset.d.split(' ').map(x => (x / s).toFixed(2)).join(' ')); }); inn.querySelectorAll('circle').forEach(c => { c.setAttribute('r', ((+c.dataset.r || 5) / s).toFixed(2)); c.setAttribute('stroke-width', ((+c.dataset.sw || 1.5) / s).toFixed(2)); }); };
     const reoff = () => { inn.querySelectorAll('polyline[data-i]').forEach(pl => { const P = (window.__cpLn || [])[+pl.dataset.i], o = +pl.dataset.o; if (!P) return; pl.setAttribute('points', decal2(P, o / s).map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')); }); };
     const lim = () => { const w = box.clientWidth, h = box.clientHeight; s = Math.max(1, Math.min(maxScale, s)); tx = Math.min(0, Math.max(w * (1 - s), tx)); ty = Math.min(0, Math.max(h * (1 - s), ty)); };
     const fine = () => {
@@ -93,9 +98,19 @@
     bt('+', 6, () => zoomAt(box.clientWidth / 2, box.clientHeight / 2, s * 2));
     bt('\u2212', 48, () => zoomAt(box.clientWidth / 2, box.clientHeight / 2, s / 2));
     bt('\u27f2', 90, () => { s = 1; tx = 0; ty = 0; draw(); });
+    const marker = inn.querySelector('[data-mix-pivot]');
+    if (marker) {
+      const note = document.createElement('div');
+      note.style.cssText = 'display:none;position:absolute;bottom:22px;left:8px;right:8px;background:#fff;color:#58177a;border:2px solid #8e24aa;border-radius:10px;padding:8px;font-weight:700;z-index:4;text-align:center';
+      note.textContent = marker.getAttribute('aria-label');
+      box.appendChild(note);
+      const toggle = e => { e.stopPropagation(); note.style.display = note.style.display === 'none' ? 'block' : 'none'; };
+      marker.addEventListener('click', toggle);
+      marker.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(e); } });
+    }
     const P = new Map(); let d0 = 0, last = 0;
     box.addEventListener('pointerdown', e => {
-      if (e.target.tagName === 'BUTTON') return;
+      if (e.target.tagName === 'BUTTON' || e.target.closest('[data-mix-pivot]')) return;
       P.set(e.pointerId, [e.clientX, e.clientY]);
       try { box.setPointerCapture(e.pointerId); } catch (_) { }
       if (P.size === 2) { const q = [...P.values()]; d0 = Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]); }
@@ -455,7 +470,7 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
       const dep = typeof B.origin === 'string' ? B.origin : 'départ', arr = typeof B.destination === 'string' ? B.destination : 'arrivée';
       const piv = (await nomLieu(best.p.lat, best.p.lng)) || 'point intermédiaire';
       const pts = best.ordre === 'FT' ? decode(best.lib.poly).concat(decode(best.pay.poly)) : decode(best.pay.poly).concat(decode(best.lib.poly));
-      r.mixte = { pts };
+      r.mixte = { pts, pivot: { lat: best.p.lat, lng: best.p.lng, nom: piv, ordre: best.ordre } };
       const tmp = document.createElement('div'); tmp.innerHTML = carte(r);
       const m0 = target.children[0], m1 = target.children[1];
       if (m0 && m1 && m0.querySelector('svg') && tmp.children.length >= 2) { target.replaceChild(tmp.children[0], m0); target.replaceChild(tmp.children[0], m1); }
@@ -468,7 +483,7 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
       const sg = v => (v >= 0 ? '−' : '+') + euro(Math.abs(v));
       const gros = '<div class="mixGros"><span class="mixPlus">⏱️ ' + (dmin >= 0 ? '+' : '−') + (Math.abs(dmin) >= 60 ? Math.floor(Math.abs(dmin) / 60) + (Math.abs(dmin) >= 120 ? ' heures' : ' heure') + (Math.abs(dmin) % 60 ? ' ' + (Math.abs(dmin) % 60) : '') : Math.abs(dmin) + ' min') + ' par rapport au trajet avec péage</span><span class="mixEco">💰 ' + sg(eco1) + ' (cl. 1) · ' + sg(eco2) + ' (cl. 2) par rapport au trajet avec péage</span></div>';
       const chOf = p => { try { return !!p && passeEnSuisse(dens(decode(p))); } catch (_) { return false; } }; const noteMix = (chOf(best.lib.poly) || chOf(best.pay.poly)) ? NOTE_CH : '';
-      const corps = (best.ordre === 'FT' ? ligL(dep, piv) + '<br><br>' + ligP(piv, arr) : ligP(dep, piv) + '<br><br>' + ligL(piv, arr)) + '<br><br><b>TOTAL MIXTE</b> : ' + k1(best.km) + ' km · ' + hm(best.min) + '<br>' + P12(best.c1, best.c2) + noteMix + etqs(etqConso(best.km, best.min)) + gros + '<span class="doux">Prix : tarifs officiels. Distance et durée : Google Routes, à vérifier avant départ.</span>';
+      const corps = '<b>🟣 Point de bascule : ' + esc(piv) + '</b><br><br>' + (best.ordre === 'FT' ? ligL(dep, piv) + '<br><br>' + ligP(piv, arr) : ligP(dep, piv) + '<br><br>' + ligL(piv, arr)) + '<br><br><b>TOTAL MIXTE</b> : ' + k1(best.km) + ' km · ' + hm(best.min) + '<br>' + P12(best.c1, best.c2) + noteMix + etqs(etqConso(best.km, best.min)) + gros + '<span class="doux">Prix : tarifs officiels. Distance et durée : Google Routes, à vérifier avant départ.</span>';
       zone.innerHTML = BK('bkMixte', 'TRAJET MIXTE', corps);
     } catch (e) { ko('Trajet mixte indisponible pour l’instant (' + esc(String(e && e.message || e).slice(0, 80)) + ').'); }
   };
