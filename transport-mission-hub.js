@@ -144,7 +144,7 @@ async function reverseGeocodeFR(win,lat,lon){
   }catch(_){return null;}
  })();
  reverseGeocodeCache.set(key,promise);
- trimMemoryCache(reverseGeocodeCache,lowMemoryDevice(win)?32:256);
+ trimMemoryCache(reverseGeocodeCache,lowMemoryDevice(win)?32:64);
  promise.then(value=>{if(!value&&reverseGeocodeCache.get(key)===promise)reverseGeocodeCache.delete(key);});
  return promise;
 }
@@ -642,7 +642,7 @@ function cachedRouter(router,{storage=null,key='cp_marches_v2',ttlDays=30,maxEnt
  const now=Date.now(),ttl=ttlDays*86400000;
  for(const k of Object.keys(saved))if(!(saved[k]&&now-saved[k].t<ttl))delete saved[k];
  const memory=new Map();let hits=0,misses=0;
- const remember=(k,value)=>{memory.set(k,value);trimMemoryCache(memory,lowMemoryDevice()?32:maxEntries);};
+ const remember=(k,value)=>{memory.set(k,value);trimMemoryCache(memory,lowMemoryDevice()?32:Math.min(96,maxEntries));};
  const persist=()=>{try{const keys=Object.keys(saved);if(keys.length>maxEntries){keys.sort((x,y)=>saved[x].t-saved[y].t).slice(0,keys.length-maxEntries).forEach(k=>delete saved[k]);}
   storage?.setItem(key,JSON.stringify(saved));}catch(_){}};
  function route(a,b){
@@ -1873,7 +1873,7 @@ function makeProviders(r,opts={}){
    return gtfsRealtimeDepartures(new Uint8Array(await response.arrayBuffer()));
   }).catch(()=>null);
   boardingSnapshots.set(source.url,{at:now,promise});
-  trimMemoryCache(boardingSnapshots,lowMemoryDevice(r)?2:16);
+  trimMemoryCache(boardingSnapshots,lowMemoryDevice(r)?2:4);
   return promise;
  }
  const P={};
@@ -1931,7 +1931,7 @@ function makeProviders(r,opts={}){
    stopWorker(new Error('Recherche transport annulée'));
   };
   const releaseIdle=()=>{clearTimeout(idleTimer);idleTimer=null;if(worker&&!workerPending.size)stopWorker(new Error('Worker inactif'));};
-  const scheduleIdle=()=>{if(lowMemoryDevice(r)&&!workerPending.size){clearTimeout(idleTimer);idleTimer=setTimeout(releaseIdle,15000);}};
+  const scheduleIdle=()=>{if(!workerPending.size){clearTimeout(idleTimer);idleTimer=setTimeout(releaseIdle,lowMemoryDevice(r)?15000:30000);}};
   const run=(payload,timeoutMs=90000)=>new Promise((resolve,reject)=>{
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
@@ -1999,7 +1999,7 @@ function makeProviders(r,opts={}){
   try{const l=r.location;if(l&&l.protocol==='https:'&&/(^|\.)github\.io$/.test(l.hostname))deployedBase=new URL('data/gtfs/',l.href).href;}catch(_){}
   // Les réseaux déjà lus restent en mémoire d'une recherche à l'autre (10 au maximum) : la 2e recherche et les actualisations de 5 min sont instantanées.
   const cache=r.__cpHubFeedCache||(r.__cpHubFeedCache=new Map());
-  if(!cache.__w){const o=cache.set.bind(cache);cache.set=(k,v)=>{o(k,v);trimMemoryCache(cache,lowMemoryDevice(r)?2:10);return cache;};cache.__w=true;}
+  if(!cache.__w){const o=cache.set.bind(cache);cache.set=(k,v)=>{o(k,v);trimMemoryCache(cache,lowMemoryDevice(r)?2:3);return cache;};cache.__w=true;}
   const inBounds=(p,b)=>p&&p.lat>=b[0]&&p.lon>=b[1]&&p.lat<=b[2]&&p.lon<=b[3];
   const toISO=(date,clock)=>{
    if(!/^\d{1,3}:[0-5]\d:[0-5]\d$/.test(clock||''))return null;
@@ -3417,7 +3417,7 @@ async function gtfsFeedForDaySchedule(raw){
  }
  dayScheduleTablesCache.delete(key);
  dayScheduleTablesCache.set(key,entry);
- trimMemoryCache(dayScheduleTablesCache,lowMemoryDevice()?1:4);
+ trimMemoryCache(dayScheduleTablesCache,lowMemoryDevice()?1:2);
  return entry.promise;
 }
 async function gtfsTablesForDaySchedule(raw){
@@ -3626,7 +3626,7 @@ async function dayScheduleForLeg(raw){
  }
  const schedule=uniqueDayScheduleRows(rows);
  cache.set(key,schedule);
- trimMemoryCache(cache,lowMemoryDevice()?16:64);
+ trimMemoryCache(cache,lowMemoryDevice()?16:24);
  return schedule.map(row=>({...row}));
 }
 function dayScheduleFromTables(raw,tables,pl){
@@ -3987,7 +3987,7 @@ function card(doc,j,labels,expanded=false,task=null){
  body.appendChild(el(doc,'small','cp-hub-src','Sources : '+j.sources.join(', ')+(j.dataDate?' · données '+j.dataDate:'')));
   c.appendChild(body);
  };
- if(c.addEventListener)c.addEventListener('toggle',()=>{if(c.open)buildBody();else if(lowMemoryDevice(doc.defaultView||root))releaseBody();});
+ if(c.addEventListener)c.addEventListener('toggle',()=>{if(c.open)buildBody();else releaseBody();});
  // Environnements DOM sans événement toggle : construction au clic sur le résumé.
  if(s.addEventListener)s.addEventListener('click',event=>{
   if(!c.open){if(!bodyBuilt)buildBody();return;}
@@ -4006,7 +4006,7 @@ function card(doc,j,labels,expanded=false,task=null){
   }
   if(scrolling)scrollParents.push(scrolling);
   c.open=false;
-  if(lowMemoryDevice(doc.defaultView||root))releaseBody();
+  releaseBody();
   for(const parent of scrollParents){
    const delta=s.getBoundingClientRect().top-top;
    if(Math.abs(delta)>0.5)parent.scrollTop+=delta;
