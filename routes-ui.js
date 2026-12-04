@@ -302,7 +302,7 @@
     try {
       const response = await fetch('https://valhalla1.openstreetmap.de/trace_attributes', {
         method:'POST', headers:{'Content-Type':'application/json'}, signal:ctl.signal,
-        body:JSON.stringify({shape:pts.map(p=>({lat:p[1],lon:p[0]})),costing:'auto',shape_match:'map_snap',filters:{action:'include',attributes:['edge.road_class','edge.use','edge.toll','edge.begin_shape_index','edge.end_shape_index','edge.country_code','admin.country_code','node.admin_index','shape','matched.point','matched.type','matched.edge_index','matched.distance_from_trace_point']}})
+        body:JSON.stringify({shape:pts.map(p=>({lat:p[1],lon:p[0]})),costing:'auto',shape_match:'map_snap',filters:{action:'include',attributes:['edge.road_class','edge.use','edge.toll','edge.begin_shape_index','edge.end_shape_index','admin.country_code','node.admin_index','shape','matched.point','matched.type','matched.edge_index','matched.distance_from_trace_point']}})
       });
       if(!response.ok) return NOTE_CH_INCERTAINE;
       const j=await response.json(), edges=j.edges;
@@ -313,8 +313,8 @@
         const country=e.country_code || j.admins?.[e.end_node?.admin_index]?.country_code;
         if(!country){unknown=true;continue;}
         if(!/^(CH|CHE)$/i.test(country))continue;
-        if(e.road_class==='motorway') return NOTE_CH;
-        if(e.road_class==='trunk' || e.use==='ramp' || e.road_class==null) unknown=true;
+        if(e.toll===true && (e.road_class==='motorway' || e.road_class==='trunk' || e.use==='ramp')) return NOTE_CH;
+        if(e.road_class==='motorway' || e.road_class==='trunk' || e.use==='ramp' || e.road_class==null) unknown=true;
       }
       return unknown ? NOTE_CH_INCERTAINE : '';
     } catch(_) { return NOTE_CH_INCERTAINE; } finally {clearTimeout(timer);}
