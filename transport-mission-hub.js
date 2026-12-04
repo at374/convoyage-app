@@ -1936,7 +1936,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=transferts-gtfs-20261125');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=low-memory-20261204');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -2273,7 +2273,12 @@ function makeProviders(r,opts={}){
        catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}
       }
       if(rows===null){
-       const loaded=(await Promise.all(nets.map(n=>feedFor(n[0],n[1],n[2],date).then(feed=>({...feed,bbox:n[3]})).catch(()=>null)))).filter(Boolean);
+       const loaded=[],parallelism=lowMemoryDevice(r)?1:2;
+       for(let i=0;i<nets.length;i+=parallelism){
+        if(signal?.aborted)return [];
+        loaded.push(...(await Promise.all(nets.slice(i,i+parallelism).map(n=>feedFor(n[0],n[1],n[2],date).then(feed=>({...feed,bbox:n[3]})).catch(()=>null)))).filter(Boolean));
+        await new Promise(resolve=>setTimeout(resolve,0));
+       }
        if(signal?.aborted||loaded.length<1)return [];
        // 21/11/2026 : « Tous les horaires » (Y22) manquait sur les trajets de correspondance — fromGTFS()
        // lit networkUrls/serviceDate par JAMBE (r.legs[i]), jamais attachés ici (seul le moteur direct le
