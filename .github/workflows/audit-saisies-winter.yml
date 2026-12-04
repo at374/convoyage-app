@@ -1,0 +1,48 @@
+name: Audit GTFS Les Saisies hiver
+on:
+  push:
+    branches: [feat/saisies-winter-gtfs-audit]
+    paths: ['.github/workflows/audit-saisies-winter.yml']
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect official GTFS archive
+        run: |
+          python3 - <<'PY'
+          import sys, zipfile, os, datetime, collections, json, math
+          sys.path.insert(0,'scripts')
+          import build_regional_gtfs as g
+          slug='horaires-theoriques-et-temps-reel-de-la-station-de-ski-les-saisies-gtfs-gtfs-rt'
+          url=g.current_dataset_zip(slug,'https://www.data.gouv.fr/api/1/datasets/r/1f6fefc5-5aff-434e-95c5-ed6f03899d35')
+          print('SOURCE',url,flush=True)
+          p=g.download(url,30*1024*1024)
+          try:
+              with zipfile.ZipFile(p) as z:
+                  print('VALIDATION',g.validate(z))
+                  tables={n:g.read_table(z,n)[1] for n in ['agency.txt','routes.txt','stops.txt','trips.txt','calendar.txt','calendar_dates.txt']}
+                  for n in ['agency.txt','routes.txt','calendar.txt','calendar_dates.txt']:
+                      print(n,len(tables[n]),json.dumps(tables[n][:100],ensure_ascii=False))
+                  stops=tables['stops.txt']
+                  for s in stops:
+                      lat,lon=float(s['stop_lat']),float(s['stop_lon'])
+                      assert math.isfinite(lat) and math.isfinite(lon) and 45.60<=lat<=45.90 and 6.30<=lon<=6.80, s
+                  print('STOPS',len(stops),json.dumps(stops[:100],ensure_ascii=False))
+                  trips=collections.Counter(t['service_id'] for t in tables['trips.txt'])
+                  active={}
+                  for day in [datetime.date(2026,12,12),datetime.date(2026,12,19),datetime.date(2027,1,4),datetime.date(2027,2,13)]:
+                      d=day.strftime('%Y%m%d')
+                      ids={c['service_id'] for c in tables['calendar.txt'] if c['start_date']<=d<=c['end_date'] and c[day.strftime('%A').lower()]=='1'}
+                      for c in tables['calendar_dates.txt']:
+                          if c['date']==d:
+                              if c['exception_type']=='1': ids.add(c['service_id'])
+                              elif c['exception_type']=='2': ids.discard(c['service_id'])
+                      active[d]=sum(trips[i] for i in ids)
+                  print('WINTER_TRIPS',json.dumps(active))
+                  assert any(active.values()), 'No winter services demonstrated'
+          finally:
+              os.remove(p)
+          PY
