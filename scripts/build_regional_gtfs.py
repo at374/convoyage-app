@@ -116,7 +116,7 @@ EXTRACT = [
 FILTERED_MIRROR = [
     {'id': 'zou-proximite-sophia', 'network': 'ZOU ! Proximité (Nice, Sophia Antipolis, Grasse, Cannes)',
      'url': 'https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/',
-     'pattern': r'^zop:2$', 'route_ids': {'ZOP:630', 'ZOP:631', 'ZOP:632', 'ZOP:636', 'ZOP:637', 'ZOP:653', 'ZOP:663', 'ZOP:664'},
+     'pattern': r'^zop:2$', 'route_ids': {'ZOP:620', 'ZOP:622', 'ZOP:630', 'ZOP:631', 'ZOP:632', 'ZOP:636', 'ZOP:637', 'ZOP:650', 'ZOP:653', 'ZOP:660', 'ZOP:662', 'ZOP:663', 'ZOP:664'},
      'bounds': [43.53,6.90,43.76,7.31], 'keep_transfers': True, 'download_limit': 120 * 1024 * 1024},
     {'id': 'zou-proximite-nice-menton', 'network': 'ZOU ! Proximité (Nice, Monaco, Menton)',
      'url': 'https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/',
