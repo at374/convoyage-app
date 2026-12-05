@@ -115,15 +115,6 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
-    # Première couronne AURA : candidats PAN, validation avant publication.
-    {'id': 'plm-paray', 'network': 'PLM Paray-le-Monial', 'dataset': 'bus-plm',
-     'url': 'https://transport.data.gouv.fr/resources/84245/download', 'bounds': [46.38,4.03,46.50,4.18]},
-    {'id': 'monten-bus-monteux', 'network': "Mont'en Bus Monteux", 'dataset': 'reseau-de-transport-monten-bus',
-     'url': 'https://transport.data.gouv.fr/resources/84186/download', 'bounds': [43.98,4.91,44.10,5.04]},
-    {'id': 'sorgen-bus-sorgues', 'network': "Sorg'en Bus Sorgues", 'dataset': 'reseau-de-transport-sorgen-bus',
-     'url': 'https://transport.data.gouv.fr/resources/84187/download', 'bounds': [43.97,4.79,44.08,4.98]},
-    {'id': 'uggo-gard-rhodanien', 'network': 'UGGO Gard rhodanien', 'dataset': 'donnees-transport-2024',
-     'url': 'https://transport.data.gouv.fr/resources/83042/download', 'bounds': [43.91,4.29,44.40,4.84]},
     {'id': 'zou-proximite-sophia', 'network': 'ZOU ! Proximité (Nice, Sophia Antipolis, Grasse, Cannes)',
      'url': 'https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/',
      'pattern': r'^zop:2$', 'route_ids': {'ZOP:620', 'ZOP:622', 'ZOP:630', 'ZOP:631', 'ZOP:632', 'ZOP:636', 'ZOP:637', 'ZOP:650', 'ZOP:653', 'ZOP:660', 'ZOP:662', 'ZOP:663', 'ZOP:664'},
@@ -479,6 +470,15 @@ FILTERED_MIRROR = [
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [
+    # Première couronne AURA : candidats PAN, validation avant publication.
+    {'id': 'plm-paray', 'network': 'PLM Paray-le-Monial', 'dataset': 'bus-plm',
+     'url': 'https://transport.data.gouv.fr/resources/84245/download', 'bounds': [46.38,4.03,46.50,4.18]},
+    {'id': 'monten-bus-monteux', 'network': "Mont'en Bus Monteux", 'dataset': 'reseau-de-transport-monten-bus',
+     'url': 'https://transport.data.gouv.fr/resources/84186/download', 'bounds': [43.98,4.91,44.10,5.04]},
+    {'id': 'sorgen-bus-sorgues', 'network': "Sorg'en Bus Sorgues", 'dataset': 'reseau-de-transport-sorgen-bus',
+     'url': 'https://transport.data.gouv.fr/resources/84187/download', 'bounds': [43.97,4.79,44.08,4.98]},
+    {'id': 'uggo-gard-rhodanien', 'network': 'UGGO Gard rhodanien', 'dataset': 'donnees-transport-2024',
+     'url': 'https://transport.data.gouv.fr/resources/83042/download', 'bounds': [43.91,4.29,44.40,4.84]},
     {'id': 'figeac-le-bus', 'network': 'Figeac – Le Bus', 'url': 'https://zenbus.net/gtfs/static/download.zip?dataset=figeac', 'bounds': [44.551,1.955,44.648,2.065]},
     {'id': 'sarlat-bus', 'network': 'Sarlat Bus', 'url': 'https://zenbus.net/gtfs/static/download.zip?dataset=Sarlat', 'bounds': [44.838,1.186,44.941,1.258]},
     {'id': 'lisatis-lavaur', 'network': 'LISATIS (Lavaur)', 
