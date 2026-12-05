@@ -647,5 +647,11 @@
       ],
       "validThrough": "2027-03-19"
     }
-  ]
+  ],
+  "verification": {
+    "sourceLines": "54–67, 248–275",
+    "date": "2026-12-05",
+    "scope": "33 départs et offsets des trois blocs horaires aller comparés au PDF officiel",
+    "gpsVerified": false
+  }
 }
