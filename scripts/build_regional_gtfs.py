@@ -470,6 +470,8 @@ FILTERED_MIRROR = [
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [
+    {'id': 'zou-transdev-rail', 'network': 'ZOU ! Transdev Rail Sud Intermétropole',
+     'url': 'https://www.data.gouv.fr/api/1/datasets/r/764d6d5b-d04e-4aa7-94b7-f8b2274d2964', 'bounds': [43.08,5.35,43.76,7.31]},
     {'id': 'eau-dolle-express', 'network': "Eau d’Olle Express Allemond – Oz", 'dataset': 'telecabine-eau-dolle-express-allemond-oz',
      'url': 'https://static.data.gouv.fr/resources/telecabine-eau-dolle-express-allemond-oz/20261118-085259/gtfs-telecabine-eau-dolle-express-hiver-2026-avril-2027-b.zip', 'bounds': [45.10,5.99,45.17,6.11]},
     {'id': 'grenoble-bastille', 'network': 'Téléphérique de la Bastille Grenoble', 'dataset': 'horaires-theoriques-du-telepherique-de-la-bastille',
