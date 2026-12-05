@@ -10,6 +10,7 @@ on:
       - 'scripts/audit_feurs_duplicates.py'
       - 'scripts/audit_feurs_osm.py'
       - 'scripts/audit_floribus_osm.py'
+      - 'scripts/audit_floribus_duplicates.py'
       - 'data/gtfs-sources/floribus-timetable.json'
       - 'data/gtfs-sources/feurs-urban-timetable.json'
       - 'data/gtfs-sources/feurs-font-or-timetable-2026.json'
@@ -166,3 +167,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate Font de l'Or candidate generator without publishing
         run: python3 tests/test_font_or_gtfs.py -v
+  floribus_duplicates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check existing lines and missing stop aliases
+        run: |
+          set -o pipefail
+          python3 scripts/audit_floribus_duplicates.py | tee /tmp/floribus-duplicates.json
+      - name: Preserve regional candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: floribus-regional-candidates
+          path: /tmp/floribus-duplicates.json
+          if-no-files-found: error
