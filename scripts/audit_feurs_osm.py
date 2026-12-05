@@ -14,11 +14,22 @@ query = """[out:json][timeout:60];(
 node["highway"="bus_stop"](45.70,4.15,45.79,4.27);
 nwr["public_transport"~"^(platform|stop_position)$"](45.70,4.15,45.79,4.27);
 );out center tags;"""
-req = urllib.request.Request("https://overpass-api.de/api/interpreter",
-    data=urllib.parse.urlencode({"data":query}).encode(),
-    headers={"User-Agent":"ConvoyageUltra-stop-audit/1.0"})
-with urllib.request.urlopen(req,timeout=90) as response:
-    payload = json.load(response)
+errors = []
+for endpoint in ("https://overpass-api.de/api/interpreter",
+                 "https://overpass.kumi.systems/api/interpreter"):
+    try:
+        req = urllib.request.Request(endpoint,
+            data=urllib.parse.urlencode({"data":query}).encode(),
+            headers={"User-Agent":"ConvoyageUltra-stop-audit/1.0"})
+        with urllib.request.urlopen(req,timeout=90) as response:
+            payload = json.load(response)
+        if payload.get("remark"):
+            raise RuntimeError(payload["remark"])
+        break
+    except (OSError, ValueError, RuntimeError) as exc:
+        errors.append(str(exc))
+else:
+    raise RuntimeError("; ".join(errors))
 if payload.get("remark"):
     raise RuntimeError(payload["remark"])
 def norm(s):
