@@ -20,6 +20,19 @@ for(const p of pairs){
   const files={};for(const n of fs.readdirSync(dir))if(n.endsWith('.txt'))files[n]=fs.readFileSync(path.join(dir,n),'utf8');
   fs.rmSync(dir,{recursive:true,force:true});
   const idx=gtfs.buildIndex(files);
+  if(p.frequency){
+   const expected=p.frequency;
+   const windows=gtfs.nearbyFrequencyWindows(files,idx,p.date,p.from,p.to,300);
+   const hit=windows.find(window=>window.tripId===expected.tripId
+    &&window.from===expected.originStopId&&window.to===expected.destinationStopId
+    &&sec(window.windowStart)===expected.start&&sec(window.windowEndExclusive)===expected.end
+    &&window.headwaySeconds===expected.headway);
+   r.statut=hit?'OK':'ÉCHEC';
+   r.detail=hit
+    ?p.date+' plage '+hit.windowStart+'–'+hit.windowEndExclusive+' retrouvée (intervalle de '+hit.headwaySeconds+' s)'
+    :p.date+' plage GTFS non retrouvée ('+windows.length+' fenêtres proposées)';
+   rows.push(r);continue;
+  }
   const res=gtfs.nearbyDirectTrips(files,idx,p.date,p.from,p.to,300);
   const list=Array.isArray(res)?res:(res&&res.journeys)||[];
   const want=sec(p.dep);
