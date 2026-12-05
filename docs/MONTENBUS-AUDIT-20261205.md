@@ -1,0 +1,5 @@
+# Montenbus — audit 2026-12-05
+
+Sources concordantes : https://www.ccpmb.fr/transport-mobilite-habitat/montenbus-transport-a-la-demande/ et https://www.montenbus.fr/ : lundi-samedi hors fériés 06:45–19:30, abonnement obligatoire 20 EUR/mois ou 40 EUR/an plein tarif, 30 trajets/mois sans supplément. Réservation selon disponibilité de J-30 à H-15 min. Téléphone 0800201374. Créneau de prise en charge 20 min, précision SMS H-2. Ne pas substituer aux lignes régulières sur mêmes circuits. Communes : Combloux, Cordon, Demi-Quartier, Domancy, Les Contamines-Montjoie, Megève, Passy, Praz-sur-Arly, Saint-Gervais, Sallanches.
+
+Page https://www.montenbus.fr/accueil/ contradictoire (08:30–12:15 et 13:45–18:30, réservation J-10 à veille 17:30). Retenir les deux sources concordantes et vérifier auprès de l'exploitant si nécessaire. Règlement daté décision 19/01/2026 : https://www.montenbus.fr/reglement-montenbus/. Ne jamais confirmer une course sans réservation ; ne pas afficher coût nul sans abonnement actif. Arrêts GPS non vérifiés, aucune intégration moteur ou carte.
