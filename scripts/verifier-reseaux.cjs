@@ -22,7 +22,9 @@ for(const p of pairs){
   const idx=gtfs.buildIndex(files);
   if(p.frequency){
    const expected=p.frequency;
-   const windows=gtfs.nearbyFrequencyWindows(files,idx,p.date,p.from,p.to,300);
+   const windows=p.exactStops
+    ?gtfs.frequencyWindows(files,idx,p.date,...p.exactStops)
+    :gtfs.nearbyFrequencyWindows(files,idx,p.date,p.from,p.to,300);
    const hit=windows.find(window=>window.tripId===expected.tripId
     &&window.from===expected.originStopId&&window.to===expected.destinationStopId
     &&sec(window.windowStart)===expected.start&&sec(window.windowEndExclusive)===expected.end
@@ -33,7 +35,9 @@ for(const p of pairs){
     :p.date+' plage GTFS non retrouvée ('+windows.length+' fenêtres proposées)';
    rows.push(r);continue;
   }
-  const res=gtfs.nearbyDirectTrips(files,idx,p.date,p.from,p.to,300);
+  const res=p.exactStops
+   ?gtfs.directTrips(files,idx,p.date,...p.exactStops)
+   :gtfs.nearbyDirectTrips(files,idx,p.date,p.from,p.to,300);
   const list=Array.isArray(res)?res:(res&&res.journeys)||[];
   const want=sec(p.dep);
   const hit=list.find(j=>Math.abs(sec(j.departure)-want)<=60);

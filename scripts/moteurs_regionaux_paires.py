@@ -32,6 +32,7 @@ for id_,file,b in nets:
         frequency_rows.setdefault(row['trip_id'], []).append(row)
     inb=lambda q:b[0]<=q[0]<=b[2] and b[1]<=q[1]<=b[3]
     founds={}
+    short_pairs={}
     # Les services de montagne peuvent commencer plusieurs semaines après le contrôle.
     seasonal = id_.startswith(('savoie_s','skibus-','navettes-tignes','navettes-val-disere','navettes-bourg-saint-maurice','alpe-huez-','valmobus-','colette-','meribus-','transaltitude-','tignes_','funiculaire-des-arcs','tra_alti21','plagne_','sainte_foy_','seez_','bourg_','arc_','peisey_','courchevel-cable','mistral-telepherique-','biscabus_'))
     horizon = 60 if seasonal else 8
@@ -64,7 +65,7 @@ for id_,file,b in nets:
                     arr=last.get('arrival_time','')
                     if not arr or arr<=dep or last.get('drop_off_type')=='1':continue
                     c=stops[last['stop_id']]
-                    if abs(a[0]-c[0])+abs(a[1]-c[1])<0.002:continue
+                    if a == c:continue
                     pair={'date':d.isoformat(),'jour':cls,'from':{'lat':a[0],'lon':a[1]},'to':{'lat':c[0],'lon':c[1]},'dep':dep}
                     frequencies = frequency_rows.get(t['trip_id'], [])
                     if frequencies and all(row.get('exact_times') != '1' for row in frequencies):
@@ -81,10 +82,17 @@ for id_,file,b in nets:
                             }
                         except (KeyError, TypeError, ValueError):
                             continue
+                    if abs(a[0]-c[0])+abs(a[1]-c[1])<0.002:
+                        # Les quais d'un funiculaire court peuvent tomber dans le même rayon de recherche.
+                        pair['exactStops'] = [first['stop_id'], last['stop_id']]
+                        short_pairs.setdefault(cls, pair)
+                        continue
                     founds[cls]=pair
                     break
                 if cls in founds:break
             if cls in founds:break
+    for cls, pair in short_pairs.items():
+        founds.setdefault(cls, pair)
     # Un calendrier expiré ne prouve pas une fermeture officielle : seulement
     # l'absence de validité future des horaires publiés. Ne jamais inventer de trajets.
     service_ids={t['service_id'] for t in trips}
