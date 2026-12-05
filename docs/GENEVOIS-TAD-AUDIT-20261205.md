@@ -1,0 +1,4 @@
+# TAD Genevois — audit 2026-12-05
+
+https://www.tac-mobilites.fr/transport-la-demande-cc-du-genevois annonce depuis le 01/12/2026 réservation à heure choisie, lundi-vendredi 09–12 et 14–18. https://www.genevoisfrancais-mobilites.fr/t-a-d-dans-la-communaute-de-communes-du-genevois indique encore 06–20, horaires fixes aux points de rabattement, réservation numérique H-2, 3 EUR aller. Divergence à clarifier avant activation ; ne pas générer de courses fixes. Proxigem renommé TAD Genevois français Mobilités, éviter doublon.
+Zone C : Valleiry gare, Viry Église, Saint-Julien gare, Neydens loisirs. Zone D : Saint-Julien gare, Neydens loisirs, Archamps communauté de communes, Collonges marché. Pas de parking privé fermé. Vérifier éligibilité des non-résidents, GPS et réservation. Téléphone 0800047400. Aucun trajet confirmé sans réservation. TAC ligne 4 régulière selon https://www.tac-mobilites.fr/nos-services/bus . Audit documentaire uniquement, moteur et carte inchangés.
