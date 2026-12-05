@@ -341,3 +341,32 @@ jobs:
           name: zou-rail-inventory
           path: /tmp/zou-rail.json
           if-no-files-found: error
+  transdev_rail_validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify official Transdev railway archive
+        run: |
+          set -euo pipefail
+          python3 scripts/build_regional_gtfs.py --network zou-transdev-rail
+          python3 scripts/moteurs_regionaux_paires.py /tmp/transdev-rail.json zou-transdev-rail
+          python3 - <<'PY'
+          import json
+          rows=json.load(open('/tmp/transdev-rail.json'))
+          assert rows and all(r['id']=='zou-transdev-rail' and not r.get('error') and r.get('status')!='calendrier_expire' for r in rows), rows
+          print(json.dumps(rows,ensure_ascii=False))
+          PY
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/transdev-rail.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: transdev-rail-candidate
+          path: |
+            /tmp/transdev-rail.json
+            data/gtfs/zou-transdev-rail.zip
+            data/gtfs/manifest.json
+          if-no-files-found: warn
