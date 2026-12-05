@@ -1001,20 +1001,25 @@ function mergeRideDetails(target,source){
 // Only compare known overlapping local/regional sources, and only when every
 // transit leg has matching line, stop labels, exact times and nearby coordinates.
 // Do not merge based on proximity alone or on partial segment overlap.
-function overlappingBusJourney(a,b){
- const family=l=>{
+function overlappingBusFamily(l){
   const provider=scheduleLabel(l.provider);
   if(/mont en bus|sorg en bus/.test(provider))return 'paca-local';
   if(/zou proximite/.test(provider))return 'paca-regional';
   if(/uggo/.test(provider))return 'occitanie-local';
   if(/lio.*occitanie/.test(provider))return 'occitanie-regional';
   return '';
- };
+}
+function overlappingBusKey(j){
+ const rides=(j.legs||[]).filter(l=>!isFoot(l));
+ if(!rides.some(l=>overlappingBusFamily(l)))return null;
+ return JSON.stringify(rides.map(l=>[scheduleLabel(l.line),scheduleLabel(l.from),scheduleLabel(l.to),ms(l.departure),ms(l.arrival)]));
+}
+function overlappingBusJourney(a,b){
  const x=(a.legs||[]).filter(l=>!isFoot(l)),y=(b.legs||[]).filter(l=>!isFoot(l));
  if(!x.length||x.length!==y.length)return false;
  let overlap=false;
  for(let i=0;i<x.length;i++){
-  const l=x[i],r=y[i],lf=family(l),rf=family(r);
+  const l=x[i],r=y[i],lf=overlappingBusFamily(l),rf=overlappingBusFamily(r);
   if(signature({legs:[l]})===signature({legs:[r]}))continue;
   if(!lf||!rf||lf===rf||lf.split('-')[0]!==rf.split('-')[0]||
    !['Bus','Car'].includes(l.mode)||!['Bus','Car'].includes(r.mode))return false;
@@ -1029,7 +1034,7 @@ function overlappingBusJourney(a,b){
  return overlap;
 }
 function rank(items,task={},includeLongWalk=false){
- const seen=new Map();
+ const seen=new Map(),overlapBuckets=new Map();
  for(const j of items){if(!j||j.durationMinutes===null)continue;
   // Ne pas fusionner toutes les marches sous une clé unique : les points
   // d'accès et les créneaux peuvent différer d'une proposition à l'autre.
@@ -1043,10 +1048,12 @@ function rank(items,task={},includeLongWalk=false){
    j.legs?.[j.legs.length-1]?.toPoint?.lat,j.legs?.[j.legs.length-1]?.toPoint?.lon,
    Math.round(ms(j.departure)/60000),Math.round(ms(j.arrival)/60000)
   ].join('|'):signature(j);
-  const alias=!walkingJourney&&!seen.has(k)?[...seen.entries()].find(([,candidate])=>overlappingBusJourney(candidate,j))?.[0]:undefined;
+  const bucket=walkingJourney?null:overlappingBusKey(j);
+  const keys=bucket?overlapBuckets.get(bucket):null;
+  const alias=!seen.has(k)&&keys?[...keys].find(key=>overlappingBusJourney(seen.get(key),j)):undefined;
   const key=alias??k;
   const old=seen.get(key);
-  if(!old){seen.set(key,j);continue;}
+  if(!old){seen.set(key,j);if(bucket){if(!keys)overlapBuckets.set(bucket,new Set([key]));else keys.add(key);}continue;}
   // Fusion : garder la version la plus complète (marches, prix, temps réel) et cumuler les sources.
   // Comparer les critères dans l'ordre : un prix connu ne doit jamais
   // remplacer un doublon réalisable par une version non réalisable.
