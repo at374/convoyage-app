@@ -191,32 +191,37 @@ jobs:
   savoie_winter:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        network: [valmobus-valmorel, colette-saisies]
+    env:
+      NETWORK: ${{ matrix.network }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Refresh Valmobus and Col'ette official feeds
+      - name: Refresh and validate official winter feed independently
         run: |
-          set -o pipefail
-          python3 scripts/build_regional_gtfs.py --networks valmobus-valmorel colette-saisies
-          python3 scripts/moteurs_regionaux_paires.py /tmp/savoie-winter.json valmobus-valmorel colette-saisies
+          set -euo pipefail
+          python3 scripts/build_regional_gtfs.py --network "$NETWORK"
+          python3 scripts/moteurs_regionaux_paires.py /tmp/savoie-winter.json "$NETWORK"
           python3 - <<'PY'
-          import json
+          import json, os
+          n=os.environ['NETWORK']
           rows=json.load(open('/tmp/savoie-winter.json'))
-          for n in ('valmobus-valmorel','colette-saisies'):
-              group=[r for r in rows if r['id']==n]
-              print(n, json.dumps(group, ensure_ascii=False))
-              assert group and all(not r.get('error') and r.get('status')!='calendrier_expire' for r in group), n
+          group=[r for r in rows if r['id']==n]
+          print(n, json.dumps(group, ensure_ascii=False))
+          assert group and all(not r.get('error') and r.get('status')!='calendrier_expire' for r in group), n
           PY
           node scripts/verifier-moteurs-regionaux.cjs /tmp/savoie-winter.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: savoie-winter-candidates
+          name: savoie-winter-${{ matrix.network }}
           path: |
             /tmp/savoie-winter.json
-            data/gtfs/valmobus-valmorel.zip
-            data/gtfs/colette-saisies.zip
+            data/gtfs/${{ matrix.network }}.zip
             data/gtfs/manifest.json
           if-no-files-found: warn
