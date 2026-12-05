@@ -1,0 +1,896 @@
+{
+  "source": "OpenStreetMap via Overpass",
+  "candidates": {
+    "Akasha": [],
+    "Alpages de Bisanne": [],
+    "Annuit": [],
+    "Arc en Ciel": [],
+    "Belambra": [
+      {
+        "osm_type": "node",
+        "osm_id": 5789581543,
+        "name": "Village Belambra",
+        "lat": 45.7457381,
+        "lon": 6.5379808,
+        "tags": {
+          "alt_name": "Belambra",
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Village Belambra",
+          "public_transport": "platform"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206634155,
+        "name": "Village Belambra",
+        "lat": 45.7457436,
+        "lon": 6.5378716,
+        "tags": {
+          "alt_name": "Belambra",
+          "bus": "yes",
+          "name": "Village Belambra",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206634156,
+        "name": "Village Belambra",
+        "lat": 45.7457644,
+        "lon": 6.5377936,
+        "tags": {
+          "alt_name": "Belambra",
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Village Belambra",
+          "public_transport": "platform"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Belleville": [],
+    "Bisanne 1500 - Le Planay": [],
+    "Bisanne 1500 Station": [],
+    "Bouchère": [],
+    "CCAS": [],
+    "Calgary": [
+      {
+        "osm_type": "node",
+        "osm_id": 9568412736,
+        "name": "Calgary",
+        "lat": 45.7587167,
+        "lon": 6.536939,
+        "tags": {
+          "highway": "bus_stop",
+          "name": "Calgary",
+          "public_transport": "platform"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Centrale EDF": [],
+    "Chalet du Lac": [],
+    "Chalets des Cimes": [
+      {
+        "osm_type": "node",
+        "osm_id": 9568412728,
+        "name": "Chalets des Cimes",
+        "lat": 45.7584033,
+        "lon": 6.5399964,
+        "tags": {
+          "highway": "bus_stop",
+          "name": "Chalets des Cimes",
+          "public_transport": "platform"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Chalets d’émeraude": [],
+    "Chardons": [
+      {
+        "osm_type": "node",
+        "osm_id": 9568412729,
+        "name": "Chardons",
+        "lat": 45.7582536,
+        "lon": 6.5366426,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "highway": "bus_stop",
+          "lit": "yes",
+          "name": "Chardons",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Chenavelle": [
+      {
+        "osm_type": "node",
+        "osm_id": 5843748346,
+        "name": "Chenavelle",
+        "lat": 45.7553169,
+        "lon": 6.5448652,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "check_date:shelter": "2026-07-19",
+          "highway": "bus_stop",
+          "lit": "yes",
+          "name": "Chenavelle",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Entre-Deux-Nants": [],
+    "Espace Erwin-Eckl": [
+      {
+        "osm_type": "node",
+        "osm_id": 8191087485,
+        "name": "Espace Erwin Eckl",
+        "lat": 45.7591315,
+        "lon": 6.5350322,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Espace Erwin Eckl",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 8191087486,
+        "name": "Espace Erwin Eckl",
+        "lat": 45.7590767,
+        "lon": 6.5348551,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Espace Erwin Eckl",
+          "public_transport": "platform",
+          "shelter": "yes"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Grand Panorama": [],
+    "Grand Tétras": [],
+    "Grand-Mont": [
+      {
+        "osm_type": "node",
+        "osm_id": 9568412733,
+        "name": "Grand Mont",
+        "lat": 45.7585329,
+        "lon": 6.5383793,
+        "tags": {
+          "bench": "yes",
+          "highway": "bus_stop",
+          "name": "Grand Mont",
+          "public_transport": "platform",
+          "shelter": "yes"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Hauteluce - La Combe": [],
+    "Hauteluce - Le Chozal": [],
+    "Hauteluce Domaine skiable Val Joly": [],
+    "Hauteluce Village": [],
+    "L'Infernet": [],
+    "La Chaudanne": [],
+    "La Croix": [],
+    "La Perle des Alpes": [],
+    "La Râche": [],
+    "Le Col": [],
+    "Le Hameau du Beaufortain": [],
+    "Le Praz": [
+      {
+        "osm_type": "node",
+        "osm_id": 6206634159,
+        "name": "Hauteluce Le Praz",
+        "lat": 45.7481128,
+        "lon": 6.5787453,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "highway": "bus_stop",
+          "lit": "yes",
+          "name": "Hauteluce Le Praz",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206634160,
+        "name": "Hauteluce Le Praz",
+        "lat": 45.748142,
+        "lon": 6.5786405,
+        "tags": {
+          "bus": "yes",
+          "name": "Hauteluce Le Praz",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 9631884653,
+        "name": "Hauteluce Le Praz",
+        "lat": 45.7482166,
+        "lon": 6.5786555,
+        "tags": {
+          "bus": "yes",
+          "name": "Hauteluce Le Praz",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 9631884654,
+        "name": "Hauteluce Le Praz",
+        "lat": 45.7482265,
+        "lon": 6.5785481,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "check_date:shelter": "2026-08-18",
+          "highway": "bus_stop",
+          "lit": "yes",
+          "name": "Hauteluce Le Praz",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Le Tovet": [],
+    "Le Very": [
+      {
+        "osm_type": "node",
+        "osm_id": 5843748344,
+        "name": "Le Véry",
+        "lat": 45.75628,
+        "lon": 6.5412825,
+        "tags": {
+          "bench": "no",
+          "bin": "yes",
+          "bus": "yes",
+          "highway": "bus_stop",
+          "lit": "no",
+          "name": "Le Véry",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Les Carrets": [
+      {
+        "osm_type": "node",
+        "osm_id": 6206634161,
+        "name": "Les Carrets",
+        "lat": 45.752688,
+        "lon": 6.5423562,
+        "tags": {
+          "bench": "yes",
+          "bin": "no",
+          "bus": "yes",
+          "highway": "bus_stop",
+          "lit": "no",
+          "name": "Les Carrets",
+          "public_transport": "platform",
+          "shelter": "yes",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206634162,
+        "name": "Les Carrets",
+        "lat": 45.7527102,
+        "lon": 6.5423521,
+        "tags": {
+          "bus": "yes",
+          "name": "Les Carrets",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206634164,
+        "name": "Les Carrets",
+        "lat": 45.7527095,
+        "lon": 6.5422485,
+        "tags": {
+          "bench": "yes",
+          "bin": "no",
+          "bus": "yes",
+          "highway": "bus_stop",
+          "lit": "no",
+          "name": "Les Carrets",
+          "public_transport": "platform",
+          "shelter": "yes",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Les Culas": [
+      {
+        "osm_type": "node",
+        "osm_id": 6206634165,
+        "name": "Les Culas",
+        "lat": 45.7416308,
+        "lon": 6.5566747,
+        "tags": {
+          "bus": "yes",
+          "name": "Les Culas",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206634166,
+        "name": "Les Culas",
+        "lat": 45.7416525,
+        "lon": 6.5569905,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "check_date:shelter": "2026-08-18",
+          "highway": "bus_stop",
+          "lit": "yes",
+          "name": "Les Culas",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206634167,
+        "name": "Les Culas",
+        "lat": 45.7416586,
+        "lon": 6.5566552,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "check_date:shelter": "2026-08-18",
+          "highway": "bus_stop",
+          "lit": "yes",
+          "name": "Les Culas",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206634168,
+        "name": "Les Culas",
+        "lat": 45.7416744,
+        "lon": 6.5569897,
+        "tags": {
+          "bus": "yes",
+          "lwn_name": "Les Culas",
+          "name": "Les Culas",
+          "network:type": "node_network",
+          "network:wikidata": "Q137260752",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Les Drabons": [],
+    "Les Hauts-Lieux": [
+      {
+        "osm_type": "node",
+        "osm_id": 9568412735,
+        "name": "Les Hauts-Lieux",
+        "lat": 45.75808,
+        "lon": 6.5429525,
+        "tags": {
+          "bench": "yes",
+          "bin": "yes",
+          "highway": "bus_stop",
+          "name": "Les Hauts-Lieux",
+          "public_transport": "platform",
+          "shelter": "yes"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Les Prés": [],
+    "Les Pémonts": [
+      {
+        "osm_type": "node",
+        "osm_id": 3362982066,
+        "name": "Hauteluce Les Pémonts",
+        "lat": 45.7444409,
+        "lon": 6.5674847,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "check_date:shelter": "2026-08-18",
+          "highway": "bus_stop",
+          "lit": "no",
+          "name": "Hauteluce Les Pémonts",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206634169,
+        "name": "Hauteluce Les Pémonts",
+        "lat": 45.744278,
+        "lon": 6.5675651,
+        "tags": {
+          "bench": "yes",
+          "bin": "no",
+          "bus": "yes",
+          "highway": "bus_stop",
+          "lit": "no",
+          "name": "Hauteluce Les Pémonts",
+          "public_transport": "platform",
+          "shelter": "yes",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206634170,
+        "name": "Hauteluce Les Pémonts",
+        "lat": 45.7443646,
+        "lon": 6.567482,
+        "tags": {
+          "bus": "yes",
+          "name": "Hauteluce Les Pémonts",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206634171,
+        "name": "Hauteluce Les Pémonts",
+        "lat": 45.7443935,
+        "lon": 6.5675425,
+        "tags": {
+          "bus": "yes",
+          "name": "Hauteluce Les Pémonts",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Les Saisies - Le Signal": [
+      {
+        "osm_type": "node",
+        "osm_id": 6206634180,
+        "name": "Le Signal",
+        "lat": 45.7608517,
+        "lon": 6.5334444,
+        "tags": {
+          "alt_name": "Les Saisies Parking du Col",
+          "bus": "yes",
+          "name": "Le Signal",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206634181,
+        "name": "Le Signal",
+        "lat": 45.7608291,
+        "lon": 6.5335889,
+        "tags": {
+          "alt_name": "Les Saisies Parking du Col",
+          "bench": "yes",
+          "bin": "yes",
+          "bus": "yes",
+          "check_date": "2026-08-18",
+          "check_date:shelter": "2026-08-18",
+          "highway": "bus_stop",
+          "lit": "yes",
+          "name": "Le Signal",
+          "public_transport": "platform",
+          "shelter": "yes",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 8881579145,
+        "name": "Le Signal",
+        "lat": 45.7604716,
+        "lon": 6.5335372,
+        "tags": {
+          "alt_name": "Les Saisies Parking du Col",
+          "bus": "yes",
+          "name": "Le Signal",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 8881579146,
+        "name": "Le Signal",
+        "lat": 45.7604042,
+        "lon": 6.5334776,
+        "tags": {
+          "alt_name": "Les Saisies Parking du Col",
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "check_date:shelter": "2026-07-19",
+          "highway": "bus_stop",
+          "lit": "yes",
+          "name": "Le Signal",
+          "public_transport": "platform",
+          "shelter": "yes",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Nantailly": [
+      {
+        "osm_type": "node",
+        "osm_id": 6206634175,
+        "name": "Nantailly",
+        "lat": 45.7431409,
+        "lon": 6.5558016,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "check_date:shelter": "2026-08-18",
+          "highway": "bus_stop",
+          "lit": "no",
+          "name": "Nantailly",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206634176,
+        "name": "Nantailly",
+        "lat": 45.7431559,
+        "lon": 6.555612,
+        "tags": {
+          "bus": "yes",
+          "name": "Nantailly",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206634177,
+        "name": "Nantailly",
+        "lat": 45.7431783,
+        "lon": 6.5557909,
+        "tags": {
+          "bus": "yes",
+          "name": "Nantailly",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206634178,
+        "name": "Nantailly",
+        "lat": 45.7432083,
+        "lon": 6.5556085,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "check_date:shelter": "2026-08-18",
+          "highway": "bus_stop",
+          "lit": "no",
+          "name": "Nantailly",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Office du Tourisme": [
+      {
+        "osm_type": "node",
+        "osm_id": 674276043,
+        "name": "Office du tourisme",
+        "lat": 45.7573623,
+        "lon": 6.5390843,
+        "tags": {
+          "alt_name": "Les Saisies Maison des Saisies",
+          "bus": "yes",
+          "name": "Office du tourisme",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 2607150456,
+        "name": "Flumet Office du Tourisme",
+        "lat": 45.8177792,
+        "lon": 6.5139904,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Flumet Office du Tourisme",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 2607150490,
+        "name": "Flumet Office du Tourisme",
+        "lat": 45.8181625,
+        "lon": 6.5139612,
+        "tags": {
+          "bus": "yes",
+          "name": "Flumet Office du Tourisme",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206634173,
+        "name": "Office du tourisme",
+        "lat": 45.7574484,
+        "lon": 6.5387716,
+        "tags": {
+          "alt_name": "Les Saisies Maison des Saisies",
+          "bus": "yes",
+          "name": "Office du tourisme",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206688673,
+        "name": "Crest-Voland Office du Tourisme",
+        "lat": 45.795417,
+        "lon": 6.5057146,
+        "tags": {
+          "bus": "yes",
+          "name": "Crest-Voland Office du Tourisme",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6206688674,
+        "name": "Crest-Voland Office du Tourisme",
+        "lat": 45.7954466,
+        "lon": 6.5056539,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Crest-Voland Office du Tourisme",
+          "public_transport": "platform"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 9568412730,
+        "name": "Office du tourisme",
+        "lat": 45.7575018,
+        "lon": 6.5388045,
+        "tags": {
+          "alt_name": "Les Saisies Maison des Saisies",
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "highway": "bus_stop",
+          "lit": "yes",
+          "name": "Office du tourisme",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 9568412731,
+        "name": "Office du tourisme",
+        "lat": 45.757266,
+        "lon": 6.5390365,
+        "tags": {
+          "alt_name": "Les Saisies Maison des Saisies",
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "check_date:shelter": "2026-07-19",
+          "highway": "bus_stop",
+          "lit": "yes",
+          "name": "Office du tourisme",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 10821501560,
+        "name": "Flumet Office du Tourisme",
+        "lat": 45.8181554,
+        "lon": 6.5138525,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Flumet Office du Tourisme",
+          "public_transport": "platform",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "way",
+        "osm_id": 254942212,
+        "name": "Flumet Office du Tourisme",
+        "lat": 45.8178241,
+        "lon": 6.5139249,
+        "tags": {
+          "bus": "yes",
+          "highway": "platform",
+          "name": "Flumet Office du Tourisme",
+          "public_transport": "platform"
+        },
+        "requires_review": true,
+        "position_kind": "geometry-center"
+      },
+      {
+        "osm_type": "way",
+        "osm_id": 663028985,
+        "name": "Maison des Saisies (Office du Tourisme)",
+        "lat": 45.757481,
+        "lon": 6.5388008,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "lit": "yes",
+          "name": "Maison des Saisies (Office du Tourisme)",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "geometry-center"
+      },
+      {
+        "osm_type": "way",
+        "osm_id": 663028986,
+        "name": "Maison des Saisies (Office du Tourisme)",
+        "lat": 45.7572859,
+        "lon": 6.5390541,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "check_date:shelter": "2026-07-19",
+          "lit": "no",
+          "name": "Maison des Saisies (Office du Tourisme)",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "geometry-center"
+      },
+      {
+        "osm_type": "way",
+        "osm_id": 1494251512,
+        "name": "Flumet Office du Tourisme",
+        "lat": 45.8181965,
+        "lon": 6.5139145,
+        "tags": {
+          "bus": "yes",
+          "highway": "platform",
+          "name": "Flumet Office du Tourisme",
+          "public_transport": "platform"
+        },
+        "requires_review": true,
+        "position_kind": "geometry-center"
+      }
+    ],
+    "Pierre à l’Ane": [],
+    "Plan du Pré": [],
+    "Portes des Saisies": []
+  },
+  "matched_names": 16,
+  "total_names": 48
+}
