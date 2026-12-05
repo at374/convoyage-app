@@ -267,3 +267,27 @@ jobs:
           name: saisies-tourism-stop-candidates
           path: /tmp/saisies-tourism-stops.json
           if-no-files-found: error
+  isere_official_feed_inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Inspect official Isere cable transport GTFS resources
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, zipfile, io, csv
+          for slug in ('telecabine-eau-dolle-express-allemond-oz','horaires-theoriques-du-telepherique-de-la-bastille'):
+              try:
+                  url='https://www.data.gouv.fr/api/1/datasets/'+slug+'/'
+                  with urllib.request.urlopen(url,timeout=25) as r: meta=json.load(r)
+                  for res in meta.get('resources',[]):
+                      if str(res.get('format','')).lower() not in ('gtfs','zip'): continue
+                      with urllib.request.urlopen(res['url'],timeout=30) as r: payload=r.read(15000001)
+                      with zipfile.ZipFile(io.BytesIO(payload)) as z:
+                          counts={}
+                          for f in ('routes.txt','trips.txt','stops.txt','calendar.txt','calendar_dates.txt'):
+                              if f in z.namelist():
+                                  with z.open(f) as stream: counts[f]=sum(1 for _ in stream)-1
+                          print(json.dumps({'dataset':slug,'url':res['url'],'modified':res.get('last_modified'),'counts':counts},ensure_ascii=False))
+              except Exception as e:
+                  print(json.dumps({'dataset':slug,'error':str(e)},ensure_ascii=False))
+          PY
