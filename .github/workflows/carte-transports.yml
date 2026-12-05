@@ -47,18 +47,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Seule la ligne « Dernière mise à jour » change à chaque passage : on ne publie que si le contenu utile a changé.
+          # Publier aussi la date réelle du dernier contrôle, même si les horaires sont inchangés.
           git add carte-transports.html
-          if git diff --cached --quiet; then exit 0; fi
-          if git show HEAD:carte-transports.html >/dev/null 2>&1; then
-            diff <(git show HEAD:carte-transports.html | sed 's/Dernière mise à jour : <b>[^<]*<\/b>//') <(sed 's/Dernière mise à jour : <b>[^<]*<\/b>//' carte-transports.html) >/dev/null && exit 0
+          if git diff --cached --quiet; then
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+            exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Carte des transports : mise à jour automatique'
+          published=false
           for i in 1 2 3 4; do
             git fetch origin main
-            git rebase origin/main && git push origin HEAD:main && break
+            if git rebase origin/main && git push origin HEAD:main; then published=true; break; fi
+            git rebase --abort 2>/dev/null || true
             sleep 5
           done
-          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" || true
+          if [ "$published" != true ]; then echo "::error::Publication de la carte impossible"; exit 1; fi
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
