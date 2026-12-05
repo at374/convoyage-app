@@ -2951,6 +2951,31 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    (excluded?tooEarly:eligible).push(j);
   }
   const ranked=rank(eligible,s.task,!!s.task.afterMissedTransport);
+  // 05/12/2026 (Laurent : SIBRA « il y en a, il faut les chercher » — une ligne 10 directe et fréquente,
+  // confirmée réelle dans le flux GTFS, ne ressort jamais alors qu'un trajet bus+bus bien plus tardif
+  // s'affiche) : diagnostic temporaire, même esprit que __cpGtfsDebug (bug Y51) — on note, pour les trajets
+  // qui arrivent tôt dans la journée (avant 12h, heure de Paris), s'ils sont restés éligibles ou écartés
+  // (et pour quelle raison), PUIS s'ils ont survécu au classement (rank()) ou ont été fusionnés/masqués
+  // derrière un autre trajet. Ne modifie aucun comportement ni aucun tri ; lecture seule, taille bornée.
+  try{
+   const earlyCut=12*3600000; // 12h00 heure de Paris, approx. via composants ISO (suffisant pour ce diagnostic)
+   const parisMinuteOfDay=iso=>{const t=Date.parse(iso||'');if(!Number.isFinite(t))return null;
+    const q=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));
+    return Number(q.hour)*60+Number(q.minute);};
+   const describe=j=>({departure:j.departure,arrival:j.arrival,source:j.source||(j.sources||[])[0]||'?',
+    legs:(j.legs||[]).map(l=>l.kind+(l.line?':'+l.mode+' '+l.line:l.kind==='walk'?':'+Math.round(l.distanceMeters||0)+'m':'')).join(' > '),
+    feasible:!!j.feasible,scheduled:!!j.scheduled,reasons:j.reasons||[]});
+   const earlyAll=s.items.filter(j=>{const m=parisMinuteOfDay(j.arrival);return m!==null&&m<earlyCut/60000;});
+   if(earlyAll.length){
+    const inEligible=new Set(eligible),inTooEarly=new Set(tooEarly);
+    const survivedRank=new Set([...ranked.picks.map(p=>p.journey),...ranked.others]);
+    const rows=earlyAll.map(j=>({...describe(j),
+     bucket:inEligible.has(j)?'eligible':inTooEarly.has(j)?'tooEarly':'absent(dedup rank ou non reçu)',
+     dansClassementFinal:survivedRank.has(j)}));
+    const map=root.__cpHubEarlyDebug||(root.__cpHubEarlyDebug=new Map());
+    map.set(label,{at:Date.now(),task:{from:s.task.from,to:s.task.to,latestArrival:s.task.latestArrival,windowStartMs:s.task.windowStartMs,windowEndMs:s.task.windowEndMs,marginMinutes:s.task.marginMinutes},count:rows.length,rows});
+   }
+  }catch(_){/* diagnostic uniquement : ne doit jamais interrompre l'affichage normal */}
   // 28/11/2026 (demande Laurent : « il faudrait qu'il refasse une recherche spécifique » pour les boutons
   // avant/après, quand le créneau souhaité ne contient aucun trajet « normal ») : ces trajets existent déjà
   // dans s.items (déjà interrogés auprès des moteurs), seulement écartés par rank() pour une marche trop
