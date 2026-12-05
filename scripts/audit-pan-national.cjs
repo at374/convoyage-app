@@ -6,6 +6,19 @@ const manifest=require('../data/gtfs/manifest.json');
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const urlKey=s=>{try{const u=new URL(s);return u.hostname+u.pathname.replace(/\/$/,'');}catch{return '';}};
 const entries=Object.entries(manifest.networks||{});
+const aura=new Set('01 03 07 15 26 38 42 43 63 69 73 74'.split(' '));
+const adjacent=new Set('05 18 19 23 30 39 46 48 58 71 84 12'.split(' '));
+function priority(areas){
+ const deps=new Set();
+ for(const a of Array.isArray(areas)?areas:[]){
+  const code=String(a.insee??a.code??'').trim();
+  if(a.type==='commune'&&/^\d{5}$/.test(code))deps.add(code.slice(0,2));
+  if(['departement','department'].includes(norm(a.type))&&/^\d{2}$/.test(code))deps.add(code);
+  if(a.type==='region'&&(code==='84'||norm(a.nom)==='auvergne rhone alpes'))return {ring:0,departments:[...deps],basis:'region AURA'};
+ }
+ return {ring:[...deps].some(d=>aura.has(d))?0:[...deps].some(d=>adjacent.has(d))?1:deps.size?2:null,departments:[...deps].sort(),basis:deps.size?'territoires PAN':'territoire à préciser'};
+}
+
 function match(r){
  const keys=[r.url,r.datasetPage].map(urlKey).filter(Boolean);
  const id=String(r.resourceId||'');
@@ -20,12 +33,15 @@ function match(r){
  const resp=await fetch('https://transport.data.gouv.fr/api/datasets',{signal:AbortSignal.timeout(60000)});
  if(!resp.ok)throw Error('PAN HTTP '+resp.status);
  const raw=await resp.json();
- const rows=discover(raw,[],['GTFS']).map(r=>({...r,...match(r)}));
+ const byId=new Map(raw.map(d=>[String(d.id),d]));
+ const rows=discover(raw,[],['GTFS']).map(r=>({...r,...match(r),...priority(byId.get(String(r.datasetId))?.covered_area)}))
+   .sort((a,b)=>(a.ring??99)-(b.ring??99)||a.status.localeCompare(b.status)||String(a.dataset).localeCompare(String(b.dataset),'fr'));
  if(!rows.length)throw Error('Empty PAN inventory');
  const counts={};for(const r of rows)counts[r.status]=(counts[r.status]||0)+1;
- const report={checkedAt:new Date().toISOString(),manifestEntries:entries.length,counts,rows};
+ const rings={};for(const r of rows){const k=r.ring===null?'unknown':String(r.ring);rings[k]??={};rings[k][r.status]=(rings[k][r.status]||0)+1;}
+ const report={checkedAt:new Date().toISOString(),manifestEntries:entries.length,counts,rings,rows};
  fs.mkdirSync('tmp',{recursive:true});
  fs.writeFileSync('tmp/audit-pan-national.json',JSON.stringify(report,null,2));
- console.log(JSON.stringify({manifestEntries:entries.length,counts},null,2));
+ console.log(JSON.stringify({manifestEntries:entries.length,counts,rings},null,2));
  for(const r of rows.filter(r=>r.status==='unmatched'))console.log('A VERIFIER:',r.dataset,'|',r.resource,'|',r.datasetPage,'|',r.url);
 })().catch(e=>{console.error(e);process.exitCode=1;});
