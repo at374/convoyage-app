@@ -133,3 +133,9 @@ PR 583 fusionnée (19caeff7739e3bb7b4eedd0663837d8b3a217eeb), validation Agenda 
 - [PR 588](https://github.com/at374/convoyage-app/pull/588) fusionnée après succès du contrôle Agenda et de [l’audit des données](https://github.com/at374/convoyage-app/actions/runs/47511899610). Le relevé couvre 13 lignes horaires, 104 heures de passage et neuf libellés géolocalisés, du 19 décembre au 3 avril selon la fiche Arlysère.
 - Les positions par sens ainsi que le choix Office du tourisme ou Le Cret à Crest-Voland restent à vérifier. La divergence de fin de saison 3/9 avril n’est pas résolue. Les arrêts candidats et horaires préparatoires ne sont pas raccordés au moteur.
 - Le build Montmartre exécute l’audit de bout en bout. Dans le dernier rapport publié (1 414/1 424), C01385 porte encore l’ancien résultat.
+
+## La Rosière — navettes locales hivernales
+
+- Le [plan hiver de La Rosière](https://www.larosiere.net/wp-content/uploads/2026/11/FicheA4-Rosiere2027-1.pdf) présente quatre lignes gratuites et une navette du soir du 12 décembre au 17 avril. La liaison payante S80 vers Séez et Bourg-Saint-Maurice est déjà distincte dans le dépôt.
+- Le [GTFS communal 84133](https://transport.data.gouv.fr/resources/84133) téléchargé couvre seulement l’été 2026 et fournit dix points candidats, dont Club Med, Camping–La Forêt, Place des Eucherts et Centre–Office de tourisme. Ne pas étendre son calendrier ni supposer que ces points sont les quais d’hiver. Vérifier les arrêts spécifiques au plan d’hiver (Maison du Ski, Sommet Averne et Le Gollet notamment).
+- Valmorel : nouveau téléchargement Zenbus, aucune ligne de course. Montmartre : audit national en cours, dernier total publié 1 414/1 424.
