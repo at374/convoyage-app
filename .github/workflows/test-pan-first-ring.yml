@@ -384,3 +384,15 @@ jobs:
         with:
           name: mobigo-regional-inventory
           path: /tmp/mobigo-regional.json
+  nouvelle_aquitaine_inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -o pipefail
+          python3 scripts/audit_nouvelle_aquitaine.py | tee /tmp/nouvelle-aquitaine.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nouvelle-aquitaine-inventory
+          path: /tmp/nouvelle-aquitaine.json
