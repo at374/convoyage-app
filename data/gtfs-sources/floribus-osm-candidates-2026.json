@@ -1,0 +1,1367 @@
+{
+  "source": "OpenStreetMap via Overpass",
+  "candidates": {
+    "ADAPEI": [
+      {
+        "osm_type": "node",
+        "osm_id": 11845584532,
+        "name": "ADAPEI",
+        "lat": 45.0406473,
+        "lon": 3.0798089,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "ADAPEI",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11845584533,
+        "name": "ADAPEI",
+        "lat": 45.0405913,
+        "lon": 3.0799296,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "ADAPEI",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11845584534,
+        "name": "ADAPEI",
+        "lat": 45.0406348,
+        "lon": 3.0798617,
+        "tags": {
+          "bus": "yes",
+          "name": "ADAPEI",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Aire co-voiturage": [],
+    "Allées Pompidou": [
+      {
+        "osm_type": "node",
+        "osm_id": 3935846663,
+        "name": "Allées Pompidou",
+        "lat": 45.0342027,
+        "lon": 3.0885305,
+        "tags": {
+          "bench": "yes",
+          "bin": "yes",
+          "bus": "yes",
+          "highway": "bus_stop",
+          "lit": "no",
+          "name": "Allées Pompidou",
+          "public_transport": "platform",
+          "shelter": "yes",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 3935846664,
+        "name": "Allées Pompidou",
+        "lat": 45.0341382,
+        "lon": 3.0888631,
+        "tags": {
+          "bench": "yes",
+          "bin": "yes",
+          "bus": "yes",
+          "highway": "bus_stop",
+          "lit": "no",
+          "name": "Allées Pompidou",
+          "public_transport": "platform",
+          "shelter": "yes",
+          "tactile_paving": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11841399714,
+        "name": "Allées Pompidou",
+        "lat": 45.0341513,
+        "lon": 3.0886909,
+        "tags": {
+          "bus": "yes",
+          "name": "Allées Pompidou",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Avenue de la République": [
+      {
+        "osm_type": "node",
+        "osm_id": 11850570708,
+        "name": "Avenue de la République",
+        "lat": 45.0338504,
+        "lon": 3.1095493,
+        "tags": {
+          "bench": "yes",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "yes",
+          "highway": "bus_stop",
+          "name": "Avenue de la République",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "yes",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850570709,
+        "name": "Avenue de la République",
+        "lat": 45.0339177,
+        "lon": 3.1095213,
+        "tags": {
+          "bus": "yes",
+          "name": "Avenue de la République",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Bel-Air Bas": [
+      {
+        "osm_type": "node",
+        "osm_id": 11850746201,
+        "name": "Bel-Air Bas",
+        "lat": 45.0358558,
+        "lon": 3.1049962,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Bel-Air Bas",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850746202,
+        "name": "Bel-Air Bas",
+        "lat": 45.035821,
+        "lon": 3.1049831,
+        "tags": {
+          "bus": "yes",
+          "name": "Bel-Air Bas",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Bel-Air Haut": [
+      {
+        "osm_type": "node",
+        "osm_id": 11850746199,
+        "name": "Bel-Air Haut",
+        "lat": 45.0388174,
+        "lon": 3.105361,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Bel-Air Haut",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850746200,
+        "name": "Bel-Air Haut",
+        "lat": 45.0388149,
+        "lon": 3.1053261,
+        "tags": {
+          "bus": "yes",
+          "name": "Bel-Air Haut",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "C.A.T. Montplain": [
+      {
+        "osm_type": "node",
+        "osm_id": 11841399699,
+        "name": "Montplain",
+        "lat": 45.0381701,
+        "lon": 3.0665749,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Montplain",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11841399700,
+        "name": "Montplain",
+        "lat": 45.0382271,
+        "lon": 3.0666075,
+        "tags": {
+          "bus": "yes",
+          "name": "Montplain",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850746190,
+        "name": "C.A.T. Montplain",
+        "lat": 45.041819,
+        "lon": 3.0770127,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "C.A.T. Montplain",
+          "public_transport": "platform"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850746191,
+        "name": "C.A.T. Montplain",
+        "lat": 45.0417837,
+        "lon": 3.0770287,
+        "tags": {
+          "bus": "yes",
+          "name": "C.A.T. Montplain",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Camiols Bas": [
+      {
+        "osm_type": "node",
+        "osm_id": 11850746196,
+        "name": "Camiols Bas",
+        "lat": 45.0384326,
+        "lon": 3.0990364,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Camiols Bas",
+          "passenger_information_display": "no",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850746197,
+        "name": "Camiols Bas",
+        "lat": 45.0383735,
+        "lon": 3.0990731,
+        "tags": {
+          "bus": "yes",
+          "name": "Camiols Bas",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Camiols Haut": [
+      {
+        "osm_type": "node",
+        "osm_id": 11850746194,
+        "name": "Camiols Haut",
+        "lat": 45.0404179,
+        "lon": 3.0983081,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Camiols Haut",
+          "passenger_information_display": "no",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850746195,
+        "name": "Camiols Haut",
+        "lat": 45.0404398,
+        "lon": 3.0982634,
+        "tags": {
+          "bus": "yes",
+          "name": "Camiols Haut",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Centre Aqualudique": [
+      {
+        "osm_type": "node",
+        "osm_id": 1818573417,
+        "name": "Centre Aqualudique",
+        "lat": 45.0344529,
+        "lon": 3.0702367,
+        "tags": {
+          "bus": "yes",
+          "name": "Centre Aqualudique",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11841399704,
+        "name": "Centre Aqualudique",
+        "lat": 45.0343944,
+        "lon": 3.0701905,
+        "tags": {
+          "bench": "yes",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Centre Aqualudique",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Centre Hospitalier": [
+      {
+        "osm_type": "node",
+        "osm_id": 2014652,
+        "name": "Centre Hospitalier",
+        "lat": 45.033162,
+        "lon": 3.0860973,
+        "tags": {
+          "bus": "yes",
+          "name": "Centre Hospitalier",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11841399713,
+        "name": "Centre Hospitalier",
+        "lat": 45.0332202,
+        "lon": 3.0860934,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "lit": "no",
+          "name": "Centre Hospitalier",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Cité Jean Moulin": [
+      {
+        "osm_type": "node",
+        "osm_id": 1945614426,
+        "name": "Cité Jean Moulin",
+        "lat": 45.0308537,
+        "lon": 3.0891387,
+        "tags": {
+          "bus": "yes",
+          "name": "Cité Jean Moulin",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850570700,
+        "name": "Cité Jean Moulin",
+        "lat": 45.0308858,
+        "lon": 3.0895051,
+        "tags": {
+          "bench": "yes",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "yes",
+          "highway": "bus_stop",
+          "name": "Cité Jean Moulin",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "yes",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850570701,
+        "name": "Cité Jean Moulin",
+        "lat": 45.0308327,
+        "lon": 3.0894099,
+        "tags": {
+          "bus": "yes",
+          "name": "Cité Jean Moulin",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850570713,
+        "name": "Cité Jean Moulin",
+        "lat": 45.0307967,
+        "lon": 3.0891243,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Cité Jean Moulin",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Crozatier": [
+      {
+        "osm_type": "node",
+        "osm_id": 11850570706,
+        "name": "Crozatier",
+        "lat": 45.0313998,
+        "lon": 3.1320487,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Crozatier",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850570707,
+        "name": "Crozatier",
+        "lat": 45.0314245,
+        "lon": 3.1321287,
+        "tags": {
+          "bus": "yes",
+          "name": "Crozatier",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Fontlong": [
+      {
+        "osm_type": "node",
+        "osm_id": 264337912,
+        "name": "Fontlong",
+        "lat": 45.03746,
+        "lon": 3.08802,
+        "tags": {
+          "bus": "yes",
+          "name": "Fontlong",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850482796,
+        "name": "Fontlong",
+        "lat": 45.037493,
+        "lon": 3.088095,
+        "tags": {
+          "bench": "yes",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Fontlong",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Gare SNCF": [
+      {
+        "osm_type": "node",
+        "osm_id": 7475692476,
+        "name": "Saint-Flour Gare SNCF",
+        "lat": 45.0348172,
+        "lon": 3.1062244,
+        "tags": {
+          "bench": "yes",
+          "bin": "no",
+          "bus": "yes",
+          "highway": "bus_stop",
+          "lit": "yes",
+          "name": "Saint-Flour Gare SNCF",
+          "public_transport": "platform",
+          "shelter": "yes",
+          "tactile_paving": "yes"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850570704,
+        "name": "Gare SNCF",
+        "lat": 45.0346977,
+        "lon": 3.1063977,
+        "tags": {
+          "bench": "yes",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "yes",
+          "highway": "bus_stop",
+          "name": "Gare SNCF",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "yes",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850570705,
+        "name": "Gare SNCF",
+        "lat": 45.0346281,
+        "lon": 3.1063404,
+        "tags": {
+          "bus": "yes",
+          "name": "Gare SNCF",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Henri Rassemusse": [
+      {
+        "osm_type": "node",
+        "osm_id": 11841399695,
+        "name": "Henri Rassemusse",
+        "lat": 45.0417105,
+        "lon": 3.0769658,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Henri Rassemusse",
+          "public_transport": "platform"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11841399696,
+        "name": "Henri Rassemusse",
+        "lat": 45.041767,
+        "lon": 3.0769535,
+        "tags": {
+          "bus": "yes",
+          "name": "Henri Rassemusse",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Jean Meyronneinc": [
+      {
+        "osm_type": "node",
+        "osm_id": 4623191393,
+        "name": "Jean Meyronneinc",
+        "lat": 45.0347966,
+        "lon": 3.077867,
+        "tags": {
+          "bus": "yes",
+          "name": "Jean Meyronneinc",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11841399705,
+        "name": "Jean Meyronneinc",
+        "lat": 45.0347982,
+        "lon": 3.0777973,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Jean Meyronneinc",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Jules Védrines": [
+      {
+        "osm_type": "node",
+        "osm_id": 11845584527,
+        "name": "Jules Védrines",
+        "lat": 45.0446329,
+        "lon": 3.0841555,
+        "tags": {
+          "bench": "yes",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "yes",
+          "highway": "bus_stop",
+          "name": "Jules Védrines",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "yes",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11845584528,
+        "name": "Jules Védrines",
+        "lat": 45.0445229,
+        "lon": 3.0841474,
+        "tags": {
+          "bus": "yes",
+          "name": "Jules Védrines",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "La Vigière": [
+      {
+        "osm_type": "node",
+        "osm_id": 11850746203,
+        "name": "La Vigière",
+        "lat": 45.0328629,
+        "lon": 3.1038482,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "La Vigière",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850746204,
+        "name": "La Vigière",
+        "lat": 45.0328892,
+        "lon": 3.1037722,
+        "tags": {
+          "bus": "yes",
+          "name": "La Vigière",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Les Allauziers": [
+      {
+        "osm_type": "node",
+        "osm_id": 11841399701,
+        "name": "Les Allauziers",
+        "lat": 45.0393026,
+        "lon": 3.0586872,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Les Allauziers",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11841399702,
+        "name": "Les Allauziers",
+        "lat": 45.0392956,
+        "lon": 3.0586412,
+        "tags": {
+          "bus": "yes",
+          "name": "Les Allauziers",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Lycée Haute Auvergne": [
+      {
+        "osm_type": "node",
+        "osm_id": 11841399706,
+        "name": "Lycée Haute Auvergne",
+        "lat": 45.0347299,
+        "lon": 3.0808416,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Lycée Haute Auvergne",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11841399707,
+        "name": "Lycée Haute Auvergne",
+        "lat": 45.0346608,
+        "lon": 3.080849,
+        "tags": {
+          "bus": "yes",
+          "name": "Lycée Haute Auvergne",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Léopold Chastang": [
+      {
+        "osm_type": "node",
+        "osm_id": 11841399697,
+        "name": "Léopold Chastang",
+        "lat": 45.0388259,
+        "lon": 3.0704011,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Léopold Chastang",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11841399698,
+        "name": "Léopold Chastang",
+        "lat": 45.0388247,
+        "lon": 3.0703326,
+        "tags": {
+          "bus": "yes",
+          "name": "Léopold Chastang",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Maison des Planchettes": [
+      {
+        "osm_type": "node",
+        "osm_id": 4623191636,
+        "name": "Maison des Planchettes",
+        "lat": 45.0317118,
+        "lon": 3.087664,
+        "tags": {
+          "bus": "yes",
+          "name": "Maison des Planchettes",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850570714,
+        "name": "Maison des Planchettes",
+        "lat": 45.0317521,
+        "lon": 3.0876517,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Maison des Planchettes",
+          "public_transport": "platform"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Marché Couvert": [
+      {
+        "osm_type": "node",
+        "osm_id": 11850746192,
+        "name": "Marché Couvert",
+        "lat": 45.0353924,
+        "lon": 3.0977663,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Marché Couvert",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850746193,
+        "name": "Marché Couvert",
+        "lat": 45.0355194,
+        "lon": 3.0978091,
+        "tags": {
+          "bus": "yes",
+          "name": "Marché Couvert",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Montplain": [
+      {
+        "osm_type": "node",
+        "osm_id": 11841399699,
+        "name": "Montplain",
+        "lat": 45.0381701,
+        "lon": 3.0665749,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Montplain",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11841399700,
+        "name": "Montplain",
+        "lat": 45.0382271,
+        "lon": 3.0666075,
+        "tags": {
+          "bus": "yes",
+          "name": "Montplain",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850746190,
+        "name": "C.A.T. Montplain",
+        "lat": 45.041819,
+        "lon": 3.0770127,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "C.A.T. Montplain",
+          "public_transport": "platform"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850746191,
+        "name": "C.A.T. Montplain",
+        "lat": 45.0417837,
+        "lon": 3.0770287,
+        "tags": {
+          "bus": "yes",
+          "name": "C.A.T. Montplain",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Place Odilon de Mercœur": [
+      {
+        "osm_type": "node",
+        "osm_id": 1945614526,
+        "name": "Place Odilon de Mercœur",
+        "lat": 45.0316688,
+        "lon": 3.0978266,
+        "tags": {
+          "bus": "yes",
+          "name": "Place Odilon de Mercœur",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850570702,
+        "name": "Place Odilon de Mercœur",
+        "lat": 45.0317294,
+        "lon": 3.0977878,
+        "tags": {
+          "bench": "yes",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "yes",
+          "highway": "bus_stop",
+          "name": "Place Odilon de Mercœur",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "yes",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850570712,
+        "name": "Place Odilon de Mercœur",
+        "lat": 45.0316346,
+        "lon": 3.0979098,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Place Odilon de Mercœur",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Place d'Armes - Cathédrale": [
+      {
+        "osm_type": "node",
+        "osm_id": 2157385301,
+        "name": "Place d'Armes Cathédrale",
+        "lat": 45.0332626,
+        "lon": 3.0945901,
+        "tags": {
+          "bus": "yes",
+          "name": "Place d'Armes Cathédrale",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850570717,
+        "name": "Place d'Armes Cathédrale",
+        "lat": 45.033259,
+        "lon": 3.0945061,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Place d'Armes Cathédrale",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Place de la Liberté": [
+      {
+        "osm_type": "node",
+        "osm_id": 11850570703,
+        "name": "Place de la Liberté",
+        "lat": 45.0335481,
+        "lon": 3.101048,
+        "tags": {
+          "bench": "yes",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "yes",
+          "highway": "bus_stop",
+          "name": "Place de la Liberté",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "yes",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850570710,
+        "name": "Place de la Liberté",
+        "lat": 45.0334036,
+        "lon": 3.1010661,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Place de la Liberté",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850570711,
+        "name": "Place de la Liberté",
+        "lat": 45.0334781,
+        "lon": 3.101107,
+        "tags": {
+          "bus": "yes",
+          "name": "Place de la Liberté",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Place des fils du Docteur Mallet": [
+      {
+        "osm_type": "node",
+        "osm_id": 264337621,
+        "name": "Place des fils du Docteur Mallet",
+        "lat": 45.0395906,
+        "lon": 3.0776729,
+        "tags": {
+          "bus": "yes",
+          "name": "Place des fils du Docteur Mallet",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850482798,
+        "name": "Place des fils du Docteur Mallet",
+        "lat": 45.0396617,
+        "lon": 3.0776256,
+        "tags": {
+          "bench": "yes",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Place des fils du Docteur Mallet",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Porte du Thuile": [],
+    "Roueyre": [
+      {
+        "osm_type": "node",
+        "osm_id": 7351346512,
+        "name": "Roueyre",
+        "lat": 45.0487115,
+        "lon": 3.0808389,
+        "tags": {
+          "bench": "yes",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "yes",
+          "highway": "bus_stop",
+          "name": "Roueyre",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "yes",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11845584531,
+        "name": "Roueyre",
+        "lat": 45.0487669,
+        "lon": 3.0809966,
+        "tags": {
+          "bus": "yes",
+          "name": "Roueyre",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Volzac Hôpital": [
+      {
+        "osm_type": "node",
+        "osm_id": 987744472,
+        "name": "Volzac Hôpital",
+        "lat": 45.0298363,
+        "lon": 3.0664902,
+        "tags": {
+          "bus": "yes",
+          "name": "Volzac Hôpital",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11841399703,
+        "name": "Volzac Hôpital",
+        "lat": 45.0298177,
+        "lon": 3.0665535,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Volzac Hôpital",
+          "public_transport": "platform"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Zone sportive de Besserette": [
+      {
+        "osm_type": "node",
+        "osm_id": 264337704,
+        "name": "Zone sportive de Besserette",
+        "lat": 45.0363492,
+        "lon": 3.081691,
+        "tags": {
+          "bus": "yes",
+          "name": "Zone sportive de Besserette",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11850482797,
+        "name": "Zone sportive de Besserette",
+        "lat": 45.0363373,
+        "lon": 3.0815685,
+        "tags": {
+          "bench": "no",
+          "bin": "no",
+          "bus": "yes",
+          "covered": "no",
+          "highway": "bus_stop",
+          "name": "Zone sportive de Besserette",
+          "passenger_information_display": "yes",
+          "public_transport": "platform",
+          "shelter": "no",
+          "tactile_paving": "no",
+          "wheelchair": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ]
+  },
+  "matched_names": 31,
+  "total_names": 33,
+  "status": "candidates-only",
+  "workflowRun": 47544875510
+}
