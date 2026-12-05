@@ -2934,7 +2934,18 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const remainingMs=s.pending&&Array.isArray(s.deadlines)&&s.deadlines.length?Math.max(0,Math.max(...s.deadlines)-Date.now()):0;
   const tooEarly=[],eligible=[];
   for(const j of s.items){
-   if(Number.isFinite(s.task.walkMaxMeters)&&j.legs.some(l=>l.kind==='walk'&&finite(l.distanceMeters)&&l.distanceMeters>s.task.walkMaxMeters))continue;
+   // 05/12/2026 (Laurent : « pourquoi il ne cherche pas des trajets en train, pourtant il y en a ») : ce filtre
+   // redérivait la limite de marche directement sur les jambes (l.distanceMeters>walkMaxMeters), en ignorant la
+   // tolérance « point GPS approximatif » qu'assess() applique déjà (APPROX_TOLERANCE_M, cf. plus haut) — une
+   // adresse sans numéro trouvée par géocodage (ex. concession Jean Lain, Sallanches) rend l'arrivée
+   // « approximative », et la vraie marche d'accès à la gare la plus proche (ou de sortie) dépassait la limite
+   // réglée de quelques centaines de mètres sans que ce soit une vraie marche impraticable. assess() tague alors
+   // « marche longue à vérifier » (pas « marche trop longue ») et la ligne suivante (excluded) n'écarte QUE
+   // « marche trop longue » — mais ce `continue` ici s'exécutait avant, sur les jambes brutes, sans la tolérance,
+   // et sortait le trajet de la boucle avant même d'atteindre tooEarly/eligible : invisible nulle part (pas même
+   // dans le pool masqué « marche trop longue, voir Réglages »), alors que des trains SNCF réels existaient.
+   // On retire cette redérivation : le filtre par raisons (ligne suivante) applique déjà la même limite, avec la
+   // tolérance, ET range correctement le trajet dans tooEarly (pool récupérable) plutôt que de le faire disparaître.
    if(s.task.liveGps&&!(ms(j.departure)>=ms(s.task.earliestDeparture)))continue;
    const excluded=!j.computing&&((!s.task.afterMissedTransport&&j.reasons.includes('arrivée après l’heure de mission'))||j.reasons.includes('départ avant la fin de la mission précédente')||j.reasons.includes('départ avant la relance')||j.reasons.includes('trajet hors plage de jour ou date de mission')||j.reasons.some(r=>r.startsWith('arrivée trop tôt pour le créneau choisi')||!s.task.afterMissedTransport&&r.startsWith('marche trop longue')));
    (excluded?tooEarly:eligible).push(j);
