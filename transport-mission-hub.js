@@ -5780,6 +5780,21 @@ function render(host,v,walkMaxKm){
  if(moreState.notice)host.appendChild(el(doc,'p','cp-hub-note',moreState.notice));
  if(v.done&&v.total>timeline.length&&timeline.length)
   host.appendChild(el(doc,'p','cp-hub-note',timeline.length+' trajets affichés sur '+v.total+' propositions comparées.'));
+ // 05/12/2026 (Laurent : Jonction/Retour restaient bloqués sur « Marches en cours de calcul » sans jamais
+ // afficher « ⚠ Diagnostic et anomalies », ce panneau n'apparaissant QU'UNE FOIS la recherche totalement
+ // terminée (v.done) — alors que ces recherches lourdes (correspondances inter-réseaux + SNCF national),
+ // sérialisées sur un même worker partagé, peuvent légitimement prendre plusieurs minutes. Sans ce panneau,
+ // impossible de distinguer « ça avance encore » de « ça a planté » pendant toute cette attente. On affiche
+ // maintenant un état d'avancement live (moteurs déjà répondus/en échec, nombre encore en attente) dès qu'au
+ // moins un moteur a répondu, même avant la fin ; le panneau détaillé existant une fois v.done reste inchangé.
+ if(!v.done&&(Object.keys(v.errors||{}).length||Object.keys(v.received||{}).length)){
+  const d=el(doc,'details','cp-hub-diag-live');d.open=true;
+  const answered=Object.keys(v.received||{}).length+Object.keys(v.errors||{}).length;
+  d.appendChild(el(doc,'summary',null,'🩺 Recherche en cours — '+answered+' moteur'+(answered>1?'s':'')+' déjà répondu'+(answered>1?'s':'')+(Number.isFinite(v.pending)&&v.pending>0?' · '+v.pending+' encore en attente':'')));
+  for(const [n,e] of Object.entries(v.errors||{}))d.appendChild(el(doc,'div',null,'❌ '+n+' : '+e));
+  for(const [n,count] of Object.entries(v.received||{}))d.appendChild(el(doc,'div',null,'✅ '+n+' : '+count+' proposition'+(count>1?'s':'')+' reçue'+(count>1?'s':'')));
+  host.appendChild(d);
+ }
  // Regrouper les informations techniques et anomalies dans un seul accordéon.
  // Par défaut il reste fermé, y compris lorsque les moteurs ont terminé.
  const diagnosticStart=host.childNodes.length;
