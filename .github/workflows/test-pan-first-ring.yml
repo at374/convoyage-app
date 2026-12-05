@@ -4,6 +4,8 @@ on:
     paths:
       - 'scripts/build_regional_gtfs.py'
       - 'tests/test_gtfs_batch.py'
+      - 'scripts/audit_belley_stops.py'
+      - 'data/gtfs-sources/belley-timetable-2026.json'
       - 'scripts/audit-pan-national.cjs'
       - 'scripts/otp-pan-discover.cjs'
       - 'data/gtfs/manifest.json'
@@ -65,4 +67,19 @@ jobs:
         with:
           name: pan-national-inventory
           path: tmp/audit-pan-national.json
+          if-no-files-found: error
+  belley_stops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find official stop coordinate candidates
+        run: |
+          set -o pipefail
+          python3 scripts/audit_belley_stops.py | tee /tmp/belley-stops.txt
+      - name: Preserve stop candidates for manual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: belley-stop-candidates
+          path: /tmp/belley-stops.txt
           if-no-files-found: error
