@@ -9482,7 +9482,7 @@
    ],
    "origin": "https://transport.data.gouv.fr/resources/84245/download",
    "trips": 20,
-   "updatedAt": "2026-12-05T18:16:41.465939+00:00"
+   "updatedAt": "2026-12-05T18:20:52.525157+00:00"
   },
   "monten-bus-monteux": {
    "network": "Mont'en Bus Monteux",
@@ -9497,7 +9497,7 @@
    ],
    "origin": "https://www.datasud.fr/fr/dataset/datasets/4680/resource/6527/download/",
    "trips": 83,
-   "updatedAt": "2026-12-05T18:16:42.621439+00:00"
+   "updatedAt": "2026-12-05T18:20:53.599955+00:00"
   },
   "sorgen-bus-sorgues": {
    "network": "Sorg'en Bus Sorgues",
@@ -9512,7 +9512,7 @@
    ],
    "origin": "https://www.datasud.fr/fr/dataset/datasets/4681/resource/6528/download/",
    "trips": 61,
-   "updatedAt": "2026-12-05T18:16:43.750517+00:00"
+   "updatedAt": "2026-12-05T18:20:54.727900+00:00"
   },
   "uggo-gard-rhodanien": {
    "network": "UGGO Gard rhodanien",
@@ -9527,7 +9527,7 @@
    ],
    "origin": "https://static.data.gouv.fr/resources/donnees-transport-2024/20261013-095421/gtfs-uggo-gtfs-25092026.zip",
    "trips": 612,
-   "updatedAt": "2026-12-05T18:16:44.854020+00:00"
+   "updatedAt": "2026-12-05T18:20:55.748877+00:00"
   },
   "grenoble-bastille": {
    "network": "Téléphérique de la Bastille Grenoble",
@@ -9542,7 +9542,22 @@
    ],
    "origin": "https://data.mobilites-m.fr/api/gtfs/BUL",
    "trips": 50,
-   "updatedAt": "2026-12-05T18:16:45.988221+00:00"
+   "updatedAt": "2026-12-05T18:20:56.821680+00:00"
+  },
+  "eau-dolle-express": {
+   "network": "Eau d’Olle Express Allemond – Oz",
+   "file": "eau-dolle-express.zip",
+   "sha256": "cc0503977218cb1eb2336eca69706e4533f68c46fe33c021b727670aaa39e62f",
+   "bytes": 2497,
+   "bounds": [
+    45.1,
+    5.99,
+    45.17,
+    6.11
+   ],
+   "origin": "https://static.data.gouv.fr/resources/telecabine-eau-dolle-express-allemond-oz/20261118-085259/gtfs-telecabine-eau-dolle-express-hiver-2026-avril-2027-b.zip",
+   "trips": 6,
+   "updatedAt": "2026-12-05T18:20:58.049139+00:00"
   }
  },
  "errors": {
