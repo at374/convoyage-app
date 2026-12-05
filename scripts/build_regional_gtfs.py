@@ -1254,7 +1254,21 @@ def main():
     ap.add_argument('--offline', action='store_true', help='ne pas télécharger les flux propres (tests)')
     ap.add_argument('--courchevel-only', action='store_true', help='actualiser uniquement le GTFS câble Courchevel')
     ap.add_argument('--network', choices=sorted(s['id'] for s in MIRROR), help='actualiser un seul miroir GTFS officiel')
+    ap.add_argument('--networks', nargs='+', choices=sorted(s['id'] for s in MIRROR), help='actualiser un lot de miroirs GTFS officiels')
     args = ap.parse_args()
+    if args.networks:
+        if args.network or args.courchevel_only or args.offline or args.aggregate:
+            ap.error('--networks incompatible avec les autres modes de sélection')
+        import subprocess
+        failures = []
+        for network in dict.fromkeys(args.networks):
+            log('actualisation ciblée : ' + network)
+            result = subprocess.run([sys.executable, os.path.abspath(__file__), '--out', args.out, '--network', network], check=False)
+            if result.returncode:
+                failures.append(network)
+        if failures:
+            raise SystemExit('Échecs du lot : ' + ', '.join(failures))
+        return
     if args.network and (args.courchevel_only or args.offline or args.aggregate):
         ap.error('--network incompatible avec --courchevel-only, --offline et --aggregate')
     os.makedirs(args.out, exist_ok=True)
