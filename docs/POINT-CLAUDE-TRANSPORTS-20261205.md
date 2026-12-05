@@ -81,3 +81,9 @@ PR 583 fusionnée (19caeff7739e3bb7b4eedd0663837d8b3a217eeb), validation Agenda 
 - [PR 586](https://github.com/at374/convoyage-app/pull/586) fusionnée après validation Agenda et [adaptateur régional](https://github.com/at374/convoyage-app/actions/runs/47508083007). En dessous du seuil de distance, l’audit peut vérifier un trajet court par ses deux identifiants d’arrêts GTFS, tout en privilégiant les paires plus distantes lorsqu’elles existent.
 - 3/3 contrôles sur le flux public IDFM C01385 (départ du funiculaire retrouvé à 09 h 18 les 6, 7 et 12 décembre) ; 9/9 avec l’Alpe d’Huez et le flux Courchevel corrigé. Le résultat national publié reste celui de la dernière reconstruction terminée. [Reconstruction après fusion](https://github.com/at374/convoyage-app/actions/runs/47508217873).
 - Le [build Courchevel](https://github.com/at374/convoyage-app/actions/runs/47505876291) télécharge et valide encore les flux. Le ZIP public contient les anciens calendriers au dernier contrôle.
+
+## Mont Faron — fermeture annuelle vérifiée
+
+- [Réseau Mistral](https://www.reseaumistral.com/se-deplacer/infos-trafic/jusquau-0602-fermeture-annuelle-du-telepherique) annonce la fermeture annuelle à compter du 26 novembre 2026 et une réouverture prévue le samedi 6 février 2027.
+- Le [ZIP distribué](https://at374.github.io/convoyage-app/data/gtfs/mistral-telepherique-faron.zip) reprend le 7 février. Le zéro course active dans la fenêtre d’audit de 60 jours s’explique par cette fermeture. Le 6 février reste à confirmer dans les données horaires du producteur. Ne pas déduire les heures de service du seul avis de réouverture.
+- La publication Courchevel et l’audit Montmartre sont toujours en attente au dernier contrôle. Audit national en ligne : 1 411/1 424, 5 calendriers expirés, 8 échecs.
