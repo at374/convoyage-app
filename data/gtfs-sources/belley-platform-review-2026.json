@@ -1,0 +1,270 @@
+{
+  "source": "belley-osm-candidates-2026.json",
+  "status": "draft-direction-review-required",
+  "note": "No automatic assignment to direction or confirmation of operator service. Preserve distinct boarding platforms. Single candidate does not prove both directions use it.",
+  "stops": {
+    "Ancienne gare": {
+      "status": "direction-review-required",
+      "platforms": [
+        {
+          "osm_id": 6783107824,
+          "lat": 45.7588656,
+          "lon": 5.6961672,
+          "operator": null
+        },
+        {
+          "osm_id": 6783107826,
+          "lat": 45.7591666,
+          "lon": 5.6959534,
+          "operator": null
+        }
+      ]
+    },
+    "Bd. du Mail": {
+      "status": "direction-review-required",
+      "platforms": [
+        {
+          "osm_id": 6783107821,
+          "lat": 45.7604211,
+          "lon": 5.68893,
+          "operator": null
+        },
+        {
+          "osm_id": 6783107822,
+          "lat": 45.7600836,
+          "lon": 5.6892438,
+          "operator": null
+        }
+      ]
+    },
+    "Charignin": {
+      "status": "single-platform-candidate",
+      "platforms": [
+        {
+          "osm_id": 13830301775,
+          "lat": 45.7493698,
+          "lon": 5.691494,
+          "operator": "CC Bugey Sud"
+        }
+      ]
+    },
+    "Château-Larron": {
+      "status": "single-platform-candidate",
+      "platforms": [
+        {
+          "osm_id": 13830301773,
+          "lat": 45.7657453,
+          "lon": 5.6837201,
+          "operator": "CC Bugey Sud"
+        }
+      ]
+    },
+    "Ecassaz": {
+      "status": "direction-review-required",
+      "platforms": [
+        {
+          "osm_id": 12163871710,
+          "lat": 45.7510398,
+          "lon": 5.6936324,
+          "operator": "Communauté de communes Bugey-Sud"
+        },
+        {
+          "osm_id": 12163871711,
+          "lat": 45.7508491,
+          "lon": 5.6936299,
+          "operator": "Communauté de communes Bugey-Sud"
+        }
+      ]
+    },
+    "Hôpital": {
+      "status": "direction-review-required",
+      "platforms": [
+        {
+          "osm_id": 12163871703,
+          "lat": 45.7485086,
+          "lon": 5.6807623,
+          "operator": "Communauté de communes Bugey-Sud"
+        },
+        {
+          "osm_id": 12163871704,
+          "lat": 45.7485765,
+          "lon": 5.6809008,
+          "operator": "Communauté de communes Bugey-Sud"
+        }
+      ]
+    },
+    "Hôtel de Ville": {
+      "status": "single-platform-candidate",
+      "platforms": [
+        {
+          "osm_id": 12163871295,
+          "lat": 45.7608214,
+          "lon": 5.6865659,
+          "operator": "Communauté de communes Bugey-Sud"
+        }
+      ]
+    },
+    "Jean Ferrat": {
+      "status": "single-platform-candidate",
+      "platforms": [
+        {
+          "osm_id": 12163871712,
+          "lat": 45.7547296,
+          "lon": 5.6911463,
+          "operator": "Communauté de communes Bugey-Sud"
+        }
+      ]
+    },
+    "La Rodette": {
+      "status": "direction-review-required",
+      "platforms": [
+        {
+          "osm_id": 12163871708,
+          "lat": 45.7502025,
+          "lon": 5.6879487,
+          "operator": "Communauté de communes Bugey-Sud"
+        },
+        {
+          "osm_id": 12163871709,
+          "lat": 45.7501018,
+          "lon": 5.688114,
+          "operator": "Communauté de communes Bugey-Sud"
+        }
+      ]
+    },
+    "Lamartine": {
+      "status": "single-platform-candidate",
+      "platforms": [
+        {
+          "osm_id": 12163871296,
+          "lat": 45.7609511,
+          "lon": 5.6846617,
+          "operator": "Communauté de communes Bugey-Sud"
+        }
+      ]
+    },
+    "Les Brères": {
+      "status": "single-platform-candidate",
+      "platforms": [
+        {
+          "osm_id": 12163871705,
+          "lat": 45.7450772,
+          "lon": 5.6809697,
+          "operator": "Communauté de communes Bugey-Sud"
+        }
+      ]
+    },
+    "Livet": {
+      "status": "direction-review-required",
+      "platforms": [
+        {
+          "osm_id": 12163871299,
+          "lat": 45.7561481,
+          "lon": 5.6814085,
+          "operator": "Communauté de communes Bugey-Sud"
+        },
+        {
+          "osm_id": 12163871300,
+          "lat": 45.7560661,
+          "lon": 5.6813246,
+          "operator": "Communauté de communes Bugey-Sud"
+        }
+      ]
+    },
+    "Louvatière": {
+      "status": "single-platform-candidate",
+      "platforms": [
+        {
+          "osm_id": 13830301774,
+          "lat": 45.7631501,
+          "lon": 5.6838293,
+          "operator": "CC Bugey Sud"
+        }
+      ]
+    },
+    "Narvik": {
+      "status": "direction-review-required",
+      "platforms": [
+        {
+          "osm_id": 12163871701,
+          "lat": 45.7544584,
+          "lon": 5.6804955,
+          "operator": "Communauté de communes Bugey-Sud"
+        },
+        {
+          "osm_id": 12163871702,
+          "lat": 45.7545589,
+          "lon": 5.6806353,
+          "operator": "Communauté de communes Bugey-Sud"
+        }
+      ]
+    },
+    "Ousson": {
+      "status": "single-platform-candidate",
+      "platforms": [
+        {
+          "osm_id": 12163871293,
+          "lat": 45.7586348,
+          "lon": 5.7044082,
+          "operator": "Communauté de communes Bugey-Sud"
+        }
+      ]
+    },
+    "Paul Chastel": {
+      "status": "direction-review-required",
+      "platforms": [
+        {
+          "osm_id": 12163871297,
+          "lat": 45.7590179,
+          "lon": 5.6826995,
+          "operator": "Communauté de communes Bugey-Sud"
+        },
+        {
+          "osm_id": 12163871298,
+          "lat": 45.758859,
+          "lon": 5.6826577,
+          "operator": "Communauté de communes Bugey-Sud"
+        }
+      ]
+    },
+    "Pélissière": {
+      "status": "single-platform-candidate",
+      "platforms": [
+        {
+          "osm_id": 12163871707,
+          "lat": 45.7411509,
+          "lon": 5.6750572,
+          "operator": "Communauté de communes Bugey-Sud"
+        }
+      ]
+    },
+    "Sonod": {
+      "status": "single-platform-candidate",
+      "platforms": [
+        {
+          "osm_id": 12163871713,
+          "lat": 45.7514136,
+          "lon": 5.6999738,
+          "operator": "Communauté de communes Bugey-Sud"
+        }
+      ]
+    },
+    "ZA Coron": {
+      "status": "direction-review-required",
+      "platforms": [
+        {
+          "osm_id": 6783107828,
+          "lat": 45.7507243,
+          "lon": 5.7086466,
+          "operator": null
+        },
+        {
+          "osm_id": 6783107829,
+          "lat": 45.7506913,
+          "lon": 5.7085343,
+          "operator": null
+        }
+      ]
+    }
+  }
+}
