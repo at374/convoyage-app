@@ -1,4 +1,9 @@
 import csv,io,json,sys,zipfile,datetime,re,os
+
+def clock_seconds(clock):
+    hours, minutes, seconds = map(int, clock.split(':'))
+    return hours * 3600 + minutes * 60 + seconds
+
 hub=open('transport-mission-hub.js',encoding='utf8').read()
 # Identifiants avec tirets et guillemets doubles compris : sans cela, les réseaux récents n'étaient jamais vérifiés (30/11/2026).
 nets=re.findall(r"""\[\s*['"]([\w-]+)['"],\s*(?:'[^']*'|"[^"]*"),\s*['"]([\w-]+\.zip)['"],\s*\[([-0-9.,\s]+)\]\]""",hub)
@@ -22,6 +27,9 @@ for id_,file,b in nets:
         c=cal.get(sid);return bool(c) and c['start_date']<=k<=c['end_date'] and c[['monday','tuesday','wednesday','thursday','friday','saturday','sunday'][d.weekday()]]=='1'
     trips=rd('trips.txt');st={}
     for t in rd('stop_times.txt'): st.setdefault(t['trip_id'],[]).append(t)
+    frequency_rows = {}
+    for row in rd('frequencies.txt'):
+        frequency_rows.setdefault(row['trip_id'], []).append(row)
     inb=lambda q:b[0]<=q[0]<=b[2] and b[1]<=q[1]<=b[3]
     founds={}
     # Les services de montagne peuvent commencer plusieurs semaines après le contrôle.
@@ -57,7 +65,23 @@ for id_,file,b in nets:
                     if not arr or arr<=dep or last.get('drop_off_type')=='1':continue
                     c=stops[last['stop_id']]
                     if abs(a[0]-c[0])+abs(a[1]-c[1])<0.002:continue
-                    founds[cls]={'date':d.isoformat(),'jour':cls,'from':{'lat':a[0],'lon':a[1]},'to':{'lat':c[0],'lon':c[1]},'dep':dep}
+                    pair={'date':d.isoformat(),'jour':cls,'from':{'lat':a[0],'lon':a[1]},'to':{'lat':c[0],'lon':c[1]},'dep':dep}
+                    frequencies = frequency_rows.get(t['trip_id'], [])
+                    if frequencies and all(row.get('exact_times') != '1' for row in frequencies):
+                        row = frequencies[0]
+                        try:
+                            offset = clock_seconds(dep) - clock_seconds(s[0]['departure_time'])
+                            pair['frequency'] = {
+                                'tripId': t['trip_id'],
+                                'originStopId': first['stop_id'],
+                                'destinationStopId': last['stop_id'],
+                                'start': clock_seconds(row['start_time']) + offset,
+                                'end': clock_seconds(row['end_time']) + offset,
+                                'headway': int(row['headway_secs']),
+                            }
+                        except (KeyError, TypeError, ValueError):
+                            continue
+                    founds[cls]=pair
                     break
                 if cls in founds:break
             if cls in founds:break
