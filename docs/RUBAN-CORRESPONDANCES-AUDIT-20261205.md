@@ -1,0 +1,4 @@
+# RUBAN — 5 décembre 2026
+
+GTFS Oùra valide jusqu'au 28/08/2027 : https://transport.data.gouv.fr/resources/78904?issue_type=UnusedStop&locale=fr&page=44 .
+Contradiction : https://www.rubantransport.com/transport-a-la-demande/ indique ligne 5 Luzais Parking et ligne 7 Artois, tandis que https://www.rubantransport.com/flexibus/ et https://storage.googleapis.com/is-wp-69-prod/uploads-prod/2026/04/Guide-ZA-Chesnes.pdf#page=4 indiquent ligne 5 Artois et ligne 7 Luzais Parking. Vérifier les stop_times du GTFS avant de confirmer une correspondance ; ne pas choisir arbitrairement. Flexibus lun-sam 05:20–21:00, réservation obligatoire. Ruban Péri six AR/jour lun-sam ; Nuit lun-ven 21–06 ; Dimanche 08–14 hors 1er mai. Mobi'bus réservé PMR. Source https://www.rubantransport.com/transport-a-la-demande/ . Audit documentaire uniquement, ZIP et moteur non testés, carte inchangée.
