@@ -127,3 +127,9 @@ PR 583 fusionnée (19caeff7739e3bb7b4eedd0663837d8b3a217eeb), validation Agenda 
 - [PR 587](https://github.com/at374/convoyage-app/pull/587) fusionnée après réussite des contrôles Agenda et [audit de la source](https://github.com/at374/convoyage-app/actions/runs/47511084105).
 - Le dépôt contient 13 lignes horaires, 91 passages et des candidats cartographiques pour les huit libellés d’arrêts. Les périodes scolaires de la zone A, les départs exceptionnels des 20 et 27 février et la réservation du samedi au départ des stations sont documentés. Les quais par sens, en particulier à Albertville Hôtel de Ville et à Flumet, doivent être confirmés avant routage.
 - La fusion ne raccorde pas la ligne au moteur. Le build Montmartre téléchargeait et validait encore les flux au dernier contrôle.
+
+## Val d’Arly — relevé Alti 23 intégré
+
+- [PR 588](https://github.com/at374/convoyage-app/pull/588) fusionnée après succès du contrôle Agenda et de [l’audit des données](https://github.com/at374/convoyage-app/actions/runs/47511899610). Le relevé couvre 13 lignes horaires, 104 heures de passage et neuf libellés géolocalisés, du 19 décembre au 3 avril selon la fiche Arlysère.
+- Les positions par sens ainsi que le choix Office du tourisme ou Le Cret à Crest-Voland restent à vérifier. La divergence de fin de saison 3/9 avril n’est pas résolue. Les arrêts candidats et horaires préparatoires ne sont pas raccordés au moteur.
+- Le build Montmartre exécute l’audit de bout en bout. Dans le dernier rapport publié (1 414/1 424), C01385 porte encore l’ancien résultat.
