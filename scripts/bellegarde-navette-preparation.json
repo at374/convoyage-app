@@ -1122,5 +1122,18 @@
       ]
     }
   ],
-  "limitations": "Calendrier de validité, jours fériés, coordonnées exactes et doublons liO à vérifier avant activation. Arrêts retour distincts physiquement à confirmer."
+  "limitations": "Calendrier de validité, jours fériés, coordonnées exactes et doublons liO à vérifier avant activation. Arrêts retour distincts physiquement à confirmer.",
+  "verification": {
+    "date": "2026-12-06",
+    "source": "https://www.bellegarde.fr/wp-content/uploads/2024/02/horaires-navette-Bellegarde.pdf",
+    "method": "Contrôle visuel des deux pages",
+    "schedule": "34 courses types conformes aux grilles",
+    "connections": "Halte routière : cars liO vers Arles et Nîmes, correspondances horaires non garanties",
+    "serviceContinuity": {
+      "status": "a_verifier",
+      "source": "https://www.bellegarde.fr/votre-mairie/registre-des-actes-du-maire/",
+      "decision": "DN-2026-086-MP du 05/11/2026 : marché 2026-002 déclaré infructueux",
+      "note": "Ne prouve pas une interruption du service ; confirmer la continuité avant activation."
+    }
+  }
 }
