@@ -3,6 +3,15 @@
 'use strict';
 const DEFAULT_ENDPOINT='https://valhalla1.openstreetmap.de/route';
 const cooldowns=new Map();
+// 05/12/2026 (Laurent : « actualiser la jonction n'a rien changé toujours pas de marche ») : createRouter()
+// crée une NOUVELLE instance (failures=0) à chaque appel de startTransportHub(), donc « échecs consécutifs »
+// repart bien à zéro à chaque actualisation — mais `cooldowns` ci-dessus est au niveau du MODULE, partagé par
+// TOUTES les instances pour le même endpoint. Un seul 429 du serveur public Valhalla (politique d'usage ~1
+// req/s, Retry-After pouvant atteindre plusieurs minutes) bloque alors instantanément — sans le moindre essai —
+// absolument toutes les marches de toutes les directions jusqu'à expiration du délai, quel que soit le nombre
+// d'« Actualiser » cliqués : seule une fermeture complète de l'app (nouveau contexte JS, donc nouveau Map vide)
+// ou l'expiration naturelle du délai y met fin. Exposé pour vérifier ceci au lieu de deviner, la prochaine fois.
+function cooldownsDebug(){const now=Date.now();return [...cooldowns.entries()].map(([endpoint,until])=>({endpoint,actif:until>now,finDansMs:Math.max(0,until-now),finA:new Date(until).toISOString()}));}
 function point(p){return !!p&&typeof p.lat==='number'&&typeof p.lon==='number'&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180;}
 function distance(a,b){const rad=Math.PI/180,dLat=(b.lat-a.lat)*rad,dLon=(b.lon-a.lon)*rad;
  const h=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLon/2)**2;
@@ -190,7 +199,7 @@ async function checkJourney(router,row,task){
  const [middle,access,egress]=await Promise.all([transfer,router.route(task.from,row.originStop),router.route(row.destinationStop,task.to)]);
  return assessJourney(row,task,{access,transfer:middle,egress});
 }
-const api={DEFAULT_ENDPOINT,decodePolyline,validateValhalla,createRouter,assessJourney,checkJourney};
+const api={DEFAULT_ENDPOINT,decodePolyline,validateValhalla,createRouter,assessJourney,checkJourney,cooldownsDebug};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportWalking=api;
 })(typeof window!=='undefined'?window:globalThis);

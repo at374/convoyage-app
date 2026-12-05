@@ -5795,6 +5795,19 @@ function render(host,v,walkMaxKm){
   for(const [n,count] of Object.entries(v.received||{}))d.appendChild(el(doc,'div',null,'✅ '+n+' : '+count+' proposition'+(count>1?'s':'')+' reçue'+(count>1?'s':'')));
   host.appendChild(d);
  }
+ // 05/12/2026 (Laurent : « actualiser la jonction n'a rien changé toujours pas de marche ») : un calcul de marche
+ // en échec (délai dépassé, erreur) ne bloque jamais une carte — complete Walks()/son .catch() la remplacent
+ // toujours par « marche non calculée » — mais si le serveur piéton public a répondu 429 (quota dépassé), TOUTES
+ // les marches de TOUTES les directions restent indisponibles jusqu'à expiration du délai, quel que soit le
+ // nombre d'actualisations cliquées (cooldowns est partagé au niveau du module, pas par recherche). Sans ce
+ // message, ça ressemble à un blocage permanent plutôt qu'à une pause temporaire déjà en cours.
+ try{
+  const actifs=(root.CPTransportWalking?.cooldownsDebug?.()||[]).filter(c=>c.actif);
+  if(actifs.length){
+   const mn=Math.max(1,Math.round(Math.max(...actifs.map(c=>c.finDansMs))/60000));
+   host.appendChild(el(doc,'p','cp-hub-note','🚶⏸️ Moteur de marche en pause (quota atteint côté serveur public) — aucune marche ne sera calculée avant environ '+mn+' min. Les trajets déjà reçus restent affichés sans leurs horaires de porte à porte.'));
+  }
+ }catch(_){}
  // Regrouper les informations techniques et anomalies dans un seul accordéon.
  // Par défaut il reste fermé, y compris lorsque les moteurs ont terminé.
  const diagnosticStart=host.childNodes.length;
