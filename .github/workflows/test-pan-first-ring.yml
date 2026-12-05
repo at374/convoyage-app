@@ -7,6 +7,8 @@ on:
       - 'scripts/audit_belley_stops.py'
       - 'scripts/audit_feurs_duplicates.py'
       - 'scripts/audit_feurs_osm.py'
+      - 'scripts/audit_floribus_osm.py'
+      - 'data/gtfs-sources/floribus-timetable.json'
       - 'data/gtfs-sources/feurs-urban-timetable.json'
       - 'data/gtfs-sources/feurs-font-or-timetable-2026.json'
       - 'scripts/audit_belley_osm.py'
@@ -139,4 +141,19 @@ jobs:
         with:
           name: feurs-osm-candidates
           path: /tmp/feurs-osm.json
+          if-no-files-found: error
+  floribus_osm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Discover physical stops in Saint-Flour
+        run: |
+          set -o pipefail
+          python3 scripts/audit_floribus_osm.py | tee /tmp/floribus-osm.json
+      - name: Preserve OSM candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: floribus-osm-candidates
+          path: /tmp/floribus-osm.json
           if-no-files-found: error
