@@ -1,13 +1,14 @@
 name: Prepare first-ring GTFS archives
 on:
-  push:
-    branches: [feat/pan-premiere-couronne-lot-20261205]
+  pull_request:
+    types: [opened, synchronize, reopened]
     paths: ['.github/workflows/prepare-pan-first-ring.yml']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
   prepare:
-    if: github.ref == 'refs/heads/feat/pan-premiere-couronne-lot-20261205'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/pan-premiere-couronne-lot-20261205'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
