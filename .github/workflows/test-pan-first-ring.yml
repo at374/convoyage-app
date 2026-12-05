@@ -291,3 +291,40 @@ jobs:
               except Exception as e:
                   print(json.dumps({'dataset':slug,'error':str(e)},ensure_ascii=False))
           PY
+  isere_cable_validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        network: [eau-dolle-express, grenoble-bastille]
+    env:
+      NETWORK: ${{ matrix.network }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate official feed and real timetable routing
+        run: |
+          set -euo pipefail
+          python3 scripts/build_regional_gtfs.py --network "$NETWORK"
+          python3 scripts/moteurs_regionaux_paires.py /tmp/isere-cable.json "$NETWORK"
+          python3 - <<'PY'
+          import json, os
+          n=os.environ['NETWORK']
+          rows=json.load(open('/tmp/isere-cable.json'))
+          group=[r for r in rows if r['id']==n]
+          print(n,json.dumps(group,ensure_ascii=False))
+          assert group and all(not r.get('error') and r.get('status')!='calendrier_expire' for r in group),n
+          PY
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/isere-cable.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isere-cable-${{ matrix.network }}
+          path: |
+            /tmp/isere-cable.json
+            data/gtfs/${{ matrix.network }}.zip
+            data/gtfs/manifest.json
+          if-no-files-found: warn
