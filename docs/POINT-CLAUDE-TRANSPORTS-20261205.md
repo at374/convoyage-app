@@ -97,3 +97,9 @@ PR 583 fusionnée (19caeff7739e3bb7b4eedd0663837d8b3a217eeb), validation Agenda 
 
 - Le [GTFS Arlysère 84135](https://transport.data.gouv.fr/resources/84135) téléchargé contient 11 lignes. La ligne 22 Albertville–Les Saisies est absente. On trouve des candidats pour Gare routière, Hôtel de Ville et Le Praz, mais pas sous les noms Nantailly, Les Carrets, Les Pémonts ou Belambra. Les candidats ne sont pas des quais validés.
 - La [fiche hivernale officielle](https://www.lessaisies.com/app/uploads/les-saisies/2026/11/navettes-hiver-les-saisies-hauteluce-bisanne1500.pdf#page=9) confirme la ligne 22 du 19 décembre au 10 avril avec réservation obligatoire la veille avant midi pour les départs des stations le samedi. La [PR 576](https://github.com/at374/convoyage-app/pull/576) reste le point de reprise pour vérifier les quais et les 27 courses cohérentes. La navette estivale Col’ette et les navettes hivernales locales sont des services distincts.
+
+## Courchevel — calendrier et audit publiés dans main
+
+- [Build régional](https://github.com/at374/convoyage-app/actions/runs/47505876291) réussi. [Commit de données](https://github.com/at374/convoyage-app/commit/5e83eb3aab10c6c0b879db45da9bbca84def52e7) vérifié : Praz du 4 décembre au 11 avril, Grangettes du 5 décembre au 11 avril, Jardin Alpin du 12 décembre au 4 avril.
+- Audit publié : **1 414/1 424 (99,30 %)**, 5 expirés et 5 échecs. Courchevel passe 3/3 sur les plages publiées. Montmartre attend le build suivant.
+- [Génération de la carte](https://github.com/at374/convoyage-app/actions/runs/47509405406) réussie. Au contrôle public suivant, Pages servait encore la carte et le ZIP de la version précédente, même avec un paramètre de version. Vérifier la propagation avant d’annoncer la publication sur le site.
