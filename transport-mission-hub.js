@@ -302,6 +302,9 @@ function fromGTFS(rows,network='Réseau local'){
  const selected=[],bestDirect=new Map();
  for(const r of Array.isArray(rows)?rows:[]){
   if(!r)continue;
+  // Exclude maritime GTFS modes, including any maritime leg in a transfer itinerary.
+  const segments=Array.isArray(r.legs)&&r.legs.length?r.legs:[r];
+  if(segments.some(l=>{const type=Number(l?.routeType);return type===4||(type>=1000&&type<1100)||(type>=1200&&type<1300);}))continue;
   const isDirect=!Array.isArray(r.legs)||r.legs.length===0;
   const tripId=r.tripId||r.trip_id;
   const access=Number(r.accessDistanceMeters??r.originStop?.distanceMeters);
@@ -320,7 +323,15 @@ function fromGTFS(rows,network='Réseau local'){
    const start=i===0?r.originStop:(r.legs?.length===2?(r.interNetwork?r.transferDestinationStop:r.transferStop):null);
    const end=i===raw.length-1?r.destinationStop:(r.transferStop||null);
    const provider=l.network||r.network||network;
-   const mode=provider==='Funiculaire des Arcs'?'Funiculaire':provider==='Transaltitude Isère'?'Car':'Bus';
+   const rawType=l.routeType??(r.legs?.length?undefined:r.routeType);
+   const type=rawType==null||String(rawType).trim()===''?NaN:Number(rawType);
+   const mode=provider==='Funiculaire des Arcs'?'Funiculaire':provider==='Transaltitude Isère'?'Car':
+    type===2||(type>=100&&type<200)?'Train':
+    type===0||(type>=900&&type<1000)?'Tram':
+    type===1||(type>=400&&type<500)?'Métro':
+    type===7||(type>=1400&&type<1500)?'Funiculaire':
+    type===6||(type>=1300&&type<1400)?'Téléphérique':
+    type>=200&&type<300?'Car':'Bus';
    const out=leg({mode,line:l.line||r.line,headsign:l.headsign||(r.legs?.length?'':r.headsign),terminus:l.terminus||(r.legs?.length?'':r.terminus),provider,from:start?.name||l.from,to:end?.name||l.to,
     fromPoint:start,toPoint:end,departure:l.departure,arrival:l.arrival});
    // Ligne GTFS brute conservée pour les grilles tarifaires officielles (ex. Y51 : zones par arrêt).
@@ -727,7 +738,22 @@ function priceOf(j,fareFor){
  let ticket=null; // titre en cours : {network,validUntilMs} — une correspondance dans la validité ne se repaie pas
  const isVerifiedFare=f=>!!(f&&finite(f.amount)&&f.amount>=0&&/^(EUR|CHF)$/.test(f.currency)&&f.source);
  const found=j.legs.map(l=>{if(isFoot(l))return null;
-  const direct=isVerifiedFare(l.fare)?l.fare:null;return direct||(typeof fareFor==='function'?fareFor(l):null);});
+  const direct=isVerifiedFare(l.fare)?l.fare:null;
+  // Official common single ticket for the two regular urban networks.
+  const provider=scheduleLabel(l.provider);
+  if(['mont en bus monteux','sorg en bus sorgues','mont en bus','sorg en bus'].includes(provider)&&
+     l.mode==='Bus'&&!/scolaire|school|tad|demande/.test(scheduleLabel(l.line))){
+   const source='https://www.voyages-arnaud.com/reseaux/'+(provider.startsWith('mont')?'montenbus':'sorgenbus')+'/lignes-regulieres/gamme-tarifaire';
+   return {amount:0.6,currency:'EUR',network:'monten-sorgen-bus',validityMinutes:60,source};
+  }
+  if(direct)return direct;
+  if(provider==='plm paray le monial'&&l.mode==='Bus')
+   return {amount:1,currency:'EUR',network:'plm-paray',validityMinutes:null,source:'https://www.legrandcharolais.fr/transports-urbains.html'};
+  const departure=ms(l.departure);
+  if(provider==='telepherique de la bastille grenoble'&&l.mode==='Téléphérique'&&
+     Number.isFinite(departure)&&new Intl.DateTimeFormat('fr-FR',{year:'numeric',timeZone:'Europe/Paris'}).format(new Date(departure))==='2026')
+   return {amount:6.6,currency:'EUR',network:'grenoble-bastille',validityMinutes:null,source:'https://bastille-grenoble.fr/tarifs-individuels/ — tarifs 2026'};
+  return typeof fareFor==='function'?fareFor(l):null;});
  // Titre combiné officiel (ex. ligne 272 « Parcours + zone 10 », Léman Pass multizones) : quand le même trajet
  // emprunte aussi le réseau que ce titre couvre, on compte le titre combiné une fois et les portions couvertes
  // ne se repaient pas — on n'additionne jamais deux titres là où la grille officielle en prévoit un seul.
@@ -987,8 +1013,43 @@ function mergeRideDetails(target,source){
   if(!leg.terminus&&other?.terminus)leg.terminus=other.terminus;
  }
 }
+// Only compare known overlapping local/regional sources, and only when every
+// transit leg has matching line, stop labels, exact times and nearby coordinates.
+// Do not merge based on proximity alone or on partial segment overlap.
+function overlappingBusFamily(l){
+  const provider=scheduleLabel(l.provider);
+  if(/mont en bus|sorg en bus/.test(provider))return 'paca-local';
+  if(/zou proximite/.test(provider))return 'paca-regional';
+  if(/uggo/.test(provider))return 'occitanie-local';
+  if(/lio.*occitanie/.test(provider))return 'occitanie-regional';
+  return '';
+}
+function overlappingBusKey(j){
+ const rides=(j.legs||[]).filter(l=>!isFoot(l));
+ if(!rides.some(l=>overlappingBusFamily(l)))return null;
+ return JSON.stringify(rides.map(l=>[scheduleLabel(l.line),scheduleLabel(l.from),scheduleLabel(l.to),ms(l.departure),ms(l.arrival)]));
+}
+function overlappingBusJourney(a,b){
+ const x=(a.legs||[]).filter(l=>!isFoot(l)),y=(b.legs||[]).filter(l=>!isFoot(l));
+ if(!x.length||x.length!==y.length)return false;
+ let overlap=false;
+ for(let i=0;i<x.length;i++){
+  const l=x[i],r=y[i],lf=overlappingBusFamily(l),rf=overlappingBusFamily(r);
+  if(signature({legs:[l]})===signature({legs:[r]}))continue;
+  if(!lf||!rf||lf===rf||lf.split('-')[0]!==rf.split('-')[0]||
+   !['Bus','Car'].includes(l.mode)||!['Bus','Car'].includes(r.mode))return false;
+  const line=scheduleLabel(l.line),from=scheduleLabel(l.from),to=scheduleLabel(l.to);
+  if(!line||!from||!to||line!==scheduleLabel(r.line)||from!==scheduleLabel(r.from)||to!==scheduleLabel(r.to))return false;
+  const dep=ms(l.departure),arr=ms(l.arrival);
+  if(!Number.isFinite(dep)||!Number.isFinite(arr)||dep!==ms(r.departure)||arr!==ms(r.arrival))return false;
+  const points=[pt(l.fromPoint),pt(r.fromPoint),pt(l.toPoint),pt(r.toPoint)];
+  if(points.some(p=>!p)||meters(points[0],points[1])>50||meters(points[2],points[3])>50)return false;
+  overlap=true;
+ }
+ return overlap;
+}
 function rank(items,task={},includeLongWalk=false){
- const seen=new Map();
+ const seen=new Map(),overlapBuckets=new Map();
  for(const j of items){if(!j||j.durationMinutes===null)continue;
   // Ne pas fusionner toutes les marches sous une clé unique : les points
   // d'accès et les créneaux peuvent différer d'une proposition à l'autre.
@@ -1002,8 +1063,12 @@ function rank(items,task={},includeLongWalk=false){
    j.legs?.[j.legs.length-1]?.toPoint?.lat,j.legs?.[j.legs.length-1]?.toPoint?.lon,
    Math.round(ms(j.departure)/60000),Math.round(ms(j.arrival)/60000)
   ].join('|'):signature(j);
-  const old=seen.get(k);
-  if(!old){seen.set(k,j);continue;}
+  const bucket=walkingJourney?null:overlappingBusKey(j);
+  const keys=bucket?overlapBuckets.get(bucket):null;
+  const alias=!seen.has(k)&&keys?[...keys].find(key=>overlappingBusJourney(seen.get(key),j)):undefined;
+  const key=alias??k;
+  const old=seen.get(key);
+  if(!old){seen.set(key,j);if(bucket){if(!keys)overlapBuckets.set(bucket,new Set([key]));else keys.add(key);}continue;}
   // Fusion : garder la version la plus complète (marches, prix, temps réel) et cumuler les sources.
   // Comparer les critères dans l'ordre : un prix connu ne doit jamais
   // remplacer un doublon réalisable par une version non réalisable.
@@ -1012,7 +1077,7 @@ function rank(items,task={},includeLongWalk=false){
   const qj=quality(j),qo=quality(old);
   const firstDifference=qj.findIndex((v,i)=>v!==qo[i]);
   const better=firstDifference>=0&&qj[firstDifference]>qo[firstDifference]?j:old;
-  seen.set(k,{...better,sources:[...new Set([...(old.sources||[]),...(j.sources||[])])]});
+  seen.set(key,{...better,sources:[...new Set([...(old.sources||[]),...(j.sources||[])])]});
  }
  let all=[...seen.values()].filter(j=>!Array.isArray(j.reasons)||!((!task.afterMissedTransport&&j.reasons.includes('arrivée après l’heure de mission'))||j.reasons.includes('trajet hors plage de jour ou date de mission')||!includeLongWalk&&j.reasons.some(r=>String(r).startsWith('marche trop longue'))));
  // 21/11/2026 : un même véhicule réel (même ligne GTFS, même course, même date) ressort parfois de
@@ -1188,6 +1253,9 @@ function nationalResourceForTrip(resources,operator,from,to){
 // sur l'étendue réelle des arrêts (marge ~3 km). Les réseaux urbains « 5 métropoles / villes de France »
 // ajoutés le 20/11 ont un écart résiduel de 10-12 % (quelques km, suburbs) jugé mineur, non corrigé ici.
 const LOCAL_GTFS_NETWORKS=[
+ ['zou-transdev-rail','ZOU ! Transdev Rail Sud Intermétropole','zou-transdev-rail.zip',[43.08,5.35,43.76,7.31]],
+ ['eau-dolle-express','Eau d’Olle Express Allemond – Oz','eau-dolle-express.zip',[45.10,5.99,45.17,6.11]],
+ ['grenoble-bastille','Téléphérique de la Bastille Grenoble','grenoble-bastille.zip',[45.18,5.71,45.21,5.74]],
  ['pays_de_gex','Pays de Gex (bus urbains)','pays-de-gex.zip',[46.08,5.80,46.45,6.20]],
  ["biscabus_biscarrosse","Biscabus Biscarrosse (saisonnier)","biscabus-biscarrosse.zip",[44.3,-1.32,44.52,-1.05]],
  ["sud_gironde_mobilites","Sud Gironde Mobilités","sud-gironde-mobilites.zip",[44.25,-0.75,44.75,0.11]],
@@ -1736,6 +1804,10 @@ const LOCAL_GTFS_NETWORKS=[
  ["libea-albi-periurbain","LibéA Albi périurbain","libea-albi-periurbain.zip",[43.65,1.75,44.2,2.5]],
  ["libea-albi-navettes","LibéA Albi navettes","libea-albi-navettes.zip",[43.65,1.75,44.2,2.5]],
  ["libea-albi-urbain","LibéA Albi urbain","libea-albi-urbain.zip",[43.8,1.95,44.05,2.3]],
+ ["plm-paray","PLM Paray-le-Monial","plm-paray.zip",[46.38,4.03,46.50,4.18]],
+ ["monten-bus-monteux","Mont'en Bus Monteux","monten-bus-monteux.zip",[43.98,4.91,44.10,5.04]],
+ ["sorgen-bus-sorgues","Sorg'en Bus Sorgues","sorgen-bus-sorgues.zip",[43.97,4.79,44.08,4.98]],
+ ["uggo-gard-rhodanien","UGGO Gard rhodanien","uggo-gard-rhodanien.zip",[43.91,4.29,44.40,4.84]],
  ["bastibus-villefranche","Bastibus Villefranche-de-Rouergue","bastibus-villefranche.zip",[44.28,1.96,44.42,2.12]],
  ["tub-decazeville","TUB Decazeville","tub-decazeville.zip",[44.45,2.15,44.65,2.4]],
  ["agglobus-rodez","Agglobus Rodez","agglobus-rodez.zip",[44.25,2.45,44.45,2.75]],
