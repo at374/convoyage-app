@@ -739,6 +739,7 @@ function priceOf(j,fareFor){
  const isVerifiedFare=f=>!!(f&&finite(f.amount)&&f.amount>=0&&/^(EUR|CHF)$/.test(f.currency)&&f.source);
  const found=j.legs.map(l=>{if(isFoot(l))return null;
   const direct=isVerifiedFare(l.fare)?l.fare:null;
+  if(direct)return direct;
   // Official common single ticket for the two regular urban networks.
   const provider=scheduleLabel(l.provider);
   if(['mont en bus monteux','sorg en bus sorgues','mont en bus','sorg en bus'].includes(provider)&&
@@ -746,7 +747,6 @@ function priceOf(j,fareFor){
    const source='https://www.voyages-arnaud.com/reseaux/'+(provider.startsWith('mont')?'montenbus':'sorgenbus')+'/lignes-regulieres/gamme-tarifaire';
    return {amount:0.6,currency:'EUR',network:'monten-sorgen-bus',validityMinutes:60,source};
   }
-  if(direct)return direct;
   if(provider==='plm paray le monial'&&l.mode==='Bus')
    return {amount:1,currency:'EUR',network:'plm-paray',validityMinutes:null,source:'https://www.legrandcharolais.fr/transports-urbains.html'};
   const departure=ms(l.departure);
