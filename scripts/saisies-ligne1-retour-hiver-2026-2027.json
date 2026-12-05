@@ -774,5 +774,12 @@
   "warnings": [
     "Les quatre dernières courses ont deux derniers arrêts à la même minute dans la source; conserver sans extrapolation.",
     "Quais GPS à vérifier."
-  ]
+  ],
+  "verification": {
+    "sourceLines": "276–327",
+    "date": "2026-12-05",
+    "scope": "34 départs, 578 passages comparés aux trois blocs du PDF, quatre dernières courses limitées au 19 mars",
+    "mismatches": 0,
+    "gpsVerified": false
+  }
 }
