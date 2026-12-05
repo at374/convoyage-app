@@ -68,7 +68,15 @@ bytime={}
 for i,x in enumerate(candidate):bytime.setdefault(x[:3],[]).append(i)
 matches={}
 archives=[]
+manifest=json.loads((root/'manifest.json').read_text(encoding='utf-8'))
+def overlaps(a,b):
+    if not a or not b:return True
+    return a[0]<=b[2]+0.01 and b[0]<=a[2]+0.01 and a[1]<=b[3]+0.01 and b[1]<=a[3]+0.01
+bounds=manifest['networks'][args.candidate].get('bounds')
 paths=[root/(x+'.zip') for x in args.compare] if args.compare else sorted(root.glob('national-sncf*.zip' if args.candidate=='zou-transdev-rail' else '*.zip'))
+if not args.compare and args.candidate!='zou-transdev-rail':
+    byfile={v.get('file'):v for v in manifest['networks'].values()}
+    paths=[p for p in paths if overlaps(bounds,byfile.get(p.name,{}).get('bounds'))]
 for p in paths:
     if p.stem==args.candidate:continue
     archives.append(p.name)
@@ -77,6 +85,6 @@ for p in paths:
             c=candidate[i]
             if distance(c[3],x[3])<=350 and distance(c[4],x[4])<=350:
                 matches.setdefault(i,set()).add(p.name)
-report={'dates':[str(d) for d in dates],'archives':archives,'candidate_legs':len(candidate),'potential_duplicate_legs':len(matches),'examples':[{'date':candidate[i][0],'departure_seconds':candidate[i][1],'arrival_seconds':candidate[i][2],'trip_id':candidate[i][5],'archives':sorted(v)} for i,v in list(matches.items())[:30]],'scope':'Exact times and stations within 350 m; potential duplicates only, not proof of identical operator or all future dates.'}
+report={'dates':[str(d) for d in dates],'archives':archives,'candidate_legs':len(candidate),'potential_duplicate_legs':len(matches),'examples':[{'date':candidate[i][0],'departure_seconds':candidate[i][1],'arrival_seconds':candidate[i][2],'trip_id':candidate[i][5],'archives':sorted(v)} for i,v in list(matches.items())[:30]],'scope':'Exact times and stops within 350 m; potential duplicates only, not proof of identical operator or all future dates. Automatic bus comparisons use manifest bounds; unknown bounds are included.'}
 print(json.dumps(report,ensure_ascii=False,indent=2))
 assert archives,'No comparison archives found'
