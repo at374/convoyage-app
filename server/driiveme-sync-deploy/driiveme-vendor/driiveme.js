@@ -98,8 +98,18 @@
     const controls = [...h.matchAll(/<(button|a)\b([^>]*)>([\s\S]*?)<\/\1>/gi)];
     const norm = t => propre(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
     if (controls.some(c => /^reserver(?: ce trajet| cette mission)?$/.test(norm(c[3])) && !/\bdisabled\b|aria-disabled\s*=\s*["']true["']|\bhidden\b/i.test(c[2]))) return 'disponible';
-    // No reliable individual-detail reservation marker has yet been confirmed in production.
     return 'incertain';
+  }
+  // 05/12/2026 (Laurent : « il vaut mieux enlever la fiche quand c'est écrit réservée ») : porté tel quel du
+  // lecteur Android (cerveau.js V2.26, éprouvé en production) plutôt que ré-inventé ici. Mot « réservé(e) »
+  // isolé (jamais une partie d'un autre mot, grâce aux lookaround) dans le texte visible -- ET aucune occurrence
+  // du verbe « réserver » nulle part dans le HTML brut (bouton, texte d'aide, script…) : si « réserver » apparaît
+  // ne serait-ce qu'une fois sur la page, le signal est jugé ambigu et rien n'est retiré (mieux vaut une fiche
+  // pas encore nettoyée qu'une mission encore disponible retirée à tort).
+  function estReservee(html) {
+    const brut = String(html || '');
+    const texte = brut.replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<[^>]+>/gi, ' ');
+    return /(?<![A-Za-zÀ-ÿ])R[ée]serv[ée]e?(?![A-Za-zÀ-ÿ])/i.test(texte) && !/R[ée]server/i.test(brut);
   }
   function parseDetail(html, base) {
     const h = String(html || ''); const iD = h.search(/D[ée]part entre le/), iA = h.search(/Arriv[ée]e entre le/); if (iD < 0) return null;
@@ -169,7 +179,7 @@ fee: prix, fee_key: 'prix', distance_km: km ? Number(km[1].replace(/\s/g, '')) :
 client: '', detail_url: HOTE + s.href, status_raw: 'available', infos: true, creneau: !!det
 };
 }
-const api = { paysAdresse, lieu, depLieu, statutFiche, parseInfos, parseDetail, parseListe, missionSuite, villes, villeDuDepartement, iso, dep, HOTE, TAILLE_PAGE: 20 };
+const api = { paysAdresse, lieu, depLieu, statutFiche, estReservee, parseInfos, parseDetail, parseListe, missionSuite, villes, villeDuDepartement, iso, dep, HOTE, TAILLE_PAGE: 20 };
   root.CPDriiveMe = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
