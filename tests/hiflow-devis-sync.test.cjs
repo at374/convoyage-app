@@ -169,7 +169,7 @@ test('robot preserves confirmed W service across synthetic negative competency e
   const end=src.indexOf('  await supabaseUpsert(SUPABASE_URL',start);
   assert.ok(start>=0&&end>start);
   const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
-  const run=new AsyncFunction('rows','USER_ID','SUPABASE_URL','SERVICE_KEY','fetch',src.slice(start,end));
+  const run=new AsyncFunction('rows','resaBucket','USER_ID','SUPABASE_URL','SERVICE_KEY','fetch',src.slice(start,end));
   const rows=[
     {kind:'disponible',external_id:'123456',vehicle:{model:'Atto 3'}},
     {kind:'disponible',external_id:'123457',vehicle:{competences:['Plaque W non obligatoire']}},
@@ -177,7 +177,11 @@ test('robot preserves confirmed W service across synthetic negative competency e
     {kind:'disponible',external_id:'123458',vehicle:{competences:['Plaque W non obligatoire']}}
   ];
   let requests=0;
-  await run(rows,'user-1','https://example.invalid','test',async url=>{
+  // 05/12/2026 : resaBucket['123456'] ne porte aucun n° de trajet reconnu (id_journey absent) — la
+  // nouvelle recherche par trajet d'origine (voir test dédié plus bas) ne doit donc déclencher AUCUNE
+  // requête supplémentaire ici ; seules les deux requêtes historiques (même kind + même external_id)
+  // doivent avoir lieu, comme avant ce correctif.
+  await run(rows,{},'user-1','https://example.invalid','test',async url=>{
     requests++;
     const p=new URL(url).searchParams;
     assert.equal(p.get('user_id'),'eq.user-1');
@@ -190,6 +194,36 @@ test('robot preserves confirmed W service across synthetic negative competency e
   assert.deepEqual(rows[1].vehicle.competences,['Plaque W']);
   assert.deepEqual(rows[2].vehicle,{});
   assert.deepEqual(rows[3].vehicle.competences,['Plaque W non obligatoire']);
+});
+
+// 05/12/2026 (Laurent : le logo Plaque W disparaissait dès qu'une mission Hiflow passait acceptée) :
+// une mission acceptée porte un n° de réservation différent du n° de trajet sous lequel la compétence
+// avait été vue pendant qu'elle était encore disponible — la recherche « même kind + même external_id »
+// ci-dessus ne peut donc rien retrouver la toute première fois qu'une réservation apparaît. Ce test
+// couvre la recherche complémentaire : via le n° de trajet lu sur la réservation (resaBucket), elle doit
+// retrouver l'ancienne fiche « disponible » du même trajet et lui reprendre la compétence Plaque W.
+test('robot retrouve la Plaque W d’une mission tout juste acceptée via le n° de trajet d’origine',async()=>{
+  const src=fs.readFileSync(require.resolve('../server/hiflow-sync-deploy/hiflow-sync.cjs'),'utf8');
+  const start=src.indexOf('  // Absence de compétence dans une réponse partielle');
+  const end=src.indexOf('  await supabaseUpsert(SUPABASE_URL',start);
+  assert.ok(start>=0&&end>start);
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const run=new AsyncFunction('rows','resaBucket','USER_ID','SUPABASE_URL','SERVICE_KEY','fetch',src.slice(start,end));
+  const rows=[
+    {kind:'acceptee',external_id:'1497838',vehicle:{brand:'BYD',model:'Atto 3',energy:'Électrique',category:'Particulière'}}
+  ];
+  const resaBucket={'1497838':{ids:{bookingId:'1497838',id_journey:'1302217'}}};
+  const vues=[];
+  await run(rows,resaBucket,'user-1','https://example.invalid','test',async url=>{
+    const p=new URL(url).searchParams;
+    vues.push({kind:p.get('kind'),external_id:p.get('external_id')});
+    if(p.get('kind')==='eq.disponible'&&p.get('external_id')==='in.(1302217)')
+      return {ok:true,json:async()=>[{external_id:'1302217',vehicle:{brand:'BYD',model:'Atto 3',category:'Suv',energy:'Électrique',competences:['Plaque W']}}]};
+    return {ok:true,json:async()=>[]};
+  });
+  // n° de trajet (1302217), jamais le n° de réservation (1497838), doit être interrogé pour l'origine.
+  assert.ok(vues.some(v=>v.kind==='eq.disponible'&&v.external_id==='in.(1302217)'));
+  assert.deepEqual(rows[0].vehicle.competences,['Plaque W']);
 });
 
 
@@ -250,7 +284,7 @@ test('robot preserves previously known vehicle fields when a mission becomes quo
   const end=src.indexOf('  await supabaseUpsert(SUPABASE_URL',start);
   assert.ok(start>=0&&end>start);
   const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
-  const run=new AsyncFunction('rows','USER_ID','SUPABASE_URL','SERVICE_KEY','fetch',src.slice(start,end));
+  const run=new AsyncFunction('rows','resaBucket','USER_ID','SUPABASE_URL','SERVICE_KEY','fetch',src.slice(start,end));
   const rows=[
     {kind:'disponible',external_id:'1302204',status:'plus_vue',fee:55,fees:{devis_numero:5141545,devis_total:72.9,devis_accepte:0},vehicle:{brand:'BYD',energy:'inconnue',category:'Citadine'}},
     {kind:'disponible',external_id:'1302205',vehicle:{competences:['Plaque W']},fees:{devis_numero:5141546}},
@@ -258,7 +292,7 @@ test('robot preserves previously known vehicle fields when a mission becomes quo
     {kind:'disponible',external_id:'1302207',vehicle:{}}
   ];
   const feesBefore=JSON.stringify(rows[0].fees);
-  await run(rows,'user-1','https://example.invalid','test',async url=>{
+  await run(rows,{},'user-1','https://example.invalid','test',async url=>{
     const p=new URL(url).searchParams;
     assert.equal(p.get('user_id'),'eq.user-1');
     assert.equal(p.get('platform'),'eq.Hiflow');

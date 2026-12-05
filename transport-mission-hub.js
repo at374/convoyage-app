@@ -2053,6 +2053,23 @@ function makeProviders(r,opts={}){
      const urls=[...new Set([deployedBase?deployedBase+file:null,'https://raw.githubusercontent.com/at374/convoyage-app/main/data/gtfs/'+file,
       'https://at374.github.io/convoyage-app/data/gtfs/'+file,base+file,file==='courchevel-cable.zip'?'https://transport.data.gouv.fr/resources/84308/download':null].filter(Boolean))];
      const {date,clock}=dateParts(when),resource={format:'GTFS',url:urls[0],fallbackUrls:urls.slice(1)};
+     // 05/12/2026 (Laurent : premier résultat « Aller » trop tardif, 3 clics sur « Rechercher un autre
+     // trajet avant » nécessaires pour obtenir un départ pourtant évident dès la première recherche) :
+     // `clock` ci-dessus vaut déjà l'heure limite MOINS la marge (queryWindow), car c'est l'ancre utilisée
+     // pour choisir QUEL jour/quelle heure de service charger. Le filtre plus bas comparait à tort les
+     // arrivées à cette même ancre déjà réduite de la marge, excluant dès la recherche réseau tout trajet
+     // arrivant entre (heure limite − marge) et (heure limite) — alors que ces trajets sont parfaitement
+     // valables (assess() calcule déjà la marge réelle et affiche « marge insuffisante » si besoin, sans
+     // jamais les faire disparaître). Avec une marge de 60 min, un trajet arrivant 50 min avant l'heure
+     // limite n'apparaissait donc jamais, obligeant à cliquer plusieurs fois sur « avant » pour le retrouver.
+     // `limitClock` compare désormais à la vraie heure limite de la tâche (sans soustraire la marge) ;
+     // la marge continue d'être vérifiée, mais en aval, par assess(), qui peut l'afficher au lieu de l'effacer.
+     const limitClock=(()=>{
+      const real=ms(w.arriveBy?task.latestArrival:task.earliestDeparture);
+      if(!Number.isFinite(real))return clock;
+      const parts=dateParts(real);
+      return parts.date===date?parts.clock:(w.arriveBy?'23:59:59':'00:00:00');
+     })();
      // 21/11/2026 : bug Y51/Albertville réel — l'adresse de livraison exacte et le domicile sont tous deux
      // à plus de 3 km à vol d'oiseau du plus proche arrêt Y51 (confirmé : 0 candidat à 3000 m, 126 à 5000 m,
      // sur les coordonnées réelles de la mission), alors que la marche réelle (calculée plus tard par le
@@ -2128,7 +2145,7 @@ function makeProviders(r,opts={}){
      // from a few vehicles can hide later distinct departures.
      const best=new Map(),directMeters=meters(pt(task.from),pt(task.to));
      for(const x of rows){
-      if(!(w.arriveBy?sec(x.arrival)<=sec(clock):sec(x.departure)>=sec(clock)))continue;
+      if(!(w.arriveBy?sec(x.arrival)<=sec(limitClock):sec(x.departure)>=sec(limitClock)))continue;
       const key=String(x.tripId||'')+'|'+date;
       const access=Number(x.accessDistanceMeters),egress=Number(x.egressDistanceMeters);
       if(!key||!Number.isFinite(access)||!Number.isFinite(egress))continue;
@@ -5492,8 +5509,21 @@ function selectJourneyCards(view,next,limit=6){
   const opening=parisDayParts(task.windowStartMs);
   if(opening&&opening.minute<720){
    const noon=task.windowStartMs+(720-opening.minute)*60000;
-   const morning=ranked.find(({journey})=>!journey.computing&&ms(journey.arrival)<noon&&
+   // 05/12/2026 (Laurent : premier résultat « Aller » loin de l'ouverture — fallait cliquer plusieurs
+   // fois sur « Rechercher un autre trajet avant » pour obtenir un départ pourtant évident dès le début) :
+   // ce créneau « matin » ne prenait que le PREMIER élément de `ranked`, trié par écart à la marge avant
+   // l'heure limite (gap) — pas par proximité de l'ouverture (windowStartMs). Avec une grande marge
+   // (ex. 60 min), ce tri favorise un trajet qui arrive longtemps après l'ouverture (proche de l'heure
+   // limite moins la marge) plutôt que le premier trajet raisonnable juste après l'ouverture, qui est
+   // pourtant le but de ce créneau. On choisit maintenant, parmi les candidats du matin de la MEILLEURE
+   // qualité disponible (réalisable/programmé d'abord, comme le fait déjà `ranked`), celui dont l'arrivée
+   // est la plus proche de l'ouverture (et après elle si possible), plutôt que celui le plus proche de la marge.
+   const eligible=ranked.filter(({journey})=>!journey.computing&&ms(journey.arrival)<noon&&
     (!boardingKey(journey)||!seen.has(boardingKey(journey))));
+   const bestQuality=eligible.length?Math.min(...eligible.map(({journey})=>quality(journey))):null;
+   const openingGap=({journey})=>{const arr=ms(journey.arrival),d=arr-task.windowStartMs;return d>=0?d:-d*2;};
+   const morning=bestQuality===null?undefined:eligible.filter(({journey})=>quality(journey)===bestQuality)
+    .sort((a,b)=>openingGap(a)-openingGap(b)||a.missing-b.missing||a.journey.durationMinutes-b.journey.durationMinutes)[0];
    if(morning){
     selected.push(morning.journey);
     seen.add(boardingKey(morning.journey));

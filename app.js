@@ -2791,7 +2791,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       // `hero.insertAdjacentElement`/`hero.after` plus bas s'en servent comme point d'ancrage pour insérer
       // les onglets et le bouton d'actualisation au même endroit dans la fiche.
       const hero=document.createElement('header');panel.appendChild(hero);
-      const transportDestinations={},legacySources={};
+      const transportDestinations={},legacySources={},refreshButtons={};
       const livePositions={};
       const livePositionFor=label=>livePositions[label.split('@')[0]];
       for(const [key,label,route] of [['Aller','01 · Aller',home+' → '+from],['Jonction','02 · Jonction · Mission suivante',next?to+' → '+nextOrigin:'Aucune prochaine mission prévue'],['Retour','03 · Retour',to+' → '+home]]){
@@ -2867,6 +2867,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           startTransportHub(false,key);
         };
         section.appendChild(refreshDirection);
+        refreshButtons[key]=refreshDirection;
         // Ancien conteneur conservé pour les écritures des moteurs historiques,
         // mais jamais affiché : leurs informations utiles sont déjà réunies
         // dans « Diagnostic et anomalies » du hub.
@@ -3094,6 +3095,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           startTransportHub(false,key);
         };
         section.appendChild(refreshDirection);
+        refreshButtons[key]=refreshDirection;
       }
       // Ordre d'affichage : Aller, Jonction, Retour (les sections de jours supplémentaires ne passent plus en dessous).
       {const rank=k=>k.startsWith('Aller')?0:k.startsWith('Jonction')?1:2;
@@ -3180,7 +3182,14 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const hubHosts={};
       // La progression reste indépendante du rendu des cartes.
       const rechercheBadges={};
+      // 05/12/2026 (Laurent : « Actualiser Retour » pas en haut comme « Actualiser Aller ») : cet ancrage
+      // dépendait de legacySources[label].isConnected, qui peut redevenir faux après certains rebuilds
+      // (reroutage GPS du retour notamment), faisant alors retomber sur `.cp-transport-route` — inséré
+      // AVANT le bouton Actualiser dans le DOM, donc le hub (trajets, boutons de recherche) apparaissait
+      // avant lui au lieu d'après. Le bouton Actualiser lui-même est un ancrage stable : on le préfère
+      // toujours quand il existe encore dans le document.
       const pointInsertion=label=>{const sec=transportDestinations[label];if(!sec)return null;
+        if(refreshButtons[label]&&refreshButtons[label].isConnected)return refreshButtons[label];
         return legacySources[label]&&legacySources[label].isConnected?legacySources[label]:(sec.querySelector('.cp-transport-route')||sec.firstChild);};
       const mettreAJourProgression=badge=>{
         if(badge.parentElement.hidden)return;

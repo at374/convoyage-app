@@ -406,6 +406,28 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   }
 
   // Absence de compétence dans une réponse partielle ≠ retrait explicite de l'exigence.
+  // 05/12/2026 (Laurent : logo Plaque W absent sur une mission tout juste acceptée) : extrait en fonction
+  // réutilisable pour pouvoir l'appliquer à une fiche d'ORIGINE différente de la ligne elle-même (voir
+  // plus bas) — fusionne, sans jamais écraser une donnée déjà connue, les caractéristiques véhicule et la
+  // compétence Plaque W d'une ancienne fiche (« old ») dans la ligne courante.
+  const fusionnerVehiculeConnu = (row, old) => {
+    if (!old) return;
+    // Un devis partiel ne doit jamais effacer les caractéristiques connues du même trajet.
+    if (row.fees?.devis_numero) {
+      const merged = {...(row.vehicle || {})};
+      for (const k of ['brand','model','energy','category','gearbox']) {
+        if ((!merged[k] || /^(inconnu[e]?|unknown)$/i.test(merged[k])) &&
+            typeof old[k]==='string' && old[k].trim() && !/^(inconnu[e]?|unknown)$/i.test(old[k])) merged[k]=old[k];
+      }
+      if (Object.keys(merged).length) row.vehicle=merged;
+    }
+    const w=(Array.isArray(old?.competences)?old.competences:[]).filter(x=>typeof x==='string'&&/^(Plaque W|Plaque W garage obligatoire|Plaque W non obligatoire)$/i.test(x));
+    // Le libellé de service confirmé (Plaque W canonique) prime sur le
+    // marqueur négatif synthétique issu de la seule rubrique compétences.
+    const current = row.vehicle?.competences || [];
+    if(w.includes('Plaque W')) row.vehicle={...(row.vehicle||{}),competences:[...new Set([...current.filter(x=>x!=='Plaque W non obligatoire'),'Plaque W'])]};
+    else if(!current.length && w.length) row.vehicle={...(row.vehicle||{}),competences:w};
+  };
   for(const kind of ['disponible','acceptee']){
     const missing=rows.filter(r=>r.kind===kind&&/^\d{5,10}$/.test(String(r.external_id))&&(
       !(r.vehicle?.competences||[]).some(x=>/^(Plaque W|Plaque W garage obligatoire)$/i.test(x)) ||
@@ -417,23 +439,32 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       const response=await fetch(SUPABASE_URL+'/rest/v1/missions?'+params,{headers:{apikey:SERVICE_KEY,Authorization:'Bearer '+SERVICE_KEY}});
       if(!response.ok)throw new Error('lecture des compétences précédentes impossible : '+response.status);
       const previous=new Map((await response.json()).map(r=>[String(r.external_id),r.vehicle]));
-      for(const row of batch){
-        const old=previous.get(String(row.external_id));
-        // Un devis partiel ne doit jamais effacer les caractéristiques connues du même trajet.
-        if (row.fees?.devis_numero && old) {
-          const merged = {...(row.vehicle || {})};
-          for (const k of ['brand','model','energy','category','gearbox']) {
-            if ((!merged[k] || /^(inconnu[e]?|unknown)$/i.test(merged[k])) &&
-                typeof old[k]==='string' && old[k].trim() && !/^(inconnu[e]?|unknown)$/i.test(old[k])) merged[k]=old[k];
-          }
-          if (Object.keys(merged).length) row.vehicle=merged;
-        }
-        const w=(Array.isArray(old?.competences)?old.competences:[]).filter(x=>typeof x==='string'&&/^(Plaque W|Plaque W garage obligatoire|Plaque W non obligatoire)$/i.test(x));
-        // Le libellé de service confirmé (Plaque W canonique) prime sur le
-        // marqueur négatif synthétique issu de la seule rubrique compétences.
-        const current = row.vehicle?.competences || [];
-        if(w.includes('Plaque W')) row.vehicle={...(row.vehicle||{}),competences:[...new Set([...current.filter(x=>x!=='Plaque W non obligatoire'),'Plaque W'])]};
-        else if(!current.length && w.length) row.vehicle={...(row.vehicle||{}),competences:w};
+      for(const row of batch) fusionnerVehiculeConnu(row, previous.get(String(row.external_id)));
+    }
+  }
+  // 05/12/2026 (suite) : une mission qui passe « disponible » → « acceptee » change de n° (n° de
+  // réservation, plus n° de trajet), donc la recherche ci-dessus (même kind + même external_id) ne peut
+  // rien trouver au premier cycle où elle apparaît acceptée — la compétence Plaque W, pourtant déjà
+  // confirmée pendant qu'elle était encore ouverte, restait donc invisible sur la fiche acceptée tant
+  // qu'aucun cycle ultérieur n'avait, lui, déjà vu cette même réservation. On cherche donc ici, pour les
+  // lignes acceptées encore sans exigence connue, l'ancienne fiche « disponible » du MÊME trajet — via le
+  // n° de trajet lu sur la réservation (resaBucket), et non le n° de réservation.
+  {
+    const encoreManquantes = rows.filter(r=>r.kind==='acceptee'&&!(r.vehicle?.competences||[]).some(x=>/^(Plaque W|Plaque W garage obligatoire)$/i.test(x)));
+    for (let i=0;i<encoreManquantes.length;i+=100) {
+      const batch = encoreManquantes.slice(i,i+100);
+      const parTrajet = new Map(batch.map(r => {
+        const idj = String(resaBucket[String(r.external_id)]?.ids?.id_journey || '');
+        return /^\d{5,10}$/.test(idj) ? [idj, r] : null;
+      }).filter(Boolean));
+      const ids = [...parTrajet.keys()];
+      if (!ids.length) continue;
+      const params=new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.disponible',external_id:'in.('+ids.join(',')+')',select:'external_id,vehicle'});
+      const response=await fetch(SUPABASE_URL+'/rest/v1/missions?'+params,{headers:{apikey:SERVICE_KEY,Authorization:'Bearer '+SERVICE_KEY}});
+      if(!response.ok)throw new Error('lecture des compétences du trajet d’origine impossible : '+response.status);
+      for (const r of await response.json()) {
+        const row = parTrajet.get(String(r.external_id));
+        if (row) fusionnerVehiculeConnu(row, r.vehicle);
       }
     }
   }
