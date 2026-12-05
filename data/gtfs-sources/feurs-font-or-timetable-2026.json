@@ -2,8 +2,8 @@
   "network": "Navette Font de l'Or",
   "source": "https://www.forez-est.fr/wp-content/uploads/2026/04/Horaires-de-la-navette-Font-de-lor.pdf",
   "transcriptionSource": "docs/FEURS-FONT-OR-HORAIRES-20261205.md",
-  "status": "draft-pending-source-calendar-fare-and-duplicate-review",
-  "fare": null,
+  "status": "draft-pending-calendar-and-final-duplicate-review",
+  "fare": 0,
   "publicHolidayService": null,
   "stops": [
     {
@@ -93,5 +93,8 @@
         "16:25"
       ]
     }
-  ]
+  ],
+  "fareSource": "https://edelib.auvergnerhonealpes.fr/webdelibplus/jsp/showFile.jsp?datePub=03%2F01%2F2025&dateRetLega=03%2F01%2F2025&pdf=0cBwlciopEGtjBusVJX4%2F4jb6AOKFJ94tta2qSUXnb5%2FpmMXYOIgYTkOvlqgVv48061itaC5HWJBGjDX9eblI1PtDGXQFE1SMzS7kmhFS%2BOyVUMrrEIlfRsbx%2BE6vcWBM8aiahMosdlUtLE8dvgTmg%3D%3D#page=39",
+  "access": "public",
+  "sharedStopNote": "Regional delegation annex identifies Gare SNCF as shared with Cars Région Loire L34; confirm exact platform."
 }
