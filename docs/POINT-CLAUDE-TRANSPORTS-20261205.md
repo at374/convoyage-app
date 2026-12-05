@@ -57,3 +57,9 @@ PR 583 fusionnée (19caeff7739e3bb7b4eedd0663837d8b3a217eeb), validation Agenda 
 - [PR 584](https://github.com/at374/convoyage-app/pull/584) : contrôles Agenda et adaptateur régional réussis. Le moteur retrouve les plages du Praz et des Grangettes dans les deux sens.
 - Le ZIP publié dans main et un nouveau téléchargement de la ressource PAN 84308 ont le même calendrier : le Praz et les Grangettes partagent le service du 4 décembre au 18 avril ; Jardin Alpin est actif du 4 décembre au 11 avril.
 - [Horaires de la mairie](https://www.mairie-courchevel.com/fr/services-et-infos-pratiques/transports-stationnement/transport-urbain-par-cable.html) : Le Praz du 4 décembre au 11 avril ; les Grangettes du 5 décembre au 11 avril ; Jardin Alpin du 12 décembre au 4 avril. Le moteur ouvre effectivement Jardin Alpin trop tôt avec le ZIP actuel. Conserver ce point distinct du contrôle des fréquences et vérifier les bornes dans les deux sens avant validation du réseau complet.
+
+## Courchevel — correctifs fusionnés
+
+- [PR 585](https://github.com/at374/convoyage-app/pull/585) fusionnée dans main : 24 contrôles moteur aux dates limites des trois lignes, 12 tests Python construction et publication réussis. Les nouveaux calendriers s’appliquent à la reconstruction.
+- [PR 584](https://github.com/at374/convoyage-app/pull/584) fusionnée dans main après réussite des contrôles Agenda et adaptateur régional. Les deux correctifs testés ensemble donnent 6/6 sur Courchevel et l’Alpe d’Huez.
+- [Build régional incluant les deux correctifs](https://github.com/at374/convoyage-app/actions/runs/47505876291) en attente au dernier contrôle. [Reconstruction précédente](https://github.com/at374/convoyage-app/actions/runs/47447900163) encore en téléchargement et validation. La carte publique présentait toujours l’erreur précédente de l’Alpe d’Huez. Contrôler l’audit, le calendrier distribué et la carte après publication.
