@@ -289,7 +289,32 @@
   // 100 % (18 826 + 16 918 relations, 0 gap), il ne doit plus jamais s'afficher de prix approché : exact ou rien.
   // V249 : Suisse = autoroutes gratuites AVEC vignette annuelle obligatoire (40 CHF) : message d'avertissement (jamais ajouté au total des péages).
   const CH = [[5.96,46.13],[6.05,46.25],[6.25,46.33],[6.55,46.45],[6.80,46.40],[6.85,46.15],[6.97,46.03],[7.05,45.92],[7.17,45.87],[7.45,45.92],[7.66,45.98],[7.87,45.94],[8.12,46.10],[8.45,46.25],[8.8,46.05],[8.85,45.97],[9.02,45.83],[9.15,45.9],[9.1,46.18],[9.28,46.5],[9.6,46.3],[10.05,46.2],[10.45,46.52],[10.45,46.87],[10.2,46.87],[9.88,47.0],[9.5,47.06],[9.53,47.27],[9.65,47.5],[9.4,47.65],[8.9,47.68],[8.55,47.8],[8.4,47.6],[7.9,47.57],[7.6,47.6],[7.5,47.5],[7.0,47.5],[6.9,47.3],[6.7,47.1],[6.4,46.8],[6.35,46.7],[6.15,46.45],[6.1,46.3]];
-  const dansCH = (lat, lon) => { let in_ = false; for (let i = 0, j = CH.length - 1; i < CH.length; j = i++) { const [xi, yi] = CH[i], [xj, yj] = CH[j]; if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) in_ = !in_; } return in_; };
+  // 05/12/2026 (Laurent : « annecy vers ferney voltaire n'affiche toujours pas la vignette suisse obligatoire ») :
+  // le polygone CH ci-dessus trace la frontière le long de la crête du Jura et ignore délibérément (ou par
+  // simplification) le canton de Genève, qui forme une quasi-enclave suisse à part, entourée de France sur 95 %
+  // de son pourtour et reliée au reste de la Suisse par seulement ~5 km de frontière (cf. ge.ch). Un trajet
+  // Annecy → Ferney-Voltaire emprunte typiquement le contournement autoroutier suisse de Genève (A1) : aucun
+  // point de ce trajet ne retombait jamais dans CH, donc la vignette n'était jamais signalée, même quand le
+  // trajet traverse bien le territoire suisse. Polygone séparé (échelle communale, pas cadastrale — aucune
+  // source SIG officielle disponible ici) calé sur les communes frontalières du canton ; volontairement
+  // généreux vers l'intérieur du canton plutôt que vers la France : une vignette signalée à tort sur un trajet
+  // 100 % français est un faux positif mineur, alors qu'une vignette manquée est une infraction réelle (40 CHF,
+  // obligatoire). Sacrifie sciemment la pointe de Soral/Avusy/Laconnex (communes minuscules, frontière à moins
+  // de 2 km de Saint-Julien-en-Genevois côté français) pour ne jamais signaler à tort cette ville, bien plus
+  // fréquentée dans les missions AURA ↔ Suisse. Vérifié contre Genève-centre, Versoix, Meyrin, Vernier/aéroport,
+  // Grand-Saconnex, Troinex/Veyrier, Corsier/Vésenaz, Carouge, Chêne-Bourg, Collonge-Bellerive, Satigny,
+  // Plan-les-Ouates (dans le canton) et Ferney-Voltaire, Saint-Julien, Annecy, Thonon, Annemasse, Gex, Viry,
+  // Veigy-Foncenex, Saint-Genis-Pouilly (hors du canton) — voir tests/toll-vignette-suisse-geneve.test.cjs.
+  // NB : l'anomalie Divonne-les-Bains (France) classée à tort « en Suisse » par le polygone CH ci-dessus
+  // (préexistante, indépendante de ce correctif) reste en l'état : elle touche le tracé principal partagé par
+  // toute la Suisse et mérite une vérification séparée avant d'y toucher.
+  const CH_GENEVE = [
+   [6.09,46.15],[6.06,46.175],[5.99,46.19],[6.00,46.215],[6.035,46.232],[6.085,46.248],
+   [6.145,46.268],[6.175,46.295],[6.21,46.302],[6.248,46.308],[6.235,46.255],[6.205,46.218],
+   [6.175,46.19],[6.19,46.152],[6.15,46.145]
+  ];
+  const dansPolygone = (poly, lat, lon) => { let in_ = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) in_ = !in_; } return in_; };
+  const dansCH = (lat, lon) => dansPolygone(CH, lat, lon) || dansPolygone(CH_GENEVE, lat, lon);
   const passeEnSuisse = sh => { let n = 0; for (let k = 0; k < sh.length; k += 4) { if (dansCH(sh[k][0], sh[k][1])) { if (++n >= 3) return true; } else n = 0; } return false; };
   const NOTE_CH = '<div style="display:block;margin:6px 0;padding:5px 9px;border-radius:8px;background:#fff;color:#b00020;border:2px solid #d52b1e;font-weight:800;font-size:.95em;line-height:1.25">🇨🇭 Vignette suisse : 40 CHF <span style="font-weight:600;font-size:.85em">(à acheter avant la frontière, 1 an · hors total péages)</span></div>';
   // V283 (12 nov. 2026, demande de Laurent) : quand le tarif officiel exact manque, estimation « ≈ » = km à péage × tarif moyen local (médiane des tarifs officiels par case de 1° ; Classe 2 = 1,85 × Classe 1), arrondie à 0,10 €. Jamais ajoutée aux prix exacts.
