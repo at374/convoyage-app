@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'scripts/build_regional_gtfs.py'
+      - 'scripts/build_font_or_gtfs.py'
+      - 'tests/test_font_or_gtfs.py'
       - 'tests/test_gtfs_batch.py'
       - 'scripts/audit_belley_stops.py'
       - 'scripts/audit_feurs_duplicates.py'
@@ -157,3 +159,10 @@ jobs:
           name: floribus-osm-candidates
           path: /tmp/floribus-osm.json
           if-no-files-found: error
+  font_or_tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Font de l'Or candidate generator without publishing
+        run: python3 tests/test_font_or_gtfs.py -v
