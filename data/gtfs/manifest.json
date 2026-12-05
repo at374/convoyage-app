@@ -9482,7 +9482,7 @@
    ],
    "origin": "https://transport.data.gouv.fr/resources/84245/download",
    "trips": 20,
-   "updatedAt": "2026-12-05T16:26:05.650207+00:00"
+   "updatedAt": "2026-12-05T16:27:43.727520+00:00"
   },
   "monten-bus-monteux": {
    "network": "Mont'en Bus Monteux",
@@ -9497,7 +9497,7 @@
    ],
    "origin": "https://www.datasud.fr/fr/dataset/datasets/4680/resource/6527/download/",
    "trips": 83,
-   "updatedAt": "2026-12-05T16:26:06.793478+00:00"
+   "updatedAt": "2026-12-05T16:27:44.947963+00:00"
   },
   "sorgen-bus-sorgues": {
    "network": "Sorg'en Bus Sorgues",
@@ -9512,7 +9512,7 @@
    ],
    "origin": "https://www.datasud.fr/fr/dataset/datasets/4681/resource/6528/download/",
    "trips": 61,
-   "updatedAt": "2026-12-05T16:26:08.053453+00:00"
+   "updatedAt": "2026-12-05T16:27:46.148070+00:00"
   },
   "uggo-gard-rhodanien": {
    "network": "UGGO Gard rhodanien",
@@ -9527,7 +9527,7 @@
    ],
    "origin": "https://static.data.gouv.fr/resources/donnees-transport-2024/20261013-095421/gtfs-uggo-gtfs-25092026.zip",
    "trips": 612,
-   "updatedAt": "2026-12-05T16:26:09.050469+00:00"
+   "updatedAt": "2026-12-05T16:27:49.006395+00:00"
   }
  },
  "errors": {
