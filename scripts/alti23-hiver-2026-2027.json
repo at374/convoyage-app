@@ -212,5 +212,90 @@
       ],
       "service": "quotidien"
     }
-  ]
+  ],
+  "stopLocationCandidates": {
+    "source": "https://www.altibus.com/les-fiches-horaires/",
+    "map": "https://www.google.com/maps/d/u/0/viewer?mid=11jR7DCLwP_cAsnIcLOuURTkQp-2o38nO",
+    "status": "points_cartographiques_sans_quai_par_sens",
+    "stops": {
+      "Albertville Gare routière": [
+        {
+          "name": "ALBERTVILLE Gare routiere",
+          "lat": 45.6728,
+          "lon": 6.3826
+        }
+      ],
+      "Albertville Hôtel de Ville": [
+        {
+          "name": "ALBERTVILLE Hotel de Ville - Dôme",
+          "lat": 45.6752,
+          "lon": 6.3927
+        },
+        {
+          "name": "ALBERTVILLE Hotel de Ville",
+          "lat": 45.6694,
+          "lon": 6.3909
+        }
+      ],
+      "Ugine Gare routière": [
+        {
+          "name": "UGINE Gare Routière",
+          "lat": 45.7461,
+          "lon": 6.4212
+        }
+      ],
+      "Saint-Nicolas-la-Chapelle Station-service": [
+        {
+          "name": "SAINT NICOLAS LA CHAPELLE",
+          "lat": 45.8111,
+          "lon": 6.5063
+        }
+      ],
+      "Flumet Office du tourisme": [
+        {
+          "name": "FLUMET Office de Tourisme Pizzeria",
+          "lat": 45.818,
+          "lon": 6.5138
+        },
+        {
+          "name": "FLUMET Office de Tourisme",
+          "lat": 45.8182,
+          "lon": 6.514
+        }
+      ],
+      "Notre-Dame-de-Bellecombe Église": [
+        {
+          "name": "NOTRE DAME DE BELLECOMBE",
+          "lat": 45.8082,
+          "lon": 6.517
+        }
+      ],
+      "Crest-Voland Office du tourisme – Le Crest": [
+        {
+          "name": "CREST VOLAND Office de Tourisme",
+          "lat": 45.7951,
+          "lon": 6.5052
+        },
+        {
+          "name": "CREST VOLAND Le Cret",
+          "lat": 45.7917,
+          "lon": 6.5012
+        }
+      ],
+      "Cohennoz Le Cernix": [
+        {
+          "name": "LE CERNIX",
+          "lat": 45.7832,
+          "lon": 6.4987
+        }
+      ],
+      "Flumet Centre – Pizzeria": [
+        {
+          "name": "FLUMET Office de Tourisme Pizzeria",
+          "lat": 45.818,
+          "lon": 6.5138
+        }
+      ]
+    }
+  }
 }
