@@ -84,6 +84,34 @@
     return hours * 3600 + minutes * 60 + seconds;
   }
 
+  // 05/12/2026 (Laurent : « tous les horaires ne s'affichent toujours pas... pour TPG », même chose pour les
+  // trains suisses) : pour un grand réseau (TPG Genève, ~730 000 lignes de stop_times), directRides() balayait
+  // l'intégralité de stopTimes et reconstruisait le regroupement par course à CHAQUE appel — alors que le bouton
+  // « Tous les horaires » (généralisé le 21/11/2026) appelle datedInterurbanRides() une fois par combinaison
+  // arrêt de départ × arrêt d'arrivée × ligne candidate (jusqu'à 16 combinaisons pour un seul clic, faute d'un
+  // identifiant d'arrêt exact). Sur TPG, un seul clic mesurait ~12 s rien que pour ces balayages répétés (avant
+  // même le calcul lui-même) sur ce poste de test — largement de quoi sembler « ne rien afficher » sur un
+  // téléphone. Le regroupement par course (trip_id -> arrêts triés) ne dépend que du contenu de stopTimes, pas
+  // des courses actives du jour : il est désormais calculé une seule fois par tableau stopTimes (mémoïsé par
+  // référence, WeakMap) et seules les courses réellement actives sont ensuite parcourues, au lieu de refiltrer
+  // les ~730 000 lignes à chaque combinaison.
+  const _directRidesTripGroups = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function tripGroupsForStopTimes(stopTimes) {
+    if (_directRidesTripGroups && _directRidesTripGroups.has(stopTimes)) return _directRidesTripGroups.get(stopTimes);
+    const byTrip = new Map();
+    for (const row of stopTimes) {
+      if (!row || row.trip_id == null || row.stop_id == null) continue;
+      const seq = Number(row.stop_sequence);
+      if (!Number.isFinite(seq)) continue;
+      const key = String(row.trip_id);
+      if (!byTrip.has(key)) byTrip.set(key, []);
+      byTrip.get(key).push({ ...row, _seq: seq });
+    }
+    for (const rows of byTrip.values()) rows.sort((a, b) => a._seq - b._seq);
+    if (_directRidesTripGroups) _directRidesTripGroups.set(stopTimes, byTrip);
+    return byTrip;
+  }
+
   /**
    * Finds direct rides on the same active GTFS trip between two stops.
    * Caller must pass stop_times rows for the requested service date and the
@@ -94,20 +122,11 @@
         typeof toStopId !== 'string' || fromStopId === toStopId ||
         !Number.isFinite(notBeforeSeconds) || !activeTripIds || typeof activeTripIds.has !== 'function') return [];
 
-    const byTrip = new Map();
-    for (const row of stopTimes) {
-      if (!row || row.trip_id == null || row.stop_id == null ||
-          !activeTripIds.has(String(row.trip_id))) continue;
-      const seq = Number(row.stop_sequence);
-      if (!Number.isFinite(seq)) continue;
-      const key = String(row.trip_id);
-      if (!byTrip.has(key)) byTrip.set(key, []);
-      byTrip.get(key).push({ ...row, _seq: seq });
-    }
-
+    const allTrips = tripGroupsForStopTimes(stopTimes);
     const results = [];
-    for (const [tripId, rows] of byTrip) {
-      rows.sort((a, b) => a._seq - b._seq);
+    for (const tripId of activeTripIds) {
+      const rows = allTrips.get(String(tripId));
+      if (!rows) continue;
       for (let i = 0; i < rows.length; i++) {
         const origin = rows[i];
         if (String(origin.stop_id) !== fromStopId) continue;
@@ -415,7 +434,18 @@
    * inventing stops, trips or operating dates. This is structural validation,
    * not a claim that transport is running in real time.
    */
+  // 05/12/2026 : validateGtfsTables() balaie l'intégralité de stop_times (cf. note au-dessus de directRides) et
+  // était refaite à l'identique à chaque appel de datedInterurbanRides(), soit jusqu'à 16 fois pour un seul clic
+  // sur « Tous les horaires » — mémoïsée par référence (les tables d'un même flux chargé sont réutilisées telles
+  // quelles, cf. feed.dayScheduleTables) pour n'être calculée qu'une fois par flux.
+  const _validateGtfsTablesCache = typeof WeakMap === 'function' ? new WeakMap() : null;
   function validateGtfsTables(tables) {
+    if (_validateGtfsTablesCache && tables && _validateGtfsTablesCache.has(tables)) return _validateGtfsTablesCache.get(tables);
+    const result = validateGtfsTablesUncached(tables);
+    if (_validateGtfsTablesCache && tables) _validateGtfsTablesCache.set(tables, result);
+    return result;
+  }
+  function validateGtfsTablesUncached(tables) {
     const required = ['stops', 'trips', 'stop_times', 'calendar', 'calendar_dates'];
     if (!tables || required.some(key => !Array.isArray(tables[key]))) {
       return { valid: false, errors: ['Tables GTFS manquantes ou non chargees'] };
