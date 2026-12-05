@@ -165,7 +165,18 @@ if (iT >= 0) {
 let iE = L.findIndex((s, i) => i > iT && /^Disponibilit[ée]$/i.test(s)); if (iE < 0) iE = Math.min(L.length, iT + 45);
 const S0 = L.slice(iT + 1, iE), iRes = S0.findIndex(s => /^Restitution$/i.test(s)); const S = iRes >= 0 ? S0.slice(0, iRes) : S0, iA = S.findIndex(s => s === 'A'), iB = S.findIndex(s => s === 'B');
 // V270 : « Livraison & Reprise » = 2 étapes (A→B puis B→C) ; la section « Restitution » donne B→C. On la lit à part pour ne jamais prendre C pour l'arrivée de la 1re étape.
-if (iRes >= 0) { const R = S0.slice(iRes + 1), jB = R.findIndex(s => s === 'B'), jC = R.findIndex(s => s === 'C'); if (jB >= 0 && jC > jB) { const RO = adr(R.slice(jB + 1, jC)), RD = adr(R.slice(jC + 1)); if (RO && RD) reprise = { origin_address: RO.address, destination_address: RD.address }; } }
+// 05/12/2026 (Laurent, fiche #5388542) : le repère littéral A/B/C ci-dessous ne figure pas (plus ?) dans le
+// texte de la page pour toutes les fiches « Livraison & Reprise » — sur celle-ci, « Restitution » n'est que
+// deux adresses à la suite, sans aucune étiquette, exactement comme la 1re étape en repli quelques lignes plus
+// bas (« Comment s'y rendre »/« Comment revenir »). `reprise` restait alors `null` et la 2e étape disparaissait
+// silencieusement. Repli ajouté : à défaut de A/B/C, on sépare les deux adresses de « Restitution » à la
+// première ligne « code postal + ville » rencontrée (fin de la 1re des deux).
+if (iRes >= 0) {
+  const R = S0.slice(iRes + 1); const jB = R.findIndex(s => s === 'B'), jC = R.findIndex(s => s === 'C'); let RO = null, RD = null;
+  if (jB >= 0 && jC > jB) { RO = adr(R.slice(jB + 1, jC)); RD = adr(R.slice(jC + 1)); }
+  else { const cps = []; R.forEach((s, i) => { if (/^\d{5}\s+\S/.test(s)) cps.push(i); }); if (cps.length >= 2) { RO = adr(R.slice(0, cps[0] + 1)); RD = adr(R.slice(cps[0] + 1)); } }
+  if (RO && RD) reprise = { origin_address: RO.address, destination_address: RD.address };
+}
 if (iA >= 0 && iB > iA) { A = adr(S.slice(iA + 1, iB)); B = adr(S.slice(iB + 1)); }
 else { const iR = S.findIndex(s => /^Comment s.y rendre/i.test(s)), iW = S.findIndex(s => /^Comment revenir/i.test(s)); if (iR > 0 && iW > iR) { A = adr(S.slice(0, iR)); B = adr(S.slice(iR + 1, iW)); } }
 }

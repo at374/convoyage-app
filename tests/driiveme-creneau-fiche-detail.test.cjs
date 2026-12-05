@@ -216,3 +216,29 @@ test('la colonne horaires reste absente (null) pour une mission qui n\'en a jama
   assert.equal(rows.length, 1);
   assert.equal(rows[0].horaires, null);
 });
+
+// 05/12/2026 (Laurent : « 1982 trajets disponibles sur DriiveMe mais 582/574 affichés sur Convoyage Ultra,
+// toujours 574 même filtres retirés ») : diagnostic — 5023 missions DriiveMe « disponible » en base avaient une
+// échéance (livraison, sinon prise en charge) déjà passée de plus de 24h, invisibles côté app.js
+// (estSuiviDisponible) mais jamais purgées côté serveur car TOUS les filets existants (absentes, précise par
+// zone, stagnantes) ne regardent que la fraîcheur de `last_seen_at`, jamais l'échéance propre de la mission —
+// un `last_seen_at` redevenu récent sans revérification réelle (ex. une restauration manuelle en base) les
+// rend invisibles à ces filets indéfiniment. Nouveau filet, indépendant de `last_seen_at` : purge directe via
+// la fonction serveur cp_purger_missions_echeance_passee (migration 006_purge_echeance_passee.sql).
+test('un filet de purge par échéance (indépendant de last_seen_at) appelle la fonction serveur cp_purger_missions_echeance_passee à chaque cycle', () => {
+  assert.match(source, /async function purgerMissionsEcheancePassee\(url, key, userId, graceHeures\)/);
+  assert.match(source, /\/rest\/v1\/rpc\/cp_purger_missions_echeance_passee/);
+  assert.match(source, /const nbEcheance = await purgerMissionsEcheancePassee\(SUPABASE_URL, SERVICE_KEY, USER_ID, 24\);/);
+});
+
+test('un échec du filet par échéance est journalisé et bascule le statut en « partiel », sans faire planter le cycle', () => {
+  assert.match(source, /detail = \[detail, 'purge par échéance échouée : ' \+ e\.message\]\.filter\(Boolean\)\.join\(' · '\);/);
+});
+
+test('la migration 006 définit cp_purger_missions_echeance_passee : purge uniquement les missions disponibles dont delivery_end/delivery_start/pickup_start est passé de plus de p_grace_heures', () => {
+  const sql = fs.readFileSync(path.join(root, 'server/driiveme-sync-deploy/006_purge_echeance_passee.sql'), 'utf8');
+  assert.match(sql, /create or replace function public\.cp_purger_missions_echeance_passee\(p_user_id uuid, p_platform text, p_grace_heures int default 24\)/);
+  assert.match(sql, /coalesce\(delivery_end, delivery_start, pickup_start\) < now\(\) - make_interval\(hours => greatest\(p_grace_heures, 0\)\)/);
+  assert.match(sql, /set status = 'plus_vue'/);
+  assert.match(sql, /and status = 'disponible'/);
+});

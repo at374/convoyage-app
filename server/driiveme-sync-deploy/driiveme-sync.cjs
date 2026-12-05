@@ -231,6 +231,20 @@ async function marquerMissionsStagnantes(url, key, userId, heures) {
   if (!r.ok) throw new Error('marquage missions DriiveMe stagnantes: ' + r.status + ' ' + await r.text());
   return (await r.json()).length;
 }
+// 05/12/2026 (Laurent : « pourquoi il est écrit 1982 trajets disponibles et qu'il n'en affiche que 582/574 sur
+// Convoyage Ultra ») : TOUS les filets ci-dessus (absentes, précise par zone, stagnantes) ne sélectionnent leurs
+// candidats que par fraîcheur de `last_seen_at` — jamais par l'échéance propre de la mission. Une mission dont
+// `last_seen_at` redevient récent pour une raison quelconque sans avoir été réellement revérifiée (ex. une
+// restauration manuelle en base, comme celle du 04/12/2026, cf. commentaire « URGENCE PRODUCTION » plus haut)
+// échappe alors à tous ces filets indéfiniment, alors même que sa fenêtre de livraison (ou à défaut de prise en
+// charge) est déjà passée — ce qui ne peut arriver pour une mission réellement encore disponible. Purge directe
+// en base (fonction cp_purger_missions_echeance_passee, migration 006), sans requête vers le site donc sans
+// limite de nombre ni risque Cloudflare, et sans dépendre de `last_seen_at`.
+async function purgerMissionsEcheancePassee(url, key, userId, graceHeures) {
+  const r = await fetch(url + '/rest/v1/rpc/cp_purger_missions_echeance_passee', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key }, body: JSON.stringify({ p_user_id: userId, p_platform: PLATFORM, p_grace_heures: graceHeures }) });
+  if (!r.ok) throw new Error('purge missions DriiveMe par échéance: ' + r.status + ' ' + await r.text());
+  return await r.json();
+}
 // 30/11/2026 (Laurent : « il faut trouver comment relire les missions impérativement ») : compte les missions
 // DriiveMe réellement vues (ajoutées ou rafraîchies) depuis le début du tour en cours — sert à détecter un
 // blocage SILENCIEUX (voir plus bas, juste après l'upsert des missions dans runSync()).
@@ -821,6 +835,15 @@ async function runSync() {
     if (statut === 'ok') statut = 'partiel';
     detail = [detail, 'purge par ancienneté échouée : ' + e.message].filter(Boolean).join(' · ');
     console.error(`[driiveme-sync] purge par ancienneté échouée : ${e.message}`);
+  }
+  // Filet supplémentaire, indépendant de `last_seen_at` : cf. commentaire au-dessus de purgerMissionsEcheancePassee.
+  try {
+    const nbEcheance = await purgerMissionsEcheancePassee(SUPABASE_URL, SERVICE_KEY, USER_ID, 24);
+    if (nbEcheance) console.log(`[driiveme-sync] ${nbEcheance} mission(s) à échéance déjà passée (>24h) marquée(s) plus_vue (filet par échéance)`);
+  } catch (e) {
+    if (statut === 'ok') statut = 'partiel';
+    detail = [detail, 'purge par échéance échouée : ' + e.message].filter(Boolean).join(' · ');
+    console.error(`[driiveme-sync] purge par échéance échouée : ${e.message}`);
   }
   // Pause progressive : s'allonge à chaque blocage Cloudflare consécutif, se remet à zéro dès qu'un appel
   // repasse sans blocage (même si ce même appel a par ailleurs un souci sans rapport, ex. ville introuvable).
