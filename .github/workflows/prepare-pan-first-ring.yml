@@ -1,0 +1,45 @@
+name: Prepare first-ring GTFS archives
+on:
+  push:
+    branches: [feat/pan-premiere-couronne-lot-20261205]
+    paths: ['.github/workflows/prepare-pan-first-ring.yml']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/feat/pan-premiere-couronne-lot-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/pan-premiere-couronne-lot-20261205
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify four official feeds
+        run: |
+          set -euo pipefail
+          python3 tests/test_gtfs_batch.py
+          python3 scripts/build_regional_gtfs.py --networks plm-paray monten-bus-monteux sorgen-bus-sorgues uggo-gard-rhodanien
+          python3 scripts/moteurs_regionaux_paires.py /tmp/pairs.json plm-paray monten-bus-monteux sorgen-bus-sorgues uggo-gard-rhodanien
+          python3 - <<'PY'
+          import json, pathlib, hashlib
+          rows=json.load(open('/tmp/pairs.json'))
+          manifest=json.load(open('data/gtfs/manifest.json'))['networks']
+          for n in ('plm-paray','monten-bus-monteux','sorgen-bus-sorgues','uggo-gard-rhodanien'):
+              group=[r for r in rows if r['id']==n]
+              assert group and all(not r.get('error') and r.get('status')!='calendrier_expire' for r in group), n
+              p=pathlib.Path('data/gtfs')/(n+'.zip')
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==manifest[n]['sha256'], n
+          PY
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/pairs.json
+      - name: Commit only reviewed archives to draft branch
+        run: |
+          set -euo pipefail
+          git add -- data/gtfs/plm-paray.zip data/gtfs/monten-bus-monteux.zip data/gtfs/sorgen-bus-sorgues.zip data/gtfs/uggo-gard-rhodanien.zip data/gtfs/manifest.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Prepare four validated first-ring GTFS archives'
+          git push origin HEAD:refs/heads/feat/pan-premiere-couronne-lot-20261205
