@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Compare active train legs by service date, station coordinates and exact times."""
+import csv, io, json, zipfile, math
+from pathlib import Path
+from datetime import date,timedelta
+root=Path(__file__).resolve().parents[1]/'data/gtfs'
+dates=[date(2026,12,6)+timedelta(days=i) for i in range(14)]
+def rows(z,n):
+    if n not in z.namelist():return
+    with z.open(n) as f:yield from csv.DictReader(io.TextIOWrapper(f,encoding='utf-8-sig'))
+def sec(v):
+    try:
+        h,m,s=map(int,v.split(':'));return h*3600+m*60+s
+    except (ValueError,AttributeError):return None
+def scan(p):
+    with zipfile.ZipFile(p) as z:
+        stops={}
+        for s in rows(z,'stops.txt'):
+            try:stops[s['stop_id']]=(float(s['stop_lat']),float(s['stop_lon']))
+            except (ValueError,KeyError,TypeError):pass
+        rail={r['route_id'] for r in rows(z,'routes.txt') if r.get('route_type')=='2' or r.get('route_type','').isdigit() and 100<=int(r['route_type'])<200}
+        services={d:set() for d in dates}
+        for c in rows(z,'calendar.txt'):
+            for d in dates:
+                key=d.strftime('%Y%m%d')
+                if c['start_date']<=key<=c['end_date'] and c[['monday','tuesday','wednesday','thursday','friday','saturday','sunday'][d.weekday()]]=='1':services[d].add(c['service_id'])
+        datekeys={d.strftime('%Y%m%d'):d for d in dates}
+        for c in rows(z,'calendar_dates.txt'):
+            d=datekeys.get(c['date'])
+            if d is not None:
+                if c['exception_type']=='1':services[d].add(c['service_id'])
+                elif c['exception_type']=='2':services[d].discard(c['service_id'])
+        active={s for v in services.values() for s in v}
+        trips={t['trip_id']:t['service_id'] for t in rows(z,'trips.txt') if t['route_id'] in rail and t['service_id'] in active}
+        calls={}
+        for t in rows(z,'stop_times.txt'):
+            if t['trip_id'] not in trips or t['stop_id'] not in stops:continue
+            a,b=sec(t.get('arrival_time')),sec(t.get('departure_time'))
+            if a is None or b is None:continue
+            calls.setdefault(t['trip_id'],[]).append((int(t['stop_sequence']),stops[t['stop_id']],a,b))
+        result=[]
+        for tid,seq in calls.items():
+            seq.sort()
+            if len(seq)<2:continue
+            for d in dates:
+                if trips[tid] not in services[d]:continue
+                for a,b in zip(seq,seq[1:]):
+                    result.append((d.isoformat(),a[3],b[2],a[1],b[1],tid))
+        return result
+def distance(a,b):
+    return math.hypot((a[0]-b[0])*111000,(a[1]-b[1])*81000)
+candidate=scan(root/'zou-transdev-rail.zip')
+assert candidate,'No active Transdev rail legs in audit window'
+bytime={}
+for i,x in enumerate(candidate):bytime.setdefault(x[:3],[]).append(i)
+matches={}
+archives=[]
+for p in sorted(root.glob('national-sncf*.zip')):
+    archives.append(p.name)
+    for x in scan(p):
+        for i in bytime.get(x[:3],[]):
+            c=candidate[i]
+            if distance(c[3],x[3])<=350 and distance(c[4],x[4])<=350:
+                matches.setdefault(i,set()).add(p.name)
+report={'dates':[str(d) for d in dates],'archives':archives,'candidate_legs':len(candidate),'potential_duplicate_legs':len(matches),'examples':[{'date':candidate[i][0],'departure_seconds':candidate[i][1],'arrival_seconds':candidate[i][2],'trip_id':candidate[i][5],'archives':sorted(v)} for i,v in list(matches.items())[:30]],'scope':'Exact times and stations within 350 m; potential duplicates only, not proof of identical operator or all future dates.'}
+print(json.dumps(report,ensure_ascii=False,indent=2))
+assert archives,'No SNCF archives found'
