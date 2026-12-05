@@ -8,6 +8,13 @@
 // correctif CH_GENEVE : communes du canton détectées comme suisses, communes françaises limitrophes qui ne le
 // sont pas, et le déclenchement de bout en bout de passeEnSuisse() sur un tracé simulé Annecy → Genève (A1) →
 // Ferney-Voltaire.
+//
+// 05/12/2026, même jour (Laurent : « divonne les bains est en france ») : en vérifiant le correctif ci-dessus,
+// le tracé principal CH s'est révélé classer à tort Divonne-les-Bains (et la vallée française du Pays de Gex
+// alentour) comme suisse — défaut préexistant, indépendant de Genève, sur le segment qui longe la crête du
+// Jura entre Saint-Cergue et le lac. Corrigé en repositionnant ce segment pour passer à l'est de Divonne/Gex
+// tout en gardant Nyon/Crassier/Coppet/Chavannes-de-Bogis (Suisse, canton de Vaud) du bon côté. Section 4
+// ci-dessous verrouille ce second correctif.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -89,3 +96,32 @@ test('NOTE_CH mentionne bien le montant officiel (40 CHF) et reste hors du total
   assert.match(NOTE_CH, /40 CHF/);
   assert.match(NOTE_CH, /hors total péages/);
 });
+
+// 4. Pays de Gex (France) : ne doivent JAMAIS déclencher la vignette, en particulier Divonne-les-Bains
+//    (signalée à tort par Laurent comme suisse par le tracé principal, indépendamment de Genève).
+const paysDeGex = {
+  'Divonne-les-Bains': [46.3597, 6.1364],
+  'Gex (chef-lieu)': [46.3333, 6.0583],
+  'Bellegarde-sur-Valserine': [46.1103, 5.8283],
+};
+for (const [name, [lat, lon]] of Object.entries(paysDeGex)) {
+  test('vignette suisse NON déclenchée : ' + name + ' (Pays de Gex, France)', () => {
+    assert.equal(dansCH(lat, lon), false);
+  });
+}
+
+// 5. Communes vaudoises limitrophes : doivent rester détectées comme suisses malgré le recalage du tracé
+//    principal pour exclure le Pays de Gex (Nyon/Crassier/Coppet/Chavannes-de-Bogis sont très proches de
+//    Divonne-les-Bains, de l'autre côté de la crête du Jura).
+const vaud = {
+  'Nyon': [46.383, 6.2333],
+  'Crassier': [46.397, 6.2167],
+  'Coppet': [46.3414, 6.1917],
+  'Chavannes-de-Bogis': [46.348, 6.173],
+  'Lausanne (centre)': [46.5197, 6.6323],
+};
+for (const [name, [lat, lon]] of Object.entries(vaud)) {
+  test('vignette suisse déclenchée : ' + name + ' (canton de Vaud)', () => {
+    assert.equal(dansCH(lat, lon), true);
+  });
+}

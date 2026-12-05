@@ -288,7 +288,15 @@
   // prix exact manquait. V244 : retiré à la demande de Laurent — avec la grille nationale désormais vérifiée à
   // 100 % (18 826 + 16 918 relations, 0 gap), il ne doit plus jamais s'afficher de prix approché : exact ou rien.
   // V249 : Suisse = autoroutes gratuites AVEC vignette annuelle obligatoire (40 CHF) : message d'avertissement (jamais ajouté au total des péages).
-  const CH = [[5.96,46.13],[6.05,46.25],[6.25,46.33],[6.55,46.45],[6.80,46.40],[6.85,46.15],[6.97,46.03],[7.05,45.92],[7.17,45.87],[7.45,45.92],[7.66,45.98],[7.87,45.94],[8.12,46.10],[8.45,46.25],[8.8,46.05],[8.85,45.97],[9.02,45.83],[9.15,45.9],[9.1,46.18],[9.28,46.5],[9.6,46.3],[10.05,46.2],[10.45,46.52],[10.45,46.87],[10.2,46.87],[9.88,47.0],[9.5,47.06],[9.53,47.27],[9.65,47.5],[9.4,47.65],[8.9,47.68],[8.55,47.8],[8.4,47.6],[7.9,47.57],[7.6,47.6],[7.5,47.5],[7.0,47.5],[6.9,47.3],[6.7,47.1],[6.4,46.8],[6.35,46.7],[6.15,46.45],[6.1,46.3]];
+  // 05/12/2026 (Laurent : « divonne les bains est en france ») : les deux derniers points de ce tracé
+  // (auparavant [6.15,46.45]→[6.1,46.3]) coupaient tout droit à travers la vallée française du Pays de Gex au
+  // lieu de longer la crête du Jura, et classaient donc à tort Divonne-les-Bains et la zone alentour comme
+  // suisses. Repositionnés pour passer à l'est de Divonne/Gex (France) tout en gardant Nyon/Crassier/Coppet/
+  // Chavannes-de-Bogis (Suisse, VD) du bon côté — voir tests/toll-vignette-suisse-geneve.test.cjs. Limite
+  // connue acceptée (résolution communale, pas cadastrale) : Saint-Cergue (hameau-frontière, VD, blotti dans
+  // le col du Jura) reste classé hors Suisse — commune minuscule, jamais rencontrée dans les missions AURA ↔
+  // Suisse de ce dépôt, contrairement à Divonne-les-Bains qui l'est.
+  const CH = [[5.96,46.13],[6.05,46.25],[6.25,46.33],[6.55,46.45],[6.80,46.40],[6.85,46.15],[6.97,46.03],[7.05,45.92],[7.17,45.87],[7.45,45.92],[7.66,45.98],[7.87,45.94],[8.12,46.10],[8.45,46.25],[8.8,46.05],[8.85,45.97],[9.02,45.83],[9.15,45.9],[9.1,46.18],[9.28,46.5],[9.6,46.3],[10.05,46.2],[10.45,46.52],[10.45,46.87],[10.2,46.87],[9.88,47.0],[9.5,47.06],[9.53,47.27],[9.65,47.5],[9.4,47.65],[8.9,47.68],[8.55,47.8],[8.4,47.6],[7.9,47.57],[7.6,47.6],[7.5,47.5],[7.0,47.5],[6.9,47.3],[6.7,47.1],[6.4,46.8],[6.35,46.7],[6.20,46.46],[6.20,46.37],[6.15,46.33]];
   // 05/12/2026 (Laurent : « annecy vers ferney voltaire n'affiche toujours pas la vignette suisse obligatoire ») :
   // le polygone CH ci-dessus trace la frontière le long de la crête du Jura et ignore délibérément (ou par
   // simplification) le canton de Genève, qui forme une quasi-enclave suisse à part, entourée de France sur 95 %
