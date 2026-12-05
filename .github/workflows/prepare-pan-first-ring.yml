@@ -22,7 +22,7 @@ jobs:
           import json, pathlib, hashlib, os
           root=pathlib.Path('data/gtfs')
           manifest=json.loads((root/'manifest.json').read_text())['networks']
-          ids=('plm-paray','monten-bus-monteux','sorgen-bus-sorgues','uggo-gard-rhodanien')
+          ids=('plm-paray','monten-bus-monteux','sorgen-bus-sorgues','uggo-gard-rhodanien','grenoble-bastille')
           ok=all(n in manifest and (root/(n+'.zip')).is_file() and hashlib.sha256((root/(n+'.zip')).read_bytes()).hexdigest()==manifest[n].get('sha256') for n in ids)
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               f.write('ready='+str(ok).lower()+'\n')
@@ -31,18 +31,18 @@ jobs:
         if: steps.existing.outputs.ready != 'true'
         with:
           node-version: '22'
-      - name: Build and verify four official feeds
+      - name: Build and verify five official feeds
         if: steps.existing.outputs.ready != 'true'
         run: |
           set -euo pipefail
           python3 tests/test_gtfs_batch.py
-          python3 scripts/build_regional_gtfs.py --networks plm-paray monten-bus-monteux sorgen-bus-sorgues uggo-gard-rhodanien
-          python3 scripts/moteurs_regionaux_paires.py /tmp/pairs.json plm-paray monten-bus-monteux sorgen-bus-sorgues uggo-gard-rhodanien
+          python3 scripts/build_regional_gtfs.py --networks plm-paray monten-bus-monteux sorgen-bus-sorgues uggo-gard-rhodanien grenoble-bastille
+          python3 scripts/moteurs_regionaux_paires.py /tmp/pairs.json plm-paray monten-bus-monteux sorgen-bus-sorgues uggo-gard-rhodanien grenoble-bastille
           python3 - <<'PY'
           import json, pathlib, hashlib
           rows=json.load(open('/tmp/pairs.json'))
           manifest=json.load(open('data/gtfs/manifest.json'))['networks']
-          for n in ('plm-paray','monten-bus-monteux','sorgen-bus-sorgues','uggo-gard-rhodanien'):
+          for n in ('plm-paray','monten-bus-monteux','sorgen-bus-sorgues','uggo-gard-rhodanien','grenoble-bastille'):
               group=[r for r in rows if r['id']==n]
               assert group and all(not r.get('error') and r.get('status')!='calendrier_expire' for r in group), n
               p=pathlib.Path('data/gtfs')/(n+'.zip')
@@ -53,9 +53,9 @@ jobs:
         if: steps.existing.outputs.ready != 'true'
         run: |
           set -euo pipefail
-          git add -- data/gtfs/plm-paray.zip data/gtfs/monten-bus-monteux.zip data/gtfs/sorgen-bus-sorgues.zip data/gtfs/uggo-gard-rhodanien.zip data/gtfs/manifest.json
+          git add -- data/gtfs/plm-paray.zip data/gtfs/monten-bus-monteux.zip data/gtfs/sorgen-bus-sorgues.zip data/gtfs/uggo-gard-rhodanien.zip data/gtfs/grenoble-bastille.zip data/gtfs/manifest.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Prepare four validated first-ring GTFS archives'
+          git commit -m 'Prepare five validated first-ring GTFS archives'
           git push origin HEAD:refs/heads/feat/pan-premiere-couronne-lot-20261205
