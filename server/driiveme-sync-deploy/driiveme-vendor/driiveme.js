@@ -205,6 +205,16 @@ let veh = null; const iV = L.findIndex((s, i) => /^V[ée]hicule(?: [àa] livrer)
 if (iV >= 0) veh = lireVeh(iV);
 // V270 : véhicule repris (2e étape) + total de la mission (km, durée) lus dans l'en-tête de la fiche
 if (reprise) { const iR = L.findIndex((s, i) => /^V[ée]hicule [àa] reprendre$/i.test(s) && L.slice(i + 1, i + 8).some(x => /^Cat[ée]gorie/i.test(x))); if (iR >= 0) { const vr = lireVeh(iR); if (vr) reprise.vehicle = vr; } const T = L.slice(0, iT >= 0 ? iT : 40); const tk = T.map(s => /^(\d[\d ]*)\s*km$/i.exec(s)).find(Boolean); const td = T.find(s => /^\d+\s*heures?(?:\s*\d+\s*mins?)?$|^\d+\s*mins?$/i.test(s)); if (tk) reprise.total_km = Number(tk[1].replace(/\s/g, '')); if (td) reprise.total_duree = td; veh = Object.assign({}, veh || {}, { reprise }); }
+// 05/12/2026 (Laurent : « on peut aussi trouver les missions avec plaques W pour mettre le logo rose plaque
+// W dans les fiches. Elles sont bien écrites et bien visibles dans les fiches elles mêmes ») : la fiche
+// détail affiche, dans « Assurance & Conditions », une puce FIXE quand la plaque W est exigée : « Le
+// convoyeur doit être muni de sa plaque W » — vérifié présente sur une fiche l'exigeant et absente sur une
+// fiche ne l'exigeant pas (05/12/2026, fiches #5378650 et #5391327). Plus fiable que le texte libre « Note
+// du propriétaire » (saisi par le propriétaire du véhicule, formulation non garantie) : seule cette puce
+// fixe est utilisée ici. Alimente vehicle.competences, même convention que Hiflow (cf. plaque-w.js).
+if (L.some(s => /convoyeur[\s\S]{0,40}muni[\s\S]{0,20}plaques?\s*w\b/.test(nz(s)))) {
+  veh = Object.assign({}, veh || {}, { competences: [...new Set([...((veh && veh.competences) || []), 'Plaque W'])] });
+}
 const suites = []; const rxA = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi; let mm; const src = String(html || '');
 while ((mm = rxA.exec(src)) && suites.length < 15) { if (!/list-group-item/.test(mm[1])) continue; const h = /href="([^"]*-details-(\d+)\.html)"/.exec(mm[1]); if (!h || suites.some(z => z.id === h[2])) continue; const tt = decode(mm[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim(); suites.push({ id: h[2], href: h[1], texte: tt.slice(0, 200) }); }
 if (!A && !B && !veh && !suites.length) return null;

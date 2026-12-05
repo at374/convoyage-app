@@ -12,7 +12,16 @@ test('normalise casse, accents, espaces Unicode et tirets', () => {
 });
 test('le marqueur historique d’absence ne déclenche pas le logo', () => {
   assert.equal(plaqueW.detect({platform:'Hiflow',vehicle:{competences:['Plaque W non obligatoire']}}),false);
-  assert.equal(plaqueW.detect({platform:'DriiveMe',vehicle:{competences:['Plaque W']}}),false);
+});
+// 05/12/2026 (Laurent : « sur driiveme on peut aussi trouver les missions avec plaques W... pour mettre le
+// logo rose plaque W dans les fiches ») : DriiveMe alimente désormais vehicle.competences (cf. driiveme.js,
+// parseInfos) au même titre que Hiflow — le logo doit donc s'afficher pour les deux plateformes.
+test('DriiveMe affiche aussi le logo rose (puce "Le convoyeur doit être muni de sa plaque W" lue sur la fiche)', () => {
+  assert.equal(plaqueW.detect({platform:'DriiveMe',vehicle:{competences:['Plaque W']}}),true);
+  assert.match(plaqueW.render({platform:'DriiveMe',vehicle:{competences:['Plaque W']}}),/fill="#f0559f"/);
+});
+test('une plateforme non reconnue (ni Hiflow ni DriiveMe) n’affiche jamais le logo, même avec le mot-clé', () => {
+  assert.equal(plaqueW.detect({platform:'Otoqi',vehicle:{competences:['Plaque W']}}),false);
 });
 test('lit vehicle sérialisé en JSON et rend le SVG original une seule fois', () => {
   const mission = { vehicle: JSON.stringify({ competences: ['W-garage exigé'] }) };

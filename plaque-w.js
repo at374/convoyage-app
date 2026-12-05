@@ -32,8 +32,14 @@
       ...strings(mission.vehicleRequirements));
     return values.map(normaliser).filter(Boolean);
   }
+  // 05/12/2026 (Laurent : « sur driiveme on peut aussi trouver les missions avec plaques W... bien visibles
+  // dans les fiches elles-mêmes ») : DriiveMe lit désormais la même compétence explicite (vehicle.competences,
+  // cf. driiveme-vendor/driiveme.js, puce « Le convoyeur doit être muni de sa plaque W ») — le logo rose est
+  // donc affiché pour les deux plateformes qui alimentent ce champ. Toujours restreint à une liste connue :
+  // jamais affiché pour une plateforme qui ne garantit pas ce champ explicite.
+  const PLATEFORMES_SUPPORTEES = ['Hiflow', 'DriiveMe'];
   function detect(mission) {
-    if (!mission || (mission.platform && mission.platform !== 'Hiflow')) return false;
+    if (!mission || (mission.platform && !PLATEFORMES_SUPPORTEES.includes(mission.platform))) return false;
     return requiredText(mission).some(text => /\bplaques?\s+w\b|\bw[ -]?garage\b|\bplaques?\s+professionnelles?\b/.test(text) && text !== 'plaque w non obligatoire');
   }
   // SVG original V227 conservé à l'identique.
