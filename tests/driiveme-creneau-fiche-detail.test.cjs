@@ -87,10 +87,19 @@ test('adresse et véhicule lus sont fusionnés dans la mission sans écraser un 
   assert.match(source, /if \(infos\.vehicle\) m\.vehicle = infos\.vehicle;/);
 });
 
-test('une mission déjà connue mais toujours sans adresse est retentée (rattrapage), pas seulement les missions neuves', () => {
-  assert.match(source, /select=external_id,origin,destination,adresse_tentatives/);
-  assert.match(source, /aRelire = lignes\.filter\(\(x\) => !\(x\.origin && x\.origin\.street\) && !\(x\.destination && x\.destination\.street\) && \(Number\(x\.adresse_tentatives\) \|\| 0\) < MAX_TENTATIVES_ADRESSE\)/);
+test('une mission déjà connue mais toujours sans adresse OU sans véhicule est retentée (rattrapage), pas seulement les missions neuves', () => {
+  // 05/12/2026 (Laurent : véhicule et créneau horaire exact disparaissaient après une lecture pourtant
+  // réussie de la fiche détail) : une mission dont l'adresse était déjà connue mais le véhicule toujours
+  // absent n'était jamais resélectionnée pour une nouvelle visite — le véhicule compte désormais autant
+  // que l'adresse dans l'éligibilité au rattrapage.
+  assert.match(source, /select=external_id,origin,destination,origin_address,destination_address,adresse_tentatives,vehicle/);
+  assert.match(source, /aRelire = lignes\.filter\(\(x\) => \(!\(x\.origin && x\.origin\.street\) \|\| !\(x\.destination && x\.destination\.street\) \|\| !vehiculeComplet\(x\.vehicle\)\) && \(Number\(x\.adresse_tentatives\) \|\| 0\) < MAX_TENTATIVES_ADRESSE\)/);
   assert.match(source, /const candidats = idsNouveaux\.concat\(idsARattraper\)\.slice\(0, DETAIL_MAX_PAR_APPEL\);/);
+});
+
+test('le véhicule déjà connu de Supabase est reporté d’un tour à l’autre comme l’adresse, pour ne pas disparaître tant que la fiche détail n’est pas revisitée', () => {
+  assert.match(source, /const vehiculeComplet = v => !!\(v && typeof v === 'object' && Object\.keys\(v\)\.length\);/);
+  assert.match(source, /if \(x\.vehicle && vehiculeComplet\(x\.vehicle\) && !vehiculeComplet\(m\.vehicle\)\) m\.vehicle = x\.vehicle;/);
 });
 
 test('le rattrapage est plafonné par mission (adresse_tentatives) et ne retente plus au-delà de MAX_TENTATIVES_ADRESSE', () => {
@@ -132,4 +141,78 @@ test('seules les passes réellement complètes (x.complet, couverture confirmée
   assert.match(source, /if \(x\.complet && v\.couvertureConfirmee === true\) \{/);
   assert.match(source, /depsOk\+\+; passesReussies\.push\(\{ cote: pas\.cote, dep: pas\.dep, debut \}\);/);
   assert.match(source, /passesReussies = passesReussies\.concat\(resultatRegion\.passesReussies\);/);
+});
+
+// 05/12/2026 (Laurent : « tu pourras récupérer aussi en cliquant sur disponibilités, les heures de départ et
+// d'arrivée qu'il manque à chaque fois quand les missions sont sur plusieurs jours sur driiveme ») : les
+// tableaux « Horaires départ »/« Horaires arrivée » (par jour de la semaine) sont présents dans la MÊME page
+// détail déjà récupérée pour le créneau/adresse/véhicule — aucune requête supplémentaire.
+test('parseHoraires existe et extrait les horaires hebdomadaires départ/arrivée (par jour, « fermée », remise 24h/24, jours fériés)', () => {
+  assert.equal(typeof CPDriiveMe.parseHoraires, 'function');
+  const html = `
+    <span class="grayLight">Horaires départ</span>
+    <div><table id="h1" class="table"><tbody>
+      <tr><td><span class="small thin gray">lundi</span></td><td><span class="small">09:00 - 12:00<br/>13:00 - 17:00<b</span></td></tr>
+      <tr><td><span class="small thin gray">mardi</span></td><td><span class="small">09:00 - 12:00<br/>14:00 - 17:00<b</span></td></tr>
+      <tr><td><span class="small thin gray">samedi</span></td><td><span class="small"><span class="small grayLight">fermée</span></span></td></tr>
+      <tr><td><span class="small thin gray">dimanche</span></td><td><span class="small"><span class="small grayLight">fermée</span></span></td></tr>
+    </tbody></table></div>
+    <i class="fa fa-clock fa-xs grayLight"></i> <span class="gray xsmall">Remise 24h/24</span>
+    <span class="grayLight">Horaires arrivée</span>
+    <div><table id="h2" class="table"><tbody>
+      <tr><td><span class="small thin gray">lundi</span></td><td><span class="small">08:00 - 18:30<b</span></td></tr>
+    </tbody></table></div>
+    <i class="fa fa-check-circle green xsmall"></i> <span class="gray xsmall">Ouvert jours fériés</span> <i class="fa fa-clock fa-xs grayLight"></i> <span class="gray xsmall">Remise 24h/24</span>
+  `;
+  const r = CPDriiveMe.parseHoraires(html);
+  assert.ok(r);
+  assert.deepEqual(r.depart.jours.lundi, ['09:00-12:00', '13:00-17:00']);
+  assert.deepEqual(r.depart.jours.mardi, ['09:00-12:00', '14:00-17:00']);
+  assert.equal(r.depart.jours.samedi, null);
+  assert.equal(r.depart.jours.dimanche, null);
+  assert.equal(r.depart.remise_24h, true);
+  assert.deepEqual(r.arrivee.jours.lundi, ['08:00-18:30']);
+  assert.equal(r.arrivee.ouvert_feries, true);
+});
+
+test('parseHoraires renvoie null si aucune des deux rubriques « Horaires départ »/« Horaires arrivée » n\'est présente', () => {
+  assert.equal(CPDriiveMe.parseHoraires('<p>Page de connexion</p>'), null);
+});
+
+test('parseHoraires est appelé sur la même fiche détail déjà récupérée (rd.texte), sans requête supplémentaire, et le résultat est stocké sur la mission', () => {
+  assert.match(source, /const horaires = CPDriiveMe\.parseHoraires\(rd\.texte\);/);
+  assert.match(source, /if \(horaires\) m\.horaires = horaires;/);
+});
+
+test('les horaires déjà connus de Supabase sont reportés d\'un tour à l\'autre comme le véhicule, tant que la fiche détail n\'est pas revisitée', () => {
+  assert.match(source, /select=external_id,origin,destination,origin_address,destination_address,adresse_tentatives,vehicle,horaires/);
+  assert.match(source, /if \(x\.horaires && typeof x\.horaires === 'object' && Object\.keys\(x\.horaires\)\.length && !\(m\.horaires && typeof m\.horaires === 'object' && Object\.keys\(m\.horaires\)\.length\)\) m\.horaires = x\.horaires;/);
+});
+
+test('l\'absence d\'horaires (mission sur un seul jour) ne déclenche pas de rattrapage supplémentaire : seuls adresse et véhicule restent les critères de aRelire', () => {
+  assert.match(source, /aRelire = lignes\.filter\(\(x\) => \(!\(x\.origin && x\.origin\.street\) \|\| !\(x\.destination && x\.destination\.street\) \|\| !vehiculeComplet\(x\.vehicle\)\) && \(Number\(x\.adresse_tentatives\) \|\| 0\) < MAX_TENTATIVES_ADRESSE\)/);
+});
+
+test('la colonne horaires est envoyée à Supabase (sanitizer sync-core + COLUMNS) et survit à la construction de la ligne', () => {
+  const CPSync = require(path.join(root, 'server/driiveme-sync-deploy/driiveme-vendor/sync-core.js'));
+  assert.ok(CPSync.COLUMNS.includes('horaires'));
+  const store = { cp70_missions_autres: { DriiveMe: { '123': {
+    external_id: '123', from: 'Annecy', to: 'Ferney-Voltaire', from_department: '74', to_department: '01',
+    dates: { pickup_start: '2026-12-08T08:30:00.000Z' }, last_seen_at: '2026-12-05T10:00:00.000Z',
+    horaires: { depart: { jours: { lundi: ['09:00-12:00', '13:00-17:00'], samedi: null }, remise_24h: true }, arrivee: { jours: { lundi: ['08:00-18:30'] }, ouvert_feries: true } },
+  } } }, cp72_acceptees: {}, cp50_hiflow_missions: {}, cp96_factures: {}, cp95_devis: {}, cp98_attente: {} };
+  const rows = CPSync.buildRows(store, 'user-1', { plateformes: ['DriiveMe'] });
+  assert.equal(rows.length, 1);
+  assert.deepEqual(rows[0].horaires, { depart: { jours: { lundi: ['09:00-12:00', '13:00-17:00'], samedi: null }, remise_24h: true }, arrivee: { jours: { lundi: ['08:00-18:30'] }, ouvert_feries: true } });
+});
+
+test('la colonne horaires reste absente (null) pour une mission qui n\'en a jamais eu (mission sur un seul jour)', () => {
+  const CPSync = require(path.join(root, 'server/driiveme-sync-deploy/driiveme-vendor/sync-core.js'));
+  const store = { cp70_missions_autres: { DriiveMe: { '456': {
+    external_id: '456', from: 'Lyon', to: 'Grenoble', from_department: '69', to_department: '38',
+    dates: { pickup_start: '2026-12-08T08:30:00.000Z' }, last_seen_at: '2026-12-05T10:00:00.000Z',
+  } } }, cp72_acceptees: {}, cp50_hiflow_missions: {}, cp96_factures: {}, cp95_devis: {}, cp98_attente: {} };
+  const rows = CPSync.buildRows(store, 'user-1', { plateformes: ['DriiveMe'] });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].horaires, null);
 });

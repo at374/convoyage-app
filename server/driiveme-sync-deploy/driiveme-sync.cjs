@@ -583,12 +583,13 @@ async function runSync() {
     let idsConnus = new Set(), tentativesExistantes = new Map(), aRelire = [];
     if (idsBucket.length) {
       try {
-        const rc = await fetch(`${SUPABASE_URL}/rest/v1/missions?user_id=eq.${USER_ID}&platform=eq.DriiveMe&kind=eq.disponible&external_id=in.(${idsBucket.map(encodeURIComponent).join(',')})&select=external_id,origin,destination,origin_address,destination_address,adresse_tentatives`, {
+        const rc = await fetch(`${SUPABASE_URL}/rest/v1/missions?user_id=eq.${USER_ID}&platform=eq.DriiveMe&kind=eq.disponible&external_id=in.(${idsBucket.map(encodeURIComponent).join(',')})&select=external_id,origin,destination,origin_address,destination_address,adresse_tentatives,vehicle,horaires`, {
           headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
         });
         if (rc.ok) {
           const lignes = await rc.json();
           idsConnus = new Set(lignes.map((x) => x.external_id));
+          const vehiculeComplet = v => !!(v && typeof v === 'object' && Object.keys(v).length);
           for (const x of lignes) {
             const m = missionsBucket[x.external_id];
             if (!m) continue;
@@ -598,9 +599,23 @@ async function runSync() {
                 if (x[cote + '_address']) m[cote + '_address'] = x[cote + '_address'];
               }
             }
+            // 05/12/2026 (Laurent : véhicule et créneau horaire exact disparaissaient après la lecture
+            // réussie de la fiche détail) : la liste (parseListe), relue à chaque tour, ne connaît NI le
+            // véhicule NI le créneau horaire exact — seule la fiche détail (ci-dessous) les donne. Une
+            // mission déjà « complète » (adresse ET véhicule) n'était plus jamais resélectionnée pour une
+            // nouvelle visite de fiche détail (cf. aRelire plus bas, qui ne regardait que l'adresse), et
+            // rien ne reportait vers le tour suivant le véhicule déjà connu — contrairement à l'adresse
+            // ci-dessus, reconstruite à chaque tour avec le seul niveau « jour » tant que la fiche détail
+            // n'était pas revisitée. Reporté ici au même titre que l'adresse, en attendant que la fiche
+            // détail soit revisitée (voir aRelire) pour rafraîchir aussi le créneau horaire exact.
+            if (x.vehicle && vehiculeComplet(x.vehicle) && !vehiculeComplet(m.vehicle)) m.vehicle = x.vehicle;
+            // 05/12/2026 (Laurent) : horaires hebdomadaires d'ouverture (départ/arrivée), utiles sur les missions
+            // à plusieurs jours — reportés d'un tour à l'autre au même titre que le véhicule ci-dessus, tant que
+            // la fiche détail n'est pas revisitée (une mission sur un seul jour n'en a simplement jamais besoin).
+            if (x.horaires && typeof x.horaires === 'object' && Object.keys(x.horaires).length && !(m.horaires && typeof m.horaires === 'object' && Object.keys(m.horaires).length)) m.horaires = x.horaires;
           }
           tentativesExistantes = new Map(lignes.map((x) => [x.external_id, Number(x.adresse_tentatives) || 0]));
-          aRelire = lignes.filter((x) => (!(x.origin && x.origin.street) || !(x.destination && x.destination.street)) && (Number(x.adresse_tentatives) || 0) < MAX_TENTATIVES_ADRESSE);
+          aRelire = lignes.filter((x) => (!(x.origin && x.origin.street) || !(x.destination && x.destination.street) || !vehiculeComplet(x.vehicle)) && (Number(x.adresse_tentatives) || 0) < MAX_TENTATIVES_ADRESSE);
         }
       } catch (e) { console.error(`[driiveme-sync] vérification des missions déjà connues échouée (créneau jour conservé pour ce tour) : ${e.message}`); }
     }
@@ -630,16 +645,22 @@ async function runSync() {
               if (infos.destination_address) { m.destination_address = infos.destination_address; m.destination = { ...(m.destination || {}), ...infos.destination }; adresseTrouvee = true; }
               if (infos.vehicle) m.vehicle = infos.vehicle;
             }
+            // 05/12/2026 (Laurent) : horaires hebdomadaires d'ouverture départ/arrivée ("Disponibilité"), lus sur
+            // la MÊME page détail déjà récupérée ci-dessus — aucune requête supplémentaire. Utile pour les
+            // missions sur plusieurs jours, qui ne précisent sinon qu'une date de part et d'autre sans heure.
+            const horaires = CPDriiveMe.parseHoraires(rd.texte);
+            if (horaires) m.horaires = horaires;
           } else detailsEchoues++;
         } catch (e) {
           if (e && e.bloque) { cloudflareBloque = true; break; } // un blocage doit arrêter tout de suite, comme pour la liste.
           detailsEchoues++;
         }
         // Compte une tentative de plus pour toute fiche relue (nouvelle ou rattrapage) qui reste sans
-        // adresse à l'issue de cet essai — sert uniquement à plafonner les essais sur une fiche qui résiste
-        // (succès = plus besoin de retenter, compteur sans importance). Explicite pour CHAQUE candidat
-        // (même valeur inchangée) afin que la ligne envoyée à l'upsert ait toujours la même forme.
-        adresseTrouvee = Boolean(m.origin && m.origin.street && m.destination && m.destination.street);
+        // adresse OU sans véhicule à l'issue de cet essai (05/12/2026 : le véhicule compte désormais autant
+        // que l'adresse, cf. aRelire ci-dessus) — sert uniquement à plafonner les essais sur une fiche qui
+        // résiste (succès = plus besoin de retenter, compteur sans importance). Explicite pour CHAQUE
+        // candidat (même valeur inchangée) afin que la ligne envoyée à l'upsert ait toujours la même forme.
+        adresseTrouvee = Boolean(m.origin && m.origin.street && m.destination && m.destination.street && m.vehicle && typeof m.vehicle === 'object' && Object.keys(m.vehicle).length);
         if (estRattrapage) {
           if (adresseTrouvee) adressesTrouvees++; else adressesEchouees++;
         }

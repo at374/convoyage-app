@@ -286,12 +286,35 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   const quandHtml = (m, ico) => `<span class="quand ${classeQuand(m)}">${ico || '📅'} ${esc(quand(m))}</span>`;
   // V154 : créneau exact (heure de Paris). Jamais 00:00–23:59 : si l'heure n'est pas précisée, on l'écrit.
   const heureP = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }); };
+  // 05/12/2026 (Laurent) : jour de semaine ('lundi'…'dimanche', mêmes clés que celles stockées dans m.horaires
+  // par le robot DriiveMe) d'une date — sert à retrouver, pour une mission à heure non précisée, les horaires
+  // d'ouverture réels du dépôt ce jour-là plutôt que d'afficher un vague « heure non précisée ».
+  const jourSemaine = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('fr-FR', { weekday: 'long', timeZone: 'Europe/Paris' }); };
+  const creneauxTxt = slots => Array.isArray(slots) && slots.length ? slots.join(', ') : (slots === null ? 'fermé' : '');
   const quand = m => {
     if (!m.pickup_start) return m.pickup_text || 'Date non fournie';
     const hd = heureP(m.pickup_start), hf = m.pickup_end ? heureP(m.pickup_end) : '';
     const j0 = jourCourt(m.pickup_start), j1 = m.pickup_end ? jourCourt(m.pickup_end) : '';
     const journee = hd === '00:00' && (!m.pickup_end || hf === '23:59' || hf === '00:00');
-    if (journee) return (j1 && j1 !== j0 ? 'du ' + j0 + ' au ' + j1 : j0) + ' · heure non précisée';
+    if (journee) {
+      const periode = j1 && j1 !== j0 ? 'du ' + j0 + ' au ' + j1 : j0;
+      // 05/12/2026 (Laurent : « comme ça on ne mettra plus des horaires jusqu'à 23h59 ») : avec les horaires
+      // hebdomadaires d'ouverture du dépôt (captés par le robot DriiveMe sur la fiche détail), on remplace le
+      // vague « heure non précisée » par les créneaux réels d'ouverture du jour de retrait (et de livraison
+      // si la mission s'étale sur plusieurs jours), quand ils sont connus.
+      if (m.horaires && m.horaires.depart && m.horaires.depart.jours) {
+        const cd = creneauxTxt(m.horaires.depart.jours[jourSemaine(m.pickup_start)]);
+        if (cd) {
+          let txt = periode + ' · retrait ' + cd;
+          if (j1 && j1 !== j0 && m.horaires.arrivee && m.horaires.arrivee.jours) {
+            const ca = creneauxTxt(m.horaires.arrivee.jours[jourSemaine(m.pickup_end)]);
+            if (ca) txt += ' (livraison ' + ca + ')';
+          }
+          return txt;
+        }
+      }
+      return periode + ' · heure non précisée';
+    }
     if (j1 && j1 !== j0) return j0 + ' ' + hd + ' → ' + j1 + ' ' + hf;
     if (!hf || Date.parse(m.pickup_end) <= Date.parse(m.pickup_start)) return j0 + ' · ' + hd;
     return j0 + ' · ' + hd + '–' + hf;

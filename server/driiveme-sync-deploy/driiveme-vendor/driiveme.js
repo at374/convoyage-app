@@ -126,6 +126,29 @@
     const dep = seg(iD, iA > iD ? iA : 0), arr = iA >= 0 ? seg(iA, 0) : null; if (!dep) return null;
     const res = { pickup_start: dep[0], pickup_end: dep[1] }; if (arr) { res.delivery_start = arr[0]; res.delivery_end = arr[1]; } return res;
   }
+  // 05/12/2026 (Laurent) : horaires hebdomadaires d'ouverture ("Horaires départ"/"Horaires arrivée", table par jour) lus dans la même page détail, pour les missions sur plusieurs jours.
+  const JOURS_SEMAINE = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+  function parseHoraires(html) {
+    const h = String(html || '');
+    const unSens = label => {
+      const iLabel = h.search(new RegExp(label, 'i')); if (iLabel < 0) return null;
+      const iTable = h.indexOf('<table', iLabel); const iEndTable = h.indexOf('</table>', iTable); if (iTable < 0 || iEndTable < 0) return null;
+      const bloc = h.slice(iTable, iEndTable); const lignes = [...bloc.matchAll(/<tr>([\s\S]*?)<\/tr>/g)]; const jours = {};
+      for (const ligne of lignes) {
+        const cellules = [...ligne[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)]; if (cellules.length < 2) continue;
+        const jour = propre(cellules[0][1]).toLowerCase(); if (!JOURS_SEMAINE.includes(jour)) continue;
+        const texte = propre(cellules[1][1]);
+        if (/^ferm[ée]e?$/i.test(texte)) { jours[jour] = null; continue; }
+        const creneaux = [...texte.matchAll(/(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})/g)].map(m => m[1] + '-' + m[2]);
+        jours[jour] = creneaux.length ? creneaux : null;
+      }
+      if (!Object.keys(jours).length) return null;
+      const apres = h.slice(iEndTable, iEndTable + 400);
+      return { jours, remise_24h: /Remise 24h\/24/.test(apres), ouvert_feries: /Ouvert jours f[ée]ri[ée]s/i.test(apres) };
+    };
+    const depart = unSens('Horaires d[ée]part'), arrivee = unSens('Horaires arriv[ée]e'); if (!depart && !arrivee) return null;
+    const res = {}; if (depart) res.depart = depart; if (arrivee) res.arrivee = arrivee; return res;
+  }
   // V1.89 : adresse exacte de A et B + véhicule (catégorie, modèle, boîte) lus sur la page détail. On lit le texte de la page : on ne garde jamais le nom de la société / du particulier (première ligne de chaque bloc).
 function parseInfos(html) {
 const tx = decode(String(html || '').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, '\n'));
@@ -179,7 +202,7 @@ fee: prix, fee_key: 'prix', distance_km: km ? Number(km[1].replace(/\s/g, '')) :
 client: '', detail_url: HOTE + s.href, status_raw: 'available', infos: true, creneau: !!det
 };
 }
-const api = { paysAdresse, lieu, depLieu, statutFiche, estReservee, parseInfos, parseDetail, parseListe, missionSuite, villes, villeDuDepartement, iso, dep, HOTE, TAILLE_PAGE: 20 };
+const api = { paysAdresse, lieu, depLieu, statutFiche, estReservee, parseInfos, parseDetail, parseHoraires, parseListe, missionSuite, villes, villeDuDepartement, iso, dep, HOTE, TAILLE_PAGE: 20 };
   root.CPDriiveMe = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
