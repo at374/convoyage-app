@@ -1,0 +1,597 @@
+{
+  "source": "OpenStreetMap via Overpass",
+  "candidates": {
+    "Ancienne gare": [
+      {
+        "osm_type": "node",
+        "osm_id": 6783107823,
+        "name": "Ancienne Gare",
+        "lat": 45.7587637,
+        "lon": 5.6963895,
+        "tags": {
+          "bus": "yes",
+          "name": "Ancienne Gare",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6783107824,
+        "name": "Ancienne Gare",
+        "lat": 45.7588656,
+        "lon": 5.6961672,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Ancienne Gare",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6783107826,
+        "name": "Ancienne Gare",
+        "lat": 45.7591666,
+        "lon": 5.6959534,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Ancienne Gare",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11171738747,
+        "name": "Ancienne Gare",
+        "lat": 45.7589828,
+        "lon": 5.6961032,
+        "tags": {
+          "bus": "yes",
+          "name": "Ancienne Gare",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Bd. du Mail": [
+      {
+        "osm_type": "node",
+        "osm_id": 6783107820,
+        "name": "Boulevard du Mail",
+        "lat": 45.7602872,
+        "lon": 5.6890085,
+        "tags": {
+          "bus": "yes",
+          "name": "Boulevard du Mail",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6783107821,
+        "name": "Boulevard du Mail",
+        "lat": 45.7604211,
+        "lon": 5.68893,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Boulevard du Mail",
+          "public_transport": "platform",
+          "shelter": "yes"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6783107822,
+        "name": "Boulevard du Mail",
+        "lat": 45.7600836,
+        "lon": 5.6892438,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Boulevard du Mail",
+          "public_transport": "platform"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Charignin": [
+      {
+        "osm_type": "node",
+        "osm_id": 13830301775,
+        "name": "Charignin",
+        "lat": 45.7493698,
+        "lon": 5.691494,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Charignin",
+          "network": "La Navette",
+          "operator": "CC Bugey Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Château-Larron": [
+      {
+        "osm_type": "node",
+        "osm_id": 13830301773,
+        "name": "Château-Larron",
+        "lat": 45.7657453,
+        "lon": 5.6837201,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Château-Larron",
+          "network": "la Navette",
+          "operator": "CC Bugey Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Ecassaz": [
+      {
+        "osm_type": "node",
+        "osm_id": 12163871710,
+        "name": "Ecassaz",
+        "lat": 45.7510398,
+        "lon": 5.6936324,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Ecassaz",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 12163871711,
+        "name": "Ecassaz",
+        "lat": 45.7508491,
+        "lon": 5.6936299,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Ecassaz",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Hôpital": [
+      {
+        "osm_type": "node",
+        "osm_id": 12163871703,
+        "name": "Hôpital",
+        "lat": 45.7485086,
+        "lon": 5.6807623,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Hôpital",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 12163871704,
+        "name": "Hôpital",
+        "lat": 45.7485765,
+        "lon": 5.6809008,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Hôpital",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Hôtel de Ville": [
+      {
+        "osm_type": "node",
+        "osm_id": 12163871295,
+        "name": "Hôtel de ville",
+        "lat": 45.7608214,
+        "lon": 5.6865659,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Hôtel de ville",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Jean Ferrat": [
+      {
+        "osm_type": "node",
+        "osm_id": 12163871712,
+        "name": "Jean Ferrat",
+        "lat": 45.7547296,
+        "lon": 5.6911463,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Jean Ferrat",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "La Rodette": [
+      {
+        "osm_type": "node",
+        "osm_id": 12163871708,
+        "name": "La Rodette",
+        "lat": 45.7502025,
+        "lon": 5.6879487,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "La Rodette",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 12163871709,
+        "name": "La Rodette",
+        "lat": 45.7501018,
+        "lon": 5.688114,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "La Rodette",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Lamartine": [
+      {
+        "osm_type": "node",
+        "osm_id": 12163871296,
+        "name": "Lamartine",
+        "lat": 45.7609511,
+        "lon": 5.6846617,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Lamartine",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Les Brères": [
+      {
+        "osm_type": "node",
+        "osm_id": 12163871705,
+        "name": "Les Brères",
+        "lat": 45.7450772,
+        "lon": 5.6809697,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Les Brères",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Livet": [
+      {
+        "osm_type": "node",
+        "osm_id": 12163871299,
+        "name": "Livet",
+        "lat": 45.7561481,
+        "lon": 5.6814085,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Livet",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 12163871300,
+        "name": "Livet",
+        "lat": 45.7560661,
+        "lon": 5.6813246,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Livet",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Louvatière": [
+      {
+        "osm_type": "node",
+        "osm_id": 13830301774,
+        "name": "Louvatière",
+        "lat": 45.7631501,
+        "lon": 5.6838293,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Louvatière",
+          "network": "La Navette",
+          "operator": "CC Bugey Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Narvik": [
+      {
+        "osm_type": "node",
+        "osm_id": 12163871701,
+        "name": "Narvik",
+        "lat": 45.7544584,
+        "lon": 5.6804955,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Narvik",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 12163871702,
+        "name": "Narvik",
+        "lat": 45.7545589,
+        "lon": 5.6806353,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Narvik",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Ousson": [
+      {
+        "osm_type": "node",
+        "osm_id": 12163871293,
+        "name": "Ousson",
+        "lat": 45.7586348,
+        "lon": 5.7044082,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Ousson",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Paul Chastel": [
+      {
+        "osm_type": "node",
+        "osm_id": 12163871297,
+        "name": "Paul Chastel",
+        "lat": 45.7590179,
+        "lon": 5.6826995,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Paul Chastel",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 12163871298,
+        "name": "Paul Chastel",
+        "lat": 45.758859,
+        "lon": 5.6826577,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Paul Chastel",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Pélissière": [
+      {
+        "osm_type": "node",
+        "osm_id": 12163871707,
+        "name": "Pélissière",
+        "lat": 45.7411509,
+        "lon": 5.6750572,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Pélissière",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "Sonod": [
+      {
+        "osm_type": "node",
+        "osm_id": 12163871713,
+        "name": "Sonod",
+        "lat": 45.7514136,
+        "lon": 5.6999738,
+        "tags": {
+          "bus": "yes",
+          "highway": "bus_stop",
+          "name": "Sonod",
+          "network": "\"La navette\"",
+          "operator": "Communauté de communes Bugey-Sud",
+          "public_transport": "platform",
+          "shelter": "no"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ],
+    "ZA Coron": [
+      {
+        "osm_type": "node",
+        "osm_id": 6783107828,
+        "name": "ZA Coron",
+        "lat": 45.7507243,
+        "lon": 5.7086466,
+        "tags": {
+          "bus": "yes",
+          "gtfs_id": "300863",
+          "highway": "bus_stop",
+          "name": "ZA Coron",
+          "network": "Cars Région;\"La navette\"",
+          "public_transport": "platform",
+          "shelter": "yes"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 6783107829,
+        "name": "ZA Coron",
+        "lat": 45.7506913,
+        "lon": 5.7085343,
+        "tags": {
+          "bus": "yes",
+          "gtfs_id": "300894",
+          "highway": "bus_stop",
+          "name": "ZA Coron",
+          "network": "Cars Région",
+          "public_transport": "platform"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 11330115740,
+        "name": "ZA Coron",
+        "lat": 45.7507405,
+        "lon": 5.7085921,
+        "tags": {
+          "bus": "yes",
+          "name": "ZA Coron",
+          "public_transport": "stop_position"
+        },
+        "requires_review": true,
+        "position_kind": "node"
+      }
+    ]
+  },
+  "matched_names": 19,
+  "total_names": 19,
+  "reviewedOn": "2026-12-05",
+  "status": "candidates-only",
+  "workflowRun": 47532512838
+}
