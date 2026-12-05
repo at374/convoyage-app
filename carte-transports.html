@@ -30,6 +30,7 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{text-align:left;
 <main>
 <header><h1>Carte des transports de Convoyage Ultra</h1><p class="sub">Dernière mise à jour : <b>05/12/2026 à 14:33</b> · ce qui est construit dans les fichiers horaires de l'application</p></header>
 <section class="row" id="kpi"></section>
+<section class="k" id="integration-pending" hidden><h2>Intégrations en validation — 5 décembre 2026</h2><p class="sub">Ces réseaux sont en préparation dans la <a href="https://github.com/at374/convoyage-app/pull/593">PR nº 593</a>. Ils ne sont pas comptés comme raccordés tant que leurs archives ne figurent pas dans les données de production.</p><ul id="integration-pending-list"></ul><p class="sub">Valmorel et Les Saisies : données saisonnières encore à valider séparément.</p></section>
 <section class="map">
 <div><button id="zoomR" type="button" hidden style="margin:0 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit">🔍 Tout voir (revenir à la France entière)</button><svg id="svg" viewBox="0 0 780 710" role="img" aria-label="Carte de France des réseaux de transport couverts"></svg>
 <div class="leg"><span><i style="background:var(--urb)"></i>Réseau urbain / local</span><span><i style="background:var(--car)"></i>Cars régionaux</span><span><i style="background:var(--nat)"></i>Lignes nationales (SNCF, FlixBus, BlaBlaCar Bus)</span><span><i style="background:var(--warn)"></i>Calendrier court (&lt; 14 j)</span></div>
@@ -163,6 +164,11 @@ const kind=o=>o.file.startsWith('national-')?'nat':(o.file.startsWith('cars-regi
 const col={urb:'var(--urb)',car:'var(--car)',nat:'var(--nat)'};
 let h='<polygon points="'+poly(CH)+'" fill="var(--ch)" stroke="var(--line)"/><polygon points="'+poly(FR)+'" fill="var(--land)" stroke="var(--line)" stroke-width="1.5"/><polygon points="'+poly(CO)+'" fill="var(--land)" stroke="var(--line)" stroke-width="1.5"/>';
 h+='<text x="590" y="440" font-size="13" fill="var(--mut)">SUISSE</text>';
+
+// Show staged networks separately; automatically remove them from this list when production data contains them.
+const stagedNetworks=[['plm-paray.zip','PLM Paray-le-Monial'],['monten-bus-monteux.zip','Mont’en Bus Monteux'],['sorgen-bus-sorgues.zip','Sorg’en Bus Sorgues'],['uggo-gard-rhodanien.zip','UGGO Gard rhodanien'],['grenoble-bastille.zip','Téléphérique Grenoble Bastille'],['eau-dolle-express.zip','Eau d’Olle Express'],['zou-transdev-rail.zip','ZOU Transdev Rail']];
+const pendingNetworks=stagedNetworks.filter(([file])=>!D.some(o=>o.file===file&&!o.err&&o.moteur!==false));
+if(pendingNetworks.length){document.getElementById('integration-pending').hidden=false;for(const [,name] of pendingNetworks){const li=document.createElement('li');li.textContent=name+' — en validation';document.getElementById('integration-pending-list').append(li);}}
 const L=D.filter(o=>!o.err).sort((a,b)=>(kind(a)=='urb')-(kind(b)=='urb'));
 for(const o of L){const k=kind(o);if(k!='urb'){h+='<rect x="'+X(o.b[1]).toFixed(1)+'" y="'+Y(o.b[2]).toFixed(1)+'" width="'+(X(o.b[3])-X(o.b[1])).toFixed(1)+'" height="'+(Y(o.b[0])-Y(o.b[2])).toFixed(1)+'" fill="'+col[k]+'" fill-opacity=".08" stroke="'+col[k]+'" stroke-opacity=".5" stroke-width="1"/>'}}
 L.forEach((o,i)=>{const k=o.end&&o.end<lim?'warn':null;h+='<circle class="dot" data-i="'+i+'" cx="'+X(o.lon).toFixed(1)+'" cy="'+Y(o.lat).toFixed(1)+'" r="'+(kind(o)=='urb'?4.5:6)+'" fill="'+(k?'var(--warn)':col[kind(o)])+'" stroke="var(--card)" stroke-width="1.5"><title>'+o.name+'</title></circle>'});
