@@ -1399,12 +1399,37 @@ test('TCL C1 real archived timetable: both directions match independent GTFS sto
  const planner=require('../sibra-planner.js');
  const index=require('../transport-gtfs-index.js');
  const file=fs.readFileSync(path.join(__dirname,'../data/tcl-lines',line.file));
- const day='2026-12-03';
+ // A rolling archive no longer necessarily contains the original audit day.
+ const raw=await loader.loadResource({format:'GTFS',url:'https://example.invalid/'+line.file},{fetcher:async()=>new Response(file,{headers:{'content-type':'application/zip'}}),retainSourceTables:true});
+ assert.ok(raw);
+ const calendar=planner.parseGtfsCsv(raw.files['calendar.txt']||'');
+ const exceptions=planner.parseGtfsCsv(raw.files['calendar_dates.txt']||'');
+ const routeTrips=planner.parseGtfsCsv(raw.files['trips.txt']||'');
+ const used=new Set(routeTrips.map(t=>t.service_id));
+ const weekdays=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+ const dates=new Set();
+ const toDate=k=>new Date(k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6,8)+'T00:00:00Z');
+ for(const c of calendar.filter(c=>used.has(c.service_id))){
+   for(let d=toDate(c.start_date),end=toDate(c.end_date),i=0;d<=end&&i<3700;d.setUTCDate(d.getUTCDate()+1),i++){
+     if(c[weekdays[d.getUTCDay()]]==='1')dates.add(d.toISOString().slice(0,10));
+   }
+ }
+ for(const x of exceptions)if(x.exception_type==='1'&&used.has(x.service_id))dates.add(toDate(x.date).toISOString().slice(0,10));
+ const activeOn=day=>{
+   const key=day.replaceAll('-',''), weekday=weekdays[new Date(day+'T00:00:00Z').getUTCDay()];
+   const services=new Set(calendar.filter(x=>x.start_date<=key&&x.end_date>=key&&x[weekday]==='1').map(x=>x.service_id));
+   for(const x of exceptions.filter(x=>x.date===key)){if(x.exception_type==='1')services.add(x.service_id);else if(x.exception_type==='2')services.delete(x.service_id);}
+   return routeTrips.some(t=>services.has(t.service_id));
+ };
+ const valid=[...dates].sort().filter(activeOn);
+ assert.ok(valid.length,'C1 archive must contain at least one active service day');
+ const today=new Date().toISOString().slice(0,10);
+ const day=valid.find(d=>d>=today)||valid.at(-1);
  const feed=await loader.loadResource({format:'GTFS',url:'https://example.invalid/'+line.file},{fetcher:async()=>new Response(file,{headers:{'content-type':'application/zip'}}),retainSourceTables:true,indexServiceDates:[day]});
  assert.ok(feed);
  const table=n=>planner.parseGtfsCsv(feed.files[n+'.txt']||'');
  const tables={stops:table('stops'),routes:table('routes'),trips:table('trips'),stop_times:table('stop_times'),calendar:table('calendar'),calendar_dates:table('calendar_dates')};
- const key=day.replaceAll('-',''), services=new Set(tables.calendar.filter(x=>x.start_date<=key&&x.end_date>=key&&x.thursday==='1').map(x=>x.service_id));
+ const key=day.replaceAll('-',''), services=new Set(tables.calendar.filter(x=>x.start_date<=key&&x.end_date>=key&&x[weekdays[new Date(day+'T00:00:00Z').getUTCDay()]]==='1').map(x=>x.service_id));
  for(const x of tables.calendar_dates.filter(x=>x.date===key)){if(x.exception_type==='1')services.add(x.service_id);else if(x.exception_type==='2')services.delete(x.service_id);}
  const trips=new Map(tables.trips.filter(t=>services.has(t.service_id)).map(t=>[t.trip_id,t]));
  const grouped=new Map();
@@ -1542,4 +1567,20 @@ test('additional-search buttons query providers and retain previous cards on suc
  assert.match(moreState.notice,/Aucun nouveau trajet/);
  v.extraSearching=true;
  assert.equal(button('after').disabled,true);
+});
+
+test('local GTFS preserves official rail and cable transport modes',()=>{
+ const cases=[[2,'Train'],[100,'Train'],[0,'Tram'],[1,'Métro'],[6,'Téléphérique'],[7,'Funiculaire'],[200,'Car'],[3,'Bus']];
+ for(const [routeType,mode] of cases){
+  const [j]=H.fromGTFS([{network:'Réseau test',routeType,line:'1',departure:at(8,5),arrival:at(8,35),originStop:{name:'A',...STOP1},destinationStop:{name:'B',...STOP2}}]);
+  assert.equal(j.legs[0].mode,mode,String(routeType));
+ }
+});
+
+
+test('local GTFS excludes maritime routes including mixed journeys',()=>{
+ const row={network:'Réseau test',line:'1',departure:at(8,5),arrival:at(8,35),originStop:{name:'A',...STOP1},destinationStop:{name:'B',...STOP2}};
+ for(const routeType of [4,1000,1010,1200])assert.equal(H.fromGTFS([{...row,routeType}]).length,0);
+ assert.equal(H.fromGTFS([{...row,legs:[{...row,routeType:3},{...row,routeType:4}]}]).length,0);
+ for(const routeType of [0,2,3,6,7,1300,1400])assert.equal(H.fromGTFS([{...row,routeType}]).length,1);
 });
