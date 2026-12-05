@@ -1,0 +1,15 @@
+{
+  "status": "review-required",
+  "source": "Office de tourisme des Saisies",
+  "candidates": {
+    "Hauteluce Village": [
+      {
+        "lat": 45.749124,
+        "lon": 6.583053,
+        "source": "https://www.lessaisies.com/offres/hauteluce-village-hauteluce-fr-4070167/",
+        "navigation": "https://maps.apple.com/?q=45.749124%2C6.583053",
+        "requiresPlatformReview": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+name: Prepare first-ring GTFS archives
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths: ['.github/workflows/prepare-pan-first-ring.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/pan-premiere-couronne-lot-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/pan-premiere-couronne-lot-20261205
+      - name: Check whether validated archives are already present
+        id: existing
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, hashlib, os
+          root=pathlib.Path('data/gtfs')
+          manifest=json.loads((root/'manifest.json').read_text())['networks']
+          ids=('plm-paray','monten-bus-monteux','sorgen-bus-sorgues','uggo-gard-rhodanien','grenoble-bastille','eau-dolle-express','zou-transdev-rail')
+          ok=all(n in manifest and (root/(n+'.zip')).is_file() and hashlib.sha256((root/(n+'.zip')).read_bytes()).hexdigest()==manifest[n].get('sha256') for n in ids)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('ready='+str(ok).lower()+'\n')
+          PY
+      - uses: actions/setup-node@v4
+        if: steps.existing.outputs.ready != 'true'
+        with:
+          node-version: '22'
+      - name: Build and verify seven official feeds
+        if: steps.existing.outputs.ready != 'true'
+        run: |
+          set -euo pipefail
+          python3 tests/test_gtfs_batch.py
+          python3 scripts/build_regional_gtfs.py --networks plm-paray monten-bus-monteux sorgen-bus-sorgues uggo-gard-rhodanien grenoble-bastille eau-dolle-express zou-transdev-rail
+          python3 scripts/moteurs_regionaux_paires.py /tmp/pairs.json plm-paray monten-bus-monteux sorgen-bus-sorgues uggo-gard-rhodanien grenoble-bastille eau-dolle-express zou-transdev-rail
+          python3 - <<'PY'
+          import json, pathlib, hashlib
+          rows=json.load(open('/tmp/pairs.json'))
+          manifest=json.load(open('data/gtfs/manifest.json'))['networks']
+          for n in ('plm-paray','monten-bus-monteux','sorgen-bus-sorgues','uggo-gard-rhodanien','grenoble-bastille','eau-dolle-express','zou-transdev-rail'):
+              group=[r for r in rows if r['id']==n]
+              assert group and all(not r.get('error') and r.get('status')!='calendrier_expire' for r in group), n
+              p=pathlib.Path('data/gtfs')/(n+'.zip')
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==manifest[n]['sha256'], n
+          PY
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/pairs.json
+          python3 scripts/audit_transdev_rail_duplicates.py > /tmp/transdev-duplicates.json
+          python3 -c "import json; d=json.load(open('/tmp/transdev-duplicates.json')); assert d['potential_duplicate_legs']==0, d"
+      - name: Commit only reviewed archives to draft branch
+        if: steps.existing.outputs.ready != 'true'
+        run: |
+          set -euo pipefail
+          git add -- data/gtfs/plm-paray.zip data/gtfs/monten-bus-monteux.zip data/gtfs/sorgen-bus-sorgues.zip data/gtfs/uggo-gard-rhodanien.zip data/gtfs/grenoble-bastille.zip data/gtfs/eau-dolle-express.zip data/gtfs/zou-transdev-rail.zip data/gtfs/manifest.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Prepare seven validated first-ring GTFS archives'
+          for attempt in 1 2 3; do
+            git fetch origin refs/heads/feat/pan-premiere-couronne-lot-20261205
+            git rebase FETCH_HEAD || { git rebase --abort; exit 1; }
+            if git push origin HEAD:refs/heads/feat/pan-premiere-couronne-lot-20261205; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1

@@ -1,0 +1,2258 @@
+{
+  "regional_routes": 141,
+  "regional_trips": 1966,
+  "calendar_end": "20261231",
+  "existing": [
+    {
+      "archive": "mobigo-bfc-cote-d-or.zip",
+      "routes": 33,
+      "trips": 730,
+      "calendar_end": "20270831"
+    },
+    {
+      "archive": "mobigo-bfc-doubs.zip",
+      "routes": 9,
+      "trips": 205,
+      "calendar_end": "20270831"
+    },
+    {
+      "archive": "mobigo-bfc-haute-saone.zip",
+      "routes": 16,
+      "trips": 259,
+      "calendar_end": "20270831"
+    },
+    {
+      "archive": "mobigo-bfc-jura.zip",
+      "routes": 14,
+      "trips": 180,
+      "calendar_end": "20271231"
+    },
+    {
+      "archive": "mobigo-bfc-nievre.zip",
+      "routes": 27,
+      "trips": 240,
+      "calendar_end": "20270831"
+    },
+    {
+      "archive": "mobigo-bfc-saone-et-loire.zip",
+      "routes": 20,
+      "trips": 254,
+      "calendar_end": "20270831"
+    },
+    {
+      "archive": "mobigo-bfc-yonne.zip",
+      "routes": 22,
+      "trips": 99,
+      "calendar_end": "20270831"
+    },
+    {
+      "archive": "optymo-belfort.zip",
+      "routes": 49,
+      "trips": 5684,
+      "calendar_end": "20270711"
+    }
+  ],
+  "unmatched": [],
+  "routes": [
+    {
+      "route_id": "UT21:01",
+      "code": "01",
+      "name": "Navettes Nord Dijonnais 102 103 104",
+      "stops": 17,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "01",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:101",
+      "code": "101",
+      "name": "IS SUR TILLE - CHANCEAUX",
+      "stops": 23,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "101",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:102",
+      "code": "102",
+      "name": "DIJON - SELONGEY",
+      "stops": 29,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "102",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:103",
+      "code": "103",
+      "name": "DIJON - FLACEY",
+      "stops": 21,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "103",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:104",
+      "code": "104",
+      "name": "DIJON - MARSANNAY LE BOIS",
+      "stops": 21,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "104",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        },
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "150",
+          "same_id": false,
+          "same_code": false,
+          "stop_jaccard": 0.519
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:105",
+      "code": "105",
+      "name": "DIJON - FONTAINE FRANCAISE - GRAY",
+      "stops": 44,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "105",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:106",
+      "code": "106",
+      "name": "DIJON - MIREBEAU SUR BEZE - GRAY",
+      "stops": 40,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "106",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:107",
+      "code": "107",
+      "name": "DIJON - TALMAY",
+      "stops": 16,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "107",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:108",
+      "code": "108",
+      "name": "DIJON - REMILLY SUR TILLE",
+      "stops": 18,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "108",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:109",
+      "code": "109",
+      "name": "DIJON - SOISSONS SUR NACEY",
+      "stops": 32,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "109",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:110",
+      "code": "110",
+      "name": "DIJON - AUXONNE",
+      "stops": 32,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "110",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:111",
+      "code": "111",
+      "name": "DIJON - ST JEAN DE LOSNE - LOSNE",
+      "stops": 34,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "111",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:112",
+      "code": "112",
+      "name": "DIJON - SEURRE",
+      "stops": 32,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "112",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:113",
+      "code": "113",
+      "name": "DIJON - BEAUNE",
+      "stops": 38,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "113",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.791
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:114",
+      "code": "114",
+      "name": "DIJON - ST PHILIBERT",
+      "stops": 33,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "114",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.794
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:115",
+      "code": "115",
+      "name": "BEAUNE - SAULIEU",
+      "stops": 33,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "115",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.703
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:116",
+      "code": "116",
+      "name": "BEAUNE - SEURRE",
+      "stops": 28,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "116",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.742
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:117",
+      "code": "117",
+      "name": "DIJON - BLIGNY SUR OUCHE",
+      "stops": 28,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "117",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.9
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:118",
+      "code": "118",
+      "name": "DIJON - SAULIEU",
+      "stops": 38,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "118",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:119",
+      "code": "119",
+      "name": "DIJON - AVALLON",
+      "stops": 36,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "119",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:120",
+      "code": "120",
+      "name": "MONTBARD - SAULIEU - CENSEREY",
+      "stops": 21,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "120",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.909
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:121",
+      "code": "121",
+      "name": "SEMUR EN AUXOIS - VENAREY LES LAUMES",
+      "stops": 19,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "121",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:122",
+      "code": "122",
+      "name": "POUILLY EN AUXOIS - MONTBARD",
+      "stops": 18,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "122",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:123",
+      "code": "123",
+      "name": "AVALLON - AUTUN",
+      "stops": 17,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "123",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:124",
+      "code": "124",
+      "name": "DIJON - CHATILLON SUR SEINE",
+      "stops": 50,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "124",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:125",
+      "code": "125",
+      "name": "CHATILLON SUR SEINE - MARCILLY SUR TILLE",
+      "stops": 27,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "125",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:126",
+      "code": "126",
+      "name": "CHATILLON SUR SEINE - MONTBARD",
+      "stops": 8,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "126",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:127",
+      "code": "127",
+      "name": "LAIGNES - CHATILLON SUR SEINE",
+      "stops": 16,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "127",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:128",
+      "code": "128",
+      "name": "GEVROLLES - CHATILLON SUR SEINE",
+      "stops": 12,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "128",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:129",
+      "code": "129",
+      "name": "AUTUN - DIJON",
+      "stops": 4,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "129",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:150",
+      "code": "150",
+      "name": "TAD - VALMY",
+      "stops": 20,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "150",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        },
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "104",
+          "same_id": false,
+          "same_code": false,
+          "stop_jaccard": 0.519
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:151",
+      "code": "151",
+      "name": "TAD SEMUR EN AUXOIS-MONTBARD",
+      "stops": 19,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "151",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT21:152",
+      "code": "152",
+      "name": "TAD ST BROING LES MOINES - BAIGNEUX",
+      "stops": 8,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-cote-d-or.zip",
+          "route_id": "152",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.889
+        }
+      ]
+    },
+    {
+      "route_id": "UT25:201",
+      "code": "201",
+      "name": "Besançon - Vesoul Express",
+      "stops": 6,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-doubs.zip",
+          "route_id": "201",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        },
+        {
+          "archive": "mobigo-bfc-doubs.zip",
+          "route_id": "202",
+          "same_id": false,
+          "same_code": false,
+          "stop_jaccard": 0.375
+        },
+        {
+          "archive": "mobigo-bfc-doubs.zip",
+          "route_id": "208",
+          "same_id": false,
+          "same_code": false,
+          "stop_jaccard": 0.375
+        }
+      ]
+    },
+    {
+      "route_id": "UT25:202",
+      "code": "202",
+      "name": "Besançon - Vesoul",
+      "stops": 16,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-doubs.zip",
+          "route_id": "202",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        },
+        {
+          "archive": "mobigo-bfc-doubs.zip",
+          "route_id": "201",
+          "same_id": false,
+          "same_code": false,
+          "stop_jaccard": 0.375
+        }
+      ]
+    },
+    {
+      "route_id": "UT25:203",
+      "code": "203",
+      "name": "Besançon - Pontarlier",
+      "stops": 12,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-doubs.zip",
+          "route_id": "203",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.688
+        }
+      ]
+    },
+    {
+      "route_id": "UT25:204",
+      "code": "204",
+      "name": "Besançon - Pontarlier via Ornans",
+      "stops": 20,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-doubs.zip",
+          "route_id": "204",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.905
+        }
+      ]
+    },
+    {
+      "route_id": "UT25:205",
+      "code": "205",
+      "name": "Besançon - Gray",
+      "stops": 15,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-doubs.zip",
+          "route_id": "205",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT25:206",
+      "code": "206",
+      "name": "Pontarlier - Montbéliard",
+      "stops": 36,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-doubs.zip",
+          "route_id": "206",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.889
+        }
+      ]
+    },
+    {
+      "route_id": "UT25:207",
+      "code": "207",
+      "name": "Besançon - Quingey",
+      "stops": 9,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-doubs.zip",
+          "route_id": "207",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.9
+        }
+      ]
+    },
+    {
+      "route_id": "UT25:208",
+      "code": "208",
+      "name": "Vesoul - Gare Besançon FC TGV",
+      "stops": 5,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-doubs.zip",
+          "route_id": "208",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        },
+        {
+          "archive": "mobigo-bfc-doubs.zip",
+          "route_id": "201",
+          "same_id": false,
+          "same_code": false,
+          "stop_jaccard": 0.375
+        }
+      ]
+    },
+    {
+      "route_id": "UT25:209",
+      "code": "209",
+      "name": "Valdahon - Pontarlier",
+      "stops": 2,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-doubs.zip",
+          "route_id": "209",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT39:300",
+      "code": "300",
+      "name": "LONS LE SAUNIER - DIJON",
+      "stops": 4,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-jura.zip",
+          "route_id": "300",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT39:301",
+      "code": "301",
+      "name": "LONS-LE-SAUNIER - DOLE",
+      "stops": 6,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-jura.zip",
+          "route_id": "301",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT39:303",
+      "code": "303",
+      "name": "BOURG-EN-BRESSE - LONS-LE-SAUNIER",
+      "stops": 37,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-jura.zip",
+          "route_id": "303",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.946
+        }
+      ]
+    },
+    {
+      "route_id": "UT39:305",
+      "code": "305",
+      "name": "SAINT-CLAUDE -  MIJOUX",
+      "stops": 18,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-jura.zip",
+          "route_id": "305",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.789
+        }
+      ]
+    },
+    {
+      "route_id": "UT39:306",
+      "code": "306",
+      "name": "HAUTS DE BIENNE - BOIS AMONT",
+      "stops": 21,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-jura.zip",
+          "route_id": "306",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.739
+        }
+      ]
+    },
+    {
+      "route_id": "UT39:307",
+      "code": "307",
+      "name": "SAINT-CLAUDE  - LONS LE SAUNIER",
+      "stops": 33,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-jura.zip",
+          "route_id": "307",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT39:309",
+      "code": "309",
+      "name": "LONS LE SAUNIER - MOREZ",
+      "stops": 19,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-jura.zip",
+          "route_id": "309",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT39:312",
+      "code": "312",
+      "name": "ARBOIS - DOLE",
+      "stops": 15,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-jura.zip",
+          "route_id": "312",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.722
+        }
+      ]
+    },
+    {
+      "route_id": "UT39:313",
+      "code": "313",
+      "name": "SALINS-LES-BAINS - CHAMPAGNOLE",
+      "stops": 17,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-jura.zip",
+          "route_id": "313",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT39:314",
+      "code": "314",
+      "name": "MOUCHARD - SALINS LES BAINS",
+      "stops": 9,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-jura.zip",
+          "route_id": "314",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.889
+        }
+      ]
+    },
+    {
+      "route_id": "UT39:315",
+      "code": "315",
+      "name": "CHAMPAGNOLE - LONS LE SAUNIER",
+      "stops": 11,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-jura.zip",
+          "route_id": "315",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT39:317",
+      "code": "317",
+      "name": "CHAUSSIN - LONS LE SAUNIER",
+      "stops": 32,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-jura.zip",
+          "route_id": "317",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.857
+        }
+      ]
+    },
+    {
+      "route_id": "UT39:318",
+      "code": "318",
+      "name": "PIERRE DE BRESSE - DOLE",
+      "stops": 15,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-jura.zip",
+          "route_id": "318",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT39:320",
+      "code": "320",
+      "name": "POLIGNY - DOLE",
+      "stops": 18,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-jura.zip",
+          "route_id": "320",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:501",
+      "code": "501",
+      "name": "CHATEAU CHINON - NEVERS",
+      "stops": 38,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "501",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.974
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:502",
+      "code": "502",
+      "name": "CLAMECY - NEVERS",
+      "stops": 48,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "502",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.958
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:503",
+      "code": "503",
+      "name": "IMPHY - NEVERS",
+      "stops": 28,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "503",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.9
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:504",
+      "code": "504",
+      "name": "CHATILLON EN BAZOIS - DECIZE",
+      "stops": 18,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "504",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.895
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:505",
+      "code": "505",
+      "name": "CORBIGNY - SERMIZELLES",
+      "stops": 7,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "505",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.75
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:506",
+      "code": "506",
+      "name": "LUZY-DECIZE",
+      "stops": 9,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "506",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.889
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:507",
+      "code": "507",
+      "name": "LA MACHINE - DECIZE",
+      "stops": 10,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "507",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.818
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:550",
+      "code": "550",
+      "name": "ENTRAINS SUR NOHAIN- COSNE SUR LOIRE",
+      "stops": 16,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "550",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.824
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:551",
+      "code": "551",
+      "name": "METZ LE COMTE - CLAMECY",
+      "stops": 11,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "551",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.833
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:552",
+      "code": "552",
+      "name": "SAINT SAULGE - NEVERS",
+      "stops": 13,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "552",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:554",
+      "code": "554",
+      "name": "LA CHARITE SUR LOIRE - NEVERS",
+      "stops": 10,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "554",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:555",
+      "code": "555",
+      "name": "GARCHY- COSNE COURS SUR LOIRE",
+      "stops": 23,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "555",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.917
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:557",
+      "code": "557",
+      "name": "LA MACHINE - NEVERS",
+      "stops": 16,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "557",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:558",
+      "code": "558",
+      "name": "ST HILAIRE FONTAINE - DECIZE - VERNEUIL",
+      "stops": 13,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "558",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.857
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:559",
+      "code": "559",
+      "name": "DONZY - COSNE COURS SUR LOIRE",
+      "stops": 12,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "559",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.846
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:560",
+      "code": "560",
+      "name": "DRUY PARIGNY - DECIZE",
+      "stops": 9,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "560",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:562",
+      "code": "562",
+      "name": "TAD CHATEAU CHINON",
+      "stops": 7,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "562",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:563",
+      "code": "563",
+      "name": "TAD MOULINS ENGILBERT",
+      "stops": 5,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "563",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:564",
+      "code": "564",
+      "name": "TAD LUZY",
+      "stops": 4,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "564",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:565",
+      "code": "565",
+      "name": "TAD DORNES",
+      "stops": 9,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "565",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:566",
+      "code": "566",
+      "name": "TAD CHATILLON EN BAZOIS",
+      "stops": 4,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "566",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:567",
+      "code": "567",
+      "name": "TAD ENTRAINS-CLAMECY",
+      "stops": 7,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "567",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:568",
+      "code": "568",
+      "name": "TAD SAINT SAULGE",
+      "stops": 6,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "568",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:569",
+      "code": "569",
+      "name": "TAD PAYS CORBIGEOIS",
+      "stops": 9,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "569",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:570",
+      "code": "570",
+      "name": "TAD LORMES",
+      "stops": 6,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "570",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:572",
+      "code": "572",
+      "name": "TAD VARZY",
+      "stops": 5,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "572",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT58:574",
+      "code": "574",
+      "name": "TAD SAULIEU",
+      "stops": 5,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-nievre.zip",
+          "route_id": "574",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT70:601",
+      "code": "601",
+      "name": "GY - VESOUL",
+      "stops": 9,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-haute-saone.zip",
+          "route_id": "601",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.545
+        }
+      ]
+    },
+    {
+      "route_id": "UT70:602",
+      "code": "602",
+      "name": "GRAY - COMBEAUFONTAINE - VESOUL",
+      "stops": 31,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-haute-saone.zip",
+          "route_id": "602",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.906
+        }
+      ]
+    },
+    {
+      "route_id": "UT70:605",
+      "code": "605",
+      "name": "SAINT LOUP - LUXEUIL - VESOUL",
+      "stops": 21,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-haute-saone.zip",
+          "route_id": "605",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.519
+        }
+      ]
+    },
+    {
+      "route_id": "UT70:606",
+      "code": "606",
+      "name": "CULMONT - JUSSEY - VESOUL",
+      "stops": 29,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-haute-saone.zip",
+          "route_id": "606",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.806
+        }
+      ]
+    },
+    {
+      "route_id": "UT70:607",
+      "code": "607",
+      "name": "CULMONT - CHAMPLITTE - GRAY",
+      "stops": 20,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-haute-saone.zip",
+          "route_id": "607",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT70:608",
+      "code": "608",
+      "name": "GRAY - VESOUL",
+      "stops": 23,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-haute-saone.zip",
+          "route_id": "608",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.917
+        }
+      ]
+    },
+    {
+      "route_id": "UT70:611",
+      "code": "611",
+      "name": "LUXEUIL LES BAINS - LE VAL D'AJOL",
+      "stops": 7,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-haute-saone.zip",
+          "route_id": "611",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.75
+        }
+      ]
+    },
+    {
+      "route_id": "UT70:612",
+      "code": "612",
+      "name": "GY - BESANCON",
+      "stops": 16,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-haute-saone.zip",
+          "route_id": "612",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.778
+        }
+      ]
+    },
+    {
+      "route_id": "UT70:651",
+      "code": "651",
+      "name": "BUCEY LES GY - GRAY",
+      "stops": 9,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-haute-saone.zip",
+          "route_id": "651",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT70:652",
+      "code": "652",
+      "name": "LURE - CHAMPAGNEY",
+      "stops": 12,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-haute-saone.zip",
+          "route_id": "652",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT70:653",
+      "code": "653",
+      "name": "AUBERTANS - VESOUL",
+      "stops": 17,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-haute-saone.zip",
+          "route_id": "653",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT70:656",
+      "code": "656",
+      "name": "HERICOURT - LURE",
+      "stops": 3,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-haute-saone.zip",
+          "route_id": "656",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT70:657",
+      "code": "657",
+      "name": "VAUVILLERS - LUXEUIL",
+      "stops": 11,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-haute-saone.zip",
+          "route_id": "657",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.571
+        }
+      ]
+    },
+    {
+      "route_id": "UT70:660",
+      "code": "660",
+      "name": "LURE - LUXEUIL",
+      "stops": 11,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-haute-saone.zip",
+          "route_id": "660",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.909
+        }
+      ]
+    },
+    {
+      "route_id": "UT70:661",
+      "code": "661",
+      "name": "VAUVILLERS - VESOUL TAD",
+      "stops": 11,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-haute-saone.zip",
+          "route_id": "661",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.786
+        }
+      ]
+    },
+    {
+      "route_id": "UT70:662",
+      "code": "662",
+      "name": "PLANCHER LES MINES - BELFORT TAD",
+      "stops": 23,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-haute-saone.zip",
+          "route_id": "662",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:701",
+      "code": "701",
+      "name": "CHALON SUR SAONE - CLUNY - MACON",
+      "stops": 28,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "701",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:702",
+      "code": "702",
+      "name": "CHALON - GARE TGV CREUSOT - LE CREUSOT",
+      "stops": 7,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "702",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:703",
+      "code": "703",
+      "name": "LOUHANS - CHALON SUR SAONE",
+      "stops": 13,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "703",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:704",
+      "code": "704",
+      "name": "AUTUN - CHALON SUR SAONE",
+      "stops": 22,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "704",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.913
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:705",
+      "code": "705",
+      "name": "AUTUN - CHAGNY",
+      "stops": 12,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "705",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:706",
+      "code": "706",
+      "name": "AUTUN - GARE TGV CREUSOT MONTCEAU",
+      "stops": 7,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "706",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:709",
+      "code": "709",
+      "name": "DIGOIN - CLUNY",
+      "stops": 10,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "709",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:710",
+      "code": "710",
+      "name": "GARE TGV CREUSOT MONTCEAU - DIGOIN",
+      "stops": 16,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "710",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:711",
+      "code": "711",
+      "name": "MONTCEAU LES MINES - CHALON SUR SAONE",
+      "stops": 10,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "711",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        },
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "71112",
+          "same_id": false,
+          "same_code": false,
+          "stop_jaccard": 0.5
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:71112",
+      "code": "71112",
+      "name": "DOUBLAGE SCOLAIRE LR711 ET LR712",
+      "stops": 8,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "71112",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        },
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "711",
+          "same_id": false,
+          "same_code": false,
+          "stop_jaccard": 0.5
+        },
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "712",
+          "same_id": false,
+          "same_code": false,
+          "stop_jaccard": 0.385
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:712",
+      "code": "712",
+      "name": "LE CREUSOT - CHALON SUR SAONE",
+      "stops": 10,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "712",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        },
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "71112",
+          "same_id": false,
+          "same_code": false,
+          "stop_jaccard": 0.385
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:713",
+      "code": "713",
+      "name": "LOUHANS - TOURNUS",
+      "stops": 11,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "713",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:714",
+      "code": "714",
+      "name": "MACON - TOURNUS - CHALON SUR SAONE",
+      "stops": 18,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "714",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:715",
+      "code": "715",
+      "name": "SAINT GERMAIN DU BOIS - CHALON SUR SAONE",
+      "stops": 14,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "715",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:717",
+      "code": "717",
+      "name": "LONS LE SAUNIER - LOUHANS",
+      "stops": 7,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "717",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:718",
+      "code": "718",
+      "name": "CHATEAU CHINON - AUTUN",
+      "stops": 17,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "718",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:719",
+      "code": "719",
+      "name": "ETANG SUR ARROUX - LE CREUSOT",
+      "stops": 3,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "719",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:751",
+      "code": "751",
+      "name": "MONTCEAU LES MINES - CLUNY",
+      "stops": 9,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "751",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:752",
+      "code": "752",
+      "name": "SAINT GERMAIN DU BOIS - LOUHANS",
+      "stops": 10,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "752",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT71:753",
+      "code": "753",
+      "name": "PIERRE DE BRESSE - CHALON SUR SAONE",
+      "stops": 16,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-saone-et-loire.zip",
+          "route_id": "753",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:801",
+      "code": "801",
+      "name": "VILLENEUVE L'ARCHEVEQUE - SENS",
+      "stops": 6,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "801",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.857
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:802",
+      "code": "802",
+      "name": "SENS - AUXERRE",
+      "stops": 33,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "802",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:803",
+      "code": "803",
+      "name": "SAINT FLORENTIN - AUXERRE",
+      "stops": 13,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "803",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.923
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:804",
+      "code": "804",
+      "name": "TONNERRE - AUXERRE",
+      "stops": 10,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "804",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.818
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:805",
+      "code": "805",
+      "name": "CLAMECY - AUXERRE",
+      "stops": 10,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "805",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:806",
+      "code": "806",
+      "name": "BLENEAU - AUXERRE",
+      "stops": 12,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "806",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:807",
+      "code": "807",
+      "name": "TONNERRE - AVALLON",
+      "stops": 10,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "807",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:813",
+      "code": "813",
+      "name": "CLAMECY - AVALLON - MONTBARD",
+      "stops": 6,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "813",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:851",
+      "code": "851",
+      "name": "SAVIGNY SUR CLAIRIS - SENS",
+      "stops": 13,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "851",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        },
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "852",
+          "same_id": false,
+          "same_code": false,
+          "stop_jaccard": 0.429
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:852",
+      "code": "852",
+      "name": "CHEROY - SENS",
+      "stops": 7,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "852",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 0.75
+        },
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "851",
+          "same_id": false,
+          "same_code": false,
+          "stop_jaccard": 0.429
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:853",
+      "code": "853",
+      "name": "THORIGNY SUR OREUSE - SENS",
+      "stops": 8,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "853",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:854",
+      "code": "854",
+      "name": "VINNEUF - SENS",
+      "stops": 14,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "854",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:855",
+      "code": "855",
+      "name": "ARCES-SENS",
+      "stops": 8,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "855",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:856",
+      "code": "856",
+      "name": "ARCES - MIGENNES",
+      "stops": 6,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "856",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:857",
+      "code": "857",
+      "name": "VILLENEUVE LA GUYARD - SENS",
+      "stops": 6,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "857",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:858",
+      "code": "858",
+      "name": "ORMOY - AUXERRE",
+      "stops": 7,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "858",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:859",
+      "code": "859",
+      "name": "FLOGNY LA CHAPELLE - AUXERRE",
+      "stops": 7,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "859",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:860",
+      "code": "860",
+      "name": "MAILLY LE CHATEAU - AUXERRE",
+      "stops": 9,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "860",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:861",
+      "code": "861",
+      "name": "SAINT AMAND EN PUISAYE - AUXERRE",
+      "stops": 13,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "861",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:862",
+      "code": "862",
+      "name": "ARCY SUR CURE - AVALLON",
+      "stops": 12,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "862",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:863",
+      "code": "863",
+      "name": "CHARNY -  AUXERRE",
+      "stops": 8,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "863",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    },
+    {
+      "route_id": "UT89:864",
+      "code": "864",
+      "name": "TOUCY - JOIGNY",
+      "stops": 8,
+      "matches": [
+        {
+          "archive": "mobigo-bfc-yonne.zip",
+          "route_id": "864",
+          "same_id": false,
+          "same_code": true,
+          "stop_jaccard": 1
+        }
+      ]
+    }
+  ],
+  "warning": "Stop-name similarity is a screening tool, not timetable equivalence."
+}

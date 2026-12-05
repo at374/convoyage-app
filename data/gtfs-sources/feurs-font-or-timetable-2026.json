@@ -1,0 +1,100 @@
+{
+  "network": "Navette Font de l'Or",
+  "source": "https://www.forez-est.fr/wp-content/uploads/2026/04/Horaires-de-la-navette-Font-de-lor.pdf",
+  "transcriptionSource": "docs/FEURS-FONT-OR-HORAIRES-20261205.md",
+  "status": "draft-pending-calendar-and-final-duplicate-review",
+  "fare": 0,
+  "publicHolidayService": null,
+  "stops": [
+    {
+      "id": "gare",
+      "name": "Gare SNCF",
+      "lat": 45.744273,
+      "lon": 4.230458
+    },
+    {
+      "id": "forum",
+      "name": "Forum",
+      "lat": 45.743491,
+      "lon": 4.222328
+    },
+    {
+      "id": "cleppe",
+      "name": "Aire de covoiturage péage Cleppé",
+      "lat": 45.73861,
+      "lon": 4.18782
+    },
+    {
+      "id": "font-or",
+      "name": "ZA Font de l'Or",
+      "lat": 45.728961,
+      "lon": 4.184124
+    }
+  ],
+  "trips": [
+    {
+      "id": "out",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "stopIds": [
+        "gare",
+        "forum",
+        "cleppe",
+        "font-or"
+      ],
+      "times": [
+        "07:05",
+        "07:07",
+        "07:13",
+        "07:15"
+      ]
+    },
+    {
+      "id": "return-mon-thu",
+      "days": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "stopIds": [
+        "font-or",
+        "cleppe",
+        "forum",
+        "gare"
+      ],
+      "times": [
+        "17:45",
+        "17:47",
+        "17:53",
+        "17:55"
+      ]
+    },
+    {
+      "id": "return-fri",
+      "days": [
+        5
+      ],
+      "stopIds": [
+        "font-or",
+        "cleppe",
+        "forum",
+        "gare"
+      ],
+      "times": [
+        "16:15",
+        "16:17",
+        "16:23",
+        "16:25"
+      ]
+    }
+  ],
+  "fareSource": "https://edelib.auvergnerhonealpes.fr/webdelibplus/jsp/showFile.jsp?datePub=03%2F01%2F2025&dateRetLega=03%2F01%2F2025&pdf=0cBwlciopEGtjBusVJX4%2F4jb6AOKFJ94tta2qSUXnb5%2FpmMXYOIgYTkOvlqgVv48061itaC5HWJBGjDX9eblI1PtDGXQFE1SMzS7kmhFS%2BOyVUMrrEIlfRsbx%2BE6vcWBM8aiahMosdlUtLE8dvgTmg%3D%3D#page=39",
+  "access": "public",
+  "sharedStopNote": "Regional delegation annex identifies Gare SNCF as shared with Cars Région Loire L34; confirm exact platform."
+}

@@ -1,0 +1,592 @@
+{
+  "source": "Official tourism navigation links",
+  "pages_checked": 68,
+  "discovered_offer_paths": [
+    "/offres/alpages-de-bisanne-bisanne-1500-fr-4206267/",
+    "/offres/alpages-de-bisanne-bisanne-1500-fr-4206269/",
+    "/offres/annuit-hauteluce-fr-4068977/",
+    "/offres/annuit-hauteluce-fr-4068979/",
+    "/offres/belambra-les-saisies-fr-4069694/",
+    "/offres/belambra-les-saisies-fr-4069696/",
+    "/offres/belleville-hauteluce-fr-4068316/",
+    "/offres/belleville-hauteluce-fr-4068318/",
+    "/offres/ccas-les-saisies-fr-4069616/",
+    "/offres/ccas-les-saisies-fr-4069618/",
+    "/offres/chenavelle-les-saisies-fr-4069157/",
+    "/offres/chenavelle-les-saisies-fr-4069159/",
+    "/offres/colonie-de-marmottes-les-saisies-fr-4069827/",
+    "/offres/credit-lyonnais-hauteluce-fr-4070199/",
+    "/offres/credit-lyonnais-hauteluce-fr-4070201/",
+    "/offres/entre-deux-nants-hauteluce-fr-4069592/",
+    "/offres/entre-deux-nants-hauteluce-fr-4069594/",
+    "/offres/espace-erwin-eckl-les-saisies-fr-4068839/",
+    "/offres/espace-erwin-eckl-les-saisies-fr-4068841/",
+    "/offres/grand-mont-les-saisies-fr-4068598/",
+    "/offres/grand-mont-les-saisies-fr-4068600/",
+    "/offres/grand-tetras-les-saisies-fr-4068668/",
+    "/offres/grand-tetras-les-saisies-fr-4068670/",
+    "/offres/hauteluce-les-contamines-hauteluce-fr-4068115/",
+    "/offres/hauteluce-les-contamines-hauteluce-fr-4068117/",
+    "/offres/hauteluce-village-hauteluce-fr-4070166/",
+    "/offres/hauteluce-village-hauteluce-fr-4070168/",
+    "/offres/initiation-biathlon-les-saisies-fr-4068821/",
+    "/offres/itineraire-raquettes-col-de-la-lezette-les-saisies-fr-4069770/",
+    "/offres/la-combe-hauteluce-fr-4068586/",
+    "/offres/la-combe-hauteluce-fr-4068588/",
+    "/offres/la-croix-hauteluce-fr-4068100/",
+    "/offres/la-croix-hauteluce-fr-4068102/",
+    "/offres/la-foret-les-saisies-fr-4069061/",
+    "/offres/la-foret-les-saisies-fr-4069063/",
+    "/offres/la-legette-les-saisies-fr-4068466/",
+    "/offres/la-legette-les-saisies-fr-4068468/",
+    "/offres/la-pechette-les-saisies-fr-4070175/",
+    "/offres/la-pechette-les-saisies-fr-4070177/",
+    "/offres/la-rache-bisanne-1500-fr-4206293/",
+    "/offres/la-rache-bisanne-1500-fr-4206295/",
+    "/offres/le-calgary-les-saisies-fr-4069001/",
+    "/offres/le-calgary-les-saisies-fr-4069003/",
+    "/offres/le-chozal-hauteluce-fr-4068935/",
+    "/offres/le-chozal-hauteluce-fr-4068937/",
+    "/offres/le-grand-panorama-bisanne-1500-fr-4206238/",
+    "/offres/le-grand-panorama-bisanne-1500-fr-4206240/",
+    "/offres/le-hameau-du-beaufortain-les-saisies-fr-4068656/",
+    "/offres/le-hameau-du-beaufortain-les-saisies-fr-4068658/",
+    "/offres/le-planay-bisanne-1500-fr-4206255/",
+    "/offres/le-planay-bisanne-1500-fr-4206257/",
+    "/offres/le-praz-hauteluce-fr-4068902/",
+    "/offres/le-praz-hauteluce-fr-4068904/",
+    "/offres/le-signal-les-saisies-fr-4069998/",
+    "/offres/le-signal-les-saisies-fr-4070000/",
+    "/offres/le-tovet-hauteluce-fr-4068731/",
+    "/offres/le-tovet-hauteluce-fr-4068733/",
+    "/offres/le-very-les-saisies-fr-4069433/",
+    "/offres/le-very-les-saisies-fr-4069435/",
+    "/offres/les-armaillis-les-saisies-fr-4069184/",
+    "/offres/les-armaillis-les-saisies-fr-4069186/",
+    "/offres/les-carrets-les-saisies-fr-4069712/",
+    "/offres/les-carrets-les-saisies-fr-4069714/",
+    "/offres/les-chalets-demeraude-les-saisies-fr-4070283/",
+    "/offres/les-chalets-demeraude-les-saisies-fr-4070285/",
+    "/offres/les-chalets-du-lac-les-saisies-fr-4069322/",
+    "/offres/les-chalets-du-lac-les-saisies-fr-4069324/",
+    "/offres/les-culas-hauteluce-fr-4069313/",
+    "/offres/les-culas-hauteluce-fr-4069315/",
+    "/offres/les-drabons-bisanne-1500-fr-4206283/",
+    "/offres/les-drabons-bisanne-1500-fr-4206285/",
+    "/offres/les-hauts-lieux-les-saisies-fr-4068505/",
+    "/offres/les-hauts-lieux-les-saisies-fr-4068507/",
+    "/offres/les-pemonts-hauteluce-fr-4070247/",
+    "/offres/les-pemonts-hauteluce-fr-4070249/",
+    "/offres/les-portes-des-saisies-les-saisies-fr-4070250/",
+    "/offres/les-portes-des-saisies-les-saisies-fr-4070252/",
+    "/offres/les-pres-hauteluce-fr-4068637/",
+    "/offres/les-pres-hauteluce-fr-4068639/",
+    "/offres/les-rosieres-bisanne-1500-fr-4206244/",
+    "/offres/les-rosieres-bisanne-1500-fr-4206246/",
+    "/offres/massages-de-lhotel-du-calgary-les-saisies-fr-5245726/",
+    "/offres/massages-de-lhotel-du-calgary-les-saisies-fr-5245728/",
+    "/offres/mountain-twister-les-saisies-fr-4069507/",
+    "/offres/nantailly-hauteluce-fr-4068986/",
+    "/offres/nantailly-hauteluce-fr-4068988/",
+    "/offres/office-de-tourisme-les-saisies-fr-4070043/",
+    "/offres/office-de-tourisme-les-saisies-fr-4070045/",
+    "/offres/plan-du-pre-les-saisies-fr-4068866/",
+    "/offres/plan-du-pre-les-saisies-fr-4068868/",
+    "/offres/snoot-parc-les-saisies-fr-6055633/"
+  ],
+  "errors": [],
+  "candidates": {
+    "Akasha": [],
+    "Alpages de Bisanne": [
+      {
+        "lat": 45.737892,
+        "lon": 6.506756,
+        "source": "https://www.lessaisies.com/offres/alpages-de-bisanne-bisanne-1500-fr-4206267/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.737892,
+        "lon": 6.506756,
+        "source": "https://www.lessaisies.com/offres/alpages-de-bisanne-bisanne-1500-fr-4206269/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Annuit": [
+      {
+        "lat": 45.758736,
+        "lon": 6.603948,
+        "source": "https://www.lessaisies.com/offres/annuit-hauteluce-fr-4068977/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.758736,
+        "lon": 6.603948,
+        "source": "https://www.lessaisies.com/offres/annuit-hauteluce-fr-4068979/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Arc en Ciel": [],
+    "Belambra": [
+      {
+        "lat": 45.746234,
+        "lon": 6.536539,
+        "source": "https://www.lessaisies.com/offres/belambra-les-saisies-fr-4069694/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.746234,
+        "lon": 6.536539,
+        "source": "https://www.lessaisies.com/offres/belambra-les-saisies-fr-4069696/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Belleville": [
+      {
+        "lat": 45.768915,
+        "lon": 6.62208,
+        "source": "https://www.lessaisies.com/offres/belleville-hauteluce-fr-4068316/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.768915,
+        "lon": 6.62208,
+        "source": "https://www.lessaisies.com/offres/belleville-hauteluce-fr-4068318/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Bisanne 1500 - Le Planay": [
+      {
+        "lat": 45.737001,
+        "lon": 6.500211,
+        "source": "https://www.lessaisies.com/offres/le-planay-bisanne-1500-fr-4206255/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.737001,
+        "lon": 6.500211,
+        "source": "https://www.lessaisies.com/offres/le-planay-bisanne-1500-fr-4206257/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Bisanne 1500 Station": [],
+    "Bouchère": [],
+    "CCAS": [
+      {
+        "lat": 45.746233,
+        "lon": 6.5342,
+        "source": "https://www.lessaisies.com/offres/ccas-les-saisies-fr-4069616/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.746233,
+        "lon": 6.5342,
+        "source": "https://www.lessaisies.com/offres/ccas-les-saisies-fr-4069618/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Calgary": [
+      {
+        "lat": 45.758698,
+        "lon": 6.536829,
+        "source": "https://www.lessaisies.com/offres/le-calgary-les-saisies-fr-4069001/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.758698,
+        "lon": 6.536829,
+        "source": "https://www.lessaisies.com/offres/le-calgary-les-saisies-fr-4069003/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Centrale EDF": [],
+    "Chalet du Lac": [
+      {
+        "lat": 45.753901,
+        "lon": 6.544628,
+        "source": "https://www.lessaisies.com/offres/les-chalets-du-lac-les-saisies-fr-4069322/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.753901,
+        "lon": 6.544628,
+        "source": "https://www.lessaisies.com/offres/les-chalets-du-lac-les-saisies-fr-4069324/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Chalets des Cimes": [],
+    "Chalets d’émeraude": [
+      {
+        "lat": 45.754474,
+        "lon": 6.542933,
+        "source": "https://www.lessaisies.com/offres/les-chalets-demeraude-les-saisies-fr-4070283/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.754474,
+        "lon": 6.542933,
+        "source": "https://www.lessaisies.com/offres/les-chalets-demeraude-les-saisies-fr-4070285/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Chardons": [],
+    "Chenavelle": [
+      {
+        "lat": 45.755383,
+        "lon": 6.5448,
+        "source": "https://www.lessaisies.com/offres/chenavelle-les-saisies-fr-4069157/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.755383,
+        "lon": 6.5448,
+        "source": "https://www.lessaisies.com/offres/chenavelle-les-saisies-fr-4069159/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Entre-Deux-Nants": [
+      {
+        "lat": 45.754738,
+        "lon": 6.592849,
+        "source": "https://www.lessaisies.com/offres/entre-deux-nants-hauteluce-fr-4069592/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.754738,
+        "lon": 6.592849,
+        "source": "https://www.lessaisies.com/offres/entre-deux-nants-hauteluce-fr-4069594/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Espace Erwin-Eckl": [
+      {
+        "lat": 45.759066,
+        "lon": 6.534908,
+        "source": "https://www.lessaisies.com/offres/espace-erwin-eckl-les-saisies-fr-4068839/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.759066,
+        "lon": 6.534908,
+        "source": "https://www.lessaisies.com/offres/espace-erwin-eckl-les-saisies-fr-4068841/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Grand Panorama": [
+      {
+        "lat": 45.74073,
+        "lon": 6.512571,
+        "source": "https://www.lessaisies.com/offres/le-grand-panorama-bisanne-1500-fr-4206238/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.74073,
+        "lon": 6.512571,
+        "source": "https://www.lessaisies.com/offres/le-grand-panorama-bisanne-1500-fr-4206240/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Grand Tétras": [
+      {
+        "lat": 45.746967,
+        "lon": 6.53552,
+        "source": "https://www.lessaisies.com/offres/grand-tetras-les-saisies-fr-4068668/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.746967,
+        "lon": 6.53552,
+        "source": "https://www.lessaisies.com/offres/grand-tetras-les-saisies-fr-4068670/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Grand-Mont": [
+      {
+        "lat": 45.758354,
+        "lon": 6.538181,
+        "source": "https://www.lessaisies.com/offres/grand-mont-les-saisies-fr-4068598/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.758354,
+        "lon": 6.538181,
+        "source": "https://www.lessaisies.com/offres/grand-mont-les-saisies-fr-4068600/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Hauteluce - La Combe": [
+      {
+        "lat": 45.752178,
+        "lon": 6.588321,
+        "source": "https://www.lessaisies.com/offres/la-combe-hauteluce-fr-4068586/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.752178,
+        "lon": 6.588321,
+        "source": "https://www.lessaisies.com/offres/la-combe-hauteluce-fr-4068588/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Hauteluce - Le Chozal": [
+      {
+        "lat": 45.74979,
+        "lon": 6.580757,
+        "source": "https://www.lessaisies.com/offres/le-chozal-hauteluce-fr-4068935/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.74979,
+        "lon": 6.580757,
+        "source": "https://www.lessaisies.com/offres/le-chozal-hauteluce-fr-4068937/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Hauteluce Domaine skiable Val Joly": [],
+    "Hauteluce Village": [
+      {
+        "lat": 45.749124,
+        "lon": 6.583053,
+        "source": "https://www.lessaisies.com/offres/hauteluce-village-hauteluce-fr-4070166/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.749124,
+        "lon": 6.583053,
+        "source": "https://www.lessaisies.com/offres/hauteluce-village-hauteluce-fr-4070168/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "L'Infernet": [],
+    "La Chaudanne": [],
+    "La Croix": [
+      {
+        "lat": 45.760982,
+        "lon": 6.609259,
+        "source": "https://www.lessaisies.com/offres/la-croix-hauteluce-fr-4068100/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.760982,
+        "lon": 6.609259,
+        "source": "https://www.lessaisies.com/offres/la-croix-hauteluce-fr-4068102/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "La Perle des Alpes": [],
+    "La Râche": [
+      {
+        "lat": 45.736744,
+        "lon": 6.501485,
+        "source": "https://www.lessaisies.com/offres/la-rache-bisanne-1500-fr-4206293/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.736744,
+        "lon": 6.501485,
+        "source": "https://www.lessaisies.com/offres/la-rache-bisanne-1500-fr-4206295/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Le Col": [],
+    "Le Hameau du Beaufortain": [
+      {
+        "lat": 45.746525,
+        "lon": 6.530359,
+        "source": "https://www.lessaisies.com/offres/le-hameau-du-beaufortain-les-saisies-fr-4068656/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.746525,
+        "lon": 6.530359,
+        "source": "https://www.lessaisies.com/offres/le-hameau-du-beaufortain-les-saisies-fr-4068658/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Le Praz": [
+      {
+        "lat": 45.748285,
+        "lon": 6.578708,
+        "source": "https://www.lessaisies.com/offres/le-praz-hauteluce-fr-4068902/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.748285,
+        "lon": 6.578708,
+        "source": "https://www.lessaisies.com/offres/le-praz-hauteluce-fr-4068904/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Le Tovet": [
+      {
+        "lat": 45.755517,
+        "lon": 6.596754,
+        "source": "https://www.lessaisies.com/offres/le-tovet-hauteluce-fr-4068731/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.755517,
+        "lon": 6.596754,
+        "source": "https://www.lessaisies.com/offres/le-tovet-hauteluce-fr-4068733/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Le Very": [
+      {
+        "lat": 45.756308,
+        "lon": 6.541377,
+        "source": "https://www.lessaisies.com/offres/le-very-les-saisies-fr-4069433/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.756308,
+        "lon": 6.541377,
+        "source": "https://www.lessaisies.com/offres/le-very-les-saisies-fr-4069435/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Les Carrets": [
+      {
+        "lat": 45.753309,
+        "lon": 6.54487,
+        "source": "https://www.lessaisies.com/offres/les-carrets-les-saisies-fr-4069712/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.753309,
+        "lon": 6.54487,
+        "source": "https://www.lessaisies.com/offres/les-carrets-les-saisies-fr-4069714/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Les Culas": [
+      {
+        "lat": 45.741644,
+        "lon": 6.556918,
+        "source": "https://www.lessaisies.com/offres/les-culas-hauteluce-fr-4069313/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.741644,
+        "lon": 6.556918,
+        "source": "https://www.lessaisies.com/offres/les-culas-hauteluce-fr-4069315/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Les Drabons": [
+      {
+        "lat": 45.739704,
+        "lon": 6.508097,
+        "source": "https://www.lessaisies.com/offres/les-drabons-bisanne-1500-fr-4206283/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.739704,
+        "lon": 6.508097,
+        "source": "https://www.lessaisies.com/offres/les-drabons-bisanne-1500-fr-4206285/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Les Hauts-Lieux": [
+      {
+        "lat": 45.758028,
+        "lon": 6.543282,
+        "source": "https://www.lessaisies.com/offres/les-hauts-lieux-les-saisies-fr-4068505/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.758028,
+        "lon": 6.543282,
+        "source": "https://www.lessaisies.com/offres/les-hauts-lieux-les-saisies-fr-4068507/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Les Prés": [
+      {
+        "lat": 45.762883,
+        "lon": 6.615428,
+        "source": "https://www.lessaisies.com/offres/les-pres-hauteluce-fr-4068637/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.762883,
+        "lon": 6.615428,
+        "source": "https://www.lessaisies.com/offres/les-pres-hauteluce-fr-4068639/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Les Pémonts": [
+      {
+        "lat": 45.744422,
+        "lon": 6.567668,
+        "source": "https://www.lessaisies.com/offres/les-pemonts-hauteluce-fr-4070247/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.744422,
+        "lon": 6.567668,
+        "source": "https://www.lessaisies.com/offres/les-pemonts-hauteluce-fr-4070249/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Les Saisies - Le Signal": [
+      {
+        "lat": 45.760645,
+        "lon": 6.533492,
+        "source": "https://www.lessaisies.com/offres/le-signal-les-saisies-fr-4069998/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.760645,
+        "lon": 6.533492,
+        "source": "https://www.lessaisies.com/offres/le-signal-les-saisies-fr-4070000/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Nantailly": [
+      {
+        "lat": 45.743134,
+        "lon": 6.555555,
+        "source": "https://www.lessaisies.com/offres/nantailly-hauteluce-fr-4068986/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.743134,
+        "lon": 6.555555,
+        "source": "https://www.lessaisies.com/offres/nantailly-hauteluce-fr-4068988/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Office du Tourisme": [],
+    "Pierre à l’Ane": [],
+    "Plan du Pré": [
+      {
+        "lat": 45.74636,
+        "lon": 6.52787,
+        "source": "https://www.lessaisies.com/offres/plan-du-pre-les-saisies-fr-4068868/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.74636,
+        "lon": 6.52787,
+        "source": "https://www.lessaisies.com/offres/plan-du-pre-les-saisies-fr-4068866/",
+        "requiresPlatformReview": true
+      }
+    ],
+    "Portes des Saisies": [
+      {
+        "lat": 45.749621,
+        "lon": 6.547455,
+        "source": "https://www.lessaisies.com/offres/les-portes-des-saisies-les-saisies-fr-4070250/",
+        "requiresPlatformReview": true
+      },
+      {
+        "lat": 45.749621,
+        "lon": 6.547455,
+        "source": "https://www.lessaisies.com/offres/les-portes-des-saisies-les-saisies-fr-4070252/",
+        "requiresPlatformReview": true
+      }
+    ]
+  },
+  "matched_names": 34,
+  "total_names": 48
+}

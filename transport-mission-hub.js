@@ -302,6 +302,9 @@ function fromGTFS(rows,network='Réseau local'){
  const selected=[],bestDirect=new Map();
  for(const r of Array.isArray(rows)?rows:[]){
   if(!r)continue;
+  // Exclude maritime GTFS modes, including any maritime leg in a transfer itinerary.
+  const segments=Array.isArray(r.legs)&&r.legs.length?r.legs:[r];
+  if(segments.some(l=>{const type=Number(l?.routeType);return type===4||(type>=1000&&type<1100)||(type>=1200&&type<1300);}))continue;
   const isDirect=!Array.isArray(r.legs)||r.legs.length===0;
   const tripId=r.tripId||r.trip_id;
   const access=Number(r.accessDistanceMeters??r.originStop?.distanceMeters);
@@ -320,7 +323,14 @@ function fromGTFS(rows,network='Réseau local'){
    const start=i===0?r.originStop:(r.legs?.length===2?(r.interNetwork?r.transferDestinationStop:r.transferStop):null);
    const end=i===raw.length-1?r.destinationStop:(r.transferStop||null);
    const provider=l.network||r.network||network;
-   const mode=provider==='Funiculaire des Arcs'?'Funiculaire':provider==='Transaltitude Isère'?'Car':'Bus';
+   const type=Number(l.routeType??(r.legs?.length?undefined:r.routeType));
+   const mode=provider==='Funiculaire des Arcs'?'Funiculaire':provider==='Transaltitude Isère'?'Car':
+    type===2||(type>=100&&type<200)?'Train':
+    type===0||(type>=900&&type<1000)?'Tram':
+    type===1||(type>=400&&type<500)?'Métro':
+    type===7||(type>=1400&&type<1500)?'Funiculaire':
+    type===6||(type>=1300&&type<1400)?'Téléphérique':
+    type>=200&&type<300?'Car':'Bus';
    const out=leg({mode,line:l.line||r.line,headsign:l.headsign||(r.legs?.length?'':r.headsign),terminus:l.terminus||(r.legs?.length?'':r.terminus),provider,from:start?.name||l.from,to:end?.name||l.to,
     fromPoint:start,toPoint:end,departure:l.departure,arrival:l.arrival});
    // Ligne GTFS brute conservée pour les grilles tarifaires officielles (ex. Y51 : zones par arrêt).
@@ -1188,6 +1198,9 @@ function nationalResourceForTrip(resources,operator,from,to){
 // sur l'étendue réelle des arrêts (marge ~3 km). Les réseaux urbains « 5 métropoles / villes de France »
 // ajoutés le 20/11 ont un écart résiduel de 10-12 % (quelques km, suburbs) jugé mineur, non corrigé ici.
 const LOCAL_GTFS_NETWORKS=[
+ ['zou-transdev-rail','ZOU ! Transdev Rail Sud Intermétropole','zou-transdev-rail.zip',[43.08,5.35,43.76,7.31]],
+ ['eau-dolle-express','Eau d’Olle Express Allemond – Oz','eau-dolle-express.zip',[45.10,5.99,45.17,6.11]],
+ ['grenoble-bastille','Téléphérique de la Bastille Grenoble','grenoble-bastille.zip',[45.18,5.71,45.21,5.74]],
  ['pays_de_gex','Pays de Gex (bus urbains)','pays-de-gex.zip',[46.08,5.80,46.45,6.20]],
  ["biscabus_biscarrosse","Biscabus Biscarrosse (saisonnier)","biscabus-biscarrosse.zip",[44.3,-1.32,44.52,-1.05]],
  ["sud_gironde_mobilites","Sud Gironde Mobilités","sud-gironde-mobilites.zip",[44.25,-0.75,44.75,0.11]],
@@ -1736,6 +1749,10 @@ const LOCAL_GTFS_NETWORKS=[
  ["libea-albi-periurbain","LibéA Albi périurbain","libea-albi-periurbain.zip",[43.65,1.75,44.2,2.5]],
  ["libea-albi-navettes","LibéA Albi navettes","libea-albi-navettes.zip",[43.65,1.75,44.2,2.5]],
  ["libea-albi-urbain","LibéA Albi urbain","libea-albi-urbain.zip",[43.8,1.95,44.05,2.3]],
+ ["plm-paray","PLM Paray-le-Monial","plm-paray.zip",[46.38,4.03,46.50,4.18]],
+ ["monten-bus-monteux","Mont'en Bus Monteux","monten-bus-monteux.zip",[43.98,4.91,44.10,5.04]],
+ ["sorgen-bus-sorgues","Sorg'en Bus Sorgues","sorgen-bus-sorgues.zip",[43.97,4.79,44.08,4.98]],
+ ["uggo-gard-rhodanien","UGGO Gard rhodanien","uggo-gard-rhodanien.zip",[43.91,4.29,44.40,4.84]],
  ["bastibus-villefranche","Bastibus Villefranche-de-Rouergue","bastibus-villefranche.zip",[44.28,1.96,44.42,2.12]],
  ["tub-decazeville","TUB Decazeville","tub-decazeville.zip",[44.45,2.15,44.65,2.4]],
  ["agglobus-rodez","Agglobus Rodez","agglobus-rodez.zip",[44.25,2.45,44.45,2.75]],

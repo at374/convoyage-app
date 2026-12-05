@@ -8,7 +8,8 @@ const hub=require(path.join(root,'transport-mission-hub.js')),loader=require(pat
 const KNOWN_EMPTY=new Set(['proximiti']);
 const fetcher=async url=>{const b=fs.readFileSync(path.join(root,'data/gtfs',String(url).split('/').pop()));
  return new Response(b,{headers:{'content-type':'application/zip','content-length':String(b.length)}});};
-const P=hub.makeProviders({CPGTFSLoader:loader,CPGTFSIndex:index,fetch:fetcher},{fetcher});
+let frequencyNotices=[];
+const P=hub.makeProviders({CPGTFSLoader:loader,CPGTFSIndex:index,fetch:fetcher},{fetcher,onFrequencyWindows:notice=>frequencyNotices.push(...notice.windows)});
 (async()=>{let bad=0;const rows=[];
  for(const p of JSON.parse(fs.readFileSync(process.argv[2],'utf8'))){
   let state,detail='';
@@ -19,9 +20,14 @@ const P=hub.makeProviders({CPGTFSLoader:loader,CPGTFSIndex:index,fetch:fetcher},
    else if(!pr){state='ABSENT';}
    else{const task={from:p.from,to:p.to,earliestDeparture:p.date+'T05:00:00+01:00'};
     if(!pr.enabled(task))state='HORS ZONE';
-    else{const r=await pr.run(task);state=r.length?'OK':'ZÉRO';detail=r.length+' trajets le '+p.date;}}
+    else{frequencyNotices=[];const r=await pr.run(task);state=r.length?'OK':'ZÉRO';detail=r.length+' trajets le '+p.date;
+     if(p.frequency){const f=p.frequency;const sec=t=>String(t).split(':').reduce((n,v)=>n*60+Number(v),0);
+      const valid=frequencyNotices.some(x=>x.tripId===f.tripId&&x.from===f.originStopId&&x.to===f.destinationStopId&&x.date===p.date&&sec(x.windowStart)===f.start&&sec(x.windowEndExclusive)===f.end&&x.headwaySeconds===f.headway&&x.serviceConfirmed===false&&x.serviceScheduled===false);
+      if(valid){state='FRÉQUENCE VALIDÉE';detail='Fenêtre officielle, '+f.headway+' s entre passages, départ non garanti le '+p.date;}
+      else{state='FRÉQUENCE ABSENTE';detail='Fenêtre officielle non retrouvée ou incorrecte le '+p.date;}
+     }}}
   }catch(e){state='ERREUR';detail=String(e&&e.message).slice(0,160);}
-  if(state!=='OK'&&state!=='CALENDRIER EXPIRÉ'&&!KNOWN_EMPTY.has(p.id))bad++;
+  if(state!=='OK'&&state!=='FRÉQUENCE VALIDÉE'&&state!=='CALENDRIER EXPIRÉ'&&!KNOWN_EMPTY.has(p.id))bad++;
   rows.push(p.id+' | '+state+' | '+detail);
  }
  console.log(rows.join('\n'));console.log(rows.length+' moteurs régionaux, '+bad+' en défaut');
