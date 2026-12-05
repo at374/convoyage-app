@@ -1,0 +1,56 @@
+name: Audit winter Alti 24 source
+on:
+  pull_request:
+    paths:
+      - 'scripts/alti24-hiver-2026-2027.json'
+      - '.github/workflows/audit-alti24-source.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate the winter source data
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          from collections import Counter
+          from datetime import date
+          from pathlib import Path
+
+          table = json.loads(Path('scripts/alti24-hiver-2026-2027.json').read_text())
+          assert date.fromisoformat(table['validFrom']) == date(2026, 12, 19)
+          assert date.fromisoformat(table['validThrough']) == date(2027, 3, 21)
+          stops = table['stops']
+          assert set(stops) == {'to_la_giettaz', 'to_albertville'}
+          assert all(len(names) == len(set(names)) == 7 for names in stops.values())
+          labels = set().union(*stops.values())
+          candidates = table['stopLocationCandidates']
+          assert candidates['status'] == 'points_cartographiques_sans_quai_par_sens'
+          assert len(labels) == 8 and candidates['stops'].keys() == labels
+          for points in candidates['stops'].values():
+              assert points
+              for point in points:
+                  assert point['name'] and 45.6 <= point['lat'] <= 45.9 and 6.3 <= point['lon'] <= 6.6
+
+          rows = table['rows']
+          assert Counter(row['direction'] for row in rows) == {'to_la_giettaz': 7, 'to_albertville': 6}
+          assert len({(row['direction'], row['times'][0], row['service']) for row in rows}) == 13
+          for row in rows:
+              times = row['times']
+              assert len(times) == len(stops[row['direction']])
+              assert all(re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]', t) for t in times)
+              assert all(first < second for first, second in zip(times, times[1:]))
+              assert row['service'].strip()
+
+          special = [row for row in rows if row['service'] == '20 et 27 février 2027']
+          assert len(special) == 1 and special[0]['direction'] == 'to_albertville'
+          assert special[0]['times'][0] == '07:05'
+          assert table['reservation']['condition'] == 'Samedis au départ des stations'
+          assert table['reservation']['deadline'] == 'La veille avant 12 h, heure locale'
+          print('13 lignes horaires, 91 horaires et 8 libellés géolocalisés contrôlés.')
+          PY
