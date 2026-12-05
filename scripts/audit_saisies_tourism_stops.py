@@ -41,10 +41,11 @@ def matches(path,name):
         if slug.endswith(suffix):slug=slug[:-len(suffix)]
     n=norm(name)
     aliases={"hauteluce la combe":"la combe","hauteluce le chozal":"le chozal","bisanne 1500 le planay":"le planay","grand panorama":"le grand panorama","chalets d emeraude":"les chalets d emeraude","chalet du lac":"les chalets du lac","portes des saisies":"les portes des saisies","calgary":"le calgary","les saisies le signal":"le signal"}
-    return slug==aliases.get(n,n)
+    return slug==aliases.get(n,n) or slug==n or (slug.startswith("arret navette ") and slug[14:]==n)
 result={n:[] for n in names}
 errors=[]
 seen=set()
+discovered=set()
 todo=set(seeds)
 with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
     for _ in range(3):
@@ -54,5 +55,6 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
             for n in names:
                 if matches(path,n):
                     for lat,lon in coords:result[n].append({"lat":lat,"lon":lon,"source":base+path,"requiresPlatformReview":True})
+            discovered.update(links)
             todo.update(l for l in links if any(matches(l,n) for n in names))
-print(json.dumps({"source":"Official tourism navigation links","pages_checked":len(seen),"errors":errors,"candidates":result,"matched_names":sum(bool(v) for v in result.values()),"total_names":len(names)},ensure_ascii=False,indent=2))
+print(json.dumps({"source":"Official tourism navigation links","pages_checked":len(seen),"discovered_offer_paths":sorted(discovered),"errors":errors,"candidates":result,"matched_names":sum(bool(v) for v in result.values()),"total_names":len(names)},ensure_ascii=False,indent=2))
