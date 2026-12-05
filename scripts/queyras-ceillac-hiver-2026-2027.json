@@ -1,0 +1,117 @@
+{
+  "status": "preparatory_not_routable",
+  "source": "https://www.ccguillestroisqueyras.fr/wp-content/uploads/2026/12/Horaires-CEILLAC-Hiver-2026-2027.pdf",
+  "line": "C",
+  "fareEUR": 0,
+  "validFrom": "2026-12-19",
+  "validThrough": "2027-03-29",
+  "stops": [
+    "VVF",
+    "Le Cheynet",
+    "Le Queyras",
+    "L’Ochette",
+    "La Clapière",
+    "Les Tourres",
+    "La Vière",
+    "Centre d’accueil",
+    "Mélezet - Station"
+  ],
+  "frequencyPeriods": [
+    {
+      "from": "2026-12-19",
+      "through": "2027-01-03",
+      "firstDepartureVVF": "09:00",
+      "headwayMinutes": [
+        15,
+        20
+      ],
+      "end": "fermeture du domaine"
+    },
+    {
+      "from": "2027-02-06",
+      "through": "2027-03-07",
+      "firstDepartureVVF": "08:45",
+      "headwayMinutes": [
+        15,
+        20
+      ],
+      "end": "fermeture du domaine"
+    },
+    {
+      "from": "2027-01-04",
+      "through": "2027-02-05",
+      "firstDepartureVVF": "09:00",
+      "headwayMinutes": [
+        20,
+        30
+      ],
+      "end": "fermeture du domaine",
+      "break": "45 minutes environ entre 12:25 et 13:25",
+      "excludedStops": [
+        "La Clapière"
+      ]
+    },
+    {
+      "from": "2027-03-08",
+      "through": "2027-03-21",
+      "firstDepartureVVF": "09:00",
+      "headwayMinutes": [
+        20,
+        30
+      ],
+      "end": "fermeture du domaine",
+      "break": "45 minutes environ entre 12:25 et 13:25",
+      "excludedStops": [
+        "La Clapière"
+      ]
+    },
+    {
+      "from": "2027-03-27",
+      "through": "2027-03-29",
+      "firstDepartureVVF": "09:00",
+      "headwayMinutes": [
+        20,
+        30
+      ],
+      "end": "fermeture du domaine",
+      "break": "45 minutes environ entre 12:25 et 13:25",
+      "excludedStops": [
+        "La Clapière"
+      ]
+    }
+  ],
+  "terminalDepartures": {
+    "from": "2027-03-22",
+    "through": "2027-03-26",
+    "vvf": [
+      "09:00",
+      "09:40",
+      "10:15",
+      "11:30",
+      "12:05",
+      "13:30",
+      "14:05",
+      "15:45",
+      "16:20"
+    ],
+    "melezet": [
+      "09:20",
+      "09:55",
+      "10:35",
+      "11:50",
+      "12:25",
+      "13:50",
+      "14:30",
+      "16:05"
+    ],
+    "lastMelezet": "fermeture du domaine"
+  },
+  "conditions": {
+    "onRequestStop": "La Clapière",
+    "onlyDuringHolidays": true,
+    "departures": "10:30 et dans les 30 minutes avant les cours de ski",
+    "return": "sur demande",
+    "phone": "04 92 45 07 71"
+  },
+  "limitations": "Fréquences non garanties à la minute, horaires intermédiaires et fermeture non publiés. Ne pas générer de courses horaires fictives. GPS, durées et doublons à vérifier."
+}
