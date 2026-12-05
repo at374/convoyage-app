@@ -109,3 +109,9 @@ PR 583 fusionnée (19caeff7739e3bb7b4eedd0663837d8b3a217eeb), validation Agenda 
 - La [carte publique](https://at374.github.io/convoyage-app/carte-transports.html), horodatée du 5 décembre à 11 h 27, affiche le réseau branché au moteur avec une fin de validité au 11 avril 2027. La carte correspond au [commit f39daa0](https://github.com/at374/convoyage-app/commit/f39daa0585fcd5a094c4adb32b7a9470651b1ce4).
 - Le ZIP servi par le site est identique à celui du commit 5e83eb3. Les trois calendriers corrigés ont été relus : Praz 4 décembre–11 avril, Grangettes 5 décembre–11 avril et Jardin Alpin 12 décembre–4 avril.
 - Le [build incluant Montmartre](https://github.com/at374/convoyage-app/actions/runs/47508217873) télécharge et valide ses flux. Le dernier audit national publié reste à 1 414/1 424.
+
+## Les Saisies — données préparatoires de la ligne 22 intégrées
+
+- [PR 576](https://github.com/at374/convoyage-app/pull/576) fusionnée après réussite des contrôles Agenda et [audit des sources](https://github.com/at374/convoyage-app/actions/runs/47510273998). Le dépôt contient 27 départs cohérents, un départ signalé et exclu, et les dix points Altibus comme candidats.
+- La ligne 22 est absente du ZIP Arlysère 84135. L’audit mesure 25 m entre les candidats de la gare routière, environ 650 m à Hôtel de Ville et 5,6 km au Praz. Les quais par sens, le départ incohérent du samedi à 14 h 45 et la divergence de fin de saison 10/11 avril restent à lever avant activation.
+- La fusion intègre le fichier d’horaires et son workflow d’audit. Le moteur et la carte ne proposent pas de nouveau trajet au titre de cette fusion. Le build Montmartre était toujours en téléchargement lors du contrôle.
