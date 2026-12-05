@@ -1615,3 +1615,13 @@ test('Mont en Bus and Sorg en Bus share the official 60 minute ticket',()=>{
  assert.equal(H.priceOf({legs:[a,c]}).label,'1,20 €');
  assert.equal(H.priceOf({legs:[mk("Sorg'en Bus Sorgues",8,0,'Scolaire')]}).status,'unknown');
 });
+
+
+test('PLM and Grenoble Bastille use documented adult single fares',()=>{
+ const plm=bus(at(8,0),at(8,10),STOP1,STOP2,{provider:'PLM Paray-le-Monial'});
+ const cable={...bus(at(8,0),at(8,10),STOP1,STOP2,{provider:'Téléphérique de la Bastille Grenoble'}),mode:'Téléphérique'};
+ assert.equal(H.priceOf({legs:[plm]}).label,'1,00 €');
+ assert.equal(H.priceOf({legs:[cable]}).label,'6,60 €');
+ assert.equal(H.priceOf({legs:[{...cable,departure:at(8,0,'2027-01-02')}]}).status,'unknown');
+ assert.equal(H.priceOf({legs:[{...plm,fare:{amount:1.5,currency:'EUR',source:'official GTFS'}}]}).label,'1,50 €');
+});

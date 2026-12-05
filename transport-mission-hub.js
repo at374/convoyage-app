@@ -746,7 +746,14 @@ function priceOf(j,fareFor){
    const source='https://www.voyages-arnaud.com/reseaux/'+(provider.startsWith('mont')?'montenbus':'sorgenbus')+'/lignes-regulieres/gamme-tarifaire';
    return {amount:0.6,currency:'EUR',network:'monten-sorgen-bus',validityMinutes:60,source};
   }
-  return direct||(typeof fareFor==='function'?fareFor(l):null);});
+  if(direct)return direct;
+  if(provider==='plm paray le monial'&&l.mode==='Bus')
+   return {amount:1,currency:'EUR',network:'plm-paray',validityMinutes:null,source:'https://www.legrandcharolais.fr/transports-urbains.html'};
+  const departure=ms(l.departure);
+  if(provider==='telepherique de la bastille grenoble'&&l.mode==='Téléphérique'&&
+     Number.isFinite(departure)&&new Intl.DateTimeFormat('fr-FR',{year:'numeric',timeZone:'Europe/Paris'}).format(new Date(departure))==='2026')
+   return {amount:6.6,currency:'EUR',network:'grenoble-bastille',validityMinutes:null,source:'https://bastille-grenoble.fr/tarifs-individuels/ — tarifs 2026'};
+  return typeof fareFor==='function'?fareFor(l):null;});
  // Titre combiné officiel (ex. ligne 272 « Parcours + zone 10 », Léman Pass multizones) : quand le même trajet
  // emprunte aussi le réseau que ce titre couvre, on compte le titre combiné une fois et les portions couvertes
  // ne se repaient pas — on n'additionne jamais deux titres là où la grille officielle en prévoit un seul.
