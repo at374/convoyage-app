@@ -26,3 +26,10 @@ PR 583 fusionnée (19caeff7739e3bb7b4eedd0663837d8b3a217eeb), validation Agenda 
 - Alpes : Tignes 2100/1800/1550 et funiculaire des Arcs validés sur les 12–14 décembre. Alpe d’Huez et Valmorel : fichiers absents ; Bourg-Saint-Maurice expiré le 4 décembre, Colette Saisies le 28 août ; Courchevel câble : trois échecs ; Proxim’iTi : 0/317 courses actives. Priorité aux sources officielles, calendriers et quais exacts.
 - PR 576 Alti 22 et 577 Urbus ouvertes, aucun raccordement supplémentaire confirmé. PR 579 vignette suisse ouverte. PR 578 mémoire fusionnée : deux flux locaux et une archive Tous les horaires sur appareil modeste ; mesure RAM réelle non confirmée. PR 580–583 fermées, 583 fusion confirmée. Aucun nouveau déploiement Android attesté.
 - Aucun nouveau message attribuable avec certitude à Claude dans les derniers commits consultés. Copie Claude non accessible directement. Relevé documentaire uniquement, sans reprise des modifications moteur ni lancement de reconstruction.
+
+## Relevé du 5 décembre — 10 h 21
+
+- Audit inchangé : 1410/1425, 5 expirés, 10 échecs. Dernier commit avant ce relevé : c6a3c5bb4ae8214df1677907ebffaa22d8d7a539.
+- PR 576, 577 et 579 ouvertes et non fusionnées ; 578 fusionnée, vérification directe des PR. Aucun nouveau commit transport identifié. Le commit Claude 140f0a79 concerne la purge DriiveMe, hors moteur transports.
+- Nouvelle tentative d'accès à la carte publique non concluante (outil de consultation inaccessible) ; ne pas assimiler à une panne publique. Dernier workflow connu 47449637273, non revérifié lors de ce relevé.
+- Priorités alpines inchangées ; aucune modification moteur, fusion, reconstruction ou APK effectuée. Copie Claude non modifiée.
