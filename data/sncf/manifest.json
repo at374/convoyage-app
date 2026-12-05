@@ -2,79 +2,79 @@
   "schemaVersion": 1,
   "source": "SNCF Voyageurs / GTFS",
   "sourceUrl": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
-  "sourceSha256": "13f07dc7e054fc565a2f11416a85b88e82e0b33b848ebbdb5634ee13f756e7aa",
-  "sourceVersion": "2026-12-03",
+  "sourceSha256": "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350",
+  "sourceVersion": "2026-12-04",
   "feedValidity": [
-    "20261203",
+    "20261204",
     "20270531"
   ],
-  "generatedAt": "2026-12-04T04:17:46.617238+00:00",
+  "generatedAt": "2026-12-05T11:58:31.561416+00:00",
   "license": "ODbL — SNCF conditions apply",
   "licenseUrl": "https://data.sncf.com/explore/dataset/horaires-sncf/",
   "scope": "scheduled railway station-to-station only; no realtime, fares or walking",
   "dates": {
-    "2026-12-03": {
-      "file": "sncf-2026-12-03.json",
-      "sha256": "608ec93e2ae1a748f11a4e374c7d4a578227b34fb8f7310c1202fb3596c0b7fa",
-      "bytes": 3264623,
-      "trips": 9667,
-      "stations": 2793,
-      "excludedTrips": 0
-    },
     "2026-12-04": {
       "file": "sncf-2026-12-04.json",
-      "sha256": "ede31d81d909582e3d9697ac0dd5b12392eb84ef98bcb7b7ecff68db49ab953c",
-      "bytes": 3353778,
-      "trips": 9972,
-      "stations": 2793,
+      "sha256": "cbe9dc73935bcfc884b88f4b0626692c1359749aa3e1a814f848e70805bb0b80",
+      "bytes": 3333151,
+      "trips": 9888,
+      "stations": 2791,
       "excludedTrips": 0
     },
     "2026-12-05": {
       "file": "sncf-2026-12-05.json",
-      "sha256": "e99381bed584ded58be1cecaab68ca8d2a7e95c54cb8d5c4c06a8ca5487eac6c",
-      "bytes": 2061331,
-      "trips": 5792,
-      "stations": 2793,
+      "sha256": "7dc7afa46f2ea67f22fbafdd5892a88b726e9f011eb24a2c306c44a16d33a8a1",
+      "bytes": 2052545,
+      "trips": 5775,
+      "stations": 2791,
       "excludedTrips": 0
     },
     "2026-12-06": {
       "file": "sncf-2026-12-06.json",
-      "sha256": "7c11719281f58793dc8cd4059d56f22215ef0b5e750e516affb3efcab8e8004d",
-      "bytes": 1853605,
-      "trips": 5143,
-      "stations": 2793,
+      "sha256": "0eb5d0cf93cef861a6364c6f6a4ac6ea46749bd8ec1ea597bebc2605dcbe1ab3",
+      "bytes": 1850208,
+      "trips": 5133,
+      "stations": 2791,
       "excludedTrips": 0
     },
     "2026-12-07": {
       "file": "sncf-2026-12-07.json",
-      "sha256": "3f37dbe69fdf14a803432243222185451d0173df08da0d2b52a77a2f2e62ede5",
-      "bytes": 3328878,
-      "trips": 9812,
-      "stations": 2793,
+      "sha256": "d4fd315b43aa5d297264e64ba1e920d10ddd613d545870a05a8f8df9e7c4649b",
+      "bytes": 3313095,
+      "trips": 9760,
+      "stations": 2791,
       "excludedTrips": 0
     },
     "2026-12-08": {
       "file": "sncf-2026-12-08.json",
-      "sha256": "63ae477804de822ff64c18046c2921ffce0de7eff8ebcd2c504762e1246d2f78",
-      "bytes": 3317939,
-      "trips": 9784,
-      "stations": 2793,
+      "sha256": "659dc00a25cce982e99a9121f6ca891b6c5e103ae413e9c778c40221e8e543ee",
+      "bytes": 3304851,
+      "trips": 9739,
+      "stations": 2791,
       "excludedTrips": 0
     },
     "2026-12-09": {
       "file": "sncf-2026-12-09.json",
-      "sha256": "0828427ab4899ab6a5ca27759a690213dde1cea35db58685b65b65cbbfd28922",
-      "bytes": 3318428,
-      "trips": 9790,
-      "stations": 2793,
+      "sha256": "682bf5fb6a5a2df330217faf1e50a63d99949d2a385989b4ecdaab2a03e61b52",
+      "bytes": 3305056,
+      "trips": 9746,
+      "stations": 2791,
       "excludedTrips": 0
     },
     "2026-12-10": {
       "file": "sncf-2026-12-10.json",
-      "sha256": "5f51caf37f71f12ff102588e310d4cc4802a72d66c28505c5f790efe5e12833c",
-      "bytes": 3320028,
-      "trips": 9800,
-      "stations": 2793,
+      "sha256": "369186919f24e5c2c4fab4a2ebef669a49f2a403b5dffed50bc9ebb5545a5ddc",
+      "bytes": 3309056,
+      "trips": 9762,
+      "stations": 2791,
+      "excludedTrips": 0
+    },
+    "2026-12-11": {
+      "file": "sncf-2026-12-11.json",
+      "sha256": "a4745f15195a57cbdfe9dc1a9b34dbfb0789a54508a23bae03abcafea3b5e895",
+      "bytes": 3379930,
+      "trips": 9985,
+      "stations": 2791,
       "excludedTrips": 0
     }
   }
