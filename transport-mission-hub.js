@@ -5737,7 +5737,17 @@ function render(host,v,walkMaxKm){
     if(host.__cpMore!==moreState)return;
     for(const journey of rows||[])moreState.retained.set(extraKey(journey),{journey,labels:null});
     if(rows?.length)v.onExtraRetained?.([...moreState.retained.values()]);
-    if(!rows?.length)moreState.notice='Aucun nouveau trajet trouvé '+word+' dans cette recherche.';
+    if(!rows?.length){
+     // 05/12/2026 (Laurent : « rechercher un autre trajet ne donne pas de nouveau trajet ») : searchExtra() exige
+     // extraWalksComplete() (marches réellement calculées) sur chaque candidat avant de le renvoyer — un
+     // fournisseur peut très bien avoir trouvé des trajets sans qu'aucun ne passe ce test si le moteur de marche
+     // public est en pause (quota, cf. cooldownsDebug()). Message distinct pour ne pas laisser croire qu'il n'y a
+     // vraiment rien, alors que la recherche n'a simplement pas pu vérifier les marches pour l'instant.
+     const actifs=(typeof root!=='undefined'&&root.CPTransportWalking?.cooldownsDebug?.()||[]).filter(c=>c.actif);
+     moreState.notice=actifs.length
+      ?'Moteur de marche en pause (quota atteint côté serveur public) : impossible de vérifier de nouveaux trajets '+word+' pour l’instant — réessaie dans environ '+Math.max(1,Math.round(Math.max(...actifs.map(c=>c.finDansMs))/60000))+' min.'
+      :'Aucun nouveau trajet trouvé '+word+' dans cette recherche.';
+    }
    }catch(_){moreState.notice='Recherche supplémentaire indisponible. Réessayer.';}
    finally{
     moreState.busy=false;
@@ -5802,7 +5812,7 @@ function render(host,v,walkMaxKm){
  // nombre d'actualisations cliquées (cooldowns est partagé au niveau du module, pas par recherche). Sans ce
  // message, ça ressemble à un blocage permanent plutôt qu'à une pause temporaire déjà en cours.
  try{
-  const actifs=(root.CPTransportWalking?.cooldownsDebug?.()||[]).filter(c=>c.actif);
+  const actifs=(typeof root!=='undefined'&&root.CPTransportWalking?.cooldownsDebug?.()||[]).filter(c=>c.actif);
   if(actifs.length){
    const mn=Math.max(1,Math.round(Math.max(...actifs.map(c=>c.finDansMs))/60000));
    host.appendChild(el(doc,'p','cp-hub-note','🚶⏸️ Moteur de marche en pause (quota atteint côté serveur public) — aucune marche ne sera calculée avant environ '+mn+' min. Les trajets déjà reçus restent affichés sans leurs horaires de porte à porte.'));
