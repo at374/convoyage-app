@@ -372,3 +372,15 @@ jobs:
             data/gtfs/zou-transdev-rail.zip
             data/gtfs/manifest.json
           if-no-files-found: warn
+  mobigo_regional_inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -o pipefail
+          python3 scripts/audit_mobigo_regional.py | tee /tmp/mobigo-regional.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mobigo-regional-inventory
+          path: /tmp/mobigo-regional.json
