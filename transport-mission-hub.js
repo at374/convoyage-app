@@ -1188,6 +1188,8 @@ function nationalResourceForTrip(resources,operator,from,to){
 // sur l'étendue réelle des arrêts (marge ~3 km). Les réseaux urbains « 5 métropoles / villes de France »
 // ajoutés le 20/11 ont un écart résiduel de 10-12 % (quelques km, suburbs) jugé mineur, non corrigé ici.
 const LOCAL_GTFS_NETWORKS=[
+ ['eau-dolle-express','Eau d’Olle Express Allemond – Oz','eau-dolle-express.zip',[45.10,5.99,45.17,6.11]],
+ ['grenoble-bastille','Téléphérique de la Bastille Grenoble','grenoble-bastille.zip',[45.18,5.71,45.21,5.74]],
  ['pays_de_gex','Pays de Gex (bus urbains)','pays-de-gex.zip',[46.08,5.80,46.45,6.20]],
  ["biscabus_biscarrosse","Biscabus Biscarrosse (saisonnier)","biscabus-biscarrosse.zip",[44.3,-1.32,44.52,-1.05]],
  ["sud_gironde_mobilites","Sud Gironde Mobilités","sud-gironde-mobilites.zip",[44.25,-0.75,44.75,0.11]],
