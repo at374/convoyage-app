@@ -1,0 +1,211 @@
+{
+  "source": "https://espalion.fr/ad_attachment/navette/Horaires%20navette%20.pdf",
+  "status": "preparatory_not_routable",
+  "stops": [
+    {
+      "id": "1",
+      "name": "Ancienne Gare"
+    },
+    {
+      "id": "2",
+      "name": "Campus Connecté"
+    },
+    {
+      "id": "3",
+      "name": "Bibliothèque"
+    },
+    {
+      "id": "4",
+      "name": "Espace Bessière"
+    },
+    {
+      "id": "5b",
+      "name": "Hôpital"
+    },
+    {
+      "id": "5",
+      "name": "Écoles publiques"
+    },
+    {
+      "id": "6",
+      "name": "Combefouillouse"
+    },
+    {
+      "id": "7",
+      "name": "Cité Rives d'Olt"
+    },
+    {
+      "id": "8",
+      "name": "Bouysse 1"
+    },
+    {
+      "id": "9",
+      "name": "Bouysse 2"
+    },
+    {
+      "id": "9b",
+      "name": "Bouysse 3"
+    },
+    {
+      "id": "10",
+      "name": "Aire de covoiturage"
+    },
+    {
+      "id": "11",
+      "name": "Complexe sportif"
+    },
+    {
+      "id": "11b",
+      "name": "Crèche d'Espalion"
+    },
+    {
+      "id": "12",
+      "name": "Les Jonquilles"
+    },
+    {
+      "id": "13",
+      "name": "La Roseraie"
+    },
+    {
+      "id": "14",
+      "name": "Hôtel de Ville"
+    },
+    {
+      "id": "15",
+      "name": "Foirail 1"
+    },
+    {
+      "id": "16",
+      "name": "Piscine"
+    },
+    {
+      "id": "17",
+      "name": "Stades"
+    },
+    {
+      "id": "18",
+      "name": "Foirail 2"
+    },
+    {
+      "id": "19",
+      "name": "Jardins partagés"
+    },
+    {
+      "id": "20",
+      "name": "Cimetière"
+    },
+    {
+      "id": "21",
+      "name": "Écoles privées"
+    }
+  ],
+  "fares": {
+    "single": 0.5,
+    "day": 1,
+    "card": 2,
+    "ten": 4
+  },
+  "notes": "Carte à précommander et retirer en mairie; achat ponctuel sans carte à vérifier. Calendrier scolaire et jours fériés à confirmer. Coordonnées non validées.",
+  "partialTimetable": {
+    "service": "Lundi à vendredi; samedi matin uniquement selon conditions de vacances scolaires à confirmer",
+    "columns": [
+      {
+        "stopIds": [
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14"
+        ],
+        "times": [
+          "09:18",
+          "09:24",
+          "09:27",
+          "09:29",
+          "09:30",
+          "09:31",
+          "09:34",
+          "09:38",
+          "09:39",
+          "09:39",
+          "09:40",
+          "09:41",
+          "09:43"
+        ]
+      },
+      {
+        "stopIds": [
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14"
+        ],
+        "times": [
+          "10:18",
+          "10:24",
+          "10:27",
+          "10:29",
+          "10:30",
+          "10:31",
+          "10:34",
+          "10:38",
+          "10:39",
+          "10:39",
+          "10:40",
+          "10:41",
+          "10:43"
+        ]
+      },
+      {
+        "stopIds": [
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14"
+        ],
+        "times": [
+          "11:18",
+          "11:24",
+          "11:27",
+          "11:29",
+          "11:30",
+          "11:31",
+          "11:34",
+          "11:38",
+          "11:39",
+          "11:39",
+          "11:40",
+          "11:41",
+          "11:43"
+        ]
+      }
+    ]
+  },
+  "limitations": "Relevé partiel des colonnes 09h–12h uniquement, ne constitue pas un GTFS; compléter les autres colonnes, l'arrêt hôpital et le parcours avant activation."
+}
