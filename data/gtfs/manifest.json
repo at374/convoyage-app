@@ -9482,7 +9482,7 @@
    ],
    "origin": "https://transport.data.gouv.fr/resources/84245/download",
    "trips": 20,
-   "updatedAt": "2026-12-05T17:31:58.069615+00:00"
+   "updatedAt": "2026-12-05T18:16:41.465939+00:00"
   },
   "monten-bus-monteux": {
    "network": "Mont'en Bus Monteux",
@@ -9497,7 +9497,7 @@
    ],
    "origin": "https://www.datasud.fr/fr/dataset/datasets/4680/resource/6527/download/",
    "trips": 83,
-   "updatedAt": "2026-12-05T17:31:59.477797+00:00"
+   "updatedAt": "2026-12-05T18:16:42.621439+00:00"
   },
   "sorgen-bus-sorgues": {
    "network": "Sorg'en Bus Sorgues",
@@ -9512,7 +9512,7 @@
    ],
    "origin": "https://www.datasud.fr/fr/dataset/datasets/4681/resource/6528/download/",
    "trips": 61,
-   "updatedAt": "2026-12-05T17:32:00.978347+00:00"
+   "updatedAt": "2026-12-05T18:16:43.750517+00:00"
   },
   "uggo-gard-rhodanien": {
    "network": "UGGO Gard rhodanien",
@@ -9527,7 +9527,22 @@
    ],
    "origin": "https://static.data.gouv.fr/resources/donnees-transport-2024/20261013-095421/gtfs-uggo-gtfs-25092026.zip",
    "trips": 612,
-   "updatedAt": "2026-12-05T17:32:02.338496+00:00"
+   "updatedAt": "2026-12-05T18:16:44.854020+00:00"
+  },
+  "grenoble-bastille": {
+   "network": "Téléphérique de la Bastille Grenoble",
+   "file": "grenoble-bastille.zip",
+   "sha256": "5ad7bf0b88b5896e8f738541ca7568a2ac04cc02d1f456e1071ab277583794e7",
+   "bytes": 3968,
+   "bounds": [
+    45.18,
+    5.71,
+    45.21,
+    5.74
+   ],
+   "origin": "https://data.mobilites-m.fr/api/gtfs/BUL",
+   "trips": 50,
+   "updatedAt": "2026-12-05T18:16:45.988221+00:00"
   }
  },
  "errors": {
