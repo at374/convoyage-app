@@ -31,14 +31,24 @@ with tempfile.TemporaryFile() as tmp:
         routes,served,trips,end=inspect(z)
 existing=[]
 for p in sorted(Path('data/gtfs').glob('*.zip')):
-    if not p.name.startswith('cars-region-'):continue
+    if not p.is_file():continue
     with zipfile.ZipFile(p) as z: rr,ss,tt,ee=inspect(z)
     existing.append({'archive':p.name,'routes':len(rr),'trips':tt,'calendar_end':ee,'data':[(norm(r.get('route_short_name')),ss[i],i) for i,r in rr.items()]})
 results=[]
+from collections import defaultdict
+by_stop=defaultdict(set)
+by_id=defaultdict(set)
+for ei,e in enumerate(existing):
+    for ri,(code,b,j) in enumerate(e['data']):
+        by_id[j].add((ei,ri))
+        for stop in b:by_stop[stop].add((ei,ri))
 for i,r in routes.items():
     a=served[i]; candidates=[]
-    for e in existing:
-        for code,b,j in e['data']:
+    possible=set(by_id[i])
+    for stop in a:possible.update(by_stop[stop])
+    for ei,ri in possible:
+            e=existing[ei]
+            code,b,j=e['data'][ri]
             score=len(a&b)/max(1,len(a|b))
             if i==j or score>=0.35:
                 candidates.append({'archive':e['archive'],'route_id':j,'same_id':i==j,'same_code':code==norm(r.get('route_short_name')),'stop_jaccard':round(score,3)})
