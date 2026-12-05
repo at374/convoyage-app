@@ -361,12 +361,14 @@ jobs:
           print(json.dumps(rows,ensure_ascii=False))
           PY
           node scripts/verifier-moteurs-regionaux.cjs /tmp/transdev-rail.json
+          python3 scripts/audit_transdev_rail_duplicates.py | tee /tmp/transdev-duplicates.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: transdev-rail-candidate
           path: |
             /tmp/transdev-rail.json
+            /tmp/transdev-duplicates.json
             data/gtfs/zou-transdev-rail.zip
             data/gtfs/manifest.json
           if-no-files-found: warn
