@@ -12,6 +12,7 @@ obligatoires, calendrier, références) et plafonné en taille ; un manifeste da
 Usage : python3 scripts/build_regional_gtfs.py [--aggregate fichier.zip] [--out data/gtfs] [--offline]
 """
 import gc, time, argparse, csv, hashlib, io, json, os, re, sys, tempfile, unicodedata, urllib.request, zipfile, datetime
+from copy import copy
 
 UA = {'User-Agent': 'ConvoyageUltra-GTFS/1.0'}
 MAX_OUT = 12 * 1024 * 1024
@@ -798,6 +799,56 @@ def count_rows(z, name):
         return sum(1 for row in reader if row)
 
 
+def courchevel_calendar(z):
+    """Borne le GTFS de l'hiver 2026–2027 aux dates par ligne publiées par la mairie."""
+    # https://www.mairie-courchevel.com/fr/services-et-infos-pratiques/transports-stationnement/transport-urbain-par-cable.html
+    season = {
+        'RM1': ('20261204', '20270411'),  # Le Praz
+        'RM2': ('20261205', '20270411'),  # Les Grangettes
+        'RM3': ('20261212', '20270404'),  # Jardin Alpin
+    }
+    trip_fields, trips = read_table(z, 'trips.txt')
+    calendar_fields, calendars = read_table(z, 'calendar.txt')
+    exception_fields, exceptions = read_table(z, 'calendar_dates.txt')
+    by_service = {row['service_id']: row for row in calendars}
+    corrected, copied_exceptions = {}, []
+    for trip in trips:
+        source_id = trip['service_id']
+        route_id = trip['route_id']
+        source = by_service.get(source_id)
+        if route_id not in season or not source:
+            continue
+        start, end = season[route_id]
+        if source['start_date'] > end or source['end_date'] < start:
+            continue
+        service_id = f'{source_id}-{route_id}-hiver-2026'
+        if service_id not in corrected:
+            corrected[service_id] = dict(source, service_id=service_id,
+                                         start_date=max(start, source['start_date']),
+                                         end_date=min(end, source['end_date']))
+            copied_exceptions.extend(dict(row, service_id=service_id) for row in exceptions
+                                     if row['service_id'] == source_id and start <= row['date'] <= end)
+        trip['service_id'] = service_id
+    if not corrected:
+        return None
+    used = {trip['service_id'] for trip in trips}
+    output = io.BytesIO()
+    replacements = {'trips.txt': (trip_fields, trips),
+                    'calendar.txt': (calendar_fields, [row for row in calendars if row['service_id'] in used]
+                                     + list(corrected.values()))}
+    if exception_fields:
+        replacements['calendar_dates.txt'] = (exception_fields,
+            [row for row in exceptions if row['service_id'] in used] + copied_exceptions)
+    with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as archive:
+        for entry in z.infolist():
+            name = entry.filename
+            if name in replacements:
+                write_table(archive, copy(entry), *replacements[name])
+            else:
+                archive.writestr(copy(entry), z.read(entry))
+    return output.getvalue()
+
+
 def validate(z):
     names = set(z.namelist())
     missing = [t for t in REQUIRED if t not in names]
@@ -1207,6 +1258,7 @@ def main():
         origin = current_dataset_zip(spec['dataset'], spec['url']) if spec.get('dataset') else spec['url']
         p = download(origin, MAX_OUT)
         try:
+            data = None
             with zipfile.ZipFile(p) as z:
                 trips, times = validate(z)
                 if network == 'courchevel-cable' and ('frequencies.txt' not in z.namelist() or not count_rows(z, 'frequencies.txt')):
@@ -1216,8 +1268,11 @@ def main():
                 for stop in stops:
                     if not (south <= float(stop['stop_lat']) <= north and west <= float(stop['stop_lon']) <= east):
                         raise ValueError('arrêt hors périmètre : ' + stop['stop_id'])
-            with open(p, 'rb') as f:
-                data = f.read()
+                if network == 'courchevel-cable':
+                    data = courchevel_calendar(z)
+            if data is None:
+                with open(p, 'rb') as f:
+                    data = f.read()
             name = spec['id'] + '.zip'
             with open(os.path.join(args.out, name + '.tmp'), 'wb') as f:
                 f.write(data)
@@ -1275,6 +1330,7 @@ def main():
                     try:
                         origin = candidate
                         p = download(origin, MAX_OUT)
+                        data = None
                         with zipfile.ZipFile(p) as z:
                             trips, times = validate(z)
                             if spec['id'] == 'courchevel-cable':
@@ -1286,6 +1342,7 @@ def main():
                                     lat, lon = float(stop['stop_lat']), float(stop['stop_lon'])
                                     if not (south <= lat <= north and west <= lon <= east):
                                         raise ValueError('arrêt Courchevel hors périmètre : ' + stop['stop_id'])
+                                data = courchevel_calendar(z)
                         break
                     except (Exception, SystemExit) as e:
                         failures.append('%s : %s' % (candidate, e))
@@ -1294,7 +1351,9 @@ def main():
                         p = None
                 else:
                     raise ValueError(' ; '.join(failures))
-                data = open(p, 'rb').read()
+                if data is None:
+                    with open(p, 'rb') as f:
+                        data = f.read()
                 name = spec['id'] + '.zip'
                 with open(os.path.join(args.out, name), 'wb') as f:
                     f.write(data)
