@@ -92,3 +92,8 @@ PR 583 fusionnée (19caeff7739e3bb7b4eedd0663837d8b3a217eeb), validation Agenda 
 
 - La [Communauté de communes Spelunca-Liamone](https://www.spelunca-liamone.corsica/transports/) indique que les cinq lignes régulières circulent du 1er juin au 30 septembre. Le ZIP régulier manque dans l’audit, mais aucune desserte régulière n’est attendue le 5 décembre.
 - Le TAD fonctionne toute l’année pour les déplacements vers les services de proximité. Il nécessite une réservation au moins 24 heures à l’avance. Traiter son périmètre et ses conditions séparément avant de proposer un trajet de convoyage.
+
+## Les Saisies — vérification du flux Arlysère
+
+- Le [GTFS Arlysère 84135](https://transport.data.gouv.fr/resources/84135) téléchargé contient 11 lignes. La ligne 22 Albertville–Les Saisies est absente. On trouve des candidats pour Gare routière, Hôtel de Ville et Le Praz, mais pas sous les noms Nantailly, Les Carrets, Les Pémonts ou Belambra. Les candidats ne sont pas des quais validés.
+- La [fiche hivernale officielle](https://www.lessaisies.com/app/uploads/les-saisies/2026/11/navettes-hiver-les-saisies-hauteluce-bisanne1500.pdf#page=9) confirme la ligne 22 du 19 décembre au 10 avril avec réservation obligatoire la veille avant midi pour les départs des stations le samedi. La [PR 576](https://github.com/at374/convoyage-app/pull/576) reste le point de reprise pour vérifier les quais et les 27 courses cohérentes. La navette estivale Col’ette et les navettes hivernales locales sont des services distincts.
