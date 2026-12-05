@@ -8,15 +8,19 @@ const urlKey=s=>{try{const u=new URL(s);return u.hostname+u.pathname.replace(/\/
 const entries=Object.entries(manifest.networks||{});
 const aura=new Set('01 03 07 15 26 38 42 43 63 69 73 74'.split(' '));
 const adjacent=new Set('04 05 18 19 23 30 39 46 48 58 71 84 12'.split(' '));
+// Regional metadata is broad: classify by nearest part of the region, never as exact department coverage.
+const regionRings={'84':0,'27':1,'24':1,'75':1,'76':1,'93':1,'11':2,'28':2,'32':2,'44':2,'52':2,'53':2,'94':2};
 function priority(areas){
  const deps=new Set();
+ const regions=[];
  for(const a of Array.isArray(areas)?areas:[]){
   const code=String(a.insee??a.code??'').trim();
   if(a.type==='commune'&&/^\d{5}$/.test(code))deps.add(code.slice(0,2));
   if(['departement','department'].includes(norm(a.type))&&/^\d{2}$/.test(code))deps.add(code);
-  if(a.type==='region'&&(code==='84'||norm(a.nom)==='auvergne rhone alpes'))return {ring:0,departments:[...deps],basis:'region AURA'};
+  if(norm(a.type)==='region'&&Object.hasOwn(regionRings,code))regions.push(regionRings[code]);
  }
- return {ring:[...deps].some(d=>aura.has(d))?0:[...deps].some(d=>adjacent.has(d))?1:deps.size?2:null,departments:[...deps].sort(),basis:deps.size?'territoires PAN':'territoire à préciser'};
+ const candidates=[...deps].map(d=>aura.has(d)?0:adjacent.has(d)?1:2).concat(regions);
+ return {ring:candidates.length?Math.min(...candidates):null,departments:[...deps].sort(),basis:regions.length?'région PAN (priorité large)':deps.size?'territoires PAN':'territoire à préciser'};
 }
 
 // Explicit cross-references reviewed against the manifest; these do not certify active service.
@@ -44,6 +48,7 @@ function match(r){
    id&&urlKey(v.origin)==='transport.data.gouv.fr/resources/'+id);
  if(exact.length)return {status:'source-match',matches:exact.map(([k])=>k)};
  const slug=urlKey(r.datasetPage).replace(/^transport\.data\.gouv\.fr\/datasets\//,'');
+ if(slug==='agregat-oura'&&manifest.oura?.source){return {status:'reviewed-reference',matches:entries.filter(([k,v])=>v.origin==='agrégat Oùra').map(([k])=>k)};}
  const known=(aliases[slug]||[]).filter(k=>Object.hasOwn(manifest.networks||{},k));
  if(known.length)return {status:'reviewed-reference',matches:known};
  const label=norm(r.dataset), resource=norm(r.resource);
