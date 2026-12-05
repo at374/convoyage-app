@@ -459,5 +459,192 @@
       ]
     }
   ],
-  "notes": "Horaires transcrits depuis le tableau visuel. Null = arrêt non desservi. Coordonnées et date exacte de début/fin à confirmer avant activation."
+  "notes": "Horaires transcrits depuis le tableau visuel. Null = arrêt non desservi. Coordonnées et date exacte de début/fin à confirmer avant activation.",
+  "stopIds": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "0"
+  ],
+  "stopLocations": [
+    {
+      "id": "0",
+      "name": "Place du Champ de Foire",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "1",
+      "name": "Place du 8 Mai",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "2",
+      "name": "Maurice Genevoix",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "3",
+      "name": "Square Charlie Hebdo",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "4",
+      "name": "Bruyères de Crécy",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "5",
+      "name": "Lotissement Châlon",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "6",
+      "name": "ZAC de Varennes",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "7",
+      "name": "Intermarché",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "8",
+      "name": "Les Feuillats",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "9",
+      "name": "Route de Chevannes",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "10",
+      "name": "Saint Maurice - Eau Salée",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "11",
+      "name": "Centre Hospitalier",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "12",
+      "name": "Centre-Ville-Mairie",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "13",
+      "name": "Résidence Victor Hugo",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "14",
+      "name": "Résidence La Saulaie",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "15",
+      "name": "Place Saint Just",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "16",
+      "name": "Cimetière Saint-Privé",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "17",
+      "name": "Four à Chaux",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "18",
+      "name": "Village de Brain",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "19",
+      "name": "Rue des Pendants",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "20",
+      "name": "Rue de Faulquières",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "21",
+      "name": "Résidence Saint-Just",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "22",
+      "name": "Garage Peugeot",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "23",
+      "name": "Supermarchés",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "24",
+      "name": "Gare SNCF",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "25",
+      "name": "Bois Bourgeot Saint-Léger",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "26",
+      "name": "Place du 11 Novembre Saint-Léger",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "27",
+      "name": "Place de la Mairie Saint-Léger",
+      "status": "gps_a_verifier"
+    },
+    {
+      "id": "28",
+      "name": "Avenue du 14 Juillet",
+      "status": "gps_a_verifier"
+    }
+  ],
+  "verification": {
+    "source": "https://www.ville-decize.fr/wp-content/uploads/2026/01/a4-depliant.pdf#page=2",
+    "method": "Contrôle visuel du tableau et du plan officiel, page 2",
+    "date": "2026-12-06",
+    "stopNumbering": "0 à 28, retour à 0",
+    "passes": 259,
+    "limitations": "Plan schématique non géoréférencé ; aucun GPS exact validé."
+  }
 }
