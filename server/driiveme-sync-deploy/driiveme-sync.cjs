@@ -56,6 +56,7 @@ const http = require('node:http');
 const { chromium } = require('playwright');
 const CPGeo = require('./driiveme-vendor/geo.js');
 const GeoEurope = require('./geo-europe.cjs');
+const CPVillesEtranger = require('./driiveme-vendor/geo-villes-etranger.js');
 const CPDriiveMe = require('./driiveme-vendor/driiveme.js');
 const CPSync = require('./driiveme-vendor/sync-core.js');
 const { evaluerAlertesFiltrees } = require('./alertes-filtre.cjs');
@@ -90,6 +91,16 @@ const PAUSE_DETAIL_MS = 4000, DETAIL_MAX_PAR_APPEL = 20, MAX_TENTATIVES_ADRESSE 
 // de 12 départements (24 passes départ + arrivée) boucle en 3 appels (~10 min chacun) = ~30 min.
 const REGION_PRIORITAIRE_DEFAUT = (process.env.DRIIVEME_REGION_PRIORITAIRE || '').trim();
 const LOT_REGION = Math.max(1, Number(process.env.DRIIVEME_LOT_REGION) || 8);
+// 05/12/2026 (Laurent : « on peut maintenant intégrer les missions à l'étranger car certains convoyeurs les
+// font », puis « on va lire toute l'Europe driiveme mais en sécurisant la lecture pour ne pas se faire
+// bloquer, prend le mieux pour ne pas se faire bloquer », puis « les filtres pays seront intégrés à
+// Convoyage Ultra ») : rotation supplémentaire, indépendante de la rotation nationale (départements français)
+// ci-dessus, sur les villes-pivots de geo-villes-etranger.js (CPVillesEtranger) — DÉSACTIVÉE par défaut
+// (reglages.pays_actifs vide tant que Laurent n'a rien coché dans les Réglages de l'app). LOT_ETRANGER est
+// volontairement petit (bien plus petit que LOT/LOT_REGION) : contrairement aux départements français, une
+// ville-pivot étrangère n'est jamais recoupée par un chef-lieu voisin proche — priorité donnée à « ne pas se
+// faire bloquer » sur la vitesse de la rotation, conformément à la demande explicite de prudence.
+const LOT_ETRANGER = Math.max(1, Number(process.env.DRIIVEME_LOT_ETRANGER) || 2);
 
 function env(name) {
   const v = process.env[name];
@@ -362,6 +373,23 @@ async function dmVille(page, codeDep, cache) {
   }
   return null;
 }
+// 05/12/2026 : même principe que dmVille() ci-dessus, pour une ville-pivot HORS FRANCE (CPVillesEtranger) —
+// pas de département ici, la ville elle-même est le pivot (villeDuPays filtre par drapeau pays plutôt que
+// par chefLieu de département). Mêmes codes HTTP traités de la même façon (401 → reconnexion, 403/429 →
+// pause progressive anti-Cloudflare).
+async function dmVilleEtranger(page, codePays, nomVille, cache) {
+  const cle = codePays + ':' + nomVille;
+  if (cache[cle]) return cache[cle];
+  const r = await dmFetch(page, '/fr-FR/search/cities', { method: 'POST', body: 'query=' + encodeURIComponent(nomVille) });
+  if (r.statut === 401) { const e = new Error('non connecté à DriiveMe'); e.connexion = true; throw e; }
+  if (r.statut === 403 || r.statut === 429) { const e = new Error('DriiveMe refuse les lectures (HTTP ' + r.statut + ', recherche de la ville ' + nomVille + ') : pause avant le prochain essai'); e.bloque = true; throw e; }
+  if (r.statut < 200 || r.statut >= 300) throw new Error('HTTP ' + r.statut + ' (recherche de la ville ' + nomVille + ')');
+  let j = null; try { j = JSON.parse(r.texte); } catch (_) { throw new Error('réponse illisible (recherche de la ville ' + nomVille + ')'); }
+  const v = CPDriiveMe.villeDuPays(CPDriiveMe.villes(j), codePays, nomVille, CPGeo.norm);
+  if (!v) return null;
+  cache[cle] = { id: v.id, nom: v.nom };
+  return cache[cle];
+}
 async function dmPages(page, cote, idVille) {
   const out = new Map(); let pages = 0, retente = false, complet = false;
   for (let p = 1; p <= MAX_PAGES; p++) {
@@ -420,6 +448,37 @@ async function traiterLot(page, aLire, villeCache) {
   return { missionsBucket, statut, detail, depsOk, connexionPerdue, cloudflareBloque, passesReussies };
 }
 
+// 05/12/2026 : même principe que traiterLot() ci-dessus, pour les passes étrangères (pas, dep) → (pas, pays,
+// ville). Pas de plateforme_passes_etat ici (la purge précise par zone, de toute façon désactivée pour les
+// départements français — cf. commentaire plus bas — n'a pas de sens pour une simple ville-pivot étrangère
+// sans notion de « couverture confirmée » d'un territoire) : les missions étrangères restent couvertes par
+// les mêmes filets de secours (ancienneté, échéance) que toutes les autres.
+async function traiterLotEtranger(page, aLire, villeCache) {
+  const missionsBucket = {};
+  let statut = 'ok', detail = null, depsOk = 0, connexionPerdue = false, cloudflareBloque = false;
+  for (const pas of aLire) {
+    try {
+      const v = await dmVilleEtranger(page, pas.pays, pas.ville, villeCache);
+      if (!v) { statut = 'partiel'; detail = 'ville introuvable : ' + pas.ville + ' (' + pas.pays + ')'; continue; }
+      const x = await dmPages(page, pas.cote, v.id);
+      if (x.complet) depsOk++;
+      else { statut = 'partiel'; detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.ville + ' (' + pas.pays + ') : liste incomplète'; }
+      for (const m of x.missions) {
+        const prev = missionsBucket[m.external_id] || {};
+        missionsBucket[m.external_id] = { ...prev, ...m, platform: 'DriiveMe', first_seen_at: prev.first_seen_at || new Date().toISOString(), last_seen_at: new Date().toISOString() };
+      }
+    } catch (e) {
+      statut = e && e.connexion ? 'erreur' : 'partiel';
+      detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.ville + ' (' + pas.pays + ') : ' + e.message;
+      console.error(`[driiveme-sync] ${detail}`);
+      if (e && e.connexion) { connexionPerdue = true; break; }
+      if (e && e.bloque) { cloudflareBloque = true; break; }
+    }
+    await sleepAvecGigue(PAUSE_VILLE_MS);
+  }
+  return { missionsBucket, statut, detail, depsOk, connexionPerdue, cloudflareBloque };
+}
+
 // ---------- Pause progressive anti-Cloudflare (colonnes prochain_essai / echecs_consecutifs, 29/11/2026) ----------
 // Avant ce commit, un blocage Cloudflare (HTTP 429/403) était simplement journalisé et le lot abandonné —
 // mais Cloud Scheduler rappelait quand même 5 min plus tard, retentant une connexion/lecture immédiatement,
@@ -459,6 +518,22 @@ async function lireRegionPrioritaire(url, key, userId) {
   const rows = await r.json().catch(() => null);
   return (rows && rows[0] && rows[0].region_prioritaire) || null;
 }
+// 05/12/2026 (Laurent : « les filtres pays seront intégrés à Convoyage Ultra ») : même principe que
+// lireRegionPrioritaire ci-dessus, pour les pays étrangers activés dans les Réglages (reglages.pays_actifs,
+// tableau de codes ISO2). Repli sur liste vide (sweep étranger désactivé) si la colonne n'existe pas encore,
+// si la ligne est absente, ou si un code inconnu/invalide s'y trouve (jamais de texte libre, filtré ici
+// contre CPVillesEtranger.paysSupportes() par sécurité supplémentaire même si l'app contraint déjà la saisie).
+async function lireActifsPays(url, key, userId) {
+  const r = await fetch(`${url}/rest/v1/reglages?user_id=eq.${userId}&select=pays_actifs`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
+  if (!r.ok) return [];
+  const rows = await r.json().catch(() => null);
+  const v = rows && rows[0] && rows[0].pays_actifs;
+  if (!Array.isArray(v)) return [];
+  const supportes = new Set(CPVillesEtranger.paysSupportes());
+  return v.filter((c) => supportes.has(c));
+}
 
 function listePassesNationale() {
   // Côté départ ET arrivée, pour tous les départements (geo.js) : couverture nationale complète, par rotation.
@@ -477,6 +552,19 @@ function listePassesRegion(codeRegion) {
   const passes = [];
   for (const c of codes) passes.push({ cote: 'depart', dep: c });
   for (const c of codes) passes.push({ cote: 'arrivee', dep: c });
+  return passes;
+}
+// 05/12/2026 : passes {cote, pays, ville} pour la rotation étrangère — une passe par ville-pivot (pas de
+// département hors France), côté départ ET arrivée, pour chaque pays activé dans paysActifs (reglages.
+// pays_actifs, cf. lireActifsPays). Liste vide si paysActifs est vide (sweep désactivé par défaut).
+function listePassesEtranger(paysActifs) {
+  const passes = [];
+  for (const pays of paysActifs || []) {
+    for (const ville of CPVillesEtranger.villesDuPays(pays)) {
+      passes.push({ cote: 'depart', pays, ville });
+      passes.push({ cote: 'arrivee', pays, ville });
+    }
+  }
   return passes;
 }
 
@@ -515,6 +603,15 @@ async function runSync() {
   const passesRegion = listePassesRegion(REGION_PRIORITAIRE);
   const curRegion0 = passesRegion.length ? (await lireCurseur(SUPABASE_URL, SERVICE_KEY, USER_ID, CLE_CURSEUR_REGION)) % passesRegion.length : 0;
   const aRegion = passesRegion.slice(curRegion0, Math.min(curRegion0 + LOT_REGION, passesRegion.length));
+
+  // Rotation étrangère (05/12/2026) : même principe que la rotation régionale ci-dessus, curseur indépendant,
+  // activable pays par pays (reglages.pays_actifs). Liste vide tant qu'aucun pays n'est coché dans les
+  // Réglages de l'app — aucun changement de comportement pour les convoyeurs qui n'activent rien.
+  const CLE_CURSEUR_ETRANGER = PLATFORM + ':etranger';
+  const paysActifs = await lireActifsPays(SUPABASE_URL, SERVICE_KEY, USER_ID).catch(() => []);
+  const passesEtranger = listePassesEtranger(paysActifs);
+  const curEtranger0 = passesEtranger.length ? (await lireCurseur(SUPABASE_URL, SERVICE_KEY, USER_ID, CLE_CURSEUR_ETRANGER)) % passesEtranger.length : 0;
+  const aEtranger = passesEtranger.slice(curEtranger0, Math.min(curEtranger0 + LOT_ETRANGER, passesEtranger.length));
 
   const sessionStockee = await lireSession(SUPABASE_URL, SERVICE_KEY, USER_ID).catch(() => null);
   // 30/11/2026 (Laurent : « il faut trouver la parade pour que le robot passe ») : jusqu'ici le contexte
@@ -586,6 +683,21 @@ async function runSync() {
       if (resultatRegion.connexionPerdue) connexion = true;
       if (resultatRegion.statut !== 'ok' && statut === 'ok') statut = 'partiel';
       console.log(`[driiveme-sync] lot région ${REGION_PRIORITAIRE} ${curRegion0}-${(curRegion0 + aRegion.length - 1) % passesRegion.length} (sur ${passesRegion.length}) : ${depsOkRegion}/${aRegion.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
+    }
+
+    // 05/12/2026 : lot étranger prioritaire, sur la même session déjà connectée — seulement si tout ce qui
+    // précède (national + région) s'est bien déroulé, et seulement si au moins un pays est activé. Mêmes
+    // garanties que le lot région : son résultat se fond dans missionsBucket, mais ni cycleFailed ni la purge
+    // nationale n'en dépendent jamais — un souci à l'étranger n'empêche pas le tour national de se terminer.
+    // GeoEurope.enrichir() (appelé plus bas, avant buildRows) confirme/complète automatiquement le pays de
+    // chaque mission étrangère via le référentiel publié — pas besoin de le faire ici.
+    if (aEtranger.length && !connexion && !cloudflareBloque) {
+      const resultatEtranger = await traiterLotEtranger(page, aEtranger, villeCache);
+      Object.assign(missionsBucket, resultatEtranger.missionsBucket);
+      if (resultatEtranger.cloudflareBloque) cloudflareBloque = true;
+      if (resultatEtranger.connexionPerdue) connexion = true;
+      if (resultatEtranger.statut !== 'ok' && statut === 'ok') statut = 'partiel';
+      console.log(`[driiveme-sync] lot étranger ${curEtranger0}-${(curEtranger0 + aEtranger.length - 1) % passesEtranger.length} (sur ${passesEtranger.length}, pays actifs : ${paysActifs.join(',') || 'aucun'}) : ${resultatEtranger.depsOk}/${aEtranger.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
     }
 
     // Créneau horaire exact + adresse/véhicule (fiche détail) : missions jamais encore vues (prioritaires),
@@ -742,6 +854,13 @@ async function runSync() {
   if (aRegion.length && !connexion) {
     const curseurRegionSuivant = (curRegion0 + aRegion.length) % passesRegion.length;
     await ecrireCurseur(SUPABASE_URL, SERVICE_KEY, USER_ID, curseurRegionSuivant, CLE_CURSEUR_REGION);
+  }
+
+  // Curseur étranger : même principe que le curseur régional ci-dessus (avance uniquement si effectivement
+  // lu ce tour-ci, jamais si aucun pays n'est activé).
+  if (aEtranger.length && !connexion) {
+    const curseurEtrangerSuivant = (curEtranger0 + aEtranger.length) % passesEtranger.length;
+    await ecrireCurseur(SUPABASE_URL, SERVICE_KEY, USER_ID, curseurEtrangerSuivant, CLE_CURSEUR_ETRANGER);
   }
 
   try {
@@ -925,4 +1044,4 @@ const server = http.createServer(async (req, res) => {
 const PORT = process.env.PORT || 8080;
 server.listen(PORT, () => console.log(`driiveme-sync à l'écoute sur ${PORT}`));
 
-module.exports = { runSync, listePassesNationale };
+module.exports = { runSync, listePassesNationale, listePassesEtranger };

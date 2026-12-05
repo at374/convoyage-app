@@ -77,15 +77,30 @@
     }
     return { missions, cartes: parts.length, locations, indisponibles };
   }
-  // Réponse de « /fr-FR/search/cities » (JSON) → villes [{ id, nom, cp, dep }].
+  // Réponse de « /fr-FR/search/cities » (JSON) → villes [{ id, nom, cp, dep, pays }].
+  // 05/12/2026 (Laurent : balayage hors France) : `pays` = code ISO2 lu sur le drapeau de la suggestion
+  // (<img src=".../flag-XX.svg">) — signal fiable et indépendant de la langue (contrairement au texte de
+  // `subName`, tantôt en français tantôt dans la langue du pays : "Germany", "Suisse"…), pour savoir à coup
+  // sûr dans quel pays se trouve chaque suggestion retournée, y compris quand plusieurs pays partagent un nom
+  // de ville. Jamais utilisé pour les départements français (dep déjà suffisant, cp français fiable).
   function villes(json) {
     const l = json && Array.isArray(json.suggestions) ? json.suggestions : [];
-    return l.map(s => { const cp = (/\b(\d{5})\b/.exec(String(s.subName || '')) || [])[1] || ''; return { id: Number(s.id), nom: propre(s.name), cp, dep: cp ? dep(cp) : '' }; }).filter(v => Number.isFinite(v.id) && v.id > 0);
+    return l.map(s => {
+      const cp = (/\b(\d{5})\b/.exec(String(s.subName || '')) || [])[1] || '';
+      const pays = (/flag-([A-Za-z]{2})\.svg/.exec(String(s.icon || '')) || [])[1] || '';
+      return { id: Number(s.id), nom: propre(s.name), cp, dep: cp ? dep(cp) : '', pays: pays ? pays.toUpperCase() : '' };
+    }).filter(v => Number.isFinite(v.id) && v.id > 0);
   }
   // La ville de DriiveMe qui représente un département : même nom que le chef-lieu, sinon la première du département.
   function villeDuDepartement(liste, codeDep, chefLieu, norm) {
     const l = (liste || []).filter(v => v.dep === codeDep); if (!l.length) return null;
     return l.find(v => norm(v.nom) === norm(chefLieu)) || l[0];
+  }
+  // 05/12/2026 (Laurent) : même principe que villeDuDepartement, pour une ville-pivot hors France (pas de
+  // département : on filtre par pays, via le drapeau lu dans villes() ci-dessus).
+  function villeDuPays(liste, codePays, nomVille, norm) {
+    const l = (liste || []).filter(v => v.pays === codePays); if (!l.length) return null;
+    return l.find(v => norm(v.nom) === norm(nomVille)) || l[0];
   }
   // V1.70 : créneaux exacts lus sur la page détail d'une mission (« Départ entre le … / Arrivée entre le … »). La liste ne donne que le jour.
   const MOIS = { janvier: 1, fevrier: 2, mars: 3, avril: 4, mai: 5, juin: 6, juillet: 7, aout: 8, septembre: 9, octobre: 10, novembre: 11, decembre: 12 };
@@ -213,7 +228,7 @@ fee: prix, fee_key: 'prix', distance_km: km ? Number(km[1].replace(/\s/g, '')) :
 client: '', detail_url: HOTE + s.href, status_raw: 'available', infos: true, creneau: !!det
 };
 }
-const api = { paysAdresse, lieu, depLieu, statutFiche, estReservee, parseInfos, parseDetail, parseHoraires, parseListe, missionSuite, villes, villeDuDepartement, iso, dep, HOTE, TAILLE_PAGE: 20 };
+const api = { paysAdresse, lieu, depLieu, statutFiche, estReservee, parseInfos, parseDetail, parseHoraires, parseListe, missionSuite, villes, villeDuDepartement, villeDuPays, iso, dep, HOTE, TAILLE_PAGE: 20 };
   root.CPDriiveMe = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
