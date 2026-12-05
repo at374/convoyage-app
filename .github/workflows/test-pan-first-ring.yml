@@ -253,3 +253,17 @@ jobs:
           name: saisies-gtfs-stop-candidates
           path: /tmp/saisies-gtfs-stops.json
           if-no-files-found: error
+  saisies_tourism_stops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect official stop coordinates in parallel
+        run: |
+          set -o pipefail
+          python3 scripts/audit_saisies_tourism_stops.py | tee /tmp/saisies-tourism-stops.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: saisies-tourism-stop-candidates
+          path: /tmp/saisies-tourism-stops.json
+          if-no-files-found: error
