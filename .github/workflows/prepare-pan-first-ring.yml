@@ -15,10 +15,24 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: feat/pan-premiere-couronne-lot-20261205
+      - name: Check whether validated archives are already present
+        id: existing
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, hashlib, os
+          root=pathlib.Path('data/gtfs')
+          manifest=json.loads((root/'manifest.json').read_text())['networks']
+          ids=('plm-paray','monten-bus-monteux','sorgen-bus-sorgues','uggo-gard-rhodanien')
+          ok=all(n in manifest and (root/(n+'.zip')).is_file() and hashlib.sha256((root/(n+'.zip')).read_bytes()).hexdigest()==manifest[n].get('sha256') for n in ids)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('ready='+str(ok).lower()+'\n')
+          PY
       - uses: actions/setup-node@v4
+        if: steps.existing.outputs.ready != 'true'
         with:
           node-version: '22'
       - name: Build and verify four official feeds
+        if: steps.existing.outputs.ready != 'true'
         run: |
           set -euo pipefail
           python3 tests/test_gtfs_batch.py
@@ -36,6 +50,7 @@ jobs:
           PY
           node scripts/verifier-moteurs-regionaux.cjs /tmp/pairs.json
       - name: Commit only reviewed archives to draft branch
+        if: steps.existing.outputs.ready != 'true'
         run: |
           set -euo pipefail
           git add -- data/gtfs/plm-paray.zip data/gtfs/monten-bus-monteux.zip data/gtfs/sorgen-bus-sorgues.zip data/gtfs/uggo-gard-rhodanien.zip data/gtfs/manifest.json
