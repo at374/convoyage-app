@@ -94,6 +94,8 @@ jobs:
           path: /tmp/belley-stops.txt
           if-no-files-found: error
   belley_osm:
+    # Saved results are reviewed separately; repeat external discovery only on explicit dispatch.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -124,6 +126,8 @@ jobs:
           path: /tmp/feurs-duplicates.json
           if-no-files-found: error
   feurs_osm:
+    # Saved results are reviewed separately; repeat external discovery only on explicit dispatch.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -146,6 +150,8 @@ jobs:
           path: /tmp/feurs-osm.json
           if-no-files-found: error
   floribus_osm:
+    # Saved results are reviewed separately; repeat external discovery only on explicit dispatch.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
