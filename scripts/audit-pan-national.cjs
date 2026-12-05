@@ -49,6 +49,26 @@ function match(r){
  if(exact.length)return {status:'source-match',matches:exact.map(([k])=>k)};
  const slug=urlKey(r.datasetPage).replace(/^transport\.data\.gouv\.fr\/datasets\//,'');
  if(slug==='agregat-oura'&&manifest.oura?.source){return {status:'reviewed-reference',matches:entries.filter(([k,v])=>v.origin==='agrégat Oùra').map(([k])=>k)};}
+ // Match individual Mobigo departmental resources, not the entire multi-resource dataset.
+ const mobigoResources={
+ '5c995d2c-8e79-4e40-b4a6-c0583c647201':'mobigo-bfc-yonne',
+ '6f4787d8-30d8-4a75-845a-1e1dfb71c15a':'mobigo-bfc-nievre',
+ '4001fba7-6078-4345-8859-f424b787c3a7':'mobigo-bfc-jura',
+ '2ccfe3e5-8e1d-47a6-9d68-a2e3d16f63b1':'mobigo-bfc-saone-et-loire'
+ };
+ const resourceUuid=urlKey(r.url).split('/').pop();
+ const mobigo=slug==='reseau-de-transport-interurbain-mobigo-en-bourgogne-franche-comte'&&mobigoResources[resourceUuid];
+ if(mobigo&&Object.hasOwn(manifest.networks||{},mobigo))return {status:'reviewed-reference',matches:[mobigo]};
+ // Aggregate sources overlap existing slices but may contain additional lines.
+ const aggregatePrefixes={
+ 'arrets-itineraires-et-horaires-theoriques-des-reseaux-de-transport-des-membres-de-jvmalin':'jvmalin-',
+ 'remi-offre-theorique-mobilite-reseau-interurbain-regional':'jvmalin-remi-',
+ 'lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-proximite-3-3':'zou-proximite-',
+ 'lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-express-3-3':'zou-express-'
+ };
+ const prefix=aggregatePrefixes[slug];
+ if(prefix){const matches=entries.filter(([k])=>k.startsWith(prefix)).map(([k])=>k);
+ if(matches.length)return {status:'aggregate-partial-match',matches};}
  const known=(aliases[slug]||[]).filter(k=>Object.hasOwn(manifest.networks||{},k));
  if(known.length)return {status:'reviewed-reference',matches:known};
  const label=norm(r.dataset), resource=norm(r.resource);
