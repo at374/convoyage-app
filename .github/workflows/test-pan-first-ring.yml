@@ -5,6 +5,8 @@ on:
       - 'scripts/build_regional_gtfs.py'
       - 'tests/test_gtfs_batch.py'
       - 'scripts/audit_belley_stops.py'
+      - 'scripts/audit_feurs_duplicates.py'
+      - 'data/gtfs-sources/feurs-font-or-timetable-2026.json'
       - 'scripts/audit_belley_osm.py'
       - 'data/gtfs-sources/belley-timetable-2026.json'
       - 'scripts/audit-pan-national.cjs'
@@ -98,4 +100,19 @@ jobs:
         with:
           name: belley-osm-candidates
           path: /tmp/belley-osm.json
+          if-no-files-found: error
+  feurs_duplicates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check existing Feurs and Font de l'Or services
+        run: |
+          set -o pipefail
+          python3 scripts/audit_feurs_duplicates.py | tee /tmp/feurs-duplicates.json
+      - name: Preserve existing route candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: feurs-duplicate-candidates
+          path: /tmp/feurs-duplicates.json
           if-no-files-found: error
