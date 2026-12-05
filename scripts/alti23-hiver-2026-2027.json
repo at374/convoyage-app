@@ -1,0 +1,216 @@
+{
+  "source": "https://www.mobilites-arlysere.fr/wp-content/uploads/2024/11/FH23-Arlysere-Hiver.pdf#page=2",
+  "validFrom": "2026-12-19",
+  "validThrough": "2027-04-03",
+  "stops": {
+    "to_cohennoz": [
+      "Albertville Gare routière",
+      "Albertville Hôtel de Ville",
+      "Ugine Gare routière",
+      "Saint-Nicolas-la-Chapelle Station-service",
+      "Flumet Office du tourisme",
+      "Notre-Dame-de-Bellecombe Église",
+      "Crest-Voland Office du tourisme – Le Crest",
+      "Cohennoz Le Cernix"
+    ],
+    "to_albertville": [
+      "Cohennoz Le Cernix",
+      "Crest-Voland Office du tourisme – Le Crest",
+      "Notre-Dame-de-Bellecombe Église",
+      "Flumet Centre – Pizzeria",
+      "Saint-Nicolas-la-Chapelle Station-service",
+      "Ugine Gare routière",
+      "Albertville Hôtel de Ville",
+      "Albertville Gare routière"
+    ]
+  },
+  "reservation": {
+    "condition": "Samedis au départ des stations",
+    "deadline": "La veille avant 12 h, heure locale",
+    "source": "Fiche horaire Arlysère"
+  },
+  "rows": [
+    {
+      "direction": "to_cohennoz",
+      "times": [
+        "11:40",
+        "11:45",
+        "12:00",
+        "12:15",
+        "12:20",
+        "12:30",
+        "12:40",
+        "12:50"
+      ],
+      "service": "samedi"
+    },
+    {
+      "direction": "to_cohennoz",
+      "times": [
+        "13:00",
+        "13:05",
+        "13:20",
+        "13:35",
+        "13:40",
+        "13:50",
+        "14:00",
+        "14:10"
+      ],
+      "service": "quotidien"
+    },
+    {
+      "direction": "to_cohennoz",
+      "times": [
+        "15:00",
+        "15:05",
+        "15:20",
+        "15:35",
+        "15:40",
+        "15:50",
+        "16:00",
+        "16:10"
+      ],
+      "service": "samedi"
+    },
+    {
+      "direction": "to_cohennoz",
+      "times": [
+        "16:50",
+        "16:55",
+        "17:10",
+        "17:25",
+        "17:30",
+        "17:40",
+        "17:50",
+        "18:00"
+      ],
+      "service": "lundi à jeudi, samedi et dimanche"
+    },
+    {
+      "direction": "to_cohennoz",
+      "times": [
+        "16:50",
+        "16:55",
+        "17:10",
+        "17:25",
+        "17:30",
+        "17:40",
+        "17:50",
+        "18:00"
+      ],
+      "service": "vendredi en vacances scolaires zone A"
+    },
+    {
+      "direction": "to_cohennoz",
+      "times": [
+        "17:45",
+        "17:50",
+        "18:05",
+        "18:20",
+        "18:25",
+        "18:35",
+        "18:45",
+        "18:55"
+      ],
+      "service": "samedi"
+    },
+    {
+      "direction": "to_cohennoz",
+      "times": [
+        "18:20",
+        "18:25",
+        "18:40",
+        "18:55",
+        "19:00",
+        "19:10",
+        "19:20",
+        "19:30"
+      ],
+      "service": "vendredi en période scolaire zone A"
+    },
+    {
+      "direction": "to_albertville",
+      "times": [
+        "06:00",
+        "06:05",
+        "06:10",
+        "06:25",
+        "06:27",
+        "06:55",
+        "07:10",
+        "07:15"
+      ],
+      "service": "lundi en période scolaire zone A"
+    },
+    {
+      "direction": "to_albertville",
+      "times": [
+        "07:05",
+        "07:15",
+        "07:25",
+        "07:35",
+        "07:40",
+        "07:55",
+        "08:10",
+        "08:15"
+      ],
+      "service": "20 et 27 février 2027"
+    },
+    {
+      "direction": "to_albertville",
+      "times": [
+        "07:55",
+        "08:05",
+        "08:15",
+        "08:25",
+        "08:30",
+        "08:45",
+        "09:00",
+        "09:05"
+      ],
+      "service": "samedi"
+    },
+    {
+      "direction": "to_albertville",
+      "times": [
+        "09:45",
+        "09:50",
+        "10:05",
+        "10:15",
+        "10:20",
+        "10:35",
+        "10:50",
+        "10:55"
+      ],
+      "service": "quotidien"
+    },
+    {
+      "direction": "to_albertville",
+      "times": [
+        "13:15",
+        "13:25",
+        "13:35",
+        "13:45",
+        "13:50",
+        "14:05",
+        "14:20",
+        "14:25"
+      ],
+      "service": "samedi"
+    },
+    {
+      "direction": "to_albertville",
+      "times": [
+        "15:00",
+        "15:10",
+        "15:20",
+        "15:30",
+        "15:35",
+        "15:50",
+        "16:05",
+        "16:10"
+      ],
+      "service": "quotidien"
+    }
+  ]
+}
