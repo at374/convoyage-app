@@ -7,7 +7,7 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 const urlKey=s=>{try{const u=new URL(s);return u.hostname+u.pathname.replace(/\/$/,'');}catch{return '';}};
 const entries=Object.entries(manifest.networks||{});
 const aura=new Set('01 03 07 15 26 38 42 43 63 69 73 74'.split(' '));
-const adjacent=new Set('05 18 19 23 30 39 46 48 58 71 84 12'.split(' '));
+const adjacent=new Set('04 05 18 19 23 30 39 46 48 58 71 84 12'.split(' '));
 function priority(areas){
  const deps=new Set();
  for(const a of Array.isArray(areas)?areas:[]){
@@ -19,12 +19,33 @@ function priority(areas){
  return {ring:[...deps].some(d=>aura.has(d))?0:[...deps].some(d=>adjacent.has(d))?1:deps.size?2:null,departments:[...deps].sort(),basis:deps.size?'territoires PAN':'territoire à préciser'};
 }
 
+// Explicit cross-references reviewed against the manifest; these do not certify active service.
+const aliases={
+ 'reseau-interurbain-cars-region-cantal-15':['cars-region-cantal'],
+ 'reseau-interurbain-cars-region-puy-de-dome-63':['cars-region-puy-de-dome'],
+ 'reseau-interurbain-cars-region-savoie-73':['cars-region-savoie'],
+ 'mobivals-horaires-theoriques-du-reseau-de-transport-urbain-de-valserhone':['mobivals-valserhone'],
+ 'gtfs-les-2alpes-saison-hiver-2026-2027':['les-deux-alpes-express'],
+ 'navette-colette-savoie-les-saisies':['colette-saisies'],
+ 'meribus-ete':['meribus-tarentaise'],
+ 'navettes-tignes':['navettes-tignes'],
+ 'navettes-val-disere':['navettes-val-disere'],
+ 'horaires-theoriques-et-temps-reel-des-navettes-hivernales-de-lalpe-dhuez-gtfs-gtfs-rt':['alpe-huez-navettes'],
+ 'arrets-horaires-et-parcours-theoriques-des-reseaux-naq-cor-nva-m-1':['cars-region-correze'],
+ 'arrets-horaires-et-parcours-theoriques-des-reseaux-naq-cre-nva-m-1':['cars-region-creuse'],
+ 'agglobus-offre-theorique-mobilite-reseau-urbain-de-bourges':['agglobus-bourges','jvmalin-agglobus-bourges'],
+ 'horaires-theoriques-des-lignes-urbaines-et-interurbaines-sur-le-reseau-alesy-gtfs':['alesy-ales'],
+ 'reseau-urbain-villefranche-de-rouergue':['bastibus-villefranche']
+};
 function match(r){
  const keys=[r.url,r.datasetPage].map(urlKey).filter(Boolean);
  const id=String(r.resourceId||'');
  const exact=entries.filter(([k,v])=>keys.includes(urlKey(v.origin))&&urlKey(v.origin)||
    id&&urlKey(v.origin)==='transport.data.gouv.fr/resources/'+id);
  if(exact.length)return {status:'source-match',matches:exact.map(([k])=>k)};
+ const slug=urlKey(r.datasetPage).replace(/^transport\.data\.gouv\.fr\/datasets\//,'');
+ const known=(aliases[slug]||[]).filter(k=>Object.hasOwn(manifest.networks||{},k));
+ if(known.length)return {status:'reviewed-reference',matches:known};
  const label=norm(r.dataset), resource=norm(r.resource);
  const candidates=entries.filter(([k,v])=>[norm(v.network),norm(k)].some(n=>n.length>=8&&(label.includes(n)||resource.includes(n))));
  return {status:candidates.length?'possible-name-match':'unmatched',matches:candidates.map(([k])=>k)};
