@@ -1605,3 +1605,13 @@ test('overlapping local and regional bus feeds merge only matching complete ride
  assert.equal(H.rank([local,make('ZOU Proximité',STOP1,at(8,0),'2')]).total,2);
  assert.equal(H.rank([local,make('ZOU Proximité',{lat:STOP1.lat+0.002,lon:STOP1.lon})]).total,2);
 });
+
+
+test('Mont en Bus and Sorg en Bus share the official 60 minute ticket',()=>{
+ const mk=(provider,h,m,line='1')=>bus(at(h,m),at(h,m+5),STOP1,STOP2,{provider,line});
+ const a=mk("Mont'en Bus Monteux",8,0),b=mk("Sorg'en Bus Sorgues",8,45),c=mk("Sorg'en Bus Sorgues",9,5);
+ assert.equal(H.priceOf({legs:[a]}).label,'0,60 €');
+ assert.equal(H.priceOf({legs:[a,b]}).label,'0,60 €');
+ assert.equal(H.priceOf({legs:[a,c]}).label,'1,20 €');
+ assert.equal(H.priceOf({legs:[mk("Sorg'en Bus Sorgues",8,0,'Scolaire')]}).status,'unknown');
+});

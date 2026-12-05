@@ -738,7 +738,15 @@ function priceOf(j,fareFor){
  let ticket=null; // titre en cours : {network,validUntilMs} — une correspondance dans la validité ne se repaie pas
  const isVerifiedFare=f=>!!(f&&finite(f.amount)&&f.amount>=0&&/^(EUR|CHF)$/.test(f.currency)&&f.source);
  const found=j.legs.map(l=>{if(isFoot(l))return null;
-  const direct=isVerifiedFare(l.fare)?l.fare:null;return direct||(typeof fareFor==='function'?fareFor(l):null);});
+  const direct=isVerifiedFare(l.fare)?l.fare:null;
+  // Official common single ticket for the two regular urban networks.
+  const provider=scheduleLabel(l.provider);
+  if(['mont en bus monteux','sorg en bus sorgues','mont en bus','sorg en bus'].includes(provider)&&
+     l.mode==='Bus'&&!/scolaire|school|tad|demande/.test(scheduleLabel(l.line))){
+   const source='https://www.voyages-arnaud.com/reseaux/'+(provider.startsWith('mont')?'montenbus':'sorgenbus')+'/lignes-regulieres/gamme-tarifaire';
+   return {amount:0.6,currency:'EUR',network:'monten-sorgen-bus',validityMinutes:60,source};
+  }
+  return direct||(typeof fareFor==='function'?fareFor(l):null);});
  // Titre combiné officiel (ex. ligne 272 « Parcours + zone 10 », Léman Pass multizones) : quand le même trajet
  // emprunte aussi le réseau que ce titre couvre, on compte le titre combiné une fois et les portions couvertes
  // ne se repaient pas — on n'additionne jamais deux titres là où la grille officielle en prévoit un seul.
