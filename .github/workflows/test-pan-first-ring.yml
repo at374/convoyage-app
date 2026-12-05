@@ -1,0 +1,47 @@
+name: Validate PAN first-ring GTFS batch
+on:
+  pull_request:
+    paths:
+      - 'scripts/build_regional_gtfs.py'
+      - 'tests/test_gtfs_batch.py'
+      - 'transport-mission-hub.js'
+      - '.github/workflows/test-pan-first-ring.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit tests and syntax
+        run: |
+          python3 tests/test_gtfs_batch.py
+          node --check transport-mission-hub.js
+      - name: Download and validate targeted official feeds
+        run: |
+          python3 scripts/build_regional_gtfs.py --networks plm-paray monten-bus-monteux sorgen-bus-sorgues uggo-gard-rhodanien
+      - name: Extract official timetable pairs
+        run: |
+          python3 scripts/moteurs_regionaux_paires.py /tmp/pan-first-ring.json plm-paray monten-bus-monteux sorgen-bus-sorgues uggo-gard-rhodanien
+          python3 - <<'PY'
+          import json
+          rows = json.load(open('/tmp/pan-first-ring.json'))
+          for network in ('plm-paray', 'monten-bus-monteux', 'sorgen-bus-sorgues', 'uggo-gard-rhodanien'):
+              group = [r for r in rows if r['id'] == network]
+              assert group, network
+              assert all(not r.get('error') and r.get('status') != 'calendrier_expire' for r in group), group
+          PY
+      - name: Test real regional routing
+        run: node scripts/verifier-moteurs-regionaux.cjs /tmp/pan-first-ring.json
+      - name: Preserve timetable pairs for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pan-first-ring-pairs
+          path: /tmp/pan-first-ring.json
+          if-no-files-found: ignore
