@@ -2966,15 +2966,18 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
     legs:(j.legs||[]).map(l=>l.kind+(l.line?':'+l.mode+' '+l.line:l.kind==='walk'?':'+Math.round(l.distanceMeters||0)+'m':'')).join(' > '),
     feasible:!!j.feasible,scheduled:!!j.scheduled,reasons:j.reasons||[]});
    const earlyAll=s.items.filter(j=>{const m=parisMinuteOfDay(j.arrival);return m!==null&&m<earlyCut/60000;});
-   if(earlyAll.length){
-    const inEligible=new Set(eligible),inTooEarly=new Set(tooEarly);
-    const survivedRank=new Set([...ranked.picks.map(p=>p.journey),...ranked.others]);
-    const rows=earlyAll.map(j=>({...describe(j),
-     bucket:inEligible.has(j)?'eligible':inTooEarly.has(j)?'tooEarly':'absent(dedup rank ou non reçu)',
-     dansClassementFinal:survivedRank.has(j)}));
-    const map=root.__cpHubEarlyDebug||(root.__cpHubEarlyDebug=new Map());
-    map.set(label,{at:Date.now(),task:{from:s.task.from,to:s.task.to,latestArrival:s.task.latestArrival,windowStartMs:s.task.windowStartMs,windowEndMs:s.task.windowEndMs,marginMinutes:s.task.marginMinutes},count:rows.length,rows});
-   }
+   // 05/12/2026 (suite : un premier relevé réel est revenu `undefined` — ce bloc n'écrivait rien du tout quand
+   // earlyAll était vide, ce qui masquait un signal important : si AUCUN trajet matinal n'apparaît même dans
+   // s.items brut, le problème est en amont de ce fichier (le moteur SIBRA n'a jamais été interrogé/n'a jamais
+   // répondu pour ce créneau), pas dans assess()/rank(). On écrit donc toujours une entrée, y compris à 0, pour
+   // distinguer les deux cas depuis la console.
+   const inEligible=new Set(eligible),inTooEarly=new Set(tooEarly);
+   const survivedRank=new Set([...ranked.picks.map(p=>p.journey),...ranked.others]);
+   const rows=earlyAll.map(j=>({...describe(j),
+    bucket:inEligible.has(j)?'eligible':inTooEarly.has(j)?'tooEarly':'absent(dedup rank ou non reçu)',
+    dansClassementFinal:survivedRank.has(j)}));
+   const map=root.__cpHubEarlyDebug||(root.__cpHubEarlyDebug=new Map());
+   map.set(label,{at:Date.now(),totalItems:s.items.length,sources:[...new Set(s.items.map(j=>j.source||(j.sources||[])[0]||'?'))],task:{from:s.task.from,to:s.task.to,latestArrival:s.task.latestArrival,windowStartMs:s.task.windowStartMs,windowEndMs:s.task.windowEndMs,marginMinutes:s.task.marginMinutes},count:rows.length,rows});
   }catch(_){/* diagnostic uniquement : ne doit jamais interrompre l'affichage normal */}
   // 28/11/2026 (demande Laurent : « il faudrait qu'il refasse une recherche spécifique » pour les boutons
   // avant/après, quand le créneau souhaité ne contient aucun trajet « normal ») : ces trajets existent déjà
