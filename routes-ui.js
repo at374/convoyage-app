@@ -591,7 +591,11 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
   const ademeEnCours = {};
   const txtConso = (km, mn) => {
     const V = window.__cpMix && window.__cpMix.veh; if (!V || V.ev || !Number.isFinite(km)) return '';
-    const C = lireConso(); const A = ademeLire()[ademeCle(V)]; let l100 = 0, gaz = /diesel|gazole|gasoil/.test(V.en), moy = false;
+    const C = lireConso(); const A = ademeLire()[ademeCle(V)];
+    // 05/12/2026 : modèle reconnu électrique par l'ADEME alors que la plateforme ne l'indiquait pas (V.ev resté
+    // faux) — ne pas afficher de coût carburant pour un véhicule qui n'en consomme pas.
+    if (A && A.ev) return '';
+    let l100 = 0, gaz = /diesel|gazole|gasoil/.test(V.en), moy = false;
     if (A && A.l > 0) {
       l100 = A.l; gaz = A.e === 'gazole'; moy = A.e === 'moy';
       // V274 : la consommation dépend de la vitesse moyenne du trajet (autoroute = plus de carburant que la route de montagne)
@@ -612,13 +616,22 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
   const ademeCharger = async V => {
     const k = ademeCle(V); if (!V.mod || ademeEnCours[k] || ademeLire()[k] !== undefined) return; ademeEnCours[k] = 1;
     try {
-      let rows = [];
-      for (const m of [V.mod2, V.mod, VOISIN[String(V.mod || '').toLowerCase()]].filter(Boolean)) { const r = await fetch(ADU + encodeURIComponent('Modèle:"' + m + '"')); if (!r.ok) throw new Error('ademe'); rows = (await r.json()).results || []; if (rows.length) break; }
-      rows = rows.filter(x => !/^ELECTRIC/.test(x.Energie || '') && Number.isFinite(x.Conso_vitesse_mixte_Min));
+      let rowsBrutes = [];
+      for (const m of [V.mod2, V.mod, VOISIN[String(V.mod || '').toLowerCase()]].filter(Boolean)) { const r = await fetch(ADU + encodeURIComponent('Modèle:"' + m + '"')); if (!r.ok) throw new Error('ademe'); rowsBrutes = (await r.json()).results || []; if (rowsBrutes.length) break; }
+      // 05/12/2026 (Laurent : véhicule électrique sans aucune indication d'énergie côté plateforme, ex. BYD Dolphin
+      // sur une mission Hiflow — vehicle:{brand:"BYD",model:"DOLPHIN G",category:"Berline"}, aucun champ energy) :
+      // sans ce repère, vehiculeConso() ne pouvait pas détecter V.ev, et le modèle (reconnu par l'ADEME comme
+      // 100% électrique) était auparavant purement et simplement exclu par le filtre ELECTRIC ci-dessous, puis
+      // traité comme une voiture thermique moyenne inconnue (estimation essence/diesel inventée pour un véhicule
+      // qui ne consomme aucun carburant). Si l'ADEME ne connaît ce modèle QUE sous une motorisation électrique,
+      // c'est noté ici pour que txtConso() n'affiche plus de coût carburant pour ce véhicule.
+      const electriqueConnu = rowsBrutes.length > 0 && rowsBrutes.every(x => /^ELECTRIC/.test(x.Energie || ''));
+      let rows = rowsBrutes.filter(x => !/^ELECTRIC/.test(x.Energie || '') && Number.isFinite(x.Conso_vitesse_mixte_Min));
       const f = { HNR: /HNR/, HR: /HR/, GAZOLE: /^GAZOLE$/, ESSENCE: /^ESSENCE$/ }[V.nrj]; let fk = 1; if (f) { const tous = rows; rows = rows.filter(x => f.test(x.Energie || '')); if (!rows.length && (V.nrj === 'HNR' || V.nrj === 'HR')) { rows = tous.filter(x => /^ESSENCE$/.test(x.Energie || '')); fk = 0.9; } }
       if (V.ch && rows.length > 1) { const kw = V.ch * 0.7355, p = rows.filter(x => Math.abs((x.Puissance_maximale || 0) - kw) <= kw * 0.15); if (p.length) rows = p; }
       const c = ademeLire();
-      if (rows.length) {
+      if (electriqueConnu) { c[k] = { l: 0, ev: true }; }
+      else if (rows.length) {
         // V274 : consommation ADEME par phase (urbain / route / autoroute) : valeur choisie ensuite selon la vitesse moyenne du trajet ; énergie inconnue = moyenne essence + gazole
         const moy = (rs, nom) => { const v = rs.map(x => { const a = x['Conso_' + nom + '_Min'], b = x['Conso_' + nom + '_Max']; return Number.isFinite(a) ? (Number.isFinite(b) ? (a + b) / 2 : a) : null; }).filter(n => n !== null); return v.length ? v.reduce((s, n) => s + n, 0) / v.length : null; };
         const ph = rs => ({ mix: moy(rs, 'vitesse_mixte'), b: moy(rs, 'basse_vitesse'), m: moy(rs, 'moyenne_vitesse'), h: moy(rs, 'haute_vitesse'), t: moy(rs, 'T-haute_vitesse') });
@@ -632,7 +645,7 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
     } catch (_) { /* hors ligne : on garde la valeur par défaut */ } finally { delete ademeEnCours[k]; }
   };
   const etqConso = (km, mn) => { const V = window.__cpMix && window.__cpMix.veh; if (!V || V.ev || !Number.isFinite(km)) return ''; ademeCharger(V); prixMaj(); const x = txtConso(km, mn); return '<span class="etq etqC" data-ckm="' + km + '" data-cmin="' + (Number.isFinite(mn) ? mn : '') + '"' + (x ? '' : ' style="display:none"') + '>' + x + '</span>'; };
-  const evLiens = () => { const V = window.__cpMix && window.__cpMix.veh; if (!V || !V.ev) return ''; return '<a class="etq etqE" href="https://abetterrouteplanner.com/" target="_blank" rel="noopener">⚡ ABRP</a><a class="etq etqE" href="https://fr.chargemap.com/" target="_blank" rel="noopener">🗺️ Chargemap</a><a class="etq etqE" href="https://www.miio.pt/fr" target="_blank" rel="noopener">🔌 Miio</a>'; };
+  const evLiens = () => { const V = window.__cpMix && window.__cpMix.veh; if (!V) return ''; const A = ademeLire()[ademeCle(V)]; if (!V.ev && !(A && A.ev)) return ''; return '<a class="etq etqE" href="https://abetterrouteplanner.com/" target="_blank" rel="noopener">⚡ ABRP</a><a class="etq etqE" href="https://fr.chargemap.com/" target="_blank" rel="noopener">🗺️ Chargemap</a><a class="etq etqE" href="https://www.miio.pt/fr" target="_blank" rel="noopener">🔌 Miio</a>'; };
   const etqs = h => h ? '<div class="etqs">' + h + '</div>' : '';
   const tagsRapide = r => etqs(etqConso(r.distanceKm, r.durationMinutes) + evLiens());
   const tagsSans = r => { const sp = r.sansPeage; if (!sp || !Number.isFinite(sp.distanceKm) || !Number.isFinite(r.distanceKm)) return ''; return etqs('<span class="etq etqK">' + sgn(sp.distanceKm - r.distanceKm, 'km') + '</span><span class="etq etqT">' + sgnMin(sp.durationMinutes - r.durationMinutes) + '</span>' + etqConso(sp.distanceKm, sp.durationMinutes)); };
