@@ -1,0 +1,205 @@
+{
+  "source": "https://www.ccguillestroisqueyras.fr/wp-content/uploads/2026/12/Horaires-AIGUES-Hiver-2026-2027.pdf",
+  "status": "preparatory_not_routable",
+  "line": "AI",
+  "fareEUR": 0,
+  "stops": [
+    "Ville-Vieille - Gare routière",
+    "Carrefour des Prats",
+    "Molines - La Rua",
+    "Molines - Route de Saint-Véran",
+    "Molines - Station",
+    "Saint-Véran - La Chalp",
+    "Saint-Véran - Saint Ouen",
+    "Saint-Véran - Le Raux",
+    "Saint-Véran - Beauregard"
+  ],
+  "calendar": [
+    {
+      "from": "2026-12-22",
+      "through": "2026-12-31",
+      "weekdays": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "from": "2027-01-07",
+      "through": "2027-02-04",
+      "weekdays": [
+        4
+      ]
+    },
+    {
+      "from": "2027-02-09",
+      "through": "2027-03-04",
+      "weekdays": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "from": "2027-03-11",
+      "through": "2027-03-18",
+      "weekdays": [
+        4
+      ]
+    }
+  ],
+  "weekdaysConvention": "ISO Monday=1",
+  "trips": [
+    {
+      "stopIds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "times": [
+        "10:15",
+        "10:20",
+        "10:22",
+        "10:24",
+        "10:26",
+        "10:28",
+        "10:30",
+        "10:32",
+        "10:37"
+      ]
+    },
+    {
+      "stopIds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "times": [
+        "12:40",
+        "12:45",
+        "12:47",
+        "12:49",
+        "12:51",
+        "12:53",
+        "12:55",
+        "12:57",
+        "13:02"
+      ]
+    },
+    {
+      "stopIds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "times": [
+        "17:10",
+        "17:15",
+        "17:17",
+        "17:19",
+        "17:21",
+        "17:23",
+        "17:25",
+        "17:27",
+        "17:29"
+      ]
+    },
+    {
+      "stopIds": [
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "times": [
+        "09:50",
+        "09:52",
+        "09:54",
+        "09:56",
+        "09:58",
+        "10:00",
+        "10:02",
+        "10:05",
+        "10:10"
+      ]
+    },
+    {
+      "stopIds": [
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "times": [
+        "12:15",
+        "12:17",
+        "12:19",
+        "12:21",
+        "12:23",
+        "12:25",
+        "12:27",
+        "12:30",
+        "12:35"
+      ]
+    },
+    {
+      "stopIds": [
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "times": [
+        "16:45",
+        "16:47",
+        "16:49",
+        "16:51",
+        "16:54",
+        "16:56",
+        "16:58",
+        "17:01",
+        "17:06"
+      ]
+    }
+  ],
+  "conditions": {
+    "onRequestStopIds": [],
+    "groupReservationMin": 10,
+    "groupReservationMax": 15,
+    "phone": "04 92 46 76 18"
+  },
+  "limitations": "GPS et doublons à vérifier. Pas de correspondance Cristillan à 12:40. Divergence 4/5 février sans effet sur les jeudis. Correspondance Molines Pied des pistes à 200 m selon plan."
+}

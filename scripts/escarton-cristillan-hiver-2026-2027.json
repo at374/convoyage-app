@@ -1,0 +1,155 @@
+{
+  "source": "https://www.ccguillestroisqueyras.fr/wp-content/uploads/2026/12/Horaires-CRISTILLAN-Hiver-2026-2027.pdf",
+  "status": "preparatory_not_routable",
+  "line": "CR",
+  "fareEUR": 0,
+  "stops": [
+    "Ville-Vieille - Gare routière",
+    "Le Brasq",
+    "Château-Queyras - Gendarmerie",
+    "L'Estéyère",
+    "La Chapelue - Montbardon",
+    "Maison du Roy",
+    "Ubac de l'Aval",
+    "Ceillac - Centre d'accueil",
+    "Ceillac - Mélezet Station"
+  ],
+  "calendar": [
+    {
+      "from": "2026-12-22",
+      "through": "2026-12-31",
+      "weekdays": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "from": "2027-01-07",
+      "through": "2027-02-04",
+      "weekdays": [
+        4
+      ]
+    },
+    {
+      "from": "2027-02-09",
+      "through": "2027-03-04",
+      "weekdays": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "from": "2027-03-11",
+      "through": "2027-03-18",
+      "weekdays": [
+        4
+      ]
+    }
+  ],
+  "weekdaysConvention": "ISO Monday=1",
+  "trips": [
+    {
+      "stopIds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "times": [
+        "10:15",
+        "10:18",
+        "10:20",
+        "10:22",
+        "10:25",
+        "10:35",
+        "10:45",
+        "10:50",
+        "10:55"
+      ]
+    },
+    {
+      "stopIds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "times": [
+        "17:10",
+        "17:13",
+        "17:15",
+        "17:17",
+        "17:20",
+        "17:30",
+        "17:40",
+        "17:45",
+        "17:50"
+      ]
+    },
+    {
+      "stopIds": [
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        0
+      ],
+      "times": [
+        "09:30",
+        "09:35",
+        "09:40",
+        "09:50",
+        "10:00",
+        "10:03",
+        "10:05",
+        "10:10"
+      ]
+    },
+    {
+      "stopIds": [
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        0
+      ],
+      "times": [
+        "16:25",
+        "16:30",
+        "16:35",
+        "16:45",
+        "16:55",
+        "16:58",
+        "17:00",
+        "17:05"
+      ]
+    }
+  ],
+  "conditions": {
+    "onRequestStopIds": [
+      1
+    ],
+    "groupReservationMin": 10,
+    "groupReservationMax": 15,
+    "phone": "04 92 46 76 18"
+  },
+  "limitations": "GPS et doublons ZOU à vérifier. Le Brasq sur demande uniquement à l'aller. La divergence de fin de période 4/5 février est sans effet puisque seuls les jeudis circulent."
+}
