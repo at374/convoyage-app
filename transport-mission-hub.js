@@ -320,7 +320,14 @@ function fromGTFS(rows,network='Réseau local'){
    const start=i===0?r.originStop:(r.legs?.length===2?(r.interNetwork?r.transferDestinationStop:r.transferStop):null);
    const end=i===raw.length-1?r.destinationStop:(r.transferStop||null);
    const provider=l.network||r.network||network;
-   const mode=provider==='Funiculaire des Arcs'?'Funiculaire':provider==='Transaltitude Isère'?'Car':'Bus';
+   const type=Number(l.routeType??(r.legs?.length?undefined:r.routeType));
+   const mode=provider==='Funiculaire des Arcs'?'Funiculaire':provider==='Transaltitude Isère'?'Car':
+    type===2||(type>=100&&type<200)?'Train':
+    type===0||(type>=900&&type<1000)?'Tram':
+    type===1||(type>=400&&type<500)?'Métro':
+    type===7||(type>=1400&&type<1500)?'Funiculaire':
+    type===6||(type>=1300&&type<1400)?'Téléphérique':
+    type>=200&&type<300?'Car':'Bus';
    const out=leg({mode,line:l.line||r.line,headsign:l.headsign||(r.legs?.length?'':r.headsign),terminus:l.terminus||(r.legs?.length?'':r.terminus),provider,from:start?.name||l.from,to:end?.name||l.to,
     fromPoint:start,toPoint:end,departure:l.departure,arrival:l.arrival});
    // Ligne GTFS brute conservée pour les grilles tarifaires officielles (ex. Y51 : zones par arrêt).
