@@ -107,11 +107,15 @@
   },
   "notes": "Carte à précommander et retirer en mairie; achat ponctuel sans carte à vérifier. Calendrier scolaire et jours fériés à confirmer. Coordonnées non validées.",
   "partialTimetable": {
-    "service": "Lundi à vendredi; samedi matin uniquement selon conditions de vacances scolaires à confirmer",
+    "service": "Colonnes centrales du document officiel, page 1 ; continuité avec les autres colonnes non supposée.",
     "columns": [
       {
         "stopIds": [
+          "1",
+          "2",
+          "3",
           "4",
+          "5b",
           "5",
           "6",
           "7",
@@ -126,7 +130,11 @@
           "14"
         ],
         "times": [
+          "09:14",
+          "09:15",
+          "09:16",
           "09:18",
+          "09:21",
           "09:24",
           "09:27",
           "09:29",
@@ -139,11 +147,16 @@
           "09:40",
           "09:41",
           "09:43"
-        ]
+        ],
+        "service": "lundi-vendredi + samedi matin (conditions exactes samedi à confirmer)"
       },
       {
         "stopIds": [
+          "1",
+          "2",
+          "3",
           "4",
+          "5b",
           "5",
           "6",
           "7",
@@ -158,7 +171,11 @@
           "14"
         ],
         "times": [
+          "10:14",
+          "10:15",
+          "10:16",
           "10:18",
+          "10:21",
           "10:24",
           "10:27",
           "10:29",
@@ -171,11 +188,16 @@
           "10:40",
           "10:41",
           "10:43"
-        ]
+        ],
+        "service": "lundi-vendredi + samedi matin (conditions exactes samedi à confirmer)"
       },
       {
         "stopIds": [
+          "1",
+          "2",
+          "3",
           "4",
+          "5b",
           "5",
           "6",
           "7",
@@ -190,7 +212,11 @@
           "14"
         ],
         "times": [
+          "11:14",
+          "11:15",
+          "11:16",
           "11:18",
+          "11:21",
           "11:24",
           "11:27",
           "11:29",
@@ -203,9 +229,133 @@
           "11:40",
           "11:41",
           "11:43"
-        ]
+        ],
+        "service": "lundi-vendredi + samedi matin (conditions exactes samedi à confirmer)"
+      },
+      {
+        "stopIds": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5b",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14"
+        ],
+        "times": [
+          "12:14",
+          "12:15",
+          "12:16",
+          "12:18",
+          "12:21",
+          "12:24",
+          "12:27",
+          "12:29",
+          "12:30",
+          "12:31",
+          "12:34",
+          "12:38",
+          "12:39",
+          "12:39",
+          "12:40",
+          "12:41",
+          "12:43"
+        ],
+        "service": "lundi-vendredi + samedi matin (conditions exactes samedi à confirmer)"
+      },
+      {
+        "stopIds": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5b",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14"
+        ],
+        "times": [
+          "14:29",
+          "14:30",
+          "14:31",
+          "14:33",
+          "14:36",
+          "14:39",
+          "14:42",
+          "14:44",
+          "14:45",
+          "14:46",
+          "14:49",
+          "14:53",
+          "14:54",
+          "14:54",
+          "14:55",
+          "14:56",
+          "14:58"
+        ],
+        "service": "lundi-vendredi"
+      },
+      {
+        "stopIds": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5b",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14"
+        ],
+        "times": [
+          "16:29",
+          "16:30",
+          "16:31",
+          "16:33",
+          "16:36",
+          "16:39",
+          "16:42",
+          "16:44",
+          "16:45",
+          "16:46",
+          "16:49",
+          "16:53",
+          "16:54",
+          "16:54",
+          "16:55",
+          "16:56",
+          "16:58"
+        ],
+        "service": "lundi-vendredi"
       }
     ]
   },
-  "limitations": "Relevé partiel des colonnes 09h–12h uniquement, ne constitue pas un GTFS; compléter les autres colonnes, l'arrêt hôpital et le parcours avant activation."
+  "limitations": "Six colonnes centrales transcrites (102 passages). Autres colonnes, calendrier, GPS et conditions d'accès à compléter avant activation. Les passages simultanés complexe sportif/crèche sont conservés comme imprimés."
 }
