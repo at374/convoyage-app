@@ -48,11 +48,23 @@ function retaillerP21(j,task){
  if(versP21){
   let coupe=-1;
   for(let i=0;i<legs.length;i++)if(legs[i]&&estArretAeroportGeneve(legs[i].to))coupe=i;
+  // 05/12/2026 (Laurent, mission réelle Ferney-Voltaire → Epagny : bus 28 « Grand-Saconnex, Fret → Genève-Aéroport,
+  // Terminal » jamais coupé) : aucune ligne ne s'ARRÊTE au terminal (le filet ci-dessus ne trouve rien à couper)
+  // quand le trajet repart ENSUITE du terminal vers un arrêt derrière la douane (ex. Terminal → Fret) sans jamais
+  // y être arrivé par une ligne distincte. Dans ce cas, couper avant ce segment (il part d'un point non praticable
+  // à pied depuis le terminal côté secteur France) plutôt que de le garder tel quel.
+  if(coupe<0){for(let i=0;i<legs.length;i++)if(legs[i]&&estArretAeroportGeneve(legs[i].from)){coupe=i-1;break;}}
   if(coupe>=0&&coupe<legs.length-1)legs=legs.slice(0,coupe+1);
  }
  if(depuisP21){
   let coupe=-1;
   for(let i=0;i<legs.length;i++)if(legs[i]&&estArretAeroportGeneve(legs[i].from)){coupe=i;break;}
+  // Symétrique : quand aucune ligne ne PART du terminal (rien à couper ci-dessus) parce que le trajet y ARRIVE
+  // d'abord depuis un arrêt inaccessible à pied (ex. Grand-Saconnex, Fret → Genève-Aéroport, Terminal, cas réel
+  // signalé le 05/12/2026 : « il faut repasser par l'intérieur de l'aéroport... le bus pris au fret est interdit »),
+  // ce segment est lui-même à retirer : on repart du suivant, la marche réelle (via la douane) couvrant alors
+  // tout le trajet jusqu'au terminal.
+  if(coupe<0){for(let i=0;i<legs.length;i++)if(legs[i]&&estArretAeroportGeneve(legs[i].to)){coupe=i+1;break;}}
   if(coupe>0)legs=legs.slice(coupe);
  }
  if(legs===j.legs||!legs.length)return j; // rien à couper, ou coupe impossible sans tout retirer : on garde l'original
@@ -5961,7 +5973,7 @@ function render(host,v,walkMaxKm){
  else if(v.done&&!v.picks.some(p=>p.journey.feasible))host.appendChild(el(doc,'p','cp-hub-none','Transport non confirmé : aucune proposition ne permet d’arriver avec la marge requise, ou une marche/correspondance n’a pas pu être calculée.'));
 }
 
-const api={VERSION,extraWalksComplete,enforceWalkingLimit,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,extraWalksComplete,enforceWalkingLimit,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,dayScheduleForLeg,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
