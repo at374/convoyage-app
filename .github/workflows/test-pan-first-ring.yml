@@ -328,3 +328,16 @@ jobs:
             data/gtfs/${{ matrix.network }}.zip
             data/gtfs/manifest.json
           if-no-files-found: warn
+  zou_rail_inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare regional rail feeds with existing SNCF coverage
+        run: |
+          python3 scripts/audit_zou_rail.py | tee /tmp/zou-rail.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zou-rail-inventory
+          path: /tmp/zou-rail.json
+          if-no-files-found: error
