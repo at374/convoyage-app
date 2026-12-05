@@ -876,5 +876,89 @@
       }
     ]
   },
-  "limitations": "Calendriers scolaires exacts, GPS, continuité entre colonnes et conditions d'accès à vérifier avant activation. Les horaires du samedi matin sont indiqués dans la zone verte sans restriction aux vacances scolaires."
+  "limitations": "Calendriers scolaires exacts, GPS, continuité entre colonnes et conditions d'accès à vérifier avant activation. Les horaires du samedi matin sont indiqués dans la zone verte sans restriction aux vacances scolaires.",
+  "operatingConstraints": {
+    "source": "https://espalion.fr/ad_attachment/navette/Horaires%20navette%20.pdf",
+    "sourcePage": 1,
+    "checkedOn": "2026-12-06",
+    "saturday": {
+      "start": "09:00",
+      "end": "12:55",
+      "schoolHolidayRestriction": false
+    },
+    "explicitTermini": [
+      {
+        "stopId": "9b",
+        "time": "12:55"
+      },
+      {
+        "stopId": "9b",
+        "time": "15:10"
+      },
+      {
+        "stopId": "9b",
+        "time": "18:17",
+        "service": "période scolaire lundi mardi jeudi vendredi"
+      },
+      {
+        "stopId": "9b",
+        "time": "18:10",
+        "service": "mercredi et vacances scolaires"
+      }
+    ],
+    "explicitPauses": [
+      {
+        "stopId": "14",
+        "from": "08:43",
+        "to": "09:00",
+        "service": "vacances scolaires"
+      },
+      {
+        "stopId": "14",
+        "from": "09:43",
+        "to": "10:00"
+      },
+      {
+        "stopId": "14",
+        "from": "10:43",
+        "to": "11:00"
+      },
+      {
+        "stopId": "14",
+        "from": "11:43",
+        "to": "12:00"
+      },
+      {
+        "stopId": "14",
+        "from": "16:58",
+        "to": "17:15"
+      }
+    ],
+    "publishedConnections": [
+      {
+        "direction": "vers Rodez",
+        "regionalDeparture": "07:50",
+        "localArrival": "07:39",
+        "stopId": "14",
+        "service": "période scolaire",
+        "status": "correspondance indiquée sur la grille, quai et horaires régionaux à vérifier"
+      },
+      {
+        "direction": "depuis Rodez",
+        "regionalArrival": "17:10",
+        "localDeparture": "17:15",
+        "stopId": "14",
+        "status": "correspondance indiquée sur la grille, quai et horaires régionaux à vérifier"
+      }
+    ],
+    "routingPolicy": "Ne pas relier automatiquement les segments au-delà des pauses ou terminus ; aucune correspondance garantie sans contrôle du quai."
+  },
+  "accessConditions": {
+    "sourcePage": 2,
+    "cardPriceEUR": 2,
+    "cardPickup": "accueil mairie avec pièce d'identité",
+    "activation": "24 h maximum selon notice pour abonnement",
+    "singleTicketWithoutCard": "non confirmé",
+    "routingStatus": "non confirmé pour voyageur occasionnel"
+  }
 }
