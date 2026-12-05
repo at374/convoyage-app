@@ -41,7 +41,7 @@ def matches(path,name):
         if slug.endswith(suffix):slug=slug[:-len(suffix)]
     n=norm(name)
     aliases={"hauteluce la combe":"la combe","hauteluce le chozal":"le chozal","bisanne 1500 le planay":"le planay","grand panorama":"le grand panorama","chalets d emeraude":"les chalets d emeraude","chalet du lac":"les chalets du lac","portes des saisies":"les portes des saisies","calgary":"le calgary","les saisies le signal":"le signal"}
-    return slug==aliases.get(n,n) or slug==n or (slug.startswith("arret navette ") and slug[14:]==n)
+    return slug==aliases.get(n,n) or slug==n or slug.replace("demeraude","d emeraude")==aliases.get(n,n) or (slug.startswith("arret navette ") and slug[14:]==n)
 result={n:[] for n in names}
 errors=[]
 seen=set()
