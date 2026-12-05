@@ -1,0 +1,5 @@
+# Tricastin — 05/12/2026
+Source https://transport.data.gouv.fr/resources/80961 : GTFS Ardèche 26/11/2026–31/08/2027. Anomalie stop_times : Les Alliberts FR:07268:ZE:41162:ARDECHE vers Entrée Nord FR:07268:ZE:41248:ARDECHE, 686 m en durée nulle, ligne ARDECHE:Line:1000592:LOC. Vérifier course et fiche avant correction ; ne pas inventer de durée.
+https://www.keolis-portes-du-dauphine.fr/fr/nos-lignes/ardeche/lignes-regulieres/ligne-e20-pont-st-esprit-montelimar.html : E20 terminus provisoire Champ de Mars au lieu de gare de Pont-Saint-Esprit jusqu'au 31/12/2026. Vérifier marche de correspondance et renouvellement.
+https://www.laregionvoustransporte.fr/cars-region/cars-region-de-lardeche/ligne/e29-pierrelatte-bourg-saint-andeol/ : grille E29 depuis 01/09/2026. Calendriers dimanche/fériés à vérifier dans grille officielle, sources secondaires contradictoires.
+https://www.ardechecotesud.fr/-Transport-a-la-demande-/index.html : TAD destiné aux habitants du Plateau, mercredi Bourg-Saint-Andéol, vendredi Pierrelatte, 1,50 EUR AR, réservation veille 0475547576 ; actualité et accès non-résidents à confirmer. Aucun test moteur ni modification carte.
