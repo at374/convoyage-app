@@ -1,8 +1,11 @@
-import csv, io, json, zipfile, urllib.request, re, unicodedata
+import csv, io, json, zipfile, urllib.request, re, unicodedata, tempfile
 from pathlib import Path
 def read(z,n):
     if n not in z.namelist():return []
     with z.open(n) as f:return list(csv.DictReader(io.TextIOWrapper(f,encoding='utf-8-sig')))
+def stream(z,n):
+    if n not in z.namelist():return
+    with z.open(n) as f:yield from csv.DictReader(io.TextIOWrapper(f,encoding='utf-8-sig'))
 def norm(s):
     return re.sub(r'[^a-z0-9]','',unicodedata.normalize('NFKD',s or '').encode('ascii','ignore').decode().lower())
 def inspect(z):
@@ -10,14 +13,22 @@ def inspect(z):
     routes={r['route_id']:r for r in read(z,'routes.txt')}
     trips={t['trip_id']:t['route_id'] for t in read(z,'trips.txt')}
     served={r:set() for r in routes}
-    for t in read(z,'stop_times.txt'):
+    for t in stream(z,'stop_times.txt'):
         r=trips.get(t['trip_id'])
         if r in served and stops.get(t['stop_id']):served[r].add(stops[t['stop_id']])
     end=max([c.get('end_date','') for c in read(z,'calendar.txt')]+[c.get('date','') for c in read(z,'calendar_dates.txt') if c.get('exception_type')=='1']+[''])
     return routes,served,len(trips),end
-with urllib.request.urlopen('https://www.data.gouv.fr/api/1/datasets/r/e09ee736-ae5e-48c8-ac13-3839e3f2f74a',timeout=90) as r:data=r.read(80000001)
-assert len(data)<=80000000
-with zipfile.ZipFile(io.BytesIO(data)) as z:routes,served,trips,end=inspect(z)
+with tempfile.TemporaryFile() as tmp:
+    with urllib.request.urlopen('https://www.data.gouv.fr/api/1/datasets/r/e09ee736-ae5e-48c8-ac13-3839e3f2f74a',timeout=90) as r:
+        total=0
+        while chunk:=r.read(1024*1024):
+            total+=len(chunk)
+            if total>512*1024*1024:raise ValueError('Regional archive exceeds 512 MiB audit limit')
+            tmp.write(chunk)
+    tmp.seek(0)
+    with zipfile.ZipFile(tmp) as z:
+        if sum(i.file_size for i in z.infolist())>8*1024**3:raise ValueError('Uncompressed archive exceeds 8 GiB audit limit')
+        routes,served,trips,end=inspect(z)
 existing=[]
 for p in sorted(Path('data/gtfs').glob('*.zip')):
     if not p.name.startswith('cars-region-'):continue
