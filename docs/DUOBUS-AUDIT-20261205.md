@@ -1,0 +1,5 @@
+# Duobus — audit 2026-12-05
+
+Source officielle https://transport.data.gouv.fr/resources/84112?locale=fr : GTFS du 07/07/2026, couverture jusqu'au 31/12/2027, 8 lignes, 145 arrêts, 225 destinations de courses renseignées, 215 correspondances, tarifs et champs TAD absents. https://transport.data.gouv.fr/datasets/duobus-horaires-du-reseau-doyonnax-01 : 44 informations de validation, conformité 100 %. Agrégat Oùra du 04/12 : même échéance.
+
+1er Mai Ouest FR:01014:ZE:72274:OYONNAX et Est FR:01014:ZE:72272:OYONNAX séparés de 2 m selon validateur : vérifier quais, ne pas fusionner automatiquement. Ligne ZIO gare SNCF – Zone Industrielle Ouest, source secondaire https://transports.s33d.fr/reseau/obus ; vérifier dans ZIP. Nantua à contrôler séparément. Audit documentaire, aucun test moteur, aucune modification de carte.
