@@ -89,21 +89,23 @@
       ]
     },
     "C.A.T. Montplain": {
-      "status": "direction-review-required",
+      "status": "single-platform-candidate",
       "platforms": [
-        {
-          "osm_id": 11841399699,
-          "name": "Montplain",
-          "lat": 45.0381701,
-          "lon": 3.0665749,
-          "operator": null,
-          "network": null
-        },
         {
           "osm_id": 11850746190,
           "name": "C.A.T. Montplain",
           "lat": 45.041819,
           "lon": 3.0770127,
+          "operator": null,
+          "network": null
+        }
+      ],
+      "rejectedNameOverlap": [
+        {
+          "osm_id": 11841399699,
+          "name": "Montplain",
+          "lat": 45.0381701,
+          "lon": 3.0665749,
           "operator": null,
           "network": null
         }
@@ -347,7 +349,7 @@
       ]
     },
     "Montplain": {
-      "status": "direction-review-required",
+      "status": "single-platform-candidate",
       "platforms": [
         {
           "osm_id": 11841399699,
@@ -356,7 +358,9 @@
           "lon": 3.0665749,
           "operator": null,
           "network": null
-        },
+        }
+      ],
+      "rejectedNameOverlap": [
         {
           "osm_id": 11850746190,
           "name": "C.A.T. Montplain",
