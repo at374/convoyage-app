@@ -1,0 +1,274 @@
+{
+  "source": "https://www.mobilites-arlysere.fr/wp-content/uploads/2024/11/FH24-Arlysere-Hiver.pdf#page=2",
+  "validFrom": "2026-12-19",
+  "validThrough": "2027-03-21",
+  "stops": {
+    "to_la_giettaz": [
+      "Albertville Gare routière",
+      "Albertville Hôtel de Ville",
+      "Ugine Gare routière",
+      "Saint-Nicolas-la-Chapelle Station-service",
+      "Flumet Office du tourisme",
+      "La Giettaz Village",
+      "La Giettaz Le Plan"
+    ],
+    "to_albertville": [
+      "La Giettaz Le Plan",
+      "La Giettaz Village",
+      "Flumet Centre – Pizzeria",
+      "Saint-Nicolas-la-Chapelle Station-service",
+      "Ugine Gare routière",
+      "Albertville Hôtel de Ville",
+      "Albertville Gare routière"
+    ]
+  },
+  "reservation": {
+    "condition": "Samedis au départ des stations",
+    "deadline": "La veille avant 12 h, heure locale",
+    "source": "Fiche horaire Arlysère"
+  },
+  "rows": [
+    {
+      "direction": "to_la_giettaz",
+      "times": [
+        "11:40",
+        "11:45",
+        "12:00",
+        "12:15",
+        "12:20",
+        "12:35",
+        "12:45"
+      ],
+      "service": "samedi"
+    },
+    {
+      "direction": "to_la_giettaz",
+      "times": [
+        "13:00",
+        "13:05",
+        "13:20",
+        "13:35",
+        "13:40",
+        "13:55",
+        "14:05"
+      ],
+      "service": "quotidien"
+    },
+    {
+      "direction": "to_la_giettaz",
+      "times": [
+        "15:00",
+        "15:05",
+        "15:20",
+        "15:35",
+        "15:40",
+        "15:55",
+        "16:05"
+      ],
+      "service": "samedi"
+    },
+    {
+      "direction": "to_la_giettaz",
+      "times": [
+        "16:50",
+        "16:55",
+        "17:10",
+        "17:25",
+        "17:30",
+        "17:45",
+        "17:55"
+      ],
+      "service": "lundi à jeudi, samedi et dimanche"
+    },
+    {
+      "direction": "to_la_giettaz",
+      "times": [
+        "16:50",
+        "16:55",
+        "17:10",
+        "17:25",
+        "17:30",
+        "17:45",
+        "17:55"
+      ],
+      "service": "vendredi en vacances scolaires zone A"
+    },
+    {
+      "direction": "to_la_giettaz",
+      "times": [
+        "17:45",
+        "17:50",
+        "18:05",
+        "18:20",
+        "18:25",
+        "18:40",
+        "18:50"
+      ],
+      "service": "samedi"
+    },
+    {
+      "direction": "to_la_giettaz",
+      "times": [
+        "18:20",
+        "18:25",
+        "18:40",
+        "18:55",
+        "19:00",
+        "19:15",
+        "19:25"
+      ],
+      "service": "vendredi en période scolaire zone A"
+    },
+    {
+      "direction": "to_albertville",
+      "times": [
+        "06:05",
+        "06:15",
+        "06:25",
+        "06:27",
+        "06:55",
+        "07:05",
+        "07:10"
+      ],
+      "service": "lundi en période scolaire zone A"
+    },
+    {
+      "direction": "to_albertville",
+      "times": [
+        "07:05",
+        "07:15",
+        "07:30",
+        "07:35",
+        "07:55",
+        "08:05",
+        "08:10"
+      ],
+      "service": "20 et 27 février 2027"
+    },
+    {
+      "direction": "to_albertville",
+      "times": [
+        "07:55",
+        "08:05",
+        "08:20",
+        "08:25",
+        "08:45",
+        "08:55",
+        "09:00"
+      ],
+      "service": "samedi"
+    },
+    {
+      "direction": "to_albertville",
+      "times": [
+        "09:50",
+        "10:00",
+        "10:15",
+        "10:20",
+        "10:40",
+        "10:50",
+        "10:55"
+      ],
+      "service": "quotidien"
+    },
+    {
+      "direction": "to_albertville",
+      "times": [
+        "13:20",
+        "13:30",
+        "13:45",
+        "13:50",
+        "14:10",
+        "14:20",
+        "14:25"
+      ],
+      "service": "samedi"
+    },
+    {
+      "direction": "to_albertville",
+      "times": [
+        "15:05",
+        "15:15",
+        "15:30",
+        "15:35",
+        "15:55",
+        "16:05",
+        "16:10"
+      ],
+      "service": "quotidien"
+    }
+  ],
+  "stopLocationCandidates": {
+    "source": "https://www.altibus.com/les-fiches-horaires/",
+    "map": "https://www.google.com/maps/d/u/0/viewer?mid=11jR7DCLwP_cAsnIcLOuURTkQp-2o38nO",
+    "status": "points_cartographiques_sans_quai_par_sens",
+    "stops": {
+      "Albertville Gare routière": [
+        {
+          "name": "ALBERTVILLE Gare routiere",
+          "lat": 45.6728,
+          "lon": 6.3826
+        }
+      ],
+      "Albertville Hôtel de Ville": [
+        {
+          "name": "ALBERTVILLE Hotel de Ville - Dôme",
+          "lat": 45.6752,
+          "lon": 6.3927
+        },
+        {
+          "name": "ALBERTVILLE Hotel de Ville",
+          "lat": 45.6694,
+          "lon": 6.3909
+        }
+      ],
+      "Ugine Gare routière": [
+        {
+          "name": "UGINE Gare Routière",
+          "lat": 45.7461,
+          "lon": 6.4212
+        }
+      ],
+      "Saint-Nicolas-la-Chapelle Station-service": [
+        {
+          "name": "SAINT NICOLAS LA CHAPELLE",
+          "lat": 45.8111,
+          "lon": 6.5063
+        }
+      ],
+      "Flumet Office du tourisme": [
+        {
+          "name": "FLUMET Office de Tourisme Pizzeria",
+          "lat": 45.818,
+          "lon": 6.5138
+        },
+        {
+          "name": "FLUMET Office de Tourisme",
+          "lat": 45.8182,
+          "lon": 6.514
+        }
+      ],
+      "Flumet Centre – Pizzeria": [
+        {
+          "name": "FLUMET Office de Tourisme Pizzeria",
+          "lat": 45.818,
+          "lon": 6.5138
+        }
+      ],
+      "La Giettaz Village": [
+        {
+          "name": "LA GIETTAZ Village",
+          "lat": 45.8619,
+          "lon": 6.4951
+        }
+      ],
+      "La Giettaz Le Plan": [
+        {
+          "name": "LA GIETTAZ Le Plan",
+          "lat": 45.8796,
+          "lon": 6.5248
+        }
+      ]
+    }
+  }
+}
