@@ -110,7 +110,7 @@ test('les missions réservées (disparues de DriiveMe) sont purgées même quand
   // la purge précise par zone (ci-dessous) et, en secours, un seuil large par ancienneté.
   assert.match(source, /async function marquerMissionsStagnantes\(url, key, userId, heures\)/);
   assert.match(source, /last_seen_at: 'lt\.' \+ seuil/);
-  assert.match(source, /const nbStagnantes = await marquerMissionsStagnantes\(SUPABASE_URL, SERVICE_KEY, USER_ID, 48\);/);
+  assert.match(source, /const nbStagnantes = await marquerMissionsStagnantes\(SUPABASE_URL, SERVICE_KEY, USER_ID, 12\);/);
 });
 
 test('la purge précise par zone (enregistrerPassesReussies/marquerMissionsDisparuesPrecisement) reste définie mais n\'est plus appelée pour purger', () => {
@@ -125,7 +125,7 @@ test('la purge précise par zone (enregistrerPassesReussies/marquerMissionsDispa
   assert.doesNotMatch(source, /const nbDisparues = .*marquerMissionsDisparuesPrecisement/);
   assert.doesNotMatch(source, /await marquerMissionsDisparuesPrecisement\(SUPABASE_URL/);
   // Seule purge active : le filet de secours par ancienneté.
-  assert.match(source, /const nbStagnantes = await marquerMissionsStagnantes\(SUPABASE_URL, SERVICE_KEY, USER_ID, 48\);/);
+  assert.match(source, /const nbStagnantes = await marquerMissionsStagnantes\(SUPABASE_URL, SERVICE_KEY, USER_ID, 12\);/);
 });
 
 test('seules les passes réellement complètes (x.complet, couverture confirmée) sont enregistrées comme relues, jamais une zone partiellement lue ou une ville alternative non confirmée', () => {

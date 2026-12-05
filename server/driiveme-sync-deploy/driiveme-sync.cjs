@@ -786,10 +786,14 @@ async function runSync() {
   }
   // Seule purge active : filet de secours par ancienneté, qui ne fait aucune hypothèse sur la couverture
   // géographique d'une recherche — seulement qu'une mission encore disponible aurait dû réapparaître dans AU
-  // MOINS une recherche en 48h, tous départements confondus.
+  // MOINS une recherche en 12h, tous départements confondus.
+  // 05/12/2026 (Laurent : « le delai à 12h00 au lieu de 48h qui est trop long ») : passé de 48h à 12h. Le
+  // recontrôle borné par fiche individuelle (ci-dessous, « recontrôle des anciennes fiches ») reste la
+  // vérification la plus sûre (404/410 explicite = vraiment disparue) : ce filet par ancienneté n'est qu'un
+  // dernier recours pour les missions que ce recontrôle n'a pas encore eu le temps d'atteindre.
   try {
-    const nbStagnantes = await marquerMissionsStagnantes(SUPABASE_URL, SERVICE_KEY, USER_ID, 48);
-    if (nbStagnantes) console.log(`[driiveme-sync] ${nbStagnantes} mission(s) non revue(s) depuis 48h marquée(s) plus_vue (filet de secours)`);
+    const nbStagnantes = await marquerMissionsStagnantes(SUPABASE_URL, SERVICE_KEY, USER_ID, 12);
+    if (nbStagnantes) console.log(`[driiveme-sync] ${nbStagnantes} mission(s) non revue(s) depuis 12h marquée(s) plus_vue (filet de secours)`);
   } catch (e) {
     if (statut === 'ok') statut = 'partiel';
     detail = [detail, 'purge par ancienneté échouée : ' + e.message].filter(Boolean).join(' · ');
