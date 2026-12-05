@@ -225,3 +225,17 @@ jobs:
             data/gtfs/${{ matrix.network }}.zip
             data/gtfs/manifest.json
           if-no-files-found: warn
+  saisies_stops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Discover physical stop candidates for five winter lines
+        run: |
+          set -o pipefail
+          python3 scripts/audit_saisies_osm.py | tee /tmp/saisies-stops.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: saisies-winter-stop-candidates
+          path: /tmp/saisies-stops.json
+          if-no-files-found: error
