@@ -1584,3 +1584,10 @@ test('local GTFS excludes maritime routes including mixed journeys',()=>{
  assert.equal(H.fromGTFS([{...row,legs:[{...row,routeType:3},{...row,routeType:4}]}]).length,0);
  for(const routeType of [0,2,3,6,7,1300,1400])assert.equal(H.fromGTFS([{...row,routeType}]).length,1);
 });
+
+
+test('local GTFS missing route types never become trams',()=>{
+ const row={network:'Réseau test',line:'1',departure:at(8,5),arrival:at(8,35),originStop:{name:'A',...STOP1},destinationStop:{name:'B',...STOP2}};
+ for(const routeType of [undefined,null,'',' ', 'invalid'])assert.equal(H.fromGTFS([{...row,routeType}])[0].legs[0].mode,'Bus');
+ for(const routeType of [0,'0'])assert.equal(H.fromGTFS([{...row,routeType}])[0].legs[0].mode,'Tram');
+});

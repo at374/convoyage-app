@@ -323,7 +323,8 @@ function fromGTFS(rows,network='Réseau local'){
    const start=i===0?r.originStop:(r.legs?.length===2?(r.interNetwork?r.transferDestinationStop:r.transferStop):null);
    const end=i===raw.length-1?r.destinationStop:(r.transferStop||null);
    const provider=l.network||r.network||network;
-   const type=Number(l.routeType??(r.legs?.length?undefined:r.routeType));
+   const rawType=l.routeType??(r.legs?.length?undefined:r.routeType);
+   const type=rawType==null||String(rawType).trim()===''?NaN:Number(rawType);
    const mode=provider==='Funiculaire des Arcs'?'Funiculaire':provider==='Transaltitude Isère'?'Car':
     type===2||(type>=100&&type<200)?'Train':
     type===0||(type>=900&&type<1000)?'Tram':
