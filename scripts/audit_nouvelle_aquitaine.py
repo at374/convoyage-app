@@ -1,0 +1,38 @@
+import csv, io, json, zipfile, urllib.request, re, unicodedata
+from pathlib import Path
+def read(z,n):
+    if n not in z.namelist():return []
+    with z.open(n) as f:return list(csv.DictReader(io.TextIOWrapper(f,encoding='utf-8-sig')))
+def norm(s):
+    return re.sub(r'[^a-z0-9]','',unicodedata.normalize('NFKD',s or '').encode('ascii','ignore').decode().lower())
+def inspect(z):
+    stops={s['stop_id']:norm(s.get('stop_name')) for s in read(z,'stops.txt')}
+    routes={r['route_id']:r for r in read(z,'routes.txt')}
+    trips={t['trip_id']:t['route_id'] for t in read(z,'trips.txt')}
+    served={r:set() for r in routes}
+    for t in read(z,'stop_times.txt'):
+        r=trips.get(t['trip_id'])
+        if r in served and stops.get(t['stop_id']):served[r].add(stops[t['stop_id']])
+    end=max([c.get('end_date','') for c in read(z,'calendar.txt')]+[c.get('date','') for c in read(z,'calendar_dates.txt') if c.get('exception_type')=='1']+[''])
+    return routes,served,len(trips),end
+with urllib.request.urlopen('https://www.data.gouv.fr/api/1/datasets/r/e09ee736-ae5e-48c8-ac13-3839e3f2f74a',timeout=90) as r:data=r.read(80000001)
+assert len(data)<=80000000
+with zipfile.ZipFile(io.BytesIO(data)) as z:routes,served,trips,end=inspect(z)
+existing=[]
+for p in sorted(Path('data/gtfs').glob('*.zip')):
+    if not p.name.startswith('cars-region-'):continue
+    with zipfile.ZipFile(p) as z: rr,ss,tt,ee=inspect(z)
+    existing.append({'archive':p.name,'routes':len(rr),'trips':tt,'calendar_end':ee,'data':[(norm(r.get('route_short_name')),ss[i],i) for i,r in rr.items()]})
+results=[]
+for i,r in routes.items():
+    a=served[i]; candidates=[]
+    for e in existing:
+        for code,b,j in e['data']:
+            score=len(a&b)/max(1,len(a|b))
+            if i==j or score>=0.35:
+                candidates.append({'archive':e['archive'],'route_id':j,'same_id':i==j,'same_code':code==norm(r.get('route_short_name')),'stop_jaccard':round(score,3)})
+    candidates.sort(key=lambda c:(c['same_id'],c['stop_jaccard'],c['same_code']),reverse=True)
+    results.append({'route_id':i,'code':r.get('route_short_name'),'name':r.get('route_long_name'),'stops':len(a),'matches':candidates[:5]})
+report={'regional_routes':len(routes),'regional_trips':trips,'calendar_end':end,'existing':[{k:v for k,v in e.items() if k!='data'} for e in existing],'unmatched':[r for r in results if not r['matches']],'routes':results,'warning':'Stop-name similarity is a screening tool, not timetable equivalence.'}
+print(json.dumps(report,ensure_ascii=False,indent=2))
+assert routes and existing
