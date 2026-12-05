@@ -1568,3 +1568,11 @@ test('additional-search buttons query providers and retain previous cards on suc
  v.extraSearching=true;
  assert.equal(button('after').disabled,true);
 });
+
+test('local GTFS preserves official rail and cable transport modes',()=>{
+ const cases=[[2,'Train'],[100,'Train'],[0,'Tram'],[1,'Métro'],[6,'Téléphérique'],[7,'Funiculaire'],[200,'Car'],[3,'Bus']];
+ for(const [routeType,mode] of cases){
+  const [j]=H.fromGTFS([{network:'Réseau test',routeType,line:'1',departure:at(8,5),arrival:at(8,35),originStop:{name:'A',...STOP1},destinationStop:{name:'B',...STOP2}}]);
+  assert.equal(j.legs[0].mode,mode,String(routeType));
+ }
+});
