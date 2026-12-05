@@ -1591,3 +1591,17 @@ test('local GTFS missing route types never become trams',()=>{
  for(const routeType of [undefined,null,'',' ', 'invalid'])assert.equal(H.fromGTFS([{...row,routeType}])[0].legs[0].mode,'Bus');
  for(const routeType of [0,'0'])assert.equal(H.fromGTFS([{...row,routeType}])[0].legs[0].mode,'Tram');
 });
+
+
+test('overlapping local and regional bus feeds merge only matching complete rides',()=>{
+ const make=(provider,from=STOP1,dep=at(8,0),line='1',fare=null)=>H.assess({source:provider,sources:[provider],legs:[bus(dep,at(8,30),from,STOP2,{provider,line,fare})]},{latestArrival:at(10,0)});
+ const local=make("Mont'en Bus Monteux",STOP1,at(8,0),'1',{amount:2,currency:'EUR',source:'official'});
+ const regional=make('ZOU Proximité (cars régionaux PACA)',{lat:STOP1.lat+0.0001,lon:STOP1.lon});
+ const merged=H.rank([local,regional]);
+ assert.equal(merged.total,1);
+ assert.equal(merged.picks[0].journey.price.label,'2,00 €');
+ assert.equal(merged.picks[0].journey.sources.length,2);
+ assert.equal(H.rank([local,make('ZOU Proximité',STOP1,at(8,1))]).total,2);
+ assert.equal(H.rank([local,make('ZOU Proximité',STOP1,at(8,0),'2')]).total,2);
+ assert.equal(H.rank([local,make('ZOU Proximité',{lat:STOP1.lat+0.002,lon:STOP1.lon})]).total,2);
+});

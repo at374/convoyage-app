@@ -998,6 +998,36 @@ function mergeRideDetails(target,source){
   if(!leg.terminus&&other?.terminus)leg.terminus=other.terminus;
  }
 }
+// Only compare known overlapping local/regional sources, and only when every
+// transit leg has matching line, stop labels, exact times and nearby coordinates.
+// Do not merge based on proximity alone or on partial segment overlap.
+function overlappingBusJourney(a,b){
+ const family=l=>{
+  const provider=scheduleLabel(l.provider);
+  if(/mont en bus|sorg en bus/.test(provider))return 'paca-local';
+  if(/zou proximite/.test(provider))return 'paca-regional';
+  if(/uggo/.test(provider))return 'occitanie-local';
+  if(/lio.*occitanie/.test(provider))return 'occitanie-regional';
+  return '';
+ };
+ const x=(a.legs||[]).filter(l=>!isFoot(l)),y=(b.legs||[]).filter(l=>!isFoot(l));
+ if(!x.length||x.length!==y.length)return false;
+ let overlap=false;
+ for(let i=0;i<x.length;i++){
+  const l=x[i],r=y[i],lf=family(l),rf=family(r);
+  if(signature({legs:[l]})===signature({legs:[r]}))continue;
+  if(!lf||!rf||lf===rf||lf.split('-')[0]!==rf.split('-')[0]||
+   !['Bus','Car'].includes(l.mode)||!['Bus','Car'].includes(r.mode))return false;
+  const line=scheduleLabel(l.line),from=scheduleLabel(l.from),to=scheduleLabel(l.to);
+  if(!line||!from||!to||line!==scheduleLabel(r.line)||from!==scheduleLabel(r.from)||to!==scheduleLabel(r.to))return false;
+  const dep=ms(l.departure),arr=ms(l.arrival);
+  if(!Number.isFinite(dep)||!Number.isFinite(arr)||dep!==ms(r.departure)||arr!==ms(r.arrival))return false;
+  const points=[pt(l.fromPoint),pt(r.fromPoint),pt(l.toPoint),pt(r.toPoint)];
+  if(points.some(p=>!p)||meters(points[0],points[1])>50||meters(points[2],points[3])>50)return false;
+  overlap=true;
+ }
+ return overlap;
+}
 function rank(items,task={},includeLongWalk=false){
  const seen=new Map();
  for(const j of items){if(!j||j.durationMinutes===null)continue;
@@ -1013,8 +1043,10 @@ function rank(items,task={},includeLongWalk=false){
    j.legs?.[j.legs.length-1]?.toPoint?.lat,j.legs?.[j.legs.length-1]?.toPoint?.lon,
    Math.round(ms(j.departure)/60000),Math.round(ms(j.arrival)/60000)
   ].join('|'):signature(j);
-  const old=seen.get(k);
-  if(!old){seen.set(k,j);continue;}
+  const alias=!walkingJourney&&!seen.has(k)?[...seen.entries()].find(([,candidate])=>overlappingBusJourney(candidate,j))?.[0]:undefined;
+  const key=alias??k;
+  const old=seen.get(key);
+  if(!old){seen.set(key,j);continue;}
   // Fusion : garder la version la plus complète (marches, prix, temps réel) et cumuler les sources.
   // Comparer les critères dans l'ordre : un prix connu ne doit jamais
   // remplacer un doublon réalisable par une version non réalisable.
@@ -1023,7 +1055,7 @@ function rank(items,task={},includeLongWalk=false){
   const qj=quality(j),qo=quality(old);
   const firstDifference=qj.findIndex((v,i)=>v!==qo[i]);
   const better=firstDifference>=0&&qj[firstDifference]>qo[firstDifference]?j:old;
-  seen.set(k,{...better,sources:[...new Set([...(old.sources||[]),...(j.sources||[])])]});
+  seen.set(key,{...better,sources:[...new Set([...(old.sources||[]),...(j.sources||[])])]});
  }
  let all=[...seen.values()].filter(j=>!Array.isArray(j.reasons)||!((!task.afterMissedTransport&&j.reasons.includes('arrivée après l’heure de mission'))||j.reasons.includes('trajet hors plage de jour ou date de mission')||!includeLongWalk&&j.reasons.some(r=>String(r).startsWith('marche trop longue'))));
  // 21/11/2026 : un même véhicule réel (même ligne GTFS, même course, même date) ressort parfois de
