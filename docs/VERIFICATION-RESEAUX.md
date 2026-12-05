@@ -2,7 +2,7 @@
 
 Généré le 2026-12-05 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1414 / 1424 contrôles réussis ; 5 calendriers expirés ; 5 échecs.**
+**1417 / 1426 contrôles réussis ; 5 calendriers expirés ; 4 échecs.**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -1027,7 +1027,9 @@ Généré le 2026-12-05 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | idfm-idfm-operator-100-route-idfm-c01383 (dimanche) | idfm-idfm-operator-100-route-idfm-c01383.zip | 3918 | OK | 2026-12-06 14:27:05 retrouvée (144 départs proposés) |
 | idfm-idfm-operator-100-route-idfm-c01383 (semaine) | idfm-idfm-operator-100-route-idfm-c01383.zip | 3918 | OK | 2026-12-07 09:01:00 retrouvée (230 départs proposés) |
 | idfm-idfm-operator-100-route-idfm-c01383 (samedi) | idfm-idfm-operator-100-route-idfm-c01383.zip | 3918 | OK | 2026-12-12 18:10:10 retrouvée (183 départs proposés) |
-| idfm-idfm-operator-100-route-idfm-c01385 | idfm-idfm-operator-100-route-idfm-c01385.zip | 1170 | ÉCHEC | aucune course dans l’emprise sur 8 jours ; services actifs : 1170/1170 courses ; arrêts dans emprise : 6/6 ; courses actives avec deux arrêts : 1170 ; dernière date publiée : 20261226 ; emprise réelle : [48.88451986846613, 2.341883998768131, 48.88580839926459, 2.3431564075688756] |
+| idfm-idfm-operator-100-route-idfm-c01385 (dimanche) | idfm-idfm-operator-100-route-idfm-c01385.zip | 1170 | OK | 2026-12-06 09:18:00 retrouvée (555 départs proposés) |
+| idfm-idfm-operator-100-route-idfm-c01385 (semaine) | idfm-idfm-operator-100-route-idfm-c01385.zip | 1170 | OK | 2026-12-07 09:18:00 retrouvée (555 départs proposés) |
+| idfm-idfm-operator-100-route-idfm-c01385 (samedi) | idfm-idfm-operator-100-route-idfm-c01385.zip | 1170 | OK | 2026-12-12 09:18:00 retrouvée (585 départs proposés) |
 | idfm-idfm-operator-100-route-idfm-c01374 (dimanche) | idfm-idfm-operator-100-route-idfm-c01374.zip | 2662 | OK | 2026-12-06 06:53:25 retrouvée (283 départs proposés) |
 | idfm-idfm-operator-100-route-idfm-c01374 (semaine) | idfm-idfm-operator-100-route-idfm-c01374.zip | 2662 | OK | 2026-12-07 13:09:00 retrouvée (417 départs proposés) |
 | idfm-idfm-operator-100-route-idfm-c01374 (samedi) | idfm-idfm-operator-100-route-idfm-c01374.zip | 2662 | OK | 2026-12-12 14:14:50 retrouvée (359 départs proposés) |
