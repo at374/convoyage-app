@@ -115,10 +115,6 @@ EXTRACT = [
 # flux réel. Si le premier passage CI réel échoue (« aucun arrêt dans la zone ») ou produit un flux
 # anormalement petit/gros, élargir ou resserrer avant de considérer le réseau comme fiable.
 FILTERED_MIRROR = [
-    {'id': 'eau-dolle-express', 'network': "Eau d’Olle Express Allemond – Oz", 'dataset': 'telecabine-eau-dolle-express-allemond-oz',
-     'url': 'https://static.data.gouv.fr/resources/telecabine-eau-dolle-express-allemond-oz/20261118-085259/gtfs-telecabine-eau-dolle-express-hiver-2026-avril-2027-b.zip', 'bounds': [45.10,5.99,45.17,6.11]},
-    {'id': 'grenoble-bastille', 'network': 'Téléphérique de la Bastille Grenoble', 'dataset': 'horaires-theoriques-du-telepherique-de-la-bastille',
-     'url': 'https://data.mobilites-m.fr/api/gtfs/BUL', 'bounds': [45.18,5.71,45.21,5.74]},
     {'id': 'zou-proximite-sophia', 'network': 'ZOU ! Proximité (Nice, Sophia Antipolis, Grasse, Cannes)',
      'url': 'https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/',
      'pattern': r'^zop:2$', 'route_ids': {'ZOP:620', 'ZOP:622', 'ZOP:630', 'ZOP:631', 'ZOP:632', 'ZOP:636', 'ZOP:637', 'ZOP:650', 'ZOP:653', 'ZOP:660', 'ZOP:662', 'ZOP:663', 'ZOP:664'},
@@ -474,6 +470,10 @@ FILTERED_MIRROR = [
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [
+    {'id': 'eau-dolle-express', 'network': "Eau d’Olle Express Allemond – Oz", 'dataset': 'telecabine-eau-dolle-express-allemond-oz',
+     'url': 'https://static.data.gouv.fr/resources/telecabine-eau-dolle-express-allemond-oz/20261118-085259/gtfs-telecabine-eau-dolle-express-hiver-2026-avril-2027-b.zip', 'bounds': [45.10,5.99,45.17,6.11]},
+    {'id': 'grenoble-bastille', 'network': 'Téléphérique de la Bastille Grenoble', 'dataset': 'horaires-theoriques-du-telepherique-de-la-bastille',
+     'url': 'https://data.mobilites-m.fr/api/gtfs/BUL', 'bounds': [45.18,5.71,45.21,5.74]},
     # Première couronne AURA : candidats PAN, validation avant publication.
     {'id': 'plm-paray', 'network': 'PLM Paray-le-Monial', 'dataset': 'bus-plm',
      'url': 'https://transport.data.gouv.fr/resources/84245/download', 'bounds': [46.38,4.03,46.50,4.18]},
