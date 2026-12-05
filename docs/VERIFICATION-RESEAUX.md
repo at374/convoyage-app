@@ -2,7 +2,7 @@
 
 Généré le 2026-12-05 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1411 / 1424 contrôles réussis ; 5 calendriers expirés ; 8 échecs.**
+**1414 / 1424 contrôles réussis ; 5 calendriers expirés ; 5 échecs.**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -111,9 +111,9 @@ Généré le 2026-12-05 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | skibus-courchevel (dimanche) | skibus-courchevel.zip | 454 | OK | 2026-12-06 08:15:00 retrouvée (25 départs proposés) |
 | skibus-courchevel (semaine) | skibus-courchevel.zip | 454 | OK | 2026-12-07 08:15:00 retrouvée (25 départs proposés) |
 | skibus-courchevel (samedi) | skibus-courchevel.zip | 454 | OK | 2026-12-12 07:15:00 retrouvée (9 départs proposés) |
-| courchevel-cable (dimanche) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-06 07:30:00 non retrouvée (0 départs proposés) |
-| courchevel-cable (semaine) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-07 07:30:00 non retrouvée (0 départs proposés) |
-| courchevel-cable (samedi) | courchevel-cable.zip | 6 | ÉCHEC | 2026-12-12 07:30:00 non retrouvée (0 départs proposés) |
+| courchevel-cable (dimanche) | courchevel-cable.zip | 6 | OK | 2026-12-06 plage 07:30:00–23:30:00 retrouvée (intervalle de 60 s) |
+| courchevel-cable (semaine) | courchevel-cable.zip | 6 | OK | 2026-12-07 plage 07:30:00–23:30:00 retrouvée (intervalle de 60 s) |
+| courchevel-cable (samedi) | courchevel-cable.zip | 6 | OK | 2026-12-12 plage 07:30:00–23:30:00 retrouvée (intervalle de 60 s) |
 | navettes-tignes (dimanche) | navettes-tignes.zip | 239 | OK | 2026-12-06 08:30:00 retrouvée (8 départs proposés) |
 | navettes-tignes (semaine) | navettes-tignes.zip | 239 | OK | 2026-12-07 08:30:00 retrouvée (8 départs proposés) |
 | tignes_2100_hiver (samedi) | tignes-2100-hiver.zip | 57 | OK | 2026-12-12 06:30:00 retrouvée (20 départs proposés) |
