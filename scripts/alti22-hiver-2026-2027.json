@@ -494,5 +494,52 @@
     "phone": "+33479282000",
     "timeZone": "Europe/Paris",
     "source": "https://www.lessaisies.com/une-fois-sur-place/transport-et-stationnement/bus-et-navettes/"
+  },
+  "stopLocationCandidates": {
+    "source": "https://www.altibus.com/les-fiches-horaires/",
+    "map": "https://www.google.com/maps/d/u/0/viewer?mid=11jR7DCLwP_cAsnIcLOuURTkQp-2o38nO",
+    "status": "points_cartographiques_sans_quai_par_sens",
+    "stops": {
+      "Albertville Gare routière": {
+        "lat": 45.6728,
+        "lon": 6.3826
+      },
+      "Albertville Hôtel de Ville": {
+        "lat": 45.6694,
+        "lon": 6.3909
+      },
+      "Le Praz": {
+        "lat": 45.7482,
+        "lon": 6.5786
+      },
+      "Mont-Blanc": {
+        "lat": 45.7492,
+        "lon": 6.5829
+      },
+      "Les Pémonts": {
+        "lat": 45.7445,
+        "lon": 6.5678
+      },
+      "Nantailly": {
+        "lat": 45.7442,
+        "lon": 6.5593
+      },
+      "Les Carrets": {
+        "lat": 45.7533,
+        "lon": 6.545
+      },
+      "Belambra": {
+        "lat": 45.7457,
+        "lon": 6.5379
+      },
+      "Les Saisies Office de Tourisme": {
+        "lat": 45.7573,
+        "lon": 6.5392
+      },
+      "Les Saisies Parking du col": {
+        "lat": 45.7605,
+        "lon": 6.5336
+      }
+    }
   }
 }
