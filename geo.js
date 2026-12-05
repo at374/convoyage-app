@@ -690,7 +690,13 @@
           }
         }
         candidats.sort((a,b)=>a.ecart-b.ecart);
-        if(candidats.length){const {lat,lng,precision}=candidats[0];return {cle,trouve:true,point:{lat,lng,precision}};}
+        // 05/12/2026 : un candidat « le plus proche » peut être à des centaines de numéros d'écart (adresse
+        // différente plus loin sur une rue très longue, ou simplement un mauvais numéro renvoyé par le
+        // géocodeur) — ce n'est alors plus un voisin vérifié mais un résultat inventé. Plafond raisonnable pour
+        // un repli « numéro voisin » (quelques portes d'écart), confirmé par les régressions existantes
+        // (geo-nearest-number.test.cjs : écart 2 accepté ; geo-numero-virgule.test.cjs : écart 410 rejeté).
+        const ECART_MAX_VOISIN = 20;
+        if(candidats.length && candidats[0].ecart <= ECART_MAX_VOISIN){const {lat,lng,precision}=candidats[0];return {cle,trouve:true,point:{lat,lng,precision}};}
         const res=await fetchFn('https://data.geopf.fr/geocodage/search?limit=10&type=street&q='+encodeURIComponent([rue,x.cp,x.v].filter(Boolean).join(' ')));
         if(res?.ok)for(const f of ((await res.json()).features||[])){
           const p=f.properties||{},[lng,lat]=f.geometry?.coordinates||[];
