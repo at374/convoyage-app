@@ -1,0 +1,5 @@
+# Bugey Sud — audit 2026-12-05
+
+Sources https://ccbugeysud.com/nos-services/la-navette/ : navette Belley toutes les heures lundi-vendredi 06:30–19:20, samedi 08:00–18:00. Amplitudes, pas heures de départ exactes.
+https://station.illiwap.com/en/public/bugeysud/actu/car-region-fiches-horaires (16/09/2026) : A73/S02 deux allers-retours dimanche supplémentaires, quatre services matin semaine, un mercredi après-midi, un soir semaine ; A45 départ Virieu 19:00 déplacé à 19:10 ; A47 départ Belley 08:00 Bd du Mail au lieu de 07:50 lycée ; A43 inchangée ; A93 exclusivement sur réservation. Tarif régional annoncé 2,30 EUR. A45 valide 24/08/2026–22/08/2027 https://www.laregionvoustransporte.fr/cars-region/cars-region-de-lain/ligne/a45-virieu-le-grand-belley/.
+https://ccbugeysud.com/nos-services/tad/ : TAD communautaire réservé à publics éligibles, inscription préalable, maximum 4 trajets/semaine, réservation veille avant midi. Ne pas proposer comme service universel. Distinguer A93 ouverte à tous sur réservation. Correspondances Culoz A43, Virieu A45/A47. Audit documentaire : aucun test ZIP, GPS ou moteur, carte inchangée.
