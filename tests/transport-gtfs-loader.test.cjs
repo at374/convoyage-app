@@ -212,3 +212,12 @@ test('GTFS-Flex compact: keeps only window rows, not the complete regional stop_
  assert.equal(rows[0].start_pickup_drop_off_window,'09:00:00');
  assert.ok(!feed.files['stop_times.txt'].includes('08:00:00'));
 });
+
+test('flux réel avec en-têtes entre guillemets (Pays de Gex) : accepté et indexé',async()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ globalThis.CPGTFSIndex=require('../transport-gtfs-index.js');
+ const bytes=fs.readFileSync(path.join(__dirname,'..','data','gtfs','pays-de-gex.zip'));
+ const feed=await require('../transport-gtfs-loader.js').loadResource({format:'GTFS',url:'https://local.test/pays-de-gex.zip',network:'Pays de Gex'},
+  {fetcher:async()=>new Response(bytes,{status:200,headers:{'content-type':'application/zip'}}),retainSourceTables:false});
+ assert.ok(feed.index.counts.stopTimes>0);
+});

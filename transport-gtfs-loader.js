@@ -141,7 +141,7 @@ function validateTables(files){
  }
  // GTFS classique : horaires fixes et arrêt précis. GTFS-Flex : fenêtres
  // horaires et localisation par arrêt ou groupe, sans départ garanti.
- const stopTimesHeader=files['stop_times.txt'].split('\n',1)[0].replace(/^\uFEFF/,'').trim().split(',');
+ const stopTimesHeader=files['stop_times.txt'].split('\n',1)[0].replace(/^\uFEFF/,'').trim().split(',').map(s=>s.trim().replace(/^"|"$/g,''));
  const has=(column)=>stopTimesHeader.includes(column);
  const scheduled=has('arrival_time')&&has('departure_time')&&has('stop_id');
  const flex=has('start_pickup_drop_off_window')&&has('end_pickup_drop_off_window')&&
@@ -194,7 +194,7 @@ async function loadResource(resource,{fetcher=root.fetch,signal,timeoutMs=30000,
   const indexedStopTimes=[...index.timesByTrip.values()].reduce((total,rows)=>total+rows.length,0);
   const rawStopTimes=extracted.files['stop_times.txt']||'';
   const headers=rawStopTimes.slice(0,rawStopTimes.indexOf('\n')<0?rawStopTimes.length:rawStopTimes.indexOf('\n'))
-   .replace(/\r$/,'').replace(/^\uFEFF/,'').split(',');
+   .replace(/\r$/,'').replace(/^\uFEFF/,'').split(',').map(s=>s.trim().replace(/^"|"$/g,''));
   const hasFlexWindows=headers.includes('start_pickup_drop_off_window')&&headers.includes('end_pickup_drop_off_window');
   if(!index.counts.stops||!index.counts.routes||!index.sourceTrips||!index.counts.stopTimes||
     (!indexedStopTimes&&!index.skippedStopTimes&&!hasFlexWindows))
