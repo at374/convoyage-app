@@ -4,6 +4,9 @@ on:
     paths:
       - 'scripts/build_regional_gtfs.py'
       - 'tests/test_gtfs_batch.py'
+      - 'scripts/audit-pan-national.cjs'
+      - 'scripts/otp-pan-discover.cjs'
+      - 'data/gtfs/manifest.json'
       - 'transport-mission-hub.js'
       - '.github/workflows/test-pan-first-ring.yml'
   workflow_dispatch:
@@ -45,3 +48,21 @@ jobs:
           name: pan-first-ring-pairs
           path: /tmp/pan-first-ring.json
           if-no-files-found: ignore
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inventory national catalogue by geographic priority
+        run: |
+          node --check scripts/audit-pan-national.cjs
+          node scripts/audit-pan-national.cjs
+      - name: Preserve national inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: pan-national-inventory
+          path: tmp/audit-pan-national.json
+          if-no-files-found: error
