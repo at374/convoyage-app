@@ -139,3 +139,12 @@ PR 583 fusionnée (19caeff7739e3bb7b4eedd0663837d8b3a217eeb), validation Agenda 
 - Le [plan hiver de La Rosière](https://www.larosiere.net/wp-content/uploads/2026/11/FicheA4-Rosiere2027-1.pdf) présente quatre lignes gratuites et une navette du soir du 12 décembre au 17 avril. La liaison payante S80 vers Séez et Bourg-Saint-Maurice est déjà distincte dans le dépôt.
 - Le [GTFS communal 84133](https://transport.data.gouv.fr/resources/84133) téléchargé couvre seulement l’été 2026 et fournit dix points candidats, dont Club Med, Camping–La Forêt, Place des Eucherts et Centre–Office de tourisme. Ne pas étendre son calendrier ni supposer que ces points sont les quais d’hiver. Vérifier les arrêts spécifiques au plan d’hiver (Maison du Ski, Sommet Averne et Le Gollet notamment).
 - Valmorel : nouveau téléchargement Zenbus, aucune ligne de course. Montmartre : audit national en cours, dernier total publié 1 414/1 424.
+
+## Montmartre — nouvel audit publié
+
+- [Reconstruction 47508217873](https://github.com/at374/convoyage-app/actions/runs/47508217873) réussie. [Rapport publié](https://github.com/at374/convoyage-app/commit/6304c39d8970f4db350e239805a1113db2f960cb) : 1 417/1 426 (99,37 %), 5 calendriers expirés et 4 échecs. Montmartre C01385 : 3/3 à 09 h 18 les 6, 7 et 12 décembre. Courchevel reste à 3/3.
+
+## La Rosière — rapprochement des arrêts
+
+- Huit points de l’archive été 84133 correspondent par nom, avec variantes, à des arrêts figurant dans la grille d’hiver : Camping, Place des Eucherts, Entrée Station, Le Lycopode, Office de tourisme, Les Marmottons, Écrin Blanc et Club Med. Ils restent des candidats pour l’hiver. Le plan distingue Place des Eucherts de Village des Eucherts ; l’équivalence entre Village des Eucherts et « Les Eucherts – Plan de l’Arc » reste à vérifier.
+- Sommet Averne, Maison du Ski et Le Gollet ne sont pas géolocalisés dans ce ZIP. Le plan détaille les courses partielles et les renforts saisonniers : ne pas compléter automatiquement les cellules vides. La navette du soir circule du lundi au jeudi. Vérifier les points manquants avant activation.
