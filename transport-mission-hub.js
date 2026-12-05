@@ -302,6 +302,9 @@ function fromGTFS(rows,network='Réseau local'){
  const selected=[],bestDirect=new Map();
  for(const r of Array.isArray(rows)?rows:[]){
   if(!r)continue;
+  // Exclude maritime GTFS modes, including any maritime leg in a transfer itinerary.
+  const segments=Array.isArray(r.legs)&&r.legs.length?r.legs:[r];
+  if(segments.some(l=>{const type=Number(l?.routeType);return type===4||(type>=1000&&type<1100)||(type>=1200&&type<1300);}))continue;
   const isDirect=!Array.isArray(r.legs)||r.legs.length===0;
   const tripId=r.tripId||r.trip_id;
   const access=Number(r.accessDistanceMeters??r.originStop?.distanceMeters);
