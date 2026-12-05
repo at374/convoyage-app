@@ -87,3 +87,8 @@ PR 583 fusionnée (19caeff7739e3bb7b4eedd0663837d8b3a217eeb), validation Agenda 
 - [Réseau Mistral](https://www.reseaumistral.com/se-deplacer/infos-trafic/jusquau-0602-fermeture-annuelle-du-telepherique) annonce la fermeture annuelle à compter du 26 novembre 2026 et une réouverture prévue le samedi 6 février 2027.
 - Le [ZIP distribué](https://at374.github.io/convoyage-app/data/gtfs/mistral-telepherique-faron.zip) reprend le 7 février. Le zéro course active dans la fenêtre d’audit de 60 jours s’explique par cette fermeture. Le 6 février reste à confirmer dans les données horaires du producteur. Ne pas déduire les heures de service du seul avis de réouverture.
 - La publication Courchevel et l’audit Montmartre sont toujours en attente au dernier contrôle. Audit national en ligne : 1 411/1 424, 5 calendriers expirés, 8 échecs.
+
+## U Vagabondu — période de circulation vérifiée
+
+- La [Communauté de communes Spelunca-Liamone](https://www.spelunca-liamone.corsica/transports/) indique que les cinq lignes régulières circulent du 1er juin au 30 septembre. Le ZIP régulier manque dans l’audit, mais aucune desserte régulière n’est attendue le 5 décembre.
+- Le TAD fonctionne toute l’année pour les déplacements vers les services de proximité. Il nécessite une réservation au moins 24 heures à l’avance. Traiter son périmètre et ses conditions séparément avant de proposer un trajet de convoyage.
