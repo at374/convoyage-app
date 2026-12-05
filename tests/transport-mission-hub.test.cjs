@@ -1625,3 +1625,12 @@ test('PLM and Grenoble Bastille use documented adult single fares',()=>{
  assert.equal(H.priceOf({legs:[{...cable,departure:at(8,0,'2027-01-02')}]}).status,'unknown');
  assert.equal(H.priceOf({legs:[{...plm,fare:{amount:1.5,currency:'EUR',source:'official GTFS'}}]}).label,'1,50 €');
 });
+
+
+test('UGGO official free fares are limited to documented lines and dates',()=>{
+ const mk=(line,day='2026-12-07')=>bus(at(8,0,day),at(8,30,day),STOP1,STOP2,{provider:'UGGO Gard rhodanien',line});
+ for(const line of ['18','19','31'])assert.equal(H.priceOf({legs:[mk(line)]}).label,'0,00 €');
+ for(const line of ['118','18 scolaire','30','121'])assert.equal(H.priceOf({legs:[mk(line)]}).status,'unknown');
+ assert.equal(H.priceOf({legs:[mk('18','2026-08-31')]}).status,'unknown');
+ assert.equal(H.priceOf({legs:[mk('18','2027-01-02')]}).status,'unknown');
+});

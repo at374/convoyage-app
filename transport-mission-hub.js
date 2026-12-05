@@ -750,6 +750,10 @@ function priceOf(j,fareFor){
   if(provider==='plm paray le monial'&&l.mode==='Bus')
    return {amount:1,currency:'EUR',network:'plm-paray',validityMinutes:null,source:'https://www.legrandcharolais.fr/transports-urbains.html'};
   const departure=ms(l.departure);
+  if(provider==='uggo gard rhodanien'&&['Bus','Car'].includes(l.mode)&&
+     /^(18|19|31)$/.test(String(l.line||'').trim())&&Number.isFinite(departure)&&
+     departure>=Date.parse('2026-09-01T00:00:00+02:00')&&departure<Date.parse('2027-01-01T00:00:00+01:00'))
+   return {amount:0,currency:'EUR',network:'uggo-gard-rhodanien',validityMinutes:null,source:'https://www.uggomobilite.com/news/nouvelleslignesdebus/'};
   if(provider==='telepherique de la bastille grenoble'&&l.mode==='Téléphérique'&&
      Number.isFinite(departure)&&new Intl.DateTimeFormat('fr-FR',{year:'numeric',timeZone:'Europe/Paris'}).format(new Date(departure))==='2026')
    return {amount:6.6,currency:'EUR',network:'grenoble-bastille',validityMinutes:null,source:'https://bastille-grenoble.fr/tarifs-individuels/ — tarifs 2026'};
