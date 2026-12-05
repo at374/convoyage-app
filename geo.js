@@ -548,6 +548,35 @@
     return { a, v, cp, d };
   };
   const cleAdresse = (m, cote) => { const x = adresseDe(m, cote); return x.v ? ['geo-v6', paysMission(m,cote) || '', x.a, x.cp || x.d, x.v].map(y => String(y).toLowerCase()).join('|') : ''; };
+  // 05/12/2026 (Laurent, concession BYD « 453 Rue des Epinettes » à Chambéry : source Hiflow sans numéro —
+  // « il faudrait systématiquement faire une recherche internet pour trouver l'adresse exacte ») : nom
+  // d'enseigne/client brut (pas la chaîne « operator » ci-dessus, trop normalisée/concaténée pour servir de
+  // requête de recherche), utilisé en dernier recours par Nominatim quand l'IGN ne trouve qu'une rue ou une ville.
+  const nomEntreprise = (m, cote) => {
+    const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
+    const brut = [m.client, m.customer, m.company, p.company, p.name, p.label, m[cote + '_name'], m[pre + '_name']]
+      .find(v => typeof v === 'string' && v.trim());
+    return brut ? brut.trim() : '';
+  };
+  // Nominatim (OpenStreetMap) : seul service gratuit sans clé qui connaît les enseignes/commerces (l'IGN ne
+  // géocode que les adresses postales). Réservé au dernier recours (voir l'appel dans chercherPoint) pour
+  // respecter sa politique d'usage ; appelé depuis le navigateur (fetchFn = u => fetch(u)), le Referer envoyé
+  // automatiquement par le navigateur identifie l'appli comme la politique de Nominatim le demande.
+  async function chercherPointEnseigne(nom, x, fetchFn) {
+    if (!nom || !x.v) return null;
+    try {
+      const r = await fetchFn('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent([nom, x.v].filter(Boolean).join(' ')));
+      if (!r || !r.ok) return null;
+      const j = await r.json(), f = Array.isArray(j) && j[0];
+      if (!f) return null;
+      const lat = parseFloat(f.lat), lng = parseFloat(f.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+      if (['boundary', 'place'].includes(f.class) || f.type === 'administrative') return null;
+      const a = f.address || {};
+      if (![a.city, a.town, a.village, a.municipality].some(v => v && norm(v) === norm(x.v))) return null;
+      return { lat, lng, precision: 'adresse' };
+    } catch (_) { return null; }
+  }
   async function chercherPoint(m, cote, fetchFn) {
     if (paysMissionIncertain(m,cote)) {
       try { await chargerPaysEuropeMission(m,cote,fetchFn); } catch (_) {}
@@ -685,6 +714,17 @@
               if (Number.isFinite(lat) && Number.isFinite(lng)) return {cle,trouve:true,point:{lat,lng,precision:'rue'}};
             }
           }
+        }
+      }
+      // 05/12/2026 (Laurent, « oui Nominatim ») : si l'IGN n'a trouvé qu'une rue ou une ville (jamais un numéro
+      // exact — le cas 'adresse' est déjà retourné plus haut) et que la mission a un nom d'enseigne/client connu,
+      // tenter Nominatim sur ce nom avant de se contenter de l'estimation IGN : une recherche d'enseigne peut
+      // trouver le point exact du commerce alors que l'IGN ne connaît que les adresses postales.
+      if (!meilleur || meilleur.precision !== 'adresse') {
+        const nomEntr = nomEntreprise(m, cote);
+        if (nomEntr) {
+          const pointEnseigne = await chercherPointEnseigne(nomEntr, x, fetchFn);
+          if (pointEnseigne) return { cle, trouve: true, point: pointEnseigne };
         }
       }
       if (meilleur) return { cle, trouve: true, point: meilleur };
