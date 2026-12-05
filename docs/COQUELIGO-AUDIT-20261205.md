@@ -1,0 +1,5 @@
+# CoqueliGO — audit 2026-12-05
+
+Source nationale https://transport.data.gouv.fr/datasets/gtfs-reseau-transport-urbain-coqueligo?locale=fr : GTFS local modifié 12/10/2026, valide du 07/10/2026 au 02/01/2027, conformité 100 %. Agrégat https://transport.data.gouv.fr/resources/78904 : couverture CoqueliGO jusqu'au 31/12/2026. Vérifier renouvellement des deux flux, dédoublonner les courses communes sans fusionner les quais opposés.
+Grille officielle L1 https://www.coqueligo.fr/documents/reseau-urbain-2027/L1-depliants-tu-01-09-2026.pdf : Varagnes–Chantebise, phase de test depuis 01/09/2026 ; 29 départs de Varagnes en semaine scolaire. Ne pas utiliser la grille spéciale grève du 05/11 comme calendrier normal.
+TAD distinct https://www.data.gouv.fr/datasets/gtfs-transports-a-la-demande-tad-coqueligo : ZIP publié 11/06/2026, 11,2 Ko ; calendrier et réservation à vérifier avant activation. Agglomération https://www.annonayrhoneagglo.fr/agir-pour-lenvironnement/mobilite : quatre lignes régulières et navette centre-ville. Audit documentaire uniquement ; ZIP, GPS et moteur non testés, carte inchangée.
