@@ -470,6 +470,21 @@ FILTERED_MIRROR = [
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [
+    {'id': 'zou-transdev-rail', 'network': 'ZOU ! Transdev Rail Sud Intermétropole',
+     'url': 'https://www.data.gouv.fr/api/1/datasets/r/764d6d5b-d04e-4aa7-94b7-f8b2274d2964', 'bounds': [43.08,5.35,43.76,7.31]},
+    {'id': 'eau-dolle-express', 'network': "Eau d’Olle Express Allemond – Oz", 'dataset': 'telecabine-eau-dolle-express-allemond-oz',
+     'url': 'https://static.data.gouv.fr/resources/telecabine-eau-dolle-express-allemond-oz/20261118-085259/gtfs-telecabine-eau-dolle-express-hiver-2026-avril-2027-b.zip', 'bounds': [45.10,5.99,45.17,6.11]},
+    {'id': 'grenoble-bastille', 'network': 'Téléphérique de la Bastille Grenoble', 'dataset': 'horaires-theoriques-du-telepherique-de-la-bastille',
+     'url': 'https://data.mobilites-m.fr/api/gtfs/BUL', 'bounds': [45.18,5.71,45.21,5.74]},
+    # Première couronne AURA : candidats PAN, validation avant publication.
+    {'id': 'plm-paray', 'network': 'PLM Paray-le-Monial', 'dataset': 'bus-plm',
+     'url': 'https://transport.data.gouv.fr/resources/84245/download', 'bounds': [46.38,4.03,46.50,4.18]},
+    {'id': 'monten-bus-monteux', 'network': "Mont'en Bus Monteux", 'dataset': 'reseau-de-transport-monten-bus',
+     'url': 'https://transport.data.gouv.fr/resources/84186/download', 'bounds': [43.98,4.91,44.10,5.04]},
+    {'id': 'sorgen-bus-sorgues', 'network': "Sorg'en Bus Sorgues", 'dataset': 'reseau-de-transport-sorgen-bus',
+     'url': 'https://transport.data.gouv.fr/resources/84187/download', 'bounds': [43.97,4.79,44.08,4.98]},
+    {'id': 'uggo-gard-rhodanien', 'network': 'UGGO Gard rhodanien', 'dataset': 'donnees-transport-2024',
+     'url': 'https://transport.data.gouv.fr/resources/83042/download', 'bounds': [43.91,4.29,44.40,4.84]},
     {'id': 'figeac-le-bus', 'network': 'Figeac – Le Bus', 'url': 'https://zenbus.net/gtfs/static/download.zip?dataset=figeac', 'bounds': [44.551,1.955,44.648,2.065]},
     {'id': 'sarlat-bus', 'network': 'Sarlat Bus', 'url': 'https://zenbus.net/gtfs/static/download.zip?dataset=Sarlat', 'bounds': [44.838,1.186,44.941,1.258]},
     {'id': 'lisatis-lavaur', 'network': 'LISATIS (Lavaur)', 
@@ -1245,7 +1260,21 @@ def main():
     ap.add_argument('--offline', action='store_true', help='ne pas télécharger les flux propres (tests)')
     ap.add_argument('--courchevel-only', action='store_true', help='actualiser uniquement le GTFS câble Courchevel')
     ap.add_argument('--network', choices=sorted(s['id'] for s in MIRROR), help='actualiser un seul miroir GTFS officiel')
+    ap.add_argument('--networks', nargs='+', choices=sorted(s['id'] for s in MIRROR), help='actualiser un lot de miroirs GTFS officiels')
     args = ap.parse_args()
+    if args.networks:
+        if args.network or args.courchevel_only or args.offline or args.aggregate:
+            ap.error('--networks incompatible avec les autres modes de sélection')
+        import subprocess
+        failures = []
+        for network in dict.fromkeys(args.networks):
+            log('actualisation ciblée : ' + network)
+            result = subprocess.run([sys.executable, os.path.abspath(__file__), '--out', args.out, '--network', network], check=False)
+            if result.returncode:
+                failures.append(network)
+        if failures:
+            raise SystemExit('Échecs du lot : ' + ', '.join(failures))
+        return
     if args.network and (args.courchevel_only or args.offline or args.aggregate):
         ap.error('--network incompatible avec --courchevel-only, --offline et --aggregate')
     os.makedirs(args.out, exist_ok=True)

@@ -1399,12 +1399,37 @@ test('TCL C1 real archived timetable: both directions match independent GTFS sto
  const planner=require('../sibra-planner.js');
  const index=require('../transport-gtfs-index.js');
  const file=fs.readFileSync(path.join(__dirname,'../data/tcl-lines',line.file));
- const day='2026-12-03';
+ // A rolling archive no longer necessarily contains the original audit day.
+ const raw=await loader.loadResource({format:'GTFS',url:'https://example.invalid/'+line.file},{fetcher:async()=>new Response(file,{headers:{'content-type':'application/zip'}}),retainSourceTables:true});
+ assert.ok(raw);
+ const calendar=planner.parseGtfsCsv(raw.files['calendar.txt']||'');
+ const exceptions=planner.parseGtfsCsv(raw.files['calendar_dates.txt']||'');
+ const routeTrips=planner.parseGtfsCsv(raw.files['trips.txt']||'');
+ const used=new Set(routeTrips.map(t=>t.service_id));
+ const weekdays=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+ const dates=new Set();
+ const toDate=k=>new Date(k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6,8)+'T00:00:00Z');
+ for(const c of calendar.filter(c=>used.has(c.service_id))){
+   for(let d=toDate(c.start_date),end=toDate(c.end_date),i=0;d<=end&&i<3700;d.setUTCDate(d.getUTCDate()+1),i++){
+     if(c[weekdays[d.getUTCDay()]]==='1')dates.add(d.toISOString().slice(0,10));
+   }
+ }
+ for(const x of exceptions)if(x.exception_type==='1'&&used.has(x.service_id))dates.add(toDate(x.date).toISOString().slice(0,10));
+ const activeOn=day=>{
+   const key=day.replaceAll('-',''), weekday=weekdays[new Date(day+'T00:00:00Z').getUTCDay()];
+   const services=new Set(calendar.filter(x=>x.start_date<=key&&x.end_date>=key&&x[weekday]==='1').map(x=>x.service_id));
+   for(const x of exceptions.filter(x=>x.date===key)){if(x.exception_type==='1')services.add(x.service_id);else if(x.exception_type==='2')services.delete(x.service_id);}
+   return routeTrips.some(t=>services.has(t.service_id));
+ };
+ const valid=[...dates].sort().filter(activeOn);
+ assert.ok(valid.length,'C1 archive must contain at least one active service day');
+ const today=new Date().toISOString().slice(0,10);
+ const day=valid.find(d=>d>=today)||valid.at(-1);
  const feed=await loader.loadResource({format:'GTFS',url:'https://example.invalid/'+line.file},{fetcher:async()=>new Response(file,{headers:{'content-type':'application/zip'}}),retainSourceTables:true,indexServiceDates:[day]});
  assert.ok(feed);
  const table=n=>planner.parseGtfsCsv(feed.files[n+'.txt']||'');
  const tables={stops:table('stops'),routes:table('routes'),trips:table('trips'),stop_times:table('stop_times'),calendar:table('calendar'),calendar_dates:table('calendar_dates')};
- const key=day.replaceAll('-',''), services=new Set(tables.calendar.filter(x=>x.start_date<=key&&x.end_date>=key&&x.thursday==='1').map(x=>x.service_id));
+ const key=day.replaceAll('-',''), services=new Set(tables.calendar.filter(x=>x.start_date<=key&&x.end_date>=key&&x[weekdays[new Date(day+'T00:00:00Z').getUTCDay()]]==='1').map(x=>x.service_id));
  for(const x of tables.calendar_dates.filter(x=>x.date===key)){if(x.exception_type==='1')services.add(x.service_id);else if(x.exception_type==='2')services.delete(x.service_id);}
  const trips=new Map(tables.trips.filter(t=>services.has(t.service_id)).map(t=>[t.trip_id,t]));
  const grouped=new Map();
@@ -1542,4 +1567,70 @@ test('additional-search buttons query providers and retain previous cards on suc
  assert.match(moreState.notice,/Aucun nouveau trajet/);
  v.extraSearching=true;
  assert.equal(button('after').disabled,true);
+});
+
+test('local GTFS preserves official rail and cable transport modes',()=>{
+ const cases=[[2,'Train'],[100,'Train'],[0,'Tram'],[1,'Métro'],[6,'Téléphérique'],[7,'Funiculaire'],[200,'Car'],[3,'Bus']];
+ for(const [routeType,mode] of cases){
+  const [j]=H.fromGTFS([{network:'Réseau test',routeType,line:'1',departure:at(8,5),arrival:at(8,35),originStop:{name:'A',...STOP1},destinationStop:{name:'B',...STOP2}}]);
+  assert.equal(j.legs[0].mode,mode,String(routeType));
+ }
+});
+
+
+test('local GTFS excludes maritime routes including mixed journeys',()=>{
+ const row={network:'Réseau test',line:'1',departure:at(8,5),arrival:at(8,35),originStop:{name:'A',...STOP1},destinationStop:{name:'B',...STOP2}};
+ for(const routeType of [4,1000,1010,1200])assert.equal(H.fromGTFS([{...row,routeType}]).length,0);
+ assert.equal(H.fromGTFS([{...row,legs:[{...row,routeType:3},{...row,routeType:4}]}]).length,0);
+ for(const routeType of [0,2,3,6,7,1300,1400])assert.equal(H.fromGTFS([{...row,routeType}]).length,1);
+});
+
+
+test('local GTFS missing route types never become trams',()=>{
+ const row={network:'Réseau test',line:'1',departure:at(8,5),arrival:at(8,35),originStop:{name:'A',...STOP1},destinationStop:{name:'B',...STOP2}};
+ for(const routeType of [undefined,null,'',' ', 'invalid'])assert.equal(H.fromGTFS([{...row,routeType}])[0].legs[0].mode,'Bus');
+ for(const routeType of [0,'0'])assert.equal(H.fromGTFS([{...row,routeType}])[0].legs[0].mode,'Tram');
+});
+
+
+test('overlapping local and regional bus feeds merge only matching complete rides',()=>{
+ const make=(provider,from=STOP1,dep=at(8,0),line='1',fare=null)=>H.assess({source:provider,sources:[provider],legs:[bus(dep,at(8,30),from,STOP2,{provider,line,fare})]},{latestArrival:at(10,0)});
+ const local=make("Mont'en Bus Monteux",STOP1,at(8,0),'1',{amount:2,currency:'EUR',source:'official'});
+ const regional=make('ZOU Proximité (cars régionaux PACA)',{lat:STOP1.lat+0.0001,lon:STOP1.lon});
+ const merged=H.rank([local,regional]);
+ assert.equal(merged.total,1);
+ assert.equal(merged.picks[0].journey.price.label,'2,00 €');
+ assert.equal(merged.picks[0].journey.sources.length,2);
+ assert.equal(H.rank([local,make('ZOU Proximité',STOP1,at(8,1))]).total,2);
+ assert.equal(H.rank([local,make('ZOU Proximité',STOP1,at(8,0),'2')]).total,2);
+ assert.equal(H.rank([local,make('ZOU Proximité',{lat:STOP1.lat+0.002,lon:STOP1.lon})]).total,2);
+});
+
+
+test('Mont en Bus and Sorg en Bus share the official 60 minute ticket',()=>{
+ const mk=(provider,h,m,line='1')=>bus(at(h,m),at(h,m+5),STOP1,STOP2,{provider,line});
+ const a=mk("Mont'en Bus Monteux",8,0),b=mk("Sorg'en Bus Sorgues",8,45),c=mk("Sorg'en Bus Sorgues",9,5);
+ assert.equal(H.priceOf({legs:[a]}).label,'0,60 €');
+ assert.equal(H.priceOf({legs:[a,b]}).label,'0,60 €');
+ assert.equal(H.priceOf({legs:[a,c]}).label,'1,20 €');
+ assert.equal(H.priceOf({legs:[mk("Sorg'en Bus Sorgues",8,0,'Scolaire')]}).status,'unknown');
+});
+
+
+test('PLM and Grenoble Bastille use documented adult single fares',()=>{
+ const plm=bus(at(8,0),at(8,10),STOP1,STOP2,{provider:'PLM Paray-le-Monial'});
+ const cable={...bus(at(8,0),at(8,10),STOP1,STOP2,{provider:'Téléphérique de la Bastille Grenoble'}),mode:'Téléphérique'};
+ assert.equal(H.priceOf({legs:[plm]}).label,'1,00 €');
+ assert.equal(H.priceOf({legs:[cable]}).label,'6,60 €');
+ assert.equal(H.priceOf({legs:[{...cable,departure:at(8,0,'2027-01-02')}]}).status,'unknown');
+ assert.equal(H.priceOf({legs:[{...plm,fare:{amount:1.5,currency:'EUR',source:'official GTFS'}}]}).label,'1,50 €');
+});
+
+
+test('UGGO official free fares are limited to documented lines and dates',()=>{
+ const mk=(line,day='2026-12-07')=>bus(at(8,0,day),at(8,30,day),STOP1,STOP2,{provider:'UGGO Gard rhodanien',line});
+ for(const line of ['18','19','31'])assert.equal(H.priceOf({legs:[mk(line)]}).label,'0,00 €');
+ for(const line of ['118','18 scolaire','30','121'])assert.equal(H.priceOf({legs:[mk(line)]}).status,'unknown');
+ assert.equal(H.priceOf({legs:[mk('18','2026-08-31')]}).status,'unknown');
+ assert.equal(H.priceOf({legs:[mk('18','2027-01-02')]}).status,'unknown');
 });

@@ -72,7 +72,7 @@ function scheduledTrips(files,index,date){
   const route=index.routeById.get(trip.route_id);
   if(!route)continue;
   results.push({
-   tripId,serviceId:trip.service_id,routeId:trip.route_id,
+   tripId,serviceId:trip.service_id,routeId:trip.route_id,routeType:route.route_type,
    line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),
    stops:times.map(t=>({
     stopId:t.stop_id,stopName:index.stopById.get(t.stop_id)?.stop_name||'',
@@ -118,7 +118,7 @@ function directCandidates(files,index,date,origins,destinations){
     found.add(end.stop_id);
     const arrival=minutes(end.arrival_time);
     if(arrival===null||arrival<minutes(start.departure_time)||!regularAccess(end.drop_off_type))continue;
-    journeys.push({tripId,routeId:trip.route_id,line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),date,
+    journeys.push({tripId,routeId:trip.route_id,routeType:route.route_type,line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),date,
      from:start.stop_id,to:end.stop_id,departure:start.departure_time,arrival:end.arrival_time,
      serviceScheduled:true,serviceConfirmed:false,onDemand:demandAccess(start.pickup_type)||demandAccess(end.drop_off_type),
      exactOrigin:false,exactDestination:false,accessVerified:false,priceEUR:null});
@@ -255,7 +255,7 @@ function boundaryLegs(files,index,date,origins,destinations,{maxLegs=50000,minDe
     const arrivalMinutes=minutes(end.arrival_time);
     if(arrivalMinutes===null||Math.round(arrivalMinutes*60)>maxArrivalSeconds||arrivalMinutes<departureMinutes||
        !(Number(end.stop_sequence)>Number(start.stop_sequence))||!regularAccess(end.drop_off_type)||start.stop_id===end.stop_id)continue;
-    const leg={tripId,routeId:trip.route_id,line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),
+    const leg={tripId,routeId:trip.route_id,routeType:route.route_type,line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),
      from:start.stop_id,to:end.stop_id,departure:start.departure_time,arrival:end.arrival_time,
      departureMinutes,arrivalMinutes,serviceConfirmed:false,onDemand:demandAccess(start.pickup_type)||demandAccess(end.drop_off_type)};
     if(fromOrigin&&!add(firstByStop,{...leg,toTransfer:end.stop_id}))break trips;
@@ -461,7 +461,7 @@ function frequencyWindows(files,index,date,originStopId,destinationStopId){
      if(f.exactTimes)continue;
      const start=Math.round((minutes(f.start_time)+dep-base)*60),end=Math.round((minutes(f.end_time)+dep-base)*60);
      if(start<0||end<=start)continue;
-     results.push({tripId,routeId:trip.route_id,line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),date,from:a.stop_id,to:b.stop_id,windowStart:clock(start),windowEndExclusive:clock(end),headwaySeconds:f.headwaySeconds,estimatedRideSeconds:Math.round((arr-dep)*60),frequencyBased:true,serviceScheduled:false,serviceConfirmed:false,accessVerified:false,onDemand:demandAccess(a.pickup_type)||demandAccess(b.drop_off_type)});
+     results.push({tripId,routeId:trip.route_id,routeType:route.route_type,line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),date,from:a.stop_id,to:b.stop_id,windowStart:clock(start),windowEndExclusive:clock(end),headwaySeconds:f.headwaySeconds,estimatedRideSeconds:Math.round((arr-dep)*60),frequencyBased:true,serviceScheduled:false,serviceConfirmed:false,accessVerified:false,onDemand:demandAccess(a.pickup_type)||demandAccess(b.drop_off_type)});
     }
    }
   }
