@@ -1,0 +1,1302 @@
+{
+  "feeds": [
+    {
+      "resource": "0a554ecc-a9b7-490c-a4ad-bbd8a0dc0ded",
+      "routes": [
+        {
+          "route_id": "SNC:FR:Line::0128E1D5-9183-4D58-B1CF-F5AA5A64A037:",
+          "route_short_name": "C6",
+          "route_long_name": "Marseille - Toulon - Hyeres",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::0202671B-7107-429E-A37B-473C55E0254C:",
+          "route_short_name": "C8",
+          "route_long_name": "Montpellier Saint-Roch - Avignon Centre",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::0452A577-8D48-4B21-936A-8A975381A1DA:",
+          "route_short_name": "P14",
+          "route_long_name": "Valence - Avignon - Marseille",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::0c436faa-ccd8-4cb5-9b79-1c8a701364c4:",
+          "route_short_name": "C3",
+          "route_long_name": "Grasse - Cannes - Nice - Vintimille",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::0c436faa-ccd8-4cb5-9b79-1c8a701364c4::Coach",
+          "route_short_name": "C3",
+          "route_long_name": "Grasse - Cannes - Nice - Vintimille",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::13646F20-4947-4CFA-B40D-63FF0D28C61E:",
+          "route_short_name": "C4",
+          "route_long_name": "Marseille - Miramas Via Cote Bleue",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::13646F20-4947-4CFA-B40D-63FF0D28C61E::Coach",
+          "route_short_name": "C4",
+          "route_long_name": "Marseille - Miramas Via Cote Bleue",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::1f77c095-1e8b-4abb-a437-36f56063d197:",
+          "route_short_name": "P1",
+          "route_long_name": "Nice - Breil Sur Roya - Tende",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::5B616F3E-D726-494F-80C2-7EB8355C3177:",
+          "route_short_name": "K24",
+          "route_long_name": "Avignon - Lyon Perrache - Mâcon",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::5CE372B6-CE7D-4780-B4F8-F5979FED5405:",
+          "route_short_name": "K4",
+          "route_long_name": "Lyon Part Dieu - Avignon",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::7B48FDEF-35FE-45ED-BA4D-A638BCE7E21A:",
+          "route_short_name": "K7",
+          "route_long_name": "Marseille - Miramas - Avignon Centre Via Arles",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::8538F7AF-4A1C-44E3-996D-D1611E7F7EC9:",
+          "route_short_name": "C1",
+          "route_long_name": "Avignon Tgv - Avignon Centre - Carpentras",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::8538F7AF-4A1C-44E3-996D-D1611E7F7EC9::Coach",
+          "route_short_name": "C1",
+          "route_long_name": "Avignon Tgv - Avignon Centre - Carpentras",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::909FBFB9-815C-4864-AD80-788517B591D6:",
+          "route_short_name": "K4",
+          "route_long_name": "Marseille - Avignon Centre - Valence - Lyon",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::9130E77B-ACA3-48B1-A215-5A91484DA332:",
+          "route_short_name": "C5",
+          "route_long_name": "Marseille - Aubagne",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::9631D86D-C79E-4FF2-BE3B-F02F248CE476:",
+          "route_short_name": "K6",
+          "route_long_name": "Marseille - Toulon - Les Arcs",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::96809d68-f37d-4e68-ac3c-3c0540f4e2f2:",
+          "route_short_name": "C13",
+          "route_long_name": "Les Arcs - Cannes - Nice - Menton",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::990301c3-14d2-4ac3-b839-9f452ebd7f65:",
+          "route_short_name": "P25",
+          "route_long_name": "Grenoble - Clelles - Veynes",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::990301c3-14d2-4ac3-b839-9f452ebd7f65::Coach",
+          "route_short_name": "P25",
+          "route_long_name": "Grenoble - Clelles - Veynes",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::9b5a9eaf-2fc0-4a36-a8db-6e95beb8854b:",
+          "route_short_name": "P5",
+          "route_long_name": "Stations Alpines",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::A3ED2329-4705-47A8-88B3-047AB7EDDDF4:",
+          "route_short_name": "K9",
+          "route_long_name": "Marseille - Miramas - Nimes - Montpellier",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::A997C5D1-9FC9-42ED-B213-C74411746662:",
+          "route_short_name": "K9",
+          "route_long_name": "Narbonne - Marseille St Charles",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::BD427EAB-2FA4-46A5-84D0-6ADB50D00346:",
+          "route_short_name": "P24",
+          "route_long_name": "Grenoble - Gap",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::BD427EAB-2FA4-46A5-84D0-6ADB50D00346::Coach",
+          "route_short_name": "P24",
+          "route_long_name": "Grenoble - Gap",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::C333995A-51A2-4A1C-ABC7-55A7460AB17B:",
+          "route_short_name": "K14",
+          "route_long_name": "Lyon Part Dieu - Avignon - Marseille",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::C333995A-51A2-4A1C-ABC7-55A7460AB17B::Coach",
+          "route_short_name": "K14",
+          "route_long_name": "Lyon Part Dieu - Avignon - Marseille",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::C51AD929-0AAF-4A21-8B81-C1C0102525F5:",
+          "route_short_name": "K8",
+          "route_long_name": "Avignon Centre - Port Bou Frontiere",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::C51AD929-0AAF-4A21-8B81-C1C0102525F5::Coach",
+          "route_short_name": "K8",
+          "route_long_name": "Avignon Centre - Port Bou Frontiere",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::C83D5707-3453-4FB6-9CAA-062BA2BE94A9:",
+          "route_short_name": "C7",
+          "route_long_name": "Marseille - Miramas - Avignon Tgv Via Cavaillon",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::C83D5707-3453-4FB6-9CAA-062BA2BE94A9::Coach",
+          "route_short_name": "C7",
+          "route_long_name": "Marseille - Miramas - Avignon Tgv Via Cavaillon",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::C9E48D89-56D6-4E0F-ACDF-221CAA02D018:",
+          "route_short_name": "C2",
+          "route_long_name": "Marseille - Aix En Provence - Manosque - Sisteron",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::CDC74670-5352-4BD7-B31B-18C70ED6E65D:",
+          "route_short_name": "P26",
+          "route_long_name": "Digne - Manosque - Aix Tgv",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::D35E42AA-328F-4D2D-8A41-A3756EB2DF07:",
+          "route_short_name": "C9",
+          "route_long_name": "Toulon - Carnoules - Les Arcs",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::D35E42AA-328F-4D2D-8A41-A3756EB2DF07::Coach",
+          "route_short_name": "C9",
+          "route_long_name": "Toulon - Carnoules - Les Arcs",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::D8A35CDB-1E23-4664-AC9E-4A8272915DC3:",
+          "route_short_name": "K2",
+          "route_long_name": "Marseille - Aix En Provence - Gap - Briancon",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::E787EB35-6D67-48A0-A641-FEC921895C71:",
+          "route_short_name": "P4",
+          "route_long_name": "Romans - Valence - Gap - Briancon",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::F28D551A-A369-44D2-A99B-0E546CDBEC87:",
+          "route_short_name": "K21",
+          "route_long_name": "Valence - Annecy",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::F28D551A-A369-44D2-A99B-0E546CDBEC87::Coach",
+          "route_short_name": "K21",
+          "route_long_name": "Valence - Annecy",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::b1eda504-6395-4189-9623-6460d66f2bae:",
+          "route_short_name": "K34",
+          "route_long_name": "Valence - Marseille",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::b4582599-4b54-458c-8515-eb879bd0ff33:",
+          "route_short_name": "P18",
+          "route_long_name": "Nîmes-Avignon-Le Teil",
+          "route_type": "2"
+        },
+        {
+          "route_id": "MCN:SUD_IV15",
+          "route_short_name": "SUD_IV15",
+          "route_long_name": "Nice - Marseille",
+          "route_type": "2"
+        }
+      ],
+      "stops": 535,
+      "trips": 9355,
+      "calendar_end": "20270601",
+      "stations": [
+        "Agay",
+        "Agde",
+        "Aiglun",
+        "Aix-en-Provence",
+        "Aix-en-Provence TGV",
+        "Aix-les-Bains le Revard",
+        "Albens",
+        "Annecy",
+        "Anse",
+        "Anthéor Cap Roux",
+        "Antibes",
+        "Argelès-sur-Mer",
+        "Arles",
+        "Aspres-sur-Buëch",
+        "Aubagne",
+        "Avignon Centre",
+        "Avignon TGV",
+        "Bagnols-sur-Cèze",
+        "Baillargues",
+        "Bandol",
+        "Banyuls-sur-Mer",
+        "Beaucaire",
+        "Beaulieu-sur-Mer",
+        "Belleville sur Sâone",
+        "Biot",
+        "Biot Gare",
+        "Bollène la Croisière",
+        "Boulouris sur Mer",
+        "Breil-sur-Roya",
+        "Briançon",
+        "Briançon - Gare SNCF",
+        "Bédarrides",
+        "Béziers",
+        "Cagnes-sur-Mer",
+        "Cannes",
+        "Cannes La Bocca",
+        "Cap-d'Ail",
+        "Carnoles",
+        "Carnoules",
+        "Carpentras",
+        "Carry-le-Rouet",
+        "Cassis",
+        "Cavaillon",
+        "Cerbère",
+        "Chambéry - Challes-les-Eaux",
+        "Chorges",
+        "Chorges - Gare SNCF",
+        "Château-Arnoux-Saint-Auban",
+        "Clelles - Mens",
+        "Clelles-Mairie",
+        "Clot Péouilloux 1600",
+        "Collioure",
+        "Coursan",
+        "Courthézon",
+        "Crest",
+        "Croix Sainte",
+        "Cros de Cagnes",
+        "Crêches-sur-Saône",
+        "Cuers - Pierrefeu",
+        "Die",
+        "Digne Rond Point du 04 Septembre",
+        "Donzère",
+        "Drap - Cantaron",
+        "Elne",
+        "Embrun",
+        "Embrun - Gare SNCF",
+        "Entraigues-sur-la-Sorgue",
+        "Fontan - Saorge",
+        "Fos-sur-Mer",
+        "Frontignan",
+        "Fréjus",
+        "Gadagne",
+        "Gallargues",
+        "Gap",
+        "Gap Gare Routière",
+        "Gardanne",
+        "Gare",
+        "Gare / Skate Park",
+        "Gare Passerelle",
+        "Gare Routière",
+        "Gare Routière - SNCF",
+        "Gare SNCF",
+        "Gare SNCF Cannes",
+        "Gare SNCF Mont-Dauphin Guillestre",
+        "Gare d'Aix TGV",
+        "Gare d'Antibes",
+        "Gare d'Avignon TGV",
+        "Gare d'Avignon centre",
+        "Gare de Cagnes-Sur-Mer",
+        "Gare de Drap",
+        "Gare de Gap",
+        "Gare de Les Arcs - Draguignan",
+        "Gare de Manosque",
+        "Gare de Marseille Blancarde",
+        "Gare de Monaco - Pont Sainte Dévote",
+        "Gare de Nice-Ville",
+        "Gare de la Grave de Peille",
+        "Giratoire de la Gare",
+        "Golfe Juan Vallauris",
+        "Gonfaron",
+        "Grasse",
+        "Grenoble",
+        "Grenoble Cité Internationale",
+        "Grenoble Universités - Gières",
+        "Grésy-sur-Aix",
+        "Halte de Fontanil - Lycée de Drap",
+        "Hyères",
+        "Istres",
+        "Italie - Oulx Gare TGV",
+        "Jarrie - Vizille",
+        "Juan les Pins",
+        "L'Argentière les Écrins",
+        "L'Ariane La Trinité",
+        "L'Escarène",
+        "L'Estaque",
+        "L'Isle-sur-Sorgue - Fontaine-V",
+        "L'Église",
+        "La Barasse",
+        "La Brigue",
+        "La Brillanne - Oraison",
+        "La Ciotat-Ceyreste",
+        "La Couronne Carro",
+        "La Crau",
+        "La Frayère",
+        "La Garde",
+        "La Pauline",
+        "La Penne-sur-Huveaune",
+        "La Pomme",
+        "La Redonne Ensuès",
+        "La Seyne - Six Fours",
+        "La Trinité",
+        "La Trinité Victor",
+        "Lamanon",
+        "Laragne",
+        "Le Bosquet",
+        "Le Dramont",
+        "Le Luc - Le Cannet",
+        "Le Péage-de-Roussillon",
+        "Le Teil",
+        "Le Thor",
+        "Le Trayas",
+        "Les Arcs - Draguignan",
+        "Les Arcs-Draguignan",
+        "Les Mées",
+        "Leucate la Franqui",
+        "Livron",
+        "Loriol",
+        "Luc-en-Diois",
+        "Lunel",
+        "Lunel-Viel",
+        "Lus-la-Croix-Haute",
+        "Lus-la-Croix-Haute RD 1075",
+        "Lycée-Goscinny",
+        "Lyon Jean Macé",
+        "Lyon Part Dieu",
+        "Lyon Perrache",
+        "Lyon Vaise",
+        "Lyon-Part-Dieu Gare Routière",
+        "Malijai",
+        "Mallemoisson",
+        "Mandelieu-la-Napoule",
+        "Manosque - Gréoux-les-Bains",
+        "Marseillan Plage",
+        "Marseille Arenc Euroméditerranée",
+        "Marseille Blancarde",
+        "Marseille Saint-Charles",
+        "Marseille-Saint-Charles",
+        "Martigues",
+        "Menton",
+        "Menton Garavan",
+        "Meyrargues",
+        "Milhaud",
+        "Miramas",
+        "Moirans",
+        "Monaco-Monte-Carlo",
+        "Monestier-de-Clermont",
+        "Monestier-de-Clermont Centre",
+        "Mont-Dauphin - Guillestre",
+        "Monte-Carlo Country Club",
+        "Monteux",
+        "Montfavet",
+        "Montgenèvre - Gare Routière",
+        "Montgenèvre Gare Routière",
+        "Montmélian",
+        "Montpellier Saint-Roch",
+        "Montélimar",
+        "Morières-lès-Avignon",
+        "Mouans-Sartoux",
+        "Mâcon",
+        "Narbonne",
+        "Nice Pont Michel",
+        "Nice Riquier",
+        "Nice Saint-Augustin",
+        "Nice-Saint-Augustin",
+        "Nice-Ville",
+        "Niolon",
+        "Nîmes Centre",
+        "Nîmes Pont du Gard",
+        "OULX CESANA CLAVIERE SESTRIERE",
+        "Ollioules - Sanary-sur-Mer",
+        "Orange",
+        "Orgon",
+        "Oullins",
+        "PEM Gare Routière",
+        "Pas des Lanciers",
+        "Peille",
+        "Peillon - Sainte-Thècle",
+        "Perpignan",
+        "Pertuis",
+        "Peyruis Parc Relais",
+        "Picon Busserine",
+        "Pierrelatte",
+        "Pignans",
+        "Pont Michel",
+        "Pont de l'Ariane",
+        "Pont de la Gare",
+        "Pont-Saint-Esprit",
+        "Pont-de-Claix l'Étoile",
+        "Pontanevaux",
+        "Pontcharra sur Bréda",
+        "Port-Vendres",
+        "Port-de-Bouc",
+        "Port-la-Nouvelle",
+        "Portbou",
+        "Puget-Ville",
+        "Puy st Vincent Clot Peouilloux 1600",
+        "Puy st Vincent st Roch 1400",
+        "Pôle Echange Multimodal",
+        "Pôle Multimodal Aubagne",
+        "RN 85",
+        "Ranguin",
+        "Rassuen",
+        "Rivesaltes",
+        "Rognac",
+        "Romans - Bourg-de-Péage",
+        "Romanèche-Thorins-Maison Blanche",
+        "Rond-Point du 4 Septembre",
+        "Roquebrune-Cap-Martin",
+        "Rumilly",
+        "Saillans",
+        "Saint-Antoine",
+        "Saint-Aunès",
+        "Saint-Chaffrey - Mairie",
+        "Saint-Chaffrey Mairie",
+        "Saint-Chamas",
+        "Saint-Clair - Les Roches",
+        "Saint-Cyr Les Lecques - La Cadière",
+        "Saint-Césaire",
+        "Saint-Dalmas de Tende",
+        "Saint-Georges-de-Commiers",
+        "Saint-Georges-de-Reneins",
+        "Saint-Germain-au-Mont-d'Or",
+        "Saint-Hilaire - Saint-Nazaire",
+        "Saint-Joseph le Castellas",
+        "Saint-Laurent-du-Var",
+        "Saint-Marcel",
+        "Saint-Marcellin",
+        "Saint-Martin-de-Crau",
+        "Saint-Péray",
+        "Saint-Rambert-d'Albon",
+        "Saint-Raphaël Valescure",
+        "Saint-Raphaël-Valescure",
+        "Saint-Roch 1400",
+        "Saint-Saturnin-lès-Avignon",
+        "Saint-Vallier sur Rhône",
+        "Sainte-Marthe en Provence",
+        "Sainte-Musse A57",
+        "Salon",
+        "Salses",
+        "Sausset-les-Pins",
+        "Septèmes",
+        "Serre Chevalier - Prélong",
+        "Serre Chevalier Prélong",
+        "Serre-Chevalier le Monetier l'Église",
+        "Serres",
+        "Simiane",
+        "Sisteron",
+        "Solliès-Pont",
+        "Sorgues - Châteauneuf-du-Pape",
+        "Sospel",
+        "Station",
+        "Sète",
+        "Sénas",
+        "Tain-l'Hermitage - Tournon",
+        "Tarascon-sur-Rhône",
+        "Tende",
+        "Théoule-sur-Mer",
+        "Toulon",
+        "Toulon Sainte-Musse",
+        "Touët-de-l'Escarène",
+        "Tullins Fures",
+        "Uchaud",
+        "VENTIMIGLIA",
+        "Valence Gare Routière",
+        "Valence TGV Rhône-Alpes Sud",
+        "Valence Ville",
+        "Valergues - Lansargues",
+        "Vallouise Pelvoux Station",
+        "Vergèze - Codognan",
+        "Veynes - Gare SNCF",
+        "Veynes Dévoluy",
+        "Vias",
+        "Vic - Mireval",
+        "Vidauban",
+        "Vienne",
+        "Vienne-Gare-Routière",
+        "Vif",
+        "Villefranche-sur-Mer",
+        "Villefranche-sur-Saône",
+        "Villeneuve-Loubet-Plage",
+        "Villeneuve-lès-Maguelone",
+        "Vitrolles Aéroport Marseille P",
+        "Èze"
+      ],
+      "station_overlap": [
+        {
+          "archive": "national-sncf-paris-marseille.zip",
+          "shared_names": 200
+        },
+        {
+          "archive": "national-sncf-marseille-toulouse.zip",
+          "shared_names": 180
+        },
+        {
+          "archive": "national-sncf-lyon-marseille.zip",
+          "shared_names": 138
+        },
+        {
+          "archive": "national-sncf-aura.zip",
+          "shared_names": 85
+        },
+        {
+          "archive": "zou-express-nord.zip",
+          "shared_names": 67
+        },
+        {
+          "archive": "zou-proximite-paca.zip",
+          "shared_names": 38
+        },
+        {
+          "archive": "national-sncf-toulouse-bordeaux.zip",
+          "shared_names": 33
+        },
+        {
+          "archive": "zou-express-paca.zip",
+          "shared_names": 22
+        },
+        {
+          "archive": "national-sncf-paris-lyon.zip",
+          "shared_names": 15
+        },
+        {
+          "archive": "zou-proximite-nord.zip",
+          "shared_names": 14
+        },
+        {
+          "archive": "zou-proximite-forcalquier.zip",
+          "shared_names": 11
+        },
+        {
+          "archive": "zou-proximite-paillon.zip",
+          "shared_names": 9
+        },
+        {
+          "archive": "zou-proximite-nice-menton.zip",
+          "shared_names": 8
+        },
+        {
+          "archive": "zou-proximite-sophia.zip",
+          "shared_names": 8
+        },
+        {
+          "archive": "zou-proximite-nice-vallees.zip",
+          "shared_names": 2
+        }
+      ]
+    },
+    {
+      "resource": "305e9881-044a-4bfd-92c0-3ad18225e193",
+      "routes": [
+        {
+          "route_id": "SNC:FR:Line::0128E1D5-9183-4D58-B1CF-F5AA5A64A037:",
+          "route_short_name": "C6",
+          "route_long_name": "Marseille - Toulon - Hyeres",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::0202671B-7107-429E-A37B-473C55E0254C:",
+          "route_short_name": "C8",
+          "route_long_name": "Montpellier Saint-Roch - Avignon Centre",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::0452A577-8D48-4B21-936A-8A975381A1DA:",
+          "route_short_name": "P14",
+          "route_long_name": "Valence - Avignon - Marseille",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::0c436faa-ccd8-4cb5-9b79-1c8a701364c4:",
+          "route_short_name": "C3",
+          "route_long_name": "Grasse - Cannes - Nice - Vintimille",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::0c436faa-ccd8-4cb5-9b79-1c8a701364c4::Coach",
+          "route_short_name": "C3",
+          "route_long_name": "Grasse - Cannes - Nice - Vintimille",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::13646F20-4947-4CFA-B40D-63FF0D28C61E:",
+          "route_short_name": "C4",
+          "route_long_name": "Marseille - Miramas Via Cote Bleue",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::13646F20-4947-4CFA-B40D-63FF0D28C61E::Coach",
+          "route_short_name": "C4",
+          "route_long_name": "Marseille - Miramas Via Cote Bleue",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::1f77c095-1e8b-4abb-a437-36f56063d197:",
+          "route_short_name": "P1",
+          "route_long_name": "Nice - Breil Sur Roya - Tende",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::5B616F3E-D726-494F-80C2-7EB8355C3177:",
+          "route_short_name": "K24",
+          "route_long_name": "Avignon - Lyon Perrache - Mâcon",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::5CE372B6-CE7D-4780-B4F8-F5979FED5405:",
+          "route_short_name": "K4",
+          "route_long_name": "Lyon Part Dieu - Avignon",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::7B48FDEF-35FE-45ED-BA4D-A638BCE7E21A:",
+          "route_short_name": "K7",
+          "route_long_name": "Marseille - Miramas - Avignon Centre Via Arles",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::8538F7AF-4A1C-44E3-996D-D1611E7F7EC9:",
+          "route_short_name": "C1",
+          "route_long_name": "Avignon Tgv - Avignon Centre - Carpentras",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::8538F7AF-4A1C-44E3-996D-D1611E7F7EC9::Coach",
+          "route_short_name": "C1",
+          "route_long_name": "Avignon Tgv - Avignon Centre - Carpentras",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::909FBFB9-815C-4864-AD80-788517B591D6:",
+          "route_short_name": "K4",
+          "route_long_name": "Marseille - Avignon Centre - Valence - Lyon",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::9130E77B-ACA3-48B1-A215-5A91484DA332:",
+          "route_short_name": "C5",
+          "route_long_name": "Marseille - Aubagne",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::9631D86D-C79E-4FF2-BE3B-F02F248CE476:",
+          "route_short_name": "K6",
+          "route_long_name": "Marseille - Toulon - Les Arcs",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::96809d68-f37d-4e68-ac3c-3c0540f4e2f2:",
+          "route_short_name": "C13",
+          "route_long_name": "Les Arcs - Cannes - Nice - Menton",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::990301c3-14d2-4ac3-b839-9f452ebd7f65:",
+          "route_short_name": "P25",
+          "route_long_name": "Grenoble - Clelles - Veynes",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::990301c3-14d2-4ac3-b839-9f452ebd7f65::Coach",
+          "route_short_name": "P25",
+          "route_long_name": "Grenoble - Clelles - Veynes",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::9b5a9eaf-2fc0-4a36-a8db-6e95beb8854b:",
+          "route_short_name": "P5",
+          "route_long_name": "Stations Alpines",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::A3ED2329-4705-47A8-88B3-047AB7EDDDF4:",
+          "route_short_name": "K9",
+          "route_long_name": "Marseille - Miramas - Nimes - Montpellier",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::A997C5D1-9FC9-42ED-B213-C74411746662:",
+          "route_short_name": "K9",
+          "route_long_name": "Narbonne - Marseille St Charles",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::BD427EAB-2FA4-46A5-84D0-6ADB50D00346:",
+          "route_short_name": "P24",
+          "route_long_name": "Grenoble - Gap",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::BD427EAB-2FA4-46A5-84D0-6ADB50D00346::Coach",
+          "route_short_name": "P24",
+          "route_long_name": "Grenoble - Gap",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::C333995A-51A2-4A1C-ABC7-55A7460AB17B:",
+          "route_short_name": "K14",
+          "route_long_name": "Lyon Part Dieu - Avignon - Marseille",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::C333995A-51A2-4A1C-ABC7-55A7460AB17B::Coach",
+          "route_short_name": "K14",
+          "route_long_name": "Lyon Part Dieu - Avignon - Marseille",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::C51AD929-0AAF-4A21-8B81-C1C0102525F5:",
+          "route_short_name": "K8",
+          "route_long_name": "Avignon Centre - Port Bou Frontiere",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::C51AD929-0AAF-4A21-8B81-C1C0102525F5::Coach",
+          "route_short_name": "K8",
+          "route_long_name": "Avignon Centre - Port Bou Frontiere",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::C83D5707-3453-4FB6-9CAA-062BA2BE94A9:",
+          "route_short_name": "C7",
+          "route_long_name": "Marseille - Miramas - Avignon Tgv Via Cavaillon",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::C83D5707-3453-4FB6-9CAA-062BA2BE94A9::Coach",
+          "route_short_name": "C7",
+          "route_long_name": "Marseille - Miramas - Avignon Tgv Via Cavaillon",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::C9E48D89-56D6-4E0F-ACDF-221CAA02D018:",
+          "route_short_name": "C2",
+          "route_long_name": "Marseille - Aix En Provence - Manosque - Sisteron",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::CDC74670-5352-4BD7-B31B-18C70ED6E65D:",
+          "route_short_name": "P26",
+          "route_long_name": "Digne - Manosque - Aix Tgv",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::D35E42AA-328F-4D2D-8A41-A3756EB2DF07:",
+          "route_short_name": "C9",
+          "route_long_name": "Toulon - Carnoules - Les Arcs",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::D35E42AA-328F-4D2D-8A41-A3756EB2DF07::Coach",
+          "route_short_name": "C9",
+          "route_long_name": "Toulon - Carnoules - Les Arcs",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::D8A35CDB-1E23-4664-AC9E-4A8272915DC3:",
+          "route_short_name": "K2",
+          "route_long_name": "Marseille - Aix En Provence - Gap - Briancon",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::E787EB35-6D67-48A0-A641-FEC921895C71:",
+          "route_short_name": "P4",
+          "route_long_name": "Romans - Valence - Gap - Briancon",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::F28D551A-A369-44D2-A99B-0E546CDBEC87:",
+          "route_short_name": "K21",
+          "route_long_name": "Valence - Annecy",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::F28D551A-A369-44D2-A99B-0E546CDBEC87::Coach",
+          "route_short_name": "K21",
+          "route_long_name": "Valence - Annecy",
+          "route_type": "3"
+        },
+        {
+          "route_id": "SNC:FR:Line::b1eda504-6395-4189-9623-6460d66f2bae:",
+          "route_short_name": "K34",
+          "route_long_name": "Valence - Marseille",
+          "route_type": "2"
+        },
+        {
+          "route_id": "SNC:FR:Line::b4582599-4b54-458c-8515-eb879bd0ff33:",
+          "route_short_name": "P18",
+          "route_long_name": "Nîmes-Avignon-Le Teil",
+          "route_type": "2"
+        },
+        {
+          "route_id": "MCN:SUD_IV15",
+          "route_short_name": "SUD_IV15",
+          "route_long_name": "Nice - Marseille",
+          "route_type": "2"
+        }
+      ],
+      "stops": 535,
+      "trips": 9385,
+      "calendar_end": "20270601",
+      "stations": [
+        "Agay",
+        "Agde",
+        "Aiglun",
+        "Aix-en-Provence",
+        "Aix-en-Provence TGV",
+        "Aix-les-Bains le Revard",
+        "Albens",
+        "Annecy",
+        "Anse",
+        "Anthéor Cap Roux",
+        "Antibes",
+        "Argelès-sur-Mer",
+        "Arles",
+        "Aspres-sur-Buëch",
+        "Aubagne",
+        "Avignon Centre",
+        "Avignon TGV",
+        "Bagnols-sur-Cèze",
+        "Baillargues",
+        "Bandol",
+        "Banyuls-sur-Mer",
+        "Beaucaire",
+        "Beaulieu-sur-Mer",
+        "Belleville sur Sâone",
+        "Biot",
+        "Biot Gare",
+        "Bollène la Croisière",
+        "Boulouris sur Mer",
+        "Breil-sur-Roya",
+        "Briançon",
+        "Briançon - Gare SNCF",
+        "Bédarrides",
+        "Béziers",
+        "Cagnes-sur-Mer",
+        "Cannes",
+        "Cannes La Bocca",
+        "Cap-d'Ail",
+        "Carnoles",
+        "Carnoules",
+        "Carpentras",
+        "Carry-le-Rouet",
+        "Cassis",
+        "Cavaillon",
+        "Cerbère",
+        "Chambéry - Challes-les-Eaux",
+        "Chorges",
+        "Chorges - Gare SNCF",
+        "Château-Arnoux-Saint-Auban",
+        "Clelles - Mens",
+        "Clelles-Mairie",
+        "Clot Péouilloux 1600",
+        "Collioure",
+        "Coursan",
+        "Courthézon",
+        "Crest",
+        "Croix Sainte",
+        "Cros de Cagnes",
+        "Crêches-sur-Saône",
+        "Cuers - Pierrefeu",
+        "Die",
+        "Digne Rond Point du 04 Septembre",
+        "Donzère",
+        "Drap - Cantaron",
+        "Elne",
+        "Embrun",
+        "Embrun - Gare SNCF",
+        "Entraigues-sur-la-Sorgue",
+        "Fontan - Saorge",
+        "Fos-sur-Mer",
+        "Frontignan",
+        "Fréjus",
+        "Gadagne",
+        "Gallargues",
+        "Gap",
+        "Gap Gare Routière",
+        "Gardanne",
+        "Gare",
+        "Gare / Skate Park",
+        "Gare Passerelle",
+        "Gare Routière",
+        "Gare Routière - SNCF",
+        "Gare SNCF",
+        "Gare SNCF Cannes",
+        "Gare SNCF Mont-Dauphin Guillestre",
+        "Gare d'Aix TGV",
+        "Gare d'Antibes",
+        "Gare d'Avignon TGV",
+        "Gare d'Avignon centre",
+        "Gare de Cagnes-Sur-Mer",
+        "Gare de Drap",
+        "Gare de Gap",
+        "Gare de Les Arcs - Draguignan",
+        "Gare de Manosque",
+        "Gare de Marseille Blancarde",
+        "Gare de Monaco - Pont Sainte Dévote",
+        "Gare de Nice-Ville",
+        "Gare de la Grave de Peille",
+        "Giratoire de la Gare",
+        "Golfe Juan Vallauris",
+        "Gonfaron",
+        "Grasse",
+        "Grenoble",
+        "Grenoble Cité Internationale",
+        "Grenoble Universités - Gières",
+        "Grésy-sur-Aix",
+        "Halte de Fontanil - Lycée de Drap",
+        "Hyères",
+        "Istres",
+        "Italie - Oulx Gare TGV",
+        "Jarrie - Vizille",
+        "Juan les Pins",
+        "L'Argentière les Écrins",
+        "L'Ariane La Trinité",
+        "L'Escarène",
+        "L'Estaque",
+        "L'Isle-sur-Sorgue - Fontaine-V",
+        "L'Église",
+        "La Barasse",
+        "La Brigue",
+        "La Brillanne - Oraison",
+        "La Ciotat-Ceyreste",
+        "La Couronne Carro",
+        "La Crau",
+        "La Frayère",
+        "La Garde",
+        "La Pauline",
+        "La Penne-sur-Huveaune",
+        "La Pomme",
+        "La Redonne Ensuès",
+        "La Seyne - Six Fours",
+        "La Trinité",
+        "La Trinité Victor",
+        "Lamanon",
+        "Laragne",
+        "Le Bosquet",
+        "Le Dramont",
+        "Le Luc - Le Cannet",
+        "Le Péage-de-Roussillon",
+        "Le Teil",
+        "Le Thor",
+        "Le Trayas",
+        "Les Arcs - Draguignan",
+        "Les Arcs-Draguignan",
+        "Les Mées",
+        "Leucate la Franqui",
+        "Livron",
+        "Loriol",
+        "Luc-en-Diois",
+        "Lunel",
+        "Lunel-Viel",
+        "Lus-la-Croix-Haute",
+        "Lus-la-Croix-Haute RD 1075",
+        "Lycée-Goscinny",
+        "Lyon Jean Macé",
+        "Lyon Part Dieu",
+        "Lyon Perrache",
+        "Lyon Vaise",
+        "Lyon-Part-Dieu Gare Routière",
+        "Malijai",
+        "Mallemoisson",
+        "Mandelieu-la-Napoule",
+        "Manosque - Gréoux-les-Bains",
+        "Marseillan Plage",
+        "Marseille Arenc Euroméditerranée",
+        "Marseille Blancarde",
+        "Marseille Saint-Charles",
+        "Marseille-Saint-Charles",
+        "Martigues",
+        "Menton",
+        "Menton Garavan",
+        "Meyrargues",
+        "Milhaud",
+        "Miramas",
+        "Moirans",
+        "Monaco-Monte-Carlo",
+        "Monestier-de-Clermont",
+        "Monestier-de-Clermont Centre",
+        "Mont-Dauphin - Guillestre",
+        "Monte-Carlo Country Club",
+        "Monteux",
+        "Montfavet",
+        "Montgenèvre - Gare Routière",
+        "Montgenèvre Gare Routière",
+        "Montmélian",
+        "Montpellier Saint-Roch",
+        "Montélimar",
+        "Morières-lès-Avignon",
+        "Mouans-Sartoux",
+        "Mâcon",
+        "Narbonne",
+        "Nice Pont Michel",
+        "Nice Riquier",
+        "Nice Saint-Augustin",
+        "Nice-Saint-Augustin",
+        "Nice-Ville",
+        "Niolon",
+        "Nîmes Centre",
+        "Nîmes Pont du Gard",
+        "OULX CESANA CLAVIERE SESTRIERE",
+        "Ollioules - Sanary-sur-Mer",
+        "Orange",
+        "Orgon",
+        "Oullins",
+        "PEM Gare Routière",
+        "Pas des Lanciers",
+        "Peille",
+        "Peillon - Sainte-Thècle",
+        "Perpignan",
+        "Pertuis",
+        "Peyruis Parc Relais",
+        "Picon Busserine",
+        "Pierrelatte",
+        "Pignans",
+        "Pont Michel",
+        "Pont de l'Ariane",
+        "Pont de la Gare",
+        "Pont-Saint-Esprit",
+        "Pont-de-Claix l'Étoile",
+        "Pontanevaux",
+        "Pontcharra sur Bréda",
+        "Port-Vendres",
+        "Port-de-Bouc",
+        "Port-la-Nouvelle",
+        "Portbou",
+        "Puget-Ville",
+        "Puy st Vincent Clot Peouilloux 1600",
+        "Puy st Vincent st Roch 1400",
+        "Pôle Echange Multimodal",
+        "Pôle Multimodal Aubagne",
+        "RN 85",
+        "Ranguin",
+        "Rassuen",
+        "Rivesaltes",
+        "Rognac",
+        "Romans - Bourg-de-Péage",
+        "Romanèche-Thorins-Maison Blanche",
+        "Rond-Point du 4 Septembre",
+        "Roquebrune-Cap-Martin",
+        "Rumilly",
+        "Saillans",
+        "Saint-Antoine",
+        "Saint-Aunès",
+        "Saint-Chaffrey - Mairie",
+        "Saint-Chaffrey Mairie",
+        "Saint-Chamas",
+        "Saint-Clair - Les Roches",
+        "Saint-Cyr Les Lecques - La Cadière",
+        "Saint-Césaire",
+        "Saint-Dalmas de Tende",
+        "Saint-Georges-de-Commiers",
+        "Saint-Georges-de-Reneins",
+        "Saint-Germain-au-Mont-d'Or",
+        "Saint-Hilaire - Saint-Nazaire",
+        "Saint-Joseph le Castellas",
+        "Saint-Laurent-du-Var",
+        "Saint-Marcel",
+        "Saint-Marcellin",
+        "Saint-Martin-de-Crau",
+        "Saint-Péray",
+        "Saint-Rambert-d'Albon",
+        "Saint-Raphaël Valescure",
+        "Saint-Raphaël-Valescure",
+        "Saint-Roch 1400",
+        "Saint-Saturnin-lès-Avignon",
+        "Saint-Vallier sur Rhône",
+        "Sainte-Marthe en Provence",
+        "Sainte-Musse A57",
+        "Salon",
+        "Salses",
+        "Sausset-les-Pins",
+        "Septèmes",
+        "Serre Chevalier - Prélong",
+        "Serre Chevalier Prélong",
+        "Serre-Chevalier le Monetier l'Église",
+        "Serres",
+        "Simiane",
+        "Sisteron",
+        "Solliès-Pont",
+        "Sorgues - Châteauneuf-du-Pape",
+        "Sospel",
+        "Station",
+        "Sète",
+        "Sénas",
+        "Tain-l'Hermitage - Tournon",
+        "Tarascon-sur-Rhône",
+        "Tende",
+        "Théoule-sur-Mer",
+        "Toulon",
+        "Toulon Sainte-Musse",
+        "Touët-de-l'Escarène",
+        "Tullins Fures",
+        "Uchaud",
+        "VENTIMIGLIA",
+        "Valence Gare Routière",
+        "Valence TGV Rhône-Alpes Sud",
+        "Valence Ville",
+        "Valergues - Lansargues",
+        "Vallouise Pelvoux Station",
+        "Vergèze - Codognan",
+        "Veynes - Gare SNCF",
+        "Veynes Dévoluy",
+        "Vias",
+        "Vic - Mireval",
+        "Vidauban",
+        "Vienne",
+        "Vienne-Gare-Routière",
+        "Vif",
+        "Villefranche-sur-Mer",
+        "Villefranche-sur-Saône",
+        "Villeneuve-Loubet-Plage",
+        "Villeneuve-lès-Maguelone",
+        "Vitrolles Aéroport Marseille P",
+        "Èze"
+      ],
+      "station_overlap": [
+        {
+          "archive": "national-sncf-paris-marseille.zip",
+          "shared_names": 200
+        },
+        {
+          "archive": "national-sncf-marseille-toulouse.zip",
+          "shared_names": 180
+        },
+        {
+          "archive": "national-sncf-lyon-marseille.zip",
+          "shared_names": 138
+        },
+        {
+          "archive": "national-sncf-aura.zip",
+          "shared_names": 85
+        },
+        {
+          "archive": "zou-express-nord.zip",
+          "shared_names": 67
+        },
+        {
+          "archive": "zou-proximite-paca.zip",
+          "shared_names": 38
+        },
+        {
+          "archive": "national-sncf-toulouse-bordeaux.zip",
+          "shared_names": 33
+        },
+        {
+          "archive": "zou-express-paca.zip",
+          "shared_names": 22
+        },
+        {
+          "archive": "national-sncf-paris-lyon.zip",
+          "shared_names": 15
+        },
+        {
+          "archive": "zou-proximite-nord.zip",
+          "shared_names": 14
+        },
+        {
+          "archive": "zou-proximite-forcalquier.zip",
+          "shared_names": 11
+        },
+        {
+          "archive": "zou-proximite-paillon.zip",
+          "shared_names": 9
+        },
+        {
+          "archive": "zou-proximite-nice-menton.zip",
+          "shared_names": 8
+        },
+        {
+          "archive": "zou-proximite-sophia.zip",
+          "shared_names": 8
+        },
+        {
+          "archive": "zou-proximite-nice-vallees.zip",
+          "shared_names": 2
+        }
+      ]
+    },
+    {
+      "resource": "764d6d5b-d04e-4aa7-94b7-f8b2274d2964",
+      "routes": [
+        {
+          "route_id": "SUD_IV15",
+          "route_short_name": "SUD_IV15",
+          "route_long_name": "Nice - Marseille",
+          "route_type": "100"
+        }
+      ],
+      "stops": 9,
+      "trips": 5667,
+      "calendar_end": "20270618",
+      "stations": [
+        "Antibes",
+        "Cannes",
+        "Carnoules",
+        "Les Arcs-Draguignan",
+        "Marseille-St-Charles",
+        "Nice-St-Augustin",
+        "Nice-Ville",
+        "St-Raphaël-Valescure",
+        "Toulon"
+      ],
+      "station_overlap": [
+        {
+          "archive": "national-sncf-marseille-toulouse.zip",
+          "shared_names": 5
+        },
+        {
+          "archive": "national-sncf-paris-marseille.zip",
+          "shared_names": 5
+        }
+      ]
+    }
+  ],
+  "warning": "Station-name overlap alone does not establish duplicate journeys; compare actual schedules before activation."
+}
