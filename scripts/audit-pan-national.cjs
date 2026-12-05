@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const {discover}=require('./otp-pan-discover.cjs');
 const manifest=require('../data/gtfs/manifest.json');
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const urlKey=s=>{try{const u=new URL(s);return u.hostname+u.pathname.replace(/\/$/,'');}catch{return '';}};
+const urlKey=s=>{try{const u=new URL(s);const p=u.pathname.replace(/\/$/,'').replace(/^(\/resources\/\d+)\/download$/,'$1'); return u.hostname+p+(u.search?u.search:'');}catch{return '';}};
 const entries=Object.entries(manifest.networks||{});
 const aura=new Set('01 03 07 15 26 38 42 43 63 69 73 74'.split(' '));
 const adjacent=new Set('04 05 18 19 23 30 39 46 48 58 71 84 12'.split(' '));
@@ -32,6 +32,8 @@ const aliases={
  'gtfs-les-2alpes-saison-hiver-2026-2027':['les-deux-alpes-express'],
  'navette-colette-savoie-les-saisies':['colette-saisies'],
  'meribus-ete':['meribus-tarentaise'],
+ 'telecabine-eau-dolle-express-allemond-oz':['eau-dolle-express'],
+ 'horaires-theoriques-du-telepherique-de-la-bastille':['grenoble-bastille'],
  'navettes-tignes':['navettes-tignes'],
  'navettes-val-disere':['navettes-val-disere'],
  'horaires-theoriques-et-temps-reel-des-navettes-hivernales-de-lalpe-dhuez-gtfs-gtfs-rt':['alpe-huez-navettes'],
@@ -42,7 +44,7 @@ const aliases={
  'reseau-urbain-villefranche-de-rouergue':['bastibus-villefranche']
 };
 function match(r){
- const keys=[r.url,r.datasetPage].map(urlKey).filter(Boolean);
+ const keys=[r.url,r.originalUrl].map(urlKey).filter(Boolean);
  const id=String(r.resourceId||'');
  const exact=entries.filter(([k,v])=>keys.includes(urlKey(v.origin))&&urlKey(v.origin)||
    id&&urlKey(v.origin)==='transport.data.gouv.fr/resources/'+id);
@@ -89,5 +91,5 @@ function match(r){
  fs.mkdirSync('tmp',{recursive:true});
  fs.writeFileSync('tmp/audit-pan-national.json',JSON.stringify(report,null,2));
  console.log(JSON.stringify({manifestEntries:entries.length,counts,rings},null,2));
- for(const r of rows.filter(r=>r.status==='unmatched'))console.log('A VERIFIER:',r.dataset,'|',r.resource,'|',r.datasetPage,'|',r.url);
+ for(const r of rows.filter(r=>r.status==='unmatched'))console.log('A VERIFIER:',r.ring??'?', '|',r.dataset,'|',r.resource,'|',r.datasetPage,'|',r.url);
 })().catch(e=>{console.error(e);process.exitCode=1;});
