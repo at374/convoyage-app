@@ -1576,3 +1576,11 @@ test('local GTFS preserves official rail and cable transport modes',()=>{
   assert.equal(j.legs[0].mode,mode,String(routeType));
  }
 });
+
+
+test('local GTFS excludes maritime routes including mixed journeys',()=>{
+ const row={network:'Réseau test',line:'1',departure:at(8,5),arrival:at(8,35),originStop:{name:'A',...STOP1},destinationStop:{name:'B',...STOP2}};
+ for(const routeType of [4,1000,1010,1200])assert.equal(H.fromGTFS([{...row,routeType}]).length,0);
+ assert.equal(H.fromGTFS([{...row,legs:[{...row,routeType:3},{...row,routeType:4}]}]).length,0);
+ for(const routeType of [0,2,3,6,7,1300,1400])assert.equal(H.fromGTFS([{...row,routeType}]).length,1);
+});
