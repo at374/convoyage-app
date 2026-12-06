@@ -325,7 +325,8 @@ function fromGTFS(rows,network='Réseau local'){
    const provider=l.network||r.network||network;
    const rawType=l.routeType??(r.legs?.length?undefined:r.routeType);
    const type=rawType==null||String(rawType).trim()===''?NaN:Number(rawType);
-   const mode=provider==='Funiculaire des Arcs'?'Funiculaire':provider==='Transaltitude Isère'?'Car':
+   const spontaneousCarpool=/m.?covoit|covoit.?lignes/i.test(provider);
+   const mode=spontaneousCarpool?'Covoiturage':provider==='Funiculaire des Arcs'?'Funiculaire':provider==='Transaltitude Isère'?'Car':
     type===2||(type>=100&&type<200)?'Train':
     type===0||(type>=900&&type<1000)?'Tram':
     type===1||(type>=400&&type<500)?'Métro':
@@ -354,6 +355,7 @@ function fromGTFS(rows,network='Réseau local'){
    // Static GTFS proves a scheduled service, not its live operation.
    // Never label the itinerary as confirmed until a live source validates it.
    missing:['horaire GTFS local non confirmé en temps réel',
+    ...(spontaneousCarpool?['disponibilité d’un conducteur non confirmée pour le covoiturage spontané — départ garanti seulement à certains créneaux de pointe après 15 min d’attente']:[]),
     ...(r.onDemand?[bookingNote([r.network,network,...(r.legs||[]).filter(l=>l&&l.onDemand).map(l=>l.network)].filter(Boolean).join(' '))]:[]),
     ...(r.searchTruncated?['recherche des correspondances incomplète']:[])]};
  });
