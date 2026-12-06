@@ -52,7 +52,7 @@ jobs:
           json.dump(out,open('audit/gaps.json','w'),ensure_ascii=False,indent=2)
           print(json.dumps({**out,'candidates':missing[:40]},ensure_ascii=False,indent=2))
           PY
-      - name: Retrieve AURA and expanded mainland API batches
+      - name: Retrieve all eligible GTFS realtime endpoints
         run: |
           python3 -m pip install --quiet gtfs-realtime-bindings
           python3 - <<'PY'
@@ -69,8 +69,8 @@ jobs:
           selected={}
           for a in resources:
               label=norm(' '.join(str(a.get(k) or '') for k in ('dataset','publisher','resource')))
-              if a.get('url') and a.get('isAvailable') is not False and (re.search(terms,label) or re.search(nearby,label) or re.search(south,label) or re.search(west,label) or re.search(north_east,label)) and not re.search(r'\b(bateaux?|bacs?|ferries|maritime)\b',label) and norm(a.get('format',''))=='gtfs-rt':
-                  a['zone_priority']=0 if re.search(terms,label) else 1 if re.search(nearby,label) else 2 if re.search(south,label) else 3 if re.search(west,label) else 4
+              if a.get('url') and a.get('isAvailable') is not False and not re.search(r'\b(bateaux?|bacs?|ferries|maritime)\b',label) and norm(a.get('format',''))=='gtfs-rt':
+                  a['zone_priority']=0 if re.search(terms,label) else 1 if re.search(nearby,label) else 2 if re.search(south,label) else 3 if re.search(west,label) else 4 if re.search(north_east,label) else 5
                   selected.setdefault(a['url'],a)
           folder=pathlib.Path('audit/api-samples')
           folder.mkdir(exist_ok=True)
@@ -90,10 +90,12 @@ jobs:
               except Exception as e:
                   out.update(status='failed',error=str(e))
               return out
-          batch=sorted(selected.values(),key=lambda a:(a['zone_priority'],str(a.get('dataset'))))[:360]
+          batch=sorted(selected.values(),key=lambda a:(a['zone_priority'],str(a.get('dataset'))))
           with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
               results=list(pool.map(fetch,enumerate(batch)))
-          report={'eligible':len(selected),'attempted':len(batch),'parsed':sum(r['status']=='parsed' for r in results),'results':results,'warning':'Samples only; route ID matching and freshness required before integration.'}
+          other=[a for a in resources if norm(a.get('format',''))!='gtfs-rt']
+          (folder/'other-api-formats.json').write_text(json.dumps(other,ensure_ascii=False,indent=2))
+          report={'other_format_resources':len(other),'eligible':len(selected),'attempted':len(batch),'parsed':sum(r['status']=='parsed' for r in results),'results':results,'warning':'Samples only; route ID matching and freshness required before integration.'}
           (folder/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
           print(json.dumps(report,ensure_ascii=False,indent=2))
           PY
