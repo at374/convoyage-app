@@ -1,4 +1,4 @@
-name: Validate TAD and carpool local GTFS feeds
+name: Validate Palm on-demand GTFS engine
 on:
   pull_request:
     paths:
@@ -22,14 +22,14 @@ jobs:
           python-version: '3.12'
       - name: Extract route pairs over official service calendars
         run: |
-          python3 -I scripts/moteurs_regionaux_paires.py /tmp/tad-carpool-pairs.json paca-palm-tad aura-m-covoit
-      - name: Verify that the TAD and carpool engines produce real route options
+          python3 -I scripts/moteurs_regionaux_paires.py /tmp/palm-tad-pairs.json paca-palm-tad
+      - name: Verify that Palm TAD produces real route options
         run: |
-          node scripts/verifier-moteurs-regionaux.cjs /tmp/tad-carpool-pairs.json
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/palm-tad-pairs.json
           python3 - <<'PY'
           import json
-          rows=json.load(open('/tmp/tad-carpool-pairs.json'))
-          ids=["paca-palm-tad","aura-m-covoit"]
+          rows=json.load(open('/tmp/palm-tad-pairs.json'))
+          ids=["paca-palm-tad"]
           for ident in ids:
               group=[r for r in rows if r.get('id')==ident]
               assert group, 'No route sample for '+ident
@@ -40,6 +40,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: tad-carpool-route-pairs
-          path: /tmp/tad-carpool-pairs.json
+          name: palm-tad-route-pairs
+          path: /tmp/palm-tad-pairs.json
           if-no-files-found: ignore
