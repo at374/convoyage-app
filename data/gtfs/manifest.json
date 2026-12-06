@@ -18007,6 +18007,21 @@
     48.705359,
     -1.795744
    ]
+  },
+  "sillages-grasse": {
+   "network": "Sillages (Pays de Grasse, urbain)",
+   "file": "sillages-grasse.zip",
+   "sha256": "97140ea0166b091afff0536adbdc4939c1919c0a669919f453d41dd5e080a850",
+   "bytes": 216169,
+   "bounds": [
+    43.5,
+    6.35,
+    43.92,
+    7.08
+   ],
+   "origin": "https://transport.data.gouv.fr/resources/79822/download",
+   "trips": 582,
+   "updatedAt": "2026-12-06T22:48:36.833647+00:00"
   }
  },
  "errors": {
