@@ -1,0 +1,133 @@
+name: PAN static GTFS audit
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/pan-static-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch national catalogue
+        run: |
+          mkdir -p audit
+          node scripts/otp-pan-discover.cjs --national --realtime > audit/pan-realtime.json
+          node scripts/otp-pan-discover.cjs --national > audit/pan.json
+      - name: Compare with current manifest
+        run: |
+          python3 - <<'PY'
+          import json, re, unicodedata
+          from urllib.parse import urlsplit
+          m=json.load(open('data/gtfs/manifest.json'))['networks']
+          p=json.load(open('audit/pan.json'))['resources']
+          apis=json.load(open('audit/pan-realtime.json'))['resources']
+          api_by_dataset={}
+          for a in apis:
+              if a.get('url') and a.get('isAvailable') is not False:
+                  api_by_dataset.setdefault(a.get('datasetId'),[]).append(a)
+          def norm(s):
+              return re.sub(r'[^a-z0-9]+',' ',''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if not unicodedata.combining(c))).strip()
+          origins={str(v.get('origin','')).rstrip('/') for v in m.values()}
+          names={norm(v.get('network','')) for v in m.values()}
+          missing=[]
+          for r in p:
+              if not r.get('url') or r.get('isAvailable') is False: continue
+              if r['url'].rstrip('/') in origins or norm(r.get('dataset')) in names: continue
+              if re.search(r'\b(bateaux?|bacs?|ferries|maritime)\b',norm(r.get('dataset'))): continue
+              r['realtime_apis']=api_by_dataset.get(r.get('datasetId'),[])
+              r['source_priority']='api_then_static' if r['realtime_apis'] else 'static'
+              missing.append(r)
+          terms=['auvergne','rhone','savoie','isere','ain','ardeche','drome','loire','cantal','allier','puy de dome','saone et loire','jura','hautes alpes','vaucluse','gard','lozere','aveyron','corr eze','correze','creuse']
+          def rank(r):
+              s=norm(' '.join(str(r.get(k) or '') for k in ('dataset','publisher','resource')))
+              return (0 if any(t in s for t in terms[:12]) else 1 if any(t in s for t in terms[12:]) else 2,0 if r['realtime_apis'] else 1,s)
+          missing.sort(key=rank)
+          out={'manifest_count':len(m),'catalogue_count':len(p),'candidate_count':len(missing),'realtime_resource_count':len(apis),'api_candidate_count':sum(bool(r['realtime_apis']) for r in missing),'warning':'Unmatched source candidates, not proven missing networks; aggregate coverage and aliases require review.','candidates':missing}
+          json.dump(out,open('audit/gaps.json','w'),ensure_ascii=False,indent=2)
+          print(json.dumps({**out,'candidates':missing[:40]},ensure_ascii=False,indent=2))
+          PY
+      - name: Download and validate static GTFS candidates
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, urllib.request, concurrent.futures, zipfile, io, csv, hashlib, datetime, re, math
+          candidates=json.load(open('audit/gaps.json'))['candidates']
+          folder=pathlib.Path('audit/static-samples')
+          folder.mkdir(exist_ok=True)
+          selected={}
+          for a in candidates:
+              if str(a.get('format','')).lower()=='gtfs':
+                  selected.setdefault(a['url'],a)
+          today=datetime.date.today().strftime('%Y%m%d')
+          def fetch(item):
+              i,a=item
+              out={'dataset':a.get('dataset'),'resource':a.get('resource'),'url':a['url']}
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(a['url'],headers={'User-Agent':'ConvoyageUltra static audit/1.0'}),timeout=30) as response:
+                      data=response.read(40*1024*1024+1)
+                  if len(data)>40*1024*1024: raise ValueError('archive exceeds sample limit')
+                  with zipfile.ZipFile(io.BytesIO(data)) as z:
+                      if sum(x.file_size for x in z.infolist())>350*1024*1024: raise ValueError('expanded archive exceeds limit')
+                      names={n.rsplit('/',1)[-1]:n for n in z.namelist()}
+                      required={'agency.txt','routes.txt','trips.txt','stops.txt','stop_times.txt'}
+                      if not required<=names.keys(): raise ValueError('missing GTFS files: '+str(sorted(required-names.keys())))
+                      def rows(n):
+                          with z.open(names[n]) as f:
+                              yield from csv.DictReader(io.TextIOWrapper(f,encoding='utf-8-sig',errors='strict'))
+                      stops=set()
+                      bad=0
+                      for s in rows('stops.txt'):
+                          stops.add(s['stop_id'])
+                          if s.get('location_type','0') in ('','0','1'):
+                              try:
+                                  lat,lon=float(s['stop_lat']),float(s['stop_lon'])
+                                  if not (math.isfinite(lat) and math.isfinite(lon) and -90<=lat<=90 and -180<=lon<=180 and (lat!=0 or lon!=0)): bad+=1
+                              except (ValueError,TypeError,KeyError): bad+=1
+                      routes={r['route_id']:r['route_type'] for r in rows('routes.txt')}
+                      trips={t['trip_id']:t['service_id'] for t in rows('trips.txt') if t['route_id'] in routes and routes[t['route_id']]!='4'}
+                      services=set(trips.values())
+                      end=[]
+                      active=set()
+                      if 'calendar.txt' in names:
+                          for row in rows('calendar.txt'):
+                              if row['service_id'] in services:
+                                  end.append(row['end_date'])
+                                  if row['end_date']>=today: active.add(row['service_id'])
+                      if 'calendar_dates.txt' in names:
+                          for row in rows('calendar_dates.txt'):
+                              if row['service_id'] in services and row['exception_type']=='1':
+                                  end.append(row['date'])
+                                  if row['date']>=today: active.add(row['service_id'])
+                      if not end: raise ValueError('no calendar for non-ferry trips')
+                      count=0
+                      dangling=0
+                      for row in rows('stop_times.txt'):
+                          if row['trip_id'] in trips:
+                              count+=1
+                              if row.get('stop_id') and row['stop_id'] not in stops: dangling+=1
+                      status='candidate' if active and not bad and not dangling and count else 'review'
+                      out.update(status=status,sha256=hashlib.sha256(data).hexdigest(),bytes=len(data),stops=len(stops),bad_coordinates=bad,trips=len(trips),stop_times=count,dangling_stops=dangling,calendar_end=max(end),future_or_current_services=len(active))
+                      if status=='candidate': (folder/f'{i:03}.zip').write_bytes(data)
+              except Exception as e: out.update(status='failed',error=str(e))
+              return out
+          # Bounded batches preserve geographic priority and artifact size.
+          batch=list(selected.values())[:40]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(fetch,enumerate(batch)))
+          seen=set()
+          for r in results:
+              if r.get('sha256') in seen: r['duplicate_archive']=True
+              if r.get('sha256'): seen.add(r['sha256'])
+          report={'eligible':len(selected),'attempted':len(batch),'results':results,'warning':'Source candidates only: aliases, aggregate coverage, exact stop positions and operational calendars require verification before routing.'}
+          (folder/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: national-static-gtfs-audit
+          path: audit/
