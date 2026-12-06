@@ -92,6 +92,11 @@ EXTRACT = [
     {'id': 'le37-roussillon', 'network': 'Le 37 Péage-de-Roussillon', 'pattern': 'peage-de-roussillon', 'bounds': [45.3, 4.75, 45.47, 5.07]},
     # 28/11/2026 : présente dans l'agrégat (oura-agencies.json) mais jamais extraite.
     {'id': 'navette-panoramique-domes', 'network': 'Navette Panoramique des Dômes', 'pattern': 'panoramique des domes', 'bounds': [45.72, 2.90, 45.83, 3.15]},
+    # 06/12/2026 : flux urbain Sillages séparé du flux scolaire publié dans le même jeu de données.
+    {'id': 'sillages-grasse-urbain', 'network': 'Sillages Grasse — réseau urbain (15 lignes)',
+     'dataset': 'lignes-regulieres-de-transports-sillages-en-pays-de-grasse-urbain-et-scolaire',
+     'url': 'https://transport.data.gouv.fr/resources/79822/download', 'bounds': [43.53, 6.70, 43.80, 6.98]},
+
 ]
 # Flux propres recopiés tels quels (après validation).
 # Flux trop lourds pour être recopiés tels quels : réduits à une zone géographique (bbox sur stops.txt)
