@@ -455,8 +455,15 @@
   const estimerPeage = async (r, out) => {
     window.CPPh('péage');
     const zone = out.querySelector('[data-peage]');
-    let suisse = false;
-    const put = (h, ok) => { if (!zone) return; let hh = h; if (suisse) { const h2 = h.replace(/(<div class="rd gros c2">[\s\S]*?<\/div>)/, '$1' + NOTE_CH); hh = h2 !== h ? h2 : h + NOTE_CH; } zone.innerHTML = hh; LAY('péage'); };   // V290 : liseret vert/rouge à gauche de « Avec péage » supprimé
+    let suisse = false, suisseDebug = null;
+    // 06/12/2026 (Laurent : « Annemasse Albertville dans agenda, la vignette suisse apparaît toujours ») :
+    // diagnostic temporaire, visible directement dans la fiche (pas besoin de la console du téléphone) — montre
+    // si la détection vient du tracé réel (viaGoogle:false) ou du repli interpolé sur les points Google
+    // (viaGoogle:true, un segment tout droit entre deux points espacés peut couper un coin suisse que la vraie
+    // route ne prend pas) et les points exacts qui ont déclenché passeEnSuisse(). À retirer une fois la cause
+    // confirmée par une fiche réelle.
+    const DEBUG_CH = () => !suisseDebug ? '' : '<div class="rd sub" style="opacity:.6;font-size:.8em">🔧 debug vignette CH : viaGoogle=' + suisseDebug.viaGoogle + ', points=' + JSON.stringify(suisseDebug.points.map(p => [Math.round(p[0] * 1e4) / 1e4, Math.round(p[1] * 1e4) / 1e4])) + '</div>';
+    const put = (h, ok) => { if (!zone) return; let hh = h; if (suisse) { const h2 = h.replace(/(<div class="rd gros c2">[\s\S]*?<\/div>)/, '$1' + NOTE_CH + DEBUG_CH()); hh = h2 !== h ? h2 : h + NOTE_CH + DEBUG_CH(); } zone.innerHTML = hh; LAY('péage'); };   // V290 : liseret vert/rouge à gauche de « Avec péage » supprimé
     const KO = '💶 <b>Prix exact non disponible</b> pour ce trajet.<div class="rd sub"><span>Aucune estimation affichée : seuls les tarifs officiels exacts sont montrés.</span></div>';
     try {
       const A = r.pts || decode(r.polyline);
@@ -474,7 +481,7 @@
       // V261 : si le serveur de tracé ne répond pas, le prix se calcule sur l'itinéraire Google déjà reçu (points rapprochés tous les 150 m).
       let sh, tms, km = 0, viaGoogle = false, PARTV = null;
       if (leg && leg.maneuvers) {
-        try { const res = passeEnSuisseAvecPoints(dec6(leg.shape)); suisse = res.ok; if (res.ok) noterPeageDebug({ from: a, to: b, viaGoogle: false, points: res.points }); } catch (_) { suisse = false; }
+        try { const res = passeEnSuisseAvecPoints(dec6(leg.shape)); suisse = res.ok; if (res.ok) { suisseDebug = { viaGoogle: false, points: res.points }; noterPeageDebug({ from: a, to: b, viaGoogle: false, points: res.points }); } } catch (_) { suisse = false; }
         tms = leg.maneuvers.filter(m => m.toll);
         for (const m of tms) km += Number(m.length) || 0;
         if (!tms.length) { put('💶 <b>Aucun péage</b> sur ce trajet.', true); return; }
@@ -483,7 +490,7 @@
         viaGoogle = true;
         sh = [A[0].length ? [A[0][1], A[0][0]] : A[0]];
         for (let q = 1; q < A.length; q++) { const p0 = sh[sh.length - 1], p1 = [A[q][1], A[q][0]], n = Math.ceil(dist(p0[0], p0[1], p1[0], p1[1]) / 0.15); for (let u = 1; u < n; u++) sh.push([p0[0] + (p1[0] - p0[0]) * u / n, p0[1] + (p1[1] - p0[1]) * u / n]); sh.push(p1); }
-        try { const res = passeEnSuisseAvecPoints(sh); suisse = res.ok; if (res.ok) noterPeageDebug({ from: a, to: b, viaGoogle: true, points: res.points }); } catch (_) { suisse = false; }
+        try { const res = passeEnSuisseAvecPoints(sh); suisse = res.ok; if (res.ok) { suisseDebug = { viaGoogle: true, points: res.points }; noterPeageDebug({ from: a, to: b, viaGoogle: true, points: res.points }); } } catch (_) { suisse = false; }
         tms = [{ begin_shape_index: 0, end_shape_index: sh.length - 1 }];
         km = Number(r.distanceKm) || 100;
       }

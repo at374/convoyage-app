@@ -2897,9 +2897,28 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
     await Promise.all([...new Set(batch)].slice(0,12-attempted.size).map(async j=>{
      attempted.add(j);
      const updated=await retryMissingWalks(j,s.task,primary,fareFor).catch(()=>null);
-     if(disposed||!updated||missingWalkLabels(updated,s.task).length>=missingWalkLabels(j,s.task).length)return;
+     if(disposed)return;
      const i=s.items.indexOf(j);
      if(i<0)return;
+     // 06/12/2026 (Laurent : « Jonction y a pas de marche » — cartes Jonction/Retour restant bloquées sur
+     // « Marches en cours de calcul » même une fois la recherche terminée) : pour une carte encore au
+     // placeholder initial (computing:true, cf. ligne ~3184), cette tentative est la SEULE (walkCompletionStarted
+     // empêche toute relance pour cette direction) — tant que le résultat n'améliorait pas STRICTEMENT le
+     // nombre de marches manquantes, ou que l'appel échouait (`updated` null via le .catch ci-dessus), ce
+     // placeholder n'était jamais remplacé : ni par un horaire complet, ni par un état définitif « marche non
+     // calculée ». La carte restait donc sur « Marches en cours de calcul » pour toujours. On force ici la
+     // sortie du seul état qui doit TOUJOURS se résoudre après cette tentative ; les autres cartes (déjà
+     // reparties avec un motif explicite, ex. « quota de la fiche ») gardent le comportement d'origine : on
+     // ne les réécrit que si le résultat les améliore réellement, pour ne pas leur faire perdre ce motif ni
+     // reconsommer inutilement le quota du moteur piéton pour elles.
+     if(j.computing){
+      const resolved=updated||assess({...j,computing:false,
+       missing:[...(j.missing||[]).filter(r=>!/^marches en cours de calcul$/i.test(r)),'marche non calculée (erreur du moteur piéton)']},s.task,fareFor);
+      s.items[i]=resolved;attempted.add(resolved);
+      for(const [key,current] of s.bySignature)if(current===j)s.bySignature.set(key,resolved);
+      return;
+     }
+     if(!updated||missingWalkLabels(updated,s.task).length>=missingWalkLabels(j,s.task).length)return;
      s.items[i]=updated;attempted.add(updated);
      for(const [key,current] of s.bySignature)if(current===j)s.bySignature.set(key,updated);
     }));
@@ -5872,8 +5891,22 @@ function render(host,v,walkMaxKm){
   }
  }else for(const it of coreTimeline)timelineMap.set(extraKey(it.journey),it);
  if(next)timelineMap.delete(extraKey(next));
- const timeline=[...timelineMap.values()].sort((x,y)=>ms(x.journey.departure)-ms(y.journey.departure)||ms(x.journey.arrival)-ms(y.journey.arrival));
- if(ordreInverse)timeline.reverse();
+ // 06/12/2026 (Laurent : « il doit obligatoirement donner en premier des trajets qui arrivent avant 09h00
+ // début d'heure de prise en charge ») : le tri précédent était purement chronologique (départ puis arrivée),
+ // ce qui pouvait faire remonter un trajet qui part plus tôt mais arrive APRÈS le début de la fenêtre (Aller)
+ // ou qui part AVANT son ouverture (Retour) devant un trajet qui, lui, respecte la fenêtre. Priorité
+ // obligatoire et non affectée par le bouton croissant/décroissant (qui ne doit régler que l'ordre chronologique
+ // à l'intérieur de chaque groupe) : d'abord les trajets dans la fenêtre, puis les autres.
+ const dansFenetre=j=>{
+  if(!v.task||!Number.isFinite(v.task.windowStartMs)||(v.task.windowKind!=='arrival'&&v.task.windowKind!=='departure'))return 0;
+  return v.task.windowKind==='arrival'?(ms(j.arrival)<=v.task.windowStartMs?0:1):(ms(j.departure)>=v.task.windowStartMs?0:1);
+ };
+ const timeline=[...timelineMap.values()].sort((x,y)=>dansFenetre(x.journey)-dansFenetre(y.journey)||ms(x.journey.departure)-ms(y.journey.departure)||ms(x.journey.arrival)-ms(y.journey.arrival));
+ if(ordreInverse){
+  const n=timeline.filter(it=>dansFenetre(it.journey)===0).length;
+  timeline.splice(0,n,...timeline.slice(0,n).reverse());
+  timeline.splice(n,timeline.length-n,...timeline.slice(n).reverse());
+ }
  if(next){
   const late=Number.isFinite(next.slackMinutes)&&next.slackMinutes<0;
   const label=late?'Prochain départ · arrivée '+durationText(-next.slackMinutes)+' après l’heure de mission':
