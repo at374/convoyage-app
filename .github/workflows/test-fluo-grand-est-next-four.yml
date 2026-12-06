@@ -2,8 +2,9 @@ name: Validate four more Fluo Grand Est GTFS engines
 on:
   pull_request:
     paths:
-      - 'transport-mission-hub.js'
-      - '.github/workflows/test-fluo-grand-est-next-four.yml'
+      - 'scripts/moteurs_regionaux_paires.py'
+      - 'scripts/verifier-moteurs-regionaux.cjs'
+      - 'tests/force-full-regional-regression.trigger'
   workflow_dispatch:
 permissions:
   contents: read
