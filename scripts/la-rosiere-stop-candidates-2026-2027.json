@@ -1,0 +1,100 @@
+{
+  "status": "review_only_not_for_routing",
+  "sources": {
+    "summer": "https://transport.data.gouv.fr/resources/84133/download",
+    "s80": "https://transport.data.gouv.fr/resources/84247/download"
+  },
+  "evidence_runs": [
+    47660814994,
+    47661065092
+  ],
+  "summer_stops": [
+    {
+      "id": "CAMP",
+      "name": "Camping - La Forêt",
+      "lat": 45.62328,
+      "lon": 6.854507
+    },
+    {
+      "id": "EUCH",
+      "name": "Les Eucherts - Plan de l'Arc",
+      "lat": 45.62632,
+      "lon": 6.865516
+    },
+    {
+      "id": "PLEU",
+      "name": "Place des Eucherts",
+      "lat": 45.625339,
+      "lon": 6.863288
+    },
+    {
+      "id": "ENTR",
+      "name": "Entrée Station - Luge",
+      "lat": 45.62487,
+      "lon": 6.856921
+    },
+    {
+      "id": "LYCO",
+      "name": "Le Lycopode",
+      "lat": 45.625661,
+      "lon": 6.85443
+    },
+    {
+      "id": "CENT",
+      "name": "Centre - Office de Tourisme",
+      "lat": 45.6266516,
+      "lon": 6.8502577
+    },
+    {
+      "id": "MARM",
+      "name": "Les Marmottons",
+      "lat": 45.626968,
+      "lon": 6.853394
+    },
+    {
+      "id": "ECRI",
+      "name": "Ecrin Blanc",
+      "lat": 45.626668,
+      "lon": 6.857695
+    },
+    {
+      "id": "CLUB",
+      "name": "Club Med",
+      "lat": 45.62943,
+      "lon": 6.856039
+    },
+    {
+      "id": "GOLF",
+      "name": "Golf",
+      "lat": 45.631977,
+      "lon": 6.856343
+    }
+  ],
+  "s80_stops": [
+    {
+      "name": "LA ROSIERE Les Eucherts",
+      "lat": 45.6253655,
+      "lon": 6.863537
+    },
+    {
+      "name": "LA ROSIERE Office de Tourisme",
+      "lat": 45.626821,
+      "lon": 6.85004
+    },
+    {
+      "name": "Gare routiere Bourg-Saint-Maurice",
+      "lat": 45.619625,
+      "lon": 6.771679
+    }
+  ],
+  "unresolved": [
+    "Le Gollet",
+    "Maison du Ski",
+    "Sommet Averne",
+    "Village des Eucherts"
+  ],
+  "needs_platform_confirmation": [
+    "Entrée Station – Pôle d’échange"
+  ],
+  "note": "No winter stop coordinates are asserted by this evidence file. Do not pass directly to the GTFS converter."
+}
