@@ -2112,7 +2112,14 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         if(!trip||!Array.isArray(trip.legs)||!trip.legs.length||trip.summary?.has_toll!==false&&trip.legs.some(l=>!Array.isArray(l.maneuvers)||l.maneuvers.some(x=>x.toll)))return null;
         if(trip.summary?.has_toll===true||trip.legs.some(l=>l.maneuvers?.some(x=>x.toll)))return null;
         const seconds=Number(trip.summary?.time);
-        return Number.isFinite(seconds)&&seconds>0?seconds/3600+0.5:null;
+        // 06/12/2026 (Laurent : Jonction Epagny Metz-Tessy → La Balme-de-Sillingy signalée « impossible » à
+        // tort — conduite réelle sans péage mesurée à 10 min pour une fenêtre de 30 min, largement tenable).
+        // La marge fixe de +30 min ajoutée ici à CHAQUE calcul, quelle que soit la distance, rendait
+        // structurellement « impossible » tout enchaînement court (quelques km) dès que sa fenêtre de prise en
+        // charge est elle-même courte, même quand le trajet réel ne prend que quelques minutes. Réduite à
+        // +15 min (confirmé avec Laurent) : marge de sécurité réaliste pour les aléas (stationnement, feux,
+        // circulation) sans pénaliser à priori les enchaînements courts.
+        return Number.isFinite(seconds)&&seconds>0?seconds/3600+0.25:null;
       }catch(_){return null;}finally{clearTimeout(timer);}
     })();
     avantRoutes.set(key,{at:Date.now(),promise});
