@@ -99,6 +99,57 @@ jobs:
           (folder/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
           print(json.dumps(report,ensure_ascii=False,indent=2))
           PY
+      - name: Retrieve public SIRI and SIRI Lite samples
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, urllib.request, urllib.error, concurrent.futures, re, unicodedata, xml.etree.ElementTree as ET
+          def norm(s):
+              return ''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if not unicodedata.combining(c))
+          resources=json.load(open('audit/api-samples/other-api-formats.json'))
+          selected={}
+          for a in resources:
+              label=norm(' '.join(str(a.get(k) or '') for k in ('dataset','resource')))
+              if a.get('url') and a.get('isAvailable') is not False and not re.search(r'\b(bateaux?|bacs?|ferries|maritime)\b',label):
+                  selected.setdefault(a['url'],a)
+          folder=pathlib.Path('audit/siri-samples')
+          folder.mkdir(exist_ok=True)
+          def fetch(item):
+              i,a=item
+              out={'dataset':a.get('dataset'),'resource':a.get('resource'),'format':a.get('format'),'url':a['url']}
+              try:
+                  req=urllib.request.Request(a['url'],headers={'User-Agent':'ConvoyageUltra feed audit/1.0','Accept':'application/json, application/xml, text/xml'})
+                  with urllib.request.urlopen(req,timeout=25) as response:
+                      data=response.read(12*1024*1024+1)
+                  if len(data)>12*1024*1024: raise ValueError('sample exceeds size limit')
+                  if not data.strip(): raise ValueError('empty response')
+                  try:
+                      obj=json.loads(data)
+                      if not isinstance(obj,dict): raise ValueError('unexpected JSON structure')
+                      keys=list(obj)
+                      if 'Siri' not in keys and 'ServiceDelivery' not in keys: raise ValueError('JSON is not a SIRI response')
+                      if 'ServiceDelivery' in obj: delivery=obj['ServiceDelivery']
+                      else: delivery=obj['Siri'].get('ServiceDelivery',{})
+                      if not isinstance(delivery,dict) or not any(k.endswith('Delivery') for k in delivery): raise ValueError('no SIRI service delivery; endpoint may need parameters')
+                      suffix='json'
+                  except (json.JSONDecodeError,UnicodeDecodeError):
+                      root=ET.fromstring(data)
+                      keys=[e.tag.split('}')[-1] for e in root.iter()]
+                      if 'Siri' not in keys or 'ServiceDelivery' not in keys or not any(k.endswith('Delivery') and k!='ServiceDelivery' for k in keys): raise ValueError('XML is not a SIRI service delivery')
+                      if 'Fault' in keys or 'ErrorCondition' in keys: raise ValueError('SIRI service error')
+                      suffix='xml'
+                  (folder/f'{i:03}.{suffix}').write_bytes(data)
+                  out.update(status='delivery_sample',bytes=len(data),encoding=suffix)
+              except urllib.error.HTTPError as e:
+                  out.update(status='request_or_access_required' if e.code in (400,401,403,405,422) else 'failed',http_status=e.code,error=str(e))
+              except Exception as e:
+                  out.update(status='unconfirmed',error=str(e))
+              return out
+          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+              results=list(pool.map(fetch,enumerate(selected.values())))
+          report={'catalogue_resources':len(resources),'attempted':len(results),'delivery_samples':sum(x['status']=='delivery_sample' for x in results),'results':results,'warning':'GET samples only; request-specific SOAP/SIRI services and authentication need separate review. No routing activation.'}
+          (folder/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: national-gtfs-gap-candidates
