@@ -1,0 +1,44 @@
+name: Validate five additional AURA and Provence GTFS engines
+on:
+  pull_request:
+    paths:
+      - 'transport-mission-hub.js'
+      - '.github/workflows/test-aura-paca-next-five.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  five-regional-engines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Extract route pairs from five separate official GTFS feeds
+        run: |
+          python3 -I scripts/moteurs_regionaux_paires.py /tmp/aura-paca-next-five.json montelibus-local cars-region-savoie-tourisme zou-scolaire-paca zou-ter-express cars-region-loire-l19-l32
+      - name: Verify the five GTFS feeds through the local routing engine
+        run: |
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/aura-paca-next-five.json
+          python3 - <<'PY'
+          import json
+          rows=json.load(open('/tmp/aura-paca-next-five.json'))
+          ids=('montelibus-local','cars-region-savoie-tourisme','zou-scolaire-paca','zou-ter-express','cars-region-loire-l19-l32')
+          for ident in ids:
+              group=[r for r in rows if r.get('id')==ident]
+              assert group, 'No route sample for '+ident
+              assert all(not r.get('error') and r.get('status')!='calendrier_expire' for r in group), group
+              assert any(r.get('from') and r.get('to') for r in group), 'No usable route for '+ident
+              print(ident, sum(1 for r in group if r.get('from') and r.get('to')), 'route pair(s)')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aura-paca-next-five-route-pairs
+          path: /tmp/aura-paca-next-five.json
+          if-no-files-found: ignore
