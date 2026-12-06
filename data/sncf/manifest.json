@@ -2,79 +2,79 @@
   "schemaVersion": 1,
   "source": "SNCF Voyageurs / GTFS",
   "sourceUrl": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
-  "sourceSha256": "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350",
-  "sourceVersion": "2026-12-04",
+  "sourceSha256": "a3d5477e0ee6eb244ccc0a22bf1ae0c90728d76b849e22889cb064535da2a7a9",
+  "sourceVersion": "2026-12-05",
   "feedValidity": [
-    "20261204",
+    "20261205",
     "20270531"
   ],
-  "generatedAt": "2026-12-05T11:58:31.561416+00:00",
+  "generatedAt": "2026-12-06T11:55:11.719213+00:00",
   "license": "ODbL — SNCF conditions apply",
   "licenseUrl": "https://data.sncf.com/explore/dataset/horaires-sncf/",
   "scope": "scheduled railway station-to-station only; no realtime, fares or walking",
   "dates": {
-    "2026-12-04": {
-      "file": "sncf-2026-12-04.json",
-      "sha256": "cbe9dc73935bcfc884b88f4b0626692c1359749aa3e1a814f848e70805bb0b80",
-      "bytes": 3333151,
-      "trips": 9888,
-      "stations": 2791,
-      "excludedTrips": 0
-    },
     "2026-12-05": {
       "file": "sncf-2026-12-05.json",
-      "sha256": "7dc7afa46f2ea67f22fbafdd5892a88b726e9f011eb24a2c306c44a16d33a8a1",
-      "bytes": 2052545,
-      "trips": 5775,
-      "stations": 2791,
+      "sha256": "6cf8936ee78f070a165f45422c507985cd06ebd536409a6c2bc71ea06e214ccf",
+      "bytes": 2027647,
+      "trips": 5678,
+      "stations": 2788,
       "excludedTrips": 0
     },
     "2026-12-06": {
       "file": "sncf-2026-12-06.json",
-      "sha256": "0eb5d0cf93cef861a6364c6f6a4ac6ea46749bd8ec1ea597bebc2605dcbe1ab3",
-      "bytes": 1850208,
-      "trips": 5133,
-      "stations": 2791,
+      "sha256": "212512495af5067c57bf8c0ab479c7ce47080f5f4d3f172662aa8f93a8c4c883",
+      "bytes": 1851034,
+      "trips": 5137,
+      "stations": 2788,
       "excludedTrips": 0
     },
     "2026-12-07": {
       "file": "sncf-2026-12-07.json",
-      "sha256": "d4fd315b43aa5d297264e64ba1e920d10ddd613d545870a05a8f8df9e7c4649b",
-      "bytes": 3313095,
-      "trips": 9760,
-      "stations": 2791,
+      "sha256": "93b95f10c886b797678ea12651c1311962f44aaf97ffcd23f276853e6e597a31",
+      "bytes": 3305931,
+      "trips": 9738,
+      "stations": 2788,
       "excludedTrips": 0
     },
     "2026-12-08": {
       "file": "sncf-2026-12-08.json",
-      "sha256": "659dc00a25cce982e99a9121f6ca891b6c5e103ae413e9c778c40221e8e543ee",
-      "bytes": 3304851,
+      "sha256": "f94b2f9bd30521c4a26714081449c7f3b443c62f8f15a7d92010d688b4c3621f",
+      "bytes": 3304653,
       "trips": 9739,
-      "stations": 2791,
+      "stations": 2788,
       "excludedTrips": 0
     },
     "2026-12-09": {
       "file": "sncf-2026-12-09.json",
-      "sha256": "682bf5fb6a5a2df330217faf1e50a63d99949d2a385989b4ecdaab2a03e61b52",
-      "bytes": 3305056,
+      "sha256": "2675d5b5ac17db7ce724a572c4567e11f416dcf24a8fded3c9656980c8ac0a49",
+      "bytes": 3304858,
       "trips": 9746,
-      "stations": 2791,
+      "stations": 2788,
       "excludedTrips": 0
     },
     "2026-12-10": {
       "file": "sncf-2026-12-10.json",
-      "sha256": "369186919f24e5c2c4fab4a2ebef669a49f2a403b5dffed50bc9ebb5545a5ddc",
-      "bytes": 3309056,
+      "sha256": "493bf2c74204badc0de9e4b49a11695d09481804a9cb3bfa082ad06ffdfbcdef",
+      "bytes": 3308858,
       "trips": 9762,
-      "stations": 2791,
+      "stations": 2788,
       "excludedTrips": 0
     },
     "2026-12-11": {
       "file": "sncf-2026-12-11.json",
-      "sha256": "a4745f15195a57cbdfe9dc1a9b34dbfb0789a54508a23bae03abcafea3b5e895",
-      "bytes": 3379930,
+      "sha256": "2b6646b24abe01f8a48eda38118860a5b7b9d5f55dcfd0bb7781cedde4ac6630",
+      "bytes": 3379732,
       "trips": 9985,
-      "stations": 2791,
+      "stations": 2788,
+      "excludedTrips": 0
+    },
+    "2026-12-12": {
+      "file": "sncf-2026-12-12.json",
+      "sha256": "300eb9dfc8933909fb56800d7d0d6384f002d4c4f06d0909c3fbc5f9bad859ee",
+      "bytes": 2101300,
+      "trips": 5739,
+      "stations": 2788,
       "excludedTrips": 0
     }
   }
