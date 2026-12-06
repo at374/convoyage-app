@@ -34,22 +34,27 @@ jobs:
       - name: Confirm the urban Sillages archive and manifest
         run: |
           python3 - <<'PY'
-          import json, zipfile
+          import csv, io, json, zipfile
           path = 'data/gtfs/sillages-grasse.zip'
+          counts = {}
           with zipfile.ZipFile(path) as archive:
               bad = archive.testzip()
               assert bad is None, f'Corrupt member: {bad}'
               names = set(archive.namelist())
               required = {'agency.txt', 'routes.txt', 'trips.txt', 'stops.txt', 'stop_times.txt'}
               assert required <= names, f'Missing tables: {required - names}'
+              for table in ('routes.txt', 'trips.txt', 'stops.txt'):
+                  with archive.open(table) as raw:
+                      counts[table] = sum(1 for _ in csv.DictReader(io.TextIOWrapper(raw, encoding='utf-8-sig')))
           manifest = json.load(open('data/gtfs/manifest.json', encoding='utf-8'))
           network = manifest['networks']['sillages-grasse']
           assert network['file'] == 'sillages-grasse.zip'
-          assert network.get('routes', 0) >= 1
-          assert network.get('trips', 0) >= 1
-          assert network.get('stops', 0) >= 1
-          print('Sillages urbain:', network.get('routes'), 'lignes,',
-                network.get('trips'), 'courses,', network.get('stops'), 'arrêts')
+          assert network.get('sha256'), 'Missing archive checksum in manifest'
+          assert counts['routes.txt'] == 15, counts
+          assert counts['trips.txt'] == 582, counts
+          assert counts['stops.txt'] == 542, counts
+          print('Sillages urbain :', counts['routes.txt'], 'lignes,',
+                counts['trips.txt'], 'courses,', counts['stops.txt'], 'arrêts')
           PY
       - name: Publish only the validated Sillages archive and manifest
         env:
