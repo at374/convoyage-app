@@ -1298,6 +1298,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['navettes-giffre','Navettes du Giffre','navettes-du-giffre.zip',[46.005558,6.5827954,46.128735,6.77552992]],
  ['aix-lebus','Aix lebus','aix-lebus.zip',[43.458922,5.305544,43.61202702,5.54281627]],
  ['aix-lecar','Aix lecar','aix-lecar.zip',[43.304193,4.995719,43.7309665,5.776785]],
+ ['metropole-lecar','Métropole lecar (Cartreize interurbain)','metropole-lecar.zip',[43.173761,4.979472,43.63990304,5.72786434]],
  ['allauch','Allauch','allauch.zip',[43.318827,5.42426138,43.36409604,5.4964954]],
  ['envia-metropole','Envia (Arles et environs)','envia.zip',[43.38727,4.365837,43.865587,4.824023]],
  ['ler-zou','LER ! ZOU','ler-zou.zip',[43.12722988,4.80777005,44.88930988,7.25915004]],
