@@ -8,7 +8,7 @@ on:
       - 'scripts/backfill_gtfs_map_bounds.py'
       - 'data/gtfs/**'
 permissions:
-  contents: read
+  contents: write
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -26,8 +26,21 @@ jobs:
         run: python scripts/backfill_gtfs_map_bounds.py
       - name: Verify every imported GTFS through the application indexer
         run: node scripts/verify_imported_gtfs.cjs
+      - name: Commit calculated GTFS map bounds to the PR branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          if ! git diff --quiet -- data/gtfs/manifest.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add data/gtfs/manifest.json audit/gtfs-map-bounds-backfill.json
+            git commit -m 'data(gtfs): backfill map bounds from validated stops'
+            git push
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: imported-gtfs-route-verification
-          path: audit/imported-gtfs-verification.json
+          path: |
+            audit/imported-gtfs-verification.json
+            audit/gtfs-map-bounds-backfill.json
+            data/gtfs/manifest.json
