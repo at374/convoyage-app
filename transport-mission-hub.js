@@ -3413,6 +3413,29 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   {
    const bySource=new Map();
    for(const t of toWalk){const k=t.j.source||'';if(!bySource.has(k))bySource.set(k,[]);bySource.get(k).push(t);}
+   // 06/12/2026 (Laurent : le TER arrivant à 08h10 à Annemasse reste absent après l'entrelacement par
+   // combinaison de réseaux ci-dessus — mesuré en direct : une SEULE combinaison, « Sibra Annecy → SNCF »,
+   // couvre déjà 13 horaires d'arrivée distincts via jusqu'à 48 bus d'apport différents vers le même train, et
+   // le tri de priorité juste au-dessus classe TOUJOURS en tête les horaires arrivant tout juste à temps (écart
+   // minimal à la marge requise) — jamais les horaires très en avance comme 08h10 pour une prise en charge à
+   // 09h00, quel que soit le nombre de rafraîchissements) : au sein d'une même combinaison de réseaux, on
+   // diversifie maintenant D'ABORD par horaire d'arrivée distinct (arrondi à 5 min) avant d'y réappliquer
+   // l'ordre de priorité — le premier candidat de CHAQUE horaire passe avant le second candidat de n'importe
+   // quel horaire, pour que le budget serve à couvrir toute la plage horaire plutôt qu'à affiner un seul
+   // créneau déjà représenté plusieurs fois.
+   for(const [k,list] of bySource){
+    const byTime=new Map();
+    for(const t of list){
+     const arr=ms(t.quick.arrival);
+     const timeKey=Number.isFinite(arr)?Math.round(arr/300000):'?';
+     if(!byTime.has(timeKey))byTime.set(timeKey,[]);
+     byTime.get(timeKey).push(t);
+    }
+    const timeGroups=[...byTime.values()];
+    const diversified=[];
+    for(let i=0;timeGroups.some(g=>i<g.length);i++)for(const g of timeGroups)if(i<g.length)diversified.push(g[i]);
+    bySource.set(k,diversified);
+   }
    const groups=[...bySource.values()];
    const interleaved=[];
    for(let i=0;groups.some(g=>i<g.length);i++)for(const g of groups)if(i<g.length)interleaved.push(g[i]);
@@ -3596,7 +3619,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   emit(label);
  };
  for(const task of tasks){
-  const label=task.label;state[label]={task,items:[],pending:0,errors:{},skipped:{},received:{},discarded:{},bySignature:new Map(),walkPairs:new Set(),regularWalkPairs:0,coachWalkPairs:{flixbus:0,blablacarBus:0}};
+  const label=task.label;state[label]={task,items:[],pending:0,errors:{},skipped:{},received:{},discarded:{},bySignature:new Map(),byTimeKey:new Map(),walkPairs:new Set(),regularWalkPairs:0,coachWalkPairs:{flixbus:0,blablacarBus:0}};
   if(task.extraOnly)continue;
   if(task.lazy){state[label].pending=1;lazy[label]=()=>{state[label].pending--;launch(task);};continue;}
   launch(task);
