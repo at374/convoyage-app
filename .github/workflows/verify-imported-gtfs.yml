@@ -4,6 +4,8 @@ on:
     paths:
       - '.github/workflows/verify-imported-gtfs.yml'
       - 'scripts/verify_imported_gtfs.cjs'
+      - 'scripts/import_pan_static_gtfs.py'
+      - 'scripts/backfill_gtfs_map_bounds.py'
       - 'data/gtfs/**'
 permissions:
   contents: read
@@ -17,6 +19,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Backfill map bounds from real stop coordinates
+        run: python scripts/backfill_gtfs_map_bounds.py
       - name: Verify every imported GTFS through the application indexer
         run: node scripts/verify_imported_gtfs.cjs
       - uses: actions/upload-artifact@v4
