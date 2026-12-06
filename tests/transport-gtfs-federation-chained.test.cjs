@@ -283,6 +283,40 @@ test('conserve plusieurs arrêts de descente du même bus pour recalculer la mar
  assert.deepEqual(finalStops,['D1','D2']);
 });
 
+// Reproduction centrée sur la vraie adresse de mission (57 route de Thonon) et
+// ses arrêts TAC proches : Résistance (T2) et Les Nants (5). Le TER arrive à
+// Annemasse à 08:10 ; les deux bus locaux partent ensuite, et leurs courses
+// doivent toutes deux rester visibles pour le calcul de marche jusqu'à l'adresse.
+function localDestinationFeedForThonon(){
+ const files={
+  'agency.txt':'agency_id,agency_name,agency_timezone\nTAC,TAC,Europe/Paris',
+  'stops.txt':'stop_id,stop_name,stop_lat,stop_lon\n'
+   +'G2,Annemasse Gare,46.19868,6.23762\n'
+   +'RES,Resistance,46.19659,6.25519\n'
+   +'LN,Les Nants,46.19095,6.25762',
+  'routes.txt':'route_id,agency_id,route_short_name\nR5,TAC,5\nRT2,TAC,T2',
+  'trips.txt':'trip_id,route_id,service_id\nBus5,R5,S\nBusT2,RT2,S',
+  'stop_times.txt':'trip_id,stop_id,stop_sequence,arrival_time,departure_time,pickup_type\n'
+   +'BusT2,G2,1,08:15:00,08:15:00,0\nBusT2,RES,2,08:23:00,08:23:00,0\n'
+   +'Bus5,G2,1,08:25:00,08:25:00,0\nBus5,LN,2,08:33:00,08:33:00,0',
+  'calendar_dates.txt':'service_id,date,exception_type\nS,20261209,1'
+ };
+ return {files,index:g.buildIndex(files),source:{datasetId:'TAC',network:'TAC Annemasse'}};
+}
+test('mission 57 route de Thonon : conserve le bus T2 vers Résistance et le bus 5 vers Les Nants après le TER de 08h10',()=>{
+ const arrival={lat:46.194099,lon:6.25664};
+ const localOrigin=localOriginFeed(),through=throughFeed(),local=localDestinationFeedForThonon();
+ // Pôles d'échange cohérents avec Annemasse Gare pour ce cas d'usage.
+ through.index.stopById.get('Gare2').stop_lat='46.19868';
+ through.index.stopById.get('Gare2').stop_lon='6.23762';
+ const result=crossNetworkTripsChained(
+  [localOrigin,through,local],'2026-12-09',origin,arrival,window,
+  {transferRadiusMeters:3000});
+ const localLines=new Set(result.journeys.map(row=>row.legs.at(-1).line));
+ assert.ok(localLines.has('T2'),'T2 vers Résistance doit rester candidat');
+ assert.ok(localLines.has('5'),'ligne 5 vers Les Nants doit rester candidate');
+});
+
 test('rejette les entrées invalides (3 réseaux distincts exigés, coordonnées, fenêtre, options)',()=>{
  assert.throws(()=>crossNetworkTripsChained([localOriginFeed(),throughFeed()],'2026-12-09',origin,destination,window),/Exactly three/);
  assert.throws(()=>crossNetworkTripsChained(
