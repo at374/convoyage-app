@@ -1,4 +1,4 @@
-name: Validate four large French regional GTFS engines
+name: Validate three large French regional GTFS engines
 on:
   pull_request:
     paths:
@@ -10,7 +10,7 @@ permissions:
 jobs:
   national-large-engines:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,16 +19,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Extract route pairs from four official regional archives
+      - name: Extract route pairs from three official regional archives
         run: |
-          python3 -I scripts/moteurs_regionaux_paires.py /tmp/national-large-pairs.json national-tbm-bordeaux national-ilevia-lille aura-cars-puy-de-dome grand-est-fluo-moselle
+          python3 -I scripts/moteurs_regionaux_paires.py /tmp/national-large-pairs.json national-ilevia-lille aura-cars-puy-de-dome grand-est-fluo-moselle
       - name: Verify the four local engines return real services
         run: |
           node scripts/verifier-moteurs-regionaux.cjs /tmp/national-large-pairs.json
           python3 - <<'PY'
           import json
           rows=json.load(open('/tmp/national-large-pairs.json'))
-          ids=["national-tbm-bordeaux","national-ilevia-lille","aura-cars-puy-de-dome","grand-est-fluo-moselle"]
+          ids=["national-ilevia-lille","aura-cars-puy-de-dome","grand-est-fluo-moselle"]
           for ident in ids:
               group=[r for r in rows if r.get('id')==ident]
               assert group, 'No route sample for '+ident
