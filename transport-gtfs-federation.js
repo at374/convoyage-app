@@ -360,6 +360,24 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
  const localOriginNet=netTag(localOriginFeed),throughNet=netTag(throughFeed),localDestinationNet=netTag(localDestinationFeed);
  let searchTruncated=false;
  const journeys=[];
+ // 06/12/2026 (Laurent : train Annemasse 08h10 absent du chaînage alors qu'il existe bel et bien) :
+ // transferCandidates()/nearbyTransferTrips() renvoient, pour UN SEUL départ possible, autant de variantes
+ // que de secondes jambes imaginables (constaté : jusqu'à des dizaines par départ, et jusqu'à 1630 variantes
+ // au total pour une poignée de départs distincts) — une fois triées par heure de départ et tronquées à
+ // maxThroughCandidates/maxLocalCandidates, ces variantes (presque toutes moins bonnes qu'une autre déjà
+ // listée au même départ) saturaient le plafond à elles seules avant même d'atteindre les départs plus
+ // tardifs de la matinée, faisant disparaître sans erreur des trajets pourtant réels et utiles (ex. le train
+ // direct Annecy/Pringy → Annemasse 07h10→08h10 heure de Paris). Un même départ ne vaut jamais la peine
+ // d'être conservé plusieurs fois : on ne garde que sa MEILLEURE arrivée, avant tout tri/troncature —
+ // utilisé pour le réseau traversant (throughJourneys) et pour les deux sauts locaux (Étage 3) ci-dessous.
+ const meilleurParDepart=liste=>{
+  const parDepart=new Map();
+  for(const trajet of liste){
+   const existant=parDepart.get(trajet.departure);
+   if(!existant||Date.parse(trajet.arrival)<Date.parse(existant.arrival))parDepart.set(trajet.departure,trajet);
+  }
+  return [...parDepart.values()];
+ };
  // Étage 1 : pôles d'échange du réseau traversant, proches de origin ET de destination (emprise large :
  // localTransferRadiusMeters, comme les « hubs » de crossNetworkTripsWithLocalTransfer).
  let hubsA,hubsB;
@@ -384,7 +402,7 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   if(transferTruncated)searchTruncated=true;
   const transferDated=clock.datedTransferTrips(throughFeed.files,throughFeed.index,transferRaw,window)
    .map(trip=>({...trip,kind:'transfer'}));
-  throughJourneys=directDated.concat(transferDated)
+  throughJourneys=meilleurParDepart(directDated.concat(transferDated))
    .sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure))
    .slice(0,maxThroughCandidates);
  }catch(_){return {journeys,searchTruncated:true};}
@@ -401,7 +419,7 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
    const raw=g.nearbyTransferTrips(localOriginFeed.files,localOriginFeed.index,date,origin,hubA,transferRadiusMeters,
     {minTransferMinutes,maxWaitMinutes,timeBudgetMs:remaining()});
    if(raw.searchTruncated)searchTruncated=true;
-   originCombos=clock.datedTransferTrips(localOriginFeed.files,localOriginFeed.index,raw.journeys,window);
+   originCombos=meilleurParDepart(clock.datedTransferTrips(localOriginFeed.files,localOriginFeed.index,raw.journeys,window));
   }catch(_){continue;}
   if(!originCombos.length)continue;
   let destinationCombos;
@@ -409,19 +427,30 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
    const raw=g.nearbyTransferTrips(localDestinationFeed.files,localDestinationFeed.index,date,hubB,destination,transferRadiusMeters,
     {minTransferMinutes,maxWaitMinutes,timeBudgetMs:remaining()});
    if(raw.searchTruncated)searchTruncated=true;
-   destinationCombos=clock.datedTransferTrips(localDestinationFeed.files,localDestinationFeed.index,raw.journeys,window);
+   destinationCombos=meilleurParDepart(clock.datedTransferTrips(localDestinationFeed.files,localDestinationFeed.index,raw.journeys,window));
   }catch(_){continue;}
   if(!destinationCombos.length)continue;
   const throughDeparture=Date.parse(through.departure),throughArrival=Date.parse(through.arrival);
   if(!Number.isFinite(throughDeparture)||!Number.isFinite(throughArrival))continue;
-  for(const originCombo of originCombos.slice(0,maxLocalCandidates)){
+  // 06/12/2026 : filtrer PAR RAPPORT à ce trajet traversant précis (fenêtre d'attente admissible) AVANT de
+  // plafonner à maxLocalCandidates, plutôt que de trier par heure de départ la journée entière puis tronquer —
+  // sinon, dès qu'il existe plus de départs locaux distincts que maxLocalCandidates (observé : 31 départs TAC
+  // distincts sur la journée pour seulement 4-6 autorisés), seuls les tout premiers départs de l'aube passent
+  // le plafond et aucun n'est compatible avec un trajet traversant arrivant en milieu/fin de matinée.
+  const originChoices=originCombos
+   .map(combo=>({combo,waitBeforeThroughMs:throughDeparture-Date.parse(combo.arrival)}))
+   .filter(x=>Number.isFinite(x.waitBeforeThroughMs)&&x.waitBeforeThroughMs>=minTransferMinutes*60000&&x.waitBeforeThroughMs<=maxWaitMinutes*60000)
+   .sort((a,b)=>a.waitBeforeThroughMs-b.waitBeforeThroughMs)
+   .slice(0,maxLocalCandidates);
+  const destinationChoices=destinationCombos
+   .map(combo=>({combo,waitAfterThroughMs:Date.parse(combo.departure)-throughArrival}))
+   .filter(x=>Number.isFinite(x.waitAfterThroughMs)&&x.waitAfterThroughMs>=minTransferMinutes*60000&&x.waitAfterThroughMs<=maxWaitMinutes*60000)
+   .sort((a,b)=>a.waitAfterThroughMs-b.waitAfterThroughMs)
+   .slice(0,maxLocalCandidates);
+  for(const {combo:originCombo,waitBeforeThroughMs} of originChoices){
    if(timeLeft()){searchTruncated=true;break;}
-   const comboArrival=Date.parse(originCombo.arrival),waitBeforeThroughMs=throughDeparture-comboArrival;
-   if(!Number.isFinite(comboArrival)||waitBeforeThroughMs<minTransferMinutes*60000||waitBeforeThroughMs>maxWaitMinutes*60000)continue;
-   for(const destinationCombo of destinationCombos.slice(0,maxLocalCandidates)){
+   for(const {combo:destinationCombo,waitAfterThroughMs} of destinationChoices){
     if(timeLeft()){searchTruncated=true;break;}
-    const comboDeparture=Date.parse(destinationCombo.departure),waitAfterThroughMs=comboDeparture-throughArrival;
-    if(!Number.isFinite(comboDeparture)||waitAfterThroughMs<minTransferMinutes*60000||waitAfterThroughMs>maxWaitMinutes*60000)continue;
     journeys.push({tripId:JSON.stringify([originCombo.tripId,through.tripId,destinationCombo.tripId]),
      networkId:JSON.stringify([localOriginNet.id,throughNet.id,localDestinationNet.id]),
      network:localOriginNet.name+' → '+throughNet.name+' → '+localDestinationNet.name,

@@ -111,6 +111,50 @@ test('respecte les bornes (correspondance trop courte, trop longue, rayon local 
  assert.equal(search({localTransferRadiusMeters:0.001}).journeys.length,0);
 });
 
+// 06/12/2026 (Laurent : « il n y a toujours pas dans les trajets le train qui arrive à 08h10 à la gare
+// d'annemasse » — un trajet local d'arrivée valide disparaissait du chaînage dès qu'il existait, au même
+// arrêt, PLUS de combinaisons locales distinctes que `maxLocalCandidates` (4 par défaut) et que les
+// premières par ordre de départ dans la journée n'étaient PAS compatibles avec l'horaire du trajet national
+// retenu. Reproduit ici : 4 combinaisons locales d'arrivée (bus→bus) partent largement AVANT le train
+// (06h00/06h30/07h00/07h30, donc hors bornes), et UNE SEULE, plus tardive (08h20), est réellement compatible
+// avec l'arrivée du train à 08h10 — mais `.slice(0,maxLocalCandidates)` appliqué par date de départ, AVANT
+// tout filtrage par rapport au trajet national, ne retenait que les 4 premières et perdait la bonne.
+function localDestinationFeedManyEarly(){
+ const files={
+  'agency.txt':'agency_id,agency_name,agency_timezone\nTAC,TAC,Europe/Paris',
+  'stops.txt':'stop_id,stop_name,stop_lat,stop_lon\n'
+   +'G2,G2,46.19,6.13\nH2,Relais,46.2,6.145\nD,Arrivee,46.21,6.16',
+  'routes.txt':'route_id,agency_id,route_short_name\n'
+   +'RA1,TAC,A1\nRB1,TAC,B1\nRA2,TAC,A2\nRB2,TAC,B2\nRA3,TAC,A3\nRB3,TAC,B3\n'
+   +'RA4,TAC,A4\nRB4,TAC,B4\nRA,TAC,A\nRB,TAC,B',
+  'trips.txt':'trip_id,route_id,service_id\n'
+   +'BusA1,RA1,S\nBusB1,RB1,S\nBusA2,RA2,S\nBusB2,RB2,S\n'
+   +'BusA3,RA3,S\nBusB3,RB3,S\nBusA4,RA4,S\nBusB4,RB4,S\nBusA,RA,S\nBusB,RB,S',
+  'stop_times.txt':'trip_id,stop_id,stop_sequence,arrival_time,departure_time,pickup_type\n'
+   +'BusA1,G2,1,06:00:00,06:00:00,0\nBusA1,H2,2,06:10:00,06:10:00,0\n'
+   +'BusB1,H2,1,06:16:00,06:16:00,0\nBusB1,D,2,06:30:00,06:30:00,0\n'
+   +'BusA2,G2,1,06:30:00,06:30:00,0\nBusA2,H2,2,06:40:00,06:40:00,0\n'
+   +'BusB2,H2,1,06:46:00,06:46:00,0\nBusB2,D,2,07:00:00,07:00:00,0\n'
+   +'BusA3,G2,1,07:00:00,07:00:00,0\nBusA3,H2,2,07:10:00,07:10:00,0\n'
+   +'BusB3,H2,1,07:16:00,07:16:00,0\nBusB3,D,2,07:30:00,07:30:00,0\n'
+   +'BusA4,G2,1,07:30:00,07:30:00,0\nBusA4,H2,2,07:40:00,07:40:00,0\n'
+   +'BusB4,H2,1,07:46:00,07:46:00,0\nBusB4,D,2,08:00:00,08:00:00,0\n'
+   +'BusA,G2,1,08:20:00,08:20:00,0\nBusA,H2,2,08:30:00,08:30:00,0\n'
+   +'BusB,H2,1,08:35:00,08:35:00,0\nBusB,D,2,08:50:00,08:50:00,0',
+  'calendar_dates.txt':'service_id,date,exception_type\nS,20261209,1'
+ };
+ return {files,index:g.buildIndex(files),source:{datasetId:'TAC',network:'TAC Annemasse'}};
+}
+
+test('ne perd pas une combinaison locale d\'arrivée tardive mais valide au profit de combinaisons locales plus précoces mais incompatibles',()=>{
+ const result=crossNetworkTripsChained(
+  [localOriginFeed(),throughFeed(),localDestinationFeedManyEarly()],'2026-12-09',origin,destination,window);
+ assert.equal(result.journeys.length,1);
+ const row=result.journeys[0];
+ assert.equal(row.legs.map(l=>l.tripId).join(','),'Bus25,Bus1,T,BusA,BusB');
+ assert.equal(row.arrival,'2026-12-09T07:50:00.000Z');
+});
+
 test('rejette les entrées invalides (3 réseaux distincts exigés, coordonnées, fenêtre, options)',()=>{
  assert.throws(()=>crossNetworkTripsChained([localOriginFeed(),throughFeed()],'2026-12-09',origin,destination,window),/Exactly three/);
  assert.throws(()=>crossNetworkTripsChained(
