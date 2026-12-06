@@ -44,8 +44,8 @@ jobs:
               if match:
                   ids.add(match.group(1))
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
-              output.write('ids=' + ' '.join(sorted(ids)) + '\\n')
-              output.write('count=' + str(len(ids)) + '\\n')
+              output.write('ids=' + ' '.join(sorted(ids)) + chr(10))
+              output.write('count=' + str(len(ids)) + chr(10))
           print('Detected changed network IDs:', ', '.join(sorted(ids)))
           PY
       - name: Extract route pairs only for changed feeds
