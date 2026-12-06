@@ -2,7 +2,7 @@
 
 Généré le 2026-12-06 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1447 / 1458 contrôles réussis ; 5 calendriers expirés ; 6 échecs.**
+**1490 / 1501 contrôles réussis ; 5 calendriers expirés ; 6 échecs.**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -70,6 +70,49 @@ Généré le 2026-12-06 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | navettes-giffre (semaine) | navettes-du-giffre.zip | 936 | OK | 2026-12-07 17:35:00 retrouvée (4 départs proposés) |
 | navettes-giffre (samedi) | navettes-du-giffre.zip | 936 | OK | 2026-12-12 17:35:00 retrouvée (2 départs proposés) |
 | navettes-giffre (dimanche) | navettes-du-giffre.zip | 936 | OK | 2026-12-13 17:35:00 retrouvée (4 départs proposés) |
+| aix-lebus (semaine) | aix-lebus.zip | 6867 | OK | 2026-12-07 16:03:00 retrouvée (261 départs proposés) |
+| aix-lebus (samedi) | aix-lebus.zip | 6867 | OK | 2026-12-12 06:00:00 retrouvée (473 départs proposés) |
+| aix-lebus (dimanche) | aix-lebus.zip | 6867 | OK | 2026-12-13 10:05:00 retrouvée (63 départs proposés) |
+| aix-lecar (semaine) | aix-lecar.zip | 21601 | OK | 2026-12-07 06:35:00 retrouvée (4 départs proposés) |
+| aix-lecar (samedi) | aix-lecar.zip | 21601 | OK | 2026-12-12 06:40:00 retrouvée (3 départs proposés) |
+| aix-lecar (dimanche) | aix-lecar.zip | 21601 | OK | 2026-12-13 07:25:00 retrouvée (7 départs proposés) |
+| allauch (semaine) | allauch.zip | 606 | OK | 2026-12-07 07:20:00 retrouvée (6 départs proposés) |
+| envia-metropole (semaine) | envia.zip | 1460 | OK | 2026-12-07 06:20:00 retrouvée (94 départs proposés) |
+| envia-metropole (samedi) | envia.zip | 1460 | OK | 2026-12-12 06:20:00 retrouvée (78 départs proposés) |
+| envia-metropole (dimanche) | envia.zip | 1460 | OK | 2026-12-13 09:00:00 retrouvée (6 départs proposés) |
+| ler-zou (semaine) | ler-zou.zip | 352 | OK | 2026-12-07 06:00:00 retrouvée (20 départs proposés) |
+| ler-zou (samedi) | ler-zou.zip | 352 | OK | 2026-12-12 06:00:00 retrouvée (4 départs proposés) |
+| ler-zou (dimanche) | ler-zou.zip | 352 | OK | 2026-12-13 06:00:00 retrouvée (6 départs proposés) |
+| cassis-carnoux-roquefort (semaine) | cassis-carnoux-roquefort.zip | 2448 | OK | 2026-12-07 06:35:00 retrouvée (81 départs proposés) |
+| cassis-carnoux-roquefort (samedi) | cassis-carnoux-roquefort.zip | 2448 | OK | 2026-12-12 06:35:00 retrouvée (72 départs proposés) |
+| cassis-carnoux-roquefort (dimanche) | cassis-carnoux-roquefort.zip | 2448 | OK | 2026-12-13 06:35:00 retrouvée (72 départs proposés) |
+| cote-bleue (semaine) | cote-bleue.zip | 333 | OK | 2026-12-07 07:43:00 retrouvée (19 départs proposés) |
+| cote-bleue (samedi) | cote-bleue.zip | 333 | OK | 2026-12-12 06:30:00 retrouvée (1 départs proposés) |
+| est-etang (semaine) | est-etang.zip | 2263 | OK | 2026-12-07 06:32:00 retrouvée (100 départs proposés) |
+| est-etang (samedi) | est-etang.zip | 2263 | OK | 2026-12-12 07:00:00 retrouvée (80 départs proposés) |
+| est-etang (dimanche) | est-etang.zip | 2263 | OK | 2026-12-13 09:20:00 retrouvée (12 départs proposés) |
+| gemenos (semaine) | gemenos.zip | 18 | OK | 2026-12-07 07:00:00 retrouvée (3 départs proposés) |
+| gemenos (samedi) | gemenos.zip | 18 | OK | 2026-12-12 07:00:00 retrouvée (1 départs proposés) |
+| la-ciotat (semaine) | la-ciotat.zip | 1184 | OK | 2026-12-07 06:30:00 retrouvée (114 départs proposés) |
+| la-ciotat (samedi) | la-ciotat.zip | 1184 | OK | 2026-12-12 07:10:00 retrouvée (98 départs proposés) |
+| la-ciotat (dimanche) | la-ciotat.zip | 1184 | OK | 2026-12-13 08:10:00 retrouvée (12 départs proposés) |
+| ouest-etang (semaine) | ouest-etang.zip | 11295 | OK | 2026-12-07 06:40:00 retrouvée (71 départs proposés) |
+| ouest-etang (samedi) | ouest-etang.zip | 11295 | OK | 2026-12-12 06:58:00 retrouvée (17 départs proposés) |
+| ouest-etang (dimanche) | ouest-etang.zip | 11295 | OK | 2026-12-13 08:30:00 retrouvée (13 départs proposés) |
+| aura-3cma (semaine) | reseau-urbain-3cma.zip | 195 | OK | 2026-12-07 09:17:00 retrouvée (3 départs proposés) |
+| aura-3cma (samedi) | reseau-urbain-3cma.zip | 195 | OK | 2026-12-12 09:17:00 retrouvée (2 départs proposés) |
+| aura-arvi (semaine) | reseau-urbain-arvi.zip | 517 | OK | 2026-12-07 06:20:00 retrouvée (36 départs proposés) |
+| aura-arvi (samedi) | reseau-urbain-arvi.zip | 517 | OK | 2026-12-12 06:20:00 retrouvée (28 départs proposés) |
+| aura-arvi (dimanche) | reseau-urbain-arvi.zip | 517 | OK | 2026-12-13 08:15:00 retrouvée (3 départs proposés) |
+| aura-lva (semaine) | reseau-urbain-l-va.zip | 5384 | OK | 2026-12-07 07:09:00 retrouvée (4 départs proposés) |
+| aura-lva (samedi) | reseau-urbain-l-va.zip | 5384 | OK | 2026-12-12 06:00:00 retrouvée (261 départs proposés) |
+| aura-lva (dimanche) | reseau-urbain-l-va.zip | 5384 | OK | 2026-12-13 08:55:00 retrouvée (72 départs proposés) |
+| aura-montbus (semaine) | reseau-urbain-mont-bus.zip | 12 | OK | 2026-12-08 09:00:00 retrouvée (136 départs proposés) |
+| aura-montenbus (semaine) | reseau-urbain-mont-en-bus.zip | 83 | OK | 2026-12-07 06:00:00 retrouvée (78 départs proposés) |
+| aura-montenbus (samedi) | reseau-urbain-mont-en-bus.zip | 83 | OK | 2026-12-12 07:45:00 retrouvée (16 départs proposés) |
+| aura-montenbus (dimanche) | reseau-urbain-mont-en-bus.zip | 83 | OK | 2026-12-13 07:45:00 retrouvée (8 départs proposés) |
+| aura-pays-ecrins (semaine) | reseau-urbain-pays-des-ecrins.zip | 33 | OK | 2026-12-07 07:41:00 retrouvée (24 départs proposés) |
+| aura-pays-ecrins (samedi) | reseau-urbain-pays-des-ecrins.zip | 33 | OK | 2026-12-12 07:41:00 retrouvée (24 départs proposés) |
 | u-vagabondu | u-vagabondu.zip |  | ÉCHEC | fichier absent |
 | a-citadina (semaine) | a-citadina.zip | 72 | OK | 2026-12-07 08:00:00 retrouvée (576 départs proposés) |
 | a-citadina (samedi) | a-citadina.zip | 72 | OK | 2026-12-12 08:00:00 retrouvée (576 départs proposés) |
