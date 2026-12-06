@@ -1,0 +1,45 @@
+name: Validate TAD and carpool local GTFS feeds
+on:
+  pull_request:
+    paths:
+      - 'transport-mission-hub.js'
+      - 'scripts/moteurs_regionaux_paires.py'
+      - '.github/workflows/test-tad-carpool-feeds.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tad-carpool-engines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Extract route pairs over official service calendars
+        run: |
+          python3 -I scripts/moteurs_regionaux_paires.py /tmp/tad-carpool-pairs.json paca-palm-tad aura-m-covoit
+      - name: Verify that the TAD and carpool engines produce real route options
+        run: |
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/tad-carpool-pairs.json
+          python3 - <<'PY'
+          import json
+          rows=json.load(open('/tmp/tad-carpool-pairs.json'))
+          ids=["paca-palm-tad","aura-m-covoit"]
+          for ident in ids:
+              group=[r for r in rows if r.get('id')==ident]
+              assert group, 'No route sample for '+ident
+              assert all(not r.get('error') and r.get('status')!='calendrier_expire' for r in group), group
+              assert any(r.get('from') and r.get('to') for r in group), 'No usable route for '+ident
+              print(ident, sum(1 for r in group if r.get('from') and r.get('to')), 'route pair(s)')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tad-carpool-route-pairs
+          path: /tmp/tad-carpool-pairs.json
+          if-no-files-found: ignore
