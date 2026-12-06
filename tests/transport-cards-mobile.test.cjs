@@ -118,9 +118,14 @@ test('cars : horaires reçus mais aucune proposition retenue, diagnostic explici
 test('liste unique : sélection limitée puis triée par heure de départ (Aller, Jonction, Retour)',()=>{
  // 28/11/2026 : la sélection de base (6 trajets) est désormais nommée coreTimeline — la liste réellement
  // affichée (timeline) y ajoute les trajets "avant/après" demandés par le convoyeur, voir boutons dédiés.
+ // 06/12/2026 (Laurent : « afficher tous les trajets possibles qui arrivent avant l'heure de prise en
+ // charge, sans les filtrer ») : pour une recherche à échéance (windowKind==='arrival'), coreTimeline
+ // utilise désormais allBeforeDeadline(v,next) — liste complète et non plafonnée — plutôt que
+ // selectJourneyCards (plafond de 6, classement par marge) ; selectJourneyCards reste le repli pour les
+ // recherches sans échéance (windowKind==='departure').
  assert.match(hub,/const timeline=/);
  assert.match(hub,/ms\(x\.journey\.departure\)-ms\(y\.journey\.departure\)/);
- assert.match(hub,/const coreTimeline=selectJourneyCards\(v,next\)/);
+ assert.match(hub,/const coreTimeline=\(allBeforeDeadline\(v,next\)\|\|selectJourneyCards\(v,next\)\)/);
 });
 
 test('boutons « Rechercher un autre trajet avant/après » : un par fiche (Aller, Jonction, Retour), placés avant la première carte et après la dernière',()=>{

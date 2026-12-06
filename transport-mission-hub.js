@@ -5953,6 +5953,33 @@ function selectJourneyCards(view,next,limit=6){
  }
  return selected;
 }
+// 06/12/2026 (Laurent : « il faut afficher tous les trajets possibles qui arrivent avant l'heure de
+// prise en charge, sans les filtrer » — un TER arrivant à 08h10 à la gare routière d'Annemasse, et les
+// bus réellement disponibles ensuite (pas seulement le T1), n'apparaissaient jamais) : selectJourneyCards
+// plafonne à 6 cartes et classe par écart à la marge, ce qui peut masquer des trajets qui arrivent
+// pourtant largement avant l'échéance ; surtout, les trajets écartés comme « arrivée trop tôt pour le
+// créneau choisi » ou « marche trop longue » ne sortent normalement QUE via les boutons « Rechercher un
+// autre trajet avant/après » (hiddenPool). Pour une recherche à échéance (windowKind==='arrival', ex.
+// heure de prise en charge), on construit ici la liste complète — picks + others + hiddenPool réunis,
+// sans classement ni plafond — de tout ce qui arrive avant cette échéance et qui n'est pas purement
+// impossible (annulé, horaires incohérents, en dehors de la fenêtre de circulation, ou déjà avant la fin
+// de la mission précédente) ; chaque embarquement réel (même train/bus) n'apparaît qu'une fois.
+function allBeforeDeadline(view,next){
+ const task=view?.task;
+ if(!task||task.windowKind!=='arrival'||!Number.isFinite(task.windowStartMs))return null;
+ const impossible=/annulée|horaires incohérents|départ avant|trajet hors plage de jour ou date de mission/;
+ const pool=[...(view.picks||[]).map(p=>p.journey),...(view.others||[]),...(view.hiddenPool||[])]
+  .filter(j=>j&&j!==next&&!j.computing&&Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=task.windowStartMs&&
+   !(j.reasons||[]).some(r=>impossible.test(r)));
+ const seen=new Set([boardingKey(next)].filter(Boolean)),selected=[];
+ for(const journey of pool.sort((a,b)=>ms(a.departure)-ms(b.departure)||ms(a.arrival)-ms(b.arrival))){
+  const key=boardingKey(journey);
+  if(key&&seen.has(key))continue;
+  if(key)seen.add(key);
+  selected.push(journey);
+ }
+ return selected;
+}
 // 28/11/2026 (demande Laurent : boutons « Rechercher un autre trajet avant/après ») : parmi les
 // propositions déjà reçues mais pas affichées dans les 6 cartes de base, cherche celles dont le départ
 // est avant (resp. après) la fenêtre actuellement affichée, les plus proches de cette fenêtre en premier
@@ -6089,7 +6116,7 @@ function render(host,v,walkMaxKm){
    node.querySelectorAll('.cp-hub-dayline[aria-expanded="true"]'),button=>button.getAttribute('data-ride-key')))]));
  host.textContent='';host.setAttribute('data-transport-hub',VERSION);
  const next=nextDepartureAfterMiss(v);
- const coreTimeline=selectJourneyCards(v,next).map(journey=>({journey,labels:null}))
+ const coreTimeline=(allBeforeDeadline(v,next)||selectJourneyCards(v,next)).map(journey=>({journey,labels:null}))
   .sort((x,y)=>ms(x.journey.departure)-ms(y.journey.departure)||ms(x.journey.arrival)-ms(y.journey.arrival));
  const count=coreTimeline.length+Number(!!next)+(v.alternatives?.length||0);
  const countText=count+' trajet'+(count>1?'s':'')+(v.done?' affiché'+(count>1?'s':''):' provisoire'+(count>1?'s':''));
@@ -6519,7 +6546,7 @@ function render(host,v,walkMaxKm){
  else if(v.done&&!v.picks.some(p=>p.journey.feasible))host.appendChild(el(doc,'p','cp-hub-none','Transport non confirmé : aucune proposition ne permet d’arriver avec la marge requise, ou une marche/correspondance n’a pas pu être calculée.'));
 }
 
-const api={VERSION,extraWalksComplete,enforceWalkingLimit,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,extraWalksComplete,enforceWalkingLimit,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,dayScheduleForLeg,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
