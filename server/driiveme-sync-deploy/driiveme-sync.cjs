@@ -573,6 +573,9 @@ async function runSync() {
   const SERVICE_KEY = env('SUPABASE_SERVICE_ROLE_KEY');
   const USER_ID = env('DRIIVEME_USER_ID');
   const LOT = Math.max(1, Number(process.env.DRIIVEME_LOT) || 4);
+  // Remonté ici (06/12/2026) pour être partagé par le recontrôle des anciennes fiches ci-dessous, qui en a
+  // désormais besoin lui aussi (cf. commentaire sur ce recontrôle, plus bas).
+  const vehiculeComplet = v => !!(v && typeof v === 'object' && Object.keys(v).length);
 
   // Toujours en pause (blocage Cloudflare précédent) ? On saute l'appel entier — aucune requête vers
   // driiveme.com, pas même une tentative de connexion — tant que `prochain_essai` n'est pas atteint.
@@ -715,7 +718,6 @@ async function runSync() {
         if (rc.ok) {
           const lignes = await rc.json();
           idsConnus = new Set(lignes.map((x) => x.external_id));
-          const vehiculeComplet = v => !!(v && typeof v === 'object' && Object.keys(v).length);
           for (const x of lignes) {
             const m = missionsBucket[x.external_id];
             if (!m) continue;
@@ -813,9 +815,21 @@ async function runSync() {
     }
     // Recontrôle borné des anciennes fiches, même hors des départements actuellement balayés.
     // Ne jamais réécrire une mission depuis une réponse ambiguë, ni supprimer sur la seule ancienneté.
+    // 06/12/2026 (Laurent : « toutes les fiches doivent avoir des horaires et le véhicule affiché, c'est pas
+    // normal ») : une fiche qui sort de la rotation nationale/régionale pendant plus d'une heure (gros volume,
+    // département non prioritaire…) n'était JAMAIS revue par le bloc adresse/véhicule/horaires ci-dessus (lui
+    // ne regarde que idsBucket, c'est-à-dire les fiches listées CE tour-ci) — elle ne pouvait donc plus jamais
+    // gagner adresse_tentatives, vehicle ni horaires, même si elle restait indéfiniment "disponible". Ce
+    // recontrôle-ci la relit bel et bien (même page détail), mais jetait jusqu'ici le HTML après avoir
+    // seulement vérifié 404/410/réservée — confirmé en base (06/12/2026) : des fiches avec last_seen_at
+    // rafraîchi il y a moins de 30 min restaient malgré tout à adresse_tentatives=0 et vehicle=null. On
+    // applique maintenant EXACTEMENT la même extraction (parseInfos/parseHoraires) que le bloc ci-dessus, sur
+    // la même page déjà récupérée (aucune requête supplémentaire), et on fait progresser adresse_tentatives
+    // de la même façon (plafonné à MAX_TENTATIVES_ADRESSE) pour que ces fiches finissent par rejoindre le
+    // même sort que les autres plutôt que de rester éternellement "vues" mais jamais enrichies.
     if (!connexion && !cloudflareBloque && depsOk > 0) {
       try {
-        const q = new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.'+PLATFORM,kind:'eq.disponible',status:'eq.disponible',last_seen_at:'lt.'+new Date(Date.now()-60*60000).toISOString(),select:'external_id,detail_url,last_seen_at',order:'last_seen_at.asc',limit:'30'});
+        const q = new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.'+PLATFORM,kind:'eq.disponible',status:'eq.disponible',last_seen_at:'lt.'+new Date(Date.now()-60*60000).toISOString(),select:'external_id,detail_url,last_seen_at,origin,destination,origin_address,destination_address,vehicle,horaires,adresse_tentatives',order:'last_seen_at.asc',limit:'30'});
         const headers = {apikey:SERVICE_KEY,Authorization:'Bearer '+SERVICE_KEY};
         const rr = await fetch(SUPABASE_URL+'/rest/v1/missions?'+q, {headers});
         if (!rr.ok) throw new Error('lecture anciennes missions HTTP '+rr.status);
@@ -833,8 +847,24 @@ async function runSync() {
           const reservee = rd.statut === 200 && CPDriiveMe.estReservee(rd.texte);
           const disponible = rd.statut === 200 && !reservee && CPDriiveMe.statutFiche(rd.texte) === 'disponible';
           if (!disparue && !reservee && !disponible) continue;
+          let patchBody;
+          if (disparue || reservee) {
+            patchBody = { status: 'plus_vue' };
+          } else {
+            patchBody = { last_seen_at: new Date().toISOString() };
+            const infos = CPDriiveMe.parseInfos(rd.texte);
+            if (infos) {
+              if (infos.origin_address && !(m.origin && m.origin.street)) { patchBody.origin_address = infos.origin_address; patchBody.origin = { ...(m.origin || {}), ...infos.origin }; }
+              if (infos.destination_address && !(m.destination && m.destination.street)) { patchBody.destination_address = infos.destination_address; patchBody.destination = { ...(m.destination || {}), ...infos.destination }; }
+              if (infos.vehicle && !vehiculeComplet(m.vehicle)) patchBody.vehicle = infos.vehicle;
+            }
+            const horaires = CPDriiveMe.parseHoraires(rd.texte);
+            if (horaires && !(m.horaires && typeof m.horaires === 'object' && Object.keys(m.horaires).length)) patchBody.horaires = horaires;
+            const complete = Boolean((patchBody.origin || m.origin || {}).street && (patchBody.destination || m.destination || {}).street && vehiculeComplet(patchBody.vehicle || m.vehicle));
+            if (!complete) patchBody.adresse_tentatives = Math.min(MAX_TENTATIVES_ADRESSE, (Number(m.adresse_tentatives) || 0) + 1);
+          }
           const filtre = new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.'+PLATFORM,kind:'eq.disponible',status:'eq.disponible',external_id:'eq.'+m.external_id,last_seen_at:'eq.'+m.last_seen_at});
-          const patch = await fetch(SUPABASE_URL+'/rest/v1/missions?'+filtre,{method:'PATCH',headers:{...headers,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify((disparue || reservee) ? {status:'plus_vue'} : {last_seen_at:new Date().toISOString()})});
+          const patch = await fetch(SUPABASE_URL+'/rest/v1/missions?'+filtre,{method:'PATCH',headers:{...headers,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(patchBody)});
           if (!patch.ok) throw new Error('mise à jour fiche vérifiée HTTP '+patch.status);
           console.log('[driiveme-sync] fiche ancienne '+(disparue?'introuvable':reservee?'réservée par un autre convoyeur':'disponible confirmée')+' : '+m.external_id);
         }

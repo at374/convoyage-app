@@ -230,6 +230,51 @@ test('parseHoraires est appelé sur la même fiche détail déjà récupérée (
   assert.match(source, /if \(horaires\) m\.horaires = horaires;/);
 });
 
+// 06/12/2026 (Laurent : « a chaque vérification toutes les fiches doivent avoir des horaires et le véhicule
+// affiché, c'est pas normal ») : diagnostic en base — 1988/1989 fiches sans véhicule n'avaient JAMAIS été
+// retentées (adresse_tentatives=0), dont 1986 depuis plus d'un jour, alors que 131 d'entre elles avaient
+// pourtant last_seen_at rafraîchi dans les 30 minutes précédentes. Cause : ce rafraîchissement venait du
+// recontrôle borné des anciennes fiches (missions sorties de idsBucket depuis plus d'une heure) — lui visite
+// bel et bien la fiche détail (mêmes données que le bloc adresse/véhicule/horaires principal), mais ne s'en
+// servait que pour vérifier 404/410/réservée, jetant le HTML sans jamais appeler parseInfos/parseHoraires ni
+// faire progresser adresse_tentatives : une fiche sortie de la rotation nationale/régionale pour plus d'une
+// heure ne pouvait alors plus JAMAIS gagner vehicle/horaires, quel que soit le nombre de fois où elle était
+// revisitée par ce recontrôle. vehiculeComplet est remontée en haut de runSync() pour être partagée par les
+// deux blocs (elle n'existait auparavant que dans le bloc principal).
+test('vehiculeComplet est définie une seule fois, au niveau de runSync(), partagée par le bloc principal et le recontrôle des anciennes fiches', () => {
+  const occurrences = source.match(/const vehiculeComplet = v => !!\(v && typeof v === 'object' && Object\.keys\(v\)\.length\);/g) || [];
+  assert.equal(occurrences.length, 1);
+});
+
+test('le recontrôle des anciennes fiches lit désormais adresse/véhicule/horaires existants pour pouvoir les compléter', () => {
+  const start = source.indexOf('Recontrôle borné des anciennes fiches');
+  assert.ok(start >= 0, 'bloc de recontrôle introuvable');
+  const bloc = source.slice(start, start + 6500);
+  assert.match(bloc, /select:'external_id,detail_url,last_seen_at,origin,destination,origin_address,destination_address,vehicle,horaires,adresse_tentatives'/);
+});
+
+test('le recontrôle des anciennes fiches extrait désormais adresse/véhicule/horaires de la page déjà récupérée (parseInfos/parseHoraires), au lieu de la jeter', () => {
+  const start = source.indexOf('Recontrôle borné des anciennes fiches');
+  const bloc = source.slice(start, start + 6500);
+  assert.match(bloc, /const infos = CPDriiveMe\.parseInfos\(rd\.texte\);/);
+  assert.match(bloc, /const horaires = CPDriiveMe\.parseHoraires\(rd\.texte\);/);
+});
+
+test('le recontrôle des anciennes fiches fait progresser adresse_tentatives (plafonné à MAX_TENTATIVES_ADRESSE) quand la fiche reste incomplète, comme le bloc principal', () => {
+  const start = source.indexOf('Recontrôle borné des anciennes fiches');
+  const bloc = source.slice(start, start + 6500);
+  assert.match(bloc, /patchBody\.adresse_tentatives = Math\.min\(MAX_TENTATIVES_ADRESSE, \(Number\(m\.adresse_tentatives\) \|\| 0\) \+ 1\);/);
+});
+
+test('le recontrôle des anciennes fiches n\'écrase jamais un champ déjà présent par un vide (origin/destination/vehicle/horaires)', () => {
+  const start = source.indexOf('Recontrôle borné des anciennes fiches');
+  const bloc = source.slice(start, start + 6500);
+  assert.match(bloc, /if \(infos\.origin_address && !\(m\.origin && m\.origin\.street\)\)/);
+  assert.match(bloc, /if \(infos\.destination_address && !\(m\.destination && m\.destination\.street\)\)/);
+  assert.match(bloc, /if \(infos\.vehicle && !vehiculeComplet\(m\.vehicle\)\) patchBody\.vehicle = infos\.vehicle;/);
+  assert.match(bloc, /if \(horaires && !\(m\.horaires && typeof m\.horaires === 'object' && Object\.keys\(m\.horaires\)\.length\)\) patchBody\.horaires = horaires;/);
+});
+
 test('les horaires déjà connus de Supabase sont reportés d\'un tour à l\'autre comme le véhicule, tant que la fiche détail n\'est pas revisitée', () => {
   assert.match(source, /select=external_id,origin,destination,origin_address,destination_address,adresse_tentatives,vehicle,horaires/);
   assert.match(source, /if \(x\.horaires && typeof x\.horaires === 'object' && Object\.keys\(x\.horaires\)\.length && !\(m\.horaires && typeof m\.horaires === 'object' && Object\.keys\(m\.horaires\)\.length\)\) m\.horaires = x\.horaires;/);
