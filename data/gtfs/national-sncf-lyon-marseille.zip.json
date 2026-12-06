@@ -1,8 +1,8 @@
 {
   "operator": "sncf",
   "file": "national-sncf-lyon-marseille.zip",
-  "sha256": "81451871c0051294ff653378de1ee4398bd70e6fc179137727db4a1b5f53edb6",
-  "bytes": 884265,
+  "sha256": "b412d10a1a75c1e10a1cf2ade943b7e21029a9454b044029dfc069100f811944",
+  "bytes": 878690,
   "bounds": [
     43.1,
     3.65,
@@ -14,9 +14,9 @@
   "excludedOutOfRegionDetourTrips": 149,
   "keepsCompleteTrips": false,
   "details": {
-    "routes": 148,
-    "trips": 10454,
-    "stops": 1037,
+    "routes": 149,
+    "trips": 10310,
+    "stops": 1033,
     "fares": false,
     "bounds": [
       43.1,
@@ -24,6 +24,6 @@
       46.15,
       5.85
     ],
-    "lastServiceDate": "2027-05-30"
+    "lastServiceDate": "2027-05-31"
   }
 }
