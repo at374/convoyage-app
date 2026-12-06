@@ -3360,6 +3360,21 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    (j.slackMinutes===null||j.slackMinutes>=j.marginMinutes));
   const relaxedRank=rank(relaxedCandidates,s.task,true);
   const hiddenPool=[...relaxedRank.picks.map(p=>p.journey),...relaxedRank.others];
+  // 06/12/2026 (Laurent : « afficher tous les trajets possibles qui arrivent avant l'heure de prise en
+  // charge, sans les filtrer » — diagnostic réel sur Epagny→Annemasse : sur 124 trajets reçus, 122 étaient
+  // écartés comme « marche trop longue » avec une vraie distance déjà calculée par assess(), pas une
+  // estimation provisoire ; hiddenPool/relaxedCandidates les exclut explicitement, donc ils ne ressortaient
+  // JAMAIS, même via les boutons avant/après) : pool dédié pour une recherche à échéance, qui ne retire
+  // QUE les trajets réellement impossibles (annulé, horaires incohérents, hors fenêtre de circulation,
+  // avant la fin de la mission précédente) — la marche, même jugée trop longue, reste visible avec sa
+  // distance réelle pour que le convoyeur juge lui-même si elle est praticable. Consommé uniquement par
+  // allBeforeDeadline() ; hiddenPool et les boutons avant/après gardent leur filtre « marche trop longue ».
+  const beforeDeadlinePool=s.task.windowKind==='arrival'&&Number.isFinite(s.task.windowStartMs)?
+   tooEarly.filter(j=>Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=s.task.windowStartMs&&
+    !j.reasons.includes('départ avant la fin de la mission précédente')&&
+    !j.reasons.includes('départ avant la relance')&&
+    !j.reasons.includes('trajet hors plage de jour ou date de mission')&&
+    !j.reasons.some(r=>/annulée|horaires incohérents/.test(r))):[];
   const latePool=Number.isFinite(ms(s.task.latestArrival))?tooEarly.filter(j=>
    Number.isFinite(ms(j.arrival))&&j.reasons.includes('arrivée après l’heure de mission')&&
    !j.reasons.some(r=>/départ avant|hors plage de jour|annulée|horaires incohérents/.test(r))):[];
@@ -3379,7 +3394,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    return (j.source||j.sources?.[0]||'?')+' : véhicule '+(vehicleLeg?.departure?new Date(vehicleLeg.departure).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—')+
     ' → départ retenu (après marche) '+(j.departure?new Date(j.departure).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—');
   });
-  return {task:s.task,...ranked,alternatives,hiddenPool,latePool,extraSession:s,extraCandidates:eligible,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary,visibleKeys)=>searchExtra(label,direction,boundary,visibleKeys),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:tooEarly.filter(j=>j.reasons.includes('trajet hors plage de jour ou date de mission')).length},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
+  return {task:s.task,...ranked,alternatives,hiddenPool,latePool,beforeDeadlinePool,extraSession:s,extraCandidates:eligible,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary,visibleKeys)=>searchExtra(label,direction,boundary,visibleKeys),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:tooEarly.filter(j=>j.reasons.includes('trajet hors plage de jour ou date de mission')).length},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
   // 20/11/2026 (demande Laurent) : pouvoir suggérer la trottinette électrique quand des trajets sont écartés
   // uniquement pour une marche trop longue — seulement si l'option n'est pas déjà activée dans les Réglages.
   scooterEnabled:!!(scooter&&scooter.enabled),
@@ -5981,7 +5996,10 @@ function allBeforeDeadline(view,next){
  const task=view?.task;
  if(!task||task.windowKind!=='arrival'||!Number.isFinite(task.windowStartMs))return null;
  const impossible=/annulée|horaires incohérents|départ avant|trajet hors plage de jour ou date de mission/;
- const pool=[...(view.picks||[]).map(p=>p.journey),...(view.others||[]),...(view.hiddenPool||[])]
+ // beforeDeadlinePool (calculé par view(), cf. commentaire du 06/12/2026 ci-dessus) couvre aussi les
+ // trajets écartés pour « marche trop longue » — hiddenPool continue de les exclure pour les boutons
+ // avant/après, mais Laurent veut les voir ici, avec leur vraie distance de marche, pour juger lui-même.
+ const pool=[...(view.picks||[]).map(p=>p.journey),...(view.others||[]),...(view.hiddenPool||[]),...(view.beforeDeadlinePool||[])]
   .filter(j=>j&&j!==next&&!j.computing&&Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=task.windowStartMs&&
    !(j.reasons||[]).some(r=>impossible.test(r)));
  const seen=new Set([boardingKey(next)].filter(Boolean)),selected=[];
