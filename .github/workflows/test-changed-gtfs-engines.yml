@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -33,7 +33,7 @@ jobs:
           import os, re, subprocess
           base = 'origin/' + os.environ['BASE_REF']
           diff = subprocess.check_output(
-              ['git', 'diff', '--unified=0', base + '...HEAD', '--', 'transport-mission-hub.js'],
+              ['git', 'diff', '--unified=0', base, 'HEAD', '--', 'transport-mission-hub.js'],
               text=True
           )
           ids = set()
