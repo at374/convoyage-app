@@ -201,5 +201,14 @@ class TLargeSource(unittest.TestCase):
             self.assertEqual(list(manifest['networks']), ['ailleurs'])
             self.assertEqual(manifest['networks']['ailleurs']['bytes'], 1)
 
+class TTargetedMirrors(unittest.TestCase):
+    def test_targeted_refresh_includes_filtered_official_feeds(self):
+        m = load_module()
+        ids = {spec['id'] for spec in m.available_mirror_specs()}
+        self.assertIn('zou-proximite-sophia', ids)
+        self.assertIn('cvl-chinon-ligne-a', ids)
+        self.assertIn('tac-annemasse', ids)
+        self.assertEqual(len(ids), len(m.MIRROR) + len(m.FILTERED_MIRROR))
+
 if __name__ == '__main__':
     unittest.main()
