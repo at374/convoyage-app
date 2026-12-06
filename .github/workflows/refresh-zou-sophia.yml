@@ -1,0 +1,65 @@
+name: Targeted GTFS refresh — ZOU Proximité Sophia
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh-zou-sophia.yml'
+      - 'scripts/build_regional_gtfs.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: targeted-zou-sophia
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run regional GTFS builder tests
+        run: |
+          python3 -I tests/python/test_build_regional_gtfs.py
+          python3 -I tests/python/test_publier_gtfs.py
+      - name: Download only the official ZOU Sophia archive with routes 629, 651 and 655
+        run: python3 -I scripts/build_regional_gtfs.py --network zou-proximite-sophia --out data/gtfs
+      - name: Extract route pairs for the updated Sophia network
+        run: python3 -I scripts/moteurs_regionaux_paires.py /tmp/zou-sophia-pairs.json zou_proximite_sophia
+      - name: Verify the refreshed archive through the application routing engine
+        run: |
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/zou-sophia-pairs.json
+          python3 - <<'PY'
+          import json
+          rows=json.load(open('/tmp/zou-sophia-pairs.json'))
+          rows=[r for r in rows if r.get('id')=='zou_proximite_sophia']
+          assert rows, 'No Sophia route samples found'
+          assert all(not r.get('error') and r.get('status')!='calendrier_expire' for r in rows), rows
+          assert any(r.get('from') and r.get('to') for r in rows), 'No usable route pair'
+          print('Sophia route samples:', len(rows))
+          PY
+      - name: Publish only the validated Sophia archive and manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add -- data/gtfs/zou-proximite-sophia.zip data/gtfs/manifest.json
+          if git diff --cached --quiet; then echo 'No new bytes to publish'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'data(gtfs): refresh ZOU Proximité Sophia official timetable'
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          echo '::error::Could not publish refreshed Sophia archive'
+          exit 1
