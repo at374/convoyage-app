@@ -1,0 +1,7 @@
+# Fos, Port-de-Bouc, Martigues — 06/12/2026
+
+Ulysse déjà intégré : ne pas dupliquer. Catalogue https://www.plan.lametropolemobilite.fr/fr/plan-du-site/reseau/Ulysse/ULY : ligne 2 Martigues–Port-de-Bouc–Fos, 50 Côte bleue, 502 Martigues Langevin–Port-de-Bouc–Fos. Rapport PAN https://transport.data.gouv.fr/resources/39591?issue_type=ExcessiveSpeed&locale=fr signale des vitesses excessives sur les lignes 2 et 502 ; rapport https://transport.data.gouv.fr/resources/39591?issue_type=Slow&locale=fr mentionne 551 Port-de-Bouc–Fos–Istres. Vérifier accès public des lignes 502/551, segments et dates avant correction.
+
+Réseau Cartreize : C612 Châteauneuf–Martigues–Port-de-Bouc (https://www.plan.lametropolemobilite.fr/fr/plan-du-site/reseau/Lecar---Cartreize/C13). Ligne 38 aéroport–Martigues via La Mède, Châteauneuf, Gignac, Marignane : https://www.lametropolemobilite.fr/non-classifiee/les-navettes-pour-relier-les-gares-et-laeroport/ ; vérifier horaires actuels et doublons.
+
+TAD Martigues/Port-de-Bouc/Saint-Mitre identifié sur https://www.lametropolemobilite.fr/lebus-ouest-etang/ ; réservation et éligibilité à confirmer. Exclure les navettes maritimes (Mille Sabords notamment) du routage convoyage conformément au périmètre. Aucun accès aux zones industrielles privées ni marche finale confirmé. Pas d'inspection directe de l'archive, pas de modification des données actives. Prochain secteur : Châteauneuf, Marignane, Gignac et Vitrolles.

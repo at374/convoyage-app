@@ -1,0 +1,5 @@
+# TUB Bollène — 06/12/2026
+
+Collectivité, annonce du 19/09/2025 : https://ccrlp.fr/pour-vos-trajets-quotidiens-le-reseau-tub-vous-permet-de/ : gare 18 AR lundi–samedi lignes 1 et 2, 4 AR dimanche ligne 3 ; centre 19 AR 06:15–20:00 ; commerce 10 AR ligne 1 ; navette marché vendredi. Offre historique à confirmer dans le guide actuel, ne pas générer de départs.
+
+Exploitant : https://www.voyages-auran.com/reseaux/tub-bollene/lignes-regulieres/lignes/310 ; PDF https://www.voyages-auran.com/assets/uploads/lignes/sJawj_GuidehorairesTUBAvril26web.pdf inaccessible via consultation web. Tarifs : https://www.voyages-auran.com/reseaux/tub-bollene/lignes-regulieres/gamme-tarifaire ; lien PDF inaccessible. Contact 04 90 69 61 87. Gare SNCF Place de la Gare, 84500 Bollène : https://www.garesetconnexions.sncf/fr/gares-services/bollene-croisiere . Aucun GTFS local confirmé par cette recherche. Vérifier GPS, horaires, tarifs, réservation éventuelle et doublons. Reporter en fin d'escargot. Aucun raccordement.
