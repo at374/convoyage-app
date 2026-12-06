@@ -25,6 +25,8 @@ function directSample(files,index,date,tripId,trip){
 }
 function verify(id,entry){
  const zip=path.join(root,'data','gtfs',entry.file);
+ const bounds=entry.bounds;
+ if(!Array.isArray(bounds)||bounds.length!==4||!bounds.every(Number.isFinite)||bounds[0]<-90||bounds[2]>90||bounds[1]<-180||bounds[3]>180||bounds[0]>bounds[2]||bounds[1]>bounds[3])throw new Error('emprise cartographique absente ou invalide dans le manifeste');
  if(!fs.existsSync(zip))throw new Error('ZIP absent du dépôt');
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'gtfs-import-check-'));
  try{
