@@ -812,7 +812,7 @@ function marginFor(task){
  // qui demande explicitement une marge plus grande (task.marginMinutes) la conserve.
  return finite(task.marginMinutes)?Math.max(5,task.marginMinutes):5;
 }
-const ADVISORY=/^(?:horaire GTFS(?: local)? non confirmé en temps réel|correspondance programmée non confirmée en temps réel|prix commercial et disponibilité non vérifiés|recherche des correspondances incomplète)$/;
+const ADVISORY=/^(?:horaire GTFS(?: local)? non confirmé en temps réel|correspondance programmée non confirmée en temps réel|prix commercial et disponibilité non vérifiés|recherche des correspondances incomplète|correspondance très courte \(\d+ min\) à vérifier sur place)$/;
 // Horaires civils français : une arrivée la veille ou un trajet de nuit ne doit
 // jamais apparaître comme une solution normale pour une mission du lendemain.
 function parisDayParts(value){
@@ -882,6 +882,16 @@ function assess(j,task,fareFor){
  if(task.afterMissedTransport&&Number.isFinite(task.siteCloseMinutes)&&parisDayParts(arr)?.minute>task.siteCloseMinutes)
   reasons.push('arrivée après la fermeture prévue du site : accès à vérifier');
  if(legs.some(l=>l.cancelled))reasons.push('course annulée signalée');
+ // 06/12/2026 (Laurent : correspondance TAC Annemasse Gare 08h10→08h10 absente du chaînage à 3 réseaux —
+ // train et bus à l'horaire GTFS affiché, arrêts à ~60 m l'un de l'autre) : crossNetworkTripsChained()
+ // n'écarte plus ces correspondances courtes (0 à marge requise), elle les marque tightOriginTransfer/
+ // tightDestinationTransfer avec leur délai réel en minutes. On les affiche ici comme avertissement
+ // explicite (classé « avis », n'empêche pas « Réalisable »/« Horaire programmé ») plutôt que de les
+ // faire disparaître silencieusement : l'utilisateur, qui connaît les lieux, juge lui-même si c'est jouable.
+ if(j.chained&&j.tightOriginTransfer&&Number.isFinite(j.waitBeforeThroughMinutes))
+  reasons.push('correspondance très courte ('+Math.max(0,Math.round(j.waitBeforeThroughMinutes))+' min) à vérifier sur place');
+ if(j.chained&&j.tightDestinationTransfer&&Number.isFinite(j.waitAfterThroughMinutes))
+  reasons.push('correspondance très courte ('+Math.max(0,Math.round(j.waitAfterThroughMinutes))+' min) à vérifier sur place');
  const margin=marginFor(task),deadline=ms(task.plannedArrivalDeadline||task.latestArrival),earliest=ms(task.earliestDeparture);
  const slack=Number.isFinite(deadline)&&Number.isFinite(arr)?Math.floor((deadline-arr)/60000):null;
  if(Number.isFinite(earliest)&&Number.isFinite(dep)&&dep<earliest-(task.afterMissedTransport?0:60000))reasons.push(task.afterMissedTransport?'départ avant la relance':'départ avant la fin de la mission précédente');
@@ -2027,7 +2037,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=chainage-3-reseaux-20261206');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=correspondance-courte-20261206');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{

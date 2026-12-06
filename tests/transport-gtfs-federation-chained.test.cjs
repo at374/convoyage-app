@@ -155,6 +155,58 @@ test('ne perd pas une combinaison locale d\'arrivée tardive mais valide au prof
  assert.equal(row.arrival,'2026-12-09T07:50:00.000Z');
 });
 
+// 06/12/2026 (Laurent, 3e demande : « tu dois me trouver ce trajet » — le car TER arrivant à 08h10 gare
+// d'Annemasse, PUIS le bus TAC local — train et bus programmés au MÊME horaire GTFS, arrêts à quelques
+// dizaines de mètres l'un de l'autre) : exiger strictement minTransferMinutes (5 min par défaut) entre
+// l'arrivée du trajet traversant et le départ de la correspondance locale rejetait purement et simplement
+// toute correspondance « horaire à horaire » (0 min d'attente affichée), alors que ces correspondances
+// existent réellement dans les référentiels GTFS français pour des arrêts très proches. On ne les rejette
+// plus : elles sont conservées et marquées tightOriginTransfer/tightDestinationTransfer avec leur délai réel,
+// pour que l'appli les affiche avec un avertissement plutôt que de les faire disparaître silencieusement.
+function localDestinationFeedSameMinute(){
+ const files={
+  'agency.txt':'agency_id,agency_name,agency_timezone\nTAC,TAC,Europe/Paris',
+  'stops.txt':'stop_id,stop_name,stop_lat,stop_lon\n'
+   +'G2,G2,46.19,6.13\nH2,Relais,46.2,6.145\nD,Arrivee,46.21,6.16',
+  'routes.txt':'route_id,agency_id,route_short_name\nRA,TAC,A\nRB,TAC,B',
+  'trips.txt':'trip_id,route_id,service_id\nBusA,RA,S\nBusB,RB,S',
+  'stop_times.txt':'trip_id,stop_id,stop_sequence,arrival_time,departure_time,pickup_type\n'
+   +'BusA,G2,1,08:10:00,08:10:00,0\nBusA,H2,2,08:20:00,08:20:00,0\n'
+   +'BusB,H2,1,08:25:00,08:25:00,0\nBusB,D,2,08:40:00,08:40:00,0',
+  'calendar_dates.txt':'service_id,date,exception_type\nS,20261209,1'
+ };
+ return {files,index:g.buildIndex(files),source:{datasetId:'TAC',network:'TAC Annemasse'}};
+}
+test('conserve, en la signalant, une correspondance locale d\'arrivée au même horaire que le trajet traversant (0 min d\'attente)',()=>{
+ const result=crossNetworkTripsChained(
+  [localOriginFeed(),throughFeed(),localDestinationFeedSameMinute()],'2026-12-09',origin,destination,window);
+ assert.equal(result.journeys.length,1);
+ const row=result.journeys[0];
+ assert.equal(row.legs.map(l=>l.tripId).join(','),'Bus25,Bus1,T,BusA,BusB');
+ assert.equal(row.waitAfterThroughMinutes,0);
+ assert.equal(row.tightDestinationTransfer,true);
+ assert.equal(row.tightOriginTransfer,false);
+});
+function localDestinationFeedBusAlreadyGone(){
+ const files={
+  'agency.txt':'agency_id,agency_name,agency_timezone\nTAC,TAC,Europe/Paris',
+  'stops.txt':'stop_id,stop_name,stop_lat,stop_lon\n'
+   +'G2,G2,46.19,6.13\nH2,Relais,46.2,6.145\nD,Arrivee,46.21,6.16',
+  'routes.txt':'route_id,agency_id,route_short_name\nRA,TAC,A\nRB,TAC,B',
+  'trips.txt':'trip_id,route_id,service_id\nBusA,RA,S\nBusB,RB,S',
+  'stop_times.txt':'trip_id,stop_id,stop_sequence,arrival_time,departure_time,pickup_type\n'
+   +'BusA,G2,1,08:05:00,08:05:00,0\nBusA,H2,2,08:15:00,08:15:00,0\n'
+   +'BusB,H2,1,08:20:00,08:20:00,0\nBusB,D,2,08:35:00,08:35:00,0',
+  'calendar_dates.txt':'service_id,date,exception_type\nS,20261209,1'
+ };
+ return {files,index:g.buildIndex(files),source:{datasetId:'TAC',network:'TAC Annemasse'}};
+}
+test('écarte toujours une correspondance locale déjà partie avant l\'arrivée du trajet traversant (attente négative)',()=>{
+ const result=crossNetworkTripsChained(
+  [localOriginFeed(),throughFeed(),localDestinationFeedBusAlreadyGone()],'2026-12-09',origin,destination,window);
+ assert.equal(result.journeys.length,0);
+});
+
 test('rejette les entrées invalides (3 réseaux distincts exigés, coordonnées, fenêtre, options)',()=>{
  assert.throws(()=>crossNetworkTripsChained([localOriginFeed(),throughFeed()],'2026-12-09',origin,destination,window),/Exactly three/);
  assert.throws(()=>crossNetworkTripsChained(
