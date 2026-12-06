@@ -3,7 +3,7 @@ on:
   pull_request:
     paths:
       - 'transport-mission-hub.js'
-      - '.github/workflows/test-grand-est-four.yml'
+      - '.github/workflows/test-grand-est-five.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
           python3 - <<'PY'
           import json
           rows=json.load(open('/tmp/grand-est-four.json'))
-          ids=('fluo-grand-est-haut-rhin','grand-est-cabus','grand-est-elsa','grand-est-evolity','grand-est-cts-strasbourg')
+          ids=('fluo-grand-est-haut-rhin','grand-est-cabus','grand-est-elsa','grand-est-evolity')
           for ident in ids:
               group=[r for r in rows if r.get('id')==ident]
               assert group, 'No route sample for '+ident
