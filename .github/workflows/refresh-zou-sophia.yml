@@ -9,8 +9,9 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: targeted-zou-sophia
-  cancel-in-progress: false
+  # Prioritize bounded imports over the full regional refresh sharing the main publication lock.
+  group: regional-gtfs-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   refresh:
     runs-on: ubuntu-latest
