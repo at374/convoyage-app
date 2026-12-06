@@ -10,6 +10,7 @@ on:
     paths:
       - 'scripts/*national*py'
       - 'scripts/build_regional_gtfs.py'
+      - 'tests/python/test_build_regional_gtfs.py'
       - '.github/workflows/test-national-gtfs-builder.yml'
   workflow_dispatch:
 permissions:
