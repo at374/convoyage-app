@@ -341,8 +341,18 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   throw new Error('Invalid federation feed');
  const ids=feeds.map(feed=>feed.source.datasetId||feed.source.resourceId);
  if(ids.some(id=>!id)||new Set(ids).size!==3)throw new Error('Three distinct GTFS network identifiers required');
+ // 06/12/2026 (Laurent, 3e demande, suite : le trajet T1 réel « Annemasse Gare » → « Chablais Parc » puis ~430 m
+ // de marche jusqu'à la destination (57 route de Thonon) n'apparaissait toujours pas, même après l'ajout des
+ // combinaisons locales directes (directLocalCombos) : l'arrêt de descente correct est à ~430 m de la destination
+ // réelle, au-delà des 150 m par défaut de transferRadiusMeters — ce rayon, prévu pour valider la proximité
+ // RÉELLE d'une correspondance (gare ↔ arrêt de bus), s'avère trop strict une fois réutilisé ici pour le dernier
+ // maillon (arrêt local ↔ adresse réelle de départ/arrivée), où une marche de quelques centaines de mètres est
+ // tout à fait normale (la distance exacte de marche est de toute façon recalculée et validée plus loin par
+ // l'appli, indépendamment de ce filtre de présélection). On porte donc ce rayon à 1000 m par défaut, cohérent
+ // avec `radiusMeters` (700 m, utilisé pour chercher les gares du réseau traversant), pour ne plus écarter par
+ // excès de prudence une correspondance locale réelle lors de cette présélection géographique.
  const {localTransferRadiusMeters=5000,maxLocalCandidates=4,maxThroughCandidates=8,radiusMeters=700,
-  transferRadiusMeters=150,minTransferMinutes=5,maxWaitMinutes=120,maxLegs=20000,timeBudgetMs}=options;
+  transferRadiusMeters=1000,minTransferMinutes=5,maxWaitMinutes=120,maxLegs=20000,timeBudgetMs}=options;
  if(!Number.isFinite(localTransferRadiusMeters)||localTransferRadiusMeters<=0||localTransferRadiusMeters>20000)
   throw new Error('Invalid federation interval or radius');
  if(!Number.isSafeInteger(maxLocalCandidates)||maxLocalCandidates<1||maxLocalCandidates>12)
