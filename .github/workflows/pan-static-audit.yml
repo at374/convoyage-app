@@ -43,10 +43,20 @@ jobs:
               r['realtime_apis']=api_by_dataset.get(r.get('datasetId'),[])
               r['source_priority']='api_then_static' if r['realtime_apis'] else 'static'
               missing.append(r)
-          terms=['auvergne','rhone','savoie','isere','ain','ardeche','drome','loire','cantal','allier','puy de dome','saone et loire','jura','hautes alpes','vaucluse','gard','lozere','aveyron','corr eze','correze','creuse']
+          rings=[
+              'auvergne|rhone|savoie|isere|ardeche|drome|loire|cantal|allier|ain|puy de dome|val d isere|aleo|annecy|grenoble|chambery|annemasse|lyon|moulins|roanne|vichy|aurillac|le puy|haute loire',
+              'saone et loire|jura|hautes alpes|alpes de haute provence|vaucluse|gard|lozere|aveyron|correze|creuse|macon|chalon|gap|manosque|avignon|nimes|ales|mende|rodez|brive|gueret',
+              'bourgogne|franche comte|nievre|cote d or|doubs|haute saone|bouches du rhone|var|alpes maritimes|herault|cher|indre|provence|occitanie|zou|bourges|chateauroux|marseille|nice|toulon|montpellier',
+              'centre val de loire|nouvelle aquitaine|dordogne|gironde|haute vienne|lot|tarn|haute garonne|aude|pyrenees|ariege|gers|landes|charente|remi',
+              'pays de la loire|bretagne|normandie|grand est|hauts de france|ile de france'
+          ]
+          distant=r'\b(normandie|pays de la loire|loire atlantique|centre val de loire|chinon|breizhgo|bretagne|europe|guyane|reunion|martinique|guadeloupe|mayotte|corse|yanabus)\b'
           def rank(r):
-              s=norm(' '.join(str(r.get(k) or '') for k in ('dataset','publisher','resource')))
-              return (0 if any(t in s for t in terms[:12]) else 1 if any(t in s for t in terms[12:]) else 2,0 if r['realtime_apis'] else 1,s)
+              s=norm(' '.join(str(r.get(k) or '') for k in ('dataset','resource')))
+              if re.search(distant,s): return (5,s)
+              for i,ring in enumerate(rings):
+                  if re.search(r'\b(?:'+ring+r')\b',s): return (i,s)
+              return (6,s)
           missing.sort(key=rank)
           out={'manifest_count':len(m),'catalogue_count':len(p),'candidate_count':len(missing),'realtime_resource_count':len(apis),'api_candidate_count':sum(bool(r['realtime_apis']) for r in missing),'warning':'Unmatched source candidates, not proven missing networks; aggregate coverage and aliases require review.','candidates':missing}
           json.dump(out,open('audit/gaps.json','w'),ensure_ascii=False,indent=2)
@@ -116,8 +126,8 @@ jobs:
               except Exception as e: out.update(status='failed',error=str(e))
               return out
           # Bounded batches preserve geographic priority and artifact size.
-          batch=list(selected.values())[:40]
-          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+          batch=list(selected.values())[:80]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
               results=list(pool.map(fetch,enumerate(batch)))
           seen=set()
           for r in results:
