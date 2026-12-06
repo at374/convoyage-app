@@ -32,7 +32,7 @@ jobs:
           if ! git diff --quiet -- data/gtfs/manifest.json; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add data/gtfs/manifest.json audit/gtfs-map-bounds-backfill.json
+            git add data/gtfs/manifest.json
             git commit -m 'data(gtfs): backfill map bounds from validated stops'
             git push
           fi
