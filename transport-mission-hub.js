@@ -1333,7 +1333,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['grand-est-cabus','CABUS (Forbach et environs)','reseau-urbain-cabus.zip',[48.977,6.909,49.152,7.175]],
  ['grand-est-elsa','ELSA (Sélestat)','reseau-urbain-elsa.zip',[48.23,7.189,48.304,7.539]],
  ['grand-est-evolity','évolitY (Pays de Montbéliard)','reseau-urbain-evolity.zip',[47.433,6.738,47.538,6.913]],
- ['grand-est-cts-strasbourg','CTS (Strasbourg Eurométropole)','reseau-urbain-cts.zip',[48.49,7.644,48.66,7.796]],
+
  ['fluo-grand-est-ardennes','Fluo Grand Est Ardennes (08)','reseau-interurbain-fluo-grand-est-ardennes-08.zip',[49.305,4.128,50.01,5.195]],
  ['fluo-grand-est-marne','Fluo Grand Est Marne (51)','reseau-interurbain-fluo-grand-est-marne-51.zip',[48.545,3.688,49.133,5.003]],
  ['fluo-grand-est-meurthe-moselle','Fluo Grand Est Meurthe-et-Moselle (54)','reseau-interurbain-fluo-grand-est-meurthe-et-moselle-5.zip',[48.408,5.6,49.476,6.88]],
