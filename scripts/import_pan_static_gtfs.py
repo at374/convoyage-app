@@ -29,12 +29,14 @@ def read_rows(z, name):
     with z.open(name) as f:
         return list(csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig", newline="")))
 
-def valid_coordinates(z):
+def valid_stop_bounds(z):
+    """Return [min_lat, min_lon, max_lat, max_lon] from real boarding stops/stations."""
     stops = read_rows(z, "stops.txt")
     if not stops:
         raise ValueError("stops.txt vide")
+    coords = []
     for row in stops:
-        # Arrêts d'embarquement et stations doivent avoir une position exploitable.
+        # Only boarding stops/platforms and stations; ignore entrances and generic nodes.
         if (row.get("location_type") or "0") not in ("0", "1", ""):
             continue
         try:
@@ -43,7 +45,15 @@ def valid_coordinates(z):
             raise ValueError("coordonnée absente: " + str(row.get("stop_name") or row.get("stop_id")))
         if not (-90 <= lat <= 90 and -180 <= lon <= 180 and (lat != 0 or lon != 0)):
             raise ValueError("coordonnée invalide: " + str(row.get("stop_name") or row.get("stop_id")))
-    return len(stops)
+        coords.append((lat, lon))
+    if not coords:
+        raise ValueError("aucun arrêt/quai avec coordonnées valides")
+    return [min(p[0] for p in coords), min(p[1] for p in coords), max(p[0] for p in coords), max(p[1] for p in coords)]
+
+def valid_coordinates(z):
+    """Validate GTFS stop coordinates and return the total stop row count."""
+    valid_stop_bounds(z)
+    return len(read_rows(z, "stops.txt"))
 
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
@@ -119,6 +129,7 @@ def main():
                         continue
                     with zipfile.ZipFile(io.BytesIO(data)) as check:
                         trips, stop_times = regional.validate(check)
+                        bounds = valid_stop_bounds(check)
                         stops = valid_coordinates(check)
                         routes = regional.count_rows(check, "routes.txt")
                         services = {t["service_id"] for t in read_rows(check, "trips.txt")}
@@ -143,6 +154,7 @@ def main():
                         "origin": row.get("url"), "dataset": row.get("dataset"), "resource": row.get("resource"),
                         "publisher": source.get("publisher"), "license": source.get("license"),
                         "agencies": [agency_name], "agency_ids": [agency_id] if agency_id else [],
+                        "bounds": bounds,
                         "routes": routes, "trips": trips, "stop_times": stop_times, "stops": stops,
                         "source_updated_at": source.get("updatedAt"),
                         "importedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
