@@ -3114,7 +3114,13 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
  const emitNow=label=>{if(!disposed)try{onUpdate(label,view(label));}catch(_){}};
  const visibleWithMissingWalks=(label,attempted)=>{
   const v=view(label,true),next=nextDepartureAfterMiss(v);
-  return [...(next?[next]:[]),...selectJourneyCards(v,next),...v.alternatives]
+  // 06/12/2026 (Laurent : « afficher tous les trajets avant l'échéance, sans les filtrer ») : render()
+  // affiche désormais allBeforeDeadline(v,next) pour une recherche à échéance (superset de picks+others+
+  // hiddenPool), pas seulement selectJourneyCards(v,next) (6 meilleurs) — si on ne calcule la marche que
+  // pour ces 6, tous les autres candidats affichés restent `computing:true` pour toujours et n'apparaissent
+  // jamais. On priorise donc le calcul de marche sur ce même superset réellement affiché.
+  const shown=allBeforeDeadline(v,next)||selectJourneyCards(v,next);
+  return [...(next?[next]:[]),...shown,...v.alternatives]
    .map(j=>state[label].items.includes(j)?j:state[label].bySignature.get(signature(j)))
    .filter(j=>j&&!attempted.has(j)&&missingWalkLabels(j,v.task).length);
  };
@@ -3133,9 +3139,16 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   s.pending++;s.total++;(s.deadlines||=[]).push(deadline);
   emitNow(label);
   (async()=>{
+   // 06/12/2026 (suite : allBeforeDeadline peut rendre visibles bien plus de 6-12 candidats pour une
+   // recherche à échéance) : le budget TOTAL de marches calculées par cet appel passe de 12 à 40 pour
+   // couvrir ces candidats supplémentaires, mais la CONCURRENCE par vague reste plafonnée à 12 à la fois
+   // (WALK_CONCURRENCY), comme avant, pour ne pas solliciter le moteur piéton public au point de déclencher
+   // son cooldown (déjà observé lors de rafraîchissements rapprochés) — plusieurs vagues successives
+   // couvrent donc le budget total au lieu d'une seule explosion de requêtes simultanées.
+   const WALK_BUDGET=40,WALK_CONCURRENCY=12;
    let batch=visibleWithMissingWalks(label,attempted);
-   while(batch.length&&attempted.size<12&&!disposed&&Date.now()<deadline){
-    await Promise.all([...new Set(batch)].slice(0,12-attempted.size).map(async j=>{
+   while(batch.length&&attempted.size<WALK_BUDGET&&!disposed&&Date.now()<deadline){
+    await Promise.all([...new Set(batch)].slice(0,Math.min(WALK_CONCURRENCY,WALK_BUDGET-attempted.size)).map(async j=>{
      attempted.add(j);
      const updated=await retryMissingWalks(j,s.task,primary,fareFor).catch(()=>null);
      if(disposed)return;
