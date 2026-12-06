@@ -75,9 +75,30 @@ def main():
                     raise ValueError("agency.txt vide")
                 # An agency is the app's network unit. Splitting a multi-agency feed prevents
                 # loading a nationwide aggregate as one oversized phone dataset.
+                source_routes = read_rows(source_zip, "routes.txt")
                 for agency in agencies:
                     agency_name = agency.get("agency_name") or agency.get("agency_id") or row.get("dataset") or "Réseau sans nom"
                     agency_id = agency.get("agency_id") or ""
+                    # Exclure les ferries même lorsqu'ils sont inclus dans un GTFS multimodal.
+                    # GTFS route_type 4 = ferry; extended route_type 4000–4999 = water transport.
+                    agency_routes = [
+                        route for route in source_routes
+                        if (route.get("agency_id") or "") == agency_id
+                        or (len(agencies) == 1 and not (route.get("agency_id") or ""))
+                    ]
+                    route_ids = set()
+                    for route in agency_routes:
+                        try:
+                            route_type = int(route.get("route_type", "-1"))
+                        except (TypeError, ValueError):
+                            route_type = -1
+                        if route_type == 4 or 4000 <= route_type < 5000:
+                            continue
+                        route_ids.add(route.get("route_id"))
+                    route_ids.discard(None)
+                    if not route_ids:
+                        result["review"].append({"dataset": row.get("dataset"), "agency": agency_name, "reason": "aucune ligne terrestre/ferroviaire après exclusion des ferries"})
+                        continue
                     agency_norm = norm(agency_name)
                     network_name = agency_name if len(agencies) > 1 else (row.get("dataset") or agency_name)
                     if agency_norm in known_agencies or norm(network_name) in known_names:
@@ -85,7 +106,7 @@ def main():
                         continue
                     selector = agency_id if agency_id else agency_name
                     pattern = "^" + re.escape(norm(selector)) + "$"
-                    data, info = regional.extract(source_zip, {"pattern": pattern, "horizon_days": 60})
+                    data, info = regional.extract(source_zip, {"pattern": pattern, "route_ids": route_ids, "horizon_days": 60})
                     if data is None:
                         result["review"].append({"dataset": row.get("dataset"), "agency": agency_name, "reason": info})
                         continue
