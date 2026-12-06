@@ -1579,6 +1579,20 @@ test('local GTFS preserves official rail and cable transport modes',()=>{
 });
 
 
+test('M covoit Lignes+ is labelled carpool and never treated as confirmed transit',()=>{
+ const row={network:"Mobilités M - Covoit Lignes + GTFS",routeType:3,line:'MCO',departure:at(8,5),arrival:at(8,35),
+  originStop:{name:'A',...STOP1},destinationStop:{name:'B',...STOP2}};
+ const [journey]=H.fromGTFS([row]);
+ assert.equal(journey.legs[0].mode,'Covoiturage');
+ assert.ok(journey.missing.some(reason=>/disponibilité d’un conducteur non confirmée/.test(reason)));
+ const assessed=H.assess(journey,{latestArrival:at(10,0)});
+ assert.equal(assessed.feasible,false);
+ assert.equal(assessed.scheduled,false);
+ assert.equal(assessed.status,'Transport non confirmé');
+ const ordinary=H.fromGTFS([{...row,network:'Réseau bus test'}])[0];
+ assert.equal(ordinary.legs[0].mode,'Bus');
+});
+
 test('local GTFS excludes maritime routes including mixed journeys',()=>{
  const row={network:'Réseau test',line:'1',departure:at(8,5),arrival:at(8,35),originStop:{name:'A',...STOP1},destinationStop:{name:'B',...STOP2}};
  for(const routeType of [4,1000,1010,1200])assert.equal(H.fromGTFS([{...row,routeType}]).length,0);
