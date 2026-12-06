@@ -30,20 +30,21 @@ jobs:
           python3 -I tests/python/test_build_regional_gtfs.py
           python3 -I tests/python/test_publier_gtfs.py
       - name: Download only the official ZOU Sophia archive with routes 629, 651 and 655
-        run: python3 -I scripts/build_regional_gtfs.py --network zou-proximite-sophia --out data/gtfs
+        run: python3 -I scripts/build_regional_gtfs.py --networks zou-proximite-sophia cvl-chinon-ligne-a --out data/gtfs
       - name: Extract route pairs for the updated Sophia network
-        run: python3 -I scripts/moteurs_regionaux_paires.py /tmp/zou-sophia-pairs.json zou_proximite_sophia
+        run: python3 -I scripts/moteurs_regionaux_paires.py /tmp/zou-sophia-pairs.json zou_proximite_sophia cvl_chinon_ligne_a
       - name: Verify the refreshed archive through the application routing engine
         run: |
           node scripts/verifier-moteurs-regionaux.cjs /tmp/zou-sophia-pairs.json
           python3 - <<'PY'
           import json
           rows=json.load(open('/tmp/zou-sophia-pairs.json'))
-          rows=[r for r in rows if r.get('id')=='zou_proximite_sophia']
-          assert rows, 'No Sophia route samples found'
-          assert all(not r.get('error') and r.get('status')!='calendrier_expire' for r in rows), rows
-          assert any(r.get('from') and r.get('to') for r in rows), 'No usable route pair'
-          print('Sophia route samples:', len(rows))
+          for network in ('zou_proximite_sophia','cvl_chinon_ligne_a'):
+              group=[r for r in rows if r.get('id')==network]
+              assert group, 'No route samples for '+network
+              assert all(not r.get('error') and r.get('status')!='calendrier_expire' for r in group), group
+              assert any(r.get('from') and r.get('to') for r in group), 'No usable route pair for '+network
+              print(network, 'route samples:', len(group))
           PY
       - name: Publish only the validated Sophia archive and manifest
         env:
