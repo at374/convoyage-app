@@ -1714,8 +1714,8 @@ const LOCAL_GTFS_NETWORKS=[
  // confirmée correcte par le premier passage réel de build-regional-gtfs.yml (21 h 20, run 43757097623 :
  // 30 trajets réels chacun via scripts/verifier-moteurs-regionaux.cjs), pas de resserrement nécessaire.
  ['citea', "Citéa (Valence Romans Mobilités)", 'citea-valence.zip', [44.85,4.80,45.10,5.15]],
- ['stas', "STAS (Saint-Étienne Métropole)", 'stas-saint-etienne.zip', [45.38,4.32,45.50,4.45]],
- ['t2c', "T2C (Clermont Auvergne Métropole)", 't2c-clermont.zip', [45.72,3.00,45.85,3.20]],
+ ['stas', "STAS (Saint-Étienne Métropole)", 'reseau-urbain-stas.zip', [45.386,4.243,45.561,4.618]],
+ ['t2c', "T2C (Clermont Auvergne Métropole)", 'reseau-urbain-t2c.zip', [45.719,3.013,45.841,3.243]],
  // 20/11/2026 : 5 grandes métropoles encore absentes de ce moteur alors que leur extraction GTFS
  // était déjà prévue (voire déjà publiée) côté scripts/build_regional_gtfs.py — entrées ajoutées
  // ici pour que les fiches mission les utilisent réellement (mêmes emprises que le script).
