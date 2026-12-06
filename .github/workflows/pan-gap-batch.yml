@@ -1,0 +1,49 @@
+name: PAN GTFS gap batch
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/pan-gap-batch.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch national catalogue
+        run: |
+          mkdir -p audit
+          node scripts/otp-pan-discover.cjs --national > audit/pan.json
+      - name: Compare with current manifest
+        run: |
+          python3 - <<'PY'
+          import json, re, unicodedata
+          from urllib.parse import urlsplit
+          m=json.load(open('data/gtfs/manifest.json'))['networks']
+          p=json.load(open('audit/pan.json'))['resources']
+          def norm(s):
+              return re.sub(r'[^a-z0-9]+',' ',''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if not unicodedata.combining(c))).strip()
+          origins={str(v.get('origin','')).rstrip('/') for v in m.values()}
+          names={norm(v.get('network','')) for v in m.values()}
+          missing=[]
+          for r in p:
+              if not r.get('url') or r.get('isAvailable') is False: continue
+              if r['url'].rstrip('/') in origins or norm(r.get('dataset')) in names: continue
+              missing.append(r)
+          terms=['auvergne','rhone','savoie','isere','ain','ardeche','drome','loire','cantal','allier','puy de dome','saone et loire','jura','hautes alpes','vaucluse','gard','lozere','aveyron','corr eze','correze','creuse']
+          def rank(r):
+              s=norm(' '.join(str(r.get(k) or '') for k in ('dataset','publisher','resource')))
+              return (0 if any(t in s for t in terms[:12]) else 1 if any(t in s for t in terms[12:]) else 2,s)
+          missing.sort(key=rank)
+          out={'manifest_count':len(m),'catalogue_count':len(p),'candidate_count':len(missing),'warning':'Unmatched source candidates, not proven missing networks; aggregate coverage and aliases require review.','candidates':missing}
+          json.dump(out,open('audit/gaps.json','w'),ensure_ascii=False,indent=2)
+          print(json.dumps({**out,'candidates':missing[:40]},ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: national-gtfs-gap-candidates
+          path: audit/
