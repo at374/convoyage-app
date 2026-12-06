@@ -456,14 +456,12 @@
     window.CPPh('péage');
     const zone = out.querySelector('[data-peage]');
     let suisse = false, suisseDebug = null;
-    // 06/12/2026 (Laurent : « Annemasse Albertville dans agenda, la vignette suisse apparaît toujours ») :
-    // diagnostic temporaire, visible directement dans la fiche (pas besoin de la console du téléphone) — montre
-    // si la détection vient du tracé réel (viaGoogle:false) ou du repli interpolé sur les points Google
-    // (viaGoogle:true, un segment tout droit entre deux points espacés peut couper un coin suisse que la vraie
-    // route ne prend pas) et les points exacts qui ont déclenché passeEnSuisse(). À retirer une fois la cause
-    // confirmée par une fiche réelle.
-    const DEBUG_CH = () => !suisseDebug ? '' : '<div class="rd sub" style="opacity:.6;font-size:.8em">🔧 debug vignette CH : viaGoogle=' + suisseDebug.viaGoogle + ', points=' + JSON.stringify(suisseDebug.points.map(p => [Math.round(p[0] * 1e4) / 1e4, Math.round(p[1] * 1e4) / 1e4])) + '</div>';
-    const put = (h, ok) => { if (!zone) return; let hh = h; if (suisse) { const h2 = h.replace(/(<div class="rd gros c2">[\s\S]*?<\/div>)/, '$1' + NOTE_CH + DEBUG_CH()); hh = h2 !== h ? h2 : h + NOTE_CH + DEBUG_CH(); } zone.innerHTML = hh; LAY('péage'); };   // V290 : liseret vert/rouge à gauche de « Avec péage » supprimé
+    // 06/12/2026 : diagnostic temporaire (DEBUG_CH, affiché sur la fiche) retiré — cause confirmée en
+    // conditions réelles sur Annemasse → Albertville (repli interpolé sur les points Google coupant à tort la
+    // poche Troinex/Veyrier, cf. correctif shapeBrute ci-dessous) et corrigée. La capture silencieuse
+    // (noterPeageDebug / window.__cpPeageDebug) reste en place, sans impact visuel, au cas où un futur cas
+    // différent se présenterait.
+    const put = (h, ok) => { if (!zone) return; let hh = h; if (suisse) { const h2 = h.replace(/(<div class="rd gros c2">[\s\S]*?<\/div>)/, '$1' + NOTE_CH); hh = h2 !== h ? h2 : h + NOTE_CH; } zone.innerHTML = hh; LAY('péage'); };   // V290 : liseret vert/rouge à gauche de « Avec péage » supprimé
     const KO = '💶 <b>Prix exact non disponible</b> pour ce trajet.<div class="rd sub"><span>Aucune estimation affichée : seuls les tarifs officiels exacts sont montrés.</span></div>';
     try {
       const A = r.pts || decode(r.polyline);
@@ -477,20 +475,40 @@
       if (!(j && j.trip && j.trip.legs && j.trip.legs[0] && j.trip.legs[0].maneuvers)) j = await att(valRoute({ locations: [{ lat: a[1], lon: a[0] }, { lat: b[1], lon: b[0] }], costing: 'auto', costing_options: { auto: { use_tolls: 1.0 } }, directions_options: { language: 'fr-FR', units: 'kilometers' } }));
       window.CPT('tracé péage', tV);
       let leg = j && j.trip && j.trip.legs && j.trip.legs[0];
-      if (leg && (!leg.shape || !tracesPeageCompatibles(A.map(p => [p[1], p[0]]), dec6(leg.shape)))) { leg = null; }
+      // 06/12/2026 (Laurent : « Annemasse Albertville dans agenda, la vignette suisse apparaît toujours »,
+      // reproduit en conditions réelles) : le tracé réel Valhalla décodé (shapeBrute) est conservé même quand
+      // il est jugé trop différent de Google pour en tirer un PRIX (tracesPeageCompatibles) — cf. cross-check
+      // ci-dessous, seul mécanisme encore capable de distinguer un vrai passage suisse d'un artefact du repli.
+      const shapeBrute = (leg && leg.shape) ? dec6(leg.shape) : null;
+      if (leg && (!shapeBrute || !tracesPeageCompatibles(A.map(p => [p[1], p[0]]), shapeBrute))) { leg = null; }
       // V261 : si le serveur de tracé ne répond pas, le prix se calcule sur l'itinéraire Google déjà reçu (points rapprochés tous les 150 m).
       let sh, tms, km = 0, viaGoogle = false, PARTV = null;
       if (leg && leg.maneuvers) {
-        try { const res = passeEnSuisseAvecPoints(dec6(leg.shape)); suisse = res.ok; if (res.ok) { suisseDebug = { viaGoogle: false, points: res.points }; noterPeageDebug({ from: a, to: b, viaGoogle: false, points: res.points }); } } catch (_) { suisse = false; }
+        try { const res = passeEnSuisseAvecPoints(shapeBrute); suisse = res.ok; if (res.ok) { suisseDebug = { viaGoogle: false, points: res.points }; noterPeageDebug({ from: a, to: b, viaGoogle: false, points: res.points }); } } catch (_) { suisse = false; }
         tms = leg.maneuvers.filter(m => m.toll);
         for (const m of tms) km += Number(m.length) || 0;
         if (!tms.length) { put('💶 <b>Aucun péage</b> sur ce trajet.', true); return; }
-        sh = dec6(leg.shape);
+        sh = shapeBrute;
       } else {
         viaGoogle = true;
         sh = [A[0].length ? [A[0][1], A[0][0]] : A[0]];
         for (let q = 1; q < A.length; q++) { const p0 = sh[sh.length - 1], p1 = [A[q][1], A[q][0]], n = Math.ceil(dist(p0[0], p0[1], p1[0], p1[1]) / 0.15); for (let u = 1; u < n; u++) sh.push([p0[0] + (p1[0] - p0[0]) * u / n, p0[1] + (p1[1] - p0[1]) * u / n]); sh.push(p1); }
-        try { const res = passeEnSuisseAvecPoints(sh); suisse = res.ok; if (res.ok) { suisseDebug = { viaGoogle: true, points: res.points }; noterPeageDebug({ from: a, to: b, viaGoogle: true, points: res.points }); } } catch (_) { suisse = false; }
+        try {
+          const res = passeEnSuisseAvecPoints(sh); suisse = res.ok;
+          // 06/12/2026 (même anomalie, reproduite en prod le 06/12 : tracé Valhalla réel obtenu (71 manœuvres,
+          // trajet confirmé jamais en Suisse) mais rejeté pour le prix par tracesPeageCompatibles, car trop
+          // différent du tracé Google sur ce trajet long Annemasse → Albertville — passeEnSuisse() ne voyait
+          // alors QUE le repli interpolé en lignes droites entre les points Google (viaGoogle:true), qui coupe
+          // à tort la poche généreuse CH_GENEVE (Troinex/Veyrier, verrouillée par tests/toll-vignette-suisse-
+          // geneve.test.cjs) à un endroit que la vraie route ne traverse jamais (vérifié : point le plus proche
+          // du tracé réel à > 5 km de cette poche). Un tracé réel disponible, même écarté du calcul de PRIX,
+          // reste géographiquement bien plus fiable que des lignes droites entre points Google espacés pour la
+          // seule question « entre-t-on en Suisse ? ». On ne supprime donc l'alerte QUE si ce tracé réel existe
+          // ET confirme explicitement l'absence de passage suisse ; s'il n'existe pas du tout (aucun j.trip) ou
+          // s'il confirme lui aussi un passage, le repli Google reste seul juge (jamais de vignette manquée).
+          if (suisse && shapeBrute && !passeEnSuisseAvecPoints(shapeBrute).ok) suisse = false;
+          if (suisse) { suisseDebug = { viaGoogle: true, points: res.points }; noterPeageDebug({ from: a, to: b, viaGoogle: true, points: res.points }); }
+        } catch (_) { suisse = false; }
         tms = [{ begin_shape_index: 0, end_shape_index: sh.length - 1 }];
         km = Number(r.distanceKm) || 100;
       }
