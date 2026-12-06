@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-06T16:33:45.459559+00:00",
+ "generatedAt": "2026-12-06T18:10:26.007670+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
   "jybus-rumilly": {
@@ -9589,7 +9589,13 @@
    "stops": 57,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:30.123771+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    48.286586,
+    -0.642207,
+    48.318,
+    -0.594489
+   ]
   },
   "reseau-urbain-mio": {
    "network": "Réseau urbain Mio",
@@ -9613,7 +9619,13 @@
    "stops": 143,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:30.155231+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    44.075374,
+    3.04281,
+    44.118436,
+    3.083259
+   ]
   },
   "reseau-urbain-mobi": {
    "network": "Réseau urbain Mobi",
@@ -9637,7 +9649,13 @@
    "stops": 57,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:30.180855+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    49.2229196,
+    2.8726648,
+    49.2376625,
+    2.9150975
+   ]
   },
   "reseau-urbain-mobius": {
    "network": "Réseau urbain Möbius",
@@ -9661,7 +9679,13 @@
    "stops": 2117,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.108174+00:00",
-   "active_services_60d": 16
+   "active_services_60d": 16,
+   "bounds": [
+    45.511338,
+    -0.018949,
+    45.784996,
+    0.391091
+   ]
   },
   "reseau-urbain-monrezo": {
    "network": "Réseau urbain MonRéZO",
@@ -9685,7 +9709,13 @@
    "stops": 311,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.163127+00:00",
-   "active_services_60d": 9
+   "active_services_60d": 9,
+   "bounds": [
+    46.641366,
+    4.28913,
+    46.810219,
+    4.498566
+   ]
   },
   "reseau-urbain-mont-bus": {
    "network": "Réseau urbain Mont'bus",
@@ -9709,7 +9739,13 @@
    "stops": 25,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.166067+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    45.49717,
+    6.043339,
+    45.507473,
+    6.074724
+   ]
   },
   "reseau-urbain-mont-en-bus": {
    "network": "Réseau urbain Mont'en Bus",
@@ -9733,7 +9769,13 @@
    "stops": 82,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.206926+00:00",
-   "active_services_60d": 83
+   "active_services_60d": 83,
+   "bounds": [
+    44.014018,
+    4.96489088,
+    44.038584,
+    5.0067884
+   ]
   },
   "region-auvergne-rhone-alpes": {
    "network": "REGION Auvergne Rhone Alpes",
@@ -9757,7 +9799,13 @@
    "stops": 186,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.349393+00:00",
-   "active_services_60d": 15
+   "active_services_60d": 15,
+   "bounds": [
+    44.514889,
+    4.593658,
+    44.734587,
+    5.008778
+   ]
   },
   "montelibus": {
    "network": "MONTELIBUS",
@@ -9781,7 +9829,13 @@
    "stops": 370,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.551498+00:00",
-   "active_services_60d": 12
+   "active_services_60d": 12,
+   "bounds": [
+    44.457462,
+    4.707446,
+    44.663404,
+    5.008778
+   ]
   },
   "reseau-urbain-moova": {
    "network": "Réseau urbain moova",
@@ -9805,7 +9859,13 @@
    "stops": 324,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.639798+00:00",
-   "active_services_60d": 12
+   "active_services_60d": 12,
+   "bounds": [
+    47.523861,
+    6.034618,
+    47.669773,
+    6.240636
+   ]
   },
   "reseau-urbain-mouv-enbus": {
    "network": "Réseau urbain Mouv'enbus",
@@ -9829,7 +9889,13 @@
    "stops": 732,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.685858+00:00",
-   "active_services_60d": 9
+   "active_services_60d": 9,
+   "bounds": [
+    43.280934,
+    5.71157,
+    43.526704,
+    6.243108
+   ]
   },
   "reseau-urbain-mouveo": {
    "network": "Réseau urbain Mouvéo",
@@ -9853,7 +9919,13 @@
    "stops": 287,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.817298+00:00",
-   "active_services_60d": 63
+   "active_services_60d": 63,
+   "bounds": [
+    48.8999732,
+    3.9239071,
+    49.0651172,
+    4.0524241
+   ]
   },
   "reseau-urbain-muvistrada": {
    "network": "Réseau urbain Muvistrada",
@@ -9877,7 +9949,13 @@
    "stops": 384,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.926512+00:00",
-   "active_services_60d": 9
+   "active_services_60d": 9,
+   "bounds": [
+    41.901726,
+    8.6192518,
+    41.985912,
+    8.841902
+   ]
   },
   "reseau-urbain-navette-ariane": {
    "network": "Réseau urbain - Navette Ariane",
@@ -9901,7 +9979,13 @@
    "stops": 22,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.931033+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    46.226501,
+    -0.989277,
+    46.308064,
+    -0.80936
+   ]
   },
   "reseau-urbain-nemus": {
    "network": "Réseau urbain Nemus",
@@ -9925,7 +10009,13 @@
    "stops": 100,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.956722+00:00",
-   "active_services_60d": 4
+   "active_services_60d": 4,
+   "bounds": [
+    48.726472,
+    -0.604081,
+    48.7776,
+    -0.54182
+   ]
   },
   "reseau-urbain-neobus": {
    "network": "Réseau urbain Neobus",
@@ -9949,7 +10039,13 @@
    "stops": 26,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.959908+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    48.346555,
+    5.68161,
+    48.370027,
+    5.711167
+   ]
   },
   "reseau-urbain-obc": {
    "network": "Réseau urbain OBC",
@@ -9973,7 +10069,13 @@
    "stops": 5,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.979696+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    47.904096,
+    -2.386024,
+    47.930492,
+    -2.120144
+   ]
   },
   "optymo-suburbain": {
    "network": "OPTYMO suburbain",
@@ -9997,7 +10099,13 @@
    "stops": 1377,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:32.438294+00:00",
-   "active_services_60d": 18
+   "active_services_60d": 18,
+   "bounds": [
+    47.445607,
+    6.77158,
+    47.78289,
+    7.117168
+   ]
   },
   "optymo-urbain": {
    "network": "OPTYMO urbain",
@@ -10021,7 +10129,13 @@
    "stops": 433,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:33.017270+00:00",
-   "active_services_60d": 9
+   "active_services_60d": 9,
+   "bounds": [
+    47.55593,
+    6.78879,
+    47.69445,
+    6.898181
+   ]
   },
   "reseau-urbain-orizo": {
    "network": "Réseau urbain Orizo",
@@ -10045,7 +10159,13 @@
    "stops": 971,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:33.862788+00:00",
-   "active_services_60d": 114
+   "active_services_60d": 114,
+   "bounds": [
+    43.88605,
+    4.666373,
+    44.052708,
+    5.029943
+   ]
   },
   "reseau-urbain-oz-car": {
    "network": "Réseau urbain OZ'CAR",
@@ -10069,7 +10189,13 @@
    "stops": 23,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:33.866341+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    43.297674,
+    6.18154,
+    43.450946,
+    6.342521
+   ]
   },
   "palm-a-la-demande": {
    "network": "Palm à la demande",
@@ -10093,7 +10219,13 @@
    "stops": 202,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:36.395379+00:00",
-   "active_services_60d": 9
+   "active_services_60d": 9,
+   "bounds": [
+    43.57579365364598,
+    6.9648706912994385,
+    43.62410732247899,
+    7.0571680590032235
+   ]
   },
   "palmbus": {
    "network": "Palmbus",
@@ -10117,7 +10249,13 @@
    "stops": 1392,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:40.524005+00:00",
-   "active_services_60d": 11
+   "active_services_60d": 11,
+   "bounds": [
+    43.480905133389065,
+    6.920097917318344,
+    43.62414939145257,
+    7.058013752102852
+   ]
   },
   "reseau-urbain-parc-d-activites-du-val-drouette": {
    "network": "Réseau urbain - Parc d'Activités du Val Drouette",
@@ -10141,7 +10279,13 @@
    "stops": 8,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:40.526795+00:00",
-   "active_services_60d": 4
+   "active_services_60d": 4,
+   "bounds": [
+    48.592927,
+    1.6814393,
+    48.604752,
+    1.6929245
+   ]
   },
   "reseau-urbain-pass-o": {
    "network": "Réseau urbain Pass'O",
@@ -10165,7 +10309,13 @@
    "stops": 121,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:40.566609+00:00",
-   "active_services_60d": 4
+   "active_services_60d": 4,
+   "bounds": [
+    48.4462919,
+    7.461181,
+    48.4730189,
+    7.51632
+   ]
   },
   "reseau-urbain-passthelle-bus": {
    "network": "Réseau urbain PassThelle Bus",
@@ -10189,7 +10339,13 @@
    "stops": 33,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:40.579986+00:00",
-   "active_services_60d": 16
+   "active_services_60d": 16,
+   "bounds": [
+    49.149086,
+    2.229656,
+    49.233725,
+    2.303546
+   ]
   },
   "reseau-urbain-pays-des-ecrins": {
    "network": "Réseau urbain Pays des Ecrins",
@@ -10213,7 +10369,13 @@
    "stops": 28,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:40.587562+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    44.724626,
+    6.48713931025,
+    44.8686388751,
+    6.595113
+   ]
   },
   "reseau-urbain-pondibus": {
    "network": "Réseau urbain PondiBUS",
@@ -10237,7 +10399,13 @@
    "stops": 127,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:40.618790+00:00",
-   "active_services_60d": 6
+   "active_services_60d": 6,
+   "bounds": [
+    48.037738,
+    -2.986288,
+    48.087405,
+    -2.886475
+   ]
   },
   "reseau-urbain-pybus": {
    "network": "Réseau urbain Pybus",
@@ -10261,7 +10429,13 @@
    "stops": 38,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:40.625142+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    46.636911,
+    -0.264035,
+    46.654995,
+    -0.21674
+   ]
   },
   "reseau-urbain-qub": {
    "network": "Réseau urbain Qub",
@@ -10285,7 +10459,13 @@
    "stops": 1109,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:41.046381+00:00",
-   "active_services_60d": 122
+   "active_services_60d": 122,
+   "bounds": [
+    47.910764,
+    -4.229707,
+    48.151912,
+    -3.869734
+   ]
   },
   "reseau-urbain-red": {
    "network": "Réseau urbain RED",
@@ -10309,7 +10489,13 @@
    "stops": 111,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:41.056883+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    47.6297489,
+    -2.1735779,
+    47.6945251,
+    -2.0003096
+   ]
   },
   "reseau-urbain-respire": {
    "network": "Réseau urbain RespiRé",
@@ -10333,7 +10519,13 @@
    "stops": 9,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:41.062062+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    46.193866,
+    -1.367423,
+    46.205818,
+    -1.355311
+   ]
   },
   "reseau-urbain-rezo-bus": {
    "network": "Réseau urbain REZO'BUS",
@@ -10357,7 +10549,13 @@
    "stops": 185,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:41.106034+00:00",
-   "active_services_60d": 15
+   "active_services_60d": 15,
+   "bounds": [
+    49.460448,
+    0.45775,
+    49.659918,
+    0.771478
+   ]
   },
   "reseau-urbain-rezo": {
    "network": "Réseau urbain Rezo",
@@ -10381,7 +10579,13 @@
    "stops": 339,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:41.200207+00:00",
-   "active_services_60d": 12
+   "active_services_60d": 12,
+   "bounds": [
+    49.1232692,
+    5.2954216,
+    49.1841372,
+    5.4233421496
+   ]
   },
   "reseau-urbain-ritmo": {
    "network": "Réseau urbain Ritmo",
@@ -10405,7 +10609,13 @@
    "stops": 349,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:41.538902+00:00",
-   "active_services_60d": 9
+   "active_services_60d": 9,
+   "bounds": [
+    48.710846,
+    7.608429,
+    48.852772,
+    7.870991
+   ]
   },
   "reseau-urbain-riv-connect": {
    "network": "Réseau urbain Riv'Connect",
@@ -10429,7 +10639,13 @@
    "stops": 110,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:41.595077+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    49.1783812,
+    6.1388362,
+    49.2533533,
+    6.2369729
+   ]
   },
   "reseau-urbain-rubis": {
    "network": "Réseau urbain Rubis",
@@ -10453,7 +10669,13 @@
    "stops": 1196,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:41.814755+00:00",
-   "active_services_60d": 11
+   "active_services_60d": 11,
+   "bounds": [
+    46.040765,
+    5.024617,
+    46.501919,
+    5.48929
+   ]
   },
   "reseau-urbain-sablons-bus": {
    "network": "Réseau urbain Sablons Bus",
@@ -10477,7 +10699,13 @@
    "stops": 54,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:41.960027+00:00",
-   "active_services_60d": 12
+   "active_services_60d": 12,
+   "bounds": [
+    49.201989,
+    2.02918,
+    49.263239,
+    2.143967
+   ]
   },
   "reseau-urbain-sarlat-bus": {
    "network": "Réseau urbain Sarlat Bus",
@@ -10501,7 +10729,13 @@
    "stops": 66,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:41.967949+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    44.858058,
+    1.205513,
+    44.921463,
+    1.238247
+   ]
   },
   "reseau-urbain-sibra": {
    "network": "Réseau urbain Sibra",
@@ -10525,7 +10759,13 @@
    "stops": 1482,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:44.002354+00:00",
-   "active_services_60d": 8
+   "active_services_60d": 8,
+   "bounds": [
+    45.6874086,
+    5.9476862,
+    46.0368608,
+    6.3268681
+   ]
   },
   "reseau-urbain-sitac": {
    "network": "Réseau urbain SITAC",
@@ -10549,7 +10789,13 @@
    "stops": 677,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:44.358825+00:00",
-   "active_services_60d": 6
+   "active_services_60d": 6,
+   "bounds": [
+    48.7124366,
+    4.1142779,
+    49.1907331,
+    4.470841
+   ]
   },
   "reseau-urbain-solea": {
    "network": "Réseau urbain Solea",
@@ -10573,7 +10819,13 @@
    "stops": 1471,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:46.480435+00:00",
-   "active_services_60d": 23
+   "active_services_60d": 23,
+   "bounds": [
+    47.6747339,
+    7.093469,
+    47.8722659,
+    7.548896
+   ]
   },
   "reseau-urbain-sorg-en-bus": {
    "network": "Réseau urbain Sorg'en Bus",
@@ -10597,7 +10849,13 @@
    "stops": 142,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:46.756511+00:00",
-   "active_services_60d": 61
+   "active_services_60d": 61,
+   "bounds": [
+    43.986535,
+    4.8589826,
+    44.023218,
+    4.8980677
+   ]
   },
   "reseau-urbain-st-sulpice-la-pointe": {
    "network": "Réseau urbain ST SULPICE LA POINTE",
@@ -10621,7 +10879,13 @@
    "stops": 73,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:46.769153+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    43.756717,
+    1.661397,
+    43.777861,
+    1.702505
+   ]
   },
   "reseau-urbain-stan": {
    "network": "Réseau urbain Stan",
@@ -10645,7 +10909,13 @@
    "stops": 1466,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:52.044363+00:00",
-   "active_services_60d": 12
+   "active_services_60d": 12,
+   "bounds": [
+    48.6103859,
+    6.1084771,
+    48.7316629,
+    6.27393
+   ]
   },
   "reseau-urbain-star": {
    "network": "Réseau urbain STAR",
@@ -10669,7 +10939,13 @@
    "stops": 1807,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:45:06.209004+00:00",
-   "active_services_60d": 84
+   "active_services_60d": 84,
+   "bounds": [
+    47.939335,
+    -1.946498,
+    48.299796,
+    -1.478292
+   ]
   },
   "reseau-urbain-stas": {
    "network": "Réseau urbain STAS",
@@ -10693,7 +10969,13 @@
    "stops": 2268,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:45:12.898232+00:00",
-   "active_services_60d": 59
+   "active_services_60d": 59,
+   "bounds": [
+    27.1409683,
+    -3.4045606,
+    45.6354215,
+    4.6845799
+   ]
   },
   "reseau-urbain-stibus": {
    "network": "Réseau urbain STIBUS",
@@ -10715,7 +10997,13 @@
    "stops": 1217,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:45:13.357337+00:00",
-   "active_services_60d": 16
+   "active_services_60d": 16,
+   "bounds": [
+    50.151214,
+    3.763718,
+    50.340373,
+    4.181621
+   ]
   },
   "reseau-urbain-sub-nancy": {
    "network": "Réseau urbain SUB - Nancy",
@@ -10739,7 +11027,13 @@
    "stops": 571,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:45:13.969201+00:00",
-   "active_services_60d": 14
+   "active_services_60d": 14,
+   "bounds": [
+    48.5996439,
+    6.0767718,
+    48.7945759,
+    6.352883
+   ]
   },
   "reseau-urbain-sud-sainte-baume": {
    "network": "Réseau urbain Sud Sainte Baume",
@@ -10763,7 +11057,13 @@
    "stops": 229,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:45:13.985231+00:00",
-   "active_services_60d": 9
+   "active_services_60d": 9,
+   "bounds": [
+    43.11629443571,
+    5.68404,
+    43.298198,
+    5.88377
+   ]
   },
   "reseau-urbain-surf": {
    "network": "Réseau urbain SURF",
@@ -10787,7 +11087,13 @@
    "stops": 240,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:45:14.052411+00:00",
-   "active_services_60d": 9
+   "active_services_60d": 9,
+   "bounds": [
+    48.319667,
+    -1.234321,
+    48.37095,
+    -1.147296
+   ]
   },
   "reseau-urbain-sylvia": {
    "network": "Réseau urbain Sylvia",
@@ -10811,7 +11117,13 @@
    "stops": 1036,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:45:14.148698+00:00",
-   "active_services_60d": 21
+   "active_services_60d": 21,
+   "bounds": [
+    48.1194459,
+    6.7779885,
+    48.5117879,
+    7.152643
+   ]
   },
   "reseau-urbain-t-bus": {
    "network": "Réseau urbain T'Bus",
@@ -10835,7 +11147,13 @@
    "stops": 33,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:45:14.157568+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    46.972778,
+    -0.244927,
+    47.004349,
+    -0.173143
+   ]
   },
   "reseau-urbain-t-mm": {
    "network": "Réseau urbain T'MM",
@@ -10859,7 +11177,13 @@
    "stops": 278,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:45:14.180753+00:00",
-   "active_services_60d": 6
+   "active_services_60d": 6,
+   "bounds": [
+    48.5336218,
+    6.0308479,
+    48.6492078,
+    6.205192
+   ]
   },
   "reseau-urbain-t2c": {
    "network": "Réseau urbain T2C",
@@ -10883,7 +11207,13 @@
    "stops": 2029,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:45:16.568786+00:00",
-   "active_services_60d": 27
+   "active_services_60d": 27,
+   "bounds": [
+    45.69182054,
+    2.965246448,
+    45.87230321,
+    3.265781609
+   ]
   },
   "reseau-urbain-tac": {
    "network": "Réseau urbain TAC",
@@ -10907,7 +11237,13 @@
    "stops": 890,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:44.559138+00:00",
-   "active_services_60d": 122
+   "active_services_60d": 122,
+   "bounds": [
+    49.6500773,
+    4.6134811,
+    49.8602533,
+    4.9890661
+   ]
   },
   "reseau-urbain-tac-mobilite": {
    "network": "Réseau urbain TAC Mobilité",
@@ -10931,7 +11267,13 @@
    "stops": 280,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:44.806076+00:00",
-   "active_services_60d": 29
+   "active_services_60d": 29,
+   "bounds": [
+    46.116021,
+    6.069999,
+    46.251427,
+    6.333951
+   ]
   },
   "reseau-urbain-tam": {
    "network": "Réseau urbain TaM",
@@ -10955,7 +11297,13 @@
    "stops": 1454,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:51.296369+00:00",
-   "active_services_60d": 183
+   "active_services_60d": 183,
+   "bounds": [
+    43.52428661736799,
+    3.700952474964781,
+    43.75180876361738,
+    4.040797544550798
+   ]
   },
   "neobus": {
    "network": "Néobus",
@@ -10979,7 +11327,13 @@
    "stops": 50,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:51.569004+00:00",
-   "active_services_60d": 11
+   "active_services_60d": 11,
+   "bounds": [
+    -22.2743437,
+    166.441503,
+    -22.2054547,
+    166.4754709
+   ]
   },
   "carsud": {
    "network": "Carsud",
@@ -11003,7 +11357,13 @@
    "stops": 754,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:52.026905+00:00",
-   "active_services_60d": 11
+   "active_services_60d": 11,
+   "bounds": [
+    -22.3076924,
+    166.33846,
+    -22.1230848,
+    166.6637328
+   ]
   },
   "reseau-urbain-tbk": {
    "network": "Réseau urbain TBK",
@@ -11027,7 +11387,13 @@
    "stops": 770,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:53.950127+00:00",
-   "active_services_60d": 134
+   "active_services_60d": 134,
+   "bounds": [
+    47.76648,
+    -3.805557,
+    48.086078,
+    -3.332212
+   ]
   },
   "tcat": {
    "network": "TCAT",
@@ -11051,7 +11417,13 @@
    "stops": 1589,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:55.092959+00:00",
-   "active_services_60d": 14
+   "active_services_60d": 14,
+   "bounds": [
+    48.183986,
+    3.905314,
+    48.3988783,
+    4.244121
+   ]
   },
   "masque": {
    "network": "MASQUE",
@@ -11075,7 +11447,13 @@
    "stops": 21,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:55.386298+00:00",
-   "active_services_60d": 4
+   "active_services_60d": 4,
+   "bounds": [
+    48.2957213,
+    4.0664707,
+    48.3080152,
+    4.1636756
+   ]
   },
   "reseau-urbain-ticea": {
    "network": "Réseau urbain Ticéa",
@@ -11099,7 +11477,13 @@
    "stops": 216,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:55.542052+00:00",
-   "active_services_60d": 5
+   "active_services_60d": 5,
+   "bounds": [
+    48.4933279,
+    4.8660971,
+    48.6560669,
+    4.9900686
+   ]
   },
   "reseau-urbain-titus": {
    "network": "Réseau urbain Titus",
@@ -11123,7 +11507,13 @@
    "stops": 41,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:55.575569+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    48.861553,
+    2.45408,
+    48.883379,
+    2.507094
+   ]
   },
   "reseau-urbain-tiva": {
    "network": "Réseau urbain TIVA",
@@ -11147,7 +11537,13 @@
    "stops": 30,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:55.579936+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    48.8304907,
+    -0.8981935,
+    48.8633745,
+    -0.86317
+   ]
   },
   "reseau-urbain-tmco": {
    "network": "Réseau urbain TMCO",
@@ -11171,7 +11567,13 @@
    "stops": 61,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:55.593576+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    -12.8547479,
+    45.0553892,
+    -12.7506549,
+    45.140612
+   ]
   },
   "reseau-urbain-tohm": {
    "network": "Réseau urbain TOHM",
@@ -11195,7 +11597,13 @@
    "stops": 118,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:55.617782+00:00",
-   "active_services_60d": 4
+   "active_services_60d": 4,
+   "bounds": [
+    49.2556323,
+    2.497462,
+    49.3468199,
+    2.6799908
+   ]
   },
   "reseau-urbain-trace": {
    "network": "Réseau urbain TRACE",
@@ -11219,7 +11627,13 @@
    "stops": 470,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:55.925993+00:00",
-   "active_services_60d": 7
+   "active_services_60d": 7,
+   "bounds": [
+    48.0029829,
+    7.223971,
+    48.1276679,
+    7.448601
+   ]
   },
   "reseau-urbain-trans-cove": {
    "network": "Réseau urbain Trans'CoVe",
@@ -11243,7 +11657,13 @@
    "stops": 756,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.022105+00:00",
-   "active_services_60d": 31
+   "active_services_60d": 31,
+   "bounds": [
+    43.977947,
+    4.967773,
+    44.2152084,
+    5.2419269
+   ]
   },
   "reseau-urbain-transavold": {
    "network": "Réseau urbain Transavold",
@@ -11267,7 +11687,13 @@
    "stops": 347,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.119369+00:00",
-   "active_services_60d": 8
+   "active_services_60d": 8,
+   "bounds": [
+    48.9233282,
+    6.58078,
+    49.1689102,
+    6.7849389
+   ]
   },
   "reseau-urbain-transports-du-pays-voironnais": {
    "network": "Réseau urbain Transports du Pays Voironnais",
@@ -11291,7 +11717,13 @@
    "stops": 1191,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.249222+00:00",
-   "active_services_60d": 18
+   "active_services_60d": 18,
+   "bounds": [
+    45.25469,
+    5.48328,
+    45.53061,
+    5.71009
+   ]
   },
   "reseau-urbain-tub": {
    "network": "Réseau urbain TUB",
@@ -11315,7 +11747,13 @@
    "stops": 421,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.361035+00:00",
-   "active_services_60d": 15
+   "active_services_60d": 15,
+   "bounds": [
+    48.6274149,
+    5.0260291,
+    48.8374602,
+    5.3871771
+   ]
   },
   "reseau-urbain-tuc": {
    "network": "Réseau urbain TUC",
@@ -11339,7 +11777,13 @@
    "stops": 541,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.463708+00:00",
-   "active_services_60d": 13
+   "active_services_60d": 13,
+   "bounds": [
+    50.0326,
+    3.0083783,
+    50.2588,
+    3.40598
+   ]
   },
   "reseau-urbain-tud": {
    "network": "Réseau urbain TUD",
@@ -11363,7 +11807,13 @@
    "stops": 212,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.483349+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    44.06008611,
+    6.17448566,
+    44.114825,
+    6.263291
+   ]
   },
   "reseau-urbain-tul": {
    "network": "Réseau urbain TUL",
@@ -11387,7 +11837,13 @@
    "stops": 136,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.567212+00:00",
-   "active_services_60d": 20
+   "active_services_60d": 20,
+   "bounds": [
+    49.544747,
+    3.584078,
+    49.593508,
+    3.65777
+   ]
   },
   "reseau-urbain-tum": {
    "network": "Réseau urbain TUM",
@@ -11411,7 +11867,13 @@
    "stops": 49,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.574397+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    49.0789102,
+    4.8806441,
+    49.1095049,
+    5.0028312
+   ]
   },
   "reseau-urbain-tungt": {
    "network": "Réseau urbain TUNGT",
@@ -11435,7 +11897,13 @@
    "stops": 376,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.604936+00:00",
-   "active_services_60d": 7
+   "active_services_60d": 7,
+   "bounds": [
+    -61.4877602,
+    -61.53089274,
+    16.473266,
+    16.464756
+   ]
   },
   "reseau-urbain-tus": {
    "network": "Réseau urbain TUS",
@@ -11459,7 +11927,13 @@
    "stops": 544,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.653726+00:00",
-   "active_services_60d": 11
+   "active_services_60d": 11,
+   "bounds": [
+    49.3410054,
+    3.2921582,
+    49.4082706,
+    3.4352258
+   ]
   },
   "reseau-urbain-uggo": {
    "network": "Réseau urbain UGGO",
@@ -11483,7 +11957,13 @@
    "stops": 926,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.722555+00:00",
-   "active_services_60d": 90
+   "active_services_60d": 90,
+   "bounds": [
+    43.973928,
+    4.4163322,
+    44.379641,
+    4.7553527
+   ]
   },
   "reseau-urbain-vai-embrun": {
    "network": "Réseau urbain Vaï Embrun",
@@ -11507,7 +11987,13 @@
    "stops": 73,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.734362+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    44.546798,
+    6.478987,
+    44.587697,
+    6.507098
+   ]
   },
   "reseau-urbain-via-bastia": {
    "network": "Réseau urbain Via Bastia",
@@ -11531,7 +12017,13 @@
    "stops": 296,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.904319+00:00",
-   "active_services_60d": 18
+   "active_services_60d": 18,
+   "bounds": [
+    9.488801,
+    9.414022,
+    42.808122,
+    42.808122
+   ]
   },
   "reseau-urbain-villeo-retzeo": {
    "network": "Réseau urbain Villéo Retzéo",
@@ -11555,7 +12047,13 @@
    "stops": 74,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.921564+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    49.175477,
+    3.074476,
+    49.262983,
+    3.12909
+   ]
   },
   "reseau-urbain-vitobus": {
    "network": "Réseau urbain Vitobus",
@@ -11579,7 +12077,13 @@
    "stops": 749,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:57.062493+00:00",
-   "active_services_60d": 7
+   "active_services_60d": 7,
+   "bounds": [
+    47.894756,
+    -1.445023,
+    48.254875,
+    -1.018779
+   ]
   },
   "reseau-urbain-yole": {
    "network": "Réseau urbain Yolé",
@@ -11603,7 +12107,13 @@
    "stops": 81,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:57.094384+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    46.82566,
+    -1.9061521051,
+    46.866288,
+    -1.8453583333333334
+   ]
   },
   "reseau-urbain-zoom": {
    "network": "Réseau urbain Zoom",
@@ -11627,7 +12137,13 @@
    "stops": 751,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:57.432227+00:00",
-   "active_services_60d": 32
+   "active_services_60d": 32,
+   "bounds": [
+    46.654786,
+    4.633575,
+    46.955736,
+    4.9936
+   ]
   },
   "reseaux-urbains-star-t": {
    "network": "Réseaux urbains STAR'T",
@@ -11651,7 +12167,13 @@
    "stops": 506,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:58.533086+00:00",
-   "active_services_60d": 6
+   "active_services_60d": 6,
+   "bounds": [
+    46.1832664,
+    6.2427479,
+    46.3992705,
+    6.5795008
+   ]
   },
   "ter": {
    "network": "TER",
@@ -11675,7 +12197,13 @@
    "stops": 191,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:49:01.451487+00:00",
-   "active_services_60d": 174
+   "active_services_60d": 174,
+   "bounds": [
+    47.96107924372578,
+    1.1498558322259897,
+    49.42633975667528,
+    3.512704589147005
+   ]
   },
   "tad-reseau-allotic": {
    "network": "TAD réseau AlloTIC",
@@ -11699,7 +12227,13 @@
    "stops": 75,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:49:01.480439+00:00",
-   "active_services_60d": 4
+   "active_services_60d": 4,
+   "bounds": [
+    49.2811129,
+    2.7315908,
+    49.4566736,
+    2.938136
+   ]
   },
   "tad-reseau-tiva": {
    "network": "TAD réseau Tiva",
@@ -11723,7 +12257,13 @@
    "stops": 24,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:49:01.483519+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    48.8357892769062,
+    -1.04871939289742,
+    49.0116034356437,
+    -0.540577961598559
+   ]
   },
   "telecabine-eau-d-olle-express-allemond-oz": {
    "network": "Télécabine Eau d'Olle Express (Allemond - Oz)",
@@ -11747,7 +12287,13 @@
    "stops": 4,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:49:01.485804+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    45.126026,
+    6.038039,
+    45.12732,
+    6.072457
+   ]
   },
   "telepherique-papang": {
    "network": "Téléphérique Papang",
@@ -11771,7 +12317,13 @@
    "stops": 15,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:49:01.491511+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    -20.915283,
+    55.47799,
+    -20.893682,
+    55.487555
+   ]
   },
   "transport-urbain-c-bus": {
    "network": "Transport urbain C'Bus",
@@ -11795,7 +12347,13 @@
    "stops": 96,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:49:01.511103+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    47.70234122,
+    -1.40629987,
+    47.74602,
+    -1.35846
+   ]
   },
   "cars-region-loire-lignes-19-et-32": {
    "network": "Cars Région Loire - lignes 19 et 32",
@@ -11819,7 +12377,13 @@
    "stops": 80,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:32.606414+00:00",
-   "active_services_60d": 4
+   "active_services_60d": 4,
+   "bounds": [
+    45.42458594,
+    4.039980491,
+    45.612294,
+    4.281408333333333
+   ]
   },
   "navettes-saisonnieres-val-d-isere": {
    "network": "Navettes saisonnières Val d'Isère",
@@ -11843,7 +12407,13 @@
    "stops": 48,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:32.653923+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    45.438095,
+    6.927286,
+    45.496105,
+    7.011363
+   ]
   },
   "reseau-interurbain-mobigo": {
    "network": "Réseau interurbain Mobigo",
@@ -11867,7 +12437,13 @@
    "stops": 240,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:32.932379+00:00",
-   "active_services_60d": 33
+   "active_services_60d": 33,
+   "bounds": [
+    46.282971,
+    3.934099,
+    47.062945,
+    5.55163
+   ]
   },
   "reseau-interurbain-puy-de-dome-63": {
    "network": "Réseau interurbain - Puy-de-Dôme (63)",
@@ -11891,7 +12467,13 @@
    "stops": 3126,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:33.196271+00:00",
-   "active_services_60d": 58
+   "active_services_60d": 58,
+   "bounds": [
+    45.213552,
+    2.307976,
+    46.338699,
+    4.065991
+   ]
   },
   "reseau-interurbain-savoie-73": {
    "network": "Réseau interurbain - Savoie (73)",
@@ -11915,7 +12497,13 @@
    "stops": 611,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:33.341994+00:00",
-   "active_services_60d": 272
+   "active_services_60d": 272,
+   "bounds": [
+    45.146123,
+    6.218082,
+    45.6296073,
+    7.052573
+   ]
   },
   "reseau-urbain-aleo": {
    "network": "Réseau urbain Aléo",
@@ -11939,7 +12527,13 @@
    "stops": 468,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:33.530990+00:00",
-   "active_services_60d": 9
+   "active_services_60d": 9,
+   "bounds": [
+    46.5062,
+    3.28514231,
+    46.6358,
+    3.44591975
+   ]
   },
   "telepherique-de-la-bastille-bulles-de-grenoble": {
    "network": "Téléphérique de la Bastille - Bulles de Grenoble",
@@ -11963,7 +12557,13 @@
    "stops": 4,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:33.558961+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    45.192984,
+    5.724519,
+    45.198644,
+    5.726084
+   ]
   },
   "zou-intermetropole": {
    "network": "ZOU ! Intermétropole",
@@ -11987,7 +12587,13 @@
    "stops": 18,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:34.138521+00:00",
-   "active_services_60d": 57
+   "active_services_60d": 57,
+   "bounds": [
+    43.12836837768555,
+    5.380406856536865,
+    43.70455551147461,
+    7.261903762817383
+   ]
   },
   "zou-ter": {
    "network": "ZOU ! TER",
@@ -12011,7 +12617,13 @@
    "stops": 518,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:34.712964+00:00",
-   "active_services_60d": 686
+   "active_services_60d": 686,
+   "bounds": [
+    42.424701,
+    2.867807,
+    46.302572,
+    7.610233
+   ]
   },
   "reseau-scolaire-interurbain-zou": {
    "network": "Réseau scolaire interurbain ZOU !",
@@ -12035,7 +12647,13 @@
    "stops": 10206,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:35.154176+00:00",
-   "active_services_60d": 69
+   "active_services_60d": 69,
+   "bounds": [
+    43.09788,
+    4.61792,
+    44.88758,
+    7.41621
+   ]
   },
   "reseaux-urbains-de-la-metropole-aix-marseille-provence": {
    "network": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
@@ -12059,7 +12677,13 @@
    "stops": 777,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:35.534610+00:00",
-   "active_services_60d": 12
+   "active_services_60d": 12,
+   "bounds": [
+    43.267632,
+    5.504352,
+    43.426166,
+    5.727546
+   ]
   },
   "aix-lebus": {
    "network": "Aix lebus",
@@ -12083,7 +12707,13 @@
    "stops": 1378,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:49.802018+00:00",
-   "active_services_60d": 13
+   "active_services_60d": 13,
+   "bounds": [
+    43.458922,
+    5.305544,
+    43.61202702,
+    5.54281627
+   ]
   },
   "aix-lecar": {
    "network": "Aix lecar",
@@ -12107,7 +12737,13 @@
    "stops": 2456,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:58.955263+00:00",
-   "active_services_60d": 75
+   "active_services_60d": 75,
+   "bounds": [
+    43.304193,
+    4.995719,
+    43.7309665,
+    5.776785
+   ]
   },
   "allauch": {
    "network": "Allauch",
@@ -12131,7 +12767,13 @@
    "stops": 75,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:03:05.933465+00:00",
-   "active_services_60d": 33
+   "active_services_60d": 33,
+   "bounds": [
+    43.318827,
+    5.42426138,
+    43.36409604,
+    5.4964954
+   ]
   },
   "cassis-carnoux-roquefort": {
    "network": "Cassis Carnoux Roquefort",
@@ -12155,7 +12797,13 @@
    "stops": 277,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:03:13.091873+00:00",
-   "active_services_60d": 35
+   "active_services_60d": 35,
+   "bounds": [
+    43.173761,
+    5.513056,
+    43.285463,
+    5.62389
+   ]
   },
   "cote-bleue": {
    "network": "Côte Bleue",
@@ -12179,7 +12827,13 @@
    "stops": 404,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:03:20.313466+00:00",
-   "active_services_60d": 17
+   "active_services_60d": 17,
+   "bounds": [
+    43.328075,
+    4.93916556,
+    43.4980238,
+    5.372059
+   ]
   },
   "envia": {
    "network": "Envia",
@@ -12203,7 +12857,13 @@
    "stops": 772,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:03:27.541600+00:00",
-   "active_services_60d": 23
+   "active_services_60d": 23,
+   "bounds": [
+    43.38727,
+    4.365837,
+    43.865587,
+    4.824023
+   ]
   },
   "est-etang": {
    "network": "Est Étang",
@@ -12227,7 +12887,13 @@
    "stops": 1337,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:03:34.784661+00:00",
-   "active_services_60d": 14
+   "active_services_60d": 14,
+   "bounds": [
+    43.36959891,
+    5.116759,
+    43.58464908,
+    5.37467
+   ]
   },
   "gemenos": {
    "network": "Gémenos",
@@ -12251,7 +12917,13 @@
    "stops": 55,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:03:41.803624+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    43.274464,
+    5.608219,
+    43.313573,
+    5.637119
+   ]
   },
   "la-ciotat": {
    "network": "La Ciotat",
@@ -12275,7 +12947,13 @@
    "stops": 324,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:03:48.944375+00:00",
-   "active_services_60d": 10
+   "active_services_60d": 10,
+   "bounds": [
+    43.167573,
+    5.587845,
+    43.223386,
+    5.656559
+   ]
   },
   "ler-zou": {
    "network": "LER ! ZOU",
@@ -12299,7 +12977,13 @@
    "stops": 670,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:03:55.888460+00:00",
-   "active_services_60d": 58
+   "active_services_60d": 58,
+   "bounds": [
+    43.12722988,
+    4.80777005,
+    44.88930988,
+    7.25915004
+   ]
   },
   "marseille": {
    "network": "Marseille",
@@ -12323,7 +13007,13 @@
    "stops": 4116,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:08.629081+00:00",
-   "active_services_60d": 70
+   "active_services_60d": 70,
+   "bounds": [
+    43.212648,
+    5.287573,
+    43.410319,
+    5.526175
+   ]
   },
   "metropole-lecar": {
    "network": "Métropole lecar",
@@ -12347,7 +13037,13 @@
    "stops": 1590,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:17.585070+00:00",
-   "active_services_60d": 107
+   "active_services_60d": 107,
+   "bounds": [
+    43.173761,
+    4.979472,
+    43.63990304,
+    5.72786434
+   ]
   },
   "ouest-etang": {
    "network": "Ouest Étang",
@@ -12371,7 +13067,13 @@
    "stops": 1725,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:25.616564+00:00",
-   "active_services_60d": 21
+   "active_services_60d": 21,
+   "bounds": [
+    43.33043136,
+    4.79286783,
+    43.6977422,
+    5.441438
+   ]
   },
   "salon": {
    "network": "Salon",
@@ -12395,7 +13097,13 @@
    "stops": 928,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:32.630723+00:00",
-   "active_services_60d": 17
+   "active_services_60d": 17,
+   "bounds": [
+    43.42881304,
+    4.95467817,
+    43.746803,
+    5.35339778
+   ]
   },
   "sncf-ter": {
    "network": "SNCF / TER",
@@ -12419,7 +13127,13 @@
    "stops": 312,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:39.861641+00:00",
-   "active_services_60d": 660
+   "active_services_60d": 660,
+   "bounds": [
+    43.10890188,
+    4.63210505,
+    48.58510989,
+    7.73388204
+   ]
   },
   "reseau-interurbain-fluo-grand-est-ardennes-08": {
    "network": "Réseau interurbain Fluo Grand-Est - Ardennes (08)",
@@ -12443,7 +13157,13 @@
    "stops": 1405,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:40.431962+00:00",
-   "active_services_60d": 71
+   "active_services_60d": 71,
+   "bounds": [
+    49.2515583,
+    4.0347444,
+    50.1384984,
+    5.3513901
+   ]
   },
   "reseau-interurbain-fluo-grand-est-aube-10": {
    "network": "Réseau interurbain Fluo Grand-Est - Aube (10)",
@@ -12467,7 +13187,13 @@
    "stops": 157,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:40.454192+00:00",
-   "active_services_60d": 24
+   "active_services_60d": 24,
+   "bounds": [
+    47.8643401,
+    3.3024524,
+    48.6746421,
+    4.7935601
+   ]
   },
   "reseau-interurbain-fluo-grand-est-bas-rhin-67": {
    "network": "Réseau interurbain Fluo Grand-Est - Bas-Rhin (67)",
@@ -12491,7 +13217,13 @@
    "stops": 1515,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:40.630651+00:00",
-   "active_services_60d": 23
+   "active_services_60d": 23,
+   "bounds": [
+    48.1507175,
+    7.0855155,
+    49.0086243,
+    8.2010298
+   ]
   },
   "reseau-interurbain-fluo-grand-est-haut-rhin-68": {
    "network": "Réseau interurbain Fluo Grand-Est - Haut-Rhin (68)",
@@ -12515,7 +13247,13 @@
    "stops": 2785,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:40.850801+00:00",
-   "active_services_60d": 242
+   "active_services_60d": 242,
+   "bounds": [
+    47.4405199,
+    6.876037,
+    48.2830159,
+    7.8766323
+   ]
   },
   "reseau-interurbain-fluo-grand-est-haute-marne-52": {
    "network": "Réseau interurbain Fluo Grand-Est - Haute-Marne (52)",
@@ -12539,7 +13277,13 @@
    "stops": 1121,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:40.993503+00:00",
-   "active_services_60d": 173
+   "active_services_60d": 173,
+   "bounds": [
+    47.6026899,
+    4.7453001,
+    48.6455329,
+    5.867619
+   ]
   },
   "reseau-interurbain-fluo-grand-est-marne-51": {
    "network": "Réseau interurbain Fluo Grand-Est - Marne (51)",
@@ -12563,7 +13307,13 @@
    "stops": 181,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:41.012358+00:00",
-   "active_services_60d": 16
+   "active_services_60d": 16,
+   "bounds": [
+    48.5144329,
+    3.6794941,
+    49.1663259,
+    5.3802209
+   ]
   },
   "reseau-interurbain-fluo-grand-est-meurthe-et-moselle-5": {
    "network": "Réseau interurbain Fluo Grand-Est - Meurthe-et-Moselle (54)",
@@ -12587,7 +13337,13 @@
    "stops": 2712,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:41.235686+00:00",
-   "active_services_60d": 186
+   "active_services_60d": 186,
+   "bounds": [
+    48.3336079,
+    5.3586011,
+    49.5447723,
+    7.001012
+   ]
   },
   "reseau-interurbain-fluo-grand-est-meuse-55": {
    "network": "Réseau interurbain Fluo Grand-Est - Meuse (55)",
@@ -12611,7 +13367,13 @@
    "stops": 1678,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:41.417532+00:00",
-   "active_services_60d": 158
+   "active_services_60d": 158,
+   "bounds": [
+    48.4394499,
+    4.8982497,
+    49.5829233,
+    5.8657941
+   ]
   },
   "reseau-interurbain-fluo-grand-est-moselle-57": {
    "network": "Réseau interurbain Fluo Grand-Est - Moselle (57)",
@@ -12635,7 +13397,13 @@
    "stops": 4901,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:41.932321+00:00",
-   "active_services_60d": 275
+   "active_services_60d": 275,
+   "bounds": [
+    48.5556549,
+    5.7692282,
+    49.5135682,
+    7.61332
+   ]
   },
   "reseau-interurbain-fluo-grand-est-vosges-88": {
    "network": "Réseau interurbain Fluo Grand-Est - Vosges (88)",
@@ -12659,7 +13427,13 @@
    "stops": 2748,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:42.154398+00:00",
-   "active_services_60d": 174
+   "active_services_60d": 174,
+   "bounds": [
+    47.8490168,
+    5.1343921,
+    48.5294386,
+    7.1374305
+   ]
   },
   "reseau-urbain-arc-en-ciel-perimetre-caudresis-catesis": {
    "network": "Réseau urbain Arc-en-ciel - Périmètre Caudrésis-Catésis",
@@ -12683,7 +13457,13 @@
    "stops": 549,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:42.188613+00:00",
-   "active_services_60d": 12
+   "active_services_60d": 12,
+   "bounds": [
+    50.0285204614337,
+    3.2917,
+    50.209190040115,
+    3.6811149
+   ]
   },
   "sncf-voyageurs": {
    "network": "SNCF VOYAGEURS",
@@ -12707,7 +13487,13 @@
    "stops": 737,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:42.837621+00:00",
-   "active_services_60d": 700
+   "active_services_60d": 700,
+   "bounds": [
+    48.58511,
+    1.094103,
+    51.03041,
+    7.733882
+   ]
   },
   "sncf-voyageurs-ea": {
    "network": "SNCF Voyageurs EA",
@@ -12731,7 +13517,13 @@
    "stops": 208,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:43.112523+00:00",
-   "active_services_60d": 104
+   "active_services_60d": 104,
+   "bounds": [
+    49.251143,
+    1.376078,
+    50.286971,
+    4.086152
+   ]
   },
   "programme-des-vols-finist-air": {
    "network": "Programme des vols Finist'Air",
@@ -12755,7 +13547,13 @@
    "stops": 2,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:43.114863+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    48.443268,
+    -5.06261,
+    48.46195,
+    -4.41755
+   ]
   },
   "flixbus-eu": {
    "network": "FlixBus-eu",
@@ -12779,7 +13577,13 @@
    "stops": 1966,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:45.764117+00:00",
-   "active_services_60d": 18490
+   "active_services_60d": 18490,
+   "bounds": [
+    36.126004,
+    -9.394962,
+    68.906296,
+    36.39831
+   ]
   },
   "flixtrain-eu": {
    "network": "FlixTrain-eu",
@@ -12803,7 +13607,13 @@
    "stops": 42,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:46.723305+00:00",
-   "active_services_60d": 244
+   "active_services_60d": 244,
+   "bounds": [
+    47.567793,
+    6.777084,
+    53.552993,
+    13.741062
+   ]
   },
   "reseau-interurbain-breizhgo-ter": {
    "network": "Réseau interurbain BreizhGo TER",
@@ -12827,7 +13637,13 @@
    "stops": 405,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:32.770945+00:00",
-   "active_services_60d": 1554
+   "active_services_60d": 1554,
+   "bounds": [
+    46.152705,
+    -4.480306,
+    50.636577,
+    3.089958
+   ]
   },
   "reseau-urbain-agglobus": {
    "network": "Réseau urbain Agglobus",
@@ -12851,7 +13667,13 @@
    "stops": 523,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:32.909717+00:00",
-   "active_services_60d": 4
+   "active_services_60d": 4,
+   "bounds": [
+    4.88019,
+    -52.360026,
+    4.94787,
+    -52.272841
+   ]
   },
   "ligne-de-covoiturage-pays-nantais": {
    "network": "Ligne de covoiturage Pays Nantais",
@@ -12875,7 +13697,13 @@
    "stops": 14,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.306362+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    47.057977373991214,
+    -1.9681711612520747,
+    47.47234270471688,
+    -1.374475660837926
+   ]
   },
   "lignes-de-covoiturage-m-covoit-lignes": {
    "network": "Lignes de covoiturage M covoit' Lignes+",
@@ -12899,7 +13727,13 @@
    "stops": 92,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.312494+00:00",
-   "active_services_60d": 4
+   "active_services_60d": 4,
+   "bounds": [
+    45.07365,
+    5.47738,
+    45.42581,
+    5.99389
+   ]
   },
   "navette-de-la-cc-sel-et-vermois": {
    "network": "Navette de la CC Sel et Vermois",
@@ -12923,7 +13757,13 @@
    "stops": 107,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.319245+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    48.5934444,
+    6.275339,
+    48.6372789,
+    6.369394
+   ]
   },
   "navette-saisonniere-meribus": {
    "network": "Navette saisonnière Méribus",
@@ -12947,7 +13787,13 @@
    "stops": 103,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.353347+00:00",
-   "active_services_60d": 10
+   "active_services_60d": 10,
+   "bounds": [
+    45.370023,
+    6.5489727,
+    45.442997,
+    6.5830958
+   ]
   },
   "navettes-aeroport-de-lille": {
    "network": "Navettes Aéroport de Lille",
@@ -12971,7 +13817,13 @@
    "stops": 2,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.356905+00:00",
-   "active_services_60d": 7
+   "active_services_60d": 7,
+   "bounds": [
+    50.572038,
+    3.070969,
+    50.637528,
+    3.10594
+   ]
   },
   "navettes-bagneres-de-bigorre-la-mongie": {
    "network": "Navettes Bagnères-de-Bigorre - La Mongie",
@@ -12995,7 +13847,13 @@
    "stops": 28,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.362399+00:00",
-   "active_services_60d": 4
+   "active_services_60d": 4,
+   "bounds": [
+    42.909835,
+    0.148157,
+    43.068908,
+    0.227316
+   ]
   },
   "navettes-du-giffre": {
    "network": "Navettes du Giffre",
@@ -13019,7 +13877,13 @@
    "stops": 75,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.510494+00:00",
-   "active_services_60d": 936
+   "active_services_60d": 936,
+   "bounds": [
+    46.005558,
+    6.5827954,
+    46.128735,
+    6.77552992
+   ]
   },
   "navettes-hivernales-de-l-alpe-d-huez": {
    "network": "Navettes hivernales de l'Alpe d'Huez",
@@ -13043,7 +13907,13 @@
    "stops": 51,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.520529+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    45.081305,
+    6.056527,
+    45.096928,
+    6.084444
+   ]
   },
   "navettes-hivernales-des-2-alpes": {
    "network": "Navettes hivernales des 2 Alpes",
@@ -13067,7 +13937,13 @@
    "stops": 86,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.530535+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    44.984949,
+    6.025029,
+    45.062957,
+    6.13229304436815
+   ]
   },
   "navettes-hivernales-skibus-courchevel": {
    "network": "Navettes hivernales Skibus Courchevel",
@@ -13091,7 +13967,13 @@
    "stops": 85,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.549245+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    45.395389,
+    6.5714,
+    45.4493,
+    6.6604
+   ]
   },
   "navettes-saisonnieres-tignes": {
    "network": "Navettes saisonnières Tignes",
@@ -13115,7 +13997,13 @@
    "stops": 36,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.559072+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    45.453125,
+    6.898104,
+    45.51044,
+    6.965949
+   ]
   },
   "reseau-europeen-blablacar-bus": {
    "network": "Réseau européen BlaBlaCar Bus",
@@ -13139,7 +14027,13 @@
    "stops": 217,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.642079+00:00",
-   "active_services_60d": 1046
+   "active_services_60d": 1046,
+   "bounds": [
+    38.525805,
+    -9.39496,
+    53.552107,
+    14.440614
+   ]
   },
   "eurostar": {
    "network": "Eurostar",
@@ -13163,7 +14057,13 @@
    "stops": 28,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.759914+00:00",
-   "active_services_60d": 2635
+   "active_services_60d": 2635,
+   "bounds": [
+    48.880948,
+    -0.126133,
+    52.3791283,
+    4.900272
+   ]
   },
   "reseau-interurbain-aisne-02": {
    "network": "Réseau interurbain - Aisne (02)",
@@ -13187,7 +14087,13 @@
    "stops": 2241,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.874943+00:00",
-   "active_services_60d": 142
+   "active_services_60d": 142,
+   "bounds": [
+    48.89557,
+    3.00955,
+    50.10811,
+    4.27913
+   ]
   },
   "reseau-interurbain-car-jaune": {
    "network": "Réseau interurbain Car Jaune",
@@ -13211,7 +14117,13 @@
    "stops": 468,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:34.051260+00:00",
-   "active_services_60d": 6
+   "active_services_60d": 6,
+   "bounds": [
+    -21.38037,
+    55.218722,
+    -20.87433,
+    55.826848
+   ]
   },
   "reseau-interurbain-et-scolaire-nord-59": {
    "network": "Réseau interurbain et scolaire - Nord (59)",
@@ -13235,7 +14147,13 @@
    "stops": 2134,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:34.157303+00:00",
-   "active_services_60d": 19
+   "active_services_60d": 19,
+   "bounds": [
+    50.49493492871826,
+    2.042435109615326,
+    51.07559179120877,
+    3.048595147090964
+   ]
   },
   "reseau-interurbain-et-scolaire-oise-60": {
    "network": "Réseau interurbain et scolaire - Oise (60)",
@@ -13259,7 +14177,13 @@
    "stops": 2079,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:34.302725+00:00",
-   "active_services_60d": 34
+   "active_services_60d": 34,
+   "bounds": [
+    49.035434,
+    1.611875,
+    49.893938,
+    2.824356
+   ]
   },
   "reseau-interurbain-et-tad-zonal-corolis": {
    "network": "Réseau interurbain et TAD zonal Corolis",
@@ -13283,7 +14207,13 @@
    "stops": 247,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:34.339508+00:00",
-   "active_services_60d": 11
+   "active_services_60d": 11,
+   "bounds": [
+    49.340329,
+    1.952699,
+    49.609404,
+    2.33168
+   ]
   },
   "reseau-interurbain-pas-de-calais-62": {
    "network": "Réseau interurbain - Pas-de-Calais (62)",
@@ -13307,7 +14237,13 @@
    "stops": 3575,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:34.547508+00:00",
-   "active_services_60d": 164
+   "active_services_60d": 164,
+   "bounds": [
+    50.026127,
+    1.562648,
+    51.002582,
+    3.243649
+   ]
   },
   "mixte-cap-oiseau-bleu": {
    "network": "Mixte CAP & Oiseau Bleu",
@@ -13331,7 +14267,13 @@
    "stops": 12,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:34.590496+00:00",
-   "active_services_60d": 20
+   "active_services_60d": 20,
+   "bounds": [
+    50.052928,
+    1.375695,
+    50.102227,
+    1.824552
+   ]
   },
   "voyages-dumont": {
    "network": "Voyages DUMONT",
@@ -13355,7 +14297,13 @@
    "stops": 29,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:34.620884+00:00",
-   "active_services_60d": 5
+   "active_services_60d": 5,
+   "bounds": [
+    50.102227,
+    1.554299,
+    50.404663,
+    2.04231
+   ]
   },
   "oiseau-bleu": {
    "network": "Oiseau bleu",
@@ -13379,7 +14327,13 @@
    "stops": 15,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:34.650336+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    50.104489,
+    1.840735,
+    50.26588,
+    2.062561
+   ]
   },
   "cars-perdigeon": {
    "network": "Cars Perdigeon",
@@ -13403,7 +14357,13 @@
    "stops": 130,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:34.682160+00:00",
-   "active_services_60d": 7
+   "active_services_60d": 7,
+   "bounds": [
+    49.6713,
+    2.644686,
+    50.176501,
+    3.240856
+   ]
   },
   "cap": {
    "network": "CAP",
@@ -13427,7 +14387,13 @@
    "stops": 702,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:34.741626+00:00",
-   "active_services_60d": 38
+   "active_services_60d": 38,
+   "bounds": [
+    49.607075,
+    1.361553,
+    50.348299,
+    3.298251
+   ]
   },
   "taquet-ratpdev": {
    "network": "TAQUET (RATPDev)",
@@ -13451,7 +14417,13 @@
    "stops": 113,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:34.774811+00:00",
-   "active_services_60d": 8
+   "active_services_60d": 8,
+   "bounds": [
+    49.658337,
+    1.754644,
+    50.121347,
+    2.32515
+   ]
   },
   "reseau-interurbain-tic": {
    "network": "Réseau interurbain TIC",
@@ -13475,7 +14447,13 @@
    "stops": 207,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:34.787352+00:00",
-   "active_services_60d": 14
+   "active_services_60d": 14,
+   "bounds": [
+    49.259934,
+    2.71893,
+    49.45354,
+    2.93163
+   ]
   },
   "reseau-interurbain-txik-txak": {
    "network": "Réseau interurbain TXIK TXAK",
@@ -13499,7 +14477,13 @@
    "stops": 2606,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.206233+00:00",
-   "active_services_60d": 208
+   "active_services_60d": 208,
+   "bounds": [
+    43.0704712,
+    -1.79019,
+    43.576383,
+    -0.864263
+   ]
   },
   "reseau-mobilifees": {
    "network": "Réseau Mobilifées",
@@ -13523,7 +14507,13 @@
    "stops": 43,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.213205+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    47.82026423377548,
+    -1.538338253394118,
+    47.97502087346166,
+    -1.2233189331739092
+   ]
   },
   "reseau-national-trenitalia-france": {
    "network": "Réseau national Trenitalia France",
@@ -13547,7 +14537,13 @@
    "stops": 18,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.247962+00:00",
-   "active_services_60d": 1160
+   "active_services_60d": 1160,
+   "bounds": [
+    43.303283,
+    2.37361111,
+    48.84472222,
+    9.205479
+   ]
   },
   "reseau-scolaire-coqueligo": {
    "network": "Réseau scolaire CoqueliGO",
@@ -13571,7 +14567,13 @@
    "stops": 558,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.260369+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    45.170673,
+    4.503205,
+    45.5521,
+    4.79778
+   ]
   },
   "reseau-scolaire-de-flers": {
    "network": "Réseau scolaire de Flers",
@@ -13595,7 +14597,13 @@
    "stops": 190,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.266527+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    48.585559470402586,
+    -0.683349219308029,
+    48.87293064254873,
+    -0.346998981938784
+   ]
   },
   "reseau-scolaire-de-l-aisne-02": {
    "network": "Réseau scolaire de l'Aisne (02)",
@@ -13619,7 +14627,13 @@
    "stops": 3965,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.398833+00:00",
-   "active_services_60d": 171
+   "active_services_60d": 171,
+   "bounds": [
+    48.86339,
+    3.00955,
+    50.12784,
+    4.23659
+   ]
   },
   "reseau-scolaire-de-la-somme-80": {
    "network": "Réseau scolaire de la Somme (80)",
@@ -13643,7 +14657,13 @@
    "stops": 3241,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.494034+00:00",
-   "active_services_60d": 39
+   "active_services_60d": 39,
+   "bounds": [
+    49.59092,
+    1.39261,
+    50.3568,
+    3.21281
+   ]
   },
   "reseau-scolaire-de-pas-de-calais-62": {
    "network": "Réseau scolaire de Pas-de-Calais (62)",
@@ -13667,7 +14687,13 @@
    "stops": 6875,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.736870+00:00",
-   "active_services_60d": 332
+   "active_services_60d": 332,
+   "bounds": [
+    50.049808,
+    1.562648,
+    51.003461,
+    3.195561
+   ]
   },
   "nor-et-via": {
    "network": "NOR et VIA",
@@ -13691,7 +14717,13 @@
    "stops": 90,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.749912+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    47.593052,
+    -1.8884146,
+    47.752823,
+    -1.7883521
+   ]
   },
   "maury44": {
    "network": "MAURY44",
@@ -13715,7 +14747,13 @@
    "stops": 192,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.760850+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    47.51133,
+    -2.08906,
+    47.65741,
+    -1.8391317
+   ]
   },
   "reseau-ter-pays-de-la-loire": {
    "network": "Reseau TER - Pays de la Loire",
@@ -13739,7 +14777,13 @@
    "stops": 10,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.770193+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    47.651154,
+    -2.088867,
+    47.729675,
+    -1.8517756
+   ]
   },
   "orain": {
    "network": "ORAIN",
@@ -13763,7 +14807,13 @@
    "stops": 610,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.785478+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    47.650494,
+    -2.1153066,
+    47.86322,
+    -1.835146
+   ]
   },
   "linevia-savenay": {
    "network": "LINEVIA SAVENAY",
@@ -13787,7 +14837,13 @@
    "stops": 272,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.797298+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    47.51133,
+    -2.08906,
+    47.68714,
+    -1.7230122
+   ]
   },
   "voyages-cave": {
    "network": "VOYAGES CAVE",
@@ -13811,7 +14867,13 @@
    "stops": 245,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.808795+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    47.508587,
+    -2.08906,
+    47.70241,
+    -1.7230122
+   ]
   },
   "maury-56": {
    "network": "MAURY 56",
@@ -13835,7 +14897,13 @@
    "stops": 397,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.822633+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    47.57672,
+    -2.2853923,
+    47.75543,
+    -2.0768116
+   ]
   },
   "linevia-guer": {
    "network": "LINEVIA GUER",
@@ -13859,7 +14927,13 @@
    "stops": 78,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.832687+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    47.650566,
+    -2.1162891,
+    47.733894,
+    -2.0703392
+   ]
   },
   "reseau-scolaire-scolaris": {
    "network": "Réseau scolaire Scolaris",
@@ -13883,7 +14957,13 @@
    "stops": 844,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.853429+00:00",
-   "active_services_60d": 5
+   "active_services_60d": 5,
+   "bounds": [
+    43.160005,
+    -0.5100873124,
+    43.42872038,
+    -0.237621917
+   ]
   },
   "reseau-scolaire-tedbus": {
    "network": "Réseau scolaire TEDbus",
@@ -13907,7 +14987,13 @@
    "stops": 713,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:28.268174+00:00",
-   "active_services_60d": 27
+   "active_services_60d": 27,
+   "bounds": [
+    43.373396,
+    6.154176,
+    43.735438,
+    6.6290274
+   ]
   },
   "reseau-scolaire-tiva": {
    "network": "Réseau scolaire Tiva",
@@ -13931,7 +15017,13 @@
    "stops": 23,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:28.278156+00:00",
-   "active_services_60d": 11
+   "active_services_60d": 11,
+   "bounds": [
+    48.83042167278768,
+    -0.9056179422597554,
+    48.880403914602695,
+    -0.8621147620260035
+   ]
   },
   "cff": {
    "network": "CFF",
@@ -13955,7 +15047,13 @@
    "stops": 44,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:31.155807+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    46.10583,
+    6.125174,
+    46.53704,
+    7.07911
+   ]
   },
   "sncf-voyageurs-sa": {
    "network": "SNCF Voyageurs SA",
@@ -13979,7 +15077,13 @@
    "stops": 108,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:33.343439+00:00",
-   "active_services_60d": 200
+   "active_services_60d": 200,
+   "bounds": [
+    43.416333,
+    6.482424,
+    44.08992,
+    7.610233
+   ]
   },
   "sncf-voyageurs-lo": {
    "network": "SNCF Voyageurs LO",
@@ -14003,7 +15107,13 @@
    "stops": 37,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:35.397023+00:00",
-   "active_services_60d": 29
+   "active_services_60d": 29,
+   "bounds": [
+    47.086015,
+    -1.547956,
+    47.717348,
+    -1.286292
+   ]
   },
   "tmr-sa": {
    "network": "TMR SA",
@@ -14027,7 +15137,13 @@
    "stops": 22,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:37.421581+00:00",
-   "active_services_60d": 4
+   "active_services_60d": 4,
+   "bounds": [
+    46.032498,
+    6.932669,
+    46.130414,
+    7.07911
+   ]
   },
   "sncf-voyageurs-bo": {
    "network": "SNCF Voyageurs BO",
@@ -14051,7 +15167,13 @@
    "stops": 195,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:39.499592+00:00",
-   "active_services_60d": 200
+   "active_services_60d": 200,
+   "bounds": [
+    45.748508,
+    2.880298,
+    47.413966,
+    5.027256
+   ]
   },
   "ocedefault": {
    "network": "OCEdefault",
@@ -14075,7 +15197,13 @@
    "stops": 325,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:41.513549+00:00",
-   "active_services_60d": 61
+   "active_services_60d": 61,
+   "bounds": [
+    42.424701,
+    -1.621487,
+    49.890584,
+    6.632966
+   ]
   },
   "reseau-urbain-3cma": {
    "network": "Réseau urbain 3CMA",
@@ -14099,7 +15227,13 @@
    "stops": 144,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:41.537171+00:00",
-   "active_services_60d": 4
+   "active_services_60d": 4,
+   "bounds": [
+    45.24651,
+    6.317124,
+    45.320719,
+    6.411706
+   ]
   },
   "reseau-urbain-a-balanina": {
    "network": "Réseau urbain A Balanina",
@@ -14123,7 +15257,13 @@
    "stops": 16,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:41.545539+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    42.52853666,
+    8.922928041,
+    42.63225435,
+    9.116613352
+   ]
   },
   "reseau-urbain-a-berlina": {
    "network": "Réseau urbain A Berlina",
@@ -14147,7 +15287,13 @@
    "stops": 72,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:41.558350+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    41.389398,
+    9.0132,
+    41.698915,
+    9.347567
+   ]
   },
   "reseau-urbain-a-citadina": {
    "network": "Réseau urbain A Citadina",
@@ -14171,7 +15317,13 @@
    "stops": 54,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:41.570754+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    41.579638,
+    9.265832,
+    41.605973,
+    9.283983
+   ]
   },
   "reseau-urbain-agglo-bus": {
    "network": "Réseau urbain agglo'Bus",
@@ -14195,7 +15347,13 @@
    "stops": 69,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:41.583271+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    46.15755476,
+    1.8548,
+    46.18858341,
+    1.89775229
+   ]
   },
   "reseau-urbain-alego": {
    "network": "Réseau urbain Alégo",
@@ -14219,7 +15377,13 @@
    "stops": 616,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:41.794128+00:00",
-   "active_services_60d": 13
+   "active_services_60d": 13,
+   "bounds": [
+    44.590752,
+    -1.254395,
+    44.798656,
+    -0.813231
+   ]
   },
   "reseau-urbain-alesy": {
    "network": "Réseau urbain Alesy",
@@ -14243,7 +15407,13 @@
    "stops": 2490,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:41.961633+00:00",
-   "active_services_60d": 48
+   "active_services_60d": 48,
+   "bounds": [
+    43.910552,
+    3.826701068,
+    44.4008504,
+    4.3545786
+   ]
   },
   "reseau-urbain-alliance": {
    "network": "Réseau urbain Alliance",
@@ -14267,7 +15437,13 @@
    "stops": 300,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:42.128144+00:00",
-   "active_services_60d": 8
+   "active_services_60d": 8,
+   "bounds": [
+    43.605553,
+    0.559832,
+    43.712123,
+    0.630739
+   ]
   },
   "reseau-urbain-alterneo": {
    "network": "Réseau urbain Alternéo",
@@ -14291,7 +15467,13 @@
    "stops": 3595,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:44.637066+00:00",
-   "active_services_60d": 12
+   "active_services_60d": 12,
+   "bounds": [
+    -21.370994,
+    55.3228162,
+    -21.1171267,
+    55.5882896
+   ]
   },
   "reseau-urbain-ametis": {
    "network": "Réseau urbain Ametis",
@@ -14315,7 +15497,13 @@
    "stops": 1223,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:46.386776+00:00",
-   "active_services_60d": 23
+   "active_services_60d": 23,
+   "bounds": [
+    49.782146,
+    2.107003,
+    49.970084,
+    2.436031
+   ]
   },
   "reseau-urbain-arche-agglo": {
    "network": "Réseau urbain Arche Agglo",
@@ -14339,7 +15527,13 @@
    "stops": 100,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:46.607863+00:00",
-   "active_services_60d": 7
+   "active_services_60d": 7,
+   "bounds": [
+    45.002995,
+    4.534344,
+    45.1483333,
+    5.055
+   ]
   },
   "reseau-urbain-arvi": {
    "network": "Réseau urbain ARVI",
@@ -14363,7 +15557,13 @@
    "stops": 172,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:46.681869+00:00",
-   "active_services_60d": 15
+   "active_services_60d": 15,
+   "bounds": [
+    46.005661,
+    6.503623,
+    46.089092,
+    6.691521
+   ]
   },
   "reseau-astuce-secteur-rouen": {
    "network": "Réseau Astuce (secteur Rouen)",
@@ -14387,7 +15587,13 @@
    "stops": 2747,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:49.732649+00:00",
-   "active_services_60d": 30
+   "active_services_60d": 30,
+   "bounds": [
+    49.328469,
+    0.780057,
+    49.53909,
+    1.259097
+   ]
   },
   "reseau-astuce-lignes-26-et-530": {
    "network": "Réseau Astuce (lignes 26 et 530)",
@@ -14411,7 +15617,13 @@
    "stops": 166,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:50.507708+00:00",
-   "active_services_60d": 14
+   "active_services_60d": 14,
+   "bounds": [
+    49.410130991557196,
+    0.728925776045827,
+    49.524719,
+    1.089813
+   ]
   },
   "reseau-urbain-axo": {
    "network": "Réseau urbain AXO",
@@ -14435,7 +15647,13 @@
    "stops": 268,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:50.704752+00:00",
-   "active_services_60d": 7
+   "active_services_60d": 7,
+   "bounds": [
+    49.1883139,
+    2.3707988,
+    49.2911381,
+    2.5046641
+   ]
   },
   "reseau-urbain-baia": {
    "network": "Réseau urbain Baïa",
@@ -14459,7 +15677,13 @@
    "stops": 655,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:50.994082+00:00",
-   "active_services_60d": 11
+   "active_services_60d": 11,
+   "bounds": [
+    44.533882,
+    -1.205387,
+    44.662716,
+    -0.988486
+   ]
   },
   "reseau-urbain-bastibus": {
    "network": "Réseau urbain Bastibus",
@@ -14483,7 +15707,13 @@
    "stops": 81,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:50.998149+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    44.333066,
+    1.9857466,
+    44.3844388888889,
+    2.04246555
+   ]
   },
   "reseau-urbain-buss": {
    "network": "Réseau urbain Buss",
@@ -14507,7 +15737,13 @@
    "stops": 554,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:51.284930+00:00",
-   "active_services_60d": 6
+   "active_services_60d": 6,
+   "bounds": [
+    45.643213,
+    -0.818986,
+    45.822612,
+    -0.375518
+   ]
   },
   "reseau-urbain-ca2bm": {
    "network": "Réseau urbain CA2BM",
@@ -14531,7 +15767,13 @@
    "stops": 398,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:51.339810+00:00",
-   "active_services_60d": 22
+   "active_services_60d": 22,
+   "bounds": [
+    1.59428,
+    1.56201,
+    50.52636,
+    50.48467
+   ]
   },
   "reseau-urbain-cabus": {
    "network": "Réseau urbain CABUS",
@@ -14555,7 +15797,13 @@
    "stops": 571,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:51.435632+00:00",
-   "active_services_60d": 34
+   "active_services_60d": 34,
+   "bounds": [
+    48.9530197,
+    6.8677,
+    49.1646382,
+    7.190332
+   ]
   },
   "reseau-urbain-capbus": {
    "network": "Réseau urbain Cap’Bus",
@@ -14579,7 +15827,13 @@
    "stops": 258,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:51.536754+00:00",
-   "active_services_60d": 8
+   "active_services_60d": 8,
+   "bounds": [
+    43.274083,
+    3.407112,
+    43.4628,
+    3.523256
+   ]
   },
   "reseau-urbain-cap-cotentin": {
    "network": "Réseau urbain Cap Cotentin",
@@ -14603,7 +15857,13 @@
    "stops": 620,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:52.628792+00:00",
-   "active_services_60d": 22
+   "active_services_60d": 22,
+   "bounds": [
+    48.104003,
+    -1.944424,
+    49.715702,
+    -1.259287
+   ]
   },
   "reseau-urbain-cara-bus": {
    "network": "Réseau urbain Cara'bus",
@@ -14627,7 +15887,13 @@
    "stops": 746,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:52.745875+00:00",
-   "active_services_60d": 9
+   "active_services_60d": 9,
+   "bounds": [
+    45.449706,
+    -1.176769,
+    45.846776,
+    -0.723135
+   ]
   },
   "reseau-urbain-chamonix": {
    "network": "Réseau urbain Chamonix",
@@ -14649,7 +15915,13 @@
    "stops": 514,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:53.109443+00:00",
-   "active_services_60d": 9
+   "active_services_60d": 9,
+   "bounds": [
+    45.886634,
+    6.75602,
+    46.049325,
+    6.946672
+   ]
   },
   "reseau-urbain-citalis": {
    "network": "Réseau urbain CITALIS",
@@ -14671,7 +15943,13 @@
    "stops": 1616,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:54.508368+00:00",
-   "active_services_60d": 14
+   "active_services_60d": 14,
+   "bounds": [
+    -20.97427249495247,
+    55.39138896620376,
+    -20.87469642034174,
+    55.64343710012366
+   ]
   },
   "reseau-urbain-cmonbus": {
    "network": "Réseau urbain Cmonbus",
@@ -14695,7 +15973,13 @@
    "stops": 190,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:54.553318+00:00",
-   "active_services_60d": 21
+   "active_services_60d": 21,
+   "bounds": [
+    43.816224,
+    5.006284,
+    43.882607,
+    5.105504
+   ]
   },
   "reseau-urbain-compagnie-d-autobus-de-monaco": {
    "network": "Réseau urbain Compagnie d'Autobus de Monaco",
@@ -14719,7 +16003,13 @@
    "stops": 93,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:54.789356+00:00",
-   "active_services_60d": 95
+   "active_services_60d": 95,
+   "bounds": [
+    43.726546,
+    7.410849,
+    43.75188,
+    7.438602
+   ]
   },
   "reseau-urbain-coqueligo": {
    "network": "Réseau urbain CoqueliGO",
@@ -14743,7 +16033,13 @@
    "stops": 224,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:54.845789+00:00",
-   "active_services_60d": 5
+   "active_services_60d": 5,
+   "bounds": [
+    45.227411,
+    4.639028,
+    45.271192,
+    4.706314
+   ]
   },
   "reseau-urbain-corolis": {
    "network": "Réseau urbain Corolis",
@@ -14767,7 +16063,13 @@
    "stops": 247,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:54.987254+00:00",
-   "active_services_60d": 5
+   "active_services_60d": 5,
+   "bounds": [
+    49.408366,
+    2.049785,
+    49.464347,
+    2.11782
+   ]
   },
   "reseau-urbain-cote-bus": {
    "network": "Réseau urbain Côte&Bus",
@@ -14791,7 +16093,13 @@
    "stops": 218,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:55.031459+00:00",
-   "active_services_60d": 6
+   "active_services_60d": 6,
+   "bounds": [
+    46.904602,
+    4.626571,
+    47.077312,
+    4.889997
+   ]
   },
   "reseau-urbain-couralin": {
    "network": "Réseau urbain Couralin",
@@ -14815,7 +16123,13 @@
    "stops": 434,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:55.209665+00:00",
-   "active_services_60d": 518
+   "active_services_60d": 518,
+   "bounds": [
+    43.666353,
+    -1.111668,
+    43.781846,
+    -0.98718469
+   ]
   },
   "reseau-urbain-cts": {
    "network": "Réseau urbain CTS",
@@ -14839,7 +16153,13 @@
    "stops": 1355,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:02.586220+00:00",
-   "active_services_60d": 131
+   "active_services_60d": 131,
+   "bounds": [
+    48.4656293195,
+    7.5864937946,
+    48.6851140577,
+    7.8312664479
+   ]
   },
   "reseau-urbain-cvl-mobilite": {
    "network": "Réseau urbain CVL Mobilité",
@@ -14863,7 +16183,13 @@
    "stops": 92,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:02.599712+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    47.163436,
+    0.156412,
+    47.28484,
+    0.291587
+   ]
   },
   "reseau-urbain-de-la-cc-jalle-eau-bourde": {
    "network": "Réseau urbain de la CC Jalle Eau Bourde",
@@ -14887,7 +16213,13 @@
    "stops": 159,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:02.616278+00:00",
-   "active_services_60d": 5
+   "active_services_60d": 5,
+   "bounds": [
+    44.732327,
+    -0.795082,
+    44.839966,
+    -0.64104
+   ]
   },
   "reseau-urbain-de-la-cc-montesquieu": {
    "network": "Réseau urbain de la CC Montesquieu",
@@ -14911,7 +16243,13 @@
    "stops": 58,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:02.621522+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    44.571152,
+    -0.599956,
+    44.753155,
+    -0.446196
+   ]
   },
   "reseau-urbain-de-la-zone-centre-cacem": {
    "network": "Réseau urbain de la zone Centre (CACEM)",
@@ -14935,7 +16273,13 @@
    "stops": 2245,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:04.218157+00:00",
-   "active_services_60d": 5
+   "active_services_60d": 5,
+   "bounds": [
+    14.5955,
+    -61.1179,
+    14.6906,
+    -60.9455
+   ]
   },
   "reseau-urbain-de-la-zone-nord-cap-nord": {
    "network": "Réseau urbain de la zone Nord (CAP NORD)",
@@ -14959,7 +16303,13 @@
    "stops": 3210,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:04.613276+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    14.602619,
+    -61.228775,
+    14.8771,
+    -60.896845
+   ]
   },
   "reseau-urbain-de-la-zone-sud-caesm": {
    "network": "Réseau urbain de la zone Sud (CAESM)",
@@ -14983,7 +16333,13 @@
    "stops": 851,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:04.827966+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    14.40277003,
+    -61.089023805,
+    14.65330188585593,
+    -60.831872782243
+   ]
   },
   "reseau-urbain-dinamo": {
    "network": "Réseau urbain Dinamo",
@@ -15007,7 +16363,13 @@
    "stops": 390,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:04.927806+00:00",
-   "active_services_60d": 15
+   "active_services_60d": 15,
+   "bounds": [
+    48.311242,
+    -2.291973,
+    48.637947,
+    -1.996778
+   ]
   },
   "reseau-urbain-distribus": {
    "network": "Réseau urbain Distribus",
@@ -15031,7 +16393,13 @@
    "stops": 155,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:04.965820+00:00",
-   "active_services_60d": 23
+   "active_services_60d": 23,
+   "bounds": [
+    48.453294,
+    -2.562996,
+    48.636547,
+    -2.436293
+   ]
   },
   "reseau-urbain-diviamobilites": {
    "network": "Réseau urbain DiviaMobilités",
@@ -15055,7 +16423,13 @@
    "stops": 1076,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:10.342003+00:00",
-   "active_services_60d": 42
+   "active_services_60d": 42,
+   "bounds": [
+    47.232635,
+    4.916306,
+    47.368587,
+    5.182949
+   ]
   },
   "reseau-urbain-du-grand-albigeois": {
    "network": "Réseau urbain du Grand Albigeois",
@@ -15079,7 +16453,13 @@
    "stops": 64,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:10.351947+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    43.922152,
+    2.131072,
+    43.938081,
+    2.153397
+   ]
   },
   "reseau-urbain-elios": {
    "network": "Réseau urbain Elios",
@@ -15103,7 +16483,13 @@
    "stops": 175,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:10.464267+00:00",
-   "active_services_60d": 4
+   "active_services_60d": 4,
+   "bounds": [
+    44.384154,
+    0.55616,
+    44.44297,
+    0.755789
+   ]
   },
   "reseau-urbain-elsa": {
    "network": "Réseau urbain ELSA",
@@ -15127,7 +16513,13 @@
    "stops": 183,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:10.570400+00:00",
-   "active_services_60d": 7
+   "active_services_60d": 7,
+   "bounds": [
+    48.2277097,
+    7.1805457,
+    48.3098856,
+    7.5400386
+   ]
   },
   "reseau-urbain-estival-biscabus": {
    "network": "Réseau urbain estival Biscabus",
@@ -15151,7 +16543,13 @@
    "stops": 60,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:10.594253+00:00",
-   "active_services_60d": 20
+   "active_services_60d": 20,
+   "bounds": [
+    44.383747,
+    -1.2511218,
+    44.456054,
+    -1.1477709
+   ]
   },
   "reseau-urbain-estival": {
    "network": "Réseau urbain Estival",
@@ -15175,7 +16573,13 @@
    "stops": 1869,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:10.728736+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    -21.220153,
+    55.450825,
+    -20.913762,
+    55.826856
+   ]
   },
   "reseau-urbain-et-interurbain-airemob": {
    "network": "Réseau urbain et interurbain Aire’MOB",
@@ -15199,7 +16603,13 @@
    "stops": 109,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:10.760576+00:00",
-   "active_services_60d": 17
+   "active_services_60d": 17,
+   "bounds": [
+    49.138939,
+    2.3751388,
+    49.2025123,
+    2.4901627
+   ]
   },
   "reseau-urbain-et-interurbain-trans-agglo": {
    "network": "Réseau urbain et interurbain Trans'Agglo",
@@ -15223,7 +16633,13 @@
    "stops": 249,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:10.842468+00:00",
-   "active_services_60d": 17
+   "active_services_60d": 17,
+   "bounds": [
+    43.699911,
+    5.694571,
+    43.972707,
+    6.128675
+   ]
   },
   "reseau-urbain-et-scolaire-lila-presqu-ile": {
    "network": "Réseau urbain et scolaire Lila Presqu'ile",
@@ -15247,7 +16663,13 @@
    "stops": 1877,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:10.972399+00:00",
-   "active_services_60d": 13
+   "active_services_60d": 13,
+   "bounds": [
+    47.238171,
+    -2.550118,
+    47.512206,
+    -2.1878
+   ]
   },
   "reseau-urbain-et-scolaire-sankeo": {
    "network": "Réseau urbain et scolaire Sankéo",
@@ -15271,7 +16693,13 @@
    "stops": 1044,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:12.801054+00:00",
-   "active_services_60d": 29
+   "active_services_60d": 29,
+   "bounds": [
+    42.616804817749134,
+    2.61143947,
+    42.869746992834976,
+    3.03958154
+   ]
   },
   "reseau-urbain-et-scolaire-sillages": {
    "network": "Réseau urbain et scolaire Sillages",
@@ -15295,7 +16723,13 @@
    "stops": 1201,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:19.937271+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    43.56928997,
+    6.641745,
+    43.8824131,
+    6.99847186
+   ]
   },
   "reseau-urbain-et-scolaire-t-cap": {
    "network": "Réseau urbain et scolaire T'CAP",
@@ -15319,7 +16753,13 @@
    "stops": 256,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:20.016332+00:00",
-   "active_services_60d": 9
+   "active_services_60d": 9,
+   "bounds": [
+    44.694342,
+    4.5391982,
+    44.8323,
+    4.80923
+   ]
   },
   "reseau-urbain-et-scolaire-tbm": {
    "network": "Réseau urbain et scolaire TBM",
@@ -15343,7 +16783,13 @@
    "stops": 6080,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:34.393357+00:00",
-   "active_services_60d": 298
+   "active_services_60d": 298,
+   "bounds": [
+    44.75085,
+    -0.79898,
+    45.025554,
+    -0.464777
+   ]
   },
   "reseau-urbain-et-scolaire-topaz": {
    "network": "Réseau urbain et scolaire - ToPAz",
@@ -15367,7 +16813,13 @@
    "stops": 164,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:34.423140+00:00",
-   "active_services_60d": 55
+   "active_services_60d": 55,
+   "bounds": [
+    43.7888623,
+    4.7422923,
+    43.9081409,
+    5.0327139
+   ]
   },
   "aleop-ter": {
    "network": "Aléop TER",
@@ -15391,7 +16843,13 @@
    "stops": 82,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:34.718873+00:00",
-   "active_services_60d": 39
+   "active_services_60d": 39,
+   "bounds": [
+    47.1972,
+    -2.50734,
+    47.99587456,
+    1.904242
+   ]
   },
   "reseau-urbain-et-tad-zonal-libellule": {
    "network": "Réseau urbain et TAD zonal Libellule",
@@ -15415,7 +16873,13 @@
    "stops": 25,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:34.724025+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    49.3187412,
+    2.4357018,
+    49.3545717,
+    2.4966276
+   ]
   },
   "reseau-urbain-evidence": {
    "network": "Réseau urbain Evidence",
@@ -15439,7 +16903,13 @@
    "stops": 179,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:34.819747+00:00",
-   "active_services_60d": 18
+   "active_services_60d": 18,
+   "bounds": [
+    44.41326,
+    1.3701011,
+    44.49733183,
+    1.516145
+   ]
   },
   "reseau-urbain-evolity": {
    "network": "Réseau urbain évolitY",
@@ -15463,7 +16933,13 @@
    "stops": 664,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:35.374368+00:00",
-   "active_services_60d": 36
+   "active_services_60d": 36,
+   "bounds": [
+    47.38347023991724,
+    6.707555309192643,
+    47.633481417480205,
+    6.9258928298950195
+   ]
   },
   "reseau-urbain-fablio": {
    "network": "Réseau urbain Fablio",
@@ -15487,7 +16963,13 @@
    "stops": 164,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:35.432259+00:00",
-   "active_services_60d": 17
+   "active_services_60d": 17,
+   "bounds": [
+    49.00593488,
+    3.34852192,
+    49.10809893,
+    3.45037376
+   ]
   },
   "reseau-urbain-figeac-le-bus": {
    "network": "Réseau urbain Figeac - Le Bus",
@@ -15511,7 +16993,13 @@
    "stops": 174,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:35.476962+00:00",
-   "active_services_60d": 4
+   "active_services_60d": 4,
+   "bounds": [
+    44.57117,
+    1.975267,
+    44.628341,
+    2.044955
+   ]
   },
   "reseau-urbain-ginko": {
    "network": "Réseau urbain Ginko",
@@ -15535,7 +17023,13 @@
    "stops": 2025,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:37.963180+00:00",
-   "active_services_60d": 67
+   "active_services_60d": 67,
+   "bounds": [
+    47.11553955078125,
+    5.790387,
+    47.37154,
+    6.201003
+   ]
   },
   "reseau-urbain-glazgo": {
    "network": "Réseau urbain Glazgo",
@@ -15559,7 +17053,13 @@
    "stops": 161,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:38.024151+00:00",
-   "active_services_60d": 12
+   "active_services_60d": 12,
+   "bounds": [
+    47.660061,
+    -3.02625,
+    47.689668,
+    -2.959164
+   ]
   },
   "reseau-urbain-grand-reims-mobilites": {
    "network": "Réseau urbain Grand Reims Mobilités",
@@ -15583,7 +17083,13 @@
    "stops": 1185,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:41.204590+00:00",
-   "active_services_60d": 25
+   "active_services_60d": 25,
+   "bounds": [
+    49.1652382,
+    3.6783871,
+    49.3862943,
+    4.3678021
+   ]
   },
   "reseau-urbain-grandole-mobilites": {
    "network": "Réseau urbain Grandole Mobilités",
@@ -15607,7 +17113,13 @@
    "stops": 371,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:41.313274+00:00",
-   "active_services_60d": 10
+   "active_services_60d": 10,
+   "bounds": [
+    46.9505,
+    5.3249,
+    47.285052,
+    5.6505
+   ]
   },
   "reseau-urbain-hilagobus-et-gillobus": {
    "network": "Réseau urbain Hilagobus et Gillobus",
@@ -15631,7 +17143,13 @@
    "stops": 84,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:41.322462+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    46.68261291,
+    -1.97824908,
+    46.77199,
+    -1.90953
+   ]
   },
   "reseau-urbain-hopla": {
    "network": "Réseau urbain Hoplà",
@@ -15655,7 +17173,13 @@
    "stops": 26,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:41.333263+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    49.3142497,
+    2.642068,
+    49.4378438,
+    2.7220666
+   ]
   },
   "reseau-urbain-idelis": {
    "network": "Réseau urbain Idelis",
@@ -15679,7 +17203,13 @@
    "stops": 822,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:42.339385+00:00",
-   "active_services_60d": 12
+   "active_services_60d": 12,
+   "bounds": [
+    43.217906,
+    -0.477045175888,
+    43.405834981242,
+    -0.240241203498354
+   ]
   },
   "reseau-urbain-ilevia": {
    "network": "Réseau urbain ilévia",
@@ -15703,7 +17233,13 @@
    "stops": 4925,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:53.337179+00:00",
-   "active_services_60d": 6528
+   "active_services_60d": 6528,
+   "bounds": [
+    50.510731,
+    2.800832,
+    50.788235,
+    3.273467
+   ]
   },
   "reseau-urbain-intercom": {
    "network": "Réseau urbain Intercom",
@@ -15727,7 +17263,13 @@
    "stops": 465,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:53.503242+00:00",
-   "active_services_60d": 20
+   "active_services_60d": 20,
+   "bounds": [
+    48.04493,
+    3.21086,
+    48.259124,
+    3.462651
+   ]
   },
   "jybus": {
    "network": "JYBUS",
@@ -15751,7 +17293,13 @@
    "stops": 187,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:53.591217+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "bounds": [
+    45.8356665,
+    5.928544,
+    45.9282794,
+    6.0954145
+   ]
   },
   "reseau-urbain-kar-ouest": {
    "network": "Réseau urbain Kar'Ouest",
@@ -15775,7 +17323,13 @@
    "stops": 2283,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:54.756543+00:00",
-   "active_services_60d": 11
+   "active_services_60d": 11,
+   "bounds": [
+    -21.250535,
+    55.218778,
+    -20.922835,
+    55.39446
+   ]
   },
   "reseau-urbain-karu-lis": {
    "network": "Réseau urbain KARU'LIS",
@@ -15799,7 +17353,13 @@
    "stops": 912,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:55.317018+00:00",
-   "active_services_60d": 4
+   "active_services_60d": 4,
+   "bounds": [
+    16.205391,
+    -61.651967,
+    16.342426,
+    -61.177185
+   ]
   },
   "reseau-urbain-l-agglo-en-bus": {
    "network": "Réseau urbain L'Agglo en Bus",
@@ -15823,7 +17383,13 @@
    "stops": 346,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:55.418925+00:00",
-   "active_services_60d": 472
+   "active_services_60d": 472,
+   "bounds": [
+    44.48420346,
+    6.031117,
+    44.58155,
+    6.121213
+   ]
   },
   "reseau-urbain-l-bus": {
    "network": "Réseau urbain l'Bus",
@@ -15847,7 +17413,13 @@
    "stops": 74,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:55.425045+00:00",
-   "active_services_60d": 1
+   "active_services_60d": 1,
+   "bounds": [
+    49.068666,
+    0.577306,
+    49.10759733,
+    0.61574936
+   ]
   },
   "reseau-urbain-l-va": {
    "network": "Réseau urbain L'va",
@@ -15871,7 +17443,13 @@
    "stops": 1037,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:56.802239+00:00",
-   "active_services_60d": 15
+   "active_services_60d": 15,
+   "bounds": [
+    45.406183,
+    4.600544,
+    45.671946,
+    5.478672
+   ]
   },
   "reseau-urbain-la-navette-gaillac": {
    "network": "Réseau urbain La Navette (Gaillac)",
@@ -15895,7 +17473,13 @@
    "stops": 129,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:56.844568+00:00",
-   "active_services_60d": 113
+   "active_services_60d": 113,
+   "bounds": [
+    43.882672,
+    1.8712592,
+    43.9198222,
+    1.9176292
+   ]
   },
   "reseau-urbain-la-navette-oloron-sainte-marie": {
    "network": "Réseau urbain La Navette Oloron Sainte-Marie",
@@ -15919,7 +17503,13 @@
    "stops": 79,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:56.862648+00:00",
-   "active_services_60d": 8
+   "active_services_60d": 8,
+   "bounds": [
+    43.15562,
+    -0.657445,
+    43.21725,
+    -0.58062
+   ]
   },
   "reseau-urbain-le-bus": {
    "network": "Réseau urbain Le Bus",
@@ -15943,7 +17533,13 @@
    "stops": 74,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:56.902639+00:00",
-   "active_services_60d": 10
+   "active_services_60d": 10,
+   "bounds": [
+    49.311383,
+    2.320981,
+    49.39839,
+    2.50993
+   ]
   },
   "reseau-urbain-le-fil": {
    "network": "Réseau urbain Le Fil",
@@ -15967,7 +17563,13 @@
    "stops": 349,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:56.950972+00:00",
-   "active_services_60d": 9
+   "active_services_60d": 9,
+   "bounds": [
+    49.1422872,
+    5.7779691,
+    49.3698793,
+    6.0433441
+   ]
   },
   "reseau-urbain-le-met": {
    "network": "Réseau urbain Le Met'",
@@ -15991,7 +17593,13 @@
    "stops": 1662,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:04.151962+00:00",
-   "active_services_60d": 16
+   "active_services_60d": 16,
+   "bounds": [
+    48.9757411,
+    6.0031229,
+    49.2036605,
+    6.3244844
+   ]
   },
   "reseau-urbain-le-sit": {
    "network": "Réseau urbain Le SIT",
@@ -16015,7 +17623,13 @@
    "stops": 322,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:04.201258+00:00",
-   "active_services_60d": 14
+   "active_services_60d": 14,
+   "bounds": [
+    48.721591270599994,
+    6.0429044,
+    48.8020309,
+    6.2340869
+   ]
   },
   "reseau-urbain-le-taco": {
    "network": "Réseau urbain Le TACO",
@@ -16039,7 +17653,13 @@
    "stops": 54,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:04.224977+00:00",
-   "active_services_60d": 9
+   "active_services_60d": 9,
+   "bounds": [
+    43.346696,
+    6.29548,
+    43.401677,
+    6.346957
+   ]
   },
   "reseau-urbain-leo": {
    "network": "Réseau urbain Léo",
@@ -16063,7 +17683,13 @@
    "stops": 626,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:04.531109+00:00",
-   "active_services_60d": 15
+   "active_services_60d": 15,
+   "bounds": [
+    47.697547,
+    3.41888516,
+    47.88059997,
+    3.69321651
+   ]
   },
   "reseau-urbain-lib-bus": {
    "network": "Réseau urbain Lib'Bus",
@@ -16087,7 +17713,13 @@
    "stops": 42,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:04.548765+00:00",
-   "active_services_60d": 8
+   "active_services_60d": 8,
+   "bounds": [
+    49.569731,
+    2.977404,
+    49.598962,
+    3.026391
+   ]
   },
   "reseau-urbain-libellus": {
    "network": "Réseau urbain Libellus",
@@ -16109,7 +17741,13 @@
    "stops": 428,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:04.736594+00:00",
-   "active_services_60d": 13
+   "active_services_60d": 13,
+   "bounds": [
+    43.483413,
+    2.185479,
+    43.63264,
+    2.4054
+   ]
   },
   "lignes-d-azur": {
    "network": "Lignes d'Azur",
@@ -16133,7 +17771,13 @@
    "stops": 4533,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:11.677214+00:00",
-   "active_services_60d": 492
+   "active_services_60d": 492,
+   "bounds": [
+    43.651165,
+    6.866431,
+    44.28372,
+    7.382698
+   ]
   },
   "reseau-urbain-linead": {
    "network": "Réseau urbain Linead",
@@ -16157,7 +17801,13 @@
    "stops": 1291,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:13.645114+00:00",
-   "active_services_60d": 12
+   "active_services_60d": 12,
+   "bounds": [
+    48.52581,
+    0.9005,
+    48.933815,
+    1.555579
+   ]
   },
   "reseau-urbain-linggo-en-ville": {
    "network": "Réseau urbain Linggo En Ville",
@@ -16181,7 +17831,13 @@
    "stops": 73,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:13.660075+00:00",
-   "active_services_60d": 5
+   "active_services_60d": 5,
+   "bounds": [
+    47.8313329,
+    5.3139001,
+    47.8775999,
+    5.3618501898
+   ]
   },
   "reseau-urbain-luneo": {
    "network": "Réseau urbain Lunéo",
@@ -16205,7 +17861,13 @@
    "stops": 97,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:13.677223+00:00",
-   "active_services_60d": 2
+   "active_services_60d": 2,
+   "bounds": [
+    48.571792,
+    6.476206,
+    48.605305,
+    6.534705
+   ]
   },
   "reseau-urbain-lyneo": {
    "network": "Réseau urbain Lyneo",
@@ -16229,7 +17891,13 @@
    "stops": 529,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:13.760844+00:00",
-   "active_services_60d": 14
+   "active_services_60d": 14,
+   "bounds": [
+    49.5690385,
+    3.117612626,
+    49.70362931,
+    3.493611136
+   ]
   },
   "reseau-urbain-maelis": {
    "network": "Réseau urbain Maelis",
@@ -16253,7 +17921,13 @@
    "stops": 730,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:13.942806+00:00",
-   "active_services_60d": 9
+   "active_services_60d": 9,
+   "bounds": [
+    46.16450016,
+    2.5068403,
+    46.404847,
+    2.72476253
+   ]
   },
   "reseau-urbain-marineo": {
    "network": "Réseau urbain Marinéo",
@@ -16277,7 +17951,13 @@
    "stops": 646,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:14.374361+00:00",
-   "active_services_60d": 103
+   "active_services_60d": 103,
+   "bounds": [
+    50.58513,
+    1.57011,
+    50.784473,
+    1.737789
+   ]
   },
   "reseau-urbain-mat": {
    "network": "Réseau urbain MAT",
@@ -16301,7 +17981,13 @@
    "stops": 1131,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:15.615154+00:00",
-   "active_services_60d": 14
+   "active_services_60d": 14,
+   "bounds": [
+    48.486236,
+    -2.02638,
+    48.705359,
+    -1.795744
+   ]
   }
  },
  "errors": {
