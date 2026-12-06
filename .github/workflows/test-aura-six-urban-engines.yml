@@ -2,9 +2,9 @@ name: Validate six additional AURA urban and mountain GTFS engines
 on:
   pull_request:
     paths:
-      - 'transport-mission-hub.js'
       - 'scripts/moteurs_regionaux_paires.py'
-      - '.github/workflows/test-aura-six-urban-engines.yml'
+      - 'scripts/verifier-moteurs-regionaux.cjs'
+      - 'tests/force-full-regional-regression.trigger'
   workflow_dispatch:
 permissions:
   contents: read
