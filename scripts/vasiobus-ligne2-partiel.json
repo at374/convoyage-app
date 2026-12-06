@@ -1,0 +1,98 @@
+{
+  "status": "preparatory_not_routable",
+  "source": "https://www.vaison-la-romaine.com/wp-content/uploads/PDF/cartes-vasiobus.pdf",
+  "line": 2,
+  "fareEUR": 0,
+  "weekdays": [
+    1,
+    3,
+    4,
+    5
+  ],
+  "stops": [
+    "De Gaulle",
+    "Burrus",
+    "François Cevert",
+    "Les Arvernes",
+    "Saumelongue",
+    "Baye-Poupéras",
+    "Jean Giono",
+    "L’Ioou",
+    "Pagnol",
+    "Ayguette",
+    "Gare routière"
+  ],
+  "trips": [
+    {
+      "direction": "aller",
+      "times": [
+        "08:34",
+        "08:35",
+        "08:36",
+        "08:37",
+        "08:38",
+        "08:40",
+        "08:42",
+        "08:46",
+        "08:51",
+        "08:57",
+        "08:59"
+      ]
+    },
+    {
+      "direction": "aller",
+      "times": [
+        "13:49",
+        "13:50",
+        "13:51",
+        "13:52",
+        "13:53",
+        "13:55",
+        "13:57",
+        "14:01",
+        "14:06",
+        "14:12",
+        "14:14"
+      ]
+    },
+    {
+      "direction": "retour",
+      "reverseStops": true,
+      "times": [
+        "10:30",
+        "10:32",
+        "10:38",
+        "10:43",
+        "10:47",
+        "10:49",
+        "10:51",
+        "10:52",
+        "10:53",
+        "10:54",
+        "10:55"
+      ]
+    },
+    {
+      "direction": "retour",
+      "reverseStops": true,
+      "times": [
+        "15:43",
+        "15:45",
+        "15:51",
+        "15:56",
+        "16:00",
+        "16:02",
+        "16:04",
+        "16:05",
+        "16:06",
+        "16:07",
+        "16:08"
+      ]
+    }
+  ],
+  "notes": [
+    "Page 1 vérifiée visuellement. Mardi à traiter séparément.",
+    "Ligne 1 aller 13:43 puis 13:42 ; ligne 4 retour 16:49 puis 16:46 : isoler les courses concernées.",
+    "GPS, jours fériés, date de validité et doublons à vérifier."
+  ]
+}
