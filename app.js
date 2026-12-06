@@ -3063,7 +3063,10 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       if(next&&deliveryDate&&next.pickup_start){
         const missed=document.createElement('button');
         missed.type='button';missed.className='second';
-        missed.textContent='Train raté · chercher le suivant';
+        // 06/12/2026 (Laurent : « mettre l'icône transport raté chercher le suivant au lieu de train raté »)
+        // ce bouton s'applique à tout moyen de transport manqué (bus, car, correspondance…), pas seulement
+        // un train : libellé généralisé pour ne plus présumer qu'il s'agit toujours d'un train.
+        missed.textContent='Transport raté · chercher le suivant';
         missed.onclick=async()=>{
           if(!navigator.geolocation){toast('Position GPS inaccessible.');return;}
           if(missed.disabled)return;

@@ -880,7 +880,8 @@ test('les budgets locaux GTFS tiennent compte du poids de chaque archive',()=>{
  const feedSizes=new Map([['mreso-gresivaudan.zip',239*1024],['mreso-grenoble.zip',6*1024*1024]]);
  const providers=H.makeProviders({CPGTFSLoader:{loadResource(){}},CPGTFSIndex:{nearbyDirectTrips(){}}},{feedSizes});
  assert.equal(providers.local_mreso_gresivaudan.timeoutMs,25000);
- assert.equal(providers.local_mreso_grenoble.timeoutMs,65000);
+ // 06/12/2026 : palier 2-8 Mo porté de 65000 à 90000 (décodage CPU, cf. transport-mission-hub.js).
+ assert.equal(providers.local_mreso_grenoble.timeoutMs,90000);
  assert.equal(providers.local_mreso_voironnais.timeoutMs,undefined);
 });
 

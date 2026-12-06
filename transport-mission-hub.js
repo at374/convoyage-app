@@ -2167,13 +2167,23 @@ function makeProviders(r,opts={}){
   // Web Worker unique (réutilisé) : lecture et recherche des réseaux locaux hors du fil de l'écran.
   for(const [id,name,file,bounds] of localNetworks){
    P['local_'+id]={name:name+' GTFS',
+    // 06/12/2026 (Laurent : « TPG Genève + Alpbus Fournier (272) GTFS : délai fournisseur dépassé (65 s) »,
+    // en wifi rapide — le réseau n'est donc pas en cause) : à ce palier de taille (2-8 Mo, ce flux pèse
+    // ~5 Mo), le temps qui compte n'est pas le téléchargement (quasi instantané vérifié) mais le DÉCODAGE
+    // (dézippage + lecture CSV de dizaines de milliers de lignes), qui est du calcul CPU sur le téléphone,
+    // indépendant de la vitesse réseau. Le correctif du jour (recherche « avant l'ouverture » désormais
+    // systématique, au lieu de réservée aux fenêtres de plus de 3h) sollicite en outre chaque moteur jusqu'à
+    // deux fois par recherche au lieu d'une, ce qui augmente la charge du fil de calcul (Worker) partagé
+    // entre tous les moteurs et rend ce palier plus susceptible d'être dépassé. On porte ce palier de 65 s
+    // à 90 s pour laisser une marge réaliste au décodage, sans toucher aux autres paliers (plus petits
+    // fichiers, déjà confortables ; plus gros fichiers, déjà à 85 s — portés eux aussi à 100 s par cohérence).
     get timeoutMs(){
      const bytes=opts.feedSizes?.get(file);
      if(!Number.isFinite(bytes)||bytes<=0)return undefined;
      if(bytes<=512*1024)return 25000;
      if(bytes<=2*1024*1024)return 35000;
-     if(bytes<=8*1024*1024)return 65000;
-     return 85000;
+     if(bytes<=8*1024*1024)return 90000;
+     return 100000;
     },
     enabled:task=>!!queryWindow(task)&&inBounds(pt(task.from),bounds)&&inBounds(pt(task.to),bounds),
     disabledReason:'trajet hors zone du réseau local ou horaires manquants',
@@ -3310,6 +3320,26 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   toWalk.sort((a,b)=>coachPriority(a)-coachPriority(b)||
    (isReturn?ms(a.quick.departure)-ms(b.quick.departure):Math.abs((a.quick.slackMinutes??0)-(a.quick.marginMinutes||0))-Math.abs((b.quick.slackMinutes??0)-(b.quick.marginMinutes||0)))||
    (pk(a.quick)===pk(b.quick)?0:pk(a.quick)-pk(b.quick))||a.quick.durationMinutes-b.quick.durationMinutes);
+  // 06/12/2026 (Laurent : « le TER qui arrive à 08h10 à Annemasse disparaît au rafraîchissement, enlever des
+  // filtres pour que tous les trajets s'affichent ») : un seul appel « Correspondances entre réseaux (GTFS) »
+  // peut renvoyer des dizaines de variantes quasi identiques d'une MÊME combinaison de réseaux (ex. Sibra Annecy
+  // → SNCF, un départ toutes les 5-10 min toute la matinée), qui arrivent près de l'heure limite et sont donc
+  // classées en tête par la priorité « avance la plus juste » ci-dessus. À elles seules, avant tri par
+  // correspondance, elles épuisaient tout le budget de marches (8 à 24 couples) AVANT que les combinaisons plus
+  // rares mais tout aussi valables (ex. … → TAC Annemasse, qui arrivent bien plus tôt donc classées après) n'en
+  // reçoivent la moindre — d'où leur disparition, non déterministe selon l'ordre d'arrivée des réponses réseau.
+  // On intercale maintenant les candidats par combinaison distincte (round-robin sur `source`, qui identifie la
+  // chaîne de réseaux empruntée) avant d'appliquer le budget : l'ordre de priorité déjà calculé reste respecté
+  // À L'INTÉRIEUR de chaque combinaison, mais aucune combinaison surreprésentée ne peut plus, à elle seule,
+  // priver toutes les autres de leurs marches.
+  {
+   const bySource=new Map();
+   for(const t of toWalk){const k=t.j.source||'';if(!bySource.has(k))bySource.set(k,[]);bySource.get(k).push(t);}
+   const groups=[...bySource.values()];
+   const interleaved=[];
+   for(let i=0;groups.some(g=>i<g.length);i++)for(const g of groups)if(i<g.length)interleaved.push(g[i]);
+   toWalk.length=0;toWalk.push(...interleaved);
+  }
   // Affichage immédiat : chaque trajet apparaît tout de suite, « marches en cours de calcul », puis est remplacé.
   const pendingCard=new Map();
   for(const t of toWalk){
@@ -6099,8 +6129,20 @@ function render(host,v,walkMaxKm){
  const diagnosticStart=host.childNodes.length;
  // Ne montrer que les moteurs effectivement interrogés sur la direction choisie.
  // Les réseaux hors zone restent dans le diagnostic interne, pas dans la fiche mission.
- const errs=Object.entries(v.errors||{});
- const consulted=Object.entries(v.received||{}).filter(([n])=>!errs.some(([e])=>e===n));
+ // 06/12/2026 (Laurent, à propos de l'anomalie « TPG Genève + Alpbus Fournier (272) GTFS : délai
+ // fournisseur dépassé » : « s'il ne sert à rien pour ce trajet, ne pas le montrer ») : un moteur en
+ // échec n'est un problème QUE s'il a pu priver la mission d'un trajet qu'elle n'aurait pas eu autrement.
+ // Si la recherche a par ailleurs trouvé au moins un trajet exploitable (picks/others non vides), l'échec
+ // d'un moteur local secondaire (zone en partie hors sujet, réseau redondant avec un autre déjà consulté
+ // avec succès sur la même zone) n'a concrètement servi à rien pour ce trajet précis : on ne l'affiche
+ // plus comme anomalie dans ce cas, pour ne garder le panneau « ⚠ Diagnostic et anomalies » que pour les
+ // échecs qui ont réellement pu manquer un trajet (recherche sans aucun résultat, ou moteur non local —
+ // SNCF/national/correspondances —, dont l'absence est structurellement plus susceptible de priver la
+ // mission d'une solution).
+ const foundSomething=!!(coreTimeline.length||timeline.length||(v.total||0)>0);
+ const errsAll=Object.entries(v.errors||{});
+ const errs=errsAll.filter(([n])=>!(foundSomething&&/^local_/.test(n)));
+ const consulted=Object.entries(v.received||{}).filter(([n])=>!errsAll.some(([e])=>e===n));
  if(v.done&&(errs.length||consulted.length)){
   const d=el(doc,'details','cp-hub-diag');d.appendChild(el(doc,'summary',null,'Moteurs consultés ('+(errs.length+consulted.length)+')'));
   // 23/11/2026 (Laurent : « cherche encore, optimise ») : durée réelle de chaque moteur (succès ou échec), pour
