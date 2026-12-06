@@ -2,7 +2,7 @@
 
 Généré le 2026-12-06 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1490 / 1501 contrôles réussis ; 5 calendriers expirés ; 6 échecs.**
+**1535 / 1546 contrôles réussis ; 5 calendriers expirés ; 6 échecs.**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -113,6 +113,51 @@ Généré le 2026-12-06 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | aura-montenbus (dimanche) | reseau-urbain-mont-en-bus.zip | 83 | OK | 2026-12-13 07:45:00 retrouvée (8 départs proposés) |
 | aura-pays-ecrins (semaine) | reseau-urbain-pays-des-ecrins.zip | 33 | OK | 2026-12-07 07:41:00 retrouvée (24 départs proposés) |
 | aura-pays-ecrins (samedi) | reseau-urbain-pays-des-ecrins.zip | 33 | OK | 2026-12-12 07:41:00 retrouvée (24 départs proposés) |
+| paca-lignes-azur (semaine) | lignes-d-azur.zip | 33885 | OK | 2026-12-07 07:00:00 retrouvée (1320 départs proposés) |
+| paca-lignes-azur (samedi) | lignes-d-azur.zip | 33885 | OK | 2026-12-12 08:30:00 retrouvée (1110 départs proposés) |
+| paca-lignes-azur (dimanche) | lignes-d-azur.zip | 33885 | OK | 2026-12-13 12:15:00 retrouvée (513 départs proposés) |
+| paca-monaco-bus (semaine) | reseau-urbain-compagnie-d-autobus-de-monaco.zip | 2457 | OK | 2026-12-07 06:36:00 retrouvée (1244 départs proposés) |
+| paca-monaco-bus (samedi) | reseau-urbain-compagnie-d-autobus-de-monaco.zip | 2457 | OK | 2026-12-12 06:43:00 retrouvée (799 départs proposés) |
+| paca-monaco-bus (dimanche) | reseau-urbain-compagnie-d-autobus-de-monaco.zip | 2457 | OK | 2026-12-13 07:00:00 retrouvée (616 départs proposés) |
+| aura-chamonix (semaine) | reseau-urbain-chamonix.zip | 1492 | OK | 2026-12-07 07:19:00 retrouvée (24 départs proposés) |
+| aura-chamonix (samedi) | reseau-urbain-chamonix.zip | 1492 | OK | 2026-12-12 06:42:00 retrouvée (56 départs proposés) |
+| aura-chamonix (dimanche) | reseau-urbain-chamonix.zip | 1492 | OK | 2026-12-13 07:24:00 retrouvée (38 départs proposés) |
+| paca-sud-sainte-baume (semaine) | reseau-urbain-sud-sainte-baume.zip | 60 | OK | 2026-12-07 08:20:00 retrouvée (3 départs proposés) |
+| paca-sud-sainte-baume (samedi) | reseau-urbain-sud-sainte-baume.zip | 60 | OK | 2026-12-12 08:30:00 retrouvée (64 départs proposés) |
+| paca-sud-sainte-baume (dimanche) | reseau-urbain-sud-sainte-baume.zip | 60 | OK | 2026-12-13 09:50:00 retrouvée (14 départs proposés) |
+| paca-ozcar (semaine) | reseau-urbain-oz-car.zip | 16 | OK | 2026-12-07 06:35:00 retrouvée (4 départs proposés) |
+| paca-mouvenbus (semaine) | reseau-urbain-mouv-enbus.zip | 483 | OK | 2026-12-07 15:40:00 retrouvée (2 départs proposés) |
+| paca-mouvenbus (samedi) | reseau-urbain-mouv-enbus.zip | 483 | OK | 2026-12-12 17:15:00 retrouvée (114 départs proposés) |
+| aura-tcap (semaine) | reseau-urbain-et-scolaire-t-cap.zip | 262 | OK | 2026-12-07 14:10:00 retrouvée (4 départs proposés) |
+| aura-tcap (samedi) | reseau-urbain-et-scolaire-t-cap.zip | 262 | OK | 2026-12-12 10:10:00 retrouvée (2 départs proposés) |
+| paca-topaz (semaine) | reseau-urbain-et-scolaire-topaz.zip | 164 | OK | 2026-12-07 07:35:00 retrouvée (1 départs proposés) |
+| paca-topaz (samedi) | reseau-urbain-et-scolaire-topaz.zip | 164 | OK | 2026-12-12 15:15:00 retrouvée (12 départs proposés) |
+| paca-topaz (dimanche) | reseau-urbain-et-scolaire-topaz.zip | 164 | OK | 2026-12-13 11:00:00 retrouvée (6 départs proposés) |
+| paca-taco (semaine) | reseau-urbain-le-taco.zip | 41 | OK | 2026-12-07 07:30:00 retrouvée (18 départs proposés) |
+| paca-taco (samedi) | reseau-urbain-le-taco.zip | 41 | OK | 2026-12-12 07:35:00 retrouvée (85 départs proposés) |
+| rail-trenitalia-france (semaine) | reseau-national-trenitalia-france.zip | 1160 | OK | 2026-12-07 18:38:00 retrouvée (11 départs proposés) |
+| rail-trenitalia-france (samedi) | reseau-national-trenitalia-france.zip | 1160 | OK | 2026-12-12 17:12:00 retrouvée (2 départs proposés) |
+| rail-trenitalia-france (dimanche) | reseau-national-trenitalia-france.zip | 1160 | OK | 2026-12-13 07:50:00 retrouvée (2 départs proposés) |
+| zou-intermetropole (semaine) | zou-intermetropole.zip | 1665 | OK | 2026-12-07 12:57:00 retrouvée (15 départs proposés) |
+| zou-intermetropole (samedi) | zou-intermetropole.zip | 1665 | OK | 2026-12-12 18:57:00 retrouvée (17 départs proposés) |
+| zou-intermetropole (dimanche) | zou-intermetropole.zip | 1665 | OK | 2026-12-13 10:57:00 retrouvée (15 départs proposés) |
+| rail-cff (dimanche) | cff.zip | 62 | OK | 2026-12-13 06:01:00 retrouvée (14 départs proposés) |
+| rail-cff (semaine) | cff.zip | 62 | OK | 2026-12-14 06:01:00 retrouvée (28 départs proposés) |
+| rail-cff (samedi) | cff.zip | 62 | OK | 2026-12-19 06:01:00 retrouvée (15 départs proposés) |
+| rail-tmr (semaine) | tmr-sa.zip | 50 | OK | 2026-12-07 06:56:00 retrouvée (14 départs proposés) |
+| rail-tmr (samedi) | tmr-sa.zip | 50 | OK | 2026-12-12 06:56:00 retrouvée (14 départs proposés) |
+| rail-tmr (dimanche) | tmr-sa.zip | 50 | OK | 2026-12-13 06:56:00 retrouvée (11 départs proposés) |
+| paca-palm-tad (semaine) | palm-a-la-demande.zip | 678 | OK | 2026-12-07 06:20:00 retrouvée (12 départs proposés) |
+| paca-palm-tad (samedi) | palm-a-la-demande.zip | 678 | OK | 2026-12-12 06:20:00 retrouvée (12 départs proposés) |
+| national-ilevia-lille (semaine) | reseau-urbain-ilevia.zip | 38034 | OK | 2026-12-07 18:49:00 retrouvée (12 départs proposés) |
+| national-ilevia-lille (samedi) | reseau-urbain-ilevia.zip | 38034 | OK | 2026-12-12 17:20:00 retrouvée (14 départs proposés) |
+| national-ilevia-lille (dimanche) | reseau-urbain-ilevia.zip | 38034 | OK | 2026-12-13 09:55:00 retrouvée (39 départs proposés) |
+| aura-cars-puy-de-dome (semaine) | reseau-interurbain-puy-de-dome-63.zip | 2046 | OK | 2026-12-07 07:15:00 retrouvée (12 départs proposés) |
+| aura-cars-puy-de-dome (samedi) | reseau-interurbain-puy-de-dome-63.zip | 2046 | OK | 2026-12-12 07:15:00 retrouvée (9 départs proposés) |
+| aura-cars-puy-de-dome (dimanche) | reseau-interurbain-puy-de-dome-63.zip | 2046 | OK | 2026-12-13 07:45:00 retrouvée (4 départs proposés) |
+| grand-est-fluo-moselle (semaine) | reseau-interurbain-fluo-grand-est-moselle-57.zip | 2725 | OK | 2026-12-07 18:25:00 retrouvée (13 départs proposés) |
+| grand-est-fluo-moselle (samedi) | reseau-interurbain-fluo-grand-est-moselle-57.zip | 2725 | OK | 2026-12-12 18:25:00 retrouvée (8 départs proposés) |
+| grand-est-fluo-moselle (dimanche) | reseau-interurbain-fluo-grand-est-moselle-57.zip | 2725 | OK | 2026-12-13 19:24:00 retrouvée (1 départs proposés) |
 | u-vagabondu | u-vagabondu.zip |  | ÉCHEC | fichier absent |
 | a-citadina (semaine) | a-citadina.zip | 72 | OK | 2026-12-07 08:00:00 retrouvée (576 départs proposés) |
 | a-citadina (samedi) | a-citadina.zip | 72 | OK | 2026-12-12 08:00:00 retrouvée (576 départs proposés) |
