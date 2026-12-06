@@ -474,6 +474,9 @@ FILTERED_MIRROR = [
 MIRROR = [
     {'id': 'zou-transdev-rail', 'network': 'ZOU ! Transdev Rail Sud Intermétropole',
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/764d6d5b-d04e-4aa7-94b7-f8b2274d2964', 'bounds': [43.08,5.35,43.76,7.31]},
+    # Flux urbain officiel Sillages (PAN 79822), distinct du GTFS scolaire du même jeu.
+    {'id': 'sillages-grasse-urbain', 'network': 'Sillages Grasse — réseau urbain (15 lignes)',
+     'url': 'https://transport.data.gouv.fr/resources/79822/download', 'bounds': [43.53, 6.70, 43.80, 6.98]},
     {'id': 'eau-dolle-express', 'network': "Eau d’Olle Express Allemond – Oz", 'dataset': 'telecabine-eau-dolle-express-allemond-oz',
      'url': 'https://static.data.gouv.fr/resources/telecabine-eau-dolle-express-allemond-oz/20261118-085259/gtfs-telecabine-eau-dolle-express-hiver-2026-avril-2027-b.zip', 'bounds': [45.10,5.99,45.17,6.11]},
     {'id': 'grenoble-bastille', 'network': 'Téléphérique de la Bastille Grenoble', 'dataset': 'horaires-theoriques-du-telepherique-de-la-bastille',
@@ -706,9 +709,6 @@ MIRROR = [
     {'id': 'kiceo-vannes', 'network': 'KICEO (Vannes)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/565533c0-64ae-44d6-9dfa-169be5b805c6', 'bounds': [47.49, -2.95, 47.83, -2.53]},
     {'id': 'axeo-saint-brieuc', 'network': "Axéo (Baie d'Armor, Saint-Brieuc)", 'url': 'https://www.data.gouv.fr/api/1/datasets/r/9bccfc79-5d35-4fc3-8296-526b791fc950', 'bounds': [48.31, -3.04, 48.67, -2.63]},
     {'id': 'lia-le-havre', 'network': 'LiA (Le Havre Seine Métropole)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/2178bfa8-9fe0-4633-8223-8c151728ef28', 'bounds': [49.35, 0.0, 49.7, 0.5]},
-    # Flux urbain officiel Sillages (PAN 79822), distinct du GTFS scolaire du même jeu.
-    {'id': 'sillages-grasse-urbain', 'network': 'Sillages Grasse — réseau urbain (15 lignes)',
-     'url': 'https://transport.data.gouv.fr/resources/79822/download', 'bounds': [43.53, 6.70, 43.80, 6.98]},
 
 ]
 REQUIRED = ['agency.txt', 'stops.txt', 'routes.txt', 'trips.txt', 'stop_times.txt']
