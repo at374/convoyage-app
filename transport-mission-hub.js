@@ -2226,7 +2226,11 @@ function makeProviders(r,opts={}){
  // bibliothèques GTFS locales ne sont pas chargées : aucun comportement existant ne change.
  let localNetworks=[],base='',deployedBase=null;
  if(r.CPGTFSLoader?.loadResource&&r.CPGTFSIndex?.nearbyDirectTrips){
-  localNetworks=LOCAL_GTFS_NETWORKS;
+  // Ignore malformed feed registry rows instead of aborting every local provider during initialization.
+  localNetworks=Array.isArray(LOCAL_GTFS_NETWORKS)?LOCAL_GTFS_NETWORKS.filter(row=>
+   Array.isArray(row)&&row.length===4&&typeof row[0]==='string'&&typeof row[1]==='string'&&
+   typeof row[2]==='string'&&Array.isArray(row[3])&&row[3].length===4&&row[3].every(Number.isFinite)
+  ):[];
   // Main is the canonical feed publication branch; the feature branch is a legacy fallback.
   // Prefer published main feeds on both Web and Android, including prefetch and OTP enrichment.
   base='https://raw.githubusercontent.com/at374/convoyage-app/feature/transports-aura-suisse/data/gtfs/';
