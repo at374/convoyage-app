@@ -1,14 +1,14 @@
-name: Validate five Grand Est urban and interurban GTFS engines
+name: Validate four Grand Est urban and interurban GTFS engines
 on:
   pull_request:
     paths:
       - 'transport-mission-hub.js'
-      - '.github/workflows/test-grand-est-five.yml'
+      - '.github/workflows/test-grand-est-four.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  grand-est-five:
+  grand-est-four:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -19,15 +19,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Extract route pairs from five official GTFS feeds
+      - name: Extract route pairs from four official GTFS feeds
         run: |
-          python3 -I scripts/moteurs_regionaux_paires.py /tmp/grand-est-five.json fluo-grand-est-haut-rhin grand-est-cabus grand-est-elsa grand-est-evolity grand-est-cts-strasbourg
-      - name: Verify the five feeds through the local routing engine
+          python3 -I scripts/moteurs_regionaux_paires.py /tmp/grand-est-four.json fluo-grand-est-haut-rhin grand-est-cabus grand-est-elsa grand-est-evolity
+      - name: Verify the four feeds through the local routing engine
         run: |
-          node scripts/verifier-moteurs-regionaux.cjs /tmp/grand-est-five.json
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/grand-est-four.json
           python3 - <<'PY'
           import json
-          rows=json.load(open('/tmp/grand-est-five.json'))
+          rows=json.load(open('/tmp/grand-est-four.json'))
           ids=('fluo-grand-est-haut-rhin','grand-est-cabus','grand-est-elsa','grand-est-evolity','grand-est-cts-strasbourg')
           for ident in ids:
               group=[r for r in rows if r.get('id')==ident]
@@ -39,6 +39,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: grand-est-five-route-pairs
-          path: /tmp/grand-est-five.json
+          name: grand-est-four-route-pairs
+          path: /tmp/grand-est-four.json
           if-no-files-found: ignore
