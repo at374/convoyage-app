@@ -1328,6 +1328,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['paca-lignes-azur','Lignes d’Azur','lignes-d-azur.zip',[43.651165,6.866431,44.28372,7.382698]],
  ['paca-monaco-bus','Compagnie des Autobus de Monaco','reseau-urbain-compagnie-d-autobus-de-monaco.zip',[43.726546,7.410849,43.75188,7.438602]],
  ['aura-chamonix','Chamonix Mobilité','reseau-urbain-chamonix.zip',[45.886634,6.75602,46.049325,6.946672]],
+ ['reseaux-urbains-star-t',"STAR'T — Thonon Agglomération",'reseaux-urbains-star-t.zip',[46.1832664,6.2427479,46.3992705,6.5795008]],
  ['paca-sud-sainte-baume','Sud Sainte Baume','reseau-urbain-sud-sainte-baume.zip',[43.11629443571,5.68404,43.298198,5.88377]],
  ['paca-ozcar','OZ’CAR','reseau-urbain-oz-car.zip',[43.297674,6.18154,43.450946,6.342521]],
  ['paca-mouvenbus','Mouv’enbus','reseau-urbain-mouv-enbus.zip',[43.280934,5.71157,43.526704,6.243108]],
