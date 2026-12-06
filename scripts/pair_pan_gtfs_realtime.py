@@ -17,6 +17,34 @@ spec=importlib.util.spec_from_file_location('gtfsrt_verifier',VERIFY)
 verifier=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(verifier)
 
+# Explicit PAN dataset ID aliases for static feeds whose manifest origin URL differs
+# from the canonical PAN resource URL. Aléop is split into departmental GTFS archives;
+# the strict verifier below still has to find matching trip/stop/time events in each ZIP.
+PAN_DATASET_NETWORK_ALIASES = {
+    '685d9000ec5a7481ab634360': ('naolib-nantes',),
+    '632b2c56696ec36c7f4811c8': (
+        'pdl-aleop-sarthe',
+        'pdl-aleop-vendee',
+        'pdl-aleop-ler',
+        'pdl-aleop-mayenne',
+        'pdl-aleop-loire-atlantique',
+        'pdl-aleop-maine-et-loire',
+    ),
+}
+
+
+def add_dataset_aliases(static_by_dataset, manifest):
+    """Add only explicitly cross-referenced PAN datasets to manifest GTFS archives."""
+    for dataset_id, network_ids in PAN_DATASET_NETWORK_ALIASES.items():
+        bucket = static_by_dataset.setdefault(str(dataset_id), [])
+        for network_id in network_ids:
+            entry = manifest.get(network_id)
+            if not isinstance(entry, dict) or not entry.get('file'):
+                continue
+            if not any(existing_id == network_id for existing_id, _ in bucket):
+                bucket.append((network_id, entry))
+
+
 def main():
     pan=json.loads(STATIC.read_text(encoding='utf-8'))['resources']
     realtime=json.loads(REALTIME.read_text(encoding='utf-8'))['resources']
@@ -36,6 +64,7 @@ def main():
         imported=entries_by_origin.get(url,[])
         if imported:
             static_by_dataset.setdefault(str(dataset_id),[]).extend(imported)
+    add_dataset_aliases(static_by_dataset, manifest)
     realtime_by_url={str(r.get('url') or '').rstrip('/'):r for r in realtime if r.get('url')}
     results=[]
     now=time.time()
