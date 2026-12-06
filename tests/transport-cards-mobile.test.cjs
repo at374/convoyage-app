@@ -406,3 +406,13 @@ test('des cartes restaurées peuvent lancer Avant et Après sans recharger la li
  assert.match(app,/extraRetained:items/);
  assert.match(app,/saveTransportViews\(transportAccountKey,transportMissionKey,entry\)/);
  });
+
+test('un car commun ne masque pas les trois correspondances TAC distinctes',()=>{
+ const H=require('../transport-mission-hub.js');
+ const time=h=>'2026-12-09T'+h+':00+01:00';
+ const coach={kind:'transit',mode:'Bus',provider:'LEX',line:'LEX',departure:time('07:10'),arrival:time('08:10'),to:'Annemasse Gare',gtfsRaw:{tripId:'coach',networkId:'LEX'}};
+ const make=(line,id,dep,arr,to)=>({legs:[coach,{kind:'transit',mode:'Bus',provider:'TAC',line,departure:time(dep),arrival:time(arr),to,gtfsRaw:{tripId:id,networkId:'TAC'}}]});
+ const journeys=[make('T2','t2a','08:24','08:31','Résistance'),make('5','5a','08:25','08:33','Les Nants'),make('T2','t2b','08:36','08:43','Résistance')];
+ assert.equal(new Set(journeys.map(H.boardingKey)).size,3);
+ assert.equal(H.boardingKey(journeys[0]),H.boardingKey(JSON.parse(JSON.stringify(journeys[0]))));
+});
