@@ -3337,7 +3337,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // 1) Doublon d'un trajet déjà traité (autre moteur) : on ajoute la source, sans recalculer les marches.
   // 2) Trajet déjà hors délai sur ses seuls horaires : affiché « non confirmé » sans dépenser de marche.
   // 3) Les autres (8 au plus, les plus utiles d'abord) reçoivent leurs marches et s'affichent dès qu'ils sont prêts.
-  const toWalk=[],queuedBySignature=new Map();
+  const toWalk=[],queuedBySignature=new Map(),queuedByTimeKey=new Map();
   const immediateRejection=s.task.afterMissedTransport?/départ avant|horaires incohérents|annulée/:
    /arrivée après|marge insuffisante|départ avant|horaires incohérents|annulée/;
   for(const j of clean){
@@ -3346,12 +3346,35 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
     mergeRideDetails(known,j);
     if(returned){returned.add(known);if(key)returned.add(key);}
     continue;}
+   // 06/12/2026 (Laurent : le TER arrivant à 08h10 à Annemasse reste absent après le correctif du jour même sur
+   // l'entrelacement par combinaison de réseaux) : crossNetworkTripsChained() teste plusieurs couples d'arrêts
+   // proches pour une même paire de réseaux (jusqu'à 28 paires), ce qui peut renvoyer plusieurs dizaines de
+   // variantes quasi identiques d'UNE SEULE correspondance réelle — même ligne, même horaire à la minute près,
+   // seuls les arrêts de montée/descente exacts diffèrent de quelques dizaines de mètres. signature() ne les
+   // fusionne pas : elle compare aussi les coordonnées GPS exactes de chaque arrêt. Mesuré en direct : 56
+   // candidats « Sibra Annecy → SNCF » pour seulement 13 horaires réellement distincts, dont 6 variantes pour
+   // le seul horaire de 08h10 — à elles seules, ces 6 quasi-doublons épuisaient une part du budget de marches
+   // qui aurait dû suffire à calculer UNE SEULE marche pour ce créneau ; les 5 marches en trop laissaient cet
+   // horaire retomber sur « marches non calculées (quota de la fiche) » même après l'entrelacement par source.
+   // On ne garde donc plus, par couple (combinaison de réseaux, horaire arrondi à 2 min), qu'UN seul candidat
+   // pour la file d'attente des marches ; les variantes de stricts mêmes horaires sont fusionnées dans ce
+   // représentant (mêmes sources ajoutées), sans lui faire perdre son tour ni consommer de budget pour elles.
+   const dep=ms(j.legs[0]?.departure),arr=ms(j.legs[j.legs.length-1]?.arrival);
+   const timeKey=Number.isFinite(dep)&&Number.isFinite(arr)?(j.source||'')+'|'+Math.round(dep/120000)+'|'+Math.round(arr/120000):null;
+   const sameTime=timeKey&&queuedByTimeKey.get(timeKey);
+   if(sameTime){
+    sameTime.j.sources=[...new Set([...(sameTime.j.sources||[sameTime.j.source]),...(j.sources||[j.source])])];
+    mergeRideDetails(sameTime.j,j);
+    continue;
+   }
    const quick=assess(j,s.task,fareFor);
    if(quick.reasons.some(r=>immediateRejection.test(r))){
     if(key)s.bySignature.set(key,quick);s.items.push(quick);if(returned){returned.add(quick);if(key)returned.add(key);}continue;
    }
    if(key)queuedBySignature.set(key,j);
-   toWalk.push({j,key,quick});
+   const entry={j,key,quick};
+   if(timeKey)queuedByTimeKey.set(timeKey,entry);
+   toWalk.push(entry);
   }
   const isReturn=Number.isFinite(ms(s.task.earliestDeparture))&&!Number.isFinite(ms(s.task.latestArrival));
   // Priorité : prix connu d'abord (moins cher en tête), puis le plus utile (retour : départ le plus tôt ; aller : avance la plus juste).
