@@ -1276,6 +1276,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['pays_de_gex','Pays de Gex (bus urbains)','pays-de-gex.zip',[46.08,5.80,46.45,6.20]],
  ["biscabus_biscarrosse","Biscabus Biscarrosse (saisonnier)","biscabus-biscarrosse.zip",[44.3,-1.32,44.52,-1.05]],
  ["sud_gironde_mobilites","Sud Gironde Mobilités","sud-gironde-mobilites.zip",[44.25,-0.75,44.75,0.11]],
+ ['sillages-grasse','Sillages (Pays de Grasse, urbain)','sillages-grasse.zip',[43.58,6.68,43.81,6.99]],
  ['zou_proximite_sophia','ZOU ! Proximité (Nice, Sophia Antipolis, Grasse, Cannes)','zou-proximite-sophia.zip',[43.53,6.90,43.76,7.31]],
  ['zou_proximite_nice_menton','ZOU ! Proximité (Nice, Monaco, Menton)','zou-proximite-nice-menton.zip',[43.66,7.25,43.83,7.52]],
  ['zou_proximite_paillon','ZOU ! Proximité (Nice, Contes, L’Escarène, Lucéram et Peille)','zou-proximite-paillon.zip',[43.67,7.25,43.96,7.41]],
