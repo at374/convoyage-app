@@ -1255,14 +1255,20 @@ def refresh_atoumod(out, manifest):
             os.remove(p)
 
 
+def available_mirror_specs():
+    """All independently refreshable official GTFS mirrors, including filtered feeds."""
+    return MIRROR + FILTERED_MIRROR
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--aggregate', help='archive Oùra déjà téléchargée (tests)')
     ap.add_argument('--out', default='data/gtfs')
     ap.add_argument('--offline', action='store_true', help='ne pas télécharger les flux propres (tests)')
     ap.add_argument('--courchevel-only', action='store_true', help='actualiser uniquement le GTFS câble Courchevel')
-    ap.add_argument('--network', choices=sorted(s['id'] for s in MIRROR), help='actualiser un seul miroir GTFS officiel')
-    ap.add_argument('--networks', nargs='+', choices=sorted(s['id'] for s in MIRROR), help='actualiser un lot de miroirs GTFS officiels')
+    mirror_ids = sorted(s['id'] for s in available_mirror_specs())
+    ap.add_argument('--network', choices=mirror_ids, help='actualiser un seul miroir GTFS officiel, simple ou filtré')
+    ap.add_argument('--networks', nargs='+', choices=mirror_ids, help='actualiser un lot de miroirs GTFS officiels, simples ou filtrés')
     args = ap.parse_args()
     if args.networks:
         if args.network or args.courchevel_only or args.offline or args.aggregate:
@@ -1282,7 +1288,8 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     if args.courchevel_only or args.network:
         network = 'courchevel-cable' if args.courchevel_only else args.network
-        spec = next(s for s in MIRROR if s['id'] == network)
+        spec = next(s for s in available_mirror_specs() if s['id'] == network)
+        filtered_mirror = any(s['id'] == network for s in FILTERED_MIRROR)
         manifest_path = os.path.join(args.out, 'manifest.json')
         with open(manifest_path, encoding='utf-8') as f:
             manifest = json.load(f)
@@ -1291,10 +1298,18 @@ def main():
         try:
             data = None
             with zipfile.ZipFile(p) as z:
-                trips, times = validate(z)
-                if network == 'courchevel-cable' and ('frequencies.txt' not in z.namelist() or not count_rows(z, 'frequencies.txt')):
-                    raise ValueError('fréquences Courchevel absentes')
-                _, stops = read_table(z, 'stops.txt')
+                if filtered_mirror:
+                    data, info = extract_fitting(z, spec)
+                    if data is None:
+                        raise ValueError('aucun trajet conservé par le filtre officiel : ' + str(info))
+                    with zipfile.ZipFile(io.BytesIO(data)) as filtered:
+                        trips, times = validate(filtered)
+                        _, stops = read_table(filtered, 'stops.txt')
+                else:
+                    trips, times = validate(z)
+                    if network == 'courchevel-cable' and ('frequencies.txt' not in z.namelist() or not count_rows(z, 'frequencies.txt')):
+                        raise ValueError('fréquences Courchevel absentes')
+                    _, stops = read_table(z, 'stops.txt')
                 south, west, north, east = spec['bounds']
                 for stop in stops:
                     if not (south <= float(stop['stop_lat']) <= north and west <= float(stop['stop_lon']) <= east):
@@ -1311,7 +1326,7 @@ def main():
             manifest['networks'][spec['id']] = {'network': spec['network'], 'file': name,
                 'sha256': hashlib.sha256(data).hexdigest(), 'bytes': len(data),
                 'bounds': spec['bounds'], 'origin': origin, 'trips': trips,
-                'updatedAt': datetime.datetime.now(datetime.timezone.utc).isoformat()}
+                'updatedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(), **(info if filtered_mirror else {})}
             manifest.setdefault('errors', {}).pop(spec['id'], None)
             with open(manifest_path + '.tmp', 'w', encoding='utf-8') as f:
                 json.dump(manifest, f, ensure_ascii=False, indent=1)
