@@ -52,6 +52,46 @@ jobs:
           json.dump(out,open('audit/gaps.json','w'),ensure_ascii=False,indent=2)
           print(json.dumps({**out,'candidates':missing[:40]},ensure_ascii=False,indent=2))
           PY
+      - name: Retrieve first AURA API batch
+        run: |
+          python3 -m pip install --quiet gtfs-realtime-bindings
+          python3 - <<'PY'
+          import json, re, unicodedata, pathlib, urllib.request, concurrent.futures
+          from google.transit import gtfs_realtime_pb2
+          def norm(s):
+              return ''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c))
+          resources=json.load(open('audit/pan-realtime.json'))['resources']
+          terms=r'\b(auvergne|rhone|savoie|isere|ardeche|drome|cantal|allier|annecy|grenoble|chambery|annemasse|lyon|val d.isere|valmorel|cars region loire|puy de dome)\b'
+          selected={}
+          for a in resources:
+              label=norm(' '.join(str(a.get(k) or '') for k in ('dataset','publisher','resource')))
+              if a.get('url') and a.get('isAvailable') is not False and re.search(terms,label) and not re.search(r'\b(bateaux?|bacs?|ferries|maritime)\b',label) and norm(a.get('format',''))=='gtfs-rt':
+                  selected.setdefault(a['url'],a)
+          folder=pathlib.Path('audit/api-samples')
+          folder.mkdir(exist_ok=True)
+          def fetch(item):
+              i,a=item
+              out={'dataset':a.get('dataset'),'resource':a.get('resource'),'url':a['url']}
+              try:
+                  req=urllib.request.Request(a['url'],headers={'User-Agent':'ConvoyageUltra feed audit/1.0'})
+                  with urllib.request.urlopen(req,timeout=25) as response:
+                      data=response.read(12*1024*1024+1)
+                  if len(data)>12*1024*1024: raise ValueError('sample exceeds size limit')
+                  msg=gtfs_realtime_pb2.FeedMessage()
+                  msg.ParseFromString(data)
+                  if not msg.IsInitialized(): raise ValueError('missing required protobuf fields')
+                  (folder/f'{i:03}.pb').write_bytes(data)
+                  out.update(status='parsed',bytes=len(data),timestamp=msg.header.timestamp,entities=len(msg.entity),trip_updates=sum(e.HasField('trip_update') for e in msg.entity),alerts=sum(e.HasField('alert') for e in msg.entity),vehicles=sum(e.HasField('vehicle') for e in msg.entity))
+              except Exception as e:
+                  out.update(status='failed',error=str(e))
+              return out
+          batch=list(selected.values())[:40]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(fetch,enumerate(batch)))
+          report={'eligible':len(selected),'attempted':len(batch),'parsed':sum(r['status']=='parsed' for r in results),'results':results,'warning':'Samples only; route ID matching and freshness required before integration.'}
+          (folder/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: national-gtfs-gap-candidates
