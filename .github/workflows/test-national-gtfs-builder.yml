@@ -4,6 +4,7 @@ on:
     paths:
       - 'scripts/*national*py'
       - 'scripts/build_regional_gtfs.py'
+      - 'tests/python/test_build_regional_gtfs.py'
       - '.github/workflows/test-national-gtfs-builder.yml'
   pull_request:
     paths:
@@ -24,3 +25,4 @@ jobs:
           python-version: '3.12'
       - run: python3 scripts/test_national_gtfs_aura.py
       - run: python3 scripts/test_national_catalogue_builder.py
+      - run: python3 -I tests/python/test_build_regional_gtfs.py
