@@ -52,7 +52,7 @@ jobs:
           json.dump(out,open('audit/gaps.json','w'),ensure_ascii=False,indent=2)
           print(json.dumps({**out,'candidates':missing[:40]},ensure_ascii=False,indent=2))
           PY
-      - name: Retrieve AURA, southern-central and western API batches
+      - name: Retrieve AURA and expanded mainland API batches
         run: |
           python3 -m pip install --quiet gtfs-realtime-bindings
           python3 - <<'PY'
@@ -65,11 +65,12 @@ jobs:
           nearby=r'\b(bourgogne|franche comte|jura|saone et loire|nievre|hautes alpes|alpes de haute provence|vaucluse|gard|lozere|aveyron|correze|creuse|cher|indre|macon|chalon|nevers|lons le saunier|gap|manosque|avignon|nimes|ales|mende|rodez|brive|gueret|bourges|chateauroux|zou)\b'
           south=r'\b(occitanie|provence|cote d.azur|nouvelle aquitaine|centre val de loire|bouches du rhone|var|alpes maritimes|herault|aude|pyrenees orientales|ariege|haute garonne|tarn|tarn et garonne|gers|hautes pyrenees|lot|lot et garonne|dordogne|gironde|landes|pyrenees atlantiques|charente|haute vienne|indre et loire|loir et cher|loiret|eure et loir|marseille|aix en provence|nice|toulon|montpellier|perpignan|toulouse|albi|montauban|auch|tarbes|cahors|agen|perigueux|bordeaux|pau|bayonne|angouleme|limoges|tours|blois|orleans|chartres|remi|lio|tisseo|tam montpellier|rtm|lignes d.azur|tbm|fil bleu|tao)\b'
           west=r'\b(bretagne|pays de la loire|loire atlantique|maine et loire|mayenne|sarthe|vendee|morbihan|finistere|cotes d.armor|ille et vilaine|deux sevres|vienne|charente maritime|nantes|angers|laval|le mans|la roche sur yon|rennes|brest|lorient|vannes|quimper|saint brieuc|saint malo|niort|poitiers|la rochelle|rochefort|saintes|aleop|breizhgo|korrigo|star rennes|tan nantes|irigo|setram|bibus|yelo|vitalis|tanlib)\b'
+          north_east=r'\b(normandie|hauts de france|grand est|champagne ardenne|alsace|lorraine|calvados|manche|orne|eure|seine maritime|nord|pas de calais|somme|aisne|oise|ardennes|marne|aube|haute marne|meuse|meurthe et moselle|moselle|vosges|bas rhin|haut rhin|rouen|caen|le havre|cherbourg|dieppe|evreux|alencon|lille|dunkerque|calais|boulogne sur mer|arras|lens|douai|valenciennes|cambrai|maubeuge|amiens|beauvais|compiegne|saint quentin|laon|soissons|reims|troyes|charleville mezieres|chalons en champagne|metz|nancy|epinal|strasbourg|colmar|mulhouse|fluo|atoumod|nomad|ilevia|amétis|ametis|astuce|twisto|lio le havre|soléa|solea|stan nancy|le met|stibus)\b'
           selected={}
           for a in resources:
               label=norm(' '.join(str(a.get(k) or '') for k in ('dataset','publisher','resource')))
-              if a.get('url') and a.get('isAvailable') is not False and (re.search(terms,label) or re.search(nearby,label) or re.search(south,label) or re.search(west,label)) and not re.search(r'\b(bateaux?|bacs?|ferries|maritime)\b',label) and norm(a.get('format',''))=='gtfs-rt':
-                  a['zone_priority']=0 if re.search(terms,label) else 1 if re.search(nearby,label) else 2 if re.search(south,label) else 3
+              if a.get('url') and a.get('isAvailable') is not False and (re.search(terms,label) or re.search(nearby,label) or re.search(south,label) or re.search(west,label) or re.search(north_east,label)) and not re.search(r'\b(bateaux?|bacs?|ferries|maritime)\b',label) and norm(a.get('format',''))=='gtfs-rt':
+                  a['zone_priority']=0 if re.search(terms,label) else 1 if re.search(nearby,label) else 2 if re.search(south,label) else 3 if re.search(west,label) else 4
                   selected.setdefault(a['url'],a)
           folder=pathlib.Path('audit/api-samples')
           folder.mkdir(exist_ok=True)
@@ -89,7 +90,7 @@ jobs:
               except Exception as e:
                   out.update(status='failed',error=str(e))
               return out
-          batch=sorted(selected.values(),key=lambda a:(a['zone_priority'],str(a.get('dataset'))))[:240]
+          batch=sorted(selected.values(),key=lambda a:(a['zone_priority'],str(a.get('dataset'))))[:360]
           with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
               results=list(pool.map(fetch,enumerate(batch)))
           report={'eligible':len(selected),'attempted':len(batch),'parsed':sum(r['status']=='parsed' for r in results),'results':results,'warning':'Samples only; route ID matching and freshness required before integration.'}
