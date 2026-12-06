@@ -889,8 +889,11 @@ function assess(j,task,fareFor){
  // Ne pas proposer un train arrivant des heures trop tôt comme solution à une prise en charge.
  // La fenêtre peut être élargie explicitement par un futur scénario horaire multi-jours.
  // Fenêtre de prise en charge (ex. 08:00–19:00) : on peut arriver jusqu'à 3 h AVANT l'ouverture, donc très en avance sur la fin de fenêtre.
+ // 06/12/2026 (demande Laurent) : une correspondance réseau valide (ex. Sibra+SNCF) peut légitimement arriver
+ // 4 à 5h avant l'heure limite quand c'est la seule option matinale réaliste (peu de fréquences tôt le matin) ;
+ // seuil par défaut porté de 3h à 6h pour ne plus l'écarter silencieusement de la sélection.
  const windowSpan=task.windowKind==='arrival'&&Number.isFinite(task.windowStartMs)&&Number.isFinite(deadline)?Math.max(0,Math.floor((deadline-task.windowStartMs)/60000)):0;
- const maxEarly=Number.isFinite(task.maxEarlyArrivalMinutes)?task.maxEarlyArrivalMinutes:180+windowSpan;
+ const maxEarly=Number.isFinite(task.maxEarlyArrivalMinutes)?task.maxEarlyArrivalMinutes:360+windowSpan;
  if(slack!==null&&slack>maxEarly)reasons.push('arrivée trop tôt pour le créneau choisi ('+slack+' min d’avance)');
  // Réglage « marche maximale » (3 km par défaut) : appliqué à CHAQUE marche d'approche, de correspondance ou finale,
  // pas seulement aux trajets entièrement à pied. Une marche non calculée (distance inconnue) n'est pas écartée ici.

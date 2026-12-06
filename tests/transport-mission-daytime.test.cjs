@@ -7,7 +7,7 @@ const assess=(d,a,t=task)=>hub.assess(trip(d,a),t,()=>null);
 const target=assess('2026-11-18T07:40:00+01:00','2026-11-18T08:40:00+01:00');
 assert.equal(target.slackMinutes,20);
 assert.ok(!target.reasons.some(r=>r.includes('arrivée trop tôt')));
-const tooEarly=assess('2026-11-18T04:30:00+01:00','2026-11-18T05:30:00+01:00');
+const tooEarly=assess('2026-11-18T01:30:00+01:00','2026-11-18T02:30:00+01:00');
 assert.ok(tooEarly.reasons.some(r=>r.includes('arrivée trop tôt')));
 assert.ok(tooEarly.reasons.some(r=>r.includes('hors plage de jour')));
 const tooLate=assess('2026-11-18T08:00:00+01:00','2026-11-18T08:50:00+01:00');
