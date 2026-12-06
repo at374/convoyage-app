@@ -91,7 +91,36 @@ def main():
     for r in results: out['statuses'][r['status']]=out['statuses'].get(r['status'],0)+1
     dest=SAMPLES/'realtime-pairing.json'
     dest.write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    print(json.dumps({k:v for k,v in out.items() if k!='results'},ensure_ascii=False,indent=2))
+
+    # Persist only strict schedule matches. This is a candidate index, never a live-service claim.
+    feeds=[]
+    seen=set()
+    for row in paired:
+        for match in row['static_matches']:
+            key=(match['networkId'],row['url'])
+            if key in seen: continue
+            seen.add(key)
+            feeds.append({
+                'networkId':match['networkId'],'network':match['network'],
+                'url':row['url'],'dataset':row.get('dataset'),'resource':row.get('resource'),
+                'datasetId':row.get('datasetId'),'tripUpdates':row.get('trip_updates',0),
+                'alerts':row.get('alerts',0),'vehicles':row.get('vehicles',0),
+                'matchedEvents':match['matchedEvents'],'matchedStops':match['matchedStops'],
+                'knownTrips':match['knownTrips'],'snapshotAt':match['timestamp'],
+                'status':'schedule_match_verified','runtimeEnabled':False,
+                'serviceConfirmed':False,'faresVerified':False,'accessVerified':False
+            })
+    registry={
+        'schemaVersion':1,'generatedAt':out['checkedAt'],
+        'source':'Point d’Accès National transport.data.gouv.fr — GTFS-RT public',
+        'scope':'Candidats appariés à un GTFS statique publié ; vérification d’un instantané, aucun branchement runtime automatique',
+        'runtimeEnabled':False,'feeds':feeds
+    }
+    registry_path=ROOT/'data'/'gtfs'/'realtime-candidates.json'
+    registry_path.write_text(json.dumps(registry,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+
+    print(json.dumps({**{k:v for k,v in out.items() if k!='results'},
+                      'registryFeeds':len(feeds),'registryPath':'data/gtfs/realtime-candidates.json'},ensure_ascii=False,indent=2))
     print('MATCHED_FEEDS')
     for r in paired:
         print(json.dumps({'dataset':r['dataset'],'resource':r['resource'],'matches':r['static_matches']},ensure_ascii=False))
