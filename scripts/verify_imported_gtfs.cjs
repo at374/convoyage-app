@@ -33,6 +33,11 @@ function verify(id,entry){
   for(const name of fs.readdirSync(dir))if(name.endsWith('.txt'))files[name]=fs.readFileSync(path.join(dir,name),'utf8');
   const index=GTFS.buildIndex(files);
   if(!index.tripById.size||!index.stopById.size||!index.routeById.size)throw new Error('index vide (courses/arrêts/lignes)');
+  const waterRoutes=[...index.routeById.values()].filter(route=>{
+   const type=Number(route.route_type);
+   return type===4||(type>=4000&&type<5000);
+  });
+  if(waterRoutes.length)throw new Error('routes maritimes/ferries interdites: '+waterRoutes.map(r=>r.route_id).slice(0,10).join(', '));
   const today=new Date();let found=null,activeDate=null;
   for(let offset=0;offset<60&&!found;offset++){
    const d=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate()+offset));
@@ -54,7 +59,7 @@ function verify(id,entry){
    }
   }
   if(!found)throw new Error(activeDate?'aucune course retrouvée par l’indexeur sur 60 jours':'aucun service actif sur 60 jours');
-  return {id,network:entry.network,file:entry.file,trips:index.tripById.size,stops:index.stopById.size,routes:index.routeById.size,status:'OK',sample:found};
+  return {id,network:entry.network,file:entry.file,trips:index.tripById.size,stops:index.stopById.size,routes:index.routeById.size,status:'OK',routes:index.routeById.size,waterRoutes:waterRoutes.length,sample:found};
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 }
 for(const [id,entry] of entries){
