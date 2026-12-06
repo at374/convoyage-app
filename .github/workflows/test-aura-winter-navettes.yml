@@ -2,10 +2,8 @@ name: Validate AURA winter navette GTFS engines
 on:
   pull_request:
     paths:
-      - 'transport-mission-hub.js'
       - 'scripts/moteurs_regionaux_paires.py'
       - 'scripts/verifier-moteurs-regionaux.cjs'
-      - '.github/workflows/test-aura-winter-navettes.yml'
   workflow_dispatch:
 permissions:
   contents: read

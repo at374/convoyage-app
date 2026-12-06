@@ -2,9 +2,8 @@ name: Validate Palm on-demand GTFS engine
 on:
   pull_request:
     paths:
-      - 'transport-mission-hub.js'
       - 'scripts/moteurs_regionaux_paires.py'
-      - '.github/workflows/test-tad-carpool-feeds.yml'
+      - 'scripts/verifier-moteurs-regionaux.cjs'
   workflow_dispatch:
 permissions:
   contents: read

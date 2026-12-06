@@ -2,8 +2,8 @@ name: Validate Centre-Ouest CVL and Aleop TER GTFS engines
 on:
   pull_request:
     paths:
-      - 'transport-mission-hub.js'
-      - '.github/workflows/test-centre-ouest-gtfs.yml'
+      - 'scripts/moteurs_regionaux_paires.py'
+      - 'scripts/verifier-moteurs-regionaux.cjs'
   workflow_dispatch:
 permissions:
   contents: read

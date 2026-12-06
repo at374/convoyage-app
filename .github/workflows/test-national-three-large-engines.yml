@@ -2,8 +2,8 @@ name: Validate three large French regional GTFS engines
 on:
   pull_request:
     paths:
-      - 'transport-mission-hub.js'
-      - '.github/workflows/test-national-three-large-engines.yml'
+      - 'scripts/moteurs_regionaux_paires.py'
+      - 'scripts/verifier-moteurs-regionaux.cjs'
   workflow_dispatch:
 permissions:
   contents: read

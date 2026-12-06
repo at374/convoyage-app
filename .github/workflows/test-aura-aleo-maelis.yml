@@ -2,8 +2,8 @@ name: Validate Aléo and Maelis direct AURA GTFS engines
 on:
   pull_request:
     paths:
-      - 'transport-mission-hub.js'
-      - '.github/workflows/test-aura-aleo-maelis.yml'
+      - 'scripts/moteurs_regionaux_paires.py'
+      - 'scripts/verifier-moteurs-regionaux.cjs'
   workflow_dispatch:
 permissions:
   contents: read
