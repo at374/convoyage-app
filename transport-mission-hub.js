@@ -1325,6 +1325,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['zou-intermetropole','ZOU ! Intermétropole','zou-intermetropole.zip',[43.12836837768555,5.380406856536865,43.70455551147461,7.261903762817383]],
  ['rail-cff','CFF','cff.zip',[46.10583,6.125174,46.53704,7.07911]],
  ['rail-tmr','TMR SA','tmr-sa.zip',[46.032498,6.932669,46.130414,7.07911]],
+ ['paca-palm-tad','Palm à la demande (TAD)','palm-a-la-demande.zip',[43.57579365364598,6.9648706912994385,43.62410732247899,7.0571680590032235]],
  ['u-vagabondu','U Vagabondu','u-vagabondu.zip',[41.95,8.48,42.45,9.12]],
  ['a-citadina','A Citadina Porto-Vecchio','a-citadina.zip',[41.45,9.12,41.72,9.42]],
  ['a-berlina','A Berlina','a-berlina.zip',[41.30,8.85,41.85,9.45]],
