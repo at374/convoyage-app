@@ -1714,8 +1714,8 @@ const LOCAL_GTFS_NETWORKS=[
  // confirmée correcte par le premier passage réel de build-regional-gtfs.yml (21 h 20, run 43757097623 :
  // 30 trajets réels chacun via scripts/verifier-moteurs-regionaux.cjs), pas de resserrement nécessaire.
  ['citea', "Citéa (Valence Romans Mobilités)", 'citea-valence.zip', [44.85,4.80,45.10,5.15]],
- ['stas', "STAS (Saint-Étienne Métropole)", 'stas-saint-etienne.zip', [45.38,4.32,45.50,4.45]],
- ['t2c', "T2C (Clermont Auvergne Métropole)", 't2c-clermont.zip', [45.72,3.00,45.85,3.20]],
+ ['stas', "STAS (Saint-Étienne Métropole)", 'reseau-urbain-stas.zip', [45.386,4.243,45.561,4.618]],
+ ['t2c', "T2C (Clermont Auvergne Métropole)", 'reseau-urbain-t2c.zip', [45.719,3.013,45.841,3.243]],
  // 20/11/2026 : 5 grandes métropoles encore absentes de ce moteur alors que leur extraction GTFS
  // était déjà prévue (voire déjà publiée) côté scripts/build_regional_gtfs.py — entrées ajoutées
  // ici pour que les fiches mission les utilisent réellement (mêmes emprises que le script).
@@ -1992,7 +1992,8 @@ const LOCAL_GTFS_NETWORKS=[
  ["bretagne-tilt-lannion","TILT Lannion","bretagne-tilt-lannion.zip",[48.577213,-3.834531,48.836352,-3.297218]],
  ["bretagne-surf-fougeres","SURF Fougères","bretagne-surf-fougeres.zip",[48.319667,-1.234321,48.37095,-1.147296]],
  ["bretagne-riv-ploermel","RIV Ploërmel","bretagne-riv-ploermel.zip",[47.864667,-2.563861,48.084417,-2.282444]],
- ["bretagne-aleop-morbihan","BreizhGo en Morbihan","bretagne-aleop-morbihan.zip",[47.478376,-3.606616,48.514088,-2.056498]]
+ ["bretagne-aleop-morbihan","BreizhGo en Morbihan","bretagne-aleop-morbihan.zip",[47.478376,-3.606616,48.514088,-2.056498]],
+ ['aura-arche-agglo','Arche Agglo Le Bus (Tain–Tournon)','reseau-urbain-arche-agglo.zip',[45.013,4.608,45.145,5.033]],
 ];
 const GTFS_CACHE_TTL_MS=12*3600*1000;
 async function gtfsCacheFetch(r,url,init){
@@ -2225,7 +2226,11 @@ function makeProviders(r,opts={}){
  // bibliothèques GTFS locales ne sont pas chargées : aucun comportement existant ne change.
  let localNetworks=[],base='',deployedBase=null;
  if(r.CPGTFSLoader?.loadResource&&r.CPGTFSIndex?.nearbyDirectTrips){
-  localNetworks=LOCAL_GTFS_NETWORKS;
+  // Ignore malformed feed registry rows instead of aborting every local provider during initialization.
+  localNetworks=Array.isArray(LOCAL_GTFS_NETWORKS)?LOCAL_GTFS_NETWORKS.filter(row=>
+   Array.isArray(row)&&row.length===4&&typeof row[0]==='string'&&typeof row[1]==='string'&&
+   typeof row[2]==='string'&&Array.isArray(row[3])&&row[3].length===4&&row[3].every(Number.isFinite)
+  ):[];
   // Main is the canonical feed publication branch; the feature branch is a legacy fallback.
   // Prefer published main feeds on both Web and Android, including prefetch and OTP enrichment.
   base='https://raw.githubusercontent.com/at374/convoyage-app/feature/transports-aura-suisse/data/gtfs/';
