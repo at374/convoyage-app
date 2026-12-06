@@ -1,0 +1,166 @@
+name: PAN static GTFS reimport old batches
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/pan-static-reimport.yml'
+      - 'scripts/import_pan_static_gtfs.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch national catalogue
+        run: |
+          mkdir -p audit
+          node scripts/otp-pan-discover.cjs --national --realtime > audit/pan-realtime.json
+          node scripts/otp-pan-discover.cjs --national > audit/pan.json
+      - name: Compare with current manifest
+        run: |
+          python3 - <<'PY'
+          import json, re, unicodedata
+          from urllib.parse import urlsplit
+          m=json.load(open('data/gtfs/manifest.json'))['networks']
+          p=json.load(open('audit/pan.json'))['resources']
+          apis=json.load(open('audit/pan-realtime.json'))['resources']
+          api_by_dataset={}
+          for a in apis:
+              if a.get('url') and a.get('isAvailable') is not False:
+                  api_by_dataset.setdefault(a.get('datasetId'),[]).append(a)
+          def norm(s):
+              return re.sub(r'[^a-z0-9]+',' ',''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if not unicodedata.combining(c))).strip()
+          origins={str(v.get('origin','')).rstrip('/') for v in m.values()}
+          names={norm(v.get('network','')) for v in m.values()}
+          missing=[]
+          for r in p:
+              if not r.get('url') or r.get('isAvailable') is False: continue
+              if r['url'].rstrip('/') in origins or norm(r.get('dataset')) in names: continue
+              if re.search(r'\b(bateaux?|bacs?|ferries|maritime)\b',norm(r.get('dataset'))): continue
+              r['realtime_apis']=api_by_dataset.get(r.get('datasetId'),[])
+              r['source_priority']='api_then_static' if r['realtime_apis'] else 'static'
+              missing.append(r)
+          rings=[
+              'auvergne|rhone|savoie|isere|ardeche|drome|loire|cantal|allier|ain|puy de dome|val d isere|aleo|annecy|grenoble|chambery|annemasse|lyon|moulins|roanne|vichy|aurillac|le puy|haute loire',
+              'saone et loire|jura|hautes alpes|alpes de haute provence|vaucluse|gard|lozere|aveyron|correze|creuse|macon|chalon|gap|manosque|avignon|nimes|ales|mende|rodez|brive|gueret',
+              'bourgogne|franche comte|nievre|cote d or|doubs|haute saone|bouches du rhone|var|alpes maritimes|herault|cher|indre|provence|occitanie|zou|bourges|chateauroux|marseille|nice|toulon|montpellier',
+              'centre val de loire|nouvelle aquitaine|dordogne|gironde|haute vienne|lot|tarn|haute garonne|aude|pyrenees|ariege|gers|landes|charente|remi',
+              'pays de la loire|bretagne|normandie|grand est|hauts de france|ile de france'
+          ]
+          distant=r'\b(normandie|pays de la loire|loire atlantique|centre val de loire|chinon|breizhgo|bretagne|europe|guyane|reunion|martinique|guadeloupe|mayotte|corse|yanabus)\b'
+          def rank(r):
+              s=norm(' '.join(str(r.get(k) or '') for k in ('dataset','resource')))
+              if re.search(distant,s): return (5,s)
+              for i,ring in enumerate(rings):
+                  if re.search(r'\b(?:'+ring+r')\b',s): return (i,s)
+              return (6,s)
+          missing.sort(key=rank)
+          out={'manifest_count':len(m),'catalogue_count':len(p),'candidate_count':len(missing),'realtime_resource_count':len(apis),'api_candidate_count':sum(bool(r['realtime_apis']) for r in missing),'warning':'Unmatched source candidates, not proven missing networks; aggregate coverage and aliases require review.','candidates':missing}
+          json.dump(out,open('audit/gaps.json','w'),ensure_ascii=False,indent=2)
+          print(json.dumps({**out,'candidates':missing[:40]},ensure_ascii=False,indent=2))
+          PY
+      - name: Re-download previously audited sources and import new agencies
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, urllib.request, concurrent.futures, zipfile, io, csv, hashlib, datetime, re, math
+          candidates=json.load(open('audit/gaps.json'))['candidates']
+          folder=pathlib.Path('audit/static-samples')
+          folder.mkdir(exist_ok=True)
+          selected={}
+          for a in candidates:
+              if str(a.get('format','')).lower()=='gtfs':
+                  selected.setdefault(a['url'],a)
+          today=datetime.date.today().strftime('%Y%m%d')
+          def fetch(item):
+              i,a=item
+              out={'dataset':a.get('dataset'),'resource':a.get('resource'),'url':a['url']}
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(a['url'],headers={'User-Agent':'ConvoyageUltra static audit/1.0'}),timeout=30) as response:
+                      data=response.read(40*1024*1024+1)
+                  if len(data)>40*1024*1024: raise ValueError('archive exceeds sample limit')
+                  with zipfile.ZipFile(io.BytesIO(data)) as z:
+                      if sum(x.file_size for x in z.infolist())>350*1024*1024: raise ValueError('expanded archive exceeds limit')
+                      names={n.rsplit('/',1)[-1]:n for n in z.namelist()}
+                      required={'agency.txt','routes.txt','trips.txt','stops.txt','stop_times.txt'}
+                      if not required<=names.keys(): raise ValueError('missing GTFS files: '+str(sorted(required-names.keys())))
+                      def rows(n):
+                          with z.open(names[n]) as f:
+                              yield from csv.DictReader(io.TextIOWrapper(f,encoding='utf-8-sig',errors='strict'))
+                      stops=set()
+                      bad=0
+                      for s in rows('stops.txt'):
+                          stops.add(s['stop_id'])
+                          if s.get('location_type','0') in ('','0','1'):
+                              try:
+                                  lat,lon=float(s['stop_lat']),float(s['stop_lon'])
+                                  if not (math.isfinite(lat) and math.isfinite(lon) and -90<=lat<=90 and -180<=lon<=180 and (lat!=0 or lon!=0)): bad+=1
+                              except (ValueError,TypeError,KeyError): bad+=1
+                      routes={r['route_id']:r['route_type'] for r in rows('routes.txt')}
+                      trips={t['trip_id']:t['service_id'] for t in rows('trips.txt') if t['route_id'] in routes and routes[t['route_id']]!='4'}
+                      services=set(trips.values())
+                      end=[]
+                      active=set()
+                      if 'calendar.txt' in names:
+                          for row in rows('calendar.txt'):
+                              if row['service_id'] in services:
+                                  end.append(row['end_date'])
+                                  if row['end_date']>=today: active.add(row['service_id'])
+                      if 'calendar_dates.txt' in names:
+                          for row in rows('calendar_dates.txt'):
+                              if row['service_id'] in services and row['exception_type']=='1':
+                                  end.append(row['date'])
+                                  if row['date']>=today: active.add(row['service_id'])
+                      if not end: raise ValueError('no calendar for non-ferry trips')
+                      count=0
+                      dangling=0
+                      for row in rows('stop_times.txt'):
+                          if row['trip_id'] in trips:
+                              count+=1
+                              if row.get('stop_id') and row['stop_id'] not in stops: dangling+=1
+                      status='candidate' if active and not bad and not dangling and count else 'review'
+                      out.update(status=status,sha256=hashlib.sha256(data).hexdigest(),bytes=len(data),stops=len(stops),bad_coordinates=bad,trips=len(trips),stop_times=count,dangling_stops=dangling,calendar_end=max(end),future_or_current_services=len(active))
+                      if status=='candidate': (folder/f'{i:03}.zip').write_bytes(data)
+              except Exception as e: out.update(status='failed',error=str(e))
+              return out
+          # Bounded batches preserve geographic priority and artifact size.
+          previously_tested=set(json.loads("[\"https://www.data.gouv.fr/api/1/datasets/r/231acea2-40cf-4c06-b2eb-646274e0b853\",\"https://transport.data.gouv.fr/resources/84281/download\",\"https://www.data.gouv.fr/api/1/datasets/r/d6c3eae8-fab6-4ff2-adc2-32bb2d213dd7\",\"https://www.data.gouv.fr/api/1/datasets/r/723f0cc2-476a-464c-a40e-bf8686f7bd8d\",\"https://www.data.gouv.fr/api/1/datasets/r/edf15063-dbbb-4543-a39d-60a39a418ee3\",\"https://www.data.gouv.fr/api/1/datasets/r/4e69fff6-6ae5-4ac0-9fa4-9c24ac92f291\",\"https://www.data.gouv.fr/api/1/datasets/r/2053f06d-439c-43fe-87fb-528179a8502e\",\"https://www.data.gouv.fr/api/1/datasets/r/fda59af2-0eb3-4a8a-8e59-593f768f836a\",\"https://www.data.gouv.fr/api/1/datasets/r/6dc48e22-edc4-478d-896d-7fdd02bbcda9\",\"https://www.data.gouv.fr/api/1/datasets/r/71926816-92f8-4620-8b8f-e1804f645e26\",\"https://www.data.gouv.fr/api/1/datasets/r/40ee9d6c-3bb9-409e-b670-986212de63f2\",\"https://www.data.gouv.fr/api/1/datasets/r/d22ab458-e6b4-4334-96dc-18590a3d9e5d\",\"https://www.data.gouv.fr/api/1/datasets/r/2ccfe3e5-8e1d-47a6-9d68-a2e3d16f63b1\",\"https://www.data.gouv.fr/api/1/datasets/r/fff9c08f-6172-4c94-b46e-c0144ae0bd10\",\"https://www.data.gouv.fr/api/1/datasets/r/4b74f1b9-fcc0-4e59-bf48-7ed4102e5222\",\"https://www.data.gouv.fr/api/1/datasets/r/3f74ea07-5385-467c-be4c-74bca2404333\",\"https://transport.data.gouv.fr/resources/83839/download\",\"https://www.data.gouv.fr/api/1/datasets/r/4c73f3c1-7f5a-4e38-b97d-75471bd47048\",\"https://transport.data.gouv.fr/resources/84136/download\",\"https://www.data.gouv.fr/api/1/datasets/r/3ec51aee-ce59-4608-b721-faae118ea1d0\",\"https://www.data.gouv.fr/api/1/datasets/r/2b76718b-2ab0-4f95-8528-cce4bb6af4fe\",\"https://www.data.gouv.fr/api/1/datasets/r/b3f2f823-fe55-4265-9efe-605d8156dea2\",\"https://www.data.gouv.fr/api/1/datasets/r/4001fba7-6078-4345-8859-f424b787c3a7\",\"https://www.data.gouv.fr/api/1/datasets/r/2f42baea-fbe1-4b01-bf4a-8232fd83b24e\",\"https://www.data.gouv.fr/api/1/datasets/r/9c8116cb-2f1a-4045-b149-c5bf6cae6bef\",\"https://www.data.gouv.fr/api/1/datasets/r/1164d75b-4a9f-4c5a-b765-31d861b34fda\",\"https://www.data.gouv.fr/api/1/datasets/r/6f4787d8-30d8-4a75-845a-1e1dfb71c15a\",\"https://www.data.gouv.fr/api/1/datasets/r/6471d334-17df-4308-bae0-5736c24a2e6a\",\"https://www.data.gouv.fr/api/1/datasets/r/ef2f826c-c1c6-4eb4-9da3-4c2f37b3afaf\",\"https://www.data.gouv.fr/api/1/datasets/r/cde22673-d7e4-4cbd-837f-3c8bd9fb2f9b\",\"https://www.data.gouv.fr/api/1/datasets/r/9b44cd04-63b5-46e7-a1f8-d5c1c9151d5a\",\"https://www.data.gouv.fr/api/1/datasets/r/42b6ba26-f817-455b-8ba2-fa30c100fff4\",\"https://www.data.gouv.fr/api/1/datasets/r/10e025a1-9048-4c19-925a-466b2a79232f\",\"https://www.data.gouv.fr/api/1/datasets/r/304e9bce-2f14-417f-a02e-3b3827de8d5f\",\"https://www.data.gouv.fr/api/1/datasets/r/ab931edc-0bc1-4c66-960a-dc546b46df03\",\"https://www.data.gouv.fr/api/1/datasets/r/2316529b-3075-4013-8b85-46777fefd56e\",\"https://www.data.gouv.fr/api/1/datasets/r/c671fcc9-fe50-4bee-bed0-78e6443c1010\",\"https://www.data.gouv.fr/api/1/datasets/r/05c200aa-798d-4660-bae7-3bf77e551c4c\",\"https://www.data.gouv.fr/api/1/datasets/r/2bbfc260-c908-4242-9796-c30cb36511ea\",\"https://www.data.gouv.fr/api/1/datasets/r/d61403a1-7694-4a04-a229-044a43aff5c7\",\"https://www.data.gouv.fr/api/1/datasets/r/3fc0ab9d-e7a3-4728-ac2b-be55d927e757\",\"https://www.data.gouv.fr/api/1/datasets/r/7eef6ec9-9ebb-44f2-becb-2efc522522d6\",\"https://www.data.gouv.fr/api/1/datasets/r/e8a86701-6359-45de-bee5-95e648ec04e3\",\"https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1\",\"https://www.data.gouv.fr/api/1/datasets/r/0a554ecc-a9b7-490c-a4ad-bbd8a0dc0ded\",\"https://www.data.gouv.fr/api/1/datasets/r/305e9881-044a-4bfd-92c0-3ad18225e193\",\"https://www.data.gouv.fr/api/1/datasets/r/e09ee736-ae5e-48c8-ac13-3839e3f2f74a\",\"https://www.data.gouv.fr/api/1/datasets/r/cf6776cd-2f5c-4190-8bec-3578d7f87372\",\"https://www.data.gouv.fr/api/1/datasets/r/7eb95c82-711e-455c-86b1-ecf138697ebe\",\"https://www.data.gouv.fr/api/1/datasets/r/f7590323-d782-40ed-a6b2-67e37930f6cd\",\"https://www.data.gouv.fr/api/1/datasets/r/ba4be162-cc7f-4c7c-9d96-376a225e9045\",\"https://www.data.gouv.fr/api/1/datasets/r/8d1cc7f8-2b29-4844-b98c-4a5b35075d57\",\"https://www.data.gouv.fr/api/1/datasets/r/476fec18-c51f-41e6-9d15-0030174389c3\",\"https://www.data.gouv.fr/api/1/datasets/r/bbf7ffef-9706-42e8-a3c8-7113168621d7\",\"https://www.data.gouv.fr/api/1/datasets/r/44806d1e-0798-40e6-8e7e-21d0ddfe81d2\",\"https://www.data.gouv.fr/api/1/datasets/r/6c52238c-1c1e-4c5a-922b-8b66c0415a9e\",\"https://transport.data.gouv.fr/resources/83634/download\",\"https://transport.data.gouv.fr/resources/80413/download\",\"https://transport.data.gouv.fr/resources/80415/download\",\"https://transport.data.gouv.fr/resources/80417/download\",\"https://transport.data.gouv.fr/resources/80419/download\",\"https://transport.data.gouv.fr/resources/81989/download\",\"https://transport.data.gouv.fr/resources/80421/download\",\"https://transport.data.gouv.fr/resources/80423/download\",\"https://transport.data.gouv.fr/resources/80425/download\",\"https://transport.data.gouv.fr/resources/80427/download\",\"https://transport.data.gouv.fr/resources/80429/download\",\"https://transport.data.gouv.fr/resources/83396/download\",\"https://www.data.gouv.fr/api/1/datasets/r/d34a4b53-5d6d-41b5-9cd9-bb738637b7e9\",\"https://www.data.gouv.fr/api/1/datasets/r/413988ed-d340-467b-8be2-7b999fcd207a\",\"https://transport.data.gouv.fr/resources/83620/download\",\"https://www.data.gouv.fr/api/1/datasets/r/8c7b32d0-6481-4bb8-b903-c50a04c72fec\",\"https://transport.data.gouv.fr/resources/81942/download\",\"https://www.data.gouv.fr/api/1/datasets/r/c0bd9ff1-97f9-43f8-aca4-8e80d7728324\",\"https://www.data.gouv.fr/api/1/datasets/r/a193c142-366b-4a7b-8afb-c0bdf23ca7ea\",\"https://www.data.gouv.fr/api/1/datasets/r/073a6dbc-2bef-4088-afe4-68a29dd4e796\",\"https://www.data.gouv.fr/api/1/datasets/r/30d94e83-48a4-4c44-8a96-c082377f5221\",\"https://www.data.gouv.fr/api/1/datasets/r/916752e4-5daa-48bd-8bc1-4dd8d64f1d4a\",\"https://www.data.gouv.fr/api/1/datasets/r/7a438a9a-517b-492c-89b0-2e4d3b72ac00\",\"https://www.data.gouv.fr/api/1/datasets/r/69948a62-0bac-4081-8ae0-d71c4d5b751d\"]"))
+          batch=list(selected.values())[:80]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+              results=list(pool.map(fetch,enumerate(batch)))
+          seen=set()
+          for r in results:
+              if r.get('sha256') in seen: r['duplicate_archive']=True
+              if r.get('sha256'): seen.add(r['sha256'])
+          report={'eligible':len(selected),'attempted':len(batch),'results':results,'warning':'Source candidates only: aliases, aggregate coverage, exact stop positions and operational calendars require verification before routing.'}
+          (folder/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - name: Importer et raccorder les GTFS validés au manifeste de l'application
+        run: python3 scripts/import_pan_static_gtfs.py
+      - name: Publier les ZIP et le manifeste dans la branche de la PR
+        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- data/gtfs
+          if git diff --cached --quiet; then
+            echo "Aucun nouveau fichier GTFS à publier."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Import official GTFS timetables into app manifest"
+          target="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+          git push origin "HEAD:${target}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: national-static-gtfs-reimport-batch-1
+          path: audit/
