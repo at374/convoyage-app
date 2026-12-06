@@ -56,6 +56,24 @@ Sources :
 - https://transport.data.gouv.fr/datasets/gtfs-reseau-chamonix-mobilite
 - https://transport.data.gouv.fr/resources/84231
 
+## 5. STAS — Saint-Étienne Métropole
+
+- Le catalogue officiel affiche un GTFS mis à jour le 02/12/2026, valable du 02/12/2026 au 28/02/2027.
+- Le flux GTFS-RT publie des `trip_updates`, avec une disponibilité affichée de 99,8 % et 222 avertissements de validation lors de la consultation.
+- Endpoint officiel relevé : `https://bus-prod.saint-etienne-metropole.fr/Public/stas/api/horraires_tc/GTFS-RT.pb`
+- Le ZIP direct `reseau-urbain-stas.zip` est déjà présent sur la carte mais était encore `moteur: false`. La PR nº 656 remplace l'ancien fichier référencé dans l'entrée moteur STAS par ce ZIP actualisé. Le contrôle doit confirmer que les identifiants de courses du flux RT correspondent à cette archive du 02/12.
+
+Source : https://transport.data.gouv.fr/datasets/horaires-du-reseau-stas?locale=fr
+
+## 6. T2C — Clermont Auvergne Métropole
+
+- Le catalogue officiel affiche un GTFS mis à jour le 02/12/2026, valable du 09/11/2026 au 14/02/2027.
+- Un flux GTFS-RT TripUpdates est publié via le proxy national : `https://proxy.transport.data.gouv.fr/resource/t2c-clermont-gtfs-rt-trip-update`
+- Le flux affiche 100 % de disponibilité mais 388 erreurs de validation dans le catalogue consulté. Cette disponibilité ne prouve donc pas que chaque mise à jour est correctement associable à un voyage du GTFS.
+- La PR nº 656 remplace l'ancien fichier référencé dans l'entrée moteur T2C par `reseau-urbain-t2c.zip`. Rejouer l'appariement trip/route/stop/date sur cette version du 02/12 avant de consommer les retards.
+
+Source : https://transport.data.gouv.fr/datasets/syndicat-mixte-des-transports-en-commun-de-lagglomeration-clermontoise-smtc-ac-reseau-t2c-gtfs-gtfs-rt
+
 ## Ordre de travail recommandé
 
 1. **Cars Région Isère** : télécharger le GTFS republié le 02/12, comparer l'ensemble des IDs avec le flux TripUpdates et ServiceAlerts. C'est le meilleur candidat pour une première intégration après appariement.
