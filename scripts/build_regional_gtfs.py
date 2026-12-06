@@ -94,7 +94,7 @@ EXTRACT = [
     {'id': 'navette-panoramique-domes', 'network': 'Navette Panoramique des Dômes', 'pattern': 'panoramique des domes', 'bounds': [45.72, 2.90, 45.83, 3.15]},
     # 06/12/2026 : flux urbain Sillages séparé du flux scolaire publié dans le même jeu de données.
     {'id': 'sillages-grasse-urbain', 'network': 'Sillages Grasse — réseau urbain (15 lignes)',
-     'dataset': 'lignes-regulieres-de-transports-sillages-en-pays-de-grasse-urbain-et-scolaire',
+     # La collection contient aussi un GTFS scolaire ; rester sur la ressource urbaine 79822 exacte.
      'url': 'https://transport.data.gouv.fr/resources/79822/download', 'bounds': [43.53, 6.70, 43.80, 6.98]},
 
 ]
