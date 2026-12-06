@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-06T16:01:44.344846+00:00",
+ "generatedAt": "2026-12-06T16:04:46.845859+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
   "jybus-rumilly": {
@@ -11796,6 +11796,1014 @@
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:49:01.511103+00:00",
    "active_services_60d": 1
+  },
+  "cars-region-loire-lignes-19-et-32": {
+   "network": "Cars Région Loire - lignes 19 et 32",
+   "file": "cars-region-loire-lignes-19-et-32.zip",
+   "sha256": "fbf31641a50ad89e961adc3ab4de4acc0a91f995235cc14443de26b73d406473",
+   "bytes": 20521,
+   "origin": "https://transport.data.gouv.fr/resources/84281/download",
+   "dataset": "Cars Région Loire - lignes 19 et 32",
+   "resource": "LIGNES_L19-L32_-_11-2025.zip",
+   "publisher": "LOIRE FOREZ AGGLOMERATION",
+   "license": "lov2",
+   "agencies": [
+    "Philibert Loire"
+   ],
+   "agency_ids": [
+    "1"
+   ],
+   "routes": 2,
+   "trips": 70,
+   "stop_times": 1652,
+   "stops": 80,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:02:32.606414+00:00",
+   "active_services_60d": 4
+  },
+  "navettes-saisonnieres-val-d-isere": {
+   "network": "Navettes saisonnières Val d'Isère",
+   "file": "navettes-saisonnieres-val-d-isere.zip",
+   "sha256": "29320d7ada4bfaf07c67e866e94cdafbb858cdca4dd9e85b8a8b511d384d644b",
+   "bytes": 26186,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/d6c3eae8-fab6-4ff2-adc2-32bb2d213dd7",
+   "dataset": "Navettes saisonnières Val d'Isère",
+   "resource": "Horaires théoriques du réseau Val d'Isère (GTFS)",
+   "publisher": "Communauté de Communes Haute-Tarentaise",
+   "license": "lov2",
+   "agencies": [
+    "STVI"
+   ],
+   "agency_ids": [
+    "STVI"
+   ],
+   "routes": 5,
+   "trips": 415,
+   "stop_times": 4909,
+   "stops": 48,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:02:32.653923+00:00",
+   "active_services_60d": 2
+  },
+  "reseau-interurbain-mobigo": {
+   "network": "Réseau interurbain Mobigo",
+   "file": "reseau-interurbain-mobigo.zip",
+   "sha256": "edd665e388f32a11e8505a9e682f35391e4d226d09b7cece7d30495df467a58d",
+   "bytes": 41477,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/2ccfe3e5-8e1d-47a6-9d68-a2e3d16f63b1",
+   "dataset": "Réseau interurbain Mobigo",
+   "resource": "Données du réseau Mobigo en Saône et Loire - 71",
+   "publisher": "Région Bourgogne-Franche-Comté",
+   "license": "lov2",
+   "agencies": [
+    "CAR Mobigo (71)"
+   ],
+   "agency_ids": [
+    "34"
+   ],
+   "routes": 20,
+   "trips": 226,
+   "stop_times": 2578,
+   "stops": 240,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:02:32.932379+00:00",
+   "active_services_60d": 33
+  },
+  "reseau-interurbain-puy-de-dome-63": {
+   "network": "Réseau interurbain - Puy-de-Dôme (63)",
+   "file": "reseau-interurbain-puy-de-dome-63.zip",
+   "sha256": "97df5ab4664bae3b11987b04edde0ef7988d148d883478c8fc8eee9e5c6b4ebb",
+   "bytes": 373616,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/fff9c08f-6172-4c94-b46e-c0144ae0bd10",
+   "dataset": "Réseau interurbain - Puy-de-Dôme (63)",
+   "resource": "GTFS - Puy-de-Dôme (63)",
+   "publisher": "Région Auvergne-Rhône-Alpes",
+   "license": "odc-odbl",
+   "agencies": [
+    "REGION - cars Région Puy-de-Dôme"
+   ],
+   "agency_ids": [
+    "PUYxDExDOME:Network:1:LOC"
+   ],
+   "routes": 584,
+   "trips": 2046,
+   "stop_times": 18284,
+   "stops": 3126,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:02:33.196271+00:00",
+   "active_services_60d": 58
+  },
+  "reseau-interurbain-savoie-73": {
+   "network": "Réseau interurbain - Savoie (73)",
+   "file": "reseau-interurbain-savoie-73.zip",
+   "sha256": "67ecb375bcb401a4a8d24650fc3edae54d99e3c0fd345ef4ea56beb22360bd0b",
+   "bytes": 123828,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/3f74ea07-5385-467c-be4c-74bca2404333",
+   "dataset": "Réseau interurbain - Savoie (73)",
+   "resource": "GTFS - Cars Région Savoie lignes touristiques (73)",
+   "publisher": "Région Auvergne-Rhône-Alpes",
+   "license": "odc-odbl",
+   "agencies": [
+    "REGION - cars Région Savoie lignes touristiques "
+   ],
+   "agency_ids": [
+    "CARSxREGIONx73xTOURISME:Network:1:LOC"
+   ],
+   "routes": 27,
+   "trips": 859,
+   "stop_times": 9634,
+   "stops": 611,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:02:33.341994+00:00",
+   "active_services_60d": 272
+  },
+  "reseau-urbain-aleo": {
+   "network": "Réseau urbain Aléo",
+   "file": "reseau-urbain-aleo.zip",
+   "sha256": "730e62a5fbb47330aebfba062d1c4ecc19afe2cc6b730b16ca38188373722f4d",
+   "bytes": 171198,
+   "origin": "https://transport.data.gouv.fr/resources/83839/download",
+   "dataset": "Réseau urbain Aléo",
+   "resource": "GTFS Théorique Aleo",
+   "publisher": "ALEO",
+   "license": "lov2",
+   "agencies": [
+    "Aléo"
+   ],
+   "agency_ids": [
+    "01"
+   ],
+   "routes": 11,
+   "trips": 935,
+   "stop_times": 28619,
+   "stops": 468,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:02:33.530990+00:00",
+   "active_services_60d": 9
+  },
+  "telepherique-de-la-bastille-bulles-de-grenoble": {
+   "network": "Téléphérique de la Bastille - Bulles de Grenoble",
+   "file": "telepherique-de-la-bastille-bulles-de-grenoble.zip",
+   "sha256": "e79d5e302bd4ddbdd5afa3ba8fff654064c4bd4c980cf4bd4d391c7156edb301",
+   "bytes": 2125,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/3ec51aee-ce59-4608-b721-faae118ea1d0",
+   "dataset": "Téléphérique de la Bastille - Bulles de Grenoble",
+   "resource": "Horaires théoriques téléphérique de Grenoble",
+   "publisher": "Syndicat Mixte des Mobilités de l'Aire Grenobloise",
+   "license": "odc-odbl",
+   "agencies": [
+    "OT Grenoble"
+   ],
+   "agency_ids": [
+    "BUL"
+   ],
+   "routes": 1,
+   "trips": 4,
+   "stop_times": 8,
+   "stops": 4,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:02:33.558961+00:00",
+   "active_services_60d": 2
+  },
+  "zou-intermetropole": {
+   "network": "ZOU ! Intermétropole",
+   "file": "zou-intermetropole.zip",
+   "sha256": "acd9e79171878f6dbe33f41132b09a7b6795004bb19d345ce8c041a7b4f8f47c",
+   "bytes": 92794,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/1164d75b-4a9f-4c5a-b765-31d861b34fda",
+   "dataset": "Réseau interurbain Express ZOU !",
+   "resource": "ZOU_Réseau Express GTFS.Zip",
+   "publisher": "Région Provence-Alpes-Côte-d'Azur",
+   "license": "lov2",
+   "agencies": [
+    "ZOU ! Intermétropole"
+   ],
+   "agency_ids": [
+    "MCN:5241"
+   ],
+   "routes": 1,
+   "trips": 1665,
+   "stop_times": 13962,
+   "stops": 18,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:02:34.138521+00:00",
+   "active_services_60d": 57
+  },
+  "zou-ter": {
+   "network": "ZOU ! TER",
+   "file": "zou-ter.zip",
+   "sha256": "9e20cba3edfd34dc907ccb147d4b289cd5edd9d8543bf6214f519ef3f4f2f353",
+   "bytes": 506327,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/1164d75b-4a9f-4c5a-b765-31d861b34fda",
+   "dataset": "Réseau interurbain Express ZOU !",
+   "resource": "ZOU_Réseau Express GTFS.Zip",
+   "publisher": "Région Provence-Alpes-Côte-d'Azur",
+   "license": "lov2",
+   "agencies": [
+    "ZOU ! TER"
+   ],
+   "agency_ids": [
+    "ZTER"
+   ],
+   "routes": 40,
+   "trips": 2939,
+   "stop_times": 39805,
+   "stops": 518,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:02:34.712964+00:00",
+   "active_services_60d": 686
+  },
+  "reseau-scolaire-interurbain-zou": {
+   "network": "Réseau scolaire interurbain ZOU !",
+   "file": "reseau-scolaire-interurbain-zou.zip",
+   "sha256": "d241f7b5d5e86b74e39194d3de7b06e3fb3ed4a50295ec4891588ea2b501bc5d",
+   "bytes": 675232,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/6471d334-17df-4308-bae0-5736c24a2e6a",
+   "dataset": "Réseau scolaire interurbain ZOU !",
+   "resource": "ZOU_Réseau Scolaire GTFS.Zip",
+   "publisher": "Région Provence-Alpes-Côte-d'Azur",
+   "license": "lov2",
+   "agencies": [
+    "ZOU ! Scolaire"
+   ],
+   "agency_ids": [
+    "ZOS:3"
+   ],
+   "routes": 528,
+   "trips": 3342,
+   "stop_times": 34325,
+   "stops": 10206,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:02:35.154176+00:00",
+   "active_services_60d": 69
+  },
+  "reseaux-urbains-de-la-metropole-aix-marseille-provence": {
+   "network": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "file": "reseaux-urbains-de-la-metropole-aix-marseille-provence.zip",
+   "sha256": "86eec1f4407e8840c49686776f1dbadd1cdedfd2f77244f1f5e4826f557e2633",
+   "bytes": 219704,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/cde22673-d7e4-4cbd-837f-3c8bd9fb2f9b",
+   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "resource": "GTFS Agglobus - Les lignes de l'agglo",
+   "publisher": "Métropole d'Aix-Marseille-Provence",
+   "license": "lov2",
+   "agencies": [
+    "Aubagne"
+   ],
+   "agency_ids": [
+    "AUB"
+   ],
+   "routes": 46,
+   "trips": 2038,
+   "stop_times": 32152,
+   "stops": 777,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:02:35.534610+00:00",
+   "active_services_60d": 12
+  },
+  "aix-lebus": {
+   "network": "Aix lebus",
+   "file": "aix-lebus.zip",
+   "sha256": "1a2400b2561c3e3938d2c37877f678af8de2f155213e8d7d2e1d23675fe44657",
+   "bytes": 1134034,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1",
+   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "resource": "Référentiel complet (tous les réseaux)",
+   "publisher": "Métropole d'Aix-Marseille-Provence",
+   "license": "lov2",
+   "agencies": [
+    "Aix lebus"
+   ],
+   "agency_ids": [
+    "AIX"
+   ],
+   "routes": 63,
+   "trips": 6867,
+   "stop_times": 177745,
+   "stops": 1378,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:02:49.802018+00:00",
+   "active_services_60d": 13
+  },
+  "aix-lecar": {
+   "network": "Aix lecar",
+   "file": "aix-lecar.zip",
+   "sha256": "42d39c16eba2960ec44b492c639db078d0f9ee88ead6b8cdbfc3ed112f539669",
+   "bytes": 2150454,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1",
+   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "resource": "Référentiel complet (tous les réseaux)",
+   "publisher": "Métropole d'Aix-Marseille-Provence",
+   "license": "lov2",
+   "agencies": [
+    "Aix lecar"
+   ],
+   "agency_ids": [
+    "PAM"
+   ],
+   "routes": 90,
+   "trips": 21601,
+   "stop_times": 420047,
+   "stops": 2456,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:02:58.955263+00:00",
+   "active_services_60d": 75
+  },
+  "allauch": {
+   "network": "Allauch",
+   "file": "allauch.zip",
+   "sha256": "ca17611d81a76a387d9353ab4b2c19d1aa097e861b40425e5a5509af0a0d5d49",
+   "bytes": 31616,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1",
+   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "resource": "Référentiel complet (tous les réseaux)",
+   "publisher": "Métropole d'Aix-Marseille-Provence",
+   "license": "lov2",
+   "agencies": [
+    "Allauch"
+   ],
+   "agency_ids": [
+    "COL"
+   ],
+   "routes": 2,
+   "trips": 606,
+   "stop_times": 5734,
+   "stops": 75,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:03:05.933465+00:00",
+   "active_services_60d": 33
+  },
+  "cassis-carnoux-roquefort": {
+   "network": "Cassis Carnoux Roquefort",
+   "file": "cassis-carnoux-roquefort.zip",
+   "sha256": "bad84e350f34fb1be63a6c03eb0d6b7b317ed36793c45d4fec32889e5a38746c",
+   "bytes": 163368,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1",
+   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "resource": "Référentiel complet (tous les réseaux)",
+   "publisher": "Métropole d'Aix-Marseille-Provence",
+   "license": "lov2",
+   "agencies": [
+    "Cassis Carnoux Roquefort"
+   ],
+   "agency_ids": [
+    "MRC"
+   ],
+   "routes": 18,
+   "trips": 2448,
+   "stop_times": 29797,
+   "stops": 277,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:03:13.091873+00:00",
+   "active_services_60d": 35
+  },
+  "cote-bleue": {
+   "network": "Côte Bleue",
+   "file": "cote-bleue.zip",
+   "sha256": "b4a7059195f44d583839dbe551db3d052241726ef2371f0880e15323dacf2c87",
+   "bytes": 41471,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1",
+   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "resource": "Référentiel complet (tous les réseaux)",
+   "publisher": "Métropole d'Aix-Marseille-Provence",
+   "license": "lov2",
+   "agencies": [
+    "Côte Bleue"
+   ],
+   "agency_ids": [
+    "CTB"
+   ],
+   "routes": 9,
+   "trips": 333,
+   "stop_times": 3232,
+   "stops": 404,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:03:20.313466+00:00",
+   "active_services_60d": 17
+  },
+  "envia": {
+   "network": "Envia",
+   "file": "envia.zip",
+   "sha256": "6edd9ffcd8d5e0e330da7bdda06cdc5a145fc757a97f0bf015dc0f6b25fcb613",
+   "bytes": 238970,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1",
+   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "resource": "Référentiel complet (tous les réseaux)",
+   "publisher": "Métropole d'Aix-Marseille-Provence",
+   "license": "lov2",
+   "agencies": [
+    "Envia"
+   ],
+   "agency_ids": [
+    "ENV"
+   ],
+   "routes": 29,
+   "trips": 1460,
+   "stop_times": 38959,
+   "stops": 772,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:03:27.541600+00:00",
+   "active_services_60d": 23
+  },
+  "est-etang": {
+   "network": "Est Étang",
+   "file": "est-etang.zip",
+   "sha256": "92fc9f4a43111a18203b70bd51a1393751936defb741284f138fc4882d8ca2d3",
+   "bytes": 345867,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1",
+   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "resource": "Référentiel complet (tous les réseaux)",
+   "publisher": "Métropole d'Aix-Marseille-Provence",
+   "license": "lov2",
+   "agencies": [
+    "Est Étang"
+   ],
+   "agency_ids": [
+    "BDE"
+   ],
+   "routes": 59,
+   "trips": 2263,
+   "stop_times": 47713,
+   "stops": 1337,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:03:34.784661+00:00",
+   "active_services_60d": 14
+  },
+  "gemenos": {
+   "network": "Gémenos",
+   "file": "gemenos.zip",
+   "sha256": "320cf014e2f067a26c5961e8f89c59f481298aceac02f857bbc3f45094d3ce1f",
+   "bytes": 5298,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1",
+   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "resource": "Référentiel complet (tous les réseaux)",
+   "publisher": "Métropole d'Aix-Marseille-Provence",
+   "license": "lov2",
+   "agencies": [
+    "Gémenos"
+   ],
+   "agency_ids": [
+    "CIG"
+   ],
+   "routes": 3,
+   "trips": 18,
+   "stop_times": 200,
+   "stops": 55,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:03:41.803624+00:00",
+   "active_services_60d": 3
+  },
+  "la-ciotat": {
+   "network": "La Ciotat",
+   "file": "la-ciotat.zip",
+   "sha256": "cecedbe54c477c99341f910c137a368270335a84192c49469d84853dd525b9d5",
+   "bytes": 156231,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1",
+   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "resource": "Référentiel complet (tous les réseaux)",
+   "publisher": "Métropole d'Aix-Marseille-Provence",
+   "license": "lov2",
+   "agencies": [
+    "La Ciotat"
+   ],
+   "agency_ids": [
+    "CIO"
+   ],
+   "routes": 9,
+   "trips": 1184,
+   "stop_times": 26729,
+   "stops": 324,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:03:48.944375+00:00",
+   "active_services_60d": 10
+  },
+  "ler-zou": {
+   "network": "LER ! ZOU",
+   "file": "ler-zou.zip",
+   "sha256": "06fde0e1965f81abdba9622d27efc2b986958640d1edb47ac1abfda6fb4a46f6",
+   "bytes": 56629,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1",
+   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "resource": "Référentiel complet (tous les réseaux)",
+   "publisher": "Métropole d'Aix-Marseille-Provence",
+   "license": "lov2",
+   "agencies": [
+    "LER ! ZOU"
+   ],
+   "agency_ids": [
+    "LER"
+   ],
+   "routes": 14,
+   "trips": 352,
+   "stop_times": 4413,
+   "stops": 670,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:03:55.888460+00:00",
+   "active_services_60d": 58
+  },
+  "marseille": {
+   "network": "Marseille",
+   "file": "marseille.zip",
+   "sha256": "2570d1939695bc08ec25b5016c5a370a18a76a647c6128f081c92e3ea1ad41e2",
+   "bytes": 8329521,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1",
+   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "resource": "Référentiel complet (tous les réseaux)",
+   "publisher": "Métropole d'Aix-Marseille-Provence",
+   "license": "lov2",
+   "agencies": [
+    "Marseille"
+   ],
+   "agency_ids": [
+    "RTM"
+   ],
+   "routes": 120,
+   "trips": 55920,
+   "stop_times": 1264625,
+   "stops": 4116,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:08.629081+00:00",
+   "active_services_60d": 70
+  },
+  "metropole-lecar": {
+   "network": "Métropole lecar",
+   "file": "metropole-lecar.zip",
+   "sha256": "90b99e29495ebf5dc36198ae66206e0bfd8a6f0eabc20137bd6e8a94162be557",
+   "bytes": 1787654,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1",
+   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "resource": "Référentiel complet (tous les réseaux)",
+   "publisher": "Métropole d'Aix-Marseille-Provence",
+   "license": "lov2",
+   "agencies": [
+    "Métropole lecar"
+   ],
+   "agency_ids": [
+    "C13"
+   ],
+   "routes": 49,
+   "trips": 29301,
+   "stop_times": 383431,
+   "stops": 1590,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:17.585070+00:00",
+   "active_services_60d": 107
+  },
+  "ouest-etang": {
+   "network": "Ouest Étang",
+   "file": "ouest-etang.zip",
+   "sha256": "edb979130e67bb66ba60432e1ceb875fa9ae1186beeb9e04b0a037c792bf25b2",
+   "bytes": 1398452,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1",
+   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "resource": "Référentiel complet (tous les réseaux)",
+   "publisher": "Métropole d'Aix-Marseille-Provence",
+   "license": "lov2",
+   "agencies": [
+    "Ouest Étang"
+   ],
+   "agency_ids": [
+    "ULY"
+   ],
+   "routes": 181,
+   "trips": 11295,
+   "stop_times": 230191,
+   "stops": 1725,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:25.616564+00:00",
+   "active_services_60d": 21
+  },
+  "salon": {
+   "network": "Salon",
+   "file": "salon.zip",
+   "sha256": "21e6b9e5a082f155762545a65ba4dbf7a5397673f9c81cc0ad520ed2707fe7ea",
+   "bytes": 162493,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1",
+   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "resource": "Référentiel complet (tous les réseaux)",
+   "publisher": "Métropole d'Aix-Marseille-Provence",
+   "license": "lov2",
+   "agencies": [
+    "Salon"
+   ],
+   "agency_ids": [
+    "LIB"
+   ],
+   "routes": 53,
+   "trips": 1432,
+   "stop_times": 18901,
+   "stops": 928,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:32.630723+00:00",
+   "active_services_60d": 17
+  },
+  "sncf-ter": {
+   "network": "SNCF / TER",
+   "file": "sncf-ter.zip",
+   "sha256": "445cab75719dc5c465ac98171c367ca1d8505c79ee543ca1e21b0051536e1385",
+   "bytes": 360026,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1",
+   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
+   "resource": "Référentiel complet (tous les réseaux)",
+   "publisher": "Métropole d'Aix-Marseille-Provence",
+   "license": "lov2",
+   "agencies": [
+    "SNCF / TER"
+   ],
+   "agency_ids": [
+    "TER"
+   ],
+   "routes": 17,
+   "trips": 3656,
+   "stop_times": 41502,
+   "stops": 312,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:39.861641+00:00",
+   "active_services_60d": 660
+  },
+  "reseau-interurbain-fluo-grand-est-ardennes-08": {
+   "network": "Réseau interurbain Fluo Grand-Est - Ardennes (08)",
+   "file": "reseau-interurbain-fluo-grand-est-ardennes-08.zip",
+   "sha256": "151fdadbdaa48f99134536ec76ae5fbbaf5ecea8b1b870ac3d56e939465eab55",
+   "bytes": 131129,
+   "origin": "https://transport.data.gouv.fr/resources/80413/download",
+   "dataset": "Réseau interurbain Fluo Grand-Est - Ardennes (08)",
+   "resource": "Horaires théoriques du réseau Fluo Grand Est dans les Ardennes (GTFS)",
+   "publisher": "Fluo Grand Est",
+   "license": "lov2",
+   "agencies": [
+    "Fluo Grand Est 08"
+   ],
+   "agency_ids": [
+    "676"
+   ],
+   "routes": 266,
+   "trips": 837,
+   "stop_times": 5736,
+   "stops": 1405,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:40.431962+00:00",
+   "active_services_60d": 71
+  },
+  "reseau-interurbain-fluo-grand-est-aube-10": {
+   "network": "Réseau interurbain Fluo Grand-Est - Aube (10)",
+   "file": "reseau-interurbain-fluo-grand-est-aube-10.zip",
+   "sha256": "83112dc6f1d695327d4bbe17f50e3c41d97925141d1f4ce241f8c0d4b1638973",
+   "bytes": 21582,
+   "origin": "https://transport.data.gouv.fr/resources/80415/download",
+   "dataset": "Réseau interurbain Fluo Grand-Est - Aube (10)",
+   "resource": "Horaires théoriques du réseau Fluo Grand Est dans l'Aube (GTFS)",
+   "publisher": "Fluo Grand Est",
+   "license": "lov2",
+   "agencies": [
+    "Fluo Grand Est 10"
+   ],
+   "agency_ids": [
+    "288"
+   ],
+   "routes": 12,
+   "trips": 133,
+   "stop_times": 947,
+   "stops": 157,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:40.454192+00:00",
+   "active_services_60d": 24
+  },
+  "reseau-interurbain-fluo-grand-est-bas-rhin-67": {
+   "network": "Réseau interurbain Fluo Grand-Est - Bas-Rhin (67)",
+   "file": "reseau-interurbain-fluo-grand-est-bas-rhin-67.zip",
+   "sha256": "725f015963f14d10fb509df3340b85652993ebd89b5fed84f224cc4f9074f60f",
+   "bytes": 218346,
+   "origin": "https://transport.data.gouv.fr/resources/80417/download",
+   "dataset": "Réseau interurbain Fluo Grand-Est - Bas-Rhin (67)",
+   "resource": "Horaires théoriques du réseau Fluo Grand Est dans le Bas-Rhin (GTFS)",
+   "publisher": "Fluo Grand Est",
+   "license": "lov2",
+   "agencies": [
+    "Fluo Grand Est 67"
+   ],
+   "agency_ids": [
+    "450"
+   ],
+   "routes": 49,
+   "trips": 1721,
+   "stop_times": 27064,
+   "stops": 1515,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:40.630651+00:00",
+   "active_services_60d": 23
+  },
+  "reseau-interurbain-fluo-grand-est-haut-rhin-68": {
+   "network": "Réseau interurbain Fluo Grand-Est - Haut-Rhin (68)",
+   "file": "reseau-interurbain-fluo-grand-est-haut-rhin-68.zip",
+   "sha256": "fab350e145a58ade52ed8bbb1ccd2eb48c7f7b6ebe41d8d1868a8a127768a4fa",
+   "bytes": 328494,
+   "origin": "https://transport.data.gouv.fr/resources/80419/download",
+   "dataset": "Réseau interurbain Fluo Grand-Est - Haut-Rhin (68)",
+   "resource": "Horaires théoriques du réseau Fluo Grand Est dans le Haut-Rin (GTFS)",
+   "publisher": "Fluo Grand Est",
+   "license": "lov2",
+   "agencies": [
+    "REGION GRAND EST"
+   ],
+   "agency_ids": [
+    "48"
+   ],
+   "routes": 360,
+   "trips": 2290,
+   "stop_times": 24968,
+   "stops": 2785,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:40.850801+00:00",
+   "active_services_60d": 242
+  },
+  "reseau-interurbain-fluo-grand-est-haute-marne-52": {
+   "network": "Réseau interurbain Fluo Grand-Est - Haute-Marne (52)",
+   "file": "reseau-interurbain-fluo-grand-est-haute-marne-52.zip",
+   "sha256": "46f21aa4dfa690bf687d2fbefe5271ef9152ad3891717dddeba1a0f06908f29f",
+   "bytes": 132671,
+   "origin": "https://transport.data.gouv.fr/resources/81989/download",
+   "dataset": "Réseau interurbain Fluo Grand-Est - Haute-Marne (52)",
+   "resource": "Horaires théoriques du réseau Fluo Grand Est en Haute-Marne (GTFS)",
+   "publisher": "Fluo Grand Est",
+   "license": "lov2",
+   "agencies": [
+    "Fluo Grand Est 52"
+   ],
+   "agency_ids": [
+    "618"
+   ],
+   "routes": 198,
+   "trips": 568,
+   "stop_times": 3535,
+   "stops": 1121,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:40.993503+00:00",
+   "active_services_60d": 173
+  },
+  "reseau-interurbain-fluo-grand-est-marne-51": {
+   "network": "Réseau interurbain Fluo Grand-Est - Marne (51)",
+   "file": "reseau-interurbain-fluo-grand-est-marne-51.zip",
+   "sha256": "433c2939689aa5fbfbc054756f6d8e13b535e27d88fb5157091a8f540227fc6f",
+   "bytes": 20969,
+   "origin": "https://transport.data.gouv.fr/resources/80421/download",
+   "dataset": "Réseau interurbain Fluo Grand-Est - Marne (51)",
+   "resource": "Horaires théoriques du réseau Fluo Grand Est dans la Marne (GTFS)",
+   "publisher": "Fluo Grand Est",
+   "license": "lov2",
+   "agencies": [
+    "Fluo Grand Est 51"
+   ],
+   "agency_ids": [
+    "85"
+   ],
+   "routes": 9,
+   "trips": 130,
+   "stop_times": 1042,
+   "stops": 181,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:41.012358+00:00",
+   "active_services_60d": 16
+  },
+  "reseau-interurbain-fluo-grand-est-meurthe-et-moselle-5": {
+   "network": "Réseau interurbain Fluo Grand-Est - Meurthe-et-Moselle (54)",
+   "file": "reseau-interurbain-fluo-grand-est-meurthe-et-moselle-5.zip",
+   "sha256": "fa2fc962ceb21aab828489d57ac8c078d562affd4f7617fe79c6117979dba6df",
+   "bytes": 245367,
+   "origin": "https://transport.data.gouv.fr/resources/80423/download",
+   "dataset": "Réseau interurbain Fluo Grand-Est - Meurthe-et-Moselle (54)",
+   "resource": "Horaires théoriques du réseau Fluo Grand Est en Meurthe-et-Moselle (GTFS)",
+   "publisher": "Fluo Grand Est",
+   "license": "lov2",
+   "agencies": [
+    "Fluo Grand Est 54"
+   ],
+   "agency_ids": [
+    "39"
+   ],
+   "routes": 223,
+   "trips": 984,
+   "stop_times": 11731,
+   "stops": 2712,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:41.235686+00:00",
+   "active_services_60d": 186
+  },
+  "reseau-interurbain-fluo-grand-est-meuse-55": {
+   "network": "Réseau interurbain Fluo Grand-Est - Meuse (55)",
+   "file": "reseau-interurbain-fluo-grand-est-meuse-55.zip",
+   "sha256": "9fc4cd12250708079d607d6bd4b8cf64420c2ea3e5640b4fadc9c1bef31f49d1",
+   "bytes": 202076,
+   "origin": "https://transport.data.gouv.fr/resources/80425/download",
+   "dataset": "Réseau interurbain Fluo Grand-Est - Meuse (55)",
+   "resource": "Horaires théoriques du réseau Fluo Grand Est dans la Meuse (GTFS)",
+   "publisher": "Fluo Grand Est",
+   "license": "lov2",
+   "agencies": [
+    "Fluo Grand Est 55"
+   ],
+   "agency_ids": [
+    "34"
+   ],
+   "routes": 296,
+   "trips": 1303,
+   "stop_times": 10233,
+   "stops": 1678,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:41.417532+00:00",
+   "active_services_60d": 158
+  },
+  "reseau-interurbain-fluo-grand-est-moselle-57": {
+   "network": "Réseau interurbain Fluo Grand-Est - Moselle (57)",
+   "file": "reseau-interurbain-fluo-grand-est-moselle-57.zip",
+   "sha256": "45fbf548b4f901972185d73c8c18a3aa383f4a7e2a00dec03558db38b8e8937e",
+   "bytes": 628165,
+   "origin": "https://transport.data.gouv.fr/resources/80427/download",
+   "dataset": "Réseau interurbain Fluo Grand-Est - Moselle (57)",
+   "resource": "Horaires théoriques du réseau Fluo Grand Est en Moselle (GTFS)",
+   "publisher": "Fluo Grand Est",
+   "license": "lov2",
+   "agencies": [
+    "Fluo Grand Est 57"
+   ],
+   "agency_ids": [
+    "619"
+   ],
+   "routes": 423,
+   "trips": 2725,
+   "stop_times": 40044,
+   "stops": 4901,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:41.932321+00:00",
+   "active_services_60d": 275
+  },
+  "reseau-interurbain-fluo-grand-est-vosges-88": {
+   "network": "Réseau interurbain Fluo Grand-Est - Vosges (88)",
+   "file": "reseau-interurbain-fluo-grand-est-vosges-88.zip",
+   "sha256": "8434a47200c36507e2788a99a64026afb5b7f9707b32b26b2bc6751d5c98a642",
+   "bytes": 253760,
+   "origin": "https://transport.data.gouv.fr/resources/80429/download",
+   "dataset": "Réseau interurbain Fluo Grand-Est - Vosges (88)",
+   "resource": "Horaires théoriques du réseau Fluo Grand Est dans les Vosges (GTFS)",
+   "publisher": "Fluo Grand Est",
+   "license": "lov2",
+   "agencies": [
+    "Fluo Grand Est 88"
+   ],
+   "agency_ids": [
+    "31"
+   ],
+   "routes": 327,
+   "trips": 1283,
+   "stop_times": 13126,
+   "stops": 2748,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:42.154398+00:00",
+   "active_services_60d": 174
+  },
+  "reseau-urbain-arc-en-ciel-perimetre-caudresis-catesis": {
+   "network": "Réseau urbain Arc-en-ciel - Périmètre Caudrésis-Catésis",
+   "file": "reseau-urbain-arc-en-ciel-perimetre-caudresis-catesis.zip",
+   "sha256": "30942c2a65f399850f30992cacadc226d5768d03d6c192300401aa9b6b26d2a2",
+   "bytes": 47469,
+   "origin": "https://transport.data.gouv.fr/resources/83396/download",
+   "dataset": "Réseau urbain Arc-en-ciel - Périmètre Caudrésis-Catésis",
+   "resource": "Fichier GFTS - Réseau Hauts-de-France - Secteur Caudrésis-Catésis",
+   "publisher": "Communauté d'Agglomération du Caudrésis et du Catésis",
+   "license": "lov2",
+   "agencies": [
+    "RHDF-59-P3B"
+   ],
+   "agency_ids": [
+    "59_035"
+   ],
+   "routes": 11,
+   "trips": 186,
+   "stop_times": 2976,
+   "stops": 549,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:42.188613+00:00",
+   "active_services_60d": 12
+  },
+  "sncf-voyageurs": {
+   "network": "SNCF VOYAGEURS",
+   "file": "sncf-voyageurs.zip",
+   "sha256": "bd0ad95abf6b4c3613c138a12909782100b1b19da16668bd3cd23116058b6022",
+   "bytes": 438462,
+   "origin": "https://transport.data.gouv.fr/resources/83620/download",
+   "dataset": "Trains régionaux Hauts-de-France mobilités",
+   "resource": "Données réseau ferré_GTFS",
+   "publisher": "Région Hauts-de-France",
+   "license": "notspecified",
+   "agencies": [
+    "SNCF VOYAGEURS"
+   ],
+   "agency_ids": [
+    "1187"
+   ],
+   "routes": 62,
+   "trips": 4351,
+   "stop_times": 36437,
+   "stops": 737,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:42.837621+00:00",
+   "active_services_60d": 700
+  },
+  "sncf-voyageurs-ea": {
+   "network": "SNCF Voyageurs EA",
+   "file": "sncf-voyageurs-ea.zip",
+   "sha256": "ead9f12e8f726be64744c7861012c6af273943c469f54e626f88e5d3c94ebae1",
+   "bytes": 83096,
+   "origin": "https://transport.data.gouv.fr/resources/83620/download",
+   "dataset": "Trains régionaux Hauts-de-France mobilités",
+   "resource": "Données réseau ferré_GTFS",
+   "publisher": "Région Hauts-de-France",
+   "license": "notspecified",
+   "agencies": [
+    "SNCF Voyageurs EA"
+   ],
+   "agency_ids": [
+    "5235"
+   ],
+   "routes": 10,
+   "trips": 731,
+   "stop_times": 6555,
+   "stops": 208,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:43.112523+00:00",
+   "active_services_60d": 104
+  },
+  "programme-des-vols-finist-air": {
+   "network": "Programme des vols Finist'Air",
+   "file": "programme-des-vols-finist-air.zip",
+   "sha256": "404bce2f992c42d3c198b133dc8882d276210d0c20dfa6352ba919d65510981e",
+   "bytes": 1979,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/073a6dbc-2bef-4088-afe4-68a29dd4e796",
+   "dataset": "Programme des vols Finist'Air",
+   "resource": "Finist'Air - Région Bretagne",
+   "publisher": "Région Bretagne",
+   "license": "odc-odbl",
+   "agencies": [
+    "Finist'Air"
+   ],
+   "agency_ids": [
+    "69"
+   ],
+   "routes": 1,
+   "trips": 6,
+   "stop_times": 12,
+   "stops": 2,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:43.114863+00:00",
+   "active_services_60d": 2
+  },
+  "flixbus-eu": {
+   "network": "FlixBus-eu",
+   "file": "flixbus-eu.zip",
+   "sha256": "204035befa48272f55cab1731584403e6cdea729d1f2a529a4d2e26b9e42a504",
+   "bytes": 2895324,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/30d94e83-48a4-4c44-8a96-c082377f5221",
+   "dataset": "Réseau européen FlixBus et FlixTrain",
+   "resource": "Horaires Flixbus Europe",
+   "publisher": "Flixbus France",
+   "license": "odc-odbl",
+   "agencies": [
+    "FlixBus-eu"
+   ],
+   "agency_ids": [
+    "FLIXBUS-eu"
+   ],
+   "routes": 1230,
+   "trips": 18490,
+   "stop_times": 125696,
+   "stops": 1966,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:45.764117+00:00",
+   "active_services_60d": 18490
+  },
+  "flixtrain-eu": {
+   "network": "FlixTrain-eu",
+   "file": "flixtrain-eu.zip",
+   "sha256": "ab4fd3764a8fc2b62d721b7524040fca9a47825090b46aad2c41fe83c9bea2f2",
+   "bytes": 35028,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/30d94e83-48a4-4c44-8a96-c082377f5221",
+   "dataset": "Réseau européen FlixBus et FlixTrain",
+   "resource": "Horaires Flixbus Europe",
+   "publisher": "Flixbus France",
+   "license": "odc-odbl",
+   "agencies": [
+    "FlixTrain-eu"
+   ],
+   "agency_ids": [
+    "FLIXTRAIN-eu"
+   ],
+   "routes": 3,
+   "trips": 244,
+   "stop_times": 2393,
+   "stops": 42,
+   "source_updated_at": null,
+   "importedAt": "2026-12-06T16:04:46.723305+00:00",
+   "active_services_60d": 244
   }
  },
  "errors": {
