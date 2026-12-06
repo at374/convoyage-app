@@ -1,0 +1,44 @@
+name: Validate six Bouches-du-Rhone local GTFS engines
+on:
+  pull_request:
+    paths:
+      - 'transport-mission-hub.js'
+      - '.github/workflows/test-bouches-du-rhone-engines.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bouches-du-rhone-engines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Extract route pairs from six official agency feeds
+        run: |
+          python3 -I scripts/moteurs_regionaux_paires.py /tmp/bouches-du-rhone-pairs.json cassis-carnoux-roquefort cote-bleue est-etang gemenos la-ciotat ouest-etang
+      - name: Test every feed through the real local routing engine
+        run: |
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/bouches-du-rhone-pairs.json
+          python3 - <<'PY'
+          import json
+          rows=json.load(open('/tmp/bouches-du-rhone-pairs.json'))
+          ids=["cassis-carnoux-roquefort","cote-bleue","est-etang","gemenos","la-ciotat","ouest-etang"]
+          for ident in ids:
+              group=[r for r in rows if r.get('id')==ident]
+              assert group, 'No route sample for '+ident
+              assert all(not r.get('error') and r.get('status')!='calendrier_expire' for r in group), group
+              assert any(r.get('from') and r.get('to') for r in group), 'No usable route for '+ident
+              print(ident, sum(1 for r in group if r.get('from') and r.get('to')), 'route pair(s)')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bouches-du-rhone-route-pairs
+          path: /tmp/bouches-du-rhone-pairs.json
+          if-no-files-found: ignore
