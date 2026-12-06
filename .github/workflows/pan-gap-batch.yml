@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - '.github/workflows/pan-gap-batch.yml'
+      - 'scripts/pair_pan_gtfs_realtime.py'
+      - 'scripts/verifier-gtfs-rt.py'
+      - 'data/gtfs/manifest.json'
   workflow_dispatch:
 permissions:
   contents: read
@@ -150,6 +153,8 @@ jobs:
           (folder/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
           print(json.dumps(report,ensure_ascii=False,indent=2))
           PY
+      - name: Pair GTFS-RT feeds with the exact published timetable by official dataset ID
+        run: python3 scripts/pair_pan_gtfs_realtime.py
       - uses: actions/upload-artifact@v4
         with:
           name: national-gtfs-gap-candidates
