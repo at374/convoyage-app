@@ -389,7 +389,11 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   const vehicleKey=trajet=>{
    const legs=Array.isArray(trajet.legs)?trajet.legs:[];
    const trips=legs.map(leg=>String(leg?.tripId||'').trim());
-   if(legs.length&&trips.every(Boolean))return trips.join('>');
+   // Conserver les différents arrêts d'un même véhicule : le meilleur arrêt
+   // dépend de la marche finale jusqu'à l'adresse exacte de la mission.
+   if(legs.length&&trips.every(Boolean))return JSON.stringify(legs.map(leg=>[
+    String(leg.tripId),String(leg.from||''),String(leg.to||'')
+   ]));
    return JSON.stringify([trajet.departure,trajet.line||'',trajet.from||'',trajet.to||'']);
   };
   for(const trajet of liste){
