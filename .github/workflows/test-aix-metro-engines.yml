@@ -2,8 +2,9 @@ name: Validate Aix-Marseille Provence GTFS local engines
 on:
   pull_request:
     paths:
-      - 'transport-mission-hub.js'
-      - '.github/workflows/test-aix-metro-engines.yml'
+      - 'scripts/moteurs_regionaux_paires.py'
+      - 'scripts/verifier-moteurs-regionaux.cjs'
+      - 'tests/force-full-regional-regression.trigger'
   workflow_dispatch:
 permissions:
   contents: read
