@@ -1,0 +1,80 @@
+name: Targeted GTFS refresh — Sillages Grasse urban
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh-sillages-grasse.yml'
+      - 'scripts/build_regional_gtfs.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  # Separate publication lock from the long full-region build; publish_gtfs.py
+  # reconciles this one-feed update with any concurrent regional publication.
+  group: regional-gtfs-sillages-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run regional GTFS builder tests
+        run: |
+          python3 -I tests/python/test_build_regional_gtfs.py
+          python3 -I tests/python/test_publier_gtfs.py
+      - name: Download only the official urban Sillages feed
+        run: python3 -I scripts/build_regional_gtfs.py --networks sillages-grasse --out data/gtfs
+      - name: Confirm the urban Sillages archive and manifest
+        run: |
+          python3 - <<'PY'
+          import json, zipfile
+          path = 'data/gtfs/sillages-grasse.zip'
+          with zipfile.ZipFile(path) as archive:
+              bad = archive.testzip()
+              assert bad is None, f'Corrupt member: {bad}'
+              names = set(archive.namelist())
+              required = {'agency.txt', 'routes.txt', 'trips.txt', 'stops.txt', 'stop_times.txt'}
+              assert required <= names, f'Missing tables: {required - names}'
+          manifest = json.load(open('data/gtfs/manifest.json', encoding='utf-8'))
+          network = manifest['networks']['sillages-grasse']
+          assert network['file'] == 'sillages-grasse.zip'
+          assert network.get('routes', 0) >= 1
+          assert network.get('trips', 0) >= 1
+          assert network.get('stops', 0) >= 1
+          print('Sillages urbain:', network.get('routes'), 'lignes,',
+                network.get('trips'), 'courses,', network.get('stops'), 'arrêts')
+          PY
+      - name: Publish only the validated Sillages archive and manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- data/gtfs/sillages-grasse.zip data/gtfs/manifest.json
+          if git diff --cached --quiet; then echo 'Sillages archive already current'; exit 0; fi
+          depart=$(git rev-parse HEAD)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'data(gtfs): publish validated urban Sillages timetable'
+          produit=$(git rev-parse HEAD)
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            python3 -I scripts/publier_gtfs.py "$depart" "$produit"
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m 'data(gtfs): publish validated urban Sillages timetable'
+            if git push origin HEAD:main; then
+              gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" || true
+              exit 0
+            fi
+            sleep 5
+          done
+          echo '::error::Could not publish the validated Sillages archive'
+          exit 1
