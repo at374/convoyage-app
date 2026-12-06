@@ -136,6 +136,8 @@ FILTERED_MIRROR = [
      'pattern': r'^zop:2$', 'route_ids': {'ZOP:400', 'ZOP:430', 'ZOP:480', 'ZOP:481', 'ZOP:482', 'ZOP:483', 'ZOP:904', 'ZOP:905', 'ZOP:910', 'ZOP:913', 'ZOP:915', 'ZOP:920', 'ZOP:916', 'ZOP:924', 'ZOP:926'},
      'bounds': [43.80, 4.76, 44.56, 6.67], 'keep_transfers': True, 'download_limit': 120 * 1024 * 1024},
     {'id': 'vai-embrun', 'network': 'Vaï Embrun', 'dataset': 'reseau-vai-embrun', 'url': 'https://transport.data.gouv.fr/resources/84175/download', 'bounds': [44.49,6.42,44.61,6.57]},
+    # CVL Mobilité : ligne régulière A uniquement ; emprise provisoire à contrôler sur stops.txt.
+    {'id': 'cvl-chinon-ligne-a', 'network': 'CVL Mobilité Chinon – ligne A', 'dataset': 'reseau-cvlmobilite-plan-de-transport-theorique-ligne-a-format-gtfs', 'url': 'https://transport.data.gouv.fr/resources/82150/download', 'bounds': [47.05, 0.05, 47.40, 0.40]},
     {'id': 'tig-issoudun', 'network': 'TIG+R Issoudun', 'dataset': 'issoudun-offre-theorique-mobilite-reseau-urbain', 'url': 'https://transport.data.gouv.fr/resources/83531/download', 'bounds': [46.70,1.75,47.15,2.25]},
     {'id': 'u-vagabondu', 'network': 'U Vagabondu', 'dataset': 'u-vagabondu', 'url': 'https://transport.data.gouv.fr/resources/84068/download', 'bounds': [41.95,8.48,42.45,9.12]},
     {'id': 'a-citadina', 'network': 'A Citadina Porto-Vecchio', 'url': 'https://transport.data.gouv.fr/resources/81252/download', 'bounds': [41.45,9.12,41.72,9.42]},
