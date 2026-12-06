@@ -1,0 +1,44 @@
+name: Validate four more Fluo Grand Est GTFS engines
+on:
+  pull_request:
+    paths:
+      - 'transport-mission-hub.js'
+      - '.github/workflows/test-fluo-grand-est-next-four.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fluo-grand-est:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Extract route pairs from four official Fluo GTFS feeds
+        run: |
+          python3 -I scripts/moteurs_regionaux_paires.py /tmp/fluo-next-four.json fluo-grand-est-ardennes fluo-grand-est-marne fluo-grand-est-meurthe-moselle fluo-grand-est-bas-rhin
+      - name: Verify the four feeds through the local routing engine
+        run: |
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/fluo-next-four.json
+          python3 - <<'PY'
+          import json
+          rows=json.load(open('/tmp/fluo-next-four.json'))
+          ids=('fluo-grand-est-ardennes','fluo-grand-est-marne','fluo-grand-est-meurthe-moselle','fluo-grand-est-bas-rhin')
+          for ident in ids:
+              group=[r for r in rows if r.get('id')==ident]
+              assert group, 'No route sample for '+ident
+              assert all(not r.get('error') and r.get('status')!='calendrier_expire' for r in group), group
+              assert any(r.get('from') and r.get('to') for r in group), 'No usable route for '+ident
+              print(ident, sum(1 for r in group if r.get('from') and r.get('to')), 'route pair(s)')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fluo-grand-est-next-four-route-pairs
+          path: /tmp/fluo-next-four.json
+          if-no-files-found: ignore
