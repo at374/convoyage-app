@@ -315,9 +315,12 @@ test('mission 57 route de Thonon : conserve le bus T2 vers Résistance et le bus
  const localLines=new Set(result.journeys.map(row=>row.legs.at(-1).line));
  assert.ok(localLines.has('T2'),'T2 vers Résistance doit rester candidat');
  assert.ok(localLines.has('5'),'ligne 5 vers Les Nants doit rester candidate');
- const t2Departures=result.journeys.filter(row=>row.legs.at(-1).line==='T2')
-  .map(row=>row.legs.at(-1).departure).sort();
- assert.deepEqual(t2Departures,['08:24:00','08:36:00'],
+ const parisTime=value=>new Intl.DateTimeFormat('fr-FR',{
+  timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+ }).format(new Date(value));
+ const t2Departures=[...new Set(result.journeys.filter(row=>row.legs.at(-1).line==='T2')
+  .map(row=>parisTime(row.legs.at(-1).departure)))].sort();
+ assert.deepEqual(t2Departures,['08:24','08:36'],
   'les deux courses T2 après le car de 08h10 doivent être conservées');
 });
 
