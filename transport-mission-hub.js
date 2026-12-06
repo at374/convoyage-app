@@ -1347,6 +1347,8 @@ const LOCAL_GTFS_NETWORKS=[
  ['reseau-urbain-pybus','Pybus — Parthenay-Gâtine','reseau-urbain-pybus.zip',[46.636911,-0.264035,46.654995,-0.21674]],
  ['reseau-urbain-t-bus',"T’Bus — Thouarsais",'reseau-urbain-t-bus.zip',[46.972778,-0.244927,47.004349,-0.173143]],
  ['reseau-urbain-hilagobus-et-gillobus','Hilagobus et Gillobus — Vendée','reseau-urbain-hilagobus-et-gillobus.zip',[46.68261291,-1.97824908,46.77199,-1.90953]],
+ ['aleop-ter','Aléop TER — services ferroviaires régionaux','aleop-ter.zip',[47.1972,-2.50734,47.99587456,1.904242]],
+ ['cvl-mobilite','CVL Mobilité — Chinon et environs','reseau-urbain-cvl-mobilite.zip',[47.163436,0.156412,47.28484,0.291587]],
  ['bretagne-linevia-guer','LINEVIA Guer','linevia-guer.zip',[47.651,-2.116,47.734,-2.077]],
  ['pdl-linevia-savenay','LINEVIA Savenay','linevia-savenay.zip',[47.527,-2.06,47.675,-1.737]],
  ['bretagne-maury-56','MAURY Morbihan (56)','maury-56.zip',[47.591,-2.269,47.727,-2.102]],
