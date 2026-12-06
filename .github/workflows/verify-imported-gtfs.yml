@@ -1,0 +1,26 @@
+name: Verify imported GTFS with app indexer
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/verify-imported-gtfs.yml'
+      - 'scripts/verify_imported_gtfs.cjs'
+      - 'data/gtfs/**'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify every imported GTFS through the application indexer
+        run: node scripts/verify_imported_gtfs.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: imported-gtfs-route-verification
+          path: audit/imported-gtfs-verification.json

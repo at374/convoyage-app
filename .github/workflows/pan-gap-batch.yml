@@ -1,0 +1,191 @@
+name: PAN GTFS gap batch
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/pan-gap-batch.yml'
+      - 'scripts/pair_pan_gtfs_realtime.py'
+      - 'scripts/verifier-gtfs-rt.py'
+      - 'data/gtfs/manifest.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch national catalogue
+        run: |
+          mkdir -p audit
+          node scripts/otp-pan-discover.cjs --national --realtime > audit/pan-realtime.json
+          node scripts/otp-pan-discover.cjs --national > audit/pan.json
+      - name: Compare with current manifest
+        run: |
+          python3 - <<'PY'
+          import json, re, unicodedata
+          from urllib.parse import urlsplit
+          m=json.load(open('data/gtfs/manifest.json'))['networks']
+          p=json.load(open('audit/pan.json'))['resources']
+          apis=json.load(open('audit/pan-realtime.json'))['resources']
+          api_by_dataset={}
+          for a in apis:
+              if a.get('url') and a.get('isAvailable') is not False:
+                  api_by_dataset.setdefault(a.get('datasetId'),[]).append(a)
+          def norm(s):
+              return re.sub(r'[^a-z0-9]+',' ',''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if not unicodedata.combining(c))).strip()
+          origins={str(v.get('origin','')).rstrip('/') for v in m.values()}
+          names={norm(v.get('network','')) for v in m.values()}
+          missing=[]
+          for r in p:
+              if not r.get('url') or r.get('isAvailable') is False: continue
+              if r['url'].rstrip('/') in origins or norm(r.get('dataset')) in names: continue
+              if re.search(r'\b(bateaux?|bacs?|ferries|maritime)\b',norm(r.get('dataset'))): continue
+              r['realtime_apis']=api_by_dataset.get(r.get('datasetId'),[])
+              r['source_priority']='api_then_static' if r['realtime_apis'] else 'static'
+              missing.append(r)
+          terms=['auvergne','rhone','savoie','isere','ain','ardeche','drome','loire','cantal','allier','puy de dome','saone et loire','jura','hautes alpes','vaucluse','gard','lozere','aveyron','corr eze','correze','creuse']
+          def rank(r):
+              s=norm(' '.join(str(r.get(k) or '') for k in ('dataset','publisher','resource')))
+              return (0 if any(t in s for t in terms[:12]) else 1 if any(t in s for t in terms[12:]) else 2,0 if r['realtime_apis'] else 1,s)
+          missing.sort(key=rank)
+          out={'manifest_count':len(m),'catalogue_count':len(p),'candidate_count':len(missing),'realtime_resource_count':len(apis),'api_candidate_count':sum(bool(r['realtime_apis']) for r in missing),'warning':'Unmatched source candidates, not proven missing networks; aggregate coverage and aliases require review.','candidates':missing}
+          json.dump(out,open('audit/gaps.json','w'),ensure_ascii=False,indent=2)
+          print(json.dumps({**out,'candidates':missing[:40]},ensure_ascii=False,indent=2))
+          PY
+      - name: Retrieve all eligible GTFS realtime endpoints
+        run: |
+          python3 -m pip install --quiet gtfs-realtime-bindings
+          python3 - <<'PY'
+          import json, re, unicodedata, pathlib, urllib.request, concurrent.futures
+          from google.transit import gtfs_realtime_pb2
+          def norm(s):
+              return ''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c))
+          resources=json.load(open('audit/pan-realtime.json'))['resources']
+          terms=r'\b(auvergne|rhone|savoie|isere|ardeche|drome|cantal|allier|annecy|grenoble|chambery|annemasse|lyon|val d.isere|valmorel|cars region loire|puy de dome)\b'
+          nearby=r'\b(bourgogne|franche comte|jura|saone et loire|nievre|hautes alpes|alpes de haute provence|vaucluse|gard|lozere|aveyron|correze|creuse|cher|indre|macon|chalon|nevers|lons le saunier|gap|manosque|avignon|nimes|ales|mende|rodez|brive|gueret|bourges|chateauroux|zou)\b'
+          south=r'\b(occitanie|provence|cote d.azur|nouvelle aquitaine|centre val de loire|bouches du rhone|var|alpes maritimes|herault|aude|pyrenees orientales|ariege|haute garonne|tarn|tarn et garonne|gers|hautes pyrenees|lot|lot et garonne|dordogne|gironde|landes|pyrenees atlantiques|charente|haute vienne|indre et loire|loir et cher|loiret|eure et loir|marseille|aix en provence|nice|toulon|montpellier|perpignan|toulouse|albi|montauban|auch|tarbes|cahors|agen|perigueux|bordeaux|pau|bayonne|angouleme|limoges|tours|blois|orleans|chartres|remi|lio|tisseo|tam montpellier|rtm|lignes d.azur|tbm|fil bleu|tao)\b'
+          west=r'\b(bretagne|pays de la loire|loire atlantique|maine et loire|mayenne|sarthe|vendee|morbihan|finistere|cotes d.armor|ille et vilaine|deux sevres|vienne|charente maritime|nantes|angers|laval|le mans|la roche sur yon|rennes|brest|lorient|vannes|quimper|saint brieuc|saint malo|niort|poitiers|la rochelle|rochefort|saintes|aleop|breizhgo|korrigo|star rennes|tan nantes|irigo|setram|bibus|yelo|vitalis|tanlib)\b'
+          north_east=r'\b(normandie|hauts de france|grand est|champagne ardenne|alsace|lorraine|calvados|manche|orne|eure|seine maritime|nord|pas de calais|somme|aisne|oise|ardennes|marne|aube|haute marne|meuse|meurthe et moselle|moselle|vosges|bas rhin|haut rhin|rouen|caen|le havre|cherbourg|dieppe|evreux|alencon|lille|dunkerque|calais|boulogne sur mer|arras|lens|douai|valenciennes|cambrai|maubeuge|amiens|beauvais|compiegne|saint quentin|laon|soissons|reims|troyes|charleville mezieres|chalons en champagne|metz|nancy|epinal|strasbourg|colmar|mulhouse|fluo|atoumod|nomad|ilevia|amétis|ametis|astuce|twisto|lio le havre|soléa|solea|stan nancy|le met|stibus)\b'
+          selected={}
+          for a in resources:
+              label=norm(' '.join(str(a.get(k) or '') for k in ('dataset','publisher','resource')))
+              if a.get('url') and a.get('isAvailable') is not False and not re.search(r'\b(bateaux?|bacs?|ferries|maritime)\b',label) and norm(a.get('format',''))=='gtfs-rt':
+                  a['zone_priority']=0 if re.search(terms,label) else 1 if re.search(nearby,label) else 2 if re.search(south,label) else 3 if re.search(west,label) else 4 if re.search(north_east,label) else 5
+                  selected.setdefault(a['url'],a)
+          folder=pathlib.Path('audit/api-samples')
+          folder.mkdir(exist_ok=True)
+          def fetch(item):
+              i,a=item
+              out={'dataset':a.get('dataset'),'resource':a.get('resource'),'url':a['url']}
+              try:
+                  req=urllib.request.Request(a['url'],headers={'User-Agent':'ConvoyageUltra feed audit/1.0'})
+                  with urllib.request.urlopen(req,timeout=25) as response:
+                      data=response.read(12*1024*1024+1)
+                  if len(data)>12*1024*1024: raise ValueError('sample exceeds size limit')
+                  msg=gtfs_realtime_pb2.FeedMessage()
+                  msg.ParseFromString(data)
+                  if not msg.IsInitialized(): raise ValueError('missing required protobuf fields')
+                  (folder/f'{i:03}.pb').write_bytes(data)
+                  out.update(status='parsed',bytes=len(data),timestamp=msg.header.timestamp,entities=len(msg.entity),trip_updates=sum(e.HasField('trip_update') for e in msg.entity),alerts=sum(e.HasField('alert') for e in msg.entity),vehicles=sum(e.HasField('vehicle') for e in msg.entity))
+              except Exception as e:
+                  out.update(status='failed',error=str(e))
+              return out
+          batch=sorted(selected.values(),key=lambda a:(a['zone_priority'],str(a.get('dataset'))))
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+              results=list(pool.map(fetch,enumerate(batch)))
+          other=[a for a in resources if norm(a.get('format',''))!='gtfs-rt']
+          (folder/'other-api-formats.json').write_text(json.dumps(other,ensure_ascii=False,indent=2))
+          report={'other_format_resources':len(other),'eligible':len(selected),'attempted':len(batch),'parsed':sum(r['status']=='parsed' for r in results),'results':results,'warning':'Samples only; route ID matching and freshness required before integration.'}
+          (folder/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - name: Retrieve public SIRI and SIRI Lite samples
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, urllib.request, urllib.error, concurrent.futures, re, unicodedata, xml.etree.ElementTree as ET
+          def norm(s):
+              return ''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if not unicodedata.combining(c))
+          resources=json.load(open('audit/api-samples/other-api-formats.json'))
+          selected={}
+          for a in resources:
+              label=norm(' '.join(str(a.get(k) or '') for k in ('dataset','resource')))
+              if a.get('url') and a.get('isAvailable') is not False and not re.search(r'\b(bateaux?|bacs?|ferries|maritime)\b',label):
+                  selected.setdefault(a['url'],a)
+          folder=pathlib.Path('audit/siri-samples')
+          folder.mkdir(exist_ok=True)
+          def fetch(item):
+              i,a=item
+              out={'dataset':a.get('dataset'),'resource':a.get('resource'),'format':a.get('format'),'url':a['url']}
+              try:
+                  req=urllib.request.Request(a['url'],headers={'User-Agent':'ConvoyageUltra feed audit/1.0','Accept':'application/json, application/xml, text/xml'})
+                  with urllib.request.urlopen(req,timeout=25) as response:
+                      data=response.read(12*1024*1024+1)
+                  if len(data)>12*1024*1024: raise ValueError('sample exceeds size limit')
+                  if not data.strip(): raise ValueError('empty response')
+                  try:
+                      obj=json.loads(data)
+                      if not isinstance(obj,dict): raise ValueError('unexpected JSON structure')
+                      keys=list(obj)
+                      if 'Siri' not in keys and 'ServiceDelivery' not in keys: raise ValueError('JSON is not a SIRI response')
+                      if 'ServiceDelivery' in obj: delivery=obj['ServiceDelivery']
+                      else: delivery=obj['Siri'].get('ServiceDelivery',{})
+                      if not isinstance(delivery,dict) or not any(k.endswith('Delivery') for k in delivery): raise ValueError('no SIRI service delivery; endpoint may need parameters')
+                      suffix='json'
+                  except (json.JSONDecodeError,UnicodeDecodeError):
+                      root=ET.fromstring(data)
+                      keys=[e.tag.split('}')[-1] for e in root.iter()]
+                      if 'Siri' not in keys or 'ServiceDelivery' not in keys or not any(k.endswith('Delivery') and k!='ServiceDelivery' for k in keys): raise ValueError('XML is not a SIRI service delivery')
+                      if 'Fault' in keys or 'ErrorCondition' in keys: raise ValueError('SIRI service error')
+                      suffix='xml'
+                  (folder/f'{i:03}.{suffix}').write_bytes(data)
+                  out.update(status='delivery_sample',bytes=len(data),encoding=suffix)
+              except urllib.error.HTTPError as e:
+                  out.update(status='request_or_access_required' if e.code in (400,401,403,405,422) else 'failed',http_status=e.code,error=str(e))
+              except Exception as e:
+                  out.update(status='unconfirmed',error=str(e))
+              return out
+          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+              results=list(pool.map(fetch,enumerate(selected.values())))
+          report={'catalogue_resources':len(resources),'attempted':len(results),'delivery_samples':sum(x['status']=='delivery_sample' for x in results),'results':results,'warning':'GET samples only; request-specific SOAP/SIRI services and authentication need separate review. No routing activation.'}
+          (folder/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - name: Pair GTFS-RT feeds with the exact published timetable by official dataset ID
+        run: python3 scripts/pair_pan_gtfs_realtime.py
+      - name: Publier le registre de candidats GTFS-RT appariés
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          start=$(git rev-parse HEAD)
+          git add -- data/gtfs/realtime-candidates.json
+          if git diff --cached --quiet; then
+            echo "Le registre temps réel n'a pas changé."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Record verified GTFS realtime feed candidates"
+          built=$(git rev-parse HEAD)
+          target="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${target}"
+            git reset --hard "origin/${target}"
+            python3 -I scripts/publier_gtfs.py "${start}" "${built}"
+            if git diff --cached --quiet; then
+              echo "Le registre est déjà publié."
+              exit 0
+            fi
+            git commit -m "Merge verified GTFS realtime candidate registry"
+            if git push origin "HEAD:${target}"; then exit 0; fi
+            [ "${attempt}" = 5 ] && exit 1
+            sleep 5
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: national-gtfs-gap-candidates
+          path: audit/
