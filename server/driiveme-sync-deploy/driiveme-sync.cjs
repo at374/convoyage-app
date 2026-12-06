@@ -748,7 +748,22 @@ async function runSync() {
     if (idsBucket.length && !connexion && !cloudflareBloque) {
       const idsNouveaux = idsBucket.filter((id) => !idsConnus.has(id));
       const idsARattraper = aRelire.map((x) => x.external_id).filter((id) => missionsBucket[id]);
-      const candidats = idsNouveaux.concat(idsARattraper).slice(0, DETAIL_MAX_PAR_APPEL);
+      // 06/12/2026 (Laurent : « on a toujours des heures non précisées et des véhicules non affichés ») :
+      // `idsNouveaux.concat(idsARattraper).slice(0, DETAIL_MAX_PAR_APPEL)` donnait aux missions NEUVES une
+      // priorité ABSOLUE sur tout le quota, le rattrapage ne recevant que ce qu'il en restait — en pratique
+      // jamais rien : confirmé en base (06/12/2026), 419/419 missions disponibles sans véhicule ni créneau
+      // horaire exact, et adresse_tentatives à 0 pour la quasi-totalité d'entre elles (une seule mission avait
+      // atteint MAX_TENTATIVES_ADRESSE), preuve que le rattrapage n'était quasiment jamais exécuté — pas que la
+      // fiche détail échouait systématiquement. Avec ~60 à 140 missions revues par heure (plusieurs par appel,
+      // largement de quoi dépasser 20 missions neuves certains appels), le rattrapage pouvait rester affamé
+      // indéfiniment : une mission neuve non retenue le jour de sa découverte n'était alors plus JAMAIS
+      // retentée. Quota désormais partagé : au moins la moitié (RATTRAPAGE_RESERVE) réservée au rattrapage dès
+      // qu'il y a des candidats, le reste au neuf — et inversement, le neuf récupère ce que le rattrapage ne
+      // consomme pas s'il y a moins de candidats que la réserve.
+      const RATTRAPAGE_RESERVE = Math.ceil(DETAIL_MAX_PAR_APPEL / 2);
+      const nouveauxPris = idsNouveaux.slice(0, Math.max(0, DETAIL_MAX_PAR_APPEL - Math.min(idsARattraper.length, RATTRAPAGE_RESERVE)));
+      const rattrapagePris = idsARattraper.slice(0, DETAIL_MAX_PAR_APPEL - nouveauxPris.length);
+      const candidats = nouveauxPris.concat(rattrapagePris);
       let detailsLus = 0, detailsEchoues = 0, adressesTrouvees = 0, adressesEchouees = 0;
       for (const id of candidats) {
         const m = missionsBucket[id]; if (!m || !m.detail_url) continue;
@@ -794,7 +809,7 @@ async function runSync() {
         await sleepAvecGigue(PAUSE_DETAIL_MS);
       }
       if (adressesTrouvees || adressesEchouees) console.log(`[driiveme-sync] rattrapage adresse/véhicule (missions déjà connues) : ${adressesTrouvees} récupérée(s), ${adressesEchouees} toujours sans adresse`);
-      if (detailsLus || detailsEchoues) console.log(`[driiveme-sync] fiches détail (créneau horaire exact) : ${detailsLus}/${candidats.length} fiche(s) lue(s) (${idsNouveaux.length} nouvelle(s), ${idsARattraper.length} rattrapage(s) proposé(s)), ${detailsEchoues} échec(s) (créneau jour conservé)`);
+      if (detailsLus || detailsEchoues) console.log(`[driiveme-sync] fiches détail (créneau horaire exact) : ${detailsLus}/${candidats.length} fiche(s) lue(s) (${nouveauxPris.length}/${idsNouveaux.length} nouvelle(s) retenue(s), ${rattrapagePris.length}/${idsARattraper.length} rattrapage(s) retenu(s)), ${detailsEchoues} échec(s) (créneau jour conservé)`);
     }
     // Recontrôle borné des anciennes fiches, même hors des départements actuellement balayés.
     // Ne jamais réécrire une mission depuis une réponse ambiguë, ni supprimer sur la seule ancienneté.

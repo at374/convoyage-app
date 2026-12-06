@@ -321,9 +321,24 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   };
 
   // V157 : arrivée affichée avec le départ (créneau d'arrivée de la plateforme, sinon départ + durée estimée si l'heure de départ est connue).
+  // 06/12/2026 (Laurent : « livraison 23h59 ne devrait plus s'afficher si on a les heures d'ouverture et de
+  // fermeture ») : quand delivery_start est absent, delivery_end seul ne peut être que le repli générique de
+  // fin de journée posé par parseListe (jamais une heure précise — parseDetail fixe toujours delivery_start ET
+  // delivery_end ensemble quand la fiche donne un créneau d'arrivée exact). L'afficher tel quel (« 23:59 »)
+  // laisse croire à une heure précise qui n'existe pas. Même repli que pour le retrait (m.horaires.arrivee),
+  // sinon « heure non précisée » plutôt qu'un « 23:59 » trompeur.
   const arriveeTxt = m => {
     const a = m.delivery_start, b = m.delivery_end;
-    if (a || b) return quand({ pickup_start: a || b, pickup_end: a && b ? b : null, pickup_text: '' });
+    if (a && b) return quand({ pickup_start: a, pickup_end: b, pickup_text: '' });
+    if (!a && b) {
+      const j0 = jourCourt(b);
+      if (m.horaires && m.horaires.arrivee && m.horaires.arrivee.jours) {
+        const ca = creneauxTxt(m.horaires.arrivee.jours[jourSemaine(b)]);
+        if (ca) return j0 + ' · livraison ' + ca;
+      }
+      return j0 + ' · heure non précisée';
+    }
+    if (a) return quand({ pickup_start: a, pickup_text: '' });
     const h = Number(m.duree_h);
     if (m.pickup_start && Number.isFinite(h) && h > 0 && heureP(m.pickup_start) !== '00:00') return '≈ ' + quand({ pickup_start: new Date(Date.parse(m.pickup_start) + h * 3600000).toISOString() }) + ' (estimée)';
     return '';

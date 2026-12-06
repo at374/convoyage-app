@@ -32,7 +32,51 @@ test('la fiche détail n\'est visitée que pour les missions absentes de Supabas
 
 test('le nombre de fiches détail visitées par appel est plafonné (DETAIL_MAX_PAR_APPEL)', () => {
   assert.match(source, /const PAUSE_DETAIL_MS = 4000, DETAIL_MAX_PAR_APPEL = 20, MAX_TENTATIVES_ADRESSE = 8;/);
-  assert.match(source, /\.slice\(0, DETAIL_MAX_PAR_APPEL\)/);
+  assert.match(source, /const candidats = nouveauxPris\.concat\(rattrapagePris\);/);
+});
+
+// 06/12/2026 (Laurent : « on a toujours des heures non précisées et des véhicules non affichés alors que tu
+// dois les avoir en regardant dans les fiches avec disponibilité ») : diagnostic en base — 419/419 missions
+// disponibles sans véhicule ni créneau horaire exact, adresse_tentatives à 0 pour la quasi-totalité d'entre
+// elles. Cause : `idsNouveaux.concat(idsARattraper).slice(0, DETAIL_MAX_PAR_APPEL)` donnait aux missions
+// NEUVES une priorité absolue sur tout le quota ; avec ~60 à 140 missions revues par heure, un appel dépasse
+// souvent 20 missions neuves à lui seul, affamant le rattrapage en continu — une mission neuve non retenue le
+// jour de sa découverte n'était alors plus jamais retentée. Le quota est maintenant partagé : au moins la
+// moitié réservée au rattrapage dès qu'il y a des candidats, et chaque côté récupère ce que l'autre laisse.
+function extraireSelectionCandidats() {
+  const start = source.indexOf('const RATTRAPAGE_RESERVE');
+  const end = source.indexOf('for (const id of candidats) {');
+  assert.ok(start >= 0 && end > start, 'bornes const RATTRAPAGE_RESERVE.../for (const id of candidats) introuvables dans driiveme-sync.cjs');
+  const corps = source.slice(start, end);
+  return new Function('idsNouveaux', 'idsARattraper', 'DETAIL_MAX_PAR_APPEL', corps + '\nreturn { candidats, nouveauxPris, rattrapagePris };');
+}
+
+test('le rattrapage reçoit toujours au moins la moitié du quota quand il a des candidats, même si les missions neuves dépassent le quota entier à elles seules', () => {
+  const selection = extraireSelectionCandidats();
+  const idsNouveaux = Array.from({ length: 50 }, (_, i) => 'neuf' + i);
+  const idsARattraper = Array.from({ length: 50 }, (_, i) => 'rattrapage' + i);
+  const { candidats, nouveauxPris, rattrapagePris } = selection(idsNouveaux, idsARattraper, 20);
+  assert.equal(candidats.length, 20);
+  assert.equal(nouveauxPris.length, 10);
+  assert.equal(rattrapagePris.length, 10);
+});
+
+test('le neuf récupère ce que le rattrapage ne consomme pas quand il a moins de candidats que la réserve', () => {
+  const selection = extraireSelectionCandidats();
+  const idsNouveaux = Array.from({ length: 50 }, (_, i) => 'neuf' + i);
+  const idsARattraper = ['rattrapage0', 'rattrapage1', 'rattrapage2'];
+  const { candidats, nouveauxPris, rattrapagePris } = selection(idsNouveaux, idsARattraper, 20);
+  assert.equal(candidats.length, 20);
+  assert.equal(rattrapagePris.length, 3);
+  assert.equal(nouveauxPris.length, 17);
+});
+
+test('le rattrapage récupère ce que le neuf ne consomme pas quand il n\'y a peu ou pas de missions neuves', () => {
+  const selection = extraireSelectionCandidats();
+  const { candidats, nouveauxPris, rattrapagePris } = selection([], Array.from({ length: 50 }, (_, i) => 'rattrapage' + i), 20);
+  assert.equal(candidats.length, 20);
+  assert.equal(nouveauxPris.length, 0);
+  assert.equal(rattrapagePris.length, 20);
 });
 
 test('un blocage Cloudflare sur une fiche détail (403/429) arrête la boucle et déclenche la même pause progressive que pour la liste', () => {
@@ -94,7 +138,9 @@ test('une mission déjà connue mais toujours sans adresse OU sans véhicule est
   // que l'adresse dans l'éligibilité au rattrapage.
   assert.match(source, /select=external_id,origin,destination,origin_address,destination_address,adresse_tentatives,vehicle/);
   assert.match(source, /aRelire = lignes\.filter\(\(x\) => \(!\(x\.origin && x\.origin\.street\) \|\| !\(x\.destination && x\.destination\.street\) \|\| !vehiculeComplet\(x\.vehicle\)\) && \(Number\(x\.adresse_tentatives\) \|\| 0\) < MAX_TENTATIVES_ADRESSE\)/);
-  assert.match(source, /const candidats = idsNouveaux\.concat\(idsARattraper\)\.slice\(0, DETAIL_MAX_PAR_APPEL\);/);
+  // 06/12/2026 : le rattrapage n'est plus simplement concaténé après le neuf (voir plus bas, test dédié) —
+  // il a désormais un quota réservé, garanti même quand les missions neuves saturent l'appel à elles seules.
+  assert.match(source, /const rattrapagePris = idsARattraper\.slice\(0, DETAIL_MAX_PAR_APPEL - nouveauxPris\.length\);/);
 });
 
 test('le véhicule déjà connu de Supabase est reporté d’un tour à l’autre comme l’adresse, pour ne pas disparaître tant que la fiche détail n’est pas revisitée', () => {
