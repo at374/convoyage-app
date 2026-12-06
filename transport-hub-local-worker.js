@@ -2,7 +2,7 @@
    se font ICI, hors du fil de l'écran (l'application ne se fige plus pendant le calcul). Résultat identique au calcul
    sur le fil principal : mêmes fonctions (transport-gtfs-loader / -index / -fares). */
 'use strict';
-importScripts('transport-catalogue.js','transport-gtfs-index.js?v=proximite-gtfs-20261125','transport-gtfs-time.js','transport-gtfs-federation.js?v=rayon-correspondance-locale-20261206','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=low-memory-20261204','transport-gtfs-flex-courses.js');
+importScripts('transport-catalogue.js','transport-gtfs-index.js?v=proximite-gtfs-20261125','transport-gtfs-time.js','transport-gtfs-federation.js?v=fenetre-avant-ouverture-rayon-walkmax-20261206','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=low-memory-20261204','transport-gtfs-flex-courses.js');
 const feeds=new Map();
 let readyFeedLimit=2;
 const downloads=new Map();
@@ -96,7 +96,12 @@ const runCorrespondances=async data=>{
  // voir transport-mission-hub.js) ; « realWindow » (repli sur window si absent, compat anciens appels) est la
  // vraie fenêtre de mission, utilisée uniquement pour datedTransferTrips (marge affichée) afin de ne jamais
  // faire croire à une heure limite artificielle qui ne serait due qu'à la borne de scan.
- const {nets,date,from,to,window,realWindow,sameNetworkRadius,crossNetworkRadius,maxWaitMinutes}=data;
+ const {nets,date,from,to,window,realWindow,sameNetworkRadius,crossNetworkRadius,maxWaitMinutes,walkMaxMeters}=data;
+ // 06/12/2026 : même ajustement que sameNetworkRadius ci-dessus — l'arrêt de descente local réel (ex. « Chablais
+ // Parc ») peut être à plus de 1000 m de l'adresse réelle de destination (mesuré : ~1670 m dans un cas réel),
+ // toujours bien en-deçà de walkMaxMeters (3000 m par défaut). transferRadiusMeters (crossNetworkTripsChained)
+ // suit donc désormais walkMaxMeters au lieu de son défaut interne figé.
+ const chainedTransferRadius=Math.max(1000,Number.isFinite(walkMaxMeters)&&walkMaxMeters>0?walkMaxMeters:1000);
  const marginWindow=realWindow||window;
  const loadNetwork=async n=>{
   try{
@@ -171,7 +176,7 @@ const runCorrespondances=async data=>{
      if(lo===ld)continue;
      try{
       const urlsFor3=id=>(id===lo.source.datasetId?lo.__urls:(id===ld.source.datasetId?ld.__urls:(id===sncfLoaded.source.datasetId?sncfLoaded.__urls:[])));
-      const c3=CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes});
+      const c3=CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes,transferRadiusMeters:chainedTransferRadius});
       rows.push(...c3.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,networkUrls:urlsFor3(l.networkId),serviceDate:l.date||date}))})));
      }catch(_){}
      await yieldToOtherPendingRequests();

@@ -64,13 +64,24 @@
 <script src="transport-sibra-pass.js?v=sibra-pass-y51-20261031"></script>
 <script src="transport-y51-fares.js?v=y51-fares-20261120"></script>
 <script src="transport-gtfs-time.js"></script>
-<script src="transport-gtfs-federation.js?v=rayon-correspondance-locale-20261206"></script>
+<!-- 06/12/2026 (Laurent : correspondance chaînée à 3 réseaux introuvable sur le fil principal, même avec un
+     rayon et une fenêtre corrects) : transport-gtfs-federation.js lit `root.CPGTFSIndex` UNE SEULE FOIS, de
+     façon synchrone, à l'exécution de son IIFE (donc à son propre chargement, pas à son premier appel) —
+     alors chargé AVANT transport-gtfs-index.js ci-dessous, `root.CPGTFSIndex` valait encore `undefined` à cet
+     instant, et la variable interne `g` restait figée à `null` pour toute la durée de vie de la page : chaque
+     appel interne `g.nearbyStops(...)` etc. levait silencieusement une exception (rattrapée par des try/catch
+     qui renvoient alors des listes vides), rendant crossNetworkTrips/crossNetworkTripsWithLocalTransfer/
+     crossNetworkTripsChained inopérants sur le fil principal (repli sans worker), sans aucune erreur visible.
+     Le calcul dans le Worker (transport-hub-local-worker.js, qui charge déjà transport-gtfs-index.js avant
+     transport-gtfs-federation.js) n'était pas affecté, d'où un bug invisible en usage normal. On charge
+     désormais transport-gtfs-index.js avant transport-gtfs-federation.js ici aussi, comme dans le Worker. -->
+<script src="transport-catalogue.js?v=gtfs-streaming-fallback-20261121a"></script>
+<script src="transport-gtfs-index.js?v=proximite-gtfs-20261125"></script>
+<script src="transport-gtfs-federation.js?v=fenetre-avant-ouverture-rayon-walkmax-20261206"></script>
 <script src="transport-ranking.js?v=ranking-marge-mission-20261128"></script>
 <script src="transport-adapters.js?v=adapters-20261030"></script>
 <script src="transport-gtfs-worker-client.js"></script>
 <script src="transport-walking.js?v=cooldown-debug-20261205"></script>
-<script src="transport-catalogue.js?v=gtfs-streaming-fallback-20261121a"></script>
-<script src="transport-gtfs-index.js?v=proximite-gtfs-20261125"></script>
 <script src="transport-gtfs-fares.js"></script>
 <script src="transport-gtfs-loader.js"></script>
 <script src="transport-gtfs-flex-courses.js"></script>
@@ -114,7 +125,7 @@ window.CP_NATIONAL_GTFS_RESOURCES = Object.freeze({
 <script src="transport-ojp.js?v=ojp-20261115a"></script>
 <script src="transport-otp-adapter.js?v=otp-gtfsid-horaires-20261123a"></script>
 <script src="transport-otp-client.js?v=terminus-bus-20261125"></script>
-<script src="transport-mission-hub.js?v=rayon-correspondance-locale-20261206"></script>
+<script src="transport-mission-hub.js?v=fenetre-avant-ouverture-rayon-walkmax-20261206"></script>
 <script src="transport-coverage.js?v=entetes-gtfs-20261205"></script>
 <script src="plaque-w.js?v=driiveme-plaque-w-20261205"></script>
 <script src="app.js?v=livraison-horaires-20261206"></script>

@@ -2045,7 +2045,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=rayon-correspondance-locale-20261206');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=fenetre-avant-ouverture-rayon-walkmax-20261206');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -2395,7 +2395,16 @@ function makeProviders(r,opts={}){
       // principal (même résultat) en secours.
       let rows=null;
       if(canWorker()){
-       try{rows=await workerCorrespondances({nets:nets.map(n=>({id:n[0],name:n[1],urls:urlsFor(n[2]),bbox:n[3]})),date,from,to,window:scanW,realWindow:window,sameNetworkRadius,crossNetworkRadius,maxWaitMinutes},connectionBudget(task));}
+       // 06/12/2026 (Laurent, suite correspondance Annemasse Gare → Chablais Parc : la correspondance T1
+       // réelle existe bien dans les horaires GTFS une fois la fenêtre « avant ouverture » corrigée ci-dessus,
+       // mais restait introuvable car l'arrêt de descente réel est à ~1670 m de l'adresse de destination
+       // (mesuré directement dans les données GTFS — bien plus que les 150 m, voire les 1000 m, déjà essayés)
+       // — toujours bien en-deçà de walkMaxMeters (3000 m par défaut, déjà accepté ailleurs pour la marche
+       // finale réelle). walkMaxMeters n'était pourtant jamais transmis à ce calcul : on le transmet désormais
+       // pour que le rayon de présélection « arrêt local ↔ adresse réelle » (transferRadiusMeters, utilisé par
+       // transport-gtfs-federation.js) suive la même tolérance de marche que le reste de l'appli, au lieu de
+       // son défaut interne (1000 m), au même titre que sameNetworkRadius ci-dessus.
+       try{rows=await workerCorrespondances({nets:nets.map(n=>({id:n[0],name:n[1],urls:urlsFor(n[2]),bbox:n[3]})),date,from,to,window:scanW,realWindow:window,sameNetworkRadius,crossNetworkRadius,maxWaitMinutes,walkMaxMeters:task.walkMaxMeters},connectionBudget(task));}
        catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}
       }
       if(rows===null){
@@ -2487,7 +2496,10 @@ function makeProviders(r,opts={}){
            try{
             const uLo=netUrls.get(lo.source.datasetId)||[],uLd=netUrls.get(ld.source.datasetId)||[],uSncf=netUrls.get(sncfLoaded.source.datasetId)||[];
             const urlsFor3=id=>(id===lo.source.datasetId?uLo:(id===ld.source.datasetId?uLd:(id===sncfLoaded.source.datasetId?uSncf:[])));
-            const c3=r.CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes});
+            // 06/12/2026 : même ajustement que l'appel au worker ci-dessus (transferRadiusMeters aligné sur
+            // walkMaxMeters, l'arrêt de descente réel étant à ~1670 m de l'adresse de destination).
+            const chainedTransferRadius=Math.max(1000,Number.isFinite(task.walkMaxMeters)&&task.walkMaxMeters>0?task.walkMaxMeters:1000);
+            const c3=r.CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes,transferRadiusMeters:chainedTransferRadius});
             rows.push(...c3.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,networkUrls:urlsFor3(l.networkId),serviceDate:l.date||date}))})));
            }catch(_){}
           }
@@ -3329,8 +3341,19 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   }
   // Fenêtre d'arrivée large (ex. 08:00–19:00) : une seule recherche « arriver avant 19:00 » ne renvoie que les trajets de l'après-midi.
   // Une seconde recherche « arriver avant l'ouverture » (08:00) ramène les trajets du matin ; les deux se complètent dans la même liste.
+  // 06/12/2026 (Laurent, mission Hiflow Annemasse → Albertville : « le car ter qui arrive à 08h10 à Annemasse,
+  // celui que je vais prendre », absent malgré tous les correctifs de crossNetworkTripsChained) : le seuil de
+  // 3h ci-dessous (écart entre l'ouverture de la fenêtre et l'heure limite) n'était qu'une approximation de
+  // « fenêtre large » pour déclencher cette seconde recherche « avant l'ouverture » — ici l'écart réel n'était
+  // que d'environ 2h36 (ouverture 09:00, limite ~11:36), sous le seuil, donc cette recherche matinale n'était
+  // JAMAIS lancée : le TER arrivant à 08:10 (avant l'ouverture à 09:00) ne pouvait structurellement jamais
+  // apparaître, quel que soit par ailleurs le rayon ou les correspondances acceptées. Arriver avant l'ouverture
+  // puis attendre est un choix parfaitement normal (confirmé explicitement par l'utilisateur), pas un cas limite
+  // à ne traiter que pour les fenêtres larges : on ne restreint donc plus ce déclenchement à un écart minimal
+  // arbitraire — toute fenêtre d'arrivée a droit à cette recherche complémentaire, son coût n'étant qu'un appel
+  // de recherche asynchrone supplémentaire (déjà budgété comme les autres variantes ci-dessous).
   const variants=[searchTask];
-  if(searchTask.windowKind==='arrival'&&Number.isFinite(task.windowStartMs)&&Number.isFinite(ms(task.latestArrival))&&ms(task.latestArrival)-task.windowStartMs>3*3600000){
+  if(searchTask.windowKind==='arrival'&&Number.isFinite(task.windowStartMs)&&Number.isFinite(ms(task.latestArrival))&&ms(task.latestArrival)>task.windowStartMs){
    const open=parisDayParts(new Date(task.windowStartMs).toISOString());
    if(open&&open.minute>=375)variants.push({...task,latestArrival:new Date(task.windowStartMs).toISOString(),windowKind:undefined,windowStartMs:undefined,windowEndMs:undefined,_avantOuverture:true});
   }
