@@ -4,7 +4,6 @@ on:
     paths:
       - 'scripts/moteurs_regionaux_paires.py'
       - 'scripts/verifier-moteurs-regionaux.cjs'
-      - 'tests/force-full-regional-regression.trigger'
   workflow_dispatch:
 permissions:
   contents: read
