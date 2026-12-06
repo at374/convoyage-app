@@ -2024,7 +2024,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=entetes-gtfs-20261205');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=chainage-local-20261206');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -2421,6 +2421,18 @@ function makeProviders(r,opts={}){
           rows.push(...c.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,
            networkUrls:(l.networkId===loaded[j].source.datasetId?uJ:uI),serviceDate:l.date||date}))})));
          }catch(_){}
+         // 06/12/2026 (Laurent : « toutes les correspondances entre moyens de transport doit être possible et
+         // recherché » — Epagny Metz-Tessy, aucune ligne locale directe vers la gare : il fallait 2 trajets
+         // internes au réseau local AVANT la correspondance vers le réseau national) : en secours (sans worker),
+         // même ajout additif que dans transport-hub-local-worker.js.
+         if(r.CPGTFSFederation.crossNetworkTripsWithLocalTransfer){
+          try{
+           const uI=netUrls.get(loaded[i].source.datasetId)||[],uJ=netUrls.get(loaded[j].source.datasetId)||[];
+           const urlsFor=id=>(id===loaded[j].source.datasetId?uJ:(id===loaded[i].source.datasetId?uI:[]));
+           const c2=r.CPGTFSFederation.crossNetworkTripsWithLocalTransfer([loaded[i],loaded[j]],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes});
+           rows.push(...c2.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,networkUrls:urlsFor(l.networkId),serviceDate:l.date||date}))})));
+          }catch(_){}
+         }
         }
        }
       }

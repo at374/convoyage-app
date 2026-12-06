@@ -125,6 +125,18 @@ const runCorrespondances=async data=>{
      networkUrls:(l.networkId===loaded[j].source.datasetId?loaded[j].__urls:loaded[i].__urls),
      serviceDate:l.date||date}))})));
    }catch(_){}
+   // 06/12/2026 (Laurent : « toutes les correspondances entre moyens de transport doit être possible et
+   // recherché » — Epagny Metz-Tessy, aucune ligne locale directe vers la gare : il fallait 2 trajets internes
+   // au réseau local AVANT la correspondance vers le réseau national) : en plus de la correspondance directe
+   // ci-dessus, on cherche aussi celles qui passent par un saut purement local (bus→bus) avant/après la
+   // correspondance entre réseaux. Additif : ne remplace ni ne modifie le calcul existant.
+   if(CPGTFSFederation.crossNetworkTripsWithLocalTransfer){
+    try{
+     const urlsFor=id=>(id===loaded[j].source.datasetId?loaded[j].__urls:(id===loaded[i].source.datasetId?loaded[i].__urls:[]));
+     const c2=CPGTFSFederation.crossNetworkTripsWithLocalTransfer([loaded[i],loaded[j]],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes});
+     rows.push(...c2.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,networkUrls:urlsFor(l.networkId),serviceDate:l.date||date}))})));
+    }catch(_){}
+   }
    await yieldToOtherPendingRequests();
   }
  }
