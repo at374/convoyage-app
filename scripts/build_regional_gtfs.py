@@ -477,6 +477,10 @@ MIRROR = [
     # Flux urbain officiel Sillages (PAN 79822), distinct du GTFS scolaire du même jeu.
     {'id': 'sillages-grasse-urbain', 'network': 'Sillages Grasse — réseau urbain (15 lignes)',
      'url': 'https://transport.data.gouv.fr/resources/79822/download', 'bounds': [43.53, 6.70, 43.80, 6.98]},
+    # Sillages Grasse : flux urbain uniquement (15 lignes, 542 arrêts) ; le scolaire est publié dans une ressource distincte et volontairement exclu.
+    {'id': 'sillages-grasse', 'network': 'Sillages (Pays de Grasse, urbain)',
+     'url': 'https://transport.data.gouv.fr/resources/79822/download',
+     'bounds': [43.58, 6.68, 43.81, 6.99]},
     {'id': 'eau-dolle-express', 'network': "Eau d’Olle Express Allemond – Oz", 'dataset': 'telecabine-eau-dolle-express-allemond-oz',
      'url': 'https://static.data.gouv.fr/resources/telecabine-eau-dolle-express-allemond-oz/20261118-085259/gtfs-telecabine-eau-dolle-express-hiver-2026-avril-2027-b.zip', 'bounds': [45.10,5.99,45.17,6.11]},
     {'id': 'grenoble-bastille', 'network': 'Téléphérique de la Bastille Grenoble', 'dataset': 'horaires-theoriques-du-telepherique-de-la-bastille',
