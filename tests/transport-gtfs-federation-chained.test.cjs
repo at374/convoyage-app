@@ -237,6 +237,29 @@ test('trouve aussi une correspondance locale d\'arrivée à UNE SEULE jambe (un 
  assert.equal(row.tightDestinationTransfer,true);
 });
 
+// Deux lignes TAC différentes qui partent à la même minute doivent toutes les deux
+// rester candidates après le TER d'Annecy : une déduplication par seule heure les écrasait.
+function localDestinationFeedTwoLinesSameDeparture(){
+ const files={
+  'agency.txt':'agency_id,agency_name,agency_timezone\nTAC,TAC,Europe/Paris',
+  'stops.txt':'stop_id,stop_name,stop_lat,stop_lon\nG2,G2,46.19,6.13\nD,Arrivee,46.21,6.16',
+  'routes.txt':'route_id,agency_id,route_short_name\nRD1,TAC,T1\nRD2,TAC,4',
+  'trips.txt':'trip_id,route_id,service_id\nBusT1,RD1,S\nBus4,RD2,S',
+  'stop_times.txt':'trip_id,stop_id,stop_sequence,arrival_time,departure_time,pickup_type\n'
+   +'BusT1,G2,1,08:10:00,08:10:00,0\nBusT1,D,2,08:11:00,08:11:00,0\n'
+   +'Bus4,G2,1,08:10:00,08:10:00,0\nBus4,D,2,08:12:00,08:12:00,0',
+  'calendar_dates.txt':'service_id,date,exception_type\nS,20261209,1'
+ };
+ return {files,index:g.buildIndex(files),source:{datasetId:'TAC',network:'TAC Annemasse'}};
+}
+test('conserve plusieurs lignes TAC partant à la même minute après le TER de 08h10',()=>{
+ const result=crossNetworkTripsChained(
+  [localOriginFeed(),throughFeed(),localDestinationFeedTwoLinesSameDeparture()],
+  '2026-12-09',origin,destination,window);
+ const local=result.journeys.map(row=>row.legs.at(-1).tripId);
+ assert.deepEqual(local.sort(),['Bus4','BusT1']);
+});
+
 test('rejette les entrées invalides (3 réseaux distincts exigés, coordonnées, fenêtre, options)',()=>{
  assert.throws(()=>crossNetworkTripsChained([localOriginFeed(),throughFeed()],'2026-12-09',origin,destination,window),/Exactly three/);
  assert.throws(()=>crossNetworkTripsChained(
