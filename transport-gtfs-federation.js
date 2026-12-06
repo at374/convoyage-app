@@ -380,13 +380,28 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
  // direct Annecy/Pringy → Annemasse 07h10→08h10 heure de Paris). Un même départ ne vaut jamais la peine
  // d'être conservé plusieurs fois : on ne garde que sa MEILLEURE arrivée, avant tout tri/troncature —
  // utilisé pour le réseau traversant (throughJourneys) et pour les deux sauts locaux (Étage 3) ci-dessous.
+ // Dédupliquer les variantes d'un MÊME véhicule (ou d'une même suite de véhicules),
+ // mais jamais deux lignes distinctes qui partent à la même minute. La déduplication
+ // uniquement par heure de départ faisait disparaître les alternatives TAC d'Annemasse
+ // (par ex. T1 et ligne 4 à 08:10) avant même le calcul des marches finales.
  const meilleurParDepart=liste=>{
-  const parDepart=new Map();
+  const parVehicule=new Map();
+  const vehicleKey=trajet=>{
+   const legs=Array.isArray(trajet.legs)?trajet.legs:[];
+   const trips=legs.map(leg=>String(leg?.tripId||'').trim());
+   // Conserver les différents arrêts d'un même véhicule : le meilleur arrêt
+   // dépend de la marche finale jusqu'à l'adresse exacte de la mission.
+   if(legs.length&&trips.every(Boolean))return JSON.stringify(legs.map(leg=>[
+    String(leg.tripId),String(leg.from||''),String(leg.to||'')
+   ]));
+   return JSON.stringify([trajet.departure,trajet.line||'',trajet.from||'',trajet.to||'']);
+  };
   for(const trajet of liste){
-   const existant=parDepart.get(trajet.departure);
-   if(!existant||Date.parse(trajet.arrival)<Date.parse(existant.arrival))parDepart.set(trajet.departure,trajet);
+   const key=vehicleKey(trajet),existant=parVehicule.get(key);
+   const arrival=Date.parse(trajet.arrival),oldArrival=existant?Date.parse(existant.arrival):NaN;
+   if(!existant||arrival<oldArrival)parVehicule.set(key,trajet);
   }
-  return [...parDepart.values()];
+  return [...parVehicule.values()];
  };
  // Étage 1 : pôles d'échange du réseau traversant, proches de origin ET de destination (emprise large :
  // localTransferRadiusMeters, comme les « hubs » de crossNetworkTripsWithLocalTransfer).
