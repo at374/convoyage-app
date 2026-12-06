@@ -297,7 +297,7 @@ function localDestinationFeedForThonon(){
   'routes.txt':'route_id,agency_id,route_short_name\nR5,TAC,5\nRT2,TAC,T2',
   'trips.txt':'trip_id,route_id,service_id\nBus5,R5,S\nBusT2,RT2,S',
   'stop_times.txt':'trip_id,stop_id,stop_sequence,arrival_time,departure_time,pickup_type\n'
-   +'BusT2,G2,1,08:15:00,08:15:00,0\nBusT2,RES,2,08:23:00,08:23:00,0\n'
+   +'BusT2,G2,1,08:30:00,08:30:00,0\nBusT2,RES,2,08:43:00,08:43:00,0\n'
    +'Bus5,G2,1,08:25:00,08:25:00,0\nBus5,LN,2,08:33:00,08:33:00,0',
   'calendar_dates.txt':'service_id,date,exception_type\nS,20261209,1'
  };
