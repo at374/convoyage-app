@@ -1993,6 +1993,7 @@ const LOCAL_GTFS_NETWORKS=[
  ["bretagne-surf-fougeres","SURF Fougères","bretagne-surf-fougeres.zip",[48.319667,-1.234321,48.37095,-1.147296]],
  ["bretagne-riv-ploermel","RIV Ploërmel","bretagne-riv-ploermel.zip",[47.864667,-2.563861,48.084417,-2.282444]],
  ["bretagne-aleop-morbihan","BreizhGo en Morbihan","bretagne-aleop-morbihan.zip",[47.478376,-3.606616,48.514088,-2.056498]]
+ ['aura-arche-agglo','Arche Agglo Le Bus (Tain–Tournon)','reseau-urbain-arche-agglo.zip',[45.013,4.608,45.145,5.033]],
 ];
 const GTFS_CACHE_TTL_MS=12*3600*1000;
 async function gtfsCacheFetch(r,url,init){
