@@ -1287,6 +1287,7 @@ const LOCAL_GTFS_NETWORKS=[
  ["tud_digne","TUD (Digne-les-Bains)","tud-digne.zip",[44.04,6.1,44.16,6.31]],
  ['vai-embrun','Vaï Embrun','vai-embrun.zip',[44.49,6.42,44.61,6.57]],
  ['tig-issoudun','TIG+R Issoudun','tig-issoudun.zip',[46.70,1.75,47.15,2.25]],
+ ['cvl_chinon_ligne_a','CVL Mobilité Chinon — ligne A','cvl-chinon-ligne-a.zip',[47.05,0.05,47.40,0.40]],
  ['u-vagabondu','U Vagabondu','u-vagabondu.zip',[41.95,8.48,42.45,9.12]],
  ['a-citadina','A Citadina Porto-Vecchio','a-citadina.zip',[41.45,9.12,41.72,9.42]],
  ['a-berlina','A Berlina','a-berlina.zip',[41.30,8.85,41.85,9.45]],
