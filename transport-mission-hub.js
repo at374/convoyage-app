@@ -2815,7 +2815,25 @@ function makeProviders(r,opts={}){
    typeof opts.otpQuery==='function'&&!!queryWindow(task),
   disabledReason:'OTP2 non configuré : serveur HTTPS et requête GraphQL nécessaires',
   run:async(task,signal)=>{
-   const w=queryWindow(task),request=opts.otpQuery(task,w);
+   let w=queryWindow(task);
+   // 06/12/2026 (Laurent : correspondance Annemasse Gare → T1 à 08h46 alors qu'un bus T1 part dès 08h13,
+   // vérifié directement auprès du serveur OTP2 — la même gare, le même train d'arrivée à 08h10) : la
+   // recherche « avant ouverture » (task._avantOuverture, voir launch() plus haut) interroge OTP2 en mode
+   // « arrivée avant l'heure limite » (arriveBy), qui optimise pour minimiser l'ATTENTE TOTALE et choisit donc
+   // volontiers une correspondance plus tardive quand elle suffit encore — l'inverse de ce que cette recherche
+   // matinale doit faire (arriver le plus tôt possible, une grande avance étant un choix normal ici). On
+   // repasse cette recherche en mode « départ au plus tôt » à partir de la même marge de 6 h (360 min) que
+   // celle tolérée par ailleurs pour une arrivée très en avance (assess(), maxEarlyArrivalMinutes), pour que
+   // OTP2 renvoie des correspondances triées vers l'arrivée la plus tôt possible plutôt que la plus tardive
+   // tenable.
+   if(task._avantOuverture===true&&w?.arriveBy===true){
+    const deadline=ms(task.latestArrival);
+    if(Number.isFinite(deadline)){
+     const maxEarly=Number.isFinite(task.maxEarlyArrivalMinutes)?task.maxEarlyArrivalMinutes:360;
+     w={when:new Date(deadline-maxEarly*60000).toISOString(),arriveBy:false};
+    }
+   }
+   const request=opts.otpQuery(task,w);
    if(!request||typeof request.query!=='string'||!request.query.trim())return [];
    if(signal?.aborted)return [];
    const go=t=>r.CPOTPClient.search({
