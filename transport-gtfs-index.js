@@ -480,7 +480,7 @@ function nearbyFrequencyWindows(files,index,date,origin,destination,radiusMeters
  }
  return results.sort((a,b)=>a.accessDistanceMeters+a.egressDistanceMeters-b.accessDistanceMeters-b.egressDistanceMeters||a.windowStart.localeCompare(b.windowStart));
 }
-const api={parseCSV,csvRows,activeServices,buildIndex,frequencyWindows,nearbyFrequencyWindows,scheduledTrips,directTrips,transferTrips,nearbyStops,nearbyDirectTrips,nearbyTransferTrips,boundaryLegs};
+const api={parseCSV,csvRows,activeServices,buildIndex,frequencyWindows,nearbyFrequencyWindows,scheduledTrips,directTrips,transferTrips,nearbyStops,nearbyDirectTrips,nearbyTransferTrips,boundaryLegs,directCandidates,transferCandidates};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPGTFSIndex=api;
 })(typeof window!=='undefined'?window:globalThis);

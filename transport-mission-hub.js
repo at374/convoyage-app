@@ -2027,7 +2027,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=chainage-local-20261206');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=chainage-3-reseaux-20261206');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -2434,6 +2434,37 @@ function makeProviders(r,opts={}){
            const urlsFor=id=>(id===loaded[j].source.datasetId?uJ:(id===loaded[i].source.datasetId?uI:[]));
            const c2=r.CPGTFSFederation.crossNetworkTripsWithLocalTransfer([loaded[i],loaded[j]],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes});
            rows.push(...c2.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,networkUrls:urlsFor(l.networkId),serviceDate:l.date||date}))})));
+          }catch(_){}
+         }
+        }
+       }
+      }
+      // 06/12/2026 (Laurent : « Veux-tu que j'étende la fonctionnalité pour gérer ce chaînage à 3 réseaux
+      // (local départ → nationale → local arrivée), au lieu d'un seul côté comme actuellement ? » — oui) :
+      // crossNetworkTripsWithLocalTransfer ci-dessus ne sait ajouter un saut purement local que D'UN SEUL
+      // côté ; certains trajets réels ont besoin d'un saut local DE CHAQUE côté (un réseau local différent
+      // au départ et à l'arrivée), reliés par le flux national (SNCF, seul « réseau traversant » chargé ici,
+      // cf. sncfFeed/pickFeeds ci-dessus). Additif : en secours (sans worker), même ajout que dans
+      // transport-hub-local-worker.js. Bornée aux réseaux locaux effectivement chargés (≤7, cf. pickFeeds)
+      // ET à ceux dont l'emprise touche réellement from OU to (nearTransportBounds, même rayon que les
+      // correspondances ci-dessus) : en pratique only 1-2 réseaux locaux par extrémité, jamais les 7.
+      if(r.CPGTFSFederation.crossNetworkTripsChained){
+       const sncfLoaded=loaded.find(feed=>feed.source.datasetId===sncfFeed[0]);
+       if(sncfLoaded){
+        const locals=loaded.filter(feed=>feed!==sncfLoaded);
+        const nearFrom=locals.filter(feed=>nearTransportBounds(from,feed.bbox,crossNetworkRadius));
+        const nearTo=locals.filter(feed=>nearTransportBounds(to,feed.bbox,crossNetworkRadius));
+        for(const lo of nearFrom){
+         for(const ld of nearTo){
+          if(lo===ld)continue;
+          if(signal?.aborted)return [];
+          await new Promise(res=>setTimeout(res,0));
+          if(signal?.aborted)return [];
+          try{
+           const uLo=netUrls.get(lo.source.datasetId)||[],uLd=netUrls.get(ld.source.datasetId)||[],uSncf=netUrls.get(sncfLoaded.source.datasetId)||[];
+           const urlsFor3=id=>(id===lo.source.datasetId?uLo:(id===ld.source.datasetId?uLd:(id===sncfLoaded.source.datasetId?uSncf:[])));
+           const c3=r.CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes});
+           rows.push(...c3.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,networkUrls:urlsFor3(l.networkId),serviceDate:l.date||date}))})));
           }catch(_){}
          }
         }

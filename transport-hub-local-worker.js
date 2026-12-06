@@ -2,7 +2,7 @@
    se font ICI, hors du fil de l'écran (l'application ne se fige plus pendant le calcul). Résultat identique au calcul
    sur le fil principal : mêmes fonctions (transport-gtfs-loader / -index / -fares). */
 'use strict';
-importScripts('transport-catalogue.js','transport-gtfs-index.js?v=proximite-gtfs-20261125','transport-gtfs-time.js','transport-gtfs-federation.js?v=transferts-gtfs-20261125','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=low-memory-20261204','transport-gtfs-flex-courses.js');
+importScripts('transport-catalogue.js','transport-gtfs-index.js?v=proximite-gtfs-20261125','transport-gtfs-time.js','transport-gtfs-federation.js?v=chainage-3-reseaux-20261206','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=low-memory-20261204','transport-gtfs-flex-courses.js');
 const feeds=new Map();
 let readyFeedLimit=2;
 const downloads=new Map();
@@ -78,6 +78,19 @@ const feedFor=async(urls,date)=>{
 // n'allonge pas le calcul lui-même (juste un passage par la file d'événements, pas une pause), seulement
 // l'ordre dans lequel le worker traite les demandes en attente.
 const yieldToOtherPendingRequests=()=>new Promise(resolve=>setTimeout(resolve,0));
+// Même calcul que nearTransportBounds (transport-mission-hub.js) : distance du point au rectangle le plus
+// proche de l'emprise [south,west,north,east], clampée dans le rectangle puis mesurée en haversine — pas une
+// simple superposition de rectangles (bboxesNear, pensée pour comparer deux emprises entre elles, pas un
+// point précis à une emprise).
+function nearBbox(point,bounds,radiusMeters){
+ if(!point||!Array.isArray(bounds)||bounds.length!==4||!bounds.every(Number.isFinite))return !!point;
+ const [south,west,north,east]=bounds;
+ if(south>north||west>east)return true;
+ const clamped={lat:Math.min(north,Math.max(south,point.lat)),lon:Math.min(east,Math.max(west,point.lon))};
+ const rad=Math.PI/180,dLat=(clamped.lat-point.lat)*rad,dLon=(clamped.lon-point.lon)*rad;
+ const h=Math.sin(dLat/2)**2+Math.cos(point.lat*rad)*Math.cos(clamped.lat*rad)*Math.sin(dLon/2)**2;
+ return 12742000*Math.asin(Math.min(1,Math.sqrt(h)))<=radiusMeters;
+}
 const runCorrespondances=async data=>{
  // 22/11/2026 : « window » ici est la fenêtre de SCAN (peut être bornée à quelques heures par l'appelant,
  // voir transport-mission-hub.js) ; « realWindow » (repli sur window si absent, compat anciens appels) est la
@@ -138,6 +151,32 @@ const runCorrespondances=async data=>{
     }catch(_){}
    }
    await yieldToOtherPendingRequests();
+  }
+ }
+ // 06/12/2026 (Laurent : « Veux-tu que j'étende la fonctionnalité pour gérer ce chaînage à 3 réseaux (local
+ // départ → nationale → local arrivée), au lieu d'un seul côté comme actuellement ? » — oui) : même ajout
+ // additif que transport-mission-hub.js (secours sans worker) — crossNetworkTripsWithLocalTransfer ci-dessus
+ // ne sait ajouter un saut purement local que D'UN SEUL côté ; ici on tente aussi un saut local DE CHAQUE
+ // côté (deux réseaux locaux potentiellement différents), reliés par le flux national (SNCF, seul « réseau
+ // traversant » chargé — même identifiant littéral que sncfFeed[0] dans transport-mission-hub.js). Bornée
+ // aux réseaux locaux effectivement chargés ET à ceux dont l'emprise touche réellement from OU to.
+ if(CPGTFSFederation.crossNetworkTripsChained){
+  const sncfLoaded=loaded.find(feed=>feed.source.datasetId==='sncf_ter');
+  if(sncfLoaded){
+   const locals=loaded.filter(feed=>feed!==sncfLoaded);
+   const nearFrom=locals.filter(feed=>nearBbox(from,feed.__bbox,crossNetworkRadius));
+   const nearTo=locals.filter(feed=>nearBbox(to,feed.__bbox,crossNetworkRadius));
+   for(const lo of nearFrom){
+    for(const ld of nearTo){
+     if(lo===ld)continue;
+     try{
+      const urlsFor3=id=>(id===lo.source.datasetId?lo.__urls:(id===ld.source.datasetId?ld.__urls:(id===sncfLoaded.source.datasetId?sncfLoaded.__urls:[])));
+      const c3=CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes});
+      rows.push(...c3.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,networkUrls:urlsFor3(l.networkId),serviceDate:l.date||date}))})));
+     }catch(_){}
+     await yieldToOtherPendingRequests();
+    }
+   }
   }
  }
  return rows;

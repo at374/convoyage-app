@@ -306,7 +306,148 @@ function crossNetworkTripsWithLocalTransfer(feeds,date,origin,destination,window
  destinationSide(feeds[0],feeds[1]);destinationSide(feeds[1],feeds[0]);
  return {journeys:journeys.sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure)),searchTruncated};
 }
-const api={crossNetworkTrips,crossNetworkTripsWithLocalTransfer,connectionServiceDates,bboxesNear};
+// 06/12/2026 (Laurent : « Veux-tu que j'étende la fonctionnalité pour gérer ce chaînage à 3 réseaux (local
+// départ → nationale → local arrivée), au lieu d'un seul côté comme actuellement ? » — oui) : jusqu'ici,
+// crossNetworkTripsWithLocalTransfer ne peut ajouter un saut purement local (2 trajets internes) que D'UN
+// SEUL côté (origine OU destination), l'autre bout restant une correspondance inter-réseaux « normale » à
+// 1 seul trajet. Cas réel visé : un départ/une arrivée dont aucun des deux n'est directement desservi par le
+// réseau national (gare), mais chacun est relié à un pôle d'échange local par SON PROPRE réseau de bus local
+// — potentiellement deux réseaux locaux DIFFÉRENTS de part et d'autre (ex. Sibra côté départ, TAC Annemasse
+// côté arrivée), reliés entre eux par un troisième réseau (national, ex. SNCF) qui fait la liaison longue
+// distance entre les deux pôles d'échange.
+//
+// Hypothèse délibérée : feeds est ORDONNÉ, exactement [réseau local départ, réseau « traversant »
+// (national/longue distance), réseau local arrivée] — on ne permute pas les 6 ordres possibles (coût
+// prohibitif pour un cas qui, par construction, a toujours ce rôle fixe : le réseau du milieu est celui qui
+// relie les deux pôles d'échange, jamais celui qui dessert origin ou destination directement). Le chaînage
+// est : saut local 2 trajets (réseau 1, via nearbyTransferTrips, même logique que originSide ci-dessus) de
+// origin jusqu'à un arrêt proche du réseau 2 — PUIS un trajet du réseau 2 lui-même (direct OU 1 correspondance
+// interne, via directCandidates/transferCandidates désormais exportés par transport-gtfs-index.js, appelés
+// directement sur les jeux d'arrêts-pôles déjà connus plutôt que de re-géocoder) jusqu'à un arrêt proche du
+// réseau 3 — PUIS un second saut local 2 trajets (réseau 3) jusqu'à destination. Une seule date de service
+// (comme crossNetworkTripsWithLocalTransfer, dont elle réutilise boundaryLegsDated/nearbyTransferTrips) ;
+// bornée en candidats à chaque étage (maxLocalCandidates, maxThroughCandidates) et en temps global
+// (timeBudgetMs), pour qu'un enchaînement à 3 réseaux ne puisse pas faire exploser le coût d'une recherche
+// déjà lourde à 2 réseaux. N'altère ni le comportement ni les tests existants de crossNetworkTrips /
+// crossNetworkTripsWithLocalTransfer.
+function crossNetworkTripsChained(feeds,date,origin,destination,window,options={}){
+ if(!options||typeof options!=='object'||Array.isArray(options))throw new Error('Invalid federation options');
+ const validPoint=p=>p&&typeof p==='object'&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&
+  Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180;
+ if(!validPoint(origin)||!validPoint(destination))throw new Error('Invalid federation coordinates');
+ if(!window||typeof window!=='object'||Array.isArray(window))throw new Error('Invalid federation window');
+ if(!Array.isArray(feeds)||feeds.length!==3)throw new Error('Exactly three GTFS networks required (local départ, national, local arrivée)');
+ if(feeds.some(feed=>!feed||typeof feed!=='object'||!feed.source||!feed.index||!feed.files))
+  throw new Error('Invalid federation feed');
+ const ids=feeds.map(feed=>feed.source.datasetId||feed.source.resourceId);
+ if(ids.some(id=>!id)||new Set(ids).size!==3)throw new Error('Three distinct GTFS network identifiers required');
+ const {localTransferRadiusMeters=5000,maxLocalCandidates=4,maxThroughCandidates=8,radiusMeters=700,
+  transferRadiusMeters=150,minTransferMinutes=5,maxWaitMinutes=120,maxLegs=20000,timeBudgetMs}=options;
+ if(!Number.isFinite(localTransferRadiusMeters)||localTransferRadiusMeters<=0||localTransferRadiusMeters>20000)
+  throw new Error('Invalid federation interval or radius');
+ if(!Number.isSafeInteger(maxLocalCandidates)||maxLocalCandidates<1||maxLocalCandidates>12)
+  throw new Error('Invalid federation budget');
+ if(!Number.isSafeInteger(maxThroughCandidates)||maxThroughCandidates<1||maxThroughCandidates>50)
+  throw new Error('Invalid federation budget');
+ for(const n of [radiusMeters,transferRadiusMeters,minTransferMinutes,maxWaitMinutes])
+  if(!Number.isFinite(n)||n<=0)throw new Error('Invalid federation interval or radius');
+ if(!Number.isSafeInteger(maxLegs)||maxLegs<1)throw new Error('Invalid federation budget');
+ const startedAt=Date.now(),budgetMs=Number.isFinite(timeBudgetMs)&&timeBudgetMs>0?timeBudgetMs:1500;
+ const remaining=()=>Math.max(50,budgetMs-(Date.now()-startedAt));
+ const timeLeft=()=>Date.now()-startedAt>budgetMs;
+ const [localOriginFeed,throughFeed,localDestinationFeed]=feeds;
+ const netTag=feed=>{const id=feed.source.datasetId||feed.source.resourceId;return {id,name:feed.source.network||id};};
+ const localOriginNet=netTag(localOriginFeed),throughNet=netTag(throughFeed),localDestinationNet=netTag(localDestinationFeed);
+ let searchTruncated=false;
+ const journeys=[];
+ // Étage 1 : pôles d'échange du réseau traversant, proches de origin ET de destination (emprise large :
+ // localTransferRadiusMeters, comme les « hubs » de crossNetworkTripsWithLocalTransfer).
+ let hubsA,hubsB;
+ try{hubsA=g.nearbyStops(throughFeed.index,origin.lat,origin.lon,localTransferRadiusMeters).slice(0,maxLocalCandidates);}catch(_){hubsA=[];}
+ try{hubsB=g.nearbyStops(throughFeed.index,destination.lat,destination.lon,localTransferRadiusMeters).slice(0,maxLocalCandidates);}catch(_){hubsB=[];}
+ if(!hubsA.length||!hubsB.length)return {journeys,searchTruncated};
+ const hubsAById=new Map(hubsA.map(s=>[s.stopId,s])),hubsBById=new Map(hubsB.map(s=>[s.stopId,s]));
+ // Étage 2 : les trajets du réseau traversant LUI-MÊME entre ces deux jeux de pôles (direct OU une seule
+ // correspondance interne à ce réseau) — jamais une correspondance entre réseaux ici, uniquement le réseau 2.
+ // directCandidates/transferCandidates renvoient des horaires GTFS bruts (« 07:10:00 »), pas des horodatages
+ // absolus — comme pour les sauts locaux ci-dessus, il faut les dater (clock.datedTrips/datedTransferTrips)
+ // avant de pouvoir les comparer/enchaîner avec les horodatages déjà datés des deux sauts locaux.
+ let throughJourneys=[];
+ try{
+  const directRaw=g.directCandidates(throughFeed.files,throughFeed.index,date,hubsAById,hubsBById);
+  const directDated=clock.datedTrips(throughFeed.files,throughFeed.index,directRaw,window)
+   .map(trip=>({...trip,kind:'direct',legs:[trip],
+    originStop:hubsAById.get(trip.from),destinationStop:hubsBById.get(trip.to)}));
+  const {journeys:transferRaw,searchTruncated:transferTruncated}=g.transferCandidates(
+   throughFeed.files,throughFeed.index,date,hubsAById,hubsBById,
+   {minTransferMinutes,maxWaitMinutes,timeBudgetMs:remaining()});
+  if(transferTruncated)searchTruncated=true;
+  const transferDated=clock.datedTransferTrips(throughFeed.files,throughFeed.index,transferRaw,window)
+   .map(trip=>({...trip,kind:'transfer'}));
+  throughJourneys=directDated.concat(transferDated)
+   .sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure))
+   .slice(0,maxThroughCandidates);
+ }catch(_){return {journeys,searchTruncated:true};}
+ if(!throughJourneys.length)return {journeys,searchTruncated};
+ // Étage 3 : pour chaque trajet traversant retenu, le saut local des deux côtés (réseau 1 vers le pôle de
+ // départ du trajet traversant, réseau 3 depuis son pôle d'arrivée), exactement comme originSide/destinationSide
+ // ci-dessus mais appliqué aux DEUX bouts simultanément.
+ for(const through of throughJourneys){
+  if(timeLeft()){searchTruncated=true;break;}
+  const hubA=through.originStop,hubB=through.destinationStop;
+  if(!hubA||!hubB)continue;
+  let originCombos;
+  try{
+   const raw=g.nearbyTransferTrips(localOriginFeed.files,localOriginFeed.index,date,origin,hubA,transferRadiusMeters,
+    {minTransferMinutes,maxWaitMinutes,timeBudgetMs:remaining()});
+   if(raw.searchTruncated)searchTruncated=true;
+   originCombos=clock.datedTransferTrips(localOriginFeed.files,localOriginFeed.index,raw.journeys,window);
+  }catch(_){continue;}
+  if(!originCombos.length)continue;
+  let destinationCombos;
+  try{
+   const raw=g.nearbyTransferTrips(localDestinationFeed.files,localDestinationFeed.index,date,hubB,destination,transferRadiusMeters,
+    {minTransferMinutes,maxWaitMinutes,timeBudgetMs:remaining()});
+   if(raw.searchTruncated)searchTruncated=true;
+   destinationCombos=clock.datedTransferTrips(localDestinationFeed.files,localDestinationFeed.index,raw.journeys,window);
+  }catch(_){continue;}
+  if(!destinationCombos.length)continue;
+  const throughDeparture=Date.parse(through.departure),throughArrival=Date.parse(through.arrival);
+  if(!Number.isFinite(throughDeparture)||!Number.isFinite(throughArrival))continue;
+  for(const originCombo of originCombos.slice(0,maxLocalCandidates)){
+   if(timeLeft()){searchTruncated=true;break;}
+   const comboArrival=Date.parse(originCombo.arrival),waitBeforeThroughMs=throughDeparture-comboArrival;
+   if(!Number.isFinite(comboArrival)||waitBeforeThroughMs<minTransferMinutes*60000||waitBeforeThroughMs>maxWaitMinutes*60000)continue;
+   for(const destinationCombo of destinationCombos.slice(0,maxLocalCandidates)){
+    if(timeLeft()){searchTruncated=true;break;}
+    const comboDeparture=Date.parse(destinationCombo.departure),waitAfterThroughMs=comboDeparture-throughArrival;
+    if(!Number.isFinite(comboDeparture)||waitAfterThroughMs<minTransferMinutes*60000||waitAfterThroughMs>maxWaitMinutes*60000)continue;
+    journeys.push({tripId:JSON.stringify([originCombo.tripId,through.tripId,destinationCombo.tripId]),
+     networkId:JSON.stringify([localOriginNet.id,throughNet.id,localDestinationNet.id]),
+     network:localOriginNet.name+' → '+throughNet.name+' → '+localDestinationNet.name,
+     date,serviceDate:date,
+     from:originCombo.from,to:destinationCombo.to,
+     legs:[...originCombo.legs.map(l=>({...l,networkId:localOriginNet.id,network:localOriginNet.name})),
+      ...through.legs.map(l=>({...l,networkId:throughNet.id,network:throughNet.name})),
+      ...destinationCombo.legs.map(l=>({...l,networkId:localDestinationNet.id,network:localDestinationNet.name}))],
+     line:originCombo.line+' → '+through.line+' → '+destinationCombo.line,
+     departure:originCombo.departure,arrival:destinationCombo.arrival,
+     originStop:originCombo.originStop,destinationStop:destinationCombo.destinationStop,
+     localOriginTransferStop:originCombo.transferStop,localOriginTransferMinutes:originCombo.transferMinutes,
+     localDestinationTransferStop:destinationCombo.transferStop,localDestinationTransferMinutes:destinationCombo.transferMinutes,
+     throughOriginStop:hubA,throughDestinationStop:hubB,
+     throughTransferKind:through.kind,throughTransferStop:through.transferStop||null,throughTransferMinutes:through.transferMinutes??null,
+     waitBeforeThroughMinutes:waitBeforeThroughMs/60000,waitAfterThroughMinutes:waitAfterThroughMs/60000,
+     interNetwork:true,chained:true,transferKind:'local-then-through-then-local',timetableOnly:true,
+     transferVerified:false,accessVerified:false,exactOrigin:false,exactDestination:false,
+     serviceConfirmed:false,faresVerified:false,priceEUR:null,
+     onDemand:!!(originCombo.legs.some(l=>l.onDemand)||through.onDemand||destinationCombo.legs.some(l=>l.onDemand))});
+   }
+  }
+ }
+ return {journeys:journeys.sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure)),searchTruncated};
+}
+const api={crossNetworkTrips,crossNetworkTripsWithLocalTransfer,crossNetworkTripsChained,connectionServiceDates,bboxesNear};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPGTFSFederation=api;
 })(typeof window!=='undefined'?window:globalThis);

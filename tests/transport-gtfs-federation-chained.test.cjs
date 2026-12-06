@@ -1,0 +1,124 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const g=require('../transport-gtfs-index.js');
+const {crossNetworkTripsChained}=require('../transport-gtfs-federation.js');
+
+// 06/12/2026 (Laurent : « Veux-tu que j'étende la fonctionnalité pour gérer ce chaînage à 3 réseaux (local
+// départ → nationale → local arrivée), au lieu d'un seul côté comme actuellement ? » — oui) : reproduit en
+// miniature le cas réel à 3 réseaux — ni le départ ni l'arrivée réels ne sont desservis par le réseau national
+// (gare), mais chacun est relié à SON PROPRE pôle d'échange par SON PROPRE réseau de bus local, les deux pôles
+// étant reliés entre eux par le réseau national.
+function localOriginFeed(){
+ const files={
+  'agency.txt':'agency_id,agency_name,agency_timezone\nSibra,Sibra,Europe/Paris',
+  'stops.txt':'stop_id,stop_name,stop_lat,stop_lon\n'
+   +'P,Epagny,45.925,6.095\nH,Glaisins,45.92,6.08\nG,PresDeLaGare,45.9017,6.1219',
+  'routes.txt':'route_id,agency_id,route_short_name\nR25,Sibra,25\nR1,Sibra,1',
+  'trips.txt':'trip_id,route_id,service_id\nBus25,R25,S\nBus1,R1,S',
+  'stop_times.txt':'trip_id,stop_id,stop_sequence,arrival_time,departure_time,pickup_type\n'
+   +'Bus25,P,1,06:00:00,06:00:00,0\nBus25,H,2,06:20:00,06:20:00,0\n'
+   +'Bus1,H,1,06:29:00,06:29:00,0\nBus1,G,2,06:47:00,06:47:00,0',
+  'calendar_dates.txt':'service_id,date,exception_type\nS,20261209,1'
+ };
+ return {files,index:g.buildIndex(files),source:{datasetId:'Sibra',network:'Sibra'}};
+}
+function throughFeed(){
+ const files={
+  'agency.txt':'agency_id,agency_name,agency_timezone\nSNCF,SNCF,Europe/Paris',
+  'stops.txt':'stop_id,stop_name,stop_lat,stop_lon\nGare,Gare,45.9017,6.1219\nGare2,Gare2,46.19,6.13',
+  'routes.txt':'route_id,agency_id,route_short_name\nTER,SNCF,TER',
+  'trips.txt':'trip_id,route_id,service_id\nT,TER,S',
+  'stop_times.txt':'trip_id,stop_id,stop_sequence,arrival_time,departure_time,pickup_type\n'
+   +'T,Gare,1,07:10:00,07:10:00,0\nT,Gare2,2,08:10:00,08:10:00,0',
+  'calendar_dates.txt':'service_id,date,exception_type\nS,20261209,1'
+ };
+ return {files,index:g.buildIndex(files),source:{datasetId:'SNCF',network:'SNCF'}};
+}
+// Through network with NO direct trip between the two hub sets — only a transfer (Gare -> Mid -> Gare2),
+// to exercise the transferCandidates (kind:'transfer') branch of the through stage.
+function throughFeedWithTransfer(){
+ const files={
+  'agency.txt':'agency_id,agency_name,agency_timezone\nSNCF,SNCF,Europe/Paris',
+  'stops.txt':'stop_id,stop_name,stop_lat,stop_lon\n'
+   +'Gare,Gare,45.9017,6.1219\nMid,Mid,46.0,6.17\nGare2,Gare2,46.19,6.13',
+  'routes.txt':'route_id,agency_id,route_short_name\nTERA,SNCF,TERA\nTERB,SNCF,TERB',
+  'trips.txt':'trip_id,route_id,service_id\nTA,TERA,S\nTB,TERB,S',
+  'stop_times.txt':'trip_id,stop_id,stop_sequence,arrival_time,departure_time,pickup_type\n'
+   +'TA,Gare,1,07:10:00,07:10:00,0\nTA,Mid,2,07:35:00,07:35:00,0\n'
+   +'TB,Mid,1,07:40:00,07:40:00,0\nTB,Gare2,2,08:05:00,08:05:00,0',
+  'calendar_dates.txt':'service_id,date,exception_type\nS,20261209,1'
+ };
+ return {files,index:g.buildIndex(files),source:{datasetId:'SNCF',network:'SNCF'}};
+}
+function localDestinationFeed(){
+ const files={
+  'agency.txt':'agency_id,agency_name,agency_timezone\nTAC,TAC,Europe/Paris',
+  'stops.txt':'stop_id,stop_name,stop_lat,stop_lon\n'
+   +'G2,G2,46.19,6.13\nH2,Relais,46.2,6.145\nD,Arrivee,46.21,6.16',
+  'routes.txt':'route_id,agency_id,route_short_name\nRA,TAC,A\nRB,TAC,B',
+  'trips.txt':'trip_id,route_id,service_id\nBusA,RA,S\nBusB,RB,S',
+  'stop_times.txt':'trip_id,stop_id,stop_sequence,arrival_time,departure_time,pickup_type\n'
+   +'BusA,G2,1,08:20:00,08:20:00,0\nBusA,H2,2,08:30:00,08:30:00,0\n'
+   +'BusB,H2,1,08:35:00,08:35:00,0\nBusB,D,2,08:50:00,08:50:00,0',
+  'calendar_dates.txt':'service_id,date,exception_type\nS,20261209,1'
+ };
+ return {files,index:g.buildIndex(files),source:{datasetId:'TAC',network:'TAC Annemasse'}};
+}
+// Gare2 (46.19,6.13) doit être à moins de localTransferRadiusMeters (5 km par défaut) de `destination`,
+// pour que le pôle d'échange national soit bien trouvé côté arrivée (symétrique de hubsA côté départ).
+const origin={lat:45.925,lon:6.095},destination={lat:46.21,lon:6.16};
+const window={earliestDeparture:'2026-12-09T05:00:00+01:00',latestArrival:'2026-12-09T10:00:00+01:00'};
+const search=(options={})=>crossNetworkTripsChained(
+ [localOriginFeed(),throughFeed(),localDestinationFeed()],'2026-12-09',origin,destination,window,options);
+
+test('chaîne saut local départ (bus→bus) → trajet national direct → saut local arrivée (bus→bus)',()=>{
+ const result=search();
+ assert.equal(result.searchTruncated,false);
+ assert.equal(result.journeys.length,1);
+ const row=result.journeys[0];
+ assert.equal(row.legs.length,5);
+ assert.equal(row.legs.map(l=>l.tripId).join(','),'Bus25,Bus1,T,BusA,BusB');
+ assert.equal(row.departure,'2026-12-09T05:00:00.000Z');
+ assert.equal(row.arrival,'2026-12-09T07:50:00.000Z');
+ assert.equal(row.transferKind,'local-then-through-then-local');
+ assert.equal(row.throughTransferKind,'direct');
+ assert.ok(row.localOriginTransferMinutes>0);
+ assert.ok(row.localDestinationTransferMinutes>0);
+ assert.ok(row.waitBeforeThroughMinutes>0);
+ assert.ok(row.waitAfterThroughMinutes>0);
+ assert.equal(row.serviceConfirmed,false);assert.equal(row.priceEUR,null);
+ // Chaque jambe porte son réseau réel (3 réseaux distincts), pour les URLs "Tous les horaires" par jambe.
+ assert.equal(row.legs[0].networkId,'Sibra');assert.equal(row.legs[1].networkId,'Sibra');
+ assert.equal(row.legs[2].networkId,'SNCF');
+ assert.equal(row.legs[3].networkId,'TAC');assert.equal(row.legs[4].networkId,'TAC');
+ assert.equal(row.networkId,'["Sibra","SNCF","TAC"]');
+ assert.equal(row.network,'Sibra → SNCF → TAC Annemasse');
+});
+
+test('accepte aussi un trajet national avec une correspondance interne (pas seulement direct)',()=>{
+ const result=crossNetworkTripsChained(
+  [localOriginFeed(),throughFeedWithTransfer(),localDestinationFeed()],'2026-12-09',origin,destination,window);
+ assert.equal(result.journeys.length,1);
+ const row=result.journeys[0];
+ assert.equal(row.legs.map(l=>l.tripId).join(','),'Bus25,Bus1,TA,TB,BusA,BusB');
+ assert.equal(row.throughTransferKind,'transfer');
+ assert.equal(row.arrival,'2026-12-09T07:50:00.000Z');
+});
+
+test('respecte les bornes (correspondance trop courte, trop longue, rayon local insuffisant)',()=>{
+ assert.equal(search({minTransferMinutes:40}).journeys.length,0);
+ assert.equal(search({maxWaitMinutes:5}).journeys.length,0);
+ assert.equal(search({localTransferRadiusMeters:0.001}).journeys.length,0);
+});
+
+test('rejette les entrées invalides (3 réseaux distincts exigés, coordonnées, fenêtre, options)',()=>{
+ assert.throws(()=>crossNetworkTripsChained([localOriginFeed(),throughFeed()],'2026-12-09',origin,destination,window),/Exactly three/);
+ assert.throws(()=>crossNetworkTripsChained(
+  [localOriginFeed(),throughFeed(),localOriginFeed()],'2026-12-09',origin,destination,window),/distinct/);
+ assert.throws(()=>crossNetworkTripsChained(
+  [localOriginFeed(),throughFeed(),localDestinationFeed()],'2026-12-09',{lat:999,lon:0},destination,window),/coordinates/);
+ assert.throws(()=>crossNetworkTripsChained(
+  [localOriginFeed(),throughFeed(),localDestinationFeed()],'2026-12-09',origin,destination,null),/window/);
+ assert.throws(()=>crossNetworkTripsChained(
+  [localOriginFeed(),throughFeed(),localDestinationFeed()],'2026-12-09',origin,destination,window,false),/options/);
+});
