@@ -410,6 +410,25 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
  // Étage 3 : pour chaque trajet traversant retenu, le saut local des deux côtés (réseau 1 vers le pôle de
  // départ du trajet traversant, réseau 3 depuis son pôle d'arrivée), exactement comme originSide/destinationSide
  // ci-dessus mais appliqué aux DEUX bouts simultanément.
+ // 06/12/2026 (Laurent, 3e demande : « tu dois me trouver ce trajet » — bus TAC Annemasse Gare → Chablais Parc,
+ // UN SEUL trajet, sans aucune correspondance locale interne, toujours absent) : nearbyTransferTrips()/
+ // transferCandidates() ne produisent QUE des combinaisons à DEUX trajets locaux (une correspondance interne
+ // au réseau local) — jamais un trajet local direct à une seule jambe. Le cas réel (gare → arrêt de bus tout
+ // proche → UN bus → destination, sans changer de bus en route) ne pouvait donc jamais apparaître ici, quel
+ // que soit le réglage de minTransferMinutes. On ajoute, en plus des combinaisons à deux jambes déjà
+ // calculées, les trajets locaux DIRECTS (un seul véhicule, comme pour le réseau traversant à l'Étage 2),
+ // fusionnés avec les mêmes `meilleurParDepart` (une seule combinaison conservée par heure de départ locale).
+ const directLocalCombos=(feed,fromPoint,toPoint)=>{
+  let originsNear,destinationsNear;
+  try{
+   originsNear=new Map(g.nearbyStops(feed.index,fromPoint.lat,fromPoint.lon,transferRadiusMeters).map(s=>[s.stopId,s]));
+   destinationsNear=new Map(g.nearbyStops(feed.index,toPoint.lat,toPoint.lon,transferRadiusMeters).map(s=>[s.stopId,s]));
+  }catch(_){return [];}
+  if(!originsNear.size||!destinationsNear.size)return [];
+  const raw=g.directCandidates(feed.files,feed.index,date,originsNear,destinationsNear);
+  return clock.datedTrips(feed.files,feed.index,raw,window)
+   .map(trip=>({...trip,kind:'direct',legs:[trip],originStop:originsNear.get(trip.from),destinationStop:destinationsNear.get(trip.to)}));
+ };
  for(const through of throughJourneys){
   if(timeLeft()){searchTruncated=true;break;}
   const hubA=through.originStop,hubB=through.destinationStop;
@@ -419,7 +438,9 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
    const raw=g.nearbyTransferTrips(localOriginFeed.files,localOriginFeed.index,date,origin,hubA,transferRadiusMeters,
     {minTransferMinutes,maxWaitMinutes,timeBudgetMs:remaining()});
    if(raw.searchTruncated)searchTruncated=true;
-   originCombos=meilleurParDepart(clock.datedTransferTrips(localOriginFeed.files,localOriginFeed.index,raw.journeys,window));
+   const transferDated=clock.datedTransferTrips(localOriginFeed.files,localOriginFeed.index,raw.journeys,window);
+   const directDated=directLocalCombos(localOriginFeed,origin,hubA);
+   originCombos=meilleurParDepart(transferDated.concat(directDated));
   }catch(_){continue;}
   if(!originCombos.length)continue;
   let destinationCombos;
@@ -427,7 +448,9 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
    const raw=g.nearbyTransferTrips(localDestinationFeed.files,localDestinationFeed.index,date,hubB,destination,transferRadiusMeters,
     {minTransferMinutes,maxWaitMinutes,timeBudgetMs:remaining()});
    if(raw.searchTruncated)searchTruncated=true;
-   destinationCombos=meilleurParDepart(clock.datedTransferTrips(localDestinationFeed.files,localDestinationFeed.index,raw.journeys,window));
+   const transferDated=clock.datedTransferTrips(localDestinationFeed.files,localDestinationFeed.index,raw.journeys,window);
+   const directDated=directLocalCombos(localDestinationFeed,hubB,destination);
+   destinationCombos=meilleurParDepart(transferDated.concat(directDated));
   }catch(_){continue;}
   if(!destinationCombos.length)continue;
   const throughDeparture=Date.parse(through.departure),throughArrival=Date.parse(through.arrival);

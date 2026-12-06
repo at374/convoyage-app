@@ -207,6 +207,36 @@ test('écarte toujours une correspondance locale déjà partie avant l\'arrivée
  assert.equal(result.journeys.length,0);
 });
 
+// 06/12/2026 (Laurent, 3e demande : « tu dois me trouver ce trajet » — cas réel : gare d'Annemasse → UN SEUL
+// bus TAC (ligne T1) → destination, SANS changer de bus en route) : nearbyTransferTrips()/transferCandidates()
+// ne renvoient QUE des combinaisons à deux trajets (une correspondance interne), jamais un trajet local à une
+// seule jambe — ce cas disparaissait donc systématiquement, quel que soit minTransferMinutes. Reproduit ici :
+// un seul bus (BusDirect) relie directement G2 (proche du pôle d'échange national) à D (proche de la vraie
+// destination), sans aucun arrêt intermédiaire relié à un autre bus.
+function localDestinationFeedDirectSingleLeg(){
+ const files={
+  'agency.txt':'agency_id,agency_name,agency_timezone\nTAC,TAC,Europe/Paris',
+  'stops.txt':'stop_id,stop_name,stop_lat,stop_lon\nG2,G2,46.19,6.13\nD,Arrivee,46.21,6.16',
+  'routes.txt':'route_id,agency_id,route_short_name\nRD,TAC,T1',
+  'trips.txt':'trip_id,route_id,service_id\nBusDirect,RD,S',
+  'stop_times.txt':'trip_id,stop_id,stop_sequence,arrival_time,departure_time,pickup_type\n'
+   +'BusDirect,G2,1,08:10:00,08:10:00,0\nBusDirect,D,2,08:11:00,08:11:00,0',
+  'calendar_dates.txt':'service_id,date,exception_type\nS,20261209,1'
+ };
+ return {files,index:g.buildIndex(files),source:{datasetId:'TAC',network:'TAC Annemasse'}};
+}
+test('trouve aussi une correspondance locale d\'arrivée à UNE SEULE jambe (un seul bus, sans correspondance interne)',()=>{
+ const result=crossNetworkTripsChained(
+  [localOriginFeed(),throughFeed(),localDestinationFeedDirectSingleLeg()],'2026-12-09',origin,destination,window);
+ assert.equal(result.journeys.length,1);
+ const row=result.journeys[0];
+ assert.equal(row.legs.map(l=>l.tripId).join(','),'Bus25,Bus1,T,BusDirect');
+ assert.equal(row.legs.length,4);
+ assert.equal(row.arrival,'2026-12-09T07:11:00.000Z');
+ assert.equal(row.waitAfterThroughMinutes,0);
+ assert.equal(row.tightDestinationTransfer,true);
+});
+
 test('rejette les entrées invalides (3 réseaux distincts exigés, coordonnées, fenêtre, options)',()=>{
  assert.throws(()=>crossNetworkTripsChained([localOriginFeed(),throughFeed()],'2026-12-09',origin,destination,window),/Exactly three/);
  assert.throws(()=>crossNetworkTripsChained(
