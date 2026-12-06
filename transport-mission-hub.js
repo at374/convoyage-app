@@ -1312,6 +1312,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['aura-montbus','Réseau urbain Mont’bus','reseau-urbain-mont-bus.zip',[45.49717,6.043339,45.507473,6.074724]],
  ['aura-montenbus','Réseau urbain Mont’en Bus','reseau-urbain-mont-en-bus.zip',[44.014018,4.96489088,44.038584,5.0067884]],
  ['aura-pays-ecrins','Réseau urbain Pays des Écrins','reseau-urbain-pays-des-ecrins.zip',[44.724626,6.48713931025,44.8686388751,6.595113]],
+ ['reseau-urbain-l-agglo-en-bus','L’Agglo en Bus — Gap','reseau-urbain-l-agglo-en-bus.zip',[44.48420346,6.031117,44.58155,6.121213]],
  ['paca-lignes-azur','Lignes d’Azur','lignes-d-azur.zip',[43.651165,6.866431,44.28372,7.382698]],
  ['paca-monaco-bus','Compagnie des Autobus de Monaco','reseau-urbain-compagnie-d-autobus-de-monaco.zip',[43.726546,7.410849,43.75188,7.438602]],
  ['aura-chamonix','Chamonix Mobilité','reseau-urbain-chamonix.zip',[45.886634,6.75602,46.049325,6.946672]],
