@@ -1,0 +1,67 @@
+name: Validate only changed GTFS engines
+on:
+  pull_request:
+    paths:
+      - 'transport-mission-hub.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: changed-gtfs-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  changed-networks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Detect only added or modified network rows in the hub
+        id: changed
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref || 'main' }}
+        run: |
+          git fetch origin "${BASE_REF}" --depth=1
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, re, subprocess
+          base = 'origin/' + os.environ['BASE_REF']
+          diff = subprocess.check_output(
+              ['git', 'diff', '--unified=0', base + '...HEAD', '--', 'transport-mission-hub.js'],
+              text=True
+          )
+          ids = set()
+          for line in diff.splitlines():
+              if not line.startswith('+') or line.startswith('+++'):
+                  continue
+              match = re.match(r"""^\+\s*\[\s*['"]([^'"]+)['"]\s*,""", line)
+              if match:
+                  ids.add(match.group(1))
+          print('ids=' + ' '.join(sorted(ids)))
+          print('count=' + str(len(ids)))
+          print('Detected changed network IDs:', ', '.join(sorted(ids)))
+          PY
+      - name: Extract route pairs only for changed feeds
+        if: steps.changed.outputs.count != '0'
+        env:
+          IDS: ${{ steps.changed.outputs.ids }}
+        run: |
+          python3 -I scripts/moteurs_regionaux_paires.py /tmp/changed-gtfs-pairs.json $IDS
+      - name: Verify changed feeds through the local routing engine
+        if: steps.changed.outputs.count != '0'
+        run: node scripts/verifier-moteurs-regionaux.cjs /tmp/changed-gtfs-pairs.json
+      - name: Report no regional engine rows changed
+        if: steps.changed.outputs.count == '0'
+        run: echo "No added or modified route rows were found in transport-mission-hub.js."
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.changed.outputs.count != '0'
+        with:
+          name: changed-gtfs-route-pairs
+          path: /tmp/changed-gtfs-pairs.json
+          if-no-files-found: error
