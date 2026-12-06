@@ -1328,6 +1328,8 @@ const LOCAL_GTFS_NETWORKS=[
  ['paca-palm-tad','Palm à la demande (TAD)','palm-a-la-demande.zip',[43.57579365364598,6.9648706912994385,43.62410732247899,7.0571680590032235]],
  ['national-ilevia-lille','ilévia Métropole Européenne de Lille','reseau-urbain-ilevia.zip',[50.510731,2.800832,50.788235,3.273467]],
  ['aura-cars-puy-de-dome','Cars Région Puy-de-Dôme (63)','reseau-interurbain-puy-de-dome-63.zip',[45.213552,2.307976,46.338699,4.065991]],
+ ['reseau-urbain-aleo','Aléo — Moulins Communauté (source directe)','reseau-urbain-aleo.zip',[46.5062,3.28514231,46.6358,3.44591975]],
+ ['reseau-urbain-maelis','Maelis — Montluçon Communauté (source directe)','reseau-urbain-maelis.zip',[46.16450016,2.5068403,46.404847,2.72476253]],
  ['grand-est-fluo-moselle','Fluo Grand Est Moselle (57)','reseau-interurbain-fluo-grand-est-moselle-57.zip',[48.5556549,5.7692282,49.5135682,7.61332]],
  ['bretagne-lila-presquile','Lila Presqu’île — réseau urbain et scolaire','reseau-urbain-et-scolaire-lila-presqu-ile.zip',[47.255,-2.522,47.492,-2.235]],
  ['bretagne-dinamo-dinan','Dinamo — réseau urbain de Dinan','reseau-urbain-dinamo.zip',[48.334,-2.266,48.597,-2.004]],
