@@ -16,7 +16,7 @@ for f in sorted(glob.glob(R+'*.zip')):
         for s in st:
             try:
                 a=float(s['stop_lat']);o=float(s['stop_lon'])
-                if 41<a<52 and -6<o<11: la.append(a);lo.append(o)
+                if -90<a<90 and -180<o<180 and (a!=0 or o!=0): la.append(a);lo.append(o)
             except: pass
         calendar=rd('calendar.txt')
         added_dates={r['date'] for r in rd('calendar_dates.txt')
@@ -29,6 +29,7 @@ for f in sorted(glob.glob(R+'*.zip')):
         la.sort();lo.sort();n=len(la)
         out.append(dict(file=b,name=nm,lat=round(statistics.median(la),4),lon=round(statistics.median(lo),4),
           b=[round(la[int(n*.03)],3),round(lo[int(n*.03)],3),round(la[int(n*.97)],3),round(lo[int(n*.97)],3)],
+          offMap=not (41<statistics.median(la)<52 and -6<statistics.median(lo)<11),
           stops=len(st),end=end,moteur=(b in hub or b.startswith('national-')),mb=round(os.path.getsize(f)/1e6,1),**explicit_service))
     except Exception as e: out.append(dict(file=b,err=str(e)[:60]))
 json.dump(out,open(sys.argv[1] if len(sys.argv)>1 else 'scan.json','w'),ensure_ascii=False)
