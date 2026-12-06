@@ -1329,6 +1329,11 @@ const LOCAL_GTFS_NETWORKS=[
  ['national-ilevia-lille','ilévia Métropole Européenne de Lille','reseau-urbain-ilevia.zip',[50.510731,2.800832,50.788235,3.273467]],
  ['aura-cars-puy-de-dome','Cars Région Puy-de-Dôme (63)','reseau-interurbain-puy-de-dome-63.zip',[45.213552,2.307976,46.338699,4.065991]],
  ['grand-est-fluo-moselle','Fluo Grand Est Moselle (57)','reseau-interurbain-fluo-grand-est-moselle-57.zip',[48.5556549,5.7692282,49.5135682,7.61332]],
+ ['fluo-grand-est-haut-rhin','Fluo Grand Est Haut-Rhin (68)','reseau-interurbain-fluo-grand-est-haut-rhin-68.zip',[47.503,6.979,48.205,7.544]],
+ ['grand-est-cabus','CABUS (Forbach et environs)','reseau-urbain-cabus.zip',[48.977,6.909,49.152,7.175]],
+ ['grand-est-elsa','ELSA (Sélestat)','reseau-urbain-elsa.zip',[48.23,7.189,48.304,7.539]],
+ ['grand-est-evolity','évolitY (Pays de Montbéliard)','reseau-urbain-evolity.zip',[47.433,6.738,47.538,6.913]],
+
  ['fluo-grand-est-ardennes','Fluo Grand Est Ardennes (08)','reseau-interurbain-fluo-grand-est-ardennes-08.zip',[49.305,4.128,50.01,5.195]],
  ['fluo-grand-est-marne','Fluo Grand Est Marne (51)','reseau-interurbain-fluo-grand-est-marne-51.zip',[48.545,3.688,49.133,5.003]],
  ['fluo-grand-est-meurthe-moselle','Fluo Grand Est Meurthe-et-Moselle (54)','reseau-interurbain-fluo-grand-est-meurthe-et-moselle-5.zip',[48.408,5.6,49.476,6.88]],
