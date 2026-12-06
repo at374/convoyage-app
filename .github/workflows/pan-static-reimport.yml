@@ -1,9 +1,5 @@
 name: PAN static GTFS reimport old batches
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/pan-static-reimport.yml'
-      - 'scripts/import_pan_static_gtfs.py'
   workflow_dispatch:
 permissions:
   contents: write
