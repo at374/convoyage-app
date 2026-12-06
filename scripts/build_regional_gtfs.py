@@ -92,11 +92,6 @@ EXTRACT = [
     {'id': 'le37-roussillon', 'network': 'Le 37 Péage-de-Roussillon', 'pattern': 'peage-de-roussillon', 'bounds': [45.3, 4.75, 45.47, 5.07]},
     # 28/11/2026 : présente dans l'agrégat (oura-agencies.json) mais jamais extraite.
     {'id': 'navette-panoramique-domes', 'network': 'Navette Panoramique des Dômes', 'pattern': 'panoramique des domes', 'bounds': [45.72, 2.90, 45.83, 3.15]},
-    # 06/12/2026 : flux urbain Sillages séparé du flux scolaire publié dans le même jeu de données.
-    {'id': 'sillages-grasse-urbain', 'network': 'Sillages Grasse — réseau urbain (15 lignes)',
-     # La collection contient aussi un GTFS scolaire ; rester sur la ressource urbaine 79822 exacte.
-     'url': 'https://transport.data.gouv.fr/resources/79822/download', 'bounds': [43.53, 6.70, 43.80, 6.98]},
-
 ]
 # Flux propres recopiés tels quels (après validation).
 # Flux trop lourds pour être recopiés tels quels : réduits à une zone géographique (bbox sur stops.txt)
@@ -711,6 +706,10 @@ MIRROR = [
     {'id': 'kiceo-vannes', 'network': 'KICEO (Vannes)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/565533c0-64ae-44d6-9dfa-169be5b805c6', 'bounds': [47.49, -2.95, 47.83, -2.53]},
     {'id': 'axeo-saint-brieuc', 'network': "Axéo (Baie d'Armor, Saint-Brieuc)", 'url': 'https://www.data.gouv.fr/api/1/datasets/r/9bccfc79-5d35-4fc3-8296-526b791fc950', 'bounds': [48.31, -3.04, 48.67, -2.63]},
     {'id': 'lia-le-havre', 'network': 'LiA (Le Havre Seine Métropole)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/2178bfa8-9fe0-4633-8223-8c151728ef28', 'bounds': [49.35, 0.0, 49.7, 0.5]},
+    # Flux urbain officiel Sillages (PAN 79822), distinct du GTFS scolaire du même jeu.
+    {'id': 'sillages-grasse-urbain', 'network': 'Sillages Grasse — réseau urbain (15 lignes)',
+     'url': 'https://transport.data.gouv.fr/resources/79822/download', 'bounds': [43.53, 6.70, 43.80, 6.98]},
+
 ]
 REQUIRED = ['agency.txt', 'stops.txt', 'routes.txt', 'trips.txt', 'stop_times.txt']
 
