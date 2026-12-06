@@ -128,6 +128,36 @@ test('liste unique : sélection limitée puis triée par heure de départ (Aller
  assert.match(hub,/const coreTimeline=\(allBeforeDeadline\(v,next\)\|\|selectJourneyCards\(v,next\)\)/);
 });
 
+test('la liste « avant ouverture » respecte le plafond de marche paramétré, y compris le pool dédié',()=>{
+ const api=require('../transport-mission-hub.js');
+ const t0='2026-12-09T08:20:00+01:00',t1='2026-12-09T08:40:00+01:00';
+ const make=(tripId,meters)=>({
+  departure:t0,arrival:t1,mode:'Bus',provider:'TAC Annemasse',line:'T2',
+  legs:[
+   {kind:'transit',mode:'Bus',provider:'TAC Annemasse',line:'T2',departure:t0,arrival:t1,
+    gtfsRaw:{tripId,networkId:'TAC',date:'2026-12-09'}},
+   {kind:'walk',distanceMeters:meters,durationSeconds:Math.round(meters/1.2),
+    departure:t1,arrival:'2026-12-09T08:45:00+01:00'}
+  ],
+  reasons:[]
+ });
+ const atLimit=make('T2-3000',3000),overLimit=make('T2-3001',3001);
+ const view={
+  task:{windowKind:'arrival',windowStartMs:Date.parse('2026-12-09T09:00:00+01:00'),walkMaxMeters:3000},
+  picks:[],others:[],hiddenPool:[],alternatives:[],latePool:[],total:0,
+  beforeDeadlinePool:[atLimit,overLimit]
+ };
+ const limited=api.enforceWalkingLimit(view,3);
+ assert.deepEqual(limited.beforeDeadlinePool,[atLimit],
+  'le pool « avant ouverture » retire aussi les marches de plus de 3 000 m');
+ const shown=api.allBeforeDeadline(limited,null);
+ assert.deepEqual(shown,[atLimit],
+  'la liste affichée ne doit jamais réintroduire un trajet au-delà du réglage');
+ const fallback=api.enforceWalkingLimit({...view,task:{...view.task,walkMaxMeters:undefined}},undefined);
+ assert.deepEqual(fallback.beforeDeadlinePool,[atLimit],
+  'le plafond de 3 km reste le repli lorsque le réglage de la fiche est absent');
+});
+
 test('boutons « Rechercher un autre trajet avant/après » : un par fiche (Aller, Jonction, Retour), placés avant la première carte et après la dernière',()=>{
  // 28/11/2026 (demande Laurent) : même fiche render() pour les 3 directions, donc une seule implémentation
  // sert les 3 — pas de code dupliqué par direction à auditer séparément.

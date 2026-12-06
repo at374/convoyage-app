@@ -3370,7 +3370,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // QUE les trajets réellement impossibles (annulé, horaires incohérents, hors fenêtre de circulation,
   // avant la fin de la mission précédente) — la marche, même jugée trop longue, reste visible avec sa
   // distance réelle pour que le convoyeur juge lui-même si elle est praticable. Consommé uniquement par
-  // allBeforeDeadline() ; hiddenPool et les boutons avant/après gardent leur filtre « marche trop longue ».
+  // allBeforeDeadline() ; hiddenPool, beforeDeadlinePool et les boutons avant/après respectent tous le même filtre de marche.
   const beforeDeadlinePool=s.task.windowKind==='arrival'&&Number.isFinite(s.task.windowStartMs)?
    tooEarly.filter(j=>Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=s.task.windowStartMs&&
     !j.reasons.includes('départ avant la fin de la mission précédente')&&
@@ -6001,9 +6001,11 @@ function allBeforeDeadline(view,next){
  // beforeDeadlinePool (calculé par view(), cf. commentaire du 06/12/2026 ci-dessus) couvre aussi les
  // trajets écartés pour « marche trop longue » — hiddenPool continue de les exclure pour les boutons
  // avant/après, mais Laurent veut les voir ici, avec leur vraie distance de marche, pour juger lui-même.
+ const maxWalkMeters=Number.isFinite(task.walkMaxMeters)&&task.walkMaxMeters>0?task.walkMaxMeters:3000;
  const pool=[...(view.picks||[]).map(p=>p.journey),...(view.others||[]),...(view.hiddenPool||[]),...(view.beforeDeadlinePool||[])]
   .filter(j=>j&&j!==next&&!j.computing&&Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=task.windowStartMs&&
-   !(j.reasons||[]).some(r=>impossible.test(r)));
+   !(j.reasons||[]).some(r=>impossible.test(r))&&
+   !(j.legs||[]).some(l=>l.kind==='walk'&&Number.isFinite(Number(l.distanceMeters))&&Number(l.distanceMeters)>maxWalkMeters));
  const seen=new Set([boardingKey(next)].filter(Boolean)),selected=[];
  for(const journey of pool.sort((a,b)=>ms(a.departure)-ms(b.departure)||ms(a.arrival)-ms(b.arrival))){
   const key=boardingKey(journey);
@@ -6129,6 +6131,7 @@ function enforceWalkingLimit(view,walkMaxKm){
   total:Math.max(0,Number(view.total||0)-removed),
   alternatives:(view.alternatives||[]).filter(allowed),
   hiddenPool:(view.hiddenPool||[]).filter(allowed),
+  beforeDeadlinePool:(view.beforeDeadlinePool||[]).filter(allowed),
   latePool:(view.latePool||[]).filter(allowed)};
 }
 function render(host,v,walkMaxKm){
