@@ -34,7 +34,7 @@ test('mission Hiflow disponible : ne fabrique pas d’heure si le créneau de li
     start: '202612101105',
     end: '202612102359',
   })] } });
-  assert.equal(m.dates.delivery_start, undefined);
+  assert.equal(m.dates.delivery_start, null);
   assert.equal(m.dates.delivery_end, '2026-12-10T22:59:00.000Z');
 });
 
