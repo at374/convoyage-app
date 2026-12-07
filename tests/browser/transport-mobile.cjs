@@ -400,7 +400,7 @@ async function run(){
   });
   const extraPanel=page.locator('#browser-extra-check');
   const extraCards=extraPanel.locator('details.cp-hub-card');
-  const later=extraPanel.getByRole('button',{name:'Rechercher un autre trajet après',exact:true});
+  const later=extraPanel.getByRole('button',{name:'Rechercher d’autres trajets après',exact:true});
   assert.equal(await extraCards.count(),1);
   const originalKeys=await extraCards.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-journey-key')));
   for(let i=0;i<2;i++){
@@ -413,7 +413,9 @@ async function run(){
   await later.click();
   await page.waitForFunction(()=>document.querySelector('#browser-extra-check')?.textContent.includes('Aucun nouveau trajet trouvé'));
   assert.equal(await extraCards.count(),3);
-  assert.equal(await later.isEnabled(),true);
+  const exhaustedButton=extraPanel.locator('button.cp-hub-more-exhausted');
+  assert.equal(await exhaustedButton.count(),1,'Exhausted search button is visibly grayed');
+  assert.equal(await exhaustedButton.isEnabled(),false,'No more results disables the search button');
   const extraCalls=await page.evaluate(()=>window.__extraBrowserCalls);
   assert.deepEqual(extraCalls.map(c=>c.direction),['after','after','after']);
   assert.deepEqual(extraCalls.map(c=>c.boundary),['09:00','10:00','11:00'].map(h=>Date.parse('2026-11-02T'+h+':00+01:00')));
