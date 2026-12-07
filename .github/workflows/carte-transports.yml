@@ -8,6 +8,10 @@ on:
     paths:
       - 'data/gtfs/**'
       - 'transport-mission-hub.js'
+      - 'transport-gtfs-federation.js'
+      - 'transport-gtfs-index.js'
+      - 'transport-gtfs-time.js'
+      - 'tests/annecy-annemasse-real-gtfs.test.cjs'
       - 'app.js'
       - 'index.html'
       - 'sw.js'
