@@ -40,6 +40,10 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
   assert.ok(feed?.index?.stopById?.size>0,name+' : index GTFS vide');
  }
  const activeSncf=gtfsIndex.scheduledTrips(sncf.files,sncf.index,date);
+ const targetActive=activeSncf.find(trip=>String(trip.tripId).includes('34344')&&(trip.stops||[]).some(stop=>stop.stopName==='Annecy'&&stop.departure==='07:10:00')&&(trip.stops||[]).some(stop=>stop.stopName==='Annemasse'&&stop.arrival==='08:10:00'));
+ const targetFrom=targetActive?.stops.find(stop=>stop.stopName==='Annecy'&&stop.departure==='07:10:00');
+ const targetTo=targetActive?.stops.find(stop=>stop.stopName==='Annemasse'&&stop.arrival==='08:10:00');
+ const directExact=targetFrom&&targetTo?gtfsIndex.directCandidates(sncf.files,sncf.index,date,new Map([[targetFrom.stopId,true]]),new Map([[targetTo.stopId,true]])).filter(trip=>trip.tripId===targetActive.tripId):[];
  const directLex=activeSncf.filter(trip=>{
   const stops=trip.stops||[];
   const from=stops.findIndex(stop=>/annecy/i.test(stop.stopName));
@@ -66,7 +70,7 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
  const targetStops=directLex.flatMap(trip=>trip.stops.filter(stop=>/annecy|annemasse/i.test(stop.stopName)).map(stop=>({tripId:trip.tripId,stopId:stop.stopId,name:stop.stopName,departure:stop.departure,arrival:stop.arrival,parent:sncf.index.stopById.get(stop.stopId)?.parent_station,lat:sncf.index.stopById.get(stop.stopId)?.stop_lat,lon:sncf.index.stopById.get(stop.stopId)?.stop_lon})));
  const nearbyOrigin=gtfsIndex.nearbyStops(sncf.index,origin.lat,origin.lon,5000).slice(0,20);
  const nearbyDestination=gtfsIndex.nearbyStops(sncf.index,destination.lat,destination.lon,5000).slice(0,20);
- assert.ok(lex.length>0,'course 07:10→08:10 introuvable ; trajets='+journeys.length+' ; courseActive='+JSON.stringify(targetStops)+' ; hubsA='+JSON.stringify(nearbyOrigin)+' ; hubsB='+JSON.stringify(nearbyDestination)+' ; jambes='+JSON.stringify(nearbyLegs));
+ assert.ok(lex.length>0,'course 07:10→08:10 introuvable ; directExact='+JSON.stringify(directExact)+' ; targetActive='+JSON.stringify(targetActive)+' ; trajets='+journeys.length+' ; courseActive='+JSON.stringify(targetStops)+' ; hubsA='+JSON.stringify(nearbyOrigin)+' ; hubsB='+JSON.stringify(nearbyDestination)+' ; jambes='+JSON.stringify(nearbyLegs));
  const complete=journeys.filter(row=>(row.legs||[]).some(leg=>lex.includes(leg)));
  assert.ok(complete.some(row=>row.legs.length>=3),'la course LEX doit être chaînée avec les deux réseaux locaux, Sibra et TAC');
 });
