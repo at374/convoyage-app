@@ -188,8 +188,10 @@ async function tournerLesPages(page) {
     if (!next) break;
     const disabled = await next.evaluate((n) => n.disabled || n.getAttribute('aria-disabled') === 'true' || /disabled/i.test(n.className || ''));
     if (disabled) break;
+    const response = page.waitForResponse(r => /getJourneysOpenToConveyorBooking/i.test(r.url()) && !/near/i.test(r.url()) && r.ok(), { timeout: 15000 }).catch(() => null);
     await next.click();
     clicks++;
+    if (!await response) throw new Error('pagination : aucune réponse de missions confirmée après clic');
   }
   return { clicks, capped: clicks === 60 };
 }
