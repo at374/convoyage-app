@@ -389,17 +389,23 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   const vehicleKey=trajet=>{
    const legs=Array.isArray(trajet.legs)?trajet.legs:[];
    const trips=legs.map(leg=>String(leg?.tripId||'').trim());
-   // Conserver les différents arrêts d'un même véhicule : le meilleur arrêt
-   // dépend de la marche finale jusqu'à l'adresse exacte de la mission.
-   if(legs.length&&trips.every(Boolean))return JSON.stringify(legs.map(leg=>[
-    String(leg.tripId),String(leg.from||''),String(leg.to||'')
-   ]));
+   // Une même course GTFS peut être proposée avec plusieurs arrêts de montée/descente
+   // proches. Ce sont des variantes du même véhicule, pas des courses distinctes :
+   // elles ne doivent pas saturer maxThroughCandidates avant les départs suivants.
+   if(legs.length&&trips.every(Boolean))return JSON.stringify(trips);
    return JSON.stringify([trajet.departure,trajet.line||'',trajet.from||'',trajet.to||'']);
+  };
+  const accessScore=trajet=>{
+   const a=Number(trajet.originStop?.distanceMeters),b=Number(trajet.destinationStop?.distanceMeters);
+   return (Number.isFinite(a)&&a>=0?a:1e12)+(Number.isFinite(b)&&b>=0?b:1e12);
   };
   for(const trajet of liste){
    const key=vehicleKey(trajet),existant=parVehicule.get(key);
+   // Pour un même véhicule, garder la combinaison d'arrêts la plus proche des
+   // adresses réelles ; les marches exactes seront recalculées par le moteur piéton.
+   const score=accessScore(trajet),oldScore=existant?accessScore(existant):Infinity;
    const arrival=Date.parse(trajet.arrival),oldArrival=existant?Date.parse(existant.arrival):NaN;
-   if(!existant||arrival<oldArrival)parVehicule.set(key,trajet);
+   if(!existant||score<oldScore||(score===oldScore&&arrival<oldArrival))parVehicule.set(key,trajet);
   }
   return [...parVehicule.values()];
  };
