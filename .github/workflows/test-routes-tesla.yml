@@ -1,0 +1,26 @@
+name: Tesla electric route regression
+on:
+  pull_request:
+    paths:
+      - 'routes-ui.js'
+      - 'tests/routes-tesla-electrique.test.cjs'
+      - '.github/workflows/test-routes-tesla.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'routes-ui.js'
+      - 'tests/routes-tesla-electrique.test.cjs'
+      - '.github/workflows/test-routes-tesla.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Vérifier la syntaxe de routes-ui.js
+        run: node --check routes-ui.js
+      - name: Tester la détection Tesla électrique et les liens de recharge
+        run: node --test tests/routes-tesla-electrique.test.cjs
