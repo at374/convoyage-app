@@ -38,11 +38,17 @@ test('DriiveMe weekly opening tables preserve every weekday and explicit Saturda
   assert.deepEqual(h.arrivee.jours.vendredi, ['09:00-12:00', '14:00-18:00']);
 });
 
-test('database sanitizer preserves weekly opening slots and closed days', () => {
-  const h = sync.horaires(CPDriiveMe.parseHoraires(HTML));
-  assert.deepEqual(h.depart.jours.samedi, null);
-  assert.deepEqual(h.arrivee.jours.samedi, null);
-  assert.deepEqual(h.depart.jours.lundi, ['08:30-19:30']);
+test('database row preserves weekly opening slots and closed days', () => {
+  const h = CPDriiveMe.parseHoraires(HTML);
+  const rows = sync.buildRows({ cp70_missions_autres: { DriiveMe: {
+    '1234567': { external_id: '1234567', from: 'Saint-Laurent-Médoc', to: 'Ingrandes',
+      dates: { pickup_start: '2026-11-23T00:00:00.000Z', pickup_end: '2026-12-12T22:59:00.000Z', delivery_end: '2026-12-12T22:59:00.000Z' },
+      horaires: h, status: 'available', vehicle: { brand: 'Nissan', model: 'Juke' } }
+  } } }, 'test-user');
+  assert.equal(rows.length, 1);
+  assert.deepEqual(rows[0].horaires.depart.jours.samedi, null);
+  assert.deepEqual(rows[0].horaires.arrivee.jours.samedi, null);
+  assert.deepEqual(rows[0].horaires.depart.jours.lundi, ['08:30-19:30']);
 });
 
 test('weekly display groups identical weekdays and explicitly shows Saturday and Sunday closed', () => {
