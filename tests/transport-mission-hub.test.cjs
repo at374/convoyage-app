@@ -214,6 +214,24 @@ test('fenêtre large : Correspondances/national GTFS ne sont appelés qu’une f
  s.dispose();
 });
 
+test('Annecy → Annemasse : une fenêtre 09:00–11:36 lance aussi la recherche avant ouverture pour conserver le TER 08:10',async()=>{
+ const calls={targets:[],corr:0,sncf:0};
+ const providers={
+  ok:{name:'Moteur classique',enabled:()=>true,run:async task=>{calls.targets.push(task.latestArrival);return [];}},
+  local_correspondances:{name:'Correspondances entre réseaux (GTFS)',enabled:()=>true,run:async()=>{calls.corr++;return [];}},
+  national_sncf:{name:'SNCF GTFS',enabled:()=>true,run:async()=>{calls.sncf++;return [];}}
+ };
+ const windowStartMs=Date.parse(at(9,0)),windowEndMs=Date.parse(at(11,30));
+ const task={label:'Aller',from:HOME,to:MISSION,latestArrival:at(11,36),windowKind:'arrival',windowStartMs,windowEndMs};
+ const s=H.createSession({tasks:[task],providers,router:fakeRouter()});
+ await new Promise(r=>setTimeout(r,30));
+ assert.equal(calls.targets.length,2,'la recherche principale et la recherche avant ouverture doivent toutes deux être lancées');
+ assert.ok(calls.targets.includes(at(9,0)),'le second appel doit chercher les arrivées avant 09:00, notamment le TER Annecy 07:10 → Annemasse 08:10');
+ assert.equal(calls.corr,1,'le moteur GTFS fédéré ne doit pas être dupliqué');
+ assert.equal(calls.sncf,1,'le moteur SNCF national ne doit pas être dupliqué');
+ s.dispose();
+});
+
 test('tarif Y51 officiel appliqué via la grille du dépôt (zones prouvées) ; autre ligne => Prix à confirmer',()=>{
  globalThis.CPTY51Fares=require('../transport-y51-fares.js');
  const Grids=require('../transport-fare-grids.js');
