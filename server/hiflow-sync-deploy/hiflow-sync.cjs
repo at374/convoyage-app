@@ -341,22 +341,8 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     const ids = [...new Set([...diagnostic,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,5);
     console.log('[hiflow-sync] option W diagnostic : '+(diagnosticVisible?'mission ciblée présente':'mission ciblée absente des données lues'));
       const limite = Date.now() + 30000;
-    // Horaires d'ouverture : cliquer sur chacun des deux liens « Voir le détail »
-    // de la fiche originale. Les créneaux RDV restent dans dates.* et ne sont jamais élargis.
-    const extraireHoraires = (texte) => {
-      const jours = {};
-      const noms = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
-      for (const ligne of String(texte || '').split(/\r?\n/)) {
-        const m = ligne.trim().match(/^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche)\s*:\s*(.*)$/i);
-        if (!m) continue;
-        const nom = m[1].toLowerCase();
-        const contenu = m[2].trim();
-        if (/^(ferm[ée]|closed)$/i.test(contenu)) { jours[nom] = null; continue; }
-        const plages = [...contenu.matchAll(/(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})/g)].map(x => x[1]+'-'+x[2]).slice(0,6);
-        if (plages.length) jours[nom] = plages;
-      }
-      return Object.keys(jours).length ? { jours } : null;
-    };
+    // Horaires d'ouverture : lire les deux fiches « Détail de l'adresse ».
+    // Les créneaux RDV restent indépendants et ne sont jamais élargis.
     for (const id of ids) {
       if (Date.now() >= limite) break;
       try {
@@ -371,7 +357,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
             await liens.nth(i).click({timeout:2500});
             await page.getByText(/^Horaires$/i).last().waitFor({state:'visible',timeout:2500});
             const texte = await page.locator('body').innerText({timeout:2000});
-            const h = extraireHoraires(texte);
+            const h = CPNet.horairesHiflow(texte);
             if (h) horaires[i===0?'depart':'arrivee'] = h;
             await page.keyboard.press('Escape').catch(()=>{});
           } catch (_) { await page.keyboard.press('Escape').catch(()=>{}); }
