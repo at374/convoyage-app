@@ -142,6 +142,11 @@ function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteB
       const dispo = CPNet.trajetsHiflow(json);
       if (dispo) {
         if (regionAudit) { regionAudit.responses++; regionAudit.raw += Array.isArray(json?.response?.journeys) ? json.response.journeys.length : 0; regionAudit.parsed += dispo.length; }
+        if (regionAudit && dispo.length) {
+          const signature = dispo.map(m => String(m.external_id || '')).sort().join(',');
+          if (regionAudit.pages.has(signature)) regionAudit.repeated++;
+          regionAudit.pages.add(signature);
+        }
         for (const m of dispo) {
           const id = String(m.external_id || ''); if (!/^\d{5,10}$/.test(id) || !m.from || !m.to) { if (regionAudit) regionAudit.rejected++; continue; }
           if (regionAudit) regionAudit.ids.add(id);
@@ -321,7 +326,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       try { await lireMesFactures(page); facturesLues = true; } catch (e) { statut = 'partiel'; detail = `factures: ${e.message}`; }
     }
     for (const region of REGIONS) {
-      audit.current = { responses: 0, raw: 0, parsed: 0, oversize: 0, rejected: 0, errors: 0, pending: 0, ids: new Set() };
+      audit.current = { responses: 0, raw: 0, parsed: 0, oversize: 0, rejected: 0, errors: 0, pending: 0, repeated: 0, pages: new Set(), ids: new Set() };
       try {
         const pagination = await scrapeRegion(page, region, missionsBucket, resaBucket);
         audit.current.clicks = pagination.clicks;
@@ -342,7 +347,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       } finally {
         const a = audit.current;
         audit.current = null;
-        console.log(`[hiflow-sync] audit région ${region} : réponses=${a.responses} entrées=${a.raw} reconnues=${a.parsed} uniques=${a.ids.size} réponses trop grandes=${a.oversize} rejetées=${a.rejected} erreurs lecture=${a.errors} clics pagination=${a.clicks ?? 0} plafond atteint=${a.capped ?? false}`);
+        console.log(`[hiflow-sync] audit région ${region} : réponses=${a.responses} entrées=${a.raw} reconnues=${a.parsed} uniques=${a.ids.size} réponses trop grandes=${a.oversize} rejetées=${a.rejected} erreurs lecture=${a.errors} réponses identiques=${a.repeated} clics pagination=${a.clicks ?? 0} plafond atteint=${a.capped ?? false}`);
       }
     }
     console.log(`[hiflow-sync] régions : ${regionsOk}/${REGIONS.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
