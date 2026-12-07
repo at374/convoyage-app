@@ -21,8 +21,8 @@ const fetcher=async url=>{
  if(!entry)return new Response('archive not found',{status:404});
  return new Response(fs.readFileSync(entry[1]),{status:200,headers:{'content-type':'application/zip'}});
 };
-async function readFeed(file,network){
- return loader.loadResource({format:'GTFS',network,url:'https://example.test/'+path.basename(file)},{
+async function readFeed(file,network,datasetId){
+ return loader.loadResource({format:'GTFS',network,datasetId,url:'https://example.test/'+path.basename(file)},{
   fetcher,indexServiceDates:[previous,date],retainSourceTables:true,timeoutMs:120000
  });
 }
@@ -33,7 +33,7 @@ const parisTime=value=>new Intl.DateTimeFormat('fr-FR',{
 test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TAC → 57 route de Thonon',
  {skip:!present&&'archives Sibra, SNCF AURA ou TAC absentes du checkout'},async()=>{
  const [sibra,sncf,tac]=await Promise.all([
-  readFeed(archives.sibra,'Sibra'),readFeed(archives.sncf,'SNCF'),readFeed(archives.tac,'TAC Annemasse')
+  readFeed(archives.sibra,'Sibra','real-sibra-annecy'),readFeed(archives.sncf,'SNCF','real-sncf-aura'),readFeed(archives.tac,'TAC Annemasse','real-tac-annemasse')
  ]);
  for(const [name,feed] of [['Sibra',sibra],['SNCF',sncf],['TAC',tac]]){
   assert.ok(feed?.index?.stopById?.size>0,name+' : index GTFS vide');
