@@ -69,9 +69,25 @@ test('app uses weekly hours for multi-day pickup and delivery, and PWA pre-cache
   const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
   const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(app, /texteHebdomadaire\(m\.horaires, 'depart'\)/);
+  assert.match(app, /texteHebdomadaire\(m\.horaires, type\)/);
   assert.match(app, /texteHebdomadaire\(m\.horaires, 'arrivee'\)/);
-  assert.match(app, /plageDates\(m\.pickup_start, b\)/);
+  assert.match(app, /début de livraison non précisé/);
+  assert.doesNotMatch(app, /plageDates\(m\.pickup_start, b\)/);
   assert.match(index, /mission-availability\.js\?v=hebdo-disponibilites-20261207/);
   assert.match(sw, /mission-availability\.js\?v=hebdo-disponibilites-20261207/);
+});
+
+test('actual display functions distinguish explicit delivery windows and unknown start', () => {
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  const source = app.slice(app.indexOf('const quand = m =>'), app.indexOf('const arriveeHtml = m =>'));
+  const fmt = new Function('window', 'heureP', 'jourCourt', 'creneauxTxt', 'jourSemaine', source + '; return {quand, arriveeTxt};')(
+    {CPDisponibilites}, d => d.slice(11,16), d => d.slice(0,10), x => x === null ? 'fermé' : (x || []).join(' / '), () => 'lundi');
+  const horaires = CPDriiveMe.parseHoraires(HTML);
+  const m = {horaires, pickup_start:'2026-11-23T08:30:00Z', pickup_end:'2026-12-12T19:30:00Z', delivery_start:'2026-11-24T09:00:00Z', delivery_end:'2026-12-12T18:00:00Z'};
+  assert.match(fmt.quand(m), /08:30.*19:30.*horaires retrait.*sam. fermé/);
+  assert.match(fmt.arriveeTxt(m), /09:00.*18:00.*horaires livraison.*sam. fermé/);
+  assert.doesNotMatch(fmt.arriveeTxt(m), /08:30/);
+  const unknown = fmt.arriveeTxt({...m, delivery_start:null});
+  assert.match(unknown, /début de livraison non précisé/);
+  assert.doesNotMatch(unknown, /2026-11-23/);
 });
