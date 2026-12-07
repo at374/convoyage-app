@@ -1665,3 +1665,19 @@ test('UGGO official free fares are limited to documented lines and dates',()=>{
  assert.equal(H.priceOf({legs:[mk('18','2026-08-31')]}).status,'unknown');
  assert.equal(H.priceOf({legs:[mk('18','2027-01-02')]}).status,'unknown');
 });
+
+test('Annecy–Annemasse : le train arrivant à 08:10 reste classé pour une prise en charge à 09:00',()=>{
+ const task={label:'Aller',from:HOME,to:MISSION,windowKind:'arrival',
+  windowStartMs:Date.parse(at(9,0)),windowEndMs:Date.parse(at(11,30)),
+  latestArrival:at(11,30),marginMinutes:5};
+ const journey={source:'SNCF',sources:['SNCF'],legs:[{
+  ...bus(at(7,25),at(8,10),HOME,MISSION,{provider:'SNCF',line:'TER'}),
+  mode:'Train',provider:'SNCF'
+ }]};
+ const assessed=H.assess(journey,task);
+ assert.equal(assessed.slackMinutes,50,'50 minutes avant le début du rendez-vous à 09:00');
+ assert.equal(assessed.feasible,true);
+ const ranked=H.rank([assessed],task);
+ assert.equal(ranked.total,1,'le TER 08:10 ne doit pas être éliminé du classement');
+ assert.equal(ranked.picks[0].journey.arrival,at(8,10));
+});
