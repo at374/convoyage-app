@@ -305,7 +305,13 @@ function crossNetworkTripsWithLocalTransfer(feeds,date,origin,destination,window
  };
  originSide(feeds[0],feeds[1]);originSide(feeds[1],feeds[0]);
  destinationSide(feeds[0],feeds[1]);destinationSide(feeds[1],feeds[0]);
- return {journeys:journeys.sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure)),searchTruncated};
+ return {journeys:journeys.sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure)),searchTruncated,
+  ...(options.debugDiagnostics===true?{diagnostics:{
+   throughCount:throughJourneys.length,
+   through:throughJourneys.map(t=>({tripId:t.tripId,departure:t.departure,arrival:t.arrival,from:t.from,to:t.to,originStop:t.originStop?.stopId,destinationStop:t.destinationStop?.stopId})),
+   journeyCount:journeys.length,
+   journeyLegs:journeys.slice(0,100).map(row=>({departure:row.departure,arrival:row.arrival,legs:row.legs.map(l=>({tripId:l.tripId,from:l.from,to:l.to,departure:l.departure,arrival:l.arrival}))}))
+  }}:{})};
 }
 // 06/12/2026 (Laurent : « Veux-tu que j'étende la fonctionnalité pour gérer ce chaînage à 3 réseaux (local
 // départ → nationale → local arrivée), au lieu d'un seul côté comme actuellement ? » — oui) : jusqu'ici,
