@@ -1,0 +1,20 @@
+name: Cloud Run authentication test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/299030325133/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-deploy@convoyage-ultra.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Verify access without modifying services
+        run: |
+          gcloud run services describe driiveme-sync --project=convoyage-ultra --region=europe-west9 --format='value(metadata.name)'
+          gcloud run services describe hiflow-sync --project=convoyage-ultra --region=europe-west1 --format='value(metadata.name)'
