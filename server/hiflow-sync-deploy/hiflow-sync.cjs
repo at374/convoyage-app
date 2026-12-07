@@ -398,18 +398,25 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         // Read weekly opening hours from both address details without confusing them with appointment slots.
         try {
           const links = page.getByText(/^Voir le détail$/i);
-          const n = Math.min(await links.count().catch(() => 0), 2);
-          const hours = {};
-          for (let i = 0; i < n; i++) {
-            try {
-              await links.nth(i).click({ timeout: 1800 });
-              await page.getByText(/^Horaires$/i).last().waitFor({ state: 'visible', timeout: 1800 });
-              const body = await page.locator('body').innerText({ timeout: 1500 });
-              const parsed = CPNet.horairesHiflow(body);
-              if (parsed) hours[i === 0 ? 'depart' : 'arrivee'] = parsed;
-              await page.keyboard.press('Escape').catch(() => {});
-            } catch (_) { await page.keyboard.press('Escape').catch(() => {}); }
+          const n = await links.count().catch(() => 0);
+          const details = [];
+          // Both address cards must be present: a lone link cannot safely be classified by index.
+          if (n === 2) {
+            for (let i = 0; i < 2; i++) {
+              try {
+                await links.nth(i).click({ timeout: 1800 });
+                await page.getByText(/^Horaires$/i).last().waitFor({ state: 'visible', timeout: 1800 });
+                details.push(await page.locator('body').innerText({ timeout: 1500 }));
+                await page.keyboard.press('Escape').catch(() => {});
+              } catch (_) {
+                details.push('');
+                await page.keyboard.press('Escape').catch(() => {});
+              }
+            }
+          } else if (n === 1) {
+            console.log('[hiflow-sync] horaires mission ' + id + ' : une seule fiche adresse visible, sens non déduit');
           }
+          const hours = CPNet.horairesAdressesHiflow(details);
           if (Object.keys(hours).length && missionsBucket[id]) {
             missionsBucket[id].horaires = { ...(missionsBucket[id].horaires || {}), ...hours };
           }
