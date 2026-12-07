@@ -288,9 +288,14 @@
       const pr = isObj(b.pricing) ? b.pricing : {}, v = isObj(b.vehicle) ? b.vehicle : {};
       const duree = String(j.duration || '').match(/^(\d{1,3}):(\d{2})$/);
       const statut = clean(b.booking_status || '').toLowerCase();
-      // V1.62 : heures EFFECTIVES de la mission (colonnes « Date de départ / d'arrivée » de Mes trajets) d'abord ; les créneaux de rendez-vous ne servent qu'à défaut
-      const dates = { pickup_start: parisVersIso(jd.start) || parisVersIso(bd.start) || parisVersIso(jd.appointment_departure_start), pickup_end: parisVersIso(jd.appointment_departure_end),
-        delivery_start: parisVersIso(jd.appointment_arrival_start), delivery_end: parisVersIso(jd.end) || parisVersIso(bd.end) || parisVersIso(jd.appointment_arrival_end) };
+      // Les créneaux de rendez-vous Hiflow sont les contraintes à respecter :
+      // ils priment sur les dates génériques start/end, qui ne servent que de repli.
+      const dates = {
+        pickup_start: parisVersIso(jd.appointment_departure_start) || parisVersIso(jd.start) || parisVersIso(bd.start),
+        pickup_end: parisVersIso(jd.appointment_departure_end),
+        delivery_start: parisVersIso(jd.appointment_arrival_start),
+        delivery_end: parisVersIso(jd.appointment_arrival_end) || parisVersIso(jd.end) || parisVersIso(bd.end)
+      };
       const fees = {}; for (const [k, c] of [['toll', 'peages'], ['price_gas', 'carburant'], ['price_taxi', 'taxi']]) { const x = num(pr[k]); if (x != null && x > 0) fees[c] = x; }
       const idj = clean(j.id_journey || '');
       const idq = clean(b.id_quotation || '');
