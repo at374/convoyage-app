@@ -52,3 +52,15 @@ test('Hiflow : la ligne de mission conserve les horaires hebdomadaires retrait e
   assert.deepEqual(rows[0].horaires.depart.jours.lundi, ['08:30-12:00', '13:30-18:00']);
   assert.deepEqual(rows[0].horaires.arrivee.jours.lundi, ['09:00-12:30', '13:30-18:00']);
 });
+
+
+test('Hiflow : associe les deux fiches horaires dans l’ordre départ puis arrivée', () => {
+  const horaires = CPNet.horairesAdressesHiflow([TEXT, TEXT.replaceAll('08:30', '09:00')]);
+  assert.deepEqual(horaires.depart.jours.lundi, ['08:30-12:00', '13:30-18:00']);
+  assert.deepEqual(horaires.arrivee.jours.lundi, ['09:00-12:00', '13:30-18:00']);
+});
+
+test('Hiflow : ne déduit pas le sens lorsqu’une seule fiche horaire est visible', () => {
+  assert.deepEqual(CPNet.horairesAdressesHiflow([TEXT]), {});
+  assert.deepEqual(CPNet.horairesAdressesHiflow([]), {});
+});
