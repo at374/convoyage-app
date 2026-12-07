@@ -3214,6 +3214,15 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const cursor=s.extraCursor?.[direction];
   const edge=Number.isFinite(cursor)?(direction==='before'?Math.min(cursor,boundary):Math.max(cursor,boundary)):boundary;
   const pivot=edge+(direction==='before'?-minute:minute);
+  const refDay=parisDayParts(task.afterMissedTransport?task.earliestDeparture:task.latestArrival||task.earliestDeparture);
+  const pivotDay=parisDayParts(new Date(pivot).toISOString());
+  if(refDay&&pivotDay){
+   const first=Number.isFinite(task.dayStartMinutes)?task.dayStartMinutes:300;
+   const last=Number.isFinite(task.dayEndMinutes)?task.dayEndMinutes:1439;
+   if(direction==='before'&&(pivotDay.day<refDay.day||pivotDay.day===refDay.day&&pivotDay.minute<first)||
+      direction==='after'&&(pivotDay.day>refDay.day||pivotDay.day===refDay.day&&pivotDay.minute>last))
+    return Object.assign([],{exhausted:true});
+  }
   const queryEnd=byArrival?edge+7200000:Infinity;
   const variant={...task,windowKind:undefined,windowStartMs:undefined,windowEndMs:undefined,
    ...(direction==='before'?{latestArrival:new Date(pivot+margin).toISOString()}:byArrival?{latestArrival:new Date(queryEnd+margin).toISOString()}:
