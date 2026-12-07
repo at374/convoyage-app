@@ -35,6 +35,7 @@ on:
       - 'tests/transport-gtfs-index.test.cjs'
       - 'tests/transport-gtfs-federation.test.cjs'
       - 'tests/transport-gtfs-federation-chained.test.cjs'
+      - 'tests/annecy-annemasse-real-gtfs.test.cjs'
       - 'tests/transport-gtfs-transfers.test.cjs'
       - 'tests/transport-gtfs-nearby.test.cjs'
       - 'tests/transport-gtfs-loader.test.cjs'
@@ -78,6 +79,7 @@ on:
       - 'tests/transport-gtfs-index.test.cjs'
       - 'tests/transport-gtfs-federation.test.cjs'
       - 'tests/transport-gtfs-federation-chained.test.cjs'
+      - 'tests/annecy-annemasse-real-gtfs.test.cjs'
       - 'tests/transport-gtfs-transfers.test.cjs'
       - 'tests/transport-gtfs-nearby.test.cjs'
       - 'tests/transport-gtfs-loader.test.cjs'
@@ -133,4 +135,5 @@ jobs:
       - run: node --test tests/transport-gtfs-transfers.test.cjs
       - run: node --test tests/transport-gtfs-federation.test.cjs
       - run: node --test tests/transport-gtfs-federation-chained.test.cjs
+      - run: node --test tests/annecy-annemasse-real-gtfs.test.cjs
       - run: node --test tests/transport-walking.test.cjs
