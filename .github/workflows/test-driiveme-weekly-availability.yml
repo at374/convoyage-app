@@ -1,0 +1,40 @@
+name: DriiveMe weekly availability display
+on:
+  pull_request:
+    paths:
+      - 'mission-availability.js'
+      - 'app.js'
+      - 'index.html'
+      - 'sw.js'
+      - 'server/driiveme-sync-deploy/driiveme-vendor/driiveme.js'
+      - 'server/driiveme-sync-deploy/driiveme-vendor/sync-core.js'
+      - 'tests/driiveme-weekly-availability-display.test.cjs'
+      - '.github/workflows/test-driiveme-weekly-availability.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'mission-availability.js'
+      - 'app.js'
+      - 'index.html'
+      - 'sw.js'
+      - 'server/driiveme-sync-deploy/driiveme-vendor/driiveme.js'
+      - 'server/driiveme-sync-deploy/driiveme-vendor/sync-core.js'
+      - 'tests/driiveme-weekly-availability-display.test.cjs'
+      - '.github/workflows/test-driiveme-weekly-availability.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Vérifier la syntaxe des modules
+        run: |
+          node --check mission-availability.js
+          node --check app.js
+          node --check server/driiveme-sync-deploy/driiveme-vendor/driiveme.js
+          node --check server/driiveme-sync-deploy/driiveme-vendor/sync-core.js
+      - name: Tester les horaires hebdomadaires et les jours fermés
+        run: node --test tests/driiveme-weekly-availability-display.test.cjs
