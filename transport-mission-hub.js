@@ -2460,7 +2460,10 @@ function makeProviders(r,opts={}){
      ...departure.filter(network=>reachesOtherEnd(network,arrival)),
      ...arrival.filter(network=>reachesOtherEnd(network,departure))
     ]);
-    const local=[...candidates].filter(network=>network!==sncfFeed).sort((x,y)=>area(x[3])-area(y[3]));
+    const regional=localNetworks.find(n=>n[0]==='cars_haute_savoie');
+    // Preserve the regional bridge when both endpoints are within its coverage.
+    if(regional&&departure.includes(regional)&&arrival.includes(regional))candidates.add(regional);
+    const local=[...candidates].filter(network=>network!==sncfFeed).sort((x,y)=>Number(y===regional&&departure.includes(regional)&&arrival.includes(regional))-Number(x===regional&&departure.includes(regional)&&arrival.includes(regional))||area(x[3])-area(y[3]));
     // Réserver une place au rail pour relier les réseaux urbains aux deux extrémités.
     return candidates.has(sncfFeed)?[...local.slice(0,7),sncfFeed]:local.slice(0,8);
    };
