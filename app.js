@@ -302,6 +302,10 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       // hebdomadaires d'ouverture du dépôt (captés par le robot DriiveMe sur la fiche détail), on remplace le
       // vague « heure non précisée » par les créneaux réels d'ouverture du jour de retrait (et de livraison
       // si la mission s'étale sur plusieurs jours), quand ils sont connus.
+      if (j1 && j1 !== j0 && window.CPDisponibilites) {
+        const hebdo = window.CPDisponibilites.texteHebdomadaire(m.horaires, 'depart');
+        if (hebdo) return periode + ' · horaires retrait : ' + hebdo;
+      }
       if (m.horaires && m.horaires.depart && m.horaires.depart.jours) {
         const cd = creneauxTxt(m.horaires.depart.jours[jourSemaine(m.pickup_start)]);
         if (cd) {
@@ -332,6 +336,10 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (a && b) return quand({ pickup_start: a, pickup_end: b, pickup_text: '' });
     if (!a && b) {
       const j0 = jourCourt(b);
+      if (m.pickup_start && window.CPDisponibilites) {
+        const hebdo = window.CPDisponibilites.texteHebdomadaire(m.horaires, 'arrivee');
+        if (hebdo) return window.CPDisponibilites.plageDates(m.pickup_start, b) + ' · horaires livraison : ' + hebdo;
+      }
       if (m.horaires && m.horaires.arrivee && m.horaires.arrivee.jours) {
         const ca = creneauxTxt(m.horaires.arrivee.jours[jourSemaine(b)]);
         if (ca) return j0 + ' · livraison ' + ca;
