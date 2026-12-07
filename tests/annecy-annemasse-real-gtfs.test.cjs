@@ -63,7 +63,10 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
   parisTime(leg.departure)==='07:10'&&parisTime(leg.arrival)==='08:10'&&
   /annemasse/i.test(stopName(sncf,leg.to))&&/annecy/i.test(stopName(sncf,leg.from)));
  const nearbyLegs=allLegs.filter(leg=>['07:10','08:10'].includes(parisTime(leg.departure))||['07:10','08:10'].includes(parisTime(leg.arrival))).slice(0,40).map(leg=>({from:stopName(sncf,leg.from),to:stopName(sncf,leg.to),departure:parisTime(leg.departure),arrival:parisTime(leg.arrival),tripId:leg.tripId,routeId:leg.routeId,line:leg.line}));
- assert.ok(lex.length>0,'course 07:10→08:10 introuvable ; trajets='+journeys.length+' ; jambes proches='+JSON.stringify(nearbyLegs)+' ; indexStops='+JSON.stringify([...sncf.index.stopById.values()].filter(st=>/annecy|annemasse/i.test(st.stop_name||'')).map(st=>({id:st.stop_id,name:st.stop_name})).slice(0,30)));
+ const targetStops=directLex.flatMap(trip=>trip.stops.filter(stop=>/annecy|annemasse/i.test(stop.stopName)).map(stop=>({tripId:trip.tripId,stopId:stop.stopId,name:stop.stopName,departure:stop.departure,arrival:stop.arrival,parent:sncf.index.stopById.get(stop.stopId)?.parent_station,lat:sncf.index.stopById.get(stop.stopId)?.stop_lat,lon:sncf.index.stopById.get(stop.stopId)?.stop_lon})));
+ const nearbyOrigin=gtfsIndex.nearbyStops(sncf.index,origin.lat,origin.lon,5000).slice(0,20);
+ const nearbyDestination=gtfsIndex.nearbyStops(sncf.index,destination.lat,destination.lon,5000).slice(0,20);
+ assert.ok(lex.length>0,'course 07:10→08:10 introuvable ; trajets='+journeys.length+' ; courseActive='+JSON.stringify(targetStops)+' ; hubsA='+JSON.stringify(nearbyOrigin)+' ; hubsB='+JSON.stringify(nearbyDestination)+' ; jambes='+JSON.stringify(nearbyLegs));
  const complete=journeys.filter(row=>(row.legs||[]).some(leg=>lex.includes(leg)));
  assert.ok(complete.some(row=>row.legs.length>=3),'la course LEX doit être chaînée avec les deux réseaux locaux, Sibra et TAC');
 });
