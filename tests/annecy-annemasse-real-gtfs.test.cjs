@@ -55,6 +55,11 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
  assert.ok(directLex.length>0,'la course 07:10→08:10 est absente des courses SNCF actives le '+date+' ; courses actives Annecy/Annemasse='+JSON.stringify(directCandidates));
  const origin={lat:45.93561,lon:6.09269};
  const destination={lat:46.194003,lon:6.256708};
+ for(const deadline of ['08:55','10:00'])for(const radius of [1000,3000]){
+ const probe=crossNetworkTripsChained([sibra,sncf,tac],date,origin,destination,{earliestDeparture:date+'T05:00:00+01:00',latestArrival:date+'T'+deadline+':00+01:00',marginMinutes:0},{transferRadiusMeters:radius,maxWaitMinutes:120,debugDiagnostics:true});
+ const matching=probe.journeys.filter(row=>row.legs.some(l=>String(l.tripId).includes('34344')));
+ console.log('ANNEMASSE MATRIX',JSON.stringify({deadline,radius,total:probe.journeys.length,matching:matching.map(row=>({arrival:row.arrival,legs:row.legs.map(l=>({from:l.from,to:l.to,departure:l.departure,arrival:l.arrival,mode:l.mode}))})).slice(0,5),diagnostics:probe.diagnostics}));
+ }
  const result=crossNetworkTripsChained([sibra,sncf,tac],date,origin,destination,{
   earliestDeparture:'2026-12-09T05:00:00+01:00',
   latestArrival:'2026-12-09T08:55:00+01:00',
