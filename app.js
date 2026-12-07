@@ -296,30 +296,20 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const hd = heureP(m.pickup_start), hf = m.pickup_end ? heureP(m.pickup_end) : '';
     const j0 = jourCourt(m.pickup_start), j1 = m.pickup_end ? jourCourt(m.pickup_end) : '';
     const journee = hd === '00:00' && (!m.pickup_end || hf === '23:59' || hf === '00:00');
+    const multi = j1 && j1 !== j0;
+    const type = m.horaireType === 'arrivee' ? 'arrivee' : 'depart';
+    const lib = type === 'arrivee' ? 'livraison' : 'retrait';
+    if (multi && window.CPDisponibilites) {
+      const hebdo = window.CPDisponibilites.texteHebdomadaire(m.horaires, type);
+      if (hebdo) return (journee ? 'du ' + j0 + ' au ' + j1 : j0 + ' ' + hd + ' → ' + j1 + ' ' + hf) + ' · horaires ' + lib + ' : ' + hebdo;
+    }
     if (journee) {
-      const periode = j1 && j1 !== j0 ? 'du ' + j0 + ' au ' + j1 : j0;
-      // 05/12/2026 (Laurent : « comme ça on ne mettra plus des horaires jusqu'à 23h59 ») : avec les horaires
-      // hebdomadaires d'ouverture du dépôt (captés par le robot DriiveMe sur la fiche détail), on remplace le
-      // vague « heure non précisée » par les créneaux réels d'ouverture du jour de retrait (et de livraison
-      // si la mission s'étale sur plusieurs jours), quand ils sont connus.
-      if (j1 && j1 !== j0 && window.CPDisponibilites) {
-        const hebdo = window.CPDisponibilites.texteHebdomadaire(m.horaires, 'depart');
-        if (hebdo) return periode + ' · horaires retrait : ' + hebdo;
-      }
-      if (m.horaires && m.horaires.depart && m.horaires.depart.jours) {
-        const cd = creneauxTxt(m.horaires.depart.jours[jourSemaine(m.pickup_start)]);
-        if (cd) {
-          let txt = periode + ' · retrait ' + cd;
-          if (j1 && j1 !== j0 && m.horaires.arrivee && m.horaires.arrivee.jours) {
-            const ca = creneauxTxt(m.horaires.arrivee.jours[jourSemaine(m.pickup_end)]);
-            if (ca) txt += ' (livraison ' + ca + ')';
-          }
-          return txt;
-        }
-      }
+      const periode = multi ? 'du ' + j0 + ' au ' + j1 : j0;
+      const cd = creneauxTxt(m.horaires?.[type]?.jours?.[jourSemaine(m.pickup_start)]);
+      if (cd && !multi) return periode + ' · ' + lib + ' ' + cd;
       return periode + ' · heure non précisée';
     }
-    if (j1 && j1 !== j0) return j0 + ' ' + hd + ' → ' + j1 + ' ' + hf;
+    if (multi) return j0 + ' ' + hd + ' → ' + j1 + ' ' + hf;
     if (!hf || Date.parse(m.pickup_end) <= Date.parse(m.pickup_start)) return j0 + ' · ' + hd;
     return j0 + ' · ' + hd + '–' + hf;
   };
@@ -333,12 +323,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // sinon « heure non précisée » plutôt qu'un « 23:59 » trompeur.
   const arriveeTxt = m => {
     const a = m.delivery_start, b = m.delivery_end;
-    if (a && b) return quand({ pickup_start: a, pickup_end: b, pickup_text: '' });
+    if (a && b) return quand({ pickup_start: a, pickup_end: b, pickup_text: '', horaires: m.horaires, horaireType: 'arrivee' });
     if (!a && b) {
       const j0 = jourCourt(b);
       if (m.pickup_start && window.CPDisponibilites) {
         const hebdo = window.CPDisponibilites.texteHebdomadaire(m.horaires, 'arrivee');
-        if (hebdo) return window.CPDisponibilites.plageDates(m.pickup_start, b) + ' · horaires livraison : ' + hebdo;
+        if (hebdo) return 'Au plus tard le ' + j0 + ' · début de livraison non précisé · horaires livraison : ' + hebdo;
       }
       if (m.horaires && m.horaires.arrivee && m.horaires.arrivee.jours) {
         const ca = creneauxTxt(m.horaires.arrivee.jours[jourSemaine(b)]);
@@ -346,7 +336,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       }
       return j0 + ' · heure non précisée';
     }
-    if (a) return quand({ pickup_start: a, pickup_text: '' });
+    if (a) return quand({ pickup_start: a, pickup_text: '', horaires: m.horaires, horaireType: 'arrivee' });
     const h = Number(m.duree_h);
     if (m.pickup_start && Number.isFinite(h) && h > 0 && heureP(m.pickup_start) !== '00:00') return '≈ ' + quand({ pickup_start: new Date(Date.parse(m.pickup_start) + h * 3600000).toISOString() }) + ' (estimée)';
     return '';
