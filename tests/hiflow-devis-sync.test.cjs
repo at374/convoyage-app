@@ -368,3 +368,21 @@ test('Hiflow : les horaires hebdomadaires des deux établissements sont transmis
   assert.equal(row.delivery_end,'2026-12-09T16:00:00.000Z');
   assert.ok(CPSync.COLUMNS.includes('horaires'));
 });
+
+
+test('horairesHiflow : extrait les sept jours, les coupures et les jours fermés du détail adresse', () => {
+  const h = CPNet.horairesHiflow([
+    'Horaires',
+    'Lundi : 08:00-12:30 | 13:00-18:00',
+    'Mardi : 08:00-12:30 | 13:00-18:00',
+    'Mercredi : 08:00-12:30 | 13:00-18:00',
+    'Jeudi : 08:00-12:30 | 13:00-18:00',
+    'Vendredi : 08:00-12:30 | 13:00-18:00',
+    'Samedi : Fermé',
+    'Dimanche : Fermé'
+  ].join('\\n'));
+  assert.deepEqual(h.jours.lundi,['08:00-12:30','13:00-18:00']);
+  assert.deepEqual(h.jours.vendredi,['08:00-12:30','13:00-18:00']);
+  assert.equal(h.jours.samedi,null);
+  assert.equal(h.jours.dimanche,null);
+});
