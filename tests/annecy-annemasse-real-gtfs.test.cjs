@@ -47,8 +47,8 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
   return from>=0&&to>from&&parisTime(new Date(date+'T'+stops[from].departure+ '+01:00'))==='07:10'&&
    parisTime(new Date(date+'T'+stops[to].arrival+ '+01:00'))==='08:10';
  });
- assert.ok(directLex.length>0,'la course 07:10→08:10 est absente des courses SNCF actives le '+date+
-  ' ; courses actives Annecy/Annemasse='+JSON.stringify(activeSncf.filter(trip=>(trip.stops||[]).some(stop=>/annecy|annemasse/i.test(stop.stopName))).slice(0,40).map(trip=>({tripId:trip.tripId,line:trip.line,stops:trip.stops.filter(stop=>/annecy|annemasse/i.test(stop.stopName)).map(stop=>({name:stop.stopName,departure:stop.departure,arrival:stop.arrival}))})));
+ const directCandidates=activeSncf.filter(trip=>(trip.stops||[]).some(stop=>/annecy|annemasse/i.test(stop.stopName||''))).slice(0,40).map(trip=>({tripId:trip.tripId,line:trip.line,stops:(trip.stops||[]).filter(stop=>/annecy|annemasse/i.test(stop.stopName||'')).map(stop=>({name:stop.stopName,departure:stop.departure,arrival:stop.arrival}))}));
+ assert.ok(directLex.length>0,'la course 07:10→08:10 est absente des courses SNCF actives le '+date+' ; courses actives Annecy/Annemasse='+JSON.stringify(directCandidates));
  const origin={lat:45.93561,lon:6.09269};
  const destination={lat:46.194003,lon:6.256708};
  const result=crossNetworkTripsChained([sibra,sncf,tac],date,origin,destination,{
