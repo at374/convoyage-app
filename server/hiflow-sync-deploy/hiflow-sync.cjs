@@ -111,6 +111,7 @@ async function loginHiflow(page, email, password) {
 function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteBucket, devisBucket, audit) {
   page.on('response', async (resp) => {
     const regionAudit = audit?.current;
+    if (regionAudit) regionAudit.pending++;
     try {
       const url = resp.url();
       if (/getJourneysOpenToConveyorBooking/i.test(url) && /near/i.test(url)) return; // V85 : jamais les trajets « à proximité »
@@ -160,6 +161,7 @@ function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteB
         return;
       }
     } catch (_) { if (regionAudit && /getJourneysOpenToConveyorBooking/i.test(resp.url())) regionAudit.errors++; }
+    finally { if (regionAudit) regionAudit.pending--; }
   });
 }
 
@@ -315,11 +317,14 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       try { await lireMesFactures(page); facturesLues = true; } catch (e) { statut = 'partiel'; detail = `factures: ${e.message}`; }
     }
     for (const region of REGIONS) {
-      audit.current = { responses: 0, raw: 0, parsed: 0, oversize: 0, rejected: 0, errors: 0, ids: new Set() };
+      audit.current = { responses: 0, raw: 0, parsed: 0, oversize: 0, rejected: 0, errors: 0, pending: 0, ids: new Set() };
       try {
         const pagination = await scrapeRegion(page, region, missionsBucket, resaBucket);
         audit.current.clicks = pagination.clicks;
         audit.current.capped = pagination.capped;
+        const deadline = Date.now() + 10000;
+        while (audit.current.pending > 0 && Date.now() < deadline) await sleep(100);
+        if (audit.current.pending > 0) throw new Error('réponses encore en cours de traitement');
         if (pagination.capped || audit.current.responses === 0 || audit.current.oversize > 0 || audit.current.raw > audit.current.parsed || audit.current.rejected > 0 || audit.current.errors > 0) {
           throw new Error('couverture non confirmée : pagination, réponse absente/trop volumineuse ou missions rejetées');
         }
