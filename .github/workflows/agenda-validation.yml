@@ -43,6 +43,9 @@ jobs:
           node --check server/hiflow-sync-deploy/hiflow-sync.cjs
           node --test tests/hiflow-devis-sync.test.cjs tests/hiflow-devis-refuse.test.cjs
 
+      - name: Run weekly opening-hours display regressions
+        run: node --test tests/app-arrivee-horaires.test.cjs tests/app-quand-horaires.test.cjs tests/driiveme-weekly-availability-display.test.cjs
+
       - name: Run DriiveMe availability regression tests
         run: |
           node --check server/driiveme-sync-deploy/driiveme-sync.cjs
