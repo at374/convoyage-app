@@ -52,6 +52,14 @@ test('marches d’approche et finale ajoutées ; Réalisable avec 15 min de marg
  assert.ok(x.slackMinutes>=15,'avance '+x.slackMinutes);assert.equal(x.feasible,true);assert.equal(x.status,'Réalisable');
 });
 
+test('fenêtre de prise en charge : avance calculée depuis 09:00 et non depuis la fin 11:50',()=>{
+ const task={label:'Aller',from:HOME,to:MISSION,windowKind:'arrival',windowStartMs:Date.parse(at(9,0)),windowEndMs:Date.parse(at(11,50)),latestArrival:at(11,50),marginMinutes:5};
+ const journey={source:'TER',sources:['TER'],missing:[],legs:[bus(at(8,0),at(8,30),HOME,MISSION,{line:'TEST'})]};
+ const result=H.assess(journey,task);
+ assert.equal(result.slackMinutes,30,'30 minutes d’avance sur le début du créneau à 09:00');
+ assert.equal(result.feasible,true);
+});
+
 test('marge insuffisante ou marche impossible => Transport non confirmé avec raison',async()=>{
  // 28/11/2026 : plancher abaissé de 15 à 5 min (marginFor) — écart resserré (~3 min de marge réelle une fois
  // la marche finale décomptée, toujours insuffisant) au lieu de ~6 min (qui serait désormais réalisable).
