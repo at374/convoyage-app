@@ -409,12 +409,13 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
      // et Annecy). La distance à vol d'oiseau depuis Epagny ne mesure pas
      // l'accessibilité Sibra jusqu'à la gare : choisir Pringy uniquement parce
      // qu'il est plus proche éliminait la variante Annecy nécessaire au TER 07:10.
-     const stationCode=value=>{
+     const stationCode=(value,name)=>{
       const match=String(value||'').match(/(\\d{8})$/);
-      return match?match[1]:String(value||'');
+      if(match)return match[1];
+      return String(name||value||'').trim().toLocaleLowerCase('fr').replace(/\\s+pole\\s+\\d+$/i,'');
      };
-     const from=stationCode(legs[0]?.from||trajet.from);
-     const to=stationCode(legs.at(-1)?.to||trajet.to);
+     const from=stationCode(legs[0]?.from||trajet.from,trajet.originStop?.name);
+     const to=stationCode(legs.at(-1)?.to||trajet.to,trajet.destinationStop?.name);
      return JSON.stringify([trips,from,to]);
     }
     return JSON.stringify(legs.map(leg=>[String(leg.tripId),String(leg.from||''),String(leg.to||'')]));
