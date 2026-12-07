@@ -6233,7 +6233,7 @@ function render(host,v,walkMaxKm){
   const canSearch=!!v.searchExtra&&(!v.cpCachedPreview||v.cpExtraReady)&&!v.extraSearching&&!moreState.busy&&!exhausted;
   const btn=el(doc,'button','cp-hub-ordre cp-hub-more',exhausted?'Aucun autre trajet '+word+' — recherche terminée':v.extraSearching||moreState.busy?'Recherche en cours…':'Rechercher d’autres trajets '+word);
   btn.type='button';btn.disabled=!canSearch;
-  if(exhausted){btn.classList.add('cp-hub-more-exhausted');btn.title='Aucun nouveau trajet valide trouvé dans cette direction';}
+  if(exhausted){btn.classList.add('cp-hub-more-exhausted');btn.title='Aucun nouveau trajet valide trouvé dans cette direction';btn.style.opacity='0.45';btn.style.filter='grayscale(1)';btn.style.cursor='not-allowed';}
   if(canSearch)btn.onclick=async()=>{
    const visible=timeline.map(it=>extraTime(it.journey,v.task,dir)).filter(Number.isFinite);
    const boundary=dir==='before'?Math.min(...visible):Math.max(...visible);
