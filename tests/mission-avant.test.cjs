@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 global.CPGeo={coordonnees:(m,side)=>m[side],volOiseauKm:(a,b)=>Math.hypot(a.lat-b.lat,a.lng-b.lng)*111,routeKm:(a,b)=>Math.round(Math.hypot(a.lat-b.lat,a.lng-b.lng)*111*1.25)};
-global.CPCalc={VITESSE_CONDUITE:70,liaisonMoinsChere:(km,r,h)=>h>=0?{km,heures:0,cout:0,mode:'sur place'}:null};
+global.CPCalc={VITESSE_CONDUITE:70,liaisonMoinsChere:(km,r,h)=>h>=0?{km,heures:0,cout:0,mode:'sur place'}:null,rentabiliteComplete:()=>({parHeure:0,net:0}),dureeEstimee:()=>({heures:1,estimee:true})};
 const RT=require('../retours.js');
 const p=(lat,precision='gps')=>({lat,lng:6,precision});
 const time=h=>`2026-12-07T${h}:00+01:00`;
@@ -148,4 +148,18 @@ test('unnumbered site has the same cache and registry key only when explicitly i
   assert.equal(HE.key({...m,origin},'origin',catalogue),null);
   assert.ok(registreDepuisCatalogue(catalogue).some(e=>e.key===key));
   assert.ok(HE.recherches([m],{},heNow,catalogue).some(e=>e.key===key));
+});
+
+test('multi-day windows allow a mission before when the first common day is later than the selected mission start',()=>{
+  const weekly={depart:{jours:{lundi:['09:00-12:00','13:00-17:00'],mardi:['09:00-12:00','14:00-17:00'],mercredi:['09:00-12:00','14:00-17:00'],jeudi:['09:00-12:00','13:00-17:00'],vendredi:['09:00-12:00','13:00-17:00'],samedi:null,dimanche:null}},arrivee:{jours:{lundi:['08:00-18:30'],mardi:['08:00-18:30'],mercredi:['08:00-18:30'],jeudi:['08:00-18:30'],vendredi:['08:00-18:30'],samedi:['08:00-18:30'],dimanche:['08:00-18:30']}}};
+  const source={...target,external_id:'5391783',origin:p(45),destination:p(47),pickup_start:'2026-12-06T23:00:00Z',pickup_end:'2026-12-10T22:59:00Z',delivery_start:null,delivery_end:'2026-12-10T22:59:00Z',distance_km:164,horaires:{depart:{jours:{lundi:['08:00-18:30'],mardi:['08:00-18:30'],mercredi:['08:00-18:30'],jeudi:['08:00-18:30'],vendredi:['08:00-18:30']}},arrivee:{jours:{lundi:['08:00-12:00','13:00-16:00'],mardi:['08:00-12:00','13:00-16:00'],mercredi:['08:00-12:00','13:00-16:00'],jeudi:['08:00-12:00','13:00-16:00'],vendredi:['08:00-12:00','13:00-16:00']}}}};
+  const candidate={...first,external_id:'5386300',origin:p(44),destination:p(45),pickup_start:'2026-12-07T23:00:00Z',pickup_end:'2026-12-10T22:59:00Z',delivery_start:null,delivery_end:'2026-12-10T22:59:00Z',distance_km:48,horaires:weekly};
+  const x=RT.avants(source,[candidate],{marge_minutes:60},{...opts,maintenant:Date.parse('2026-12-07T18:00:00+01:00')});
+  assert.equal(x.length,1);assert.equal(new Date(x[0].finMission).toISOString().slice(0,10),'2026-12-08');
+});
+test('multi-day windows allow a following mission when its pickup window starts before the actual junction day',()=>{
+  const source={...first,external_id:'5386300',origin:p(44),destination:p(45),pickup_start:'2026-12-07T23:00:00Z',pickup_end:'2026-12-10T22:59:00Z',delivery_start:null,delivery_end:'2026-12-10T22:59:00Z',distance_km:48,horaires:{depart:{jours:{lundi:['09:00-12:00'],mardi:['09:00-12:00'],mercredi:['09:00-12:00']}},arrivee:{jours:{lundi:['08:00-18:30'],mardi:['08:00-18:30'],mercredi:['08:00-18:30']}}}};
+  const candidate={...first,external_id:'5391783',origin:p(45),destination:p(47),pickup_start:'2026-12-06T23:00:00Z',pickup_end:'2026-12-10T22:59:00Z',delivery_start:null,delivery_end:'2026-12-10T22:59:00Z',distance_km:164,horaires:{depart:{jours:{lundi:['08:00-18:30'],mardi:['08:00-18:30'],mercredi:['08:00-18:30']}},arrivee:{jours:{lundi:['08:00-12:00','13:00-16:00'],mardi:['08:00-12:00','13:00-16:00'],mercredi:['08:00-12:00','13:00-16:00']}}}};
+  const x=RT.retours(source,[candidate],{marge_minutes:5},{maintenant:Date.parse('2026-12-07T18:00:00+01:00')});
+  assert.equal(x.compatibles.length,1);assert.equal(new Date(x.compatibles[0].arrivee).toISOString().slice(0,10),'2026-12-08');
 });
