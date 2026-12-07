@@ -370,7 +370,22 @@
       return true;
     })().finally(() => paysEuropePending.delete(shard));
     paysEuropePending.set(shard,job);
-    return job;
+    await job;
+    // Un code postal étranger à 5 chiffres peut être absent de l’index postal partiel.
+    // Ne pas conclure « pays inconnu » : tenter ensuite l’index européen des noms de communes,
+    // puis départager les homonymes avec les coordonnées GPS lorsqu’elles existent.
+    if (paysEuropeParPostal(nom,postal)) return true;
+    if (!(indexVilles.get(normCommune(nom)) || []).some(v => DEPARTEMENTS[v.dep]) && !aliasCommune(nom,codeDepartement(d))) {
+      const changed = await chargerPaysEuropeNom(nom,fetchFn);
+      const candidates = paysEuropeNoms.get(normCommune(nom)) || [];
+      if (candidates.length === 1) return true;
+      if (candidates.length > 1 && p.lat != null && p.lng != null && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)) && Math.abs(Number(p.lat))<=90 && Math.abs(Number(p.lng))<=180 && (Number(p.lat)!==0 || Number(p.lng)!==0)) {
+        await Promise.allSettled(candidates.map(code=>chargerCommunesEurope(code,fetchFn)));
+        return changed || !!paysEuropeParGps(nom,candidates,p);
+      }
+      return changed;
+    }
+    return true;
   }
   function paysEuropeParPostal(nom, postal) {
     if (!nom || !postal) return null;
