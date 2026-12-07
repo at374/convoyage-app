@@ -450,7 +450,19 @@
     return Object.keys(jours).length ? { jours } : null;
   }
 
-  const api = { PLATFORMS, ACCEPTED_PAGES, platformOf, place, parseAddressString, missionFrom, extractMissions, trajetsHiflow, reservationsHiflow, devisHiflow, facturesHiflow, attenteHiflow, parisVersIso, horairesHiflow, shape, endpointPattern, skipUrl, SENSITIVE };
+  // La fiche présente les adresses dans l'ordre départ puis arrivée.
+  // Si une seule fiche est disponible, ne pas déduire son sens à partir de son index.
+  function horairesAdressesHiflow(details) {
+    if (!Array.isArray(details) || details.length !== 2) return {};
+    const depart = horairesHiflow(details[0]);
+    const arrivee = horairesHiflow(details[1]);
+    const out = {};
+    if (depart) out.depart = depart;
+    if (arrivee) out.arrivee = arrivee;
+    return out;
+  }
+
+  const api = { PLATFORMS, ACCEPTED_PAGES, platformOf, place, parseAddressString, missionFrom, extractMissions, trajetsHiflow, reservationsHiflow, devisHiflow, facturesHiflow, attenteHiflow, parisVersIso, horairesHiflow, horairesAdressesHiflow, shape, endpointPattern, skipUrl, SENSITIVE };
   root.CPNet = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
