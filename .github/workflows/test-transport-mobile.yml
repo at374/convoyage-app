@@ -1,4 +1,5 @@
 name: Test mobile transport lifecycle
+# PR #710: keep the compact-card segment-time regression covered.
 on:
   push:
     branches: [feature/transport-ranking-safe, feature/transports-aura-suisse]
