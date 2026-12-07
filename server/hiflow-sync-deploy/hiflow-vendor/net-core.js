@@ -436,7 +436,21 @@
   }
   function skipUrl(url) { return /\/(login|logout|signin|signup|auth|oauth|token|refresh|password|sso|session|register|me\/password|files?|upload|documents?)\b/i.test(String(url)); }
 
-  const api = { PLATFORMS, ACCEPTED_PAGES, platformOf, place, parseAddressString, missionFrom, extractMissions, trajetsHiflow, reservationsHiflow, devisHiflow, facturesHiflow, attenteHiflow, parisVersIso, shape, endpointPattern, skipUrl, SENSITIVE };
+  // Lit exclusivement le bloc hebdomadaire visible dans « Détail de l'adresse ».
+  function horairesHiflow(texte) {
+    const jours = {};
+    for (const ligne of String(texte || '').split(/\\r?\\n/)) {
+      const m = ligne.trim().match(/^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche)\\s*:\\s*(.*)$/i);
+      if (!m) continue;
+      const nom = m[1].toLowerCase(), contenu = m[2].trim();
+      if (/^(ferm[ée]|closed)$/i.test(contenu)) { jours[nom] = null; continue; }
+      const plages = [...contenu.matchAll(/(\\d{2}:\\d{2})\\s*[-–]\\s*(\\d{2}:\\d{2})/g)].map(x => x[1]+'-'+x[2]).slice(0,6);
+      if (plages.length) jours[nom] = plages;
+    }
+    return Object.keys(jours).length ? { jours } : null;
+  }
+
+  const api = { PLATFORMS, ACCEPTED_PAGES, platformOf, place, parseAddressString, missionFrom, extractMissions, trajetsHiflow, reservationsHiflow, devisHiflow, facturesHiflow, attenteHiflow, parisVersIso, horairesHiflow, shape, endpointPattern, skipUrl, SENSITIVE };
   root.CPNet = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
