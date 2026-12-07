@@ -1168,7 +1168,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // synchronisés), jamais l'adresse exacte saisie dans Paramètres (cp_domicile_exact, gardée sur ce téléphone) —
   // alors que cette adresse précise est déjà prioritaire ailleurs dans l'app (recherche de transports). On
   // l'utilise ici aussi en priorité quand elle est renseignée et géolocalisée.
-  const domicilePrecis = () => { const a = lireLocal('cp_domicile_exact', null); return a && Number.isFinite(a.lat) && Number.isFinite(a.lon) ? { lat: a.lat, lng: a.lon, precision: a.precision === 'adresse' ? 'adresse' : 'rue' } : null; };
+  const domicilePrecis = () => { const a = (etat.reglages?.domicile_exact || lireLocal('cp_domicile_exact', null)); return a && Number.isFinite(a.lat) && Number.isFinite(a.lon) ? { lat: a.lat, lng: a.lon, precision: a.precision === 'adresse' ? 'adresse' : 'rue' } : null; };
   const pointRecherche = () => sourceRecherche() === 'domicile' ? (domicilePrecis() || RT.domicile(etat.reglages)) : etat.pos;
   // Un repli au niveau « departement » (chef-lieu, ex. Annecy pour toute la Haute-Savoie) peut tomber par pure
   // coïncidence tout près du domicile ou très loin de la vraie commune : jamais assez fiable pour un affichage
@@ -1867,7 +1867,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       <label><input id="rNv" type="checkbox" style="width:auto;min-height:0"> Alerte nouvelles missions</label>
       <h2 style="margin-top:16px">Approche, retours et liaisons</h2>
       <label for="rAdr">Adresse de ton domicile (numéro, rue, code postal, ville) : point de départ et de retour</label><input id="rAdr" autocomplete="street-address" placeholder="ex. 12 rue de la Gare 74000 Annecy">
-      <p class="doux" id="rAdrEtat">Seule la VILLE est enregistrée avec tes réglages (sert à estimer l’approche et le retour, synchronisé entre tes appareils). Le numéro et la rue restent uniquement sur ce téléphone, jamais envoyés à notre serveur — ils servent juste à calculer des départs/retours plus précis, depuis ta porte. Seul le service public d’adresses (IGN / Géoplateforme) reçoit l’adresse complète pour la localiser.</p>
+      <p class="doux" id="rAdrEtat">L’adresse complète est enregistrée dans tes réglages privés et synchronisée entre tes appareils pour calculer les départs et retours depuis ta porte. Le service public d’adresses (IGN / Géoplateforme) reçoit l’adresse pour la localiser.</p>
       <label for="rRegion">Ta région (relue en priorité sur DriiveMe)</label><select id="rRegion"><option value="">Aucune — rotation nationale normale (DriiveMe met jusqu’à ~8h à tout relire)</option>${Object.entries(G.REGIONS).map(([code, nom]) => `<option value="${code}">${esc(nom)}</option>`).join('')}</select>
       <p class="doux">DriiveMe relit toute la France en tournant département par département (~8h pour un tour complet) : en choisissant ta région, elle est relue en boucle toutes les ~30 min en plus de cette rotation normale, sans y toucher. Hiflow n’est pas concerné : il relit déjà toutes les régions à chaque passage.</p>
       <label>Missions DriiveMe à l’étranger (pays à relire en plus de la France)</label>
@@ -1923,7 +1923,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         };
       } }
     $('rBus').checked = window.CP_BUS_ACTIF === true; $('rMarcheMax').value = lireLocal('cp_marche_max_km', 3); $('rTrotVit').value = lireLocal('cp_trot_vitesse_kmh', 15); $('rTrotMax').value = lireLocal('cp_trot_max_km', 8); $('rMargeCourte').checked = lireLocal('cp_marge_courte_gps', false) === true; $('rTransport').value = window.CP_TRANSPORT_CHOISI || 'general';
-    { const a = lireLocal('cp_domicile_exact', null); $('rAdr').value = (a && a.texte) || r.domicile_ville || ''; if (a && a.texte) $('rAdrEtat').textContent = '✅ Adresse localisée (' + (a.precision === 'adresse' ? 'numéro exact' : 'rue') + ') : ' + a.libelle + '. Le numéro et la rue restent uniquement sur ce téléphone.'; } $('rTr').value = r.cout_transport_km; $('rVit').value = r.vitesse_liaison; $('rMarge').value = r.marge_minutes; $('rRayon').value = r.rayon_retour_km; $('rAtt').value = r.attente_max_h; $('rSncf').value = r.carte_sncf || 'aucune'; $('rTrot').checked = r.trottinette === true;
+    { const a = (etat.reglages?.domicile_exact || lireLocal('cp_domicile_exact', null)); $('rAdr').value = (a && a.texte) || r.domicile_ville || ''; if (a && a.texte) $('rAdrEtat').textContent = '✅ Adresse localisée (' + (a.precision === 'adresse' ? 'numéro exact' : 'rue') + ') : ' + a.libelle + '. L’adresse exacte est enregistrée dans tes réglages privés.'; } $('rTr').value = r.cout_transport_km; $('rVit').value = r.vitesse_liaison; $('rMarge').value = r.marge_minutes; $('rRayon').value = r.rayon_retour_km; $('rAtt').value = r.attente_max_h; $('rSncf').value = r.carte_sncf || 'aucune'; $('rTrot').checked = r.trottinette === true;
     $('rOk').onclick = async () => {
       const v = { statut: $('rStatut').value, taux_cotisations: Number($('rTaux').value), cout_km: Number($('rKm').value), prix_minimum: Number($('rMin').value), alertes_nouvelles: $('rNv').checked, alertes_prix: false,
         cout_transport_km: Number($('rTr').value), vitesse_liaison: Number($('rVit').value), marge_minutes: Math.round(Number($('rMarge').value)), rayon_retour_km: Math.round(Number($('rRayon').value)), attente_max_h: Math.round(Number($('rAtt').value)), carte_sncf: $('rSncf').value, trottinette: $('rTrot').checked,
@@ -1932,10 +1932,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       if (!(v.taux_cotisations >= 0 && v.taux_cotisations <= 60) || !(v.cout_km >= 0 && v.cout_km <= 5) || !(v.prix_minimum >= 0)) return toast('Valeurs hors limites');
       if (!(v.cout_transport_km >= 0 && v.cout_transport_km <= 2) || !(v.vitesse_liaison >= 10 && v.vitesse_liaison <= 300) || !(v.marge_minutes >= 0 && v.marge_minutes <= 600) || !(v.rayon_retour_km >= 1 && v.rayon_retour_km <= 500) || !(v.attente_max_h >= 1 && v.attente_max_h <= 96)) return toast('Valeurs de liaison hors limites');
       { const t = $('rAdr').value.trim();
-        if (!t) { Object.assign(v, { domicile_ville: null, domicile_lat: null, domicile_lng: null }); ecrireLocal('cp_domicile_exact', null); }
+        if (!t) { Object.assign(v, { domicile_ville: null, domicile_lat: null, domicile_lng: null, domicile_exact: null }); ecrireLocal('cp_domicile_exact', null); }
         else {
-          const ancien = lireLocal('cp_domicile_exact', null);
-          if (!(ancien && ancien.texte === t)) {
+          const ancien = (etat.reglages?.domicile_exact || lireLocal('cp_domicile_exact', null));
+          if (ancien && ancien.texte === t) { v.domicile_exact = { ...ancien, precision: ['adresse','housenumber'].includes(ancien.precision) ? 'adresse' : 'rue' }; }
+          else {
             let f = null;
             try { const rr = await fetch('https://data.geopf.fr/geocodage/search?limit=1&q=' + encodeURIComponent(t)); if (rr.ok) { const j = await rr.json(); f = j && j.features && j.features[0]; } } catch (_) {}
             const pr = f && f.properties, ok = f && f.geometry && pr && pr.score >= 0.5;
@@ -1947,7 +1948,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             if (!ville) { try { const rv = await G.chercherVille(pr.city, dep, u => fetch(u)); if (rv.trouve) ville = { nom: pr.city, lat: rv.point.lat, lng: rv.point.lng }; } catch (_) {} }
             if (!ville) ville = { nom: pr.city, lat, lng };
             Object.assign(v, { domicile_ville: ville.nom, domicile_lat: Math.round(ville.lat * 1e5) / 1e5, domicile_lng: Math.round(ville.lng * 1e5) / 1e5 });
-            ecrireLocal('cp_domicile_exact', precis ? { texte: t, lat: Math.round(lat * 1e5) / 1e5, lon: Math.round(lng * 1e5) / 1e5, libelle: pr.label, precision: pr.type } : null);
+            v.domicile_exact = precis ? { texte: t, lat, lon: lng, libelle: pr.label, precision: pr.type === 'housenumber' ? 'adresse' : 'rue' } : null;
+            ecrireLocal('cp_domicile_exact', v.domicile_exact);
           }
         }
       }
@@ -3407,8 +3409,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         // Ne jamais utiliser le centre du département comme substitut à une commune.
         const homeCity=homeExact?null:G.trouverVille(homeName,etat.reglages?.domicile_departement||'');
         // Adresse exacte saisie dans Paramètres (stockée seulement sur le téléphone) : prioritaire sur la ville.
-        const homeAdr=lireLocal('cp_domicile_exact',null);
-        const homeAdrOk=!!homeAdr&&Number.isFinite(homeAdr.lat)&&Number.isFinite(homeAdr.lon);
+        const homeAdr=(etat.reglages?.domicile_exact || lireLocal('cp_domicile_exact',null));
+        const homeAdrOk=!!homeAdr&&['adresse','housenumber'].includes(homeAdr.precision)&&Number.isFinite(homeAdr.lat)&&Number.isFinite(homeAdr.lon);
         const homePt=homeAdrOk?{lat:homeAdr.lat,lon:homeAdr.lon}:homeExact?{lat:Number(homeLat),lon:Number(homeLon)}:
           homeCity?{lat:Number(homeCity.lat),lon:Number(homeCity.lng)}:null;
         const short=lireLocal('cp_marge_courte_gps',false)===true;
@@ -3615,7 +3617,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           tasks.splice(0,tasks.length,...(selected?[selected]:[]));
         }
         if(!scope&&availableTransportDays.length>1&&activeDay)for(const t of tasks)t.lazy=transportDays[t.label]!==activeDay;
-        const commonSignature=JSON.stringify([Hub.VERSION,lireLocal('cp_marche_max_km',3),(etat.reglages||{}).trottinette===true,lireLocal('cp_trot_vitesse_kmh',15),lireLocal('cp_trot_max_km',8),lireLocal('cp_domicile_exact',null)]);
+        const commonSignature=JSON.stringify([Hub.VERSION,lireLocal('cp_marche_max_km',3),(etat.reglages||{}).trottinette===true,lireLocal('cp_trot_vitesse_kmh',15),lireLocal('cp_trot_max_km',8),(etat.reglages?.domicile_exact || lireLocal('cp_domicile_exact',null))]);
         const taskSignatures=Object.fromEntries(allTasks.map(({lazy,...task})=>[task.label,JSON.stringify([task,commonSignature])]));
         const signature=JSON.stringify([commonSignature,allTasks.map(({lazy,...r})=>r)]);
         const searchSignature=JSON.stringify(tasks.map(t=>[t.label,taskSignatures[t.label]]));
