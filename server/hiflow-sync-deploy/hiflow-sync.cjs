@@ -320,6 +320,9 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         const pagination = await scrapeRegion(page, region, missionsBucket, resaBucket);
         audit.current.clicks = pagination.clicks;
         audit.current.capped = pagination.capped;
+        if (pagination.capped || audit.current.responses === 0 || audit.current.oversize > 0) {
+          throw new Error('couverture non confirmée : pagination plafonnée, réponse absente ou trop volumineuse');
+        }
         regionsOk++;
       } catch (e) {
         statut = 'partiel';
