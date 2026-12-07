@@ -108,15 +108,16 @@ async function loginHiflow(page, email, password) {
 // construite par nous. Chaque parseur de net-core.js vérifie lui-même la forme exacte attendue (clé de
 // tableau différente : response.journeys sans booking, response.booking, response.quotations,
 // response.bills, response.journeys AVEC booking) ; on les essaie donc tous, sans deviner par l'URL.
-function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteBucket, devisBucket) {
+function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteBucket, devisBucket, audit) {
   page.on('response', async (resp) => {
+    const regionAudit = audit?.current;
     try {
       const url = resp.url();
       if (/getJourneysOpenToConveyorBooking/i.test(url) && /near/i.test(url)) return; // V85 : jamais les trajets « à proximité »
       const ct = resp.headers()['content-type'] || '';
       if (!/json/i.test(ct)) return;
       const text = await resp.text();
-      if (text.length > 2500000) return;
+      if (text.length > 2500000) { if (regionAudit) regionAudit.oversize++; return; }
       let json; try { json = JSON.parse(text); } catch (_) { return; }
       const now = new Date().toISOString();
 
@@ -139,8 +140,10 @@ function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteB
       }
       const dispo = CPNet.trajetsHiflow(json);
       if (dispo) {
+        if (regionAudit) { regionAudit.responses++; regionAudit.raw += Array.isArray(json?.response?.journeys) ? json.response.journeys.length : 0; regionAudit.parsed += dispo.length; }
         for (const m of dispo) {
           const id = String(m.external_id || ''); if (!/^\d{5,10}$/.test(id) || !m.from || !m.to) continue;
+          if (regionAudit) regionAudit.ids.add(id);
           const prev = missionsBucket[id] || {};
           missionsBucket[id] = { ...prev, ...m, platform: 'Hiflow', first_seen_at: prev.first_seen_at || now, last_seen_at: now };
         }
@@ -294,10 +297,11 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
 
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const missionsBucket = {}, resaBucket = {}, facturesBucket = {}, attenteBucket = {}, devisBucket = {};
+  const audit = { current: null };
   let statut = 'ok', detail = null, regionsOk = 0, facturesLues = false;
   try {
     const page = await browser.newPage();
-    armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteBucket, devisBucket);
+    armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteBucket, devisBucket, audit);
     await loginHiflow(page, cred.email, cred.password);
     await lireMesTrajets(page, resaBucket);
     // 23/11/2026 : « Mes devis » lu à chaque passage (pas de mise en cache comme les factures) — c'est
@@ -308,6 +312,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       try { await lireMesFactures(page); facturesLues = true; } catch (e) { statut = 'partiel'; detail = `factures: ${e.message}`; }
     }
     for (const region of REGIONS) {
+      audit.current = { responses: 0, raw: 0, parsed: 0, oversize: 0, ids: new Set() };
       try {
         await scrapeRegion(page, region, missionsBucket, resaBucket);
         regionsOk++;
@@ -317,6 +322,10 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         // Visible dans les logs Cloud Run (le détail précédent n'était gardé qu'en mémoire et écrasé à
         // chaque région suivante) : signalé le 20/11/2026, plusieurs régions manquantes sans diagnostic possible.
         console.error(`[hiflow-sync] région en échec : ${region} — ${e.message}`);
+      } finally {
+        const a = audit.current;
+        audit.current = null;
+        console.log(`[hiflow-sync] audit région ${region} : réponses=${a.responses} entrées=${a.raw} reconnues=${a.parsed} uniques=${a.ids.size} réponses trop grandes=${a.oversize}`);
       }
     }
     console.log(`[hiflow-sync] régions : ${regionsOk}/${REGIONS.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
