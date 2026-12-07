@@ -101,7 +101,13 @@ if (Array.isArray(v.suites)) { const L = v.suites.slice(0, 8).map(s => ({ id: st
   }
   function appliquerDevis(r, q) {
     if (!r || !q || !Number.isSafeInteger(Number(q.id_quotation)) || Number(q.id_quotation)<=0 || REFUS.test(q.statut || '')) return r;
-    // Un devis peut compléter le véhicule sans remplacer les champs déjà fiables.
+    // Un devis peut compléter le véhicule et les horaires manquants sans remplacer les champs déjà fiables.
+    // Le détail du trajet joint au devis peut contenir les créneaux absents de la liste des missions.
+    if (q.mission && q.mission.dates && typeof q.mission.dates === 'object') {
+      for (const k of ['pickup_start', 'pickup_end', 'delivery_start', 'delivery_end']) {
+        if (!r[k] && q.mission.dates[k]) r[k] = q.mission.dates[k];
+      }
+    }
     const complement = vehicle(q.mission?.vehicle);
     if (complement) {
       const current = {...(r.vehicle || {})};
