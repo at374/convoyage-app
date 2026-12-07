@@ -166,8 +166,7 @@ const runCorrespondances=async data=>{
  // traversant » chargé — même identifiant littéral que sncfFeed[0] dans transport-mission-hub.js). Bornée
  // aux réseaux locaux effectivement chargés ET à ceux dont l'emprise touche réellement from OU to.
  if(CPGTFSFederation.crossNetworkTripsChained){
-  const sncfLoaded=loaded.find(feed=>feed.source.datasetId==='sncf_ter');
-  if(sncfLoaded){
+  for(const sncfLoaded of loaded.filter(feed=>['sncf_ter','cars_haute_savoie'].includes(feed.source.datasetId))){
    const locals=loaded.filter(feed=>feed!==sncfLoaded);
    const nearFrom=locals.filter(feed=>nearBbox(from,feed.__bbox,crossNetworkRadius));
    const nearTo=locals.filter(feed=>nearBbox(to,feed.__bbox,crossNetworkRadius));
