@@ -27,10 +27,32 @@ if (Array.isArray(v.suites)) { const L = v.suites.slice(0, 8).map(s => ({ id: st
     for (const [k, v] of Object.entries(f)) { const n = num(v); if (n != null && n >= 0 && (n < 10000 || /^(devis|facture)_(numero|id)$/.test(k))) o[k.split('.').pop().slice(0, 40)] = n; }
     return Object.keys(o).length ? o : null;
   }
+  // Horaires hebdomadaires d'ouverture Hiflow : données métier uniquement.
+  const JOURS_SEMAINE = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+  function horaires(h) {
+    if (!h || typeof h !== 'object') return null;
+    const out = {};
+    for (const sens of ['depart', 'arrivee']) {
+      const src = h[sens];
+      if (!src || typeof src !== 'object' || !src.jours || typeof src.jours !== 'object') continue;
+      const jours = {};
+      for (const jour of JOURS_SEMAINE) {
+        if (!Object.prototype.hasOwnProperty.call(src.jours, jour)) continue;
+        const v = src.jours[jour];
+        if (v === null) { jours[jour] = null; continue; }
+        if (Array.isArray(v)) {
+          const plages = v.slice(0, 6).map(x => str(x).slice(0, 20)).filter(x => /^\\d{2}:\\d{2}-\\d{2}:\\d{2}$/.test(x));
+          if (plages.length) jours[jour] = plages;
+        }
+      }
+      if (Object.keys(jours).length) out[sens] = { jours };
+    }
+    return Object.keys(out).length ? out : null;
+  }
   const STATUS = { available: 'disponible', not_seen_in_latest_scan: 'plus_vue', acceptee_par_moi: 'acceptee_par_moi' };
   const COLUMNS = ['user_id', 'platform', 'external_id', 'kind', 'status', 'validation', 'from_city', 'to_city', 'from_department', 'to_department',
     'origin_address', 'destination_address', 'origin', 'destination', 'pickup_start', 'pickup_end', 'delivery_start', 'delivery_end', 'pickup_text',
-    'fee', 'fees', 'vehicle', 'distance_km', 'detail_url', 'last_seen_at', 'adresses_locales'];
+    'fee', 'fees', 'vehicle', 'distance_km', 'detail_url', 'last_seen_at', 'adresses_locales', 'horaires'];
   // V96 : colonnes ajoutées par supabase/maj_V96.sql. Tant que ce fichier n'a pas été exécuté, l'extension envoie sans elles.
   const COLUMNS_OPTION = ['client', 'duree_h'];
   const dureeTexte = t => { const m = String(t || '').match(/^(\d{1,3})\s*h\s*(\d{2})$/i); return m ? Math.round((+m[1] + +m[2] / 60) * 100) / 100 : null; };
@@ -52,7 +74,7 @@ if (Array.isArray(v.suites)) { const L = v.suites.slice(0, 8).map(s => ({ id: st
       fee: num(m.fee != null ? m.fee : (m.reseau && m.reseau.fee)), fees: fees((m.reseau && m.reseau.fees) || m.fees),
       client: cut((m.reseau && m.reseau.client) || m.client || (m.customer && !/masqu/i.test(m.customer) ? m.customer : ''), 60) || null,
       duree_h: num(m.duree_h != null ? m.duree_h : (m.reseau && m.reseau.duree_h != null ? m.reseau.duree_h : dureeTexte(m.duration))),
-      vehicle: vehicle((m.reseau && m.reseau.vehicle) || m.vehicle), distance_km: num(m.distance_km != null ? m.distance_km : (m.reseau && m.reseau.distance_km)),
+      vehicle: vehicle((m.reseau && m.reseau.vehicle) || m.vehicle), horaires: horaires(m.horaires), distance_km: num(m.distance_km != null ? m.distance_km : (m.reseau && m.reseau.distance_km)),
       detail_url: https(m.detail_url) || (platform === 'Hiflow' && kind === 'disponible' && /^\d{6,9}$/.test(str(m.external_id)) ? 'https://partenaire.expedicar.com/transfer/' + str(m.external_id) + '/quotation' : null),
       last_seen_at: iso(m.last_seen_at) || new Date().toISOString()   // jamais vide : la colonne est obligatoire
     };
