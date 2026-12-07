@@ -339,21 +339,18 @@ test('rejette les entrées invalides (3 réseaux distincts exigés, coordonnées
 
 function throughFeedManyVariants(){
  const feed=throughFeed();
- const extraStops=[];
- const extraTimes=[];
- // Plusieurs arrêts du même véhicule sont à portée des deux pôles.
- // Sans regroupement par trip_id, leurs combinaisons remplissent le plafond
- // maxThroughCandidates et masquent les courses suivantes de la matinée.
+ const stops=['stop_id,stop_name,stop_lat,stop_lon'];
+ const times=['trip_id,stop_id,stop_sequence,arrival_time,departure_time,pickup_type'];
  for(let i=1;i<=5;i++){
-  extraStops.push('A'+i+',Annecy pole '+i+','+(45.9017+i*0.00015)+','+(6.1219+i*0.00015));
-  extraTimes.push('T,A'+i+','+(i+1)+',07:'+String(10+i).padStart(2,'0')+':00,07:'+String(10+i).padStart(2,'0')+':00,0');
+  stops.push('A'+i+',Annecy pole '+i+','+(45.9017+i*0.00015)+','+(6.1219+i*0.00015));
+  times.push('T,A'+i+','+i+',07:'+String(5+i).padStart(2,'0')+':00,07:'+String(5+i).padStart(2,'0')+':00,0');
  }
  for(let i=1;i<=5;i++){
-  extraStops.push('B'+i+',Annemasse pole '+i+','+(46.19+i*0.00015)+','+(6.13+i*0.00015));
-  extraTimes.push('T,B'+i+','+(i+6)+',08:'+String(10+i).padStart(2,'0')+':00,08:'+String(10+i).padStart(2,'0')+':00,0');
+  stops.push('B'+i+',Annemasse pole '+i+','+(46.19+i*0.00015)+','+(6.13+i*0.00015));
+  times.push('T,B'+i+','+(i+5)+',08:'+String(5+i).padStart(2,'0')+':00,08:'+String(5+i).padStart(2,'0')+':00,0');
  }
- feed.files['stops.txt'] += '\\n'+extraStops.join('\\n');
- feed.files['stop_times.txt'] += '\\n'+extraTimes.join('\\n');
+ feed.files['stops.txt']=stops.join('\\n');
+ feed.files['stop_times.txt']=times.join('\\n');
  feed.index=g.buildIndex(feed.files);
  return feed;
 }
