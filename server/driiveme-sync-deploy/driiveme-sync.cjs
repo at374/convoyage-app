@@ -658,6 +658,22 @@ async function runSync() {
       await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
     }
 
+    // Diagnostic opt-in : une seule page sans filtre, sans modifier les missions ni la purge.
+    if (process.env.DRIIVEME_NATIONAL_PROBE === '1') {
+      const probe = await dmFetch(page, '/fr-FR/component/transport-list?departureCityId=&arrivalCityId=&minDate=&vehicleType=0&driverType=&page=1', {});
+      if (probe.statut === 403 || probe.statut === 429) {
+        const e = new Error('DriiveMe refuse le diagnostic national (HTTP ' + probe.statut + ')');
+        e.bloque = true;
+        throw e;
+      }
+      if (probe.statut >= 200 && probe.statut < 300 && !probe.redirige) {
+        const parsed = CPDriiveMe.parseListe(probe.texte);
+        console.log('[driiveme-sync] diagnostic national : cartes=' + parsed.cartes + ' missions=' + parsed.missions.length + ' tarifs > 1 EUR=' + parsed.missions.filter(m => Number(m.fee) > 1.01).length);
+      } else {
+        console.log('[driiveme-sync] diagnostic national non concluant : HTTP ' + probe.statut);
+      }
+    }
+
     let resultat = await traiterLot(page, aLire, villeCache);
     if (resultat.connexionPerdue && !reconnecteCeTour) {
       // La session restaurée (cookies d'un appel précédent) est expirée : une seule reconnexion, puis on
