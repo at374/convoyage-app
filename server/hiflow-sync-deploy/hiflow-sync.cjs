@@ -172,8 +172,10 @@ async function choisirRegion(page, region) {
   // présence dans le DOM et on force la sélection (selectOption déclenche quand même les événements
   // input/change attendus par le site).
   await page.waitForSelector('#start_region', { state: 'attached', timeout: 15000 });
-  await page.selectOption('#start_region', region, { force: true });
   await page.selectOption('#end_region', '', { force: true }).catch(() => {});
+  const response = page.waitForResponse(r => /getJourneysOpenToConveyorBooking/i.test(r.url()) && !/near/i.test(r.url()) && r.ok(), { timeout: 15000 }).catch(() => null);
+  await page.selectOption('#start_region', region, { force: true });
+  if (!await response) throw new Error('sélection région : aucune réponse de missions confirmée');
   await sleep(1500);
 }
 
