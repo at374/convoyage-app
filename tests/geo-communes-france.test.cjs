@@ -75,6 +75,21 @@ test('variantes de communes françaises : ligatures, apostrophes et CEDEX', asyn
   delete require.cache[require.resolve('../geo.js')];
 });
 
+test('DriiveMe : un code postal allemand absent de l’index postal est retrouvé par le nom de ville', async () => {
+  delete require.cache[require.resolve('../geo.js')];
+  const G = require('../geo.js');
+  const rows = Array.from({length:30000},(_,i)=>['9'+String(10000+i),'Commune fictive '+i,'01',45,5]);
+  await G.chargerCommunesFrance(fausseFetch(rows));
+  const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[’'\\x60\\-_.]/g,' ').replace(/\\s+/g,' ').trim();
+  const shard = name => { let h=0; for(const c of norm(name)) h=(h*31+c.codePointAt(0))&255; return h.toString(16).padStart(2,'0'); };
+  const m = {platform:'DriiveMe',from_city:'Frankfurt',from_postal_code:'60549',origin:{city:'Frankfurt',postal_code:'60549'}};
+  const fetchFn = async url => ({ok:true,json:async()=>url.includes('pays-europe-noms/')?({frankfurt:['DE']}):({})});
+  assert.equal(G.paysMission(m,'origin'),null);
+  assert.equal(await G.chargerPaysEuropeMission(m,'origin',fetchFn),true);
+  assert.equal(G.paysMission(m,'origin'),'DE');
+  delete require.cache[require.resolve('../geo.js')];
+});
+
 test('variantes européennes : nom, code postal, GPS et pays restent cohérents', async () => {
   delete require.cache[require.resolve('../geo.js')];
   const G = require('../geo.js');
