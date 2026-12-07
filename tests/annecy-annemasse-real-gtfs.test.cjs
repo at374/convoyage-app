@@ -60,12 +60,13 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
  const matching=probe.journeys.filter(row=>row.legs.some(l=>String(l.tripId).includes('34344')));
  console.log('ANNEMASSE MATRIX',JSON.stringify({deadline,radius,total:probe.journeys.length,matching:matching.map(row=>({arrival:row.arrival,legs:row.legs.map(l=>({from:l.from,to:l.to,departure:l.departure,arrival:l.arrival,mode:l.mode}))})).slice(0,5),diagnostics:probe.diagnostics}));
  }
- const result=crossNetworkTripsChained([sibra,sncf,tac],date,origin,destination,{
+ const results=[1000,3000].map(radius=>crossNetworkTripsChained([sibra,sncf,tac],date,origin,destination,{
   earliestDeparture:'2026-12-09T05:00:00+01:00',
   latestArrival:'2026-12-09T08:55:00+01:00',
   marginMinutes:0
- },{transferRadiusMeters:3000,maxWaitMinutes:120,debugDiagnostics:true});
- const journeys=result.journeys||[];
+ },{transferRadiusMeters:radius,maxWaitMinutes:120,debugDiagnostics:true}));
+ const result={journeys:results.flatMap(r=>r.journeys||[]),diagnostics:results.map(r=>r.diagnostics)};
+ const journeys=result.journeys;
  const stopName=(feed,id)=>String(feed.index.stopById.get(String(id))?.stop_name||id||'');
  const allLegs=journeys.flatMap(row=>row.legs||[]);
  const lex=allLegs.filter(leg=>
