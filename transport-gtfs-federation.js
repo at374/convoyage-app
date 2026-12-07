@@ -403,7 +403,20 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
     // course pour ne pas saturer maxThroughCandidates avec le même véhicule.
     // Aux sauts locaux, garder chaque couple d'arrêts : la marche finale exacte
     // peut rendre plusieurs descentes du même bus pertinentes.
-    if(collapseSameVehicle)return JSON.stringify(trips);
+    if(collapseSameVehicle){
+     // Dédupliquer les variantes techniques d'une même gare, mais ne jamais
+     // fusionner deux pôles différents desservis par le même train (ex. Pringy
+     // et Annecy). La distance à vol d'oiseau depuis Epagny ne mesure pas
+     // l'accessibilité Sibra jusqu'à la gare : choisir Pringy uniquement parce
+     // qu'il est plus proche éliminait la variante Annecy nécessaire au TER 07:10.
+     const stationCode=value=>{
+      const match=String(value||'').match(/(\\d{8})$/);
+      return match?match[1]:String(value||'');
+     };
+     const from=stationCode(legs[0]?.from||trajet.from);
+     const to=stationCode(legs.at(-1)?.to||trajet.to);
+     return JSON.stringify([trips,from,to]);
+    }
     return JSON.stringify(legs.map(leg=>[String(leg.tripId),String(leg.from||''),String(leg.to||'')]));
    }
    return JSON.stringify([trajet.departure,trajet.line||'',trajet.from||'',trajet.to||'']);
