@@ -3134,6 +3134,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const visible=new Set(candidates.map(j=>state[label].items.includes(j)?j:state[label].bySignature.get(signature(j))));
   return [...new Set([...visible,...extra])]
    .filter(j=>j&&!attempted.has(j)&&missingWalkLabels(j,v.task).length)
+   .filter(j=>!Number.isFinite(deadline)||!Number.isFinite(ms(j.arrival))||ms(j.arrival)<deadline)
    .filter(j=>!(j.reasons||[]).some(r=>/annulée|horaires incohérents|départ avant la fin|hors plage de jour/.test(r)))
    .sort((a,b)=>{const score=j=>{const t=ms(j.arrival);return Number.isFinite(deadline)&&Number.isFinite(t)?(t>deadline?86400000:0)+Math.abs(deadline-t):0;};return Number(visible.has(b))-Number(visible.has(a))||score(a)-score(b);});
  };
