@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 global.CPGeo={coordonnees:(m,side)=>m[side],volOiseauKm:(a,b)=>Math.hypot(a.lat-b.lat,a.lng-b.lng)*111,routeKm:(a,b)=>Math.round(Math.hypot(a.lat-b.lat,a.lng-b.lng)*111*1.25)};
-global.CPCalc={VITESSE_CONDUITE:70,liaisonMoinsChere:(km,r,h)=>h>=0?{km,heures:0,cout:0,mode:'sur place'}:null};
+global.CPCalc={VITESSE_CONDUITE:70,liaisonMoinsChere:(km,r,h)=>h>=0?{km,heures:0,cout:0,mode:'sur place'}:null,rentabiliteComplete:()=>({parHeure:0,net:0}),dureeEstimee:()=>({heures:1,estimee:true})};
 const RT=require('../retours.js');
 const p=(lat,precision='gps')=>({lat,lng:6,precision});
 const time=h=>`2026-12-07T${h}:00+01:00`;
