@@ -49,7 +49,7 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
  const lex=journeys.flatMap(row=>row.legs||[]).filter(leg=>
   parisTime(leg.departure)==='07:10'&&parisTime(leg.arrival)==='08:10'&&
   /annemasse/i.test(String(leg.to||''))&&/annecy/i.test(String(leg.from||'')));
- assert.ok(lex.length>0,'le flux SNCF réel doit contenir et le chaînage doit conserver la course Annecy 07:10 → Annemasse 08:10 ; trajets trouvés : '+journeys.length);
+ assert.ok(lex.length>0,'course 07:10→08:10 introuvable ; trajets='+journeys.length+' ; jambes proches='+JSON.stringify(journeys.flatMap(row=>row.legs||[]).filter(leg=>['07:10','08:10'].includes(parisTime(leg.departure))||['07:10','08:10'].includes(parisTime(leg.arrival))).slice(0,40).map(leg=>({from:leg.from,to:leg.to,departure:parisTime(leg.departure),arrival:parisTime(leg.arrival),tripId:leg.tripId,routeId:leg.routeId,line:leg.line})));
  const complete=journeys.filter(row=>(row.legs||[]).some(leg=>lex.includes(leg)));
  assert.ok(complete.some(row=>row.legs.length>=3),'la course LEX doit être chaînée avec les deux réseaux locaux, Sibra et TAC');
 });
