@@ -664,6 +664,7 @@ async function runSync() {
       if (probe.statut === 403 || probe.statut === 429) {
         const e = new Error('DriiveMe refuse le diagnostic national (HTTP ' + probe.statut + ')');
         e.bloque = true;
+        cloudflareBloque = true; // déclenche la pause progressive existante après le catch général
         throw e;
       }
       if (probe.statut >= 200 && probe.statut < 300 && !probe.redirige) {
