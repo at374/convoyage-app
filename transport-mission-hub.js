@@ -6213,7 +6213,7 @@ function render(host,v,walkMaxKm){
  // 6 trajets de base — on recherche, parmi les propositions déjà reçues mais pas affichées, celles dont
  // le départ est juste avant (resp. après) la fenêtre de base, les plus proches en premier, pour que
  // chaque clic agrandisse la fenêtre d'un cran sans sauter d'horaire.
- const moreState=host.__cpMore?.session===v.extraSession&&host.__cpMore?host.__cpMore:(host.__cpMore={session:v.extraSession,before:0,after:0,retained:new Map(),active:false});
+ const moreState=host.__cpMore?.session===v.extraSession&&host.__cpMore?host.__cpMore:(host.__cpMore={session:v.extraSession,before:0,after:0,retained:new Map(),active:false,exhausted:new Set()});
  const extraKey=j=>boardingKey(j)||signature(j)||JSON.stringify([j.walkOnly,j.scooterOnly,j.departure,j.arrival]);
  if(!moreState.active&&Array.isArray(v.extraRetained)&&v.extraRetained.length){
   moreState.active=true;
@@ -6229,9 +6229,11 @@ function render(host,v,walkMaxKm){
  const relaxedLabel=['Hors critères habituels (marche ou marge) — à vérifier'];
  const moreBtn=(dir)=>{
   const word=dir==='before'?'avant':'après';
-  const canSearch=!!v.searchExtra&&(!v.cpCachedPreview||v.cpExtraReady)&&!v.extraSearching&&!moreState.busy;
-  const btn=el(doc,'button','cp-hub-ordre cp-hub-more',v.extraSearching||moreState.busy?'Recherche en cours…':'Rechercher d’autres trajets '+word);
+  const exhausted=moreState.exhausted?.has(dir);
+  const canSearch=!!v.searchExtra&&(!v.cpCachedPreview||v.cpExtraReady)&&!v.extraSearching&&!moreState.busy&&!exhausted;
+  const btn=el(doc,'button','cp-hub-ordre cp-hub-more',exhausted?'Aucun autre trajet '+word+' — recherche terminée':v.extraSearching||moreState.busy?'Recherche en cours…':'Rechercher d’autres trajets '+word);
   btn.type='button';btn.disabled=!canSearch;
+  if(exhausted){btn.classList.add('cp-hub-more-exhausted');btn.title='Aucun nouveau trajet valide trouvé dans cette direction';}
   if(canSearch)btn.onclick=async()=>{
    const visible=timeline.map(it=>extraTime(it.journey,v.task,dir)).filter(Number.isFinite);
    const boundary=dir==='before'?Math.min(...visible):Math.max(...visible);
@@ -6243,7 +6245,7 @@ function render(host,v,walkMaxKm){
     const rows=await v.searchExtra(dir,boundary,[...moreState.retained.keys()]);
     if(host.__cpMore!==moreState)return;
     for(const journey of rows||[])moreState.retained.set(extraKey(journey),{journey,labels:null});
-    if(rows?.length)v.onExtraRetained?.([...moreState.retained.values()]);
+    if(rows?.length){moreState.exhausted.delete(dir);v.onExtraRetained?.([...moreState.retained.values()]);}
     if(!rows?.length){
      // 05/12/2026 (Laurent : « rechercher un autre trajet ne donne pas de nouveau trajet ») : searchExtra() exige
      // extraWalksComplete() (marches réellement calculées) sur chaque candidat avant de le renvoyer — un
@@ -6251,6 +6253,7 @@ function render(host,v,walkMaxKm){
      // public est en pause (quota, cf. cooldownsDebug()). Message distinct pour ne pas laisser croire qu'il n'y a
      // vraiment rien, alors que la recherche n'a simplement pas pu vérifier les marches pour l'instant.
      const actifs=(typeof root!=='undefined'&&root.CPTransportWalking?.cooldownsDebug?.()||[]).filter(c=>c.actif);
+     if(!actifs.length)moreState.exhausted.add(dir);
      moreState.notice=actifs.length
       ?'Moteur de marche en pause (quota atteint côté serveur public) : impossible de vérifier de nouveaux trajets '+word+' pour l’instant — réessaie dans environ '+Math.max(1,Math.round(Math.max(...actifs.map(c=>c.finDansMs))/60000))+' min.'
       :'Aucun nouveau trajet trouvé '+word+' dans cette recherche.';
