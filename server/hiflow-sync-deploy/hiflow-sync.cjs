@@ -340,7 +340,8 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     const diagnostic = /^\d{6,9}$/.test(diagnosticId) && diagnosticVisible ? [diagnosticId] : [];
     const ids = [...new Set([...diagnostic,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,5);
     console.log('[hiflow-sync] option W diagnostic : '+(diagnosticVisible?'mission ciblée présente':'mission ciblée absente des données lues'));
-      // Horaires d'ouverture : cliquer sur chacun des deux liens « Voir le détail »
+      const limite = Date.now() + 30000;
+    // Horaires d'ouverture : cliquer sur chacun des deux liens « Voir le détail »
     // de la fiche originale. Les créneaux RDV restent dans dates.* et ne sont jamais élargis.
     const extraireHoraires = (texte) => {
       const jours = {};
@@ -380,7 +381,6 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         }
       } catch (_) { /* Une fiche indisponible ne doit pas bloquer la synchronisation globale. */ }
     }
-  const limite = Date.now() + 30000;
     let confirms = 0, redirections = 0, nonConfirmes = 0, tentatives = 0;
     for (const id of ids) {
       const restant = limite - Date.now();
