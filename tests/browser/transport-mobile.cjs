@@ -374,7 +374,9 @@ async function run(){
   assert.equal(await railCard.evaluate(node=>node.open),true,'SNCF card opens');
   const railLegs=await railCard.locator('.cp-hub-legs').innerText();
   assert.match(railLegs,/K21/);assert.match(railLegs,/Annecy/i);assert.match(railLegs,/Grenoble/i);
-  assert.match(await railSummary.innerText(),/13:43.*16:44/,'compact summary shows exact rail departure and arrival times');
+  const railSummaryText=await railSummary.innerText();
+  console.log('ANNEMASSE RAIL CARD SUMMARY:',JSON.stringify(railSummaryText));
+  assert.match(railSummaryText,/13:43.*16:44/,'compact summary shows exact rail departure and arrival times');
   assert.match(await railCard.innerText(),/Source tarifaire manquante/);
   assert.doesNotMatch(await railSummary.innerText(),/Réalisable/);
   assert.equal(await page.locator('.feuilleBoite').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true,'SNCF card fits mobile width');
