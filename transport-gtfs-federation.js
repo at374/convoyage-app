@@ -581,7 +581,13 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
    }
   }
  }
- return {journeys:journeys.sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure)),searchTruncated};
+ return {journeys:journeys.sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure)),searchTruncated,
+  ...(options.debugDiagnostics===true?{diagnostics:{
+   throughCount:throughJourneys.length,
+   through:throughJourneys.map(t=>({tripId:t.tripId,departure:t.departure,arrival:t.arrival,from:t.from,to:t.to,originStop:t.originStop?.stopId,destinationStop:t.destinationStop?.stopId,originDistance:t.originStop?.distanceMeters,destinationDistance:t.destinationStop?.distanceMeters})),
+   journeyCount:journeys.length,
+   journeyLegs:journeys.slice(0,200).map(row=>({departure:row.departure,arrival:row.arrival,legs:(row.legs||[]).map(l=>({tripId:l.tripId,from:l.from,to:l.to,departure:l.departure,arrival:l.arrival,network:l.network}))}))
+  }}:{})};
 }
 const api={crossNetworkTrips,crossNetworkTripsWithLocalTransfer,crossNetworkTripsChained,connectionServiceDates,bboxesNear};
 if(typeof module==='object'&&module.exports)module.exports=api;
