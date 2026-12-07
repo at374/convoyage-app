@@ -59,7 +59,7 @@ test('weekly display groups identical weekdays and explicitly shows Saturday and
 test('multi-day delivery displays the full availability range and weekly hours, not only the final Saturday', () => {
   const h = CPDriiveMe.parseHoraires(HTML);
   const range = CPDisponibilites.plageDates('2026-11-23T00:00:00.000Z', '2026-12-12T22:59:00.000Z');
-  assert.equal(range, 'du lun. 23/11 au sam. 12/12');
+  assert.equal(range, 'du lun 23/11 au sam 12/12');
   const weekly = CPDisponibilites.texteHebdomadaire(h, 'arrivee');
   assert.match(weekly, /sam\. fermé/);
   assert.match(weekly, /lun–ven\./);
