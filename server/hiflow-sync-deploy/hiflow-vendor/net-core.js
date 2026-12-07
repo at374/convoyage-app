@@ -259,7 +259,7 @@
       const pr = isObj(j.pricing) ? j.pricing : {}, v = isObj(j.vehicle) ? j.vehicle : {}, dt = isObj(j.dates) ? j.dates : {};
       const duree = String(j.duration || '').match(/^(\d{1,2}):(\d{2})$/);
       return { ids: { id_journey: id }, external_id: id, from: o ? o.city : '', to: d ? d.city : '', from_department: departementDuCp(o && o.postal_code), to_department: departementDuCp(d && d.postal_code),
-        origin: o, destination: d, dates: { pickup_start: parisVersIso(dt.start), delivery_end: parisVersIso(dt.end) },
+        origin: o, destination: d, dates: { pickup_start: parisVersIso(dt.start) || parisVersIso(dt.appointment_departure_start), pickup_end: parisVersIso(dt.appointment_departure_end), delivery_start: parisVersIso(dt.appointment_arrival_start), delivery_end: parisVersIso(dt.end) || parisVersIso(dt.appointment_arrival_end) },
         fee: prixListe(pr, j.is_instant_booking_activated === true), fee_key: 'pricing.conveyor_price|instant_booking_cost', fees: {},   // V1.60 : les deux prix comptent ; s'il y a les deux, le plus haut (réservation immédiate)
         prix_reservation_immediate: j.is_instant_booking_activated === true ? num(pr.instant_booking_cost) : null,
         distance_km: num(j.distance_km), duree_h: duree ? Math.round((+duree[1] + +duree[2] / 60) * 100) / 100 : null, journey_type: clean(j.type),
