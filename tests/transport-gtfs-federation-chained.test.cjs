@@ -177,15 +177,10 @@ function localDestinationFeedSameMinute(){
  };
  return {files,index:g.buildIndex(files),source:{datasetId:'TAC',network:'TAC Annemasse'}};
 }
-test('conserve, en la signalant, une correspondance locale d\'arrivée au même horaire que le trajet traversant (0 min d\'attente)',()=>{
+test('écarte une correspondance locale de zéro minute',()=>{
  const result=crossNetworkTripsChained(
   [localOriginFeed(),throughFeed(),localDestinationFeedSameMinute()],'2026-12-09',origin,destination,window);
- assert.equal(result.journeys.length,1);
- const row=result.journeys[0];
- assert.equal(row.legs.map(l=>l.tripId).join(','),'Bus25,Bus1,T,BusA,BusB');
- assert.equal(row.waitAfterThroughMinutes,0);
- assert.equal(row.tightDestinationTransfer,true);
- assert.equal(row.tightOriginTransfer,false);
+ assert.equal(result.journeys.length,0);
 });
 function localDestinationFeedBusAlreadyGone(){
  const files={
@@ -220,7 +215,7 @@ function localDestinationFeedDirectSingleLeg(){
   'routes.txt':'route_id,agency_id,route_short_name\nRD,TAC,T1',
   'trips.txt':'trip_id,route_id,service_id\nBusDirect,RD,S',
   'stop_times.txt':'trip_id,stop_id,stop_sequence,arrival_time,departure_time,pickup_type\n'
-   +'BusDirect,G2,1,08:10:00,08:10:00,0\nBusDirect,D,2,08:11:00,08:11:00,0',
+   +'BusDirect,G2,1,08:14:00,08:14:00,0\nBusDirect,D,2,08:20:00,08:20:00,0',
   'calendar_dates.txt':'service_id,date,exception_type\nS,20261209,1'
  };
  return {files,index:g.buildIndex(files),source:{datasetId:'TAC',network:'TAC Annemasse'}};
@@ -232,8 +227,8 @@ test('trouve aussi une correspondance locale d\'arrivée à UNE SEULE jambe (un 
  const row=result.journeys[0];
  assert.equal(row.legs.map(l=>l.tripId).join(','),'Bus25,Bus1,T,BusDirect');
  assert.equal(row.legs.length,4);
- assert.equal(row.arrival,'2026-12-09T07:11:00.000Z');
- assert.equal(row.waitAfterThroughMinutes,0);
+ assert.equal(row.arrival,'2026-12-09T07:20:00.000Z');
+ assert.equal(row.waitAfterThroughMinutes,4);
  assert.equal(row.tightDestinationTransfer,true);
 });
 

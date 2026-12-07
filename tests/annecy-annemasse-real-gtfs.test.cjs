@@ -88,6 +88,8 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
   'le TER LEX 07:10→08:10 doit être présent dans un même trajet contenant explicitement une jambe Sibra, une jambe SNCF et une jambe TAC ; réseaux attendus='+JSON.stringify([...requiredNetworks])+' ; résultats='+JSON.stringify(complete.slice(0,20).map(row=>({networks:row.network,legs:row.legs.map(leg=>({network:leg.network,networkId:leg.networkId,tripId:leg.tripId,line:leg.line,from:leg.from,to:leg.to}))}))));
  const verifiedRows=fullyFederated.filter(row=>row.legs.some(leg=>lex.includes(leg))&&row.legs.length>=3);
  assert.ok(verifiedRows.length>0,'un trajet complet à trois réseaux doit conserver la jambe LEX 07:10→08:10');
+ assert.ok(verifiedRows.every(row=>row.waitAfterThroughMinutes>0&&row.waitBeforeThroughMinutes>0),'aucune correspondance de zéro minute');
+ console.log('ANNEMASSE POSITIVE TRANSFERS',JSON.stringify(verifiedRows.slice(0,10).map(row=>({wait:row.waitAfterThroughMinutes,arrival:row.arrival,legs:row.legs.map(l=>({line:l.line,departure:parisTime(l.departure),arrival:parisTime(l.arrival),from:l.from,to:l.to}))}))));
 });
 
 // Inspect both actual bridge archives; do not infer coach availability from the railway fallback JSON.
