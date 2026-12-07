@@ -274,11 +274,16 @@ async function lireMesDevis(page, devisBucket) {
     if (!(await next.count())) { console.log('[hiflow-sync] devis : aucune pagination suivante visible'); break; }
     const disabled = await next.evaluate(n => n.disabled || n.getAttribute('aria-disabled') === 'true' || !!n.closest('.disabled,[aria-disabled="true"]'));
     if (disabled) break;
-    await sleep(jitter(3500,1800));
     if (!(await next.isVisible())) { console.log('[hiflow-sync] devis : pagination masquée avant clic'); break; }
+    const nextResponse = page.waitForResponse(resp => /getConveyorJourneyQuotation/i.test(resp.url()) && resp.ok(), { timeout: 15000 }).catch(() => null);
     await next.click({timeout:5000});
-    // Give the final page's asynchronous response time to reach the capture handler.
-    await sleep(3500);
+    const pageResponse = await nextResponse;
+    if (!pageResponse) throw new Error('pagination devis : aucune nouvelle réponse Hiflow confirmée après clic');
+    const pagePayload = await pageResponse.json();
+    if (!Array.isArray(pagePayload?.response?.quotations)) throw new Error('pagination devis : format de réponse non reconnu');
+    const pageQuotes = CPNet.devisHiflow(pagePayload) || [];
+    for (const q of pageQuotes) if (q?.id_quotation) devisBucket[q.id_quotation] = { ...(devisBucket[q.id_quotation] || {}), ...q };
+    if (pagePayload.response.quotations.length && !pageQuotes.length) throw new Error('pagination devis : entrées reçues mais aucune reconnue');
   }
   console.log(`[hiflow-sync] fin lecture devis : ${Object.keys(devisBucket).length} devis captés`);
 }
