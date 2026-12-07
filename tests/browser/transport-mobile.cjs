@@ -396,7 +396,7 @@ async function run(){
    const rides=[ride(1,'09:00','09:15'),ride(2,'10:00','10:15'),ride(3,'11:00','11:15')];
    const calls=[];window.__extraBrowserCalls=calls;
    window.CPTransportHub.render(host,{task:{label:'Retour',walkMaxMeters:3000},done:true,total:1,picks:[],others:[rides[0]],errors:{},extraSession:{},
-    searchExtra:async(direction,boundary,keys)=>{calls.push({direction,boundary,keys});return calls.length<=2?[rides[calls.length]]:[];}});
+    searchExtra:async(direction,boundary,keys)=>{calls.push({direction,boundary,keys});return calls.length<=2?[rides[calls.length]]:calls.length===3?[]:Object.assign([],{exhausted:true});}});
   });
   const extraPanel=page.locator('#browser-extra-check');
   const extraCards=extraPanel.locator('details.cp-hub-card');
@@ -413,12 +413,15 @@ async function run(){
   await later.click();
   await page.waitForFunction(()=>document.querySelector('#browser-extra-check')?.textContent.includes('Aucun nouveau trajet trouvé'));
   assert.equal(await extraCards.count(),3);
+  assert.equal(await later.isEnabled(),true,'Empty response permits retry');
+  await later.click();
+  await page.waitForFunction(()=>document.querySelector('#browser-extra-check button.cp-hub-more-exhausted'));
   const exhaustedButton=extraPanel.locator('button.cp-hub-more-exhausted');
   assert.equal(await exhaustedButton.count(),1,'Exhausted search button is visibly grayed');
   assert.equal(await exhaustedButton.isEnabled(),false,'No more results disables the search button');
   const extraCalls=await page.evaluate(()=>window.__extraBrowserCalls);
-  assert.deepEqual(extraCalls.map(c=>c.direction),['after','after','after']);
-  assert.deepEqual(extraCalls.map(c=>c.boundary),['09:00','10:00','11:00'].map(h=>Date.parse('2026-11-02T'+h+':00+01:00')));
+  assert.deepEqual(extraCalls.map(c=>c.direction),['after','after','after','after']);
+  assert.deepEqual(extraCalls.map(c=>c.boundary),['09:00','10:00','11:00','11:00'].map(h=>Date.parse('2026-11-02T'+h+':00+01:00')));
   await extraPanel.evaluate(node=>node.remove());
   // Exercise the current mission renderer with an unbooked GTFS-Flex window.
   await page.locator('#cpTransportMissionDetails').evaluate(panel=>{

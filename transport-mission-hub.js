@@ -3209,7 +3209,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const byArrival=extraUsesArrival(task,direction),minute=60000,margin=marginFor(task)*minute;
   // La limite de mission reste évaluée par assess() sur la tâche originale.
   const hardLimit=direction==='after'?Infinity:(Number.isFinite(late)&&task.pickupWindowImpossible!==undefined?late-margin:Infinity);
-  if(task.pickupWindowImpossible&&direction!=='after')return [];
+  if(task.pickupWindowImpossible&&direction!=='after')return Object.assign([],{exhausted:true});
   // A fresh provider query on every click, including when a previous window was empty.
   const cursor=s.extraCursor?.[direction];
   const edge=Number.isFinite(cursor)?(direction==='before'?Math.min(cursor,boundary):Math.max(cursor,boundary)):boundary;
@@ -3218,7 +3218,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const variant={...task,windowKind:undefined,windowStartMs:undefined,windowEndMs:undefined,
    ...(direction==='before'?{latestArrival:new Date(pivot+margin).toISOString()}:byArrival?{latestArrival:new Date(queryEnd+margin).toISOString()}:
     {earliestDeparture:new Date(Math.max(pivot,Number.isFinite(early)?early:pivot)).toISOString(),latestArrival:undefined})};
-  if(!queryWindow(variant))return [];
+  if(!queryWindow(variant))return direction==='before'&&Number.isFinite(early)&&pivot<early?Object.assign([],{exhausted:true}):[];
   s.extraSearching=true;s.pending++;s.total=(s.total||0)+1;
   const deadline=Date.now()+25000;(s.deadlines||=[]).push(deadline);
   emitNow(label);
@@ -6255,10 +6255,11 @@ function render(host,v,walkMaxKm){
      // public est en pause (quota, cf. cooldownsDebug()). Message distinct pour ne pas laisser croire qu'il n'y a
      // vraiment rien, alors que la recherche n'a simplement pas pu vérifier les marches pour l'instant.
      const actifs=(typeof root!=='undefined'&&root.CPTransportWalking?.cooldownsDebug?.()||[]).filter(c=>c.actif);
-     if(!actifs.length)moreState.exhausted.add(dir);
-     moreState.notice=actifs.length
+     // Une réponse vide ne prouve pas l’épuisement des horaires des fournisseurs.
+     if(rows?.exhausted===true)moreState.exhausted.add(dir);
+     moreState.notice=rows?.exhausted===true?'Aucun autre trajet '+word+' dans la plage autorisée.':actifs.length
       ?'Moteur de marche en pause (quota atteint côté serveur public) : impossible de vérifier de nouveaux trajets '+word+' pour l’instant — réessaie dans environ '+Math.max(1,Math.round(Math.max(...actifs.map(c=>c.finDansMs))/60000))+' min.'
-      :'Aucun nouveau trajet trouvé '+word+' dans cette recherche.';
+      :'Aucun nouveau trajet trouvé '+word+' dans cette recherche. Réessayer pour poursuivre.';
     }
    }catch(_){moreState.notice='Recherche supplémentaire indisponible. Réessayer.';}
    finally{
