@@ -59,7 +59,7 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
   earliestDeparture:'2026-12-09T05:00:00+01:00',
   latestArrival:'2026-12-09T10:00:00+01:00',
   marginMinutes:0
- },{transferRadiusMeters:1000,maxThroughCandidates:50,maxLocalCandidates:12,timeBudgetMs:10000});
+ },{transferRadiusMeters:1000,maxThroughCandidates:50,maxLocalCandidates:12,timeBudgetMs:10000,debugDiagnostics:true});
  const journeys=result.journeys||[];
  const stopName=(feed,id)=>String(feed.index.stopById.get(String(id))?.stop_name||id||'');
  const allLegs=journeys.flatMap(row=>row.legs||[]);
@@ -70,7 +70,7 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
  const targetStops=directLex.flatMap(trip=>trip.stops.filter(stop=>/annecy|annemasse/i.test(stop.stopName)).map(stop=>({tripId:trip.tripId,stopId:stop.stopId,name:stop.stopName,departure:stop.departure,arrival:stop.arrival,parent:sncf.index.stopById.get(stop.stopId)?.parent_station,lat:sncf.index.stopById.get(stop.stopId)?.stop_lat,lon:sncf.index.stopById.get(stop.stopId)?.stop_lon})));
  const nearbyOrigin=gtfsIndex.nearbyStops(sncf.index,origin.lat,origin.lon,5000).slice(0,20);
  const nearbyDestination=gtfsIndex.nearbyStops(sncf.index,destination.lat,destination.lon,5000).slice(0,20);
- assert.ok(lex.length>0,'course 07:10→08:10 introuvable ; directExact='+JSON.stringify(directExact)+' ; targetActive='+JSON.stringify(targetActive)+' ; trajets='+journeys.length+' ; courseActive='+JSON.stringify(targetStops)+' ; hubsA='+JSON.stringify(nearbyOrigin)+' ; hubsB='+JSON.stringify(nearbyDestination)+' ; jambes='+JSON.stringify(nearbyLegs));
+ assert.ok(lex.length>0,'course 07:10→08:10 introuvable ; directExact='+JSON.stringify(directExact)+' ; targetActive='+JSON.stringify(targetActive)+' ; trajets='+journeys.length+' ; courseActive='+JSON.stringify(targetStops)+' ; hubsA='+JSON.stringify(nearbyOrigin)+' ; hubsB='+JSON.stringify(nearbyDestination)+' ; jambes='+JSON.stringify(nearbyLegs)+' ; diagnostics='+JSON.stringify(result.diagnostics));
  const complete=journeys.filter(row=>(row.legs||[]).some(leg=>lex.includes(leg)));
  assert.ok(complete.some(row=>row.legs.length>=3),'la course LEX doit être chaînée avec les deux réseaux locaux, Sibra et TAC');
 });
