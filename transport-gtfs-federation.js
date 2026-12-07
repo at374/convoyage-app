@@ -413,9 +413,21 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
  };
  // Étage 1 : pôles d'échange du réseau traversant, proches de origin ET de destination (emprise large :
  // localTransferRadiusMeters, comme les « hubs » de crossNetworkTripsWithLocalTransfer).
+ const nearbyStationGroups=(lat,lon)=>{
+  const nearby=g.nearbyStops(throughFeed.index,lat,lon,localTransferRadiusMeters),groups=new Map();
+  for(const stop of nearby){
+   const row=throughFeed.index.stopById.get(stop.stopId)||{};
+   const key=row.parent_station||(/^(?:StopArea:|\w+:StopArea:)/.test(stop.stopId)?stop.stopId:stop.stopId);
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(stop);
+  }
+  return [...groups.values()]
+   .sort((a,b)=>a[0].distanceMeters-b[0].distanceMeters)
+   .slice(0,maxLocalCandidates).flat();
+ };
  let hubsA,hubsB;
- try{hubsA=g.nearbyStops(throughFeed.index,origin.lat,origin.lon,localTransferRadiusMeters).slice(0,maxLocalCandidates);}catch(_){hubsA=[];}
- try{hubsB=g.nearbyStops(throughFeed.index,destination.lat,destination.lon,localTransferRadiusMeters).slice(0,maxLocalCandidates);}catch(_){hubsB=[];}
+ try{hubsA=nearbyStationGroups(origin.lat,origin.lon);}catch(_){hubsA=[];}
+ try{hubsB=nearbyStationGroups(destination.lat,destination.lon);}catch(_){hubsB=[];}
  if(!hubsA.length||!hubsB.length)return {journeys,searchTruncated};
  const hubsAById=new Map(hubsA.map(s=>[s.stopId,s])),hubsBById=new Map(hubsB.map(s=>[s.stopId,s]));
  // Étage 2 : les trajets du réseau traversant LUI-MÊME entre ces deux jeux de pôles (direct OU une seule
