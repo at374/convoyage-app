@@ -314,3 +314,19 @@ test('robot preserves previously known vehicle fields when a mission becomes quo
   assert.equal(rows[2].vehicle.energy,'essence');
   assert.deepEqual(rows[3].vehicle,{});
 });
+
+
+test('Hiflow : les quatre bornes explicites de la liste arrivent dans la ligne Supabase', () => {
+  const [m] = CPNet.trajetsHiflow({response:{journeys:[{id_journey:1302217, dates:{
+    start:'07/12/2026 08:30', appointment_departure_end:'07/12/2026 11:00',
+    appointment_arrival_start:'07/12/2026 14:00', end:'07/12/2026 17:30'
+  }}]}});
+  const expected = {pickup_start:'2026-12-07T07:30:00.000Z',pickup_end:'2026-12-07T10:00:00.000Z',delivery_start:'2026-12-07T13:00:00.000Z',delivery_end:'2026-12-07T16:30:00.000Z'};
+  const rows = CPSync.buildRows({cp50_hiflow_missions:{1302217:m}}, 'user-1', {plateformes:['Hiflow']});
+  const row = rows.find(r=>r.external_id==='1302217');
+  assert.ok(row);
+  for(const [key,value] of Object.entries(expected)){
+    assert.equal(new Date(m.dates[key]).toISOString(),value);
+    assert.equal(new Date(row[key]).toISOString(),value);
+  }
+});
