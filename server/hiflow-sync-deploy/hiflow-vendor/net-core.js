@@ -256,10 +256,10 @@
     return l.filter(isObj).map(j => {
       const id = clean(j.id_journey); if (!/^\d{5,10}$/.test(id)) return null;
       const o = lieuHiflow(j.stations && j.stations.start), d = lieuHiflow(j.stations && j.stations.end);
-      const pr = isObj(j.pricing) ? j.pricing : {}, v = isObj(j.vehicle) ? j.vehicle : {}, dt = isObj(j.dates) ? j.dates : {};
+      const pr = isObj(j.pricing) ? j.pricing : {}, v = isObj(j.vehicle) ? j.vehicle : {}, dt = isObj(j.dates) ? j.dates : (isObj(j.date) ? j.date : {});
       const duree = String(j.duration || '').match(/^(\d{1,2}):(\d{2})$/);
       return { ids: { id_journey: id }, external_id: id, from: o ? o.city : '', to: d ? d.city : '', from_department: departementDuCp(o && o.postal_code), to_department: departementDuCp(d && d.postal_code),
-        origin: o, destination: d, dates: { pickup_start: parisVersIso(dt.start) || parisVersIso(dt.appointment_departure_start), pickup_end: parisVersIso(dt.appointment_departure_end), delivery_start: parisVersIso(dt.appointment_arrival_start), delivery_end: parisVersIso(dt.end) || parisVersIso(dt.appointment_arrival_end) },
+        origin: o, destination: d, dates: { pickup_start: parisVersIso(dt.appointment_departure_start) || parisVersIso(dt.start), pickup_end: parisVersIso(dt.appointment_departure_end), delivery_start: parisVersIso(dt.appointment_arrival_start), delivery_end: parisVersIso(dt.appointment_arrival_end) || parisVersIso(dt.end) },
         fee: prixListe(pr, j.is_instant_booking_activated === true), fee_key: 'pricing.conveyor_price|instant_booking_cost', fees: {},   // V1.60 : les deux prix comptent ; s'il y a les deux, le plus haut (réservation immédiate)
         prix_reservation_immediate: j.is_instant_booking_activated === true ? num(pr.instant_booking_cost) : null,
         distance_km: num(j.distance_km), duree_h: duree ? Math.round((+duree[1] + +duree[2] / 60) * 100) / 100 : null, journey_type: clean(j.type),
@@ -288,9 +288,14 @@
       const pr = isObj(b.pricing) ? b.pricing : {}, v = isObj(b.vehicle) ? b.vehicle : {};
       const duree = String(j.duration || '').match(/^(\d{1,3}):(\d{2})$/);
       const statut = clean(b.booking_status || '').toLowerCase();
-      // V1.62 : heures EFFECTIVES de la mission (colonnes « Date de départ / d'arrivée » de Mes trajets) d'abord ; les créneaux de rendez-vous ne servent qu'à défaut
-      const dates = { pickup_start: parisVersIso(jd.start) || parisVersIso(bd.start) || parisVersIso(jd.appointment_departure_start), pickup_end: parisVersIso(jd.appointment_departure_end),
-        delivery_start: parisVersIso(jd.appointment_arrival_start), delivery_end: parisVersIso(jd.end) || parisVersIso(bd.end) || parisVersIso(jd.appointment_arrival_end) };
+      // Les créneaux de rendez-vous Hiflow sont les contraintes à respecter :
+      // ils priment sur les dates génériques start/end, qui ne servent que de repli.
+      const dates = {
+        pickup_start: parisVersIso(jd.appointment_departure_start) || parisVersIso(jd.start) || parisVersIso(bd.start),
+        pickup_end: parisVersIso(jd.appointment_departure_end),
+        delivery_start: parisVersIso(jd.appointment_arrival_start),
+        delivery_end: parisVersIso(jd.appointment_arrival_end) || parisVersIso(jd.end) || parisVersIso(bd.end)
+      };
       const fees = {}; for (const [k, c] of [['toll', 'peages'], ['price_gas', 'carburant'], ['price_taxi', 'taxi']]) { const x = num(pr[k]); if (x != null && x > 0) fees[c] = x; }
       const idj = clean(j.id_journey || '');
       const idq = clean(b.id_quotation || '');
@@ -436,7 +441,33 @@
   }
   function skipUrl(url) { return /\/(login|logout|signin|signup|auth|oauth|token|refresh|password|sso|session|register|me\/password|files?|upload|documents?)\b/i.test(String(url)); }
 
-  const api = { PLATFORMS, ACCEPTED_PAGES, platformOf, place, parseAddressString, missionFrom, extractMissions, trajetsHiflow, reservationsHiflow, devisHiflow, facturesHiflow, attenteHiflow, parisVersIso, shape, endpointPattern, skipUrl, SENSITIVE };
+  // Lit exclusivement le bloc hebdomadaire visible dans « Détail de l'adresse ».
+  function horairesHiflow(texte) {
+    const jours = {};
+    for (const ligne of String(texte || '').split(/\r?\n/)) {
+      const m = ligne.trim().match(/^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche)\s*:\s*(.*)$/i);
+      if (!m) continue;
+      const nom = m[1].toLowerCase(), contenu = m[2].trim();
+      if (/^(ferm(?:é|ée)|closed)$/i.test(contenu)) { jours[nom] = null; continue; }
+      const plages = [...contenu.matchAll(/(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})/g)].map(x => x[1]+'-'+x[2]).slice(0,6);
+      if (plages.length) jours[nom] = plages;
+    }
+    return Object.keys(jours).length ? { jours } : null;
+  }
+
+  // La fiche présente les adresses dans l'ordre départ puis arrivée.
+  // Si une seule fiche est disponible, ne pas déduire son sens à partir de son index.
+  function horairesAdressesHiflow(details) {
+    if (!Array.isArray(details) || details.length !== 2) return {};
+    const depart = horairesHiflow(details[0]);
+    const arrivee = horairesHiflow(details[1]);
+    const out = {};
+    if (depart) out.depart = depart;
+    if (arrivee) out.arrivee = arrivee;
+    return out;
+  }
+
+  const api = { PLATFORMS, ACCEPTED_PAGES, platformOf, place, parseAddressString, missionFrom, extractMissions, trajetsHiflow, reservationsHiflow, devisHiflow, facturesHiflow, attenteHiflow, parisVersIso, horairesHiflow, horairesAdressesHiflow, shape, endpointPattern, skipUrl, SENSITIVE };
   root.CPNet = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

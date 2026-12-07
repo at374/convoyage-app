@@ -305,6 +305,16 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     }
     if (journee) {
       const periode = multi ? 'du ' + j0 + ' au ' + j1 : j0;
+      if (multi) {
+        // Affiche les horaires du jour de retrait ET du jour de livraison, même
+        // lorsque le helper hebdomadaire n'est pas chargé (ex. PWA hors cache).
+        const depart = creneauxTxt(m.horaires?.depart?.jours?.[jourSemaine(m.pickup_start)]);
+        const arrivee = creneauxTxt(m.horaires?.arrivee?.jours?.[jourSemaine(m.pickup_end)]);
+        const details = [];
+        if (depart) details.push('retrait ' + depart);
+        if (arrivee) details.push('livraison ' + arrivee);
+        if (details.length) return periode + ' · ' + details.join(' · ');
+      }
       const cd = creneauxTxt(m.horaires?.[type]?.jours?.[jourSemaine(m.pickup_start)]);
       if (cd && !multi) return periode + ' · ' + lib + ' ' + cd;
       return periode + ' · heure non précisée';

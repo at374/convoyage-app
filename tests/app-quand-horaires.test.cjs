@@ -17,7 +17,9 @@ function extraireQuand() {
   const end = src.indexOf('  const arriveeTxt = m => {');
   assert.ok(start >= 0 && end > start, 'bornes const heureP.../const arriveeTxt introuvables dans app.js');
   const corps = src.slice(start, end);
-  return new Function('jourCourt', corps + '\nreturn quand;')(jourCourt);
+  // quand() consults the optional browser availability helper through window.
+  // Pass an empty window in Node so this unit test exercises the fallback deterministically.
+  return new Function('jourCourt', 'window', corps + '\nreturn quand;')(jourCourt, { CPDisponibilites: null });
 }
 
 test('quand() : horaires hebdomadaires présents sur une mission à créneau jour (00:00–23:59) -> créneaux réels de retrait/livraison, plus de « heure non précisée »', () => {

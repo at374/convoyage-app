@@ -332,3 +332,57 @@ test('Hiflow : les quatre bornes explicites de la liste arrivent dans la ligne S
     assert.equal(new Date(row[key]).toISOString(),value);
   }
 });
+
+
+test('Hiflow 1302944 : les créneaux RDV priment sur les bornes générales', () => {
+  const [m] = CPNet.trajetsHiflow({response:{journeys:[{id_journey:1302944,dates:{
+    start:'202612090800',end:'202612091800',
+    appointment_departure_start:'202612090920',appointment_departure_end:'202612090935',
+    appointment_arrival_start:'202612091500',appointment_arrival_end:'202612091700'
+  }}]}});
+  const expected={pickup_start:'2026-12-09T08:20:00.000Z',pickup_end:'2026-12-09T08:35:00.000Z',delivery_start:'2026-12-09T14:00:00.000Z',delivery_end:'2026-12-09T16:00:00.000Z'};
+  for(const [k,v] of Object.entries(expected)) assert.equal(m.dates[k],v);
+  const row=CPSync.buildRows({cp50_hiflow_missions:{1302944:m}},'user-1',{plateformes:['Hiflow']}).find(r=>r.external_id==='1302944');
+  assert.ok(row);
+  for(const [k,v] of Object.entries(expected)) assert.equal(row[k],v);
+});
+
+
+test('Hiflow : les horaires hebdomadaires des deux établissements sont transmis et les jours fermés conservés', () => {
+  const mission = {
+    external_id: '1302944', from: 'Ambérieu-en-Bugey', to: 'Mauguio',
+    dates: {pickup_start:'2026-12-09T08:20:00.000Z',pickup_end:'2026-12-09T08:35:00.000Z',delivery_start:'2026-12-09T14:00:00.000Z',delivery_end:'2026-12-09T16:00:00.000Z'},
+    horaires: {
+      depart: {jours:{lundi:['08:00-12:30','13:00-18:00'],mardi:['08:00-12:30','13:00-18:00'],samedi:null,dimanche:null}},
+      arrivee: {jours:{lundi:['09:00-12:00','14:00-18:00'],vendredi:['09:00-12:00','14:00-18:00'],samedi:null,dimanche:null}}
+    }
+  };
+  const rows = CPSync.buildRows({cp50_hiflow_missions:{1302944:mission}}, 'user-1', {plateformes:['Hiflow']});
+  const row = rows.find(r=>r.external_id==='1302944');
+  assert.ok(row);
+  assert.deepEqual(row.horaires.depart.jours.lundi,['08:00-12:30','13:00-18:00']);
+  assert.deepEqual(row.horaires.depart.jours.samedi,null);
+  assert.deepEqual(row.horaires.arrivee.jours.dimanche,null);
+  assert.deepEqual(row.horaires.arrivee.jours.vendredi,['09:00-12:00','14:00-18:00']);
+  assert.equal(row.pickup_end,'2026-12-09T08:35:00.000Z');
+  assert.equal(row.delivery_end,'2026-12-09T16:00:00.000Z');
+  assert.ok(CPSync.COLUMNS.includes('horaires'));
+});
+
+
+test('horairesHiflow : extrait les sept jours, les coupures et les jours fermés du détail adresse', () => {
+  const h = CPNet.horairesHiflow([
+    'Horaires',
+    'Lundi : 08:00-12:30 | 13:00-18:00',
+    'Mardi : 08:00-12:30 | 13:00-18:00',
+    'Mercredi : 08:00-12:30 | 13:00-18:00',
+    'Jeudi : 08:00-12:30 | 13:00-18:00',
+    'Vendredi : 08:00-12:30 | 13:00-18:00',
+    'Samedi : Fermé',
+    'Dimanche : Fermé'
+  ].join('\n'));
+  assert.deepEqual(h.jours.lundi,['08:00-12:30','13:00-18:00']);
+  assert.deepEqual(h.jours.vendredi,['08:00-12:30','13:00-18:00']);
+  assert.equal(h.jours.samedi,null);
+  assert.equal(h.jours.dimanche,null);
+});

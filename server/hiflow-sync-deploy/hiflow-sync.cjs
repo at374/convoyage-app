@@ -120,6 +120,14 @@ function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteB
       const text = await resp.text();
       if (text.length > 2500000) { if (regionAudit) regionAudit.oversize++; return; }
       let json; try { json = JSON.parse(text); } catch (_) { if (regionAudit && /getJourneysOpenToConveyorBooking/i.test(url)) regionAudit.errors++; return; }
+      if (regionAudit) {
+        if (Array.isArray(json?.response?.journeys)) {
+          regionAudit.responses++;
+          regionAudit.raw += json.response.journeys.length;
+        } else {
+          regionAudit.errors++;
+        }
+      }
       const now = new Date().toISOString();
 
       // Handle quotation responses before generic journey parsers can consume them.
@@ -141,7 +149,7 @@ function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteB
       }
       const dispo = CPNet.trajetsHiflow(json);
       if (dispo) {
-        if (regionAudit) { regionAudit.responses++; regionAudit.raw += Array.isArray(json?.response?.journeys) ? json.response.journeys.length : 0; regionAudit.parsed += dispo.length; }
+        if (regionAudit) regionAudit.parsed += dispo.length;
         if (regionAudit && dispo.length) {
           const signature = dispo.map(m => String(m.external_id || '')).sort().join(',');
           if (regionAudit.pages.has(signature)) regionAudit.repeated++;
@@ -266,11 +274,16 @@ async function lireMesDevis(page, devisBucket) {
     if (!(await next.count())) { console.log('[hiflow-sync] devis : aucune pagination suivante visible'); break; }
     const disabled = await next.evaluate(n => n.disabled || n.getAttribute('aria-disabled') === 'true' || !!n.closest('.disabled,[aria-disabled="true"]'));
     if (disabled) break;
-    await sleep(jitter(3500,1800));
     if (!(await next.isVisible())) { console.log('[hiflow-sync] devis : pagination masquée avant clic'); break; }
+    const nextResponse = page.waitForResponse(resp => /getConveyorJourneyQuotation/i.test(resp.url()) && resp.ok(), { timeout: 15000 }).catch(() => null);
     await next.click({timeout:5000});
-    // Give the final page's asynchronous response time to reach the capture handler.
-    await sleep(3500);
+    const pageResponse = await nextResponse;
+    if (!pageResponse) throw new Error('pagination devis : aucune nouvelle réponse Hiflow confirmée après clic');
+    const pagePayload = await pageResponse.json();
+    if (!Array.isArray(pagePayload?.response?.quotations)) throw new Error('pagination devis : format de réponse non reconnu');
+    const pageQuotes = CPNet.devisHiflow(pagePayload) || [];
+    for (const q of pageQuotes) if (q?.id_quotation) devisBucket[q.id_quotation] = { ...(devisBucket[q.id_quotation] || {}), ...q };
+    if (pagePayload.response.quotations.length && !pageQuotes.length) throw new Error('pagination devis : entrées reçues mais aucune reconnue');
   }
   console.log(`[hiflow-sync] fin lecture devis : ${Object.keys(devisBucket).length} devis captés`);
 }
@@ -382,6 +395,32 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         await page.goto(BASE_URL + '/transfer/' + id + '/quotation', {waitUntil:'domcontentloaded', timeout:Math.min(6000,restant)});
         const destination = new URL(page.url());
         if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') { redirections++; if (id===diagnosticId) console.log('[hiflow-sync] option W diagnostic : redirection'); continue; }
+        // Read weekly opening hours from both address details without confusing them with appointment slots.
+        try {
+          const links = page.getByText(/^Voir le détail$/i);
+          const n = await links.count().catch(() => 0);
+          const details = [];
+          // Both address cards must be present: a lone link cannot safely be classified by index.
+          if (n === 2) {
+            for (let i = 0; i < 2; i++) {
+              try {
+                await links.nth(i).click({ timeout: 1800 });
+                await page.getByText(/^Horaires$/i).last().waitFor({ state: 'visible', timeout: 1800 });
+                details.push(await page.locator('body').innerText({ timeout: 1500 }));
+                await page.keyboard.press('Escape').catch(() => {});
+              } catch (_) {
+                details.push('');
+                await page.keyboard.press('Escape').catch(() => {});
+              }
+            }
+          } else if (n === 1) {
+            console.log('[hiflow-sync] horaires mission ' + id + ' : une seule fiche adresse visible, sens non déduit');
+          }
+          const hours = CPNet.horairesAdressesHiflow(details);
+          if (Object.keys(hours).length && missionsBucket[id]) {
+            missionsBucket[id].horaires = { ...(missionsBucket[id].horaires || {}), ...hours };
+          }
+        } catch (_) { /* Weekly hours never block the Option W check. */ }
         // Match the exact service words even when an icon or nested span shares the label.
         const option = page.getByText(/\bOption\s+w\s*[-‐‑–]\s*garage\b/i).and(page.locator(':visible')).first();
         await option.waitFor({state:'visible', timeout:Math.max(1,Math.min(id===diagnosticId?8000:3500,limite-Date.now()))});
@@ -389,8 +428,10 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         for (const q of Object.values(devisBucket).filter(q => String(q.id_journey) === id && !/^(rejected|deleted|refused|cancelled|expired|draft)$/i.test(q.statut))) q.competences = ['Plaque W'];
         if (missionsBucket[id]) { const m = missionsBucket[id]; m.vehicle = {...(m.vehicle || {}), competences:[...new Set([...(m.vehicle?.competences || []).filter(x=>x !== 'Plaque W non obligatoire'),'Plaque W'])]}; }
         confirms++;
-      } catch (_) {
+      } catch (e) {
         nonConfirmes++;
+        const path = (() => { try { const u = new URL(page.url()); return u.origin === BASE_URL ? u.pathname : 'redirection-externe'; } catch (_) { return 'url-indisponible'; } })();
+        console.log('[hiflow-sync] option W fiche '+id+' non confirmée · '+String(e?.message || e).slice(0,180)+' · page='+path);
         if (id===diagnosticId) {
           const rubrique = await page.getByText(/Services complémentaires/i).and(page.locator(':visible')).count().catch(()=>0);
           console.log('[hiflow-sync] option W diagnostic : service non confirmé · rubrique visible='+Boolean(rubrique));
