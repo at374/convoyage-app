@@ -118,7 +118,7 @@ function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteB
       if (!/json/i.test(ct)) return;
       const text = await resp.text();
       if (text.length > 2500000) { if (regionAudit) regionAudit.oversize++; return; }
-      let json; try { json = JSON.parse(text); } catch (_) { return; }
+      let json; try { json = JSON.parse(text); } catch (_) { if (regionAudit && /getJourneysOpenToConveyorBooking/i.test(url)) regionAudit.errors++; return; }
       const now = new Date().toISOString();
 
       // Handle quotation responses before generic journey parsers can consume them.
@@ -159,7 +159,7 @@ function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteB
         for (const t of attente) if (t && t.id_booking) attenteBucket[t.id_booking] = { ...(attenteBucket[t.id_booking] || {}), ...t };
         return;
       }
-    } catch (_) { /* une réponse illisible ne doit jamais arrêter la lecture */ }
+    } catch (_) { if (regionAudit && /getJourneysOpenToConveyorBooking/i.test(resp.url())) regionAudit.errors++; }
   });
 }
 
@@ -315,12 +315,12 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       try { await lireMesFactures(page); facturesLues = true; } catch (e) { statut = 'partiel'; detail = `factures: ${e.message}`; }
     }
     for (const region of REGIONS) {
-      audit.current = { responses: 0, raw: 0, parsed: 0, oversize: 0, rejected: 0, ids: new Set() };
+      audit.current = { responses: 0, raw: 0, parsed: 0, oversize: 0, rejected: 0, errors: 0, ids: new Set() };
       try {
         const pagination = await scrapeRegion(page, region, missionsBucket, resaBucket);
         audit.current.clicks = pagination.clicks;
         audit.current.capped = pagination.capped;
-        if (pagination.capped || audit.current.responses === 0 || audit.current.oversize > 0 || audit.current.raw > audit.current.parsed || audit.current.rejected > 0) {
+        if (pagination.capped || audit.current.responses === 0 || audit.current.oversize > 0 || audit.current.raw > audit.current.parsed || audit.current.rejected > 0 || audit.current.errors > 0) {
           throw new Error('couverture non confirmée : pagination, réponse absente/trop volumineuse ou missions rejetées');
         }
         regionsOk++;
@@ -333,7 +333,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       } finally {
         const a = audit.current;
         audit.current = null;
-        console.log(`[hiflow-sync] audit région ${region} : réponses=${a.responses} entrées=${a.raw} reconnues=${a.parsed} uniques=${a.ids.size} réponses trop grandes=${a.oversize} rejetées=${a.rejected} clics pagination=${a.clicks ?? 0} plafond atteint=${a.capped ?? false}`);
+        console.log(`[hiflow-sync] audit région ${region} : réponses=${a.responses} entrées=${a.raw} reconnues=${a.parsed} uniques=${a.ids.size} réponses trop grandes=${a.oversize} rejetées=${a.rejected} erreurs lecture=${a.errors} clics pagination=${a.clicks ?? 0} plafond atteint=${a.capped ?? false}`);
       }
     }
     console.log(`[hiflow-sync] régions : ${regionsOk}/${REGIONS.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
