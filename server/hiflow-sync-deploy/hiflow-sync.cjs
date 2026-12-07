@@ -176,6 +176,7 @@ async function choisirRegion(page, region) {
 }
 
 async function tournerLesPages(page) {
+  let clicks = 0;
   for (let i = 0; i < 60; i++) {
     await sleep(jitter(3500, 1800));
     if (/\/login/.test(page.url())) throw new Error('déconnecté en cours de lecture');
@@ -186,7 +187,9 @@ async function tournerLesPages(page) {
     const disabled = await next.evaluate((n) => n.disabled || n.getAttribute('aria-disabled') === 'true' || /disabled/i.test(n.className || ''));
     if (disabled) break;
     await next.click();
+    clicks++;
   }
+  return { clicks, capped: clicks === 60 };
 }
 
 async function scrapeRegion(page, region, missionsBucket, resaBucket) {
@@ -194,7 +197,7 @@ async function scrapeRegion(page, region, missionsBucket, resaBucket) {
   const onglet = await page.$('a[href="#journeys"]');
   if (onglet) await onglet.click().catch(() => {});
   await choisirRegion(page, region);
-  await tournerLesPages(page);
+  return await tournerLesPages(page);
 }
 
 async function lireMesTrajets(page, resaBucket) {
@@ -314,7 +317,9 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     for (const region of REGIONS) {
       audit.current = { responses: 0, raw: 0, parsed: 0, oversize: 0, ids: new Set() };
       try {
-        await scrapeRegion(page, region, missionsBucket, resaBucket);
+        const pagination = await scrapeRegion(page, region, missionsBucket, resaBucket);
+        audit.current.clicks = pagination.clicks;
+        audit.current.capped = pagination.capped;
         regionsOk++;
       } catch (e) {
         statut = 'partiel';
@@ -325,7 +330,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       } finally {
         const a = audit.current;
         audit.current = null;
-        console.log(`[hiflow-sync] audit région ${region} : réponses=${a.responses} entrées=${a.raw} reconnues=${a.parsed} uniques=${a.ids.size} réponses trop grandes=${a.oversize}`);
+        console.log(`[hiflow-sync] audit région ${region} : réponses=${a.responses} entrées=${a.raw} reconnues=${a.parsed} uniques=${a.ids.size} réponses trop grandes=${a.oversize} clics pagination=${a.clicks ?? 0} plafond atteint=${a.capped ?? false}`);
       }
     }
     console.log(`[hiflow-sync] régions : ${regionsOk}/${REGIONS.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
