@@ -892,7 +892,8 @@ function assess(j,task,fareFor){
   reasons.push('correspondance très courte ('+Math.max(0,Math.round(j.waitBeforeThroughMinutes))+' min) à vérifier sur place');
  if(j.chained&&j.tightDestinationTransfer&&Number.isFinite(j.waitAfterThroughMinutes))
   reasons.push('correspondance très courte ('+Math.max(0,Math.round(j.waitAfterThroughMinutes))+' min) à vérifier sur place');
- const margin=marginFor(task),deadline=ms(task.plannedArrivalDeadline||task.latestArrival),earliest=ms(task.earliestDeparture);
+ const margin=marginFor(task),deadline=ms(task.plannedArrivalDeadline||(task.windowKind==='arrival'&&Number.isFinite(task.windowStartMs)?new Date(task.windowStartMs).toISOString():task.latestArrival)),earliest=ms(task.earliestDeparture);
+ // Pour une fenêtre de prise en charge, l'avance se calcule depuis son début (ex. 09:00), pas sa fin (11:50).
  const slack=Number.isFinite(deadline)&&Number.isFinite(arr)?Math.floor((deadline-arr)/60000):null;
  if(Number.isFinite(earliest)&&Number.isFinite(dep)&&dep<earliest-(task.afterMissedTransport?0:60000))reasons.push(task.afterMissedTransport?'départ avant la relance':'départ avant la fin de la mission précédente');
  if(slack!==null&&slack<margin)reasons.push(slack<0?'arrivée après l’heure de mission':'marge insuffisante ('+slack+' min, '+margin+' min requises)');
