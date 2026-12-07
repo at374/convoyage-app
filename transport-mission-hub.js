@@ -2625,8 +2625,7 @@ function makeProviders(r,opts={}){
        // ce chaînage lui-même (transport-hub-local-worker.js) et l'inclut dans les `rows` qu'il renvoie. Remis à
        // sa place : uniquement à l'intérieur du secours sans worker, là où `loaded`/`netUrls` existent.
        if(r.CPGTFSFederation.crossNetworkTripsChained){
-        const sncfLoaded=loaded.find(feed=>feed.source.datasetId===sncfFeed[0]);
-        if(sncfLoaded){
+        for(const sncfLoaded of loaded.filter(feed=>['sncf_ter','cars_haute_savoie'].includes(feed.source.datasetId))){
          const locals=loaded.filter(feed=>feed!==sncfLoaded);
          const nearFrom=locals.filter(feed=>nearTransportBounds(from,feed.bbox,crossNetworkRadius));
          const nearTo=locals.filter(feed=>nearTransportBounds(to,feed.bbox,crossNetworkRadius));
