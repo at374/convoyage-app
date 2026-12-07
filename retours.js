@@ -35,7 +35,7 @@
   function retours(source, disponibles, reglages, options = {}) {
     const r = { ...DEFAUTS, ...(reglages || {}) };
     const rayon = n(r.rayon_retour_km) ?? DEFAUTS.rayon_retour_km, attenteMax = (n(r.attente_max_h) ?? DEFAUTS.attente_max_h) * H;
-    const res = { source, compatibles: [], dateInconnue: [], autreJour: 0, conflits: 0, horsZone: 0, tropTot: 0, tropTard: 0, passees: 0, nonLocalisees: 0, finSource: fin(source), arriveeSource: G.coordonnees(source, 'destination') };
+    const res = { source, compatibles: [], dateInconnue: [], autreJour: 0, conflits: 0, horsZone: 0, tropTot: 0, tropTard: 0, passees: 0, nonLocalisees: 0, finSource: finPourChaine(source, options), arriveeSource: G.coordonnees(source, 'destination') };
     const dest = res.arriveeSource, finS = res.finSource, dom = domicile(r);
     if (!dest) { res.raison = 'lieu_arrivee_inconnu'; return res; }
     const agenda = occupe(options.acceptees, source);
@@ -88,18 +88,64 @@
   // restent contraignants. Une durée estimée ne vaut jamais confirmation.
   // Créneaux datés et vérifiés à l'adresse exacte. [] = fermé, absence = inconnu.
   // Les heures locales sont converties en timestamps par la source, pas ici.
+  function parisHeure(day,hhmm) {
+    const [y,mo,d]=day.split('-').map(Number),[h,mi]=hhmm.split(':').map(Number);
+    const cible=Date.UTC(y,mo-1,d,h,mi),fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    let t=cible;
+    for(let i=0;i<3;i++){const p=Object.fromEntries(fmt.formatToParts(new Date(t)).map(x=>[x.type,x.value]));const local=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day),Number(p.hour),Number(p.minute));t=cible-(local-t);}
+    return t;
+  }
   function ouverture(m,side,at,limit=Infinity) {
     if(!Number.isFinite(at)||at>limit)return {t:null,confirme:false};
     const day=jourParis(at), record=m.horaires_ouverture?.[side]?.[day];
-    if(!record||!(record.verifie===true||record.indicatif===true)||!Array.isArray(record.creneaux))return {t:at,confirme:false};
-    let t=Infinity;
-    for(const slot of record.creneaux){
-      const a=Date.parse(slot.debut),b=Date.parse(slot.fin);
-      if(!Number.isFinite(a)||!Number.isFinite(b)||a>=b||jourParis(a)!==day)continue;
-      const ready=Math.max(at,a);
-      if(ready<b&&ready<=limit&&jourParis(ready)===day)t=Math.min(t,ready);
+    if(record&&(record.verifie===true||record.indicatif===true)&&Array.isArray(record.creneaux)){
+      let t=Infinity;
+      for(const slot of record.creneaux){
+        const a=Date.parse(slot.debut),b=Date.parse(slot.fin);
+        if(!Number.isFinite(a)||!Number.isFinite(b)||a>=b||jourParis(a)!==day)continue;
+        const ready=Math.max(at,a);
+        if(ready<b&&ready<=limit&&jourParis(ready)===day)t=Math.min(t,ready);
+      }
+      return {t:Number.isFinite(t)?t:null,confirme:record.verifie===true&&Number.isFinite(t)};
     }
-    return {t:Number.isFinite(t)?t:null,confirme:record.verifie===true&&Number.isFinite(t)};
+    const nom=new Intl.DateTimeFormat('fr-FR',{weekday:'long',timeZone:'Europe/Paris'}).format(new Date(at)).toLowerCase();
+    const sens=side==='origin'?'depart':'arrivee', jours=m.horaires?.[sens]?.jours;
+    if(jours&&Object.prototype.hasOwnProperty.call(jours,nom)){
+      const plages=jours[nom];
+      if(plages===null)return {t:null,confirme:true};
+      if(Array.isArray(plages)){
+        let t=Infinity;
+        for(const plage of plages){
+          const q=String(plage).match(/^(\d{2}:\d{2})-(\d{2}:\d{2})$/);if(!q)continue;
+          const a=parisHeure(day,q[1]),b=parisHeure(day,q[2]),ready=Math.max(at,a);
+          if(a<b&&ready<b&&ready<=limit)t=Math.min(t,ready);
+        }
+        return {t:Number.isFinite(t)?t:null,confirme:true};
+      }
+    }
+    return {t:at,confirme:false};
+  }
+  function finPourChaine(m,options={}) {
+    const explicite=Date.parse(m.delivery_start||'');
+    if(Number.isFinite(explicite))return {t:explicite,estimee:false};
+    const debutMs=Date.parse(m.pickup_start||''),finRetrait=Date.parse(m.pickup_end||m.pickup_start||''),echeance=Date.parse(m.delivery_end||'');
+    if(!Number.isFinite(debutMs)||!Number.isFinite(echeance))return fin(m);
+    const heure=t=>new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(t));
+    if(heure(debutMs)!=='00:00'||heure(echeance)!=='23:59')return fin(m);
+    const km=n(m.distance_km),h=n(m.duree_h)??(km>0?km/C.VITESSE_CONDUITE+0.5:null);
+    if(!(h>0))return null;
+    const maintenant=options.maintenant??Date.now();
+    let jour=jourParis(Math.max(debutMs,maintenant));
+    const dernier=jourParis(Math.min(finRetrait,echeance));
+    for(let i=0;i<8&&jour<=dernier;i++){
+      const debutJour=parisHeure(jour,'00:00'),prise=ouverture(m,'origin',Math.max(debutJour,maintenant),finRetrait);
+      if(prise.t!=null){
+        const livraison=ouverture(m,'destination',prise.t+h*H,echeance);
+        if(livraison.t!=null&&jourParis(livraison.t)===jour)return {t:livraison.t,estimee:true};
+      }
+      const [y,mo,d]=jour.split('-').map(Number);jour=new Date(Date.UTC(y,mo-1,d+1)).toISOString().slice(0,10);
+    }
+    return null;
   }
   // Une fenêtre à minuit est une date de disponibilité, pas une ouverture à minuit.
   // Une heure explicite de la plateforme reste la borne minimale.
@@ -171,7 +217,7 @@
       const km=G.routeKm(d,cible);if(!Number.isFinite(km)||km>=50)continue;
       const margeMinutes=margeJonction(d,cible,r),marge=margeMinutes*60000;
       const raw=debutPriseEnCharge(c), livraisonMin=Date.parse(c.delivery_start||''), livraisonMax=Date.parse(c.delivery_end||c.delivery_start||'');
-      if(raw==null||jourParis(raw)!==jourParis(debutCible??limite))continue;
+      const debutFenetre=Date.parse(source.pickup_start||'')||debutCible,finFenetre=Date.parse(source.pickup_end||source.delivery_end||'')||limite; if(raw==null||jourParis(raw)<jourParis(debutFenetre)||jourParis(raw)>jourParis(finFenetre))continue;
       const endFirst=Date.parse(c.pickup_end||c.pickup_start||'');
       const op1=ouverture(c,'origin',Math.max(raw,maintenant),endFirst);
       const a=op1.t;if(a==null)continue;
@@ -184,7 +230,7 @@
       const od1=ouverture(c,'destination',Math.max(a+conduite*H,Number.isFinite(livraisonMin)?livraisonMin:0),Number.isFinite(livraisonMax)?livraisonMax:Infinity);
       const finReelle=od1.t;if(finReelle==null)continue;
       if(Number.isFinite(livraisonMax)&&finReelle>livraisonMax)continue;
-      if(jourParis(finReelle)!==jourParis(debutCible??limite))continue;
+      if(jourParis(finReelle)<jourParis(debutFenetre)||jourParis(finReelle)>jourParis(finFenetre))continue;
       let liaison=C.liaisonMoinsChere(km,r,(limite-finReelle-marge)/H);
       const distanceJonction=G.volOiseauKm(d,cible);
       if(liaison&&km<2&&Number.isFinite(distanceJonction)&&distanceJonction>0){

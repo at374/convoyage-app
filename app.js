@@ -2042,8 +2042,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     // V223 : une mission « à la suite » doit pouvoir démarrer le MÊME JOUR que la fin de la mission précédente ; les jours suivants relèvent du Planning sur plusieurs jours
     const jP = ms => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(new Date(ms));
     const jSrc = (res.finSource && res.finSource.t) ? jP(res.finSource.t) : (Number.isFinite(Date.parse(m.delivery_end || m.delivery_start || '')) ? jP(Date.parse(m.delivery_end || m.delivery_start)) : '');
-    const jMis = z => { const q = Date.parse(z.pickup_start || z.pickup_end || z.delivery_start || ''); return Number.isFinite(q) ? jP(q) : ''; };
-    const memeJour = (r0, x) => { if (!jSrc) return true; if (x.arrivee != null && jP(x.arrivee) !== jSrc) return false; const jm = jMis(x.mission || {}); return jm ? jm === jSrc : x.arrivee != null; };   // V231 : sans preuve du même jour -> retiré (étapes 2 et 3 comprises) ; le reste va dans Planning sur plusieurs jours
+    const dansFenetre = (z, jour) => { const a=Date.parse(z.pickup_start||z.pickup_end||z.delivery_start||''), b=Date.parse(z.pickup_end||z.pickup_start||z.delivery_start||''); return Number.isFinite(a)&&Number.isFinite(b)&&jour>=jP(a)&&jour<=jP(b); };
+    const memeJour = (r0, x) => { if (!jSrc) return true; if (x.arrivee != null && jP(x.arrivee) !== jSrc) return false; return dansFenetre(x.mission||{},jSrc); };   // V231 : sans preuve du même jour -> retiré (étapes 2 et 3 comprises) ; le reste va dans Planning sur plusieurs jours
     res.compatibles = res.compatibles.filter(x => memeJour(res, x));
     res.dateInconnue = jSrc ? [] : (res.dateInconnue || []);   // V231 : sans horaire on ne peut pas prouver que c'est le même jour -> on les retire
     detail.retours = res.compatibles.concat(res.dateInconnue);
