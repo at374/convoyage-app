@@ -1553,7 +1553,7 @@ test('additional-search buttons query providers and retain previous cards on suc
  assert.ok(start>=0&&end>start);
  const calls=[],moreState={retained:new Map(),active:false};
  const timeline=[{journey:{departure:100,arrival:300}},{journey:{departure:200,arrival:400}}];
- const answers=[[{departure:250,arrival:500}],[{departure:350,arrival:600}],[{departure:50,arrival:150}],[]];
+ const answers=[[{departure:250,arrival:500}],[{departure:350,arrival:600}],[{departure:50,arrival:150}],[],[{departure:30,arrival:130},{departure:20,arrival:120}]];
  const v={task:{},searchExtra:async(...args)=>{calls.push(JSON.parse(JSON.stringify(args)));return answers.shift();}};
  const host={__cpMore:moreState};
  const context={v,timeline,moreState,host,render:()=>{},doc:{},el:()=>({}),extraKey:j=>j.departure,extraTime:(j,t,d)=>d==='before'?j.departure:j.arrival};
@@ -1574,6 +1574,10 @@ test('additional-search buttons query providers and retain previous cards on suc
  assert.deepEqual(calls[3],['before',50,[100,200,250,350,50]]);
  assert.equal(moreState.retained.size,5);
  assert.match(moreState.notice,/Aucun nouveau trajet/);
+ assert.equal(button('before').disabled,false,'empty response does not prove exhaustion');
+ await button('before').onclick();
+ assert.deepEqual(calls[4],['before',50,[100,200,250,350,50]]);
+ assert.equal(moreState.retained.size,7);
  v.extraSearching=true;
  assert.equal(button('after').disabled,true);
 });
