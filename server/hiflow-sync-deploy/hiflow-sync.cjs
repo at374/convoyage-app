@@ -346,13 +346,13 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     const extraireHoraires = (texte) => {
       const jours = {};
       const noms = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
-      for (const ligne of String(texte || '').split(/\\r?\\n/)) {
-        const m = ligne.trim().match(/^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche)\\s*:\\s*(.*)$/i);
+      for (const ligne of String(texte || '').split(/\r?\n/)) {
+        const m = ligne.trim().match(/^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche)\s*:\s*(.*)$/i);
         if (!m) continue;
         const nom = m[1].toLowerCase();
         const contenu = m[2].trim();
         if (/^(ferm[ée]|closed)$/i.test(contenu)) { jours[nom] = null; continue; }
-        const plages = [...contenu.matchAll(/(\\d{2}:\\d{2})\\s*[-–]\\s*(\\d{2}:\\d{2})/g)].map(x => x[1]+'-'+x[2]).slice(0,6);
+        const plages = [...contenu.matchAll(/(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})/g)].map(x => x[1]+'-'+x[2]).slice(0,6);
         if (plages.length) jours[nom] = plages;
       }
       return Object.keys(jours).length ? { jours } : null;
