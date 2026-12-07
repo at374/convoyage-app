@@ -117,7 +117,8 @@ function crossNetworkTrips(feeds,date,origin,destination,window,options={}){
    }
   }
  }
- return {journeys:journeys.sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure)),searchTruncated};
+ return {journeys:journeys.sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure)),searchTruncated,
+  ...(options.debugDiagnostics===true?{diagnostics:{throughCount:throughJourneys.length,through:throughJourneys.map(t=>({tripId:t.tripId,departure:t.departure,arrival:t.arrival,from:t.from,to:t.to,kind:t.kind})),journeyCount:journeys.length}}:{})};
 }
 // 06/12/2026 (Laurent : « toutes les correspondances entre moyens de transport doit être possible et
 // recherché » — cas réel : domicile Epagny Metz-Tessy, mission Annemasse → Albertville, aucune option
