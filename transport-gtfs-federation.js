@@ -384,15 +384,19 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
  // mais jamais deux lignes distinctes qui partent à la même minute. La déduplication
  // uniquement par heure de départ faisait disparaître les alternatives TAC d'Annemasse
  // (par ex. T1 et ligne 4 à 08:10) avant même le calcul des marches finales.
- const meilleurParDepart=liste=>{
+ const meilleurParDepart=(liste,collapseSameVehicle=false)=>{
   const parVehicule=new Map();
   const vehicleKey=trajet=>{
    const legs=Array.isArray(trajet.legs)?trajet.legs:[];
    const trips=legs.map(leg=>String(leg?.tripId||'').trim());
-   // Une même course GTFS peut être proposée avec plusieurs arrêts de montée/descente
-   // proches. Ce sont des variantes du même véhicule, pas des courses distinctes :
-   // elles ne doivent pas saturer maxThroughCandidates avant les départs suivants.
-   if(legs.length&&trips.every(Boolean))return JSON.stringify(trips);
+   if(legs.length&&trips.every(Boolean)){
+    // Au niveau du trajet traversant, regrouper les variantes d'arrêts d'une même
+    // course pour ne pas saturer maxThroughCandidates avec le même véhicule.
+    // Aux sauts locaux, garder chaque couple d'arrêts : la marche finale exacte
+    // peut rendre plusieurs descentes du même bus pertinentes.
+    if(collapseSameVehicle)return JSON.stringify(trips);
+    return JSON.stringify(legs.map(leg=>[String(leg.tripId),String(leg.from||''),String(leg.to||'')]));
+   }
    return JSON.stringify([trajet.departure,trajet.line||'',trajet.from||'',trajet.to||'']);
   };
   const accessScore=trajet=>{
@@ -401,8 +405,6 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   };
   for(const trajet of liste){
    const key=vehicleKey(trajet),existant=parVehicule.get(key);
-   // Pour un même véhicule, garder la combinaison d'arrêts la plus proche des
-   // adresses réelles ; les marches exactes seront recalculées par le moteur piéton.
    const score=accessScore(trajet),oldScore=existant?accessScore(existant):Infinity;
    const arrival=Date.parse(trajet.arrival),oldArrival=existant?Date.parse(existant.arrival):NaN;
    if(!existant||score<oldScore||(score===oldScore&&arrival<oldArrival))parVehicule.set(key,trajet);
@@ -433,7 +435,7 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   if(transferTruncated)searchTruncated=true;
   const transferDated=clock.datedTransferTrips(throughFeed.files,throughFeed.index,transferRaw,window)
    .map(trip=>({...trip,kind:'transfer'}));
-  throughJourneys=meilleurParDepart(directDated.concat(transferDated))
+  throughJourneys=meilleurParDepart(directDated.concat(transferDated),true)
    .sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure))
    .slice(0,maxThroughCandidates);
  }catch(_){return {journeys,searchTruncated:true};}
