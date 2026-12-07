@@ -82,3 +82,13 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
  const verifiedRows=fullyFederated.filter(row=>row.legs.some(leg=>lex.includes(leg))&&row.legs.length>=3);
  assert.ok(verifiedRows.length>0,'un trajet complet à trois réseaux doit conserver la jambe LEX 07:10→08:10');
 });
+
+// Inspect both actual bridge archives; do not infer coach availability from the railway fallback JSON.
+test('réel GTFS : identification du flux contenant Annecy 07:10 → Annemasse 08:10',{skip:!present},async()=>{
+ const regional=path.join(root,'cars-region-haute-savoie.zip');
+ assert.ok(fs.existsSync(regional),'archive régionale absente');
+ const [rail,coach]=await Promise.all([readFeed(archives.sncf,'SNCF','sncf_ter'),loader.loadResource({format:'GTFS',network:'Cars Région Haute-Savoie',datasetId:'cars_haute_savoie',url:'https://example.test/cars-region-haute-savoie.zip'},{fetcher:async()=>new Response(fs.readFileSync(regional)),indexServiceDates:[date],retainSourceTables:true,timeoutMs:120000})]);
+ const matches=[rail,coach].flatMap(feed=>gtfsIndex.scheduledTrips(feed.files,feed.index,date).filter(trip=>{const stops=trip.stops||[];const a=stops.findIndex(s=>/annecy/i.test(s.stopName)&&s.departure==='07:10:00');return a>=0&&stops.slice(a+1).some(s=>/annemasse/i.test(s.stopName)&&s.arrival==='08:10:00');}).map(trip=>({network:feed.source.datasetId,tripId:trip.tripId,line:trip.line})));
+ console.log('LEX 07:10–08:10 sources:',JSON.stringify(matches));
+ assert.ok(matches.length,'course absente des deux archives GTFS');
+});
