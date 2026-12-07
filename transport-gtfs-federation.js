@@ -358,7 +358,7 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
  // l'appli, indépendamment de ce filtre de présélection). On porte donc ce rayon à 1000 m par défaut, cohérent
  // avec `radiusMeters` (700 m, utilisé pour chercher les gares du réseau traversant), pour ne plus écarter par
  // excès de prudence une correspondance locale réelle lors de cette présélection géographique.
- const {localTransferRadiusMeters=5000,maxLocalCandidates=4,maxThroughCandidates=30,radiusMeters=700,
+ const {localTransferRadiusMeters=5000,maxLocalCandidates=4,maxThroughCandidates=30,maxThroughHubs=24,radiusMeters=700,
   transferRadiusMeters=1000,minTransferMinutes=5,maxWaitMinutes=120,maxLegs=20000,timeBudgetMs}=options;
  if(!Number.isFinite(localTransferRadiusMeters)||localTransferRadiusMeters<=0||localTransferRadiusMeters>20000)
   throw new Error('Invalid federation interval or radius');
@@ -366,6 +366,8 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   throw new Error('Invalid federation budget');
  if(!Number.isSafeInteger(maxThroughCandidates)||maxThroughCandidates<1||maxThroughCandidates>50)
   throw new Error('Invalid federation budget');
+ if(!Number.isSafeInteger(maxThroughHubs)||maxThroughHubs<maxLocalCandidates||maxThroughHubs>40)
+  throw new Error('Invalid through-hub budget');
  for(const n of [radiusMeters,transferRadiusMeters,minTransferMinutes,maxWaitMinutes])
   if(!Number.isFinite(n)||n<=0)throw new Error('Invalid federation interval or radius');
  if(!Number.isSafeInteger(maxLegs)||maxLegs<1)throw new Error('Invalid federation budget');
@@ -430,7 +432,7 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   }
   return [...groups.values()]
    .sort((a,b)=>a[0].distanceMeters-b[0].distanceMeters)
-   .slice(0,maxLocalCandidates).flat();
+   .slice(0,maxThroughHubs).flat();
  };
  let hubsA,hubsB;
  try{hubsA=nearbyStationGroups(origin.lat,origin.lon);}catch(_){hubsA=[];}
