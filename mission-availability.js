@@ -34,7 +34,7 @@
       const v = valeurs[i];
       if (!v) continue;
       const last = groupes[groupes.length - 1];
-      if (last && last.txt === v.txt && last.end === i - 1) last.end = i;
+      if (v.txt !== 'fermé' && last && last.txt === v.txt && last.end === i - 1) last.end = i;
       else groupes.push({ start: i, end: i, txt: v.txt });
     }
     return groupes.map(g => {
