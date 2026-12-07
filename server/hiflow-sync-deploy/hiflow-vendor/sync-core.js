@@ -123,7 +123,10 @@ if (Array.isArray(v.suites)) { const L = v.suites.slice(0, 8).map(s => ({ id: st
   }
   function appliquerDevis(r, q) {
     if (!r || !q || !Number.isSafeInteger(Number(q.id_quotation)) || Number(q.id_quotation)<=0 || REFUS.test(q.statut || '')) return r;
-    // Un devis peut compléter le véhicule sans remplacer les champs déjà fiables.
+    // Un devis peut compléter les horaires et le véhicule sans remplacer les champs déjà fiables.
+    for (const k of ['pickup_start','pickup_end','delivery_start','delivery_end']) {
+      if (!r[k] && q.mission?.dates?.[k]) r[k] = iso(q.mission.dates[k]);
+    }
     const complement = vehicle(q.mission?.vehicle);
     if (complement) {
       const current = {...(r.vehicle || {})};
