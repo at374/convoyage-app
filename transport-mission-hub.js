@@ -2644,8 +2644,10 @@ function makeProviders(r,opts={}){
             // 06/12/2026 : même ajustement que l'appel au worker ci-dessus (transferRadiusMeters aligné sur
             // walkMaxMeters, l'arrêt de descente réel étant à ~1670 m de l'adresse de destination).
             const chainedTransferRadius=Math.max(1000,Number.isFinite(task.walkMaxMeters)&&task.walkMaxMeters>0?task.walkMaxMeters:1000);
-            const c3=r.CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes,transferRadiusMeters:chainedTransferRadius});
+            for(const radius of new Set([1000,chainedTransferRadius])){
+            const c3=r.CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes,transferRadiusMeters:radius});
             rows.push(...c3.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,networkUrls:urlsFor3(l.networkId),serviceDate:l.date||date}))})));
+            }
            }catch(_){}
           }
          }
