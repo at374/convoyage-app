@@ -349,8 +349,8 @@ function throughFeedManyVariants(){
   stops.push('B'+i+',Annemasse pole '+i+','+(46.19+i*0.00015)+','+(6.13+i*0.00015));
   times.push('T,B'+i+','+(i+5)+',08:'+String(5+i).padStart(2,'0')+':00,08:'+String(5+i).padStart(2,'0')+':00,0');
  }
- feed.files['stops.txt']=stops.join('\\n');
- feed.files['stop_times.txt']=times.join('\\n');
+ feed.files['stops.txt']=stops.join('\n');
+ feed.files['stop_times.txt']=times.join('\n');
  feed.index=g.buildIndex(feed.files);
  return feed;
 }
