@@ -6255,10 +6255,10 @@ function render(host,v,walkMaxKm){
      // public est en pause (quota, cf. cooldownsDebug()). Message distinct pour ne pas laisser croire qu'il n'y a
      // vraiment rien, alors que la recherche n'a simplement pas pu vérifier les marches pour l'instant.
      const actifs=(typeof root!=='undefined'&&root.CPTransportWalking?.cooldownsDebug?.()||[]).filter(c=>c.actif);
-     if(!actifs.length)moreState.exhausted.add(dir);
+     // Une réponse vide ne prouve pas l’épuisement des horaires des fournisseurs.
      moreState.notice=actifs.length
       ?'Moteur de marche en pause (quota atteint côté serveur public) : impossible de vérifier de nouveaux trajets '+word+' pour l’instant — réessaie dans environ '+Math.max(1,Math.round(Math.max(...actifs.map(c=>c.finDansMs))/60000))+' min.'
-      :'Aucun nouveau trajet trouvé '+word+' dans cette recherche.';
+      :'Aucun nouveau trajet trouvé '+word+' dans cette recherche. Réessayer pour poursuivre.';
     }
    }catch(_){moreState.notice='Recherche supplémentaire indisponible. Réessayer.';}
    finally{
