@@ -108,16 +108,18 @@ async function loginHiflow(page, email, password) {
 // construite par nous. Chaque parseur de net-core.js vérifie lui-même la forme exacte attendue (clé de
 // tableau différente : response.journeys sans booking, response.booking, response.quotations,
 // response.bills, response.journeys AVEC booking) ; on les essaie donc tous, sans deviner par l'URL.
-function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteBucket, devisBucket) {
+function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteBucket, devisBucket, audit) {
   page.on('response', async (resp) => {
+    const regionAudit = audit?.current?.active && /getJourneysOpenToConveyorBooking/i.test(resp.url()) && !/near/i.test(resp.url()) ? audit.current : null;
+    if (regionAudit) regionAudit.pending++;
     try {
       const url = resp.url();
       if (/getJourneysOpenToConveyorBooking/i.test(url) && /near/i.test(url)) return; // V85 : jamais les trajets « à proximité »
       const ct = resp.headers()['content-type'] || '';
       if (!/json/i.test(ct)) return;
       const text = await resp.text();
-      if (text.length > 2500000) return;
-      let json; try { json = JSON.parse(text); } catch (_) { return; }
+      if (text.length > 2500000) { if (regionAudit) regionAudit.oversize++; return; }
+      let json; try { json = JSON.parse(text); } catch (_) { if (regionAudit && /getJourneysOpenToConveyorBooking/i.test(url)) regionAudit.errors++; return; }
       const now = new Date().toISOString();
 
       // Handle quotation responses before generic journey parsers can consume them.
@@ -139,8 +141,15 @@ function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteB
       }
       const dispo = CPNet.trajetsHiflow(json);
       if (dispo) {
+        if (regionAudit) { regionAudit.responses++; regionAudit.raw += Array.isArray(json?.response?.journeys) ? json.response.journeys.length : 0; regionAudit.parsed += dispo.length; }
+        if (regionAudit && dispo.length) {
+          const signature = dispo.map(m => String(m.external_id || '')).sort().join(',');
+          if (regionAudit.pages.has(signature)) regionAudit.repeated++;
+          regionAudit.pages.add(signature);
+        }
         for (const m of dispo) {
-          const id = String(m.external_id || ''); if (!/^\d{5,10}$/.test(id) || !m.from || !m.to) continue;
+          const id = String(m.external_id || ''); if (!/^\d{5,10}$/.test(id) || !m.from || !m.to) { if (regionAudit) regionAudit.rejected++; continue; }
+          if (regionAudit) regionAudit.ids.add(id);
           const prev = missionsBucket[id] || {};
           missionsBucket[id] = { ...prev, ...m, platform: 'Hiflow', first_seen_at: prev.first_seen_at || now, last_seen_at: now };
         }
@@ -156,23 +165,28 @@ function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteB
         for (const t of attente) if (t && t.id_booking) attenteBucket[t.id_booking] = { ...(attenteBucket[t.id_booking] || {}), ...t };
         return;
       }
-    } catch (_) { /* une réponse illisible ne doit jamais arrêter la lecture */ }
+    } catch (_) { if (regionAudit && /getJourneysOpenToConveyorBooking/i.test(resp.url())) regionAudit.errors++; }
+    finally { if (regionAudit) regionAudit.pending--; }
   });
 }
 
-async function choisirRegion(page, region) {
+async function choisirRegion(page, region, audit) {
   // Diagnostic du 20/11/2026 (régions à 0/17, « located to hidden <select id="start_region"> ») : le site a
   // habillé ce <select> natif d'un composant stylé, le rendant visuellement caché en permanence sans rien
   // changer à son fonctionnement — attendre sa visibilité ne peut plus aboutir. On attend seulement sa
   // présence dans le DOM et on force la sélection (selectOption déclenche quand même les événements
   // input/change attendus par le site).
   await page.waitForSelector('#start_region', { state: 'attached', timeout: 15000 });
-  await page.selectOption('#start_region', region, { force: true });
   await page.selectOption('#end_region', '', { force: true }).catch(() => {});
+  if (audit?.current) audit.current.active = true;
+  const response = page.waitForResponse(r => /getJourneysOpenToConveyorBooking/i.test(r.url()) && !/near/i.test(r.url()) && r.ok(), { timeout: 15000 }).catch(() => null);
+  await page.selectOption('#start_region', region, { force: true });
+  if (!await response) throw new Error('sélection région : aucune réponse de missions confirmée');
   await sleep(1500);
 }
 
 async function tournerLesPages(page) {
+  let clicks = 0;
   for (let i = 0; i < 60; i++) {
     await sleep(jitter(3500, 1800));
     if (/\/login/.test(page.url())) throw new Error('déconnecté en cours de lecture');
@@ -182,16 +196,20 @@ async function tournerLesPages(page) {
     if (!next) break;
     const disabled = await next.evaluate((n) => n.disabled || n.getAttribute('aria-disabled') === 'true' || /disabled/i.test(n.className || ''));
     if (disabled) break;
+    const response = page.waitForResponse(r => /getJourneysOpenToConveyorBooking/i.test(r.url()) && !/near/i.test(r.url()) && r.ok(), { timeout: 15000 }).catch(() => null);
     await next.click();
+    clicks++;
+    if (!await response) throw new Error('pagination : aucune réponse de missions confirmée après clic');
   }
+  return { clicks, capped: clicks === 60 };
 }
 
-async function scrapeRegion(page, region, missionsBucket, resaBucket) {
+async function scrapeRegion(page, region, missionsBucket, resaBucket, audit) {
   await page.goto(LIST_URL, { waitUntil: 'domcontentloaded' });
   const onglet = await page.$('a[href="#journeys"]');
   if (onglet) await onglet.click().catch(() => {});
-  await choisirRegion(page, region);
-  await tournerLesPages(page);
+  await choisirRegion(page, region, audit);
+  return await tournerLesPages(page);
 }
 
 async function lireMesTrajets(page, resaBucket) {
@@ -294,10 +312,11 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
 
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const missionsBucket = {}, resaBucket = {}, facturesBucket = {}, attenteBucket = {}, devisBucket = {};
+  const audit = { current: null };
   let statut = 'ok', detail = null, regionsOk = 0, facturesLues = false;
   try {
     const page = await browser.newPage();
-    armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteBucket, devisBucket);
+    armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteBucket, devisBucket, audit);
     await loginHiflow(page, cred.email, cred.password);
     await lireMesTrajets(page, resaBucket);
     // 23/11/2026 : « Mes devis » lu à chaque passage (pas de mise en cache comme les factures) — c'est
@@ -308,8 +327,17 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       try { await lireMesFactures(page); facturesLues = true; } catch (e) { statut = 'partiel'; detail = `factures: ${e.message}`; }
     }
     for (const region of REGIONS) {
+      audit.current = { responses: 0, raw: 0, parsed: 0, oversize: 0, rejected: 0, errors: 0, pending: 0, repeated: 0, pages: new Set(), ids: new Set() };
       try {
-        await scrapeRegion(page, region, missionsBucket, resaBucket);
+        const pagination = await scrapeRegion(page, region, missionsBucket, resaBucket, audit);
+        audit.current.clicks = pagination.clicks;
+        audit.current.capped = pagination.capped;
+        const deadline = Date.now() + 10000;
+        while (audit.current.pending > 0 && Date.now() < deadline) await sleep(100);
+        if (audit.current.pending > 0) throw new Error('réponses encore en cours de traitement');
+        if (pagination.capped || audit.current.responses < pagination.clicks + 1 || audit.current.oversize > 0 || audit.current.raw > audit.current.parsed || audit.current.rejected > 0 || audit.current.errors > 0) {
+          throw new Error('couverture non confirmée : pagination, réponse absente/trop volumineuse ou missions rejetées');
+        }
         regionsOk++;
       } catch (e) {
         statut = 'partiel';
@@ -317,6 +345,10 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         // Visible dans les logs Cloud Run (le détail précédent n'était gardé qu'en mémoire et écrasé à
         // chaque région suivante) : signalé le 20/11/2026, plusieurs régions manquantes sans diagnostic possible.
         console.error(`[hiflow-sync] région en échec : ${region} — ${e.message}`);
+      } finally {
+        const a = audit.current;
+        audit.current = null;
+        console.log(`[hiflow-sync] audit région ${region} : réponses=${a.responses} entrées=${a.raw} reconnues=${a.parsed} uniques=${a.ids.size} réponses trop grandes=${a.oversize} rejetées=${a.rejected} erreurs lecture=${a.errors} réponses identiques=${a.repeated} clics pagination=${a.clicks ?? 0} plafond atteint=${a.capped ?? false}`);
       }
     }
     console.log(`[hiflow-sync] régions : ${regionsOk}/${REGIONS.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
