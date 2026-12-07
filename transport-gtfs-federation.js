@@ -447,9 +447,29 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   if(transferTruncated)searchTruncated=true;
   const transferDated=clock.datedTransferTrips(throughFeed.files,throughFeed.index,transferRaw,window)
    .map(trip=>({...trip,kind:'transfer'}));
-  throughJourneys=meilleurParDepart(directDated.concat(transferDated),true)
-   .sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure))
-   .slice(0,maxThroughCandidates);
+  const rankedThrough=meilleurParDepart(directDated.concat(transferDated),true)
+   .sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure));
+  // Ne pas laisser les seuls départs les plus matinaux remplir tout le plafond :
+  // répartir d'abord les courses par tranches de 15 minutes, puis compléter par ordre horaire.
+  // Cela conserve des possibilités de correspondance plus tardives (ex. LEX 07:10)
+  // même lorsque le GTFS contient de nombreuses variantes/courses avant 07:00.
+  const buckets=new Map();
+  for(const trip of rankedThrough){
+   const bucket=Math.floor(Date.parse(trip.departure)/900000);
+   if(!buckets.has(bucket))buckets.set(bucket,[]);
+   buckets.get(bucket).push(trip);
+  }
+  const timeBuckets=[...buckets.entries()].sort((a,b)=>a[0]-b[0]).map(([,items])=>items);
+  throughJourneys=[];
+  for(let round=0;throughJourneys.length<maxThroughCandidates;round++){
+   let added=false;
+   for(const items of timeBuckets){
+    if(items[round]&&throughJourneys.length<maxThroughCandidates){
+     throughJourneys.push(items[round]);added=true;
+    }
+   }
+   if(!added)break;
+  }
  }catch(_){return {journeys,searchTruncated:true};}
  if(!throughJourneys.length)return {journeys,searchTruncated};
  // Étage 3 : pour chaque trajet traversant retenu, le saut local des deux côtés (réseau 1 vers le pôle de
