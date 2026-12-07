@@ -1,0 +1,84 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const loader=require('../transport-gtfs-loader.js');
+const {crossNetworkTripsChained}=require('../transport-gtfs-federation.js');
+const gtfsIndex=require('../transport-gtfs-index.js');
+
+const root=path.join(__dirname,'..','data','gtfs');
+const archives={
+ sibra:path.join(root,'sibra-annecy.zip'),
+ sncf:path.join(root,'national-sncf-aura.zip'),
+ tac:path.join(root,'tac-annemasse.zip')
+};
+const present=Object.values(archives).every(fs.existsSync);
+const date='2026-12-09';
+const previous='2026-12-08';
+const fetcher=async url=>{
+ const key=String(url).split('/').pop().replace(/[?#].*$/,'');
+ const entry=Object.entries(archives).find(([,file])=>path.basename(file)===key);
+ if(!entry)return new Response('archive not found',{status:404});
+ return new Response(fs.readFileSync(entry[1]),{status:200,headers:{'content-type':'application/zip'}});
+};
+async function readFeed(file,network,datasetId){
+ return loader.loadResource({format:'GTFS',network,datasetId,url:'https://example.test/'+path.basename(file)},{
+  fetcher,indexServiceDates:[previous,date],retainSourceTables:true,timeoutMs:120000
+ });
+}
+const parisTime=value=>new Intl.DateTimeFormat('fr-FR',{
+ timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+}).format(new Date(value));
+
+test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TAC → 57 route de Thonon',
+ {skip:!present&&'archives Sibra, SNCF AURA ou TAC absentes du checkout'},async()=>{
+ const [sibra,sncf,tac]=await Promise.all([
+  readFeed(archives.sibra,'Sibra','real-sibra-annecy'),readFeed(archives.sncf,'SNCF','real-sncf-aura'),readFeed(archives.tac,'TAC Annemasse','real-tac-annemasse')
+ ]);
+ for(const [name,feed] of [['Sibra',sibra],['SNCF',sncf],['TAC',tac]]){
+  assert.ok(feed?.index?.stopById?.size>0,name+' : index GTFS vide');
+ }
+ const activeSncf=gtfsIndex.scheduledTrips(sncf.files,sncf.index,date);
+ const targetActive=activeSncf.find(trip=>String(trip.tripId).includes('34344')&&(trip.stops||[]).some(stop=>stop.stopName==='Annecy'&&stop.departure==='07:10:00')&&(trip.stops||[]).some(stop=>stop.stopName==='Annemasse'&&stop.arrival==='08:10:00'));
+ const targetFrom=targetActive?.stops.find(stop=>stop.stopName==='Annecy'&&stop.departure==='07:10:00');
+ const targetTo=targetActive?.stops.find(stop=>stop.stopName==='Annemasse'&&stop.arrival==='08:10:00');
+ const directExact=targetFrom&&targetTo?gtfsIndex.directCandidates(sncf.files,sncf.index,date,new Map([[targetFrom.stopId,true]]),new Map([[targetTo.stopId,true]])).filter(trip=>trip.tripId===targetActive.tripId):[];
+ const directLex=activeSncf.filter(trip=>{
+  const stops=trip.stops||[];
+  const from=stops.findIndex(stop=>/annecy/i.test(stop.stopName));
+  const to=stops.findIndex((stop,index)=>index>from&&/annemasse/i.test(stop.stopName));
+  return from>=0&&to>from&&parisTime(new Date(date+'T'+stops[from].departure+ '+01:00'))==='07:10'&&
+   parisTime(new Date(date+'T'+stops[to].arrival+ '+01:00'))==='08:10';
+ });
+ const directCandidates=activeSncf.filter(trip=>(trip.stops||[]).some(stop=>/annecy|annemasse/i.test(stop.stopName||''))).slice(0,40).map(trip=>({tripId:trip.tripId,line:trip.line,stops:(trip.stops||[]).filter(stop=>/annecy|annemasse/i.test(stop.stopName||'')).map(stop=>({name:stop.stopName,departure:stop.departure,arrival:stop.arrival}))}));
+ assert.ok(directLex.length>0,'la course 07:10→08:10 est absente des courses SNCF actives le '+date+' ; courses actives Annecy/Annemasse='+JSON.stringify(directCandidates));
+ const origin={lat:45.93561,lon:6.09269};
+ const destination={lat:46.194003,lon:6.256708};
+ const result=crossNetworkTripsChained([sibra,sncf,tac],date,origin,destination,{
+  earliestDeparture:'2026-12-09T05:00:00+01:00',
+  latestArrival:'2026-12-09T10:00:00+01:00',
+  marginMinutes:0
+ },{transferRadiusMeters:1000,maxThroughCandidates:50,maxLocalCandidates:12,maxThroughHubs:24,timeBudgetMs:15000,debugDiagnostics:true});
+ const journeys=result.journeys||[];
+ const stopName=(feed,id)=>String(feed.index.stopById.get(String(id))?.stop_name||id||'');
+ const allLegs=journeys.flatMap(row=>row.legs||[]);
+ const lex=allLegs.filter(leg=>
+  parisTime(leg.departure)==='07:10'&&parisTime(leg.arrival)==='08:10'&&
+  /annemasse/i.test(stopName(sncf,leg.to))&&/annecy/i.test(stopName(sncf,leg.from)));
+ const nearbyLegs=allLegs.filter(leg=>['07:10','08:10'].includes(parisTime(leg.departure))||['07:10','08:10'].includes(parisTime(leg.arrival))).slice(0,40).map(leg=>({from:stopName(sncf,leg.from),to:stopName(sncf,leg.to),departure:parisTime(leg.departure),arrival:parisTime(leg.arrival),tripId:leg.tripId,routeId:leg.routeId,line:leg.line}));
+ const targetStops=directLex.flatMap(trip=>trip.stops.filter(stop=>/annecy|annemasse/i.test(stop.stopName)).map(stop=>({tripId:trip.tripId,stopId:stop.stopId,name:stop.stopName,departure:stop.departure,arrival:stop.arrival,parent:sncf.index.stopById.get(stop.stopId)?.parent_station,lat:sncf.index.stopById.get(stop.stopId)?.stop_lat,lon:sncf.index.stopById.get(stop.stopId)?.stop_lon})));
+ const nearbyOrigin=gtfsIndex.nearbyStops(sncf.index,origin.lat,origin.lon,5000).slice(0,20);
+ const nearbyDestination=gtfsIndex.nearbyStops(sncf.index,destination.lat,destination.lon,5000).slice(0,20);
+ assert.ok(lex.length>0,'course 07:10→08:10 introuvable ; directExact='+JSON.stringify(directExact)+' ; targetActive='+JSON.stringify(targetActive)+' ; trajets='+journeys.length+' ; courseActive='+JSON.stringify(targetStops)+' ; hubsA='+JSON.stringify(nearbyOrigin)+' ; hubsB='+JSON.stringify(nearbyDestination)+' ; jambes='+JSON.stringify(nearbyLegs)+' ; diagnostics='+JSON.stringify(result.diagnostics));
+ const complete=journeys.filter(row=>(row.legs||[]).some(leg=>lex.includes(leg)));
+ const requiredNetworks=new Set([sibra.source.datasetId||sibra.source.resourceId,sncf.source.datasetId||sncf.source.resourceId,tac.source.datasetId||tac.source.resourceId]);
+ const fullyFederated=complete.filter(row=>{
+  const networks=new Set((row.legs||[]).map(leg=>leg.networkId));
+  return [...requiredNetworks].every(id=>networks.has(id));
+ });
+ assert.ok(fullyFederated.length>0,
+  'le TER LEX 07:10→08:10 doit être présent dans un même trajet contenant explicitement une jambe Sibra, une jambe SNCF et une jambe TAC ; réseaux attendus='+JSON.stringify([...requiredNetworks])+' ; résultats='+JSON.stringify(complete.slice(0,20).map(row=>({networks:row.network,legs:row.legs.map(leg=>({network:leg.network,networkId:leg.networkId,tripId:leg.tripId,line:leg.line,from:leg.from,to:leg.to}))}))));
+ const verifiedRows=fullyFederated.filter(row=>row.legs.some(leg=>lex.includes(leg))&&row.legs.length>=3);
+ assert.ok(verifiedRows.length>0,'un trajet complet à trois réseaux doit conserver la jambe LEX 07:10→08:10');
+});

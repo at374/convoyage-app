@@ -335,3 +335,34 @@ test('rejette les entrées invalides (3 réseaux distincts exigés, coordonnées
  assert.throws(()=>crossNetworkTripsChained(
   [localOriginFeed(),throughFeed(),localDestinationFeed()],'2026-12-09',origin,destination,window,false),/options/);
 });
+
+
+function throughFeedManyVariants(){
+ const feed=throughFeed();
+ const stops=['stop_id,stop_name,stop_lat,stop_lon',
+  'Gare,Gare,45.9017,6.1219','Gare2,Gare2,46.19,6.13'];
+ const times=['trip_id,stop_id,stop_sequence,arrival_time,departure_time,pickup_type',
+  'T,Gare,1,07:10:00,07:10:00,0'];
+ for(let i=1;i<=3;i++){
+  stops.push('A'+i+',Annecy pole '+i+','+(45.9017+i*0.00015)+','+(6.1219+i*0.00015));
+  times.push('T,A'+i+','+(i+1)+',07:'+String(10+i).padStart(2,'0')+':00,07:'+String(10+i).padStart(2,'0')+':00,0');
+ }
+ for(let i=1;i<=3;i++){
+  stops.push('B'+i+',Annemasse pole '+i+','+(46.19+i*0.00015)+','+(6.13+i*0.00015));
+  times.push('T,B'+i+','+(i+4)+',08:'+String(10-i).padStart(2,'0')+':00,08:'+String(10-i).padStart(2,'0')+':00,0');
+ }
+ times.push('T,Gare2,8,08:10:00,08:10:00,0');
+ feed.files['stops.txt']=stops.join('\n');
+ feed.files['stop_times.txt']=times.join('\n');
+ feed.index=g.buildIndex(feed.files);
+ return feed;
+}
+test('les variantes d’arrêts du même véhicule ne saturent pas le plafond avant les courses suivantes',()=>{
+ const result=crossNetworkTripsChained(
+  [localOriginFeed(),throughFeedManyVariants(),localDestinationFeed()],
+  '2026-12-09',origin,destination,window,{maxThroughCandidates:2});
+ assert.ok(result.journeys.length>0);
+ const throughLegs=result.journeys.map(row=>row.legs.find(leg=>leg.tripId==='T')).filter(Boolean);
+ assert.ok(throughLegs.length>0,'la course traversante doit rester disponible malgré ses nombreuses variantes');
+ assert.equal(new Set(throughLegs.map(leg=>leg.tripId)).size,1,'une seule variante du même véhicule est retenue');
+});

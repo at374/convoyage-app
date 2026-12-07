@@ -117,7 +117,8 @@ function crossNetworkTrips(feeds,date,origin,destination,window,options={}){
    }
   }
  }
- return {journeys:journeys.sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure)),searchTruncated};
+ return {journeys:journeys.sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure)),searchTruncated,
+  ...(options.debugDiagnostics===true?{diagnostics:{throughCount:throughJourneys.length,through:throughJourneys.map(t=>({tripId:t.tripId,departure:t.departure,arrival:t.arrival,from:t.from,to:t.to,kind:t.kind})),journeyCount:journeys.length}}:{})};
 }
 // 06/12/2026 (Laurent : « toutes les correspondances entre moyens de transport doit être possible et
 // recherché » — cas réel : domicile Epagny Metz-Tessy, mission Annemasse → Albertville, aucune option
@@ -304,7 +305,13 @@ function crossNetworkTripsWithLocalTransfer(feeds,date,origin,destination,window
  };
  originSide(feeds[0],feeds[1]);originSide(feeds[1],feeds[0]);
  destinationSide(feeds[0],feeds[1]);destinationSide(feeds[1],feeds[0]);
- return {journeys:journeys.sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure)),searchTruncated};
+ return {journeys:journeys.sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure)),searchTruncated,
+  ...(options.debugDiagnostics===true?{diagnostics:{
+   throughCount:throughJourneys.length,
+   through:throughJourneys.map(t=>({tripId:t.tripId,departure:t.departure,arrival:t.arrival,from:t.from,to:t.to,originStop:t.originStop?.stopId,destinationStop:t.destinationStop?.stopId})),
+   journeyCount:journeys.length,
+   journeyLegs:journeys.slice(0,100).map(row=>({departure:row.departure,arrival:row.arrival,legs:row.legs.map(l=>({tripId:l.tripId,from:l.from,to:l.to,departure:l.departure,arrival:l.arrival}))}))
+  }}:{})};
 }
 // 06/12/2026 (Laurent : « Veux-tu que j'étende la fonctionnalité pour gérer ce chaînage à 3 réseaux (local
 // départ → nationale → local arrivée), au lieu d'un seul côté comme actuellement ? » — oui) : jusqu'ici,
@@ -351,7 +358,7 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
  // l'appli, indépendamment de ce filtre de présélection). On porte donc ce rayon à 1000 m par défaut, cohérent
  // avec `radiusMeters` (700 m, utilisé pour chercher les gares du réseau traversant), pour ne plus écarter par
  // excès de prudence une correspondance locale réelle lors de cette présélection géographique.
- const {localTransferRadiusMeters=5000,maxLocalCandidates=4,maxThroughCandidates=8,radiusMeters=700,
+ const {localTransferRadiusMeters=5000,maxLocalCandidates=4,maxThroughCandidates=30,maxThroughHubs=24,radiusMeters=700,
   transferRadiusMeters=1000,minTransferMinutes=5,maxWaitMinutes=120,maxLegs=20000,timeBudgetMs}=options;
  if(!Number.isFinite(localTransferRadiusMeters)||localTransferRadiusMeters<=0||localTransferRadiusMeters>20000)
   throw new Error('Invalid federation interval or radius');
@@ -359,6 +366,8 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   throw new Error('Invalid federation budget');
  if(!Number.isSafeInteger(maxThroughCandidates)||maxThroughCandidates<1||maxThroughCandidates>50)
   throw new Error('Invalid federation budget');
+ if(!Number.isSafeInteger(maxThroughHubs)||maxThroughHubs<maxLocalCandidates||maxThroughHubs>40)
+  throw new Error('Invalid through-hub budget');
  for(const n of [radiusMeters,transferRadiusMeters,minTransferMinutes,maxWaitMinutes])
   if(!Number.isFinite(n)||n<=0)throw new Error('Invalid federation interval or radius');
  if(!Number.isSafeInteger(maxLegs)||maxLegs<1)throw new Error('Invalid federation budget');
@@ -384,30 +393,64 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
  // mais jamais deux lignes distinctes qui partent à la même minute. La déduplication
  // uniquement par heure de départ faisait disparaître les alternatives TAC d'Annemasse
  // (par ex. T1 et ligne 4 à 08:10) avant même le calcul des marches finales.
- const meilleurParDepart=liste=>{
+ const meilleurParDepart=(liste,collapseSameVehicle=false)=>{
   const parVehicule=new Map();
   const vehicleKey=trajet=>{
    const legs=Array.isArray(trajet.legs)?trajet.legs:[];
    const trips=legs.map(leg=>String(leg?.tripId||'').trim());
-   // Conserver les différents arrêts d'un même véhicule : le meilleur arrêt
-   // dépend de la marche finale jusqu'à l'adresse exacte de la mission.
-   if(legs.length&&trips.every(Boolean))return JSON.stringify(legs.map(leg=>[
-    String(leg.tripId),String(leg.from||''),String(leg.to||'')
-   ]));
+   if(legs.length&&trips.every(Boolean)){
+    // Au niveau du trajet traversant, regrouper les variantes d'arrêts d'une même
+    // course pour ne pas saturer maxThroughCandidates avec le même véhicule.
+    // Aux sauts locaux, garder chaque couple d'arrêts : la marche finale exacte
+    // peut rendre plusieurs descentes du même bus pertinentes.
+    if(collapseSameVehicle){
+     // Dédupliquer les variantes techniques d'une même gare, mais ne jamais
+     // fusionner deux pôles différents desservis par le même train (ex. Pringy
+     // et Annecy). La distance à vol d'oiseau depuis Epagny ne mesure pas
+     // l'accessibilité Sibra jusqu'à la gare : choisir Pringy uniquement parce
+     // qu'il est plus proche éliminait la variante Annecy nécessaire au TER 07:10.
+     const stationCode=(value,name)=>{
+      const match=String(value||'').match(/(\d{8})$/);
+      if(match)return match[1];
+      return String(name||value||'').trim().toLocaleLowerCase('fr').replace(/\s+pole\s+\d+$/i,'');
+     };
+     const from=stationCode(legs[0]?.from||trajet.from,trajet.originStop?.name);
+     const to=stationCode(legs.at(-1)?.to||trajet.to,trajet.destinationStop?.name);
+     return JSON.stringify([trips,from,to]);
+    }
+    return JSON.stringify(legs.map(leg=>[String(leg.tripId),String(leg.from||''),String(leg.to||'')]));
+   }
    return JSON.stringify([trajet.departure,trajet.line||'',trajet.from||'',trajet.to||'']);
+  };
+  const accessScore=trajet=>{
+   const a=Number(trajet.originStop?.distanceMeters),b=Number(trajet.destinationStop?.distanceMeters);
+   return (Number.isFinite(a)&&a>=0?a:1e12)+(Number.isFinite(b)&&b>=0?b:1e12);
   };
   for(const trajet of liste){
    const key=vehicleKey(trajet),existant=parVehicule.get(key);
+   const score=accessScore(trajet),oldScore=existant?accessScore(existant):Infinity;
    const arrival=Date.parse(trajet.arrival),oldArrival=existant?Date.parse(existant.arrival):NaN;
-   if(!existant||arrival<oldArrival)parVehicule.set(key,trajet);
+   if(!existant||score<oldScore||(score===oldScore&&arrival<oldArrival))parVehicule.set(key,trajet);
   }
   return [...parVehicule.values()];
  };
  // Étage 1 : pôles d'échange du réseau traversant, proches de origin ET de destination (emprise large :
  // localTransferRadiusMeters, comme les « hubs » de crossNetworkTripsWithLocalTransfer).
+ const nearbyStationGroups=(lat,lon)=>{
+  const nearby=g.nearbyStops(throughFeed.index,lat,lon,localTransferRadiusMeters),groups=new Map();
+  for(const stop of nearby){
+   const row=throughFeed.index.stopById.get(stop.stopId)||{};
+   const key=row.parent_station||(/^(?:StopArea:|\w+:StopArea:)/.test(stop.stopId)?stop.stopId:stop.stopId);
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(stop);
+  }
+  return [...groups.values()]
+   .sort((a,b)=>a[0].distanceMeters-b[0].distanceMeters)
+   .slice(0,maxThroughHubs).flat();
+ };
  let hubsA,hubsB;
- try{hubsA=g.nearbyStops(throughFeed.index,origin.lat,origin.lon,localTransferRadiusMeters).slice(0,maxLocalCandidates);}catch(_){hubsA=[];}
- try{hubsB=g.nearbyStops(throughFeed.index,destination.lat,destination.lon,localTransferRadiusMeters).slice(0,maxLocalCandidates);}catch(_){hubsB=[];}
+ try{hubsA=nearbyStationGroups(origin.lat,origin.lon);}catch(_){hubsA=[];}
+ try{hubsB=nearbyStationGroups(destination.lat,destination.lon);}catch(_){hubsB=[];}
  if(!hubsA.length||!hubsB.length)return {journeys,searchTruncated};
  const hubsAById=new Map(hubsA.map(s=>[s.stopId,s])),hubsBById=new Map(hubsB.map(s=>[s.stopId,s]));
  // Étage 2 : les trajets du réseau traversant LUI-MÊME entre ces deux jeux de pôles (direct OU une seule
@@ -427,9 +470,29 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   if(transferTruncated)searchTruncated=true;
   const transferDated=clock.datedTransferTrips(throughFeed.files,throughFeed.index,transferRaw,window)
    .map(trip=>({...trip,kind:'transfer'}));
-  throughJourneys=meilleurParDepart(directDated.concat(transferDated))
-   .sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure))
-   .slice(0,maxThroughCandidates);
+  const rankedThrough=meilleurParDepart(directDated.concat(transferDated),true)
+   .sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure));
+  // Ne pas laisser les seuls départs les plus matinaux remplir tout le plafond :
+  // répartir d'abord les courses par tranches de 15 minutes, puis compléter par ordre horaire.
+  // Cela conserve des possibilités de correspondance plus tardives (ex. LEX 07:10)
+  // même lorsque le GTFS contient de nombreuses variantes/courses avant 07:00.
+  const buckets=new Map();
+  for(const trip of rankedThrough){
+   const bucket=Math.floor(Date.parse(trip.departure)/900000);
+   if(!buckets.has(bucket))buckets.set(bucket,[]);
+   buckets.get(bucket).push(trip);
+  }
+  const timeBuckets=[...buckets.entries()].sort((a,b)=>a[0]-b[0]).map(([,items])=>items);
+  throughJourneys=[];
+  for(let round=0;throughJourneys.length<maxThroughCandidates;round++){
+   let added=false;
+   for(const items of timeBuckets){
+    if(items[round]&&throughJourneys.length<maxThroughCandidates){
+     throughJourneys.push(items[round]);added=true;
+    }
+   }
+   if(!added)break;
+  }
  }catch(_){return {journeys,searchTruncated:true};}
  if(!throughJourneys.length)return {journeys,searchTruncated};
  // Étage 3 : pour chaque trajet traversant retenu, le saut local des deux côtés (réseau 1 vers le pôle de
@@ -534,7 +597,13 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
    }
   }
  }
- return {journeys:journeys.sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure)),searchTruncated};
+ return {journeys:journeys.sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure)),searchTruncated,
+  ...(options.debugDiagnostics===true?{diagnostics:{
+   throughCount:throughJourneys.length,
+   through:throughJourneys.map(t=>({tripId:t.tripId,departure:t.departure,arrival:t.arrival,from:t.from,to:t.to,originStop:t.originStop?.stopId,destinationStop:t.destinationStop?.stopId,originDistance:t.originStop?.distanceMeters,destinationDistance:t.destinationStop?.distanceMeters})),
+   journeyCount:journeys.length,
+   journeyLegs:journeys.slice(0,200).map(row=>({departure:row.departure,arrival:row.arrival,legs:(row.legs||[]).map(l=>({tripId:l.tripId,from:l.from,to:l.to,departure:l.departure,arrival:l.arrival,network:l.network}))}))
+  }}:{})};
 }
 const api={crossNetworkTrips,crossNetworkTripsWithLocalTransfer,crossNetworkTripsChained,connectionServiceDates,bboxesNear};
 if(typeof module==='object'&&module.exports)module.exports=api;
