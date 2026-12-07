@@ -371,7 +371,7 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
  for(const n of [radiusMeters,transferRadiusMeters,minTransferMinutes,maxWaitMinutes])
   if(!Number.isFinite(n)||n<=0)throw new Error('Invalid federation interval or radius');
  if(!Number.isSafeInteger(maxLegs)||maxLegs<1)throw new Error('Invalid federation budget');
- const startedAt=Date.now(),budgetMs=Number.isFinite(timeBudgetMs)&&timeBudgetMs>0?timeBudgetMs:1500;
+ const startedAt=Date.now(),budgetMs=Number.isFinite(timeBudgetMs)&&timeBudgetMs>0?timeBudgetMs:6000;
  const remaining=()=>Math.max(50,budgetMs-(Date.now()-startedAt));
  const timeLeft=()=>Date.now()-startedAt>budgetMs;
  const [localOriginFeed,throughFeed,localDestinationFeed]=feeds;
