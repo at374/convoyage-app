@@ -1935,7 +1935,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         if (!t) { Object.assign(v, { domicile_ville: null, domicile_lat: null, domicile_lng: null, domicile_exact: null }); ecrireLocal('cp_domicile_exact', null); }
         else {
           const ancien = (etat.reglages?.domicile_exact || lireLocal('cp_domicile_exact', null));
-          if (ancien && ancien.texte === t) { v.domicile_exact = ancien; }
+          if (ancien && ancien.texte === t) { v.domicile_exact = { ...ancien, precision: ['adresse','housenumber'].includes(ancien.precision) ? 'adresse' : 'rue' }; }
           else {
             let f = null;
             try { const rr = await fetch('https://data.geopf.fr/geocodage/search?limit=1&q=' + encodeURIComponent(t)); if (rr.ok) { const j = await rr.json(); f = j && j.features && j.features[0]; } } catch (_) {}
@@ -3410,7 +3410,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const homeCity=homeExact?null:G.trouverVille(homeName,etat.reglages?.domicile_departement||'');
         // Adresse exacte saisie dans Paramètres (stockée seulement sur le téléphone) : prioritaire sur la ville.
         const homeAdr=(etat.reglages?.domicile_exact || lireLocal('cp_domicile_exact',null));
-        const homeAdrOk=!!homeAdr&&Number.isFinite(homeAdr.lat)&&Number.isFinite(homeAdr.lon);
+        const homeAdrOk=!!homeAdr&&['adresse','housenumber'].includes(homeAdr.precision)&&Number.isFinite(homeAdr.lat)&&Number.isFinite(homeAdr.lon);
         const homePt=homeAdrOk?{lat:homeAdr.lat,lon:homeAdr.lon}:homeExact?{lat:Number(homeLat),lon:Number(homeLon)}:
           homeCity?{lat:Number(homeCity.lat),lon:Number(homeCity.lng)}:null;
         const short=lireLocal('cp_marge_courte_gps',false)===true;
