@@ -346,3 +346,25 @@ test('Hiflow 1302944 : les créneaux RDV priment sur les bornes générales', ()
   assert.ok(row);
   for(const [k,v] of Object.entries(expected)) assert.equal(row[k],v);
 });
+
+
+test('Hiflow : les horaires hebdomadaires des deux établissements sont transmis et les jours fermés conservés', () => {
+  const mission = {
+    external_id: '1302944', from: 'Ambérieu-en-Bugey', to: 'Mauguio',
+    dates: {pickup_start:'2026-12-09T08:20:00.000Z',pickup_end:'2026-12-09T08:35:00.000Z',delivery_start:'2026-12-09T14:00:00.000Z',delivery_end:'2026-12-09T16:00:00.000Z'},
+    horaires: {
+      depart: {jours:{lundi:['08:00-12:30','13:00-18:00'],mardi:['08:00-12:30','13:00-18:00'],samedi:null,dimanche:null}},
+      arrivee: {jours:{lundi:['09:00-12:00','14:00-18:00'],vendredi:['09:00-12:00','14:00-18:00'],samedi:null,dimanche:null}}
+    }
+  };
+  const rows = CPSync.buildRows({cp50_hiflow_missions:{1302944:mission}}, 'user-1', {plateformes:['Hiflow']});
+  const row = rows.find(r=>r.external_id==='1302944');
+  assert.ok(row);
+  assert.deepEqual(row.horaires.depart.jours.lundi,['08:00-12:30','13:00-18:00']);
+  assert.deepEqual(row.horaires.depart.jours.samedi,null);
+  assert.deepEqual(row.horaires.arrivee.jours.dimanche,null);
+  assert.deepEqual(row.horaires.arrivee.jours.vendredi,['09:00-12:00','14:00-18:00']);
+  assert.equal(row.pickup_end,'2026-12-09T08:35:00.000Z');
+  assert.equal(row.delivery_end,'2026-12-09T16:00:00.000Z');
+  assert.ok(CPSync.COLUMNS.includes('horaires'));
+});
