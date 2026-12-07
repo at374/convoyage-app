@@ -340,7 +340,47 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     const diagnostic = /^\d{6,9}$/.test(diagnosticId) && diagnosticVisible ? [diagnosticId] : [];
     const ids = [...new Set([...diagnostic,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,5);
     console.log('[hiflow-sync] option W diagnostic : '+(diagnosticVisible?'mission ciblée présente':'mission ciblée absente des données lues'));
-    const limite = Date.now() + 30000;
+      // Horaires d'ouverture : cliquer sur chacun des deux liens « Voir le détail »
+    // de la fiche originale. Les créneaux RDV restent dans dates.* et ne sont jamais élargis.
+    const extraireHoraires = (texte) => {
+      const jours = {};
+      const noms = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+      for (const ligne of String(texte || '').split(/\\r?\\n/)) {
+        const m = ligne.trim().match(/^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche)\\s*:\\s*(.*)$/i);
+        if (!m) continue;
+        const nom = m[1].toLowerCase();
+        const contenu = m[2].trim();
+        if (/^(ferm[ée]|closed)$/i.test(contenu)) { jours[nom] = null; continue; }
+        const plages = [...contenu.matchAll(/(\\d{2}:\\d{2})\\s*[-–]\\s*(\\d{2}:\\d{2})/g)].map(x => x[1]+'-'+x[2]).slice(0,6);
+        if (plages.length) jours[nom] = plages;
+      }
+      return Object.keys(jours).length ? { jours } : null;
+    };
+    for (const id of ids) {
+      if (Date.now() >= limite) break;
+      try {
+        await page.goto(BASE_URL + '/transfer/' + id + '/quotation', {waitUntil:'domcontentloaded', timeout:6000});
+        const destination = new URL(page.url());
+        if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') continue;
+        const liens = page.getByText(/^Voir le détail$/i);
+        const n = Math.min(await liens.count().catch(()=>0), 2);
+        const horaires = {};
+        for (let i=0; i<n; i++) {
+          try {
+            await liens.nth(i).click({timeout:2500});
+            await page.getByText(/^Horaires$/i).last().waitFor({state:'visible',timeout:2500});
+            const texte = await page.locator('body').innerText({timeout:2000});
+            const h = extraireHoraires(texte);
+            if (h) horaires[i===0?'depart':'arrivee'] = h;
+            await page.keyboard.press('Escape').catch(()=>{});
+          } catch (_) { await page.keyboard.press('Escape').catch(()=>{}); }
+        }
+        if (Object.keys(horaires).length && missionsBucket[id]) {
+          missionsBucket[id].horaires = {...(missionsBucket[id].horaires||{}),...horaires};
+        }
+      } catch (_) { /* Une fiche indisponible ne doit pas bloquer la synchronisation globale. */ }
+    }
+  const limite = Date.now() + 30000;
     let confirms = 0, redirections = 0, nonConfirmes = 0, tentatives = 0;
     for (const id of ids) {
       const restant = limite - Date.now();
