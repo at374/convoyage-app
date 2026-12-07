@@ -339,7 +339,7 @@
     const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
     const postal = postalMission(m,cote), nom = m[pre + '_city'] || p.city;
     if (!nom || !communesFranceChargees || paysMission(m,cote)) return false;
-    if (!postal) {
+    const chargerParNom = async () => {
       const dep = codeDepartement(m[pre+'_department']);
       if (aliasCommune(nom,dep) || (indexVilles.get(normCommune(nom)) || []).some(v=>DEPARTEMENTS[v.dep])) return false;
       const changed = await chargerPaysEuropeNom(nom,fetchFn);
@@ -349,10 +349,14 @@
         return changed || !!paysEuropeParGps(nom,candidates,p);
       }
       return changed;
-    }
+    };
+    if (!postal) return chargerParNom();
     const shard = shardPostalEurope(postal);
-    if (paysEuropeShards.has(shard)) return false;
-    if (paysEuropePending.has(shard)) return paysEuropePending.get(shard);
+    if (paysEuropeShards.has(shard)) return paysEuropeParPostal(nom,postal) ? false : chargerParNom();
+    if (paysEuropePending.has(shard)) {
+      await paysEuropePending.get(shard);
+      return paysEuropeParPostal(nom,postal) ? true : chargerParNom();
+    }
     const job = (async () => {
       const r = await fetchFn('data/pays-europe/' + shard + '.json');
       if (!r?.ok) throw new Error('Index pays Europe indisponible');
@@ -370,7 +374,8 @@
       return true;
     })().finally(() => paysEuropePending.delete(shard));
     paysEuropePending.set(shard,job);
-    return job;
+    await job;
+    return paysEuropeParPostal(nom,postal) ? true : chargerParNom();
   }
   function paysEuropeParPostal(nom, postal) {
     if (!nom || !postal) return null;
@@ -416,7 +421,7 @@
     if (communesFranceChargees && !(indexVilles.get(normCommune(nom)) || []).some(v => DEPARTEMENTS[v.dep])) {
       const inferred = paysEuropeParPostal(nom, postal);
       if (inferred) return inferred;
-      if (!postal && !aliasCommune(nom,codeDepartement(d))) {
+      if (!aliasCommune(nom,codeDepartement(d))) {
         const byName = paysEuropeParNom(nom);
         if (byName) return byName;
         const byGps = paysEuropeParGps(nom,paysEuropeNoms.get(normCommune(nom)),p);
