@@ -166,8 +166,7 @@ const runCorrespondances=async data=>{
  // traversant » chargé — même identifiant littéral que sncfFeed[0] dans transport-mission-hub.js). Bornée
  // aux réseaux locaux effectivement chargés ET à ceux dont l'emprise touche réellement from OU to.
  if(CPGTFSFederation.crossNetworkTripsChained){
-  const sncfLoaded=loaded.find(feed=>feed.source.datasetId==='sncf_ter');
-  if(sncfLoaded){
+  for(const sncfLoaded of loaded.filter(feed=>['sncf_ter','cars_haute_savoie'].includes(feed.source.datasetId))){
    const locals=loaded.filter(feed=>feed!==sncfLoaded);
    const nearFrom=locals.filter(feed=>nearBbox(from,feed.__bbox,crossNetworkRadius));
    const nearTo=locals.filter(feed=>nearBbox(to,feed.__bbox,crossNetworkRadius));
@@ -176,8 +175,10 @@ const runCorrespondances=async data=>{
      if(lo===ld)continue;
      try{
       const urlsFor3=id=>(id===lo.source.datasetId?lo.__urls:(id===ld.source.datasetId?ld.__urls:(id===sncfLoaded.source.datasetId?sncfLoaded.__urls:[])));
-      const c3=CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes,transferRadiusMeters:chainedTransferRadius});
+      for(const radius of new Set([1000,chainedTransferRadius])){
+      const c3=CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes,transferRadiusMeters:radius});
       rows.push(...c3.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,networkUrls:urlsFor3(l.networkId),serviceDate:l.date||date}))})));
+      }
      }catch(_){}
      await yieldToOtherPendingRequests();
     }

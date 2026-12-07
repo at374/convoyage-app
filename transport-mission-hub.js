@@ -2460,7 +2460,10 @@ function makeProviders(r,opts={}){
      ...departure.filter(network=>reachesOtherEnd(network,arrival)),
      ...arrival.filter(network=>reachesOtherEnd(network,departure))
     ]);
-    const local=[...candidates].filter(network=>network!==sncfFeed).sort((x,y)=>area(x[3])-area(y[3]));
+    const regional=localNetworks.find(n=>n[0]==='cars_haute_savoie');
+    // Preserve the regional bridge when both endpoints are within its coverage.
+    if(regional&&departure.includes(regional)&&arrival.includes(regional))candidates.add(regional);
+    const local=[...candidates].filter(network=>network!==sncfFeed).sort((x,y)=>Number(y===regional&&departure.includes(regional)&&arrival.includes(regional))-Number(x===regional&&departure.includes(regional)&&arrival.includes(regional))||area(x[3])-area(y[3]));
     // Réserver une place au rail pour relier les réseaux urbains aux deux extrémités.
     return candidates.has(sncfFeed)?[...local.slice(0,7),sncfFeed]:local.slice(0,8);
    };
@@ -2625,8 +2628,7 @@ function makeProviders(r,opts={}){
        // ce chaînage lui-même (transport-hub-local-worker.js) et l'inclut dans les `rows` qu'il renvoie. Remis à
        // sa place : uniquement à l'intérieur du secours sans worker, là où `loaded`/`netUrls` existent.
        if(r.CPGTFSFederation.crossNetworkTripsChained){
-        const sncfLoaded=loaded.find(feed=>feed.source.datasetId===sncfFeed[0]);
-        if(sncfLoaded){
+        for(const sncfLoaded of loaded.filter(feed=>['sncf_ter','cars_haute_savoie'].includes(feed.source.datasetId))){
          const locals=loaded.filter(feed=>feed!==sncfLoaded);
          const nearFrom=locals.filter(feed=>nearTransportBounds(from,feed.bbox,crossNetworkRadius));
          const nearTo=locals.filter(feed=>nearTransportBounds(to,feed.bbox,crossNetworkRadius));
@@ -2642,8 +2644,10 @@ function makeProviders(r,opts={}){
             // 06/12/2026 : même ajustement que l'appel au worker ci-dessus (transferRadiusMeters aligné sur
             // walkMaxMeters, l'arrêt de descente réel étant à ~1670 m de l'adresse de destination).
             const chainedTransferRadius=Math.max(1000,Number.isFinite(task.walkMaxMeters)&&task.walkMaxMeters>0?task.walkMaxMeters:1000);
-            const c3=r.CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes,transferRadiusMeters:chainedTransferRadius});
+            for(const radius of new Set([1000,chainedTransferRadius])){
+            const c3=r.CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes,transferRadiusMeters:radius});
             rows.push(...c3.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,networkUrls:urlsFor3(l.networkId),serviceDate:l.date||date}))})));
+            }
            }catch(_){}
           }
          }
