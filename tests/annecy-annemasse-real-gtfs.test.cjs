@@ -1,0 +1,55 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const loader=require('../transport-gtfs-loader.js');
+const {crossNetworkTripsChained}=require('../transport-gtfs-federation.js');
+
+const root=path.join(__dirname,'..','data','gtfs');
+const archives={
+ sibra:path.join(root,'sibra-annecy.zip'),
+ sncf:path.join(root,'national-sncf-aura.zip'),
+ tac:path.join(root,'tac-annemasse.zip')
+};
+const present=Object.values(archives).every(fs.existsSync);
+const date='2026-12-09';
+const previous='2026-12-08';
+const fetcher=async url=>{
+ const key=String(url).split('/').pop().replace(/[?#].*$/,'');
+ const entry=Object.entries(archives).find(([,file])=>path.basename(file)===key);
+ if(!entry)return new Response('archive not found',{status:404});
+ return new Response(fs.readFileSync(entry[1]),{status:200,headers:{'content-type':'application/zip'}});
+};
+async function readFeed(file){
+ return loader.loadResource({format:'GTFS',url:'https://example.test/'+path.basename(file)},{
+  fetcher,indexServiceDates:[previous,date],retainSourceTables:true,timeoutMs:120000
+ });
+}
+const parisTime=value=>new Intl.DateTimeFormat('fr-FR',{
+ timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+}).format(new Date(value));
+
+test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TAC → 57 route de Thonon',
+ {skip:!present&&'archives Sibra, SNCF AURA ou TAC absentes du checkout'},async()=>{
+ const [sibra,sncf,tac]=await Promise.all([
+  readFeed(archives.sibra),readFeed(archives.sncf),readFeed(archives.tac)
+ ]);
+ for(const [name,feed] of [['Sibra',sibra],['SNCF',sncf],['TAC',tac]]){
+  assert.ok(feed?.index?.stopById?.size>0,name+' : index GTFS vide');
+ }
+ const origin={lat:45.93561,lon:6.09269};
+ const destination={lat:46.194003,lon:6.256708};
+ const result=crossNetworkTripsChained([sibra,sncf,tac],date,origin,destination,{
+  earliestDeparture:'2026-12-09T05:00:00+01:00',
+  latestArrival:'2026-12-09T10:00:00+01:00',
+  marginMinutes:0
+ },{transferRadiusMeters:5000,maxThroughCandidates:30,maxLocalCandidates:30});
+ const journeys=result.journeys||[];
+ const lex=journeys.flatMap(row=>row.legs||[]).filter(leg=>
+  parisTime(leg.departure)==='07:10'&&parisTime(leg.arrival)==='08:10'&&
+  /annemasse/i.test(String(leg.to||''))&&/annecy/i.test(String(leg.from||'')));
+ assert.ok(lex.length>0,'le flux SNCF réel doit contenir et le chaînage doit conserver la course Annecy 07:10 → Annemasse 08:10 ; trajets trouvés : '+journeys.length);
+ const complete=journeys.filter(row=>(row.legs||[]).some(leg=>lex.includes(leg)));
+ assert.ok(complete.some(row=>row.legs.length>=3),'la course LEX doit être chaînée avec les deux réseaux locaux, Sibra et TAC');
+});
