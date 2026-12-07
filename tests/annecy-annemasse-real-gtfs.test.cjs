@@ -55,7 +55,7 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
   earliestDeparture:'2026-12-09T05:00:00+01:00',
   latestArrival:'2026-12-09T10:00:00+01:00',
   marginMinutes:0
- },{transferRadiusMeters:1000,maxThroughCandidates:30,maxLocalCandidates:12,timeBudgetMs:10000});
+ },{transferRadiusMeters:1000,maxThroughCandidates:50,maxLocalCandidates:12,timeBudgetMs:10000});
  const journeys=result.journeys||[];
  const stopName=(feed,id)=>String(feed.index.stopById.get(String(id))?.stop_name||id||'');
  const allLegs=journeys.flatMap(row=>row.legs||[]);
