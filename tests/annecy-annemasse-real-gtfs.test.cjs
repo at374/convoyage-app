@@ -31,6 +31,7 @@ const parisTime=value=>new Intl.DateTimeFormat('fr-FR',{
  timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
 }).format(new Date(value));
 
+// Keep the exact Sibra + SNCF 07:10–08:10 + TAC journey in the CI gate for the compact-card change.
 test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TAC → 57 route de Thonon',
  {skip:!present&&'archives Sibra, SNCF AURA ou TAC absentes du checkout'},async()=>{
  const [sibra,sncf,tac]=await Promise.all([
