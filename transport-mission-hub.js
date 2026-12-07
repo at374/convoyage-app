@@ -8,7 +8,7 @@
  */
 (function(root){
 'use strict';
-const VERSION='hub-20261207-annemasse-leg-times';
+const VERSION='hub-20261208-tight-transfer';
 function lowMemoryDevice(win=root){
  try{if(win.CPNatif?.modeMemoireReduite?.()===true)return true;}catch(_){}
  return Number(win.navigator?.deviceMemory)>0&&Number(win.navigator.deviceMemory)<=3;
@@ -812,7 +812,7 @@ function marginFor(task){
  // qui demande explicitement une marge plus grande (task.marginMinutes) la conserve.
  return finite(task.marginMinutes)?Math.max(5,task.marginMinutes):5;
 }
-const ADVISORY=/^(?:horaire GTFS(?: local)? non confirmé en temps réel|correspondance programmée non confirmée en temps réel|prix commercial et disponibilité non vérifiés|recherche des correspondances incomplète|correspondance très courte \(\d+ min\) à vérifier sur place)$/;
+const ADVISORY=/^(?:horaire GTFS(?: local)? non confirmé en temps réel|correspondance programmée non confirmée en temps réel|prix commercial et disponibilité non vérifiés|recherche des correspondances incomplète)$/;
 // Horaires civils français : une arrivée la veille ou un trajet de nuit ne doit
 // jamais apparaître comme une solution normale pour une mission du lendemain.
 function parisDayParts(value){
@@ -886,8 +886,8 @@ function assess(j,task,fareFor){
  // train et bus à l'horaire GTFS affiché, arrêts à ~60 m l'un de l'autre) : crossNetworkTripsChained()
  // n'écarte plus ces correspondances courtes (0 à marge requise), elle les marque tightOriginTransfer/
  // tightDestinationTransfer avec leur délai réel en minutes. On les affiche ici comme avertissement
- // explicite (classé « avis », n'empêche pas « Réalisable »/« Horaire programmé ») plutôt que de les
- // faire disparaître silencieusement : l'utilisateur, qui connaît les lieux, juge lui-même si c'est jouable.
+ // explicite et bloquant pour la confirmation tant que la correspondance n'est pas vérifiée.
+ // Le candidat reste visible sans être présenté comme un horaire programmé vérifié.
  if(j.chained&&j.tightOriginTransfer&&Number.isFinite(j.waitBeforeThroughMinutes))
   reasons.push('correspondance très courte ('+Math.max(0,Math.round(j.waitBeforeThroughMinutes))+' min) à vérifier sur place');
  if(j.chained&&j.tightDestinationTransfer&&Number.isFinite(j.waitAfterThroughMinutes))
