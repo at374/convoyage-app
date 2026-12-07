@@ -1681,3 +1681,11 @@ test('Annecy–Annemasse : le train arrivant à 08:10 reste classé pour une pri
  assert.equal(ranked.total,1,'le TER 08:10 ne doit pas être éliminé du classement');
  assert.equal(ranked.picks[0].journey.arrival,at(8,10));
 });
+
+test('les horaires départ–arrivée sont visibles dans les cartes compactes pour chaque segment de transport, sans heure sur les marches',()=>{
+ const hub=require('fs').readFileSync(require('path').join(__dirname,'../transport-mission-hub.js'),'utf8');
+ assert.match(hub,/j\\.legs\\.map\\(l=>\\{const icon=ICON\\[l\\.mode\\]\\|\\|'🚏';if\\(l\\.kind==='walk'\\)return icon\\+' '\\+durationText/);
+ assert.match(hub,/Number\\.isFinite\\(ms\\(l\\.departure\\)\\)&&Number\\.isFinite\\(ms\\(l\\.arrival\\)\\)/);
+ assert.match(hub,/clock\\(l\\.departure\\)\\+'–'\\+clock\\(l\\.arrival\\)/);
+});
+
