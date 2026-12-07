@@ -70,3 +70,32 @@ test('un devis Hiflow complète les horaires manquants de la mission sans écras
   assert.equal(row.delivery_start, '2026-12-10T13:30:00.000Z');
   assert.equal(row.delivery_end, '2026-12-10T15:30:00.000Z');
 });
+
+
+test('mission Hiflow acceptée : les créneaux obligatoires de rendez-vous priment sur start/end génériques', () => {
+  const [m] = CPNet.reservationsHiflow({ response: { booking: [{
+    id_booking: '7654321',
+    booking_status: 'ongoing',
+    date: { start: '202612100900', end: '202612102359' },
+    journey: {
+      id_journey: '1298765',
+      date: {
+        start: '202612100900',
+        end: '202612102359',
+        appointment_departure_start: '202612100920',
+        appointment_departure_end: '202612100935',
+        appointment_arrival_start: '202612101510',
+        appointment_arrival_end: '202612101530',
+      },
+      station: {
+        start: { address: { street: 'Route de la Salle', city: 'Annecy', zip_code: '74000', country: 'France' } },
+        end: { address: { street: 'Rue des Frères Salvez', city: 'Ambérieu-en-Bugey', zip_code: '01500', country: 'France' } },
+      },
+    },
+    pricing: { conveyor_price: 60 },
+  }] } });
+  assert.equal(m.dates.pickup_start, '2026-12-10T08:20:00.000Z');
+  assert.equal(m.dates.pickup_end, '2026-12-10T08:35:00.000Z');
+  assert.equal(m.dates.delivery_start, '2026-12-10T14:10:00.000Z');
+  assert.equal(m.dates.delivery_end, '2026-12-10T14:30:00.000Z');
+});
