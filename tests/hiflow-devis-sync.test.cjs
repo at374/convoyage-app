@@ -380,7 +380,7 @@ test('horairesHiflow : extrait les sept jours, les coupures et les jours fermés
     'Vendredi : 08:00-12:30 | 13:00-18:00',
     'Samedi : Fermé',
     'Dimanche : Fermé'
-  ].join('\\n'));
+  ].join('\n'));
   assert.deepEqual(h.jours.lundi,['08:00-12:30','13:00-18:00']);
   assert.deepEqual(h.jours.vendredi,['08:00-12:30','13:00-18:00']);
   assert.equal(h.jours.samedi,null);
