@@ -341,32 +341,6 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     const ids = [...new Set([...diagnostic,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,5);
     console.log('[hiflow-sync] option W diagnostic : '+(diagnosticVisible?'mission ciblée présente':'mission ciblée absente des données lues'));
       const limite = Date.now() + 30000;
-    // Horaires d'ouverture : lire les deux fiches « Détail de l'adresse ».
-    // Les créneaux RDV restent indépendants et ne sont jamais élargis.
-    for (const id of ids) {
-      if (Date.now() >= limite) break;
-      try {
-        await page.goto(BASE_URL + '/transfer/' + id + '/quotation', {waitUntil:'domcontentloaded', timeout:6000});
-        const destination = new URL(page.url());
-        if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') continue;
-        const liens = page.getByText(/^Voir le détail$/i);
-        const n = Math.min(await liens.count().catch(()=>0), 2);
-        const horaires = {};
-        for (let i=0; i<n; i++) {
-          try {
-            await liens.nth(i).click({timeout:2500});
-            await page.getByText(/^Horaires$/i).last().waitFor({state:'visible',timeout:2500});
-            const texte = await page.locator('body').innerText({timeout:2000});
-            const h = CPNet.horairesHiflow(texte);
-            if (h) horaires[i===0?'depart':'arrivee'] = h;
-            await page.keyboard.press('Escape').catch(()=>{});
-          } catch (_) { await page.keyboard.press('Escape').catch(()=>{}); }
-        }
-        if (Object.keys(horaires).length && missionsBucket[id]) {
-          missionsBucket[id].horaires = {...(missionsBucket[id].horaires||{}),...horaires};
-        }
-      } catch (_) { /* Une fiche indisponible ne doit pas bloquer la synchronisation globale. */ }
-    }
     let confirms = 0, redirections = 0, nonConfirmes = 0, tentatives = 0;
     for (const id of ids) {
       const restant = limite - Date.now();
@@ -376,6 +350,26 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         await page.goto(BASE_URL + '/transfer/' + id + '/quotation', {waitUntil:'domcontentloaded', timeout:Math.min(6000,restant)});
         const destination = new URL(page.url());
         if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') { redirections++; if (id===diagnosticId) console.log('[hiflow-sync] option W diagnostic : redirection'); continue; }
+        // Lire les horaires d'ouverture sur les deux fiches « Voir le détail » sans
+        // naviguer une seconde fois : les créneaux RDV restent indépendants.
+        try {
+          const liens = page.getByText(/^Voir le détail$/i);
+          const n = Math.min(await liens.count().catch(()=>0), 2);
+          const horaires = {};
+          for (let i=0; i<n; i++) {
+            try {
+              await liens.nth(i).click({timeout:1800});
+              await page.getByText(/^Horaires$/i).last().waitFor({state:'visible',timeout:1800});
+              const texte = await page.locator('body').innerText({timeout:1500});
+              const h = CPNet.horairesHiflow(texte);
+              if (h) horaires[i===0?'depart':'arrivee'] = h;
+              await page.keyboard.press('Escape').catch(()=>{});
+            } catch (_) { await page.keyboard.press('Escape').catch(()=>{}); }
+          }
+          if (Object.keys(horaires).length && missionsBucket[id]) {
+            missionsBucket[id].horaires = {...(missionsBucket[id].horaires||{}),...horaires};
+          }
+        } catch (_) { /* La lecture des horaires ne bloque jamais la vérification Option W. */ }
         // Match the exact service words even when an icon or nested span shares the label.
         const option = page.getByText(/\bOption\s+w\s*[-‐‑–]\s*garage\b/i).and(page.locator(':visible')).first();
         await option.waitFor({state:'visible', timeout:Math.max(1,Math.min(id===diagnosticId?8000:3500,limite-Date.now()))});
