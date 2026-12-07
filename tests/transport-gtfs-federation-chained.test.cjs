@@ -339,16 +339,19 @@ test('rejette les entrées invalides (3 réseaux distincts exigés, coordonnées
 
 function throughFeedManyVariants(){
  const feed=throughFeed();
- const stops=['stop_id,stop_name,stop_lat,stop_lon'];
- const times=['trip_id,stop_id,stop_sequence,arrival_time,departure_time,pickup_type'];
- for(let i=1;i<=5;i++){
+ const stops=['stop_id,stop_name,stop_lat,stop_lon',
+  'Gare,Gare,45.9017,6.1219','Gare2,Gare2,46.19,6.13'];
+ const times=['trip_id,stop_id,stop_sequence,arrival_time,departure_time,pickup_type',
+  'T,Gare,1,07:10:00,07:10:00,0'];
+ for(let i=1;i<=3;i++){
   stops.push('A'+i+',Annecy pole '+i+','+(45.9017+i*0.00015)+','+(6.1219+i*0.00015));
-  times.push('T,A'+i+','+i+',07:'+String(5+i).padStart(2,'0')+':00,07:'+String(5+i).padStart(2,'0')+':00,0');
+  times.push('T,A'+i+','+(i+1)+',07:'+String(10+i).padStart(2,'0')+':00,07:'+String(10+i).padStart(2,'0')+':00,0');
  }
- for(let i=1;i<=5;i++){
+ for(let i=1;i<=3;i++){
   stops.push('B'+i+',Annemasse pole '+i+','+(46.19+i*0.00015)+','+(6.13+i*0.00015));
-  times.push('T,B'+i+','+(i+5)+',08:'+String(5+i).padStart(2,'0')+':00,08:'+String(5+i).padStart(2,'0')+':00,0');
+  times.push('T,B'+i+','+(i+4)+',08:'+String(10-i).padStart(2,'0')+':00,08:'+String(10-i).padStart(2,'0')+':00,0');
  }
+ times.push('T,Gare2,8,08:10:00,08:10:00,0');
  feed.files['stops.txt']=stops.join('\n');
  feed.files['stop_times.txt']=times.join('\n');
  feed.index=g.buildIndex(feed.files);
