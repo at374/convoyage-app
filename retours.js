@@ -239,7 +239,7 @@
       }
       if(!liaison)continue;
       const arrivee=finReelle+liaison.heures*H+marge;
-      if(arrivee>limite||jourParis(arrivee)!==jourParis(debutCible??limite))continue;
+      const jourArrivee=jourParis(arrivee),jourDebutFenetre=jourParis(debutFenetre),jourFinFenetre=jourParis(finFenetre); if(arrivee>limite||jourArrivee<jourDebutFenetre||jourArrivee>jourFinFenetre)continue;
       const op2=ouverture(source,'origin',Math.max(arrivee,debutCible??arrivee),limite);
       const pickupPropose=op2.t;if(pickupPropose==null)continue;
       // Vérifier également l'occupation pendant le second convoyage.
