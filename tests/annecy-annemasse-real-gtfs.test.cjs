@@ -72,5 +72,13 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
  const nearbyDestination=gtfsIndex.nearbyStops(sncf.index,destination.lat,destination.lon,5000).slice(0,20);
  assert.ok(lex.length>0,'course 07:10→08:10 introuvable ; directExact='+JSON.stringify(directExact)+' ; targetActive='+JSON.stringify(targetActive)+' ; trajets='+journeys.length+' ; courseActive='+JSON.stringify(targetStops)+' ; hubsA='+JSON.stringify(nearbyOrigin)+' ; hubsB='+JSON.stringify(nearbyDestination)+' ; jambes='+JSON.stringify(nearbyLegs)+' ; diagnostics='+JSON.stringify(result.diagnostics));
  const complete=journeys.filter(row=>(row.legs||[]).some(leg=>lex.includes(leg)));
- assert.ok(complete.some(row=>row.legs.length>=3),'la course LEX doit être chaînée avec les deux réseaux locaux, Sibra et TAC');
+ const requiredNetworks=new Set([sibra.source.datasetId||sibra.source.resourceId,sncf.source.datasetId||sncf.source.resourceId,tac.source.datasetId||tac.source.resourceId]);
+ const fullyFederated=complete.filter(row=>{
+  const networks=new Set((row.legs||[]).map(leg=>leg.networkId));
+  return [...requiredNetworks].every(id=>networks.has(id));
+ });
+ assert.ok(fullyFederated.length>0,
+  'le TER LEX 07:10→08:10 doit être présent dans un même trajet contenant explicitement une jambe Sibra, une jambe SNCF et une jambe TAC ; réseaux attendus='+JSON.stringify([...requiredNetworks])+' ; résultats='+JSON.stringify(complete.slice(0,20).map(row=>({networks:row.network,legs:row.legs.map(leg=>({network:leg.network,networkId:leg.networkId,tripId:leg.tripId,line:leg.line,from:leg.from,to:leg.to}))}))));
+ const verifiedRows=fullyFederated.filter(row=>row.legs.some(leg=>lex.includes(leg))&&row.legs.length>=3);
+ assert.ok(verifiedRows.length>0,'un trajet complet à trois réseaux doit conserver la jambe LEX 07:10→08:10');
 });
