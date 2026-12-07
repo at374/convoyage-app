@@ -669,7 +669,7 @@ async function runSync() {
       }
       if (probe.statut >= 200 && probe.statut < 300 && !probe.redirige) {
         const parsed = CPDriiveMe.parseListe(probe.texte);
-        console.log('[driiveme-sync] diagnostic national : cartes=' + parsed.cartes + ' missions=' + parsed.missions.length + ' tarifs > 1 EUR=' + parsed.missions.filter(m => Number(m.fee) > 1.01).length);
+        console.log('[driiveme-sync] diagnostic national : cartes=' + parsed.cartes + ' missions=' + parsed.missions.length + ' locations=' + parsed.locations + ' indisponibles=' + parsed.indisponibles + ' cartes non reconnues=' + (parsed.cartes - parsed.missions.length - parsed.locations - parsed.indisponibles) + ' tarifs > 1 EUR=' + parsed.missions.filter(m => Number(m.fee) > 1.01).length);
       } else {
         console.log('[driiveme-sync] diagnostic national non concluant : HTTP ' + probe.statut);
       }
