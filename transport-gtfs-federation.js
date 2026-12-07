@@ -548,24 +548,17 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   // sinon, dès qu'il existe plus de départs locaux distincts que maxLocalCandidates (observé : 31 départs TAC
   // distincts sur la journée pour seulement 4-6 autorisés), seuls les tout premiers départs de l'aube passent
   // le plafond et aucun n'est compatible avec un trajet traversant arrivant en milieu/fin de matinée.
-  // 06/12/2026 (Laurent : correspondance TAC Annemasse Gare 08h10→08h10, train et bus au même horaire GTFS
-  // affiché — gare et arrêt de bus à ~60 m l'un de l'autre — absente malgré une marge réelle suffisante) :
-  // exiger strictement minTransferMinutes (5 min par défaut) ici rejetait purement et simplement toute
-  // correspondance « horaire à horaire » (0 min d'attente affichée) alors que ces correspondances existent
-  // réellement dans les référentiels GTFS français pour des arrêts très proches (quelques dizaines de mètres),
-  // sans qu'aucune marge ne soit nécessaire au-delà de la marche elle-même. On ne rejette plus une correspondance
-  // seulement parce qu'elle est courte (0 à minTransferMinutes) : elle est conservée, marquée `tightTransfer`
-  // avec son délai réel en minutes, pour que l'appli puisse l'afficher avec un avertissement explicite plutôt
-  // que la faire disparaître silencieusement. Seule une correspondance NÉGATIVE (bus déjà parti avant l'arrivée
-  // du train) reste impossible et continue d'être écartée.
+  // Reject impossible transfers before candidate truncation. Nearby-stop distance is a lower bound,
+  // not a verified pedestrian route. Keep short positive connections flagged for later verification.
+  const minimumWalkMs=stop=>Math.max(1,Math.ceil(Number.isFinite(stop?.distanceMeters)?stop.distanceMeters/60:5))*60000;
   const originChoices=originCombos
    .map(combo=>({combo,waitBeforeThroughMs:throughDeparture-Date.parse(combo.arrival)}))
-   .filter(x=>Number.isFinite(x.waitBeforeThroughMs)&&x.waitBeforeThroughMs>=0&&x.waitBeforeThroughMs<=maxWaitMinutes*60000)
+   .filter(x=>Number.isFinite(x.waitBeforeThroughMs)&&x.waitBeforeThroughMs>=minimumWalkMs(x.combo.destinationStop)&&x.waitBeforeThroughMs<=maxWaitMinutes*60000)
    .sort((a,b)=>a.waitBeforeThroughMs-b.waitBeforeThroughMs)
    .slice(0,maxLocalCandidates);
   const destinationChoices=destinationCombos
    .map(combo=>({combo,waitAfterThroughMs:Date.parse(combo.departure)-throughArrival}))
-   .filter(x=>Number.isFinite(x.waitAfterThroughMs)&&x.waitAfterThroughMs>=0&&x.waitAfterThroughMs<=maxWaitMinutes*60000)
+   .filter(x=>Number.isFinite(x.waitAfterThroughMs)&&x.waitAfterThroughMs>=minimumWalkMs(x.combo.originStop)&&x.waitAfterThroughMs<=maxWaitMinutes*60000)
    .sort((a,b)=>a.waitAfterThroughMs-b.waitAfterThroughMs)
    .slice(0,maxLocalCandidates);
   for(const {combo:originCombo,waitBeforeThroughMs} of originChoices){
