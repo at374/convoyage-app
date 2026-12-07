@@ -2312,7 +2312,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const candidates=RT.avants(missionAvecHoraires(missionForPlanning(m)),etat.missions.filter(estDisponible).map(missionAvecHoraires),etat.reglages,{acceptees:planningMissions().filter(x=>x.kind==='acceptee'),dureeSansPeageH,dureesAvant});
     detail.avants=candidates.slice(0,6);
     const ligne=(l,v)=>'<div class="rd"><span>'+esc(l)+'</span><b>'+esc(v)+'</b></div>';
-    return '<div class="carte" id="missionsAvant"><h2>Mission avant possible</h2><p class="doux">Livraison le même jour à moins de 50 km du départ de la mission sélectionnée, jonction et marge comprises. Toutes plateformes activées. Présélection estimative : horaires et prix des transports à confirmer.</p>'+
+    return '<div class="carte" id="missionsAvant"><h2>Mission avant possible</h2><p class="doux">Livraison dans la fenêtre de disponibilité de la mission sélectionnée, à moins de 50 km du départ, jonction et marge comprises. Toutes plateformes activées. Présélection estimative : horaires et prix des transports à confirmer.</p>'+
       (detail.avants.length?detail.avants.map((x,i)=>{
         const c=x.mission,l=x.liaison;
         return '<div class="retourBloc"><button type="button" class="retour'+clsPlat(c.platform)+'" data-avant="'+i+'">'+plaqueW(c)+
