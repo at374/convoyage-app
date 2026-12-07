@@ -4300,7 +4300,7 @@ function card(doc,j,labels,expanded=false,task=null){
   const link=el(doc,'a','cp-hub-ticket','🎟️ '+t.label);link.href=t.url;link.target='_blank';link.rel='noopener noreferrer';
   link.title='Acheter le billet ou consulter le prix : '+t.label;link.setAttribute('aria-label','Acheter le billet sur '+t.label);
   if(link.addEventListener)link.addEventListener('click',e=>e.stopPropagation());s.appendChild(link);}
- s.appendChild(el(doc,'span','cp-hub-modes',j.legs.map(l=>(ICON[l.mode]||'🚏')+(l.kind==='walk'?' '+durationText(Math.max(1,Math.round((l.durationSeconds||0)/60))):(l.line?' '+l.line:''))).join(' › ')));
+ s.appendChild(el(doc,'span','cp-hub-modes',j.legs.map(l=>{const icon=ICON[l.mode]||'🚏';if(l.kind==='walk')return icon+' '+durationText(Math.max(1,Math.round((l.durationSeconds||0)/60)));const line=l.line?' '+l.line:'';const times=Number.isFinite(ms(l.departure))&&Number.isFinite(ms(l.arrival))?' '+clock(l.departure)+'–'+clock(l.arrival):'';return icon+line+times;}).join(' › ')));
  for(const l of j.legs){
   if(l.mode!=='Bus'||l.kind==='walk')continue;
   const direction=directionForLeg(l,task);
