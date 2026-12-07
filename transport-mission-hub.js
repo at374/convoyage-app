@@ -3127,12 +3127,15 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // pour ces 6, tous les autres candidats affichés restent `computing:true` pour toujours et n'apparaissent
   // jamais. On priorise donc le calcul de marche sur ce même superset réellement affiché.
   const shown=allBeforeDeadline(v,next)||selectJourneyCards(v,next);
-  const candidates=[...(next?[next]:[]),...shown,...v.alternatives,...state[label].items];
+  const candidates=[...(next?[next]:[]),...shown,...v.alternatives];
+  // Only extend deadline searches, and preserve the original visible candidates first.
+  const extra=Number.isFinite(ms(v.task.latestArrival))?state[label].items.filter(j=>Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=ms(v.task.latestArrival)&&!(j.reasons||[]).some(r=>/marche trop longue|arrivée après/.test(r))):[];
   const deadline=ms(v.task.latestArrival||v.task.arriveBy||v.task.deadline);
-  return [...new Set(candidates.map(j=>state[label].items.includes(j)?j:state[label].bySignature.get(signature(j))))]
+  const visible=new Set(candidates.map(j=>state[label].items.includes(j)?j:state[label].bySignature.get(signature(j))));
+  return [...new Set([...visible,...extra])]
    .filter(j=>j&&!attempted.has(j)&&missingWalkLabels(j,v.task).length)
    .filter(j=>!(j.reasons||[]).some(r=>/annulée|horaires incohérents|départ avant la fin|hors plage de jour/.test(r)))
-   .sort((a,b)=>{const score=j=>{const t=ms(j.arrival);return Number.isFinite(deadline)&&Number.isFinite(t)?(t>deadline?86400000:0)+Math.abs(deadline-t):0;};return score(a)-score(b);});
+   .sort((a,b)=>{const score=j=>{const t=ms(j.arrival);return Number.isFinite(deadline)&&Number.isFinite(t)?(t>deadline?86400000:0)+Math.abs(deadline-t):0;};return Number(visible.has(b))-Number(visible.has(a))||score(a)-score(b);});
  };
  const finishVisibleWalks=(label,s)=>{
   const attempted=new Set();
@@ -3143,7 +3146,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const primary={route:(a,b)=>{
    if(Date.now()>=deadline||disposed)return null;
    const key=[a.lat,a.lon,b.lat,b.lon].join(',');
-   if(!pendingRoutes.has(key))pendingRoutes.set(key,until(router.route(a,b),deadline,null));
+   if(!pendingRoutes.has(key)){if(pendingRoutes.size>=12)return null;pendingRoutes.set(key,until(router.route(a,b),deadline,null));}
    return pendingRoutes.get(key);
   }};
   s.pending++;s.total++;(s.deadlines||=[]).push(deadline);
