@@ -6228,6 +6228,7 @@ function render(host,v,walkMaxKm){
  // qu'un trajet normalement retenu.
  const relaxedLabel=['Hors critères habituels (marche ou marge) — à vérifier'];
  const moreBtn=(dir)=>{
+  moreState.exhausted ||= new Set();
   const word=dir==='before'?'avant':'après';
   const exhausted=moreState.exhausted?.has(dir);
   const canSearch=!!v.searchExtra&&(!v.cpCachedPreview||v.cpExtraReady)&&!v.extraSearching&&!moreState.busy&&!exhausted;
