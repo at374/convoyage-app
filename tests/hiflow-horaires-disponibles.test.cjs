@@ -1,0 +1,72 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const CPNet = require('../server/hiflow-sync-deploy/hiflow-vendor/net-core.js');
+const CPSync = require('../server/hiflow-sync-deploy/hiflow-vendor/sync-core.js');
+
+const journey = dates => ({
+  id_journey: '1298765',
+  dates,
+  stations: {
+    start: { address: { street: 'Route de la Salle', city: 'Annecy', zip_code: '74000', country: 'France' } },
+    end: { address: { street: 'Rue des Frères Salvez', city: 'Ambérieu-en-Bugey', zip_code: '01500', country: 'France' } },
+  },
+  pricing: { conveyor_price: 60 },
+});
+
+test('mission Hiflow disponible : extrait le créneau exact de livraison depuis appointment_arrival_start/end', () => {
+  const [m] = CPNet.trajetsHiflow({ response: { journeys: [journey({
+    start: '202612101105',
+    end: '202612102359',
+    appointment_departure_start: '202612101105',
+    appointment_departure_end: '202612101205',
+    appointment_arrival_start: '202612101430',
+    appointment_arrival_end: '202612101630',
+  })] } });
+  assert.equal(m.dates.pickup_start, '2026-12-10T10:05:00.000Z');
+  assert.equal(m.dates.pickup_end, '2026-12-10T11:05:00.000Z');
+  assert.equal(m.dates.delivery_start, '2026-12-10T13:30:00.000Z');
+  assert.equal(m.dates.delivery_end, '2026-12-10T15:30:00.000Z');
+});
+
+test('mission Hiflow disponible : ne fabrique pas d’heure si le créneau de livraison est absent', () => {
+  const [m] = CPNet.trajetsHiflow({ response: { journeys: [journey({
+    start: '202612101105',
+    end: '202612102359',
+  })] } });
+  assert.equal(m.dates.delivery_start, undefined);
+  assert.equal(m.dates.delivery_end, '2026-12-10T22:59:00.000Z');
+});
+
+test('mission Hiflow disponible : accepte le conteneur date lorsque dates est absent', () => {
+  const [m] = CPNet.trajetsHiflow({ response: { journeys: [{
+    ...journey(undefined),
+    date: {
+      start: '202612101105',
+      appointment_departure_start: '202612101120',
+      appointment_departure_end: '202612101135',
+      appointment_arrival_start: '202612101430',
+      appointment_arrival_end: '202612101630',
+    }
+  }] } });
+  assert.equal(m.dates.pickup_start, '2026-12-10T10:20:00.000Z');
+  assert.equal(m.dates.pickup_end, '2026-12-10T10:35:00.000Z');
+  assert.equal(m.dates.delivery_start, '2026-12-10T13:30:00.000Z');
+  assert.equal(m.dates.delivery_end, '2026-12-10T15:30:00.000Z');
+});
+
+test('un devis Hiflow complète les horaires manquants de la mission sans écraser les horaires déjà connus', () => {
+  const row = { delivery_start: null, delivery_end: null, pickup_start: '2026-12-10T10:05:00.000Z' };
+  CPSync.appliquerDevis(row, {
+    id_quotation: 12345,
+    statut: 'pending',
+    mission: { dates: {
+      pickup_start: '2026-12-10T09:00:00.000Z',
+      delivery_start: '2026-12-10T13:30:00.000Z',
+      delivery_end: '2026-12-10T15:30:00.000Z',
+    } },
+  });
+  assert.equal(row.pickup_start, '2026-12-10T10:05:00.000Z');
+  assert.equal(row.delivery_start, '2026-12-10T13:30:00.000Z');
+  assert.equal(row.delivery_end, '2026-12-10T15:30:00.000Z');
+});
