@@ -110,7 +110,7 @@ async function loginHiflow(page, email, password) {
 // response.bills, response.journeys AVEC booking) ; on les essaie donc tous, sans deviner par l'URL.
 function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteBucket, devisBucket, audit) {
   page.on('response', async (resp) => {
-    const regionAudit = audit?.current;
+    const regionAudit = audit?.current?.active && /getJourneysOpenToConveyorBooking/i.test(resp.url()) && !/near/i.test(resp.url()) ? audit.current : null;
     if (regionAudit) regionAudit.pending++;
     try {
       const url = resp.url();
@@ -170,7 +170,7 @@ function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteB
   });
 }
 
-async function choisirRegion(page, region) {
+async function choisirRegion(page, region, audit) {
   // Diagnostic du 20/11/2026 (régions à 0/17, « located to hidden <select id="start_region"> ») : le site a
   // habillé ce <select> natif d'un composant stylé, le rendant visuellement caché en permanence sans rien
   // changer à son fonctionnement — attendre sa visibilité ne peut plus aboutir. On attend seulement sa
@@ -178,6 +178,7 @@ async function choisirRegion(page, region) {
   // input/change attendus par le site).
   await page.waitForSelector('#start_region', { state: 'attached', timeout: 15000 });
   await page.selectOption('#end_region', '', { force: true }).catch(() => {});
+  if (audit?.current) audit.current.active = true;
   const response = page.waitForResponse(r => /getJourneysOpenToConveyorBooking/i.test(r.url()) && !/near/i.test(r.url()) && r.ok(), { timeout: 15000 }).catch(() => null);
   await page.selectOption('#start_region', region, { force: true });
   if (!await response) throw new Error('sélection région : aucune réponse de missions confirmée');
@@ -203,11 +204,11 @@ async function tournerLesPages(page) {
   return { clicks, capped: clicks === 60 };
 }
 
-async function scrapeRegion(page, region, missionsBucket, resaBucket) {
+async function scrapeRegion(page, region, missionsBucket, resaBucket, audit) {
   await page.goto(LIST_URL, { waitUntil: 'domcontentloaded' });
   const onglet = await page.$('a[href="#journeys"]');
   if (onglet) await onglet.click().catch(() => {});
-  await choisirRegion(page, region);
+  await choisirRegion(page, region, audit);
   return await tournerLesPages(page);
 }
 
@@ -328,7 +329,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     for (const region of REGIONS) {
       audit.current = { responses: 0, raw: 0, parsed: 0, oversize: 0, rejected: 0, errors: 0, pending: 0, repeated: 0, pages: new Set(), ids: new Set() };
       try {
-        const pagination = await scrapeRegion(page, region, missionsBucket, resaBucket);
+        const pagination = await scrapeRegion(page, region, missionsBucket, resaBucket, audit);
         audit.current.clicks = pagination.clicks;
         audit.current.capped = pagination.capped;
         const deadline = Date.now() + 10000;
