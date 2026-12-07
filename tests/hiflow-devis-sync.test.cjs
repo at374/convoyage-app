@@ -332,3 +332,17 @@ test('Hiflow : les quatre bornes explicites de la liste arrivent dans la ligne S
     assert.equal(new Date(row[key]).toISOString(),value);
   }
 });
+
+
+test('Hiflow 1302944 : les créneaux RDV priment sur les bornes générales', () => {
+  const [m] = CPNet.trajetsHiflow({response:{journeys:[{id_journey:1302944,dates:{
+    start:'202612090800',end:'202612091800',
+    appointment_departure_start:'202612090920',appointment_departure_end:'202612090935',
+    appointment_arrival_start:'202612091500',appointment_arrival_end:'202612091700'
+  }}]}});
+  const expected={pickup_start:'2026-12-09T08:20:00.000Z',pickup_end:'2026-12-09T08:35:00.000Z',delivery_start:'2026-12-09T14:00:00.000Z',delivery_end:'2026-12-09T16:00:00.000Z'};
+  for(const [k,v] of Object.entries(expected)) assert.equal(m.dates[k],v);
+  const row=CPSync.buildRows({cp50_hiflow_missions:{1302944:m}},'user-1',{plateformes:['Hiflow']}).find(r=>r.external_id==='1302944');
+  assert.ok(row);
+  for(const [k,v] of Object.entries(expected)) assert.equal(row[k],v);
+});
