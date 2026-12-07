@@ -1684,8 +1684,8 @@ test('Annecy–Annemasse : le train arrivant à 08:10 reste classé pour une pri
 
 test('les horaires départ–arrivée sont visibles dans les cartes compactes pour chaque segment de transport, sans heure sur les marches',()=>{
  const hub=require('fs').readFileSync(require('path').join(__dirname,'../transport-mission-hub.js'),'utf8');
- assert.match(hub,/j\\.legs\\.map\\(l=>\\{const icon=ICON\\[l\\.mode\\]\\|\\|'🚏';if\\(l\\.kind==='walk'\\)return icon\\+' '\\+durationText/);
- assert.match(hub,/Number\\.isFinite\\(ms\\(l\\.departure\\)\\)&&Number\\.isFinite\\(ms\\(l\\.arrival\\)\\)/);
- assert.match(hub,/clock\\(l\\.departure\\)\\+'–'\\+clock\\(l\\.arrival\\)/);
+ assert.match(hub,/j\.legs\.map\(l=>\{const icon=ICON\[l\.mode\]\|\|'🚏';if\(l\.kind==='walk'\)return icon\+' '\+durationText/);
+ assert.match(hub,/Number\.isFinite\(ms\(l\.departure\)\)&&Number\.isFinite\(ms\(l\.arrival\)\)/);
+ assert.match(hub,/clock\(l\.departure\)\+'–'\+clock\(l\.arrival\)/);
 });
 
