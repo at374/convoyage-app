@@ -75,7 +75,7 @@ function scheduledTrips(files,index,date){
    tripId,serviceId:trip.service_id,routeId:trip.route_id,routeType:route.route_type,
    line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),
    stops:times.map(t=>({
-    stopId:t.stop_id,stopName:index.stopById.get(t.stop_id)?.stop_name||'',
+    stopId:t.stop_id,stopName:officialStopName(index,t.stop_id),
     arrival:t.arrival_time,departure:t.departure_time,sequence:Number(t.stop_sequence)
    })),
    serviceScheduled:true,serviceConfirmed:false
@@ -88,16 +88,28 @@ function scheduledTrips(files,index,date){
 // V305 : pickup_type / drop_off_type 2 ou 3 = « téléphoner pour réserver » (le petit téléphone des fiches horaires : transport à la demande).
 // Ces passages sont gardés mais marqués onDemand ; 1 (aucune montée / descente) reste écarté.
 // Direction affichée : trip_headsign du flux, sinon nom du dernier arrêt de la course (terminus). Jamais inventé.
+function officialStopName(index,id){
+ const seen=new Set();
+ while(id&&!seen.has(id)){
+  seen.add(id);
+  const stop=index.stopById.get(id);
+  if(!stop)return '';
+  const name=String(stop.stop_name||'').trim();
+  if(name&&name!==String(stop.stop_id)&&!/^(?:StopPoint|StopArea|Quay|ScheduledStopPoint|JourneyPattern|Route|Trip|Direction|Line|NSR|OCE):/i.test(name)&&!/^\d+$/.test(name)&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(name))return name;
+  id=stop.parent_station;
+ }
+ return '';
+}
 function headsignOf(index,trip,times){
  const h=String(trip&&trip.trip_headsign||'').trim();
- const resolved=String(index.stopById.get(h)?.stop_name||'').trim();
+ const resolved=officialStopName(index,h);
  if(resolved)return resolved;
  if(h&&!/^(?:StopPoint|StopArea|Quay|ScheduledStopPoint|JourneyPattern|Route|Trip|Direction|Line|NSR|OCE):/i.test(h)&&!/^\d+$/.test(h)&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(h))return h;
  return terminusOf(index,times);
 }
 function terminusOf(index,times){
  const last=times&&times.length?times[times.length-1]:null;
- return String(last&&index.stopById.get(last.stop_id)?.stop_name||'').trim();
+ return last?officialStopName(index,last.stop_id):'';
 }
 function regularAccess(value){return value===undefined||value===''||value==='0'||value==='2'||value==='3';}
 function demandAccess(value){return value==='2'||value==='3';}
@@ -183,7 +195,7 @@ function nearbyStops(index,lat,lon,radiusMeters=700){
   const h=Math.sin(dLat/2)**2+cosLat*Math.cos(a*rad)*Math.sin(dLon/2)**2;
   const distanceMeters=2*earth*Math.asin(Math.min(1,Math.sqrt(h)));
   if(distanceMeters<=radiusMeters)results.push({
-    stopId:stop.stop_id,name:stop.stop_name||'',lat:a,lon:b,description:stop.stop_desc||null,
+    stopId:stop.stop_id,name:officialStopName(index,stop.stop_id),lat:a,lon:b,description:stop.stop_desc||null,
     distanceMeters:Math.round(distanceMeters),accessVerified:false,order
   });
  }
@@ -323,7 +335,7 @@ function transferCandidates(files,index,date,origins,destinations,{
   }
   return seconds;
  };
- const stopInfo=id=>{const stop=index.stopById.get(id);return {stopId:id,name:stop?.stop_name||'',
+ const stopInfo=id=>{const stop=index.stopById.get(id);return {stopId:id,name:officialStopName(index,id),
   lat:stop?.stop_lat?Number(stop.stop_lat):null,lon:stop?.stop_lon?Number(stop.stop_lon):null,
   description:stop?.stop_desc||null,accessVerified:false};};
  const journeys=[];

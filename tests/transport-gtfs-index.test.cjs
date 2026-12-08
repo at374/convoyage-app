@@ -188,3 +188,21 @@ assert.equal(specialHeader.name,'last');
   assert.equal(row.arrival,'11:48:00');
  }
 }
+
+{
+ const files={...doorFiles,
+ 'stops.txt':'stop_id,stop_name,stop_lat,stop_lon,parent_station\nS1,Quay:123,45.901,6.122,P1\nP1,Annecy Gare Routière,45.902,6.123,\nS2,17984,45.675,6.390,P2\nP2,Albertville Gare,45.676,6.391,\nS3,Quay:unknown,45.8,6.2,\nS4,Mairie,45.81,6.21,P1\n',
+ 'trips.txt':'route_id,service_id,trip_id,trip_headsign\nR1,WK,T1,S2\n'};
+ const idx=buildIndex(files);
+ const row=directTrips(calendar,idx,'2026-10-29','S1','S2')[0];
+ assert.equal(row.headsign,'Albertville Gare');
+ assert.equal(row.terminus,'Albertville Gare');
+ assert.equal(row.departure,'10:30:00');
+ assert.equal(row.arrival,'11:48:00');
+ const stop=nearbyStops(idx,45.901,6.122,1000).find(s=>s.stopId==='S1');
+ assert.equal(stop.name,'Annecy Gare Routière');
+ assert.equal(stop.lat,45.901);
+ assert.equal(stop.lon,6.122);
+ assert.equal(nearbyStops(idx,45.8,6.2,100).find(s=>s.stopId==='S3').name,'');
+ assert.equal(nearbyStops(idx,45.81,6.21,100).find(s=>s.stopId==='S4').name,'Mairie');
+}
