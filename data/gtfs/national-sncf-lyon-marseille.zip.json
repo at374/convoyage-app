@@ -1,8 +1,8 @@
 {
   "operator": "sncf",
   "file": "national-sncf-lyon-marseille.zip",
-  "sha256": "b412d10a1a75c1e10a1cf2ade943b7e21029a9454b044029dfc069100f811944",
-  "bytes": 878690,
+  "sha256": "2e77a22a9a0886dbf3bbaea729f55a8d82d73e5e8ca61ec2475c93a332ba82cc",
+  "bytes": 848212,
   "bounds": [
     43.1,
     3.65,
@@ -11,12 +11,12 @@
   ],
   "source": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
   "scope": "Static GTFS slice for lyon-marseille; no live ticket prices or seat availability",
-  "excludedOutOfRegionDetourTrips": 149,
+  "excludedOutOfRegionDetourTrips": 147,
   "keepsCompleteTrips": false,
   "details": {
-    "routes": 149,
-    "trips": 10310,
-    "stops": 1033,
+    "routes": 140,
+    "trips": 9846,
+    "stops": 1019,
     "fares": false,
     "bounds": [
       43.1,

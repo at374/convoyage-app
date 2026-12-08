@@ -1,8 +1,8 @@
 {
   "operator": "sncf",
   "file": "national-sncf-aura.zip",
-  "sha256": "224c178be495e83cd31fe83c545b7441bb5516b0cfa60995662c19e8e82b74f1",
-  "bytes": 926999,
+  "sha256": "919daa61f1624b8c965f4bdd5b3c7c909028fdc9c046fd217ac52ce7b67271cb",
+  "bytes": 904470,
   "bounds": [
     44.0,
     3.6,
@@ -14,9 +14,9 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": false,
   "details": {
-    "routes": 157,
-    "trips": 9712,
-    "stops": 1319,
+    "routes": 154,
+    "trips": 9373,
+    "stops": 1321,
     "fares": false,
     "bounds": [
       44.0,

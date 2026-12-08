@@ -1,8 +1,8 @@
 {
   "operator": "sncf",
   "file": "national-sncf-paris-marseille.zip",
-  "sha256": "3a11b41deea80586e83fba050215c67bb3119cc79a132fc9786aef510d30f51c",
-  "bytes": 1989684,
+  "sha256": "2e56f119e3cdd80c39f3808aa748dacf0de941a16c49ffb9ca1334cbc10e9e61",
+  "bytes": 1920620,
   "bounds": [
     43.1,
     2.15,
@@ -14,9 +14,9 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": true,
   "details": {
-    "routes": 323,
-    "trips": 19505,
-    "stops": 3306,
+    "routes": 312,
+    "trips": 18584,
+    "stops": 3300,
     "fares": false,
     "bounds": [
       43.1,
