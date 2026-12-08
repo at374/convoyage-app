@@ -551,16 +551,23 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   // Reject impossible transfers before candidate truncation. Nearby-stop distance is a lower bound,
   // not a verified pedestrian route. Keep short positive connections flagged for later verification.
   const minimumWalkMs=stop=>Math.max(1,Math.ceil(Number.isFinite(stop?.distanceMeters)?stop.distanceMeters/60:5))*60000;
-  const originChoices=originCombos
+  // Reserve one candidate per local line before filling remaining slots by waiting time.
+  const diverseLocal=choices=>{
+   const first=[],rest=[],seen=new Set();
+   for(const choice of choices){
+    const key=String(choice.combo.line||choice.combo.legs?.map(l=>l.line).join(' → ')||choice.combo.tripId);
+    if(seen.has(key))rest.push(choice);else{seen.add(key);first.push(choice);}
+   }
+   return first.concat(rest).slice(0,maxLocalCandidates);
+  };
+  const originChoices=diverseLocal(originCombos
    .map(combo=>({combo,waitBeforeThroughMs:throughDeparture-Date.parse(combo.arrival)}))
    .filter(x=>Number.isFinite(x.waitBeforeThroughMs)&&x.waitBeforeThroughMs>=minimumWalkMs(x.combo.destinationStop)&&x.waitBeforeThroughMs<=maxWaitMinutes*60000)
-   .sort((a,b)=>a.waitBeforeThroughMs-b.waitBeforeThroughMs)
-   .slice(0,maxLocalCandidates);
-  const destinationChoices=destinationCombos
+   .sort((a,b)=>a.waitBeforeThroughMs-b.waitBeforeThroughMs));
+  const destinationChoices=diverseLocal(destinationCombos
    .map(combo=>({combo,waitAfterThroughMs:Date.parse(combo.departure)-throughArrival}))
    .filter(x=>Number.isFinite(x.waitAfterThroughMs)&&x.waitAfterThroughMs>=minimumWalkMs(x.combo.originStop)&&x.waitAfterThroughMs<=maxWaitMinutes*60000)
-   .sort((a,b)=>a.waitAfterThroughMs-b.waitAfterThroughMs)
-   .slice(0,maxLocalCandidates);
+   .sort((a,b)=>a.waitAfterThroughMs-b.waitAfterThroughMs));
   for(const {combo:originCombo,waitBeforeThroughMs} of originChoices){
    if(timeLeft()){searchTruncated=true;break;}
    for(const {combo:destinationCombo,waitAfterThroughMs} of destinationChoices){
