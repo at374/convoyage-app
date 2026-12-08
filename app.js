@@ -336,7 +336,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (a && b) return quand({ pickup_start: a, pickup_end: b, pickup_text: '', horaires: m.horaires, horaireType: 'arrivee' });
     if (!a && b) {
       const j0 = jourCourt(b);
-      if (window.CPDisponibilites) {
+      if (typeof window !== 'undefined' && window.CPDisponibilites) {
         const hebdo = window.CPDisponibilites.texteHebdomadaire(m.horaires, 'arrivee');
         if (hebdo) return 'Au plus tard le ' + j0 + ' · horaires livraison : ' + hebdo;
       }
