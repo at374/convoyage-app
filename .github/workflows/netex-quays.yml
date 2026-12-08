@@ -284,26 +284,39 @@ jobs:
                                   print('SNCF_NETEX_MATCH',tag,raw[:10000])
                               e.clear()
           PY
-      - name: Resolve official SNCF StopPlace to child Quay references
+      - name: Resolve official SNCF StopPlace and ScheduledStopPoint assignments
         run: |
           python3 - <<'PY'
           import zipfile,xml.etree.ElementTree as ET,json
-          wanted={'FR::LMU:68837fc0-cb0a-11e8-8bfa-f784c1c7c611:':'Annemasse','FR::LMU:66193680-cb0a-11e8-8bfa-f784c1c7c611:':'Annecy'}
-          found={}
+          stop_ids={'FR::LMU:68837fc0-cb0a-11e8-8bfa-f784c1c7c611:':'Annemasse','FR::LMU:66193680-cb0a-11e8-8bfa-f784c1c7c611:':'Annecy'}
+          point_ids=('FR:ScheduledStopPoint:87745497','FR:ScheduledStopPoint:87746008')
+          stops,points,assignments={},{},[]
+          def val(parent,name):
+              if parent is None:return None
+              e=next((x for x in parent.iter() if x.tag.rsplit('}',1)[-1]==name),None)
+              return e.text if e is not None else None
           with zipfile.ZipFile('sncf-netex.zip') as z:
               for info in z.infolist():
-                  if not info.filename.lower().endswith('.xml'): continue
-                  try: root=ET.parse(z.open(info)).getroot()
-                  except (ET.ParseError,OSError): continue
-                  for stop in root.iter():
-                      if stop.tag.rsplit('}',1)[-1]!='StopPlace' or stop.attrib.get('id') not in wanted: continue
-                      city=wanted[stop.attrib['id']]
-                      quays=[]
-                      for e in stop.iter():
-                          if e.tag.rsplit('}',1)[-1]=='Quay':
-                              quays.append({'id':e.attrib.get('id'),'name':next((x.text for x in e if x.tag.rsplit('}',1)[-1]=='Name'),None),'refs':[{'tag':c.tag.rsplit('}',1)[-1],'ref':c.attrib.get('ref')} for c in e if c.attrib.get('ref')]})
-                      found[city]={'stopPlaceId':stop.attrib['id'],'quays':quays}
-          for city in ('Annecy','Annemasse'):
-              print('OFFICIAL_STOPPLACE_QUAYS',city,json.dumps(found.get(city,{}),ensure_ascii=False))
-          if set(found)!=set(wanted.values()): raise SystemExit('Official SNCF StopPlace missing')
+                  if not info.filename.lower().endswith('.xml'):continue
+                  with z.open(info) as stream:
+                      for _,e in ET.iterparse(stream,events=('end',)):
+                          tag=e.tag.rsplit('}',1)[-1]
+                          if tag=='StopPlace' and e.attrib.get('id') in stop_ids:
+                              loc=next((x for x in e.iter() if x.tag.rsplit('}',1)[-1]=='Location'),None)
+                              stops[e.attrib['id']]={'city':stop_ids[e.attrib['id']],'name':val(e,'Name'),'type':val(e,'StopPlaceType'),'longitude':val(loc,'Longitude'),'latitude':val(loc,'Latitude')}
+                          elif tag=='ScheduledStopPoint' and e.attrib.get('id') in point_ids:
+                              loc=next((x for x in e.iter() if x.tag.rsplit('}',1)[-1]=='Location'),None)
+                              points[e.attrib['id']]={'id':e.attrib['id'],'name':val(e,'Name'),'publicCode':val(e,'PublicCode'),'longitude':val(loc,'Longitude'),'latitude':val(loc,'Latitude')}
+                          elif tag=='PassengerStopAssignment':
+                              refs={x.tag.rsplit('}',1)[-1]:x.attrib.get('ref') for x in e if x.attrib.get('ref')}
+                              if refs.get('StopPlaceRef') in stop_ids and refs.get('ScheduledStopPointRef') in point_ids:
+                                  assignments.append({'stopPlaceId':refs['StopPlaceRef'],'scheduledStopPointId':refs['ScheduledStopPointRef']})
+                          e.clear()
+          output={}
+          for sid,city in stop_ids.items():
+              related=[dict(a,scheduledStopPoint=points.get(a['scheduledStopPointId'])) for a in assignments if a['stopPlaceId']==sid]
+              output[city]={'stopPlace':stops.get(sid),'assignments':related}
+          print('SNCF_STOP_ASSIGNMENTS',json.dumps(output,ensure_ascii=False))
+          if any(not output[c]['stopPlace'] or not output[c]['assignments'] for c in stop_ids.values()):
+              raise SystemExit('Missing official SNCF stop assignment for Annecy or Annemasse')
           PY
