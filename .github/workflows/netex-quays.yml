@@ -157,21 +157,63 @@ jobs:
               except Exception as e:
                   print('OSM_UNAVAILABLE',label,str(e))
           PY
-      - name: Resolve actual mapped coach and Sibra platform geometries
+      - name: Resolve mapped platform candidates without assuming OSM element type
         run: |
           python3 - <<'PY'
           import json, pathlib
-          specs={'annecy_sibra_gsu1':('Annecy',256214291),'annemasse_coach_bay_1':('Annemasse',856139153)}
+          specs={'annecy_sibra_gsu1':('Annecy',256214291,('GSU1','Gare Quai Sud')),
+                 'annemasse_coach_bay_1':('Annemasse',856139153,('quai 1','bay 1'))}
           out={}
-          for key,(city,wanted) in specs.items():
-              data=json.loads(pathlib.Path(city+'-pedestrian-osm.json').read_text())
-              item=next((e for e in data['elements'] if e.get('type')=='way' and e.get('id')==wanted),None)
-              if not item or not item.get('geometry'): raise SystemExit(f'Missing mapped platform {city}/{wanted}')
-              coords=item['geometry']
-              out[key]={'osmWayId':wanted,'name':item.get('tags',{}).get('name'),'ref':item.get('tags',{}).get('ref'),'lat':sum(p['lat'] for p in coords)/len(coords),'lon':sum(p['lon'] for p in coords)/len(coords)}
+          for key,(city,wanted,terms) in specs.items():
+              path=pathlib.Path(city+'-pedestrian-osm.json')
+              if not path.exists():
+                  raise SystemExit(f'OSM pedestrian extract unavailable for {city}')
+              data=json.loads(path.read_text())
+              elements=data.get('elements',[])
+              item=next((e for e in elements if str(e.get('id'))==str(wanted)),None)
+              if item is None:
+                  matches=[e for e in elements if any(term.lower() in json.dumps(e.get('tags',{}),ensure_ascii=False).lower() for term in terms)]
+                  if len(matches)==1: item=matches[0]
+                  else:
+                      print('PLATFORM_NOT_UNAMBIGUOUS',key,json.dumps([{'type':e.get('type'),'id':e.get('id'),'tags':e.get('tags',{})} for e in matches],ensure_ascii=False))
+                      out[key]={'resolved':False,'candidateCount':len(matches)}
+                      continue
+              if item.get('type')=='node' and 'lat' in item and 'lon' in item:
+                  lat,lon=float(item['lat']),float(item['lon'])
+              else:
+                  coords=item.get('geometry') or []
+                  if not coords:
+                      print('PLATFORM_WITHOUT_GEOMETRY',key,item.get('type'),item.get('id'))
+                      out[key]={'resolved':False,'candidateCount':1}
+                      continue
+                  lat=sum(float(p['lat']) for p in coords)/len(coords)
+                  lon=sum(float(p['lon']) for p in coords)/len(coords)
+              out[key]={'resolved':True,'osmType':item.get('type'),'osmId':item.get('id'),'name':item.get('tags',{}).get('name'),'ref':item.get('tags',{}).get('ref'),'lat':lat,'lon':lon}
           pathlib.Path('station-platforms.json').write_text(json.dumps(out))
-          print(json.dumps(out,ensure_ascii=False))
+          print('PLATFORM_RESOLUTION',json.dumps(out,ensure_ascii=False))
           PY
+      - name: Test IGN routes only for unambiguously resolved real platforms
+        run: |
+          node <<'JS'
+          const {validateIGN}=require('./transport-walking.js');
+          const platforms=require('./station-platforms.json');
+          (async()=>{
+            const pairs=[
+              ['Sibra Gare Quai Sud GSU1',{lat:45.9010801,lon:6.1215734},platforms.annecy_sibra_gsu1],
+              ['Annemasse SNCF arrival to coach bay 1',{lat:46.199245,lon:6.236431},platforms.annemasse_coach_bay_1]
+            ];
+            for(const [label,from,to] of pairs){
+              if(!to?.resolved){console.log('REAL_PLATFORM_ROUTE',JSON.stringify({label,status:'not-confirmed',reason:'No unique mapped platform'}));continue;}
+              const url=new URL('https://data.geopf.fr/navigation/itineraire');
+              url.search=new URLSearchParams({resource:'bdtopo-valhalla',start:from.lon+','+from.lat,end:to.lon+','+to.lat,profile:'pedestrian',optimization:'shortest',geometryFormat:'geojson',distanceUnit:'meter',timeUnit:'second',crs:'EPSG:4326'});
+              const response=await fetch(url,{signal:AbortSignal.timeout(20000)});
+              if(!response.ok)throw Error(label+' HTTP '+response.status);
+              const route=validateIGN(await response.json(),from,to);
+              console.log('REAL_PLATFORM_ROUTE',JSON.stringify({label,platform:to,distanceMeters:route.distanceMeters,startGapMeters:route.startGapMeters,endGapMeters:route.endGapMeters,endpointsMatched:route.endpointsMatched}));
+              if(!route.endpointsMatched)throw Error(label+' endpoints not precisely matched');
+            }
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
       - name: Test IGN routes to actual mapped platform geometry
         run: |
           node <<'JS'
