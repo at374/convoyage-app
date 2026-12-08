@@ -3426,7 +3426,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // 20/11/2026 (demande Laurent) : pouvoir suggérer la trottinette électrique quand des trajets sont écartés
   // uniquement pour une marche trop longue — seulement si l'option n'est pas déjà activée dans les Réglages.
   scooterEnabled:!!(scooter&&scooter.enabled),
-  pedestrianStats:walking?.stats?.()||null,
+  pedestrianStats:router?.stats?.()||null,
   diag:(()=>{const c={};let noTimes=0;for(const j of s.items){if(j.durationMinutes===null||j.durationMinutes===undefined)noTimes++;for(const r of new Set([...(j.reasons||[]),...(j.missing||[])].map(r=>String(r).replace(/\d+/g,'N').slice(0,90))))c[r]=(c[r]||0)+1;}
    return {evaluated:s.items.length,noTimes,reasons:Object.entries(c).sort((x,y)=>y[1]-x[1]).slice(0,5)};})()};}
  async function add(label,source,journeys,deadline=Date.now()+enrichmentMs,returned=null){
