@@ -29,6 +29,7 @@
       if (Number.isFinite(a) && Number.isFinite(b) && b >= a) {
         const fmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', timeZone: 'Europe/Paris' });
         for (let t = a, n = 0; t <= b && n < 400; t += 6 * 60 * 60 * 1000, n++) concernes.add(fmt.format(new Date(t)));
+        concernes.add(fmt.format(new Date(b)));
       }
     }
     const valeurs = JOURS.map(([nom, court]) => {
