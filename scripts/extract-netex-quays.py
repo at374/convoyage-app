@@ -18,13 +18,23 @@ def value(element, name):
 def extract(stream, source):
     root = ET.parse(stream).getroot()
     assignments = {}
+    stopplace_assignments = {}
+    stopplace_quays = {}
+    for place in root.iter():
+        if local(place.tag) == 'StopPlace' and place.get('id'):
+            stopplace_quays[place.get('id')] = [q.get('id') for q in place.iter() if local(q.tag) == 'Quay' and q.get('id')]
     for node in root.iter():
         if local(node.tag) != 'PassengerStopAssignment':
             continue
         stop = child(node, 'ScheduledStopPointRef')
         quay_ref = child(node, 'QuayRef')
-        if stop is not None and quay_ref is not None and stop.get('ref') and quay_ref.get('ref'):
+        place_ref = child(node, 'StopPlaceRef')
+        if stop is None or not stop.get('ref'):
+            continue
+        if quay_ref is not None and quay_ref.get('ref'):
             assignments.setdefault(quay_ref.get('ref'), set()).add(stop.get('ref'))
+        if place_ref is not None and place_ref.get('ref'):
+            stopplace_assignments.setdefault(place_ref.get('ref'), set()).add(stop.get('ref'))
     for quay in root.iter():
         if local(quay.tag) != 'Quay' or not quay.get('id'):
             continue
@@ -38,9 +48,17 @@ def extract(stream, source):
             continue
         if not (math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180):
             continue
+        parent_places = [p for p, ids in stopplace_quays.items() if quay.get('id') in ids]
+        assigned_places = [p for p in parent_places if p in stopplace_assignments]
+        exact_place_refs = set()
+        for place in assigned_places:
+            if len(stopplace_quays[place]) == 1:
+                exact_place_refs.update(stopplace_assignments[place])
         yield dict(id=quay.get('id'), name=value(quay,'Name'), publicCode=value(quay,'PublicCode'),
                    lat=lat, lon=lon, source=source, pedestrianAccessConfirmed=False,
-                   scheduledStopPointRefs=sorted(assignments.get(quay.get('id'), set())))
+                   scheduledStopPointRefs=sorted(set(assignments.get(quay.get('id'), set())) | exact_place_refs),
+                   assignedStopPlaceRefs=sorted(assigned_places),
+                   ambiguousStopPlaceRefs=sorted(p for p in assigned_places if len(stopplace_quays[p]) != 1))
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
