@@ -176,13 +176,15 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
     const assessed=H.assess(actual,task);
     const walks=actual.legs.filter(l=>l.kind==='walk');
     const total=walks.reduce((sum,l)=>sum+(Number.isFinite(l.distanceMeters)?l.distanceMeters:0),0);
-    report.push({priority:candidate===route,ter0810:matching.includes(candidate),walks:walks.map(l=>({distanceMeters:l.distanceMeters,departure:l.departure,arrival:l.arrival})),total,arrival:actual.legs.at(-1)?.arrival,reasons:assessed.reasons});
+    report.push({priority:candidate===route,ter0810:matching.includes(candidate),walks:walks.map(l=>({distanceMeters:l.distanceMeters,departure:l.departure,arrival:l.arrival,gpsEndpointsMatched:l.gpsEndpointsMatched})),total,arrival:actual.legs.at(-1)?.arrival,reasons:assessed.reasons});
    }
    console.log('ANNEMASSE LIVE REPORT',JSON.stringify({candidates:candidates.length,uniqueRequests:cache.size,routerStats:live.stats(),report}));
-   const displayable=report.filter(p=>p.ter0810&&p.walks.length>=2&&p.walks.every(l=>Number.isFinite(l.distanceMeters)&&l.distanceMeters>=0)&&p.total<=3000&&Date.parse(p.arrival)<=Date.parse(task.latestArrival));
+   const displayable=report.filter(p=>p.ter0810&&p.walks.length>=4&&p.walks.every(l=>Number.isFinite(l.distanceMeters)&&l.distanceMeters>=0)&&p.total<=3000&&Date.parse(p.arrival)<=Date.parse(task.latestArrival));
    console.log('ANNEMASSE DISPLAYABLE 0810',JSON.stringify(displayable));
    assert.ok(displayable.length>0,'the 08:10 TER connection must remain displayable with calculated walks under the strict 3000 m cumulative limit, even while GPS links are unconfirmed');
+   assert.equal(candidates.length,38,'all 38 real candidates must be audited');
    assert.equal(report.length,candidates.length,'every selected real candidate must be audited');
+   for(const p of displayable) if(p.walks.some(w=>w.gpsEndpointsMatched===false)) assert.ok(p.reasons.some(r=>/GPS/i.test(r)),'unverified walking endpoints must remain explicitly unconfirmed');
    console.log('ANNEMASSE GPS CONFIRMED',JSON.stringify(displayable.filter(p=>p.reasons.length===0)));
    for(const p of displayable) assert.ok(p.reasons.length===0||p.reasons.every(r=>typeof r==='string'&&r.length>0),'unconfirmed routes must expose their reasons');
   }finally{live.dispose();}
