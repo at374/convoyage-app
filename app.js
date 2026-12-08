@@ -300,7 +300,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const type = m.horaireType === 'arrivee' ? 'arrivee' : 'depart';
     const lib = type === 'arrivee' ? 'livraison' : 'retrait';
     if (multi && window.CPDisponibilites) {
-      const hebdo = window.CPDisponibilites.texteHebdomadaire(m.horaires, type);
+      const hebdo = window.CPDisponibilites.texteHebdomadaire(m.horaires, type, m.pickup_start, m.pickup_end);
       if (hebdo) return (journee ? 'du ' + j0 + ' au ' + j1 : j0 + ' ' + hd + ' → ' + j1 + ' ' + hf) + ' · horaires ' + lib + ' : ' + hebdo;
     }
     if (journee) {
@@ -337,7 +337,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (!a && b) {
       const j0 = jourCourt(b);
       if (typeof window !== 'undefined' && window.CPDisponibilites) {
-        const hebdo = window.CPDisponibilites.texteHebdomadaire(m.horaires, 'arrivee');
+        const hebdo = window.CPDisponibilites.texteHebdomadaire(m.horaires, 'arrivee', b, b);
         if (hebdo) return 'Au plus tard le ' + j0 + ' · horaires livraison : ' + hebdo;
       }
       if (m.horaires && m.horaires.arrivee && m.horaires.arrivee.jours) {
