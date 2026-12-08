@@ -169,6 +169,6 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
  assert.ok(completed.legs.filter(l=>l.kind==='walk').every(l=>l.distanceMeters<=3000),
   'chaque marche doit respecter la limite de 3 km');
  assert.ok(Date.parse(completed.arrival)<=Date.parse(task.latestArrival),
-  'l’arrivée complète doit rester avant 08h55');
+  'l’arrivée complète doit rester avant 08h55 : arrivée='+completed.arrival+' ; jambes='+JSON.stringify(completed.legs.map(l=>({kind:l.kind,line:l.line,from:l.from,to:l.to,departure:l.departure,arrival:l.arrival,distanceMeters:l.distanceMeters,fromPoint:l.fromPoint,toPoint:l.toPoint})))+' ; raisons='+JSON.stringify(assessed.reasons));
 
 });
