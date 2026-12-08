@@ -1,0 +1,54 @@
+name: NeTEx quay extraction
+on:
+  pull_request:
+    paths:
+      - 'scripts/extract-netex-quays.py'
+      - '.github/workflows/netex-quays.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test explicit coordinates and reject invalid coordinates
+        run: |
+          python3 - <<'PY'
+          import runpy, io
+          extract=runpy.run_path('scripts/extract-netex-quays.py')['extract']
+          xml=b'<PublicationDelivery xmlns="http://www.netex.org.uk/netex"><Quay id="q1"><Name>Test</Name><Centroid><Location><Longitude>6.1</Longitude><Latitude>45.9</Latitude></Location></Centroid></Quay><Quay id="q2"><Centroid><Location><Longitude>6</Longitude><Latitude>999</Latitude></Location></Centroid></Quay><Quay id="q3"/></PublicationDelivery>'
+          rows=list(extract(io.BytesIO(xml),'fixture'))
+          assert len(rows)==1 and rows[0]['id']=='q1' and rows[0]['lat']==45.9 and rows[0]['lon']==6.1
+          assert rows[0]['pedestrianAccessConfirmed'] is False
+          print(rows)
+          PY
+      - name: Discover official Haute-Savoie NeTEx download
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, subprocess, pathlib
+          url='https://www.data.gouv.fr/api/1/datasets/?q=Cars%20R%C3%A9gion%20Haute-Savoie&page_size=30'
+          with urllib.request.urlopen(url,timeout=30) as r: datasets=json.load(r)['data']
+          candidates=[]
+          for d in datasets:
+              if 'haute-savoie' not in d['title'].lower(): continue
+              for r in d.get('resources',[]):
+                  if 'netex' in (str(r.get('format',''))+' '+r.get('title','')).lower():
+                      candidates.append((r.get('last_modified',''),r['url']))
+          if not candidates: raise SystemExit('No matching official NeTEx resource found')
+          candidates.sort(reverse=True)
+          print('Official resource:',candidates[0][1])
+          subprocess.run(['curl','-fL','--max-time','120','--max-filesize','100000000',candidates[0][1],'-o','/tmp/haute-savoie-netex'],check=True)
+          with open('quays.json','w') as out:
+              subprocess.run(['python3','scripts/extract-netex-quays.py','/tmp/haute-savoie-netex'],stdout=out,check=True)
+          rows=json.loads(pathlib.Path('quays.json').read_text())
+          assert rows, 'No explicit quay coordinates extracted'
+          print('Total quays:',len(rows))
+          for row in rows:
+              if any(x in (row['name']+' '+row['id']).lower() for x in ['annecy','annemasse']): print(json.dumps(row,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: netex-quays-haute-savoie
+          path: quays.json
