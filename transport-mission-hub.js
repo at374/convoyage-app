@@ -931,6 +931,8 @@ function assess(j,task,fareFor){
  const longWalkTolerated=longWalk&&approxHere&&longWalk.distanceMeters<=walkMax+APPROX_TOLERANCE_M;
  if(longWalk&&longWalkTolerated)reasons.push('marche longue à vérifier ('+(longWalk.distanceMeters/1000).toFixed(1).replace('.',',')+' km, point GPS approximatif)');
  else if(longWalk)reasons.push('marche trop longue ('+(longWalk.distanceMeters/1000).toFixed(1).replace('.',',')+' km, limite '+(walkMax/1000).toFixed(1).replace('.',',')+' km)');
+ const cumulativeWalk=legs.reduce((sum,l)=>sum+(l.kind==='walk'&&finite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0);
+ if(walkMax!==null&&cumulativeWalk>walkMax&&!longWalk)reasons.push('marche trop longue (cumul '+(cumulativeWalk/1000).toFixed(2)+' km, limite '+(walkMax/1000)+' km)');
  const price=priceOf(j,fareFor);
  const delays=legs.filter(l=>finite(l.delayMinutes)&&l.delayMinutes>0).map(l=>(l.line||l.mode)+' +'+l.delayMinutes+' min');
  const lateArrival=task.allowJustifiedDelay===true&&Number.isFinite(deadline)&&Number.isFinite(arr)&&arr>deadline;
@@ -6157,7 +6159,7 @@ function enforceWalkingLimit(view,walkMaxKm){
  const km=Number(walkMaxKm);
  const limit=Number.isFinite(km)&&km>0?km*1000:
   Number.isFinite(view.task?.walkMaxMeters)?view.task.walkMaxMeters:3000;
- const allowed=j=>j&&!(j.legs||[]).some(l=>l.kind==='walk'&&Number.isFinite(Number(l.distanceMeters))&&Number(l.distanceMeters)>limit);
+ const allowed=j=>j&&(j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'&&Number.isFinite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0)<=limit;
  const picks=(view.picks||[]).filter(p=>allowed(p.journey));
  const others=(view.others||[]).filter(allowed);
  const removed=(view.picks||[]).length-picks.length+(view.others||[]).length-others.length;
