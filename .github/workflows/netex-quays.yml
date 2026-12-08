@@ -91,3 +91,26 @@ jobs:
             }
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
+      - name: Inspect mapped pedestrian entrances and platform access
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse
+          for label,lat,lon in [('Annecy',45.902047,6.121826),('Annemasse',46.199245,6.236431)]:
+              query=f'[out:json][timeout:40];(nwr(around:250,{lat},{lon})["entrance"];nwr(around:250,{lat},{lon})["public_transport"="platform"];way(around:250,{lat},{lon})["highway"~"footway|pedestrian|steps|path"];);out geom;'
+              data=urllib.parse.urlencode({'data':query}).encode()
+              try:
+                  req=urllib.request.Request('https://overpass-api.de/api/interpreter',data=data,headers={'User-Agent':'ConvoyageUltra/1.0 pedestrian access audit'})
+                  with urllib.request.urlopen(req,timeout=60) as response: result=json.load(response)
+                  with open(label+'-pedestrian-osm.json','w') as f: json.dump(result,f)
+                  for e in result['elements']:
+                      if 'entrance' in e.get('tags',{}) or e.get('tags',{}).get('public_transport')=='platform':
+                          print('ACCESS',label,json.dumps(e,ensure_ascii=False))
+                  print('OSM_COUNT',label,len(result['elements']))
+              except Exception as e:
+                  print('OSM_UNAVAILABLE',label,str(e))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: station-pedestrian-osm
+          path: '*-pedestrian-osm.json'
+          if-no-files-found: warn
