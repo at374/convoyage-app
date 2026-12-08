@@ -146,6 +146,7 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
  assert.ok(route.legs.some(l=>l.networkId==='sibra'),'le premier maillon Sibra doit être présent');
  assert.ok(route.legs.some(l=>l.networkId==='sncf_ter'),'le maillon SNCF 07:10→08:10 doit être présent');
  assert.ok(route.legs.some(l=>l.networkId==='tac'),'le dernier maillon TAC doit être présent');
+ assert.ok(route.legs.every(l=>l.fromPoint&&l.toPoint),'chaque jambe des trois réseaux doit conserver les coordonnées exactes de ses arrêts pour contrôler les correspondances');
 
  const H=require('../transport-mission-hub.js');
  const journey=H.fromGTFS([route],'Correspondances')[0];
@@ -166,6 +167,8 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
  assert.equal(completed.legs.at(-1).kind,'walk','la marche finale vers le GPS mission doit être calculée');
  assert.ok(!assessed.reasons.some(reason=>/marche vers le point GPS exact/.test(reason)),
   'aucun défaut de marche GPS ne doit empêcher l’affichage : '+JSON.stringify(assessed.reasons));
+ assert.ok(!assessed.reasons.some(reason=>/positions GPS de correspondance non vérifiées/.test(reason)),
+  'les correspondances inter-réseaux doivent être contrôlées avec les coordonnées GTFS : '+JSON.stringify(assessed.reasons));
  assert.ok(completed.legs.filter(l=>l.kind==='walk').every(l=>l.distanceMeters<=3000),
   'chaque marche doit respecter la limite de 3 km');
  assert.ok(Date.parse(completed.legs.at(-1).arrival)<=Date.parse(task.latestArrival),
