@@ -168,7 +168,8 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
   'aucun défaut de marche GPS ne doit empêcher l’affichage : '+JSON.stringify(assessed.reasons));
  assert.ok(completed.legs.filter(l=>l.kind==='walk').every(l=>l.distanceMeters<=3000),
   'chaque marche doit respecter la limite de 3 km');
- assert.ok(Date.parse(completed.arrival)<=Date.parse(task.latestArrival),
-  'l’arrivée complète doit rester avant 08h55 : arrivée='+completed.arrival+' ; jambes='+JSON.stringify(completed.legs.map(l=>({kind:l.kind,line:l.line,from:l.from,to:l.to,departure:l.departure,arrival:l.arrival,distanceMeters:l.distanceMeters,fromPoint:l.fromPoint,toPoint:l.toPoint})))+' ; raisons='+JSON.stringify(assessed.reasons));
+ assert.ok(Date.parse(completed.legs.at(-1).arrival)<=Date.parse(task.latestArrival),
+  'l’arrivée complète doit rester avant 08h55 : arrivée='+completed.legs.at(-1).arrival+' ; jambes='+JSON.stringify(completed.legs.map(l=>({kind:l.kind,line:l.line,from:l.from,to:l.to,departure:l.departure,arrival:l.arrival,distanceMeters:l.distanceMeters,fromPoint:l.fromPoint,toPoint:l.toPoint})))+' ; raisons='+JSON.stringify(assessed.reasons));
+ assert.equal(parisTime(completed.legs.at(-1).arrival),'08:35','le trajet complet doit arriver à 08h35 à l’adresse de mission');
 
 });
