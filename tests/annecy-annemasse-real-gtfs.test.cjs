@@ -54,6 +54,7 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
  });
  const directCandidates=activeSncf.filter(trip=>(trip.stops||[]).some(stop=>/annecy|annemasse/i.test(stop.stopName||''))).slice(0,40).map(trip=>({tripId:trip.tripId,line:trip.line,stops:(trip.stops||[]).filter(stop=>/annecy|annemasse/i.test(stop.stopName||'')).map(stop=>({name:stop.stopName,departure:stop.departure,arrival:stop.arrival}))}));
  assert.ok(directLex.length>0,'la course 07:10→08:10 est absente des courses SNCF actives le '+date+' ; courses actives Annecy/Annemasse='+JSON.stringify(directCandidates));
+ assert.ok(directExact.length>0,'la course 34344 doit être interrogeable directement par ses arrêts Annecy et Annemasse ; targetActive='+JSON.stringify(targetActive));
  const origin={lat:45.93561,lon:6.09269};
  const destination={lat:46.194003,lon:6.256708};
  for(const deadline of ['08:55','10:00'])for(const radius of [1000,3000]){
@@ -100,4 +101,87 @@ test('réel GTFS : identification du flux contenant Annecy 07:10 → Annemasse 0
  const matches=[rail,coach].flatMap(feed=>gtfsIndex.scheduledTrips(feed.files,feed.index,date).filter(trip=>{const stops=trip.stops||[];const a=stops.findIndex(s=>/annecy/i.test(s.stopName)&&s.departure==='07:10:00');return a>=0&&stops.slice(a+1).some(s=>/annemasse/i.test(s.stopName)&&s.arrival==='08:10:00');}).map(trip=>({network:feed.source.datasetId,tripId:trip.tripId,line:trip.line})));
  console.log('LEX 07:10–08:10 sources:',JSON.stringify(matches));
  assert.ok(matches.length,'course absente des deux archives GTFS');
+});
+
+
+test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC retourne le trajet Epagny–57 route de Thonon', {
+ skip:!present&&'archives GTFS réelles absentes'
+}, async()=>{
+ const vm=require('node:vm');
+ const messages=[];
+ const context={TextDecoder,TextEncoder,Uint8Array,Uint32Array,DataView,Blob,Response,DecompressionStream,
+  AbortController,DOMException,Intl,setTimeout,clearTimeout,console};
+ context.self=context;
+ context.fetch=async url=>{
+  const key=String(url).split('/').pop().replace(/[?#].*$/,'');
+  const entry=Object.entries(archives).find(([,file])=>path.basename(file)===key);
+  return entry?new Response(fs.readFileSync(entry[1]),{status:200,headers:{'content-type':'application/zip'}}):new Response('not found',{status:404});
+ };
+ context.postMessage=message=>messages.push(message);
+ context.importScripts=(...names)=>{
+  for(const name of names){
+   const file=path.join(__dirname,'..',String(name).split('?')[0]);
+   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:name});
+  }
+ };
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'..','transport-hub-local-worker.js'),'utf8'),context,{filename:'transport-hub-local-worker.js'});
+ const nets=[
+  {id:'sibra',name:'Sibra Annecy',urls:['https://example.test/sibra-annecy.zip'],bbox:[45.7,5.9,46.1,6.5]},
+  {id:'sncf_ter',name:'SNCF (TER, TGV)',urls:['https://example.test/national-sncf-aura.zip'],bbox:[44,3.6,46.7,7.4]},
+  {id:'tac',name:'TAC Annemasse',urls:['https://example.test/tac-annemasse.zip'],bbox:[46.1,5.98,46.27,6.42]}
+ ];
+ await context.onmessage({data:{id:77,op:'correspondances',nets,date,
+  from:{lat:45.93561,lon:6.09269},to:{lat:46.194003,lon:6.256708},
+  window:{earliestDeparture:date+'T05:00:00+01:00',latestArrival:date+'T08:55:00+01:00',marginMinutes:0},
+  realWindow:{earliestDeparture:date+'T05:00:00+01:00',latestArrival:date+'T08:55:00+01:00',marginMinutes:0},
+  sameNetworkRadius:5000,crossNetworkRadius:2000,maxWaitMinutes:30,walkMaxMeters:3000}});
+ const result=messages.find(x=>x.id===77);
+ assert.ok(result&&!result.error,'worker doit répondre sans erreur : '+JSON.stringify(result?.error));
+ const matching=(result.rows||[]).filter(row=>(row.legs||[]).some(leg=>
+  parisTime(leg.departure)==='07:10'&&parisTime(leg.arrival)==='08:10'&&/87746008/.test(String(leg.tripId||''))));
+ const route=matching.find(row=>['sibra','sncf_ter','tac'].every(id=>(row.legs||[]).some(l=>l.networkId===id)));
+ assert.ok(route,'le worker doit renvoyer un trajet contenant les trois réseaux ; correspondances candidates='+
+  JSON.stringify(matching.slice(0,15).map(row=>(row.legs||[]).map(l=>({line:l.line,departure:parisTime(l.departure),arrival:parisTime(l.arrival),network:l.network,networkId:l.networkId})))));
+ assert.ok(route.legs.some(l=>l.networkId==='sibra'),'le premier maillon Sibra doit être présent');
+ assert.ok(route.legs.some(l=>l.networkId==='sncf_ter'),'le maillon SNCF 07:10→08:10 doit être présent');
+ assert.ok(route.legs.some(l=>l.networkId==='tac'),'le dernier maillon TAC doit être présent');
+
+ const H=require('../transport-mission-hub.js');
+ const journey=H.fromGTFS([route],'Correspondances')[0];
+ assert.ok(journey,'le trajet worker doit être convertible en carte mission');
+ const home={lat:45.93561,lon:6.09269},destination={lat:46.194003,lon:6.256708};
+ const task={label:'Aller',from:home,to:destination,fromPrecision:'gps',toPrecision:'gps',
+  fromName:'227 Rue de l’Égalité, Epagny Metz-Tessy',toName:'57 route de Thonon, Annemasse',
+  earliestDeparture:date+'T05:00:00+01:00',latestArrival:date+'T08:55:00+01:00',
+  marginMinutes:5,walkMaxMeters:3000,dayStartMinutes:300,dayEndMinutes:1439};
+ const router={route:async(a,b)=>{
+  const distanceMeters=H.meters(a,b)*1.3;
+  return {status:'calculated',distanceMeters,durationSeconds:Math.round(distanceMeters/1.2),
+   geometry:[a,b],from:a,to:b,endpointsMatched:true};
+ }};
+ const completed=await H.completeWalks(journey,task,router);
+ const assessed=H.assess(completed,task);
+ assert.equal(completed.legs[0].kind,'walk','la marche depuis le GPS domicile doit être calculée');
+ assert.equal(completed.legs.at(-1).kind,'walk','la marche finale vers le GPS mission doit être calculée');
+ assert.ok(!assessed.reasons.some(reason=>/marche vers le point GPS exact/.test(reason)),
+  'aucun défaut de marche GPS ne doit empêcher l’affichage : '+JSON.stringify(assessed.reasons));
+ assert.ok(completed.legs.filter(l=>l.kind==='walk').every(l=>l.distanceMeters<=3000),
+  'chaque marche doit respecter la limite de 3 km');
+ assert.ok(Date.parse(completed.legs.at(-1).arrival)<=Date.parse(task.latestArrival),
+  'l’arrivée complète doit rester avant 08h55 : arrivée='+completed.legs.at(-1).arrival+' ; jambes='+JSON.stringify(completed.legs.map(l=>({kind:l.kind,line:l.line,from:l.from,to:l.to,departure:l.departure,arrival:l.arrival,distanceMeters:l.distanceMeters,fromPoint:l.fromPoint,toPoint:l.toPoint})))+' ; raisons='+JSON.stringify(assessed.reasons));
+ assert.equal(parisTime(completed.legs.at(-1).arrival),'08:35','le trajet complet doit arriver à 08h35 à l’adresse de mission');
+
+ const session=H.createSession({tasks:[{...task,label:'Aller',windowKind:'arrival',windowStartMs:Date.parse(task.latestArrival),
+  windowEndMs:Date.parse(task.latestArrival),plannedArrivalDeadline:task.latestArrival}],providers:{},router});
+ await session.ingest('Aller','Correspondances',[journey]);
+ await new Promise(resolve=>setTimeout(resolve,250));
+ const view=session.view('Aller');
+ const visible=H.allBeforeDeadline(view,null)||[...(view.picks||[]).map(p=>p.journey),...(view.others||[])];
+ assert.ok(visible.some(row=>(row.legs||[]).some(l=>l.line==='L2'&&parisTime(l.departure)==='07:10'&&parisTime(l.arrival)==='08:10')),
+  'le trajet 07h10→08h10 doit être présent dans les cartes visibles de la fiche mission ; visibles='+
+  JSON.stringify(visible.map(row=>({arrival:row.arrival,legs:row.legs?.map(l=>({line:l.line,departure:l.departure,arrival:l.arrival}))}))));
+ session.dispose();
+
+
 });
