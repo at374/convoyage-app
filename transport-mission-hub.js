@@ -454,7 +454,7 @@ async function completeWalks(j,task,router,scooter,regional){
 
  const call=async(a,b)=>{
   if(!router||!a||!b)return null;
-  try{const r=await router.route(a,b);return r&&r.status==='calculated'&&r.endpointsMatched!==false&&
+  try{const r=await router.route(a,b);return r&&r.status==='calculated'&&
    finite(r.durationSeconds)&&r.durationSeconds>=0&&finite(r.distanceMeters)&&r.distanceMeters>=0?r:null;}catch(_){return null;}
  };
  // Marche entre deux points ; si elle dépasse la limite de marche et que la trottinette est activée (et sous sa distance maximale),
@@ -569,6 +569,7 @@ async function completeWalks(j,task,router,scooter,regional){
  };
  const footLeg=async(a,b,fromName,toName,{startMs,endMs})=>{
   const r=await call(a,b);if(!r)return null;
+  if(r.endpointsMatched===false)missing.push('positions GPS de marche non vérifiées : '+(fromName||'départ')+' → '+(toName||'arrivée'));
   const walkMax=Number.isFinite(task.walkMaxMeters)?task.walkMaxMeters:null;
   // Marche longue dans une zone desservie par un réseau local (Mobilités M à Grenoble…) : comparer d'abord
   // au bus/tram plutôt que d'imposer silencieusement une marche d'une heure (signalé le 19/11/2026,
