@@ -71,7 +71,7 @@ test('app uses weekly hours for multi-day pickup and delivery, and PWA pre-cache
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   assert.match(app, /texteHebdomadaire\(m\.horaires, type\)/);
   assert.match(app, /texteHebdomadaire\(m\.horaires, 'arrivee'\)/);
-  assert.match(app, /début de livraison non précisé/);
+  assert.doesNotMatch(app, /début de livraison non précisé/);
   assert.doesNotMatch(app, /plageDates\(m\.pickup_start, b\)/);
   assert.match(index, /mission-availability\.js\?v=hebdo-disponibilites-20261207/);
   assert.match(sw, /mission-availability\.js\?v=hebdo-disponibilites-20261207/);
@@ -88,6 +88,9 @@ test('actual display functions distinguish explicit delivery windows and unknown
   assert.match(fmt.arriveeTxt(m), /09:00.*18:00.*horaires livraison.*sam. fermé/);
   assert.doesNotMatch(fmt.arriveeTxt(m), /08:30/);
   const unknown = fmt.arriveeTxt({...m, delivery_start:null});
-  assert.match(unknown, /début de livraison non précisé/);
+  assert.match(unknown, /horaires livraison.*sam. fermé/);
+  assert.doesNotMatch(unknown, /non précisé/);
+  assert.match(fmt.arriveeTxt({...m, delivery_start:null, pickup_start:null}), /horaires livraison/);
+  assert.match(fmt.arriveeTxt({...m, delivery_start:null, horaires:null}), /heure non précisée/);
   assert.doesNotMatch(unknown, /2026-11-23/);
 });
