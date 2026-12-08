@@ -91,7 +91,8 @@ function createRouter({fetcher=root.fetch,endpoint=DEFAULT_ENDPOINT,maxRequests=
  if(!Number.isSafeInteger(intervalMs)||intervalMs<0)throw new Error('Invalid pedestrian request interval');
  let disposed=false,running=false,requests=0,admitted=0,failures=0,lastStarted=0,controller=null,wake=null;
  const cache=new Map(),queue=[];
- const unavailable=status=>({status,provider:'Valhalla pedestrian / OpenStreetMap'});
+ const outcomes={};
+ const unavailable=status=>{outcomes[status]=(outcomes[status]||0)+1;return {status,provider:'Valhalla pedestrian / OpenStreetMap'};};
  async function request(from,to){
   const current=new AbortController();controller=current;let timer,abort;
   const cancellation=new Promise((_,reject)=>{abort=()=>reject(new Error('Pedestrian request cancelled'));current.signal.addEventListener('abort',abort,{once:true});});
@@ -127,7 +128,7 @@ function createRouter({fetcher=root.fetch,endpoint=DEFAULT_ENDPOINT,maxRequests=
     // Échecs CONSÉCUTIFS : un succès remet le compteur à zéro. Avant le 14/11/2026 le compteur était cumulatif :
     // deux incidents passagers du serveur public coupaient toutes les marches suivantes (diagnostic réel :
     // 104 requêtes, 2 échecs, puis 0 marche calculée sur les axes restants).
-    try{const routed=await request(item.from,item.to);failures=0;item.resolve(routed);}
+    try{const routed=await request(item.from,item.to);failures=0;outcomes.calculated=(outcomes.calculated||0)+1;item.resolve(routed);}
     catch(error){if(!disposed&&!error.pairUnavailable)failures++;if(error.rateLimited)cooldowns.set(base.href,Date.now()+error.retryAfterMs);
      item.resolve(unavailable(disposed?'cancelled':error.rateLimited?'rate_limited':error.pairUnavailable?'route_unavailable':'unavailable'));}
    }
@@ -147,7 +148,7 @@ function createRouter({fetcher=root.fetch,endpoint=DEFAULT_ENDPOINT,maxRequests=
   pump().catch(()=>{});return pending;
  }
  return {mode:bike?'bicycle':'pedestrian',route,dispose:()=>{if(disposed)return;disposed=true;controller?.abort();wake?.();for(const item of queue.splice(0))item.resolve(unavailable('cancelled'));cache.clear();},
-  stats:()=>({requests,failures,queued:queue.length,disposed})};
+  stats:()=>({requests,failures,queued:queue.length,disposed,outcomes:{...outcomes}})};
 }
 function instant(value){
  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/.test(value))return NaN;
