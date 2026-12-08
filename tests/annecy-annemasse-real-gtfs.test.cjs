@@ -172,4 +172,16 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
   'l’arrivée complète doit rester avant 08h55 : arrivée='+completed.legs.at(-1).arrival+' ; jambes='+JSON.stringify(completed.legs.map(l=>({kind:l.kind,line:l.line,from:l.from,to:l.to,departure:l.departure,arrival:l.arrival,distanceMeters:l.distanceMeters,fromPoint:l.fromPoint,toPoint:l.toPoint})))+' ; raisons='+JSON.stringify(assessed.reasons));
  assert.equal(parisTime(completed.legs.at(-1).arrival),'08:35','le trajet complet doit arriver à 08h35 à l’adresse de mission');
 
+ const session=H.createSession({tasks:[{...task,label:'Aller',windowKind:'arrival',windowStartMs:Date.parse(task.latestArrival),
+  windowEndMs:Date.parse(task.latestArrival),plannedArrivalDeadline:task.latestArrival}],providers:{},router});
+ await session.ingest('Aller','Correspondances',[journey]);
+ await new Promise(resolve=>setTimeout(resolve,250));
+ const view=session.view('Aller');
+ const visible=H.allBeforeDeadline(view,null)||[...(view.picks||[]).map(p=>p.journey),...(view.others||[])];
+ assert.ok(visible.some(row=>(row.legs||[]).some(l=>l.line==='L2'&&parisTime(l.departure)==='07:10'&&parisTime(l.arrival)==='08:10')),
+  'le trajet 07h10→08h10 doit être présent dans les cartes visibles de la fiche mission ; visibles='+
+  JSON.stringify(visible.map(row=>({arrival:row.arrival,legs:row.legs?.map(l=>({line:l.line,departure:l.departure,arrival:l.arrival}))}))));
+ session.dispose();
+
+
 });
