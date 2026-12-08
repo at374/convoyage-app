@@ -167,3 +167,19 @@ jobs:
                       print('SNCF_DATASET',d.get('dataset_id'),d.get('metas',{}).get('default',{}).get('title'))
               except Exception as e: print('SNCF_CATALOG_ERROR',q,str(e))
           PY
+      - name: Inspect official station records and timetable attachments
+        run: |
+          python3 - <<'PY'
+          import json,urllib.parse,urllib.request
+          base='https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets/'
+          for dataset in ['horaires-sncf','liste-des-quais','liste-des-gares']:
+              try:
+                  with urllib.request.urlopen(base+dataset,timeout=25) as f: meta=json.load(f)
+                  print('SNCF_METADATA',dataset,json.dumps({k:meta.get(k) for k in ['attachments','fields','metas']},ensure_ascii=False)[:18000])
+                  if dataset=='horaires-sncf': continue
+                  for city in ['Annecy','Annemasse']:
+                      url=base+dataset+'/records?'+urllib.parse.urlencode({'where':"search("+json.dumps(city)+")",'limit':50})
+                      with urllib.request.urlopen(url,timeout=25) as f: data=json.load(f)
+                      for record in data.get('results',[]): print('SNCF_RECORD',dataset,city,json.dumps(record,ensure_ascii=False))
+              except Exception as e: print('SNCF_RECORD_ERROR',dataset,str(e))
+          PY
