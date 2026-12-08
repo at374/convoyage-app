@@ -18,10 +18,21 @@
     if (!b || a.date === b.date) return a.jour + ' ' + a.date;
     return 'du ' + a.jour + ' ' + a.date + ' au ' + b.jour + ' ' + b.date;
   }
-  function texteHebdomadaire(horaires, sens) {
+  function texteHebdomadaire(horaires, sens, debut, fin) {
     const jours = horaires && horaires[sens] && horaires[sens].jours;
     if (!jours || typeof jours !== 'object') return '';
+    // Si une période de mission est fournie, ne montrer que les jours de semaine
+    // réellement compris dans cette période (et non toute la grille hebdomadaire).
+    const concernes = new Set();
+    if (debut) {
+      const a = Date.parse(debut), b = Date.parse(fin || debut);
+      if (Number.isFinite(a) && Number.isFinite(b) && b >= a) {
+        const fmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', timeZone: 'Europe/Paris' });
+        for (let t = a, n = 0; t <= b && n < 400; t += 6 * 60 * 60 * 1000, n++) concernes.add(fmt.format(new Date(t)));
+      }
+    }
     const valeurs = JOURS.map(([nom, court]) => {
+      if (concernes.size && !concernes.has(nom)) return null;
       if (!Object.prototype.hasOwnProperty.call(jours, nom)) return null;
       const v = jours[nom];
       const txt = Array.isArray(v) && v.length
