@@ -225,37 +225,50 @@ jobs:
               print('STATION_SIDE_FOOTWAY_CANDIDATES',city,json.dumps(candidates[:12],ensure_ascii=False))
               if not candidates:print('STATION_SIDE_FOOTWAY_MISSING',city)
           PY
-      - name: Verify IGN pedestrian routes to adjacent mapped footways
+      - name: Measure exact station-side IGN snap gaps without accepting false access
         run: |
           node <<'JS'
+          const fs=require('fs');
           const {validateIGN}=require('./transport-walking.js');
           const platforms=require('./station-platforms.json');
+          const pairs=[
+            ['Annecy SNCF arrival to Sibra Gare Quai Sud GSU1',{lat:45.902047,lon:6.121826},platforms.annecy_sibra_gsu1],
+            ['Annemasse SNCF arrival to coach bay 1',{lat:46.199245,lon:6.236431},platforms.annemasse_coach_bay_1]
+          ];
+          const report={generatedAt:new Date().toISOString(),pairs:[]};
           (async()=>{
-            const pairs=[
-              ['Annecy SNCF arrival to Sibra Gare Quai Sud GSU1',{lat:45.902047,lon:6.121826},platforms.annecy_sibra_gsu1],
-              ['Annemasse SNCF arrival to coach bay 1',{lat:46.199245,lon:6.236431},platforms.annemasse_coach_bay_1]
-            ];
-            const failures=[];
+            let failures=0;
             for(const [label,from,to] of pairs){
-              if(!to?.resolved){failures.push(label+': no mapped footway connection');continue;}
-              let verified=false;
+              const entry={label,from,to,attempts:[]};
               for(const resource of ['bdtopo-valhalla','bdtopo-osrm','bdtopo-pgr']){
                 try{
                   const url=new URL('https://data.geopf.fr/navigation/itineraire');
                   url.search=new URLSearchParams({resource,start:from.lon+','+from.lat,end:to.lon+','+to.lat,profile:'pedestrian',optimization:'shortest',geometryFormat:'geojson',distanceUnit:'meter',timeUnit:'second',crs:'EPSG:4326'});
                   const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
                   if(!response.ok)throw Error('HTTP '+response.status);
-                  const route=validateIGN(await response.json(),from,to);
-                  console.log('REAL_PLATFORM_ROUTE',JSON.stringify({label,resource,status:route.endpointsMatched?'matched':'not-confirmed',distanceMeters:route.distanceMeters,startGapMeters:route.startGapMeters,endGapMeters:route.endGapMeters,accessWayId:to.accessWayId,gapToPlatformMeters:to.gapToPlatformMeters}));
-                  if(route.endpointsMatched){verified=true;break;}
-                }catch(e){console.log('REAL_PLATFORM_ROUTE_ATTEMPT',JSON.stringify({label,resource,error:e.message}));}
+                  const data=await response.json();
+                  const route=validateIGN(data,from,to);
+                  const result={resource,status:route.endpointsMatched?'matched':'not-confirmed',distanceMeters:route.distanceMeters,startGapMeters:route.startGapMeters,endGapMeters:route.endGapMeters,geometryStart:route.geometry[0],geometryEnd:route.geometry.at(-1),accessWayId:to.accessWayId,gapToPlatformMeters:to.gapToPlatformMeters};
+                  entry.attempts.push(result);
+                  console.log('REAL_PLATFORM_ROUTE',JSON.stringify(result));
+                  if(route.endpointsMatched)entry.verified=true;
+                }catch(error){entry.attempts.push({resource,error:error.message});}
                 await new Promise(resolve=>setTimeout(resolve,1000));
               }
-              if(!verified)failures.push(label+': no IGN route snapped to both requested endpoints');
+              if(!entry.verified){failures++;entry.status='not-confirmed';}
+              else entry.status='matched';
+              report.pairs.push(entry);
             }
-            if(failures.length)throw Error('Pedestrian access not verified: '+failures.join('; '));
-          })().catch(e=>{console.error(e);process.exitCode=1;});
+            fs.writeFileSync('station-ign-snap-report.json',JSON.stringify(report,null,2));
+            if(failures)throw Error(failures+' station access route(s) remain unverified; detailed snap report retained');
+          })().catch(error=>{console.error(error);process.exitCode=1;});
           JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: station-ign-snap-report
+          path: station-ign-snap-report.json
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: station-pedestrian-osm
