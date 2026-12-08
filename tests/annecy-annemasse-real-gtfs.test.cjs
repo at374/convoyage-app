@@ -163,15 +163,28 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
  }};
  if(process.env.IGN_LIVE_WALKS==='1'){
   const W=require('../transport-walking.js');
-  const live=W.createRouter({maxRequests:8,timeoutMs:8000});
+  const live=W.createRouter({maxRequests:100,timeoutMs:8000});
+  const cache=new Map();
+  const cached={route(a,b){const key=JSON.stringify([a.lat,a.lon,b.lat,b.lon]);if(!cache.has(key))cache.set(key,live.route(a,b));return cache.get(key);}};
   try{
-   const actual=await H.completeWalks(journey,task,live);
-   const walks=actual.legs.filter(l=>l.kind==='walk');
-   console.log('ANNEMASSE LIVE WALKS',JSON.stringify(walks.map(l=>({distanceMeters:l.distanceMeters,departure:l.departure,arrival:l.arrival}))));
-   assert.ok(walks.length>=2,'real access and egress walks required');
-   assert.ok(walks.every(l=>Number.isFinite(l.distanceMeters)&&l.distanceMeters>=0));
-   assert.ok(walks.reduce((sum,l)=>sum+l.distanceMeters,0)<=3000);
-   assert.ok(Date.parse(actual.legs.at(-1).arrival)<=Date.parse(task.latestArrival));
+   const candidates=[route,...(result.rows||[]).filter(r=>r!==route)].slice(0,38);
+   const report=[];
+   for(const candidate of candidates){
+    const j=H.fromGTFS([candidate],'Correspondances')[0];
+    if(!j)continue;
+    const actual=await H.completeWalks(j,task,cached);
+    const assessed=H.assess(actual,task);
+    const walks=actual.legs.filter(l=>l.kind==='walk');
+    const total=walks.reduce((sum,l)=>sum+(Number.isFinite(l.distanceMeters)?l.distanceMeters:0),0);
+    report.push({priority:candidate===route,walks:walks.map(l=>({distanceMeters:l.distanceMeters,departure:l.departure,arrival:l.arrival})),total,arrival:actual.legs.at(-1)?.arrival,reasons:assessed.reasons});
+   }
+   console.log('ANNEMASSE LIVE REPORT',JSON.stringify({candidates:candidates.length,uniqueRequests:cache.size,report}));
+   const priority=report[0];
+   assert.ok(priority?.priority&&priority.walks.length>=2,'real access and egress walks required');
+   assert.ok(priority.walks.every(l=>Number.isFinite(l.distanceMeters)&&l.distanceMeters>=0));
+   assert.ok(priority.total<=3000);
+   assert.ok(!priority.reasons.some(r=>/marche.*(?:non calculée|sans durée)|positions GPS.*non vérifiées/i.test(r)));
+   assert.ok(Date.parse(priority.arrival)<=Date.parse(task.latestArrival));
   }finally{live.dispose();}
  }
  const completed=await H.completeWalks(journey,task,router);
