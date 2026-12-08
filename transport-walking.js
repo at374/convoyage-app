@@ -172,10 +172,12 @@ function createRouter(options={}){
   if(distance(from,to)>3000)return {status:'walk_limit_exceeded'};
   const first=await primary.route(from,to);
   if(disposed||first.status==='cancelled'||first.status==='budget_exceeded')return first;
-  if(first.status==='calculated'&&first.distanceMeters<=3000)return first;
+  if(first.status==='calculated'&&first.distanceMeters<=3000&&first.endpointsMatched)return first;
   const second=await fallback.route(from,to);
-  if(second.status==='calculated')return second.distanceMeters<=3000?second:{status:'walk_limit_exceeded'};
-  return first.status==='calculated'?{status:'walk_limit_exceeded'}:second;
+  if(second.status==='calculated'&&second.distanceMeters<=3000&&second.endpointsMatched)return second;
+  if(first.status==='calculated'&&first.distanceMeters<=3000)return first;
+  if(second.status==='calculated'&&second.distanceMeters<=3000)return second;
+  return first.status==='calculated'||second.status==='calculated'?{status:'walk_limit_exceeded'}:second;
  },dispose(){disposed=true;primary.dispose();fallback.dispose();},stats(){return {...primary.stats(),ign:fallback.stats()};}};
 }
 function instant(value){
@@ -207,6 +209,8 @@ function assessJourney(row,task,walks){
  const access=matches(walks.access,task.from,row.originStop)?walks.access.durationSeconds:null;
  const egress=matches(walks.egress,row.destinationStop,task.to)?walks.egress.durationSeconds:null;
  const transfer=matches(walks.transfer,row.transferStop,row.transferDestinationStop)?walks.transfer.durationSeconds:null;
+ const totalWalkMeters=[walks.access,walks.egress,row.interNetwork?walks.transfer:null].reduce((sum,r)=>sum+(r?.status==='calculated'&&Number.isFinite(r.distanceMeters)?r.distanceMeters:0),0);
+ if(totalWalkMeters>3000)return {...base,status:'walk_limit_exceeded',totalWalkMeters};
  let status='partial';
  if(access!==null&&earliest!==null&&earliest+access*1000>departure)status='departure_too_early';
  else if(egress!==null&&deadline!==null&&arrival+egress*1000>deadline)status='arrival_too_late';
