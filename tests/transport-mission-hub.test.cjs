@@ -545,7 +545,7 @@ test('quotas cars : réserver quatre couples piétons par opérateur indépendam
  const fs=require('node:fs');
  const source=fs.readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
  assert.match(source,/coachWalkPairs:\{flixbus:0,blablacarBus:0\}/);
- assert.match(source,/selectWithinBudget\(toWalk,coachSource\?4:8\)/);
+ assert.match(source,/selectWithinBudget\(toWalk\.filter\(t=>!railDone\.has\(t\)\),coachSource\?4:8\)/);
  assert.match(source,/s\.walkPairs\.size-before/);
  assert.match(source,/coachKey\?s\.coachWalkPairs\[coachKey\]:s\.regularWalkPairs/);
 });
@@ -571,10 +571,17 @@ test('échec du routage piéton : aucune carte ne reste bloquée en calcul',asyn
 test('cars : deuxième lot piéton même si un TER est déjà réalisable',()=>{
  const fs=require('node:fs');
  const source=fs.readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
- assert.match(source,/rest\.length&&\(coachSource\|\|!s\.items\.some\(x=>x\.feasible\)\)/);
+ assert.match(source,/if\(!disposed&&rest\.length\)/);
  assert.match(source,/select\(list,Math\.max\(0,limit-used\)\)/);
  assert.match(source,/selectWithinBudget\(rest,coachSource\?8:16\)/);
  assert.match(source,/s\.regularWalkPairs\+=added/);
+});
+
+test('TER : réserve piétonne indépendante des cars et du quota local',()=>{
+ const source=require('node:fs').readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
+ assert.match(source,/railCandidates=coachSource\?\[\]:toWalk\.filter\(rail\)/);
+ assert.match(source,/16-\(s\.railWalkPairs\|\|0\)/);
+ assert.match(source,/s\.railWalkPairs=\(s\.railWalkPairs\|\|0\)\+s\.walkPairs\.size-before/);
 });
 
 test('fusion doublons : faisabilité prioritaire sur prix connu',()=>{
