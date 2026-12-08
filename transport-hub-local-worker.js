@@ -2,7 +2,7 @@
    se font ICI, hors du fil de l'écran (l'application ne se fige plus pendant le calcul). Résultat identique au calcul
    sur le fil principal : mêmes fonctions (transport-gtfs-loader / -index / -fares). */
 'use strict';
-importScripts('transport-catalogue.js','transport-gtfs-index.js?v=proximite-gtfs-20261125','transport-gtfs-time.js','transport-gtfs-federation.js?v=tac-multi-lignes-20261207','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=low-memory-20261204','transport-gtfs-flex-courses.js');
+importScripts('transport-catalogue.js','transport-gtfs-index.js?v=proximite-gtfs-20261125','transport-gtfs-time.js','transport-gtfs-federation.js?v=annemasse-0810-federation-20261208','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=low-memory-20261204','transport-gtfs-flex-courses.js');
 const feeds=new Map();
 let readyFeedLimit=2;
 const downloads=new Map();

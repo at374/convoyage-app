@@ -35,8 +35,13 @@ test('runCorrespondances rend la main entre deux paires de réseaux (23/11/2026 
  const yields=(body.match(/await yieldToOtherPendingRequests\(\)/g)||[]).length;
  assert.ok(yields>=2,'au moins une cession après le traitement même-réseau et une après chaque paire inter-réseaux');
 });
-test('le worker est chargé avec une version d’URL (cache-busting), alignée avec sw.js',()=>{
- assert.match(hub,/new r\.Worker\('transport-hub-local-worker\.js\?v=[^']+'\)/);
+test('les URL versionnées du worker et de la fédération sont strictement alignées avec le cache service worker',()=>{
+ const hubWorker=hub.split("new r.Worker('")[1]?.split("')")[0];
+ const cachedWorker='transport-hub-local-worker.js?v='+(sw.split("'transport-hub-local-worker.js?v=")[1]||'').split("'")[0];
+ assert.ok(hubWorker&&cachedWorker);assert.equal(hubWorker,cachedWorker);
+ const workerFederation='transport-gtfs-federation.js?v='+(w.split("'transport-gtfs-federation.js?v=")[1]||'').split("'")[0];
+ const cachedFederation='transport-gtfs-federation.js?v='+(sw.split("'transport-gtfs-federation.js?v=")[1]||'').split("'")[0];
+ assert.ok(workerFederation&&cachedFederation);assert.equal(workerFederation,cachedFederation);
 });
 test('les paires de réseaux non adjacentes sont filtrées avant crossNetworkTrips, worker et repli sur le fil principal (23/11/2026 : « toutes les recherches sont trop longues »)',()=>{
  // bbox transmise au worker, pour que bboxesNear puisse filtrer les paires non pertinentes là-bas.
