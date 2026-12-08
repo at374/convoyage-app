@@ -171,7 +171,8 @@ function createRouter(options={}){
   if(!point(from)||!point(to)||disposed)return primary.route(from,to);
   if(distance(from,to)>3000)return {status:'walk_limit_exceeded'};
   const first=await primary.route(from,to);
-  if(disposed||first.status==='cancelled'||first.status==='budget_exceeded')return first;
+  if(disposed||first.status==='cancelled')return first;
+  // IGN has an independent bounded request budget; exhausting Valhalla must not disable it.
   if(first.status==='calculated'&&first.distanceMeters<=3000&&first.endpointsMatched)return first;
   const second=await fallback.route(from,to);
   if(second.status==='calculated'&&second.distanceMeters<=3000&&second.endpointsMatched)return second;
