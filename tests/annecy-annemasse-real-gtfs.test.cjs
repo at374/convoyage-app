@@ -54,6 +54,7 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
  });
  const directCandidates=activeSncf.filter(trip=>(trip.stops||[]).some(stop=>/annecy|annemasse/i.test(stop.stopName||''))).slice(0,40).map(trip=>({tripId:trip.tripId,line:trip.line,stops:(trip.stops||[]).filter(stop=>/annecy|annemasse/i.test(stop.stopName||'')).map(stop=>({name:stop.stopName,departure:stop.departure,arrival:stop.arrival}))}));
  assert.ok(directLex.length>0,'la course 07:10→08:10 est absente des courses SNCF actives le '+date+' ; courses actives Annecy/Annemasse='+JSON.stringify(directCandidates));
+ assert.ok(directExact.length>0,'la course 34344 doit être interrogeable directement par ses arrêts Annecy et Annemasse ; targetActive='+JSON.stringify(targetActive));
  const origin={lat:45.93561,lon:6.09269};
  const destination={lat:46.194003,lon:6.256708};
  for(const deadline of ['08:55','10:00'])for(const radius of [1000,3000]){
