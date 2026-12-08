@@ -154,3 +154,16 @@ jobs:
                           print('RESOURCE',r.get('title'),r.get('format'),r.get('url'))
               except Exception as e: print('CATALOG_ERROR',q,str(e))
           PY
+      - name: Query SNCF official open data catalog
+        run: |
+          python3 - <<'PY'
+          import json,urllib.parse,urllib.request
+          base='https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets?'
+          for q in ['routier','arrêts','TER']:
+              try:
+                  url=base+urllib.parse.urlencode({'where':"search("+json.dumps(q)+")",'limit':50})
+                  with urllib.request.urlopen(url,timeout=25) as f: data=json.load(f)
+                  for d in data.get('results',[]):
+                      print('SNCF_DATASET',d.get('dataset_id'),d.get('metas',{}).get('default',{}).get('title'))
+              except Exception as e: print('SNCF_CATALOG_ERROR',q,str(e))
+          PY
