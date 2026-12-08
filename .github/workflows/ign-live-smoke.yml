@@ -11,7 +11,7 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,7 +40,11 @@ jobs:
           (async()=>{
             const pairs=[
               [{lat:45.9010801,lon:6.1215734},{lat:45.902047,lon:6.121826}],
-              [{lat:46.199245,lon:6.236431},{lat:46.198679,lon:6.237623}]
+              [{lat:46.199245,lon:6.236431},{lat:46.198679,lon:6.237623}],
+              // Candidate bus-station locations; not certified platform coordinates.
+              [{lat:45.9010801,lon:6.1215734},{lat:45.901001,lon:6.121750}],
+              [{lat:46.199700,lon:6.238240},{lat:46.198679,lon:6.237623}],
+              [{lat:46.199700,lon:6.238240},{lat:46.194003,lon:6.256708}]
             ];
             for(const [from,to] of pairs)for(const resource of ['bdtopo-osrm','bdtopo-valhalla','bdtopo-pgr']){
               try{
