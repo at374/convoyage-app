@@ -407,7 +407,9 @@ async function dmPages(page, cote, idVille) {
       const e = new Error('non connecté à DriiveMe (liste de trajets à 1 € seulement : session expirée)'); e.connexion = true; throw e;
     }
     let nouveaux = 0; for (const m of x.missions) if (!out.has(m.external_id)) { out.set(m.external_id, m); nouveaux++; }
-    if (x.cartes < TAILLE_PAGE || !nouveaux) { complet = true; break; }
+    if (x.cartes < TAILLE_PAGE) { complet = true; break; }
+    // Une page pleine sans nouvel identifiant indique une pagination répétée ou bloquée :
+    // arrêter sans la déclarer complète, pour ne pas valider une couverture fictive.
   }
   return { missions: [...out.values()], pages, complet };
 }
@@ -1045,7 +1047,7 @@ async function runSync() {
   // ci-dessus (`etatPrecedent.ok === false`) remettait `echecsPrecedents` à 0 à chaque fois : la pause restait
   // bloquée à 20 min (échec « n°1 ») en boucle pendant plus de 24h, au lieu de s'allonger (20 → 40 → 80 → 160),
   // et le robot retentait trop souvent pour laisser le blocage se lever. `ok` doit refléter le blocage.
-  const ok = statut !== 'erreur' && !cloudflareBloque && !blocageSilencieux;
+  const ok = statut === 'ok' && depsOk === aLire.length && !cloudflareBloque && !blocageSilencieux;
   const etatResp = await fetch(`${SUPABASE_URL}/rest/v1/sources_etat?on_conflict=user_id,platform`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, Prefer: 'resolution=merge-duplicates,return=minimal' },
