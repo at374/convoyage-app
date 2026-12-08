@@ -183,13 +183,9 @@ jobs:
               if item.get('type')=='node' and 'lat' in item and 'lon' in item:
                   lat,lon=float(item['lat']),float(item['lon'])
               else:
-                  coords=item.get('geometry') or []
-                  if not coords:
-                      print('PLATFORM_WITHOUT_GEOMETRY',key,item.get('type'),item.get('id'))
-                      out[key]={'resolved':False,'candidateCount':1}
-                      continue
-                  lat=sum(float(p['lat']) for p in coords)/len(coords)
-                  lon=sum(float(p['lon']) for p in coords)/len(coords)
+                  print('PLATFORM_AREA_IS_NOT_ACCESS_POINT',key,item.get('type'),item.get('id'),json.dumps(item.get('tags',{}),ensure_ascii=False))
+                  out[key]={'resolved':False,'reason':'Platform area centroid is not a verified pedestrian entrance','candidateCount':1}
+                  continue
               out[key]={'resolved':True,'osmType':item.get('type'),'osmId':item.get('id'),'name':item.get('tags',{}).get('name'),'ref':item.get('tags',{}).get('ref'),'lat':lat,'lon':lon}
           pathlib.Path('station-platforms.json').write_text(json.dumps(out))
           print('PLATFORM_RESOLUTION',json.dumps(out,ensure_ascii=False))
