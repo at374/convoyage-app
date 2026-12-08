@@ -6044,13 +6044,15 @@ function allBeforeDeadline(view,next){
    !(j.reasons||[]).some(r=>impossible.test(r))&&
    !(j.legs||[]).some(l=>l.kind==='walk'&&Number.isFinite(Number(l.distanceMeters))&&Number(l.distanceMeters)>maxWalkMeters));
  const seen=new Set([boardingKey(next)].filter(Boolean)),selected=[];
- for(const journey of pool.sort((a,b)=>ms(a.departure)-ms(b.departure)||ms(a.arrival)-ms(b.arrival))){
+ const quality=j=>j.feasible?0:j.scheduled?1:2;
+ const walk=j=>(j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'&&Number.isFinite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0);
+ for(const journey of pool.sort((a,b)=>quality(a)-quality(b)||missingWalkLabels(a,task).length-missingWalkLabels(b,task).length||walk(a)-walk(b)||ms(a.departure)-ms(b.departure)||ms(a.arrival)-ms(b.arrival))){
   const key=boardingKey(journey);
   if(key&&seen.has(key))continue;
   if(key)seen.add(key);
   selected.push(journey);
  }
- return selected;
+ return selected.sort((a,b)=>ms(a.departure)-ms(b.departure)||ms(a.arrival)-ms(b.arrival));
 }
 // 28/11/2026 (demande Laurent : boutons « Rechercher un autre trajet avant/après ») : parmi les
 // propositions déjà reçues mais pas affichées dans les 6 cartes de base, cherche celles dont le départ
