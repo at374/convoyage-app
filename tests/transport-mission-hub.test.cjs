@@ -52,6 +52,21 @@ test('marches d’approche et finale ajoutées ; Réalisable avec 15 min de marg
  assert.ok(x.slackMinutes>=15,'avance '+x.slackMinutes);assert.equal(x.feasible,true);assert.equal(x.status,'Réalisable');
 });
 
+test('marches calculées conservées si les raccordements GPS restent non confirmés',async()=>{
+ const task={label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,0),walkMaxMeters:3000};
+ const j={source:'TER',sources:['TER'],legs:[bus(at(8,0),at(8,30),STOP1,STOP2)]};
+ const router={route:async(a,b)=>{
+  const d=H.meters(a,b)*1.3;
+  return {status:'calculated',distanceMeters:d,durationSeconds:Math.round(d/1.2),geometry:[a,b],from:a,to:b,endpointsMatched:false};
+ }};
+ const result=H.assess(await H.completeWalks(j,task,router),task);
+ assert.equal(result.legs.length,3,'les deux marches restent affichées autour du TER');
+ assert.ok(result.walkMeters<=3000,'la marche cumulée doit rester sous 3 km');
+ assert.equal(result.feasible,false,'un raccordement GPS non confirmé interdit le statut réalisable');
+ assert.equal(result.status,'Transport non confirmé');
+ assert.match(result.statusDetail,/positions GPS de marche non vérifiées/);
+});
+
 test('fenêtre de prise en charge : avance calculée depuis 09:00 et non depuis la fin 11:50',()=>{
  const task={label:'Aller',from:HOME,to:MISSION,windowKind:'arrival',windowStartMs:Date.parse(at(9,0)),windowEndMs:Date.parse(at(11,50)),latestArrival:at(11,50),marginMinutes:5};
  const journey={source:'TER',sources:['TER'],missing:[],legs:[bus(at(8,0),at(8,30),HOME,MISSION,{line:'TEST'})]};

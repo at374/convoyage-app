@@ -432,7 +432,8 @@ function isFoot(l){return !!l&&(l.kind==='walk'||l.kind==='scooter');}
 function walkLeg(route,from,to,fromName,toName,depMs){
  return leg({kind:'walk',mode:'Marche',from:fromName,to:toName,fromPoint:from,toPoint:to,
   departure:new Date(depMs).toISOString(),arrival:new Date(depMs+route.durationSeconds*1000).toISOString(),
-  distanceMeters:route.distanceMeters,durationSeconds:route.durationSeconds,walkSource:/^IGN\b/i.test(route.provider||'')?'ign':'valhalla',geometry:route.geometry,steps:route.steps});
+  distanceMeters:route.distanceMeters,durationSeconds:route.durationSeconds,walkSource:/^IGN\b/i.test(route.provider||'')?'ign':'valhalla',
+  gpsEndpointsMatched:route.endpointsMatched===true,geometry:route.geometry,steps:route.steps});
 }
 async function completeWalks(j,task,router,scooter,regional){
  // Filet de sécurité P21 pour toutes les sources (pas seulement « Suisse ») : cf. retaillerP21 ci-dessus.
@@ -538,14 +539,16 @@ async function completeWalks(j,task,router,scooter,regional){
    const tailArr=ms(tailLeg.arrival);
    if(!Number.isFinite(tailArr))return null;
    if(Number.isFinite(tailArr)){let tail=null;try{tail=await call(tailLeg.toPoint,b);}catch(_){}
-    if(!tail||tail.endpointsMatched!==true)return null;
+    if(!tail)return null;
+    if(tail.endpointsMatched!==true)missing.push('positions GPS de marche non vérifiées : '+(tailLeg.to||fromName)+' → '+toName);
     chosen=[...chosen,walkLeg(tail,tailLeg.toPoint,b,tailLeg.to||fromName,toName,tailArr)];}
   }
   if(headLeg&&headLeg.fromPoint&&meters(a,headLeg.fromPoint)>SAME_POINT_M){
    const headDep=ms(headLeg.departure);
    if(!Number.isFinite(headDep))return null;
    if(Number.isFinite(headDep)){let head=null;try{head=await call(a,headLeg.fromPoint);}catch(_){}
-    if(!head||head.endpointsMatched!==true)return null;
+    if(!head)return null;
+    if(head.endpointsMatched!==true)missing.push('positions GPS de marche non vérifiées : '+fromName+' → '+(headLeg.from||toName));
     chosen=[walkLeg(head,a,headLeg.fromPoint,fromName,headLeg.from||toName,headDep-head.durationSeconds*1000),...chosen];}
   }
   // Le rabattement ne doit pas avancer le départ à pied avant la disponibilité.
@@ -878,6 +881,8 @@ function assess(j,task,fareFor){
   if(!expected||!pt(actual)||meters(expected,pt(actual))>1)
    reasons.push('marche vers le point GPS exact '+(side==='from'?'de départ':'d’arrivée')+' non calculée');
  }
+ if(legs.some(l=>l.kind==='walk'&&l.gpsEndpointsMatched===false))
+  reasons.push('positions GPS de marche non vérifiées : raccordement piéton à confirmer');
  const dep=ms(legs[0]?.departure),arr=ms(legs[legs.length-1]?.arrival);
  let chrono=Number.isFinite(dep)&&Number.isFinite(arr)&&arr>=dep,prev=dep;
  for(const l of legs){const a=ms(l.departure),b=ms(l.arrival);
