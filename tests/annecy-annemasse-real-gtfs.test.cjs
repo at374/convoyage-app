@@ -165,9 +165,9 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
   const W=require('../transport-walking.js');
   const live=W.createRouter({maxRequests:100,timeoutMs:8000});
   const cache=new Map();
-  const cached={route(a,b){const key=JSON.stringify([a.lat,a.lon,b.lat,b.lon]);if(!cache.has(key))cache.set(key,live.route(a,b));return cache.get(key);}};
+  const cached={route(a,b){const key=JSON.stringify([a.lat,a.lon,b.lat,b.lon]);if(!cache.has(key))cache.set(key,live.route(a,b).then(r=>{console.log('WALK ROUTE',JSON.stringify({from:a,to:b,status:r.status,reason:r.reason,provider:r.provider,distance:r.distanceMeters,startGap:r.startGapMeters,endGap:r.endGapMeters,matched:r.endpointsMatched}));return r;}));return cache.get(key);}};
   try{
-   const candidates=[route,...(result.rows||[]).filter(r=>r!==route)].slice(0,38);
+   const candidates=[route,...matching.filter(r=>r!==route),...(result.rows||[]).filter(r=>r!==route&&!matching.includes(r))].slice(0,38);
    const report=[];
    for(const candidate of candidates){
     const j=H.fromGTFS([candidate],'Correspondances')[0];
@@ -178,7 +178,7 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
     const total=walks.reduce((sum,l)=>sum+(Number.isFinite(l.distanceMeters)?l.distanceMeters:0),0);
     report.push({priority:candidate===route,walks:walks.map(l=>({distanceMeters:l.distanceMeters,departure:l.departure,arrival:l.arrival})),total,arrival:actual.legs.at(-1)?.arrival,reasons:assessed.reasons});
    }
-   console.log('ANNEMASSE LIVE REPORT',JSON.stringify({candidates:candidates.length,uniqueRequests:cache.size,report}));
+   console.log('ANNEMASSE LIVE REPORT',JSON.stringify({candidates:candidates.length,uniqueRequests:cache.size,routerStats:live.stats(),report}));
    const priority=report[0];
    assert.ok(priority?.priority&&priority.walks.length>=2,'real access and egress walks required');
    assert.ok(priority.walks.every(l=>Number.isFinite(l.distanceMeters)&&l.distanceMeters>=0));
