@@ -115,3 +115,11 @@ test('address-level times require a complete coordinate-bound approach or exit p
  assert.equal(incomplete.doorDeparture,null);assert.equal(incomplete.doorArrival,null);
  assert.equal(incomplete.realizable,false);assert.equal(incomplete.status,'partial');
 });
+
+test('cumulative access and egress walking cannot exceed 3000 meters',()=>{
+ const row=journey(),task={from,to};
+ const walks={access:{...calculated(from,to),distanceMeters:1500},egress:{...calculated(from,to),distanceMeters:1500}};
+ assert.equal(w.assessJourney(row,task,walks).status,'fits_calculated_walks');
+ walks.egress.distanceMeters=1501;
+ assert.equal(w.assessJourney(row,task,walks).status,'walk_limit_exceeded');
+});
