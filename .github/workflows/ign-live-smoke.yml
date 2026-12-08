@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'transport-walking.js'
+      - 'tests/annecy-annemasse-real-gtfs.test.cjs'
       - '.github/workflows/ign-live-smoke.yml'
   workflow_dispatch:
 permissions:
@@ -10,7 +11,7 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,3 +33,11 @@ jobs:
             console.log('Validated route',result.distanceMeters,result.durationSeconds);
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
+      - name: Verify real Annecy Annemasse walking
+        env:
+          IGN_LIVE_WALKS: '1'
+        run: |
+          for f in sibra-annecy.zip national-sncf-aura.zip tac-annemasse.zip cars-region-haute-savoie.zip; do
+            test -s "data/gtfs/$f" || { echo "Missing GTFS archive: $f"; exit 1; }
+          done
+          node --test --test-name-pattern="worker de production" tests/annecy-annemasse-real-gtfs.test.cjs
