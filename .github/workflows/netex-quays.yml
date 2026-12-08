@@ -94,6 +94,7 @@ jobs:
           const b=rows.find(x=>x.id==='FR:74012:ZE:57669:HAUTExSAVOIE');
           if(!a||!b)throw Error('Official quay candidates missing');
           (async()=>{
+            const failures=[];
             const pairs=[
               ['Annecy Sibra to regional quay',{lat:45.9010801,lon:6.1215734},a],
               ['Annemasse regional quay to TAC',b,{lat:46.198679,lon:6.237623}],
@@ -111,6 +112,7 @@ jobs:
               }catch(e){console.log('QUAY_ROUTE',JSON.stringify({label,resource,error:e.message}));}
               await new Promise(resolve=>setTimeout(resolve,1000));
             }
+            if(failures.length)throw Error('Unconfirmed platform access: '+failures.join('; '));
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
       - name: Inspect mapped pedestrian entrances and platform access
@@ -210,7 +212,7 @@ jobs:
               if(!response.ok)throw Error(label+' HTTP '+response.status);
               const route=validateIGN(await response.json(),from,to);
               console.log('REAL_PLATFORM_ROUTE',JSON.stringify({label,platform:to,distanceMeters:route.distanceMeters,startGapMeters:route.startGapMeters,endGapMeters:route.endGapMeters,endpointsMatched:route.endpointsMatched}));
-              if(!route.endpointsMatched)throw Error(label+' endpoints not precisely matched');
+              if(!route.endpointsMatched)failures.push(label+' endpoints not precisely matched (start '+route.startGapMeters.toFixed(1)+' m; end '+route.endGapMeters.toFixed(1)+' m)');
             }
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
