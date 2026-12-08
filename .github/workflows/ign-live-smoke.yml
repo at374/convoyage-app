@@ -1,0 +1,34 @@
+name: IGN live pedestrian smoke
+on:
+  pull_request:
+    paths:
+      - 'transport-walking.js'
+      - '.github/workflows/ign-live-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Query real IGN pedestrian route
+        run: |
+          node <<'JS'
+          const {validateIGN}=require('./transport-walking.js');
+          (async()=>{
+            const from={lat:45.901,lon:6.121},to={lat:45.902,lon:6.121};
+            const url=new URL('https://data.geopf.fr/navigation/itineraire');
+            url.search=new URLSearchParams({resource:'bdtopo-osrm',start:'6.121,45.901',end:'6.121,45.902',profile:'pedestrian',optimization:'shortest',geometryFormat:'geojson',distanceUnit:'meter',timeUnit:'second',crs:'EPSG:4326'});
+            const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
+            const body=await response.text();
+            console.log('HTTP',response.status,body.slice(0,4000));
+            if(!response.ok)throw Error('IGN HTTP '+response.status);
+            const result=validateIGN(JSON.parse(body),from,to);
+            console.log('Validated route',result.distanceMeters,result.durationSeconds);
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
