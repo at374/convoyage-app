@@ -99,8 +99,34 @@ jobs:
               query=f'[out:json][timeout:40];(nwr(around:250,{lat},{lon})["entrance"];nwr(around:250,{lat},{lon})["public_transport"="platform"];way(around:250,{lat},{lon})["highway"~"footway|pedestrian|steps|path"];);out geom;'
               data=urllib.parse.urlencode({'data':query}).encode()
               try:
-                  req=urllib.request.Request('https://overpass-api.de/api/interpreter',data=data,headers={'User-Agent':'ConvoyageUltra/1.0 pedestrian access audit'})
-                  with urllib.request.urlopen(req,timeout=60) as response: result=json.load(response)
+                  import subprocess
+                  result=None
+                  for endpoint in ['https://overpass.kumi.systems/api/interpreter','https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter']:
+                      try:
+                          raw=subprocess.check_output(['curl','-4','-fsSL','--connect-timeout','8','--max-time','35','--data-urlencode','data='+query,endpoint],stderr=subprocess.STDOUT)
+                          result=json.loads(raw)
+                          if 'elements' not in result: raise ValueError('Missing elements')
+                          print('OSM_SOURCE',label,endpoint)
+                          break
+                      except Exception as exc:
+                          result=None
+                          print('OSM_ENDPOINT_FAILED',label,endpoint,str(exc))
+                  if result is None:
+                      bbox=f'{lon-0.0035},{lat-0.0025},{lon+0.0035},{lat+0.0025}'
+                      import xml.etree.ElementTree as ET
+                      raw=subprocess.check_output(['curl','-4','-fsSL','--max-time','35','https://api.openstreetmap.org/api/0.6/map?bbox='+bbox])
+                      root=ET.fromstring(raw)
+                      nodes={n.get('id'):{'lat':float(n.get('lat')),'lon':float(n.get('lon'))} for n in root.findall('node')}
+                      elements=[]
+                      for n in root:
+                          tags={t.get('k'):t.get('v') for t in n.findall('tag')}
+                          if not ('entrance' in tags or tags.get('public_transport')=='platform' or tags.get('highway') in ('footway','pedestrian','steps','path')): continue
+                          e={'type':n.tag,'id':n.get('id'),'tags':tags}
+                          if n.tag=='node': e.update(nodes[n.get('id')])
+                          if n.tag=='way': e['geometry']=[nodes[x.get('ref')] for x in n.findall('nd') if x.get('ref') in nodes]
+                          elements.append(e)
+                      result={'elements':elements}
+                      print('OSM_SOURCE',label,'OSM map API')
                   with open(label+'-pedestrian-osm.json','w') as f: json.dump(result,f)
                   for e in result['elements']:
                       if 'entrance' in e.get('tags',{}) or e.get('tags',{}).get('public_transport')=='platform':
