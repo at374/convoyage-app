@@ -123,3 +123,21 @@ test('cumulative access and egress walking cannot exceed 3000 meters',()=>{
  walks.egress.distanceMeters=1501;
  assert.equal(w.assessJourney(row,task,walks).status,'walk_limit_exceeded');
 });
+
+
+test('persistent walking cache never promotes unverified GPS endpoints',async()=>{
+ const H=require('../transport-mission-hub.js');
+ const data=new Map();
+ const storage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};
+ const a={lat:45.9010801,lon:6.1215734},b={lat:45.902047,lon:6.121826};
+ const first=H.cachedRouter({route:async()=>({status:'calculated',provider:'IGN / BD TOPO',distanceMeters:199,durationSeconds:160,geometry:[a,b],endpointsMatched:false,startGapMeters:4,endGapMeters:16})},{storage});
+ assert.equal((await first.route(a,b)).endpointsMatched,false);
+ first.dispose();
+ const second=H.cachedRouter({route:async()=>{throw new Error('expected persistent cache hit');}},{storage});
+ const result=await second.route(a,b);
+ assert.equal(result.endpointsMatched,false);
+ assert.equal(result.endGapMeters,16);
+ assert.equal(result.distanceMeters,199);
+ assert.match(result.provider,/IGN/);
+ second.dispose();
+});
