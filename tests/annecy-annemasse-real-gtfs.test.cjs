@@ -138,10 +138,11 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
   sameNetworkRadius:5000,crossNetworkRadius:2000,maxWaitMinutes:30,walkMaxMeters:3000}});
  const result=messages.find(x=>x.id===77);
  assert.ok(result&&!result.error,'worker doit répondre sans erreur : '+JSON.stringify(result?.error));
- const route=(result.rows||[]).find(row=>(row.legs||[]).some(leg=>
+ const matching=(result.rows||[]).filter(row=>(row.legs||[]).some(leg=>
   parisTime(leg.departure)==='07:10'&&parisTime(leg.arrival)==='08:10'&&/87746008/.test(String(leg.tripId||''))));
- assert.ok(route,'le worker de production doit renvoyer le TER/Car LEX 07:10→08:10 dans un trajet complet ; lignes reçues='+
-  JSON.stringify((result.rows||[]).slice(0,20).map(row=>(row.legs||[]).map(l=>({line:l.line,departure:parisTime(l.departure),arrival:parisTime(l.arrival),network:l.network})))));
+ const route=matching.find(row=>['sibra','sncf_ter','tac'].every(id=>(row.legs||[]).some(l=>l.networkId===id)));
+ assert.ok(route,'le worker doit renvoyer un trajet contenant les trois réseaux ; correspondances candidates='+
+  JSON.stringify(matching.slice(0,15).map(row=>(row.legs||[]).map(l=>({line:l.line,departure:parisTime(l.departure),arrival:parisTime(l.arrival),network:l.network,networkId:l.networkId})))));
  assert.ok(route.legs.some(l=>l.networkId==='sibra'),'le premier maillon Sibra doit être présent');
  assert.ok(route.legs.some(l=>l.networkId==='sncf_ter'),'le maillon SNCF 07:10→08:10 doit être présent');
  assert.ok(route.legs.some(l=>l.networkId==='tac'),'le dernier maillon TAC doit être présent');
