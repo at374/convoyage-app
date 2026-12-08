@@ -217,29 +217,6 @@ jobs:
             }
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
-      - name: Resolve official SNCF StopPlace to child Quay references
-        run: |
-          python3 - <<'PY'
-          import zipfile,xml.etree.ElementTree as ET,json
-          wanted={'FR::LMU:68837fc0-cb0a-11e8-8bfa-f784c1c7c611:':'Annemasse','FR::LMU:66193680-cb0a-11e8-8bfa-f784c1c7c611:':'Annecy'}
-          found={}
-          with zipfile.ZipFile('sncf-netex.zip') as z:
-              for info in z.infolist():
-                  if not info.filename.lower().endswith('.xml'): continue
-                  try: root=ET.parse(z.open(info)).getroot()
-                  except (ET.ParseError,OSError): continue
-                  for stop in root.iter():
-                      if stop.tag.rsplit('}',1)[-1]!='StopPlace' or stop.attrib.get('id') not in wanted: continue
-                      city=wanted[stop.attrib['id']]
-                      quays=[]
-                      for e in stop.iter():
-                          if e.tag.rsplit('}',1)[-1]=='Quay':
-                              quays.append({'id':e.attrib.get('id'),'name':next((x.text for x in e if x.tag.rsplit('}',1)[-1]=='Name'),None),'refs':[{'tag':c.tag.rsplit('}',1)[-1],'ref':c.attrib.get('ref')} for c in e if c.attrib.get('ref')]})
-                      found[city]={'stopPlaceId':stop.attrib['id'],'quays':quays}
-          for city in ('Annecy','Annemasse'):
-              print('OFFICIAL_STOPPLACE_QUAYS',city,json.dumps(found.get(city,{}),ensure_ascii=False))
-          if set(found)!=set(wanted.values()): raise SystemExit('Official SNCF StopPlace missing')
-          PY
       - uses: actions/upload-artifact@v4
         with:
           name: station-pedestrian-osm
@@ -306,4 +283,27 @@ jobs:
                               if any(t in raw for t in targets):
                                   print('SNCF_NETEX_MATCH',tag,raw[:10000])
                               e.clear()
+          PY
+      - name: Resolve official SNCF StopPlace to child Quay references
+        run: |
+          python3 - <<'PY'
+          import zipfile,xml.etree.ElementTree as ET,json
+          wanted={'FR::LMU:68837fc0-cb0a-11e8-8bfa-f784c1c7c611:':'Annemasse','FR::LMU:66193680-cb0a-11e8-8bfa-f784c1c7c611:':'Annecy'}
+          found={}
+          with zipfile.ZipFile('sncf-netex.zip') as z:
+              for info in z.infolist():
+                  if not info.filename.lower().endswith('.xml'): continue
+                  try: root=ET.parse(z.open(info)).getroot()
+                  except (ET.ParseError,OSError): continue
+                  for stop in root.iter():
+                      if stop.tag.rsplit('}',1)[-1]!='StopPlace' or stop.attrib.get('id') not in wanted: continue
+                      city=wanted[stop.attrib['id']]
+                      quays=[]
+                      for e in stop.iter():
+                          if e.tag.rsplit('}',1)[-1]=='Quay':
+                              quays.append({'id':e.attrib.get('id'),'name':next((x.text for x in e if x.tag.rsplit('}',1)[-1]=='Name'),None),'refs':[{'tag':c.tag.rsplit('}',1)[-1],'ref':c.attrib.get('ref')} for c in e if c.attrib.get('ref')]})
+                      found[city]={'stopPlaceId':stop.attrib['id'],'quays':quays}
+          for city in ('Annecy','Annemasse'):
+              print('OFFICIAL_STOPPLACE_QUAYS',city,json.dumps(found.get(city,{}),ensure_ascii=False))
+          if set(found)!=set(wanted.values()): raise SystemExit('Official SNCF StopPlace missing')
           PY
