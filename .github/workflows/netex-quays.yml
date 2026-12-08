@@ -198,6 +198,33 @@ jobs:
               print('PLATFORM_FOOTWAY_LINK',key,json.dumps(out[key],ensure_ascii=False))
           pathlib.Path('station-platforms.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
           PY
+      - name: Diagnose mapped station-side footway entrances
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,math
+          starts={'Annecy':(45.902047,6.121826),'Annemasse':(46.199245,6.236431)}
+          def distance(a,b):
+              r=6371000;p1,p2=math.radians(a[0]),math.radians(b[0])
+              dp=p2-p1;dl=math.radians(b[1]-a[1])
+              h=math.sin(dp/2)**2+math.cos(p1)*math.cos(p2)*math.sin(dl/2)**2
+              return 2*r*math.asin(math.sqrt(h))
+          for city,(lat,lon) in starts.items():
+              data=json.loads(pathlib.Path(city+'-pedestrian-osm.json').read_text())
+              candidates=[]
+              for way in data.get('elements',[]):
+                  tags=way.get('tags',{})
+                  if way.get('type')!='way' or tags.get('highway') not in ('footway','pedestrian','steps','path'):continue
+                  if tags.get('access') in ('private','no'):continue
+                  for p in way.get('geometry',[]):
+                      gap=distance((lat,lon),(p['lat'],p['lon']))
+                      if gap<=60:
+                          candidates.append({'gapMeters':round(gap,2),'wayId':way['id'],'highway':tags.get('highway'),
+                            'name':tags.get('name'),'level':tags.get('level'),'indoor':tags.get('indoor'),
+                            'tunnel':tags.get('tunnel'),'bridge':tags.get('bridge'),'lat':p['lat'],'lon':p['lon']})
+              candidates.sort(key=lambda x:x['gapMeters'])
+              print('STATION_SIDE_FOOTWAY_CANDIDATES',city,json.dumps(candidates[:12],ensure_ascii=False))
+              if not candidates:print('STATION_SIDE_FOOTWAY_MISSING',city)
+          PY
       - name: Verify IGN pedestrian routes to adjacent mapped footways
         run: |
           node <<'JS'
