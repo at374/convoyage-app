@@ -332,7 +332,7 @@ function fromGTFS(rows,network='Réseau local'){
     type===7||(type>=1400&&type<1500)?'Funiculaire':
     type===6||(type>=1300&&type<1400)?'Téléphérique':
     type>=200&&type<300?'Car':'Bus';
-   const out=leg({mode,line:l.line||r.line,headsign:l.headsign||(r.legs?.length?'':r.headsign),terminus:l.terminus||(r.legs?.length?'':r.terminus),provider,from:start?.name||l.from,to:end?.name||l.to,
+   const out=leg({mode,line:l.line||r.line,headsign:l.headsign||(r.legs?.length?'':r.headsign),terminus:l.terminus||(r.legs?.length?'':r.terminus),provider,from:start?.stop_name||start?.name||l.fromPoint?.stop_name||l.fromPoint?.name||l.from,to:end?.stop_name||end?.name||l.toPoint?.stop_name||l.toPoint?.name||l.to,
     fromPoint:start||l.fromPoint||null,toPoint:end||l.toPoint||null,departure:l.departure,arrival:l.arrival});
    // Ligne GTFS brute conservée pour les grilles tarifaires officielles (ex. Y51 : zones par arrêt).
    out.gtfsRaw=Array.isArray(r.legs)&&r.legs.length?l:r;
