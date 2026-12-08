@@ -159,38 +159,46 @@ jobs:
               except Exception as e:
                   print('OSM_UNAVAILABLE',label,str(e))
           PY
-      - name: Resolve mapped platform candidates without assuming OSM element type
+      - name: Resolve bus platform areas to adjacent mapped pedestrian ways
         run: |
           python3 - <<'PY'
-          import json, pathlib
-          specs={'annecy_sibra_gsu1':('Annecy',256214291,('GSU1','Gare Quai Sud')),
-                 'annemasse_coach_bay_1':('Annemasse',856139153,('quai 1','bay 1'))}
+          import json, pathlib, math
+          specs={'annecy_sibra_gsu1':('Annecy',256214291),
+                 'annemasse_coach_bay_1':('Annemasse',856139153)}
+          def distance(a,b):
+              r=6371000
+              p1,p2=math.radians(a['lat']),math.radians(b['lat'])
+              dp=p2-p1; dl=math.radians(b['lon']-a['lon'])
+              h=math.sin(dp/2)**2+math.cos(p1)*math.cos(p2)*math.sin(dl/2)**2
+              return 2*r*math.asin(math.sqrt(h))
           out={}
-          for key,(city,wanted,terms) in specs.items():
-              path=pathlib.Path(city+'-pedestrian-osm.json')
-              if not path.exists():
-                  raise SystemExit(f'OSM pedestrian extract unavailable for {city}')
-              data=json.loads(path.read_text())
+          for key,(city,wanted) in specs.items():
+              data=json.loads(pathlib.Path(city+'-pedestrian-osm.json').read_text())
               elements=data.get('elements',[])
-              item=next((e for e in elements if str(e.get('id'))==str(wanted)),None)
-              if item is None:
-                  matches=[e for e in elements if any(term.lower() in json.dumps(e.get('tags',{}),ensure_ascii=False).lower() for term in terms)]
-                  if len(matches)==1: item=matches[0]
-                  else:
-                      print('PLATFORM_NOT_UNAMBIGUOUS',key,json.dumps([{'type':e.get('type'),'id':e.get('id'),'tags':e.get('tags',{})} for e in matches],ensure_ascii=False))
-                      out[key]={'resolved':False,'candidateCount':len(matches)}
+              platform=next((e for e in elements if str(e.get('id'))==str(wanted)),None)
+              if not platform or platform.get('type')!='way' or not platform.get('geometry'):
+                  raise SystemExit(f'Expected mapped platform way missing: {key}')
+              candidates=[]
+              for way in elements:
+                  tags=way.get('tags',{})
+                  if way.get('type')!='way' or tags.get('highway') not in ('footway','pedestrian','steps','path'):
                       continue
-              if item.get('type')=='node' and 'lat' in item and 'lon' in item:
-                  lat,lon=float(item['lat']),float(item['lon'])
-              else:
-                  print('PLATFORM_AREA_IS_NOT_ACCESS_POINT',key,item.get('type'),item.get('id'),json.dumps(item.get('tags',{}),ensure_ascii=False))
-                  out[key]={'resolved':False,'reason':'Platform area centroid is not a verified pedestrian entrance','candidateCount':1}
-                  continue
-              out[key]={'resolved':True,'osmType':item.get('type'),'osmId':item.get('id'),'name':item.get('tags',{}).get('name'),'ref':item.get('tags',{}).get('ref'),'lat':lat,'lon':lon}
-          pathlib.Path('station-platforms.json').write_text(json.dumps(out))
-          print('PLATFORM_RESOLUTION',json.dumps(out,ensure_ascii=False))
+                  if tags.get('access') in ('private','no'): continue
+                  for point in way.get('geometry',[]):
+                      gap=distance(point,p) if False else min(distance(point,q) for q in platform['geometry'])
+                      if gap<=8:
+                          candidates.append((gap,way,point))
+              if not candidates:
+                  raise SystemExit(f'No mapped pedestrian way connected within 8 m of {key}')
+              gap,way,point=min(candidates,key=lambda x:x[0])
+              out[key]={'resolved':True,'platformWayId':platform['id'],'platformName':platform.get('tags',{}).get('name'),
+                        'platformRef':platform.get('tags',{}).get('ref'),'accessWayId':way['id'],
+                        'accessHighway':way.get('tags',{}).get('highway'),'accessLevel':way.get('tags',{}).get('level'),
+                        'lat':point['lat'],'lon':point['lon'],'gapToPlatformMeters':round(gap,2)}
+              print('PLATFORM_FOOTWAY_LINK',key,json.dumps(out[key],ensure_ascii=False))
+          pathlib.Path('station-platforms.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
           PY
-      - name: Diagnose IGN routes to mapped platform candidates (do not certify unconfirmed endpoints)
+      - name: Verify IGN pedestrian routes to adjacent mapped footways
         run: |
           node <<'JS'
           const {validateIGN}=require('./transport-walking.js');
@@ -200,17 +208,25 @@ jobs:
               ['Annecy SNCF arrival to Sibra Gare Quai Sud GSU1',{lat:45.902047,lon:6.121826},platforms.annecy_sibra_gsu1],
               ['Annemasse SNCF arrival to coach bay 1',{lat:46.199245,lon:6.236431},platforms.annemasse_coach_bay_1]
             ];
+            const failures=[];
             for(const [label,from,to] of pairs){
-              if(!to?.resolved){console.log('REAL_PLATFORM_ROUTE',JSON.stringify({label,status:'not-confirmed',reason:'No unique mapped platform'}));continue;}
-              try{
-                const url=new URL('https://data.geopf.fr/navigation/itineraire');
-                url.search=new URLSearchParams({resource:'bdtopo-valhalla',start:from.lon+','+from.lat,end:to.lon+','+to.lat,profile:'pedestrian',optimization:'shortest',geometryFormat:'geojson',distanceUnit:'meter',timeUnit:'second',crs:'EPSG:4326'});
-                const response=await fetch(url,{signal:AbortSignal.timeout(20000)});
-                if(!response.ok)throw Error('HTTP '+response.status);
-                const route=validateIGN(await response.json(),from,to);
-                console.log('REAL_PLATFORM_ROUTE',JSON.stringify({label,status:route.endpointsMatched?'matched':'not-confirmed',platform:to,distanceMeters:route.distanceMeters,startGapMeters:route.startGapMeters,endGapMeters:route.endGapMeters,endpointsMatched:route.endpointsMatched}));
-              }catch(e){console.log('REAL_PLATFORM_ROUTE',JSON.stringify({label,status:'not-confirmed',reason:e.message}));}
+              if(!to?.resolved){failures.push(label+': no mapped footway connection');continue;}
+              let verified=false;
+              for(const resource of ['bdtopo-valhalla','bdtopo-osrm','bdtopo-pgr']){
+                try{
+                  const url=new URL('https://data.geopf.fr/navigation/itineraire');
+                  url.search=new URLSearchParams({resource,start:from.lon+','+from.lat,end:to.lon+','+to.lat,profile:'pedestrian',optimization:'shortest',geometryFormat:'geojson',distanceUnit:'meter',timeUnit:'second',crs:'EPSG:4326'});
+                  const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
+                  if(!response.ok)throw Error('HTTP '+response.status);
+                  const route=validateIGN(await response.json(),from,to);
+                  console.log('REAL_PLATFORM_ROUTE',JSON.stringify({label,resource,status:route.endpointsMatched?'matched':'not-confirmed',distanceMeters:route.distanceMeters,startGapMeters:route.startGapMeters,endGapMeters:route.endGapMeters,accessWayId:to.accessWayId,gapToPlatformMeters:to.gapToPlatformMeters}));
+                  if(route.endpointsMatched){verified=true;break;}
+                }catch(e){console.log('REAL_PLATFORM_ROUTE_ATTEMPT',JSON.stringify({label,resource,error:e.message}));}
+                await new Promise(resolve=>setTimeout(resolve,1000));
+              }
+              if(!verified)failures.push(label+': no IGN route snapped to both requested endpoints');
             }
+            if(failures.length)throw Error('Pedestrian access not verified: '+failures.join('; '));
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
       - uses: actions/upload-artifact@v4
