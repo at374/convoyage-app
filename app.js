@@ -498,7 +498,13 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const [a,r,f] = await secondaires;
       if (!api.connecte || generation !== generationChargementMissions) return;
       const alertes = a.status === 'fulfilled' ? a.value : etat.alertes;
-      const reglages = r.status === 'fulfilled' ? r.value : etat.reglages;
+      const reglagesServeur = r.status === 'fulfilled' ? r.value : null;
+      // Preserve the exact home address from this device when an older/incomplete server row omits it.
+      // An explicit local clear removes cp_domicile_exact, so it cannot resurrect a deleted address.
+      const domicileExactLocal = lireLocal('cp_domicile_exact', null);
+      const reglages = reglagesServeur
+        ? { ...reglagesServeur, domicile_exact: reglagesServeur.domicile_exact || domicileExactLocal || null }
+        : (etat.reglages ? { ...etat.reglages, domicile_exact: etat.reglages.domicile_exact || domicileExactLocal || null } : null);
       const factures = f.status === 'fulfilled' ? f.value : null;
       etat.facturesServeur = factures !== null; if (factures) etat.factures = factures;
       let sources = null;
