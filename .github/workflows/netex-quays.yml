@@ -261,49 +261,29 @@ jobs:
                       for record in data.get('results',[]): print('SNCF_RECORD',dataset,city,json.dumps(record,ensure_ascii=False))
               except Exception as e: print('SNCF_RECORD_ERROR',dataset,str(e))
           PY
-      - name: Inspect national SNCF NeTEx coach stop references
+      - name: Extract official SNCF rail platform endpoints for Annecy and Annemasse
         run: |
-          curl -4 -fL --retry 1 --max-time 180 --max-filesize 500000000 'https://eu.ftp.opendatasoft.com/sncf/plandata/export-opendata-sncf-netex.zip' -o sncf-netex.zip
           python3 - <<'PY'
-          import zipfile,xml.etree.ElementTree as ET,json
-          stop_ids={'FR::LMU:68837fc0-cb0a-11e8-8bfa-f784c1c7c611:':'Annemasse','FR::LMU:66193680-cb0a-11e8-8bfa-f784c1c7c611:':'Annecy'}
-          point_ids=('FR:ScheduledStopPoint:87745497','FR:ScheduledStopPoint:87746008')
-          stops,points,assignments={},{},[]
-          def val(parent,name):
-              if parent is None:return None
-              node=next((x for x in parent.iter() if x.tag.rsplit('}',1)[-1]==name),None)
-              return node.text if node is not None else None
-          with zipfile.ZipFile('sncf-netex.zip') as archive:
-              for info in archive.infolist():
-                  if not info.filename.lower().endswith('.xml'):continue
-                  with archive.open(info) as stream:
-                      stack=[]
-                      for event,node in ET.iterparse(stream,events=('start','end')):
-                          if event=='start':
-                              stack.append(node)
-                              continue
-                          tag=node.tag.rsplit('}',1)[-1]
-                          if tag=='StopPlace' and node.attrib.get('id') in stop_ids:
-                              loc=next((x for x in node.iter() if x.tag.rsplit('}',1)[-1]=='Location'),None)
-                              stops[node.attrib['id']]={'city':stop_ids[node.attrib['id']],'name':val(node,'Name'),'type':val(node,'StopPlaceType'),'longitude':val(loc,'Longitude'),'latitude':val(loc,'Latitude')}
-                              node.clear()
-                          elif tag=='ScheduledStopPoint' and node.attrib.get('id') in point_ids:
-                              loc=next((x for x in node.iter() if x.tag.rsplit('}',1)[-1]=='Location'),None)
-                              points[node.attrib['id']]={'id':node.attrib['id'],'name':val(node,'Name'),'publicCode':val(node,'PublicCode'),'longitude':val(loc,'Longitude'),'latitude':val(loc,'Latitude')}
-                              node.clear()
-                          elif tag=='PassengerStopAssignment':
-                              refs={x.tag.rsplit('}',1)[-1]:x.attrib.get('ref') for x in node if x.attrib.get('ref')}
-                              if refs.get('StopPlaceRef') in stop_ids and refs.get('ScheduledStopPointRef') in point_ids:
-                                  assignments.append({'stopPlaceId':refs['StopPlaceRef'],'scheduledStopPointId':refs['ScheduledStopPointRef']})
-                              node.clear()
-                          elif not any(x.tag.rsplit('}',1)[-1] in ('StopPlace','ScheduledStopPoint','PassengerStopAssignment') for x in stack[:-1]):
-                              node.clear()
-                          stack.pop()
-          output={}
-          for sid,city in stop_ids.items():
-              related=[dict(a,scheduledStopPoint=points.get(a['scheduledStopPointId'])) for a in assignments if a['stopPlaceId']==sid]
-              output[city]={'stopPlace':stops.get(sid),'assignments':related}
-          print('SNCF_STOP_ASSIGNMENTS',json.dumps(output,ensure_ascii=False))
-          if any(not output[city]['stopPlace'] or not output[city]['assignments'] for city in stop_ids.values()):
-              raise SystemExit('Missing official SNCF stop assignment for Annecy or Annemasse')
+          import json,urllib.parse,urllib.request,pathlib
+          base='https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets/liste-des-quais/records?'
+          result={}
+          for city in ('Annecy','Annemasse'):
+              params={'where':f'lib_gare="{city}"','limit':100}
+              url=base+urllib.parse.urlencode(params)
+              with urllib.request.urlopen(url,timeout=25) as response:
+                  rows=json.load(response).get('results',[])
+              quays=[]
+              for row in rows:
+                  geo=row.get('geo_shape',{}).get('geometry',{})
+                  coords=geo.get('coordinates',[])
+                  if geo.get('type')!='LineString' or len(coords)<2: continue
+                  quays.append({'name':row.get('libelle'),'line':row.get('code_ligne'),'track':row.get('code_voie'),'lengthMeters':row.get('longueur'),'start':{'lon':coords[0][0],'lat':coords[0][1]},'end':{'lon':coords[-1][0],'lat':coords[-1][1]},'geometryPointCount':len(coords)})
+              result[city]=quays
+              print('OFFICIAL_RAIL_QUAY_ENDPOINTS',city,json.dumps(quays,ensure_ascii=False))
+              if not quays: raise SystemExit('No official rail quay geometry for '+city)
+          pathlib.Path('official-rail-quay-endpoints.json').write_text(json.dumps(result,ensure_ascii=False))
           PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: official-rail-quay-endpoints
+          path: official-rail-quay-endpoints.json
