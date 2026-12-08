@@ -33,6 +33,28 @@ jobs:
             console.log('Validated route',result.distanceMeters,result.durationSeconds);
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
+      - name: Compare IGN engines at unresolved station transfers
+        run: |
+          node <<'JS'
+          const {validateIGN}=require('./transport-walking.js');
+          (async()=>{
+            const pairs=[
+              [{lat:45.9010801,lon:6.1215734},{lat:45.902047,lon:6.121826}],
+              [{lat:46.199245,lon:6.236431},{lat:46.198679,lon:6.237623}]
+            ];
+            for(const [from,to] of pairs)for(const resource of ['bdtopo-osrm','bdtopo-valhalla','bdtopo-pgr']){
+              try{
+                const url=new URL('https://data.geopf.fr/navigation/itineraire');
+                url.search=new URLSearchParams({resource,start:from.lon+','+from.lat,end:to.lon+','+to.lat,profile:'pedestrian',optimization:'shortest',geometryFormat:'geojson',distanceUnit:'meter',timeUnit:'second',crs:'EPSG:4326'});
+                const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
+                if(!response.ok)throw Error('HTTP '+response.status);
+                const r=validateIGN(await response.json(),from,to);
+                console.log(JSON.stringify({resource,from,to,distance:r.distanceMeters,startGap:r.startGapMeters,endGap:r.endGapMeters,matched:r.endpointsMatched}));
+              }catch(e){console.log(JSON.stringify({resource,from,to,error:e.message}));}
+              await new Promise(resolve=>setTimeout(resolve,1000));
+            }
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
       - name: Verify real Annecy Annemasse walking
         env:
           IGN_LIVE_WALKS: '1'
