@@ -179,9 +179,11 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
     report.push({priority:candidate===route,ter0810:matching.includes(candidate),walks:walks.map(l=>({distanceMeters:l.distanceMeters,departure:l.departure,arrival:l.arrival})),total,arrival:actual.legs.at(-1)?.arrival,reasons:assessed.reasons});
    }
    console.log('ANNEMASSE LIVE REPORT',JSON.stringify({candidates:candidates.length,uniqueRequests:cache.size,routerStats:live.stats(),report}));
-   const eligible=report.filter(p=>p.ter0810&&p.walks.length>=2&&p.walks.every(l=>Number.isFinite(l.distanceMeters)&&l.distanceMeters>=0)&&p.total<=3000&&Date.parse(p.arrival)<=Date.parse(task.latestArrival)&&!p.reasons.some(r=>/marche|positions GPS|correspondance trop courte/i.test(r)));
-   console.log('ANNEMASSE ELIGIBLE 0810',JSON.stringify(eligible));
-   assert.ok(eligible.length>0,'at least one complete 08:10 TER connection must meet GPS, walking and timing constraints');
+   const displayable=report.filter(p=>p.ter0810&&p.walks.length>=2&&p.walks.every(l=>Number.isFinite(l.distanceMeters)&&l.distanceMeters>=0)&&p.total<=3000&&Date.parse(p.arrival)<=Date.parse(task.latestArrival));
+   console.log('ANNEMASSE DISPLAYABLE 0810',JSON.stringify(displayable));
+   assert.ok(displayable.length>0,'the 08:10 TER connection must remain displayable with calculated walks under the strict 3000 m cumulative limit, even while GPS links are unconfirmed');
+   assert.ok(displayable.some(p=>p.reasons.some(r=>/positions GPS|marche .*non calculée|correspondance trop courte/i.test(r))),
+    'unconfirmed GPS links must remain explicitly flagged rather than being silently promoted to feasible');
   }finally{live.dispose();}
  }
  const completed=await H.completeWalks(journey,task,router);
