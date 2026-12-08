@@ -184,6 +184,7 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
    assert.ok(displayable.length>0,'the 08:10 TER connection must remain displayable with calculated walks under the strict 3000 m cumulative limit, even while GPS links are unconfirmed');
    assert.equal(candidates.length,38,'all 38 real candidates must be audited');
    assert.equal(report.length,candidates.length,'every selected real candidate must be audited');
+   assert.ok(displayable.some(p=>p.walks.every(w=>typeof w.gpsEndpointsMatched==='boolean')),'all four calculated walks must preserve the GPS verification flag');
    for(const p of displayable) if(p.walks.some(w=>w.gpsEndpointsMatched===false)) assert.ok(p.reasons.some(r=>/GPS/i.test(r)),'unverified walking endpoints must remain explicitly unconfirmed');
    console.log('ANNEMASSE GPS CONFIRMED',JSON.stringify(displayable.filter(p=>p.reasons.length===0)));
    for(const p of displayable) assert.ok(p.reasons.length===0||p.reasons.every(r=>typeof r==='string'&&r.length>0),'unconfirmed routes must expose their reasons');
