@@ -538,14 +538,16 @@ async function completeWalks(j,task,router,scooter,regional){
    const tailArr=ms(tailLeg.arrival);
    if(!Number.isFinite(tailArr))return null;
    if(Number.isFinite(tailArr)){let tail=null;try{tail=await call(tailLeg.toPoint,b);}catch(_){}
-    if(!tail||tail.endpointsMatched!==true)return null;
+    if(!tail)return null;
+    if(tail.endpointsMatched!==true)missing.push('positions GPS de marche non vérifiées : '+(tailLeg.to||fromName)+' → '+toName);
     chosen=[...chosen,walkLeg(tail,tailLeg.toPoint,b,tailLeg.to||fromName,toName,tailArr)];}
   }
   if(headLeg&&headLeg.fromPoint&&meters(a,headLeg.fromPoint)>SAME_POINT_M){
    const headDep=ms(headLeg.departure);
    if(!Number.isFinite(headDep))return null;
    if(Number.isFinite(headDep)){let head=null;try{head=await call(a,headLeg.fromPoint);}catch(_){}
-    if(!head||head.endpointsMatched!==true)return null;
+    if(!head)return null;
+    if(head.endpointsMatched!==true)missing.push('positions GPS de marche non vérifiées : '+fromName+' → '+(headLeg.from||toName));
     chosen=[walkLeg(head,a,headLeg.fromPoint,fromName,headLeg.from||toName,headDep-head.durationSeconds*1000),...chosen];}
   }
   // Le rabattement ne doit pas avancer le départ à pied avant la disponibilité.
