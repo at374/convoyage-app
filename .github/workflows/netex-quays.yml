@@ -188,7 +188,7 @@ jobs:
           curl -4 -fL --retry 1 --max-time 180 --max-filesize 500000000 'https://eu.ftp.opendatasoft.com/sncf/plandata/export-opendata-sncf-netex.zip' -o sncf-netex.zip
           python3 - <<'PY'
           import zipfile,xml.etree.ElementTree as ET
-          targets=('87746008','87745497')
+          targets=('87746008','87745497','68837fc0-cb0a-11e8-8bfa-f784c1c7c611','66193680-cb0a-11e8-8bfa-f784c1c7c611')
           with zipfile.ZipFile('sncf-netex.zip') as z:
               for info in z.infolist():
                   if not info.filename.lower().endswith('.xml'): continue
