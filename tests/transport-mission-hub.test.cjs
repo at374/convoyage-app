@@ -1723,3 +1723,12 @@ test('shared feeder bus preserves distinct TER and TAC onward connections',()=>{
  assert.equal(ranked.total,2);
  assert.equal(H.selectJourneyCards({task,picks:ranked.picks,others:ranked.others},null).length,2);
 });
+
+test('GTFS national : cars TER et trains SNCF distingués sans dépendre de la ville',()=>{
+ const row={operator:'sncf',date:'2026-11-30',originStop:{name:'A',lat:45.9,lon:6.1},destinationStop:{name:'B',lat:46.2,lon:6.2},departure:'07:10',arrival:'08:10'};
+ for(const routeType of [3,200,201,700,702])
+  assert.equal(H.fromNationalGTFS([{...row,routeType}],'sncf')[0].legs[0].mode,'Car');
+ assert.equal(H.fromNationalGTFS([{...row,originStop:{...row.originStop,id:'StopPoint:OCECar TER-87746008'}}],'sncf')[0].legs[0].mode,'Car');
+ for(const routeType of [2,100,109,undefined])
+  assert.equal(H.fromNationalGTFS([{...row,routeType}],'sncf')[0].legs[0].mode,'Train');
+});
