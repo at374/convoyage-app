@@ -107,9 +107,15 @@ const iso=v=>{const t=ms(v);return Number.isFinite(t)?new Date(t).toISOString():
 const BOATS=/ferry|bateau|boat|ship|cgn|navette lacustre|^bat$|^ms$/i;
 
 /* ---------- Normalisation par fournisseur ---------- */
+// Keep machine identifiers out of passenger-facing direction labels.
+function readableTransitLabel(value){
+ const label=String(value??'').trim();
+ if(!label||/^(?:StopPoint|StopArea|Quay|ScheduledStopPoint|JourneyPattern|Route|Trip|Direction|Line|NSR|OCE):/i.test(label)||/^\d+$/.test(label)||/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(label))return '';
+ return label;
+}
 function leg(o){
  o=normalizeThononBus(o);
- return {kind:o.kind||'transit',mode:o.mode||'',line:o.line||null,headsign:String(o.headsign||'').replace(/_/g,' ').replace(/^\s*direction\s*[:\-]?\s*/i,'').replace(/\s+/g,' ').trim()||null,provider:o.provider||null,terminus:String(o.terminus||'').trim()||null,
+ return {kind:o.kind||'transit',mode:o.mode||'',line:o.line||null,headsign:readableTransitLabel(o.headsign).replace(/_/g,' ').replace(/^\s*direction\s*[:\-]?\s*/i,'').replace(/\s+/g,' ').trim()||null,provider:o.provider||null,terminus:readableTransitLabel(o.terminus)||null,
   from:o.from||'',to:o.to||'',fromPoint:pt(o.fromPoint),toPoint:pt(o.toPoint),
   departure:iso(o.departure),arrival:iso(o.arrival),
   distanceMeters:finite(o.distanceMeters)&&o.distanceMeters>=0?o.distanceMeters:null,
