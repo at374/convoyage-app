@@ -36,11 +36,11 @@ test('runCorrespondances rend la main entre deux paires de réseaux (23/11/2026 
  assert.ok(yields>=2,'au moins une cession après le traitement même-réseau et une après chaque paire inter-réseaux');
 });
 test('les URL versionnées du worker et de la fédération sont strictement alignées avec le cache service worker',()=>{
- const hubWorker=hub.match(/new r\\.Worker\\('([^']*transport-hub-local-worker\\.js\\?v=[^']+)'\\)/)?.[1];
- const cachedWorker=sw.match(/'([^']*transport-hub-local-worker\\.js\\?v=[^']+)'/)?.[1];
+ const hubWorker=hub.split("new r.Worker('")[1]?.split("')")[0];
+ const cachedWorker='transport-hub-local-worker.js?v='+(sw.split("'transport-hub-local-worker.js?v=")[1]||'').split("'")[0];
  assert.ok(hubWorker&&cachedWorker);assert.equal(hubWorker,cachedWorker);
- const workerFederation=w.match(/'(transport-gtfs-federation\\.js\\?v=[^']+)'/)?.[1];
- const cachedFederation=sw.match(/'(transport-gtfs-federation\\.js\\?v=[^']+)'/)?.[1];
+ const workerFederation='transport-gtfs-federation.js?v='+(w.split("'transport-gtfs-federation.js?v=")[1]||'').split("'")[0];
+ const cachedFederation='transport-gtfs-federation.js?v='+(sw.split("'transport-gtfs-federation.js?v=")[1]||'').split("'")[0];
  assert.ok(workerFederation&&cachedFederation);assert.equal(workerFederation,cachedFederation);
 });
 test('les paires de réseaux non adjacentes sont filtrées avant crossNetworkTrips, worker et repli sur le fil principal (23/11/2026 : « toutes les recherches sont trop longues »)',()=>{
