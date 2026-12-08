@@ -17,6 +17,14 @@ def value(element, name):
 
 def extract(stream, source):
     root = ET.parse(stream).getroot()
+    assignments = {}
+    for node in root.iter():
+        if local(node.tag) != 'PassengerStopAssignment':
+            continue
+        stop = child(node, 'ScheduledStopPointRef')
+        quay_ref = child(node, 'QuayRef')
+        if stop is not None and quay_ref is not None and stop.get('ref') and quay_ref.get('ref'):
+            assignments.setdefault(quay_ref.get('ref'), set()).add(stop.get('ref'))
     for quay in root.iter():
         if local(quay.tag) != 'Quay' or not quay.get('id'):
             continue
@@ -31,7 +39,8 @@ def extract(stream, source):
         if not (math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180):
             continue
         yield dict(id=quay.get('id'), name=value(quay,'Name'), publicCode=value(quay,'PublicCode'),
-                   lat=lat, lon=lon, source=source, pedestrianAccessConfirmed=False)
+                   lat=lat, lon=lon, source=source, pedestrianAccessConfirmed=False,
+                   scheduledStopPointRefs=sorted(assignments.get(quay.get('id'), set())))
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
