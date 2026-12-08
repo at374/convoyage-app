@@ -1111,7 +1111,7 @@ function rank(items,task={},includeLongWalk=false){
  const boardingKey=j=>{const first=(j.legs||[]).find(l=>!isFoot(l)),g=first?.gtfsRaw;
   // Rail alternatives sharing the first train can have different connections.
   // Exact itinerary duplicates have already been merged by signature above.
-  if(first?.mode==='Train')return null;
+  if(first?.mode==='Train'||(j.legs||[]).filter(l=>!isFoot(l)).length>1)return null;
   return g&&g.tripId?[String(g.network||first.provider||'').trim().toLowerCase(),String(g.tripId),String(g.date||'')].join('|'):null;};
  const byBoarding=new Map(),unboarded=[];
  const boardingQuality=j=>j.feasible?2:j.scheduled?1:0;
