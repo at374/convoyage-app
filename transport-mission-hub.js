@@ -658,7 +658,7 @@ async function completeWalks(j,task,router,scooter,regional){
 }
 // Cache des marches : partagé entre moteurs, directions et fiches (stockage local du téléphone, 30 jours).
 // Clés arrondies au 1/10 000 de degré (≈ 10 m) : deux arrêts « identiques » vus par deux moteurs partagent la marche.
-function cachedRouter(router,{storage=null,key='cp_marches_v2',ttlDays=30,maxEntries=400}={}){
+function cachedRouter(router,{storage=null,key='cp_marches_v3',ttlDays=30,maxEntries=400}={}){
  if(!router||typeof router.route!=='function')return router;
  const round=p=>({lat:Math.round(p.lat*1e4)/1e4,lon:Math.round(p.lon*1e4)/1e4});
  const id=(a,b)=>[a.lat,a.lon,b.lat,b.lon].join(',');
@@ -674,14 +674,14 @@ function cachedRouter(router,{storage=null,key='cp_marches_v2',ttlDays=30,maxEnt
   const k=id(a,b);
   if(memory.has(k)){hits++;return memory.get(k);}
   const s=saved[k];
-  if(s){hits++;const r=Promise.resolve({status:'calculated',provider:(router.mode==='bicycle'?'Valhalla vélo':'Valhalla pedestrian')+' / OpenStreetMap (cache)',durationSeconds:s.d,distanceMeters:s.m,
-   geometry:s.g||null,steps:s.s||null,from:{...a},to:{...b},endpointsMatched:true,cached:true});remember(k,r);return r;}
+  if(s&&typeof s.matched==='boolean'){hits++;const r=Promise.resolve({status:'calculated',provider:(s.provider||'Moteur piéton')+' (cache)',durationSeconds:s.d,distanceMeters:s.m,
+   geometry:s.g||null,steps:s.s||null,from:{...a},to:{...b},endpointsMatched:s.matched,startGapMeters:s.startGap,endGapMeters:s.endGap,cached:true});remember(k,r);return r;}
   misses++;
   const r=Promise.resolve(router.route(a,b)).then(x=>{
    if(x&&x.status==='calculated'){
     // géométrie allégée (≤ 40 points) pour le stockage
     const g=Array.isArray(x.geometry)?x.geometry.filter((_,i,arr)=>i%Math.max(1,Math.ceil(arr.length/40))===0||i===arr.length-1).map(round):null;
-    saved[k]={t:Date.now(),d:x.durationSeconds,m:x.distanceMeters,g,s:Array.isArray(x.steps)?x.steps.slice(0,25):undefined};persist();
+    saved[k]={t:Date.now(),d:x.durationSeconds,m:x.distanceMeters,g,matched:x.endpointsMatched===true,provider:x.provider,startGap:x.startGapMeters,endGap:x.endGapMeters,s:Array.isArray(x.steps)?x.steps.slice(0,25):undefined};persist();
    }else memory.delete(k); // échec : on pourra réessayer plus tard
    return x;
   }).catch(error=>{memory.delete(k);throw error;});
