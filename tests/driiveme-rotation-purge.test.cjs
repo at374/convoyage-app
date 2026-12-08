@@ -166,8 +166,8 @@ test('DriiveMe pagination does not certify a repeated full page as complete', as
   assert.ok(start >= 0 && end > start);
   const ids = Array.from({length:20}, (_,i)=>({external_id:String(100000+i),fee:100}));
   const parse = () => ({cartes:20,missions:ids});
-  const dmPages = new Function('MAX_PAGES','TAILLE_PAGE','sleepAvecGigue','CPDriiveMe','dmFetch',source.slice(start,end)+';return dmPages;')(
-    10,20,async()=>{}, {parseListe:parse}, async()=>({statut:200,texte:'page'})
+  const dmPages = new Function('MAX_PAGES','TAILLE_PAGE','PAUSE_PAGE_MS','sleepAvecGigue','CPDriiveMe','dmFetch',source.slice(start,end)+';return dmPages;')(
+    10,20,3000,async()=>{}, {parseListe:parse}, async()=>({statut:200,texte:'page'})
   );
   const result = await dmPages({},'depart','city-1');
   assert.equal(result.pages,2);
@@ -179,8 +179,8 @@ test('DriiveMe pagination confirms completion only after a short final page', as
   const start = source.indexOf('async function dmPages(');
   const end = source.indexOf('// Traite un lot de départements', start);
   let call=0;
-  const dmPages = new Function('MAX_PAGES','TAILLE_PAGE','sleepAvecGigue','CPDriiveMe','dmFetch',source.slice(start,end)+';return dmPages;')(
-    10,20,async()=>{}, {parseListe:()=>({cartes:++call===1?20:7,missions:Array.from({length:call===1?20:7},(_,i)=>({external_id:String(call*1000+i),fee:100}))})},
+  const dmPages = new Function('MAX_PAGES','TAILLE_PAGE','PAUSE_PAGE_MS','sleepAvecGigue','CPDriiveMe','dmFetch',source.slice(start,end)+';return dmPages;')(
+    10,20,3000,async()=>{}, {parseListe:()=>({cartes:++call===1?20:7,missions:Array.from({length:call===1?20:7},(_,i)=>({external_id:String(call*1000+i),fee:100}))})},
     async()=>({statut:200,texte:'page'})
   );
   const result=await dmPages({},'depart','city-1');
@@ -192,8 +192,8 @@ test('DriiveMe pagination reaching its page cap with full pages remains incomple
   const start = source.indexOf('async function dmPages(');
   const end = source.indexOf('// Traite un lot de départements', start);
   let page=0;
-  const dmPages = new Function('MAX_PAGES','TAILLE_PAGE','sleepAvecGigue','CPDriiveMe','dmFetch',source.slice(start,end)+';return dmPages;')(
-    10,20,async()=>{}, {parseListe:()=>({cartes:20,missions:Array.from({length:20},(_,i)=>({external_id:String(++page*1000+i),fee:100}))})},
+  const dmPages = new Function('MAX_PAGES','TAILLE_PAGE','PAUSE_PAGE_MS','sleepAvecGigue','CPDriiveMe','dmFetch',source.slice(start,end)+';return dmPages;')(
+    10,20,3000,async()=>{}, {parseListe:()=>({cartes:20,missions:Array.from({length:20},(_,i)=>({external_id:String(++page*1000+i),fee:100}))})},
     async()=>({statut:200,texte:'page'})
   );
   const result=await dmPages({},'depart','city-1');
