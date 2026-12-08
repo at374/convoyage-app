@@ -102,3 +102,47 @@ test('réel GTFS : identification du flux contenant Annecy 07:10 → Annemasse 0
  console.log('LEX 07:10–08:10 sources:',JSON.stringify(matches));
  assert.ok(matches.length,'course absente des deux archives GTFS');
 });
+
+
+test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC retourne le trajet Epagny–57 route de Thonon', {
+ skip:!present&&'archives GTFS réelles absentes'
+}, async()=>{
+ const vm=require('node:vm');
+ const messages=[];
+ const context={TextDecoder,TextEncoder,Uint8Array,Uint32Array,DataView,Blob,Response,DecompressionStream,
+  AbortController,DOMException,Intl,setTimeout,clearTimeout,console};
+ context.self=context;
+ context.fetch=async url=>{
+  const key=String(url).split('/').pop().replace(/[?#].*$/,'');
+  const entry=Object.entries(archives).find(([,file])=>path.basename(file)===key);
+  return entry?new Response(fs.readFileSync(entry[1]),{status:200,headers:{'content-type':'application/zip'}}):new Response('not found',{status:404});
+ };
+ context.postMessage=message=>messages.push(message);
+ context.importScripts=(...names)=>{
+  for(const name of names){
+   const file=path.join(__dirname,'..',String(name).split('?')[0]);
+   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:name});
+  }
+ };
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'..','transport-hub-local-worker.js'),'utf8'),context,{filename:'transport-hub-local-worker.js'});
+ const nets=[
+  {id:'sibra',name:'Sibra Annecy',urls:['https://example.test/sibra-annecy.zip'],bbox:[45.7,5.9,46.1,6.5]},
+  {id:'sncf_ter',name:'SNCF (TER, TGV)',urls:['https://example.test/national-sncf-aura.zip'],bbox:[44,3.6,46.7,7.4]},
+  {id:'tac',name:'TAC Annemasse',urls:['https://example.test/tac-annemasse.zip'],bbox:[46.1,5.98,46.27,6.42]}
+ ];
+ await context.onmessage({data:{id:77,op:'correspondances',nets,date,
+  from:{lat:45.93561,lon:6.09269},to:{lat:46.194003,lon:6.256708},
+  window:{earliestDeparture:date+'T05:00:00+01:00',latestArrival:date+'T08:55:00+01:00',marginMinutes:0},
+  realWindow:{earliestDeparture:date+'T05:00:00+01:00',latestArrival:date+'T08:55:00+01:00',marginMinutes:0},
+  sameNetworkRadius:5000,crossNetworkRadius:2000,maxWaitMinutes:30,walkMaxMeters:3000}});
+ const result=messages.find(x=>x.id===77);
+ assert.ok(result&&!result.error,'worker doit répondre sans erreur : '+JSON.stringify(result?.error));
+ const route=(result.rows||[]).find(row=>(row.legs||[]).some(leg=>
+  parisTime(leg.departure)==='07:10'&&parisTime(leg.arrival)==='08:10'&&/87746008/.test(String(leg.tripId||''))));
+ assert.ok(route,'le worker de production doit renvoyer le TER/Car LEX 07:10→08:10 dans un trajet complet ; lignes reçues='+
+  JSON.stringify((result.rows||[]).slice(0,20).map(row=>(row.legs||[]).map(l=>({line:l.line,departure:parisTime(l.departure),arrival:parisTime(l.arrival),network:l.network})))));
+ assert.ok(route.legs.some(l=>l.networkId==='sibra'),'le premier maillon Sibra doit être présent');
+ assert.ok(route.legs.some(l=>l.networkId==='sncf_ter'),'le maillon SNCF 07:10→08:10 doit être présent');
+ assert.ok(route.legs.some(l=>l.networkId==='tac'),'le dernier maillon TAC doit être présent');
+});
