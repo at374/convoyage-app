@@ -200,6 +200,7 @@ jobs:
           const {validateIGN}=require('./transport-walking.js');
           const platforms=require('./station-platforms.json');
           (async()=>{
+            const failures=[];
             const pairs=[
               ['Annecy SNCF arrival to Sibra Gare Quai Sud GSU1',{lat:45.902047,lon:6.121826},platforms.annecy_sibra_gsu1],
               ['Annemasse SNCF arrival to coach bay 1',{lat:46.199245,lon:6.236431},platforms.annemasse_coach_bay_1]
@@ -214,6 +215,7 @@ jobs:
               console.log('REAL_PLATFORM_ROUTE',JSON.stringify({label,platform:to,distanceMeters:route.distanceMeters,startGapMeters:route.startGapMeters,endGapMeters:route.endGapMeters,endpointsMatched:route.endpointsMatched}));
               if(!route.endpointsMatched)failures.push(label+' endpoints not precisely matched (start '+route.startGapMeters.toFixed(1)+' m; end '+route.endGapMeters.toFixed(1)+' m)');
             }
+            if(failures.length)throw Error('Unconfirmed platform access: '+failures.join('; '));
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
       - name: Test IGN routes to actual mapped platform geometry
