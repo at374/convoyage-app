@@ -3426,6 +3426,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // 20/11/2026 (demande Laurent) : pouvoir suggérer la trottinette électrique quand des trajets sont écartés
   // uniquement pour une marche trop longue — seulement si l'option n'est pas déjà activée dans les Réglages.
   scooterEnabled:!!(scooter&&scooter.enabled),
+  pedestrianStats:walking?.stats?.()||null,
   diag:(()=>{const c={};let noTimes=0;for(const j of s.items){if(j.durationMinutes===null||j.durationMinutes===undefined)noTimes++;for(const r of new Set([...(j.reasons||[]),...(j.missing||[])].map(r=>String(r).replace(/\d+/g,'N').slice(0,90))))c[r]=(c[r]||0)+1;}
    return {evaluated:s.items.length,noTimes,reasons:Object.entries(c).sort((x,y)=>y[1]-x[1]).slice(0,5)};})()};}
  async function add(label,source,journeys,deadline=Date.now()+enrichmentMs,returned=null){
@@ -6086,7 +6087,7 @@ function viewFingerprint(v){
   r?[r.networkUrls,r.routeId,r.from,r.to,r.serviceDate]:null));
  const one=j=>j?[signature(j)||'',ms(j.departure),ms(j.arrival),j.computing?1:0,j.feasible?1:0,j.scheduled?1:0,(j.reasons||[]).length,(j.missing||[]).length,j.price&&j.price.status,(j.sources||[]).length,j.walkMeters,schedules(j),j.legs?.map(l=>directionForLeg(l,v.task)).join('|'),walkStatusLabel(j,missingWalkLabels(j,v.task))].join(','):'';
  return [v.searchExtra?1:0,v.cpExtraReady?1:0,v.extraSearching?1:0,v.cpCachedPreview?1:0,v.cpPartialPreview?1:0,v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,(v.hiddenPool||[]).map(one).join(';'),(v.latePool||[]).map(one).join(';'),
-  JSON.stringify(v.frequencyWindows||[]),
+  JSON.stringify(v.frequencyWindows||[]),JSON.stringify(v.pedestrianStats||null),
   (v.flexCandidates||[]).map(c=>JSON.stringify([c.network,c.tripId,c.pickupWindow,c.pickupRule])).join('|'),Object.entries(v.errors||{}).map(([k,e])=>k+e).join('|'),Object.entries(v.received||{}).join('|'),ordreInverse?'desc':'asc'].join('#');
 }
 function tignes1550EveningFor(task){
@@ -6393,6 +6394,7 @@ function render(host,v,walkMaxKm){
   const d=el(doc,'details','cp-hub-diag');d.appendChild(el(doc,'summary',null,'Moteurs consultés ('+(errs.length+consulted.length)+')'));
   // 23/11/2026 (Laurent : « cherche encore, optimise ») : durée réelle de chaque moteur (succès ou échec), pour
   // voir enfin où va le temps (téléchargement + calcul) sans avoir à deviner depuis un simple ressenti utilisateur.
+  if(v.pedestrianStats){const p=v.pedestrianStats;const labels={calculated:'calculées',unavailable:'serveur indisponible',rate_limited:'quota serveur',budget_exceeded:'budget épuisé',invalid_coordinates:'coordonnées invalides',route_unavailable:'itinéraire refusé',cancelled:'annulées'};d.appendChild(el(doc,'div',null,'🚶 Moteur piéton (session) : '+(p.requests??0)+' requêtes · '+(p.hits??0)+' cache · '+Object.entries(p.outcomes||{}).map(([k,n])=>(labels[k]||k)+' : '+n).join(' · ')));}
   const dureeTxt=n=>{const ms=v.durationsMs&&v.durationsMs[n];return Number.isFinite(ms)?' ('+(ms>=1000?Math.round(ms/1000)+' s':Math.round(ms)+' ms')+')':'';};
   for(const [n,e] of errs)d.appendChild(el(doc,'div',null,'❌ '+n+' : '+e+dureeTxt(n)));
   for(const [n,count] of consulted){
