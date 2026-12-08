@@ -146,4 +146,29 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
  assert.ok(route.legs.some(l=>l.networkId==='sibra'),'le premier maillon Sibra doit être présent');
  assert.ok(route.legs.some(l=>l.networkId==='sncf_ter'),'le maillon SNCF 07:10→08:10 doit être présent');
  assert.ok(route.legs.some(l=>l.networkId==='tac'),'le dernier maillon TAC doit être présent');
+
+ const H=require('../transport-mission-hub.js');
+ const journey=H.fromGTFS([route],'Correspondances')[0];
+ assert.ok(journey,'le trajet worker doit être convertible en carte mission');
+ const home={lat:45.93561,lon:6.09269},destination={lat:46.194003,lon:6.256708};
+ const task={label:'Aller',from:home,to:destination,fromPrecision:'gps',toPrecision:'gps',
+  fromName:'227 Rue de l’Égalité, Epagny Metz-Tessy',toName:'57 route de Thonon, Annemasse',
+  earliestDeparture:date+'T05:00:00+01:00',latestArrival:date+'T08:55:00+01:00',
+  marginMinutes:5,walkMaxMeters:3000,dayStartMinutes:300,dayEndMinutes:1439};
+ const router={route:async(a,b)=>{
+  const distanceMeters=H.meters(a,b)*1.3;
+  return {status:'calculated',distanceMeters,durationSeconds:Math.round(distanceMeters/1.2),
+   geometry:[a,b],from:a,to:b,endpointsMatched:true};
+ }};
+ const completed=await H.completeWalks(journey,task,router);
+ const assessed=H.assess(completed,task);
+ assert.equal(completed.legs[0].kind,'walk','la marche depuis le GPS domicile doit être calculée');
+ assert.equal(completed.legs.at(-1).kind,'walk','la marche finale vers le GPS mission doit être calculée');
+ assert.ok(!assessed.reasons.some(reason=>/marche vers le point GPS exact/.test(reason)),
+  'aucun défaut de marche GPS ne doit empêcher l’affichage : '+JSON.stringify(assessed.reasons));
+ assert.ok(completed.legs.filter(l=>l.kind==='walk').every(l=>l.distanceMeters<=3000),
+  'chaque marche doit respecter la limite de 3 km');
+ assert.ok(Date.parse(completed.arrival)<=Date.parse(task.latestArrival),
+  'l’arrivée complète doit rester avant 08h55');
+
 });
