@@ -336,9 +336,9 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (a && b) return quand({ pickup_start: a, pickup_end: b, pickup_text: '', horaires: m.horaires, horaireType: 'arrivee' });
     if (!a && b) {
       const j0 = jourCourt(b);
-      if (m.pickup_start && window.CPDisponibilites) {
+      if (window.CPDisponibilites) {
         const hebdo = window.CPDisponibilites.texteHebdomadaire(m.horaires, 'arrivee');
-        if (hebdo) return 'Au plus tard le ' + j0 + ' · début de livraison non précisé · horaires livraison : ' + hebdo;
+        if (hebdo) return 'Au plus tard le ' + j0 + ' · horaires livraison : ' + hebdo;
       }
       if (m.horaires && m.horaires.arrivee && m.horaires.arrivee.jours) {
         const ca = creneauxTxt(m.horaires.arrivee.jours[jourSemaine(b)]);
