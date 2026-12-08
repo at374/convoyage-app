@@ -90,7 +90,9 @@ function scheduledTrips(files,index,date){
 // Direction affichée : trip_headsign du flux, sinon nom du dernier arrêt de la course (terminus). Jamais inventé.
 function headsignOf(index,trip,times){
  const h=String(trip&&trip.trip_headsign||'').trim();
- if(h)return h;
+ const resolved=String(index.stopById.get(h)?.stop_name||'').trim();
+ if(resolved)return resolved;
+ if(h&&!/^(?:StopPoint|StopArea|Quay|ScheduledStopPoint|JourneyPattern|Route|Trip|Direction|Line|NSR|OCE):/i.test(h)&&!/^\d+$/.test(h)&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(h))return h;
  return terminusOf(index,times);
 }
 function terminusOf(index,times){
