@@ -386,7 +386,10 @@ function fromNationalGTFS(rows,operator,resource){
   const point=s=>({lat:s?.lat??s?.stop_lat,lon:s?.lon??s?.stop_lon});
   const makeLeg=(from,to,segment)=>{
    const {line,headsign,terminus,departure,arrival,routeId,tripId}=segment;
-   const result=leg({mode:operator==='sncf'?'Train':'Car',
+   const stopIds=[from?.id,from?.stopId,from?.stop_id,to?.id,to?.stopId,to?.stop_id,segment.fromStopId,segment.toStopId,segment.from,segment.to];
+   const routeType=Number(segment.routeType??r.routeType??-1);
+   const coach=operator!=='sncf'||routeType===3||(routeType>=200&&routeType<300)||(routeType>=700&&routeType<800)||stopIds.some(id=>/^StopPoint:OCECar TER-/i.test(String(id||'')));
+   const result=leg({mode:coach?'Car':'Train',
     provider:names[operator],line,headsign,terminus,from:from?.name||from?.stop_name||'',
     to:to?.name||to?.stop_name||'',fromPoint:point(from),toPoint:point(to),
     departure:localTime(r.date,departure),arrival:localTime(r.date,arrival)});
