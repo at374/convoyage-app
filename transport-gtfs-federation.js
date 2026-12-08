@@ -560,14 +560,16 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
    }
    return first.concat(rest).slice(0,maxLocalCandidates);
   };
+  // Prefer stops close to both endpoints, not merely the shortest waiting time.
+  const localWalkScore=combo=>[combo.originStop,combo.destinationStop].reduce((sum,stop)=>sum+(Number.isFinite(stop?.distanceMeters)?stop.distanceMeters:5000),0);
   const originChoices=diverseLocal(originCombos
    .map(combo=>({combo,waitBeforeThroughMs:throughDeparture-Date.parse(combo.arrival)}))
    .filter(x=>Number.isFinite(x.waitBeforeThroughMs)&&x.waitBeforeThroughMs>=minimumWalkMs(x.combo.destinationStop)&&x.waitBeforeThroughMs<=maxWaitMinutes*60000)
-   .sort((a,b)=>a.waitBeforeThroughMs-b.waitBeforeThroughMs));
+   .sort((a,b)=>localWalkScore(a.combo)-localWalkScore(b.combo)||b.waitBeforeThroughMs-a.waitBeforeThroughMs));
   const destinationChoices=diverseLocal(destinationCombos
    .map(combo=>({combo,waitAfterThroughMs:Date.parse(combo.departure)-throughArrival}))
    .filter(x=>Number.isFinite(x.waitAfterThroughMs)&&x.waitAfterThroughMs>=minimumWalkMs(x.combo.originStop)&&x.waitAfterThroughMs<=maxWaitMinutes*60000)
-   .sort((a,b)=>a.waitAfterThroughMs-b.waitAfterThroughMs));
+   .sort((a,b)=>localWalkScore(a.combo)-localWalkScore(b.combo)||Date.parse(a.combo.arrival)-Date.parse(b.combo.arrival)));
   for(const {combo:originCombo,waitBeforeThroughMs} of originChoices){
    if(timeLeft()){searchTruncated=true;break;}
    for(const {combo:destinationCombo,waitAfterThroughMs} of destinationChoices){
