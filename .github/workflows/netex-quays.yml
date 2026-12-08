@@ -46,7 +46,18 @@ jobs:
           assert rows, 'No explicit quay coordinates extracted'
           print('Total quays:',len(rows))
           for row in rows:
-              if any(x in (row['name']+' '+row['id']).lower() for x in ['annecy','annemasse']): print(json.dumps(row,ensure_ascii=False))
+              if any(x in row['id'].split(':') for x in ['74010','74012']) or any(abs(row['lat']-lat)<0.004 and abs(row['lon']-lon)<0.006 for lat,lon in [(45.902047,6.121826),(46.199245,6.236431)]): print(json.dumps(row,ensure_ascii=False))
+          import zipfile, xml.etree.ElementTree as ET
+          with zipfile.ZipFile('/tmp/haute-savoie-netex') as z:
+              for name in z.namelist():
+                  if not name.lower().endswith('.xml'): continue
+                  with z.open(name) as f: root=ET.parse(f).getroot()
+                  for node in root.iter():
+                      kind=node.tag.rsplit('}',1)[-1]
+                      if kind not in ('StopPlace','StopPlaceEntrance','PathLink','SitePathLink'): continue
+                      ident=node.get('id','')
+                      if not any(x in ident.split(':') for x in ['74010','74012']): continue
+                      print('SITE',kind,ident,ET.tostring(node,encoding='unicode')[:1800])
           PY
       - uses: actions/upload-artifact@v4
         with:
