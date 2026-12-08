@@ -1732,3 +1732,18 @@ test('GTFS national : cars TER et trains SNCF distingués sans dépendre de la v
  for(const routeType of [2,100,109,undefined])
   assert.equal(H.fromNationalGTFS([{...row,routeType}],'sncf')[0].legs[0].mode,'Train');
 });
+
+test('GTFS national : directions techniques masquées, directions officielles conservées',()=>{
+ const row={operator:'sncf',date:'2026-11-30',originStop:{name:'Annecy Gare routière',lat:45.9,lon:6.1},destinationStop:{name:'Annemasse Gare routière',lat:46.2,lon:6.2},departure:'07:10',arrival:'08:10',routeType:3};
+ const read=(headsign,terminus)=>H.fromNationalGTFS([{...row,headsign,terminus}],'sncf')[0].legs[0];
+ const technical=read('StopPoint:OCECar TER-87746008','Quay:1234');
+ assert.equal(technical.headsign,null);
+ assert.equal(technical.terminus,null);
+ assert.equal(technical.to,'Annemasse Gare routière');
+ assert.equal(technical.mode,'Car');
+ const official=read('Annemasse Gare routière','Saint-Julien-en-Genevois');
+ assert.equal(official.headsign,'Annemasse Gare routière');
+ assert.equal(official.terminus,'Saint-Julien-en-Genevois');
+ assert.equal(official.arrival,technical.arrival);
+ assert.deepEqual(official.toPoint,technical.toPoint);
+});
