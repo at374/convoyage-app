@@ -83,10 +83,10 @@ async function readJSON(response,signal,maxBytes=524288){
  const bytes=new Uint8Array(length);let at=0;for(const chunk of chunks){bytes.set(chunk,at);at+=chunk.byteLength;}
  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
 }
-function createRouter({fetcher=root.fetch,endpoint=DEFAULT_ENDPOINT,maxRequests=8,intervalMs=1000,timeoutMs=8000,maxFailures=2,mode='pedestrian',cyclingSpeed=15}={}){
+function createSingleRouter({fetcher=root.fetch,endpoint=DEFAULT_ENDPOINT,maxRequests=8,intervalMs=1000,timeoutMs=8000,maxFailures=2,mode='pedestrian',cyclingSpeed=15,ign=false}={}){
  const bike=mode==='bicycle';
  const base=new URL(endpoint);
- if(base.protocol!=='https:'||base.username||base.password||base.search||base.hash||!base.pathname.endsWith('/route')||typeof fetcher!=='function')throw new Error('Invalid pedestrian router');
+ if(base.protocol!=='https:'||base.username||base.password||base.search||base.hash||!(ign?base.pathname.endsWith('/itineraire'):base.pathname.endsWith('/route'))||typeof fetcher!=='function')throw new Error('Invalid pedestrian router');
  for(const n of [maxRequests,timeoutMs,maxFailures])if(!Number.isSafeInteger(n)||n<1)throw new Error('Invalid pedestrian request budget');
  if(!Number.isSafeInteger(intervalMs)||intervalMs<0)throw new Error('Invalid pedestrian request interval');
  let disposed=false,running=false,requests=0,admitted=0,failures=0,lastStarted=0,controller=null,wake=null;
@@ -100,6 +100,7 @@ function createRouter({fetcher=root.fetch,endpoint=DEFAULT_ENDPOINT,maxRequests=
    const url=new URL(base.href);url.searchParams.set('json',JSON.stringify({locations:[from,to],costing:bike?'bicycle':'pedestrian',
     ...(bike?{costing_options:{bicycle:{cycling_speed:Math.min(30,Math.max(5,Number(cyclingSpeed)||15)),use_hills:0.3}}}:{}),
     directions_options:{units:'kilometers',language:'fr-FR'}}));
+   if(ign){url.search='';for(const [k,v] of Object.entries({resource:'bdtopo-osrm',start:from.lon+','+from.lat,end:to.lon+','+to.lat,profile:'pedestrian',optimization:'shortest',geometryFormat:'geojson',distanceUnit:'meter',timeUnit:'second',crs:'EPSG:4326'}))url.searchParams.set(k,v);}
    const response=await fetcher(url.href,{credentials:'omit',cache:'no-cache',referrerPolicy:'no-referrer',signal:current.signal});
    // Le serveur a répondu (HTTP 200) : une réponse refusée par nos contrôles (itinéraire qui n'aboutit pas à
    // moins de 50 m du point, réponse trop volumineuse…) concerne CE couple de points, pas la disponibilité du
@@ -107,7 +108,7 @@ function createRouter({fetcher=root.fetch,endpoint=DEFAULT_ENDPOINT,maxRequests=
    // marches des axes suivants. Pannes réseau, délais dépassés et erreurs 5xx restent comptés comme pannes.
    try{
     const data=await readJSON(response,current.signal);if(current.signal.aborted)throw new Error('Pedestrian request cancelled');
-    return validateValhalla(data,from,to,{endpoint:base.href,mode});
+    return ign?validateIGN(data,from,to):validateValhalla(data,from,to,{endpoint:base.href,mode});
    }catch(error){if(response?.ok&&!current.signal.aborted)error.pairUnavailable=true;throw error;}
   })();
   timer=setTimeout(()=>current.abort(),timeoutMs);
@@ -149,6 +150,33 @@ function createRouter({fetcher=root.fetch,endpoint=DEFAULT_ENDPOINT,maxRequests=
  }
  return {mode:bike?'bicycle':'pedestrian',route,dispose:()=>{if(disposed)return;disposed=true;controller?.abort();wake?.();for(const item of queue.splice(0))item.resolve(unavailable('cancelled'));cache.clear();},
   stats:()=>({requests,failures,queued:queue.length,disposed,outcomes:{...outcomes}})};
+}
+const IGN_ENDPOINT='https://data.geopf.fr/navigation/itineraire';
+function validateIGN(data,from,to){
+ const d=data?.distance,t=data?.duration,g=data?.geometry;
+ if(data?.profile!=='pedestrian'||data.distanceUnit!=='meter'||data.timeUnit!=='second'||!Number.isFinite(d)||d<0||d>50000||!Number.isFinite(t)||t<0||t>86400||g?.type!=='LineString'||!Array.isArray(g.coordinates)||g.coordinates.length<2||g.coordinates.length>20000)throw new Error('Invalid IGN pedestrian route');
+ const geometry=g.coordinates.map(c=>({lon:c[0],lat:c[1]}));
+ if(!geometry.every(point))throw new Error('Invalid IGN geometry');
+ const startGap=distance(from,geometry[0]),endGap=distance(to,geometry.at(-1));
+ let length=0;for(let i=1;i<geometry.length;i++)length+=distance(geometry[i-1],geometry[i]);
+ if(startGap>50||endGap>50||Math.abs(length-d)>Math.max(30,length*.25)||(d>10&&(t===0||d/t>4||d/t<.1)))throw new Error('Inconsistent IGN route');
+ return {status:'calculated',mode:'pedestrian',provider:'IGN / BD TOPO',endpoint:IGN_ENDPOINT,retrievedAt:new Date().toISOString(),from:{...from},to:{...to},durationSeconds:t,distanceMeters:d,geometry,steps:[],startGapMeters:startGap,endGapMeters:endGap,endpointsMatched:startGap<=10&&endGap<=10,realWorldAccessConfirmed:false,timeSpecific:false};
+}
+function createRouter(options={}){
+ const primary=createSingleRouter(options);
+ if(options.mode==='bicycle')return primary;
+ const fallback=createSingleRouter({...options,endpoint:IGN_ENDPOINT,ign:true,intervalMs:Math.max(1000,options.intervalMs??1000),maxRequests:options.maxRequests??8});
+ let disposed=false;
+ return {...primary,async route(from,to){
+  if(!point(from)||!point(to)||disposed)return primary.route(from,to);
+  if(distance(from,to)>3000)return {status:'walk_limit_exceeded'};
+  const first=await primary.route(from,to);
+  if(disposed||first.status==='cancelled')return first;
+  if(first.status==='calculated'&&first.distanceMeters<=3000)return first;
+  const second=await fallback.route(from,to);
+  if(second.status==='calculated')return second.distanceMeters<=3000?second:{status:'walk_limit_exceeded'};
+  return first.status==='calculated'?{status:'walk_limit_exceeded'}:second;
+ },dispose(){disposed=true;primary.dispose();fallback.dispose();},stats(){return {...primary.stats(),ign:fallback.stats()};}};
 }
 function instant(value){
  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/.test(value))return NaN;
@@ -200,7 +228,7 @@ async function checkJourney(router,row,task){
  const [middle,access,egress]=await Promise.all([transfer,router.route(task.from,row.originStop),router.route(row.destinationStop,task.to)]);
  return assessJourney(row,task,{access,transfer:middle,egress});
 }
-const api={DEFAULT_ENDPOINT,decodePolyline,validateValhalla,createRouter,assessJourney,checkJourney,cooldownsDebug};
+const api={DEFAULT_ENDPOINT,IGN_ENDPOINT,validateIGN,decodePolyline,validateValhalla,createRouter,assessJourney,checkJourney,cooldownsDebug};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportWalking=api;
 })(typeof window!=='undefined'?window:globalThis);
