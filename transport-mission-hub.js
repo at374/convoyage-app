@@ -432,7 +432,8 @@ function isFoot(l){return !!l&&(l.kind==='walk'||l.kind==='scooter');}
 function walkLeg(route,from,to,fromName,toName,depMs){
  return leg({kind:'walk',mode:'Marche',from:fromName,to:toName,fromPoint:from,toPoint:to,
   departure:new Date(depMs).toISOString(),arrival:new Date(depMs+route.durationSeconds*1000).toISOString(),
-  distanceMeters:route.distanceMeters,durationSeconds:route.durationSeconds,walkSource:/^IGN\b/i.test(route.provider||'')?'ign':'valhalla',geometry:route.geometry,steps:route.steps});
+  distanceMeters:route.distanceMeters,durationSeconds:route.durationSeconds,walkSource:/^IGN\b/i.test(route.provider||'')?'ign':'valhalla',
+  gpsEndpointsMatched:route.endpointsMatched===true,geometry:route.geometry,steps:route.steps});
 }
 async function completeWalks(j,task,router,scooter,regional){
  // Filet de sécurité P21 pour toutes les sources (pas seulement « Suisse ») : cf. retaillerP21 ci-dessus.
@@ -880,6 +881,8 @@ function assess(j,task,fareFor){
   if(!expected||!pt(actual)||meters(expected,pt(actual))>1)
    reasons.push('marche vers le point GPS exact '+(side==='from'?'de départ':'d’arrivée')+' non calculée');
  }
+ if(legs.some(l=>l.kind==='walk'&&l.gpsEndpointsMatched===false))
+  reasons.push('positions GPS de marche non vérifiées : raccordement piéton à confirmer');
  const dep=ms(legs[0]?.departure),arr=ms(legs[legs.length-1]?.arrival);
  let chrono=Number.isFinite(dep)&&Number.isFinite(arr)&&arr>=dep,prev=dep;
  for(const l of legs){const a=ms(l.departure),b=ms(l.arrival);
