@@ -55,6 +55,25 @@ jobs:
             }
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
+      - name: Inspect official GTFS station pathways
+        run: |
+          python3 - <<'PY'
+          import zipfile,csv,io
+          for name in ['sibra-annecy','national-sncf-aura','tac-annemasse','cars-region-haute-savoie']:
+              with zipfile.ZipFile('data/gtfs/'+name+'.zip') as z:
+                  def rows(file):
+                      return list(csv.DictReader(io.StringIO(z.read(file).decode('utf-8-sig')))) if file in z.namelist() else []
+                  stops=rows('stops.txt')
+                  ids={s['stop_id'] for s in stops if any(k in s['stop_id'] for k in ['87746008','87745497','87600494','GSU1','anngare1'])}
+                  parents={s.get('parent_station') for s in stops if s['stop_id'] in ids}-{None,''}
+                  ids.update(parents)
+                  ids.update(s['stop_id'] for s in stops if s.get('parent_station') in parents)
+                  print(name, 'pathways available:', 'pathways.txt' in z.namelist())
+                  for s in stops:
+                      if s['stop_id'] in ids: print('STOP',s)
+                  for p in rows('pathways.txt'):
+                      if p.get('from_stop_id') in ids or p.get('to_stop_id') in ids: print('PATHWAY',p)
+          PY
       - name: Verify real Annecy Annemasse walking
         env:
           IGN_LIVE_WALKS: '1'
