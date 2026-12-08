@@ -454,7 +454,7 @@ async function completeWalks(j,task,router,scooter,regional){
 
  const call=async(a,b)=>{
   if(!router||!a||!b)return null;
-  try{const r=await router.route(a,b);return r&&r.status==='calculated'&&
+  try{const r=await router.route(a,b);return r&&r.status==='calculated'&&r.endpointsMatched!==false&&
    finite(r.durationSeconds)&&r.durationSeconds>=0&&finite(r.distanceMeters)&&r.distanceMeters>=0?r:null;}catch(_){return null;}
  };
  // Marche entre deux points ; si elle dépasse la limite de marche et que la trottinette est activée (et sous sa distance maximale),
