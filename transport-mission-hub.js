@@ -536,12 +536,14 @@ async function completeWalks(j,task,router,scooter,regional){
   // à l'arrêt de bus/tram.
   if(tailLeg&&tailLeg.toPoint&&meters(tailLeg.toPoint,b)>SAME_POINT_M){
    const tailArr=ms(tailLeg.arrival);
+   if(!Number.isFinite(tailArr))return null;
    if(Number.isFinite(tailArr)){let tail=null;try{tail=await call(tailLeg.toPoint,b);}catch(_){}
     if(!tail||tail.endpointsMatched!==true)return null;
     chosen=[...chosen,walkLeg(tail,tailLeg.toPoint,b,tailLeg.to||fromName,toName,tailArr)];}
   }
   if(headLeg&&headLeg.fromPoint&&meters(a,headLeg.fromPoint)>SAME_POINT_M){
    const headDep=ms(headLeg.departure);
+   if(!Number.isFinite(headDep))return null;
    if(Number.isFinite(headDep)){let head=null;try{head=await call(a,headLeg.fromPoint);}catch(_){}
     if(!head||head.endpointsMatched!==true)return null;
     chosen=[walkLeg(head,a,headLeg.fromPoint,fromName,headLeg.from||toName,headDep-head.durationSeconds*1000),...chosen];}
