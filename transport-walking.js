@@ -175,6 +175,11 @@ function createRouter(options={}){
   if(first.status==='calculated'&&first.distanceMeters<=3000&&first.endpointsMatched)return first;
   const second=await fallback.route(from,to);
   if(second.status==='calculated'&&second.distanceMeters<=3000&&second.endpointsMatched)return second;
+  if(first.status==='calculated'&&second.status==='calculated'&&first.distanceMeters<=3000&&second.distanceMeters<=3000){
+   // Preserve the unverified status; prefer the geometry closest to both requested endpoints.
+   const gap=r=>Math.max(r.startGapMeters??Infinity,r.endGapMeters??Infinity);
+   return gap(second)<gap(first)?second:first;
+  }
   if(first.status==='calculated'&&first.distanceMeters<=3000)return first;
   if(second.status==='calculated'&&second.distanceMeters<=3000)return second;
   return first.status==='calculated'||second.status==='calculated'?{status:'walk_limit_exceeded'}:second;
