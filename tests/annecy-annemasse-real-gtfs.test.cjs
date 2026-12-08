@@ -161,6 +161,19 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
   return {status:'calculated',distanceMeters,durationSeconds:Math.round(distanceMeters/1.2),
    geometry:[a,b],from:a,to:b,endpointsMatched:true};
  }};
+ if(process.env.IGN_LIVE_WALKS==='1'){
+  const W=require('../transport-walking.js');
+  const live=W.createRouter({maxRequests:8,timeoutMs:8000});
+  try{
+   const actual=await H.completeWalks(journey,task,live);
+   const walks=actual.legs.filter(l=>l.kind==='walk');
+   console.log('ANNEMASSE LIVE WALKS',JSON.stringify(walks.map(l=>({distanceMeters:l.distanceMeters,departure:l.departure,arrival:l.arrival}))));
+   assert.ok(walks.length>=2,'real access and egress walks required');
+   assert.ok(walks.every(l=>Number.isFinite(l.distanceMeters)&&l.distanceMeters>=0));
+   assert.ok(walks.reduce((sum,l)=>sum+l.distanceMeters,0)<=3000);
+   assert.ok(Date.parse(actual.legs.at(-1).arrival)<=Date.parse(task.latestArrival));
+  }finally{live.dispose();}
+ }
  const completed=await H.completeWalks(journey,task,router);
  const assessed=H.assess(completed,task);
  assert.equal(completed.legs[0].kind,'walk','la marche depuis le GPS domicile doit être calculée');
