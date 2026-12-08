@@ -1087,6 +1087,20 @@ function overlappingBusJourney(a,b){
  }
  return overlap;
 }
+function sameTransitSequence(a,b){
+ const x=(a.legs||[]).filter(l=>!isFoot(l)),y=(b.legs||[]).filter(l=>!isFoot(l));
+ if(!x.length||x.length!==y.length)return false;
+ for(let i=0;i<x.length;i++){
+  const l=x[i],r=y[i];
+  if(!['Bus','Car'].includes(l.mode)||l.mode!==r.mode)return false;
+  if(scheduleLabel(l.line)!==scheduleLabel(r.line)||!scheduleLabel(l.line))return false;
+  if(scheduleLabel(l.from)!==scheduleLabel(r.from)||scheduleLabel(l.to)!==scheduleLabel(r.to))return false;
+  if(ms(l.departure)!==ms(r.departure)||ms(l.arrival)!==ms(r.arrival))return false;
+  const points=[pt(l.fromPoint),pt(r.fromPoint),pt(l.toPoint),pt(r.toPoint)];
+  if(points.some(p=>!p)||meters(points[0],points[1])>50||meters(points[2],points[3])>50)return false;
+ }
+ return true;
+}
 function rank(items,task={},includeLongWalk=false){
  const seen=new Map(),overlapBuckets=new Map();
  for(const j of items){if(!j||j.durationMinutes===null)continue;
@@ -1104,7 +1118,7 @@ function rank(items,task={},includeLongWalk=false){
   ].join('|'):signature(j);
   const bucket=walkingJourney?null:overlappingBusKey(j);
   const keys=bucket?overlapBuckets.get(bucket):null;
-  const alias=!seen.has(k)&&keys?[...keys].find(key=>overlappingBusJourney(seen.get(key),j)):undefined;
+  const alias=!seen.has(k)?(keys?[...keys].find(key=>overlappingBusJourney(seen.get(key),j)):undefined)??[...seen].find(([key,old])=>sameTransitSequence(old,j))?.[0]:undefined;
   const key=alias??k;
   const old=seen.get(key);
   if(!old){seen.set(key,j);if(bucket){if(!keys)overlapBuckets.set(bucket,new Set([key]));else keys.add(key);}continue;}
