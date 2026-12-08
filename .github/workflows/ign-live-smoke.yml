@@ -3,6 +3,11 @@ on:
   pull_request:
     paths:
       - 'transport-walking.js'
+      - 'transport-gtfs-index.js'
+      - 'transport-gtfs-federation.js'
+      - 'transport-gtfs-loader.js'
+      - 'transport-mission-hub.js'
+      - 'transport-hub-local-worker.js'
       - 'tests/annecy-annemasse-real-gtfs.test.cjs'
       - '.github/workflows/ign-live-smoke.yml'
   workflow_dispatch:
