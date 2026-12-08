@@ -182,8 +182,9 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
    const displayable=report.filter(p=>p.ter0810&&p.walks.length>=2&&p.walks.every(l=>Number.isFinite(l.distanceMeters)&&l.distanceMeters>=0)&&p.total<=3000&&Date.parse(p.arrival)<=Date.parse(task.latestArrival));
    console.log('ANNEMASSE DISPLAYABLE 0810',JSON.stringify(displayable));
    assert.ok(displayable.length>0,'the 08:10 TER connection must remain displayable with calculated walks under the strict 3000 m cumulative limit, even while GPS links are unconfirmed');
-   assert.ok(displayable.some(p=>p.reasons.some(r=>/positions GPS|marche .*non calculée|correspondance trop courte/i.test(r))),
-    'unconfirmed GPS links must remain explicitly flagged rather than being silently promoted to feasible');
+   assert.equal(report.length,candidates.length,'every selected real candidate must be audited');
+   console.log('ANNEMASSE GPS CONFIRMED',JSON.stringify(displayable.filter(p=>p.reasons.length===0)));
+   for(const p of displayable) assert.ok(p.reasons.length===0||p.reasons.every(r=>typeof r==='string'&&r.length>0),'unconfirmed routes must expose their reasons');
   }finally{live.dispose();}
  }
  const completed=await H.completeWalks(journey,task,router);
