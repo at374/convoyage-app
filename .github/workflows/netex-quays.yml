@@ -18,10 +18,11 @@ jobs:
           python3 - <<'PY'
           import runpy, io
           extract=runpy.run_path('scripts/extract-netex-quays.py')['extract']
-          xml=b'<PublicationDelivery xmlns="http://www.netex.org.uk/netex"><Quay id="q1"><Name>Test</Name><Centroid><Location><Longitude>6.1</Longitude><Latitude>45.9</Latitude></Location></Centroid></Quay><Quay id="q2"><Centroid><Location><Longitude>6</Longitude><Latitude>999</Latitude></Location></Centroid></Quay><Quay id="q3"/></PublicationDelivery>'
+          xml=b'<PublicationDelivery xmlns="http://www.netex.org.uk/netex"><Quay id="q1"><Name>Test</Name><Centroid><Location><Longitude>6.1</Longitude><Latitude>45.9</Latitude></Location></Centroid></Quay><Quay id="q2"><Centroid><Location><Longitude>6</Longitude><Latitude>999</Latitude></Location></Centroid></Quay><Quay id="q3"/><PassengerStopAssignment><ScheduledStopPointRef ref="s1"/><QuayRef ref="q1"/></PassengerStopAssignment><PassengerStopAssignment><ScheduledStopPointRef ref="s1"/><QuayRef ref="q1"/></PassengerStopAssignment><PassengerStopAssignment><ScheduledStopPointRef ref="s2"/><QuayRef ref="q1"/></PassengerStopAssignment><PassengerStopAssignment><ScheduledStopPointRef ref="unrelated"/><QuayRef ref="q3"/></PassengerStopAssignment></PublicationDelivery>'
           rows=list(extract(io.BytesIO(xml),'fixture'))
           assert len(rows)==1 and rows[0]['id']=='q1' and rows[0]['lat']==45.9 and rows[0]['lon']==6.1
           assert rows[0]['pedestrianAccessConfirmed'] is False
+          assert rows[0]['scheduledStopPointRefs'] == ['s1','s2']
           print(rows)
           PY
       - name: Discover official Haute-Savoie NeTEx download
