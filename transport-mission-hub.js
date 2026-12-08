@@ -3594,9 +3594,16 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    else s.regularWalkPairs+=added;
    return selected;
   };
-  let [batch,rest]=selectWithinBudget(toWalk,coachSource?4:8);
+  // Reserve a separate bounded pool for regional rail chains, even if another provider answered first.
+  const rail=t=>(t.j.legs||[]).some(l=>!isFoot(l)&&(l.mode==='Train'||/\b(?:TER|LEX|SNCF)\b/i.test([l.provider,l.line,l.gtfsRaw?.network].join(' '))));
+  const railCandidates=coachSource?[]:toWalk.filter(rail);
+  const railBatch=[];
+  if(railCandidates.length){const before=s.walkPairs.size;const [selected]=select(railCandidates,Math.max(0,16-(s.railWalkPairs||0)));s.railWalkPairs=(s.railWalkPairs||0)+s.walkPairs.size-before;railBatch.push(...selected);}
+  await walkBatch(railBatch);
+  const railDone=new Set(railBatch);
+  let [batch,rest]=selectWithinBudget(toWalk.filter(t=>!railDone.has(t)),coachSource?4:8);
   await walkBatch(batch);
-  if(!disposed&&rest.length&&(coachSource||!s.items.some(x=>x.feasible))){
+  if(!disposed&&rest.length){
    [batch,rest]=selectWithinBudget(rest,coachSource?8:16);
    await walkBatch(batch);
   }
