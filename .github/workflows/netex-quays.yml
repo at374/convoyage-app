@@ -199,7 +199,7 @@ jobs:
           const platforms=require('./station-platforms.json');
           (async()=>{
             const pairs=[
-              ['Sibra Gare Quai Sud GSU1',{lat:45.9010801,lon:6.1215734},platforms.annecy_sibra_gsu1],
+              ['Annecy SNCF arrival to Sibra Gare Quai Sud GSU1',{lat:45.902047,lon:6.121826},platforms.annecy_sibra_gsu1],
               ['Annemasse SNCF arrival to coach bay 1',{lat:46.199245,lon:6.236431},platforms.annemasse_coach_bay_1]
             ];
             for(const [label,from,to] of pairs){
