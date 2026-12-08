@@ -132,14 +132,23 @@
   }
 
   // --- APK Android : coffre privé Supabase (bucket « apk ») ---
-  async function signer(nom) {
+  async function signer(nom, telecharger = false) {
     const c = cfg(), t = await jeton();
-    if (!c.url || !t) throw new Error('Non connecté');
+    if (!c.url || !t) throw new Error('Non connecté : reconnecte-toi puis réessaie.');
     const base = String(c.url).replace(/\/+$/, '');
-    const r = await fetch(base + '/storage/v1/object/sign/apk/' + nom, { method: 'POST', headers: { apikey: c.anonKey, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 3600 }) });
-    if (!r.ok) return null;
+    const r = await fetch(base + '/storage/v1/object/sign/apk/' + encodeURIComponent(nom), {
+      method: 'POST',
+      headers: { apikey: c.anonKey, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expiresIn: 3600, ...(telecharger ? { download: true } : {}) })
+    });
+    if (!r.ok) {
+      let detail = '';
+      try { const e = await r.json(); detail = e.message || e.error || e.statusCode || ''; } catch (_) {}
+      throw new Error('Signature du fichier ' + nom + ' impossible (HTTP ' + r.status + ')' + (detail ? ' : ' + detail : ''));
+    }
     const j = await r.json();
-    return j && j.signedURL ? base + '/storage/v1' + j.signedURL : null;
+    if (!j || !j.signedURL) throw new Error('Supabase n’a pas retourné de lien signé pour ' + nom + '.');
+    return /^https?:\/\//i.test(j.signedURL) ? j.signedURL : base + '/storage/v1' + (j.signedURL.startsWith('/') ? j.signedURL : '/' + j.signedURL);
   }
   async function ouvrirApk() {
     css();
@@ -150,12 +159,12 @@
     document.getElementById('cpApkF').onclick = () => d.remove();
     const C = document.getElementById('cpApkC');
     try {
-      const [u, v] = await Promise.all([signer('convoyage-ultra.apk'), signer('version.json')]);
+      const [u, v] = await Promise.all([signer('convoyage-ultra.apk', true), signer('version.json')]);
       let ver = '';
       if (v) { try { const j = await (await fetch(v)).json(); ver = j && j.version ? String(j.version) : ''; } catch (_) {} }
       if (!u) { C.innerHTML = 'L\'application Android n\'est pas encore disponible. Demande à l\'administrateur.'; return; }
       C.innerHTML = (ver ? '<p>Dernière version : <b>' + esc(ver) + '</b></p>' : '') +
-        '<p><a href="' + esc(u) + '" style="display:inline-block;background:#b8860b;color:#fff;padding:12px 16px;border-radius:10px;font-weight:700;text-decoration:none">⬇️ Télécharger l\'APK</a></p>' +
+        '<p><a href="' + esc(u) + '" target="_blank" rel="noopener" download="convoyage-ultra.apk" style="display:inline-block;background:#b8860b;color:#fff;padding:12px 16px;border-radius:10px;font-weight:700;text-decoration:none">⬇️ Télécharger l\'APK</a></p>' +
         '<h3 style="color:#e0b84c;margin:14px 0 4px">Installer en 5 étapes</h3><ol style="padding-left:20px;line-height:1.7"><li>Appuie sur <b>« Télécharger l\'APK »</b> ci-dessus. Si Android prévient que ce type de fichier peut être dangereux, appuie sur <b>« Télécharger quand même »</b>.</li><li>Une fois le fichier téléchargé, ouvre-le (notification « Téléchargement terminé », ou application <b>Fichiers</b> puis dossier <b>Téléchargements</b>).</li><li>Android demande d\'<b>autoriser l\'installation des applications inconnues</b> : appuie sur <b>« Paramètres »</b>, active <b>« Autoriser depuis cette source »</b> (la source est ton navigateur, par exemple Chrome), puis reviens en arrière.</li><li>Appuie sur <b>« Installer »</b>. Si Play Protect affiche un avertissement, choisis <b>« Installer quand même »</b>.</li><li>Appuie sur <b>« Ouvrir »</b> et connecte-toi avec ton compte Convoyage Ultra. Autorise les <b>notifications</b> quand l\'appli le demande.</li></ol><p>Pour les mises à jour : reviens ici, télécharge la nouvelle version et installe-la par-dessus (tes données sont conservées).</p>' +
         '<p>Le lien est valable 1 heure. Ne le partage pas : l\'accès est réservé aux convoyeurs inscrits.</p>';
       try { if (ver) globalThis.CPAccount?.storage?.setItem('cp_apk_vue', ver); } catch (_) {}
