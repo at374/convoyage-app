@@ -175,9 +175,10 @@ const runCorrespondances=async data=>{
      if(lo===ld)continue;
      try{
       const urlsFor3=id=>(id===lo.source.datasetId?lo.__urls:(id===ld.source.datasetId?ld.__urls:(id===sncfLoaded.source.datasetId?sncfLoaded.__urls:[])));
+      const pointFor3=(networkId,stopId)=>{const feed=loaded.find(x=>x.source.datasetId===networkId);const stop=feed?.index?.stopById?.get(String(stopId||''));if(!stop)return null;const lat=Number(stop.stop_lat),lon=Number(stop.stop_lon);return Number.isFinite(lat)&&Number.isFinite(lon)?{lat,lon,name:stop.stop_name||String(stopId),stopId:String(stopId)}:null;};
       for(const radius of new Set([1000,chainedTransferRadius])){
       const c3=CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes,transferRadiusMeters:radius});
-      rows.push(...c3.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,networkUrls:urlsFor3(l.networkId),serviceDate:l.date||date}))})));
+      rows.push(...c3.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,fromPoint:l.fromPoint||pointFor3(l.networkId,l.from),toPoint:l.toPoint||pointFor3(l.networkId,l.to),networkUrls:urlsFor3(l.networkId),serviceDate:l.date||date}))})));
       }
      }catch(_){}
      await yieldToOtherPendingRequests();
