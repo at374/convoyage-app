@@ -348,7 +348,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         const deadline = Date.now() + 10000;
         while (audit.current.pending > 0 && Date.now() < deadline) await sleep(100);
         if (audit.current.pending > 0) throw new Error('réponses encore en cours de traitement');
-        if (pagination.capped || audit.current.responses < pagination.clicks + 1 || audit.current.oversize > 0 || audit.current.raw > audit.current.parsed || audit.current.rejected > 0 || audit.current.errors > 0) {
+        if (pagination.capped || audit.current.responses < pagination.clicks + 1 || audit.current.oversize > 0 || audit.current.raw > audit.current.parsed || audit.current.rejected > 0 || audit.current.errors > 0 || audit.current.repeated > 0) {
           throw new Error('couverture non confirmée : pagination, réponse absente/trop volumineuse ou missions rejetées');
         }
         regionsOk++;
@@ -585,7 +585,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   const etatResp = await fetch(`${SUPABASE_URL}/rest/v1/sources_etat?on_conflict=user_id,platform`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify([{ user_id: USER_ID, platform: PLATFORM, lu_le: new Date().toISOString(), maj_le: new Date().toISOString(), ok: statut !== 'erreur', message: detail || `${rows.length} missions, ${regionsOk}/${REGIONS.length} régions` }]),
+    body: JSON.stringify([{ user_id: USER_ID, platform: PLATFORM, lu_le: new Date().toISOString(), maj_le: new Date().toISOString(), ok: statut === 'ok' && regionsOk === REGIONS.length, message: detail || `${rows.length} missions, ${regionsOk}/${REGIONS.length} régions` }]),
   }).catch((e) => { console.error(`[hiflow-sync] écriture sources_etat échouée : ${e.message}`); return null; });
   if (etatResp && !etatResp.ok) console.error(`[hiflow-sync] sources_etat refusé (${etatResp.status}) : ${(await etatResp.text()).slice(0, 300)}`);
 
