@@ -174,3 +174,17 @@ assert.equal(specialHeader.name,'last');
  assert.equal(nearbyFrequencyWindows(files,idx,day,{lat:45.01,lon:6.01},{lat:45.02,lon:6.02},100).length,1);
  assert.equal(nearbyFrequencyWindows(files,idx,day,{lat:46,lon:6},{lat:45.02,lon:6.02},100).length,0);
 }
+
+
+{
+ const files={...doorFiles,'trips.txt':'route_id,service_id,trip_id,trip_headsign\nR1,WK,T1,S2\n'};
+ for(const [label,expected] of [['S2','Albertville'],['Quay:unknown','Albertville'],['17984','Albertville'],['Direction_Plateau','Direction_Plateau']]){
+  files['trips.txt']='route_id,service_id,trip_id,trip_headsign\nR1,WK,T1,'+label+'\n';
+  const idx=buildIndex(files);
+  const row=directTrips(calendar,idx,'2026-10-29','S1','S2')[0];
+  assert.equal(row.headsign,expected);
+  assert.equal(row.terminus,'Albertville');
+  assert.equal(row.departure,'10:30:00');
+  assert.equal(row.arrival,'11:48:00');
+ }
+}
