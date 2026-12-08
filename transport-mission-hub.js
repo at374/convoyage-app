@@ -114,7 +114,7 @@ function leg(o){
   departure:iso(o.departure),arrival:iso(o.arrival),
   distanceMeters:finite(o.distanceMeters)&&o.distanceMeters>=0?o.distanceMeters:null,
   durationSeconds:finite(o.durationSeconds)&&o.durationSeconds>=0?o.durationSeconds:null,
-  walkSource:o.walkSource||null,geometry:Array.isArray(o.geometry)?o.geometry:null,
+  walkSource:o.walkSource||null,...(typeof o.gpsEndpointsMatched==='boolean'?{gpsEndpointsMatched:o.gpsEndpointsMatched}:{}),geometry:Array.isArray(o.geometry)?o.geometry:null,
   steps:Array.isArray(o.steps)&&o.steps.length?o.steps:null,
   realtime:o.realtime===true,delayMinutes:finite(o.delayMinutes)?o.delayMinutes:null,
   cancelled:o.cancelled===true,fare:o.fare||null,ticketUrl:o.ticketUrl||null,...(finite(o.speedKmh)?{speedKmh:o.speedKmh}:{})};
