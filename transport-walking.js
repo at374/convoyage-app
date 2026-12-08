@@ -164,14 +164,14 @@ function validateIGN(data,from,to){
 }
 function createRouter(options={}){
  const primary=createSingleRouter(options);
- if(options.mode==='bicycle')return primary;
+ if(options.mode==='bicycle'||options.ignFallback===false)return primary;
  const fallback=createSingleRouter({...options,endpoint:IGN_ENDPOINT,ign:true,intervalMs:Math.max(1000,options.intervalMs??1000),maxRequests:options.maxRequests??8});
  let disposed=false;
  return {...primary,async route(from,to){
   if(!point(from)||!point(to)||disposed)return primary.route(from,to);
   if(distance(from,to)>3000)return {status:'walk_limit_exceeded'};
   const first=await primary.route(from,to);
-  if(disposed||first.status==='cancelled')return first;
+  if(disposed||first.status==='cancelled'||first.status==='budget_exceeded')return first;
   if(first.status==='calculated'&&first.distanceMeters<=3000)return first;
   const second=await fallback.route(from,to);
   if(second.status==='calculated')return second.distanceMeters<=3000?second:{status:'walk_limit_exceeded'};
