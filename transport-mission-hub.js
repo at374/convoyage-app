@@ -1111,7 +1111,7 @@ function rank(items,task={},includeLongWalk=false){
  const boardingKey=j=>{const first=(j.legs||[]).find(l=>!isFoot(l)),g=first?.gtfsRaw;
   // Rail alternatives sharing the first train can have different connections.
   // Exact itinerary duplicates have already been merged by signature above.
-  if(first?.mode==='Train')return null;
+  if(first?.mode==='Train'||(j.legs||[]).filter(l=>!isFoot(l)).length>1)return null;
   return g&&g.tripId?[String(g.network||first.provider||'').trim().toLowerCase(),String(g.tripId),String(g.date||'')].join('|'):null;};
  const byBoarding=new Map(),unboarded=[];
  const boardingQuality=j=>j.feasible?2:j.scheduled?1:0;
@@ -1172,6 +1172,10 @@ function rank(items,task={},includeLongWalk=false){
  // Une offre FlixBus/BlaBlaCar Bus ne doit pas disparaître derrière
  // « Autres propositions » uniquement parce qu'un TER est plus rapide.
  // Ne jamais promouvoir une course hors date, annulée ou non exploitable.
+ // Preserve a dedicated regional rail/coach recommendation without changing price or speed awards.
+ const regionalRail=j=>(j.legs||[]).some(l=>!isFoot(l)&&(l.mode==='Train'||(/^(Car|Bus)$/i.test(l.mode||'')&&/\b(?:SNCF|TER|LEX|Léman Express)\b/i.test([l.provider,l.line,l.gtfsRaw?.network].join(' ')))));
+ const railBest=all.filter(j=>(j.feasible||j.scheduled)&&regionalRail(j)).sort((a,b)=>confirmedFirst(a,b)||relevant(a,b)||a.durationMinutes-b.durationMinutes)[0];
+ if(railBest){const existing=picks.find(p=>p.journey===railBest);if(existing)existing.labels.push('Train / car TER');else picks.push({labels:['Train / car TER'],journey:railBest});}
  const coachOperators=[
   ['FlixBus',/flixbus/i],
   ['BlaBlaCar Bus',/blablacar\s*(?:bus|coach)|blablacarbus|ouibus/i]
