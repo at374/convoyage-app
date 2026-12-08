@@ -613,6 +613,15 @@ test('doublons Annemasse : même séquence de cars fusionnée entre fournisseurs
  assert.ok(journeys.some(j=>j.sources.includes('GTFS D')));
 });
 
+test('Annemasse : prise en charge à 09:00 impose une arrivée finale au plus tard à 08:55',()=>{
+ const task={latestArrival:at(9,0),marginMinutes:5};
+ const onTime=H.assess({source:'Car TER',sources:['Car TER'],legs:[bus(at(7,10),at(8,10),STOP1,STOP2)]},task);
+ const tooLate=H.assess({source:'TAC tardif',sources:['TAC tardif'],legs:[bus(at(8,0),at(8,56),STOP1,STOP2,{line:'T2',provider:'TAC'})]},task);
+ assert.equal(onTime.feasible,true);
+ assert.equal(tooLate.feasible,false);
+ assert.ok(tooLate.reasons.some(r=>/marge insuffisante|arrivée après l’heure de mission/.test(r)));
+});
+
 test('fusion doublons : faisabilité prioritaire sur prix connu',()=>{
  const fs=require('node:fs');
  const source=fs.readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
