@@ -186,7 +186,16 @@ const runCorrespondances=async data=>{
    }
   }
  }
- return rows;
+ // Identical vehicle/stop/time chains can be returned by multiple search radii.
+ const unique=new Map();
+ for(const row of rows){
+  const legs=row.legs||[];
+  const key=JSON.stringify(legs.map(l=>[l.networkId||l.network,l.tripId,l.from,l.to,l.departure,l.arrival]));
+  if(!legs.length){unique.set(Symbol(),row);continue;}
+  const previous=unique.get(key);
+  if(!previous||legs.filter(l=>l.fromPoint&&l.toPoint).length>(previous.legs||[]).filter(l=>l.fromPoint&&l.toPoint).length)unique.set(key,row);
+ }
+ return [...unique.values()];
 };
 // 21/11/2026 (Laurent : « ça bloque toujours ») : SNCF (TER/TGV), FlixBus et BlaBlaCar Bus (national_sncf,
 // national_blablacarBus, national_flixbus dans transport-mission-hub.js) appelaient CPNationalGTFSJourneys.
