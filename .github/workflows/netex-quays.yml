@@ -225,7 +225,7 @@ jobs:
           for q in ['SNCF référentiel arrêts routiers','SNCF TER NeTEx','Cars Région Haute-Savoie']:
               url='https://www.data.gouv.fr/api/1/datasets/?'+urllib.parse.urlencode({'q':q,'page_size':10})
               try:
-                  with urllib.request.urlopen(url,timeout=25) as f: data=json.load(f)
+                  with urllib.request.urlopen(url,timeout=8) as f: data=json.load(f)
                   for d in data.get('data',[]):
                       print('DATASET',d.get('title'),d.get('page'))
                       for r in d.get('resources',[]):
@@ -307,7 +307,6 @@ jobs:
                               refs={x.tag.rsplit('}',1)[-1]:x.attrib.get('ref') for x in e if x.attrib.get('ref')}
                               if refs.get('StopPlaceRef') in stop_ids and refs.get('ScheduledStopPointRef') in point_ids:
                                   assignments.append({'stopPlaceId':refs['StopPlaceRef'],'scheduledStopPointId':refs['ScheduledStopPointRef']})
-                          e.clear()
           output={}
           for sid,city in stop_ids.items():
               related=[dict(a,scheduledStopPoint=points.get(a['scheduledStopPointId'])) for a in assignments if a['stopPlaceId']==sid]
