@@ -432,7 +432,7 @@ function isFoot(l){return !!l&&(l.kind==='walk'||l.kind==='scooter');}
 function walkLeg(route,from,to,fromName,toName,depMs){
  return leg({kind:'walk',mode:'Marche',from:fromName,to:toName,fromPoint:from,toPoint:to,
   departure:new Date(depMs).toISOString(),arrival:new Date(depMs+route.durationSeconds*1000).toISOString(),
-  distanceMeters:route.distanceMeters,durationSeconds:route.durationSeconds,walkSource:'valhalla',geometry:route.geometry,steps:route.steps});
+  distanceMeters:route.distanceMeters,durationSeconds:route.durationSeconds,walkSource:/^IGN\b/i.test(route.provider||'')?'ign':'valhalla',geometry:route.geometry,steps:route.steps});
 }
 async function completeWalks(j,task,router,scooter,regional){
  // Filet de sécurité P21 pour toutes les sources (pas seulement « Suisse ») : cf. retaillerP21 ci-dessus.
@@ -536,13 +536,17 @@ async function completeWalks(j,task,router,scooter,regional){
   // à l'arrêt de bus/tram.
   if(tailLeg&&tailLeg.toPoint&&meters(tailLeg.toPoint,b)>SAME_POINT_M){
    const tailArr=ms(tailLeg.arrival);
+   if(!Number.isFinite(tailArr))return null;
    if(Number.isFinite(tailArr)){let tail=null;try{tail=await call(tailLeg.toPoint,b);}catch(_){}
-    if(tail)chosen=[...chosen,walkLeg(tail,tailLeg.toPoint,b,tailLeg.to||fromName,toName,tailArr)];}
+    if(!tail||tail.endpointsMatched!==true)return null;
+    chosen=[...chosen,walkLeg(tail,tailLeg.toPoint,b,tailLeg.to||fromName,toName,tailArr)];}
   }
   if(headLeg&&headLeg.fromPoint&&meters(a,headLeg.fromPoint)>SAME_POINT_M){
    const headDep=ms(headLeg.departure);
+   if(!Number.isFinite(headDep))return null;
    if(Number.isFinite(headDep)){let head=null;try{head=await call(a,headLeg.fromPoint);}catch(_){}
-    if(head)chosen=[walkLeg(head,a,headLeg.fromPoint,fromName,headLeg.from||toName,headDep-head.durationSeconds*1000),...chosen];}
+    if(!head||head.endpointsMatched!==true)return null;
+    chosen=[walkLeg(head,a,headLeg.fromPoint,fromName,headLeg.from||toName,headDep-head.durationSeconds*1000),...chosen];}
   }
   // Le rabattement ne doit pas avancer le départ à pied avant la disponibilité.
   if(Number.isFinite(missionStart)&&ms(chosen[0].departure)<missionStart)return null;
@@ -569,6 +573,7 @@ async function completeWalks(j,task,router,scooter,regional){
  };
  const footLeg=async(a,b,fromName,toName,{startMs,endMs})=>{
   const r=await call(a,b);if(!r)return null;
+  if(r.endpointsMatched===false)missing.push('positions GPS de marche non vérifiées : '+(fromName||'départ')+' → '+(toName||'arrivée'));
   const walkMax=Number.isFinite(task.walkMaxMeters)?task.walkMaxMeters:null;
   // Marche longue dans une zone desservie par un réseau local (Mobilités M à Grenoble…) : comparer d'abord
   // au bus/tram plutôt que d'imposer silencieusement une marche d'une heure (signalé le 19/11/2026,
@@ -657,7 +662,7 @@ async function completeWalks(j,task,router,scooter,regional){
 }
 // Cache des marches : partagé entre moteurs, directions et fiches (stockage local du téléphone, 30 jours).
 // Clés arrondies au 1/10 000 de degré (≈ 10 m) : deux arrêts « identiques » vus par deux moteurs partagent la marche.
-function cachedRouter(router,{storage=null,key='cp_marches_v2',ttlDays=30,maxEntries=400}={}){
+function cachedRouter(router,{storage=null,key='cp_marches_v3',ttlDays=30,maxEntries=400}={}){
  if(!router||typeof router.route!=='function')return router;
  const round=p=>({lat:Math.round(p.lat*1e4)/1e4,lon:Math.round(p.lon*1e4)/1e4});
  const id=(a,b)=>[a.lat,a.lon,b.lat,b.lon].join(',');
@@ -673,14 +678,14 @@ function cachedRouter(router,{storage=null,key='cp_marches_v2',ttlDays=30,maxEnt
   const k=id(a,b);
   if(memory.has(k)){hits++;return memory.get(k);}
   const s=saved[k];
-  if(s){hits++;const r=Promise.resolve({status:'calculated',provider:(router.mode==='bicycle'?'Valhalla vélo':'Valhalla pedestrian')+' / OpenStreetMap (cache)',durationSeconds:s.d,distanceMeters:s.m,
-   geometry:s.g||null,steps:s.s||null,from:{...a},to:{...b},endpointsMatched:true,cached:true});remember(k,r);return r;}
+  if(s&&typeof s.matched==='boolean'){hits++;const r=Promise.resolve({status:'calculated',provider:(s.provider||'Moteur piéton')+' (cache)',durationSeconds:s.d,distanceMeters:s.m,
+   geometry:s.g||null,steps:s.s||null,from:{...a},to:{...b},endpointsMatched:s.matched,startGapMeters:s.startGap,endGapMeters:s.endGap,cached:true});remember(k,r);return r;}
   misses++;
   const r=Promise.resolve(router.route(a,b)).then(x=>{
    if(x&&x.status==='calculated'){
     // géométrie allégée (≤ 40 points) pour le stockage
     const g=Array.isArray(x.geometry)?x.geometry.filter((_,i,arr)=>i%Math.max(1,Math.ceil(arr.length/40))===0||i===arr.length-1).map(round):null;
-    saved[k]={t:Date.now(),d:x.durationSeconds,m:x.distanceMeters,g,s:Array.isArray(x.steps)?x.steps.slice(0,25):undefined};persist();
+    saved[k]={t:Date.now(),d:x.durationSeconds,m:x.distanceMeters,g,matched:x.endpointsMatched===true,provider:x.provider,startGap:x.startGapMeters,endGap:x.endGapMeters,s:Array.isArray(x.steps)?x.steps.slice(0,25):undefined};persist();
    }else memory.delete(k); // échec : on pourra réessayer plus tard
    return x;
   }).catch(error=>{memory.delete(k);throw error;});
@@ -931,6 +936,8 @@ function assess(j,task,fareFor){
  const longWalkTolerated=longWalk&&approxHere&&longWalk.distanceMeters<=walkMax+APPROX_TOLERANCE_M;
  if(longWalk&&longWalkTolerated)reasons.push('marche longue à vérifier ('+(longWalk.distanceMeters/1000).toFixed(1).replace('.',',')+' km, point GPS approximatif)');
  else if(longWalk)reasons.push('marche trop longue ('+(longWalk.distanceMeters/1000).toFixed(1).replace('.',',')+' km, limite '+(walkMax/1000).toFixed(1).replace('.',',')+' km)');
+ const cumulativeWalk=legs.reduce((sum,l)=>sum+(l.kind==='walk'&&finite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0);
+ if(walkMax!==null&&cumulativeWalk>walkMax&&(!longWalk||longWalkTolerated))reasons.push('marche trop longue (cumul '+(cumulativeWalk/1000).toFixed(2)+' km, limite '+(walkMax/1000)+' km)');
  const price=priceOf(j,fareFor);
  const delays=legs.filter(l=>finite(l.delayMinutes)&&l.delayMinutes>0).map(l=>(l.line||l.mode)+' +'+l.delayMinutes+' min');
  const lateArrival=task.allowJustifiedDelay===true&&Number.isFinite(deadline)&&Number.isFinite(arr)&&arr>deadline;
@@ -3398,7 +3405,8 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // distance réelle pour que le convoyeur juge lui-même si elle est praticable. Consommé uniquement par
   // allBeforeDeadline() ; hiddenPool, beforeDeadlinePool et les boutons avant/après respectent tous le même filtre de marche.
   const beforeDeadlinePool=s.task.windowKind==='arrival'&&Number.isFinite(s.task.windowStartMs)?
-   tooEarly.filter(j=>Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=s.task.windowStartMs&&
+   s.items.filter(j=>!j.computing&&Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=s.task.windowStartMs&&
+    (j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'&&Number.isFinite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0)<=(Number.isFinite(s.task.walkMaxMeters)?s.task.walkMaxMeters:3000)&&
     !j.reasons.includes('départ avant la fin de la mission précédente')&&
     !j.reasons.includes('départ avant la relance')&&
     !j.reasons.includes('trajet hors plage de jour ou date de mission')&&
@@ -6041,13 +6049,15 @@ function allBeforeDeadline(view,next){
    !(j.reasons||[]).some(r=>impossible.test(r))&&
    !(j.legs||[]).some(l=>l.kind==='walk'&&Number.isFinite(Number(l.distanceMeters))&&Number(l.distanceMeters)>maxWalkMeters));
  const seen=new Set([boardingKey(next)].filter(Boolean)),selected=[];
- for(const journey of pool.sort((a,b)=>ms(a.departure)-ms(b.departure)||ms(a.arrival)-ms(b.arrival))){
+ const quality=j=>j.feasible?0:j.scheduled?1:2;
+ const walk=j=>(j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'&&Number.isFinite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0);
+ for(const journey of pool.sort((a,b)=>quality(a)-quality(b)||missingWalkLabels(a,task).length-missingWalkLabels(b,task).length||walk(a)-walk(b)||ms(a.departure)-ms(b.departure)||ms(a.arrival)-ms(b.arrival))){
   const key=boardingKey(journey);
   if(key&&seen.has(key))continue;
   if(key)seen.add(key);
   selected.push(journey);
  }
- return selected;
+ return selected.sort((a,b)=>ms(a.departure)-ms(b.departure)||ms(a.arrival)-ms(b.arrival));
 }
 // 28/11/2026 (demande Laurent : boutons « Rechercher un autre trajet avant/après ») : parmi les
 // propositions déjà reçues mais pas affichées dans les 6 cartes de base, cherche celles dont le départ
@@ -6093,7 +6103,7 @@ function viewFingerprint(v){
  const schedules=j=>JSON.stringify((j.legs||[]).filter(leg=>!isFoot(leg)).map(({gtfsRaw:r})=>
   r?[r.networkUrls,r.routeId,r.from,r.to,r.serviceDate]:null));
  const one=j=>j?[signature(j)||'',ms(j.departure),ms(j.arrival),j.computing?1:0,j.feasible?1:0,j.scheduled?1:0,(j.reasons||[]).length,(j.missing||[]).length,j.price&&j.price.status,(j.sources||[]).length,j.walkMeters,schedules(j),j.legs?.map(l=>directionForLeg(l,v.task)).join('|'),walkStatusLabel(j,missingWalkLabels(j,v.task))].join(','):'';
- return [v.searchExtra?1:0,v.cpExtraReady?1:0,v.extraSearching?1:0,v.cpCachedPreview?1:0,v.cpPartialPreview?1:0,v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,(v.hiddenPool||[]).map(one).join(';'),(v.latePool||[]).map(one).join(';'),
+ return [v.searchExtra?1:0,v.cpExtraReady?1:0,v.extraSearching?1:0,v.cpCachedPreview?1:0,v.cpPartialPreview?1:0,v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,(v.hiddenPool||[]).map(one).join(';'),(v.latePool||[]).map(one).join(';'),(v.beforeDeadlinePool||[]).map(one).join(';'),
   JSON.stringify(v.frequencyWindows||[]),JSON.stringify(v.pedestrianStats||null),
   (v.flexCandidates||[]).map(c=>JSON.stringify([c.network,c.tripId,c.pickupWindow,c.pickupRule])).join('|'),Object.entries(v.errors||{}).map(([k,e])=>k+e).join('|'),Object.entries(v.received||{}).join('|'),ordreInverse?'desc':'asc'].join('#');
 }
@@ -6157,7 +6167,7 @@ function enforceWalkingLimit(view,walkMaxKm){
  const km=Number(walkMaxKm);
  const limit=Number.isFinite(km)&&km>0?km*1000:
   Number.isFinite(view.task?.walkMaxMeters)?view.task.walkMaxMeters:3000;
- const allowed=j=>j&&!(j.legs||[]).some(l=>l.kind==='walk'&&Number.isFinite(Number(l.distanceMeters))&&Number(l.distanceMeters)>limit);
+ const allowed=j=>j&&(j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'&&Number.isFinite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0)<=limit;
  const picks=(view.picks||[]).filter(p=>allowed(p.journey));
  const others=(view.others||[]).filter(allowed);
  const removed=(view.picks||[]).length-picks.length+(view.others||[]).length-others.length;

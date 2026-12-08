@@ -1,0 +1,88 @@
+name: IGN live pedestrian smoke
+on:
+  pull_request:
+    paths:
+      - 'transport-walking.js'
+      - 'tests/annecy-annemasse-real-gtfs.test.cjs'
+      - '.github/workflows/ign-live-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Query real IGN pedestrian route
+        run: |
+          node <<'JS'
+          const {validateIGN}=require('./transport-walking.js');
+          (async()=>{
+            const from={lat:45.901,lon:6.121},to={lat:45.902,lon:6.121};
+            const url=new URL('https://data.geopf.fr/navigation/itineraire');
+            url.search=new URLSearchParams({resource:'bdtopo-osrm',start:'6.121,45.901',end:'6.121,45.902',profile:'pedestrian',optimization:'shortest',geometryFormat:'geojson',distanceUnit:'meter',timeUnit:'second',crs:'EPSG:4326'});
+            const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
+            const body=await response.text();
+            console.log('HTTP',response.status,body.slice(0,4000));
+            if(!response.ok)throw Error('IGN HTTP '+response.status);
+            const result=validateIGN(JSON.parse(body),from,to);
+            console.log('Validated route',result.distanceMeters,result.durationSeconds);
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+      - name: Compare IGN engines at unresolved station transfers
+        run: |
+          node <<'JS'
+          const {validateIGN}=require('./transport-walking.js');
+          (async()=>{
+            const pairs=[
+              [{lat:45.9010801,lon:6.1215734},{lat:45.902047,lon:6.121826}],
+              [{lat:46.199245,lon:6.236431},{lat:46.198679,lon:6.237623}],
+              // Candidate bus-station locations; not certified platform coordinates.
+              [{lat:45.9010801,lon:6.1215734},{lat:45.901001,lon:6.121750}],
+              [{lat:46.199700,lon:6.238240},{lat:46.198679,lon:6.237623}],
+              [{lat:46.199700,lon:6.238240},{lat:46.194003,lon:6.256708}]
+            ];
+            for(const [from,to] of pairs)for(const resource of ['bdtopo-osrm','bdtopo-valhalla','bdtopo-pgr']){
+              try{
+                const url=new URL('https://data.geopf.fr/navigation/itineraire');
+                url.search=new URLSearchParams({resource,start:from.lon+','+from.lat,end:to.lon+','+to.lat,profile:'pedestrian',optimization:'shortest',geometryFormat:'geojson',distanceUnit:'meter',timeUnit:'second',crs:'EPSG:4326'});
+                const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
+                if(!response.ok)throw Error('HTTP '+response.status);
+                const r=validateIGN(await response.json(),from,to);
+                console.log(JSON.stringify({resource,from,to,distance:r.distanceMeters,startGap:r.startGapMeters,endGap:r.endGapMeters,matched:r.endpointsMatched}));
+              }catch(e){console.log(JSON.stringify({resource,from,to,error:e.message}));}
+              await new Promise(resolve=>setTimeout(resolve,1000));
+            }
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+      - name: Inspect official GTFS station pathways
+        run: |
+          python3 - <<'PY'
+          import zipfile,csv,io
+          for name in ['sibra-annecy','national-sncf-aura','tac-annemasse','cars-region-haute-savoie']:
+              with zipfile.ZipFile('data/gtfs/'+name+'.zip') as z:
+                  def rows(file):
+                      return list(csv.DictReader(io.StringIO(z.read(file).decode('utf-8-sig')))) if file in z.namelist() else []
+                  stops=rows('stops.txt')
+                  ids={s['stop_id'] for s in stops if any(k in s['stop_id'] for k in ['87746008','87745497','87600494','GSU1','anngare1'])}
+                  parents={s.get('parent_station') for s in stops if s['stop_id'] in ids}-{None,''}
+                  ids.update(parents)
+                  ids.update(s['stop_id'] for s in stops if s.get('parent_station') in parents)
+                  print(name, 'pathways available:', 'pathways.txt' in z.namelist())
+                  for s in stops:
+                      if s['stop_id'] in ids: print('STOP',s)
+                  for p in rows('pathways.txt'):
+                      if p.get('from_stop_id') in ids or p.get('to_stop_id') in ids: print('PATHWAY',p)
+          PY
+      - name: Verify real Annecy Annemasse walking
+        env:
+          IGN_LIVE_WALKS: '1'
+        run: |
+          for f in sibra-annecy.zip national-sncf-aura.zip tac-annemasse.zip cars-region-haute-savoie.zip; do
+            test -s "data/gtfs/$f" || { echo "Missing GTFS archive: $f"; exit 1; }
+          done
+          node --test --test-name-pattern="worker de production" tests/annecy-annemasse-real-gtfs.test.cjs

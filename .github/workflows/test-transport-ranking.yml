@@ -44,6 +44,7 @@ on:
       - 'tests/transport-gtfs-worker.test.cjs'
       - 'tests/transport-gtfs-agenda.test.cjs'
       - 'tests/transport-walking.test.cjs'
+      - 'tests/ign-pedestrian-fallback.test.js'
       - 'tests/fixtures/valhalla-annecy-pedestrian-2026-10-30.json'
       - 'tests/transport-gtfs-time.test.cjs'
       - '.github/workflows/test-transport-ranking.yml'
@@ -90,6 +91,7 @@ on:
       - 'tests/transport-gtfs-worker.test.cjs'
       - 'tests/transport-gtfs-agenda.test.cjs'
       - 'tests/transport-walking.test.cjs'
+      - 'tests/ign-pedestrian-fallback.test.js'
       - 'tests/fixtures/valhalla-annecy-pedestrian-2026-10-30.json'
       - 'tests/transport-gtfs-time.test.cjs'
       - '.github/workflows/test-transport-ranking.yml'
@@ -142,3 +144,4 @@ jobs:
       - run: node --test tests/transport-gtfs-federation-chained.test.cjs
       - run: node --test tests/annecy-annemasse-real-gtfs.test.cjs
       - run: node --test tests/transport-walking.test.cjs
+      - run: node --test tests/ign-pedestrian-fallback.test.js

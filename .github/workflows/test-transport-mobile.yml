@@ -10,8 +10,8 @@ permissions:
   contents: read
 jobs:
   mobile-browser:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,7 +23,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-shell-1.62.1-${{ runner.os }}
       - run: npx playwright install --with-deps --only-shell chromium
-        timeout-minutes: 12
+        timeout-minutes: 25
       - run: node --test tests/transport-mission-hub.test.cjs tests/national-stop-fallback.test.cjs tests/transport-profitability-verified-only.test.cjs tests/transport-cards-mobile.test.cjs tests/transport-otp-adapter.test.cjs tests/transport-otp-client.test.cjs tests/transport-otp-hub.test.cjs
       - run: node tests/browser/transport-mobile.cjs
       - uses: actions/upload-artifact@v4

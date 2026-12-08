@@ -31,7 +31,7 @@ test('strict pedestrian validation rejects car/ferry routes, missing metrics, sh
  for(const shape of ['',null,'?','~~~~~~~~~~~~~~~'])assert.throws(()=>w.decodePolyline(shape));
 });
 test('deduplicates directed requests and enforces the admitted-request budget',async t=>{
- const urls=[];const router=w.createRouter({intervalMs:0,maxRequests:1,fetcher:async(url,options)=>{
+ const urls=[];const router=w.createRouter({ignFallback:false,intervalMs:0,maxRequests:1,fetcher:async(url,options)=>{
   urls.push(url);assert.equal(options.credentials,'omit');assert.equal(options.cache,'no-cache');
   const body=JSON.parse(new URL(url).searchParams.get('json'));assert.equal(body.costing,'pedestrian');
   assert.deepEqual(body.locations,[from,to]);return new Response(JSON.stringify(response()));
@@ -41,23 +41,23 @@ test('deduplicates directed requests and enforces the admitted-request budget',a
  assert.equal((await router.route(to,from)).status,'budget_exceeded');
 });
 test('deadline and circuit breaker return unknown even when fetch ignores cancellation',async t=>{
- const router=w.createRouter({intervalMs:0,timeoutMs:10,maxFailures:1,fetcher:()=>new Promise(()=>{})});t.after(()=>router.dispose());
+ const router=w.createRouter({ignFallback:false,intervalMs:0,timeoutMs:10,maxFailures:1,fetcher:()=>new Promise(()=>{})});t.after(()=>router.dispose());
  assert.equal((await router.route(from,to)).status,'unavailable');
  assert.equal((await router.route(to,from)).status,'unavailable');assert.equal(router.stats().requests,1);
 });
 test('dispose settles the active and queued routes without issuing another request',async()=>{
- let calls=0;const router=w.createRouter({intervalMs:0,fetcher:()=>{calls++;return new Promise(()=>{});}});
+ let calls=0;const router=w.createRouter({ignFallback:false,intervalMs:0,fetcher:()=>{calls++;return new Promise(()=>{});}});
  const first=router.route(from,to),queued=router.route(to,from);router.dispose();
  const rows=await Promise.all([first,queued]);assert.ok(rows.every(r=>r.status==='cancelled'));assert.equal(calls,1);
 });
 test('serialized requests respect the interval and reject oversized responses',async t=>{
- const starts=[];const router=w.createRouter({intervalMs:20,fetcher:async()=>{
+ const starts=[];const router=w.createRouter({ignFallback:false,intervalMs:20,fetcher:async()=>{
   starts.push(Date.now());return new Response('x',{headers:{'content-length':'9999999'}});
  }});t.after(()=>router.dispose());
  await Promise.all([router.route(from,to),router.route(to,from)]);
  assert.equal(starts.length,2);assert.ok(starts[1]-starts[0]>=15);
- assert.throws(()=>w.createRouter({endpoint:'http://example.org/route'}));
- assert.throws(()=>w.createRouter({endpoint:'https://user:secret@example.org/route'}));
+ assert.throws(()=>w.createRouter({ignFallback:false,endpoint:'http://example.org/route'}));
+ assert.throws(()=>w.createRouter({ignFallback:false,endpoint:'https://user:secret@example.org/route'}));
 });
 function journey(){return {departure:'2026-11-02T10:00:00Z',arrival:'2026-11-02T11:00:00Z',originStop:to,destinationStop:from};}
 test('accepts exactly five minutes after the final walk, rejects 4:59 and preserves unconfirmed status',()=>{
@@ -89,14 +89,14 @@ test('journey checks request the interchange first and never infer a zero-time s
 });
 
 test('a route-specific rejection does not block another pedestrian pair',async t=>{
- let calls=0;const router=w.createRouter({intervalMs:0,maxFailures:1,fetcher:async()=>++calls===1?
+ let calls=0;const router=w.createRouter({ignFallback:false,intervalMs:0,maxFailures:1,fetcher:async()=>++calls===1?
   new Response('no route',{status:400}):new Response(JSON.stringify(response(to,from)))});t.after(()=>router.dispose());
  assert.equal((await router.route(from,to)).status,'route_unavailable');
  assert.equal((await router.route(to,from)).status,'calculated');assert.equal(router.stats().failures,0);
 });
 
 test('a provider rate limit stops queued requests and is retained across router instances',async()=>{
- let calls=0;const options={endpoint:'https://rate-limited.example/route',intervalMs:0,fetcher:async()=>{calls++;return new Response('slow down',{status:429,headers:{'retry-after':'60'}});}};
+ let calls=0;const options={ignFallback:false,endpoint:'https://rate-limited.example/route',intervalMs:0,fetcher:async()=>{calls++;return new Response('slow down',{status:429,headers:{'retry-after':'60'}});}};
  const router=w.createRouter(options);const results=await Promise.all([router.route(from,to),router.route(to,from)]);
  assert.ok(results.every(r=>r.status==='rate_limited'));assert.equal(calls,1);router.dispose();
  const next=w.createRouter(options);assert.equal((await next.route(from,to)).status,'rate_limited');assert.equal(calls,1);next.dispose();
@@ -114,4 +114,30 @@ test('address-level times require a complete coordinate-bound approach or exit p
  const incomplete=w.assessJourney(row,task,walks);
  assert.equal(incomplete.doorDeparture,null);assert.equal(incomplete.doorArrival,null);
  assert.equal(incomplete.realizable,false);assert.equal(incomplete.status,'partial');
+});
+
+test('cumulative access and egress walking cannot exceed 3000 meters',()=>{
+ const row=journey(),task={from,to};
+ const walks={access:{...calculated(from,to),distanceMeters:1500},egress:{...calculated(from,to),distanceMeters:1500}};
+ assert.equal(w.assessJourney(row,task,walks).status,'fits_calculated_walks');
+ walks.egress.distanceMeters=1501;
+ assert.equal(w.assessJourney(row,task,walks).status,'walk_limit_exceeded');
+});
+
+
+test('persistent walking cache never promotes unverified GPS endpoints',async()=>{
+ const H=require('../transport-mission-hub.js');
+ const data=new Map();
+ const storage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};
+ const a={lat:45.9010801,lon:6.1215734},b={lat:45.902047,lon:6.121826};
+ const first=H.cachedRouter({route:async()=>({status:'calculated',provider:'IGN / BD TOPO',distanceMeters:199,durationSeconds:160,geometry:[a,b],endpointsMatched:false,startGapMeters:4,endGapMeters:16})},{storage});
+ assert.equal((await first.route(a,b)).endpointsMatched,false);
+ first.dispose();
+ const second=H.cachedRouter({route:async()=>{throw new Error('expected persistent cache hit');}},{storage});
+ const result=await second.route(a,b);
+ assert.equal(result.endpointsMatched,false);
+ assert.equal(result.endGapMeters,16);
+ assert.equal(result.distanceMeters,199);
+ assert.match(result.provider,/IGN/);
+ second.dispose();
 });
