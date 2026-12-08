@@ -599,6 +599,29 @@ test('TER : réserve piétonne indépendante des cars et du quota local',()=>{
  assert.match(source,/s\.railWalkPairs=\(s\.railWalkPairs\|\|0\)\+s\.walkPairs\.size-before/);
 });
 
+test('doublons Annemasse : même séquence de cars fusionnée entre fournisseurs, horaires et arrêts distincts conservés',()=>{
+ const task={latestArrival:at(10,0)};
+ const a=H.assess({source:'GTFS A',sources:['GTFS A'],legs:[bus(at(8,0),at(8,30),STOP1,STOP2,{line:'T1',provider:'Flux A'})]},task);
+ const b=H.assess({source:'GTFS B',sources:['GTFS B'],legs:[bus(at(8,0),at(8,30),{lat:STOP1.lat+0.0001,lon:STOP1.lon},STOP2,{line:'T1',provider:'Flux B'})]},task);
+ const later=H.assess({source:'GTFS C',sources:['GTFS C'],legs:[bus(at(8,5),at(8,35),STOP1,STOP2,{line:'T1',provider:'Flux C'})]},task);
+ const other=H.assess({source:'GTFS D',sources:['GTFS D'],legs:[bus(at(8,0),at(8,30),STOP1,STOP2,{line:'T2',provider:'Flux D'})]},task);
+ const ranked=H.rank([a,b,later,other],task);
+ assert.equal(ranked.total,3);
+ const journeys=[...ranked.picks.map(p=>p.journey),...ranked.others];
+ assert.ok(journeys.some(j=>j.sources.includes('GTFS A')&&j.sources.includes('GTFS B')));
+ assert.ok(journeys.some(j=>j.sources.includes('GTFS C')));
+ assert.ok(journeys.some(j=>j.sources.includes('GTFS D')));
+});
+
+test('Annemasse : prise en charge à 09:00 impose une arrivée finale au plus tard à 08:55',()=>{
+ const task={latestArrival:at(9,0),marginMinutes:5};
+ const onTime=H.assess({source:'Car TER',sources:['Car TER'],legs:[bus(at(7,10),at(8,10),STOP1,STOP2)]},task);
+ const tooLate=H.assess({source:'TAC tardif',sources:['TAC tardif'],legs:[bus(at(8,0),at(8,56),STOP1,STOP2,{line:'T2',provider:'TAC'})]},task);
+ assert.equal(onTime.feasible,true);
+ assert.equal(tooLate.feasible,false);
+ assert.ok(tooLate.reasons.some(r=>/marge insuffisante|arrivée après l’heure de mission/.test(r)));
+});
+
 test('fusion doublons : faisabilité prioritaire sur prix connu',()=>{
  const fs=require('node:fs');
  const source=fs.readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
