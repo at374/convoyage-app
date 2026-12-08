@@ -1689,3 +1689,15 @@ test('les horaires départ–arrivée sont visibles dans les cartes compactes po
  assert.match(hub,/clock\(l\.departure\)\+'–'\+clock\(l\.arrival\)/);
 });
 
+
+test('shared feeder bus preserves distinct TER and TAC onward connections',()=>{
+ const task={latestArrival:at(12,0)};
+ const ride=(dep,arr,from,to,id,provider,mode)=>({...bus(dep,arr,from,to,{line:id,provider}),mode,gtfsRaw:{network:provider,tripId:id,date:'2026-11-16'}});
+ const first=ride(at(6,0),at(6,30),HOME,STOP1,'SIBRA10','Sibra','Bus');
+ const ter=ride(at(7,10),at(8,10),STOP1,STOP1,'LEX L2','SNCF','Car');
+ const make=(id,minute)=>H.assess({source:'GTFS',sources:['GTFS'],missing:[],legs:[first,ter,ride(at(8,minute),at(9,minute),STOP1,MISSION,id,'TAC','Bus')]},task);
+ const a=make('TAC1',20),b=make('TAC2',30);
+ const ranked=H.rank([a,b,{...a}],task);
+ assert.equal(ranked.total,2);
+ assert.equal(H.selectJourneyCards({task,picks:ranked.picks,others:ranked.others},null).length,2);
+});
