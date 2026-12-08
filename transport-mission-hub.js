@@ -3401,7 +3401,8 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // distance réelle pour que le convoyeur juge lui-même si elle est praticable. Consommé uniquement par
   // allBeforeDeadline() ; hiddenPool, beforeDeadlinePool et les boutons avant/après respectent tous le même filtre de marche.
   const beforeDeadlinePool=s.task.windowKind==='arrival'&&Number.isFinite(s.task.windowStartMs)?
-   tooEarly.filter(j=>Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=s.task.windowStartMs&&
+   s.items.filter(j=>!j.computing&&Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=s.task.windowStartMs&&
+    (j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'&&Number.isFinite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0)<=(Number.isFinite(s.task.walkMaxMeters)?s.task.walkMaxMeters:3000)&&
     !j.reasons.includes('départ avant la fin de la mission précédente')&&
     !j.reasons.includes('départ avant la relance')&&
     !j.reasons.includes('trajet hors plage de jour ou date de mission')&&
