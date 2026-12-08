@@ -432,7 +432,7 @@ function isFoot(l){return !!l&&(l.kind==='walk'||l.kind==='scooter');}
 function walkLeg(route,from,to,fromName,toName,depMs){
  return leg({kind:'walk',mode:'Marche',from:fromName,to:toName,fromPoint:from,toPoint:to,
   departure:new Date(depMs).toISOString(),arrival:new Date(depMs+route.durationSeconds*1000).toISOString(),
-  distanceMeters:route.distanceMeters,durationSeconds:route.durationSeconds,walkSource:'valhalla',geometry:route.geometry,steps:route.steps});
+  distanceMeters:route.distanceMeters,durationSeconds:route.durationSeconds,walkSource:route.provider==='IGN / BD TOPO'?'ign':'valhalla',geometry:route.geometry,steps:route.steps});
 }
 async function completeWalks(j,task,router,scooter,regional){
  // Filet de sécurité P21 pour toutes les sources (pas seulement « Suisse ») : cf. retaillerP21 ci-dessus.
