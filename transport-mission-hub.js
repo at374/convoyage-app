@@ -933,7 +933,7 @@ function assess(j,task,fareFor){
  if(longWalk&&longWalkTolerated)reasons.push('marche longue à vérifier ('+(longWalk.distanceMeters/1000).toFixed(1).replace('.',',')+' km, point GPS approximatif)');
  else if(longWalk)reasons.push('marche trop longue ('+(longWalk.distanceMeters/1000).toFixed(1).replace('.',',')+' km, limite '+(walkMax/1000).toFixed(1).replace('.',',')+' km)');
  const cumulativeWalk=legs.reduce((sum,l)=>sum+(l.kind==='walk'&&finite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0);
- if(walkMax!==null&&cumulativeWalk>walkMax&&!longWalk)reasons.push('marche trop longue (cumul '+(cumulativeWalk/1000).toFixed(2)+' km, limite '+(walkMax/1000)+' km)');
+ if(walkMax!==null&&cumulativeWalk>walkMax&&(!longWalk||longWalkTolerated))reasons.push('marche trop longue (cumul '+(cumulativeWalk/1000).toFixed(2)+' km, limite '+(walkMax/1000)+' km)');
  const price=priceOf(j,fareFor);
  const delays=legs.filter(l=>finite(l.delayMinutes)&&l.delayMinutes>0).map(l=>(l.line||l.mode)+' +'+l.delayMinutes+' min');
  const lateArrival=task.allowJustifiedDelay===true&&Number.isFinite(deadline)&&Number.isFinite(arr)&&arr>deadline;
