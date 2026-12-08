@@ -183,3 +183,22 @@ jobs:
                       for record in data.get('results',[]): print('SNCF_RECORD',dataset,city,json.dumps(record,ensure_ascii=False))
               except Exception as e: print('SNCF_RECORD_ERROR',dataset,str(e))
           PY
+      - name: Inspect national SNCF NeTEx coach stop references
+        run: |
+          curl -4 -fL --retry 1 --max-time 180 --max-filesize 500000000 'https://eu.ftp.opendatasoft.com/sncf/plandata/export-opendata-sncf-netex.zip' -o sncf-netex.zip
+          python3 - <<'PY'
+          import zipfile,xml.etree.ElementTree as ET
+          targets=('87746008','87745497')
+          with zipfile.ZipFile('sncf-netex.zip') as z:
+              for info in z.infolist():
+                  if not info.filename.lower().endswith('.xml'): continue
+                  print('NETEX_FILE',info.filename,info.file_size)
+                  with z.open(info) as f:
+                      for _,e in ET.iterparse(f,events=('end',)):
+                          tag=e.tag.rsplit('}',1)[-1]
+                          if tag in ('Quay','StopPlace','ScheduledStopPoint','PassengerStopAssignment','StopPlaceEntrance','PathLink'):
+                              raw=ET.tostring(e,encoding='unicode')
+                              if any(t in raw for t in targets):
+                                  print('SNCF_NETEX_MATCH',tag,raw[:10000])
+                              e.clear()
+          PY
