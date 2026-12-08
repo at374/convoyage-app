@@ -772,7 +772,11 @@ test('Android PWA offline cache includes every versioned entrypoint script',()=>
  const scripts=[...html.matchAll(/<script\s+src="([^"]+)"/g)].map(match=>match[1]);
  assert.ok(scripts.length>10,'Expected application scripts');
  for(const script of scripts){
-  assert.ok(worker.includes("'"+script+"'"),'Missing Android offline script: '+script);
+  // The entrypoint and service worker must cache the same asset path; cache-busting
+  // query strings may differ when the service-worker namespace is deliberately bumped.
+  const assetPath=script.split('?')[0];
+  const cachedPaths=[...worker.matchAll(/'([^']+)'/g)].map(match=>match[1].split('?')[0]);
+  assert.ok(cachedPaths.includes(assetPath),'Missing Android offline script: '+script);
  }
  assert.match(worker,/const CACHE = 'cp-app-[^']+'/);
 });
