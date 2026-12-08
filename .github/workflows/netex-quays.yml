@@ -269,44 +269,30 @@ jobs:
           targets=('87746008','87745497','68837fc0-cb0a-11e8-8bfa-f784c1c7c611','66193680-cb0a-11e8-8bfa-f784c1c7c611')
           with zipfile.ZipFile('sncf-netex.zip') as z:
               for info in z.infolist():
-                  if not info.filename.lower().endswith('.xml'): continue
-                  print('NETEX_FILE',info.filename,info.file_size)
-                  with z.open(info) as f:
-                      for _,e in ET.iterparse(f,events=('end',)):
-                          tag=e.tag.rsplit('}',1)[-1]
-                          if tag in ('Quay','StopPlace','ScheduledStopPoint','PassengerStopAssignment','StopPlaceEntrance','PathLink'):
-                              raw=ET.tostring(e,encoding='unicode')
-                              if any(t in raw for t in targets):
-                                  print('SNCF_NETEX_MATCH',tag,raw[:10000])
-                              e.clear()
-          PY
-      - name: Resolve official SNCF StopPlace and ScheduledStopPoint assignments
-        run: |
-          python3 - <<'PY'
-          import zipfile,xml.etree.ElementTree as ET,json
-          stop_ids={'FR::LMU:68837fc0-cb0a-11e8-8bfa-f784c1c7c611:':'Annemasse','FR::LMU:66193680-cb0a-11e8-8bfa-f784c1c7c611:':'Annecy'}
-          point_ids=('FR:ScheduledStopPoint:87745497','FR:ScheduledStopPoint:87746008')
-          stops,points,assignments={},{},[]
-          def val(parent,name):
-              if parent is None:return None
-              e=next((x for x in parent.iter() if x.tag.rsplit('}',1)[-1]==name),None)
-              return e.text if e is not None else None
-          with zipfile.ZipFile('sncf-netex.zip') as z:
-              for info in z.infolist():
                   if not info.filename.lower().endswith('.xml'):continue
                   with z.open(info) as stream:
-                      for _,e in ET.iterparse(stream,events=('end',)):
+                      stack=[]
+                      for event,e in ET.iterparse(stream,events=('start','end')):
+                          if event=='start':
+                              stack.append(e)
+                              continue
                           tag=e.tag.rsplit('}',1)[-1]
                           if tag=='StopPlace' and e.attrib.get('id') in stop_ids:
                               loc=next((x for x in e.iter() if x.tag.rsplit('}',1)[-1]=='Location'),None)
                               stops[e.attrib['id']]={'city':stop_ids[e.attrib['id']],'name':val(e,'Name'),'type':val(e,'StopPlaceType'),'longitude':val(loc,'Longitude'),'latitude':val(loc,'Latitude')}
+                              e.clear()
                           elif tag=='ScheduledStopPoint' and e.attrib.get('id') in point_ids:
                               loc=next((x for x in e.iter() if x.tag.rsplit('}',1)[-1]=='Location'),None)
                               points[e.attrib['id']]={'id':e.attrib['id'],'name':val(e,'Name'),'publicCode':val(e,'PublicCode'),'longitude':val(loc,'Longitude'),'latitude':val(loc,'Latitude')}
+                              e.clear()
                           elif tag=='PassengerStopAssignment':
                               refs={x.tag.rsplit('}',1)[-1]:x.attrib.get('ref') for x in e if x.attrib.get('ref')}
                               if refs.get('StopPlaceRef') in stop_ids and refs.get('ScheduledStopPointRef') in point_ids:
                                   assignments.append({'stopPlaceId':refs['StopPlaceRef'],'scheduledStopPointId':refs['ScheduledStopPointRef']})
+                              e.clear()
+                          elif not any(x.tag.rsplit('}',1)[-1] in ('StopPlace','ScheduledStopPoint','PassengerStopAssignment') for x in stack[:-1]):
+                              e.clear()
+                          stack.pop()
           output={}
           for sid,city in stop_ids.items():
               related=[dict(a,scheduledStopPoint=points.get(a['scheduledStopPointId'])) for a in assignments if a['stopPlaceId']==sid]
