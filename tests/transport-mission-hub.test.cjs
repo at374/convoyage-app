@@ -1784,7 +1784,7 @@ test('official GTFS course dedup tolerates coordinate variants but preserves dis
  assert.equal(H.rank([a,b,c],task).total,2);
 });
 
-test('rank excludes journeys whose required access, transfer or egress walk is uncalculated',()=>{
+test('partial journeys with missing walks remain visible only as unconfirmed diagnostics',()=>{
  const base={durationMinutes:60,departure:at(7,0),arrival:at(8,0),walkMeters:500,transfers:0,
   price:{status:'unknown',amounts:{}},legs:[{kind:'transit',mode:'Train',line:'TER',fromPoint:HOME,toPoint:MISSION}],
   reasons:[],feasible:false,scheduled:true};
@@ -1794,8 +1794,8 @@ test('rank excludes journeys whose required access, transfer or egress walk is u
   {...base,reasons:['marche de correspondance à Gare non calculée']},
   {...base,reasons:['positions GPS de marche non vérifiées : arrêt → adresse']}
  ];
- const result=H.rank([...incomplete,{...base,source:'complete'}]);
- assert.equal(result.total,1);
+ const result=H.rank([...incomplete.map(j=>({...j,feasible:false,scheduled:false})),{...base,source:'complete'}]);
+ assert.equal(result.total,5,'les propositions incomplètes restent visibles pour expliquer le diagnostic');
 });
 test('same first GTFS vehicle prefers the shorter final walking connection over a later alighting stop',()=>{
  const make=(walkMeters,arrival)=>({durationMinutes:60,departure:at(7,0),arrival,walkMeters,transfers:0,
