@@ -222,7 +222,7 @@ function assessJourney(row,task,walks){
  const egress=matches(walks.egress,row.destinationStop,task.to)?walks.egress.durationSeconds:null;
  const transfer=matches(walks.transfer,row.transferStop,row.transferDestinationStop)?walks.transfer.durationSeconds:null;
  const totalWalkMeters=[walks.access,walks.egress,row.interNetwork?walks.transfer:null].reduce((sum,r)=>sum+(r?.status==='calculated'&&Number.isFinite(r.distanceMeters)?walkingBudgetMeters(r):0),0);
- if(totalWalkMeters>3000)return {...base,status:'walk_limit_exceeded',totalWalkMeters};
+ if(totalWalkMeters>3000||[walks.access,walks.egress,row.interNetwork?walks.transfer:null].some(r=>r?.status==='walk_limit_exceeded'))return {...base,status:'walk_limit_exceeded',totalWalkMeters};
  let status='partial';
  if(access!==null&&earliest!==null&&earliest+access*1000>departure)status='departure_too_early';
  else if(egress!==null&&deadline!==null&&arrival+egress*1000>deadline)status='arrival_too_late';
