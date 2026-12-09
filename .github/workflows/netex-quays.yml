@@ -341,6 +341,7 @@ jobs:
           for city,(lat,lon) in starts.items():
               data=json.loads(pathlib.Path(city+'-pedestrian-osm.json').read_text())
               candidates=[]
+              shared_access=[]
               for way in data.get('elements',[]):
                   tags=way.get('tags',{})
                   if way.get('type')!='way' or tags.get('highway') not in ('footway','pedestrian','steps','path'):continue
@@ -384,8 +385,10 @@ jobs:
                               node=p.get('nodeId')
                               if node is None and len(way_ids)==len(way_geometry):node=way_ids[index]
                               if str(node) in shared:coordinates.append({**p,'nodeId':str(node)})
+                          shared_access.extend({**p,'platformId':platform['id'],'wayId':way['id']} for p in coordinates)
                           print('RAIL_PLATFORM_SHARED_COORDINATES',city,json.dumps({'platform':platform['id'],'way':way['id'],'coordinates':coordinates,'status':'diagnostic-only'}))
                       if shared:print('RAIL_PLATFORM_SHARED_NODES',city,json.dumps({'platform':platform['id'],'way':way['id'],'nodes':sorted(shared),'platformLevel':platform.get('tags',{}).get('level'),'wayLevel':tags.get('level'),'highway':tags.get('highway')}))
+              pathlib.Path(city+'-rail-shared-access.json').write_text(json.dumps(shared_access))
               candidates.sort(key=lambda x:x['gapMeters'])
               print('STATION_SIDE_FOOTWAY_CANDIDATES',city,json.dumps(candidates[:12],ensure_ascii=False))
               if not candidates:print('STATION_SIDE_FOOTWAY_MISSING',city)
