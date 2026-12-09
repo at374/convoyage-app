@@ -158,3 +158,49 @@ test('fallback city missions are retained without authorizing department purge',
   assert.ok(result.missionsBucket['mission-1']);
   assert.match(result.detail,/purge exclue/);
 });
+
+
+test('DriiveMe pagination does not certify a repeated full page as complete', async () => {
+  const start = source.indexOf('async function dmPages(');
+  const end = source.indexOf('// Traite un lot de départements', start);
+  assert.ok(start >= 0 && end > start);
+  const ids = Array.from({length:20}, (_,i)=>({external_id:String(100000+i),fee:100}));
+  const parse = () => ({cartes:20,missions:ids});
+  const dmPages = new Function('MAX_PAGES','TAILLE_PAGE','PAUSE_PAGE_MS','sleepAvecGigue','CPDriiveMe','dmFetch',source.slice(start,end)+';return dmPages;')(
+    10,20,3000,async()=>{}, {parseListe:parse}, async()=>({statut:200,texte:'page'})
+  );
+  const result = await dmPages({},'depart','city-1');
+  assert.equal(result.pages,2);
+  assert.equal(result.missions.length,20);
+  assert.equal(result.complet,false);
+});
+
+test('DriiveMe pagination confirms completion only after a short final page', async () => {
+  const start = source.indexOf('async function dmPages(');
+  const end = source.indexOf('// Traite un lot de départements', start);
+  let call=0;
+  const dmPages = new Function('MAX_PAGES','TAILLE_PAGE','PAUSE_PAGE_MS','sleepAvecGigue','CPDriiveMe','dmFetch',source.slice(start,end)+';return dmPages;')(
+    10,20,3000,async()=>{}, {parseListe:()=>({cartes:++call===1?20:7,missions:Array.from({length:call===1?20:7},(_,i)=>({external_id:String(call*1000+i),fee:100}))})},
+    async()=>({statut:200,texte:'page'})
+  );
+  const result=await dmPages({},'depart','city-1');
+  assert.equal(result.pages,2);
+  assert.equal(result.complet,true);
+});
+
+test('DriiveMe pagination reaching its page cap with full pages remains incomplete', async () => {
+  const start = source.indexOf('async function dmPages(');
+  const end = source.indexOf('// Traite un lot de départements', start);
+  let page=0;
+  const dmPages = new Function('MAX_PAGES','TAILLE_PAGE','PAUSE_PAGE_MS','sleepAvecGigue','CPDriiveMe','dmFetch',source.slice(start,end)+';return dmPages;')(
+    10,20,3000,async()=>{}, {parseListe:()=>({cartes:20,missions:Array.from({length:20},(_,i)=>({external_id:String(++page*1000+i),fee:100}))})},
+    async()=>({statut:200,texte:'page'})
+  );
+  const result=await dmPages({},'depart','city-1');
+  assert.equal(result.pages,10);
+  assert.equal(result.complet,false);
+});
+
+test('DriiveMe source state is OK only when every national pass in the lot is confirmed', () => {
+  assert.match(source, /const ok = statut === 'ok' && depsOk === aLire\.length && !cloudflareBloque && !blocageSilencieux/);
+});

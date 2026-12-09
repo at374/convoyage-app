@@ -69,7 +69,7 @@ test('un blocage silencieux déclenche la même pause progressive qu’un blocag
 });
 
 test('un blocage silencieux (comme un blocage Cloudflare) enregistre ok=false dans sources_etat', () => {
-  assert.match(source, /const ok = statut !== 'erreur' && !cloudflareBloque && !blocageSilencieux;/);
+  assert.match(source, /const ok = statut === 'ok' && depsOk === aLire.length && !cloudflareBloque && !blocageSilencieux;/);
 });
 
 

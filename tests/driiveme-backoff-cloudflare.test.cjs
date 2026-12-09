@@ -69,7 +69,7 @@ test('ne compte que les échecs VRAIMENT consécutifs : repart de zéro si le de
 test('un blocage Cloudflare enregistre ok=false (sinon le prochain appel ne verra jamais le blocage précédent et la pause ne s’allongera jamais)', () => {
   // 30/11/2026 : `ok` reflète aussi le blocage silencieux (même raisonnement, cf.
   // tests/driiveme-blocage-silencieux.test.cjs).
-  assert.match(source, /const ok = statut !== 'erreur' && !cloudflareBloque && !blocageSilencieux;/);
+  assert.match(source, /const ok = statut === 'ok' && depsOk === aLire.length && !cloudflareBloque && !blocageSilencieux;/);
   assert.match(source, /ok,\s*message: messageFinal/, 'le corps envoyé à sources_etat doit utiliser cette variable ok, pas un calcul inline équivalent à statut !== \'erreur\' seul');
 });
 
