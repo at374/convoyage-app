@@ -74,8 +74,8 @@ test('app uses weekly hours for multi-day pickup and delivery, and PWA pre-cache
   assert.doesNotMatch(app, /début de livraison non précisé/);
   assert.match(app, /Livraison dans la fenêtre de disponibilité de la mission sélectionnée/);
   assert.doesNotMatch(app, /plageDates\(m\.pickup_start, b\)/);
-  assert.match(index, /mission-availability\\.js\\?v=horaires-jours-mission-20261209/);
-  assert.match(sw, /mission-availability\\.js\\?v=horaires-jours-mission-20261209/);
+  assert.match(index, /mission-availability\.js\?v=horaires-jours-mission-20261209/);
+  assert.match(sw, /mission-availability\.js\?v=horaires-jours-mission-20261209/);
 });
 
 test('actual display functions distinguish explicit delivery windows and unknown start', () => {
