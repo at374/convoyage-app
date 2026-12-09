@@ -1,0 +1,26 @@
+name: Test Hiflow appointment windows
+on:
+  push:
+    paths:
+      - 'server/hiflow-sync-deploy/**'
+      - 'tests/hiflow-*.test.cjs'
+      - '.github/workflows/test-hiflow-appointments.yml'
+  pull_request:
+    paths:
+      - 'server/hiflow-sync-deploy/**'
+      - 'tests/hiflow-*.test.cjs'
+      - '.github/workflows/test-hiflow-appointments.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  appointments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check server/hiflow-sync-deploy/hiflow-sync.cjs
+      - run: node --test tests/hiflow-horaires-disponibles.test.cjs tests/hiflow-horaires-hebdomadaires.test.cjs
