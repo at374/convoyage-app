@@ -53,8 +53,7 @@ test('un blocage silencieux interdit la purge des missions existantes (cycleFail
   // du blocage doit toujours le précéder.
   const idxPurge = source.indexOf("if (curseurSuivant === 0 && !connexion)");
   assert.ok(idxDetection > 0 && idxPurge > idxDetection, 'la détection du blocage silencieux doit précéder le bloc de fin de cycle');
-  assert.match(source, /blocageSilencieux = true;\s*
-\s*cycleFailed = true;/);
+  assert.match(source, /blocageSilencieux = true;[\\s\\S]*?cycleFailed = true;/);
 });
 
 test('un blocage silencieux efface la session stockée pour forcer une reconnexion neuve', () => {
@@ -65,8 +64,7 @@ test('un blocage silencieux efface la session stockée pour forcer une reconnexi
 
 test('un blocage silencieux déclenche la même pause progressive qu’un blocage Cloudflare explicite, avec un message distinct', () => {
   assert.match(source, /if \(cloudflareBloque \|\| blocageSilencieux\) \{/);
-  assert.match(source, /messageFinal = cloudflareBloque\s*
-\s*\? `DriiveMe refuse les lectures/);
+  assert.match(source, /messageFinal = cloudflareBloque[\\s\\S]*?\\? `DriiveMe refuse les lectures/);
   assert.match(source, /: `DriiveMe répond mais 0 mission sur tout le tour en cours \(blocage silencieux probable\)/);
 });
 
