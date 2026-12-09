@@ -146,8 +146,8 @@ jobs:
                           tags={t.get('k'):t.get('v') for t in n.findall('tag')}
                           if not ('entrance' in tags or tags.get('public_transport')=='platform' or tags.get('highway') in ('footway','pedestrian','steps','path')): continue
                           e={'type':n.tag,'id':n.get('id'),'tags':tags}
-                          if n.tag=='node': e.update(nodes[n.get('id')])
-                          if n.tag=='way': e['geometry']=[nodes[x.get('ref')] for x in n.findall('nd') if x.get('ref') in nodes]
+                          if n.tag=='node': e.update(nodes[n.get('id')],nodeId=n.get('id'))
+                          if n.tag=='way': e['geometry']=[dict(nodes[x.get('ref')],nodeId=x.get('ref')) for x in n.findall('nd') if x.get('ref') in nodes]
                           elements.append(e)
                       result={'elements':elements}
                       print('OSM_SOURCE',label,'OSM map API')
@@ -183,9 +183,9 @@ jobs:
                   tags=way.get('tags',{})
                   if way.get('type')!='way' or tags.get('highway') not in ('footway','pedestrian','steps','path'):
                       continue
-                  if tags.get('access') in ('private','no'): continue
+                  if tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'): continue
                   for point in way.get('geometry',[]):
-                      gap=distance(point,p) if False else min(distance(point,q) for q in platform['geometry'])
+                      gap=min(distance(point,q) for q in platform['geometry'])
                       if gap<=8:
                           candidates.append((gap,way,point))
               if not candidates:
