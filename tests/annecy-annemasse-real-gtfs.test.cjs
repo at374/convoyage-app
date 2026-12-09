@@ -40,6 +40,17 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
  for(const [name,feed] of [['Sibra',sibra],['SNCF',sncf],['TAC',tac]]){
   assert.ok(feed?.index?.stopById?.size>0,name+' : index GTFS vide');
  }
+ // Diagnostic ciblé des deux arrêts cités par le convoyeur : relever les identifiants,
+ // coordonnées et ordre de passage dans les courses TAC réellement actives.
+ const tacStops=[...tac.index.stopById.entries()].map(([id,stop])=>({id,name:String(stop.stop_name||''),lat:Number(stop.stop_lat),lon:Number(stop.stop_lon)}));
+ const annemasseTargetStops=tacStops.filter(stop=>/transfusion|les nants/i.test(stop.name));
+ const activeTac=gtfsIndex.scheduledTrips(tac.files,tac.index,date);
+ const tacStopOrder=activeTac.flatMap(trip=>{
+  const matching=(trip.stops||[]).map((stop,index)=>({tripId:trip.tripId,line:trip.line,index,stopId:stop.stopId,name:stop.stopName,departure:stop.departure,arrival:stop.arrival}))
+   .filter(stop=>/transfusion|les nants/i.test(String(stop.name||'')));
+  return matching.length>1?[matching]:[];
+ });
+ console.log('ANNEMASSE TAC TARGET STOPS',JSON.stringify({stops:annemasseTargetStops,sharedCourses:tacStopOrder.slice(0,20)}));
  const activeSncf=gtfsIndex.scheduledTrips(sncf.files,sncf.index,date);
  const targetActive=activeSncf.find(trip=>String(trip.tripId).includes('34344')&&(trip.stops||[]).some(stop=>stop.stopName==='Annecy'&&stop.departure==='07:10:00')&&(trip.stops||[]).some(stop=>stop.stopName==='Annemasse'&&stop.arrival==='08:10:00'));
  const targetFrom=targetActive?.stops.find(stop=>stop.stopName==='Annecy'&&stop.departure==='07:10:00');
