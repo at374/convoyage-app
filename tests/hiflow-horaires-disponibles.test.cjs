@@ -99,3 +99,11 @@ test('mission Hiflow acceptée : les créneaux obligatoires de rendez-vous prime
   assert.equal(m.dates.delivery_start, '2026-12-10T14:10:00.000Z');
   assert.equal(m.dates.delivery_end, '2026-12-10T14:30:00.000Z');
 });
+
+test('synchronisation Hiflow : une réponse réseau partielle conserve les quatre horaires disponibles', () => {
+ const dates = {pickup_start:'2026-12-10T08:20:00.000Z',pickup_end:'2026-12-10T08:35:00.000Z',delivery_start:'2026-12-10T14:10:00.000Z',delivery_end:'2026-12-10T14:30:00.000Z'};
+ const m={external_id:'1298765',from:'Annecy',to:'Ambérieu-en-Bugey',status:'available',dates,reseau:{dates:{pickup_start:dates.pickup_start,delivery_start:null}}};
+ const rows=CPSync.buildRows({cp50_hiflow_missions:{'1298765':m}},'test-user',{});
+ assert.equal(rows.length,1);
+ for(const k of Object.keys(dates)) assert.equal(rows[0][k],dates[k],k);
+});
