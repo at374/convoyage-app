@@ -3768,7 +3768,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
     (state[label].durationsMs=state[label].durationsMs||{})[p.name]=Date.now()-startedAt;
     const idx=state[label].deadlines.indexOf(activeDeadline);if(idx>=0)state[label].deadlines.splice(idx,1);emit(label);});
   }
-  const directDeadline=Date.now()+enrichmentMs;
+  const directDeadline=Date.now()+Math.max(enrichmentMs,45000);
   const directRoutes=[walkOnly(task,router,walkMaxKm)];
   if(scooter&&scooter.enabled&&scooterRouter)
    directRoutes.push(scooterOnly(task,scooterRouter,{maxKm:scooter.maxKm,speedKmh:scooter.speedKmh}));
@@ -3777,10 +3777,15 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   s.total=(s.total||0)+directRoutes.length;
   (s.deadlines||=[]).push(directDeadline);
   let remainingDirect=directRoutes.length;
-  for(const route of directRoutes){
-   until(route,directDeadline,null).then(journey=>{
-    if(!disposed&&journey)s.items.push(assess(journey,task,fareFor));
-   }).catch(()=>{}).finally(()=>{
+  for(const [index,route] of directRoutes.entries()){
+   const mode=index===0?'Marche directe':'Trottinette directe';
+   const expired=Symbol('direct-timeout');
+   until(route,directDeadline,expired).then(journey=>{
+    if(disposed)return;
+    if(journey===expired)s.errors[mode]='délai de calcul dépassé';
+    else if(journey)s.items.push(assess(journey,task,fareFor));
+    else if(index===0&&meters(pt(task.from),pt(task.to))<=walkMaxKm*1000)s.errors[mode]='aucun itinéraire piéton confirmé dans les limites de distance et horaires';
+   }).catch(e=>{if(!disposed)s.errors[mode]=String(e?.message||e).slice(0,140);}).finally(()=>{
     if(disposed)return;
     s.pending--;
     if(--remainingDirect===0){
