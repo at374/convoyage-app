@@ -270,11 +270,13 @@ jobs:
           path: station-ign-snap-report.json
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: station-pedestrian-osm
           path: '*-pedestrian-osm.json'
           if-no-files-found: warn
       - name: Discover official SNCF coach stop and platform datasets
+        if: ${{ !cancelled() }}
         run: |
           python3 - <<'PY'
           import json,urllib.parse,urllib.request
@@ -289,6 +291,7 @@ jobs:
               except Exception as e: print('CATALOG_ERROR',q,str(e))
           PY
       - name: Query SNCF official open data catalog
+        if: ${{ !cancelled() }}
         run: |
           python3 - <<'PY'
           import json,urllib.parse,urllib.request
@@ -302,6 +305,7 @@ jobs:
               except Exception as e: print('SNCF_CATALOG_ERROR',q,str(e))
           PY
       - name: Inspect official station records and timetable attachments
+        if: ${{ !cancelled() }}
         run: |
           python3 - <<'PY'
           import json,urllib.parse,urllib.request
@@ -318,6 +322,7 @@ jobs:
               except Exception as e: print('SNCF_RECORD_ERROR',dataset,str(e))
           PY
       - name: Extract official SNCF rail platform endpoints for Annecy and Annemasse
+        if: ${{ !cancelled() }}
         run: |
           python3 - <<'PY'
           import json,urllib.parse,urllib.request,pathlib
@@ -340,6 +345,7 @@ jobs:
           pathlib.Path('official-rail-quay-endpoints.json').write_text(json.dumps(result,ensure_ascii=False))
           PY
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: official-rail-quay-endpoints
           path: official-rail-quay-endpoints.json
