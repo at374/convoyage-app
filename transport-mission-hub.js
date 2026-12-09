@@ -1029,14 +1029,18 @@ function walkPairs(j,task){
  return [...new Set(out)];
 }
 function signature(j){
- return j.legs.filter(l=>!isFoot(l)).map(l=>[
+ return j.legs.filter(l=>!isFoot(l)).map(l=>{
+  const g=l.gtfsRaw;
+  if(g?.tripId&&g.network&&g.routeId&&g.serviceDate&&typeof g.from==='string'&&g.from&&typeof g.to==='string'&&g.to&&Number.isFinite(ms(l.departure))&&Number.isFinite(ms(l.arrival)))
+   return JSON.stringify(['gtfs-course',g.network,g.routeId,g.tripId,g.serviceDate,g.from,g.to,ms(l.departure),ms(l.arrival)]);
+  return [
   // Les deux flux Zenbus publient les mêmes départs de cette navette interstations.
   l.gtfsRaw?.routeId==='zenbus:Line:851340005:LOC'?'navette-tignes-val-disere':String(l.provider||'').replace(/\s+/g,'').toLowerCase(),
   String(l.line||'').replace(/\s+/g,'').toLowerCase(),
   scheduleLabel(l.from),scheduleLabel(l.to),
   l.fromPoint?.lat,l.fromPoint?.lon,l.toPoint?.lat,l.toPoint?.lon,
   Math.round(ms(l.departure)/60000),Math.round(ms(l.arrival)/60000)
- ].join('|')).join(';');
+ ].join('|');}).join(';');
 }
 function hasExactSchedule(raw){
  return !!(raw?.networkUrls?.length&&raw.routeId&&raw.from&&raw.to&&raw.serviceDate);
