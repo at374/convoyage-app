@@ -49,7 +49,14 @@ jobs:
               // Candidate bus-station locations; not certified platform coordinates.
               [{lat:45.9010801,lon:6.1215734},{lat:45.901001,lon:6.121750}],
               [{lat:46.199700,lon:6.238240},{lat:46.198679,lon:6.237623}],
-              [{lat:46.199700,lon:6.238240},{lat:46.194003,lon:6.256708}]
+              [{lat:46.199700,lon:6.238240},{lat:46.194003,lon:6.256708}],
+              // Real TAC GTFS stops: Centre de Transfusion (annctra1/2) is
+              // before Les Nants (vmonant1/2) on the user's morning direction.
+              // Destination is the mission address 57 route de Thonon.
+              [{lat:46.191175,lon:6.252184},{lat:46.194003,lon:6.256708}],
+              [{lat:46.191377,lon:6.252651},{lat:46.194003,lon:6.256708}],
+              [{lat:46.190948,lon:6.257622},{lat:46.194003,lon:6.256708}],
+              [{lat:46.191075,lon:6.257591},{lat:46.194003,lon:6.256708}]
             ];
             for(const [from,to] of pairs)for(const resource of ['bdtopo-osrm','bdtopo-valhalla','bdtopo-pgr']){
               try{
