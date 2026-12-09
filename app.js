@@ -2413,7 +2413,10 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const existing = $('cpTransportMissionDetails');
       if (existing) {
         if (!existing.hidden) {
-          if (navigationVolontaire) existing.scrollIntoView({behavior:'smooth',block:'start'});
+          if (navigationVolontaire) {
+            existing.style.display = '';
+            existing.scrollIntoView({behavior:'smooth',block:'start'});
+          }
           return;
         }
         stopGTFSTransports();

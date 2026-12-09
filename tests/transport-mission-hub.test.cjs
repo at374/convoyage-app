@@ -1437,7 +1437,7 @@ test('mission reading: defer background list refresh until the sheet closes',()=
 test('automatic transport prefetch cannot trigger explicit scrolling',()=>{
  const src=require('node:fs').readFileSync(require.resolve('../app.js'),'utf8');
  assert.match(src,/const navigationVolontaire = event\?\.isTrusted === true/);
- assert.match(src,/if \(navigationVolontaire\) existing\.scrollIntoView/);
+ assert.match(src,/if \(navigationVolontaire\) \{\s*existing\.style\.display = '';\s*existing\.scrollIntoView/);
  assert.match(src,/if \(navigationVolontaire\) panel\.scrollIntoView/);
 });
 
