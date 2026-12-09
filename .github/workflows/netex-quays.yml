@@ -4,6 +4,7 @@ on:
     paths:
       - 'scripts/extract-netex-quays.py'
       - '.github/workflows/netex-quays.yml'
+      - '.github/workflows/annemasse-regional-quays.yml'
   workflow_dispatch:
 permissions:
   contents: read
