@@ -81,15 +81,26 @@ jobs:
               i,a=item
               out={'dataset':a.get('dataset'),'resource':a.get('resource'),'url':a['url']}
               try:
+                  import time, urllib.error
                   req=urllib.request.Request(a['url'],headers={'User-Agent':'ConvoyageUltra feed audit/1.0'})
-                  with urllib.request.urlopen(req,timeout=25) as response:
-                      data=response.read(12*1024*1024+1)
+                  for attempt in range(3):
+                      try:
+                          with urllib.request.urlopen(req,timeout=25) as response:
+                              data=response.read(12*1024*1024+1)
+                          break
+                      except (OSError, urllib.error.URLError) as exc:
+                          if isinstance(exc, urllib.error.HTTPError) and exc.code not in (408, 429, 500, 502, 503, 504):
+                              raise
+                          if attempt == 2:
+                              raise
+                          time.sleep(2 ** attempt)
                   if len(data)>12*1024*1024: raise ValueError('sample exceeds size limit')
+                  captured_at=time.time()
                   msg=gtfs_realtime_pb2.FeedMessage()
                   msg.ParseFromString(data)
                   if not msg.IsInitialized(): raise ValueError('missing required protobuf fields')
                   (folder/f'{i:03}.pb').write_bytes(data)
-                  out.update(status='parsed',bytes=len(data),timestamp=msg.header.timestamp,entities=len(msg.entity),trip_updates=sum(e.HasField('trip_update') for e in msg.entity),alerts=sum(e.HasField('alert') for e in msg.entity),vehicles=sum(e.HasField('vehicle') for e in msg.entity))
+                  out.update(status='parsed',captured_at=captured_at,bytes=len(data),timestamp=msg.header.timestamp,entities=len(msg.entity),trip_updates=sum(e.HasField('trip_update') for e in msg.entity),alerts=sum(e.HasField('alert') for e in msg.entity),vehicles=sum(e.HasField('vehicle') for e in msg.entity))
               except Exception as e:
                   out.update(status='failed',error=str(e))
               return out
@@ -120,9 +131,19 @@ jobs:
               i,a=item
               out={'dataset':a.get('dataset'),'resource':a.get('resource'),'format':a.get('format'),'url':a['url']}
               try:
+                  import time, urllib.error
                   req=urllib.request.Request(a['url'],headers={'User-Agent':'ConvoyageUltra feed audit/1.0','Accept':'application/json, application/xml, text/xml'})
-                  with urllib.request.urlopen(req,timeout=25) as response:
-                      data=response.read(12*1024*1024+1)
+                  for attempt in range(3):
+                      try:
+                          with urllib.request.urlopen(req,timeout=25) as response:
+                              data=response.read(12*1024*1024+1)
+                          break
+                      except (OSError, urllib.error.URLError) as exc:
+                          if isinstance(exc, urllib.error.HTTPError) and exc.code not in (408, 429, 500, 502, 503, 504):
+                              raise
+                          if attempt == 2:
+                              raise
+                          time.sleep(2 ** attempt)
                   if len(data)>12*1024*1024: raise ValueError('sample exceeds size limit')
                   if not data.strip(): raise ValueError('empty response')
                   try:

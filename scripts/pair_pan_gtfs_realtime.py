@@ -22,6 +22,7 @@ spec.loader.exec_module(verifier)
 # the strict verifier below still has to find matching trip/stop/time events in each ZIP.
 PAN_DATASET_NETWORK_ALIASES = {
     '5bb1caa6634f4136693d9053': ('cars-region-isere',),
+    '5c516a03634f412863c471bf': ('ruban-bourgoin', 'agence-ruban'),
     '5ca4bcec634f4125a78fad26': ('tac-annemasse',),
     '685d9000ec5a7481ab634360': ('naolib-nantes',),
     '632b2c56696ec36c7f4811c8': (
@@ -95,15 +96,16 @@ def main():
             archive=ROOT/'data'/'gtfs'/entry['file']
             try:
                 with zipfile.ZipFile(archive) as z:
-                    match=verifier.audit(z,feed,now)
+                    match=verifier.audit(z,feed,sample.get('captured_at',now))
                 if match.get('matched_events',0)>0:
                     row['static_matches'].append({
                         'networkId':network_id,'network':entry.get('network'),
                         'matchedEvents':match['matched_events'],'matchedStops':match['matched_stops'],
                         'knownTrips':match['known_trips'],'timestamp':match['timestamp']
                     })
-            except Exception:
+            except Exception as exc:
                 # An unavailable or stale snapshot is not a valid match.
+                row.setdefault('static_errors', []).append({'networkId':network_id,'error':str(exc)[:240]})
                 continue
         if row['static_matches']:
             row['status']='matched_to_published_timetable'
