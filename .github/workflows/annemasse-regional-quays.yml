@@ -1,0 +1,31 @@
+name: Annemasse regional road quays
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/annemasse-regional-quays.yml'
+  workflow_dispatch:
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Extract official regional stops and transfers
+        run: |
+          python3 - <<'PY'
+          import urllib.request, zipfile, io, csv, json, unicodedata
+          url='https://api.oura3.cityway.fr/dataflow/offre-tc/download?dataFormat=GTFS&dataProfil=OPENDATA&provider=HAUTE_SAVOIE'
+          req=urllib.request.Request(url,headers={'User-Agent':'ConvoyageUltra/1.0'})
+          with urllib.request.urlopen(req,timeout=90) as response:
+              z=zipfile.ZipFile(io.BytesIO(response.read()))
+          def rows(name):
+              paths=[p for p in z.namelist() if p.rsplit('/',1)[-1]==name]
+              return list(csv.DictReader(io.TextIOWrapper(z.open(paths[0]),encoding='utf-8-sig'))) if paths else []
+          def norm(s):
+              return ''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c))
+          stops=rows('stops.txt')
+          selected=[s for s in stops if any(city in norm(s.get('stop_name','')) for city in ('annecy','annemasse')) and any(word in norm(s.get('stop_name','')) for word in ('gare','quai','industrie','zola'))]
+          ids={s['stop_id'] for s in selected}
+          print('REGIONAL QUAYS',json.dumps(selected,ensure_ascii=False))
+          print('REGIONAL TRANSFERS',json.dumps([r for r in rows('transfers.txt') if r.get('from_stop_id') in ids or r.get('to_stop_id') in ids],ensure_ascii=False))
+          print('REGIONAL PATHWAYS',json.dumps([r for r in rows('pathways.txt') if r.get('from_stop_id') in ids or r.get('to_stop_id') in ids],ensure_ascii=False))
+          assert selected, 'No matching regional stops'
+          PY
