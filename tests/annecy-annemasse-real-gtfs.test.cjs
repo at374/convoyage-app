@@ -205,7 +205,7 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
     const assessed=H.assess(actual,task);
     const walks=actual.legs.filter(l=>l.kind==='walk');
     const total=walks.reduce((sum,l)=>sum+(Number.isFinite(l.distanceMeters)?l.distanceMeters:0),0);
-    report.push({priority:candidate===route,ter0810:matching.includes(candidate),walks:walks.map(l=>({distanceMeters:l.distanceMeters,departure:l.departure,arrival:l.arrival,gpsEndpointsMatched:l.gpsEndpointsMatched})),total,arrival:actual.legs.at(-1)?.arrival,reasons:assessed.reasons});
+    report.push({priority:candidate===route,ter0810:matching.includes(candidate),egress:candidate.legs.at(-1)?.to,egressStopId:candidate.legs.at(-1)?.toStopId,egressTripId:candidate.legs.at(-1)?.tripId,walks:walks.map(l=>({distanceMeters:l.distanceMeters,departure:l.departure,arrival:l.arrival,gpsEndpointsMatched:l.gpsEndpointsMatched})),total,arrival:actual.legs.at(-1)?.arrival,reasons:assessed.reasons});
    }
    console.log('ANNEMASSE LIVE REPORT',JSON.stringify({candidates:candidates.length,uniqueRequests:cache.size,routerStats:live.stats(),report}));
    const displayable=report.filter(p=>p.ter0810&&p.walks.length>=4&&p.walks.every(l=>Number.isFinite(l.distanceMeters)&&l.distanceMeters>=0)&&p.total<=3000&&Date.parse(p.arrival)<=Date.parse(task.latestArrival));
