@@ -47,3 +47,12 @@ test('arriveeTxt() : ni delivery_start ni delivery_end, mais duree_h connue -> e
   const txt = arriveeTxt({ pickup_start: '2026-12-11T08:00:00.000Z', duree_h: 2 });
   assert.match(txt, /estimée/);
 });
+
+test('Hiflow 1306647 : limite réelle 18h00 sans début de livraison', () => {
+ const txt=extraireArriveeTxt()({platform:'Hiflow',delivery_end:'2026-12-11T17:00:00.000Z'});
+ assert.match(txt,/Au plus tard.*18:00/);
+ assert.doesNotMatch(txt,/heure non précisée/);
+});
+test('Hiflow : fin de journée générique reste non précisée', () => {
+ assert.match(extraireArriveeTxt()({platform:'Hiflow',delivery_end:'2026-12-11T22:59:00.000Z'}),/heure non précisée/);
+});
