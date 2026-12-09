@@ -8,6 +8,7 @@ jobs:
   extract:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Extract official regional stops and transfers
         run: |
           python3 - <<'PY'
@@ -39,3 +40,20 @@ jobs:
           print('REGIONAL PATHWAYS',json.dumps([r for r in rows('pathways.txt') if r.get('from_stop_id') in ids or r.get('to_stop_id') in ids],ensure_ascii=False))
           assert selected, 'No matching regional stops'
           PY
+      - name: Verify regional road station pedestrian connections
+        run: |
+          node <<'JS'
+          const W=require('./transport-walking.js');
+          (async()=>{
+            const router=W.createRouter({maxRequests:12,intervalMs:1100});
+            try {
+              for(const [name,a,b] of [
+                ['Annecy',{lat:45.9010801,lon:6.1215734},{lat:45.9016985,lon:6.1201612}],
+                ['Annemasse',{lat:46.1996235,lon:6.2381237},{lat:46.198679,lon:6.237623}]
+              ]){
+                const r=await router.route(a,b);
+                console.log('REGIONAL WALK',JSON.stringify({name,status:r.status,distance:r.distanceMeters,duration:r.durationSeconds,matched:r.endpointsMatched,startGap:r.startGapMeters,endGap:r.endGapMeters,provider:r.provider}));
+              }
+            } finally {router.dispose();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
