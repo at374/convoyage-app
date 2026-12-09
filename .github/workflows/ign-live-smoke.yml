@@ -80,7 +80,7 @@ jobs:
                   def rows(file):
                       return list(csv.DictReader(io.StringIO(z.read(file).decode('utf-8-sig')))) if file in z.namelist() else []
                   stops=rows('stops.txt')
-                  ids={s['stop_id'] for s in stops if any(k in s['stop_id'] for k in ['87746008','87745497','87600494','GSU1','anngare1'])}
+                  ids={s['stop_id'] for s in stops if any(k in s['stop_id'] for k in ['87600494','87746008','87745497','GSU1','anngare1'])}
                   parents={s.get('parent_station') for s in stops if s['stop_id'] in ids}-{None,''}
                   ids.update(parents)
                   ids.update(s['stop_id'] for s in stops if s.get('parent_station') in parents)

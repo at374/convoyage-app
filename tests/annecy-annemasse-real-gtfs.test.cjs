@@ -50,8 +50,27 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
    .filter(stop=>/transfusion|les nants/i.test(String(stop.name||'')));
   return matching.length>1?[matching]:[];
  });
- console.log('ANNEMASSE TAC TARGET STOPS',JSON.stringify({stops:annemasseTargetStops,sharedCourses:tacStopOrder.slice(0,20)}));
+ const morningTac=tacStopOrder.filter(stops=>/transfusion/i.test(stops[0].name)&&/les nants/i.test(stops[1].name)&&stops[0].arrival>='08:10:00'&&stops[1].arrival<='08:55:00');
+ console.log('ANNEMASSE TAC TARGET STOPS',JSON.stringify({stops:annemasseTargetStops,sharedCourses:morningTac}));
  const activeSncf=gtfsIndex.scheduledTrips(sncf.files,sncf.index,date);
+ const resolveIndexedStop=(feed,id)=>{
+  const key=String(id||'');
+  const direct=feed.index.stopById.get(key);
+  if(direct)return {id:key,stop:direct,indexedId:key};
+  const match=[...feed.index.stopById.entries()].find(([indexedId])=>
+   String(indexedId)===key||String(indexedId).endsWith('-'+key)||String(indexedId).endsWith(':'+key));
+  return match?{id:key,stop:match[1],indexedId:match[0]}:null;
+ };
+ const coachStopIds=['87746008','87746206','87745497'];
+ const coachStopRecords=coachStopIds.map(id=>{
+  const resolved=resolveIndexedStop(sncf,id);
+  const stop=resolved?.stop;
+  const parent=stop?.parent_station?resolveIndexedStop(sncf,stop.parent_station)?.stop||null:null;
+  return {id,indexedId:resolved?.indexedId||null,stop:stop||null,parent};
+ });
+ console.log('SNCF COACH STOP COORDINATES',JSON.stringify(coachStopRecords));
+ assert.ok(coachStopRecords.every(row=>row.stop&&Number.isFinite(Number(row.stop.stop_lat))&&Number.isFinite(Number(row.stop.stop_lon))),
+  'les trois arrêts SNCF doivent être résolus avec leurs coordonnées exactes ; '+JSON.stringify(coachStopRecords));
  const targetActive=activeSncf.find(trip=>String(trip.tripId).includes('34344')&&(trip.stops||[]).some(stop=>stop.stopName==='Annecy'&&stop.departure==='07:10:00')&&(trip.stops||[]).some(stop=>stop.stopName==='Annemasse'&&stop.arrival==='08:10:00'));
  const targetFrom=targetActive?.stops.find(stop=>stop.stopName==='Annecy'&&stop.departure==='07:10:00');
  const targetTo=targetActive?.stops.find(stop=>stop.stopName==='Annemasse'&&stop.arrival==='08:10:00');
@@ -86,7 +105,11 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
   parisTime(leg.departure)==='07:10'&&parisTime(leg.arrival)==='08:10'&&
   /annemasse/i.test(stopName(sncf,leg.to))&&/annecy/i.test(stopName(sncf,leg.from)));
  const nearbyLegs=allLegs.filter(leg=>['07:10','08:10'].includes(parisTime(leg.departure))||['07:10','08:10'].includes(parisTime(leg.arrival))).slice(0,40).map(leg=>({from:stopName(sncf,leg.from),to:stopName(sncf,leg.to),departure:parisTime(leg.departure),arrival:parisTime(leg.arrival),tripId:leg.tripId,routeId:leg.routeId,line:leg.line}));
- const targetStops=directLex.flatMap(trip=>trip.stops.filter(stop=>/annecy|annemasse/i.test(stop.stopName)).map(stop=>({tripId:trip.tripId,stopId:stop.stopId,name:stop.stopName,departure:stop.departure,arrival:stop.arrival,parent:sncf.index.stopById.get(stop.stopId)?.parent_station,lat:sncf.index.stopById.get(stop.stopId)?.stop_lat,lon:sncf.index.stopById.get(stop.stopId)?.stop_lon})));
+ const targetStops=directLex.flatMap(trip=>trip.stops.filter(stop=>/annecy|annemasse/i.test(stop.stopName)).map(stop=>{
+  const resolved=resolveIndexedStop(sncf,stop.stopId);
+  const indexed=resolved?.stop;
+  return {tripId:trip.tripId,stopId:stop.stopId,indexedId:resolved?.indexedId||null,name:stop.stopName,departure:stop.departure,arrival:stop.arrival,parent:indexed?.parent_station||null,lat:indexed?.stop_lat??null,lon:indexed?.stop_lon??null};
+ }));
  const nearbyOrigin=gtfsIndex.nearbyStops(sncf.index,origin.lat,origin.lon,5000).slice(0,20);
  const nearbyDestination=gtfsIndex.nearbyStops(sncf.index,destination.lat,destination.lon,5000).slice(0,20);
  assert.ok(lex.length>0,'course 07:10→08:10 introuvable ; directExact='+JSON.stringify(directExact)+' ; targetActive='+JSON.stringify(targetActive)+' ; trajets='+journeys.length+' ; courseActive='+JSON.stringify(targetStops)+' ; hubsA='+JSON.stringify(nearbyOrigin)+' ; hubsB='+JSON.stringify(nearbyDestination)+' ; jambes='+JSON.stringify(nearbyLegs)+' ; diagnostics='+JSON.stringify(result.diagnostics));
@@ -178,17 +201,39 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
   const cache=new Map();
   const cached={route(a,b){const key=JSON.stringify([a.lat,a.lon,b.lat,b.lon]);if(!cache.has(key))cache.set(key,live.route(a,b).then(r=>{console.log('WALK ROUTE',JSON.stringify({from:a,to:b,status:r.status,reason:r.reason,provider:r.provider,distance:r.distanceMeters,startGap:r.startGapMeters,endGap:r.endGapMeters,matched:r.endpointsMatched}));return r;}));return cache.get(key);}};
   try{
-   const candidates=[route,...matching.filter(r=>r!==route),...(result.rows||[]).filter(r=>r!==route&&!matching.includes(r))].slice(0,38);
-   const report=[];
+   const stopComparison=[];
+   const tacFeed=await readFeed(archives.tac,'TAC','tac');
+   for(const stop of tacFeed.index.stopById.values()){
+    if(!/centre.*transfusion|les nants/i.test(String(stop.stop_name)))continue;
+    const point={lat:Number(stop.stop_lat),lon:Number(stop.stop_lon)};
+    if(!Number.isFinite(point.lat)||!Number.isFinite(point.lon))continue;
+    const walk=await cached.route(point,destination);
+    stopComparison.push({name:stop.stop_name,id:stop.stop_id,point,status:walk.status,distance:walk.distanceMeters,duration:walk.durationSeconds,matched:walk.endpointsMatched});
+   }
+   console.log('ANNEMASSE EGRESS COMPARISON',JSON.stringify(stopComparison));
+   const targetIds=new Set(stopComparison.map(s=>s.id));
+   const tacCourses=gtfsIndex.scheduledTrips(tacFeed.files,tacFeed.index,date).flatMap(trip=>{
+    const stops=trip.stops||[];
+    return stops.filter(stop=>targetIds.has(stop.stopId)&&stop.arrival>='08:10:00'&&stop.arrival<='08:55:00').map(stop=>({tripId:trip.tripId,line:trip.line,stop:stop.stopName,arrival:stop.arrival,previous:stops.slice(0,stops.indexOf(stop)).filter(x=>/gare/i.test(x.stopName)).map(x=>({name:x.stopName,departure:x.departure}))}));
+   });
+   console.log('ANNEMASSE TAC TARGET COURSES',JSON.stringify(tacCourses));
+   console.log('ANNEMASSE WORKER EGRESS',JSON.stringify(matching.map(row=>({arrival:row.arrival,legs:row.legs.map(l=>({line:l.line,from:l.from,to:l.to,departure:l.departure,arrival:l.arrival}))}))));
+   const targetEgress=matching.filter(r=>targetIds.has(r.legs.at(-1)?.to));
+   const candidates=[...new Set([route,...targetEgress,...matching,...(result.rows||[])])].slice(0,38);
+   console.log('ANNEMASSE TARGET EGRESS AUDIT',JSON.stringify({available:targetEgress.length,selected:candidates.filter(r=>targetEgress.includes(r)).length}));
+   const report=[], completedTargets=[];
    for(const candidate of candidates){
     const j=H.fromGTFS([candidate],'Correspondances')[0];
     if(!j)continue;
     const actual=await H.completeWalks(j,task,cached);
     const assessed=H.assess(actual,task);
+    if(targetEgress.includes(candidate)) completedTargets.push(assessed);
     const walks=actual.legs.filter(l=>l.kind==='walk');
     const total=walks.reduce((sum,l)=>sum+(Number.isFinite(l.distanceMeters)?l.distanceMeters:0),0);
-    report.push({priority:candidate===route,ter0810:matching.includes(candidate),walks:walks.map(l=>({distanceMeters:l.distanceMeters,departure:l.departure,arrival:l.arrival,gpsEndpointsMatched:l.gpsEndpointsMatched})),total,arrival:actual.legs.at(-1)?.arrival,reasons:assessed.reasons});
+    report.push({priority:candidate===route,ter0810:matching.includes(candidate),egress:candidate.legs.at(-1)?.to,egressStopId:candidate.legs.at(-1)?.toStopId,egressTripId:candidate.legs.at(-1)?.tripId,walks:walks.map(l=>({distanceMeters:l.distanceMeters,departure:l.departure,arrival:l.arrival,gpsEndpointsMatched:l.gpsEndpointsMatched})),total,arrival:actual.legs.at(-1)?.arrival,reasons:assessed.reasons});
    }
+   const rankedTargets=H.rank(completedTargets,task);
+   console.log('ANNEMASSE RANKED EGRESS',JSON.stringify({total:rankedTargets.total,picks:rankedTargets.picks.map(p=>({walk:p.journey.walkMeters,arrival:p.journey.arrival,legs:p.journey.legs.map(l=>({kind:l.kind,from:l.from,to:l.to}))}))}));
    console.log('ANNEMASSE LIVE REPORT',JSON.stringify({candidates:candidates.length,uniqueRequests:cache.size,routerStats:live.stats(),report}));
    const displayable=report.filter(p=>p.ter0810&&p.walks.length>=4&&p.walks.every(l=>Number.isFinite(l.distanceMeters)&&l.distanceMeters>=0)&&p.total<=3000&&Date.parse(p.arrival)<=Date.parse(task.latestArrival));
    console.log('ANNEMASSE DISPLAYABLE 0810',JSON.stringify(displayable));

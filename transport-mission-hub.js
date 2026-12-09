@@ -1159,8 +1159,8 @@ function rank(items,task={},includeLongWalk=false){
    // Compare the exact same vehicle sequence. Ignore only the final alighting stop/time:
    // alternatives on one bus/train course may differ solely by where the passenger gets off.
    ids.push([norm(network),String(trip),String(date),
-    index===rides.length-1?'final-stop-variant':Math.floor(ms(ride.departure)/60000),
-    index===rides.length-1?'':norm(g?.from||ride.from)].join('|'));
+    Math.floor(ms(ride.departure)/60000),
+    norm(g?.from||ride.from)].join('|'));
   }
   return JSON.stringify(ids);
  };
@@ -3124,7 +3124,7 @@ function until(promise,deadline,fallback){
  return Promise.race([promise,new Promise(resolve=>{timer=setTimeout(()=>resolve(fallback),Math.max(0,deadline-Date.now()));})])
   .finally(()=>clearTimeout(timer));
 }
-function createSession({tasks=[],providers={},router=null,scooterRouter=null,scooter=null,fareFor=null,walkMaxKm=3,timeoutMs=25000,enrichmentMs=14000,maxProviderMs=Infinity,onUpdate=()=>{}}={}){
+function createSession({tasks=[],providers={},router=null,scooterRouter=null,scooter=null,fareFor=null,walkMaxKm=3,timeoutMs=25000,enrichmentMs=14000,directWalkMs=enrichmentMs===14000?45000:enrichmentMs,maxProviderMs=Infinity,onUpdate=()=>{}}={}){
  tasks=tasks.map(t=>({...t,walkMaxMeters:Number.isFinite(t.walkMaxMeters)?t.walkMaxMeters:(Number.isFinite(walkMaxKm)&&walkMaxKm>0?walkMaxKm*1000:undefined)}));
  const state={},controller=new AbortController(),requests=new Set();let disposed=false;
  // 21/11/2026 : une longue marche d'approche/sortie n'était comparée à un bus/tram local que dans
@@ -3665,8 +3665,10 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    [batch,rest]=selectWithinBudget(rest,coachSource?8:16);
    await walkBatch(batch);
   }
-  for(const t of rest){ // au-delà : visibles, marches non calculées pour préserver le quota Valhalla
-   replace(t,assess({...t.j,missing:[...(t.j.missing||[]),'marches non calculées (quota de la fiche)']},s.task,fareFor));
+  // Complete remaining candidates in bounded batches instead of leaving them permanently unmeasured.
+  // The shared pedestrian router/cache still enforces its own request and timeout limits.
+  for(let offset=0;offset<rest.length&&!disposed;offset+=4){
+   await walkBatch(rest.slice(offset,offset+4));
   }
   if(!disposed)emit(label);
  }
@@ -3730,6 +3732,33 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // d'heure ne trouve rien de plus, mais pouvait multiplier par jusqu'à 4 (ici) le nombre d'appels aux moteurs
   // les plus lourds de toute la recherche, tous sérialisés sur le même worker partagé (mono-thread) — exactement
   // la cause d'un total de plusieurs minutes même après le correctif du budget par appel (90 s → 150 s).
+  const directDeadline=Date.now()+directWalkMs;
+  const directRoutes=[walkOnly(task,router,walkMaxKm)];
+  if(scooter&&scooter.enabled&&scooterRouter)
+   directRoutes.push(scooterOnly(task,scooterRouter,{maxKm:scooter.maxKm,speedKmh:scooter.speedKmh}));
+  const s=state[label];
+  s.pending+=directRoutes.length;
+  s.total=(s.total||0)+directRoutes.length;
+  (s.deadlines||=[]).push(directDeadline);
+  let remainingDirect=directRoutes.length;
+  for(const [index,route] of directRoutes.entries()){
+   const mode=index===0?'Marche directe':'Trottinette directe';
+   const expired=Symbol('direct-timeout');
+   until(route,directDeadline,expired).then(journey=>{
+    if(disposed)return;
+    if(journey===expired)s.errors[mode]='délai de calcul dépassé';
+    else if(journey)s.items.push(assess(journey,task,fareFor));
+    else if(index===0&&meters(pt(task.from),pt(task.to))<=walkMaxKm*1000)s.errors[mode]='aucun itinéraire piéton confirmé dans les limites de distance et horaires';
+   }).catch(e=>{if(!disposed)s.errors[mode]=String(e?.message||e).slice(0,140);}).finally(()=>{
+    if(disposed)return;
+    s.pending--;
+    if(--remainingDirect===0){
+     const index=s.deadlines.indexOf(directDeadline);
+     if(index>=0)s.deadlines.splice(index,1);
+    }
+    emit(label);
+   });
+  }
   const heavyOncePerLabel=key=>key==='local_correspondances'||key.startsWith('national_');
   for(const variant of variants)for(const [key,p] of Object.entries(providers)){
    if(variant!==searchTask&&heavyOncePerLabel(key))continue;
@@ -3765,28 +3794,6 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    }).finally(()=>{if(disposed)return;state[label].pending--;
     (state[label].durationsMs=state[label].durationsMs||{})[p.name]=Date.now()-startedAt;
     const idx=state[label].deadlines.indexOf(activeDeadline);if(idx>=0)state[label].deadlines.splice(idx,1);emit(label);});
-  }
-  const directDeadline=Date.now()+enrichmentMs;
-  const directRoutes=[walkOnly(task,router,walkMaxKm)];
-  if(scooter&&scooter.enabled&&scooterRouter)
-   directRoutes.push(scooterOnly(task,scooterRouter,{maxKm:scooter.maxKm,speedKmh:scooter.speedKmh}));
-  const s=state[label];
-  s.pending+=directRoutes.length;
-  s.total=(s.total||0)+directRoutes.length;
-  (s.deadlines||=[]).push(directDeadline);
-  let remainingDirect=directRoutes.length;
-  for(const route of directRoutes){
-   until(route,directDeadline,null).then(journey=>{
-    if(!disposed&&journey)s.items.push(assess(journey,task,fareFor));
-   }).catch(()=>{}).finally(()=>{
-    if(disposed)return;
-    s.pending--;
-    if(--remainingDirect===0){
-     const index=s.deadlines.indexOf(directDeadline);
-     if(index>=0)s.deadlines.splice(index,1);
-    }
-    emit(label);
-   });
   }
   emit(label);
  };
@@ -6021,7 +6028,8 @@ function boardingKey(j){
  // Preserve complete vehicle sequences for every chained journey, including coach + local bus.
  if(ride.mode==='Train'||j.legs.filter(l=>!isFoot(l)).length>1)return JSON.stringify(['chain',j.legs.filter(l=>!isFoot(l)).map(l=>{
   const g=l.gtfsRaw;
-  return [l.mode,norm(g?.networkId||g?.network||l.provider),g?.tripId||norm(l.line),g?.date||g?.serviceDate||parisDayParts(l.departure)?.day,Math.floor(ms(l.departure)/60000),Math.floor(ms(l.arrival)/60000),norm(l.to)];
+  const finalRide=l===j.legs.filter(x=>!isFoot(x)).at(-1);
+  return [l.mode,norm(g?.networkId||g?.network||l.provider),g?.tripId||norm(l.line),g?.date||g?.serviceDate||parisDayParts(l.departure)?.day,Math.floor(ms(l.departure)/60000),finalRide&&g?.tripId?'final-stop-variant':Math.floor(ms(l.arrival)/60000),finalRide&&g?.tripId?'':norm(l.to)];
  })]);
  if(raw?.tripId)return JSON.stringify([ride.mode,norm(raw.networkId||raw.network||ride.provider),raw.tripId,
   raw.date||raw.serviceDate||parisDayParts(ride.departure)?.day]);
@@ -6095,9 +6103,12 @@ function allBeforeDeadline(view,next){
  // avant/après, mais Laurent veut les voir ici, avec leur vraie distance de marche, pour juger lui-même.
  const maxWalkMeters=Number.isFinite(task.walkMaxMeters)&&task.walkMaxMeters>0?task.walkMaxMeters:3000;
  const pool=[...(view.picks||[]).map(p=>p.journey),...(view.others||[]),...(view.hiddenPool||[]),...(view.beforeDeadlinePool||[])]
-  .filter(j=>j&&j!==next&&!j.computing&&Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=task.windowStartMs&&
+  .filter(j=>j&&j!==next&&!j.computing&&Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=task.windowStartMs-marginFor(task)*60000&&
    !(j.reasons||[]).some(r=>impossible.test(r))&&
-   !(j.legs||[]).some(l=>l.kind==='walk'&&Number.isFinite(Number(l.distanceMeters))&&Number(l.distanceMeters)>maxWalkMeters));
+   !missingWalkLabels(j,task).length&&
+   !(j.legs||[]).some(l=>l.kind==='walk'&&l.gpsEndpointsMatched===false)&&
+   !(j.legs||[]).some(l=>l.kind==='walk'&&(!finite(l.distanceMeters)||l.distanceMeters<0||!finite(l.durationSeconds)||l.durationSeconds<0))&&
+   (j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'?l.distanceMeters:0),0)<=maxWalkMeters);
  const seen=new Set([boardingKey(next)].filter(Boolean)),selected=[];
  const quality=j=>j.feasible?0:j.scheduled?1:2;
  const walk=j=>(j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'&&Number.isFinite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0);

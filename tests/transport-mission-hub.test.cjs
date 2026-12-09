@@ -404,14 +404,16 @@ test('titre combiné officiel : 272 Parcours + zone 10 compté une fois, tram ge
  assert.deepEqual(H.priceOf({legs:[tram]},G.fareFor).amounts,{CHF:3});
 });
 
-test('quota de marches : seuls les trajets proposés bénéficient du complément automatique',async()=>{
+test('marches : tous les candidats sont traités même après le quota initial',async()=>{
  const router={calls:0,route:async()=>{router.calls++;return {status:'unavailable'};}}; // rien de réalisable → recherche complémentaire incluse
  const js=[];for(let i=0;i<12;i++)js.push({source:'A',sources:['A'],legs:[bus(at(7,i*2),at(7,i*2+20),{lat:STOP1.lat+i*0.001,lon:STOP1.lon},{lat:STOP2.lat+i*0.001,lon:STOP2.lon},{line:'D'+i})]});
  const s=H.createSession({tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,30)}],providers:{a:{name:'A',enabled:()=>true,run:async()=>js}},router});
  await new Promise(r=>setTimeout(r,100));
  const v=s.view('Aller'),all=[...v.picks.map(p=>p.journey),...v.others];
- assert.equal(all.filter(j=>/quota/.test(j.statusDetail)).length,4,'8 trajets (16 couples) évalués, 4 signalés');
- assert.ok(router.calls>17&&router.calls<=29,'appels marche : '+router.calls);
+ assert.equal(all.filter(j=>/quota/.test(j.statusDetail)).length,0);
+ assert.equal(all.length,12);
+ assert.ok(all.every(j=>!j.computing&&!j.feasible));
+ assert.ok(router.calls>=24&&router.calls<=36,'appels marche : '+router.calls);
  s.dispose();
 });
 
@@ -1256,7 +1258,7 @@ test('la recherche termine automatiquement les marches du trajet proposé après
  }finally{session.dispose();}
 });
 
-test('trois moteurs partagent le budget piéton de la section',async()=>{
+test('trois moteurs terminent leurs candidats sans valider les marches indisponibles',async()=>{
  let finish,calls=0;
  const final=new Promise(resolve=>{finish=resolve;});
  const providers=Object.fromEntries(['A','B','C'].map((name,group)=>[name,{
@@ -1274,7 +1276,8 @@ test('trois moteurs partagent le budget piéton de la section',async()=>{
  try{
   const v=await final;
   assert.ok(H.selectJourneyCards(v,null).length>0);
-  assert.ok(calls<=29,'appels marche : '+calls);
+  assert.ok(calls>=72&&calls<=108,'appels marche : '+calls);
+  assert.ok([...v.picks.map(p=>p.journey),...v.others].every(j=>!j.computing&&!j.feasible));
  }finally{session.dispose();}
 });
 
@@ -1815,7 +1818,7 @@ test('same TER plus same connecting bus course prefers the alighting stop with s
    {kind:'transit',mode:'Train',provider:'SNCF TER',line:'TER',fromPoint:HOME,toPoint:STOP1,
     departure:at(7,0),arrival:at(7,40),gtfsRaw:{network:'SNCF',tripId:'same-ter',date:'2026-12-09',from:'Annecy',to:'Annemasse'}},
    {kind:'transit',mode:'Bus',provider:'TAC',line:'5',fromPoint:STOP1,toPoint:{...MISSION,lat:MISSION.lat+walkMeters/100000},
-    departure:at(walkMeters===1400?7:7,walkMeters===1400?45:50),arrival,gtfsRaw:{network:'TAC',tripId:'same-tac-bus',date:'2026-12-09',from:walkMeters===1400?'Les Nants':'Arrêt précédent',to:stop}},
+    departure:at(7,45),arrival,gtfsRaw:{network:'TAC',tripId:'same-tac-bus',date:'2026-12-09',from:'Annemasse Gare',to:stop}},
    {kind:'walk',fromPoint:{...MISSION,lat:MISSION.lat+walkMeters/100000},toPoint:MISSION,distanceMeters:walkMeters,durationSeconds:Math.round(walkMeters/1.2)}
   ]});
  const result=H.rank([make(1400,at(8,0),'Les Nants'),make(650,at(8,5),'Arrêt précédent')]);
@@ -1867,4 +1870,29 @@ test('same GTFS course prefers measured walking over missing walking distance',(
   assert.equal(result.total,1);
   assert.equal(result.picks[0].journey.walkMeters,618);
  }
+});
+
+
+test('mission proche : la marche directe démarre avant les fournisseurs et reste visible pendant leur recherche',async()=>{
+ const order=[];
+ const task={label:'Aller',from:HOME,to:STOP1,latestArrival:at(9,0),marginMinutes:5};
+ const base=fakeRouter();
+ const router={route:(a,b)=>{order.push('walk');return base.route(a,b);}};
+ const providers={slow:{name:'Lent',enabled:()=>true,run:()=>{order.push('provider');return new Promise(()=>{});}}};
+ const session=H.createSession({tasks:[task],providers,router,timeoutMs:1000});
+ try{
+  await new Promise(resolve=>setTimeout(resolve,30));
+  assert.deepEqual(order.slice(0,2),['walk','provider']);
+  const v=session.view('Aller');
+  const all=[...v.picks.map(p=>p.journey),...v.others];
+  assert.ok(all.some(j=>j.walkOnly&&j.feasible&&j.walkMeters<=3000&&Date.parse(j.arrival)<=Date.parse(at(8,55))));
+ }finally{session.dispose();}
+});
+
+
+test('liste avant prise en charge : marge, marche cumulée et distances renseignées',()=>{
+ const task={label:'Aller',from:HOME,to:STOP1,windowKind:'arrival',windowStartMs:Date.parse(at(9,0)),marginMinutes:5,walkMaxMeters:3000};
+ const make=(arrival,distances)=>({arrival:at(8,arrival),departure:at(8,0),feasible:true,reasons:[],legs:distances.map((d,i)=>({kind:'walk',fromPoint:i?STOP1:HOME,toPoint:STOP1,distanceMeters:d,durationSeconds:120}))});
+ const valid=make(55,[400]),late=make(56,[400]),long=make(54,[1600,1500]),unknown=make(53,[undefined]);
+ assert.deepEqual(H.allBeforeDeadline({task,others:[late,long,unknown,valid]},null),[valid]);
 });
