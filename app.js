@@ -344,6 +344,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const ca = creneauxTxt(m.horaires.arrivee.jours[jourSemaine(b)]);
         if (ca) return j0 + ' · livraison ' + ca;
       }
+      if (m.platform === 'Hiflow' && heureP(b) && !['00:00','23:59'].includes(heureP(b))) return 'Au plus tard le ' + j0 + ' à ' + heureP(b);
       return j0 + ' · heure non précisée';
     }
     if (a) return quand({ pickup_start: a, pickup_text: '', horaires: m.horaires, horaireType: 'arrivee' });
