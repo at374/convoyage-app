@@ -189,6 +189,13 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
     stopComparison.push({name:stop.stop_name,id:stop.stop_id,point,status:walk.status,distance:walk.distanceMeters,duration:walk.durationSeconds,matched:walk.endpointsMatched});
    }
    console.log('ANNEMASSE EGRESS COMPARISON',JSON.stringify(stopComparison));
+   const targetIds=new Set(stopComparison.map(s=>s.id));
+   const tacCourses=gtfsIndex.scheduledTrips(tacFeed.files,tacFeed.index,date).flatMap(trip=>{
+    const stops=trip.stops||[];
+    return stops.filter(stop=>targetIds.has(stop.stopId)&&stop.arrival>='08:10:00'&&stop.arrival<='08:55:00').map(stop=>({tripId:trip.tripId,line:trip.line,stop:stop.stopName,arrival:stop.arrival,previous:stops.slice(0,stops.indexOf(stop)).filter(x=>/gare/i.test(x.stopName)).map(x=>({name:x.stopName,departure:x.departure}))}));
+   });
+   console.log('ANNEMASSE TAC TARGET COURSES',JSON.stringify(tacCourses));
+   console.log('ANNEMASSE WORKER EGRESS',JSON.stringify(matching.map(row=>({arrival:row.arrival,legs:row.legs.map(l=>({line:l.line,from:l.from,to:l.to,departure:l.departure,arrival:l.arrival}))}))));
    const candidates=[route,...matching.filter(r=>r!==route),...(result.rows||[]).filter(r=>r!==route&&!matching.includes(r))].slice(0,38);
    const report=[];
    for(const candidate of candidates){
