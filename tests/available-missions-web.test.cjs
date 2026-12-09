@@ -2,7 +2,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const app = fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8');
-test('Available list retains pending Hiflow quotes only', () => {
+test('Withdrawn Hiflow quotes remain in quote list only', () => {
   const vm = require('node:vm');
   const start = app.indexOf('  const PLAQUE_VILLE =');
   const end = app.indexOf('  const deliveryCarSource =',start);
@@ -12,7 +12,7 @@ test('Available list retains pending Hiflow quotes only', () => {
   const base = {platform:'Hiflow',kind:'disponible',status:'plus_vue',external_id:'123',delivery_end:'2099-12-01T12:00:00Z',fees:{devis_numero:'42'}};
   const accepted = {...base,external_id:'456',kind:'acceptee',status:'acceptee'};
   etat.missions = [base,accepted];
-  assert.equal(estDisponible(base),true);
+  assert.equal(estDisponible(base),false);
   assert.equal(estDisponible({...base,fees:{}}),false);
   assert.equal(estDisponible({...base,platform:'DriiveMe'}),false);
   assert.equal(estDisponible({...base,fees:{...base.fees,devis_refuse:1}}),false);
