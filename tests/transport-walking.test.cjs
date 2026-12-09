@@ -141,3 +141,14 @@ test('persistent walking cache never promotes unverified GPS endpoints',async()=
  assert.match(result.provider,/IGN/);
  second.dispose();
 });
+
+ test('cumulative walking budget includes endpoint gaps without confirming missing paths',()=>{
+ const row=journey(),task={from,to};
+ const walks={access:{...calculated(from,to),distanceMeters:1490,startGapMeters:5,endGapMeters:5},egress:{...calculated(from,to),distanceMeters:1490,startGapMeters:5,endGapMeters:5}};
+ assert.equal(w.assessJourney(row,task,walks).status,'fits_calculated_walks');
+ walks.egress.endGapMeters=6;
+ assert.equal(w.assessJourney(row,task,walks).status,'walk_limit_exceeded');
+ assert.equal(w.assessJourney(row,task,walks).totalWalkMeters,3001);
+ walks.egress.distanceMeters=1400;walks.egress.endpointsMatched=false;
+ const result=w.assessJourney(row,task,walks);assert.equal(result.status,'partial');assert.equal(result.realizable,false);
+ });
