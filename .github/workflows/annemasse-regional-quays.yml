@@ -14,6 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate the real Annecy–Annemasse GTFS journey and exact coach-stop coordinates
+        env:
+          IGN_LIVE_WALKS: '1'
         run: node --test tests/annecy-annemasse-real-gtfs.test.cjs
       - name: Extract official regional stops and transfers
         run: |
