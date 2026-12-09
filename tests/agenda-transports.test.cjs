@@ -898,7 +898,7 @@ function setup(mode='agenda'){
  const m={platform:'Hiflow',external_id:'test',delivery_end:'2026-11-02T10:30:00+01:00'};
  const panel=new Element(),newButton={dataset:{},click(){calls.push('newButton');}},feedback=new Element();
  const calls=[];
- const context={Intl,Date,Map,api:null,m,panel,next:null,timing:{original:m,deadline:m.delivery_end},etat:{onglet:mode},depuis:null,
+ const context={Intl,Date,Map,api:null,m,panel,next:null,previousMission:null,previousFinish:null,timing:{original:m,deadline:m.delivery_end},etat:{onglet:mode},depuis:null,
   document:{createElement:()=>new Element()},bt:{click(){throw Error('Old button must not be reused');}},
   transportPlanKey:'["Hiflow","test"]',transportPlannedReturn:null,transportPickup:'2026-10-30T12:00:00+01:00',
   formatParis:x=>new Date(x).toLocaleString('fr-FR',{timeZone:'Europe/Paris'}),
