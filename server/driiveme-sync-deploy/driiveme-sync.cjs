@@ -956,7 +956,8 @@ async function runSync() {
   if (!connexion && !cloudflareBloque) {
     const passesTraiteesCycle = curseurSuivant > 0 ? curseurSuivant : passes.length;
     if (passesTraiteesCycle >= SEUIL_PASSES_SILENCE) {
-      const vuesCycle = await compterMissionsVuesDepuis(SUPABASE_URL, SERVICE_KEY, USER_ID, cycleStartedAt).catch(() => null);
+      const debutFenetreSante = new Date(Date.now() - 12 * 3600000).toISOString();
+      const vuesCycle = await compterMissionsVuesDepuis(SUPABASE_URL, SERVICE_KEY, USER_ID, debutFenetreSante).catch(() => null);
       if (vuesCycle === 0) {
         blocageSilencieux = true;
         cycleFailed = true;
@@ -1009,13 +1010,17 @@ async function runSync() {
   // recontrôle borné par fiche individuelle (ci-dessous, « recontrôle des anciennes fiches ») reste la
   // vérification la plus sûre (404/410 explicite = vraiment disparue) : ce filet par ancienneté n'est qu'un
   // dernier recours pour les missions que ce recontrôle n'a pas encore eu le temps d'atteindre.
-  try {
-    const nbStagnantes = await marquerMissionsStagnantes(SUPABASE_URL, SERVICE_KEY, USER_ID, 12);
-    if (nbStagnantes) console.log(`[driiveme-sync] ${nbStagnantes} mission(s) non revue(s) depuis 12h marquée(s) plus_vue (filet de secours)`);
-  } catch (e) {
-    if (statut === 'ok') statut = 'partiel';
-    detail = [detail, 'purge par ancienneté échouée : ' + e.message].filter(Boolean).join(' · ');
-    console.error(`[driiveme-sync] purge par ancienneté échouée : ${e.message}`);
+  if (blocageSilencieux || cloudflareBloque || connexion) {
+    console.warn('[driiveme-sync] purge 12h suspendue : lecture non fiable (blocage, session ou connexion)');
+  } else {
+    try {
+      const nbStagnantes = await marquerMissionsStagnantes(SUPABASE_URL, SERVICE_KEY, USER_ID, 12);
+      if (nbStagnantes) console.log(`[driiveme-sync] ${nbStagnantes} mission(s) non revue(s) depuis 12h marquée(s) plus_vue (filet de secours)`);
+    } catch (e) {
+      if (statut === 'ok') statut = 'partiel';
+      detail = [detail, 'purge par ancienneté échouée : ' + e.message].filter(Boolean).join(' · ');
+      console.error(`[driiveme-sync] purge par ancienneté échouée : ${e.message}`);
+    }
   }
   // Filet supplémentaire, indépendant de `last_seen_at` : cf. commentaire au-dessus de purgerMissionsEcheancePassee.
   try {
