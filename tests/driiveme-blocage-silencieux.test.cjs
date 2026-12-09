@@ -21,13 +21,15 @@ test('un tour avec 0 mission sur un nombre significatif de lectures est traité 
   assert.match(source, /if \(!connexion && !cloudflareBloque\) \{/);
   assert.match(source, /const passesTraiteesCycle = curseurSuivant > 0 \? curseurSuivant : passes\.length;/);
   assert.match(source, /if \(passesTraiteesCycle >= SEUIL_PASSES_SILENCE\) \{/);
-  assert.match(source, /const vuesCycle = await compterMissionsVuesDepuis\(SUPABASE_URL, SERVICE_KEY, USER_ID, cycleStartedAt\)\.catch\(\(\) => null\);/);
+  assert.match(source, /const debutFenetreSante = new Date\(Date\.now\(\) - 12 \* 3600000\)\.toISOString\(\);/);
+  assert.match(source, /const vuesCycle = await compterMissionsVuesDepuis\(SUPABASE_URL, SERVICE_KEY, USER_ID, debutFenetreSante\)\.catch\(\(\) => null\);/);
   assert.match(source, /if \(vuesCycle === 0\) \{/);
 });
 
-test('la détection de blocage silencieux ne compte que les missions vues DEPUIS le début du tour en cours (pas les plus anciennes)', () => {
+test('la détection de blocage silencieux ne compte que les missions vues dans la fenêtre récente de santé (12h), pas tout le vieux cycle', () => {
   assert.match(source, /async function compterMissionsVuesDepuis\(url, key, userId, depuisIso\) \{/);
   assert.match(source, /last_seen_at: 'gte\.' \+ depuisIso/);
+  assert.match(source, /debutFenetreSante = new Date\(Date\.now\(\) - 12 \* 3600000\)/);
 });
 
 // 30/11/2026 (suite, constaté en production) : la première version utilisait `Prefer: count=exact` +
@@ -51,7 +53,7 @@ test('un blocage silencieux interdit la purge des missions existantes (cycleFail
   // du blocage doit toujours le précéder.
   const idxPurge = source.indexOf("if (curseurSuivant === 0 && !connexion)");
   assert.ok(idxDetection > 0 && idxPurge > idxDetection, 'la détection du blocage silencieux doit précéder le bloc de fin de cycle');
-  assert.match(source, /blocageSilencieux = true;\s*\n\s*cycleFailed = true;/);
+  assert.match(source, /blocageSilencieux = true;[\s\S]*?cycleFailed = true;/);
 });
 
 test('un blocage silencieux efface la session stockée pour forcer une reconnexion neuve', () => {
@@ -62,10 +64,19 @@ test('un blocage silencieux efface la session stockée pour forcer une reconnexi
 
 test('un blocage silencieux déclenche la même pause progressive qu’un blocage Cloudflare explicite, avec un message distinct', () => {
   assert.match(source, /if \(cloudflareBloque \|\| blocageSilencieux\) \{/);
-  assert.match(source, /messageFinal = cloudflareBloque\s*\n\s*\? `DriiveMe refuse les lectures/);
+  assert.match(source, /messageFinal = cloudflareBloque[\s\S]*?\? `DriiveMe refuse les lectures/);
   assert.match(source, /: `DriiveMe répond mais 0 mission sur tout le tour en cours \(blocage silencieux probable\)/);
 });
 
 test('un blocage silencieux (comme un blocage Cloudflare) enregistre ok=false dans sources_etat', () => {
   assert.match(source, /const ok = statut !== 'erreur' && !cloudflareBloque && !blocageSilencieux;/);
+});
+
+
+test('la purge de 12h est suspendue si la lecture DriiveMe est silencieusement bloquée ou non fiable', () => {
+  const idx = source.indexOf('if (blocageSilencieux || cloudflareBloque || connexion)');
+  const idxPurge = source.indexOf('marquerMissionsStagnantes(SUPABASE_URL, SERVICE_KEY, USER_ID, 12)');
+  assert.ok(idx > 0 && idxPurge > idx, 'la purge doit être protégée par la garde anti-blocage');
+  const guard = source.slice(idx, idxPurge);
+  assert.match(guard, /blocageSilencieux \|\| cloudflareBloque \|\| connexion/);
 });
