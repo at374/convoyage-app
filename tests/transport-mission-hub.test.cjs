@@ -1800,7 +1800,7 @@ test('partial journeys with missing walks remain visible only as unconfirmed dia
 test('same first GTFS vehicle prefers the shorter final walking connection over a later alighting stop',()=>{
  const make=(walkMeters,arrival)=>({durationMinutes:60,departure:at(7,0),arrival,walkMeters,transfers:0,
   price:{status:'unknown',amounts:{}},feasible:true,scheduled:true,reasons:[],source:'GTFS',
-  legs:[{kind:'transit',mode:'Bus',provider:'Cars Région',line:'T',fromPoint:HOME,toPoint:{...MISSION,lat:MISSION.lat+(walkMeters/100000)},
+  legs:[{kind:'transit',mode:'Bus',provider:'Cars Région',line:'T',fromPoint:HOME,toPoint:{...MISSION,lat:MISSION.lat+(walkMeters/100000)},departure:at(7,0),
    gtfsRaw:{network:'Cars Région Savoie',tripId:'same-bus-trip',date:'2026-12-09'}},
    {kind:'walk',fromPoint:MISSION,toPoint:MISSION,distanceMeters:walkMeters}]});
  const result=H.rank([make(1400,at(8,0)),make(650,at(8,5))]);
