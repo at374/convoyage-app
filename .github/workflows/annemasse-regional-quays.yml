@@ -45,10 +45,15 @@ jobs:
           node <<'JS'
           const W=require('./transport-walking.js');
           (async()=>{
-            const router=W.createRouter({maxRequests:12,intervalMs:1100});
+            const router=W.createRouter({maxRequests:40,intervalMs:1100});
             try {
               for(const [name,a,b] of [
-                ['Annecy',{lat:45.9010801,lon:6.1215734},{lat:45.9016985,lon:6.1201612}],
+                ['Annecy GSU1',{lat:45.9010801,lon:6.1215734},{lat:45.9016985,lon:6.1201612}],
+                ['Annecy GSU2',{lat:45.900912,lon:6.1214606},{lat:45.9016985,lon:6.1201612}],
+                ['Annecy GSU3',{lat:45.9009495,lon:6.1217338},{lat:45.9016985,lon:6.1201612}],
+                ['Annecy GSU1 original Car TER',{lat:45.9010801,lon:6.1215734},{lat:45.902047,lon:6.121826}],
+                ['Annecy GSU2 original Car TER',{lat:45.900912,lon:6.1214606},{lat:45.902047,lon:6.121826}],
+                ['Annecy GSU3 original Car TER',{lat:45.9009495,lon:6.1217338},{lat:45.902047,lon:6.121826}],
                 ['Annemasse',{lat:46.1996235,lon:6.2381237},{lat:46.198679,lon:6.237623}]
               ]){
                 const r=await router.route(a,b);
