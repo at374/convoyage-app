@@ -257,7 +257,17 @@ jobs:
                   if tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'): continue
                   contained=sum(inside(p,ring) for p in platform['geometry'])
                   if contained:
-                      areas.append({'wayId':str(area['id']),'containedVertices':contained,'level':tags.get('level'),'status':'diagnostic-only'})
+                      vertices=[p for p in platform['geometry'] if inside(p,ring)]
+                      barriers=[]
+                      for obstacle in elements:
+                          ot=obstacle.get('tags',{})
+                          if 'barrier' not in ot: continue
+                          points=obstacle.get('geometry',[]) or ([obstacle] if 'lat' in obstacle and 'lon' in obstacle else [])
+                          if not points: continue
+                          gap=min(distance(p,q) for p in vertices for q in points)
+                          if gap<=30:
+                              barriers.append({'id':str(obstacle['id']),'barrier':ot['barrier'],'access':ot.get('access'),'foot':ot.get('foot'),'level':ot.get('level'),'nearestVertexMeters':round(gap,2),'geometry':points})
+                      areas.append({'wayId':str(area['id']),'containedVertices':contained,'vertices':vertices,'level':tags.get('level'),'platformLevel':platform.get('tags',{}).get('level'),'nearbyBarriers':barriers,'status':'diagnostic-only'})
               out[key]['pedestrianAreaCandidates']=areas
               print('PLATFORM_AREA_CANDIDATES',key,json.dumps(areas))
               print('PLATFORM_FOOTWAY_LINK',key,json.dumps(out[key],ensure_ascii=False))
