@@ -40,25 +40,38 @@ jobs:
           print('REGIONAL PATHWAYS',json.dumps([r for r in rows('pathways.txt') if r.get('from_stop_id') in ids or r.get('to_stop_id') in ids],ensure_ascii=False))
           assert selected, 'No matching regional stops'
           PY
-      - name: Verify regional road station pedestrian connections
+      - name: Verify complete regional-station walking chains
         run: |
           node <<'JS'
           const W=require('./transport-walking.js');
           (async()=>{
             const router=W.createRouter({maxRequests:40,intervalMs:1100});
             try {
-              for(const [name,a,b] of [
-                ['Annecy GSU1',{lat:45.9010801,lon:6.1215734},{lat:45.9016985,lon:6.1201612}],
-                ['Annecy GSU2',{lat:45.900912,lon:6.1214606},{lat:45.9016985,lon:6.1201612}],
-                ['Annecy GSU3',{lat:45.9009495,lon:6.1217338},{lat:45.9016985,lon:6.1201612}],
-                ['Annecy GSU1 original Car TER',{lat:45.9010801,lon:6.1215734},{lat:45.902047,lon:6.121826}],
-                ['Annecy GSU2 original Car TER',{lat:45.900912,lon:6.1214606},{lat:45.902047,lon:6.121826}],
-                ['Annecy GSU3 original Car TER',{lat:45.9009495,lon:6.1217338},{lat:45.902047,lon:6.121826}],
-                ['Annemasse',{lat:46.1996235,lon:6.2381237},{lat:46.198679,lon:6.237623}]
-              ]){
+              const annecyRail={lat:45.902047,lon:6.121826};
+              const annecyCoach={lat:45.9016985,lon:6.1201612};
+              const annemasseRail={lat:46.199245,lon:6.236431};
+              const annemasseCoach={lat:46.1996235,lon:6.2381237};
+              const tacGare={lat:46.198679,lon:6.237623};
+              const pairs=[
+                ['Annecy GSU1 → gare routière', {lat:45.9010801,lon:6.1215734},annecyCoach],
+                ['Annecy GSU2 → gare routière', {lat:45.900912,lon:6.1214606},annecyCoach],
+                ['Annecy GSU3 → gare routière', {lat:45.9009495,lon:6.1217338},annecyCoach],
+                ['Annecy gare ferroviaire → gare routière',annecyRail,annecyCoach],
+                ['Annemasse gare ferroviaire → gare routière',annemasseRail,annemasseCoach],
+                ['Annemasse gare routière → arrêt TAC Gare',annemasseCoach,tacGare],
+                ['Annemasse gare ferroviaire → arrêt TAC Gare (ancien raccordement)',annemasseRail,tacGare]
+              ];
+              const results=[];
+              for(const [name,a,b] of pairs){
                 const r=await router.route(a,b);
-                console.log('REGIONAL WALK',JSON.stringify({name,status:r.status,distance:r.distanceMeters,duration:r.durationSeconds,matched:r.endpointsMatched,startGap:r.startGapMeters,endGap:r.endGapMeters,provider:r.provider}));
+                const row={name,status:r.status,distance:r.distanceMeters,duration:r.durationSeconds,matched:r.endpointsMatched,startGap:r.startGapMeters,endGap:r.endGapMeters,provider:r.provider};
+                results.push(row);console.log('REGIONAL WALK',JSON.stringify(row));
               }
+              const complete=results.filter(r=>r.status==='calculated'&&r.matched===true);
+              console.log('CONFIRMED REGIONAL WALK CHAINS',JSON.stringify(complete));
+              console.log('UNCONFIRMED REGIONAL WALK CHAINS',JSON.stringify(results.filter(r=>r.status!=='calculated'||r.matched!==true)));
+              if(!results.some(r=>r.name==='Annemasse gare routière → arrêt TAC Gare'&&r.matched===true))
+                throw new Error('The official Annemasse coach-station to TAC connection is not GPS-confirmed');
             } finally {router.dispose();}
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
