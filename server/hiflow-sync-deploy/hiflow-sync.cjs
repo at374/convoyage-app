@@ -398,7 +398,36 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       if (restant <= 0) break;
       tentatives++;
       try {
-        await page.goto(BASE_URL + '/transfer/' + id + '/quotation', {waitUntil:'domcontentloaded', timeout:Math.min(6000,restant)});
+        const captured = [];
+        const capture = response => {
+          try {
+            if (!response.ok() || new URL(response.url()).origin !== BASE_URL || CPNet.skipUrl(response.url()) ||
+                !/json/i.test(response.headers()['content-type'] || '')) return;
+            if (captured.length < 20) captured.push(response.json().then(p=>CPNet.creneauxFicheHiflow(p,id)).catch(()=>({})));
+          } catch (_) {}
+        };
+        page.on('response',capture);
+        try {
+          await page.goto(BASE_URL + '/transfer/' + id + '/quotation', {waitUntil:'domcontentloaded', timeout:Math.min(6000,restant)});
+          await sleep(Math.max(0,Math.min(800,limite-Date.now())));
+        } finally { page.off('response',capture); }
+        const windows = await Promise.race([Promise.all(captured),sleep(Math.max(0,Math.min(1000,limite-Date.now()))).then(()=>[])]);
+        if (missionsBucket[id] && new URL(page.url()).origin===BASE_URL && new URL(page.url()).pathname==='/transfer/'+id+'/quotation') {
+          const dates = {};
+          for (const p of ['pickup','delivery']) {
+            const a=p+'_start',b=p+'_end';
+            const pairs=windows.filter(w=>w[a]&&w[b]);
+            if(pairs.length && pairs.every(w=>w[a]===pairs[0][a]&&w[b]===pairs[0][b])) {
+              dates[a]=pairs[0][a]; dates[b]=pairs[0][b];
+            }
+          }
+          if(Object.keys(dates).length) {
+            const m=missionsBucket[id];
+            m.dates={...m.dates,...dates};
+            m.reseau={...m.reseau,dates:{...m.reseau?.dates,...dates}};
+            console.log('[hiflow-sync] créneaux fiche '+id+' : '+Object.keys(dates).join(','));
+          }
+        }
         const destination = new URL(page.url());
         if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') { redirections++; if (id===diagnosticId) console.log('[hiflow-sync] option W diagnostic : redirection'); continue; }
         // Read weekly opening hours from both address details without confusing them with appointment slots.
