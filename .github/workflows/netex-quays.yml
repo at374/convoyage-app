@@ -357,6 +357,7 @@ jobs:
                   pt=platform.get('tags',{})
                   if pt.get('railway')!='platform' and not (pt.get('public_transport')=='platform' and (pt.get('train')=='yes' or pt.get('rail')=='yes')):continue
                   print('RAIL_PLATFORM_INVENTORY',city,json.dumps({'id':platform['id'],'tags':pt,'nodes':len(platform.get('nodes',[])),'geometryPoints':len(platform.get('geometry',[]))}))
+                  if pt.get('access') in ('private','no') or pt.get('foot') in ('private','no'):continue
                   geometry=platform.get('geometry',[])
                   if len(geometry)>=4 and geometry[0].get('lat')==geometry[-1].get('lat') and geometry[0].get('lon')==geometry[-1].get('lon'):
                       def inside(p):
@@ -369,11 +370,12 @@ jobs:
                           if tags.get('highway') not in ('footway','pedestrian','steps','path') or tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'):continue
                           vertices=[p for p in way.get('geometry',[]) if inside(p)]
                           if vertices:print('RAIL_PLATFORM_AREA_ACCESS',city,json.dumps({'platform':platform['id'],'way':way['id'],'vertices':vertices,'platformLevel':pt.get('level'),'wayLevel':tags.get('level'),'status':'diagnostic-only'}))
-                  nodes=set(platform.get('nodes',[]))
+                  nodes={str(n) for n in platform.get('nodes',[])} | {str(p['nodeId']) for p in geometry if p.get('nodeId') is not None}
                   for way in ways:
                       tags=way.get('tags',{})
                       if tags.get('highway') not in ('footway','pedestrian','steps','path') or tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'):continue
-                      shared=nodes.intersection(way.get('nodes',[]))
+                      way_nodes={str(n) for n in way.get('nodes',[])} | {str(p['nodeId']) for p in way.get('geometry',[]) if p.get('nodeId') is not None}
+                      shared=nodes.intersection(way_nodes)
                       if shared:print('RAIL_PLATFORM_SHARED_NODES',city,json.dumps({'platform':platform['id'],'way':way['id'],'nodes':sorted(shared),'platformLevel':platform.get('tags',{}).get('level'),'wayLevel':tags.get('level'),'highway':tags.get('highway')}))
               candidates.sort(key=lambda x:x['gapMeters'])
               print('STATION_SIDE_FOOTWAY_CANDIDATES',city,json.dumps(candidates[:12],ensure_ascii=False))
