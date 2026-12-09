@@ -452,11 +452,14 @@ jobs:
               if(from.platformId){
                 try{
                   const {createRouter}=require('./transport-walking.js');
-                  const router=createRouter({ignFallback:false,maxRequests:1,timeoutMs:8000});
+                  const router=createRouter({ignFallback:false,maxRequests:2,timeoutMs:8000});
                   try{
                     const route=await router.route(from,to);
                     entry.osmProbe={status:route.status,distanceMeters:route.distanceMeters,durationSeconds:route.durationSeconds,startGapMeters:route.startGapMeters,endGapMeters:route.endGapMeters,endpointsMatched:route.endpointsMatched};
                     console.log('OSM_RAIL_ACCESS_PROBE',JSON.stringify({label,...entry.osmProbe}));
+                    const reverse=await router.route(to,from);
+                    entry.osmReverseProbe={status:reverse.status,distanceMeters:reverse.distanceMeters,durationSeconds:reverse.durationSeconds,startGapMeters:reverse.startGapMeters,endGapMeters:reverse.endGapMeters,endpointsMatched:reverse.endpointsMatched};
+                    console.log('OSM_RAIL_ACCESS_REVERSE',JSON.stringify({label,...entry.osmReverseProbe}));
                   }finally{router.dispose();}
                 }catch(error){entry.osmProbe={error:error.message};}
               }
