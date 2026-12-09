@@ -8,7 +8,13 @@ const geo = require('../geo.js');
   const germany = mission('Korntal-Münchingen','70','70825');
   const ambiguous = mission('Ville homonyme fictive','01','11111');
   const data = {'20121|milano':['IT'],'70825|korntal munchingen':['DE'],'11111|ville homonyme fictive':['BE','DE']};
+  const namesByCity = {
+    milano:['IT'],
+    'korntal munchingen':['DE'],
+    'ville homonyme fictive':['BE','DE']
+  };
   const fetcher = async url => {
+    if(url.startsWith('data/pays-europe-noms/')) return {ok:true,json:async()=>namesByCity};
     assert.match(url,/^data\/pays-europe\/[a-f0-9]{2}\.json$/);
     return {ok:true,json:async()=>data};
   };

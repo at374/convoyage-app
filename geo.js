@@ -361,9 +361,9 @@
   async function chargerPaysEuropeMission(m, cote, fetchFn) {
     const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
     const postal = postalMission(m,cote), nom = m[pre + '_city'] || p.city;
+    const dep = codeDepartement(m[pre + '_department'] || p.department || p.dep);
     if (!nom || !communesFranceChargees || paysMission(m,cote)) return false;
     if (!postal) {
-      const dep = codeDepartement(m[pre+'_department']);
       if (aliasCommune(nom,dep) || (indexVilles.get(normCommune(nom)) || []).some(v=>DEPARTEMENTS[v.dep])) return false;
       const changed = await chargerPaysEuropeNom(nom,fetchFn);
       const candidates = paysEuropeNoms.get(normCommune(nom)) || [];
@@ -374,26 +374,44 @@
       return changed;
     }
     const shard = shardPostalEurope(postal);
-    if (paysEuropeShards.has(shard)) return false;
-    if (paysEuropePending.has(shard)) return paysEuropePending.get(shard);
-    const job = (async () => {
-      const r = await fetchFn('data/pays-europe/' + shard + '.json');
-      if (!r?.ok) throw new Error('Index pays Europe indisponible');
-      const data = await r.json();
-      if (!data || Array.isArray(data) || typeof data !== 'object') throw new Error('Index pays Europe invalide');
-      // Index historique : harmoniser les clés en mémoire sans perdre les pays homonymes.
-      const harmonise = Object.create(null);
-      for (const [key, countries] of Object.entries(data)) {
-        const sep = key.indexOf('|');
-        if (sep < 1 || !Array.isArray(countries)) continue;
-        const k = key.slice(0, sep) + '|' + normCommune(key.slice(sep + 1));
-        harmonise[k] = [...new Set([...(harmonise[k] || []), ...countries])];
+    if (!paysEuropeShards.has(shard)) {
+      if (paysEuropePending.has(shard)) await paysEuropePending.get(shard);
+      else {
+        const job = (async () => {
+          const r = await fetchFn('data/pays-europe/' + shard + '.json');
+          if (!r?.ok) throw new Error('Index pays Europe indisponible');
+          const data = await r.json();
+          if (!data || Array.isArray(data) || typeof data !== 'object') throw new Error('Index pays Europe invalide');
+          // Index historique : harmoniser les clés en mémoire sans perdre les pays homonymes.
+          const harmonise = Object.create(null);
+          for (const [key, countries] of Object.entries(data)) {
+            const sep = key.indexOf('|');
+            if (sep < 1 || !Array.isArray(countries)) continue;
+            const k = key.slice(0, sep) + '|' + normCommune(key.slice(sep + 1));
+            harmonise[k] = [...new Set([...(harmonise[k] || []), ...countries])];
+          }
+          paysEuropeShards.set(shard, harmonise);
+          return true;
+        })().finally(() => paysEuropePending.delete(shard));
+        paysEuropePending.set(shard,job);
+        await job;
       }
-      paysEuropeShards.set(shard, harmonise);
-      return true;
-    })().finally(() => paysEuropePending.delete(shard));
-    paysEuropePending.set(shard,job);
-    return job;
+    }
+    // Un code postal étranger à 5 chiffres peut être absent de l’index postal partiel.
+    // Ne pas conclure « pays inconnu » : tenter ensuite l’index européen des noms de communes,
+    // puis départager les homonymes avec les coordonnées GPS lorsqu’elles existent.
+    if (paysEuropeParPostal(nom,postal)) return true;
+    if (!(indexVilles.get(normCommune(nom)) || []).some(v => DEPARTEMENTS[v.dep]) && !aliasCommune(nom,dep)) {
+      const changed = await chargerPaysEuropeNom(nom,fetchFn);
+      const candidates = paysEuropeNoms.get(normCommune(nom)) || [];
+      if (candidates.length === 1) return true;
+      if (candidates.length > 1 && p.lat != null && p.lng != null && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)) && Math.abs(Number(p.lat))<=90 && Math.abs(Number(p.lng))<=180 && (Number(p.lat)!==0 || Number(p.lng)!==0)) {
+        await Promise.allSettled(candidates.map(code=>chargerCommunesEurope(code,fetchFn)));
+        return changed || !!paysEuropeParGps(nom,candidates,p);
+      }
+      return changed;
+    }
+    return true;
   }
   function paysEuropeParPostal(nom, postal) {
     if (!nom || !postal) return null;
@@ -439,7 +457,7 @@
     if (communesFranceChargees && !(indexVilles.get(normCommune(nom)) || []).some(v => DEPARTEMENTS[v.dep])) {
       const inferred = paysEuropeParPostal(nom, postal);
       if (inferred) return inferred;
-      if (!postal && !aliasCommune(nom,codeDepartement(d))) {
+      if (!aliasCommune(nom,codeDepartement(d))) {
         const byName = paysEuropeParNom(nom);
         if (byName) return byName;
         const byGps = paysEuropeParGps(nom,paysEuropeNoms.get(normCommune(nom)),p);
