@@ -416,3 +416,9 @@ test('un car commun ne masque pas les trois correspondances TAC distinctes',()=>
  assert.equal(new Set(journeys.map(H.boardingKey)).size,3);
  assert.equal(H.boardingKey(journeys[0]),H.boardingKey(JSON.parse(JSON.stringify(journeys[0]))));
 });
+
+// A prefetched panel can be CSS-hidden without its hidden attribute.
+{
+  const source = require('node:fs').readFileSync(require('node:path').join(__dirname,'..','app.js'),'utf8');
+  require('node:assert/strict').match(source,/if \(navigationVolontaire\) \{\s*existing\.style\.display = '';\s*existing\.scrollIntoView/);
+}
