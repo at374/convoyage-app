@@ -38,6 +38,9 @@ jobs:
       - name: Run Plaque W competence regression tests
         run: node --test tests/plaque-w.test.cjs
 
+      - name: Run Hiflow regional reconciliation tests
+        run: node --test tests/hiflow-regional-reconcile.test.cjs
+
       - name: Run Hiflow quotation regression tests
         run: |
           node --check server/hiflow-sync-deploy/hiflow-sync.cjs
