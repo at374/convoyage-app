@@ -41,7 +41,7 @@ if (Array.isArray(v.suites)) { const L = v.suites.slice(0, 8).map(s => ({ id: st
         const v = src.jours[jour];
         if (v === null) { jours[jour] = null; continue; }
         if (Array.isArray(v)) {
-          const plages = v.slice(0, 6).map(x => str(x).slice(0, 20)).filter(x => /^\d{2}:\d{2}-\d{2}:\d{2}$/.test(x));
+          const plages = v.slice(0, 6).map(x => str(x).trim().replace(/\s*[–—−-]\s*/g, '-').replace(/\s*à\s*/gi, '-').replace(/\b(\d{1,2})[hH:](\d{2})\b/g, (_, h, m) => h.padStart(2, '0') + ':' + m)).filter(x => /^(?:[01]\d|2[0-3]):[0-5]\d-(?:[01]\d|2[0-3]):[0-5]\d$/.test(x));
           if (plages.length) jours[jour] = plages;
         }
       }
