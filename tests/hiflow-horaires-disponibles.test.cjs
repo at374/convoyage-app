@@ -99,3 +99,34 @@ test('mission Hiflow acceptée : les créneaux obligatoires de rendez-vous prime
   assert.equal(m.dates.delivery_start, '2026-12-10T14:10:00.000Z');
   assert.equal(m.dates.delivery_end, '2026-12-10T14:30:00.000Z');
 });
+
+test('synchronisation Hiflow : une réponse réseau partielle conserve les quatre horaires disponibles', () => {
+ const dates = {pickup_start:'2026-12-10T08:20:00.000Z',pickup_end:'2026-12-10T08:35:00.000Z',delivery_start:'2026-12-10T14:10:00.000Z',delivery_end:'2026-12-10T14:30:00.000Z'};
+ const m={external_id:'1298765',from:'Annecy',to:'Ambérieu-en-Bugey',status:'available',dates,reseau:{dates:{pickup_start:dates.pickup_start,delivery_start:null}}};
+ const rows=CPSync.buildRows({cp50_hiflow_missions:{'1298765':m}},'test-user',{});
+ assert.equal(rows.length,1);
+ for(const k of Object.keys(dates)) assert.equal(rows[0][k],dates[k],k);
+});
+
+
+test('mission disponible sans devis : les créneaux détaillés complètent le résumé',()=>{
+ const m={external_id:'1298765',from:'Annecy',to:'Ambérieu-en-Bugey',status:'available',dates:{pickup_start:'2026-12-10T08:00:00.000Z',delivery_end:'2026-12-10T22:59:00.000Z'}};
+ const dates={pickup_start:'2026-12-10T08:20:00.000Z',pickup_end:'2026-12-10T08:35:00.000Z',delivery_start:'2026-12-10T14:10:00.000Z',delivery_end:'2026-12-10T14:30:00.000Z'};
+ const rows=CPSync.buildRows({cp50_hiflow_missions:{'1298765':m},cp50_hiflow_details:{'1298765':{dates}}},'test-user',{});
+ assert.equal(rows.length,1);
+ for(const k of Object.keys(dates)) assert.equal(rows[0][k],dates[k],k);
+});
+
+
+test('fiche Hiflow : extraction des rendez-vous explicites du seul trajet demandé',()=>{
+ const dates={appointment_departure_start:'202612100920',appointment_departure_end:'202612100935',appointment_arrival_start:'202612101510',appointment_arrival_end:'202612101530'};
+ const payload={response:{journeys:[{id_journey:'1298765',dates},{id_journey:'1298766',dates:{...dates,appointment_arrival_start:'202612101400'}}]}};
+ assert.deepEqual(CPNet.creneauxFicheHiflow(payload,'1298765'),{pickup_start:'2026-12-10T08:20:00.000Z',pickup_end:'2026-12-10T08:35:00.000Z',delivery_start:'2026-12-10T14:10:00.000Z',delivery_end:'2026-12-10T14:30:00.000Z'});
+ assert.deepEqual(CPNet.creneauxFicheHiflow(payload,'1298767'),{});
+});
+test('fiche Hiflow : dates génériques, créneaux inversés et contradictoires rejetés',()=>{
+ const j=dates=>({id_journey:'1298765',dates});
+ assert.deepEqual(CPNet.creneauxFicheHiflow(j({start:'202612100900',end:'202612102359'}),'1298765'),{});
+ assert.deepEqual(CPNet.creneauxFicheHiflow(j({appointment_arrival_start:'202612101600',appointment_arrival_end:'202612101500'}),'1298765'),{});
+ assert.deepEqual(CPNet.creneauxFicheHiflow([j({appointment_arrival_start:'202612101400',appointment_arrival_end:'202612101500'}),j({appointment_arrival_start:'202612101500',appointment_arrival_end:'202612101600'})],'1298765'),{});
+});
