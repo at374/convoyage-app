@@ -354,7 +354,9 @@ jobs:
               # Report exact shared OSM nodes between rail platforms and pedestrian ways.
               ways=[e for e in data.get('elements',[]) if e.get('type')=='way']
               for platform in ways:
-                  if platform.get('tags',{}).get('railway')!='platform':continue
+                  pt=platform.get('tags',{})
+                  if pt.get('railway')!='platform' and not (pt.get('public_transport')=='platform' and (pt.get('train')=='yes' or pt.get('rail')=='yes')):continue
+                  print('RAIL_PLATFORM_INVENTORY',city,json.dumps({'id':platform['id'],'tags':pt,'nodes':len(platform.get('nodes',[])),'geometryPoints':len(platform.get('geometry',[]))}))
                   nodes=set(platform.get('nodes',[]))
                   for way in ways:
                       tags=way.get('tags',{})
