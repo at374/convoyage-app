@@ -64,7 +64,7 @@ test('un blocage silencieux efface la session stockée pour forcer une reconnexi
 
 test('un blocage silencieux déclenche la même pause progressive qu’un blocage Cloudflare explicite, avec un message distinct', () => {
   assert.match(source, /if \(cloudflareBloque \|\| blocageSilencieux\) \{/);
-  assert.match(source, /messageFinal = cloudflareBloque[\s\S]*?\\? `DriiveMe refuse les lectures/);
+  assert.match(source, /messageFinal = cloudflareBloque[\s\S]*?\? `DriiveMe refuse les lectures/);
   assert.match(source, /: `DriiveMe répond mais 0 mission sur tout le tour en cours \(blocage silencieux probable\)/);
 });
 
