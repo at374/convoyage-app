@@ -339,6 +339,7 @@
     const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
     const postal = postalMission(m,cote), nom = m[pre + '_city'] || p.city;
     if (!nom || !communesFranceChargees || paysMission(m,cote)) return false;
+    // Repli sur l'index des noms après absence de correspondance dans l'index postal.
     const chargerParNom = async () => {
       const dep = codeDepartement(m[pre+'_department']);
       if (aliasCommune(nom,dep) || (indexVilles.get(normCommune(nom)) || []).some(v=>DEPARTEMENTS[v.dep])) return false;
