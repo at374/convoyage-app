@@ -50,7 +50,8 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
    .filter(stop=>/transfusion|les nants/i.test(String(stop.name||'')));
   return matching.length>1?[matching]:[];
  });
- console.log('ANNEMASSE TAC TARGET STOPS',JSON.stringify({stops:annemasseTargetStops,sharedCourses:tacStopOrder.slice(0,20)}));
+ const morningTac=tacStopOrder.filter(stops=>/transfusion/i.test(stops[0].name)&&/les nants/i.test(stops[1].name)&&stops[0].arrival>='08:10:00'&&stops[1].arrival<='08:55:00');
+ console.log('ANNEMASSE TAC TARGET STOPS',JSON.stringify({stops:annemasseTargetStops,sharedCourses:morningTac}));
  const activeSncf=gtfsIndex.scheduledTrips(sncf.files,sncf.index,date);
  const targetActive=activeSncf.find(trip=>String(trip.tripId).includes('34344')&&(trip.stops||[]).some(stop=>stop.stopName==='Annecy'&&stop.departure==='07:10:00')&&(trip.stops||[]).some(stop=>stop.stopName==='Annemasse'&&stop.arrival==='08:10:00'));
  const targetFrom=targetActive?.stops.find(stop=>stop.stopName==='Annecy'&&stop.departure==='07:10:00');
