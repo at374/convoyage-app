@@ -1871,3 +1871,20 @@ test('same GTFS course prefers measured walking over missing walking distance',(
   assert.equal(result.picks[0].journey.walkMeters,618);
  }
 });
+
+
+test('mission proche : la marche directe démarre avant les fournisseurs et reste visible pendant leur recherche',async()=>{
+ const order=[];
+ const task={label:'Aller',from:HOME,to:STOP1,latestArrival:at(9,0),marginMinutes:5};
+ const base=fakeRouter();
+ const router={route:(a,b)=>{order.push('walk');return base.route(a,b);}};
+ const providers={slow:{name:'Lent',enabled:()=>true,run:()=>{order.push('provider');return new Promise(()=>{});}}};
+ const session=H.createSession({tasks:[task],providers,router,timeoutMs:1000});
+ try{
+  await new Promise(resolve=>setTimeout(resolve,30));
+  assert.deepEqual(order.slice(0,2),['walk','provider']);
+  const v=session.view('Aller');
+  const all=[...v.picks.map(p=>p.journey),...v.others];
+  assert.ok(all.some(j=>j.walkOnly&&j.feasible&&j.walkMeters<=3000&&Date.parse(j.arrival)<=Date.parse(at(8,55))));
+ }finally{session.dispose();}
+});
