@@ -300,7 +300,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const type = m.horaireType === 'arrivee' ? 'arrivee' : 'depart';
     const lib = type === 'arrivee' ? 'livraison' : 'retrait';
     if (multi && window.CPDisponibilites) {
-      const hebdo = window.CPDisponibilites.texteHebdomadaire(m.horaires, type);
+      const hebdo = window.CPDisponibilites.texteHebdomadaire(m.horaires, type, m.pickup_start, m.pickup_end);
       if (hebdo) return (journee ? 'du ' + j0 + ' au ' + j1 : j0 + ' ' + hd + ' → ' + j1 + ' ' + hf) + ' · horaires ' + lib + ' : ' + hebdo;
     }
     if (journee) {
@@ -337,7 +337,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (!a && b) {
       const j0 = jourCourt(b);
       if (typeof window !== 'undefined' && window.CPDisponibilites) {
-        const hebdo = window.CPDisponibilites.texteHebdomadaire(m.horaires, 'arrivee');
+        const hebdo = window.CPDisponibilites.texteHebdomadaire(m.horaires, 'arrivee', b, b);
         if (hebdo) return 'Au plus tard le ' + j0 + ' · horaires livraison : ' + hebdo;
       }
       if (m.horaires && m.horaires.arrivee && m.horaires.arrivee.jours) {
@@ -2321,7 +2321,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const candidates=RT.avants(missionAvecHoraires(missionForPlanning(m)),etat.missions.filter(estDisponible).map(missionAvecHoraires),etat.reglages,{acceptees:planningMissions().filter(x=>x.kind==='acceptee'),dureeSansPeageH,dureesAvant});
     detail.avants=candidates.slice(0,6);
     const ligne=(l,v)=>'<div class="rd"><span>'+esc(l)+'</span><b>'+esc(v)+'</b></div>';
-    return '<div class="carte" id="missionsAvant"><h2>Mission avant possible</h2><p class="doux">Livraison le même jour à moins de 50 km du départ de la mission sélectionnée, jonction et marge comprises. Toutes plateformes activées. Présélection estimative : horaires et prix des transports à confirmer.</p>'+
+    return '<div class="carte" id="missionsAvant"><h2>Mission avant possible</h2><p class="doux">Livraison dans la fenêtre de disponibilité de la mission sélectionnée, à moins de 50 km du départ, jonction et marge comprises. Toutes plateformes activées. Présélection estimative : horaires et prix des transports à confirmer.</p>'+
       (detail.avants.length?detail.avants.map((x,i)=>{
         const c=x.mission,l=x.liaison;
         return '<div class="retourBloc"><button type="button" class="retour'+clsPlat(c.platform)+'" data-avant="'+i+'">'+plaqueW(c)+
