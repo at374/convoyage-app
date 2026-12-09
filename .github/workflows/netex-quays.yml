@@ -223,7 +223,10 @@ jobs:
                   if way.get('type')!='way' or tags.get('highway') not in ('footway','pedestrian','steps','path'): continue
                   if tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'): continue
                   nodes=[str(n) for n in way.get('nodes',[])]
+                  if not nodes:
+                      nodes=[str(p['nodeId']) if 'nodeId' in p else None for p in way.get('geometry',[])]
                   for a,b in zip(nodes,nodes[1:]):
+                      if a is None or b is None: continue
                       adjacency[a].add(b)
                       adjacency[b].add(a)
               seeds=platform_nodes & adjacency.keys()
