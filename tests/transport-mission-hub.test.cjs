@@ -1822,3 +1822,32 @@ test('same TER plus same connecting bus course prefers the alighting stop with s
  assert.equal(result.total,1);
  assert.equal(result.picks[0].journey.walkMeters,650);
 });
+
+
+test('Annemasse 57 route de Thonon : Résistance est retenu si sa marche calculée est plus courte que Les Nants',()=>{
+ const destination={lat:46.194099,lon:6.25664};
+ const resistance={lat:46.19659,lon:6.25519};
+ const lesNants={lat:46.19095,lon:6.25762};
+ const make=(stop,point,walkMeters,arrival)=>({
+  durationMinutes:60,departure:at(7,10,'2026-12-09'),arrival,walkMeters,transfers:1,
+  price:{status:'unknown',amounts:{}},feasible:true,scheduled:true,reasons:[],source:'GTFS',
+  legs:[
+   {kind:'transit',mode:'Train',provider:'SNCF TER',line:'LEX',fromPoint:HOME,toPoint:STOP1,
+    departure:at(7,10,'2026-12-09'),arrival:at(8,10,'2026-12-09'),
+    gtfsRaw:{network:'SNCF',tripId:'LEX-0710',date:'2026-12-09',from:'Annecy',to:'Annemasse'}},
+   {kind:'transit',mode:'Bus',provider:'TAC',line:stop==='Les Nants'?'5':'T2',
+    fromPoint:STOP1,toPoint:point,departure:at(8,25,'2026-12-09'),arrival,
+    gtfsRaw:{network:'TAC',tripId:'TAC-course-unique',date:'2026-12-09',from:'Annemasse Gare',to:stop}},
+   {kind:'walk',mode:'Marche',from:stop,to:'57 route de Thonon',fromPoint:point,toPoint:destination,
+    distanceMeters:walkMeters,durationSeconds:Math.round(walkMeters/1.2)}
+  ]
+ });
+ // Distances are injected as already calculated route results; this test checks ranking, not the external router.
+ const result=H.rank([
+  make('Les Nants',lesNants,480,at(8,33,'2026-12-09')),
+  make('Résistance',resistance,310,at(8,31,'2026-12-09'))
+ ]);
+ assert.equal(result.total,1);
+ assert.equal(result.picks[0].journey.legs[1].to,'57 route de Thonon');
+ assert.equal(result.picks[0].journey.walkMeters,310);
+});
