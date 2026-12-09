@@ -237,6 +237,17 @@ jobs:
                       if node not in visited:
                           visited.add(node)
                           queue.append(node)
+              # Report actual mapped coordinates of reachable nodes for routing probes.
+              coordinates={}
+              for way in elements:
+                  geometry=way.get('geometry',[])
+                  node_ids=way.get('nodes',[])
+                  for index,p in enumerate(geometry):
+                      node=p.get('nodeId')
+                      if node is None and len(node_ids)==len(geometry): node=node_ids[index]
+                      if node is not None and str(node) in visited and 'lat' in p and 'lon' in p:
+                          coordinates[str(node)]=[p['lat'],p['lon']]
+              print('PLATFORM_REACHABLE_COORDINATES',city,json.dumps(coordinates,sort_keys=True))
               print('PLATFORM_COMPONENT',city,json.dumps({'seedNodes':sorted(seeds),'reachableNodes':len(visited),'status':'diagnostic-only'}))
               print('PLATFORM_TOPOLOGY',city,json.dumps({'platformId':platform_id,'sharedNodeLinks':links,'status':'shared-node-evidence' if links else 'not-confirmed'}))
           PY
