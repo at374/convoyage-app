@@ -179,6 +179,16 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
   const cache=new Map();
   const cached={route(a,b){const key=JSON.stringify([a.lat,a.lon,b.lat,b.lon]);if(!cache.has(key))cache.set(key,live.route(a,b).then(r=>{console.log('WALK ROUTE',JSON.stringify({from:a,to:b,status:r.status,reason:r.reason,provider:r.provider,distance:r.distanceMeters,startGap:r.startGapMeters,endGap:r.endGapMeters,matched:r.endpointsMatched}));return r;}));return cache.get(key);}};
   try{
+   const stopComparison=[];
+   const tacFeed=await readFeed(archives.tac,'TAC','tac');
+   for(const stop of tacFeed.index.stopById.values()){
+    if(!/centre.*transfusion|les nants/i.test(String(stop.stop_name)))continue;
+    const point={lat:Number(stop.stop_lat),lon:Number(stop.stop_lon)};
+    if(!Number.isFinite(point.lat)||!Number.isFinite(point.lon))continue;
+    const walk=await cached.route(point,destination);
+    stopComparison.push({name:stop.stop_name,id:stop.stop_id,point,status:walk.status,distance:walk.distanceMeters,duration:walk.durationSeconds,matched:walk.endpointsMatched});
+   }
+   console.log('ANNEMASSE EGRESS COMPARISON',JSON.stringify(stopComparison));
    const candidates=[route,...matching.filter(r=>r!==route),...(result.rows||[]).filter(r=>r!==route&&!matching.includes(r))].slice(0,38);
    const report=[];
    for(const candidate of candidates){
