@@ -555,8 +555,10 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       ['pickup_start','pickup_end','delivery_start','delivery_end'].some(k=>!m.dates?.[k]&&!m.reseau?.dates?.[k]))
       .map(m=>String(m.external_id)).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
     const offsetHoraires = horairesIncomplets.length ? Math.floor(Date.now()/600000)*2 % horairesIncomplets.length : 0;
-    const prioritairesHoraires = horairesIncomplets.slice(offsetHoraires).concat(horairesIncomplets.slice(0,offsetHoraires)).slice(0,2);
-    const ids = [...new Set([...diagnostic,...prioritairesHoraires,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,5);
+    const prioritairesHoraires = horairesIncomplets.slice(offsetHoraires).concat(horairesIncomplets.slice(0,offsetHoraires)).slice(0,4);
+    // Les créneaux sont prioritaires : traiter quatre missions incomplètes par cycle,
+    // puis réserver les places restantes au diagnostic W et aux fiches véhicule.
+    const ids = [...new Set([...diagnostic,...prioritairesHoraires,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,6);
     console.log('[hiflow-sync] fiches horaires incomplètes : '+horairesIncomplets.length+' · ciblées : '+ids.filter(id=>horairesIncomplets.includes(id)).length);
     console.log('[hiflow-sync] option W diagnostic : '+(diagnosticVisible?'mission ciblée présente':'mission ciblée absente des données lues'));
     const limite = Date.now() + 30000;
@@ -577,9 +579,9 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         page.on('response',capture);
         try {
           await page.goto(BASE_URL + '/transfer/' + id + '/quotation', {waitUntil:'domcontentloaded', timeout:Math.min(6000,restant)});
-          await sleep(Math.max(0,Math.min(800,limite-Date.now())));
+          await sleep(Math.max(0,Math.min(1500,limite-Date.now())));
         } finally { page.off('response',capture); }
-        const windows = await Promise.race([Promise.all(captured),sleep(Math.max(0,Math.min(1000,limite-Date.now()))).then(()=>[])]);
+        const windows = await Promise.race([Promise.all(captured),sleep(Math.max(0,Math.min(1800,limite-Date.now()))).then(()=>[])]);
         if (missionsBucket[id] && new URL(page.url()).origin===BASE_URL && new URL(page.url()).pathname==='/transfer/'+id+'/quotation') {
           const dates = {};
           for (const p of ['pickup','delivery']) {
