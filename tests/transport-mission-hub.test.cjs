@@ -1807,3 +1807,18 @@ test('same first GTFS vehicle prefers the shorter final walking connection over 
  assert.equal(result.total,1);
  assert.equal(result.picks[0].journey.walkMeters,650);
 });
+
+test('same TER plus same connecting bus course prefers the alighting stop with shorter verified walk',()=>{
+ const make=(walkMeters,arrival,stop)=>({durationMinutes:60,departure:at(7,0),arrival,walkMeters,transfers:1,
+  price:{status:'unknown',amounts:{}},feasible:true,scheduled:true,reasons:[],source:'GTFS',
+  legs:[
+   {kind:'transit',mode:'Train',provider:'SNCF TER',line:'TER',fromPoint:HOME,toPoint:STOP1,
+    departure:at(7,0),arrival:at(7,40),gtfsRaw:{network:'SNCF',tripId:'same-ter',date:'2026-12-09',from:'Annecy',to:'Annemasse'}},
+   {kind:'transit',mode:'Bus',provider:'TAC',line:'5',fromPoint:STOP1,toPoint:{...MISSION,lat:MISSION.lat+walkMeters/100000},
+    departure:at(7,45),arrival,gtfsRaw:{network:'TAC',tripId:'same-tac-bus',date:'2026-12-09',from:'Gare routière',to:stop}},
+   {kind:'walk',fromPoint:{...MISSION,lat:MISSION.lat+walkMeters/100000},toPoint:MISSION,distanceMeters:walkMeters,durationSeconds:Math.round(walkMeters/1.2)}
+  ]});
+ const result=H.rank([make(1400,at(8,0),'Les Nants'),make(650,at(8,5),'Arrêt précédent')]);
+ assert.equal(result.total,1);
+ assert.equal(result.picks[0].journey.walkMeters,650);
+});
