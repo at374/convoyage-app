@@ -559,7 +559,9 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
     const diversityKey=preserveEgress?JSON.stringify([key,choice.combo.destinationStop?.stopId||choice.combo.legs?.at(-1)?.to||'']):key;
     if(seen.has(diversityKey))rest.push(choice);else{seen.add(diversityKey);first.push(choice);}
    }
-   return first.concat(rest).slice(0,maxLocalCandidates);
+   // Preserve a bounded extra set of distinct alighting stops for real pedestrian enrichment.
+   const limit=preserveEgress?Math.max(maxLocalCandidates,Math.min(first.length,maxLocalCandidates*3)):maxLocalCandidates;
+   return first.concat(rest).slice(0,limit);
   };
   // Prefer stops close to both endpoints, not merely the shortest waiting time.
   const localWalkScore=combo=>[combo.originStop,combo.destinationStop].reduce((sum,stop)=>sum+(Number.isFinite(stop?.distanceMeters)?stop.distanceMeters:5000),0);
