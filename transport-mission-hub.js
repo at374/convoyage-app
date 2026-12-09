@@ -300,6 +300,17 @@ function bookingNote(nets){
  if(/haute[- ]savoie|y9[234]/i.test(n))return '📞 transport à la demande : à réserver 24 h à l’avance (la veille avant 16 h ; le vendredi avant 16 h pour un lundi) au 04 8000 7000';
  return '📞 transport à la demande : à réserver à l’avance (numéro et délai sur la fiche horaire de la ligne, repérer le petit téléphone)';
 }
+const RAIL_STATION_ACCESS_ANCHORS=[
+ {name:'annecy',reference:{lat:45.902047,lon:6.121826},entrance:{lat:45.9017891,lon:6.1212859},osmNode:'2618944678'},
+ {name:'annemasse',reference:{lat:46.199245,lon:6.236431},entrance:{lat:46.1994766,lon:6.236761},osmNode:'7176313278'}
+];
+function stationAccessAnchor(stop,mode){
+ if(mode!=='Train'||!stop)return null;
+ const point=pt(stop);if(!point)return null;
+ const name=String(stop.stop_name||stop.name||'').trim().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+ const match=RAIL_STATION_ACCESS_ANCHORS.find(anchor=>anchor.name===name&&meters(point,anchor.reference)<=60);
+ return match?{station:match.name,osmNode:match.osmNode,point:{...match.entrance}}:null;
+}
 function fromGTFS(rows,network='Réseau local'){
  // A single GTFS vehicle trip may appear through dozens of nearby boarding/alighting
  // stop pairs. Keep the shortest straight-line access + egress candidate per trip
@@ -338,8 +349,11 @@ function fromGTFS(rows,network='Réseau local'){
     type===7||(type>=1400&&type<1500)?'Funiculaire':
     type===6||(type>=1300&&type<1400)?'Téléphérique':
     type>=200&&type<300?'Car':'Bus';
+   const fromStationAccess=stationAccessAnchor(start,mode),toStationAccess=stationAccessAnchor(end,mode);
    const out=leg({mode,line:l.line||r.line,headsign:l.headsign||(r.legs?.length?'':r.headsign),terminus:l.terminus||(r.legs?.length?'':r.terminus),provider,from:start?.stop_name||start?.name||l.fromPoint?.stop_name||l.fromPoint?.name||l.from,to:end?.stop_name||end?.name||l.toPoint?.stop_name||l.toPoint?.name||l.to,
-    fromPoint:start||l.fromPoint||null,toPoint:end||l.toPoint||null,departure:l.departure,arrival:l.arrival});
+    fromPoint:fromStationAccess?.point||start||l.fromPoint||null,toPoint:toStationAccess?.point||end||l.toPoint||null,departure:l.departure,arrival:l.arrival});
+   if(fromStationAccess)out.fromStationAccess=fromStationAccess;
+   if(toStationAccess)out.toStationAccess=toStationAccess;
    // Ligne GTFS brute conservée pour les grilles tarifaires officielles (ex. Y51 : zones par arrêt).
    out.gtfsRaw=Array.isArray(r.legs)&&r.legs.length?l:r;
    // Tarif publié par l'autorité dans le flux GTFS lui-même (fare_attributes / fare_rules).
@@ -360,6 +374,7 @@ function fromGTFS(rows,network='Réseau local'){
    // Static GTFS proves a scheduled service, not its live operation.
    // Never label the itinerary as confirmed until a live source validates it.
    missing:['horaire GTFS local non confirmé en temps réel',
+    ...[...new Set(legs.flatMap(l=>[l.fromStationAccess,l.toStationAccess].filter(Boolean).map(a=>'accès intérieur du quai à l’entrée publique de la gare de '+(a.station==='annecy'?'Annecy':'Annemasse')+' non vérifié')))],
     ...(r.onDemand?[bookingNote([r.network,network,...(r.legs||[]).filter(l=>l&&l.onDemand).map(l=>l.network)].filter(Boolean).join(' '))]:[]),
     ...(r.searchTruncated?['recherche des correspondances incomplète']:[])]};
  });
