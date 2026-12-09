@@ -1147,11 +1147,23 @@ function rank(items,task={},includeLongWalk=false){
  // totale la plus courte à égalité) ; les versions strictement moins bonnes du même véhicule disparaissent.
  // Le premier élément de j.legs est souvent une marche d'approche ajoutée par completeWalks() (de l'adresse
  // exacte jusqu'à l'arrêt) : c'est le premier véhicule (isFoot==false) qu'il faut identifier, pas legs[0].
- const boardingKey=j=>{const first=(j.legs||[]).find(l=>!isFoot(l)),g=first?.gtfsRaw;
-  // Rail alternatives sharing the first train can have different connections.
-  // Exact itinerary duplicates have already been merged by signature above.
-  if(first?.mode==='Train'||(j.legs||[]).filter(l=>!isFoot(l)).length>1)return null;
-  return g&&g.tripId?[String(g.network||first.provider||'').trim().toLowerCase(),String(g.tripId),String(g.date||'')].join('|'):null;};
+ const boardingKey=j=>{
+  const rides=(j.legs||[]).filter(l=>!isFoot(l));
+  if(!rides.length)return null;
+  const norm=v=>String(v||'').trim().toLowerCase();
+  const ids=[];
+  for(const [index,ride] of rides.entries()){
+   const g=ride.gtfsRaw;
+   const trip=g?.tripId,network=g?.network||ride.provider,date=g?.date||g?.serviceDate;
+   if(!trip||!network||!date||!Number.isFinite(ms(ride.departure)))return null;
+   // Compare the exact same vehicle sequence. Ignore only the final alighting stop/time:
+   // alternatives on one bus/train course may differ solely by where the passenger gets off.
+   ids.push([norm(network),String(trip),String(date),
+    index===rides.length-1?'final-stop-variant':Math.floor(ms(ride.departure)/60000),
+    index===rides.length-1?'':norm(g?.from||ride.from)].join('|'));
+  }
+  return JSON.stringify(ids);
+ };
  const byBoarding=new Map(),unboarded=[];
  const boardingQuality=j=>j.feasible?2:j.scheduled?1:0;
  for(const j of all){
