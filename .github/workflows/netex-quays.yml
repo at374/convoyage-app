@@ -377,7 +377,13 @@ jobs:
                       way_nodes={str(n) for n in way.get('nodes',[])} | {str(p['nodeId']) for p in way.get('geometry',[]) if p.get('nodeId') is not None}
                       shared=nodes.intersection(way_nodes)
                       if shared:
-                          coordinates=[p for p in way.get('geometry',[]) if str(p.get('nodeId')) in shared]
+                          way_geometry=way.get('geometry',[])
+                          way_ids=way.get('nodes',[])
+                          coordinates=[]
+                          for index,p in enumerate(way_geometry):
+                              node=p.get('nodeId')
+                              if node is None and len(way_ids)==len(way_geometry):node=way_ids[index]
+                              if str(node) in shared:coordinates.append({**p,'nodeId':str(node)})
                           print('RAIL_PLATFORM_SHARED_COORDINATES',city,json.dumps({'platform':platform['id'],'way':way['id'],'coordinates':coordinates,'status':'diagnostic-only'}))
                       if shared:print('RAIL_PLATFORM_SHARED_NODES',city,json.dumps({'platform':platform['id'],'way':way['id'],'nodes':sorted(shared),'platformLevel':platform.get('tags',{}).get('level'),'wayLevel':tags.get('level'),'highway':tags.get('highway')}))
               candidates.sort(key=lambda x:x['gapMeters'])
