@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-07T12:04:22.906594+00:00",
+ "generatedAt": "2026-12-09T16:04:18.256678+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
   "jybus-rumilly": {
@@ -17998,6 +17998,126 @@
     48.705359,
     -1.795744
    ]
+  },
+  "reseau-paco": {
+   "network": "Réseau PACO",
+   "file": "reseau-paco.zip",
+   "sha256": "b3c20ee1003a249e35a60607899c37eef2a7a0fc52aa7a833b4e982d435ac60d",
+   "bytes": 8430,
+   "origin": "https://transport.data.gouv.fr/resources/84341/download",
+   "dataset": "Réseau PACO",
+   "resource": "GTFS PACO - horaires théoriques (mis à jour automatiquement)",
+   "publisher": "PACO",
+   "license": "lov2",
+   "agencies": [
+    "PACO"
+   ],
+   "agency_ids": [
+    "PACO"
+   ],
+   "bounds": [
+    43.127798,
+    -1.6699065,
+    49.4922332,
+    7.2098454
+   ],
+   "routes": 12,
+   "trips": 34,
+   "stop_times": 178,
+   "stops": 34,
+   "source_updated_at": null,
+   "importedAt": "2026-12-09T16:04:15.134200+00:00",
+   "active_services_60d": 19
+  },
+  "reseau-urbain-eva-d": {
+   "network": "Réseau urbain EVA'D",
+   "file": "reseau-urbain-eva-d.zip",
+   "sha256": "5e8b422a7edb9a236c7275011c26d44a533a99bf33eeb67139de69d2678949bb",
+   "bytes": 223702,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/429c8587-676a-4ed3-8279-e67403bc36f4",
+   "dataset": "Réseau urbain EVA'D",
+   "resource": "Données GTFS réseau EVA'D",
+   "publisher": "Communauté de communes pays d'Evian - vallée d'Abondance",
+   "license": "lov2",
+   "agencies": [
+    "EVAD"
+   ],
+   "agency_ids": [
+    "EVAD"
+   ],
+   "bounds": [
+    46.25470051216886,
+    6.462508,
+    46.407493,
+    6.840646
+   ],
+   "routes": 10,
+   "trips": 901,
+   "stop_times": 25387,
+   "stops": 736,
+   "source_updated_at": null,
+   "importedAt": "2026-12-09T16:04:15.375145+00:00",
+   "active_services_60d": 30
+  },
+  "agence-ruban": {
+   "network": "Agence Ruban",
+   "file": "agence-ruban.zip",
+   "sha256": "4d956ee8dc716c06c79765b4b8b64d11746d480e6d82f47b7a6f707e2dd1dd66",
+   "bytes": 35240,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/34d2cc17-3eb5-4581-917b-a8c06a112e61",
+   "dataset": "Réseau urbain Ruban",
+   "resource": "RUBAN - Offre théorique au format GTFS",
+   "publisher": "Communauté d'agglomération Porte de l'Isère",
+   "license": "odc-odbl",
+   "agencies": [
+    "Agence Ruban"
+   ],
+   "agency_ids": [
+    "54"
+   ],
+   "bounds": [
+    45.49838239,
+    5.093956,
+    45.695884,
+    5.381583
+   ],
+   "routes": 24,
+   "trips": 158,
+   "stop_times": 1258,
+   "stops": 560,
+   "source_updated_at": null,
+   "importedAt": "2026-12-09T16:04:15.612326+00:00",
+   "active_services_60d": 4
+  },
+  "reseau-urbain-ticobus": {
+   "network": "Réseau urbain Ticobus",
+   "file": "reseau-urbain-ticobus.zip",
+   "sha256": "24a5110afdb97c39f3a77cfe317685c100a2ddf235c1e3abfbd11c555b3a91b7",
+   "bytes": 7208,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/10bf603d-9302-435e-a1dd-a60d91a645ee",
+   "dataset": "Réseau urbain Ticobus",
+   "resource": "Offre TC théorique TICO Bus",
+   "publisher": "Oùra",
+   "license": "odc-odbl",
+   "agencies": [
+    "MONTLUEL - TICO Bus"
+   ],
+   "agency_ids": [
+    "MONTLUEL:Network:1:LOC"
+   ],
+   "bounds": [
+    45.826383,
+    5.047929,
+    45.867178,
+    5.129317
+   ],
+   "routes": 1,
+   "trips": 22,
+   "stop_times": 484,
+   "stops": 44,
+   "source_updated_at": null,
+   "importedAt": "2026-12-09T16:04:18.184076+00:00",
+   "active_services_60d": 1
   }
  },
  "errors": {
