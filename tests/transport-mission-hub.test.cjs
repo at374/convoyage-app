@@ -1888,3 +1888,11 @@ test('mission proche : la marche directe démarre avant les fournisseurs et rest
   assert.ok(all.some(j=>j.walkOnly&&j.feasible&&j.walkMeters<=3000&&Date.parse(j.arrival)<=Date.parse(at(8,55))));
  }finally{session.dispose();}
 });
+
+
+test('liste avant prise en charge : marge, marche cumulée et distances renseignées',()=>{
+ const task={label:'Aller',from:HOME,to:STOP1,windowKind:'arrival',windowStartMs:Date.parse(at(9,0)),marginMinutes:5,walkMaxMeters:3000};
+ const make=(arrival,distances)=>({arrival:at(8,arrival),departure:at(8,0),feasible:true,reasons:[],legs:distances.map((d,i)=>({kind:'walk',fromPoint:i?STOP1:HOME,toPoint:STOP1,distanceMeters:d,durationSeconds:120}))});
+ const valid=make(55,[400]),late=make(56,[400]),long=make(54,[1600,1500]),unknown=make(53,[undefined]);
+ assert.deepEqual(H.allBeforeDeadline({task,others:[late,long,unknown,valid]},null),[valid]);
+});
