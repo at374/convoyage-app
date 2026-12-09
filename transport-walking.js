@@ -165,7 +165,12 @@ function validateIGN(data,from,to){
 function walkingBudgetMeters(r){return r.distanceMeters+Math.max(0,Number(r.startGapMeters)||0)+Math.max(0,Number(r.endGapMeters)||0);}
 function createRouter(options={}){
  const primary=createSingleRouter(options);
- if(options.mode==='bicycle'||options.ignFallback===false)return primary;
+ if(options.mode==='bicycle')return primary;
+ if(options.ignFallback===false)return {...primary,async route(from,to){
+  if(point(from)&&point(to)&&distance(from,to)>3000)return {status:'walk_limit_exceeded'};
+  const result=await primary.route(from,to);
+  return result.status==='calculated'&&walkingBudgetMeters(result)>3000?{status:'walk_limit_exceeded'}:result;
+ }};
  const fallback=createSingleRouter({...options,endpoint:IGN_ENDPOINT,ign:true,intervalMs:Math.max(1000,options.intervalMs??1000),maxRequests:options.maxRequests??8});
  let disposed=false;
  return {...primary,async route(from,to){
