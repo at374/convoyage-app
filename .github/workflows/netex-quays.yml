@@ -64,6 +64,12 @@ jobs:
           assert len(rows)==2
           assert all(row['scheduledStopPointRefs']==[] and row['ambiguousStopPlaceRefs']==['p'] for row in rows)
           print('Repeated stop-place ambiguity OK')
+          linked=ET.fromstring('<Root><StopPlace id="p"><quays><QuayRef ref="q"/><QuayRef ref="q2"/></quays></StopPlace></Root>')
+          rows=list(extract([(places,'places.xml'),(refs,'refs.xml'),(linked,'linked.xml')]))
+          assert len(rows)==1
+          assert rows[0]['scheduledStopPointRefs']==[]
+          assert rows[0]['ambiguousStopPlaceRefs']==['p']
+          print('External quay reference ambiguity OK')
           PY
       - name: Discover official Haute-Savoie NeTEx download
         run: |
