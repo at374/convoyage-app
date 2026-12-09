@@ -6102,9 +6102,11 @@ function allBeforeDeadline(view,next){
  // avant/après, mais Laurent veut les voir ici, avec leur vraie distance de marche, pour juger lui-même.
  const maxWalkMeters=Number.isFinite(task.walkMaxMeters)&&task.walkMaxMeters>0?task.walkMaxMeters:3000;
  const pool=[...(view.picks||[]).map(p=>p.journey),...(view.others||[]),...(view.hiddenPool||[]),...(view.beforeDeadlinePool||[])]
-  .filter(j=>j&&j!==next&&!j.computing&&Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=task.windowStartMs&&
+  .filter(j=>j&&j!==next&&!j.computing&&Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=task.windowStartMs-marginFor(task)*60000&&
    !(j.reasons||[]).some(r=>impossible.test(r))&&
-   !(j.legs||[]).some(l=>l.kind==='walk'&&Number.isFinite(Number(l.distanceMeters))&&Number(l.distanceMeters)>maxWalkMeters));
+   !missingWalkLabels(j,task).length&&
+   !(j.legs||[]).some(l=>l.kind==='walk'&&(!finite(l.distanceMeters)||l.distanceMeters<0||!finite(l.durationSeconds)||l.durationSeconds<0))&&
+   (j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'?l.distanceMeters:0),0)<=maxWalkMeters);
  const seen=new Set([boardingKey(next)].filter(Boolean)),selected=[];
  const quality=j=>j.feasible?0:j.scheduled?1:2;
  const walk=j=>(j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'&&Number.isFinite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0);
