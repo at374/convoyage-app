@@ -41,3 +41,8 @@ test('cleanup call is not gated by every parsed mission having a postal departme
  assert.doesNotMatch(block,/\.every\(/);
  assert.match(block,/reconcileRegion\(/);
 });
+
+test('regional completeness counts distinct Hiflow pages, not duplicate response events',()=>{
+ assert.match(source,/audit\.current\.pages\.size < pagination\.clicks \+ 1/);
+ assert.doesNotMatch(source,/audit\.current\.responses < pagination\.clicks \+ 1/);
+});
