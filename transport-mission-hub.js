@@ -6105,7 +6105,7 @@ function allBeforeDeadline(view,next){
  const pool=[...(view.picks||[]).map(p=>p.journey),...(view.others||[]),...(view.hiddenPool||[]),...(view.beforeDeadlinePool||[])]
   .filter(j=>j&&j!==next&&!j.computing&&Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=task.windowStartMs-marginFor(task)*60000&&
    !(j.reasons||[]).some(r=>impossible.test(r))&&
-   !missingWalkLabels(j,task).length&&
+   !missingWalkLabels(j,task).length&&extraWalksComplete(j,task)&&
    !(j.legs||[]).some(l=>l.kind==='walk'&&(!finite(l.distanceMeters)||l.distanceMeters<0||!finite(l.durationSeconds)||l.durationSeconds<0))&&
    (j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'?l.distanceMeters:0),0)<=maxWalkMeters);
  const seen=new Set([boardingKey(next)].filter(Boolean)),selected=[];
