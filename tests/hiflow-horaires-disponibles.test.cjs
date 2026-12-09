@@ -124,6 +124,27 @@ test('fiche Hiflow : extraction des rendez-vous explicites du seul trajet demand
  assert.deepEqual(CPNet.creneauxFicheHiflow(payload,'1298765'),{pickup_start:'2026-12-10T08:20:00.000Z',pickup_end:'2026-12-10T08:35:00.000Z',delivery_start:'2026-12-10T14:10:00.000Z',delivery_end:'2026-12-10T14:30:00.000Z'});
  assert.deepEqual(CPNet.creneauxFicheHiflow(payload,'1298767'),{});
 });
+
+test('fiche Hiflow : extrait les horaires imbriqués du trajet ciblé sans reprendre les dates génériques',()=>{
+ const payload={response:{data:{journeys:[
+  {id_journey:'1298765',date:{
+   start:'202612100900',end:'202612102359',
+   appointment_arrival_start:'202612101510',appointment_arrival_end:'202612101530'
+  }},
+  {id_journey:'1298766',date:{
+   appointment_arrival_start:'202612101300',appointment_arrival_end:'202612101400'
+  }}
+ ]}}};
+ assert.deepEqual(CPNet.creneauxFicheHiflow(payload,'1298765'),{
+  delivery_start:'2026-12-10T14:10:00.000Z',
+  delivery_end:'2026-12-10T14:30:00.000Z'
+ });
+ assert.deepEqual(CPNet.creneauxFicheHiflow(payload,'1298766'),{
+  delivery_start:'2026-12-10T12:00:00.000Z',
+  delivery_end:'2026-12-10T13:00:00.000Z'
+ });
+});
+
 test('fiche Hiflow : dates génériques, créneaux inversés et contradictoires rejetés',()=>{
  const j=dates=>({id_journey:'1298765',dates});
  assert.deepEqual(CPNet.creneauxFicheHiflow(j({start:'202612100900',end:'202612102359'}),'1298765'),{});
