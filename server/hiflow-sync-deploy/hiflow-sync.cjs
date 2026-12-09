@@ -588,7 +588,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   // Never combine bounds from two different appointments.
   for (const kind of ['disponible','acceptee']) {
     const incomplete = rows.filter(r=>r.kind===kind && /^\d{5,10}$/.test(String(r.external_id)) &&
-      (!r.pickup_start || !r.pickup_end || !r.delivery_start || !r.delivery_end));
+      ((Boolean(r.pickup_start) !== Boolean(r.pickup_end)) || (Boolean(r.delivery_start) !== Boolean(r.delivery_end))));
     for(let i=0;i<incomplete.length;i+=100){
       const batch=incomplete.slice(i,i+100);
       const params=new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.'+kind,external_id:'in.('+batch.map(r=>r.external_id).join(',')+')',select:'external_id,pickup_start,pickup_end,delivery_start,delivery_end'});
