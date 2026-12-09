@@ -81,8 +81,8 @@ jobs:
               i,a=item
               out={'dataset':a.get('dataset'),'resource':a.get('resource'),'url':a['url']}
               try:
-                  req=urllib.request.Request(a['url'],headers={'User-Agent':'ConvoyageUltra feed audit/1.0'})
                   import time, urllib.error
+                  req=urllib.request.Request(a['url'],headers={'User-Agent':'ConvoyageUltra feed audit/1.0'})
                   for attempt in range(3):
                       try:
                           with urllib.request.urlopen(req,timeout=25) as response:
@@ -130,8 +130,8 @@ jobs:
               i,a=item
               out={'dataset':a.get('dataset'),'resource':a.get('resource'),'format':a.get('format'),'url':a['url']}
               try:
-                  req=urllib.request.Request(a['url'],headers={'User-Agent':'ConvoyageUltra feed audit/1.0','Accept':'application/json, application/xml, text/xml'})
                   import time, urllib.error
+                  req=urllib.request.Request(a['url'],headers={'User-Agent':'ConvoyageUltra feed audit/1.0','Accept':'application/json, application/xml, text/xml'})
                   for attempt in range(3):
                       try:
                           with urllib.request.urlopen(req,timeout=25) as response:
