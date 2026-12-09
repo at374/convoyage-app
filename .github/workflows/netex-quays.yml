@@ -59,6 +59,11 @@ jobs:
           assert rows[0]['source']=='places.xml'
           assert rows[0]['pedestrianAccessConfirmed'] is False
           print('Cross-file linkage OK')
+          second=ET.fromstring('<Root><StopPlace id="p"><Quay id="q2"><Centroid><Location><Longitude>6.2</Longitude><Latitude>46.0</Latitude></Location></Centroid></Quay></StopPlace></Root>')
+          rows=list(extract([(places,'places.xml'),(refs,'refs.xml'),(second,'second.xml')]))
+          assert len(rows)==2
+          assert all(row['scheduledStopPointRefs']==[] and row['ambiguousStopPlaceRefs']==['p'] for row in rows)
+          print('Repeated stop-place ambiguity OK')
           PY
       - name: Discover official Haute-Savoie NeTEx download
         run: |
