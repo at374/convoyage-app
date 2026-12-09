@@ -498,15 +498,21 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
           throw new Error('couverture non confirmée : pagination, réponse absente/trop volumineuse ou missions rejetées');
         }
         regionsOk++;
-        // Only reconcile after the existing completeness audit and a geographic consistency check.
-        const departments = REGION_DEPARTMENTS[region];
+        // The successful regional selection is the completeness proof. Do not gate cleanup
+        // on parsed postal-code departments: one missing/invalid postcode must not block
+        // reconciliation of every other mission in this region.
         const ids = audit.current.ids;
-        if (departments && [...ids].every(id => departments.includes(String(missionsBucket[id]?.from_department || '').toUpperCase()))) {
+        if (REGION_DEPARTMENTS[region]) {
           confirmedRegions.set(region, new Set(ids));
           try {
             const count = await reconcileRegion(SUPABASE_URL,SERVICE_KEY,USER_ID,region,ids,regionStartedAt);
-            console.log('[hiflow-sync] disparues '+region+' : '+count);
-          } catch(e) { statut='partiel'; detail='nettoyage '+region+': '+e.message; console.error(detail); }
+            console.log('[hiflow-sync] nettoyage régional confirmé '+region+' : '+count+' mission(s) retirée(s)');
+          } catch(e) {
+            statut='partiel'; detail='nettoyage '+region+': '+e.message;
+            console.error('[hiflow-sync] '+detail);
+          }
+        } else {
+          console.log('[hiflow-sync] nettoyage régional non configuré pour '+region+' — aucune suppression');
         }
       } catch (e) {
         statut = 'partiel';

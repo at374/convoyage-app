@@ -12,7 +12,7 @@ function setup(rows){
  });
  return {reconcile,patches,reads};
 }
-test('confirmed region removes absent IDs without waiting for other regions',async()=>{
+test('confirmed region removes absent IDs',async()=>{
  const {reconcile,patches,reads}=setup([{external_id:'1305645'},{external_id:'1305646'}]);
  assert.equal(await reconcile('https://example.test','key','user','Auvergne-Rhône-Alpes',new Set(['1305646']),'2026-12-09T06:00:00Z'),1);
  assert.equal(patches.length,1);
@@ -23,7 +23,7 @@ test('confirmed region removes absent IDs without waiting for other regions',asy
  assert.equal(patches[0].filter.get('last_seen_at'),'lt.2026-12-09T06:00:00Z');
  assert.equal(patches[0].patch.status,'plus_vue');
 });
-test('confirmed empty region removes all its old available IDs',async()=>{
+test('confirmed empty region removes its old available IDs',async()=>{
  const {reconcile,patches}=setup([{external_id:'1305645'}]);
  assert.equal(await reconcile('https://example.test','key','user','Auvergne-Rhône-Alpes',new Set(),'2026-12-09T06:00:00Z'),1);
  assert.equal(patches.length,1);
@@ -32,4 +32,12 @@ test('unknown region cannot trigger regional removal',async()=>{
  const {reconcile,reads,patches}=setup([]);
  assert.equal(await reconcile('https://example.test','key','user','Wallonie',new Set(),'2026-12-09T06:00:00Z'),0);
  assert.equal(reads.length,0);assert.equal(patches.length,0);
+});
+test('cleanup call is not gated by every parsed mission having a postal department',()=>{
+ const start=source.indexOf('        // The successful regional selection is the completeness proof.');
+ const end=source.indexOf('      } catch (e) {',start);
+ const block=source.slice(start,end);
+ assert.match(block,/if \(REGION_DEPARTMENTS\[region\]\)/);
+ assert.doesNotMatch(block,/\.every\(/);
+ assert.match(block,/reconcileRegion\(/);
 });
