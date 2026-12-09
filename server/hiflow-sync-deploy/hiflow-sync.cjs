@@ -548,9 +548,25 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   // incomplète (une région en échec = ses missions, pourtant peut-être toujours bien disponibles, seraient
   // sinon effacées à tort). On ne fait ce ménage que quand les 17 régions ont été lues avec succès.
   if (regionsOk === REGIONS.length) {
-    const filtre = CPSync.filtreOrphelines(rows, PLATFORM, USER_ID);
-    if (filtre) {
-      await supabasePatch(SUPABASE_URL, SERVICE_KEY, 'missions', filtre, { status: 'plus_vue' });
+    // Compare stored available IDs in bounded pages, then patch only absent IDs.
+    const seen = new Set(rows.filter(r => r.platform === PLATFORM && r.kind === 'disponible' && r.status === 'disponible').map(r => String(r.external_id)));
+    const missing = [];
+    const scope = {user_id:'eq.'+USER_ID,platform:'eq.'+PLATFORM,kind:'eq.disponible',status:'eq.disponible'};
+    for (let offset = 0;; offset += 500) {
+      const params = new URLSearchParams({...scope,select:'external_id',order:'external_id.asc',limit:'500',offset:String(offset)});
+      const response = await fetch(SUPABASE_URL+'/rest/v1/missions?'+params,{headers:{apikey:SERVICE_KEY,Authorization:'Bearer '+SERVICE_KEY}});
+      if (!response.ok) throw new Error('lecture missions disponibles : '+response.status);
+      const page = await response.json();
+      for (const row of page) if (/^[\w-]{1,64}$/.test(String(row.external_id)) && !seen.has(String(row.external_id))) missing.push(String(row.external_id));
+      if (page.length < 500) break;
+    }
+    // Preserve the existing empty-scan safeguard pending explicit empty-list validation.
+    if (seen.size) {
+      for (let i=0;i<missing.length;i+=100) {
+        const params = new URLSearchParams({...scope,external_id:'in.('+missing.slice(i,i+100).join(',')+')'});
+        await supabasePatch(SUPABASE_URL,SERVICE_KEY,'missions',params.toString(),{status:'plus_vue'});
+      }
+      console.log('[hiflow-sync] missions disparues : '+missing.length);
     }
   }
 
