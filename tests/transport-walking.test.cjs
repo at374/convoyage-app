@@ -187,3 +187,16 @@ test('a rejected walking leg rejects the complete journey even without a distanc
   assert.equal(result.realizable,false);
  }
 });
+
+test('endpoint timing allowance respects the five minute arrival margin',()=>{
+ const row={...journey(),departure:'2026-11-02T07:00:00Z',arrival:'2026-11-02T08:10:00Z'};
+ const task={from,to,latestArrival:'2026-11-02T09:00:00Z',marginMinutes:5};
+ const walks={access:calculated(from,to),egress:{...calculated(from,to,2690),startGapMeters:5,endGapMeters:5}};
+ const exact=w.assessJourney(row,task,walks);
+ assert.equal(exact.status,'fits_calculated_walks');
+ assert.equal(exact.doorArrival,'2026-11-02T08:55:00.000Z');
+ walks.egress.durationSeconds=2691;
+ assert.equal(w.assessJourney(row,task,walks).status,'arrival_too_late');
+ walks.egress.endpointsMatched=false;
+ assert.equal(w.assessJourney(row,task,walks).doorArrival,null);
+});
