@@ -1,6 +1,9 @@
 name: PAN static GTFS reimport old batches
 on:
   workflow_dispatch:
+  push:
+    branches: [fix/pan-retry-move-vendome]
+    paths: ['.github/workflows/pan-static-reimport.yml']
 permissions:
   contents: write
 jobs:
@@ -146,7 +149,7 @@ jobs:
       - name: Importer et raccorder les GTFS validés au manifeste de l'application
         run: python3 scripts/import_pan_static_gtfs.py
       - name: Publier les ZIP et le manifeste dans la branche de la PR
-        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/fix/pan-retry-move-vendome') || github.event.pull_request.head.repo.full_name == github.repository
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
