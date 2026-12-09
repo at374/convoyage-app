@@ -1,4 +1,5 @@
 name: Communes regression
+# Includes postal-to-name fallback regressions for foreign missions.
 on:
   pull_request:
     paths:
