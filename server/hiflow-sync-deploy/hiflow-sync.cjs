@@ -333,12 +333,18 @@ async function choisirRegion(page, region, audit) {
   if (audit?.current) audit.current.active = true;
   const response = page.waitForResponse(r => /getJourneysOpenToConveyorBooking/i.test(r.url()) && !/near/i.test(r.url()) && r.ok(), { timeout: 15000 }).catch(() => null);
   await page.selectOption('#start_region', region, { force: true });
-  if (!await response) throw new Error('sélection région : aucune réponse de missions confirmée');
+  const selected = await response;
+  if (!selected) throw new Error('sélection région : aucune réponse de missions confirmée');
+  const payload = await selected.json();
+  const parsed = CPNet.trajetsHiflow(payload);
+  if (!Array.isArray(payload?.response?.journeys) || !parsed || parsed.length !== payload.response.journeys.length) throw new Error('sélection région : réponse invalide');
   await sleep(1500);
+  return parsed.map(m=>String(m.external_id||'')).sort().join(',');
 }
 
-async function tournerLesPages(page) {
+async function tournerLesPages(page, initialSignature) {
   let clicks = 0;
+  const confirmed = new Set([initialSignature]);
   for (let i = 0; i < 60; i++) {
     await sleep(jitter(3500, 1800));
     if (/\/login/.test(page.url())) throw new Error('déconnecté en cours de lecture');
@@ -348,7 +354,7 @@ async function tournerLesPages(page) {
     if (!next) break;
     const disabled = await next.evaluate((n) => n.disabled || n.getAttribute('aria-disabled') === 'true' || /disabled/i.test(n.className || ''));
     if (disabled) break;
-    const response = page.waitForResponse(r => /getJourneysOpenToConveyorBooking/i.test(r.url()) && !/near/i.test(r.url()) && r.ok(), { timeout: 15000 }).catch(() => null);
+    const response = page.waitForResponse(async r => { if (!/getJourneysOpenToConveyorBooking/i.test(r.url()) || /near/i.test(r.url()) || !r.ok()) return false; try { const j=await r.json(); if (!Array.isArray(j?.response?.journeys)) return false; const p=CPNet.trajetsHiflow(j); if (!p || p.length!==j.response.journeys.length) return false; const sig=p.map(m=>String(m.external_id||'')).sort().join(','); if (!sig || confirmed.has(sig)) return false; confirmed.add(sig); return true; } catch (_) { return false; } }, { timeout: 15000 }).catch(() => null);
     await next.click();
     clicks++;
     if (!await response) throw new Error('pagination : aucune réponse de missions confirmée après clic');
@@ -360,8 +366,8 @@ async function scrapeRegion(page, region, missionsBucket, resaBucket, audit) {
   await page.goto(LIST_URL, { waitUntil: 'domcontentloaded' });
   const onglet = await page.$('a[href="#journeys"]');
   if (onglet) await onglet.click().catch(() => {});
-  await choisirRegion(page, region, audit);
-  return await tournerLesPages(page);
+  const initialSignature = await choisirRegion(page, region, audit);
+  return await tournerLesPages(page, initialSignature);
 }
 
 async function lireMesTrajets(page, resaBucket) {
@@ -495,7 +501,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         const deadline = Date.now() + 10000;
         while (audit.current.pending > 0 && Date.now() < deadline) await sleep(100);
         if (audit.current.pending > 0) throw new Error('réponses encore en cours de traitement');
-        if (pagination.capped || audit.current.responses < pagination.clicks + 1 || audit.current.oversize > 0 || audit.current.raw > audit.current.parsed || audit.current.rejected > 0 || audit.current.errors > 0 || audit.current.repeated > 0) {
+        if (pagination.capped || audit.current.responses < pagination.clicks + 1 || audit.current.oversize > 0 || audit.current.raw > audit.current.parsed || audit.current.rejected > 0 || audit.current.errors > 0 ) {
           throw new Error('couverture non confirmée : pagination, réponse absente/trop volumineuse ou missions rejetées');
         }
         regionsOk++;
