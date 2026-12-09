@@ -198,6 +198,25 @@ jobs:
               print('PLATFORM_FOOTWAY_LINK',key,json.dumps(out[key],ensure_ascii=False))
           pathlib.Path('station-platforms.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
           PY
+      - name: Verify mapped pedestrian topology at bus platforms
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          for city, platform_id in [('Annecy','256214291'),('Annemasse','856139153')]:
+              elements=json.loads(pathlib.Path(city+'-pedestrian-osm.json').read_text())['elements']
+              platform=next(e for e in elements if str(e['id'])==platform_id)
+              def ids(e):
+                  return {str(n) for n in e.get('nodes',[]) } | {str(p['nodeId']) for p in e.get('geometry',[]) if 'nodeId' in p}
+              platform_nodes=ids(platform)
+              links=[]
+              for way in elements:
+                  tags=way.get('tags',{})
+                  if way.get('type')!='way' or tags.get('highway') not in ('footway','pedestrian','steps','path'): continue
+                  if tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'): continue
+                  shared=platform_nodes & ids(way)
+                  if shared: links.append({'wayId':str(way['id']),'sharedNodes':sorted(shared),'level':tags.get('level')})
+              print('PLATFORM_TOPOLOGY',city,json.dumps({'platformId':platform_id,'sharedNodeLinks':links,'status':'shared-node-evidence' if links else 'not-confirmed'}))
+          PY
       - name: Diagnose mapped station-side footway entrances
         run: |
           python3 - <<'PY'
