@@ -56,11 +56,13 @@ jobs:
             const router=W.createRouter({maxRequests:40,intervalMs:1100});
             try {
               // OSM train-station public entrances (not GTFS station centroids):
-              // Annecy Place de la Gare 2618944678; Annemasse Centre Ville 6554779214.
+              // Annecy Place de la Gare 2618944678 (level 0).
+              // Annemasse Centre Ville entrance 7176313278 (level 0); the nearby
+              // entrance 6554779214 is level -1 and must not be used as a surface walk origin.
               // Regional coach stop coordinates are the official Haute-Savoie NeTEx/GTFS points.
               const annecyRail={lat:45.9017891,lon:6.1212859};
               const annecyCoach={lat:45.9016985,lon:6.1201612};
-              const annemasseRail={lat:46.1994824,lon:6.2368366};
+              const annemasseRail={lat:46.1994766,lon:6.236761};
               const annemasseCoach={lat:46.1996235,lon:6.2381237};
               const tacGare={lat:46.198679,lon:6.237623};
               // Use the surveyed endpoints of each OSM coach-platform way, not
