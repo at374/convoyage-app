@@ -152,3 +152,13 @@ test('persistent walking cache never promotes unverified GPS endpoints',async()=
  walks.egress.distanceMeters=1400;walks.egress.endpointsMatched=false;
  const result=w.assessJourney(row,task,walks);assert.equal(result.status,'partial');assert.equal(result.realizable,false);
  });
+
+test('single pedestrian provider rejects direct distances above 3 km without a request',async t=>{
+ let calls=0;
+ const router=w.createRouter({ignFallback:false,intervalMs:0,fetcher:async()=>{calls++;return new Response(JSON.stringify(response()));}});
+ t.after(()=>router.dispose());
+ assert.equal((await router.route(from,{lat:46,lon:6.121})).status,'walk_limit_exceeded');
+ assert.equal(calls,0);
+ assert.equal((await router.route(from,to)).status,'calculated');
+ assert.equal(calls,1);
+});
