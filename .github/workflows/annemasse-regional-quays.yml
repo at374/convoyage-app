@@ -92,6 +92,7 @@ jobs:
                 ['quai routier 11 B',{lat:45.9015109,lon:6.1196654}]
               ];
               const pairs=[
+                ['Annecy GARE QUAI SUD → entrée publique Place de la Gare',{lat:45.9010801,lon:6.1215734},{lat:45.9017891,lon:6.1212859}],
                 ...annecyCoachPlatformEnds.map(([name,point])=>['Annecy GSU3 → '+name,{lat:45.9009495,lon:6.1217338},point]),
                 ['Annecy GSU1 → gare routière', {lat:45.9010801,lon:6.1215734},annecyCoach],
                 ['Annecy GSU2 → gare routière', {lat:45.900912,lon:6.1214606},annecyCoach],
@@ -114,6 +115,8 @@ jobs:
               console.log('CONFIRMED ANNECY COACH PLATFORM ACCESS',JSON.stringify(annecyConfirmed));
               if(!annecyConfirmed.length)
                 throw new Error('No Annecy GSU3 to official coach-platform endpoint is GPS-confirmed within 10 m');
+              if(!results.some(r=>r.name==='Annecy GARE QUAI SUD → entrée publique Place de la Gare'&&r.matched===true))
+                throw new Error('Annecy GARE QUAI SUD to the public Place de la Gare entrance is not GPS-confirmed');
               if(annecyConfirmed.every(r=>r.distance>3000))
                 throw new Error('All confirmed Annecy coach-platform walks exceed the 3 km cumulative walking limit');
               if(!results.some(r=>r.name==='Annemasse gare routière → arrêt TAC Gare'&&r.matched===true))
