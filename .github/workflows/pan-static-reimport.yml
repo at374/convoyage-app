@@ -1,9 +1,6 @@
 name: PAN static GTFS reimport old batches
 on:
   workflow_dispatch:
-  push:
-    branches: [fix/pan-retry-move-vendome]
-    paths: ['.github/workflows/pan-static-reimport.yml']
 permissions:
   contents: write
 jobs:
