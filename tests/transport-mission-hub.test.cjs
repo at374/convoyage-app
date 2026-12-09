@@ -1853,3 +1853,18 @@ test("Annemasse 57 route de Thonon : l'arrêt Centre de Transfusion (avant Les N
  assert.equal(result.picks[0].journey.legs[1].to,'Centre de Transfusion');
  assert.equal(result.picks[0].journey.walkMeters,310);
 });
+
+
+test('same GTFS course prefers measured walking over missing walking distance',()=>{
+ const make=(walkMeters,arrival,offset)=>({durationMinutes:60,departure:at(7,0),arrival,walkMeters,transfers:0,
+  price:{status:'unknown',amounts:{}},feasible:false,scheduled:false,reasons:[],source:'GTFS',
+  legs:[{kind:'transit',mode:'Bus',provider:'TAC',line:'5',fromPoint:HOME,toPoint:{...MISSION,lat:MISSION.lat+offset},departure:at(7,0),
+   gtfsRaw:{network:'TAC',tripId:'same-bus-trip',date:'2026-12-09'}},
+   {kind:'walk',fromPoint:{...MISSION,lat:MISSION.lat+offset},toPoint:MISSION,distanceMeters:walkMeters}]});
+ const unknown=make(undefined,at(8,0),0.01),measured=make(618,at(8,5),0.02);
+ for(const rows of [[unknown,measured],[measured,unknown]]){
+  const result=H.rank(rows);
+  assert.equal(result.total,1);
+  assert.equal(result.picks[0].journey.walkMeters,618);
+ }
+});

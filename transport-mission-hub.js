@@ -1170,8 +1170,10 @@ function rank(items,task={},includeLongWalk=false){
   const k=boardingKey(j);
   if(!k){unboarded.push(j);continue;}
   const old=byBoarding.get(k);
-  const betterWalk=(j.walkMeters||0)<(old?.walkMeters||0);
-  const sameWalk=(j.walkMeters||0)===(old?.walkMeters||0);
+  // Unknown or incomplete walking must never beat a measured walking distance.
+  const measuredWalk=x=>x&&!x.computing&&Number.isFinite(x.walkMeters)&&x.walkMeters>=0&&!(x.legs||[]).some(l=>l.kind==='walk'&&!Number.isFinite(l.distanceMeters))&&!(x.missing||[]).some(r=>/marche.*(?:non calcul|en cours|sans dur)/i.test(r))?x.walkMeters:Infinity;
+  const betterWalk=measuredWalk(j)<measuredWalk(old);
+  const sameWalk=measuredWalk(j)===measuredWalk(old);
   const earlierArrival=ms(j.arrival)<ms(old?.arrival);
   if(!old||boardingQuality(j)>boardingQuality(old)||
      (boardingQuality(j)===boardingQuality(old)&&(betterWalk||(sameWalk&&earlierArrival)))){
