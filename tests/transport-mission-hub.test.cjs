@@ -404,14 +404,16 @@ test('titre combiné officiel : 272 Parcours + zone 10 compté une fois, tram ge
  assert.deepEqual(H.priceOf({legs:[tram]},G.fareFor).amounts,{CHF:3});
 });
 
-test('quota de marches : seuls les trajets proposés bénéficient du complément automatique',async()=>{
+test('marches : tous les candidats sont traités même après le quota initial',async()=>{
  const router={calls:0,route:async()=>{router.calls++;return {status:'unavailable'};}}; // rien de réalisable → recherche complémentaire incluse
  const js=[];for(let i=0;i<12;i++)js.push({source:'A',sources:['A'],legs:[bus(at(7,i*2),at(7,i*2+20),{lat:STOP1.lat+i*0.001,lon:STOP1.lon},{lat:STOP2.lat+i*0.001,lon:STOP2.lon},{line:'D'+i})]});
  const s=H.createSession({tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,30)}],providers:{a:{name:'A',enabled:()=>true,run:async()=>js}},router});
  await new Promise(r=>setTimeout(r,100));
  const v=s.view('Aller'),all=[...v.picks.map(p=>p.journey),...v.others];
- assert.equal(all.filter(j=>/quota/.test(j.statusDetail)).length,4,'8 trajets (16 couples) évalués, 4 signalés');
- assert.ok(router.calls>17&&router.calls<=29,'appels marche : '+router.calls);
+ assert.equal(all.filter(j=>/quota/.test(j.statusDetail)).length,0);
+ assert.equal(all.length,12);
+ assert.ok(all.every(j=>!j.computing&&!j.feasible));
+ assert.ok(router.calls>=24&&router.calls<=36,'appels marche : '+router.calls);
  s.dispose();
 });
 
@@ -1256,7 +1258,7 @@ test('la recherche termine automatiquement les marches du trajet proposé après
  }finally{session.dispose();}
 });
 
-test('trois moteurs partagent le budget piéton de la section',async()=>{
+test('trois moteurs terminent leurs candidats sans valider les marches indisponibles',async()=>{
  let finish,calls=0;
  const final=new Promise(resolve=>{finish=resolve;});
  const providers=Object.fromEntries(['A','B','C'].map((name,group)=>[name,{
@@ -1274,7 +1276,8 @@ test('trois moteurs partagent le budget piéton de la section',async()=>{
  try{
   const v=await final;
   assert.ok(H.selectJourneyCards(v,null).length>0);
-  assert.ok(calls<=29,'appels marche : '+calls);
+  assert.ok(calls>=72&&calls<=108,'appels marche : '+calls);
+  assert.ok([...v.picks.map(p=>p.journey),...v.others].every(j=>!j.computing&&!j.feasible));
  }finally{session.dispose();}
 });
 
