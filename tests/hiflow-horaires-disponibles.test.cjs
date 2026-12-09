@@ -107,3 +107,12 @@ test('synchronisation Hiflow : une réponse réseau partielle conserve les quatr
  assert.equal(rows.length,1);
  for(const k of Object.keys(dates)) assert.equal(rows[0][k],dates[k],k);
 });
+
+
+test('mission disponible sans devis : les créneaux détaillés complètent le résumé',()=>{
+ const m={external_id:'1298765',from:'Annecy',to:'Ambérieu-en-Bugey',status:'available',dates:{pickup_start:'2026-12-10T08:00:00.000Z',delivery_end:'2026-12-10T22:59:00.000Z'}};
+ const dates={pickup_start:'2026-12-10T08:20:00.000Z',pickup_end:'2026-12-10T08:35:00.000Z',delivery_start:'2026-12-10T14:10:00.000Z',delivery_end:'2026-12-10T14:30:00.000Z'};
+ const rows=CPSync.buildRows({cp50_hiflow_missions:{'1298765':m},cp50_hiflow_details:{'1298765':{dates}}},'test-user',{});
+ assert.equal(rows.length,1);
+ for(const k of Object.keys(dates)) assert.equal(rows[0][k],dates[k],k);
+});
