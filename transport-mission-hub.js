@@ -307,7 +307,7 @@ const RAIL_STATION_ACCESS_ANCHORS=[
 function stationAccessAnchor(stop,mode){
  if(mode!=='Train'||!stop)return null;
  const point=pt(stop);if(!point)return null;
- const name=String(stop.stop_name||stop.name||'').trim().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+ const name=String(stop.stop_name||stop.name||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const match=RAIL_STATION_ACCESS_ANCHORS.find(anchor=>anchor.name===name&&meters(point,anchor.reference)<=60);
  return match?{station:match.name,osmNode:match.osmNode,point:{...match.entrance}}:null;
 }
