@@ -60,7 +60,11 @@ if (Array.isArray(v.suites)) { const L = v.suites.slice(0, 8).map(s => ({ id: st
   // options.confidentielHiflow (faux par défaut depuis la V76) : si vrai, les adresses exactes Hiflow restent sur l'ordinateur
   // (contrat conducteur Hiflow : art. 12 confidentialité, Annexe 1 données personnelles).
   function row(userId, platform, kind, m, d, options) {
-    const dates = (m.reseau && m.reseau.dates) || m.dates || {};
+    const dates = {};
+    // Une réponse réseau partielle ne doit pas masquer les dates de la fiche.
+    for (const k of ['pickup_start','pickup_end','delivery_start','delivery_end']) {
+      dates[k] = iso(m.reseau?.dates?.[k]) || iso(m.dates?.[k]);
+    }
     const r = {
       user_id: userId, platform, external_id: cut(m.external_id, 64), kind,
       status: kind === 'acceptee' ? (m.status === 'annulee' || m.status === 'terminee' ? m.status : 'acceptee') : (STATUS[m.status] || 'disponible'),   // V79 : annulée / terminée
