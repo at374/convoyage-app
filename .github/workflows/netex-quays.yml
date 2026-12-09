@@ -151,7 +151,7 @@ jobs:
           python3 - <<'PY'
           import json, urllib.request, urllib.parse
           for label,lat,lon in [('Annecy',45.902047,6.121826),('Annemasse',46.199245,6.236431)]:
-              query=f'[out:json][timeout:40];(nwr(around:250,{lat},{lon})["entrance"];nwr(around:250,{lat},{lon})["public_transport"="platform"];way(around:250,{lat},{lon})["highway"~"footway|pedestrian|steps|path"];nwr(around:250,{lat},{lon})["barrier"];nwr(around:250,{lat},{lon})["highway"="elevator"];);out body geom;'
+              query=f'[out:json][timeout:40];(nwr(around:250,{lat},{lon})["entrance"];nwr(around:250,{lat},{lon})["public_transport"="platform"];nwr(around:250,{lat},{lon})["railway"="platform"];way(around:250,{lat},{lon})["highway"~"footway|pedestrian|steps|path"];nwr(around:250,{lat},{lon})["barrier"];nwr(around:250,{lat},{lon})["highway"="elevator"];);out body geom;'
               data=urllib.parse.urlencode({'data':query}).encode()
               try:
                   import subprocess
@@ -175,7 +175,7 @@ jobs:
                       elements=[]
                       for n in root:
                           tags={t.get('k'):t.get('v') for t in n.findall('tag')}
-                          if not ('entrance' in tags or 'barrier' in tags or tags.get('public_transport')=='platform' or tags.get('highway') in ('footway','pedestrian','steps','path','elevator')): continue
+                          if not ('entrance' in tags or 'barrier' in tags or tags.get('public_transport')=='platform' or tags.get('railway')=='platform' or tags.get('highway') in ('footway','pedestrian','steps','path','elevator')): continue
                           e={'type':n.tag,'id':n.get('id'),'tags':tags}
                           if n.tag=='node': e.update(nodes[n.get('id')],nodeId=n.get('id'))
                           if n.tag=='way': e['geometry']=[dict(nodes[x.get('ref')],nodeId=x.get('ref')) for x in n.findall('nd') if x.get('ref') in nodes]
