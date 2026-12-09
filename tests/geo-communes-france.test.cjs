@@ -89,6 +89,30 @@ test('variantes européennes : nom, code postal, GPS et pays restent cohérents'
   delete require.cache[require.resolve('../geo.js')];
 });
 
+
+test('arrondissements de Paris, Lyon et Marseille se résolvent vers leur commune officielle', async () => {
+  delete require.cache[require.resolve('../geo.js')];
+  const G = require('../geo.js');
+  const rows = [
+    ['75056','Paris','75',48.8566,2.3522],
+    ['69123','Lyon','69',45.7640,4.8357],
+    ['13055','Marseille','13',43.2965,5.3698],
+  ];
+  await G.chargerCommunesFrance(fausseFetch(Array.from({length:30000},(_,i)=>rows[i%rows.length])));
+  for (const alias of ['Paris 09','Paris 9e','Paris 09e arrondissement','Paris 20e']) {
+    assert.equal(G.trouverVille(alias,'75')?.codeInsee,'75056',alias);
+    assert.equal(G.departementMission({from_city:alias,from_department:'75',origin:{postal_code:'75009'}},'origin'),'75',alias);
+  }
+  for (const alias of ['Lyon 3e','Lyon 03','Lyon 1er arrondissement']) {
+    assert.equal(G.trouverVille(alias,'69')?.codeInsee,'69123',alias);
+  }
+  for (const alias of ['Marseille 13e','Marseille 02','Marseille 16e arrondissement']) {
+    assert.equal(G.trouverVille(alias,'13')?.codeInsee,'13055',alias);
+  }
+  assert.equal(G.trouverVille('Paris 21','75'),null,'un numéro hors des 20 arrondissements ne doit pas être normalisé');
+  delete require.cache[require.resolve('../geo.js')];
+});
+
 test('département INSEE prioritaire sur le code postal aéroportuaire, sans confusion étrangère ou homonyme', async () => {
   delete require.cache[require.resolve('../geo.js')];
   const G = require('../geo.js');

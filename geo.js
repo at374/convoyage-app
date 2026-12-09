@@ -109,7 +109,17 @@
 
   // Normalisation réservée aux noms de communes (ligatures, apostrophes échappées, CEDEX).
   const countrySuffix = /\s*\(\s*(FR|AL|AD|AT|BE|BA|BG|BY|CH|CY|CZ|DE|DK|EE|ES|FI|GB|GR|HR|HU|IE|IS|IT|LI|LT|LU|LV|MC|MD|ME|MK|MT|NL|NO|PL|PT|RO|RS|RU|SE|SI|SK|SM|TR|UA|VA|XK)\s*\)\s*$/i;
-  const normCommune = s => norm(String(s || '').replace(countrySuffix, '').replace(/\s*\(\s*(?:\d{2,5}|2[AB])\s*\)\s*$/, '').replace(/\\(?=['’])/g, '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').replace(/\bFrance\s*$/i, '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').trim());
+  const normCommune = s => {
+    const raw = String(s || '').replace(countrySuffix, '').replace(/\s*\(\s*(?:\d{2,5}|2[AB])\s*\)\s*$/, '')
+      .replace(/\\(?=['’])/g, '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae')
+      .replace(/\bFrance\s*$/i, '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').trim();
+    // Les plateformes peuvent envoyer « Paris 09 », « Lyon 3e » ou « Marseille 13e »
+    // comme nom de commune. Ce sont des arrondissements, pas des communes distinctes :
+    // on normalise vers la commune officielle tout en conservant l'adresse et le code postal
+    // d'origine ailleurs pour le géocodage précis.
+    const arrondissement = raw.match(/^\s*(paris|lyon|marseille)\s+(0?[1-9]|1[0-9]|20)(?:\s*(?:er|e|eme|ème|ᵉ))?(?:\s+arrondissement)?\s*$/i);
+    return norm(arrondissement ? arrondissement[1] : raw);
+  };
 
   const DEPARTEMENTS = {}; for (const [code, [nom, region, chefLieu, lat, lng]] of Object.entries(D)) DEPARTEMENTS[code] = { code, nom, region, chefLieu, lat, lng };
   const VILLES = [];
