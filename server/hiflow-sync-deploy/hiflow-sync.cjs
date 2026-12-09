@@ -471,6 +471,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   const missionsBucket = {}, resaBucket = {}, facturesBucket = {}, attenteBucket = {}, devisBucket = {};
   const audit = { current: null };
   const confirmedRegions = new Map();
+  const regionResults = [];
   let statut = 'ok', detail = null, regionsOk = 0, facturesLues = false;
   try {
     const page = await browser.newPage();
@@ -498,6 +499,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
           throw new Error('couverture non confirmée : pagination, réponse absente/trop volumineuse ou missions rejetées');
         }
         regionsOk++;
+        audit.current.coverageOk = true;
         // The successful regional selection is the completeness proof. Do not gate cleanup
         // on parsed postal-code departments: one missing/invalid postcode must not block
         // reconciliation of every other mission in this region.
@@ -506,9 +508,11 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
           confirmedRegions.set(region, new Set(ids));
           try {
             const count = await reconcileRegion(SUPABASE_URL,SERVICE_KEY,USER_ID,region,ids,regionStartedAt);
+            audit.current.removed = count;
             console.log('[hiflow-sync] nettoyage régional confirmé '+region+' : '+count+' mission(s) retirée(s)');
           } catch(e) {
             statut='partiel'; detail='nettoyage '+region+': '+e.message;
+            audit.current.failure = e.message;
             console.error('[hiflow-sync] '+detail);
           }
         } else {
@@ -517,11 +521,13 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       } catch (e) {
         statut = 'partiel';
         detail = `${region}: ${e.message}`;
+        audit.current.failure = e.message;
         // Visible dans les logs Cloud Run (le détail précédent n'était gardé qu'en mémoire et écrasé à
         // chaque région suivante) : signalé le 20/11/2026, plusieurs régions manquantes sans diagnostic possible.
         console.error(`[hiflow-sync] région en échec : ${region} — ${e.message}`);
       } finally {
         const a = audit.current;
+        regionResults.push(`${region}: ${a.coverageOk ? 'lecture OK' : 'lecture non confirmée'}, ${a.ids.size} vues, ${a.removed ?? 'non effectué'} retirées, réponses=${a.responses}, rejetées=${a.rejected}, erreurs=${a.errors}, répétées=${a.repeated}, plafond=${a.capped ?? false}${a.failure ? ' (' + a.failure + ')' : ''}`);
         audit.current = null;
         console.log(`[hiflow-sync] audit région ${region} : réponses=${a.responses} entrées=${a.raw} reconnues=${a.parsed} uniques=${a.ids.size} réponses trop grandes=${a.oversize} rejetées=${a.rejected} erreurs lecture=${a.errors} réponses identiques=${a.repeated} clics pagination=${a.clicks ?? 0} plafond atteint=${a.capped ?? false}`);
       }
@@ -774,7 +780,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   const etatResp = await fetch(`${SUPABASE_URL}/rest/v1/sources_etat?on_conflict=user_id,platform`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify([{ user_id: USER_ID, platform: PLATFORM, lu_le: new Date().toISOString(), maj_le: new Date().toISOString(), ok: statut === 'ok' && regionsOk === REGIONS.length, message: detail || `${rows.length} missions, ${regionsOk}/${REGIONS.length} régions` }]),
+    body: JSON.stringify([{ user_id: USER_ID, platform: PLATFORM, lu_le: new Date().toISOString(), maj_le: new Date().toISOString(), ok: statut === 'ok' && regionsOk === REGIONS.length, message: [`${rows.length} missions, ${regionsOk}/${REGIONS.length} régions`, detail, ...regionResults].filter(Boolean).join(' · ') }]),
   }).catch((e) => { console.error(`[hiflow-sync] écriture sources_etat échouée : ${e.message}`); return null; });
   if (etatResp && !etatResp.ok) console.error(`[hiflow-sync] sources_etat refusé (${etatResp.status}) : ${(await etatResp.text()).slice(0, 300)}`);
 
