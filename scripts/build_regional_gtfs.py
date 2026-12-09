@@ -876,7 +876,28 @@ def courchevel_calendar(z):
 
 def validate(z):
     names = set(z.namelist())
-    missing = [t for t in REQUIRED if t not in names]
+    # A zonal Flex feed may legitimately omit stops.txt. Preserve the original
+    # GeoJSON and booking windows; do not manufacture stops or fixed times.
+    zonal = False
+    if 'stops.txt' not in names and 'locations.geojson' in names and 'stop_times.txt' in names:
+        with z.open('locations.geojson') as f:
+            zones = json.load(f)
+        features = zones.get('features', []) if isinstance(zones, dict) and zones.get('type') == 'FeatureCollection' else []
+        ids = {str(f['id']) for f in features
+               if isinstance(f, dict) and f.get('type') == 'Feature' and f.get('id') is not None
+               and isinstance(f.get('geometry'), dict) and f['geometry'].get('type') in ('Polygon', 'MultiPolygon')}
+        with z.open('stop_times.txt') as f:
+            reader = csv.DictReader(io.TextIOWrapper(f, encoding='utf-8-sig'))
+            zonal = bool(ids) and {'location_id', 'start_pickup_drop_off_window', 'end_pickup_drop_off_window'}.issubset(reader.fieldnames or [])
+            if zonal:
+                count = 0
+                for row in reader:
+                    if row.get('location_id') not in ids or not row.get('start_pickup_drop_off_window') or not row.get('end_pickup_drop_off_window'):
+                        zonal = False
+                        break
+                    count += 1
+                zonal = zonal and count > 0
+    missing = [t for t in REQUIRED if t not in names and not (t == 'stops.txt' and zonal)]
     if missing:
         raise ValueError('tables manquantes : ' + ', '.join(missing))
     if not ({'calendar.txt', 'calendar_dates.txt'} & names):
