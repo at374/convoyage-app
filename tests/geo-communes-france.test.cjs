@@ -168,3 +168,18 @@ test('une adresse BAN locale départage des homonymes quand le code postal ne co
   assert.equal(G.departementMission(m('10 rue Exemple','51480'),'origin'),'51');
   delete require.cache[require.resolve('../geo.js')];
 });
+
+test('les centres des arrondissements ne remplacent pas la commune principale', async () => {
+  delete require.cache[require.resolve('../geo.js')];
+  const G = require('../geo.js');
+  const rows = [['75056','Paris','75',48.8566,2.3522],['75109','Paris 9e Arrondissement','75',48.876,2.337],['75120','Paris 20e Arrondissement','75',48.864,2.399],['69123','Lyon','69',45.764,4.8357],['69383','Lyon 3e Arrondissement','69',45.75,4.86],['13055','Marseille','13',43.2965,5.3698],['13209','Marseille 9e Arrondissement','13',43.23,5.43]];
+  await G.chargerCommunesFrance(fausseFetch(Array.from({length:30000},(_,i)=>rows[i%rows.length])));
+  assert.equal(G.trouverVille('Paris','75').codeInsee,'75056');
+  assert.equal(G.trouverVille('Paris 09','75').codeInsee,'75109');
+  assert.equal(G.trouverVille('Paris 09','75').lat,48.876);
+  assert.equal(G.trouverVille('Paris 20e','75').codeInsee,'75120');
+  assert.equal(G.trouverVille('Lyon 03','69').codeInsee,'69383');
+  assert.equal(G.trouverVille('Marseille 09','13').codeInsee,'13209');
+  assert.equal(G.departementMission({from_city:'Paris 09',origin:{postal_code:'75009'}},'origin'),'75');
+  delete require.cache[require.resolve('../geo.js')];
+});

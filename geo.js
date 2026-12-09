@@ -158,6 +158,12 @@
   // la résolution de communes françaises ORDINAIRES — la liste V garde son utilité pour les cas spéciaux
   // (ex. secteur France-Genève) qui doivent primer sur ce jeu de données en vrac (ajouterVille ignore un
   // doublon : les entrées V/D déjà chargées plus haut restent donc prioritaires).
+  const arrondissementCentres = new Map();
+  function arrondissementKey(nom) {
+    const m = norm(nom).match(/^(paris|lyon|marseille)(?:[ -]+)(0?[1-9]|1[0-9]|20)(?:er|e|eme)?(?: arrondissement)?$/);
+    if (!m || Number(m[2]) > ({paris:20,lyon:9,marseille:16}[m[1]])) return null;
+    return m[1]+' '+Number(m[2]);
+  }
   let communesFranceChargees = false;
   async function chargerCommunesFrance(fetchFn) {
     if (communesFranceChargees) return 0;
@@ -166,6 +172,11 @@
     const j = await r.json();
     if (!Array.isArray(j) || j.length < 30000) throw new Error('communes-france.json invalide ou tronqué');
     for (const [code, nom, dep, lat, lng] of j) {
+      const arr = arrondissementKey(nom);
+      if (arr && /^(?:751(?:0[1-9]|1[0-9]|20)|6938[1-9]|132(?:0[1-9]|1[0-6]))$/.test(String(code))) {
+        arrondissementCentres.set(arr,{nom,dep,lat,lng,codeInsee:String(code),source:'commune_france'});
+        continue;
+      }
       ajouterVille(nom, dep, lat, lng, 'commune_france');
       const matches = (indexVilles.get(normCommune(nom)) || []).filter(v => v.dep === dep);
       if (matches.length === 1) {
@@ -221,6 +232,8 @@
   function trouverVille(nom, dep) {
     const n = normCommune(nom); if (!n) return null;
     const d = codeDepartement(dep);
+    const arrondissement = arrondissementCentres.get(arrondissementKey(nom));
+    if (arrondissement && (!d || d === arrondissement.dep)) return arrondissement;
     const l = indexVilles.get(n) || [];
     if (!d) return l.length === 1 ? l[0] : null;
     const exact = l.filter(v => v.dep === d);
