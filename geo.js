@@ -351,26 +351,29 @@
       return changed;
     }
     const shard = shardPostalEurope(postal);
-    if (paysEuropeShards.has(shard)) return false;
-    if (paysEuropePending.has(shard)) return paysEuropePending.get(shard);
-    const job = (async () => {
-      const r = await fetchFn('data/pays-europe/' + shard + '.json');
-      if (!r?.ok) throw new Error('Index pays Europe indisponible');
-      const data = await r.json();
-      if (!data || Array.isArray(data) || typeof data !== 'object') throw new Error('Index pays Europe invalide');
-      // Index historique : harmoniser les clés en mémoire sans perdre les pays homonymes.
-      const harmonise = Object.create(null);
-      for (const [key, countries] of Object.entries(data)) {
-        const sep = key.indexOf('|');
-        if (sep < 1 || !Array.isArray(countries)) continue;
-        const k = key.slice(0, sep) + '|' + normCommune(key.slice(sep + 1));
-        harmonise[k] = [...new Set([...(harmonise[k] || []), ...countries])];
+    if (!paysEuropeShards.has(shard)) {
+      if (paysEuropePending.has(shard)) await paysEuropePending.get(shard);
+      else {
+        const job = (async () => {
+          const r = await fetchFn('data/pays-europe/' + shard + '.json');
+          if (!r?.ok) throw new Error('Index pays Europe indisponible');
+          const data = await r.json();
+          if (!data || Array.isArray(data) || typeof data !== 'object') throw new Error('Index pays Europe invalide');
+          // Index historique : harmoniser les clés en mémoire sans perdre les pays homonymes.
+          const harmonise = Object.create(null);
+          for (const [key, countries] of Object.entries(data)) {
+            const sep = key.indexOf('|');
+            if (sep < 1 || !Array.isArray(countries)) continue;
+            const k = key.slice(0, sep) + '|' + normCommune(key.slice(sep + 1));
+            harmonise[k] = [...new Set([...(harmonise[k] || []), ...countries])];
+          }
+          paysEuropeShards.set(shard, harmonise);
+          return true;
+        })().finally(() => paysEuropePending.delete(shard));
+        paysEuropePending.set(shard,job);
+        await job;
       }
-      paysEuropeShards.set(shard, harmonise);
-      return true;
-    })().finally(() => paysEuropePending.delete(shard));
-    paysEuropePending.set(shard,job);
-    await job;
+    }
     // Un code postal étranger à 5 chiffres peut être absent de l’index postal partiel.
     // Ne pas conclure « pays inconnu » : tenter ensuite l’index européen des noms de communes,
     // puis départager les homonymes avec les coordonnées GPS lorsqu’elles existent.
