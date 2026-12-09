@@ -23,6 +23,16 @@ jobs:
               return ''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c))
           stops=rows('stops.txt')
           selected=[s for s in stops if any(city in norm(s.get('stop_name','')) for city in ('annecy','annemasse')) and any(word in norm(s.get('stop_name','')) for word in ('gare','quai','industrie','zola'))]
+          print('ARCHIVE MEMBERS',z.namelist()[:40])
+          print('STOP COUNT',len(stops))
+          print('STOP SAMPLE',json.dumps(stops[:3],ensure_ascii=False))
+          def near(s):
+              try:
+                  lat,lon=float(s['stop_lat']),float(s['stop_lon'])
+                  return any(abs(lat-a)<0.004 and abs(lon-b)<0.005 for a,b in [(45.902047,6.121826),(46.199245,6.236431)])
+              except (ValueError,KeyError,TypeError):
+                  return False
+          selected=[s for s in stops if s in selected or near(s)]
           ids={s['stop_id'] for s in selected}
           print('REGIONAL QUAYS',json.dumps(selected,ensure_ascii=False))
           print('REGIONAL TRANSFERS',json.dumps([r for r in rows('transfers.txt') if r.get('from_stop_id') in ids or r.get('to_stop_id') in ids],ensure_ascii=False))
