@@ -3665,8 +3665,10 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    [batch,rest]=selectWithinBudget(rest,coachSource?8:16);
    await walkBatch(batch);
   }
-  for(const t of rest){ // au-delà : visibles, marches non calculées pour préserver le quota Valhalla
-   replace(t,assess({...t.j,missing:[...(t.j.missing||[]),'marches non calculées (quota de la fiche)']},s.task,fareFor));
+  // Complete remaining candidates in bounded batches instead of leaving them permanently unmeasured.
+  // The shared pedestrian router/cache still enforces its own request and timeout limits.
+  for(let offset=0;offset<rest.length&&!disposed;offset+=4){
+   await walkBatch(rest.slice(offset,offset+4));
   }
   if(!disposed)emit(label);
  }
