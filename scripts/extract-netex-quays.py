@@ -31,7 +31,11 @@ def extract_roots(documents):
     stopplace_quays = {}
     for place in root.iter():
         if local(place.tag) == 'StopPlace' and place.get('id'):
-            stopplace_quays[place.get('id')] = [q.get('id') for q in place.iter() if local(q.tag) == 'Quay' and q.get('id')]
+            stopplace_quays.setdefault(place.get('id'), set()).update(q.get('id') for q in place.iter() if local(q.tag) == 'Quay' and q.get('id'))
+    quay_places = {}
+    for place, ids in stopplace_quays.items():
+        for ident in ids:
+            quay_places.setdefault(ident, set()).add(place)
     for node in root.iter():
         if local(node.tag) != 'PassengerStopAssignment':
             continue
@@ -57,7 +61,7 @@ def extract_roots(documents):
             continue
         if not (math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180):
             continue
-        parent_places = [p for p, ids in stopplace_quays.items() if quay.get('id') in ids]
+        parent_places = quay_places.get(quay.get('id'), set())
         assigned_places = [p for p in parent_places if p in stopplace_assignments]
         exact_place_refs = set()
         for place in assigned_places:
