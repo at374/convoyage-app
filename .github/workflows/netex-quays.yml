@@ -366,6 +366,11 @@ jobs:
             ['Annecy SNCF arrival to Sibra Gare Quai Sud GSU1',{lat:45.902047,lon:6.121826},platforms.annecy_sibra_gsu1],
             ['Annemasse SNCF arrival to coach bay 1',{lat:46.199245,lon:6.236431},platforms.annemasse_coach_bay_1]
           ];
+          for(const area of platforms.annecy_sibra_gsu1.pedestrianAreaCandidates||[]){
+            for(const vertex of area.vertices||[]){
+              pairs.push(['Annecy SNCF to GSU1 area vertex '+(vertex.nodeId||vertex.lat),{lat:45.902047,lon:6.121826},{...vertex,resolved:false,accessWayId:area.wayId,gapToPlatformMeters:0,evidence:'area-containment-only'}]);
+            }
+          }
           const report={generatedAt:new Date().toISOString(),pairs:[]};
           (async()=>{
             let failures=0;
