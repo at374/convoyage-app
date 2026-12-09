@@ -1158,9 +1158,13 @@ function rank(items,task={},includeLongWalk=false){
   const k=boardingKey(j);
   if(!k){unboarded.push(j);continue;}
   const old=byBoarding.get(k);
+  const betterWalk=(j.walkMeters||0)<(old?.walkMeters||0);
+  const sameWalk=(j.walkMeters||0)===(old?.walkMeters||0);
+  const earlierArrival=ms(j.arrival)<ms(old?.arrival);
   if(!old||boardingQuality(j)>boardingQuality(old)||
-     (boardingQuality(j)===boardingQuality(old)&&((j.walkMeters||0)<(old.walkMeters||0)||
-      (j.walkMeters||0)===(old.walkMeters||0)&&ms(j.arrival)<ms(old.arrival)))byBoarding.set(k,j);
+     (boardingQuality(j)===boardingQuality(old)&&(betterWalk||(sameWalk&&earlierArrival)))){
+   byBoarding.set(k,j);
+  }
  }
  all=[...byBoarding.values(),...unboarded];
  // Une arrivée des heures avant la prise en charge n'est pas un bon compromis.
