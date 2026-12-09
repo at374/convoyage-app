@@ -240,6 +240,26 @@ jobs:
                         'platformRef':platform.get('tags',{}).get('ref'),'accessWayId':way['id'],
                         'accessHighway':way.get('tags',{}).get('highway'),'accessLevel':way.get('tags',{}).get('level'),
                         'lat':point['lat'],'lon':point['lon'],'gapToPlatformMeters':round(gap,2)}
+              # Area containment is diagnostic only: barriers and levels still require verification.
+              def inside(p,ring):
+                  x,y=p['lon'],p['lat']
+                  hit=False
+                  for a,b in zip(ring,ring[1:]):
+                      ay,by=a['lat'],b['lat']
+                      if (ay>y)!=(by>y) and x<(b['lon']-a['lon'])*(y-ay)/(by-ay)+a['lon']:
+                          hit=not hit
+                  return hit
+              areas=[]
+              for area in elements:
+                  tags=area.get('tags',{})
+                  ring=area.get('geometry',[])
+                  if tags.get('highway')!='pedestrian' or tags.get('area')!='yes' or len(ring)<4 or ring[0]!=ring[-1]: continue
+                  if tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'): continue
+                  contained=sum(inside(p,ring) for p in platform['geometry'])
+                  if contained:
+                      areas.append({'wayId':str(area['id']),'containedVertices':contained,'level':tags.get('level'),'status':'diagnostic-only'})
+              out[key]['pedestrianAreaCandidates']=areas
+              print('PLATFORM_AREA_CANDIDATES',key,json.dumps(areas))
               print('PLATFORM_FOOTWAY_LINK',key,json.dumps(out[key],ensure_ascii=False))
           pathlib.Path('station-platforms.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
           PY
