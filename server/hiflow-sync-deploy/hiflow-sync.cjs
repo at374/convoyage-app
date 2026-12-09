@@ -549,6 +549,34 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     }
   }
 
+  // Preserve a previously complete window only when the current known bound agrees.
+  // Never combine bounds from two different appointments.
+  for (const kind of ['disponible','acceptee']) {
+    const incomplete = rows.filter(r=>r.kind===kind && /^\d{5,10}$/.test(String(r.external_id)) &&
+      (!r.pickup_start || !r.pickup_end || !r.delivery_start || !r.delivery_end));
+    for(let i=0;i<incomplete.length;i+=100){
+      const batch=incomplete.slice(i,i+100);
+      const params=new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.'+kind,external_id:'in.('+batch.map(r=>r.external_id).join(',')+')',select:'external_id,pickup_start,pickup_end,delivery_start,delivery_end'});
+      const response=await fetch(SUPABASE_URL+'/rest/v1/missions?'+params,{headers:{apikey:SERVICE_KEY,Authorization:'Bearer '+SERVICE_KEY}});
+      if(!response.ok) throw new Error('lecture des créneaux précédents impossible : '+response.status);
+      const previous=new Map((await response.json()).map(r=>[String(r.external_id),r]));
+      for(const row of batch){
+        const prior=previous.get(String(row.external_id));
+        if(!prior) continue;
+        for(const prefix of ['pickup','delivery']){
+          const a=prefix+'_start', b=prefix+'_end';
+          if(row[a] && row[b]) continue;
+          if(!prior[a] || !prior[b] || Date.parse(prior[a])>Date.parse(prior[b])) continue;
+          if(!row[a] && !row[b]) continue;
+          if(row[a] && Date.parse(row[a])!==Date.parse(prior[a])) continue;
+          if(row[b] && Date.parse(row[b])!==Date.parse(prior[b])) continue;
+          row[a]=row[a] || prior[a]; row[b]=row[b] || prior[b];
+        }
+      }
+    }
+  }
+  console.log('[hiflow-sync] couverture après fusion : '+JSON.stringify({total:availableRows.length,complete:availableRows.filter(r=>r.pickup_start&&r.pickup_end&&r.delivery_start&&r.delivery_end).length}));
+
   await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'missions', rows, 'user_id,platform,external_id,kind');
 
   // Sécurité (comme purgerApresLecture côté téléphone) : ne JAMAIS marquer « plus_vue » sur une lecture
