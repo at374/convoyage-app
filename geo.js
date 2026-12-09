@@ -338,9 +338,9 @@
   async function chargerPaysEuropeMission(m, cote, fetchFn) {
     const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
     const postal = postalMission(m,cote), nom = m[pre + '_city'] || p.city;
+    const dep = codeDepartement(m[pre + '_department'] || p.department || p.dep);
     if (!nom || !communesFranceChargees || paysMission(m,cote)) return false;
     if (!postal) {
-      const dep = codeDepartement(m[pre+'_department']);
       if (aliasCommune(nom,dep) || (indexVilles.get(normCommune(nom)) || []).some(v=>DEPARTEMENTS[v.dep])) return false;
       const changed = await chargerPaysEuropeNom(nom,fetchFn);
       const candidates = paysEuropeNoms.get(normCommune(nom)) || [];
@@ -375,7 +375,7 @@
     // Ne pas conclure « pays inconnu » : tenter ensuite l’index européen des noms de communes,
     // puis départager les homonymes avec les coordonnées GPS lorsqu’elles existent.
     if (paysEuropeParPostal(nom,postal)) return true;
-    if (!(indexVilles.get(normCommune(nom)) || []).some(v => DEPARTEMENTS[v.dep]) && !aliasCommune(nom,codeDepartement(d))) {
+    if (!(indexVilles.get(normCommune(nom)) || []).some(v => DEPARTEMENTS[v.dep]) && !aliasCommune(nom,dep)) {
       const changed = await chargerPaysEuropeNom(nom,fetchFn);
       const candidates = paysEuropeNoms.get(normCommune(nom)) || [];
       if (candidates.length === 1) return true;
