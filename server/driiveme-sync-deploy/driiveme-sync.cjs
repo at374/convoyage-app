@@ -409,7 +409,8 @@ async function dmPages(page, cote, idVille) {
     let nouveaux = 0; for (const m of x.missions) if (!out.has(m.external_id)) { out.set(m.external_id, m); nouveaux++; }
     if (x.cartes < TAILLE_PAGE) { complet = true; break; }
     // Une page pleine sans nouvel identifiant indique une pagination répétée ou bloquée :
-    // arrêter sans la déclarer complète, pour ne pas valider une couverture fictive.
+    // arrêter immédiatement sans la déclarer complète, pour ne pas valider une couverture fictive.
+    if (nouveaux === 0) break;
   }
   return { missions: [...out.values()], pages, complet };
 }
