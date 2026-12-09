@@ -349,3 +349,38 @@ jobs:
         with:
           name: official-rail-quay-endpoints
           path: official-rail-quay-endpoints.json
+
+      - name: Compare official rail quay endpoints with mapped public pedestrian access
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, math
+          def distance(a,b):
+              p,q=math.radians(a['lat']),math.radians(b['lat'])
+              h=math.sin((q-p)/2)**2+math.cos(p)*math.cos(q)*math.sin(math.radians(b['lon']-a['lon'])/2)**2
+              return 12742000*math.asin(min(1,math.sqrt(h)))
+          report={}
+          for city,quays in json.loads(pathlib.Path('official-rail-quay-endpoints.json').read_text()).items():
+              elements=json.loads(pathlib.Path(city+'-pedestrian-osm.json').read_text())['elements']
+              rows=[]
+              for quay in quays:
+                  for end in ('start','end'):
+                      candidates=[]
+                      for way in elements:
+                          tags=way.get('tags',{})
+                          if way.get('type')!='way' or tags.get('highway') not in ('footway','pedestrian','steps','path'): continue
+                          if tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'): continue
+                          for point in way.get('geometry',[]):
+                              gap=distance(quay[end],point)
+                              if gap<=30:
+                                  candidates.append(dict(gapMeters=round(gap,2),wayId=way['id'],point=point,tags=tags))
+                      rows.append(dict(track=quay['track'],endpoint=end,coordinate=quay[end],status='not-confirmed',candidates=sorted(candidates,key=lambda x:x['gapMeters'])[:5]))
+              report[city]=rows
+              print('RAIL_ACCESS_CANDIDATES',city,json.dumps(rows,ensure_ascii=False))
+          pathlib.Path('rail-access-candidates.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: rail-access-candidates
+          path: rail-access-candidates.json
