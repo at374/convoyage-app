@@ -25,6 +25,52 @@ jobs:
           assert rows[0]['scheduledStopPointRefs'] == ['s1','s2']
           print(rows)
           PY
+      - name: Test stop-place assignments only resolve a single-quay station
+        run: |
+          python3 - <<'PY'
+          import runpy, io
+          extract=runpy.run_path('scripts/extract-netex-quays.py')['extract']
+          xml=b'''<PublicationDelivery xmlns="http://www.netex.org.uk/netex">
+            <StopPlace id="single"><Quay id="q-single"><Centroid><Location><Longitude>6.1</Longitude><Latitude>45.9</Latitude></Location></Centroid></Quay></StopPlace>
+            <StopPlace id="multi"><Quay id="q-a"><Centroid><Location><Longitude>6.2</Longitude><Latitude>46.0</Latitude></Location></Centroid></Quay><Quay id="q-b"><Centroid><Location><Longitude>6.3</Longitude><Latitude>46.1</Latitude></Location></Centroid></Quay></StopPlace>
+            <PassengerStopAssignment><ScheduledStopPointRef ref="scheduled-single"/><StopPlaceRef ref="single"/></PassengerStopAssignment>
+            <PassengerStopAssignment><ScheduledStopPointRef ref="scheduled-multi"/><StopPlaceRef ref="multi"/></PassengerStopAssignment>
+          </PublicationDelivery>'''
+          rows={row['id']:row for row in extract(io.BytesIO(xml),'fixture')}
+          assert rows['q-single']['scheduledStopPointRefs']==['scheduled-single']
+          assert rows['q-single']['assignedStopPlaceRefs']==['single']
+          assert rows['q-single']['ambiguousStopPlaceRefs']==[]
+          for quay in ('q-a','q-b'):
+              assert rows[quay]['scheduledStopPointRefs']==[]
+              assert rows[quay]['assignedStopPlaceRefs']==['multi']
+              assert rows[quay]['ambiguousStopPlaceRefs']==['multi']
+          print('Single-quay resolution and multi-quay ambiguity: OK')
+          PY
+      - name: Test cross-file quay references
+        run: |
+          python3 - <<'PY'
+          import runpy, xml.etree.ElementTree as ET
+          extract=runpy.run_path('scripts/extract-netex-quays.py')['extract_roots']
+          places=ET.fromstring('<Root><StopPlace id="p"><Quay id="q"><Centroid><Location><Longitude>6.1</Longitude><Latitude>45.9</Latitude></Location></Centroid></Quay></StopPlace></Root>')
+          refs=ET.fromstring('<Root><PassengerStopAssignment><ScheduledStopPointRef ref="s"/><StopPlaceRef ref="p"/></PassengerStopAssignment></Root>')
+          rows=list(extract([(places,'places.xml'),(refs,'refs.xml')]))
+          assert len(rows)==1
+          assert rows[0]['scheduledStopPointRefs']==['s']
+          assert rows[0]['source']=='places.xml'
+          assert rows[0]['pedestrianAccessConfirmed'] is False
+          print('Cross-file linkage OK')
+          second=ET.fromstring('<Root><StopPlace id="p"><Quay id="q2"><Centroid><Location><Longitude>6.2</Longitude><Latitude>46.0</Latitude></Location></Centroid></Quay></StopPlace></Root>')
+          rows=list(extract([(places,'places.xml'),(refs,'refs.xml'),(second,'second.xml')]))
+          assert len(rows)==2
+          assert all(row['scheduledStopPointRefs']==[] and row['ambiguousStopPlaceRefs']==['p'] for row in rows)
+          print('Repeated stop-place ambiguity OK')
+          linked=ET.fromstring('<Root><StopPlace id="p"><quays><QuayRef ref="q"/><QuayRef ref="q2"/></quays></StopPlace></Root>')
+          rows=list(extract([(places,'places.xml'),(refs,'refs.xml'),(linked,'linked.xml')]))
+          assert len(rows)==1
+          assert rows[0]['scheduledStopPointRefs']==[]
+          assert rows[0]['ambiguousStopPlaceRefs']==['p']
+          print('External quay reference ambiguity OK')
+          PY
       - name: Discover official Haute-Savoie NeTEx download
         run: |
           python3 - <<'PY'
