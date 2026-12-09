@@ -383,7 +383,13 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     const diagnosticId = String(process.env.HIFLOW_W_DIAGNOSTIC_JOURNEY || '1302204');
     const diagnosticVisible = Object.values(devisBucket).some(q => String(q.id_journey) === diagnosticId && !/^(rejected|deleted|refused|cancelled|expired|draft)$/i.test(q.statut)) || Object.values(missionsBucket).some(m => String(m.external_id) === diagnosticId);
     const diagnostic = /^\d{6,9}$/.test(diagnosticId) && diagnosticVisible ? [diagnosticId] : [];
-    const ids = [...new Set([...diagnostic,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,5);
+    const horairesIncomplets = Object.values(missionsBucket).filter(m => /^\d{6,9}$/.test(String(m.external_id)) &&
+      ['pickup_start','pickup_end','delivery_start','delivery_end'].some(k=>!m.dates?.[k]&&!m.reseau?.dates?.[k]))
+      .map(m=>String(m.external_id)).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+    const offsetHoraires = horairesIncomplets.length ? Math.floor(Date.now()/600000)*2 % horairesIncomplets.length : 0;
+    const prioritairesHoraires = horairesIncomplets.slice(offsetHoraires).concat(horairesIncomplets.slice(0,offsetHoraires)).slice(0,2);
+    const ids = [...new Set([...diagnostic,...prioritairesHoraires,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,5);
+    console.log('[hiflow-sync] fiches horaires incomplètes : '+horairesIncomplets.length+' · ciblées : '+ids.filter(id=>horairesIncomplets.includes(id)).length);
     console.log('[hiflow-sync] option W diagnostic : '+(diagnosticVisible?'mission ciblée présente':'mission ciblée absente des données lues'));
     const limite = Date.now() + 30000;
     let confirms = 0, redirections = 0, nonConfirmes = 0, tentatives = 0;
