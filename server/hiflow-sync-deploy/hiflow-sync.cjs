@@ -470,6 +470,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const missionsBucket = {}, resaBucket = {}, facturesBucket = {}, attenteBucket = {}, devisBucket = {};
   const audit = { current: null };
+  const confirmedRegions = new Map();
   let statut = 'ok', detail = null, regionsOk = 0, facturesLues = false;
   try {
     const page = await browser.newPage();
@@ -501,6 +502,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         const departments = REGION_DEPARTMENTS[region];
         const ids = audit.current.ids;
         if (departments && [...ids].every(id => departments.includes(String(missionsBucket[id]?.from_department || '').toUpperCase()))) {
+          confirmedRegions.set(region, new Set(ids));
           try {
             const count = await reconcileRegion(SUPABASE_URL,SERVICE_KEY,USER_ID,region,ids,regionStartedAt);
             console.log('[hiflow-sync] disparues '+region+' : '+count);
@@ -602,6 +604,16 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     await browser.close();
   }
 
+  // A later detail or unfiltered response cannot revive an absent regional mission.
+  for (const [id, mission] of Object.entries(missionsBucket)) {
+    const department = String(mission.from_department || '').toUpperCase();
+    for (const [region, ids] of confirmedRegions) {
+      if (REGION_DEPARTMENTS[region].includes(department) && !ids.has(id)) {
+        delete missionsBucket[id];
+        break;
+      }
+    }
+  }
   const store = {
     cp50_hiflow_missions: missionsBucket,
     cp72_acceptees: { Hiflow: resaBucket },
