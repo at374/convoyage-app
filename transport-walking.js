@@ -163,6 +163,8 @@ function validateIGN(data,from,to){
  return {status:'calculated',mode:'pedestrian',provider:'IGN / BD TOPO',endpoint:IGN_ENDPOINT,retrievedAt:new Date().toISOString(),from:{...from},to:{...to},durationSeconds:t,distanceMeters:d,geometry,steps:[],startGapMeters:startGap,endGapMeters:endGap,endpointsMatched:startGap<=10&&endGap<=10,realWorldAccessConfirmed:false,timeSpecific:false};
 }
 function walkingBudgetMeters(r){return r.distanceMeters+Math.max(0,Number(r.startGapMeters)||0)+Math.max(0,Number(r.endGapMeters)||0);}
+// Timing allowance only: endpoint gaps do not prove pedestrian connectivity.
+function walkingBudgetSeconds(r){return r.durationSeconds+Math.ceil(Math.max(0,walkingBudgetMeters(r)-r.distanceMeters));}
 function createRouter(options={}){
  const primary=createSingleRouter(options);
  if(options.mode==='bicycle')return primary;
@@ -218,9 +220,9 @@ function assessJourney(row,task,walks){
   if(!Number.isFinite(transferStart)||!Number.isFinite(transferEnd)||transferStart<departure||transferEnd<transferStart||transferEnd>arrival||
      instant(row.legs[0].departure)!==departure||instant(row.legs[1].arrival)!==arrival)return {...base,status:'unknown'};
  }
- const access=matches(walks.access,task.from,row.originStop)?walks.access.durationSeconds:null;
- const egress=matches(walks.egress,row.destinationStop,task.to)?walks.egress.durationSeconds:null;
- const transfer=matches(walks.transfer,row.transferStop,row.transferDestinationStop)?walks.transfer.durationSeconds:null;
+ const access=matches(walks.access,task.from,row.originStop)?walkingBudgetSeconds(walks.access):null;
+ const egress=matches(walks.egress,row.destinationStop,task.to)?walkingBudgetSeconds(walks.egress):null;
+ const transfer=matches(walks.transfer,row.transferStop,row.transferDestinationStop)?walkingBudgetSeconds(walks.transfer):null;
  const totalWalkMeters=[walks.access,walks.egress,row.interNetwork?walks.transfer:null].reduce((sum,r)=>sum+(r?.status==='calculated'&&Number.isFinite(r.distanceMeters)?walkingBudgetMeters(r):0),0);
  if(totalWalkMeters>3000||[walks.access,walks.egress,row.interNetwork?walks.transfer:null].some(r=>r?.status==='walk_limit_exceeded'))return {...base,status:'walk_limit_exceeded',totalWalkMeters};
  let status='partial';
