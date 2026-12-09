@@ -442,7 +442,7 @@ jobs:
                   const route=validateIGN(data,from,to);
                   const result={resource,status:route.endpointsMatched?'matched':'not-confirmed',distanceMeters:route.distanceMeters,startGapMeters:route.startGapMeters,endGapMeters:route.endGapMeters,geometryStart:route.geometry[0],geometryEnd:route.geometry.at(-1),accessWayId:to.accessWayId,gapToPlatformMeters:to.gapToPlatformMeters};
                   entry.attempts.push(result);
-                  console.log('REAL_PLATFORM_ROUTE',JSON.stringify(result));
+                  console.log('REAL_PLATFORM_ROUTE',JSON.stringify({label,...result}));
                   if(route.endpointsMatched && to.resolved===true)entry.verified=true;
                 }catch(error){entry.attempts.push({resource,error:error.message});}
                 await new Promise(resolve=>setTimeout(resolve,1000));
@@ -465,7 +465,9 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: station-pedestrian-osm
-          path: '*-pedestrian-osm.json'
+          path: |
+            *-pedestrian-osm.json
+            *-rail-shared-access.json
           if-no-files-found: warn
       - name: Discover official SNCF coach stop and platform datasets
         if: ${{ !cancelled() }}
