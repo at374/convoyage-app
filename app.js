@@ -962,6 +962,19 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     Object.defineProperty(copy,'_cpTimingOriginal',{value:timing.original});
     return copy;
   }
+  // Retrouver la mission acceptée qui précède réellement la mission affichée.
+  // Une mission terminée peut servir de contexte ; une mission annulée/refusée ne le peut pas.
+  function previousAcceptedMission(current, rows) {
+    const start = Date.parse(current?.pickup_start || '');
+    if (!Number.isFinite(start)) return null;
+    return (Array.isArray(rows) ? rows : [])
+      .filter(x => x && RT.cle(x) !== RT.cle(current) &&
+        (x.kind === 'acceptee' || x.status === 'acceptee') &&
+        !['annulee','cancelled','canceled','refusee'].includes(String(x.status || '').toLowerCase()))
+      .map(mission => ({ mission, finish: RT.fin(missionForPlanning(mission)) }))
+      .filter(x => Number.isFinite(Number(x.finish?.t)) && Number(x.finish.t) <= start)
+      .sort((a,b) => Number(b.finish.t) - Number(a.finish.t))[0]?.mission || null;
+  }
   // V281 : une réservation Otoqi qui n'est plus dans « Réservées » et qui est revenue dans « Disponibles » (vue plus récemment) n'est plus une mission acceptée : elle ne doit pas rester dans l'Agenda.
   const planningMissions = () => {
     const l = deLEdition(etat.missions), vues = new Map();
@@ -2619,9 +2632,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         'Date de service à vérifier : ' + y51ServiceDay + ' (heure locale Europe/Paris).' :
         'Date de livraison absente : impossible de choisir le bon calendrier de circulation.';
       const endTime = Date.parse(transportDelivery || ''); // Une heure de début de livraison n'est pas une heure de fin.
-      const next = Number.isFinite(endTime) ? planningMissions()
+      const missionsPlanifiees = planningMissions();
+      const previousMission = previousAcceptedMission(m, missionsPlanifiees);
+      const previousFinish = previousMission ? RT.fin(missionForPlanning(previousMission)) : null;
+      const next = Number.isFinite(endTime) ? missionsPlanifiees
         .filter(x => x && RT.cle(x) !== RT.cle(m) && (x.kind === 'acceptee' || x.status === 'acceptee') &&
-          !['annulee', 'cancelled', 'canceled', 'refusee'].includes(String(x.status || '').toLowerCase()) &&
+          !['annulee', 'cancelled', 'canceled', 'refusee', 'terminee', 'completed'].includes(String(x.status || '').toLowerCase()) &&
           Number.isFinite(Date.parse(x.pickup_start || '')) &&
           Date.parse(x.pickup_start) > endTime)
         .sort((a,b) => Date.parse(a.pickup_start) - Date.parse(b.pickup_start))[0] : null;
@@ -2769,6 +2785,25 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         }
       };
       panel.appendChild(planningBox);
+      // Contexte chronologique : afficher les missions qui encadrent la mission ouverte.
+      // Seule la mission suivante alimente la jonction automatique ; la précédente reste informative.
+      if (previousMission || next) {
+        const neighbours = document.createElement('div');
+        neighbours.className = 'doux cp-transport-neighbours';
+        neighbours.setAttribute('aria-label', 'Missions précédente et suivante');
+        const neighbourLine = (label, mission, when, estimated) => {
+          if (!mission) return;
+          const line = document.createElement('p');
+          const originText = locationText(mission.origin_address || mission.from_address, mission.from_city, G.departementMission(mission, 'origin'));
+          const destinationText = locationText(mission.destination_address || mission.to_address, mission.to_city, G.departementMission(mission, 'destination'));
+          line.textContent = label + ' · ' + (originText || 'Départ non renseigné') + ' → ' + (destinationText || 'Arrivée non renseignée') +
+            ' · ' + (when ? formatParis(when) : 'horaire non renseigné') + (estimated ? ' (estimée)' : '');
+          neighbours.appendChild(line);
+        };
+        neighbourLine('Mission précédente', previousMission, previousFinish?.t, previousFinish?.estimee);
+        neighbourLine('Mission suivante', next, next?.pickup_start, false);
+        panel.appendChild(neighbours);
+      }
       // Suivi GPS : à l'arrivée détectée, puis toutes les 5 min, les transports sont recalculés à partir de l'heure réelle (les départs passés disparaissent).
       {
         const suivreHorloge = () => {
