@@ -1789,10 +1789,10 @@ test('partial journeys with missing walks remain visible only as unconfirmed dia
   price:{status:'unknown',amounts:{}},legs:[{kind:'transit',mode:'Train',line:'TER',fromPoint:HOME,toPoint:MISSION}],
   reasons:[],feasible:false,scheduled:true};
  const incomplete=[
-  {...base,reasons:['marche depuis l’adresse exacte de départ non calculée']},
-  {...base,reasons:['marche jusqu’à l’adresse exacte d’arrivée non calculée']},
-  {...base,reasons:['marche de correspondance à Gare non calculée']},
-  {...base,reasons:['positions GPS de marche non vérifiées : arrêt → adresse']}
+  {...base,legs:[{...base.legs[0],line:'TER-A'}],reasons:['marche depuis l’adresse exacte de départ non calculée']},
+  {...base,legs:[{...base.legs[0],line:'TER-B'}],reasons:['marche jusqu’à l’adresse exacte d’arrivée non calculée']},
+  {...base,legs:[{...base.legs[0],line:'TER-C'}],reasons:['marche de correspondance à Gare non calculée']},
+  {...base,legs:[{...base.legs[0],line:'TER-D'}],reasons:['positions GPS de marche non vérifiées : arrêt → adresse']}
  ];
  const result=H.rank([...incomplete.map(j=>({...j,feasible:false,scheduled:false})),{...base,source:'complete'}]);
  assert.equal(result.total,5,'les propositions incomplètes restent visibles pour expliquer le diagnostic');
@@ -1800,7 +1800,7 @@ test('partial journeys with missing walks remain visible only as unconfirmed dia
 test('same first GTFS vehicle prefers the shorter final walking connection over a later alighting stop',()=>{
  const make=(walkMeters,arrival)=>({durationMinutes:60,departure:at(7,0),arrival,walkMeters,transfers:0,
   price:{status:'unknown',amounts:{}},feasible:true,scheduled:true,reasons:[],source:'GTFS',
-  legs:[{kind:'transit',mode:'Bus',provider:'Cars Région',line:'T',fromPoint:HOME,toPoint:MISSION,
+  legs:[{kind:'transit',mode:'Bus',provider:'Cars Région',line:'T',fromPoint:HOME,toPoint:{...MISSION,lat:MISSION.lat+(walkMeters/100000)},
    gtfsRaw:{network:'Cars Région Savoie',tripId:'same-bus-trip',date:'2026-12-09'}},
    {kind:'walk',fromPoint:MISSION,toPoint:MISSION,distanceMeters:walkMeters}]});
  const result=H.rank([make(1400,at(8,0)),make(650,at(8,5))]);
