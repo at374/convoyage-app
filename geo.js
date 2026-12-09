@@ -434,7 +434,7 @@
     if (communesFranceChargees && !(indexVilles.get(normCommune(nom)) || []).some(v => DEPARTEMENTS[v.dep])) {
       const inferred = paysEuropeParPostal(nom, postal);
       if (inferred) return inferred;
-      if (!postal && !aliasCommune(nom,codeDepartement(d))) {
+      if (!aliasCommune(nom,dep)) {
         const byName = paysEuropeParNom(nom);
         if (byName) return byName;
         const byGps = paysEuropeParGps(nom,paysEuropeNoms.get(normCommune(nom)),p);
