@@ -610,7 +610,8 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       }
     }
   }
-  console.log('[hiflow-sync] couverture après fusion : '+JSON.stringify({total:availableRows.length,complete:availableRows.filter(r=>r.pickup_start&&r.pickup_end&&r.delivery_start&&r.delivery_end).length}));
+  { const currentAvailable = rows.filter(r=>r.kind==='disponible'&&r.status==='disponible');
+    console.log('[hiflow-sync] couverture après fusion : '+JSON.stringify({total:currentAvailable.length,complete:currentAvailable.filter(r=>r.pickup_start&&r.pickup_end&&r.delivery_start&&r.delivery_end).length})); }
 
   await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'missions', rows, 'user_id,platform,external_id,kind');
 
