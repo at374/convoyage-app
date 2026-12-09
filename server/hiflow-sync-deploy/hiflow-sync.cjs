@@ -458,6 +458,13 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   };
   const rows = CPSync.buildRows(store, USER_ID, { plateformes: ['Hiflow'] }).map((r) => ({ ...r, first_seen_at: undefined }));
 
+  // Mesurer la couverture sans confondre une date limite générique avec un créneau complet.
+  const availableRows = rows.filter(r => r.kind === 'disponible' && r.status === 'disponible');
+  const missingPickup = availableRows.filter(r => !r.pickup_start || !r.pickup_end).length;
+  const missingDelivery = availableRows.filter(r => !r.delivery_start || !r.delivery_end).length;
+  const completeWindows = availableRows.filter(r => r.pickup_start && r.pickup_end && r.delivery_start && r.delivery_end).length;
+  console.log('[hiflow-sync] couverture créneaux avant fusion : '+JSON.stringify({total:availableRows.length,complete:completeWindows,missingPickup,missingDelivery}));
+
   // Preserve previously confirmed quotation metadata when this scan has no evidence
   // about that journey. Never revive a quotation explicitly rejected by Hiflow.
   const observedJourneys = new Set(Object.values(devisBucket).map(q => String(q.id_journey || '')).filter(Boolean));
