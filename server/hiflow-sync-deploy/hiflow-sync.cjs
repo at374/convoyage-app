@@ -551,7 +551,13 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     const diagnosticId = String(process.env.HIFLOW_W_DIAGNOSTIC_JOURNEY || '1302204');
     const diagnosticVisible = Object.values(devisBucket).some(q => String(q.id_journey) === diagnosticId && !/^(rejected|deleted|refused|cancelled|expired|draft)$/i.test(q.statut)) || Object.values(missionsBucket).some(m => String(m.external_id) === diagnosticId);
     const diagnostic = /^\d{6,9}$/.test(diagnosticId) && diagnosticVisible ? [diagnosticId] : [];
-    const ids = [...new Set([...diagnostic,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,5);
+    const horairesIncomplets = Object.values(missionsBucket).filter(m => /^\d{6,9}$/.test(String(m.external_id)) &&
+      ['pickup_start','pickup_end','delivery_start','delivery_end'].some(k=>!m.dates?.[k]&&!m.reseau?.dates?.[k]))
+      .map(m=>String(m.external_id)).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+    const offsetHoraires = horairesIncomplets.length ? Math.floor(Date.now()/600000)*2 % horairesIncomplets.length : 0;
+    const prioritairesHoraires = horairesIncomplets.slice(offsetHoraires).concat(horairesIncomplets.slice(0,offsetHoraires)).slice(0,2);
+    const ids = [...new Set([...diagnostic,...prioritairesHoraires,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,5);
+    console.log('[hiflow-sync] fiches horaires incomplètes : '+horairesIncomplets.length+' · ciblées : '+ids.filter(id=>horairesIncomplets.includes(id)).length);
     console.log('[hiflow-sync] option W diagnostic : '+(diagnosticVisible?'mission ciblée présente':'mission ciblée absente des données lues'));
     const limite = Date.now() + 30000;
     let confirms = 0, redirections = 0, nonConfirmes = 0, tentatives = 0;
@@ -560,7 +566,36 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       if (restant <= 0) break;
       tentatives++;
       try {
-        await page.goto(BASE_URL + '/transfer/' + id + '/quotation', {waitUntil:'domcontentloaded', timeout:Math.min(6000,restant)});
+        const captured = [];
+        const capture = response => {
+          try {
+            if (!response.ok() || new URL(response.url()).origin !== BASE_URL || CPNet.skipUrl(response.url()) ||
+                !/json/i.test(response.headers()['content-type'] || '')) return;
+            if (captured.length < 20) captured.push(response.json().then(p=>CPNet.creneauxFicheHiflow(p,id)).catch(()=>({})));
+          } catch (_) {}
+        };
+        page.on('response',capture);
+        try {
+          await page.goto(BASE_URL + '/transfer/' + id + '/quotation', {waitUntil:'domcontentloaded', timeout:Math.min(6000,restant)});
+          await sleep(Math.max(0,Math.min(800,limite-Date.now())));
+        } finally { page.off('response',capture); }
+        const windows = await Promise.race([Promise.all(captured),sleep(Math.max(0,Math.min(1000,limite-Date.now()))).then(()=>[])]);
+        if (missionsBucket[id] && new URL(page.url()).origin===BASE_URL && new URL(page.url()).pathname==='/transfer/'+id+'/quotation') {
+          const dates = {};
+          for (const p of ['pickup','delivery']) {
+            const a=p+'_start',b=p+'_end';
+            const pairs=windows.filter(w=>w[a]&&w[b]);
+            if(pairs.length && pairs.every(w=>w[a]===pairs[0][a]&&w[b]===pairs[0][b])) {
+              dates[a]=pairs[0][a]; dates[b]=pairs[0][b];
+            }
+          }
+          if(Object.keys(dates).length) {
+            const m=missionsBucket[id];
+            m.dates={...m.dates,...dates};
+            m.reseau={...m.reseau,dates:{...m.reseau?.dates,...dates}};
+            console.log('[hiflow-sync] créneaux fiche '+id+' : '+Object.keys(dates).join(','));
+          }
+        }
         const destination = new URL(page.url());
         if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') { redirections++; if (id===diagnosticId) console.log('[hiflow-sync] option W diagnostic : redirection'); continue; }
         // Read weekly opening hours from both address details without confusing them with appointment slots.
@@ -635,6 +670,13 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     cp98_attente: attenteBucket,
   };
   const rows = CPSync.buildRows(store, USER_ID, { plateformes: ['Hiflow'] }).map((r) => ({ ...r, first_seen_at: undefined }));
+
+  // Mesurer la couverture sans confondre une date limite générique avec un créneau complet.
+  const availableRows = rows.filter(r => r.kind === 'disponible' && r.status === 'disponible');
+  const missingPickup = availableRows.filter(r => !r.pickup_start || !r.pickup_end).length;
+  const missingDelivery = availableRows.filter(r => !r.delivery_start || !r.delivery_end).length;
+  const completeWindows = availableRows.filter(r => r.pickup_start && r.pickup_end && r.delivery_start && r.delivery_end).length;
+  console.log('[hiflow-sync] couverture créneaux avant fusion : '+JSON.stringify({total:availableRows.length,complete:completeWindows,missingPickup,missingDelivery}));
 
   // Preserve previously confirmed quotation metadata when this scan has no evidence
   // about that journey. Never revive a quotation explicitly rejected by Hiflow.
@@ -719,6 +761,35 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       }
     }
   }
+
+  // Preserve a previously complete window only when the current known bound agrees.
+  // Never combine bounds from two different appointments.
+  for (const kind of ['disponible','acceptee']) {
+    const incomplete = rows.filter(r=>r.kind===kind && /^\d{5,10}$/.test(String(r.external_id)) &&
+      ((Boolean(r.pickup_start) !== Boolean(r.pickup_end)) || (Boolean(r.delivery_start) !== Boolean(r.delivery_end))));
+    for(let i=0;i<incomplete.length;i+=100){
+      const batch=incomplete.slice(i,i+100);
+      const params=new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.'+kind,external_id:'in.('+batch.map(r=>r.external_id).join(',')+')',select:'external_id,pickup_start,pickup_end,delivery_start,delivery_end'});
+      const response=await fetch(SUPABASE_URL+'/rest/v1/missions?'+params,{headers:{apikey:SERVICE_KEY,Authorization:'Bearer '+SERVICE_KEY}});
+      if(!response.ok) throw new Error('lecture des créneaux précédents impossible : '+response.status);
+      const previous=new Map((await response.json()).map(r=>[String(r.external_id),r]));
+      for(const row of batch){
+        const prior=previous.get(String(row.external_id));
+        if(!prior) continue;
+        for(const prefix of ['pickup','delivery']){
+          const a=prefix+'_start', b=prefix+'_end';
+          if(row[a] && row[b]) continue;
+          if(!prior[a] || !prior[b] || Date.parse(prior[a])>Date.parse(prior[b])) continue;
+          if(!row[a] && !row[b]) continue;
+          if(row[a] && Date.parse(row[a])!==Date.parse(prior[a])) continue;
+          if(row[b] && Date.parse(row[b])!==Date.parse(prior[b])) continue;
+          row[a]=row[a] || prior[a]; row[b]=row[b] || prior[b];
+        }
+      }
+    }
+  }
+  { const currentAvailable = rows.filter(r=>r.kind==='disponible'&&r.status==='disponible');
+    console.log('[hiflow-sync] couverture après fusion : '+JSON.stringify({total:currentAvailable.length,complete:currentAvailable.filter(r=>r.pickup_start&&r.pickup_end&&r.delivery_start&&r.delivery_end).length})); }
 
   await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'missions', rows, 'user_id,platform,external_id,kind');
 

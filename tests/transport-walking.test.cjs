@@ -141,3 +141,62 @@ test('persistent walking cache never promotes unverified GPS endpoints',async()=
  assert.match(result.provider,/IGN/);
  second.dispose();
 });
+
+ test('cumulative walking budget includes endpoint gaps without confirming missing paths',()=>{
+ const row=journey(),task={from,to};
+ const walks={access:{...calculated(from,to),distanceMeters:1490,startGapMeters:5,endGapMeters:5},egress:{...calculated(from,to),distanceMeters:1490,startGapMeters:5,endGapMeters:5}};
+ assert.equal(w.assessJourney(row,task,walks).status,'fits_calculated_walks');
+ walks.egress.endGapMeters=6;
+ assert.equal(w.assessJourney(row,task,walks).status,'walk_limit_exceeded');
+ assert.equal(w.assessJourney(row,task,walks).totalWalkMeters,3001);
+ walks.egress.distanceMeters=1400;walks.egress.endpointsMatched=false;
+ const result=w.assessJourney(row,task,walks);assert.equal(result.status,'partial');assert.equal(result.realizable,false);
+ });
+
+test('single pedestrian provider rejects direct distances above 3 km without a request',async t=>{
+ let calls=0;
+ const router=w.createRouter({ignFallback:false,intervalMs:0,fetcher:async()=>{calls++;return new Response(JSON.stringify(response()));}});
+ t.after(()=>router.dispose());
+ assert.equal((await router.route(from,{lat:46,lon:6.121})).status,'walk_limit_exceeded');
+ assert.equal(calls,0);
+ assert.equal((await router.route(from,to)).status,'calculated');
+ assert.equal(calls,1);
+});
+
+test('single pedestrian provider counts endpoint gaps in the 3 km budget',async t=>{
+ const end={lat:from.lat+0.0269,lon:from.lon};
+ const snapped={lat:from.lat+0.00005,lon:from.lon};
+ const data=response(snapped,end);
+ for(const summary of [data.trip.summary,data.trip.legs[0].summary]){
+  summary.length=2.999;summary.time=2400;
+ }
+ const router=w.createRouter({ignFallback:false,intervalMs:0,fetcher:async()=>new Response(JSON.stringify(data))});
+ t.after(()=>router.dispose());
+ assert.equal(w.validateValhalla(data,from,end).status,'calculated');
+ assert.equal((await router.route(from,end)).status,'walk_limit_exceeded');
+});
+
+test('a rejected walking leg rejects the complete journey even without a distance metric',()=>{
+ const row={...journey(),interNetwork:true,transferStop:from,transferDestinationStop:to,
+ legs:[{departure:'2026-11-02T10:00:00Z',arrival:'2026-11-02T10:10:00Z'},{departure:'2026-11-02T10:30:00Z',arrival:'2026-11-02T11:00:00Z'}]};
+ const task={from,to};
+ const walks={access:calculated(from,to),transfer:calculated(from,to),egress:calculated(from,to)};
+ for(const key of ['access','transfer','egress']){
+  const result=w.assessJourney(row,task,{...walks,[key]:{status:'walk_limit_exceeded'}});
+  assert.equal(result.status,'walk_limit_exceeded',key);
+  assert.equal(result.realizable,false);
+ }
+});
+
+test('endpoint timing allowance respects the five minute arrival margin',()=>{
+ const row={...journey(),departure:'2026-11-02T07:00:00Z',arrival:'2026-11-02T08:10:00Z'};
+ const task={from,to,latestArrival:'2026-11-02T09:00:00Z',marginMinutes:5};
+ const walks={access:calculated(from,to),egress:{...calculated(from,to,2690),startGapMeters:5,endGapMeters:5}};
+ const exact=w.assessJourney(row,task,walks);
+ assert.equal(exact.status,'fits_calculated_walks');
+ assert.equal(exact.doorArrival,'2026-11-02T08:55:00.000Z');
+ walks.egress.durationSeconds=2691;
+ assert.equal(w.assessJourney(row,task,walks).status,'arrival_too_late');
+ walks.egress.endpointsMatched=false;
+ assert.equal(w.assessJourney(row,task,walks).doorArrival,null);
+});

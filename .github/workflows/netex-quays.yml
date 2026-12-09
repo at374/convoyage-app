@@ -25,6 +25,52 @@ jobs:
           assert rows[0]['scheduledStopPointRefs'] == ['s1','s2']
           print(rows)
           PY
+      - name: Test stop-place assignments only resolve a single-quay station
+        run: |
+          python3 - <<'PY'
+          import runpy, io
+          extract=runpy.run_path('scripts/extract-netex-quays.py')['extract']
+          xml=b'''<PublicationDelivery xmlns="http://www.netex.org.uk/netex">
+            <StopPlace id="single"><Quay id="q-single"><Centroid><Location><Longitude>6.1</Longitude><Latitude>45.9</Latitude></Location></Centroid></Quay></StopPlace>
+            <StopPlace id="multi"><Quay id="q-a"><Centroid><Location><Longitude>6.2</Longitude><Latitude>46.0</Latitude></Location></Centroid></Quay><Quay id="q-b"><Centroid><Location><Longitude>6.3</Longitude><Latitude>46.1</Latitude></Location></Centroid></Quay></StopPlace>
+            <PassengerStopAssignment><ScheduledStopPointRef ref="scheduled-single"/><StopPlaceRef ref="single"/></PassengerStopAssignment>
+            <PassengerStopAssignment><ScheduledStopPointRef ref="scheduled-multi"/><StopPlaceRef ref="multi"/></PassengerStopAssignment>
+          </PublicationDelivery>'''
+          rows={row['id']:row for row in extract(io.BytesIO(xml),'fixture')}
+          assert rows['q-single']['scheduledStopPointRefs']==['scheduled-single']
+          assert rows['q-single']['assignedStopPlaceRefs']==['single']
+          assert rows['q-single']['ambiguousStopPlaceRefs']==[]
+          for quay in ('q-a','q-b'):
+              assert rows[quay]['scheduledStopPointRefs']==[]
+              assert rows[quay]['assignedStopPlaceRefs']==['multi']
+              assert rows[quay]['ambiguousStopPlaceRefs']==['multi']
+          print('Single-quay resolution and multi-quay ambiguity: OK')
+          PY
+      - name: Test cross-file quay references
+        run: |
+          python3 - <<'PY'
+          import runpy, xml.etree.ElementTree as ET
+          extract=runpy.run_path('scripts/extract-netex-quays.py')['extract_roots']
+          places=ET.fromstring('<Root><StopPlace id="p"><Quay id="q"><Centroid><Location><Longitude>6.1</Longitude><Latitude>45.9</Latitude></Location></Centroid></Quay></StopPlace></Root>')
+          refs=ET.fromstring('<Root><PassengerStopAssignment><ScheduledStopPointRef ref="s"/><StopPlaceRef ref="p"/></PassengerStopAssignment></Root>')
+          rows=list(extract([(places,'places.xml'),(refs,'refs.xml')]))
+          assert len(rows)==1
+          assert rows[0]['scheduledStopPointRefs']==['s']
+          assert rows[0]['source']=='places.xml'
+          assert rows[0]['pedestrianAccessConfirmed'] is False
+          print('Cross-file linkage OK')
+          second=ET.fromstring('<Root><StopPlace id="p"><Quay id="q2"><Centroid><Location><Longitude>6.2</Longitude><Latitude>46.0</Latitude></Location></Centroid></Quay></StopPlace></Root>')
+          rows=list(extract([(places,'places.xml'),(refs,'refs.xml'),(second,'second.xml')]))
+          assert len(rows)==2
+          assert all(row['scheduledStopPointRefs']==[] and row['ambiguousStopPlaceRefs']==['p'] for row in rows)
+          print('Repeated stop-place ambiguity OK')
+          linked=ET.fromstring('<Root><StopPlace id="p"><quays><QuayRef ref="q"/><QuayRef ref="q2"/></quays></StopPlace></Root>')
+          rows=list(extract([(places,'places.xml'),(refs,'refs.xml'),(linked,'linked.xml')]))
+          assert len(rows)==1
+          assert rows[0]['scheduledStopPointRefs']==[]
+          assert rows[0]['ambiguousStopPlaceRefs']==['p']
+          print('External quay reference ambiguity OK')
+          PY
       - name: Discover official Haute-Savoie NeTEx download
         run: |
           python3 - <<'PY'
@@ -73,13 +119,16 @@ jobs:
           const b=rows.find(x=>x.id==='FR:74012:ZE:57669:HAUTExSAVOIE');
           if(!a||!b)throw Error('Official quay candidates missing');
           (async()=>{
+            const failures=[];
             const pairs=[
               ['Annecy Sibra to regional quay',{lat:45.9010801,lon:6.1215734},a],
               ['Annemasse regional quay to TAC',b,{lat:46.198679,lon:6.237623}],
               ['Annecy SNCF to regional quay',{lat:45.902047,lon:6.121826},a],
               ['Annemasse SNCF to regional quay',{lat:46.199245,lon:6.236431},b]
             ];
-            for(const [label,from,to] of pairs)for(const resource of ['bdtopo-osrm','bdtopo-valhalla','bdtopo-pgr']){
+            for(const [label,from,to] of pairs){
+              let matched=false;
+              for(const resource of ['bdtopo-osrm','bdtopo-valhalla','bdtopo-pgr']){
               try{
                 const url=new URL('https://data.geopf.fr/navigation/itineraire');
                 url.search=new URLSearchParams({resource,start:from.lon+','+from.lat,end:to.lon+','+to.lat,profile:'pedestrian',optimization:'shortest',geometryFormat:'geojson',distanceUnit:'meter',timeUnit:'second',crs:'EPSG:4326'});
@@ -87,17 +136,22 @@ jobs:
                 if(!response.ok)throw Error('HTTP '+response.status);
                 const r=validateIGN(await response.json(),from,to);
                 console.log('QUAY_ROUTE',JSON.stringify({label,resource,distance:r.distanceMeters,startGap:r.startGapMeters,endGap:r.endGapMeters,matched:r.endpointsMatched}));
+                if(r.endpointsMatched)matched=true;
               }catch(e){console.log('QUAY_ROUTE',JSON.stringify({label,resource,error:e.message}));}
               await new Promise(resolve=>setTimeout(resolve,1000));
             }
+              if(!matched)failures.push(label);
+            }
+            if(failures.length){console.error('Unconfirmed platform access: '+failures.join('; '));process.exitCode=1;}
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
       - name: Inspect mapped pedestrian entrances and platform access
+        if: ${{ !cancelled() }}
         run: |
           python3 - <<'PY'
           import json, urllib.request, urllib.parse
           for label,lat,lon in [('Annecy',45.902047,6.121826),('Annemasse',46.199245,6.236431)]:
-              query=f'[out:json][timeout:40];(nwr(around:250,{lat},{lon})["entrance"];nwr(around:250,{lat},{lon})["public_transport"="platform"];way(around:250,{lat},{lon})["highway"~"footway|pedestrian|steps|path"];);out geom;'
+              query=f'[out:json][timeout:40];(nwr(around:250,{lat},{lon})["entrance"];nwr(around:250,{lat},{lon})["public_transport"="platform"];nwr(around:250,{lat},{lon})["railway"="platform"];way(around:250,{lat},{lon})["highway"~"footway|pedestrian|steps|path"];nwr(around:250,{lat},{lon})["barrier"];nwr(around:250,{lat},{lon})["highway"="elevator"];);out body geom;'
               data=urllib.parse.urlencode({'data':query}).encode()
               try:
                   import subprocess
@@ -121,10 +175,10 @@ jobs:
                       elements=[]
                       for n in root:
                           tags={t.get('k'):t.get('v') for t in n.findall('tag')}
-                          if not ('entrance' in tags or tags.get('public_transport')=='platform' or tags.get('highway') in ('footway','pedestrian','steps','path')): continue
+                          if not ('entrance' in tags or 'barrier' in tags or tags.get('public_transport')=='platform' or tags.get('railway')=='platform' or tags.get('highway') in ('footway','pedestrian','steps','path','elevator')): continue
                           e={'type':n.tag,'id':n.get('id'),'tags':tags}
-                          if n.tag=='node': e.update(nodes[n.get('id')])
-                          if n.tag=='way': e['geometry']=[nodes[x.get('ref')] for x in n.findall('nd') if x.get('ref') in nodes]
+                          if n.tag=='node': e.update(nodes[n.get('id')],nodeId=n.get('id'))
+                          if n.tag=='way': e['geometry']=[dict(nodes[x.get('ref')],nodeId=x.get('ref')) for x in n.findall('nd') if x.get('ref') in nodes]
                           elements.append(e)
                       result={'elements':elements}
                       print('OSM_SOURCE',label,'OSM map API')
@@ -136,19 +190,310 @@ jobs:
               except Exception as e:
                   print('OSM_UNAVAILABLE',label,str(e))
           PY
+      - name: Resolve bus platform areas to adjacent mapped pedestrian ways
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, math
+          specs={'annecy_sibra_gsu1':('Annecy',256214291),
+                 'annemasse_coach_bay_1':('Annemasse',856139153)}
+          def distance(a,b):
+              r=6371000
+              p1,p2=math.radians(a['lat']),math.radians(b['lat'])
+              dp=p2-p1; dl=math.radians(b['lon']-a['lon'])
+              h=math.sin(dp/2)**2+math.cos(p1)*math.cos(p2)*math.sin(dl/2)**2
+              return 2*r*math.asin(math.sqrt(h))
+          out={}
+          for key,(city,wanted) in specs.items():
+              data=json.loads(pathlib.Path(city+'-pedestrian-osm.json').read_text())
+              elements=data.get('elements',[])
+              platform=next((e for e in elements if str(e.get('id'))==str(wanted)),None)
+              if not platform or platform.get('type')!='way' or not platform.get('geometry'):
+                  raise SystemExit(f'Expected mapped platform way missing: {key}')
+              candidates=[]
+              for way in elements:
+                  tags=way.get('tags',{})
+                  if way.get('type')!='way' or tags.get('highway') not in ('footway','pedestrian','steps','path'):
+                      continue
+                  if tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'): continue
+                  for point in way.get('geometry',[]):
+                      gap=min(distance(point,q) for q in platform['geometry'])
+                      if gap<=8:
+                          candidates.append((gap,way,point))
+              if not candidates:
+                  raise SystemExit(f'No mapped pedestrian way connected within 8 m of {key}')
+              def node_ids(e):
+                  return {str(n) for n in e.get('nodes',[])} | {str(p['nodeId']) for p in e.get('geometry',[]) if 'nodeId' in p}
+              platform_ids=node_ids(platform)
+              def shared_point(candidate):
+                  _,way,point=candidate
+                  shared=platform_ids & node_ids(way)
+                  nodes=way.get('nodes',[])
+                  geometry=way.get('geometry',[])
+                  return any(p==point and str(n) in shared for n,p in zip(nodes,geometry)) or str(point.get('nodeId','')) in shared
+              gap,way,point=min(candidates,key=lambda x:(not shared_point(x),x[0]))
+              exact_shared=shared_point((gap,way,point))
+              platform_nodes={str(n) for n in platform.get('nodes',[])} | {str(p['nodeId']) for p in platform['geometry'] if 'nodeId' in p}
+              access_nodes={str(n) for n in way.get('nodes',[])} | {str(p['nodeId']) for p in way.get('geometry',[]) if 'nodeId' in p}
+              shared=platform_nodes & access_nodes
+              out[key]={'resolved':exact_shared,'status':'shared-node-evidence' if exact_shared else 'proximity-only','sharedNodes':sorted(shared),'platformWayId':platform['id'],'platformName':platform.get('tags',{}).get('name'),
+                        'platformRef':platform.get('tags',{}).get('ref'),'accessWayId':way['id'],
+                        'accessHighway':way.get('tags',{}).get('highway'),'accessLevel':way.get('tags',{}).get('level'),
+                        'lat':point['lat'],'lon':point['lon'],'gapToPlatformMeters':round(gap,2)}
+              # Area containment is diagnostic only: barriers and levels still require verification.
+              def inside(p,ring):
+                  x,y=p['lon'],p['lat']
+                  hit=False
+                  for a,b in zip(ring,ring[1:]):
+                      ay,by=a['lat'],b['lat']
+                      if (ay>y)!=(by>y) and x<(b['lon']-a['lon'])*(y-ay)/(by-ay)+a['lon']:
+                          hit=not hit
+                  return hit
+              areas=[]
+              for area in elements:
+                  tags=area.get('tags',{})
+                  ring=area.get('geometry',[])
+                  if tags.get('highway')!='pedestrian' or tags.get('area')!='yes' or len(ring)<4 or (ring[0]['lat'],ring[0]['lon'])!=(ring[-1]['lat'],ring[-1]['lon']): continue
+                  if tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'): continue
+                  contained=sum(inside(p,ring) for p in platform['geometry'])
+                  if contained:
+                      vertices=[p for p in platform['geometry'] if inside(p,ring)]
+                      barriers=[]
+                      for obstacle in elements:
+                          ot=obstacle.get('tags',{})
+                          if 'barrier' not in ot: continue
+                          points=obstacle.get('geometry',[]) or ([obstacle] if 'lat' in obstacle and 'lon' in obstacle else [])
+                          if not points: continue
+                          gap=min(distance(p,q) for p in vertices for q in points)
+                          if gap<=30:
+                              barriers.append({'id':str(obstacle['id']),'barrier':ot['barrier'],'access':ot.get('access'),'foot':ot.get('foot'),'level':ot.get('level'),'nearestVertexMeters':round(gap,2),'geometry':points})
+                      areas.append({'wayId':str(area['id']),'containedVertices':contained,'vertices':vertices,'level':tags.get('level'),'platformLevel':platform.get('tags',{}).get('level'),'nearbyBarriers':barriers,'status':'diagnostic-only'})
+              out[key]['pedestrianAreaCandidates']=areas
+              print('PLATFORM_AREA_CANDIDATES',key,json.dumps(areas))
+              print('PLATFORM_FOOTWAY_LINK',key,json.dumps(out[key],ensure_ascii=False))
+          pathlib.Path('station-platforms.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
+          PY
+      - name: Verify mapped pedestrian topology at bus platforms
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          for city, platform_id in [('Annecy','256214291'),('Annemasse','856139153')]:
+              elements=json.loads(pathlib.Path(city+'-pedestrian-osm.json').read_text())['elements']
+              platform=next(e for e in elements if str(e['id'])==platform_id)
+              def ids(e):
+                  return {str(n) for n in e.get('nodes',[]) } | {str(p['nodeId']) for p in e.get('geometry',[]) if 'nodeId' in p}
+              platform_nodes=ids(platform)
+              links=[]
+              for way in elements:
+                  tags=way.get('tags',{})
+                  if way.get('type')!='way' or tags.get('highway') not in ('footway','pedestrian','steps','path'): continue
+                  if tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'): continue
+                  shared=platform_nodes & ids(way)
+                  if shared: links.append({'wayId':str(way['id']),'sharedNodes':sorted(shared),'level':tags.get('level')})
+              # Traverse only shared OSM nodes, never proximity-based edges.
+              from collections import defaultdict, deque
+              adjacency=defaultdict(set)
+              for way in elements:
+                  tags=way.get('tags',{})
+                  if way.get('type')!='way' or tags.get('highway') not in ('footway','pedestrian','steps','path'): continue
+                  if tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'): continue
+                  nodes=[str(n) for n in way.get('nodes',[])]
+                  if not nodes:
+                      nodes=[str(p['nodeId']) if 'nodeId' in p else None for p in way.get('geometry',[])]
+                  for a,b in zip(nodes,nodes[1:]):
+                      if a is None or b is None: continue
+                      adjacency[a].add(b)
+                      adjacency[b].add(a)
+              seeds=platform_nodes & adjacency.keys()
+              visited=set(seeds)
+              queue=deque(seeds)
+              while queue:
+                  for node in adjacency[queue.popleft()]:
+                      if node not in visited:
+                          visited.add(node)
+                          queue.append(node)
+              # Report actual mapped coordinates of reachable nodes for routing probes.
+              coordinates={}
+              for way in elements:
+                  geometry=way.get('geometry',[])
+                  node_ids=way.get('nodes',[])
+                  for index,p in enumerate(geometry):
+                      node=p.get('nodeId')
+                      if node is None and len(node_ids)==len(geometry): node=node_ids[index]
+                      if node is not None and str(node) in visited and 'lat' in p and 'lon' in p:
+                          coordinates[str(node)]=[p['lat'],p['lon']]
+              print('PLATFORM_REACHABLE_COORDINATES',city,json.dumps(coordinates,sort_keys=True))
+              print('PLATFORM_COMPONENT',city,json.dumps({'seedNodes':sorted(seeds),'reachableNodes':len(visited),'status':'diagnostic-only'}))
+              print('PLATFORM_TOPOLOGY',city,json.dumps({'platformId':platform_id,'sharedNodeLinks':links,'status':'shared-node-evidence' if links else 'not-confirmed'}))
+          PY
+      - name: Diagnose mapped station-side footway entrances
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,math
+          starts={'Annecy':(45.902047,6.121826),'Annemasse':(46.199245,6.236431)}
+          def distance(a,b):
+              r=6371000;p1,p2=math.radians(a[0]),math.radians(b[0])
+              dp=p2-p1;dl=math.radians(b[1]-a[1])
+              h=math.sin(dp/2)**2+math.cos(p1)*math.cos(p2)*math.sin(dl/2)**2
+              return 2*r*math.asin(math.sqrt(h))
+          for city,(lat,lon) in starts.items():
+              data=json.loads(pathlib.Path(city+'-pedestrian-osm.json').read_text())
+              candidates=[]
+              shared_access=[]
+              for way in data.get('elements',[]):
+                  tags=way.get('tags',{})
+                  if way.get('type')!='way' or tags.get('highway') not in ('footway','pedestrian','steps','path'):continue
+                  if tags.get('access') in ('private','no'):continue
+                  for p in way.get('geometry',[]):
+                      gap=distance((lat,lon),(p['lat'],p['lon']))
+                      if gap<=60:
+                          candidates.append({'gapMeters':round(gap,2),'wayId':way['id'],'highway':tags.get('highway'),
+                            'name':tags.get('name'),'level':tags.get('level'),'indoor':tags.get('indoor'),
+                            'tunnel':tags.get('tunnel'),'bridge':tags.get('bridge'),'lat':p['lat'],'lon':p['lon']})
+              # Report exact shared OSM nodes between rail platforms and pedestrian ways.
+              ways=[e for e in data.get('elements',[]) if e.get('type')=='way']
+              for platform in ways:
+                  pt=platform.get('tags',{})
+                  if pt.get('railway')!='platform' and not (pt.get('public_transport')=='platform' and (pt.get('train')=='yes' or pt.get('rail')=='yes')):continue
+                  print('RAIL_PLATFORM_INVENTORY',city,json.dumps({'id':platform['id'],'tags':pt,'nodes':len(platform.get('nodes',[])),'geometryPoints':len(platform.get('geometry',[]))}))
+                  if pt.get('access') in ('private','no') or pt.get('foot') in ('private','no'):continue
+                  geometry=platform.get('geometry',[])
+                  if len(geometry)>=4 and geometry[0].get('lat')==geometry[-1].get('lat') and geometry[0].get('lon')==geometry[-1].get('lon'):
+                      def inside(p):
+                          x,y=p['lon'],p['lat'];hit=False
+                          for a,b in zip(geometry,geometry[1:]):
+                              if (a['lat']>y)!=(b['lat']>y) and x<(b['lon']-a['lon'])*(y-a['lat'])/(b['lat']-a['lat'])+a['lon']:hit=not hit
+                          return hit
+                      for way in ways:
+                          tags=way.get('tags',{})
+                          if tags.get('highway') not in ('footway','pedestrian','steps','path') or tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'):continue
+                          vertices=[p for p in way.get('geometry',[]) if inside(p)]
+                          if vertices:print('RAIL_PLATFORM_AREA_ACCESS',city,json.dumps({'platform':platform['id'],'way':way['id'],'vertices':vertices,'platformLevel':pt.get('level'),'wayLevel':tags.get('level'),'status':'diagnostic-only'}))
+                  nodes={str(n) for n in platform.get('nodes',[])} | {str(p['nodeId']) for p in geometry if p.get('nodeId') is not None}
+                  for way in ways:
+                      tags=way.get('tags',{})
+                      if tags.get('highway') not in ('footway','pedestrian','steps','path') or tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'):continue
+                      way_nodes={str(n) for n in way.get('nodes',[])} | {str(p['nodeId']) for p in way.get('geometry',[]) if p.get('nodeId') is not None}
+                      shared=nodes.intersection(way_nodes)
+                      if shared:
+                          way_geometry=way.get('geometry',[])
+                          way_ids=way.get('nodes',[])
+                          coordinates=[]
+                          for index,p in enumerate(way_geometry):
+                              node=p.get('nodeId')
+                              if node is None and len(way_ids)==len(way_geometry):node=way_ids[index]
+                              if str(node) in shared:coordinates.append({**p,'nodeId':str(node)})
+                          shared_access.extend({**p,'platformId':platform['id'],'wayId':way['id']} for p in coordinates)
+                          print('RAIL_PLATFORM_SHARED_COORDINATES',city,json.dumps({'platform':platform['id'],'way':way['id'],'coordinates':coordinates,'status':'diagnostic-only'}))
+                      if shared:print('RAIL_PLATFORM_SHARED_NODES',city,json.dumps({'platform':platform['id'],'way':way['id'],'nodes':sorted(shared),'platformLevel':platform.get('tags',{}).get('level'),'wayLevel':tags.get('level'),'highway':tags.get('highway')}))
+              pathlib.Path(city+'-rail-shared-access.json').write_text(json.dumps(shared_access))
+              candidates.sort(key=lambda x:x['gapMeters'])
+              print('STATION_SIDE_FOOTWAY_CANDIDATES',city,json.dumps(candidates[:12],ensure_ascii=False))
+              if not candidates:print('STATION_SIDE_FOOTWAY_MISSING',city)
+          PY
+      - name: Measure exact station-side IGN snap gaps without accepting false access
+        if: ${{ !cancelled() }}
+        run: |
+          node <<'JS'
+          const fs=require('fs');
+          const {validateIGN}=require('./transport-walking.js');
+          const platforms=require('./station-platforms.json');
+          const pairs=[
+            ['Annecy SNCF arrival to Sibra Gare Quai Sud GSU1',{lat:45.902047,lon:6.121826},platforms.annecy_sibra_gsu1],
+            ['Annemasse SNCF arrival to coach bay 1',{lat:46.199245,lon:6.236431},platforms.annemasse_coach_bay_1]
+          ];
+          for(const area of platforms.annecy_sibra_gsu1.pedestrianAreaCandidates||[]){
+            for(const vertex of area.vertices||[]){
+              pairs.push(['Annecy SNCF to GSU1 area vertex '+(vertex.nodeId||vertex.lat),{lat:45.902047,lon:6.121826},{...vertex,resolved:false,accessWayId:area.wayId,gapToPlatformMeters:0,evidence:'area-containment-only'}]);
+            }
+          }
+          // Probe public station entrances separately; never certify the missing internal leg.
+          for(const [city,origin,target] of [['Annecy',{lat:45.902047,lon:6.121826},platforms.annecy_sibra_gsu1],['Annemasse',{lat:46.199245,lon:6.236431},platforms.annemasse_coach_bay_1]]){
+            const elements=JSON.parse(fs.readFileSync(city+'-pedestrian-osm.json','utf8')).elements;
+            // Use OSM pedestrian routing independently of IGN for mapped station access.
+            // Keep these probes diagnostic until the actual arrival platform is established.
+            const accessFile=city+'-rail-shared-access.json';
+            if(fs.existsSync(accessFile)){
+              const points=JSON.parse(fs.readFileSync(accessFile,'utf8'));
+              const unique=[...new Map(points.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>[p.nodeId,p])).values()];
+              unique.sort((a,b)=>Math.hypot(a.lat-origin.lat,a.lon-origin.lon)-Math.hypot(b.lat-origin.lat,b.lon-origin.lon));
+              for(const p of unique.slice(0,3)){
+                pairs.push([city+' shared rail access '+p.nodeId+' to bus platform',{lat:p.lat,lon:p.lon,platformId:p.platformId,internalLegConfirmed:false},{...target,resolved:false}]);
+              }
+            }
+            const entrances=elements.filter(e=>e.type==='node' && ['yes','main','entrance'].includes(e.tags?.entrance) && !['private','no'].includes(e.tags?.access) && !['private','no'].includes(e.tags?.foot) && Number.isFinite(e.lat) && Number.isFinite(e.lon));
+            entrances.sort((a,b)=>Math.hypot(a.lat-origin.lat,a.lon-origin.lon)-Math.hypot(b.lat-origin.lat,b.lon-origin.lon));
+            for(const e of entrances.slice(0,3)){
+              pairs.push([city+' public entrance '+e.id+' to bus platform',{lat:e.lat,lon:e.lon,entranceId:e.id,internalLegConfirmed:false},{...target,resolved:false}]);
+            }
+          }
+          const report={generatedAt:new Date().toISOString(),pairs:[]};
+          (async()=>{
+            let failures=0;
+            for(const [label,from,to] of pairs){
+              const entry={label,from,to,attempts:[]};
+              for(const resource of ['bdtopo-valhalla','bdtopo-osrm','bdtopo-pgr']){
+                try{
+                  const url=new URL('https://data.geopf.fr/navigation/itineraire');
+                  url.search=new URLSearchParams({resource,start:from.lon+','+from.lat,end:to.lon+','+to.lat,profile:'pedestrian',optimization:'shortest',geometryFormat:'geojson',distanceUnit:'meter',timeUnit:'second',crs:'EPSG:4326'});
+                  const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
+                  if(!response.ok)throw Error('HTTP '+response.status);
+                  const data=await response.json();
+                  const route=validateIGN(data,from,to);
+                  const result={resource,status:route.endpointsMatched?'matched':'not-confirmed',distanceMeters:route.distanceMeters,startGapMeters:route.startGapMeters,endGapMeters:route.endGapMeters,geometryStart:route.geometry[0],geometryEnd:route.geometry.at(-1),accessWayId:to.accessWayId,gapToPlatformMeters:to.gapToPlatformMeters};
+                  entry.attempts.push(result);
+                  console.log('REAL_PLATFORM_ROUTE',JSON.stringify({label,...result}));
+                  if(route.endpointsMatched && to.resolved===true)entry.verified=true;
+                }catch(error){entry.attempts.push({resource,error:error.message});}
+                await new Promise(resolve=>setTimeout(resolve,1000));
+              }
+              if(from.platformId){
+                try{
+                  const {createRouter}=require('./transport-walking.js');
+                  const router=createRouter({ignFallback:false,maxRequests:2,timeoutMs:8000});
+                  try{
+                    const route=await router.route(from,to);
+                    entry.osmProbe={status:route.status,distanceMeters:route.distanceMeters,durationSeconds:route.durationSeconds,startGapMeters:route.startGapMeters,endGapMeters:route.endGapMeters,endpointsMatched:route.endpointsMatched};
+                    console.log('OSM_RAIL_ACCESS_PROBE',JSON.stringify({label,...entry.osmProbe}));
+                    const reverse=await router.route(to,from);
+                    entry.osmReverseProbe={status:reverse.status,distanceMeters:reverse.distanceMeters,durationSeconds:reverse.durationSeconds,startGapMeters:reverse.startGapMeters,endGapMeters:reverse.endGapMeters,endpointsMatched:reverse.endpointsMatched};
+                    console.log('OSM_RAIL_ACCESS_REVERSE',JSON.stringify({label,...entry.osmReverseProbe}));
+                  }finally{router.dispose();}
+                }catch(error){entry.osmProbe={error:error.message};}
+              }
+              if(!entry.verified){entry.status='not-confirmed';entry.diagnosticOnly=to.evidence==='area-containment-only'||from.internalLegConfirmed===false;if(!entry.diagnosticOnly)failures++;}
+              else entry.status='matched';
+              report.pairs.push(entry);
+            }
+            fs.writeFileSync('station-ign-snap-report.json',JSON.stringify(report,null,2));
+            if(failures)throw Error(failures+' station access route(s) remain unverified; detailed snap report retained');
+          })().catch(error=>{console.error(error);process.exitCode=1;});
+          JS
       - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: station-ign-snap-report
+          path: station-ign-snap-report.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: station-pedestrian-osm
-          path: '*-pedestrian-osm.json'
+          path: |
+            *-pedestrian-osm.json
+            *-rail-shared-access.json
           if-no-files-found: warn
       - name: Discover official SNCF coach stop and platform datasets
+        if: ${{ !cancelled() }}
         run: |
           python3 - <<'PY'
           import json,urllib.parse,urllib.request
           for q in ['SNCF référentiel arrêts routiers','SNCF TER NeTEx','Cars Région Haute-Savoie']:
               url='https://www.data.gouv.fr/api/1/datasets/?'+urllib.parse.urlencode({'q':q,'page_size':10})
               try:
-                  with urllib.request.urlopen(url,timeout=25) as f: data=json.load(f)
+                  with urllib.request.urlopen(url,timeout=8) as f: data=json.load(f)
                   for d in data.get('data',[]):
                       print('DATASET',d.get('title'),d.get('page'))
                       for r in d.get('resources',[]):
@@ -156,6 +501,7 @@ jobs:
               except Exception as e: print('CATALOG_ERROR',q,str(e))
           PY
       - name: Query SNCF official open data catalog
+        if: ${{ !cancelled() }}
         run: |
           python3 - <<'PY'
           import json,urllib.parse,urllib.request
@@ -169,6 +515,7 @@ jobs:
               except Exception as e: print('SNCF_CATALOG_ERROR',q,str(e))
           PY
       - name: Inspect official station records and timetable attachments
+        if: ${{ !cancelled() }}
         run: |
           python3 - <<'PY'
           import json,urllib.parse,urllib.request
@@ -184,22 +531,66 @@ jobs:
                       for record in data.get('results',[]): print('SNCF_RECORD',dataset,city,json.dumps(record,ensure_ascii=False))
               except Exception as e: print('SNCF_RECORD_ERROR',dataset,str(e))
           PY
-      - name: Inspect national SNCF NeTEx coach stop references
+      - name: Extract official SNCF rail platform endpoints for Annecy and Annemasse
+        if: ${{ !cancelled() }}
         run: |
-          curl -4 -fL --retry 1 --max-time 180 --max-filesize 500000000 'https://eu.ftp.opendatasoft.com/sncf/plandata/export-opendata-sncf-netex.zip' -o sncf-netex.zip
           python3 - <<'PY'
-          import zipfile,xml.etree.ElementTree as ET
-          targets=('87746008','87745497','68837fc0-cb0a-11e8-8bfa-f784c1c7c611','66193680-cb0a-11e8-8bfa-f784c1c7c611')
-          with zipfile.ZipFile('sncf-netex.zip') as z:
-              for info in z.infolist():
-                  if not info.filename.lower().endswith('.xml'): continue
-                  print('NETEX_FILE',info.filename,info.file_size)
-                  with z.open(info) as f:
-                      for _,e in ET.iterparse(f,events=('end',)):
-                          tag=e.tag.rsplit('}',1)[-1]
-                          if tag in ('Quay','StopPlace','ScheduledStopPoint','PassengerStopAssignment','StopPlaceEntrance','PathLink'):
-                              raw=ET.tostring(e,encoding='unicode')
-                              if any(t in raw for t in targets):
-                                  print('SNCF_NETEX_MATCH',tag,raw[:10000])
-                              e.clear()
+          import json,urllib.parse,urllib.request,pathlib
+          base='https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets/liste-des-quais/records?'
+          result={}
+          for city in ('Annecy','Annemasse'):
+              params={'where':f'lib_gare="{city}"','limit':100}
+              url=base+urllib.parse.urlencode(params)
+              with urllib.request.urlopen(url,timeout=25) as response:
+                  rows=json.load(response).get('results',[])
+              quays=[]
+              for row in rows:
+                  geo=row.get('geo_shape',{}).get('geometry',{})
+                  coords=geo.get('coordinates',[])
+                  if geo.get('type')!='LineString' or len(coords)<2: continue
+                  quays.append({'name':row.get('libelle'),'line':row.get('code_ligne'),'track':row.get('code_voie'),'lengthMeters':row.get('longueur'),'start':{'lon':coords[0][0],'lat':coords[0][1]},'end':{'lon':coords[-1][0],'lat':coords[-1][1]},'geometryPointCount':len(coords)})
+              result[city]=quays
+              print('OFFICIAL_RAIL_QUAY_ENDPOINTS',city,json.dumps(quays,ensure_ascii=False))
+              if not quays: raise SystemExit('No official rail quay geometry for '+city)
+          pathlib.Path('official-rail-quay-endpoints.json').write_text(json.dumps(result,ensure_ascii=False))
           PY
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: official-rail-quay-endpoints
+          path: official-rail-quay-endpoints.json
+
+      - name: Compare official rail quay endpoints with mapped public pedestrian access
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, math
+          def distance(a,b):
+              p,q=math.radians(a['lat']),math.radians(b['lat'])
+              h=math.sin((q-p)/2)**2+math.cos(p)*math.cos(q)*math.sin(math.radians(b['lon']-a['lon'])/2)**2
+              return 12742000*math.asin(min(1,math.sqrt(h)))
+          report={}
+          for city,quays in json.loads(pathlib.Path('official-rail-quay-endpoints.json').read_text()).items():
+              elements=json.loads(pathlib.Path(city+'-pedestrian-osm.json').read_text())['elements']
+              rows=[]
+              for quay in quays:
+                  for end in ('start','end'):
+                      candidates=[]
+                      for way in elements:
+                          tags=way.get('tags',{})
+                          if way.get('type')!='way' or tags.get('highway') not in ('footway','pedestrian','steps','path'): continue
+                          if tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'): continue
+                          for point in way.get('geometry',[]):
+                              gap=distance(quay[end],point)
+                              if gap<=30:
+                                  candidates.append(dict(gapMeters=round(gap,2),wayId=way['id'],point=point,tags=tags))
+                      rows.append(dict(track=quay['track'],endpoint=end,coordinate=quay[end],status='not-confirmed',candidates=sorted(candidates,key=lambda x:x['gapMeters'])[:5]))
+              report[city]=rows
+              print('RAIL_ACCESS_CANDIDATES',city,json.dumps(rows,ensure_ascii=False))
+          pathlib.Path('rail-access-candidates.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: rail-access-candidates
+          path: rail-access-candidates.json
