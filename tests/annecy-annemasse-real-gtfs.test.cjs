@@ -196,7 +196,9 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
    });
    console.log('ANNEMASSE TAC TARGET COURSES',JSON.stringify(tacCourses));
    console.log('ANNEMASSE WORKER EGRESS',JSON.stringify(matching.map(row=>({arrival:row.arrival,legs:row.legs.map(l=>({line:l.line,from:l.from,to:l.to,departure:l.departure,arrival:l.arrival}))}))));
-   const candidates=[route,...matching.filter(r=>r!==route),...(result.rows||[]).filter(r=>r!==route&&!matching.includes(r))].slice(0,38);
+   const targetEgress=matching.filter(r=>targetIds.has(r.legs.at(-1)?.to));
+   const candidates=[...new Set([route,...targetEgress,...matching,...(result.rows||[])])].slice(0,38);
+   console.log('ANNEMASSE TARGET EGRESS AUDIT',JSON.stringify({available:targetEgress.length,selected:candidates.filter(r=>targetEgress.includes(r)).length}));
    const report=[];
    for(const candidate of candidates){
     const j=H.fromGTFS([candidate],'Correspondances')[0];
