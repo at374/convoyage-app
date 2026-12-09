@@ -6028,7 +6028,8 @@ function boardingKey(j){
  // Preserve complete vehicle sequences for every chained journey, including coach + local bus.
  if(ride.mode==='Train'||j.legs.filter(l=>!isFoot(l)).length>1)return JSON.stringify(['chain',j.legs.filter(l=>!isFoot(l)).map(l=>{
   const g=l.gtfsRaw;
-  return [l.mode,norm(g?.networkId||g?.network||l.provider),g?.tripId||norm(l.line),g?.date||g?.serviceDate||parisDayParts(l.departure)?.day,Math.floor(ms(l.departure)/60000),Math.floor(ms(l.arrival)/60000),norm(l.to)];
+  const finalRide=l===j.legs.filter(x=>!isFoot(x)).at(-1);
+  return [l.mode,norm(g?.networkId||g?.network||l.provider),g?.tripId||norm(l.line),g?.date||g?.serviceDate||parisDayParts(l.departure)?.day,Math.floor(ms(l.departure)/60000),finalRide&&g?.tripId?'final-stop-variant':Math.floor(ms(l.arrival)/60000),finalRide&&g?.tripId?'':norm(l.to)];
  })]);
  if(raw?.tripId)return JSON.stringify([ride.mode,norm(raw.networkId||raw.network||ride.provider),raw.tripId,
   raw.date||raw.serviceDate||parisDayParts(ride.departure)?.day]);
