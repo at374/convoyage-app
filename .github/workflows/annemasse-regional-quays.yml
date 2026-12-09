@@ -57,8 +57,8 @@ jobs:
             try {
               // OSM train-station public entrances (not GTFS station centroids):
               // Annecy Place de la Gare 2618944678 (level 0).
-              // Annemasse Centre Ville entrance 7176313278 (level 0); the nearby
-              // entrance 6554779214 is level -1 and must not be used as a surface walk origin.
+              // Annemasse node 7176313278 is an unnamed public level-0 entrance;
+              // named Centre Ville node 6554779214 is level -1 and is not a surface walk origin.
               // Regional coach stop coordinates are the official Haute-Savoie NeTEx/GTFS points.
               const annecyRail={lat:45.9017891,lon:6.1212859};
               const annecyCoach={lat:45.9016985,lon:6.1201612};
@@ -97,7 +97,7 @@ jobs:
                 ['Annecy GSU2 → gare routière', {lat:45.900912,lon:6.1214606},annecyCoach],
                 ['Annecy GSU3 → gare routière', {lat:45.9009495,lon:6.1217338},annecyCoach],
                 ['Annecy entrée publique gare → arrêt régional Gare Routière',annecyRail,annecyCoach],
-                ['Annemasse entrée publique Centre Ville → arrêt régional Gare Routière',annemasseRail,annemasseCoach],
+                ['Annemasse entrée publique niveau 0 → arrêt régional Gare Routière',annemasseRail,annemasseCoach],
                 ['Annemasse gare routière → arrêt TAC Gare',annemasseCoach,tacGare],
                 ['Annemasse gare ferroviaire → arrêt TAC Gare (ancien raccordement)',annemasseRail,tacGare]
               ];
