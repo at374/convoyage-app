@@ -1822,3 +1822,34 @@ test('same TER plus same connecting bus course prefers the alighting stop with s
  assert.equal(result.total,1);
  assert.equal(result.picks[0].journey.walkMeters,650);
 });
+
+
+test("Annemasse 57 route de Thonon : l'arrêt Centre de Transfusion (avant Les Nants sur le trajet du matin) est retenu si sa marche calculée est plus courte",()=>{
+ const destination={lat:46.194003,lon:6.256708};
+ // Coordonnées issues des arrêts TAC GTFS relevés par le test réel.
+ // Les deux quais possibles sont conservés pour chaque arrêt.
+ const centreTransfusion={lat:46.191175,lon:6.252184};
+ const lesNants={lat:46.190948,lon:6.257622};
+ const make=(stop,point,walkMeters,arrival)=>({
+  durationMinutes:60,departure:at(7,10,'2026-12-09'),arrival,walkMeters,transfers:1,
+  price:{status:'unknown',amounts:{}},feasible:true,scheduled:true,reasons:[],source:'GTFS',
+  legs:[
+   {kind:'transit',mode:'Train',provider:'SNCF TER',line:'LEX',fromPoint:HOME,toPoint:STOP1,
+    departure:at(7,10,'2026-12-09'),arrival:at(8,10,'2026-12-09'),
+    gtfsRaw:{network:'SNCF',tripId:'LEX-0710',date:'2026-12-09',from:'Annecy',to:'Annemasse'}},
+   {kind:'transit',mode:'Bus',provider:'TAC',line:'TAC',from:'Annemasse Gare',to:stop,
+    fromPoint:STOP1,toPoint:point,departure:at(8,25,'2026-12-09'),arrival,
+    gtfsRaw:{network:'TAC',tripId:'TAC-course-unique',date:'2026-12-09',from:'Annemasse Gare',to:stop}},
+   {kind:'walk',mode:'Marche',from:stop,to:'57 route de Thonon',fromPoint:point,toPoint:destination,
+    distanceMeters:walkMeters,durationSeconds:Math.round(walkMeters/1.2)}
+  ]
+ });
+ // Distances synthétiques injectées : ce test valide uniquement la règle de classement ; les distances de marche réelles sont mesurées dans le smoke IGN.
+ const result=H.rank([
+  make('Les Nants',lesNants,480,at(8,33,'2026-12-09')),
+  make('Centre de Transfusion',centreTransfusion,310,at(8,32,'2026-12-09'))
+ ]);
+ assert.equal(result.total,1);
+ assert.equal(result.picks[0].journey.legs[1].to,'Centre de Transfusion');
+ assert.equal(result.picks[0].journey.walkMeters,310);
+});
