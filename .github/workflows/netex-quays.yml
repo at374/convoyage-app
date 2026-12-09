@@ -351,6 +351,16 @@ jobs:
                           candidates.append({'gapMeters':round(gap,2),'wayId':way['id'],'highway':tags.get('highway'),
                             'name':tags.get('name'),'level':tags.get('level'),'indoor':tags.get('indoor'),
                             'tunnel':tags.get('tunnel'),'bridge':tags.get('bridge'),'lat':p['lat'],'lon':p['lon']})
+              # Report exact shared OSM nodes between rail platforms and pedestrian ways.
+              ways=[e for e in data.get('elements',[]) if e.get('type')=='way']
+              for platform in ways:
+                  if platform.get('tags',{}).get('railway')!='platform':continue
+                  nodes=set(platform.get('nodes',[]))
+                  for way in ways:
+                      tags=way.get('tags',{})
+                      if tags.get('highway') not in ('footway','pedestrian','steps','path') or tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'):continue
+                      shared=nodes.intersection(way.get('nodes',[]))
+                      if shared:print('RAIL_PLATFORM_SHARED_NODES',city,json.dumps({'platform':platform['id'],'way':way['id'],'nodes':sorted(shared),'platformLevel':platform.get('tags',{}).get('level'),'wayLevel':tags.get('level'),'highway':tags.get('highway')}))
               candidates.sort(key=lambda x:x['gapMeters'])
               print('STATION_SIDE_FOOTWAY_CANDIDATES',city,json.dumps(candidates[:12],ensure_ascii=False))
               if not candidates:print('STATION_SIDE_FOOTWAY_MISSING',city)
