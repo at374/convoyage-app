@@ -97,6 +97,12 @@ jobs:
               const complete=results.filter(r=>r.status==='calculated'&&r.matched===true);
               console.log('CONFIRMED REGIONAL WALK CHAINS',JSON.stringify(complete));
               console.log('UNCONFIRMED REGIONAL WALK CHAINS',JSON.stringify(results.filter(r=>r.status!=='calculated'||r.matched!==true)));
+              const annecyConfirmed=results.filter(r=>r.name.startsWith('Annecy GSU3 →')&&r.status==='calculated'&&r.matched===true);
+              console.log('CONFIRMED ANNECY COACH PLATFORM ACCESS',JSON.stringify(annecyConfirmed));
+              if(!annecyConfirmed.length)
+                throw new Error('No Annecy GSU3 to official coach-platform endpoint is GPS-confirmed within 10 m');
+              if(annecyConfirmed.every(r=>r.distance>3000))
+                throw new Error('All confirmed Annecy coach-platform walks exceed the 3 km cumulative walking limit');
               if(!results.some(r=>r.name==='Annemasse gare routière → arrêt TAC Gare'&&r.matched===true))
                 throw new Error('The official Annemasse coach-station to TAC connection is not GPS-confirmed');
             } finally {router.dispose();}
