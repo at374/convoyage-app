@@ -130,3 +130,12 @@ test('fiche Hiflow : dates génériques, créneaux inversés et contradictoires 
  assert.deepEqual(CPNet.creneauxFicheHiflow(j({appointment_arrival_start:'202612101600',appointment_arrival_end:'202612101500'}),'1298765'),{});
  assert.deepEqual(CPNet.creneauxFicheHiflow([j({appointment_arrival_start:'202612101400',appointment_arrival_end:'202612101500'}),j({appointment_arrival_start:'202612101500',appointment_arrival_end:'202612101600'})],'1298765'),{});
 });
+
+test('liste Hiflow : les rendez-vous dans date priment sur dates génériques', () => {
+  const j = {...journey({start:'202612100900',end:'202612102359'}), date:{
+    appointment_departure_start:'202612101120', appointment_departure_end:'202612101135',
+    appointment_arrival_start:'202612101430', appointment_arrival_end:'202612101630'
+  }};
+  const [m] = CPNet.trajetsHiflow({response:{journeys:[j]}});
+  assert.deepEqual(m.dates,{pickup_start:'2026-12-10T10:20:00.000Z',pickup_end:'2026-12-10T10:35:00.000Z',delivery_start:'2026-12-10T13:30:00.000Z',delivery_end:'2026-12-10T15:30:00.000Z'});
+});
