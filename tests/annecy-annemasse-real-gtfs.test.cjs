@@ -53,6 +53,11 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
  const morningTac=tacStopOrder.filter(stops=>/transfusion/i.test(stops[0].name)&&/les nants/i.test(stops[1].name)&&stops[0].arrival>='08:10:00'&&stops[1].arrival<='08:55:00');
  console.log('ANNEMASSE TAC TARGET STOPS',JSON.stringify({stops:annemasseTargetStops,sharedCourses:morningTac}));
  const activeSncf=gtfsIndex.scheduledTrips(sncf.files,sncf.index,date);
+ const coachStopIds=['87746008','87746206','87745497'];
+ console.log('SNCF COACH STOP COORDINATES',JSON.stringify(coachStopIds.map(id=>{
+  const stop=sncf.index.stopById.get(id);
+  return {id,...(stop||{}),parent:stop?.parent_station?sncf.index.stopById.get(stop.parent_station)||null:null};
+ })));
  const targetActive=activeSncf.find(trip=>String(trip.tripId).includes('34344')&&(trip.stops||[]).some(stop=>stop.stopName==='Annecy'&&stop.departure==='07:10:00')&&(trip.stops||[]).some(stop=>stop.stopName==='Annemasse'&&stop.arrival==='08:10:00'));
  const targetFrom=targetActive?.stops.find(stop=>stop.stopName==='Annecy'&&stop.departure==='07:10:00');
  const targetTo=targetActive?.stops.find(stop=>stop.stopName==='Annemasse'&&stop.arrival==='08:10:00');
