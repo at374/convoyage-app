@@ -175,3 +175,15 @@ test('single pedestrian provider counts endpoint gaps in the 3 km budget',async 
  assert.equal(w.validateValhalla(data,from,end).status,'calculated');
  assert.equal((await router.route(from,end)).status,'walk_limit_exceeded');
 });
+
+test('a rejected walking leg rejects the complete journey even without a distance metric',()=>{
+ const row={...journey(),interNetwork:true,transferStop:from,transferDestinationStop:to,
+ legs:[{departure:'2026-11-02T10:00:00Z',arrival:'2026-11-02T10:10:00Z'},{departure:'2026-11-02T10:30:00Z',arrival:'2026-11-02T11:00:00Z'}]};
+ const task={from,to};
+ const walks={access:calculated(from,to),transfer:calculated(from,to),egress:calculated(from,to)};
+ for(const key of ['access','transfer','egress']){
+  const result=w.assessJourney(row,task,{...walks,[key]:{status:'walk_limit_exceeded'}});
+  assert.equal(result.status,'walk_limit_exceeded',key);
+  assert.equal(result.realizable,false);
+ }
+});
