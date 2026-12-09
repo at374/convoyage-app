@@ -199,16 +199,19 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
    const targetEgress=matching.filter(r=>targetIds.has(r.legs.at(-1)?.to));
    const candidates=[...new Set([route,...targetEgress,...matching,...(result.rows||[])])].slice(0,38);
    console.log('ANNEMASSE TARGET EGRESS AUDIT',JSON.stringify({available:targetEgress.length,selected:candidates.filter(r=>targetEgress.includes(r)).length}));
-   const report=[];
+   const report=[], completedTargets=[];
    for(const candidate of candidates){
     const j=H.fromGTFS([candidate],'Correspondances')[0];
     if(!j)continue;
     const actual=await H.completeWalks(j,task,cached);
     const assessed=H.assess(actual,task);
+    if(targetEgress.includes(candidate)) completedTargets.push(assessed);
     const walks=actual.legs.filter(l=>l.kind==='walk');
     const total=walks.reduce((sum,l)=>sum+(Number.isFinite(l.distanceMeters)?l.distanceMeters:0),0);
     report.push({priority:candidate===route,ter0810:matching.includes(candidate),egress:candidate.legs.at(-1)?.to,egressStopId:candidate.legs.at(-1)?.toStopId,egressTripId:candidate.legs.at(-1)?.tripId,walks:walks.map(l=>({distanceMeters:l.distanceMeters,departure:l.departure,arrival:l.arrival,gpsEndpointsMatched:l.gpsEndpointsMatched})),total,arrival:actual.legs.at(-1)?.arrival,reasons:assessed.reasons});
    }
+   const rankedTargets=H.rank(completedTargets,task);
+   console.log('ANNEMASSE RANKED EGRESS',JSON.stringify({total:rankedTargets.total,picks:rankedTargets.picks.map(p=>({walk:p.journey.walkMeters,arrival:p.journey.arrival,legs:p.journey.legs.map(l=>({kind:l.kind,from:l.from,to:l.to}))}))}));
    console.log('ANNEMASSE LIVE REPORT',JSON.stringify({candidates:candidates.length,uniqueRequests:cache.size,routerStats:live.stats(),report}));
    const displayable=report.filter(p=>p.ter0810&&p.walks.length>=4&&p.walks.every(l=>Number.isFinite(l.distanceMeters)&&l.distanceMeters>=0)&&p.total<=3000&&Date.parse(p.arrival)<=Date.parse(task.latestArrival));
    console.log('ANNEMASSE DISPLAYABLE 0810',JSON.stringify(displayable));
