@@ -215,6 +215,26 @@ jobs:
                   if tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'): continue
                   shared=platform_nodes & ids(way)
                   if shared: links.append({'wayId':str(way['id']),'sharedNodes':sorted(shared),'level':tags.get('level')})
+              # Traverse only shared OSM nodes, never proximity-based edges.
+              from collections import defaultdict, deque
+              adjacency=defaultdict(set)
+              for way in elements:
+                  tags=way.get('tags',{})
+                  if way.get('type')!='way' or tags.get('highway') not in ('footway','pedestrian','steps','path'): continue
+                  if tags.get('access') in ('private','no') or tags.get('foot') in ('private','no'): continue
+                  nodes=[str(n) for n in way.get('nodes',[])]
+                  for a,b in zip(nodes,nodes[1:]):
+                      adjacency[a].add(b)
+                      adjacency[b].add(a)
+              seeds=platform_nodes & adjacency.keys()
+              visited=set(seeds)
+              queue=deque(seeds)
+              while queue:
+                  for node in adjacency[queue.popleft()]:
+                      if node not in visited:
+                          visited.add(node)
+                          queue.append(node)
+              print('PLATFORM_COMPONENT',city,json.dumps({'seedNodes':sorted(seeds),'reachableNodes':len(visited),'status':'diagnostic-only'}))
               print('PLATFORM_TOPOLOGY',city,json.dumps({'platformId':platform_id,'sharedNodeLinks':links,'status':'shared-node-evidence' if links else 'not-confirmed'}))
           PY
       - name: Diagnose mapped station-side footway entrances
