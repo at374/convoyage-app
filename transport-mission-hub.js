@@ -3124,7 +3124,7 @@ function until(promise,deadline,fallback){
  return Promise.race([promise,new Promise(resolve=>{timer=setTimeout(()=>resolve(fallback),Math.max(0,deadline-Date.now()));})])
   .finally(()=>clearTimeout(timer));
 }
-function createSession({tasks=[],providers={},router=null,scooterRouter=null,scooter=null,fareFor=null,walkMaxKm=3,timeoutMs=25000,enrichmentMs=14000,maxProviderMs=Infinity,onUpdate=()=>{}}={}){
+function createSession({tasks=[],providers={},router=null,scooterRouter=null,scooter=null,fareFor=null,walkMaxKm=3,timeoutMs=25000,enrichmentMs=14000,directWalkMs=enrichmentMs===14000?45000:enrichmentMs,maxProviderMs=Infinity,onUpdate=()=>{}}={}){
  tasks=tasks.map(t=>({...t,walkMaxMeters:Number.isFinite(t.walkMaxMeters)?t.walkMaxMeters:(Number.isFinite(walkMaxKm)&&walkMaxKm>0?walkMaxKm*1000:undefined)}));
  const state={},controller=new AbortController(),requests=new Set();let disposed=false;
  // 21/11/2026 : une longue marche d'approche/sortie n'était comparée à un bus/tram local que dans
@@ -3732,7 +3732,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // d'heure ne trouve rien de plus, mais pouvait multiplier par jusqu'à 4 (ici) le nombre d'appels aux moteurs
   // les plus lourds de toute la recherche, tous sérialisés sur le même worker partagé (mono-thread) — exactement
   // la cause d'un total de plusieurs minutes même après le correctif du budget par appel (90 s → 150 s).
-  const directDeadline=Date.now()+Math.max(enrichmentMs,45000);
+  const directDeadline=Date.now()+directWalkMs;
   const directRoutes=[walkOnly(task,router,walkMaxKm)];
   if(scooter&&scooter.enabled&&scooterRouter)
    directRoutes.push(scooterOnly(task,scooterRouter,{maxKm:scooter.maxKm,speedKmh:scooter.speedKmh}));
