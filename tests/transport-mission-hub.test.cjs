@@ -1824,7 +1824,7 @@ test('same TER plus same connecting bus course prefers the alighting stop with s
 });
 
 
-test('Annemasse 57 route de Thonon : l'arrêt Centre de Transfusion (avant Les Nants sur le trajet du matin) est retenu si sa marche calculée est plus courte',()=>{
+test("Annemasse 57 route de Thonon : l'arrêt Centre de Transfusion (avant Les Nants sur le trajet du matin) est retenu si sa marche calculée est plus courte",()=>{
  const destination={lat:46.194099,lon:6.25664};
  // Centre de Transfusion est l'arrêt AVANT Les Nants sur le trajet du matin signalé par l'utilisateur.
  // Points de test synthétiques : les coordonnées GTFS exactes restent à vérifier.
