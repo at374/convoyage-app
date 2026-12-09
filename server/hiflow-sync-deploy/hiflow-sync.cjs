@@ -45,6 +45,150 @@ const REGIONS = [
   'Wallonie', 'Flandre', 'Bruxelles-Capitale',
 ];
 
+const REGION_DEPARTMENTS = {
+  "Auvergne-Rhône-Alpes": [
+    "01",
+    "03",
+    "07",
+    "15",
+    "26",
+    "38",
+    "42",
+    "43",
+    "63",
+    "69",
+    "73",
+    "74"
+  ],
+  "Bourgogne-Franche-Comté": [
+    "21",
+    "25",
+    "39",
+    "58",
+    "70",
+    "71",
+    "89",
+    "90"
+  ],
+  "Bretagne": [
+    "22",
+    "29",
+    "35",
+    "56"
+  ],
+  "Centre-Val de Loire": [
+    "18",
+    "28",
+    "36",
+    "37",
+    "41",
+    "45"
+  ],
+  "Corse": [
+    "2A",
+    "2B"
+  ],
+  "Grand Est": [
+    "08",
+    "10",
+    "51",
+    "52",
+    "54",
+    "55",
+    "57",
+    "67",
+    "68",
+    "88"
+  ],
+  "Hauts-de-France": [
+    "02",
+    "59",
+    "60",
+    "62",
+    "80"
+  ],
+  "Ile-de-france": [
+    "75",
+    "77",
+    "78",
+    "91",
+    "92",
+    "93",
+    "94",
+    "95"
+  ],
+  "Normandie": [
+    "14",
+    "27",
+    "50",
+    "61",
+    "76"
+  ],
+  "Nouvelle-Aquitaine": [
+    "16",
+    "17",
+    "19",
+    "23",
+    "24",
+    "33",
+    "40",
+    "47",
+    "64",
+    "79",
+    "86",
+    "87"
+  ],
+  "Occitanie": [
+    "09",
+    "11",
+    "12",
+    "30",
+    "31",
+    "32",
+    "34",
+    "46",
+    "48",
+    "65",
+    "66",
+    "81",
+    "82"
+  ],
+  "Pays de la loire": [
+    "44",
+    "49",
+    "53",
+    "72",
+    "85"
+  ],
+  "Provence-Alpes-Côte d'Azur": [
+    "04",
+    "05",
+    "06",
+    "13",
+    "83",
+    "84"
+  ]
+};
+async function reconcileRegion(url,key,userId,region,seen,startedAt) {
+  const departments = REGION_DEPARTMENTS[region];
+  if (!departments) return 0;
+  const scope = {user_id:'eq.'+userId,platform:'eq.Hiflow',kind:'eq.disponible',status:'eq.disponible',from_department:'in.('+departments.join(',')+')',last_seen_at:'lt.'+startedAt};
+  const missing=[];
+  for(let offset=0;;offset+=500){
+    const params=new URLSearchParams({...scope,select:'external_id',order:'external_id.asc',limit:'500',offset:String(offset)});
+    const response=await fetch(url+'/rest/v1/missions?'+params,{headers:{apikey:key,Authorization:'Bearer '+key}});
+    if(!response.ok) throw new Error('lecture régionale : '+response.status);
+    const page=await response.json();
+    for(const row of page) if(/^\d{5,10}$/.test(String(row.external_id))&&!seen.has(String(row.external_id))) missing.push(String(row.external_id));
+    if(page.length<500) break;
+  }
+  for(let i=0;i<missing.length;i+=100){
+    const params=new URLSearchParams({...scope,external_id:'in.('+missing.slice(i,i+100).join(',')+')'});
+    await supabasePatch(url,key,'missions',params.toString(),{status:'plus_vue'});
+  }
+  return missing.length;
+}
+
 function env(name) {
   const v = process.env[name];
   if (!v) throw new Error("variable d'environnement manquante: " + name);
@@ -340,6 +484,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       try { await lireMesFactures(page); facturesLues = true; } catch (e) { statut = 'partiel'; detail = `factures: ${e.message}`; }
     }
     for (const region of REGIONS) {
+      const regionStartedAt = new Date().toISOString();
       audit.current = { responses: 0, raw: 0, parsed: 0, oversize: 0, rejected: 0, errors: 0, pending: 0, repeated: 0, pages: new Set(), ids: new Set() };
       try {
         const pagination = await scrapeRegion(page, region, missionsBucket, resaBucket, audit);
@@ -352,6 +497,15 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
           throw new Error('couverture non confirmée : pagination, réponse absente/trop volumineuse ou missions rejetées');
         }
         regionsOk++;
+        // Only reconcile after the existing completeness audit and a geographic consistency check.
+        const departments = REGION_DEPARTMENTS[region];
+        const ids = audit.current.ids;
+        if (departments && [...ids].every(id => departments.includes(String(missionsBucket[id]?.from_department || '').toUpperCase()))) {
+          try {
+            const count = await reconcileRegion(SUPABASE_URL,SERVICE_KEY,USER_ID,region,ids,regionStartedAt);
+            console.log('[hiflow-sync] disparues '+region+' : '+count);
+          } catch(e) { statut='partiel'; detail='nettoyage '+region+': '+e.message; console.error(detail); }
+        }
       } catch (e) {
         statut = 'partiel';
         detail = `${region}: ${e.message}`;
@@ -547,6 +701,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   // Sécurité (comme purgerApresLecture côté téléphone) : ne JAMAIS marquer « plus_vue » sur une lecture
   // incomplète (une région en échec = ses missions, pourtant peut-être toujours bien disponibles, seraient
   // sinon effacées à tort). On ne fait ce ménage que quand les 17 régions ont été lues avec succès.
+  // National fallback remains for departments not mapped to a confirmed region.
   if (regionsOk === REGIONS.length) {
     // Compare stored available IDs in bounded pages, then patch only absent IDs.
     const seen = new Set(rows.filter(r => r.platform === PLATFORM && r.kind === 'disponible' && r.status === 'disponible').map(r => String(r.external_id)));
