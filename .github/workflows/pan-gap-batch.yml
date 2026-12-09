@@ -82,8 +82,18 @@ jobs:
               out={'dataset':a.get('dataset'),'resource':a.get('resource'),'url':a['url']}
               try:
                   req=urllib.request.Request(a['url'],headers={'User-Agent':'ConvoyageUltra feed audit/1.0'})
-                  with urllib.request.urlopen(req,timeout=25) as response:
-                      data=response.read(12*1024*1024+1)
+                  import time, urllib.error
+                  for attempt in range(3):
+                      try:
+                          with urllib.request.urlopen(req,timeout=25) as response:
+                              data=response.read(12*1024*1024+1)
+                          break
+                      except (OSError, urllib.error.URLError) as exc:
+                          if isinstance(exc, urllib.error.HTTPError) and exc.code not in (408, 429, 500, 502, 503, 504):
+                              raise
+                          if attempt == 2:
+                              raise
+                          time.sleep(2 ** attempt)
                   if len(data)>12*1024*1024: raise ValueError('sample exceeds size limit')
                   msg=gtfs_realtime_pb2.FeedMessage()
                   msg.ParseFromString(data)
@@ -121,8 +131,18 @@ jobs:
               out={'dataset':a.get('dataset'),'resource':a.get('resource'),'format':a.get('format'),'url':a['url']}
               try:
                   req=urllib.request.Request(a['url'],headers={'User-Agent':'ConvoyageUltra feed audit/1.0','Accept':'application/json, application/xml, text/xml'})
-                  with urllib.request.urlopen(req,timeout=25) as response:
-                      data=response.read(12*1024*1024+1)
+                  import time, urllib.error
+                  for attempt in range(3):
+                      try:
+                          with urllib.request.urlopen(req,timeout=25) as response:
+                              data=response.read(12*1024*1024+1)
+                          break
+                      except (OSError, urllib.error.URLError) as exc:
+                          if isinstance(exc, urllib.error.HTTPError) and exc.code not in (408, 429, 500, 502, 503, 504):
+                              raise
+                          if attempt == 2:
+                              raise
+                          time.sleep(2 ** attempt)
                   if len(data)>12*1024*1024: raise ValueError('sample exceeds size limit')
                   if not data.strip(): raise ValueError('empty response')
                   try:
