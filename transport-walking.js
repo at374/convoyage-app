@@ -162,6 +162,7 @@ function validateIGN(data,from,to){
  if(startGap>50||endGap>50||Math.abs(length-d)>Math.max(30,length*.25)||(d>10&&(t===0||d/t>4||d/t<.1)))throw new Error('Inconsistent IGN route');
  return {status:'calculated',mode:'pedestrian',provider:'IGN / BD TOPO',endpoint:IGN_ENDPOINT,retrievedAt:new Date().toISOString(),from:{...from},to:{...to},durationSeconds:t,distanceMeters:d,geometry,steps:[],startGapMeters:startGap,endGapMeters:endGap,endpointsMatched:startGap<=10&&endGap<=10,realWorldAccessConfirmed:false,timeSpecific:false};
 }
+function walkingBudgetMeters(r){return r.distanceMeters+Math.max(0,Number(r.startGapMeters)||0)+Math.max(0,Number(r.endGapMeters)||0);}
 function createRouter(options={}){
  const primary=createSingleRouter(options);
  if(options.mode==='bicycle'||options.ignFallback===false)return primary;
@@ -173,16 +174,16 @@ function createRouter(options={}){
   const first=await primary.route(from,to);
   if(disposed||first.status==='cancelled')return first;
   // IGN has an independent bounded request budget; exhausting Valhalla must not disable it.
-  if(first.status==='calculated'&&first.distanceMeters<=3000&&first.endpointsMatched)return first;
+  if(first.status==='calculated'&&walkingBudgetMeters(first)<=3000&&first.endpointsMatched)return first;
   const second=await fallback.route(from,to);
-  if(second.status==='calculated'&&second.distanceMeters<=3000&&second.endpointsMatched)return second;
-  if(first.status==='calculated'&&second.status==='calculated'&&first.distanceMeters<=3000&&second.distanceMeters<=3000){
+  if(second.status==='calculated'&&walkingBudgetMeters(second)<=3000&&second.endpointsMatched)return second;
+  if(first.status==='calculated'&&second.status==='calculated'&&walkingBudgetMeters(first)<=3000&&walkingBudgetMeters(second)<=3000){
    // Preserve the unverified status; prefer the geometry closest to both requested endpoints.
    const gap=r=>Math.max(r.startGapMeters??Infinity,r.endGapMeters??Infinity);
    return gap(second)<gap(first)?second:first;
   }
-  if(first.status==='calculated'&&first.distanceMeters<=3000)return first;
-  if(second.status==='calculated'&&second.distanceMeters<=3000)return second;
+  if(first.status==='calculated'&&walkingBudgetMeters(first)<=3000)return first;
+  if(second.status==='calculated'&&walkingBudgetMeters(second)<=3000)return second;
   return first.status==='calculated'||second.status==='calculated'?{status:'walk_limit_exceeded'}:second;
  },dispose(){disposed=true;primary.dispose();fallback.dispose();},stats(){return {...primary.stats(),ign:fallback.stats()};}};
 }
@@ -215,7 +216,7 @@ function assessJourney(row,task,walks){
  const access=matches(walks.access,task.from,row.originStop)?walks.access.durationSeconds:null;
  const egress=matches(walks.egress,row.destinationStop,task.to)?walks.egress.durationSeconds:null;
  const transfer=matches(walks.transfer,row.transferStop,row.transferDestinationStop)?walks.transfer.durationSeconds:null;
- const totalWalkMeters=[walks.access,walks.egress,row.interNetwork?walks.transfer:null].reduce((sum,r)=>sum+(r?.status==='calculated'&&Number.isFinite(r.distanceMeters)?r.distanceMeters+Math.max(0,Number(r.startGapMeters)||0)+Math.max(0,Number(r.endGapMeters)||0):0),0);
+ const totalWalkMeters=[walks.access,walks.egress,row.interNetwork?walks.transfer:null].reduce((sum,r)=>sum+(r?.status==='calculated'&&Number.isFinite(r.distanceMeters)?walkingBudgetMeters(r):0),0);
  if(totalWalkMeters>3000)return {...base,status:'walk_limit_exceeded',totalWalkMeters};
  let status='partial';
  if(access!==null&&earliest!==null&&earliest+access*1000>departure)status='departure_too_early';
