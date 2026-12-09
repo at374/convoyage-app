@@ -412,6 +412,15 @@ jobs:
           // Probe public station entrances separately; never certify the missing internal leg.
           for(const [city,origin,target] of [['Annecy',{lat:45.902047,lon:6.121826},platforms.annecy_sibra_gsu1],['Annemasse',{lat:46.199245,lon:6.236431},platforms.annemasse_coach_bay_1]]){
             const elements=JSON.parse(fs.readFileSync(city+'-pedestrian-osm.json','utf8')).elements;
+            const accessFile=city+'-rail-shared-access.json';
+            if(fs.existsSync(accessFile)){
+              const points=JSON.parse(fs.readFileSync(accessFile,'utf8'));
+              const unique=[...new Map(points.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>[p.nodeId,p])).values()];
+              unique.sort((a,b)=>Math.hypot(a.lat-origin.lat,a.lon-origin.lon)-Math.hypot(b.lat-origin.lat,b.lon-origin.lon));
+              for(const p of unique.slice(0,3)){
+                pairs.push([city+' shared rail access '+p.nodeId+' to bus platform',{lat:p.lat,lon:p.lon,platformId:p.platformId,internalLegConfirmed:false},{...target,resolved:false}]);
+              }
+            }
             const entrances=elements.filter(e=>e.type==='node' && ['yes','main','entrance'].includes(e.tags?.entrance) && !['private','no'].includes(e.tags?.access) && !['private','no'].includes(e.tags?.foot) && Number.isFinite(e.lat) && Number.isFinite(e.lon));
             entrances.sort((a,b)=>Math.hypot(a.lat-origin.lat,a.lon-origin.lon)-Math.hypot(b.lat-origin.lat,b.lon-origin.lon));
             for(const e of entrances.slice(0,3)){
