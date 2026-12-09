@@ -1824,9 +1824,10 @@ test('same TER plus same connecting bus course prefers the alighting stop with s
 });
 
 
-test('Annemasse 57 route de Thonon : Centre de Transfusion est retenu si sa marche calculée est plus courte que Les Nants',()=>{
+test('Annemasse 57 route de Thonon : l'arrêt Centre de Transfusion (avant Les Nants sur le trajet du matin) est retenu si sa marche calculée est plus courte',()=>{
  const destination={lat:46.194099,lon:6.25664};
- // Points de test synthétiques : les coordonnées GTFS exactes de Centre de Transfusion restent à vérifier.
+ // Centre de Transfusion est l'arrêt AVANT Les Nants sur le trajet du matin signalé par l'utilisateur.
+ // Points de test synthétiques : les coordonnées GTFS exactes restent à vérifier.
  const centreTransfusion={lat:46.19659,lon:6.25519};
  const lesNants={lat:46.19095,lon:6.25762};
  const make=(stop,point,walkMeters,arrival)=>({
@@ -1846,7 +1847,7 @@ test('Annemasse 57 route de Thonon : Centre de Transfusion est retenu si sa marc
  // Distances synthétiques injectées : ce test valide uniquement la règle de classement, pas le routage réel.
  const result=H.rank([
   make('Les Nants',lesNants,480,at(8,33,'2026-12-09')),
-  make('Centre de Transfusion',centreTransfusion,310,at(8,31,'2026-12-09'))
+  make('Centre de Transfusion',centreTransfusion,310,at(8,32,'2026-12-09'))
  ]);
  assert.equal(result.total,1);
  assert.equal(result.picks[0].journey.legs[1].to,'Centre de Transfusion');
