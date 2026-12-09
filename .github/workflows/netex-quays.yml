@@ -371,6 +371,15 @@ jobs:
               pairs.push(['Annecy SNCF to GSU1 area vertex '+(vertex.nodeId||vertex.lat),{lat:45.902047,lon:6.121826},{...vertex,resolved:false,accessWayId:area.wayId,gapToPlatformMeters:0,evidence:'area-containment-only'}]);
             }
           }
+          // Probe public station entrances separately; never certify the missing internal leg.
+          for(const [city,origin,target] of [['Annecy',{lat:45.902047,lon:6.121826},platforms.annecy_sibra_gsu1],['Annemasse',{lat:46.199245,lon:6.236431},platforms.annemasse_coach_bay_1]]){
+            const elements=JSON.parse(fs.readFileSync(city+'-pedestrian-osm.json','utf8')).elements;
+            const entrances=elements.filter(e=>e.type==='node' && ['yes','main','entrance'].includes(e.tags?.entrance) && !['private','no'].includes(e.tags?.access) && !['private','no'].includes(e.tags?.foot) && Number.isFinite(e.lat) && Number.isFinite(e.lon));
+            entrances.sort((a,b)=>Math.hypot(a.lat-origin.lat,a.lon-origin.lon)-Math.hypot(b.lat-origin.lat,b.lon-origin.lon));
+            for(const e of entrances.slice(0,3)){
+              pairs.push([city+' public entrance '+e.id+' to bus platform',{lat:e.lat,lon:e.lon,entranceId:e.id,internalLegConfirmed:false},{...target,resolved:false}]);
+            }
+          }
           const report={generatedAt:new Date().toISOString(),pairs:[]};
           (async()=>{
             let failures=0;
