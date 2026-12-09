@@ -96,15 +96,16 @@ def main():
             archive=ROOT/'data'/'gtfs'/entry['file']
             try:
                 with zipfile.ZipFile(archive) as z:
-                    match=verifier.audit(z,feed,now)
+                    match=verifier.audit(z,feed,sample.get('captured_at',now))
                 if match.get('matched_events',0)>0:
                     row['static_matches'].append({
                         'networkId':network_id,'network':entry.get('network'),
                         'matchedEvents':match['matched_events'],'matchedStops':match['matched_stops'],
                         'knownTrips':match['known_trips'],'timestamp':match['timestamp']
                     })
-            except Exception:
+            except Exception as exc:
                 # An unavailable or stale snapshot is not a valid match.
+                row.setdefault('static_errors', []).append({'networkId':network_id,'error':str(exc)[:240]})
                 continue
         if row['static_matches']:
             row['status']='matched_to_published_timetable'
