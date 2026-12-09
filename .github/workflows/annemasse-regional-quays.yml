@@ -3,12 +3,18 @@ on:
   pull_request:
     paths:
       - '.github/workflows/annemasse-regional-quays.yml'
+      - 'tests/annecy-annemasse-real-gtfs.test.cjs'
+      - 'transport-mission-hub.js'
+      - 'transport-walking.js'
+      - 'transport-gtfs-federation.js'
   workflow_dispatch:
 jobs:
   extract:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate the real Annecy–Annemasse GTFS journey and exact coach-stop coordinates
+        run: node --test tests/annecy-annemasse-real-gtfs.test.cjs
       - name: Extract official regional stops and transfers
         run: |
           python3 - <<'PY'
