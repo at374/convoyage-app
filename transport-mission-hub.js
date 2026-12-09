@@ -1158,8 +1158,9 @@ function rank(items,task={},includeLongWalk=false){
    if(!trip||!network||!date||!Number.isFinite(ms(ride.departure)))return null;
    // Compare the exact same vehicle sequence. Ignore only the final alighting stop/time:
    // alternatives on one bus/train course may differ solely by where the passenger gets off.
-   ids.push([norm(network),String(trip),String(date),Math.floor(ms(ride.departure)/60000),
-    index===rides.length-1?'final-stop-variant':norm(g?.from||ride.from)].join('|'));
+   ids.push([norm(network),String(trip),String(date),
+    index===rides.length-1?'final-stop-variant':Math.floor(ms(ride.departure)/60000),
+    index===rides.length-1?'':norm(g?.from||ride.from)].join('|'));
   }
   return JSON.stringify(ids);
  };
