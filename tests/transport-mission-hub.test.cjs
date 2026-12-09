@@ -1747,3 +1747,16 @@ test('GTFS national : directions techniques masquées, directions officielles co
  assert.equal(official.arrival,technical.arrival);
  assert.deepEqual(official.toPoint,technical.toPoint);
 });
+
+
+test('official GTFS course dedup tolerates coordinate variants but preserves distinct onward courses',()=>{
+ const task={latestArrival:at(9,0),marginMinutes:5};
+ const ride=(dep,arr,from,to,id)=>({...bus(dep,arr,from,to,{line:'TER',provider:'SNCF'}),mode:'Train',gtfsRaw:{network:'SNCF',routeId:'R1',tripId:id,serviceDate:'2026-11-16',from:'A',to:'B'}});
+ const first=ride(at(7,0),at(8,10),HOME,STOP1,'TER1');
+ const onward=ride(at(8,20),at(8,40),STOP1,MISSION,'TAC1');
+ const make=(legs,source)=>H.assess({source,sources:[source],missing:[],legs},task);
+ const a=make([first,onward],'A');
+ const b=make([{...first,fromPoint:{...HOME,lat:HOME.lat+0.00001}},onward],'B');
+ const c=make([first,{...onward,gtfsRaw:{...onward.gtfsRaw,tripId:'TAC2'}}],'C');
+ assert.equal(H.rank([a,b,c],task).total,2);
+});
