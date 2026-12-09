@@ -29,8 +29,9 @@ def main():
             updated.append({"id": key, "file": entry["file"], "bounds": bounds})
         except Exception as exc:
             failed.append({"id": key, "file": entry.get("file"), "error": str(exc)[:240]})
-    manifest["generatedAt"] = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
-    MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    if updated:
+        manifest["generatedAt"] = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
+        MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     report = {"manifestNetworks": len(manifest.get("networks", {})), "updatedBounds": updated, "updated": len(updated), "skipped": len(skipped), "failed": failed}
     (ROOT / "audit").mkdir(parents=True, exist_ok=True)
     (ROOT / "audit" / "gtfs-map-bounds-backfill.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
