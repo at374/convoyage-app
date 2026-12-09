@@ -31,7 +31,11 @@ def extract_roots(documents):
     stopplace_quays = {}
     for place in root.iter():
         if local(place.tag) == 'StopPlace' and place.get('id'):
-            stopplace_quays.setdefault(place.get('id'), set()).update(q.get('id') for q in place.iter() if local(q.tag) == 'Quay' and q.get('id'))
+            members = stopplace_quays.setdefault(place.get('id'), set())
+            members.update(q.get('id') for q in place.iter() if local(q.tag) == 'Quay' and q.get('id'))
+            quays = child(place, 'quays')
+            if quays is not None:
+                members.update(q.get('ref') for q in quays if local(q.tag) == 'QuayRef' and q.get('ref'))
     quay_places = {}
     for place, ids in stopplace_quays.items():
         for ident in ids:
