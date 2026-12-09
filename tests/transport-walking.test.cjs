@@ -162,3 +162,16 @@ test('single pedestrian provider rejects direct distances above 3 km without a r
  assert.equal((await router.route(from,to)).status,'calculated');
  assert.equal(calls,1);
 });
+
+test('single pedestrian provider counts endpoint gaps in the 3 km budget',async t=>{
+ const end={lat:from.lat+0.0269,lon:from.lon};
+ const snapped={lat:from.lat+0.00005,lon:from.lon};
+ const data=response(snapped,end);
+ for(const summary of [data.trip.summary,data.trip.legs[0].summary]){
+  summary.length=2.999;summary.time=2400;
+ }
+ const router=w.createRouter({ignFallback:false,intervalMs:0,fetcher:async()=>new Response(JSON.stringify(data))});
+ t.after(()=>router.dispose());
+ assert.equal(w.validateValhalla(data,from,end).status,'calculated');
+ assert.equal((await router.route(from,end)).status,'walk_limit_exceeded');
+});
