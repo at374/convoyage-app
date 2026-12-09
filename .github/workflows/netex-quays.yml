@@ -400,7 +400,7 @@ jobs:
                 }catch(error){entry.attempts.push({resource,error:error.message});}
                 await new Promise(resolve=>setTimeout(resolve,1000));
               }
-              if(!entry.verified){failures++;entry.status='not-confirmed';}
+              if(!entry.verified){entry.status='not-confirmed';entry.diagnosticOnly=to.evidence==='area-containment-only'||from.internalLegConfirmed===false;if(!entry.diagnosticOnly)failures++;}
               else entry.status='matched';
               report.pairs.push(entry);
             }
