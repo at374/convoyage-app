@@ -52,7 +52,22 @@ jobs:
               const annemasseRail={lat:46.199245,lon:6.236431};
               const annemasseCoach={lat:46.1996235,lon:6.2381237};
               const tacGare={lat:46.198679,lon:6.237623};
+              const annecyCoachPlatforms=[
+                ['quai routier 1',{lat:45.901710,lon:6.120672}],
+                ['quai routier 2',{lat:45.901681,lon:6.120543}],
+                ['quai routier 3',{lat:45.901663,lon:6.120443}],
+                ['quai routier 4',{lat:45.901645,lon:6.120331}],
+                ['quai routier 5',{lat:45.901632,lon:6.120228}],
+                ['quai routier 6',{lat:45.901614,lon:6.120128}],
+                ['quai routier 7',{lat:45.901596,lon:6.120031}],
+                ['quai routier 8',{lat:45.901578,lon:6.119928}],
+                ['quai routier 9',{lat:45.901561,lon:6.119827}],
+                ['quai routier 10',{lat:45.901543,lon:6.119725}],
+                ['quai routier 11',{lat:45.901526,lon:6.119594}]
+              ];
               const pairs=[
+                ...annecyCoachPlatforms.map(([name,point])=>['Annecy GSU2 → '+name,{lat:45.900912,lon:6.1214606},point]),
+                ...annecyCoachPlatforms.map(([name,point])=>['Annecy GSU3 → '+name,{lat:45.9009495,lon:6.1217338},point]),
                 ['Annecy GSU1 → gare routière', {lat:45.9010801,lon:6.1215734},annecyCoach],
                 ['Annecy GSU2 → gare routière', {lat:45.900912,lon:6.1214606},annecyCoach],
                 ['Annecy GSU3 → gare routière', {lat:45.9009495,lon:6.1217338},annecyCoach],
