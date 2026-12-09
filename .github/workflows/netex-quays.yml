@@ -151,7 +151,7 @@ jobs:
           python3 - <<'PY'
           import json, urllib.request, urllib.parse
           for label,lat,lon in [('Annecy',45.902047,6.121826),('Annemasse',46.199245,6.236431)]:
-              query=f'[out:json][timeout:40];(nwr(around:250,{lat},{lon})["entrance"];nwr(around:250,{lat},{lon})["public_transport"="platform"];way(around:250,{lat},{lon})["highway"~"footway|pedestrian|steps|path"];);out geom;'
+              query=f'[out:json][timeout:40];(nwr(around:250,{lat},{lon})["entrance"];nwr(around:250,{lat},{lon})["public_transport"="platform"];way(around:250,{lat},{lon})["highway"~"footway|pedestrian|steps|path"];);out body geom;'
               data=urllib.parse.urlencode({'data':query}).encode()
               try:
                   import subprocess
@@ -222,8 +222,14 @@ jobs:
                           candidates.append((gap,way,point))
               if not candidates:
                   raise SystemExit(f'No mapped pedestrian way connected within 8 m of {key}')
-              gap,way,point=min(candidates,key=lambda x:x[0])
-              out[key]={'resolved':True,'platformWayId':platform['id'],'platformName':platform.get('tags',{}).get('name'),
+              def node_ids(e):
+                  return {str(n) for n in e.get('nodes',[])} | {str(p['nodeId']) for p in e.get('geometry',[]) if 'nodeId' in p}
+              platform_ids=node_ids(platform)
+              gap,way,point=min(candidates,key=lambda x:(not bool(platform_ids & node_ids(x[1])),x[0]))
+              platform_nodes={str(n) for n in platform.get('nodes',[])} | {str(p['nodeId']) for p in platform['geometry'] if 'nodeId' in p}
+              access_nodes={str(n) for n in way.get('nodes',[])} | {str(p['nodeId']) for p in way.get('geometry',[]) if 'nodeId' in p}
+              shared=platform_nodes & access_nodes
+              out[key]={'resolved':bool(shared),'status':'shared-node-evidence' if shared else 'proximity-only','sharedNodes':sorted(shared),'platformWayId':platform['id'],'platformName':platform.get('tags',{}).get('name'),
                         'platformRef':platform.get('tags',{}).get('ref'),'accessWayId':way['id'],
                         'accessHighway':way.get('tags',{}).get('highway'),'accessLevel':way.get('tags',{}).get('level'),
                         'lat':point['lat'],'lon':point['lon'],'gapToPlatformMeters':round(gap,2)}
@@ -339,7 +345,7 @@ jobs:
                   const result={resource,status:route.endpointsMatched?'matched':'not-confirmed',distanceMeters:route.distanceMeters,startGapMeters:route.startGapMeters,endGapMeters:route.endGapMeters,geometryStart:route.geometry[0],geometryEnd:route.geometry.at(-1),accessWayId:to.accessWayId,gapToPlatformMeters:to.gapToPlatformMeters};
                   entry.attempts.push(result);
                   console.log('REAL_PLATFORM_ROUTE',JSON.stringify(result));
-                  if(route.endpointsMatched)entry.verified=true;
+                  if(route.endpointsMatched && to.resolved===true)entry.verified=true;
                 }catch(error){entry.attempts.push({resource,error:error.message});}
                 await new Promise(resolve=>setTimeout(resolve,1000));
               }
