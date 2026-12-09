@@ -46,6 +46,20 @@ jobs:
               assert rows[quay]['ambiguousStopPlaceRefs']==['multi']
           print('Single-quay resolution and multi-quay ambiguity: OK')
           PY
+      - name: Test cross-file quay references
+        run: |
+          python3 - <<'PY'
+          import runpy, xml.etree.ElementTree as ET
+          extract=runpy.run_path('scripts/extract-netex-quays.py')['extract_roots']
+          places=ET.fromstring('<Root><StopPlace id="p"><Quay id="q"><Centroid><Location><Longitude>6.1</Longitude><Latitude>45.9</Latitude></Location></Centroid></Quay></StopPlace></Root>')
+          refs=ET.fromstring('<Root><PassengerStopAssignment><ScheduledStopPointRef ref="s"/><StopPlaceRef ref="p"/></PassengerStopAssignment></Root>')
+          rows=list(extract([(places,'places.xml'),(refs,'refs.xml')]))
+          assert len(rows)==1
+          assert rows[0]['scheduledStopPointRefs']==['s']
+          assert rows[0]['source']=='places.xml'
+          assert rows[0]['pedestrianAccessConfirmed'] is False
+          print('Cross-file linkage OK')
+          PY
       - name: Discover official Haute-Savoie NeTEx download
         run: |
           python3 - <<'PY'
