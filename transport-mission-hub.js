@@ -1136,11 +1136,7 @@ function rank(items,task={},includeLongWalk=false){
   const better=firstDifference>=0&&qj[firstDifference]>qo[firstDifference]?j:old;
   seen.set(key,{...better,sources:[...new Set([...(old.sources||[]),...(j.sources||[])])]});
  }
- let all=[...seen.values()].filter(j=>{
-  const reasons=Array.isArray(j.reasons)?j.reasons:[];
-  const invalidWalk=reasons.some(r=>/marche .*non calculée|marche fournisseur sans durée|positions GPS de marche non vérifiées|positions GPS de correspondance non vérifiées|marche de correspondance .*non calculée|marche jusqu’à l’adresse exacte d’arrivée non calculée|marche depuis l’adresse exacte de départ non calculée/i.test(String(r)));
-  return !invalidWalk&&!((!task.afterMissedTransport&&reasons.includes('arrivée après l’heure de mission'))||reasons.includes('trajet hors plage de jour ou date de mission')||!includeLongWalk&&reasons.some(r=>String(r).startsWith('marche trop longue')));
- });
+ let all=[...seen.values()].filter(j=>!Array.isArray(j.reasons)||!((!task.afterMissedTransport&&j.reasons.includes('arrivée après l’heure de mission'))||j.reasons.includes('trajet hors plage de jour ou date de mission')||!includeLongWalk&&j.reasons.some(r=>String(r).startsWith('marche trop longue'))));
  // 21/11/2026 : un même véhicule réel (même ligne GTFS, même course, même date) ressort parfois de
  // plusieurs moteurs à la fois (trajet direct, correspondance même réseau, correspondance inter-réseaux),
  // chacun avec sa propre fiche — signature() les traite comme des itinéraires différents puisque la suite
@@ -1163,8 +1159,8 @@ function rank(items,task={},includeLongWalk=false){
   if(!k){unboarded.push(j);continue;}
   const old=byBoarding.get(k);
   if(!old||boardingQuality(j)>boardingQuality(old)||
-     (boardingQuality(j)===boardingQuality(old)&&(ms(j.arrival)<ms(old.arrival)||
-      ((j.walkMeters||0)<(old.walkMeters||0)||(j.walkMeters||0)===(old.walkMeters||0)&&ms(j.arrival)<ms(old.arrival)))))byBoarding.set(k,j);
+     (boardingQuality(j)===boardingQuality(old)&&((j.walkMeters||0)<(old.walkMeters||0)||
+      (j.walkMeters||0)===(old.walkMeters||0)&&ms(j.arrival)<ms(old.arrival)))byBoarding.set(k,j);
  }
  all=[...byBoarding.values(),...unboarded];
  // Une arrivée des heures avant la prise en charge n'est pas un bon compromis.
