@@ -1783,3 +1783,27 @@ test('official GTFS course dedup tolerates coordinate variants but preserves dis
  const c=make([first,{...onward,gtfsRaw:{...onward.gtfsRaw,tripId:'TAC2'}}],'C');
  assert.equal(H.rank([a,b,c],task).total,2);
 });
+
+test('rank excludes journeys whose required access, transfer or egress walk is uncalculated',()=>{
+ const base={durationMinutes:60,departure:at(7,0),arrival:at(8,0),walkMeters:500,transfers:0,
+  price:{status:'unknown',amounts:{}},legs:[{kind:'transit',mode:'Train',line:'TER',fromPoint:HOME,toPoint:MISSION}],
+  reasons:[],feasible:false,scheduled:true};
+ const incomplete=[
+  {...base,reasons:['marche depuis l’adresse exacte de départ non calculée']},
+  {...base,reasons:['marche jusqu’à l’adresse exacte d’arrivée non calculée']},
+  {...base,reasons:['marche de correspondance à Gare non calculée']},
+  {...base,reasons:['positions GPS de marche non vérifiées : arrêt → adresse']}
+ ];
+ const result=H.rank([...incomplete,{...base,source:'complete'}]);
+ assert.equal(result.total,1);
+});
+test('same first GTFS vehicle prefers the shorter final walking connection over a later alighting stop',()=>{
+ const make=(walkMeters,arrival)=>({durationMinutes:60,departure:at(7,0),arrival,walkMeters,transfers:0,
+  price:{status:'unknown',amounts:{}},feasible:true,scheduled:true,reasons:[],source:'GTFS',
+  legs:[{kind:'transit',mode:'Bus',provider:'Cars Région',line:'T',fromPoint:HOME,toPoint:MISSION,
+   gtfsRaw:{network:'Cars Région Savoie',tripId:'same-bus-trip',date:'2026-12-09'}},
+   {kind:'walk',fromPoint:MISSION,toPoint:MISSION,distanceMeters:walkMeters}]});
+ const result=H.rank([make(1400,at(8,0)),make(650,at(8,5))]);
+ assert.equal(result.total,1);
+ assert.equal(result.picks[0].journey.walkMeters,650);
+});
