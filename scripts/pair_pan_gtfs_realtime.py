@@ -22,6 +22,7 @@ spec.loader.exec_module(verifier)
 # the strict verifier below still has to find matching trip/stop/time events in each ZIP.
 PAN_DATASET_NETWORK_ALIASES = {
     '5bb1caa6634f4136693d9053': ('cars-region-isere',),
+    '5c516a03634f412863c471bf': ('ruban-bourgoin', 'agence-ruban'),
     '5ca4bcec634f4125a78fad26': ('tac-annemasse',),
     '685d9000ec5a7481ab634360': ('naolib-nantes',),
     '632b2c56696ec36c7f4811c8': (
