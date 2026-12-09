@@ -1590,6 +1590,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['ge_bus_pont_a_mousson','Le Bus (Pont-à-Mousson)','ge-bus-pont-a-mousson.zip',[48.77,5.92,48.99,6.18]],
  ['ge_sub','SUB (SMT Suburbains de Nancy)','ge-sub.zip',[48.58,6.06,48.81,6.37]],
  ['ge_linggo_en_ville','Linggo En Ville (PETR du pays de Langres)','reseau-urbain-linggo-en-ville.zip',[47.81,5.29,47.9,5.38]],
+ ['neobus','Néobus (Neufchâteau)','reseau-urbain-neobus.zip',[48.346555,5.68161,48.370027,5.711167]],
  ['ge_riv_connect','Riv\'Connect (CC Rives de Moselle)','ge-riv-connect.zip',[49.16,6.12,49.27,6.26]],
  ['ge_lulu_en_bus','Lulu en bus (PETR du Pays du Lunevillois)','ge-lulu-en-bus.zip',[48.55,6.46,48.63,6.55]],
  ['ge_forbus','Forbus (Agglomération de Forbach)','ge-forbus.zip',[49.01,6.69,49.26,7.1]],
