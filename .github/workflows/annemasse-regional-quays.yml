@@ -14,6 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate the real Annecy–Annemasse GTFS journey and exact coach-stop coordinates
+        env:
+          IGN_LIVE_WALKS: '1'
         run: node --test tests/annecy-annemasse-real-gtfs.test.cjs
       - name: Extract official regional stops and transfers
         run: |
@@ -53,9 +55,14 @@ jobs:
           (async()=>{
             const router=W.createRouter({maxRequests:40,intervalMs:1100});
             try {
-              const annecyRail={lat:45.902047,lon:6.121826};
+              // OSM train-station public entrances (not GTFS station centroids):
+              // Annecy Place de la Gare 2618944678 (level 0).
+              // Annemasse node 7176313278 is an unnamed public level-0 entrance;
+              // named Centre Ville node 6554779214 is level -1 and is not a surface walk origin.
+              // Regional coach stop coordinates are the official Haute-Savoie NeTEx/GTFS points.
+              const annecyRail={lat:45.9017891,lon:6.1212859};
               const annecyCoach={lat:45.9016985,lon:6.1201612};
-              const annemasseRail={lat:46.199245,lon:6.236431};
+              const annemasseRail={lat:46.1994766,lon:6.236761};
               const annemasseCoach={lat:46.1996235,lon:6.2381237};
               const tacGare={lat:46.198679,lon:6.237623};
               // Use the surveyed endpoints of each OSM coach-platform way, not
@@ -89,8 +96,8 @@ jobs:
                 ['Annecy GSU1 → gare routière', {lat:45.9010801,lon:6.1215734},annecyCoach],
                 ['Annecy GSU2 → gare routière', {lat:45.900912,lon:6.1214606},annecyCoach],
                 ['Annecy GSU3 → gare routière', {lat:45.9009495,lon:6.1217338},annecyCoach],
-                ['Annecy gare ferroviaire → gare routière',annecyRail,annecyCoach],
-                ['Annemasse gare ferroviaire → gare routière',annemasseRail,annemasseCoach],
+                ['Annecy entrée publique gare → arrêt régional Gare Routière',annecyRail,annecyCoach],
+                ['Annemasse entrée publique niveau 0 → arrêt régional Gare Routière',annemasseRail,annemasseCoach],
                 ['Annemasse gare routière → arrêt TAC Gare',annemasseCoach,tacGare],
                 ['Annemasse gare ferroviaire → arrêt TAC Gare (ancien raccordement)',annemasseRail,tacGare]
               ];

@@ -230,7 +230,7 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
     if(targetEgress.includes(candidate)) completedTargets.push(assessed);
     const walks=actual.legs.filter(l=>l.kind==='walk');
     const total=walks.reduce((sum,l)=>sum+(Number.isFinite(l.distanceMeters)?l.distanceMeters:0),0);
-    report.push({priority:candidate===route,ter0810:matching.includes(candidate),egress:candidate.legs.at(-1)?.to,egressStopId:candidate.legs.at(-1)?.toStopId,egressTripId:candidate.legs.at(-1)?.tripId,walks:walks.map(l=>({distanceMeters:l.distanceMeters,departure:l.departure,arrival:l.arrival,gpsEndpointsMatched:l.gpsEndpointsMatched})),total,arrival:actual.legs.at(-1)?.arrival,reasons:assessed.reasons});
+    report.push({priority:candidate===route,ter0810:matching.includes(candidate),egress:candidate.legs.at(-1)?.to,egressStopId:candidate.legs.at(-1)?.toStopId,egressTripId:candidate.legs.at(-1)?.tripId,walks:walks.map(l=>({from:l.from,to:l.to,fromPoint:l.fromPoint,toPoint:l.toPoint,distanceMeters:l.distanceMeters,departure:l.departure,arrival:l.arrival,gpsEndpointsMatched:l.gpsEndpointsMatched,walkSource:l.walkSource})),total,arrival:actual.legs.at(-1)?.arrival,reasons:assessed.reasons});
    }
    const rankedTargets=H.rank(completedTargets,task);
    console.log('ANNEMASSE RANKED EGRESS',JSON.stringify({total:rankedTargets.total,picks:rankedTargets.picks.map(p=>({walk:p.journey.walkMeters,arrival:p.journey.arrival,legs:p.journey.legs.map(l=>({kind:l.kind,from:l.from,to:l.to}))}))}));
