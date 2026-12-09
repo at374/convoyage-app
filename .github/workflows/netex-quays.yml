@@ -121,10 +121,13 @@ jobs:
           if(!a||!b)throw Error('Official quay candidates missing');
           (async()=>{
             const pairs=[
-              ['Annecy Sibra to regional quay',{lat:45.9010801,lon:6.1215734},a],
-              ['Annemasse regional quay to TAC',b,{lat:46.198679,lon:6.237623}],
-              ['Annecy SNCF to regional quay',{lat:45.902047,lon:6.121826},a],
-              ['Annemasse SNCF to regional quay',{lat:46.199245,lon:6.236431},b]
+              ['Annecy Sibra to official regional stop',{lat:45.9010801,lon:6.1215734},a],
+              ['Annemasse official regional stop to TAC',b,{lat:46.198679,lon:6.237623}],
+              // Surveyed OSM platform endpoints, not stop-place centroids:
+              // Annecy coach platform 5 endpoint; Annemasse coach platform 3 endpoint.
+              ['Annecy public station entrance to coach platform 5',{lat:45.9017891,lon:6.1212859},{lat:45.901646,lon:6.1201867}],
+              ['Annemasse level-0 station entrance to coach platform 3',{lat:46.1994766,lon:6.236761},{lat:46.1996077,lon:6.2382575}],
+              ['Annemasse official regional stop to TAC',b,{lat:46.198679,lon:6.237623}]
             ];
             for(const [label,from,to] of pairs)for(const resource of ['bdtopo-osrm','bdtopo-valhalla','bdtopo-pgr']){
               try{
