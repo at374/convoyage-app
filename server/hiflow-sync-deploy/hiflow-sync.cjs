@@ -573,7 +573,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
           try {
             if (!response.ok() || new URL(response.url()).origin !== BASE_URL || CPNet.skipUrl(response.url()) ||
                 !/json/i.test(response.headers()['content-type'] || '')) return;
-            if (captured.length < 20) captured.push(response.json().then(p=>CPNet.creneauxFicheHiflow(p,id)).catch(()=>({})));
+            if (captured.length < 50) captured.push(response.json().then(p=>CPNet.creneauxFicheHiflow(p,id)).catch(()=>({})));
           } catch (_) {}
         };
         page.on('response',capture);
