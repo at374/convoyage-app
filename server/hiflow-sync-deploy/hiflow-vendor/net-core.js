@@ -467,7 +467,41 @@
     return out;
   }
 
-  const api = { PLATFORMS, ACCEPTED_PAGES, platformOf, place, parseAddressString, missionFrom, extractMissions, trajetsHiflow, reservationsHiflow, devisHiflow, facturesHiflow, attenteHiflow, parisVersIso, horairesHiflow, horairesAdressesHiflow, shape, endpointPattern, skipUrl, SENSITIVE };
+  // Only accept explicit appointment pairs attached to the exact journey ID.
+  function creneauxFicheHiflow(payload, id) {
+    if (!/^\d{6,9}$/.test(String(id))) return {};
+    const found = [];
+    function visit(o, depth) {
+      if (!o || typeof o !== 'object' || depth > 12) return;
+      if (String(o.id_journey || '') === String(id)) {
+        for (const dt of [o.dates, o.date, o]) {
+          if (!dt || typeof dt !== 'object') continue;
+          const out = {};
+          for (const [source,target] of [['departure','pickup'],['arrival','delivery']]) {
+            const a = parisVersIso(dt['appointment_'+source+'_start']);
+            const b = parisVersIso(dt['appointment_'+source+'_end']);
+            if (a && b && Date.parse(a)<=Date.parse(b)) {
+              out[target+'_start']=a; out[target+'_end']=b;
+            }
+          }
+          if (Object.keys(out).length) found.push(out);
+        }
+      }
+      for (const v of Object.values(o)) if (v && typeof v === 'object') visit(v, depth+1);
+    }
+    visit(payload,0);
+    const result = {};
+    for (const p of ['pickup','delivery']) {
+      const a=p+'_start', b=p+'_end';
+      const pairs=found.filter(x=>x[a]&&x[b]);
+      if(pairs.length && pairs.every(x=>x[a]===pairs[0][a]&&x[b]===pairs[0][b])) {
+        result[a]=pairs[0][a]; result[b]=pairs[0][b];
+      }
+    }
+    return result;
+  }
+
+  const api = { creneauxFicheHiflow, PLATFORMS, ACCEPTED_PAGES, platformOf, place, parseAddressString, missionFrom, extractMissions, trajetsHiflow, reservationsHiflow, devisHiflow, facturesHiflow, attenteHiflow, parisVersIso, horairesHiflow, horairesAdressesHiflow, shape, endpointPattern, skipUrl, SENSITIVE };
   root.CPNet = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
