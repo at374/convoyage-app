@@ -1896,3 +1896,18 @@ test('liste avant prise en charge : marge, marche cumulée et distances renseign
  const valid=make(55,[400]),late=make(56,[400]),long=make(54,[1600,1500]),unknown=make(53,[undefined]);
  assert.deepEqual(H.allBeforeDeadline({task,others:[late,long,unknown,valid]},null),[valid]);
 });
+
+test('GTFS train station walks use surveyed public entrances and keep indoor platform access unconfirmed',()=>{
+ const rows=[{network:'SNCF',routeType:2,tripId:'LEX-0710',date:'2026-12-09',
+  departure:'2026-12-09T07:10:00+01:00',arrival:'2026-12-09T08:10:00+01:00',
+  originStop:{stop_id:'87746008',stop_name:'Annecy',lat:45.902047,lon:6.121826},
+  destinationStop:{stop_id:'87745497',stop_name:'Annemasse',lat:46.199245,lon:6.236431}}];
+ const [journey]=H.fromGTFS(rows,'SNCF');
+ assert.ok(journey);
+ assert.deepEqual(journey.legs[0].fromPoint,{lat:45.9017891,lon:6.1212859});
+ assert.deepEqual(journey.legs[0].toPoint,{lat:46.1994766,lon:6.236761});
+ assert.equal(journey.legs[0].fromStationAccess.osmNode,'2618944678');
+ assert.equal(journey.legs[0].toStationAccess.osmNode,'7176313278');
+ assert.ok(journey.missing.some(x=>/accès intérieur.*Annecy/.test(x)));
+ assert.ok(journey.missing.some(x=>/accès intérieur.*Annemasse/.test(x)));
+});
