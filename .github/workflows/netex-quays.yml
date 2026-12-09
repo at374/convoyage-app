@@ -126,7 +126,9 @@ jobs:
               ['Annecy SNCF to regional quay',{lat:45.902047,lon:6.121826},a],
               ['Annemasse SNCF to regional quay',{lat:46.199245,lon:6.236431},b]
             ];
-            for(const [label,from,to] of pairs)for(const resource of ['bdtopo-osrm','bdtopo-valhalla','bdtopo-pgr']){
+            for(const [label,from,to] of pairs){
+              let matched=false;
+              for(const resource of ['bdtopo-osrm','bdtopo-valhalla','bdtopo-pgr']){
               try{
                 const url=new URL('https://data.geopf.fr/navigation/itineraire');
                 url.search=new URLSearchParams({resource,start:from.lon+','+from.lat,end:to.lon+','+to.lat,profile:'pedestrian',optimization:'shortest',geometryFormat:'geojson',distanceUnit:'meter',timeUnit:'second',crs:'EPSG:4326'});
@@ -134,13 +136,17 @@ jobs:
                 if(!response.ok)throw Error('HTTP '+response.status);
                 const r=validateIGN(await response.json(),from,to);
                 console.log('QUAY_ROUTE',JSON.stringify({label,resource,distance:r.distanceMeters,startGap:r.startGapMeters,endGap:r.endGapMeters,matched:r.endpointsMatched}));
+                if(r.endpointsMatched)matched=true;
               }catch(e){console.log('QUAY_ROUTE',JSON.stringify({label,resource,error:e.message}));}
               await new Promise(resolve=>setTimeout(resolve,1000));
             }
-            if(failures.length)throw Error('Unconfirmed platform access: '+failures.join('; '));
+              if(!matched)failures.push(label);
+            }
+            if(failures.length){console.error('Unconfirmed platform access: '+failures.join('; '));process.exitCode=1;}
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
       - name: Inspect mapped pedestrian entrances and platform access
+        if: ${{ !cancelled() }}
         run: |
           python3 - <<'PY'
           import json, urllib.request, urllib.parse
@@ -185,6 +191,7 @@ jobs:
                   print('OSM_UNAVAILABLE',label,str(e))
           PY
       - name: Resolve bus platform areas to adjacent mapped pedestrian ways
+        if: ${{ !cancelled() }}
         run: |
           python3 - <<'PY'
           import json, pathlib, math
@@ -224,6 +231,7 @@ jobs:
           pathlib.Path('station-platforms.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
           PY
       - name: Verify mapped pedestrian topology at bus platforms
+        if: ${{ !cancelled() }}
         run: |
           python3 - <<'PY'
           import json, pathlib
@@ -277,6 +285,7 @@ jobs:
               print('PLATFORM_TOPOLOGY',city,json.dumps({'platformId':platform_id,'sharedNodeLinks':links,'status':'shared-node-evidence' if links else 'not-confirmed'}))
           PY
       - name: Diagnose mapped station-side footway entrances
+        if: ${{ !cancelled() }}
         run: |
           python3 - <<'PY'
           import json,pathlib,math
@@ -304,6 +313,7 @@ jobs:
               if not candidates:print('STATION_SIDE_FOOTWAY_MISSING',city)
           PY
       - name: Measure exact station-side IGN snap gaps without accepting false access
+        if: ${{ !cancelled() }}
         run: |
           node <<'JS'
           const fs=require('fs');
