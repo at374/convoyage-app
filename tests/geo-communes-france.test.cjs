@@ -198,3 +198,23 @@ test('les centres des arrondissements ne remplacent pas la commune principale', 
   assert.equal(G.departementMission({from_city:'Paris 09',origin:{postal_code:'75009'}},'origin'),'75');
   delete require.cache[require.resolve('../geo.js')];
 });
+
+
+test('DriiveMe : repli européen par nom après échec postal, même avec index en cache', async () => {
+  delete require.cache[require.resolve('../geo.js')];
+  const G = require('../geo.js');
+  await G.chargerCommunesFrance(fausseFetch(Array.from({length:30000},(_,i)=>['9'+String(10000+i),'Commune fictive '+i,'01',45,5])));
+  let postalReads=0;
+  const fetchFn=async url=>({ok:true,json:async()=>{
+    if(url.includes('pays-europe-noms/')) return {frankfurt:['DE']};
+    postalReads++; return {};
+  }});
+  const m={platform:'DriiveMe',from_city:'Frankfurt',origin:{city:'Frankfurt',postal_code:'60549'}};
+  const first={...m,from_city:'Ville inconnue',origin:{city:'Ville inconnue',postal_code:'60549'}};
+  await G.chargerPaysEuropeMission(first,'origin',fetchFn);
+  assert.equal(G.paysMission(m,'origin'),null);
+  await G.chargerPaysEuropeMission(m,'origin',fetchFn);
+  assert.equal(G.paysMission(m,'origin'),'DE');
+  assert.equal(postalReads,1);
+  delete require.cache[require.resolve('../geo.js')];
+});
