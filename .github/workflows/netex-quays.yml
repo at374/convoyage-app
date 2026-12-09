@@ -225,11 +225,18 @@ jobs:
               def node_ids(e):
                   return {str(n) for n in e.get('nodes',[])} | {str(p['nodeId']) for p in e.get('geometry',[]) if 'nodeId' in p}
               platform_ids=node_ids(platform)
-              gap,way,point=min(candidates,key=lambda x:(not bool(platform_ids & node_ids(x[1])),x[0]))
+              def shared_point(candidate):
+                  _,way,point=candidate
+                  shared=platform_ids & node_ids(way)
+                  nodes=way.get('nodes',[])
+                  geometry=way.get('geometry',[])
+                  return any(p==point and str(n) in shared for n,p in zip(nodes,geometry)) or str(point.get('nodeId','')) in shared
+              gap,way,point=min(candidates,key=lambda x:(not shared_point(x),x[0]))
+              exact_shared=shared_point((gap,way,point))
               platform_nodes={str(n) for n in platform.get('nodes',[])} | {str(p['nodeId']) for p in platform['geometry'] if 'nodeId' in p}
               access_nodes={str(n) for n in way.get('nodes',[])} | {str(p['nodeId']) for p in way.get('geometry',[]) if 'nodeId' in p}
               shared=platform_nodes & access_nodes
-              out[key]={'resolved':bool(shared),'status':'shared-node-evidence' if shared else 'proximity-only','sharedNodes':sorted(shared),'platformWayId':platform['id'],'platformName':platform.get('tags',{}).get('name'),
+              out[key]={'resolved':exact_shared,'status':'shared-node-evidence' if exact_shared else 'proximity-only','sharedNodes':sorted(shared),'platformWayId':platform['id'],'platformName':platform.get('tags',{}).get('name'),
                         'platformRef':platform.get('tags',{}).get('ref'),'accessWayId':way['id'],
                         'accessHighway':way.get('tags',{}).get('highway'),'accessLevel':way.get('tags',{}).get('level'),
                         'lat':point['lat'],'lon':point['lon'],'gapToPlatformMeters':round(gap,2)}
