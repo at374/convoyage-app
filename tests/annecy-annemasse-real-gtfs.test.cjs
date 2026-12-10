@@ -218,7 +218,13 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
    });
    console.log('ANNEMASSE TAC TARGET COURSES',JSON.stringify(tacCourses));
    console.log('ANNEMASSE WORKER EGRESS',JSON.stringify(matching.map(row=>({arrival:row.arrival,legs:row.legs.map(l=>({line:l.line,from:l.from,to:l.to,departure:l.departure,arrival:l.arrival}))}))));
-   const targetEgress=matching.filter(r=>targetIds.has(r.legs.at(-1)?.to));
+   const targetEgress=matching.filter(r=>targetIds.has(r.legs.at(-1)?.toStopId)||targetIds.has(r.legs.at(-1)?.to));
+   const targetNames=new Set(targetEgress.map(r=>{
+    const leg=r.legs.at(-1);
+    return stopComparison.find(s=>s.id===(leg.toStopId||leg.to))?.name||leg.to;
+   }));
+   assert.ok([...targetNames].some(n=>/transfusion/i.test(n)),'Centre de Transfusion must survive worker selection');
+   assert.ok([...targetNames].some(n=>/les nants/i.test(n)),'Les Nants must survive worker selection');
    const candidates=[...new Set([route,...targetEgress,...matching,...(result.rows||[])])].slice(0,38);
    console.log('ANNEMASSE TARGET EGRESS AUDIT',JSON.stringify({available:targetEgress.length,selected:candidates.filter(r=>targetEgress.includes(r)).length}));
    const report=[], completedTargets=[];

@@ -3552,7 +3552,8 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    // pour la file d'attente des marches ; les variantes de stricts mêmes horaires sont fusionnées dans ce
    // représentant (mêmes sources ajoutées), sans lui faire perdre son tour ni consommer de budget pour elles.
    const dep=ms(j.legs[0]?.departure),arr=ms(j.legs[j.legs.length-1]?.arrival);
-   const timeKey=Number.isFinite(dep)&&Number.isFinite(arr)?(j.source||'')+'|'+Math.round(dep/120000)+'|'+Math.round(arr/120000):null;
+   const stopKey=JSON.stringify(j.legs.filter(l=>!isFoot(l)).map(l=>[l.gtfsRaw?.tripId||l.line,l.gtfsRaw?.from||l.from,l.gtfsRaw?.to||l.to,l.fromPoint?.lat,l.fromPoint?.lon,l.toPoint?.lat,l.toPoint?.lon]));
+   const timeKey=Number.isFinite(dep)&&Number.isFinite(arr)?(j.source||'')+'|'+Math.round(dep/120000)+'|'+Math.round(arr/120000)+'|'+stopKey:null;
    const sameTime=timeKey&&queuedByTimeKey.get(timeKey);
    if(sameTime){
     sameTime.j.sources=[...new Set([...(sameTime.j.sources||[sameTime.j.source]),...(j.sources||[j.source])])];
