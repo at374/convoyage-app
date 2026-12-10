@@ -111,12 +111,12 @@ test('Actualiser Retour utilise le GPS le jour de la mission même avant la livr
   const from=app.indexOf('        refreshDirection.onclick=async()=>{');
   const to=app.indexOf('        section.appendChild(refreshDirection);',from);
   assert.ok(from>=0&&to>from);
-  const simulate=async(deliveryDate,hasGps=true,key='Retour',state='en_cours',next={},detected=null,kind='acceptee')=>{
+  const simulate=async(deliveryDate,hasGps=true,key='Retour',state='en_cours',next={},detected=null,kind='acceptee',selectedDay=deliveryDate.slice(0,10))=>{
     const calls=[];
     const button={dataset:{},disabled:false};
     const context={
       refreshDirection:button,panel:{isConnected:true},Date,deliveryDate,
-      parisServiceDay:value=>value.slice(0,10),activeDay:deliveryDate.slice(0,10),key,next,m:{status:'acceptee',kind},
+      parisServiceDay:value=>value.slice(0,10),activeDay:selectedDay,key,next,m:{status:'acceptee',kind},
       deliveryStartFloor:Date.parse(deliveryDate),missionTiming:()=>({key:'mission',deadline:new Date(Date.parse(deliveryDate)+3600000).toISOString()}),to:'Adresse de livraison',
       missionEnCours:()=>null,missionForPlanning:m=>m,window:{CPAgenda:{etat:()=>state}},
       junctionOverride:false,junctionHub:null,from:'Adresse de prise en charge',nextOrigin:'Adresse de la mission suivante',
@@ -171,6 +171,9 @@ test('Actualiser Retour utilise le GPS le jour de la mission même avant la livr
     const upcoming=await simulate(new Date(Date.now()+86400000).toISOString(),true,key,'a_venir');
     assert.deepEqual(upcoming.calls,[[false,key]]);
   }
+  const tomorrow=new Date(Date.now()+86400000).toISOString().slice(0,10);
+  const nextDay=await simulate(new Date().toISOString(),true,'Jonction','terminee',{},null,'acceptee',tomorrow);
+  assert.deepEqual(nextDay.calls,['GPS','cache masqué',[false,'Jonction']]);
   const noNext=await simulate(new Date(Date.now()+3600000).toISOString(),true,'Jonction','en_cours',null);
   assert.deepEqual(noNext.calls,[]);
 });
