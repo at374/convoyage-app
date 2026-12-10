@@ -1954,3 +1954,31 @@ test('GTFS incomplete stop metadata does not hide valid segment coordinates',asy
  assert.equal(router.calls.length,2);
  assert.deepEqual(H.missingWalkLabels(result,task),[]);
 });
+
+
+test('completion des marches : plus de douze raccordements distincts, plafond de quarante',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const source=fs.readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
+ const start=source.indexOf(' const finishVisibleWalks=');
+ const end=source.indexOf(' const emit=label=>',start);
+ assert.ok(start>=0&&end>start);
+ const items=Array.from({length:20},(_,i)=>({id:i,computing:true}));
+ const s={items,task:{},pending:0,total:0,bySignature:new Map()};
+ let calls=0,resolveDone;
+ const done=new Promise(resolve=>{resolveDone=resolve;});
+ const context={router:{route:async()=>{calls++;return {status:'calculated'};}},disposed:false,enrichmentMs:1000,
+ visibleWithMissingWalks:(_label,attempted)=>s.items.filter(j=>j.computing&&!attempted.has(j)),
+ until:p=>p,emitNow:()=>{},emit:()=>resolveDone(),fareFor:null,
+ retryMissingWalks:async(j,_task,primary)=>{
+  const a={lat:45+j.id/1000,lon:6},b={lat:46,lon:6};
+  const first=await primary.route(a,b);
+  const second=await primary.route(b,a);
+  return {...j,computing:false,completed:!!first&&!!second};
+ }};
+ const finish=vm.runInNewContext(source.slice(start,end)+'\nfinishVisibleWalks;',context);
+ assert.equal(finish('Aller',s),true);
+ await done;
+ assert.equal(calls,40);
+ assert.equal(s.items.filter(j=>j.completed).length,20);
+ assert.equal(s.pending,0);
+});
