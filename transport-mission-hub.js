@@ -3359,7 +3359,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   }
   const queryEnd=byArrival?edge+7200000:Infinity;
   const variant={...task,windowKind:undefined,windowStartMs:undefined,windowEndMs:undefined,
-   ...(direction==='before'?{earliestDeparture:new Date(Math.max(Number.isFinite(early)?early:pivot-3600000,pivot-3600000)).toISOString(),latestArrival:undefined}:byArrival?{latestArrival:new Date(queryEnd+margin).toISOString()}:
+   ...(direction==='before'?{earliestDeparture:new Date(Math.max(Number.isFinite(early)?early:pivot-(byArrival?7200000:3600000),pivot-(byArrival?7200000:3600000))).toISOString(),latestArrival:byArrival?new Date(edge+margin).toISOString():undefined}:byArrival?{latestArrival:new Date(queryEnd+margin).toISOString()}:
     {earliestDeparture:new Date(Math.max(pivot,Number.isFinite(early)?early:pivot)).toISOString(),latestArrival:undefined})};
   if(!queryWindow(variant))return direction==='before'&&Number.isFinite(early)&&pivot<early?Object.assign([],{exhausted:true}):[];
   s.extraSearching=true;s.pending++;s.total=(s.total||0)+1;
