@@ -55,9 +55,13 @@
     let tuiles = '';
     for (let tx = Math.floor(ox / 256); tx <= Math.floor((ox + W) / 256); tx++) for (let ty = Math.floor(oy / 256); ty <= Math.floor((oy + H) / 256); ty++) if (ty >= 0 && ty < N) tuiles += '<img alt="" decoding="async" loading="lazy" referrerpolicy="origin" src="https://tile.openstreetmap.org/' + z + '/' + (((tx % N) + N) % N) + '/' + ty + '.png" style="position:absolute;left:' + ((tx * 256 - ox) / W * 100) + '%;top:' + ((ty * 256 - oy) / H * 100) + '%;width:' + (256 / W * 100) + '%;height:' + (256 / H * 100) + '%">';
     const pos = q => { const p = px(q, z); return [p[0] - ox, p[1] - oy]; };
-    // V281 : les trois tracés (sans péage, avec péage, mixte) restent TOUS visibles : décalés côte à côte (voies parallèles) quand ils se superposent.
-    // Le tracé « sans péage » est toujours dessiné (identique ou non au tracé avec péage) ; le mixte seulement s'il existe.
-    const lanes = [['#1a9850', 2.2, '6 4', B || A], ['#1e63d8', 2.2, '', A]].concat(C ? [['#8e24aa', 2.2, '', C]] : []);
+    const principalSansPeage = r.toll?.status === 'aucun_peage';
+    const gratuit = B?.length > 1 ? B : (principalSansPeage || r.sansPeage?.polyline === r.polyline ? A : null);
+    const lanes = [];
+    if (gratuit) lanes.push(['#1a9850', 2.2, '6 4', gratuit]);
+    if (!principalSansPeage) lanes.push(['#1e63d8', 2.2, '', A]);
+    if (C) lanes.push(['#8e24aa', 2.2, '', C]);
+    const legend = [!principalSansPeage && 'Bleu : trajet principal', gratuit && 'Vert pointillé : sans péage'].filter(Boolean).join(' · ');
     const pxL = L => L.map(pos);
     const traces = lanes.map((ln, i) => { const bs = pxL(ln[3]); return '<polyline data-w="' + ln[1] + '" data-i="' + i + '" points="' + bs.map(p => p[0].toFixed(6) + ',' + p[1].toFixed(6)).join(' ') + '" fill="none" stroke="' + ln[0] + '" stroke-width="' + ln[1] + '"' + (ln[2] ? ' data-d="' + ln[2] + '" stroke-dasharray="' + ln[2] + '"' : '') + ' stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'; }).join('');
     const a = pos(A[0]), b = pos(A[A.length - 1]);
@@ -67,7 +71,7 @@
     const transitionText = pivot ? (pivot.ordre === 'FT' ? 'Début de la portion avec péage' : 'Début de la portion sans péage') + ' — ' + pivot.nom : '';
     const marker = pv ? '<circle data-mix-pivot="1" data-r="10" data-sw="2.5" cx="' + pv[0].toFixed(6) + '" cy="' + pv[1].toFixed(6) + '" r="10" fill="#8e24aa" stroke="white" stroke-width="2.5" role="button" tabindex="0" aria-label="' + esc(transitionText).replace(/"/g,'&quot;') + '" style="cursor:pointer"><title>' + esc(transitionText) + '</title></circle>' : '';
     const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:100%">' + traces + '<circle cx="' + a[0].toFixed(1) + '" cy="' + a[1].toFixed(1) + '" r="5" fill="#1a9850" stroke="#fff" stroke-width="1.5"/><circle cx="' + b[0].toFixed(1) + '" cy="' + b[1].toFixed(1) + '" r="5" fill="#d93025" stroke="#fff" stroke-width="1.5"/>' + marker + '</svg>';
-    return '<div class="cpCarte" data-z="' + z + '" data-ox="' + ox + '" data-oy="' + oy + '" data-w="' + W + '" data-h="' + H + '" style="position:relative;width:100%;aspect-ratio:480/540;overflow:hidden;border-radius:8px;margin-top:8px;background:#ddd;touch-action:pan-y"><div class="cpIn" style="position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0">' + tuiles + '<div class="cpFin" style="position:absolute;left:0;top:0;width:100%;height:100%"></div>' + svg + '</div>' + '<span style="position:absolute;right:2px;bottom:2px;font-size:10px;background:rgba(255,255,255,.8);color:#333;padding:0 4px;border-radius:3px">© OpenStreetMap</span></div><p class="doux">Bleu : avec péages · Vert pointillé : sans péage' + (C ? ' · Violet : trajet mixte' + (pv ? ' · 🟣 Point de bascule : ' + esc(pivot.nom) : '') : '') + '. Les itinéraires superposés suivent les mêmes coordonnées routières.</p>';
+    return '<div class="cpCarte" data-z="' + z + '" data-ox="' + ox + '" data-oy="' + oy + '" data-w="' + W + '" data-h="' + H + '" style="position:relative;width:100%;aspect-ratio:480/540;overflow:hidden;border-radius:8px;margin-top:8px;background:#ddd;touch-action:pan-y"><div class="cpIn" style="position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0">' + tuiles + '<div class="cpFin" style="position:absolute;left:0;top:0;width:100%;height:100%"></div>' + svg + '</div>' + '<span style="position:absolute;right:2px;bottom:2px;font-size:10px;background:rgba(255,255,255,.8);color:#333;padding:0 4px;border-radius:3px">© OpenStreetMap</span></div><p class="doux">' + legend + (C ? ' · Violet : trajet mixte' + (pv ? ' · 🟣 Point de bascule : ' + esc(pivot.nom) : '') : '') + '. Les itinéraires superposés suivent les mêmes coordonnées routières.</p>';
   };
   const zoomer = box => {
     box.dataset.zoom = '1';
@@ -570,7 +574,7 @@
       const pick = inner.length <= 4 ? inner : [0, 1, 2, 3].map(k => inner[Math.round(k * (inner.length - 1) / 3)]);
       const est = o => window.CPRoutes.estimate(Object.assign({}, B, { mode: 'voiture' }, o)).catch(() => null);
       const legs = await Promise.all([...new Set(pick)].map(async i => { const p = { lat: H[i][0], lng: H[i][1] }; const [a, b] = await Promise.all([est({ destination: p }), est({ origin: p })]); return { p, a, b }; }));
-      const libre = L => L ? ((L.toll && L.toll.status === 'aucun_peage') ? { km: L.distanceKm, min: L.durationMinutes, poly: L.polyline } : (L.sansPeage ? { km: L.sansPeage.distanceKm, min: L.sansPeage.durationMinutes, poly: L.sansPeage.polyline || L.polyline } : null)) : null;
+      const libre = L => L ? ((L.toll && L.toll.status === 'aucun_peage') ? { km: L.distanceKm, min: L.durationMinutes, poly: L.polyline } : (L.sansPeage?.polyline ? { km: L.sansPeage.distanceKm, min: L.sansPeage.durationMinutes, poly: L.sansPeage.polyline } : null)) : null;
       const payant = L => (L && !(L.toll && L.toll.status === 'aucun_peage')) ? { km: L.distanceKm, min: L.durationMinutes, poly: L.polyline } : null;
       const cands = [];
       for (const L of legs) {
