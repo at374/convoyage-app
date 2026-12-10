@@ -365,7 +365,7 @@ function fromGTFS(rows,network='Réseau local'){
    const fromRoad=annecyCoachAccess([start?.id,start?.stopId,start?.stop_id,l.from,l.fromStopId,l.fromPoint?.id,l.fromPoint?.stop_id],pt(start)?start:l.fromPoint)||coachRoadAccess([start?.id,start?.stopId,start?.stop_id,l.from,l.fromStopId,l.fromPoint?.id,l.fromPoint?.stop_id],pt(start)?start:l.fromPoint);
    const toRoad=coachRoadAccess([end?.id,end?.stopId,end?.stop_id,l.to,l.toStopId,l.toPoint?.id,l.toPoint?.stop_id],pt(end)?end:l.toPoint);
    const out=leg({mode,line:l.line||r.line,headsign:l.headsign||(r.legs?.length?'':r.headsign),terminus:l.terminus||(r.legs?.length?'':r.terminus),provider,from:start?.stop_name||start?.name||l.fromPoint?.stop_name||l.fromPoint?.name||l.from,to:end?.stop_name||end?.name||l.toPoint?.stop_name||l.toPoint?.name||l.to,
-    fromPoint:fromRoad||fromStationAccess?.point||start||l.fromPoint||null,toPoint:toRoad||toStationAccess?.point||end||l.toPoint||null,departure:l.departure,arrival:l.arrival});
+    fromPoint:fromRoad||fromStationAccess?.point||pt(start)||pt(l.fromPoint)||null,toPoint:toRoad||toStationAccess?.point||pt(end)||pt(l.toPoint)||null,departure:l.departure,arrival:l.arrival});
    if(fromStationAccess)out.fromStationAccess=fromStationAccess;
    if(toStationAccess)out.toStationAccess=toStationAccess;
    // Ligne GTFS brute conservée pour les grilles tarifaires officielles (ex. Y51 : zones par arrêt).
