@@ -6075,7 +6075,7 @@ function previousOnly(previous,view){
  });
 }
 function nextDepartureAfterMiss(view,now=Date.now()){
- if(!view.task?.afterMissedTransport)return null;
+ if(!view.task?.afterMissedTransport&&!view.task?.liveGps)return null;
  const earliest=Math.max(now,ms(view.task.earliestDeparture));
  return [...(view.picks||[]).map(p=>p.journey),...(view.others||[])]
   .filter(j=>!j.computing&&ms(j.departure)>=earliest&&Number.isFinite(ms(j.arrival))&&
