@@ -127,3 +127,12 @@ test('avant/après : validation de la chaîne piétonne complète et des horaire
  const result=H.extraJourneysAtEdge(view,null,[H.boardingKey(a)],'after',Date.parse(a.departure),2);
  assert.deepEqual(result.map(x=>x.journey.departure),[b.departure,c.departure]);
  });
+
+ test('extra search axis is forwarded and exhaustion is scoped to axis and direction',()=>{
+ const source=require('node:fs').readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
+ assert.match(source,/const cursorKey=axis\+':'\+direction/);
+ assert.match(source,/s\.extraCursor\?\.\[cursorKey\]/);
+ assert.match(source,/const edgeKey=axis\+':'\+dir/);
+ assert.match(source,/v\.searchExtra\(dir,boundary,\[\.\.\.moreState\.retained\.keys\(\)\],axis\)/);
+ assert.match(source,/extraTime\(it\.journey,v\.task,dir,axis\)/);
+ });
