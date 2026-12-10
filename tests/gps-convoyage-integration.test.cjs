@@ -106,7 +106,7 @@ test('Recherche sélective : l’heure dépassée seule ne termine jamais l’Al
   assert.equal(select({liveDelayPlan:{},next:{}}), 'Jonction décalée');
 });
 
-test('Actualiser Retour utilise le GPS seulement pendant la livraison ou après arrivée détectée',async()=>{
+test('Actualiser Retour utilise le GPS le jour de la mission même avant la livraison prévue',async()=>{
   const {runInNewContext}=require('node:vm');
   const from=app.indexOf('        refreshDirection.onclick=async()=>{');
   const to=app.indexOf('        section.appendChild(refreshDirection);',from);
@@ -150,7 +150,13 @@ test('Actualiser Retour utilise le GPS seulement pendant la livraison ou après 
   assert.deepEqual(noGps.calls,[[false,'Retour']]);
   assert.match(noGps.context.path.textContent,/GPS indisponible/);
   const past=await simulate(new Date(Date.now()-7200000).toISOString());
-  assert.deepEqual(past.calls,[[false,'Retour']]);
+  if(past.context.activeDay===new Date().toISOString().slice(0,10))assert.deepEqual(past.calls,['GPS','cache masqué',[false,'Retour']]);
+  else assert.deepEqual(past.calls,[[false,'Retour']]);
+  const early=await simulate(new Date(Date.now()+3600000).toISOString());
+  if(early.context.activeDay===new Date().toISOString().slice(0,10)){
+    assert.deepEqual(early.calls,['GPS','cache masqué',[false,'Retour']]);
+    assert.ok(Date.parse(early.context.livePositions.Retour.earliest)>=early.pressedAt);
+  }
   const detected=await simulate(new Date(Date.now()-7200000).toISOString(),true,'Retour','en_cours',{},new Date(Date.now()-1000).toISOString());
   assert.deepEqual(detected.calls,['GPS','cache masqué',[false,'Retour']]);
   const available=await simulate(new Date(Date.now()-60000).toISOString(),true,'Retour','en_cours',{},null,'disponible');
