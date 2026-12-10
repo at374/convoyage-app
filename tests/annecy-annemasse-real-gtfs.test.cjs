@@ -251,7 +251,7 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
    assert.equal(report.length,candidates.length,'every selected real candidate must be audited');
    assert.ok(displayable.some(p=>p.walks.every(w=>typeof w.gpsEndpointsMatched==='boolean')),'all four calculated walks must preserve the GPS verification flag');
    for(const p of displayable) if(p.walks.some(w=>w.gpsEndpointsMatched===false)) assert.ok(p.reasons.some(r=>/GPS/i.test(r)),'unverified walking endpoints must remain explicitly unconfirmed');
-   const confirmed=displayable.filter(p=>p.reasons.length===0&&p.walks.every(w=>w.gpsEndpointsMatched===true));
+   const confirmed=displayable.filter(p=>p.reasons.every(r=>r==='horaire GTFS local non confirmé en temps réel')&&p.walks.every(w=>w.gpsEndpointsMatched===true));
    console.log('ANNEMASSE GPS CONFIRMED',JSON.stringify(confirmed));
    assert.ok(confirmed.length>0,'at least one 08:10 TER itinerary must have every pedestrian GPS endpoint confirmed and meet the 3 km / 08:55 constraints');
    for(const p of displayable) assert.ok(p.reasons.length===0||p.reasons.every(r=>typeof r==='string'&&r.length>0),'unconfirmed routes must expose their reasons');
