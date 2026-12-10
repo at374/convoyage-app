@@ -359,7 +359,8 @@ function fromGTFS(rows,network='Réseau local'){
    const annecyCoachAccess=(ids,point)=>{
     if(mode!=='Car'||!ids.some(id=>/^(?:StopPoint:)?OCECar TER-87746008$/i.test(String(id||'')))||!pt(point)||meters(pt(point),{lat:45.902047,lon:6.121826})>100)return null;
     // OSM way 35966411: Gare routière d'Annecy, Rue de l'Industrie.
-    return {lat:45.90157,lon:6.11989};
+    // Use the surveyed public station entrance as the safe interchange anchor; the exact coach bay remains unassigned.
+    return {lat:45.9017891,lon:6.1212859};
    };
    const fromRoad=annecyCoachAccess([start?.id,start?.stopId,start?.stop_id,l.from,l.fromStopId,l.fromPoint?.id,l.fromPoint?.stop_id],pt(start)?start:l.fromPoint)||coachRoadAccess([start?.id,start?.stopId,start?.stop_id,l.from,l.fromStopId,l.fromPoint?.id,l.fromPoint?.stop_id],pt(start)?start:l.fromPoint);
    const toRoad=coachRoadAccess([end?.id,end?.stopId,end?.stop_id,l.to,l.toStopId,l.toPoint?.id,l.toPoint?.stop_id],pt(end)?end:l.toPoint);
