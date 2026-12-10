@@ -3269,7 +3269,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const primary={route:(a,b)=>{
    if(Date.now()>=deadline||disposed)return null;
    const key=[a.lat,a.lon,b.lat,b.lon].join(',');
-   if(!pendingRoutes.has(key)){if(pendingRoutes.size>=12)return null;pendingRoutes.set(key,until(router.route(a,b),deadline,null));}
+   if(!pendingRoutes.has(key)){if(pendingRoutes.size>=40)return null;pendingRoutes.set(key,until(router.route(a,b),deadline,null));}
    return pendingRoutes.get(key);
   }};
   s.pending++;s.total++;(s.deadlines||=[]).push(deadline);
