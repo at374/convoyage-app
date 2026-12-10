@@ -413,7 +413,8 @@ test('marches : tous les candidats sont traités même après le quota initial',
  assert.equal(all.filter(j=>/quota/.test(j.statusDetail)).length,0);
  assert.equal(all.length,12);
  assert.ok(all.every(j=>!j.computing&&!j.feasible));
- assert.ok(router.calls>=24&&router.calls<=36,'appels marche : '+router.calls);
+ // Le traitement initial peut être suivi de 40 nouveaux appels de rattrapage.
+ assert.ok(router.calls>=24&&router.calls<=36+40,'appels marche : '+router.calls);
  s.dispose();
 });
 
@@ -1276,7 +1277,7 @@ test('trois moteurs terminent leurs candidats sans valider les marches indisponi
  try{
   const v=await final;
   assert.ok(H.selectJourneyCards(v,null).length>0);
-  assert.ok(calls>=72&&calls<=108,'appels marche : '+calls);
+  assert.ok(calls>=72&&calls<=108+40,'appels marche : '+calls);
   assert.ok([...v.picks.map(p=>p.journey),...v.others].every(j=>!j.computing&&!j.feasible));
  }finally{session.dispose();}
 });
@@ -1953,4 +1954,32 @@ test('GTFS incomplete stop metadata does not hide valid segment coordinates',asy
  assert.equal(result.legs.at(-1).kind,'walk');
  assert.equal(router.calls.length,2);
  assert.deepEqual(H.missingWalkLabels(result,task),[]);
+});
+
+
+test('completion des marches : plus de douze raccordements distincts, plafond de quarante',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const source=fs.readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
+ const start=source.indexOf(' const finishVisibleWalks=');
+ const end=source.indexOf(' const emit=label=>',start);
+ assert.ok(start>=0&&end>start);
+ const items=Array.from({length:20},(_,i)=>({id:i,computing:true}));
+ const s={items,task:{},pending:0,total:0,bySignature:new Map()};
+ let calls=0,resolveDone;
+ const done=new Promise(resolve=>{resolveDone=resolve;});
+ const context={router:{route:async()=>{calls++;return {status:'calculated'};}},disposed:false,enrichmentMs:1000,
+ visibleWithMissingWalks:(_label,attempted)=>s.items.filter(j=>j.computing&&!attempted.has(j)),
+ until:p=>p,emitNow:()=>{},emit:()=>resolveDone(),fareFor:null,
+ retryMissingWalks:async(j,_task,primary)=>{
+  const a={lat:45+j.id/1000,lon:6},b={lat:46,lon:6};
+  const first=await primary.route(a,b);
+  const second=await primary.route(b,a);
+  return {...j,computing:false,completed:!!first&&!!second};
+ }};
+ const finish=vm.runInNewContext(source.slice(start,end)+'\nfinishVisibleWalks;',context);
+ assert.equal(finish('Aller',s),true);
+ await done;
+ assert.equal(calls,40);
+ assert.equal(s.items.filter(j=>j.completed).length,20);
+ assert.equal(s.pending,0);
 });
