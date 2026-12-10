@@ -6112,7 +6112,12 @@ function selectJourneyCards(view,next,limit=6){
  const seen=new Set([boardingKey(next)]),selected=[];
  const available=Math.max(0,limit-(next?1:0));
  const task=view.task;
- if(available>1&&task?.windowKind==='arrival'&&Number.isFinite(task.windowStartMs)){
+ // Live GPS: retain a usable metro alternative even when tram/bus dominates the general ranking.
+ if(task?.liveGps&&available>0&&!next?.legs?.some(l=>/^(Métro|Metro|Subway)$/i.test(l.mode||''))){
+  const metro=ranked.map(x=>x.journey).filter(j=>(j.feasible||j.scheduled)&&ms(j.departure)>=ms(task.earliestDeparture)&&j.legs.some(l=>/^(Métro|Metro|Subway)$/i.test(l.mode||''))&&!seen.has(boardingKey(j))).sort((a,b)=>ms(a.departure)-ms(b.departure)||ms(a.arrival)-ms(b.arrival))[0];
+  if(metro){selected.push(metro);seen.add(boardingKey(metro));}
+ }
+ if(selected.length<available&&available>1&&task?.windowKind==='arrival'&&Number.isFinite(task.windowStartMs)){
   const opening=parisDayParts(task.windowStartMs);
   if(opening&&opening.minute<720){
    const noon=task.windowStartMs+(720-opening.minute)*60000;
