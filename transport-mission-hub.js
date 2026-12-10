@@ -2979,7 +2979,10 @@ function makeProviders(r,opts={}){
      w={when:new Date(deadline-maxEarly*60000).toISOString(),arriveBy:false};
     }
    }
-   const request=opts.otpQuery(task,w);
+   // A live GPS refresh must search from now, not optimize backwards from a planned arrival.
+   if(task.liveGps&&Number.isFinite(ms(task.earliestDeparture)))
+    w={when:new Date(ms(task.earliestDeparture)).toISOString(),arriveBy:false};
+   const request=opts.otpQuery(task,w,task.liveGps?10:undefined);
    if(!request||typeof request.query!=='string'||!request.query.trim())return [];
    if(signal?.aborted)return [];
    const go=t=>r.CPOTPClient.search({
