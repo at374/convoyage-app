@@ -342,7 +342,7 @@ function fromGTFS(rows,network='Réseau local'){
    const provider=l.network||r.network||network;
    const rawType=l.routeType??(r.legs?.length?undefined:r.routeType);
    const type=rawType==null||String(rawType).trim()===''?NaN:Number(rawType);
-   const mode=[start?.id,start?.stopId,start?.stop_id,end?.id,end?.stopId,end?.stop_id,l.from,l.to].some(id=>/^StopPoint:OCECar TER-/i.test(String(id||'')))?'Car':provider==='Funiculaire des Arcs'?'Funiculaire':provider==='Transaltitude Isère'?'Car':
+   const mode=[start?.id,start?.stopId,start?.stop_id,end?.id,end?.stopId,end?.stop_id,l.from,l.to,l.fromStopId,l.toStopId,l.fromPoint?.id,l.fromPoint?.stopId,l.fromPoint?.stop_id,l.toPoint?.id,l.toPoint?.stopId,l.toPoint?.stop_id].some(id=>/^StopPoint:OCECar TER-/i.test(String(id||'')))?'Car':provider==='Funiculaire des Arcs'?'Funiculaire':provider==='Transaltitude Isère'?'Car':
     type===2||(type>=100&&type<200)?'Train':
     type===0||(type>=900&&type<1000)?'Tram':
     type===1||(type>=400&&type<500)?'Métro':
