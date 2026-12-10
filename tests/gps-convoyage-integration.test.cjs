@@ -208,3 +208,17 @@ test('Live GPS tasks discard planned windows but preserve future junction deadli
   assert.equal(tasks[0].liveGps,true);
   for(const key of ['windowKind','windowStartMs','windowEndMs'])assert.equal(key in tasks[0],false);
 });
+
+test('Reverse geocoding preserves city without a street and keeps measured GPS',async()=>{
+  const {runInNewContext}=require('node:vm');
+  const start=app.indexOf('      const origineTransportManque=async(lat,lon)=>{');
+  const end=app.indexOf('      const requestLiveReroute=',start);
+  assert.ok(start>=0&&end>start);
+  for(const point of [{type:'municipality',city:'Nanterre',label:'Nanterre'},{type:'street',city:'Nanterre',label:'Rue test'},null]){
+    const resolve=runInNewContext(app.slice(start,end)+'\norigineTransportManque',{AbortSignal,fetch:async()=>({ok:true,json:async()=>({features:point?[{properties:point}]:[]})})});
+    const p=await resolve(48.89,2.2);
+    assert.equal(p.lat,48.89);assert.equal(p.lon,2.2);
+    assert.equal(p.city,point?.city||'');
+    assert.match(p.address,point?.type==='street'?/Rue test/:/^GPS /);
+  }
+});

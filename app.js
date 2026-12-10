@@ -3039,8 +3039,9 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           const response=await fetch('https://data.geopf.fr/geocodage/reverse?limit=1&lon='+encodeURIComponent(lon)+'&lat='+encodeURIComponent(lat),{signal:AbortSignal.timeout(3500)});
           const result=response.ok?await response.json():null;
           const point=result?.features?.[0]?.properties;
+          city=point?.city||'';
           if(point?.label&&['housenumber','street'].includes(point.type)){
-            address='À proximité : '+point.label;city=point.city||'';
+            address='À proximité : '+point.label;
           }
         }catch(_){}
         return {lat,lon,address,city};
