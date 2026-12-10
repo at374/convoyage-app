@@ -160,3 +160,15 @@ test('liste Hiflow : les rendez-vous dans date priment sur dates génériques', 
   const [m] = CPNet.trajetsHiflow({response:{journeys:[j]}});
   assert.deepEqual(m.dates,{pickup_start:'2026-12-10T10:20:00.000Z',pickup_end:'2026-12-10T10:35:00.000Z',delivery_start:'2026-12-10T13:30:00.000Z',delivery_end:'2026-12-10T15:30:00.000Z'});
 });
+
+test('un devis Hiflow remplace la borne générique de fin de journée par le créneau réel',()=>{
+ const dates={delivery_start:'2026-12-14T13:30:00.000Z',delivery_end:'2026-12-14T15:30:00.000Z'};
+ const q={id_quotation:12345,statut:'pending',mission:{dates}};
+ const row={delivery_start:null,delivery_end:'2026-12-14T22:59:00.000Z'};
+ CPSync.appliquerDevis(row,q);
+ assert.equal(row.delivery_start,dates.delivery_start);
+ assert.equal(row.delivery_end,dates.delivery_end);
+ const precise={delivery_start:null,delivery_end:'2026-12-14T17:00:00.000Z'};
+ CPSync.appliquerDevis(precise,q);
+ assert.equal(precise.delivery_end,'2026-12-14T17:00:00.000Z');
+});
