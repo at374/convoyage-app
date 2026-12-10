@@ -313,10 +313,10 @@ function stationAccessAnchor(stop,mode){
 }
 function fromGTFS(rows,network='Réseau local'){
  // A single GTFS vehicle trip may appear through dozens of nearby boarding/alighting
- // stop pairs. Keep the shortest straight-line access + egress candidate per trip
- // before requesting expensive pedestrian routing. Transfer itineraries are left
- // untouched: their distinct interchange choices must be evaluated separately.
- const selected=[],bestDirect=new Map();
+ // stop pairs. Keep two distinct pairs per trip so the nearest pair can be
+ // compared against a second candidate after routing the actual walks.
+ const selected=[],directVariants=new Map();
+ const stopKey=stop=>stop?.stop_id||stop?.stopId||stop?.id||JSON.stringify([pt(stop),stop?.name||stop?.stop_name]);
  for(const r of Array.isArray(rows)?rows:[]){
   if(!r)continue;
   // Exclude maritime GTFS modes, including any maritime leg in a transfer itinerary.
@@ -330,10 +330,14 @@ function fromGTFS(rows,network='Réseau local'){
    access<0||egress<0){selected.push(r);continue;}
   const key=String(r.network||network)+'|'+String(tripId)+'|'+String(r.date||'');
   const score=access+egress;
-  const previous=bestDirect.get(key);
-  if(!previous||score<previous.score)bestDirect.set(key,{r,score});
+  const pair=JSON.stringify([stopKey(r.originStop),stopKey(r.destinationStop)]);
+  const variants=directVariants.get(key)||[];
+  const candidates=variants.filter(x=>x.pair!==pair);
+  const previous=variants.find(x=>x.pair===pair);
+  candidates.push(previous&&previous.score<=score?previous:{r,score,pair});
+  directVariants.set(key,candidates.sort((a,b)=>a.score-b.score).slice(0,2));
  }
- selected.push(...[...bestDirect.values()].map(x=>x.r));
+ selected.push(...[...directVariants.values()].flatMap(variants=>variants.map(x=>x.r)));
  return selected.map(r=>{
   const raw=Array.isArray(r.legs)&&r.legs.length?r.legs:[{line:r.line,network:r.network,from:r.originStop?.name||r.from,to:r.destinationStop?.name||r.to,departure:r.departure,arrival:r.arrival}];
   const legs=raw.map((l,i)=>{
