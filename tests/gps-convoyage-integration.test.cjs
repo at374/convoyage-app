@@ -192,3 +192,19 @@ test('Transport panel: manual reopening recreates a stopped session but preserve
   assert.deepEqual(simulate(false,true),[]);
   assert.match(app,/panel\.dataset\.cpSessionStopped = 'true';/);
 });
+
+test('Live GPS tasks discard planned windows but preserve future junction deadline',()=>{
+  const {runInNewContext}=require('node:vm');
+  const start=app.indexOf('        for(const [label,position] of Object.entries(livePositions)){');
+  const end=app.indexOf('        const allTasks=tasks.slice();',start);
+  assert.ok(start>=0&&end>start);
+  const now='2026-12-10T09:00:00Z', deadline='2026-12-10T15:00:00Z';
+  const base={label:'Jonction',latestArrival:deadline,windowKind:'arrival',windowStartMs:Date.parse(deadline)-60000,windowEndMs:Date.parse(deadline),approximateTo:false};
+  const tasks=[base];
+  runInNewContext(app.slice(start,end),{tasks,livePositions:{Jonction:{lat:48.7,lon:2.4,earliest:now}},onlyJonction:false});
+  assert.equal(tasks[0].earliestDeparture,now);
+  assert.equal(tasks[0].latestArrival,deadline);
+  assert.equal(tasks[0].from.lat,48.7);
+  assert.equal(tasks[0].liveGps,true);
+  for(const key of ['windowKind','windowStartMs','windowEndMs'])assert.equal(key in tasks[0],false);
+});
