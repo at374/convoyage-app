@@ -1088,7 +1088,7 @@ console.log('PASS: Agenda click refreshes visible mission, uses new button, conf
   assert.equal(Object.keys(pendingViews).length,0);
 }
 
-test('mission précédente affichée : choisit la dernière mission acceptée terminée avant la mission ouverte',()=>{
+{
  const fs=require('node:fs'),vm=require('node:vm');
  const src=fs.readFileSync(require('node:path').join(__dirname,'..','app.js'),'utf8');
  const start=src.indexOf('  function previousAcceptedMission(');
@@ -1103,4 +1103,5 @@ test('mission précédente affichée : choisit la dernière mission acceptée te
  const cancelled={id:'cancelled',kind:'acceptee',status:'annulee',delivery_end:'2026-12-10T08:45:00+01:00'};
  assert.equal(fn(current,[older,nearest,future,cancelled,current]),nearest);
  assert.equal(fn({...current,pickup_start:null},[older,nearest]),null);
-});
+ console.log('PASS: previous accepted mission selects the nearest preceding finish and excludes cancelled/future missions');
+}
