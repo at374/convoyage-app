@@ -1941,3 +1941,16 @@ test('extra search recovers two already received journeys when provider returns 
   assert.ok(calls>=2);
  }finally{session.dispose();}
 });
+
+test('GTFS incomplete stop metadata does not hide valid segment coordinates',async()=>{
+ const [j]=H.fromGTFS([{originStop:{name:'FIER'},destinationStop:{name:'Jet d Eau'},legs:[{line:'T4',routeType:0,fromPoint:STOP1,toPoint:STOP2,departure:at(7,0),arrival:at(8,0)}]}]);
+ assert.deepEqual(j.legs[0].fromPoint,STOP1);
+ assert.deepEqual(j.legs[0].toPoint,STOP2);
+ const task={from:HOME,to:MISSION,fromPrecision:'gps',toPrecision:'gps',latestArrival:at(9,0),walkMaxMeters:3000};
+ const router=fakeRouter();
+ const result=await H.completeWalks(j,task,router);
+ assert.equal(result.legs[0].kind,'walk');
+ assert.equal(result.legs.at(-1).kind,'walk');
+ assert.equal(router.calls.length,2);
+ assert.deepEqual(H.missingWalkLabels(result,task),[]);
+});
