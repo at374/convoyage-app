@@ -1195,7 +1195,14 @@ function rank(items,task={},includeLongWalk=false){
    byBoarding.set(k,j);
   }
  }
- all=[...byBoarding.values(),...unboarded];
+ // Final exact itinerary deduplication, including candidates without complete GTFS identifiers.
+ const exactJourneys=new Map();
+ for(const j of [...byBoarding.values(),...unboarded]){
+  const key=JSON.stringify((j.legs||[]).map(l=>[l.kind,l.mode,l.provider,l.line,l.from,l.to,ms(l.departure),ms(l.arrival),pt(l.fromPoint),pt(l.toPoint),l.distanceMeters??null]));
+  const old=exactJourneys.get(key);
+  if(!old||boardingQuality(j)>boardingQuality(old))exactJourneys.set(key,j);
+ }
+ all=[...exactJourneys.values()];
  // Une arrivée des heures avant la prise en charge n'est pas un bon compromis.
  // Garder les alternatives possibles, mais privilégier celles proches de la marge cible.
  const target=ms(task.plannedArrivalDeadline||task.latestArrival),margin=marginFor(task);
