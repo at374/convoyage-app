@@ -1105,3 +1105,15 @@ console.log('PASS: Agenda click refreshes visible mission, uses new button, conf
  assert.equal(fn({...current,pickup_start:null},[older,nearest]),null);
  console.log('PASS: previous accepted mission selects the nearest preceding finish and excludes cancelled/future missions');
 }
+
+{
+ const fs=require('node:fs'),path=require('node:path');
+ const index=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+ const sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');
+ for(const asset of ['app.js?v=mission-neighbours-20261210','transport-mission-hub.js?v=station-access-20261210']){
+  assert.ok(index.includes(asset),'index.html must load '+asset);
+  assert.ok(sw.includes(asset),'service worker must precache '+asset);
+ }
+ assert.match(sw,/const CACHE = 'cp-app-mission-neighbours-20261210-v431'/);
+ console.log('PASS: changed mission and transport modules receive fresh web and service-worker cache versions');
+}
