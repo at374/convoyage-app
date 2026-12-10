@@ -356,7 +356,12 @@ function fromGTFS(rows,network='Réseau local'){
     if(mode!=='Car'||!ids.some(id=>String(id||'')==='StopPoint:OCECar TER-87745497')||!pt(point)||meters(pt(point),{lat:46.199245,lon:6.236431})>60)return null;
     return {lat:46.1996235,lon:6.2381237};
    };
-   const fromRoad=coachRoadAccess([start?.id,start?.stopId,start?.stop_id,l.from,l.fromStopId,l.fromPoint?.id,l.fromPoint?.stop_id],pt(start)?start:l.fromPoint);
+   const annecyCoachAccess=(ids,point)=>{
+    if(mode!=='Car'||!ids.some(id=>/^StopPoint:OCECar TER-87746008$/i.test(String(id||'')))||!pt(point)||meters(pt(point),{lat:45.902047,lon:6.121826})>100)return null;
+    // OSM way 35966411: Gare routière d'Annecy, Rue de l'Industrie.
+    return {lat:45.90157,lon:6.11989};
+   };
+   const fromRoad=annecyCoachAccess([start?.id,start?.stopId,start?.stop_id,l.from,l.fromStopId,l.fromPoint?.id,l.fromPoint?.stop_id],pt(start)?start:l.fromPoint)||coachRoadAccess([start?.id,start?.stopId,start?.stop_id,l.from,l.fromStopId,l.fromPoint?.id,l.fromPoint?.stop_id],pt(start)?start:l.fromPoint);
    const toRoad=coachRoadAccess([end?.id,end?.stopId,end?.stop_id,l.to,l.toStopId,l.toPoint?.id,l.toPoint?.stop_id],pt(end)?end:l.toPoint);
    const out=leg({mode,line:l.line||r.line,headsign:l.headsign||(r.legs?.length?'':r.headsign),terminus:l.terminus||(r.legs?.length?'':r.terminus),provider,from:start?.stop_name||start?.name||l.fromPoint?.stop_name||l.fromPoint?.name||l.from,to:end?.stop_name||end?.name||l.toPoint?.stop_name||l.toPoint?.name||l.to,
     fromPoint:fromRoad||fromStationAccess?.point||start||l.fromPoint||null,toPoint:toRoad||toStationAccess?.point||end||l.toPoint||null,departure:l.departure,arrival:l.arrival});
