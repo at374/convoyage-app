@@ -3635,6 +3635,10 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             fromName:'Position GPS actuelle',fromAddress:position.address,fromCity:position.city,
             approximateFrom:false,approximateEndpoint:base.approximateTo,
             earliestDeparture:position.earliest,liveGps:true};
+          // Une recherche GPS manuelle part maintenant, sans fenêtre héritée de la mission planifiée.
+          delete task.windowKind;
+          delete task.windowStartMs;
+          delete task.windowEndMs;
           if(Date.parse(task.latestArrival)<=Date.parse(position.earliest)){
             task.plannedArrivalDeadline=task.latestArrival;
             task.latestArrival=parisIso(parisServiceDay(position.earliest),23,59);
