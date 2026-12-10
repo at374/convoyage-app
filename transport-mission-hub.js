@@ -357,7 +357,7 @@ function fromGTFS(rows,network='Réseau local'){
     return {lat:46.1996235,lon:6.2381237};
    };
    const annecyCoachAccess=(ids,point)=>{
-    if(mode!=='Car'||!ids.some(id=>/^StopPoint:OCECar TER-87746008$/i.test(String(id||'')))||!pt(point)||meters(pt(point),{lat:45.902047,lon:6.121826})>100)return null;
+    if(mode!=='Car'||!ids.some(id=>/^(?:StopPoint:)?OCECar TER-87746008$/i.test(String(id||'')))||!pt(point)||meters(pt(point),{lat:45.902047,lon:6.121826})>100)return null;
     // OSM way 35966411: Gare routière d'Annecy, Rue de l'Industrie.
     return {lat:45.90157,lon:6.11989};
    };
