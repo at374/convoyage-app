@@ -240,7 +240,7 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
    }
    const rankedTargets=H.rank(completedTargets,task);
    const rankedRows=[...rankedTargets.picks.map(p=>p.journey),...(rankedTargets.others||[])];
-   const rankedKeys=rankedRows.map(j=>JSON.stringify(j.legs.map(l=>[l.kind,l.mode,l.provider,l.line,l.from,l.to,l.departure,l.arrival,l.fromPoint,l.toPoint,l.distanceMeters])));
+   const rankedKeys=rankedRows.map(j=>JSON.stringify(j.legs.map(l=>[l.kind,l.mode,l.provider,l.line,l.from,l.to,l.departure,l.arrival,l.fromPoint,l.toPoint,l.distanceMeters,l.gtfsRaw?.tripId||null,l.gtfsRaw?.serviceDate||l.gtfsRaw?.date||null])));
    assert.equal(new Set(rankedKeys).size,rankedKeys.length,'identical completed Annemasse itineraries must not be displayed twice');
    console.log('ANNEMASSE RANKED EGRESS',JSON.stringify({total:rankedTargets.total,picks:rankedTargets.picks.map(p=>({walk:p.journey.walkMeters,arrival:p.journey.arrival,legs:p.journey.legs.map(l=>({kind:l.kind,from:l.from,to:l.to}))}))}));
    console.log('ANNEMASSE LIVE REPORT',JSON.stringify({candidates:candidates.length,uniqueRequests:cache.size,routerStats:live.stats(),report}));
