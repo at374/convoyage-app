@@ -350,8 +350,16 @@ function fromGTFS(rows,network='Réseau local'){
     type===6||(type>=1300&&type<1400)?'Téléphérique':
     type>=200&&type<300?'Car':'Bus';
    const fromStationAccess=stationAccessAnchor(pt(start)?start:l.fromPoint,mode),toStationAccess=stationAccessAnchor(pt(end)?end:l.toPoint,mode);
+   // The official regional road stop is a distinct access point from the railway station.
+   // Only use it for the explicitly identified TER coach stop at Annemasse.
+   const coachRoadAccess=(ids,point)=>{
+    if(mode!=='Car'||!ids.some(id=>String(id||'')==='StopPoint:OCECar TER-87745497')||!pt(point)||meters(pt(point),{lat:46.199245,lon:6.236431})>60)return null;
+    return {lat:46.1996235,lon:6.2381237};
+   };
+   const fromRoad=coachRoadAccess([start?.id,start?.stopId,start?.stop_id,l.from,l.fromStopId,l.fromPoint?.id,l.fromPoint?.stop_id],pt(start)?start:l.fromPoint);
+   const toRoad=coachRoadAccess([end?.id,end?.stopId,end?.stop_id,l.to,l.toStopId,l.toPoint?.id,l.toPoint?.stop_id],pt(end)?end:l.toPoint);
    const out=leg({mode,line:l.line||r.line,headsign:l.headsign||(r.legs?.length?'':r.headsign),terminus:l.terminus||(r.legs?.length?'':r.terminus),provider,from:start?.stop_name||start?.name||l.fromPoint?.stop_name||l.fromPoint?.name||l.from,to:end?.stop_name||end?.name||l.toPoint?.stop_name||l.toPoint?.name||l.to,
-    fromPoint:fromStationAccess?.point||start||l.fromPoint||null,toPoint:toStationAccess?.point||end||l.toPoint||null,departure:l.departure,arrival:l.arrival});
+    fromPoint:fromRoad||fromStationAccess?.point||start||l.fromPoint||null,toPoint:toRoad||toStationAccess?.point||end||l.toPoint||null,departure:l.departure,arrival:l.arrival});
    if(fromStationAccess)out.fromStationAccess=fromStationAccess;
    if(toStationAccess)out.toStationAccess=toStationAccess;
    // Ligne GTFS brute conservée pour les grilles tarifaires officielles (ex. Y51 : zones par arrêt).
