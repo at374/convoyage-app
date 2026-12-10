@@ -1944,6 +1944,19 @@ test('extra search recovers two already received journeys when provider returns 
  }finally{session.dispose();}
 });
 
+test('extra departure search includes departures less than one minute after the visible edge',async()=>{
+ const boundary=Date.parse(at(8,0));
+ const departures=[15,45].map(seconds=>new Date(boundary+seconds*1000).toISOString());
+ const rows=departures.map((dep,i)=>({source:'A',legs:[bus(dep,at(8,20+i),HOME,MISSION,{line:'L'+i})]}));
+ const session=H.createSession({tasks:[{label:'Retour',from:HOME,to:MISSION,latestArrival:at(10,0)}],
+  providers:{a:{name:'A',enabled:()=>true,run:async task=>task.latestArrival?[]:rows.filter(row=>Date.parse(row.legs[0].departure)>=Date.parse(task.earliestDeparture))}},router:fakeRouter()});
+ try{
+  for(let i=0;i<100&&!session.view('Retour').done;i++)await new Promise(r=>setTimeout(r,10));
+  const extra=await session.view('Retour').searchExtra('after',boundary,[],'departure');
+  assert.deepEqual(extra.map(j=>j.departure),departures);
+ }finally{session.dispose();}
+});
+
 test('GTFS incomplete stop metadata does not hide valid segment coordinates',async()=>{
  const [j]=H.fromGTFS([{originStop:{name:'FIER'},destinationStop:{name:'Jet d Eau'},legs:[{line:'T4',routeType:0,fromPoint:STOP1,toPoint:STOP2,departure:at(7,0),arrival:at(8,0)}]}]);
  assert.deepEqual(j.legs[0].fromPoint,STOP1);
