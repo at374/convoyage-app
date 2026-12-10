@@ -1911,3 +1911,19 @@ test('GTFS train station walks use surveyed public entrances and keep indoor pla
  assert.ok(journey.missing.some(x=>/accès intérieur.*Annecy/.test(x)));
  assert.ok(journey.missing.some(x=>/accès intérieur.*Annemasse/.test(x)));
 });
+
+test('extra search recovers two already received journeys when provider returns nothing',async()=>{
+ let calls=0;
+ const rows=[0,10,20].map(m=>({source:'A',sources:['A'],legs:[bus(at(8,m),at(8,30+m),STOP1,STOP2)]}));
+ const session=H.createSession({tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(10,0)}],
+  providers:{a:{name:'A',enabled:()=>true,run:async()=>++calls===1?rows:[]}},router:fakeRouter()});
+ try{
+  for(let i=0;i<100&&!session.view('Aller').done;i++)await new Promise(r=>setTimeout(r,10));
+  const v=session.view('Aller');
+  assert.equal(v.done,true);
+  const extra=await v.searchExtra('after',Date.parse(at(7,0)),[]);
+  assert.equal(extra.length,2);
+  assert.notEqual(H.boardingKey(extra[0]),H.boardingKey(extra[1]));
+  assert.ok(calls>=2);
+ }finally{session.dispose();}
+});
