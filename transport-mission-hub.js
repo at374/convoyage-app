@@ -6167,7 +6167,7 @@ function selectJourneyCards(view,next,limit=6){
 function allBeforeDeadline(view,next){
  const task=view?.task;
  if(!task||task.windowKind!=='arrival'||!Number.isFinite(task.windowStartMs))return null;
- const impossible=/annulée|horaires incohérents|départ avant|trajet hors plage de jour ou date de mission/;
+ const impossible=/annulée|horaires incohérents|départ avant|trajet hors plage de jour ou date de mission|correspondance trop courte/;
  // beforeDeadlinePool (calculé par view(), cf. commentaire du 06/12/2026 ci-dessus) couvre aussi les
  // trajets écartés pour « marche trop longue » — hiddenPool continue de les exclure pour les boutons
  // avant/après, mais Laurent veut les voir ici, avec leur vraie distance de marche, pour juger lui-même.
