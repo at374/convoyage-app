@@ -4139,19 +4139,20 @@
   "tcl-lyon": {
    "network": "TCL",
    "file": "tcl-lyon.zip",
-   "sha256": "c0944de2555b99aaf5105e9dba115791f585af237ce7f79d008e84348c2930f7",
-   "bytes": 4688134,
+   "sha256": "8c88f093410126b04f374a4e7a9d6ef69cccbeedf7515b7f4670ce7d8c6c46d0",
+   "bytes": 7286282,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/abebedc6-28cf-4e2e-9c64-db57a40156f8",
    "bounds": [
-    45.74,
+    45.68,
     4.81,
     45.77,
-    4.87
+    4.91
    ],
-   "routes": 75,
-   "trips": 95946,
-   "stops": 473,
-   "fares": true
+   "routes": 135,
+   "trips": 89578,
+   "stops": 1325,
+   "fares": true,
+   "horizon_days": 35
   },
   "citea-valence": {
    "network": "Citéa (Valence Romans Mobilités)",

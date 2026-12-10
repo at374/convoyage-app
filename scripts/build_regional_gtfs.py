@@ -97,14 +97,8 @@ EXTRACT = [
 # Flux trop lourds pour être recopiés tels quels : réduits à une zone géographique (bbox sur stops.txt)
 # avant d'être servis. Contrairement à EXTRACT, le filtre porte ici sur les coordonnées des arrêts, pas
 # sur le nom de l'agence (utile pour un flux mono-opérateur déjà trop volumineux en lui-même).
-# TCL (SYTRAL, réseau unifié depuis 09/2025, ~654 lignes, ~14 Mo brut) : trop lourd pour le téléphone
-# (cf. transport-coverage.js, bloquant historique). Bbox resserrée le 13/11/2026 (soir) après un premier
-# essai réel en CI : [45.65,4.75,45.85,5.10] (Part-Dieu/Perrache/Bellecour/Villeurbanne + corridor
-# Saint-Exupéry) produisait 19,96 Mo, au-dessus du plafond — réduite au seul triangle Part-Dieu/Bellecour/
-# Perrache, le cœur utile pour une arrivée depuis l'axe Ambérieu → Lyon. Si le nouveau test réel échoue
-# encore, resserrer davantage avant d'augmenter MAX_OUT (un flux plus gros reste plus lourd à charger sur
-# le téléphone même sous la limite). Non testable contre le vrai flux depuis ce poste (accès réseau direct
-# à data.gouv.fr/apigee bloqué par le bac à sable de développement) : seul le passage CI réel fait foi.
+# TCL : conserver Lyon centre et le corridor sud jusqu’à Vénissieux.
+# L’horizon est ajusté pour rester dans les limites du chargeur mobile.
 # Citéa (Valence Romans Mobilités) : bbox testée réellement contre l'archive officielle le 15/11/2026
 # (brut 12,2 Mo, hors MAX_OUT) — [44.85,4.80,45.10,5.15] couvre Valence/Romans-sur-Isère/Bourg-lès-Valence
 # et produit 4,56 Mo (286 lignes, 17 672 courses, validé localement avant publication).
@@ -277,7 +271,8 @@ FILTERED_MIRROR = [
     {'id': 'rtm-marseille', 'network': 'RTM (Marseille)', 'url': 'https://transport.data.gouv.fr/resources/39589/download',
      'bounds': [43.25, 5.33, 43.34, 5.46], 'horizon_days': 45, 'slim': True, 'download_limit': 60 * 1024 * 1024},
     {'id': 'tcl-lyon', 'network': 'TCL', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/abebedc6-28cf-4e2e-9c64-db57a40156f8',
-     'bounds': [45.74, 4.81, 45.77, 4.87], 'download_limit': 60 * 1024 * 1024},
+     'bounds': [45.68, 4.81, 45.77, 4.91], 'horizon_steps': [35, 28, 21, 14],
+     'slim': True, 'download_limit': 60 * 1024 * 1024},
     {'id': 'citea-valence', 'network': 'Citéa (Valence Romans Mobilités)',
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/46bf6b5c-68c1-4198-a982-caeee88540a3',
      'bounds': [44.85, 4.80, 45.10, 5.15], 'download_limit': 60 * 1024 * 1024},
@@ -1074,15 +1069,13 @@ def filter_by_bounds(z, spec):
     in_zone = {s['stop_id'] for s in stops if in_bounds(s)}
     if not in_zone:
         return None, 'aucun arrêt dans la zone géographique'
-    stfields, times = read_table(z, 'stop_times.txt')
-    active_trips = None
-    if spec.get('horizon_days'):
-        # Flux trop lourd : on ne garde que les courses circulant dans les N prochains jours (rafraîchi chaque semaine).
-        active_trips = trips_active_within(z, int(spec['horizon_days']))
+    active_trips = trips_active_within(z, int(spec['horizon_days'])) if spec.get('horizon_days') else None
+    keep_complete_trips = spec.get('keep_complete_trips')
+    stfields, times = read_table_filtered(z, 'stop_times.txt', lambda row:
+        (active_trips is None or row['trip_id'] in active_trips)
+        and (keep_complete_trips or row['stop_id'] in in_zone))
     by_trip = {}
     for t in times:
-        if active_trips is not None and t['trip_id'] not in active_trips:
-            continue
         by_trip.setdefault(t['trip_id'], []).append(t)
     kept_trip_ids, times = set(), []
     for trip_id, rows in by_trip.items():
