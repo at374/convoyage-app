@@ -3359,7 +3359,8 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
     {earliestDeparture:new Date(Math.max(pivot,Number.isFinite(early)?early:pivot)).toISOString(),latestArrival:undefined})};
   if(!queryWindow(variant))return direction==='before'&&Number.isFinite(early)&&pivot<early?Object.assign([],{exhausted:true}):[];
   s.extraSearching=true;s.pending++;s.total=(s.total||0)+1;
-  const deadline=Date.now()+25000;(s.deadlines||=[]).push(deadline);
+  const providerBudget=Math.max(25000,...Object.values(providers).map(p=>Math.min(120000,Number(p.timeoutMs)||0)));
+  const deadline=Date.now()+providerBudget;(s.deadlines||=[]).push(deadline);
   emitNow(label);
   const request=new AbortController();requests.add(request);
   const returned=new Set(),excluded=new Set(visibleKeys);
