@@ -22,7 +22,7 @@
  {
   "agency_id": "ARDECHE:Network:1:LOC",
   "agency_name": "REGION - cars Région Ardèche",
-  "routes": 110
+  "routes": 109
  },
  {
   "agency_id": "ARLYSERE:Network:1:LOC",
@@ -126,7 +126,7 @@
  },
  {
   "agency_id": "MONTLUEL:Network:1:LOC",
-  "agency_name": "MONTLUEL - TICO 3CM",
+  "agency_name": "MONTLUEL - TICO Bus",
   "routes": 1
  },
  {
@@ -202,7 +202,7 @@
  {
   "agency_id": "THONON:Network:1:LOC",
   "agency_name": "THONON-LES-BAINS - STAR'T",
-  "routes": 25
+  "routes": 15
  },
  {
   "agency_id": "VICHY:Network:1:LOC",
