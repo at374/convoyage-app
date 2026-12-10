@@ -127,6 +127,16 @@ if (Array.isArray(v.suites)) { const L = v.suites.slice(0, 8).map(s => ({ id: st
   }
   function appliquerDevis(r, q) {
     if (!r || !q || !Number.isSafeInteger(Number(q.id_quotation)) || Number(q.id_quotation)<=0 || REFUS.test(q.statut || '')) return r;
+    // Le résumé peut porter une fin de journée générique, avant tout rendez-vous de livraison.
+    if (!r.delivery_start && r.delivery_end) {
+      const start = iso(q.mission?.dates?.delivery_start), end = iso(q.mission?.dates?.delivery_end);
+      const fallback = iso(r.delivery_end);
+      const hour = new Intl.DateTimeFormat('fr-FR', {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit'});
+      if (start && end && fallback && start <= end && end < fallback &&
+          hour.format(new Date(fallback)) === '23:59' && Date.parse(fallback)-Date.parse(end) < 24*60*60*1000) {
+        r.delivery_end = end;
+      }
+    }
     // Un devis peut compléter les horaires et le véhicule sans remplacer les champs déjà fiables.
     for (const k of ['pickup_start','pickup_end','delivery_start','delivery_end']) {
       if (!r[k] && q.mission?.dates?.[k]) r[k] = iso(q.mission.dates[k]);
