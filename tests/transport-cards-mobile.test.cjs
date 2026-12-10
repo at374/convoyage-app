@@ -316,7 +316,7 @@ test('une recherche abandonnée (aucun résultat reçu, trop ancienne) n’est p
 });
 
  test('avant/après : le clic déclenche le recalcul ciblé des marches hors quota initial',()=>{
- assert.match(hub,/v\.searchExtra\(dir,boundary,\[\.\.\.moreState\.retained\.keys\(\)\]\)/);
+ assert.match(hub,/v\.searchExtra\(dir,boundary,\[\.\.\.moreState\.retained\.keys\(\)\],axis\)/);
  assert.match(hub,/await recalculateExtra\(label,extra,extraDeadline\)/);
  assert.match(hub,/relevant\(j\)&&!j\.computing/);
  assert.match(hub,/!j\.computing&&extraWalksComplete\(j,task\)/);
