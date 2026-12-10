@@ -2944,7 +2944,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
               const coords=await new Promise((resolve,reject)=>{
                 if(!navigator.geolocation){reject(new Error('GPS indisponible'));return;}
                 navigator.geolocation.getCurrentPosition(position=>resolve(position.coords),reject,
-                  {enableHighAccuracy:true,maximumAge:15000,timeout:15000});
+                  {enableHighAccuracy:true,maximumAge:0,timeout:15000});
               });
               const lat=Number(coords.latitude),lon=Number(coords.longitude),accuracy=Number(coords.accuracy);
               if(!Number.isFinite(lat)||!Number.isFinite(lon)||!Number.isFinite(accuracy)||accuracy>150||
@@ -2968,9 +2968,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
               path.textContent=position.address+' → '+{Aller:from,Jonction:nextOrigin,Retour:home}[key];
             }catch(_){
               path.textContent=(key==='Retour'?to+' → '+home:'Trajet précédent')+' · GPS indisponible ou imprécis ; horaires précédents conservés.';
-              if(key!=='Retour')return;
-              // Sans GPS, conserver/rechercher le retour prévu depuis la livraison.
-              delete livePositions.Retour;
+              // Ne jamais relancer depuis une adresse prévue si la position actuelle est indisponible.
+              return;
             }finally{refreshDirection.disabled=false;}
           }
           bt.dataset.transportRefreshAt=String(Date.now());

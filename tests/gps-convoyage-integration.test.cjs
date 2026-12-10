@@ -125,7 +125,9 @@ test('Actualiser Retour utilise le GPS le jour de la mission même avant la livr
       pendingViews:{},lastViews:{},masquerRecherche:()=>{},path:{},home:'Domicile',livePositions:{},bt:button,
       livePositionFor:()=>null,pickupDate:deliveryDate,lireLocal:()=>({}),SUIVI_CONVOYAGE_KEY:'suivi',
       liveReroutePosition:null,liveDelayPlan:null,liveRerouteStatus:null,
-      navigator:hasGps?{geolocation:{getCurrentPosition:success=>{
+      navigator:hasGps?{geolocation:{getCurrentPosition:(success,error,options)=>{
+        assert.equal(options.maximumAge,0);
+        assert.equal(options.timeout,15000);
         calls.push('GPS');
         success({coords:{latitude:46.37,longitude:6.48,accuracy:10}});
       }}}:{},
@@ -147,7 +149,7 @@ test('Actualiser Retour utilise le GPS le jour de la mission même avant la livr
   assert.equal(future.context.livePositions.Retour,undefined);
   assert.equal(future.context.path.textContent,'Adresse de livraison → Domicile');
   const noGps=await simulate(new Date(Date.now()-60000).toISOString(),false);
-  assert.deepEqual(noGps.calls,[[false,'Retour']]);
+  assert.deepEqual(noGps.calls,[]);
   assert.match(noGps.context.path.textContent,/GPS indisponible/);
   const past=await simulate(new Date(Date.now()-7200000).toISOString());
   if(past.context.activeDay===new Date().toISOString().slice(0,10))assert.deepEqual(past.calls,['GPS','cache masqué',[false,'Retour']]);
