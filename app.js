@@ -2930,7 +2930,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           // Explicit refresh of a current accepted mission must not depend on its planned delivery window.
           const today=parisServiceDay(new Date(now).toISOString());
           const manualLive=(key==='Retour'||key==='Jonction')&&m.kind==='acceptee'&&!/^(annulee|cancelled|canceled)$/i.test(String(m.status||''))&&
-            (key==='Jonction'||!activeDay||activeDay===today)&&(parisServiceDay(pickupDate)===today||parisServiceDay(deliveryDate)===today||sameDay(detectedAt,now)||lireLocal(SUIVI_CONVOYAGE_KEY,{})[transportMissionKey]?.status==='en_route');
+            (sameDay(detectedAt,now)||((key==='Jonction'||!activeDay||activeDay===today)&&
+             (parisServiceDay(pickupDate)===today||parisServiceDay(deliveryDate)===today||lireLocal(SUIVI_CONVOYAGE_KEY,{})[transportMissionKey]?.status==='en_route')));
           const returnLive=key==='Retour'&&manualLive;
           if(key==='Retour'&&!returnLive){
             delete livePositions.Retour;
