@@ -6225,9 +6225,8 @@ function extraJourneysAtEdge(view,next,excludeKeys,direction,boundaryMs,count){
   const late=Number.isFinite(ms(view.task?.latestArrival))?collect(view.latePool||[],false):[];
   return [...primary,...collect(view.hiddenPool||[],true),...late].sort(byTime).slice(0,count);
  }
- if(primary.length>=count)return primary.slice(0,count);
- const relaxed=collect(view.hiddenPool||[],true).sort(byTime);
- return [...primary,...relaxed].slice(0,count);
+ const relaxed=collect(view.hiddenPool||[],true);
+ return [...primary,...relaxed].sort(byTime).slice(0,count);
 }
 function viewFingerprint(v){
  const schedules=j=>JSON.stringify((j.legs||[]).filter(leg=>!isFoot(leg)).map(({gtfsRaw:r})=>
