@@ -3334,7 +3334,8 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
     }catch(_){}
    }));
    if(!disposed){
-    const received=j=>returned.has(j)||[...returned].some(ref=>typeof ref==='string'&&s.bySignature.get(ref)===j);
+    // Include previously received journeys for this same task, not only the latest provider response.
+    const received=j=>s.items.includes(j);
     const relevant=j=>{const time=extraTime(j,task,direction);return received(j)&&!excluded.has(boardingKey(j)||signature(j))&&Number.isFinite(time)&&(direction==='before'?time<boundary:time>boundary);};
     const candidates=s.items.filter(j=>relevant(j)&&!j.computing).sort((a,b)=>Math.abs(extraTime(a,task,direction)-boundary)-Math.abs(extraTime(b,task,direction)-boundary));
     const extraDeadline=Date.now()+25000;
