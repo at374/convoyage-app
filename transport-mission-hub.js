@@ -1198,7 +1198,15 @@ function rank(items,task={},includeLongWalk=false){
  // Final exact itinerary deduplication, including candidates without complete GTFS identifiers.
  const exactJourneys=new Map();
  for(const j of [...byBoarding.values(),...unboarded]){
-  const key=JSON.stringify((j.legs||[]).map(l=>[l.kind,l.mode,l.provider,l.line,l.from,l.to,ms(l.departure),ms(l.arrival),pt(l.fromPoint),pt(l.toPoint),l.distanceMeters??null,l.gtfsRaw?.tripId||null,l.gtfsRaw?.serviceDate||l.gtfsRaw?.date||null]));
+  const normalized=[];
+  for(const l of j.legs||[]){
+   const previous=normalized[normalized.length-1];
+   const trip=l.gtfsRaw?.tripId, date=l.gtfsRaw?.serviceDate||l.gtfsRaw?.date;
+   if(previous&&!isFoot(previous)&&!isFoot(l)&&trip&&date&&previous.gtfsRaw?.tripId===trip&&(previous.gtfsRaw?.serviceDate||previous.gtfsRaw?.date)===date&&previous.provider===l.provider&&previous.line===l.line&&previous.to===l.from&&ms(previous.arrival)<=ms(l.departure)){
+    normalized[normalized.length-1]={...previous,to:l.to,toPoint:l.toPoint,arrival:l.arrival};
+   }else normalized.push(l);
+  }
+  const key=JSON.stringify(normalized.map(l=>[l.kind,l.mode,l.provider,l.line,l.from,l.to,ms(l.departure),ms(l.arrival),pt(l.fromPoint),pt(l.toPoint),l.distanceMeters??null,l.gtfsRaw?.tripId||null,l.gtfsRaw?.serviceDate||l.gtfsRaw?.date||null]));
   const old=exactJourneys.get(key);
   if(!old||boardingQuality(j)>boardingQuality(old))exactJourneys.set(key,j);
  }
