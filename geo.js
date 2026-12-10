@@ -452,6 +452,8 @@
     const suffix = String(nom || '').match(countrySuffix);
     if (suffix) return suffix[1].toUpperCase();
     const postal = postalMission(m,cote);
+    // Munich airport: verified municipality/postal pair, independent of partial indexes.
+    if (['munchen','munich','muenchen'].includes(normCommune(nom)) && String(postal) === '85356') return 'DE';
     // A partial European index cannot establish global uniqueness.
     // Use postal evidence only when no French exact-name candidate exists.
     if (communesFranceChargees && !(indexVilles.get(normCommune(nom)) || []).some(v => DEPARTEMENTS[v.dep])) {
