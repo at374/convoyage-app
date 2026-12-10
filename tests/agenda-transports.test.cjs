@@ -1094,7 +1094,7 @@ console.log('PASS: Agenda click refreshes visible mission, uses new button, conf
  const start=src.indexOf('  function previousAcceptedMission(');
  const end=src.indexOf('  // V281 : une réservation Otoqi',start);
  assert.ok(start>=0&&end>start,'helper de sélection de la mission précédente introuvable');
- const RT={cle:m=>String(m.id),fin:m=>({t:m.delivery_end,estimee:!!m.estimated})};
+ const RT={cle:m=>String(m.id),fin:m=>({t:Date.parse(m.delivery_end || ''),estimee:!!m.estimated})};
  const fn=vm.runInNewContext(src.slice(start,end)+';previousAcceptedMission',{RT,missionForPlanning:m=>m});
  const current={id:'current',kind:'acceptee',pickup_start:'2026-12-10T09:00:00+01:00'};
  const older={id:'older',kind:'acceptee',delivery_end:'2026-12-09T15:00:00+01:00'};
