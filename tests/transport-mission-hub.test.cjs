@@ -1898,7 +1898,8 @@ test('liste avant prise en charge : marge, marche cumulée et distances renseign
  const task={label:'Aller',from:HOME,to:STOP1,windowKind:'arrival',windowStartMs:Date.parse(at(9,0)),marginMinutes:5,walkMaxMeters:3000};
  const make=(arrival,distances)=>({arrival:at(8,arrival),departure:at(8,0),feasible:true,reasons:[],legs:distances.map((d,i)=>({kind:'walk',fromPoint:i?STOP1:HOME,toPoint:STOP1,distanceMeters:d,durationSeconds:120}))});
  const valid=make(55,[400]),late=make(56,[400]),long=make(54,[1600,1500]),unknown=make(53,[undefined]);
- assert.deepEqual(H.allBeforeDeadline({task,others:[late,long,unknown,valid]},null),[valid]);
+ const missedTransfer={...make(52,[400]),feasible:false,reasons:['correspondance trop courte à la gare (5 min minimum)']};
+ assert.deepEqual(H.allBeforeDeadline({task,others:[late,long,unknown,missedTransfer,valid]},null),[valid]);
 });
 
 test('GTFS TER coach Annecy uses the mapped Gare Routière Rue de l’Industrie access',()=>{
