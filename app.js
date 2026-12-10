@@ -2870,7 +2870,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           const deliveryBegin=deliveryStartFloor ?? Date.parse(deliveryDate||'');
           const deliveryLimit=Date.parse(missionTiming(m).deadline||deliveryDate||'');
           const deliveryWindow=Number.isFinite(deliveryBegin)&&Number.isFinite(deliveryLimit)&&now>=deliveryBegin&&now<=deliveryLimit;
-          if(delivered||deliveryWindow){
+          if(delivered||deliveryWindow||pickedUp){
             const direction=next?'Jonction':'Retour';
             const button=transportDestinations[direction]?.querySelector('.cp-transport-refresh');
             if(button){button.click();return;}
@@ -2927,14 +2927,16 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           const deliveryLimit=Date.parse(currentTiming.deadline||deliveryDate||'');
           const detectedAt=Date.parse(arriveeGps(currentTiming.key)?.arrivee||'');
           const sameDay=(a,b)=>Number.isFinite(a)&&new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris'}).format(a)===new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris'}).format(b);
-          const returnLive=key==='Retour'&&m.kind==='acceptee'&&!/^(annulee|cancelled|canceled)$/i.test(String(m.status||''))&&(
-            (Number.isFinite(deliveryBegin)&&Number.isFinite(deliveryLimit)&&now>=deliveryBegin&&now<=deliveryLimit)||
-            (Number.isFinite(detectedAt)&&now>=detectedAt&&sameDay(detectedAt,now)));
+          // Explicit refresh of a current accepted mission must not depend on its planned delivery window.
+          const today=parisServiceDay(new Date(now).toISOString());
+          const manualLive=(key==='Retour'||key==='Jonction')&&m.kind==='acceptee'&&!/^(annulee|cancelled|canceled)$/i.test(String(m.status||''))&&
+            (!activeDay||activeDay===today)&&(parisServiceDay(pickupDate)===today||parisServiceDay(deliveryDate)===today||sameDay(detectedAt,now)||lireLocal(SUIVI_CONVOYAGE_KEY,{})[transportMissionKey]?.status==='en_route');
+          const returnLive=key==='Retour'&&manualLive;
           if(key==='Retour'&&!returnLive){
             delete livePositions.Retour;
             path.textContent=to+' → '+home;
           }
-          if(returnLive||inProgress){
+          if(manualLive||inProgress){
             refreshDirection.disabled=true;
             // Ne supprimer les horaires précédents qu'après obtention d'un GPS valide.
             path.textContent='Recherche du GPS actuel…';
