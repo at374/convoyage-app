@@ -1997,3 +1997,19 @@ test('completion des marches : plus de douze raccordements distincts, plafond de
  assert.equal(s.items.filter(j=>j.completed).length,20);
  assert.equal(s.pending,0);
 });
+
+test('GTFS direct trip compares two distinct stop pairs after walking routes are measured',async()=>{
+ const near={id:'near',name:'Quai proche',...STOP1},far={id:'far',name:'Quai accessible',lat:STOP1.lat+0.001,lon:STOP1.lon};
+ const destinationStop={id:'destination',name:'Destination',...STOP2};
+ const trip={network:'TCL',routeType:0,line:'T4',tripId:'trip-1',date:'2026-11-16',departure:at(8,10),arrival:at(8,35),destinationStop,egressDistanceMeters:20};
+ const make=(originStop,accessDistanceMeters)=>({...trip,originStop,accessDistanceMeters});
+ const journeys=H.fromGTFS([make(near,20),make(near,25),make(far,80)]);
+ assert.deepEqual(journeys.map(j=>j.legs[0].from),[near.name,far.name]);
+ const task={label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,0),windowKind:'arrival',windowStartMs:Date.parse(at(9,0)),marginMinutes:5,walkMaxMeters:3000};
+ const verified=fakeRouter();
+ const router={route:(a,b)=>b.lat===near.lat&&b.lon===near.lon?Promise.resolve({status:'unavailable'}):verified.route(a,b)};
+ const assessed=await Promise.all(journeys.map(async j=>H.assess(await H.completeWalks(j,task,router),task)));
+ const shown=H.allBeforeDeadline({task,others:assessed});
+ assert.equal(shown.length,1);
+ assert.ok(shown[0].legs.some(l=>l.mode==='Tram'&&l.from===far.name));
+});
