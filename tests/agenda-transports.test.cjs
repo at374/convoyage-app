@@ -898,7 +898,7 @@ function setup(mode='agenda'){
  const m={platform:'Hiflow',external_id:'test',delivery_end:'2026-11-02T10:30:00+01:00'};
  const panel=new Element(),newButton={dataset:{},click(){calls.push('newButton');}},feedback=new Element();
  const calls=[];
- const context={Intl,Date,Map,api:null,m,panel,next:null,timing:{original:m,deadline:m.delivery_end},etat:{onglet:mode},depuis:null,
+ const context={Intl,Date,Map,api:null,m,panel,next:null,previousMission:null,previousFinish:null,timing:{original:m,deadline:m.delivery_end},etat:{onglet:mode},depuis:null,
   document:{createElement:()=>new Element()},bt:{click(){throw Error('Old button must not be reused');}},
   transportPlanKey:'["Hiflow","test"]',transportPlannedReturn:null,transportPickup:'2026-10-30T12:00:00+01:00',
   formatParis:x=>new Date(x).toLocaleString('fr-FR',{timeZone:'Europe/Paris'}),
@@ -1086,4 +1086,34 @@ console.log('PASS: Agenda click refreshes visible mission, uses new button, conf
   }
   assert.equal(calls.length,6);
   assert.equal(Object.keys(pendingViews).length,0);
+}
+
+{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const src=fs.readFileSync(require('node:path').join(__dirname,'..','app.js'),'utf8');
+ const start=src.indexOf('  function previousAcceptedMission(');
+ const end=src.indexOf('  // V281 : une réservation Otoqi',start);
+ assert.ok(start>=0&&end>start,'helper de sélection de la mission précédente introuvable');
+ const RT={cle:m=>String(m.id),fin:m=>({t:Date.parse(m.delivery_end || ''),estimee:!!m.estimated})};
+ const fn=vm.runInNewContext(src.slice(start,end)+';previousAcceptedMission',{RT,missionForPlanning:m=>m});
+ const current={id:'current',kind:'acceptee',pickup_start:'2026-12-10T09:00:00+01:00'};
+ const older={id:'older',kind:'acceptee',delivery_end:'2026-12-09T15:00:00+01:00'};
+ const nearest={id:'nearest',kind:'acceptee',delivery_end:'2026-12-10T08:30:00+01:00'};
+ const future={id:'future',kind:'acceptee',delivery_end:'2026-12-10T10:00:00+01:00'};
+ const cancelled={id:'cancelled',kind:'acceptee',status:'annulee',delivery_end:'2026-12-10T08:45:00+01:00'};
+ assert.equal(fn(current,[older,nearest,future,cancelled,current]),nearest);
+ assert.equal(fn({...current,pickup_start:null},[older,nearest]),null);
+ console.log('PASS: previous accepted mission selects the nearest preceding finish and excludes cancelled/future missions');
+}
+
+{
+ const fs=require('node:fs'),path=require('node:path');
+ const index=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+ const sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');
+ for(const asset of ['app.js?v=mission-neighbours-20261210','transport-mission-hub.js?v=station-access-20261210']){
+  assert.ok(index.includes(asset),'index.html must load '+asset);
+  assert.ok(sw.includes(asset),'service worker must precache '+asset);
+ }
+ assert.match(sw,/const CACHE = 'cp-app-mission-neighbours-20261210-v431'/);
+ console.log('PASS: changed mission and transport modules receive fresh web and service-worker cache versions');
 }
