@@ -396,8 +396,8 @@ test('des cartes restaurées peuvent lancer Avant et Après sans recharger la li
   await view.searchExtra('after',boundary,[]);
   await view.searchExtra('after',boundary+60*60*1000,['previous-journey']);
   await view.searchExtra('after',boundary+2*60*60*1000,['previous-journey','second-journey']);
-  // Earlier departures may arrive later: retain the original mission arrival horizon.
-  assert.deepEqual(calls,[{arrival:'2026-12-08T16:30:00.000Z',departure:undefined},{arrival:undefined,departure:'2026-12-08T14:01:00.000Z'},{arrival:undefined,departure:'2026-12-08T15:01:00.000Z'},{arrival:undefined,departure:'2026-12-08T16:01:00.000Z'}]);
+  // Search earlier departures explicitly; the original mission constraints are evaluated on returned journeys.
+  assert.deepEqual(calls,[{arrival:undefined,departure:'2026-12-08T12:59:00.000Z'},{arrival:undefined,departure:'2026-12-08T14:01:00.000Z'},{arrival:undefined,departure:'2026-12-08T15:01:00.000Z'},{arrival:undefined,departure:'2026-12-08T16:01:00.000Z'}]);
  } finally {session.dispose();}
 });
 
