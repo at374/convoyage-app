@@ -161,6 +161,9 @@ test('Actualiser Retour utilise le GPS le jour de la mission même avant la livr
   }
   const detected=await simulate(new Date(Date.now()-7200000).toISOString(),true,'Retour','en_cours',{},new Date(Date.now()-1000).toISOString());
   assert.deepEqual(detected.calls,['GPS','cache masqué',[false,'Retour']]);
+  const deliveredEarly=await simulate(new Date(Date.now()+86400000).toISOString(),true,'Retour','terminee',{},new Date().toISOString());
+  assert.deepEqual(deliveredEarly.calls,['GPS','cache masqué',[false,'Retour']]);
+  assert.ok(Date.parse(deliveredEarly.context.livePositions.Retour.earliest)>=deliveredEarly.pressedAt);
   const available=await simulate(new Date(Date.now()-60000).toISOString(),true,'Retour','en_cours',{},null,'disponible');
   assert.deepEqual(available.calls,[[false,'Retour']]);
   for(const [key,destination] of [['Aller','Adresse de prise en charge'],['Jonction','Adresse de la mission suivante']]){
