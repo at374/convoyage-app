@@ -1904,7 +1904,7 @@ test('GTFS TER coach Annecy uses the mapped Gare Routière Rue de l’Industrie 
   destinationStop:{stop_id:'OCECar TER-87745497',stop_name:'Annemasse Gare Routière',lat:46.199245,lon:6.236431}}];
  const [journey]=H.fromGTFS(rows,'SNCF');
  assert.ok(journey);
- assert.deepEqual(journey.legs[0].fromPoint,{lat:45.90157,lon:6.11989});
+ assert.deepEqual(journey.legs[0].fromPoint,{lat:45.9017891,lon:6.1212859});
  assert.equal(journey.legs[0].mode,'Car');
 });
 
