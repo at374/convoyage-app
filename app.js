@@ -2426,7 +2426,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const navigationVolontaire = event?.isTrusted === true;
       const existing = $('cpTransportMissionDetails');
       if (existing) {
-        if (!existing.hidden) {
+        if (!existing.hidden && !(navigationVolontaire && existing.dataset.cpSessionStopped === 'true')) {
           if (navigationVolontaire) {
             existing.style.display = '';
             existing.scrollIntoView({behavior:'smooth',block:'start'});
@@ -3930,6 +3930,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           attachedSearches.clear();junctionHub?.dispose();panel.cpGeocodeAbort?.abort();
           clearTimeout(missedConnectionTimer);
           clearInterval(progressTimer);clearTimeout(panel.__cpDefer);clearTimeout(panel.__cpPartialTimer);
+          panel.dataset.cpSessionStopped = 'true';
           transportHub=null;junctionHub=null;hubObserver.disconnect();
         }
       }):null;
