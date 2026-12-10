@@ -166,3 +166,21 @@ test('Actualiser Retour utilise le GPS seulement pendant la livraison ou après 
   const noNext=await simulate(new Date(Date.now()+3600000).toISOString(),true,'Jonction','en_cours',null);
   assert.deepEqual(noNext.calls,[]);
 });
+
+
+test('Transport panel: manual reopening recreates a stopped session but preserves active prefetch',()=>{
+  const {runInNewContext}=require('node:vm');
+  const start=app.indexOf('      const navigationVolontaire = event?.isTrusted === true;');
+  const end=app.indexOf("      const panel = document.createElement('section');",start);
+  assert.ok(start>=0&&end>start);
+  const simulate=(trusted,stopped)=>{
+    const calls=[];
+    const existing={hidden:false,dataset:{cpSessionStopped:String(stopped)},style:{display:'none'},scrollIntoView:()=>calls.push('scroll'),remove:()=>calls.push('remove')};
+    runInNewContext('(function(){'+app.slice(start,end)+';calls.push("recreate");})()', {event:{isTrusted:trusted},$:()=>existing,stopGTFSTransports:()=>calls.push('stop'),calls});
+    return calls;
+  };
+  assert.deepEqual(simulate(true,true),['stop','remove','recreate']);
+  assert.deepEqual(simulate(true,false),['scroll']);
+  assert.deepEqual(simulate(false,true),[]);
+  assert.match(app,/panel\.dataset\.cpSessionStopped = 'true';/);
+});
