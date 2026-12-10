@@ -1897,6 +1897,17 @@ test('liste avant prise en charge : marge, marche cumulée et distances renseign
  assert.deepEqual(H.allBeforeDeadline({task,others:[late,long,unknown,valid]},null),[valid]);
 });
 
+test('GTFS TER coach Annecy uses the mapped Gare Routière Rue de l’Industrie access',()=>{
+ const rows=[{network:'SNCF',routeType:3,tripId:'LEX-0710',date:'2026-12-10',
+  departure:'2026-12-10T07:10:00+01:00',arrival:'2026-12-10T08:10:00+01:00',
+  originStop:{stop_id:'OCECar TER-87746008',stop_name:'Annecy Gare Routière',lat:45.902047,lon:6.121826},
+  destinationStop:{stop_id:'OCECar TER-87745497',stop_name:'Annemasse Gare Routière',lat:46.199245,lon:6.236431}}];
+ const [journey]=H.fromGTFS(rows,'SNCF');
+ assert.ok(journey);
+ assert.deepEqual(journey.legs[0].fromPoint,{lat:45.9017891,lon:6.1212859});
+ assert.equal(journey.legs[0].mode,'Car');
+});
+
 test('GTFS train station walks use surveyed public entrances and keep indoor platform access unconfirmed',()=>{
  const rows=[{network:'SNCF',routeType:2,tripId:'LEX-0710',date:'2026-12-09',
   departure:'2026-12-09T07:10:00+01:00',arrival:'2026-12-09T08:10:00+01:00',

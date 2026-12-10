@@ -342,16 +342,30 @@ function fromGTFS(rows,network='Réseau local'){
    const provider=l.network||r.network||network;
    const rawType=l.routeType??(r.legs?.length?undefined:r.routeType);
    const type=rawType==null||String(rawType).trim()===''?NaN:Number(rawType);
-   const mode=[start?.id,start?.stopId,start?.stop_id,end?.id,end?.stopId,end?.stop_id,l.from,l.to].some(id=>/^StopPoint:OCECar TER-/i.test(String(id||'')))?'Car':provider==='Funiculaire des Arcs'?'Funiculaire':provider==='Transaltitude Isère'?'Car':
+   const mode=[start?.id,start?.stopId,start?.stop_id,end?.id,end?.stopId,end?.stop_id,l.from,l.to,l.fromStopId,l.toStopId,l.fromPoint?.id,l.fromPoint?.stopId,l.fromPoint?.stop_id,l.toPoint?.id,l.toPoint?.stopId,l.toPoint?.stop_id].some(id=>/^(?:StopPoint:)?OCECar TER-/i.test(String(id||'')))?'Car':provider==='Funiculaire des Arcs'?'Funiculaire':provider==='Transaltitude Isère'?'Car':
     type===2||(type>=100&&type<200)?'Train':
     type===0||(type>=900&&type<1000)?'Tram':
     type===1||(type>=400&&type<500)?'Métro':
     type===7||(type>=1400&&type<1500)?'Funiculaire':
     type===6||(type>=1300&&type<1400)?'Téléphérique':
     type>=200&&type<300?'Car':'Bus';
-   const fromStationAccess=stationAccessAnchor(start,mode),toStationAccess=stationAccessAnchor(end,mode);
+   const fromStationAccess=stationAccessAnchor(pt(start)?start:l.fromPoint,mode),toStationAccess=stationAccessAnchor(pt(end)?end:l.toPoint,mode);
+   // The official regional road stop is a distinct access point from the railway station.
+   // Only use it for the explicitly identified TER coach stop at Annemasse.
+   const coachRoadAccess=(ids,point)=>{
+    if(mode!=='Car'||!ids.some(id=>String(id||'')==='StopPoint:OCECar TER-87745497')||!pt(point)||meters(pt(point),{lat:46.199245,lon:6.236431})>60)return null;
+    return {lat:46.1996235,lon:6.2381237};
+   };
+   const annecyCoachAccess=(ids,point)=>{
+    if(mode!=='Car'||!ids.some(id=>/^(?:StopPoint:)?OCECar TER-87746008$/i.test(String(id||'')))||!pt(point)||meters(pt(point),{lat:45.902047,lon:6.121826})>100)return null;
+    // OSM way 35966411: Gare routière d'Annecy, Rue de l'Industrie.
+    // Use the surveyed public station entrance as the safe interchange anchor; the exact coach bay remains unassigned.
+    return {lat:45.9017891,lon:6.1212859};
+   };
+   const fromRoad=annecyCoachAccess([start?.id,start?.stopId,start?.stop_id,l.from,l.fromStopId,l.fromPoint?.id,l.fromPoint?.stop_id],pt(start)?start:l.fromPoint)||coachRoadAccess([start?.id,start?.stopId,start?.stop_id,l.from,l.fromStopId,l.fromPoint?.id,l.fromPoint?.stop_id],pt(start)?start:l.fromPoint);
+   const toRoad=coachRoadAccess([end?.id,end?.stopId,end?.stop_id,l.to,l.toStopId,l.toPoint?.id,l.toPoint?.stop_id],pt(end)?end:l.toPoint);
    const out=leg({mode,line:l.line||r.line,headsign:l.headsign||(r.legs?.length?'':r.headsign),terminus:l.terminus||(r.legs?.length?'':r.terminus),provider,from:start?.stop_name||start?.name||l.fromPoint?.stop_name||l.fromPoint?.name||l.from,to:end?.stop_name||end?.name||l.toPoint?.stop_name||l.toPoint?.name||l.to,
-    fromPoint:fromStationAccess?.point||start||l.fromPoint||null,toPoint:toStationAccess?.point||end||l.toPoint||null,departure:l.departure,arrival:l.arrival});
+    fromPoint:fromRoad||fromStationAccess?.point||start||l.fromPoint||null,toPoint:toRoad||toStationAccess?.point||end||l.toPoint||null,departure:l.departure,arrival:l.arrival});
    if(fromStationAccess)out.fromStationAccess=fromStationAccess;
    if(toStationAccess)out.toStationAccess=toStationAccess;
    // Ligne GTFS brute conservée pour les grilles tarifaires officielles (ex. Y51 : zones par arrêt).
@@ -1195,7 +1209,36 @@ function rank(items,task={},includeLongWalk=false){
    byBoarding.set(k,j);
   }
  }
- all=[...byBoarding.values(),...unboarded];
+ // Final exact itinerary deduplication, including candidates without complete GTFS identifiers.
+ const exactJourneys=new Map();
+ for(const j of [...byBoarding.values(),...unboarded]){
+  const normalized=[];
+  for(const l of j.legs||[]){
+   const previous=normalized[normalized.length-1];
+   const trip=l.gtfsRaw?.tripId, date=l.gtfsRaw?.serviceDate||l.gtfsRaw?.date;
+   if(previous&&!isFoot(previous)&&!isFoot(l)&&trip&&date&&previous.gtfsRaw?.tripId===trip&&(previous.gtfsRaw?.serviceDate||previous.gtfsRaw?.date)===date&&previous.provider===l.provider&&previous.line===l.line&&previous.to===l.from&&ms(previous.arrival)<=ms(l.departure)){
+    normalized[normalized.length-1]={...previous,to:l.to,toPoint:l.toPoint,arrival:l.arrival};
+   }else normalized.push(l);
+  }
+  const key=JSON.stringify(normalized.map(l=>[l.kind,l.mode,l.provider,l.line,l.from,l.to,ms(l.departure),ms(l.arrival),pt(l.fromPoint),pt(l.toPoint),l.distanceMeters??null,l.gtfsRaw?.tripId||null,l.gtfsRaw?.serviceDate||l.gtfsRaw?.date||null]));
+  const old=exactJourneys.get(key);
+  if(!old||boardingQuality(j)>boardingQuality(old))exactJourneys.set(key,j);
+ }
+ all=[...exactJourneys.values()];
+ // Drop a needless feeder transfer only when a later direct boarding of the
+ // very same onward vehicle reaches the same destination with no extra walking.
+ const ridesOf=j=>(j.legs||[]).filter(l=>!isFoot(l));
+ const course=l=>{const g=l.gtfsRaw;return g?.tripId&&(g.date||g.serviceDate)?JSON.stringify([l.provider,g.tripId,g.date||g.serviceDate]):null;};
+ all=all.filter(a=>!all.some(b=>{
+  if(a===b||boardingQuality(b)<boardingQuality(a)||!Number.isFinite(a.walkMeters)||!Number.isFinite(b.walkMeters)||b.walkMeters>a.walkMeters||!(ms(b.departure)>ms(a.departure))||!(ms(b.arrival)<=ms(a.arrival)))return false;
+  const ar=ridesOf(a),br=ridesOf(b);
+  if(ar.length!==br.length+1||!br.length||ar[0].provider!==ar[1].provider||ar[0].line!==ar[1].line||ar[0].from!==br[0].from||ar[0].to!==ar[1].from)return false;
+  return br.every((l,i)=>course(l)&&course(l)===course(ar[i+1])&&l.to===ar[i+1].to&&ms(l.arrival)===ms(ar[i+1].arrival)&&(i===0||l.from===ar[i+1].from))&&
+   a.legs.at(-1)?.to===b.legs.at(-1)?.to&&
+   !a.computing&&!b.computing&&
+   (b.price?.status===a.price?.status)&&
+   (!Number.isFinite(a.price?.amount)||Number.isFinite(b.price?.amount)&&b.price.amount<=a.price.amount);
+ }));
  // Une arrivée des heures avant la prise en charge n'est pas un bon compromis.
  // Garder les alternatives possibles, mais privilégier celles proches de la marge cible.
  const target=ms(task.plannedArrivalDeadline||task.latestArrival),margin=marginFor(task);
