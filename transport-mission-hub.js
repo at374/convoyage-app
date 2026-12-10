@@ -3347,7 +3347,8 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // A fresh provider query on every click, including when a previous window was empty.
   const cursor=s.extraCursor?.[cursorKey];
   const edge=Number.isFinite(cursor)?(direction==='before'?Math.min(cursor,boundary):Math.max(cursor,boundary)):boundary;
-  const pivot=edge+(direction==='before'?-minute:minute);
+  const step=direction==='before'?-1:1;
+  const pivot=edge+step;
   const refDay=parisDayParts(task.afterMissedTransport?task.earliestDeparture:task.latestArrival||task.earliestDeparture);
   const pivotDay=parisDayParts(new Date(pivot).toISOString());
   if(refDay&&pivotDay){
@@ -3410,7 +3411,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
     // Providers do not guarantee exhaustive coverage of a two-hour window.
     // Advance only one minute after an empty search to avoid skipping unexamined departures.
     // A successful search resets the cursor to the newly displayed edge.
-    (s.extraCursor||={})[cursorKey]=result.length?null:pivot;
+    (s.extraCursor||={})[cursorKey]=result.length?null:edge+step*minute;
    }
    return result;
   }finally{
