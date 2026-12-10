@@ -4,6 +4,13 @@ const geo = require('../geo.js');
   const france = require('../data/communes-france.json');
   await geo.chargerCommunesFrance(async()=>({ok:true,json:async()=>france}));
   const mission = (city,dep,cp) => ({from_city:city,from_department:dep,origin:{postal_code:cp}});
+  for (const city of ['München','Munich','Muenchen','München (85)']) {
+    const m=mission(city,'85','85356');
+    m.platform='DriiveMe'; m.origin_address='Terminalstraße Mitte, 85356 München';
+    assert.equal(geo.paysMission(m,'origin'),'DE',city);
+    assert.equal(geo.paysMissionIncertain(m,'origin'),false);
+    assert.equal(geo.departementMission(m,'origin'),null);
+  }
   const italy = mission('Milano','2A','20121');
   const germany = mission('Korntal-Münchingen','70','70825');
   const ambiguous = mission('Ville homonyme fictive','01','11111');
@@ -106,6 +113,7 @@ const geo = require('../geo.js');
     ['Le Grand-Saconnex (CH)','CH','Le Grand-Saconnex (Suisse)'],
     ['Le Grand-Saconnex (Suisse)','CH','Le Grand-Saconnex (Suisse)'],
     ['Stuttgart (70)','DE','Stuttgart (Allemagne)'],
+    ['München (85)','DE','München (Allemagne)'],
     ['Bruxelles','BE','Bruxelles (Belgique)']
   ]) assert.equal(display.libelleVilleEtrangere(raw,pays),expected);
   for (const [code,name] of Object.entries(display.nomsPaysAffichage)) {
