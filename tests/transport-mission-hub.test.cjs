@@ -413,7 +413,8 @@ test('marches : tous les candidats sont traités même après le quota initial',
  assert.equal(all.filter(j=>/quota/.test(j.statusDetail)).length,0);
  assert.equal(all.length,12);
  assert.ok(all.every(j=>!j.computing&&!j.feasible));
- assert.ok(router.calls>=24&&router.calls<=36,'appels marche : '+router.calls);
+ // Le traitement initial peut être suivi de 40 nouveaux appels de rattrapage.
+ assert.ok(router.calls>=24&&router.calls<=36+40,'appels marche : '+router.calls);
  s.dispose();
 });
 
@@ -1276,7 +1277,7 @@ test('trois moteurs terminent leurs candidats sans valider les marches indisponi
  try{
   const v=await final;
   assert.ok(H.selectJourneyCards(v,null).length>0);
-  assert.ok(calls>=72&&calls<=108,'appels marche : '+calls);
+  assert.ok(calls>=72&&calls<=108+40,'appels marche : '+calls);
   assert.ok([...v.picks.map(p=>p.journey),...v.others].every(j=>!j.computing&&!j.feasible));
  }finally{session.dispose();}
 });
