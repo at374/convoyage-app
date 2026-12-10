@@ -1211,6 +1211,20 @@ function rank(items,task={},includeLongWalk=false){
   if(!old||boardingQuality(j)>boardingQuality(old))exactJourneys.set(key,j);
  }
  all=[...exactJourneys.values()];
+ // Drop a needless feeder transfer only when a later direct boarding of the
+ // very same onward vehicle reaches the same destination with no extra walking.
+ const ridesOf=j=>(j.legs||[]).filter(l=>!isFoot(l));
+ const course=l=>{const g=l.gtfsRaw;return g?.tripId&&(g.date||g.serviceDate)?JSON.stringify([l.provider,g.tripId,g.date||g.serviceDate]):null;};
+ all=all.filter(a=>!all.some(b=>{
+  if(a===b||boardingQuality(b)<boardingQuality(a)||!Number.isFinite(a.walkMeters)||!Number.isFinite(b.walkMeters)||b.walkMeters>a.walkMeters||!(ms(b.departure)>ms(a.departure))||!(ms(b.arrival)<=ms(a.arrival)))return false;
+  const ar=ridesOf(a),br=ridesOf(b);
+  if(ar.length!==br.length+1||!br.length||ar[0].provider!==ar[1].provider||ar[0].line!==ar[1].line||ar[0].from!==br[0].from||ar[0].to!==ar[1].from)return false;
+  return br.every((l,i)=>course(l)&&course(l)===course(ar[i+1])&&l.to===ar[i+1].to&&ms(l.arrival)===ms(ar[i+1].arrival)&&(i===0||l.from===ar[i+1].from))&&
+   a.legs.at(-1)?.to===b.legs.at(-1)?.to&&
+   !a.computing&&!b.computing&&
+   (b.price?.status===a.price?.status)&&
+   (!Number.isFinite(a.price?.amount)||Number.isFinite(b.price?.amount)&&b.price.amount<=a.price.amount);
+ }));
  // Une arrivée des heures avant la prise en charge n'est pas un bon compromis.
  // Garder les alternatives possibles, mais privilégier celles proches de la marge cible.
  const target=ms(task.plannedArrivalDeadline||task.latestArrival),margin=marginFor(task);
