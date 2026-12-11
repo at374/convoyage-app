@@ -619,7 +619,16 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     const horairesIncomplets = Object.values(missionsBucket).filter(m => /^\d{6,9}$/.test(String(m.external_id)) &&
       ['pickup_start','pickup_end','delivery_start','delivery_end'].some(k=>!m.dates?.[k]&&!m.reseau?.dates?.[k]))
       .map(m=>String(m.external_id)).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
-    const offsetHoraires = horairesIncomplets.length ? Math.floor(Date.now()/600000)*4 % horairesIncomplets.length : 0;
+    // Persistent per-user cursor: resume where the previous successful cycle stopped.
+    let offsetHoraires = 0;
+    if (horairesIncomplets.length) {
+      const cursorUrl = SUPABASE_URL + '/rest/v1/plateforme_curseurs?user_id=eq.' + encodeURIComponent(USER_ID) +
+        '&platform=eq.' + encodeURIComponent('Hiflow-details') + '&select=position&limit=1';
+      const cursorResponse = await fetch(cursorUrl, { headers:{ apikey:SERVICE_KEY, Authorization:'Bearer '+SERVICE_KEY } });
+      if (!cursorResponse.ok) throw new Error('lecture curseur fiches Hiflow: '+cursorResponse.status);
+      const cursorRows = await cursorResponse.json();
+      offsetHoraires = Math.max(0, Number(cursorRows[0]?.position) || 0) % horairesIncomplets.length;
+    }
     const prioritairesHoraires = horairesIncomplets.slice(offsetHoraires).concat(horairesIncomplets.slice(0,offsetHoraires)).slice(0,4);
     // Les créneaux sont prioritaires : traiter quatre missions incomplètes par cycle,
     // puis réserver les places restantes au diagnostic W et aux fiches véhicule.
@@ -713,6 +722,14 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       }
     }
     console.log('[hiflow-sync] option W fiches ciblées : '+confirms+' confirmées / '+ids.length+' ciblées · '+tentatives+' tentatives · '+redirections+' redirections · '+nonConfirmes+' sans confirmation');
+    // Advance only after the detail-reading loop completed without a fatal exception.
+    if (horairesIncomplets.length && prioritairesHoraires.length) {
+      const nextPosition = (offsetHoraires + prioritairesHoraires.length) % horairesIncomplets.length;
+      await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'plateforme_curseurs',
+        [{ user_id:USER_ID, platform:'Hiflow-details', position:nextPosition, updated_at:new Date().toISOString() }],
+        'user_id,platform');
+      console.log('[hiflow-sync] curseur fiches horaires enregistré : '+nextPosition+'/'+horairesIncomplets.length);
+    }
 
   } catch (e) {
     statut = 'erreur';
