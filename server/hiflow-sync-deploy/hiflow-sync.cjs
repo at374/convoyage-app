@@ -619,11 +619,11 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     const horairesIncomplets = Object.values(missionsBucket).filter(m => /^\d{6,9}$/.test(String(m.external_id)) &&
       ['pickup_start','pickup_end','delivery_start','delivery_end'].some(k=>!m.dates?.[k]&&!m.reseau?.dates?.[k]))
       .map(m=>String(m.external_id)).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
-    const offsetHoraires = horairesIncomplets.length ? Math.floor(Date.now()/600000)*2 % horairesIncomplets.length : 0;
+    const offsetHoraires = horairesIncomplets.length ? Math.floor(Date.now()/600000)*4 % horairesIncomplets.length : 0;
     const prioritairesHoraires = horairesIncomplets.slice(offsetHoraires).concat(horairesIncomplets.slice(0,offsetHoraires)).slice(0,4);
     // Les créneaux sont prioritaires : traiter quatre missions incomplètes par cycle,
     // puis réserver les places restantes au diagnostic W et aux fiches véhicule.
-    const ids = [...new Set([...diagnostic,...prioritairesHoraires,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,6);
+    const ids = [...new Set([...prioritairesHoraires,...diagnostic,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,6);
     console.log('[hiflow-sync] fiches horaires incomplètes : '+horairesIncomplets.length+' · ciblées : '+ids.filter(id=>horairesIncomplets.includes(id)).length);
     console.log('[hiflow-sync] option W diagnostic : '+(diagnosticVisible?'mission ciblée présente':'mission ciblée absente des données lues'));
     const limite = Date.now() + 30000;
