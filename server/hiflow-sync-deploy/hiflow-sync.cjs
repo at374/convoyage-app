@@ -538,6 +538,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   const confirmedRegions = new Map();
   const regionResults = [];
   let statut = 'ok', detail = null, regionsOk = 0, facturesLues = false;
+  let offsetCurseurHoraires = 0, horairesTraitees = 0, totalHorairesCurseur = 0;
   try {
     const page = await browser.newPage();
     armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteBucket, devisBucket, audit);
@@ -619,6 +620,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     const horairesIncomplets = Object.values(missionsBucket).filter(m => /^\d{6,9}$/.test(String(m.external_id)) &&
       ['pickup_start','pickup_end','delivery_start','delivery_end'].some(k=>!m.dates?.[k]&&!m.reseau?.dates?.[k]))
       .map(m=>String(m.external_id)).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+    totalHorairesCurseur = horairesIncomplets.length;
     // Persistent per-user cursor: resume where the previous successful cycle stopped.
     let offsetHoraires = 0;
     if (horairesIncomplets.length) {
@@ -628,6 +630,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       if (!cursorResponse.ok) throw new Error('lecture curseur fiches Hiflow: '+cursorResponse.status);
       const cursorRows = await cursorResponse.json();
       offsetHoraires = Math.max(0, Number(cursorRows[0]?.position) || 0) % horairesIncomplets.length;
+      offsetCurseurHoraires = offsetHoraires;
     }
     const prioritairesHoraires = horairesIncomplets.slice(offsetHoraires).concat(horairesIncomplets.slice(0,offsetHoraires)).slice(0,4);
     // Les créneaux sont prioritaires : traiter quatre missions incomplètes par cycle,
@@ -637,6 +640,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     console.log('[hiflow-sync] option W diagnostic : '+(diagnosticVisible?'mission ciblée présente':'mission ciblée absente des données lues'));
     const limite = Date.now() + 30000;
     let confirms = 0, redirections = 0, nonConfirmes = 0, tentatives = 0;
+    const noterTentativeHoraire = id => { if (horairesIncomplets.includes(id)) horairesTraitees++; };
     for (const id of ids) {
       const restant = limite - Date.now();
       if (restant <= 0) break;
@@ -677,7 +681,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
           }
         }
         const destination = new URL(page.url());
-        if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') { redirections++; if (id===diagnosticId) console.log('[hiflow-sync] option W diagnostic : redirection'); continue; }
+        if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') { redirections++; if (id===diagnosticId) console.log('[hiflow-sync] option W diagnostic : redirection'); noterTentativeHoraire(id); continue; }
         // Read weekly opening hours from both address details without confusing them with appointment slots.
         try {
           const links = page.getByText(/^Voir le détail$/i);
@@ -711,6 +715,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         for (const q of Object.values(devisBucket).filter(q => String(q.id_journey) === id && !/^(rejected|deleted|refused|cancelled|expired|draft)$/i.test(q.statut))) q.competences = ['Plaque W'];
         if (missionsBucket[id]) { const m = missionsBucket[id]; m.vehicle = {...(m.vehicle || {}), competences:[...new Set([...(m.vehicle?.competences || []).filter(x=>x !== 'Plaque W non obligatoire'),'Plaque W'])]}; }
         confirms++;
+        await avancerCurseurHoraires(id);
       } catch (e) {
         nonConfirmes++;
         const path = (() => { try { const u = new URL(page.url()); return u.origin === BASE_URL ? u.pathname : 'redirection-externe'; } catch (_) { return 'url-indisponible'; } })();
@@ -719,17 +724,10 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
           const rubrique = await page.getByText(/Services complémentaires/i).and(page.locator(':visible')).count().catch(()=>0);
           console.log('[hiflow-sync] option W diagnostic : service non confirmé · rubrique visible='+Boolean(rubrique));
         }
+        await avancerCurseurHoraires(id);
       }
     }
     console.log('[hiflow-sync] option W fiches ciblées : '+confirms+' confirmées / '+ids.length+' ciblées · '+tentatives+' tentatives · '+redirections+' redirections · '+nonConfirmes+' sans confirmation');
-    // Advance only after the detail-reading loop completed without a fatal exception.
-    if (horairesIncomplets.length && prioritairesHoraires.length) {
-      const nextPosition = (offsetHoraires + prioritairesHoraires.length) % horairesIncomplets.length;
-      await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'plateforme_curseurs',
-        [{ user_id:USER_ID, platform:'Hiflow-details', position:nextPosition, updated_at:new Date().toISOString() }],
-        'user_id,platform');
-      console.log('[hiflow-sync] curseur fiches horaires enregistré : '+nextPosition+'/'+horairesIncomplets.length);
-    }
 
   } catch (e) {
     statut = 'erreur';
@@ -880,6 +878,16 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     console.log('[hiflow-sync] couverture après fusion : '+JSON.stringify({total:currentAvailable.length,complete:currentAvailable.filter(r=>r.pickup_start&&r.pickup_end&&r.delivery_start&&r.delivery_end).length})); }
 
   await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'missions', rows, 'user_id,platform,external_id,kind');
+
+  // Persist the detail cursor only after the mission rows containing fetched appointment slots are durable.
+  if (horairesTraitees > 0) {
+    const totalHoraires = Math.max(1, totalHorairesCurseur);
+    const position = (offsetCurseurHoraires + horairesTraitees) % totalHoraires;
+    await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'plateforme_curseurs',
+      [{ user_id:USER_ID, platform:'Hiflow-details', position, updated_at:new Date().toISOString() }],
+      'user_id,platform');
+    console.log('[hiflow-sync] curseur fiches horaires enregistré après sauvegarde des missions : '+position+'/'+totalHoraires);
+  }
 
   // Sécurité (comme purgerApresLecture côté téléphone) : ne JAMAIS marquer « plus_vue » sur une lecture
   // incomplète (une région en échec = ses missions, pourtant peut-être toujours bien disponibles, seraient
