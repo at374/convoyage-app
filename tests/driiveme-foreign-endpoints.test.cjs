@@ -28,3 +28,16 @@ test('ordinary French endpoints remain distinct',()=>{
  assert.equal(m.from,'Annecy'); assert.equal(m.to,'Lyon');
  assert.equal(m.from_department,'74'); assert.equal(m.to_department,'69');
 });
+
+test('audit: Salzburg and Hörsching retain Austrian departure',()=>{
+ for(const [cp,name] of [['5020','Salzburg'],['4063','Hörsching']]){
+  const [m]=dm.parseListe(card(city(cp,name),city('79241','Ihringen','Allemagne'))).missions;
+  assert.equal(m.from,name); assert.equal(m.origin.country_code,'AT');
+  assert.equal(m.destination.country_code,'DE'); assert.equal(m.from_department,null);
+ }
+});
+test('audit: Andorran alphanumeric postal code',()=>{
+ const [m]=dm.parseListe(card(city('AD600','Sant Julià de Lòria'),city('66000','Perpignan'))).missions;
+ assert.equal(m.from,'Sant Julià de Lòria'); assert.equal(m.origin.country_code,'AD');
+ assert.equal(m.from_department,null); assert.equal(m.to,'Perpignan');
+});
