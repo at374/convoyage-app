@@ -6298,11 +6298,14 @@ function tignesContinuousService(task){
   {line:'Tignes 2100',period:'de 8 h 30 à 20 h 30',sheet:'TIGNES_2100_HIVER.pdf'}:null;
 }
 
+function totalWalkMeters(j){
+ return (j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'&&Number.isFinite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0);
+}
 function enforceWalkingLimit(view,walkMaxKm){
  const km=Number(walkMaxKm);
  const limit=Number.isFinite(km)&&km>0?km*1000:
   Number.isFinite(view.task?.walkMaxMeters)?view.task.walkMaxMeters:3000;
- const allowed=j=>j&&(j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'&&Number.isFinite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0)<=limit;
+ const allowed=j=>j&&totalWalkMeters(j)<=limit;
  const picks=(view.picks||[]).filter(p=>allowed(p.journey));
  const others=(view.others||[]).filter(allowed);
  const removed=(view.picks||[]).length-picks.length+(view.others||[]).length-others.length;
@@ -6311,7 +6314,8 @@ function enforceWalkingLimit(view,walkMaxKm){
   alternatives:(view.alternatives||[]).filter(allowed),
   hiddenPool:(view.hiddenPool||[]).filter(allowed),
   beforeDeadlinePool:(view.beforeDeadlinePool||[]).filter(allowed),
-  latePool:(view.latePool||[]).filter(allowed)};
+  latePool:(view.latePool||[]).filter(allowed),
+  ...(Array.isArray(view.extraRetained)?{extraRetained:view.extraRetained.filter(item=>allowed(item?.journey))}:{})};
 }
 function render(host,v,walkMaxKm){
  v=enforceWalkingLimit(v,walkMaxKm);
@@ -6454,7 +6458,7 @@ function render(host,v,walkMaxKm){
   for(const [key,it] of moreState.retained){
    const candidate=currentCandidates.get(key);
    const journey=candidate&&extraWalksComplete(candidate,v.task)&&!candidate.computing?candidate:it.journey;
-   if(!(journey.legs||[]).some(l=>l.kind==='walk'&&Number(l.distanceMeters)>v.task.walkMaxMeters))timelineMap.set(key,{...it,journey});
+   if(totalWalkMeters(journey)<=v.task.walkMaxMeters)timelineMap.set(key,{...it,journey});
   }
  }else for(const it of coreTimeline)timelineMap.set(extraKey(it.journey),it);
  if(next)timelineMap.delete(extraKey(next));
