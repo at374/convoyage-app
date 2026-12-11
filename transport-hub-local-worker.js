@@ -41,7 +41,7 @@ function attachFares(feed,rows){
  const one=l=>{try{return F.legFare(feed.preparedFares,feed.index,l);}catch(_){return null;}};
  return rows.map(row=>!row?row:Array.isArray(row.legs)&&row.legs.length?{...row,legs:row.legs.map(l=>({...l,gtfsFare:l.gtfsFare||one(l)}))}:{...row,gtfsFare:row.gtfsFare||one(row)});
 }
-const feedFor=async(urls,date)=>{
+const feedFor=async(urls,date,timeoutMs=30000)=>{
  const key=urls[0]+'|'+date;
  let entry=feeds.get(key);
  if(entry){
@@ -49,7 +49,7 @@ const feedFor=async(urls,date)=>{
  }else{
   entry={done:false};
   entry.promise=CPGTFSLoader.loadResource({format:'GTFS',url:urls[0],fallbackUrls:urls.slice(1)},
-   {fetcher:cacheFetch,indexServiceDates:[date],retainSourceTables:false}).then(feed=>{
+   {fetcher:cacheFetch,indexServiceDates:[date],retainSourceTables:false,timeoutMs}).then(feed=>{
     entry.done=true;
     const ready=[...feeds].filter(([,value])=>value.done);
     while(ready.length>readyFeedLimit)feeds.delete(ready.shift()[0]);
@@ -105,7 +105,7 @@ const runCorrespondances=async data=>{
  const marginWindow=realWindow||window;
  const loadNetwork=async n=>{
   try{
-   const feed=await feedFor(n.urls,date);
+   const feed=await feedFor(n.urls,date,data.loadTimeoutMs);
    // 21/11/2026 : datasetId doit être propagé dans source (CPGTFSFederation.crossNetworkTrips exige des
    // identifiants distincts par réseau), et networkUrls/serviceDate sont attachés à chaque trajet/correspondance
    // ci-dessous pour que le bouton « Tous les horaires » fonctionne aussi sur les résultats de correspondance (Y22).
@@ -224,7 +224,7 @@ self.onmessage=async({data})=>{
  }
  const {urls,date,from,to,radius,clock,arriveBy,directMeters,includeFlex}=data||{};
  try{
-  const feed=await feedFor(urls,date);
+  const feed=await feedFor(urls,date,data.loadTimeoutMs);
   // Pré-sélection (même règle que le fil principal) : un seul passage par véhicule (le plus proche à pied), avant d'envoyer le résultat à l'écran.
   const sec=t=>{const a=String(t||'').split(':').map(Number);return a.length===3&&a.every(Number.isFinite)?a[0]*3600+a[1]*60+a[2]:NaN;};
   const all=CPGTFSIndex.nearbyDirectTrips(feed.files,feed.index,date,from,to,radius||3000),best=new Map();
