@@ -74,7 +74,9 @@ test('GPS convoyage : aucun réveil permanent hors mission, reprise à la procha
   assert.match(app, /function delaiAvantProchainSuivi\(now = Date\.now\(\)\)/);
   assert.match(app, /function actualiserSuiviApresSynchro\(\)/);
   assert.match(app, /actualiserSuiviApresSynchro\(\);/);
-  assert.match(app, /const echantillonDu = force \|\| suiviDerniereLectureAt === 0 \|\| elapsed >= SUIVI_CONVOYAGE_INTERVALLE_MS/);
+  assert.match(app, /if \(!echantillonDu \|\| suiviLectureEnCours\) return/);
+  assert.match(app, /enableHighAccuracy: false, maximumAge: 0, timeout: 25000/);
+  assert.match(app, /const echantillonDu = suiviDerniereLectureAt === 0 \|\| elapsed >= SUIVI_CONVOYAGE_INTERVALLE_MS/);
   assert.match(app, /missions\.length \? \(echantillonDu \? SUIVI_CONVOYAGE_INTERVALLE_MS : Math\.max\(1000,[\s\S]*: delaiAvantProchainSuivi\(\)/);
   assert.match(app, /SUIVI_CONVOYAGE_INTERVALLE_MS = 10 \* 60000/);
   assert.doesNotMatch(app, /navigator\.geolocation\.watchPosition/);
