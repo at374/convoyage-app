@@ -2305,7 +2305,16 @@ function makeProviders(r,opts={}){
    stopWorker(new Error('Recherche transport annulée'));
   };
   const releaseIdle=()=>{clearTimeout(idleTimer);idleTimer=null;if(worker&&!workerPending.size)stopWorker(new Error('Worker inactif'));};
-  const scheduleIdle=()=>{if(!workerPending.size){clearTimeout(idleTimer);idleTimer=setTimeout(releaseIdle,lowMemoryDevice(r)?15000:30000);}};
+  // 11/12/2026 (Laurent : « Correspondances entre réseaux » et « TPG Genève + Alpbus » échouent encore à
+  // chaque « Actualiser », même juste après un essai réussi) : ce délai d'inactivité (15-30 s) tuait le
+  // worker — et avec lui tout le cache de flux GTFS décodés que readyFeedLimit vient d'agrandir (même date,
+  // commentaire ci-dessus) — bien avant qu'un humain n'ait le temps de relire le diagnostic affiché et de
+  // cliquer à nouveau. Une seule recherche de correspondances peut déjà prendre 90 s à elle seule : un répit
+  // de 15-30 s après la FIN de cette recherche ne laisse quasiment jamais la moindre chance de réutiliser le
+  // cache. La vraie pression mémoire est déjà gérée séparément par l'évènement 'convoyage-memory-pressure'
+  // (releaseIdleWorkers, cf. plus bas) ; ce délai à l'ancienneté n'a plus besoin d'être aussi court — on le
+  // porte à 5 min (2 min en mémoire réduite), largement au-delà du temps de lecture d'un diagnostic réel.
+  const scheduleIdle=()=>{if(!workerPending.size){clearTimeout(idleTimer);idleTimer=setTimeout(releaseIdle,lowMemoryDevice(r)?120000:300000);}};
   const run=(payload,timeoutMs=90000)=>new Promise((resolve,reject)=>{
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
