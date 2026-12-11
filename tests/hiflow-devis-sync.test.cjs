@@ -418,7 +418,7 @@ test('Hiflow regional missions precede quotation and invoice reads',()=>{const s
 
 
 test('Hiflow detail: individual confirmed appointment bounds are retained without inventing missing times',()=>{
- const id='1302944', start='2026-12-11T14:00:00+01:00', end='2026-12-11T16:00:00+01:00';
+ const id='1302944', start='202612111400', end='202612111600';
  const node=dates=>({id_journey:id,dates});
  const a=CPNet.parisVersIso(start), b=CPNet.parisVersIso(end);
  assert.ok(a&&b);
