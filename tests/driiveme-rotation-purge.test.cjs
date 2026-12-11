@@ -204,3 +204,21 @@ test('DriiveMe pagination reaching its page cap with full pages remains incomple
 test('DriiveMe source state is OK only when every national pass in the lot is confirmed', () => {
   assert.match(source, /const ok = statut === 'ok' && depsOk === aLire\.length && !cloudflareBloque && !blocageSilencieux/);
 });
+
+
+test('old available mission recheck restores exact windows without overwriting on parse failure',()=>{
+  const start=source.indexOf('patchBody = { last_seen_at: new Date().toISOString() };');
+  const end=source.indexOf('const infos = CPDriiveMe.parseInfos',start);
+  assert.ok(start>=0&&end>start);
+  assert.match(source,/select:'external_id,detail_url,last_seen_at,pickup_start,/);
+  const dm=require('../server/driiveme-sync-deploy/driiveme-vendor/driiveme.js');
+  const run=new Function('CPDriiveMe','rd','m','let patchBody;'+source.slice(start,end)+';return patchBody;');
+  const slot=(d,mo,h)=>'<span class="strong">'+d+' '+mo+'</span><br><span>'+h+'</span>';
+  const html='Départ entre le'+slot(31,'décembre','09:20')+slot(31,'décembre','09:35')+'Arrivée entre le'+slot(1,'janvier','14:00')+slot(1,'janvier','17:00');
+  const m={pickup_start:'2026-12-31T00:00:00Z'};
+  const patch=run(dm,{texte:html},m);
+  assert.match(patch.pickup_start,/^2026-12-31/);
+  assert.match(patch.delivery_start,/^2027-01-01/);
+  assert.ok(patch.pickup_end&&patch.delivery_end);
+  assert.deepEqual(Object.keys(run(dm,{texte:'invalid'},m)),['last_seen_at']);
+});

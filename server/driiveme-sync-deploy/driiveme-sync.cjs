@@ -849,7 +849,7 @@ async function runSync() {
     // même sort que les autres plutôt que de rester éternellement "vues" mais jamais enrichies.
     if (!connexion && !cloudflareBloque && depsOk > 0) {
       try {
-        const q = new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.'+PLATFORM,kind:'eq.disponible',status:'eq.disponible',last_seen_at:'lt.'+new Date(Date.now()-60*60000).toISOString(),select:'external_id,detail_url,last_seen_at,origin,destination,origin_address,destination_address,vehicle,horaires,adresse_tentatives',order:'last_seen_at.asc',limit:'30'});
+        const q = new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.'+PLATFORM,kind:'eq.disponible',status:'eq.disponible',last_seen_at:'lt.'+new Date(Date.now()-60*60000).toISOString(),select:'external_id,detail_url,last_seen_at,pickup_start,origin,destination,origin_address,destination_address,vehicle,horaires,adresse_tentatives',order:'last_seen_at.asc',limit:'30'});
         const headers = {apikey:SERVICE_KEY,Authorization:'Bearer '+SERVICE_KEY};
         const rr = await fetch(SUPABASE_URL+'/rest/v1/missions?'+q, {headers});
         if (!rr.ok) throw new Error('lecture anciennes missions HTTP '+rr.status);
@@ -872,6 +872,9 @@ async function runSync() {
             patchBody = { status: 'plus_vue' };
           } else {
             patchBody = { last_seen_at: new Date().toISOString() };
+            // Reuse the already fetched detail page; keep existing windows on parse failure.
+            const creneau = CPDriiveMe.parseDetail(rd.texte, m.pickup_start ? String(m.pickup_start).slice(0, 7) : null);
+            if (creneau) Object.assign(patchBody, creneau);
             const infos = CPDriiveMe.parseInfos(rd.texte);
             if (infos) {
               if (infos.origin_address && infos.origin?.city) { patchBody.origin_address = infos.origin_address; patchBody.origin = { ...(m.origin || {}), ...infos.origin }; patchBody.from_city = infos.origin.city; patchBody.from_department = CPDriiveMe.depLieu(patchBody.origin); }
