@@ -2576,11 +2576,11 @@ function makeProviders(r,opts={}){
    const area=b=>(b[2]-b[0])*(b[3]-b[1]);
    const urlsFor=file=>[...new Set([deployedBase?deployedBase+file:null,'https://raw.githubusercontent.com/at374/convoyage-app/main/data/gtfs/'+file,
       'https://at374.github.io/convoyage-app/data/gtfs/'+file,base+file,file==='courchevel-cable.zip'?'https://transport.data.gouv.fr/resources/84308/download':null].filter(Boolean))];
-   const feedFor=(id,name,file,date)=>{
+   const feedFor=(id,name,file,date,timeoutMs)=>{
     const key='x|'+id+'|'+date;let promise=cache.get(key);
     if(!promise){
      const urls=urlsFor(file);
-     promise=r.CPGTFSLoader.loadResource({format:'GTFS',url:urls[0],fallbackUrls:urls.slice(1),datasetId:id,network:name},{fetcher,indexServiceDates:[date],retainSourceTables:false});
+     promise=r.CPGTFSLoader.loadResource({format:'GTFS',url:urls[0],fallbackUrls:urls.slice(1),datasetId:id,network:name},{fetcher,indexServiceDates:[date],retainSourceTables:false,timeoutMs});
      cache.set(key,promise);promise.catch(()=>cache.delete(key));
     }
     return promise;
@@ -2691,9 +2691,11 @@ function makeProviders(r,opts={}){
       }
       if(rows===null){
        const loaded=[],parallelism=lowMemoryDevice(r)?1:2;
+       const loadDeadline=Date.now()+Math.max(1000,connectionBudget(task)-5000);
        for(let i=0;i<nets.length;i+=parallelism){
         if(signal?.aborted)return [];
-        loaded.push(...(await Promise.all(nets.slice(i,i+parallelism).map(n=>feedFor(n[0],n[1],n[2],date).then(feed=>({...feed,bbox:n[3]})).catch(()=>null)))).filter(Boolean));
+        const remaining=loadDeadline-Date.now();if(remaining<=0)break;
+        loaded.push(...(await Promise.all(nets.slice(i,i+parallelism).map(n=>feedFor(n[0],n[1],n[2],date,remaining).then(feed=>({...feed,bbox:n[3]})).catch(()=>null)))).filter(Boolean));
         await new Promise(resolve=>setTimeout(resolve,0));
        }
        if(signal?.aborted||loaded.length<1)return [];

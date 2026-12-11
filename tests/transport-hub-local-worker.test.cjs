@@ -86,3 +86,17 @@ test('local GTFS loader receives the worker budget rather than a fixed 30 second
  assert.deepEqual(budgets,[85000]);
  assert.match(hub,/loadTimeoutMs:payload.loadTimeoutMs\?\?Math.max\(1000,timeoutMs-5000\)/);
 });
+
+test('connection fallback forwards the remaining shared load budget',async()=>{
+ const vm=require('node:vm');const budgets=[];
+ const start=hub.indexOf('const feedFor=(id,name,file,date,timeoutMs)=>');
+ assert.ok(start>=0);
+ const source=hub.slice(start,hub.indexOf('const pickFeeds=',start));
+ const context={cache:new Map(),urlsFor:()=>['https://example.test/sibra.zip'],fetcher:()=>{},r:{CPGTFSLoader:{loadResource:async(resource,options)=>{budgets.push(options.timeoutMs);return {};}}}};
+ vm.runInNewContext(source+';this.testFeed=feedFor;',context);
+ await context.testFeed('sibra','Sibra','sibra.zip','2026-12-16',85000);
+ await context.testFeed('cars','Cars','cars.zip','2026-12-16',12000);
+ assert.deepEqual(budgets,[85000,12000]);
+ assert.match(hub,/const remaining=loadDeadline-Date.now\(\);if\(remaining<=0\)break;/);
+ assert.match(hub,/feedFor\(n\[0\],n\[1\],n\[2\],date,remaining\)/);
+});
