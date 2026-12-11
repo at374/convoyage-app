@@ -715,7 +715,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         for (const q of Object.values(devisBucket).filter(q => String(q.id_journey) === id && !/^(rejected|deleted|refused|cancelled|expired|draft)$/i.test(q.statut))) q.competences = ['Plaque W'];
         if (missionsBucket[id]) { const m = missionsBucket[id]; m.vehicle = {...(m.vehicle || {}), competences:[...new Set([...(m.vehicle?.competences || []).filter(x=>x !== 'Plaque W non obligatoire'),'Plaque W'])]}; }
         confirms++;
-        await avancerCurseurHoraires(id);
+        noterTentativeHoraire(id);
       } catch (e) {
         nonConfirmes++;
         const path = (() => { try { const u = new URL(page.url()); return u.origin === BASE_URL ? u.pathname : 'redirection-externe'; } catch (_) { return 'url-indisponible'; } })();
@@ -724,7 +724,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
           const rubrique = await page.getByText(/Services complémentaires/i).and(page.locator(':visible')).count().catch(()=>0);
           console.log('[hiflow-sync] option W diagnostic : service non confirmé · rubrique visible='+Boolean(rubrique));
         }
-        await avancerCurseurHoraires(id);
+        noterTentativeHoraire(id);
       }
     }
     console.log('[hiflow-sync] option W fiches ciblées : '+confirms+' confirmées / '+ids.length+' ciblées · '+tentatives+' tentatives · '+redirections+' redirections · '+nonConfirmes+' sans confirmation');
