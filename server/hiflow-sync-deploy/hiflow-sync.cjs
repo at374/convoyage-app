@@ -454,14 +454,16 @@ async function lireMesDevis(page, devisBucket) {
   // scheduler. Plafond d'itérations réduit à 20 et budget de temps global ajouté (90 s), en plus du plafond
   // d'itérations : large marge pour une pagination réelle, sans pouvoir à elle seule menacer le cycle.
   const debutPagination = Date.now();
-  for (let i = 0; i < 20; i++) {
+  const signatures = new Set([JSON.stringify(parsed.map(q=>String(q.id_quotation)).sort())]);
+  for (let i = 0; i <= 20; i++) {
     if (/\/login/.test(page.url())) throw new Error('déconnecté en cours de lecture');
-    if (Date.now() - debutPagination > 90000) { console.log('[hiflow-sync] devis : budget de temps de pagination atteint (90 s), arrêt.'); break; }
+    
     const next = page.locator('.pagination-tableJourneyList:visible [data-action="next"]:visible, [class*="pagination-table"]:visible [data-action="next"]:visible').first();
     if (!(await next.count())) { console.log('[hiflow-sync] devis : aucune pagination suivante visible'); break; }
     const disabled = await next.evaluate(n => n.disabled || n.getAttribute('aria-disabled') === 'true' || !!n.closest('.disabled,[aria-disabled="true"]'));
     if (disabled) break;
     if (!(await next.isVisible())) { console.log('[hiflow-sync] devis : pagination masquée avant clic'); break; }
+    if (i === 20 || Date.now() - debutPagination > 90000) throw new Error('pagination devis : budget atteint, couverture partielle');
     const nextResponse = page.waitForResponse(resp => /getConveyorJourneyQuotation/i.test(resp.url()) && resp.ok(), { timeout: 15000 }).catch(() => null);
     await next.click({timeout:5000});
     const pageResponse = await nextResponse;
@@ -469,6 +471,9 @@ async function lireMesDevis(page, devisBucket) {
     const pagePayload = await pageResponse.json();
     if (!Array.isArray(pagePayload?.response?.quotations)) throw new Error('pagination devis : format de réponse non reconnu');
     const pageQuotes = CPNet.devisHiflow(pagePayload) || [];
+    const signature = JSON.stringify(pageQuotes.map(q=>String(q.id_quotation)).sort());
+    if (signatures.has(signature)) throw new Error('pagination devis : page répétée');
+    signatures.add(signature);
     for (const q of pageQuotes) if (q?.id_quotation) devisBucket[q.id_quotation] = { ...(devisBucket[q.id_quotation] || {}), ...q };
     if (pagePayload.response.quotations.length && !pageQuotes.length) throw new Error('pagination devis : entrées reçues mais aucune reconnue');
   }
