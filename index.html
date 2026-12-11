@@ -88,9 +88,8 @@
 <script src="transport-national-gtfs-journeys.js?v=low-memory-20261204"></script>
 <script>
 // Serveur OpenTripPlanner 2 AURA–Suisse (Cloud Run à la demande, service convoyage-otp2). Retirer cette ligne désactive le moteur.
-// OTP2 temporairement désactivé : Cloud Run est suspendu (plafond de consommation atteint).
-// Les moteurs GTFS régionaux/nationaux et le calcul piéton restent actifs.
-window.CP_OTP_ENDPOINT=null;
+// Cloud Run OTP2 réactivé après relèvement du plafond de consommation.
+window.CP_OTP_ENDPOINT='https://convoyage-otp2-glqa2uqrtq-od.a.run.app/otp/gtfs/v1';
 const nationalAuraBounds = Object.freeze([44.0,3.6,46.7,7.4]);
 window.CP_NATIONAL_GTFS_RESOURCES = Object.freeze({
   sncf: Object.freeze({bounds:nationalAuraBounds,url:'https://raw.githubusercontent.com/at374/convoyage-app/feature/transports-aura-suisse/data/gtfs/national-sncf-aura.zip',format:'GTFS',fallbackUrls:Object.freeze(['https://raw.githubusercontent.com/at374/convoyage-app/main/data/gtfs/national-sncf-aura.zip','https://at374.github.io/convoyage-app/data/gtfs/national-sncf-aura.zip'])}),
