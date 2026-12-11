@@ -706,10 +706,11 @@ async function completeWalks(j,task,router,scooter,regional){
  return renameEnds({...j,legs,missing},task);
 }
 // Cache des marches : partagé entre moteurs, directions et fiches (stockage local du téléphone, 30 jours).
-// Clés arrondies au 1/10 000 de degré (≈ 10 m) : deux arrêts « identiques » vus par deux moteurs partagent la marche.
-function cachedRouter(router,{storage=null,key='cp_marches_v3',ttlDays=30,maxEntries=400}={}){
+// V4 invalide les anciennes coordonnées arrondies à ~10 m : les arrêts/adresses proches pouvaient
+// réutiliser une marche calculée depuis un point différent et empêcher un nouvel itinéraire piéton.
+function cachedRouter(router,{storage=null,key='cp_marches_v4',ttlDays=30,maxEntries=400}={}){
  if(!router||typeof router.route!=='function')return router;
- const round=p=>({lat:Math.round(p.lat*1e4)/1e4,lon:Math.round(p.lon*1e4)/1e4});
+ const round=p=>({lat:Math.round(p.lat*1e5)/1e5,lon:Math.round(p.lon*1e5)/1e5});
  const id=(a,b)=>[a.lat,a.lon,b.lat,b.lon].join(',');
  let saved={};try{saved=JSON.parse(storage?.getItem(key)||'{}')||{};}catch(_){saved={};}
  const now=Date.now(),ttl=ttlDays*86400000;
@@ -723,8 +724,11 @@ function cachedRouter(router,{storage=null,key='cp_marches_v3',ttlDays=30,maxEnt
   const k=id(a,b);
   if(memory.has(k)){hits++;return memory.get(k);}
   const s=saved[k];
-  if(s&&typeof s.matched==='boolean'){hits++;const r=Promise.resolve({status:'calculated',provider:(s.provider||'Moteur piéton')+' (cache)',durationSeconds:s.d,distanceMeters:s.m,
-   geometry:s.g||null,steps:s.s||null,from:{...a},to:{...b},endpointsMatched:s.matched,startGapMeters:s.startGap,endGapMeters:s.endGap,cached:true});remember(k,r);return r;}
+  if(s&&typeof s.matched==='boolean'&&Number.isFinite(s.d)&&s.d>=0&&s.d<=86400&&Number.isFinite(s.m)&&s.m>=0){
+   hits++;const r=Promise.resolve({status:'calculated',provider:(s.provider||'Moteur piéton')+' (cache)',durationSeconds:s.d,distanceMeters:s.m,
+    geometry:s.g||null,steps:s.s||null,from:{...a},to:{...b},endpointsMatched:s.matched,startGapMeters:s.startGap,endGapMeters:s.endGap,cached:true});remember(k,r);return r;
+  }
+  if(s){delete saved[k];persist();}
   misses++;
   const r=Promise.resolve(router.route(a,b)).then(x=>{
    if(x&&x.status==='calculated'){
