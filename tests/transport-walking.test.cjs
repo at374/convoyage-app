@@ -222,3 +222,21 @@ test('endpoint timing allowance respects the five minute arrival margin',()=>{
  walks.egress.endpointsMatched=false;
  assert.equal(w.assessJourney(row,task,walks).doorArrival,null);
 });
+
+
+test('routeur calcule un vrai itinéraire piéton quand les points sont séparés de plus de 3 km',async t=>{
+ const a={lat:45.900,lon:6.120},b={lat:45.940,lon:6.120};
+ const dlat=(b.lat-a.lat)*Math.PI/180,dlon=(b.lon-a.lon)*Math.PI/180;
+ const q=Math.sin(dlat/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dlon/2)**2;
+ const meters=12742000*Math.asin(Math.sqrt(q));
+ const data={trip:{status:0,units:'kilometers',summary:{time:Math.round(meters/1.2),length:meters/1000,has_ferry:false},
+  legs:[{summary:{time:Math.round(meters/1.2),length:meters/1000,has_ferry:false},shape:encode([a,b]),
+   maneuvers:[{travel_mode:'pedestrian',travel_type:'foot',length:meters/1000,time:Math.round(meters/1.2)}]}]}};
+ let calls=0;
+ const router=w.createRouter({ignFallback:false,intervalMs:0,fetcher:async()=>{calls++;return new Response(JSON.stringify(data));}});
+ t.after(()=>router.dispose());
+ const route=await router.route(a,b);
+ assert.equal(calls,1,'la séparation à vol d’oiseau ne doit pas bloquer le calcul réel');
+ assert.equal(route.status,'calculated');
+ assert.ok(route.distanceMeters>3000);
+});
