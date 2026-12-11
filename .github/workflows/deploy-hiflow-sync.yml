@@ -1,6 +1,12 @@
 name: Deploy Hiflow to Cloud Run
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'server/hiflow-sync-deploy/**'
+      - '.github/workflows/deploy-hiflow-sync.yml'
 permissions:
   contents: read
   id-token: write
