@@ -329,7 +329,7 @@ test('performance : doublons entre moteurs et trajets hors délai sans calcul de
  const s=H.createSession({tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,30)}],providers,router:H.cachedRouter(router),onUpdate:(l,v)=>updates.push(v.total)});
  await new Promise(r=>setTimeout(r,150));
  const v=s.view('Aller');
- assert.equal(v.done,true);assert.equal(v.total,13,'12 + tardif (doublon B fusionné ; trop loin pour la marche seule)');
+ assert.equal(v.done,true);assert.equal(v.total,13,'12 + tardif (doublon B fusionné ; marge insuffisante mais toujours affiché)');
  // Arrêts identiques : avec le cache de marches (comme dans l'application), 12 trajets ne coûtent que 2 requêtes réelles.
  assert.ok(router.calls.length<=3,'appels marche réels : '+router.calls.length);
  const all=[...v.picks.map(p=>p.journey),...v.others];

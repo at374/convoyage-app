@@ -3538,8 +3538,19 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // avant la fin de la mission précédente) — la marche, même jugée trop longue, reste visible avec sa
   // distance réelle pour que le convoyeur juge lui-même si elle est praticable. Consommé uniquement par
   // allBeforeDeadline() ; hiddenPool, beforeDeadlinePool et les boutons avant/après respectent tous le même filtre de marche.
-  const beforeDeadlinePool=s.task.windowKind==='arrival'&&Number.isFinite(s.task.windowStartMs)?
-   s.items.filter(j=>!j.computing&&Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=s.task.windowStartMs&&
+  // 11/12/2026 (Laurent : cas Epagny → Cran-Gevrier, prise en charge unique à 09h00 sans fenêtre) :
+  // windowKind==='arrival' n'est posé par app.js QUE lorsque la mission a une vraie fenêtre de prise en
+  // charge (endIso>pickupDate, ex. 09h00–12h00, cf. commentaire ci-dessus pour le cas Annemasse). Une
+  // mission à heure de prise en charge unique (le cas le plus courant) n'a pas de windowKind du tout, donc
+  // beforeDeadlinePool restait vide et aucun trajet n'était jamais affiché sans filtre pour ces missions-là
+  // — exactement la régression « seulement 6 propositions, trajet aberrant de 2h04 » du 11/12/2026. La
+  // vraie condition est « cette recherche a une échéance d'arrivée », pas « cette échéance est une fenêtre » :
+  // on se base directement sur task.latestArrival (présent dans les deux cas), et sur task.windowStartMs
+  // seulement quand il existe (fenêtre), sinon sur l'échéance elle-même.
+  const deadlineBound=Number.isFinite(s.task.windowStartMs)&&s.task.windowKind==='arrival'?
+   s.task.windowStartMs:ms(s.task.latestArrival);
+  const beforeDeadlinePool=s.task.windowKind!=='departure'&&Number.isFinite(deadlineBound)?
+   s.items.filter(j=>!j.computing&&Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=deadlineBound&&
     (j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'&&Number.isFinite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0)<=(Number.isFinite(s.task.walkMaxMeters)?s.task.walkMaxMeters:3000)&&
     !j.reasons.includes('départ avant la fin de la mission précédente')&&
     !j.reasons.includes('départ avant la relance')&&
@@ -6186,14 +6197,26 @@ function selectJourneyCards(view,next,limit=6){
 // de la mission précédente) ; chaque embarquement réel (même train/bus) n'apparaît qu'une fois.
 function allBeforeDeadline(view,next){
  const task=view?.task;
- if(!task||task.windowKind!=='arrival'||!Number.isFinite(task.windowStartMs))return null;
+ // 11/12/2026 (cas Epagny → Cran-Gevrier, prise en charge unique à 09h00 sans fenêtre) : windowKind==='arrival'
+ // ne couvre que les missions avec une vraie fenêtre de prise en charge ; la plupart des missions n'ont
+ // qu'une heure unique, sans windowKind du tout. La vraie condition est « cette recherche a une échéance »,
+ // basée sur task.latestArrival (toujours présent dans ce cas), avec repli sur windowStartMs quand une
+ // fenêtre existe — même logique que beforeDeadlinePool dans view() ci-dessus.
+ const deadlineBound=Number.isFinite(task?.windowStartMs)&&task?.windowKind==='arrival'?
+  task.windowStartMs:ms(task?.latestArrival);
+ if(!task||task.windowKind==='departure'||!Number.isFinite(deadlineBound))return null;
  const impossible=/annulée|horaires incohérents|départ avant|trajet hors plage de jour ou date de mission|correspondance trop courte/;
  // beforeDeadlinePool (calculé par view(), cf. commentaire du 06/12/2026 ci-dessus) couvre aussi les
  // trajets écartés pour « marche trop longue » — hiddenPool continue de les exclure pour les boutons
  // avant/après, mais Laurent veut les voir ici, avec leur vraie distance de marche, pour juger lui-même.
  const maxWalkMeters=Number.isFinite(task.walkMaxMeters)&&task.walkMaxMeters>0?task.walkMaxMeters:3000;
+ // 11/12/2026 : la marge de sécurité (marginFor) n'est appliquée au seuil que lorsqu'il s'agit réellement du
+ // début d'une fenêtre de prise en charge (windowStartMs+windowKind==='arrival') — pour une échéance simple
+ // sans fenêtre, le seuil est l'échéance elle-même (deadlineBound = task.latestArrival), déjà la limite dure.
+ const cutoff=Number.isFinite(task.windowStartMs)&&task.windowKind==='arrival'?
+  deadlineBound-marginFor(task)*60000:deadlineBound;
  const pool=[...(view.picks||[]).map(p=>p.journey),...(view.others||[]),...(view.hiddenPool||[]),...(view.beforeDeadlinePool||[])]
-  .filter(j=>j&&j!==next&&!j.computing&&Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=task.windowStartMs-marginFor(task)*60000&&
+  .filter(j=>j&&j!==next&&!j.computing&&Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=cutoff&&
    !(j.reasons||[]).some(r=>impossible.test(r))&&
    !missingWalkLabels(j,task).length&&
    !(j.legs||[]).some(l=>l.kind==='walk'&&l.gpsEndpointsMatched===false)&&
