@@ -96,7 +96,8 @@
     return l.map(s => {
       const cp = (/\b((?:AD\d{3}|\d{4,5}(?:-\d{3})?))\b/.exec(String(s.subName || '')) || [])[1] || '';
       const pays = (/flag-([A-Za-z]{2})\.svg/.exec(String(s.icon || '')) || [])[1] || '';
-      return { id: Number(s.id), nom: propre(s.name), cp, dep: cp ? dep(cp) : '', pays: pays ? pays.toUpperCase() : '' };
+      const country = pays ? pays.toUpperCase() : paysAdresse(propre(s.name), cp, s.subName || '');
+      return { id: Number(s.id), nom: propre(s.name), cp, dep: cp ? (depLieu({postal_code:cp,country_code:country}) || '') : '', pays: country || '' };
     }).filter(v => Number.isFinite(v.id) && v.id > 0);
   }
   // La ville de DriiveMe qui représente un département : même nom que le chef-lieu, sinon la première du département.
