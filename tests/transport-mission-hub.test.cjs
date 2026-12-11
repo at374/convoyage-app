@@ -1597,18 +1597,20 @@ test('long provider walks can use a scooter only within its separate distance li
  assert.ok(H.assess(overLimit,task).reasons.some(r=>r.startsWith('marche trop longue')));
 });
 
-test('cached transport views reject 15 km walks in every mission direction',()=>{
+test('cached transport views apply cumulative walking limits in every mission direction',()=>{
  const walk=distanceMeters=>({kind:'walk',mode:'Marche',distanceMeters});
  const excessive={legs:[walk(15000)],feasible:true};
- const valid={legs:[walk(3000)],feasible:true};
+ const cumulative={legs:[walk(1500),walk(1501)],feasible:true};
+ const valid={legs:[walk(1500),walk(1500)],feasible:true};
  const scooter={legs:[{kind:'scooter',distanceMeters:4000}],feasible:true};
  for(const label of ['Aller','Jonction','Retour']){
-  const view={task:{label,walkMaxMeters:20000},cpCachedPreview:true,total:3,picks:[{journey:excessive}],others:[valid,scooter],alternatives:[excessive],hiddenPool:[excessive],latePool:[excessive]};
+  const view={task:{label,walkMaxMeters:20000},cpCachedPreview:true,total:3,picks:[{journey:excessive}],others:[valid,scooter],alternatives:[excessive],hiddenPool:[excessive],latePool:[excessive],extraRetained:[{journey:cumulative},{journey:valid}]};
   const result=H.enforceWalkingLimit(view,3);
   assert.equal(result.task.walkMaxMeters,3000);
   assert.equal(result.total,2);
   assert.deepEqual(result.picks,[]);
   assert.deepEqual(result.others,[valid,scooter]);
+  assert.deepEqual(result.extraRetained,[{journey:valid}]);
   for(const key of ['alternatives','hiddenPool','latePool'])assert.deepEqual(result[key],[]);
   assert.equal(view.picks.length,1,'original cached view remains unchanged');
  }
