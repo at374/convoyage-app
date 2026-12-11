@@ -1,44 +1,61 @@
 {
- "generatedAt": "2026-12-11T12:51:47.018Z",
+ "generatedAt": "2026-12-11T19:56:24.281Z",
  "endpoint": "https://convoyage-otp2-glqa2uqrtq-od.a.run.app/otp/gtfs/v1",
  "origin": "https://at374.github.io",
- "testDate": "2026-11-24",
+ "testDate": "2026-12-16",
  "axes": [
   {
    "id": "amberieu-lyon",
-   "ms": 98,
-   "error": "OTP2 HTTP 503"
+   "ms": 3212,
+   "journeys": 6,
+   "walkLegsWithPath": 12,
+   "walkLegs": 12
   },
   {
    "id": "chambery-stjulien",
-   "ms": 103,
-   "error": "OTP2 HTTP 503"
+   "ms": 1991,
+   "journeys": 2,
+   "walkLegsWithPath": 5,
+   "walkLegs": 5
   },
   {
    "id": "annecy-geneve",
-   "ms": 101,
-   "error": "OTP2 HTTP 503"
+   "ms": 895,
+   "journeys": 4,
+   "walkLegsWithPath": 10,
+   "walkLegs": 10
   },
   {
    "id": "annecy-annemasse",
-   "ms": 98,
-   "error": "OTP2 HTTP 503"
+   "ms": 526,
+   "journeys": 2,
+   "walkLegsWithPath": 4,
+   "walkLegs": 4
   },
   {
    "id": "archamps-geneve",
-   "ms": 96,
-   "error": "OTP2 HTTP 503"
+   "ms": 672,
+   "journeys": 2,
+   "walkLegsWithPath": 7,
+   "walkLegs": 7
+  },
+  {
+   "id": "epagny-cran",
+   "ms": 621,
+   "journeys": 6,
+   "walkLegsWithPath": 13,
+   "walkLegs": 13
   }
  ],
  "firstCall": {
-  "status": 503,
-  "ms": 206,
-  "allowOrigin": null
+  "status": 200,
+  "ms": 4691,
+  "allowOrigin": "https://at374.github.io"
  },
  "preflight": {
-  "status": 503,
-  "allowOrigin": null,
+  "status": 200,
+  "allowOrigin": "https://at374.github.io",
   "allowMethods": null,
-  "allowHeaders": null
+  "allowHeaders": "content-type"
  }
 }

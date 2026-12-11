@@ -1,10 +1,56 @@
 {
- "generatedAt": "2026-12-11T12:51:47.977Z",
- "testDate": "2026-11-24",
+ "generatedAt": "2026-12-11T19:56:37.111Z",
+ "testDate": "2026-12-16",
  "departure": "08:00 Europe/Paris",
  "server": {
-  "info": "\n<html><head>\n<meta http-equiv=\"content-type\" content=\"text/html;charset=utf-8\">\n<title>503 Server Error</title>\n</head>\n<body text=#000000 bgcolor=#ffffff>\n<h1>Error: Server Error</h1>\n<h2>The service you requested is not available yet.<p>Please try again in 30 seconds.</h2>\n<h2></h2>\n</body></html>\n",
-  "graphqlEndpoint": null
+  "info": "{\"cpuName\":\"Intel(R) Xeon(R) CPU @ 2.20GHz\",\"nCores\":5,\"version\":{\"version\":\"2.10.0\",\"qualifier\":\"\",\"patch\":0,\"major\":2,\"minor\":10},\"versionControl\":{\"dirty\":false,\"commit\":\"521cd5d8acaae628878f43bf5946f4942c118548\",\"branch\":\"master\",\"commitTime\":\"2026-09-09T09:07:23Z\",\"buildTime\":\"2026-09-09T09:23:32Z\"},\"config\":{\"otpConfigVersion\":null,\"buildConfigVersion\":null,\"routerConfigVersion\":null},\"otpSerializationVersionId\":\"277\"}",
+  "graphqlEndpoint": "/otp/gtfs/v1",
+  "feeds": [
+   {
+    "feedId": "0",
+    "agencies": 3
+   },
+   {
+    "feedId": "1",
+    "agencies": 1
+   },
+   {
+    "feedId": "2",
+    "agencies": 1
+   },
+   {
+    "feedId": "3",
+    "agencies": 3
+   },
+   {
+    "feedId": "4",
+    "agencies": 1
+   },
+   {
+    "feedId": "5",
+    "agencies": 1
+   },
+   {
+    "feedId": "6",
+    "agencies": 20
+   },
+   {
+    "feedId": "7",
+    "agencies": 1
+   },
+   {
+    "feedId": "8",
+    "agencies": 1
+   },
+   {
+    "feedId": "9",
+    "agencies": 1
+   },
+   {
+    "feedId": "10",
+    "agencies": 21
+   }
+  ]
  },
  "axes": [
   {
@@ -20,11 +66,307 @@
     "lon": 4.8593,
     "name": "Lyon Part-Dieu"
    },
-   "when": "2026-11-24T07:00:00.000Z",
-   "raw": 0,
-   "accepted": 0,
-   "itineraries": [],
-   "error": "aucun point d’accès GraphQL OTP2 joignable"
+   "when": "2026-12-16T07:00:00.000Z",
+   "raw": 6,
+   "accepted": 6,
+   "itineraries": [
+    {
+     "departure": "2026-12-16T07:00:56.000Z",
+     "arrival": "2026-12-16T07:30:07.000Z",
+     "durationMinutes": 29,
+     "transfers": 0,
+     "walkMeters": 67,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Ambérieu-en-Bugey",
+       "departure": "2026-12-16T07:00:56.000Z",
+       "arrival": "2026-12-16T07:02:00.000Z",
+       "distanceMeters": 59,
+       "walkGeometryPoints": 12,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "K33",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Ambérieu-en-Bugey",
+       "to": "Lyon Part Dieu",
+       "departure": "2026-12-16T07:02:00.000Z",
+       "arrival": "2026-12-16T07:30:00.000Z",
+       "distanceMeters": 43147,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Lyon Part Dieu",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T07:30:00.000Z",
+       "arrival": "2026-12-16T07:30:07.000Z",
+       "distanceMeters": 8,
+       "walkGeometryPoints": 3,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T07:05:56.000Z",
+     "arrival": "2026-12-16T07:48:07.000Z",
+     "durationMinutes": 42,
+     "transfers": 0,
+     "walkMeters": 67,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Ambérieu-en-Bugey",
+       "departure": "2026-12-16T07:05:56.000Z",
+       "arrival": "2026-12-16T07:07:00.000Z",
+       "distanceMeters": 59,
+       "walkGeometryPoints": 12,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "C18",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Ambérieu-en-Bugey",
+       "to": "Lyon Part Dieu",
+       "departure": "2026-12-16T07:07:00.000Z",
+       "arrival": "2026-12-16T07:48:00.000Z",
+       "distanceMeters": 45165,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Lyon Part Dieu",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T07:48:00.000Z",
+       "arrival": "2026-12-16T07:48:07.000Z",
+       "distanceMeters": 8,
+       "walkGeometryPoints": 3,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T07:26:56.000Z",
+     "arrival": "2026-12-16T07:53:07.000Z",
+     "durationMinutes": 26,
+     "transfers": 0,
+     "walkMeters": 67,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Ambérieu-en-Bugey",
+       "departure": "2026-12-16T07:26:56.000Z",
+       "arrival": "2026-12-16T07:28:00.000Z",
+       "distanceMeters": 59,
+       "walkGeometryPoints": 12,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "K23",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Ambérieu-en-Bugey",
+       "to": "Lyon Part Dieu",
+       "departure": "2026-12-16T07:28:00.000Z",
+       "arrival": "2026-12-16T07:53:00.000Z",
+       "distanceMeters": 43146,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Lyon Part Dieu",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T07:53:00.000Z",
+       "arrival": "2026-12-16T07:53:07.000Z",
+       "distanceMeters": 8,
+       "walkGeometryPoints": 3,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T07:35:56.000Z",
+     "arrival": "2026-12-16T08:18:07.000Z",
+     "durationMinutes": 42,
+     "transfers": 0,
+     "walkMeters": 67,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Ambérieu-en-Bugey",
+       "departure": "2026-12-16T07:35:56.000Z",
+       "arrival": "2026-12-16T07:37:00.000Z",
+       "distanceMeters": 59,
+       "walkGeometryPoints": 12,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "C18",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Ambérieu-en-Bugey",
+       "to": "Lyon Part Dieu",
+       "departure": "2026-12-16T07:37:00.000Z",
+       "arrival": "2026-12-16T08:18:00.000Z",
+       "distanceMeters": 45165,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Lyon Part Dieu",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T08:18:00.000Z",
+       "arrival": "2026-12-16T08:18:07.000Z",
+       "distanceMeters": 8,
+       "walkGeometryPoints": 3,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T07:55:56.000Z",
+     "arrival": "2026-12-16T08:22:07.000Z",
+     "durationMinutes": 26,
+     "transfers": 0,
+     "walkMeters": 67,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Ambérieu-en-Bugey",
+       "departure": "2026-12-16T07:55:56.000Z",
+       "arrival": "2026-12-16T07:57:00.000Z",
+       "distanceMeters": 59,
+       "walkGeometryPoints": 12,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "K1+",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Ambérieu-en-Bugey",
+       "to": "Lyon Part Dieu",
+       "departure": "2026-12-16T07:57:00.000Z",
+       "arrival": "2026-12-16T08:22:00.000Z",
+       "distanceMeters": 43146,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Lyon Part Dieu",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T08:22:00.000Z",
+       "arrival": "2026-12-16T08:22:07.000Z",
+       "distanceMeters": 8,
+       "walkGeometryPoints": 3,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T08:02:56.000Z",
+     "arrival": "2026-12-16T08:30:07.000Z",
+     "durationMinutes": 27,
+     "transfers": 0,
+     "walkMeters": 67,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Ambérieu-en-Bugey",
+       "departure": "2026-12-16T08:02:56.000Z",
+       "arrival": "2026-12-16T08:04:00.000Z",
+       "distanceMeters": 59,
+       "walkGeometryPoints": 12,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "P33",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Ambérieu-en-Bugey",
+       "to": "Lyon Part Dieu",
+       "departure": "2026-12-16T08:04:00.000Z",
+       "arrival": "2026-12-16T08:30:00.000Z",
+       "distanceMeters": 43146,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Lyon Part Dieu",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T08:30:00.000Z",
+       "arrival": "2026-12-16T08:30:07.000Z",
+       "distanceMeters": 8,
+       "walkGeometryPoints": 3,
+       "fare": null
+      }
+     ]
+    }
+   ],
+   "http": 200,
+   "duplicateSegments": []
   },
   {
    "id": "lyon-amberieu",
@@ -39,11 +381,160 @@
     "lon": 5.3419,
     "name": "Ambérieu-en-Bugey gare"
    },
-   "when": "2026-11-24T07:00:00.000Z",
-   "raw": 0,
-   "accepted": 0,
-   "itineraries": [],
-   "error": "aucun point d’accès GraphQL OTP2 joignable"
+   "when": "2026-12-16T07:00:00.000Z",
+   "raw": 3,
+   "accepted": 3,
+   "itineraries": [
+    {
+     "departure": "2026-12-16T07:07:53.000Z",
+     "arrival": "2026-12-16T07:34:04.000Z",
+     "durationMinutes": 26,
+     "transfers": 0,
+     "walkMeters": 67,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Lyon Part Dieu",
+       "departure": "2026-12-16T07:07:53.000Z",
+       "arrival": "2026-12-16T07:08:00.000Z",
+       "distanceMeters": 8,
+       "walkGeometryPoints": 3,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "K23",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Lyon Part Dieu",
+       "to": "Ambérieu-en-Bugey",
+       "departure": "2026-12-16T07:08:00.000Z",
+       "arrival": "2026-12-16T07:33:00.000Z",
+       "distanceMeters": 43146,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Ambérieu-en-Bugey",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T07:33:00.000Z",
+       "arrival": "2026-12-16T07:34:04.000Z",
+       "distanceMeters": 59,
+       "walkGeometryPoints": 12,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T07:11:53.000Z",
+     "arrival": "2026-12-16T07:55:04.000Z",
+     "durationMinutes": 43,
+     "transfers": 0,
+     "walkMeters": 67,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Lyon Part Dieu",
+       "departure": "2026-12-16T07:11:53.000Z",
+       "arrival": "2026-12-16T07:12:00.000Z",
+       "distanceMeters": 8,
+       "walkGeometryPoints": 3,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "C18",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Lyon Part Dieu",
+       "to": "Ambérieu-en-Bugey",
+       "departure": "2026-12-16T07:12:00.000Z",
+       "arrival": "2026-12-16T07:54:00.000Z",
+       "distanceMeters": 45164,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Ambérieu-en-Bugey",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T07:54:00.000Z",
+       "arrival": "2026-12-16T07:55:04.000Z",
+       "distanceMeters": 59,
+       "walkGeometryPoints": 12,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T07:37:53.000Z",
+     "arrival": "2026-12-16T08:05:04.000Z",
+     "durationMinutes": 27,
+     "transfers": 0,
+     "walkMeters": 67,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Lyon Part Dieu",
+       "departure": "2026-12-16T07:37:53.000Z",
+       "arrival": "2026-12-16T07:38:00.000Z",
+       "distanceMeters": 8,
+       "walkGeometryPoints": 3,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "K1+",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Lyon Part Dieu",
+       "to": "Ambérieu-en-Bugey",
+       "departure": "2026-12-16T07:38:00.000Z",
+       "arrival": "2026-12-16T08:04:00.000Z",
+       "distanceMeters": 43146,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Ambérieu-en-Bugey",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T08:04:00.000Z",
+       "arrival": "2026-12-16T08:05:04.000Z",
+       "distanceMeters": 59,
+       "walkGeometryPoints": 12,
+       "fare": null
+      }
+     ]
+    }
+   ],
+   "http": 200,
+   "duplicateSegments": []
   },
   {
    "id": "chambery-stjulien",
@@ -58,11 +549,163 @@
     "lon": 6.0812,
     "name": "Saint-Julien-en-Genevois gare"
    },
-   "when": "2026-11-24T07:00:00.000Z",
-   "raw": 0,
-   "accepted": 0,
-   "itineraries": [],
-   "error": "aucun point d’accès GraphQL OTP2 joignable"
+   "when": "2026-12-16T07:00:00.000Z",
+   "raw": 2,
+   "accepted": 2,
+   "itineraries": [
+    {
+     "departure": "2026-12-16T08:10:53.000Z",
+     "arrival": "2026-12-16T10:16:49.000Z",
+     "durationMinutes": 126,
+     "transfers": 1,
+     "walkMeters": 502,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Chambéry (Central Bus Station)",
+       "departure": "2026-12-16T08:10:53.000Z",
+       "arrival": "2026-12-16T08:15:00.000Z",
+       "distanceMeters": 292,
+       "walkGeometryPoints": 44,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "FlixBus N706",
+       "provider": "FlixBus-eu",
+       "from": "Chambéry (Central Bus Station)",
+       "to": "Annecy (Central Bus Station)",
+       "departure": "2026-12-16T08:15:00.000Z",
+       "arrival": "2026-12-16T09:00:00.000Z",
+       "distanceMeters": 47029,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Annecy (Central Bus Station)",
+       "to": "Gare Routiere",
+       "departure": "2026-12-16T09:00:00.000Z",
+       "arrival": "2026-12-16T09:00:31.000Z",
+       "distanceMeters": 22,
+       "walkGeometryPoints": 15,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "272",
+       "provider": "Cars Région Haute-Savoie",
+       "from": "Gare Routiere",
+       "to": "Centre",
+       "departure": "2026-12-16T09:15:00.000Z",
+       "arrival": "2026-12-16T10:14:00.000Z",
+       "distanceMeters": 36394,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Centre",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T10:14:00.000Z",
+       "arrival": "2026-12-16T10:16:49.000Z",
+       "distanceMeters": 188,
+       "walkGeometryPoints": 35,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T08:58:32.000Z",
+     "arrival": "2026-12-16T11:26:38.000Z",
+     "durationMinutes": 148,
+     "transfers": 2,
+     "walkMeters": 665,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Chambéry - Challes-les-Eaux",
+       "departure": "2026-12-16T08:58:32.000Z",
+       "arrival": "2026-12-16T08:59:00.000Z",
+       "distanceMeters": 33,
+       "walkGeometryPoints": 4,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "621B",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Chambéry - Challes-les-Eaux",
+       "to": "Annecy",
+       "departure": "2026-12-16T08:59:00.000Z",
+       "arrival": "2026-12-16T09:38:00.000Z",
+       "distanceMeters": 41948,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "L2",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Annecy",
+       "to": "Annemasse",
+       "departure": "2026-12-16T09:44:00.000Z",
+       "arrival": "2026-12-16T10:40:00.000Z",
+       "distanceMeters": 40381,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "C43",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Annemasse",
+       "to": "Saint-Julien-en-Genevois",
+       "departure": "2026-12-16T11:05:00.000Z",
+       "arrival": "2026-12-16T11:18:00.000Z",
+       "distanceMeters": 13245,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Saint-Julien-en-Genevois",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T11:18:00.000Z",
+       "arrival": "2026-12-16T11:26:38.000Z",
+       "distanceMeters": 632,
+       "walkGeometryPoints": 59,
+       "fare": null
+      }
+     ]
+    }
+   ],
+   "http": 200,
+   "duplicateSegments": []
   },
   {
    "id": "stjulien-chambery",
@@ -77,11 +720,75 @@
     "lon": 5.9196,
     "name": "Chambéry gare"
    },
-   "when": "2026-11-24T07:00:00.000Z",
-   "raw": 0,
-   "accepted": 0,
-   "itineraries": [],
-   "error": "aucun point d’accès GraphQL OTP2 joignable"
+   "when": "2026-12-16T07:00:00.000Z",
+   "raw": 1,
+   "accepted": 1,
+   "itineraries": [
+    {
+     "departure": "2026-12-16T08:11:22.000Z",
+     "arrival": "2026-12-16T10:18:28.000Z",
+     "durationMinutes": 127,
+     "transfers": 1,
+     "walkMeters": 665,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Saint-Julien-en-Genevois",
+       "departure": "2026-12-16T08:11:22.000Z",
+       "arrival": "2026-12-16T08:20:00.000Z",
+       "distanceMeters": 632,
+       "walkGeometryPoints": 59,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "C33",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Saint-Julien-en-Genevois",
+       "to": "Bellegarde",
+       "departure": "2026-12-16T08:20:00.000Z",
+       "arrival": "2026-12-16T08:42:00.000Z",
+       "distanceMeters": 20899,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "K11",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Bellegarde",
+       "to": "Chambéry - Challes-les-Eaux",
+       "departure": "2026-12-16T09:28:00.000Z",
+       "arrival": "2026-12-16T10:18:00.000Z",
+       "distanceMeters": 60330,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Chambéry - Challes-les-Eaux",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T10:18:00.000Z",
+       "arrival": "2026-12-16T10:18:28.000Z",
+       "distanceMeters": 33,
+       "walkGeometryPoints": 4,
+       "fare": null
+      }
+     ]
+    }
+   ],
+   "http": 200,
+   "duplicateSegments": []
   },
   {
    "id": "annecy-geneve",
@@ -96,11 +803,261 @@
     "lon": 6.1424,
     "name": "Genève Cornavin"
    },
-   "when": "2026-11-24T07:00:00.000Z",
-   "raw": 0,
-   "accepted": 0,
-   "itineraries": [],
-   "error": "aucun point d’accès GraphQL OTP2 joignable"
+   "when": "2026-12-16T07:00:00.000Z",
+   "raw": 4,
+   "accepted": 4,
+   "itineraries": [
+    {
+     "departure": "2026-12-16T07:10:02.000Z",
+     "arrival": "2026-12-16T08:43:03.000Z",
+     "durationMinutes": 93,
+     "transfers": 1,
+     "walkMeters": 630,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Gare Routiere",
+       "departure": "2026-12-16T07:10:02.000Z",
+       "arrival": "2026-12-16T07:15:00.000Z",
+       "distanceMeters": 283,
+       "walkGeometryPoints": 74,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "272",
+       "provider": "Cars Région Haute-Savoie",
+       "from": "Gare Routiere",
+       "to": "Lancy Pont Rouge Gare-Etoile P+R",
+       "departure": "2026-12-16T07:15:00.000Z",
+       "arrival": "2026-12-16T08:24:00.000Z",
+       "distanceMeters": 51129,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Lancy Pont Rouge Gare-Etoile P+R",
+       "to": "Lancy-Pont-Rouge",
+       "departure": "2026-12-16T08:24:00.000Z",
+       "arrival": "2026-12-16T08:29:05.000Z",
+       "distanceMeters": 343,
+       "walkGeometryPoints": 27,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "L4",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Lancy-Pont-Rouge",
+       "to": "Genève Cornavin",
+       "departure": "2026-12-16T08:37:00.000Z",
+       "arrival": "2026-12-16T08:43:00.000Z",
+       "distanceMeters": 2907,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Genève Cornavin",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T08:43:00.000Z",
+       "arrival": "2026-12-16T08:43:03.000Z",
+       "distanceMeters": 4,
+       "walkGeometryPoints": 3,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T07:42:39.000Z",
+     "arrival": "2026-12-16T09:13:03.000Z",
+     "durationMinutes": 90,
+     "transfers": 0,
+     "walkMeters": 96,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Annecy",
+       "departure": "2026-12-16T07:42:39.000Z",
+       "arrival": "2026-12-16T07:44:00.000Z",
+       "distanceMeters": 92,
+       "walkGeometryPoints": 17,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "L2",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Annecy",
+       "to": "Genève Cornavin",
+       "departure": "2026-12-16T07:44:00.000Z",
+       "arrival": "2026-12-16T09:13:00.000Z",
+       "distanceMeters": 54339,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Genève Cornavin",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T09:13:00.000Z",
+       "arrival": "2026-12-16T09:13:03.000Z",
+       "distanceMeters": 4,
+       "walkGeometryPoints": 3,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T08:10:02.000Z",
+     "arrival": "2026-12-16T09:43:03.000Z",
+     "durationMinutes": 93,
+     "transfers": 1,
+     "walkMeters": 630,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Gare Routiere",
+       "departure": "2026-12-16T08:10:02.000Z",
+       "arrival": "2026-12-16T08:15:00.000Z",
+       "distanceMeters": 283,
+       "walkGeometryPoints": 74,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "272",
+       "provider": "Cars Région Haute-Savoie",
+       "from": "Gare Routiere",
+       "to": "Lancy Pont Rouge Gare-Etoile P+R",
+       "departure": "2026-12-16T08:15:00.000Z",
+       "arrival": "2026-12-16T09:21:00.000Z",
+       "distanceMeters": 51129,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Lancy Pont Rouge Gare-Etoile P+R",
+       "to": "Lancy-Pont-Rouge",
+       "departure": "2026-12-16T09:21:00.000Z",
+       "arrival": "2026-12-16T09:26:05.000Z",
+       "distanceMeters": 343,
+       "walkGeometryPoints": 27,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "L4",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Lancy-Pont-Rouge",
+       "to": "Genève Cornavin",
+       "departure": "2026-12-16T09:37:00.000Z",
+       "arrival": "2026-12-16T09:43:00.000Z",
+       "distanceMeters": 2907,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Genève Cornavin",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T09:43:00.000Z",
+       "arrival": "2026-12-16T09:43:03.000Z",
+       "distanceMeters": 4,
+       "walkGeometryPoints": 3,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T09:00:33.000Z",
+     "arrival": "2026-12-16T10:03:12.000Z",
+     "durationMinutes": 63,
+     "transfers": 0,
+     "walkMeters": 791,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Annecy (Central Bus Station)",
+       "departure": "2026-12-16T09:00:33.000Z",
+       "arrival": "2026-12-16T09:05:00.000Z",
+       "distanceMeters": 261,
+       "walkGeometryPoints": 62,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "FlixBus N706",
+       "provider": "FlixBus-eu",
+       "from": "Annecy (Central Bus Station)",
+       "to": "Geneva (central bus station)",
+       "departure": "2026-12-16T09:05:00.000Z",
+       "arrival": "2026-12-16T09:55:00.000Z",
+       "distanceMeters": 44448,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Geneva (central bus station)",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T09:55:00.000Z",
+       "arrival": "2026-12-16T10:03:12.000Z",
+       "distanceMeters": 530,
+       "walkGeometryPoints": 49,
+       "fare": null
+      }
+     ]
+    }
+   ],
+   "http": 200,
+   "duplicateSegments": []
   },
   {
    "id": "geneve-annecy",
@@ -115,11 +1072,212 @@
     "lon": 6.1219,
     "name": "Annecy gare"
    },
-   "when": "2026-11-24T07:00:00.000Z",
-   "raw": 0,
-   "accepted": 0,
-   "itineraries": [],
-   "error": "aucun point d’accès GraphQL OTP2 joignable"
+   "when": "2026-12-16T07:00:00.000Z",
+   "raw": 3,
+   "accepted": 3,
+   "itineraries": [
+    {
+     "departure": "2026-12-16T07:15:57.000Z",
+     "arrival": "2026-12-16T09:07:58.000Z",
+     "durationMinutes": 112,
+     "transfers": 1,
+     "walkMeters": 630,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Genève Cornavin",
+       "departure": "2026-12-16T07:15:57.000Z",
+       "arrival": "2026-12-16T07:16:00.000Z",
+       "distanceMeters": 4,
+       "walkGeometryPoints": 3,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "L4",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Genève Cornavin",
+       "to": "Lancy-Pont-Rouge",
+       "departure": "2026-12-16T07:16:00.000Z",
+       "arrival": "2026-12-16T07:21:00.000Z",
+       "distanceMeters": 2908,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Lancy-Pont-Rouge",
+       "to": "Lancy Pont Rouge Gare-Etoile P+R",
+       "departure": "2026-12-16T07:21:00.000Z",
+       "arrival": "2026-12-16T07:26:05.000Z",
+       "distanceMeters": 343,
+       "walkGeometryPoints": 27,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "272",
+       "provider": "Cars Région Haute-Savoie",
+       "from": "Lancy Pont Rouge Gare-Etoile P+R",
+       "to": "Gare Routiere",
+       "departure": "2026-12-16T07:40:00.000Z",
+       "arrival": "2026-12-16T09:03:00.000Z",
+       "distanceMeters": 41978,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Gare Routiere",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T09:03:00.000Z",
+       "arrival": "2026-12-16T09:07:58.000Z",
+       "distanceMeters": 283,
+       "walkGeometryPoints": 74,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T07:45:57.000Z",
+     "arrival": "2026-12-16T09:17:21.000Z",
+     "durationMinutes": 91,
+     "transfers": 0,
+     "walkMeters": 96,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Genève Cornavin",
+       "departure": "2026-12-16T07:45:57.000Z",
+       "arrival": "2026-12-16T07:46:00.000Z",
+       "distanceMeters": 4,
+       "walkGeometryPoints": 3,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "L2",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Genève Cornavin",
+       "to": "Annecy",
+       "departure": "2026-12-16T07:46:00.000Z",
+       "arrival": "2026-12-16T09:16:00.000Z",
+       "distanceMeters": 54339,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Annecy",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T09:16:00.000Z",
+       "arrival": "2026-12-16T09:17:21.000Z",
+       "distanceMeters": 92,
+       "walkGeometryPoints": 17,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T08:00:57.000Z",
+     "arrival": "2026-12-16T09:36:58.000Z",
+     "durationMinutes": 96,
+     "transfers": 1,
+     "walkMeters": 586,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Genève Cornavin",
+       "departure": "2026-12-16T08:00:57.000Z",
+       "arrival": "2026-12-16T08:01:00.000Z",
+       "distanceMeters": 4,
+       "walkGeometryPoints": 3,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "L4",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Genève Cornavin",
+       "to": "Lancy-Pont-Rouge",
+       "departure": "2026-12-16T08:01:00.000Z",
+       "arrival": "2026-12-16T08:06:00.000Z",
+       "distanceMeters": 2908,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Lancy-Pont-Rouge",
+       "to": "Lancy Pont Rouge Gare-Etoile P+R",
+       "departure": "2026-12-16T08:06:00.000Z",
+       "arrival": "2026-12-16T08:10:11.000Z",
+       "distanceMeters": 299,
+       "walkGeometryPoints": 18,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "272",
+       "provider": "Cars Région Haute-Savoie",
+       "from": "Lancy Pont Rouge Gare-Etoile P+R",
+       "to": "Gare Routiere",
+       "departure": "2026-12-16T08:25:00.000Z",
+       "arrival": "2026-12-16T09:32:00.000Z",
+       "distanceMeters": 43162,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Gare Routiere",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T09:32:00.000Z",
+       "arrival": "2026-12-16T09:36:58.000Z",
+       "distanceMeters": 283,
+       "walkGeometryPoints": 74,
+       "fare": null
+      }
+     ]
+    }
+   ],
+   "http": 200,
+   "duplicateSegments": []
   },
   {
    "id": "annecy-annemasse",
@@ -134,11 +1292,111 @@
     "lon": 6.2366,
     "name": "Annemasse gare"
    },
-   "when": "2026-11-24T07:00:00.000Z",
-   "raw": 0,
-   "accepted": 0,
-   "itineraries": [],
-   "error": "aucun point d’accès GraphQL OTP2 joignable"
+   "when": "2026-12-16T07:00:00.000Z",
+   "raw": 2,
+   "accepted": 2,
+   "itineraries": [
+    {
+     "departure": "2026-12-16T07:42:39.000Z",
+     "arrival": "2026-12-16T08:42:11.000Z",
+     "durationMinutes": 60,
+     "transfers": 0,
+     "walkMeters": 106,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Annecy",
+       "departure": "2026-12-16T07:42:39.000Z",
+       "arrival": "2026-12-16T07:44:00.000Z",
+       "distanceMeters": 92,
+       "walkGeometryPoints": 17,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "L2",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Annecy",
+       "to": "Annemasse",
+       "departure": "2026-12-16T07:44:00.000Z",
+       "arrival": "2026-12-16T08:42:00.000Z",
+       "distanceMeters": 40381,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Annemasse",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T08:42:00.000Z",
+       "arrival": "2026-12-16T08:42:11.000Z",
+       "distanceMeters": 14,
+       "walkGeometryPoints": 4,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T08:42:39.000Z",
+     "arrival": "2026-12-16T09:40:11.000Z",
+     "durationMinutes": 58,
+     "transfers": 0,
+     "walkMeters": 106,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Annecy",
+       "departure": "2026-12-16T08:42:39.000Z",
+       "arrival": "2026-12-16T08:44:00.000Z",
+       "distanceMeters": 92,
+       "walkGeometryPoints": 17,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "L2",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Annecy",
+       "to": "Annemasse",
+       "departure": "2026-12-16T08:44:00.000Z",
+       "arrival": "2026-12-16T09:40:00.000Z",
+       "distanceMeters": 40381,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Annemasse",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T09:40:00.000Z",
+       "arrival": "2026-12-16T09:40:11.000Z",
+       "distanceMeters": 14,
+       "walkGeometryPoints": 4,
+       "fare": null
+      }
+     ]
+    }
+   ],
+   "http": 200,
+   "duplicateSegments": []
   },
   {
    "id": "annemasse-annecy",
@@ -153,11 +1411,173 @@
     "lon": 6.1219,
     "name": "Annecy gare"
    },
-   "when": "2026-11-24T07:00:00.000Z",
-   "raw": 0,
-   "accepted": 0,
-   "itineraries": [],
-   "error": "aucun point d’accès GraphQL OTP2 joignable"
+   "when": "2026-12-16T07:00:00.000Z",
+   "raw": 3,
+   "accepted": 3,
+   "itineraries": [
+    {
+     "departure": "2026-12-16T07:01:49.000Z",
+     "arrival": "2026-12-16T08:07:21.000Z",
+     "durationMinutes": 66,
+     "transfers": 1,
+     "walkMeters": 106,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Annemasse",
+       "departure": "2026-12-16T07:01:49.000Z",
+       "arrival": "2026-12-16T07:02:00.000Z",
+       "distanceMeters": 14,
+       "walkGeometryPoints": 4,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "C43",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Annemasse",
+       "to": "La Roche-sur-Foron",
+       "departure": "2026-12-16T07:02:00.000Z",
+       "arrival": "2026-12-16T07:19:00.000Z",
+       "distanceMeters": 15569,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "C13",
+       "provider": "SNCF VOYAGEURS",
+       "from": "La Roche-sur-Foron",
+       "to": "Annecy",
+       "departure": "2026-12-16T07:25:00.000Z",
+       "arrival": "2026-12-16T08:06:00.000Z",
+       "distanceMeters": 24813,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Annecy",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T08:06:00.000Z",
+       "arrival": "2026-12-16T08:07:21.000Z",
+       "distanceMeters": 92,
+       "walkGeometryPoints": 17,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T07:18:49.000Z",
+     "arrival": "2026-12-16T08:17:21.000Z",
+     "durationMinutes": 59,
+     "transfers": 0,
+     "walkMeters": 106,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Annemasse",
+       "departure": "2026-12-16T07:18:49.000Z",
+       "arrival": "2026-12-16T07:19:00.000Z",
+       "distanceMeters": 14,
+       "walkGeometryPoints": 4,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "L2",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Annemasse",
+       "to": "Annecy",
+       "departure": "2026-12-16T07:19:00.000Z",
+       "arrival": "2026-12-16T08:16:00.000Z",
+       "distanceMeters": 40381,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Annecy",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T08:16:00.000Z",
+       "arrival": "2026-12-16T08:17:21.000Z",
+       "distanceMeters": 92,
+       "walkGeometryPoints": 17,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T08:17:49.000Z",
+     "arrival": "2026-12-16T09:17:21.000Z",
+     "durationMinutes": 60,
+     "transfers": 0,
+     "walkMeters": 106,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Annemasse",
+       "departure": "2026-12-16T08:17:49.000Z",
+       "arrival": "2026-12-16T08:18:00.000Z",
+       "distanceMeters": 14,
+       "walkGeometryPoints": 4,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "L2",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Annemasse",
+       "to": "Annecy",
+       "departure": "2026-12-16T08:18:00.000Z",
+       "arrival": "2026-12-16T09:16:00.000Z",
+       "distanceMeters": 40381,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Annecy",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T09:16:00.000Z",
+       "arrival": "2026-12-16T09:17:21.000Z",
+       "distanceMeters": 92,
+       "walkGeometryPoints": 17,
+       "fare": null
+      }
+     ]
+    }
+   ],
+   "http": 200,
+   "duplicateSegments": []
   },
   {
    "id": "archamps-geneve",
@@ -172,11 +1592,189 @@
     "lon": 6.1424,
     "name": "Genève Cornavin"
    },
-   "when": "2026-11-24T07:00:00.000Z",
-   "raw": 0,
-   "accepted": 0,
-   "itineraries": [],
-   "error": "aucun point d’accès GraphQL OTP2 joignable"
+   "when": "2026-12-16T07:00:00.000Z",
+   "raw": 2,
+   "accepted": 2,
+   "itineraries": [
+    {
+     "departure": "2026-12-16T07:17:39.000Z",
+     "arrival": "2026-12-16T08:43:03.000Z",
+     "durationMinutes": 85,
+     "transfers": 2,
+     "walkMeters": 1088,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Pont de Combe",
+       "departure": "2026-12-16T07:17:39.000Z",
+       "arrival": "2026-12-16T07:27:00.000Z",
+       "distanceMeters": 737,
+       "walkGeometryPoints": 87,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "4",
+       "provider": "TAC Mobilités",
+       "from": "Pont de Combe",
+       "to": "Cervonnex",
+       "departure": "2026-12-16T07:27:00.000Z",
+       "arrival": "2026-12-16T07:46:00.000Z",
+       "distanceMeters": 7985,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Cervonnex",
+       "to": "Cervonnex",
+       "departure": "2026-12-16T07:46:00.000Z",
+       "arrival": "2026-12-16T07:46:04.000Z",
+       "distanceMeters": 4,
+       "walkGeometryPoints": 4,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "272",
+       "provider": "Cars Région Haute-Savoie",
+       "from": "Cervonnex",
+       "to": "Lancy Pont Rouge Gare-Etoile P+R",
+       "departure": "2026-12-16T07:55:00.000Z",
+       "arrival": "2026-12-16T08:24:00.000Z",
+       "distanceMeters": 18184,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Lancy Pont Rouge Gare-Etoile P+R",
+       "to": "Lancy-Pont-Rouge",
+       "departure": "2026-12-16T08:24:00.000Z",
+       "arrival": "2026-12-16T08:29:05.000Z",
+       "distanceMeters": 343,
+       "walkGeometryPoints": 27,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "L4",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Lancy-Pont-Rouge",
+       "to": "Genève Cornavin",
+       "departure": "2026-12-16T08:37:00.000Z",
+       "arrival": "2026-12-16T08:43:00.000Z",
+       "distanceMeters": 2907,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Genève Cornavin",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T08:43:00.000Z",
+       "arrival": "2026-12-16T08:43:03.000Z",
+       "distanceMeters": 4,
+       "walkGeometryPoints": 3,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T07:38:51.000Z",
+     "arrival": "2026-12-16T08:58:03.000Z",
+     "durationMinutes": 79,
+     "transfers": 1,
+     "walkMeters": 878,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Pont de Combe",
+       "departure": "2026-12-16T07:38:51.000Z",
+       "arrival": "2026-12-16T07:48:00.000Z",
+       "distanceMeters": 724,
+       "walkGeometryPoints": 83,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "4",
+       "provider": "TAC Mobilités",
+       "from": "Pont de Combe",
+       "to": "Annemasse Gare",
+       "departure": "2026-12-16T07:48:00.000Z",
+       "arrival": "2026-12-16T08:19:00.000Z",
+       "distanceMeters": 13718,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Annemasse Gare",
+       "to": "Annemasse",
+       "departure": "2026-12-16T08:19:00.000Z",
+       "arrival": "2026-12-16T08:21:01.000Z",
+       "distanceMeters": 150,
+       "walkGeometryPoints": 22,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "L4",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Annemasse",
+       "to": "Genève Cornavin",
+       "departure": "2026-12-16T08:35:00.000Z",
+       "arrival": "2026-12-16T08:58:00.000Z",
+       "distanceMeters": 13958,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Genève Cornavin",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T08:58:00.000Z",
+       "arrival": "2026-12-16T08:58:03.000Z",
+       "distanceMeters": 4,
+       "walkGeometryPoints": 3,
+       "fare": null
+      }
+     ]
+    }
+   ],
+   "http": 200,
+   "duplicateSegments": []
   },
   {
    "id": "geneve-archamps",
@@ -191,11 +1789,251 @@
     "lon": 6.1328,
     "name": "Archamps Technopole"
    },
-   "when": "2026-11-24T07:00:00.000Z",
-   "raw": 0,
-   "accepted": 0,
-   "itineraries": [],
-   "error": "aucun point d’accès GraphQL OTP2 joignable"
+   "when": "2026-12-16T07:00:00.000Z",
+   "raw": 3,
+   "accepted": 3,
+   "itineraries": [
+    {
+     "departure": "2026-12-16T07:15:57.000Z",
+     "arrival": "2026-12-16T08:31:21.000Z",
+     "durationMinutes": 75,
+     "transfers": 1,
+     "walkMeters": 883,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Genève Cornavin",
+       "departure": "2026-12-16T07:15:57.000Z",
+       "arrival": "2026-12-16T07:16:00.000Z",
+       "distanceMeters": 4,
+       "walkGeometryPoints": 3,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "L4",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Genève Cornavin",
+       "to": "Annemasse",
+       "departure": "2026-12-16T07:16:00.000Z",
+       "arrival": "2026-12-16T07:40:00.000Z",
+       "distanceMeters": 13958,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Annemasse",
+       "to": "Annemasse Gare",
+       "departure": "2026-12-16T07:40:00.000Z",
+       "arrival": "2026-12-16T07:41:54.000Z",
+       "distanceMeters": 142,
+       "walkGeometryPoints": 17,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "4",
+       "provider": "TAC Mobilités",
+       "from": "Annemasse Gare",
+       "to": "Pont de Combe",
+       "departure": "2026-12-16T07:50:00.000Z",
+       "arrival": "2026-12-16T08:22:00.000Z",
+       "distanceMeters": 14440,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Pont de Combe",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T08:22:00.000Z",
+       "arrival": "2026-12-16T08:31:21.000Z",
+       "distanceMeters": 737,
+       "walkGeometryPoints": 87,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T07:30:57.000Z",
+     "arrival": "2026-12-16T08:56:09.000Z",
+     "durationMinutes": 85,
+     "transfers": 2,
+     "walkMeters": 872,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Genève Cornavin",
+       "departure": "2026-12-16T07:30:57.000Z",
+       "arrival": "2026-12-16T07:31:00.000Z",
+       "distanceMeters": 4,
+       "walkGeometryPoints": 3,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "L3",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Genève Cornavin",
+       "to": "Annemasse",
+       "departure": "2026-12-16T07:31:00.000Z",
+       "arrival": "2026-12-16T07:55:00.000Z",
+       "distanceMeters": 13958,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "C33",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Annemasse",
+       "to": "Saint-Julien-en-Genevois",
+       "departure": "2026-12-16T08:05:00.000Z",
+       "arrival": "2026-12-16T08:18:00.000Z",
+       "distanceMeters": 13245,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Saint-Julien-en-Genevois",
+       "to": "Saint-Julien Gare",
+       "departure": "2026-12-16T08:18:00.000Z",
+       "arrival": "2026-12-16T08:20:05.000Z",
+       "distanceMeters": 144,
+       "walkGeometryPoints": 15,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "4",
+       "provider": "TAC Mobilités",
+       "from": "Saint-Julien Gare",
+       "to": "Pont de Combe",
+       "departure": "2026-12-16T08:23:00.000Z",
+       "arrival": "2026-12-16T08:47:00.000Z",
+       "distanceMeters": 10507,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Pont de Combe",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T08:47:00.000Z",
+       "arrival": "2026-12-16T08:56:09.000Z",
+       "distanceMeters": 724,
+       "walkGeometryPoints": 83,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T08:15:57.000Z",
+     "arrival": "2026-12-16T09:21:21.000Z",
+     "durationMinutes": 65,
+     "transfers": 1,
+     "walkMeters": 883,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Genève Cornavin",
+       "departure": "2026-12-16T08:15:57.000Z",
+       "arrival": "2026-12-16T08:16:00.000Z",
+       "distanceMeters": 4,
+       "walkGeometryPoints": 3,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Train",
+       "line": "L4",
+       "provider": "SNCF VOYAGEURS",
+       "from": "Genève Cornavin",
+       "to": "Annemasse",
+       "departure": "2026-12-16T08:16:00.000Z",
+       "arrival": "2026-12-16T08:40:00.000Z",
+       "distanceMeters": 13958,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Annemasse",
+       "to": "Annemasse Gare",
+       "departure": "2026-12-16T08:40:00.000Z",
+       "arrival": "2026-12-16T08:41:54.000Z",
+       "distanceMeters": 142,
+       "walkGeometryPoints": 17,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "4",
+       "provider": "TAC Mobilités",
+       "from": "Annemasse Gare",
+       "to": "Pont de Combe",
+       "departure": "2026-12-16T08:45:00.000Z",
+       "arrival": "2026-12-16T09:12:00.000Z",
+       "distanceMeters": 12944,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Pont de Combe",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T09:12:00.000Z",
+       "arrival": "2026-12-16T09:21:21.000Z",
+       "distanceMeters": 737,
+       "walkGeometryPoints": 87,
+       "fare": null
+      }
+     ]
+    }
+   ],
+   "http": 200,
+   "duplicateSegments": []
   },
   {
    "id": "archamps-annecy",
@@ -210,11 +2048,88 @@
     "lon": 6.1219,
     "name": "Annecy gare"
    },
-   "when": "2026-11-24T07:00:00.000Z",
-   "raw": 0,
-   "accepted": 0,
-   "itineraries": [],
-   "error": "aucun point d’accès GraphQL OTP2 joignable"
+   "when": "2026-12-16T07:00:00.000Z",
+   "raw": 1,
+   "accepted": 1,
+   "itineraries": [
+    {
+     "departure": "2026-12-16T07:17:39.000Z",
+     "arrival": "2026-12-16T09:07:58.000Z",
+     "durationMinutes": 110,
+     "transfers": 1,
+     "walkMeters": 1106,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Pont de Combe",
+       "departure": "2026-12-16T07:17:39.000Z",
+       "arrival": "2026-12-16T07:27:00.000Z",
+       "distanceMeters": 737,
+       "walkGeometryPoints": 87,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "4",
+       "provider": "TAC Mobilités",
+       "from": "Pont de Combe",
+       "to": "Les Mouilles",
+       "departure": "2026-12-16T07:27:00.000Z",
+       "arrival": "2026-12-16T07:40:00.000Z",
+       "distanceMeters": 5902,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Les Mouilles",
+       "to": "Les Mouilles",
+       "departure": "2026-12-16T07:40:00.000Z",
+       "arrival": "2026-12-16T07:41:27.000Z",
+       "distanceMeters": 86,
+       "walkGeometryPoints": 26,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "272",
+       "provider": "Cars Région Haute-Savoie",
+       "from": "Les Mouilles",
+       "to": "Gare Routiere",
+       "departure": "2026-12-16T08:07:00.000Z",
+       "arrival": "2026-12-16T09:03:00.000Z",
+       "distanceMeters": 30711,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Gare Routiere",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T09:03:00.000Z",
+       "arrival": "2026-12-16T09:07:58.000Z",
+       "distanceMeters": 283,
+       "walkGeometryPoints": 74,
+       "fare": null
+      }
+     ]
+    }
+   ],
+   "http": 200,
+   "duplicateSegments": []
   },
   {
    "id": "geneve-lausanne",
@@ -229,11 +2144,137 @@
     "lon": 6.6291,
     "name": "Lausanne gare"
    },
-   "when": "2026-11-24T07:00:00.000Z",
-   "raw": 0,
-   "accepted": 0,
-   "itineraries": [],
-   "error": "aucun point d’accès GraphQL OTP2 joignable"
+   "when": "2026-12-16T07:00:00.000Z",
+   "raw": 2,
+   "accepted": 2,
+   "itineraries": [
+    {
+     "departure": "2026-12-16T07:51:46.000Z",
+     "arrival": "2026-12-16T09:31:40.000Z",
+     "durationMinutes": 100,
+     "transfers": 0,
+     "walkMeters": 3309,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Geneva (central bus station)",
+       "departure": "2026-12-16T07:51:46.000Z",
+       "arrival": "2026-12-16T08:00:00.000Z",
+       "distanceMeters": 532,
+       "walkGeometryPoints": 50,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "FlixBus 122",
+       "provider": "FlixBus-eu",
+       "from": "Geneva (central bus station)",
+       "to": "Lausanne (P+R Vélodrome)",
+       "departure": "2026-12-16T08:00:00.000Z",
+       "arrival": "2026-12-16T08:55:00.000Z",
+       "distanceMeters": 65903,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Lausanne (P+R Vélodrome)",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T08:55:00.000Z",
+       "arrival": "2026-12-16T09:31:40.000Z",
+       "distanceMeters": 2777,
+       "walkGeometryPoints": 212,
+       "fare": null
+      }
+     ]
+    },
+    {
+     "departure": "2026-12-16T08:24:44.000Z",
+     "arrival": "2026-12-16T11:21:05.000Z",
+     "durationMinutes": 176,
+     "transfers": 1,
+     "walkMeters": 3370,
+     "priceStatus": "Prix non confirmé",
+     "legs": [
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Point de départ",
+       "to": "Poste",
+       "departure": "2026-12-16T08:24:44.000Z",
+       "arrival": "2026-12-16T08:32:00.000Z",
+       "distanceMeters": 462,
+       "walkGeometryPoints": 54,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "274",
+       "provider": "Cars Région Haute-Savoie",
+       "from": "Poste",
+       "to": "Aéroport",
+       "departure": "2026-12-16T08:32:00.000Z",
+       "arrival": "2026-12-16T08:46:00.000Z",
+       "distanceMeters": 5784,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Aéroport",
+       "to": "Geneva - Airport Bus Station",
+       "departure": "2026-12-16T08:46:00.000Z",
+       "arrival": "2026-12-16T08:49:25.000Z",
+       "distanceMeters": 183,
+       "walkGeometryPoints": 35,
+       "fare": null
+      },
+      {
+       "kind": "transit",
+       "mode": "Bus",
+       "line": "BlaBlaCar Bus",
+       "provider": "BlaBlaCar Bus",
+       "from": "Geneva - Airport Bus Station",
+       "to": "Lausanne",
+       "departure": "2026-12-16T09:55:00.000Z",
+       "arrival": "2026-12-16T10:45:00.000Z",
+       "distanceMeters": 52105,
+       "walkGeometryPoints": null,
+       "fare": null
+      },
+      {
+       "kind": "walk",
+       "mode": "Marche",
+       "line": null,
+       "provider": null,
+       "from": "Lausanne",
+       "to": "Point d’arrivée",
+       "departure": "2026-12-16T10:45:00.000Z",
+       "arrival": "2026-12-16T11:21:05.000Z",
+       "distanceMeters": 2725,
+       "walkGeometryPoints": 201,
+       "fare": null
+      }
+     ]
+    }
+   ],
+   "http": 200,
+   "duplicateSegments": []
   }
  ],
  "sources": null,

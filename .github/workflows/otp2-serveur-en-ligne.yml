@@ -3,8 +3,13 @@ name: OTP2 — essai réel du serveur en ligne
 # Lecture seule : ne crée ni ne modifie aucune ressource Cloud. Quelques dizaines de requêtes par exécution.
 on:
   workflow_dispatch:
+    inputs:
+      test_date:
+        description: 'Date de service (YYYY-MM-DD), vide = demain'
+        required: false
+        type: string
   push:
-    branches: [feature/transports-aura-suisse]
+    branches: [feature/transports-aura-suisse, fix/otp-live-diagnostic]
     paths:
       - '.github/workflows/otp2-serveur-en-ligne.yml'
       - 'scripts/otp-essai-en-ligne.cjs'
@@ -14,7 +19,6 @@ concurrency:
   group: otp2-serveur-en-ligne
   cancel-in-progress: true
 env:
-  TEST_DATE: '2026-11-24'
   OTP_BASE: 'https://convoyage-otp2-glqa2uqrtq-od.a.run.app'
 jobs:
   essai:
@@ -25,6 +29,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Date de service
+        env:
+          REQUESTED_DATE: ${{ inputs.test_date }}
+        run: |
+          day="${REQUESTED_DATE:-$(TZ=Europe/Paris date -d tomorrow +%F)}"
+          [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && date -d "$day" +%F >/dev/null
+          echo "TEST_DATE=$day" >> "$GITHUB_ENV"
       - name: Client de l'application contre le serveur en ligne
         run: OTP_ENDPOINT="$OTP_BASE/otp/gtfs/v1" node scripts/otp-essai-en-ligne.cjs docs/otp2-reel/en-ligne
       - name: Validation complète des axes
