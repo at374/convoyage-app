@@ -444,15 +444,18 @@ test('Hiflow appointment detail cursor is persisted per user and advanced after 
 });
 
 
-test('Hiflow deploy workflow reconciles the 10-minute Cloud Scheduler job',()=>{
+test('Hiflow deploy workflow reconciles the 10-minute Cloud Scheduler job using Cloud Run IAM OIDC',()=>{
  const workflow=fs.readFileSync(require('node:path').join(__dirname,'../.github/workflows/deploy-hiflow-sync.yml'),'utf8');
+ const source=fs.readFileSync(require('node:path').join(__dirname,'../server/hiflow-sync-deploy/hiflow-sync.cjs'),'utf8');
  assert.ok(workflow.includes('gcloud scheduler jobs describe hiflow-sync-10min'));
  assert.ok(workflow.includes('gcloud scheduler jobs update http hiflow-sync-10min'));
  assert.ok(workflow.includes('gcloud scheduler jobs create http hiflow-sync-10min'));
  assert.ok(workflow.includes('--schedule="*/10 * * * *"'));
  assert.ok(workflow.includes('--uri="$URL/sync"'));
- assert.ok(workflow.includes('--update-headers="X-Sync-Secret=$SYNC_SECRET"'));
- assert.ok(workflow.includes('--headers="X-Sync-Secret=$SYNC_SECRET"'));
- assert.ok(workflow.includes('--oidc-service-account-email=299030325133-compute@developer.gserviceaccount.com'));
- assert.ok(workflow.includes('echo "::add-mask::$SYNC_SECRET"'));
+ assert.ok(workflow.includes('--oidc-service-account-email="$SCHEDULER_SA"'));
+ assert.ok(workflow.includes('--oidc-token-audience="$URL"'));
+ assert.ok(workflow.includes('--member="serviceAccount:$SCHEDULER_SA" --role="roles/run.invoker"'));
+ assert.ok(workflow.includes('--no-allow-unauthenticated'));
+ assert.ok(!workflow.includes('gcloud secrets versions access latest'));
+ assert.ok(!source.includes("req.headers['x-sync-secret']"));
 });
