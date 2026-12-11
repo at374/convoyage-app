@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'server/hiflow-sync-deploy/**'
+      - '.github/workflows/deploy-hiflow-sync.yml'
       - 'tests/hiflow-*.test.cjs'
       - '.github/workflows/test-hiflow-appointments.yml'
   pull_request:
