@@ -433,10 +433,11 @@ test('Hiflow appointment detail cursor is persisted per user and advanced after 
  const source=fs.readFileSync(require('node:path').join(__dirname,'../server/hiflow-sync-deploy/hiflow-sync.cjs'),'utf8');
  assert.match(source,/platform=eq\.\' \+ encodeURIComponent\('Hiflow-details'\)/);
  assert.match(source,/select=position&limit=1/);
- assert.match(source,/async function avancerCurseurHoraires\(id\)/);
+ assert.ok(source.includes('const noterTentativeHoraire = id =>'));
  assert.match(source,/platform:'Hiflow-details', position, updated_at/);
- assert.match(source,/await avancerCurseurHoraires\(id\)/);
+ assert.ok(source.includes('noterTentativeHoraire(id)'));
  assert.ok(source.includes('horairesTraitees++'));
+ assert.ok(source.includes('curseur fiches horaires enregistré après sauvegarde des missions'));
   assert.ok(source.includes('const prioritairesHoraires ='));
   assert.ok(source.includes('const ids ='));
   assert.ok(source.includes('prioritairesHoraires,...diagnostic,...prioritaires,...candidats'));
