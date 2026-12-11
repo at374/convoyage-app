@@ -11,8 +11,10 @@
   const normLieu = x => String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   function paysAdresse(city, cp, context='') {
     const n=normLieu(city), t=normLieu(context);
-    const countries={france:'FR',allemagne:'DE',germany:'DE',deutschland:'DE',suisse:'CH',switzerland:'CH',italie:'IT',italy:'IT',belgique:'BE',belgium:'BE',espagne:'ES',spain:'ES',luxembourg:'LU',autriche:'AT',austria:'AT',portugal:'PT','pays bas':'NL',netherlands:'NL'};
+    const countries={france:'FR',allemagne:'DE',germany:'DE',deutschland:'DE',suisse:'CH',switzerland:'CH',italie:'IT',italy:'IT',belgique:'BE',belgium:'BE',espagne:'ES',spain:'ES',luxembourg:'LU',autriche:'AT',austria:'AT',osterreich:'AT',schweiz:'CH',italia:'IT',nederland:'NL',espana:'ES',portugal:'PT','pays bas':'NL',netherlands:'NL'};
     for(const [name,code] of Object.entries(countries)) if(t===name||t.endsWith(' '+name)||n.endsWith(' '+name))return code;
+    if(/^(wien|vienna|vienne)$/.test(n)&&/^\d{4}$/.test(String(cp)))return 'AT';
+    if(/^(munchen|munich|muenchen)$/.test(n)&&/^8\d{4}$/.test(String(cp)))return 'DE';
     if(n==='korntal munchingen'&&String(cp)==='70825')return 'DE';
     if(n==='stuttgart'&&/^70\d{3}$/.test(String(cp)))return 'DE';
     return null;
@@ -21,7 +23,7 @@
     const country=paysAdresse(city,cp,context);
     return {city,postal_code:cp,...(country?{country_code:country,country}: {})};
   }
-  const depLieu=p=>p.country_code&&p.country_code!=='FR'?null:dep(p.postal_code);
+  const depLieu=p=>(p.country_code&&p.country_code!=='FR')||!/^\d{5}$/.test(String(p.postal_code))?null:dep(p.postal_code);
   // « AAAA-MM-JJ » (ou « JJ/MM/AAAA ») + heure de Paris → instant ISO.
   function iso(jour, h, m) {
     let y, mo, d; let t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(jour || ''); if (t) { y = +t[1]; mo = +t[2]; d = +t[3]; } else { t = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(jour || ''); if (!t) return null; y = +t[3]; mo = +t[2]; d = +t[1]; }
@@ -31,8 +33,13 @@
     }
     return new Date(Date.UTC(y, mo - 1, d, (h || 0) - 1, m || 0)).toISOString();
   }
-  const bloc = (c, cote) => {   // <span class="departure|arrival"> … title="74600 Seynod">Chambéry (Nord)</span>
-    const m = new RegExp('<span class="' + cote + '">[\\s\\S]*?title="(\\d{5})\\s+([^"]*)"[^>]*>([^<]*)<').exec(c);
+  const bloc = (c, cote) => {
+    const marker = /<span\b[^>]*class=["'][^"']*\b(departure|arrival)\b[^"']*["'][^>]*>/gi;
+    const marks = [...c.matchAll(marker)];
+    const i = marks.findIndex(m => m[1].toLowerCase() === cote);
+    if (i < 0) return null;
+    const section = c.slice(marks[i].index, marks[i+1]?.index ?? c.length);
+    const m = /title=["'](\d{4,5}(?:-\d{3})?)\s+([^"']*)["'][^>]*>([^<]*)</i.exec(section);
     return m ? { cp: m[1], ville: propre(m[2]), zone: propre(m[3]) } : null;
   };
   // HTML du fragment → { missions: [...], cartes: n }. Une carte illisible est comptée mais ignorée (jamais de mission inventée).
@@ -86,7 +93,7 @@
   function villes(json) {
     const l = json && Array.isArray(json.suggestions) ? json.suggestions : [];
     return l.map(s => {
-      const cp = (/\b(\d{5})\b/.exec(String(s.subName || '')) || [])[1] || '';
+      const cp = (/\b(\d{4,5}(?:-\d{3})?)\b/.exec(String(s.subName || '')) || [])[1] || '';
       const pays = (/flag-([A-Za-z]{2})\.svg/.exec(String(s.icon || '')) || [])[1] || '';
       return { id: Number(s.id), nom: propre(s.name), cp, dep: cp ? dep(cp) : '', pays: pays ? pays.toUpperCase() : '' };
     }).filter(v => Number.isFinite(v.id) && v.id > 0);
@@ -170,8 +177,8 @@ const tx = decode(String(html || '').replace(/<script[\s\S]*?<\/script>|<style[\
 const L = tx.split('\n').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
 const nz = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const adr = lignes => {
-const l = lignes.filter(s => !/^(Comment |Voir la carte)/i.test(s)); let p = -1; for (let i = l.length - 1; i >= 0; i--) if (/^\d{5}\s+\S/.test(l[i])) { p = i; break; }
-if (p < 0) return null; const m = /^(\d{5})\s+(.+)$/.exec(l[p]); const rue = (p >= 2 ? l.slice(1, p) : l.slice(0, p)).join(', ').slice(0, 150);
+const l = lignes.filter(s => !/^(Comment |Voir la carte)/i.test(s)); let p = -1; for (let i = l.length - 1; i >= 0; i--) if (/^\d{4,5}(?:-\d{3})?\s+\S/.test(l[i])) { p = i; break; }
+if (p < 0) return null; const m = /^(\d{4,5}(?:-\d{3})?)\s+(.+)$/.exec(l[p]); const rue = (p >= 2 ? l.slice(1, p) : l.slice(0, p)).join(', ').slice(0, 150);
 return { street: rue, postal_code: m[1], city: m[2].slice(0, 80), ...lieu(m[2].slice(0,80),m[1],l.slice(p+1).join(' ')), address: ((rue ? rue + ', ' : '') + l[p]).slice(0, 250) };
 };
 let A = null, B = null, reprise = null;
@@ -189,7 +196,7 @@ const S0 = L.slice(iT + 1, iE), iRes = S0.findIndex(s => /^Restitution$/i.test(s
 if (iRes >= 0) {
   const R = S0.slice(iRes + 1); const jB = R.findIndex(s => s === 'B'), jC = R.findIndex(s => s === 'C'); let RO = null, RD = null;
   if (jB >= 0 && jC > jB) { RO = adr(R.slice(jB + 1, jC)); RD = adr(R.slice(jC + 1)); }
-  else { const cps = []; R.forEach((s, i) => { if (/^\d{5}\s+\S/.test(s)) cps.push(i); }); if (cps.length >= 2) { RO = adr(R.slice(0, cps[0] + 1)); RD = adr(R.slice(cps[0] + 1)); } }
+  else { const cps = []; R.forEach((s, i) => { if (/^\d{4,5}(?:-\d{3})?\s+\S/.test(s)) cps.push(i); }); if (cps.length >= 2) { RO = adr(R.slice(0, cps[0] + 1)); RD = adr(R.slice(cps[0] + 1)); } }
   if (RO && RD) reprise = { origin_address: RO.address, destination_address: RD.address };
 }
 if (iA >= 0 && iB > iA) { A = adr(S.slice(iA + 1, iB)); B = adr(S.slice(iB + 1)); }
