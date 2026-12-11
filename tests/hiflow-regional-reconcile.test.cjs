@@ -42,7 +42,11 @@ test('cleanup call is not gated by every parsed mission having a postal departme
  assert.match(block,/reconcileRegion\(/);
 });
 
-test('regional completeness counts distinct Hiflow pages, not duplicate response events',()=>{
- assert.match(source,/audit\.current\.pages\.size < pagination\.clicks \+ 1/);
- assert.doesNotMatch(source,/audit\.current\.responses < pagination\.clicks \+ 1/);
+test('regional completeness confirms responses and accepts a repeated terminal page only when pagination ends',()=>{
+ const pagination=source.slice(source.indexOf('async function tournerLesPages'),source.indexOf('async function scrapeRegion'));
+ assert.match(pagination,/confirmedResponses\+\+/);
+ assert.match(pagination,/responseSignature === lastSignature/);
+ assert.match(pagination,/if \(ended\) \{ terminalRepeat = true; break; \}/);
+ assert.match(source,/pagination\.confirmedResponses < pagination\.clicks \+ 1/);
+ assert.doesNotMatch(pagination,/confirmed\.has\(sig\)/);
 });
