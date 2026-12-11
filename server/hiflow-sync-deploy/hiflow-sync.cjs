@@ -350,7 +350,7 @@ async function tournerLesPages(page, initialSignature) {
   let terminalRepeat = false;
   for (let i = 0; i < 60; i++) {
     await sleep(jitter(3500, 1800));
-    if (/\\/login/.test(page.url())) throw new Error('déconnecté en cours de lecture');
+    if (page.url().includes('/login')) throw new Error('déconnecté en cours de lecture');
     const pag = await page.$('.pagination-tableJourneyList');
     if (!pag) break;
     const next = await pag.$('[data-action="next"]');
