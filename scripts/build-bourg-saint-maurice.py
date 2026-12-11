@@ -147,6 +147,46 @@ def read_source_stops(path):
             return list(csv.DictReader(text))
 
 
+def osm_stop_candidates(label):
+    # The archived operator GTFS can omit a stop newly present on its current timetable.
+    # In that case accept only an exact, named public-transport platform from OSM inside
+    # the operator feed's local bounds; otherwise fail closed rather than invent a point.
+    query = (
+        '[out:json][timeout:15];'
+        'nwr["name"~"(?i)^' + re.escape(label) + '$"]'
+        '["highway"="bus_stop"](45.56,6.72,45.63,6.85);'
+        'out center;'
+    )
+    request = urllib.request.Request(
+        "https://overpass-api.de/api/interpreter",
+        data=("data=" + urllib.parse.quote(query)).encode("ascii"),
+        headers={"User-Agent": "ConvoyageUltra-GTFS/1.0", "Content-Type": "application/x-www-form-urlencoded"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except Exception as error:
+        raise ValueError(f"official GTFS stop missing and OSM lookup failed for {label!r}: {error}") from error
+    matches = []
+    for element in payload.get("elements", []):
+        tags = element.get("tags", {})
+        if normalize(tags.get("name")) != normalize(label):
+            continue
+        lat = element.get("lat", element.get("center", {}).get("lat"))
+        lon = element.get("lon", element.get("center", {}).get("lon"))
+        if lat is None or lon is None:
+            continue
+        stop = {
+            "stop_id": f"osm-{element['type']}-{element['id']}",
+            "stop_name": tags["name"],
+            "stop_lat": str(lat),
+            "stop_lon": str(lon),
+        }
+        matches.append((stop, float(lat), float(lon), normalize(tags["name"])))
+    return sorted(matches, key=lambda item: item[0]["stop_id"])
+
+
 def stop_candidates(label, source_stops):
     target = normalize(label)
     aliases = ALIASES.get(target, (target,))
@@ -161,7 +201,7 @@ def stop_candidates(label, source_stops):
             matches[stop.get("stop_id")] = (stop, lat, lon, name)
     if not matches:
         raise ValueError("official GTFS stop not found for timetable stop: " + label)
-    return sorted(matches.values(), key=lambda item: (len(item[3]), item[0].get("stop_id", "")))
+    if not matches:\n        matches = {item[0]["stop_id"]: item for item in osm_stop_candidates(label)}\n    if not matches:\n        raise ValueError("official GTFS/OSM stop not found for timetable stop: " + label)\n    return sorted(matches.values(), key=lambda item: (len(item[3]), item[0].get("stop_id", "")))
 
 
 def distance_m(left, right):
