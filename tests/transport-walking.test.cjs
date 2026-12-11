@@ -142,7 +142,29 @@ test('persistent walking cache never promotes unverified GPS endpoints',async()=
  second.dispose();
 });
 
- test('cumulative walking budget includes endpoint gaps without confirming missing paths',()=>{
+ test('v4 walking cache ignores stale coarse v3 entries and requests a fresh route',async t=>{
+ const H=require('../transport-mission-hub.js');
+ const data=new Map([['cp_marches_v3',JSON.stringify({'45.9011,6.1216,45.902,6.1218':{
+  t:Date.now(),d:160,m:199,matched:true,provider:'ancienne route'
+ }})]]);
+ const storage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};
+ const a={lat:45.9010801,lon:6.1215734},b={lat:45.902047,lon:6.121826};
+ let requests=0;
+ const router=H.cachedRouter({route:async(from,to)=>{requests++;return {
+  status:'calculated',provider:'Valhalla frais',distanceMeters:420,durationSeconds:350,
+  geometry:[from,to],endpointsMatched:true,startGapMeters:0,endGapMeters:0
+ };}},{storage});
+ const result=await router.route(a,b);
+ assert.equal(requests,1);
+ assert.equal(result.provider,'Valhalla frais');
+ assert.equal(result.distanceMeters,420);
+ assert.equal(router.stats().hits,0);
+ assert.equal(router.stats().misses,1);
+ assert.ok(data.has('cp_marches_v4'));
+ router.dispose();
+});
+
+test('cumulative walking budget includes endpoint gaps without confirming missing paths',()=>{
  const row=journey(),task={from,to};
  const walks={access:{...calculated(from,to),distanceMeters:1490,startGapMeters:5,endGapMeters:5},egress:{...calculated(from,to),distanceMeters:1490,startGapMeters:5,endGapMeters:5}};
  assert.equal(w.assessJourney(row,task,walks).status,'fits_calculated_walks');
