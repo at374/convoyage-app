@@ -29,3 +29,17 @@ test('fiche mission : le géocodage des points manquants précède la recherche 
  assert.match(bloc,/G\.chercherPoint\(mm,cote/);
  assert.match(bloc,/panel\.cpGeoTried/);
 });
+
+test('manual refresh retries unresolved addresses, including junction, without lowering precision',()=>{
+ const app=fs.readFileSync(require.resolve('../app.js'),'utf8');
+ const i=app.indexOf('const startTransportHub=');const bloc=app.slice(i,app.indexOf('const gp=gps=>',i));
+ assert.match(bloc,/const geoAttemptKey=scope\+'\|'\+\(bt.dataset.transportRefreshAt\|\|'initial'\)/);
+ assert.match(bloc,/if\(!\(panel.cpGeoTried \|\|= new Set\(\)\).has\(geoAttemptKey\)\)/);
+ assert.match(bloc,/panel.cpGeoTried.add\(geoAttemptKey\)/);
+ assert.match(bloc,/gpsAbort.abort\(\);resolve\(\);\},15000\)/);
+ const condition=bloc.match(/if\((!current\|\|\(\{departement:0[^\n]+)\)\{/)[1];
+ const improves=new Function('current','r','return '+condition);
+ assert.equal(improves({precision:'adresse'},{point:{precision:'ville'}}),false);
+ assert.equal(improves({precision:'rue'},{point:{precision:'adresse'}}),true);
+ assert.equal(improves({precision:'gps'},{point:{precision:'adresse'}}),false);
+});
