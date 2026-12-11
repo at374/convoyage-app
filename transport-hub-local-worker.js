@@ -103,9 +103,12 @@ const runCorrespondances=async data=>{
  // suit donc désormais walkMaxMeters au lieu de son défaut interne figé.
  const chainedTransferRadius=Math.max(1000,Number.isFinite(walkMaxMeters)&&walkMaxMeters>0?walkMaxMeters:1000);
  const marginWindow=realWindow||window;
+ const loadDeadline=Date.now()+(data.loadTimeoutMs??30000);
  const loadNetwork=async n=>{
   try{
-   const feed=await feedFor(n.urls,date,data.loadTimeoutMs);
+   const remaining=loadDeadline-Date.now();
+   if(remaining<=0)return null;
+   const feed=await feedFor(n.urls,date,remaining);
    // 21/11/2026 : datasetId doit être propagé dans source (CPGTFSFederation.crossNetworkTrips exige des
    // identifiants distincts par réseau), et networkUrls/serviceDate sont attachés à chaque trajet/correspondance
    // ci-dessous pour que le bouton « Tous les horaires » fonctionne aussi sur les résultats de correspondance (Y22).

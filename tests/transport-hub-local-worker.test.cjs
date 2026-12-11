@@ -100,3 +100,11 @@ test('connection fallback forwards the remaining shared load budget',async()=>{
  assert.match(hub,/const remaining=loadDeadline-Date.now\(\);if\(remaining<=0\)break;/);
  assert.match(hub,/feedFor\(n\[0\],n\[1\],n\[2\],date,remaining\)/);
 });
+
+test('connection worker shares a single loading deadline across batches',()=>{
+ const body=w.slice(w.indexOf('const runCorrespondances'),w.indexOf('const runNational'));
+ assert.match(body,/const loadDeadline=Date.now\(\)\+\(data.loadTimeoutMs\?\?30000\)/);
+ assert.match(body,/const remaining=loadDeadline-Date.now\(\)/);
+ assert.match(body,/if\(remaining<=0\)return null/);
+ assert.match(body,/feedFor\(n.urls,date,remaining\)/);
+});
