@@ -455,6 +455,8 @@ async function lireMesDevis(page, devisBucket) {
   // d'itérations : large marge pour une pagination réelle, sans pouvoir à elle seule menacer le cycle.
   const debutPagination = Date.now();
   const signatures = new Set([JSON.stringify(parsed.map(q=>String(q.id_quotation)).sort())]);
+  const quoteIds = new Set(parsed.map(q=>String(q.id_quotation)));
+  const total = payload.response.total_quotations == null ? NaN : Number(payload.response.total_quotations);
   for (let i = 0; i <= 20; i++) {
     if (/\/login/.test(page.url())) throw new Error('déconnecté en cours de lecture');
     
@@ -474,9 +476,11 @@ async function lireMesDevis(page, devisBucket) {
     const signature = JSON.stringify(pageQuotes.map(q=>String(q.id_quotation)).sort());
     if (signatures.has(signature)) throw new Error('pagination devis : page répétée');
     signatures.add(signature);
+    for (const q of pageQuotes) quoteIds.add(String(q.id_quotation));
     for (const q of pageQuotes) if (q?.id_quotation) devisBucket[q.id_quotation] = { ...(devisBucket[q.id_quotation] || {}), ...q };
     if (pagePayload.response.quotations.length && !pageQuotes.length) throw new Error('pagination devis : entrées reçues mais aucune reconnue');
   }
+  if (Number.isFinite(total) && quoteIds.size < total) throw new Error(`pagination devis : ${quoteIds.size}/${total} devis confirmés`);
   console.log(`[hiflow-sync] fin lecture devis : ${Object.keys(devisBucket).length} devis captés`);
 }
 
@@ -526,13 +530,6 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteBucket, devisBucket, audit);
     await loginHiflow(page, cred.email, cred.password);
     await lireMesTrajets(page, resaBucket);
-    // 23/11/2026 : « Mes devis » lu à chaque passage (pas de mise en cache comme les factures) — c'est
-    // justement ce qui détermine si une mission disponible garde son badge « Devis envoyé » ou disparaît.
-    try { await lireMesDevis(page, devisBucket); } catch (e) { statut = 'partiel'; detail = `devis: ${e.message}`; }
-    console.log(`[hiflow-sync] devis captés : ${Object.keys(devisBucket).length}`);
-    if (await fauteDeFacturesRecentes(SUPABASE_URL, SERVICE_KEY, USER_ID)) {
-      try { await lireMesFactures(page); facturesLues = true; } catch (e) { statut = 'partiel'; detail = `factures: ${e.message}`; }
-    }
     for (const region of REGIONS) {
       const regionStartedAt = new Date().toISOString();
       audit.current = { responses: 0, raw: 0, parsed: 0, oversize: 0, rejected: 0, errors: 0, pending: 0, repeated: 0, pages: new Set(), ids: new Set() };
@@ -581,6 +578,13 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       }
     }
     console.log(`[hiflow-sync] régions : ${regionsOk}/${REGIONS.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
+    // 23/11/2026 : « Mes devis » lu à chaque passage (pas de mise en cache comme les factures) — c'est
+    // justement ce qui détermine si une mission disponible garde son badge « Devis envoyé » ou disparaît.
+    try { await lireMesDevis(page, devisBucket); } catch (e) { statut = 'partiel'; detail = `devis: ${e.message}`; }
+    console.log(`[hiflow-sync] devis captés : ${Object.keys(devisBucket).length}`);
+    if (await fauteDeFacturesRecentes(SUPABASE_URL, SERVICE_KEY, USER_ID)) {
+      try { await lireMesFactures(page); facturesLues = true; } catch (e) { statut = 'partiel'; detail = `factures: ${e.message}`; }
+    }
     // Lecture ciblée des fiches de devis actifs, sans clic sur une action commerciale.
     const actifs = Object.values(devisBucket).filter(q => /^(pending|sent|submitted|waiting|en attente)$/i.test(q.statut) && /^\d{6,9}$/.test(String(q.id_journey)) && !(q.competences || []).some(x => /^(Plaque W|Plaque W garage obligatoire)$/i.test(x)));
     const candidats = [...new Set([...actifs.map(q => String(q.id_journey)), ...Object.values(missionsBucket).filter(m => /^\d{6,9}$/.test(String(m.external_id)) && !(m.vehicle?.competences || []).some(x => /^(Plaque W|Plaque W garage obligatoire)$/i.test(x))).map(m => String(m.external_id))])];
