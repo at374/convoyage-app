@@ -174,35 +174,29 @@ def resolve_header_stops(header, source_stops):
     # The operator's timetable sometimes names a stop that has multiple GTFS IDs
     # (e.g. opposite sides of a road). Resolve the ordered stop sequence as one path,
     # choosing the geographically continuous chain instead of an arbitrary ID.
-    columns = []
-    for label in header:
-        columns.append(stop_candidates(label, source_stops) if label else [])
-    states = {}
-    for index, candidates in enumerate(columns):
-        if not candidates:
-            continue
+    columns = [
+        (index, stop_candidates(label, source_stops))
+        for index, label in enumerate(header) if label
+    ]
+    if not columns:
+        raise ValueError("timetable header contains no resolvable stops")
+    states = {candidate_index: (0.0, [candidate_index])
+              for candidate_index in range(len(columns[0][1]))}
+    previous_candidates = columns[0][1]
+    for _, candidates in columns[1:]:
         next_states = {}
         for candidate_index, candidate in enumerate(candidates):
-            if index == 0 or not states:
-                next_states[candidate_index] = (0.0, [candidate_index])
-                continue
             best = min(
-                (cost + distance_m(columns[index - 1][previous_index], candidate), path + [candidate_index])
+                (cost + distance_m(previous_candidates[previous_index], candidate), path + [candidate_index])
                 for previous_index, (cost, path) in states.items()
             )
             next_states[candidate_index] = best
         states = next_states
-    if not states:
-        raise ValueError("timetable header contains no resolvable stops")
+        previous_candidates = candidates
     _, path = min(states.values(), key=lambda item: item[0])
-    resolved = []
-    cursor = 0
-    for candidates in columns:
-        if not candidates:
-            resolved.append(None)
-        else:
-            resolved.append(candidates[path[cursor]][0])
-            cursor += 1
+    resolved = [None] * len(header)
+    for (column_index, candidates), candidate_index in zip(columns, path):
+        resolved[column_index] = candidates[candidate_index][0]
     return resolved
 
 
