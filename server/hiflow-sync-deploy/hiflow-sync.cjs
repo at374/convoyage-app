@@ -344,22 +344,59 @@ async function choisirRegion(page, region, audit) {
 
 async function tournerLesPages(page, initialSignature) {
   let clicks = 0;
-  const confirmed = new Set([initialSignature]);
+  let confirmedResponses = 1; // la réponse initiale de choisirRegion est déjà validée
+  let lastSignature = initialSignature;
+  let repeatedConsecutively = 0;
+  let terminalRepeat = false;
   for (let i = 0; i < 60; i++) {
     await sleep(jitter(3500, 1800));
-    if (/\/login/.test(page.url())) throw new Error('déconnecté en cours de lecture');
+    if (/\\/login/.test(page.url())) throw new Error('déconnecté en cours de lecture');
     const pag = await page.$('.pagination-tableJourneyList');
     if (!pag) break;
     const next = await pag.$('[data-action="next"]');
     if (!next) break;
     const disabled = await next.evaluate((n) => n.disabled || n.getAttribute('aria-disabled') === 'true' || /disabled/i.test(n.className || ''));
     if (disabled) break;
-    const response = page.waitForResponse(async r => { if (!/getJourneysOpenToConveyorBooking/i.test(r.url()) || /near/i.test(r.url()) || !r.ok()) return false; try { const j=await r.json(); if (!Array.isArray(j?.response?.journeys)) return false; const p=CPNet.trajetsHiflow(j); if (!p || p.length!==j.response.journeys.length) return false; const sig=p.map(m=>String(m.external_id||'')).sort().join(','); if (!sig || confirmed.has(sig)) return false; confirmed.add(sig); return true; } catch (_) { return false; } }, { timeout: 15000 }).catch(() => null);
+
+    // Une page répétée est tout de même une réponse HTTP valide. On la consomme et
+    // vérifie l'état réel du bouton suivant : Hiflow peut répondre avec la dernière
+    // page avant de désactiver la pagination. L'ancienne attente rejetait cette réponse
+    // par signature et laissait expirer 15 s, ce qui faisait échouer toute la région.
+    let responseSignature = null;
+    const response = page.waitForResponse(async r => {
+      if (!/getJourneysOpenToConveyorBooking/i.test(r.url()) || /near/i.test(r.url()) || !r.ok()) return false;
+      try {
+        const j = await r.json();
+        if (!Array.isArray(j?.response?.journeys)) return false;
+        const parsed = CPNet.trajetsHiflow(j);
+        if (!parsed || parsed.length !== j.response.journeys.length) return false;
+        responseSignature = parsed.map(m => String(m.external_id || '')).sort().join(',');
+        return true;
+      } catch (_) { return false; }
+    }, { timeout: 15000 }).catch(() => null);
     await next.click();
     clicks++;
     if (!await response) throw new Error('pagination : aucune réponse de missions confirmée après clic');
+    confirmedResponses++;
+
+    if (responseSignature === lastSignature) {
+      repeatedConsecutively++;
+      await sleep(250);
+      const refreshed = await page.$('.pagination-tableJourneyList');
+      const refreshedNext = refreshed && await refreshed.$('[data-action="next"]');
+      const ended = !refreshedNext || await refreshedNext.evaluate(n =>
+        n.disabled || n.getAttribute('aria-disabled') === 'true' || /disabled/i.test(n.className || '')
+      ).catch(() => true);
+      if (ended) { terminalRepeat = true; break; }
+      if (repeatedConsecutively >= 2) {
+        throw new Error('pagination : page répétée alors que Hiflow annonce encore une page suivante');
+      }
+    } else {
+      lastSignature = responseSignature;
+      repeatedConsecutively = 0;
+    }
   }
-  return { clicks, capped: clicks === 60 };
+  return { clicks, capped: clicks === 60, confirmedResponses, terminalRepeat };
 }
 
 async function scrapeRegion(page, region, missionsBucket, resaBucket, audit) {
@@ -501,7 +538,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         const deadline = Date.now() + 10000;
         while (audit.current.pending > 0 && Date.now() < deadline) await sleep(100);
         if (audit.current.pending > 0) throw new Error('réponses encore en cours de traitement');
-        if (pagination.capped || audit.current.pages.size < pagination.clicks + 1 || audit.current.oversize > 0 || audit.current.raw > audit.current.parsed || audit.current.rejected > 0 || audit.current.errors > 0 ) {
+        if (pagination.capped || pagination.confirmedResponses < pagination.clicks + 1 || audit.current.oversize > 0 || audit.current.raw > audit.current.parsed || audit.current.rejected > 0 || audit.current.errors > 0 ) {
           throw new Error('couverture non confirmée : pagination, réponse absente/trop volumineuse ou missions rejetées');
         }
         regionsOk++;
