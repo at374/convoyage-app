@@ -538,6 +538,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   const confirmedRegions = new Map();
   const regionResults = [];
   let statut = 'ok', detail = null, regionsOk = 0, facturesLues = false;
+  let offsetCurseurHoraires = 0, horairesTraitees = 0;
   try {
     const page = await browser.newPage();
     armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteBucket, devisBucket, audit);
@@ -628,6 +629,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       if (!cursorResponse.ok) throw new Error('lecture curseur fiches Hiflow: '+cursorResponse.status);
       const cursorRows = await cursorResponse.json();
       offsetHoraires = Math.max(0, Number(cursorRows[0]?.position) || 0) % horairesIncomplets.length;
+      offsetCurseurHoraires = offsetHoraires;
     }
     const prioritairesHoraires = horairesIncomplets.slice(offsetHoraires).concat(horairesIncomplets.slice(0,offsetHoraires)).slice(0,4);
     // Les créneaux sont prioritaires : traiter quatre missions incomplètes par cycle,
@@ -637,16 +639,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     console.log('[hiflow-sync] option W diagnostic : '+(diagnosticVisible?'mission ciblée présente':'mission ciblée absente des données lues'));
     const limite = Date.now() + 30000;
     let confirms = 0, redirections = 0, nonConfirmes = 0, tentatives = 0;
-    let horairesTraitees = 0;
-    async function avancerCurseurHoraires(id) {
-      if (!horairesIncomplets.includes(id)) return;
-      horairesTraitees++;
-      const position = (offsetHoraires + horairesTraitees) % horairesIncomplets.length;
-      await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'plateforme_curseurs',
-        [{ user_id:USER_ID, platform:'Hiflow-details', position, updated_at:new Date().toISOString() }],
-        'user_id,platform');
-      console.log('[hiflow-sync] curseur fiches horaires enregistré après tentative : '+position+'/'+horairesIncomplets.length);
-    }
+    const noterTentativeHoraire = id => { if (horairesIncomplets.includes(id)) horairesTraitees++; };
     for (const id of ids) {
       const restant = limite - Date.now();
       if (restant <= 0) break;
@@ -687,7 +680,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
           }
         }
         const destination = new URL(page.url());
-        if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') { redirections++; if (id===diagnosticId) console.log('[hiflow-sync] option W diagnostic : redirection'); await avancerCurseurHoraires(id); continue; }
+        if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') { redirections++; if (id===diagnosticId) console.log('[hiflow-sync] option W diagnostic : redirection'); noterTentativeHoraire(id); continue; }
         // Read weekly opening hours from both address details without confusing them with appointment slots.
         try {
           const links = page.getByText(/^Voir le détail$/i);
@@ -884,6 +877,16 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     console.log('[hiflow-sync] couverture après fusion : '+JSON.stringify({total:currentAvailable.length,complete:currentAvailable.filter(r=>r.pickup_start&&r.pickup_end&&r.delivery_start&&r.delivery_end).length})); }
 
   await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'missions', rows, 'user_id,platform,external_id,kind');
+
+  // Persist the detail cursor only after the mission rows containing fetched appointment slots are durable.
+  if (horairesTraitees > 0) {
+    const totalHoraires = Math.max(1, horairesIncomplets.length);
+    const position = (offsetCurseurHoraires + horairesTraitees) % totalHoraires;
+    await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'plateforme_curseurs',
+      [{ user_id:USER_ID, platform:'Hiflow-details', position, updated_at:new Date().toISOString() }],
+      'user_id,platform');
+    console.log('[hiflow-sync] curseur fiches horaires enregistré après sauvegarde des missions : '+position+'/'+totalHoraires);
+  }
 
   // Sécurité (comme purgerApresLecture côté téléphone) : ne JAMAIS marquer « plus_vue » sur une lecture
   // incomplète (une région en échec = ses missions, pourtant peut-être toujours bien disponibles, seraient
