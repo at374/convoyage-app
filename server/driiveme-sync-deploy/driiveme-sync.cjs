@@ -763,13 +763,19 @@ async function runSync() {
             if (x.horaires && typeof x.horaires === 'object' && Object.keys(x.horaires).length && !(m.horaires && typeof m.horaires === 'object' && Object.keys(m.horaires).length)) m.horaires = x.horaires;
           }
           tentativesExistantes = new Map(lignes.map((x) => [x.external_id, Number(x.adresse_tentatives) || 0]));
-          aRelire = lignes.filter((x) => (!(x.origin && x.origin.street) || !(x.destination && x.destination.street) || !vehiculeComplet(x.vehicle)) && (Number(x.adresse_tentatives) || 0) < MAX_TENTATIVES_ADRESSE);
+          aRelire = lignes.filter((x) => (!(x.origin && x.origin.street) || !(x.destination && x.destination.street) || !vehiculeComplet(x.vehicle)) );
         }
       } catch (e) { console.error(`[driiveme-sync] vérification des missions déjà connues échouée (créneau jour conservé pour ce tour) : ${e.message}`); }
     }
     if (idsBucket.length && !connexion && !cloudflareBloque) {
       const idsNouveaux = idsBucket.filter((id) => !idsConnus.has(id));
-      const idsARattraper = aRelire.map((x) => x.external_id).filter((id) => missionsBucket[id]);
+      // Rotate exhausted candidates using ten-minute time slots; reserve at most two retry slots.
+      const incompletes = aRelire.filter(x => missionsBucket[x.external_id]);
+      const normales = incompletes.filter(x => (Number(x.adresse_tentatives)||0) < MAX_TENTATIVES_ADRESSE);
+      const epuisees = incompletes.filter(x => (Number(x.adresse_tentatives)||0) >= MAX_TENTATIVES_ADRESSE).sort((a,b)=>String(a.external_id).localeCompare(String(b.external_id)));
+      const offset = epuisees.length ? Math.floor(Date.now()/600000) % epuisees.length : 0;
+      const reprises = epuisees.slice(offset).concat(epuisees.slice(0,offset)).slice(0,2);
+      const idsARattraper = reprises.concat(normales).map(x=>x.external_id);
       // 06/12/2026 (Laurent : « on a toujours des heures non précisées et des véhicules non affichés ») :
       // `idsNouveaux.concat(idsARattraper).slice(0, DETAIL_MAX_PAR_APPEL)` donnait aux missions NEUVES une
       // priorité ABSOLUE sur tout le quota, le rattrapage ne recevant que ce qu'il en restait — en pratique
@@ -827,7 +833,7 @@ async function runSync() {
         if (estRattrapage) {
           if (adresseTrouvee) adressesTrouvees++; else adressesEchouees++;
         }
-        if (!adresseTrouvee) tentativesAJour[id] = (tentativesExistantes.get(id) || 0) + 1;
+        if (!adresseTrouvee) tentativesAJour[id] = Math.min(MAX_TENTATIVES_ADRESSE, (tentativesExistantes.get(id) || 0) + 1);
         await sleepAvecGigue(PAUSE_DETAIL_MS);
       }
       if (adressesTrouvees || adressesEchouees) console.log(`[driiveme-sync] rattrapage adresse/véhicule (missions déjà connues) : ${adressesTrouvees} récupérée(s), ${adressesEchouees} toujours sans adresse`);

@@ -222,3 +222,18 @@ test('old available mission recheck restores exact windows without overwriting o
   assert.ok(patch.pickup_end&&patch.delivery_end);
   assert.deepEqual(Object.keys(run(dm,{texte:'invalid'},m)),['last_seen_at']);
 });
+
+
+test('exhausted address retries rotate within a two-slot quota',()=>{
+  const start=source.indexOf('const incompletes = aRelire.filter');
+  const end=source.indexOf('const RATTRAPAGE_RESERVE',start);
+  assert.ok(start>=0&&end>start);
+  const rows=[1,2,3,4,5].map(i=>({external_id:String(i),adresse_tentatives:i===5?1:8}));
+  const bucket=Object.fromEntries(rows.map(x=>[x.external_id,{}]));
+  const run=new Function('aRelire','missionsBucket','MAX_TENTATIVES_ADRESSE','Date',source.slice(start,end)+';return idsARattraper;');
+  assert.deepEqual(run(rows,bucket,8,{now:()=>0}),['1','2','5']);
+  assert.deepEqual(run(rows,bucket,8,{now:()=>600000}),['2','3','5']);
+  assert.deepEqual(run(rows,bucket,8,{now:()=>1800000}),['4','1','5']);
+  assert.deepEqual(run([],{},8,{now:()=>0}),[]);
+  assert.match(source,/tentativesAJour\[id\] = Math\.min\(MAX_TENTATIVES_ADRESSE,/);
+});
