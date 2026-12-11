@@ -133,7 +133,7 @@ def official_tables(page):
 ALIASES = {
     "les epines": ("les epines", "epines"),
     "st michel": ("saint michel", "st michel"),
-    "gare": ("gare sncf", "gare"),
+    "gare": ("gare sncf",),
     "la poste": ("la poste centre ville", "la poste"),
     "jardin du nantet": ("jardins du nantet", "jardin du nantet"),
     "base kayak": ("base de kayak", "base kayak"),
