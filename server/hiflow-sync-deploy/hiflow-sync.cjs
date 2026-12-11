@@ -538,7 +538,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   const confirmedRegions = new Map();
   const regionResults = [];
   let statut = 'ok', detail = null, regionsOk = 0, facturesLues = false;
-  let offsetCurseurHoraires = 0, horairesTraitees = 0;
+  let offsetCurseurHoraires = 0, horairesTraitees = 0, totalHorairesCurseur = 0;
   try {
     const page = await browser.newPage();
     armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteBucket, devisBucket, audit);
@@ -620,6 +620,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     const horairesIncomplets = Object.values(missionsBucket).filter(m => /^\d{6,9}$/.test(String(m.external_id)) &&
       ['pickup_start','pickup_end','delivery_start','delivery_end'].some(k=>!m.dates?.[k]&&!m.reseau?.dates?.[k]))
       .map(m=>String(m.external_id)).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+    totalHorairesCurseur = horairesIncomplets.length;
     // Persistent per-user cursor: resume where the previous successful cycle stopped.
     let offsetHoraires = 0;
     if (horairesIncomplets.length) {
@@ -880,7 +881,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
 
   // Persist the detail cursor only after the mission rows containing fetched appointment slots are durable.
   if (horairesTraitees > 0) {
-    const totalHoraires = Math.max(1, horairesIncomplets.length);
+    const totalHoraires = Math.max(1, totalHorairesCurseur);
     const position = (offsetCurseurHoraires + horairesTraitees) % totalHoraires;
     await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'plateforme_curseurs',
       [{ user_id:USER_ID, platform:'Hiflow-details', position, updated_at:new Date().toISOString() }],
