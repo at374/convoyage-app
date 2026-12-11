@@ -651,10 +651,14 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
           const dates = {};
           for (const p of ['pickup','delivery']) {
             const a=p+'_start',b=p+'_end';
-            const pairs=windows.filter(w=>w[a]&&w[b]);
-            if(pairs.length && pairs.every(w=>w[a]===pairs[0][a]&&w[b]===pairs[0][b])) {
-              dates[a]=pairs[0][a]; dates[b]=pairs[0][b];
-            }
+            const starts=[...new Set(windows.map(w=>w[a]).filter(Boolean))];
+            const ends=[...new Set(windows.map(w=>w[b]).filter(Boolean))];
+            if(starts.length>1 || ends.length>1) continue;
+            const existing=missionsBucket[id].dates || {};
+            const start=starts[0] || existing[a], end=ends[0] || existing[b];
+            if(start && end && Date.parse(start)>Date.parse(end)) continue;
+            if(starts.length) dates[a]=starts[0];
+            if(ends.length) dates[b]=ends[0];
           }
           if(Object.keys(dates).length) {
             const m=missionsBucket[id];
