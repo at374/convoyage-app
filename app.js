@@ -3409,7 +3409,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           continue;
         }
         renderPending();
-        if(!onlyJonction&&!(panel.cpGeoTried ||= new Set()).has(scope)){
+        const geoAttemptKey=scope+'|'+(bt.dataset.transportRefreshAt||'initial');
+        if(!(panel.cpGeoTried ||= new Set()).has(geoAttemptKey)){
           const endpoints=scope==='Aller'?[[m,'origin']]:scope.startsWith('Jonction')?(livePositions.Jonction?[[next,'origin']]:[[m,'destination'],[next,'origin']]):scope.startsWith('Retour')?(livePositions.Retour?[]:[[m,'destination']]):[[m,'origin'],[m,'destination'],[next,'origin']];
           const manque=endpoints.filter(([mm,cote])=>{
             if(!mm)return false;const c=G.coordonnees(mm,cote);
@@ -3419,18 +3420,19 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             const centre=c&&c.precision==='gps'&&G.centreCommune&&G.centreCommune(mm,cote,Number(c.lat),Number(c.lng));
             return !c||c.precision==='departement'||(rue.length>3&&!!cle&&(!cache||!['adresse','gps'].includes(cache.precision))&&(c.precision==='ville'||c.precision==='rue'||c.precision==='gps'||centre));});
           if(manque.length){
-            panel.cpGeoTried.add(scope);
-            for(const [label,section] of Object.entries(transportDestinations))if(!section.hidden&&(!scope||label===scope||label.startsWith(scope+'@')))afficherRecherche(label,{percent:0,remainingMs:5500});
+            panel.cpGeoTried.add(geoAttemptKey);
+            panel.cpGeocodeAbort?.abort();
+            for(const [label,section] of Object.entries(transportDestinations))if(!section.hidden&&(!scope||label===scope||label.startsWith(scope+'@')))afficherRecherche(label,{percent:0,remainingMs:15000});
             const note=document.createElement('p');note.className='doux cp-transport-geo';note.setAttribute('role','status');
             note.textContent='📍 Recherche des coordonnées GPS des adresses…';panel.appendChild(note);
             const gpsAbort=new AbortController();
             panel.cpGeocodeAbort=gpsAbort;
             let gpsTimer;
-            const limit=new Promise(resolve=>{gpsTimer=setTimeout(()=>{gpsAbort.abort();resolve();},5500);});
+            const limit=new Promise(resolve=>{gpsTimer=setTimeout(()=>{gpsAbort.abort();resolve();},15000);});
             const geocoding=Promise.all(manque.map(async([mm,cote])=>{
               try{const r=await G.chercherPoint(mm,cote,u=>fetch(u,{signal:gpsAbort.signal}));if(!gpsAbort.signal.aborted&&r&&r.trouve&&r.cle){
                 const current=G.POINTS[r.cle];
-                if(!current||current.precision==='ville'||r.point.precision==='adresse'){
+                if(!current||({departement:0,ville:1,rue:2,adresse:3,gps:4}[r.point.precision]??-1)>({departement:0,ville:1,rue:2,adresse:3,gps:4}[current.precision]??-1)){
                   G.POINTS[r.cle]=r.point;gpsMem.pts[r.cle]=r.point;
                   ecrireLocal('cp_gps',gpsMem);
                 }
