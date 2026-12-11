@@ -8,6 +8,15 @@ on:
     paths:
       - 'data/gtfs/**'
       - 'transport-mission-hub.js'
+      # Toute évolution du moteur, de la couverture, des tarifs ou des preuves transport actualise la carte détaillée.
+      - 'transport-*.js'
+      - 'docs/VERIFICATION-RESEAUX.md'
+      - 'docs/TRANSMISSION-CHATGPT-TRANSPORTS-2026.md'
+      - 'docs/sources-tarifs/**'
+      - 'scripts/*gtfs*'
+      - 'scripts/*transport*'
+      - 'tests/*transport*.test.cjs'
+      - 'tests/*gtfs*.test.cjs'
       - 'transport-gtfs-federation.js'
       - 'transport-gtfs-index.js'
       - 'transport-gtfs-time.js'
