@@ -3,6 +3,11 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '25 3 * * *'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/build-bourg-saint-maurice.py'
+      - '.github/workflows/build-bourg-saint-maurice.yml'
   push:
     branches: [main]
     paths:
@@ -25,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -92,6 +97,7 @@ jobs:
           path: /tmp/bsm-pairs.json
           if-no-files-found: ignore
       - name: Publish changed GTFS and manifest
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
