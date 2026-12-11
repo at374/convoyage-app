@@ -2018,3 +2018,12 @@ test('GTFS direct trip compares two distinct stop pairs after walking routes are
  assert.equal(shown.length,1);
  assert.ok(shown[0].legs.some(l=>l.mode==='Tram'&&l.from===far.name));
 });
+
+test('un départ GPS dans la minute précédant la relance reste exclu',()=>{
+ const earliestDeparture=at(18,21);
+ const departure=new Date(Date.parse(earliestDeparture)-30000).toISOString();
+ const task={label:'Retour',from:STOP1,to:STOP2,earliestDeparture};
+ const journey={legs:[bus(departure,at(18,45),STOP1,STOP2)]};
+ assert.ok(H.assess(journey,{...task,liveGps:true}).reasons.includes('départ avant la relance'));
+ assert.ok(!H.assess(journey,task).reasons.some(reason=>reason.startsWith('départ avant')));
+});

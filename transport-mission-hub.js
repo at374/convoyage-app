@@ -947,7 +947,8 @@ function assess(j,task,fareFor){
  const margin=marginFor(task),deadline=ms(task.plannedArrivalDeadline||(task.windowKind==='arrival'&&Number.isFinite(task.windowStartMs)?new Date(task.windowStartMs).toISOString():task.latestArrival)),earliest=ms(task.earliestDeparture);
  // Pour une fenêtre de prise en charge, l'avance se calcule depuis son début (ex. 09:00), pas sa fin (11:50).
  const slack=Number.isFinite(deadline)&&Number.isFinite(arr)?Math.floor((deadline-arr)/60000):null;
- if(Number.isFinite(earliest)&&Number.isFinite(dep)&&dep<earliest-(task.afterMissedTransport?0:60000))reasons.push(task.afterMissedTransport?'départ avant la relance':'départ avant la fin de la mission précédente');
+ const departEnDirect=task.afterMissedTransport||task.liveGps;
+ if(Number.isFinite(earliest)&&Number.isFinite(dep)&&dep<earliest-(departEnDirect?0:60000))reasons.push(departEnDirect?'départ avant la relance':'départ avant la fin de la mission précédente');
  if(slack!==null&&slack<margin)reasons.push(slack<0?'arrivée après l’heure de mission':'marge insuffisante ('+slack+' min, '+margin+' min requises)');
  // Ne pas proposer un train arrivant des heures trop tôt comme solution à une prise en charge.
  // La fenêtre peut être élargie explicitement par un futur scénario horaire multi-jours.
