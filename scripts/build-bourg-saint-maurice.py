@@ -12,6 +12,7 @@ import io
 import json
 import re
 import sys
+import urllib.parse
 import urllib.request
 import unicodedata
 import zipfile
@@ -151,11 +152,12 @@ def osm_stop_candidates(label):
     # The archived operator GTFS can omit a stop newly present on its current timetable.
     # In that case accept only an exact, named public-transport platform from OSM inside
     # the operator feed's local bounds; otherwise fail closed rather than invent a point.
+    pattern = "(?i)^" + re.escape(label) + "$"
     query = (
-        '[out:json][timeout:15];'
-        'nwr["name"~"(?i)^' + re.escape(label) + '$"]'
-        '["highway"="bus_stop"](45.56,6.72,45.63,6.85);'
-        'out center;'
+        '[out:json][timeout:15];('
+        'nwr["name"~"' + pattern + '"]["highway"="bus_stop"](45.56,6.72,45.63,6.85);'
+        'nwr["name"~"' + pattern + '"]["public_transport"="platform"](45.56,6.72,45.63,6.85);'
+        ');out center;'
     )
     request = urllib.request.Request(
         "https://overpass-api.de/api/interpreter",
