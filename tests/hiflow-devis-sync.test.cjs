@@ -442,3 +442,17 @@ test('Hiflow appointment detail cursor is persisted per user and advanced after 
   assert.ok(source.includes('const ids ='));
   assert.ok(source.includes('prioritairesHoraires,...diagnostic,...prioritaires,...candidats'));
 });
+
+
+test('Hiflow deploy workflow reconciles the 10-minute Cloud Scheduler job',()=>{
+ const workflow=fs.readFileSync(require('node:path').join(__dirname,'../.github/workflows/deploy-hiflow-sync.yml'),'utf8');
+ assert.ok(workflow.includes('gcloud scheduler jobs describe hiflow-sync-10min'));
+ assert.ok(workflow.includes('gcloud scheduler jobs update http hiflow-sync-10min'));
+ assert.ok(workflow.includes('gcloud scheduler jobs create http hiflow-sync-10min'));
+ assert.ok(workflow.includes('--schedule="*/10 * * * *"'));
+ assert.ok(workflow.includes('--uri="$URL/sync"'));
+ assert.ok(workflow.includes('--update-headers="X-Sync-Secret=$SYNC_SECRET"'));
+ assert.ok(workflow.includes('--headers="X-Sync-Secret=$SYNC_SECRET"'));
+ assert.ok(workflow.includes('--oidc-service-account-email=299030325133-compute@developer.gserviceaccount.com'));
+ assert.ok(workflow.includes('echo "::add-mask::$SYNC_SECRET"'));
+});
