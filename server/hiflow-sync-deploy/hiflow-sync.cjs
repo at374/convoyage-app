@@ -637,6 +637,16 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     console.log('[hiflow-sync] option W diagnostic : '+(diagnosticVisible?'mission ciblée présente':'mission ciblée absente des données lues'));
     const limite = Date.now() + 30000;
     let confirms = 0, redirections = 0, nonConfirmes = 0, tentatives = 0;
+    let horairesTraitees = 0;
+    async function avancerCurseurHoraires(id) {
+      if (!horairesIncomplets.includes(id)) return;
+      horairesTraitees++;
+      const position = (offsetHoraires + horairesTraitees) % horairesIncomplets.length;
+      await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'plateforme_curseurs',
+        [{ user_id:USER_ID, platform:'Hiflow-details', position, updated_at:new Date().toISOString() }],
+        'user_id,platform');
+      console.log('[hiflow-sync] curseur fiches horaires enregistré après tentative : '+position+'/'+horairesIncomplets.length);
+    }
     for (const id of ids) {
       const restant = limite - Date.now();
       if (restant <= 0) break;
@@ -677,7 +687,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
           }
         }
         const destination = new URL(page.url());
-        if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') { redirections++; if (id===diagnosticId) console.log('[hiflow-sync] option W diagnostic : redirection'); continue; }
+        if (destination.origin !== BASE_URL || destination.pathname !== '/transfer/'+id+'/quotation') { redirections++; if (id===diagnosticId) console.log('[hiflow-sync] option W diagnostic : redirection'); await avancerCurseurHoraires(id); continue; }
         // Read weekly opening hours from both address details without confusing them with appointment slots.
         try {
           const links = page.getByText(/^Voir le détail$/i);
@@ -711,6 +721,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
         for (const q of Object.values(devisBucket).filter(q => String(q.id_journey) === id && !/^(rejected|deleted|refused|cancelled|expired|draft)$/i.test(q.statut))) q.competences = ['Plaque W'];
         if (missionsBucket[id]) { const m = missionsBucket[id]; m.vehicle = {...(m.vehicle || {}), competences:[...new Set([...(m.vehicle?.competences || []).filter(x=>x !== 'Plaque W non obligatoire'),'Plaque W'])]}; }
         confirms++;
+        await avancerCurseurHoraires(id);
       } catch (e) {
         nonConfirmes++;
         const path = (() => { try { const u = new URL(page.url()); return u.origin === BASE_URL ? u.pathname : 'redirection-externe'; } catch (_) { return 'url-indisponible'; } })();
@@ -719,17 +730,10 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
           const rubrique = await page.getByText(/Services complémentaires/i).and(page.locator(':visible')).count().catch(()=>0);
           console.log('[hiflow-sync] option W diagnostic : service non confirmé · rubrique visible='+Boolean(rubrique));
         }
+        await avancerCurseurHoraires(id);
       }
     }
     console.log('[hiflow-sync] option W fiches ciblées : '+confirms+' confirmées / '+ids.length+' ciblées · '+tentatives+' tentatives · '+redirections+' redirections · '+nonConfirmes+' sans confirmation');
-    // Advance only after the detail-reading loop completed without a fatal exception.
-    if (horairesIncomplets.length && prioritairesHoraires.length) {
-      const nextPosition = (offsetHoraires + prioritairesHoraires.length) % horairesIncomplets.length;
-      await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'plateforme_curseurs',
-        [{ user_id:USER_ID, platform:'Hiflow-details', position:nextPosition, updated_at:new Date().toISOString() }],
-        'user_id,platform');
-      console.log('[hiflow-sync] curseur fiches horaires enregistré : '+nextPosition+'/'+horairesIncomplets.length);
-    }
 
   } catch (e) {
     statut = 'erreur';
