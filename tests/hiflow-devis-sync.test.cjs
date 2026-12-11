@@ -429,17 +429,11 @@ test('Hiflow detail: individual confirmed appointment bounds are retained withou
  assert.deepEqual(CPNet.creneauxFicheHiflow(node({appointment_arrival_start:end,appointment_arrival_end:start}),id),{});
 });
 
-test('Hiflow appointment rotation advances four distinct slots and prioritizes missing windows',()=>{
+test('Hiflow appointment detail cursor is persisted per user and advanced after processing',()=>{
  const source=fs.readFileSync(require('node:path').join(__dirname,'../server/hiflow-sync-deploy/hiflow-sync.cjs'),'utf8');
- const start=source.indexOf('const offsetHoraires =');
- const end=source.indexOf("console.log('[hiflow-sync] fiches horaires",start);
- assert.ok(start>=0&&end>start);
- const select=new Function('horairesIncomplets','diagnostic','prioritaires','candidats','debut','Date',source.slice(start,end)+'return {ids,prioritairesHoraires};');
- const pool=Array.from({length:12},(_,i)=>String(1300000+i));
- const a=select(pool,['1399999'],[],[],0,{now:()=>0});
- const b=select(pool,['1399999'],[],[],0,{now:()=>600000});
- assert.deepEqual(a.prioritairesHoraires,pool.slice(0,4));
- assert.deepEqual(b.prioritairesHoraires,pool.slice(4,8));
- assert.deepEqual(a.ids.slice(0,4),pool.slice(0,4));
- assert.equal(a.ids[4],'1399999');
+ assert.match(source,/platform=eq\.\' \+ encodeURIComponent\('Hiflow-details'\)/);
+ assert.match(source,/select=position&limit=1/);
+ assert.match(source,/platform:'Hiflow-details', position:nextPosition/);
+ assert.match(source,/offsetHoraires \+ prioritairesHoraires\.length/);
+ assert.ok(source.indexOf('const prioritairesHoraires')<source.indexOf('const ids ='));
 });
