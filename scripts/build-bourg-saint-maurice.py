@@ -21,7 +21,7 @@ SOURCE = "https://www.lesarcs.com/fr/guide-pratique-les-arcs/se-deplacer-et-se-s
 START_DATE = "20261212"
 END_DATE = "20270424"
 BOUNDS = [45.56, 6.72, 45.63, 6.85]
-TIME_RE = re.compile(r"^\\d{1,2}:\\d{2}$")
+TIME_RE = re.compile(r"^\d{1,2}:\d{2}$")
 
 
 def normalize(value):
@@ -228,7 +228,7 @@ def build_gtfs(timetables, source_stops):
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         def table(name, header, rows):
             stream = io.StringIO(newline="")
-            writer = csv.writer(stream, lineterminator="\\n")
+            writer = csv.writer(stream, lineterminator="\n")
             writer.writerow(header.split(","))
             writer.writerows(rows)
             archive.writestr(name + ".txt", stream.getvalue().encode("utf-8"))
@@ -275,7 +275,7 @@ def main():
         "service_days": "daily",
     })
     manifest.get("errors", {}).pop("navettes-bourg-saint-maurice", None)
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"La Ronde GTFS: {trips} courses, {stops} arrêts, {START_DATE}–{END_DATE}")
 
 
