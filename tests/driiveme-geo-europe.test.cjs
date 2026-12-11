@@ -1,6 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const G=require('../server/driiveme-sync-deploy/geo-europe.cjs');
+const AppGeo=require('../geo.js');
 test('European postal references correct unique foreign matches and preserve ambiguous or French names',async()=>{
  const rows=Array.from({length:30000},(_,i)=>[String(i),'Commune fictive '+i,'01',0,0]);rows.push(['67482','Strasbourg','67',48,7]);
  const fixtures=[['Korntal-Münchingen','70825',['DE']],['Milano','20121',['IT']],['Bruxelles','1000',['BE']],['Genève','1201',['CH']],['Ville ambiguë','12345',['DE','IT']],['Strasbourg','67000',['DE']]];
@@ -11,4 +12,12 @@ test('European postal references correct unique foreign matches and preserve amb
  for(const [i,p] of ['DE','IT','BE','CH'].entries()){assert.equal(missions[i].origin.country_code,p);assert.equal(missions[i].from_department,null);}
  assert.equal(missions[4].origin.country_code,undefined);
  assert.equal(missions[5].from_department,'67');
+});
+
+test('Munich Airport postal code 85356 matches its municipal address in the European geography check',async()=>{
+ await AppGeo.chargerCodesPostauxEurope('DE',async()=>({ok:true,json:async()=>[['85356','Freising','BY','091','09178']]}));
+ assert.equal(AppGeo.verifierCodePostalEurope('München','DE','85356'),true);
+ assert.equal(AppGeo.verifierCodePostalEurope('Munich','DE','85356'),true);
+ assert.equal(AppGeo.verifierCodePostalEurope('Muenchen','DE','85356'),true);
+ assert.equal(AppGeo.verifierCodePostalEurope('München','DE','85354'),false);
 });

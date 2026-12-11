@@ -300,6 +300,9 @@
     // Swiss UID register: https://www.uid.admin.ch/Detail.aspx?uid_id=CHE-142.507.802
     if (String(pays).toUpperCase() === 'CH' && normaliserPostalEurope(postal) === '1215' &&
         ['le grand saconnex','grand saconnex'].includes(normCommune(nom).replace(/-/g,' '))) return true;
+    // Munich Airport is addressed as München-Flughafen (85356), while postal reference lists Freising.
+    if (String(pays).toUpperCase() === 'DE' && normaliserPostalEurope(postal) === '85356' &&
+        ['munchen','munich','muenchen'].includes(normCommune(nom))) return true;
     return (index.get(normaliserPostalEurope(postal)) || []).some(v => normCommune(v.nom) === normCommune(nom));
   }
   const paysEuropeShards = new Map(), paysEuropePending = new Map();
