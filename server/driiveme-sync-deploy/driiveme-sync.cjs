@@ -391,8 +391,11 @@ async function dmVilleEtranger(page, codePays, nomVille, cache) {
   return cache[cle];
 }
 async function dmPages(page, cote, idVille) {
-  const out = new Map(); let pages = 0, retente = false, complet = false;
-  for (let p = 1; p <= MAX_PAGES; p++) {
+  const url = env('SUPABASE_URL'), key = env('SUPABASE_SERVICE_ROLE_KEY'), userId = env('DRIIVEME_USER_ID');
+  const cle = 'DriiveMe-page:' + cote + ':' + idVille;
+  const debutPage = Math.max(1, await lireCurseur(url, key, userId, cle));
+  const out = new Map(); let pages = 0, retente = false, complet = false, repetee = false;
+  for (let p = debutPage; p < debutPage + MAX_PAGES; p++) {
     if (p > 1) await sleepAvecGigue(PAUSE_PAGE_MS);
     const q = (cote === 'arrivee' ? 'departureCityId=&arrivalCityId=' + idVille : 'departureCityId=' + idVille + '&arrivalCityId=') + '&minDate=&vehicleType=0&driverType=&page=' + p;
     const r = await dmFetch(page, '/fr-FR/component/transport-list?' + q, {});
@@ -410,9 +413,12 @@ async function dmPages(page, cote, idVille) {
     if (x.cartes < TAILLE_PAGE) { complet = true; break; }
     // Une page pleine sans nouvel identifiant indique une pagination répétée ou bloquée :
     // arrêter immédiatement sans la déclarer complète, pour ne pas valider une couverture fictive.
-    if (nouveaux === 0) break;
+    if (nouveaux === 0) { repetee = true; break; }
   }
-  return { missions: [...out.values()], pages, complet };
+  // A resumed segment never proves complete coverage of the entire search.
+  const suivante = complet || repetee ? 1 : debutPage + MAX_PAGES;
+  await ecrireCurseur(url, key, userId, suivante, cle);
+  return { missions: [...out.values()], pages, complet: complet && debutPage === 1 };
 }
 
 // Traite un lot de départements/côtés sur une page déjà connectée. Isolé de runSync() pour pouvoir le
