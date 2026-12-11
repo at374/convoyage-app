@@ -1,0 +1,110 @@
+name: Refresh Bourg-Saint-Maurice La Ronde winter GTFS
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 3 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build-bourg-saint-maurice.py'
+      - '.github/workflows/build-bourg-saint-maurice.yml'
+  workflow_run:
+    workflows: ['Build regional GTFS (Oùra extracts + official mirrors)', 'Build regional GTFS (Oùra extracts \\+ official mirrors)']
+    types: [completed]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: bourg-saint-maurice-winter
+  cancel-in-progress: false
+jobs:
+  rebuild:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build from the official current winter timetable and stop coordinates
+        run: |
+          python3 -I scripts/build-bourg-saint-maurice.py \
+            data/gtfs/navettes-bourg-saint-maurice.zip \
+            data/gtfs/navettes-bourg-saint-maurice.zip \
+            data/gtfs/manifest.json
+      - name: Validate GTFS structure, dates, and actual local routes
+        run: |
+          python3 -I - <<'PY'
+          import csv, io, json, zipfile
+          from pathlib import Path
+          path=Path('data/gtfs/navettes-bourg-saint-maurice.zip')
+          with zipfile.ZipFile(path) as z:
+              names=set(z.namelist())
+              required={'agency.txt','routes.txt','stops.txt','calendar.txt','trips.txt','stop_times.txt'}
+              assert required <= names, required-names
+              def rows(name):
+                  return list(csv.DictReader(io.TextIOWrapper(z.open(name), encoding='utf-8')))
+              routes=rows('routes.txt'); trips=rows('trips.txt'); times=rows('stop_times.txt'); calendar=rows('calendar.txt')
+              assert {r['route_id'] for r in routes} == {'A','B'}
+              assert len(trips) >= 70, len(trips)
+              assert len(rows('stops.txt')) >= 15
+              assert calendar == [{
+                  'service_id':'winter-daily','monday':'1','tuesday':'1','wednesday':'1','thursday':'1',
+                  'friday':'1','saturday':'1','sunday':'1','start_date':'20261212','end_date':'20270424'
+              }], calendar
+              by_trip={}
+              for item in times: by_trip.setdefault(item['trip_id'],[]).append(item)
+              assert set(by_trip) == {x['trip_id'] for x in trips}
+              for trip_id, seq in by_trip.items():
+                  seq.sort(key=lambda x:int(x['stop_sequence']))
+                  assert len(seq) >= 2, trip_id
+                  assert len({x['stop_id'] for x in seq}) >= 2, trip_id
+                  assert all(int(seq[i]['stop_sequence']) < int(seq[i+1]['stop_sequence']) for i in range(len(seq)-1)), trip_id
+          manifest=json.loads(Path('data/gtfs/manifest.json').read_text())
+          entry=manifest['networks']['navettes-bourg-saint-maurice']
+          assert entry['trips'] >= 70 and entry['service_end']=='20270424', entry
+          print('La Ronde winter GTFS:',len(trips),'courses,',len(rows('stops.txt')),'arrêts')
+          PY
+      - name: Find stop pairs from the generated archive and test the live local GTFS engine
+        run: |
+          python3 -I scripts/moteurs_regionaux_paires.py /tmp/bsm-pairs.json navettes-bourg-saint-maurice
+          node scripts/verifier-moteurs-regionaux.cjs /tmp/bsm-pairs.json
+          python3 - <<'PY'
+          import json
+          rows=json.load(open('/tmp/bsm-pairs.json'))
+          group=[x for x in rows if x.get('id')=='navettes-bourg-saint-maurice']
+          assert group, 'No La Ronde stop pairs generated'
+          usable=[x for x in group if x.get('from') and x.get('to')]
+          assert len(usable)>=3, group
+          assert all(not x.get('error') and x.get('status')!='calendrier_expire' for x in usable), usable
+          print('Actual local engine routes:',len(usable))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bourg-saint-maurice-winter-real-engine
+          path: /tmp/bsm-pairs.json
+          if-no-files-found: ignore
+      - name: Publish changed GTFS and manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- data/gtfs/navettes-bourg-saint-maurice.zip data/gtfs/manifest.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'data(transports): publish Bourg-Saint-Maurice winter shuttle'
+          published=false
+          for i in 1 2 3 4; do
+            git fetch origin main
+            if git rebase origin/main && git push origin HEAD:main; then published=true; break; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          if [ "$published" != true ]; then echo "::error::GTFS publication failed"; exit 1; fi
