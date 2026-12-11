@@ -147,10 +147,10 @@ def read_source_stops(path):
             return list(csv.DictReader(text))
 
 
-def resolve_stop(label, source_stops):
+def stop_candidates(label, source_stops):
     target = normalize(label)
     aliases = ALIASES.get(target, (target,))
-    matches = []
+    matches = {}
     for stop in source_stops:
         name = normalize(stop.get("stop_name"))
         if any(name == alias or name.endswith(" " + alias) or alias in name for alias in aliases):
@@ -158,23 +158,52 @@ def resolve_stop(label, source_stops):
                 lat, lon = float(stop["stop_lat"]), float(stop["stop_lon"])
             except (KeyError, TypeError, ValueError):
                 continue
-            matches.append((stop, lat, lon, name))
+            matches[stop.get("stop_id")] = (stop, lat, lon, name)
     if not matches:
         raise ValueError("official GTFS stop not found for timetable stop: " + label)
-    matches.sort(key=lambda item: (len(item[3]), item[0].get("stop_id", "")))
-    chosen = matches[0]
-    for other in matches[1:]:
-        # Duplicate IDs for the same physical stop are acceptable only when their coordinates
-        # are effectively co-located; materially different matches need an explicit resolution.
-        dlat = abs(chosen[1] - other[1]) * 111_000
-        dlon = abs(chosen[2] - other[2]) * 75_000
-        if dlat + dlon > 100:
-            raise ValueError(
-                f"ambiguous stop {label!r}: "
-                f"{chosen[0].get('stop_id')} {chosen[0].get('stop_name')!r} vs "
-                f"{other[0].get('stop_id')} {other[0].get('stop_name')!r}"
+    return sorted(matches.values(), key=lambda item: (len(item[3]), item[0].get("stop_id", "")))
+
+
+def distance_m(left, right):
+    dlat = (left[1] - right[1]) * 111_000
+    dlon = (left[2] - right[2]) * 75_000
+    return (dlat * dlat + dlon * dlon) ** 0.5
+
+
+def resolve_header_stops(header, source_stops):
+    # The operator's timetable sometimes names a stop that has multiple GTFS IDs
+    # (e.g. opposite sides of a road). Resolve the ordered stop sequence as one path,
+    # choosing the geographically continuous chain instead of an arbitrary ID.
+    columns = []
+    for label in header:
+        columns.append(stop_candidates(label, source_stops) if label else [])
+    states = {}
+    for index, candidates in enumerate(columns):
+        if not candidates:
+            continue
+        next_states = {}
+        for candidate_index, candidate in enumerate(candidates):
+            if index == 0 or not states:
+                next_states[candidate_index] = (0.0, [candidate_index])
+                continue
+            best = min(
+                (cost + distance_m(columns[index - 1][previous_index], candidate), path + [candidate_index])
+                for previous_index, (cost, path) in states.items()
             )
-    return chosen[0]
+            next_states[candidate_index] = best
+        states = next_states
+    if not states:
+        raise ValueError("timetable header contains no resolvable stops")
+    _, path = min(states.values(), key=lambda item: item[0])
+    resolved = []
+    cursor = 0
+    for candidates in columns:
+        if not candidates:
+            resolved.append(None)
+        else:
+            resolved.append(candidates[path[cursor]][0])
+            cursor += 1
+    return resolved
 
 
 def minute_of_day(clock):
@@ -183,7 +212,6 @@ def minute_of_day(clock):
 
 
 def build_gtfs(timetables, source_stops):
-    resolved = {}
     routes = []
     trips = []
     stop_times = []
@@ -191,11 +219,10 @@ def build_gtfs(timetables, source_stops):
     for route_id, direction, header, rows in timetables:
         if route_id not in routes:
             routes.append(route_id)
-        for column, stop_name in enumerate(header):
-            if not stop_name:
-                continue
-            item = resolved.setdefault(stop_name, resolve_stop(stop_name, source_stops))
-            seen_stops[item["stop_id"]] = item
+        resolved = resolve_header_stops(header, source_stops)
+        for item in resolved:
+            if item is not None:
+                seen_stops[item["stop_id"]] = item
         direction_name = (
             "Centre Nautique" if route_id == "A" and direction == 0 else
             "Les Épines" if route_id == "A" else "Boucle Funiculaire"
@@ -211,7 +238,7 @@ def build_gtfs(timetables, source_stops):
                 if value < previous:
                     raise ValueError(f"non-monotonic timetable row on route {route_id}: {row}")
                 previous = value
-                stop = resolved[stop_name]
+                stop = resolved[sequence - 1]
                 entries.append((stop, clock, sequence))
             if len(entries) < 2:
                 continue
