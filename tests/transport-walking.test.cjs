@@ -175,17 +175,25 @@ test('cumulative walking budget includes endpoint gaps without confirming missin
  const result=w.assessJourney(row,task,walks);assert.equal(result.status,'partial');assert.equal(result.realizable,false);
  });
 
-test('single pedestrian provider rejects direct distances above 3 km without a request',async t=>{
+test('single pedestrian provider routes direct distances above 3 km before journey feasibility is assessed',async t=>{
+ const end={lat:46,lon:6.121};
+ const dlat=(end.lat-from.lat)*Math.PI/180,dlon=(end.lon-from.lon)*Math.PI/180;
+ const q=Math.sin(dlat/2)**2+Math.cos(from.lat*Math.PI/180)*Math.cos(end.lat*Math.PI/180)*Math.sin(dlon/2)**2;
+ const meters=12742000*Math.asin(Math.sqrt(q)),seconds=Math.round(meters/1.2);
+ const data=response(from,end);
+ for(const summary of [data.trip.summary,data.trip.legs[0].summary]){
+  summary.length=meters/1000;summary.time=seconds;
+ }
  let calls=0;
- const router=w.createRouter({ignFallback:false,intervalMs:0,fetcher:async()=>{calls++;return new Response(JSON.stringify(response()));}});
+ const router=w.createRouter({ignFallback:false,intervalMs:0,fetcher:async()=>{calls++;return new Response(JSON.stringify(data));}});
  t.after(()=>router.dispose());
- assert.equal((await router.route(from,{lat:46,lon:6.121})).status,'walk_limit_exceeded');
- assert.equal(calls,0);
- assert.equal((await router.route(from,to)).status,'calculated');
- assert.equal(calls,1);
+ const route=await router.route(from,end);
+ assert.equal(calls,1,'le routeur doit demander le vrai chemin');
+ assert.equal(route.status,'calculated');
+ assert.ok(route.distanceMeters>3000);
 });
 
-test('single pedestrian provider counts endpoint gaps in the 3 km budget',async t=>{
+test('single pedestrian provider preserves measured routes whose endpoint gaps push the total over 3 km',async t=>{
  const end={lat:from.lat+0.0269,lon:from.lon};
  const snapped={lat:from.lat+0.00005,lon:from.lon};
  const data=response(snapped,end);
@@ -194,8 +202,10 @@ test('single pedestrian provider counts endpoint gaps in the 3 km budget',async 
  }
  const router=w.createRouter({ignFallback:false,intervalMs:0,fetcher:async()=>new Response(JSON.stringify(data))});
  t.after(()=>router.dispose());
- assert.equal(w.validateValhalla(data,from,end).status,'calculated');
- assert.equal((await router.route(from,end)).status,'walk_limit_exceeded');
+ const route=await router.route(from,end);
+ assert.equal(route.status,'calculated');
+ assert.ok(route.distanceMeters+route.startGapMeters+route.endGapMeters>3000,
+  'l’évaluation du trajet complet doit appliquer la limite aux distances mesurées et aux écarts');
 });
 
 test('a rejected walking leg rejects the complete journey even without a distance metric',()=>{
@@ -221,4 +231,22 @@ test('endpoint timing allowance respects the five minute arrival margin',()=>{
  assert.equal(w.assessJourney(row,task,walks).status,'arrival_too_late');
  walks.egress.endpointsMatched=false;
  assert.equal(w.assessJourney(row,task,walks).doorArrival,null);
+});
+
+
+test('routeur calcule un vrai itinéraire piéton quand les points sont séparés de plus de 3 km',async t=>{
+ const a={lat:45.900,lon:6.120},b={lat:45.940,lon:6.120};
+ const dlat=(b.lat-a.lat)*Math.PI/180,dlon=(b.lon-a.lon)*Math.PI/180;
+ const q=Math.sin(dlat/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dlon/2)**2;
+ const meters=12742000*Math.asin(Math.sqrt(q));
+ const data={trip:{status:0,units:'kilometers',summary:{time:Math.round(meters/1.2),length:meters/1000,has_ferry:false},
+  legs:[{summary:{time:Math.round(meters/1.2),length:meters/1000,has_ferry:false},shape:encode([a,b]),
+   maneuvers:[{travel_mode:'pedestrian',travel_type:'foot',length:meters/1000,time:Math.round(meters/1.2)}]}]}};
+ let calls=0;
+ const router=w.createRouter({ignFallback:false,intervalMs:0,fetcher:async()=>{calls++;return new Response(JSON.stringify(data));}});
+ t.after(()=>router.dispose());
+ const route=await router.route(a,b);
+ assert.equal(calls,1,'la séparation à vol d’oiseau ne doit pas bloquer le calcul réel');
+ assert.equal(route.status,'calculated');
+ assert.ok(route.distanceMeters>3000);
 });

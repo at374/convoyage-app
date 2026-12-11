@@ -2027,3 +2027,21 @@ test('un départ GPS dans la minute précédant la relance reste exclu',()=>{
  assert.ok(H.assess(journey,{...task,liveGps:true}).reasons.includes('départ avant la relance'));
  assert.ok(!H.assess(journey,task).reasons.some(reason=>reason.startsWith('départ avant')));
 });
+
+
+test('une liaison initiale éloignée compare le bus local avant toute requête de marche',async()=>{
+ const farStop={lat:HOME.lat+0.04,lon:HOME.lon};
+ const destination=MISSION;
+ const vehicle=bus(at(7,50),at(8,20),farStop,destination,{provider:'SNCF',line:'TER'});
+ vehicle.mode='Train';
+ const local=bus(at(7,0),at(7,40),HOME,farStop,{provider:'SIBRA',line:'Ligne locale'});
+ const order=[];
+ const router={route:async()=>{order.push('walk');return {status:'unavailable'};}};
+ const regional={enabled:()=>true,run:async()=>{order.push('regional');return [{source:'SIBRA',legs:[local]}];}};
+ const task={label:'Aller',from:HOME,to:destination,latestArrival:at(9,0),walkMaxMeters:3000};
+ const completed=await H.completeWalks({source:'SNCF',legs:[vehicle],missing:[]},task,router,null,regional);
+ assert.deepEqual(order,['regional'],'le réseau local est consulté avant le routeur piéton');
+ assert.equal(completed.legs[0].line,'Ligne locale');
+ assert.equal(completed.legs.some(l=>l.kind==='walk'),false);
+ assert.deepEqual(H.missingWalkLabels(completed,task),[]);
+});

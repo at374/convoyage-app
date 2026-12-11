@@ -168,30 +168,27 @@ function walkingBudgetSeconds(r){return r.durationSeconds+Math.ceil(Math.max(0,w
 function createRouter(options={}){
  const primary=createSingleRouter(options);
  if(options.mode==='bicycle')return primary;
- if(options.ignFallback===false)return {...primary,async route(from,to){
-  if(point(from)&&point(to)&&distance(from,to)>3000)return {status:'walk_limit_exceeded'};
-  const result=await primary.route(from,to);
-  return result.status==='calculated'&&walkingBudgetMeters(result)>3000?{status:'walk_limit_exceeded'}:result;
- }};
+ if(options.ignFallback===false)return primary;
  const fallback=createSingleRouter({...options,endpoint:IGN_ENDPOINT,ign:true,intervalMs:Math.max(1000,options.intervalMs??1000),maxRequests:options.maxRequests??8});
  let disposed=false;
  return {...primary,async route(from,to){
   if(!point(from)||!point(to)||disposed)return primary.route(from,to);
-  if(distance(from,to)>3000)return {status:'walk_limit_exceeded'};
   const first=await primary.route(from,to);
   if(disposed||first.status==='cancelled')return first;
-  // IGN has an independent bounded request budget; exhausting Valhalla must not disable it.
-  if(first.status==='calculated'&&walkingBudgetMeters(first)<=3000&&first.endpointsMatched)return first;
+  // Obtain a real route before applying the cumulative journey walking limit. A single access
+  // or egress leg can exceed 3 km while a local bus/tram substitute may still make the trip feasible.
+  if(first.status==='calculated'&&first.endpointsMatched)return first;
   const second=await fallback.route(from,to);
-  if(second.status==='calculated'&&walkingBudgetMeters(second)<=3000&&second.endpointsMatched)return second;
-  if(first.status==='calculated'&&second.status==='calculated'&&walkingBudgetMeters(first)<=3000&&walkingBudgetMeters(second)<=3000){
-   // Preserve the unverified status; prefer the geometry closest to both requested endpoints.
+  if(disposed||second.status==='cancelled')return second;
+  if(second.status==='calculated'&&second.endpointsMatched)return second;
+  if(first.status==='calculated'&&second.status==='calculated'){
+   // Preserve the unverified status; prefer geometry closest to both requested endpoints.
    const gap=r=>Math.max(r.startGapMeters??Infinity,r.endGapMeters??Infinity);
    return gap(second)<gap(first)?second:first;
   }
-  if(first.status==='calculated'&&walkingBudgetMeters(first)<=3000)return first;
-  if(second.status==='calculated'&&walkingBudgetMeters(second)<=3000)return second;
-  return first.status==='calculated'||second.status==='calculated'?{status:'walk_limit_exceeded'}:second;
+  if(first.status==='calculated')return first;
+  if(second.status==='calculated')return second;
+  return second;
  },dispose(){disposed=true;primary.dispose();fallback.dispose();},stats(){return {...primary.stats(),ign:fallback.stats()};}};
 }
 function instant(value){
