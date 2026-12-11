@@ -470,6 +470,19 @@ async function lireMesDevis(page, devisBucket) {
     await next.click({timeout:5000});
     const pageResponse = await nextResponse;
     if (!pageResponse) throw new Error('pagination devis : aucune nouvelle réponse Hiflow confirmée après clic');
+    // Only log pagination-shaped numeric parameters, never credentials, headers or full URLs.
+    try {
+      const req = pageResponse.request();
+      const fields = {};
+      const collect = (obj) => {
+        for (const [k,v] of Object.entries(obj || {})) {
+          if (/^(page|pageNumber|pageIndex|currentPage|offset|limit|start|length|perPage|pageSize)$/i.test(k) && /^\d{1,8}$/.test(String(v))) fields[k] = Number(v);
+        }
+      };
+      collect(Object.fromEntries(new URL(req.url()).searchParams));
+      try { collect(req.postDataJSON()); } catch (_) {}
+      console.log('[hiflow-sync] devis pagination paramètres numériques : '+JSON.stringify(fields));
+    } catch (_) {}
     const pagePayload = await pageResponse.json();
     if (!Array.isArray(pagePayload?.response?.quotations)) throw new Error('pagination devis : format de réponse non reconnu');
     const pageQuotes = CPNet.devisHiflow(pagePayload) || [];
