@@ -393,3 +393,22 @@ test('trajetsHiflow : une région valide sans mission est une liste vide, pas un
   assert.equal(CPNet.trajetsHiflow({ response: {} }), null);
   assert.equal(CPNet.trajetsHiflow({ response: { journeys: [{}] } }), null);
 });
+
+
+test('quotation pagination reports cap and repeated pages without discarding captured quotes',async()=>{
+ const source=fs.readFileSync(require('node:path').join(__dirname,'../server/hiflow-sync-deploy/hiflow-sync.cjs'),'utf8');
+ const start=source.indexOf('const debutPagination = Date.now();'),end=source.indexOf('  console.log(`[hiflow-sync] fin lecture devis',start);
+ assert.ok(start>=0&&end>start);
+ const run=new Function('page','parsed','devisBucket','CPNet','Date','return (async()=>{'+source.slice(start,end)+'})()');
+ const scenario=async({repeat=false,cap=false,timeout=false}={})=>{
+  let clicks=0,clock=0;const bucket={'1':{id_quotation:'1'}};
+  const next={count:async()=>1,evaluate:async()=>!cap&&!repeat&&!timeout&&clicks===2,isVisible:async()=>true,click:async()=>{clicks++;}};
+  const page={url:()=> 'https://example.invalid',locator:()=>({first:()=>next}),waitForResponse:async()=>({json:async()=>({response:{quotations:[{id_quotation:String(repeat?1:clicks+1)}]}})})};
+  const promise=run(page,[bucket['1']],bucket,{devisHiflow:p=>p.response.quotations},{now:()=>timeout?clock++*91000:0});
+  return {promise,bucket};
+ };
+ let x=await scenario();await x.promise;assert.deepEqual(Object.keys(x.bucket),['1','2','3']);
+ x=await scenario({repeat:true});await assert.rejects(x.promise,/page répétée/);assert.deepEqual(Object.keys(x.bucket),['1']);
+ x=await scenario({cap:true});await assert.rejects(x.promise,/budget atteint/);assert.equal(Object.keys(x.bucket).length,21);
+ x=await scenario({timeout:true});await assert.rejects(x.promise,/budget atteint/);assert.deepEqual(Object.keys(x.bucket),['1']);
+});
