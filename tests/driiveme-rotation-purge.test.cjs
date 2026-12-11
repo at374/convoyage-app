@@ -166,8 +166,8 @@ test('DriiveMe pagination does not certify a repeated full page as complete', as
   assert.ok(start >= 0 && end > start);
   const ids = Array.from({length:20}, (_,i)=>({external_id:String(100000+i),fee:100}));
   const parse = () => ({cartes:20,missions:ids});
-  const dmPages = new Function('MAX_PAGES','TAILLE_PAGE','PAUSE_PAGE_MS','sleepAvecGigue','CPDriiveMe','dmFetch',source.slice(start,end)+';return dmPages;')(
-    10,20,3000,async()=>{}, {parseListe:parse}, async()=>({statut:200,texte:'page'})
+  const dmPages = new Function('MAX_PAGES','TAILLE_PAGE','PAUSE_PAGE_MS','sleepAvecGigue','CPDriiveMe','dmFetch','env','lireCurseur','ecrireCurseur',source.slice(start,end)+';return dmPages;')(
+    10,20,3000,async()=>{}, {parseListe:parse}, async()=>({statut:200,texte:'page'}),()=> 'test',async()=>0,async()=>{}
   );
   const result = await dmPages({},'depart','city-1');
   assert.equal(result.pages,2);
@@ -179,9 +179,9 @@ test('DriiveMe pagination confirms completion only after a short final page', as
   const start = source.indexOf('async function dmPages(');
   const end = source.indexOf('// Traite un lot de départements', start);
   let call=0;
-  const dmPages = new Function('MAX_PAGES','TAILLE_PAGE','PAUSE_PAGE_MS','sleepAvecGigue','CPDriiveMe','dmFetch',source.slice(start,end)+';return dmPages;')(
+  const dmPages = new Function('MAX_PAGES','TAILLE_PAGE','PAUSE_PAGE_MS','sleepAvecGigue','CPDriiveMe','dmFetch','env','lireCurseur','ecrireCurseur',source.slice(start,end)+';return dmPages;')(
     10,20,3000,async()=>{}, {parseListe:()=>({cartes:++call===1?20:7,missions:Array.from({length:call===1?20:7},(_,i)=>({external_id:String(call*1000+i),fee:100}))})},
-    async()=>({statut:200,texte:'page'})
+    async()=>({statut:200,texte:'page'}),()=> 'test',async()=>0,async()=>{}
   );
   const result=await dmPages({},'depart','city-1');
   assert.equal(result.pages,2);
@@ -192,9 +192,9 @@ test('DriiveMe pagination reaching its page cap with full pages remains incomple
   const start = source.indexOf('async function dmPages(');
   const end = source.indexOf('// Traite un lot de départements', start);
   let page=0;
-  const dmPages = new Function('MAX_PAGES','TAILLE_PAGE','PAUSE_PAGE_MS','sleepAvecGigue','CPDriiveMe','dmFetch',source.slice(start,end)+';return dmPages;')(
+  const dmPages = new Function('MAX_PAGES','TAILLE_PAGE','PAUSE_PAGE_MS','sleepAvecGigue','CPDriiveMe','dmFetch','env','lireCurseur','ecrireCurseur',source.slice(start,end)+';return dmPages;')(
     10,20,3000,async()=>{}, {parseListe:()=>({cartes:20,missions:Array.from({length:20},(_,i)=>({external_id:String(++page*1000+i),fee:100}))})},
-    async()=>({statut:200,texte:'page'})
+    async()=>({statut:200,texte:'page'}),()=> 'test',async()=>0,async()=>{}
   );
   const result=await dmPages({},'depart','city-1');
   assert.equal(result.pages,10);
@@ -236,4 +236,24 @@ test('exhausted address retries rotate within a two-slot quota',()=>{
   assert.deepEqual(run(rows,bucket,8,{now:()=>1800000}),['4','1','5']);
   assert.deepEqual(run([],{},8,{now:()=>0}),[]);
   assert.match(source,/tentativesAJour\[id\] = Math\.min\(MAX_TENTATIVES_ADRESSE,/);
+});
+
+test('pagination resumes independently and never certifies a resumed segment',async()=>{
+ const start=source.indexOf('async function dmPages('),end=source.indexOf('// Traite un lot de départements',start);
+ const cursors=new Map(), requested=[]; let current=0, blocked=false;
+ const run=new Function('MAX_PAGES','TAILLE_PAGE','PAUSE_PAGE_MS','sleepAvecGigue','CPDriiveMe','dmFetch','env','lireCurseur','ecrireCurseur',source.slice(start,end)+';return dmPages;')(
+ 10,20,0,async()=>{}, {parseListe:()=>({cartes:current===25?1:20,missions:[{external_id:String(current),fee:100}]})},
+ async(_,url)=>{current=Number(new URL(url,'https://example.invalid').searchParams.get('page'));requested.push(current);return {statut:blocked?429:200,texte:'page'};},
+ ()=> 'test',async(u,k,id,c)=>cursors.get(c)||0,async(u,k,id,p,c)=>cursors.set(c,p));
+ assert.equal((await run({},'depart','1')).complet,false);
+ assert.equal(cursors.get('DriiveMe-page:depart:1'),11);
+ assert.equal((await run({},'depart','1')).complet,false);
+ assert.equal(cursors.get('DriiveMe-page:depart:1'),21);
+ blocked=true;await assert.rejects(run({},'depart','1'),/429/);blocked=false;
+ assert.equal(cursors.get('DriiveMe-page:depart:1'),21);
+ assert.equal((await run({},'depart','1')).complet,false);
+ assert.equal(cursors.get('DriiveMe-page:depart:1'),1);
+ await run({},'arrivee','1');
+ assert.equal(cursors.get('DriiveMe-page:arrivee:1'),11);
+ assert.equal(cursors.get('DriiveMe-page:depart:1'),1);
 });
