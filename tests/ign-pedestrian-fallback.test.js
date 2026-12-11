@@ -15,9 +15,16 @@ test('reject invalid IGN geometry and units',()=>{
  assert.throws(()=>validateIGN({...data,distanceUnit:'kilometer'},from,to));
  assert.throws(()=>validateIGN({...data,geometry:{type:'LineString',coordinates:[[0,0],[1,1]]}},from,to));
 });
-test('reject more than 3 km without network',async()=>{
- const router=createRouter({fetcher:async()=>{throw Error('unexpected network call');}});
- try{assert.equal((await router.route(from,{lat:46.23,lon:6.23})).status,'walk_limit_exceeded');assert.equal(router.stats().requests,0);}finally{router.dispose();}
+test('a route beyond 3 km is requested from both real-route providers before feasibility is decided',async()=>{
+ const calls=[],router=createRouter({endpoint:'https://valhalla-long-walk.example/route',intervalMs:0,fetcher:async url=>{
+  calls.push(url);throw Error('provider unavailable in this negative-path regression');
+ }});
+ try{
+  assert.equal((await router.route(from,{lat:46.23,lon:6.23})).status,'unavailable');
+  assert.equal(calls.length,2,'Valhalla and IGN should each be queried for the actual path');
+  assert.equal(router.stats().requests,1);
+  assert.equal(router.stats().ign.requests,1);
+ }finally{router.dispose();}
 });
 
 test('IGN retries a Valhalla route with an unmatched destination',async()=>{
