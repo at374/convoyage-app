@@ -482,9 +482,9 @@
           for (const [source,target] of [['departure','pickup'],['arrival','delivery']]) {
             const a = parisVersIso(dt['appointment_'+source+'_start']);
             const b = parisVersIso(dt['appointment_'+source+'_end']);
-            if (a && b && Date.parse(a)<=Date.parse(b)) {
-              out[target+'_start']=a; out[target+'_end']=b;
-            }
+            if (a && b && Date.parse(a)>Date.parse(b)) continue;
+            if (a) out[target+'_start']=a;
+            if (b) out[target+'_end']=b;
           }
           if (Object.keys(out).length) found.push(out);
         }
@@ -495,10 +495,12 @@
     const result = {};
     for (const p of ['pickup','delivery']) {
       const a=p+'_start', b=p+'_end';
-      const pairs=found.filter(x=>x[a]&&x[b]);
-      if(pairs.length && pairs.every(x=>x[a]===pairs[0][a]&&x[b]===pairs[0][b])) {
-        result[a]=pairs[0][a]; result[b]=pairs[0][b];
-      }
+      const starts=[...new Set(found.map(x=>x[a]).filter(Boolean))];
+      const ends=[...new Set(found.map(x=>x[b]).filter(Boolean))];
+      if(starts.length>1 || ends.length>1) continue;
+      if(starts.length && ends.length && Date.parse(starts[0])>Date.parse(ends[0])) continue;
+      if(starts.length) result[a]=starts[0];
+      if(ends.length) result[b]=ends[0];
     }
     return result;
   }
