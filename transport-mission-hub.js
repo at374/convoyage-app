@@ -8,7 +8,7 @@
  */
 (function(root){
 'use strict';
-const VERSION='hub-20261208-walk-priority';
+const VERSION='hub-20261211-early-local-transit-and-real-walks';
 function lowMemoryDevice(win=root){
  try{if(win.CPNatif?.modeMemoireReduite?.()===true)return true;}catch(_){}
  return Number(win.navigator?.deviceMemory)>0&&Number(win.navigator.deviceMemory)<=3;
@@ -617,13 +617,21 @@ async function completeWalks(j,task,router,scooter,regional){
   return null;
  };
  const footLeg=async(a,b,fromName,toName,{startMs,endMs})=>{
+  // Interroger d'abord le réseau local pour une liaison dont la séparation géographique dépasse
+  // 800 m : le routeur piéton peut mesurer une marche routière réelle supérieure à 3 km, mais
+  // ne doit pas empêcher la recherche d'un bus/tram qui dessert l'arrêt ou l'adresse.
+  let substituteAttempted=false;
+  if(meters(a,b)>REGIONAL_WALK_THRESHOLD_M){
+   substituteAttempted=true;
+   const sub=await trySubstituteLongWalk(a,b,fromName,toName,{startMs,endMs});
+   if(sub)return sub;
+  }
   const r=await call(a,b);if(!r)return null;
   if(r.endpointsMatched===false)missing.push('positions GPS de marche non vérifiées : '+(fromName||'départ')+' → '+(toName||'arrivée'));
   const walkMax=Number.isFinite(task.walkMaxMeters)?task.walkMaxMeters:null;
-  // Marche longue dans une zone desservie par un réseau local (Mobilités M à Grenoble…) : comparer d'abord
-  // au bus/tram plutôt que d'imposer silencieusement une marche d'une heure (signalé le 19/11/2026,
-  // marches de 4,7 et 5,4 km vers Seyssins alors que le réseau M dessert la zone).
-  if(r.distanceMeters>REGIONAL_WALK_THRESHOLD_M){
+  // Conserver la comparaison post-calcul : un détour piéton réel peut dépasser le seuil même
+  // quand les points sont proches à vol d'oiseau. Ne relancer qu'une seule recherche locale.
+  if(r.distanceMeters>REGIONAL_WALK_THRESHOLD_M&&!substituteAttempted){
    const sub=await trySubstituteLongWalk(a,b,fromName,toName,{startMs,endMs});
    if(sub)return sub;
   }
