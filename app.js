@@ -1422,7 +1422,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     document.dispatchEvent(new CustomEvent('cp-arrivee', { detail: { key: t.key } }));
     suiviMaj();
   }
-  function suiviMaj(force = false) {
+  function suiviMaj() {
     clearTimeout(suiviTimer); suiviTimer = null;
     const missions = missionsASuivre();
     const suiviStore = Object.assign({}, lireLocal(SUIVI_CONVOYAGE_KEY, {}));
@@ -1434,11 +1434,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     // GPS ponctuel toutes les 10 min uniquement pendant la fenêtre d'une mission acceptée.
     // Hors mission, un réveil unique est posé à T-1 h de la prochaine prise en charge, sans demander la position.
     const gpsDisponible = natif || !!navigator.geolocation;
+    const now = Date.now(), elapsed = suiviDerniereLectureAt > 0 ? Math.max(0, now - suiviDerniereLectureAt) : SUIVI_CONVOYAGE_INTERVALLE_MS;
+    const echantillonDu = suiviDerniereLectureAt === 0 || elapsed >= SUIVI_CONVOYAGE_INTERVALLE_MS;
     if (!suiviRefus && !document.hidden && gpsDisponible) {
-      const now = Date.now(), elapsed = suiviDerniereLectureAt > 0 ? Math.max(0, now - suiviDerniereLectureAt) : SUIVI_CONVOYAGE_INTERVALLE_MS;
-      const echantillonDu = force || suiviDerniereLectureAt === 0 || elapsed >= SUIVI_CONVOYAGE_INTERVALLE_MS;
       const delay = missions.length ? (echantillonDu ? SUIVI_CONVOYAGE_INTERVALLE_MS : Math.max(1000, SUIVI_CONVOYAGE_INTERVALLE_MS - elapsed)) : delaiAvantProchainSuivi();
-      if (delay !== null) suiviTimer = setTimeout(() => { suiviTimer = null; suiviMaj(true); }, delay);
+      if (delay !== null) suiviTimer = setTimeout(() => { suiviTimer = null; suiviMaj(); }, delay);
     }
     // Le point officiel de livraison est résolu en tâche de fond, sans maintenir le GPS allumé.
     for (const { m } of missions) { try { pointsMission(m).catch(() => { }); } catch (_) { } }
@@ -1447,7 +1447,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (natif) {
       try {
         if (missions.length && !suiviRefus) {
-          if (force || !suiviDerniereLectureAt || Date.now() - suiviDerniereLectureAt >= SUIVI_CONVOYAGE_INTERVALLE_MS) suiviDerniereLectureAt = Date.now();
+          if (echantillonDu) suiviDerniereLectureAt = now;
           const cible = missions.slice().sort((a, b) => Date.parse(a.t.pickup || '') - Date.parse(b.t.pickup || ''))[0];
           const origine = G.coordonnees(cible.m, 'origin');
           const dest = G.coordonnees(cible.m, 'destination');
@@ -1478,8 +1478,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     }
     if (!actif) { suiviDedans.clear(); return; }
     // Web : une lecture unique espacée d'au moins 10 min, jamais watchPosition.
-    const lireMaintenant = force || Date.now() - suiviDerniereLectureAt >= SUIVI_CONVOYAGE_INTERVALLE_MS;
-    if (!lireMaintenant || suiviLectureEnCours) return;
+    if (!echantillonDu || suiviLectureEnCours) return;
     if (!suiviLectureEnCours) {
       suiviLectureEnCours = true; suiviDerniereLectureAt = Date.now();
       navigator.geolocation.getCurrentPosition(pos => {
@@ -1488,7 +1487,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       }, e => {
         suiviLectureEnCours = false;
         if (e && e.code === 1) { suiviRefus = true; clearTimeout(suiviTimer); suiviTimer = null; toast('Suivi d’arrivée impossible : localisation refusée (réglages du téléphone)'); }
-      }, { enableHighAccuracy: false, maximumAge: 5 * 60000, timeout: 25000 });
+      }, { enableHighAccuracy: false, maximumAge: 0, timeout: 25000 });
     }
   }
   if (typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', () => {
