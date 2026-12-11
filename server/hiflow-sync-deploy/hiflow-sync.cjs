@@ -1010,9 +1010,9 @@ async function runSync() {
 const server = http.createServer(async (req, res) => {
   if (req.url === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ status: 'ok' })); return; }
   if (req.method !== 'POST' || req.url !== '/sync') { res.writeHead(404, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'not_found' })); return; }
-  // Cloud Run IAM authentication is the sole access control for this private service.
-  // Cloud Scheduler calls it with an OIDC token from its dedicated service account.
-  // Do not duplicate that control with a shared secret header stored in GitHub Actions.
+  // Preserve the application authentication guard until Cloud Run IAM is verified.
+  const expected = process.env.HIFLOW_SYNC_SECRET;
+  if (!expected || req.headers['x-sync-secret'] !== expected) { res.writeHead(401, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'unauthorized' })); return; }
   try {
     const result = await runSync();
     res.writeHead(200, { 'Content-Type': 'application/json' });

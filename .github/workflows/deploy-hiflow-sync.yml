@@ -44,26 +44,5 @@ jobs:
           gcloud run services update "$SERVICE" --project=convoyage-ultra --region="$REGION" --image="$IMAGE" --quiet
           REVISION="$(gcloud run services describe "$SERVICE" --project=convoyage-ultra --region="$REGION" --format='value(status.latestReadyRevisionName)')"
           echo "Cloud Run revision active: $REVISION"
-          if [ "$SERVICE" = "hiflow-sync" ]; then
-            URL="$(gcloud run services describe hiflow-sync --project=convoyage-ultra --region=europe-west1 --format='value(status.url)')"
-            SCHEDULER_SA="299030325133-compute@developer.gserviceaccount.com"
-            test -n "$URL"
-            # The service remains private: Cloud Scheduler is the only invoker via OIDC.
-            gcloud run services update hiflow-sync --project=convoyage-ultra --region=europe-west1 --no-allow-unauthenticated --quiet
-            gcloud run services add-iam-policy-binding hiflow-sync --project=convoyage-ultra --region=europe-west1 \
-              --member="serviceAccount:$SCHEDULER_SA" --role="roles/run.invoker" --quiet
-            if gcloud scheduler jobs describe hiflow-sync-10min --project=convoyage-ultra --location=europe-west1 >/dev/null 2>&1; then
-              gcloud scheduler jobs update http hiflow-sync-10min --project=convoyage-ultra --location=europe-west1 \
-                --schedule="*/10 * * * *" --time-zone="Europe/Paris" \
-                --uri="$URL/sync" --http-method=POST \
-                --oidc-service-account-email="$SCHEDULER_SA" \
-                --oidc-token-audience="$URL" --attempt-deadline=540s
-            else
-              gcloud scheduler jobs create http hiflow-sync-10min --project=convoyage-ultra --location=europe-west1 \
-                --schedule="*/10 * * * *" --time-zone="Europe/Paris" \
-                --uri="$URL/sync" --http-method=POST \
-                --oidc-service-account-email="$SCHEDULER_SA" \
-                --oidc-token-audience="$URL" --attempt-deadline=540s
-            fi
-            gcloud scheduler jobs describe hiflow-sync-10min --project=convoyage-ultra --location=europe-west1 --format='yaml(name,state,schedule,timeZone,httpTarget.uri,httpTarget.oidcToken.serviceAccountEmail)'
-          fi
+          # Scheduler configuration is managed separately by the cloud administrator.
+          # Never remove the application secret guard or change IAM during image deployment.
