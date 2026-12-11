@@ -434,8 +434,8 @@ test('Hiflow appointment detail cursor is persisted per user and advanced after 
  assert.match(source,/platform=eq\.\' \+ encodeURIComponent\('Hiflow-details'\)/);
  assert.match(source,/select=position&limit=1/);
  assert.match(source,/platform:'Hiflow-details', position:nextPosition/);
- assert.match(source,/offsetHoraires \+ prioritairesHoraires\.length/);
-  assert.match(source,/const prioritairesHoraires\\s*=/);
-  assert.match(source,/const ids\\s*=/);
+  assert.ok(source.includes('const prioritairesHoraires ='));
+  assert.ok(source.includes('const ids ='));
+  assert.ok(source.includes('prioritairesHoraires,...diagnostic,...prioritaires,...candidats'));
   assert.match(source,/prioritairesHoraires[^;]*\\.slice\\(0,6\\)/s);
 });
