@@ -6561,7 +6561,8 @@ function render(host,v,walkMaxKm){
  // mission d'une solution).
  const foundSomething=!!(coreTimeline.length||timeline.length||(v.total||0)>0);
  const errsAll=Object.entries(v.errors||{});
- const errs=errsAll.filter(([n])=>!(foundSomething&&/^local_/.test(n)));
+ // A successful alternative does not establish coverage of another consulted network.
+ const errs=errsAll;
  const consulted=Object.entries(v.received||{}).filter(([n])=>!errsAll.some(([e])=>e===n));
  if(v.done&&(errs.length||consulted.length)){
   const d=el(doc,'details','cp-hub-diag');d.appendChild(el(doc,'summary',null,'Moteurs consultés ('+(errs.length+consulted.length)+')'));
