@@ -386,3 +386,10 @@ test('horairesHiflow : extrait les sept jours, les coupures et les jours fermés
   assert.equal(h.jours.samedi,null);
   assert.equal(h.jours.dimanche,null);
 });
+
+
+test('trajetsHiflow : une région valide sans mission est une liste vide, pas une réponse invalide', () => {
+  assert.deepEqual(CPNet.trajetsHiflow({ response: { journeys: [] } }), []);
+  assert.equal(CPNet.trajetsHiflow({ response: {} }), null);
+  assert.equal(CPNet.trajetsHiflow({ response: { journeys: [{}] } }), null);
+});

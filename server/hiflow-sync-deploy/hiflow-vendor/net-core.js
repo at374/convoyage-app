@@ -251,7 +251,9 @@
   }
   function trajetsHiflow(json) {
     const l = json && isObj(json.response) && Array.isArray(json.response.journeys) ? json.response.journeys : null;
-    if (!l || !l.length || !isObj(l[0]) || l[0].id_journey == null) return null;
+    if (!l) return null;
+    if (l.length === 0) return []; // réponse régionale valide sans mission disponible
+    if (!isObj(l[0]) || l[0].id_journey == null) return null;
     if (isObj(l[0].booking)) return null;   // V98 : getJourneyBilling (« Mes factures ») = trajets DÉJÀ réservés, jamais des missions disponibles
     return l.filter(isObj).map(j => {
       const id = clean(j.id_journey); if (!/^\d{5,10}$/.test(id)) return null;
