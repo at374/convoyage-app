@@ -1,47 +1,47 @@
 {
- "generatedAt": "2026-12-11T17:41:49.072Z",
+ "generatedAt": "2026-12-11T19:56:24.281Z",
  "endpoint": "https://convoyage-otp2-glqa2uqrtq-od.a.run.app/otp/gtfs/v1",
  "origin": "https://at374.github.io",
- "testDate": "2026-12-12",
+ "testDate": "2026-12-16",
  "axes": [
   {
    "id": "amberieu-lyon",
-   "ms": 987,
+   "ms": 3212,
    "journeys": 6,
    "walkLegsWithPath": 12,
    "walkLegs": 12
   },
   {
    "id": "chambery-stjulien",
-   "ms": 1180,
+   "ms": 1991,
+   "journeys": 2,
+   "walkLegsWithPath": 5,
+   "walkLegs": 5
+  },
+  {
+   "id": "annecy-geneve",
+   "ms": 895,
    "journeys": 4,
    "walkLegsWithPath": 10,
    "walkLegs": 10
   },
   {
-   "id": "annecy-geneve",
-   "ms": 1005,
-   "journeys": 6,
-   "walkLegsWithPath": 15,
-   "walkLegs": 15
-  },
-  {
    "id": "annecy-annemasse",
-   "ms": 680,
-   "journeys": 1,
-   "walkLegsWithPath": 2,
-   "walkLegs": 2
+   "ms": 526,
+   "journeys": 2,
+   "walkLegsWithPath": 4,
+   "walkLegs": 4
   },
   {
    "id": "archamps-geneve",
-   "ms": 933,
-   "journeys": 4,
-   "walkLegsWithPath": 12,
-   "walkLegs": 12
+   "ms": 672,
+   "journeys": 2,
+   "walkLegsWithPath": 7,
+   "walkLegs": 7
   },
   {
    "id": "epagny-cran",
-   "ms": 327,
+   "ms": 621,
    "journeys": 6,
    "walkLegsWithPath": 13,
    "walkLegs": 13
@@ -49,7 +49,7 @@
  ],
  "firstCall": {
   "status": 200,
-  "ms": 285,
+  "ms": 4691,
   "allowOrigin": "https://at374.github.io"
  },
  "preflight": {
