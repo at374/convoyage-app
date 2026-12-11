@@ -77,3 +77,12 @@ test('les recherches nationales simultanées puis répétées réutilisent le m�
  await query(4,'2026-11-26',3000);
  assert.equal(loads,2);
 });
+
+test('local GTFS loader receives the worker budget rather than a fixed 30 seconds',async()=>{
+ const vm=require('node:vm');const budgets=[];
+ const context={self:{},importScripts(){},CPGTFSLoader:{loadResource:async(resource,options)=>{budgets.push(options.timeoutMs);return {files:{},index:{}};}}};
+ vm.runInNewContext(w+"\nself.testFeed=feedFor;",context);
+ await context.self.testFeed(['https://example.test/sibra.zip'],'2026-12-16',85000);
+ assert.deepEqual(budgets,[85000]);
+ assert.match(hub,/loadTimeoutMs:payload.loadTimeoutMs\?\?Math.max\(1000,timeoutMs-5000\)/);
+});

@@ -2310,7 +2310,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=official-stop-names-20261208');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=load-budget-20261211');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -2335,7 +2335,7 @@ function makeProviders(r,opts={}){
     if(!workerPending.size)stopWorker(error);
     reject(error);},timeoutMs);
    workerPending.set(id,{resolve,reject,t});
-   try{worker.postMessage({id,...payload,lowMemory:lowMemoryDevice(r)});}catch(e){workerPending.delete(id);clearTimeout(t);noteWorkerFail('postMessage: '+(e&&e.message||e));reject(e);scheduleIdle();}
+   try{worker.postMessage({id,...payload,loadTimeoutMs:payload.loadTimeoutMs??Math.max(1000,timeoutMs-5000),lowMemory:lowMemoryDevice(r)});}catch(e){workerPending.delete(id);clearTimeout(t);noteWorkerFail('postMessage: '+(e&&e.message||e));reject(e);scheduleIdle();}
   });
   return {run,dispose,releaseIdle};
  };
@@ -2346,7 +2346,7 @@ function makeProviders(r,opts={}){
  r.addEventListener?.('convoyage-memory-pressure',releaseIdleWorkers);
  Object.defineProperty(P,'dispose',{value:()=>{r.removeEventListener?.('convoyage-memory-pressure',releaseIdleWorkers);nationalLoads.abort();nationalFeedCaches.forEach(cache=>cache.clear());localWorker.dispose();connectionWorker.dispose();nationalWorker.dispose();}});
  const workerCall=(payload,timeoutMs)=>(payload.op==='national'?nationalWorker:payload.op==='correspondances'?connectionWorker:localWorker).run(payload,timeoutMs);
- const workerRows=(key,urls,date,from,to,extra)=>workerCall({key,urls,date,from,to,radius:3000,...extra});
+ const workerRows=(key,urls,date,from,to,extra,budget)=>workerCall({key,urls,date,from,to,radius:3000,...extra},budget);
  // 21/11/2026 (Laurent : « l'écran se fige pendant la recherche ») : la recherche de correspondances
  // (nearbyTransferTrips même réseau + CPGTFSFederation.crossNetworkTrips entre réseaux, jusqu'à 28 paires
  // de réseaux) est le calcul le plus lourd de toute la recherche transport et tournait sur le fil principal.
@@ -2456,12 +2456,12 @@ function makeProviders(r,opts={}){
      const radiusMeters=Math.max(5000,Number.isFinite(task.walkMaxMeters)&&task.walkMaxMeters>0?task.walkMaxMeters*1.5:5000);
      // Calcul hors du fil de l'écran (Web Worker) ; en cas d'échec du worker, ancien calcul sur le fil principal (même résultat).
      let rows=null,_viaWorker=false,_feedInfo=null,localFeed=null,workerCandidates=null,workerFrequencyWindows=null;
-     if(canWorker()){_viaWorker=true;try{({rows,candidates:workerCandidates,frequencyWindows:workerFrequencyWindows}=await workerRows(id+'|'+date,urls,date,pt(task.from),pt(task.to),{clock,arriveBy:!!w.arriveBy,directMeters:meters(pt(task.from),pt(task.to)),radius:radiusMeters,includeFlex:typeof opts.onFlexCandidates==='function'||!!opts.flexBookings}));}catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}}
+     if(canWorker()){_viaWorker=true;try{({rows,candidates:workerCandidates,frequencyWindows:workerFrequencyWindows}=await workerRows(id+'|'+date,urls,date,pt(task.from),pt(task.to),{clock,arriveBy:!!w.arriveBy,directMeters:meters(pt(task.from),pt(task.to)),radius:radiusMeters,includeFlex:typeof opts.onFlexCandidates==='function'||!!opts.flexBookings},P['local_'+id].timeoutMs||90000));}catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}}
      if(rows===null){
       _viaWorker=false;
       let promise=cache.get(id+'|'+date);
       if(!promise){
-       promise=r.CPGTFSLoader.loadResource(resource,{fetcher,indexServiceDates:[date],retainSourceTables:false});
+       promise=r.CPGTFSLoader.loadResource(resource,{fetcher,indexServiceDates:[date],retainSourceTables:false,timeoutMs:Math.max(1000,(P['local_'+id].timeoutMs||90000)-5000)});
        cache.set(id+'|'+date,promise);
        promise.catch(()=>cache.delete(id+'|'+date));
       }
