@@ -415,3 +415,16 @@ test('quotation pagination reports cap and repeated pages without discarding cap
 });
 
 test('Hiflow regional missions precede quotation and invoice reads',()=>{const source=fs.readFileSync(require('node:path').join(__dirname,'../server/hiflow-sync-deploy/hiflow-sync.cjs'),'utf8');const sync=source.slice(source.indexOf('async function syncUnUtilisateur'));assert.ok(sync.indexOf('for (const region of REGIONS)')<sync.indexOf('await lireMesDevis(page, devisBucket)'));assert.ok(sync.indexOf('await reconcileRegion(')<sync.indexOf('await lireMesFactures(page)'));});
+
+
+test('Hiflow detail: individual confirmed appointment bounds are retained without inventing missing times',()=>{
+ const id='1302944', start='2026-12-11T14:00:00+01:00', end='2026-12-11T16:00:00+01:00';
+ const node=dates=>({id_journey:id,dates});
+ const a=CPNet.parisVersIso(start), b=CPNet.parisVersIso(end);
+ assert.ok(a&&b);
+ assert.deepEqual(CPNet.creneauxFicheHiflow(node({appointment_arrival_start:start}),id),{delivery_start:a});
+ assert.deepEqual(CPNet.creneauxFicheHiflow(node({appointment_arrival_end:end}),id),{delivery_end:b});
+ assert.deepEqual(CPNet.creneauxFicheHiflow([node({appointment_arrival_start:start}),node({appointment_arrival_end:end})],id),{delivery_start:a,delivery_end:b});
+ assert.deepEqual(CPNet.creneauxFicheHiflow([node({appointment_arrival_start:start}),node({appointment_arrival_start:end})],id),{});
+ assert.deepEqual(CPNet.creneauxFicheHiflow(node({appointment_arrival_start:end,appointment_arrival_end:start}),id),{});
+});
