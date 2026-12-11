@@ -804,8 +804,8 @@ async function runSync() {
             // depuis. parseInfos lit la MÊME page déjà récupérée ci-dessus : aucune requête supplémentaire.
             const infos = CPDriiveMe.parseInfos(rd.texte);
             if (infos) {
-              if (infos.origin_address) { m.origin_address = infos.origin_address; m.origin = { ...(m.origin || {}), ...infos.origin }; adresseTrouvee = true; }
-              if (infos.destination_address) { m.destination_address = infos.destination_address; m.destination = { ...(m.destination || {}), ...infos.destination }; adresseTrouvee = true; }
+              if (infos.origin_address) { m.origin_address = infos.origin_address; m.origin = { ...(m.origin || {}), ...infos.origin }; if (infos.origin.city) { m.from = infos.origin.city; m.from_department = CPDriiveMe.depLieu(m.origin); } adresseTrouvee = true; }
+              if (infos.destination_address) { m.destination_address = infos.destination_address; m.destination = { ...(m.destination || {}), ...infos.destination }; if (infos.destination.city) { m.to = infos.destination.city; m.to_department = CPDriiveMe.depLieu(m.destination); } adresseTrouvee = true; }
               if (infos.vehicle) m.vehicle = infos.vehicle;
             }
             // 05/12/2026 (Laurent) : horaires hebdomadaires d'ouverture départ/arrivée ("Disponibilité"), lus sur
@@ -874,8 +874,8 @@ async function runSync() {
             patchBody = { last_seen_at: new Date().toISOString() };
             const infos = CPDriiveMe.parseInfos(rd.texte);
             if (infos) {
-              if (infos.origin_address && !(m.origin && m.origin.street)) { patchBody.origin_address = infos.origin_address; patchBody.origin = { ...(m.origin || {}), ...infos.origin }; }
-              if (infos.destination_address && !(m.destination && m.destination.street)) { patchBody.destination_address = infos.destination_address; patchBody.destination = { ...(m.destination || {}), ...infos.destination }; }
+              if (infos.origin_address && infos.origin?.city) { patchBody.origin_address = infos.origin_address; patchBody.origin = { ...(m.origin || {}), ...infos.origin }; patchBody.from_city = infos.origin.city; patchBody.from_department = CPDriiveMe.depLieu(patchBody.origin); }
+              if (infos.destination_address && infos.destination?.city) { patchBody.destination_address = infos.destination_address; patchBody.destination = { ...(m.destination || {}), ...infos.destination }; patchBody.to_city = infos.destination.city; patchBody.to_department = CPDriiveMe.depLieu(patchBody.destination); }
               if (infos.vehicle && !vehiculeComplet(m.vehicle)) patchBody.vehicle = infos.vehicle;
             }
             const horaires = CPDriiveMe.parseHoraires(rd.texte);
