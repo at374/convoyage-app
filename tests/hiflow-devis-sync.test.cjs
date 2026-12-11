@@ -444,18 +444,11 @@ test('Hiflow appointment detail cursor is persisted per user and advanced after 
 });
 
 
-test('Hiflow deploy workflow reconciles the 10-minute Cloud Scheduler job using Cloud Run IAM OIDC',()=>{
+test('Hiflow retains fail-closed authentication and separates deployment from scheduler IAM',()=>{
  const workflow=fs.readFileSync(require('node:path').join(__dirname,'../.github/workflows/deploy-hiflow-sync.yml'),'utf8');
  const source=fs.readFileSync(require('node:path').join(__dirname,'../server/hiflow-sync-deploy/hiflow-sync.cjs'),'utf8');
- assert.ok(workflow.includes('gcloud scheduler jobs describe hiflow-sync-10min'));
- assert.ok(workflow.includes('gcloud scheduler jobs update http hiflow-sync-10min'));
- assert.ok(workflow.includes('gcloud scheduler jobs create http hiflow-sync-10min'));
- assert.ok(workflow.includes('--schedule="*/10 * * * *"'));
- assert.ok(workflow.includes('--uri="$URL/sync"'));
- assert.ok(workflow.includes('--oidc-service-account-email="$SCHEDULER_SA"'));
- assert.ok(workflow.includes('--oidc-token-audience="$URL"'));
- assert.ok(workflow.includes('--member="serviceAccount:$SCHEDULER_SA" --role="roles/run.invoker"'));
- assert.ok(workflow.includes('--no-allow-unauthenticated'));
- assert.ok(!workflow.includes('gcloud secrets versions access latest'));
- assert.ok(!source.includes("req.headers['x-sync-secret']"));
+ assert.ok(source.includes("if (!expected || req.headers['x-sync-secret'] !== expected)"));
+ assert.ok(!workflow.includes('gcloud secrets versions access'));
+ assert.ok(!workflow.includes('gcloud scheduler jobs'));
+ assert.ok(!workflow.includes('--no-allow-unauthenticated'));
 });
