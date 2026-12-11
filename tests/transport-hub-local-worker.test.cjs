@@ -108,3 +108,35 @@ test('connection worker shares a single loading deadline across batches',()=>{
  assert.match(body,/if\(remaining<=0\)return null/);
  assert.match(body,/feedFor\(n.urls,date,remaining\)/);
 });
+
+test('les 8 réseaux d\'une recherche de correspondances restent en cache après le calcul (11/12/2026 : « worker de calcul en échec » répété, confirmé par Laurent sur bonne connexion — readyFeedLimit=2 évinçait aussitôt la plupart des 8 flux chargés par une seule recherche de correspondances (pickFeeds en charge jusqu\'à 8), forçant un redécodage CPU complet à chaque recherche suivante)',async()=>{
+ const vm=require('node:vm');
+ let loads=0;
+ const context={self:{},importScripts(){},CPGTFSLoader:{loadResource:async(resource)=>{loads++;return {source:{},files:{},index:{},__url:resource.url};}}};
+ vm.runInNewContext(w+"\nself.testFeedFor=feedFor;",context);
+ const urlsFor=i=>['https://example.test/net'+i+'.zip'];
+ // Charge successivement 8 réseaux distincts pour une même date, comme runCorrespondances() le fait
+ // (pickFeeds peut en sélectionner jusqu'à 8) : aucun des 8 ne doit être redécodé une fois tous chargés.
+ for(let i=0;i<8;i++)await context.self.testFeedFor(urlsFor(i),'2026-12-16');
+ assert.equal(loads,8,'premier chargement de chacun des 8 réseaux');
+ for(let i=0;i<8;i++)await context.self.testFeedFor(urlsFor(i),'2026-12-16');
+ assert.equal(loads,8,'les 8 réseaux déjà décodés sont réutilisés, aucun redécodage');
+ // Un 9e réseau distinct doit tout de même finir par évincer le moins récemment utilisé (plafond respecté).
+ await context.self.testFeedFor(urlsFor(8),'2026-12-16');
+ assert.equal(loads,9);
+ await context.self.testFeedFor(urlsFor(0),'2026-12-16');
+ assert.equal(loads,10,'le réseau 0 (le moins récemment utilisé) a bien été évincé par le 9e');
+});
+
+test('le mode mémoire réduite garde quand même 3 flux en cache (au lieu de 1) pour un gain partiel',async()=>{
+ const vm=require('node:vm');
+ let loads=0;
+ const context={self:{postMessage(){}},importScripts(){},CPGTFSLoader:{loadResource:async(resource)=>{loads++;return {source:{},files:{},index:{}};}}};
+ vm.runInNewContext(w+"\nself.testFeedFor=feedFor;",context);
+ const urlsFor=i=>['https://example.test/net'+i+'.zip'];
+ await context.self.onmessage({data:{id:0,lowMemory:true,op:'national',operator:'x',resource:{url:'https://example.test/noop.zip'},searchOptions:{date:'2026-12-16'}}});
+ for(let i=0;i<3;i++)await context.self.testFeedFor(urlsFor(i),'2026-12-16');
+ assert.equal(loads,4,'1 flux pour activer lowMemory + 3 flux distincts');
+ for(let i=0;i<3;i++)await context.self.testFeedFor(urlsFor(i),'2026-12-16');
+ assert.equal(loads,4,'les 3 flux restent en cache en mode mémoire réduite');
+});

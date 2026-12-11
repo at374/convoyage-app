@@ -4,7 +4,18 @@
 'use strict';
 importScripts('transport-catalogue.js','transport-gtfs-index.js?v=official-stop-names-20261208','transport-gtfs-time.js','transport-gtfs-federation.js?v=diverse-local-20261208b','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=low-memory-20261204','transport-gtfs-flex-courses.js');
 const feeds=new Map();
-let readyFeedLimit=2;
+// 11/12/2026 (Laurent : « worker de calcul en échec » répété, confirmé sur bonne connexion — donc pas un
+// problème réseau comme supposé jusqu'ici, mais le décodage CPU d'un flux GTFS qui recommence à chaque
+// recherche) : runCorrespondances() charge jusqu'à 8 réseaux pour une seule paire origine/destination
+// (pickFeeds, transport-mission-hub.js), mais cette limite ne gardait que les 2 derniers flux DÉCODÉS en
+// mémoire — les autres étaient aussitôt évincés, même si cette même recherche (ou un simple « Actualiser »
+// juste après) en avait justement besoin de 8. Chaque recherche suivante devait donc redécoder depuis zéro
+// (dézip + lecture CSV, coûteux en CPU) jusqu'à 6 des 8 flux, au lieu de les réutiliser — ce qui explique
+// des échecs systématiques (délai dépassé) même sans aucun souci réseau. Le pic mémoire réel (jusqu'à 8
+// flux chargés simultanément pendant le calcul) n'augmente pas : on ne fait que les garder un peu plus
+// longtemps en cache au lieu de les jeter aussitôt après. Mode mémoire réduite : 3 au lieu de 1, pour un
+// gain partiel sans revenir au pic de 8.
+let readyFeedLimit=8;
 const downloads=new Map();
 const cacheFetch=async(url,init)=>{
  if(!self.caches||!/\/data\/gtfs\/[^/?]+\.zip(\?|$)/.test(String(url)))return fetch(url,init);
@@ -214,7 +225,7 @@ const runNational=async data=>{
 };
 self.onmessage=async({data})=>{
  const {id,op}=data||{};
- if(data?.lowMemory===true){self.__cpGtfsLowMemory=true;readyFeedLimit=1;const ready=[...feeds].filter(([,entry])=>entry.done);while(ready.length>readyFeedLimit)feeds.delete(ready.shift()[0]);}
+ if(data?.lowMemory===true){self.__cpGtfsLowMemory=true;readyFeedLimit=3;const ready=[...feeds].filter(([,entry])=>entry.done);while(ready.length>readyFeedLimit)feeds.delete(ready.shift()[0]);}
  if(op==='correspondances'){
   try{self.postMessage({id,rows:await runCorrespondances(data)});}
   catch(e){self.postMessage({id,error:String(e&&e.message||e)});}
