@@ -2708,6 +2708,20 @@ function makeProviders(r,opts={}){
        try{rows=await workerCorrespondances({nets:nets.map(n=>({id:n[0],name:n[1],urls:urlsFor(n[2]),bbox:n[3]})),date,from,to,window:scanW,realWindow:window,sameNetworkRadius,crossNetworkRadius,maxWaitMinutes,walkMaxMeters:task.walkMaxMeters},connectionBudget(task));}
        catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}
       }
+      // 12/12/2026 (Laurent : « deuxième actualiser la page bloque », figé ~165 s pour un délai configuré
+      // de 90 s — preuve que le fil principal lui-même était bloqué assez longtemps pour retarder jusqu'à
+      // la détection du délai) : ce secours sans worker (ci-dessous) est le calcul le plus lourd de toute la
+      // recherche transport (jusqu'à 28 paires de réseaux, cf. commentaires du 21/11 et 22/11 plus haut). Il
+      // n'est déclenché ici que quand le worker vient de planter pour de vrai (r.__cpHubWorkerOffUntil actif,
+      // posé par fail() dans makeWorker() sur un vrai crash, jamais par un simple délai dépassé) — mais avec
+      // 12 fournisseurs interrogés en parallèle, UN SEUL crash peut faire retomber PLUSIEURS autres
+      // fournisseurs lourds (ex. « TPG Genève + Alpbus » ET celui-ci) dans ce même secours en même temps,
+      // empilant plusieurs dizaines de secondes de calcul bloquant sur le fil principal. Tant que le worker
+      // est dans cette fenêtre de récupération (10 s), on considère plutôt qu'il n'y a « pas de correspondance
+      // cette fois » plutôt que de risquer ce blocage — le worker se rétablit de lui-même et la prochaine
+      // recherche (ou le prochain « Actualiser ») retentera normalement. Le secours plus léger de
+      // local_<id> (un seul réseau, jamais de 28 paires) n'est pas concerné par ce changement.
+      if(rows===null&&r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil)return [];
       if(rows===null){
        const loaded=[],parallelism=lowMemoryDevice(r)?1:2;
        const loadDeadline=Date.now()+Math.max(1000,connectionBudget(task)-5000);
