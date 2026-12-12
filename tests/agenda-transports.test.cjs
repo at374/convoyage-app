@@ -1114,6 +1114,6 @@ console.log('PASS: Agenda click refreshes visible mission, uses new button, conf
   assert.ok(index.includes(asset),'index.html must load '+asset);
   assert.ok(sw.includes(asset),'service worker must precache '+asset);
  }
- assert.match(sw,/const CACHE = 'cp-app-correspondances-no-sync-fallback-20261212-v464'/);
+ assert.match(sw,/const CACHE = 'cp-app-gtfs-stream-20261212-v465'/);
  console.log('PASS: changed mission and transport modules receive fresh web and service-worker cache versions');
 }
