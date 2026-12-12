@@ -2195,6 +2195,24 @@ async function gtfsCacheFetch(r,url,init){
 }
 const BOARDING_REALTIME_FEEDS={
  // Les moteurs partageant une URL réutilisent le même instantané.
+ "reseau-urbain-linead":{allowForecast:"sameDay",name:"Linead — Dreux et environs",url:"https://www.data.gouv.fr/api/1/datasets/r/cf98048e-7419-46ec-a1e3-36a34e1e11a9"},
+ "paca-lignes-azur":{allowForecast:"sameDay",name:"Lignes d’Azur",url:"https://www.data.gouv.fr/api/1/datasets/r/af3f0734-ef07-468e-b8c9-aed97e4c8a32"},
+ "national-ilevia-lille":{allowForecast:"sameDay",name:"ilévia Métropole Européenne de Lille",url:"https://proxy.transport.data.gouv.fr/resource/ilevia-lille-gtfs-rt"},
+ "bretagne-vitobus-vitre":{allowForecast:"sameDay",name:"Vitobus Vitré",url:"https://www.data.gouv.fr/api/1/datasets/r/19c43179-d9c2-46b1-972b-508729e9cc5b"},
+ "hdf-marineo-regulier":{allowForecast:"sameDay",name:"Marinéo Boulonnais",url:"https://proxy.transport.data.gouv.fr/resource/marineo-boulonnais-gtfs-rt-trip-update"},
+ "tac":{allowForecast:"sameDay",name:"TAC Annemasse",url:"https://proxy.transport.data.gouv.fr/resource/tac-annemasse-gtfs-rt-trip-update"},
+ "ge_le_met":{allowForecast:"sameDay",name:"Le MET (CA Metz Métropole)",url:"https://proxy.transport.data.gouv.fr/resource/lemet-metz-gtfs-rt-trip-update"},
+ "ge_tcat":{allowForecast:"sameDay",name:"TCAT (CA Troyes Champagne Métropole)",url:"https://www.data.gouv.fr/api/1/datasets/r/8dc66569-b744-4d22-95df-f8496e8eddb6"},
+ "dkbus_dunkerque":{allowForecast:"sameDay",name:"DK'Bus (Dunkerque)",url:"https://www.data.gouv.fr/api/1/datasets/r/39f7ea92-6ad5-4a02-ad14-4019ce4a8ecb"},
+ "izilo_lorient":{allowForecast:"sameDay",name:"Izilo (Lorient Agglomération)",url:"https://www.data.gouv.fr/api/1/datasets/r/4f4169e8-6bc6-4492-aa9a-7543e74c6280"},
+ "irigo_angers":{allowForecast:"sameDay",name:"Irigo (Angers)",url:"https://www.data.gouv.fr/api/1/datasets/r/0a6d20c5-19b4-4e72-80bf-3875c2555a45"},
+ "palmbus_cannes":{allowForecast:"sameDay",name:"Palmbus (Cannes Pays de Lérins)",url:"https://proxy.transport.data.gouv.fr/resource/palmbus-cannes-gtfs-rt-trip-update"},
+ "jybus":{allowForecast:"sameDay",name:"J’y bus Rumilly",url:"https://proxy.transport.data.gouv.fr/resource/jybus-rumilly-gtfs-rt-trip-update"},
+ "ilevia_lille":{allowForecast:"sameDay",name:"ilévia (Métropole Européenne de Lille)",url:"https://proxy.transport.data.gouv.fr/resource/ilevia-lille-gtfs-rt"},
+ "star_rennes":{allowForecast:"sameDay",name:"STAR (Rennes Métropole)",url:"https://proxy.transport.data.gouv.fr/resource/star-rennes-integration-gtfs-rt-trip-update"},
+ "tadao-lens":{allowForecast:"sameDay",name:"TADAO Lens-Liévin",url:"https://www.data.gouv.fr/api/1/datasets/r/c4563dcc-f547-489a-b63a-efb4dbb37262"},
+ "atoumod-ficibus-fecamp":{allowForecast:"sameDay",name:"Ficibus Fécamp",url:"https://www.data.gouv.fr/api/1/datasets/r/b30879dc-089f-4213-8cf6-5f51afb28e4f"},
+ // Les moteurs partageant une URL réutilisent le même instantané.
  "cmonbus_cavaillon":{allowForecast:true,name:"Cmonbus (Cavaillon)",url:"https://www.data.gouv.fr/api/1/datasets/r/cc043d19-1258-433c-9d55-5c62fef2d038"},
  "aura-pays-ecrins":{allowForecast:true,name:"Réseau urbain Pays des Écrins",url:"https://www.data.gouv.fr/api/1/datasets/r/252fd29f-4a13-4e38-9e9e-6d3c09e9bb5a"},
  "reseau-urbain-l-agglo-en-bus":{allowForecast:true,name:"L’Agglo en Bus — Gap",url:"https://www.data.gouv.fr/api/1/datasets/r/11f653e9-0d6a-4e87-8cda-3069b3c6b441"},
@@ -2376,7 +2394,7 @@ function gtfsRealtimeDepartures(bytes,now=Date.now()){
    const key=JSON.stringify([tripId,stopId]),list=departures.get(key)||[];
    // Certains opérateurs ne publient que l'heure de départ prévue.
    if(delay===undefined){
-    if(route&&/^\d{8}$/.test(date)){
+    if(route&&(date===''||/^\d{8}$/.test(date))){
      list.push({route,date,forecast});
      departures.set(key,list);
     }
@@ -2408,6 +2426,8 @@ function boardingKeys(row,format){
  if(!trip.startsWith(t)||!stop.startsWith(s)||!route.startsWith(r))return null;
  return [trip.slice(t.length),stop.slice(s.length),route.slice(r.length)];
 }
+// Sans start_date, ne retenir que les départs du jour civil de Paris, sans franchir minuit.
+const boardingDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'});
 function gtfsBoardingUpdate(row,feed,format,allowForecast=false){
  if(!row.tripId||!row.from||!row.routeId||!row.serviceDate)return null;
  const planned=ms(row.departure);
@@ -2416,7 +2436,11 @@ function gtfsBoardingUpdate(row,feed,format,allowForecast=false){
  const candidates=feed.departures.get(JSON.stringify([keys[0],keys[1]]))||[];
  if(allowForecast&&candidates.length===1&&Number.isFinite(candidates[0].forecast)){
   const x=candidates[0];
-  if(x.route!==keys[2]||x.date!==row.serviceDate.replace(/-/g,'')||row.frequencyBased||row.uniqueBoarding!==true)return null;
+  if(x.route!==keys[2]||row.frequencyBased||row.uniqueBoarding!==true)return null;
+  if(x.date===''){
+   if(allowForecast!=='sameDay'||![planned,x.forecast,feed.timestamp].every(t=>Number.isFinite(t)&&boardingDay.format(t)===row.serviceDate))return null;
+   if(x.forecast<feed.timestamp||x.forecast-feed.timestamp>3*3600000)return null;
+  }else if(x.date!==row.serviceDate.replace(/-/g,''))return null;
   const delta=x.forecast-planned;
   if(!(delta>0&&delta<=3600000))return null;
   return {minutes:Math.ceil(delta/60000),timestamp:feed.timestamp,estimated:true};

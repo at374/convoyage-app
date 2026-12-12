@@ -2106,3 +2106,27 @@ test('GTFS-RT · les identifiants locaux sont adaptés uniquement sur le réseau
   assert.equal(H.gtfsBoardingUpdate(row,feed,format),null);
  }
 });
+
+test('Prévision sans date de service · même jour à Paris et horizon de trois heures',()=>{
+ const departure='2026-12-12T15:00:00Z',planned=Date.parse(departure);
+ const row={tripId:'t',from:'a',routeId:'T2',serviceDate:'2026-12-12',departure,uniqueBoarding:true};
+ const x={route:'T2',date:'',forecast:planned+90000};
+ const feed={timestamp:planned-60000,departures:new Map([[JSON.stringify(['t','a']),[x]]])};
+ const estimate=patch=>H.gtfsBoardingUpdate({...row,...patch},feed,undefined,'sameDay');
+ assert.equal(H.gtfsBoardingUpdate(row,feed,undefined,true),null);
+ assert.deepEqual(estimate(),{minutes:2,timestamp:feed.timestamp,estimated:true});
+ for(const patch of [{serviceDate:'2026-12-11'},{routeId:'T1'},{uniqueBoarding:false},{from:'b'},{frequencyBased:true}]){
+  assert.equal(estimate(patch),null);
+ }
+ feed.timestamp=x.forecast-10800000;
+ assert.equal(estimate()?.minutes,2);
+ feed.timestamp-=1;
+ assert.equal(estimate(),null);
+ feed.timestamp=x.forecast+1;
+ assert.equal(estimate(),null);
+ feed.timestamp=Date.parse('2026-12-12T22:54:00Z');
+ x.forecast=Date.parse('2026-12-12T23:01:00Z');
+ assert.equal(estimate({departure:'2026-12-12T22:59:00Z'}),null);
+ feed.timestamp=Date.parse('2026-12-12T23:00:00Z');
+ assert.equal(estimate({departure:'2026-12-12T23:00:00Z',serviceDate:'2026-12-13'})?.minutes,1);
+});
