@@ -206,3 +206,10 @@ assert.equal(specialHeader.name,'last');
  assert.equal(nearbyStops(idx,45.8,6.2,100).find(s=>s.stopId==='S3').name,'');
  assert.equal(nearbyStops(idx,45.81,6.21,100).find(s=>s.stopId==='S4').name,'Mairie');
 }
+assert.equal(nearby[0].uniqueBoarding,true);
+const repeatedIndex=buildIndex({...doorFiles,'stop_times.txt':doorFiles['stop_times.txt']+
+ 'T1,12:10:00,12:10:00,S1,3\nT1,12:40:00,12:40:00,S2,4\n'});
+const repeated=nearbyDirectTrips(calendar,repeatedIndex,'2026-10-29',
+ {lat:45.901,lon:6.122},{lat:45.675,lon:6.390});
+assert.equal(repeated.length,2);
+assert.ok(repeated.every(row=>row.uniqueBoarding===false));
