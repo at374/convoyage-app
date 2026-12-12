@@ -175,3 +175,8 @@ pdl-illygo,illyGO,pdl-illygo.zip,Données en temps réel au format GTFS-RT,0,Rac
 pdl-brevibus,Brévibus,pdl-brevibus.zip,Données en temps réel au format GTFS-RT,25,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/dd56dfc5-85b6-43f9-8b1b-8eebd4cb2c2e
 pdl-reso-sable,Réso Sablé-sur-Sarthe,pdl-reso-sable.zip,Données en temps réel au format GTFS-RT,20,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/0fbf9dc8-d2db-405d-ade4-fdd04a6f8272
 ruban,Ruban Bourgoin-Jallieu,ruban-bourgoin.zip,RUBAN - Offre temps-réel au format GTFS-RT (PB),135,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/120182b0-e338-4917-b2bb-ee37b60de1ba
+toutenbus,Tout’enbus Aubenas,toutenbus-aubenas.zip,Données temps-réel au format GTFS-RT,50,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/af576ebf-d3a4-4a0f-b692-8ee580cb1877
+max_mende,Max Mende Mobilités,max-mende.zip,Horaires temps-réel du réseau Max Mende Mobilités - BUS (GTFS-RT),2,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/9b9013ec-4cbb-4f18-b44a-1e94088320a8
+jvmalin-vib-vierzon,Le VIB Vierzon,jvmalin-vib-vierzon.zip,Données en temps réel au format GTFS-RT (TripUpdate),41,Raccordé,https://proxy.transport.data.gouv.fr/resource/le-vib-vierzon-gtfs-rt-trip-update
+atoumod-ibus-bernay,I’Bus Bernay,atoumod-ibus-bernay.zip,Horaires temps-réel du réseau I'Bus - Bernay,5,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/622b4abe-e029-4a6b-bd59-ef849e9b005f
+atoumod-moca-caux-austreberthe,MOCA Caux-Austreberthe,atoumod-moca-caux-austreberthe.zip,Données en temps réel des horaires aux arrêts du réseau MOCA,21,Raccordé,https://proxy.transport.data.gouv.fr/resource/moca-caux-austreberthe-gtfs-rt-trip-update

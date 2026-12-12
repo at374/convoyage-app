@@ -2204,6 +2204,11 @@ async function gtfsCacheFetch(r,url,init){
  return response;
 }
 const BOARDING_REALTIME_FEEDS={
+ "toutenbus":{format:"AUBENAS",allowForecast:true,name:"Tout’enbus Aubenas",url:"https://www.data.gouv.fr/api/1/datasets/r/af576ebf-d3a4-4a0f-b692-8ee580cb1877"},
+ "max_mende":{format:"ZENBUS",allowForecast:true,name:"Max Mende Mobilités",url:"https://www.data.gouv.fr/api/1/datasets/r/9b9013ec-4cbb-4f18-b44a-1e94088320a8"},
+ "jvmalin-vib-vierzon":{format:"VIERZON",allowForecast:true,name:"Le VIB Vierzon",url:"https://proxy.transport.data.gouv.fr/resource/le-vib-vierzon-gtfs-rt-trip-update"},
+ "atoumod-ibus-bernay":{format:"BERNAY",allowForecast:true,name:"I’Bus Bernay",url:"https://www.data.gouv.fr/api/1/datasets/r/622b4abe-e029-4a6b-bd59-ef849e9b005f"},
+ "atoumod-moca-caux-austreberthe":{format:"MOCA",allowForecast:true,name:"MOCA Caux-Austreberthe",url:"https://proxy.transport.data.gouv.fr/resource/moca-caux-austreberthe-gtfs-rt-trip-update"},
  "jvmalin-move-vendomois":{format:"VENDOME",allowForecast:true,name:"MOVE Vendômois",url:"https://www.data.gouv.fr/api/1/datasets/r/68fc6b99-b51c-4a3c-9740-2edbc4a705bf"},
  "jvmalin-nosbus-nogent":{format:"NOGENT",allowForecast:true,name:"Nosbus Nogent-le-Rotrou",url:"https://www.data.gouv.fr/api/1/datasets/r/8bd532f4-8813-4313-be7c-304b8f8f47a7"},
  "pdl-illygo":{format:"ILLYGO",allowForecast:true,name:"illyGO",url:"https://www.data.gouv.fr/api/1/datasets/r/476d53cd-374b-41b7-b11a-a158cc9abfaa"},
@@ -2654,11 +2659,138 @@ const rubanStops=new Map(Object.entries({
  "41978": "VPMALA2", "41979": "VPPICAR1", "41980": "VPPICAR2", "41981": "VPPISCI1", "41982": "VPPISCI2", "41983": "VPRIANT1",
  "41984": "VPRIANT2"
 }));
+// Relevés PAN du 12/12/2026. À Aubenas, courses uniques par ligne et heure initiale.
+// Associer les arrêts par stop_sequence explicite, sans combler les séquences absentes.
+const aubenasCourses=new Map(Object.entries({
+ "AUBENAS:ServiceJourney:40413:LOC": {
+  "rt": "4404|26505392:T4|14:50:00",
+  "route": "AUBENAS:Line:4404:LOC",
+  "points": {
+   "FR:07019:ZE:16165:AUBENAS": "44619",
+   "FR:07229:ZE:16045:AUBENAS": "44114",
+   "FR:07229:ZE:16019:AUBENAS": "44087",
+   "FR:07229:ZE:16020:AUBENAS": "44089",
+   "FR:07229:ZE:16112:AUBENAS": "44205",
+   "FR:07229:ZE:16046:AUBENAS": "44115",
+   "FR:07019:ZE:15968:AUBENAS": "44032",
+   "FR:07019:ZE:15960:AUBENAS": "44023",
+   "FR:07019:ZE:15961:AUBENAS": "44024",
+   "FR:07019:ZE:16116:AUBENAS": "44402",
+   "FR:07019:ZE:15954:AUBENAS": "44015",
+   "FR:07019:ZE:15952:AUBENAS": "44013",
+   "FR:07019:ZE:16016:AUBENAS": "44084"
+  }
+ },
+ "AUBENAS:ServiceJourney:40116:LOC": {
+  "rt": "4401|26505209:T9|14:55:00",
+  "route": "AUBENAS:Line:4401:LOC",
+  "points": {
+   "FR:07019:ZE:16162:AUBENAS": "44616",
+   "FR:07019:ZE:15968:AUBENAS": "44032",
+   "FR:07019:ZE:15945:AUBENAS": "44005",
+   "FR:07019:ZE:15970:AUBENAS": "44034",
+   "FR:07019:ZE:16001:AUBENAS": "44068",
+   "FR:07019:ZE:15972:AUBENAS": "44036",
+   "FR:07019:ZE:16014:AUBENAS": "44082",
+   "FR:07019:ZE:15944:AUBENAS": "44004",
+   "FR:07019:ZE:16093:AUBENAS": "44177",
+   "FR:07019:ZE:16094:AUBENAS": "44178",
+   "FR:07019:ZE:16095:AUBENAS": "44179",
+   "FR:07019:ZE:16096:AUBENAS": "44180",
+   "FR:07019:ZE:16173:AUBENAS": "44708",
+   "FR:07019:ZE:15952:AUBENAS": "44013",
+   "FR:07019:ZE:16016:AUBENAS": "44084",
+   "FR:07019:ZE:16008:AUBENAS": "44075",
+   "FR:07019:ZE:16006:AUBENAS": "44073",
+   "FR:07019:ZE:15974:AUBENAS": "44038",
+   "FR:07019:ZE:16000:AUBENAS": "44067"
+  }
+ },
+ "AUBENAS:ServiceJourney:40215:LOC": {
+  "rt": "4402|26505442:T8|15:07:00",
+  "route": "AUBENAS:Line:4402:LOC",
+  "points": {
+   "FR:07122:ZE:15988:AUBENAS": "44054",
+   "FR:07122:ZE:15985:AUBENAS": "44049",
+   "FR:07122:ZE:16098:AUBENAS": "44184",
+   "FR:07122:ZE:16099:AUBENAS": "44185",
+   "FR:07122:ZE:16113:AUBENAS": "44206",
+   "FR:07122:ZE:15989:AUBENAS": "44055",
+   "FR:07231:ZE:16041:AUBENAS": "44110",
+   "FR:07231:ZE:16035:AUBENAS": "44104",
+   "FR:07231:ZE:16038:AUBENAS": "44107",
+   "FR:07231:ZE:16036:AUBENAS": "44105",
+   "FR:07231:ZE:16033:AUBENAS": "44102",
+   "FR:07231:ZE:16031:AUBENAS": "44100",
+   "FR:07231:ZE:16042:AUBENAS": "44111",
+   "FR:07019:ZE:15965:AUBENAS": "44028",
+   "FR:07019:ZE:16017:AUBENAS": "44085",
+   "FR:07019:ZE:16171:AUBENAS": "44706",
+   "FR:07019:ZE:15959:AUBENAS": "44022",
+   "FR:07019:ZE:16173:AUBENAS": "44708",
+   "FR:07019:ZE:72773:AUBENAS": "44209",
+   "FR:07019:ZE:15943:AUBENAS": "44003",
+   "FR:07019:ZE:16115:AUBENAS": "44302",
+   "FR:07019:ZE:16016:AUBENAS": "44084",
+   "FR:07019:ZE:16044:AUBENAS": "44113",
+   "FR:07019:ZE:15971:AUBENAS": "44035",
+   "FR:07019:ZE:16011:AUBENAS": "44079",
+   "FR:07325:ZE:16012:AUBENAS": "44080",
+   "FR:07325:ZE:16047:AUBENAS": "44116",
+   "FR:07289:ZE:16028:AUBENAS": "44097",
+   "FR:07289:ZE:16027:AUBENAS": "44096",
+   "FR:07289:ZE:16021:AUBENAS": "44090",
+   "FR:07289:ZE:16024:AUBENAS": "44093"
+  }
+ },
+ "AUBENAS:ServiceJourney:40316:LOC": {
+  "rt": "4403|26505251:T7|14:47:00",
+  "route": "AUBENAS:Line:4403:LOC",
+  "points": {
+   "FR:07019:ZE:16164:AUBENAS": "44618",
+   "FR:07019:ZE:15968:AUBENAS": "44032",
+   "FR:07019:ZE:16044:AUBENAS": "44113",
+   "FR:07019:ZE:15971:AUBENAS": "44035",
+   "FR:07019:ZE:16016:AUBENAS": "44084",
+   "FR:07019:ZE:16008:AUBENAS": "44075",
+   "FR:07019:ZE:16006:AUBENAS": "44073",
+   "FR:07116:ZE:15980:AUBENAS": "44044",
+   "FR:07116:ZE:15978:AUBENAS": "44042",
+   "FR:07116:ZE:15976:AUBENAS": "44040",
+   "FR:07116:ZE:15982:AUBENAS": "44046",
+   "FR:07331:ZE:16060:AUBENAS": "44129",
+   "FR:07331:ZE:16049:AUBENAS": "44118",
+   "FR:07331:ZE:16054:AUBENAS": "44123",
+   "FR:07331:ZE:16063:AUBENAS": "44132",
+   "FR:07331:ZE:16062:AUBENAS": "44131",
+   "FR:07331:ZE:16052:AUBENAS": "44121"
+  }
+ }
+}));
+const bernayStops=new Map(Object.entries({
+ "FR:27056:ZE:4810781540483072:ATOUMOD014": "BYHOP1",
+ "FR:27056:ZE:4851335628324864:ATOUMOD014": "BYECLC2",
+ "FR:27056:ZE:4884844963168256:ATOUMOD014": "BYSTMIC2",
+ "FR:27056:ZE:5484943498018816:ATOUMOD014": "BYAJFK2",
+ "FR:27056:ZE:5971865148325888:ATOUMOD014": "BYCMC2",
+ "FR:27056:ZE:6010744870010880:ATOUMOD014": "BYRMAT1",
+ "FR:27398:ZE:5668124840951808:ATOUMOD014": "BYAQUA1"
+}));
 function boardingKeys(row,format){
  const trip=String(row.tripId),route=String(row.routeId),stop=String(row.from);
  if(!format)return [trip,stop,route];
  if(format==='LIA')return route.startsWith('8-')?[trip,stop,route.slice(2)]:null;
  if(format==='CITEA')return [trip.replace(/^sam2_(?=\d+$)/,'sam_'),stop,route];
+ if(format==='AUBENAS'){
+  const course=aubenasCourses.get(trip);
+  if(!course||course.route!==route||!Object.hasOwn(course.points,stop))return null;
+  return [course.rt,course.points[stop],course.rt.split('|')[0]];
+ }
+ if(format==='BERNAY'){
+  if(trip!=='ATOUMOD014:ServiceJourney:5945799778238464x4:LOC'||route!=='ATOUMOD014:Line:30030155:LOC'||!bernayStops.has(stop))return null;
+  return ['246{IBUS_3}-IBUS_PS1_LMWJVS',bernayStops.get(stop),'IBUS_3'];
+ }
+ if(format==='ZENBUS')return [trip,stop,route];
  if(format==='RUBAN'){
   const id=trip.match(/^BOURGOINxJALLIEU:ServiceJourney:(\d+)x(\d+):LOC$/);
   const line=route.match(/^BOURGOINxJALLIEU:Line:([^:]+):LOC$/);
@@ -2679,7 +2811,7 @@ function boardingKeys(row,format){
   if(!code||match?.[1]!==format||line?.[1]!==format||!stop.endsWith(':'+format))return null;
   return [match[2].replace('x','_'),code,line[2]];
  }
- if(!['BLOIS','ALEOP','AXEOBUS','NOGENT','VENDOME','SABLE_SUR_SARTHE','ILLYGO','BREVIBUS'].includes(format))return null;
+ if(!['BLOIS','ALEOP','AXEOBUS','NOGENT','VENDOME','SABLE_SUR_SARTHE','ILLYGO','BREVIBUS','VIERZON'].includes(format))return null;
  const prefix=format+':';
  const [t,s,r]=format==='AXEOBUS'?[prefix,prefix,prefix]:[prefix+'VehicleJourney:',prefix+'Quay:',prefix+'Line:'];
  if(!trip.startsWith(t)||!stop.startsWith(s)||!route.startsWith(r))return null;
@@ -2693,7 +2825,7 @@ function patternUpdate(row,feed,format,planned){
  const timed=format==='PLANNED4',undated=timed||format==='TAO';
  const pattern=row.boardingPattern;
  if(!pattern||pattern.length!==4||pattern[0][0]!==row.from||!row.uniqueBoarding||row.frequencyBased||!Number.isFinite(planned))return null;
- const route=format==='CHAMONIX'?({'01':'1001','02':'1002','03':'1003','04':'1004','09':'1009','10':'1010','13':'1013'})[row.routeId]:row.routeId;
+ const route=format==='MOCA'?row.routeId.match(/^ATOUMOD041:Line:(\d+):LOC$/)?.[1]:format==='CHAMONIX'?({'01':'1001','02':'1002','03':'1003','04':'1004','09':'1009','10':'1010','13':'1013'})[row.routeId]:row.routeId;
  if(!route)return null;
  if(undated&&(!Number.isFinite(feed.timestamp)||boardingDay.format(planned)!==row.serviceDate||
     boardingDay.format(feed.timestamp)!==row.serviceDate))return null;
@@ -2715,7 +2847,9 @@ function patternUpdate(row,feed,format,planned){
   }
   patternCache.set(feed,groups);
  }
- const key=JSON.stringify([route,undated?'':row.serviceDate.replace(/-/g,''),...pattern.map(t=>t[0])]);
+ const stops=pattern.map(t=>format==='MOCA'?t[0].match(/^FR:\d+:ZE:(\d+):ATOUMOD041$/)?.[1]:t[0]);
+ if(!stops.every(Boolean))return null;
+ const key=JSON.stringify([route,undated?'':row.serviceDate.replace(/-/g,''),...stops]);
  const matches=(groups.get(key)||[]).filter(({times})=>times.every((t,i)=>Math.abs(t-planned-pattern[i][1])<=(timed?1000:300000)&&(!i||t>=times[i-1])));
  if(matches.length!==1)return null;
  const {times,seconds}=matches[0];
@@ -2728,11 +2862,11 @@ function patternUpdate(row,feed,format,planned){
 function gtfsBoardingUpdate(row,feed,format,allowForecast=false){
  if(!row.tripId||!row.from||!row.routeId||!row.serviceDate)return null;
  const planned=ms(row.departure);
- if(['CHAMONIX','ARTIS','PLANNED4','TAO'].includes(format))return patternUpdate(row,feed,format,planned);
+ if(['CHAMONIX','ARTIS','PLANNED4','TAO','MOCA'].includes(format))return patternUpdate(row,feed,format,planned);
  const keys=boardingKeys(row,format);
  if(!keys||!keys.every(Boolean))return null;
  const candidates=feed.departures.get(JSON.stringify([keys[0],keys[1]]))||[];
- if(['RUBAN','NOGENT','VENDOME','SABLE_SUR_SARTHE','ILLYGO','BREVIBUS'].includes(format)){
+ if(['AUBENAS','BERNAY','ZENBUS','RUBAN','NOGENT','VENDOME','SABLE_SUR_SARTHE','ILLYGO','BREVIBUS','VIERZON'].includes(format)){
   const x=candidates[0];
   if(candidates.length!==1||x.date!==row.serviceDate.replace(/-/g,'')||
      !Number.isFinite(x.forecast)||x.forecast<feed.timestamp||x.forecast-feed.timestamp>10800000||
@@ -3038,7 +3172,7 @@ function makeProviders(r,opts={}){
      // 5000 m déjà utilisé par OpenTripPlanner (ligne ~1270), qui lui trouvait bien ce trajet.
      const radiusMeters=Math.max(5000,Number.isFinite(task.walkMaxMeters)&&task.walkMaxMeters>0?task.walkMaxMeters*1.5:5000);
      // Calcul hors du fil de l'écran (Web Worker) ; en cas d'échec du worker, ancien calcul sur le fil principal (même résultat).
-     const boardingPatterns=['CHAMONIX','ARTIS','PLANNED4','TAO'].includes(BOARDING_REALTIME_FEEDS[id]?.format)&&date===dateParts(Date.now()).date;
+     const boardingPatterns=['CHAMONIX','ARTIS','PLANNED4','TAO','MOCA'].includes(BOARDING_REALTIME_FEEDS[id]?.format)&&date===dateParts(Date.now()).date;
      let rows=null,_viaWorker=false,_feedInfo=null,localFeed=null,workerCandidates=null,workerFrequencyWindows=null;
      if(canWorker()){_viaWorker=true;try{({rows,candidates:workerCandidates,frequencyWindows:workerFrequencyWindows}=await workerRows(id+'|'+date,urls,date,pt(task.from),pt(task.to),{clock,arriveBy:!!w.arriveBy,directMeters:meters(pt(task.from),pt(task.to)),radius:radiusMeters,boardingPatterns,includeFlex:typeof opts.onFlexCandidates==='function'||!!opts.flexBookings},P['local_'+id].timeoutMs||90000));}catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}}
      // 12/12/2026 (Laurent : « TPG Genève + Alpbus Fournier » montre le même symptôme que
