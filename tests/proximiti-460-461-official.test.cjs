@@ -19,7 +19,7 @@ test('Proxim iTi 461: horaires officiels actifs le 14 décembre et calendrier sa
  assert.ok(morning.every(j=>j.legs[0].to==='La Clusaz Gare routière'));
 });
 test('Proxim iTi 460: départs d’automne/hiver chargés avec le calendrier orange',async()=>{
- const t=task('2026-12-19','13:00');
+ const t={...task('2026-12-19','13:00'),from:{lat:46.064648,lon:6.364054},earliestDeparture:Date.parse('2026-12-19T11:00:00+01:00')};
  assert.equal(globalThis.CP_PROXIMITI_460_461.calendar['2026-12-19'],'orange');
  const journeys=await providers.proximiti460.run(t);
  assert.ok(journeys.some(j=>j.legs[0].from==='St-Pierre-en-F. Collège Karine Ruby'&&j.legs[0].agilePublishedDeparture==='11:28'));
