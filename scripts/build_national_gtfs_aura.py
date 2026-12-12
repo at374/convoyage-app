@@ -24,6 +24,9 @@ REGIONS = {
     'toulouse-bordeaux': (43.35, -0.85, 45.05, 1.65),
 }
 OPERATORS = ('sncf', 'blablacarBus', 'flixbus')
+# BlaBlaCar Bus publishes a rolling booking window. Seven days is the
+# minimum safe horizon for its weekly refresh; longer static feeds keep 30 days.
+MINIMUM_VALIDITY_DAYS = {'sncf': 30, 'blablacarBus': 7, 'flixbus': 30}
 MAX_OUTPUT = 12 * 1024 * 1024
 
 
@@ -141,9 +144,19 @@ def main():
         validate(check)
         last_day = last_service_date(check)
         today = datetime.now(ZoneInfo('Europe/Paris')).date()
-        if last_day is None or last_day < today + timedelta(days=30):
-            raise SystemExit(f'{args.region} GTFS has fewer than 30 days of timetable validity')
+        minimum_days = MINIMUM_VALIDITY_DAYS[args.operator]
+        if last_day is None or last_day < today + timedelta(days=minimum_days):
+            raise SystemExit(
+                f'{args.region} GTFS has fewer than {minimum_days} days of timetable validity'
+            )
+        horizon_days = (last_day - today).days
         info['lastServiceDate'] = last_day.isoformat()
+        info['minimumValidityDays'] = minimum_days
+        info['validityHorizonDays'] = horizon_days
+        info['validityWarning'] = (
+            'Rolling booking window: refresh before the recorded last service date'
+            if horizon_days < 30 else None
+        )
     os.makedirs(args.out, exist_ok=True)
     name = 'national-' + args.operator + '-' + args.region + '.zip'
     target = os.path.join(args.out, name)
