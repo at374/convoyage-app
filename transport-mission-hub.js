@@ -2195,6 +2195,20 @@ async function gtfsCacheFetch(r,url,init){
 }
 const BOARDING_REALTIME_FEEDS={
  // Les moteurs partageant une URL réutilisent le même instantané.
+ "zou_proximite_sophia":{selective:true,allowForecast:"sameDay",name:"ZOU ! Proximité (Nice, Sophia Antipolis, Grasse, Cannes)",url:"https://www.data.gouv.fr/api/1/datasets/r/d1800803-0761-4863-81ca-45348645cdee"},
+ "zou_proximite_nice_menton":{selective:true,allowForecast:"sameDay",name:"ZOU ! Proximité (Nice, Monaco, Menton)",url:"https://www.data.gouv.fr/api/1/datasets/r/d1800803-0761-4863-81ca-45348645cdee"},
+ "zou_proximite_paillon":{selective:true,allowForecast:"sameDay",name:"ZOU ! Proximité (Nice, Contes, L’Escarène, Lucéram et Peille)",url:"https://www.data.gouv.fr/api/1/datasets/r/d1800803-0761-4863-81ca-45348645cdee"},
+ "zou_proximite_nice_vallees":{selective:true,allowForecast:"sameDay",name:"ZOU ! Proximité (Nice, Valberg, Guillaumes, Entraunes)",url:"https://www.data.gouv.fr/api/1/datasets/r/d1800803-0761-4863-81ca-45348645cdee"},
+ "zou_proximite_forcalquier":{selective:true,allowForecast:"sameDay",name:"ZOU ! Proximité (Avignon, Apt, Forcalquier, Manosque, Digne)",url:"https://www.data.gouv.fr/api/1/datasets/r/d1800803-0761-4863-81ca-45348645cdee"},
+ "zou-intermetropole":{selective:true,allowForecast:"sameDay",name:"ZOU ! Intermétropole",url:"https://www.data.gouv.fr/api/1/datasets/r/2a41e875-bec6-45d2-ac20-6cc4c06266cc"},
+ "zou-ter-express":{selective:true,allowForecast:"sameDay",name:"ZOU ! TER Express",url:"https://www.data.gouv.fr/api/1/datasets/r/2a41e875-bec6-45d2-ac20-6cc4c06266cc"},
+ "bibus_brest":{selective:true,allowForecast:"sameDay",name:"Bibus (Brest Métropole)",url:"https://proxy.transport.data.gouv.fr/resource/bibus-brest-gtfs-rt-trip-update"},
+ "agglobus_bourges":{selective:true,allowForecast:"sameDay",name:"Agglobus (Bourges)",url:"https://proxy.transport.data.gouv.fr/resource/agglobus-bourges-gtfs-rt-trip-update"},
+ "zou_express_nord":{selective:true,allowForecast:"sameDay",name:"ZOU ! Express (Alpes du Sud)",url:"https://www.data.gouv.fr/api/1/datasets/r/2a41e875-bec6-45d2-ac20-6cc4c06266cc"},
+ "zou_proximite_nord":{selective:true,allowForecast:"sameDay",name:"ZOU ! Proximité (Hautes-Alpes, Vaucluse nord)",url:"https://www.data.gouv.fr/api/1/datasets/r/d1800803-0761-4863-81ca-45348645cdee"},
+ "zou-proximite-paca":{selective:true,allowForecast:"sameDay",name:"ZOU Proximité (cars régionaux PACA)",url:"https://www.data.gouv.fr/api/1/datasets/r/d1800803-0761-4863-81ca-45348645cdee"},
+ "zou-express-paca":{selective:true,allowForecast:"sameDay",name:"ZOU Express (cars régionaux PACA)",url:"https://www.data.gouv.fr/api/1/datasets/r/2a41e875-bec6-45d2-ac20-6cc4c06266cc"},
+ // Les moteurs partageant une URL réutilisent le même instantané.
  "reseau-urbain-linead":{allowForecast:"sameDay",name:"Linead — Dreux et environs",url:"https://www.data.gouv.fr/api/1/datasets/r/cf98048e-7419-46ec-a1e3-36a34e1e11a9"},
  "paca-lignes-azur":{allowForecast:"sameDay",name:"Lignes d’Azur",url:"https://www.data.gouv.fr/api/1/datasets/r/af3f0734-ef07-468e-b8c9-aed97e4c8a32"},
  "national-ilevia-lille":{allowForecast:"sameDay",name:"ilévia Métropole Européenne de Lille",url:"https://proxy.transport.data.gouv.fr/resource/ilevia-lille-gtfs-rt"},
@@ -2338,10 +2352,33 @@ const BOARDING_REALTIME_FEEDS={
  ge_grand_reims_mobilites:{name:'Grand Reims Mobilités',url:'https://proxy.transport.data.gouv.fr/resource/fluo-citura-reims-gtfs-rt'}
 };
 const BOARDING_REALTIME_MAX_BYTES=512*1024;
+const BOARDING_LARGE_MAX_BYTES=3*1024*1024;
+async function boundedBoardingBytes(response,limit){
+ if(Number(response.headers.get('content-length'))>limit)return null;
+ if(!response.body?.getReader){
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  return bytes.length<=limit?bytes:null;
+ }
+ const reader=response.body.getReader(),chunks=[];
+ let length=0;
+ try{
+  while(true){
+   const {done,value}=await reader.read();
+   if(done)break;
+   length+=value.byteLength;
+   if(length>limit){await reader.cancel();return null;}
+   chunks.push(value);
+  }
+ }finally{reader.releaseLock();}
+ const bytes=new Uint8Array(length);
+ let offset=0;
+ for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
+ return bytes;
+}
 const BOARDING_REALTIME_MAX_AGE=5*60000;
 // GTFS-Realtime: read only the fields needed for a matched boarding prediction.
-function gtfsRealtimeDepartures(bytes,now=Date.now()){
- if(!(bytes instanceof Uint8Array)||bytes.length>BOARDING_REALTIME_MAX_BYTES)throw Error('Flux GTFS-RT invalide');
+function gtfsRealtimeDepartures(bytes,now=Date.now(),selective=false){
+ if(!(bytes instanceof Uint8Array)||bytes.length>(selective?BOARDING_LARGE_MAX_BYTES:BOARDING_REALTIME_MAX_BYTES))throw Error('Flux GTFS-RT invalide');
  const decode=new TextDecoder('utf-8',{fatal:true});
  function fields(data){
   let cursor=0;
@@ -2379,12 +2416,15 @@ function gtfsRealtimeDepartures(bytes,now=Date.now()){
  const timestamp=number(first(header,3))*1000;
  const departures=new Map();
  if(!Number.isFinite(timestamp)||now-timestamp>BOARDING_REALTIME_MAX_AGE||timestamp-now>60000)return {timestamp,departures};
- for(const value of feed.get(2)||[]){
+ function tripUpdate(value){
   const entity=nested(value);
-  if(!entity||first(entity,2)===1n)continue;
+  if(!entity||first(entity,2)===1n)return null;
   const update=nested(first(entity,3)),trip=nested(first(update,1));
   const tripId=string(first(trip,1)),route=string(first(trip,5)),date=string(first(trip,3));
-  if(!tripId||[0n,undefined].includes(first(trip,4))===false)continue;
+  if(!tripId||[0n,undefined].includes(first(trip,4))===false)return null;
+  return {tripId,route,date,update};
+ }
+ function addStops({tripId,route,date,update},departures){
   for(const value of update.get(2)||[]){
    const stop=nested(value);
    if(!stop||[0n,undefined].includes(first(stop,5))===false)continue;
@@ -2406,6 +2446,36 @@ function gtfsRealtimeDepartures(bytes,now=Date.now()){
    list.push({route,date,planned:forecast-seconds*1000,seconds});
    departures.set(key,list);
   }
+ }
+ const entities=feed.get(2)||[];
+ if(selective){
+  // Conserver les messages par course, puis ne lire que les arrêts des trajets proposés.
+  return (async()=>{
+   const byTrip=new Map();
+   let pause=Date.now();
+   for(const value of entities){
+    if(Date.now()-pause>=6){await new Promise(resolve=>setTimeout(resolve,0));pause=Date.now();}
+    const entry=tripUpdate(value);
+    if(!entry)continue;
+    const list=byTrip.get(entry.tripId)||[];
+    list.push(entry);
+    byTrip.set(entry.tripId,list);
+   }
+   return {timestamp,async select(ids,signal){
+    const departures=new Map();
+    let pause=Date.now();
+    for(const id of ids){
+     if(signal?.aborted)return null;
+     if(Date.now()-pause>=6){await new Promise(resolve=>setTimeout(resolve,0));pause=Date.now();}
+     for(const entry of byTrip.get(id)||[])addStops(entry,departures);
+    }
+    return {timestamp,departures};
+   }};
+  })();
+ }
+ for(const value of entities){
+  const entry=tripUpdate(value);
+  if(entry)addStops(entry,departures);
  }
  return {timestamp,departures};
 }
@@ -2465,8 +2535,9 @@ function makeProviders(r,opts={}){
   if(previous&&now-previous.at<30000)return previous.promise;
   const promise=Promise.resolve().then(async()=>{
    const response=await fetcher(source.url,{signal:AbortSignal.timeout(1600),cache:'no-store',credentials:'omit'});
-   if(!response.ok||Number(response.headers.get('content-length'))>BOARDING_REALTIME_MAX_BYTES)return null;
-   return gtfsRealtimeDepartures(new Uint8Array(await response.arrayBuffer()));
+   if(!response.ok)return null;
+   const bytes=await boundedBoardingBytes(response,source.selective?BOARDING_LARGE_MAX_BYTES:BOARDING_REALTIME_MAX_BYTES);
+   return bytes?gtfsRealtimeDepartures(bytes,Date.now(),!!source.selective):null;
   }).catch(()=>null);
   boardingSnapshots.set(source.url,{at:now,promise});
   trimMemoryCache(boardingSnapshots,lowMemoryDevice(r)?2:4);
@@ -2811,7 +2882,12 @@ function makeProviders(r,opts={}){
      const journeys=fromGTFS(filtered.concat(flexRows),name);
      const realtimeSource=BOARDING_REALTIME_FEEDS[id];
      if(realtimeSource&&date===dateParts(Date.now()).date&&journeys.length&&!signal?.aborted){
-      const snapshot=await fetchBoardingSnapshot(realtimeSource);
+      let snapshot=await fetchBoardingSnapshot(realtimeSource);
+      if(snapshot?.select){
+       const ids=new Set(journeys.filter(j=>j.legs.length===1).map(j=>j.legs[0].gtfsRaw?.tripId).filter(Boolean));
+       snapshot=await snapshot.select(ids,signal).catch(()=>null);
+      }
+      if(snapshot&&Date.now()-snapshot.timestamp>BOARDING_REALTIME_MAX_AGE)snapshot=null;
       if(snapshot&&!signal?.aborted)for(const journey of journeys){
        if(journey.legs.length!==1)continue;
        const boarding=journey.legs[0],row=boarding.gtfsRaw;
