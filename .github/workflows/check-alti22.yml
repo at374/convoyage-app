@@ -89,7 +89,7 @@ jobs:
         if: always()
         run: |
           query='[out:json][timeout:12];(nwr["public_transport"]["name"~"Nantail|P.mont|Carret|Belambra|Office de Tourisme|Parking du Col|Mont.Blanc|Le Praz",i](45.62,6.35,45.80,6.67);nwr["highway"="bus_stop"]["name"~"Nantail|P.mont|Carret|Belambra|Office de Tourisme|Parking du Col|Mont.Blanc|Le Praz",i](45.62,6.35,45.80,6.67););out center;'
-          curl -fsSL --max-time 20 --get 'https://overpass-api.de/api/interpreter' --data-urlencode "data=$query" -o /tmp/osm-stops.json
+          curl -fsSL --retry 2 --retry-all-errors --max-time 30 --user-agent 'ConvoyageUltra-TransportAudit/1.0 (GitHub Actions)' --get 'https://overpass-api.de/api/interpreter' --data-urlencode "data=$query" -o /tmp/osm-stops.json
           python - <<'PY'
           import json, re, unicodedata
           with open('/tmp/osm-stops.json') as file:
