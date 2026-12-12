@@ -148,3 +148,10 @@ zou_express_nord,ZOU ! Express (Alpes du Sud),zou-express-nord.zip,Temps réel d
 zou_proximite_nord,"ZOU ! Proximité (Hautes-Alpes, Vaucluse nord)",zou-proximite-nord.zip,Temps réel du réseau ZOU ! Proximité (GTFS-RT),1101,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/d1800803-0761-4863-81ca-45348645cdee
 zou-proximite-paca,ZOU Proximité (cars régionaux PACA),zou-proximite-paca.zip,Temps réel du réseau ZOU ! Proximité (GTFS-RT),13318,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/d1800803-0761-4863-81ca-45348645cdee
 zou-express-paca,ZOU Express (cars régionaux PACA),zou-express-paca.zip,Temps réel du Réseau Zou Express (GTFS.RT),567,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/2a41e875-bec6-45d2-ac20-6cc4c06266cc
+tbm_bordeaux,TBM (Bordeaux Métropole),tbm-bordeaux.zip,GTFS-RT TripUpdates,12979,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/bd01907f-4756-43f4-8eb3-6a9650d6e4b5
+pan_mobius,Möbius (Angoulême),reseau-urbain-mobius.zip,Horaires Temps Réel Réseau Möbius,845,Raccordé,https://proxy.transport.data.gouv.fr/resource/mobius-angouleme
+pan_titus,Titus (Rosny-sous-Bois),reseau-urbain-titus.zip,Horaires temps-réel du réseau Titus (GTFS-RT),16,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/7dd97f96-2fb2-4647-8498-ef234ed0faaa
+pan_buss,Buss (Saintes),reseau-urbain-buss.zip,Horaires temps-réel du réseau BUSS - Saintes (GTFS-RT),65,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/47aa1c93-4868-47da-ae43-e2fcbce3575f
+pan_rezo_bus,Rézo’Bus (Caux Seine),reseau-urbain-rezo-bus.zip,REZOBUS - GTFS-RT,281,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/ea44be8d-36ef-4aac-b56f-98b78eb54382
+pan_txik_txak,TXIK TXAK (Pays basque),reseau-interurbain-txik-txak.zip,Horaires temps-réel au format GTFS-RT des lignes du réseau Txik Txak - TripUpdate,3370,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/a228fac6-b0ab-44f5-b2e8-a6e47b9c1b98
+pan_cap_cotentin,Cap Cotentin (Cherbourg),reseau-urbain-cap-cotentin.zip,Horaires en temps réel des lignes régulières du réseau Cap Cotentin,9117,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/c94af528-293f-406f-a96f-bf847bcb252a

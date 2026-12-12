@@ -229,7 +229,10 @@ function nearbyDirectTrips(files,index,date,origin,destination,radiusMeters=700)
  const destinations=new Map(nearbyStops(index,destination.lat,destination.lon,radiusMeters).map(stop=>[stop.stopId,stop]));
  return directCandidates(files,index,date,origins,destinations).map(trip=>{
   const from=origins.get(trip.from),to=destinations.get(trip.to);
-  return {...trip,uniqueBoarding:uniqueBoarding(index.timesByTrip.get(trip.tripId),trip.from),originStop:{...from,...(/:(RIOM|VICHY)$/.test(trip.from)?{stopCode:index.stopById.get(trip.from)?.stop_code}:{})},destinationStop:{...to},
+  const raw=/^tbm[0-9]+$/.test(trip.tripId)&&index.tripById.get(trip.tripId);
+  const ineo=raw&&/^\d+$/.test(raw.ineo_id_course)&&/^\d+$/.test(raw.ineo_id_jour)
+   ?{tbmTripId:'b_'+raw.ineo_id_course+'_'+raw.ineo_id_jour}:{};
+  return {...trip,...ineo,uniqueBoarding:uniqueBoarding(index.timesByTrip.get(trip.tripId),trip.from),originStop:{...from,...(/:(RIOM|VICHY)$/.test(trip.from)?{stopCode:index.stopById.get(trip.from)?.stop_code}:{})},destinationStop:{...to},
    accessDistanceMeters:from.distanceMeters,egressDistanceMeters:to.distanceMeters};
  });
 }

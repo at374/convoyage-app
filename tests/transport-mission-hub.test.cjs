@@ -2163,3 +2163,15 @@ test('ZOU · arrêter un flux sans taille annoncée dépassant 3 Mio et conserve
   assert.equal(rows[0].legs[0].gtfsBoardingUpdate,undefined);
  }
 });
+
+test('TBM · prévision par code de course et de journée sans remplacer le tripId local',()=>{
+ const departure='2026-12-12T08:30:00Z',planned=Date.parse(departure);
+ const row={departure,serviceDate:'2026-12-12',tripId:'tbm1',tbmTripId:'b_268436737_12',from:'2623',routeId:'15'};
+ const feed={timestamp:planned,departures:new Map([[JSON.stringify([row.tbmTripId,row.from]),[{route:'15',date:'20261212',planned,seconds:50}]]])};
+ assert.equal(H.gtfsBoardingUpdate(row,feed,'TBM')?.minutes,1);
+ assert.equal(H.gtfsBoardingUpdate(row,feed),null);
+ for(const edit of [{tbmTripId:'b_268436737_13'},{tbmTripId:undefined},{tripId:'tis1'},{routeId:'16'}]){
+  assert.equal(H.gtfsBoardingUpdate({...row,...edit},feed,'TBM'),null);
+ }
+ assert.equal(row.tripId,'tbm1');
+});
