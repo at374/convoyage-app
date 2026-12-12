@@ -163,7 +163,14 @@ def osm_stop_candidates(label):
     # Accept only an exact, named public-transport platform inside the operator feed bounds.
     # Overpass mirrors are tried in order because the public primary endpoint often times out
     # in GitHub Actions. A timeout must not turn into a guessed coordinate.
-    pattern = "^" + re.escape(label) + "$"
+    name_variants = [label]
+    normalized_label = normalize(label)
+    for article in ("la ", "le ", "les "):
+        if normalized_label.startswith(article):
+            name_variants.append(label[len(article):])
+            break
+    allowed_names = {normalize(name) for name in name_variants}
+    pattern = "^(?:" + "|".join(re.escape(name) for name in name_variants) + ")$"
     query = (
         '[out:json][timeout:15];('
         'nwr["name"~"' + pattern + '",i]["highway"="bus_stop"](45.56,6.72,45.63,6.85);'
@@ -211,7 +218,7 @@ def osm_stop_candidates(label):
     matches = []
     for element in payload.get("elements", []):
         tags = element.get("tags", {})
-        if normalize(tags.get("name")) != normalize(label):
+        if normalize(tags.get("name")) not in allowed_names:
             continue
         lat = element.get("lat", element.get("center", {}).get("lat"))
         lon = element.get("lon", element.get("center", {}).get("lon"))
