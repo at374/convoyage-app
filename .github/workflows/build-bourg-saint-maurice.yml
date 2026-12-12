@@ -37,6 +37,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Test exact OSM lookup fallback
+        run: python3 -I -m unittest discover -s tests/python -p 'test_build_bourg_saint_maurice.py'
       - name: Build from the official current winter timetable and stop coordinates
         run: |
           python3 -I scripts/build-bourg-saint-maurice.py \
