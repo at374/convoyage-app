@@ -18346,6 +18346,90 @@
    "trips": 185,
    "stops": 88,
    "stop_times": 2030
+  },
+  "hdf-lyneo-regulier": {
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/6b80d2f2-ecd4-4b52-b481-c8b715ae8948",
+   "dataset": "Réseau urbain Lyneo",
+   "resource": "Données GTFS du réseau de mobilité Lyneo",
+   "publisher": "Communauté d'agglomération Chauny-Tergnier-La Fère",
+   "license": "lov2",
+   "bounds": [
+    49.5690385,
+    3.117612626,
+    49.70362931,
+    3.493611136
+   ],
+   "network": "Lynéo Chauny Tergnier",
+   "sha256": "df1f25d8fe80e3d4e7225d4f3c0cab78fb150b85c932de073adf768228f1d5b6",
+   "bytes": 52274,
+   "file": "hdf-lyneo-regulier.zip",
+   "routes": 3,
+   "trips": 112,
+   "stops": 163,
+   "stop_times": 4800
+  },
+  "hdf-tuc-regulier": {
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/d00d1684-6980-4f84-ac38-363b6f058a68",
+   "dataset": "Réseau urbain TUC",
+   "resource": "RHDF_GTFS_CAC_TUC_26_11_2026",
+   "publisher": "Communauté d'Agglomération de Cambrai",
+   "license": "lov2",
+   "bounds": [
+    50.0326,
+    3.0083783,
+    50.2588,
+    3.40598
+   ],
+   "network": "TUC Cambrai",
+   "sha256": "b7a65fe5a2d19941dbe9943545f3c8cfd8ff5c6fc07e1913225857ad4281bd4f",
+   "bytes": 86633,
+   "file": "hdf-tuc-regulier.zip",
+   "routes": 19,
+   "trips": 627,
+   "stops": 473,
+   "stop_times": 10199
+  },
+  "hdf-marineo-regulier": {
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/579e4f5e-2916-4b95-90b8-f675943d0136",
+   "dataset": "Réseau urbain Marinéo",
+   "resource": "GTFS Données théoriques  ",
+   "publisher": "Communauté d'agglomération du Boulonnais",
+   "license": "lov2",
+   "bounds": [
+    50.58513,
+    1.57011,
+    50.784473,
+    1.737789
+   ],
+   "network": "Marinéo Boulonnais",
+   "sha256": "0d2dc425f7108916e67591b29c0b5717a95b01f07992f8773d1ca32c4f1677c0",
+   "bytes": 295721,
+   "file": "hdf-marineo-regulier.zip",
+   "routes": 19,
+   "trips": 1403,
+   "stops": 524,
+   "stop_times": 38483
+  },
+  "hdf-stibus-regulier": {
+   "origin": "https://transport.data.gouv.fr/resources/84240/download",
+   "dataset": "Réseau urbain STIBUS",
+   "resource": "google transit.zip",
+   "publisher": "STIBUS",
+   "license": "lov2",
+   "bounds": [
+    50.151214,
+    3.763718,
+    50.340373,
+    4.181621
+   ],
+   "network": "Stibus Maubeuge",
+   "sha256": "1a25a8798ec17614fa7a4693b65f45c5300f8a7fe1d8868e63d37148f80ae55b",
+   "bytes": 399422,
+   "file": "hdf-stibus-regulier.zip",
+   "routes": 13,
+   "trips": 1400,
+   "stops": 538,
+   "stop_times": 51368
   }
  },
  "errors": {
