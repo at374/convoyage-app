@@ -4844,7 +4844,7 @@ const PROXIMITI_STOPS=[
  ["Éteaux Chef lieu",46.065664,6.295181],
  ["Éteaux Parc d'activités",46.077376,6.292318]
 ].map(([name,lat,lon])=>({name,lat,lon}));
-PROXIMITI_STOPS.push(...PROXIMITI_OFFICIAL.stops.map(([name,lat,lon])=>({name,lat,lon})));
+PROXIMITI_STOPS.push(...PROXIMITI_OFFICIAL.stops.map(stop=>({...stop})));
 const PROXIMITI_ROUTES={
  360:{
   'green-0':[
