@@ -2799,13 +2799,32 @@ function makeProviders(r,opts={}){
   });
   return {run,dispose,releaseIdle};
  };
- const localWorker=makeWorker(),connectionWorker=makeWorker(),nationalWorker=makeWorker();
+ // 12/12/2026 (Laurent : « worker de calcul en échec » des milliers de fois en une session, « Alpbus
+ // Fournier », « TPG Genève » et « Correspondances entre réseaux » en délai fournisseur dépassé alors que
+ // d'autres moteurs plus légers réussissent) : la collecte automatisée « Escargot » a ajouté 42 réseaux GTFS
+ // locaux rien qu'aujourd'hui (691 → 733, cf. LOCAL_GTFS_NETWORKS), avec en plus de nombreux flux temps réel
+ // supplémentaires sur des réseaux déjà existants — jusqu'à 14 moteurs consultés pour une seule recherche.
+ // Tous les moteurs « local_* » partageaient UN SEUL worker (localWorker ci-dessous) : le JavaScript y reste
+ // mono-thread, donc le décodage CPU (dézip + lecture CSV) d'un flux lourd (TPG Genève ≈ 6 Mo) bloque
+ // réellement le fil pendant que d'autres requêtes, déjà envoyées via postMessage, attendent en file — elles
+ // finissent par dépasser leur propre délai individuel (90 s) même si le worker n'a jamais planté, juste
+ // parce qu'il traitait encore la requête précédente. Un petit pool de workers locaux (au lieu d'un seul)
+ // permet un vrai parallélisme OS (chaque Worker a son propre thread) : chaque réseau est systématiquement
+ // dirigé vers le même membre du pool (hachage stable de son identifiant), pour que son cache de flux déjà
+ // décodé (feeds, transport-hub-local-worker.js) reste utile d'une recherche à l'autre, comme avant ce
+ // correctif. connectionWorker et nationalWorker restent inchangés : ce sont des appels uniques et lourds
+ // (jusqu'à 8 réseaux fédérés en un seul calcul pour les correspondances), que le parallélisme ne peut pas
+ // accélérer — leur budget a déjà été revu séparément (cf. commentaires du 11/12 et 12/12 ci-dessous).
+ const LOCAL_WORKER_POOL_SIZE=3;
+ const localWorkerPool=Array.from({length:LOCAL_WORKER_POOL_SIZE},()=>makeWorker());
+ const hashLocalKey=key=>{const s=String(key||'').split('|')[0];let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h%LOCAL_WORKER_POOL_SIZE;};
+ const connectionWorker=makeWorker(),nationalWorker=makeWorker();
  const nationalLoads=new AbortController();
  const nationalFeedCaches=[];
- const releaseIdleWorkers=()=>{localWorker.releaseIdle();connectionWorker.releaseIdle();nationalWorker.releaseIdle();};
+ const releaseIdleWorkers=()=>{localWorkerPool.forEach(w=>w.releaseIdle());connectionWorker.releaseIdle();nationalWorker.releaseIdle();};
  r.addEventListener?.('convoyage-memory-pressure',releaseIdleWorkers);
- Object.defineProperty(P,'dispose',{value:()=>{r.removeEventListener?.('convoyage-memory-pressure',releaseIdleWorkers);nationalLoads.abort();nationalFeedCaches.forEach(cache=>cache.clear());localWorker.dispose();connectionWorker.dispose();nationalWorker.dispose();}});
- const workerCall=(payload,timeoutMs)=>(payload.op==='national'?nationalWorker:payload.op==='correspondances'?connectionWorker:localWorker).run(payload,timeoutMs);
+ Object.defineProperty(P,'dispose',{value:()=>{r.removeEventListener?.('convoyage-memory-pressure',releaseIdleWorkers);nationalLoads.abort();nationalFeedCaches.forEach(cache=>cache.clear());localWorkerPool.forEach(w=>w.dispose());connectionWorker.dispose();nationalWorker.dispose();}});
+ const workerCall=(payload,timeoutMs)=>(payload.op==='national'?nationalWorker:payload.op==='correspondances'?connectionWorker:localWorkerPool[hashLocalKey(payload.key)]).run(payload,timeoutMs);
  const workerRows=(key,urls,date,from,to,extra,budget)=>workerCall({key,urls,date,from,to,radius:3000,...extra},budget);
  // 21/11/2026 (Laurent : « l'écran se fige pendant la recherche ») : la recherche de correspondances
  // (nearbyTransferTrips même réseau + CPGTFSFederation.crossNetworkTrips entre réseaux, jusqu'à 28 paires
