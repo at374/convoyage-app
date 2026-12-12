@@ -1767,6 +1767,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['na_limoges','Limoges Métropole (bus, trolleybus)','na-limoges.zip',[45.73,1.06,45.99,1.44]],
  ['na_rochefort','CA Rochefort Océan (bus)','na-rochefort.zip',[45.77,-1.14,46.06,-0.75]],
  ['na_perigueux','Grand Périgueux (bus)','na-perigueux.zip',[44.93,0.52,45.61,0.96]],
+ ["pan_evad","ÉVA’D (Évian, source directe)","reseau-urbain-eva-d.zip",[46.2447,6.4525,46.4175,6.8506]],
  ["pan_breizhgo_ter", "TER BreizhGo (trains et cars)", "reseau-interurbain-breizhgo-ter.zip", [46.1427,-4.4903,50.6466,3.1]],
  ["pan_mouveo", "Mouvéo (Épernay)", "reseau-urbain-mouveo.zip", [48.89, 3.9139, 49.0751, 4.0624]],
  ["pan_respire", "RespiRé (île de Ré)", "reseau-urbain-respire.zip", [46.1839, -1.3774, 46.2158, -1.3453]],
@@ -2203,6 +2204,9 @@ async function gtfsCacheFetch(r,url,init){
  return response;
 }
 const BOARDING_REALTIME_FEEDS={
+ "ge_sitac":{allowForecast:"sameDay",name:"SITAC Châlons-en-Champagne",url:"https://proxy.transport.data.gouv.fr/resource/fluo-sitac-chalons-gtfs-rt-trip-update"},
+ "pan_evad":{delayOnly:true,name:"ÉVA’D Évian",url:"https://www.data.gouv.fr/api/1/datasets/r/a8779e50-c43e-4f8d-a7f7-f4f95eeed38a"},
+ "lisatis-lavaur":{allowForecast:"sameDay",name:"LISATIS Lavaur",url:"https://www.data.gouv.fr/api/1/datasets/r/eb530fc3-b08f-42a2-a669-0eeeeecee32d"},
  rubis:{format:"RUBIS",name:"Rubis Bourg-en-Bresse",url:"https://proxy.transport.data.gouv.fr/resource/rubis-bourg-en-bresse-gtfs-rt-trip-update"},
  // Les moteurs partageant une URL réutilisent le même instantané.
  "tbm_bordeaux":{selective:true,allowForecast:"sameDay",format:"TBM",name:"TBM (Bordeaux Métropole)",url:"https://www.data.gouv.fr/api/1/datasets/r/bd01907f-4756-43f4-8eb3-6a9650d6e4b5"},
@@ -2397,7 +2401,7 @@ async function boundedBoardingBytes(response,limit){
 }
 const BOARDING_REALTIME_MAX_AGE=5*60000;
 // GTFS-Realtime: read only the fields needed for a matched boarding prediction.
-function gtfsRealtimeDepartures(bytes,now=Date.now(),selective=false){
+function gtfsRealtimeDepartures(bytes,now=Date.now(),selective=false,delayOnly=false){
  if(!(bytes instanceof Uint8Array)||bytes.length>(selective?BOARDING_LARGE_MAX_BYTES:BOARDING_REALTIME_MAX_BYTES))throw Error('Flux GTFS-RT invalide');
  const decode=new TextDecoder('utf-8',{fatal:true});
  function fields(data){
@@ -2450,8 +2454,16 @@ function gtfsRealtimeDepartures(bytes,now=Date.now(),selective=false){
    if(!stop||[0n,undefined].includes(first(stop,5))===false)continue;
    const stopId=string(first(stop,4)),event=nested(first(stop,3)),delay=first(event,1);
    const forecast=number(first(event,2))*1000;
-   if(!stopId||!Number.isFinite(forecast))continue;
+   if(!stopId)continue;
    const key=JSON.stringify([tripId,stopId]),list=departures.get(key)||[];
+   if(!Number.isFinite(forecast)){
+    // ÉVA’D fournit uniquement un écart au départ. Ne jamais le propager aux arrêts suivants.
+    if(delayOnly&&route&&typeof delay==='bigint'&&first(event,2)===undefined){
+     list.push({route,date,delayOnly:true,seconds:Number(BigInt.asIntN(32,delay))});
+     departures.set(key,list);
+    }
+    continue;
+   }
    // Certains opérateurs ne publient que l'heure de départ prévue.
    if(delay===undefined){
     if(route&&(date===''||/^\d{8}$/.test(date))){
@@ -2591,6 +2603,16 @@ function gtfsBoardingUpdate(row,feed,format,allowForecast=false){
  const keys=boardingKeys(row,format);
  if(!keys||!keys.every(Boolean))return null;
  const candidates=feed.departures.get(JSON.stringify([keys[0],keys[1]]))||[];
+ if(candidates.some(x=>x.delayOnly)){
+  const x=candidates[0];
+  if(candidates.length!==1||x.route!==keys[2]||row.frequencyBased||row.uniqueBoarding!==true||
+     !(x.seconds>0&&x.seconds<=3600)||!Number.isFinite(planned)||
+     (x.date&&x.date!==row.serviceDate.replace(/-/g,'')))return null;
+  const expected=planned+x.seconds*1000;
+  if(![planned,expected,feed.timestamp].every(t=>Number.isFinite(t)&&boardingDay.format(t)===row.serviceDate)||
+     Math.abs(expected-feed.timestamp)>60000)return null;
+  return {minutes:Math.ceil(x.seconds/60),timestamp:feed.timestamp};
+ }
  if(allowForecast&&candidates.length===1&&Number.isFinite(candidates[0].forecast)){
   const x=candidates[0];
   if(x.route!==keys[2]||row.frequencyBased||row.uniqueBoarding!==true)return null;
@@ -2624,7 +2646,7 @@ function makeProviders(r,opts={}){
    const response=await fetcher(source.url,{signal:AbortSignal.timeout(1600),cache:'no-store',credentials:'omit'});
    if(!response.ok)return null;
    const bytes=await boundedBoardingBytes(response,source.selective?BOARDING_LARGE_MAX_BYTES:BOARDING_REALTIME_MAX_BYTES);
-   return bytes?gtfsRealtimeDepartures(bytes,Date.now(),!!source.selective):null;
+   return bytes?gtfsRealtimeDepartures(bytes,Date.now(),!!source.selective,!!source.delayOnly):null;
   }).catch(()=>null);
   boardingSnapshots.set(source.url,{at:now,promise});
   trimMemoryCache(boardingSnapshots,lowMemoryDevice(r)?2:4);
