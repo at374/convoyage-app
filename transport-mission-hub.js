@@ -3192,7 +3192,18 @@ function makeProviders(r,opts={}){
  // correctif. connectionWorker et nationalWorker restent inchangés : ce sont des appels uniques et lourds
  // (jusqu'à 8 réseaux fédérés en un seul calcul pour les correspondances), que le parallélisme ne peut pas
  // accélérer — leur budget a déjà été revu séparément (cf. commentaires du 11/12 et 12/12 ci-dessous).
- const LOCAL_WORKER_POOL_SIZE=3;
+ // 12/12/2026 (Laurent : « ça m'a bien mis des trajets avant » après un long blocage du bouton « rechercher
+ // avant/après » — sur sa machine, 4 cœurs : fil principal + connectionWorker + nationalWorker + 3 workers
+ // locaux, soit jusqu'à 6 fils JS à faire tourner en même temps) : un pool fixe à 3 ignore le nombre réel de
+ // cœurs disponibles. Sur une machine à peu de cœurs, les 3 workers locaux se disputent le CPU avec
+ // connectionWorker (calcul lourd des correspondances, jusqu'à 8 réseaux fédérés) et le ralentissent par
+ // contention — visible sur « Correspondances entre réseaux » passé de 124 s à 208 s juste après l'ajout du
+ // pool. On garde toujours au moins 2 cœurs pour le fil principal + connectionWorker/nationalWorker (ils ne
+ // tournent presque jamais vraiment en parallèle l'un de l'autre, mais mieux vaut la marge), et jamais plus
+ // de 3 (au-delà, les réseaux locaux les plus lourds — TPG Genève, Alpbus Fournier — ne gagnent plus grand-
+ // chose, cf. correctif du pool lui-même). navigator absent (tests Node, vieux navigateur) → repli à 4 cœurs
+ // supposés, comme avant ce correctif (pool de 2) plutôt que de deviner une machine très modeste.
+ const LOCAL_WORKER_POOL_SIZE=Math.max(1,Math.min(3,(Number(r.navigator?.hardwareConcurrency)||4)-2));
  const localWorkerPool=Array.from({length:LOCAL_WORKER_POOL_SIZE},()=>makeWorker());
  const hashLocalKey=key=>{const s=String(key||'').split('|')[0];let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h%LOCAL_WORKER_POOL_SIZE;};
  const connectionWorker=makeWorker(),nationalWorker=makeWorker();
