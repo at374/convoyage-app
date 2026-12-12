@@ -2335,3 +2335,28 @@ test('MOVE, Nosbus, illyGO, Brévibus et Réso · conserver les préfixes locaux
   assert.equal(read(),null);
  }
 });
+
+test('Tout’enbus · les séquences 8 à 10 absentes ne récupèrent pas la prévision du quai 11',()=>{
+ const row={serviceDate:'2026-12-12',departure:'2026-12-12T14:07:00Z',uniqueBoarding:true,
+  tripId:'AUBENAS:ServiceJourney:40316:LOC',routeId:'AUBENAS:Line:4403:LOC',from:'FR:07116:ZE:15980:AUBENAS'};
+ const event={route:'4403',date:'20261212',forecast:1797084589000};
+ const feed={timestamp:1797084580000,departures:new Map([[JSON.stringify(['4403|26505251:T7|14:47:00','44044']),[event]]])};
+ const read=change=>H.gtfsBoardingUpdate({...row,...change},feed,'AUBENAS',true);
+ assert.equal(read()?.minutes,3);
+ for(const id of ['16003','15950','16100'])assert.equal(read({from:'FR:07019:ZE:'+id+':AUBENAS'}),null);
+ assert.equal(read({routeId:'AUBENAS:Line:4402:LOC'}),null);
+ assert.equal(read({tripId:'AUBENAS:ServiceJourney:40317:LOC'}),null);
+});
+
+test('MOCA · quatre quais consécutifs de la même ligne et du même réseau',()=>{
+ const departure='2026-12-12T14:30:00Z',planned=Date.parse(departure);
+ const stops=['30030','30029','30038','30037'];
+ const boardingPattern=stops.map((s,i)=>['FR:76495:ZE:'+s+':ATOUMOD041',i*60000]);
+ const row={serviceDate:'2026-12-12',departure,uniqueBoarding:true,tripId:'local',
+  routeId:'ATOUMOD041:Line:1:LOC',from:boardingPattern[0][0],boardingPattern};
+ const departures=new Map(stops.map((s,i)=>[JSON.stringify(['51',s]),[{route:'1',date:'20261212',forecast:planned+(i+1)*60000}]]));
+ const read=()=>H.gtfsBoardingUpdate(row,{timestamp:planned,departures},'MOCA',true);
+ assert.equal(read()?.minutes,1);
+ boardingPattern[2][0]='FR:76495:ZE:30038:ATOUMOD014';
+ assert.equal(read(),null);
+});
