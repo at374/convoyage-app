@@ -28,9 +28,12 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{text-align:left;
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
 <main>
-<header><h1>Carte des transports de Convoyage Ultra</h1><p class="sub">Dernière mise à jour : <b>12/12/2026 à 10:22</b> · ce qui est construit dans les fichiers horaires de l'application</p></header>
+<header><h1>Carte des transports de Convoyage Ultra</h1><p class="sub">Dernière mise à jour : <b>12/12/2026 à 10:27</b> · ce qui est construit dans les fichiers horaires de l'application</p></header>
 <section class="row" id="kpi"></section>
-<section class="k" id="integration-pending" hidden><h2>Intégrations en validation — 5 décembre 2026</h2><p class="sub">Ces réseaux sont en préparation dans la <a href="https://github.com/at374/convoyage-app/pull/593">PR nº 593</a>. Ils ne sont pas comptés comme raccordés tant que leurs archives ne figurent pas dans les données de production.</p><ul id="integration-pending-list"></ul><p class="sub">Valmorel et Les Saisies : données saisonnières encore à valider séparément.</p></section>
+<section class="k"><h2>Collecte nationale depuis AURA · 12 décembre 2026</h2>
+<p>554 références GTFS, 501 ressources temps réel et 179 ressources NeTEx. Parmi les 202 archives récupérées séparément, 141 ont fourni au moins une course au moteur. Plusieurs sources peuvent couvrir le même réseau.</p>
+<p><a href="https://github.com/at374/convoyage-app/blob/main/docs/COLLECTE-ESCARGOT.md">Résultats par couronne</a> · <a href="https://github.com/at374/convoyage-app/blob/main/docs/REPRISE-TRANSPORTS.csv">Horaires, API et tarifs à reprendre</a></p></section>
+<section class="k" id="integration-pending" hidden><h2>Intégrations en validation — 5 décembre 2026</h2><p class="sub">Ces réseaux sont en préparation dans la <a href="https://github.com/at374/convoyage-app/pull/593">PR nº 593</a>. Ils ne sont pas comptés comme raccordés tant que leurs archives ne figurent pas dans les données de production.</p><ul id="integration-pending-list"></ul><p class="sub">Valmorel dispose d’un extrait sur trois arrêts. Les autres arrêts et les données des Saisies restent à vérifier.</p></section>
 <section class="map">
 <div><button id="zoomR" type="button" hidden style="margin:0 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit">🔍 Tout voir (revenir à la France entière)</button><svg id="svg" viewBox="0 0 780 710" role="img" aria-label="Carte de France des réseaux de transport couverts"></svg>
 <div class="leg"><span><i style="background:var(--urb)"></i>Réseau urbain / local</span><span><i style="background:var(--car)"></i>Cars régionaux</span><span><i style="background:var(--nat)"></i>Lignes nationales (SNCF, FlixBus, BlaBlaCar Bus)</span><span><i style="background:var(--warn)"></i>Calendrier court (&lt; 14 j)</span></div>
