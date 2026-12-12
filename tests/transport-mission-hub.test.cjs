@@ -2386,3 +2386,31 @@ test('Avis GTFS-RT · langue, ligne, période semi-ouverte et portée de la pert
  assert.equal(H.gtfsLineNotices(bytes(),now+301000),null);
  assert.throws(()=>H.gtfsLineNotices(bytes().slice(0,-1),now));
 });
+
+test('Flux commun · avis à la montée et retard décodés dans le même message',async()=>{
+ const field=(n,p)=>[8*n+2,p.length,...p],str=(n,t)=>field(n,[...Buffer.from(t)]);
+ const now=Date.parse('2026-12-12T10:00:00Z'),sec=now/1000;
+ const num=(n,v)=>{const a=[8*n];while(v>127){a.push(128+v%128);v=Math.floor(v/128);}return [...a,v];};
+ const trip=field(1,[...str(1,'course'),...str(5,'04')]);
+ const stop=field(2,[...str(4,'quai'),...field(3,[...num(1,90),...num(2,sec+90)])]);
+ const header=field(1,num(3,sec)),update=field(2,field(3,[...trip,...stop]));
+ const target=field(5,[...str(1,'ag'),...str(2,'04'),...str(5,'quai')]);
+ const title=field(10,field(1,str(1,'<h1>Travaux</h1> &amp; déviation')));
+ const bytes=new Uint8Array([...header,...update,...field(2,field(5,[...target,...title]))]);
+ const {snapshot,notices}=await H.combinedSnapshot(bytes,{selective:true,byRoute:true},'ag',now);
+ const row={from:'quai',routeId:'04',tripId:'course',serviceDate:'2026-12-12',departure:now};
+ assert.equal(H.gtfsBoardingUpdate(row,await snapshot.select(new Set(['04'])))?.minutes,2);
+ assert.deepEqual(H.noticesAtDeparture(notices,row),['Travaux & déviation']);
+ assert.deepEqual(H.noticesAtDeparture(notices,{...row,from:'autre'}),[]);
+ const malformed=new Uint8Array([...header,...update,...field(2,field(5,[255]))]);
+ const result=await H.combinedSnapshot(malformed,{},'ag',now);
+ assert.equal(result.notices,null);
+ assert.equal(H.gtfsBoardingUpdate(row,result.snapshot)?.minutes,2);
+});
+
+test('Les codes de ligne des avis restent propres au réseau',()=>{
+ assert.equal(H.noticeRoute('04','CHAMONIX'),'1004');
+ assert.equal(H.noticeRoute('04','autre'),'04');
+ assert.equal(H.noticeRoute('NOGENT:Line:288','NOGENT'),'288');
+ assert.equal(H.noticeRoute('NOGENT:Line:288','ILLYGO'),null);
+});

@@ -19,3 +19,20 @@ choletbus,Réseau urbain Choletbus,choletbus.zip,Infos trafic,7,4,Avis affiché,
 hdf-marineo-regulier,Réseau urbain Marinéo,hdf-marineo-regulier.zip,GTFS-RT Alerts Marinéo Boulogne,14,12,Avis affiché,https://proxy.transport.data.gouv.fr/resource/marineo-boulonnais-gtfs-rt-alerts
 ondea,Réseau urbain Ondéa,ondea-grand-lac.zip,GTFS RT Alert - Temps réel - Ondéa CLTB - Aix les Bains,9,0,Aucun avis applicable,https://proxy.transport.data.gouv.fr/resource/ondea-aix-les-bains-gtfs-rt-alerts
 reseau-urbain-tbk,Réseau urbain TBK,reseau-urbain-tbk.zip,GTFS-RT Alert,8,2,Avis affiché,https://proxy.transport.data.gouv.fr/resource/tbk-quimperle-communaute-gtfs-rt-alerts
+citibus_narbonne,Réseau urbain Citibus,citibus-narbonne.zip,Citibus - Horaires de prochains passages et géolocalisation en temps réel au format GTFS-RT Trip_Update et VehiclePosition,5,5,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/1fc16ad0-4aef-402d-9faa-da04ddd61fd2
+cmonbus_cavaillon,Réseau urbain Cmonbus,cmonbus-cavaillon.zip,GTFS RT réseau Cmonbus,5,2,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/cc043d19-1258-433c-9d55-5c62fef2d038
+reseau-urbain-cmonbus,Réseau urbain Cmonbus,reseau-urbain-cmonbus.zip,GTFS RT réseau Cmonbus,5,2,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/cc043d19-1258-433c-9d55-5c62fef2d038
+reseau-urbain-glazgo,Réseau urbain Glazgo,reseau-urbain-glazgo.zip,Données en temps réel au format GTFS-RT,1,1,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/db7ab07b-daf3-4423-9884-d8d5c659dd13
+reseau-urbain-pondibus,Réseau urbain PondiBUS,reseau-urbain-pondibus.zip,Données en temps réel au format GTFS-RT,3,3,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/365ca136-0b94-4c28-9931-a812e792e108
+reseau-urbain-yole,Réseau urbain Yolé,reseau-urbain-yole.zip,Réseau urbain Yolé - Challans,2,2,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/9073339d-f975-4c1c-8558-a34251df1eab
+pdl-maybus-mayenne,Réseau urbain May'bus,reseau-urbain-may-bus.zip,Horaires temps-réel du réseau May'bus - Mayenne (GTFS-RT),1,1,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/6a1ef3cc-13cc-4770-a347-f183dc6accd6
+ge_lulu_en_bus,Réseau urbain Lunéo,ge-lulu-en-bus.zip,GTFS-RT,3,3,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/0e17b681-e017-46e2-a792-b3b6ead2c06c
+tedbus_draguignan,Réseau urbain TEDbus,tedbus-draguignan.zip,GTFS-RT,6,6,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/f32c61d5-30b7-4e06-a05e-a2fc934ba7d9
+hdf-hopbus-regulier,Réseau urbain Hop Bus,hdf-hopbus-regulier.zip,Le lien pour récupérer le GTFS - RT de Hop Bus ,2,2,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/131da43c-d324-4f98-8481-0c7b20327df1
+papillon-cosne,Réseau urbain Papillon,papillon-cosne.zip,GTFS-RT,2,2,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/60dde12f-09d6-49ec-86c5-300a59119488
+pan_titus,Réseau urbain Titus,reseau-urbain-titus.zip,Horaires temps-réel du réseau Titus (GTFS-RT),2,2,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/7dd97f96-2fb2-4647-8498-ef234ed0faaa
+aura-chamonix,Réseau urbain Chamonix,reseau-urbain-chamonix.zip,GTFS RT Chamonix Mobilité,2,2,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/977dbe7b-37a6-447b-ba35-574042301471
+tisseo_toulouse,Réseau urbain Tisséo,tisseo-toulouse.zip,Tisseo_GTFSRT.pb,49,41,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/b2343456-4e73-4e5e-bf0f-e8cab63357a8
+jvmalin-move-vendomois,Réseau urbain Move,jvmalin-move-vendomois.zip,GTFS-RT MOVE,1,1,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/68fc6b99-b51c-4a3c-9740-2edbc4a705bf
+jvmalin-nosbus-nogent,Réseau urbain Nosbus,jvmalin-nosbus-nogent.zip,Données en temps réel au format GTFS-RT,3,1,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/8bd532f4-8813-4313-be7c-304b8f8f47a7
+pdl-illygo,Réseau urbain Illygo,pdl-illygo.zip,Données en temps réel au format GTFS-RT,1,0,Aucun avis applicable,https://www.data.gouv.fr/api/1/datasets/r/476d53cd-374b-41b7-b11a-a158cc9abfaa
