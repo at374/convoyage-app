@@ -458,16 +458,32 @@ FILTERED_MIRROR = [
     # réelle du jour (le nom de fichier change à chaque publication), 'url' n'est qu'un repli/référence.
     # 29/11/2026 (Laurent : ligne 272 Alpbus Fournier Annecy↔Genève absente malgré sa présence dans l'horaire
     # suisse) : l'agence GTFS de cette ligne transfrontalière est « Alpbus Fournier » (commercialisée « en
-    # partenariat avec tpg », cf. docs/sources-tarifs/tpg-272-alpbus.txt), pas « TPG » elle-même — ajoutée au
-    # pattern pour qu'elle soit extraite avec le reste du réseau genevois (même flux source, même 'resolve').
+    # partenariat avec tpg », cf. docs/sources-tarifs/tpg-272-alpbus.txt), pas « TPG » elle-même.
+    # 12/12/2026 (Laurent, urgent : le flux combiné faisait 5,93 Mo — de loin le plus gros flux pertinent
+    # pour les trajets Haute-Savoie/Suisse — et la recherche de correspondances (transport-mission-hub.js,
+    # local_correspondances) expirait régulièrement sur ce seul flux alors qu'une seule ligne, Alpbus 272,
+    # suffit pour la plupart des correspondances transfrontalières ; le reste — tout le réseau urbain TPG
+    # zone 10, ~730 000 lignes de stop_times (cf. sibra-planner.js, 05/12/2026) — n'est presque jamais
+    # nécessaire pour ces trajets-là) : séparé en deux flux distincts, chacun sa propre agence, afin qu'une
+    # correspondance Alpbus seule n'ait plus à charger tout TPG. Les deux partagent le même flux source
+    # (même 'resolve' = mobilitydata_swiss_gtfs_url) : la boucle FILTERED_MIRROR de main() regroupe
+    # désormais les specs qui partagent 'resolve'/'url' pour ne télécharger ce flux (290 Mo brut, cf.
+    # commentaire du 29/11/2026 sur les annulations CI) qu'UNE SEULE fois, pas une par flux de sortie.
     # Emprise Genève + communes françaises limitrophes desservies par TPG (Archamps, Annemasse, Saint-Julien,
     # Versoix…) et, pour la 272, jusqu'à Annecy — documentaire ici (extract() ne filtre que par agence) ;
     # sert à LOCAL_GTFS_NETWORKS côté app.
-    {'id': 'tpg-geneve', 'network': 'TPG (Genève, zone 10 et lignes transfrontalières) + Alpbus Fournier (ligne 272 Annecy↔Genève)',
+    {'id': 'tpg-geneve', 'network': 'TPG (Genève, zone 10)',
      'url': 'https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020',
-     'resolve': mobilitydata_swiss_gtfs_url, 'pattern': r'\btpg\b|transports publics genevois|alpbus',
+     'resolve': mobilitydata_swiss_gtfs_url, 'pattern': r'\btpg\b|transports publics genevois',
      'bounds': [45.85, 5.90, 46.35, 6.30], 'download_limit': 1_500_000_000,
      # Horizon raccourci tant que le fichier dépasse les plafonds (rafraîchi chaque semaine).
+     'horizon_steps': [21, 14, 10]},
+    {'id': 'alpbus-fournier-272', 'network': 'Alpbus Fournier (ligne 272 Annecy↔Genève)',
+     'url': 'https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020',
+     'resolve': mobilitydata_swiss_gtfs_url, 'pattern': r'alpbus',
+     'bounds': [45.85, 5.90, 46.35, 6.30], 'download_limit': 1_500_000_000,
+     # Une seule ligne : beaucoup plus petit que TPG, horizon complet probablement suffisant d'emblée,
+     # mais on garde le même repli au cas où.
      'horizon_steps': [21, 14, 10]},
 ]
 # Flux propres recopiés tels quels (après validation).
@@ -1456,33 +1472,50 @@ def main():
                 if p and os.path.exists(p):
                     os.remove(p)
                 gc.collect()
+        # 12/12/2026 : regroupement par source partagée (même 'resolve', ex. tpg-geneve et
+        # alpbus-fournier-272 lisent toutes les deux l'horaire officiel suisse via
+        # mobilitydata_swiss_gtfs_url) pour ne télécharger chaque flux source qu'UNE SEULE fois même
+        # quand plusieurs specs de sortie en sont extraites — sinon on redouble le coût (290 Mo bruts pour
+        # l'horaire suisse) à chaque flux supplémentaire dérivé de la même source, ce qui avait déjà
+        # contribué aux annulations CI du 29/11/2026. Les specs sans source partagée (l'immense majorité)
+        # se retrouvent seules dans leur groupe et suivent exactement le même chemin qu'avant.
+        groups = {}
         for spec in FILTERED_MIRROR:
-            log('miroir filtré : %s — résolution de l\'adresse…' % spec['id'])
+            groups.setdefault(spec.get('resolve') or spec['url'], []).append(spec)
+        for group in groups.values():
+            lead = group[0]
+            ids = ', '.join(s['id'] for s in group)
+            log('miroir filtré : %s — résolution de l\'adresse…' % ids)
             p = None
             try:
                 # Certaines sources (ex. l'horaire officiel suisse) republient sous un nom de fichier daté à
                 # chaque mise à jour : 'resolve' interroge le catalogue au moment du build plutôt que de figer
                 # une adresse qui deviendrait un lien mort ; 'url' reste le repli/la page de référence.
-                origin = (spec['resolve']() if spec.get('resolve') else
-                          current_dataset_zip(spec['dataset'], spec['url']) if spec.get('dataset') else spec['url'])
-                log('miroir filtré : %s — téléchargement de %s' % (spec['id'], origin))
-                p, origin = download_mirror(spec, origin)
-                log('miroir filtré : %s — téléchargé (%d octets), extraction…' % (spec['id'], os.path.getsize(p)))
+                origin = (lead['resolve']() if lead.get('resolve') else
+                          current_dataset_zip(lead['dataset'], lead['url']) if lead.get('dataset') else lead['url'])
+                log('miroir filtré : %s — téléchargement de %s' % (ids, origin))
+                p, origin = download_mirror(lead, origin)
+                log('miroir filtré : %s — téléchargé (%d octets), extraction pour %d flux…' % (ids, os.path.getsize(p), len(group)))
                 with zipfile.ZipFile(p) as z:
                     validate(z)
-                    data, info = extract_fitting(z, spec)
-                if data is None:
-                    manifest['errors'][spec['id']] = info
-                    continue
-                with zipfile.ZipFile(io.BytesIO(data)) as check:
-                    validate(check)
-                name = spec['id'] + '.zip'
-                with open(os.path.join(args.out, name), 'wb') as f:
-                    f.write(data)
-                manifest['networks'][spec['id']] = {'network': spec['network'], 'file': name, 'sha256': hashlib.sha256(data).hexdigest(),
-                                                    'bytes': len(data), 'origin': origin, 'bounds': spec['bounds'], **info}
+                    for spec in group:
+                        try:
+                            data, info = extract_fitting(z, spec)
+                            if data is None:
+                                manifest['errors'][spec['id']] = info
+                                continue
+                            with zipfile.ZipFile(io.BytesIO(data)) as check:
+                                validate(check)
+                            name = spec['id'] + '.zip'
+                            with open(os.path.join(args.out, name), 'wb') as f:
+                                f.write(data)
+                            manifest['networks'][spec['id']] = {'network': spec['network'], 'file': name, 'sha256': hashlib.sha256(data).hexdigest(),
+                                                                'bytes': len(data), 'origin': origin, 'bounds': spec['bounds'], **info}
+                        except BaseException as e:
+                            manifest['errors'][spec['id']] = 'erreur : %s' % e
             except BaseException as e:
-                manifest['errors'][spec['id']] = 'erreur : %s' % e
+                for spec in group:
+                    manifest['errors'][spec['id']] = 'erreur : %s' % e
             finally:
                 if p and os.path.exists(p):
                     os.remove(p)

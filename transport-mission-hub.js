@@ -1604,8 +1604,14 @@ const LOCAL_GTFS_NETWORKS=[
  // extrait de l'horaire officiel suisse, agence TPG (scripts/build_regional_gtfs.py, entrée 'tpg-geneve').
  // 29/11/2026 : même flux élargi à l'agence Alpbus Fournier (ligne 272 Annecy↔Genève, commercialisée
  // « en partenariat avec tpg ») — bounds étendues au sud jusqu'à Annecy pour couvrir tout son tracé.
+ // 12/12/2026 (Laurent, urgent : timeouts répétés de « Correspondances entre réseaux » sur ce flux à
+ // 5,93 Mo, de loin le plus gros pertinent pour la Haute-Savoie — tout le réseau urbain TPG zone 10
+ // alors qu'une correspondance locale (Cluses/Scionzier...) n'a quasiment jamais besoin que de la seule
+ // ligne Alpbus 272) : séparé en deux flux (scripts/build_regional_gtfs.py, entrées 'tpg-geneve' et
+ // 'alpbus-fournier-272'), toujours générés depuis la même source pour ne pas doubler le téléchargement.
  // Emprise Genève + communes françaises limitrophes (Archamps, Annemasse, Saint-Julien…) + Annecy.
- ['tpg_geneve','TPG Genève + Alpbus Fournier (272)','tpg-geneve.zip',[45.85,5.90,46.35,6.30]],
+ ['tpg_geneve','TPG Genève','tpg-geneve.zip',[45.85,5.90,46.35,6.30]],
+ ['alpbus_fournier_272','Alpbus Fournier (ligne 272 Annecy↔Genève)','alpbus-fournier-272.zip',[45.85,5.90,46.35,6.30]],
  ['synchro','Synchro Chambéry','synchro-chambery.zip',[45.494,5.814,45.779,6.196]],
  ['navespace-montmelian',"Nav'espace Montmélian",'navespace-montmelian.zip',[45.47,6.02,45.51,6.06]],
  ['cars-region-puy-de-dome','Cars Région Puy-de-Dôme','cars-region-puy-de-dome.zip',[45.15,2.38,46.32,4.12]],
@@ -2711,8 +2717,24 @@ function makeProviders(r,opts={}){
     // let overlapping small networks displace the actual origin feed (for example Sibra at Epagny),
     // so the three-network bus→TER→bus search loaded SNCF and TAC but never queried Sibra.
     const bboxDistance=(point,bounds)=>meters(point,{lat:Math.min(bounds[2],Math.max(bounds[0],point.lat)),lon:Math.min(bounds[3],Math.max(bounds[1],point.lon))});
-    const closestAt=point=>local.filter(network=>nearTransportBounds(point,network[3],radius))
-     .sort((x,y)=>bboxDistance(point,x[3])-bboxDistance(point,y[3])||area(x[3])-area(y[3])).slice(0,2);
+    // 12/12/2026 : tpg_geneve et alpbus_fournier_272 (désormais deux flux distincts, cf. commentaire plus
+    // bas sur leur séparation) partagent exactement la même emprise géographique — sans dédoublonnage ici,
+    // les DEUX occupaient à elles seules les 2 places protégées de closestAt() pour un point proche de
+    // Genève, reproduisant exactement le bug Sibra ci-dessus décrit (deux entrées d'UN SEUL coin
+    // géographique au lieu d'une, qui évinçaient le réseau local réellement le plus proche). On ne garde
+    // qu'une entrée par emprise identique pour ce calcul de proximité ; l'entrée évincée ici reste
+    // atteignable via le remplissage général par plafond (cap) juste en dessous.
+    const closestAt=point=>{
+     const seen=new Set(),picked=[];
+     for(const network of local.filter(network=>nearTransportBounds(point,network[3],radius))
+        .sort((x,y)=>bboxDistance(point,x[3])-bboxDistance(point,y[3])||area(x[3])-area(y[3]))){
+      const key=network[3].join(',');
+      if(seen.has(key))continue;
+      seen.add(key);picked.push(network);
+      if(picked.length>=2)break;
+     }
+     return picked;
+    };
     const pinned=new Set([...closestAt(a),...closestAt(b)]);
     if(regional&&departure.includes(regional)&&arrival.includes(regional))pinned.add(regional);
     const selected=[...pinned].sort((x,y)=>Number(y===regional&&departure.includes(regional)&&arrival.includes(regional))-Number(x===regional&&departure.includes(regional)&&arrival.includes(regional))||area(x[3])-area(y[3]));
