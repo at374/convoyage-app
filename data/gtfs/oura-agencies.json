@@ -60,11 +60,6 @@
   "routes": 31
  },
  {
-  "agency_id": "CARSxREGIONxEXPRESS:Network:68C98CEBxE665x4AEExB3BCx075984C5278E:LOC",
-  "agency_name": "REGION - cars Région Express",
-  "routes": 13
- },
- {
   "agency_id": "CARSxREGIONxLOIRE:Network:1:LOC",
   "agency_name": "REGION - cars Région Loire",
   "routes": 357
