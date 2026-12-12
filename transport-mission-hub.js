@@ -4720,10 +4720,27 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   }
   // Complete remaining candidates in bounded batches instead of leaving them permanently unmeasured.
   // The shared pedestrian router/cache still enforces its own request and timeout limits.
-  for(let offset=0;offset<rest.length&&!disposed;offset+=4){
-   await walkBatch(rest.slice(offset,offset+4));
-  }
-  if(!disposed)emit(label);
+  // 12/12/2026 (Laurent : « tu dois trouver la solution pour que tous les moteurs fonctionnent
+  // normalement » — OpenTripPlanner et Correspondances entre réseaux restaient en échec à ~124 s
+  // alors que leurs propres délais (70 s, 90 s) sont bien plus courts et sans rapport entre eux) :
+  // ce `rest` n'a AUCUN plafond — avec les 733 réseaux locaux d'Escargot (14 moteurs consultés par
+  // recherche désormais, contre ~9-10 avant), chaque moteur qui réussit peut y déverser des dizaines
+  // de couples de marche restants, tous servis par LE MÊME routeur piéton partagé, cadencé à une
+  // requête/1,1 s (quota prioritaire déjà épuisé juste au-dessus). Comme ce `await` faisait partie de
+  // la chaîne de promesses de CE moteur (bounded.then(js=>add(...))), tant que ce rattrapage tournait,
+  // la boucle d'évènements restait occupée à enchaîner des centaines de cycles setTimeout/emit (un
+  // rendu après CHAQUE marche) — assez pour retarder de façon mesurable le déclenchement d'un
+  // minuteur sans rapport (celui d'OTP2 ou de Correspondances), les deux retombant alors au même
+  // instant une fois le fil libéré. Le rattrapage reste utile (aucun trajet ne doit rester bloqué sur
+  // « marches en cours de calcul ») mais n'a plus besoin de retenir CE moteur-ci pour autant : on le
+  // détache de la chaîne awaited de add() (fire-and-forget, toujours protégé par `disposed`), pour que
+  // add() — et donc le minuteur du moteur suivant — se libère dès le lot budgété traité.
+  (async()=>{
+   for(let offset=0;offset<rest.length&&!disposed;offset+=4){
+    await walkBatch(rest.slice(offset,offset+4));
+   }
+   if(!disposed)emit(label);
+  })().catch(()=>{});
  }
  // Jours non affichés (task.lazy) : leurs recherches ne démarrent qu'à l'ouverture de l'onglet (start(label)), pour ne pas saturer le téléphone.
  const lazy={};
