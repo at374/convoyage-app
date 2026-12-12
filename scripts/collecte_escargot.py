@@ -1,5 +1,5 @@
 """Inventaire PAN, sans activation automatique de trajets ou tarifs."""
-import csv, io, json, re, unicodedata, zipfile, urllib.request, urllib.parse
+import hashlib, csv, io, json, re, unicodedata, zipfile, urllib.request, urllib.parse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -42,10 +42,29 @@ def probe(row):
             data=(ROOT/'data/gtfs'/row['local']).read_bytes()
         else:
             url=urllib.parse.urlsplit(row['url'])
-            if url.scheme!='https' or url.hostname not in ('www.data.gouv.fr','transport.data.gouv.fr','static.data.gouv.fr'):
+            if url.scheme!='https' or url.hostname not in ('www.data.gouv.fr','transport.data.gouv.fr','static.data.gouv.fr','proxy.transport.data.gouv.fr'):
                 row['etat']='adresse à vérifier'
                 return
-            data=get(row['url'],24*1024*1024,14)
+            data=get(row['url'],64*1024*1024,25)
+        if row['format']=='netex':
+            zipped=zipfile.is_zipfile(io.BytesIO(data))
+            if zipped:
+                with zipfile.ZipFile(io.BytesIO(data)) as z:
+                    candidates=[n for n in z.namelist() if n.lower().endswith('.xml')]
+                    for name in candidates[:12]:
+                        with z.open(name) as xml:
+                            if b'PublicationDelivery' in xml.read(65536):
+                                break
+                    else:
+                        row['etat']='XML NeTEx à vérifier'
+                        return
+            elif b'PublicationDelivery' not in data[:65536]:
+                row['etat']='réponse NeTEx à vérifier'
+                return
+            suffix='zip' if zipped else 'xml'
+            (ROOT/'audit/escargot/netex'/('%d.%s'%(int(row['id']),suffix))).write_bytes(data)
+            row.update(etat='NeTEx récupéré',octets=len(data),sha256=hashlib.sha256(data).hexdigest())
+            return
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             names=set(z.namelist())
             row['tarifs']=sorted(names.intersection({'fare_attributes.txt','fare_products.txt','fare_rules.txt','fare_leg_rules.txt'}))
@@ -60,6 +79,7 @@ def probe(row):
                         return
             row['etat']='extrait local' if row.get('local') else 'GTFS récupéré'
             row['octets']=len(data)
+            row['sha256']=hashlib.sha256(data).hexdigest()
             if not row.get('local'):
                 (ROOT/'audit/escargot/gtfs'/('%d.zip'%int(row['id']))).write_bytes(data)
     except Exception as exc:
@@ -68,6 +88,7 @@ def probe(row):
 def main():
     out=ROOT/'audit/escargot'
     (out/'gtfs').mkdir(parents=True,exist_ok=True)
+    (out/'netex').mkdir(parents=True,exist_ok=True)
     data=json.loads(get(PAN,64*1024*1024,50))
     local={}
     for item in json.loads((ROOT/'data/gtfs/manifest.json').read_text())['networks'].values():
@@ -94,8 +115,9 @@ def main():
     rows.sort(key=lambda i:(i['couronne'],i['nom'],str(i['id'])))
     if not rows: raise ValueError('Catalogue vide')
     with ThreadPoolExecutor(max_workers=10) as pool:
-        list(pool.map(probe,[r for r in rows if r['format']=='gtfs' and r['url']]))
+        list(pool.map(probe,[r for r in rows if r['format'] in ('gtfs','netex') and r['url']]))
     stats=dict(formats_catalogue=dict(formats),retenus=dict(Counter(r['format'] for r in rows)),
+               netex=dict(Counter(r['etat'] for r in rows if r['format']=='netex')),
                horaires=dict(Counter(r['etat'] for r in rows if r['format']=='gtfs')))
     print(json.dumps(stats,ensure_ascii=False))
     (out/'sources.json').write_text(json.dumps(dict(date=datetime.now(timezone.utc).isoformat(),source=PAN,stats=stats,sources=rows),ensure_ascii=False,indent=1))

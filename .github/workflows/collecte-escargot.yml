@@ -25,3 +25,10 @@ jobs:
           path: audit/escargot/gtfs/
           compression-level: 0
           retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: netex-a-verifier
+          path: audit/escargot/netex/
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: warn
