@@ -22,7 +22,8 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    # Aligné sur le timeoutSeconds: 600 (10 min) configuré côté Cloud Run pour ce service.
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: server/driiveme-sync-deploy

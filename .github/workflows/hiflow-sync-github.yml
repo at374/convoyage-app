@@ -22,7 +22,10 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    # Cloud Run configure hiflow-sync avec timeoutSeconds: 900 (15 min) — un cycle complet (17 régions
+    # x tous les convoyeurs actifs) peut légitimement s'approcher de cette durée. 8 min (valeur copiée
+    # par erreur depuis driiveme-sync, plus rapide par nature) a coupé le premier test en plein milieu.
+    timeout-minutes: 16
     defaults:
       run:
         working-directory: server/hiflow-sync-deploy
