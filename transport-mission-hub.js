@@ -2419,6 +2419,26 @@ async function boundedBoardingBytes(response,limit){
  return bytes;
 }
 const BOARDING_REALTIME_MAX_AGE=5*60000;
+// Les avis de ces réseaux sont inclus dans le flux des départs.
+const COMBINED_NOTICE_AGENCIES=new Map([
+ ["citibus_narbonne", "1"],
+ ["cmonbus_cavaillon", "Cmonbus – LMV"],
+ ["reseau-urbain-cmonbus", "Cmonbus – LMV"],
+ ["reseau-urbain-glazgo", "GLAZGO"],
+ ["reseau-urbain-pondibus", "PONDIBUS"],
+ ["reseau-urbain-yole", "DEPOT CHALLANS"],
+ ["pdl-maybus-mayenne", "May'bus"],
+ ["ge_lulu_en_bus", "41"],
+ ["tedbus_draguignan", "01"],
+ ["hdf-hopbus-regulier", "1"],
+ ["papillon-cosne", "Service mobilité - Communauté de communes Cœur de Loire"],
+ ["pan_titus", "ville de Rosny-sous-Bois"],
+ ["aura-chamonix", ""],
+ ["tisseo_toulouse", "network:1"],
+ ["jvmalin-move-vendomois", "VENDOME:Operator:MOVE"],
+ ["jvmalin-nosbus-nogent", "NOGENT:Operator:NOSBUS"],
+ ["pdl-illygo", "ILLYGO:Operator:illyGO"],
+]);
 const LINE_NOTICE_FEEDS={
  "navettes-val-disere-saisonnieres":{url:"https://www.data.gouv.fr/api/1/datasets/r/28c1bf4a-90d8-4360-baf3-ceaea2a1941f",agency:"STVI"},
  "cars_isere":{url:"https://www.data.gouv.fr/api/1/datasets/r/9cb65b0d-3221-44c7-a843-58760ea9b581",agency:"ISERE:Network:1:LOC"},
@@ -2479,15 +2499,20 @@ function realtimeFields(){
 }
 function gtfsLineNotices(bytes,now=Date.now(),agency=''){
  if(!(bytes instanceof Uint8Array)||bytes.length>BOARDING_REALTIME_MAX_BYTES)throw Error('Flux alertes invalide');
- const {fields,first,nested,string,number}=realtimeFields();
- const feed=fields(bytes),header=nested(first(feed,1)),timestamp=number(first(header,3))*1000;
+ const reader=realtimeFields();
+ return readLineNotices(reader,reader.fields(bytes),now,agency);
+}
+function readLineNotices({first,nested,string,number},feed,now,agency){
+ const header=nested(first(feed,1)),timestamp=number(first(header,3))*1000;
  const routes=new Map();
  if(!Number.isFinite(timestamp)||timestamp>now+60000||now-timestamp>BOARDING_REALTIME_MAX_AGE||first(header,2)===1n)return null;
  function label(field){
   let fallback='';
   for(const value of nested(field)?.get(1)||[]){
    const text=nested(value),lang=string(first(text,2)).toLowerCase();
-   const msg=string(first(text,1)).replace(/\s+/g,' ').trim();
+   const msg=string(first(text,1)).replace(/<\/?[a-z][^>]*>/gi,' ')
+    .replace(/&(amp|quot|apos|nbsp|lt|gt|#39);/g,(_,k)=>({amp:'&',quot:'"',apos:"'",nbsp:' ',lt:'<',gt:'>','#39':"'"}[k]))
+    .replace(/\s+/g,' ').trim();
    if(!msg)continue;
    if(/^fr(-|$)/.test(lang))return msg;
    if(!lang&&!fallback)fallback=msg;
@@ -2512,10 +2537,12 @@ function gtfsLineNotices(bytes,now=Date.now(),agency=''){
   for(const value of alert.get(5)||[]){
    const target=nested(value),route=string(first(target,2));
    // Ne pas généraliser à la ligne une alerte limitée à un arrêt, une course ou un sens.
-   if(!route||[...target.keys()].some(k=>k!==1&&k!==2))continue;
+   if(!route||[...target.keys()].some(k=>k!==1&&k!==2&&k!==5))continue;
+   const stop=string(first(target,5));
+   if(target.has(5)&&!stop)continue;
    if(target.has(1)&&(!agency||string(first(target,1))!==agency))continue;
    if(!routes.has(route))routes.set(route,[]);
-   routes.get(route).push({periods,message:message.length>450?message.slice(0,447)+'…':message});
+   routes.get(route).push({stop,periods,message:message.length>450?message.slice(0,447)+'…':message});
   }
  }
  return {timestamp,routes};
@@ -2524,16 +2551,34 @@ function noticesAtDeparture(snapshot,row){
  const departure=ms(row?.departure);
  if(!snapshot||!row?.routeId||!Number.isFinite(departure))return [];
  const messages=new Set();
- for(const {periods,message} of snapshot.routes.get(row.routeId)||[]){
+ for(const {stop,periods,message} of snapshot.routes.get(row.routeId)||[]){
+  if(stop&&stop!==row.from)continue;
   if(!periods.length||periods.some(([start,end])=>start<=departure&&departure<end))messages.add(message);
  }
  return [...messages];
 }
 
-function gtfsRealtimeDepartures(bytes,now=Date.now(),selective=false,delayOnly=false,byRoute=false){
+async function combinedSnapshot(bytes,source,agency,now=Date.now()){
+ let notices=null;
+ const read=agency===undefined?null:(reader,feed)=>{
+  try{notices=readLineNotices(reader,feed,now,agency);}catch(_){/* Avis illisible, conserver les départs. */}
+ };
+ const snapshot=await gtfsRealtimeDepartures(bytes,now,!!source.selective,!!source.delayOnly,!!source.byRoute,read);
+ return {snapshot,notices};
+}
+function noticeRoute(route,format){
+ if(format==='CHAMONIX')return ({'01':'1001','02':'1002','03':'1003','04':'1004','09':'1009','10':'1010','13':'1013'})[route];
+ if(['VENDOME','NOGENT','ILLYGO'].includes(format)){
+  const prefix=format+':Line:';
+  return route?.startsWith(prefix)?route.slice(prefix.length):null;
+ }
+ return route;
+}
+function gtfsRealtimeDepartures(bytes,now=Date.now(),selective=false,delayOnly=false,byRoute=false,onFeed){
  if(!(bytes instanceof Uint8Array)||bytes.length>(selective?BOARDING_LARGE_MAX_BYTES:BOARDING_REALTIME_MAX_BYTES))throw Error('Flux GTFS-RT invalide');
- const {fields,first,nested,string,number}=realtimeFields();
+ const reader=realtimeFields(),{fields,first,nested,string,number}=reader;
  const feed=fields(bytes),header=nested(first(feed,1));
+ if(onFeed)onFeed(reader,feed);
  const timestamp=number(first(header,3))*1000;
  const departures=new Map();
  if(!Number.isFinite(timestamp)||now-timestamp>BOARDING_REALTIME_MAX_AGE||timestamp-now>60000)return {timestamp,departures};
@@ -2903,7 +2948,7 @@ function patternUpdate(row,feed,format,planned){
  const timed=format==='PLANNED4',undated=timed||format==='TAO';
  const pattern=row.boardingPattern;
  if(!pattern||pattern.length!==4||pattern[0][0]!==row.from||!row.uniqueBoarding||row.frequencyBased||!Number.isFinite(planned))return null;
- const route=format==='MOCA'?row.routeId.match(/^ATOUMOD041:Line:(\d+):LOC$/)?.[1]:format==='CHAMONIX'?({'01':'1001','02':'1002','03':'1003','04':'1004','09':'1009','10':'1010','13':'1013'})[row.routeId]:row.routeId;
+ const route=format==='MOCA'?row.routeId.match(/^ATOUMOD041:Line:(\d+):LOC$/)?.[1]:noticeRoute(row.routeId,format);
  if(!route)return null;
  if(undated&&(!Number.isFinite(feed.timestamp)||boardingDay.format(planned)!==row.serviceDate||
     boardingDay.format(feed.timestamp)!==row.serviceDate))return null;
@@ -3005,7 +3050,7 @@ function makeProviders(r,opts={}){
   return promise;
  }
  const boardingSnapshots=new Map();
- function fetchBoardingSnapshot(source){
+ function fetchBoardingSnapshot(source,agency){
   const previous=boardingSnapshots.get(source.url);
   const now=Date.now();
   if(previous&&now-previous.at<30000)return previous.promise;
@@ -3013,7 +3058,8 @@ function makeProviders(r,opts={}){
    const response=await fetcher(source.url,{signal:AbortSignal.timeout(1600),cache:'no-store',credentials:'omit'});
    if(!response.ok)return null;
    const bytes=await boundedBoardingBytes(response,source.selective?BOARDING_LARGE_MAX_BYTES:BOARDING_REALTIME_MAX_BYTES);
-   return bytes?gtfsRealtimeDepartures(bytes,Date.now(),!!source.selective,!!source.delayOnly,!!source.byRoute):null;
+   if(!bytes)return null;
+   return combinedSnapshot(bytes,source,agency);
   }).catch(()=>null);
   boardingSnapshots.set(source.url,{at:now,promise});
   trimMemoryCache(boardingSnapshots,lowMemoryDevice(r)?2:4);
@@ -3378,11 +3424,13 @@ function makeProviders(r,opts={}){
      if(boardingPatterns&&localFeed)r.CPGTFSIndex.boardingPatterns?.(localFeed.files,localFeed.index,date,filtered);
      const journeys=fromGTFS(filtered.concat(flexRows),name);
      const noticeSource=LINE_NOTICE_FEEDS[id];
-     const notices=noticeSource&&date===dateParts(Date.now()).date&&journeys.length&&!signal?.aborted
+     let notices=noticeSource&&date===dateParts(Date.now()).date&&journeys.length&&!signal?.aborted
       ?fetchLineNotices(noticeSource):null;
      const realtimeSource=BOARDING_REALTIME_FEEDS[id];
      if(realtimeSource&&date===dateParts(Date.now()).date&&journeys.length&&!signal?.aborted){
-      let snapshot=await fetchBoardingSnapshot(realtimeSource);
+      const result=await fetchBoardingSnapshot(realtimeSource,COMBINED_NOTICE_AGENCIES.get(id));
+      let snapshot=result?.snapshot;
+      if(!notices&&result?.notices)notices=result.notices;
       if(snapshot?.select){
        const ids=new Set(journeys.filter(j=>j.legs.length===1).map(j=>{
         const row=j.legs[0].gtfsRaw;
@@ -3403,7 +3451,10 @@ function makeProviders(r,opts={}){
       if(snapshot&&!signal?.aborted&&Date.now()-snapshot.timestamp<=BOARDING_REALTIME_MAX_AGE){
        for(const journey of journeys){
         if(journey.legs.length!==1)continue;
-        const leg=journey.legs[0],messages=noticesAtDeparture(snapshot,leg.gtfsRaw);
+        const leg=journey.legs[0],row=leg.gtfsRaw;
+        if(!row)continue;
+        const routeId=noticeSource?row.routeId:noticeRoute(row.routeId,realtimeSource?.format);
+        const messages=noticesAtDeparture(snapshot,{routeId,from:row.from,departure:row.departure});
         if(messages.length)leg.gtfsLineNotices={timestamp:snapshot.timestamp,messages};
        }
       }
@@ -7743,7 +7794,7 @@ function render(host,v,walkMaxKm){
  else if(v.done&&!v.picks.some(p=>p.journey.feasible))host.appendChild(el(doc,'p','cp-hub-none','Transport non confirmé : aucune proposition ne permet d’arriver avec la marge requise, ou une marche/correspondance n’a pas pu être calculée.'));
 }
 
-const api={VERSION,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,dayScheduleForLeg,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
