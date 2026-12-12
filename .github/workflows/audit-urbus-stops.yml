@@ -1,5 +1,7 @@
 name: Audit des arrêts Urbus Saint-Claude
 on:
+  pull_request:
+    paths: ['.github/workflows/audit-urbus-stops.yml']
   workflow_dispatch:
   push:
     branches: [main]
@@ -9,7 +11,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - name: Rechercher les arrêts manquants
@@ -19,7 +21,7 @@ jobs:
           import csv, io, json, re, unicodedata, urllib.request, urllib.parse, zipfile
           def norm(s):
               return re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFKD',s.lower()).encode('ascii','ignore').decode()).strip()
-          terms=['perrieres','croix du bar','blaise','mouton','cimetiere','poyat','route de lyon','rte de lyon','caf','aiglon','pole emploi','rosset']
+          terms=['etapes','perrieres','croix du bar','blaise','mouton','cimetiere','poyat','route de lyon','rte de lyon','caf','aiglon','pole emploi','rosset']
           def matches(name):
               return any(t in norm(name) for t in terms)
           def local(lat,lon):
@@ -30,6 +32,34 @@ jobs:
                   if local(row['stop_lat'],row['stop_lon']) and matches(row['stop_name']):
                       found.append(dict(source='Mobigo Jura',id=row['stop_id'],name=row['stop_name'],lat=row['stop_lat'],lon=row['stop_lon']))
           print('MOBIGO:',json.dumps(found,ensure_ascii=False),flush=True)
+          # Retrieve route relations and their ordered platform members, not merely nearby stops.
+          route_query='[out:json][timeout:35];relation["route"="bus"](46.35,5.79,46.43,5.90);out body;'
+          try:
+              req=urllib.request.Request('https://overpass-api.de/api/interpreter',data=urllib.parse.urlencode({'data':route_query}).encode(),headers={'User-Agent':'ConvoyageUltra-stop-audit/1.0'})
+              with urllib.request.urlopen(req,timeout=60) as response:
+                  routes=json.load(response)
+              for item in routes['elements']:
+                  print('ROUTE',json.dumps({'id':item['id'],'tags':item.get('tags',{}),'members':[m for m in item.get('members',[]) if m.get('type')=='node' or 'platform' in m.get('role','')]},ensure_ascii=False),flush=True)
+          except Exception as exc:
+              print('ROUTE_LOOKUP_ERROR',exc,flush=True)
+          # Fetch actual route geometry and every member directly from OSM as a fallback.
+          import xml.etree.ElementTree as ET
+          try:
+              with urllib.request.urlopen('https://api.openstreetmap.org/api/0.6/relation/13754709/full',timeout=60) as response:
+                  root=ET.fromstring(response.read())
+              nodes={n.get('id'):n for n in root.findall('node')}
+              relation=next(r for r in root.findall('relation') if r.get('id')=='13754709')
+              for member in relation.findall('member'):
+                  if member.get('type')=='node':
+                      n=nodes.get(member.get('ref'))
+                      if n is not None:
+                          print('URBUS_MEMBER',json.dumps({'id':n.get('id'),'lat':n.get('lat'),'lon':n.get('lon'),'role':member.get('role'),'tags':{t.get('k'):t.get('v') for t in n.findall('tag')}},ensure_ascii=False),flush=True)
+              for way in root.findall('way'):
+                  tags={t.get('k'):t.get('v') for t in way.findall('tag')}
+                  if 'highway' in tags:
+                      print('URBUS_WAY',json.dumps({'id':way.get('id'),'tags':tags,'points':[[nodes[n.get('ref')].get('lat'),nodes[n.get('ref')].get('lon')] for n in way.findall('nd') if n.get('ref') in nodes]},ensure_ascii=False),flush=True)
+          except Exception as exc:
+              print('DIRECT_OSM_ERROR',exc,flush=True)
           query='[out:json][timeout:35];(nwr["highway"="bus_stop"](46.35,5.79,46.43,5.90);nwr["public_transport"="platform"](46.35,5.79,46.43,5.90);nwr["public_transport"="stop_position"](46.35,5.79,46.43,5.90););out center;'
           try:
               req=urllib.request.Request('https://overpass-api.de/api/interpreter',data=urllib.parse.urlencode({'data':query}).encode(),headers={'User-Agent':'ConvoyageUltra-stop-audit/1.0'})
