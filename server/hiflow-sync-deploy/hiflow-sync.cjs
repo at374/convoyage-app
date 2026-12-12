@@ -944,10 +944,23 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     if (factureRows.length) await supabaseUpsert(SUPABASE_URL, SERVICE_KEY, 'factures', factureRows, 'user_id,platform,external_id');
   }
 
+  // 12/12/2026 (Laurent : « pourquoi on voit encore ça » — le pavé région par région, ajouté par lui-même
+  // le 09/12/2026 pour du diagnostic, s'affichait à CHAQUE synchronisation dans Alertes) : la lecture des
+  // devis s'arrête volontairement au bout d'un budget de temps/pages (cf. pagination devis ci-dessus,
+  // « budget atteint, couverture partielle ») — ce n'est pas une panne, mais ça marque quand même
+  // statut='partiel', donc ok=false ci-dessous, et comme ce plafond est quasiment toujours atteint le
+  // message complet (dont le détail de chacune des 17 régions) ressortait en continu dans l'écran
+  // Alertes de l'utilisateur. Quand ce plafond devis est la SEULE chose à signaler (toutes les régions
+  // ont bien lu, aucune autre erreur) on n'écrit plus que le résumé court ; dès qu'une région échoue
+  // réellement ou qu'autre chose cloche, le détail complet reste affiché comme avant.
+  const seulementPlafondDevis = regionsOk === REGIONS.length && typeof detail === 'string' && detail.startsWith('devis: pagination devis : budget atteint');
+  const messageEtat = seulementPlafondDevis
+    ? `${rows.length} missions, ${regionsOk}/${REGIONS.length} régions · devis : couverture partielle (plafond habituel)`
+    : [`${rows.length} missions, ${regionsOk}/${REGIONS.length} régions`, detail, ...regionResults].filter(Boolean).join(' · ');
   const etatResp = await fetch(`${SUPABASE_URL}/rest/v1/sources_etat?on_conflict=user_id,platform`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify([{ user_id: USER_ID, platform: PLATFORM, lu_le: new Date().toISOString(), maj_le: new Date().toISOString(), ok: statut === 'ok' && regionsOk === REGIONS.length, message: [`${rows.length} missions, ${regionsOk}/${REGIONS.length} régions`, detail, ...regionResults].filter(Boolean).join(' · ') }]),
+    body: JSON.stringify([{ user_id: USER_ID, platform: PLATFORM, lu_le: new Date().toISOString(), maj_le: new Date().toISOString(), ok: statut === 'ok' && regionsOk === REGIONS.length, message: messageEtat }]),
   }).catch((e) => { console.error(`[hiflow-sync] écriture sources_etat échouée : ${e.message}`); return null; });
   if (etatResp && !etatResp.ok) console.error(`[hiflow-sync] sources_etat refusé (${etatResp.status}) : ${(await etatResp.text()).slice(0, 300)}`);
 
