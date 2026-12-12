@@ -5,45 +5,12 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-    paths:
-      - 'data/**'
-      - 'docs/**'
-      - 'scripts/**'
-      - 'tests/**'
-      - '.github/workflows/**'
-      - 'transport-*.js'
-      - 'transport-mission-hub.js'
-      - 'app.js'
-      - 'index.html'
-      - 'sw.js'
+    paths-ignore:
+      - 'carte-transports.html'
   push:
     branches: [main]
-    paths:
-      - 'data/**'
-      - 'docs/**'
-      - 'scripts/**'
-      - 'tests/**'
-      - '.github/workflows/**'
-      - 'transport-mission-hub.js'
-      # Toute évolution du moteur, de la couverture, des tarifs ou des preuves transport actualise la carte détaillée.
-      - 'transport-*.js'
-      - 'docs/VERIFICATION-RESEAUX.md'
-      - 'docs/TRANSMISSION-CHATGPT-TRANSPORTS-2026.md'
-      - 'docs/sources-tarifs/**'
-      - 'scripts/*gtfs*'
-      - 'scripts/*transport*'
-      - 'tests/*transport*.test.cjs'
-      - 'tests/*gtfs*.test.cjs'
-      - 'transport-gtfs-federation.js'
-      - 'transport-gtfs-index.js'
-      - 'transport-gtfs-time.js'
-      - 'tests/annecy-annemasse-real-gtfs.test.cjs'
-      - 'app.js'
-      - 'index.html'
-      - 'sw.js'
-      - 'scripts/build_regional_gtfs.py'
-      - 'tools/carte-transports/**'
-      - '.github/workflows/carte-transports.yml'
+    paths-ignore:
+      - 'carte-transports.html'
   workflow_run:
     # 30/11/2026 : « + » est un caractère de motif ; sans la forme échappée, la fin de la construction régionale ne
     # relançait jamais la carte.
