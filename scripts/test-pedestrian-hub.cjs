@@ -38,7 +38,7 @@ const checked=async(j,t=task,r=mock)=>assess(await completeWalks(j,t,r),t,()=>nu
  const bus2={...bus,line:'2',from:'Arrêt B',to:'Arrêt C',fromPoint:b,toPoint:b,departure:when(40.5),arrival:when(55)};
  const shortTransfer=await checked({legs:[bus,bus2]});
  assert.equal(shortTransfer.feasible,false,'Correspondance même arrêt de 30 secondes insuffisante');
- assert.match(shortTransfer.statusDetail,/2 min minimum/);
+ assert.match(shortTransfer.statusDetail,/5 min minimum/);
  const longTransfer=await checked({legs:[bus,{...bus2,departure:when(45)}]});
  assert.equal(longTransfer.feasible,true,'Correspondance de cinq minutes au même arrêt permise');
  const noTransferGPS=await checked({legs:[{...bus,toPoint:null},{...bus2,fromPoint:null,departure:when(45)}]});
