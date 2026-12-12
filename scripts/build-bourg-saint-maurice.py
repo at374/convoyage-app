@@ -203,7 +203,11 @@ def stop_candidates(label, source_stops):
             matches[stop.get("stop_id")] = (stop, lat, lon, name)
     if not matches:
         raise ValueError("official GTFS stop not found for timetable stop: " + label)
-    if not matches:\n        matches = {item[0]["stop_id"]: item for item in osm_stop_candidates(label)}\n    if not matches:\n        raise ValueError("official GTFS/OSM stop not found for timetable stop: " + label)\n    return sorted(matches.values(), key=lambda item: (len(item[3]), item[0].get("stop_id", "")))
+    if not matches:
+        matches = {item[0]["stop_id"]: item for item in osm_stop_candidates(label)}
+    if not matches:
+        raise ValueError("official GTFS/OSM stop not found for timetable stop: " + label)
+    return sorted(matches.values(), key=lambda item: (len(item[3]), item[0].get("stop_id", "")))
 
 
 def distance_m(left, right):
