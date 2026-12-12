@@ -182,7 +182,14 @@ def osm_stop_candidates(label):
                 payload = json.loads(response.read().decode("utf-8"))
             break
         except Exception as error:
-            errors.append(f"{endpoint}: {error}")
+            detail = ""
+            read_error = getattr(error, "read", None)
+            if callable(read_error):
+                try:
+                    detail = read_error(400).decode("utf-8", errors="replace").strip()
+                except Exception:
+                    detail = ""
+            errors.append(f"{endpoint}: {error}" + (f" — {detail[:400]}" if detail else ""))
     if payload is None:
         raise ValueError(
             f"official GTFS stop missing and all OSM lookups failed for {label!r}: "
