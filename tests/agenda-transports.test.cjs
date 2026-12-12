@@ -1110,10 +1110,10 @@ console.log('PASS: Agenda click refreshes visible mission, uses new button, conf
  const fs=require('node:fs'),path=require('node:path');
  const index=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
  const sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');
- for(const asset of ['app.js?v=mission-neighbours-20261210','transport-mission-hub.js?v=correspondances-no-sync-fallback-20261212']){
+ for(const asset of ['app.js?v=mission-neighbours-20261210','transport-mission-hub.js?v=local-no-sync-fallback-20261212']){
   assert.ok(index.includes(asset),'index.html must load '+asset);
   assert.ok(sw.includes(asset),'service worker must precache '+asset);
  }
- assert.match(sw,/const CACHE = 'cp-app-gtfs-stream-20261212-v465'/);
+ assert.match(sw,/const CACHE = 'cp-app-local-no-sync-fallback-20261212-v466'/);
  console.log('PASS: changed mission and transport modules receive fresh web and service-worker cache versions');
 }

@@ -2466,6 +2466,17 @@ function makeProviders(r,opts={}){
      // Calcul hors du fil de l'écran (Web Worker) ; en cas d'échec du worker, ancien calcul sur le fil principal (même résultat).
      let rows=null,_viaWorker=false,_feedInfo=null,localFeed=null,workerCandidates=null,workerFrequencyWindows=null;
      if(canWorker()){_viaWorker=true;try{({rows,candidates:workerCandidates,frequencyWindows:workerFrequencyWindows}=await workerRows(id+'|'+date,urls,date,pt(task.from),pt(task.to),{clock,arriveBy:!!w.arriveBy,directMeters:meters(pt(task.from),pt(task.to)),radius:radiusMeters,includeFlex:typeof opts.onFlexCandidates==='function'||!!opts.flexBookings},P['local_'+id].timeoutMs||90000));}catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}}
+     // 12/12/2026 (Laurent : « TPG Genève + Alpbus Fournier » montre le même symptôme que
+     // local_correspondances hier soir — « délai fournisseur dépassé (90 s) (126 s) », la fenêtre Chrome ne
+     // répond plus pendant un moment puis le résultat finit par arriver) : ce secours (ci-dessous) décode un
+     // flux GTFS complet (potentiellement volumineux pour un réseau transfrontalier suisse) sur le fil
+     // principal, et n'était jusqu'ici protégé que pour local_correspondances. Même logique ici : tant que le
+     // worker vient de planter pour de vrai (fenêtre de récupération active), on considère plutôt qu'il n'y a
+     // « pas de proposition cette fois » que de risquer ce blocage — le worker se rétablit de lui-même et la
+     // prochaine recherche retentera normalement. Si le worker est simplement absent (navigateur sans Web
+     // Worker), ce secours reste utilisé normalement : canWorker() vaut déjà false sans qu'aucune fenêtre de
+     // récupération ne soit active, donc la condition ci-dessous ne s'applique pas dans ce cas.
+     if(rows===null&&r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil)return [];
      if(rows===null){
       _viaWorker=false;
       let promise=cache.get(id+'|'+date);
