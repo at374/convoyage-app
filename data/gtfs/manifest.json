@@ -18543,6 +18543,35 @@
    "trips": 179,
    "stops": 228,
    "stop_times": 1322
+  },
+  "hdf-oise-valois": {
+   "network": "Oise Valois · Crépy, Roissypôle, Senlis et Nanteuil",
+   "file": "hdf-oise-valois.zip",
+   "sha256": "9d7fac3eab60cd68eab738ee8dae7a7b6c049db2307cfb3f3813064344d171cf",
+   "bytes": 12417,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/5338146c-d7d5-44fe-aa17-df21e170b7d5",
+   "dataset": "Réseau interurbain et scolaire - Oise (60)",
+   "resource": "Fichier GTFS commercial et scolaire de l’Oise – Périmètre 4",
+   "publisher": "Région Hauts-de-France",
+   "license": "notspecified",
+   "agencies": [
+    "CAR_HDF_60_4"
+   ],
+   "agency_ids": [
+    "RIO4"
+   ],
+   "routes": 3,
+   "trips": 64,
+   "stop_times": 603,
+   "stops": 92,
+   "source_updated_at": null,
+   "importedAt": "2026-12-12T20:47:53.902376+00:00",
+   "bounds": [
+    49.0106834,
+    2.5594373,
+    49.2425806,
+    2.9150314
+   ]
   }
  },
  "errors": {
