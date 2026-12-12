@@ -1,0 +1,27 @@
+name: Collecte nationale depuis AURA
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/collecte_escargot.py'
+      - '.github/workflows/collecte-escargot.yml'
+permissions:
+  contents: read
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -I scripts/collecte_escargot.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventaire-escargot
+          path: audit/escargot/sources.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horaires-a-verifier
+          path: audit/escargot/gtfs/
+          compression-level: 0
+          retention-days: 7
