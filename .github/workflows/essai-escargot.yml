@@ -1,0 +1,59 @@
+name: Essai des archives nationales GTFS
+on:
+  workflow_dispatch:
+    inputs:
+      collecte:
+        description: Numéro d’exécution de la collecte nationale
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - 'scripts/essai-escargot.cjs'
+      - '.github/workflows/essai-escargot.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.collecte }}
+        run: |
+          if [ -z "$RUN" ]; then
+            RUN=$(gh run list -R "$GITHUB_REPOSITORY" --workflow collecte-escargot.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run }}
+          name: inventaire-escargot
+          path: audit/essai
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run }}
+          name: horaires-a-verifier
+          path: audit/essai/gtfs
+      - run: node --max-old-space-size=4200 scripts/essai-escargot.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: essais-gtfs
+          path: audit/essai/resultats.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gtfs-compacts
+          path: audit/essai/compact
+          compression-level: 0
+          retention-days: 30
