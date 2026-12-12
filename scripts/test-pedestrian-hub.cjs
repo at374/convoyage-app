@@ -6,7 +6,7 @@ const a={lat:45.0000,lon:5.0000},b={lat:45.0020,lon:5.0020},c={lat:45.0010,lon:5
 const task={from:a,to:b,latestArrival:when(70),marginMinutes:15,fromName:'Adresse précise',toName:'Livraison précise'};
 const bus={kind:'transit',mode:'Bus',provider:'Test',line:'1',from:'Arrêt A',to:'Arrêt B',
  fromPoint:a,toPoint:b,departure:when(20),arrival:when(40)};
-const mock={route:async(from,to)=>({status:'calculated',durationSeconds:120,distanceMeters:180,
+const mock={route:async(from,to)=>({status:'calculated',provider:'Valhalla pedestrian / OpenStreetMap',from:{...from},to:{...to},endpointsMatched:true,startGapMeters:0,endGapMeters:0,durationSeconds:120,distanceMeters:180,
  geometry:[from,{lat:(from.lat+to.lat)/2+0.0003,lon:(from.lon+to.lon)/2},to]})};
 const checked=async(j,t=task,r=mock)=>assess(await completeWalks(j,t,r),t,()=>null);
 (async()=>{
