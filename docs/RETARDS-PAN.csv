@@ -118,3 +118,20 @@ hdf-hopbus-regulier,Hop Bus Flandre,hdf-hopbus-regulier.zip,Le lien pour récup�
 papillon-cosne,Papillon Cosne-Cours-sur-Loire,papillon-cosne.zip,GTFS-RT,196,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/60dde12f-09d6-49ec-86c5-300a59119488
 navette-oloron,La Navette Oloron,navette-oloron.zip,Horaires temps-réel du réseau Oloron Sainte-Marie (GTFS-RT),14,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/afee6b6e-2c3f-4317-9d0a-d70540acf8d8
 figeac-le-bus,Figeac – Le Bus,figeac-le-bus.zip,Horaires temps-réel du réseau Figeac - Le Bus (GTFS-RT),30,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/0057d63f-cf69-4d67-8c44-3c546ec7d403
+reseau-urbain-linead,Linead — Dreux et environs,reseau-urbain-linead.zip,GTFS-RT - Prochains passages & positions des véhicules,61,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/cf98048e-7419-46ec-a1e3-36a34e1e11a9
+paca-lignes-azur,Lignes d’Azur,lignes-d-azur.zip,Flux GTFS-RT du réseau de transport public Lignes d'Azur : trip update,3990,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/af3f0734-ef07-468e-b8c9-aed97e4c8a32
+national-ilevia-lille,ilévia Métropole Européenne de Lille,reseau-urbain-ilevia.zip,GTFS - RT,2092,Raccordé,https://proxy.transport.data.gouv.fr/resource/ilevia-lille-gtfs-rt
+bretagne-vitobus-vitre,Vitobus Vitré,reseau-urbain-vitobus.zip,GTFS-RT - Horaires en temps réel et position des véhicules,5,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/19c43179-d9c2-46b1-972b-508729e9cc5b
+hdf-marineo-regulier,Marinéo Boulonnais,hdf-marineo-regulier.zip,GTFS-RT TripUpdate Marinéo Boulogne - horaires des prochains passages à l'arrêt,323,Raccordé,https://proxy.transport.data.gouv.fr/resource/marineo-boulonnais-gtfs-rt-trip-update
+tac,TAC Annemasse,tac-annemasse.zip,OFFRE DE TRANSPORTS RESEAU TAC - TEMPS REEL FLUX MISE  A JOUR DES TRAJETS,389,Raccordé,https://proxy.transport.data.gouv.fr/resource/tac-annemasse-gtfs-rt-trip-update
+ge_le_met,Le MET (CA Metz Métropole),ge-le-met.zip,Transport - Données GTFS-RT LEMET - TripUpdate,1499,Raccordé,https://proxy.transport.data.gouv.fr/resource/lemet-metz-gtfs-rt-trip-update
+ge_tcat,TCAT (CA Troyes Champagne Métropole),ge-tcat.zip,Mises à jour des trajets en temps réel,412,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/8dc66569-b744-4d22-95df-f8496e8eddb6
+dkbus_dunkerque,DK'Bus (Dunkerque),dkbus-dunkerque.zip,GTFS-RT - Horaires en temps réel,1013,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/39f7ea92-6ad5-4a02-ad14-4019ce4a8ecb
+izilo_lorient,Izilo (Lorient Agglomération),izilo-lorient.zip,Lien vers le GTFS RT DU SAEIV de Lorient Agglomération,1078,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/4f4169e8-6bc6-4492-aa9a-7543e74c6280
+irigo_angers,Irigo (Angers),irigo-angers.zip,irigo-angers-gtfs-trip-updates,2140,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/0a6d20c5-19b4-4e72-80bf-3875c2555a45
+palmbus_cannes,Palmbus (Cannes Pays de Lérins),palmbus-cannes.zip,Mises à jour des trajets en temps réel,1024,Raccordé,https://proxy.transport.data.gouv.fr/resource/palmbus-cannes-gtfs-rt-trip-update
+jybus,J’y bus Rumilly,jybus.zip,Ressources en temps réél GTFS-RT trajets,17,Raccordé,https://proxy.transport.data.gouv.fr/resource/jybus-rumilly-gtfs-rt-trip-update
+ilevia_lille,ilévia (Métropole Européenne de Lille),ilevia-lille.zip,GTFS - RT,1862,Raccordé,https://proxy.transport.data.gouv.fr/resource/ilevia-lille-gtfs-rt
+star_rennes,STAR (Rennes Métropole),star-rennes.zip,GTFS-RT -> Trip Update,1781,Raccordé,https://proxy.transport.data.gouv.fr/resource/star-rennes-integration-gtfs-rt-trip-update
+tadao-lens,TADAO Lens-Liévin,tadao-lens.zip,GTFS RT,1163,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/c4563dcc-f547-489a-b63a-efb4dbb37262
+atoumod-ficibus-fecamp,Ficibus Fécamp,atoumod-ficibus-fecamp.zip,GTFS-RT - Horaires de passage,3,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/b30879dc-089f-4213-8cf6-5f51afb28e4f
