@@ -2,6 +2,8 @@ name: Validate AURA winter navette GTFS engines
 on:
   pull_request:
     paths:
+      - '.github/workflows/test-aura-winter-navettes.yml'
+      - 'data/gtfs/*tignes*.zip'
       - 'scripts/moteurs_regionaux_paires.py'
       - 'scripts/verifier-moteurs-regionaux.cjs'
   workflow_dispatch:
@@ -21,7 +23,7 @@ jobs:
           python-version: '3.12'
       - name: Extract route pairs from committed official archives
         run: |
-          python3 -I scripts/moteurs_regionaux_paires.py /tmp/aura-winter-pairs.json navettes-tignes-saisonnieres navettes-val-disere-saisonnieres alpe-huez-navettes-hiver navettes-deux-alpes-hiver skibus-courchevel-hiver meribus-navette-saisonniere navettes-giffre
+          python3 -I scripts/moteurs_regionaux_paires.py /tmp/aura-winter-pairs.json navettes-tignes-saisonnieres navettes-val-disere-saisonnieres alpe-huez-navettes-hiver navettes-deux-alpes-hiver skibus-courchevel-hiver meribus-navette-saisonniere navettes-giffre tignes_1550_hiver tignes_1800_hiver tignes_2100_hiver
       - name: Test every candidate with the real local GTFS routing engine
         run: |
           node scripts/verifier-moteurs-regionaux.cjs /tmp/aura-winter-pairs.json
@@ -29,9 +31,17 @@ jobs:
           import json
           rows=json.load(open('/tmp/aura-winter-pairs.json'))
           ids=('navettes-tignes-saisonnieres','navettes-val-disere-saisonnieres','alpe-huez-navettes-hiver','navettes-deux-alpes-hiver','skibus-courchevel-hiver','meribus-navette-saisonniere','navettes-giffre')
-          for ident in ids:
+          winter=('tignes_1550_hiver','tignes_1800_hiver','tignes_2100_hiver')
+          for ident in ids+winter:
               group=[r for r in rows if r.get('id')==ident]
               assert group, 'No route sample for '+ident
+              if ident==ids[0] and len(group)==1 and group[0].get('status')=='calendrier_expire':
+                  import datetime
+                  row=group[0]
+                  assert not row.get('error') and row['trips']>0, row
+                  assert datetime.datetime.strptime(row['last_service_date'],'%Y%m%d').date() <= datetime.date.today(), row
+                  print('::warning::Tignes GTFS expiré au '+row['last_service_date']+' — vérification des trois circuits hiver')
+                  continue
               assert all(not r.get('error') and r.get('status')!='calendrier_expire' for r in group), group
               assert any(r.get('from') and r.get('to') for r in group), 'No usable route for '+ident
               print(ident, sum(1 for r in group if r.get('from') and r.get('to')), 'route pair(s)')
