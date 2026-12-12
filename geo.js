@@ -261,9 +261,9 @@
     const rows = await r.json();
     if (!Array.isArray(rows) || !rows.length) throw new Error('Referentiel Europe invalide');
     const index = new Map();
-    for (const [id, nom, ascii, aliases, lat, lng] of rows) {
+    for (const [id, nom, ascii, aliases, lat, lng, fc] of rows) {
       if (!id || !nom || !Number.isFinite(lat) || !Number.isFinite(lng)) continue;
-      const ville = {id, nom, pays:code, lat, lng};
+      const ville = {id, nom, pays:code, lat, lng, fc};
       for (const key of new Set([nom, ascii, ...(Array.isArray(aliases) ? aliases : [])].map(normCommune).filter(Boolean))) {
         const list = index.get(key) || [];
         list.push(ville); index.set(key, list);
@@ -303,7 +303,15 @@
     // Munich Airport is addressed as München-Flughafen (85356), while postal reference lists Freising.
     if (String(pays).toUpperCase() === 'DE' && normaliserPostalEurope(postal) === '85356' &&
         ['munchen','munich','muenchen'].includes(normCommune(nom))) return true;
-    return (index.get(normaliserPostalEurope(postal)) || []).some(v => normCommune(v.nom) === normCommune(nom));
+    // 12/12/2026 (Laurent : « incohérence géographique » signalée à tort pour Vienne (Autriche), code
+    // postal 1110 — adresse réelle « 2 Simmeringer Hauptstraße, 1110 Wien ») : pour les grandes villes
+    // découpées en arrondissements/quartiers, le référentiel postal officiel nomme souvent chaque code
+    // postal par « Ville, Quartier » (ex. « Wien, Simmering », 116 codes postaux viennois sur 156 suivent
+    // ce format, et le même motif existe en Allemagne, Espagne, Albanie…) alors que la mission ne connaît
+    // que le nom de la ville. On accepte donc aussi une correspondance sur la seule partie avant la
+    // virgule, sans quoi la quasi-totalité des arrondissements de ces villes étaient signalés à tort.
+    const nomRefCorrespond = refNom => { const n = normCommune(nom); if (normCommune(refNom) === n) return true; const i = String(refNom).indexOf(','); return i > -1 && normCommune(String(refNom).slice(0, i)) === n; };
+    return (index.get(normaliserPostalEurope(postal)) || []).some(v => nomRefCorrespond(v.nom));
   }
   const paysEuropeShards = new Map(), paysEuropePending = new Map();
   function shardPostalEurope(postal) {
@@ -429,9 +437,26 @@
     const distances = candidates.map(v => volOiseauKm(v, {lat:Number(lat), lng:Number(lng)}));
     return Math.min(...distances) <= 30;
   }
+  // 12/12/2026 (Laurent : « toujours des problèmes à vérifier » — ex. München/Flughafen jamais localisé
+  // alors que l'adresse et le code postal étaient parfaitement valides) : le référentiel GeoNames Europe
+  // liste souvent, sous le même nom normalisé, à la fois la grande ville connue (classe GeoNames PPLC
+  // = capitale du pays, PPLA..PPLA5 = chef-lieu d'une division administrative) et un ou plusieurs
+  // hameaux homonymes sans rapport (classe générique PPL ou autres) — ex. "München" en Bavière (vraie
+  // ville, PPLA) contre deux "München"/"Munchen" bien plus petits ailleurs en Allemagne (PPL). Avant ce
+  // correctif, toute ambiguïté de ce type faisait échouer la localisation (liste de plus d'un candidat
+  // → null), même quand un seul des candidats est une ville reconnue. On ne retient maintenant le
+  // candidat le plus « important » que s'il est seul à occuper le meilleur rang : à égalité de rang,
+  // l'ambiguïté réelle est conservée (retour null, comme avant).
+  const IMPORTANCE_GEONAMES = { PPLC: 0, PPLA: 1, PPLA2: 2, PPLA3: 3, PPLA4: 4, PPLA5: 5, PPLG: 6, PPL: 7 };
+  const rangImportance = fc => Object.prototype.hasOwnProperty.call(IMPORTANCE_GEONAMES, fc) ? IMPORTANCE_GEONAMES[fc] : 9;
   function trouverVilleEurope(nom, pays) {
     const list = indexEurope.get(String(pays || '').toUpperCase())?.get(normCommune(nom)) || [];
-    return list.length === 1 ? list[0] : null;
+    if (list.length === 1) return list[0];
+    if (list.length < 2) return null;
+    const rangs = list.map(v => rangImportance(v.fc));
+    const meilleur = Math.min(...rangs);
+    const retenus = list.filter((v, i) => rangs[i] === meilleur);
+    return retenus.length === 1 ? retenus[0] : null;
   }
   function paysMission(m, cote) {
     const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
