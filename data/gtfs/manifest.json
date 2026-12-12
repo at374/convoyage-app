@@ -9563,8 +9563,8 @@
   "urbus-saint-claude": {
    "network": "Urbus Saint-Claude · ligne 1",
    "file": "urbus-saint-claude.zip",
-   "sha256": "97e2f280df5cc53a908821cb98346c080cac7c8d1ab697b319d96871cf66baf8",
-   "bytes": 3381,
+   "sha256": "f58a662bd99597bd8aa5a31c596bc4cab326aae9e72ced6234c257e0a5c38859",
+   "bytes": 3801,
    "bounds": [
     46.35,
     5.79,
@@ -9576,7 +9576,9 @@
     "https://www.openstreetmap.org/copyright",
     "https://transport.data.gouv.fr/resources/84076"
    ],
-   "trips": 32
+   "trips": 32,
+   "stops": 16,
+   "stop_times": 350
   },
   "reseau-urbain-may-bus": {
    "network": "Réseau urbain May'bus",
