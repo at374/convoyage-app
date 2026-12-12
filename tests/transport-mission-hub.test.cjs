@@ -2193,3 +2193,17 @@ test('Mouvéo et RespiRé · distinguer avance, ponctualité et retard simulé',
   assert.deepEqual(update(),{minutes:2,timestamp:feed.timestamp,estimated:true});
  }
 });
+
+test('Rubis · contrôler la course, la ligne, le quai et l’heure avant de retenir un retard',()=>{
+ const departure='2026-12-12T13:56:00Z',planned=Date.parse(departure);
+ const row={departure,serviceDate:'2026-12-12',tripId:'RUBIS:ServiceJourney:40710:LOC',
+  rubisCourse:'78729',from:'FR:01053:ZE:53337:RUBIS',originStop:{stopCode:'GIRO2'},routeId:'RUBIS:Line:6:LOC'};
+ const event={route:'49878',date:'',planned,seconds:52};
+ const feed={timestamp:planned,departures:new Map([[JSON.stringify(['78729','1709181']),[event]]])};
+ const read=patch=>H.gtfsBoardingUpdate({...row,...patch},feed,'RUBIS');
+ assert.equal(read()?.minutes,1);
+ for(const patch of [{originStop:{}},{originStop:{stopCode:'inconnu'}},{rubisCourse:'78730'},
+  {routeId:'RUBIS:Line:7:LOC'},{routeId:'RUBIS:Line:11:LOC'},{from:'FR:01053:ZE:53337:RIOM'},
+  {departure:'2026-12-12T13:58:00Z'}])assert.equal(read(patch),null);
+ assert.equal(H.gtfsBoardingUpdate(row,feed),null);
+});
