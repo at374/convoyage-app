@@ -4,6 +4,8 @@ Recentrage demandé : AURA d'abord, puis départements directement limitrophes, 
 
 Audit réseau antérieur : docs/VERIFICATION-RESEAUX.md a été généré le 10/12/2026. Ses totaux sont historiques et ne décrivent pas les horaires publiés depuis le 11/12.
 
+[Collecte nationale par couronne](COLLECTE-ESCARGOT.md) · [Liste des contrôles à reprendre](REPRISE-TRANSPORTS.csv)
+
 ## 1. Proxim'iTi (74) — lignes 460/461 intégrées
 
 - PR #853 fusionnée le 12/12/2026. Les horaires officiels des lignes 460/461 à compter du 14/12 et leur calendrier saisonnier de 193 jours (jusqu'au 10/07/2027) sont chargés par le moteur.
@@ -18,12 +20,12 @@ Audit réseau antérieur : docs/VERIFICATION-RESEAUX.md a été généré le 10/
 - La page officielle des navettes Les Arcs publie maintenant les nouvelles grilles La Ronde A/B du 12/12/2026 au 24/04/2027, tous les jours : https://www.lesarcs.com/fr/guide-pratique-les-arcs/se-deplacer-et-se-stationner/navettes-bourg-saint-maurice
 - Suite : rapprocher les arrêts A/B des identifiants et coordonnées existants, puis contrôler dates, sens, premiers/derniers départs et exceptions sur la page officielle. Ne pas prolonger le calendrier de l'ancienne archive.
 
-## 3. Valmobus (73) — nouvelle grille officielle publiée, intégration restante
+## 3. Valmobus (73) — trois arrêts raccordés
 
 - La page officielle de Valmorel affiche les horaires hiver 2026–2027 : https://www.valmorel.com/guide-et-infos-pratiques/navettes/
 - Le plan horaire Valmobus mis à jour en décembre 2026 détaille les lignes 1 et 2 du 19/12/2026 au 10/04/2027, la ligne 2 bis jusqu'au 07/03, et la ligne 3 du 20/12 au 09/04. Pour la ligne 3, les colonnes surlignées ne circulent que du 20/12 au 03/01 et cette ligne ne circule pas le samedi. Source : https://www.valmorel.com/wp-content/uploads/2026/12/Plan-valmo-bus-web.pdf
 - Le plan d'hiver territorial décrit aussi Vallée’BUS (ligne 5, payante), la ligne des Cimes et les navettes de Nâves : https://www.valmorel.com/wp-content/uploads/2026/12/Plan-A3-navettes-hiver-2026-2027-VF.pdf
-- État réel dans le dépôt : le flux Zenbus est en erreur (« aucune course ») et le fichier data/gtfs/valmobus-valmorel.zip manque. Aucune de ces grilles papier ne doit être déclarée raccordée tant que les arrêts, horaires, périodes, sens et marches vers les quais n'ont pas été vérifiés.
+- PR #860 fusionnée. L’extrait Valmobus couvre trois arrêts et 136 courses des lignes 1, 2 et 2 bis. La ligne 3 et les autres arrêts restent à vérifier.
 
 ## 4. Colette Saisies (73)
 
