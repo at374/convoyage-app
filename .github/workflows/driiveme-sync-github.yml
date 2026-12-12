@@ -1,0 +1,64 @@
+name: DriiveMe sync (hébergement gratuit GitHub Actions)
+
+# 12/12/2026 (Laurent : "il faut les mettre sur autre chose gratuit" / "je veux que la synchronisation
+# se fasse normalement comme avant") : remplace Cloud Run + Cloud Scheduler par ce workflow, qui
+# appelle exactement le même code (runSync() de driiveme-sync.cjs, via run-once.cjs) sans aucun
+# changement de comportement — seul change le déclencheur.
+#
+# IMPORTANT : le cron ci-dessous reste désactivé (commenté) tant que ce workflow n'a pas été validé
+# manuellement (workflow_dispatch) ET que le Cloud Scheduler "driiveme-sync-10min" existant n'a pas
+# été désactivé — les deux ne doivent jamais tourner en même temps, ils partageraient le même curseur
+# Supabase (plateforme_curseurs) et pourraient sauter ou dupliquer des lots.
+on:
+  workflow_dispatch: {}
+  # schedule:
+  #   - cron: '*/10 * * * *'
+
+concurrency:
+  group: driiveme-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: server/driiveme-sync-deploy
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: server/driiveme-sync-deploy/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --omit=dev
+
+      # Évite de retélécharger Chromium (~150 Mo) à chaque exécution (toutes les 10 min, 24h/24) :
+      # mis en cache par version de Playwright, invalidé automatiquement si la version change.
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('server/driiveme-sync-deploy/package-lock.json') }}
+
+      - name: Install Playwright (Chromium)
+        run: npx playwright install --with-deps chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+
+      - name: Install Playwright OS dependencies only (cache hit)
+        run: npx playwright install-deps chromium
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+
+      - name: Run sync
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DRIIVEME_USER_ID: ${{ secrets.DRIIVEME_USER_ID }}
+        run: node run-once.cjs
