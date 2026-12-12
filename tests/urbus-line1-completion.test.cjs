@@ -34,6 +34,16 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     assert.deepEqual(result.stops['caf-route-lyon'], [46.381028, 5.830026]);
     assert.deepEqual(result.calls['0'], ['06:01:00', '06:02:00']);
     assert.deepEqual(result.calls['1'], ['06:50:00', '06:51:00']);
+    const indexer = require(join(root, 'transport-gtfs-index.js'));
+    const files = {};
+    for (const name of ['stops.txt', 'routes.txt', 'trips.txt', 'stop_times.txt', 'calendar.txt']) {
+      files[name] = execFileSync('unzip', ['-p', zip, name], { encoding: 'utf8' });
+    }
+    const index = indexer.buildIndex(files);
+    const northbound = indexer.directTrips(files, index, '2026-12-14', 'aiglon', 'caf-route-lyon')[0];
+    const southbound = indexer.directTrips(files, index, '2026-12-14', 'caf-route-lyon', 'aiglon')[0];
+    assert.deepEqual([northbound.departure, northbound.arrival], ['06:01:00', '06:02:00']);
+    assert.deepEqual([southbound.departure, southbound.arrival], ['06:50:00', '06:51:00']);
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
