@@ -161,3 +161,6 @@ rubis,Rubis Bourg-en-Bresse,rubis-bourg.zip,RUBIS GTFS-RT avance/retard SAEIV,35
 ge_sitac,SITAC Châlons-en-Champagne,ge-sitac.zip,Horaires temps réel des lignes du réseau SITAC,0,Raccordé,https://proxy.transport.data.gouv.fr/resource/fluo-sitac-chalons-gtfs-rt-trip-update
 pan_evad,ÉVA’D Évian,reseau-urbain-eva-d.zip,GTFS RT ,6,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/a8779e50-c43e-4f8d-a7f7-f4f95eeed38a
 lisatis-lavaur,LISATIS Lavaur,lisatis-lavaur.zip,GTFS-RT,0,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/eb530fc3-b08f-42a2-a669-0eeeeecee32d
+aura-chamonix,Chamonix Mobilité,reseau-urbain-chamonix.zip,GTFS RT Chamonix Mobilité,94,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/977dbe7b-37a6-447b-ba35-574042301471
+artis_arras,Artis Arras,artis-arras.zip,GTFS-RT_CITADINE-RURALE,16,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/058d6107-7dd7-4caf-a22d-127cb3f6e0e3
+citea,Citéa Valence Romans,citea-valence.zip,Trip Update,772,Raccordé,https://proxy.transport.data.gouv.fr/resource/citea-valence-gtfs-rt-trip-update
