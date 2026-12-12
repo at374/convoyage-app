@@ -18325,6 +18325,27 @@
    "resource": "MOUVEO.zip",
    "license": "lov2",
    "publisher": "Communauté d'Agglomération du Pays de Saint-Omer"
+  },
+  "hdf-tohm-regulier": {
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/6fdd303a-7b76-4742-b877-d0923c59505b",
+   "dataset": "Réseau urbain TOHM",
+   "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau TOHM",
+   "publisher": "Oise Mobilité - Syndicat mixte des transports collectifs de l'Oise",
+   "license": "lov2",
+   "bounds": [
+    49.2556323,
+    2.497462,
+    49.3468199,
+    2.6799908
+   ],
+   "network": "TOHM Oise et Halatte · lignes régulières",
+   "sha256": "abd1a4c79b926245ea840114ae59daa7b5392477dbb3a26ae1b25aaee01dc6c6",
+   "bytes": 19413,
+   "file": "hdf-tohm-regulier.zip",
+   "routes": 8,
+   "trips": 185,
+   "stops": 88,
+   "stop_times": 2030
   }
  },
  "errors": {
