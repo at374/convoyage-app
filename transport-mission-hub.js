@@ -3174,7 +3174,7 @@ function makeProviders(r,opts={}){
    workerPending.set(id,{resolve,reject,t});
    try{worker.postMessage({id,...payload,loadTimeoutMs:payload.loadTimeoutMs??Math.max(1000,timeoutMs-5000),lowMemory:lowMemoryDevice(r)});}catch(e){workerPending.delete(id);clearTimeout(t);noteWorkerFail('postMessage: '+(e&&e.message||e));reject(e);scheduleIdle();}
   });
-  return {run,dispose,releaseIdle};
+  return {run,dispose,releaseIdle,pending:()=>workerPending.size};
  };
  // 12/12/2026 (Laurent : « worker de calcul en échec » des milliers de fois en une session, « Alpbus
  // Fournier », « TPG Genève » et « Correspondances entre réseaux » en délai fournisseur dépassé alors que
@@ -3206,13 +3206,38 @@ function makeProviders(r,opts={}){
  const LOCAL_WORKER_POOL_SIZE=Math.max(1,Math.min(3,(Number(r.navigator?.hardwareConcurrency)||4)-2));
  const localWorkerPool=Array.from({length:LOCAL_WORKER_POOL_SIZE},()=>makeWorker());
  const hashLocalKey=key=>{const s=String(key||'').split('|')[0];let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h%LOCAL_WORKER_POOL_SIZE;};
+ // 12/12/2026 (Laurent, même soir : « worker de calcul en échec » 797 fois sur une seule session, dernière
+ // raison « délai dépassé (90 s) », alors que le pool ci-dessus (parallélisme réel par cœur) vient tout
+ // juste d'être corrigé le jour même) : la collecte « Escargot » a fait passer le nombre de moteurs locaux
+ // consultés pour une seule recherche jusqu'à 14 (cf. commentaire ci-dessus) — mais le hachage stable de
+ // hashLocalKey() dirige chaque réseau vers TOUJOURS le même membre du pool, qu'il soit libre ou non. Avec
+ // seulement 2-3 workers pour 14 réseaux, plusieurs d'entre eux retombent forcément sur le même membre : si
+ // ce membre traite déjà un flux lourd (TPG Genève, Alpbus Fournier…), les réseaux suivants qui lui sont
+ // assignés attendent en file et peuvent dépasser leur propre délai (90-100 s) sans que leur propre décodage
+ // ait même commencé — le worker n'est pas en cause, seule la file d'attente l'est. On garde le hachage
+ // comme choix par défaut (pour que le cache de flux déjà décodé, feeds/readyFeedLimit, reste utile d'une
+ // recherche à l'autre sur ce même réseau), mais seulement quand ce membre est libre ; s'il a déjà une
+ // requête en cours, on bascule vers le membre du pool le moins chargé à cet instant (idéalement inactif)
+ // plutôt que de faire la queue derrière un réseau sans rapport. En l'absence de contention (cas courant),
+ // ce choix ne change rien : tout le pool est libre, le hachage l'emporte toujours.
+ const pickLocalWorker=key=>{
+  const home=hashLocalKey(key);
+  if(!localWorkerPool[home].pending())return localWorkerPool[home];
+  let best=home,bestPending=localWorkerPool[home].pending();
+  for(let i=0;i<LOCAL_WORKER_POOL_SIZE;i++){
+   if(i===home)continue;
+   const pending=localWorkerPool[i].pending();
+   if(pending<bestPending){best=i;bestPending=pending;if(!pending)break;}
+  }
+  return localWorkerPool[best];
+ };
  const connectionWorker=makeWorker(),nationalWorker=makeWorker();
  const nationalLoads=new AbortController();
  const nationalFeedCaches=[];
  const releaseIdleWorkers=()=>{localWorkerPool.forEach(w=>w.releaseIdle());connectionWorker.releaseIdle();nationalWorker.releaseIdle();};
  r.addEventListener?.('convoyage-memory-pressure',releaseIdleWorkers);
  Object.defineProperty(P,'dispose',{value:()=>{r.removeEventListener?.('convoyage-memory-pressure',releaseIdleWorkers);nationalLoads.abort();nationalFeedCaches.forEach(cache=>cache.clear());localWorkerPool.forEach(w=>w.dispose());connectionWorker.dispose();nationalWorker.dispose();}});
- const workerCall=(payload,timeoutMs)=>(payload.op==='national'?nationalWorker:payload.op==='correspondances'?connectionWorker:localWorkerPool[hashLocalKey(payload.key)]).run(payload,timeoutMs);
+ const workerCall=(payload,timeoutMs)=>(payload.op==='national'?nationalWorker:payload.op==='correspondances'?connectionWorker:pickLocalWorker(payload.key)).run(payload,timeoutMs);
  const workerRows=(key,urls,date,from,to,extra,budget)=>workerCall({key,urls,date,from,to,radius:3000,...extra},budget);
  // 21/11/2026 (Laurent : « l'écran se fige pendant la recherche ») : la recherche de correspondances
  // (nearbyTransferTrips même réseau + CPGTFSFederation.crossNetworkTrips entre réseaux, jusqu'à 28 paires
