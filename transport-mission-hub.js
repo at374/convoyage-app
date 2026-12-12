@@ -2251,7 +2251,7 @@ function makeProviders(r,opts={}){
   return promise;
  }
  const P={};
- for(const line of ['360','380'])P['proximiti'+line]={
+ for(const line of ['360','380','460','461'])P['proximiti'+line]={
   name:'Proxim iTi Agile · ligne '+line,
   enabled:task=>proximitiPairs(task,line).length>0,
   disabledReason:'hors axe ou calendrier de la ligne '+line,
@@ -4784,6 +4784,7 @@ function endpointText(x){
 // Grilles Proxim iTi publiées le 24 août 2026. Chaque ligne de course contient
 // [index de l’arrêt, départ indiqué, arrivée maximale], en minutes locales. -1 : cellule vide.
 // Les colonnes de correspondance (TER et bus 180/330/370) sont exclues.
+const PROXIMITI_OFFICIAL=root.CP_PROXIMITI_460_461||{calendar:{},routes:{},stops:[]};
 const PROXIMITI_STOPS=[
  ["Amancy Chef-lieu",46.073897,6.329154],
  ["Amancy L'Ardoisie",46.070492,6.343323],
@@ -4843,6 +4844,8 @@ const PROXIMITI_STOPS=[
  ["Éteaux Chef lieu",46.065664,6.295181],
  ["Éteaux Parc d'activités",46.077376,6.292318]
 ].map(([name,lat,lon])=>({name,lat,lon}));
+const PROXIMITI_BASE_STOP_COUNT=PROXIMITI_STOPS.length;
+PROXIMITI_STOPS.push(...PROXIMITI_OFFICIAL.stops.map(stop=>({...stop})));
 const PROXIMITI_ROUTES={
  360:{
   'green-0':[
@@ -4931,10 +4934,13 @@ const PROXIMITI_ROUTES={
   ]
  }
 };
+for(const line of ['460','461']){const routes=PROXIMITI_OFFICIAL.routes[line];if(routes){const shift=PROXIMITI_BASE_STOP_COUNT-(PROXIMITI_OFFICIAL.baseStopCount||PROXIMITI_BASE_STOP_COUNT);PROXIMITI_ROUTES[line]=Object.fromEntries(Object.entries(routes).map(([key,trips])=>[key,trips.map(trip=>trip.map(([stop,dep,arr])=>[stop+shift,dep,arr]))]));}}
 
-function proximitiServiceDay(task){
+function proximitiServiceDay(task,line){
  const day=parisDayParts(task.latestArrival||task.earliestDeparture)?.day;
- if(!day||day<'2026-11-28'||day>'2026-12-12'||['2026-11-29','2026-12-06'].includes(day))return null;
+ if(!day)return null;
+ if(['460','461'].includes(String(line)))return PROXIMITI_OFFICIAL.calendar[day]?day:null;
+ if(day<'2026-11-28'||day>'2026-12-12'||['2026-11-29','2026-12-06'].includes(day))return null;
  return day;
 }
 function proximitiStopAvailable(stop,day,minute){
@@ -4944,23 +4950,23 @@ function proximitiStopAvailable(stop,day,minute){
  return !stop.name.endsWith('Pl. de la Grenette')||!['2026-12-03','2026-12-10'].includes(day)||minute>=12*60;
 }
 function proximitiPairs(task,line){
- const day=proximitiServiceDay(task),from=pt(task.from),to=pt(task.to);
+ const day=proximitiServiceDay(task,line),from=pt(task.from),to=pt(task.to);
  if(!day||!from||!to)return [];
- const period=['2026-11-28','2026-12-05','2026-12-12'].includes(day)?'orange':'green';
- const max=Number.isFinite(task.walkMaxMeters)?Math.min(2000,task.walkMaxMeters):2000;
+ const period=PROXIMITI_OFFICIAL.calendar[day]||(['2026-11-28','2026-12-05','2026-12-12'].includes(day)?'orange':'green');
+ const max=Number.isFinite(task.walkMaxMeters)?Math.max(0,task.walkMaxMeters):3000;
  const originDistances=PROXIMITI_STOPS.map(p=>meters(from,p));
  const destinationDistances=PROXIMITI_STOPS.map(p=>meters(to,p));
  const direct=meters(from,to);
  const pairs=[];
  for(const direction of [0,1]){
-  for(const trip of PROXIMITI_ROUTES[line][period+'-'+direction]){
+  for(const trip of (PROXIMITI_ROUTES[line]?.[period+'-'+direction]||[])){
    let best=null;
    for(const [i,[fromId,departure]] of trip.entries()){
     const start=PROXIMITI_STOPS[fromId],approach=originDistances[fromId];
     if(departure<0||approach>max||!proximitiStopAvailable(start,day,departure))continue;
     for(const [toId,,arrival] of trip.slice(i+1)){
      const end=PROXIMITI_STOPS[toId],exit=destinationDistances[toId],distance=approach+exit;
-     if(fromId===toId||arrival<departure||exit>max||distance>=direct||
+     if(fromId===toId||arrival<departure||exit>max||distance>max||distance>=direct||
       !proximitiStopAvailable(end,day,arrival)||(best&&distance>=best.distance))continue;
      best={fromPoint:start,toPoint:end,departure,arrival,distance,day,terminus:PROXIMITI_STOPS[trip.at(-1)[0]].name};
     }
@@ -4973,11 +4979,14 @@ function proximitiPairs(task,line){
 function proximitiClock(minute){
  return [Math.floor(minute/60),minute%60].map(v=>String(v).padStart(2,'0')).join(':');
 }
+function proximitiParisDayStart(day){
+ try{const zone=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',timeZoneName:'longOffset'}).formatToParts(new Date(day+'T12:00:00Z')).find(p=>p.type==='timeZoneName')?.value||'GMT+01:00';const offset=zone==='GMT'?' +00:00':zone.replace(/^GMT/,'');return Date.parse(day+'T00:00:00'+offset.trim());}catch(_){return Date.parse(day+'T00:00:00+01:00');}
+}
 function proximitiJourneys(task,line){
  const earliest=ms(task.earliestDeparture),latest=ms(task.latestArrival);
  const journeys=[];
  for(const p of proximitiPairs(task,line)){
-  const dayStart=Date.parse(p.day+'T00:00:00+01:00');
+  const dayStart=proximitiParisDayStart(p.day);
   const ready=dayStart+(p.departure-5)*60000,arrival=dayStart+p.arrival*60000;
   if(ready<earliest||arrival>latest-marginFor(task)*60000)continue;
   journeys.push({
@@ -5004,8 +5013,8 @@ function proximitiReferences(task,line){
   status:'Horaires officiels à vérifier pour ce trajet',
   timetableDirection:direction,
   timetable:[...new Set(timetable)],
-  note:'Être à l’arrêt 5 min avant l’heure indiquée. Le bus peut passer dans les 15 min suivantes. Réservation obligatoire pour les arrêts sur demande et les correspondances garanties sur demande, au plus tard 30 min avant le départ.',
-  url:'https://www.proximiti.fr/wp-content/uploads/2026/07/'+line+'-a-partir-du-24-08-2026.pdf',
+  note:'Être à l’arrêt 5 min avant l’heure indiquée. Le bus peut passer dans les 15 min suivantes. Enregistrement obligatoire aux arrêts sur demande et correspondances garanties sur demande ; délai limite publié : '+(line==='460'?'2 h avant le départ':line==='461'?'5 min avant le départ':'30 min avant le départ')+'.',
+  url:['460','461'].includes(line)?PROXIMITI_OFFICIAL.source:'https://www.proximiti.fr/wp-content/uploads/2026/07/'+line+'-a-partir-du-24-08-2026.pdf',
   bookingUrl:'https://www.proximiti.fr/vos-deplacements/itineraire-enregistrement/',
   phone:'04 50 62 29 39'
  }));
@@ -6089,7 +6098,7 @@ function tadFor(task){
    }
   }
  }
- for(const line of ['360','380'])base.push(...proximitiReferences(task||{},line));
+ for(const line of ['360','380','460','461'])base.push(...proximitiReferences(task||{},line));
  const remiU=remiUVacationReference(task||{});
  if(remiU)base.push(remiU);
  const remiL=remiLReservationReference(task||{},a,b);
