@@ -2049,3 +2049,23 @@ test('une liaison initiale éloignée compare le bus local avant toute requête 
  assert.equal(completed.legs.some(l=>l.kind==='walk'),false);
  assert.deepEqual(H.missingWalkLabels(completed,task),[]);
 });
+test('Rémi · cinq départements partagent une requête et gardent les horaires si le flux échoue',async t=>{
+ const now=Date.parse('2026-12-12T08:00:00Z');
+ t.mock.method(Date,'now',()=>now);
+ const from={lat:47.1,lon:2.4},to={lat:47.2,lon:2.5};
+ const root={CPGTFSLoader:{loadResource:async()=>({files:{},index:{}})},
+  CPGTFSIndex:{nearbyDirectTrips:()=>[{tripId:'demo',routeId:'1',line:'1',from:'a',to:'b',
+   fromPoint:from,toPoint:to,departure:'10:00:00',arrival:'10:30:00',accessDistanceMeters:0,egressDistanceMeters:0}]}};
+ const requests=[];
+ const providers=H.makeProviders(root,{fetcher:async url=>{requests.push(url);throw new Error('hors ligne')}});
+ const run=when=>Promise.all([18,28,36,37,45].map(d=>providers['local_jvmalin-remi-'+d].run({from,to,earliestDeparture:when})));
+ await run('2026-12-13T08:00:00Z');
+ assert.equal(requests.length,0);
+ const results=await run(new Date(now).toISOString());
+ assert.equal(requests.length,1);
+ for(const rows of results){
+  assert.equal(rows.length,1);
+  assert.equal(Date.parse(rows[0].legs[0].departure),Date.parse('2026-12-12T09:00:00Z'));
+  assert.equal(rows[0].legs[0].gtfsBoardingUpdate,undefined);
+ }
+});
