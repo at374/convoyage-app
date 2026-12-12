@@ -4958,7 +4958,7 @@ function proximitiPairs(task,line){
  const direct=meters(from,to);
  const pairs=[];
  for(const direction of [0,1]){
-  for(const trip of PROXIMITI_ROUTES[line][period+'-'+direction]){
+  for(const trip of (PROXIMITI_ROUTES[line]?.[period+'-'+direction]||[])){
    let best=null;
    for(const [i,[fromId,departure]] of trip.entries()){
     const start=PROXIMITI_STOPS[fromId],approach=originDistances[fromId];
