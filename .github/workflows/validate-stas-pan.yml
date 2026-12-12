@@ -1,0 +1,30 @@
+name: Vérifier la copie STAS du PAN
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/validate-stas-pan.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Contrôler le téléchargement et les courses STAS
+        run: |
+          python3 -I scripts/build_regional_gtfs.py --network stas-saint-etienne --out data/gtfs
+          python3 - <<'PY'
+          import json, runpy, zipfile
+          m = runpy.run_path('scripts/build_regional_gtfs.py')
+          item = json.load(open('data/gtfs/manifest.json'))['networks']['stas-saint-etienne']
+          with zipfile.ZipFile('data/gtfs/'+item['file']) as z:
+              trips, times = m['validate'](z)
+              services = {t['service_id'] for t in m['read_table'](z, 'trips.txt')[1]}
+              assert m['active_services'](z, services, 7), 'Aucun service STAS actif cette semaine'
+              print(item['origin'], trips, times)
+          PY
