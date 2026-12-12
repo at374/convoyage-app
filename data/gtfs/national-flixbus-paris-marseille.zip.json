@@ -1,7 +1,7 @@
 {
   "operator": "flixbus",
   "file": "national-flixbus-paris-marseille.zip",
-  "sha256": "efadfb604d35402a8791dd17a2ec0d180ee531121f43aa6a8a89631ea7e1bb02",
+  "sha256": "986217a0901970052938951b21ca8be31e29721e10f3345fe986d531d15444e4",
   "bytes": 685559,
   "bounds": [
     43.1,
@@ -24,6 +24,9 @@
       49.05,
       5.85
     ],
-    "lastServiceDate": "2027-06-05"
+    "lastServiceDate": "2027-06-05",
+    "minimumValidityDays": 30,
+    "validityHorizonDays": 175,
+    "validityWarning": null
   }
 }

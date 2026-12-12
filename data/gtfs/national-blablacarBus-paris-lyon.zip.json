@@ -1,8 +1,8 @@
 {
   "operator": "blablacarBus",
   "file": "national-blablacarBus-paris-lyon.zip",
-  "sha256": "2e8eb25c4c4ee7bd67064c9382f55cf09b4ff98b3366697c3d4519164445b141",
-  "bytes": 52147,
+  "sha256": "975749864fcd6d7c91d152fa6900bcae11419eb133dd911485c045b3b8d3fd6f",
+  "bytes": 49316,
   "bounds": [
     45.55,
     2.15,
@@ -14,8 +14,8 @@
   "excludedOutOfRegionDetourTrips": 16,
   "keepsCompleteTrips": false,
   "details": {
-    "routes": 621,
-    "trips": 621,
+    "routes": 624,
+    "trips": 624,
     "stops": 19,
     "fares": false,
     "bounds": [
@@ -24,6 +24,9 @@
       49.05,
       5.45
     ],
-    "lastServiceDate": "2027-01-05"
+    "lastServiceDate": "2027-01-05",
+    "minimumValidityDays": 7,
+    "validityHorizonDays": 24,
+    "validityWarning": "Rolling booking window: refresh before the recorded last service date"
   }
 }

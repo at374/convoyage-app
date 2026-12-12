@@ -1,8 +1,8 @@
 {
   "operator": "blablacarBus",
   "file": "national-blablacarBus-lyon-marseille.zip",
-  "sha256": "6bb771a583f64d50bd8ca792df3698f71d35e101a1e0a3bb803717899b4e09ea",
-  "bytes": 38293,
+  "sha256": "c447bd11c77b7182f53ccfa9d87814e62811afc33e9a0a6c718d62e9639ed289",
+  "bytes": 37815,
   "bounds": [
     43.1,
     3.65,
@@ -14,8 +14,8 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": false,
   "details": {
-    "routes": 438,
-    "trips": 438,
+    "routes": 460,
+    "trips": 460,
     "stops": 15,
     "fares": false,
     "bounds": [
@@ -24,6 +24,9 @@
       46.15,
       5.85
     ],
-    "lastServiceDate": "2027-01-04"
+    "lastServiceDate": "2027-01-04",
+    "minimumValidityDays": 7,
+    "validityHorizonDays": 23,
+    "validityWarning": "Rolling booking window: refresh before the recorded last service date"
   }
 }

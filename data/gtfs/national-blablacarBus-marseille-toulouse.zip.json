@@ -1,8 +1,8 @@
 {
   "operator": "blablacarBus",
   "file": "national-blablacarBus-marseille-toulouse.zip",
-  "sha256": "6749579a9181e10f53caf33d5da5f4549f6ac6fb1a35c19ead6a352b358c8b20",
-  "bytes": 36112,
+  "sha256": "67f56f63bcf22ebaa0d1bc044fb7a2e40d35a6baafbbcd07e9866725be19e058",
+  "bytes": 36095,
   "bounds": [
     43.05,
     1.25,
@@ -14,8 +14,8 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": true,
   "details": {
-    "routes": 281,
-    "trips": 281,
+    "routes": 301,
+    "trips": 301,
     "stops": 88,
     "fares": false,
     "bounds": [
@@ -24,6 +24,9 @@
       44.25,
       5.65
     ],
-    "lastServiceDate": "2027-01-04"
+    "lastServiceDate": "2027-01-04",
+    "minimumValidityDays": 7,
+    "validityHorizonDays": 23,
+    "validityWarning": "Rolling booking window: refresh before the recorded last service date"
   }
 }
