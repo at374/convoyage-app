@@ -1767,6 +1767,12 @@ const LOCAL_GTFS_NETWORKS=[
  ['na_limoges','Limoges Métropole (bus, trolleybus)','na-limoges.zip',[45.73,1.06,45.99,1.44]],
  ['na_rochefort','CA Rochefort Océan (bus)','na-rochefort.zip',[45.77,-1.14,46.06,-0.75]],
  ['na_perigueux','Grand Périgueux (bus)','na-perigueux.zip',[44.93,0.52,45.61,0.96]],
+ ["pan_mobius", "Möbius (Angoulême)", "reseau-urbain-mobius.zip", [45.5013, -0.0289, 45.795, 0.4011]],
+ ["pan_titus", "Titus (Rosny-sous-Bois)", "reseau-urbain-titus.zip", [48.8516, 2.4441, 48.8934, 2.5171]],
+ ["pan_buss", "Buss (Saintes)", "reseau-urbain-buss.zip", [45.6332, -0.829, 45.8326, -0.3655]],
+ ["pan_rezo_bus", "Rézo’Bus (Caux Seine)", "reseau-urbain-rezo-bus.zip", [49.4504, 0.4477, 49.6699, 0.7815]],
+ ["pan_txik_txak", "TXIK TXAK (Pays basque)", "reseau-interurbain-txik-txak.zip", [43.0605, -1.8002, 43.5864, -0.8543]],
+ ["pan_cap_cotentin", "Cap Cotentin (Cherbourg)", "reseau-urbain-cap-cotentin.zip", [48.094, -1.9544, 49.7257, -1.2493]],
  ['na_pays_basque','CA Pays Basque (Bayonne, Biarritz, bus)','na-pays-basque.zip',[43.05,-1.68,43.54,-0.84]],
  ['na_grand_dax','Grand Dax (bus)','na-grand-dax.zip',[43.65,-1.13,43.8,-0.97]],
  ['na_libournais','CA du Libournais (bus)','na-libournais.zip',[44.8,-0.41,45.08,0.05]],
@@ -2195,6 +2201,14 @@ async function gtfsCacheFetch(r,url,init){
 }
 const BOARDING_REALTIME_FEEDS={
  // Les moteurs partageant une URL réutilisent le même instantané.
+ "tbm_bordeaux":{selective:true,allowForecast:"sameDay",format:"TBM",name:"TBM (Bordeaux Métropole)",url:"https://www.data.gouv.fr/api/1/datasets/r/bd01907f-4756-43f4-8eb3-6a9650d6e4b5"},
+ "pan_mobius":{selective:true,allowForecast:"sameDay",name:"Möbius (Angoulême)",url:"https://proxy.transport.data.gouv.fr/resource/mobius-angouleme"},
+ "pan_titus":{selective:true,allowForecast:"sameDay",name:"Titus (Rosny-sous-Bois)",url:"https://www.data.gouv.fr/api/1/datasets/r/7dd97f96-2fb2-4647-8498-ef234ed0faaa"},
+ "pan_buss":{selective:true,allowForecast:"sameDay",name:"Buss (Saintes)",url:"https://www.data.gouv.fr/api/1/datasets/r/47aa1c93-4868-47da-ae43-e2fcbce3575f"},
+ "pan_rezo_bus":{selective:true,allowForecast:"sameDay",name:"Rézo’Bus (Caux Seine)",url:"https://www.data.gouv.fr/api/1/datasets/r/ea44be8d-36ef-4aac-b56f-98b78eb54382"},
+ "pan_txik_txak":{selective:true,allowForecast:"sameDay",name:"TXIK TXAK (Pays basque)",url:"https://www.data.gouv.fr/api/1/datasets/r/a228fac6-b0ab-44f5-b2e8-a6e47b9c1b98"},
+ "pan_cap_cotentin":{selective:true,allowForecast:"sameDay",name:"Cap Cotentin (Cherbourg)",url:"https://www.data.gouv.fr/api/1/datasets/r/c94af528-293f-406f-a96f-bf847bcb252a"},
+ // Les moteurs partageant une URL réutilisent le même instantané.
  "zou_proximite_sophia":{selective:true,allowForecast:"sameDay",name:"ZOU ! Proximité (Nice, Sophia Antipolis, Grasse, Cannes)",url:"https://www.data.gouv.fr/api/1/datasets/r/d1800803-0761-4863-81ca-45348645cdee"},
  "zou_proximite_nice_menton":{selective:true,allowForecast:"sameDay",name:"ZOU ! Proximité (Nice, Monaco, Menton)",url:"https://www.data.gouv.fr/api/1/datasets/r/d1800803-0761-4863-81ca-45348645cdee"},
  "zou_proximite_paillon":{selective:true,allowForecast:"sameDay",name:"ZOU ! Proximité (Nice, Contes, L’Escarène, Lucéram et Peille)",url:"https://www.data.gouv.fr/api/1/datasets/r/d1800803-0761-4863-81ca-45348645cdee"},
@@ -2483,6 +2497,7 @@ function gtfsRealtimeDepartures(bytes,now=Date.now(),selective=false){
 function boardingKeys(row,format){
  const trip=String(row.tripId),route=String(row.routeId),stop=String(row.from);
  if(!format)return [trip,stop,route];
+ if(format==='TBM')return /^tbm\d+$/.test(trip)&&/^b_\d+_\d+$/.test(row.tbmTripId)?[row.tbmTripId,stop,route]:null;
  if(format==='RIOM'||format==='VICHY'){
   const code=row.originStop?.stopCode;
   const match=trip.match(/^(RIOM|VICHY):ServiceJourney:(\d+(?:x\d+)?):LOC$/);
@@ -2612,7 +2627,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=rt-forecast-20261212');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=rt-ineo-20261212');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -2884,7 +2899,10 @@ function makeProviders(r,opts={}){
      if(realtimeSource&&date===dateParts(Date.now()).date&&journeys.length&&!signal?.aborted){
       let snapshot=await fetchBoardingSnapshot(realtimeSource);
       if(snapshot?.select){
-       const ids=new Set(journeys.filter(j=>j.legs.length===1).map(j=>j.legs[0].gtfsRaw?.tripId).filter(Boolean));
+       const ids=new Set(journeys.filter(j=>j.legs.length===1).map(j=>{
+        const row=j.legs[0].gtfsRaw;
+        return row&&boardingKeys(row,realtimeSource.format)?.[0];
+       }).filter(Boolean));
        snapshot=await snapshot.select(ids,signal).catch(()=>null);
       }
       if(snapshot&&Date.now()-snapshot.timestamp>BOARDING_REALTIME_MAX_AGE)snapshot=null;
