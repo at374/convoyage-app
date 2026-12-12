@@ -292,6 +292,7 @@ function attachGTFSFares(feed,rows,F=root.CPGTFSFares){
 // Consignes de réservation d'un transport à la demande selon le réseau (sources : fiches horaires et sites des réseaux, 18/11/2026).
 function bookingNote(nets){
  const n=String(nets||'');
+ if(/clermontois/i.test(n))return '📞 Le Bus du Clermontois · réservation obligatoire pour le transport à la demande, conditions à vérifier auprès du réseau';
  if(/coqueligo/i.test(n))return '📞 CoqueliGO · réservation obligatoire pour le transport à la demande auprès du réseau CoqueliGO';
  if(/totoom/i.test(n))return '📞 TOTOOM : réservation obligatoire, au plus tard 2 h avant le départ, sur totoom.fr, l’application Totoom ou au 07 71 10 02 45';
  if(/ginko/i.test(n))return '📞 transport à la demande Ginko : à réserver jusqu’à la veille avant 18 h, sur ginko.voyage ou au 03 70 27 71 60 (lundi–samedi 7 h–19 h) ; pas de réservation le dimanche et les jours fériés pour le lendemain';
@@ -1533,6 +1534,11 @@ const LOCAL_GTFS_NETWORKS=[
  ['hdf-scolaire-somme','Réseau scolaire de la Somme (80)','reseau-scolaire-de-la-somme-80.zip',[49.676,1.518,50.312,3.074]],
  ['hdf-ametis-amiens','Ametis Amiens Métropole','reseau-urbain-ametis.zip',[49.835,2.22,49.943,2.398]],
  ['hdf-corolis-beauvais','Corolis Beauvais','reseau-urbain-corolis.zip',[49.412,2.057,49.453,2.115]],
+ ["reseau-urbain-le-bus","Le Bus du Clermontois","reseau-urbain-le-bus.zip",[49.311383,2.320981,49.39839,2.50993]],
+ ["reseau-urbain-lib-bus","Lib’Bus du Pays Noyonnais","reseau-urbain-lib-bus.zip",[49.569731,2.977404,49.598962,3.026391]],
+ ["reseau-urbain-mobi","Mobi du Pays de Valois","reseau-urbain-mobi.zip",[49.2229196,2.8726648,49.2376625,2.9150975]],
+ ["hdf-tohm-regulier","TOHM Oise et Halatte","hdf-tohm-regulier.zip",[49.2556323,2.497462,49.3468199,2.6799908]],
+ ["reseau-urbain-et-tad-zonal-libellule","Le Libellule du Liancourtois","reseau-urbain-et-tad-zonal-libellule.zip",[49.3187412,2.4357018,49.3545717,2.4966276]],
  ['hdf-airemob-oise','Aire’MOB — Oise','reseau-urbain-et-interurbain-airemob.zip',[49.139,2.379,49.199,2.485]],
  ['hdf-interurbain-aisne','Cars Région Hauts-de-France — Aisne (02)','reseau-interurbain-aisne-02.zip',[49.005,3.116,49.994,4.047]],
  ['hdf-scolaire-aisne','Réseau scolaire de l’Aisne (02)','reseau-scolaire-de-l-aisne-02.zip',[48.974,3.117,50.02,4.134]],
@@ -2159,6 +2165,18 @@ async function gtfsCacheFetch(r,url,init){
  return response;
 }
 const BOARDING_REALTIME_FEEDS={
+ "ge_pays_du_sel_vermois":{name:"Sel et Vermois",url:"https://proxy.transport.data.gouv.fr/resource/fluo-sel-et-vermois-gtfs-rt-trip-update"},
+ "reseau-urbain-le-bus":{name:"Le Bus du Clermontois",url:"https://www.data.gouv.fr/api/1/datasets/r/ad1dd49f-5a24-4ba6-8313-940aa55f89b4"},
+ "reseau-urbain-lib-bus":{name:"Lib’Bus du Pays Noyonnais",url:"https://www.data.gouv.fr/api/1/datasets/r/0610565a-91a6-4d83-8e2d-bd9c0cd241a8"},
+ "reseau-urbain-mobi":{name:"Mobi du Pays de Valois",url:"https://www.data.gouv.fr/api/1/datasets/r/a67e47a4-f718-49c9-b763-be81f91e15ce"},
+ "ge_rezo":{name:"REZO Verdun",url:"https://proxy.transport.data.gouv.fr/resource/fluo-rezo-verdun-gtfs-rt-trip-update"},
+ "ge_riv_connect":{name:"Riv’Connect",url:"https://proxy.transport.data.gouv.fr/resource/fluo-rivconnect-rives-de-moselle-gtfs-rt"},
+ "ge_sub":{name:"SUB Nancy",url:"https://proxy.transport.data.gouv.fr/resource/fluo-sub-nancy-gtfs-rt-trip-update"},
+ "ge_stan":{name:"STAN Nancy",url:"https://proxy.transport.data.gouv.fr/resource/fluo-stan-nancy-gtfs-rt-trip-update"},
+ "ge_tac":{name:"TAC Ardenne Métropole",url:"https://proxy.transport.data.gouv.fr/resource/fluo-tac-ardenne-gtfs-rt"},
+ "hdf-tohm-regulier":{name:"TOHM Oise et Halatte",url:"https://www.data.gouv.fr/api/1/datasets/r/4605100a-7121-4530-87e0-8d7f2d611727"},
+ "reseau-urbain-et-tad-zonal-libellule":{name:"Le Libellule du Liancourtois",url:"https://www.data.gouv.fr/api/1/datasets/r/9262efc1-5835-4877-9329-57d369c5763d"},
+ "cotebus_beaune":{name:"Côte&Bus Beaune",url:"https://proxy.transport.data.gouv.fr/resource/beaune-cote-et-bus-gtfs-rt-trip-update"},
  // PAN du 12 décembre 2026 · un seul flux par moteur, voir docs/RETARDS-PAN.csv
  "cars_isere":{name:"Cars Région Isère",url:"https://www.data.gouv.fr/api/1/datasets/r/2ded65d2-0a8a-4f8b-95e7-71adbce8e939"},
  "synchro":{name:"Synchro Bus Chambéry",url:"https://www.data.gouv.fr/api/1/datasets/r/fbd5179e-fb3c-4361-853e-6d868f9a42b5"},

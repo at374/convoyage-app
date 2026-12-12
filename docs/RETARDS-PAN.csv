@@ -40,3 +40,15 @@ sam_sete,Sète Agglopôle Mobilité,sam-sete.zip,Mises à jour des trajets en te
 ge-tgl-longwy-regulier,TGL Longwy,ge-tgl-longwy-regulier.zip,Temps réel TGL au format GTFS-RT,329,Raccordé,https://proxy.transport.data.gouv.fr/resource/tgl-longwy-gtfs-rt-trip-update
 beemob_beziers,beeMob (Béziers Méditerranée),beemob-beziers.zip,BeeMob - Horaires de prochains passages en temps réel au format GTFS-RT Trip_Update,2132,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/8bb0c50e-5407-4362-8acd-d863ddb4bf6a
 reseau-urbain-moova,Réseau urbain moova,reseau-urbain-moova.zip,GTFS-RT Trip-updates moova,313,Raccordé,https://proxy.transport.data.gouv.fr/resource/moova-vesoul-gtfs-rt-trip-update
+ge_pays_du_sel_vermois,Sel et Vermois,ge-pays-du-sel-vermois.zip,Horaires temps réel des lignes du réseau de la Communauté de Communes des Pays du Sel et du Vermois,35,Raccordé,https://proxy.transport.data.gouv.fr/resource/fluo-sel-et-vermois-gtfs-rt-trip-update
+reseau-urbain-le-bus,Le Bus du Clermontois,reseau-urbain-le-bus.zip,Horaire temps réel (GTFS-RT PROTOBUF) - réseau Le Bus,28,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/ad1dd49f-5a24-4ba6-8313-940aa55f89b4
+reseau-urbain-lib-bus,Lib’Bus du Pays Noyonnais,reseau-urbain-lib-bus.zip,Horaire temps réel (GTFS-RT PROTOBUF) - réseau Lib'Bus,14,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/0610565a-91a6-4d83-8e2d-bd9c0cd241a8
+reseau-urbain-mobi,Mobi du Pays de Valois,reseau-urbain-mobi.zip,Horaire temps réel (GTFS-RT PROTOBUF) - réseau Mobi,124,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/a67e47a4-f718-49c9-b763-be81f91e15ce
+ge_rezo,REZO Verdun,ge-rezo.zip,Horaires temps réel des lignes du réseau REZO,37,Raccordé,https://proxy.transport.data.gouv.fr/resource/fluo-rezo-verdun-gtfs-rt-trip-update
+ge_riv_connect,Riv’Connect,ge-riv-connect.zip,Horaires temps réel des lignes du réseau Riv'Connect,1,Raccordé,https://proxy.transport.data.gouv.fr/resource/fluo-rivconnect-rives-de-moselle-gtfs-rt
+ge_sub,SUB Nancy,ge-sub.zip,Flux temps réel GTFS-RT,124,Raccordé,https://proxy.transport.data.gouv.fr/resource/fluo-sub-nancy-gtfs-rt-trip-update
+ge_stan,STAN Nancy,ge-stan.zip,Horaires temps réel des lignes du réseau STAN,1700,Raccordé,https://proxy.transport.data.gouv.fr/resource/fluo-stan-nancy-gtfs-rt-trip-update
+ge_tac,TAC Ardenne Métropole,ge-tac.zip,Horaires temps réel des lignes du réseau TAC,251,Raccordé,https://proxy.transport.data.gouv.fr/resource/fluo-tac-ardenne-gtfs-rt
+hdf-tohm-regulier,TOHM Oise et Halatte,hdf-tohm-regulier.zip,Horaire temps réel (GTFS-RT PROTOBUF) - réseau TOHM,2,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/4605100a-7121-4530-87e0-8d7f2d611727
+reseau-urbain-et-tad-zonal-libellule,Le Libellule du Liancourtois,reseau-urbain-et-tad-zonal-libellule.zip,Horaires temps réel GTFS-RT-PROTOBUF,15,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/9262efc1-5835-4877-9329-57d369c5763d
+cotebus_beaune,Côte&Bus Beaune,cotebus-beaune.zip,GTFS-RT Trip-updates Côte&Bus Beaune,1,Raccordé,https://proxy.transport.data.gouv.fr/resource/beaune-cote-et-bus-gtfs-rt-trip-update
