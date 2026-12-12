@@ -153,6 +153,16 @@ class TMirrorConfig(unittest.TestCase):
         self.assertIn('/resources/84226/download', operator['url'])
         self.assertNotIn('lebus-tain-tournon', {spec['id'] for spec in m.EXTRACT})
 
+    def test_stas_and_paris_pan_downloads(self):
+        m = load_module()
+        specs = {s['id']: s for s in m.FILTERED_MIRROR}
+        self.assertEqual(specs['stas-saint-etienne']['url'], 'https://transport.data.gouv.fr/resources/81023/download')
+        paris = specs['idfm-paris']
+        self.assertIn('/resources/80921/', paris['url'])
+        self.assertGreaterEqual(paris['download_limit'], 164 * 1024 * 1024)
+        self.assertEqual(paris['horizon_days'], 1)
+        self.assertLessEqual(m.MAX_OUT, 12 * 1024 * 1024)
+
     def test_filtered_mirror_entries_well_formed(self):
         m = load_module()
         self._check(m.FILTERED_MIRROR)

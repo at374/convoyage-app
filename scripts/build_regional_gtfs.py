@@ -277,7 +277,7 @@ FILTERED_MIRROR = [
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/46bf6b5c-68c1-4198-a982-caeee88540a3',
      'bounds': [44.85, 4.80, 45.10, 5.15], 'download_limit': 60 * 1024 * 1024},
     {'id': 'stas-saint-etienne', 'network': 'STAS (Saint-Étienne Métropole)',
-     'url': 'https://bus-prod.saint-etienne-metropole.fr/Public/stas/api/gtfs.aspx',
+     'url': 'https://transport.data.gouv.fr/resources/81023/download',
      'bounds': [45.38, 4.32, 45.50, 4.45], 'download_limit': 60 * 1024 * 1024},
     {'id': 't2c-clermont', 'network': 'T2C (Clermont Auvergne Métropole, SMTC)',
      'url': 'https://opendata.clermontmetropole.eu/api/v2/catalog/datasets/gtfs-smtc/alternative_exports/gtfs',
@@ -433,7 +433,9 @@ FILTERED_MIRROR = [
      # encore 2->1j : à 2j, stop_times.txt décompressé pesait 106,54 Mo, au-dessus du plafond runtime
      # maxFileBytes=64 Mo (même si le zip compressé, lui, passait sous les deux plafonds). Paris
      # intra-muros reste très dense (métro+bus+RER) malgré la bbox déjà resserrée.
-     'bounds': [48.81, 2.22, 48.91, 2.43], 'horizon_days': 1, 'slim': True, 'compact_ids': 'idf', 'download_limit': 150 * 1024 * 1024},
+     # Le 12/12/2026, le PAN annonce 163,43 Mo. Seul le téléchargement du fichier
+     # source sur le serveur change. L'extrait embarqué garde son plafond.
+     'bounds': [48.81, 2.22, 48.91, 2.43], 'horizon_days': 1, 'slim': True, 'compact_ids': 'idf', 'download_limit': 200 * 1024 * 1024},
     # SNCF Transilien (RER/Transilien/TER opérés par la SNCF en Île-de-France) : dataset distinct d'IDFM,
     # lien stable publié par SNCF Open Data (« toujours le GTFS en vigueur », comme STAR Rennes). Beaucoup
     # plus léger qu'IDFM (11,56 Mo compressés, 38 lignes, 3 204 arrêts selon la fiche transport.data.gouv.fr)
