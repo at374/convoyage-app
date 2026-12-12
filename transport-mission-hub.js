@@ -2416,7 +2416,19 @@ function makeProviders(r,opts={}){
    const id=++workerSequence;
    const t=setTimeout(()=>{workerPending.delete(id);noteWorkerFail('délai dépassé ('+Math.round(timeoutMs/1000)+' s)');
     const error=new Error('timeout');
-    if(!workerPending.size)stopWorker(error);
+    // 12/12/2026 (Laurent : « gros problème », Correspondances entre réseaux ARVI Cluses→Scionzier toujours
+    // en échec malgré le budget déjà porté à 150 s) : stopWorker() ici terminate()ait le worker dès ce
+    // simple délai dépassé — alors que le calcul en cours (téléchargement ZIP + décodage CPU, potentiellement
+    // long au tout premier passage sur une zone/réseau jamais vus, ex. ARVI) continuait réellement de
+    // progresser à l'intérieur. Tuer le worker à cet instant jette tout ce travail : le prochain essai
+    // retélécharge et redécode tout depuis zéro, condamnant une zone lente à ne jamais aboutir. On laisse
+    // maintenant le worker vivre et terminer en tâche de fond — l'appelant abandonne (reject ci-dessous),
+    // mais le flux ZIP (cp-gtfs-zips, 12 h) et le flux décodé (feeds/readyFeedLimit, cf. commentaire
+    // 11/12/2026 en tête de transport-hub-local-worker.js) restent utilisables : un essai suivant sur la
+    // même zone profite de ce travail déjà fait au lieu de repartir à zéro. Le worker n'est désormais
+    // terminé que sur un vrai plantage (onerror/onmessageerror, cf. fail() ci-dessus), jamais sur un simple
+    // délai côté appelant.
+    if(!workerPending.size)scheduleIdle();
     reject(error);},timeoutMs);
    workerPending.set(id,{resolve,reject,t});
    try{worker.postMessage({id,...payload,loadTimeoutMs:payload.loadTimeoutMs??Math.max(1000,timeoutMs-5000),lowMemory:lowMemoryDevice(r)});}catch(e){workerPending.delete(id);clearTimeout(t);noteWorkerFail('postMessage: '+(e&&e.message||e));reject(e);scheduleIdle();}
@@ -2711,7 +2723,14 @@ function makeProviders(r,opts={}){
    const connectionBudget=task=>{
     const sizes=pickFeeds(task).map(n=>opts.feedSizes?.get(n[2])||(n===sncfFeed?1024*1024:4*1024*1024));
     const mb=sizes.reduce((sum,size)=>sum+size,0)/(1024*1024);
-    return Math.min(150000,35000+Math.ceil(mb)*6000+sizes.length*5000);
+    // 12/12/2026 (Laurent : « il ne faut pas limiter à 90 secondes, il faut augmenter le temps de
+    // recherche dans ce cas » — Correspondances ARVI Cluses→Scionzier coupée à 90 s) : plafond et
+    // coefficients relevés (90 s → ~150-250 s selon la zone, plafond 150 s → 300 s) pour laisser
+    // davantage de temps sur une connexion lente avant d'abandonner l'appel. Combiné au fait que le
+    // worker n'est plus tué sur un simple délai dépassé (cf. commentaire du 12/12/2026 sur stopWorker
+    // plus haut dans ce fichier), le travail déjà engagé n'est de toute façon plus perdu même si ce
+    // budget, une fois élargi, venait quand même à être dépassé.
+    return Math.min(300000,60000+Math.ceil(mb)*10000+sizes.length*8000);
    };
    P.local_correspondances={name:'Correspondances entre réseaux (GTFS)',
     enabled:task=>!!queryWindow(task)&&pickFeeds(task).length>0,
@@ -3502,7 +3521,10 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
     {earliestDeparture:new Date(Math.max(pivot,Number.isFinite(early)?early:pivot)).toISOString(),latestArrival:undefined})};
   if(!queryWindow(variant))return direction==='before'&&Number.isFinite(early)&&pivot<early?Object.assign([],{exhausted:true}):[];
   s.extraSearching=true;s.pending++;s.total=(s.total||0)+1;
-  const providerBudget=Math.max(25000,...Object.values(providers).map(p=>Math.min(120000,Number(typeof p.timeoutMs==='function'?p.timeoutMs(variant):p.timeoutMs)||0)));
+  // 12/12/2026 (Laurent : augmenter le temps de recherche plutôt que de le plafonner à 90-120 s) :
+  // plafond aligné sur celui de connectionBudget() (300 s) pour que la recherche « plus tôt/plus tard »
+  // ne coupe pas plus court que la recherche principale.
+  const providerBudget=Math.max(25000,...Object.values(providers).map(p=>Math.min(300000,Number(typeof p.timeoutMs==='function'?p.timeoutMs(variant):p.timeoutMs)||0)));
   const deadline=Date.now()+providerBudget;(s.deadlines||=[]).push(deadline);
   emitNow(label);
   const request=new AbortController();requests.add(request);
