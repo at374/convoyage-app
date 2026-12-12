@@ -66,6 +66,28 @@ def main():
             trips=list(csv.DictReader(io.StringIO(z.read('trips.txt').decode())))
             assert [t['trip_id'] for t in trips]==['t'],trips
         today=datetime.now(ZoneInfo('Europe/Paris')).date()
+        rolling_end=today+timedelta(days=10)
+        data['calendar.txt']=table(['service_id','monday','tuesday','wednesday','thursday','friday','saturday','sunday','start_date','end_date'],[
+            ['s','1','1','1','1','1','1','1',today.strftime('%Y%m%d'),rolling_end.strftime('%Y%m%d')]])
+        with zipfile.ZipFile(source,'w',zipfile.ZIP_DEFLATED) as z:
+            for name, text in data.items():
+                z.writestr(name,text)
+        bus_cmd=[sys.executable,os.path.join(os.path.dirname(__file__),'build_national_gtfs_aura.py'),
+                 '--input',source,'--operator','blablacarBus','--out',temp,
+                 '--source-url','https://example.org/operator.zip']
+        rolling=json.loads(subprocess.check_output(bus_cmd,text=True))
+        assert rolling['details']['lastServiceDate']==rolling_end.isoformat(),rolling
+        assert rolling['details']['minimumValidityDays']==7,rolling
+        assert rolling['details']['validityHorizonDays']==10,rolling
+        assert rolling['details']['validityWarning'] is not None,rolling
+        too_short_end=today+timedelta(days=6)
+        data['calendar.txt']=table(['service_id','monday','tuesday','wednesday','thursday','friday','saturday','sunday','start_date','end_date'],[
+            ['s','1','1','1','1','1','1','1',today.strftime('%Y%m%d'),too_short_end.strftime('%Y%m%d')]])
+        with zipfile.ZipFile(source,'w',zipfile.ZIP_DEFLATED) as z:
+            for name, text in data.items():
+                z.writestr(name,text)
+        too_short=subprocess.run(bus_cmd,capture_output=True,text=True)
+        assert too_short.returncode!=0 and 'fewer than 7 days' in too_short.stderr,too_short.stderr
         end=today+timedelta(days=30)
         data['calendar.txt']=table(['service_id','monday','tuesday','wednesday','thursday','friday','saturday','sunday','start_date','end_date'],[
             ['s','1','1','1','1','1','1','1',today.strftime('%Y%m%d'),end.strftime('%Y%m%d')]])
