@@ -4,13 +4,18 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const journeys=require('../transport-national-gtfs-journeys.js');
 const zip=path.join(__dirname,'..','data','gtfs','national-sncf-aura.zip');
+// Les tranches nationales sont republiées chaque semaine et ne couvrent que l'avenir : on contrôle
+// toujours le premier vendredi situé au moins deux jours après aujourd'hui, jamais une date figée.
+const day=new Date(Date.now()+2*86400000);
+while(day.getUTCDay()!==5)day.setUTCDate(day.getUTCDate()+1);
+const DATE=day.toISOString().slice(0,10),SATURDAY=new Date(day.getTime()+86400000).toISOString().slice(0,10);
 const fetcher=async()=>new Response(fs.readFileSync(zip),{status:200,headers:{'content-type':'application/zip'}});
 const search=(from,to)=>journeys.loadAndSearch({operator:'sncf',resource:{url:'https://example.org/national-sncf-aura.zip',format:'GTFS'},fetcher,
- from,to,date:'2026-11-27',earliestDeparture:'08:00:00',radiusMeters:3000,maxResults:20,includeTransfers:true});
+ from,to,date:DATE,earliestDeparture:'08:00:00',radiusMeters:3000,maxResults:20,includeTransfers:true});
 
 test('Thonon → Genève : plusieurs départs distincts, un seul résultat direct par train',{skip:!fs.existsSync(zip)},async t=>{
  const {journeys:rows}=await search({lat:46.3688,lon:6.4816},{lat:46.2102,lon:6.1424});
- if(!rows.length)return t.skip('tranche publiée ne couvrant plus le 27/11/2026');
+ if(!rows.length)return t.skip('tranche publiée ne couvrant plus le '+DATE);
  const directs=rows.filter(r=>!r.legs);
  assert.equal(new Set(directs.map(r=>r.tripId+'|'+r.departure)).size,directs.length,'un direct par véhicule');
  assert.ok(new Set(rows.map(r=>r.departure)).size>=4,'au moins 4 heures de départ différentes : '+[...new Set(rows.map(r=>r.departure))].join(','));
@@ -19,7 +24,7 @@ test('Thonon → Genève : plusieurs départs distincts, un seul résultat direc
 
 test('Lyon Part-Dieu → Grenoble : pas de correspondance Perrache → Part-Dieu quand le direct existe',{skip:!fs.existsSync(zip)},async t=>{
  const {journeys:rows}=await search({lat:45.7606,lon:4.8593},{lat:45.1914,lon:5.7143});
- if(!rows.length)return t.skip('tranche publiée ne couvrant plus le 27/11/2026');
+ if(!rows.length)return t.skip('tranche publiée ne couvrant plus le '+DATE);
  assert.ok(rows.filter(r=>!r.legs).length>=5);
  assert.ok(!rows.some(r=>r.legs&&/Perrache/.test(r.originStop?.name||r.originStop?.stop_name||'')));
 });
@@ -53,7 +58,7 @@ for(const operator of ['blablacarBus','flixbus']){
   const file='national-'+operator+'-aura.zip';
   const resource={url:'https://example.org/'+file,format:'GTFS'};
   const fetcher=async()=>new Response(fs.readFileSync(path.join(path.dirname(zip),file)));
-  const {journeys:rows}=await journeys.loadAndSearch({operator,resource,fetcher,date:'2026-11-27',
+  const {journeys:rows}=await journeys.loadAndSearch({operator,resource,fetcher,date:DATE,
    from:{lat:45.748,lon:4.826},to:{lat:45.1914,lon:5.7143},radiusMeters:5000});
   const direct=rows.find(row=>!row.legs);
   assert.ok(direct?.routeId);
@@ -71,12 +76,12 @@ test('BlaBlaCar Bus réel : tous les départs Lyon Gerland → Saint-Exupéry, p
  const file=path.join(path.dirname(zip),'national-blablacarBus-paris-marseille.zip');
  const loader=require('../transport-gtfs-loader.js');
  const indexer=require('../transport-gtfs-index.js');
- const date='2026-11-27';
+ const date=DATE;
  const bytes=fs.readFileSync(file);
  const feed=await loader.loadResource({url:'https://example.org/'+path.basename(file),format:'GTFS'},
   {fetcher:async()=>new Response(bytes),indexServiceDates:[date]});
  const rides=indexer.directTrips(feed.files,feed.index,date,'XYL','LYS');
- assert.equal(rides.length,18);
+ assert.ok(rides.length>1);
  assert.ok(new Set(rides.map(ride=>feed.index.routeById.get(ride.routeId).route_long_name)).size>1);
  const previous={fetch:globalThis.fetch,CPGTFSIndex:globalThis.CPGTFSIndex,CPGTFSLoader:globalThis.CPGTFSLoader};
  try{
@@ -86,7 +91,7 @@ test('BlaBlaCar Bus réel : tous les départs Lyon Gerland → Saint-Exupéry, p
   const hub=require('../transport-mission-hub.js');
   const rows=await hub.dayScheduleForLeg({networkUrls:['https://example.org/national-blablacarBus-paris-marseille.zip'],
    routeId:rides[0].routeId,from:'XYL',to:'LYS',serviceDate:date});
-  assert.equal(rows.length,18,'les parcours différents desservant les deux mêmes arrêts restent visibles');
+  assert.equal(rows.length,rides.length,'les parcours différents desservant les deux mêmes arrêts restent visibles');
   assert.ok(rows.every(row=>row.terminus));
  }finally{Object.assign(globalThis,previous);}
 });
@@ -103,7 +108,7 @@ test(slug+' charge un seul extrait par opérateur et fournit la grille du trajet
  globalThis.CPGTFSLoader=require('../transport-gtfs-loader.js');
  globalThis.CPSibraPlanner=require('../sibra-planner.js');
  const hub=require('../transport-mission-hub.js');
- const task={from,to,earliestDeparture:'2026-11-27T06:00:00+01:00'};
+ const task={from,to,earliestDeparture:DATE+'T06:00:00+01:00'};
  const suffix='_'+slug.replaceAll('-','_');
  const operators=['sncf','blablacarBus','flixbus'];
  const loads=[];
@@ -165,7 +170,7 @@ test('les fenêtres SNCF réutilisent les directs du même jour et filtrent chac
  const loader=require('../transport-gtfs-loader.js');
  const indexer=require('../transport-gtfs-index.js');
  const resource={url:'https://example.org/national-sncf-aura.zip',format:'GTFS'};
- const date='2026-11-27';
+ const date=DATE;
  const {files,index}=await loader.loadResource(resource,{fetcher,indexServiceDates:[date],retainSourceTables:false});
  const base={operator:'sncf',files,date,from:{lat:45.7606,lon:4.8593},to:{lat:45.1914,lon:5.7143},
   radiusMeters:3000,maxResults:20,includeTransfers:false};
@@ -187,14 +192,14 @@ test('les fenêtres SNCF réutilisent les directs du même jour et filtrent chac
 test('le repli national à 5 km réutilise l’archive indexée à 3 km',async()=>{
  let downloads=0;
  const options={operator:'sncf',resource:{url:'https://example.org/national-sncf-aura.zip',format:'GTFS'},
-  fetcher:async()=>{downloads++;return fetcher();},feedByDate:new Map(),date:'2026-11-27',
+  fetcher:async()=>{downloads++;return fetcher();},feedByDate:new Map(),date:DATE,
   from:{lat:45.7606,lon:4.8593},to:{lat:45.1914,lon:5.7143}};
  for(const radiusMeters of [3000,5000]){
   const result=await journeys.loadAndSearch({...options,radiusMeters});
   assert.ok(result.journeys.length);
  }
  assert.equal(downloads,1);
- await journeys.loadAndSearch({...options,date:'2026-11-28'});
+ await journeys.loadAndSearch({...options,date:SATURDAY});
  assert.equal(downloads,2);
 });
 
@@ -207,10 +212,10 @@ test('deux créneaux sans worker partagent le chargement même si le premier est
   fetcher:async()=>{downloads++;await gate;return fetcher();},
   nationalGTFSResources:{sncf:{url:'https://example.org/national-sncf-aura.zip'}}
  });
- const task={from:{lat:45.7606,lon:4.8593},to:{lat:45.1914,lon:5.7143},earliestDeparture:'2026-11-27T08:00:00+01:00'};
+ const task={from:{lat:45.7606,lon:4.8593},to:{lat:45.1914,lon:5.7143},earliestDeparture:DATE+'T08:00:00+01:00'};
  try{
   const first=providers.national_sncf.run(task,controller.signal);
-  const second=providers.national_sncf.run({...task,earliestDeparture:'2026-11-27T13:00:00+01:00'});
+  const second=providers.national_sncf.run({...task,earliestDeparture:DATE+'T13:00:00+01:00'});
   controller.abort();
   await assert.rejects(first,{name:'AbortError'});
   release();
