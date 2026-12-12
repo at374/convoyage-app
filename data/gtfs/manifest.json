@@ -2984,21 +2984,22 @@
   "zou-proximite-sophia": {
    "network": "ZOU ! Proximité (Nice, Sophia Antipolis, Grasse, Cannes)",
    "file": "zou-proximite-sophia.zip",
-   "sha256": "c8cd1b7bb1e57a1433d0497d9b594ec14f3db7ce4b3bf2cdfe4dc4b7acab6957",
-   "bytes": 416895,
-   "origin": "https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/",
+   "sha256": "9ff1806b783e1bbb7b8cde6c3a4503287a047fc5fe22e98905d4742538b45383",
+   "bytes": 426829,
    "bounds": [
     43.53,
     6.9,
     43.76,
     7.31
    ],
+   "origin": "https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/",
+   "trips": 1173,
+   "updatedAt": "2026-12-12T01:39:58.255473+00:00",
    "agencies": [
     "ZOU ! Proximité"
    ],
    "routes": 16,
-   "trips": 1173,
-   "stops": 1127,
+   "stops": 1128,
    "fares": false
   },
   "zou-proximite-nice-menton": {
@@ -3101,17 +3102,18 @@
   "cvl-chinon-ligne-a": {
    "network": "CVL Mobilité Chinon – ligne A",
    "file": "cvl-chinon-ligne-a.zip",
-   "sha256": "843074eff5913e64d5dc16df89fd1809f2d5771e896ede516b898bf817cfee97",
+   "sha256": "804d0ac57c5f2746c951acb2aa51d844d2a872057aa4908d5a1dee85ae4705b8",
    "bytes": 17671,
-   "origin": "https://static.data.gouv.fr/resources/reseau-cvlmobilite-plan-de-transport-theorique-ligne-a-format-gtfs/20260830-074645/cvlm-lignea-31082026.zip",
    "bounds": [
     47.05,
     0.05,
     47.4,
     0.4
    ],
-   "routes": 1,
+   "origin": "https://static.data.gouv.fr/resources/reseau-cvlmobilite-plan-de-transport-theorique-ligne-a-format-gtfs/20260830-074645/cvlm-lignea-31082026.zip",
    "trips": 64,
+   "updatedAt": "2026-12-12T01:39:59.484725+00:00",
+   "routes": 1,
    "stops": 92,
    "fares": false
   },
