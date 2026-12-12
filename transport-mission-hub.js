@@ -2204,6 +2204,12 @@ async function gtfsCacheFetch(r,url,init){
  return response;
 }
 const BOARDING_REALTIME_FEEDS={
+ "jvmalin-move-vendomois":{format:"VENDOME",allowForecast:true,name:"MOVE Vendômois",url:"https://www.data.gouv.fr/api/1/datasets/r/68fc6b99-b51c-4a3c-9740-2edbc4a705bf"},
+ "jvmalin-nosbus-nogent":{format:"NOGENT",allowForecast:true,name:"Nosbus Nogent-le-Rotrou",url:"https://www.data.gouv.fr/api/1/datasets/r/8bd532f4-8813-4313-be7c-304b8f8f47a7"},
+ "pdl-illygo":{format:"ILLYGO",allowForecast:true,name:"illyGO",url:"https://www.data.gouv.fr/api/1/datasets/r/476d53cd-374b-41b7-b11a-a158cc9abfaa"},
+ "pdl-brevibus":{format:"BREVIBUS",allowForecast:true,name:"Brévibus",url:"https://www.data.gouv.fr/api/1/datasets/r/dd56dfc5-85b6-43f9-8b1b-8eebd4cb2c2e"},
+ "pdl-reso-sable":{format:"SABLE_SUR_SARTHE",allowForecast:true,name:"Réso Sablé-sur-Sarthe",url:"https://www.data.gouv.fr/api/1/datasets/r/0fbf9dc8-d2db-405d-ade4-fdd04a6f8272"},
+ "ruban":{format:"RUBAN",allowForecast:true,name:"Ruban Bourgoin-Jallieu",url:"https://www.data.gouv.fr/api/1/datasets/r/120182b0-e338-4917-b2bb-ee37b60de1ba"},
  "tisseo_toulouse":{selective:true,byRoute:true,format:"PLANNED4",name:"Tisséo Toulouse",url:"https://www.data.gouv.fr/api/1/datasets/r/b2343456-4e73-4e5e-bf0f-e8cab63357a8"},
  "naolib_nantes":{selective:true,byRoute:true,format:"PLANNED4",name:"Naolib Nantes",url:"https://proxy.transport.data.gouv.fr/resource/naolib-nantes-gtfs-rt-trip-update"},
  "zest_menton":{format:"PLANNED4",name:"Zest Menton",url:"https://proxy.transport.data.gouv.fr/resource/zest-menton-riviera-gtfs-rt-trip-update"},
@@ -2585,11 +2591,80 @@ const rubisStops=new Map(Object.entries({
  "VSTA2": "1709242", "VVER1": "1709183", "VVER2": "1709249"
 }));
 const rubisRoutes={'1':'49881','2':'49879','3':'49877','4':'49875','5':'49968','6':'49878','7':'49876','10':'49884'};
+// Ruban, relevé PAN du 12/12/2026. Correspondance bijective sur 116 courses
+// de même ligne, même longueur et même ordre des arrêts (séquences GTFS à partir de 1, RT de 0).
+const rubanStops=new Map(Object.entries({
+ "41331": "BJALBIZ1", "41332": "BJALBIZ2", "41334": "BJALPES1", "41335": "BJALPES2", "41338": "BJBELRI1", "41339": "BJBELRI2",
+ "41343": "BJBERNA2", "41345": "BJBOUSS1", "41348": "BJCFA1", "41349": "BJCFA2", "41351": "BJCHAMP1", "41352": "BJCHAMP2",
+ "41353": "BJCHANT1", "41354": "BJCHANT2", "41356": "BJCHARG1", "41357": "BJCHARG2", "41358": "BJCHARM1", "41359": "BJCHARM2",
+ "41361": "BJCHFLE1", "41362": "BJCHFLE2", "41363": "BJCHFLE3", "41365": "BJCHPAG1", "41366": "BJCHPAG2", "41367": "BJCHPIN1",
+ "41368": "BJCHPIN2", "41369": "BJCLESP1", "41370": "BJCLESP2", "41371": "BJCOPRE1", "41372": "BJCOPRE2", "41376": "BJEBARB1",
+ "41377": "BJEBARB2", "41381": "BJEMARI1", "41382": "BJEMARI2", "41385": "BJEPARG1", "41386": "BJEPARG2", "41389": "BJFOLAT1",
+ "41390": "BJFOLAT2", "41393": "BJGARE1", "41395": "BJGRIVE1", "41396": "BJGRIVE2", "41397": "BJGRSOL1", "41398": "BJGRSOL2",
+ "41399": "BJHBARB1", "41400": "BJHBARB2", "41407": "BJJCURI1", "41408": "BJJCURI2", "41411": "BJLBRAI1", "41412": "BJLBRAI2",
+ "41416": "BJLINNE1", "41417": "BJLINNE2", "41418": "BJLOUP1", "41419": "BJLOUP2", "41421": "BJLYCEE1", "41422": "BJLYCEE2",
+ "41423": "BJMALAS1", "41424": "BJMALAS2", "41425": "BJMALBR1", "41426": "BJMALBR2", "41427": "BJMARS2", "41428": "BJMAS1",
+ "41429": "BJMAUBE1", "41430": "BJMBLAN1", "41431": "BJMBLAN2", "41432": "BJMEDCL1", "41433": "BJMEDCL2", "41434": "BJMEDHO1",
+ "41435": "BJMEDHO2", "41441": "BJMOULI1", "41442": "BJMOULI2", "41443": "BJMOZAB1", "41444": "BJMOZAB2", "41450": "BJPAPIN1",
+ "41451": "BJPAPIN2", "41454": "BJPCURI1", "41455": "BJPCURI2", "41456": "BJPISCI1", "41457": "BJPISCI2", "41461": "BJPMICH1",
+ "41462": "BJPMICH2", "41463": "BJPMONT1", "41464": "BJPMONT2", "41465": "BJPOLER1", "41466": "BJPOLER2", "41467": "BJPOSTE1",
+ "41468": "BJPOSTE2", "41469": "BJPREBE1", "41470": "BJPREBE2", "41471": "BJPREPO1", "41472": "BJPREPO2", "41473": "BJPROYA1",
+ "41474": "BJPROYA2", "41477": "BJRIVET1", "41478": "BJRIVET2", "41481": "BJROSTA1", "41482": "BJROSTA2", "41485": "BJSQUAR2",
+ "41488": "BJSTRAU1", "41489": "BJSTRAU2", "41493": "BJTONKI1", "41494": "BJTONKI2", "41495": "BJTOUR1", "41496": "BJTOUR2",
+ "41497": "BJVAUCA1", "41498": "BJVAUCA2", "41499": "BJVSCOT1", "41500": "BJVSCOT2", "41501": "BJXBLAN1", "41502": "BJXBLAN2",
+ "41503": "BJZACHA1", "41504": "BJZACHA2", "41505": "BJZOLA1", "41506": "BJZOLA2", "41564": "ID3VALL1", "41565": "ID3VALL2",
+ "41566": "IDADMIN1", "41567": "IDADMIN2", "41571": "IDATLAN1", "41572": "IDATLAN2", "41575": "IDCECOM1", "41576": "IDCECOM2",
+ "41578": "IDCHAMP1", "41579": "IDCHAMP2", "41580": "IDCHASS1", "41581": "IDCHASS2", "41582": "IDDELOR1", "41583": "IDDELOR2",
+ "41584": "IDDOISN1", "41585": "IDDOISN2", "41586": "IDFAUVE1", "41587": "IDFAUVE2", "41588": "IDGALOU1", "41589": "IDGARE1",
+ "41590": "IDGBUIS1", "41591": "IDGERMA1", "41592": "IDGERMA2", "41595": "IDHOTEL1", "41596": "IDHOTEL2", "41597": "IDHUBER1",
+ "41598": "IDHUBER2", "41599": "IDLANS1", "41600": "IDLANS2", "41602": "IDPISCI1", "41603": "IDPISCI2", "41604": "IDPLANT1",
+ "41605": "IDPLANT2", "41606": "IDPLOUV1", "41607": "IDPLOUV2", "41608": "IDPPLAT1", "41609": "IDPPLAT2", "41610": "IDPVINC1",
+ "41611": "IDPVINC2", "41615": "IDSAYES1", "41616": "IDSAYES2", "41617": "IDSEIGL1", "41618": "IDSEIGL2", "41620": "IDTRIFO1",
+ "41621": "IDTRIFO2", "41622": "IDTRUFF1", "41623": "IDTRUFF2", "41624": "IDVICAT1", "41625": "IDVICAT2", "41634": "MBHLM1",
+ "41635": "MBHLM2", "41654": "NVBASV1", "41655": "NVBASV2", "41659": "NVPLACE1", "41660": "NVPONTA1", "41661": "NVPONTA2",
+ "41662": "NVRUFF1", "41663": "NVRUFF2", "41666": "QF3COMM1", "41667": "QF3COMM2", "41668": "QFA43ZI1", "41669": "QFALLIN1",
+ "41670": "QFANJOU2", "41671": "QFANJOU3", "41672": "QFARRI1", "41673": "QFARRI2", "41674": "QFBRET1", "41675": "QFBRET2",
+ "41676": "QFCHARR1", "41677": "QFCHARR2", "41678": "QFCOCHE1", "41679": "QFCOCHE2", "41680": "QFDAUPH1", "41681": "QFDAUPH2",
+ "41682": "QFFURIN1", "41683": "QFFURIN2", "41684": "QFGARE1", "41685": "QFGARE2", "41686": "QFGARGU1", "41687": "QFGARGU2",
+ "41688": "QFGARI1", "41689": "QFGARI2", "41690": "QFLAFA1", "41691": "QFLAFA2", "41692": "QFLIEUS1", "41693": "QFLIEUS2",
+ "41694": "QFMAINE1", "41695": "QFMAINE2", "41696": "QFMAIRI1", "41697": "QFMAIRI2", "41698": "QFMALA1", "41699": "QFMALA2",
+ "41700": "QFMOINE1", "41701": "QFMOINE2", "41702": "QFMONUM1", "41703": "QFMONUM2", "41705": "QFMUGUE1", "41706": "QFMUGUE2",
+ "41707": "QFNOIRE1", "41708": "QFNOIRE2", "41709": "QFRP4R1", "41710": "QFRP4R2", "41711": "QFRUMO1", "41712": "QFRUMO2",
+ "41713": "QFRURUI1", "41714": "QFRURUI2", "41724": "RMHALLS1", "41725": "RMHALLS2", "41726": "RMHOTLV1", "41727": "RMHOTLV2",
+ "41728": "RMLAVAI1", "41729": "RMLAVAI2", "41733": "RMPHARM1", "41734": "RMPHARM2", "41736": "RMRPLAC1", "41737": "RMRPLAC2",
+ "41744": "RMTILLE1", "41745": "RMTILLE2", "41750": "RMZAPER1", "41751": "RMZAPER2", "41783": "SSDEMPT1", "41784": "SSDEMPT2",
+ "41786": "SSEGLIS1", "41787": "SSEGLIS2", "41788": "SSFLOS1", "41789": "SSFLOS2", "41796": "SSMOLLA1", "41797": "SSMOLLA2",
+ "41802": "SSPRECH1", "41803": "SSPRECH2", "41812": "SSSMART1", "41813": "SSSMART2", "41816": "SSTRUIT1", "41817": "SSTRUIT2",
+ "41820": "SSZONEA1", "41821": "SSZONEA2", "41842": "VFAILLA1", "41843": "VFAILLA2", "41844": "VFARMIE1", "41845": "VFARMIE2",
+ "41846": "VFAUBEP2", "41847": "VFBERTH1", "41848": "VFBERTH2", "41849": "VFBOIS1", "41850": "VFBOIS2", "41851": "VFBOURG1",
+ "41852": "VFBOURG2", "41853": "VFBRET1", "41854": "VFBRET2", "41855": "VFCCIN1", "41856": "VFCCIN2", "41857": "VFCHAR1",
+ "41858": "VFCHAR2", "41859": "VFCHENE2", "41864": "VFCRUIZ1", "41865": "VFCRUIZ2", "41868": "VFESSAR2", "41872": "VFEUROP1",
+ "41873": "VFEUROP2", "41874": "VFFOUGE1", "41875": "VFFOUGE2", "41876": "VFFOUGH2", "41877": "VFGINET1", "41878": "VFGINET2",
+ "41879": "VFHALLE2", "41880": "VFHUDSO2", "41884": "VFMRAZ1", "41885": "VFMRAZ2", "41886": "VFMUISS1", "41887": "VFMUISS2",
+ "41888": "VFNOYER1", "41889": "VFNOYER2", "41890": "VFPASTE1", "41891": "VFPASTE2", "41892": "VFPINED1", "41893": "VFPINED2",
+ "41894": "VFPONT1", "41895": "VFPONT2", "41896": "VFQUINC2", "41898": "VFREPUB1", "41899": "VFREPUB2", "41900": "VFROCHE1",
+ "41901": "VFROCHE2", "41904": "VFSECU1", "41905": "VFSECU2", "41908": "VFSTADE1", "41909": "VFSTADE2", "41910": "VFSTBC1",
+ "41911": "VFSTBC2", "41914": "VFSTBC5", "41915": "VFSTBC6", "41919": "VFTECHO1", "41920": "VFTECHO2", "41923": "VFVELLE1",
+ "41924": "VFVELLE2", "41925": "VMBELMO1", "41926": "VMBELMO2", "41929": "VMCHATE1", "41930": "VMCHATE2", "41933": "VMCOND1",
+ "41934": "VMCOND2", "41937": "VMGARE1", "41938": "VMGARE2", "41943": "VMGUING1", "41944": "VMGUING2", "41945": "VMILOTS1",
+ "41946": "VMILOTS2", "41947": "VMKIOSQ1", "41948": "VMKIOSQ2", "41951": "VMNAUTA1", "41952": "VMNAUTA2", "41957": "VPALPES2",
+ "41958": "VPARTOI1", "41959": "VPARTOI2", "41962": "VPGARE1", "41963": "VPGARE2", "41964": "VPGARE3", "41965": "VPGENDA1",
+ "41966": "VPGENDA2", "41967": "VPHPOST1", "41968": "VPHPOST2", "41969": "VPJMOUL1", "41970": "VPJMOUL2", "41971": "VPLIBER1",
+ "41972": "VPLIBER2", "41973": "VPLOIPE1", "41974": "VPLOIPE2", "41975": "VPMAIRI1", "41976": "VPMAIRI2", "41977": "VPMALA1",
+ "41978": "VPMALA2", "41979": "VPPICAR1", "41980": "VPPICAR2", "41981": "VPPISCI1", "41982": "VPPISCI2", "41983": "VPRIANT1",
+ "41984": "VPRIANT2"
+}));
 function boardingKeys(row,format){
  const trip=String(row.tripId),route=String(row.routeId),stop=String(row.from);
  if(!format)return [trip,stop,route];
  if(format==='LIA')return route.startsWith('8-')?[trip,stop,route.slice(2)]:null;
  if(format==='CITEA')return [trip.replace(/^sam2_(?=\d+$)/,'sam_'),stop,route];
+ if(format==='RUBAN'){
+  const id=trip.match(/^BOURGOINxJALLIEU:ServiceJourney:(\d+)x(\d+):LOC$/);
+  const line=route.match(/^BOURGOINxJALLIEU:Line:([^:]+):LOC$/);
+  const code=rubanStops.get(stop.match(/^FR:\d+:ZE:(\d+):BOURGOINxJALLIEU$/)?.[1]);
+  return id&&line&&code?[id[1]+'-'+id[2],code,line[1]]:null;
+ }
  if(format==='RUBIS'){
   const line=route.match(/^RUBIS:Line:(\d+):LOC$/)?.[1];
   const point=rubisStops.get(row.originStop?.stopCode);
@@ -2604,7 +2679,7 @@ function boardingKeys(row,format){
   if(!code||match?.[1]!==format||line?.[1]!==format||!stop.endsWith(':'+format))return null;
   return [match[2].replace('x','_'),code,line[2]];
  }
- if(!['BLOIS','ALEOP','AXEOBUS'].includes(format))return null;
+ if(!['BLOIS','ALEOP','AXEOBUS','NOGENT','VENDOME','SABLE_SUR_SARTHE','ILLYGO','BREVIBUS'].includes(format))return null;
  const prefix=format+':';
  const [t,s,r]=format==='AXEOBUS'?[prefix,prefix,prefix]:[prefix+'VehicleJourney:',prefix+'Quay:',prefix+'Line:'];
  if(!trip.startsWith(t)||!stop.startsWith(s)||!route.startsWith(r))return null;
@@ -2657,6 +2732,12 @@ function gtfsBoardingUpdate(row,feed,format,allowForecast=false){
  const keys=boardingKeys(row,format);
  if(!keys||!keys.every(Boolean))return null;
  const candidates=feed.departures.get(JSON.stringify([keys[0],keys[1]]))||[];
+ if(['RUBAN','NOGENT','VENDOME','SABLE_SUR_SARTHE','ILLYGO','BREVIBUS'].includes(format)){
+  const x=candidates[0];
+  if(candidates.length!==1||x.date!==row.serviceDate.replace(/-/g,'')||
+     !Number.isFinite(x.forecast)||x.forecast<feed.timestamp||x.forecast-feed.timestamp>10800000||
+     x.forecast-planned>900000)return null;
+ }
  if(candidates.some(x=>x.delayOnly)){
   const x=candidates[0];
   if(candidates.length!==1||x.route!==keys[2]||row.frequencyBased||row.uniqueBoarding!==true||

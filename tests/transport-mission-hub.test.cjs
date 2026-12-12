@@ -2301,3 +2301,37 @@ test('TAO · estimation sans date uniquement le jour du relevé et dans les troi
  assert.equal(check(planned-10800000),null);
  assert.equal(check(planned-86400000),null);
 });
+
+test('Ruban · associer ligne, course et quai du même réseau sans décaler un autre arrêt',()=>{
+ const departure='2026-12-12T04:00:00Z',planned=Date.parse(departure);
+ const row={departure,serviceDate:'2026-12-12',uniqueBoarding:true,
+  tripId:'BOURGOINxJALLIEU:ServiceJourney:1202x37064:LOC',routeId:'BOURGOINxJALLIEU:Line:7:LOC',
+  from:'FR:38553:ZE:41914:BOURGOINxJALLIEU'};
+ const event={route:'7',date:'20261212',forecast:planned+120000};
+ const feed={timestamp:planned,departures:new Map([[JSON.stringify(['1202-37064','VFSTBC5']),[event]]])};
+ const read=change=>H.gtfsBoardingUpdate({...row,...change},feed,'RUBAN',true);
+ assert.equal(read()?.minutes,2);
+ for(const change of [{from:'FR:38553:ZE:41904:BOURGOINxJALLIEU'},{routeId:'BOURGOINxJALLIEU:Line:6:LOC'},
+  {tripId:'BOURGOINxJALLIEU:ServiceJourney:1202x37065:LOC'},{uniqueBoarding:false}])assert.equal(read(change),null);
+ event.forecast=planned+901000;
+ assert.equal(read(),null);
+});
+
+test('MOVE, Nosbus, illyGO, Brévibus et Réso · conserver les préfixes locaux et refuser les prévisions passées',()=>{
+ const departure='2026-12-12T14:13:00Z',planned=Date.parse(departure);
+ for(const format of ['VENDOME','NOGENT','ILLYGO','BREVIBUS','SABLE_SUR_SARTHE']){
+  const row={departure,serviceDate:'2026-12-12',uniqueBoarding:true,tripId:format+':VehicleJourney:38',routeId:format+':Line:942',from:format+':Quay:1573'};
+  const x={route:'942',date:'20261212',forecast:planned};
+  const feed={timestamp:planned,departures:new Map([[JSON.stringify(['38','1573']),[x]]])};
+  const read=()=>H.gtfsBoardingUpdate(row,feed,format,true);
+  assert.equal(read(),null);
+  x.forecast+=90000;
+  assert.equal(read()?.minutes,2);
+  assert.equal(H.gtfsBoardingUpdate({...row,from:'OTHER:Quay:1573'},feed,format,true),null);
+  feed.timestamp=x.forecast+1;
+  assert.equal(read(),null);
+  feed.timestamp=planned;
+  x.date='20261213';
+  assert.equal(read(),null);
+ }
+});

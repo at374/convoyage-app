@@ -169,3 +169,9 @@ naolib_nantes,Naolib Nantes,naolib-nantes.zip,https://proxy.transport.data.gouv.
 zest_menton,Zest Menton,zest-menton.zip,Horaires temps-réel au format GTFS-RT,806,Raccordé,https://proxy.transport.data.gouv.fr/resource/zest-menton-riviera-gtfs-rt-trip-update
 tao_orleans,TAO Orléans,tao-orleans.zip,GTFS-RT-TAO-Orléans-Métropole,2417,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/671f5967-4bb9-4eca-bba6-db47dc970c31
 lia_le_havre,LiA Le Havre,lia-le-havre.zip,GTFS-RT - Horaires en temps réel,1966,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/80da0245-2ec7-4afb-bc7e-5b74f33e3f94
+jvmalin-move-vendomois,MOVE Vendômois,jvmalin-move-vendomois.zip,GTFS-RT MOVE,5,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/68fc6b99-b51c-4a3c-9740-2edbc4a705bf
+jvmalin-nosbus-nogent,Nosbus Nogent-le-Rotrou,jvmalin-nosbus-nogent.zip,Données en temps réel au format GTFS-RT,34,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/8bd532f4-8813-4313-be7c-304b8f8f47a7
+pdl-illygo,illyGO,pdl-illygo.zip,Données en temps réel au format GTFS-RT,0,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/476d53cd-374b-41b7-b11a-a158cc9abfaa
+pdl-brevibus,Brévibus,pdl-brevibus.zip,Données en temps réel au format GTFS-RT,25,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/dd56dfc5-85b6-43f9-8b1b-8eebd4cb2c2e
+pdl-reso-sable,Réso Sablé-sur-Sarthe,pdl-reso-sable.zip,Données en temps réel au format GTFS-RT,20,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/0fbf9dc8-d2db-405d-ade4-fdd04a6f8272
+ruban,Ruban Bourgoin-Jallieu,ruban-bourgoin.zip,RUBAN - Offre temps-réel au format GTFS-RT (PB),135,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/120182b0-e338-4917-b2bb-ee37b60de1ba
