@@ -3,6 +3,19 @@ name: Carte des transports (mise à jour automatique)
 # (publiée avec le site : https://at374.github.io/convoyage-app/carte-transports.html).
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'data/**'
+      - 'docs/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - '.github/workflows/**'
+      - 'transport-*.js'
+      - 'transport-mission-hub.js'
+      - 'app.js'
+      - 'index.html'
+      - 'sw.js'
   push:
     branches: [main]
     paths:
@@ -52,7 +65,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -61,6 +74,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 -I tools/carte-transports/generer.py carte-transports.html
       - name: Publier si changé
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
