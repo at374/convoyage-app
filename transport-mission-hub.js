@@ -4746,12 +4746,31 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // « marches en cours de calcul ») mais n'a plus besoin de retenir CE moteur-ci pour autant : on le
   // détache de la chaîne awaited de add() (fire-and-forget, toujours protégé par `disposed`), pour que
   // add() — et donc le minuteur du moteur suivant — se libère dès le lot budgété traité.
+  //
+  // 12/12/2026, suite (Laurent : « la page Google Chrome bloque » — fil principal bloqué environ 8 s
+  // d'un coup, mesuré en direct avec un PerformanceObserver('longtask') pendant une recherche réelle) :
+  // détacher ce rattrapage de add() le sortait aussi de s.pending, qui ne retombe à 0 (« recherche
+  // terminée ») que grâce au compteur pending/pending-- de CHAQUE moteur. emit() (plus bas) laisse
+  // passer un rendu complet et IMMÉDIAT, sans le throttle de 350 ms, dès que s.pending atteint 0 — or
+  // avec ce rattrapage détaché mais non compté dans pending, s.pending retombait à 0 pendant que
+  // PLUSIEURS rattrapages (un par moteur qui réussit) continuaient à tourner en parallèle, chacun
+  // appelant emit() à CHAQUE marche terminée (walkBatch) sans plus aucun throttle : exactement la
+  // rafale de rendus complets qui bloquait le fil. Même principe que finishVisibleWalks ci-dessus
+  // (s.pending++ / s.pending-- autour d'un rattrapage détaché) : tant que celui-ci tourne, la recherche
+  // n'est pas vraiment « terminée » pour emit(), qui garde son throttle normal. Uniquement quand il y a
+  // réellement un rattrapage à faire (rest non vide) : sinon (aucun trajet restant à marcher pour CE
+  // moteur), on garde le comportement d'origine — un simple emit(), sans toucher pending/total — pour ne
+  // pas fausser le pourcentage affiché ni retarder d'un cran la fin « recherche terminée » pour rien.
+  if(!rest.length){if(!disposed)emit(label);return;}
+  s.pending++;s.total=(s.total||0)+1;
   (async()=>{
    for(let offset=0;offset<rest.length&&!disposed;offset+=4){
     await walkBatch(rest.slice(offset,offset+4));
    }
-   if(!disposed)emit(label);
-  })().catch(()=>{});
+  })().catch(()=>{}).finally(()=>{
+   if(disposed)return;
+   s.pending--;emit(label);
+  });
  }
  // Jours non affichés (task.lazy) : leurs recherches ne démarrent qu'à l'ouverture de l'onglet (start(label)), pour ne pas saturer le téléphone.
  const lazy={};
