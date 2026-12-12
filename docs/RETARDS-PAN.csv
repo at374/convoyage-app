@@ -158,3 +158,6 @@ pan_cap_cotentin,Cap Cotentin (Cherbourg),reseau-urbain-cap-cotentin.zip,Horaire
 pan_mouveo,Mouvéo (Épernay),reseau-urbain-mouveo.zip,Horaires temps réel des lignes du réseau MOUVEO,0,Raccordé,https://proxy.transport.data.gouv.fr/resource/fluo-mouveo-eprenay-gtfs-rt-trip-update
 pan_respire,RespiRé (île de Ré),reseau-urbain-respire.zip,Horaires temps-réel du réseau RespiRé - île de Ré (GTFS-RT),0,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/89a81efd-a8f4-4558-9988-9e7c56ab15fe
 rubis,Rubis Bourg-en-Bresse,rubis-bourg.zip,RUBIS GTFS-RT avance/retard SAEIV,350,Raccordé,https://proxy.transport.data.gouv.fr/resource/rubis-bourg-en-bresse-gtfs-rt-trip-update
+ge_sitac,SITAC Châlons-en-Champagne,ge-sitac.zip,Horaires temps réel des lignes du réseau SITAC,0,Raccordé,https://proxy.transport.data.gouv.fr/resource/fluo-sitac-chalons-gtfs-rt-trip-update
+pan_evad,ÉVA’D Évian,reseau-urbain-eva-d.zip,GTFS RT ,6,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/a8779e50-c43e-4f8d-a7f7-f4f95eeed38a
+lisatis-lavaur,LISATIS Lavaur,lisatis-lavaur.zip,GTFS-RT,0,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/eb530fc3-b08f-42a2-a669-0eeeeecee32d

@@ -2207,3 +2207,27 @@ test('Rubis · contrôler la course, la ligne, le quai et l’heure avant de ret
   {departure:'2026-12-12T13:58:00Z'}])assert.equal(read(patch),null);
  assert.equal(H.gtfsBoardingUpdate(row,feed),null);
 });
+
+test('ÉVA’D · écart seul limité au départ signalé et à une minute du relevé',()=>{
+ const varint=value=>{const bytes=[];let left=BigInt(value);while(left>127n){bytes.push(Number(left&127n)|128);left>>=7n;}return [...bytes,Number(left)];};
+ const number=(field,value)=>[field*8,...varint(value)];
+ const block=(field,payload)=>[field*8+2,...varint(payload.length),...payload];
+ const str=(field,value)=>block(field,[...Buffer.from(value)]);
+ const now=Date.parse('2026-12-12T14:09:50Z');
+ const row={tripId:'t1',routeId:'02-254',from:'55LCH2',serviceDate:'2026-12-12',departure:'2026-12-12T14:07:00Z',uniqueBoarding:true};
+ const trip=[...str(1,row.tripId),...str(5,row.routeId)];
+ const bytes=seconds=>{
+  const stop=[...str(4,row.from),...block(3,number(1,seconds))];
+  const update=[...block(1,trip),...block(2,stop)];
+  return new Uint8Array([...block(1,number(3,now/1000)),...block(2,block(3,update))]);
+ };
+ const feed=H.gtfsRealtimeDepartures(bytes(168),now,false,true);
+ assert.equal(H.gtfsBoardingUpdate(row,feed)?.minutes,3);
+ assert.equal(H.gtfsBoardingUpdate(row,H.gtfsRealtimeDepartures(bytes(168),now)),null);
+ for(const seconds of [0,109,231,4294967295]){
+  assert.equal(H.gtfsBoardingUpdate(row,H.gtfsRealtimeDepartures(bytes(seconds),now,false,true)),null);
+ }
+ for(const change of [{uniqueBoarding:false},{frequencyBased:true},{routeId:'01-254'},{from:'autre'},{serviceDate:'2026-12-13'}]){
+  assert.equal(H.gtfsBoardingUpdate({...row,...change},feed),null);
+ }
+});
