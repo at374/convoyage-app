@@ -155,3 +155,5 @@ pan_buss,Buss (Saintes),reseau-urbain-buss.zip,Horaires temps-réel du réseau B
 pan_rezo_bus,Rézo’Bus (Caux Seine),reseau-urbain-rezo-bus.zip,REZOBUS - GTFS-RT,281,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/ea44be8d-36ef-4aac-b56f-98b78eb54382
 pan_txik_txak,TXIK TXAK (Pays basque),reseau-interurbain-txik-txak.zip,Horaires temps-réel au format GTFS-RT des lignes du réseau Txik Txak - TripUpdate,3370,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/a228fac6-b0ab-44f5-b2e8-a6e47b9c1b98
 pan_cap_cotentin,Cap Cotentin (Cherbourg),reseau-urbain-cap-cotentin.zip,Horaires en temps réel des lignes régulières du réseau Cap Cotentin,9117,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/c94af528-293f-406f-a96f-bf847bcb252a
+pan_mouveo,Mouvéo (Épernay),reseau-urbain-mouveo.zip,Horaires temps réel des lignes du réseau MOUVEO,0,Raccordé,https://proxy.transport.data.gouv.fr/resource/fluo-mouveo-eprenay-gtfs-rt-trip-update
+pan_respire,RespiRé (île de Ré),reseau-urbain-respire.zip,Horaires temps-réel du réseau RespiRé - île de Ré (GTFS-RT),0,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/89a81efd-a8f4-4558-9988-9e7c56ab15fe

@@ -2175,3 +2175,21 @@ test('TBM · prévision par code de course et de journée sans remplacer le trip
  }
  assert.equal(row.tripId,'tbm1');
 });
+
+test('Mouvéo et RespiRé · distinguer avance, ponctualité et retard simulé',()=>{
+ const departure='2026-12-12T14:11:00Z',planned=Date.parse(departure);
+ for(const [tripId,from,routeId,date] of [
+  ['15024226','naygars3','10',''],
+  ['4920939541168128:6','zenbus:StopPoint:SP:331080011:LOC','zenbus:Line:359830013:LOC','20261212']
+ ]){
+  const row={tripId,from,routeId,departure,serviceDate:'2026-12-12',uniqueBoarding:true};
+  const event={route:routeId,date,forecast:planned};
+  const feed={timestamp:planned-60000,departures:new Map([[JSON.stringify([tripId,from]),[event]]])};
+  const update=()=>H.gtfsBoardingUpdate(row,feed,undefined,'sameDay');
+  assert.equal(update(),null);
+  event.forecast=planned-28000;
+  assert.equal(update(),null);
+  event.forecast=planned+120000;
+  assert.deepEqual(update(),{minutes:2,timestamp:feed.timestamp,estimated:true});
+ }
+});
