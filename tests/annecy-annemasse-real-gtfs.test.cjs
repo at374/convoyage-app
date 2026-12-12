@@ -7,13 +7,16 @@ const loader=require('../transport-gtfs-loader.js');
 const {crossNetworkTripsChained}=require('../transport-gtfs-federation.js');
 const gtfsIndex=require('../transport-gtfs-index.js');
 
-const root=path.join(__dirname,'..','data','gtfs');
+// Historical regression only. These four GTFS archives come from
+// bddab5f3b028f7c02427f7e5f69926f056b7f5e3, before the timetable rollover.
+// Production and the national audit continue to use data/gtfs.
+const root=path.join(__dirname,'fixtures','annemasse-20261209');
 const archives={
  sibra:path.join(root,'sibra-annecy.zip'),
  sncf:path.join(root,'national-sncf-aura.zip'),
  tac:path.join(root,'tac-annemasse.zip')
 };
-const present=Object.values(archives).every(fs.existsSync);
+for(const file of Object.values(archives))assert.ok(fs.existsSync(file),'Missing historical GTFS: '+file);
 const date='2026-12-09';
 const previous='2026-12-08';
 const fetcher=async url=>{
@@ -33,7 +36,7 @@ const parisTime=value=>new Intl.DateTimeFormat('fr-FR',{
 
 // Keep the exact Sibra + SNCF 07:10–08:10 + TAC journey in the CI gate for the compact-card change.
 test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TAC → 57 route de Thonon',
- {skip:!present&&'archives Sibra, SNCF AURA ou TAC absentes du checkout'},async()=>{
+ async()=>{
  const [sibra,sncf,tac]=await Promise.all([
   readFeed(archives.sibra,'Sibra','real-sibra-annecy'),readFeed(archives.sncf,'SNCF','real-sncf-aura'),readFeed(archives.tac,'TAC Annemasse','real-tac-annemasse')
  ]);
@@ -128,7 +131,7 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
 });
 
 // Inspect both actual bridge archives; do not infer coach availability from the railway fallback JSON.
-test('réel GTFS : identification du flux contenant Annecy 07:10 → Annemasse 08:10',{skip:!present},async()=>{
+test('réel GTFS : identification du flux contenant Annecy 07:10 → Annemasse 08:10',async()=>{
  const regional=path.join(root,'cars-region-haute-savoie.zip');
  assert.ok(fs.existsSync(regional),'archive régionale absente');
  const [rail,coach]=await Promise.all([readFeed(archives.sncf,'SNCF','sncf_ter'),loader.loadResource({format:'GTFS',network:'Cars Région Haute-Savoie',datasetId:'cars_haute_savoie',url:'https://example.test/cars-region-haute-savoie.zip'},{fetcher:async()=>new Response(fs.readFileSync(regional)),indexServiceDates:[date],retainSourceTables:true,timeoutMs:120000})]);
@@ -138,9 +141,7 @@ test('réel GTFS : identification du flux contenant Annecy 07:10 → Annemasse 0
 });
 
 
-test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC retourne le trajet Epagny–57 route de Thonon', {
- skip:!present&&'archives GTFS réelles absentes'
-}, async()=>{
+test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC retourne le trajet Epagny–57 route de Thonon', async()=>{
  const vm=require('node:vm');
  const messages=[];
  const context={TextDecoder,TextEncoder,Uint8Array,Uint32Array,DataView,Blob,Response,DecompressionStream,
