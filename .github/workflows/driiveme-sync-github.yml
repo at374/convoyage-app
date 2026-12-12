@@ -5,14 +5,15 @@ name: DriiveMe sync (hébergement gratuit GitHub Actions)
 # appelle exactement le même code (runSync() de driiveme-sync.cjs, via run-once.cjs) sans aucun
 # changement de comportement — seul change le déclencheur.
 #
-# IMPORTANT : le cron ci-dessous reste désactivé (commenté) tant que ce workflow n'a pas été validé
-# manuellement (workflow_dispatch) ET que le Cloud Scheduler "driiveme-sync-10min" existant n'a pas
-# été désactivé — les deux ne doivent jamais tourner en même temps, ils partageraient le même curseur
-# Supabase (plateforme_curseurs) et pourraient sauter ou dupliquer des lots.
+# 12/12/2026 : validé manuellement (workflow_dispatch, run #2, succès — pause anti-Cloudflare de
+# sources_etat correctement respectée, donc connexion Supabase + permissions confirmées) et le Cloud
+# Scheduler "driiveme-sync-10min" existant a été mis en Pause (jamais supprimé, pour pouvoir revenir
+# en arrière facilement) — les deux ne doivent jamais tourner en même temps (même curseur Supabase,
+# plateforme_curseurs). Cron activé, même rythme que l'ancien Cloud Scheduler (10 min).
 on:
   workflow_dispatch: {}
-  # schedule:
-  #   - cron: '*/10 * * * *'
+  schedule:
+    - cron: '*/10 * * * *'
 
 concurrency:
   group: driiveme-sync
