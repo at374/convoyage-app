@@ -320,10 +320,24 @@
   // NB : l'anomalie Divonne-les-Bains (France) classée à tort « en Suisse » par le polygone CH ci-dessus
   // (préexistante, indépendante de ce correctif) reste en l'état : elle touche le tracé principal partagé par
   // toute la Suisse et mérite une vérification séparée avant d'y toucher.
+  //
+  // 12/12/2026 (Laurent : « il faut faire quelque chose pour la vignette déclenchée à la frontière suisse. C'est
+  // pas la première fois » — mission Scionzier → Chazay-d'Azergues) : reproduit en direct sur l'app (tracé réel
+  // Valhalla ET repli Google), le trajet frôle la pointe sud de la poche ci-dessus (Troinex/Veyrier) à ~260 m
+  // sans jamais y entrer — confirmé par géocodage inverse en direct (Nominatim) sur plusieurs dizaines de points
+  // le long du tracé réel : Étrembières et Bossey (communes françaises limitrophes, juste au sud de Veyrier et
+  // Troinex) déclenchaient à tort la vignette. Les deux derniers sommets de la pointe sud ([6.19,46.152] et
+  // [6.15,46.145]) descendaient ~1,5 km trop bas, avalant ce couloir français. Resserrés sur la base des
+  // centres communaux réels vérifiés en direct (Troinex 46.1617/6.1478, Veyrier 46.1668/6.1857) avec une marge
+  // de sécurité réduite mais non nulle (~300-500 m, choix explicite de Laurent : mieux vaut encore un faux
+  // positif occasionnel sur cette frontière très étroite — moins de 1 km par endroits — qu'une vignette
+  // manquée). Revérifié contre TOUTES les communes suisses et françaises déjà verrouillées ci-dessus, plus les
+  // nouveaux points français confirmés (Étrembières, Bossey, Monnetier-Mornex) — voir
+  // tests/toll-vignette-suisse-geneve.test.cjs.
   const CH_GENEVE = [
    [6.09,46.15],[6.06,46.175],[5.99,46.19],[6.00,46.215],[6.035,46.232],[6.085,46.248],
    [6.145,46.268],[6.175,46.295],[6.21,46.302],[6.248,46.308],[6.235,46.255],[6.205,46.218],
-   [6.175,46.19],[6.19,46.152],[6.15,46.145]
+   [6.175,46.19],[6.192,46.1645],[6.148,46.157]
   ];
   const dansPolygone = (poly, lat, lon) => { let in_ = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) in_ = !in_; } return in_; };
   const dansCH = (lat, lon) => dansPolygone(CH, lat, lon) || dansPolygone(CH_GENEVE, lat, lon);
@@ -524,7 +538,28 @@
         window.CPT('calcul péage' + (viaGoogle ? ' (Google)' : ''), tC);
         const O = await chargerOverlay();
         const i0 = tms[0].begin_shape_index, i1 = tms[tms.length - 1].end_shape_index;
-        const bar = O ? barrieresTraversees(O, sh, i0, i1) : [];
+        let bar = O ? barrieresTraversees(O, sh, i0, i1) : [];
+        // 12/12/2026 (Laurent : Scionzier → Chazay-d'Azergues, « pas de calcul de péages ? ») : à l'échangeur
+        // de Cluses, la barrière « Cluses Centre » (zone ouverte) et la barrière pleine voie ATMB ne sont
+        // distantes que de ~200 m (cf. tests/peages-a40-franchissement.test.cjs) — largement sous la
+        // résolution d'un repli Google interpolé (points tous les 150 m, cf. plus haut) sur un trajet qui
+        // démarre justement à cet échangeur : les DEUX se retrouvent alors vues sur le même segment,
+        // déclenchant l'ambiguïté, sans que la route réellement empruntée soit, elle, incertaine. Le tracé réel
+        // Valhalla (shapeBrute) peut avoir été écarté du calcul du PRIX par tracesPeageCompatibles() parce
+        // qu'il diverge de Google plus loin sur un trajet long (même mécanisme que le correctif vignette
+        // suisse du 06/12 ci-dessus) — ça n'invalide pas sa géométrie, bien plus fine qu'une interpolation
+        // en ligne droite, pour ce choix precis entre deux barrières voisines. On ne l'utilise que pour
+        // retirer, de la liste déjà calculée, celle des deux que le tracé réel ne confirme pas — jamais pour
+        // changer le prix ou la distance, qui restent basés sur le repli Google comme avant.
+        if (bar.ambiguous && viaGoogle && shapeBrute) {
+          const barReel = barrieresTraversees(O, shapeBrute, 0, shapeBrute.length - 1);
+          if (!barReel.ambiguous) {
+            const reelIds = new Set(barReel.map(v => v.id));
+            const PAIRE_CLUSES = ['aprr-area-ouvert-cluses-centre', 'atmb-cluses-plein'];
+            const sansDoublon = bar.filter(v => !PAIRE_CLUSES.includes(v.id) || reelIds.has(v.id));
+            if (sansDoublon.length < bar.length) { bar = sansDoublon; bar.ambiguous = false; }
+          }
+        }
         if (bar.ambiguous) { put('💶 <b>Prix exact non disponible</b> : passage de Cluses ambigu, tracé GPS à vérifier.', false); return; }
         if (x && x.ouv && x.ouv.length && !x.ouv.every(n => bar.some(v => v.id === 'aprr-area-ouvert-' + n))) { const ap = viaGoogle ? '' : approx(sh, tms, km, PARTV); put(ap || KO, false); return; }   // V265 : barrière à tarif fixe vue par les gares mais pas par le moteur de barrières : on ne devine pas
         if (bar.length) {

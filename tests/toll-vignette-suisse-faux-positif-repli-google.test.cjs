@@ -20,6 +20,14 @@
 // le dément explicitement, l'alerte est supprimée. Une vraie alerte n'est JAMAIS supprimée : si le tracé réel
 // confirme lui aussi un passage suisse, ou si aucun tracé réel n'a pu être obtenu du tout (shapeBrute == null),
 // le repli Google reste seul juge, comme avant ce correctif.
+//
+// 12/12/2026 (Laurent : mission Scionzier → Chazay-d'Azergues, même symptôme reproduit en direct) : les 3 points
+// ci-dessous, capturés le 06/12 comme « dans la poche CH_GENEVE », se sont en fait révélés être à Étrembières/
+// Bossey (France), confirmés par géocodage inverse en direct — la poche CH_GENEVE elle-même a donc été
+// resserrée (voir routes-ui.js et tests/toll-vignette-suisse-geneve.test.cjs) pour ne plus les inclure. Les
+// tests ci-dessous, qui vérifient la LOGIQUE du correctif (pas une géographie précise), utilisent désormais un
+// point authentiquement suisse (Veyrier, centre communal vérifié) plutôt que ce fixture devenu géographiquement
+// faux.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -45,18 +53,14 @@ function decideSuisse(shGoogleReplie, shapeBrute) {
   return suisse;
 }
 
-// Les 3 points exacts capturés le 06/12/2026 sur la fiche réelle Annemasse → Albertville (repli Google,
-// viaGoogle:true) — coupent la poche CH_GENEVE (Troinex/Veyrier) alors que la mission est 100 % française.
-const POINTS_REPLI_GOOGLE_ANNEMASSE_ALBERTVILLE = [
-  [46.15883, 6.18411],
-  [46.15736, 6.18002],
-  [46.15670333333333, 6.17465],
-];
+// Point authentiquement suisse (Veyrier, centre communal, vérifié le 12/12/2026 par géocodage inverse en
+// direct) représentant un repli Google qui détecte un vrai passage dans la poche CH_GENEVE resserrée.
+const VEYRIER_CENTRE = [46.1668, 6.1857];
 // passeEnSuisseAvecPoints échantillonne tous les 4 points et exige 3 détections consécutives : on complète
-// avec des points voisins (toujours dans la poche) pour obtenir un shape minimal qui déclenche réellement,
-// fidèle à ce qui a été observé en production (où le shape complet du trajet déclenchait bien res.ok=true).
+// avec des points voisins pour obtenir un shape minimal qui déclenche réellement, fidèle à la structure d'un
+// shape de repli Google réel (plusieurs points groupés dans la poche).
 const shRepliGoogle = [];
-for (const p of POINTS_REPLI_GOOGLE_ANNEMASSE_ALBERTVILLE) for (let i = 0; i < 4; i++) shRepliGoogle.push(p);
+for (let i = 0; i < 12; i++) shRepliGoogle.push(VEYRIER_CENTRE);
 
 test('repli Google seul (sans tracé réel) : la poche Troinex/Veyrier déclenche bien la vignette (comportement inchangé)', () => {
   assert.equal(passeEnSuisseAvecPoints(shRepliGoogle).ok, true, 'préalable : le jeu de points doit reproduire le déclenchement observé en prod');
