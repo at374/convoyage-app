@@ -292,6 +292,7 @@ function attachGTFSFares(feed,rows,F=root.CPGTFSFares){
 // Consignes de réservation d'un transport à la demande selon le réseau (sources : fiches horaires et sites des réseaux, 18/11/2026).
 function bookingNote(nets){
  const n=String(nets||'');
+ if(/hopl[àa]/i.test(n))return '📞 HOPLÀ · réservation obligatoire pour le transport à la demande, conditions à vérifier auprès du réseau';
  if(/clermontois/i.test(n))return '📞 Le Bus du Clermontois · réservation obligatoire pour le transport à la demande, conditions à vérifier auprès du réseau';
  if(/coqueligo/i.test(n))return '📞 CoqueliGO · réservation obligatoire pour le transport à la demande auprès du réseau CoqueliGO';
  if(/totoom/i.test(n))return '📞 TOTOOM : réservation obligatoire, au plus tard 2 h avant le départ, sur totoom.fr, l’application Totoom ou au 07 71 10 02 45';
@@ -1539,6 +1540,15 @@ const LOCAL_GTFS_NETWORKS=[
  ["reseau-urbain-mobi","Mobi du Pays de Valois","reseau-urbain-mobi.zip",[49.2229196,2.8726648,49.2376625,2.9150975]],
  ["hdf-tohm-regulier","TOHM Oise et Halatte","hdf-tohm-regulier.zip",[49.2556323,2.497462,49.3468199,2.6799908]],
  ["reseau-urbain-et-tad-zonal-libellule","Le Libellule du Liancourtois","reseau-urbain-et-tad-zonal-libellule.zip",[49.3187412,2.4357018,49.3545717,2.4966276]],
+ ["reseau-urbain-hopla","HOPLÀ Plaine d’Estrées","reseau-urbain-hopla.zip",[49.3142497,2.642068,49.4378438,2.7220666]],
+ ["reseau-urbain-neobus","Néobus Ouest Vosgien","reseau-urbain-neobus.zip",[48.346555,5.68161,48.370027,5.711167]],
+ ["reseau-urbain-parc-d-activites-du-val-drouette","Parc du Val Drouette","reseau-urbain-parc-d-activites-du-val-drouette.zip",[48.592927,1.6814393,48.604752,1.6929245]],
+ ["reseau-urbain-tul","TUL Laon","reseau-urbain-tul.zip",[49.544747,3.584078,49.593508,3.65777]],
+ ["reseau-urbain-villeo-retzeo","VilléO Retzéo","reseau-urbain-villeo-retzeo.zip",[49.175477,3.074476,49.262983,3.12909]],
+ ["hdf-lyneo-regulier","Lynéo Chauny Tergnier","hdf-lyneo-regulier.zip",[49.5690385,3.117612626,49.70362931,3.493611136]],
+ ["hdf-tuc-regulier","TUC Cambrai","hdf-tuc-regulier.zip",[50.0326,3.0083783,50.2588,3.40598]],
+ ["hdf-marineo-regulier","Marinéo Boulonnais","hdf-marineo-regulier.zip",[50.58513,1.57011,50.784473,1.737789]],
+ ["hdf-stibus-regulier","Stibus Maubeuge","hdf-stibus-regulier.zip",[50.151214,3.763718,50.340373,4.181621]],
  ['hdf-airemob-oise','Aire’MOB — Oise','reseau-urbain-et-interurbain-airemob.zip',[49.139,2.379,49.199,2.485]],
  ['hdf-interurbain-aisne','Cars Région Hauts-de-France — Aisne (02)','reseau-interurbain-aisne-02.zip',[49.005,3.116,49.994,4.047]],
  ['hdf-scolaire-aisne','Réseau scolaire de l’Aisne (02)','reseau-scolaire-de-l-aisne-02.zip',[48.974,3.117,50.02,4.134]],
