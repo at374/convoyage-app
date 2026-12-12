@@ -18141,6 +18141,98 @@
    "stop_times": 319,
    "stops": 3,
    "routes": 3
+  },
+  "aura-coqueligo-tad": {
+   "network": "CoqueliGO TAD Annonay",
+   "file": "aura-coqueligo-tad.zip",
+   "sha256": "02da14e53e24cbd7030114d3732303fe92359eea8506c405c94c05f6738a55a0",
+   "bytes": 11474,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/5e4b3c12-dd7d-4dcf-a761-41024867e56d",
+   "bounds": [
+    45.173,
+    4.503,
+    45.352,
+    4.786
+   ],
+   "routes": 4,
+   "trips": 32,
+   "stops": 41,
+   "stop_times": 352,
+   "datasetId": "67e40a9dcf1f7d85d15517b0",
+   "resourceId": 82904,
+   "dataset": "TAD réseau CoqueliGO",
+   "resource": "GFTS TAD COQUELIGO ARA 2026",
+   "license": "lov2",
+   "publisher": "CA ANNONAY RHONE AGGLO"
+  },
+  "na-30direct-bordeaux": {
+   "network": "30 Direct Bordeaux Aéroport",
+   "file": "na-30direct-bordeaux.zip",
+   "sha256": "089d858b71b050fa89e81636839b46472070dcecb1d202a79442f04cc1a2d40e",
+   "bytes": 14291,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/4cb2f0a9-d3d8-402b-b0bb-afafb741e5f1",
+   "bounds": [
+    44.826,
+    -0.701,
+    44.831,
+    -0.556
+   ],
+   "routes": 1,
+   "trips": 54,
+   "stops": 2,
+   "stop_times": 108,
+   "datasetId": "5ef1f091c37ec97bc6c53cf5",
+   "resourceId": 10230,
+   "dataset": "Navette Aéroport de Bordeaux",
+   "resource": "Horaires théoriques du réseau Bordeaux - Navettes aéroport - 30 Direct (GTFS)",
+   "license": "odc-odbl",
+   "publisher": "Zenbus"
+  },
+  "ge-tgl-longwy-regulier": {
+   "network": "TGL Longwy",
+   "file": "ge-tgl-longwy-regulier.zip",
+   "sha256": "780ec8708ee9ddd6705013b383b2a30f476eb84d46028c5852d0e2e0b362dd81",
+   "bytes": 73241,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/4f11e16d-e326-44fe-b18a-d83e7d041806",
+   "bounds": [
+    49.454,
+    5.711,
+    49.548,
+    5.938
+   ],
+   "routes": 5,
+   "trips": 211,
+   "stops": 304,
+   "stop_times": 6931,
+   "datasetId": "664f4eefa1d5dcbfa43655d9",
+   "resourceId": 84148,
+   "dataset": "Réseau urbain TGL",
+   "resource": "Septembre-2026",
+   "license": "lov2",
+   "publisher": "Transport du Grand Longwy"
+  },
+  "hdf-hopbus-regulier": {
+   "network": "Hop Bus Flandre",
+   "file": "hdf-hopbus-regulier.zip",
+   "sha256": "ffd53e4fc9e2b8ceed88e53ef710a0b41d59d22aa4c101900a680e705538195f",
+   "bytes": 65325,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/d10fb9b2-1a5a-498c-ba55-e89cf0136ef1",
+   "bounds": [
+    50.673,
+    2.485,
+    50.767,
+    2.86
+   ],
+   "routes": 7,
+   "trips": 147,
+   "stops": 109,
+   "stop_times": 2706,
+   "datasetId": "685572caa318890ea3139e64",
+   "resourceId": 83202,
+   "dataset": "Réseau urbain Hop Bus",
+   "resource": "Lien pour la mise à jour du GTFS du réseau Hop Bus",
+   "license": "lov2",
+   "publisher": "Coeur de Flandre Agglo"
   }
  },
  "errors": {

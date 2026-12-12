@@ -292,6 +292,7 @@ function attachGTFSFares(feed,rows,F=root.CPGTFSFares){
 // Consignes de réservation d'un transport à la demande selon le réseau (sources : fiches horaires et sites des réseaux, 18/11/2026).
 function bookingNote(nets){
  const n=String(nets||'');
+ if(/coqueligo/i.test(n))return '📞 CoqueliGO · réservation obligatoire pour le transport à la demande auprès du réseau CoqueliGO';
  if(/totoom/i.test(n))return '📞 TOTOOM : réservation obligatoire, au plus tard 2 h avant le départ, sur totoom.fr, l’application Totoom ou au 07 71 10 02 45';
  if(/ginko/i.test(n))return '📞 transport à la demande Ginko : à réserver jusqu’à la veille avant 18 h, sur ginko.voyage ou au 03 70 27 71 60 (lundi–samedi 7 h–19 h) ; pas de réservation le dimanche et les jours fériés pour le lendemain';
  if(/divia/i.test(n))return '📞 transport à la demande Divia : compte à créer au préalable (appli « Divia à la demande », divia.fr ou 03 80 11 29 29, lundi–samedi 7 h–19 h) ; délai exact de réservation à confirmer auprès de Divia';
@@ -1795,6 +1796,10 @@ const LOCAL_GTFS_NETWORKS=[
  ['cars_allier', "Cars Région Allier", 'cars-region-allier.zip', [46.02,2.18,46.85,4.07]],
  ['cars_cantal', "Cars Région Cantal", 'cars-region-cantal.zip', [44.67,2.18,45.79,3.32]],
  ['cars_haute_loire', "Cars Région Haute-Loire", 'cars-region-haute-loire.zip', [44.71,3.23,45.56,4.41]],
+ ['aura-coqueligo-tad','CoqueliGO TAD Annonay','aura-coqueligo-tad.zip',[45.173,4.503,45.352,4.786]],
+ ['na-30direct-bordeaux','30 Direct Bordeaux Aéroport','na-30direct-bordeaux.zip',[44.826,-0.701,44.831,-0.556]],
+ ['ge-tgl-longwy-regulier','TGL Longwy','ge-tgl-longwy-regulier.zip',[49.454,5.711,49.548,5.938]],
+ ['hdf-hopbus-regulier','Hop Bus Flandre','hdf-hopbus-regulier.zip',[50.673,2.485,50.767,2.86]],
  ['coqueligo', "CoqueliGO Annonay", 'reseau-urbain-coqueligo.zip', [45.228,4.645,45.268,4.701]],
  ['toutenbus', "Tout'enbus Aubenas", 'toutenbus-aubenas.zip', [44.54,4.3,44.69,4.47]],
  ['transcab', "Trans'Cab Aurillac", 'transcab-aurillac.zip', [44.8,2.22,45.09,2.68]],

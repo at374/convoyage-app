@@ -1,0 +1,142 @@
+Couronne,PAN,Réseau,Lot 1,Suivi,Tarif,Points communs arrondis à 4 décimales (indice uniquement),Points distincts source,Source
+0,83848,Funiculaire des Arcs,,Comparer lignes et calendriers,À vérifier,4,4,https://transport.data.gouv.fr/datasets/funiculaire-des-arcs
+0,84277,Navettes Nav'esapce,,Comparer lignes et calendriers,À vérifier,11,11,https://transport.data.gouv.fr/datasets/navespace
+0,83787,Navettes Skibus Vallée des Belleville,,Comparer lignes et calendriers,À vérifier,134,134,https://transport.data.gouv.fr/datasets/skibus-vallee-des-belleville
+0,83113,Réseau interurbain - Ain (01),,Comparer lignes et calendriers,À vérifier,893,1135,https://transport.data.gouv.fr/datasets/reseau-interurbain-cars-region-ain-01
+0,38889,Réseau interurbain - Allier (03),,Comparer lignes et calendriers,À vérifier,1372,1473,https://transport.data.gouv.fr/datasets/reseau-interurbain-cars-region-allier-03
+0,81245,Réseau interurbain - Cantal (15),,Comparer lignes et calendriers,À vérifier,256,320,https://transport.data.gouv.fr/datasets/reseau-interurbain-cars-region-cantal-15
+0,38881,Réseau interurbain - Haute-Loire (43),,Comparer lignes et calendriers,À vérifier,432,491,https://transport.data.gouv.fr/datasets/reseau-interurbain-cars-region-haute-loire-43
+0,80964,Réseau interurbain - Haute-Savoie (74),,Comparer lignes et calendriers,À vérifier,1127,1434,https://transport.data.gouv.fr/datasets/reseau-interurbain-cars-region-haute-savoie-74
+0,83114,Réseau interurbain - Loire (42),,Comparer lignes et calendriers,À vérifier,2992,3703,https://transport.data.gouv.fr/datasets/reseau-interurbain-cars-region-loire-42
+0,81244,Réseau interurbain - Savoie (73),,Comparer lignes et calendriers,À vérifier,183,238,https://transport.data.gouv.fr/datasets/reseau-interurbain-cars-region-savoie-73
+0,83112,Réseau interurbain Cars Région Express,,Comparer lignes et calendriers,À vérifier,158,159,https://transport.data.gouv.fr/datasets/reseau-interurbain-cars-region-express
+0,80960,Réseau interurbain et scolaire - Drôme (26),,Comparer lignes et calendriers,À vérifier,1824,2147,https://transport.data.gouv.fr/datasets/reseau-interurbain-cars-region-drome-26
+0,79810,Réseau urbain Colibri,,Comparer lignes et calendriers,À vérifier,62,62,https://transport.data.gouv.fr/datasets/colibri-horaires-theoriques-et-temps-reel-du-reseau-de-transport-urbain-de-la-ccmp
+0,84112,Réseau urbain Duobus,,Comparer lignes et calendriers,À vérifier,98,101,https://transport.data.gouv.fr/datasets/duobus-horaires-du-reseau-doyonnax-01
+0,83746,Réseau urbain EVA'D,,Accès scolaire à vérifier,À vérifier,32,212,https://transport.data.gouv.fr/datasets/donnees-du-reseau-evad-1
+0,83725,Réseau urbain Le 37,,Comparer lignes et calendriers,À vérifier,48,48,https://transport.data.gouv.fr/datasets/le-37-horaires-theoriques-du-reseau-de-transport-urbain-de-la-communaute-de-communes-entre-bievre-et-rhone
+0,83633,Réseau urbain Mobi'Vals,,Comparer lignes et calendriers,À vérifier,98,104,https://transport.data.gouv.fr/datasets/mobivals-horaires-theoriques-du-reseau-de-transport-urbain-de-valserhone
+0,84137,Réseau urbain Mobivie,,Comparer lignes et calendriers,À vérifier,247,263,https://transport.data.gouv.fr/datasets/mobivie-reseau-urbain-vichy-communaute
+0,82547,Réseau urbain RLV Mobilités,,Comparer lignes et calendriers,À vérifier,244,288,https://transport.data.gouv.fr/datasets/horaires-rlv-mobilites
+0,80147,Réseau urbain Rubis,,Comparer lignes et calendriers,À vérifier,413,563,https://transport.data.gouv.fr/datasets/rubis-horaires-theoriques-du-reseau-de-transport-urbain-de-grand-bourg-agglomeration
+0,84244,Réseau urbain Rubis,,Comparer lignes et calendriers,À vérifier,413,572,https://transport.data.gouv.fr/datasets/rubis-grand-bourg-mobilites-offre-de-transport-theorique-et-temps-reel
+0,84032,Réseau urbain SMTUT,,Comparer lignes et calendriers,À vérifier,719,902,https://transport.data.gouv.fr/datasets/smtut-horaires-des-bus-de-lagglomeration-de-thiers
+0,79859,Réseau urbain Saônibus,,Comparer lignes et calendriers,À vérifier,47,47,https://transport.data.gouv.fr/datasets/saonibus-horaires-theoriques-et-temps-reel-du-reseau-de-transport-urbain-de-la-cc-dsv
+0,79861,Réseau urbain Star,,Comparer lignes et calendriers,À vérifier,627,627,https://transport.data.gouv.fr/datasets/star-horaires-theoriques-et-temps-reel-du-reseau-de-transport-urbain-de-roannais-agglomeration
+0,83465,Réseau urbain T2C,,Comparer lignes et calendriers,À vérifier,1729,1730,https://transport.data.gouv.fr/datasets/syndicat-mixte-des-transports-en-commun-de-lagglomeration-clermontoise-smtc-ac-reseau-t2c-gtfs-gtfs-rt
+0,84135,Réseau urbain TRA Mobilité,,Comparer lignes et calendriers,À vérifier,285,285,https://transport.data.gouv.fr/datasets/tra-mobilite-horaires-du-reseau-dalbertville
+0,79865,Réseau urbain Tam,,Comparer lignes et calendriers,À vérifier,48,49,https://transport.data.gouv.fr/datasets/tam-horaires-theoriques-du-reseau-de-transport-urbain-sur-la-ville-damberieu-en-bugey
+0,81255,Réseau urbain Tout'enbus,,Comparer lignes et calendriers,À vérifier,236,237,https://transport.data.gouv.fr/datasets/donnees-theoriques-et-temps-reel
+0,84136,Réseau urbain Trans'Cab,,Comparer lignes et calendriers,À vérifier,644,644,https://transport.data.gouv.fr/datasets/transcab-horaires-du-reseau-urbain-daurillac
+0,81342,Réseau urbain et scolaire T'CAP,,Accès scolaire à vérifier,À vérifier,102,338,https://transport.data.gouv.fr/datasets/reseau-urbain-interurbain-et-scolaire-de-la-communaute-dagglomeration-privas-centre-ardeche
+0,82904,TAD réseau CoqueliGO,aura-coqueligo-tad,4 lignes TAD · réservation obligatoire,À vérifier,4,44,https://transport.data.gouv.fr/datasets/gtfs-transports-a-la-demande-tad-coqueligo
+1,82328,Réseau interurbain - Corrèze (19),,Comparer lignes et calendriers,À vérifier,475,475,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-des-reseaux-naq-cor-nva-m-1
+1,82330,Réseau interurbain - Creuse (23),,Comparer lignes et calendriers,À vérifier,317,317,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-des-reseaux-naq-cre-nva-m-1
+1,84075,Réseau interurbain Mobigo,,Comparer lignes et calendriers,À vérifier,380,380,https://transport.data.gouv.fr/datasets/reseau-de-transport-interurbain-mobigo-en-bourgogne-franche-comte
+1,84076,Réseau interurbain Mobigo,,Comparer lignes et calendriers,À vérifier,264,264,https://transport.data.gouv.fr/datasets/reseau-de-transport-interurbain-mobigo-en-bourgogne-franche-comte
+1,82554,Réseau urbain Le Vib',,Comparer lignes et calendriers,À vérifier,227,236,https://transport.data.gouv.fr/datasets/reseau-urbain-le-vib
+1,82715,Réseau urbain TCVO,,Comparer lignes et calendriers,À vérifier,153,153,https://transport.data.gouv.fr/datasets/transport-en-commun-de-la-ville-dorange-ccpop-1
+1,11492,Réseau urbain TUB,,Comparer lignes et calendriers,À vérifier,103,122,https://transport.data.gouv.fr/datasets/transport-urbain-du-bassin
+1,8487,Réseau urbain TUM,,Comparer lignes et calendriers,À vérifier,81,81,https://transport.data.gouv.fr/datasets/horaires-theoriques-et-temps-reel-du-reseau-max-mende-mobilites-bus-gtfs-gtfs-rt
+1,81227,Réseau urbain Tanéo,,Comparer lignes et calendriers,À vérifier,543,543,https://transport.data.gouv.fr/datasets/versions-des-horaires-theoriques-des-lignes-du-reseau-de-bus-au-format-gtfs
+1,84156,Réseau urbain TréMA,,Comparer lignes et calendriers,À vérifier,430,430,https://transport.data.gouv.fr/datasets/offre-de-transport-du-reseau-trema-gtfs
+1,83990,Trains régionaux ZOU !,,Comparer lignes et calendriers,À vérifier,320,322,https://transport.data.gouv.fr/datasets/trains-zou-en-provence-alpes-cote-dazur
+1,84335,Trains régionaux ZOU !,,Comparer lignes et calendriers,À vérifier,320,322,https://transport.data.gouv.fr/datasets/trains-zou-en-provence-alpes-cote-dazur
+2,82336,Réseau interurbain - Dordogne (24),,Comparer lignes et calendriers,À vérifier,536,536,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-des-reseaux-naq-dor-nva-m-1
+2,82340,Réseau interurbain - Haute-Vienne (87),,Comparer lignes et calendriers,À vérifier,910,910,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-des-reseaux-naq-hvi-nva-m-1
+2,82344,Réseau interurbain - Lot-et-Garonne (47),,Comparer lignes et calendriers,À vérifier,262,262,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-des-reseaux-naq-lga-nva-m-1
+2,83931,Réseau interurbain Mobigo,,Comparer aux sept extraits Mobigo,À vérifier,1998,2071,https://transport.data.gouv.fr/datasets/reseau-de-transport-interurbain-mobigo-en-bourgogne-franche-comte
+2,84072,Réseau interurbain Mobigo,,Comparer lignes et calendriers,À vérifier,180,180,https://transport.data.gouv.fr/datasets/reseau-de-transport-interurbain-mobigo-en-bourgogne-franche-comte
+2,83530,Réseau interurbain Rémi,,Comparer lignes et calendriers,À vérifier,4414,4414,https://transport.data.gouv.fr/datasets/remi-offre-theorique-mobilite-reseau-interurbain-regional
+2,84275,Réseau interurbain TOTOOM,,Comparer lignes et calendriers,À vérifier,21,21,https://transport.data.gouv.fr/datasets/lignes-totoom-1
+2,82137,Réseau interurbain bus Proximité ZOU !,,Comparer lignes et calendriers,À vérifier,4087,4125,https://transport.data.gouv.fr/datasets/lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-proximite-3-3
+2,83326,Réseau urbain Amelys,,Comparer lignes et calendriers,À vérifier,615,667,https://transport.data.gouv.fr/datasets/offre-de-transports-urbain-du-reseau-amelys-gtfs
+2,83526,Réseau urbain Azalys,,Comparer lignes et calendriers,À vérifier,939,939,https://transport.data.gouv.fr/datasets/agglopolys-offre-theorique-mobilite-reseau-urbain-azalys-de-blois
+2,84169,Réseau urbain Horizon,,Vérifier conditions FLEXO,À vérifier,503,503,https://transport.data.gouv.fr/datasets/reseau-de-bus-urbain-horizon
+2,84087,Réseau urbain LISATIS,,Comparer lignes et calendriers,À vérifier,42,42,https://transport.data.gouv.fr/datasets/reseau-de-transport-urbain-lisatis
+2,82584,Réseau urbain La Navette (Graulhet),,Comparer lignes et calendriers,À vérifier,72,72,https://transport.data.gouv.fr/datasets/reseau-urbain-la-navette-commune-de-graulhet
+2,81535,Réseau urbain Lislenbus,,Comparer lignes et calendriers,À vérifier,43,43,https://transport.data.gouv.fr/datasets/reseau-urbain-lislenbus-commune-de-lisle-sur-tarn
+2,83531,Réseau urbain TIG,,Comparer lignes et calendriers,À vérifier,57,57,https://transport.data.gouv.fr/datasets/issoudun-offre-theorique-mobilite-reseau-urbain
+2,84120,Réseau urbain Transports Montalbanais,,Vérifier conditions TAD et PMR,À vérifier,572,573,https://transport.data.gouv.fr/datasets/gtfs-de-la-societe-de-transport-urbain-du-grand-montauban-semtm
+2,79551,Réseau urbain Transp’Or,,Comparer lignes et calendriers,À vérifier,57,176,https://transport.data.gouv.fr/datasets/offre-transport-en-commun-du-reseau-transpor-gtfs
+2,84099,Réseau urbain Transp’Or,,Vérifier conditions TAD,À vérifier,104,225,https://transport.data.gouv.fr/datasets/offre-transport-en-commun-du-reseau-transpor-gtfs
+2,79687,Réseau urbain du Grand Albigeois,,Comparer lignes et calendriers,À vérifier,448,448,https://transport.data.gouv.fr/datasets/offre-de-transports-du-grand-albigeois-gtfs
+2,81522,Réseau urbain du Grand Albigeois,,Comparer lignes et calendriers,À vérifier,456,456,https://transport.data.gouv.fr/datasets/offre-de-transports-du-grand-albigeois-gtfs
+2,79822,Réseau urbain et scolaire Sillages,,Comparer lignes et calendriers,À vérifier,552,552,https://transport.data.gouv.fr/datasets/lignes-regulieres-de-transports-sillages-en-pays-de-grasse-urbain-et-scolaire
+2,39592,Réseaux urbains de la Métropole Aix-Marseille-Provence,,Comparer lignes et calendriers,À vérifier,621,621,https://transport.data.gouv.fr/datasets/reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone
+2,39593,Réseaux urbains de la Métropole Aix-Marseille-Provence,,Comparer lignes et calendriers,À vérifier,38,39,https://transport.data.gouv.fr/datasets/reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone
+2,39594,Réseaux urbains de la Métropole Aix-Marseille-Provence,,Comparer lignes et calendriers,À vérifier,40,65,https://transport.data.gouv.fr/datasets/reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone
+2,39595,Réseaux urbains de la Métropole Aix-Marseille-Provence,,Comparer lignes et calendriers,À vérifier,147,178,https://transport.data.gouv.fr/datasets/reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone
+2,39596,Réseaux urbains de la Métropole Aix-Marseille-Provence,,Comparer lignes et calendriers,À vérifier,219,268,https://transport.data.gouv.fr/datasets/reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone
+2,39597,Réseaux urbains de la Métropole Aix-Marseille-Provence,,Comparer lignes et calendriers,À vérifier,970,1172,https://transport.data.gouv.fr/datasets/reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone
+2,39601,Réseaux urbains de la Métropole Aix-Marseille-Provence,,Comparer lignes et calendriers,À vérifier,1608,1994,https://transport.data.gouv.fr/datasets/reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone
+2,39602,Réseaux urbains de la Métropole Aix-Marseille-Provence,,Comparer lignes et calendriers,À vérifier,1020,1064,https://transport.data.gouv.fr/datasets/reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone
+2,39603,Réseaux urbains de la Métropole Aix-Marseille-Provence,,Comparer lignes et calendriers,À vérifier,1009,1009,https://transport.data.gouv.fr/datasets/reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone
+2,80736,Réseaux urbains de la Métropole Aix-Marseille-Provence,,Comparer lignes et calendriers,À vérifier,203,207,https://transport.data.gouv.fr/datasets/reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone
+2,83739,Téléphérique du Mont Faron,,Comparer lignes et calendriers,À vérifier,2,2,https://transport.data.gouv.fr/datasets/telepherique-du-mont-faron-ferme-dec-jan
+3,10230,Navette Aéroport de Bordeaux,na-30direct-bordeaux,30D,À vérifier,1,2,https://transport.data.gouv.fr/datasets/horaires-theoriques-et-temps-reel-du-reseau-bordeaux-navettes-aeroport-30-direct-gtfs-gtfs-rt
+3,82324,Réseau interurbain - Charente (16),,Comparer lignes et calendriers,À vérifier,518,518,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-des-reseaux-naq-cha-nva-m-1
+3,82338,Réseau interurbain - Gironde (33),,Comparer lignes et calendriers,À vérifier,3624,3624,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-des-reseaux-naq-gir-nva-m-1
+3,82342,Réseau interurbain - Landes (40),,Comparer lignes et calendriers,À vérifier,137,137,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-des-reseaux-naq-lan-nva-m-1
+3,82332,Réseau interurbain - Vienne (86),,Comparer lignes et calendriers,À vérifier,750,750,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-des-reseaux-naq-vie-nva-m-1
+3,80410,Réseau urbain Cmonbus,,Comparer lignes et calendriers,À vérifier,141,141,https://transport.data.gouv.fr/datasets/offre-de-transport-du-reseau-cmonbus-communaute-dagglomeration-de-chaumont
+3,80586,Réseau urbain Illygo,,Comparer lignes et calendriers,À vérifier,108,113,https://transport.data.gouv.fr/datasets/reseau-urbain-illygo
+3,80461,Réseau urbain Imagine,,Comparer lignes et calendriers,À vérifier,1420,1420,https://transport.data.gouv.fr/datasets/fr-200052264-t0009-0000-1
+3,83528,Réseau urbain Le Bus de la Ville d’Amboise,,Comparer lignes et calendriers,À vérifier,24,24,https://transport.data.gouv.fr/datasets/ville-damboise-offre-theorique-mobilite-reseau-urbain
+3,79576,Réseau urbain Nosbus,,Comparer lignes et calendriers,À vérifier,66,66,https://transport.data.gouv.fr/datasets/reseau-urbain-nosbus
+3,79537,Réseau urbain Réso,,Vérifier Navette Express,À vérifier,71,75,https://transport.data.gouv.fr/datasets/reseau-urbain-reso
+4,82334,Réseau interurbain - Deux-Sèvres (79),,Comparer lignes et calendriers,À vérifier,314,314,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-des-reseaux-naq-dse-nva-m-1
+4,82346,Réseau interurbain - Pyrénées-Atlantiques (64),,Comparer lignes et calendriers,À vérifier,618,618,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-des-reseaux-naq-pat-nva-m-1
+4,81461,Réseau interurbain BreizhGo Car,,Comparer lignes et calendriers,À vérifier,985,1008,https://transport.data.gouv.fr/datasets/breizhgo-car
+4,81462,Réseau interurbain BreizhGo Car,,Comparer lignes et calendriers,À vérifier,1045,1054,https://transport.data.gouv.fr/datasets/breizhgo-car
+4,81821,Réseau interurbain et scolaire - Oise (60),,Comparer lignes et calendriers,À vérifier,83,1039,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-du-reseau-routier-regional-de-transport-scolaire-et-interurbain-60-oise-1
+4,81822,Réseau interurbain et scolaire - Oise (60),,Comparer lignes et calendriers,À vérifier,119,1024,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-du-reseau-routier-regional-de-transport-scolaire-et-interurbain-60-oise-1
+4,81823,Réseau interurbain et scolaire - Oise (60),,Comparer lignes et calendriers,À vérifier,1,349,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-du-reseau-routier-regional-de-transport-scolaire-et-interurbain-60-oise-1
+4,82315,Réseau urbain Argentan Bus,,Comparer lignes et calendriers,À vérifier,84,84,https://transport.data.gouv.fr/datasets/argentanbus-argentan-intercom
+4,80463,Réseau urbain Colibri,,Comparer lignes et calendriers,À vérifier,332,332,https://transport.data.gouv.fr/datasets/fr-200052264-t0027-0000-1
+4,80437,Réseau urbain Distribus,,Comparer lignes et calendriers,À vérifier,528,528,https://transport.data.gouv.fr/datasets/fr-200052264-t0017-0000-1
+4,79520,Réseau urbain Impulsyon,,Comparer lignes et calendriers,À vérifier,491,497,https://transport.data.gouv.fr/datasets/reseau-de-transport-impulsyon-a-la-roche-sur-yon
+4,80465,Réseau urbain Le Bus,,Comparer lignes et calendriers,À vérifier,134,134,https://transport.data.gouv.fr/datasets/fr-200052264-t0023-0000-1
+4,82310,Réseau urbain Le Bus,,Comparer lignes et calendriers,À vérifier,24,24,https://transport.data.gouv.fr/datasets/le-bus-pont-audemer-val-de-risle
+4,82704,Réseau urbain Pastel,,Comparer lignes et calendriers,À vérifier,317,317,https://transport.data.gouv.fr/datasets/bus-pastel-saint-quentin
+4,80449,Réseau urbain Ritmo,,Comparer lignes et calendriers,À vérifier,360,476,https://transport.data.gouv.fr/datasets/fr-200052264-t0008-0000-1
+4,80492,Réseau urbain Soléa,,Comparer lignes et calendriers,À vérifier,950,999,https://transport.data.gouv.fr/datasets/offre-de-transport-solea-et-tram-train-en-format-gtfs-1
+4,84148,Réseau urbain TGL,ge-tgl-longwy-regulier,A à E · autres lignes et regroupements sans GPS à vérifier,À vérifier,6,365,https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-tgl
+4,80613,Réseau urbain Transurbain,,Comparer lignes et calendriers,À vérifier,345,345,https://transport.data.gouv.fr/datasets/transurbain-evreux-portes-de-normandie
+4,81338,Réseau urbain et scolaire SEMO,,Comparer lignes et calendriers,À vérifier,422,425,https://transport.data.gouv.fr/datasets/semo-val-de-reuil-louviers-seine-eure-agglo
+4,82900,Réseau urbain et scolaire Sankéo,,Comparer lignes et calendriers,À vérifier,1565,1565,https://transport.data.gouv.fr/datasets/gtfs-sankeo
+4,83734,Réseau urbain et scolaire Sankéo,,Comparer lignes et calendriers,À vérifier,638,638,https://transport.data.gouv.fr/datasets/gtfs-sankeo
+4,84161,Réseau urbain l'Bus,,Comparer lignes et calendriers,À vérifier,53,53,https://transport.data.gouv.fr/datasets/reseau-transport-urbain-de-bernay
+4,81394,TAD zonal réseau Aléop - Pays de la Loire,,Comparer lignes et calendriers,À vérifier,758,1936,https://transport.data.gouv.fr/datasets/transports-a-la-demande-en-pays-de-la-loire-gtfs-flex-aleop
+4,83821,Transport scolaire SCOL'TUS,,Comparer lignes et calendriers,À vérifier,165,222,https://transport.data.gouv.fr/datasets/transport-scolaire-scoltus
+5,83642,Navette Pontorson – Le Mont-Saint-Michel,,Comparer lignes et calendriers,À vérifier,8,8,https://transport.data.gouv.fr/datasets/navette-pontorson-le-mont-saint-michel
+5,81463,Réseau interurbain BreizhGo Car,,Comparer lignes et calendriers,À vérifier,696,696,https://transport.data.gouv.fr/datasets/breizhgo-car
+5,81486,Réseau interurbain BreizhGo Car 35 (expérimentation),,Comparer lignes et calendriers,À vérifier,696,696,https://transport.data.gouv.fr/datasets/breizhgo-35-experimentation
+5,81829,Réseau interurbain et scolaire - Nord (59),,Comparer lignes et calendriers,À vérifier,422,2087,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-scolaire-et-interurbain-59-nord
+5,81830,Réseau interurbain et scolaire - Nord (59),,Comparer lignes et calendriers,À vérifier,56,911,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-scolaire-et-interurbain-59-nord
+5,81832,Réseau interurbain et scolaire - Nord (59),,Comparer lignes et calendriers,À vérifier,36,1356,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-scolaire-et-interurbain-59-nord
+5,80705,Réseau urbain Ametis,,Comparer lignes et calendriers,À vérifier,727,729,https://transport.data.gouv.fr/datasets/ametis
+5,79151,Réseau urbain Brévibus,,Comparer lignes et calendriers,À vérifier,86,89,https://transport.data.gouv.fr/datasets/reseau-urbain-brevibus
+5,82312,Réseau urbain Cosibus,,Comparer lignes et calendriers,À vérifier,29,29,https://transport.data.gouv.fr/datasets/cosibus-coutances-mer-et-bocage
+5,82311,Réseau urbain Ficibus,,Comparer lignes et calendriers,À vérifier,83,84,https://transport.data.gouv.fr/datasets/ficibus-fecamp-caux-littoral
+5,80467,Réseau urbain Forbus,,Comparer lignes et calendriers,À vérifier,592,592,https://transport.data.gouv.fr/datasets/fr-200052264-t0007-0000-1
+5,82711,Réseau urbain Hobus,,Comparer lignes et calendriers,À vérifier,64,64,https://transport.data.gouv.fr/datasets/hobus-honfleur
+5,83202,Réseau urbain Hop Bus,hdf-hopbus-regulier,"L 1 à 3, NB, NH1, NH2, NN · vérifier HDA et HDB.",À vérifier,19,142,https://transport.data.gouv.fr/datasets/hop-bus-le-reseau-100-gratuit-du-coeur-de-flandre
+5,80447,Réseau urbain Isibus,,Comparer lignes et calendriers,À vérifier,112,112,https://transport.data.gouv.fr/datasets/fr-200052264-t0026-0000-1
+5,82309,Réseau urbain MOCA,,Comparer lignes et calendriers,À vérifier,54,54,https://transport.data.gouv.fr/datasets/moca-communaute-de-communes-caux-austreberthe
+5,82721,Réseau urbain Néva,,Comparer lignes et calendriers,À vérifier,136,137,https://transport.data.gouv.fr/datasets/neva-granville-terre-et-mer
+5,80459,Réseau urbain TeMo'b,,Comparer lignes et calendriers,À vérifier,1404,1404,https://transport.data.gouv.fr/datasets/offre-de-transport-du-reseau-temob-syndicat-mixte-des-transports-urbains-thionville-fensch
+5,81975,Réseau urbain Vikibus,,Comparer lignes et calendriers,À vérifier,53,53,https://transport.data.gouv.fr/datasets/vikibus-yvetot-normandie
+5,84327,Réseau urbain Vitobus,,Comparer lignes et calendriers,À vérifier,659,721,https://transport.data.gouv.fr/datasets/mova-ensemble-de-loffre-de-transport-collectif
+6,81464,Réseau interurbain BreizhGo Car,,Comparer lignes et calendriers,À vérifier,428,435,https://transport.data.gouv.fr/datasets/breizhgo-car
+6,83987,Réseau urbain Mouvéo,,Deux versions Saint-Omer à comparer,À vérifier,9,251,https://transport.data.gouv.fr/datasets/transports-en-commun-audomarois-1
+6,83988,Réseau urbain Mouvéo,,Deux versions Saint-Omer à comparer,À vérifier,9,252,https://transport.data.gouv.fr/datasets/transports-en-commun-audomarois-1
+6,81770,Réseau urbain Tilt,,Comparer lignes et calendriers,À vérifier,315,315,https://transport.data.gouv.fr/datasets/tilt-lannion-tregor-communaute
+6,72361,Réseau urbain et scolaire Guingamp-Paimpol Mobilité,,Comparer lignes et calendriers,À vérifier,116,118,https://transport.data.gouv.fr/datasets/reseau-urbain-scolaire-guingamp-paimpol-mobilite
+7,81459,Réseau urbain Ar bus,,Comparer lignes et calendriers,À vérifier,122,122,https://transport.data.gouv.fr/datasets/ar-bus-landerneau-daoulas-transport
+7,81476,Réseau urbain Coralie,,Comparer lignes et calendriers,À vérifier,471,472,https://transport.data.gouv.fr/datasets/coralie-concarneau-cornouaille-agglomeration-transport
+7,82291,Réseau urbain Linéotim,,Comparer lignes et calendriers,À vérifier,404,404,https://transport.data.gouv.fr/datasets/lineotim-morlaix-communaute
+7,81927,Réseau urbain Tudbus,,Comparer lignes et calendriers,À vérifier,91,91,https://transport.data.gouv.fr/datasets/tudbus-douarnenez-communaute-transport
+9,83304,Réseau urbain Agglobus,,Vérifier desserte et accès,À vérifier,0,69,https://transport.data.gouv.fr/datasets/agence-agglobus
+9,81183,Réseau urbain CarSud,,Vérifier desserte et accès,À vérifier,0,2096,https://transport.data.gouv.fr/datasets/referentiel-topologique-reseau-carsud
+9,83511,Réseau urbain Trans Sud,,Comparer lignes et calendriers,À vérifier,1,697,https://transport.data.gouv.fr/datasets/donnee-statistiques-transport
