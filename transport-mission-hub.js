@@ -1767,6 +1767,9 @@ const LOCAL_GTFS_NETWORKS=[
  ['na_limoges','Limoges Métropole (bus, trolleybus)','na-limoges.zip',[45.73,1.06,45.99,1.44]],
  ['na_rochefort','CA Rochefort Océan (bus)','na-rochefort.zip',[45.77,-1.14,46.06,-0.75]],
  ['na_perigueux','Grand Périgueux (bus)','na-perigueux.zip',[44.93,0.52,45.61,0.96]],
+ ["pan_breizhgo_ter", "TER BreizhGo (trains et cars)", "reseau-interurbain-breizhgo-ter.zip", [46.1427,-4.4903,50.6466,3.1]],
+ ["pan_mouveo", "Mouvéo (Épernay)", "reseau-urbain-mouveo.zip", [48.89, 3.9139, 49.0751, 4.0624]],
+ ["pan_respire", "RespiRé (île de Ré)", "reseau-urbain-respire.zip", [46.1839, -1.3774, 46.2158, -1.3453]],
  ["pan_mobius", "Möbius (Angoulême)", "reseau-urbain-mobius.zip", [45.5013, -0.0289, 45.795, 0.4011]],
  ["pan_titus", "Titus (Rosny-sous-Bois)", "reseau-urbain-titus.zip", [48.8516, 2.4441, 48.8934, 2.5171]],
  ["pan_buss", "Buss (Saintes)", "reseau-urbain-buss.zip", [45.6332, -0.829, 45.8326, -0.3655]],
@@ -2202,6 +2205,8 @@ async function gtfsCacheFetch(r,url,init){
 const BOARDING_REALTIME_FEEDS={
  // Les moteurs partageant une URL réutilisent le même instantané.
  "tbm_bordeaux":{selective:true,allowForecast:"sameDay",format:"TBM",name:"TBM (Bordeaux Métropole)",url:"https://www.data.gouv.fr/api/1/datasets/r/bd01907f-4756-43f4-8eb3-6a9650d6e4b5"},
+ "pan_mouveo":{selective:true,allowForecast:"sameDay",name:"Mouvéo (Épernay)",url:"https://proxy.transport.data.gouv.fr/resource/fluo-mouveo-eprenay-gtfs-rt-trip-update"},
+ "pan_respire":{selective:true,allowForecast:"sameDay",name:"RespiRé (île de Ré)",url:"https://www.data.gouv.fr/api/1/datasets/r/89a81efd-a8f4-4558-9988-9e7c56ab15fe"},
  "pan_mobius":{selective:true,allowForecast:"sameDay",name:"Möbius (Angoulême)",url:"https://proxy.transport.data.gouv.fr/resource/mobius-angouleme"},
  "pan_titus":{selective:true,allowForecast:"sameDay",name:"Titus (Rosny-sous-Bois)",url:"https://www.data.gouv.fr/api/1/datasets/r/7dd97f96-2fb2-4647-8498-ef234ed0faaa"},
  "pan_buss":{selective:true,allowForecast:"sameDay",name:"Buss (Saintes)",url:"https://www.data.gouv.fr/api/1/datasets/r/47aa1c93-4868-47da-ae43-e2fcbce3575f"},
