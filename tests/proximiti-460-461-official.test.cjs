@@ -24,3 +24,14 @@ test('Proxim iTi 460: départs d’automne/hiver chargés avec le calendrier ora
  const journeys=await providers.proximiti460.run(t);
  assert.ok(journeys.some(j=>j.legs[0].from==='St-Pierre-en-F. Collège Karine Ruby'&&j.legs[0].agilePublishedDeparture==='11:28'));
 });
+
+test('Proxim iTi: heure d’été appliquée et marche cumulée bornée à 3 km',async()=>{
+ const t={...task('2027-07-10','12:00'),earliestDeparture:Date.parse('2027-07-10T07:00:00+02:00'),latestArrival:Date.parse('2027-07-10T12:00:00+02:00')};
+ assert.equal(globalThis.CP_PROXIMITI_460_461.calendar['2027-07-10'],'orange');
+ const journeys=await providers.proximiti461.run(t);
+ const first=journeys.find(j=>j.legs[0].agilePublishedDeparture==='07:35');
+ assert.ok(first);
+ assert.equal(new Date(first.legs[0].arrival).toISOString(),'2027-07-10T07:00:00.000Z');
+ const over={...t,from:{lat:46.0923,lon:6.41667},to:{lat:45.90651,lon:6.4400}};
+ assert.equal(providers.proximiti461.enabled(over),false);
+});
