@@ -18479,6 +18479,90 @@
    "trips": 1400,
    "stops": 538,
    "stop_times": 51368
+  },
+  "aura-rubis-cv": {
+   "origin": "https://transport.data.gouv.fr/resources/84267/download",
+   "dataset": "Réseau urbain Rubis",
+   "resource": "GTFS SAEIV 21102026.zip",
+   "publisher": "Grand Bourg Agglomération",
+   "license": "lov2",
+   "bounds": [
+    46.199744,
+    5.215655,
+    46.20751,
+    5.227977
+   ],
+   "network": "Rubis Bourg-en-Bresse Centre-ville",
+   "sha256": "7438d3aa644a98edf0a83e22522f424064e2ac3408294b3a2141cd0b9b8b4cc4",
+   "bytes": 4947,
+   "file": "aura-rubis-cv.zip",
+   "routes": 1,
+   "trips": 96,
+   "stops": 8,
+   "stop_times": 480
+  },
+  "hdf-ca2bm-regulier": {
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/db348d20-dc9a-48c7-8120-30afa160a921",
+   "dataset": "Réseau urbain CA2BM",
+   "resource": "CA2BM-Lignes-Regulieres_V6-Modif-arret-MAYVILLAGE_gtfs_2025-06-26_08-15-46.zip",
+   "publisher": "COMMUNAUTE D'AGGLOMERATION DES 2 BAIES EN MONTREUILLOIS",
+   "license": "lov2",
+   "bounds": [
+    50.398701,
+    1.56201,
+    50.52622,
+    1.76847
+   ],
+   "network": "CA2BM Étaples Berck",
+   "sha256": "79aed6c17ba5a0a49a92be56ce7295e6a22691a0f61bcf22fe1f3c46c9159ed9",
+   "bytes": 46154,
+   "file": "hdf-ca2bm-regulier.zip",
+   "routes": 5,
+   "trips": 95,
+   "stops": 146,
+   "stop_times": 2903
+  },
+  "hdf-tic-cars": {
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/d9ea4b4a-0717-4a7d-bd14-054afa192457",
+   "dataset": "Réseau interurbain TIC",
+   "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau TIC (interurbain)",
+   "publisher": "Oise Mobilité - Syndicat mixte des transports collectifs de l'Oise",
+   "license": "lov2",
+   "bounds": [
+    49.259934,
+    2.71893,
+    49.45354,
+    2.93163
+   ],
+   "network": "TIC Compiègne interurbain",
+   "sha256": "9a75c35623569ae0034909a9be5d8e7cc02c92d08735166d5c83e65acafadad5",
+   "bytes": 16880,
+   "file": "hdf-tic-cars.zip",
+   "routes": 9,
+   "trips": 151,
+   "stops": 157,
+   "stop_times": 1477
+  },
+  "hdf-corolis-cars": {
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/191ae476-2ce8-48d7-bed2-b9cb93f63364",
+   "dataset": "Réseau interurbain et TAD zonal Corolis",
+   "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau Corolis (interurbain)",
+   "publisher": "Oise Mobilité - Syndicat mixte des transports collectifs de l'Oise",
+   "license": "lov2",
+   "bounds": [
+    49.340329,
+    1.952699,
+    49.60839,
+    2.33168
+   ],
+   "network": "Corolis Beauvais interurbain",
+   "sha256": "c19ff1b53d30180b8f704949e67558d6b27048354f7cee549f028e1701b59280",
+   "bytes": 17427,
+   "file": "hdf-corolis-cars.zip",
+   "routes": 14,
+   "trips": 179,
+   "stops": 228,
+   "stop_times": 1322
   }
  },
  "errors": {
