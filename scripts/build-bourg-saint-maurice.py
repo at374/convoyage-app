@@ -160,12 +160,12 @@ def osm_stop_candidates(label):
     # Accept only an exact, named public-transport platform inside the operator feed bounds.
     # Overpass mirrors are tried in order because the public primary endpoint often times out
     # in GitHub Actions. A timeout must not turn into a guessed coordinate.
-    pattern = "(?i)^" + re.escape(label) + "$"
+    pattern = "^" + re.escape(label) + "$"
     query = (
         '[out:json][timeout:15];('
-        'nwr["name"~"' + pattern + '"]["highway"="bus_stop"](45.56,6.72,45.63,6.85);'
-        'nwr["name"~"' + pattern + '"]["public_transport"="platform"](45.56,6.72,45.63,6.85);'
-        'nwr["name"~"' + pattern + '"]["public_transport"="stop_position"](45.56,6.72,45.63,6.85);'
+        'nwr["name"~"' + pattern + '",i]["highway"="bus_stop"](45.56,6.72,45.63,6.85);'
+        'nwr["name"~"' + pattern + '",i]["public_transport"="platform"](45.56,6.72,45.63,6.85);'
+        'nwr["name"~"' + pattern + '",i]["public_transport"="stop_position"](45.56,6.72,45.63,6.85);'
         ');out center;'
     )
     errors = []
