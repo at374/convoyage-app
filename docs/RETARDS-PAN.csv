@@ -157,3 +157,4 @@ pan_txik_txak,TXIK TXAK (Pays basque),reseau-interurbain-txik-txak.zip,Horaires 
 pan_cap_cotentin,Cap Cotentin (Cherbourg),reseau-urbain-cap-cotentin.zip,Horaires en temps réel des lignes régulières du réseau Cap Cotentin,9117,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/c94af528-293f-406f-a96f-bf847bcb252a
 pan_mouveo,Mouvéo (Épernay),reseau-urbain-mouveo.zip,Horaires temps réel des lignes du réseau MOUVEO,0,Raccordé,https://proxy.transport.data.gouv.fr/resource/fluo-mouveo-eprenay-gtfs-rt-trip-update
 pan_respire,RespiRé (île de Ré),reseau-urbain-respire.zip,Horaires temps-réel du réseau RespiRé - île de Ré (GTFS-RT),0,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/89a81efd-a8f4-4558-9988-9e7c56ab15fe
+rubis,Rubis Bourg-en-Bresse,rubis-bourg.zip,RUBIS GTFS-RT avance/retard SAEIV,350,Raccordé,https://proxy.transport.data.gouv.fr/resource/rubis-bourg-en-bresse-gtfs-rt-trip-update

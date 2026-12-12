@@ -2203,6 +2203,7 @@ async function gtfsCacheFetch(r,url,init){
  return response;
 }
 const BOARDING_REALTIME_FEEDS={
+ rubis:{format:"RUBIS",name:"Rubis Bourg-en-Bresse",url:"https://proxy.transport.data.gouv.fr/resource/rubis-bourg-en-bresse-gtfs-rt-trip-update"},
  // Les moteurs partageant une URL réutilisent le même instantané.
  "tbm_bordeaux":{selective:true,allowForecast:"sameDay",format:"TBM",name:"TBM (Bordeaux Métropole)",url:"https://www.data.gouv.fr/api/1/datasets/r/bd01907f-4756-43f4-8eb3-6a9650d6e4b5"},
  "pan_mouveo":{selective:true,allowForecast:"sameDay",name:"Mouvéo (Épernay)",url:"https://proxy.transport.data.gouv.fr/resource/fluo-mouveo-eprenay-gtfs-rt-trip-update"},
@@ -2499,9 +2500,75 @@ function gtfsRealtimeDepartures(bytes,now=Date.now(),selective=false){
  return {timestamp,departures};
 }
 // Les identifiants locaux restent inchangés pour la recherche et les correspondances.
+// Rubis, 12/12/2026. Codes uniques dans rubis-bourg.zip et reseau-urbain-rubis.zip,
+// écarts de latitude et longitude inférieurs à 0,00015°. Lignes observées sur le relevé PAN.
+const rubisStops=new Map(Object.entries({
+ "AERO1": "1709256", "AERO2": "1709048", "AGRI2": "1709172", "AINT3": "1709210", "ALAG1": "1709229", "ALAG2": "1709224",
+ "ALIM1": "1709221", "ARAG1": "1709274", "ARAG2": "1709217", "ARJA1": "1710207", "ARJA2": "1710208", "ATCH1": "1710211",
+ "ATCH2": "1710212", "ATCO1": "1710213", "ATCO2": "1710214", "ATVC1": "1710215", "ATVC2": "1710216", "ATVI1": "1710217",
+ "ATVI2": "1710218", "BAUD1": "1709252", "BAUD2": "1709372", "BAUE1": "1709350", "BAUE2": "1709312", "BDOR1": "1709086",
+ "BDOR2": "1709245", "BELL1": "1709135", "BELL2": "1709007", "BENF1": "1709094", "BERT1": "1709334", "BERT2": "1709272",
+ "BLAN1": "1709294", "BLAN2": "1709129", "BLYC1": "1709089", "BLYC2": "1709151", "BOUV1": "1709053", "BOUV2": "1709342",
+ "BOVR1": "1708964", "BRUY1": "1709280", "BRUY2": "1709291", "BSIT1": "1709191", "BSIT2": "1709158", "BUID1": "1709003",
+ "BUID2": "1708973", "BUTT1": "1709339", "BVBA1": "1710284", "BVBA2": "1710285", "BVBR1": "1710289", "BVBR2": "1710290",
+ "CADA1": "1709301", "CAMI1": "1709153", "CAMI3": "1709173", "CAMI4": "1709298", "CAMI6": "1709268", "CANA1": "1709239",
+ "CANA2": "1709257", "CAST1": "1709261", "CAST2": "1709193", "CBLA1": "1709084", "CBLA2": "1709146", "CBRO1": "1710320",
+ "CBRO2": "1710321", "CCBR1": "1710322", "CCBR2": "1710323", "CCJA4": "1709365", "CEAU1": "1710340", "CEAU2": "1710341",
+ "CEDO1": "1710346", "CEDO2": "1710347", "CEDR1": "1709186", "CEDR2": "1709317", "CEMA1": "1710349", "CEMA2": "1710350",
+ "CEME1": "1710351", "CETE1": "1710355", "CHAL1": "1709232", "CHAL2": "1709305", "CHAM1": "1709011", "CHAM2": "1709230",
+ "CHAMB2": "1710373", "CHAR1": "1709284", "CHAR2": "1709278", "CHAT1": "1709353", "CHAT2": "1709327", "CHEN1": "1709013",
+ "CHEN2": "1709211", "CHEV1": "1709225", "CHMT1": "1709156", "CHMT2": "1709162", "CITA1": "1709176", "CITA2": "1709139",
+ "COTE1": "1709180", "COTE2": "1708925", "CPA1": "1709275", "CPA2": "1709196", "CRIB1": "1709373", "CRIB2": "1709287",
+ "CROU1": "1709308", "CROU2": "1709218", "CUNI1": "1709133", "CUNI2": "1709165", "CUNI3": "1710435", "CUNI4": "1710436",
+ "CURT1": "1709154", "CUVI1": "1709202", "CUVI2": "1709214", "DEVO1": "1708927", "DEVO2": "1709008", "DIME2": "1709130",
+ "DRUB1": "1710477", "DRUB2": "1710478", "DUNA1": "1709143", "ECHA1": "1709092", "ECHA2": "1710487", "ECLU1": "1709337",
+ "ECLU2": "1709302", "EURO1": "1709262", "FERR1": "1709243", "FERR2": "1709295", "FERY1": "1709364", "FERY2": "1709194",
+ "FEUI1": "1708967", "FEUI2": "1708971", "FLEC1": "1709321", "FLEC2": "1709331", "FORT1": "1708930", "FORT3": "1709299",
+ "FORT4": "1709325", "FOUG1": "1711130", "FOUG2": "1711131", "FRUI1": "1709281", "FRUI2": "1709050", "GBAR2": "1709222",
+ "GBON1": "1709159", "GBON2": "1709174", "GCHA1": "1709233", "GCHA2": "1709258", "GELI1": "1709246", "GELI2": "1709366",
+ "GEND1": "1709200", "GIRO1": "1709269", "GIRO2": "1709181", "GLAI1": "1709046", "GLAI2": "1709136", "GMAM1": "1709236",
+ "GMAM2": "1709147", "GRAV1": "1708932", "GRAV2": "1709288", "HDIE1": "1709219", "HDIE2": "1709354", "HFLE1": "1709127",
+ "HODV1": "1709125", "IFSI1": "1710539", "JARR1": "1709343", "JARR2": "1709357", "JAYR1": "1709054", "JAYR2": "1709187",
+ "JBAR1": "1710546", "JBAR2": "1710547", "JCEZ1": "1710550", "JMOU1": "1709085", "JMOU2": "1709240", "JNEU2": "1710560",
+ "JREL1": "1710565", "JREL2": "1710566", "JURA1": "1709285", "JURA2": "1709315", "LABA1": "1709163", "LAGR1": "1709340",
+ "LAGR2": "1709087", "LECL1": "1711132", "LECL2": "1710576", "LIAV1": "1709226", "LIAV2": "1709306", "LILA1": "1709203",
+ "LILA2": "1709170", "LOEZ1": "1709208", "LOEZ2": "1709250", "MACO1": "1709152", "MACO2": "1708926", "MAGU1": "1710599",
+ "MAGU2": "1710600", "MAIL1": "1709166", "MAIL2": "1708965", "MAJO1": "1709347", "MAJO2": "1709192", "MAPI1": "1710602",
+ "MAPI2": "1710603", "MAPT1": "1710604", "MAPT2": "1710605", "MAQU2": "1709244", "MARB1": "1709215", "MARB2": "1709370",
+ "MAS1": "1708928", "MAS2": "1709231", "MBRO1": "1709318", "MBRO2": "1709266", "MIST1": "1709276", "MIST2": "1709155",
+ "MMBO1": "1710631", "MMBO2": "1710632", "MOGY1": "1711135", "MOGY2": "1711136", "MOLI1": "1709303", "MOLI2": "1709292",
+ "MONT1": "1709253", "MONT2": "1709361", "MROZ2": "1708968", "MROZ3": "1709374", "NEUV1": "1709279", "OBSE1": "1709006",
+ "ORME1": "1709309", "ORME2": "1709134", "PAGN1": "1709247", "PAGN2": "1709051", "PARC1": "1709141", "PARC2": "1709137",
+ "PARM1": "1709178", "PARM2": "1709128", "PCHA1": "1709171", "PCHA2": "1709336", "PCHE1": "1709367", "PCHE2": "1709160",
+ "PELO1": "1709216", "PELO2": "1709182", "PENN1": "1709010", "PERR1": "1709148", "PERR2": "1709237", "PERZA2": "1710727",
+ "PGAR1": "1709131", "PGAR2": "1709188", "PICA1": "1709093", "PICA2": "1709209", "PLAN1": "1709251", "PLAN2": "1708972",
+ "PLAT1": "1709144", "PLAT2": "1709358", "PMAI1": "1709195", "PMAI2": "1709220", "PMON1": "1709227", "PMON2": "1709319",
+ "PNEU1": "1709088", "PNEU2": "1709348", "PREF1": "1709352", "PREF2": "1709090", "PRIN1": "1709310", "PRIN2": "1709234",
+ "PROV1": "1710779", "PROV2": "1710780", "PSOL1": "1708966", "PSOL2": "1709184", "PSOL3": "1710785", "PSOL4": "1710786",
+ "PVEN1": "1709270", "PVEN2": "1709355", "QGRO1": "1709338", "QGRO3": "1709223", "QUIN1": "1709344", "QUIN2": "1709286",
+ "RECA2": "1710794", "REVE1": "1708969", "REVE4": "1710795", "ROBI1": "1709157", "ROPL1": "1710797", "ROPL2": "1710798",
+ "SCFA2": "1709198", "SCHU1": "1709164", "SCHU2": "1709371", "SCHW1": "1709052", "SCHW2": "1709175", "SDCO1": "1709260",
+ "SDEG1": "1709328", "SDEG2": "1709238", "SDMA1": "1709316", "SDMA2": "1709228", "SEGU1": "1709289", "SEGU2": "1709307",
+ "SGAR1": "1709167", "SGAR2": "1709132", "SJAU1": "1709205", "SJAU2": "1709241", "SJRV1": "1710891", "SJRV2": "1710892",
+ "SROC1": "1709349", "SROC2": "1709304", "STAN1": "1709362", "STAN2": "1709267", "STCP1": "1710958", "STCP2": "1710959",
+ "STJM1": "1709045", "STJM2": "1710962", "TEYS1": "1709311", "TEYS2": "1709248", "THIM1": "1710979", "THIM2": "1710980",
+ "TILL1": "1709323", "TILL2": "1709004", "TYRA1": "1709091", "TYRA2": "1709368", "VALE2": "1709333", "VALV1": "1709271",
+ "VALV2": "1709264", "VCAR1": "1709293", "VCAR2": "1710996", "VCHE1": "1708970", "VCHE2": "1709150", "VECO1": "1709204",
+ "VECO2": "1709283", "VENN1": "1709329", "VENN2": "1709190", "VERL1": "1709161", "VERL2": "1708929", "VGAR1": "1708931",
+ "VGAR2": "1709142", "VHOP1": "1711021", "VHOP2": "1711022", "VICA1": "1709359", "VICA2": "1709277", "VIVA1": "1709145",
+ "VIVA2": "1709320", "VMAI1": "1709290", "VMAI2": "1709201", "VOIS1": "1709168", "VOIS2": "1709206", "VSTA1": "1709126",
+ "VSTA2": "1709242", "VVER1": "1709183", "VVER2": "1709249"
+}));
+const rubisRoutes={'1':'49881','2':'49879','3':'49877','4':'49875','5':'49968','6':'49878','7':'49876','10':'49884'};
 function boardingKeys(row,format){
  const trip=String(row.tripId),route=String(row.routeId),stop=String(row.from);
  if(!format)return [trip,stop,route];
+ if(format==='RUBIS'){
+  const line=route.match(/^RUBIS:Line:(\d+):LOC$/)?.[1];
+  const point=rubisStops.get(row.originStop?.stopCode);
+  if(!rubisRoutes[line]||!point||!trip.startsWith('RUBIS:ServiceJourney:')||!stop.endsWith(':RUBIS')||!/^\d+$/.test(row.rubisCourse))return null;
+  return [String(row.rubisCourse),point,rubisRoutes[line]];
+ }
  if(format==='TBM')return /^tbm\d+$/.test(trip)&&/^b_\d+_\d+$/.test(row.tbmTripId)?[row.tbmTripId,stop,route]:null;
  if(format==='RIOM'||format==='VICHY'){
   const code=row.originStop?.stopCode;
@@ -2632,7 +2699,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=rt-ineo-20261212');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=rt-rubis-20261212');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{

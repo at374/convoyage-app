@@ -232,7 +232,8 @@ function nearbyDirectTrips(files,index,date,origin,destination,radiusMeters=700)
   const raw=/^tbm[0-9]+$/.test(trip.tripId)&&index.tripById.get(trip.tripId);
   const ineo=raw&&/^\d+$/.test(raw.ineo_id_course)&&/^\d+$/.test(raw.ineo_id_jour)
    ?{tbmTripId:'b_'+raw.ineo_id_course+'_'+raw.ineo_id_jour}:{};
-  return {...trip,...ineo,uniqueBoarding:uniqueBoarding(index.timesByTrip.get(trip.tripId),trip.from),originStop:{...from,...(/:(RIOM|VICHY)$/.test(trip.from)?{stopCode:index.stopById.get(trip.from)?.stop_code}:{})},destinationStop:{...to},
+  const rubis=trip.tripId.startsWith('RUBIS:ServiceJourney:')?{rubisCourse:index.tripById.get(trip.tripId)?.trip_short_name}:{};
+  return {...trip,...rubis,...ineo,uniqueBoarding:uniqueBoarding(index.timesByTrip.get(trip.tripId),trip.from),originStop:{...from,...(/:(RIOM|VICHY|RUBIS)$/.test(trip.from)?{stopCode:index.stopById.get(trip.from)?.stop_code}:{})},destinationStop:{...to},
    accessDistanceMeters:from.distanceMeters,egressDistanceMeters:to.distanceMeters};
  });
 }
