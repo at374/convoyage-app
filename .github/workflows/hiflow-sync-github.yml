@@ -8,14 +8,18 @@ name: Hiflow sync (hébergement gratuit GitHub Actions)
 # actif (listerUtilisateursHiflowActifs) : aucun identifiant utilisateur à passer ici.
 #
 # 12/12/2026 : validé manuellement (workflow_dispatch, run réussi en 10 min 31 avec le timeout corrigé
-# à 16 min — 1 convoyeur, 611 missions, 17/17 régions OK) et le Cloud Scheduler "hiflow-sync-10min"
-# existant a été mis en Pause (jamais supprimé, pour pouvoir revenir en arrière facilement) — les deux
-# ne doivent jamais tourner en même temps (mêmes tables Supabase partagées). Cron activé, même rythme
-# que l'ancien Cloud Scheduler (10 min).
+# à 16 min — 1 convoyeur, 611 missions, 17/17 régions OK). Cron activé à 13h18, PUIS DÉSACTIVÉ à
+# nouveau le même jour (même constat que driiveme-sync-github.yml ci-contre : le déclencheur
+# `schedule` de GitHub Actions s'est avéré trop peu fiable à un rythme de 10 min sur ce dépôt — un
+# autre workflow planifié du même dépôt, cron toutes les 6 h, a accumulé plus de 3 h de retard le
+# même jour). Le Cloud Scheduler "hiflow-sync-10min" a donc été remis en route (jamais supprimé) :
+# c'est de nouveau lui la seule source automatique. Les deux ne doivent jamais tourner en même temps
+# (mêmes tables Supabase partagées) — d'où le cron ci-dessous désactivé tant qu'une solution
+# planifiée fiable n'est pas trouvée.
 on:
   workflow_dispatch: {}
-  schedule:
-    - cron: '*/10 * * * *'
+  # schedule:
+  #   - cron: '*/10 * * * *'
 
 concurrency:
   group: hiflow-sync
