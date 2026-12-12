@@ -80,3 +80,12 @@ jvmalin-remi-28,Rémi Car 28,jvmalin-remi-28.zip,REMI GTFS-RT TRIP-UP DATES,1,Ra
 jvmalin-remi-36,Rémi Car 36,jvmalin-remi-36.zip,REMI GTFS-RT TRIP-UP DATES,2,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/3c060a5c-aa75-45a5-b8c2-d2067086399e
 jvmalin-remi-37,Rémi Car 37,jvmalin-remi-37.zip,REMI GTFS-RT TRIP-UP DATES,1,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/3c060a5c-aa75-45a5-b8c2-d2067086399e
 jvmalin-remi-45,Rémi Car 45,jvmalin-remi-45.zip,REMI GTFS-RT TRIP-UP DATES,3,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/3c060a5c-aa75-45a5-b8c2-d2067086399e
+rlv,RLV Mobilités Riom,rlv-riom.zip,Horaires temps-réel au format GTFS-RT,148,Raccordé,https://proxy.transport.data.gouv.fr/resource/riom-rlv-mobilites-gtfs-rt-trip-update
+mobivie,MobiVie Vichy,mobivie-vichy.zip,GTFS-RT trip update Mobivie,827,Raccordé,https://proxy.transport.data.gouv.fr/resource/mobivie-vichy-gtfs-rt-trip-update
+jvmalin-azalys-blois,Azalys Blois,jvmalin-azalys-blois.zip,Azalys Blois GTFS-RT avance/retard,376,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/61d5a03f-311d-4fb1-9c14-dd0c8856af32
+pdl-aleop-sarthe,Aléop en Sarthe,pdl-aleop-sarthe.zip,GTFS RT Horaires temps réel réseau ALEOP Pays de la Loire,26,Raccordé,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-trip-update
+pdl-aleop-vendee,Aléop en Vendée,pdl-aleop-vendee.zip,GTFS RT Horaires temps réel réseau ALEOP Pays de la Loire,65,Raccordé,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-trip-update
+pdl-aleop-ler,Aléop Lignes Express régionales,pdl-aleop-ler.zip,GTFS RT Horaires temps réel réseau ALEOP Pays de la Loire,33,Raccordé,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-trip-update
+pdl-aleop-loire-atlantique,Aléop en Loire-Atlantique,pdl-aleop-loire-atlantique.zip,GTFS RT Horaires temps réel réseau ALEOP Pays de la Loire,242,Raccordé,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-trip-update
+pdl-aleop-maine-et-loire,Aléop en Maine-et-Loire,pdl-aleop-maine-et-loire.zip,GTFS RT Horaires temps réel réseau ALEOP Pays de la Loire,108,Raccordé,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-trip-update
+bretagne-guingamp-paimpol,Guingamp-Paimpol Mobilité,bretagne-guingamp-paimpol.zip,Données en temps réel au format GTFS-RT (TripUpdate),68,Raccordé,https://proxy.transport.data.gouv.fr/resource/axeo-guingamp-gtfs-rt-trip-update

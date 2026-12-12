@@ -2069,3 +2069,25 @@ test('Rémi · cinq départements partagent une requête et gardent les horaires
   assert.equal(rows[0].legs[0].gtfsBoardingUpdate,undefined);
  }
 });
+
+test('GTFS-RT · les identifiants locaux sont adaptés uniquement sur le réseau prévu',()=>{
+ const departure='2026-12-12T08:30:00Z',planned=Date.parse(departure);
+ for(const [format,tripId,from,routeId,trip,stop] of [
+  ['RIOM','RIOM:ServiceJourney:34649x0:LOC','FR:63300:ZE:32271:RIOM','RIOM:Line:1:LOC','34649_0','RIOEMIP1'],
+  ['VICHY','VICHY:ServiceJourney:759:LOC','FR:03001:ZE:97630:VICHY','VICHY:Line:1:LOC','759','ABRBIE1'],
+  ['BLOIS','BLOIS:VehicleJourney:42','BLOIS:Quay:ABC','BLOIS:Line:1','42','ABC'],
+  ['ALEOP','ALEOP:VehicleJourney:42','ALEOP:Quay:ABC','ALEOP:Line:1','42','ABC'],
+  ['AXEOBUS','AXEOBUS:42','AXEOBUS:ABC','AXEOBUS:1','42','ABC']
+ ]){
+  const row={departure,serviceDate:'2026-12-12',tripId,from,routeId,originStop:{stopCode:stop}};
+  const event={route:'1',date:'20261212',planned,seconds:73};
+  const feed={timestamp:planned,departures:new Map([[JSON.stringify([trip,stop]),[event]]])};
+  assert.equal(H.gtfsBoardingUpdate(row,feed,format)?.minutes,2);
+  assert.equal(H.gtfsBoardingUpdate(row,feed),null);
+  assert.equal(H.gtfsBoardingUpdate(row,feed,format==='RIOM'?'VICHY':'RIOM'),null);
+  assert.equal(H.gtfsBoardingUpdate({...row,from:'autre'},feed,format),null);
+  if(format==='RIOM'||format==='VICHY')assert.equal(H.gtfsBoardingUpdate({...row,originStop:{}},feed,format),null);
+  event.route='';
+  assert.equal(H.gtfsBoardingUpdate(row,feed,format),null);
+ }
+});
