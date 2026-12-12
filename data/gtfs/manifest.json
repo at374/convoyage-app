@@ -18124,10 +18124,26 @@
    "source_updated_at": null,
    "importedAt": "2026-12-09T16:04:18.184076+00:00",
    "active_services_60d": 1
+  },
+  "valmobus-valmorel": {
+   "network": "Valmobus Valmorel (extrait hiver)",
+   "file": "valmobus-valmorel.zip",
+   "sha256": "1046ea54e0190555915a78cac8650a77e57765892d093c374da81ca5fc639592",
+   "bytes": 3664,
+   "bounds": [
+    45.459834,
+    6.443352,
+    45.490857,
+    6.470656
+   ],
+   "origin": "https://www.valmorel.com/wp-content/uploads/2026/12/Plan-valmo-bus-web.pdf",
+   "trips": 136,
+   "stop_times": 319,
+   "stops": 3,
+   "routes": 3
   }
  },
  "errors": {
-  "valmobus-valmorel": "erreur : https://zenbus.net/gtfs/static/download.zip?dataset=valmorel : aucune course ; https://www.data.gouv.fr/api/1/datasets/r/300108a3-f8c1-4bc8-873e-f1243d49716b : aucune course",
   "u-vagabondu": "erreur : aucune course",
   "stas-saint-etienne": "erreur : HTTP Error 404: Not Found",
   "idfm-paris": "erreur : Archive trop volumineuse : https://transport.data.gouv.fr/resources/80921/download",

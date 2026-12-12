@@ -6,7 +6,7 @@
 2. Recopie les flux propres déjà utilisés (TAC, Synchro, Ondéa, Star't) pour qu'ils soient servis
    depuis le site de l'application (même origine : pas de blocage CORS sur le téléphone).
 
-Aucun horaire ni tarif n'est créé : seules des lignes du GTFS officiel sont recopiées, avec leurs
+Aucun horaire ni tarif n'est créé : les sources sont les GTFS et fiches horaires officiels, avec leurs
 fare_attributes / fare_rules quand le producteur les publie. Chaque fichier est validé (tables
 obligatoires, calendrier, références) et plafonné en taille ; un manifeste daté (SHA-256) est écrit.
 Usage : python3 scripts/build_regional_gtfs.py [--aggregate fichier.zip] [--out data/gtfs] [--offline]
@@ -885,6 +885,24 @@ def validate(z):
     return trips, times
 
 
+def valmobus_source(path, origin):
+    """Use the verified partial winter timetable only for an empty Zenbus feed."""
+    if datetime.date.today() > datetime.date(2027, 4, 10):
+        return origin
+    with zipfile.ZipFile(path) as archive:
+        if 'trips.txt' not in archive.namelist() or count_rows(archive, 'trips.txt'):
+            return origin
+    from runpy import run_path
+    winter = run_path(os.path.join(os.path.dirname(__file__), 'valmobus_hiver.py'))
+    data = winter['build']()
+    with zipfile.ZipFile(io.BytesIO(data)) as check:
+        validate(check)
+    with open(path, 'wb') as target:
+        target.write(data)
+    log('Valmobus : Zenbus vide, extrait partiel de la grille hiver 2026–2027')
+    return winter['SOURCE']
+
+
 def agencies_report(z):
     _, agencies = read_table(z, 'agency.txt')
     _, routes = read_table(z, 'routes.txt')
@@ -1300,6 +1318,8 @@ def main():
         p = download(origin, MAX_OUT)
         try:
             data = None
+            if network == 'valmobus-valmorel':
+                origin = valmobus_source(p, origin)
             with zipfile.ZipFile(p) as z:
                 if filtered_mirror:
                     data, info = extract_fitting(z, spec)
@@ -1379,6 +1399,8 @@ def main():
                     try:
                         origin = candidate
                         p = download(origin, MAX_OUT)
+                        if spec['id'] == 'valmobus-valmorel' and candidate == origins[-1]:
+                            origin = valmobus_source(p, origin)
                         data = None
                         with zipfile.ZipFile(p) as z:
                             trips, times = validate(z)
