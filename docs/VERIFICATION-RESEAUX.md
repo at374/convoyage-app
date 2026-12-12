@@ -4,6 +4,16 @@ Généré le 2026-12-12 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 
 **1745 / 1760 contrôles réussis ; 10 calendriers expirés ; 5 échecs.**
 
+## Évolutions de routage vérifiées le 12/12/2026
+
+| Contrôle | Résultat observé | Portée |
+|---|---|---|
+| Sélection des flux pour les correspondances à 3 réseaux | Corrigée : les GTFS les plus proches du départ et de l'arrivée sont conservés avant la limite de chargement. Le test bus→TER→bus qui échouait passe. | Le tri par emprise seule pouvait supprimer le flux Sibra d'Épagny avant le calcul. |
+| GTFS réel Épagny → Annemasse, 18/12/2026 | Une liaison Sibra → SNCF → TAC est retrouvée dans les archives GTFS publiées. Le calcul brut retourne 7 008 variantes et atteint son budget temporel. | Existence du chaînage vérifiée ; complétude, dédoublonnage et marches porte-à-porte restent à valider avant de déclarer tous les résultats réalisables. |
+| Proxim'iTi 460/461, 14/12/2026 | Toujours bloqué : 20 courses présentes dans l'archive, aucun service actif ce jour-là. | La fiche officielle et son calendrier saisonnier ne sont pas encore intégrés ; ne pas présenter cette couverture comme disponible. |
+
+Cette note de routage est une vérification ciblée ; le tableau exhaustif ci-dessous reste celui du dernier rebuild complet.
+
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
 | zou-transdev-rail (dimanche) | zou-transdev-rail.zip | 5671 | OK | 2026-12-13 06:43:00 retrouvée (15 départs proposés) |
