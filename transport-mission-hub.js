@@ -2195,6 +2195,16 @@ async function gtfsCacheFetch(r,url,init){
 }
 const BOARDING_REALTIME_FEEDS={
  // Les moteurs partageant une URL réutilisent le même instantané.
+ "rlv":{format:"RIOM",name:"RLV Mobilités Riom",url:"https://proxy.transport.data.gouv.fr/resource/riom-rlv-mobilites-gtfs-rt-trip-update"},
+ "mobivie":{format:"VICHY",name:"MobiVie Vichy",url:"https://proxy.transport.data.gouv.fr/resource/mobivie-vichy-gtfs-rt-trip-update"},
+ "jvmalin-azalys-blois":{format:"BLOIS",name:"Azalys Blois",url:"https://www.data.gouv.fr/api/1/datasets/r/61d5a03f-311d-4fb1-9c14-dd0c8856af32"},
+ "pdl-aleop-sarthe":{format:"ALEOP",name:"Aléop en Sarthe",url:"https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-trip-update"},
+ "pdl-aleop-vendee":{format:"ALEOP",name:"Aléop en Vendée",url:"https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-trip-update"},
+ "pdl-aleop-ler":{format:"ALEOP",name:"Aléop Lignes Express régionales",url:"https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-trip-update"},
+ "pdl-aleop-loire-atlantique":{format:"ALEOP",name:"Aléop en Loire-Atlantique",url:"https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-trip-update"},
+ "pdl-aleop-maine-et-loire":{format:"ALEOP",name:"Aléop en Maine-et-Loire",url:"https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-trip-update"},
+ "bretagne-guingamp-paimpol":{format:"AXEOBUS",name:"Guingamp-Paimpol Mobilité",url:"https://proxy.transport.data.gouv.fr/resource/axeo-guingamp-gtfs-rt-trip-update"},
+ // Les moteurs partageant une URL réutilisent le même instantané.
  "grand-est-elsa":{name:"ELSA (Sélestat)",url:"https://proxy.transport.data.gouv.fr/resource/fluo-tis-selestat-gtfs-rt-trip-update"},
  "bfc-divia-dijon":{name:"DiviaMobilités Dijon",url:"https://proxy.transport.data.gouv.fr/resource/divia-dijon-gtfs-rt-trip-update"},
  "transpor-pays-or":{name:"Transp’Or (Pays de l’Or)",url:"https://proxy.transport.data.gouv.fr/resource/transpor-gtfs-rt-trip-update"},
@@ -2342,11 +2352,30 @@ function gtfsRealtimeDepartures(bytes,now=Date.now()){
  }
  return {timestamp,departures};
 }
-function gtfsBoardingUpdate(row,feed){
+// Les identifiants locaux restent inchangés pour la recherche et les correspondances.
+function boardingKeys(row,format){
+ const trip=String(row.tripId),route=String(row.routeId),stop=String(row.from);
+ if(!format)return [trip,stop,route];
+ if(format==='RIOM'||format==='VICHY'){
+  const code=row.originStop?.stopCode;
+  const match=trip.match(/^(RIOM|VICHY):ServiceJourney:(\d+(?:x\d+)?):LOC$/);
+  const line=route.match(/^(RIOM|VICHY):Line:([^:]+):LOC$/);
+  if(!code||match?.[1]!==format||line?.[1]!==format||!stop.endsWith(':'+format))return null;
+  return [match[2].replace('x','_'),code,line[2]];
+ }
+ if(!['BLOIS','ALEOP','AXEOBUS'].includes(format))return null;
+ const prefix=format+':';
+ const [t,s,r]=format==='AXEOBUS'?[prefix,prefix,prefix]:[prefix+'VehicleJourney:',prefix+'Quay:',prefix+'Line:'];
+ if(!trip.startsWith(t)||!stop.startsWith(s)||!route.startsWith(r))return null;
+ return [trip.slice(t.length),stop.slice(s.length),route.slice(r.length)];
+}
+function gtfsBoardingUpdate(row,feed,format){
  if(!row.tripId||!row.from||!row.routeId||!row.serviceDate)return null;
  const planned=ms(row.departure);
- const candidates=feed.departures.get(JSON.stringify([row.tripId,String(row.from)]))||[];
- const matches=candidates.filter(x=>(!x.route||x.route===String(row.routeId))&&
+ const keys=boardingKeys(row,format);
+ if(!keys||!keys.every(Boolean))return null;
+ const candidates=feed.departures.get(JSON.stringify([keys[0],keys[1]]))||[];
+ const matches=candidates.filter(x=>((!format&&!x.route)||x.route===keys[2])&&
   (!x.date||x.date===row.serviceDate.replace(/-/g,''))&&Math.abs(x.planned-planned)<=60000);
  return matches.length===1&&matches[0].seconds>0?{minutes:Math.ceil(matches[0].seconds/60),timestamp:feed.timestamp}:null;
 }
@@ -2442,7 +2471,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=ready-feed-limit-20261211');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=rt-stop-code-20261212');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -2716,7 +2745,7 @@ function makeProviders(r,opts={}){
       if(snapshot&&!signal?.aborted)for(const journey of journeys){
        if(journey.legs.length!==1)continue;
        const boarding=journey.legs[0],row=boarding.gtfsRaw;
-       const update=row&&gtfsBoardingUpdate(row,snapshot);
+       const update=row&&gtfsBoardingUpdate(row,snapshot,realtimeSource.format);
        if(update)boarding.gtfsBoardingUpdate={...update,source:realtimeSource.name};
       }
      }
