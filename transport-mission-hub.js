@@ -2419,9 +2419,29 @@ async function boundedBoardingBytes(response,limit){
  return bytes;
 }
 const BOARDING_REALTIME_MAX_AGE=5*60000;
-// GTFS-Realtime: read only the fields needed for a matched boarding prediction.
-function gtfsRealtimeDepartures(bytes,now=Date.now(),selective=false,delayOnly=false,byRoute=false){
- if(!(bytes instanceof Uint8Array)||bytes.length>(selective?BOARDING_LARGE_MAX_BYTES:BOARDING_REALTIME_MAX_BYTES))throw Error('Flux GTFS-RT invalide');
+const LINE_NOTICE_FEEDS={
+ "navettes-val-disere-saisonnieres":{url:"https://www.data.gouv.fr/api/1/datasets/r/28c1bf4a-90d8-4360-baf3-ceaea2a1941f",agency:"STVI"},
+ "cars_isere":{url:"https://www.data.gouv.fr/api/1/datasets/r/9cb65b0d-3221-44c7-a843-58760ea9b581",agency:"ISERE:Network:1:LOC"},
+ "synchro":{url:"https://www.data.gouv.fr/api/1/datasets/r/fca16c60-b6f9-49ab-98c0-0c5985ba799e",agency:"SYNCHRO"},
+ "tac":{url:"https://proxy.transport.data.gouv.fr/resource/annemasse-tp2a-gtfs-rt-alerts",agency:"1"},
+ "zou-proximite-paca":{url:"https://www.data.gouv.fr/api/1/datasets/r/3b8461aa-1ba1-4bc2-b2a4-66d00d1bb816",agency:"ZOP:2"},
+ "agglobus_bourges":{url:"https://proxy.transport.data.gouv.fr/resource/agglobus-bourges-gtfs-rt-alerts",agency:"5"},
+ "mistral_toulon":{url:"https://www.data.gouv.fr/api/1/datasets/r/f30614b3-a35b-4c9f-98c9-7450585d3941"},
+ "tam_montpellier":{url:"https://www.data.gouv.fr/api/1/datasets/r/0a5b437c-3692-4c08-9269-abc62bc6f99e",agency:"TAM"},
+ "tbm_bordeaux":{url:"https://www.data.gouv.fr/api/1/datasets/r/a635ff4f-7515-4e4c-a755-7523bbdbe7c9",agency:"1"},
+ "bibus_brest":{url:"https://proxy.transport.data.gouv.fr/resource/bibus-brest-gtfs-rt-alerts"},
+ "irigo_angers":{url:"https://www.data.gouv.fr/api/1/datasets/r/3349a69a-bc9a-4de4-a2c2-9f9d32e4923c",agency:"IRIGO"},
+ "izilo_lorient":{url:"https://proxy.transport.data.gouv.fr/resource/ctrl-lorient-gtfs-rt-alerts",agency:"2"},
+ "aura-lva":{url:"https://proxy.transport.data.gouv.fr/resource/lva-vienne-gtfs-rt-alerts",agency:"5"},
+ "naolib_nantes":{url:"https://proxy.transport.data.gouv.fr/resource/naolib-nantes-gtfs-rt-alerts",agency:"FR_NAOLIB:Operator:1"},
+ "reseau-urbain-qub":{url:"https://www.data.gouv.fr/api/1/datasets/r/c7d65730-5726-4003-af58-9080017287dc",agency:"30"},
+ "pan_cap_cotentin":{url:"https://www.data.gouv.fr/api/1/datasets/r/59b42fb6-52ec-4178-afb3-f741a1e8eb99",agency:"35"},
+ "choletbus":{url:"https://www.data.gouv.fr/api/1/datasets/r/0787f55a-c16f-40bb-88d5-554f2b394658",agency:"CHOLETBUS"},
+ "hdf-marineo-regulier":{url:"https://proxy.transport.data.gouv.fr/resource/marineo-boulonnais-gtfs-rt-alerts",agency:"2"},
+ "ondea":{url:"https://proxy.transport.data.gouv.fr/resource/ondea-aix-les-bains-gtfs-rt-alerts",agency:"5"},
+ "reseau-urbain-tbk":{url:"https://proxy.transport.data.gouv.fr/resource/tbk-quimperle-communaute-gtfs-rt-alerts",agency:"RATP DEV"},
+};
+function realtimeFields(){
  const decode=new TextDecoder('utf-8',{fatal:true});
  function fields(data){
   let cursor=0;
@@ -2455,6 +2475,64 @@ function gtfsRealtimeDepartures(bytes,now=Date.now(),selective=false,delayOnly=f
  const nested=value=>value instanceof Uint8Array?fields(value):null;
  const string=value=>value instanceof Uint8Array?decode.decode(value):'';
  const number=value=>typeof value==='bigint'?Number(value):NaN;
+ return {fields,first,nested,string,number};
+}
+function gtfsLineNotices(bytes,now=Date.now(),agency=''){
+ if(!(bytes instanceof Uint8Array)||bytes.length>BOARDING_REALTIME_MAX_BYTES)throw Error('Flux alertes invalide');
+ const {fields,first,nested,string,number}=realtimeFields();
+ const feed=fields(bytes),header=nested(first(feed,1)),timestamp=number(first(header,3))*1000;
+ const routes=new Map();
+ if(!Number.isFinite(timestamp)||timestamp>now+60000||now-timestamp>BOARDING_REALTIME_MAX_AGE||first(header,2)===1n)return null;
+ function label(field){
+  let fallback='';
+  for(const value of nested(field)?.get(1)||[]){
+   const text=nested(value),lang=string(first(text,2)).toLowerCase();
+   const msg=string(first(text,1)).replace(/\s+/g,' ').trim();
+   if(!msg)continue;
+   if(/^fr(-|$)/.test(lang))return msg;
+   if(!lang&&!fallback)fallback=msg;
+  }
+  return fallback;
+ }
+ for(const value of feed.get(2)||[]){
+  const entity=nested(value),alert=nested(first(entity,5));
+  if(!alert||first(entity,2)===1n)continue;
+  const title=label(first(alert,10)),description=label(first(alert,11));
+  const message=title&&description&&title!==description?title+' — '+description:title||description;
+  if(!message||/^test\b|^test_/i.test(message))continue;
+  const periods=[];
+  for(const range of alert.get(1)||[]){
+   const period=nested(range);
+   if(!period||(!period.has(1)&&!period.has(2)))continue;
+   const start=period.has(1)?number(first(period,1))*1000:0;
+   const end=period.has(2)?number(first(period,2))*1000:Infinity;
+   if(start<end)periods.push([start,end]);
+  }
+  if(alert.has(1)&&!periods.length)continue;
+  for(const value of alert.get(5)||[]){
+   const target=nested(value),route=string(first(target,2));
+   // Ne pas généraliser à la ligne une alerte limitée à un arrêt, une course ou un sens.
+   if(!route||[...target.keys()].some(k=>k!==1&&k!==2))continue;
+   if(target.has(1)&&(!agency||string(first(target,1))!==agency))continue;
+   if(!routes.has(route))routes.set(route,[]);
+   routes.get(route).push({periods,message:message.length>450?message.slice(0,447)+'…':message});
+  }
+ }
+ return {timestamp,routes};
+}
+function noticesAtDeparture(snapshot,row){
+ const departure=ms(row?.departure);
+ if(!snapshot||!row?.routeId||!Number.isFinite(departure))return [];
+ const messages=new Set();
+ for(const {periods,message} of snapshot.routes.get(row.routeId)||[]){
+  if(!periods.length||periods.some(([start,end])=>start<=departure&&departure<end))messages.add(message);
+ }
+ return [...messages];
+}
+
+function gtfsRealtimeDepartures(bytes,now=Date.now(),selective=false,delayOnly=false,byRoute=false){
+ if(!(bytes instanceof Uint8Array)||bytes.length>(selective?BOARDING_LARGE_MAX_BYTES:BOARDING_REALTIME_MAX_BYTES))throw Error('Flux GTFS-RT invalide');
+ const {fields,first,nested,string,number}=realtimeFields();
  const feed=fields(bytes),header=nested(first(feed,1));
  const timestamp=number(first(header,3))*1000;
  const departures=new Map();
@@ -2912,6 +2990,20 @@ function makeProviders(r,opts={}){
   };
 
  const fetcher=opts.fetcher||((url,init)=>gtfsCacheFetch(r,url,init));
+ const noticeSnapshots=new Map();
+ function fetchLineNotices(source){
+  const now=Date.now(),previous=noticeSnapshots.get(source.url);
+  if(previous&&now-previous.at<60000)return previous.promise;
+  const promise=Promise.resolve().then(async()=>{
+   const response=await fetcher(source.url,{signal:AbortSignal.timeout(1600),cache:'no-store',credentials:'omit'});
+   if(!response.ok)return null;
+   const bytes=await boundedBoardingBytes(response,BOARDING_REALTIME_MAX_BYTES);
+   return bytes?gtfsLineNotices(bytes,Date.now(),source.agency):null;
+  }).catch(()=>null);
+  noticeSnapshots.set(source.url,{at:now,promise});
+  trimMemoryCache(noticeSnapshots,lowMemoryDevice(r)?2:6);
+  return promise;
+ }
  const boardingSnapshots=new Map();
  function fetchBoardingSnapshot(source){
   const previous=boardingSnapshots.get(source.url);
@@ -3285,6 +3377,9 @@ function makeProviders(r,opts={}){
      try{const dbg=r.__cpGtfsDebug&&r.__cpGtfsDebug.get(dbgKey);if(dbg)dbg.kept=(Array.isArray(dbg.kept)?dbg.kept:[]).concat(filtered.map(x=>x.departure));}catch(_){}
      if(boardingPatterns&&localFeed)r.CPGTFSIndex.boardingPatterns?.(localFeed.files,localFeed.index,date,filtered);
      const journeys=fromGTFS(filtered.concat(flexRows),name);
+     const noticeSource=LINE_NOTICE_FEEDS[id];
+     const notices=noticeSource&&date===dateParts(Date.now()).date&&journeys.length&&!signal?.aborted
+      ?fetchLineNotices(noticeSource):null;
      const realtimeSource=BOARDING_REALTIME_FEEDS[id];
      if(realtimeSource&&date===dateParts(Date.now()).date&&journeys.length&&!signal?.aborted){
       let snapshot=await fetchBoardingSnapshot(realtimeSource);
@@ -3301,6 +3396,16 @@ function makeProviders(r,opts={}){
        const boarding=journey.legs[0],row=boarding.gtfsRaw;
        const update=row&&gtfsBoardingUpdate(row,snapshot,realtimeSource.format,realtimeSource.allowForecast);
        if(update)boarding.gtfsBoardingUpdate={...update,source:realtimeSource.name};
+      }
+     }
+     if(notices){
+      const snapshot=await notices;
+      if(snapshot&&!signal?.aborted&&Date.now()-snapshot.timestamp<=BOARDING_REALTIME_MAX_AGE){
+       for(const journey of journeys){
+        if(journey.legs.length!==1)continue;
+        const leg=journey.legs[0],messages=noticesAtDeparture(snapshot,leg.gtfsRaw);
+        if(messages.length)leg.gtfsLineNotices={timestamp:snapshot.timestamp,messages};
+       }
       }
      }
      return journeys;
@@ -5364,6 +5469,12 @@ function card(doc,j,labels,expanded=false,task=null){
    }
   }
   li.appendChild(el(doc,'div',null,clock(l.departure)+' '+(l.from||'?')+' → '+clock(l.arrival)+' '+(l.to||'?')+(l.agilePublishedDeparture?' · Heure à l’arrêt, départ affiché par l’opérateur à '+l.agilePublishedDeparture+' · arrivée au plus tard':'')+(l.delayMinutes?' · retard annoncé +'+durationText(l.delayMinutes):'')));
+  if(l.gtfsLineNotices&&Date.now()-l.gtfsLineNotices.timestamp<=BOARDING_REALTIME_MAX_AGE){
+   const notes=el(doc,'details','cp-hub-steps');
+   notes.appendChild(el(doc,'summary',null,'Informations de ligne ('+l.gtfsLineNotices.messages.length+')'));
+   for(const message of l.gtfsLineNotices.messages)notes.appendChild(el(doc,'p','cp-hub-note',message));
+   li.appendChild(notes);
+  }
   if(l.gtfsBoardingUpdate&&Date.now()-l.gtfsBoardingUpdate.timestamp<=BOARDING_REALTIME_MAX_AGE){
    li.appendChild(el(doc,'small',null,(l.gtfsBoardingUpdate.source||'GTFS-RT')+(l.gtfsBoardingUpdate.estimated?' · retard estimé à la montée : +':' · retard à la montée : +')+durationText(l.gtfsBoardingUpdate.minutes)+' (flux temps réel)'));
   }
@@ -7632,7 +7743,7 @@ function render(host,v,walkMaxKm){
  else if(v.done&&!v.picks.some(p=>p.journey.feasible))host.appendChild(el(doc,'p','cp-hub-none','Transport non confirmé : aucune proposition ne permet d’arriver avec la marge requise, ou une marche/correspondance n’a pas pu être calculée.'));
 }
 
-const api={VERSION,extraWalksComplete,enforceWalkingLimit,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,dayScheduleForLeg,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;

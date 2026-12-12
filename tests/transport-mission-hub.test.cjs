@@ -2149,8 +2149,12 @@ test('ZOU · arrêter un flux sans taille annoncée dépassant 3 Mio et conserve
  const root={CPGTFSLoader:{loadResource:async()=>({files:{},index:{}})},
   CPGTFSIndex:{nearbyDirectTrips:()=>[{tripId:'demo',routeId:'1',line:'1',from:'a',to:'b',
    fromPoint:from,toPoint:to,departure:'10:00:00',arrival:'10:30:00',accessDistanceMeters:0,egressDistanceMeters:0}]}};
- let cancelled=false,calls=0;
- const providers=H.makeProviders(root,{fetcher:async()=>{
+ let cancelled=false,calls=0,notices=0;
+ const providers=H.makeProviders(root,{fetcher:async url=>{
+  if(url.endsWith('/3b8461aa-1ba1-4bc2-b2a4-66d00d1bb816')){
+   notices++;
+   return new Response(new Uint8Array([255]));
+  }
   calls++;
   return new Response(new ReadableStream({
    start(c){c.enqueue(new Uint8Array(3*1024*1024));c.enqueue(new Uint8Array(1));},
@@ -2160,6 +2164,7 @@ test('ZOU · arrêter un flux sans taille annoncée dépassant 3 Mio et conserve
  const task={from,to,earliestDeparture:new Date(now).toISOString()};
  const sets=await Promise.all([providers.local_zou_proximite_nice_menton.run(task),providers['local_zou-proximite-paca'].run(task)]);
  assert.equal(calls,1);
+ assert.equal(notices,1);
  assert.equal(cancelled,true);
  for(const rows of sets){
   assert.equal(rows.length,1);
@@ -2359,4 +2364,25 @@ test('MOCA · quatre quais consécutifs de la même ligne et du même réseau',(
  assert.equal(read()?.minutes,1);
  boardingPattern[2][0]='FR:76495:ZE:30038:ATOUMOD014';
  assert.equal(read(),null);
+});
+
+test('Avis GTFS-RT · langue, ligne, période semi-ouverte et portée de la perturbation',()=>{
+ const field=(n,p)=>[8*n+2,p.length,...p],str=(n,t)=>field(n,[...Buffer.from(t)]);
+ const now=Date.parse('2026-12-12T10:00:00Z'),sec=now/1000;
+ const num=(n,v)=>{const a=[8*n];while(v>127){a.push(128+v%128);v=Math.floor(v/128);}return [...a,v];};
+ const translation=(lang,text)=>field(1,[...str(1,text),...str(2,lang)]);
+ const target=str(2,'04'),title=field(10,[...translation('de','Umleitung'),...translation('fr','Déviation')]);
+ const alert=extra=>field(5,[...field(1,[...num(1,sec),...num(2,sec+60)]),...field(5,[...target,...extra]),...title]);
+ const bytes=(extra=[],deleted=false)=>new Uint8Array([...field(1,num(3,sec)),...field(2,[...num(2,+deleted),...alert(extra)])]);
+ const snapshot=H.gtfsLineNotices(bytes(),now);
+ const read=(feed,departure=now,routeId='04')=>H.noticesAtDeparture(feed,{routeId,departure});
+ assert.deepEqual(read(snapshot),['Déviation']);
+ assert.deepEqual(read(snapshot,now-1),[]);
+ assert.deepEqual(read(snapshot,now+60000),[]);
+ assert.deepEqual(read(snapshot,now,'4'),[]);
+ for(const extra of [str(5,'quai'),num(6,0),str(1,'autre')])assert.deepEqual(read(H.gtfsLineNotices(bytes(extra),now)),[]);
+ assert.deepEqual(read(H.gtfsLineNotices(bytes(str(1,'TAC')),now,'TAC')),['Déviation']);
+ assert.deepEqual(read(H.gtfsLineNotices(bytes([],true),now)),[]);
+ assert.equal(H.gtfsLineNotices(bytes(),now+301000),null);
+ assert.throws(()=>H.gtfsLineNotices(bytes().slice(0,-1),now));
 });

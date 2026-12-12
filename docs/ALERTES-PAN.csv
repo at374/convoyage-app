@@ -1,0 +1,21 @@
+Moteur,Réseau,Archive,Source,Lignes reconnues le 12/12/2026,Lignes avec avis couvrant au moins un départ restant le 12/12/2026,Essai du moteur,URL
+navettes-val-disere-saisonnieres,Navettes saisonnières Val d'Isère,navettes-saisonnieres-val-d-isere.zip,Horaires temps-réel du réseau Val d'Isère (GTFS-RT),1,1,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/28c1bf4a-90d8-4360-baf3-ceaea2a1941f
+cars_isere,Réseau interurbain - Isère (38),cars-region-isere.zip,GTFS-RT Service Alert - Cars Région Isère (38) ,137,13,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/9cb65b0d-3221-44c7-a843-58760ea9b581
+synchro,Réseau urbain Synchro Bus,synchro-chambery.zip,Alertes de service GTFS-RT,7,7,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/fca16c60-b6f9-49ab-98c0-0c5985ba799e
+tac,Réseau urbain TAC Mobilité,tac-annemasse.zip,OFFRE DE TRANSPORTS RESEAU TAC - TEMPS REEL FLUX ALERTE,7,7,Avis affiché,https://proxy.transport.data.gouv.fr/resource/annemasse-tp2a-gtfs-rt-alerts
+zou-proximite-paca,Réseau interurbain bus Proximité ZOU !,zou-proximite-paca.zip,Temps réel du réseau ZOU ! Proximité (GTFS-RT)_Service Alert,26,25,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/3b8461aa-1ba1-4bc2-b2a4-66d00d1bb816
+agglobus_bourges,Réseau urbain AggloBus,agglobus-bourges.zip,GTFS RT alerts Bourges Agglobus,34,18,Avis affiché,https://proxy.transport.data.gouv.fr/resource/agglobus-bourges-gtfs-rt-alerts
+mistral_toulon,Réseau urbain Mistral,mistral-toulon.zip,Temps réel GTFS-RT Alert,31,22,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/f30614b3-a35b-4c9f-98c9-7450585d3941
+tam_montpellier,Réseau urbain TaM,tam-montpellier.zip,Alert commun urbain et suburbain,1,1,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/0a5b437c-3692-4c08-9269-abc62bc6f99e
+tbm_bordeaux,Réseau urbain et scolaire TBM,tbm-bordeaux.zip,GTFS-RT Alerts,79,58,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/a635ff4f-7515-4e4c-a755-7523bbdbe7c9
+bibus_brest,Réseau urbain Bibus,bibus-brest.zip,Alertes de service temps réel  GTFS-RT,39,25,Avis affiché,https://proxy.transport.data.gouv.fr/resource/bibus-brest-gtfs-rt-alerts
+irigo_angers,Réseau urbain Irigo,irigo-angers.zip,irigo-angers-gtfs-rt-alerts,50,35,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/3349a69a-bc9a-4de4-a2c2-9f9d32e4923c
+izilo_lorient,Réseau urbain Izilo,izilo-lorient.zip,GTFS-RT de Lorient Agglomération,16,11,Avis affiché,https://proxy.transport.data.gouv.fr/resource/ctrl-lorient-gtfs-rt-alerts
+aura-lva,Réseau urbain L'va,reseau-urbain-l-va.zip,Reseau_Lva_GTFSRT_Alert_(nouveau lien),19,1,Avis affiché,https://proxy.transport.data.gouv.fr/resource/lva-vienne-gtfs-rt-alerts
+naolib_nantes,Réseau urbain Naolib,naolib-nantes.zip,https://proxy.transport.data.gouv.fr/resource/naolib-nantes-gtfs-rt-alerts,18,7,Avis affiché,https://proxy.transport.data.gouv.fr/resource/naolib-nantes-gtfs-rt-alerts
+reseau-urbain-qub,Réseau urbain Qub,reseau-urbain-qub.zip,QUB - Alertes info trafic au format GTFS-RT Alert,8,3,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/c7d65730-5726-4003-af58-9080017287dc
+pan_cap_cotentin,Réseau urbain Cap Cotentin,reseau-urbain-cap-cotentin.zip,Perturbation du réseau Cap Cotentin au format GTFS-RT Alert,12,12,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/59b42fb6-52ec-4178-afb3-f741a1e8eb99
+choletbus,Réseau urbain Choletbus,choletbus.zip,Infos trafic,7,4,Avis affiché,https://www.data.gouv.fr/api/1/datasets/r/0787f55a-c16f-40bb-88d5-554f2b394658
+hdf-marineo-regulier,Réseau urbain Marinéo,hdf-marineo-regulier.zip,GTFS-RT Alerts Marinéo Boulogne,14,12,Avis affiché,https://proxy.transport.data.gouv.fr/resource/marineo-boulonnais-gtfs-rt-alerts
+ondea,Réseau urbain Ondéa,ondea-grand-lac.zip,GTFS RT Alert - Temps réel - Ondéa CLTB - Aix les Bains,9,0,Aucun avis applicable,https://proxy.transport.data.gouv.fr/resource/ondea-aix-les-bains-gtfs-rt-alerts
+reseau-urbain-tbk,Réseau urbain TBK,reseau-urbain-tbk.zip,GTFS-RT Alert,8,2,Avis affiché,https://proxy.transport.data.gouv.fr/resource/tbk-quimperle-communaute-gtfs-rt-alerts
