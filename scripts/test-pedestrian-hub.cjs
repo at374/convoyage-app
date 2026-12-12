@@ -51,7 +51,7 @@ const checked=async(j,t=task,r=mock)=>assess(await completeWalks(j,t,r),t,()=>nu
   route:async()=>({status:'calculated',distanceMeters:200,durationSeconds:null})
  },3),null,'Marche gratuite sans durée ne peut pas être proposée');
  const cacheKey='45,5,45.001,5';
- const storage={getItem:()=>JSON.stringify({[cacheKey]:{t:Date.now(),d:120,m:160,g:null}}),setItem:()=>{}};
+ const storage={getItem:()=>JSON.stringify({[cacheKey]:{t:Date.now(),d:120,m:160,g:null,matched:true,startGap:0,endGap:0}}),setItem:()=>{}};
  const cache=cachedRouter({route:async()=>{throw Error('Cache non lu');}},{storage});
  const cached=await cache.route(a,c);
  assert.equal(cached.status,'calculated');
