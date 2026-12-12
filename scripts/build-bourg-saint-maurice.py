@@ -177,21 +177,29 @@ def osm_stop_candidates(label):
             headers={"User-Agent": "ConvoyageUltra-GTFS/1.0", "Content-Type": "application/x-www-form-urlencoded"},
             method="POST",
         )
+        raw_body = b""
+        response_status = None
         try:
             with urllib.request.urlopen(request, timeout=25) as response:
-                payload = json.loads(response.read().decode("utf-8"))
+                response_status = getattr(response, "status", None)
+                raw_body = response.read()
+            payload = json.loads(raw_body.decode("utf-8"))
             break
         except Exception as error:
             detail = ""
-            read_error = getattr(error, "read", None)
-            if callable(read_error):
-                try:
-                    raw_detail = read_error(8000).decode("utf-8", errors="replace")
-                    detail = html.unescape(re.sub(r"<[^>]+>", " ", raw_detail))
-                    detail = " ".join(detail.split())
-                except Exception:
-                    detail = ""
-            errors.append(f"{endpoint}: {error}" + (f" — {detail[-1200:]}" if detail else ""))
+            if raw_body:
+                detail = raw_body.decode("utf-8", errors="replace")
+            else:
+                read_error = getattr(error, "read", None)
+                if callable(read_error):
+                    try:
+                        detail = read_error(8000).decode("utf-8", errors="replace")
+                    except Exception:
+                        detail = ""
+            detail = html.unescape(re.sub(r"<[^>]+>", " ", detail))
+            detail = " ".join(detail.split())
+            status = f" HTTP {response_status}" if response_status is not None else ""
+            errors.append(f"{endpoint}:{status} {error}" + (f" — {detail[-1200:]}" if detail else ""))
     if payload is None:
         raise ValueError(
             f"official GTFS stop missing and all OSM lookups failed for {label!r}: "
