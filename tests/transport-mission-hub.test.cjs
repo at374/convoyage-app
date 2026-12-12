@@ -1396,6 +1396,10 @@ test('TeMo’b : retard affichable uniquement pour une course, un arrêt et une 
  assert.equal(H.gtfsBoardingUpdate({...row,from:'stop2'},feed),null);
  assert.equal(H.gtfsBoardingUpdate({...row,routeId:'D24'},feed),null);
  assert.equal(H.gtfsBoardingUpdate({...row,departure:'2026-11-29T16:30:00Z'},feed),null);
+ assert.equal(H.gtfsBoardingUpdate({...row,serviceDate:'2026-11-30'},feed),null);
+ const duplicate=H.gtfsRealtimeDepartures(new Uint8Array([...message,...block(2,block(3,update))]),now);
+ assert.equal(H.gtfsBoardingUpdate(row,duplicate),null);
+ assert.equal(H.gtfsRealtimeDepartures(message,now-61000).departures.size,0);
  assert.equal(H.gtfsRealtimeDepartures(message,now+301000).departures.size,0);
  assert.throws(()=>H.gtfsRealtimeDepartures(message.subarray(0,-1),now));
 });
