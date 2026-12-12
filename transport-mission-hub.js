@@ -2204,6 +2204,9 @@ async function gtfsCacheFetch(r,url,init){
  return response;
 }
 const BOARDING_REALTIME_FEEDS={
+ "citea":{format:"CITEA",allowForecast:"sameDay",name:"Citéa Valence Romans",url:"https://proxy.transport.data.gouv.fr/resource/citea-valence-gtfs-rt-trip-update"},
+ "aura-chamonix":{format:"CHAMONIX",allowForecast:"sameDay",name:"Chamonix Mobilité",url:"https://www.data.gouv.fr/api/1/datasets/r/977dbe7b-37a6-447b-ba35-574042301471"},
+ "artis_arras":{format:"ARTIS",allowForecast:"sameDay",name:"Artis Arras",url:"https://www.data.gouv.fr/api/1/datasets/r/058d6107-7dd7-4caf-a22d-127cb3f6e0e3"},
  "ge_sitac":{allowForecast:"sameDay",name:"SITAC Châlons-en-Champagne",url:"https://proxy.transport.data.gouv.fr/resource/fluo-sitac-chalons-gtfs-rt-trip-update"},
  "pan_evad":{delayOnly:true,name:"ÉVA’D Évian",url:"https://www.data.gouv.fr/api/1/datasets/r/a8779e50-c43e-4f8d-a7f7-f4f95eeed38a"},
  "lisatis-lavaur":{allowForecast:"sameDay",name:"LISATIS Lavaur",url:"https://www.data.gouv.fr/api/1/datasets/r/eb530fc3-b08f-42a2-a669-0eeeeecee32d"},
@@ -2575,6 +2578,7 @@ const rubisRoutes={'1':'49881','2':'49879','3':'49877','4':'49875','5':'49968','
 function boardingKeys(row,format){
  const trip=String(row.tripId),route=String(row.routeId),stop=String(row.from);
  if(!format)return [trip,stop,route];
+ if(format==='CITEA')return [trip.replace(/^sam2_(?=\d+$)/,'sam_'),stop,route];
  if(format==='RUBIS'){
   const line=route.match(/^RUBIS:Line:(\d+):LOC$/)?.[1];
   const point=rubisStops.get(row.originStop?.stopCode);
@@ -2597,9 +2601,42 @@ function boardingKeys(row,format){
 }
 // Sans start_date, ne retenir que les départs du jour civil de Paris, sans franchir minuit.
 const boardingDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'});
+// Les numéros de course diffèrent entre les deux publications. Exiger quatre arrêts dans le même ordre.
+const patternCache=new WeakMap();
+function patternUpdate(row,feed,format,planned){
+ const pattern=row.boardingPattern;
+ if(!pattern||pattern.length!==4||pattern[0][0]!==row.from||!row.uniqueBoarding||row.frequencyBased||!Number.isFinite(planned))return null;
+ const route=format==='CHAMONIX'?({'01':'1001','02':'1002','03':'1003','04':'1004','09':'1009','10':'1010','13':'1013'})[row.routeId]:row.routeId;
+ if(!route)return null;
+ let groups=patternCache.get(feed);
+ if(!groups){
+  groups=new Map();
+  const trips=new Map();
+  for(const [key,events] of feed.departures){
+   const [id,stop]=JSON.parse(key);
+   if(!trips.has(id))trips.set(id,[]);
+   const trip=trips.get(id);
+   trip.push(events.length===1?{...events[0],stop}:null);
+   if(trip.length<4)continue;
+   const block=trip.slice(-4);
+   if(!block.every(e=>Number.isFinite(e?.forecast)&&e.route===block[0].route&&e.date===block[0].date))continue;
+   const k=JSON.stringify([block[0].route,block[0].date,...block.map(e=>e.stop)]);
+   if(!groups.has(k))groups.set(k,[]);
+   groups.get(k).push(block.map(e=>e.forecast));
+  }
+  patternCache.set(feed,groups);
+ }
+ const key=JSON.stringify([route,row.serviceDate.replace(/-/g,''),...pattern.map(t=>t[0])]);
+ const matches=(groups.get(key)||[]).filter(times=>times.every((t,i)=>Math.abs(t-planned-pattern[i][1])<=300000&&(!i||t>=times[i-1])));
+ if(matches.length!==1)return null;
+ const forecast=matches[0][0];
+ if(forecast<=planned||forecast<feed.timestamp||forecast-feed.timestamp>10800000)return null;
+ return {minutes:Math.ceil((forecast-planned)/60000),timestamp:feed.timestamp,estimated:true};
+}
 function gtfsBoardingUpdate(row,feed,format,allowForecast=false){
  if(!row.tripId||!row.from||!row.routeId||!row.serviceDate)return null;
  const planned=ms(row.departure);
+ if(format==='CHAMONIX'||format==='ARTIS')return patternUpdate(row,feed,format,planned);
  const keys=boardingKeys(row,format);
  if(!keys||!keys.every(Boolean))return null;
  const candidates=feed.departures.get(JSON.stringify([keys[0],keys[1]]))||[];
@@ -2721,7 +2758,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=rt-rubis-20261212');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=rt-patterns-20261212');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -2878,8 +2915,9 @@ function makeProviders(r,opts={}){
      // 5000 m déjà utilisé par OpenTripPlanner (ligne ~1270), qui lui trouvait bien ce trajet.
      const radiusMeters=Math.max(5000,Number.isFinite(task.walkMaxMeters)&&task.walkMaxMeters>0?task.walkMaxMeters*1.5:5000);
      // Calcul hors du fil de l'écran (Web Worker) ; en cas d'échec du worker, ancien calcul sur le fil principal (même résultat).
+     const boardingPatterns=(id==="aura-chamonix"||id==="artis_arras")&&date===dateParts(Date.now()).date;
      let rows=null,_viaWorker=false,_feedInfo=null,localFeed=null,workerCandidates=null,workerFrequencyWindows=null;
-     if(canWorker()){_viaWorker=true;try{({rows,candidates:workerCandidates,frequencyWindows:workerFrequencyWindows}=await workerRows(id+'|'+date,urls,date,pt(task.from),pt(task.to),{clock,arriveBy:!!w.arriveBy,directMeters:meters(pt(task.from),pt(task.to)),radius:radiusMeters,includeFlex:typeof opts.onFlexCandidates==='function'||!!opts.flexBookings},P['local_'+id].timeoutMs||90000));}catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}}
+     if(canWorker()){_viaWorker=true;try{({rows,candidates:workerCandidates,frequencyWindows:workerFrequencyWindows}=await workerRows(id+'|'+date,urls,date,pt(task.from),pt(task.to),{clock,arriveBy:!!w.arriveBy,directMeters:meters(pt(task.from),pt(task.to)),radius:radiusMeters,boardingPatterns,includeFlex:typeof opts.onFlexCandidates==='function'||!!opts.flexBookings},P['local_'+id].timeoutMs||90000));}catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}}
      // 12/12/2026 (Laurent : « TPG Genève + Alpbus Fournier » montre le même symptôme que
      // local_correspondances hier soir — « délai fournisseur dépassé (90 s) (126 s) », la fenêtre Chrome ne
      // répond plus pendant un moment puis le résultat finit par arriver) : ce secours (ci-dessous) décode un
@@ -2988,6 +3026,7 @@ function makeProviders(r,opts={}){
      // maintenant la liste des départs retenus, pour voir s'ils sont bien après midi ou si le filtre
      // géographique/horaire les élimine déjà à cette étape, avant même la vérification de marge.
      try{const dbg=r.__cpGtfsDebug&&r.__cpGtfsDebug.get(dbgKey);if(dbg)dbg.kept=(Array.isArray(dbg.kept)?dbg.kept:[]).concat(filtered.map(x=>x.departure));}catch(_){}
+     if(boardingPatterns&&localFeed)r.CPGTFSIndex.boardingPatterns?.(localFeed.files,localFeed.index,date,filtered);
      const journeys=fromGTFS(filtered.concat(flexRows),name);
      const realtimeSource=BOARDING_REALTIME_FEEDS[id];
      if(realtimeSource&&date===dateParts(Date.now()).date&&journeys.length&&!signal?.aborted){

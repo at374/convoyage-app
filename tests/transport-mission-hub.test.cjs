@@ -2231,3 +2231,30 @@ test('ÉVA’D · écart seul limité au départ signalé et à une minute du re
   assert.equal(H.gtfsBoardingUpdate({...row,...change},feed),null);
  }
 });
+
+test('Chamonix et Artis · exiger quatre arrêts ordonnés et une seule prévision compatible',()=>{
+ const departure='2026-12-12T14:00:00Z',planned=Date.parse(departure);
+ for(const [format,routeId,route] of [['CHAMONIX','01','1001'],['ARTIS','CIT2-26','CIT2-26']]){
+  const boardingPattern=['a','b','c','d'].map((stop,i)=>[stop,i*60000]);
+  const row={tripId:'local',from:'a',routeId,departure,serviceDate:'2026-12-12',uniqueBoarding:true,boardingPattern};
+  const check=(trips,patch={})=>{
+   const departures=new Map();
+   for(const [id,stops] of trips.entries())for(const [i,s] of [...stops].entries()){
+    departures.set(JSON.stringify([String(id),s]),[{route,date:'20261212',forecast:planned+(i+2)*60000}]);
+   }
+   return H.gtfsBoardingUpdate({...row,...patch},{departures,timestamp:planned},format);
+  };
+  assert.equal(check(['abcd'])?.minutes,2);
+  for(const trips of [['abcd','abcd'],['abc'],['acbd'],['abce']])assert.equal(check(trips),null);
+  for(const patch of [{uniqueBoarding:false},{boardingPattern:undefined},{serviceDate:'2026-12-13'},{routeId:'99'}])assert.equal(check(['abcd'],patch),null);
+ }
+});
+
+test('Citéa · limiter le rapprochement sam2_ à la course et à la ligne prévues',()=>{
+ const departure='2026-12-12T14:00:00Z',planned=Date.parse(departure);
+ const row={tripId:'sam2_3873958',from:'0:_ELBA',routeId:'12',departure,serviceDate:'2026-12-12',uniqueBoarding:true};
+ const feed={timestamp:planned,departures:new Map([[JSON.stringify(['sam_3873958',row.from]),[{route:'12',date:'',forecast:planned+120000}]]])};
+ assert.equal(H.gtfsBoardingUpdate(row,feed,'CITEA','sameDay')?.minutes,2);
+ assert.equal(H.gtfsBoardingUpdate(row,feed,undefined,'sameDay'),null);
+ assert.equal(H.gtfsBoardingUpdate({...row,routeId:'11'},feed,'CITEA','sameDay'),null);
+});
