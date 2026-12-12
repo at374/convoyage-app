@@ -4,6 +4,7 @@ on:
     paths:
       - '.github/workflows/pan-gap-batch.yml'
       - 'scripts/pair_pan_gtfs_realtime.py'
+      - 'scripts/pan_sample_batch.py'
       - 'scripts/verifier-gtfs-rt.py'
       - 'data/gtfs/manifest.json'
   workflow_dispatch:
@@ -77,23 +78,19 @@ jobs:
                   selected.setdefault(a['url'],a)
           folder=pathlib.Path('audit/api-samples')
           folder.mkdir(exist_ok=True)
+          from scripts.pan_sample_batch import collect
           def fetch(item):
               i,a=item
               out={'dataset':a.get('dataset'),'resource':a.get('resource'),'url':a['url']}
               try:
                   import time, urllib.error
                   req=urllib.request.Request(a['url'],headers={'User-Agent':'ConvoyageUltra feed audit/1.0'})
-                  for attempt in range(3):
-                      try:
-                          with urllib.request.urlopen(req,timeout=25) as response:
-                              data=response.read(12*1024*1024+1)
-                          break
-                      except (OSError, urllib.error.URLError) as exc:
-                          if isinstance(exc, urllib.error.HTTPError) and exc.code not in (408, 429, 500, 502, 503, 504):
-                              raise
-                          if attempt == 2:
-                              raise
-                          time.sleep(2 ** attempt)
+                  try:
+                      with urllib.request.urlopen(req,timeout=10) as response:
+                          data=response.read(12*1024*1024+1)
+                  except (OSError, urllib.error.URLError) as exc:
+                      out['_retry']=not isinstance(exc, urllib.error.HTTPError) or exc.code in (408,500,502,503,504)
+                      raise
                   if len(data)>12*1024*1024: raise ValueError('sample exceeds size limit')
                   captured_at=time.time()
                   msg=gtfs_realtime_pb2.FeedMessage()
@@ -105,8 +102,7 @@ jobs:
                   out.update(status='failed',error=str(e))
               return out
           batch=sorted(selected.values(),key=lambda a:(a['zone_priority'],str(a.get('dataset'))))
-          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-              results=list(pool.map(fetch,enumerate(batch)))
+          results=collect(batch,fetch)
           other=[a for a in resources if norm(a.get('format',''))!='gtfs-rt']
           (folder/'other-api-formats.json').write_text(json.dumps(other,ensure_ascii=False,indent=2))
           report={'other_format_resources':len(other),'eligible':len(selected),'attempted':len(batch),'parsed':sum(r['status']=='parsed' for r in results),'results':results,'warning':'Samples only; route ID matching and freshness required before integration.'}
@@ -127,23 +123,19 @@ jobs:
                   selected.setdefault(a['url'],a)
           folder=pathlib.Path('audit/siri-samples')
           folder.mkdir(exist_ok=True)
+          from scripts.pan_sample_batch import collect
           def fetch(item):
               i,a=item
               out={'dataset':a.get('dataset'),'resource':a.get('resource'),'format':a.get('format'),'url':a['url']}
               try:
                   import time, urllib.error
                   req=urllib.request.Request(a['url'],headers={'User-Agent':'ConvoyageUltra feed audit/1.0','Accept':'application/json, application/xml, text/xml'})
-                  for attempt in range(3):
-                      try:
-                          with urllib.request.urlopen(req,timeout=25) as response:
-                              data=response.read(12*1024*1024+1)
-                          break
-                      except (OSError, urllib.error.URLError) as exc:
-                          if isinstance(exc, urllib.error.HTTPError) and exc.code not in (408, 429, 500, 502, 503, 504):
-                              raise
-                          if attempt == 2:
-                              raise
-                          time.sleep(2 ** attempt)
+                  try:
+                      with urllib.request.urlopen(req,timeout=10) as response:
+                          data=response.read(12*1024*1024+1)
+                  except (OSError, urllib.error.URLError) as exc:
+                      out['_retry']=not isinstance(exc, urllib.error.HTTPError) or exc.code in (408,500,502,503,504)
+                      raise
                   if len(data)>12*1024*1024: raise ValueError('sample exceeds size limit')
                   if not data.strip(): raise ValueError('empty response')
                   try:
@@ -168,8 +160,7 @@ jobs:
               except Exception as e:
                   out.update(status='unconfirmed',error=str(e))
               return out
-          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-              results=list(pool.map(fetch,enumerate(selected.values())))
+          results=collect(selected.values(),fetch)
           report={'catalogue_resources':len(resources),'attempted':len(results),'delivery_samples':sum(x['status']=='delivery_sample' for x in results),'results':results,'warning':'GET samples only; request-specific SOAP/SIRI services and authentication need separate review. No routing activation.'}
           (folder/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
           print(json.dumps(report,ensure_ascii=False,indent=2))
