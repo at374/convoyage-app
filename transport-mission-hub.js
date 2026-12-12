@@ -2204,6 +2204,11 @@ async function gtfsCacheFetch(r,url,init){
  return response;
 }
 const BOARDING_REALTIME_FEEDS={
+ "tisseo_toulouse":{selective:true,byRoute:true,format:"PLANNED4",name:"Tisséo Toulouse",url:"https://www.data.gouv.fr/api/1/datasets/r/b2343456-4e73-4e5e-bf0f-e8cab63357a8"},
+ "naolib_nantes":{selective:true,byRoute:true,format:"PLANNED4",name:"Naolib Nantes",url:"https://proxy.transport.data.gouv.fr/resource/naolib-nantes-gtfs-rt-trip-update"},
+ "zest_menton":{format:"PLANNED4",name:"Zest Menton",url:"https://proxy.transport.data.gouv.fr/resource/zest-menton-riviera-gtfs-rt-trip-update"},
+ "tao_orleans":{selective:true,byRoute:true,format:"TAO",name:"TAO Orléans",url:"https://www.data.gouv.fr/api/1/datasets/r/671f5967-4bb9-4eca-bba6-db47dc970c31"},
+ "lia_le_havre":{format:"LIA",name:"LiA Le Havre",url:"https://www.data.gouv.fr/api/1/datasets/r/80da0245-2ec7-4afb-bc7e-5b74f33e3f94"},
  "citea":{format:"CITEA",allowForecast:"sameDay",name:"Citéa Valence Romans",url:"https://proxy.transport.data.gouv.fr/resource/citea-valence-gtfs-rt-trip-update"},
  "aura-chamonix":{format:"CHAMONIX",allowForecast:"sameDay",name:"Chamonix Mobilité",url:"https://www.data.gouv.fr/api/1/datasets/r/977dbe7b-37a6-447b-ba35-574042301471"},
  "artis_arras":{format:"ARTIS",allowForecast:"sameDay",name:"Artis Arras",url:"https://www.data.gouv.fr/api/1/datasets/r/058d6107-7dd7-4caf-a22d-127cb3f6e0e3"},
@@ -2404,7 +2409,7 @@ async function boundedBoardingBytes(response,limit){
 }
 const BOARDING_REALTIME_MAX_AGE=5*60000;
 // GTFS-Realtime: read only the fields needed for a matched boarding prediction.
-function gtfsRealtimeDepartures(bytes,now=Date.now(),selective=false,delayOnly=false){
+function gtfsRealtimeDepartures(bytes,now=Date.now(),selective=false,delayOnly=false,byRoute=false){
  if(!(bytes instanceof Uint8Array)||bytes.length>(selective?BOARDING_LARGE_MAX_BYTES:BOARDING_REALTIME_MAX_BYTES))throw Error('Flux GTFS-RT invalide');
  const decode=new TextDecoder('utf-8',{fatal:true});
  function fields(data){
@@ -2484,17 +2489,18 @@ function gtfsRealtimeDepartures(bytes,now=Date.now(),selective=false,delayOnly=f
  }
  const entities=feed.get(2)||[];
  if(selective){
-  // Conserver les messages par course, puis ne lire que les arrêts des trajets proposés.
+  // Grouper les messages par course ou ligne avant de décoder les arrêts demandés.
   return (async()=>{
-   const byTrip=new Map();
+   const groups=new Map();
    let pause=Date.now();
    for(const value of entities){
     if(Date.now()-pause>=6){await new Promise(resolve=>setTimeout(resolve,0));pause=Date.now();}
     const entry=tripUpdate(value);
     if(!entry)continue;
-    const list=byTrip.get(entry.tripId)||[];
+    const key=byRoute?entry.route:entry.tripId;
+    const list=groups.get(key)||[];
     list.push(entry);
-    byTrip.set(entry.tripId,list);
+    groups.set(key,list);
    }
    return {timestamp,async select(ids,signal){
     const departures=new Map();
@@ -2502,7 +2508,11 @@ function gtfsRealtimeDepartures(bytes,now=Date.now(),selective=false,delayOnly=f
     for(const id of ids){
      if(signal?.aborted)return null;
      if(Date.now()-pause>=6){await new Promise(resolve=>setTimeout(resolve,0));pause=Date.now();}
-     for(const entry of byTrip.get(id)||[])addStops(entry,departures);
+     for(const entry of groups.get(id)||[]){
+      if(signal?.aborted)return null;
+      if(Date.now()-pause>=6){await new Promise(resolve=>setTimeout(resolve,0));pause=Date.now();}
+      addStops(entry,departures);
+     }
     }
     return {timestamp,departures};
    }};
@@ -2578,6 +2588,7 @@ const rubisRoutes={'1':'49881','2':'49879','3':'49877','4':'49875','5':'49968','
 function boardingKeys(row,format){
  const trip=String(row.tripId),route=String(row.routeId),stop=String(row.from);
  if(!format)return [trip,stop,route];
+ if(format==='LIA')return route.startsWith('8-')?[trip,stop,route.slice(2)]:null;
  if(format==='CITEA')return [trip.replace(/^sam2_(?=\d+$)/,'sam_'),stop,route];
  if(format==='RUBIS'){
   const line=route.match(/^RUBIS:Line:(\d+):LOC$/)?.[1];
@@ -2604,10 +2615,13 @@ const boardingDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:
 // Les numéros de course diffèrent entre les deux publications. Exiger quatre arrêts dans le même ordre.
 const patternCache=new WeakMap();
 function patternUpdate(row,feed,format,planned){
+ const timed=format==='PLANNED4',undated=timed||format==='TAO';
  const pattern=row.boardingPattern;
  if(!pattern||pattern.length!==4||pattern[0][0]!==row.from||!row.uniqueBoarding||row.frequencyBased||!Number.isFinite(planned))return null;
  const route=format==='CHAMONIX'?({'01':'1001','02':'1002','03':'1003','04':'1004','09':'1009','10':'1010','13':'1013'})[row.routeId]:row.routeId;
  if(!route)return null;
+ if(undated&&(!Number.isFinite(feed.timestamp)||boardingDay.format(planned)!==row.serviceDate||
+    boardingDay.format(feed.timestamp)!==row.serviceDate))return null;
  let groups=patternCache.get(feed);
  if(!groups){
   groups=new Map();
@@ -2619,24 +2633,27 @@ function patternUpdate(row,feed,format,planned){
    trip.push(events.length===1?{...events[0],stop}:null);
    if(trip.length<4)continue;
    const block=trip.slice(-4);
-   if(!block.every(e=>Number.isFinite(e?.forecast)&&e.route===block[0].route&&e.date===block[0].date))continue;
+   if(!block.every(e=>Number.isFinite(timed?e?.planned:e?.forecast)&&e.route===block[0].route&&e.date===block[0].date))continue;
    const k=JSON.stringify([block[0].route,block[0].date,...block.map(e=>e.stop)]);
    if(!groups.has(k))groups.set(k,[]);
-   groups.get(k).push(block.map(e=>e.forecast));
+   groups.get(k).push({times:block.map(e=>timed?e.planned:e.forecast),seconds:block[0].seconds});
   }
   patternCache.set(feed,groups);
  }
- const key=JSON.stringify([route,row.serviceDate.replace(/-/g,''),...pattern.map(t=>t[0])]);
- const matches=(groups.get(key)||[]).filter(times=>times.every((t,i)=>Math.abs(t-planned-pattern[i][1])<=300000&&(!i||t>=times[i-1])));
+ const key=JSON.stringify([route,undated?'':row.serviceDate.replace(/-/g,''),...pattern.map(t=>t[0])]);
+ const matches=(groups.get(key)||[]).filter(({times})=>times.every((t,i)=>Math.abs(t-planned-pattern[i][1])<=(timed?1000:300000)&&(!i||t>=times[i-1])));
  if(matches.length!==1)return null;
- const forecast=matches[0][0];
+ const {times,seconds}=matches[0];
+ if(timed&&!(seconds>0&&seconds<=3600))return null;
+ const forecast=times[0]+(timed?seconds*1000:0);
+ if(undated&&boardingDay.format(forecast)!==row.serviceDate)return null;
  if(forecast<=planned||forecast<feed.timestamp||forecast-feed.timestamp>10800000)return null;
  return {minutes:Math.ceil((forecast-planned)/60000),timestamp:feed.timestamp,estimated:true};
 }
 function gtfsBoardingUpdate(row,feed,format,allowForecast=false){
  if(!row.tripId||!row.from||!row.routeId||!row.serviceDate)return null;
  const planned=ms(row.departure);
- if(format==='CHAMONIX'||format==='ARTIS')return patternUpdate(row,feed,format,planned);
+ if(['CHAMONIX','ARTIS','PLANNED4','TAO'].includes(format))return patternUpdate(row,feed,format,planned);
  const keys=boardingKeys(row,format);
  if(!keys||!keys.every(Boolean))return null;
  const candidates=feed.departures.get(JSON.stringify([keys[0],keys[1]]))||[];
@@ -2661,6 +2678,12 @@ function gtfsBoardingUpdate(row,feed,format,allowForecast=false){
   if(!(delta>0&&delta<=3600000))return null;
   return {minutes:Math.ceil(delta/60000),timestamp:feed.timestamp,estimated:true};
  }
+ if(format==='LIA'){
+  if(candidates.length!==1||!row.uniqueBoarding||row.frequencyBased)return null;
+  const x=candidates[0],expected=x.planned+x.seconds*1000;
+  if(![planned,expected,feed.timestamp].every(t=>Number.isFinite(t)&&boardingDay.format(t)===row.serviceDate)||
+     expected<feed.timestamp||expected-feed.timestamp>10800000)return null;
+ }
  const matches=candidates.filter(x=>((!format&&!x.route)||x.route===keys[2])&&
   (!x.date||x.date===row.serviceDate.replace(/-/g,''))&&Math.abs(x.planned-planned)<=60000);
  return matches.length===1&&matches[0].seconds>0?{minutes:Math.ceil(matches[0].seconds/60),timestamp:feed.timestamp}:null;
@@ -2683,7 +2706,7 @@ function makeProviders(r,opts={}){
    const response=await fetcher(source.url,{signal:AbortSignal.timeout(1600),cache:'no-store',credentials:'omit'});
    if(!response.ok)return null;
    const bytes=await boundedBoardingBytes(response,source.selective?BOARDING_LARGE_MAX_BYTES:BOARDING_REALTIME_MAX_BYTES);
-   return bytes?gtfsRealtimeDepartures(bytes,Date.now(),!!source.selective,!!source.delayOnly):null;
+   return bytes?gtfsRealtimeDepartures(bytes,Date.now(),!!source.selective,!!source.delayOnly,!!source.byRoute):null;
   }).catch(()=>null);
   boardingSnapshots.set(source.url,{at:now,promise});
   trimMemoryCache(boardingSnapshots,lowMemoryDevice(r)?2:4);
@@ -2758,7 +2781,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=rt-patterns-20261212');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=rt-lines-20261212');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -2934,7 +2957,7 @@ function makeProviders(r,opts={}){
      // 5000 m déjà utilisé par OpenTripPlanner (ligne ~1270), qui lui trouvait bien ce trajet.
      const radiusMeters=Math.max(5000,Number.isFinite(task.walkMaxMeters)&&task.walkMaxMeters>0?task.walkMaxMeters*1.5:5000);
      // Calcul hors du fil de l'écran (Web Worker) ; en cas d'échec du worker, ancien calcul sur le fil principal (même résultat).
-     const boardingPatterns=(id==="aura-chamonix"||id==="artis_arras")&&date===dateParts(Date.now()).date;
+     const boardingPatterns=['CHAMONIX','ARTIS','PLANNED4','TAO'].includes(BOARDING_REALTIME_FEEDS[id]?.format)&&date===dateParts(Date.now()).date;
      let rows=null,_viaWorker=false,_feedInfo=null,localFeed=null,workerCandidates=null,workerFrequencyWindows=null;
      if(canWorker()){_viaWorker=true;try{({rows,candidates:workerCandidates,frequencyWindows:workerFrequencyWindows}=await workerRows(id+'|'+date,urls,date,pt(task.from),pt(task.to),{clock,arriveBy:!!w.arriveBy,directMeters:meters(pt(task.from),pt(task.to)),radius:radiusMeters,boardingPatterns,includeFlex:typeof opts.onFlexCandidates==='function'||!!opts.flexBookings},P['local_'+id].timeoutMs||90000));}catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}}
      // 12/12/2026 (Laurent : « TPG Genève + Alpbus Fournier » montre le même symptôme que
@@ -3053,7 +3076,7 @@ function makeProviders(r,opts={}){
       if(snapshot?.select){
        const ids=new Set(journeys.filter(j=>j.legs.length===1).map(j=>{
         const row=j.legs[0].gtfsRaw;
-        return row&&boardingKeys(row,realtimeSource.format)?.[0];
+        return realtimeSource.byRoute?row?.routeId:row&&boardingKeys(row,realtimeSource.format)?.[0];
        }).filter(Boolean));
        snapshot=await snapshot.select(ids,signal).catch(()=>null);
       }

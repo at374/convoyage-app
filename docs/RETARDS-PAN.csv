@@ -164,3 +164,8 @@ lisatis-lavaur,LISATIS Lavaur,lisatis-lavaur.zip,GTFS-RT,0,Raccordé,https://www
 aura-chamonix,Chamonix Mobilité,reseau-urbain-chamonix.zip,GTFS RT Chamonix Mobilité,94,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/977dbe7b-37a6-447b-ba35-574042301471
 artis_arras,Artis Arras,artis-arras.zip,GTFS-RT_CITADINE-RURALE,16,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/058d6107-7dd7-4caf-a22d-127cb3f6e0e3
 citea,Citéa Valence Romans,citea-valence.zip,Trip Update,772,Raccordé,https://proxy.transport.data.gouv.fr/resource/citea-valence-gtfs-rt-trip-update
+tisseo_toulouse,Tisséo Toulouse,tisseo-toulouse.zip,Tisseo_GTFSRT.pb,5198,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/b2343456-4e73-4e5e-bf0f-e8cab63357a8
+naolib_nantes,Naolib Nantes,naolib-nantes.zip,https://proxy.transport.data.gouv.fr/resource/naolib-nantes-gtfs-rt-trip-update,2730,Raccordé,https://proxy.transport.data.gouv.fr/resource/naolib-nantes-gtfs-rt-trip-update
+zest_menton,Zest Menton,zest-menton.zip,Horaires temps-réel au format GTFS-RT,806,Raccordé,https://proxy.transport.data.gouv.fr/resource/zest-menton-riviera-gtfs-rt-trip-update
+tao_orleans,TAO Orléans,tao-orleans.zip,GTFS-RT-TAO-Orléans-Métropole,2417,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/671f5967-4bb9-4eca-bba6-db47dc970c31
+lia_le_havre,LiA Le Havre,lia-le-havre.zip,GTFS-RT - Horaires en temps réel,1966,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/80da0245-2ec7-4afb-bc7e-5b74f33e3f94

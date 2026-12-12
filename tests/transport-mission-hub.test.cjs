@@ -1394,6 +1394,9 @@ test('TeMo’b : retard affichable uniquement pour une course, un arrêt et une 
  const feed=H.gtfsRealtimeDepartures(message,now);
  assert.deepEqual(H.gtfsBoardingUpdate(row,feed),{minutes:2,timestamp:now});
  const selective=await H.gtfsRealtimeDepartures(message,now,true);
+ const lines=await H.gtfsRealtimeDepartures(message,now,true,false,true);
+ assert.deepEqual(await lines.select(new Set(['D25'])),feed);
+ assert.equal((await lines.select(new Set(['D26']))).departures.size,0);
  const selection=await selective.select(new Set(['t1']));
  assert.deepEqual(selection,feed);
  assert.equal((await selective.select(new Set(['t2']))).departures.size,0);
@@ -2257,4 +2260,44 @@ test('Citéa · limiter le rapprochement sam2_ à la course et à la ligne prév
  assert.equal(H.gtfsBoardingUpdate(row,feed,'CITEA','sameDay')?.minutes,2);
  assert.equal(H.gtfsBoardingUpdate(row,feed,undefined,'sameDay'),null);
  assert.equal(H.gtfsBoardingUpdate({...row,routeId:'11'},feed,'CITEA','sameDay'),null);
+});
+
+test('Tisséo, Naolib et Zest · contrôler les quatre horaires théoriques et la date locale',()=>{
+ const departure='2026-12-12T14:30:00Z',planned=Date.parse(departure);
+ const boardingPattern=['a','b','c','d'].map((stop,i)=>[stop,i*60000]);
+ const row={tripId:'local',from:'a',routeId:'12',departure,serviceDate:'2026-12-12',uniqueBoarding:true,boardingPattern};
+ function check(offset,seconds,timestamp=planned){
+  const departures=new Map(boardingPattern.map(([stop,dt],i)=>[JSON.stringify(['live',stop]),[
+   {route:'12',date:'',planned:planned+dt+(i===3?offset:0),seconds}
+  ]]));
+  return H.gtfsBoardingUpdate(row,{timestamp,departures},'PLANNED4');
+ }
+ assert.equal(check(0,90)?.minutes,2);
+ assert.equal(check(2000,90),null);
+ assert.equal(check(0,0),null);
+ assert.equal(check(0,-5),null);
+ assert.equal(check(0,90,planned+91000),null);
+ assert.equal(check(0,90,planned-86400000),null);
+});
+
+test('LiA · conserver le zéro de la ligne et rejeter un départ déjà écoulé',()=>{
+ const departure='2026-12-12T14:30:00Z',planned=Date.parse(departure);
+ const row={departure,tripId:'t1',routeId:'8-09',from:'4537',serviceDate:'2026-12-12',uniqueBoarding:true};
+ const feed={timestamp:planned,departures:new Map([[JSON.stringify(['t1','4537']),[{planned,route:'09',date:'',seconds:109}]]])};
+ assert.equal(H.gtfsBoardingUpdate(row,feed,'LIA')?.minutes,2);
+ assert.equal(H.gtfsBoardingUpdate({...row,routeId:'8-9'},feed,'LIA'),null);
+ assert.equal(H.gtfsBoardingUpdate(row,{...feed,timestamp:planned+110000},'LIA'),null);
+});
+
+test('TAO · estimation sans date uniquement le jour du relevé et dans les trois heures',()=>{
+ const departure='2026-12-12T14:30:00Z',planned=Date.parse(departure);
+ const boardingPattern=['a','b','c','d'].map((stop,i)=>[stop,i*60000]);
+ const row={tripId:'local',from:'a',routeId:'4',departure,serviceDate:'2026-12-12',uniqueBoarding:true,boardingPattern};
+ const departures=new Map(boardingPattern.map(([stop,dt])=>[JSON.stringify(['live',stop]),[
+  {route:'4',date:'',forecast:planned+dt+75000}
+ ]]));
+ const check=timestamp=>H.gtfsBoardingUpdate(row,{timestamp,departures},'TAO');
+ assert.equal(check(planned)?.minutes,2);
+ assert.equal(check(planned-10800000),null);
+ assert.equal(check(planned-86400000),null);
 });
