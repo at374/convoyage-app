@@ -4844,6 +4844,7 @@ const PROXIMITI_STOPS=[
  ["Éteaux Chef lieu",46.065664,6.295181],
  ["Éteaux Parc d'activités",46.077376,6.292318]
 ].map(([name,lat,lon])=>({name,lat,lon}));
+const PROXIMITI_BASE_STOP_COUNT=PROXIMITI_STOPS.length;
 PROXIMITI_STOPS.push(...PROXIMITI_OFFICIAL.stops.map(stop=>({...stop})));
 const PROXIMITI_ROUTES={
  360:{
@@ -4933,7 +4934,7 @@ const PROXIMITI_ROUTES={
   ]
  }
 };
-for(const line of ['460','461']){const routes=PROXIMITI_OFFICIAL.routes[line];if(routes)PROXIMITI_ROUTES[line]=routes;}
+for(const line of ['460','461']){const routes=PROXIMITI_OFFICIAL.routes[line];if(routes){const shift=PROXIMITI_BASE_STOP_COUNT-(PROXIMITI_OFFICIAL.baseStopCount||PROXIMITI_BASE_STOP_COUNT);PROXIMITI_ROUTES[line]=Object.fromEntries(Object.entries(routes).map(([key,trips])=>[key,trips.map(trip=>trip.map(([stop,dep,arr])=>[stop+shift,dep,arr]))]));}}
 
 function proximitiServiceDay(task,line){
  const day=parisDayParts(task.latestArrival||task.earliestDeparture)?.day;
@@ -4978,11 +4979,14 @@ function proximitiPairs(task,line){
 function proximitiClock(minute){
  return [Math.floor(minute/60),minute%60].map(v=>String(v).padStart(2,'0')).join(':');
 }
+function proximitiParisDayStart(day){
+ try{const zone=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',timeZoneName:'longOffset'}).formatToParts(new Date(day+'T12:00:00Z')).find(p=>p.type==='timeZoneName')?.value||'GMT+01:00';const offset=zone==='GMT'?' +00:00':zone.replace(/^GMT/,'');return Date.parse(day+'T00:00:00'+offset.trim());}catch(_){return Date.parse(day+'T00:00:00+01:00');}
+}
 function proximitiJourneys(task,line){
  const earliest=ms(task.earliestDeparture),latest=ms(task.latestArrival);
  const journeys=[];
  for(const p of proximitiPairs(task,line)){
-  const dayStart=Date.parse(p.day+'T00:00:00+01:00');
+  const dayStart=proximitiParisDayStart(p.day);
   const ready=dayStart+(p.departure-5)*60000,arrival=dayStart+p.arrival*60000;
   if(ready<earliest||arrival>latest-marginFor(task)*60000)continue;
   journeys.push({
