@@ -6,7 +6,11 @@ on:
   push:
     branches: [main]
     paths:
-      - 'data/gtfs/**'
+      - 'data/**'
+      - 'docs/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - '.github/workflows/**'
       - 'transport-mission-hub.js'
       # Toute évolution du moteur, de la couverture, des tarifs ou des preuves transport actualise la carte détaillée.
       - 'transport-*.js'
