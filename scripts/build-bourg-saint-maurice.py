@@ -157,6 +157,7 @@ def osm_stop_candidates(label):
         '[out:json][timeout:15];('
         'nwr["name"~"' + pattern + '"]["highway"="bus_stop"](45.56,6.72,45.63,6.85);'
         'nwr["name"~"' + pattern + '"]["public_transport"="platform"](45.56,6.72,45.63,6.85);'
+        'nwr["name"~"' + pattern + '"]["public_transport"="stop_position"](45.56,6.72,45.63,6.85);'
         ');out center;'
     )
     request = urllib.request.Request(
@@ -201,8 +202,6 @@ def stop_candidates(label, source_stops):
             except (KeyError, TypeError, ValueError):
                 continue
             matches[stop.get("stop_id")] = (stop, lat, lon, name)
-    if not matches:
-        raise ValueError("official GTFS stop not found for timetable stop: " + label)
     if not matches:
         matches = {item[0]["stop_id"]: item for item in osm_stop_candidates(label)}
     if not matches:
