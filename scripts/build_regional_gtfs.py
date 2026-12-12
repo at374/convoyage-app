@@ -278,6 +278,9 @@ FILTERED_MIRROR = [
      'bounds': [44.85, 4.80, 45.10, 5.15], 'download_limit': 60 * 1024 * 1024},
     {'id': 'stas-saint-etienne', 'network': 'STAS (Saint-Étienne Métropole)',
      'url': 'https://transport.data.gouv.fr/resources/81023/download',
+     # Copie de validation PAN du 02/12/2026, valable jusqu'au 28/02/2027.
+     'archive_url': 'https://transport-data-gouv-fr-resource-history-prod.cellar-c2.services.clever-cloud.com/81023/81023.20261202.121437.225808.zip',
+     'archive_until': '20270228',
      'bounds': [45.38, 4.32, 45.50, 4.45], 'download_limit': 60 * 1024 * 1024},
     {'id': 't2c-clermont', 'network': 'T2C (Clermont Auvergne Métropole, SMTC)',
      'url': 'https://opendata.clermontmetropole.eu/api/v2/catalog/datasets/gtfs-smtc/alternative_exports/gtfs',
@@ -731,6 +734,18 @@ def download(url, limit=400 * 1024 * 1024, headers=None):
             last = exc
             time.sleep(5 * (attempt + 1))
     raise last
+
+
+def download_mirror(spec, origin):
+    limit = spec.get('download_limit', MAX_OUT)
+    try:
+        return download(origin, limit, headers=spec.get('headers')), origin
+    except OSError:
+        if not spec.get('archive_url') or datetime.date.today().strftime('%Y%m%d') > spec['archive_until']:
+            raise
+        archive = spec['archive_url']
+        log('Source indisponible pour %s, copie de validation PAN : %s' % (spec['id'], archive))
+        return download(archive, limit), archive
 
 
 def _download_once(url, limit=400 * 1024 * 1024, headers=None):
@@ -1315,7 +1330,7 @@ def main():
         with open(manifest_path, encoding='utf-8') as f:
             manifest = json.load(f)
         origin = current_dataset_zip(spec['dataset'], spec['url']) if spec.get('dataset') else spec['url']
-        p = download(origin, MAX_OUT)
+        p, origin = download_mirror(spec, origin) if spec.get("archive_url") else (download(origin, MAX_OUT), origin)
         try:
             data = None
             if network == 'valmobus-valmorel':
@@ -1451,7 +1466,7 @@ def main():
                 origin = (spec['resolve']() if spec.get('resolve') else
                           current_dataset_zip(spec['dataset'], spec['url']) if spec.get('dataset') else spec['url'])
                 log('miroir filtré : %s — téléchargement de %s' % (spec['id'], origin))
-                p = download(origin, spec.get('download_limit', MAX_OUT), headers=spec.get('headers'))
+                p, origin = download_mirror(spec, origin)
                 log('miroir filtré : %s — téléchargé (%d octets), extraction…' % (spec['id'], os.path.getsize(p)))
                 with zipfile.ZipFile(p) as z:
                     validate(z)

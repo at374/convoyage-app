@@ -163,6 +163,22 @@ class TMirrorConfig(unittest.TestCase):
         self.assertEqual(paris['horizon_days'], 1)
         self.assertLessEqual(m.MAX_OUT, 12 * 1024 * 1024)
 
+    def test_stas_archive_only_during_validity_after_network_failure(self):
+        from unittest.mock import patch
+        m = load_module()
+        spec = next(s for s in m.FILTERED_MIRROR if s['id']=='stas-saint-etienne')
+        with patch.object(m, 'download', return_value='live') as fetch:
+            self.assertEqual(m.download_mirror(spec, spec['url']), ('live', spec['url']))
+            fetch.assert_called_once()
+        with patch.object(m, 'download', side_effect=[OSError('404'), 'backup']) as fetch:
+            self.assertEqual(m.download_mirror(dict(spec, archive_until='20991231'), spec['url']),
+                             ('backup', spec['archive_url']))
+            self.assertEqual(fetch.call_args.args[0], spec['archive_url'])
+        with patch.object(m, 'download', side_effect=OSError('404')) as fetch:
+            with self.assertRaises(OSError):
+                m.download_mirror(dict(spec, archive_until='20000101'), spec['url'])
+            fetch.assert_called_once()
+
     def test_filtered_mirror_entries_well_formed(self):
         m = load_module()
         self._check(m.FILTERED_MIRROR)
