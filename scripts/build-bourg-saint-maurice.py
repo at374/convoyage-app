@@ -148,10 +148,18 @@ def read_source_stops(path):
             return list(csv.DictReader(text))
 
 
+OVERPASS_ENDPOINTS = (
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+)
+
+
 def osm_stop_candidates(label):
     # The archived operator GTFS can omit a stop newly present on its current timetable.
-    # In that case accept only an exact, named public-transport platform from OSM inside
-    # the operator feed's local bounds; otherwise fail closed rather than invent a point.
+    # Accept only an exact, named public-transport platform inside the operator feed bounds.
+    # Overpass mirrors are tried in order because the public primary endpoint often times out
+    # in GitHub Actions. A timeout must not turn into a guessed coordinate.
     pattern = "(?i)^" + re.escape(label) + "$"
     query = (
         '[out:json][timeout:15];('
@@ -160,17 +168,26 @@ def osm_stop_candidates(label):
         'nwr["name"~"' + pattern + '"]["public_transport"="stop_position"](45.56,6.72,45.63,6.85);'
         ');out center;'
     )
-    request = urllib.request.Request(
-        "https://overpass-api.de/api/interpreter",
-        data=("data=" + urllib.parse.quote(query)).encode("ascii"),
-        headers={"User-Agent": "ConvoyageUltra-GTFS/1.0", "Content-Type": "application/x-www-form-urlencoded"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=20) as response:
-            payload = json.loads(response.read().decode("utf-8"))
-    except Exception as error:
-        raise ValueError(f"official GTFS stop missing and OSM lookup failed for {label!r}: {error}") from error
+    errors = []
+    payload = None
+    for endpoint in OVERPASS_ENDPOINTS:
+        request = urllib.request.Request(
+            endpoint,
+            data=("data=" + urllib.parse.quote(query)).encode("ascii"),
+            headers={"User-Agent": "ConvoyageUltra-GTFS/1.0", "Content-Type": "application/x-www-form-urlencoded"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=25) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            break
+        except Exception as error:
+            errors.append(f"{endpoint}: {error}")
+    if payload is None:
+        raise ValueError(
+            f"official GTFS stop missing and all OSM lookups failed for {label!r}: "
+            + " | ".join(errors)
+        )
     matches = []
     for element in payload.get("elements", []):
         tags = element.get("tags", {})
@@ -188,7 +205,6 @@ def osm_stop_candidates(label):
         }
         matches.append((stop, float(lat), float(lon), normalize(tags["name"])))
     return sorted(matches, key=lambda item: item[0]["stop_id"])
-
 
 def stop_candidates(label, source_stops):
     target = normalize(label)
