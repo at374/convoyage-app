@@ -1378,7 +1378,7 @@ test('la durée réelle de chaque moteur est affichée dans le détail par moteu
  assert.match(hub,/'✅ '\+n\+' : '\+count\+.*detail\+dureeTxt\(n\)/);
 });
 
-test('TeMo’b : retard affichable uniquement pour une course, un arrêt et une heure concordants',()=>{
+test('TeMo’b : retard affichable uniquement pour une course, un arrêt et une heure concordants',async()=>{
  const varint=value=>{const bytes=[];let left=BigInt(value);while(left>127n){bytes.push(Number(left&127n)|128);left>>=7n;}return [...bytes,Number(left)];};
  const number=(field,value)=>[field*8,...varint(value)];
  const block=(field,payload)=>[field*8+2,...varint(payload.length),...payload];
@@ -1393,6 +1393,14 @@ test('TeMo’b : retard affichable uniquement pour une course, un arrêt et une 
  const row={tripId:'t1',routeId:'D25',from:'stop1',serviceDate:'2026-11-29',departure:planned};
  const feed=H.gtfsRealtimeDepartures(message,now);
  assert.deepEqual(H.gtfsBoardingUpdate(row,feed),{minutes:2,timestamp:now});
+ const selective=await H.gtfsRealtimeDepartures(message,now,true);
+ const selection=await selective.select(new Set(['t1']));
+ assert.deepEqual(selection,feed);
+ assert.equal((await selective.select(new Set(['t2']))).departures.size,0);
+ assert.equal(await selective.select(new Set(['t1']),{aborted:true}),null);
+ assert.deepEqual(await selective.select(new Set(['t1'])),feed);
+ assert.throws(()=>H.gtfsRealtimeDepartures(new Uint8Array(512*1024+1),now));
+ assert.throws(()=>H.gtfsRealtimeDepartures(new Uint8Array(3*1024*1024+1),now,true));
  assert.equal(H.gtfsBoardingUpdate({...row,from:'stop2'},feed),null);
  assert.equal(H.gtfsBoardingUpdate({...row,routeId:'D24'},feed),null);
  assert.equal(H.gtfsBoardingUpdate({...row,departure:'2026-11-29T16:30:00Z'},feed),null);
@@ -2129,4 +2137,29 @@ test('Prévision sans date de service · même jour à Paris et horizon de trois
  assert.equal(estimate({departure:'2026-12-12T22:59:00Z'}),null);
  feed.timestamp=Date.parse('2026-12-12T23:00:00Z');
  assert.equal(estimate({departure:'2026-12-12T23:00:00Z',serviceDate:'2026-12-13'})?.minutes,1);
+});
+
+test('ZOU · arrêter un flux sans taille annoncée dépassant 3 Mio et conserver les horaires',async t=>{
+ const now=Date.parse('2026-12-12T08:00:00Z');
+ t.mock.method(Date,'now',()=>now);
+ const from={lat:43.7,lon:7.25},to={lat:43.77,lon:7.5};
+ const root={CPGTFSLoader:{loadResource:async()=>({files:{},index:{}})},
+  CPGTFSIndex:{nearbyDirectTrips:()=>[{tripId:'demo',routeId:'1',line:'1',from:'a',to:'b',
+   fromPoint:from,toPoint:to,departure:'10:00:00',arrival:'10:30:00',accessDistanceMeters:0,egressDistanceMeters:0}]}};
+ let cancelled=false,calls=0;
+ const providers=H.makeProviders(root,{fetcher:async()=>{
+  calls++;
+  return new Response(new ReadableStream({
+   start(c){c.enqueue(new Uint8Array(3*1024*1024));c.enqueue(new Uint8Array(1));},
+   cancel(){cancelled=true}
+  }));
+ }});
+ const task={from,to,earliestDeparture:new Date(now).toISOString()};
+ const sets=await Promise.all([providers.local_zou_proximite_nice_menton.run(task),providers['local_zou-proximite-paca'].run(task)]);
+ assert.equal(calls,1);
+ assert.equal(cancelled,true);
+ for(const rows of sets){
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].legs[0].gtfsBoardingUpdate,undefined);
+ }
 });
