@@ -2609,8 +2609,18 @@ function makeProviders(r,opts={}){
     // Preserve the regional bridge when both endpoints are within its coverage.
     if(regional&&departure.includes(regional)&&arrival.includes(regional))candidates.add(regional);
     const local=[...candidates].filter(network=>network!==sncfFeed).sort((x,y)=>Number(y===regional&&departure.includes(regional)&&arrival.includes(regional))-Number(x===regional&&departure.includes(regional)&&arrival.includes(regional))||area(x[3])-area(y[3]));
-    // Réserver une place au rail pour relier les réseaux urbains aux deux extrémités.
-    return candidates.has(sncfFeed)?[...local.slice(0,7),sncfFeed]:local.slice(0,8);
+    // Keep the closest endpoint networks before applying the feed-count cap. Sorting only by bbox area
+    // let overlapping small networks displace the actual origin feed (for example Sibra at Epagny),
+    // so the three-network bus→TER→bus search loaded SNCF and TAC but never queried Sibra.
+    const bboxDistance=(point,bounds)=>meters(point,{lat:Math.min(bounds[2],Math.max(bounds[0],point.lat)),lon:Math.min(bounds[3],Math.max(bounds[1],point.lon))});
+    const closestAt=point=>local.filter(network=>nearTransportBounds(point,network[3],radius))
+     .sort((x,y)=>bboxDistance(point,x[3])-bboxDistance(point,y[3])||area(x[3])-area(y[3])).slice(0,2);
+    const pinned=new Set([...closestAt(a),...closestAt(b)]);
+    if(regional&&departure.includes(regional)&&arrival.includes(regional))pinned.add(regional);
+    const selected=[...pinned].sort((x,y)=>Number(y===regional&&departure.includes(regional)&&arrival.includes(regional))-Number(x===regional&&departure.includes(regional)&&arrival.includes(regional))||area(x[3])-area(y[3]));
+    for(const network of local)if(selected.length<7&&!selected.includes(network))selected.push(network);
+    // Réserver une place au rail et préserver au moins les réseaux les plus proches de chaque adresse.
+    return candidates.has(sncfFeed)?[...selected.slice(0,7),sncfFeed]:selected.slice(0,8);
    };
    const connectionBudget=task=>{
     const sizes=pickFeeds(task).map(n=>opts.feedSizes?.get(n[2])||(n===sncfFeed?1024*1024:4*1024*1024));
