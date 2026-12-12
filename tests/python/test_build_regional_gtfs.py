@@ -161,6 +161,17 @@ class TMirrorConfig(unittest.TestCase):
         self.assertIn('stas-saint-etienne', ids)
         self.assertIn('t2c-clermont', ids)
 
+    def test_proximiti_clip_includes_official_la_clusaz_bus_station(self):
+        m = load_module()
+        entries = m.EXTRACT + m.MIRROR + m.FILTERED_MIRROR
+        spec = next(s for s in entries if s['id'] == 'proximiti-bonneville')
+        lat_min, lon_min, lat_max, lon_max = spec['bounds']
+        # L'arrêt publié « La Clusaz Gare routière » est cartographié à 45.90651, 6.41931.
+        self.assertLessEqual(lat_min, 45.90651, 'la découpe sud doit inclure la gare routière')
+        self.assertGreaterEqual(lat_max, 45.90651)
+        self.assertLessEqual(lon_min, 6.41931)
+        self.assertGreaterEqual(lon_max, 6.41931)
+
 class TLargeSource(unittest.TestCase):
     def test_validate_never_loads_the_large_tables(self):
         m = load_module()
