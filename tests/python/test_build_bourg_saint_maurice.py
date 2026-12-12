@@ -32,6 +32,23 @@ class OverpassFallbackTests(unittest.TestCase):
         self.assertEqual(open_url.call_args_list[0].args[0].full_url, bsm.OVERPASS_ENDPOINTS[0])
         self.assertEqual(open_url.call_args_list[1].args[0].full_url, bsm.OVERPASS_ENDPOINTS[1])
 
+    def test_exact_stop_uses_article_free_official_alias(self):
+        payload = {
+            "elements": [{
+                "type": "node",
+                "id": 5678,
+                "lat": 45.6213,
+                "lon": 6.7695,
+                "tags": {"name": "Bourgeat", "highway": "bus_stop"},
+            }]
+        }
+        response = io.BytesIO(__import__("json").dumps(payload).encode())
+        with patch.object(bsm.urllib.request, "urlopen", return_value=response):
+            matches = bsm.osm_stop_candidates("La Bourgeat")
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0][0]["stop_name"], "Bourgeat")
+        self.assertEqual(matches[0][1:3], (45.6213, 6.7695))
+
     def test_all_mirror_failures_fail_closed_with_stop_name(self):
         with patch.object(bsm.urllib.request, "urlopen", side_effect=TimeoutError("timeout")) as open_url:
             with self.assertRaisesRegex(ValueError, "La Bourgeat"):
