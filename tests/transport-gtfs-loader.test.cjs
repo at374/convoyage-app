@@ -221,3 +221,24 @@ test('flux réel avec en-têtes entre guillemets (Pays de Gex) : accepté et ind
   {fetcher:async()=>new Response(bytes,{status:200,headers:{'content-type':'application/zip'}}),retainSourceTables:false});
  assert.ok(feed.index.counts.stopTimes>0);
 });
+
+test('compact GTFS streams quoted records, checks CRC and honors explicit limits',async()=>{
+ const header='trip_id,arrival_time,departure_time,stop_id,stop_sequence,stop_headsign\r\n';
+ const long='x'.repeat(65520)+'é, "Gare"\nNord'+'y'.repeat(450000);
+ const line=(id,stop,seq)=>id+',10:30:00,10:30:00,'+stop+','+seq+',"'+long.replace(/"/g,'""')+'"';
+ const input={...files,'trips.txt':files['trips.txt']+'R,OFF,Z\n',
+  'stop_times.txt':header+[line('T','B',2),line('Z','B',1),line('T','A',1)].join('\r\n')};
+ for(const method of [0,8]){
+  const bytes=zip(input,{method});
+  const options={fetcher:fetcher(bytes),retainSourceTables:false,indexServiceDates:['2026-11-02']};
+  const feed=await loader.loadResource(resource,options);
+  assert.equal(feed.files['stop_times.txt'],undefined);
+  assert.equal(feed.index.skippedStopTimes,1);
+  assert.deepEqual(feed.index.timesByTrip.get('T').map(t=>[t.stop_id,t.stop_headsign]),[['A',long],['B',long]]);
+  await assert.rejects(loader.loadResource(resource,{...options,maxFileBytes:1024}),/size limit/);
+  if(!method){
+   bytes[bytes.indexOf(header)+header.length+50]^=1;
+   await assert.rejects(loader.loadResource(resource,options),/checksum mismatch/);
+  }
+ }
+});

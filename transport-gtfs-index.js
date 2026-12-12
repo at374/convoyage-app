@@ -378,7 +378,12 @@ function nearbyTransferTrips(files,index,date,origin,destination,radiusMeters=70
  const destinations=new Map(nearbyStops(index,destination.lat,destination.lon,radiusMeters).map(stop=>[stop.stopId,stop]));
  return transferCandidates(files,index,date,origins,destinations,options);
 }
-function buildIndex(files,{serviceIds=null}={}){
+function buildIndex(files,options){
+ const builder=startIndex(files,options);
+ builder.addRows(csvRows(files['stop_times.txt']||''));
+ return builder.finish();
+}
+function startIndex(files,{serviceIds=null}={}){
  if(!files||typeof files!=='object')throw new TypeError('GTFS files required');
  const stopById=new Map(),routeById=new Map(),tripById=new Map(),inactiveTrips=new Set();
  if(serviceIds!==null&&!(serviceIds instanceof Set))throw new TypeError('GTFS service IDs must be a Set');
@@ -394,7 +399,9 @@ function buildIndex(files,{serviceIds=null}={}){
   if(map.size<100000)map.set(value,value);
   return value;
  };
- for(const time of csvRows(files['stop_times.txt']||'')){
+ return {addRows,finish};
+ function addRows(rows){
+ for(const time of rows){
   stopTimes++;
   const trip=tripById.get(time.trip_id),stop=stopById.get(time.stop_id);
   if(!trip&&inactiveTrips.has(time.trip_id)&&stop){skippedStopTimes++;continue;}
@@ -405,6 +412,8 @@ function buildIndex(files,{serviceIds=null}={}){
   if(!timesByTrip.has(time.trip_id))timesByTrip.set(time.trip_id,[]);
   timesByTrip.get(time.trip_id).push(time);
  }
+ }
+ function finish(){
  for(const list of timesByTrip.values())list.sort((a,b)=>Number(a.stop_sequence)-Number(b.stop_sequence));
  // Frequency templates are relative stop offsets, not published departures.
  // Keep them separately until frequency-aware routing can handle them safely.
@@ -457,6 +466,7 @@ function buildIndex(files,{serviceIds=null}={}){
    counts:{stops:stopById.size,routes:routeById.size,trips:tripById.size,stopTimes},
    serviceConfirmed:false};
 }
+}
 // Non-exact frequencies describe service windows, never fixed departures.
 function frequencyWindows(files,index,date,originStopId,destinationStopId){
  const active=servicesForDate(files,date),results=[];
@@ -494,7 +504,7 @@ function nearbyFrequencyWindows(files,index,date,origin,destination,radiusMeters
  }
  return results.sort((a,b)=>a.accessDistanceMeters+a.egressDistanceMeters-b.accessDistanceMeters-b.egressDistanceMeters||a.windowStart.localeCompare(b.windowStart));
 }
-const api={parseCSV,csvRows,activeServices,buildIndex,frequencyWindows,nearbyFrequencyWindows,scheduledTrips,directTrips,transferTrips,nearbyStops,nearbyDirectTrips,nearbyTransferTrips,boundaryLegs,directCandidates,transferCandidates};
+const api={parseCSV,csvRows,activeServices,buildIndex,startIndex,frequencyWindows,nearbyFrequencyWindows,scheduledTrips,directTrips,transferTrips,nearbyStops,nearbyDirectTrips,nearbyTransferTrips,boundaryLegs,directCandidates,transferCandidates};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPGTFSIndex=api;
 })(typeof window!=='undefined'?window:globalThis);
