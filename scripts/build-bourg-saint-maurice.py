@@ -149,9 +149,12 @@ def read_source_stops(path):
 
 
 OVERPASS_ENDPOINTS = (
+    # Prefer independently operated mirrors; private.coffee and kumi currently resolve to
+    # the same unavailable OSM database backend in GitHub Actions.
+    "https://ovp.dresel.systems/api/interpreter",
+    "https://lz4.overpass-api.de/api/interpreter",
+    "https://z.overpass-api.de/api/interpreter",
     "https://overpass-api.de/api/interpreter",
-    "https://overpass.private.coffee/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
 )
 
 
