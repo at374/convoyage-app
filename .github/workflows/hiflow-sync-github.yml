@@ -1,0 +1,64 @@
+name: Hiflow sync (hébergement gratuit GitHub Actions)
+
+# 12/12/2026 (Laurent : "il faut les mettre sur autre chose gratuit" / "je veux que la synchronisation
+# se fasse normalement comme avant", migration validée d'abord sur driiveme-sync) : remplace Cloud Run
+# + Cloud Scheduler par ce workflow, qui appelle exactement le même code (runSync() de
+# hiflow-sync.cjs, via run-once.cjs) sans aucun changement de comportement — seul change le
+# déclencheur. runSync() boucle déjà en interne sur tous les convoyeurs ayant un identifiant Hiflow
+# actif (listerUtilisateursHiflowActifs) : aucun identifiant utilisateur à passer ici.
+#
+# IMPORTANT : le cron ci-dessous reste désactivé (commenté) tant que ce workflow n'a pas été validé
+# manuellement (workflow_dispatch) ET que le Cloud Scheduler "hiflow-sync-10min" existant n'a pas été
+# mis en pause — les deux ne doivent jamais tourner en même temps (mêmes tables Supabase partagées).
+on:
+  workflow_dispatch: {}
+  # schedule:
+  #   - cron: '*/10 * * * *'
+
+concurrency:
+  group: hiflow-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: server/hiflow-sync-deploy
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: server/hiflow-sync-deploy/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --omit=dev
+
+      # Évite de retélécharger Chromium (~150 Mo) à chaque exécution (toutes les 10 min, 24h/24) :
+      # mis en cache par version de Playwright, invalidé automatiquement si la version change.
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('server/hiflow-sync-deploy/package-lock.json') }}
+
+      - name: Install Playwright (Chromium)
+        run: npx playwright install --with-deps chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+
+      - name: Install Playwright OS dependencies only (cache hit)
+        run: npx playwright install-deps chromium
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+
+      - name: Run sync
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node run-once.cjs
