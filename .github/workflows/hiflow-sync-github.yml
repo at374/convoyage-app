@@ -7,13 +7,15 @@ name: Hiflow sync (hébergement gratuit GitHub Actions)
 # déclencheur. runSync() boucle déjà en interne sur tous les convoyeurs ayant un identifiant Hiflow
 # actif (listerUtilisateursHiflowActifs) : aucun identifiant utilisateur à passer ici.
 #
-# IMPORTANT : le cron ci-dessous reste désactivé (commenté) tant que ce workflow n'a pas été validé
-# manuellement (workflow_dispatch) ET que le Cloud Scheduler "hiflow-sync-10min" existant n'a pas été
-# mis en pause — les deux ne doivent jamais tourner en même temps (mêmes tables Supabase partagées).
+# 12/12/2026 : validé manuellement (workflow_dispatch, run réussi en 10 min 31 avec le timeout corrigé
+# à 16 min — 1 convoyeur, 611 missions, 17/17 régions OK) et le Cloud Scheduler "hiflow-sync-10min"
+# existant a été mis en Pause (jamais supprimé, pour pouvoir revenir en arrière facilement) — les deux
+# ne doivent jamais tourner en même temps (mêmes tables Supabase partagées). Cron activé, même rythme
+# que l'ancien Cloud Scheduler (10 min).
 on:
   workflow_dispatch: {}
-  # schedule:
-  #   - cron: '*/10 * * * *'
+  schedule:
+    - cron: '*/10 * * * *'
 
 concurrency:
   group: hiflow-sync
