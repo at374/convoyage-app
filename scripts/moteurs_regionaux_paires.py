@@ -34,7 +34,7 @@ for id_,file,b in nets:
     founds={}
     short_pairs={}
     # Les services de montagne peuvent commencer plusieurs semaines après le contrôle.
-    seasonal = id_.startswith(('savoie_s','skibus-','navettes-tignes','navettes-val-disere','navettes-bourg-saint-maurice' ,'paca-palm-tad','rail-cff','rail-tmr','paca-ozcar','aura-montbus','aura-pays-ecrins','navettes-deux-alpes-','alpe-huez-','valmobus-','colette-','meribus-','transaltitude-','tignes_','funiculaire-des-arcs','tra_alti21','plagne_','sainte_foy_','seez_','bourg_','arc_','peisey_','courchevel-cable','mistral-telepherique-','biscabus_'))
+    seasonal = id_ == 'reseau-paco' or id_.startswith(('savoie_s','skibus-','navettes-tignes','navettes-val-disere','navettes-bourg-saint-maurice' ,'paca-palm-tad','rail-cff','rail-tmr','paca-ozcar','aura-montbus','aura-pays-ecrins','navettes-deux-alpes-','alpe-huez-','valmobus-','colette-','meribus-','transaltitude-','tignes_','funiculaire-des-arcs','tra_alti21','plagne_','sainte_foy_','seez_','bourg_','arc_','peisey_','courchevel-cable','mistral-telepherique-','biscabus_'))
     horizon = 60 if seasonal else 8
     dates={start+datetime.timedelta(dd) for dd in range(horizon)}
     # Pour les services saisonniers ponctuels, tester aussi les dates explicitement
