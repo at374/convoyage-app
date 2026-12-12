@@ -206,13 +206,30 @@ function nearbyStops(index,lat,lon,radiusMeters=700){
  }
  return stops.map(stop=>({...stop}));
 }
+// Un même arrêt peut être desservi plusieurs fois pendant une boucle.
+const repeatedBoardings=new WeakMap();
+function uniqueBoarding(times,stopId){
+ if(!times)return false;
+ let repeated=repeatedBoardings.get(times);
+ if(!repeated){
+  const seen=new Set();
+  repeated=new Set();
+  for(const t of times){
+   if(!regularAccess(t.pickup_type))continue;
+   if(seen.has(t.stop_id))repeated.add(t.stop_id);
+   seen.add(t.stop_id);
+  }
+  repeatedBoardings.set(times,repeated);
+ }
+ return !repeated.has(stopId);
+}
 function nearbyDirectTrips(files,index,date,origin,destination,radiusMeters=700){
  if(!origin||!destination)return [];
  const origins=new Map(nearbyStops(index,origin.lat,origin.lon,radiusMeters).map(stop=>[stop.stopId,stop]));
  const destinations=new Map(nearbyStops(index,destination.lat,destination.lon,radiusMeters).map(stop=>[stop.stopId,stop]));
  return directCandidates(files,index,date,origins,destinations).map(trip=>{
   const from=origins.get(trip.from),to=destinations.get(trip.to);
-  return {...trip,originStop:{...from,...(/:(RIOM|VICHY)$/.test(trip.from)?{stopCode:index.stopById.get(trip.from)?.stop_code}:{})},destinationStop:{...to},
+  return {...trip,uniqueBoarding:uniqueBoarding(index.timesByTrip.get(trip.tripId),trip.from),originStop:{...from,...(/:(RIOM|VICHY)$/.test(trip.from)?{stopCode:index.stopById.get(trip.from)?.stop_code}:{})},destinationStop:{...to},
    accessDistanceMeters:from.distanceMeters,egressDistanceMeters:to.distanceMeters};
  });
 }

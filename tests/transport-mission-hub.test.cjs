@@ -1402,6 +1402,21 @@ test('TeMo’b : retard affichable uniquement pour une course, un arrêt et une 
  assert.equal(H.gtfsRealtimeDepartures(message,now-61000).departures.size,0);
  assert.equal(H.gtfsRealtimeDepartures(message,now+301000).departures.size,0);
  assert.throws(()=>H.gtfsRealtimeDepartures(message.subarray(0,-1),now));
+ const prediction=block(3,number(2,Date.parse(planned)/1000+90));
+ const forecastStop=block(2,[...str(4,'stop1'),...prediction]);
+ const raw=new Uint8Array([...block(1,number(3,now/1000)),...block(2,block(3,[...block(1,trip),...forecastStop]))]);
+ const forecast=H.gtfsRealtimeDepartures(raw,now);
+ const unique={...row,uniqueBoarding:true};
+ assert.equal(H.gtfsBoardingUpdate(unique,forecast),null);
+ const estimate=r=>H.gtfsBoardingUpdate(r,forecast,undefined,true);
+ assert.deepEqual(estimate(unique),{minutes:2,timestamp:now,estimated:true});
+ for(const change of [{uniqueBoarding:false},{routeId:'D24'},{frequencyBased:true},
+   {serviceDate:'2026-11-30'},{departure:'2026-11-29T14:40:00Z'},{departure:'2026-11-29T15:52:00Z'}]){
+  assert.equal(estimate({...unique,...change}),null);
+ }
+ const updates=forecast.departures.get(JSON.stringify(['t1','stop1']));
+ updates.push(updates[0]);
+ assert.equal(estimate(unique),null);
 });
 
 test('Retour GPS à 18 h 21 : écarte les trajets partis, même pendant le calcul et au-delà de la fermeture du site',async()=>{

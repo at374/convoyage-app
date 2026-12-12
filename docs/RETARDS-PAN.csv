@@ -89,3 +89,32 @@ pdl-aleop-ler,Aléop Lignes Express régionales,pdl-aleop-ler.zip,GTFS RT Horair
 pdl-aleop-loire-atlantique,Aléop en Loire-Atlantique,pdl-aleop-loire-atlantique.zip,GTFS RT Horaires temps réel réseau ALEOP Pays de la Loire,242,Raccordé,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-trip-update
 pdl-aleop-maine-et-loire,Aléop en Maine-et-Loire,pdl-aleop-maine-et-loire.zip,GTFS RT Horaires temps réel réseau ALEOP Pays de la Loire,108,Raccordé,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-trip-update
 bretagne-guingamp-paimpol,Guingamp-Paimpol Mobilité,bretagne-guingamp-paimpol.zip,Données en temps réel au format GTFS-RT (TripUpdate),68,Raccordé,https://proxy.transport.data.gouv.fr/resource/axeo-guingamp-gtfs-rt-trip-update
+cmonbus_cavaillon,Cmonbus (Cavaillon),cmonbus-cavaillon.zip,GTFS RT réseau Cmonbus,639,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/cc043d19-1258-433c-9d55-5c62fef2d038
+aura-pays-ecrins,Réseau urbain Pays des Écrins,reseau-urbain-pays-des-ecrins.zip,CCPE_Transports publics temps réel,95,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/252fd29f-4a13-4e38-9e9e-6d3c09e9bb5a
+reseau-urbain-l-agglo-en-bus,L’Agglo en Bus — Gap,reseau-urbain-l-agglo-en-bus.zip,GTFS-RT_CAGTD,333,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/11f653e9-0d6a-4e87-8cda-3069b3c6b441
+reseau-urbain-cmonbus,Cmonbus — Cavaillon,reseau-urbain-cmonbus.zip,GTFS RT réseau Cmonbus,639,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/cc043d19-1258-433c-9d55-5c62fef2d038
+paca-taco,Le TACO,reseau-urbain-le-taco.zip,GTFS-RT,161,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/807dd36f-5813-487a-b410-20032bfbe3ad
+reseau-urbain-aleo,Aléo — Moulins Communauté (source directe),reseau-urbain-aleo.zip,GTFS RT ALeo,2935,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/7c1a4aee-6445-4a2e-90aa-250ade5b9e80
+bretagne-lila-presquile,Lila Presqu’île — réseau urbain et scolaire,reseau-urbain-et-scolaire-lila-presqu-ile.zip,Données en temps réel au format GTFS-RT • TripUpdate,222,Raccordé,https://proxy.transport.data.gouv.fr/resource/lila-presquile-cap-atlantique-gtfs-rt-trip-update
+reseau-urbain-glazgo,Glazgo — Auray Quiberon Terre Atlantique,reseau-urbain-glazgo.zip,Données en temps réel au format GTFS-RT,835,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/db7ab07b-daf3-4423-9884-d8d5c659dd13
+reseau-urbain-pondibus,PondiBUS — Pontivy Communauté,reseau-urbain-pondibus.zip,Données en temps réel au format GTFS-RT,254,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/365ca136-0b94-4c28-9931-a812e792e108
+reseau-urbain-mat,MAT — Saint-Malo Agglomération,reseau-urbain-mat.zip,Données en temps réel au format GTFS-RT,441,Raccordé,https://proxy.transport.data.gouv.fr/resource/mat-st-malo-gtfs-rt
+reseau-urbain-yole,Yolé — Challans Gois Communauté,reseau-urbain-yole.zip,Réseau urbain Yolé - Challans,17,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/9073339d-f975-4c1c-8558-a34251df1eab
+pdl-maybus-mayenne,May’bus Mayenne,reseau-urbain-may-bus.zip,Horaires temps-réel du réseau May'bus - Mayenne (GTFS-RT),3,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/6a1ef3cc-13cc-4770-a347-f183dc6accd6
+navettes-bagneres-de-bigorre-la-mongie,Skibus Bagnères-de-Bigorre – La Mongie,navettes-bagneres-de-bigorre-la-mongie.zip,Horaires temps-réel de la station de Bagnères / La Mongie (GTFS-RT),5,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/13e21700-b412-4a2b-9701-93218dbb77ec
+cars-region-loire-l19-l32,Cars Région Loire — lignes 19 et 32,cars-region-loire-lignes-19-et-32.zip,Flux GTFS-Realtime des lignes Cars Région Loire L19 et L32,180,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/4c00d84c-a0c7-41d3-a20c-c58310b08ad0
+a-citadina,A Citadina Porto-Vecchio,a-citadina.zip,Horaires Temps Réels,768,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/a792a365-b5bc-48b8-81eb-512e8e83af08
+capbus-agde,CapBus (Agde),capbus-agde.zip,GTFS-RT CapBus,54,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/7dab24f0-3114-49b9-827d-376d10a4b193
+agglo_bus_gap,L’Agglo en Bus (Gap),agglo-bus-gap.zip,GTFS-RT_CAGTD,333,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/11f653e9-0d6a-4e87-8cda-3069b3c6b441
+lebus_frejus,"Le Bus (Estérel Côte d'Azur : Fréjus, Saint-Raphaël)",lebus-frejus.zip,Horaires en temps réel,3986,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/24e2ecf9-82a3-4bfc-bf86-db6ec81c480f
+ge_lulu_en_bus,Lulu en bus (PETR du Pays du Lunevillois),ge-lulu-en-bus.zip,GTFS-RT,816,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/0e17b681-e017-46e2-a792-b3b6ead2c06c
+ge_ritmo,Ritmo (CA de Haguenau),ge-ritmo.zip,Horaires temps-réel du réseau Ritmo - Haguenau (GTFS-RT),126,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/ae8b5fd2-283a-462c-aa34-27e02f6fc4a5
+tedbus_draguignan,"TEDbus (Draguignan, Dracénie)",tedbus-draguignan.zip,GTFS-RT,1800,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/f32c61d5-30b7-4e06-a05e-a2fc934ba7d9
+alliance_auch,Alliance bus (Auch),alliance-auch.zip,GTFS RT - Réseau Alliance bus - Grand Auch,16,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/6974ab10-1b0f-4c59-aec0-9924bccb8dbc
+tlp_tarbes,"TLP Mobilités (Tarbes, Lourdes)",tlp-tarbes-lourdes.zip,Horaires temps-réel du réseau Tarbes / Lourdes - TLP mobilités (GTFS / GTFS-RT),100,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/38611abb-fb76-4072-8be9-514fdbc4b13a
+tempo_agen,Tempo Bus (Agen),tempo-agen.zip,Données Urbaines Temps Réel,3027,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/37b144db-2013-49ff-9a24-b8396f19655d
+kiceo_vannes,KICEO (Vannes),kiceo-vannes.zip,Données en temps réel au format GTFS-RT (Global),1429,Raccordé,https://proxy.transport.data.gouv.fr/resource/kiceo-vannes-gtfs-rt
+hdf-hopbus-regulier,Hop Bus Flandre,hdf-hopbus-regulier.zip,Le lien pour récupérer le GTFS - RT de Hop Bus,44,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/131da43c-d324-4f98-8481-0c7b20327df1
+papillon-cosne,Papillon Cosne-Cours-sur-Loire,papillon-cosne.zip,GTFS-RT,196,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/60dde12f-09d6-49ec-86c5-300a59119488
+navette-oloron,La Navette Oloron,navette-oloron.zip,Horaires temps-réel du réseau Oloron Sainte-Marie (GTFS-RT),14,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/afee6b6e-2c3f-4317-9d0a-d70540acf8d8
+figeac-le-bus,Figeac – Le Bus,figeac-le-bus.zip,Horaires temps-réel du réseau Figeac - Le Bus (GTFS-RT),30,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/0057d63f-cf69-4d67-8c44-3c546ec7d403

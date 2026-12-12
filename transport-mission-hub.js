@@ -1515,7 +1515,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['reseau-urbain-mat','MAT — Saint-Malo Agglomération','reseau-urbain-mat.zip',[48.486236,-2.02638,48.705359,-1.795744]],
  ['reseau-urbain-surf','SURF — Fougères Agglomération','reseau-urbain-surf.zip',[48.319667,-1.234321,48.37095,-1.147296]],
  ['reseau-urbain-nemus','Némus — Flers Agglo','reseau-urbain-nemus.zip',[48.726472,-0.604081,48.7776,-0.54182]],
- ['reseau-urbain-yole','Yolé — Les Sables-d’Olonne Agglomération','reseau-urbain-yole.zip',[46.82566,-1.9061521051,46.866288,-1.8453583333333334]],
+ ['reseau-urbain-yole','Yolé — Challans Gois Communauté','reseau-urbain-yole.zip',[46.82566,-1.9061521051,46.866288,-1.8453583333333334]],
  ['reseau-urbain-pybus','Pybus — Parthenay-Gâtine','reseau-urbain-pybus.zip',[46.636911,-0.264035,46.654995,-0.21674]],
  ['reseau-urbain-t-bus',"T’Bus — Thouarsais",'reseau-urbain-t-bus.zip',[46.972778,-0.244927,47.004349,-0.173143]],
  ['reseau-urbain-hilagobus-et-gillobus','Hilagobus et Gillobus — Vendée','reseau-urbain-hilagobus-et-gillobus.zip',[46.68261291,-1.97824908,46.77199,-1.90953]],
@@ -2195,6 +2195,36 @@ async function gtfsCacheFetch(r,url,init){
 }
 const BOARDING_REALTIME_FEEDS={
  // Les moteurs partageant une URL réutilisent le même instantané.
+ "cmonbus_cavaillon":{allowForecast:true,name:"Cmonbus (Cavaillon)",url:"https://www.data.gouv.fr/api/1/datasets/r/cc043d19-1258-433c-9d55-5c62fef2d038"},
+ "aura-pays-ecrins":{allowForecast:true,name:"Réseau urbain Pays des Écrins",url:"https://www.data.gouv.fr/api/1/datasets/r/252fd29f-4a13-4e38-9e9e-6d3c09e9bb5a"},
+ "reseau-urbain-l-agglo-en-bus":{allowForecast:true,name:"L’Agglo en Bus — Gap",url:"https://www.data.gouv.fr/api/1/datasets/r/11f653e9-0d6a-4e87-8cda-3069b3c6b441"},
+ "reseau-urbain-cmonbus":{allowForecast:true,name:"Cmonbus — Cavaillon",url:"https://www.data.gouv.fr/api/1/datasets/r/cc043d19-1258-433c-9d55-5c62fef2d038"},
+ "paca-taco":{allowForecast:true,name:"Le TACO",url:"https://www.data.gouv.fr/api/1/datasets/r/807dd36f-5813-487a-b410-20032bfbe3ad"},
+ "reseau-urbain-aleo":{allowForecast:true,name:"Aléo — Moulins Communauté (source directe)",url:"https://www.data.gouv.fr/api/1/datasets/r/7c1a4aee-6445-4a2e-90aa-250ade5b9e80"},
+ "bretagne-lila-presquile":{allowForecast:true,name:"Lila Presqu’île — réseau urbain et scolaire",url:"https://proxy.transport.data.gouv.fr/resource/lila-presquile-cap-atlantique-gtfs-rt-trip-update"},
+ "reseau-urbain-glazgo":{allowForecast:true,name:"Glazgo — Auray Quiberon Terre Atlantique",url:"https://www.data.gouv.fr/api/1/datasets/r/db7ab07b-daf3-4423-9884-d8d5c659dd13"},
+ "reseau-urbain-pondibus":{allowForecast:true,name:"PondiBUS — Pontivy Communauté",url:"https://www.data.gouv.fr/api/1/datasets/r/365ca136-0b94-4c28-9931-a812e792e108"},
+ "reseau-urbain-mat":{allowForecast:true,name:"MAT — Saint-Malo Agglomération",url:"https://proxy.transport.data.gouv.fr/resource/mat-st-malo-gtfs-rt"},
+ "reseau-urbain-yole":{allowForecast:true,name:"Yolé — Challans Gois Communauté",url:"https://www.data.gouv.fr/api/1/datasets/r/9073339d-f975-4c1c-8558-a34251df1eab"},
+ "pdl-maybus-mayenne":{allowForecast:true,name:"May’bus Mayenne",url:"https://www.data.gouv.fr/api/1/datasets/r/6a1ef3cc-13cc-4770-a347-f183dc6accd6"},
+ "navettes-bagneres-de-bigorre-la-mongie":{allowForecast:true,name:"Skibus Bagnères-de-Bigorre – La Mongie",url:"https://www.data.gouv.fr/api/1/datasets/r/13e21700-b412-4a2b-9701-93218dbb77ec"},
+ "cars-region-loire-l19-l32":{allowForecast:true,name:"Cars Région Loire — lignes 19 et 32",url:"https://www.data.gouv.fr/api/1/datasets/r/4c00d84c-a0c7-41d3-a20c-c58310b08ad0"},
+ "a-citadina":{allowForecast:true,name:"A Citadina Porto-Vecchio",url:"https://www.data.gouv.fr/api/1/datasets/r/a792a365-b5bc-48b8-81eb-512e8e83af08"},
+ "capbus-agde":{allowForecast:true,name:"CapBus (Agde)",url:"https://www.data.gouv.fr/api/1/datasets/r/7dab24f0-3114-49b9-827d-376d10a4b193"},
+ "agglo_bus_gap":{allowForecast:true,name:"L’Agglo en Bus (Gap)",url:"https://www.data.gouv.fr/api/1/datasets/r/11f653e9-0d6a-4e87-8cda-3069b3c6b441"},
+ "lebus_frejus":{allowForecast:true,name:"Le Bus (Estérel Côte d'Azur : Fréjus, Saint-Raphaël)",url:"https://www.data.gouv.fr/api/1/datasets/r/24e2ecf9-82a3-4bfc-bf86-db6ec81c480f"},
+ "ge_lulu_en_bus":{allowForecast:true,name:"Lulu en bus (PETR du Pays du Lunevillois)",url:"https://www.data.gouv.fr/api/1/datasets/r/0e17b681-e017-46e2-a792-b3b6ead2c06c"},
+ "ge_ritmo":{allowForecast:true,name:"Ritmo (CA de Haguenau)",url:"https://www.data.gouv.fr/api/1/datasets/r/ae8b5fd2-283a-462c-aa34-27e02f6fc4a5"},
+ "tedbus_draguignan":{allowForecast:true,name:"TEDbus (Draguignan, Dracénie)",url:"https://www.data.gouv.fr/api/1/datasets/r/f32c61d5-30b7-4e06-a05e-a2fc934ba7d9"},
+ "alliance_auch":{allowForecast:true,name:"Alliance bus (Auch)",url:"https://www.data.gouv.fr/api/1/datasets/r/6974ab10-1b0f-4c59-aec0-9924bccb8dbc"},
+ "tlp_tarbes":{allowForecast:true,name:"TLP Mobilités (Tarbes, Lourdes)",url:"https://www.data.gouv.fr/api/1/datasets/r/38611abb-fb76-4072-8be9-514fdbc4b13a"},
+ "tempo_agen":{allowForecast:true,name:"Tempo Bus (Agen)",url:"https://www.data.gouv.fr/api/1/datasets/r/37b144db-2013-49ff-9a24-b8396f19655d"},
+ "kiceo_vannes":{allowForecast:true,name:"KICEO (Vannes)",url:"https://proxy.transport.data.gouv.fr/resource/kiceo-vannes-gtfs-rt"},
+ "hdf-hopbus-regulier":{allowForecast:true,name:"Hop Bus Flandre",url:"https://www.data.gouv.fr/api/1/datasets/r/131da43c-d324-4f98-8481-0c7b20327df1"},
+ "papillon-cosne":{allowForecast:true,name:"Papillon Cosne-Cours-sur-Loire",url:"https://www.data.gouv.fr/api/1/datasets/r/60dde12f-09d6-49ec-86c5-300a59119488"},
+ "navette-oloron":{allowForecast:true,name:"La Navette Oloron",url:"https://www.data.gouv.fr/api/1/datasets/r/afee6b6e-2c3f-4317-9d0a-d70540acf8d8"},
+ "figeac-le-bus":{allowForecast:true,name:"Figeac – Le Bus",url:"https://www.data.gouv.fr/api/1/datasets/r/0057d63f-cf69-4d67-8c44-3c546ec7d403"},
+ // Les moteurs partageant une URL réutilisent le même instantané.
  "rlv":{format:"RIOM",name:"RLV Mobilités Riom",url:"https://proxy.transport.data.gouv.fr/resource/riom-rlv-mobilites-gtfs-rt-trip-update"},
  "mobivie":{format:"VICHY",name:"MobiVie Vichy",url:"https://proxy.transport.data.gouv.fr/resource/mobivie-vichy-gtfs-rt-trip-update"},
  "jvmalin-azalys-blois":{format:"BLOIS",name:"Azalys Blois",url:"https://www.data.gouv.fr/api/1/datasets/r/61d5a03f-311d-4fb1-9c14-dd0c8856af32"},
@@ -2342,10 +2372,19 @@ function gtfsRealtimeDepartures(bytes,now=Date.now()){
    if(!stop||[0n,undefined].includes(first(stop,5))===false)continue;
    const stopId=string(first(stop,4)),event=nested(first(stop,3)),delay=first(event,1);
    const forecast=number(first(event,2))*1000;
-   if(!stopId||typeof delay!=='bigint'||!Number.isFinite(forecast))continue;
+   if(!stopId||!Number.isFinite(forecast))continue;
+   const key=JSON.stringify([tripId,stopId]),list=departures.get(key)||[];
+   // Certains opérateurs ne publient que l'heure de départ prévue.
+   if(delay===undefined){
+    if(route&&/^\d{8}$/.test(date)){
+     list.push({route,date,forecast});
+     departures.set(key,list);
+    }
+    continue;
+   }
+   if(typeof delay!=='bigint')continue;
    const seconds=Number(BigInt.asIntN(32,delay));
    if(Math.abs(seconds)>6*3600)continue;
-   const key=JSON.stringify([tripId,stopId]),list=departures.get(key)||[];
    list.push({route,date,planned:forecast-seconds*1000,seconds});
    departures.set(key,list);
   }
@@ -2369,12 +2408,19 @@ function boardingKeys(row,format){
  if(!trip.startsWith(t)||!stop.startsWith(s)||!route.startsWith(r))return null;
  return [trip.slice(t.length),stop.slice(s.length),route.slice(r.length)];
 }
-function gtfsBoardingUpdate(row,feed,format){
+function gtfsBoardingUpdate(row,feed,format,allowForecast=false){
  if(!row.tripId||!row.from||!row.routeId||!row.serviceDate)return null;
  const planned=ms(row.departure);
  const keys=boardingKeys(row,format);
  if(!keys||!keys.every(Boolean))return null;
  const candidates=feed.departures.get(JSON.stringify([keys[0],keys[1]]))||[];
+ if(allowForecast&&candidates.length===1&&Number.isFinite(candidates[0].forecast)){
+  const x=candidates[0];
+  if(x.route!==keys[2]||x.date!==row.serviceDate.replace(/-/g,'')||row.frequencyBased||row.uniqueBoarding!==true)return null;
+  const delta=x.forecast-planned;
+  if(!(delta>0&&delta<=3600000))return null;
+  return {minutes:Math.ceil(delta/60000),timestamp:feed.timestamp,estimated:true};
+ }
  const matches=candidates.filter(x=>((!format&&!x.route)||x.route===keys[2])&&
   (!x.date||x.date===row.serviceDate.replace(/-/g,''))&&Math.abs(x.planned-planned)<=60000);
  return matches.length===1&&matches[0].seconds>0?{minutes:Math.ceil(matches[0].seconds/60),timestamp:feed.timestamp}:null;
@@ -2471,7 +2517,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=rt-stop-code-20261212');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=rt-forecast-20261212');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -2745,7 +2791,7 @@ function makeProviders(r,opts={}){
       if(snapshot&&!signal?.aborted)for(const journey of journeys){
        if(journey.legs.length!==1)continue;
        const boarding=journey.legs[0],row=boarding.gtfsRaw;
-       const update=row&&gtfsBoardingUpdate(row,snapshot,realtimeSource.format);
+       const update=row&&gtfsBoardingUpdate(row,snapshot,realtimeSource.format,realtimeSource.allowForecast);
        if(update)boarding.gtfsBoardingUpdate={...update,source:realtimeSource.name};
       }
      }
@@ -4811,7 +4857,7 @@ function card(doc,j,labels,expanded=false,task=null){
   }
   li.appendChild(el(doc,'div',null,clock(l.departure)+' '+(l.from||'?')+' → '+clock(l.arrival)+' '+(l.to||'?')+(l.agilePublishedDeparture?' · Heure à l’arrêt, départ affiché par l’opérateur à '+l.agilePublishedDeparture+' · arrivée au plus tard':'')+(l.delayMinutes?' · retard annoncé +'+durationText(l.delayMinutes):'')));
   if(l.gtfsBoardingUpdate&&Date.now()-l.gtfsBoardingUpdate.timestamp<=BOARDING_REALTIME_MAX_AGE){
-   li.appendChild(el(doc,'small',null,(l.gtfsBoardingUpdate.source||'GTFS-RT')+' · retard à la montée : +'+durationText(l.gtfsBoardingUpdate.minutes)+' (flux temps réel)'));
+   li.appendChild(el(doc,'small',null,(l.gtfsBoardingUpdate.source||'GTFS-RT')+(l.gtfsBoardingUpdate.estimated?' · retard estimé à la montée : +':' · retard à la montée : +')+durationText(l.gtfsBoardingUpdate.minutes)+' (flux temps réel)'));
   }
   if(l.kind==='scooter'){
    li.appendChild(el(doc,'small',null,'Tracé calculé (OpenStreetMap, mode vélo) · durée estimée à '+(l.speedKmh||j.scooterSpeedKmh||15)+' km/h : réglages de l’application'));
