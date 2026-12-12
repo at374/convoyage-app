@@ -18233,6 +18233,98 @@
    "resource": "Lien pour la mise à jour du GTFS du réseau Hop Bus",
    "license": "lov2",
    "publisher": "Coeur de Flandre Agglo"
+  },
+  "hdf-nord-pevele": {
+   "network": "Cars du Nord · Pévèle",
+   "file": "hdf-nord-pevele.zip",
+   "sha256": "ad8aaa054bf6f121dc5f31a7187da3e75b8c412b3be468d345bcd1fbc42cb380",
+   "bytes": 132568,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/58babea3-fc7a-4e2d-be16-69936f10e81c",
+   "bounds": [
+    50.325,
+    2.866,
+    50.651,
+    3.444
+   ],
+   "routes": 22,
+   "trips": 480,
+   "stops": 875,
+   "stop_times": 12270,
+   "datasetId": "667005c713503ed936c4be46",
+   "resourceId": 81829,
+   "dataset": "Réseau interurbain et scolaire - Nord (59)",
+   "resource": "Fichier GTFS commercial et scolaire du Nord – Périmètre 2",
+   "license": "notspecified",
+   "publisher": "Région Hauts-de-France"
+  },
+  "hdf-nord-cambresis": {
+   "network": "Cars du Nord · Cambrésis",
+   "file": "hdf-nord-cambresis.zip",
+   "sha256": "a3599020f0c6d2a41b7249e57b84e4a13ca056c3851536aa95dc400973b12699",
+   "bytes": 61117,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/bb4ce18c-af05-4a8c-b7ae-f9c53bdb3fae",
+   "bounds": [
+    50.028,
+    3.021,
+    50.379,
+    3.548
+   ],
+   "routes": 16,
+   "trips": 279,
+   "stops": 499,
+   "stop_times": 5294,
+   "datasetId": "667005c713503ed936c4be46",
+   "resourceId": 81830,
+   "dataset": "Réseau interurbain et scolaire - Nord (59)",
+   "resource": "Fichier GTFS commercial et scolaire du Nord – Périmètre 3A",
+   "license": "notspecified",
+   "publisher": "Région Hauts-de-France"
+  },
+  "hdf-nord-avesnois": {
+   "network": "Cars du Nord · Avesnois",
+   "file": "hdf-nord-avesnois.zip",
+   "sha256": "d90a83e0087bd3524fedb369ef952a719da1e310cda98755820d73c0a1741c1e",
+   "bytes": 110927,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/1e2937e3-d495-44bc-aec0-bd5da085e3a4",
+   "bounds": [
+    49.984,
+    3.496,
+    50.365,
+    4.201
+   ],
+   "routes": 30,
+   "trips": 462,
+   "stops": 817,
+   "stop_times": 10818,
+   "datasetId": "667005c713503ed936c4be46",
+   "resourceId": 81832,
+   "dataset": "Réseau interurbain et scolaire - Nord (59)",
+   "resource": "Fichier GTFS commercial et scolaire du Nord – Périmètre 4",
+   "license": "notspecified",
+   "publisher": "Région Hauts-de-France"
+  },
+  "hdf-mouveo-saint-omer": {
+   "network": "Mouvéo Saint-Omer",
+   "file": "hdf-mouveo-saint-omer.zip",
+   "sha256": "6dd22617283b3649fe3d3f2256073f00c72b3cad56185278a42a2da60b08ecb9",
+   "bytes": 48515,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/a490d239-942a-4206-bed5-cef5a2007bcd",
+   "bounds": [
+    50.607,
+    2.208,
+    50.77,
+    2.489
+   ],
+   "routes": 7,
+   "trips": 407,
+   "stops": 186,
+   "stop_times": 6177,
+   "datasetId": "5ed7997e20371802a7ee1400",
+   "resourceId": 83987,
+   "dataset": "Réseau urbain Mouvéo",
+   "resource": "MOUVEO.zip",
+   "license": "lov2",
+   "publisher": "Communauté d'Agglomération du Pays de Saint-Omer"
   }
  },
  "errors": {

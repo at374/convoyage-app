@@ -1,4 +1,4 @@
-Couronne,PAN,Réseau,Lot 1,Suivi,Tarif,Points communs arrondis à 4 décimales (indice uniquement),Points distincts source,Source
+Couronne,PAN,Réseau,Flux intégré,Suivi,Tarif,Points communs arrondis à 4 décimales (indice uniquement),Points distincts source,Source
 0,83848,Funiculaire des Arcs,,Comparer lignes et calendriers,À vérifier,4,4,https://transport.data.gouv.fr/datasets/funiculaire-des-arcs
 0,84277,Navettes Nav'esapce,,Comparer lignes et calendriers,À vérifier,11,11,https://transport.data.gouv.fr/datasets/navespace
 0,83787,Navettes Skibus Vallée des Belleville,,Comparer lignes et calendriers,À vérifier,134,134,https://transport.data.gouv.fr/datasets/skibus-vallee-des-belleville
@@ -112,9 +112,9 @@ Couronne,PAN,Réseau,Lot 1,Suivi,Tarif,Points communs arrondis à 4 décimales (
 5,83642,Navette Pontorson – Le Mont-Saint-Michel,,Comparer lignes et calendriers,À vérifier,8,8,https://transport.data.gouv.fr/datasets/navette-pontorson-le-mont-saint-michel
 5,81463,Réseau interurbain BreizhGo Car,,Comparer lignes et calendriers,À vérifier,696,696,https://transport.data.gouv.fr/datasets/breizhgo-car
 5,81486,Réseau interurbain BreizhGo Car 35 (expérimentation),,Comparer lignes et calendriers,À vérifier,696,696,https://transport.data.gouv.fr/datasets/breizhgo-35-experimentation
-5,81829,Réseau interurbain et scolaire - Nord (59),,Comparer lignes et calendriers,À vérifier,422,2087,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-scolaire-et-interurbain-59-nord
-5,81830,Réseau interurbain et scolaire - Nord (59),,Comparer lignes et calendriers,À vérifier,56,911,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-scolaire-et-interurbain-59-nord
-5,81832,Réseau interurbain et scolaire - Nord (59),,Comparer lignes et calendriers,À vérifier,36,1356,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-scolaire-et-interurbain-59-nord
+5,81829,Réseau interurbain et scolaire - Nord (59),hdf-nord-pevele,"Lot 2 · variantes S écartées, vérifier accès et réservation",À vérifier,422,2087,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-scolaire-et-interurbain-59-nord
+5,81830,Réseau interurbain et scolaire - Nord (59),hdf-nord-cambresis,"Lot 2 · variantes S écartées, vérifier accès et réservation",À vérifier,56,911,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-scolaire-et-interurbain-59-nord
+5,81832,Réseau interurbain et scolaire - Nord (59),hdf-nord-avesnois,"Lot 2 · variantes S écartées, vérifier accès et réservation · renouveler après le 03/01/2027",À vérifier,36,1356,https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-scolaire-et-interurbain-59-nord
 5,80705,Réseau urbain Ametis,,Comparer lignes et calendriers,À vérifier,727,729,https://transport.data.gouv.fr/datasets/ametis
 5,79151,Réseau urbain Brévibus,,Comparer lignes et calendriers,À vérifier,86,89,https://transport.data.gouv.fr/datasets/reseau-urbain-brevibus
 5,82312,Réseau urbain Cosibus,,Comparer lignes et calendriers,À vérifier,29,29,https://transport.data.gouv.fr/datasets/cosibus-coutances-mer-et-bocage
@@ -129,8 +129,8 @@ Couronne,PAN,Réseau,Lot 1,Suivi,Tarif,Points communs arrondis à 4 décimales (
 5,81975,Réseau urbain Vikibus,,Comparer lignes et calendriers,À vérifier,53,53,https://transport.data.gouv.fr/datasets/vikibus-yvetot-normandie
 5,84327,Réseau urbain Vitobus,,Comparer lignes et calendriers,À vérifier,659,721,https://transport.data.gouv.fr/datasets/mova-ensemble-de-loffre-de-transport-collectif
 6,81464,Réseau interurbain BreizhGo Car,,Comparer lignes et calendriers,À vérifier,428,435,https://transport.data.gouv.fr/datasets/breizhgo-car
-6,83987,Réseau urbain Mouvéo,,Deux versions Saint-Omer à comparer,À vérifier,9,251,https://transport.data.gouv.fr/datasets/transports-en-commun-audomarois-1
-6,83988,Réseau urbain Mouvéo,,Deux versions Saint-Omer à comparer,À vérifier,9,252,https://transport.data.gouv.fr/datasets/transports-en-commun-audomarois-1
+6,83987,Réseau urbain Mouvéo,hdf-mouveo-saint-omer,Lot 2 · export du 30/04/2026 retenu · vérifier exceptions 2027,À vérifier,9,251,https://transport.data.gouv.fr/datasets/transports-en-commun-audomarois-1
+6,83988,Réseau urbain Mouvéo,,Export du 20/04/2026 écarté · 99 passages différents sur 6177 par rapport à 83987 · vérifier auprès du réseau,À vérifier,9,252,https://transport.data.gouv.fr/datasets/transports-en-commun-audomarois-1
 6,81770,Réseau urbain Tilt,,Comparer lignes et calendriers,À vérifier,315,315,https://transport.data.gouv.fr/datasets/tilt-lannion-tregor-communaute
 6,72361,Réseau urbain et scolaire Guingamp-Paimpol Mobilité,,Comparer lignes et calendriers,À vérifier,116,118,https://transport.data.gouv.fr/datasets/reseau-urbain-scolaire-guingamp-paimpol-mobilite
 7,81459,Réseau urbain Ar bus,,Comparer lignes et calendriers,À vérifier,122,122,https://transport.data.gouv.fr/datasets/ar-bus-landerneau-daoulas-transport
