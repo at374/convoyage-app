@@ -527,13 +527,17 @@ function nearbyFrequencyWindows(files,index,date,origin,destination,radiusMeters
 }
 // Ne retenir que les départs isolés sur cette ligne et ce quai dans tout le service du jour.
 function boardingPatterns(files,index,date,rows){
+ if(!rows.length)return;
  const active=servicesForDate(files,date),slots=new Map();
+ for(const row of rows){
+  if(!slots.has(row.routeId))slots.set(row.routeId,new Map());
+  slots.get(row.routeId).set(row.from,[]);
+ }
  for(const [id,t] of index.tripById){
-  if(!active.has(t.service_id))continue;
+  const requested=slots.get(t.route_id);
+  if(!requested||!active.has(t.service_id))continue;
   for(const stop of index.timesByTrip.get(id)||[]){
-   const key=JSON.stringify([t.route_id,stop.stop_id]);
-   if(!slots.has(key))slots.set(key,[]);
-   slots.get(key).push(minutes(stop.departure_time));
+   requested.get(stop.stop_id)?.push(minutes(stop.departure_time));
   }
  }
  for(const row of rows){
@@ -542,7 +546,7 @@ function boardingPatterns(files,index,date,rows){
   if(i<0||i+4>times.length)continue;
   const part=times.slice(i,i+4),start=minutes(part[0].departure_time);
   if(start===null||part.some(t=>minutes(t.departure_time)===null)||new Set(part.map(t=>t.stop_id)).size!==4)continue;
-  const group=slots.get(JSON.stringify([row.routeId,row.from]))||[];
+  const group=slots.get(row.routeId).get(row.from);
   if(group.filter(m=>m===null||Math.abs(m-start)<=10).length!==1)continue;
   row.boardingPattern=part.map(t=>[t.stop_id,Math.round((minutes(t.departure_time)-start)*60000)]);
  }
