@@ -1531,6 +1531,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['pdl-maybus-mayenne','May’bus Mayenne','reseau-urbain-may-bus.zip',[48.288,-0.638,48.313,-0.596]],
  ['bretagne-vitobus-vitre','Vitobus Vitré','reseau-urbain-vitobus.zip',[47.926,-1.403,48.225,-1.066]],
  ['normandie-tiva','TIVA','reseau-urbain-tiva.zip',[48.83,-0.898,48.863,-0.863]],
+ ["hdf-oise-valois", "Oise Valois · Crépy, Roissypôle, Senlis et Nanteuil", "hdf-oise-valois.zip", [49.0106834, 2.5594373, 49.2425806, 2.9150314]],
  ['hdf-interurbain-oise','Réseau interurbain et scolaire de l’Oise (60)','reseau-interurbain-et-scolaire-oise-60.zip',[49.196,1.737,49.698,2.387]],
  ['hdf-scolaire-somme','Réseau scolaire de la Somme (80)','reseau-scolaire-de-la-somme-80.zip',[49.676,1.518,50.312,3.074]],
  ['hdf-ametis-amiens','Ametis Amiens Métropole','reseau-urbain-ametis.zip',[49.835,2.22,49.943,2.398]],

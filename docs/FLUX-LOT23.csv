@@ -1,0 +1,117 @@
+Couronne,Réseau,Format,Contrôle API du 12 décembre 2026,Références PAN GTFS,Départs appariés par archive sur relevé du 12 décembre 2026,Suivi,URL
+0,Réseau urbain Colibri,gtfs-rt,Décodé,79810,79810 → 236,Appariement retrouvé,https://www.data.gouv.fr/api/1/datasets/r/543f962e-3f4d-4bad-bb5e-7bac71f85aef
+0,Réseau urbain EVA'D,gtfs-rt,Décodé,83746,83746 → 0,Aucun appariement sur les extraits testés,https://www.data.gouv.fr/api/1/datasets/r/a8779e50-c43e-4f8d-a7f7-f4f95eeed38a
+0,Réseau urbain Mobivie,gtfs-rt,Décodé,84137,84137 → 0,Aucun appariement sur les extraits testés,https://proxy.transport.data.gouv.fr/resource/mobivie-vichy-gtfs-rt-trip-update
+0,Réseau urbain Mobivie,gtfs-rt,Décodé,84137,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/mobivie-vichy-gtfs-rt-vehicle-position
+0,Réseau urbain RLV Mobilités,gtfs-rt,Décodé,82547,82547 → 0,Aucun appariement sur les extraits testés,https://proxy.transport.data.gouv.fr/resource/riom-rlv-mobilites-gtfs-rt-trip-update
+0,Réseau urbain RLV Mobilités,gtfs-rt,Décodé,82547,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/riom-rlv-mobilites-gtfs-rt-vehicle-position
+0,Réseau urbain Rubis,gtfs-rt,Décodé,84244,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/rubis-bourg-en-bresse-gtfs-rt-vehicle-position
+0,Réseau urbain Rubis,gtfs-rt,Décodé,84244,84244 → 0,Aucun appariement sur les extraits testés,https://proxy.transport.data.gouv.fr/resource/rubis-bourg-en-bresse-gtfs-rt-trip-update
+0,Réseau urbain Saônibus,gtfs-rt,Décodé,79859,,Sans mise à jour de course sur ce relevé,https://www.data.gouv.fr/api/1/datasets/r/10565553-7538-45d8-b8da-d1fa3c681efb
+0,Réseau urbain Star,gtfs-rt,Échec à reprendre,79861,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/46b88327-a75e-44b4-b369-c6f2943145cf
+0,Réseau urbain T2C,gtfs-rt,Décodé,83465,,Archive complète à tester,https://proxy.transport.data.gouv.fr/resource/t2c-clermont-gtfs-rt-trip-update
+0,Réseau urbain Tout'enbus,gtfs-rt,Décodé,81255,81255 → 0,Aucun appariement sur les extraits testés,https://www.data.gouv.fr/api/1/datasets/r/af576ebf-d3a4-4a0f-b692-8ee580cb1877
+1,Réseau urbain AggloBus,gtfs-rt,Décodé,83519,83519 → ?,Lecture à reprendre,https://proxy.transport.data.gouv.fr/resource/agglobus-bourges-gtfs-rt-trip-update
+1,Réseau urbain AggloBus,gtfs-rt,Décodé,83519,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/agglobus-bourges-gtfs-rt-alerts
+1,Réseau urbain Le Vib',gtfs-rt,Décodé,82554,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/le-vib-vierzon-gtfs-rt-vehicle-position
+1,Réseau urbain Le Vib',gtfs-rt,Décodé,82554,82554 → 0,Aucun appariement sur les extraits testés,https://proxy.transport.data.gouv.fr/resource/le-vib-vierzon-gtfs-rt-trip-update
+1,Réseau urbain Le Vib',gtfs-rt,Décodé,82554,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/le-vib-vierzon-gtfs-rt-alerts
+1,Réseau urbain TUM,gtfs-rt,Décodé,8487,8487 → 2,Appariement retrouvé,https://www.data.gouv.fr/api/1/datasets/r/9b9013ec-4cbb-4f18-b44a-1e94088320a8
+1,Trains régionaux ZOU !,gtfs-rt,Décodé,83990 / 84335,,Archive complète à tester,https://www.data.gouv.fr/api/1/datasets/r/a19e1138-12a2-4760-b458-34953849d15a
+1,Trains régionaux ZOU !,gtfs-rt,Décodé,83990 / 84335,,Sans mise à jour de course sur ce relevé,https://www.data.gouv.fr/api/1/datasets/r/bb9bdc1b-8919-4032-928a-5ad8e6e9085a
+2,Réseau interurbain - Dordogne (24),SIRI,Accès ou paramètres requis,82336,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/9242b362-221c-4db6-a16a-9617ed39d85f
+2,Réseau interurbain Rémi,gtfs-rt,Décodé,83530,,Sans mise à jour de course sur ce relevé,https://www.data.gouv.fr/api/1/datasets/r/ddccec19-1f3d-4201-86a7-0d22b40a2d49
+2,Réseau interurbain Rémi,gtfs-rt,Décodé,83530,,Sans mise à jour de course sur ce relevé,https://www.data.gouv.fr/api/1/datasets/r/abf87e83-dde3-4ecb-83ba-3e434ec90251
+2,Réseau interurbain Rémi,gtfs-rt,Décodé,83530,,Archive complète à tester,https://www.data.gouv.fr/api/1/datasets/r/3c060a5c-aa75-45a5-b8c2-d2067086399e
+2,Réseau interurbain bus Proximité ZOU !,gtfs-rt,Décodé,82137,,Sans mise à jour de course sur ce relevé,https://www.data.gouv.fr/api/1/datasets/r/3b8461aa-1ba1-4bc2-b2a4-66d00d1bb816
+2,Réseau interurbain bus Proximité ZOU !,gtfs-rt,Décodé,82137,,Archive complète à tester,https://www.data.gouv.fr/api/1/datasets/r/d1800803-0761-4863-81ca-45348645cdee
+2,Réseau urbain Azalys,gtfs-rt,Décodé,83526,,Sans mise à jour de course sur ce relevé,https://www.data.gouv.fr/api/1/datasets/r/7c58df8c-4c5b-4e2a-ad07-635345745db5
+2,Réseau urbain Azalys,gtfs-rt,Décodé,83526,83526 → 0,Aucun appariement sur les extraits testés,https://www.data.gouv.fr/api/1/datasets/r/61d5a03f-311d-4fb1-9c14-dd0c8856af32
+2,Réseau urbain Azalys,SIRI,Échec à reprendre,83526,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/e9e27e7e-bb75-4a27-8528-422fa005a2b7
+2,Réseau urbain LISATIS,gtfs-rt,Décodé,84087,84087 → 0,Aucun appariement sur les extraits testés,https://www.data.gouv.fr/api/1/datasets/r/eb530fc3-b08f-42a2-a669-0eeeeecee32d
+2,Réseau urbain Transp’Or,gtfs-rt,Décodé,79551 / 84099,79551 → 0 / 84099 → 23,Appariement retrouvé,https://proxy.transport.data.gouv.fr/resource/transpor-gtfs-rt-trip-update
+2,Réseau urbain Transp’Or,gtfs-rt,Décodé,79551 / 84099,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/transpor-gtfs-rt-vehicle-position
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/b4da27b0-28bd-48d5-9157-b40862d11325
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,gtfs-rt,Décodé,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Sans mise à jour de course sur ce relevé,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/a496038d-edbb-48a7-95c3-6c2c44adca62
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/6e925a6d-6c1a-484e-a466-5b512af3ff6e
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/84bc648a-782b-4777-bafd-2b8ad7371e44
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/404cab47-9928-411a-9894-770a53cbb45f
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/f1cfebd5-d276-4c57-a404-b6bd2e4207aa
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/6a78831c-298e-4969-9101-ff7eb4ca9cc4
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/ebd5a8e5-3786-4c94-b7af-a0153827e735
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/54ded415-0314-43c9-844e-b18677d73cfc
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/7b2fa117-c381-4a09-9675-9ee4f99308ba
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/85dd5c99-1b16-456e-a427-7fe3524339b6
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/40a207e8-7b53-451d-83bb-50d6e875def9
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/99e7d3b2-8218-4559-a700-007d9519a1e9
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/c2f860bb-856d-4aa6-8f3c-9a4cd098c125
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/7117b6e9-3faf-4182-bf5f-ec0be6204df0
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/1f16917b-acc8-4b8c-841e-3418105dc4b7
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/e3f83993-e0f5-434a-af76-1f91f7ff341b
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/66df29fa-68c2-4960-bf8c-31f05d585c03
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/1a90c7ea-9ba4-4a6e-97cf-98b320084c2a
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/5c332a03-581d-4b81-b529-aae7d3fc1a4a
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/b7461f00-d707-45d7-b1bd-61ea74e2a7da
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/92d537da-067c-4ffb-8af3-c525b564919a
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/984136de-27d5-4be2-af2b-d76e7cececc2
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/a7386c1f-ca65-4fbc-adf3-7c704c37f8a7
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/75aafd0b-4bc7-406d-a02c-265a074e3308
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/4e02a229-0f1b-493e-95ac-e030a076020b
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/c07007b4-0e70-4b63-a18e-323479f18a48
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/01ded62a-918f-4d43-a4b9-f7ff344f0a9b
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/f7deb3b6-f82f-468a-8cda-4dddf66ec133
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Réponse à vérifier,39589 / 39593 / 39594 / 39595 / 39596 / 39597 / 39601 / 39602 / 80736,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/9dfc84b1-79a8-4193-998f-40e12c88418d
+3,Réseau urbain Illygo,gtfs-rt,Décodé,80586,80586 → 0,Aucun appariement sur les extraits testés,https://www.data.gouv.fr/api/1/datasets/r/476d53cd-374b-41b7-b11a-a158cc9abfaa
+3,Réseau urbain Nosbus,gtfs-rt,Décodé,79576,79576 → 0,Aucun appariement sur les extraits testés,https://www.data.gouv.fr/api/1/datasets/r/8bd532f4-8813-4313-be7c-304b8f8f47a7
+3,Réseau urbain Réso,gtfs-rt,Décodé,79537,79537 → 0,Aucun appariement sur les extraits testés,https://www.data.gouv.fr/api/1/datasets/r/0fbf9dc8-d2db-405d-ade4-fdd04a6f8272
+4,Réseau interurbain Aléop - Pays de la Loire,gtfs-rt,Décodé,80721,,Archive complète à tester,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-trip-update
+4,Réseau interurbain Aléop - Pays de la Loire,gtfs-rt,Décodé,80721,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-vehicle-position
+4,Réseau interurbain Aléop - Pays de la Loire,gtfs-rt,Décodé,80721,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts
+4,Réseau interurbain BreizhGo Car,gtfs-rt,Décodé,81461 / 81462 / 81463 / 81464,,Archive complète à tester,https://www.data.gouv.fr/api/1/datasets/r/54be7908-75c5-43b5-92d1-4b4fe80519b7
+4,Réseau interurbain BreizhGo Car,gtfs-rt,Décodé,81461 / 81462 / 81463 / 81464,,Archive complète à tester,https://www.data.gouv.fr/api/1/datasets/r/fada8938-5689-42a3-b58d-5188690a2d70
+4,Réseau urbain Astrobus,gtfs-rt,Décodé,82140,82140 → 70,Appariement retrouvé,https://proxy.transport.data.gouv.fr/resource/astrobus-lisieux-gtfs-rt-trip-update
+4,Réseau urbain Astrobus,gtfs-rt,Décodé,82140,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/astrobus-lisieux-gtfs-rt-vehicle-position
+4,Réseau urbain Impulsyon,gtfs-rt,Décodé,79520,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/la-roche-sur-yon-ct-gtfs-rt-alerts
+4,Réseau urbain SNgo!,gtfs-rt,Décodé,80655,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/sngo-vernon-gtfs-rt-vehicle-position
+4,Réseau urbain SNgo!,gtfs-rt,Décodé,80655,80655 → 37,Appariement retrouvé,https://proxy.transport.data.gouv.fr/resource/sngo-vernon-gtfs-rt-trip-update
+4,Réseau urbain et scolaire SEMO,gtfs-rt,Décodé,81338,81338 → 419,Appariement retrouvé,https://proxy.transport.data.gouv.fr/resource/seine-eure-semo-gtfs-rt-trip-update
+4,Réseau urbain et scolaire SEMO,gtfs-rt,Décodé,81338,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/seine-eure-semo-gtfs-rt-vehicle-position
+4,Réseau urbain et scolaire SEMO,gtfs-rt,Décodé,81338,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/seine-eure-semo-gtfs-rt-alerts
+4,Réseau urbain et scolaire Sankéo,gtfs-rt,Décodé,83734,83734 → 0,Aucun appariement sur les extraits testés,https://www.data.gouv.fr/api/1/datasets/r/19990c8d-e56f-4a13-afbb-795cddd1a6da
+4,Réseau urbain et scolaire Sankéo,gtfs-rt,Décodé,83734,,Sans mise à jour de course sur ce relevé,https://www.data.gouv.fr/api/1/datasets/r/793437a0-d3df-4b77-89d5-72525d49800b
+4,Réseau urbain l'Bus,gtfs-rt,Décodé,84161,84161 → 0,Aucun appariement sur les extraits testés,https://www.data.gouv.fr/api/1/datasets/r/622b4abe-e029-4a6b-bd59-ef849e9b005f
+5,Réseau urbain Ametis,gtfs-rt,Décodé,80705,,Archive complète à tester,https://proxy.transport.data.gouv.fr/resource/ametis-amiens-gtfs-rt-trip-update
+5,Réseau urbain Ametis,gtfs-rt,Échec à reprendre,80705,,Accès ou réponse à revoir,https://www.data.gouv.fr/api/1/datasets/r/2f880de9-942f-43cd-b77c-f1b6e2af8a21
+5,Réseau urbain Ametis,gtfs-rt,Décodé,80705,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/ametis-amiens-gtfs-rt-alerts
+5,Réseau urbain Ametis,gtfs-rt,Décodé,80705,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/ametis-amiens-gtfs-rt-vehicle-position
+5,Réseau urbain Brévibus,gtfs-rt,Décodé,79151,79151 → 0,Aucun appariement sur les extraits testés,https://www.data.gouv.fr/api/1/datasets/r/dd56dfc5-85b6-43f9-8b1b-8eebd4cb2c2e
+5,Réseau urbain Ficibus,gtfs-rt,Non testé,82311,,Accès ou réponse à revoir,https://proxy.transport.data.gouv.fr/resource/ficibus-fecamp-gtfs-rt-vehicle-position
+5,Réseau urbain Ficibus,gtfs-rt,Décodé,82311,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/ficibus-fecamp-gtfs-rt-trip-update
+5,Réseau urbain Ficibus,gtfs-rt,Décodé,82311,,Sans mise à jour de course sur ce relevé,https://www.data.gouv.fr/api/1/datasets/r/fd40ae51-b748-4065-a341-24e888919b11
+5,Réseau urbain Ficibus,gtfs-rt,Décodé,82311,82311 → 3,Appariement retrouvé,https://www.data.gouv.fr/api/1/datasets/r/b30879dc-089f-4213-8cf6-5f51afb28e4f
+5,Réseau urbain Hobus,gtfs-rt,Décodé,82711,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/hobus-honfleur-gtfs-rt-vehicle-position
+5,Réseau urbain Hobus,gtfs-rt,Décodé,82711,82711 → 13,Appariement retrouvé,https://proxy.transport.data.gouv.fr/resource/hobus-honfleur-gtfs-rt-trip-update
+5,Réseau urbain Hobus,gtfs-rt,Décodé,82711,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/hobus-honfleur-gtfs-rt-alerts
+5,Réseau urbain MOCA,gtfs-rt,Décodé,82309,82309 → 21,Appariement retrouvé,https://proxy.transport.data.gouv.fr/resource/moca-caux-austreberthe-gtfs-rt-trip-update
+5,Réseau urbain MOCA,gtfs-rt,Décodé,82309,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/moca-caux-austreberthe-gtfs-rt-vehicle-position
+5,Réseau urbain MOCA,gtfs-rt,Décodé,82309,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/moca-caux-austreberthe-gtfs-rt-alert
+5,Réseau urbain MOCA,gtfs-rt,Décodé,82309,82309 → 0,Aucun appariement sur les extraits testés,https://proxy.transport.data.gouv.fr/resource/moca-caux-austreberthe-gtfs-rt
+5,Réseau urbain Néva,gtfs-rt,Décodé,82721,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/neva-granville-gtfs-rt-alerts
+5,Réseau urbain Néva,gtfs-rt,Décodé,82721,82721 → 14,Appariement retrouvé,https://proxy.transport.data.gouv.fr/resource/neva-granville-gtfs-rt-trip-update
+5,Réseau urbain Néva,gtfs-rt,Décodé,82721,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/neva-granville-gtfs-rt-vehicle-position
+5,Réseau urbain Vikibus,gtfs-rt,Décodé,81975,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/vikibus-yvetot-gtfs-rt-service-alert
+5,Réseau urbain Vikibus,gtfs-rt,Décodé,81975,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/vikibus-yvetot-gtfs-rt-trip-update
+5,Réseau urbain Vikibus,gtfs-rt,Décodé,81975,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/vikibus-yvetot-gtfs-rt-vehicle-position
+5,Réseau urbain Vitobus,gtfs-rt,Décodé,84327,84327 → 5,Appariement retrouvé,https://www.data.gouv.fr/api/1/datasets/r/19c43179-d9c2-46b1-972b-508729e9cc5b
+6,Réseau urbain Mouvéo,gtfs-rt,Décodé,83988,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/mouveo-saint-omer-gtfs-rt-vehicle-position
+6,Réseau urbain Mouvéo,gtfs-rt,Décodé,83988,83988 → 808,Appariement retrouvé,https://proxy.transport.data.gouv.fr/resource/mouveo-saint-omer-gtfs-rt-trip-update
+6,Réseau urbain SITAC,gtfs-rt,Décodé,83807,,Archive complète à tester,https://www.data.gouv.fr/api/1/datasets/r/a6086d6b-049b-4fe8-b52a-4bdcf863db83
+6,Réseau urbain Tilt,gtfs-rt,Décodé,81770,81770 → 0,Aucun appariement sur les extraits testés,https://www.data.gouv.fr/api/1/datasets/r/efbce591-9baa-430d-a60b-6066d6d891cb
+6,Réseau urbain et scolaire Guingamp-Paimpol Mobilité,gtfs-rt,Décodé,72361,72361 → 0,Aucun appariement sur les extraits testés,https://proxy.transport.data.gouv.fr/resource/axeo-guingamp-gtfs-rt-trip-update
+6,Réseau urbain et scolaire Guingamp-Paimpol Mobilité,gtfs-rt,Décodé,72361,,Sans mise à jour de course sur ce relevé,https://proxy.transport.data.gouv.fr/resource/axeo-guingamp-gtfs-rt-vehicle-position
+7,Réseau urbain Ar bus,gtfs-rt,Décodé,81459,81459 → 0,Aucun appariement sur les extraits testés,https://www.data.gouv.fr/api/1/datasets/r/613f9061-2d91-4a59-bc9b-26b69428ff87
+9,Réseau urbain Agglobus,gtfs-rt,Décodé,83304,83304 → 0,Aucun appariement sur les extraits testés,https://www.data.gouv.fr/api/1/datasets/r/04d16002-0d63-4ee2-ae09-b67f24a8f652
+9,Réseau urbain Agglobus,gtfs-rt,Décodé,83304,,Sans mise à jour de course sur ce relevé,https://www.data.gouv.fr/api/1/datasets/r/16f3e3ea-8527-4a6a-a37e-2b7eb312da51
+9,Réseau urbain CarSud,gtfs-rt,Décodé,81183,81183 → 0,Aucun appariement sur les extraits testés,https://www.data.gouv.fr/api/1/datasets/r/146fe36f-16c5-44bc-ac1a-06c0fedcc4dd
+9,Réseau urbain Move,gtfs-rt,Décodé,82832,82832 → 0,Aucun appariement sur les extraits testés,https://www.data.gouv.fr/api/1/datasets/r/68fc6b99-b51c-4a3c-9740-2edbc4a705bf
