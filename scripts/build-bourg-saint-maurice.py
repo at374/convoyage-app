@@ -170,14 +170,20 @@ def osm_stop_candidates(label):
             name_variants.append(label[len(article):])
             break
     allowed_names = {normalize(name) for name in name_variants}
-    pattern = "^(?:" + "|".join(re.escape(name) for name in name_variants) + ")$"
-    query = (
-        '[out:json][timeout:15];('
-        'nwr["name"~"' + pattern + '",i]["highway"="bus_stop"](45.56,6.72,45.63,6.85);'
-        'nwr["name"~"' + pattern + '",i]["public_transport"="platform"](45.56,6.72,45.63,6.85);'
-        'nwr["name"~"' + pattern + '",i]["public_transport"="stop_position"](45.56,6.72,45.63,6.85);'
-        ');out center;'
+    selectors = []
+    transport_tags = (
+        '["highway"="bus_stop"]',
+        '["public_transport"="platform"]',
+        '["public_transport"="stop_position"]',
     )
+    for name in name_variants:
+        pattern = "^" + re.escape(name) + "$"
+        for transport_tag in transport_tags:
+            selectors.append(
+                'nwr["name"~"' + pattern + '",i]' + transport_tag
+                '(45.56,6.72,45.63,6.85);'
+            )
+    query = '[out:json][timeout:15];(' + "".join(selectors) + ');out center;'
     errors = []
     payload = None
     for endpoint in OVERPASS_ENDPOINTS:
