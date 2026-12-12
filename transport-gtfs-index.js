@@ -223,11 +223,27 @@ function uniqueBoarding(times,stopId){
  }
  return !repeated.has(stopId);
 }
+// 12/12/2026 (Laurent : Sibra Annecy GTFS à 205 s dans le diagnostic, « départs retenus » listés deux fois
+// à l'identique) : launch() (transport-mission-hub.js) appelle CE moteur plusieurs fois pour la MÊME
+// mission — une fois par « variante » de fenêtre horaire (milieu de journée, avant ouverture…) — et cette
+// fonction ne dépend QUE de (index, date, origin, destination, radiusMeters), jamais de la fenêtre horaire
+// elle-même (le filtrage par heure a lieu en aval, variante par variante) : deux variantes avec les mêmes
+// points et la même date recalculaient donc deux fois, pour rien, tout le balayage des horaires (dont le
+// double listage observé n'est qu'un symptôme visible). nearbyStops() ci-dessous a déjà son propre cache
+// (nearbyStopsCache), mais pas directCandidates() juste en dessous, qui fait le vrai travail coûteux
+// (parcours des horaires). Même principe de cache que nearbyStopsCache, par flux (WeakMap sur `index`,
+// jamais partagé entre deux flux différents ni entre deux sessions).
+const nearbyDirectTripsCache=new WeakMap();
 function nearbyDirectTrips(files,index,date,origin,destination,radiusMeters=700){
  if(!origin||!destination)return [];
+ let cache=nearbyDirectTripsCache.get(index);
+ if(!cache){cache=new Map();nearbyDirectTripsCache.set(index,cache);}
+ const key=JSON.stringify([date,origin.lat,origin.lon,destination.lat,destination.lon,radiusMeters]);
+ const saved=cache.get(key);
+ if(saved)return saved.map(trip=>({...trip}));
  const origins=new Map(nearbyStops(index,origin.lat,origin.lon,radiusMeters).map(stop=>[stop.stopId,stop]));
  const destinations=new Map(nearbyStops(index,destination.lat,destination.lon,radiusMeters).map(stop=>[stop.stopId,stop]));
- return directCandidates(files,index,date,origins,destinations).map(trip=>{
+ const result=directCandidates(files,index,date,origins,destinations).map(trip=>{
   const from=origins.get(trip.from),to=destinations.get(trip.to);
   const raw=/^tbm[0-9]+$/.test(trip.tripId)&&index.tripById.get(trip.tripId);
   const ineo=raw&&/^\d+$/.test(raw.ineo_id_course)&&/^\d+$/.test(raw.ineo_id_jour)
@@ -236,6 +252,11 @@ function nearbyDirectTrips(files,index,date,origin,destination,radiusMeters=700)
   return {...trip,...rubis,...ineo,uniqueBoarding:uniqueBoarding(index.timesByTrip.get(trip.tripId),trip.from),originStop:{...from,...(/:(RIOM|VICHY|RUBIS)$/.test(trip.from)?{stopCode:index.stopById.get(trip.from)?.stop_code}:{})},destinationStop:{...to},
    accessDistanceMeters:from.distanceMeters,egressDistanceMeters:to.distanceMeters};
  });
+ if(result.length<=2000){
+  cache.set(key,result);
+  if(cache.size>64)cache.delete(cache.keys().next().value);
+ }
+ return result.map(trip=>({...trip}));
 }
 const tripsServingStops=new WeakMap();
 function tripsAtStops(index,...stopGroups){
