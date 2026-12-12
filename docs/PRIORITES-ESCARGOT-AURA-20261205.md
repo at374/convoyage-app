@@ -31,4 +31,7 @@ Le calendrier connu expirait le 28/08/2026. Rechercher une source hiver 2026/202
 
 ## Journal de vérification — 12/12/2026
 
-Les horaires et dates ci-dessus ont été vérifiés auprès des pages et documents officiels cités. Le résultat réel dans BusCheckIn confirme les départs du 14/12, mais ne valide pas toute l'offre ni toutes les périodes. Aucune modification du GTFS ni aucun déploiement Proxim'iTi n'est contenu dans cette mise à jour documentaire. La carte GitHub est reconstruite automatiquement lors des changements du dépôt; sa reconstruction ne constitue pas, à elle seule, une validation des courses ou des marches.
+- Proxim’iTi : PR #853 fusionnée ; workflows de tests de code, transport, GPS, marche IGN et carte validés. La page BusCheckIn réelle confirme les 07:35 et 08:10 du 14/12 à Bonneville Gare. Le routeur Valhalla réel a retourné 123 m + 74 m pour les coordonnées de contrôle.
+- Valmorel : la page officielle et le PDF d’hiver 2026–2027 ont été relus le 12/12. Le build GTFS courant indique toujours « aucune course » et l’archive `data/gtfs/valmobus-valmorel.zip` est absente ; l’intégration reste à faire.
+- Bourg-Saint-Maurice : la page officielle montre les nouvelles grilles A/B d’hiver à partir du 12/12. L’archive GTFS existante s’arrête au 04/12 ; les flux hiver distincts déjà publiés ne justifient pas de prolonger ce fichier.
+- Cette mise à jour corrige la carte et la feuille de route avec ces états vérifiés. Elle ne modifie aucun horaire de transport ni aucun moteur.
