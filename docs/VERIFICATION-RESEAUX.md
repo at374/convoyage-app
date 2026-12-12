@@ -10,7 +10,7 @@ Généré le 2026-12-12 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 |---|---|---|
 | Sélection des flux pour les correspondances à 3 réseaux | Corrigée : les GTFS les plus proches du départ et de l'arrivée sont conservés avant la limite de chargement. Le test bus→TER→bus qui échouait passe. | Le tri par emprise seule pouvait supprimer le flux Sibra d'Épagny avant le calcul. |
 | GTFS réel Épagny → Annemasse, 18/12/2026 | Une liaison Sibra → SNCF → TAC est retrouvée dans les archives GTFS publiées. Le calcul brut retourne 7 008 variantes et atteint son budget temporel. | Existence du chaînage vérifiée ; complétude, dédoublonnage et marches porte-à-porte restent à valider avant de déclarer tous les résultats réalisables. |
-| Proxim'iTi 460/461, 14/12/2026 | Toujours bloqué : 20 courses présentes dans l'archive, aucun service actif ce jour-là. | La fiche officielle et son calendrier saisonnier ne sont pas encore intégrés ; ne pas présenter cette couverture comme disponible. |
+| Proxim'iTi 460/461, 14/12/2026 | Le moteur renvoie les horaires officiels 461 07:35→09:00 et 08:10→09:35 entre Bonneville Gare et La Clusaz Gare routière ; calendrier officiel de 193 jours intégré (14/12/2026–10/07/2027). | Données horaires vérifiées par rapport à la fiche PDF et au résultat BusCheckIn. Les marches sur routeur réel et la réservation restent à vérifier ; garder le statut non confirmé tant que ces marches ne sont pas calculées. |
 
 Cette note de routage est une vérification ciblée ; le tableau exhaustif ci-dessous reste celui du dernier rebuild complet.
 
