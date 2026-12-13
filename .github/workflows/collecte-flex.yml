@@ -1,0 +1,22 @@
+name: Collecte des archives GTFS-Flex
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/collecte_flex.py'
+      - '.github/workflows/collecte-flex.yml'
+permissions:
+  contents: read
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/collecte_flex.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sources-flex
+          path: audit/flex/
+          compression-level: 0
+          retention-days: 30
