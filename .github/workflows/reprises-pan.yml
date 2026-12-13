@@ -1,0 +1,45 @@
+name: Reprise GTFS et API nationales
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/collecte_reprises.py'
+      - '.github/workflows/reprises-pan.yml'
+permissions:
+  contents: read
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install gtfs-realtime-bindings defusedxml
+      - run: python3 scripts/collecte_reprises.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bilan-reprises
+          path: audit/reprises/bilan.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horaires-aura
+          path: audit/reprises/gtfs/aura/
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horaires-autres
+          path: audit/reprises/gtfs/autres/
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horaires-idf
+          path: audit/reprises/gtfs/idf/
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: releves-api
+          path: audit/lot-api/
+          retention-days: 7
