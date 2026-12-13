@@ -94,7 +94,8 @@
   "searchAliases": {
     "La Demeurance": [
       "La Déménuance",
-      "La Demuance"
+      "La Demuance",
+      "La Demurance"
     ],
     "Camping Caravaneige": [
       "Camping Galaventure",
@@ -103,12 +104,19 @@
     "La Curia": [
       "Rés. Le Hameau de Valloire"
     ],
-    "Crêt de la Brive": [
-      "Télécabine du Crêt de la Brive"
-    ],
     "Rés. La Vallée d’Or": [
       "Les chalets de la vallée d’Or"
     ]
   },
-  "aliasPolicy": "Historical search hints only; verify current boarding platform before publishing."
+  "aliasPolicy": "Historical search hints only; verify current boarding platform before publishing.",
+  "distinctStopWarnings": [
+    {
+      "names": [
+        "Crêt de la Brive",
+        "Télécabine du Crêt de la Brive"
+      ],
+      "source": "https://savoie.transdev.com/wp-content/uploads/2022/06/Navette-Estibus-Valloire.pdf#page=2",
+      "rule": "Do not merge without current official confirmation"
+    }
+  ]
 }
