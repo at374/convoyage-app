@@ -1,0 +1,49 @@
+name: Inventaire national NeTEx
+on:
+  workflow_dispatch:
+    inputs:
+      collecte:
+        description: Numéro d’exécution de la collecte nationale
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - 'scripts/lot_netex.py'
+      - '.github/workflows/lot-netex.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.collecte }}
+        run: |
+          if [ -z "$RUN" ]; then
+            RUN=$(gh run list -R "$GITHUB_REPOSITORY" --workflow collecte-escargot.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run }}
+          name: inventaire-escargot
+          path: audit/essai
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run }}
+          name: netex-a-verifier
+          path: audit/essai/netex
+      - run: python3 -I scripts/lot_netex.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bilan-netex
+          path: audit/essai/netex.json
+          if-no-files-found: error
