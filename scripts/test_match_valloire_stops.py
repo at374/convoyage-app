@@ -18,5 +18,14 @@ class StopMatchingTests(unittest.TestCase):
         self.assertEqual(len(result['Centre']['candidates']),2)
         self.assertEqual(result['Centre']['status'],'review_required')
 
+    def test_platform_and_position_warning(self):
+        nodes=[{'type':'node','id':1,'lat':45.16,'lon':6.42,'tags':{'name':'Centre','public_transport':'platform','fixme':'position'}},
+               {'type':'node','id':2,'lat':45.16,'lon':6.42,'tags':{'name':'Centre','public_transport':'stop_position'}}]
+        result=match({'patterns':[{'stops':['Centre']}]},{'elements':nodes})['Centre']
+        self.assertTrue(result['candidates'][0]['platform'])
+        self.assertEqual(result['candidates'][0]['positionWarning'],'position')
+        self.assertFalse(result['candidates'][1]['platform'])
+        self.assertEqual(result['status'],'review_required')
+
 if __name__=='__main__':
     unittest.main()
