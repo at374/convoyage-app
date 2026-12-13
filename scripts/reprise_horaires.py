@@ -55,7 +55,14 @@ def sample(z,row):
     tables={'routes':[routes[k] for k in selected],'trips':list(selected.values()),'agency':list(records(z,'agency'))}
     for t in tables['trips']:t.pop('shape_id',None)
     tables['stop_times']=[r for r in records(z,'stop_times') if r['trip_id'] in ids]
-    stops={r['stop_id'] for r in tables['stop_times']}
+    times=tables['stop_times']
+    windows={(t.get('start_pickup_drop_off_window'),t.get('end_pickup_drop_off_window')) for t in times if t.get('start_pickup_drop_off_window') and t.get('end_pickup_drop_off_window')}
+    if windows:
+        row['plages']=sorted(windows)
+    stops={r['stop_id'] for r in times if r.get('stop_id')}
+    if not stops:
+        row['etat']='Plages GTFS-Flex à vérifier' if windows else 'Aucun arrêt fixe sur les courses retenues'
+        return
     for r in records(z,'stops'):
         if r['stop_id'] in stops and r.get('parent_station'):stops.add(r['parent_station'])
     tables['stops']=[r for r in records(z,'stops') if r['stop_id'] in stops]
@@ -89,6 +96,8 @@ def fetch(item):
             sample(archive,row)
     except urllib.error.HTTPError as e:
         row.update(etat='HTTP '+str(e.code),_retry=e.code in (408,500,502,503,504))
+    except KeyError as e:
+        row['etat']='Champ absent · '+str(e.args[0])
     except OSError:
         row.update(etat='Erreur réseau',_retry=True)
     except Exception as e:
@@ -100,4 +109,9 @@ if __name__=='__main__':
     with open('docs/ESSAIS-GTFS.csv',encoding='utf-8') as f:
         rows=[r for r in csv.reader(f) if r[3].startswith(('Aucun','GTFS exceeds','ZIP64'))]
     results=collect(rows,fetch,workers=6)
+    local={}
+    for path in Path('data/gtfs').glob('*.zip'):
+        local[hashlib.sha256(path.read_bytes()).hexdigest()]=path.name
+    for row in results:
+        row['identique']=local.get(row.get('sha256'))
     (root/'sources.json').write_text(json.dumps(dict(debut=today.isoformat(),fin=days[-1].isoformat(),rows=results)))
