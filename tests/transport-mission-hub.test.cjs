@@ -2440,3 +2440,13 @@ test('Avis Rémi et Aléop · conserver le département et isoler les préfixes 
  assert.equal(H.noticeRoute('REMI45:Line:3','ALEOP_NOTICE'),null);
  assert.equal(H.noticeRoute('ALEOP:Line:3','REMI_NOTICE'),null);
 });
+
+test('Avis VIB et Impulsyon · ne pas confondre deux lignes portant le même numéro',()=>{
+ const vib='VIERZON:Line:1',imp='LA_ROCHE_SUR_YON:Line:1';
+ assert.equal(H.noticeRoute(vib,'VIB_NOTICE'),'1');
+ assert.equal(H.noticeRoute(imp,'IMPULSYON_NOTICE'),'1');
+ assert.equal(H.noticeRoute(imp,'VIB_NOTICE'),null);
+ assert.equal(H.noticeRoute(vib,'IMPULSYON_NOTICE'),null);
+ assert.equal(H.noticeRoute('1','VIB_NOTICE'),null);
+ assert.equal(H.noticeRoute('LA_ROCHE_SUR_YON:Line:1:LOC','IMPULSYON_NOTICE'),null);
+});
