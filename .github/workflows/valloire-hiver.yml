@@ -22,6 +22,7 @@ jobs:
             data/staging
             data/gtfs/valloire-hiver.zip
             transport-gtfs-index.js
+            transport-walking.js
           sparse-checkout-cone-mode: false
       - run: node scripts/check_valloire_index.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_*valloire*.py'
@@ -56,3 +57,24 @@ jobs:
           name: valloire-gtfs
           path: valloire.zip
           if-no-files-found: ignore
+      - name: Marche S40 Centre vers Centre et Cinéma
+        continue-on-error: true
+        run: |
+          node <<'JS'
+          const {validateIGN}=require('./transport-walking.js')
+          const from={lat:45.164081,lon:6.427617}
+          ;(async()=>{
+          for(const to of [{lat:45.164214,lon:6.430022},{lat:45.164116,lon:6.427523}]){
+            for(const resource of ['bdtopo-osrm','bdtopo-valhalla']){
+              const url=new URL('https://data.geopf.fr/navigation/itineraire')
+              url.search=new URLSearchParams({resource,start:from.lon+','+from.lat,end:to.lon+','+to.lat,profile:'pedestrian',optimization:'shortest',geometryFormat:'geojson',distanceUnit:'meter',timeUnit:'second',crs:'EPSG:4326'})
+              try{
+                const res=await fetch(url,{signal:AbortSignal.timeout(15000)})
+                if(!res.ok)throw Error(res.status)
+                const r=validateIGN(await res.json(),from,to)
+                console.log('MARCHE',resource,to.lon,r.distanceMeters,r.durationSeconds,r.startGapMeters,r.endGapMeters,r.endpointsMatched)
+              }catch(e){console.log('IGN indisponible',e.message)}
+            }
+          }
+          })()
+          JS
