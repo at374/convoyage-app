@@ -1,4 +1,5 @@
 """PAN : réinterroger les petites archives déjà importées, sans modifier la production."""
+import argparse
 import json
 from concurrent.futures import ThreadPoolExecutor
 from collecte_escargot import ROOT, probe
@@ -8,6 +9,9 @@ from collecte_escargot import norm
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--zone', choices=['0-2','3-4','5-9'], default='0-2')
+    low, high = map(int, parser.parse_args().zone.split('-'))
     folder = ROOT/'audit/escargot'
     (folder/'gtfs').mkdir(parents=True, exist_ok=True)
     data = ROOT/'data/gtfs'
@@ -16,7 +20,7 @@ def main():
     urls = {v['origin'] for v in networks.values() if v.get('importedAt') and v['bytes'] < 800000}
     rows = []
     for item in inventory:
-        if item['format'] != 'gtfs' or item['couronne'] > 2 or item['url'] not in urls:
+        if item['format'] != 'gtfs' or not low <= item['couronne'] <= high or item['url'] not in urls:
             continue
         if re.search(ALPES, norm(item['nom'])) or not str(item['id']).isdigit():
             continue
