@@ -2450,3 +2450,21 @@ test('Avis VIB et Impulsyon · ne pas confondre deux lignes portant le même num
  assert.equal(H.noticeRoute('1','VIB_NOTICE'),null);
  assert.equal(H.noticeRoute('LA_ROCHE_SUR_YON:Line:1:LOC','IMPULSYON_NOTICE'),null);
 });
+
+test('Avis sans ligne · quai exact, opérateur, doublons et périmètre',()=>{
+ const field=(n,p)=>[8*n+2,p.length,...p],str=(n,t)=>field(n,[...Buffer.from(t)]);
+ const now=Date.parse('2026-12-12T10:00:00Z');
+ const num=(n,v)=>{const a=[8*n];while(v>127){a.push(128+v%128);v=Math.floor(v/128);}return [...a,v];};
+ const stop=str(5,'quai-A'),title=field(10,field(1,str(1,'Quai fermé')));
+ const snapshot=(...targets)=>H.gtfsLineNotices(new Uint8Array([
+  ...field(1,num(3,now/1000)),...field(2,field(5,[...targets.flatMap(t=>field(5,t)),...title]))]),now,'A');
+ const read=(feed,from='quai-A',routeId='12')=>H.noticesAtDeparture(feed,{routeId,from,departure:now});
+ const feed=snapshot(stop,[...stop,...str(2,'12')]);
+ assert.deepEqual(read(feed),['Quai fermé']);
+ assert.deepEqual(read(feed,'quai-A','13'),['Quai fermé']);
+ assert.deepEqual(read(feed,'quai-B'),[]);
+ assert.deepEqual(read(snapshot([...stop,...str(1,'A')])),['Quai fermé']);
+ for(const extra of [str(1,'B'),str(2,''),num(6,1),field(4,[])])
+  assert.deepEqual(read(snapshot([...stop,...extra])),[]);
+ assert.deepEqual(read(snapshot(str(1,'A'))),[]);
+});

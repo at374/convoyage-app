@@ -2428,6 +2428,7 @@ async function boundedBoardingBytes(response,limit){
 const BOARDING_REALTIME_MAX_AGE=5*60000;
 // Les avis de ces réseaux sont inclus dans le flux des départs.
 const COMBINED_NOTICE_AGENCIES=new Map([
+ ["lebus_frejus",""],
  ["citibus_narbonne", "1"],
  ["cmonbus_cavaillon", "Cmonbus – LMV"],
  ["reseau-urbain-cmonbus", "Cmonbus – LMV"],
@@ -2536,7 +2537,7 @@ function gtfsLineNotices(bytes,now=Date.now(),agency=''){
 }
 function readLineNotices({first,nested,string,number},feed,now,agency){
  const header=nested(first(feed,1)),timestamp=number(first(header,3))*1000;
- const routes=new Map();
+ const routes=new Map(),stops=new Map();
  if(!Number.isFinite(timestamp)||timestamp>now+60000||now-timestamp>BOARDING_REALTIME_MAX_AGE||first(header,2)===1n)return null;
  function label(field){
   let fallback='';
@@ -2569,21 +2570,24 @@ function readLineNotices({first,nested,string,number},feed,now,agency){
   for(const value of alert.get(5)||[]){
    const target=nested(value),route=string(first(target,2));
    // Ne pas généraliser à la ligne une alerte limitée à un arrêt, une course ou un sens.
-   if(!route||[...target.keys()].some(k=>k!==1&&k!==2&&k!==5))continue;
+   if(!target||[...target.keys()].some(k=>k!==1&&k!==2&&k!==5))continue;
    const stop=string(first(target,5));
-   if(target.has(5)&&!stop)continue;
+   if((target.has(5)&&!stop)||(target.has(2)&&!route)||(!route&&!stop))continue;
    if(target.has(1)&&(!agency||string(first(target,1))!==agency))continue;
-   if(!routes.has(route))routes.set(route,[]);
-   routes.get(route).push({stop,periods,message:message.length>450?message.slice(0,447)+'…':message});
+   const map=route?routes:stops,key=route||stop;
+   if(!map.has(key))map.set(key,[]);
+   map.get(key).push({stop,periods,message:message.length>450?message.slice(0,447)+'…':message});
   }
  }
- return {timestamp,routes};
+ return {timestamp,routes,stops};
 }
 function noticesAtDeparture(snapshot,row){
  const departure=ms(row?.departure);
- if(!snapshot||!row?.routeId||!Number.isFinite(departure))return [];
+ if(!snapshot||!row||!Number.isFinite(departure))return [];
  const messages=new Set();
- for(const {stop,periods,message} of snapshot.routes.get(row.routeId)||[]){
+ const line=snapshot.routes.get(row.routeId)||[];
+ const boarding=row.from&&snapshot.stops?.get(row.from);
+ for(const {stop,periods,message} of boarding?line.concat(boarding):line){
   if(stop&&stop!==row.from)continue;
   if(!periods.length||periods.some(([start,end])=>start<=departure&&departure<end))messages.add(message);
  }
@@ -3537,7 +3541,8 @@ function makeProviders(r,opts={}){
         const leg=journey.legs[0],row=leg.gtfsRaw;
         if(!row)continue;
         const routeId=noticeRoute(row.routeId,noticeSource?noticeSource.format:realtimeSource?.format);
-        const messages=noticesAtDeparture(snapshot,{routeId,from:row.from,departure:row.departure});
+        const from=noticeSource?.format==='ALEOP_NOTICE'?row.from?.match(/^ALEOP:Quay:([^:]+)$/)?.[1]:row.from;
+        const messages=noticesAtDeparture(snapshot,{routeId,from,departure:row.departure});
         if(messages.length)leg.gtfsLineNotices={timestamp:snapshot.timestamp,messages};
        }
       }
@@ -5641,7 +5646,7 @@ function card(doc,j,labels,expanded=false,task=null){
   li.appendChild(el(doc,'div',null,clock(l.departure)+' '+(l.from||'?')+' → '+clock(l.arrival)+' '+(l.to||'?')+(l.agilePublishedDeparture?' · Heure à l’arrêt, départ affiché par l’opérateur à '+l.agilePublishedDeparture+' · arrivée au plus tard':'')+(l.delayMinutes?' · retard annoncé +'+durationText(l.delayMinutes):'')));
   if(l.gtfsLineNotices&&Date.now()-l.gtfsLineNotices.timestamp<=BOARDING_REALTIME_MAX_AGE){
    const notes=el(doc,'details','cp-hub-steps');
-   notes.appendChild(el(doc,'summary',null,'Informations de ligne ('+l.gtfsLineNotices.messages.length+')'));
+   notes.appendChild(el(doc,'summary',null,'Informations de ligne et d’arrêt ('+l.gtfsLineNotices.messages.length+')'));
    for(const message of l.gtfsLineNotices.messages)notes.appendChild(el(doc,'p','cp-hub-note',message));
    li.appendChild(notes);
   }
