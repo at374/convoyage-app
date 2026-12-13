@@ -143,7 +143,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Retrieve Valloire mapped public transport stops
-        continue-on-error: true
+        continue-on-error: false
         run: |
           mkdir -p valloire-diagnostic
           query='[out:json][timeout:25];(nwr["highway"="bus_stop"](45.12,6.38,45.26,6.48);nwr["public_transport"="platform"](45.12,6.38,45.26,6.48););out center tags;'
@@ -178,6 +178,7 @@ jobs:
             python3 scripts/match_valloire_stops.py data/staging/valloire-hiver-2026-2027.json valloire-diagnostic/osm-stops.json | tee valloire-diagnostic/stop-matches.json
           else
             echo "No mapped stop data retrieved; no coordinates inferred."
+            exit 1
           fi
       - name: Discover Valloire local timetable sources
         if: always()
