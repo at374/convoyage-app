@@ -2644,6 +2644,7 @@ test('Seynod Périaz – Valloire · SIBRA, deux TER et S40 via la gare de vall�
  const checked=await H.completeWalks(j,task,{route:async()=>({status:'calculated',durationSeconds:120,distanceMeters:120,endpointsMatched:true})});
  assert.equal(checked.legs.filter(l=>l.kind==='walk').length,2);
  assert.deepEqual(H.missingWalkLabels(checked,task),[]);
+ assert.ok(checked.missing.some(m=>m.includes('accès intérieur du quai à la gare de Saint-Michel–Valloire non vérifié')), 'A successful external walking route must not confirm an unknown railway platform access');
  const tooLong=await H.completeWalks(j,task,{route:async()=>({status:'calculated',durationSeconds:600,distanceMeters:600,endpointsMatched:true})});
  assert.ok(tooLong.missing.some(m=>m.includes('correspondance trop courte')));
  if(process.env.VALLOIRE_LIVE_WALKS==='1'){
