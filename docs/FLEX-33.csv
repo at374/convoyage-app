@@ -1,0 +1,9 @@
+PAN,Réseau,Jour testé,Arrêts du fichier,Groupes,Règles de réservation,Lignes stop_times avec zone géographique non traitée,Source,SHA-256
+84233,SETRAM Flex+ · Le Mans,2026-12-14,257,5,1,0,https://www.data.gouv.fr/api/1/datasets/r/c9bb5f5a-5310-4544-a26a-754ac9889afb,5f2391cd9f221a0160d96b2e7973c2527df6af56af38e483e9d1c85059700d86
+81650,Corolis TAD · Beauvaisis,2026-12-13,121,153,48,0,https://www.data.gouv.fr/api/1/datasets/r/61277099-cde9-457c-919d-a1b7b20fe992,954fe61421a6fd66e56a78c3e226c4d6ff8a06b4310f7ccbe74883d564a3a859
+81645,AXO TAD · Creil,2026-12-13,83,44,12,0,https://www.data.gouv.fr/api/1/datasets/r/23f2f5ed-c21c-4e87-840b-22512fe7c5d7,20c1e5ed0887d338f13a378c9d6dd6417fe08b7f2ac314ca915d74299f36bb0b
+81649,HOPLÀ · Plaine d’Estrées,2026-12-14,75,444,222,0,https://www.data.gouv.fr/api/1/datasets/r/c6279e07-8e38-459a-b96a-96e4109d0816,52e10adfbd270615bfc65a0822d0c61f8a52ac708bdd6c5a46b3a25029d22508
+81652,Le Bus TAD · Clermontois,2026-12-15,19,8,2,0,https://www.data.gouv.fr/api/1/datasets/r/ef552f35-b49b-43d5-8bbc-ad95efdc3d95,19a6227bb7c32ed3a36134d0e30a4a97af27fe306fec1d5d932f03eabce80b31
+81648,Pass’Thelle Bus · Thelloise,2026-12-14,184,74,28,28,https://www.data.gouv.fr/api/1/datasets/r/2aeffed5-95e9-4587-a8f8-f52c32968566,3f82a0a59c692104587497558df929c4907c46fdfdf55cf9ae850b11d95c16a1
+81651,Sablons Bus · Méru,2026-12-14,103,68,46,58,https://www.data.gouv.fr/api/1/datasets/r/daba957b-c833-46ad-9bc1-12f3347ac4d9,10e66edc61c7135d8e0c948d39de4830f117b32a93c531defb7ed4d9b166de06
+83921,Le Libellule · Liancourtois,2026-12-14,40,24,12,0,https://www.data.gouv.fr/api/1/datasets/r/e61f439a-2321-4ce2-bda7-89be2494304f,6a8de2b7b181b0a05b682af20e92f0ca664611dddf6fa283d59a8381af30f3d9

@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'scripts/collecte_flex.py'
+      - 'data/gtfs/flex/*.zip'
+      - 'tests/gtfs-flex-pan33.test.cjs'
       - '.github/workflows/collecte-flex.yml'
 permissions:
   contents: read
@@ -13,6 +15,10 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/gtfs-flex-pan33.test.cjs tests/transport-gtfs-flex-courses.test.cjs
       - run: python3 scripts/collecte_flex.py
       - uses: actions/upload-artifact@v4
         with:
