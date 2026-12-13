@@ -1,0 +1,23 @@
+name: Collecte Alpes
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/collecte_alpes.py'
+      - '.github/workflows/collecte-alpes.yml'
+permissions:
+  contents: read
+jobs:
+  alpes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - run: python3 scripts/collecte_alpes.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alpes
+          path: audit/escargot/
+          if-no-files-found: error
