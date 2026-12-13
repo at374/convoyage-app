@@ -12,6 +12,11 @@
   const jourCourt = iso => { const d = new Date(iso); return Number.isFinite(d.getTime()) ? d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit', timeZone: 'Europe/Paris' }) : '?'; };
   const moisDe = iso => { const d = new Date(iso); if (!Number.isFinite(d.getTime())) return 'inconnu'; return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(d).slice(0, 7); };
   const nomMois = k => { if (k === 'inconnu') return 'Date inconnue'; const t = new Date(k + '-15T12:00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }); return t.charAt(0).toUpperCase() + t.slice(1); };
+  // Avant la facture 198739 (18/09/2026), Convoyage Ultra n'a jamais enregistré les missions Hiflow acceptées : ces anciennes
+  // factures sont structurellement « non vérifiables » (aucune mission locale à comparer) et non un écart réel à corriger.
+  // On les exclut donc du contrôle pour ne pas polluer le compteur avec un historique qui ne peut pas être reconstitué.
+  const SEUIL_CONTROLE_HIFLOW = 198739;
+  const avantSeuil = fa => fa.platform === 'Hiflow' && Number(fa.external_id) < SEUIL_CONTROLE_HIFLOW;
 
   const RUBRIQUES = [
     ['carburant', /carb|fuel|essence|gazole/i, 'Frais de carburant'],
@@ -206,7 +211,7 @@
   function ouvrirFeuille(html) { ctx.contenu.innerHTML = html; ctx.feuille.hidden = false; }
 
   function carteOutils() {
-    const fa = ctx.factures || [], vs = valides();
+    const fa = (ctx.factures || []).filter(f => !avantSeuil(f)), vs = valides();
     let ok = 0, ecart = 0, fait = 0, nonv = 0;
     for (const f of fa) { const v = verifier(f, ctx.missions); if (vs[cle(f)]) fait++; else if (v.ok) ok++; else if (!v.liees.length) nonv++; else ecart++; }
     return '<div class="carte" id="outilsFact"><h2>Contrôle des factures</h2><table class="tableau"><tr><td>Validées par toi</td><td><b>' + fait + '</b></td></tr><tr><td>Sans écart, à valider</td><td><b>' + ok + '</b></td></tr><tr><td>Avec écart à vérifier</td><td><b>' + ecart + '</b></td></tr><tr><td>Non vérifiables (missions non retrouvées)</td><td><b>' + nonv + '</b></td></tr></table>' +
