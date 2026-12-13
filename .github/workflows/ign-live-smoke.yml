@@ -45,7 +45,9 @@ jobs:
               for way in data.findall('way'):
                   tags={t.get('k'):t.get('v') for t in way.findall('tag')}
                   if tags.get('building') in ('train_station','transportation') or 'gare' in tags.get('name','').lower() or tags.get('highway') in ('steps','footway','pedestrian','path') or tags.get('railway')=='platform':
-                      print('GARE S40',way.get('id'),tags.get('name'),[n.get('ref') for n in way.findall('nd')])
+                      print('GARE S40',way.get('id'),tags,[n.get('ref') for n in way.findall('nd')])
+                      nodes={n.get('id'):n for n in data.findall('node')}
+                      print('GEOMETRIE S40',way.get('id'),[(ref,nodes[ref].get('lat'),nodes[ref].get('lon')) for ref in [n.get('ref') for n in way.findall('nd')] if ref in nodes])
           except Exception as e:
               print('Accès OSM à vérifier',e)
           PY
