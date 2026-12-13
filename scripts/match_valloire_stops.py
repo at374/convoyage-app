@@ -3,6 +3,8 @@ from pathlib import Path
 def norm(s):
     return re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFKD',s).encode('ascii','ignore').decode().lower()).strip()
 def match(schedule, osm):
+    if not isinstance(osm.get('elements'), list) or not osm['elements']:
+        raise ValueError('Missing or empty Overpass elements; stop matching aborted')
     result={}
     for name in sorted({s for p in schedule['patterns'] for s in p.get('stops',[])}):
         candidates=[]
