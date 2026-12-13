@@ -1,0 +1,62 @@
+{
+  "status": "unresolved",
+  "source": "https://static.valloire.net/app/uploads/2026/11/fiche-horaire-valloire2027-v2.pdf",
+  "localMap": "https://valloire-mobilites.3douest.com/",
+  "stops": [
+    {
+      "name": "Espace nordique",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "Crêt de la Brive",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "La Curia",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "Charbonnières Bas",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "Rés. La Vallée d’Or",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "La Demeurance",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "Camping Caravaneige",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "L’Archaz",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "Serroz",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    }
+  ],
+  "publish": false
+}
