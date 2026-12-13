@@ -2447,6 +2447,23 @@ const COMBINED_NOTICE_AGENCIES=new Map([
  ["pdl-illygo", "ILLYGO:Operator:illyGO"],
 ]);
 const LINE_NOTICE_FEEDS={
+ "aix-lebus":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
+ "aix-lecar":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
+ "est-etang":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
+ "la-ciotat":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
+ "libebus_salon":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
+ "agglobus_aubagne":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
+ "aixenbus_aix":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
+ "rtm_marseille":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
+ "astuce_rouen":{url:"https://www.data.gouv.fr/api/1/datasets/r/f5127667-1005-4515-b8d9-a2169ee83097",agency:"TCAR"},
+ "star_rennes":{url:"https://proxy.transport.data.gouv.fr/resource/star-rennes-integration-gtfs-rt-alerts"},
+ "zou_express_nord":{url:"https://www.data.gouv.fr/api/1/datasets/r/41357ed5-23be-4db7-b5d3-874f8762152c"},
+ "zou-express-paca":{url:"https://www.data.gouv.fr/api/1/datasets/r/41357ed5-23be-4db7-b5d3-874f8762152c"},
+ "jvmalin-remi-28":{url:"https://www.data.gouv.fr/api/1/datasets/r/ddccec19-1f3d-4201-86a7-0d22b40a2d49",format:"REMI_NOTICE"},
+ "jvmalin-remi-37":{url:"https://www.data.gouv.fr/api/1/datasets/r/ddccec19-1f3d-4201-86a7-0d22b40a2d49",format:"REMI_NOTICE"},
+ "jvmalin-remi-45":{url:"https://www.data.gouv.fr/api/1/datasets/r/ddccec19-1f3d-4201-86a7-0d22b40a2d49",format:"REMI_NOTICE"},
+ "pdl-aleop-ler":{url:"https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts",format:"ALEOP_NOTICE"},
+ "pdl-aleop-loire-atlantique":{url:"https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts",format:"ALEOP_NOTICE"},
  "navettes-val-disere-saisonnieres":{url:"https://www.data.gouv.fr/api/1/datasets/r/28c1bf4a-90d8-4360-baf3-ceaea2a1941f",agency:"STVI"},
  "cars_isere":{url:"https://www.data.gouv.fr/api/1/datasets/r/9cb65b0d-3221-44c7-a843-58760ea9b581",agency:"ISERE:Network:1:LOC"},
  "synchro":{url:"https://www.data.gouv.fr/api/1/datasets/r/fca16c60-b6f9-49ab-98c0-0c5985ba799e",agency:"SYNCHRO"},
@@ -2574,6 +2591,8 @@ async function combinedSnapshot(bytes,source,agency,now=Date.now()){
  return {snapshot,notices};
 }
 function noticeRoute(route,format){
+ if(format==='REMI_NOTICE')return /^REMI(28|37|45):Line:[^:]+$/.test(route)?route+':LOC':null;
+ if(format==='ALEOP_NOTICE')return route?.match(/^ALEOP:Line:([^:]+)$/)?.[1]||null;
  if(format==='CHAMONIX')return ({'01':'1001','02':'1002','03':'1003','04':'1004','09':'1009','10':'1010','13':'1013'})[route];
  if(['VENDOME','NOGENT','ILLYGO'].includes(format)){
   const prefix=format+':Line:';
@@ -3477,7 +3496,8 @@ function makeProviders(r,opts={}){
      if(boardingPatterns&&localFeed)r.CPGTFSIndex.boardingPatterns?.(localFeed.files,localFeed.index,date,filtered);
      const journeys=fromGTFS(filtered.concat(flexRows),name);
      const noticeSource=LINE_NOTICE_FEEDS[id];
-     let notices=noticeSource&&date===dateParts(Date.now()).date&&journeys.length&&!signal?.aborted
+     let notices=noticeSource&&date===dateParts(Date.now()).date&&!signal?.aborted&&
+      journeys.some(j=>j.legs.length===1&&noticeRoute(j.legs[0].gtfsRaw?.routeId,noticeSource.format))
       ?fetchLineNotices(noticeSource):null;
      const realtimeSource=BOARDING_REALTIME_FEEDS[id];
      if(realtimeSource&&date===dateParts(Date.now()).date&&journeys.length&&!signal?.aborted){
@@ -3506,7 +3526,7 @@ function makeProviders(r,opts={}){
         if(journey.legs.length!==1)continue;
         const leg=journey.legs[0],row=leg.gtfsRaw;
         if(!row)continue;
-        const routeId=noticeSource?row.routeId:noticeRoute(row.routeId,realtimeSource?.format);
+        const routeId=noticeRoute(row.routeId,noticeSource?noticeSource.format:realtimeSource?.format);
         const messages=noticesAtDeparture(snapshot,{routeId,from:row.from,departure:row.departure});
         if(messages.length)leg.gtfsLineNotices={timestamp:snapshot.timestamp,messages};
        }

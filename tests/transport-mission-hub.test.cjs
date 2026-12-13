@@ -2075,12 +2075,12 @@ test('une liaison initiale éloignée compare le bus local avant toute requête 
  assert.equal(completed.legs.some(l=>l.kind==='walk'),false);
  assert.deepEqual(H.missingWalkLabels(completed,task),[]);
 });
-test('Rémi · cinq départements partagent une requête et gardent les horaires si le flux échoue',async t=>{
+test('Rémi · les départements partagent une requête par flux et gardent les horaires si le flux échoue',async t=>{
  const now=Date.parse('2026-12-12T08:00:00Z');
  t.mock.method(Date,'now',()=>now);
  const from={lat:47.1,lon:2.4},to={lat:47.2,lon:2.5};
  const root={CPGTFSLoader:{loadResource:async()=>({files:{},index:{}})},
-  CPGTFSIndex:{nearbyDirectTrips:()=>[{tripId:'demo',routeId:'1',line:'1',from:'a',to:'b',
+  CPGTFSIndex:{nearbyDirectTrips:()=>[{tripId:'demo',routeId:'REMI45:Line:3',line:'1',from:'a',to:'b',
    fromPoint:from,toPoint:to,departure:'10:00:00',arrival:'10:30:00',accessDistanceMeters:0,egressDistanceMeters:0}]}};
  const requests=[];
  const providers=H.makeProviders(root,{fetcher:async url=>{requests.push(url);throw new Error('hors ligne')}});
@@ -2088,7 +2088,10 @@ test('Rémi · cinq départements partagent une requête et gardent les horaires
  await run('2026-12-13T08:00:00Z');
  assert.equal(requests.length,0);
  const results=await run(new Date(now).toISOString());
- assert.equal(requests.length,1);
+ assert.equal(requests.length,2);
+ assert.equal(new Set(requests).size,2);
+ assert.ok(requests.some(url=>url.endsWith('ddccec19-1f3d-4201-86a7-0d22b40a2d49')));
+ assert.ok(requests.some(url=>url.endsWith('3c060a5c-aa75-45a5-b8c2-d2067086399e')));
  for(const rows of results){
   assert.equal(rows.length,1);
   assert.equal(Date.parse(rows[0].legs[0].departure),Date.parse('2026-12-12T09:00:00Z'));
@@ -2427,4 +2430,13 @@ test('Lot 26 · retard à la montée uniquement sur correspondance exacte et uni
  assert.equal(check([event,event]),null);
  assert.equal(check([event],{uniqueBoarding:false}),null);
  assert.equal(check([event],{from:'b'}),null);
+});
+
+test('Avis Rémi et Aléop · conserver le département et isoler les préfixes des réseaux',()=>{
+ assert.equal(H.noticeRoute('REMI45:Line:3','REMI_NOTICE'),'REMI45:Line:3:LOC');
+ assert.equal(H.noticeRoute('REMI37:Line:3','REMI_NOTICE'),'REMI37:Line:3:LOC');
+ assert.equal(H.noticeRoute('REMI45:Line:3:LOC','REMI_NOTICE'),null);
+ assert.equal(H.noticeRoute('ALEOP:Line:212_S','ALEOP_NOTICE'),'212_S');
+ assert.equal(H.noticeRoute('REMI45:Line:3','ALEOP_NOTICE'),null);
+ assert.equal(H.noticeRoute('ALEOP:Line:3','REMI_NOTICE'),null);
 });
