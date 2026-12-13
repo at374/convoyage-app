@@ -27,19 +27,25 @@ class StopMatchingTests(unittest.TestCase):
         self.assertEqual(result['candidates'][0]['positionWarning'],'position')
         self.assertFalse(result['candidates'][1]['platform'])
         self.assertEqual(result['status'],'review_required')
-    def test_known_local_aliases_are_candidates_not_approvals(self):
-        schedule={'patterns':[{'stops':['Cinéma','Hameau du Col','Les Choseaux-Ville Bas']}],
-                  'candidateAliases':{'Cinéma':['Valloire Cinéma'],'Hameau du Col':['Le Col'],
-                                      'Les Choseaux-Ville Bas':['Les Choseaux-Ville']}}
-        nodes=[
-          {'type':'node','id':10,'lat':45.164,'lon':6.427,'tags':{'name':'Valloire Cinéma','public_transport':'platform'}},
-          {'type':'node','id':11,'lat':45.184,'lon':6.438,'tags':{'name':'Le Col','public_transport':'platform'}},
-          {'type':'node','id':12,'lat':45.170,'lon':6.434,'tags':{'name':'Les Choseaux-Ville','public_transport':'platform'}}]
-        result=match(schedule,{'elements':nodes})
-        for name in ('Cinéma','Hameau du Col','Les Choseaux-Ville Bas'):
+    def test_aliases_are_candidates_not_approvals(self):
+        aliases={
+          'Cinéma':['Valloire Cinéma'], 'Hameau du Col':['Le Col'],
+          'Les Choseaux-Ville Bas':['Les Choseaux-Ville'],
+          'Les Choseaux-Ville Haut':['Les Choseaux-Ville'],
+          'Charbonnières Bas':['Les Charbonnières'],
+          'La Curia':['La Curiaz'], 'Serroz':['Place du Serroz']
+        }
+        stops=list(aliases)
+        nodes=[]
+        for i, names in enumerate(aliases.items(),1):
+            name=names[1][0]
+            nodes.append({'type':'node','id':i,'lat':45.16,'lon':6.42,
+                          'tags':{'name':name,'public_transport':'platform'}})
+        result=match({'patterns':[{'stops':stops}],'candidateAliases':aliases},{'elements':nodes})
+        for name in stops:
             self.assertEqual(result[name]['status'],'review_required')
             self.assertFalse(result[name]['approved'])
             self.assertEqual(result[name]['candidates'][0]['matchBasis'],'alias_candidate')
 
-if __name__=='__main__':
+if __name__ == '__main__':
     unittest.main()
