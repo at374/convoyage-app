@@ -171,8 +171,8 @@ test('worker de production : le chaînage Sibra → SNCF 07:10–08:10 → TAC r
   window:{earliestDeparture:date+'T05:00:00+01:00',latestArrival:date+'T08:55:00+01:00',marginMinutes:0},
   realWindow:{earliestDeparture:date+'T05:00:00+01:00',latestArrival:date+'T08:55:00+01:00',marginMinutes:0},
   sameNetworkRadius:5000,crossNetworkRadius:2000,maxWaitMinutes:30,walkMaxMeters:3000,debugDiagnostics:true}});
- console.log('THREE NETWORK CHAIN DIAGNOSTICS',JSON.stringify((result?.rows||[]).filter(row=>row.__diagnostic==='crossNetworkTripsChained')));
  const result=messages.find(x=>x.id===77);
+ console.log('THREE NETWORK CHAIN DIAGNOSTICS',JSON.stringify((result?.rows||[]).filter(row=>row.__diagnostic==='crossNetworkTripsChained')));
  assert.ok(result&&!result.error,'worker doit répondre sans erreur : '+JSON.stringify(result?.error));
  const matching=(result.rows||[]).filter(row=>(row.legs||[]).some(leg=>
   parisTime(leg.departure)==='07:10'&&parisTime(leg.arrival)==='08:10'&&/87746008/.test(String(leg.tripId||''))));
