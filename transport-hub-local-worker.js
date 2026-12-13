@@ -136,6 +136,23 @@ const runCorrespondances=async data=>{
  }
  if(loaded.length<1)return [];
  const rows=[];
+ // 13/12/2026 (Laurent : correspondances toujours écartées entre 10h50 et 14h43 sur Epagny Metz-Tessy →
+ // Cran-Gevrier, alors que « Correspondances entre réseaux (GTFS) » finit systématiquement en délai dépassé
+ // sur cette mission — diagnostic console confirmé : __cpHubEarlyDebug ne contient AUCUN trajet avant midi,
+ // pas même écarté, preuve qu'aucun n'est jamais produit) : reproduit en direct hors navigateur avec les
+ // mêmes coordonnées et la même date — nearbyTransferTrips() SEULE (correspondances bus→bus au sein du seul
+ // réseau Sibra Annecy) trouve 1413 trajets valides en 66 ms, dont plusieurs arrivant précisément dans ce
+ // créneau (ex. 10:10→11:22). Le calcul rapide qui réussit n'est donc pas en cause : AVANT ce correctif, la
+ // boucle ci-dessous mélangeait, réseau par réseau, ce calcul rapide ET la recherche inter-réseaux bien plus
+ // lourde (crossNetworkTrips/crossNetworkTripsChained, jusqu'à 28 paires à 100 000 combinaisons chacune) —
+ // runCorrespondances() ne renvoie son résultat qu'une seule fois, à la toute fin, après avoir traité TOUTES
+ // les paires. Si l'appelant abandonne avant (délai de 90-150 s dépassé, cf. workerCall), les correspondances
+ // same-network déjà calculées en quelques dizaines de ms sont perdues avec tout le reste, alors qu'elles
+ // étaient prêtes depuis le début. On sépare maintenant les deux : toutes les correspondances same-network
+ // (rapides) sont calculées D'ABORD pour tous les réseaux chargés, puis la recherche inter-réseaux (lente)
+ // ne démarre qu'ensuite, avec sa propre échéance (budgetMs transmis par l'appelant, marge de 8 s réservée
+ // pour le retour) — au-delà, elle s'arrête proprement et renvoie ce qu'elle a déjà trouvé, au lieu de tout
+ // perdre avec l'appelant qui abandonne sans rien recevoir.
  for(let i=0;i<loaded.length;i++){
   try{
    const bounds=CPGTFSTime.serviceWindow(loaded[i].files,date,window);
@@ -145,7 +162,11 @@ const runCorrespondances=async data=>{
     legs:x.legs?.map(l=>({...l,network:loaded[i].source.network,networkUrls:loaded[i].__urls,serviceDate:l.date||date}))})));
   }catch(_){}
   await yieldToOtherPendingRequests();
+ }
+ const searchDeadline=Date.now()+Math.max(1000,(Number(data.budgetMs)||90000)-8000);
+ crossNetworkPairs: for(let i=0;i<loaded.length;i++){
   for(let j=i+1;j<loaded.length;j++){
+   if(Date.now()>searchDeadline)break crossNetworkPairs;
    // 23/11/2026 (Laurent : « toutes les recherches sont trop longues ») : deux réseaux dont les emprises ne se
    // touchent nulle part ne peuvent produire aucune correspondance à transferRadiusMeters (150 m par défaut) —
    // voir le commentaire de bboxesNear (transport-gtfs-federation.js). On évite alors le calcul (jusqu'à 1,2 s,
@@ -179,13 +200,17 @@ const runCorrespondances=async data=>{
  // côté (deux réseaux locaux potentiellement différents), reliés par le flux national (SNCF, seul « réseau
  // traversant » chargé — même identifiant littéral que sncfFeed[0] dans transport-mission-hub.js). Bornée
  // aux réseaux locaux effectivement chargés ET à ceux dont l'emprise touche réellement from OU to.
- if(CPGTFSFederation.crossNetworkTripsChained){
-  for(const sncfLoaded of loaded.filter(feed=>['sncf_ter','cars_haute_savoie'].includes(feed.source.datasetId))){
+ // Même échéance que la boucle inter-réseaux ci-dessus : ce chaînage à 3 réseaux est le calcul le plus
+ // lourd (boucle triple, plusieurs rayons par paire) ; il ne doit jamais, à lui seul, retarder le retour des
+ // correspondances same-network et inter-réseaux déjà trouvées au-delà de l'échéance de l'appelant.
+ if(CPGTFSFederation.crossNetworkTripsChained&&Date.now()<=searchDeadline){
+  chained: for(const sncfLoaded of loaded.filter(feed=>['sncf_ter','cars_haute_savoie'].includes(feed.source.datasetId))){
    const locals=loaded.filter(feed=>feed!==sncfLoaded);
    const nearFrom=locals.filter(feed=>nearBbox(from,feed.__bbox,crossNetworkRadius));
    const nearTo=locals.filter(feed=>nearBbox(to,feed.__bbox,crossNetworkRadius));
    for(const lo of nearFrom){
     for(const ld of nearTo){
+     if(Date.now()>searchDeadline)break chained;
      if(lo===ld)continue;
      try{
       const urlsFor3=id=>(id===lo.source.datasetId?lo.__urls:(id===ld.source.datasetId?ld.__urls:(id===sncfLoaded.source.datasetId?sncfLoaded.__urls:[])));

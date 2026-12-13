@@ -3737,7 +3737,7 @@ function makeProviders(r,opts={}){
        // pour que le rayon de présélection « arrêt local ↔ adresse réelle » (transferRadiusMeters, utilisé par
        // transport-gtfs-federation.js) suive la même tolérance de marche que le reste de l'appli, au lieu de
        // son défaut interne (1000 m), au même titre que sameNetworkRadius ci-dessus.
-       try{rows=await workerCorrespondances({nets:nets.map(n=>({id:n[0],name:n[1],urls:urlsFor(n[2]),bbox:n[3]})),date,from,to,window:scanW,realWindow:window,sameNetworkRadius,crossNetworkRadius,maxWaitMinutes,walkMaxMeters:task.walkMaxMeters},connectionBudget(task));}
+       try{rows=await workerCorrespondances({nets:nets.map(n=>({id:n[0],name:n[1],urls:urlsFor(n[2]),bbox:n[3]})),date,from,to,window:scanW,realWindow:window,sameNetworkRadius,crossNetworkRadius,maxWaitMinutes,walkMaxMeters:task.walkMaxMeters,budgetMs:connectionBudget(task)},connectionBudget(task));}
        catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}
       }
       // 12/12/2026 (Laurent : « deuxième actualiser la page bloque », figé ~165 s pour un délai configuré
