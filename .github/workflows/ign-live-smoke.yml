@@ -76,6 +76,10 @@ jobs:
           (async()=>{
             const pairs=[
               [{lat:45.216916,lon:6.471914},{lat:45.21723,lon:6.47136}],
+              // OSM public footway nodes 9025470684 and 9025470677; candidates only, not certified rail entrances.
+              [{lat:45.2172420,lon:6.4722849},{lat:45.2172123,lon:6.4713622}],
+              [{lat:45.2175043,lon:6.4719804},{lat:45.2172123,lon:6.4713622}],
+              [{lat:45.2172123,lon:6.4713622},{lat:45.2172420,lon:6.4722849}],
               [{lat:45.9010801,lon:6.1215734},{lat:45.902047,lon:6.121826}],
               [{lat:46.199245,lon:6.236431},{lat:46.198679,lon:6.237623}],
               // Candidate bus-station locations; not certified platform coordinates.
