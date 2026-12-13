@@ -2652,7 +2652,8 @@ test('Seynod Périaz – Valloire · SIBRA, deux TER et S40 via la gare de vall�
    const live=await H.completeWalks(j,task,router);
    const walks=live.legs.filter(l=>l.kind==='walk').map(l=>({from:l.from,to:l.to,meters:l.distanceMeters,seconds:l.durationSeconds,matched:l.gpsEndpointsMatched,source:l.walkSource}));
    console.log('VALLOIRE TRANSFERTS',JSON.stringify({walks,missing:live.missing}));
-   if(walks.length!==2||walks.some(w=>!w.matched))console.warn('::warning::Accès piéton en gare à vérifier');
+   if(walks.length!==2||walks.some(w=>!w.matched)||live.missing.some(reason=>/accès intérieur du quai|positions GPS de marche non vérifiées/.test(reason)))
+    throw new Error('Correspondance Valloire non confirmée : accès piéton en gare ou raccordement GPS à corriger');
   }finally{router.dispose();}
  }
  assert.equal(search(A,V,feeds,'10:00').length,0);
