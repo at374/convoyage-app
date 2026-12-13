@@ -1,0 +1,205 @@
+[
+  {
+    "id": 83755,
+    "nom": "Réseau urbain ARAVIS Bus",
+    "format": "gtfs",
+    "url": "https://www.data.gouv.fr/api/1/datasets/r/14769e22-a9cd-42b8-85a7-2e0f556e8091",
+    "etat": "GTFS récupéré",
+    "tarifs": [],
+    "octets": 2983316,
+    "sha256": "60fd44aef2c56fedb846400288d60ac8b1c0a63a8e7f9addf5cc3505fdf05603"
+  },
+  {
+    "id": 84055,
+    "nom": "Réseau urbain ARAVIS Bus",
+    "format": "gtfs",
+    "url": "https://www.data.gouv.fr/api/1/datasets/r/ef75d2f7-770c-4644-ad07-fdea7eef99ca",
+    "etat": "GTFS récupéré",
+    "tarifs": [],
+    "octets": 381473,
+    "sha256": "48f7e444bdb05c46f87b073d6978595be096a8dc19b49ba87e76456e513adc95"
+  },
+  {
+    "id": 83736,
+    "nom": "Navettes hivernales réseau Vaï",
+    "format": "gtfs",
+    "url": "https://www.data.gouv.fr/api/1/datasets/r/f8a8d797-035b-4adf-a447-a8624639232e",
+    "etat": "GTFS récupéré",
+    "tarifs": [],
+    "octets": 30198,
+    "sha256": "e817b3d88117d186198b553ca7826dbc453b63b7c3c1c51647e43152d6d367f1"
+  },
+  {
+    "id": 84175,
+    "nom": "Réseau urbain Vaï Embrun",
+    "format": "gtfs",
+    "url": "https://www.data.gouv.fr/api/1/datasets/r/00729dab-d14a-4412-90f3-1985738bd1e4",
+    "etat": "GTFS récupéré",
+    "tarifs": [],
+    "octets": 16614,
+    "sha256": "9a9ceb767c23b9db4667223e88b93c8133480222159f2a1cca4503226108a3ef"
+  },
+  {
+    "id": 82663,
+    "nom": "Réseau urbain Chamonix",
+    "format": "gtfs",
+    "url": "https://www.data.gouv.fr/api/1/datasets/r/83a2f241-a0a4-4901-b77b-8a71572a9f6a",
+    "etat": "GTFS récupéré",
+    "tarifs": [],
+    "octets": 966830,
+    "sha256": "472406f158f03bc48abf4484765043c329ea7524fefbd5c5f8d1eec44591e031"
+  },
+  {
+    "id": 84231,
+    "nom": "Réseau urbain Chamonix",
+    "format": "gtfsrt",
+    "url": "https://www.data.gouv.fr/api/1/datasets/r/977dbe7b-37a6-447b-ba35-574042301471",
+    "etat": "référencé"
+  },
+  {
+    "id": 83848,
+    "nom": "Funiculaire des Arcs",
+    "format": "gtfs",
+    "url": "https://transport.data.gouv.fr/resources/83848/download",
+    "etat": "GTFS récupéré",
+    "tarifs": [],
+    "octets": 5323,
+    "sha256": "aed0f2990ca1d9e8e72263ea703a129352f6d987a019398a6b3e88f8a64340c5"
+  },
+  {
+    "id": 84133,
+    "nom": "Navettes estivales La Rosière",
+    "format": "gtfs",
+    "url": "https://transport.data.gouv.fr/resources/84133/download",
+    "etat": "GTFS récupéré",
+    "tarifs": [],
+    "octets": 4646,
+    "sha256": "47b1ddbeb55925246087505ea4ee1dfaeee557b427bbea5f6cc44d638a3bb1ac"
+  },
+  {
+    "id": 83626,
+    "nom": "Navettes saisonnières Bourg-Saint-Maurice",
+    "format": "gtfs",
+    "url": "https://transport.data.gouv.fr/resources/83626/download",
+    "etat": "GTFS récupéré",
+    "tarifs": [],
+    "octets": 51565,
+    "sha256": "fb8c8152df80a858057d3bfc7bfe43090dc365cec3ac5d323cd36b8491839c8c"
+  },
+  {
+    "id": 83787,
+    "nom": "Navettes Skibus Vallée des Belleville",
+    "format": "gtfs",
+    "url": "https://transport.data.gouv.fr/resources/83787/download",
+    "etat": "GTFS récupéré",
+    "tarifs": [],
+    "octets": 185978,
+    "sha256": "74a0c3029c8d50de9523c1b83faab3dfd0d931744867cfc0be4770f2f4ecd866"
+  },
+  {
+    "id": 84102,
+    "nom": "Navettes hivernales Skibus Courchevel",
+    "format": "gtfs",
+    "url": "https://www.data.gouv.fr/api/1/datasets/r/cefefa57-65ca-4f9e-94be-c1fd3dc5551a",
+    "etat": "GTFS récupéré",
+    "tarifs": [],
+    "octets": 217380,
+    "sha256": "2a78ffe1b430ae9d1dfc6ccceec268af3380be519ff1dff19e77bdcf6859b60f"
+  },
+  {
+    "id": 84308,
+    "nom": "Transport par câble - Courchevel",
+    "format": "gtfs",
+    "url": "https://transport.data.gouv.fr/resources/84308/download",
+    "etat": "GTFS récupéré",
+    "tarifs": [],
+    "octets": 4121,
+    "sha256": "7260743c2c5e52ee7f5ef6bda1513b739fada0c6a1c32fa3f9cc3b940f6df392"
+  },
+  {
+    "id": 83744,
+    "nom": "Transport par câble hivernal Courchevel",
+    "format": "gtfs",
+    "url": "https://transport.data.gouv.fr/resources/83744/download",
+    "etat": "GTFS récupéré",
+    "tarifs": [],
+    "octets": 4403,
+    "sha256": "c9f37885ad360561c33f07c646bd126331c729d7550f29920f3de3470c3ff6d1"
+  },
+  {
+    "id": 83628,
+    "nom": "Navettes saisonnières Tignes",
+    "format": "gtfsrt",
+    "url": "https://www.data.gouv.fr/api/1/datasets/r/a93d2e49-c4c3-4f8c-8e03-ce346c2d53b2",
+    "etat": "référencé"
+  },
+  {
+    "id": 83627,
+    "nom": "Navettes saisonnières Tignes",
+    "format": "gtfs",
+    "url": "https://www.data.gouv.fr/api/1/datasets/r/9f5669e6-202f-4166-99e4-0e15586e1473",
+    "etat": "GTFS récupéré",
+    "tarifs": [],
+    "octets": 32895,
+    "sha256": "b9efde972a7b1e47bce4c69f146a238bda8ba3cf8b318b8c5847b45196a5e2f2"
+  },
+  {
+    "id": 83989,
+    "nom": "Navettes hivernales des 2 Alpes",
+    "format": "gtfs",
+    "url": "https://transport.data.gouv.fr/resources/83989/download",
+    "etat": "GTFS récupéré",
+    "tarifs": [],
+    "octets": 102284,
+    "sha256": "e7b447702cf5c2b62e8d09e69c32daf5c83ccd476f92835ddad5f32866267632"
+  },
+  {
+    "id": 83630,
+    "nom": "Navettes saisonnières Val d'Isère",
+    "format": "gtfsrt",
+    "url": "https://www.data.gouv.fr/api/1/datasets/r/28c1bf4a-90d8-4360-baf3-ceaea2a1941f",
+    "etat": "référencé"
+  },
+  {
+    "id": 83629,
+    "nom": "Navettes saisonnières Val d'Isère",
+    "format": "gtfs",
+    "url": "https://www.data.gouv.fr/api/1/datasets/r/d6c3eae8-fab6-4ff2-adc2-32bb2d213dd7",
+    "etat": "GTFS récupéré",
+    "tarifs": [],
+    "octets": 59919,
+    "sha256": "8404e6043be94c8e13b2f11fd0a7e6e6faed946648c111937da8db9f3d6f5065"
+  },
+  {
+    "id": 78388,
+    "nom": "Navettes hivernales de l'Alpe d'Huez",
+    "format": "gtfsrt",
+    "url": "https://www.data.gouv.fr/api/1/datasets/r/8b8b8c8b-58a7-4c9e-97da-8c21d10ecb54",
+    "etat": "référencé"
+  },
+  {
+    "id": 78387,
+    "nom": "Navettes hivernales de l'Alpe d'Huez",
+    "format": "gtfs",
+    "url": "https://www.data.gouv.fr/api/1/datasets/r/c3fa69f0-f8b1-4324-be67-be72baf80ceb",
+    "etat": "GTFS récupéré",
+    "tarifs": [],
+    "octets": 100913,
+    "sha256": "7efb0d9b9ffbac4dd9a8c55b397339b17bdcf3980e0662003f54011a1999c882"
+  },
+  {
+    "id": 12617,
+    "nom": "Navettes saisonnières Valmobus",
+    "format": "gtfsrt",
+    "url": "https://www.data.gouv.fr/api/1/datasets/r/136b953f-2b70-4c01-85ef-eb71169d0656",
+    "etat": "référencé"
+  },
+  {
+    "id": 12616,
+    "nom": "Navettes saisonnières Valmobus",
+    "format": "gtfs",
+    "url": "https://www.data.gouv.fr/api/1/datasets/r/300108a3-f8c1-4bc8-873e-f1243d49716b",
+    "etat": "table vide routes.txt",
+    "tarifs": []
+  }
+]

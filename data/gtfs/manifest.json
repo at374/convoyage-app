@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-12T14:20:05.244433+00:00",
+ "generatedAt": "2026-12-13T23:12:34.605359+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
   "jybus-rumilly": {
@@ -12450,8 +12450,8 @@
   "navettes-saisonnieres-val-d-isere": {
    "network": "Navettes saisonnières Val d'Isère",
    "file": "navettes-saisonnieres-val-d-isere.zip",
-   "sha256": "29320d7ada4bfaf07c67e866e94cdafbb858cdca4dd9e85b8a8b511d384d644b",
-   "bytes": 26186,
+   "sha256": "c198a8c3bdbcea9ca3f7aebfd6c253e2973d6186231e2f13338f87a12c930adb",
+   "bytes": 42911,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/d6c3eae8-fab6-4ff2-adc2-32bb2d213dd7",
    "dataset": "Navettes saisonnières Val d'Isère",
    "resource": "Horaires théoriques du réseau Val d'Isère (GTFS)",
@@ -12464,11 +12464,11 @@
     "STVI"
    ],
    "routes": 5,
-   "trips": 415,
-   "stop_times": 4909,
+   "trips": 696,
+   "stop_times": 8565,
    "stops": 48,
    "source_updated_at": null,
-   "importedAt": "2026-12-06T16:02:32.653923+00:00",
+   "importedAt": "2026-12-13T23:12:34.569129+00:00",
    "active_services_60d": 2,
    "bounds": [
     45.438095,
@@ -15960,8 +15960,8 @@
   "reseau-urbain-chamonix": {
    "network": "Réseau urbain Chamonix",
    "file": "reseau-urbain-chamonix.zip",
-   "sha256": "ac9c84b941808406201ac649c5656b5df4d12e24af88376d99bfaab87d193843",
-   "bytes": 241762,
+   "sha256": "c92e459a6c69d9f34c68f054269fb0d5f820ab4b821154bbd9c5228fce5c3624",
+   "bytes": 227156,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/83a2f241-a0a4-4901-b77b-8a71572a9f6a",
    "dataset": "Réseau urbain Chamonix",
    "resource": "Données théoriques au format GTFS",
@@ -15971,13 +15971,13 @@
     "Chamonix Mobilite"
    ],
    "agency_ids": [],
-   "routes": 23,
-   "trips": 1492,
-   "stop_times": 29617,
-   "stops": 514,
+   "routes": 29,
+   "trips": 1725,
+   "stop_times": 29271,
+   "stops": 538,
    "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:53.109443+00:00",
-   "active_services_60d": 9,
+   "importedAt": "2026-12-13T23:12:34.605359+00:00",
+   "active_services_60d": 78,
    "bounds": [
     45.886634,
     6.75602,
