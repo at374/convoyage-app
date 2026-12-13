@@ -23,8 +23,7 @@ def inspect_feed(row):
                     row['agences'] = sorted({a['agency_name'] for a in data})[:80]
     except (KeyError, UnicodeError, csv.Error, OSError, zipfile.BadZipFile, RuntimeError):
         row['lecture'] = 'agence à vérifier'
-    if path.stat().st_size > 5000000:
-        path.rename(OUT/'volumes'/path.name)
+
 
 
 def main():
@@ -43,7 +42,7 @@ def main():
             label = title+' '+(r.get('title') or '')
             if not url.startswith('https://') or '?' in url or '@' in url or not str(r.get('id')).isdigit():
                 continue
-            if re.search(r'\b(bateaux?|bacs?|ferries|ferry|maritime|fluvial)\b',norm(label)):
+            if re.search(r'\b(bateaux?|bacs?|ferries|ferry|maritimes?|fluvia(?:l|ux)|lebateau|sailcoop)\b',norm(label)):
                 continue
             row = dict(id=int(r['id']),jeu=d.get('id'),nom=title,format=fmt,url=url)
             if fmt in ('siri','sirilite','gtfsrt','gtfsrealtime'):
@@ -55,6 +54,19 @@ def main():
     sources = sorted(rows.values(),key=lambda x:x['couronne'])
     with ThreadPoolExecutor(max_workers=5) as pool:
         list(pool.map(inspect_feed,sources))
+    # Garder les lots volumineux téléchargeables séparément.
+    priority = {str(r['id']) for r in sources if r['groupe']=='volume'}
+    folders = [OUT/'volumes'/str(i) for i in range(6)]
+    for folder in folders:
+        folder.mkdir(exist_ok=True)
+    sizes = [0]*len(folders)
+    for path in sorted((OUT/'gtfs').glob('*.zip'),key=lambda p:-p.stat().st_size):
+        if path.stat().st_size <= 5000000:
+            continue
+        choices = range(2) if path.stem in priority else range(2,len(folders))
+        i = min(choices,key=sizes.__getitem__)
+        sizes[i] += path.stat().st_size
+        path.rename(folders[i]/path.name)
     datasets = {x['jeu'] for x in sources}
     report = dict(sources=sources,apis=[a for a in apis.values() if a['jeu'] in datasets])
     (OUT/'complement.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
