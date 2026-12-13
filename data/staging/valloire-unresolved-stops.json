@@ -274,5 +274,108 @@
     ],
     "finding": "None of the nine unresolved official labels has an exact normalized-name match among the extracted OSM platform nodes. The extract contains unnamed platform nodes, but no sector-to-stop mapping is proven. Do not assign their coordinates by proximity or use stop_position as a boarding platform.",
     "nextAction": "Extend candidate discovery using route/municipal aliases and inspect each candidate against the official map, road access and operator confirmation; retain review_required until exact boarding point and direction are verified."
+  },
+  "osmLandmarkEvidence": {
+    "source": "OpenStreetMap extracts attached to GitHub Actions artifact 16693113127, downloaded from the run for commit b88aadb; OSM object coordinates or geometry-derived centers",
+    "policy": "These are mapped place/building/landmark references, not bus boarding platforms. Coordinates are for review/map overlay only. Never copy them into the approved platform registry.",
+    "items": [
+      {
+        "stop": "Espace nordique",
+        "osmType": "node",
+        "osmId": 8514764564,
+        "name": "Domaine nordique des Verneys",
+        "lat": 45.147,
+        "lon": 6.42,
+        "kind": "tourism=information board",
+        "status": "area_reference_only",
+        "note": "Confirms nordic domain at Verneys; separate OSM platforms Les Verneys/Télésiège des Verneys remain ambiguous and do not prove the bus terminal."
+      },
+      {
+        "stop": "Crêt de la Brive",
+        "osmType": "node",
+        "osmIds": [
+          616426563,
+          616426625
+        ],
+        "name": "Crêt de la Brive",
+        "kind": "aerialway station",
+        "status": "landmark_only",
+        "note": "These are gondola stations, not bus platforms. Nearby Valloire Centre bus platforms are 69–72 m from one lift reference but cannot be assumed to serve the H2/H6 stop."
+      },
+      {
+        "stop": "La Curia",
+        "osmType": "node",
+        "osmId": 6952775859,
+        "name": "Carrefour de la Curia",
+        "lat": 45.1732168,
+        "lon": 6.4330201,
+        "kind": "tourism=information guidepost",
+        "status": "landmark_only",
+        "note": "A mapped trail junction. Two Les Choseaux bus platform candidates lie about 67 m and 117 m away; no proof that either is the La Curia bus stop."
+      },
+      {
+        "stop": "Charbonnières Bas",
+        "osmType": "place",
+        "name": "Les Charbonnières",
+        "kind": "place=neighbourhood and Route des Charbonnières",
+        "status": "sector_reference_only",
+        "note": "Sector and road are mapped, but no named Charbonnières Bas platform was found."
+      },
+      {
+        "stop": "Rés. La Vallée d’Or",
+        "osmType": "way",
+        "osmId": 130914285,
+        "name": "La Vallée d'Or",
+        "lat": 45.1647679769,
+        "lon": 6.4284867577,
+        "kind": "building=apartments; geometry center",
+        "status": "building_reference_only",
+        "note": "Building polygon from cadastral import (2011), not a bus stop. Nearby Valloire Cinéma and Valloire Centre platforms are about 99–127 m away; do not assume either is the H5 stop."
+      },
+      {
+        "stop": "La Demeurance",
+        "osmType": "way",
+        "osmId": 130915511,
+        "name": "La Demeurance",
+        "lat": 45.1688840652,
+        "lon": 6.4320375217,
+        "kind": "building=residential; geometry center",
+        "status": "building_reference_only",
+        "note": "Building polygon from cadastral import (2011); no matching platform. Nearest extracted platform Les Choseaux-Ville is about 231 m away."
+      },
+      {
+        "stop": "Camping Caravaneige",
+        "osmType": "way",
+        "osmId": 170560704,
+        "name": "Camping Caravaneige de Sainte-Thècle",
+        "lat": 45.1699280105,
+        "lon": 6.4300044368,
+        "kind": "tourism=camp_site; geometry center",
+        "status": "site_reference_only",
+        "note": "Camping polygon and address 426 Route des Villards mapped; no matching bus platform. Nearest extracted platform Les Choseaux-Ville is about 320 m away."
+      },
+      {
+        "stop": "L’Archaz",
+        "osmType": "node",
+        "osmId": 1817218336,
+        "name": "L'Archaz",
+        "lat": 45.1622349,
+        "lon": 6.4376192,
+        "kind": "place=hamlet",
+        "status": "hamlet_reference_only",
+        "note": "Hamlet point only. Separate guidepost node 9334064319 is at 45.1622495, 6.4365345. No extracted bus platform near enough to establish the shuttle stop."
+      },
+      {
+        "stop": "Serroz",
+        "osmType": "node",
+        "osmId": 1370918144,
+        "name": "Le Serroz",
+        "lat": 45.1613824,
+        "lon": 6.4188737,
+        "kind": "place=hamlet",
+        "status": "hamlet_reference_only",
+        "note": "Hamlet point. Place du Serroz guidepost node 6903601272 at 45.1615374, 6.4185517; nearest extracted bus platform Hameau des Clots is about 254 m away and is a distinct named stop."
+      }
+    ]
   }
 }
