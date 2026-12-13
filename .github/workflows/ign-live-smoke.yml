@@ -26,6 +26,26 @@ jobs:
         env:
           VALLOIRE_LIVE_WALKS: '1'
         run: node --test --test-name-pattern="Seynod Périaz – Valloire" tests/transport-mission-hub.test.cjs
+      - name: Examiner les accès publics de Saint-Michel et les arrêts S40
+        run: |
+          python3 - <<'PY'
+          import urllib.request,xml.etree.ElementTree as ET
+          # Extrait cartographique public OpenStreetMap, attribution © contributeurs OpenStreetMap.
+          url='https://api.openstreetmap.org/api/0.6/map?bbox=6.4698,45.2158,6.4740,45.2184'
+          try:
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Convoyage/1.0 station access check'}),timeout=15) as response:
+                  data=ET.fromstring(response.read())
+              for node in data.findall('node'):
+                  tags={t.get('k'):t.get('v') for t in node.findall('tag')}
+                  if 'entrance' in tags or tags.get('highway')=='bus_stop' or tags.get('public_transport') in ('platform','stop_position'):
+                      print('ACCES S40',node.get('id'),node.get('lat'),node.get('lon'),tags.get('entrance'),tags.get('name'),tags.get('highway'))
+              for way in data.findall('way'):
+                  tags={t.get('k'):t.get('v') for t in way.findall('tag')}
+                  if tags.get('building') in ('train_station','transportation') or 'gare' in tags.get('name','').lower():
+                      print('GARE S40',way.get('id'),tags.get('name'),[n.get('ref') for n in way.findall('nd')])
+          except Exception as e:
+              print('Accès OSM à vérifier',e)
+          PY
       - name: Query real IGN pedestrian route
         run: |
           node <<'JS'
@@ -48,6 +68,7 @@ jobs:
           const {validateIGN}=require('./transport-walking.js');
           (async()=>{
             const pairs=[
+              [{lat:45.216916,lon:6.471914},{lat:45.21723,lon:6.47136}],
               [{lat:45.9010801,lon:6.1215734},{lat:45.902047,lon:6.121826}],
               [{lat:46.199245,lon:6.236431},{lat:46.198679,lon:6.237623}],
               // Candidate bus-station locations; not certified platform coordinates.
@@ -69,7 +90,7 @@ jobs:
                 const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
                 if(!response.ok)throw Error('HTTP '+response.status);
                 const r=validateIGN(await response.json(),from,to);
-                console.log(JSON.stringify({resource,from,to,distance:r.distanceMeters,startGap:r.startGapMeters,endGap:r.endGapMeters,matched:r.endpointsMatched}));
+                console.log(JSON.stringify({resource,from,to,distance:r.distanceMeters,seconds:r.durationSeconds,startGap:r.startGapMeters,endGap:r.endGapMeters,matched:r.endpointsMatched}));
               }catch(e){console.log(JSON.stringify({resource,from,to,error:e.message}));}
               await new Promise(resolve=>setTimeout(resolve,1000));
             }
