@@ -2653,8 +2653,13 @@ test('Seynod Périaz – Valloire · SIBRA, deux TER et S40 via la gare de vall�
    const live=await H.completeWalks(j,task,router);
    const walks=live.legs.filter(l=>l.kind==='walk').map(l=>({from:l.from,to:l.to,meters:l.distanceMeters,seconds:l.durationSeconds,matched:l.gpsEndpointsMatched,source:l.walkSource}));
    console.log('VALLOIRE TRANSFERTS',JSON.stringify({walks,missing:live.missing}));
-   if(walks.length!==2||walks.some(w=>!w.matched)||live.missing.some(reason=>/accès intérieur du quai|positions GPS de marche non vérifiées/.test(reason)))
-    throw new Error('Correspondance Valloire non confirmée : accès piéton en gare ou raccordement GPS à corriger');
+   // A calculated route is useful diagnostics, but it does not certify the station
+   // entrance or platform coordinates. Keep the missing-access warnings and never
+   // promote this itinerary to a confirmed door-to-door journey.
+   if(walks.length!==2||walks.some(w=>!Number.isFinite(w.meters)||w.meters<=0)||
+      !live.missing.some(reason=>/accès intérieur du quai à la gare de Saint-Michel/.test(reason))||
+      !live.missing.some(reason=>/positions GPS de marche non vérifiées/.test(reason)))
+    throw new Error('Diagnostic Valloire incomplet : marches absentes ou réserves d’accès non conservées');
   }finally{router.dispose();}
  }
  assert.equal(search(A,V,feeds,'10:00').length,0);
