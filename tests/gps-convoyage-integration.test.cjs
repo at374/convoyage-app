@@ -230,3 +230,33 @@ test('Reverse geocoding preserves city without a street and keeps measured GPS',
     assert.match(p.address,point?.type==='street'?/Rue test/:/^GPS /);
   }
 });
+
+test('Prise en charge : nouvelle position, échec temporaire et limite de livraison', async () => {
+  const {runInNewContext}=require('node:vm');
+  let now=0, calls=0;
+  const mission={origin:{lat:45,lng:6,precision:'ville'},destination:{lat:46,lng:5,precision:'gps'},
+    pickup_end:'2026-01-05T11:00:00Z',delivery_end:'2026-01-05T16:00:00Z'};
+  const ctx={G:{coordonnees:(m,side)=>m[side]},Date:class extends Date {static now(){return now}},
+    avantRouteSansPeage:async()=>{if(++calls<3)throw Error('offline');return 5.5}};
+  runInNewContext(app.slice(app.indexOf('function preparerRoutePriseEnCharge('),
+    app.indexOf('async function actualiserAvantsSansPeage(')),ctx);
+  const routes=new Map();
+  const refresh=async()=>{
+    ctx.preparerRoutePriseEnCharge(routes,mission);
+    await routes.get(mission).promise;
+    return ctx.limitePriseEnChargeSansPeage(mission,'2026-01-05T10:00:00Z',routes.get(mission).valeur);
+  };
+  assert.equal((await refresh()).dureeAConfirmer,true);
+  await refresh();
+  assert.equal(calls,1);
+  mission.origin.precision='gps';
+  await refresh();
+  assert.equal(calls,2);
+  now=60001;
+  assert.equal((await refresh()).iso,'2026-01-05T10:30:00.000Z');
+  await refresh();
+  assert.equal(calls,3);
+  mission.destination.lng=5.1;
+  await refresh();
+  assert.equal(calls,4);
+});

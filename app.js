@@ -2156,6 +2156,22 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     promise.then(v=>{if(v==null&&avantRoutes.get(key)?.promise===promise)avantRoutes.delete(key);});
     return promise;
   }
+  function preparerRoutePriseEnCharge(routes, mission) {
+    const cle = JSON.stringify(['origin','destination'].map(cote => {
+      const p = G.coordonnees(mission,cote);
+      return p ? [p.lat,p.lng,p.precision] : null;
+    }));
+    const precedente = routes.get(mission);
+    // Le redémarrage du panneau après résolution ne doit pas reboucler sur un échec.
+    if (precedente?.cle === cle && (precedente.promise || Date.now() < precedente.expire)) return;
+    const entree = {cle, promise:null, valeur:null};
+    routes.set(mission,entree);
+    entree.promise = avantRouteSansPeage(mission).catch(() => null).then(h => {
+      entree.valeur = h;
+      entree.expire = Date.now() + (h == null ? 60000 : 3600000);
+      entree.promise = null;
+    });
+  }
   function limitePriseEnChargeSansPeage(m, ouverture, dureeH) {
     const debut = Date.parse(ouverture || ''), livraison = Date.parse(m.delivery_end || '');
     const fin = Date.parse(m.pickup_end || '');
@@ -3479,14 +3495,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const aCalculer = [
           calculerDureeMission && pickupDate && okT(origT.delivery_end) ? m : null,
           itineraireJonction && next?.pickup_start && okT(next.delivery_end) ? next : null
-        ].filter(x => x && !routes.has(x));
-        if (aCalculer.length) {
-          for (const mission of aCalculer) {
-            const entree = {promise:null, valeur:null};
-            entree.promise = avantRouteSansPeage(mission).catch(() => null).then(h => { entree.valeur = h; entree.promise = null; });
-            routes.set(mission, entree);
-          }
-        }
+        ].filter(Boolean);
+        for (const mission of aCalculer) preparerRoutePriseEnCharge(routes,mission);
         const attenteRoutes = [calculerDureeMission ? routes.get(m)?.promise : null,
           itineraireJonction ? routes.get(next)?.promise : null].filter(Boolean);
         if (attenteRoutes.length) {
