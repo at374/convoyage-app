@@ -1,0 +1,74 @@
+{
+  "source": "https://github.com/at374/convoyage-app/actions/runs/49151555238",
+  "status": "review_required",
+  "stops": {
+    "Hameau des Clots": [
+      {
+        "osmType": "node",
+        "id": 12633093258,
+        "lat": 45.1590957,
+        "lon": 6.4189078
+      }
+    ],
+    "Les Granges": [
+      {
+        "osmType": "node",
+        "id": 642346328,
+        "lat": 45.1768642,
+        "lon": 6.4361143
+      },
+      {
+        "osmType": "node",
+        "id": 5520048321,
+        "lat": 45.1768122,
+        "lon": 6.4360111
+      },
+      {
+        "osmType": "node",
+        "id": 5520048322,
+        "lat": 45.1768463,
+        "lon": 6.4360113
+      },
+      {
+        "osmType": "node",
+        "id": 5520048324,
+        "lat": 45.1769105,
+        "lon": 6.4361029
+      }
+    ],
+    "UCPA": [
+      {
+        "osmType": "node",
+        "id": 5520053534,
+        "lat": 45.1558142,
+        "lon": 6.4207604
+      },
+      {
+        "osmType": "node",
+        "id": 5520053536,
+        "lat": 45.1560587,
+        "lon": 6.4206465
+      }
+    ],
+    "Valloire centre": [
+      {
+        "osmType": "node",
+        "id": 5595451905,
+        "lat": 45.1641541,
+        "lon": 6.4298495
+      },
+      {
+        "osmType": "node",
+        "id": 5595451906,
+        "lat": 45.1642169,
+        "lon": 6.4298374
+      },
+      {
+        "osmType": "node",
+        "id": 5595451907,
+        "lat": 45.1642571,
+        "lon": 6.4298388
+      }
+    ]
+  }
+}
