@@ -1,0 +1,1356 @@
+{
+  "source": "https://github.com/at374/convoyage-app/actions/runs/49151824545",
+  "license": "ODbL-1.0",
+  "elements": [
+    {
+      "type": "node",
+      "id": 1154852125,
+      "lat": 45.2139175,
+      "lon": 6.4769227,
+      "tags": {
+        "bench": "no",
+        "bus": "yes",
+        "highway": "bus_stop",
+        "noname": "yes",
+        "public_transport": "platform",
+        "shelter": "no",
+        "tactile_paving": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1154852303,
+      "lat": 45.2119374,
+      "lon": 6.478316,
+      "tags": {
+        "bench": "no",
+        "bus": "yes",
+        "highway": "bus_stop",
+        "noname": "yes",
+        "public_transport": "platform",
+        "shelter": "no",
+        "tactile_paving": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1878567450,
+      "lat": 45.2183433,
+      "lon": 6.4716917,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1878567454,
+      "lat": 45.2184312,
+      "lon": 6.4720775,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5511776184,
+      "lat": 45.2102323,
+      "lon": 6.4677834,
+      "tags": {
+        "bus": "yes",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5511776185,
+      "lat": 45.2102684,
+      "lon": 6.4678534,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "noname": "yes",
+        "public_transport": "platform",
+        "shelter": "no",
+        "tactile_paving": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538316984,
+      "lat": 45.2183631,
+      "lon": 6.4716552,
+      "tags": {
+        "bus": "yes",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538316985,
+      "lat": 45.2184516,
+      "lon": 6.4743475,
+      "tags": {
+        "bus": "yes",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538316986,
+      "lat": 45.2184575,
+      "lon": 6.4743899,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538316997,
+      "lat": 45.2223953,
+      "lon": 6.4610681,
+      "tags": {
+        "bus": "yes",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538316998,
+      "lat": 45.2223994,
+      "lon": 6.4610385,
+      "tags": {
+        "bench": "no",
+        "bus": "yes",
+        "highway": "bus_stop",
+        "noname": "yes",
+        "public_transport": "platform",
+        "shelter": "no",
+        "tactile_paving": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317016,
+      "lat": 45.2325459,
+      "lon": 6.4593658,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317017,
+      "lat": 45.2325689,
+      "lon": 6.4593586,
+      "tags": {
+        "bus": "yes",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317018,
+      "lat": 45.2325854,
+      "lon": 6.4594114,
+      "tags": {
+        "bus": "yes",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317019,
+      "lat": 45.2326089,
+      "lon": 6.4593989,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7674866790,
+      "lat": 45.2142778,
+      "lon": 6.473628,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9762345705,
+      "lat": 45.2117243,
+      "lon": 6.4737092,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "public_transport": "platform",
+        "shelter": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317622,
+      "lat": 45.2372121,
+      "lon": 6.4462926,
+      "tags": {
+        "bus": "yes",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317623,
+      "lat": 45.2372216,
+      "lon": 6.4463205,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13087635481,
+      "lat": 45.2390828,
+      "lon": 6.4450916,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "network": "Scolaire",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451898,
+      "lat": 45.1489971,
+      "lon": 6.4204674,
+      "tags": {
+        "bus": "yes",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1878567579,
+      "lat": 45.2236495,
+      "lon": 6.4620655,
+      "tags": {
+        "bench": "no",
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Abribus La Roche",
+        "public_transport": "platform",
+        "shelter": "yes",
+        "tactile_paving": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317003,
+      "lat": 45.2235895,
+      "lon": 6.4620255,
+      "tags": {
+        "bus": "yes",
+        "name": "Abribus La Roche",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5596195972,
+      "lat": 45.1846174,
+      "lon": 6.4739905,
+      "tags": {
+        "bus": "yes",
+        "name": "Croisement Armera",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5596195973,
+      "lat": 45.1850118,
+      "lon": 6.4731532,
+      "tags": {
+        "bus": "yes",
+        "name": "Croisement Armera",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 12633093258,
+      "lat": 45.1590957,
+      "lon": 6.4189078,
+      "tags": {
+        "bus": "yes",
+        "departures_board": "timetable",
+        "highway": "bus_stop",
+        "line": "3B",
+        "name": "Hameau des Clots",
+        "network": "SkiBus Valloire",
+        "operator": "Transdev Savoye",
+        "public_transport": "platform",
+        "shelter": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9024063757,
+      "lat": 45.2285794,
+      "lon": 6.4050154,
+      "tags": {
+        "bench": "no",
+        "bin": "no",
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Karellis 2",
+        "public_transport": "platform",
+        "shelter": "no",
+        "tactile_paving": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538316999,
+      "lat": 45.2233009,
+      "lon": 6.4740231,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "L'Etraz",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317000,
+      "lat": 45.2233212,
+      "lon": 6.4740186,
+      "tags": {
+        "bus": "yes",
+        "name": "L'Etraz",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317001,
+      "lat": 45.2234426,
+      "lon": 6.474062,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "L'Etraz",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317002,
+      "lat": 45.2234815,
+      "lon": 6.474059,
+      "tags": {
+        "bus": "yes",
+        "name": "L'Etraz",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451883,
+      "lat": 45.1637267,
+      "lon": 6.4226036,
+      "tags": {
+        "bench": "no",
+        "bin": "no",
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "La Borgé",
+        "public_transport": "platform",
+        "shelter": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451884,
+      "lat": 45.1638192,
+      "lon": 6.4228361,
+      "tags": {
+        "bench": "yes",
+        "bin": "no",
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "La Borgé",
+        "public_transport": "platform",
+        "shelter": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451886,
+      "lat": 45.1541469,
+      "lon": 6.4208396,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "La Grand Vy",
+        "public_transport": "platform",
+        "shelter": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451888,
+      "lat": 45.1541559,
+      "lon": 6.4207276,
+      "tags": {
+        "bench": "yes",
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "La Grand Vy",
+        "public_transport": "platform",
+        "shelter": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451887,
+      "lat": 45.1541462,
+      "lon": 6.4207876,
+      "tags": {
+        "bus": "yes",
+        "name": "La Ruaz",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7139777471,
+      "lat": 45.1517446,
+      "lon": 6.4202289,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "La Ruaz",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14452916019,
+      "lat": 45.151734,
+      "lon": 6.4203363,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "La Ruaz",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317010,
+      "lat": 45.2266955,
+      "lon": 6.4678577,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Le Châne",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317011,
+      "lat": 45.2267051,
+      "lon": 6.4679347,
+      "tags": {
+        "bus": "yes",
+        "name": "Le Châne",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451889,
+      "lat": 45.183942,
+      "lon": 6.4383973,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Le Col",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451890,
+      "lat": 45.1839551,
+      "lon": 6.4384312,
+      "tags": {
+        "bus": "yes",
+        "name": "Le Col",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8373266110,
+      "lat": 45.1839557,
+      "lon": 6.4384858,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Le Col",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538316987,
+      "lat": 45.22015,
+      "lon": 6.4722073,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Le Mollard",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538316988,
+      "lat": 45.2201765,
+      "lon": 6.4723061,
+      "tags": {
+        "bus": "yes",
+        "name": "Le Mollard",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538316989,
+      "lat": 45.2201858,
+      "lon": 6.472228,
+      "tags": {
+        "bus": "yes",
+        "name": "Le Mollard",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538316990,
+      "lat": 45.2202086,
+      "lon": 6.4723361,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Le Mollard",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538316993,
+      "lat": 45.2215002,
+      "lon": 6.4759033,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Le Noiray - Parking",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538316994,
+      "lat": 45.2215183,
+      "lon": 6.4759323,
+      "tags": {
+        "bus": "yes",
+        "name": "Le Noiray - Parking",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538316995,
+      "lat": 45.2215856,
+      "lon": 6.4758565,
+      "tags": {
+        "bus": "yes",
+        "name": "Le Noiray - Parking",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538316996,
+      "lat": 45.2216037,
+      "lon": 6.4758896,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Le Noiray - Parking",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1781275729,
+      "lat": 45.2263436,
+      "lon": 6.46102,
+      "tags": {
+        "bus": "yes",
+        "name": "Le Vigny HLM",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317009,
+      "lat": 45.2263894,
+      "lon": 6.4610197,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Le Vigny HLM",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5577434840,
+      "lat": 45.2281235,
+      "lon": 6.4616611,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Le Vigny Villas EDF",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1781275697,
+      "lat": 45.2281839,
+      "lon": 6.4616561,
+      "tags": {
+        "bus": "yes",
+        "name": "Le Vigny villas EDF",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5520053532,
+      "lat": 45.1726962,
+      "lon": 6.433418,
+      "tags": {
+        "bus": "yes",
+        "name": "Les Choseaux",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5520053533,
+      "lat": 45.1726633,
+      "lon": 6.4333711,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Les Choseaux",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8373266111,
+      "lat": 45.1723306,
+      "lon": 6.4337881,
+      "tags": {
+        "bus": "yes",
+        "name": "Les Choseaux",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8373266112,
+      "lat": 45.1723383,
+      "lon": 6.4338577,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Les Choseaux",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5306179757,
+      "lat": 45.1704287,
+      "lon": 6.4340249,
+      "tags": {
+        "bench": "no",
+        "bin": "no",
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Les Choseaux-Ville",
+        "public_transport": "platform",
+        "shelter": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451891,
+      "lat": 45.170437,
+      "lon": 6.4340819,
+      "tags": {
+        "bus": "yes",
+        "name": "Les Choseaux-Ville",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13047826543,
+      "lat": 45.2144226,
+      "lon": 6.4693298,
+      "tags": {
+        "bin": "yes",
+        "bus": "yes",
+        "departures_board": "yes",
+        "highway": "bus_stop",
+        "name": "Les Culées",
+        "network": "La Région Rhône-Alpes",
+        "operator": "La Région Rhône-Alpes",
+        "public_transport": "platform",
+        "shelter": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13047826544,
+      "lat": 45.2142482,
+      "lon": 6.4691997,
+      "tags": {
+        "bus": "yes",
+        "departures_board": "yes",
+        "highway": "bus_stop",
+        "name": "Les Culées",
+        "public_transport": "platform",
+        "shelter": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 642346328,
+      "lat": 45.1768642,
+      "lon": 6.4361143,
+      "tags": {
+        "bus": "yes",
+        "name": "Les Granges",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5520048321,
+      "lat": 45.1768122,
+      "lon": 6.4360111,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Les Granges",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5520048322,
+      "lat": 45.1768463,
+      "lon": 6.4360113,
+      "tags": {
+        "bus": "yes",
+        "name": "Les Granges",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5520048324,
+      "lat": 45.1769105,
+      "lon": 6.4361029,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Les Granges",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1781275696,
+      "lat": 45.2301525,
+      "lon": 6.4644203,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Les Teppes",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317014,
+      "lat": 45.2301787,
+      "lon": 6.4644195,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Les Teppes",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451897,
+      "lat": 45.1490131,
+      "lon": 6.4204043,
+      "tags": {
+        "bench": "no",
+        "bin": "no",
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Les Verneys",
+        "public_transport": "platform",
+        "shelter": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14452916018,
+      "lat": 45.1489691,
+      "lon": 6.4205132,
+      "tags": {
+        "bench": "no",
+        "bin": "no",
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Les Verneys",
+        "public_transport": "platform",
+        "shelter": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1781275733,
+      "lat": 45.2289813,
+      "lon": 6.4630562,
+      "tags": {
+        "bus": "yes",
+        "name": "Margillan",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317013,
+      "lat": 45.2290123,
+      "lon": 6.463077,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Margillan",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451894,
+      "lat": 45.1589397,
+      "lon": 6.4214434,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Moulin Benjamin",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451896,
+      "lat": 45.1589553,
+      "lon": 6.4212965,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Moulin Benjamin",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5505443322,
+      "lat": 45.2345531,
+      "lon": 6.4134481,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Place du Village Montricher",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5505443323,
+      "lat": 45.2345583,
+      "lon": 6.4135049,
+      "tags": {
+        "bus": "yes",
+        "name": "Place du village Montricher",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2066976521,
+      "lat": 45.2263907,
+      "lon": 6.4640584,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Pont du Vigny",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317008,
+      "lat": 45.2263954,
+      "lon": 6.4640145,
+      "tags": {
+        "bus": "yes",
+        "name": "Pont du Vigny",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451899,
+      "lat": 45.1639865,
+      "lon": 6.4250209,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Rond-Point de la Vache",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451900,
+      "lat": 45.164039,
+      "lon": 6.4250195,
+      "tags": {
+        "bus": "yes",
+        "name": "Rond-Point de la Vache",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451901,
+      "lat": 45.1644651,
+      "lon": 6.4248524,
+      "tags": {
+        "bus": "yes",
+        "name": "Rond-Point de la Vache",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451902,
+      "lat": 45.1645011,
+      "lon": 6.4247936,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Rond-Point de la Vache",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317006,
+      "lat": 45.2245998,
+      "lon": 6.4624065,
+      "tags": {
+        "bus": "yes",
+        "name": "Rue Louise Michel",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538317007,
+      "lat": 45.2245787,
+      "lon": 6.4623541,
+      "tags": {
+        "bench": "no",
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Rue Louise Michel",
+        "public_transport": "platform",
+        "shelter": "no",
+        "tactile_paving": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538316991,
+      "lat": 45.2209235,
+      "lon": 6.4613027,
+      "tags": {
+        "bench": "yes",
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Rue du Stade",
+        "public_transport": "platform",
+        "shelter": "yes",
+        "tactile_paving": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5538316992,
+      "lat": 45.2209496,
+      "lon": 6.4613206,
+      "tags": {
+        "bus": "yes",
+        "name": "Rue du Stade",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 956562167,
+      "lat": 45.2168888,
+      "lon": 6.4716072,
+      "tags": {
+        "local_ref": "B",
+        "name": "Saint-Michel - Valloire",
+        "note": "libellé conforme au Document de Référence des Gares (DRG) 2023",
+        "operator": "SNCF Gares & Connexions",
+        "operator:wikidata": "Q3098278",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref:FR:SNCF_Reseau:GAIA": "e1ca0daa-19bf-11e5-a6ff-01fc64e0362d",
+        "survey:date": "2022-08-24",
+        "train": "yes",
+        "uic_ref": "8774236"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1781410233,
+      "lat": 45.2168064,
+      "lon": 6.4715492,
+      "tags": {
+        "local_ref": "A",
+        "name": "Saint-Michel - Valloire",
+        "note": "libellé conforme au Document de Référence des Gares (DRG) 2023",
+        "operator": "SNCF Gares & Connexions",
+        "operator:wikidata": "Q3098278",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref:FR:SNCF_Reseau:GAIA": "e1ca0daa-19bf-11e5-a6ff-01fc64e0362d",
+        "survey:date": "2022-08-24",
+        "train": "yes",
+        "uic_ref": "8774236"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2322191861,
+      "lat": 45.2169197,
+      "lon": 6.4716267,
+      "tags": {
+        "local_ref": "C",
+        "name": "Saint-Michel - Valloire",
+        "note": "libellé conforme au Document de Référence des Gares (DRG) 2023",
+        "operator": "SNCF Gares & Connexions",
+        "operator:wikidata": "Q3098278",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref:FR:SNCF_Reseau:GAIA": "e1ca0daa-19bf-11e5-a6ff-01fc64e0362d",
+        "survey:date": "2022-08-24",
+        "train": "yes",
+        "uic_ref": "8774236"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1177318652,
+      "lat": 45.2174166,
+      "lon": 6.4720509,
+      "tags": {
+        "bench": "yes",
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Saint-Michel-Valloire Gare",
+        "public_transport": "platform",
+        "shelter": "yes",
+        "tactile_paving": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5511776186,
+      "lat": 45.2173672,
+      "lon": 6.4720025,
+      "tags": {
+        "bus": "yes",
+        "name": "Saint-Michel-Valloire Gare",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5511776191,
+      "lat": 45.21774,
+      "lon": 6.4712463,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Saint-Michel-Valloire Gare",
+        "public_transport": "platform",
+        "shelter": "no",
+        "tactile_paving": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5511776192,
+      "lat": 45.217784,
+      "lon": 6.4712934,
+      "tags": {
+        "bus": "yes",
+        "name": "Saint-Michel-Valloire Gare",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1715293424,
+      "lat": 45.2172123,
+      "lon": 6.4713622,
+      "tags": {
+        "bench": "yes",
+        "bin": "no",
+        "bus": "yes",
+        "covered": "yes",
+        "highway": "bus_stop",
+        "lit": "yes",
+        "name": "Saint-Michel-de-Maurienne Gare Routière",
+        "public_transport": "platform",
+        "ref:Zou": "12407-7326100",
+        "tactile_paving": "no",
+        "wheelchair": "limited"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451903,
+      "lat": 45.2172223,
+      "lon": 6.4714629,
+      "tags": {
+        "bus": "yes",
+        "name": "Saint-Michel-de-Maurienne Gare Routière",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451893,
+      "lat": 45.1462702,
+      "lon": 6.4200752,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Télésiège des Verneys",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8373266113,
+      "lat": 45.1462881,
+      "lon": 6.4201905,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Télésiège des Verneys",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5520053534,
+      "lat": 45.1558142,
+      "lon": 6.4207604,
+      "tags": {
+        "bench": "no",
+        "bin": "no",
+        "bus": "yes",
+        "highway": "bus_stop",
+        "lit": "no",
+        "name": "UCPA",
+        "public_transport": "platform",
+        "shelter": "no",
+        "tactile_paving": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5520053536,
+      "lat": 45.1560587,
+      "lon": 6.4206465,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "UCPA",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451905,
+      "lat": 45.1641541,
+      "lon": 6.4298495,
+      "tags": {
+        "bus": "yes",
+        "fixme": "position",
+        "highway": "bus_stop",
+        "name": "Valloire Centre",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451906,
+      "lat": 45.1642169,
+      "lon": 6.4298374,
+      "tags": {
+        "bus": "yes",
+        "fixme": "position",
+        "name": "Valloire Centre",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451907,
+      "lat": 45.1642571,
+      "lon": 6.4298388,
+      "tags": {
+        "bus": "yes",
+        "fixme": "position",
+        "highway": "bus_stop",
+        "name": "Valloire Centre",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1711883296,
+      "lat": 45.1640801,
+      "lon": 6.4276808,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Valloire Cinéma",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6352305946,
+      "lat": 45.1640507,
+      "lon": 6.4274744,
+      "tags": {
+        "bus": "yes",
+        "departures_board": "yes",
+        "highway": "bus_stop",
+        "name": "Valloire Cinéma",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451909,
+      "lat": 45.1655266,
+      "lon": 6.4297577,
+      "tags": {
+        "bus": "yes",
+        "name": "Valloire Office du Tourisme",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5595451910,
+      "lat": 45.165571,
+      "lon": 6.4297637,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Valloire Office du Tourisme",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9024063756,
+      "lat": 45.2282188,
+      "lon": 6.4077155,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "n°1 - Azureva",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9024063758,
+      "lat": 45.2295586,
+      "lon": 6.402481,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "n°3 - Arc en Ciel",
+        "public_transport": "platform"
+      }
+    }
+  ]
+}
