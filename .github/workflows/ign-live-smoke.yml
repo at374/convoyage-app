@@ -146,6 +146,25 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts -p test_match_valloire_stops.py
           python3 -m unittest discover -s scripts -p test_valloire_schedule_rows.py
+      - name: Verify incomplete Valloire coordinates block publication
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, sys
+          result = subprocess.run(
+              [sys.executable, 'scripts/check_valloire_readiness.py'],
+              text=True, capture_output=True
+          )
+          print(result.stdout)
+          if result.returncode == 0:
+              raise SystemExit('ERROR: Valloire was marked publishable without reviewed platforms')
+          try:
+              report = json.loads(result.stdout)
+          except Exception as exc:
+              raise SystemExit(f'Invalid readiness report: {exc}')
+          if report.get('coordinateGatePassed') is not False or not report.get('missing'):
+              raise SystemExit('ERROR: readiness gate did not report unresolved coordinates')
+          print('OK: publication remains blocked until every platform has verified coordinates and provenance')
+          PY
       - name: Retrieve Valloire mapped public transport stops
         continue-on-error: false
         run: |
