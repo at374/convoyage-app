@@ -141,6 +141,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Retrieve Valloire mapped public transport stops
+        continue-on-error: true
+        run: |
+          mkdir -p valloire-diagnostic
+          curl -fL --max-time 45 --get 'https://overpass-api.de/api/interpreter' --data-urlencode 'data=[out:json][timeout:25];(nwr["highway"="bus_stop"](45.12,6.38,45.26,6.48);nwr["public_transport"="platform"](45.12,6.38,45.26,6.48););out center tags;' -o valloire-diagnostic/osm-stops.json
+          python3 -c 'import json; d=json.load(open("valloire-diagnostic/osm-stops.json")); print(json.dumps(d["elements"],ensure_ascii=False))'
       - name: Discover Valloire local timetable sources
         if: always()
         run: |
