@@ -175,6 +175,7 @@ jobs:
             rm -f valloire-diagnostic/horaires.pdf
           done
           if test -s valloire-diagnostic/horaires.pdf; then
+            command -v pdftotext >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y poppler-utils; }
             pdftotext -layout valloire-diagnostic/horaires.pdf valloire-diagnostic/horaires.txt
             cat valloire-diagnostic/horaires.txt
           else
