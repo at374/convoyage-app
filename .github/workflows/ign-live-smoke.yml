@@ -137,6 +137,10 @@ jobs:
           done
           node --test --test-name-pattern="worker de production" tests/annecy-annemasse-real-gtfs.test.cjs
 
+  valloire-timetables:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
       - name: Discover Valloire local timetable sources
         if: always()
         run: |
