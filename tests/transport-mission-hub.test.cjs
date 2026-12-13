@@ -2620,3 +2620,27 @@ test('Retrait flexible · accepter 10 h 15 après ouverture, conserver la marge 
  assert.equal(check(10,15,{plannedArrivalDeadline:at(10,0)}).feasible,false);
  assert.equal(check(10,15,{convoyageSansPeageAVerifier:true}).feasible,false);
 });
+
+test('Seynod Périaz – Valloire · SIBRA, deux TER et S40 via la gare de vallée',async()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const L=require('../transport-gtfs-loader.js'),F=require('../transport-gtfs-federation.js');
+ const date='2026-12-16',A={lat:45.8745496,lon:6.084798},V={lat:45.164081,lon:6.427617};
+ const feeds=await Promise.all([['sibra','sibra-annecy'],['sncf_ter','national-sncf-aura'],['savoie_s40','savoie-s40']].map(([datasetId,network])=>
+  L.loadResource({format:'GTFS',datasetId,network,url:'https://www.data.gouv.fr/'+network+'.zip'},
+   {fetcher:async()=>new Response(fs.readFileSync(path.join(__dirname,'../data/gtfs',network+'.zip'))),indexServiceDates:[date],retainSourceTables:false})));
+ const search=(from,to,nets,limit)=>F.crossNetworkTripsChained(nets,date,from,to,
+  {latestArrival:date+'T'+limit+':00+01:00',marginMinutes:5},{radiusMeters:2000,transferRadiusMeters:1000,maxWaitMinutes:30,stationMaxWaitMinutes:90,timeBudgetMs:15000}).journeys;
+ const journeys=search(A,V,feeds,'10:45');
+ const route=journeys.find(j=>j.originStop.name==='SEYNOD PERIAZ'&&j.destinationStop.name==='Centre'&&j.legs.length===4);
+ assert.ok(route);
+ assert.equal(route.serviceConfirmed,false);
+ const [j]=H.fromGTFS([route]);
+ assert.deepEqual(j.legs.map(l=>l.line),['2','K21','P31','S40']);
+ assert.equal(j.legs[0].to,'GARE QUAI SUD');
+ assert.ok(j.legs.every(l=>l.fromPoint&&l.toPoint));
+ assert.equal(Date.parse(j.legs[0].departure),Date.parse('2026-12-16T05:20:00+01:00'));
+ assert.equal(Date.parse(j.legs[3].arrival),Date.parse('2026-12-16T10:15:00+01:00'));
+ assert.equal(search(A,V,feeds,'10:00').length,0);
+ const back=search(V,A,[...feeds].reverse(),'14:00');
+ assert.ok(back.some(j=>j.originStop.name==='Centre'&&j.destinationStop.name==='SEYNOD PERIAZ'&&j.legs.length===4));
+});

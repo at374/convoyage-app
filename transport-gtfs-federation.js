@@ -461,6 +461,12 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
  };
  // Étage 1 : pôles d'échange du réseau traversant, proches de origin ET de destination (emprise large :
  // localTransferRadiusMeters, comme les « hubs » de crossNetworkTripsWithLocalTransfer).
+ // Les gares en vallée peuvent être éloignées de la station. On cherche
+ // les quais SNCF près des arrêts du car, sans élargir le rayon de marche.
+ const mountain=feed=>ids[1]==='sncf_ter'&&/^savoie_s\d/.test(netTag(feed).id);
+ const stationChain=mountain(localOriginFeed)||mountain(localDestinationFeed);
+ const railWait=stationChain?(options.stationMaxWaitMinutes??maxWaitMinutes):maxWaitMinutes;
+ if(!Number.isFinite(railWait)||railWait<minTransferMinutes)throw Error('Invalid rail transfer interval');
  const nearbyStationGroups=(lat,lon)=>{
   const nearby=g.nearbyStops(throughFeed.index,lat,lon,localTransferRadiusMeters),groups=new Map();
   for(const stop of nearby){
@@ -473,9 +479,21 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
    .sort((a,b)=>a[0].distanceMeters-b[0].distanceMeters)
    .slice(0,maxThroughHubs).flat();
  };
+ const railStops=(feed,point)=>{
+  const nearby=nearbyStationGroups(point.lat,point.lon);
+  if(!mountain(feed))return nearby;
+  const found=new Map(nearby.map(s=>[s.stopId,s]));
+  for(const stop of feed.index.stopById.values()){
+   if(!stop.stop_lat||!stop.stop_lon)continue;
+   for(const station of g.nearbyStops(throughFeed.index,Number(stop.stop_lat),Number(stop.stop_lon),Math.min(150,transferRadiusMeters))){
+    if(!found.has(station.stopId))found.set(station.stopId,station);
+   }
+  }
+  return [...found.values()];
+ };
  let hubsA,hubsB;
- try{hubsA=nearbyStationGroups(origin.lat,origin.lon);}catch(_){hubsA=[];}
- try{hubsB=nearbyStationGroups(destination.lat,destination.lon);}catch(_){hubsB=[];}
+ try{hubsA=railStops(localOriginFeed,origin);}catch(_){hubsA=[];}
+ try{hubsB=railStops(localDestinationFeed,destination);}catch(_){hubsB=[];}
  if(!hubsA.length||!hubsB.length)return {journeys,searchTruncated};
  const hubsAById=new Map(hubsA.map(s=>[s.stopId,s])),hubsBById=new Map(hubsB.map(s=>[s.stopId,s]));
  // Étage 2 : les trajets du réseau traversant LUI-MÊME entre ces deux jeux de pôles (direct OU une seule
@@ -491,7 +509,7 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
     originStop:hubsAById.get(trip.from),destinationStop:hubsBById.get(trip.to)}));
   const {journeys:transferRaw,searchTruncated:transferTruncated}=g.transferCandidates(
    throughFeed.files,throughFeed.index,date,hubsAById,hubsBById,
-   {minTransferMinutes,maxWaitMinutes,timeBudgetMs:remaining()});
+   {minTransferMinutes,maxWaitMinutes:railWait,timeBudgetMs:remaining()});
   if(transferTruncated)searchTruncated=true;
   const transferDated=clock.datedTransferTrips(throughFeed.files,throughFeed.index,transferRaw,window)
    .map(trip=>({...trip,kind:'transfer'}));
@@ -531,6 +549,17 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
  // que soit le réglage de minTransferMinutes. On ajoute, en plus des combinaisons à deux jambes déjà
  // calculées, les trajets locaux DIRECTS (un seul véhicule, comme pour le réseau traversant à l'Étage 2),
  // fusionnés avec les mêmes `meilleurParDepart` (une seule combinaison conservée par heure de départ locale).
+ // Éviter un aller-retour sur la même ligne si le car dessert déjà
+ // les mêmes arrêts ou s'arrête au point recherché sans changement.
+ const localOptions=(feed,transfers,direct)=>{
+  if(!mountain(feed))return meilleurParDepart(transfers.concat(direct));
+  const useful=transfers.filter(t=>!direct.some(d=>
+   (d.from===t.from||d.originStop?.distanceMeters===0)&&
+   (d.to===t.to||d.destinationStop?.distanceMeters===0)&&
+   Date.parse(d.departure)>=Date.parse(t.departure)&&Date.parse(d.arrival)<=Date.parse(t.arrival)&&
+   !d.onDemand&&t.legs.every(l=>l.routeId===d.routeId||l.line&&l.line===d.line)));
+  return meilleurParDepart(direct.concat(useful));
+ };
  const directLocalCombos=(feed,fromPoint,toPoint)=>{
   let originsNear,destinationsNear;
   try{
@@ -542,30 +571,39 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   return clock.datedTrips(feed.files,feed.index,raw,window)
    .map(trip=>({...trip,kind:'direct',legs:[trip],originStop:originsNear.get(trip.from),destinationStop:destinationsNear.get(trip.to)}));
  };
+ // Plusieurs trains passent par le même pôle. Les options locales ne
+ // dépendent pas du train tant que les horaires de jonction ne sont pas filtrés.
+ const localCache=new Map();
+ const localAt=(feed,start,end)=>{
+  const key=[netTag(feed).id,start.lat,start.lon,end.lat,end.lon].join('|');
+  if(localCache.has(key))return localCache.get(key);
+  const raw=g.nearbyTransferTrips(feed.files,feed.index,date,start,end,transferRadiusMeters,
+   {minTransferMinutes,maxWaitMinutes,timeBudgetMs:remaining(),...clock.serviceWindow(feed.files,date,window)});
+  if(raw.searchTruncated)searchTruncated=true;
+  const transfers=clock.datedTransferTrips(feed.files,feed.index,raw.journeys,window);
+  const choices=localOptions(feed,transfers,directLocalCombos(feed,start,end));
+  if(stationChain&&localCache.size<6)localCache.set(key,choices);
+  return choices;
+ };
  for(const through of throughJourneys){
   if(timeLeft()){searchTruncated=true;break;}
   const hubA=through.originStop,hubB=through.destinationStop;
   if(!hubA||!hubB)continue;
-  let originCombos;
+  let originCombos,destinationCombos;
   try{
-   const raw=g.nearbyTransferTrips(localOriginFeed.files,localOriginFeed.index,date,origin,hubA,transferRadiusMeters,
-    {minTransferMinutes,maxWaitMinutes,timeBudgetMs:remaining()});
-   if(raw.searchTruncated)searchTruncated=true;
-   const transferDated=clock.datedTransferTrips(localOriginFeed.files,localOriginFeed.index,raw.journeys,window);
-   const directDated=directLocalCombos(localOriginFeed,origin,hubA);
-   originCombos=meilleurParDepart(transferDated.concat(directDated));
-  }catch(_){continue;}
-  if(!originCombos.length)continue;
-  let destinationCombos;
-  try{
-   const raw=g.nearbyTransferTrips(localDestinationFeed.files,localDestinationFeed.index,date,hubB,destination,transferRadiusMeters,
-    {minTransferMinutes,maxWaitMinutes,timeBudgetMs:remaining()});
-   if(raw.searchTruncated)searchTruncated=true;
-   const transferDated=clock.datedTransferTrips(localDestinationFeed.files,localDestinationFeed.index,raw.journeys,window);
-   const directDated=directLocalCombos(localDestinationFeed,hubB,destination);
-   destinationCombos=meilleurParDepart(transferDated.concat(directDated));
+   originCombos=localAt(localOriginFeed,origin,hubA);
+   if(!originCombos.length)continue;
+   destinationCombos=localAt(localDestinationFeed,hubB,destination);
   }catch(_){continue;}
   if(!destinationCombos.length)continue;
+  const tagLeg=(feed,l)=>{
+   const point=id=>{
+    const stop=feed.index.stopById.get(id);
+    return stop?.stop_lat&&stop?.stop_lon?{lat:Number(stop.stop_lat),lon:Number(stop.stop_lon),stop_name:stop.stop_name,stopId:id}:null;
+   };
+   const tag=netTag(feed);
+   return {...l,networkId:tag.id,network:tag.name,...(stationChain?{fromPoint:point(l.from),toPoint:point(l.to)}:{})};
+  };
   const throughDeparture=Date.parse(through.departure),throughArrival=Date.parse(through.arrival);
   if(!Number.isFinite(throughDeparture)||!Number.isFinite(throughArrival))continue;
   // 06/12/2026 : filtrer PAR RAPPORT à ce trajet traversant précis (fenêtre d'attente admissible) AVANT de
@@ -592,11 +630,11 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   const localWalkScore=combo=>[combo.originStop,combo.destinationStop].reduce((sum,stop)=>sum+(Number.isFinite(stop?.distanceMeters)?stop.distanceMeters:5000),0);
   const originChoices=diverseLocal(originCombos
    .map(combo=>({combo,waitBeforeThroughMs:throughDeparture-Date.parse(combo.arrival)}))
-   .filter(x=>Number.isFinite(x.waitBeforeThroughMs)&&x.waitBeforeThroughMs>=minimumWalkMs(x.combo.destinationStop)&&x.waitBeforeThroughMs<=maxWaitMinutes*60000)
+   .filter(x=>Number.isFinite(x.waitBeforeThroughMs)&&x.waitBeforeThroughMs>=minimumWalkMs(x.combo.destinationStop)&&x.waitBeforeThroughMs<=(mountain(localOriginFeed)?railWait:maxWaitMinutes)*60000)
    .sort((a,b)=>localWalkScore(a.combo)-localWalkScore(b.combo)||b.waitBeforeThroughMs-a.waitBeforeThroughMs));
   const destinationChoices=diverseLocal(destinationCombos
    .map(combo=>({combo,waitAfterThroughMs:Date.parse(combo.departure)-throughArrival}))
-   .filter(x=>Number.isFinite(x.waitAfterThroughMs)&&x.waitAfterThroughMs>=minimumWalkMs(x.combo.originStop)&&x.waitAfterThroughMs<=maxWaitMinutes*60000)
+   .filter(x=>Number.isFinite(x.waitAfterThroughMs)&&x.waitAfterThroughMs>=minimumWalkMs(x.combo.originStop)&&x.waitAfterThroughMs<=(mountain(localDestinationFeed)?railWait:maxWaitMinutes)*60000)
    .sort((a,b)=>localWalkScore(a.combo)-localWalkScore(b.combo)||Date.parse(a.combo.arrival)-Date.parse(b.combo.arrival)),true);
   for(const {combo:originCombo,waitBeforeThroughMs} of originChoices){
    if(timeLeft()){searchTruncated=true;break;}
@@ -607,9 +645,9 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
      network:localOriginNet.name+' → '+throughNet.name+' → '+localDestinationNet.name,
      date,serviceDate:date,
      from:originCombo.from,to:destinationCombo.to,
-     legs:[...originCombo.legs.map(l=>({...l,networkId:localOriginNet.id,network:localOriginNet.name})),
-      ...through.legs.map(l=>({...l,networkId:throughNet.id,network:throughNet.name})),
-      ...destinationCombo.legs.map(l=>({...l,networkId:localDestinationNet.id,network:localDestinationNet.name}))],
+     legs:[...originCombo.legs.map(l=>tagLeg(localOriginFeed,l)),
+      ...through.legs.map(l=>tagLeg(throughFeed,l)),
+      ...destinationCombo.legs.map(l=>tagLeg(localDestinationFeed,l))],
      line:originCombo.line+' → '+through.line+' → '+destinationCombo.line,
      departure:originCombo.departure,arrival:destinationCombo.arrival,
      originStop:originCombo.originStop,destinationStop:destinationCombo.destinationStop,
