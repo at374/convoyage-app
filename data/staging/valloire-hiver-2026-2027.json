@@ -263,5 +263,21 @@
       "2027-02-06",
       "2027-03-05"
     ]
+  ],
+  "conditionalServices": [
+    {
+      "line": "H2",
+      "destination": "Col du Télégraphe",
+      "origin": "Crêt de la Brive",
+      "departureTimes": [
+        "10:15",
+        "14:15"
+      ],
+      "onRequest": true,
+      "weatherDependent": true,
+      "guaranteed": false,
+      "includeInRegularRouting": false,
+      "source": "https://www.valloire.net/commerces-et-services/navettes-skibus-372288/"
+    }
   ]
 }
