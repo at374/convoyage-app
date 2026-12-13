@@ -1,0 +1,24 @@
+Moteur,Archive,Arrêts reconnus,Arrêts avec avis applicable le 12/12/2026 après le relevé,Arrêts avec avis applicable le 14/12/2026 si testé,Essai,URL
+zou_express_nord,zou-express-nord.zip,2,1,,Relecture du samedi,https://www.data.gouv.fr/api/1/datasets/r/41357ed5-23be-4db7-b5d3-874f8762152c
+zou-express-paca,zou-express-paca.zip,4,1,,Relecture du samedi,https://www.data.gouv.fr/api/1/datasets/r/41357ed5-23be-4db7-b5d3-874f8762152c
+zou-proximite-paca,zou-proximite-paca.zip,45,2,,Relecture du samedi,https://www.data.gouv.fr/api/1/datasets/r/3b8461aa-1ba1-4bc2-b2a4-66d00d1bb816
+zou-scolaire-paca,reseau-scolaire-interurbain-zou.zip,19,0,8,Simulation du lundi,https://www.data.gouv.fr/api/1/datasets/r/32d9a307-8203-4e28-9854-3cf4c492c954
+lebus_frejus,lebus-frejus.zip,2,0,2,Simulation du lundi,https://www.data.gouv.fr/api/1/datasets/r/24e2ecf9-82a3-4bfc-bf86-db6ec81c480f
+tedbus_draguignan,tedbus-draguignan.zip,7,0,0,À reprendre,https://www.data.gouv.fr/api/1/datasets/r/f32c61d5-30b7-4e06-a05e-a2fc934ba7d9
+cassis-carnoux-roquefort,cassis-carnoux-roquefort.zip,0,0,,Aucun arrêt ciblé reconnu,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+ouest-etang,ouest-etang.zip,0,0,,Aucun arrêt ciblé reconnu,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+aix-lebus,aix-lebus.zip,0,0,,Aucun arrêt ciblé reconnu,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+aix-lecar,aix-lecar.zip,0,0,,Aucun arrêt ciblé reconnu,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+est-etang,est-etang.zip,1,0,0,À reprendre,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+la-ciotat,la-ciotat.zip,0,0,,Aucun arrêt ciblé reconnu,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+libebus_salon,libebus-salon.zip,0,0,,Aucun arrêt ciblé reconnu,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+agglobus_aubagne,agglobus-aubagne.zip,0,0,,Aucun arrêt ciblé reconnu,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+aixenbus_aix,aixenbus-aix.zip,0,0,,Aucun arrêt ciblé reconnu,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+rtm_marseille,rtm-marseille.zip,0,0,,Aucun arrêt ciblé reconnu,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+pdl-aleop-sarthe,pdl-aleop-sarthe.zip,0,0,,Aucun arrêt ciblé reconnu,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts
+pdl-aleop-vendee,pdl-aleop-vendee.zip,0,0,,Aucun arrêt ciblé reconnu,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts
+pdl-aleop-maine-et-loire,pdl-aleop-maine-et-loire.zip,0,0,,Aucun arrêt ciblé reconnu,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts
+pdl-aleop-ler,pdl-aleop-ler.zip,0,0,,Aucun arrêt ciblé reconnu,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts
+pdl-aleop-loire-atlantique,pdl-aleop-loire-atlantique.zip,6,0,0,À reprendre,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts
+naolib_nantes,naolib-nantes.zip,1,1,,Relecture du samedi,https://proxy.transport.data.gouv.fr/resource/naolib-nantes-gtfs-rt-alerts
+astuce_rouen,astuce-rouen.zip,82,41,,Relecture du samedi,https://www.data.gouv.fr/api/1/datasets/r/f5127667-1005-4515-b8d9-a2169ee83097
