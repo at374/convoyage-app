@@ -2414,3 +2414,17 @@ test('Les codes de ligne des avis restent propres au réseau',()=>{
  assert.equal(H.noticeRoute('NOGENT:Line:288','NOGENT'),'288');
  assert.equal(H.noticeRoute('NOGENT:Line:288','ILLYGO'),null);
 });
+
+test('Lot 26 · retard à la montée uniquement sur correspondance exacte et unique',()=>{
+ const planned=Date.parse('2026-12-13T10:00:00Z');
+ const row={serviceDate:'2026-12-13',tripId:'t',routeId:'r',from:'a',uniqueBoarding:true,departure:planned};
+ const event={route:'r',date:'20261213',planned,seconds:121};
+ const check=(events,changes={})=>H.gtfsBoardingUpdate({...row,...changes},{
+  timestamp:planned-60000,departures:new Map([[JSON.stringify(['t','a']),events]])},'EXACT');
+ assert.equal(check([event]).minutes,3);
+ for(const delta of [{planned:planned+1000},{date:'20261214'},{seconds:0},{seconds:4000},{route:'R'}])
+  assert.equal(check([{...event,...delta}]),null);
+ assert.equal(check([event,event]),null);
+ assert.equal(check([event],{uniqueBoarding:false}),null);
+ assert.equal(check([event],{from:'b'}),null);
+});

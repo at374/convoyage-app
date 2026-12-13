@@ -2205,6 +2205,12 @@ async function gtfsCacheFetch(r,url,init){
  return response;
 }
 const BOARDING_REALTIME_FEEDS={
+ "zou-transdev-rail":{format:"EXACT",selective:true,name:"ZOU ! Transdev Rail Sud Intermétropole",url:"https://www.data.gouv.fr/api/1/datasets/r/74db080b-3d7c-4f30-8811-b344e79f4092"},
+ "atoumod-altobus-alencon":{format:"EXACT",selective:true,name:"Altobus Alençon",url:"https://proxy.transport.data.gouv.fr/resource/atoumod-gtfs-rt-trip-update"},
+ "atoumod-astuce-rouen":{format:"EXACT",selective:true,name:"Astuce Rouen",url:"https://proxy.transport.data.gouv.fr/resource/atoumod-gtfs-rt-trip-update"},
+ "atoumod-cap-cotentin":{format:"EXACT",selective:true,name:"Cap Cotentin",url:"https://proxy.transport.data.gouv.fr/resource/atoumod-gtfs-rt-trip-update"},
+ "atoumod-lia-le-havre":{format:"EXACT",selective:true,name:"LiA Le Havre",url:"https://proxy.transport.data.gouv.fr/resource/atoumod-gtfs-rt-trip-update"},
+ "atoumod-nomad-train":{format:"EXACT",selective:true,name:"Nomad Train Normandie",url:"https://proxy.transport.data.gouv.fr/resource/atoumod-gtfs-rt-trip-update"},
  "toutenbus":{format:"AUBENAS",allowForecast:true,name:"Tout’enbus Aubenas",url:"https://www.data.gouv.fr/api/1/datasets/r/af576ebf-d3a4-4a0f-b692-8ee580cb1877"},
  "max_mende":{format:"ZENBUS",allowForecast:true,name:"Max Mende Mobilités",url:"https://www.data.gouv.fr/api/1/datasets/r/9b9013ec-4cbb-4f18-b44a-1e94088320a8"},
  "jvmalin-vib-vierzon":{format:"VIERZON",allowForecast:true,name:"Le VIB Vierzon",url:"https://proxy.transport.data.gouv.fr/resource/le-vib-vierzon-gtfs-rt-trip-update"},
@@ -2902,7 +2908,7 @@ const bernayStops=new Map(Object.entries({
 }));
 function boardingKeys(row,format){
  const trip=String(row.tripId),route=String(row.routeId),stop=String(row.from);
- if(!format)return [trip,stop,route];
+ if(!format||format==='EXACT')return [trip,stop,route];
  if(format==='LIA')return route.startsWith('8-')?[trip,stop,route.slice(2)]:null;
  if(format==='CITEA')return [trip.replace(/^sam2_(?=\d+$)/,'sam_'),stop,route];
  if(format==='AUBENAS'){
@@ -2995,6 +3001,16 @@ function gtfsBoardingUpdate(row,feed,format,allowForecast=false){
   if(candidates.length!==1||x.date!==row.serviceDate.replace(/-/g,'')||
      !Number.isFinite(x.forecast)||x.forecast<feed.timestamp||x.forecast-feed.timestamp>10800000||
      x.forecast-planned>900000)return null;
+ }
+ if(format==='EXACT'){
+  const x=candidates[0];
+  if(candidates.length!==1||!row.uniqueBoarding||row.frequencyBased||x.route!==keys[2]||
+     x.planned!==planned||!(x.seconds>0&&x.seconds<=3600)||
+     (x.date&&x.date!==row.serviceDate.replace(/-/g,'')))return null;
+  const expected=planned+x.seconds*1000;
+  if(![planned,expected,feed.timestamp].every(t=>Number.isFinite(t)&&boardingDay.format(t)===row.serviceDate)||
+     expected<feed.timestamp||expected-feed.timestamp>10800000)return null;
+  return {minutes:Math.ceil(x.seconds/60),timestamp:feed.timestamp};
  }
  if(candidates.some(x=>x.delayOnly)){
   const x=candidates[0];
