@@ -248,11 +248,10 @@
   "pending": [
     "Stop coordinates and directional platforms",
     "H3/H4 detailed exceptions",
-    "H5/H6 column alignment",
     "H7 and night service",
     "S40 connections",
-    "Verify H5 labels against PDF visual layout before export",
-    "H3/H4 partial first rows and exact detailed timetable require visual/source verification; never expand irregular intervals"
+    "H3/H4 partial first rows and exact detailed timetable require visual/source verification; never expand irregular intervals",
+    "H5/H6 directional platform GPS verification before export"
   ],
   "schoolHolidayPeriods": [
     [
