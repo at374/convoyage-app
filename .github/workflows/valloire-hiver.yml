@@ -14,6 +14,10 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            data/staging
       - run: python3 -m unittest discover -s scripts -p 'test_*valloire*.py'
       - name: Lire les colonnes H3 et H4 de la fiche municipale
         continue-on-error: true
