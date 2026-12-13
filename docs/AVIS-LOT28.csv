@@ -1,0 +1,10 @@
+Moteur,Archive,Lignes avec avis du 13 applicable le 14/12/2026,Lignes avec avis du 13 applicable le 15/12/2026,Lignes avec avis du 13 applicable le 16/12/2026,Lignes avec avis du 13 applicable le 17/12/2026,Lignes avec avis du 13 applicable le 18/12/2026,État,URL
+cassis-carnoux-roquefort,cassis-carnoux-roquefort.zip,1,1,0,1,1,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+ouest-etang,ouest-etang.zip,7,7,6,7,7,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+zou-scolaire-paca,reseau-scolaire-interurbain-zou.zip,9,8,7,7,8,Raccordé,https://www.data.gouv.fr/api/1/datasets/r/32d9a307-8203-4e28-9854-3cf4c492c954
+jvmalin-vib-vierzon,jvmalin-vib-vierzon.zip,5,5,5,5,5,Raccordé,https://proxy.transport.data.gouv.fr/resource/le-vib-vierzon-gtfs-rt-alerts
+pdl-aleop-sarthe,pdl-aleop-sarthe.zip,16,16,16,16,16,Raccordé,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts
+pdl-aleop-vendee,pdl-aleop-vendee.zip,1,1,1,1,1,Raccordé,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts
+pdl-aleop-mayenne,pdl-aleop-mayenne.zip,0,0,0,0,0,À reprendre,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts
+pdl-aleop-maine-et-loire,pdl-aleop-maine-et-loire.zip,2,2,2,2,2,Raccordé,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts
+pdl-impulsyon-la-roche,pdl-impulsyon-la-roche.zip,16,16,16,18,18,Raccordé,https://proxy.transport.data.gouv.fr/resource/la-roche-sur-yon-ct-gtfs-rt-alerts

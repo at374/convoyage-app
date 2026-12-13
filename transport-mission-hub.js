@@ -2447,6 +2447,14 @@ const COMBINED_NOTICE_AGENCIES=new Map([
  ["pdl-illygo", "ILLYGO:Operator:illyGO"],
 ]);
 const LINE_NOTICE_FEEDS={
+ "cassis-carnoux-roquefort":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
+ "ouest-etang":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
+ "zou-scolaire-paca":{url:"https://www.data.gouv.fr/api/1/datasets/r/32d9a307-8203-4e28-9854-3cf4c492c954"},
+ "jvmalin-vib-vierzon":{url:"https://proxy.transport.data.gouv.fr/resource/le-vib-vierzon-gtfs-rt-alerts",agency:"LEVIB",format:"VIB_NOTICE"},
+ "pdl-aleop-sarthe":{url:"https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts",format:"ALEOP_NOTICE"},
+ "pdl-aleop-vendee":{url:"https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts",format:"ALEOP_NOTICE"},
+ "pdl-aleop-maine-et-loire":{url:"https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts",format:"ALEOP_NOTICE"},
+ "pdl-impulsyon-la-roche":{url:"https://proxy.transport.data.gouv.fr/resource/la-roche-sur-yon-ct-gtfs-rt-alerts",format:"IMPULSYON_NOTICE"},
  "aix-lebus":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
  "aix-lecar":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
  "est-etang":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
@@ -2591,6 +2599,8 @@ async function combinedSnapshot(bytes,source,agency,now=Date.now()){
  return {snapshot,notices};
 }
 function noticeRoute(route,format){
+ if(format==='VIB_NOTICE')return route?.match(/^VIERZON:Line:([^:]+)$/)?.[1]||null;
+ if(format==='IMPULSYON_NOTICE')return route?.match(/^LA_ROCHE_SUR_YON:Line:([^:]+)$/)?.[1]||null;
  if(format==='REMI_NOTICE')return /^REMI(28|37|45):Line:[^:]+$/.test(route)?route+':LOC':null;
  if(format==='ALEOP_NOTICE')return route?.match(/^ALEOP:Line:([^:]+)$/)?.[1]||null;
  if(format==='CHAMONIX')return ({'01':'1001','02':'1002','03':'1003','04':'1004','09':'1009','10':'1010','13':'1013'})[route];
