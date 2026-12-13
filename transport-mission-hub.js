@@ -1409,6 +1409,80 @@ function nationalResourceForTrip(resources,operator,from,to){
 // altigo_briancon, fil_bleu_tours, lia_le_havre, trema_macon, cars_ain, cars_ardeche — bounds recalculées
 // sur l'étendue réelle des arrêts (marge ~3 km). Les réseaux urbains « 5 métropoles / villes de France »
 // ajoutés le 20/11 ont un écart résiduel de 10-12 % (quelques km, suburbs) jugé mineur, non corrigé ici.
+const FLEX_GROUP_FEEDS={
+ "84233": [
+  "SETRAM Flex+ · Le Mans",
+  [
+   47.90204036,
+   0.14085,
+   48.045222,
+   0.349941
+  ]
+ ],
+ "81650": [
+  "Corolis TAD · Beauvaisis",
+  [
+   49.3414635787,
+   1.95086059672248,
+   49.6341493388995,
+   2.3316714593397
+  ]
+ ],
+ "81645": [
+  "AXO TAD · Creil",
+  [
+   49.21468,
+   2.3743,
+   49.29931,
+   2.5101069
+  ]
+ ],
+ "81649": [
+  "HOPLÀ · Plaine d’Estrées",
+  [
+   49.31423,
+   2.55444,
+   49.472436,
+   2.732774
+  ]
+ ],
+ "81652": [
+  "Le Bus TAD · Clermontois",
+  [
+   49.366244,
+   2.400503,
+   49.42996,
+   2.53582
+  ]
+ ],
+ "81648": [
+  "Pass’Thelle Bus · Thelloise",
+  [
+   49.145375,
+   2.0724,
+   49.45105,
+   2.4587023
+  ]
+ ],
+ "81651": [
+  "Sablons Bus · Méru",
+  [
+   49.1990812195048,
+   1.96566998958588,
+   49.294299515329,
+   2.3271964146056
+  ]
+ ],
+ "83921": [
+  "Le Libellule · Liancourtois",
+  [
+   49.287171,
+   2.429664,
+   49.353199,
+   2.519206
+  ]
+ ]
+};
 const LOCAL_GTFS_NETWORKS=[
  ['zou-transdev-rail','ZOU ! Transdev Rail Sud Intermétropole','zou-transdev-rail.zip',[43.08,5.35,43.76,7.31]],
  ['eau-dolle-express','Eau d’Olle Express Allemond – Oz','eau-dolle-express.zip',[45.10,5.99,45.17,6.11]],
@@ -3359,7 +3433,10 @@ function makeProviders(r,opts={}){
    return new Date(wall-offset*60000).toISOString();
   };
   // Web Worker unique (réutilisé) : lecture et recherche des réseaux locaux hors du fil de l'écran.
-  for(const [id,name,file,bounds] of localNetworks){
+  // Ces archives ne fournissent que des créneaux sur réservation. Les exclure des correspondances fixes.
+  const flexFeeds=typeof opts.onFlexCandidates==='function'&&r.CPGTFSFlexCourses?.nearby
+   ?Object.entries(FLEX_GROUP_FEEDS).map(([pan,[name,bounds]])=>['flex_'+pan,name,'flex/'+pan+'.zip',bounds,true]):[];
+  for(const [id,name,file,bounds,flexOnly] of [...localNetworks,...flexFeeds]){
    P['local_'+id]={name:name+' GTFS',
     // 06/12/2026 (Laurent : « TPG Genève + Alpbus Fournier (272) GTFS : délai fournisseur dépassé (65 s) »,
     // en wifi rapide — le réseau n'est donc pas en cause) : à ce palier de taille (2-8 Mo, ce flux pèse
@@ -3379,7 +3456,9 @@ function makeProviders(r,opts={}){
      if(bytes<=8*1024*1024)return 90000;
      return 100000;
     },
-    enabled:task=>!!queryWindow(task)&&inBounds(pt(task.from),bounds)&&inBounds(pt(task.to),bounds),
+    enabled:task=>!!queryWindow(task)&&(flexOnly
+     ?nearTransportBounds(pt(task.from),bounds,3000)&&nearTransportBounds(pt(task.to),bounds,3000)
+     :inBounds(pt(task.from),bounds)&&inBounds(pt(task.to),bounds)),
     disabledReason:'trajet hors zone du réseau local ou horaires manquants',
     // Préparation à l'avance : seulement le téléchargement (gardé sur le téléphone), sans lecture du fichier, pour ne jamais figer l'écran.
     prefetch:async()=>{
@@ -3485,9 +3564,23 @@ function makeProviders(r,opts={}){
      const flexRows=[];
      if(r.CPGTFSFlexCourses?.nearby && (workerCandidates || localFeed)){
       try{
-       const candidates=workerCandidates||r.CPGTFSFlexCourses.nearby(localFeed,date,pt(task.from),pt(task.to),radiusMeters);
+       let candidates=workerCandidates||r.CPGTFSFlexCourses.nearby(localFeed,date,pt(task.from),pt(task.to),radiusMeters);
+       if(flexOnly){
+        const radius=Math.min(3000,Number.isFinite(task.walkMaxMeters)?Math.max(0,task.walkMaxMeters):3000);
+        const [h,m,s]=clock.split(':').map(Number),anchor=h*3600+m*60+(s||0);
+        candidates=candidates.filter(c=>{
+         if(w.arriveBy?c.dropoffWindow.startSeconds>anchor:c.pickupWindow.endSeconds<=anchor)return false;
+         const origins=c.fromStops.filter(x=>x.point).map(x=>({id:x.id,d:meters(pt(task.from),x.point)})).filter(x=>x.d<=radius);
+         return c.toStops.some(y=>{
+          if(!y.point)return false;
+          const distance=meters(pt(task.to),y.point);
+          return origins.some(x=>x.id!==y.id&&x.d+distance<=radius);
+         });
+        });
+       }
        if(typeof opts.onFlexCandidates==='function'&&candidates.length&&!signal?.aborted)
         opts.onFlexCandidates({task,network:name,candidates});
+       if(flexOnly)return [];
        const bookings=Array.isArray(opts.flexBookings)?opts.flexBookings:[];
        for(const c of candidates)for(const booking of bookings){
         const confirmed=r.CPGTFSFlexCourses.toHubRow(c,booking);
@@ -3495,6 +3588,7 @@ function makeProviders(r,opts={}){
        }
       }catch(_){/* Flex metadata unavailable: normal GTFS search remains operational. */}
      }
+     if(flexOnly)return [];
      const sec=t=>{const a=String(t||'').split(':').map(Number);return a.length===3&&a.every(Number.isFinite)?a[0]*3600+a[1]*60+a[2]:NaN;};
      // Select the best boarding/alighting stop pair for each actual vehicle
      // BEFORE imposing the mobile card limit. Otherwise 500 stop-pair variants
