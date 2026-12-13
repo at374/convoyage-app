@@ -86,5 +86,29 @@
   "notes": [
     "Official tourism listing confirms daily operation in description but Valloire opening metadata says public holidays closed; verify holiday exceptions.",
     "Tourism listing GPS is not a boarding platform."
-  ]
+  ],
+  "historicalSources": [
+    "https://static.valloire.net/app/uploads/2025/12/fiche-horaire-valloire2026.pdf",
+    "https://www.mairie-valloire.fr/InfoliveDocuments/1_-_rapport_de_presentation.pdf"
+  ],
+  "searchAliases": {
+    "La Demeurance": [
+      "La Déménuance",
+      "La Demuance"
+    ],
+    "Camping Caravaneige": [
+      "Camping Galaventure",
+      "Camping"
+    ],
+    "La Curia": [
+      "Rés. Le Hameau de Valloire"
+    ],
+    "Crêt de la Brive": [
+      "Télécabine du Crêt de la Brive"
+    ],
+    "Rés. La Vallée d’Or": [
+      "Les chalets de la vallée d’Or"
+    ]
+  },
+  "aliasPolicy": "Historical search hints only; verify current boarding platform before publishing."
 }
