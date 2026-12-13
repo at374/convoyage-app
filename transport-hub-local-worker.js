@@ -2,7 +2,7 @@
    se font ICI, hors du fil de l'écran (l'application ne se fige plus pendant le calcul). Résultat identique au calcul
    sur le fil principal : mêmes fonctions (transport-gtfs-loader / -index / -fares). */
 'use strict';
-importScripts('transport-catalogue.js','transport-gtfs-index.js?v=rt-direction-20261213','transport-gtfs-time.js','transport-gtfs-federation.js?v=savoie-20261213','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=low-memory-20261204','transport-gtfs-flex-courses.js?v=zones-20261213');
+importScripts('transport-catalogue.js','transport-gtfs-index.js?v=rt-direction-20261213','transport-gtfs-time.js','transport-gtfs-federation.js?v=savoie-relais-20261213','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=low-memory-20261204','transport-gtfs-flex-courses.js?v=zones-20261213');
 const feeds=new Map();
 // 11/12/2026 (Laurent : « worker de calcul en échec » répété, confirmé sur bonne connexion — donc pas un
 // problème réseau comme supposé jusqu'ici, mais le décodage CPU d'un flux GTFS qui recommence à chaque
@@ -216,7 +216,7 @@ const runCorrespondances=async data=>{
       const urlsFor3=id=>(id===lo.source.datasetId?lo.__urls:(id===ld.source.datasetId?ld.__urls:(id===sncfLoaded.source.datasetId?sncfLoaded.__urls:[])));
       const pointFor3=(networkId,stopId)=>{const feed=loaded.find(x=>x.source.datasetId===networkId);const stop=feed?.index?.stopById?.get(String(stopId||''));if(!stop)return null;const lat=Number(stop.stop_lat),lon=Number(stop.stop_lon);return Number.isFinite(lat)&&Number.isFinite(lon)?{lat,lon,name:stop.stop_name||String(stopId),stopId:String(stopId)}:null;};
       for(const radius of new Set([1000,chainedTransferRadius])){
-      const c3=CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes,transferRadiusMeters:radius});
+      const c3=CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes,stationMaxWaitMinutes:90,transferRadiusMeters:radius});
       rows.push(...c3.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,fromPoint:l.fromPoint||pointFor3(l.networkId,l.from),toPoint:l.toPoint||pointFor3(l.networkId,l.to),networkUrls:urlsFor3(l.networkId),serviceDate:l.date||date}))})));
       }
      }catch(_){}
