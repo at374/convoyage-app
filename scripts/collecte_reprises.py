@@ -1,5 +1,5 @@
 """Reprendre les GTFS absents par téléchargement sur disque et relever les API."""
-import datetime, hashlib, json, shutil, urllib.request, zipfile
+import datetime, hashlib, json, shutil, urllib.request, zipfile, csv
 from pathlib import Path
 from urllib.parse import urlsplit
 from concurrent.futures import ThreadPoolExecutor
@@ -65,9 +65,19 @@ if __name__ == '__main__':
     sources = json.loads(Path('data/gtfs/inventaire-escargot.json').read_text())['sources']
     todo = sorted([s for s in sources if s['format']=='gtfs' and s['etat'] not in
                    ('GTFS récupéré','extrait local')],key=lambda s:s['couronne'])
+    # Lot 41 : reprendre uniquement les échecs du lot 35, sans retélécharger les agrégats acquis.
+    with open('docs/REPRISES-35.csv', encoding='utf-8-sig', newline='') as f:
+        missing = {int(r['PAN']) for r in csv.DictReader(f) if r['Relevé 13/12/2026'] != 'Tables présentes'}
+    todo = [s for s in todo if int(s['id']) in missing]
+    hub = Path('transport-mission-hub.js').read_text()
+    with open('docs/API-35.csv', encoding='utf-8-sig', newline='') as f:
+        previous = list(csv.reader(f))
+    # Conserver uniquement les API non raccordées et non déjà décodées au lot 35.
+    successful = {cell for row in previous[1:] if any('GTFS-RT décodé' in x or 'SIRI à valider' in x for x in row) for cell in row if cell.startswith('https://')}
+    candidates = [r for r in read('docs/API-ESCARGOT.csv') if r[8] not in hub and r[8] not in successful]
     with ThreadPoolExecutor(max_workers=2) as pool:
         future = pool.submit(collect, todo, download, 4)
-        apis = collect(read('docs/API-ESCARGOT.csv'), fetch, 8)
+        apis = collect(candidates, fetch, 8)
         gtfs = future.result()
     for r in apis:
         r.pop('pairs',None)
