@@ -110,7 +110,7 @@
         "19:30"
       ],
       "headwayMinutes": 10,
-      "stopLabelsRequireVisualCheck": true
+      "sourceVisualVerification": "Official 2026-2027 PDF page 1 visually checked: the printed H5 table confirms Charbonnières Bas → Rés. La Vallée d’Or → Charbonnières Bas and the displayed times. Platform GPS remains unverified; publication gate still blocks."
     },
     {
       "line": "H6",
