@@ -294,5 +294,34 @@
       "includeInRegularRouting": false
     }
   ],
-  "calendarSource": "https://www.maurienne-galibier.com/fr/il4-commerces%2Cservices_i372288-navettes-skibus.aspx"
+  "calendarSource": "https://www.maurienne-galibier.com/fr/il4-commerces%2Cservices_i372288-navettes-skibus.aspx",
+  "sourceVisualVerification": {
+    "source": "https://static.valloire.net/app/uploads/2026/11/fiche-horaire-valloire2027-v2.pdf",
+    "page": 1,
+    "checkedFrom": "CI artifact valloire-timetable-diagnostic / extracted official PDF page image",
+    "checks": {
+      "H1": "Both directions confirmed: Valloire centre–Office de Tourisme–UCPA–Espace nordique (08:00,08:01,08:08,08:15; every 15 min; return 20:00,20:07,20:15).",
+      "H5": "Visual table confirms Charbonnières Bas–Rés. La Vallée d’Or–Charbonnières Bas (08:30,08:35,08:40; every 10 min; return 19:20,19:25,19:30). Existing repeated Charbonnières Bas labels are correct.",
+      "H2": "Both directions confirmed; an additional Crêt de la Brive → Col du Télégraphe departure is request-only at 10:15 and 14:15, and does not operate in bad weather.",
+      "H6": "Crêt de la Brive–La Demeurance–Camping Caravaneige–Office de Tourisme–Crêt de la Brive (08:45,08:50,08:51,08:55,09:05; every 30 min; return 18:15,18:20,18:21,18:25,18:35).",
+      "H3H4": "Official page 2 timetable rows and school-holiday columns extracted. Irregular rows retained as published; do not expand into uniform headways."
+    },
+    "note": "Visual verification confirms timetable labels and order only, not platform GPS. The PDF map on page 2 shows line corridors but is not a georeferenced boarding-stop survey."
+  },
+  "specialServices": [
+    {
+      "line": "H2",
+      "from": "Crêt de la Brive",
+      "to": "Col du Télégraphe",
+      "departureTimes": [
+        "10:15",
+        "14:15"
+      ],
+      "booking": "on_demand",
+      "weatherRestriction": "does_not_operate_in_bad_weather",
+      "sourcePage": 1,
+      "status": "staging_only",
+      "expandFrequency": false
+    }
+  ]
 }
