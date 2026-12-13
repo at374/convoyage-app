@@ -156,3 +156,22 @@ jobs:
           with ThreadPoolExecutor(max_workers=3) as pool:
               list(pool.map(inspect,urls))
           PY
+
+      - name: Retrieve official Valloire timetable PDF
+        if: always()
+        run: |
+          mkdir -p valloire-diagnostic
+          url='https://static.valloire.net/app/uploads/2026/11/fiche-horaire-valloire2027-v2.pdf'
+          if curl -fL --max-time 30 --retry 1 -A 'Mozilla/5.0' "$url" -o valloire-diagnostic/horaires.pdf && head -c 5 valloire-diagnostic/horaires.pdf | grep -q '%PDF'; then
+            pdftotext -layout valloire-diagnostic/horaires.pdf valloire-diagnostic/horaires.txt
+            cat valloire-diagnostic/horaires.txt
+          else
+            rm -f valloire-diagnostic/horaires.pdf
+            echo "Official PDF unavailable; no timetable inferred."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: valloire-timetable-diagnostic
+          path: valloire-diagnostic/
+          if-no-files-found: warn
