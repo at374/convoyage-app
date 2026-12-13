@@ -1,0 +1,42 @@
+{
+  "status": "historical_reference_only",
+  "source": "https://static.valloire.net/app/uploads/2025/12/fiche-horaire-valloire2026.pdf#page=2",
+  "lines": {
+    "H1": [
+      "Télésiège des Verneys",
+      "Chapelle des Verneys",
+      "Verneys",
+      "La Ruaz",
+      "La Grand Vy",
+      "La Combe",
+      "Moulin Benjamin",
+      "Haut de la Vallée d’Or",
+      "La Poste",
+      "La Borgé"
+    ],
+    "H3": [
+      "Tigny",
+      "L’Alpe du Pontet",
+      "Les Chalets du Serrey",
+      "Le Dorvet Haut",
+      "Les Balcons de Valloire",
+      "Les Fermes de l’Archaz"
+    ],
+    "H4": [
+      "Fontaines des Clots",
+      "Bas du Serroz"
+    ],
+    "H5": [
+      "Rés. Les Valmonts",
+      "Rés. Les Driades",
+      "Rés. Valloria",
+      "Charbonnières",
+      "Charbonnières Haut"
+    ],
+    "H6": [
+      "Le Clos des Etoiles"
+    ]
+  },
+  "publish": false,
+  "notes": "Verify current season service and stop times independently; lists are not ordered trip patterns."
+}
