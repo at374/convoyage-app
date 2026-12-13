@@ -142,8 +142,10 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Test Valloire stop matching
-        run: python3 -m unittest discover -s scripts -p test_match_valloire_stops.py
+      - name: Test Valloire stop matching and timetable expansion
+        run: |
+          python3 -m unittest discover -s scripts -p test_match_valloire_stops.py
+          python3 -m unittest discover -s scripts -p test_valloire_schedule_rows.py
       - name: Retrieve Valloire mapped public transport stops
         continue-on-error: false
         run: |
