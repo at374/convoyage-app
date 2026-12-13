@@ -118,5 +118,21 @@
       "source": "https://savoie.transdev.com/wp-content/uploads/2022/06/Navette-Estibus-Valloire.pdf#page=2",
       "rule": "Do not merge without current official confirmation"
     }
-  ]
+  ],
+  "municipalLocationClues": {
+    "source": "https://politique.pappers.fr/commune/document/904afe69c16a5cfd0f6992e123febf61",
+    "sourceDescription": "Arrêté municipal de Valloire n°004-2026, signé le 21 janvier 2026, pages 11-13. Descriptions de localisation des zones d'arrêt ; ne fournit pas les coordonnées de quai ni le sens exact de montée/descente.",
+    "stops": {
+      "Espace nordique": "Secteur Les Verneys : Espace nordique/golf (terminus).",
+      "Crêt de la Brive": "Secteur Valloire centre : rond-point du Chamois.",
+      "La Curia": "Secteur Le Col : Hameau de Valloire (La Curiaz). Orthographe/alias à confirmer sur place.",
+      "Charbonnières Bas": "Secteur Charbonnières : arrêt Charbonnières Bas.",
+      "Rés. La Vallée d’Or": "Le texte municipal mentionne Résidence Valoria, tandis que le plan et la fiche horaire citent Résidence La Vallée d’Or / Vallon d’Or. Correspondance exacte non établie.",
+      "La Demeurance": "Secteur des Plans : La Demeurance.",
+      "Camping Caravaneige": "Secteur des Plans : Caravaneige.",
+      "L’Archaz": "Secteur Archaz : L’Archaz ; la liste municipale distingue aussi Tigny, L’Alpe du Pontet, Les Chalets du Serrey, Le Dorvet Haut, Les Fermes et Les Balcons.",
+      "Serroz": "Le texte municipal distingue Bas du Serroz, Le Serroz, Place du Serroz et Haut du Serroz ; le nom générique ne suffit pas à choisir le quai."
+    },
+    "policy": "Clues for targeted OSM and field review only. Never convert these descriptions into coordinates or merge distinct stop variants automatically."
+  }
 }
