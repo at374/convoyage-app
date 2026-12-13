@@ -473,5 +473,13 @@
     "candidate": "Bus Tracker",
     "status": "unverified",
     "publish": false
+  },
+  "municipalPlanningMap": {
+    "source": "https://www.mairie-valloire.fr/InfoliveDocuments/01.a_rp_etat_initial_environnemend.pdf#page=179",
+    "figure": 152,
+    "attribution": "Transdev Savoie",
+    "status": "schematic_map_candidate_only",
+    "publish": false,
+    "note": "Older route nomenclature; inspect for stop aliases, not boarding coordinates."
   }
 }
