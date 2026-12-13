@@ -29,3 +29,22 @@ jobs:
           sudo apt-get install -y zbar-tools
           pdftoppm -f 2 -l 2 -singlefile -scale-to 3500 -png hiver.pdf plan
           zbarimg --quiet -Sdisable -Sqrcode.enable plan.png | grep '^QR-Code:https://' | cut -c1-220
+      - name: Vérifier le GTFS public de Valloire
+        continue-on-error: true
+        run: |
+          curl -fsSL --max-time 60 --max-filesize 30000000 https://api.pysae.com/api/v4/groups/valloire/gtfs/pub -o valloire.zip
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("valloire.zip") as z:
+              for n in z.namelist():
+                  if n.split('/')[-1] in ('stops.txt','calendar.txt','calendar_dates.txt','routes.txt','feed_info.txt'):
+                      with z.open(n) as f:
+                          for row in f.read(32000).decode('utf-8-sig',errors='replace').splitlines()[:120]:
+                              print('GTFS', n, row[:350])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: valloire-gtfs
+          path: valloire.zip
+          if-no-files-found: ignore
