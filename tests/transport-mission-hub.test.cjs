@@ -2609,3 +2609,14 @@ test('S40 · recherche Annecy – Valloire dans les deux sens avec deux changeme
  assert.ok(match[0].legs.every(l=>l.fromPoint&&l.toPoint));
  assert.ok((await search(V,A,'22:00')).some(j=>j.legs[0].from==='Centre'&&j.legs.at(-1).to==='Annecy'));
 });
+
+test('Retrait flexible · accepter 10 h 15 après ouverture, conserver la marge avant la limite',()=>{
+ const task={label:'Aller',from:HOME,to:MISSION,windowKind:'arrival',windowStartMs:Date.parse(at(10,0)),
+  windowEndMs:Date.parse(at(10,40)),latestArrival:at(10,45),marginMinutes:5};
+ const check=(h,m,extra={})=>H.assess({source:'S40',legs:[bus(at(8,55),at(h,m),HOME,MISSION)]},{...task,...extra});
+ assert.equal(check(10,15).feasible,true);
+ assert.equal(check(10,40).feasible,true);
+ assert.equal(check(10,41).feasible,false);
+ assert.equal(check(10,15,{plannedArrivalDeadline:at(10,0)}).feasible,false);
+ assert.equal(check(10,15,{convoyageSansPeageAVerifier:true}).feasible,false);
+});
