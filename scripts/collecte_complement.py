@@ -1,0 +1,64 @@
+"""Lot complémentaire PAN : gros flux et URL non rapprochées du manifeste."""
+import csv
+import io
+import json
+import re
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from collecte_escargot import ROOT, PAN, get, norm, probe, ring
+
+OUT = ROOT / 'audit/escargot'
+
+
+def inspect_feed(row):
+    probe(row)
+    if row['etat'] != 'GTFS récupéré':
+        return
+    path = OUT / 'gtfs' / f"{row['id']}.zip"
+    try:
+        with zipfile.ZipFile(path) as z:
+            if z.getinfo('agency.txt').file_size < 2000000:
+                with z.open('agency.txt') as f:
+                    data = csv.DictReader(io.TextIOWrapper(f, encoding='utf-8-sig'))
+                    row['agences'] = sorted({a['agency_name'] for a in data})[:80]
+    except (KeyError, UnicodeError, csv.Error, OSError, zipfile.BadZipFile, RuntimeError):
+        row['lecture'] = 'agence à vérifier'
+    if path.stat().st_size > 5000000:
+        path.rename(OUT/'volumes'/path.name)
+
+
+def main():
+    for name in ['gtfs','volumes']:
+        (OUT/name).mkdir(exist_ok=True, parents=True)
+    networks = json.loads((ROOT/'data/gtfs/manifest.json').read_text())['networks']
+    known = {v.get('origin') for v in networks.values()}
+    big = {v.get('origin') for v in networks.values() if v.get('bytes',0) >= 800000}
+    previous = {r['url'] for r in json.loads((ROOT/'data/gtfs/inventaire-escargot.json').read_text())['sources']}
+    rows, apis = {}, {}
+    for d in json.loads(get(PAN,64*1024*1024,60)):
+        title = d.get('title') or ''
+        for r in d.get('resources') or []:
+            url = r.get('url') or ''
+            fmt = norm(r.get('format')).replace(' ','')
+            label = title+' '+(r.get('title') or '')
+            if not url.startswith('https://') or '?' in url or '@' in url or not str(r.get('id')).isdigit():
+                continue
+            if re.search(r'\b(bateaux?|bacs?|ferries|ferry|maritime|fluvial)\b',norm(label)):
+                continue
+            row = dict(id=int(r['id']),jeu=d.get('id'),nom=title,format=fmt,url=url)
+            if fmt in ('siri','sirilite','gtfsrt','gtfsrealtime'):
+                apis[url] = row
+            if fmt == 'gtfs' and (url not in known or url in big):
+                row.update(couronne=ring(label),nouvelleUrl=url not in previous,
+                           groupe='volume' if url in known else 'rapprochement')
+                rows[url] = row
+    sources = sorted(rows.values(),key=lambda x:x['couronne'])
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        list(pool.map(inspect_feed,sources))
+    datasets = {x['jeu'] for x in sources}
+    report = dict(sources=sources,apis=[a for a in apis.values() if a['jeu'] in datasets])
+    (OUT/'complement.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,38 @@
+name: Complément PAN
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/collecte_complement.py'
+      - '.github/workflows/collecte-complement.yml'
+permissions:
+  contents: read
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts
+            data/gtfs/manifest.json
+            data/gtfs/inventaire-escargot.json
+      - run: python3 scripts/collecte_complement.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pan-index
+          path: audit/escargot/complement.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pan-archives
+          path: audit/escargot/gtfs/
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pan-volumes
+          path: audit/escargot/volumes/
+          compression-level: 0
+          retention-days: 7
