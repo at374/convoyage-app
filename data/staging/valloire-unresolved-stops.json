@@ -134,5 +134,75 @@
       "Serroz": "Le texte municipal distingue Bas du Serroz, Le Serroz, Place du Serroz et Haut du Serroz ; le nom générique ne suffit pas à choisir le quai."
     },
     "policy": "Clues for targeted OSM and field review only. Never convert these descriptions into coordinates or merge distinct stop variants automatically."
+  },
+  "routeAndServiceResearch": {
+    "official2026": {
+      "source": "https://www.maurienne-galibier.com/fr/il4-commerces%2Cservices_i372288-navettes-skibus.aspx",
+      "sourceType": "official tourism/community listing",
+      "confirms": [
+        "H1 Les Verneys–Valloire–Espace nordique",
+        "H2 Crêt de la Brive–Hameau du Col",
+        "H3 L’Archaz–Valloire",
+        "H4 Le Serroz–Les Clots–Valloire",
+        "H5 Les Charbonnières",
+        "H6 Crêt de la Brive–Les Plans"
+      ],
+      "season": [
+        "2026-12-12",
+        "2027-04-11"
+      ],
+      "note": "Public overview confirms corridors and headways, not stop-platform coordinates or full intermediate stop order."
+    },
+    "municipalRegulation": {
+      "source": "https://www.mairie-valloire.fr/InfoliveDocuments/24-11-123_reglement_des_transports_intra_urbain_valloire_mobilite_pour_le_service_public_de_transport_par_navettes_touristiques.pdf",
+      "sourceType": "official municipal transport service regulation, 2024",
+      "note": "Older route nomenclature: H1, H2, H3/3A/3B, 4 Charbonnières, 5 Les Plans. Treat as corroboration of corridors only; do not overwrite 2026 labels."
+    },
+    "routeSequenceCrossChecks": [
+      {
+        "line": "H3 Archaz",
+        "source": "https://transitapp.com/fr/region/valloire/skibus-valloire/bus-h3",
+        "sourceType": "secondary aggregator",
+        "sequence": [
+          "Cinéma",
+          "Tigny",
+          "L’Alpe du Pontet",
+          "Les Chalets du Serrey",
+          "Le Dorvet Haut",
+          "Les Fermes de l’Archaz",
+          "Les Balcons de Valloire",
+          "L’Archaz"
+        ],
+        "status": "sequence_candidate_only"
+      },
+      {
+        "line": "H6 Les Plans",
+        "source": "https://transitapp.com/fr/region/valloire/skibus-valloire/bus-h6",
+        "sourceType": "secondary aggregator",
+        "sequence": [
+          "Crêt de la Brive",
+          "Office de tourisme",
+          "Le Clos des Étoiles",
+          "La Demeurance",
+          "Camping Caravaneige"
+        ],
+        "status": "sequence_candidate_only"
+      }
+    ],
+    "additionalServices": {
+      "H7": {
+        "source": "https://tc-infos.fr/reseau/1325",
+        "sourceType": "secondary network inventory",
+        "status": "not_verified_for_2026_2027",
+        "note": "H7 Bonnenuit appears in network inventory but is absent from official 2026 seasonal overview. Verify service dates and official timetable separately; do not publish."
+      },
+      "nightShuttle": {
+        "source": "https://tc-infos.fr/reseau/1325",
+        "sourceType": "secondary network inventory",
+        "status": "not_verified_for_2026_2027",
+        "note": "Night shuttle is listed separately; obtain operator's current seasonal timetable and stop list before integration."
+      }
+    },
+    "stopValidationPolicy": "Route sequence sources can validate names/order candidates, never precise boarding GPS. Each platform still needs a verified coordinate, directional side, source, and review status."
   }
 }
