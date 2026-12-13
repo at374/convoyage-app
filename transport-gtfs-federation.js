@@ -582,7 +582,8 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   if(raw.searchTruncated)searchTruncated=true;
   const transfers=clock.datedTransferTrips(feed.files,feed.index,raw.journeys,window);
   const choices=localOptions(feed,transfers,directLocalCombos(feed,start,end));
-  if(stationChain&&localCache.size<6)localCache.set(key,choices);
+  // Reuse complete local searches for every network chain, not just mountain stations.
+  if(!raw.searchTruncated&&localCache.size<12)localCache.set(key,choices);
   return choices;
  };
  const filterTrace=[];
