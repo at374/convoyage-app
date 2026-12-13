@@ -1,0 +1,24 @@
+name: Valloire hiver
+on:
+  pull_request:
+    paths:
+      - 'scripts/*valloire*.py'
+      - 'data/staging/valloire*.json'
+      - '.github/workflows/valloire-hiver.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  horaires:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s scripts -p 'test_*valloire*.py'
+      - name: Lire les colonnes H3 et H4 de la fiche municipale
+        continue-on-error: true
+        run: |
+          command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
+          curl -fsSL --max-time 40 --retry 1 https://static.valloire.net/app/uploads/2026/11/fiche-horaire-valloire2027-v2.pdf -o hiver.pdf
+          sha256sum hiver.pdf
+          pdftotext -layout -f 2 -l 2 hiver.pdf -
