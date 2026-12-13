@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-13T23:22:41.852650+00:00",
+ "generatedAt": "2026-12-13T23:35:01.962401+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
   "jybus-rumilly": {
@@ -10502,8 +10502,8 @@
   "reseau-urbain-qub": {
    "network": "Réseau urbain Qub",
    "file": "reseau-urbain-qub.zip",
-   "sha256": "ad629fb42c8afaa44fb0aa3ebfae5e4781dd7d34b0498385519944117c9c92ae",
-   "bytes": 487358,
+   "sha256": "0f80ef2105658369863c123135ea0739430fcfe6e4bcc464ca8aa93cfe10b346",
+   "bytes": 504064,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/95530333-7002-401d-9d64-2829496d1c36",
    "dataset": "Réseau urbain Qub",
    "resource": "QUB - Offre théorique au format GTFS",
@@ -10516,11 +10516,11 @@
     "30"
    ],
    "routes": 60,
-   "trips": 1967,
-   "stop_times": 55364,
-   "stops": 1109,
+   "trips": 1979,
+   "stop_times": 55502,
+   "stops": 1608,
    "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:41.046381+00:00",
+   "importedAt": "2026-12-13T23:35:01.838484+00:00",
    "active_services_60d": 122,
    "bounds": [
     47.910764,
@@ -10592,8 +10592,8 @@
   "reseau-urbain-rezo-bus": {
    "network": "Réseau urbain REZO'BUS",
    "file": "reseau-urbain-rezo-bus.zip",
-   "sha256": "2dfcbaea37932800738f3092716393a797c348b24f16f11b288e3c34150743ca",
-   "bytes": 43821,
+   "sha256": "3d0682d0d02a07649dee6e3dd0bc81e2df67ed6e8a19d34c42b2b6843f9ee449",
+   "bytes": 63187,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/b0687cf2-03f5-4d39-8412-01b3d93e0d2b",
    "dataset": "Réseau urbain REZO'BUS",
    "resource": "GTFS Rezobus du 01/09/2026 au 31/08/2027",
@@ -10606,11 +10606,11 @@
     "SEMOP"
    ],
    "routes": 23,
-   "trips": 418,
-   "stop_times": 3736,
+   "trips": 649,
+   "stop_times": 5885,
    "stops": 185,
    "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:41.106034+00:00",
+   "importedAt": "2026-12-13T23:35:01.749415+00:00",
    "active_services_60d": 15,
    "bounds": [
     49.460448,
@@ -11070,8 +11070,8 @@
   "reseau-urbain-sub-nancy": {
    "network": "Réseau urbain SUB - Nancy",
    "file": "reseau-urbain-sub-nancy.zip",
-   "sha256": "266858d314a8eafc54838c90178ebccfbdd58131306e797ffc8da441ba395eb4",
-   "bytes": 549757,
+   "sha256": "853b21bb076293129b33d271db92caff0b50a20fb620c96717583e2847ff2082",
+   "bytes": 768765,
    "origin": "https://transport.data.gouv.fr/resources/80431/download",
    "dataset": "Réseau urbain SUB - Nancy",
    "resource": "Horaires théoriques du réseau SUB (Suburbains de Nancy - SMTSN) - GTFS",
@@ -11084,11 +11084,11 @@
     "32"
    ],
    "routes": 10,
-   "trips": 2676,
-   "stop_times": 80342,
-   "stops": 571,
+   "trips": 3736,
+   "stop_times": 112372,
+   "stops": 572,
    "source_updated_at": null,
-   "importedAt": "2026-12-06T15:45:13.969201+00:00",
+   "importedAt": "2026-12-13T23:35:01.728024+00:00",
    "active_services_60d": 14,
    "bounds": [
     48.5996439,
@@ -11910,8 +11910,8 @@
   "reseau-urbain-tum": {
    "network": "Réseau urbain TUM",
    "file": "reseau-urbain-tum.zip",
-   "sha256": "904cfbb4dc2c48952e64a77e2bc568ecd6aa315c5f6c7c02eb0402a0ecf8e4cd",
-   "bytes": 5550,
+   "sha256": "1d6d18f5a843621c23c759c4fe51f0ee32854a89c83ea67cd25e99065bd65061",
+   "bytes": 8662,
    "origin": "https://transport.data.gouv.fr/resources/80471/download",
    "dataset": "Réseau urbain TUM",
    "resource": "Horaires théoriques du réseau TUM (Sainte-Ménehould) - GTFS",
@@ -11924,11 +11924,11 @@
     "82"
    ],
    "routes": 1,
-   "trips": 15,
-   "stop_times": 301,
+   "trips": 50,
+   "stop_times": 970,
    "stops": 49,
    "source_updated_at": null,
-   "importedAt": "2026-12-06T15:48:56.574397+00:00",
+   "importedAt": "2026-12-13T23:35:01.737610+00:00",
    "active_services_60d": 3,
    "bounds": [
     49.0789102,
@@ -13680,8 +13680,8 @@
   "reseau-interurbain-breizhgo-ter": {
    "network": "Réseau interurbain BreizhGo TER",
    "file": "reseau-interurbain-breizhgo-ter.zip",
-   "sha256": "a8812162d4b945585e20699878cb7033a7c937d9f07b613c99d3b92e09b26cda",
-   "bytes": 448835,
+   "sha256": "ca5d2e9dac46ed6c1eeb1a8b7e87678cee8e76c2978bb708677442ec877ece3b",
+   "bytes": 477599,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/b7a835d4-7a93-4d8b-87bd-c657800fc29f",
    "dataset": "Réseau interurbain BreizhGo TER",
    "resource": "Breizhgo TER",
@@ -13694,12 +13694,12 @@
     "105"
    ],
    "routes": 97,
-   "trips": 5248,
-   "stop_times": 41241,
-   "stops": 405,
+   "trips": 5688,
+   "stop_times": 44872,
+   "stops": 406,
    "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:32.770945+00:00",
-   "active_services_60d": 1554,
+   "importedAt": "2026-12-13T23:35:01.469413+00:00",
+   "active_services_60d": 955,
    "bounds": [
     46.152705,
     -4.480306,
@@ -13890,8 +13890,8 @@
   "navettes-bagneres-de-bigorre-la-mongie": {
    "network": "Navettes Bagnères-de-Bigorre - La Mongie",
    "file": "navettes-bagneres-de-bigorre-la-mongie.zip",
-   "sha256": "005893ad5a6c37fe4a05d9b10e6ceff07a4da86082e2028a2a60ddf61fa7ebc5",
-   "bytes": 6383,
+   "sha256": "f4ce422ecc85a08bd5b5a11aa9ceef7320151229f11b6bbec37d1dc93f241fd5",
+   "bytes": 9421,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/2a189c2d-7ccd-4b2e-bca0-40df0734fe0a",
    "dataset": "Navettes Bagnères-de-Bigorre - La Mongie",
    "resource": "Horaires théoriques de la station de Bagnères / La Mongie (GTFS)",
@@ -13904,12 +13904,12 @@
     "Ville Bagnere de Bigorre"
    ],
    "routes": 1,
-   "trips": 45,
-   "stop_times": 495,
+   "trips": 97,
+   "stop_times": 1067,
    "stops": 28,
    "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:33.362399+00:00",
-   "active_services_60d": 4,
+   "importedAt": "2026-12-13T23:35:01.392176+00:00",
+   "active_services_60d": 5,
    "bounds": [
     42.909835,
     0.148157,
@@ -14490,8 +14490,8 @@
   "reseau-interurbain-tic": {
    "network": "Réseau interurbain TIC",
    "file": "reseau-interurbain-tic.zip",
-   "sha256": "e9f03c69f759e9c2a1fc6b2049b004c1dcfa5e254f3ee26436bd24b65a6f9668",
-   "bytes": 30292,
+   "sha256": "413700e62aa65bf2871036277bf3bab203a3c3206a54715b53d517975a1c6e35",
+   "bytes": 36179,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/d9ea4b4a-0717-4a7d-bd14-054afa192457",
    "dataset": "Réseau interurbain TIC",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau TIC (interurbain)",
@@ -14503,13 +14503,13 @@
    "agency_ids": [
     "60OM"
    ],
-   "routes": 23,
-   "trips": 263,
-   "stop_times": 2130,
-   "stops": 207,
+   "routes": 24,
+   "trips": 330,
+   "stop_times": 2760,
+   "stops": 209,
    "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:34.787352+00:00",
-   "active_services_60d": 14,
+   "importedAt": "2026-12-13T23:35:01.577964+00:00",
+   "active_services_60d": 20,
    "bounds": [
     49.259934,
     2.71893,
@@ -15480,8 +15480,8 @@
   "reseau-urbain-alliance": {
    "network": "Réseau urbain Alliance",
    "file": "reseau-urbain-alliance.zip",
-   "sha256": "874b205b652e9272b764155e9e131d7640a0977109b45e918eebb8418840d3d2",
-   "bytes": 183225,
+   "sha256": "aa4b105807d28ff0d584ce67575c471b1aead6790a79d3d1d2488c068c215f1e",
+   "bytes": 184314,
    "origin": "https://transport.data.gouv.fr/resources/84228/download",
    "dataset": "Réseau urbain Alliance",
    "resource": "GTFS statique - Alliance bus",
@@ -15493,12 +15493,12 @@
    "agency_ids": [
     "Alliance"
    ],
-   "routes": 8,
-   "trips": 1208,
-   "stop_times": 21074,
+   "routes": 9,
+   "trips": 1212,
+   "stop_times": 21138,
    "stops": 300,
    "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:42.128144+00:00",
+   "importedAt": "2026-12-13T23:35:01.380679+00:00",
    "active_services_60d": 8,
    "bounds": [
     43.605553,
@@ -16046,8 +16046,8 @@
   "reseau-urbain-compagnie-d-autobus-de-monaco": {
    "network": "Réseau urbain Compagnie d'Autobus de Monaco",
    "file": "reseau-urbain-compagnie-d-autobus-de-monaco.zip",
-   "sha256": "f0e8b4f6cb8215ed5770b482526f769059b9cf910e5afe04a9d6ffd66c23fe57",
-   "bytes": 282936,
+   "sha256": "6ee9ecda6fdaac40ef5300c24b5b1753b2eeedd0b177111869dafd294312900d",
+   "bytes": 834737,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/2f510784-2957-48e3-b01c-b0e4f9938da7",
    "dataset": "Réseau urbain Compagnie d'Autobus de Monaco",
    "resource": "gtfs.zip",
@@ -16060,12 +16060,12 @@
     "0-1"
    ],
    "routes": 13,
-   "trips": 2457,
-   "stop_times": 34254,
+   "trips": 7329,
+   "stop_times": 101825,
    "stops": 93,
    "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:54.789356+00:00",
-   "active_services_60d": 95,
+   "importedAt": "2026-12-13T23:35:01.962401+00:00",
+   "active_services_60d": 188,
    "bounds": [
     43.726546,
     7.410849,
