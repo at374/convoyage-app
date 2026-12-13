@@ -27,9 +27,12 @@ jobs:
           VALLOIRE_LIVE_WALKS: '1'
         run: node --test --test-name-pattern="Seynod Périaz – Valloire" tests/transport-mission-hub.test.cjs
       - name: Examiner les accès publics de Saint-Michel et les arrêts S40
+        if: always()
         run: |
           python3 - <<'PY'
           import urllib.request,xml.etree.ElementTree as ET
+          # SNCF: gare routière derrière les voies, sous le grand abri blanc.
+          # https://www.garesetconnexions.sncf/fr/gares-services/saint-michel-valloire/intermodalites
           # Extrait cartographique public OpenStreetMap, attribution © contributeurs OpenStreetMap.
           url='https://api.openstreetmap.org/api/0.6/map?bbox=6.4698,45.2158,6.4740,45.2184'
           try:
@@ -37,11 +40,11 @@ jobs:
                   data=ET.fromstring(response.read())
               for node in data.findall('node'):
                   tags={t.get('k'):t.get('v') for t in node.findall('tag')}
-                  if 'entrance' in tags or tags.get('highway')=='bus_stop' or tags.get('public_transport') in ('platform','stop_position'):
+                  if 'entrance' in tags or tags.get('highway') in ('bus_stop','steps','crossing','elevator') or tags.get('public_transport') in ('platform','stop_position'):
                       print('ACCES S40',node.get('id'),node.get('lat'),node.get('lon'),tags.get('entrance'),tags.get('name'),tags.get('highway'))
               for way in data.findall('way'):
                   tags={t.get('k'):t.get('v') for t in way.findall('tag')}
-                  if tags.get('building') in ('train_station','transportation') or 'gare' in tags.get('name','').lower():
+                  if tags.get('building') in ('train_station','transportation') or 'gare' in tags.get('name','').lower() or tags.get('highway') in ('steps','footway','pedestrian','path') or tags.get('railway')=='platform':
                       print('GARE S40',way.get('id'),tags.get('name'),[n.get('ref') for n in way.findall('nd')])
           except Exception as e:
               print('Accès OSM à vérifier',e)
