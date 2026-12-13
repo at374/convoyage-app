@@ -323,5 +323,26 @@
       "status": "staging_only",
       "expandFrequency": false
     }
-  ]
+  ],
+  "candidateAliases": {
+    "Espace nordique": [
+      "Les Verneys",
+      "Télésiège des Verneys"
+    ],
+    "Hameau du Col": [
+      "Le Col"
+    ],
+    "Office de Tourisme": [
+      "Valloire Office du Tourisme"
+    ],
+    "Cinéma": [
+      "Valloire Cinéma"
+    ],
+    "Les Choseaux-Ville Bas": [
+      "Les Choseaux-Ville"
+    ],
+    "Les Choseaux-Ville Haut": [
+      "Les Choseaux-Ville"
+    ]
+  }
 }
