@@ -153,6 +153,23 @@ jobs:
               break
             fi
           done
+          if ! test -s valloire-diagnostic/osm-stops.json; then
+            curl -fL --max-time 60 'https://api.openstreetmap.org/api/0.6/map?bbox=6.38,45.12,6.48,45.26' -o valloire-diagnostic/osm-map.xml
+            python3 - <<'PY'
+          import json, xml.etree.ElementTree as ET
+          root=ET.parse('valloire-diagnostic/osm-map.xml').getroot()
+          elements=[]
+          for node in root.findall('node'):
+              tags={t.attrib['k']:t.attrib['v'] for t in node.findall('tag')}
+              if tags.get('highway')=='bus_stop' or tags.get('public_transport') in ('platform','stop_position'):
+                  elements.append(dict(type='node',id=int(node.attrib['id']),lat=float(node.attrib['lat']),lon=float(node.attrib['lon']),tags=tags))
+          if not elements:
+              raise SystemExit('No transport nodes in OSM map')
+          with open('valloire-diagnostic/osm-stops.json','w') as f:
+              json.dump({'elements':elements},f,ensure_ascii=False)
+          print('OSM direct API nodes:',len(elements))
+          PY
+          fi
           test -s valloire-diagnostic/osm-stops.json
       - name: Match official stop names against mapped platforms
         if: ${{ always() }}
