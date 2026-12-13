@@ -43,7 +43,13 @@ def download(item):
                         return dict(row, bilan='Table vide '+name)
             row['tarifs'] = sorted(names.intersection({'fare_attributes.txt','fare_products.txt','fare_rules.txt','fare_leg_rules.txt'}))
         row.update(octets=tmp.stat().st_size, sha256=digest.hexdigest(), bilan='Tables présentes')
-        tmp.replace(root / 'gtfs' / tmp.with_suffix('.zip').name)
+        # Séparer les gros agrégats pour permettre une reprise par lot.
+        group = 'aura' if row['couronne'] == 0 else 'autres'
+        if row['id'] in (80921, 84306):
+            group = 'idf'
+        folder = root / 'gtfs' / group
+        folder.mkdir(exist_ok=True)
+        tmp.replace(folder / tmp.with_suffix('.zip').name)
     except Exception as e:
         code = getattr(e, 'code', None)
         row.update(bilan='HTTP '+str(code) if code else type(e).__name__,
