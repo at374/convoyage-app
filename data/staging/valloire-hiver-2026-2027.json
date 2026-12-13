@@ -279,5 +279,20 @@
       "includeInRegularRouting": false,
       "source": "https://www.valloire.net/commerces-et-services/navettes-skibus-372288/"
     }
-  ]
+  ],
+  "unverifiedServices": [
+    {
+      "line": "H7",
+      "name": "Bonnenuit",
+      "status": "historical_only",
+      "source": "https://static.valloire.net/app/uploads/2025/12/fiche-horaire-valloire2026.pdf#page=2",
+      "includeInRegularRouting": false
+    },
+    {
+      "line": "night",
+      "status": "current_schedule_not_verified",
+      "includeInRegularRouting": false
+    }
+  ],
+  "calendarSource": "https://www.maurienne-galibier.com/fr/il4-commerces%2Cservices_i372288-navettes-skibus.aspx"
 }
