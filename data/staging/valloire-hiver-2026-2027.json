@@ -1,0 +1,79 @@
+{
+  "source": "https://static.valloire.net/app/uploads/2026/11/fiche-horaire-valloire2027-v2.pdf",
+  "validFrom": "2026-12-12",
+  "validTo": "2027-04-11",
+  "status": "staging_only",
+  "patterns": [
+    {
+      "line": "H1",
+      "stops": [
+        "Valloire centre",
+        "Office de Tourisme",
+        "UCPA",
+        "Espace nordique"
+      ],
+      "first": [
+        "08:00",
+        "08:01",
+        "08:08",
+        "08:15"
+      ],
+      "last": [
+        "20:00",
+        "20:01",
+        "20:08",
+        "20:15"
+      ],
+      "headwayMinutes": 15
+    },
+    {
+      "line": "H1",
+      "stops": [
+        "Espace nordique",
+        "UCPA",
+        "Valloire centre"
+      ],
+      "first": [
+        "08:00",
+        "08:07",
+        "08:15"
+      ],
+      "last": [
+        "20:00",
+        "20:07",
+        "20:15"
+      ],
+      "headwayMinutes": 15
+    },
+    {
+      "line": "H2",
+      "stops": [
+        "Crêt de la Brive",
+        "Les Choseaux-Ville Bas",
+        "Les Granges",
+        "Hameau du Col"
+      ],
+      "first": [
+        "08:15",
+        "08:19",
+        "08:21",
+        "08:25"
+      ],
+      "last": [
+        "19:45",
+        "19:49",
+        "19:51",
+        "19:55"
+      ],
+      "headwayMinutes": 30
+    }
+  ],
+  "pending": [
+    "Stop coordinates and directional platforms",
+    "H2 return column alignment",
+    "H3/H4 detailed exceptions",
+    "H5/H6 column alignment",
+    "H7 and night service",
+    "S40 connections"
+  ]
+}
