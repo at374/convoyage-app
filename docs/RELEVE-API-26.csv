@@ -1,0 +1,322 @@
+Couronne,Réseau,Format,Jeu NeTEx du lot 25,État au 2026-12-13,Courses,Départs avec identifiants,Avis,Véhicules,Archives et nombre de triplets communs,Tentatives,URL
+0,Navettes hivernales de l'Alpe d'Huez,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/8b8b8c8b-58a7-4c9e-97da-8c21d10ecb54
+0,Navettes saisonnières Tignes,gtfs-rt,Non,GTFS-RT décodé,18,27,0,6,"navettes-saisonnieres-tignes.zip (4), navettes-saisonnieres-val-d-isere.zip (4), navettes-tignes.zip (9), navettes-val-disere.zip (4)",1,https://www.data.gouv.fr/api/1/datasets/r/a93d2e49-c4c3-4f8c-8e03-ce346c2d53b2
+0,Navettes saisonnières Transaltitude - Isère,gtfs-rt,Oui,GTFS-RT décodé,1,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/71bdfece-38df-4e6a-b855-e4176c405541
+0,Navettes saisonnières Valmobus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/136b953f-2b70-4c01-85ef-eb71169d0656
+0,"Réseau SNCF TGV, Intercités et TER",SIRI Lite,Oui,SIRI à valider · SituationExchangeDelivery,,,,,,1,https://proxy.transport.data.gouv.fr/resource/sncf-siri-lite-situation-exchange
+0,"Réseau SNCF TGV, Intercités et TER",gtfs-rt,Oui,GTFS-RT décodé,0,0,256,0,,1,https://proxy.transport.data.gouv.fr/resource/sncf-gtfs-rt-service-alerts
+0,"Réseau SNCF TGV, Intercités et TER",gtfs-rt,Oui,GTFS-RT décodé,953,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/sncf-gtfs-rt-trip-updates
+0,"Réseau SNCF TGV, Intercités et TER",SIRI Lite,Oui,Volume à reprendre,,,,,,1,https://proxy.transport.data.gouv.fr/resource/sncf-siri-lite-estimated-timetable
+0,Réseau européen BlaBlaCar Bus,SIRI Lite,Non,À vérifier,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/66569792-afb9-4464-a52a-33e3fbb0df3e
+0,Réseau national Trenitalia France,gtfs-rt,Non,GTFS-RT décodé,36,140,0,0,reseau-national-trenitalia-france.zip (140),1,https://proxy.transport.data.gouv.fr/resource/trenitalia-gtfs-rt
+0,Réseau urbain ARVI,SIRI,Non,HTTP 403,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/395d4f21-5571-48df-888b-e4833bca3018
+0,Réseau urbain Cherpa,gtfs-rt,Non,GTFS-RT décodé,0,0,3,0,,1,https://www.data.gouv.fr/api/1/datasets/r/bbc60d61-bf8f-40ec-9e3b-9c040cc2b06e
+0,Réseau urbain Citéa,gtfs-rt,Non,GTFS-RT décodé,0,0,0,13,,1,https://proxy.transport.data.gouv.fr/resource/citea-valence-gtfs-rt-vehicle-position
+0,Réseau urbain Citéa,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/citea-valence-gtfs-rt-service-alert
+0,Réseau urbain Jybus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/jybus-rumilly-gtfs-rt-service-alert
+0,Réseau urbain Jybus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/jybus-rumilly-gtfs-rt-vehicle-position
+0,Réseau urbain L'va,gtfs-rt,Non,GTFS-RT décodé,0,0,18,0,,1,https://www.data.gouv.fr/api/1/datasets/r/1d919c39-41d4-4453-998c-9417c45b2f28
+0,Réseau urbain L'va,gtfs-rt,Non,GTFS-RT décodé,3,42,0,3,reseau-urbain-l-va.zip (42),1,https://www.data.gouv.fr/api/1/datasets/r/4e87a135-b46e-46b3-8aaa-0233ec3c242a
+0,Réseau urbain Maelis,gtfs-rt,Non,GTFS-RT décodé,0,0,0,1,,1,https://proxy.transport.data.gouv.fr/resource/maelis-montlucon-gtfs-rt-vehicle-position
+0,Réseau urbain Maelis,gtfs-rt,Non,GTFS-RT décodé,2,78,0,0,,1,https://proxy.transport.data.gouv.fr/resource/maelis-montlucon-gtfs-rt-trip-update
+0,Réseau urbain Mobivie,gtfs-rt,Non,GTFS-RT décodé,0,0,0,2,,1,https://proxy.transport.data.gouv.fr/resource/mobivie-vichy-gtfs-rt-vehicle-position
+0,Réseau urbain Montelibus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,1,,1,https://proxy.transport.data.gouv.fr/resource/montelibus-montelimar-gtfs-rt-vehicle-position
+0,Réseau urbain Ondéa,gtfs-rt,Non,GTFS-RT décodé,4,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/ondea-aix-les-bains-gtfs-rt-trip-update
+0,Réseau urbain RLV Mobilités,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/riom-rlv-mobilites-gtfs-rt-vehicle-position
+0,Réseau urbain Rubis,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/rubis-bourg-en-bresse-gtfs-rt-vehicle-position
+0,Réseau urbain Saônibus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/10565553-7538-45d8-b8da-d1fa3c681efb
+0,Réseau urbain Star,gtfs-rt,Non,À vérifier,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/46b88327-a75e-44b4-b369-c6f2943145cf
+0,Réseau urbain TAG,gtfs-rt,Non,HTTP 403,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/70cbf333-18ff-4097-9ca1-644a02b20664
+0,Réseau urbain TCL,SIRI Lite,Non,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/2558f280-b9b5-4ae4-8970-43e827fcb0b5
+0,Réseau urbain TCL,SIRI Lite,Non,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/9a9988fc-5e90-468a-9497-d62051eb498d
+0,Réseau urbain TCL,SIRI Lite,Non,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/b1873838-694b-475f-988c-3e58351b44bd
+1,Réseau interurbain liO Occitanie,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,38,,1,https://www.data.gouv.fr/api/1/datasets/r/3a40f4e7-3068-43d2-9cd1-7b33cb0c2fe5
+1,Réseau scolaire interurbain ZOU !,gtfs-rt,Oui,GTFS-RT décodé,0,0,9,0,,1,https://www.data.gouv.fr/api/1/datasets/r/32d9a307-8203-4e28-9854-3cf4c492c954
+1,Réseau urbain Alesy,gtfs-rt,Non,GTFS-RT décodé,0,0,0,2,,1,https://www.data.gouv.fr/api/1/datasets/r/5a854ccb-ef82-4b04-8a35-a26c89bd69d6
+1,Réseau urbain Grandole Mobilités,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/tgd-dole-gtfs-rt-vehicle-position
+1,Réseau urbain Le Vib',gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/le-vib-vierzon-gtfs-rt-vehicle-position
+1,Réseau urbain Le Vib',gtfs-rt,Non,GTFS-RT décodé,0,0,1,0,,1,https://proxy.transport.data.gouv.fr/resource/le-vib-vierzon-gtfs-rt-alerts
+1,Réseau urbain Orizo,gtfs-rt,Non,GTFS-RT décodé,0,0,0,21,,1,https://www.data.gouv.fr/api/1/datasets/r/74235bed-95fc-4fa8-ab25-bab7e3c6a6f1
+1,Réseau urbain TCVO,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/7695b3c3-f4ad-454f-9565-ed7be11a78fc
+1,Réseau urbain Tango,gtfs-rt,Non,HTTP 404,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/78b3c0a0-6e4f-443d-88f1-325e534f67e6
+1,Réseau urbain Tango,gtfs-rt,Non,HTTP 404,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/9be4a7ae-6436-4aab-bdb7-a81e09fa3233
+1,Réseau urbain Tango,gtfs-rt,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/ee857dd3-ef88-4d71-ba0a-31ac996a2ba2
+1,Réseau urbain Tango,gtfs-rt,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/43ab2a14-f9b2-4238-b92e-f71875156acc
+1,Réseau urbain Tango,gtfs-rt,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/dba43a34-366d-4bef-aed1-b48c0e31c863
+1,Réseau urbain TuT,SIRI,Oui,HTTP 405,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/6b9fa947-ba28-467e-bf40-271bcbacacf6
+1,Trains régionaux ZOU !,gtfs-rt,Oui,GTFS-RT décodé,620,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/a19e1138-12a2-4760-b458-34953849d15a
+1,Trains régionaux ZOU !,gtfs-rt,Oui,GTFS-RT décodé,0,0,35,0,,1,https://www.data.gouv.fr/api/1/datasets/r/bb9bdc1b-8919-4032-928a-5ad8e6e9085a
+2,Navette estivale Ramatuelle,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/2e5fef94-2227-4daf-b979-4f3eac3c6eb4
+2,Réseau interurbain - Dordogne (24),SIRI,Oui,HTTP 429,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/9242b362-221c-4db6-a16a-9617ed39d85f
+2,Réseau interurbain Express ZOU !,gtfs-rt,Oui,GTFS-RT décodé,0,0,35,0,,1,https://www.data.gouv.fr/api/1/datasets/r/41357ed5-23be-4db7-b5d3-874f8762152c
+2,Réseau interurbain Rémi,gtfs-rt,Oui,GTFS-RT décodé,0,0,14,0,,1,https://www.data.gouv.fr/api/1/datasets/r/ddccec19-1f3d-4201-86a7-0d22b40a2d49
+2,Réseau interurbain Rémi,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,9,,1,https://www.data.gouv.fr/api/1/datasets/r/abf87e83-dde3-4ecb-83ba-3e434ec90251
+2,Réseau saisonnier Le Rayol Canadel sur Mer,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/bfc5382b-62eb-4b11-994f-213383c468f8
+2,Réseau saisonnier ligne Cogolin,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/f70d2bfc-bd00-4483-8bee-5e63e061da0c
+2,Réseau urbain Azalys,gtfs-rt,Non,GTFS-RT décodé,0,0,0,4,,1,https://www.data.gouv.fr/api/1/datasets/r/7c58df8c-4c5b-4e2a-ad07-635345745db5
+2,Réseau urbain Azalys,SIRI,Non,HTTP 500,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/e9e27e7e-bb75-4a27-8528-422fa005a2b7
+2,Réseau urbain Côte&Bus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/beaune-cote-et-bus-gtfs-rt-vehicle-position
+2,Réseau urbain DiviaMobilités,gtfs-rt,Non,GTFS-RT décodé,0,0,0,29,,1,https://proxy.transport.data.gouv.fr/resource/divia-dijon-gtfs-rt-vehicle-position
+2,Réseau urbain Envia,gtfs-rt,Non,GTFS-RT décodé,0,0,0,1,,1,https://www.data.gouv.fr/api/1/datasets/r/8e45727d-487f-4a14-823b-d906d6ebaa43
+2,Réseau urbain Envia,gtfs-rt,Non,GTFS-RT décodé,4,168,0,0,envia-arles.zip (168),1,https://www.data.gouv.fr/api/1/datasets/r/9e97f7df-891f-4ae4-8d90-0e37dc822837
+2,Réseau urbain Evalys,SIRI,Oui,HTTP 429,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/a91ede86-d5b1-4ead-a47b-24f6fbb41bc1
+2,Réseau urbain Ginko,SIRI,Non,À vérifier,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/408b10c9-961a-4d15-81d9-882b4e9c0782
+2,Réseau urbain La Croix Valmer,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/70ae510d-acad-4f36-a801-c7ed0227f65f
+2,Réseau urbain Lignes d'Azur,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,91,,1,https://www.data.gouv.fr/api/1/datasets/r/5f571595-aef1-480f-acde-b9315d9f5f3b
+2,Réseau urbain Lignes d'Azur,SIRI,Oui,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/b10e24dd-d20d-4c71-92ee-1dc86a8ce5c0
+2,Réseau urbain Léo,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/4116e44b-b0e9-4350-ba0a-3a17171b5633
+2,Réseau urbain Léo,gtfs-rt,Non,GTFS-RT décodé,2,48,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/8ce98543-0431-419e-811b-b1afa129a6c9
+2,Réseau urbain Léo,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/6d758a40-049b-413f-8207-c9ea0fef6dbf
+2,Réseau urbain Mistral,gtfs-rt,Non,GTFS-RT décodé,0,0,0,53,,1,https://www.data.gouv.fr/api/1/datasets/r/9fe8291c-2fb2-4f89-b578-282ba05dd999
+2,Réseau urbain Mistral,SIRI,Non,HTTP 405,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/1b728802-f5a8-48be-b6d0-ace3b027bd76
+2,Réseau urbain Navette Saint-Tropez,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/c9e695c5-59db-4e1e-8016-ee5b98399dc9
+2,Réseau urbain OZ'CAR,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/4e0b1b0b-538f-463a-947a-aef63da8eeca
+2,Réseau urbain Olé,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/5511d6c1-1454-4045-a2f5-1223f22d7530
+2,Réseau urbain Palmbus,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,31,,1,https://proxy.transport.data.gouv.fr/resource/palmbus-cannes-gtfs-rt-vehicle-position
+2,Réseau urbain Palmbus,SIRI,Oui,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/b85d3d91-45e4-4ceb-bbf6-9894a0444604
+2,Réseau urbain Palmbus,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/palmbus-cannes-gtfs-rt-service-alert
+2,Réseau urbain ST SULPICE LA POINTE,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/3577ce0e-7581-455c-81ec-f50008b7d6c0
+2,Réseau urbain Sarlat Bus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/1bffdcb5-1839-4725-90da-ca69d1ee05e6
+2,Réseau urbain Sète Agglopole Mobilité,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/a41c8985-4f03-4a20-9eed-8466a76eacb3
+2,Réseau urbain Sète Agglopole Mobilité,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,13,,1,https://www.data.gouv.fr/api/1/datasets/r/b4b32f6f-26c8-4f4e-8253-5ce4d0462392
+2,Réseau urbain TaM,gtfs-rt,Non,GTFS-RT décodé,0,0,0,70,,1,https://www.data.gouv.fr/api/1/datasets/r/19b807c6-d4fb-4720-90b5-74c1ccc13661
+2,Réseau urbain Transp’Or,gtfs-rt,Non,GTFS-RT décodé,0,0,0,3,,1,https://proxy.transport.data.gouv.fr/resource/transpor-gtfs-rt-vehicle-position
+2,Réseau urbain Zest,gtfs-rt,Non,GTFS-RT décodé,0,0,0,9,,1,https://proxy.transport.data.gouv.fr/resource/zest-menton-riviera-gtfs-rt-vehicle-position
+2,Réseau urbain beeMob,gtfs-rt,Non,GTFS-RT décodé,0,0,0,10,,1,https://www.data.gouv.fr/api/1/datasets/r/ed8b8b27-96bd-4e46-b6c7-56b27fd0eb14
+2,Réseau urbain estival Cavalaire,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/4c4bff81-2262-46d5-bdfe-0f9b8f011791
+2,Réseau urbain hivernal Cavalaire,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/9de19eb9-e492-452f-aa17-5e9a9c646a87
+2,Réseau urbain moova,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/moova-vesoul-gtfs-rt-vehicle-position
+2,Réseau urbain évolitY,SIRI,Non,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/e14f7a48-a6e7-4611-839c-cb1927bc4de8
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/b4da27b0-28bd-48d5-9157-b40862d11325
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,gtfs-rt,Non,GTFS-RT décodé,0,0,61,0,,1,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/a496038d-edbb-48a7-95c3-6c2c44adca62
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/6e925a6d-6c1a-484e-a466-5b512af3ff6e
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/84bc648a-782b-4777-bafd-2b8ad7371e44
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/404cab47-9928-411a-9894-770a53cbb45f
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/f1cfebd5-d276-4c57-a404-b6bd2e4207aa
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/6a78831c-298e-4969-9101-ff7eb4ca9cc4
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/ebd5a8e5-3786-4c94-b7af-a0153827e735
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/54ded415-0314-43c9-844e-b18677d73cfc
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/7b2fa117-c381-4a09-9675-9ee4f99308ba
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/85dd5c99-1b16-456e-a427-7fe3524339b6
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/40a207e8-7b53-451d-83bb-50d6e875def9
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/99e7d3b2-8218-4559-a700-007d9519a1e9
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/c2f860bb-856d-4aa6-8f3c-9a4cd098c125
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/7117b6e9-3faf-4182-bf5f-ec0be6204df0
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/1f16917b-acc8-4b8c-841e-3418105dc4b7
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/e3f83993-e0f5-434a-af76-1f91f7ff341b
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/66df29fa-68c2-4960-bf8c-31f05d585c03
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/1a90c7ea-9ba4-4a6e-97cf-98b320084c2a
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/5c332a03-581d-4b81-b529-aae7d3fc1a4a
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/b7461f00-d707-45d7-b1bd-61ea74e2a7da
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/92d537da-067c-4ffb-8af3-c525b564919a
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/984136de-27d5-4be2-af2b-d76e7cececc2
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/a7386c1f-ca65-4fbc-adf3-7c704c37f8a7
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/75aafd0b-4bc7-406d-a02c-265a074e3308
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/4e02a229-0f1b-493e-95ac-e030a076020b
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/c07007b4-0e70-4b63-a18e-323479f18a48
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/01ded62a-918f-4d43-a4b9-f7ff344f0a9b
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/f7deb3b6-f82f-468a-8cda-4dddf66ec133
+2,Réseaux urbains de la Métropole Aix-Marseille-Provence,SIRI,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/9dfc84b1-79a8-4193-998f-40e12c88418d
+2,Trains régionaux ZOU ! - Transdev Rail Sud Intermétropole,gtfs-rt,Oui,GTFS-RT décodé,123,909,0,0,zou-transdev-rail.zip (909),1,https://www.data.gouv.fr/api/1/datasets/r/74db080b-3d7c-4f30-8811-b344e79f4092
+3,Agrégat des réseaux urbains et interurbains des Pays de la Loire,SIRI,Non,HTTP 405,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/ca43ea5c-226d-471e-afcf-32f9691e7d67
+3,Navette Aéroport de Bordeaux,gtfs-rt,Non,GTFS-RT décodé,1,1,0,1,na-30direct-bordeaux.zip (1),1,https://www.data.gouv.fr/api/1/datasets/r/372463bd-d7b4-4668-a9b5-bd71a28f389d
+3,Navette estivale CVL Mobilité,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/82608db8-ab62-48d8-83de-decaed8828b3
+3,Réseau Filibus,SIRI,Non,HTTP 500,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/d80e1de8-446a-4e67-a747-74b486cbb030
+3,Réseau européen FlixBus et FlixTrain,gtfs-rt,Non,GTFS-RT décodé,1445,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/017cd03c-5478-42e5-9ff3-60cba9ada1ac
+3,Réseau urbain CC Sud Gironde Mobilités,SIRI,Oui,HTTP 405,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/5b0891c1-9d5c-4f5e-a1b2-5167fc73c050
+3,Réseau urbain CVL Mobilité,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/8d37ead3-7887-438b-9b0b-e2675d0e3f2c
+3,Réseau urbain Calibus,SIRI,Oui,HTTP 429,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/d49b4e19-408b-47fe-8334-766e01045fe4
+3,Réseau urbain Citibus,gtfs-rt,Non,GTFS-RT décodé,0,0,1,0,,1,https://www.data.gouv.fr/api/1/datasets/r/b0e4dade-42ce-4a36-b93d-1137a2c34094
+3,Réseau urbain R'Bus,SIRI,Oui,HTTP 429,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/cdd1611b-0f30-4b4e-a770-07ce9cfef0e6
+3,Réseau urbain RTCA,gtfs-rt,Non,GTFS-RT décodé,0,0,0,1,,1,https://proxy.transport.data.gouv.fr/resource/rtca-carcassonne-gtfs-rt-vehicle-position
+3,Réseau urbain RTCA,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/rtca-carcassonne-gtfs-rt-service-alert
+3,Réseau urbain RTCA,gtfs-rt,Non,GTFS-RT décodé,3,24,0,0,,1,https://proxy.transport.data.gouv.fr/resource/rtca-carcassonne-gtfs-rt-trip-update
+3,Réseau urbain SETRAM,gtfs-rt,Non,GTFS-RT décodé,0,0,0,24,,1,https://proxy.transport.data.gouv.fr/resource/setram-lemans-gtfs-rt-vehicle-position
+3,Réseau urbain SETRAM,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/setram-lemans-gtfs-rt-service-alert
+3,Réseau urbain Sylvia,gtfs-rt,Oui,GTFS-RT décodé,0,0,3,0,,1,https://proxy.transport.data.gouv.fr/resource/fluo-sylvia-stdie-des-vosges-gtfs-rt-service-alert
+3,Réseau urbain TAC,gtfs-rt,Oui,GTFS-RT décodé,1,9,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/07a7288d-e549-47d0-af02-425f874a2fdf
+3,Réseau urbain TCAT,gtfs-rt,Non,GTFS-RT décodé,0,0,0,11,,1,https://www.data.gouv.fr/api/1/datasets/r/98230d13-cccb-4c27-b0bc-d1b9341ca77b
+3,Réseau urbain TCAT,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/cab95ea5-0366-466f-a016-fda666083113
+3,Réseau urbain Yélo,SIRI,Oui,HTTP 429,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/cd761603-7a6a-459b-9c92-7c7a8341f445
+3,Réseau urbain Yélo,gtfs-rt,Oui,HTTP 502,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/b34de2a7-6268-4f4d-8a38-fce8bd888569
+3,Réseau urbain et périurbain Fil Bleu,gtfs-rt,Non,GTFS-RT décodé,0,0,0,32,,1,https://www.data.gouv.fr/api/1/datasets/r/02c21efd-d73c-43b5-b653-dc1048e0da94
+3,Réseau urbain et périurbain Fil Bleu,gtfs-rt,Non,GTFS-RT décodé,24,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/c3351c35-b2ab-441b-9829-0c0bb8b77f30
+3,Réseau urbain et périurbain Fil Bleu,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/32646037-a138-4c45-86a0-4e44fbbcfd1c
+3,Réseau urbain et scolaire TBM,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,144,,1,https://www.data.gouv.fr/api/1/datasets/r/df0af5aa-7f1d-43b3-aa90-39469f8cc65e
+3,Réseau urbain et scolaire TBM,SIRI Lite,Oui,SIRI à valider · EstimatedTimetableDelivery,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/06259851-246e-4f1e-ad30-644cd2cd29af
+3,Réseau urbain et scolaire TBM,SIRI Lite,Oui,SIRI à valider · StopMonitoringDelivery,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/1365146c-ffd0-4b3b-aa66-3cbef7440b7b
+3,Réseau urbain et scolaire TBM,SIRI Lite,Oui,À vérifier,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/b959f9ec-c561-4314-9ebe-64bc4ee0377f
+3,Réseau urbain et scolaire TBM,SIRI Lite,Oui,À vérifier,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/d9af0e0a-4b59-417f-9104-5121fdb6735c
+3,Réseau urbain et scolaire TBM,SIRI Lite,Oui,À vérifier,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/8e35ce74-33f3-465c-8344-6d8c7dda5e82
+3,Réseau urbain et scolaire TBM,SIRI Lite,Oui,SIRI à valider · GeneralMessageDelivery,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/b56df549-5b02-4c58-b7d1-449caefe2ff8
+3,Réseaux urbains et interurbains d'Île-de-France Mobilités (IDFM),SIRI Lite,Non,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/3db6aa6c-740e-41f6-a209-0d43202c4adf
+3,Réseaux urbains et interurbains d'Île-de-France Mobilités (IDFM),SIRI Lite,Non,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/6f1a0d56-5f21-40c9-96ed-59242347b7e6
+3,Réseaux urbains et interurbains d'Île-de-France Mobilités (IDFM),SIRI Lite,Non,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/fe659347-0011-4413-b112-ae4b277ce52b
+4,Agrégat des réseaux urbains et interurbains de Normandie,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,41,,1,https://proxy.transport.data.gouv.fr/resource/atoumod-gtfs-rt-vehicle-position
+4,Agrégat des réseaux urbains et interurbains de Normandie,gtfs-rt,Oui,GTFS-RT décodé,400,7097,0,0,"atoumod-altobus-alencon.zip (7), atoumod-astrobus-lisieux.zip (19), atoumod-astuce-rouen.zip (2070), atoumod-cap-cotentin.zip (1201), atoumod-deep-mob-dieppe.zip (608), atoumod-lia-le-havre.zip (2618), atoumod-moca-caux-austreberthe.zip (83), atoumod-nomad-train.zip (249), atoumod-sngo-vernon.zip (207), atoumod-transurbain-evreux.zip (35), transurbain-evreux.zip (35)",1,https://proxy.transport.data.gouv.fr/resource/atoumod-gtfs-rt-trip-update
+4,Navette de la CC Sel et Vermois,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/fluo-sel-et-vermois-gtfs-rt-vehicle-position
+4,Navette estivale SNGO! Giverny Vernon - Gare SNCF,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/giverny-vernon-gtfs-rt
+4,Navettes saisonnières Gratibus,gtfs-rt,Non,GTFS-RT décodé,0,0,1,0,,1,https://www.data.gouv.fr/api/1/datasets/r/e3f2ac4c-758b-4dbd-9854-aa4d95c27d16
+4,Réseau interurbain - Corse,gtfs-rt,Non,HTTP 404,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/33a9eabf-86c1-4980-84b8-529026f0a84c
+4,Réseau interurbain Aléop - Pays de la Loire,gtfs-rt,Non,GTFS-RT décodé,0,0,0,9,,1,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-vehicle-position
+4,Réseau interurbain Aléop - Pays de la Loire,gtfs-rt,Non,GTFS-RT décodé,0,0,43,0,,1,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts
+4,Réseau interurbain BreizhGo Car,gtfs-rt,Oui,GTFS-RT décodé,1,1,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/54be7908-75c5-43b5-92d1-4b4fe80519b7
+4,Réseau interurbain BreizhGo Car,gtfs-rt,Oui,GTFS-RT décodé,2,5,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/fada8938-5689-42a3-b58d-5188690a2d70
+4,Réseau interurbain Fluo Grand-Est - Haut-Rhin (68),gtfs-rt,Oui,GTFS-RT décodé,0,0,20,0,,1,https://proxy.transport.data.gouv.fr/resource/fluo-haut-rhin-68-gtfs-rt-alerts
+4,Réseau interurbain Fluo Grand-Est - Haut-Rhin (68),gtfs-rt,Oui,GTFS-RT décodé,0,0,0,3,,1,https://proxy.transport.data.gouv.fr/resource/fluo-haut-rhin-68-gtfs-rt-vehicle-position
+4,Réseau interurbain TIC,SIRI,Non,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/5385d68d-1f79-41f7-afc3-d69a088435cc
+4,Réseau interurbain TIC,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/e6917aac-3de0-456f-8296-385ab4954c9b
+4,Réseau interurbain TIC,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/cc142542-5ceb-4685-a5d8-0f9a690a24c0
+4,Réseau interurbain TIC,SIRI,Non,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/7e4b783c-7d03-46ba-b86c-444f0d29e5a6
+4,Réseau interurbain TXIK TXAK,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/29c3470e-5846-42d2-a9d6-e1168287143e
+4,Réseau interurbain et TAD zonal Corolis,SIRI,Non,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/916a6c37-bcbb-45da-988e-599f8978139c
+4,Réseau interurbain et TAD zonal Corolis,SIRI,Non,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/671dd4db-95c3-4969-a041-1db97f89e4d5
+4,Réseau interurbain et TAD zonal Corolis,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/052ae731-ee66-45c0-97f4-bdd29f93cead
+4,Réseau interurbain et TAD zonal Corolis,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/774a4d3c-3af0-4233-907e-b01543adb47c
+4,Réseau scolaire de Flers,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/a16f63fd-32d2-42ef-9e58-7b616ecf7252
+4,Réseau scolaire de Flers,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/9030bf31-561f-4ed2-b8c4-74e6189e46bf
+4,Réseau urbain AXO,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,7,,1,https://www.data.gouv.fr/api/1/datasets/r/973e9d73-3ab8-4e47-9516-cb06b25737d8
+4,Réseau urbain AXO,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/1de68cc5-447e-44b4-821e-03df23f1509b
+4,Réseau urbain AXO,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/928c650f-3883-4363-b801-d8bfaabacf54
+4,Réseau urbain Astrobus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/astrobus-lisieux-gtfs-rt-vehicle-position
+4,Réseau urbain CTS,SIRI Lite,Non,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/b2533427-cac4-4ab8-a236-c0cd9b1ef40e
+4,Réseau urbain CTS,SIRI Lite,Non,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/90bf5e71-4699-4186-9d98-b689453fa838
+4,Réseau urbain CTS,SIRI Lite,Non,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/f93b2124-59f7-47d3-a677-b3eba71f6a7a
+4,Réseau urbain CTS,SIRI Lite,Non,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/d4931834-e0e2-45d4-9be8-e8dbc693fe0b
+4,Réseau urbain CTS,SIRI Lite,Non,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/8ed7ef82-9661-4df5-8914-a4ca0c97901f
+4,Réseau urbain Corolis,gtfs-rt,Non,GTFS-RT décodé,0,0,0,6,,1,https://www.data.gouv.fr/api/1/datasets/r/5b42006f-d97b-4f58-9edd-82fd9022efff
+4,Réseau urbain Corolis,SIRI,Non,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/595ddd1a-bd79-4464-812f-b6c82c73e499
+4,Réseau urbain Corolis,SIRI,Non,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/d1de2ced-1101-4492-823a-e8c8eb873840
+4,Réseau urbain Fil Bus,gtfs-rt,Non,GTFS-RT décodé,0,0,1,0,,1,https://www.data.gouv.fr/api/1/datasets/r/f6f6e693-f6ef-403d-aaee-f0479116cf7a
+4,Réseau urbain Hoplà,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/35431ce0-2b02-4585-b125-55849208b6b5
+4,Réseau urbain Hoplà,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/f7b44ec7-2fff-4473-8979-1c4c119563cc
+4,Réseau urbain Hoplà,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/e42910ec-336a-48de-86ff-1183f0ffb68d
+4,Réseau urbain Hoplà,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/aa2b7da8-80e7-4110-adcc-b2f4fbeef8db
+4,Réseau urbain Idelis,SIRI,Non,À vérifier,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/2acf8625-2611-4413-b642-c4d925c2aeb2
+4,Réseau urbain Impulsyon,gtfs-rt,Non,GTFS-RT décodé,0,0,6,0,,1,https://proxy.transport.data.gouv.fr/resource/la-roche-sur-yon-ct-gtfs-rt-alerts
+4,Réseau urbain Irigo,gtfs-rt,Non,GTFS-RT décodé,0,0,0,23,,1,https://www.data.gouv.fr/api/1/datasets/r/83582223-990a-452d-ba3d-49f2977d0292
+4,Réseau urbain Irigo,SIRI,Non,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/8e4636c3-c304-4267-b9bb-39f0b048da75
+4,Réseau urbain Le Bus,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/64511de6-ed7b-4494-b049-49bf83772f1f
+4,Réseau urbain Le Bus,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/a0302a3f-713f-4505-98ae-4edf32de1b07
+4,Réseau urbain Le Bus,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/8a6c8094-ce82-4450-b800-28099640174a
+4,Réseau urbain Lib'Bus,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/4588236c-4ede-4aca-af17-d5341673e630
+4,Réseau urbain Lib'Bus,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/189e343b-e3e4-4098-9652-49ef01612924
+4,Réseau urbain Lib'Bus,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/dc3083c3-8366-468f-aefe-554073324603
+4,Réseau urbain Mobi,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/a01c7604-5363-4ac1-83bc-b20acb1d9f86
+4,Réseau urbain Mobi,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/8b0eb480-3eb0-406e-8c84-4c9d0438fb50
+4,Réseau urbain Mobi,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/022cdce1-34b9-4f2e-b5ab-765960c70b25
+4,Réseau urbain Nemus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/eff8bfff-3d8d-4264-b443-f8aab1d94909
+4,Réseau urbain Pass'O,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/fluo-passo-obernai-gtfs-rt-trip-update
+4,Réseau urbain PassThelle Bus,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/6a637478-22ff-4f85-a3bf-4dd667c0a336
+4,Réseau urbain PassThelle Bus,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/f360bd88-af15-4fa0-87f2-b83f9b1e5ffc
+4,Réseau urbain PassThelle Bus,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/771b6aef-c91b-4704-9fef-5e4c48c327d0
+4,Réseau urbain PassThelle Bus,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/7f983f50-d0e8-441a-9e31-24affa02efe5
+4,Réseau urbain Pybus,gtfs-rt,Non,GTFS-RT décodé,0,0,1,0,,1,https://www.data.gouv.fr/api/1/datasets/r/ab934941-2bd2-49e2-a83c-0dcddf95b1b9
+4,Réseau urbain SNgo!,gtfs-rt,Non,GTFS-RT décodé,0,0,0,1,,1,https://proxy.transport.data.gouv.fr/resource/sngo-vernon-gtfs-rt-vehicle-position
+4,Réseau urbain Sablons Bus,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/52f94449-5af7-4553-bcc6-44fc417ebdd2
+4,Réseau urbain Sablons Bus,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/15c9ecd8-c077-4694-8cf2-11d575c3f571
+4,Réseau urbain Sablons Bus,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/31fcd1f5-31fc-49e4-8c8d-2c47239c5f0b
+4,Réseau urbain Sablons Bus,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/336b1424-0c38-4547-b9b8-cc83e6d792ad
+4,Réseau urbain Solea,gtfs-rt,Oui,GTFS-RT décodé,0,0,4,0,,1,https://proxy.transport.data.gouv.fr/resource/solea-mulhouse-gtfs-rt-service-alert
+4,Réseau urbain T'Bus,SIRI,Oui,HTTP 429,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/781f73f1-d7cd-49d2-af9a-f3ca6f425a10
+4,Réseau urbain TGL,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/tgl-longwy-gtfs-rt-vehicle-position
+4,Réseau urbain TIC,SIRI,Non,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/0bfef9c8-40c5-4b8b-ab18-5d76167b7025
+4,Réseau urbain TIC,SIRI,Non,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/a69f09fb-42c1-40b0-8948-1d4fb58a66fd
+4,Réseau urbain TIC,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/8c90057e-c516-494b-9e08-67c6841876fe
+4,Réseau urbain TOHM,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/9e6607be-76d8-463d-bd96-7c08cc16798b
+4,Réseau urbain TOHM,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/61db9b7f-2d0b-4ce7-81c4-5f2e5c5412ff
+4,Réseau urbain TOHM,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,1,,1,https://www.data.gouv.fr/api/1/datasets/r/87ccbc7d-8793-4c56-8352-822bc40c9dcb
+4,Réseau urbain Tanlib,SIRI,Oui,HTTP 429,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/257c7aa4-c848-401a-bdde-7b5d82cda3ca
+4,Réseau urbain Transurbain,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/transurbain-evreux-gtfs-rt-service-alert
+4,Réseau urbain Transurbain,gtfs-rt,Non,GTFS-RT décodé,0,0,0,4,,1,https://proxy.transport.data.gouv.fr/resource/transurbain-evreux-gtfs-rt-vehicle-position
+4,Réseau urbain Tréma,SIRI,Oui,HTTP 429,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/84138ead-f5e9-4b50-a26e-3e7b2f272d61
+4,Réseau urbain et TAD zonal Libellule,SIRI,Non,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/7c2b9c73-ec1d-415f-a565-21c645bcae26
+4,Réseau urbain et TAD zonal Libellule,SIRI,Non,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/d4c3808d-2d62-4a53-aa7f-4702d0e1620d
+4,Réseau urbain et TAD zonal Libellule,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/abe147f7-a064-43fe-be9e-6f35f5a9597f
+4,Réseau urbain et interurbain Aire’MOB,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/21deec00-4e36-4af2-835d-4927d44ad1aa
+4,Réseau urbain et interurbain Aire’MOB,SIRI,Oui,Lecture à reprendre · ParseError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/9249b093-e0f3-4713-aa4f-5d1af195c673
+4,Réseau urbain et interurbain Aire’MOB,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/34d40ea1-4514-4280-9d9b-ad94e9991a3d
+4,Réseau urbain et scolaire SEMO,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/seine-eure-semo-gtfs-rt-vehicle-position
+4,Réseau urbain et scolaire SEMO,gtfs-rt,Non,GTFS-RT décodé,0,0,2,0,,1,https://proxy.transport.data.gouv.fr/resource/seine-eure-semo-gtfs-rt-alerts
+4,Réseau urbain et scolaire Sankéo,gtfs-rt,Non,GTFS-RT décodé,0,0,2,0,,1,https://www.data.gouv.fr/api/1/datasets/r/793437a0-d3df-4b77-89d5-72525d49800b
+5,Réseau Mobilifées,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/04783771-73cb-48e5-8c15-96ed6a4e1ddc
+5,Réseau Mobilifées,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/422d9a16-b1f6-4499-b411-4a57c22ef548
+5,Réseau urbain Ametis,gtfs-rt,Non,Lecture à reprendre · DecodeError,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/2f880de9-942f-43cd-b77c-f1b6e2af8a21
+5,Réseau urbain Ametis,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/ametis-amiens-gtfs-rt-alerts
+5,Réseau urbain Ametis,gtfs-rt,Non,GTFS-RT décodé,0,0,0,17,,1,https://proxy.transport.data.gouv.fr/resource/ametis-amiens-gtfs-rt-vehicle-position
+5,Réseau urbain Astuce,gtfs-rt,Non,GTFS-RT décodé,0,0,1,0,,1,https://www.data.gouv.fr/api/1/datasets/r/773f526c-2e8a-4202-9f21-9fe98b04eda5
+5,Réseau urbain Astuce,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/544afe29-c195-40b1-a52d-c5d654b98f75
+5,Réseau urbain Astuce,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/e28a981d-7f5f-4bd8-a4c1-e74a822f13f8
+5,Réseau urbain Astuce,gtfs-rt,Non,GTFS-RT décodé,7,122,0,0,astuce-rouen.zip (122),1,https://www.data.gouv.fr/api/1/datasets/r/04647b22-2acc-46b2-b06b-67025acb823c
+5,Réseau urbain Astuce,gtfs-rt,Non,GTFS-RT décodé,0,0,0,45,,1,https://www.data.gouv.fr/api/1/datasets/r/0da9db94-d181-47b7-ae6f-cafe68014c4f
+5,Réseau urbain Astuce,gtfs-rt,Non,GTFS-RT décodé,0,0,52,0,,1,https://www.data.gouv.fr/api/1/datasets/r/4e1dd875-8a01-4636-9f32-7f7f60a79d1f
+5,Réseau urbain Astuce,gtfs-rt,Non,GTFS-RT décodé,798,2232,43,49,"astuce-rouen.zip (2167), reseau-astuce-secteur-rouen.zip (2086)",1,https://www.data.gouv.fr/api/1/datasets/r/f5127667-1005-4515-b8d9-a2169ee83097
+5,Réseau urbain DK'BUS,SIRI,Non,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/5548a9bd-51dd-47af-85a9-363fdcfd679b
+5,Réseau urbain Ficibus,gtfs-rt,Non,HTTP 500,,,,,,2,https://proxy.transport.data.gouv.fr/resource/ficibus-fecamp-gtfs-rt-vehicle-position
+5,Réseau urbain Ficibus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/ficibus-fecamp-gtfs-rt-trip-update
+5,Réseau urbain Ficibus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,1,,1,https://www.data.gouv.fr/api/1/datasets/r/fd40ae51-b748-4065-a341-24e888919b11
+5,Réseau urbain Forbus,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/fluo-forbus-forbach-gtfs-rt-vehicle-position
+5,Réseau urbain Hobus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/hobus-honfleur-gtfs-rt-vehicle-position
+5,Réseau urbain Hobus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/hobus-honfleur-gtfs-rt-alerts
+5,Réseau urbain Le Met',gtfs-rt,Non,GTFS-RT décodé,0,0,0,25,,1,https://proxy.transport.data.gouv.fr/resource/lemet-metz-gtfs-rt-vehicle-position
+5,Réseau urbain Le Met',gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/lemet-metz-gtfs-rt-service-alert
+5,Réseau urbain LiA,gtfs-rt,Non,GTFS-RT décodé,122,2495,0,0,lia-le-havre.zip (2495),1,https://www.data.gouv.fr/api/1/datasets/r/ef4eb4af-71ed-4878-8c2b-d77604037799
+5,Réseau urbain LiA,gtfs-rt,Non,GTFS-RT décodé,0,0,0,34,,1,https://www.data.gouv.fr/api/1/datasets/r/d499d5a2-8bba-4862-847a-0423f7d8cf23
+5,Réseau urbain LiA,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/06f3c928-b460-4bb9-bfb8-bd298279a5a1
+5,Réseau urbain LiA,SIRI,Non,À vérifier,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/3ac2b7dc-220c-46cf-b713-a48ca8856125
+5,Réseau urbain LiA,gtfs-rt,Non,GTFS-RT décodé,0,0,0,35,,1,https://www.data.gouv.fr/api/1/datasets/r/b12cc05c-940d-4f43-b607-163f4632814e
+5,Réseau urbain MOCA,gtfs-rt,Non,GTFS-RT décodé,0,0,0,2,,1,https://proxy.transport.data.gouv.fr/resource/moca-caux-austreberthe-gtfs-rt-vehicle-position
+5,Réseau urbain MOCA,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/moca-caux-austreberthe-gtfs-rt-alert
+5,Réseau urbain Naolib,SIRI Lite,Oui,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/0e5261ce-4093-4f88-b3e0-aaa58cbb772c
+5,Réseau urbain Naolib,SIRI,Oui,HTTP 405,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/74f6f869-ed97-4f2e-8d16-310fac584363
+5,Réseau urbain Néva,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/neva-granville-gtfs-rt-alerts
+5,Réseau urbain Néva,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/neva-granville-gtfs-rt-vehicle-position
+5,Réseau urbain STAR,gtfs-rt,Oui,GTFS-RT décodé,0,0,0,35,,1,https://proxy.transport.data.gouv.fr/resource/star-rennes-integration-gtfs-rt-vehicle-position
+5,Réseau urbain STAR,gtfs-rt,Oui,GTFS-RT décodé,0,0,25,0,,1,https://proxy.transport.data.gouv.fr/resource/star-rennes-integration-gtfs-rt-alerts
+5,Réseau urbain SURF,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/surf-fougeres-gtfs-rt-vehicle-position
+5,Réseau urbain Transvilles,gtfs-rt,Non,GTFS-RT décodé,24,311,0,18,,1,https://www.data.gouv.fr/api/1/datasets/r/74975bc9-525c-4ecd-b6cb-d1ca08863ba8
+5,Réseau urbain Transvilles,SIRI,Non,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/9fad8883-2fe9-478f-8de3-7bc41f67622e
+5,Réseau urbain Twisto,SIRI,Non,HTTP 405,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/76e3650d-d788-4bc1-92fb-8112241f604a
+5,Réseau urbain Vikibus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/vikibus-yvetot-gtfs-rt-service-alert
+5,Réseau urbain Vikibus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/vikibus-yvetot-gtfs-rt-trip-update
+5,Réseau urbain Vikibus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/vikibus-yvetot-gtfs-rt-vehicle-position
+5,Réseau urbain et scolaire Lila Presqu'ile,gtfs-rt,Non,GTFS-RT décodé,0,0,0,6,,1,https://proxy.transport.data.gouv.fr/resource/lila-presquile-cap-atlantique-gtfs-rt-vehicle-position
+5,Réseau urbain et scolaire Lila Presqu'ile,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/lila-presquile-cap-atlantique-gtfs-rt-service-alert
+5,Réseau urbain ilévia,SIRI,Non,À vérifier,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/e2944fbc-c5aa-41a9-9fc8-76984a63a466
+6,Réseau urbain Artis,gtfs-rt,Non,Erreur réseau,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/7194ba5b-8ae1-4255-a295-608dce98a0bc
+6,Réseau urbain Distribus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/b2bccdd8-ac63-4092-bed5-9431fb38bb5b
+6,Réseau urbain Kicéo,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/kiceo-vannes-gtfs-rt-service-alert
+6,Réseau urbain Kicéo,gtfs-rt,Non,GTFS-RT décodé,20,151,0,0,kiceo-vannes.zip (151),1,https://proxy.transport.data.gouv.fr/resource/kiceo-vannes-gtfs-rt-trip-update
+6,Réseau urbain Kicéo,gtfs-rt,Non,GTFS-RT décodé,0,0,0,5,,1,https://proxy.transport.data.gouv.fr/resource/kiceo-vannes-gtfs-rt-vehicle-position
+6,Réseau urbain Marinéo,SIRI,Non,HTTP 500,,,,,,2,https://www.data.gouv.fr/api/1/datasets/r/cafd80f2-8a30-4f87-abda-66eca635aa00
+6,Réseau urbain Mouvéo,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/mouveo-saint-omer-gtfs-rt-vehicle-position
+6,Réseau urbain SITAC,gtfs-rt,Non,GTFS-RT décodé,9,149,1,8,,1,https://www.data.gouv.fr/api/1/datasets/r/a6086d6b-049b-4fe8-b52a-4bdcf863db83
+6,Réseau urbain TUB,SIRI,Non,HTTP 405,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/1e86cdf8-8330-4fdb-b911-68dc3666eea4
+6,Réseau urbain Tilt,gtfs-rt,Oui,GTFS-RT décodé,16,305,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/efbce591-9baa-430d-a60b-6066d6d891cb
+6,Réseau urbain et scolaire Guingamp-Paimpol Mobilité,gtfs-rt,Non,GTFS-RT décodé,0,0,0,1,,1,https://proxy.transport.data.gouv.fr/resource/axeo-guingamp-gtfs-rt-vehicle-position
+7,Réseau urbain Ar bus,gtfs-rt,Oui,GTFS-RT décodé,1,1,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/613f9061-2d91-4a59-bc9b-26b69428ff87
+7,Réseau urbain Bibus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,32,,1,https://proxy.transport.data.gouv.fr/resource/bibus-brest-gtfs-rt-vehicle-position
+7,Réseau urbain Bibus,SIRI,Non,HTTP 401,,,,,,1,https://www.data.gouv.fr/api/1/datasets/r/d8824fad-2ea4-4aec-bd52-1d87a78a63a9
+7,Réseau urbain Qub,gtfs-rt,Non,GTFS-RT décodé,0,0,0,3,,1,https://www.data.gouv.fr/api/1/datasets/r/6b7622db-c941-4d85-9856-c0315ddb78e1
+7,Réseau urbain TBK,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/45279e49-9224-47a9-aafc-cd62623fb84d
+9,Navette estivale Grimaud,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/889cbca3-5042-4e8a-b334-44c3cc6d9ca7
+9,Réseau européen AVE Renfe,gtfs-rt,Non,GTFS-RT décodé,170,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/db9c89fb-c174-4c38-b861-5c51cc1d8856
+9,Réseau européen AVE Renfe,gtfs-rt,Non,GTFS-RT décodé,0,0,0,137,,1,https://www.data.gouv.fr/api/1/datasets/r/cb62a16d-f879-44e6-8e8b-8eafded361b7
+9,Réseau européen Eurostar,gtfs-rt,Non,GTFS-RT décodé,926,0,247,0,,1,https://www.data.gouv.fr/api/1/datasets/r/9c3a3d5c-a52c-451e-89c8-32822af20bee
+9,Réseau interurbain Car Jaune,gtfs-rt,Non,GTFS-RT décodé,124,2182,2,28,reseau-interurbain-car-jaune.zip (2058),1,https://www.data.gouv.fr/api/1/datasets/r/c0a17be1-e89a-48a3-aca1-d8eb8e89a55e
+9,Réseau urbain Agglobus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/04d16002-0d63-4ee2-ae09-b67f24a8f652
+9,Réseau urbain Agglobus,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/16f3e3ea-8527-4a6a-a37e-2b7eb312da51
+9,Réseau urbain Alternéo,gtfs-rt,Non,GTFS-RT décodé,0,0,0,10,,1,https://proxy.transport.data.gouv.fr/resource/alterneo-civis-gtfs-rt-vehicle-position
+9,Réseau urbain Alternéo,gtfs-rt,Non,GTFS-RT décodé,15,336,0,0,reseau-urbain-alterneo.zip (336),1,https://proxy.transport.data.gouv.fr/resource/alterneo-civis-gtfs-rt-trip-update
+9,Réseau urbain Alternéo,gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://proxy.transport.data.gouv.fr/resource/alterneo-civis-gtfs-rt-service-alert
+9,Réseau urbain CarSud,gtfs-rt,Non,GTFS-RT décodé,5,70,0,4,,1,https://www.data.gouv.fr/api/1/datasets/r/146fe36f-16c5-44bc-ac1a-06c0fedcc4dd
+9,Réseau urbain DeepMob,gtfs-rt,Non,GTFS-RT décodé,0,0,0,4,,1,https://proxy.transport.data.gouv.fr/resource/deepmob-dieppe-gtfs-rt-vehicle-position
+9,Réseau urbain U Vagabondu,gtfs-rt,Non,GTFS-RT décodé,0,0,1,0,,1,https://www.data.gouv.fr/api/1/datasets/r/c854a422-f68a-469b-af72-b35c2d4dc84c
+9,Réseau urbain de la zone Centre (CACEM),gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/ce705288-9e95-4f22-b27f-fcab94c9c166
+9,Réseau urbain de la zone Centre (CACEM),gtfs-rt,Non,GTFS-RT décodé,92,393,0,0,reseau-urbain-de-la-zone-centre-cacem.zip (391),1,https://www.data.gouv.fr/api/1/datasets/r/1b7e14e1-ebac-427b-a09f-2968b75a7fa8
+9,Réseau urbain de la zone Centre (CACEM),gtfs-rt,Non,GTFS-RT décodé,0,0,0,9,,1,https://www.data.gouv.fr/api/1/datasets/r/6cfa1c1c-43ef-4b55-9cae-b106180eefdb
+9,Réseau urbain de la zone Nord (CAP NORD),gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/639b6c0b-a621-4a5d-8d27-06e2cc3a060d
+9,Réseau urbain de la zone Nord (CAP NORD),gtfs-rt,Non,GTFS-RT décodé,0,0,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/daa1a945-88f7-4310-872c-b61d3896f31a
+9,Réseau urbain de la zone Nord (CAP NORD),gtfs-rt,Non,GTFS-RT décodé,2,2,0,0,,1,https://www.data.gouv.fr/api/1/datasets/r/9c12856f-6303-49a9-bbd8-ed30c52414b4
+9,Réseau urbain de la zone Sud (CAESM),gtfs-rt,Non,GTFS-RT décodé,889,7109,7,15,reseau-urbain-de-la-zone-sud-caesm.zip (7109),1,https://www.data.gouv.fr/api/1/datasets/r/092ad091-b0c1-4094-9897-198a3c78faa7

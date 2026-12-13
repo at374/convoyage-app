@@ -1,0 +1,22 @@
+name: Relevé groupé des API hors moteur
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/controle_lot_api.py'
+      - '.github/workflows/lot-api.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install gtfs-realtime-bindings defusedxml
+      - run: python3 scripts/controle_lot_api.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: api-hors-moteur
+          path: audit/lot-api/
+          retention-days: 7
