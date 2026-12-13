@@ -58,5 +58,33 @@
       "lon": null
     }
   ],
-  "publish": false
+  "publish": false,
+  "corroboratingSources": [
+    "https://www.valloire.net/commerces-et-services/navettes-skibus-372288/",
+    "https://www.maurienne-galibier.com/fr/il4-commerces%2Cservices_i372288-navettes-skibus.aspx",
+    "https://www.maurienne-tourisme.com/visiter_bouger/navettes-skibus-372288/"
+  ],
+  "fareEUR": 0,
+  "servicePeriod": [
+    "2026-12-12",
+    "2027-04-11"
+  ],
+  "headwaysMinutes": {
+    "H1": 15,
+    "H2": 30,
+    "H3": {
+      "holiday": 30,
+      "other": 40
+    },
+    "H4": {
+      "holiday": 20,
+      "other": 40
+    },
+    "H5": 10,
+    "H6": 30
+  },
+  "notes": [
+    "Official tourism listing confirms daily operation in description but Valloire opening metadata says public holidays closed; verify holiday exceptions.",
+    "Tourism listing GPS is not a boarding platform."
+  ]
 }
