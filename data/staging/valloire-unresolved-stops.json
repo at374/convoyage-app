@@ -284,11 +284,11 @@
         "osmType": "node",
         "osmId": 8514764564,
         "name": "Domaine nordique des Verneys",
-        "lat": 45.147,
-        "lon": 6.42,
+        "lat": 45.1444635,
+        "lon": 6.41965,
         "kind": "tourism=information board",
         "status": "area_reference_only",
-        "note": "Confirms nordic domain at Verneys; separate OSM platforms Les Verneys/Télésiège des Verneys remain ambiguous and do not prove the bus terminal."
+        "note": "Coordinates belong to an information board for the nordic domain, not the bus terminal. Separate OSM platforms Les Verneys/Télésiège des Verneys remain ambiguous and do not prove the bus terminal."
       },
       {
         "stop": "Crêt de la Brive",
