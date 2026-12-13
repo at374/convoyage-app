@@ -133,7 +133,31 @@
       "L’Archaz": "Secteur Archaz : L’Archaz ; la liste municipale distingue aussi Tigny, L’Alpe du Pontet, Les Chalets du Serrey, Le Dorvet Haut, Les Fermes et Les Balcons.",
       "Serroz": "Le texte municipal distingue Bas du Serroz, Le Serroz, Place du Serroz et Haut du Serroz ; le nom générique ne suffit pas à choisir le quai."
     },
-    "policy": "Clues for targeted OSM and field review only. Never convert these descriptions into coordinates or merge distinct stop variants automatically."
+    "policy": "Clues for targeted OSM and field review only. Never convert these descriptions into coordinates or merge distinct stop variants automatically.",
+    "map2026_2027": {
+      "source": "https://static.valloire.net/app/uploads/2026/11/hiver2027valloire.pdf",
+      "pages": [
+        50,
+        51
+      ],
+      "sourceType": "official Valloire winter guide map; grid squares identify districts/landmarks, not boarding coordinates",
+      "gridReferences": {
+        "Espace nordique": "Verneys sector; map page 50 shows Les Choseaux-Verneys around columns 10–9, row E and Les Verneys around columns 9–8, row D; no stop pin or exact platform coordinate is printed.",
+        "Crêt de la Brive": "Central Valloire, near the télécabine du Crêt de la Brive; the map labels the lift, not the bus platform.",
+        "La Curia": "The Hameau de Valloire / Les Chalets du Galibier area is mapped B2; confirms district only, not the bus boarding point.",
+        "Charbonnières Bas": "Les Charbonnières district, map page 51 around columns 5–4, row A; not an exact stop point.",
+        "Rés. La Vallée d’Or": "Map distinguishes Les Chalets de la Vallée d’Or at A4 from Les Chalets Valoria at A5. These are separate residences; do not merge the 2026 schedule label with Valoria without operator confirmation.",
+        "La Demeurance": "Les Plans district; guide locates Les Plans at B3 and Caravaneige de Ste Thècle at B3. District-level corroboration only.",
+        "Camping Caravaneige": "Caravaneige de Ste Thècle is mapped B3, near Les Plans B3. Stronger place-name match, but still not the boarding platform GPS.",
+        "L’Archaz": "The Archaz sector occupies the western side of the map, rows B–A; Tigny is around column 8, row B. No individual stop points are plotted.",
+        "Serroz": "Le Serroz is around column 6, row E; Les Clots around column 7, row E. Map distinguishes sectors, not the individual Bas/Place/Haut platforms."
+      },
+      "criticalDistinctions": [
+        "Les Chalets de la Vallée d’Or (A4) and Les Chalets Valoria (A5) are two distinct residences on the official map.",
+        "Caravaneige de Ste Thècle is mapped in B3, while the H6 bus stop still requires confirmation at the exact entrance/roadside platform.",
+        "Grid references are not GPS coordinates and must never pass the publication gate."
+      ]
+    }
   },
   "routeAndServiceResearch": {
     "official2026": {
