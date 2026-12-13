@@ -1,0 +1,148 @@
+{
+  "source": "https://github.com/at374/convoyage-app/actions/runs/49151555238",
+  "status": "review_required",
+  "stops": {
+    "Hameau des Clots": [
+      {
+        "osmType": "node",
+        "id": 12633093258,
+        "lat": 45.1590957,
+        "lon": 6.4189078
+      }
+    ],
+    "Les Granges": [
+      {
+        "osmType": "node",
+        "id": 642346328,
+        "lat": 45.1768642,
+        "lon": 6.4361143
+      },
+      {
+        "osmType": "node",
+        "id": 5520048321,
+        "lat": 45.1768122,
+        "lon": 6.4360111
+      },
+      {
+        "osmType": "node",
+        "id": 5520048322,
+        "lat": 45.1768463,
+        "lon": 6.4360113
+      },
+      {
+        "osmType": "node",
+        "id": 5520048324,
+        "lat": 45.1769105,
+        "lon": 6.4361029
+      }
+    ],
+    "UCPA": [
+      {
+        "osmType": "node",
+        "id": 5520053534,
+        "lat": 45.1558142,
+        "lon": 6.4207604
+      },
+      {
+        "osmType": "node",
+        "id": 5520053536,
+        "lat": 45.1560587,
+        "lon": 6.4206465
+      }
+    ],
+    "Valloire centre": [
+      {
+        "osmType": "node",
+        "id": 5595451905,
+        "lat": 45.1641541,
+        "lon": 6.4298495
+      },
+      {
+        "osmType": "node",
+        "id": 5595451906,
+        "lat": 45.1642169,
+        "lon": 6.4298374
+      },
+      {
+        "osmType": "node",
+        "id": 5595451907,
+        "lat": 45.1642571,
+        "lon": 6.4298388
+      }
+    ]
+  },
+  "aliasCandidates": {
+    "Cinéma": {
+      "mappedName": "Valloire Cinéma",
+      "nodes": [
+        [
+          1711883296,
+          45.1640801,
+          6.4276808
+        ],
+        [
+          6352305946,
+          45.1640507,
+          6.4274744
+        ]
+      ]
+    },
+    "Office de Tourisme": {
+      "mappedName": "Valloire Office du Tourisme",
+      "nodes": [
+        [
+          5595451910,
+          45.165571,
+          6.4297637
+        ]
+      ]
+    },
+    "Hameau du Col": {
+      "mappedName": "Le Col",
+      "nodes": [
+        [
+          5595451889,
+          45.183942,
+          6.4383973
+        ],
+        [
+          8373266110,
+          45.1839557,
+          6.4384858
+        ]
+      ]
+    },
+    "Les Choseaux-Ville Bas": {
+      "mappedName": "Les Choseaux-Ville",
+      "nodes": [
+        [
+          5306179757,
+          45.1704287,
+          6.4340249
+        ]
+      ]
+    },
+    "Les Choseaux-Ville Haut": {
+      "mappedName": "Les Choseaux",
+      "nodes": [
+        [
+          5520053533,
+          45.1726633,
+          6.4333711
+        ],
+        [
+          8373266112,
+          45.1723383,
+          6.4338577
+        ]
+      ]
+    }
+  },
+  "aliasSource": "https://github.com/at374/convoyage-app/actions/runs/49151824545",
+  "aliasStatus": "review_required",
+  "warnings": [
+    "Valloire Centre OSM nodes carry fixme=position",
+    "Do not use stop_position as boarding platform",
+    "Choseaux Bas/Haut assignment is hypothetical"
+  ]
+}

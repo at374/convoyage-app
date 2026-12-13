@@ -1,0 +1,387 @@
+{
+  "source": "https://static.valloire.net/app/uploads/2026/11/fiche-horaire-valloire2027-v2.pdf",
+  "validFrom": "2026-12-12",
+  "validTo": "2027-04-11",
+  "status": "staging_only",
+  "patterns": [
+    {
+      "line": "H1",
+      "stops": [
+        "Valloire centre",
+        "Office de Tourisme",
+        "UCPA",
+        "Espace nordique"
+      ],
+      "first": [
+        "08:00",
+        "08:01",
+        "08:08",
+        "08:15"
+      ],
+      "last": [
+        "20:00",
+        "20:01",
+        "20:08",
+        "20:15"
+      ],
+      "headwayMinutes": 15
+    },
+    {
+      "line": "H1",
+      "stops": [
+        "Espace nordique",
+        "UCPA",
+        "Valloire centre"
+      ],
+      "first": [
+        "08:00",
+        "08:07",
+        "08:15"
+      ],
+      "last": [
+        "20:00",
+        "20:07",
+        "20:15"
+      ],
+      "headwayMinutes": 15
+    },
+    {
+      "line": "H2",
+      "stops": [
+        "Crêt de la Brive",
+        "Les Choseaux-Ville Bas",
+        "Les Granges",
+        "Hameau du Col"
+      ],
+      "first": [
+        "08:15",
+        "08:19",
+        "08:21",
+        "08:25"
+      ],
+      "last": [
+        "19:45",
+        "19:49",
+        "19:51",
+        "19:55"
+      ],
+      "headwayMinutes": 30
+    },
+    {
+      "line": "H2",
+      "stops": [
+        "Hameau du Col",
+        "Les Granges",
+        "La Curia",
+        "Les Choseaux-Ville Haut",
+        "Crêt de la Brive"
+      ],
+      "first": [
+        "07:35",
+        "07:37",
+        "07:40",
+        "07:41",
+        "07:45"
+      ],
+      "last": [
+        "19:35",
+        "19:37",
+        "19:40",
+        "19:41",
+        "19:45"
+      ],
+      "headwayMinutes": 30
+    },
+    {
+      "line": "H5",
+      "stops": [
+        "Charbonnières Bas",
+        "Rés. La Vallée d’Or",
+        "Charbonnières Bas"
+      ],
+      "first": [
+        "08:30",
+        "08:35",
+        "08:40"
+      ],
+      "last": [
+        "19:20",
+        "19:25",
+        "19:30"
+      ],
+      "headwayMinutes": 10,
+      "sourceVisualVerification": "Official 2026-2027 PDF page 1 visually checked: the printed H5 table confirms Charbonnières Bas → Rés. La Vallée d’Or → Charbonnières Bas and the displayed times. Platform GPS remains unverified; publication gate still blocks."
+    },
+    {
+      "line": "H6",
+      "stops": [
+        "Crêt de la Brive",
+        "La Demeurance",
+        "Camping Caravaneige",
+        "Office de Tourisme",
+        "Crêt de la Brive"
+      ],
+      "first": [
+        "08:45",
+        "08:50",
+        "08:51",
+        "08:55",
+        "09:05"
+      ],
+      "last": [
+        "18:15",
+        "18:20",
+        "18:21",
+        "18:25",
+        "18:35"
+      ],
+      "headwayMinutes": 30
+    },
+    {
+      "line": "H3",
+      "calendar": "outside_school_holidays",
+      "stops": [
+        "Cinéma",
+        "L’Archaz",
+        "Cinéma"
+      ],
+      "publishedRows": [
+        [
+          "08:40",
+          "08:52",
+          "09:02"
+        ],
+        [
+          "17:30",
+          "17:42",
+          "17:52"
+        ],
+        [
+          "18:10",
+          "18:22",
+          "18:32"
+        ]
+      ],
+      "headwayMinutes": 40,
+      "expandFrequency": false
+    },
+    {
+      "line": "H3",
+      "calendar": "school_holidays",
+      "headwayMinutes": 30,
+      "expandFrequency": false,
+      "rawPublishedRows": [
+        "08:30 08:41 08:45",
+        "08:50 09:01 09:12 09:16",
+        "17:20 17:31 17:42 17:46",
+        "17:50 18:01 18:12 18:16",
+        "18:20 18:31 18:42 18:46"
+      ],
+      "stopLabelsRequireVisualCheck": true
+    },
+    {
+      "line": "H4",
+      "calendar": "outside_school_holidays",
+      "stops": [
+        "Cinéma",
+        "Office de Tourisme",
+        "Serroz",
+        "Hameau des Clots",
+        "Cinéma"
+      ],
+      "publishedRows": [
+        [
+          "09:02",
+          "09:04",
+          "09:10",
+          "09:12",
+          "09:18"
+        ],
+        [
+          "17:52",
+          "17:54",
+          "18:00",
+          "18:02",
+          "18:08"
+        ]
+      ],
+      "headwayMinutes": 40,
+      "expandFrequency": false
+    },
+    {
+      "line": "H4",
+      "calendar": "school_holidays",
+      "stops": [
+        "Cinéma",
+        "Office de Tourisme",
+        "Serroz",
+        "Hameau des Clots",
+        "Cinéma"
+      ],
+      "publishedRows": [
+        [
+          "08:40",
+          "08:41",
+          "08:50",
+          "08:52",
+          "09:00"
+        ],
+        [
+          "17:55",
+          "17:56",
+          "18:05",
+          "18:07",
+          "18:15"
+        ],
+        [
+          "18:15",
+          "18:16",
+          "18:25",
+          "18:27",
+          "18:35"
+        ]
+      ],
+      "headwayMinutes": 20,
+      "expandFrequency": false
+    }
+  ],
+  "pending": [
+    "Stop coordinates and directional platforms",
+    "H3/H4 detailed exceptions",
+    "H7 and night service",
+    "S40 connections",
+    "H3/H4 partial first rows and exact detailed timetable require visual/source verification; never expand irregular intervals",
+    "H5/H6 directional platform GPS verification before export"
+  ],
+  "schoolHolidayPeriods": [
+    [
+      "2026-12-19",
+      "2027-01-03"
+    ],
+    [
+      "2027-02-06",
+      "2027-03-05"
+    ]
+  ],
+  "conditionalServices": [
+    {
+      "line": "H2",
+      "destination": "Col du Télégraphe",
+      "origin": "Crêt de la Brive",
+      "departureTimes": [
+        "10:15",
+        "14:15"
+      ],
+      "onRequest": true,
+      "weatherDependent": true,
+      "guaranteed": false,
+      "includeInRegularRouting": false,
+      "source": "https://www.valloire.net/commerces-et-services/navettes-skibus-372288/"
+    }
+  ],
+  "unverifiedServices": [
+    {
+      "line": "H7",
+      "name": "Bonnenuit",
+      "status": "historical_only",
+      "source": "https://static.valloire.net/app/uploads/2025/12/fiche-horaire-valloire2026.pdf#page=2",
+      "includeInRegularRouting": false
+    },
+    {
+      "line": "night",
+      "status": "current_schedule_not_verified",
+      "includeInRegularRouting": false
+    }
+  ],
+  "calendarSource": "https://www.maurienne-galibier.com/fr/il4-commerces%2Cservices_i372288-navettes-skibus.aspx",
+  "sourceVisualVerification": {
+    "source": "https://static.valloire.net/app/uploads/2026/11/fiche-horaire-valloire2027-v2.pdf",
+    "page": 1,
+    "checkedFrom": "CI artifact valloire-timetable-diagnostic / extracted official PDF page image",
+    "checks": {
+      "H1": "Both directions confirmed: Valloire centre–Office de Tourisme–UCPA–Espace nordique (08:00,08:01,08:08,08:15; every 15 min; return 20:00,20:07,20:15).",
+      "H5": "Visual table confirms Charbonnières Bas–Rés. La Vallée d’Or–Charbonnières Bas (08:30,08:35,08:40; every 10 min; return 19:20,19:25,19:30). Existing repeated Charbonnières Bas labels are correct.",
+      "H2": "Both directions confirmed; an additional Crêt de la Brive → Col du Télégraphe departure is request-only at 10:15 and 14:15, and does not operate in bad weather.",
+      "H6": "Crêt de la Brive–La Demeurance–Camping Caravaneige–Office de Tourisme–Crêt de la Brive (08:45,08:50,08:51,08:55,09:05; every 30 min; return 18:15,18:20,18:21,18:25,18:35).",
+      "H3H4": "Official page 2 timetable rows and school-holiday columns extracted. Irregular rows retained as published; do not expand into uniform headways."
+    },
+    "note": "Visual verification confirms timetable labels and order only, not platform GPS. The PDF map on page 2 shows line corridors but is not a georeferenced boarding-stop survey."
+  },
+  "specialServices": [
+    {
+      "line": "H2",
+      "from": "Crêt de la Brive",
+      "to": "Col du Télégraphe",
+      "departureTimes": [
+        "10:15",
+        "14:15"
+      ],
+      "booking": "on_demand",
+      "weatherRestriction": "does_not_operate_in_bad_weather",
+      "sourcePage": 1,
+      "status": "staging_only",
+      "expandFrequency": false
+    }
+  ],
+  "candidateAliases": {
+    "Espace nordique": [
+      "Les Verneys",
+      "Télésiège des Verneys"
+    ],
+    "Hameau du Col": [
+      "Le Col"
+    ],
+    "Office de Tourisme": [
+      "Valloire Office du Tourisme"
+    ],
+    "Cinéma": [
+      "Valloire Cinéma"
+    ],
+    "Les Choseaux-Ville Bas": [
+      "Les Choseaux-Ville"
+    ],
+    "Les Choseaux-Ville Haut": [
+      "Les Choseaux-Ville"
+    ],
+    "Crêt de la Brive": [
+      "Télécabine du Crêt de la Brive"
+    ],
+    "La Curia": [
+      "La Curiaz",
+      "Hameau de Valloire",
+      "Les Chalets du Galibier"
+    ],
+    "Charbonnières Bas": [
+      "Charbonnières",
+      "Les Charbonnières"
+    ],
+    "Rés. La Vallée d’Or": [
+      "Les Chalets de la Vallée d’Or",
+      "Chalets de la Vallée d’Or"
+    ],
+    "La Demeurance": [
+      "La Déménuance",
+      "La Demuance",
+      "La Demurance"
+    ],
+    "Camping Caravaneige": [
+      "Caravaneige de Ste Thècle",
+      "Camping Galaventure",
+      "Camping"
+    ],
+    "L’Archaz": [
+      "Tigny",
+      "L’Alpe du Pontet",
+      "Les Chalets du Serrey",
+      "Le Dorvet Haut",
+      "Les Fermes de l’Archaz",
+      "Les Balcons de Valloire"
+    ],
+    "Serroz": [
+      "Bas du Serroz",
+      "Le Serroz",
+      "Place du Serroz",
+      "Haut du Serroz"
+    ]
+  }
+}

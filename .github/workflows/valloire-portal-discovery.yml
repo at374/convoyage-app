@@ -1,0 +1,24 @@
+name: Valloire public portal discovery
+on:
+  pull_request:
+    paths:
+      - 'scripts/discover_valloire_public_portal.py'
+      - '.github/workflows/valloire-portal-discovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Discover public transport references
+        run: |
+          python3 scripts/discover_valloire_public_portal.py | tee valloire-portal-report.json
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: valloire-portal-report
+          path: valloire-portal-report.json

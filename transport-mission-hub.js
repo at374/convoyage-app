@@ -402,6 +402,7 @@ function fromGTFS(rows,network='Réseau local'){
    missing:['horaire GTFS local non confirmé en temps réel',
     ...[...new Set(legs.flatMap(l=>[l.fromStationAccess,l.toStationAccess].filter(Boolean).map(a=>'accès intérieur du quai à l’entrée publique de la gare de '+(a.station==='annecy'?'Annecy':'Annemasse')+' non vérifié')))],
     ...(r.onDemand?[bookingNote([r.network,network,...(r.legs||[]).filter(l=>l&&l.onDemand).map(l=>l.network)].filter(Boolean).join(' '))]:[]),
+    ...((legs.some(l=>l.mode==='Train'&&[l.from,l.to].some(n=>/saint.michel\s*[-–]?\s*valloire/i.test(String(n||'')))))?['accès intérieur du quai à la gare de Saint-Michel–Valloire non vérifié']:[]),
     ...(r.searchTruncated?['recherche des correspondances incomplète']:[])]};
  });
 }

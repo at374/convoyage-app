@@ -9,6 +9,13 @@ on:
       - 'transport-mission-hub.js'
       - 'transport-hub-local-worker.js'
       - 'tests/annecy-annemasse-real-gtfs.test.cjs'
+      - 'tests/transport-mission-hub.test.cjs'
+      - 'data/staging/valloire-*.json'
+      - 'scripts/check_valloire_readiness.py'
+      - 'scripts/match_valloire_stops.py'
+      - 'scripts/valloire_schedule_rows.py'
+      - 'scripts/test_match_valloire_stops.py'
+      - 'scripts/test_valloire_schedule_rows.py'
       - '.github/workflows/ign-live-smoke.yml'
   workflow_dispatch:
 permissions:
@@ -22,7 +29,37 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Vérifier les marches de correspondance Annecy et Saint-Michel
+        env:
+          VALLOIRE_LIVE_WALKS: '1'
+        run: node --test --test-name-pattern="Seynod Périaz – Valloire" tests/transport-mission-hub.test.cjs
+      - name: Examiner les accès publics de Saint-Michel et les arrêts S40
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import urllib.request,xml.etree.ElementTree as ET
+          # SNCF: gare routière derrière les voies, sous le grand abri blanc.
+          # https://www.garesetconnexions.sncf/fr/gares-services/saint-michel-valloire/intermodalites
+          # Extrait cartographique public OpenStreetMap, attribution © contributeurs OpenStreetMap.
+          url='https://api.openstreetmap.org/api/0.6/map?bbox=6.4698,45.2158,6.4740,45.2184'
+          try:
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Convoyage/1.0 station access check'}),timeout=15) as response:
+                  data=ET.fromstring(response.read())
+              for node in data.findall('node'):
+                  tags={t.get('k'):t.get('v') for t in node.findall('tag')}
+                  if 'entrance' in tags or tags.get('highway') in ('bus_stop','steps','crossing','elevator') or tags.get('public_transport') in ('platform','stop_position'):
+                      print('ACCES S40',node.get('id'),node.get('lat'),node.get('lon'),tags.get('entrance'),tags.get('name'),tags.get('highway'))
+              for way in data.findall('way'):
+                  tags={t.get('k'):t.get('v') for t in way.findall('tag')}
+                  if tags.get('building') in ('train_station','transportation') or 'gare' in tags.get('name','').lower() or tags.get('highway') in ('steps','footway','pedestrian','path') or tags.get('railway')=='platform':
+                      print('GARE S40',way.get('id'),tags,[n.get('ref') for n in way.findall('nd')])
+                      nodes={n.get('id'):n for n in data.findall('node')}
+                      print('GEOMETRIE S40',way.get('id'),[(ref,nodes[ref].get('lat'),nodes[ref].get('lon')) for ref in [n.get('ref') for n in way.findall('nd')] if ref in nodes])
+          except Exception as e:
+              print('Accès OSM à vérifier',e)
+          PY
       - name: Query real IGN pedestrian route
+        if: always()
         run: |
           node <<'JS'
           const {validateIGN}=require('./transport-walking.js');
@@ -30,20 +67,35 @@ jobs:
             const from={lat:45.901,lon:6.121},to={lat:45.902,lon:6.121};
             const url=new URL('https://data.geopf.fr/navigation/itineraire');
             url.search=new URLSearchParams({resource:'bdtopo-osrm',start:'6.121,45.901',end:'6.121,45.902',profile:'pedestrian',optimization:'shortest',geometryFormat:'geojson',distanceUnit:'meter',timeUnit:'second',crs:'EPSG:4326'});
-            const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
-            const body=await response.text();
-            console.log('HTTP',response.status,body.slice(0,4000));
-            if(!response.ok)throw Error('IGN HTTP '+response.status);
-            const result=validateIGN(JSON.parse(body),from,to);
-            console.log('Validated route',result.distanceMeters,result.durationSeconds);
+            let response,body;
+            try {
+              response=await fetch(url,{signal:AbortSignal.timeout(15000)});
+              body=await response.text();
+              console.log('IGN_DIAGNOSTIC',JSON.stringify({status:response.status,statusText:response.statusText,contentType:response.headers.get('content-type'),retryAfter:response.headers.get('retry-after'),bodyPreview:body.slice(0,4000)}));
+              if(!response.ok)throw Error('IGN HTTP '+response.status);
+              let data;
+              try { data=JSON.parse(body); } catch(error) { throw Error('IGN JSON parse: '+error.message+'; preview='+body.slice(0,1000)); }
+              let result;
+              try { result=validateIGN(data,from,to); } catch(error) { throw Error('IGN payload validation: '+error.message+'; keys='+JSON.stringify(Object.keys(data||{}))+'; profile='+String(data?.profile)+'; units='+String(data?.distanceUnit)+'/'+String(data?.timeUnit)); }
+              console.log('Validated route',result.distanceMeters,result.durationSeconds);
+            } catch(error) {
+              console.error('IGN_REQUEST_FAILURE',JSON.stringify({name:error.name,message:error.message,status:response?.status||null,bodyPreview:body?.slice(0,1000)||null}));
+              throw error;
+            }
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
       - name: Compare IGN engines at unresolved station transfers
+        if: always()
         run: |
           node <<'JS'
           const {validateIGN}=require('./transport-walking.js');
           (async()=>{
             const pairs=[
+              [{lat:45.216916,lon:6.471914},{lat:45.21723,lon:6.47136}],
+              // OSM public footway nodes 9025470684 and 9025470677; candidates only, not certified rail entrances.
+              [{lat:45.2172420,lon:6.4722849},{lat:45.2172123,lon:6.4713622}],
+              [{lat:45.2175043,lon:6.4719804},{lat:45.2172123,lon:6.4713622}],
+              [{lat:45.2172123,lon:6.4713622},{lat:45.2172420,lon:6.4722849}],
               [{lat:45.9010801,lon:6.1215734},{lat:45.902047,lon:6.121826}],
               [{lat:46.199245,lon:6.236431},{lat:46.198679,lon:6.237623}],
               // Candidate bus-station locations; not certified platform coordinates.
@@ -65,22 +117,23 @@ jobs:
                 const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
                 if(!response.ok)throw Error('HTTP '+response.status);
                 const r=validateIGN(await response.json(),from,to);
-                console.log(JSON.stringify({resource,from,to,distance:r.distanceMeters,startGap:r.startGapMeters,endGap:r.endGapMeters,matched:r.endpointsMatched}));
+                console.log(JSON.stringify({resource,from,to,distance:r.distanceMeters,seconds:r.durationSeconds,startGap:r.startGapMeters,endGap:r.endGapMeters,matched:r.endpointsMatched}));
               }catch(e){console.log(JSON.stringify({resource,from,to,error:e.message}));}
               await new Promise(resolve=>setTimeout(resolve,1000));
             }
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
       - name: Inspect official GTFS station pathways
+        if: always()
         run: |
           python3 - <<'PY'
           import zipfile,csv,io
-          for name in ['sibra-annecy','national-sncf-aura','tac-annemasse','cars-region-haute-savoie']:
+          for name in ['sibra-annecy','national-sncf-aura','tac-annemasse','cars-region-haute-savoie','savoie-s40']:
               with zipfile.ZipFile('data/gtfs/'+name+'.zip') as z:
                   def rows(file):
                       return list(csv.DictReader(io.StringIO(z.read(file).decode('utf-8-sig')))) if file in z.namelist() else []
                   stops=rows('stops.txt')
-                  ids={s['stop_id'] for s in stops if any(k in s['stop_id'] for k in ['87600494','87746008','87745497','GSU1','anngare1'])}
+                  ids={s['stop_id'] for s in stops if any(k in s['stop_id'] for k in ['87600494','87746008','87745497','GSU1','anngare1']) or ('saint-michel' in s.get('stop_name','').lower() and 'valloire' in s.get('stop_name','').lower()) or (name=='savoie-s40' and 'gare routière' in s.get('stop_name','').lower())}
                   parents={s.get('parent_station') for s in stops if s['stop_id'] in ids}-{None,''}
                   ids.update(parents)
                   ids.update(s['stop_id'] for s in stops if s.get('parent_station') in parents)
@@ -91,6 +144,7 @@ jobs:
                       if p.get('from_stop_id') in ids or p.get('to_stop_id') in ids: print('PATHWAY',p)
           PY
       - name: Verify real Annecy Annemasse walking
+        if: always()
         env:
           IGN_LIVE_WALKS: '1'
         run: |
@@ -98,3 +152,135 @@ jobs:
             test -s "data/gtfs/$f" || { echo "Missing GTFS archive: $f"; exit 1; }
           done
           node --test --test-name-pattern="worker de production" tests/annecy-annemasse-real-gtfs.test.cjs
+
+  valloire-timetables:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test Valloire stop matching and timetable expansion
+        run: |
+          python3 -m unittest discover -s scripts -p test_match_valloire_stops.py
+          python3 -m unittest discover -s scripts -p test_valloire_schedule_rows.py
+      - name: Verify incomplete Valloire coordinates block publication
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, sys
+          result = subprocess.run(
+              [sys.executable, 'scripts/check_valloire_readiness.py'],
+              text=True, capture_output=True
+          )
+          print(result.stdout)
+          if result.returncode == 0:
+              raise SystemExit('ERROR: Valloire was marked publishable without reviewed platforms')
+          try:
+              report = json.loads(result.stdout)
+          except Exception as exc:
+              raise SystemExit(f'Invalid readiness report: {exc}')
+          if report.get('coordinateGatePassed') is not False or not report.get('missing'):
+              raise SystemExit('ERROR: readiness gate did not report unresolved coordinates')
+          print('OK: publication remains blocked until every platform has verified coordinates and provenance')
+          PY
+      - name: Retrieve Valloire mapped public transport stops
+        continue-on-error: false
+        run: |
+          mkdir -p valloire-diagnostic
+          query='[out:json][timeout:25];(nwr["highway"="bus_stop"](45.12,6.38,45.26,6.48);nwr["public_transport"="platform"](45.12,6.38,45.26,6.48););out center tags;'
+          for endpoint in https://overpass-api.de/api/interpreter https://overpass.kumi.systems/api/interpreter; do
+            if curl -fL --max-time 45 --data-urlencode "data=$query" "$endpoint" -o valloire-diagnostic/osm-stops.tmp && python3 -c 'import json; d=json.load(open("valloire-diagnostic/osm-stops.tmp")); assert isinstance(d.get("elements"),list) and d["elements"]; print(len(d["elements"]))'; then
+              mv valloire-diagnostic/osm-stops.tmp valloire-diagnostic/osm-stops.json
+              break
+            fi
+          done
+          if ! test -s valloire-diagnostic/osm-stops.json; then
+            for bbox in 6.40,45.14,6.45,45.19 6.40,45.19,6.45,45.24 6.45,45.19,6.48,45.24; do
+              curl -fL --max-time 30 "https://api.openstreetmap.org/api/0.6/map?bbox=$bbox" -o "valloire-diagnostic/osm-map-$bbox.xml" || true
+            done
+            python3 - <<'PY'
+          import json, xml.etree.ElementTree as ET
+          from pathlib import Path
+          nodes={}
+          for path in Path('valloire-diagnostic').glob('osm-map-*.xml'):
+              try:
+                  for node in ET.parse(path).getroot().findall('node'):
+                      nodes[node.attrib['id']]=node
+              except ET.ParseError:
+                  print('Invalid tile',path)
+          elements=[]
+          for node in nodes.values():
+              tags={t.attrib['k']:t.attrib['v'] for t in node.findall('tag')}
+              if tags.get('highway')=='bus_stop' or tags.get('public_transport') in ('platform','stop_position'):
+                  elements.append(dict(type='node',id=int(node.attrib['id']),lat=float(node.attrib['lat']),lon=float(node.attrib['lon']),tags=tags))
+          if not elements:
+              raise SystemExit('No transport nodes in OSM map')
+          with open('valloire-diagnostic/osm-stops.json','w') as f:
+              json.dump({'elements':elements},f,ensure_ascii=False)
+          print('OSM direct API nodes:',len(elements))
+          PY
+          fi
+          test -s valloire-diagnostic/osm-stops.json
+      - name: List mapped stop names and platform tags for alias review
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path('valloire-diagnostic/osm-stops.json').read_text())
+          for e in sorted(data['elements'],key=lambda e:e.get('tags',{}).get('name','')):
+              print(json.dumps(e,ensure_ascii=False))
+          PY
+      - name: Match official stop names against mapped platforms
+        if: ${{ always() }}
+        run: |
+          if test -s valloire-diagnostic/osm-stops.json; then
+            python3 scripts/match_valloire_stops.py data/staging/valloire-hiver-2026-2027.json valloire-diagnostic/osm-stops.json | tee valloire-diagnostic/stop-matches.json
+          else
+            echo "No mapped stop data retrieved; no coordinates inferred."
+            exit 1
+          fi
+      - name: Discover Valloire local timetable sources
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import urllib.request, re
+          from urllib.parse import urljoin
+          from concurrent.futures import ThreadPoolExecutor
+          urls=['https://valloire-mobilites.3douest.com/','https://www.maurienne-galibier.com/fr/il4-commerces%2Cservices_i372288-navettes-skibus.aspx','https://www.valloire.net/preparer-son-sejour/brochures/']
+          def inspect(url):
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0'}),timeout=20) as r:
+                      html=r.read(4000000).decode('utf-8','replace')
+                      links=[urljoin(r.url,x) for x in re.findall(r'(?:href|src)=["\x27]([^"\x27]+)',html,re.I)]
+                      print('VALLOIRE SOURCE',r.url,[(x) for x in links if re.search(r'\.pdf|\.js(?:\?|$)|gtfs|horaire|navette|api',x,re.I)])
+              except Exception as e:
+                  print('VALLOIRE SOURCE unavailable',url,str(e))
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              list(pool.map(inspect,urls))
+          PY
+
+      - name: Retrieve official Valloire timetable PDF
+        if: always()
+        run: |
+          mkdir -p valloire-diagnostic
+          url='https://static.valloire.net/app/uploads/2026/11/fiche-horaire-valloire2027-v2.pdf'
+          fallback='https://static.apidae-tourisme.com/filestore/objets-touristiques/documents/212/227/43836372/Fiche-Horaire-Valloire2027+v2.pdf'
+          for source in "$url" "$fallback"; do
+            if curl -fL --max-time 30 -A 'Mozilla/5.0' "$source" -o valloire-diagnostic/horaires.pdf && head -c 5 valloire-diagnostic/horaires.pdf | grep -q '%PDF'; then
+              printf '%s\n' "$source" > valloire-diagnostic/source.txt
+              break
+            fi
+            rm -f valloire-diagnostic/horaires.pdf
+          done
+          if test -s valloire-diagnostic/horaires.pdf; then
+            command -v pdftotext >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y poppler-utils; }
+            pdftotext -layout valloire-diagnostic/horaires.pdf valloire-diagnostic/horaires.txt
+            cat valloire-diagnostic/horaires.txt
+          else
+            rm -f valloire-diagnostic/horaires.pdf
+            echo "Official PDF unavailable; no timetable inferred."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: valloire-timetable-diagnostic
+          path: valloire-diagnostic/
+          if-no-files-found: warn

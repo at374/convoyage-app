@@ -1,0 +1,463 @@
+{
+  "status": "unresolved",
+  "source": "https://static.valloire.net/app/uploads/2026/11/fiche-horaire-valloire2027-v2.pdf",
+  "localMap": "https://valloire-mobilites.3douest.com/",
+  "stops": [
+    {
+      "name": "Espace nordique",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "Crêt de la Brive",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "La Curia",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "Charbonnières Bas",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "Rés. La Vallée d’Or",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "La Demeurance",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "Camping Caravaneige",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "L’Archaz",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "Serroz",
+      "status": "missing_verified_platform",
+      "lat": null,
+      "lon": null
+    }
+  ],
+  "publish": false,
+  "corroboratingSources": [
+    "https://www.valloire.net/commerces-et-services/navettes-skibus-372288/",
+    "https://www.maurienne-galibier.com/fr/il4-commerces%2Cservices_i372288-navettes-skibus.aspx",
+    "https://www.maurienne-tourisme.com/visiter_bouger/navettes-skibus-372288/"
+  ],
+  "fareEUR": 0,
+  "servicePeriod": [
+    "2026-12-12",
+    "2027-04-11"
+  ],
+  "headwaysMinutes": {
+    "H1": 15,
+    "H2": 30,
+    "H3": {
+      "holiday": 30,
+      "other": 40
+    },
+    "H4": {
+      "holiday": 20,
+      "other": 40
+    },
+    "H5": 10,
+    "H6": 30
+  },
+  "notes": [
+    "Official tourism listing confirms daily operation in description but Valloire opening metadata says public holidays closed; verify holiday exceptions.",
+    "Tourism listing GPS is not a boarding platform."
+  ],
+  "historicalSources": [
+    "https://static.valloire.net/app/uploads/2025/12/fiche-horaire-valloire2026.pdf",
+    "https://www.mairie-valloire.fr/InfoliveDocuments/1_-_rapport_de_presentation.pdf"
+  ],
+  "searchAliases": {
+    "La Demeurance": [
+      "La Déménuance",
+      "La Demuance",
+      "La Demurance"
+    ],
+    "Camping Caravaneige": [
+      "Camping Galaventure",
+      "Camping"
+    ],
+    "La Curia": [
+      "Rés. Le Hameau de Valloire"
+    ],
+    "Rés. La Vallée d’Or": [
+      "Les chalets de la vallée d’Or"
+    ]
+  },
+  "aliasPolicy": "Historical search hints only; verify current boarding platform before publishing.",
+  "distinctStopWarnings": [
+    {
+      "names": [
+        "Crêt de la Brive",
+        "Télécabine du Crêt de la Brive"
+      ],
+      "source": "https://savoie.transdev.com/wp-content/uploads/2022/06/Navette-Estibus-Valloire.pdf#page=2",
+      "rule": "Do not merge without current official confirmation"
+    }
+  ],
+  "municipalLocationClues": {
+    "source": "https://politique.pappers.fr/commune/document/904afe69c16a5cfd0f6992e123febf61",
+    "sourceDescription": "Arrêté municipal de Valloire n°004-2026, signé le 21 janvier 2026, pages 11-13. Descriptions de localisation des zones d'arrêt ; ne fournit pas les coordonnées de quai ni le sens exact de montée/descente.",
+    "stops": {
+      "Espace nordique": "Secteur Les Verneys : Espace nordique/golf (terminus).",
+      "Crêt de la Brive": "Secteur Valloire centre : rond-point du Chamois.",
+      "La Curia": "Secteur Le Col : Hameau de Valloire (La Curiaz). Orthographe/alias à confirmer sur place.",
+      "Charbonnières Bas": "Secteur Charbonnières : arrêt Charbonnières Bas.",
+      "Rés. La Vallée d’Or": "Le texte municipal mentionne Résidence Valoria, tandis que le plan et la fiche horaire citent Résidence La Vallée d’Or / Vallon d’Or. Correspondance exacte non établie.",
+      "La Demeurance": "Secteur des Plans : La Demeurance.",
+      "Camping Caravaneige": "Secteur des Plans : Caravaneige.",
+      "L’Archaz": "Secteur Archaz : L’Archaz ; la liste municipale distingue aussi Tigny, L’Alpe du Pontet, Les Chalets du Serrey, Le Dorvet Haut, Les Fermes et Les Balcons.",
+      "Serroz": "Le texte municipal distingue Bas du Serroz, Le Serroz, Place du Serroz et Haut du Serroz ; le nom générique ne suffit pas à choisir le quai."
+    },
+    "policy": "Clues for targeted OSM and field review only. Never convert these descriptions into coordinates or merge distinct stop variants automatically.",
+    "map2026_2027": {
+      "source": "https://static.valloire.net/app/uploads/2026/11/hiver2027valloire.pdf",
+      "pages": [
+        50,
+        51
+      ],
+      "sourceType": "official Valloire winter guide map; grid squares identify districts/landmarks, not boarding coordinates",
+      "gridReferences": {
+        "Espace nordique": "Verneys sector; map page 50 shows Les Choseaux-Verneys around columns 10–9, row E and Les Verneys around columns 9–8, row D; no stop pin or exact platform coordinate is printed.",
+        "Crêt de la Brive": "Central Valloire, near the télécabine du Crêt de la Brive; the map labels the lift, not the bus platform.",
+        "La Curia": "The Hameau de Valloire / Les Chalets du Galibier area is mapped B2; confirms district only, not the bus boarding point.",
+        "Charbonnières Bas": "Les Charbonnières district, map page 51 around columns 5–4, row A; not an exact stop point.",
+        "Rés. La Vallée d’Or": "Map distinguishes Les Chalets de la Vallée d’Or at A4 from Les Chalets Valoria at A5. These are separate residences; do not merge the 2026 schedule label with Valoria without operator confirmation.",
+        "La Demeurance": "Les Plans district; guide locates Les Plans at B3 and Caravaneige de Ste Thècle at B3. District-level corroboration only.",
+        "Camping Caravaneige": "Caravaneige de Ste Thècle is mapped B3, near Les Plans B3. Stronger place-name match, but still not the boarding platform GPS.",
+        "L’Archaz": "The Archaz sector occupies the western side of the map, rows B–A; Tigny is around column 8, row B. No individual stop points are plotted.",
+        "Serroz": "Le Serroz is around column 6, row E; Les Clots around column 7, row E. Map distinguishes sectors, not the individual Bas/Place/Haut platforms."
+      },
+      "criticalDistinctions": [
+        "Les Chalets de la Vallée d’Or (A4) and Les Chalets Valoria (A5) are two distinct residences on the official map.",
+        "Caravaneige de Ste Thècle is mapped in B3, while the H6 bus stop still requires confirmation at the exact entrance/roadside platform.",
+        "Grid references are not GPS coordinates and must never pass the publication gate."
+      ]
+    }
+  },
+  "routeAndServiceResearch": {
+    "official2026": {
+      "source": "https://www.maurienne-galibier.com/fr/il4-commerces%2Cservices_i372288-navettes-skibus.aspx",
+      "sourceType": "official tourism/community listing",
+      "confirms": [
+        "H1 Les Verneys–Valloire–Espace nordique",
+        "H2 Crêt de la Brive–Hameau du Col",
+        "H3 L’Archaz–Valloire",
+        "H4 Le Serroz–Les Clots–Valloire",
+        "H5 Les Charbonnières",
+        "H6 Crêt de la Brive–Les Plans"
+      ],
+      "season": [
+        "2026-12-12",
+        "2027-04-11"
+      ],
+      "note": "Public overview confirms corridors and headways, not stop-platform coordinates or full intermediate stop order."
+    },
+    "municipalRegulation": {
+      "source": "https://www.mairie-valloire.fr/InfoliveDocuments/24-11-123_reglement_des_transports_intra_urbain_valloire_mobilite_pour_le_service_public_de_transport_par_navettes_touristiques.pdf",
+      "sourceType": "official municipal transport service regulation, 2024",
+      "note": "Older route nomenclature: H1, H2, H3/3A/3B, 4 Charbonnières, 5 Les Plans. Treat as corroboration of corridors only; do not overwrite 2026 labels."
+    },
+    "routeSequenceCrossChecks": [
+      {
+        "line": "H3 Archaz",
+        "source": "https://transitapp.com/fr/region/valloire/skibus-valloire/bus-h3",
+        "sourceType": "secondary aggregator",
+        "sequence": [
+          "Cinéma",
+          "Tigny",
+          "L’Alpe du Pontet",
+          "Les Chalets du Serrey",
+          "Le Dorvet Haut",
+          "Les Fermes de l’Archaz",
+          "Les Balcons de Valloire",
+          "L’Archaz"
+        ],
+        "status": "sequence_candidate_only"
+      },
+      {
+        "line": "H6 Les Plans",
+        "source": "https://transitapp.com/fr/region/valloire/skibus-valloire/bus-h6",
+        "sourceType": "secondary aggregator",
+        "sequence": [
+          "Crêt de la Brive",
+          "Office de tourisme",
+          "Le Clos des Étoiles",
+          "La Demeurance",
+          "Camping Caravaneige"
+        ],
+        "status": "sequence_candidate_only"
+      }
+    ],
+    "additionalServices": {
+      "H7": {
+        "source": "https://tc-infos.fr/reseau/1325",
+        "sourceType": "secondary network inventory",
+        "status": "not_verified_for_2026_2027",
+        "note": "H7 Bonnenuit appears in network inventory but is absent from official 2026 seasonal overview. Verify service dates and official timetable separately; do not publish."
+      },
+      "nightShuttle": {
+        "source": "https://tc-infos.fr/reseau/1325",
+        "sourceType": "secondary network inventory",
+        "status": "not_verified_for_2026_2027",
+        "note": "Night shuttle is listed separately; obtain operator's current seasonal timetable and stop list before integration."
+      }
+    },
+    "stopValidationPolicy": "Route sequence sources can validate names/order candidates, never precise boarding GPS. Each platform still needs a verified coordinate, directional side, source, and review status."
+  },
+  "osmInventoryAudit": {
+    "source": "data/staging/valloire-osm-stops.json",
+    "elementCount": 109,
+    "namedPlatformCount": 54,
+    "unnamedPlatformCount": 13,
+    "exactNameMatches": [
+      {
+        "name": "Espace nordique",
+        "exactNamedPlatforms": []
+      },
+      {
+        "name": "Crêt de la Brive",
+        "exactNamedPlatforms": []
+      },
+      {
+        "name": "La Curia",
+        "exactNamedPlatforms": []
+      },
+      {
+        "name": "Charbonnières Bas",
+        "exactNamedPlatforms": []
+      },
+      {
+        "name": "Rés. La Vallée d’Or",
+        "exactNamedPlatforms": []
+      },
+      {
+        "name": "La Demeurance",
+        "exactNamedPlatforms": []
+      },
+      {
+        "name": "Camping Caravaneige",
+        "exactNamedPlatforms": []
+      },
+      {
+        "name": "L’Archaz",
+        "exactNamedPlatforms": []
+      },
+      {
+        "name": "Serroz",
+        "exactNamedPlatforms": []
+      }
+    ],
+    "finding": "None of the nine unresolved official labels has an exact normalized-name match among the extracted OSM platform nodes. The extract contains unnamed platform nodes, but no sector-to-stop mapping is proven. Do not assign their coordinates by proximity or use stop_position as a boarding platform.",
+    "nextAction": "Extend candidate discovery using route/municipal aliases and inspect each candidate against the official map, road access and operator confirmation; retain review_required until exact boarding point and direction are verified."
+  },
+  "osmLandmarkEvidence": {
+    "source": "OpenStreetMap extracts attached to GitHub Actions artifact 16693113127, downloaded from the run for commit b88aadb; OSM object coordinates or geometry-derived centers",
+    "policy": "These are mapped place/building/landmark references, not bus boarding platforms. Coordinates are for review/map overlay only. Never copy them into the approved platform registry.",
+    "items": [
+      {
+        "stop": "Espace nordique",
+        "osmType": "node",
+        "osmId": 8514764564,
+        "name": "Domaine nordique des Verneys",
+        "lat": 45.1444635,
+        "lon": 6.41965,
+        "kind": "tourism=information board",
+        "status": "area_reference_only",
+        "note": "Coordinates belong to an information board for the nordic domain, not the bus terminal. Separate OSM platforms Les Verneys/Télésiège des Verneys remain ambiguous and do not prove the bus terminal."
+      },
+      {
+        "stop": "Crêt de la Brive",
+        "osmType": "node",
+        "osmIds": [
+          616426563,
+          616426625
+        ],
+        "name": "Crêt de la Brive",
+        "kind": "aerialway station",
+        "status": "landmark_only",
+        "note": "These are gondola stations, not bus platforms. Nearby Valloire Centre bus platforms are 69–72 m from one lift reference but cannot be assumed to serve the H2/H6 stop."
+      },
+      {
+        "stop": "La Curia",
+        "osmType": "node",
+        "osmId": 6952775859,
+        "name": "Carrefour de la Curia",
+        "lat": 45.1732168,
+        "lon": 6.4330201,
+        "kind": "tourism=information guidepost",
+        "status": "landmark_only",
+        "note": "A mapped trail junction. Two Les Choseaux bus platform candidates lie about 67 m and 117 m away; no proof that either is the La Curia bus stop."
+      },
+      {
+        "stop": "Charbonnières Bas",
+        "osmType": "place",
+        "name": "Les Charbonnières",
+        "kind": "place=neighbourhood and Route des Charbonnières",
+        "status": "sector_reference_only",
+        "note": "Sector and road are mapped, but no named Charbonnières Bas platform was found."
+      },
+      {
+        "stop": "Rés. La Vallée d’Or",
+        "osmType": "way",
+        "osmId": 130914285,
+        "name": "La Vallée d'Or",
+        "lat": 45.1647679769,
+        "lon": 6.4284867577,
+        "kind": "building=apartments; geometry center",
+        "status": "building_reference_only",
+        "note": "Building polygon from cadastral import (2011), not a bus stop. Nearby Valloire Cinéma and Valloire Centre platforms are about 99–127 m away; do not assume either is the H5 stop."
+      },
+      {
+        "stop": "La Demeurance",
+        "osmType": "way",
+        "osmId": 130915511,
+        "name": "La Demeurance",
+        "lat": 45.1688840652,
+        "lon": 6.4320375217,
+        "kind": "building=residential; geometry center",
+        "status": "building_reference_only",
+        "note": "Building polygon from cadastral import (2011); no matching platform. Nearest extracted platform Les Choseaux-Ville is about 231 m away."
+      },
+      {
+        "stop": "Camping Caravaneige",
+        "osmType": "way",
+        "osmId": 170560704,
+        "name": "Camping Caravaneige de Sainte-Thècle",
+        "lat": 45.1699280105,
+        "lon": 6.4300044368,
+        "kind": "tourism=camp_site; geometry center",
+        "status": "site_reference_only",
+        "note": "Camping polygon and address 426 Route des Villards mapped; no matching bus platform. Nearest extracted platform Les Choseaux-Ville is about 320 m away."
+      },
+      {
+        "stop": "L’Archaz",
+        "osmType": "node",
+        "osmId": 1817218336,
+        "name": "L'Archaz",
+        "lat": 45.1622349,
+        "lon": 6.4376192,
+        "kind": "place=hamlet",
+        "status": "hamlet_reference_only",
+        "note": "Hamlet point only. Separate guidepost node 9334064319 is at 45.1622495, 6.4365345. No extracted bus platform near enough to establish the shuttle stop."
+      },
+      {
+        "stop": "Serroz",
+        "osmType": "node",
+        "osmId": 1370918144,
+        "name": "Le Serroz",
+        "lat": 45.1613824,
+        "lon": 6.4188737,
+        "kind": "place=hamlet",
+        "status": "hamlet_reference_only",
+        "note": "Hamlet point. Place du Serroz guidepost node 6903601272 at 45.1615374, 6.4185517; nearest extracted bus platform Hameau des Clots is about 254 m away and is a distinct named stop."
+      }
+    ]
+  },
+  "historicalOfficialStopPlan": {
+    "source": "https://static.valloire.net/app/uploads/2025/12/fiche-horaire-valloire2026.pdf#page=2",
+    "sourceSeason": "2025-2026",
+    "status": "historical_name_and_route_sequence_reference_only",
+    "caution": "The plan is an older season. It can identify historical stop names and route ordering, but it does not certify 2026-2027 operation, boarding platform coordinates, road-side direction or current stop equivalence.",
+    "lines": {
+      "H1": [
+        "Les Etroits",
+        "La Rivine",
+        "Espace nordique",
+        "Télésiège des Verneys",
+        "Chapelle des Verneys",
+        "Verneys",
+        "La Ruaz",
+        "La Grand Vy",
+        "La Combe",
+        "Moulin Benjamin",
+        "Haut de la Vallée d’Or",
+        "Valloire Centre",
+        "La Poste",
+        "La Borgé"
+      ],
+      "H2": [
+        "Choseaux-Ville",
+        "Choseaux-Ville Bas",
+        "Choseaux-Ville Haut",
+        "Les Granges",
+        "Hameau du Col",
+        "Col du Télégraphe"
+      ],
+      "H3": [
+        "Cinéma",
+        "Tigny",
+        "L’Alpe du Pontet",
+        "Les Chalets du Serrey",
+        "Le Dorvet Haut",
+        "L’Archaz",
+        "Les Balcons de Valloire",
+        "Les Fermes de l’Archaz"
+      ],
+      "H4": [
+        "Valloire Centre",
+        "Office de Tourisme",
+        "Serroz",
+        "Hameau des Clots",
+        "Cinéma",
+        "Fontaines des Clots",
+        "UCPA",
+        "Bas du Serroz"
+      ],
+      "H5": [
+        "Valloire Centre",
+        "Charbonnières Bas",
+        "Rés. Les Valmonts",
+        "Rés. Les Driades",
+        "Rés. Valloria",
+        "Rés. La Vallée d’Or",
+        "Charbonnières",
+        "Charbonnières Haut"
+      ],
+      "H6": [
+        "Office de Tourisme",
+        "Camping Caravaneige",
+        "Le Clos des Etoiles",
+        "La Demuance",
+        "Crêt de la Brive"
+      ],
+      "H7": [
+        "Espace nordique",
+        "La Rivine",
+        "Les Etroits",
+        "Altiport",
+        "Bonnenuit"
+      ]
+    },
+    "matchingNotes": [
+      "2025 H5 uses Rés. Valloria and Rés. La Vallée d’Or as separate stop names; do not merge them.",
+      "2025 H6 spells La Demeurance as La Demuance; candidate alias only pending current confirmation.",
+      "2025 H4 includes Bas du Serroz and several Clots stops; the current generic Serroz label cannot be assigned to one of them without the 2026 map/operator confirmation.",
+      "2025 H3 contains the intermediate Archaz hamlet stops; current 2026 timetable rows must determine which are still served."
+    ]
+  }
+}

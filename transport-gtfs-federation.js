@@ -585,17 +585,22 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
   if(stationChain&&localCache.size<6)localCache.set(key,choices);
   return choices;
  };
+ const filterTrace=[];
  for(const through of throughJourneys){
-  if(timeLeft()){searchTruncated=true;break;}
+  const trace=options.debugDiagnostics===true?{tripId:through.tripId,departure:through.departure,arrival:through.arrival}:null;
+  if(trace)filterTrace.push(trace);
+  if(timeLeft()){if(trace)trace.reason='budget';searchTruncated=true;break;}
   const hubA=through.originStop,hubB=through.destinationStop;
-  if(!hubA||!hubB)continue;
+  if(!hubA||!hubB){if(trace)trace.reason='missing-hub';continue;}
   let originCombos,destinationCombos;
   try{
    originCombos=localAt(localOriginFeed,origin,hubA);
-   if(!originCombos.length)continue;
+   if(trace)trace.originRaw=originCombos.length;
+   if(!originCombos.length){if(trace)trace.reason='no-origin';continue;}
    destinationCombos=localAt(localDestinationFeed,hubB,destination);
-  }catch(_){continue;}
-  if(!destinationCombos.length)continue;
+  }catch(error){if(trace)trace.reason='local-error: '+String(error?.message||error);continue;}
+  if(trace)trace.destinationRaw=destinationCombos.length;
+  if(!destinationCombos.length){if(trace)trace.reason='no-destination';continue;}
   const tagLeg=(feed,l)=>{
    const point=id=>{
     const stop=feed.index.stopById.get(id);
@@ -636,6 +641,7 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
    .map(combo=>({combo,waitAfterThroughMs:Date.parse(combo.departure)-throughArrival}))
    .filter(x=>Number.isFinite(x.waitAfterThroughMs)&&x.waitAfterThroughMs>=minimumWalkMs(x.combo.originStop)&&x.waitAfterThroughMs<=(mountain(localDestinationFeed)?railWait:maxWaitMinutes)*60000)
    .sort((a,b)=>localWalkScore(a.combo)-localWalkScore(b.combo)||Date.parse(a.combo.arrival)-Date.parse(b.combo.arrival)),true);
+  if(trace){trace.originAccepted=originChoices.length;trace.destinationAccepted=destinationChoices.length;const summarize=(combos,originSide)=>combos.slice(0,200).map(combo=>({tripId:combo.tripId,waitMinutes:(originSide?throughDeparture-Date.parse(combo.arrival):Date.parse(combo.departure)-throughArrival)/60000,minimumWalkMinutes:minimumWalkMs(originSide?combo.destinationStop:combo.originStop)/60000}));trace.originCandidates=summarize(originCombos,true);trace.destinationCandidates=summarize(destinationCombos,false);}
   for(const {combo:originCombo,waitBeforeThroughMs} of originChoices){
    if(timeLeft()){searchTruncated=true;break;}
    for(const {combo:destinationCombo,waitAfterThroughMs} of destinationChoices){
@@ -667,6 +673,7 @@ function crossNetworkTripsChained(feeds,date,origin,destination,window,options={
  }
  return {journeys:journeys.sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure)),searchTruncated,
   ...(options.debugDiagnostics===true?{diagnostics:{
+   filterTrace,
    throughCount:throughJourneys.length,
    through:throughJourneys.map(t=>({tripId:t.tripId,departure:t.departure,arrival:t.arrival,from:t.from,to:t.to,originStop:t.originStop?.stopId,destinationStop:t.destinationStop?.stopId,originDistance:t.originStop?.distanceMeters,destinationDistance:t.destinationStop?.distanceMeters})),
    journeyCount:journeys.length,
