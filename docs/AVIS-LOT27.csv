@@ -1,0 +1,18 @@
+Moteur,Archive,Source,Lignes reconnues,Lignes avec avis applicable le 13 décembre 2026,URL
+aix-lebus,aix-lebus.zip,Réseaux urbains de la Métropole Aix-Marseille-Provence,7,1,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+aix-lecar,aix-lecar.zip,Réseaux urbains de la Métropole Aix-Marseille-Provence,19,5,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+est-etang,est-etang.zip,Réseaux urbains de la Métropole Aix-Marseille-Provence,10,1,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+la-ciotat,la-ciotat.zip,Réseaux urbains de la Métropole Aix-Marseille-Provence,5,3,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+libebus_salon,libebus-salon.zip,Réseaux urbains de la Métropole Aix-Marseille-Provence,18,1,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+agglobus_aubagne,agglobus-aubagne.zip,Réseaux urbains de la Métropole Aix-Marseille-Provence,45,4,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+aixenbus_aix,aixenbus-aix.zip,Réseaux urbains de la Métropole Aix-Marseille-Provence,7,1,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+rtm_marseille,rtm-marseille.zip,Réseaux urbains de la Métropole Aix-Marseille-Provence,13,7,https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e
+astuce_rouen,astuce-rouen.zip,Réseau urbain Astuce,38,18,https://www.data.gouv.fr/api/1/datasets/r/f5127667-1005-4515-b8d9-a2169ee83097
+star_rennes,star-rennes.zip,Réseau urbain STAR,31,10,https://proxy.transport.data.gouv.fr/resource/star-rennes-integration-gtfs-rt-alerts
+zou_express_nord,zou-express-nord.zip,Réseau interurbain Express ZOU !,2,2,https://www.data.gouv.fr/api/1/datasets/r/41357ed5-23be-4db7-b5d3-874f8762152c
+zou-express-paca,zou-express-paca.zip,Réseau interurbain Express ZOU !,5,5,https://www.data.gouv.fr/api/1/datasets/r/41357ed5-23be-4db7-b5d3-874f8762152c
+jvmalin-remi-28,jvmalin-remi-28.zip,Réseau interurbain Rémi,2,1,https://www.data.gouv.fr/api/1/datasets/r/ddccec19-1f3d-4201-86a7-0d22b40a2d49
+jvmalin-remi-37,jvmalin-remi-37.zip,Réseau interurbain Rémi,13,4,https://www.data.gouv.fr/api/1/datasets/r/ddccec19-1f3d-4201-86a7-0d22b40a2d49
+jvmalin-remi-45,jvmalin-remi-45.zip,Réseau interurbain Rémi,8,5,https://www.data.gouv.fr/api/1/datasets/r/ddccec19-1f3d-4201-86a7-0d22b40a2d49
+pdl-aleop-ler,pdl-aleop-ler.zip,Réseau interurbain Aléop - Pays de la Loire,2,1,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts
+pdl-aleop-loire-atlantique,pdl-aleop-loire-atlantique.zip,Réseau interurbain Aléop - Pays de la Loire,4,1,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts
