@@ -168,16 +168,74 @@
     {
       "line": "H3",
       "calendar": "school_holidays",
+      "stops": [
+        "L’Archaz",
+        "Office de Tourisme",
+        "Cinéma"
+      ],
+      "publishedRows": [
+        [
+          "08:30",
+          "08:41",
+          "08:45"
+        ]
+      ],
+      "expandFrequency": false
+    },
+    {
+      "line": "H3",
+      "calendar": "school_holidays",
       "headwayMinutes": 30,
       "expandFrequency": false,
-      "rawPublishedRows": [
-        "08:30 08:41 08:45",
-        "08:50 09:01 09:12 09:16",
-        "17:20 17:31 17:42 17:46",
-        "17:50 18:01 18:12 18:16",
-        "18:20 18:31 18:42 18:46"
+      "stops": [
+        "Cinéma",
+        "L’Archaz",
+        "Office de Tourisme",
+        "Cinéma"
       ],
-      "stopLabelsRequireVisualCheck": true
+      "publishedRows": [
+        [
+          "08:50",
+          "09:01",
+          "09:12",
+          "09:16"
+        ],
+        [
+          "17:20",
+          "17:31",
+          "17:42",
+          "17:46"
+        ],
+        [
+          "17:50",
+          "18:01",
+          "18:12",
+          "18:16"
+        ],
+        [
+          "18:20",
+          "18:31",
+          "18:42",
+          "18:46"
+        ]
+      ]
+    },
+    {
+      "line": "H4",
+      "calendar": "outside_school_holidays",
+      "stops": [
+        "Serroz",
+        "Hameau des Clots",
+        "Cinéma"
+      ],
+      "publishedRows": [
+        [
+          "08:30",
+          "08:32",
+          "08:38"
+        ]
+      ],
+      "expandFrequency": false
     },
     {
       "line": "H4",
@@ -206,6 +264,23 @@
         ]
       ],
       "headwayMinutes": 40,
+      "expandFrequency": false
+    },
+    {
+      "line": "H4",
+      "calendar": "school_holidays",
+      "stops": [
+        "Serroz",
+        "Hameau des Clots",
+        "Cinéma"
+      ],
+      "publishedRows": [
+        [
+          "08:30",
+          "08:32",
+          "08:40"
+        ]
+      ],
       "expandFrequency": false
     },
     {
@@ -250,7 +325,6 @@
     "H3/H4 detailed exceptions",
     "H7 and night service",
     "S40 connections",
-    "H3/H4 partial first rows and exact detailed timetable require visual/source verification; never expand irregular intervals",
     "H5/H6 directional platform GPS verification before export"
   ],
   "schoolHolidayPeriods": [
@@ -383,5 +457,12 @@
       "Place du Serroz",
       "Haut du Serroz"
     ]
+  },
+  "passengerScreen": "https://pysae.com/screen/#/valloire/all",
+  "publicGtfs": "https://api.pysae.com/api/v4/groups/valloire/gtfs/pub",
+  "partialTripSource": {
+    "page": 2,
+    "sha256": "fee25568c5a1544a53dd3b72f78ac40f9d7d139afc3431a8f424731ef9d2791f",
+    "note": "At 08:30 only the last three columns have times on H3 (holidays) and H4 (both periods). No interpolation."
   }
 }

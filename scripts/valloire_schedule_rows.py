@@ -27,3 +27,22 @@ def rows(pattern):
     if step<=0 or span<0 or span%step or any(b-a!=span for a,b in zip(first,last)):
         raise ValueError('Inconsistent frequency bounds')
     return [[clock(t+offset) for t in first] for offset in range(0,span+1,step)]
+
+
+def daily_trips(schedule, day):
+    """Staging only. Keep repeated stops and exclude unreviewed columns."""
+    from datetime import date
+    parse = date.fromisoformat
+    target = parse(day)
+    if not parse(schedule['validFrom']) <= target <= parse(schedule['validTo']):
+        return []
+    holiday = any(parse(start) <= target <= parse(end)
+                  for start, end in schedule['schoolHolidayPeriods'])
+    period = 'school_holidays' if holiday else 'outside_school_holidays'
+    trips = []
+    for pattern in schedule['patterns']:
+        if pattern.get('calendar', period) != period:
+            continue
+        for times in rows(pattern):
+            trips.append((pattern['line'], list(zip(pattern['stops'], times))))
+    return sorted(trips, key=lambda trip: trip[1][0][1])
