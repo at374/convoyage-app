@@ -156,12 +156,21 @@ jobs:
             fi
           done
           if ! test -s valloire-diagnostic/osm-stops.json; then
-            curl -fL --max-time 60 'https://api.openstreetmap.org/api/0.6/map?bbox=6.38,45.12,6.48,45.26' -o valloire-diagnostic/osm-map.xml
+            for bbox in 6.40,45.14,6.45,45.19 6.40,45.19,6.45,45.24 6.45,45.19,6.48,45.24; do
+              curl -fL --max-time 30 "https://api.openstreetmap.org/api/0.6/map?bbox=$bbox" -o "valloire-diagnostic/osm-map-$bbox.xml" || true
+            done
             python3 - <<'PY'
           import json, xml.etree.ElementTree as ET
-          root=ET.parse('valloire-diagnostic/osm-map.xml').getroot()
+          from pathlib import Path
+          nodes={}
+          for path in Path('valloire-diagnostic').glob('osm-map-*.xml'):
+              try:
+                  for node in ET.parse(path).getroot().findall('node'):
+                      nodes[node.attrib['id']]=node
+              except ET.ParseError:
+                  print('Invalid tile',path)
           elements=[]
-          for node in root.findall('node'):
+          for node in nodes.values():
               tags={t.attrib['k']:t.attrib['v'] for t in node.findall('tag')}
               if tags.get('highway')=='bus_stop' or tags.get('public_transport') in ('platform','stop_position'):
                   elements.append(dict(type='node',id=int(node.attrib['id']),lat=float(node.attrib['lat']),lon=float(node.attrib['lon']),tags=tags))
