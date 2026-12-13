@@ -1460,16 +1460,16 @@ const FLEX_GROUP_FEEDS={
   [
    49.145375,
    2.0724,
-   49.45105,
+   49.60459758151325,
    2.4587023
   ]
  ],
  "81651": [
   "Sablons Bus · Méru",
   [
-   49.1990812195048,
-   1.96566998958588,
-   49.294299515329,
+   49.1639212,
+   1.9474085799420777,
+   49.36083603695357,
    2.3271964146056
   ]
  ],
@@ -3285,7 +3285,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=rt-direction-20261213');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=zones-20261213');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -3570,6 +3570,8 @@ function makeProviders(r,opts={}){
         const [h,m,s]=clock.split(':').map(Number),anchor=h*3600+m*60+(s||0);
         candidates=candidates.filter(c=>{
          if(w.arriveBy?c.dropoffWindow.startSeconds>anchor:c.pickupWindow.endSeconds<=anchor)return false;
+         if(c.fromZone||c.toZone)return !!(c.fromZone||c.fromStops.some(x=>x.point&&meters(pt(task.from),x.point)<=radius))
+          &&!!(c.toZone||c.toStops.some(y=>y.point&&meters(pt(task.to),y.point)<=radius));
          const origins=c.fromStops.filter(x=>x.point).map(x=>({id:x.id,d:meters(pt(task.from),x.point)})).filter(x=>x.d<=radius);
          return c.toStops.some(y=>{
           if(!y.point)return false;
@@ -7513,7 +7515,7 @@ function viewFingerprint(v){
  const one=j=>j?[signature(j)||'',ms(j.departure),ms(j.arrival),j.computing?1:0,j.feasible?1:0,j.scheduled?1:0,(j.reasons||[]).length,(j.missing||[]).length,j.price&&j.price.status,(j.sources||[]).length,j.walkMeters,schedules(j),j.legs?.map(l=>directionForLeg(l,v.task)).join('|'),walkStatusLabel(j,missingWalkLabels(j,v.task))].join(','):'';
  return [v.searchExtra?1:0,v.cpExtraReady?1:0,v.extraSearching?1:0,v.cpCachedPreview?1:0,v.cpPartialPreview?1:0,v.savedAt||0,v.done?1:0,v.total,JSON.stringify(v.previousArrival||[]),(v.alternatives||[]).map(one).join(';'),(v.picks||[]).map(p=>(p.labels||[]).join('+')+':'+one(p.journey)).join(';'),(v.others||[]).map(one).join(';'),v.others&&v.others.length,(v.hiddenPool||[]).map(one).join(';'),(v.latePool||[]).map(one).join(';'),(v.beforeDeadlinePool||[]).map(one).join(';'),
   JSON.stringify(v.frequencyWindows||[]),JSON.stringify(v.pedestrianStats||null),
-  (v.flexCandidates||[]).map(c=>JSON.stringify([c.network,c.tripId,c.pickupWindow,c.pickupRule])).join('|'),Object.entries(v.errors||{}).map(([k,e])=>k+e).join('|'),Object.entries(v.received||{}).join('|'),ordreInverse?'desc':'asc'].join('#');
+  (v.flexCandidates||[]).map(c=>JSON.stringify([c.network,c.tripId,c.fromZone?.id,c.toZone?.id,c.pickupWindow,c.pickupRule])).join('|'),Object.entries(v.errors||{}).map(([k,e])=>k+e).join('|'),Object.entries(v.received||{}).join('|'),ordreInverse?'desc':'asc'].join('#');
 }
 function tignes1550EveningFor(task){
  const start=parisDayParts(task?.earliestDeparture),end=parisDayParts(task?.latestArrival);
@@ -7961,7 +7963,7 @@ function render(host,v,walkMaxKm){
   const safe=v.flexCandidates.filter(c=>c?.kind==='gtfs-flex-candidate'&&c.pickupWindow);
   const seen=new Set(),selected=[];
   for(const c of safe){
-   const k=[c.network,c.tripId,c.pickupWindow.startSeconds,c.pickupWindow.endSeconds].join('|');
+   const k=[c.network,c.tripId,c.fromZone?.id,c.toZone?.id,c.pickupWindow.startSeconds,c.pickupWindow.endSeconds].join('|');
    if(seen.has(k))continue;seen.add(k);selected.push(c);
   }
   if(selected.length){
@@ -7975,7 +7977,13 @@ function render(host,v,walkMaxKm){
     const title=network+' · '+(c.line||'TAD')+' · '+asClock(c.pickupWindow.startSeconds)+'–'+asClock(c.pickupWindow.endSeconds)+' (fenêtre, non départ)';
     card.appendChild(el(doc,'summary',null,title));
     card.appendChild(el(doc,'p','cp-hub-note','Transport non confirmé · Prix à confirmer · Réservation et heure de prise en charge à confirmer. Trajet piéton non calculable sans heure et arrêts confirmés.'));
-    const rule=c.pickupRule;
+    if(c.fromZone||c.toZone){
+     const zones=[c.fromZone&&'Montée dans la zone '+c.fromZone.name,c.toZone&&'Descente dans la zone '+c.toZone.name].filter(Boolean);
+     card.appendChild(el(doc,'p','cp-hub-note',zones.join(' · ')+' · Accès sous conditions. Éligibilité et adresse à confirmer auprès du réseau.'));
+     if(c.dropoffRule?.message&&c.pickupRule&&c.dropoffRule.message!==c.pickupRule.message)
+      card.appendChild(el(doc,'p','cp-hub-note',c.dropoffRule.message));
+    }
+    const rule=c.pickupRule||c.dropoffRule;
     if(rule?.bookingType==='1'&&Number.isFinite(rule.noticeMinutes))
      card.appendChild(el(doc,'p','cp-hub-note','Préavis minimum : '+rule.noticeMinutes+' min avant la course.'));
     else if(rule?.bookingType==='2'&&Number.isFinite(rule.priorNoticeLastDay)&&rule.priorNoticeLastTime)

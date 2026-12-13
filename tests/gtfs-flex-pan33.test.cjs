@@ -34,3 +34,38 @@ for(const row of G.csvRows(fs.readFileSync(path.join(__dirname,'../docs/FLEX-33.
   assert.ok(seen.every(x=>x.pickupWindow.endSeconds>86399));
  });
 }
+
+for(const [id,zone,stop,outbound,inbound] of [
+ ['81648',{lat:49.284364,lon:2.271667},{lat:49.2901946812,lon:2.2004270742},'l_46','l_47'],
+ ['81651',{lat:49.212461,lon:2.183235},{lat:49.23465212792,lon:2.13068838287},'l_20','l_25']
+]){
+ test('Zones Flex dans les deux sens · '+id,async()=>{
+  const bytes=fs.readFileSync(path.join(__dirname,'../data/gtfs/flex',id+'.zip'));
+  const seen=[];
+  const provider=H.makeProviders({CPGTFSLoader:L,CPGTFSIndex:G,CPGTFSFlexCourses:F},{
+   fetcher:async()=>new Response(bytes),onFlexCandidates:r=>seen.push(...r.candidates)
+  })['local_flex_'+id];
+  for(const [from,to,key,expected] of [[zone,stop,'from',outbound],[stop,zone,'to',inbound]]){
+   seen.length=0;
+   const task={label:'Aller',from,to,earliestDeparture:'2026-12-14T00:01:00+01:00',walkMaxMeters:100};
+   assert.ok(provider.enabled(task));
+   assert.deepEqual(await provider.run(task),[]);
+   const c=seen.find(c=>c[key+'Zone']?.id===expected);
+   assert.ok(c,expected);
+   assert.deepEqual(c[key+'Stops'],[]);
+   assert.equal(c.serviceConfirmed,false);
+   assert.equal(c.priceStatus,'unknown');
+  }
+ });
+}
+test('Flex · les trous et les limites sont exclus même avec 3 km de marche',async()=>{
+ const date='2026-12-14',bytes=fs.readFileSync(path.join(__dirname,'../data/gtfs/flex/81648.zip'));
+ const feed=await L.loadResource({format:'GTFS',url:'https://www.data.gouv.fr/test.zip'},{fetcher:async()=>new Response(bytes),indexServiceDates:[date],retainSourceTables:false});
+ const square=(a,b)=>[[a,a],[b,a],[b,b],[a,b],[a,a]];
+ const files={...feed.files,'locations.geojson':JSON.stringify({type:'FeatureCollection',features:[
+  {type:'Feature',id:'l_46',geometry:{type:'Polygon',coordinates:[square(1,4),square(2,3)]}}
+ ]})};
+ const hit=lon=>F.nearby({...feed,files},date,{lat:2.5,lon},{lat:49.2901946812,lon:2.2004270742},3000).some(c=>c.fromZone);
+ assert.ok(hit(1.5));
+ for(const x of [0.999,1,2.5,3,4.001])assert.equal(hit(x),false);
+});
