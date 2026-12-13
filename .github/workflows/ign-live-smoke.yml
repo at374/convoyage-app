@@ -184,6 +184,15 @@ jobs:
           PY
           fi
           test -s valloire-diagnostic/osm-stops.json
+      - name: List mapped stop names and platform tags for alias review
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path('valloire-diagnostic/osm-stops.json').read_text())
+          for e in sorted(data['elements'],key=lambda e:e.get('tags',{}).get('name','')):
+              print(json.dumps(e,ensure_ascii=False))
+          PY
       - name: Match official stop names against mapped platforms
         if: ${{ always() }}
         run: |
