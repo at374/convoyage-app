@@ -13,7 +13,7 @@ def match(schedule, osm):
             if norm(t.get('name','')) != norm(name): continue
             loc=e.get('center',e)
             if 'lat' in loc and 'lon' in loc:
-                candidates.append({'osmType':e['type'],'osmId':e['id'],'lat':loc['lat'],'lon':loc['lon'],'name':t['name']})
+                candidates.append({'osmType':e['type'],'osmId':e['id'],'lat':loc['lat'],'lon':loc['lon'],'name':t['name'],'platform':t.get('public_transport')=='platform','positionWarning':t.get('fixme')})
         result[name]={'candidates':candidates,'status':'review_required' if candidates else 'unmatched'}
     return result
 if __name__=='__main__':
