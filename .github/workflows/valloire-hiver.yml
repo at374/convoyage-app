@@ -26,3 +26,6 @@ jobs:
           curl -fsSL --max-time 40 --retry 1 https://static.valloire.net/app/uploads/2026/11/fiche-horaire-valloire2027-v2.pdf -o hiver.pdf
           sha256sum hiver.pdf
           pdftotext -layout -f 2 -l 2 hiver.pdf -
+          sudo apt-get install -y zbar-tools
+          pdftoppm -f 2 -l 2 -singlefile -scale-to 3500 -png hiver.pdf plan
+          zbarimg --quiet -Sdisable -Sqrcode.enable plan.png | grep '^QR-Code:https://' | cut -c1-220
