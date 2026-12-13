@@ -377,5 +377,87 @@
         "note": "Hamlet point. Place du Serroz guidepost node 6903601272 at 45.1615374, 6.4185517; nearest extracted bus platform Hameau des Clots is about 254 m away and is a distinct named stop."
       }
     ]
+  },
+  "historicalOfficialStopPlan": {
+    "source": "https://static.valloire.net/app/uploads/2025/12/fiche-horaire-valloire2026.pdf#page=2",
+    "sourceSeason": "2025-2026",
+    "status": "historical_name_and_route_sequence_reference_only",
+    "caution": "The plan is an older season. It can identify historical stop names and route ordering, but it does not certify 2026-2027 operation, boarding platform coordinates, road-side direction or current stop equivalence.",
+    "lines": {
+      "H1": [
+        "Les Etroits",
+        "La Rivine",
+        "Espace nordique",
+        "Télésiège des Verneys",
+        "Chapelle des Verneys",
+        "Verneys",
+        "La Ruaz",
+        "La Grand Vy",
+        "La Combe",
+        "Moulin Benjamin",
+        "Haut de la Vallée d’Or",
+        "Valloire Centre",
+        "La Poste",
+        "La Borgé"
+      ],
+      "H2": [
+        "Choseaux-Ville",
+        "Choseaux-Ville Bas",
+        "Choseaux-Ville Haut",
+        "Les Granges",
+        "Hameau du Col",
+        "Col du Télégraphe"
+      ],
+      "H3": [
+        "Cinéma",
+        "Tigny",
+        "L’Alpe du Pontet",
+        "Les Chalets du Serrey",
+        "Le Dorvet Haut",
+        "L’Archaz",
+        "Les Balcons de Valloire",
+        "Les Fermes de l’Archaz"
+      ],
+      "H4": [
+        "Valloire Centre",
+        "Office de Tourisme",
+        "Serroz",
+        "Hameau des Clots",
+        "Cinéma",
+        "Fontaines des Clots",
+        "UCPA",
+        "Bas du Serroz"
+      ],
+      "H5": [
+        "Valloire Centre",
+        "Charbonnières Bas",
+        "Rés. Les Valmonts",
+        "Rés. Les Driades",
+        "Rés. Valloria",
+        "Rés. La Vallée d’Or",
+        "Charbonnières",
+        "Charbonnières Haut"
+      ],
+      "H6": [
+        "Office de Tourisme",
+        "Camping Caravaneige",
+        "Le Clos des Etoiles",
+        "La Demuance",
+        "Crêt de la Brive"
+      ],
+      "H7": [
+        "Espace nordique",
+        "La Rivine",
+        "Les Etroits",
+        "Altiport",
+        "Bonnenuit"
+      ]
+    },
+    "matchingNotes": [
+      "2025 H5 uses Rés. Valloria and Rés. La Vallée d’Or as separate stop names; do not merge them.",
+      "2025 H6 spells La Demeurance as La Demuance; candidate alias only pending current confirmation.",
+      "2025 H4 includes Bas du Serroz and several Clots stops; the current generic Serroz label cannot be assigned to one of them without the 2026 map/operator confirmation.",
+      "2025 H3 contains the intermediate Archaz hamlet stops; current 2026 timetable rows must determine which are still served."
+    ]
   }
 }
