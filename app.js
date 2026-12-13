@@ -2134,11 +2134,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const cached=avantRoutes.get(key);if(cached&&Date.now()-cached.at<3600000)return cached.promise;
     const promise=(async()=>{const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);
       try {
-        const response=await fetch('https://valhalla1.openstreetmap.de/route',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:JSON.stringify({locations:[{lat:a.lat,lon:a.lng},{lat:b.lat,lon:b.lng}],costing:'auto',costing_options:{auto:{use_tolls:0}},directions_options:{units:'kilometers'}})});
+        const response=await fetch('https://valhalla1.openstreetmap.de/route',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:JSON.stringify({locations:[{lat:a.lat,lon:a.lng},{lat:b.lat,lon:b.lng}],costing:'auto',costing_options:{auto:{use_tolls:0,use_highways:0,exclude_highways:true,exclude_tolls:true}},directions_options:{units:'kilometers'}})});
         if(!response.ok)return null;
         const trip=(await response.json()).trip;
         if(!trip||!Array.isArray(trip.legs)||!trip.legs.length||trip.summary?.has_toll!==false&&trip.legs.some(l=>!Array.isArray(l.maneuvers)||l.maneuvers.some(x=>x.toll)))return null;
         if(trip.summary?.has_toll===true||trip.legs.some(l=>l.maneuvers?.some(x=>x.toll)))return null;
+        if(trip.summary?.has_highway===true||trip.legs.some(l=>l.summary?.has_highway===true||l.maneuvers?.some(x=>x.highway)))return null;
         const seconds=Number(trip.summary?.time);
         // 06/12/2026 (Laurent : Jonction Epagny Metz-Tessy → La Balme-de-Sillingy signalée « impossible » à
         // tort — conduite réelle sans péage mesurée à 10 min pour une fenêtre de 30 min, largement tenable).
@@ -2161,6 +2162,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const finPriseEnCharge = fin > debut ? fin : Infinity;
     const calculee = Number.isFinite(livraison) && Number.isFinite(dureeH) && dureeH > 0;
     const limite = calculee ? Math.min(finPriseEnCharge, livraison - dureeH * 3600000)
+      : Number.isFinite(livraison) ? Math.min(finPriseEnCharge, livraison)
       : Number.isFinite(finPriseEnCharge) ? finPriseEnCharge : debut;
     return {
       iso: Number.isFinite(limite) ? new Date(limite).toISOString() : ouverture,

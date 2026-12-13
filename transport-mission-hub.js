@@ -343,9 +343,14 @@ function fromGTFS(rows,network='Réseau local'){
  selected.push(...[...directVariants.values()].flatMap(variants=>variants.map(x=>x.r)));
  return selected.map(r=>{
   const raw=Array.isArray(r.legs)&&r.legs.length?r.legs:[{line:r.line,network:r.network,from:r.originStop?.name||r.from,to:r.destinationStop?.name||r.to,departure:r.departure,arrival:r.arrival}];
+  // Un changement interne et un changement de réseau ont deux lieux distincts.
+  const localFirst=r.transferKind==='local-then-nearby-stops';
+  const three=raw.length===3&&(localFirst||r.transferKind==='nearby-stops-then-local');
+  const starts=three?[r.originStop,localFirst?r.localTransferStop:r.transferDestinationStop,localFirst?r.transferDestinationStop:r.localTransferStop]:null;
+  const ends=three?[localFirst?r.localTransferStop:r.transferStop,localFirst?r.transferStop:r.localTransferStop,r.destinationStop]:null;
   const legs=raw.map((l,i)=>{
-   const start=i===0?r.originStop:(r.legs?.length===2?(r.interNetwork?r.transferDestinationStop:r.transferStop):null);
-   const end=i===raw.length-1?r.destinationStop:(r.transferStop||null);
+   const start=three?starts[i]:i===0?r.originStop:(r.legs?.length===2?(r.interNetwork?r.transferDestinationStop:r.transferStop):null);
+   const end=three?ends[i]:i===raw.length-1?r.destinationStop:(r.transferStop||null);
    const provider=l.network||r.network||network;
    const rawType=l.routeType??(r.legs?.length?undefined:r.routeType);
    const type=rawType==null||String(rawType).trim()===''?NaN:Number(rawType);
@@ -923,6 +928,11 @@ function flexBookingCheck(booking,now=Date.now()){
    !noticeMet?'transport à la demande : délai de réservation dépassé':
    'transport à la demande : réservation et heure de prise en charge non confirmées'};
 }
+function arrivalDeadline(task){
+ if(task?.plannedArrivalDeadline)return ms(task.plannedArrivalDeadline);
+ const latest=ms(task?.latestArrival);
+ return Number.isFinite(latest)||task?.windowKind!=='arrival'?latest:task.windowStartMs;
+}
 function assess(j,task,fareFor){
  const reasons=[...(j.missing||[])];
  if(task.pickupWindowImpossible)reasons.push('livraison impossible dans le délai avec le convoyage sans péage');
@@ -959,9 +969,11 @@ function assess(j,task,fareFor){
   reasons.push('correspondance très courte ('+Math.max(0,Math.round(j.waitBeforeThroughMinutes))+' min) à vérifier sur place');
  if(j.chained&&j.tightDestinationTransfer&&Number.isFinite(j.waitAfterThroughMinutes))
   reasons.push('correspondance très courte ('+Math.max(0,Math.round(j.waitAfterThroughMinutes))+' min) à vérifier sur place');
- const margin=marginFor(task),deadline=ms(task.plannedArrivalDeadline||(task.windowKind==='arrival'&&Number.isFinite(task.windowStartMs)?new Date(task.windowStartMs).toISOString():task.latestArrival)),earliest=ms(task.earliestDeparture);
- // Pour une fenêtre de prise en charge, l'avance se calcule depuis son début (ex. 09:00), pas sa fin (11:50).
- const slack=Number.isFinite(deadline)&&Number.isFinite(arr)?Math.floor((deadline-arr)/60000):null;
+ const margin=marginFor(task),deadline=arrivalDeadline(task),earliest=ms(task.earliestDeparture);
+ // Avant l’ouverture, afficher l’avance. Dans le créneau, mesurer le temps restant avant la limite.
+ const opening=task.windowKind==='arrival'&&Number.isFinite(task.windowStartMs)?task.windowStartMs:NaN;
+ const reference=Number.isFinite(opening)&&opening<deadline&&arr+margin*60000<=opening?opening:deadline;
+ const slack=Number.isFinite(reference)&&Number.isFinite(arr)?Math.floor((reference-arr)/60000):null;
  const departEnDirect=task.afterMissedTransport||task.liveGps;
  if(Number.isFinite(earliest)&&Number.isFinite(dep)&&dep<earliest-(departEnDirect?0:60000))reasons.push(departEnDirect?'départ avant la relance':'départ avant la fin de la mission précédente');
  if(slack!==null&&slack<margin)reasons.push(slack<0?'arrivée après l’heure de mission':'marge insuffisante ('+slack+' min, '+margin+' min requises)');
@@ -971,7 +983,7 @@ function assess(j,task,fareFor){
  // 06/12/2026 (demande Laurent) : une correspondance réseau valide (ex. Sibra+SNCF) peut légitimement arriver
  // 4 à 5h avant l'heure limite quand c'est la seule option matinale réaliste (peu de fréquences tôt le matin) ;
  // seuil par défaut porté de 3h à 6h pour ne plus l'écarter silencieusement de la sélection.
- const windowSpan=task.windowKind==='arrival'&&Number.isFinite(task.windowStartMs)&&Number.isFinite(deadline)?Math.max(0,Math.floor((deadline-task.windowStartMs)/60000)):0;
+ const windowSpan=Number.isFinite(opening)&&Number.isFinite(reference)?Math.max(0,Math.floor((reference-opening)/60000)):0;
  const maxEarly=Number.isFinite(task.maxEarlyArrivalMinutes)?task.maxEarlyArrivalMinutes:360+windowSpan;
  if(slack!==null&&slack>maxEarly)reasons.push('arrivée trop tôt pour le créneau choisi ('+slack+' min d’avance)');
  // Réglage « marche maximale » (3 km par défaut) : appliqué à CHAQUE marche d'approche, de correspondance ou finale,
@@ -1024,7 +1036,7 @@ function assess(j,task,fareFor){
   // utilise une heure limite ESTIMÉE (agence/parc supposé fermé, jamais après 19:00), pas l'heure réelle de fin de
   // fenêtre annoncée par la plateforme. Garder trace de cette estimation pour ne pas afficher une marge comme si
   // elle était calculée par rapport à l'horaire officiel.
-  deadlineEstimated:task.deadlineEstimated===true,deadlineMs:Number.isFinite(deadline)?deadline:null,price,reasons,delays,
+  deadlineEstimated:task.deadlineEstimated===true,deadlineMs:Number.isFinite(reference)?reference:null,price,reasons,delays,
   transfers:Math.max(0,legs.filter(l=>!isFoot(l)).length-1),
   walkMeters:legs.filter(l=>l.kind==='walk').reduce((s,l)=>s+(l.distanceMeters||0),0),
   feasible,lateArrival,delayEligible,latenessMinutes,adjustedPickup,
@@ -3321,7 +3333,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=zones-20261213');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=savoie-20261213');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -3635,7 +3647,7 @@ function makeProviders(r,opts={}){
      for(const x of rows){
       if(!(w.arriveBy?sec(x.arrival)<=sec(limitClock):sec(x.departure)>=sec(limitClock)))continue;
       const key=String(x.tripId||'')+'|'+date;
-      const access=Number(x.accessDistanceMeters),egress=Number(x.egressDistanceMeters);
+      const access=Number(x.accessDistanceMeters??x.originStop?.distanceMeters),egress=Number(x.egressDistanceMeters??x.destinationStop?.distanceMeters);
       if(!key||!Number.isFinite(access)||!Number.isFinite(egress))continue;
       const score=access+egress,previous=best.get(key);
       // Même règle que walkDetour : le filtre accès+sortie contre la marche directe élimine déjà le bruit
@@ -3948,7 +3960,7 @@ function makeProviders(r,opts={}){
           try{
            const uI=netUrls.get(loaded[i].source.datasetId)||[],uJ=netUrls.get(loaded[j].source.datasetId)||[];
            const urlsFor=id=>(id===loaded[j].source.datasetId?uJ:(id===loaded[i].source.datasetId?uI:[]));
-           const c2=r.CPGTFSFederation.crossNetworkTripsWithLocalTransfer([loaded[i],loaded[j]],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes});
+           const c2=r.CPGTFSFederation.crossNetworkTripsWithLocalTransfer([loaded[i],loaded[j]],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes,stationMaxWaitMinutes:90});
            rows.push(...c2.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,networkUrls:urlsFor(l.networkId),serviceDate:l.date||date}))})));
           }catch(_){}
          }
@@ -4020,7 +4032,7 @@ function makeProviders(r,opts={}){
      const best=new Map();
      for(const x of out){
       const key=String(x.tripId||'')+'|'+(x.date||x.serviceDate||'');
-      const access=Number(x.accessDistanceMeters),egress=Number(x.egressDistanceMeters);
+      const access=Number(x.accessDistanceMeters??x.originStop?.distanceMeters),egress=Number(x.egressDistanceMeters??x.destinationStop?.distanceMeters);
       const score=Number.isFinite(access)&&Number.isFinite(egress)?access+egress:Infinity;
       const previous=best.get(key);
       if(!previous||score<previous.score)best.set(key,{x,score});
@@ -4762,8 +4774,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // même risque de masquer des trajets réels écartés pour « marche trop longue » (distance réelle, pas
   // estimée). On couvre maintenant les deux sens : échéance d'arrivée (borne haute = deadlineBound) OU
   // départ au plus tôt (borne basse = earliestBound), selon ce que la tâche définit réellement.
-  const deadlineBound=Number.isFinite(s.task.windowStartMs)&&s.task.windowKind==='arrival'?
-   s.task.windowStartMs:ms(s.task.latestArrival);
+  const deadlineBound=arrivalDeadline(s.task);
   const earliestBound=Number.isFinite(s.task.windowStartMs)&&s.task.windowKind==='departure'?
    s.task.windowStartMs:ms(s.task.earliestDeparture);
   const isArrivalSearch=s.task.windowKind!=='departure'&&Number.isFinite(deadlineBound);
@@ -7474,8 +7485,7 @@ function allBeforeDeadline(view,next){
  // qu'une heure unique, sans windowKind du tout. La vraie condition est « cette recherche a une échéance »,
  // basée sur task.latestArrival (toujours présent dans ce cas), avec repli sur windowStartMs quand une
  // fenêtre existe — même logique que beforeDeadlinePool dans view() ci-dessus.
- const deadlineBound=Number.isFinite(task?.windowStartMs)&&task?.windowKind==='arrival'?
-  task.windowStartMs:ms(task?.latestArrival);
+ const deadlineBound=arrivalDeadline(task);
  // 11/12/2026 (Laurent : « Aller, Jonction ET Retour doivent fonctionner à 100% ») : symétrique pour les
  // recherches « au plus tôt » (Retour) — mêmes trajets réels (marche longue comprise, dans la limite de
  // 3 km) rendus visibles sans plafond, bornés cette fois par le départ le plus tôt possible plutôt que par
