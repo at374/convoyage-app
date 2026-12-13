@@ -52,6 +52,7 @@ jobs:
               print('Accès OSM à vérifier',e)
           PY
       - name: Query real IGN pedestrian route
+        if: always()
         run: |
           node <<'JS'
           const {validateIGN}=require('./transport-walking.js');
@@ -68,6 +69,7 @@ jobs:
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
       - name: Compare IGN engines at unresolved station transfers
+        if: always()
         run: |
           node <<'JS'
           const {validateIGN}=require('./transport-walking.js');
@@ -102,15 +104,16 @@ jobs:
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
       - name: Inspect official GTFS station pathways
+        if: always()
         run: |
           python3 - <<'PY'
           import zipfile,csv,io
-          for name in ['sibra-annecy','national-sncf-aura','tac-annemasse','cars-region-haute-savoie']:
+          for name in ['sibra-annecy','national-sncf-aura','tac-annemasse','cars-region-haute-savoie','savoie-s40']:
               with zipfile.ZipFile('data/gtfs/'+name+'.zip') as z:
                   def rows(file):
                       return list(csv.DictReader(io.StringIO(z.read(file).decode('utf-8-sig')))) if file in z.namelist() else []
                   stops=rows('stops.txt')
-                  ids={s['stop_id'] for s in stops if any(k in s['stop_id'] for k in ['87600494','87746008','87745497','GSU1','anngare1'])}
+                  ids={s['stop_id'] for s in stops if any(k in s['stop_id'] for k in ['87600494','87746008','87745497','GSU1','anngare1']) or ('saint-michel' in s.get('stop_name','').lower() and 'valloire' in s.get('stop_name','').lower()) or (name=='savoie-s40' and 'gare routière' in s.get('stop_name','').lower())}
                   parents={s.get('parent_station') for s in stops if s['stop_id'] in ids}-{None,''}
                   ids.update(parents)
                   ids.update(s['stop_id'] for s in stops if s.get('parent_station') in parents)
@@ -121,6 +124,7 @@ jobs:
                       if p.get('from_stop_id') in ids or p.get('to_stop_id') in ids: print('PATHWAY',p)
           PY
       - name: Verify real Annecy Annemasse walking
+        if: always()
         env:
           IGN_LIVE_WALKS: '1'
         run: |
