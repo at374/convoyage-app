@@ -162,7 +162,15 @@ jobs:
         run: |
           mkdir -p valloire-diagnostic
           url='https://static.valloire.net/app/uploads/2026/11/fiche-horaire-valloire2027-v2.pdf'
-          if curl -fL --max-time 30 --retry 1 -A 'Mozilla/5.0' "$url" -o valloire-diagnostic/horaires.pdf && head -c 5 valloire-diagnostic/horaires.pdf | grep -q '%PDF'; then
+          fallback='https://static.apidae-tourisme.com/filestore/objets-touristiques/documents/212/227/43836372/Fiche-Horaire-Valloire2027+v2.pdf'
+          for source in "$url" "$fallback"; do
+            if curl -fL --max-time 30 -A 'Mozilla/5.0' "$source" -o valloire-diagnostic/horaires.pdf && head -c 5 valloire-diagnostic/horaires.pdf | grep -q '%PDF'; then
+              printf '%s\n' "$source" > valloire-diagnostic/source.txt
+              break
+            fi
+            rm -f valloire-diagnostic/horaires.pdf
+          done
+          if test -s valloire-diagnostic/horaires.pdf; then
             pdftotext -layout valloire-diagnostic/horaires.pdf valloire-diagnostic/horaires.txt
             cat valloire-diagnostic/horaires.txt
           else
