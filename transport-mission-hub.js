@@ -1959,7 +1959,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['savoie_s32','Cars Région Savoie · S32 Saint-Jean-de-Maurienne – Saint-Sorlin-d’Arves','savoie-s32.zip',[45.182,6.208,45.289,6.363]],
  ['savoie_s34','Cars Région Savoie · S34 Saint-Jean-de-Maurienne – Les Karellis','savoie-s34.zip',[45.218,6.338,45.289,6.418]],
  ['savoie_s40','Cars Région Savoie · S40 Saint-Michel-de-Maurienne – Valloire','savoie-s40.zip',[45.136,6.342,45.289,6.507]],
- ['valloire_hiver','Transdev Savoie · Valloire H1 H2 H5 H6','valloire-hiver.zip',[45.12,6.38,45.20,6.48]],
+ ['valloire_hiver','Transdev Savoie · Valloire H1 à H6 (H3 et H4 partielles)','valloire-hiver.zip',[45.12,6.38,45.20,6.48]],
  ['savoie_s41','Cars Région Savoie · S41 Saint-Michel-de-Maurienne – Valmeinier','savoie-s41.zip',[45.161, 6.459, 45.228, 6.507]],
  ['savoie_s42','Cars Région Savoie · S42 Saint-Michel-de-Maurienne – Orelle','savoie-s42.zip',[45.197, 6.461, 45.228, 6.556]],
  ['savoie_s50_s51','Cars Région Savoie · S50 / S51 Modane – Valfréjus / La Norma','savoie-s50-s51.zip',[45.163, 6.644, 45.226, 6.732]],

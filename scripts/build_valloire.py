@@ -18,14 +18,54 @@ def build(source, target):
             raise ValueError('Review season dates')
         if any(r['service_id']=='Saison' and '20261212' <= r['date'] <= '20270411' for r in read('calendar_dates')):
             raise ValueError('Review season exceptions')
-    data['trips'] = [r for r in data['trips'] if r['service_id']=='Saison']
+    # Only use segments with two or more identical timed calls in one
+    # Transdev trip and one municipal row. Never equate Centre with Cinéma.
+    from datetime import date, timedelta
+    import json
+    from collections import defaultdict
+    schedule = json.loads((Path(__file__).resolve().parents[1] /
+                           'data/staging/valloire-hiver-2026-2027.json').read_text())
+    periods = {'Scolaires':'outside_school_holidays','Vacances scolaires':'school_holidays'}
+    aliases = {'L’Archaz':"L'Archaz",'Serroz':'Place du Serroz'}
+    calls = defaultdict(list)
+    for r in data['stop_times']:
+        calls[r['trip_id']].append(r)
+    selected, times = [], []
+    for trip in data['trips']:
+        seq = sorted(calls[trip['trip_id']], key=lambda r:int(r['stop_sequence']))
+        if trip['service_id'] == 'Saison':
+            selected.append(trip)
+            times.extend(seq)
+            continue
+        line = {'3A':'H3','3B':'H4'}.get(trip['route_id'])
+        if not line or trip['service_id'] not in periods:
+            continue
+        for pattern in schedule['patterns']:
+            if pattern['line'] != line or pattern.get('calendar') != periods[trip['service_id']]:
+                continue
+            for row in pattern['publishedRows']:
+                expected = [(aliases.get(s,s), t) for s,t in zip(pattern['stops'],row)]
+                hits = [i for i,r in enumerate(seq) if (r['stop_id'],r['departure_time'][:5]) in expected]
+                if len(hits) >= 2:
+                    if trip in selected:
+                        raise ValueError('Ambiguous trip')
+                    selected.append(dict(trip,trip_headsign=seq[hits[-1]]['stop_id']))
+                    times.extend(seq[hits[0]:hits[-1]+1])
+    data['trips'], data['stop_times'] = selected, times
+    data['calendar_dates'] = []
+    day = date.fromisoformat(schedule['validFrom'])
+    while day <= date.fromisoformat(schedule['validTo']):
+        holiday = any(a <= day.isoformat() <= b for a,b in schedule['schoolHolidayPeriods'])
+        data['calendar_dates'].append(dict(service_id='Vacances scolaires' if holiday else 'Scolaires',
+                                           date=day.strftime('%Y%m%d'),exception_type='1'))
+        day += timedelta(days=1)
     for table, field, parent in [('routes','route_id','trips'), ('shapes','shape_id','trips'),
                                  ('stop_times','trip_id','trips'), ('stops','stop_id','stop_times')]:
         ids = {r[field] for r in data[parent]}
         data[table] = [r for r in data[table] if r[field] in ids]
         if {r[field] for r in data[table]} != ids:
             raise ValueError(field)
-    if {r['route_short_name'] for r in data['routes']} != {'H1','H2','H5','H6'}:
+    if {r['route_short_name'] for r in data['routes']} != {'H1','H2','H3','H4','H5','H6'}:
         raise ValueError('Review routes')
     with zipfile.ZipFile(target,'w') as z:
         for name, rows in data.items():
