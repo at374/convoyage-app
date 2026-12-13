@@ -228,5 +228,51 @@
       }
     },
     "stopValidationPolicy": "Route sequence sources can validate names/order candidates, never precise boarding GPS. Each platform still needs a verified coordinate, directional side, source, and review status."
+  },
+  "osmInventoryAudit": {
+    "source": "data/staging/valloire-osm-stops.json",
+    "elementCount": 109,
+    "namedPlatformCount": 54,
+    "unnamedPlatformCount": 13,
+    "exactNameMatches": [
+      {
+        "name": "Espace nordique",
+        "exactNamedPlatforms": []
+      },
+      {
+        "name": "Crêt de la Brive",
+        "exactNamedPlatforms": []
+      },
+      {
+        "name": "La Curia",
+        "exactNamedPlatforms": []
+      },
+      {
+        "name": "Charbonnières Bas",
+        "exactNamedPlatforms": []
+      },
+      {
+        "name": "Rés. La Vallée d’Or",
+        "exactNamedPlatforms": []
+      },
+      {
+        "name": "La Demeurance",
+        "exactNamedPlatforms": []
+      },
+      {
+        "name": "Camping Caravaneige",
+        "exactNamedPlatforms": []
+      },
+      {
+        "name": "L’Archaz",
+        "exactNamedPlatforms": []
+      },
+      {
+        "name": "Serroz",
+        "exactNamedPlatforms": []
+      }
+    ],
+    "finding": "None of the nine unresolved official labels has an exact normalized-name match among the extracted OSM platform nodes. The extract contains unnamed platform nodes, but no sector-to-stop mapping is proven. Do not assign their coordinates by proximity or use stop_position as a boarding platform.",
+    "nextAction": "Extend candidate discovery using route/municipal aliases and inspect each candidate against the official map, road access and operator confirmation; retain review_required until exact boarding point and direction are verified."
   }
 }
