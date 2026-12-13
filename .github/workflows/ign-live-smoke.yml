@@ -67,12 +67,21 @@ jobs:
             const from={lat:45.901,lon:6.121},to={lat:45.902,lon:6.121};
             const url=new URL('https://data.geopf.fr/navigation/itineraire');
             url.search=new URLSearchParams({resource:'bdtopo-osrm',start:'6.121,45.901',end:'6.121,45.902',profile:'pedestrian',optimization:'shortest',geometryFormat:'geojson',distanceUnit:'meter',timeUnit:'second',crs:'EPSG:4326'});
-            const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
-            const body=await response.text();
-            console.log('HTTP',response.status,body.slice(0,4000));
-            if(!response.ok)throw Error('IGN HTTP '+response.status);
-            const result=validateIGN(JSON.parse(body),from,to);
-            console.log('Validated route',result.distanceMeters,result.durationSeconds);
+            let response,body;
+            try {
+              response=await fetch(url,{signal:AbortSignal.timeout(15000)});
+              body=await response.text();
+              console.log('IGN_DIAGNOSTIC',JSON.stringify({status:response.status,statusText:response.statusText,contentType:response.headers.get('content-type'),retryAfter:response.headers.get('retry-after'),bodyPreview:body.slice(0,4000)}));
+              if(!response.ok)throw Error('IGN HTTP '+response.status);
+              let data;
+              try { data=JSON.parse(body); } catch(error) { throw Error('IGN JSON parse: '+error.message+'; preview='+body.slice(0,1000)); }
+              let result;
+              try { result=validateIGN(data,from,to); } catch(error) { throw Error('IGN payload validation: '+error.message+'; keys='+JSON.stringify(Object.keys(data||{}))+'; profile='+String(data?.profile)+'; units='+String(data?.distanceUnit)+'/'+String(data?.timeUnit)); }
+              console.log('Validated route',result.distanceMeters,result.durationSeconds);
+            } catch(error) {
+              console.error('IGN_REQUEST_FAILURE',JSON.stringify({name:error.name,message:error.message,status:response?.status||null,bodyPreview:body?.slice(0,1000)||null}));
+              throw error;
+            }
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
       - name: Compare IGN engines at unresolved station transfers
