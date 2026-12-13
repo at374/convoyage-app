@@ -2640,6 +2640,21 @@ test('Seynod Périaz – Valloire · SIBRA, deux TER et S40 via la gare de vall�
  assert.ok(j.legs.every(l=>l.fromPoint&&l.toPoint));
  assert.equal(Date.parse(j.legs[0].departure),Date.parse('2026-12-16T05:20:00+01:00'));
  assert.equal(Date.parse(j.legs[3].arrival),Date.parse('2026-12-16T10:15:00+01:00'));
+ const task={from:A,to:V,walkMaxMeters:3000,latestArrival:date+'T11:00:00+01:00',marginMinutes:5};
+ const checked=await H.completeWalks(j,task,{route:async()=>({status:'calculated',durationSeconds:120,distanceMeters:120,endpointsMatched:true})});
+ assert.equal(checked.legs.filter(l=>l.kind==='walk').length,2);
+ assert.deepEqual(H.missingWalkLabels(checked,task),[]);
+ const tooLong=await H.completeWalks(j,task,{route:async()=>({status:'calculated',durationSeconds:600,distanceMeters:600,endpointsMatched:true})});
+ assert.ok(tooLong.missing.some(m=>m.includes('correspondance trop courte')));
+ if(process.env.VALLOIRE_LIVE_WALKS==='1'){
+  const router=W.createRouter({timeoutMs:12000});
+  try{
+   const live=await H.completeWalks(j,task,router);
+   const walks=live.legs.filter(l=>l.kind==='walk').map(l=>({from:l.from,to:l.to,meters:l.distanceMeters,seconds:l.durationSeconds,matched:l.gpsEndpointsMatched,source:l.walkSource}));
+   console.log('VALLOIRE TRANSFERTS',JSON.stringify({walks,missing:live.missing}));
+   if(walks.length!==2||walks.some(w=>!w.matched))console.warn('::warning::Accès piéton en gare à vérifier');
+  }finally{router.dispose();}
+ }
  assert.equal(search(A,V,feeds,'10:00').length,0);
  const back=search(V,A,[...feeds].reverse(),'14:00');
  assert.ok(back.some(j=>j.originStop.name==='Centre'&&j.destinationStop.name==='SEYNOD PERIAZ'&&j.legs.length===4));

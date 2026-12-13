@@ -22,6 +22,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Vérifier les marches de correspondance Annecy et Saint-Michel
+        env:
+          VALLOIRE_LIVE_WALKS: '1'
+        run: node --test --test-name-pattern="Seynod Périaz – Valloire" tests/transport-mission-hub.test.cjs
       - name: Query real IGN pedestrian route
         run: |
           node <<'JS'
