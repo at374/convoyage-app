@@ -136,6 +136,113 @@
         "18:35"
       ],
       "headwayMinutes": 30
+    },
+    {
+      "line": "H3",
+      "calendar": "outside_school_holidays",
+      "stops": [
+        "Cinéma",
+        "L’Archaz",
+        "Cinéma"
+      ],
+      "publishedRows": [
+        [
+          "08:40",
+          "08:52",
+          "09:02"
+        ],
+        [
+          "17:30",
+          "17:42",
+          "17:52"
+        ],
+        [
+          "18:10",
+          "18:22",
+          "18:32"
+        ]
+      ],
+      "headwayMinutes": 40,
+      "expandFrequency": false
+    },
+    {
+      "line": "H3",
+      "calendar": "school_holidays",
+      "headwayMinutes": 30,
+      "expandFrequency": false,
+      "rawPublishedRows": [
+        "08:30 08:41 08:45",
+        "08:50 09:01 09:12 09:16",
+        "17:20 17:31 17:42 17:46",
+        "17:50 18:01 18:12 18:16",
+        "18:20 18:31 18:42 18:46"
+      ],
+      "stopLabelsRequireVisualCheck": true
+    },
+    {
+      "line": "H4",
+      "calendar": "outside_school_holidays",
+      "stops": [
+        "Cinéma",
+        "Office de Tourisme",
+        "Serroz",
+        "Hameau des Clots",
+        "Cinéma"
+      ],
+      "publishedRows": [
+        [
+          "09:02",
+          "09:04",
+          "09:10",
+          "09:12",
+          "09:18"
+        ],
+        [
+          "17:52",
+          "17:54",
+          "18:00",
+          "18:02",
+          "18:08"
+        ]
+      ],
+      "headwayMinutes": 40,
+      "expandFrequency": false
+    },
+    {
+      "line": "H4",
+      "calendar": "school_holidays",
+      "stops": [
+        "Cinéma",
+        "Office de Tourisme",
+        "Serroz",
+        "Hameau des Clots",
+        "Cinéma"
+      ],
+      "publishedRows": [
+        [
+          "08:40",
+          "08:41",
+          "08:50",
+          "08:52",
+          "09:00"
+        ],
+        [
+          "17:55",
+          "17:56",
+          "18:05",
+          "18:07",
+          "18:15"
+        ],
+        [
+          "18:15",
+          "18:16",
+          "18:25",
+          "18:27",
+          "18:35"
+        ]
+      ],
+      "headwayMinutes": 20,
+      "expandFrequency": false
     }
   ],
   "pending": [
@@ -144,6 +251,17 @@
     "H5/H6 column alignment",
     "H7 and night service",
     "S40 connections",
-    "Verify H5 labels against PDF visual layout before export"
+    "Verify H5 labels against PDF visual layout before export",
+    "H3/H4 partial first rows and exact detailed timetable require visual/source verification; never expand irregular intervals"
+  ],
+  "schoolHolidayPeriods": [
+    [
+      "2026-12-19",
+      "2027-01-03"
+    ],
+    [
+      "2027-02-06",
+      "2027-03-05"
+    ]
   ]
 }
