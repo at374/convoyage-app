@@ -459,5 +459,19 @@
       "2025 H4 includes Bas du Serroz and several Clots stops; the current generic Serroz label cannot be assigned to one of them without the 2026 map/operator confirmation.",
       "2025 H3 contains the intermediate Archaz hamlet stops; current 2026 timetable rows must determine which are still served."
     ]
+  },
+  "portalDiscovery": {
+    "status": "no_transport_references_found",
+    "workflow": "https://github.com/at374/convoyage-app/actions/runs/49164474279",
+    "historicalPurpose": "ticket sales",
+    "source": "https://static.valloire.net/app/uploads/2025/12/guidehiver2526.pdf#page=22"
+  },
+  "nextSource": {
+    "source": "https://www.transbus.org/reseaux/73450.html",
+    "operator": "Transdev Savoie",
+    "authority": "Commune de Valloire",
+    "candidate": "Bus Tracker",
+    "status": "unverified",
+    "publish": false
   }
 }
