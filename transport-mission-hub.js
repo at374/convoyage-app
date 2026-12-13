@@ -2286,6 +2286,7 @@ const BOARDING_BACKUPS={
  "kiceo_vannes":{allowForecast:true,url:"https://proxy.transport.data.gouv.fr/resource/kiceo-vannes-gtfs-rt-trip-update"},
 };
 const BOARDING_REALTIME_FEEDS={
+ "leo_auxerre":{format:"LEO37",name:"Léo Auxerre",url:"https://www.data.gouv.fr/api/1/datasets/r/8ce98543-0431-419e-811b-b1afa129a6c9"},
  "navettes-tignes":{format:"ZENBUS",allowForecast:true,name:"Navettes Tignes",url:"https://www.data.gouv.fr/api/1/datasets/r/a93d2e49-c4c3-4f8c-8e03-ce346c2d53b2"},
  "na-30direct-bordeaux":{format:"ZENBUS",allowForecast:true,name:"30 Direct Bordeaux Aéroport",url:"https://www.data.gouv.fr/api/1/datasets/r/372463bd-d7b4-4668-a9b5-bd71a28f389d"},
  "bretagne-tilt-lannion":{format:"TILT",allowForecast:"sameDay",name:"TILT Lannion",url:"https://www.data.gouv.fr/api/1/datasets/r/efbce591-9baa-430d-a60b-6066d6d891cb"},
@@ -2532,6 +2533,9 @@ const COMBINED_NOTICE_AGENCIES=new Map([
  ["pdl-illygo", "ILLYGO:Operator:illyGO"],
 ]);
 const LINE_NOTICE_FEEDS={
+ "filbus_saint_maixent":{agency:"FilBus",networkAgency:"FilBus",url:"https://www.data.gouv.fr/api/1/datasets/r/f6f6e693-f6ef-403d-aaee-f0479116cf7a"},
+ "sankeo_perpignan":{agency:"Sankeo",networkAgency:"Sankéo",url:"https://www.data.gouv.fr/api/1/datasets/r/793437a0-d3df-4b77-89d5-72525d49800b"},
+ "atoumod-semo-seine-eure":{agency:"ATOUMOD006:Network:006:LOC",url:"https://proxy.transport.data.gouv.fr/resource/seine-eure-semo-gtfs-rt-alerts"},
  "cassis-carnoux-roquefort":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
  "ouest-etang":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
  "zou-scolaire-paca":{url:"https://www.data.gouv.fr/api/1/datasets/r/32d9a307-8203-4e28-9854-3cf4c492c954"},
@@ -2614,14 +2618,14 @@ function realtimeFields(){
  const number=value=>typeof value==='bigint'?Number(value):NaN;
  return {fields,first,nested,string,number};
 }
-function gtfsLineNotices(bytes,now=Date.now(),agency=''){
+function gtfsLineNotices(bytes,now=Date.now(),agency='',networkAgency=''){
  if(!(bytes instanceof Uint8Array)||bytes.length>BOARDING_REALTIME_MAX_BYTES)throw Error('Flux alertes invalide');
  const reader=realtimeFields();
- return readLineNotices(reader,reader.fields(bytes),now,agency);
+ return readLineNotices(reader,reader.fields(bytes),now,agency,networkAgency);
 }
-function readLineNotices({first,nested,string,number},feed,now,agency){
+function readLineNotices({first,nested,string,number},feed,now,agency,networkAgency){
  const header=nested(first(feed,1)),timestamp=number(first(header,3))*1000;
- const routes=new Map(),stops=new Map();
+ const routes=new Map(),stops=new Map(),network=[];
  if(!Number.isFinite(timestamp)||timestamp>now+60000||now-timestamp>BOARDING_REALTIME_MAX_AGE||first(header,2)===1n)return null;
  function label(field){
   let fallback='';
@@ -2653,6 +2657,12 @@ function readLineNotices({first,nested,string,number},feed,now,agency){
   if(alert.has(1)&&!periods.length)continue;
   for(const value of alert.get(5)||[]){
    const target=nested(value),route=string(first(target,2));
+   // Avis réseau explicite, borné et sans autre sélecteur. Aucun effet sur la disponibilité.
+   if(networkAgency&&target?.size===1&&target.get(1)?.length===1&&string(first(target,1))===agency){
+    const bounded=periods.filter(([start,end])=>start>0&&Number.isFinite(end));
+    if(bounded.length)network.push({operator:networkAgency,periods:bounded,message:'Information réseau · '+message.slice(0,450)});
+    continue;
+   }
    // Ne pas généraliser à la ligne une alerte limitée à un arrêt, une course ou un sens.
    if(!target||[...target.keys()].some(k=>k!==1&&k!==2&&k!==4&&k!==5&&k!==6))continue;
    const stop=string(first(target,5));
@@ -2679,7 +2689,7 @@ function readLineNotices({first,nested,string,number},feed,now,agency){
     operator:Array.isArray(agency)?operator:'',message:message.length>450?message.slice(0,447)+'…':message});
   }
  }
- return {timestamp,routes,stops};
+ return {timestamp,routes,stops,...(network.length?{network}:{})};
 }
 function noticesAtDeparture(snapshot,row){
  return departureNotices(snapshot,row).messages;
@@ -2689,7 +2699,7 @@ function departureNotices(snapshot,row){
  if(!snapshot||!row||!Number.isFinite(departure))return {messages:[],unavailable:false};
  let unavailable=false;
  const messages=new Set();
- const line=snapshot.routes.get(row.routeId)||[];
+ const line=(snapshot.routes.get(row.routeId)||[]).concat(snapshot.network||[]);
  const boarding=row.from&&snapshot.stops?.get(row.from);
  for(const {stop,periods,message,direction,operator,tripId,noService} of boarding?line.concat(boarding):line){
   if(tripId&&(row.tripId!==tripId||row.frequencyBased))continue;
@@ -3052,6 +3062,11 @@ const bernayStops=new Map(Object.entries({
 function boardingKeys(row,format){
  const trip=String(row.tripId),route=String(row.routeId),stop=String(row.from);
  if(!format||format==='EXACT')return [trip,stop,route];
+ if(format==='LEO37'){
+  const pair=trip.match(/^(13046|13055)\{(DIM[12]_2)\}-(25|26)U_PSC_LMCJVSDF_01_DF$/);
+  if(!pair||route!==pair[2]||route!==(pair[1]==='13046'?'DIM2_2':'DIM1_2'))return null;
+  return [trip.replace('}-25U_', '}-26U_'),stop,route];
+ }
  if(format==='TILT'){
   const ids=[trip,stop,route];
   return ids.every(id=>id.startsWith('TILT:')&&id.length>5)?ids.map(id=>id.slice(5)):null;
@@ -3155,8 +3170,9 @@ function gtfsBoardingUpdate(row,feed,format,allowForecast=false){
      !Number.isFinite(x.forecast)||x.forecast<feed.timestamp||x.forecast-feed.timestamp>10800000||
      x.forecast-planned>900000)return null;
  }
- if(format==='EXACT'||format==='TILT'){
+ if(format==='EXACT'||format==='TILT'||format==='LEO37'){
   const x=candidates[0];
+  if(format==='LEO37'&&x?.date!==row.serviceDate.replace(/-/g,''))return null;
   if(candidates.length!==1||!row.uniqueBoarding||row.frequencyBased||x.route!==keys[2]||
      x.planned!==planned||!(x.seconds>0&&x.seconds<=3600)||
      (x.date&&x.date!==row.serviceDate.replace(/-/g,'')))return null;
@@ -3214,7 +3230,7 @@ function makeProviders(r,opts={}){
    const response=await fetcher(source.url,{signal:AbortSignal.timeout(1600),cache:'no-store',credentials:'omit'});
    if(!response.ok)return null;
    const bytes=await boundedBoardingBytes(response,BOARDING_REALTIME_MAX_BYTES);
-   return bytes?gtfsLineNotices(bytes,Date.now(),source.agency):null;
+   return bytes?gtfsLineNotices(bytes,Date.now(),source.agency,source.networkAgency):null;
   }).catch(()=>null);
   noticeSnapshots.set(source.url,{at:now,promise});
   trimMemoryCache(noticeSnapshots,lowMemoryDevice(r)?2:6);
