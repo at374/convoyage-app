@@ -2529,3 +2529,34 @@ for(const x of require('./fixtures/pan36.json'))test('PAN 36 · '+x.network,()=>
   assert.equal(check({...row,...change}),null);
  if(tilt)assert.equal(check({...row,from:raw(x.stop)}),null);
 });
+
+const pan37=id=>require('node:fs').readFileSync(require('node:path').join(__dirname,'fixtures/pan37',id+'.pb'));
+test('Léo Auxerre · alias limités aux deux courses appariées du dimanche',()=>{
+ const feed=H.gtfsRealtimeDepartures(pan37(119),1797169688000);
+ for(const [id,routeId,from,time,minutes] of [['13046','DIM2_2','AUXFOUN2','14:47',3],['13055','DIM1_2','AUXCHAM2','14:48',1]]){
+  const tripId=id+'{'+routeId+'}-25U_PSC_LMCJVSDF_01_DF';
+  const row={tripId,routeId,from,departure:'2026-12-13T'+time+':00+01:00',serviceDate:'2026-12-13',uniqueBoarding:true};
+  const get=change=>H.gtfsBoardingUpdate({...row,...change},feed,'LEO37');
+  assert.equal(get({}).minutes,minutes);
+  for(const change of [{routeId:'DIM3_2'},{from:'AUTRE'},{tripId:tripId.replace('25U','24U')},{serviceDate:'2026-12-14'},{uniqueBoarding:false},{departure:'2026-12-13T14:46:00+01:00'}])assert.equal(get(change),null);
+ }
+});
+test('Fil Bus et Sankéo · avis bornés limités à l’agence, sans suppression',()=>{
+ for(const [id,stamp,agency,local,count] of [[288,1797169766,'FilBus','FilBus',1],[370,1797169773,'Sankeo','Sankéo',2]]){
+  const feed=H.gtfsLineNotices(pan37(id),stamp*1000,agency,local);
+  const read=(agencyId,departure=stamp*1000)=>H.departureNotices(feed,{agencyId,departure,routeId:'X'});
+  assert.equal(read(local).messages.length,count);
+  assert.equal(read(local).unavailable,false);
+  assert.equal(read(local+'_scol').messages.length,0);
+  assert.equal(read(local,Date.parse('2028-01-01')).messages.length,0);
+  assert.equal(H.gtfsLineNotices(pan37(id),stamp*1000+301000,agency,local),null);
+ }
+});
+test('SEMO · deux lignes ciblées, relevé périmé ignoré',()=>{
+ const bytes=pan37(368),now=1796915120000,agency='ATOUMOD006:Network:006:LOC';
+ const feed=H.gtfsLineNotices(bytes,now,agency);
+ assert.equal(feed.routes.size,2);
+ assert.equal(H.noticesAtDeparture(feed,{routeId:'ATOUMOD006:Line:E1:LOC',departure:now}).length,1);
+ assert.equal(H.noticesAtDeparture(feed,{routeId:'ATOUMOD006:Line:99:LOC',departure:now}).length,0);
+ assert.equal(H.gtfsLineNotices(bytes,1797169688000,agency),null);
+});

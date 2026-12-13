@@ -1,0 +1,15 @@
+Couronne,Réseau,Relevé du 13 décembre 2026,Décision,URL
+0,Navettes saisonnières Transaltitude - Isère,Descentes uniquement dans le relevé,Reprendre avec des montées,https://www.data.gouv.fr/api/1/datasets/r/71bdfece-38df-4e6a-b855-e4176c405541
+0,Réseau urbain Cherpa,Messages contradictoires sans fin,À vérifier,https://www.data.gouv.fr/api/1/datasets/r/bbc60d61-bf8f-40ec-9e3b-9c040cc2b06e
+0,Réseau national Trenitalia France,Pas de retard futur concordant,À reprendre,https://proxy.transport.data.gouv.fr/resource/trenitalia-gtfs-rt
+2,Réseau urbain Léo,37 triplets concordants sur 2 courses DIM2_2 et DIM1_2,Retards strictement datés,https://www.data.gouv.fr/api/1/datasets/r/8ce98543-0431-419e-811b-b1afa129a6c9
+3,Réseau urbain Citibus,Message de test,Écarté,https://www.data.gouv.fr/api/1/datasets/r/b0e4dade-42ce-4a36-b93d-1137a2c34094
+3,Réseau urbain Sylvia,Identifiants différents,À reprendre,https://proxy.transport.data.gouv.fr/resource/fluo-sylvia-stdie-des-vosges-gtfs-rt-service-alert
+4,Réseau urbain Fil Bus,Un avis borné,Information réseau FilBus,https://www.data.gouv.fr/api/1/datasets/r/f6f6e693-f6ef-403d-aaee-f0479116cf7a
+4,Réseau urbain Pybus,Avis Gratibus,Écarté du réseau Pybus,https://www.data.gouv.fr/api/1/datasets/r/ab934941-2bd2-49e2-a83c-0dcddf95b1b9
+4,Réseau urbain Solea,Identifiants différents,À reprendre,https://proxy.transport.data.gouv.fr/resource/solea-mulhouse-gtfs-rt-service-alert
+4,Réseau urbain et scolaire SEMO,"4 sélecteurs sur 2 lignes, relevé périmé",Avis de ligne uniquement si flux frais,https://proxy.transport.data.gouv.fr/resource/seine-eure-semo-gtfs-rt-alerts
+4,Réseau urbain et scolaire Sankéo,Deux avis bornés,Information réseau Sankéo hors agence scolaire,https://www.data.gouv.fr/api/1/datasets/r/793437a0-d3df-4b77-89d5-72525d49800b
+5,Réseau urbain LiA,Message de test,Écarté,https://www.data.gouv.fr/api/1/datasets/r/06f3c928-b460-4bb9-bfb8-bd298279a5a1
+6,Réseau urbain SITAC,Enquête de satisfaction,Écartée,https://www.data.gouv.fr/api/1/datasets/r/a6086d6b-049b-4fe8-b52a-4bdcf863db83
+7,Réseau urbain Ar bus,Relevé périmé,À reprendre,https://www.data.gouv.fr/api/1/datasets/r/613f9061-2d91-4a59-bc9b-26b69428ff87
