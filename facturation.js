@@ -1,5 +1,5 @@
-// Convoyage Ultra — module Facturation (V224) : fiche par facture et par mission, vérification des totaux, validation, livre des recettes (CSV + PDF imprimable), texte pour Abby et brouillon Abby (si le navigateur l'autorise).
-// Règles : jamais de plaque ici ; Abby = brouillon seulement (jamais finalisé ni encaissé) ; livre = factures PAYÉES, à leur date de paiement.
+// Convoyage Ultra — module Facturation (V225) : fiche par facture et par mission, vérification des totaux, validation, livre des recettes (CSV + PDF imprimable), texte pour Abby, brouillon Abby, finalisation Abby (sur ton clic) et téléchargement du PDF Abby (si le navigateur l'autorise).
+// Règles : jamais de plaque ici ; Abby : brouillon automatique, mais finalisation UNIQUEMENT sur ton clic explicite (irréversible, numéro officiel) ; encaissement = rapprochement bancaire Abby, jamais géré ici ; livre = factures PAYÉES, à leur date de paiement.
 (function (root) {
   'use strict';
   const L = (k, d) => { try { const v = globalThis.CPAccount?.storage?.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } };
@@ -169,6 +169,34 @@
     await appelAbby('/v2/billing/' + encodeURIComponent(id) + '/lines', 'PATCH', { lines: lignes });
     envoyes[k] = { id, le: new Date().toISOString() }; E('cp_abby_envoye', envoyes); return id;
   }
+  // ---- Finalisation Abby (uniquement sur clic explicite dans l'interface, jamais automatique) ----
+  const finalisees = () => L('cp_abby_finalise', {});
+  async function finaliser(id) {
+    const info = await appelAbby('/v2/billing/' + encodeURIComponent(id));
+    if (info && info.finalizable === false) {
+      const msgs = (info.finalizeRequirements || []).map(x => x && x.message).filter(Boolean);
+      throw new Error(msgs.length ? msgs.join(' · ') : 'Facture non finalisable en l’état (vérifie-la dans Abby).');
+    }
+    const r = await appelAbby('/v2/billing/' + encodeURIComponent(id) + '/finalize', 'PATCH');
+    const numero = r && (r.number || r.numero || (r.billing && (r.billing.number || r.billing.numero))) || null;
+    const fin = finalisees(); fin[id] = { numero, le: new Date().toISOString() }; E('cp_abby_finalise', fin);
+    return numero;
+  }
+  // Téléchargement du PDF officiel Abby (document binaire : hors appelAbby, qui attend du JSON).
+  async function telechargerPdfAbby(id, nomFichier) {
+    const k = L('cp_abby_cle', ''); if (!k) throw new Error('Clé Abby non enregistrée');
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 20000);
+    try {
+      const r = await fetch(ABBY + '/v2/billing/' + encodeURIComponent(id) + '/download', { headers: { authorization: 'Bearer ' + k }, signal: c.signal });
+      if (!r.ok) throw new Error('Téléchargement Abby impossible (' + r.status + ')');
+      const blob = await r.blob(), url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = nomFichier || ('facture-' + id + '.pdf'); document.body.appendChild(a); a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 4000);
+      return true;
+    } catch (e) {
+      throw new Error(e && e.name === 'AbortError' ? 'Abby ne répond pas (20 s)' : (e && e.message === 'Failed to fetch' ? 'Le navigateur bloque le téléchargement : ouvre Convoyage Ultra dans un navigateur (pas dans l’application) pour récupérer le PDF.' : ((e && e.message) || 'Erreur de téléchargement Abby')));
+    } finally { clearTimeout(t); }
+  }
 
   // ---- Interface ----
   let ctx = null;
@@ -190,16 +218,33 @@
     const ligne = (a, b) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>';
     const verif = '<table class="tableau">' + ligne('Prestations — missions / facture', esc(eur(v.sp)) + ' / ' + (v.fp == null ? '?' : esc(eur(v.fp)))) + ligne('Frais — missions / facture', esc(eur(v.sf)) + ' / ' + (v.ff == null ? '?' : esc(eur(v.ff)))) + ligne('Missions — retrouvées / facture', v.liees.length + ' / ' + (fa.nb_trajets == null ? '?' : esc(fa.nb_trajets))) + '</table>' +
       (v.ok ? '<p>' + etiq('ok', 'Aucun écart') + '</p>' : '<p>' + (v.liees.length ? etiq('ko', 'À vérifier') : etiq('nv', 'Non vérifiable')) + '</p>' + (v.liees.length ? '' : '<p class="doux">Les missions de cette facture ne sont plus liées à elle dans l’application : les montants viennent de la facture Hiflow elle-même.</p>') + '<ul>' + v.probleme.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>');
-    const missions = v.liees.map((m, i) => { const x = v.fiches[i], k = m.platform + '|' + m.external_id, env = L('cp_abby_envoye', {})[k];
+    const missions = v.liees.map((m, i) => { const x = v.fiches[i], k = m.platform + '|' + m.external_id, env = L('cp_abby_envoye', {})[k], fin = env && finalisees()[env.id];
+      const boutonFinalise = env ? ('<button data-finalise="' + i + '" data-id="' + esc(env.id) + '"' + (fin ? ' disabled' : '') + '>' + (fin ? ('Finalisée n° ' + esc(fin.numero || '?')) : 'Finaliser dans Abby') + '</button>') : '';
+      const boutonPdf = fin ? ('<button class="second" data-pdf="' + i + '" data-id="' + esc(env.id) + '" data-num="' + esc(fin.numero || env.id) + '">Télécharger le PDF</button>') : '';
       return '<details class="carte"><summary><b>' + esc(lieuMission(m, 'origin')) + ' → ' + esc(lieuMission(m, 'destination')) + '</b> · ' + esc(eur(x.total)) + '</summary><table class="tableau">' + ligne(esc(x.prestation.designation), esc(eur(x.prestation.montant))) + x.frais.map(y => ligne(esc(y.designation) + ' <small>(débours)</small>', esc(eur(y.montant)))).join('') + '</table><p class="doux">Mission n° ' + esc(x.reference) + '</p>' +
-        '<div class="boutons"><button class="second" data-cop="' + i + '">Copier pour Abby</button><button data-abby="' + i + '"' + (env ? ' disabled' : '') + '>' + (env ? 'Brouillon déjà créé' : 'Brouillon Abby') + '</button></div></details>'; }).join('');
+        '<div class="boutons"><button class="second" data-cop="' + i + '">Copier pour Abby</button><button data-abby="' + i + '"' + (env ? ' disabled' : '') + '>' + (env ? 'Brouillon déjà créé' : 'Brouillon Abby') + '</button>' + boutonFinalise + boutonPdf + '</div></details>'; }).join('');
     ouvrirFeuille('<h2>Facture n° ' + esc(fa.numero || fa.external_id) + '</h2><p>' + esc(jourIso(fa.emise_le)) + ' · ' + esc(eur(fa.total)) + ' · ' + (fa.statut === 'payee' ? etiq('ok', 'payée' + (fa.payee_le ? ' le ' + jourIso(fa.payee_le) : '')) : etiq('nv', 'validée, en attente de paiement')) + '</p>' + verif +
       '<label><input type="checkbox" id="fCoche"' + (val ? ' checked' : '') + '> Facture vérifiée et validée par moi</label>' + missions + '<div class="boutons"><button class="second" id="fPdfF">Version PDF</button></div><p class="doux" id="fMsg"></p>');
     const msg = t => { const e = $id('fMsg'); if (e) e.textContent = t; };
     $id('fCoche').onchange = e => { valider(fa, e.target.checked); ctx.rafraichir(); };
     $id('fPdfF').onclick = () => { if (!ouvrirPage(pdfFacture(fa, v))) msg('Ouverture bloquée : autorise les fenêtres du site, puis réessaie.'); };
     ctx.contenu.querySelectorAll('[data-cop]').forEach(b => b.onclick = () => copier(texteAbby(v.fiches[+b.dataset.cop]), ctx.toast));
-    ctx.contenu.querySelectorAll('[data-abby]').forEach(b => b.onclick = async () => { const i = +b.dataset.abby; b.disabled = true; b.textContent = 'Envoi…'; try { await brouillon(v.fiches[i], v.liees[i]); b.textContent = 'Brouillon créé dans Abby'; msg('Brouillon créé : finalise-le toi-même dans Abby.'); } catch (e) { b.disabled = false; b.textContent = 'Brouillon Abby'; msg(e.message); } });
+    ctx.contenu.querySelectorAll('[data-abby]').forEach(b => b.onclick = async () => { const i = +b.dataset.abby; b.disabled = true; b.textContent = 'Envoi…'; try { await brouillon(v.fiches[i], v.liees[i]); msg('Brouillon créé : tu peux le finaliser ci-dessous quand tu veux.'); feuilleFacture(fa); } catch (e) { b.disabled = false; b.textContent = 'Brouillon Abby'; msg(e.message); } });
+    ctx.contenu.querySelectorAll('[data-finalise]').forEach(b => {
+      let arme = false, minuteur = null;
+      b.onclick = async () => {
+        if (!arme) { arme = true; b.textContent = 'Confirmer (irréversible, numéro officiel)'; minuteur = setTimeout(() => { arme = false; b.textContent = 'Finaliser dans Abby'; }, 8000); return; }
+        clearTimeout(minuteur); b.disabled = true; b.textContent = 'Finalisation…';
+        try { const numero = await finaliser(b.dataset.id); msg('Facture finalisée dans Abby : n° ' + (numero || '?') + '. Le PDF officiel est disponible ci-dessous.'); feuilleFacture(fa); }
+        catch (e) { b.disabled = false; arme = false; b.textContent = 'Finaliser dans Abby'; msg(e.message); }
+      };
+    });
+    ctx.contenu.querySelectorAll('[data-pdf]').forEach(b => b.onclick = async () => {
+      const txt = b.textContent; b.disabled = true; b.textContent = 'Téléchargement…';
+      try { await telechargerPdfAbby(b.dataset.id, 'FACTURE-' + (b.dataset.num || b.dataset.id) + '.pdf'); msg('PDF téléchargé.'); }
+      catch (e) { msg(e.message); }
+      finally { b.disabled = false; b.textContent = txt; }
+    });
   }
   function feuilleLivre() {
     const mois = livre(ctx.factures);
@@ -210,7 +255,7 @@
     if (b2) b2.onclick = () => { if (!ouvrirPage(pdfLivre(mois))) $id('fMsg').textContent = 'Ouverture bloquée : autorise les fenêtres du site, puis réessaie.'; };
   }
   function feuilleAbby() {
-    ouvrirFeuille('<h2>Réglage Abby</h2><p class="doux">La clé (Abby → Paramètres → Intégrations) reste sur cet appareil. Les brouillons ne sont jamais finalisés ni encaissés : tu le fais toi-même dans Abby.</p><input id="fCle" type="password" placeholder="Clé Abby" autocomplete="off" value="' + (L('cp_abby_cle', '') ? '••••••••' : '') + '"><div class="boutons"><button id="fCleOk">Enregistrer et tester</button><button class="danger" id="fCleNon">Effacer</button></div><p class="doux" id="fMsg"></p>');
+    ouvrirFeuille('<h2>Réglage Abby</h2><p class="doux">La clé (Abby → Paramètres → Intégrations) reste sur cet appareil. Les brouillons ne sont jamais finalisés automatiquement : la finalisation (numéro officiel, irréversible) ne se fait que lorsque tu cliques toi-même sur « Finaliser dans Abby ». L’encaissement reste géré uniquement par le rapprochement bancaire d’Abby.</p><input id="fCle" type="password" placeholder="Clé Abby" autocomplete="off" value="' + (L('cp_abby_cle', '') ? '••••••••' : '') + '"><div class="boutons"><button id="fCleOk">Enregistrer et tester</button><button class="danger" id="fCleNon">Effacer</button></div><p class="doux" id="fMsg"></p>');
     $id('fCleOk').onclick = async () => { const v = $id('fCle').value.trim(); if (v && !/^•+$/.test(v)) E('cp_abby_cle', v); $id('fMsg').textContent = 'Test en cours…'; try { await testerAbby(); $id('fMsg').textContent = 'Connexion Abby OK, client FREECARS trouvé.'; } catch (e) { $id('fMsg').textContent = e.message; } };
     $id('fCleNon').onclick = () => { E('cp_abby_cle', ''); E('cp_abby_client', ''); $id('fMsg').textContent = 'Clé effacée de cet appareil.'; };
   }
