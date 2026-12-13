@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-13T23:12:34.605359+00:00",
+ "generatedAt": "2026-12-13T23:22:41.852650+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
   "jybus-rumilly": {
@@ -10412,8 +10412,8 @@
   "reseau-urbain-pays-des-ecrins": {
    "network": "Réseau urbain Pays des Ecrins",
    "file": "reseau-urbain-pays-des-ecrins.zip",
-   "sha256": "efd9d89f24a02f2cd2d65b744fa9414ca48d424516d26cd16794a0b50243de1f",
-   "bytes": 6751,
+   "sha256": "a1eba48cf2c5633959ee826a00c096427f57abcae7ac18d929a846784ffff4d2",
+   "bytes": 27087,
    "origin": "https://transport.data.gouv.fr/resources/83467/download",
    "dataset": "Réseau urbain Pays des Ecrins",
    "resource": "CCPE_Transports publics théoriques",
@@ -10425,17 +10425,17 @@
    "agency_ids": [
     "1"
    ],
-   "routes": 5,
-   "trips": 33,
-   "stop_times": 397,
-   "stops": 28,
+   "routes": 6,
+   "trips": 169,
+   "stop_times": 2358,
+   "stops": 52,
    "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:40.587562+00:00",
-   "active_services_60d": 2,
+   "importedAt": "2026-12-13T23:22:41.817685+00:00",
+   "active_services_60d": 6,
    "bounds": [
     44.724626,
-    6.48713931025,
-    44.8686388751,
+    6.47964226002,
+    44.8763286131,
     6.595113
    ]
   },
@@ -12570,8 +12570,8 @@
   "reseau-urbain-aleo": {
    "network": "Réseau urbain Aléo",
    "file": "reseau-urbain-aleo.zip",
-   "sha256": "730e62a5fbb47330aebfba062d1c4ecc19afe2cc6b730b16ca38188373722f4d",
-   "bytes": 171198,
+   "sha256": "c8bac44a4f8f9e8bbfca129e13fc1baa01ec847b2b5121df2193dbe77967c5ed",
+   "bytes": 171461,
    "origin": "https://transport.data.gouv.fr/resources/83839/download",
    "dataset": "Réseau urbain Aléo",
    "resource": "GTFS Théorique Aleo",
@@ -12584,11 +12584,11 @@
     "01"
    ],
    "routes": 11,
-   "trips": 935,
-   "stop_times": 28619,
+   "trips": 942,
+   "stop_times": 28657,
    "stops": 468,
    "source_updated_at": null,
-   "importedAt": "2026-12-06T16:02:33.530990+00:00",
+   "importedAt": "2026-12-13T23:22:41.713453+00:00",
    "active_services_60d": 9,
    "bounds": [
     46.5062,
@@ -13830,8 +13830,8 @@
   "navette-saisonniere-meribus": {
    "network": "Navette saisonnière Méribus",
    "file": "navette-saisonniere-meribus.zip",
-   "sha256": "cad5d072851c8afc604e093ed532ccacab25f880f9df5ce9e72a5ced950b00fd",
-   "bytes": 43854,
+   "sha256": "4ae0ba0950c8fac3dab5ce3269a79a3d917175fd84d92fcf5489160a6fef5b87",
+   "bytes": 54093,
    "origin": "https://transport.data.gouv.fr/resources/82682/download",
    "dataset": "Navette saisonnière Méribus",
    "resource": "MERIBUS HIVER 2026 2027",
@@ -13844,11 +13844,11 @@
     "1"
    ],
    "routes": 6,
-   "trips": 576,
-   "stop_times": 6051,
-   "stops": 103,
+   "trips": 687,
+   "stop_times": 7427,
+   "stops": 105,
    "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:33.353347+00:00",
+   "importedAt": "2026-12-13T23:22:41.672277+00:00",
    "active_services_60d": 10,
    "bounds": [
     45.370023,
@@ -15450,8 +15450,8 @@
   "reseau-urbain-alesy": {
    "network": "Réseau urbain Alesy",
    "file": "reseau-urbain-alesy.zip",
-   "sha256": "fbf3b16b51225270b97268f0de9942e3db5c74e3fd88663d716de26aef06d1a7",
-   "bytes": 222407,
+   "sha256": "ff5bec8facb722f103303bedf04df8c01721961715dcb79a2b1a0274b53c4d80",
+   "bytes": 235778,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/b9a0f32e-4386-454c-8759-b82653fa861e",
    "dataset": "Réseau urbain Alesy",
    "resource": "gtfs-is-20261123.zip",
@@ -15464,11 +15464,11 @@
     "1"
    ],
    "routes": 123,
-   "trips": 1444,
-   "stop_times": 24898,
-   "stops": 2490,
+   "trips": 1602,
+   "stop_times": 27015,
+   "stops": 2494,
    "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:41.961633+00:00",
+   "importedAt": "2026-12-13T23:22:41.805820+00:00",
    "active_services_60d": 48,
    "bounds": [
     43.910552,
@@ -15870,8 +15870,8 @@
   "reseau-urbain-capbus": {
    "network": "Réseau urbain Cap’Bus",
    "file": "reseau-urbain-capbus.zip",
-   "sha256": "184ca076bb6f33a51ff836140dd508271e9b3828632500df57658cb20b1b403b",
-   "bytes": 92633,
+   "sha256": "bcf0e97a7763daee764db9ce0b0cbf01eff626b4ed3636707d803447ccc60040",
+   "bytes": 150685,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/8ce8ad14-836e-427d-bb43-a6ce0ab5ecda",
    "dataset": "Réseau urbain Cap’Bus",
    "resource": "GTFS CapBus",
@@ -15884,11 +15884,11 @@
     "Carpostal Agde"
    ],
    "routes": 6,
-   "trips": 499,
-   "stop_times": 10677,
+   "trips": 846,
+   "stop_times": 18412,
    "stops": 258,
    "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:51.536754+00:00",
+   "importedAt": "2026-12-13T23:22:41.852650+00:00",
    "active_services_60d": 8,
    "bounds": [
     43.274083,
@@ -18054,8 +18054,8 @@
   "reseau-paco": {
    "network": "Réseau PACO",
    "file": "reseau-paco.zip",
-   "sha256": "b3c20ee1003a249e35a60607899c37eef2a7a0fc52aa7a833b4e982d435ac60d",
-   "bytes": 8430,
+   "sha256": "a483bae0517553df12bbeae38b036ad8688fa7d0520f523a75059db85feb3de1",
+   "bytes": 11427,
    "origin": "https://transport.data.gouv.fr/resources/84341/download",
    "dataset": "Réseau PACO",
    "resource": "GTFS PACO - horaires théoriques (mis à jour automatiquement)",
@@ -18068,24 +18068,24 @@
     "PACO"
    ],
    "bounds": [
-    43.127798,
+    43.127938,
     -1.6699065,
-    49.4922332,
+    51.031716,
     7.2098454
    ],
-   "routes": 12,
-   "trips": 34,
-   "stop_times": 178,
-   "stops": 34,
+   "routes": 17,
+   "trips": 71,
+   "stop_times": 382,
+   "stops": 41,
    "source_updated_at": null,
-   "importedAt": "2026-12-09T16:04:15.134200+00:00",
-   "active_services_60d": 19
+   "importedAt": "2026-12-13T23:22:41.678807+00:00",
+   "active_services_60d": 21
   },
   "reseau-urbain-eva-d": {
    "network": "Réseau urbain EVA'D",
    "file": "reseau-urbain-eva-d.zip",
-   "sha256": "5e8b422a7edb9a236c7275011c26d44a533a99bf33eeb67139de69d2678949bb",
-   "bytes": 223702,
+   "sha256": "7046cb48f7dfbb6e612f51e88c231d241cc863e0e6dfaf496bce5443d52e2df2",
+   "bytes": 237438,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/429c8587-676a-4ed3-8279-e67403bc36f4",
    "dataset": "Réseau urbain EVA'D",
    "resource": "Données GTFS réseau EVA'D",
@@ -18104,12 +18104,12 @@
     6.840646
    ],
    "routes": 10,
-   "trips": 901,
-   "stop_times": 25387,
+   "trips": 965,
+   "stop_times": 27084,
    "stops": 736,
    "source_updated_at": null,
-   "importedAt": "2026-12-09T16:04:15.375145+00:00",
-   "active_services_60d": 30
+   "importedAt": "2026-12-13T23:22:41.755886+00:00",
+   "active_services_60d": 28
   },
   "agence-ruban": {
    "network": "Agence Ruban",
