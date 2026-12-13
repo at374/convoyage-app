@@ -9,6 +9,13 @@ on:
       - 'transport-mission-hub.js'
       - 'transport-hub-local-worker.js'
       - 'tests/annecy-annemasse-real-gtfs.test.cjs'
+      - 'tests/transport-mission-hub.test.cjs'
+      - 'data/staging/valloire-*.json'
+      - 'scripts/check_valloire_readiness.py'
+      - 'scripts/match_valloire_stops.py'
+      - 'scripts/valloire_schedule_rows.py'
+      - 'scripts/test_match_valloire_stops.py'
+      - 'scripts/test_valloire_schedule_rows.py'
       - '.github/workflows/ign-live-smoke.yml'
   workflow_dispatch:
 permissions:
