@@ -2,7 +2,7 @@
    se font ICI, hors du fil de l'écran (l'application ne se fige plus pendant le calcul). Résultat identique au calcul
    sur le fil principal : mêmes fonctions (transport-gtfs-loader / -index / -fares). */
 'use strict';
-importScripts('transport-catalogue.js','transport-gtfs-index.js?v=rt-direction-20261213','transport-gtfs-time.js','transport-gtfs-federation.js?v=diverse-local-20261208b','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=low-memory-20261204','transport-gtfs-flex-courses.js?v=zones-20261213');
+importScripts('transport-catalogue.js','transport-gtfs-index.js?v=rt-direction-20261213','transport-gtfs-time.js','transport-gtfs-federation.js?v=savoie-20261213','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=low-memory-20261204','transport-gtfs-flex-courses.js?v=zones-20261213');
 const feeds=new Map();
 // 11/12/2026 (Laurent : « worker de calcul en échec » répété, confirmé sur bonne connexion — donc pas un
 // problème réseau comme supposé jusqu'ici, mais le décodage CPU d'un flux GTFS qui recommence à chaque
@@ -186,7 +186,7 @@ const runCorrespondances=async data=>{
    if(CPGTFSFederation.crossNetworkTripsWithLocalTransfer){
     try{
      const urlsFor=id=>(id===loaded[j].source.datasetId?loaded[j].__urls:(id===loaded[i].source.datasetId?loaded[i].__urls:[]));
-     const c2=CPGTFSFederation.crossNetworkTripsWithLocalTransfer([loaded[i],loaded[j]],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes});
+     const c2=CPGTFSFederation.crossNetworkTripsWithLocalTransfer([loaded[i],loaded[j]],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes,stationMaxWaitMinutes:90});
      rows.push(...c2.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,networkUrls:urlsFor(l.networkId),serviceDate:l.date||date}))})));
     }catch(_){}
    }

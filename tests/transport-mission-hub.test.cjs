@@ -2560,3 +2560,52 @@ test('SEMO · deux lignes ciblées, relevé périmé ignoré',()=>{
  assert.equal(H.noticesAtDeparture(feed,{routeId:'ATOUMOD006:Line:99:LOC',departure:now}).length,0);
  assert.equal(H.gtfsLineNotices(bytes,1797169688000,agency),null);
 });
+
+test('Valloire · ouverture à 10 h, limite de livraison et conduite hors autoroute',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const src=fs.readFileSync(require.resolve('../app.js'),'utf8');
+ const block=src.slice(src.indexOf('  async function avantRouteSansPeage('),src.indexOf('  async function actualiserAvantsSansPeage('));
+ const ts=t=>'2026-12-16T'+t+':00+01:00';
+ const mission={pickup_start:ts('10:00'),delivery_end:ts('15:00')};
+ const simulate=async motorway=>{
+  const ctx={G:{coordonnees:()=>({lat:45,lng:6,precision:'gps'})},avantRoutes:new Map(),AbortController,setTimeout,clearTimeout,
+   fetch:async(url,request)=>{
+    const auto=JSON.parse(request.body).costing_options.auto;
+    assert.equal(auto.exclude_highways,true);
+    assert.equal(auto.exclude_tolls,true);
+    return {ok:true,json:async()=>({trip:{summary:{has_toll:false,has_highway:motorway,time:14400},legs:[{maneuvers:[]}]}})};
+   }};
+  const {route,limit}=vm.runInNewContext(block+';({route:avantRouteSansPeage,limit:limitePriseEnChargeSansPeage})',ctx);
+  return limit(mission,mission.pickup_start,await route(mission));
+ };
+ const valid=await simulate(false),unknown=await simulate(true);
+ assert.equal(Date.parse(valid.iso),Date.parse(ts('10:45')));
+ assert.equal(unknown.dureeAConfirmer,true);
+ assert.equal(Date.parse(unknown.iso),Date.parse(ts('15:00')));
+ const j={legs:[{kind:'ride',mode:'Bus',departure:ts('08:55'),arrival:ts('10:15')}]};
+ assert.equal(H.assess(j,{latestArrival:unknown.iso,convoyageSansPeageAVerifier:true}).feasible,false);
+});
+
+test('S40 · recherche Annecy – Valloire dans les deux sens avec deux changements',async()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const L=require('../transport-gtfs-loader.js'),G=require('../transport-gtfs-index.js');
+ const date='2026-12-16',A={lat:45.902047,lon:6.121826},V={lat:45.164081,lon:6.427617};
+ const fetcher=async url=>{
+  const file=url.split('/').pop();
+  if(!['national-sncf-aura.zip','savoie-s40.zip'].includes(file))return new Response(null,{status:404});
+  return new Response(fs.readFileSync(path.join(__dirname,'../data/gtfs',file)));
+ };
+ const provider=H.makeProviders({CPGTFSLoader:L,CPGTFSIndex:G,CPGTFSTime:require('../transport-gtfs-time.js'),CPGTFSFederation:require('../transport-gtfs-federation.js')},{fetcher}).local_correspondances;
+ const search=(from,to,h)=>provider.run({label:'Aller',from,to,walkMaxMeters:3000,latestArrival:date+'T'+h+':00+01:00',marginMinutes:5});
+ const ts=t=>Date.parse(date+'T'+t+':00+01:00');
+ assert.equal((await search(A,V,'10:00')).length,0);
+ const routes=await search(A,V,'10:45');
+ const match=routes.filter(j=>Date.parse(j.legs[0].departure)===ts('05:48')&&Date.parse(j.legs.at(-1).arrival)===ts('10:15'));
+ assert.equal(match.length,1);
+ assert.deepEqual(match[0].legs.map(l=>l.line),['K21','P31','S40']);
+ assert.match(match[0].legs[0].to,/Chambéry/);
+ assert.match(match[0].legs[1].to,/Saint-Michel/);
+ assert.equal(match[0].legs[2].to,'Centre');
+ assert.ok(match[0].legs.every(l=>l.fromPoint&&l.toPoint));
+ assert.ok((await search(V,A,'22:00')).some(j=>j.legs[0].from==='Centre'&&j.legs.at(-1).to==='Annecy'));
+});

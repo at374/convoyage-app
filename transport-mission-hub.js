@@ -343,9 +343,14 @@ function fromGTFS(rows,network='Réseau local'){
  selected.push(...[...directVariants.values()].flatMap(variants=>variants.map(x=>x.r)));
  return selected.map(r=>{
   const raw=Array.isArray(r.legs)&&r.legs.length?r.legs:[{line:r.line,network:r.network,from:r.originStop?.name||r.from,to:r.destinationStop?.name||r.to,departure:r.departure,arrival:r.arrival}];
+  // Un changement interne et un changement de réseau ont deux lieux distincts.
+  const localFirst=r.transferKind==='local-then-nearby-stops';
+  const three=raw.length===3&&(localFirst||r.transferKind==='nearby-stops-then-local');
+  const starts=three?[r.originStop,localFirst?r.localTransferStop:r.transferDestinationStop,localFirst?r.transferDestinationStop:r.localTransferStop]:null;
+  const ends=three?[localFirst?r.localTransferStop:r.transferStop,localFirst?r.transferStop:r.localTransferStop,r.destinationStop]:null;
   const legs=raw.map((l,i)=>{
-   const start=i===0?r.originStop:(r.legs?.length===2?(r.interNetwork?r.transferDestinationStop:r.transferStop):null);
-   const end=i===raw.length-1?r.destinationStop:(r.transferStop||null);
+   const start=three?starts[i]:i===0?r.originStop:(r.legs?.length===2?(r.interNetwork?r.transferDestinationStop:r.transferStop):null);
+   const end=three?ends[i]:i===raw.length-1?r.destinationStop:(r.transferStop||null);
    const provider=l.network||r.network||network;
    const rawType=l.routeType??(r.legs?.length?undefined:r.routeType);
    const type=rawType==null||String(rawType).trim()===''?NaN:Number(rawType);
@@ -3321,7 +3326,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=zones-20261213');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=savoie-20261213');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -3635,7 +3640,7 @@ function makeProviders(r,opts={}){
      for(const x of rows){
       if(!(w.arriveBy?sec(x.arrival)<=sec(limitClock):sec(x.departure)>=sec(limitClock)))continue;
       const key=String(x.tripId||'')+'|'+date;
-      const access=Number(x.accessDistanceMeters),egress=Number(x.egressDistanceMeters);
+      const access=Number(x.accessDistanceMeters??x.originStop?.distanceMeters),egress=Number(x.egressDistanceMeters??x.destinationStop?.distanceMeters);
       if(!key||!Number.isFinite(access)||!Number.isFinite(egress))continue;
       const score=access+egress,previous=best.get(key);
       // Même règle que walkDetour : le filtre accès+sortie contre la marche directe élimine déjà le bruit
@@ -3948,7 +3953,7 @@ function makeProviders(r,opts={}){
           try{
            const uI=netUrls.get(loaded[i].source.datasetId)||[],uJ=netUrls.get(loaded[j].source.datasetId)||[];
            const urlsFor=id=>(id===loaded[j].source.datasetId?uJ:(id===loaded[i].source.datasetId?uI:[]));
-           const c2=r.CPGTFSFederation.crossNetworkTripsWithLocalTransfer([loaded[i],loaded[j]],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes});
+           const c2=r.CPGTFSFederation.crossNetworkTripsWithLocalTransfer([loaded[i],loaded[j]],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes,stationMaxWaitMinutes:90});
            rows.push(...c2.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,networkUrls:urlsFor(l.networkId),serviceDate:l.date||date}))})));
           }catch(_){}
          }
@@ -4020,7 +4025,7 @@ function makeProviders(r,opts={}){
      const best=new Map();
      for(const x of out){
       const key=String(x.tripId||'')+'|'+(x.date||x.serviceDate||'');
-      const access=Number(x.accessDistanceMeters),egress=Number(x.egressDistanceMeters);
+      const access=Number(x.accessDistanceMeters??x.originStop?.distanceMeters),egress=Number(x.egressDistanceMeters??x.destinationStop?.distanceMeters);
       const score=Number.isFinite(access)&&Number.isFinite(egress)?access+egress:Infinity;
       const previous=best.get(key);
       if(!previous||score<previous.score)best.set(key,{x,score});

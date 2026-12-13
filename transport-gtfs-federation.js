@@ -190,10 +190,32 @@ function crossNetworkTripsWithLocalTransfer(feeds,date,origin,destination,window
  // transport-hub-local-worker.js) d'attacher les bonnes URLs GTFS/« Tous les horaires » par jambe, exactement
  // comme crossNetworkTrips le fait déjà pour ses propres trajets à 2 jambes.
  const netTag=feed=>{const id=feed.source.datasetId||feed.source.resourceId;return {id,name:feed.source.network||id};};
+ // Pour deux trajets SNCF suivis ou précédés d'un car de station, chercher
+ // la jonction sur les arrêts du car réellement desservis dans la fenêtre.
+ const railPair=(rail,bus)=>netTag(rail).id==='sncf_ter'&&/^savoie_s\d/.test(netTag(bus).id);
+ const stationWait=options.stationMaxWaitMinutes??maxWaitMinutes;
+ if(!Number.isFinite(stationWait)||stationWait<minTransferMinutes)throw Error('Invalid rail transfer interval');
+ const railCombos=(rail,bus,boundary,point,outbound)=>{
+  const endpoint=new Map(g.nearbyStops(rail.index,point.lat,point.lon,radiusMeters).map(s=>[s.stopId,s]));
+  if(!endpoint.size)return [];
+  const stations=new Map();
+  for(const id of boundary.keys()){
+   const stop=bus.index.stopById.get(id);
+   if(!stop||!stop.stop_lat||!stop.stop_lon)continue;
+   for(const station of g.nearbyStops(rail.index,Number(stop.stop_lat),Number(stop.stop_lon),transferRadiusMeters))
+    stations.set(station.stopId,station);
+  }
+  if(!stations.size)return [];
+  const raw=g.transferCandidates(rail.files,rail.index,date,outbound?endpoint:stations,outbound?stations:endpoint,
+   {...clock.serviceWindow(rail.files,date,window),minTransferMinutes,maxWaitMinutes:stationWait,maxLegs,timeBudgetMs:remaining()});
+  if(raw.searchTruncated)searchTruncated=true;
+  return clock.datedTransferTrips(rail.files,rail.index,raw.journeys,window);
+ };
  const originSide=(localFeed,otherFeed)=>{
   if(timeLeft())return void(searchTruncated=true);
   const localNet=netTag(localFeed),otherNet=netTag(otherFeed);
-  let hubs;try{hubs=g.nearbyStops(otherFeed.index,origin.lat,origin.lon,localTransferRadiusMeters);}catch(_){return;}
+  const rail=railPair(localFeed,otherFeed);
+  let hubs;try{hubs=rail?[null]:g.nearbyStops(otherFeed.index,origin.lat,origin.lon,localTransferRadiusMeters);}catch(_){return;}
   if(!hubs.length)return;
   const destinations=new Map(g.nearbyStops(otherFeed.index,destination.lat,destination.lon,radiusMeters).map(s=>[s.stopId,s]));
   if(!destinations.size)return;
@@ -203,7 +225,8 @@ function crossNetworkTripsWithLocalTransfer(feeds,date,origin,destination,window
   for(const hub of hubs.slice(0,maxLocalCandidates)){
    if(timeLeft())return void(searchTruncated=true);
    let combos;
-   try{
+   if(rail)combos=railCombos(localFeed,otherFeed,second,origin,true);
+   else try{
     // nearbyTransferTrips() renvoie des horaires GTFS bruts (« 09:00:00 », parfois > 24:00:00), pas des
     // horodatages absolus — comme pour la correspondance interne au réseau déjà utilisée ailleurs
     // (transport-mission-hub.js ligne ~2398-2399), il faut les dater via datedTransferTrips() avant de
@@ -213,7 +236,7 @@ function crossNetworkTripsWithLocalTransfer(feeds,date,origin,destination,window
     if(raw.searchTruncated)searchTruncated=true;
     combos=clock.datedTransferTrips(localFeed.files,localFeed.index,raw.journeys,window);
    }catch(_){continue;}
-   for(const combo of combos.slice(0,maxLocalCandidates)){
+   for(const combo of rail?combos:combos.slice(0,maxLocalCandidates)){
     if(timeLeft())return void(searchTruncated=true);
     const comboArrival=Date.parse(combo.arrival);
     if(!Number.isFinite(comboArrival)||!validPoint(combo.destinationStop))continue;
@@ -224,7 +247,7 @@ function crossNetworkTripsWithLocalTransfer(feeds,date,origin,destination,window
      for(const leg of legs){
       const departure=Date.parse(leg.departure),waitMs=departure-comboArrival;
       if(!Number.isFinite(departure)||waitMs<minTransferMinutes*60000)continue;
-      if(waitMs>maxWaitMinutes*60000)break;
+      if(waitMs>(rail?stationWait:maxWaitMinutes)*60000)break;
       journeys.push({tripId:JSON.stringify([combo.tripId,leg.tripId]),
        networkId:JSON.stringify([localNet.id,otherNet.id]),network:localNet.name+' → '+otherNet.name,
        date,serviceDate:date,
@@ -253,7 +276,8 @@ function crossNetworkTripsWithLocalTransfer(feeds,date,origin,destination,window
  const destinationSide=(localFeed,otherFeed)=>{
   if(timeLeft())return void(searchTruncated=true);
   const localNet=netTag(localFeed),otherNet=netTag(otherFeed);
-  let hubs;try{hubs=g.nearbyStops(otherFeed.index,destination.lat,destination.lon,localTransferRadiusMeters);}catch(_){return;}
+  const rail=railPair(localFeed,otherFeed);
+  let hubs;try{hubs=rail?[null]:g.nearbyStops(otherFeed.index,destination.lat,destination.lon,localTransferRadiusMeters);}catch(_){return;}
   if(!hubs.length)return;
   const origins=new Map(g.nearbyStops(otherFeed.index,origin.lat,origin.lon,radiusMeters).map(s=>[s.stopId,s]));
   if(!origins.size)return;
@@ -263,13 +287,14 @@ function crossNetworkTripsWithLocalTransfer(feeds,date,origin,destination,window
   for(const hub of hubs.slice(0,maxLocalCandidates)){
    if(timeLeft())return void(searchTruncated=true);
    let combos;
-   try{
+   if(rail)combos=railCombos(localFeed,otherFeed,first,destination,false);
+   else try{
     const raw=g.nearbyTransferTrips(localFeed.files,localFeed.index,date,hub,destination,transferRadiusMeters,
      {minTransferMinutes,maxWaitMinutes,timeBudgetMs:remaining()});
     if(raw.searchTruncated)searchTruncated=true;
     combos=clock.datedTransferTrips(localFeed.files,localFeed.index,raw.journeys,window);
    }catch(_){continue;}
-   for(const combo of combos.slice(0,maxLocalCandidates)){
+   for(const combo of rail?combos:combos.slice(0,maxLocalCandidates)){
     if(timeLeft())return void(searchTruncated=true);
     const comboDeparture=Date.parse(combo.departure);
     if(!Number.isFinite(comboDeparture)||!validPoint(combo.originStop))continue;
@@ -280,7 +305,7 @@ function crossNetworkTripsWithLocalTransfer(feeds,date,origin,destination,window
      for(const leg of legs){
       const arrival=Date.parse(leg.arrival),waitMs=comboDeparture-arrival;
       if(!Number.isFinite(arrival)||waitMs<minTransferMinutes*60000)continue;
-      if(waitMs>maxWaitMinutes*60000)continue;
+      if(waitMs>(rail?stationWait:maxWaitMinutes)*60000)continue;
       journeys.push({tripId:JSON.stringify([leg.tripId,combo.tripId]),
        networkId:JSON.stringify([otherNet.id,localNet.id]),network:otherNet.name+' → '+localNet.name,
        date,serviceDate:date,
