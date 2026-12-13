@@ -2464,7 +2464,7 @@ const LINE_NOTICE_FEEDS={
  "agglobus_aubagne":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
  "aixenbus_aix":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
  "rtm_marseille":{url:"https://www.data.gouv.fr/api/1/datasets/r/9799f202-e810-435e-85f6-c22e0b86359e"},
- "astuce_rouen":{url:"https://www.data.gouv.fr/api/1/datasets/r/f5127667-1005-4515-b8d9-a2169ee83097",agency:"TCAR"},
+ "astuce_rouen":{url:"https://www.data.gouv.fr/api/1/datasets/r/f5127667-1005-4515-b8d9-a2169ee83097",agency:["TCAR","TAE","TNI"],extraUrl:"https://www.data.gouv.fr/api/1/datasets/r/4e1dd875-8a01-4636-9f32-7f7f60a79d1f"},
  "star_rennes":{url:"https://proxy.transport.data.gouv.fr/resource/star-rennes-integration-gtfs-rt-alerts"},
  "zou_express_nord":{url:"https://www.data.gouv.fr/api/1/datasets/r/41357ed5-23be-4db7-b5d3-874f8762152c"},
  "zou-express-paca":{url:"https://www.data.gouv.fr/api/1/datasets/r/41357ed5-23be-4db7-b5d3-874f8762152c"},
@@ -2570,13 +2570,17 @@ function readLineNotices({first,nested,string,number},feed,now,agency){
   for(const value of alert.get(5)||[]){
    const target=nested(value),route=string(first(target,2));
    // Ne pas généraliser à la ligne une alerte limitée à un arrêt, une course ou un sens.
-   if(!target||[...target.keys()].some(k=>k!==1&&k!==2&&k!==5))continue;
+   if(!target||[...target.keys()].some(k=>k!==1&&k!==2&&k!==5&&k!==6))continue;
    const stop=string(first(target,5));
    if((target.has(5)&&!stop)||(target.has(2)&&!route)||(!route&&!stop))continue;
-   if(target.has(1)&&(!agency||string(first(target,1))!==agency))continue;
+   const direction=first(target,6);
+   if(target.has(6)&&(!route||target.get(6).length!==1||(direction!==0n&&direction!==1n)))continue;
+   const operator=string(first(target,1));
+   if(target.has(1)&&(!operator||!(Array.isArray(agency)?agency.includes(operator):operator===agency)))continue;
    const map=route?routes:stops,key=route||stop;
    if(!map.has(key))map.set(key,[]);
-   map.get(key).push({stop,periods,message:message.length>450?message.slice(0,447)+'…':message});
+   map.get(key).push({stop,periods,direction:direction===undefined?null:String(direction),
+    operator:Array.isArray(agency)?operator:'',message:message.length>450?message.slice(0,447)+'…':message});
   }
  }
  return {timestamp,routes,stops};
@@ -2587,7 +2591,9 @@ function noticesAtDeparture(snapshot,row){
  const messages=new Set();
  const line=snapshot.routes.get(row.routeId)||[];
  const boarding=row.from&&snapshot.stops?.get(row.from);
- for(const {stop,periods,message} of boarding?line.concat(boarding):line){
+ for(const {stop,periods,message,direction,operator} of boarding?line.concat(boarding):line){
+  if(operator&&operator!==row.agencyId)continue;
+  if(direction!=null&&direction!==row.directionId)continue;
   if(stop&&stop!==row.from)continue;
   if(!periods.length||periods.some(([start,end])=>start<=departure&&departure<end))messages.add(message);
  }
@@ -3087,6 +3093,7 @@ function makeProviders(r,opts={}){
  const fetcher=opts.fetcher||((url,init)=>gtfsCacheFetch(r,url,init));
  const noticeSnapshots=new Map();
  function fetchLineNotices(source){
+  if(source.extraUrl)return Promise.all([source.url,source.extraUrl].map(url=>fetchLineNotices({url,agency:source.agency})));
   const now=Date.now(),previous=noticeSnapshots.get(source.url);
   if(previous&&now-previous.at<60000)return previous.promise;
   const promise=Promise.resolve().then(async()=>{
@@ -3184,7 +3191,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=rt-lines-20261212');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=rt-direction-20261213');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -3534,16 +3541,22 @@ function makeProviders(r,opts={}){
       }
      }
      if(notices){
-      const snapshot=await notices;
-      if(snapshot&&!signal?.aborted&&Date.now()-snapshot.timestamp<=BOARDING_REALTIME_MAX_AGE){
+      const snapshots=[].concat(await notices).filter(x=>x&&Date.now()-x.timestamp<=BOARDING_REALTIME_MAX_AGE);
+      if(snapshots.length&&!signal?.aborted){
        for(const journey of journeys){
         if(journey.legs.length!==1)continue;
         const leg=journey.legs[0],row=leg.gtfsRaw;
         if(!row)continue;
         const routeId=noticeRoute(row.routeId,noticeSource?noticeSource.format:realtimeSource?.format);
         const from=noticeSource?.format==='ALEOP_NOTICE'?row.from?.match(/^ALEOP:Quay:([^:]+)$/)?.[1]:row.from;
-        const messages=noticesAtDeparture(snapshot,{routeId,from,departure:row.departure});
-        if(messages.length)leg.gtfsLineNotices={timestamp:snapshot.timestamp,messages};
+        const messages=new Set();
+        let timestamp=Infinity;
+        for(const snapshot of snapshots){
+         const matching=noticesAtDeparture(snapshot,{routeId,from,departure:row.departure,directionId:row.directionId,agencyId:row.agencyId});
+         if(matching.length)timestamp=Math.min(timestamp,snapshot.timestamp);
+         for(const message of matching)messages.add(message);
+        }
+        if(messages.size)leg.gtfsLineNotices={timestamp,messages:[...messages]};
        }
       }
      }
