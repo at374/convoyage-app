@@ -2509,3 +2509,23 @@ test('Avis de course · suppression limitée à la course, au sens, au quai et �
  assert.equal(read(feed('A',str(3,'20261212'))).unavailable,false);
  assert.deepEqual(read(feed('A',[],4)),{messages:['Avis'],unavailable:false});
 });
+for(const x of require('./fixtures/pan36.json'))test('PAN 36 · '+x.network,()=>{
+ const varint=value=>{const bytes=[];let left=BigInt(value);while(left>127n){bytes.push(Number(left&127n)|128);left>>=7n;}return [...bytes,Number(left)];};
+ const number=(field,value)=>[field*8,...varint(value)];
+ const block=(field,payload)=>[field*8+2,...varint(payload.length),...payload];
+ const str=(field,value)=>block(field,[...Buffer.from(value)]);
+ const tilt=x.id===465,raw=v=>tilt?v.slice(5):v;
+ const trip=[...str(1,raw(x.trip)),...str(3,x.date),...str(5,raw(x.route))];
+ const event=[...(x.delay===null?[]:number(1,x.delay)),...number(2,x.forecast)];
+ const stop=[...str(4,raw(x.stop)),...block(3,event)];
+ const update=[...block(1,trip),...block(2,stop)];
+ const bytes=new Uint8Array([...block(1,number(3,x.stamp)),...block(2,block(3,update))]);
+ const row={tripId:x.trip,routeId:x.route,from:x.stop,serviceDate:x.serviceDate,departure:x.serviceDate+'T'+x.clock+'+01:00',uniqueBoarding:true};
+ const format=tilt?'TILT':x.id===453?undefined:x.delay===null?'ZENBUS':'EXACT';
+ const check=(r,age=0)=>H.gtfsBoardingUpdate(r,H.gtfsRealtimeDepartures(bytes,x.stamp*1000+age),format,tilt?'sameDay':x.delay===null);
+ assert.equal(check(row)?.minutes,x.minutes);
+ assert.equal(check(row,301000),null);
+ for(const change of [{routeId:'wrong'},{from:'wrong'},{tripId:'wrong'},{frequencyBased:true},{uniqueBoarding:false},{serviceDate:'2026-12-10'}])
+  assert.equal(check({...row,...change}),null);
+ if(tilt)assert.equal(check({...row,from:raw(x.stop)}),null);
+});
