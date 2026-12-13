@@ -1110,10 +1110,13 @@ console.log('PASS: Agenda click refreshes visible mission, uses new button, conf
  const fs=require('node:fs'),path=require('node:path');
  const index=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
  const sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');
- for(const asset of ['app.js?v=afacturer-lieu-fix-20261213','transport-mission-hub.js?v=escargot-rt34-20261213']){
+ const app=index.match(/<script\s+src="(app\.js\?v=[a-zA-Z0-9._-]+)"/)?.[1];
+ assert.ok(app && app!=='app.js?v=afacturer-lieu-fix-20261213','app.js needs a fresh version');
+ for(const asset of [app,'transport-mission-hub.js?v=escargot-rt34-20261213']){
   assert.ok(index.includes(asset),'index.html must load '+asset);
   assert.ok(sw.includes(asset),'service worker must precache '+asset);
  }
- assert.match(sw,/const CACHE = 'cp-app-escargot-rt34-20261213-v498'/);
+ const revision=sw.match(/const CACHE = 'cp-app-[a-zA-Z0-9._-]+-v([0-9]+)'/)?.[1];
+ assert.ok(Number(revision)>=499,'cache revision must include the billing total update');
  console.log('PASS: changed mission and transport modules receive fresh web and service-worker cache versions');
 }
