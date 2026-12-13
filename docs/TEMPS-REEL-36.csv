@@ -1,0 +1,11 @@
+Couronne,Réseau,Fichier local,Triplets communs,Décision,API GTFS-RT
+0,Navettes saisonnières Tignes,navettes-tignes.zip,8,Direct · seulement les départs datés du calendrier local,https://www.data.gouv.fr/api/1/datasets/r/a93d2e49-c4c3-4f8c-8e03-ce346c2d53b2
+0,Réseau urbain L'va,reseau-urbain-l-va.zip,55,Secours,https://www.data.gouv.fr/api/1/datasets/r/4e87a135-b46e-46b3-8aaa-0233ec3c242a
+2,Réseau urbain Envia,envia-arles.zip,348,Secours,https://www.data.gouv.fr/api/1/datasets/r/9e97f7df-891f-4ae4-8d90-0e37dc822837
+3,Navette Aéroport de Bordeaux,na-30direct-bordeaux.zip,3,Direct,https://www.data.gouv.fr/api/1/datasets/r/372463bd-d7b4-4668-a9b5-bd71a28f389d
+5,Réseau urbain Astuce,astuce-rouen.zip,178,Secours,https://www.data.gouv.fr/api/1/datasets/r/04647b22-2acc-46b2-b06b-67025acb823c
+5,Réseau urbain LiA,lia-le-havre.zip,2903,Secours,https://www.data.gouv.fr/api/1/datasets/r/ef4eb4af-71ed-4878-8c2b-d77604037799
+6,Réseau urbain Kicéo,kiceo-vannes.zip,177,Secours,https://proxy.transport.data.gouv.fr/resource/kiceo-vannes-gtfs-rt-trip-update
+6,Réseau urbain Tilt,bretagne-tilt-lannion.zip,305,"Direct · préfixe TILT local, relevé du 12 décembre périmé",https://www.data.gouv.fr/api/1/datasets/r/efbce591-9baa-430d-a60b-6066d6d891cb
+0,Réseau national Trenitalia France,reseau-national-trenitalia-france.zip,140,À revoir · aucun exemple de retard retenu,https://proxy.transport.data.gouv.fr/resource/trenitalia-gtfs-rt
+6,Réseau urbain SITAC,sitac-calais.zip,0,À revoir · identifiants incompatibles,https://www.data.gouv.fr/api/1/datasets/r/a6086d6b-049b-4fe8-b52a-4bdcf863db83

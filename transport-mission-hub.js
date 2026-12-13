@@ -2278,7 +2278,17 @@ async function gtfsCacheFetch(r,url,init){
  }
  return response;
 }
+const BOARDING_BACKUPS={
+ "aura-lva":{format:"EXACT",url:"https://www.data.gouv.fr/api/1/datasets/r/4e87a135-b46e-46b3-8aaa-0233ec3c242a"},
+ "envia_arles":{format:"EXACT",url:"https://www.data.gouv.fr/api/1/datasets/r/9e97f7df-891f-4ae4-8d90-0e37dc822837"},
+ "astuce_rouen":{format:"EXACT",url:"https://www.data.gouv.fr/api/1/datasets/r/04647b22-2acc-46b2-b06b-67025acb823c"},
+ "lia_le_havre":{format:"EXACT",url:"https://www.data.gouv.fr/api/1/datasets/r/ef4eb4af-71ed-4878-8c2b-d77604037799"},
+ "kiceo_vannes":{allowForecast:true,url:"https://proxy.transport.data.gouv.fr/resource/kiceo-vannes-gtfs-rt-trip-update"},
+};
 const BOARDING_REALTIME_FEEDS={
+ "navettes-tignes":{format:"ZENBUS",allowForecast:true,name:"Navettes Tignes",url:"https://www.data.gouv.fr/api/1/datasets/r/a93d2e49-c4c3-4f8c-8e03-ce346c2d53b2"},
+ "na-30direct-bordeaux":{format:"ZENBUS",allowForecast:true,name:"30 Direct Bordeaux Aéroport",url:"https://www.data.gouv.fr/api/1/datasets/r/372463bd-d7b4-4668-a9b5-bd71a28f389d"},
+ "bretagne-tilt-lannion":{format:"TILT",allowForecast:"sameDay",name:"TILT Lannion",url:"https://www.data.gouv.fr/api/1/datasets/r/efbce591-9baa-430d-a60b-6066d6d891cb"},
  "zou-transdev-rail":{format:"EXACT",selective:true,name:"ZOU ! Transdev Rail Sud Intermétropole",url:"https://www.data.gouv.fr/api/1/datasets/r/74db080b-3d7c-4f30-8811-b344e79f4092"},
  "atoumod-altobus-alencon":{format:"EXACT",selective:true,name:"Altobus Alençon",url:"https://proxy.transport.data.gouv.fr/resource/atoumod-gtfs-rt-trip-update"},
  "atoumod-astuce-rouen":{format:"EXACT",selective:true,name:"Astuce Rouen",url:"https://proxy.transport.data.gouv.fr/resource/atoumod-gtfs-rt-trip-update"},
@@ -3042,6 +3052,10 @@ const bernayStops=new Map(Object.entries({
 function boardingKeys(row,format){
  const trip=String(row.tripId),route=String(row.routeId),stop=String(row.from);
  if(!format||format==='EXACT')return [trip,stop,route];
+ if(format==='TILT'){
+  const ids=[trip,stop,route];
+  return ids.every(id=>id.startsWith('TILT:')&&id.length>5)?ids.map(id=>id.slice(5)):null;
+ }
  if(format==='LIA')return route.startsWith('8-')?[trip,stop,route.slice(2)]:null;
  if(format==='CITEA')return [trip.replace(/^sam2_(?=\d+$)/,'sam_'),stop,route];
  if(format==='AUBENAS'){
@@ -3129,13 +3143,19 @@ function gtfsBoardingUpdate(row,feed,format,allowForecast=false){
  const keys=boardingKeys(row,format);
  if(!keys||!keys.every(Boolean))return null;
  const candidates=feed.departures.get(JSON.stringify([keys[0],keys[1]]))||[];
+ if(format==='TILT'&&candidates[0]?.forecast!==undefined){
+  const x=candidates[0];
+  if(candidates.length!==1||!Number.isFinite(x.forecast)||!Number.isFinite(planned)||
+     x.forecast-planned>900000||x.forecast<feed.timestamp||x.forecast-feed.timestamp>10800000||
+     ![planned,x.forecast,feed.timestamp].every(t=>Number.isFinite(t)&&boardingDay.format(t)===row.serviceDate))return null;
+ }
  if(['AUBENAS','BERNAY','ZENBUS','RUBAN','NOGENT','VENDOME','SABLE_SUR_SARTHE','ILLYGO','BREVIBUS','VIERZON'].includes(format)){
   const x=candidates[0];
   if(candidates.length!==1||x.date!==row.serviceDate.replace(/-/g,'')||
      !Number.isFinite(x.forecast)||x.forecast<feed.timestamp||x.forecast-feed.timestamp>10800000||
      x.forecast-planned>900000)return null;
  }
- if(format==='EXACT'){
+ if(format==='EXACT'||format==='TILT'){
   const x=candidates[0];
   if(candidates.length!==1||!row.uniqueBoarding||row.frequencyBased||x.route!==keys[2]||
      x.planned!==planned||!(x.seconds>0&&x.seconds<=3600)||
@@ -3649,10 +3669,18 @@ function makeProviders(r,opts={}){
        snapshot=await snapshot.select(ids,signal).catch(()=>null);
       }
       if(snapshot&&Date.now()-snapshot.timestamp>BOARDING_REALTIME_MAX_AGE)snapshot=null;
+      // Ne jamais superposer deux prévisions, même si le premier flux indique zéro retard.
+      let boardingSource=realtimeSource;
+      const backup=BOARDING_BACKUPS[id];
+      if(backup&&!signal?.aborted&&(!snapshot||snapshot.departures?.size===0)){
+       boardingSource=backup;
+       snapshot=(await fetchBoardingSnapshot(backup))?.snapshot;
+       if(snapshot&&Date.now()-snapshot.timestamp>BOARDING_REALTIME_MAX_AGE)snapshot=null;
+      }
       if(snapshot&&!signal?.aborted)for(const journey of journeys){
        if(journey.legs.length!==1)continue;
        const boarding=journey.legs[0],row=boarding.gtfsRaw;
-       const update=row&&gtfsBoardingUpdate(row,snapshot,realtimeSource.format,realtimeSource.allowForecast);
+       const update=row&&gtfsBoardingUpdate(row,snapshot,boardingSource.format,boardingSource.allowForecast);
        if(update)boarding.gtfsBoardingUpdate={...update,source:realtimeSource.name};
       }
      }
