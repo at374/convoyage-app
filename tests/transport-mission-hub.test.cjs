@@ -2489,3 +2489,23 @@ test('Avis par sens · distinguer zéro, un, sens absent et opérateur',()=>{
  assert.deepEqual(read(feed(2),'2'),[]);
  assert.deepEqual(read(feed(0,false),'0'),[]);
 });
+
+test('Avis de course · suppression limitée à la course, au sens, au quai et à la période',()=>{
+ const field=(n,p)=>[8*n+2,p.length,...p],str=(n,t)=>field(n,[...Buffer.from(t)]);
+ const now=Date.parse('2026-12-13T10:00:00Z'),sec=now/1000;
+ const num=(n,v)=>{const a=[8*n];while(v>127){a.push(128+v%128);v=Math.floor(v/128);}return [...a,v];};
+ const feed=(stop,extra=[],effect=1)=>H.gtfsLineNotices(new Uint8Array([
+  ...field(1,num(3,sec)),...field(2,field(5,[
+   ...field(1,[...num(1,sec),...num(2,sec+60)]),...num(7,effect),
+   ...field(5,[...str(2,'R'),...field(4,[...str(1,'T'),...str(5,'R'),...num(6,0),...extra]),...(stop?str(5,stop):[])]),
+   ...field(10,field(1,str(1,'Avis')))]))]),now);
+ const row={routeId:'R',from:'A',tripId:'T',directionId:'0',departure:now};
+ const read=(snapshot,delta)=>H.departureNotices(snapshot,{...row,...delta});
+ const a=feed('A');
+ assert.equal(read(a).unavailable,true);
+ assert.equal(read(feed(),{from:'B'}).unavailable,true);
+ for(const change of [{tripId:'U'},{tripId:undefined},{directionId:'1'},{from:'B'},{routeId:'S'},{frequencyBased:true},{departure:now+60000}])
+  assert.deepEqual(read(a,change),{messages:[],unavailable:false});
+ assert.equal(read(feed('A',str(3,'20261212'))).unavailable,false);
+ assert.deepEqual(read(feed('A',[],4)),{messages:['Avis'],unavailable:false});
+});

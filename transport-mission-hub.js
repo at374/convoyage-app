@@ -2570,34 +2570,54 @@ function readLineNotices({first,nested,string,number},feed,now,agency){
   for(const value of alert.get(5)||[]){
    const target=nested(value),route=string(first(target,2));
    // Ne pas généraliser à la ligne une alerte limitée à un arrêt, une course ou un sens.
-   if(!target||[...target.keys()].some(k=>k!==1&&k!==2&&k!==5&&k!==6))continue;
+   if(!target||[...target.keys()].some(k=>k!==1&&k!==2&&k!==4&&k!==5&&k!==6))continue;
    const stop=string(first(target,5));
    if((target.has(5)&&!stop)||(target.has(2)&&!route)||(!route&&!stop))continue;
-   const direction=first(target,6);
+   // Une course ciblée doit conserver sa ligne et tous ses critères GTFS-RT.
+   let tripId='',direction=first(target,6);
+   if(target.has(4)){
+    const trip=nested(first(target,4));
+    if(!route||!trip||target.get(4).length!==1||[...trip].some(([k,v])=>![1,5,6].includes(k)||v.length!==1))continue;
+    tripId=string(first(trip,1));
+    if(!tripId||(trip.has(5)&&string(first(trip,5))!==route))continue;
+    if(trip.has(6)){
+     const tripDirection=first(trip,6);
+     if((tripDirection!==0n&&tripDirection!==1n)||(target.has(6)&&direction!==tripDirection))continue;
+     direction=tripDirection;
+    }
+   }
    if(target.has(6)&&(!route||target.get(6).length!==1||(direction!==0n&&direction!==1n)))continue;
    const operator=string(first(target,1));
    if(target.has(1)&&(!operator||!(Array.isArray(agency)?agency.includes(operator):operator===agency)))continue;
    const map=route?routes:stops,key=route||stop;
    if(!map.has(key))map.set(key,[]);
-   map.get(key).push({stop,periods,direction:direction===undefined?null:String(direction),
+   map.get(key).push({stop,periods,tripId,noService:!!tripId&&first(alert,7)===1n,direction:direction===undefined?null:String(direction),
     operator:Array.isArray(agency)?operator:'',message:message.length>450?message.slice(0,447)+'…':message});
   }
  }
  return {timestamp,routes,stops};
 }
 function noticesAtDeparture(snapshot,row){
+ return departureNotices(snapshot,row).messages;
+}
+function departureNotices(snapshot,row){
  const departure=ms(row?.departure);
- if(!snapshot||!row||!Number.isFinite(departure))return [];
+ if(!snapshot||!row||!Number.isFinite(departure))return {messages:[],unavailable:false};
+ let unavailable=false;
  const messages=new Set();
  const line=snapshot.routes.get(row.routeId)||[];
  const boarding=row.from&&snapshot.stops?.get(row.from);
- for(const {stop,periods,message,direction,operator} of boarding?line.concat(boarding):line){
+ for(const {stop,periods,message,direction,operator,tripId,noService} of boarding?line.concat(boarding):line){
+  if(tripId&&(row.tripId!==tripId||row.frequencyBased))continue;
   if(operator&&operator!==row.agencyId)continue;
   if(direction!=null&&direction!==row.directionId)continue;
   if(stop&&stop!==row.from)continue;
-  if(!periods.length||periods.some(([start,end])=>start<=departure&&departure<end))messages.add(message);
+  if(!periods.length||periods.some(([start,end])=>start<=departure&&departure<end)){
+   messages.add(message);
+   if(noService)unavailable=true;
+  }
  }
- return [...messages];
+ return {messages:[...messages],unavailable};
 }
 
 async function combinedSnapshot(bytes,source,agency,now=Date.now()){
@@ -3543,6 +3563,7 @@ function makeProviders(r,opts={}){
      if(notices){
       const snapshots=[].concat(await notices).filter(x=>x&&Date.now()-x.timestamp<=BOARDING_REALTIME_MAX_AGE);
       if(snapshots.length&&!signal?.aborted){
+       const unavailable=new Set();
        for(const journey of journeys){
         if(journey.legs.length!==1)continue;
         const leg=journey.legs[0],row=leg.gtfsRaw;
@@ -3552,12 +3573,14 @@ function makeProviders(r,opts={}){
         const messages=new Set();
         let timestamp=Infinity;
         for(const snapshot of snapshots){
-         const matching=noticesAtDeparture(snapshot,{routeId,from,departure:row.departure,directionId:row.directionId,agencyId:row.agencyId});
-         if(matching.length)timestamp=Math.min(timestamp,snapshot.timestamp);
-         for(const message of matching)messages.add(message);
+         const result=departureNotices(snapshot,{routeId,from,tripId:row.tripId,frequencyBased:row.frequencyBased,departure:row.departure,directionId:row.directionId,agencyId:row.agencyId});
+         if(result.unavailable)unavailable.add(journey);
+         if(result.messages.length)timestamp=Math.min(timestamp,snapshot.timestamp);
+         for(const message of result.messages)messages.add(message);
         }
         if(messages.size)leg.gtfsLineNotices={timestamp,messages:[...messages]};
        }
+       if(unavailable.size)return journeys.filter(j=>!unavailable.has(j));
       }
      }
      return journeys;
@@ -7931,7 +7954,7 @@ function render(host,v,walkMaxKm){
  else if(v.done&&!v.picks.some(p=>p.journey.feasible))host.appendChild(el(doc,'p','cp-hub-none','Transport non confirmé : aucune proposition ne permet d’arriver avec la marge requise, ou une marche/correspondance n’a pas pu être calculée.'));
 }
 
-const api={VERSION,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,dayScheduleForLeg,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
