@@ -2468,3 +2468,24 @@ test('Avis sans ligne · quai exact, opérateur, doublons et périmètre',()=>{
   assert.deepEqual(read(snapshot([...stop,...extra])),[]);
  assert.deepEqual(read(snapshot(str(1,'A'))),[]);
 });
+
+test('Avis par sens · distinguer zéro, un, sens absent et opérateur',()=>{
+ const field=(n,p)=>[8*n+2,p.length,...p],str=(n,t)=>field(n,[...Buffer.from(t)]);
+ const now=Date.parse('2026-12-13T10:00:00Z');
+ const num=(n,v)=>{const a=[8*n];while(v>127){a.push(128+v%128);v=Math.floor(v/128);}return [...a,v];};
+ const feed=(dir,route=true)=>H.gtfsLineNotices(new Uint8Array([
+  ...field(1,num(3,now/1000)),...field(2,field(5,[
+   ...field(5,[...str(1,'TCAR'),...(route?str(2,'07'):[]),...str(5,'X'),...num(6,dir)]),
+   ...field(10,field(1,str(1,'Travaux')))]))]),now,['TCAR','TAE']);
+ const read=(snapshot,directionId,agencyId='TCAR',from='X')=>H.noticesAtDeparture(snapshot,{routeId:'07',departure:now,directionId,agencyId,from});
+ for(const direction of [0,1]){
+  const snapshot=feed(direction);
+  assert.deepEqual(read(snapshot,String(direction)),['Travaux']);
+  assert.deepEqual(read(snapshot,String(1-direction)),[]);
+  assert.deepEqual(read(snapshot,undefined),[]);
+  assert.deepEqual(read(snapshot,String(direction),'TAE'),[]);
+  assert.deepEqual(read(snapshot,String(direction),'TCAR','Y'),[]);
+ }
+ assert.deepEqual(read(feed(2),'2'),[]);
+ assert.deepEqual(read(feed(0,false),'0'),[]);
+});

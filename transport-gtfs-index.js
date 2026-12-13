@@ -249,7 +249,8 @@ function nearbyDirectTrips(files,index,date,origin,destination,radiusMeters=700)
   const ineo=raw&&/^\d+$/.test(raw.ineo_id_course)&&/^\d+$/.test(raw.ineo_id_jour)
    ?{tbmTripId:'b_'+raw.ineo_id_course+'_'+raw.ineo_id_jour}:{};
   const rubis=trip.tripId.startsWith('RUBIS:ServiceJourney:')?{rubisCourse:index.tripById.get(trip.tripId)?.trip_short_name}:{};
-  return {...trip,...rubis,...ineo,uniqueBoarding:uniqueBoarding(index.timesByTrip.get(trip.tripId),trip.from),originStop:{...from,...(/:(RIOM|VICHY|RUBIS)$/.test(trip.from)?{stopCode:index.stopById.get(trip.from)?.stop_code}:{})},destinationStop:{...to},
+  const directionId=index.tripById.get(trip.tripId)?.direction_id;
+  return {...trip,...rubis,...ineo,directionId,agencyId:index.routeById.get(trip.routeId)?.agency_id,uniqueBoarding:uniqueBoarding(index.timesByTrip.get(trip.tripId),trip.from),originStop:{...from,...(/:(RIOM|VICHY|RUBIS)$/.test(trip.from)?{stopCode:index.stopById.get(trip.from)?.stop_code}:{})},destinationStop:{...to},
    accessDistanceMeters:from.distanceMeters,egressDistanceMeters:to.distanceMeters};
  });
  if(result.length<=2000){

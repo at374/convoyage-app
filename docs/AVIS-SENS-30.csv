@@ -1,0 +1,4 @@
+Moteur,Lignes reconnues,Lignes avec avis propre à un sens le 13 décembre 2026,Identifiants des lignes concernées,Source
+pdl-aleop-loire-atlantique,1,1,310,https://proxy.transport.data.gouv.fr/resource/aleop-pdl-gtfs-rt-alerts
+astuce_rouen,16,9,TCAR:07 TCAR:08 TCAR:10 TCAR:15 TCAR:98 TCAR:01 TCAR:02 TCAR:03 TAE:D1,https://www.data.gouv.fr/api/1/datasets/r/4e1dd875-8a01-4636-9f32-7f7f60a79d1f
+astuce_rouen,11,11,TCAR:07 TCAR:08 TCAR:10 TCAR:15 TCAR:20 TCAR:90 TCAR:98 TCAR:01 TCAR:02 TCAR:03 TAE:D1,https://www.data.gouv.fr/api/1/datasets/r/f5127667-1005-4515-b8d9-a2169ee83097
