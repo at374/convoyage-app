@@ -1,0 +1,27 @@
+name: Collecte couronnes 0 à 2
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/collecte_couronnes.py'
+      - '.github/workflows/collecte-couronnes.yml'
+permissions:
+  contents: read
+jobs:
+  alpes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts
+            data/gtfs/manifest.json
+            data/gtfs/inventaire-escargot.json
+      - run: python3 scripts/collecte_couronnes.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: couronnes
+          path: audit/escargot/
+          if-no-files-found: error
