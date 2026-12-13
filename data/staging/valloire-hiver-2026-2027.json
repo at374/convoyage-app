@@ -459,7 +459,7 @@
     ]
   },
   "passengerScreen": "https://pysae.com/screen/#/valloire/all",
-  "publicGtfsCandidate": "https://api.pysae.com/api/v4/groups/valloire/gtfs/pub",
+  "publicGtfs": "https://api.pysae.com/api/v4/groups/valloire/gtfs/pub",
   "partialTripSource": {
     "page": 2,
     "sha256": "fee25568c5a1544a53dd3b72f78ac40f9d7d139afc3431a8f424731ef9d2791f",
