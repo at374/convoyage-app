@@ -45,7 +45,22 @@ def build(source, target):
                 continue
             for row in pattern['publishedRows']:
                 expected = [(aliases.get(s,s), t) for s,t in zip(pattern['stops'],row)]
-                hits = [i for i,r in enumerate(seq) if (r['stop_id'],r['departure_time'][:5]) in expected]
+                # Match actual published GTFS calls against municipal frequency windows.
+                # Only expand the unambiguous H3 school outbound segment.
+                candidates = [expected]
+                if line == 'H3' and trip['service_id'] == 'Scolaires' and expected[:2] == [('Cinéma','08:40'),("L'Archaz",'08:52')]:
+                    for offset in range(40, 481, 40):
+                        def shift(t):
+                            h,m = map(int,t.split(':'))
+                            n = h*60+m+offset
+                            return f'{n//60:02d}:{n%60:02d}'
+                        candidates.append([(stop,shift(t)) for stop,t in expected[:2]])
+                hits = []
+                for candidate in candidates:
+                    matched = [i for i,r in enumerate(seq) if (r['stop_id'],r['departure_time'][:5]) in candidate]
+                    if len(matched) >= 2:
+                        hits = matched
+                        break
                 if len(hits) >= 2:
                     if trip in selected:
                         raise ValueError('Ambiguous trip')
