@@ -3335,7 +3335,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=readylimit-monotonic-20261214');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=chained-radius-skip-20261214');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -4001,8 +4001,15 @@ function makeProviders(r,opts={}){
             // 06/12/2026 : même ajustement que l'appel au worker ci-dessus (transferRadiusMeters aligné sur
             // walkMaxMeters, l'arrêt de descente réel étant à ~1670 m de l'adresse de destination).
             const chainedTransferRadius=Math.max(1000,Number.isFinite(task.walkMaxMeters)&&task.walkMaxMeters>0?task.walkMaxMeters:1000);
+            // 14/12/2026 : même correctif que transport-hub-local-worker.js (cf. commentaire là-bas) — un
+            // rayon de correspondance large peut à lui seul prendre plus de 10 s sans apporter de trajet
+            // supplémentaire utile ; on n'essaie le rayon large que si le rayon étroit n'a rien trouvé, avec
+            // un budget de temps explicite par appel au lieu d'aucun.
+            let foundAtNarrowRadius=false;
             for(const radius of new Set([1000,chainedTransferRadius])){
-            const c3=r.CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes,stationMaxWaitMinutes:90,transferRadiusMeters:radius});
+            if(radius!==1000&&foundAtNarrowRadius)break;
+            const c3=r.CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes,stationMaxWaitMinutes:90,transferRadiusMeters:radius,timeBudgetMs:8000});
+            if(radius===1000&&c3.journeys.length)foundAtNarrowRadius=true;
             rows.push(...c3.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,networkUrls:urlsFor3(l.networkId),serviceDate:l.date||date}))})));
             }
            }catch(_){}

@@ -157,3 +157,15 @@ test('14/12/2026 (Laurent : Epagny Metz-Tessy → Valloire, toujours bloqué « 
  for(let i=0;i<8;i++)await context.self.testFeedFor(urlsFor(i),'2026-12-16');
  assert.equal(loads,8,'les 8 réseaux restent tous en cache malgré le message direct intercalé — aucun redécodage');
 });
+
+test('14/12/2026 (Laurent, suite — Epagny Metz-Tessy → Valloire, « 1 moteur répondu · 14 en attente » inchangé malgré les deux correctifs précédents du jour même) : le chaînage à 3 réseaux n\'essaie le rayon de correspondance large que si le rayon étroit (1000 m) n\'a rien trouvé, et transmet toujours un budget de temps explicite — reproduit en local avec les vrais flux GTFS (sibra-annecy + SNCF AURA + savoie_s40), un seul appel à transferRadiusMeters=5000 sans budget explicite prenait plus de 10 s pour seulement 47% de trajets en plus par rapport au rayon de 1000 m (1,2 s) ; avec plusieurs paires de réseaux essayant systématiquement les deux rayons, ce coût gelait le worker plusieurs minutes',()=>{
+ for(const body of [
+  w.slice(w.indexOf('chained: for(const sncfLoaded'),w.indexOf('// Identical vehicle/stop/time chains')),
+  hub.slice(hub.indexOf("if(r.CPGTFSFederation.crossNetworkTripsChained){\n        for(const sncfLoaded"),hub.indexOf("if(r.CPGTFSFederation.crossNetworkTripsChained){\n        for(const sncfLoaded")+2500)
+ ]){
+  assert.match(body,/let foundAtNarrowRadius=false;/);
+  assert.match(body,/if\(radius!==1000&&foundAtNarrowRadius\)break;/);
+  assert.match(body,/timeBudgetMs:8000/);
+  assert.match(body,/if\(radius===1000&&c3\.journeys\.length\)foundAtNarrowRadius=true;/);
+ }
+});

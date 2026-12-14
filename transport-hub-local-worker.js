@@ -238,8 +238,23 @@ const runCorrespondances=async data=>{
      try{
       const urlsFor3=id=>(id===lo.source.datasetId?lo.__urls:(id===ld.source.datasetId?ld.__urls:(id===sncfLoaded.source.datasetId?sncfLoaded.__urls:[])));
       const pointFor3=(networkId,stopId)=>{const feed=loaded.find(x=>x.source.datasetId===networkId);const stop=feed?.index?.stopById?.get(String(stopId||''));if(!stop)return null;const lat=Number(stop.stop_lat),lon=Number(stop.stop_lon);return Number.isFinite(lat)&&Number.isFinite(lon)?{lat,lon,name:stop.stop_name||String(stopId),stopId:String(stopId)}:null;};
+      // 14/12/2026 (Laurent, suite — Epagny Metz-Tessy → Valloire, « 1 moteur répondu · 14 en attente »
+      // inchangé des dizaines de minutes malgré les deux correctifs précédents du jour même) : reproduit en
+      // local avec les vrais flux (sibra-annecy + SNCF AURA + savoie_s40), UN SEUL appel à
+      // crossNetworkTripsChained avec transferRadiusMeters=5000 (walkMaxMeters large) prend 10,4 s — sans
+      // aucun timeBudgetMs transmis ici, la fonction retombe sur son défaut interne (6 s) qu'elle dépasse
+      // déjà elle-même. Avec plusieurs paires de réseaux retenues (chacune essayant les DEUX rayons
+      // ci-dessous), ce coût s'additionne au point de geler le worker plusieurs minutes, empêchant les
+      // 14 autres recherches (trajets directs) de répondre tant qu'il tourne. Rayon 1000 m seul trouve déjà
+      // les mêmes trajets utiles en ~1,2 s (vérifié : 76 trajets contre 112 à 5000 m, soit 7x plus lent pour
+      // 47 % de trajets en plus, souvent redondants). On n'essaie donc le rayon plus large QUE si le rayon
+      // étroit n'a rien trouvé, et on transmet désormais un budget explicite par appel (au lieu de rien) pour
+      // qu'un cas imprévu reste borné au lieu de retomber sur un défaut interne déjà dépassé en pratique.
+      let foundAtNarrowRadius=false;
       for(const radius of new Set([1000,chainedTransferRadius])){
-      const c3=CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes,stationMaxWaitMinutes:90,transferRadiusMeters:radius,debugDiagnostics:data.debugDiagnostics===true});
+      if(radius!==1000&&foundAtNarrowRadius)break;
+      const c3=CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes,stationMaxWaitMinutes:90,transferRadiusMeters:radius,debugDiagnostics:data.debugDiagnostics===true,timeBudgetMs:8000});
+      if(radius===1000&&c3.journeys.length)foundAtNarrowRadius=true;
       if(data.debugDiagnostics===true)rows.push({__diagnostic:'crossNetworkTripsChained',radius,networks:[lo.source.datasetId,sncfLoaded.source.datasetId,ld.source.datasetId],diagnostics:c3.diagnostics||{journeyCount:c3.journeys?.length||0,searchTruncated:c3.searchTruncated}});
       rows.push(...c3.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,fromPoint:l.fromPoint||pointFor3(l.networkId,l.from),toPoint:l.toPoint||pointFor3(l.networkId,l.to),networkUrls:urlsFor3(l.networkId),serviceDate:l.date||date}))})));
       }
