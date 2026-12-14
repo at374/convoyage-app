@@ -67,15 +67,24 @@ def main():
         i = min(choices,key=sizes.__getitem__)
         sizes[i] += path.stat().st_size
         path.rename(folders[i]/path.name)
+    # Compare content hashes before treating a changed URL as a new network.
+    known_hashes = {}
+    for key, entry in networks.items():
+        digest = entry.get('sha256')
+        if digest:
+            known_hashes.setdefault(digest, []).append(key)
+    for row in sources:
+        row['reseaux_identiques'] = known_hashes.get(row.get('sha256'), [])
     datasets = {x['jeu'] for x in sources}
     report = dict(sources=sources,apis=[a for a in apis.values() if a['jeu'] in datasets])
     # Produce a durable, compact queue for integration, not just archive downloads.
     from collections import Counter
     report['couronnes'] = {str(c): dict(Counter(r['etat'] for r in sources if r['couronne']==c)) for c in sorted({r['couronne'] for r in sources})}
     report['lots_integration'] = [
-        dict(couronne=c, ressources=[r['id'] for r in sources if r['couronne']==c and r['etat']=='GTFS récupéré' and r['groupe']=='rapprochement'])
+        dict(couronne=c, ressources=[r['id'] for r in sources if r['couronne']==c and r['etat']=='GTFS récupéré' and r['groupe']=='rapprochement' and not r['reseaux_identiques']])
         for c in sorted({r['couronne'] for r in sources})
     ]
+    print(json.dumps({'premieres_couronnes': [r for r in sources if r['couronne']<=2 and r['etat']=='GTFS récupéré' and r['groupe']=='rapprochement']},ensure_ascii=False))
     print(json.dumps({'couronnes':report['couronnes'],'lots_integration':report['lots_integration']},ensure_ascii=False))
     (OUT/'complement.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
 
