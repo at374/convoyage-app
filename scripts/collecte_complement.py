@@ -73,7 +73,16 @@ def main():
         digest = entry.get('sha256')
         if digest:
             known_hashes.setdefault(digest, []).append(key)
+    aura = {83113:'cars-region-ain',38889:'cars-region-allier',80961:'cars-region-ardeche',81245:'cars-region-cantal',38881:'cars-region-haute-loire',80964:'cars-region-haute-savoie',40287:'cars-region-isere',83114:'cars-region-loire',81244:'cars-region-savoie',80960:'cars-region-drome',84136:'transcab-aurillac'}
     for row in sources:
+        if row['id'] == 81416:
+            row['couronne'] = 3  # Saumur, Maine-et-Loire
+        if row['id'] == 39599 or any(norm(a)=='lebateau' for a in row.get('agences', [])):
+            row['etat'] = 'exclu maritime'
+        key = aura.get(row['id'])
+        if key in networks:
+            row['reseau_a_enrichir'] = key
+            row['archive_existante'] = networks[key]['file']
         row['reseaux_identiques'] = known_hashes.get(row.get('sha256'), [])
     datasets = {x['jeu'] for x in sources}
     report = dict(sources=sources,apis=[a for a in apis.values() if a['jeu'] in datasets])
