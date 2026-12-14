@@ -4067,7 +4067,12 @@ function makeProviders(r,opts={}){
      // 21/11/2026 : même règle que MAX_OTHERS dans rank() — 300 coupait déjà l'après-midi d'une relation dense
      // une fois les correspondances Y51×Sibra réellement enchaînées (une entrée par paire de courses
      // effectivement correspondante, pas des doublons). Relevé à 1000 pour la même raison.
-     const seen=new Set(),uniq=[],SAFETY_MAX=1000;
+     // 14/12/2026 (Laurent : gel à « 90 % · finalisation », capture montrant « Correspondances entre réseaux
+     // (GTFS) : 1000 propositions reçues » — très au-dessus des 15 à 66 des autres moteurs, bien assez pour
+     // expliquer un blocage à ce stade) : ramené à 400, accord explicite de Laurent pour arrêter le gel
+     // maintenant, quitte à perdre de rares correspondances l'après-midi sur une relation très dense — reste
+     // nettement au-dessus des 300 qui avaient posé problème le 21/11, pour limiter ce risque sans l'annuler.
+     const seen=new Set(),uniq=[],SAFETY_MAX=400;
      for(const {x} of [...best.values()].sort((a,b)=>Date.parse(a.x.arrival)-Date.parse(b.x.arrival)||Date.parse(a.x.departure)-Date.parse(b.x.departure))){
       const k=String(x.tripId||'')+'|'+x.departure;if(seen.has(k))continue;seen.add(k);uniq.push(x);if(uniq.length>=SAFETY_MAX)break;
      }
