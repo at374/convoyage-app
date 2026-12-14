@@ -51,8 +51,8 @@ def main():
                 row.update(couronne=ring(label),nouvelleUrl=url not in previous,
                            groupe='volume' if url in known else 'rapprochement')
                 rows[url] = row
-    sources = sorted(rows.values(),key=lambda x:x['couronne'])
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    sources = sorted(rows.values(),key=lambda x:(x['couronne'],x['nom'],x['id']))
+    with ThreadPoolExecutor(max_workers=10) as pool:
         list(pool.map(inspect_feed,sources))
     # Garder les lots volumineux téléchargeables séparément.
     priority = {str(r['id']) for r in sources if r['groupe']=='volume'}
@@ -69,6 +69,14 @@ def main():
         path.rename(folders[i]/path.name)
     datasets = {x['jeu'] for x in sources}
     report = dict(sources=sources,apis=[a for a in apis.values() if a['jeu'] in datasets])
+    # Produce a durable, compact queue for integration, not just archive downloads.
+    from collections import Counter
+    report['couronnes'] = {str(c): dict(Counter(r['etat'] for r in sources if r['couronne']==c)) for c in sorted({r['couronne'] for r in sources})}
+    report['lots_integration'] = [
+        dict(couronne=c, ressources=[r['id'] for r in sources if r['couronne']==c and r['etat']=='GTFS récupéré' and r['groupe']=='rapprochement'])
+        for c in sorted({r['couronne'] for r in sources})
+    ]
+    print(json.dumps({'couronnes':report['couronnes'],'lots_integration':report['lots_integration']},ensure_ascii=False))
     (OUT/'complement.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
 
 
