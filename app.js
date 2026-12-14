@@ -3857,7 +3857,21 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const frequencyFor=label=>[...(frequencyByLabel.get(label)?.values()||[])];
         const flexFor=label=>[...(flexByLabel.get(label)?.values()||[])].flat();
         const hubFetch=refresh?(url,init)=>regionalFetch(url,{...init,cache:'no-store'}):regionalFetch;
-        const session=Hub.createSession({tasks:tasks.map(t=>cachedViews[t.label]?{...t,extraOnly:true}:t),router,fareFor,timeoutMs:35000,maxProviderMs:90000,walkMaxKm:Number(lireLocal('cp_marche_max_km',3)),scooterRouter,scooter:{enabled:scooterOn,maxKm:Number(lireLocal('cp_trot_max_km',8)),speedKmh:Number(lireLocal('cp_trot_vitesse_kmh',15))},
+        // 14/12/2026 (Laurent : « il faut trouver la solution fiable », reproduction réelle en direct dans le
+        // navigateur du cycle complet Epagny Metz-Tessy → Voiron) : createSession plafonne chaque moteur à
+        // min(maxProviderMs, son propre timeoutMs). Or P.local_correspondances (connectionBudget, ci-dessous
+        // dans transport-mission-hub.js) a déjà été relevé le 12/12/2026, à la demande explicite de Laurent
+        // (« il ne faut pas limiter à 90 secondes »), jusqu'à 300 000 ms pour les cas lourds — de même pour
+        // les moteurs nationaux (SNCF/FlixBus/BlaBlaCar GTFS), dont le budget peut atteindre 120 000 ms pour un
+        // gros flux. maxProviderMs valait pourtant encore 90 000 ici, neutralisant silencieusement CES DEUX
+        // correctifs déjà livrés : le moteur « Correspondances entre réseaux » (et parfois un moteur national)
+        // finissait donc toujours en erreur « délai dépassé (90 s) » pile au plafond générique, quel que soit
+        // le budget plus généreux que connectionBudget/budget lui avait réellement accordé — reproduit et
+        // confirmé en direct (le moteur épuisait les 90 s sans résultat, alors que son propre budget calculé
+        // dépassait largement cette valeur). Relevé à 300 000 ms pour laisser chaque moteur utiliser le budget
+        // qui lui est réellement destiné ; les autres moteurs (tous avec un timeoutMs propre ≤ 85 000 ms) ne
+        // sont pas affectés, Math.min() ne pouvant qu'autoriser plus de temps, jamais moins.
+        const session=Hub.createSession({tasks:tasks.map(t=>cachedViews[t.label]?{...t,extraOnly:true}:t),router,fareFor,timeoutMs:35000,maxProviderMs:300000,walkMaxKm:Number(lireLocal('cp_marche_max_km',3)),scooterRouter,scooter:{enabled:scooterOn,maxKm:Number(lireLocal('cp_trot_max_km',8)),speedKmh:Number(lireLocal('cp_trot_vitesse_kmh',15))},
           providers:Hub.makeProviders(window,{fetcher:hubFetch,feedSizes:transportFeedSizes,regionalEndpoint:window.CP_REGIONAL_ROUTING_ENDPOINT,
             nationalGTFSResources:window.CP_NATIONAL_GTFS_RESOURCES||{},ojpSession,
             onFrequencyWindows:({task:gtfsTask,network,windows})=>{

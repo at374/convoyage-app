@@ -276,10 +276,21 @@ const runCorrespondances=async data=>{
       // 47 % de trajets en plus, souvent redondants). On n'essaie donc le rayon plus large QUE si le rayon
       // étroit n'a rien trouvé, et on transmet désormais un budget explicite par appel (au lieu de rien) pour
       // qu'un cas imprévu reste borné au lieu de retomber sur un défaut interne déjà dépassé en pratique.
+      // 14/12/2026 (ter, reproduction réelle Epagny Metz-Tessy → Voiron, en direct dans le navigateur avec le
+      // vrai Worker : même après le tri par distance ci-dessus, le provider épuise encore les 90 s complètes)
+      // : les 8000 ms ci-dessus étaient un plafond FIXE par appel, sans rapport avec le temps qu'il restait
+      // réellement avant searchDeadline — avec plusieurs paires non productives essayées avant la bonne (sur
+      // de vraies coordonnées, le tri par distance seul ne garantit pas que la toute première paire soit la
+      // bonne), chacune pouvait consommer jusqu'à 8 s × 2 rayons avant que la vérification de date en tête de
+      // boucle ne reprenne la main. On borne désormais chaque appel au temps RÉELLEMENT restant (jamais plus
+      // de 8 s, mais moins si le budget global touche à sa fin), pour qu'aucun appel ne puisse à lui seul
+      // dépasser ce qu'il reste — et que le chaînage s'arrête proprement avec ce qu'il a déjà trouvé plutôt
+      // que de laisser le provider entier expirer sans rien renvoyer.
       let foundAtNarrowRadius=false;
       for(const radius of new Set([1000,chainedTransferRadius])){
       if(radius!==1000&&foundAtNarrowRadius)break;
-      const c3=CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes,stationMaxWaitMinutes:90,transferRadiusMeters:radius,debugDiagnostics:data.debugDiagnostics===true,timeBudgetMs:8000});
+      if(Date.now()>searchDeadline)break chained;
+      const c3=CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes,stationMaxWaitMinutes:90,transferRadiusMeters:radius,debugDiagnostics:data.debugDiagnostics===true,timeBudgetMs:Math.max(300,Math.min(8000,searchDeadline-Date.now()))});
       if(radius===1000&&c3.journeys.length)foundAtNarrowRadius=true;
       if(data.debugDiagnostics===true)rows.push({__diagnostic:'crossNetworkTripsChained',radius,networks:[lo.source.datasetId,sncfLoaded.source.datasetId,ld.source.datasetId],diagnostics:c3.diagnostics||{journeyCount:c3.journeys?.length||0,searchTruncated:c3.searchTruncated}});
       rows.push(...c3.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,fromPoint:l.fromPoint||pointFor3(l.networkId,l.from),toPoint:l.toPoint||pointFor3(l.networkId,l.to),networkUrls:urlsFor3(l.networkId),serviceDate:l.date||date}))})));

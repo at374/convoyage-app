@@ -165,7 +165,10 @@ test('14/12/2026 (Laurent, suite — Epagny Metz-Tessy → Valloire, « 1 moteur
  ]){
   assert.match(body,/let foundAtNarrowRadius=false;/);
   assert.match(body,/if\(radius!==1000&&foundAtNarrowRadius\)break;/);
-  assert.match(body,/timeBudgetMs:8000/);
+  // 14/12/2026 (ter) : le worker borne désormais chaque appel au temps réellement restant avant
+  // searchDeadline (jamais plus de 8000 ms, moins si le budget touche à sa fin) plutôt qu'un plafond
+  // fixe — le secours sans worker, qui n'a pas de searchDeadline équivalent, garde lui le plafond fixe.
+  assert.match(body,/timeBudgetMs:(8000|Math\.max\(300,Math\.min\(8000,searchDeadline-Date\.now\(\)\)\))/);
   assert.match(body,/if\(radius===1000&&c3\.journeys\.length\)foundAtNarrowRadius=true;/);
  }
 });
