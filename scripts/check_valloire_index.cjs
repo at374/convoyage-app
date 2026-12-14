@@ -21,6 +21,7 @@ for(const d of [day,'2026-12-18','2027-01-04','2027-02-05','2027-03-06','2027-04
  assert.equal(trips(archaz,'Cinéma',d).length,0)
 }
 for(const d of ['2026-12-19','2027-01-03','2027-02-06','2027-03-05']){
+ console.log('H3 holiday index details',JSON.stringify(trips(archaz,'Cinéma',d).filter(t=>t.line==='H3')))
  assert.equal(trips(archaz,'Cinéma',d).filter(t=>t.line==='H3').length,20)
  assert.equal(trips('Cinéma',archaz,d).length,0)
  assert.equal(trips('Office de Tourisme','Place du Serroz',d).length,3)
