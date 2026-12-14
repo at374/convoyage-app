@@ -6,13 +6,23 @@ on:
       - 'scripts/import_cars_express.py'
       - '.github/workflows/import-cars-express.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   import:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/import_cars_express.py
+      - name: Enregistrer les données dans la branche PR
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/gtfs/cars-region-express-aura.zip data/gtfs/manifest.json
+          git commit -m "Import GTFS Cars Région Express"
+          git push origin HEAD:refs/heads/"$HEAD_BRANCH"
       - uses: actions/upload-artifact@v4
         with:
           name: cars-express-import
