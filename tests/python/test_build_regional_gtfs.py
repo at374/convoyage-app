@@ -247,5 +247,19 @@ class TTargetedMirrors(unittest.TestCase):
         self.assertIn('tac-annemasse', ids)
         self.assertEqual(len(ids), len(m.MIRROR) + len(m.FILTERED_MIRROR))
 
+class TFlagStops(unittest.TestCase):
+    def test_only_named_routes_lose_code_3(self):
+        m = load_module()
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as z:
+            z.writestr('routes.txt', 'route_id,route_short_name,route_type\nR1,1,3\nR2,LAD 13,3\n')
+            z.writestr('trips.txt', 'route_id,service_id,trip_id\nR1,S,T1\nR2,S,T2\n')
+            z.writestr('stop_times.txt', 'trip_id,stop_id,stop_sequence,pickup_type,drop_off_type\nT1,A,1,3,3\nT2,A,1,3,2\n')
+        with zipfile.ZipFile(buf) as z:
+            out = m.flag_stops_as_regular(z, ('1',))
+        with zipfile.ZipFile(io.BytesIO(out)) as z:
+            rows = m.read_table(z, 'stop_times.txt')[1]
+        self.assertEqual([(r['pickup_type'], r['drop_off_type']) for r in rows], [('0', '0'), ('3', '2')])
+
 if __name__ == '__main__':
     unittest.main()

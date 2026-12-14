@@ -644,6 +644,9 @@ MIRROR = [
     {'id': 'libebus-salon', 'network': 'Libébus (Salon-de-Provence)', 'url': 'https://transport.data.gouv.fr/resources/39592/download', 'bounds': [43.41, 4.93, 43.77, 5.37]},
     {'id': 'agglobus-aubagne', 'network': "Lignes de l'Agglo (Aubagne)", 'url': 'https://transport.data.gouv.fr/resources/39598/download', 'bounds': [43.25, 5.48, 43.45, 5.75]},
     {'id': 'ulysse-istres', 'network': 'Ulysse (Istres, Fos, Miramas)', 'url': 'https://transport.data.gouv.fr/resources/39591/download', 'bounds': [43.31, 4.77, 43.72, 5.46]},
+    # 14/12/2026 : Évidence (Grand Cahors). Les lignes régulières 1 à 4 et les navettes A/B codent 3
+    # (« faire signe au conducteur ») : ce n'est pas une réservation. Les lignes LAD restent à la demande.
+    {'id': 'evidence-cahors', 'network': 'Évidence (Grand Cahors)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/a92df49e-1865-4c50-b05c-de4229c02b00', 'bounds': [44.38, 1.33, 44.53, 1.55], 'flag_stop_routes': ('1', '2', '3', '4', 'NA', 'NB')},
     {'id': 'tedbus-draguignan', 'network': 'TEDbus (Draguignan, Dracénie)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/a1d56fb0-e264-45f2-8822-c08746847a97', 'bounds': [43.3, 6.2, 43.7, 6.7]},
     {'id': 'libellus-castres', 'network': 'Libellus (Castres)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/b2fd45db-63be-4eb1-a6dd-9f104611594b', 'bounds': [43.46, 2.17, 43.65, 2.43]},
     {'id': 'alliance-auch', 'network': 'Alliance bus (Auch)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/b7522c9d-5e8c-4630-aa50-5d9095e994a8', 'bounds': [43.59, 0.54, 43.73, 0.65]},
@@ -959,6 +962,27 @@ def active_services(z, service_ids, days):
                for d, day in window.items()):
             active.add(c['service_id'])
     return active
+
+
+def flag_stops_as_regular(z, route_names):
+    """Sur les lignes nommées, remplace le code 3 (signe au conducteur) par 0 ; le reste est recopié."""
+    route_ids = {r['route_id'] for r in read_table(z, 'routes.txt')[1] if r.get('route_short_name') in route_names}
+    trip_ids = {t['trip_id'] for t in read_table(z, 'trips.txt')[1] if t['route_id'] in route_ids}
+    fields, times = read_table(z, 'stop_times.txt')
+    for row in times:
+        if row['trip_id'] in trip_ids:
+            for key in ('pickup_type', 'drop_off_type'):
+                if row.get(key) == '3':
+                    row[key] = '0'
+    text = io.StringIO()
+    writer = csv.DictWriter(text, fields, lineterminator='\n')
+    writer.writeheader()
+    writer.writerows(times)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as out:
+        for name in z.namelist():
+            out.writestr(name, text.getvalue() if name == 'stop_times.txt' else z.read(name))
+    return buf.getvalue()
 
 
 def extract_fitting(z, spec):
@@ -1445,6 +1469,8 @@ def main():
                                     if not (south <= lat <= north and west <= lon <= east):
                                         raise ValueError('arrêt Courchevel hors périmètre : ' + stop['stop_id'])
                                 data = courchevel_calendar(z)
+                            if spec.get('flag_stop_routes'):
+                                data = flag_stops_as_regular(z, spec['flag_stop_routes'])
                         break
                     except (Exception, SystemExit) as e:
                         failures.append('%s : %s' % (candidate, e))

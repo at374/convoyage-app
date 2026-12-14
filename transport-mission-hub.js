@@ -294,7 +294,8 @@ function bookingNote(nets){
  const n=String(nets||'');
  if(/hopl[àa]/i.test(n))return '📞 HOPLÀ · réservation obligatoire pour le transport à la demande, conditions à vérifier auprès du réseau';
  if(/clermontois/i.test(n))return '📞 Le Bus du Clermontois · réservation obligatoire pour le transport à la demande, conditions à vérifier auprès du réseau';
- if(/coqueligo/i.test(n))return '📞 CoqueliGO · réservation obligatoire pour le transport à la demande auprès du réseau CoqueliGO';
+ if(/[ée]vidence \(grand cahors\)/i.test(n))return '📞 Évidence (Grand Cahors) · transport à la demande : à réserver à l’avance ; renseignements au 05 32 09 54 87';
+if(/coqueligo/i.test(n))return '📞 CoqueliGO · réservation obligatoire pour le transport à la demande auprès du réseau CoqueliGO';
  if(/totoom/i.test(n))return '📞 TOTOOM : réservation obligatoire, au plus tard 2 h avant le départ, sur totoom.fr, l’application Totoom ou au 07 71 10 02 45';
  if(/ginko/i.test(n))return '📞 transport à la demande Ginko : à réserver jusqu’à la veille avant 18 h, sur ginko.voyage ou au 03 70 27 71 60 (lundi–samedi 7 h–19 h) ; pas de réservation le dimanche et les jours fériés pour le lendemain';
  if(/divia/i.test(n))return '📞 transport à la demande Divia : compte à créer au préalable (appli « Divia à la demande », divia.fr ou 03 80 11 29 29, lundi–samedi 7 h–19 h) ; délai exact de réservation à confirmer auprès de Divia';
@@ -1840,6 +1841,7 @@ const LOCAL_GTFS_NETWORKS=[
  ['libebus_salon','Libébus (Salon-de-Provence)','libebus-salon.zip',[43.41,4.93,43.77,5.37]],
  ['agglobus_aubagne',"Lignes de l'Agglo (Aubagne)",'agglobus-aubagne.zip',[43.25,5.48,43.45,5.75]],
  ['ulysse_istres','Ulysse (Istres, Fos, Miramas)','ulysse-istres.zip',[43.31,4.77,43.72,5.46]],
+ ['evidence_cahors','Évidence (Grand Cahors)','evidence-cahors.zip',[44.38,1.33,44.53,1.55]],
  ['tedbus_draguignan','TEDbus (Draguignan, Dracénie)','tedbus-draguignan.zip',[43.3,6.2,43.7,6.7]],
  ['libellus_castres','Libellus (Castres)','libellus-castres.zip',[43.46,2.17,43.65,2.43]],
  ['alliance_auch','Alliance bus (Auch)','alliance-auch.zip',[43.59,0.54,43.73,0.65]],
