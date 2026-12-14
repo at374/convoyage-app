@@ -81,6 +81,11 @@ jobs:
               expected=[f'{m//60:02d}:{m%60:02d}' for m in range(544,1025,40)]+['17:54']
               assert departures==expected, (departures,expected)
               print('H4 validated',departures)
+              ids={r['trip_id'] for r in rows('trips') if r['route_id']=='3A' and r['service_id']=='Vacances scolaires'}
+              departures=sorted(r['departure_time'][:5] for r in rows('stop_times') if r['trip_id'] in ids and r['stop_id']=="L'Archaz")
+              expected=['08:30']+[f'{m//60:02d}:{m%60:02d}' for m in range(541,1112,30)]
+              assert departures==expected, (departures,expected)
+              print('H3 holiday return validated',departures)
           import base64
           from pathlib import Path
           encoded=base64.b64encode(Path('data/gtfs/valloire-hiver.zip').read_bytes()).decode()
