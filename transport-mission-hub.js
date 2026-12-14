@@ -3830,20 +3830,16 @@ function makeProviders(r,opts={}){
     // 14/12/2026 (Laurent : « worker de calcul en échec 22 fois », toujours « délai dépassé (234 s) » —
     // malgré le correctif du jour même sur l'empilement de budget) : le vrai goulot, confirmé en direct,
     // reste le téléchargement des jusqu'à 8 flux GTFS EN DIRECT pendant la recherche, sur une connexion où
-    // même un flux national de 138 Ko dépasse 35 s. Ce moteur-ci n'avait toujours aucun prefetch (seuls
-    // local_* et national_*, cf. plus haut et plus bas dans ce fichier, en ont un). Ajouté ici : même
-    // principe, mais pour TOUS les réseaux que pickFeeds(task) sélectionnerait réellement pour ce trajet —
-    // urlsFor()/fetcher déjà utilisés par feedFor() juste au-dessus, donc le cache rempli ici (cp-gtfs-zips,
-    // 12 h) est exactement celui que la recherche réelle relira ensuite.
-    prefetch:async task=>{
-     if(!task)return false;
-     for(const [,,file] of pickFeeds(task)){
-      for(const u of urlsFor(file)){
-       try{const x=await fetcher(u);if(x&&x.ok){await x.arrayBuffer();break;}}catch(_){}
-      }
-     }
-     return true;
-    },
+    // même un flux national de 138 Ko dépasse 35 s.
+    // 14/12/2026, même soir (Laurent : « page ne répondant pas sur Chrome », « recherche Retour bloquée à
+    // 0 % », juste après l'ajout ci-dessous d'un prefetch(task) qui téléchargeait d'un coup, sans pause,
+    // jusqu'à 8 flux GTFS (jusqu'à 4 Mo chacun) dès que preparerTransports() tournait — y compris PENDANT
+    // qu'une recherche réelle était en cours, avec qui il entrait alors en concurrence pour la bande
+    // passante et le fil principal) : retiré. Contrairement aux moteurs nationaux (1 petit flux chacun,
+    // même principe que local_*, resté en place plus bas dans ce fichier), le volume et le manque de pause
+    // ici le rendaient trop risqué pour être corrigé à la hâte en pleine panne ; à refaire plus tard,
+    // correctement pacé (et idéalement suspendu si une recherche réelle est déjà en cours), plutôt que
+    // réactivé tel quel.
     timeoutMs:connectionBudget,
     run:async(task,signal)=>{
      const w=queryWindow(task),when=ms(w.when);
