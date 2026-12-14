@@ -72,6 +72,14 @@ def build(source, target):
                             shifted.append((stop,f'{n//60:02d}:{n%60:02d}'))
                         candidates.append(shifted)
                 hits = []
+                if line == 'H4' and trip['service_id'] == 'Vacances scolaires' and expected[0] == ('Cinéma','08:40'):
+                    for offset in range(20, 521, 20):
+                        shifted = []
+                        for stop,t in expected[1:3]:
+                            h,m = map(int,t.split(':'))
+                            n = h*60+m+offset
+                            shifted.append((stop,f'{n//60:02d}:{n%60:02d}'))
+                        candidates.append(shifted)
                 for candidate in candidates:
                     matched = [i for i,r in enumerate(seq) if (r['stop_id'],r['departure_time'][:5]) in candidate]
                     if len(matched) >= 2:
