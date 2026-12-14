@@ -1,0 +1,20 @@
+name: Comparaison GTFS AURA
+on:
+  pull_request:
+    paths:
+      - 'scripts/compare_aura_gtfs.py'
+      - '.github/workflows/compare-aura-gtfs.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/compare_aura_gtfs.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aura-comparison
+          path: audit/aura-comparison.json
