@@ -163,7 +163,28 @@ const computeCorrespondances=async data=>{
  // suit donc désormais walkMaxMeters au lieu de son défaut interne figé.
  const chainedTransferRadius=Math.max(1000,Number.isFinite(walkMaxMeters)&&walkMaxMeters>0?walkMaxMeters:1000);
  const marginWindow=realWindow||window;
- const loadDeadline=Date.now()+(data.loadTimeoutMs??30000);
+ // 14/12/2026 (Laurent : « trouve la solution obligatoirement » — Epagny Metz-Tessy → Ville-la-Grand, encore
+ // « Aucun trajet trouvé » malgré le correctif du jour sur maxProviderMs, cette fois en échouant à 234 s au
+ // lieu de 90 s : reproduit en direct dans le vrai navigateur déployé, Diagnostic et anomalies à l'appui)
+ // : BUG D'EMPILEMENT DE BUDGETS trouvé par lecture directe du code, confirmé par le calcul ci-dessous.
+ // searchDeadline (recherche inter-réseaux, paires + chaînage) était calculé à partir de Date.now() PRIS
+ // APRÈS la fin du chargement des flux (loadDeadline, lignes suivantes), pas depuis le tout début de l'appel
+ // — alors que l'appelant (workerCall, transport-mission-hub.js) abandonne, lui, à budgetMs millisecondes
+ // depuis le tout début (callStart ci-dessous), et ne tue jamais le worker à ce moment (cf. commentaire du
+ // 12/12/2026 dans makeWorker) : le calcul continue en tâche de fond mais son résultat n'arrive jamais à
+ // temps à l'appelant, qui a déjà abandonné. Avec loadTimeoutMs valant quasi tout le budget par défaut
+ // (budgetMs-5000, cf. workerCall) et searchDeadline qui rajoute ENCORE budgetMs-8000 après le chargement,
+ // le temps total réel pouvait friser 2× budgetMs — l'appelant abandonnait systématiquement avant que ce
+ // calcul n'ait la moindre chance de revenir proprement avec son échéance interne respectée, sauf si le
+ // chargement des flux prenait par pur hasard moins de ~8 s (quasiment jamais avec plusieurs réseaux fédérés
+ // lourds). On ancre désormais loadDeadline ET searchDeadline sur le MÊME point de départ (callStart, pris
+ // au tout début de l'appel) : le chargement ampute directement le budget de recherche au lieu de s'y
+ // ajouter, garantissant que la fonction entière (chargement + recherche + dédoublonnage) se termine et
+ // renvoie ce qu'elle a déjà trouvé — same-network au minimum, souvent plus — bien avant que l'appelant
+ // n'abandonne, plutôt que de risquer un « délai dépassé » sans le moindre résultat quel que soit le budget
+ // accordé.
+ const callStart=Date.now();
+ const loadDeadline=callStart+(data.loadTimeoutMs??30000);
  const loadNetwork=async n=>{
   try{
    const remaining=loadDeadline-Date.now();
@@ -213,7 +234,13 @@ const computeCorrespondances=async data=>{
   await yieldToOtherPendingRequests();
  }
  const totalBudgetMs=Math.max(1000,(Number(data.budgetMs)||90000)-8000);
- const searchDeadline=Date.now()+totalBudgetMs;
+ // 14/12/2026 : ancré sur callStart (voir commentaire ci-dessus), pas sur Date.now() ici — c'était la fuite de
+ // budget. Si le chargement a déjà pris du temps, searchDeadline peut même être déjà dépassée : la boucle de
+ // paires (crossNetworkPairs) et le chaînage (chained) ci-dessous le détectent dès leur première itération
+ // (Date.now()>pairsDeadline / >searchDeadline) et rendent la main immédiatement, renvoyant alors les
+ // correspondances same-network déjà calculées au lieu de tenter une recherche qu'ils n'auraient plus le
+ // temps de finir proprement.
+ const searchDeadline=callStart+totalBudgetMs;
  // 14/12/2026 (Laurent : Epagny Metz-Tessy → Valloire, « Aucun trajet trouvé » malgré un car réel à 10h15
  // sur le réseau S40 déjà chargé) : pour un trajet longue distance comme celui-ci, seule la recherche de
  // chaînage à 3 réseaux ci-dessous (local départ → SNCF → local arrivée) peut relier les deux bouts ; la

@@ -103,10 +103,47 @@ test('connection fallback forwards the remaining shared load budget',async()=>{
 
 test('connection worker shares a single loading deadline across batches',()=>{
  const body=w.slice(w.indexOf('const computeCorrespondances'),w.indexOf('const runNational'));
- assert.match(body,/const loadDeadline=Date.now\(\)\+\(data.loadTimeoutMs\?\?30000\)/);
+ // 14/12/2026 : loadDeadline est désormais ancré sur callStart (Date.now() pris au tout début de l'appel),
+ // pas sur un Date.now() lu à cet endroit précis du code — voir le correctif du bug d'empilement de budgets
+ // (searchDeadline/totalBudgetMs plus bas, même raison) dans ce fichier.
+ assert.match(body,/const callStart=Date\.now\(\)/);
+ assert.match(body,/const loadDeadline=callStart\+\(data.loadTimeoutMs\?\?30000\)/);
  assert.match(body,/const remaining=loadDeadline-Date.now\(\)/);
  assert.match(body,/if\(remaining<=0\)return null/);
  assert.match(body,/feedFor\(n.urls,date,remaining\)/);
+});
+
+test('14/12/2026 (Laurent : « trouve la solution obligatoirement » — Epagny Metz-Tessy → Ville-la-Grand, « Aucun trajet trouvé » après 234 s au lieu de 90 s malgré le correctif maxProviderMs du jour même) : searchDeadline (recherche inter-réseaux) est ancré sur le même callStart que loadDeadline, pas sur un Date.now() pris après la fin du chargement des flux — sinon le temps de chargement s\'additionne au budget de recherche au lieu de l\'amputer, et l\'appelant (qui abandonne lui à budgetMs depuis callStart) abandonne systématiquement avant que ce calcul n\'ait fini, même quand il respecte scrupuleusement son propre budget interne',()=>{
+ const body=w.slice(w.indexOf('const computeCorrespondances'),w.indexOf('const runNational'));
+ assert.match(body,/const searchDeadline=callStart\+totalBudgetMs/);
+});
+
+test('14/12/2026 (suite, comportement réel) : quand le chargement des flux a déjà, à lui seul, dépassé le budget total de recherche, le calcul renvoie quand même les correspondances same-network déjà trouvées (jamais perdues) et saute directement la recherche inter-réseaux (paires) sans la tenter — au lieu de la lancer avec un budget déjà négatif puis de ne jamais revenir à temps pour l\'appelant',async()=>{
+ const vm=require('node:vm');
+ let sameNetworkCalls=0,crossNetworkCalls=0;
+ const slowLoad=async()=>{await new Promise(resolve=>setTimeout(resolve,1100));return {source:{},files:{},index:{}};};
+ const nets=[
+  {id:'sibra',name:'Sibra',urls:['https://example.test/sibra.zip'],bbox:[45.8,5.9,45.95,6.15]},
+  {id:'cars',name:'Cars',urls:['https://example.test/cars.zip'],bbox:[45.8,5.9,45.95,6.15]}
+ ];
+ const context={self:{postMessage(){}},importScripts(){},setTimeout,clearTimeout,Date,crypto,Request,Response,TextEncoder,
+  CPGTFSLoader:{loadResource:slowLoad},
+  CPGTFSIndex:{nearbyTransferTrips:()=>{sameNetworkCalls++;return {journeys:[{__marker:'same-network'}]};}},
+  CPGTFSTime:{serviceWindow:()=>({}),datedTransferTrips:(files,index,journeys)=>journeys.map(j=>({...j,legs:[]}))},
+  // bboxesNear renvoie true (emprises volontairement identiques ci-dessus) : si la recherche de paires
+  // était tentée malgré un budget déjà épuisé, crossNetworkTrips serait appelé — ce test vérifie qu'il ne
+  // l'est jamais dans ce cas, pas seulement qu'aucun réseau proche n'a été trouvé.
+  CPGTFSFederation:{bboxesNear:()=>true,crossNetworkTripsChained:undefined,
+   crossNetworkTrips:()=>{crossNetworkCalls++;return {journeys:[]};},crossNetworkTripsWithLocalTransfer:undefined}
+ };
+ vm.runInNewContext(w+';this.testCompute=computeCorrespondances;',context);
+ const rows=await context.testCompute({date:'2026-12-16',from:{lat:45.9,lon:6.0},to:{lat:45.85,lon:6.05},
+  window:{earliestDeparture:'2026-12-16T09:30:00+01:00',latestArrival:'2026-12-16T15:00:00+01:00',marginMinutes:5},
+  sameNetworkRadius:150,crossNetworkRadius:2000,maxWaitMinutes:120,walkMaxMeters:3000,
+  budgetMs:1000,loadTimeoutMs:5000,nets});
+ assert.equal(sameNetworkCalls,2,'les correspondances same-network sont calculées pour les 2 réseaux malgré le chargement lent');
+ assert.ok(rows.length>=1,'les correspondances same-network déjà trouvées sont bien renvoyées, pas perdues');
+ assert.equal(crossNetworkCalls,0,'la recherche de paires inter-réseaux est sautée (budget déjà dépassé par le chargement), jamais tentée en vain');
 });
 
 test('les 8 réseaux d\'une recherche de correspondances restent en cache après le calcul (11/12/2026 : « worker de calcul en échec » répété, confirmé par Laurent sur bonne connexion — readyFeedLimit=2 évinçait aussitôt la plupart des 8 flux chargés par une seule recherche de correspondances (pickFeeds en charge jusqu\'à 8), forçant un redécodage CPU complet à chaque recherche suivante)',async()=>{
