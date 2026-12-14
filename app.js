@@ -1511,7 +1511,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const home = hl != null && hn != null && hl !== '' && hn !== '' && Number.isFinite(Number(hl)) && Number.isFinite(Number(hn)) ? { lat: Number(hl), lon: Number(hn) } : null;
       const liste = (etat.missions || []).filter(m => m.kind === 'acceptee' && m.platform && m.external_id != null && m.status !== 'annulee' && m.status !== 'terminee')
         .map(m => ({ m, t: missionTiming(m) })).filter(x => Number.isFinite(Date.parse(x.t.pickup || ''))).sort((a, b) => Date.parse(a.t.pickup) - Date.parse(b.t.pickup));
-      P = Hub.makeProviders(window, {});
+      // 14/12/2026 (Laurent : « BlaBlaCar Bus : erreur », « FlixBus : erreur » — délai fournisseur
+      // dépassé sur chaque recherche réelle) : ce préchargement ne fournissait jamais nationalGTFSResources,
+      // donc Hub.makeProviders() ne créait même pas les moteurs national_* (cf. transport-mission-hub.js,
+      // le bloc national_ est sauté sans flux fourni) — ils n'étaient donc jamais préchargés, contrairement
+      // aux réseaux locaux juste en dessous. Fourni désormais, comme le fait déjà chaque recherche réelle.
+      P = Hub.makeProviders(window, { nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {} });
       const pt = g => { const c = g && Number.isFinite(Number(g.lat)) && Number.isFinite(Number(g.lng)) ? g : null; return c ? { lat: Number(c.lat), lon: Number(c.lng) } : null; };
       for (let i = 0; i < liste.length; i++) {
         const { m, t } = liste[i], debut = Date.parse(t.pickup);
@@ -1529,10 +1534,16 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         if (home && d && fin) taches.push({ label: 'Retour', from: d, to: home, earliestDeparture: fin });
         if (suivante && d && fin && suivante.pickup_start) { const so = pt(G.coordonnees(suivante, 'origin')); if (so) taches.push({ label: 'Jonction', from: d, to: so, earliestDeparture: fin, latestArrival: suivante.pickup_start, marginMinutes: 5 }); }
         for (const tache of taches) {
+          // 14/12/2026 : élargi de local_* seul à local_*/national_* — SNCF/FlixBus/BlaBlaCar Bus
+          // (national_*) ont désormais eux aussi un prefetch (cf. transport-mission-hub.js) et doivent
+          // en profiter ici, sinon ils restent à télécharger en direct pendant la recherche réelle.
           for (const [k, prov] of Object.entries(P)) {
-            if (!/^local_/.test(k)) continue;
+            if (!/^(local_|national_)/.test(k)) continue;
             if (document.hidden) { preparees.delete(cle); return; }
-            try { if (prov.prefetch && prov.enabled(tache)) await prov.prefetch(); } catch (_) { }
+            // 14/12/2026 : tache transmis à prefetch() — local_correspondances (ajouté ci-dessous dans
+            // transport-mission-hub.js) a besoin du trajet pour savoir quels réseaux précharger
+            // (pickFeeds(task)) ; les autres prefetch (local_*/national_*) l'ignorent sans risque.
+            try { if (prov.prefetch && prov.enabled(tache)) await prov.prefetch(tache); } catch (_) { }
             await new Promise(r => setTimeout(r, 50));   // laisse l'écran respirer
           }
         }

@@ -3827,6 +3827,23 @@ function makeProviders(r,opts={}){
     // mesuré), le seul téléchargement de 8 flux GTFS au premier chargement dépasse largement 35 s, avant
     // même le calcul des correspondances. Comme pour les moteurs nationaux : chaque flux est mis en cache
     // 12 h (feedFor/cacheFetch), donc la patience n'est à demander qu'une fois par demi-journée et par zone.
+    // 14/12/2026 (Laurent : « worker de calcul en échec 22 fois », toujours « délai dépassé (234 s) » —
+    // malgré le correctif du jour même sur l'empilement de budget) : le vrai goulot, confirmé en direct,
+    // reste le téléchargement des jusqu'à 8 flux GTFS EN DIRECT pendant la recherche, sur une connexion où
+    // même un flux national de 138 Ko dépasse 35 s. Ce moteur-ci n'avait toujours aucun prefetch (seuls
+    // local_* et national_*, cf. plus haut et plus bas dans ce fichier, en ont un). Ajouté ici : même
+    // principe, mais pour TOUS les réseaux que pickFeeds(task) sélectionnerait réellement pour ce trajet —
+    // urlsFor()/fetcher déjà utilisés par feedFor() juste au-dessus, donc le cache rempli ici (cp-gtfs-zips,
+    // 12 h) est exactement celui que la recherche réelle relira ensuite.
+    prefetch:async task=>{
+     if(!task)return false;
+     for(const [,,file] of pickFeeds(task)){
+      for(const u of urlsFor(file)){
+       try{const x=await fetcher(u);if(x&&x.ok){await x.arrayBuffer();break;}}catch(_){}
+      }
+     }
+     return true;
+    },
     timeoutMs:connectionBudget,
     run:async(task,signal)=>{
      const w=queryWindow(task),when=ms(w.when);
@@ -4099,6 +4116,20 @@ function makeProviders(r,opts={}){
     // mais sur le réseau de Laurent (0,06 à 1,7 Ko/s vu sur ses captures), même 138 Ko dépasse largement
     // 35 s au premier chargement. Une fois téléchargé, le flux est mis en cache 12 h (cp-gtfs-zips, cf.
     // cacheFetch plus haut et dans le worker) : la patience n'est à demander qu'une fois par demi-journée.
+    // 14/12/2026 (Laurent : « BlaBlaCar Bus : erreur », « FlixBus : erreur », toujours le même « délai
+    // fournisseur dépassé (35 s) » malgré le commentaire ci-dessus, qui expliquait le symptôme mais ne le
+    // réglait pas) : contrairement aux réseaux locaux (local_*, prefetch plus haut dans ce fichier), ces
+    // moteurs nationaux n'avaient AUCUN préchargement — preparerTransports() (app.js) ne les voyait même
+    // pas. Le flux restait donc à télécharger EN DIRECT pendant la recherche, sur une connexion où même
+    // 138 Ko dépasse 35 s. Ajout d'un prefetch minimal, même principe que les réseaux locaux : un simple
+    // fetcher(resource.url) hors recherche, qui remplit le cache cp-gtfs-zips (12 h, gtfsCacheFetch plus
+    // haut) avant que la recherche réelle n'en ait besoin — la recherche réelle le retrouve alors déjà prêt.
+    prefetch:async()=>{
+     for(const u of [resource.url,...(resource.fallbackUrls||[])]){
+      try{const x=await fetcher(u);if(x&&x.ok){await x.arrayBuffer();return true;}}catch(_){}
+     }
+     return false;
+    },
     timeoutMs:budget,
     run:async(task,signal)=>{
      if(!coversTrip(task)||signal?.aborted)return [];
