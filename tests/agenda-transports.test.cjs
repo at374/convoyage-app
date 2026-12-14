@@ -1112,7 +1112,14 @@ console.log('PASS: Agenda click refreshes visible mission, uses new button, conf
  const sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');
  const app=index.match(/<script\s+src="(app\.js\?v=[a-zA-Z0-9._-]+)"/)?.[1];
  assert.ok(app && app!=='app.js?v=afacturer-lieu-fix-20261213','app.js needs a fresh version');
- for(const asset of [app,'transport-mission-hub.js?v=evidence-cahors-20261214b']){
+ // 14/12/2026 : cette ligne fixait en dur la version transport-mission-hub.js du jour (« evidence-cahors »),
+ // ce qui cassait ce test à chaque fois que ce fichier recevait une nouvelle version légitime (comme ici,
+ // prefetch des moteurs nationaux/correspondances) — même défaut que app.js corrigé juste au-dessus :
+ // on vérifie désormais que la version RÉELLE d'index.html n'est plus l'ancienne valeur connue, et qu'elle
+ // est bien synchronisée avec sw.js, plutôt que d'exiger une chaîne figée.
+ const hub=index.match(/<script\s+src="(transport-mission-hub\.js\?v=[a-zA-Z0-9._-]+)"/)?.[1];
+ assert.ok(hub && hub!=='transport-mission-hub.js?v=evidence-cahors-20261214b','transport-mission-hub.js needs a fresh version');
+ for(const asset of [app,hub]){
   assert.ok(index.includes(asset),'index.html must load '+asset);
   assert.ok(sw.includes(asset),'service worker must precache '+asset);
  }
