@@ -119,7 +119,39 @@ function nearBbox(point,bounds,radiusMeters){
  if(south>north||west>east)return true;
  return bboxDistanceMeters(point,bounds)<=radiusMeters;
 }
-const runCorrespondances=async data=>{
+// 14/12/2026 (Laurent : « il faut trouver la solution fiable », plusieurs semaines de recherches qui
+// traînent) : même une fois le plafond de budget corrigé (cf. transport-mission-hub.js/app.js), le calcul
+// de correspondances reste le plus lourd de toute la recherche transport, et « Actualiser » le relance
+// INTÉGRALEMENT depuis zéro à chaque fois, même pour une mission déjà cherchée quelques minutes plus tôt
+// avec exactement les mêmes paramètres. Les flux GTFS décodés restent en mémoire (readyFeedLimit,
+// commentaire plus haut), mais pas le RÉSULTAT du calcul de correspondances lui-même (crossNetworkTrips/
+// crossNetworkTripsChained, jusqu'à 28 paires × 2 rayons) — recalculé en entier à chaque fois. On met donc
+// en cache (Cache Storage, déjà utilisé pour les flux GTFS bruts ci-dessus — persiste même après fermeture
+// complète de l'appli, contrairement à readyFeedLimit qui ne survit pas à un rechargement du worker) le
+// résultat complet de runCorrespondances(), par empreinte exacte de tous ses paramètres (réseaux, date,
+// origine, destination, fenêtre, rayons) : une « Actualiser » répétée sur la MÊME mission dans les 3 heures
+// devient quasi instantanée, et toute mission différente (adresses différentes, jour différent, fenêtre
+// différente) recalcule normalement — aucun résultat n'est jamais réutilisé pour une mission qu'il ne
+// concerne pas réellement. 3 h : assez pour couvrir plusieurs « Actualiser » rapprochés d'une même mission
+// encore en attente, assez court pour qu'une mise à jour GTFS (« Carte des transports : mise à jour
+// automatique », plusieurs fois par jour) ne reste jamais invisible plus d'une poignée d'heures.
+const CORRESPONDANCES_CACHE_TTL_MS=3*3600*1000;
+const correspondancesCacheKey=data=>{
+ const nets=Array.isArray(data.nets)?[...data.nets].map(n=>[String(n.id||''),(Array.isArray(n.urls)?n.urls:[]).join('|')]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0):[];
+ const p=point=>point&&Number.isFinite(point.lat)&&Number.isFinite(point.lon)?[point.lat,point.lon]:null;
+ return JSON.stringify([nets,data.date||null,p(data.from),p(data.to),data.window||null,data.realWindow||null,
+  data.sameNetworkRadius||null,data.crossNetworkRadius||null,data.maxWaitMinutes||null,data.walkMaxMeters||null]);
+};
+const correspondancesCacheRequest=async data=>{
+ if(!self.caches)return null;
+ try{
+  const enc=new TextEncoder().encode(correspondancesCacheKey(data));
+  const digest=await crypto.subtle.digest('SHA-256',enc);
+  const hex=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  return new Request('https://cp-correspondances-cache.internal/v1?k='+hex);
+ }catch(_){return null;}
+};
+const computeCorrespondances=async data=>{
  // 22/11/2026 : « window » ici est la fenêtre de SCAN (peut être bornée à quelques heures par l'appelant,
  // voir transport-mission-hub.js) ; « realWindow » (repli sur window si absent, compat anciens appels) est la
  // vraie fenêtre de mission, utilisée uniquement pour datedTransferTrips (marge affichée) afin de ne jamais
@@ -311,6 +343,32 @@ const runCorrespondances=async data=>{
   if(!previous||legs.filter(l=>l.fromPoint&&l.toPoint).length>(previous.legs||[]).filter(l=>l.fromPoint&&l.toPoint).length)unique.set(key,row);
  }
  return [...unique.values()];
+};
+const runCorrespondances=async data=>{
+ // Les appels de diagnostic (Détail par moteur → diagnostics bruts) veulent toujours un calcul frais et
+ // complet, jamais un résultat mis en cache pour un appel antérieur sans ce drapeau (qui n'aurait jamais
+ // produit les entrées __diagnostic attendues) : on ne met en cache, et on ne lit le cache, que pour les
+ // appels normaux.
+ if(data?.debugDiagnostics===true)return computeCorrespondances(data);
+ const request=await correspondancesCacheRequest(data);
+ if(request){
+  try{
+   const cache=await caches.open('cp-correspondances-results');
+   const hit=await cache.match(request);
+   if(hit){
+    const at=Number(hit.headers.get('x-cp-saved'));
+    if(Number.isFinite(at)&&Date.now()-at<CORRESPONDANCES_CACHE_TTL_MS)return await hit.json();
+   }
+  }catch(_){}
+ }
+ const rows=await computeCorrespondances(data);
+ if(request&&Array.isArray(rows)){
+  try{
+   const cache=await caches.open('cp-correspondances-results');
+   await cache.put(request,new Response(JSON.stringify(rows),{headers:{'content-type':'application/json','x-cp-saved':String(Date.now())}}));
+  }catch(_){}
+ }
+ return rows;
 };
 // 21/11/2026 (Laurent : « ça bloque toujours ») : SNCF (TER/TGV), FlixBus et BlaBlaCar Bus (national_sncf,
 // national_blablacarBus, national_flixbus dans transport-mission-hub.js) appelaient CPNationalGTFSJourneys.

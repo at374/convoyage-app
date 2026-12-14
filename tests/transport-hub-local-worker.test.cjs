@@ -31,7 +31,7 @@ test('la recherche nationale (SNCF/FlixBus/BlaBlaCar Bus) calcule aussi hors du 
 });
 test('runCorrespondances rend la main entre deux paires de réseaux (23/11/2026 : « worker en échec » répété — un calcul de correspondances long bloquait le worker mono-thread et faisait expirer à 90 s toutes les autres demandes en attente, SNCF/FlixBus/BlaBlaCar Bus et trajets locaux compris)',()=>{
  assert.match(w,/yieldToOtherPendingRequests\s*=\s*\(\)\s*=>\s*new Promise\(resolve=>setTimeout\(resolve,0\)\)/);
- const body=w.slice(w.indexOf('const runCorrespondances'),w.indexOf('const runNational'));
+ const body=w.slice(w.indexOf('const computeCorrespondances'),w.indexOf('const runNational'));
  const yields=(body.match(/await yieldToOtherPendingRequests\(\)/g)||[]).length;
  assert.ok(yields>=2,'au moins une cession après le traitement même-réseau et une après chaque paire inter-réseaux');
 });
@@ -102,7 +102,7 @@ test('connection fallback forwards the remaining shared load budget',async()=>{
 });
 
 test('connection worker shares a single loading deadline across batches',()=>{
- const body=w.slice(w.indexOf('const runCorrespondances'),w.indexOf('const runNational'));
+ const body=w.slice(w.indexOf('const computeCorrespondances'),w.indexOf('const runNational'));
  assert.match(body,/const loadDeadline=Date.now\(\)\+\(data.loadTimeoutMs\?\?30000\)/);
  assert.match(body,/const remaining=loadDeadline-Date.now\(\)/);
  assert.match(body,/if\(remaining<=0\)return null/);
@@ -197,4 +197,37 @@ test('14/12/2026 (Laurent : Epagny Metz-Tessy → Voiron, « Aucun trajet trouv�
   window:{earliestDeparture:'2026-12-16T09:30:00+01:00',latestArrival:'2026-12-16T15:00:00+01:00',marginMinutes:5},
   sameNetworkRadius:150,crossNetworkRadius:2000,maxWaitMinutes:120,walkMaxMeters:3000,budgetMs:90000,nets}});
  assert.deepEqual([...new Set(calls)],['local_pres','local_loin'],'le réseau qui englobe vraiment la destination doit être essayé EN PREMIER, quel que soit son ordre de chargement');
+});
+test('14/12/2026 (Laurent : « il faut trouver la solution fiable », plusieurs semaines de recherches qui traînent) : runCorrespondances met en cache (Cache Storage) le résultat complet d\'une recherche, par empreinte exacte de ses paramètres — une « Actualiser » répétée sur la même mission dans les 3 heures ne relance plus le calcul (le plus lourd de toute la recherche transport), mais une mission différente (destination différente) recalcule normalement',async()=>{
+ const vm=require('node:vm');
+ let computeCalls=0;
+ const store=new Map();
+ const caches={
+  open:async()=>({
+   match:async request=>store.get(request.url),
+   put:async(request,response)=>{store.set(request.url,response);}
+  })
+ };
+ const to={lat:45.381682,lon:5.579257}, from={lat:45.935613,lon:6.092688};
+ const nets=[{id:'sncf_ter',name:'SNCF',urls:['https://example.test/sncf.zip'],bbox:[44.0,3.6,46.7,7.4]}];
+ const context={self:{postMessage(){},caches},importScripts(){},setTimeout,clearTimeout,Date,crypto,Request,Response,TextEncoder,caches,
+  CPGTFSLoader:{loadResource:async()=>({source:{datasetId:'sncf_ter'},files:{},index:{}})},
+  // crossNetworkTripsChained absent ici (un seul réseau chargé, hors de propos pour ce test) : c'est
+  // CPGTFSIndex.nearbyTransferTrips (calcul même-réseau, toujours exécuté) qui sert de marqueur du calcul
+  // réel — jamais ré-exécuté quand le résultat complet est servi depuis le cache.
+  CPGTFSIndex:{nearbyTransferTrips:()=>{computeCalls++;return {journeys:[]};}},
+  CPGTFSTime:{serviceWindow:()=>({}),datedTransferTrips:()=>[]},
+  CPGTFSFederation:{bboxesNear:()=>false,crossNetworkTripsChained:undefined,
+   crossNetworkTrips:()=>({journeys:[]}),crossNetworkTripsWithLocalTransfer:undefined}
+ };
+ vm.runInNewContext(w+';this.testRunCorrespondances=runCorrespondances;',context);
+ const baseMsg={date:'2026-12-16',window:{earliestDeparture:'2026-12-16T09:30:00+01:00',latestArrival:'2026-12-16T15:00:00+01:00',marginMinutes:5},
+  sameNetworkRadius:150,crossNetworkRadius:2000,maxWaitMinutes:120,walkMaxMeters:3000,budgetMs:5000,nets};
+ await context.testRunCorrespondances({id:1,op:'correspondances',from,to,...baseMsg});
+ assert.equal(computeCalls,1,'premier appel : calcul réel');
+ await context.testRunCorrespondances({id:2,op:'correspondances',from,to,...baseMsg});
+ assert.equal(computeCalls,1,'second appel, mêmes paramètres exacts : servi depuis le cache, aucun recalcul');
+ const to2={lat:45.5,lon:5.9};
+ await context.testRunCorrespondances({id:3,op:'correspondances',from,to:to2,...baseMsg});
+ assert.equal(computeCalls,2,'destination différente : empreinte différente, calcul réel relancé');
 });
