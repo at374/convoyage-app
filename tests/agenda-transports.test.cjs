@@ -1112,7 +1112,7 @@ console.log('PASS: Agenda click refreshes visible mission, uses new button, conf
  const sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');
  const app=index.match(/<script\s+src="(app\.js\?v=[a-zA-Z0-9._-]+)"/)?.[1];
  assert.ok(app && app!=='app.js?v=afacturer-lieu-fix-20261213','app.js needs a fresh version');
- for(const asset of [app,'transport-mission-hub.js?v=escargot-rt39-20261213']){
+ for(const asset of [app,'transport-mission-hub.js?v=chained-pair-order-20261214']){
   assert.ok(index.includes(asset),'index.html must load '+asset);
   assert.ok(sw.includes(asset),'service worker must precache '+asset);
  }

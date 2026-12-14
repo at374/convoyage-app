@@ -169,3 +169,29 @@ test('14/12/2026 (Laurent, suite — Epagny Metz-Tessy → Valloire, « 1 moteur
   assert.match(body,/if\(radius===1000&&c3\.journeys\.length\)foundAtNarrowRadius=true;/);
  }
 });
+test('14/12/2026 (Laurent : Epagny Metz-Tessy → Voiron, « Aucun trajet trouvé » alors qu\'une correspondance réelle Sibra → SNCF → M Réso Pays Voironnais existe, arrêt à 182 m à pied de l\'adresse — reproduit en local avec les vrais flux : crossNetworkTripsChained() LA TROUVE dès le rayon de 1000 m) : nearFrom/nearTo gardaient l\'ordre d\'arrivée des flux déjà chargés, sans rapport avec la pertinence — un réseau local réellement collé à la destination pouvait donc être essayé en dernier et ne jamais l\'être avant searchDeadline (budget déjà sous tension). On trie désormais chaque liste par distance réelle au point recherché (le plus proche d\'abord)',async()=>{
+ const vm=require('node:vm');
+ const calls=[];
+ const to={lat:45.381682,lon:5.579257}, from={lat:45.935613,lon:6.092688}; // coordonnées réelles Epagny/Voiron
+ const nets=[
+  {id:'sncf_ter',name:'SNCF',urls:['https://example.test/sncf.zip'],bbox:[44.0,3.6,46.7,7.4]},
+  {id:'local_depart',name:'Depart',urls:['https://example.test/depart.zip'],bbox:[45.7,5.9,46.1,6.5]}, // englobe « from »
+  // Ordre volontairement « arbitraire » : le réseau qui englobe vraiment la destination (local_pres) est
+  // chargé EN DERNIER — exactement le cas qui faisait échouer Voiron si le budget venait à manquer avant.
+  {id:'local_loin',name:'Loin',urls:['https://example.test/loin.zip'],bbox:[45.30,5.50,45.37,5.65]}, // proche de « to » mais ne l'englobe pas (~1,3 km)
+  {id:'local_pres',name:'Pres',urls:['https://example.test/pres.zip'],bbox:[45.30,5.50,45.45,5.65]} // englobe « to », comme le Voironnais réel
+ ];
+ const byUrl=new Map(nets.map(n=>[n.urls[0],n]));
+ const context={self:{postMessage(){}},importScripts(){},setTimeout,clearTimeout,Date,
+  CPGTFSLoader:{loadResource:async(resource)=>({source:{datasetId:byUrl.get(resource.url).id},files:{},index:{}})},
+  CPGTFSFederation:{
+   bboxesNear:()=>false, // neutralise la boucle à 2 réseaux, non concernée par ce correctif
+   crossNetworkTripsChained:(feeds)=>{calls.push(feeds[2].source.datasetId);return {journeys:[]};} // feeds=[lo,sncfLoaded,ld]
+  }
+ };
+ vm.runInNewContext(w,context);
+ await context.self.onmessage({data:{id:1,op:'correspondances',date:'2026-12-16',from,to,
+  window:{earliestDeparture:'2026-12-16T09:30:00+01:00',latestArrival:'2026-12-16T15:00:00+01:00',marginMinutes:5},
+  sameNetworkRadius:150,crossNetworkRadius:2000,maxWaitMinutes:120,walkMaxMeters:3000,budgetMs:90000,nets}});
+ assert.deepEqual([...new Set(calls)],['local_pres','local_loin'],'le réseau qui englobe vraiment la destination doit être essayé EN PREMIER, quel que soit son ordre de chargement');
+});

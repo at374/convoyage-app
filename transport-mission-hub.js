@@ -3335,7 +3335,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=chained-radius-skip-20261214');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=chained-pair-order-20261214');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -3987,8 +3987,9 @@ function makeProviders(r,opts={}){
        if(r.CPGTFSFederation.crossNetworkTripsChained){
         for(const sncfLoaded of loaded.filter(feed=>['sncf_ter','cars_haute_savoie'].includes(feed.source.datasetId))){
          const locals=loaded.filter(feed=>feed!==sncfLoaded);
-         const nearFrom=locals.filter(feed=>nearTransportBounds(from,feed.bbox,crossNetworkRadius));
-         const nearTo=locals.filter(feed=>nearTransportBounds(to,feed.bbox,crossNetworkRadius));
+         const bd=(p,b)=>(!p||!Array.isArray(b)||b.length!==4||!b.every(Number.isFinite))?0:(([s,w,n,e])=>s>n||w>e?0:meters(p,{lat:Math.min(n,Math.max(s,p.lat)),lon:Math.min(e,Math.max(w,p.lon))}))(b);
+         const nearFrom=locals.filter(feed=>nearTransportBounds(from,feed.bbox,crossNetworkRadius)).sort((a,b)=>bd(from,a.bbox)-bd(from,b.bbox));
+         const nearTo=locals.filter(feed=>nearTransportBounds(to,feed.bbox,crossNetworkRadius)).sort((a,b)=>bd(to,a.bbox)-bd(to,b.bbox));
          for(const lo of nearFrom){
           for(const ld of nearTo){
            if(lo===ld)continue;

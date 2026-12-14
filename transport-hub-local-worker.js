@@ -104,14 +104,20 @@ const yieldToOtherPendingRequests=()=>new Promise(resolve=>setTimeout(resolve,0)
 // proche de l'emprise [south,west,north,east], clampée dans le rectangle puis mesurée en haversine — pas une
 // simple superposition de rectangles (bboxesNear, pensée pour comparer deux emprises entre elles, pas un
 // point précis à une emprise).
+function bboxDistanceMeters(point,bounds){
+ if(!point||!Array.isArray(bounds)||bounds.length!==4||!bounds.every(Number.isFinite))return 0;
+ const [south,west,north,east]=bounds;
+ if(south>north||west>east)return 0;
+ const clamped={lat:Math.min(north,Math.max(south,point.lat)),lon:Math.min(east,Math.max(west,point.lon))};
+ const rad=Math.PI/180,dLat=(clamped.lat-point.lat)*rad,dLon=(clamped.lon-point.lon)*rad;
+ const h=Math.sin(dLat/2)**2+Math.cos(point.lat*rad)*Math.cos(clamped.lat*rad)*Math.sin(dLon/2)**2;
+ return 12742000*Math.asin(Math.min(1,Math.sqrt(h)));
+}
 function nearBbox(point,bounds,radiusMeters){
  if(!point||!Array.isArray(bounds)||bounds.length!==4||!bounds.every(Number.isFinite))return !!point;
  const [south,west,north,east]=bounds;
  if(south>north||west>east)return true;
- const clamped={lat:Math.min(north,Math.max(south,point.lat)),lon:Math.min(east,Math.max(west,point.lon))};
- const rad=Math.PI/180,dLat=(clamped.lat-point.lat)*rad,dLon=(clamped.lon-point.lon)*rad;
- const h=Math.sin(dLat/2)**2+Math.cos(point.lat*rad)*Math.cos(clamped.lat*rad)*Math.sin(dLon/2)**2;
- return 12742000*Math.asin(Math.min(1,Math.sqrt(h)))<=radiusMeters;
+ return bboxDistanceMeters(point,bounds)<=radiusMeters;
 }
 const runCorrespondances=async data=>{
  // 22/11/2026 : « window » ici est la fenêtre de SCAN (peut être bornée à quelques heures par l'appelant,
@@ -229,8 +235,19 @@ const runCorrespondances=async data=>{
  if(CPGTFSFederation.crossNetworkTripsChained&&Date.now()<=searchDeadline){
   chained: for(const sncfLoaded of loaded.filter(feed=>['sncf_ter','cars_haute_savoie'].includes(feed.source.datasetId))){
    const locals=loaded.filter(feed=>feed!==sncfLoaded);
-   const nearFrom=locals.filter(feed=>nearBbox(from,feed.__bbox,crossNetworkRadius));
-   const nearTo=locals.filter(feed=>nearBbox(to,feed.__bbox,crossNetworkRadius));
+   // 14/12/2026 (Laurent : Epagny Metz-Tessy → Voiron, « Aucun trajet trouvé » alors qu'une correspondance
+   // réelle Sibra → SNCF → M Réso Pays Voironnais existe, arrêt « Louis Néel » à 182 m à pied de l'adresse —
+   // reproduit en local avec les vrais flux : crossNetworkTripsChained() LA TROUVE dès le rayon de 1000 m,
+   // en moins de 5 s. Ce qui manque n'est donc pas la donnée ni le calcul, mais l'ORDRE d'essai ci-dessous :
+   // nearFrom/nearTo gardaient l'ordre d'arrivée des flux déjà chargés (sans rapport avec la pertinence), si
+   // bien qu'un réseau local réellement collé à la destination (comme le Voironnais ici) pouvait être essayé
+   // en dernier et ne jamais l'être avant que searchDeadline (budget déjà sous tension, cf. correctifs du jour
+   // sur readyFeedLimit et le rayon large) ne soit atteint. On trie maintenant chaque liste par distance réelle
+   // au point de recherche (le plus proche d'abord), pour que la paire la plus probable soit toujours essayée
+   // avant que le budget ne s'épuise, quel que soit l'ordre dans lequel les flux ont fini de charger.
+   const byDistanceTo=point=>(a,b)=>bboxDistanceMeters(point,a.__bbox)-bboxDistanceMeters(point,b.__bbox);
+   const nearFrom=locals.filter(feed=>nearBbox(from,feed.__bbox,crossNetworkRadius)).sort(byDistanceTo(from));
+   const nearTo=locals.filter(feed=>nearBbox(to,feed.__bbox,crossNetworkRadius)).sort(byDistanceTo(to));
    for(const lo of nearFrom){
     for(const ld of nearTo){
      if(Date.now()>searchDeadline)break chained;
