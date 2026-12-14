@@ -36,6 +36,7 @@ def main():
     rows, apis = {}, {}
     for d in json.loads(get(PAN,64*1024*1024,60)):
         title = d.get('title') or ''
+        area = {k:d.get(k) for k in ('aom','regions','departements','covered_area','territory') if d.get(k)}
         for r in d.get('resources') or []:
             url = r.get('url') or ''
             fmt = norm(r.get('format')).replace(' ','')
@@ -48,7 +49,7 @@ def main():
             if fmt in ('siri','sirilite','gtfsrt','gtfsrealtime'):
                 apis[url] = row
             if fmt == 'gtfs' and (url not in known or url in big):
-                row.update(couronne=ring(label),nouvelleUrl=url not in previous,
+                row.update(couronne=ring(label,json.dumps(area,ensure_ascii=False)),nouvelleUrl=url not in previous,
                            groupe='volume' if url in known else 'rapprochement')
                 rows[url] = row
     sources = sorted(rows.values(),key=lambda x:(x['couronne'],x['nom'],x['id']))
