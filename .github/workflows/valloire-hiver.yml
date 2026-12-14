@@ -76,6 +76,11 @@ jobs:
               expected=[f'{m//60:02d}:{m%60:02d}' for m in range(520,1001,40)]+['17:30','18:10']
               assert departures==expected, (departures,expected)
               print('H3 validated',departures)
+          import base64
+          from pathlib import Path
+          encoded=base64.b64encode(Path('data/gtfs/valloire-hiver.zip').read_bytes()).decode()
+          for i in range(0,len(encoded),1000):
+              print('CANDIDATE64',i,encoded[i:i+1000])
           PY
       - uses: actions/upload-artifact@v4
         with:
