@@ -1,0 +1,20 @@
+name: Comparaison GTFS AURA urbains
+on:
+  pull_request:
+    paths:
+      - 'scripts/compare_aura_urban_gtfs.py'
+      - '.github/workflows/compare-aura-urban-gtfs.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/compare_aura_urban_gtfs.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aura-urban-comparison
+          path: audit/aura-urban-comparison.json
