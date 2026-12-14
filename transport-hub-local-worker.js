@@ -276,8 +276,21 @@ self.onmessage=async({data})=>{
  const {id,op}=data||{};
  if(data?.lowMemory===true){
   self.__cpGtfsLowMemory=true;
+  // 14/12/2026 (Laurent, suite — Epagny Metz-Tessy → Valloire, toujours bloqué « 1 moteur répondu ·
+  // 14 en attente » des dizaines de minutes malgré le correctif du jour même) : readyFeedLimit est une
+  // SEULE variable partagée par tous les messages du worker, pas une par appel. Le fixer d'après
+  // data.nets.length du message COURANT (ci-dessous, avant correctif) le fait redescendre à 3 à chaque
+  // message « trajet direct » (un seul réseau dans data.nets, voire aucun champ nets du tout) — alors que
+  // ces messages directs arrivent par dizaines, intercalés avec LA recherche de correspondances qui, elle,
+  // a besoin de 8 flux en même temps. Résultat : chaque message direct évince jusqu'à 5 flux fraîchement
+  // décodés (dont les plus gros, ex. sibra-annecy) avant même que la recherche de correspondances ait fini
+  // de tous les charger — qui doit alors les redécoder depuis zéro, encore et encore, tant que des messages
+  // directs continuent d'arriver. On ne fait désormais QUE monter la limite (jamais redescendre pendant la
+  // vie du worker) : une fois élargie pour une recherche à 8 flux, elle reste à 8 pour tous les messages
+  // suivants, y compris les simples trajets directs — aucune hausse du pic de mémoire déjà atteint, mais
+  // plus aucune éviction prématurée d'un flux encore utile.
   const needed=Array.isArray(data?.nets)?data.nets.length:0;
-  readyFeedLimit=Math.max(3,Math.min(8,needed||3));
+  readyFeedLimit=Math.max(readyFeedLimit,3,Math.min(8,needed||3));
   const ready=[...feeds].filter(([,entry])=>entry.done);
   while(ready.length>readyFeedLimit)feeds.delete(ready.shift()[0]);
  }

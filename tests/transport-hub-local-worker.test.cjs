@@ -140,3 +140,20 @@ test('le mode mémoire réduite garde quand même 3 flux en cache (au lieu de 1)
  for(let i=0;i<3;i++)await context.self.testFeedFor(urlsFor(i),'2026-12-16');
  assert.equal(loads,4,'les 3 flux restent en cache en mode mémoire réduite');
 });
+
+test('14/12/2026 (Laurent : Epagny Metz-Tessy → Valloire, toujours bloqué « 1 moteur répondu · 14 en attente » des dizaines de minutes malgré le correctif readyFeedLimit du jour même) : readyFeedLimit ne redescend plus jamais une fois élargi, même quand un message ultérieur (trajet direct, un seul réseau, voire aucun champ nets) n\'en a besoin que de 3 — sinon chaque message direct intercalé avec une recherche de correspondances évince les gros flux à peine chargés par celle-ci, qui doit alors les redécoder depuis zéro en boucle tant que des messages directs continuent d\'arriver',async()=>{
+ const vm=require('node:vm');
+ let loads=0;
+ const context={self:{postMessage(){}},importScripts(){},
+  CPGTFSLoader:{loadResource:async(resource)=>{loads++;return {source:{},files:{},index:{},__url:resource.url};}}};
+ vm.runInNewContext(w+"\nself.testFeedFor=feedFor;",context);
+ const urlsFor=i=>['https://example.test/net'+i+'.zip'];
+ // Une recherche de correspondances élargit la limite à 8 (comme pickFeeds peut en sélectionner jusqu'à 8).
+ for(let i=0;i<8;i++)await context.self.testFeedFor(urlsFor(i),'2026-12-16');
+ assert.equal(loads,8,'premier chargement des 8 réseaux');
+ // Un message « trajet direct » typique (lowMemory, mais sans champ nets — un seul réseau visé via `urls`)
+ // ne doit plus faire redescendre la limite à 3 ni évincer les flux déjà chargés.
+ await context.self.onmessage({data:{id:1,lowMemory:true,urls:urlsFor(0),date:'2026-12-16',from:{lat:45.9,lon:6.1},to:{lat:45.9,lon:6.1},radius:3000,clock:'10:00:00'}}).catch(()=>{});
+ for(let i=0;i<8;i++)await context.self.testFeedFor(urlsFor(i),'2026-12-16');
+ assert.equal(loads,8,'les 8 réseaux restent tous en cache malgré le message direct intercalé — aucun redécodage');
+});
