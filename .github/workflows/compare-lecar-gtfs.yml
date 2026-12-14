@@ -1,0 +1,20 @@
+name: Comparaison GTFS LeCar
+on:
+  pull_request:
+    paths:
+      - 'scripts/compare_lecar_gtfs.py'
+      - '.github/workflows/compare-lecar-gtfs.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/compare_lecar_gtfs.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lecar-comparison
+          path: audit/lecar-comparison.json
