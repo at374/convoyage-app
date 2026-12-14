@@ -64,7 +64,7 @@ def build(source, target):
                             shifted.append((stop,f'{n//60:02d}:{n%60:02d}'))
                         candidates.append(shifted)
                 if line == 'H3' and trip['service_id'] == 'Vacances scolaires' and expected[0] == ('Cinéma','08:50'):
-                    for offset in range(30, 451, 30):
+                    for offset in range(30, 481, 30):
                         shifted = []
                         for stop,t in expected[1:]:
                             h,m = map(int,t.split(':'))
