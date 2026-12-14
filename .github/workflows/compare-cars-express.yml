@@ -1,0 +1,20 @@
+name: Comparaison GTFS Cars Région Express
+on:
+  pull_request:
+    paths:
+      - 'scripts/compare_cars_express.py'
+      - '.github/workflows/compare-cars-express.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/compare_cars_express.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aura-comparison
+          path: audit/aura-comparison.json
