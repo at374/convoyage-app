@@ -17,6 +17,7 @@ const archaz="L'Archaz"
 for(const d of [day,'2026-12-18','2027-01-04','2027-02-05','2027-03-06','2027-04-11']){
  assert.deepEqual(trips('Cinéma',archaz,d).filter(t=>t.line==='H3').map(t=>t.departure),[...Array.from({length:13},(_,i)=>{const m=520+40*i;return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}:00`}), '17:30:00','18:10:00'])
  assert.ok(trips('Place du Serroz','Cinéma',d).some(t=>t.line==='H4' && t.arrival==='08:38:00'))
+ assert.deepEqual(trips('Office de Tourisme','Cinéma',d).filter(t=>t.line==='H4').map(t=>t.departure),[...Array.from({length:13},(_,i)=>{const m=544+40*i;return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}:00`}), '17:54:00'])
  assert.equal(trips(archaz,'Cinéma',d).length,0)
 }
 for(const d of ['2026-12-19','2027-01-03','2027-02-06','2027-03-05']){
