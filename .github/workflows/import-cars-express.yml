@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - run: python3 scripts/import_cars_express.py
       - name: Enregistrer les données dans la branche PR
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
