@@ -74,6 +74,7 @@ def main():
         if digest:
             known_hashes.setdefault(digest, []).append(key)
     aura = {83113:'cars-region-ain',38889:'cars-region-allier',80961:'cars-region-ardeche',81245:'cars-region-cantal',38881:'cars-region-haute-loire',80964:'cars-region-haute-savoie',40287:'cars-region-isere',83114:'cars-region-loire',81244:'cars-region-savoie',80960:'cars-region-drome',84136:'transcab-aurillac'}
+    aura.update({39593:"allauch",39594:"gemenos",39595:"cassis-carnoux-roquefort",39596:"cote-bleue",39597:"est-etang",39601:"aix-lecar",80736:"la-ciotat",83519:"agglobus-bourges"})
     for row in sources:
         if row['id'] == 81416:
             row['couronne'] = 3  # Saumur, Maine-et-Loire
