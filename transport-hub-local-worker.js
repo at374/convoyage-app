@@ -15,6 +15,17 @@ const feeds=new Map();
 // flux chargés simultanément pendant le calcul) n'augmente pas : on ne fait que les garder un peu plus
 // longtemps en cache au lieu de les jeter aussitôt après. Mode mémoire réduite : 3 au lieu de 1, pour un
 // gain partiel sans revenir au pic de 8.
+// 14/12/2026 (Laurent : Epagny Metz-Tessy → Valloire, recherche identique à chaque rafraîchissement — y
+// compris après fermeture complète de l'appli — malgré un vrai trajet existant (car S40 à 10h15)) : la
+// limite fixe de 3 ci-dessus restait bien plus basse que les 8 flux que pickFeeds() peut réellement
+// charger pour UNE recherche longue distance multi-réseaux (ex. bus local Annecy + SNCF + bus local
+// Maurienne). Sur un appareil en mode mémoire réduite, chaque recherche de ce type évinçait donc encore
+// jusqu'à 5 flux fraîchement décodés avant même la fin de son propre calcul, forçant un redécodage complet
+// dès le rafraîchissement suivant (ou même dans la même recherche, si une paire ultérieure redemandait un
+// flux déjà évincé) — un cycle qui ne se termine jamais dans le budget imparti. La limite suit désormais le
+// nombre de flux réellement demandés par la recherche en cours (plafond 8, identique au pic déjà atteint
+// pendant le calcul : aucune hausse de la mémoire de pointe), avec un plancher de 3 conservé pour les
+// recherches courtes/locales classiques.
 let readyFeedLimit=8;
 const downloads=new Map();
 const cacheFetch=async(url,init)=>{
@@ -163,10 +174,22 @@ const runCorrespondances=async data=>{
   }catch(_){}
   await yieldToOtherPendingRequests();
  }
- const searchDeadline=Date.now()+Math.max(1000,(Number(data.budgetMs)||90000)-8000);
+ const totalBudgetMs=Math.max(1000,(Number(data.budgetMs)||90000)-8000);
+ const searchDeadline=Date.now()+totalBudgetMs;
+ // 14/12/2026 (Laurent : Epagny Metz-Tessy → Valloire, « Aucun trajet trouvé » malgré un car réel à 10h15
+ // sur le réseau S40 déjà chargé) : pour un trajet longue distance comme celui-ci, seule la recherche de
+ // chaînage à 3 réseaux ci-dessous (local départ → SNCF → local arrivée) peut relier les deux bouts ; la
+ // boucle de paires à 2 réseaux qui la précède (jusqu'à 28 paires, 100 000 combinaisons chacune — bus→bus
+ // direct entre réseaux déjà peu probable sur ce genre de distance) épuisait systématiquement tout le
+ // budget avant que le chaînage n'ait eu la moindre chance de s'exécuter, qui renvoyait alors purement et
+ // simplement aucun résultat. On réserve désormais, quand le chaînage est possible (flux SNCF/Haute-Savoie
+ // chargé), une part garantie du budget qui lui revient quoi qu'il arrive dans la boucle de paires.
+ const chainApplicable=!!CPGTFSFederation.crossNetworkTripsChained&&loaded.some(feed=>['sncf_ter','cars_haute_savoie'].includes(feed.source.datasetId));
+ const chainedReserveMs=chainApplicable?Math.min(90000,Math.round(totalBudgetMs*0.4)):0;
+ const pairsDeadline=searchDeadline-chainedReserveMs;
  crossNetworkPairs: for(let i=0;i<loaded.length;i++){
   for(let j=i+1;j<loaded.length;j++){
-   if(Date.now()>searchDeadline)break crossNetworkPairs;
+   if(Date.now()>pairsDeadline)break crossNetworkPairs;
    // 23/11/2026 (Laurent : « toutes les recherches sont trop longues ») : deux réseaux dont les emprises ne se
    // touchent nulle part ne peuvent produire aucune correspondance à transferRadiusMeters (150 m par défaut) —
    // voir le commentaire de bboxesNear (transport-gtfs-federation.js). On évite alors le calcul (jusqu'à 1,2 s,
@@ -251,7 +274,13 @@ const runNational=async data=>{
 };
 self.onmessage=async({data})=>{
  const {id,op}=data||{};
- if(data?.lowMemory===true){self.__cpGtfsLowMemory=true;readyFeedLimit=3;const ready=[...feeds].filter(([,entry])=>entry.done);while(ready.length>readyFeedLimit)feeds.delete(ready.shift()[0]);}
+ if(data?.lowMemory===true){
+  self.__cpGtfsLowMemory=true;
+  const needed=Array.isArray(data?.nets)?data.nets.length:0;
+  readyFeedLimit=Math.max(3,Math.min(8,needed||3));
+  const ready=[...feeds].filter(([,entry])=>entry.done);
+  while(ready.length>readyFeedLimit)feeds.delete(ready.shift()[0]);
+ }
  if(op==='correspondances'){
   try{self.postMessage({id,rows:await runCorrespondances(data)});}
   catch(e){self.postMessage({id,error:String(e&&e.message||e)});}
