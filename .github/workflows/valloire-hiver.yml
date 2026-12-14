@@ -27,7 +27,6 @@ jobs:
       - run: node scripts/check_valloire_index.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_*valloire*.py'
       - name: Lire les colonnes H3 et H4 de la fiche municipale
-        if: github.event_name == 'workflow_dispatch'
         continue-on-error: true
         run: |
           command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
@@ -38,7 +37,6 @@ jobs:
           pdftoppm -f 2 -l 2 -singlefile -scale-to 3500 -png hiver.pdf plan
           zbarimg --quiet -Sdisable -Sqrcode.enable plan.png | grep '^QR-Code:https://' | cut -c1-220
       - name: Vérifier le GTFS public de Valloire
-        if: github.event_name == 'workflow_dispatch'
         continue-on-error: true
         run: |
           curl -fsSL --max-time 60 --max-filesize 30000000 https://api.pysae.com/api/v4/groups/valloire/gtfs/pub -o valloire.zip
@@ -51,11 +49,27 @@ jobs:
                           for row in f.read(32000).decode('utf-8-sig',errors='replace').splitlines()[:120]:
                               print('GTFS', n, row[:350])
           PY
+      - name: Extraire les courses H3 H4 pour rapprochement
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import csv, io, zipfile
+          with zipfile.ZipFile('valloire.zip') as z:
+              def rows(n):
+                  return list(csv.DictReader(io.StringIO(z.read(n+'.txt').decode('utf-8-sig'))))
+              trips={r['trip_id']:r for r in rows('trips') if r['route_id'] in ('3A','3B')}
+              for r in rows('stop_times'):
+                  if r['trip_id'] in trips:
+                      t=trips[r['trip_id']]
+                      print('H34',t['route_id'],t['service_id'],r['trip_id'],r['stop_sequence'],r['stop_id'],r['arrival_time'],r['departure_time'])
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: valloire-gtfs
-          path: valloire.zip
+          path: |
+            valloire.zip
+            hiver.pdf
           if-no-files-found: ignore
       - name: Marche S40 Centre vers Centre et Cinéma dans les deux sens
         run: |
