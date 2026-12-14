@@ -602,17 +602,20 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     // Lecture ciblée des fiches de devis actifs, sans clic sur une action commerciale.
     const actifs = Object.values(devisBucket).filter(q => /^(pending|sent|submitted|waiting|en attente)$/i.test(q.statut) && /^\d{6,9}$/.test(String(q.id_journey)) && !(q.competences || []).some(x => /^(Plaque W|Plaque W garage obligatoire)$/i.test(x)));
     const candidats = [...new Set([...actifs.map(q => String(q.id_journey)), ...Object.values(missionsBucket).filter(m => /^\d{6,9}$/.test(String(m.external_id)) && !(m.vehicle?.competences || []).some(x => /^(Plaque W|Plaque W garage obligatoire)$/i.test(x))).map(m => String(m.external_id))])];
-    // Rotation déterministe : ne pas relire systématiquement les cinq mêmes fiches.
+    // Rotation déterministe : ne pas relire systématiquement les mêmes fiches.
+    // 14/12/2026 (Laurent : 426 missions disponibles encore sans badge Plaque W vérifié, rotation à 5
+    // par cycle de 10 min bien trop lente pour un volume pareil) : pas alignée sur le nouveau quota de
+    // fiches par cycle (voir plus bas), pour couvrir le lot deux fois plus vite.
     candidats.sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
-    const debut = candidats.length ? Math.floor(Date.now()/600000)*5 % candidats.length : 0;
+    const debut = candidats.length ? Math.floor(Date.now()/600000)*10 % candidats.length : 0;
     // Priorité aux devis dont les données véhicule sont absentes : la liste ouverte
     // ne suffit pas à enrichir ces missions (ex. devis 1302204).
     const devisIncomplets = [...new Set(actifs.filter(q => {
       const v = missionsBucket[String(q.id_journey)]?.vehicle || q.mission?.vehicle;
       return !v?.brand || !v?.model;
     }).map(q => String(q.id_journey)))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
-    const offsetDevis = devisIncomplets.length ? Math.floor(Date.now()/600000)*3 % devisIncomplets.length : 0;
-    const prioritaires = devisIncomplets.slice(offsetDevis).concat(devisIncomplets.slice(0,offsetDevis)).slice(0,3);
+    const offsetDevis = devisIncomplets.length ? Math.floor(Date.now()/600000)*6 % devisIncomplets.length : 0;
+    const prioritaires = devisIncomplets.slice(offsetDevis).concat(devisIncomplets.slice(0,offsetDevis)).slice(0,6);
     // Diagnostic ciblé uniquement si la mission est déjà visible pour ce compte.
     const diagnosticId = String(process.env.HIFLOW_W_DIAGNOSTIC_JOURNEY || '1302204');
     const diagnosticVisible = Object.values(devisBucket).some(q => String(q.id_journey) === diagnosticId && !/^(rejected|deleted|refused|cancelled|expired|draft)$/i.test(q.statut)) || Object.values(missionsBucket).some(m => String(m.external_id) === diagnosticId);
@@ -632,13 +635,17 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       offsetHoraires = Math.max(0, Number(cursorRows[0]?.position) || 0) % horairesIncomplets.length;
       offsetCurseurHoraires = offsetHoraires;
     }
-    const prioritairesHoraires = horairesIncomplets.slice(offsetHoraires).concat(horairesIncomplets.slice(0,offsetHoraires)).slice(0,4);
-    // Les créneaux sont prioritaires : traiter quatre missions incomplètes par cycle,
+    const prioritairesHoraires = horairesIncomplets.slice(offsetHoraires).concat(horairesIncomplets.slice(0,offsetHoraires)).slice(0,8);
+    // Les créneaux sont prioritaires : traiter huit missions incomplètes par cycle,
     // puis réserver les places restantes au diagnostic W et aux fiches véhicule.
-    const ids = [...new Set([...prioritairesHoraires,...diagnostic,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,6);
+    // 14/12/2026 (Laurent : 426 missions disponibles encore sans badge Plaque W vérifié — à 6
+    // fiches/cycle, la rotation complète prendrait des dizaines d'heures) : quota doublé à 12 fiches
+    // par cycle, avec un budget de temps étendu en conséquence (voir limite ci-dessous), pour rattraper
+    // le retard sans dépasser un cycle de synchro raisonnable.
+    const ids = [...new Set([...prioritairesHoraires,...diagnostic,...prioritaires,...candidats.slice(debut).concat(candidats.slice(0,debut))])].slice(0,12);
     console.log('[hiflow-sync] fiches horaires incomplètes : '+horairesIncomplets.length+' · ciblées : '+ids.filter(id=>horairesIncomplets.includes(id)).length);
     console.log('[hiflow-sync] option W diagnostic : '+(diagnosticVisible?'mission ciblée présente':'mission ciblée absente des données lues'));
-    const limite = Date.now() + 30000;
+    const limite = Date.now() + 55000;
     let confirms = 0, redirections = 0, nonConfirmes = 0, tentatives = 0;
     const noterTentativeHoraire = id => { if (horairesIncomplets.includes(id)) horairesTraitees++; };
     for (const id of ids) {
