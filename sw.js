@@ -1,6 +1,6 @@
 // Convoyage Ultra — service worker de l'application : met en cache l'interface (ouverture hors ligne).
 // Les données des missions ne passent jamais par ce cache (elles sont gardées par l'application).
-const CACHE = 'cp-app-revertcorrespondancesprefetch-20261214-v512';
+const CACHE = 'cp-app-swcachefirst-20261214-v513';
 const FICHIERS = ['messagerie.js?v=messagerie-20261129', './', 'index.html', 'account-storage.js', 'style.css?v=diagnostic-rouge-v289', 'plaque-w.js?v=driiveme-plaque-w-20261205', 'mission-availability.js?v=horaires-jours-mission-20261209', 'app.js?v=nationalprefetch-20261214', 'sncf-fallback.js?v=terminus-trains-20261125', 'api.js?v=account-20261125', 'calc.js', 'edition.js', 'geo.js?v=geo-arrondissements-20261209', 'data/communes-france.json', 'data/adresses-communes-homonymes.json', 'data/communes-aliases.json', 'horaires-etablissements.js?v=20261202a', 'retours.js?v=missions-avant-horaires-20261202', 'agenda.js', 'planning.js', 'filtres.js?v=deliverycar-complet-20261126', 'facturation.js?v=controle-seuil-hiflow-20261213', 'etat.js?v=account-20261125', 'config.js', 'plateformes.js?v=account-20261125', 'routes-pricing.js?v=account-20261125', 'sanef-gps-protection.js', 'sibra-feed.js?v=325-json-timeout', 'sibra-planner.js', 'transport-blablacar-realtime.js?v=bus-relay-20261031', 'regional-routing.js?v=terminus-bus-20261125', 'swiss-transport-api.js?v=hub-20261113', 'transport-gtfs-worker-client.js', 'transport-gtfs-agenda.js?v=hub-20261120a', 'transport-walking.js?v=pedestrian-quota-20261208b', 'transport-gtfs-worker.js', 'transport-hub-local-worker.js?v=budgetdeadline-20261214', 'transport-gtfs-fares.js', 'transport-gtfs-time.js', 'transport-gtfs-federation.js?v=savoie-relais-20261213', 'transport-gtfs-loader.js', 'transport-gtfs-flex-courses.js?v=zones-20261213', 'transport-gtfs-index.js?v=rt-direction-20261213', 'transport-catalogue.js?v=gtfs-streaming-fallback-20261121a', 'transport-fares.js?v=fares-leg-labels-20261102', 'transport-sibra-pass.js?v=sibra-pass-y51-20261031', 'transport-y51-fares.js?v=y51-fares-20261120', 'transport-ranking.js?v=ranking-marge-mission-20261128', 'transport-adapters.js?v=adapters-20261030', 'routes-ui.js?v=tesla-recharge-20261207b', 'admin.js?v=apk-download-20261208', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-masquable-512.png', 'transport-fare-grids.js?v=hub-20261115e', 'transport-ojp.js?v=ojp-20261115a', 'transport-otp-adapter.js?v=otp-gtfsid-horaires-20261123a', 'transport-otp-client.js?v=terminus-bus-20261125', 'data/proximiti-460-461-official.js?v=20261214', 'transport-mission-hub.js?v=revertcorrespondancesprefetch-20261214', 'transport-coverage.js?v=entetes-gtfs-20261205', 'transport-national-gtfs-journeys.js?v=low-memory-20261204'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE && x.startsWith('cp-app-')).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
@@ -14,8 +14,25 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(e.request, { cache: 'no-store' }));
     return;
   }
-  // Réseau d'abord (nouvelle version), cache si hors ligne.
-  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok && r.type !== 'opaque') { const copie = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copie)).catch(() => {})); } return r; }).catch(() => caches.match(e.request).then(r => r || (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
+  // 14/12/2026 (Laurent : gels de plusieurs dizaines de secondes à l'ouverture — jusqu'à 35 s mesurés
+  // en direct sur un onglet tout neuf, SANS aucune interaction) : ce gestionnaire forçait jusqu'ici un
+  // re-téléchargement réseau COMPLET (cache:'no-cache') de CHAQUE fichier de l'appli à CHAQUE
+  // chargement — y compris ceux déjà précachés juste au-dessus par 'install', ignorés en pure perte.
+  // Sur la connexion de Laurent (0,06 à 1,7 Ko/s déjà documentée), retélécharger la soixantaine de
+  // fichiers (JS + data/communes-france.json à ~1,5 Mo) à chaque ouverture suffit largement à expliquer
+  // des gels de dizaines de secondes. Ces fichiers portent un nom versionné (« ?v=... ») qui change dès
+  // que leur contenu change : une URL donnée a donc TOUJOURS exactement le même contenu, et peut être
+  // servie instantanément depuis le cache déjà rempli par 'install', sans attendre le réseau — avec une
+  // revalidation en arrière-plan pour rester à jour. Seuls index.html / « ./ » (sans version dans
+  // l'URL, c'est leur contenu qui annonce une nouvelle version disponible) restent réseau-d'abord.
+  if (e.request.mode === 'navigate' || u.pathname === '/' || u.pathname.endsWith('/index.html') || u.pathname.endsWith('index.html')) {
+    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok && r.type !== 'opaque') { const copie = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copie)).catch(() => {})); } return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));
+    return;
+  }
+  e.respondWith(caches.match(e.request).then(cache => {
+    const reseau = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok && r.type !== 'opaque') { const copie = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copie)).catch(() => {})); } return r; }).catch(() => cache || Response.error());
+    return cache || reseau;
+  }));
 });
 // V77 : notification reçue alors que l'application est fermée (message chiffré, déchiffré par le téléphone).
 // V160 : son des notifications réglable (préférence écrite par la page dans le cache cp-prefs).
