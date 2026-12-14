@@ -1,0 +1,21 @@
+name: Import T’CAP scolaire staging
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/import_tcap_school.py'
+      - '.github/workflows/import-tcap-school.yml'
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/import_tcap_school.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tcap-school-import
+          path: |
+            data/gtfs/tcap-privas-scolaire.zip
+            data/gtfs/manifest.json
