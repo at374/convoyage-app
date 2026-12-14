@@ -190,6 +190,15 @@ const runCorrespondances=async data=>{
  // budget avant que le chaînage n'ait eu la moindre chance de s'exécuter, qui renvoyait alors purement et
  // simplement aucun résultat. On réserve désormais, quand le chaînage est possible (flux SNCF/Haute-Savoie
  // chargé), une part garantie du budget qui lui revient quoi qu'il arrive dans la boucle de paires.
+ // 14/12/2026 (bis, reproduction réelle Epagny Metz-Tessy → Voiron en conditions de production, via
+ // window.CPTransportHub.createSession directement dans le navigateur, avec le vrai Worker patché en
+ // mémoire — PAS juste un test isolé) : à 40 %, le provider « Correspondances entre réseaux » épuise
+ // quand même les 90 s complètes et finit en erreur « délai dépassé » sans résultat (les ~45 trajets
+ // affichés proviennent uniquement des 8 autres moteurs). Porter la réserve à 70 % a été testé en direct
+ // de la même façon : AUCUNE amélioration (toujours « délai dépassé » à 90 s) et une régression nette
+ // (total de trajets utiles divisé par 10, les moteurs à 2 réseaux ayant eu trop peu de temps). Le goulot
+ // n'est donc pas la répartition interne du budget mais la contention CPU en amont (chargement/décodage
+ // des flux, cf. LOCAL_WORKER_POOL_SIZE) — on revient donc à 40 %, qui restait la meilleure valeur mesurée.
  const chainApplicable=!!CPGTFSFederation.crossNetworkTripsChained&&loaded.some(feed=>['sncf_ter','cars_haute_savoie'].includes(feed.source.datasetId));
  const chainedReserveMs=chainApplicable?Math.min(90000,Math.round(totalBudgetMs*0.4)):0;
  const pairsDeadline=searchDeadline-chainedReserveMs;
