@@ -89,8 +89,9 @@ def main():
     # Produce a durable, compact queue for integration, not just archive downloads.
     from collections import Counter
     report['couronnes'] = {str(c): dict(Counter(r['etat'] for r in sources if r['couronne']==c)) for c in sorted({r['couronne'] for r in sources})}
+    report['lots_enrichissement'] = [dict(id=r['id'], reseau=r['reseau_a_enrichir'], archive=r['archive_existante'], url=r['url']) for r in sources if r['etat']=='GTFS récupéré' and r.get('reseau_a_enrichir') and not r['reseaux_identiques']]
     report['lots_integration'] = [
-        dict(couronne=c, ressources=[r['id'] for r in sources if r['couronne']==c and r['etat']=='GTFS récupéré' and r['groupe']=='rapprochement' and not r['reseaux_identiques']])
+        dict(couronne=c, ressources=[r['id'] for r in sources if r['couronne']==c and r['etat']=='GTFS récupéré' and r['groupe']=='rapprochement' and not r['reseaux_identiques'] and not r.get('reseau_a_enrichir')])
         for c in sorted({r['couronne'] for r in sources})
     ]
     print(json.dumps({'premieres_couronnes': [r for r in sources if r['couronne']<=2 and r['etat']=='GTFS récupéré' and r['groupe']=='rapprochement']},ensure_ascii=False))
