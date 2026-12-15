@@ -1,0 +1,688 @@
+{
+  "status": "preparatory_not_routable",
+  "fareEUR": 0,
+  "excludePublicHolidays": true,
+  "timetableSets": [
+    {
+      "source": "https://files.appli-intramuros.com/website/uploads/37037/fiche_horaire_agglonavette-semaine_ok.pdf",
+      "printedSeason": "2025/2026",
+      "weekdaysByColumn": [
+        [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "stopRows": [
+        {
+          "name": "Halte Routière",
+          "times": [
+            "09:15",
+            "10:15",
+            "11:15",
+            "15:15",
+            "16:15",
+            "17:15"
+          ]
+        },
+        {
+          "name": "Lavoir",
+          "times": [
+            "09:16",
+            "10:16",
+            "11:16",
+            "15:16",
+            "16:16",
+            "17:16"
+          ]
+        },
+        {
+          "name": "Saint-Eloi",
+          "times": [
+            "09:17",
+            "10:17",
+            "11:17",
+            "15:17",
+            "16:17",
+            "17:16"
+          ]
+        },
+        {
+          "name": "L'Argelier",
+          "times": [
+            "09:18",
+            "10:18",
+            "11:18",
+            "15:18",
+            "16:18",
+            "17:18"
+          ]
+        },
+        {
+          "name": "Pan Perdu",
+          "times": [
+            "09:20",
+            "10:20",
+            "11:20",
+            "15:20",
+            "16:20",
+            "17:20"
+          ]
+        },
+        {
+          "name": "Notre-Dame",
+          "times": [
+            "09:22",
+            "10:22",
+            "11:22",
+            "15:20",
+            "16:20",
+            "17:20"
+          ]
+        },
+        {
+          "name": "Alphonse Daudet",
+          "times": [
+            "09:23",
+            "10:23",
+            "11:23",
+            "15:23",
+            "16:23",
+            "17:23"
+          ]
+        },
+        {
+          "name": "Première D.F.L",
+          "times": [
+            "09:24",
+            "10:24",
+            "11:24",
+            "15:24",
+            "16:24",
+            "17:24"
+          ]
+        },
+        {
+          "name": "Jean Giono",
+          "times": [
+            "09:26",
+            "10:26",
+            "11:26",
+            "15:26",
+            "16:26",
+            "17:26"
+          ]
+        },
+        {
+          "name": "Poste/Perception (côté Percept.)",
+          "times": [
+            "09:27",
+            "10:27",
+            "11:27",
+            "15:27",
+            "16:27",
+            "17:27"
+          ]
+        },
+        {
+          "name": "Halte Routière",
+          "times": [
+            "09:30",
+            "10:30",
+            "11:30",
+            "15:30",
+            "16:30",
+            "17:30"
+          ]
+        },
+        {
+          "name": "Balcon de la Tour",
+          "times": [
+            "09:32",
+            "10:32",
+            "11:32",
+            "15:32",
+            "16:32",
+            "17:32"
+          ]
+        },
+        {
+          "name": "Opéra",
+          "times": [
+            "09:34",
+            "10:34",
+            "11:34",
+            "15:34",
+            "16:34",
+            "17:34"
+          ]
+        },
+        {
+          "name": "Clos Réginel",
+          "times": [
+            "09:35",
+            "10:35",
+            "11:35",
+            "15:35",
+            "16:35",
+            "17:35"
+          ]
+        },
+        {
+          "name": "Jules Ferry",
+          "times": [
+            "09:36",
+            "10:36",
+            "11:36",
+            "15:36",
+            "16:36",
+            "17:36"
+          ]
+        },
+        {
+          "name": "Jacques Trouillet",
+          "times": [
+            "09:37",
+            "10:37",
+            "11:37",
+            "15:37",
+            "16:37",
+            "17:37"
+          ]
+        },
+        {
+          "name": "Chaffine (zone commerciale)",
+          "times": [
+            "09:40",
+            "10:40",
+            "11:40",
+            "15:39",
+            "16:39",
+            "17:39"
+          ]
+        },
+        {
+          "name": "Passage à niveau",
+          "times": [
+            "09:43",
+            "10:43",
+            "11:43",
+            "15:43",
+            "16:43",
+            "17:43"
+          ]
+        },
+        {
+          "name": "Paul Aubert",
+          "times": [
+            "09:44",
+            "10:44",
+            "11:44",
+            "15:44",
+            "16:44",
+            "17:44"
+          ]
+        },
+        {
+          "name": "Ernest Genevet",
+          "times": [
+            "09:45",
+            "10:45",
+            "11:45",
+            "15:45",
+            "16:45",
+            "17:45"
+          ]
+        },
+        {
+          "name": "Gendarmerie",
+          "times": [
+            "09:46",
+            "10:46",
+            "11:46",
+            "15:46",
+            "16:46",
+            "17:46"
+          ]
+        },
+        {
+          "name": "Auguste Chapelle",
+          "times": [
+            "09:48",
+            "10:48",
+            "11:48",
+            "15:48",
+            "16:48",
+            "17:48"
+          ]
+        },
+        {
+          "name": "Maison des Services",
+          "times": [
+            "09:49",
+            "10:49",
+            "11:49",
+            "15:49",
+            "16:49",
+            "17:49"
+          ]
+        },
+        {
+          "name": "Halte Routière",
+          "times": [
+            "09:51",
+            "10:51",
+            "11:51",
+            "15:51",
+            "16:51",
+            "17:51"
+          ]
+        },
+        {
+          "name": "Général de Gaulle",
+          "times": [
+            "09:53",
+            "10:53",
+            "11:53",
+            "15:53",
+            "16:53",
+            "17:53"
+          ]
+        },
+        {
+          "name": "Gambetta",
+          "times": [
+            "09:55",
+            "10:55",
+            "11:55",
+            "15:55",
+            "16:55",
+            "17:55"
+          ]
+        },
+        {
+          "name": "L'Etoile",
+          "times": [
+            "09:57",
+            "10:57",
+            "11:57",
+            "15:57",
+            "16:57",
+            "17:57"
+          ]
+        },
+        {
+          "name": "Pompiers",
+          "times": [
+            "09:58",
+            "10:58",
+            "11:58",
+            "15:58",
+            "16:58",
+            "17:58"
+          ]
+        },
+        {
+          "name": "Parc des Baumes",
+          "times": [
+            "09:59",
+            "10:59",
+            "11:59",
+            "15:59",
+            "16:59",
+            "17:59"
+          ]
+        },
+        {
+          "name": "Josime Martin",
+          "times": [
+            "10:00",
+            "11:00",
+            "12:00",
+            "16:00",
+            "17:00",
+            "18:00"
+          ]
+        },
+        {
+          "name": "Camping",
+          "times": [
+            "10:01",
+            "11:01",
+            "12:01",
+            "16:01",
+            "17:01",
+            "18:01"
+          ]
+        },
+        {
+          "name": "Stade Pierre de Coubertin",
+          "times": [
+            "10:02",
+            "11:02",
+            "12:02",
+            "16:02",
+            "17:02",
+            "18:02"
+          ]
+        },
+        {
+          "name": "Rocquecoquille",
+          "times": [
+            "10:03",
+            "11:03",
+            "12:03",
+            "16:03",
+            "17:03",
+            "18:03"
+          ]
+        },
+        {
+          "name": "Souleïado",
+          "times": [
+            "10:04",
+            "11:04",
+            "12:04",
+            "16:04",
+            "17:04",
+            "18:04"
+          ]
+        },
+        {
+          "name": "Arènes",
+          "times": [
+            "10:07",
+            "11:07",
+            "12:07",
+            "16:07",
+            "17:07",
+            "18:07"
+          ]
+        },
+        {
+          "name": "Rialto",
+          "times": [
+            "10:09",
+            "11:09",
+            "12:09",
+            "16:09",
+            "17:09",
+            "18:09"
+          ]
+        },
+        {
+          "name": "Auguste Chapelle",
+          "times": [
+            "10:10",
+            "11:10",
+            "12:10",
+            "16:10",
+            "17:10",
+            "18:10"
+          ]
+        },
+        {
+          "name": "Maison des Services",
+          "times": [
+            "10:11",
+            "11:11",
+            "12:11",
+            "16:11",
+            "17:11",
+            "18:11"
+          ]
+        },
+        {
+          "name": "Halte Routière",
+          "times": [
+            "10:15",
+            "11:15",
+            "12:15",
+            "16:15",
+            "17:15",
+            "18:15"
+          ]
+        }
+      ]
+    },
+    {
+      "source": "https://files.appli-intramuros.com/website/uploads/37037/fiche_horaire_agglonavette_dimanche_ok.pdf",
+      "printedSeason": "2026",
+      "weekdaysByColumn": [
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ]
+      ],
+      "stopRows": [
+        {
+          "name": "Roquecoquille",
+          "times": [
+            "09:00",
+            "10:00",
+            "11:00"
+          ]
+        },
+        {
+          "name": "Souleïado",
+          "times": [
+            "09:01",
+            "10:01",
+            "11:01"
+          ]
+        },
+        {
+          "name": "Alphonse Daudet",
+          "times": [
+            "09:02",
+            "10:02",
+            "11:02"
+          ]
+        },
+        {
+          "name": "Première D.F.L",
+          "times": [
+            "09:05",
+            "10:05",
+            "11:05"
+          ]
+        },
+        {
+          "name": "L'Argelier",
+          "times": [
+            "09:06",
+            "10:06",
+            "11:06"
+          ]
+        },
+        {
+          "name": "Saint-Eloi",
+          "times": [
+            "09:08",
+            "10:08",
+            "11:08"
+          ]
+        },
+        {
+          "name": "Jean-Giono",
+          "times": [
+            "09:11",
+            "10:11",
+            "11:11"
+          ]
+        },
+        {
+          "name": "Poste/Réception (côté Percept.)",
+          "times": [
+            "09:12",
+            "10:12",
+            "11:12"
+          ]
+        },
+        {
+          "name": "Balcon de la Tour",
+          "times": [
+            "09:14",
+            "10:14",
+            "11:14"
+          ]
+        },
+        {
+          "name": "Opéra",
+          "times": [
+            "09:16",
+            "10:16",
+            "11:16"
+          ]
+        },
+        {
+          "name": "Clos Réginel",
+          "times": [
+            "09:17",
+            "10:17",
+            "11:17"
+          ]
+        },
+        {
+          "name": "Jules Ferry",
+          "times": [
+            "09:19",
+            "10:19",
+            "11:19"
+          ]
+        },
+        {
+          "name": "Jacques Trouillet",
+          "times": [
+            "09:20",
+            "10:20",
+            "11:20"
+          ]
+        },
+        {
+          "name": "Chaffine (zone commerciale)",
+          "times": [
+            "09:24",
+            "10:24",
+            "11:24"
+          ]
+        },
+        {
+          "name": "Ernest Genevet",
+          "times": [
+            "09:28",
+            "10:28",
+            "11:28"
+          ]
+        },
+        {
+          "name": "Gendarmerie",
+          "times": [
+            "09:29",
+            "10:29",
+            "11:29"
+          ]
+        },
+        {
+          "name": "L'Etoile (arrivée)",
+          "times": [
+            "09:32",
+            "10:32",
+            "11:32"
+          ]
+        },
+        {
+          "name": "L'Etoile ( départ)",
+          "times": [
+            "09:42",
+            "10:42",
+            "11:42"
+          ]
+        },
+        {
+          "name": "Pompiers",
+          "times": [
+            "09:45",
+            "10:45",
+            "11:45"
+          ]
+        },
+        {
+          "name": "Camping",
+          "times": [
+            "09:50",
+            "10:50",
+            "11:50"
+          ]
+        },
+        {
+          "name": "Stade Pierre de Coubertin",
+          "times": [
+            "09:52",
+            "10:52",
+            "11:52"
+          ]
+        },
+        {
+          "name": "Roquecoquille",
+          "times": [
+            "09:55",
+            "10:55",
+            "11:55"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Jours ISO : lundi = 1. Les jours sont transcrits depuis les codes imprimés en tête de colonnes. Les horaires à la minute identique sont conservés.",
+    "La fiche du dimanche identifie la première colonne comme service 920 et affiche un départ à 09:00. Vérifier auprès de l’agglomération la validité des fiches pour l’hiver 2026–2027, ainsi que le départ du dimanche et les coordonnées exactes des quais.",
+    "L’Argelier, Jules Ferry et Passage à niveau figurent également dans la fiche ZOU ! 707 de Châteaurenard. Vérifier le quai et les horaires de correspondance avant de confirmer un trajet. https://zou.maregionsud.fr/fiches-horaires-des-bus-zou/bouches-du-rhone",
+    "L’Agglo’navette est annoncée gratuite et ouverte à tous. Les éventuels services TOPAZ sur réservation et l’accès aux dessertes scolaires nécessitent une validation distincte. https://www.terredeprovence-agglo.com/page/agglo-navette"
+  ]
+}

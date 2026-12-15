@@ -1,0 +1,7 @@
+# Cavaillon et Luberon occidental — 06/12/2026
+
+Manifeste main : 525 références, cmonbus-cavaillon 551 courses. Ne pas dupliquer. PAN https://transport.data.gouv.fr/datasets/gtfs-reseau-cmonbus : flux actualisé 27/10/2026, valable 01/09/2026–31/08/2027, trois avertissements. Cinq lignes urbaines, une navette P+R, une navette villageoise et quatre services scolaires. Vérifier version effective du cache et présence des navettes avant ajout.
+
+Collectivité https://www.luberonmontsdevaucluse.fr/cmanavette-les-vigneres-cavaillon-robion-les-taillades/ : CmaNavette, neuf places, six allers-retours par destination du lundi au vendredi hors fériés ; Les Vignères rue de la Garance, Cavaillon Libération/Gares/Parcs du Luberon, Taillades Bel Air/Rond-point de la Roue, Robion avenue de Provence. Tarifs et horaires exacts non vérifiés. Ne pas inventer de départs.
+
+https://www.luberonmontsdevaucluse.fr/navette-centre-ville/ : navette gratuite parking Grenouillet–hôpital, vérifier couverture du GTFS actif. https://islesurlasorgue.fr/vivre-au-quotidien/circulation-et-stationnement/transport-en-commun/ : desserte ZOU et TER, aucun réseau municipal distinct confirmé par cette page. Archive non inspectée directement ; pas de modification des données actives. Suite : Pays des Sorgues et Monts de Vaucluse.

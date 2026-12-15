@@ -1,0 +1,5 @@
+# Auriol, Roquevaire, La Bouilladisse, Cuges et La Ciotat — 06/12/2026
+
+- Aubagne déjà intégré ; exploitant https://lignes-agglo.fr/se-deplacer/ : 13 communes, 20 lignes régulières, 1 tram, 15 circuits scolaires, 4 zones TAD. Gratuité selon https://lignes-agglo.fr/faconeo-mobilite/. Ligne 8 Saint-Zacharie–Auriol–Roquevaire–gare Aubagne : https://lignes-agglo.fr/lignes/ligne-8/. Ligne 11 Cuges–ZI–RN8–gare Aubagne : https://www.plan.lametropolemobilite.fr/fr/plan-du-site/reseau/Aubagne/AUB . Ne pas dupliquer. Vérifier calendrier et GPS, distinguer scolaires et TAD.
+- Ciotabus : https://transport.data.gouv.fr/resources/80736 ; validation 01/12/2026, validité 15/09–31/12/2026, 9 lignes, 208 points, 72 zones, 1994 courses avec headsign, aucun tarif ni champ TAD renseigné. Renouvellement à prévoir. Arrêts proches gare La Ciotat-Ceyreste MAMP-40338/40339, Chantiers Navals MAMP-40314/40313 : ne pas fusionner sur proximité seule. Contrôler accès public et correspondances. Archive non inspectée directement.
+- Aucun raccordement ni déploiement. Suite : Cassis, Carnoux et Roquefort-la-Bédoule, réseau Marcouline.

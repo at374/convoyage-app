@@ -1,0 +1,5 @@
+# Mollégès, Plan-d’Orgon, Orgon, Eygalières — 06/12/2026
+
+Sources consultées : https://molleges.fr/fr/transports ; https://www.terredeprovence-agglo.com/page/agglo-navette ; https://zou.maregionsud.fr/fiches-horaires-des-bus-zou/scolaire ; https://transdev-vaucluse.fr/reseaux/terre-de-provence/horaires-et-plans .
+
+706 Orgon–Avignon confirmée comme ligne régulière par Terre de Provence. Vérifier couverture du flux ZOU existant, calendrier et GPS. 7402 (version 16/10/2026) et 7800 (version 01/09/2026) listées au catalogue scolaire régional ; C129B et C457 listées comme scolaires par Transdev. Exclure des propositions ordinaires tant que l’accès public n’est pas confirmé. Aucun horaire extrait de PDF ni déduit. Aucun nouveau réseau distinct confirmé dans ce secteur. Archives et tarifs non vérifiés, pas de modification du manifeste. Suite géographique : Sénas, Mallemort, Charleval.
