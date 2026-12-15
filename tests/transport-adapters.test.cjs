@@ -102,3 +102,17 @@ assert.equal(withVerifiedFares(applyFareEvidence(bus,[{...dateOnlyEvidence,fareV
 
 assert.equal(withVerifiedFares(applyFareEvidence(bus,[{...dateOnlyEvidence,fareValidUntil:'2026-02-30'}]))[0].priceEUR,null,'Impossible end-of-validity calendar dates must not certify fares');
 assert.equal(withVerifiedFares(applyFareEvidence(bus,[{...dateOnlyEvidence,fareValidFrom:'2026-11-31'}]))[0].priceEUR,null,'Impossible start-of-validity calendar dates must not certify fares');
+
+ // Synthetic catalogue fixture: not a certification of the actual A71 fare.
+ {
+ const journey={id:'catalogue-test',departure,legs:[{provider:'Cars Région Ain',line:'A71',from:'Centre',to:'Mairie',direction:'Pont Guillotière',departure,arrival}]};
+ const record={status:'verified',provider:'Cars Région Ain',line:'A71',from:'Centre',to:'Mairie',direction:'Pont Guillotière',amountEUR:2.3,source:'https://example.org/fare.pdf',validFrom:'2026-01-01',validUntil:'2026-12-31',verificationDate:'2026-01-01',conditions:'Correspondance 2 h'};
+ const calculate=records=>withVerifiedFares([journey],{catalogue:{records}})[0];
+ assert.equal(calculate([record]).priceEUR,2.3);
+ assert.equal(calculate([record]).fareBreakdown[0].conditions,'Correspondance 2 h');
+ assert.equal(calculate([record]).fareBreakdown[0].retrievedAt,'2026-01-01');
+ assert.equal(calculate([{...record,status:'pending_source_validation'}]).priceEUR,null);
+ assert.equal(calculate([{...record,direction:'Autre terminus'}]).priceEUR,null);
+ assert.equal(calculate([{...record,validUntil:'2026-10-31'}]).priceEUR,null);
+ assert.equal(calculate([record,record]).priceEUR,null);
+ }
