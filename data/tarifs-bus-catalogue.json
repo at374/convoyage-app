@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "provider": "Cars Région Ain",
+      "line": "A71",
+      "from": "Centre",
+      "to": "Mairie",
+      "direction": "Pont Guillotière",
+      "amountEUR": 2.3,
+      "source": "https://transportsdelain.fr/wp-content/uploads/Nouvelle-tarification-au-01032026-2.pdf",
+      "reportedVerificationDate": "2026-11-13",
+      "conditions": "1 voyage réseau hors tarifications locales dérogatoires, correspondance 2 h",
+      "transferMinutes": 120,
+      "status": "pending_source_validation"
+    }
+  ]
+}
