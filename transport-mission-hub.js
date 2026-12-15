@@ -4701,13 +4701,30 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
     const candidates=s.items.filter(j=>relevant(j)&&!j.computing).sort((a,b)=>Math.abs(extraTime(a,task,direction,axis)-boundary)-Math.abs(extraTime(b,task,direction,axis)-boundary));
     const extraDeadline=Date.now()+25000;
     const verifiedKeys=new Set();
+    // 15/12/2026 (Laurent : « la recherche fige l'écran » sur avant/après — vraiment bloqué, rien ne répond,
+    // et le bouton ne se grise même pas malgré le render() juste avant son appel) : dès que les marches d'un
+    // candidat étaient déjà calculées (extraWalksComplete déjà vrai — le cas courant juste après une recherche
+    // principale complète, exactement le moment où ces boutons sont cliqués), cette itération ne contenait
+    // plus aucun await : avec plusieurs centaines de candidats (jusqu'à 415 constatés en conditions réelles),
+    // la boucle tournait alors entièrement en synchrone, sans jamais rendre la main au navigateur — ni pour
+    // peindre le bouton désactivé, ni pour répondre au tactile. s.items.indexOf(extra), en O(n), était en plus
+    // calculé à CHAQUE itération alors qu'il n'est utile que pour relire un candidat réellement recalculé.
+    // On ne le calcule plus que dans ce cas (même résultat : extra est déjà l'élément à jour sinon), et on
+    // cède la main au navigateur toutes les 25 itérations même sans recalcul, pour garder l'écran réactif sans
+    // changer le résultat.
+    let sinceYield=0;
     for(const extra of candidates){
      if(disposed||Date.now()>=extraDeadline)break;
-     const at=s.items.indexOf(extra);
-     if(!extraWalksComplete(extra,task))await recalculateExtra(label,extra,extraDeadline);
-     const updated=s.items[at];if(updated)returned.add(updated);
+     let updated=extra;
+     if(!extraWalksComplete(extra,task)){
+      const at=s.items.indexOf(extra);
+      await recalculateExtra(label,extra,extraDeadline);
+      updated=at>=0?s.items[at]:extra;
+     }
+     if(updated)returned.add(updated);
      if(updated&&relevant(updated)&&extraWalksComplete(updated,task)&&ms(updated.arrival)<=hardLimit&&
        !(updated.reasons||[]).some(r=>/départ avant|hors plage de jour|marche trop longue|horaires incohérents|annulée|correspondance trop courte/.test(r))){verifiedKeys.add(boardingKey(updated)||signature(updated));if(verifiedKeys.size>=2)break;}
+     if(++sinceYield>=25){sinceYield=0;await new Promise(resolve=>setTimeout(resolve,0));}
     }
     result=s.items.filter(j=>{
      const time=extraTime(j,task,direction,axis),key=boardingKey(j)||signature(j);
