@@ -46,6 +46,8 @@
       return {provider:leg?.provider||(nonTicketed?'Marche / correspondance':'Inconnu'),nonTicketed,amountEUR:nonTicketed||covered?0:price,
         passApplied:!nonTicketed&&covered,verified:nonTicketed||covered||price!==null,
         source:nonTicketed?'Aucun titre de transport requis':covered?leg.passEligibilitySource:price!==null?leg.fareSource:null,
+        conditions:!covered&&price!==null?leg.fareConditions||null:null,
+        retrievedAt:!covered&&price!==null?leg.fareRetrievedAt||null:null,
         validFrom:covered?leg.passValidFrom||null:price!==null?leg.fareValidFrom||null:null,
         validUntil:covered?leg.passValidUntil||null:price!==null?leg.fareValidUntil||null:null};
     });

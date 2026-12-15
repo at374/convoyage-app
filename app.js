@@ -2308,7 +2308,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     let router=null;try{router=Hub.cachedRouter(window.CPTransportWalking?.createRouter({fetcher:regionalFetch,maxRequests:100,intervalMs:1100}),{storage:window.CPAccount?.storage});}catch(_){}
     let next=0,active=0;const done=new Set();
     const pump=()=>{while(box.isConnected&&active<2&&next<tasks.length){const task=tasks[next++];active++;session.start(task.label);}};
-    const session=Hub.createSession({tasks,router,walkMaxKm:Number(lireLocal('cp_marche_max_km',3)),timeoutMs:35000,
+    const session=Hub.createSession({tasks,router,fareFor:leg=>window.CPTransportFareGrids?.fareFor(leg)||null,walkMaxKm:Number(lireLocal('cp_marche_max_km',3)),timeoutMs:35000,
       providers:Hub.makeProviders(window,{fetcher:regionalFetch,regionalEndpoint:window.CP_REGIONAL_ROUTING_ENDPOINT,nationalGTFSResources:window.CP_NATIONAL_GTFS_RESOURCES||{},allowOTP:!!window.CP_OTP_ENDPOINT&&!!window.CPOTPClient?.buildQuery,otpEndpoint:window.CP_OTP_ENDPOINT,otpQuery:window.CPOTPClient?.buildQuery}),
       onUpdate:(label,v)=>{
         if(!box.isConnected){session.dispose();return;}
@@ -2330,7 +2330,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           line.textContent=p.labels.join(' / ')+' : '+fmtDate(j.departure)+' → '+fmtDate(j.arrival)+price+' · Prise en charge '+fmtDate(new Date(pickup).toISOString())+' · Livraison prévue '+fmtDate(new Date(check.delivery).toISOString())+' · '+(confirmed?'Jonction compatible (hors approche domicile et retour)': 'À vérifier — enchaînement non confirmé')+(check.horairesConfirmes?'':' · Horaires d’ouverture à vérifier');
           host.appendChild(line);
           if(!dayChoice||confirmed&&!dayChoice.confirmed)dayChoice={check,confirmed};
-          for(const l of j.legs||[]){const leg=document.createElement('div');leg.className='doux';leg.textContent=[l.mode,l.line,l.from+' → '+l.to,fmtDate(l.departure)+' – '+fmtDate(l.arrival)].filter(Boolean).join(' · ');host.appendChild(leg);}
+          for(const [i,l] of (j.legs||[]).entries()){const leg=document.createElement('div');leg.className='doux';leg.textContent=[l.mode,l.line,l.from+' → '+l.to,fmtDate(l.departure)+' – '+fmtDate(l.arrival)].filter(Boolean).join(' · ');host.appendChild(leg);const f=j.price?.legFares?.[i];if(f&&Number.isFinite(f.amount)&&f.source){const row=document.createElement('div');row.className='doux';row.textContent='Tarif : '+f.amount.toFixed(2).replace('.',',')+(f.currency==='EUR'?' €':' '+f.currency)+' · '+f.source;host.appendChild(row);}}
         }
         if(v.done&&dayChoice)boutonJourneeAvant(m,x,dayChoice.check,host,dayChoice.confirmed);
         if(!host.childNodes.length)host.textContent=v.done?'Transport non confirmé : aucun trajet compatible trouvé.':'Recherche des transports réels…';
