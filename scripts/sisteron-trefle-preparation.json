@@ -1,0 +1,208 @@
+{
+  "status": "preparatory_not_routable",
+  "source": "https://static.apidae-tourisme.com/filestore/objets-touristiques/documents/247/94/41246455/Navette%2BTrfle%2BSisteron%2B-%2BParcours%2Bet%2Bhoraires.pdf",
+  "serviceSource": "https://www.sisteron-alpesprovencales.fr/commerce-service/navette-trefle-coeur-de-ville/",
+  "fareEUR": 0,
+  "groups": [
+    {
+      "name": "Le Thor",
+      "stops": [
+        "Halte routière",
+        "L’Adrech",
+        "Rond-point du Thor",
+        "Les Claux du Thor",
+        "La Cigalière",
+        "Av. de Lattre de Tassigny",
+        "La Combe d’Arrieu",
+        "Canteperdrix",
+        "Halte routière"
+      ],
+      "rows": [
+        [
+          "09:00",
+          "09:03",
+          "09:05",
+          "09:06",
+          "09:08",
+          "09:09",
+          "09:11",
+          "09:13",
+          "09:16"
+        ],
+        [
+          "11:00",
+          "11:03",
+          "11:05",
+          "11:06",
+          "11:08",
+          "11:09",
+          "11:11",
+          "11:13",
+          "11:16"
+        ],
+        [
+          "14:30",
+          "14:33",
+          "14:35",
+          "14:36",
+          "14:38",
+          "14:39",
+          "14:41",
+          "14:43",
+          "14:46"
+        ],
+        [
+          "16:15",
+          "16:18",
+          "16:20",
+          "16:21",
+          "16:23",
+          "16:25",
+          "16:27",
+          "16:29",
+          "16:32"
+        ]
+      ]
+    },
+    {
+      "name": "Le Gand / Les Plantiers",
+      "stops": [
+        "Halte routière",
+        "Avenue Pasteur",
+        "Passerelle SNCF",
+        "Complexe Maffren",
+        "Beaulieu",
+        "Les Plantiers",
+        "Gare SNCF",
+        "Halte routière"
+      ],
+      "rows": [
+        [
+          "09:30",
+          "09:33",
+          "09:34",
+          "09:35",
+          "09:42",
+          "09:45",
+          "09:48",
+          "09:54"
+        ],
+        [
+          "11:30",
+          "11:33",
+          "11:34",
+          "11:35",
+          "11:42",
+          "11:45",
+          "11:48",
+          "11:54"
+        ],
+        [
+          "15:00",
+          "15:03",
+          "15:04",
+          "15:05",
+          "15:12",
+          "15:15",
+          "15:18",
+          "15:24"
+        ],
+        [
+          "16:30",
+          "16:33",
+          "16:34",
+          "16:35",
+          "16:42",
+          "16:45",
+          "16:48",
+          "16:54"
+        ]
+      ]
+    },
+    {
+      "name": "La Baume / La Chaumiane",
+      "stops": [
+        "Halte routière",
+        "Parking de la Baume",
+        "Chemin des Mondrons",
+        "Chemin du Rugby",
+        "Chemin du Plan de Leydet",
+        "Carrefour des Chaumianes",
+        "Chemin de la Haute Chaumiane",
+        "Les Coudoulets / RD 951",
+        "Carrefour chemin des Prés Hauts",
+        "Ancien camping / RD 951",
+        "Halte routière"
+      ],
+      "rows": [
+        [
+          "10:00",
+          "10:07",
+          "10:09",
+          "10:11",
+          "10:13",
+          "10:16",
+          "10:17",
+          "10:18",
+          "10:20",
+          "10:23",
+          "10:27"
+        ],
+        [
+          "12:00",
+          "12:07",
+          "12:09",
+          "12:11",
+          "12:13",
+          "12:16",
+          "12:17",
+          "12:18",
+          "12:20",
+          "12:23",
+          "12:27"
+        ],
+        [
+          "15:30",
+          "15:37",
+          "15:39",
+          "15:41",
+          "15:43",
+          "15:46",
+          "15:47",
+          "15:48",
+          "15:50",
+          "15:53",
+          "15:57"
+        ],
+        [
+          "17:15",
+          "17:22",
+          "17:24",
+          "17:26",
+          "17:28",
+          "17:31",
+          "17:32",
+          "17:33",
+          "17:35",
+          "17:38",
+          "17:42"
+        ]
+      ]
+    }
+  ],
+  "optionalStops": [
+    "Rond-point du Thor",
+    "Av. de Lattre de Tassigny",
+    "Chemin des Mondrons",
+    "Chemin du Plan de Leydet",
+    "Chemin de la Haute Chaumiane",
+    "Carrefour chemin des Prés Hauts",
+    "Ancien camping / RD 951"
+  ],
+  "warnings": [
+    "Dépliant : lundi 14h30 au samedi 12h30 ; site touristique : mardi à samedi 9h–18h. Calendrier à confirmer.",
+    "Rotation Thor finit 16h32 mais Gand commence 16h30 : ne pas chaîner les boucles.",
+    "Camping Prés Hauts saison estivale uniquement selon le plan.",
+    "GPS exacts et modalités des arrêts facultatifs à confirmer."
+  ]
+}
