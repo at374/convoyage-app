@@ -5839,11 +5839,14 @@ function card(doc,j,labels,expanded=false,task=null){
   link.title='Acheter le billet ou consulter le prix : '+t.label;link.setAttribute('aria-label','Acheter le billet sur '+t.label);
   if(link.addEventListener)link.addEventListener('click',e=>e.stopPropagation());s.appendChild(link);}
  s.appendChild(el(doc,'span','cp-hub-modes',j.legs.map(l=>{const icon=ICON[l.mode]||'🚏';if(l.kind==='walk')return icon+' '+durationText(Math.max(1,Math.round((l.durationSeconds||0)/60)));const line=l.line?' '+l.line:'';const times=Number.isFinite(ms(l.departure))&&Number.isFinite(ms(l.arrival))?' '+clock(l.departure)+'–'+clock(l.arrival):'';return icon+line+times;}).join(' › ')));
- for(const l of j.legs){
-  if(l.mode!=='Bus'||l.kind==='walk')continue;
+ for(const [i,l] of j.legs.entries()){
+  if(l.kind==='walk'||!['Bus','Car','Tram','Métro','Train'].includes(l.mode))continue;
   const direction=directionForLeg(l,task);
-  if(direction&&direction!==l.line)
+  if(l.mode==='Bus'&&direction&&direction!==l.line)
    s.appendChild(el(doc,'small','cp-hub-endpoints',['Bus',l.line,'· Direction',direction].filter(Boolean).join(' ')));
+  const f=j.price?.legFares?.[i];
+  if(f&&finite(f.amount)&&f.amount>=0&&/^(EUR|CHF)$/.test(f.currency)&&f.source)
+   s.appendChild(el(doc,'small','cp-hub-leg-fare',[l.mode,l.line,l.provider].filter(Boolean).join(' ')+' · Tarif : '+f.amount.toFixed(2).replace('.',',')+(f.currency==='EUR'?' €':' CHF')));
  }
  s.appendChild(el(doc,'span','cp-hub-status',(j.feasible?'✅ ':j.scheduled?'🕒 ':'⚠️ ')+j.status+(j.slackMinutes!=null?' · '+(j.lateArrival?'retard '+durationText(j.latenessMinutes):j.deadlineEstimated?'avance avant fermeture estimée de l’agence ('+clock(j.deadlineMs)+')':'avance')+(j.lateArrival?'':' '+signedDurationText(j.slackMinutes))+' (marge '+durationText(j.marginMinutes)+')':'')));
  const walkLabels=missingWalkLabels(j,task);
