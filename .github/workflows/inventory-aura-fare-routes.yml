@@ -1,0 +1,17 @@
+name: Inventaire lignes tarifaires AURA
+on:
+  pull_request:
+    paths:
+      - scripts/inventory_aura_fare_routes.py
+      - .github/workflows/inventory-aura-fare-routes.yml
+  workflow_dispatch:
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/inventory_aura_fare_routes.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aura-fare-routes
+          path: aura-fare-routes.json
