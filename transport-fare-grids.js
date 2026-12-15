@@ -685,6 +685,8 @@ function fareFor(leg,grids){
  const lm230=lemanMultizone230Fare(leg);if(lm230)return lm230;
  const z10=zone10Fare(leg);if(z10)return z10;
  if(!leg||leg.kind==='walk'||typeof leg.provider!=='string'||!leg.provider.trim())return null;
+ // Official departmental GTFS agency names carry a REGION prefix.
+ leg={...leg,provider:leg.provider.trim().replace(/^REGION\s*-\s*(?=cars\s+r[ée]gion\s+(?:ain|loire|haute[- ]savoie)$)/i,'')};
  const day=typeof leg.departure==='string'?leg.departure.slice(0,10):null;if(!day)return null;
  // Certaines liaisons Cars Région Ain ont des tarifs locaux dérogatoires.
  if(/^cars\s*r[ée]gion\s*ain$/i.test(leg.provider.trim())){
