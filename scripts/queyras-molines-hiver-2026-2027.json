@@ -1,0 +1,318 @@
+{
+  "status": "preparatory_not_routable",
+  "source": "https://www.ccguillestroisqueyras.fr/wp-content/uploads/2026/12/Horaires-MOLINES-Hiver-2026-2027.pdf",
+  "line": "M",
+  "fareEUR": 0,
+  "weekdaysConvention": "ISO Monday=1",
+  "calendars": {
+    "daily": [
+      {
+        "from": "2026-12-20",
+        "through": "2027-03-21",
+        "weekdays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    ],
+    "holidays": [
+      {
+        "from": "2026-12-20",
+        "through": "2027-01-03",
+        "weekdays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "from": "2027-02-06",
+        "through": "2027-03-07",
+        "weekdays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    ]
+  },
+  "stops": [
+    "Molines - Pied des pistes",
+    "Route de Saint-Véran",
+    "La Rua",
+    "Mairie",
+    "Gaudissard",
+    "Pierre Grosse",
+    "Le Coin Haut",
+    "Le Coin Bas",
+    "Fontgillarde"
+  ],
+  "trips": [
+    {
+      "id": "M-aller-1",
+      "direction": "aller",
+      "calendarId": "daily",
+      "stopIds": [
+        0,
+        1,
+        3,
+        5,
+        8
+      ],
+      "times": [
+        "08:10",
+        "08:12",
+        "08:15",
+        "08:20",
+        "08:25"
+      ]
+    },
+    {
+      "id": "M-aller-2",
+      "direction": "aller",
+      "calendarId": "holidays",
+      "stopIds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        8
+      ],
+      "times": [
+        "10:30",
+        "10:32",
+        "10:35",
+        "10:40",
+        "10:43",
+        "10:48",
+        "10:55"
+      ]
+    },
+    {
+      "id": "M-aller-3",
+      "direction": "aller",
+      "calendarId": "daily",
+      "stopIds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "times": [
+        "12:10",
+        "12:12",
+        "12:15",
+        "12:20",
+        "12:23",
+        "12:28",
+        "12:30",
+        "12:31",
+        "12:35"
+      ]
+    },
+    {
+      "id": "M-aller-4",
+      "direction": "aller",
+      "calendarId": "daily",
+      "stopIds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "times": [
+        "16:00",
+        "16:02",
+        "16:05",
+        "16:10",
+        "16:13",
+        "16:18",
+        "16:20",
+        "16:21",
+        "16:25"
+      ]
+    },
+    {
+      "id": "M-aller-5",
+      "direction": "aller",
+      "calendarId": "daily",
+      "stopIds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        8
+      ],
+      "times": [
+        "17:27",
+        "17:29",
+        "17:31",
+        "17:36",
+        "17:39",
+        "17:44",
+        "17:46"
+      ]
+    },
+    {
+      "id": "M-retour-1",
+      "direction": "retour",
+      "calendarId": "daily",
+      "stopIds": [
+        8,
+        6,
+        7,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "times": [
+        "08:30",
+        "08:34",
+        "08:35",
+        "08:40",
+        "08:50",
+        "08:55",
+        "09:10",
+        "09:13",
+        "09:15"
+      ]
+    },
+    {
+      "id": "M-retour-2",
+      "direction": "retour",
+      "calendarId": "holidays",
+      "stopIds": [
+        8,
+        6,
+        7,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "times": [
+        "10:55",
+        "10:59",
+        "11:00",
+        "11:02",
+        "11:07",
+        "11:10",
+        "11:15",
+        "11:18",
+        "11:20"
+      ]
+    },
+    {
+      "id": "M-retour-3",
+      "direction": "retour",
+      "calendarId": "holidays",
+      "stopIds": [
+        8,
+        6,
+        7,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "times": [
+        "13:25",
+        "13:29",
+        "13:30",
+        "13:32",
+        "13:37",
+        "13:40",
+        "13:45",
+        "13:48",
+        "13:50"
+      ]
+    },
+    {
+      "id": "M-retour-4",
+      "direction": "retour",
+      "calendarId": "daily",
+      "stopIds": [
+        8,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "times": [
+        "16:25",
+        "16:32",
+        "16:37",
+        "16:40",
+        "16:45",
+        "16:48",
+        "16:50"
+      ]
+    },
+    {
+      "id": "M-retour-5",
+      "direction": "retour",
+      "calendarId": "daily",
+      "stopIds": [
+        8,
+        6,
+        7,
+        5,
+        3,
+        1,
+        0
+      ],
+      "times": [
+        "17:46",
+        "17:50",
+        "17:51",
+        "17:53",
+        "17:56",
+        "18:04",
+        "18:06"
+      ]
+    }
+  ],
+  "conditions": {},
+  "notes": [
+    "Correspondance Escarton Aigues et ZOU 575 à Molines - Station : 200 m à pied depuis Pied des pistes, selon plan officiel.",
+    "Correspondances indiquées avec Saint-Véran à 09:15 et 17:27. Ne pas garantir sans vérifier les calendriers et quais.",
+    "Les arrêts du Coin ne sont pas inversés au retour : conserver l'ordre imprimé."
+  ],
+  "limitations": "Transcription des grilles contrôlées visuellement le 06/12/2026. GPS précis, couverture agrégat régional et tests moteur restent à valider. Aucun raccordement."
+}
