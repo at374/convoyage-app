@@ -3433,13 +3433,42 @@ function makeProviders(r,opts={}){
   }
   return localWorkerPool[best];
  };
- const connectionWorker=makeWorker(),nationalWorker=makeWorker();
+ // 15/12/2026 (Laurent : « worker de calcul en échec » 1256 fois en une session, toujours « délai dépassé »,
+ // alors que SAFETY_MAX venait d'être réduit à 400 la veille sans effet sur ce compteur) : connectionWorker
+ // restait un worker UNIQUE partagé par toute l'appli, contrairement à localWorkerPool ci-dessus (même
+ // raisonnement, cf. commentaire du 12/12). Or une seule recherche sollicite ce calcul plusieurs fois
+ // (Aller + Jonction + Retour, lancés en boucle sans s'attendre les uns les autres, cf. for(const task of
+ // tasks) plus bas), et le bouton « rechercher avant/après » en redemande encore un : ces appels faisaient
+ // la queue les uns derrière les autres sur ce worker unique, et ceux qui attendaient dépassaient leur
+ // propre délai (90-300 s) avant même que leur calcul ait commencé — le worker n'était pas en cause, comme
+ // pour le pool local ci-dessus. Petit pool (2 maximum, jamais plus, et seulement sur un appareil à 4 cœurs
+ // ou plus — sinon 1 seul worker, comportement inchangé) : on vise Aller/Jonction/Retour pouvant tourner en
+ // parallèle sans se bloquer mutuellement, sans reproduire le même pool que localWorkerPool (déjà jusqu'à 3)
+ // qui aurait un coût de contention CPU plus élevé pour un calcul par nature plus lourd. Hachage stable par
+ // task.label (Aller/Jonction/Retour) : une même tâche (y compris ses recherches « avant/après » répétées)
+ // reste sur le même membre du pool, pour que son cache de flux GTFS déjà décodés (feeds, worker-local,
+ // cf. transport-hub-local-worker.js) reste utile d'un appel à l'autre, comme pour pickLocalWorker.
+ const CONNECTION_WORKER_POOL_SIZE=Math.max(1,Math.min(2,(Number(r.navigator?.hardwareConcurrency)||4)-2));
+ const connectionWorkerPool=Array.from({length:CONNECTION_WORKER_POOL_SIZE},()=>makeWorker());
+ const hashConnectionKey=key=>{const s=String(key||'');let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h%CONNECTION_WORKER_POOL_SIZE;};
+ const pickConnectionWorker=key=>{
+  const home=hashConnectionKey(key);
+  if(CONNECTION_WORKER_POOL_SIZE===1||!connectionWorkerPool[home].pending())return connectionWorkerPool[home];
+  let best=home,bestPending=connectionWorkerPool[home].pending();
+  for(let i=0;i<CONNECTION_WORKER_POOL_SIZE;i++){
+   if(i===home)continue;
+   const pending=connectionWorkerPool[i].pending();
+   if(pending<bestPending){best=i;bestPending=pending;if(!pending)break;}
+  }
+  return connectionWorkerPool[best];
+ };
+ const nationalWorker=makeWorker();
  const nationalLoads=new AbortController();
  const nationalFeedCaches=[];
- const releaseIdleWorkers=()=>{localWorkerPool.forEach(w=>w.releaseIdle());connectionWorker.releaseIdle();nationalWorker.releaseIdle();};
+ const releaseIdleWorkers=()=>{localWorkerPool.forEach(w=>w.releaseIdle());connectionWorkerPool.forEach(w=>w.releaseIdle());nationalWorker.releaseIdle();};
  r.addEventListener?.('convoyage-memory-pressure',releaseIdleWorkers);
- Object.defineProperty(P,'dispose',{value:()=>{r.removeEventListener?.('convoyage-memory-pressure',releaseIdleWorkers);nationalLoads.abort();nationalFeedCaches.forEach(cache=>cache.clear());localWorkerPool.forEach(w=>w.dispose());connectionWorker.dispose();nationalWorker.dispose();}});
- const workerCall=(payload,timeoutMs)=>(payload.op==='national'?nationalWorker:payload.op==='correspondances'?connectionWorker:pickLocalWorker(payload.key)).run(payload,timeoutMs);
+ Object.defineProperty(P,'dispose',{value:()=>{r.removeEventListener?.('convoyage-memory-pressure',releaseIdleWorkers);nationalLoads.abort();nationalFeedCaches.forEach(cache=>cache.clear());localWorkerPool.forEach(w=>w.dispose());connectionWorkerPool.forEach(w=>w.dispose());nationalWorker.dispose();}});
+ const workerCall=(payload,timeoutMs)=>(payload.op==='national'?nationalWorker:payload.op==='correspondances'?pickConnectionWorker(payload.key):pickLocalWorker(payload.key)).run(payload,timeoutMs);
  const workerRows=(key,urls,date,from,to,extra,budget)=>workerCall({key,urls,date,from,to,radius:3000,...extra},budget);
  // 21/11/2026 (Laurent : « l'écran se fige pendant la recherche ») : la recherche de correspondances
  // (nearbyTransferTrips même réseau + CPGTFSFederation.crossNetworkTrips entre réseaux, jusqu'à 28 paires
@@ -3906,7 +3935,7 @@ function makeProviders(r,opts={}){
        // pour que le rayon de présélection « arrêt local ↔ adresse réelle » (transferRadiusMeters, utilisé par
        // transport-gtfs-federation.js) suive la même tolérance de marche que le reste de l'appli, au lieu de
        // son défaut interne (1000 m), au même titre que sameNetworkRadius ci-dessus.
-       try{rows=await workerCorrespondances({nets:nets.map(n=>({id:n[0],name:n[1],urls:urlsFor(n[2]),bbox:n[3]})),date,from,to,window:scanW,realWindow:window,sameNetworkRadius,crossNetworkRadius,maxWaitMinutes,walkMaxMeters:task.walkMaxMeters,budgetMs:connectionBudget(task)},connectionBudget(task));}
+       try{rows=await workerCorrespondances({key:task.label,nets:nets.map(n=>({id:n[0],name:n[1],urls:urlsFor(n[2]),bbox:n[3]})),date,from,to,window:scanW,realWindow:window,sameNetworkRadius,crossNetworkRadius,maxWaitMinutes,walkMaxMeters:task.walkMaxMeters,budgetMs:connectionBudget(task)},connectionBudget(task));}
        catch(e){if(!(r.__cpHubWorkerOffUntil&&Date.now()<r.__cpHubWorkerOffUntil))throw e;rows=null;}
       }
       // 12/12/2026 (Laurent : « deuxième actualiser la page bloque », figé ~165 s pour un délai configuré
