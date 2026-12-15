@@ -1,0 +1,964 @@
+{
+  "source": "https://espalion.fr/ad_attachment/navette/Horaires%20navette%20.pdf",
+  "status": "preparatory_not_routable",
+  "stops": [
+    {
+      "id": "1",
+      "name": "Ancienne Gare"
+    },
+    {
+      "id": "2",
+      "name": "Campus Connecté"
+    },
+    {
+      "id": "3",
+      "name": "Bibliothèque"
+    },
+    {
+      "id": "4",
+      "name": "Espace Bessière"
+    },
+    {
+      "id": "5b",
+      "name": "Hôpital"
+    },
+    {
+      "id": "5",
+      "name": "Écoles publiques"
+    },
+    {
+      "id": "6",
+      "name": "Combefouillouse"
+    },
+    {
+      "id": "7",
+      "name": "Cité Rives d'Olt"
+    },
+    {
+      "id": "8",
+      "name": "Bouysse 1"
+    },
+    {
+      "id": "9",
+      "name": "Bouysse 2"
+    },
+    {
+      "id": "9b",
+      "name": "Bouysse 3"
+    },
+    {
+      "id": "10",
+      "name": "Aire de covoiturage"
+    },
+    {
+      "id": "11",
+      "name": "Complexe sportif"
+    },
+    {
+      "id": "11b",
+      "name": "Crèche d'Espalion"
+    },
+    {
+      "id": "12",
+      "name": "Les Jonquilles"
+    },
+    {
+      "id": "13",
+      "name": "La Roseraie"
+    },
+    {
+      "id": "14",
+      "name": "Hôtel de Ville"
+    },
+    {
+      "id": "15",
+      "name": "Foirail 1"
+    },
+    {
+      "id": "16",
+      "name": "Piscine"
+    },
+    {
+      "id": "17",
+      "name": "Stades"
+    },
+    {
+      "id": "18",
+      "name": "Foirail 2"
+    },
+    {
+      "id": "19",
+      "name": "Jardins partagés"
+    },
+    {
+      "id": "20",
+      "name": "Cimetière"
+    },
+    {
+      "id": "21",
+      "name": "Écoles privées"
+    }
+  ],
+  "fares": {
+    "single": 0.5,
+    "day": 1,
+    "card": 2,
+    "ten": 4
+  },
+  "notes": "Carte à précommander et retirer en mairie; achat ponctuel sans carte à vérifier. Calendrier scolaire et jours fériés à confirmer. Samedi matin indiqué de 09h00 à 12h55 indépendamment de la couleur des périodes scolaires. Coordonnées non validées.",
+  "partialTimetable": {
+    "service": "Relevé de la grille officielle page 1. Segments de colonnes conservés sans supposer la continuité ; les pauses et correspondances ne sont pas des courses.",
+    "columns": [
+      {
+        "stopIds": [
+          "15",
+          "16"
+        ],
+        "times": [
+          "07:20",
+          "07:21"
+        ],
+        "service": "période scolaire lundi-vendredi"
+      },
+      {
+        "stopIds": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14"
+        ],
+        "times": [
+          "07:22",
+          "07:24",
+          "07:26",
+          "07:28",
+          "07:29",
+          "07:30",
+          "07:31",
+          "07:34",
+          "07:36",
+          "07:36",
+          "07:37",
+          "07:38",
+          "07:39"
+        ],
+        "service": "période scolaire lundi-vendredi"
+      },
+      {
+        "stopIds": [
+          "4",
+          "5"
+        ],
+        "times": [
+          "07:42",
+          "07:45"
+        ],
+        "service": "période scolaire lundi-vendredi"
+      },
+      {
+        "stopIds": [
+          "15",
+          "16",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14"
+        ],
+        "times": [
+          "07:50",
+          "07:51",
+          "07:52",
+          "07:54",
+          "07:56",
+          "07:58",
+          "07:59",
+          "08:00",
+          "08:01",
+          "08:04",
+          "08:06",
+          "08:06",
+          "08:07",
+          "08:08",
+          "08:09"
+        ],
+        "service": "période scolaire lundi-vendredi"
+      },
+      {
+        "stopIds": [
+          "4",
+          "5",
+          "21"
+        ],
+        "times": [
+          "08:12",
+          "08:15",
+          "08:25"
+        ],
+        "service": "période scolaire lundi mardi jeudi vendredi"
+      },
+      {
+        "stopIds": [
+          "14"
+        ],
+        "times": [
+          "08:00"
+        ],
+        "service": "vacances scolaires lundi-vendredi"
+      },
+      {
+        "stopIds": [
+          "4",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20"
+        ],
+        "times": [
+          "08:03",
+          "08:06",
+          "08:07",
+          "08:08",
+          "08:10",
+          "08:11",
+          "08:12"
+        ],
+        "service": "vacances scolaires lundi-vendredi"
+      },
+      {
+        "stopIds": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5b",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14"
+        ],
+        "times": [
+          "08:14",
+          "08:15",
+          "08:16",
+          "08:18",
+          "08:21",
+          "08:24",
+          "08:27",
+          "08:29",
+          "08:30",
+          "08:31",
+          "08:34",
+          "08:38",
+          "08:39",
+          "08:39",
+          "08:40",
+          "08:41",
+          "08:43"
+        ],
+        "service": "vacances scolaires lundi-vendredi"
+      },
+      {
+        "stopIds": [
+          "14",
+          "4",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20"
+        ],
+        "times": [
+          "09:00",
+          "09:03",
+          "09:06",
+          "09:07",
+          "09:08",
+          "09:10",
+          "09:11",
+          "09:12"
+        ],
+        "service": "lundi-vendredi et samedi matin"
+      },
+      {
+        "stopIds": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5b",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14"
+        ],
+        "times": [
+          "09:14",
+          "09:15",
+          "09:16",
+          "09:18",
+          "09:21",
+          "09:24",
+          "09:27",
+          "09:29",
+          "09:30",
+          "09:31",
+          "09:34",
+          "09:38",
+          "09:39",
+          "09:39",
+          "09:40",
+          "09:41",
+          "09:43"
+        ],
+        "service": "lundi-vendredi et samedi matin"
+      },
+      {
+        "stopIds": [
+          "14",
+          "4",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20"
+        ],
+        "times": [
+          "10:00",
+          "10:03",
+          "10:06",
+          "10:07",
+          "10:08",
+          "10:10",
+          "10:11",
+          "10:12"
+        ],
+        "service": "lundi-vendredi et samedi matin"
+      },
+      {
+        "stopIds": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5b",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14"
+        ],
+        "times": [
+          "10:14",
+          "10:15",
+          "10:16",
+          "10:18",
+          "10:21",
+          "10:24",
+          "10:27",
+          "10:29",
+          "10:30",
+          "10:31",
+          "10:34",
+          "10:38",
+          "10:39",
+          "10:39",
+          "10:40",
+          "10:41",
+          "10:43"
+        ],
+        "service": "lundi-vendredi et samedi matin"
+      },
+      {
+        "stopIds": [
+          "14",
+          "4",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20"
+        ],
+        "times": [
+          "11:00",
+          "11:03",
+          "11:06",
+          "11:07",
+          "11:08",
+          "11:10",
+          "11:11",
+          "11:12"
+        ],
+        "service": "lundi-vendredi et samedi matin"
+      },
+      {
+        "stopIds": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5b",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14"
+        ],
+        "times": [
+          "11:14",
+          "11:15",
+          "11:16",
+          "11:18",
+          "11:21",
+          "11:24",
+          "11:27",
+          "11:29",
+          "11:30",
+          "11:31",
+          "11:34",
+          "11:38",
+          "11:39",
+          "11:39",
+          "11:40",
+          "11:41",
+          "11:43"
+        ],
+        "service": "lundi-vendredi et samedi matin"
+      },
+      {
+        "stopIds": [
+          "14",
+          "4",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20"
+        ],
+        "times": [
+          "12:00",
+          "12:03",
+          "12:06",
+          "12:07",
+          "12:08",
+          "12:10",
+          "12:11",
+          "12:12"
+        ],
+        "service": "lundi-vendredi et samedi matin"
+      },
+      {
+        "stopIds": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5b",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14"
+        ],
+        "times": [
+          "12:14",
+          "12:15",
+          "12:16",
+          "12:18",
+          "12:21",
+          "12:24",
+          "12:27",
+          "12:29",
+          "12:30",
+          "12:31",
+          "12:34",
+          "12:38",
+          "12:39",
+          "12:39",
+          "12:40",
+          "12:41",
+          "12:43"
+        ],
+        "service": "lundi-vendredi et samedi matin"
+      },
+      {
+        "stopIds": [
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b"
+        ],
+        "times": [
+          "12:46",
+          "12:49",
+          "12:50",
+          "12:51",
+          "12:52",
+          "12:53",
+          "12:55"
+        ],
+        "service": "lundi-vendredi et samedi matin"
+      },
+      {
+        "stopIds": [
+          "14",
+          "4",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20"
+        ],
+        "times": [
+          "14:15",
+          "14:18",
+          "14:21",
+          "14:22",
+          "14:23",
+          "14:25",
+          "14:26",
+          "14:27"
+        ],
+        "service": "lundi-vendredi"
+      },
+      {
+        "stopIds": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5b",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14"
+        ],
+        "times": [
+          "14:29",
+          "14:30",
+          "14:31",
+          "14:33",
+          "14:36",
+          "14:39",
+          "14:42",
+          "14:44",
+          "14:45",
+          "14:46",
+          "14:49",
+          "14:53",
+          "14:54",
+          "14:54",
+          "14:55",
+          "14:56",
+          "14:58"
+        ],
+        "service": "lundi-vendredi"
+      },
+      {
+        "stopIds": [
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b"
+        ],
+        "times": [
+          "15:01",
+          "15:04",
+          "15:05",
+          "15:06",
+          "15:07",
+          "15:08",
+          "15:10"
+        ],
+        "service": "lundi-vendredi"
+      },
+      {
+        "stopIds": [
+          "14",
+          "4",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20"
+        ],
+        "times": [
+          "16:15",
+          "16:18",
+          "16:21",
+          "16:22",
+          "16:23",
+          "16:25",
+          "16:26",
+          "16:27"
+        ],
+        "service": "lundi-vendredi"
+      },
+      {
+        "stopIds": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5b",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14"
+        ],
+        "times": [
+          "16:29",
+          "16:30",
+          "16:31",
+          "16:33",
+          "16:36",
+          "16:39",
+          "16:42",
+          "16:44",
+          "16:45",
+          "16:46",
+          "16:49",
+          "16:53",
+          "16:54",
+          "16:54",
+          "16:55",
+          "16:56",
+          "16:58"
+        ],
+        "service": "lundi-vendredi"
+      },
+      {
+        "stopIds": [
+          "14",
+          "21",
+          "4",
+          "5b",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20"
+        ],
+        "times": [
+          "17:15",
+          "17:25",
+          "17:32",
+          "17:35",
+          "17:38",
+          "17:41",
+          "17:43",
+          "17:44",
+          "17:45",
+          "17:48",
+          "17:51",
+          "17:52",
+          "17:52",
+          "17:53",
+          "17:54",
+          "17:55",
+          "17:56",
+          "17:57",
+          "17:58",
+          "18:00",
+          "18:01",
+          "18:02"
+        ],
+        "service": "période scolaire lundi mardi jeudi vendredi"
+      },
+      {
+        "stopIds": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b"
+        ],
+        "times": [
+          "18:04",
+          "18:05",
+          "18:06",
+          "18:08",
+          "18:11",
+          "18:12",
+          "18:13",
+          "18:14",
+          "18:15",
+          "18:17"
+        ],
+        "service": "période scolaire lundi mardi jeudi vendredi"
+      },
+      {
+        "stopIds": [
+          "14",
+          "4",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20"
+        ],
+        "times": [
+          "17:15",
+          "17:18",
+          "17:21",
+          "17:22",
+          "17:23",
+          "17:25",
+          "17:26",
+          "17:27"
+        ],
+        "service": "mercredi et vacances scolaires"
+      },
+      {
+        "stopIds": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5b",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "11",
+          "11b",
+          "12",
+          "13",
+          "14"
+        ],
+        "times": [
+          "17:29",
+          "17:30",
+          "17:31",
+          "17:33",
+          "17:36",
+          "17:39",
+          "17:42",
+          "17:44",
+          "17:45",
+          "17:46",
+          "17:49",
+          "17:53",
+          "17:54",
+          "17:54",
+          "17:55",
+          "17:56",
+          "17:58"
+        ],
+        "service": "mercredi et vacances scolaires"
+      },
+      {
+        "stopIds": [
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b"
+        ],
+        "times": [
+          "18:01",
+          "18:04",
+          "18:05",
+          "18:06",
+          "18:07",
+          "18:08",
+          "18:10"
+        ],
+        "service": "mercredi et vacances scolaires"
+      }
+    ]
+  },
+  "limitations": "Calendriers scolaires exacts, GPS, continuité entre colonnes et conditions d'accès à vérifier avant activation. Les horaires du samedi matin sont indiqués dans la zone verte sans restriction aux vacances scolaires.",
+  "operatingConstraints": {
+    "source": "https://espalion.fr/ad_attachment/navette/Horaires%20navette%20.pdf",
+    "sourcePage": 1,
+    "checkedOn": "2026-12-06",
+    "saturday": {
+      "start": "09:00",
+      "end": "12:55",
+      "schoolHolidayRestriction": false
+    },
+    "explicitTermini": [
+      {
+        "stopId": "9b",
+        "time": "12:55"
+      },
+      {
+        "stopId": "9b",
+        "time": "15:10"
+      },
+      {
+        "stopId": "9b",
+        "time": "18:17",
+        "service": "période scolaire lundi mardi jeudi vendredi"
+      },
+      {
+        "stopId": "9b",
+        "time": "18:10",
+        "service": "mercredi et vacances scolaires"
+      }
+    ],
+    "explicitPauses": [
+      {
+        "stopId": "14",
+        "from": "08:43",
+        "to": "09:00",
+        "service": "vacances scolaires"
+      },
+      {
+        "stopId": "14",
+        "from": "09:43",
+        "to": "10:00"
+      },
+      {
+        "stopId": "14",
+        "from": "10:43",
+        "to": "11:00"
+      },
+      {
+        "stopId": "14",
+        "from": "11:43",
+        "to": "12:00"
+      },
+      {
+        "stopId": "14",
+        "from": "16:58",
+        "to": "17:15"
+      }
+    ],
+    "publishedConnections": [
+      {
+        "direction": "vers Rodez",
+        "regionalDeparture": "07:50",
+        "localArrival": "07:39",
+        "stopId": "14",
+        "service": "période scolaire",
+        "status": "correspondance indiquée sur la grille, quai et horaires régionaux à vérifier"
+      },
+      {
+        "direction": "depuis Rodez",
+        "regionalArrival": "17:10",
+        "localDeparture": "17:15",
+        "stopId": "14",
+        "status": "correspondance indiquée sur la grille, quai et horaires régionaux à vérifier"
+      }
+    ],
+    "routingPolicy": "Ne pas relier automatiquement les segments au-delà des pauses ou terminus ; aucune correspondance garantie sans contrôle du quai."
+  },
+  "accessConditions": {
+    "sourcePage": 2,
+    "cardPriceEUR": 2,
+    "cardPickup": "accueil mairie avec pièce d'identité",
+    "activation": "24 h maximum selon notice pour abonnement",
+    "singleTicketWithoutCard": "non confirmé",
+    "routingStatus": "non confirmé pour voyageur occasionnel"
+  }
+}
