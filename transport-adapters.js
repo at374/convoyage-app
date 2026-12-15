@@ -142,6 +142,7 @@
         return match?{...leg,verifiedPriceEUR:match.verifiedPriceEUR,
           fareVerified:true,fareSource:match.fareSource,
           fareRetrievedAt:match.fareRetrievedAt||null,
+          fareConditions:typeof match.fareConditions==='string'?match.fareConditions:null,
           fareValidFrom:match.fareValidFrom,fareValidUntil:match.fareValidUntil}:leg;
       })
     }));
