@@ -147,7 +147,27 @@
       })
     }));
   }
+  // Convert trusted, explicitly validated catalogue records into exact leg evidence.
+  function catalogueEvidence(journeys,catalogue){
+    const records=Array.isArray(catalogue?.records)?catalogue.records:[];
+    return (Array.isArray(journeys)?journeys:[]).flatMap(journey=>
+      (Array.isArray(journey?.legs)?journey.legs:[]).flatMap((leg,index)=>{
+        if(!leg||!journey.id)return [];
+        const matches=records.filter(r=>r.status==='verified'&&
+          ['provider','line','from','to'].every(k=>typeof r[k]==='string'&&r[k].trim()&&r[k]===leg[k])&&
+          (!r.direction||r.direction===leg.direction)&&r.validFrom&&r.validUntil&&
+          typeof r.source==='string'&&r.source.startsWith('https://'));
+        if(matches.length!==1)return [];
+        const r=matches[0];
+        return [{journeyId:journey.id,legIndex:index,provider:leg.provider,line:leg.line,
+          from:leg.from,to:leg.to,departure:leg.departure,arrival:leg.arrival,
+          fareVerified:true,verifiedPriceEUR:r.amountEUR,fareSource:r.source,
+          fareValidFrom:r.validFrom,fareValidUntil:r.validUntil,
+          fareRetrievedAt:r.verificationDate,fareConditions:r.conditions}];
+      }));
+  }
   function withVerifiedFares(journeys,options={}){
+    if(options.catalogue)journeys=applyFareEvidence(journeys,catalogueEvidence(journeys,options.catalogue));
     const calculator=root.CPTransportFares;
     return (Array.isArray(journeys)?journeys:[]).filter(journey=>journey&&typeof journey==='object'&&!Array.isArray(journey)).map(journey=>{
       if(!calculator||typeof calculator.fare!=='function')
@@ -157,7 +177,7 @@
         fareStatus:result.status,fareBreakdown:result.breakdown};
     });
   }
-  const api={adaptSNCF,adaptGTFS,adaptRegional,applyFareEvidence,withVerifiedFares};
+  const api={adaptSNCF,adaptGTFS,adaptRegional,applyFareEvidence,catalogueEvidence,withVerifiedFares};
   if(typeof module==='object'&&module.exports)module.exports=api;
   root.CPTransportAdapters=Object.assign(root.CPTransportAdapters||{},api);
 })(typeof window!=='undefined'?window:globalThis);
