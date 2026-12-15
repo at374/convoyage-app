@@ -3980,7 +3980,30 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       }):null;
       hubObserver?.observe($('feuille'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
       bt.cpRefreshHub=startTransportHub;
-      startTransportHub();
+      // 15/12/2026 (Laurent : « le bouton visualisation des transports ne doit pas lancer immédiatement une
+      // recherche ») : jusqu'ici, la simple ouverture du panneau lançait toujours startTransportHub(), donc une
+      // vraie recherche réseau/worker, même pour juste consulter une fiche déjà vue. Première consultation
+      // (aucun résultat enregistré pour cette mission) : on n'affiche rien et on ne lance rien — les boutons
+      // « 🔄 Actualiser » ci-dessus (par trajet) restent le seul déclencheur, inchangés, appelant déjà
+      // startTransportHub(...) explicitement. Déjà consultée (un résultat existe, même ancien) : on l'affiche
+      // tel quel via renderPending()/cpCachedPreview — mécanisme déjà utilisé plus haut pour le cache à signature
+      // identique (22/11/2026), ici volontairement sans vérifier la signature puisqu'il s'agit seulement de
+      // montrer le dernier résultat connu, pas de décider s'il est encore valable. Une actualisation
+      // explicitement demandée (bt.dataset.transportRefreshAt, posé par « Actualiser maintenant » ci-dessus ou
+      // par le recalcul GPS plus haut) continue à lancer la recherche tout de suite, comme avant.
+      if(bt.dataset.transportRefreshAt){
+        startTransportHub();
+      }else{
+        const stored=transportViewCache.get(transportMemoryKey)||(transportAccountKey?lireLocal(transportAccountKey,{})[transportMissionKey]:null);
+        let hasCache=false;
+        for(const [label,view] of Object.entries(stored?.views||{})){
+          if(!transportDestinations[label]||!(view?.total>0))continue;
+          lastViews[label]=pendingViews[label]={...view,cpCachedPreview:true};
+          labelState[label]={done:true,total:view.total};
+          hasCache=true;
+        }
+        if(hasCache)renderPending();
+      }
       // Les recherches secondaires sont chargées à la demande quand les résultats sont déjà disponibles.
       function initializeTransportSources(){
       // Réveil du serveur OTP2 (démarrage à froid) dès l'ouverture des transports : une requête légère, au plus une fois toutes les 5 min.
