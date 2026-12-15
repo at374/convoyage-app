@@ -1,0 +1,39 @@
+name: La Rosiere official stop audit
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/la-rosiere-stop-audit.yml'
+      - 'scripts/la-rosiere-*.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download official source and extract stops
+        run: |
+          mkdir -p audit
+          curl --fail --location --retry 3 --max-time 120 'https://transport.data.gouv.fr/resources/84133/download' -o audit/source.zip
+          python3 - <<'PY'
+          import zipfile, csv, io, json, glob
+          with zipfile.ZipFile('audit/source.zip') as z:
+              with z.open('stops.txt') as f:
+                  stops = list(csv.DictReader(io.TextIOWrapper(f, encoding='utf-8-sig')))
+          names = set()
+          for path in glob.glob('scripts/la-rosiere-*-hiver-2026-2027.json'):
+              with open(path) as f:
+                  d = json.load(f)
+              s = d['stops']
+              for group in (s.values() if isinstance(s, dict) else [s]):
+                  names.update(group)
+          result = {'official_summer_stops': stops, 'winter_stop_names': sorted(names), 'status': 'winter positions require verification'}
+          with open('audit/stop-review.json', 'w') as f:
+              json.dump(result, f, ensure_ascii=False, indent=2)
+          print(json.dumps(result, ensure_ascii=False, indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: la-rosiere-official-stops
+          path: audit/

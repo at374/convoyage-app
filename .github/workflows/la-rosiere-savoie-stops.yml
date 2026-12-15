@@ -1,0 +1,41 @@
+name: La Rosiere Savoie winter stop audit
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/la-rosiere-savoie-stops.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Savoie tourist timetable
+        run: |
+          mkdir -p audit
+          curl --fail --location --retry 3 --max-time 120 'https://transport.data.gouv.fr/resources/84247/download' -o audit/savoie.zip
+          python3 - <<'PY'
+          import zipfile, csv, io, json, unicodedata
+          def norm(s):
+              return ''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c))
+          with zipfile.ZipFile('audit/savoie.zip') as z:
+              def read(name):
+                  with z.open(name+'.txt') as f:
+                      return list(csv.DictReader(io.TextIOWrapper(f, encoding='utf-8-sig')))
+              routes=read('routes')
+              selected=[r for r in routes if 's80' in norm(r.get('route_short_name','')) or 'rosiere' in norm(r.get('route_long_name',''))]
+              ids={r['route_id'] for r in selected}
+              trips=[t for t in read('trips') if t['route_id'] in ids]
+              tids={t['trip_id'] for t in trips}
+              times=[t for t in read('stop_times') if t['trip_id'] in tids]
+              sids={t['stop_id'] for t in times}
+              stops=[s for s in read('stops') if s['stop_id'] in sids or any(k in norm(s.get('stop_name','')) for k in ('rosiere','gollet','averne','eucherts','maison du ski'))]
+              result={'source':'https://transport.data.gouv.fr/resources/84247/download','routes':selected,'trip_count':len(trips),'stops':stops}
+              with open('audit/stop-review.json','w') as f:
+                  json.dump(result,f,ensure_ascii=False,indent=2)
+              print(json.dumps(result,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: savoie-winter-stop-audit
+          path: audit/
