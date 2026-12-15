@@ -1,8 +1,8 @@
 {
   "operator": "flixbus",
   "file": "national-flixbus-marseille-toulouse.zip",
-  "sha256": "7c00eb677168a87c14e491f47e7e0ac1a04014fe92c8a6969d960c9ab4982a40",
-  "bytes": 197133,
+  "sha256": "27994a59d281d26ae32c0b80967f8b75293af7fe06c2f96ded03044d7087d1bc",
+  "bytes": 196326,
   "bounds": [
     43.05,
     1.25,
@@ -15,8 +15,8 @@
   "keepsCompleteTrips": true,
   "details": {
     "routes": 78,
-    "trips": 1351,
-    "stops": 202,
+    "trips": 1356,
+    "stops": 201,
     "fares": false,
     "bounds": [
       43.05,
@@ -24,9 +24,9 @@
       44.25,
       5.65
     ],
-    "lastServiceDate": "2027-06-05",
+    "lastServiceDate": "2027-06-12",
     "minimumValidityDays": 30,
-    "validityHorizonDays": 175,
+    "validityHorizonDays": 178,
     "validityWarning": null
   }
 }

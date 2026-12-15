@@ -1,8 +1,8 @@
 {
   "operator": "flixbus",
   "file": "national-flixbus-paris-marseille.zip",
-  "sha256": "986217a0901970052938951b21ca8be31e29721e10f3345fe986d531d15444e4",
-  "bytes": 685559,
+  "sha256": "4e93465a32bd26dfb1b86e372d8cf9c60f68fb2204075aa3d45a6cfb5b5fe92f",
+  "bytes": 694505,
   "bounds": [
     43.1,
     2.15,
@@ -14,8 +14,8 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": true,
   "details": {
-    "routes": 262,
-    "trips": 5851,
+    "routes": 263,
+    "trips": 6011,
     "stops": 458,
     "fares": false,
     "bounds": [
@@ -24,9 +24,9 @@
       49.05,
       5.85
     ],
-    "lastServiceDate": "2027-06-05",
+    "lastServiceDate": "2027-06-12",
     "minimumValidityDays": 30,
-    "validityHorizonDays": 175,
+    "validityHorizonDays": 178,
     "validityWarning": null
   }
 }

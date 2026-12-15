@@ -1,8 +1,8 @@
 {
   "operator": "flixbus",
   "file": "national-flixbus-paris-lyon.zip",
-  "sha256": "c96394f3ef6eaacaed14c0fe823c74c1fca47901a415763f54902bde32d7fbad",
-  "bytes": 215818,
+  "sha256": "7a6211fcc7d7e231add57f91b6709710a782e8199cc36cd753c5558d2c5ebb95",
+  "bytes": 220568,
   "bounds": [
     45.55,
     2.15,
@@ -14,9 +14,9 @@
   "excludedOutOfRegionDetourTrips": 97,
   "keepsCompleteTrips": false,
   "details": {
-    "routes": 184,
-    "trips": 4196,
-    "stops": 42,
+    "routes": 185,
+    "trips": 4312,
+    "stops": 43,
     "fares": false,
     "bounds": [
       45.55,
@@ -24,9 +24,9 @@
       49.05,
       5.45
     ],
-    "lastServiceDate": "2027-06-05",
+    "lastServiceDate": "2027-06-12",
     "minimumValidityDays": 30,
-    "validityHorizonDays": 175,
+    "validityHorizonDays": 178,
     "validityWarning": null
   }
 }

@@ -1,8 +1,8 @@
 {
   "operator": "flixbus",
   "file": "national-flixbus-lyon-marseille.zip",
-  "sha256": "dfaf8fca7b4f22eaa22776fb903810cecd3236684940473fa97a6d32e157b434",
-  "bytes": 139850,
+  "sha256": "fb6f3c6067b1a3fd37ff974184b7458ea45af17d38237a3bfafbfc667a16fc55",
+  "bytes": 142161,
   "bounds": [
     43.1,
     3.65,
@@ -14,9 +14,9 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": false,
   "details": {
-    "routes": 122,
-    "trips": 2539,
-    "stops": 24,
+    "routes": 123,
+    "trips": 2606,
+    "stops": 25,
     "fares": false,
     "bounds": [
       43.1,
@@ -24,9 +24,9 @@
       46.15,
       5.85
     ],
-    "lastServiceDate": "2027-06-05",
+    "lastServiceDate": "2027-06-12",
     "minimumValidityDays": 30,
-    "validityHorizonDays": 175,
+    "validityHorizonDays": 178,
     "validityWarning": null
   }
 }
