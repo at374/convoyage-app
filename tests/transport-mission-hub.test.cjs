@@ -2666,3 +2666,17 @@ test('Seynod Périaz – Valloire · SIBRA, deux TER et S40 via la gare de vall�
  const back=search(V,A,[...feeds].reverse(),'14:00');
  assert.ok(back.some(j=>j.originStop.name==='Centre'&&j.destinationStop.name==='SEYNOD PERIAZ'&&j.legs.length===4));
 });
+
+test('Official departmental GTFS agency aliases preserve fare dates and exceptions',()=>{
+ const G=require('../transport-fare-grids.js');
+ const fare=(provider,line,date='2026-12-16',from='Centre',to='Mairie')=>G.fareFor({kind:'transit',mode:'Bus',provider,line,departure:date+'T09:21:00+01:00',from,to});
+ assert.equal(fare('REGION - cars Région Ain','A71').amount,2.3);
+ assert.equal(fare('REGION - cars Région Ain','A32'),null);
+ assert.equal(fare('REGION - cars Région Ain','A71','2026-12-16','Lyon'),null);
+ assert.equal(fare('REGION - cars Région Ain','A71','2027-01-01'),null);
+ assert.equal(fare('REGION - cars Région Loire','L12').amount,2.3);
+ assert.equal(fare('REGION - cars Région Loire','L12','2027-01-01').amount,4);
+ assert.equal(fare('REGION - cars Région Loire','L17'),null);
+ assert.equal(fare('REGION - cars Région Haute-Savoie','Y13').amount,1.7);
+ assert.equal(fare('REGION - cars Région Haute-Savoie','Y99'),null);
+});
