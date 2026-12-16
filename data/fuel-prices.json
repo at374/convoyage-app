@@ -1,35 +1,35 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-16",
-  "updatedAt": "2026-12-16T01:53:42.222240+01:00",
+  "updatedAt": "2026-12-16T16:45:16.131253+01:00",
   "currency": "EUR",
   "unit": "litre",
   "source": "https://donnees.roulez-eco.fr/opendata/instantane_ruptures",
   "method": "unweighted_station_mean_max_age_30_days",
   "prices": {
     "gazole": {
-      "eurPerLitre": 1.968,
-      "stations": 9482
+      "eurPerLitre": 1.959,
+      "stations": 9511
     },
     "sp95": {
-      "eurPerLitre": 1.966,
-      "stations": 2733
+      "eurPerLitre": 1.964,
+      "stations": 2727
     },
     "e85": {
-      "eurPerLitre": 0.878,
-      "stations": 3672
+      "eurPerLitre": 0.877,
+      "stations": 3685
     },
     "gplc": {
-      "eurPerLitre": 1.089,
-      "stations": 945
+      "eurPerLitre": 1.09,
+      "stations": 967
     },
     "e10": {
-      "eurPerLitre": 1.899,
-      "stations": 7659
+      "eurPerLitre": 1.895,
+      "stations": 7716
     },
     "sp98": {
-      "eurPerLitre": 2.003,
-      "stations": 7809
+      "eurPerLitre": 2.0,
+      "stations": 7842
     }
   }
 }
