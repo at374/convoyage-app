@@ -240,7 +240,7 @@
         const raw = src[field];
         for (const item of Array.isArray(raw) ? raw : typeof raw === 'string' ? [raw] : []) {
           const label = typeof item === 'string' ? item : isObj(item) ? item.label || item.name || item.title : '';
-          if (/^option\s+w[\s-]garage$/i.test(clean(label))) return true;
+          if (/^option\s+w\s*-?\s*garage$/i.test(clean(label).normalize('NFKC').replace(/[\u2010-\u2015\u2212]/g,'-'))) return true;
         }
       }
     }
