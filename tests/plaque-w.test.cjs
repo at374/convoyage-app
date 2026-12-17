@@ -99,3 +99,12 @@ test('Option w-garage : service complémentaire Hiflow transmis au SVG',()=>{
   assert.equal(rows.length,1);
   assert.match(plaqueW.render(rows[0]),/W-123-AA/);
 });
+
+test('Hiflow W garage label variants preserve pink badge',()=>{
+ for(const label of ['Option W garage','Option W – garage','Option Wgarage','Option W‑garage','Option W-GARAGE']){
+  const [m]=CPNetW.trajetsHiflow({response:{journeys:[{id_journey:1302217,extra_services:[{label}]}]}});
+  assert.match(plaqueW.render(m),/W-123-AA/);
+ }
+ const [m]=CPNetW.trajetsHiflow({response:{journeys:[{id_journey:1302217,extra_services:[{label:'Option nettoyage garage'}]}]}});
+ assert.equal(plaqueW.detect(m),false);
+});
