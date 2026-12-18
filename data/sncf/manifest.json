@@ -2,79 +2,79 @@
   "schemaVersion": 1,
   "source": "SNCF Voyageurs / GTFS",
   "sourceUrl": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
-  "sourceSha256": "0defeb7e603b8a2d8e12165812414ab681dbc0c4105a7f5b85572d85e0c04f11",
-  "sourceVersion": "2026-12-16",
+  "sourceSha256": "cc80993abb0f16d85422cddc34b7839af1db92e08e0c8eb2c536178a83a2f0a0",
+  "sourceVersion": "2026-12-17",
   "feedValidity": [
-    "20261216",
+    "20261217",
     "20270531"
   ],
-  "generatedAt": "2026-12-17T09:52:14.078179+00:00",
+  "generatedAt": "2026-12-18T09:38:18.201560+00:00",
   "license": "ODbL — SNCF conditions apply",
   "licenseUrl": "https://data.sncf.com/explore/dataset/horaires-sncf/",
   "scope": "scheduled railway station-to-station only; no realtime, fares or walking",
   "dates": {
-    "2026-12-16": {
-      "file": "sncf-2026-12-16.json",
-      "sha256": "25952abf3dbb810c1d7647409bf6443e59e98b12fbdf2b3daf6171202dfd1f86",
-      "bytes": 3329633,
-      "trips": 9707,
-      "stations": 2749,
-      "excludedTrips": 0
-    },
     "2026-12-17": {
       "file": "sncf-2026-12-17.json",
-      "sha256": "40745c1b19811072a5d1f6395d3327181bffb39c9f7fe4d152c128087a29bbff",
-      "bytes": 3358719,
-      "trips": 9824,
-      "stations": 2749,
+      "sha256": "b9973de23466814608ac5ac8dc0221ebb980c6109a3db8929d89e5e821fe4d08",
+      "bytes": 3337353,
+      "trips": 9737,
+      "stations": 2750,
       "excludedTrips": 0
     },
     "2026-12-18": {
       "file": "sncf-2026-12-18.json",
-      "sha256": "b77ef20a855ebe435974ff048082902098771ac9181cc9ed6154235766892f3e",
-      "bytes": 3436646,
-      "trips": 10102,
-      "stations": 2749,
+      "sha256": "9d292930e675190249629caf968af6e7a6f4ea26caf44654ec6a084bfaa52b03",
+      "bytes": 3440070,
+      "trips": 10116,
+      "stations": 2750,
       "excludedTrips": 0
     },
     "2026-12-19": {
       "file": "sncf-2026-12-19.json",
-      "sha256": "6c49a4db369dd8d15bcd9872f7eebe6b7388dc0568cade790af50121e2684bc9",
-      "bytes": 2139875,
-      "trips": 5847,
-      "stations": 2749,
+      "sha256": "aaf01e4d3f62e6de983303ae9a9db8878da0ab7f18e5066824d19f3eede3be33",
+      "bytes": 2149614,
+      "trips": 5886,
+      "stations": 2750,
       "excludedTrips": 0
     },
     "2026-12-20": {
       "file": "sncf-2026-12-20.json",
-      "sha256": "927bda0dc2ead18a188c2fa3224caccaf44f69f4c91858735fcb4f66ac8742ce",
-      "bytes": 1901939,
-      "trips": 5200,
-      "stations": 2749,
+      "sha256": "9b201de747831e612a4ff5c7880ab34efe5a55b13b927a46610d9594f67d9e1d",
+      "bytes": 1848526,
+      "trips": 5071,
+      "stations": 2750,
       "excludedTrips": 0
     },
     "2026-12-21": {
       "file": "sncf-2026-12-21.json",
-      "sha256": "cbf7ff0f97bba45af23b8cc278299ee3c0efbb08b8622855c1dcdb713bcb3def",
-      "bytes": 3070751,
+      "sha256": "52b0aebb4702a5be5d51f2c354e4663fab8654d33d5785f4d634dc516100b815",
+      "bytes": 3070808,
       "trips": 8835,
-      "stations": 2749,
+      "stations": 2750,
       "excludedTrips": 0
     },
     "2026-12-22": {
       "file": "sncf-2026-12-22.json",
-      "sha256": "b94eddc11c685f1304402770ee9bc440dd335f0b50d088bad5017b187cfe16e4",
-      "bytes": 3059992,
+      "sha256": "78364eabf2a5a4ed9979a451a8b5a5b24a74babd04dd49ed432a28bca8fe59c4",
+      "bytes": 3060073,
       "trips": 8806,
-      "stations": 2749,
+      "stations": 2750,
       "excludedTrips": 0
     },
     "2026-12-23": {
       "file": "sncf-2026-12-23.json",
-      "sha256": "0e293fb84d0a95671b11e377038f4331b2664c7744b6ed79c000e19d1d1ee7a7",
-      "bytes": 3062503,
+      "sha256": "3b6768af48d6b9127872009c748814eeeec424d11dc379e6df1e0a22e1c3f119",
+      "bytes": 3062584,
       "trips": 8810,
-      "stations": 2749,
+      "stations": 2750,
+      "excludedTrips": 0
+    },
+    "2026-12-24": {
+      "file": "sncf-2026-12-24.json",
+      "sha256": "1af258a7818b23364abb6b66b34aabffc612aade1af10af11fb2b6c4cd72e5f7",
+      "bytes": 3052269,
+      "trips": 8767,
+      "stations": 2750,
       "excludedTrips": 0
     }
   }
