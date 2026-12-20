@@ -4539,7 +4539,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    try{if(providers.regional&&providers.regional.enabled(task))return true;}catch(_){}
    return complementIds.some(k=>{try{return providers[k].enabled(task);}catch(_){return false;}});
   },
-  run:async (task,deadline=Date.now()+5000)=>{
+  run:async (task,deadline=Date.now()+15000)=>{
    const rows=[];
    const runners=[];
    const run=p=>{
@@ -4550,7 +4550,11 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    run(providers.regional);
    complementIds.forEach(k=>run(providers[k]));
    if(!runners.length)return [];
-   await until(Promise.all(runners),Math.min(deadline,Date.now()+5000),null);
+   // 20/12/2026 : ce cap partagé par TOUTES les substitutions marche→bus de l'appli était fixe à 5 s,
+   // insuffisant pour un premier chargement à froid d'un grand réseau urbain (Synchro Chambéry, 1257
+   // arrêts). Porté à 15 s, toujours borné par Math.min() au temps réellement restant avant le deadline
+   // global transmis par l'appelant : ne peut donc jamais dépasser le budget déjà alloué à l'enrichissement.
+   await until(Promise.all(runners),Math.min(deadline,Date.now()+15000),null);
    const merged=rows.filter(it=>it&&Array.isArray(it.legs)&&it.legs.length);
    return hasTransit(merged)?merged:[];
   }
