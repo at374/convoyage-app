@@ -1261,8 +1261,17 @@ function rank(items,task={},includeLongWalk=false){
  all=[...exactJourneys.values()];
  // Drop a needless feeder transfer only when a later direct boarding of the
  // very same onward vehicle reaches the same destination with no extra walking.
- const ridesOf=j=>(j.legs||[]).filter(l=>!isFoot(l));
- const course=l=>{const g=l.gtfsRaw;return g?.tripId&&(g.date||g.serviceDate)?JSON.stringify([l.provider,g.tripId,g.date||g.serviceDate]):null;};
+ // 20/12/2026 (Laurent : « la recherche aller se fige encore » — mission Annemasse, 400 propositions
+ // GTFS reçues) : ridesOf(j) (un .filter()) et course(l) (un JSON.stringify()) étaient recalculés à
+ // chaque PAIRE (a,b) de ce filtre déjà en O(n²) — donc jusqu'à n² fois pour ridesOf/course au lieu de
+ // n, avec allocation de tableau/chaîne à chaque appel. Avec ~400 trajets reçus (et rank() rappelé à
+ // chaque mise à jour pendant que les résultats arrivent), ça représente des centaines de milliers
+ // d'allocations sur le thread principal, sans jamais rendre la main : gel réel de l'écran pendant la
+ // recherche, pas seulement un affichage lent. On précalcule ridesOf/course une seule fois par trajet
+ // (Map), le filtre ne fait plus que des lectures ; aucun changement de résultat, seulement de coût.
+ const ridesOfCache=new Map(),courseCache=new Map();
+ const ridesOf=j=>{let v=ridesOfCache.get(j);if(!v){v=(j.legs||[]).filter(l=>!isFoot(l));ridesOfCache.set(j,v);}return v;};
+ const course=l=>{if(courseCache.has(l))return courseCache.get(l);const g=l.gtfsRaw;const v=g?.tripId&&(g.date||g.serviceDate)?JSON.stringify([l.provider,g.tripId,g.date||g.serviceDate]):null;courseCache.set(l,v);return v;};
  all=all.filter(a=>!all.some(b=>{
   if(a===b||boardingQuality(b)<boardingQuality(a)||!Number.isFinite(a.walkMeters)||!Number.isFinite(b.walkMeters)||b.walkMeters>a.walkMeters||!(ms(b.departure)>ms(a.departure))||!(ms(b.arrival)<=ms(a.arrival)))return false;
   const ar=ridesOf(a),br=ridesOf(b);
@@ -5628,9 +5637,23 @@ function scheduleSourceForLeg(l,useRaw=true){
  return networkUrls.length?{networkUrls:[...new Set(networkUrls)],serviceDate:raw?.serviceDate||date,
   line:String(l.line),fromPoint,toPoint,fromName:l.from,toName:l.to}:null;
 }
+// 20/12/2026 (Laurent : « la recherche aller se fige encore » — mission Annemasse, 400 propositions GTFS) :
+// scheduleLabel() est une fonction pure (normalisation Unicode + regex), mais rank() l'appelle dans des
+// comparaisons O(n²) entre trajets (sameTransitSequence, overlappingBusJourney…) — les mêmes noms de ligne/
+// arrêt reviennent des dizaines de fois dans un lot de 400 propositions, donc des centaines de milliers
+// d'appels identiques à .normalize('NFD') (coûteux) au lieu de quelques centaines réellement distincts.
+// Un cache par valeur d'entrée élimine ce travail répété sans changer aucun résultat.
+const scheduleLabelCache=new Map();
 function scheduleLabel(value){
- return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-  .toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const key=value==null?'':value;
+ let v=scheduleLabelCache.get(key);
+ if(v===undefined){
+  v=String(key).normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+   .toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  if(scheduleLabelCache.size>=5000)scheduleLabelCache.clear();
+  scheduleLabelCache.set(key,v);
+ }
+ return v;
 }
 const daySchedulesByFeed=new WeakMap();
 async function dayScheduleForLeg(raw){
