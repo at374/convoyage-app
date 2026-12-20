@@ -235,6 +235,21 @@ async function marquerMissionsDisparuesPrecisement(url, key, userId, passesReuss
 // Filet de secours (seuil large, 48h) pour les cas que la purge précise ci-dessus ne couvre pas : missions
 // sans département connu (ex. export étranger), ou avant que plateforme_passes_etat ne soit assez rempli
 // (premier déploiement). Tourne lui aussi à chaque appel, indépendamment du tour national.
+// 20/12/2026 (Laurent : « si la fiche est inscrite réservée elle n'est plus disponible donc elle doit
+// disparaître tout de suite » puis « réservé ou inaccessible veut dire qu'elles ne sont pas disponibles ») :
+// jusqu'ici, `estReservee` et le 404/410 n'étaient vérifiés que dans le recontrôle borné des anciennes fiches
+// (3 par tour, cf. plus bas) — la boucle qui lit la fiche détail des missions NEUVES et du rattrapage
+// adresse/véhicule (jusqu'à 20 par tour) récupérait pourtant la MÊME page et ignorait totalement ces deux
+// signaux, se contentant d'essayer d'en extraire adresse/véhicule. Une mission réservée ou retirée entre son
+// apparition dans la liste et la lecture de sa fiche détail (quelques minutes plus tard, vu la pause de 4 s
+// entre chaque fiche) restait donc « disponible » jusqu'à ce que le recontrôle lent (3/tour) ou le filet de
+// 12h la rattrape. Appelée désormais aussi depuis cette boucle (réservée OU introuvable) pour couper court dès
+// la première détection, sur n'importe quelle lecture de fiche détail, pas seulement le recontrôle dédié.
+async function marquerMissionReservee(url, key, userId, externalId) {
+  const q = new URLSearchParams({ user_id: 'eq.' + userId, platform: 'eq.' + PLATFORM, kind: 'eq.disponible', status: 'eq.disponible', external_id: 'eq.' + externalId });
+  const r = await fetch(url + '/rest/v1/missions?' + q.toString(), { method: 'PATCH', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key, Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'plus_vue' }) });
+  if (!r.ok) throw new Error('marquage mission DriiveMe réservée: ' + r.status + ' ' + await r.text());
+}
 async function marquerMissionsStagnantes(url, key, userId, heures) {
   const seuil = new Date(Date.now() - heures * 3600 * 1000).toISOString();
   const q = new URLSearchParams({ user_id: 'eq.' + userId, platform: 'eq.' + PLATFORM, kind: 'eq.disponible', status: 'eq.disponible', last_seen_at: 'lt.' + seuil, select: 'external_id' });
@@ -798,15 +813,28 @@ async function runSync() {
       const nouveauxPris = idsNouveaux.slice(0, Math.max(0, DETAIL_MAX_PAR_APPEL - Math.min(idsARattraper.length, RATTRAPAGE_RESERVE)));
       const rattrapagePris = idsARattraper.slice(0, DETAIL_MAX_PAR_APPEL - nouveauxPris.length);
       const candidats = nouveauxPris.concat(rattrapagePris);
-      let detailsLus = 0, detailsEchoues = 0, adressesTrouvees = 0, adressesEchouees = 0;
+      let detailsLus = 0, detailsEchoues = 0, adressesTrouvees = 0, adressesEchouees = 0, reserveesDetectees = 0;
       for (const id of candidats) {
         const m = missionsBucket[id]; if (!m || !m.detail_url) continue;
         const estRattrapage = tentativesExistantes.has(id);
-        let adresseTrouvee = false;
+        let adresseTrouvee = false, indisponibleRaison = null;
         try {
           const rd = await dmDetail(page, m.detail_url);
           if (rd.statut === 403 || rd.statut === 429) { const e = new Error('DriiveMe refuse la lecture de la fiche détail (HTTP ' + rd.statut + ')'); e.bloque = true; throw e; }
-          if (rd.statut >= 200 && rd.statut < 300) {
+          // 20/12/2026 (Laurent : « réservé ou inaccessible veut dire qu'elles ne sont pas disponibles » —
+          // suite à « si la fiche est inscrite réservée elle n'est plus disponible donc elle doit disparaître
+          // tout de suite ») : un 404/410 explicite (fiche introuvable) est un signal tout aussi fiable qu'une
+          // page « réservée » — déjà traités de façon identique par le recontrôle dédié plus bas (« seuls
+          // signaux non ambigus »). Vérifié ici en premier, avant d'essayer d'extraire quoi que ce soit d'une
+          // page qui ne décrit de toute façon plus une mission disponible — sur CETTE MÊME lecture de fiche
+          // détail, qu'elle vienne d'une mission neuve ou du rattrapage adresse/véhicule, et plus seulement du
+          // recontrôle dédié des anciennes fiches (3 par tour, bien plus lent).
+          if (rd.statut === 404 || rd.statut === 410) {
+            indisponibleRaison = 'introuvable (HTTP ' + rd.statut + ')';
+          } else if (rd.statut >= 200 && rd.statut < 300) {
+            if (CPDriiveMe.estReservee(rd.texte)) {
+              indisponibleRaison = 'réservée';
+            } else {
             const base = m.dates && m.dates.pickup_start ? m.dates.pickup_start.slice(0, 7) : null;
             const creneau = CPDriiveMe.parseDetail(rd.texte, base);
             if (creneau) { Object.assign(m.dates, creneau); detailsLus++; } else detailsEchoues++;
@@ -825,10 +853,24 @@ async function runSync() {
             // missions sur plusieurs jours, qui ne précisent sinon qu'une date de part et d'autre sans heure.
             const horaires = CPDriiveMe.parseHoraires(rd.texte);
             if (horaires) m.horaires = horaires;
+            }
           } else detailsEchoues++;
         } catch (e) {
           if (e && e.bloque) { cloudflareBloque = true; break; } // un blocage doit arrêter tout de suite, comme pour la liste.
           detailsEchoues++;
+        }
+        if (indisponibleRaison) {
+          // Jamais réécrite en « disponible » par l'upsert de ce tour (retirée du lot) ; si elle existait déjà
+          // en base (rattrapage), on la fait disparaître tout de suite au lieu d'attendre le recontrôle lent.
+          delete missionsBucket[id];
+          reserveesDetectees++;
+          if (estRattrapage) {
+            try { await marquerMissionReservee(SUPABASE_URL, SERVICE_KEY, USER_ID, id); }
+            catch (e) { console.error(`[driiveme-sync] marquage indisponible (lecture fiche) échoué pour ${id} : ${e.message}`); }
+          }
+          console.log(`[driiveme-sync] fiche ${indisponibleRaison} détectée pendant la lecture (${estRattrapage ? 'rattrapage' : 'neuve'}) : ${id}`);
+          await sleepAvecGigue(PAUSE_DETAIL_MS);
+          continue;
         }
         // Compte une tentative de plus pour toute fiche relue (nouvelle ou rattrapage) qui reste sans
         // adresse OU sans véhicule à l'issue de cet essai (05/12/2026 : le véhicule compte désormais autant
@@ -844,6 +886,7 @@ async function runSync() {
       }
       if (adressesTrouvees || adressesEchouees) console.log(`[driiveme-sync] rattrapage adresse/véhicule (missions déjà connues) : ${adressesTrouvees} récupérée(s), ${adressesEchouees} toujours sans adresse`);
       if (detailsLus || detailsEchoues) console.log(`[driiveme-sync] fiches détail (créneau horaire exact) : ${detailsLus}/${candidats.length} fiche(s) lue(s) (${nouveauxPris.length}/${idsNouveaux.length} nouvelle(s) retenue(s), ${rattrapagePris.length}/${idsARattraper.length} rattrapage(s) retenu(s)), ${detailsEchoues} échec(s) (créneau jour conservé)`);
+      if (reserveesDetectees) console.log(`[driiveme-sync] ${reserveesDetectees} fiche(s) réservée(s) ou introuvable(s) détectée(s) pendant la lecture (lot courant, hors recontrôle dédié)`);
     }
     // Recontrôle borné des anciennes fiches, même hors des départements actuellement balayés.
     // Ne jamais réécrire une mission depuis une réponse ambiguë, ni supprimer sur la seule ancienneté.
