@@ -4062,7 +4062,7 @@ function makeProviders(r,opts={}){
             let foundAtNarrowRadius=false;
             for(const radius of new Set([1000,chainedTransferRadius])){
             if(radius!==1000&&foundAtNarrowRadius)break;
-            const c3=r.CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes,stationMaxWaitMinutes:90,transferRadiusMeters:radius,timeBudgetMs:8000});
+            const c3=r.CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,scanW,{radiusMeters:crossNetworkRadius,maxWaitMinutes,stationMaxWaitMinutes:90,transferRadiusMeters:radius,timeBudgetMs:20000});
             if(radius===1000&&c3.journeys.length)foundAtNarrowRadius=true;
             rows.push(...c3.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,networkUrls:urlsFor3(l.networkId),serviceDate:l.date||date}))})));
             }

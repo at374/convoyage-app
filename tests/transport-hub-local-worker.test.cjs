@@ -203,9 +203,14 @@ test('14/12/2026 (Laurent, suite — Epagny Metz-Tessy → Valloire, « 1 moteur
   assert.match(body,/let foundAtNarrowRadius=false;/);
   assert.match(body,/if\(radius!==1000&&foundAtNarrowRadius\)break;/);
   // 14/12/2026 (ter) : le worker borne désormais chaque appel au temps réellement restant avant
-  // searchDeadline (jamais plus de 8000 ms, moins si le budget touche à sa fin) plutôt qu'un plafond
-  // fixe — le secours sans worker, qui n'a pas de searchDeadline équivalent, garde lui le plafond fixe.
-  assert.match(body,/timeBudgetMs:(8000|Math\.max\(300,Math\.min\(8000,searchDeadline-Date\.now\(\)\)\))/);
+  // searchDeadline (jamais plus que le plafond ci-dessous, moins si le budget touche à sa fin) plutôt
+  // qu'un plafond fixe — le secours sans worker, qui n'a pas de searchDeadline équivalent, garde lui le
+  // plafond fixe.
+  // 20/12/2026 (Laurent : Epagny Metz-Tessy → Saint-Baldoph, « Aucun trajet trouvé » malgré un arrêt
+  // Synchro réel à 409 m de la gare de Chambéry, reproduit deux fois de suite hors connexion lente) :
+  // 8000 ms était calibré sur de petits réseaux locaux (Voironnais, Valloire) et insuffisant pour un
+  // grand réseau urbain dense (Synchro Chambéry, 1257 arrêts) ; plafond porté à 20000 ms.
+  assert.match(body,/timeBudgetMs:(20000|Math\.max\(300,Math\.min\(20000,searchDeadline-Date\.now\(\)\)\))/);
   assert.match(body,/if\(radius===1000&&c3\.journeys\.length\)foundAtNarrowRadius=true;/);
  }
 });

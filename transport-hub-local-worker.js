@@ -345,11 +345,14 @@ const computeCorrespondances=async data=>{
       // de 8 s, mais moins si le budget global touche à sa fin), pour qu'aucun appel ne puisse à lui seul
       // dépasser ce qu'il reste — et que le chaînage s'arrête proprement avec ce qu'il a déjà trouvé plutôt
       // que de laisser le provider entier expirer sans rien renvoyer.
+      // 20/12/2026 : Epagny Metz-Tessy → Saint-Baldoph, arrêt Synchro réel à 409 m de la gare non trouvé —
+      // 8 s calibrés sur de petits réseaux, insuffisant pour un grand réseau urbain (Synchro, 1257 arrêts).
+      // Porté à 20 s (toujours borné au temps réellement restant avant searchDeadline, cf. 14/12 ci-dessus).
       let foundAtNarrowRadius=false;
       for(const radius of new Set([1000,chainedTransferRadius])){
       if(radius!==1000&&foundAtNarrowRadius)break;
       if(Date.now()>searchDeadline)break chained;
-      const c3=CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes,stationMaxWaitMinutes:90,transferRadiusMeters:radius,debugDiagnostics:data.debugDiagnostics===true,timeBudgetMs:Math.max(300,Math.min(8000,searchDeadline-Date.now()))});
+      const c3=CPGTFSFederation.crossNetworkTripsChained([lo,sncfLoaded,ld],date,from,to,window,{radiusMeters:crossNetworkRadius,maxWaitMinutes,stationMaxWaitMinutes:90,transferRadiusMeters:radius,debugDiagnostics:data.debugDiagnostics===true,timeBudgetMs:Math.max(300,Math.min(20000,searchDeadline-Date.now()))});
       if(radius===1000&&c3.journeys.length)foundAtNarrowRadius=true;
       if(data.debugDiagnostics===true)rows.push({__diagnostic:'crossNetworkTripsChained',radius,networks:[lo.source.datasetId,sncfLoaded.source.datasetId,ld.source.datasetId],diagnostics:c3.diagnostics||{journeyCount:c3.journeys?.length||0,searchTruncated:c3.searchTruncated}});
       rows.push(...c3.journeys.map(x=>({...x,legs:x.legs.map(l=>({...l,fromPoint:l.fromPoint||pointFor3(l.networkId,l.from),toPoint:l.toPoint||pointFor3(l.networkId,l.to),networkUrls:urlsFor3(l.networkId),serviceDate:l.date||date}))})));
