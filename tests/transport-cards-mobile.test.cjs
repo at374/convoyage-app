@@ -321,7 +321,7 @@ test('une recherche abandonnée (aucun résultat reçu, trop ancienne) n’est p
  assert.match(hub,/relevant\(j\)&&!j\.computing/);
  assert.match(hub,/!j\.computing&&extraWalksComplete\(j,task\)/);
  assert.match(hub,/recalculateExtra:journey=>recalculateExtra\(label,journey\)/);
- assert.match(hub,/const result=await retryMissingWalks\(old,s\.task,bounded,fareFor\)/);
+ assert.match(hub,/const result=await retryMissingWalks\(old,s\.task,bounded,fareFor,nearby\)/);
  assert.match(hub,/const pending=\{\.\.\.old,computing:true,feasible:false,scheduled:false\}/);
  });
 

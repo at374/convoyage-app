@@ -4594,6 +4594,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    if(!pendingRoutes.has(key)){if(pendingRoutes.size>=40)return null;pendingRoutes.set(key,until(router.route(a,b),deadline,null));}
    return pendingRoutes.get(key);
   }};
+  const nearby={enabled:anyLocalBus.enabled,run:task=>Date.now()>=deadline||disposed?Promise.resolve([]):anyLocalBus.run(task,deadline)};
   s.pending++;s.total++;(s.deadlines||=[]).push(deadline);
   emitNow(label);
   (async()=>{
@@ -4608,7 +4609,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    while(batch.length&&attempted.size<WALK_BUDGET&&!disposed&&Date.now()<deadline){
     await Promise.all([...new Set(batch)].slice(0,Math.min(WALK_CONCURRENCY,WALK_BUDGET-attempted.size)).map(async j=>{
      attempted.add(j);
-     const updated=await retryMissingWalks(j,s.task,primary,fareFor).catch(()=>null);
+     const updated=await retryMissingWalks(j,s.task,primary,fareFor,nearby).catch(()=>null);
      if(disposed)return;
      const i=s.items.indexOf(j);
      if(i<0)return;
@@ -4787,7 +4788,8 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   let updated=old;
   try{
    const bounded={route:(a,b)=>disposed||Date.now()>=deadline?Promise.resolve(null):until(router.route(a,b),deadline,null)};
-   const result=await retryMissingWalks(old,s.task,bounded,fareFor);
+   const nearby={enabled:anyLocalBus.enabled,run:task=>Date.now()>=deadline||disposed?Promise.resolve([]):anyLocalBus.run(task,deadline)};
+   const result=await retryMissingWalks(old,s.task,bounded,fareFor,nearby);
    if(result&&extraWalksComplete(result,s.task))updated=result;
   }catch(_){}
   finally{
@@ -5849,9 +5851,15 @@ function walkStatusLabel(journey,labels){
  if(missing.some(reason=>reason.includes('erreur du moteur piéton')))return labels.join(' · ')+' (erreur du moteur piéton)';
  return labels.join(' · ');
 }
-async function retryMissingWalks(journey,task,router,fareFor){
+async function retryMissingWalks(journey,task,router,fareFor,regional){
  const missing=(journey.missing||[]).filter(reason=>!/^marches? .*non calculée|^marches en cours de calcul/i.test(reason));
- const route=await completeWalks({...journey,missing,computing:false},task,router);
+ // 20/12/2026 (Laurent : Epagny Metz-Tessy → Saint-Baldoph, bus Synchro trouvé mais marche résiduelle
+ // non calculée faute de budget restant dans le premier passage) : cette repasse disposait déjà d'un
+ // routeur piéton frais mais jamais de la comparaison bus/tram local (regional non transmis à
+ // completeWalks), si bien qu'une marche encore trop longue au moment de cette repasse ne pouvait plus
+ // jamais être remplacée par un bus — seulement reconfirmée ou écartée telle quelle. On transmet
+ // maintenant le même agrégateur local (déjà chargé en cache par la première tentative, donc rapide ici).
+ const route=await completeWalks({...journey,missing,computing:false},task,router,undefined,regional);
  return {...assess(route,task,fareFor),price:journey.price};
 }
 function card(doc,j,labels,expanded=false,task=null){

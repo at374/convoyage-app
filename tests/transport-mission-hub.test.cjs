@@ -2019,6 +2019,7 @@ test('completion des marches : plus de douze raccordements distincts, plafond de
  const context={router:{route:async()=>{calls++;return {status:'calculated'};}},disposed:false,enrichmentMs:1000,
  visibleWithMissingWalks:(_label,attempted)=>s.items.filter(j=>j.computing&&!attempted.has(j)),
  until:p=>p,emitNow:()=>{},emit:()=>resolveDone(),fareFor:null,
+ anyLocalBus:{enabled:()=>false,run:async()=>[]},
  retryMissingWalks:async(j,_task,primary)=>{
   const a={lat:45+j.id/1000,lon:6},b={lat:46,lon:6};
   const first=await primary.route(a,b);
