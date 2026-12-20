@@ -1,6 +1,6 @@
 // Convoyage Ultra — service worker de l'application : met en cache l'interface (ouverture hors ligne).
 // Les données des missions ne passent jamais par ce cache (elles sont gardées par l'application).
-const CACHE = 'cp-app-avantapresyield-20261215-v517';
+const CACHE = 'cp-app-swnocacheheader-20261220-v518';
 const FICHIERS = ['messagerie.js?v=messagerie-20261129', './', 'index.html', 'account-storage.js', 'style.css?v=diagnostic-rouge-v289', 'plaque-w.js?v=driiveme-plaque-w-20261205', 'mission-availability.js?v=horaires-jours-mission-20261209', 'app.js?v=panelnoautosearch-20261215', 'sncf-fallback.js?v=terminus-trains-20261125', 'api.js?v=account-20261125', 'calc.js', 'edition.js', 'geo.js?v=geo-arrondissements-20261209', 'data/communes-france.json', 'data/adresses-communes-homonymes.json', 'data/communes-aliases.json', 'horaires-etablissements.js?v=20261202a', 'retours.js?v=missions-avant-horaires-20261202', 'agenda.js', 'planning.js', 'filtres.js?v=deliverycar-complet-20261126', 'facturation.js?v=controle-seuil-hiflow-20261213', 'etat.js?v=account-20261125', 'config.js', 'plateformes.js?v=account-20261125', 'routes-pricing.js?v=account-20261125', 'sanef-gps-protection.js', 'sibra-feed.js?v=325-json-timeout', 'sibra-planner.js', 'transport-blablacar-realtime.js?v=bus-relay-20261031', 'regional-routing.js?v=terminus-bus-20261125', 'swiss-transport-api.js?v=hub-20261113', 'transport-gtfs-worker-client.js', 'transport-gtfs-agenda.js?v=hub-20261120a', 'transport-walking.js?v=pedestrian-quota-20261208b', 'transport-gtfs-worker.js', 'transport-hub-local-worker.js?v=budgetdeadline-20261214', 'transport-gtfs-fares.js', 'transport-gtfs-time.js', 'transport-gtfs-federation.js?v=savoie-relais-20261213', 'transport-gtfs-loader.js', 'transport-gtfs-flex-courses.js?v=zones-20261213', 'transport-gtfs-index.js?v=rt-direction-20261213', 'transport-catalogue.js?v=gtfs-streaming-fallback-20261121a', 'transport-fares.js?v=fares-leg-labels-20261102', 'transport-sibra-pass.js?v=sibra-pass-y51-20261031', 'transport-y51-fares.js?v=y51-fares-20261120', 'transport-ranking.js?v=ranking-marge-mission-20261128', 'transport-adapters.js?v=adapters-20261030', 'routes-ui.js?v=tesla-recharge-20261207b', 'admin.js?v=apk-download-20261208', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-masquable-512.png', 'transport-fare-grids.js?v=hub-20261115e', 'transport-ojp.js?v=ojp-20261115a', 'transport-otp-adapter.js?v=otp-gtfsid-horaires-20261123a', 'transport-otp-client.js?v=terminus-bus-20261125', 'data/proximiti-460-461-official.js?v=20261214', 'transport-mission-hub.js?v=avantapresyield-20261215', 'transport-coverage.js?v=entetes-gtfs-20261205', 'transport-national-gtfs-journeys.js?v=low-memory-20261204'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE && x.startsWith('cp-app-')).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
@@ -27,6 +27,22 @@ self.addEventListener('fetch', e => {
   // l'URL, c'est leur contenu qui annonce une nouvelle version disponible) restent réseau-d'abord.
   if (e.request.mode === 'navigate' || u.pathname === '/' || u.pathname.endsWith('/index.html') || u.pathname.endsWith('index.html')) {
     e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok && r.type !== 'opaque') { const copie = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copie)).catch(() => {})); } return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));
+    return;
+  }
+  // 20/12/2026 (Laurent : « Index SNCF invalide » sur une recherche du lendemain, alors que le fichier
+  // data/sncf/sncf-2026-12-21.json sur le dépôt est parfaitement valide et déjà cohérent avec
+  // data/sncf/manifest.json) : data/sncf/manifest.json n'a PAS de suffixe « ?v=... » dans son URL — contrairement
+  // aux fichiers de FICHIERS ci-dessus — car son contenu (sourceSha256, correspondance jour→fichier) change à
+  // chaque régénération des données SNCF SANS que son URL change, exactement comme index.html. sncf-fallback.js
+  // demande déjà cache:'no-cache' pour ce fichier précisément pour ne jamais lire une version périmée — mais la
+  // branche générique ci-dessous servait jusqu'ici le cache AVANT le réseau pour toute URL, ignorant cette
+  // intention : un manifest mis en cache juste avant une régénération des données pouvait rester servi tel quel
+  // (revalidation seulement en arrière-plan, utile seulement à l'ouverture suivante), pointant vers un sha256
+  // qui ne correspond plus au contenu courant du fichier du jour → rejeté par validateDay() côté app. On
+  // respecte ici le mode cache:'no-cache'/'no-store' explicitement demandé par l'appelant : réseau d'abord,
+  // cache uniquement en dernier recours hors-ligne — comme pour index.html ci-dessus.
+  if (e.request.cache === 'no-store' || e.request.cache === 'no-cache') {
+    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok && r.type !== 'opaque') { const copie = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copie)).catch(() => {})); } return r; }).catch(() => caches.match(e.request).then(r => r || Response.error())));
     return;
   }
   e.respondWith(caches.match(e.request).then(cache => {
