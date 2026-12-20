@@ -4641,9 +4641,20 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   });
   return true;
  };
+ // 20/12/2026 (Laurent : « c'est trop long il y a encore 24 moteurs en attente c'est trop lourd ») : mesuré sur
+ // un lot réaliste de 550 trajets reçus sur ~300 s de recherche, rank() (appelé à chaque emit() tant qu'un
+ // moteur est en attente) coûte à lui seul ~26 s de temps CPU cumulé rien que sur du matériel serveur rapide —
+ // bien plus sur un téléphone. Le fil principal étant occupé en continu par ces rafales de 850+ rappels
+ // espacés de 350 ms, même un minuteur de 35 s (ex. Suisse) ne se déclenche parfois que des minutes plus tard
+ // (setTimeout n'est jamais préemptif) : c'est une cause directe de la sensation de gel ET des délais moteur
+ // mesurés bien au-delà de leur propre budget. On espace les rafraîchissements progressivement avec le volume
+ // déjà reçu (rien ne change dans les résultats ni le classement, seulement la fréquence de recalcul) : pas de
+ // raison de retrier 550 trajets toutes les 350 ms quand l'œil humain ne distingue de toute façon pas une mise
+ // à jour de plus par seconde à ce stade.
+ const emitIntervalMs=label=>{const n=state[label]?.items.length||0;return n>300?2000:n>100?1000:350;};
  const emit=label=>{
   if(disposed)return;
-  const now=Date.now(),wait=350-(now-(lastEmit[label]||0));
+  const now=Date.now(),wait=emitIntervalMs(label)-(now-(lastEmit[label]||0));
   const finished=state[label]&&state[label].pending===0;
   if(finished&&finishVisibleWalks(label,state[label]))return;
   if(finished){if(timers[label]){clearTimeout(timers[label]);timers[label]=null;}lastEmit[label]=now;emitNow(label);return;}

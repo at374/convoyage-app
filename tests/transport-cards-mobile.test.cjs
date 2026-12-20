@@ -195,7 +195,7 @@ test('multi-jours : les onglets partent du début réel de la fenêtre, pas du j
 });
 
 test('fluidité : mises à jour regroupées et sections cachées non dessinées',()=>{
- assert.match(hub,/350-\(now-\(lastEmit\[label\]\|\|0\)\)/);
+ assert.match(hub,/emitIntervalMs\(label\)-\(now-\(lastEmit\[label\]\|\|0\)\)/);
  assert.match(app,/pendingViews\[label\]=view/);
  assert.match(app,/renderPending\(\);/);
 });
