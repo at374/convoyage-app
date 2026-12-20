@@ -2561,7 +2561,7 @@ test('SEMO · deux lignes ciblées, relevé périmé ignoré',()=>{
  assert.equal(H.gtfsLineNotices(bytes,1797169688000,agency),null);
 });
 
-test('Valloire · ouverture à 10 h, limite de livraison et conduite hors autoroute',async()=>{
+test('Valloire · ouverture à 10 h, repli sur l\'heure minimale quand la conduite hors autoroute est inconnue',async()=>{
  const fs=require('node:fs'),vm=require('node:vm');
  const src=fs.readFileSync(require.resolve('../app.js'),'utf8');
  const block=src.slice(src.indexOf('  async function avantRouteSansPeage('),src.indexOf('  async function actualiserAvantsSansPeage('));
@@ -2581,7 +2581,13 @@ test('Valloire · ouverture à 10 h, limite de livraison et conduite hors autoro
  const valid=await simulate(false),unknown=await simulate(true);
  assert.equal(Date.parse(valid.iso),Date.parse(ts('10:45')));
  assert.equal(unknown.dureeAConfirmer,true);
- assert.equal(Date.parse(unknown.iso),Date.parse(ts('15:00')));
+ // 20/12/2026 (Laurent, confirmé explicitement : la prise en charge annoncée est une heure MINIMALE ; un
+ // départ retardé n'est permis que si le temps de trajet sans autoroute, une fois réellement calculé, confirme
+ // qu'on peut encore livrer à temps. Tant que ce calcul échoue — comme ici, motorway:true — il n'y a aucune
+ // base pour autoriser un départ retardé : on reste sur l'heure de prise en charge minimale, jamais sur la
+ // date limite de livraison brute comme si le trajet était instantané) : repli sur pickup_start (10:00), plus
+ // sur delivery_end (15:00).
+ assert.equal(Date.parse(unknown.iso),Date.parse(ts('10:00')));
  const j={legs:[{kind:'ride',mode:'Bus',departure:ts('08:55'),arrival:ts('10:15')}]};
  assert.equal(H.assess(j,{latestArrival:unknown.iso,convoyageSansPeageAVerifier:true}).feasible,false);
 });

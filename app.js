@@ -2188,8 +2188,17 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const fin = Date.parse(m.pickup_end || '');
     const finPriseEnCharge = fin > debut ? fin : Infinity;
     const calculee = Number.isFinite(livraison) && Number.isFinite(dureeH) && dureeH > 0;
+    // 20/12/2026 (Laurent : mission Ville-la-Grand→Échirolles, prise en charge 09:00, livraison max 16:00,
+    // Aller proposant des trajets arrivant à 11:57 et 14:57 — bien après 09:00) : la prise en charge annoncée
+    // est une heure MINIMALE ; un départ retardé est possible, mais seulement si le temps de trajet sans
+    // autoroute (dureeH), une fois réellement calculé, confirme qu'on peut encore livrer avant l'heure limite.
+    // Quand ce calcul échoue (dureeH inconnu), cette branche retombait directement sur la date limite de
+    // livraison SANS rien soustraire — comme si le trajet prenait 0 minute — et autorisait donc n'importe
+    // quel départ jusqu'à la livraison, au lieu de la seule heure réellement confirmée (09:00). Tant que la
+    // durée n'est pas confirmée, on ne relâche plus que sur la base d'une donnée déjà communiquée par la
+    // plateforme (pickup_end, un vrai créneau annoncé) ; à défaut, on reste sur l'heure de prise en charge —
+    // jamais une date limite de livraison utilisée comme si le trajet était instantané.
     const limite = calculee ? Math.min(finPriseEnCharge, livraison - dureeH * 3600000)
-      : Number.isFinite(livraison) ? Math.min(finPriseEnCharge, livraison)
       : Number.isFinite(finPriseEnCharge) ? finPriseEnCharge : debut;
     return {
       iso: Number.isFinite(limite) ? new Date(limite).toISOString() : ouverture,
