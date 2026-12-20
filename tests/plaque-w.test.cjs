@@ -99,3 +99,12 @@ test('Option w-garage : service complémentaire Hiflow transmis au SVG',()=>{
   assert.equal(rows.length,1);
   assert.match(plaqueW.render(rows[0]),/W-123-AA/);
 });
+
+// 20/12/2026 (Laurent : mission Hiflow #1506877, Annecy→Albertville — la fiche Hiflow affichait « Option W »,
+// sans le mot « garage », et le logo n'apparaissait jamais : optionW() exigeait jusqu'ici « garage » à la
+// suite de « w » dans le libellé).
+test('Option W (sans "garage") : service complémentaire Hiflow transmis au SVG',()=>{
+  const [m]=CPNetW.trajetsHiflow({response:{journeys:[{id_journey:1506877,extra_services:[{label:'Option W'}]}]}});
+  assert.deepEqual(m.vehicle.competences,['Plaque W']);
+  assert.match(plaqueW.render(m),/W-123-AA/);
+});

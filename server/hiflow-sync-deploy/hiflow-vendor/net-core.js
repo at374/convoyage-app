@@ -233,6 +233,11 @@
     return observed&&!uncertain?['Plaque W non obligatoire']:[];
   }
   // Hiflow affiche « Option w-garage » dans Services complémentaires.
+  // 20/12/2026 (Laurent : mission Hiflow #1506877, Annecy→Albertville — la fiche Hiflow indiquait bien une
+  // compétence « Option W », mais le logo n'est jamais apparu) : ce regex exigeait jusqu'ici le mot « garage »
+  // à la suite de « w » (ancrage ^...$ sur tout le libellé), donc un libellé « Option W » seul, sans « garage »,
+  // n'était jamais reconnu — alors que c'est exactement ce que Hiflow affiche pour cette mission. « garage »
+  // devient optionnel ; le reste (chaîne de services complémentaires, portée) est inchangé.
   function optionW(...sources) {
     for (const src of sources) {
       if (!isObj(src)) continue;
@@ -240,7 +245,7 @@
         const raw = src[field];
         for (const item of Array.isArray(raw) ? raw : typeof raw === 'string' ? [raw] : []) {
           const label = typeof item === 'string' ? item : isObj(item) ? item.label || item.name || item.title : '';
-          if (/^option\s+w[\s-]garage$/i.test(clean(label))) return true;
+          if (/^option\s+w(?:[\s-]garage)?$/i.test(clean(label))) return true;
         }
       }
     }
