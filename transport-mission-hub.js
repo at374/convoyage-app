@@ -583,7 +583,10 @@ async function completeWalks(j,task,router,scooter,regional){
   }
   if(!best){
    const n=Array.isArray(answer?.itineraries)?answer.itineraries.length:0;
-   missing.push('🚌 substitution bus local sans résultat exploitable ('+(fromName||'?')+' → '+(toName||'?')+') : '+n+' proposition(s) reçue(s) du moteur régional, aucune ne passe le filtre horaire/transport');
+   const fmtPt=p=>p&&finite(p.lat)&&finite(p.lon)?p.lat.toFixed(6)+','+p.lon.toFixed(6):'?';
+   missing.push('🚌 substitution bus local sans résultat exploitable ('+(fromName||'?')+' → '+(toName||'?')+') : '+n+
+    ' proposition(s) reçue(s) du moteur régional, aucune ne passe le filtre horaire/transport — requête : '+
+    fmtPt(a)+' → '+fmtPt(b)+' @ '+(subTask.latestArrival||subTask.earliestDeparture||'?'));
    return null;
   }
 
