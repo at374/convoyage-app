@@ -528,8 +528,9 @@ async function completeWalks(j,task,router,scooter,regional){
   const bufferMs=TRANSFER_BUFFER_S*1000;
   const missionStart=ms(task.earliestDeparture);
   const earliestApproach=Number.isFinite(missionStart)?{earliestDeparture:new Date(missionStart).toISOString()}:{};
-  const subTask=Number.isFinite(endMs)?{from:a,to:b,fromName,toName,latestArrival:new Date(endMs-bufferMs).toISOString(),...earliestApproach,marginMinutes:0}
-   :Number.isFinite(startMs)?{from:a,to:b,fromName,toName,earliestDeparture:new Date(startMs+bufferMs).toISOString(),marginMinutes:0}:null;
+  const debugTrace={attempts:[]};
+  const subTask=Number.isFinite(endMs)?{from:a,to:b,fromName,toName,latestArrival:new Date(endMs-bufferMs).toISOString(),...earliestApproach,marginMinutes:0,__debugTrace:debugTrace}
+   :Number.isFinite(startMs)?{from:a,to:b,fromName,toName,earliestDeparture:new Date(startMs+bufferMs).toISOString(),marginMinutes:0,__debugTrace:debugTrace}:null;
   if(!subTask)return null;
   // 22/11/2026 (Laurent : correspondance bus à Thonon-les-Bains — la ligne C part de l'arrêt « Les Arts »,
   // à 100 m de la gare, directement vers Saint-Disdille (la zone de l'adresse de livraison), mais .find()
@@ -537,7 +538,7 @@ async function completeWalks(j,task,router,scooter,regional){
   // sur un arrêt sans rapport (ex. « Église des Vallées ») simplement parce qu'il arrivait en tête de liste)
   // : on ne garde plus le premier itinéraire avec un transport, mais celui qui minimise la marche totale
   // (accès + sortie) vers les deux points réels, à égalité le plus tôt arrivé.
-  const pickClosest=list=>{
+  const pickClosest=(list,stage)=>{
    const candidates=(Array.isArray(list)?list:[]).filter(it=>it&&Array.isArray(it.legs)&&it.legs.length&&it.legs.some(l=>l&&l.kind!=='walk'));
    const timely=candidates.filter(it=>{
     const dep=ms(it.legs[0].departure),arr=ms(it.legs.at(-1).arrival);
@@ -545,6 +546,7 @@ async function completeWalks(j,task,router,scooter,regional){
     return Number.isFinite(startMs)?dep>=startMs&&dep-startMs<=REGIONAL_ACCESS_MAX_WAIT_S*1000:
      arr<=endMs&&endMs-arr<=REGIONAL_ACCESS_MAX_WAIT_S*1000;
    });
+   if(stage)debugTrace[stage]={raw:Array.isArray(list)?list.length:-1,withTransit:candidates.length,timely:timely.length};
    if(!timely.length)return null;
    const walkTotal=it=>{
     const head=it.legs[0],tail=it.legs[it.legs.length-1];
@@ -562,7 +564,7 @@ async function completeWalks(j,task,router,scooter,regional){
   // retenue par pickClosest) — impossible de savoir laquelle des deux sans relire le code. On journalise.
   if(!ok){missing.push('🚌 substitution bus local non tentée ('+(fromName||'?')+' → '+(toName||'?')+') : hors zone couverte ou coordonnées de marche invalides');return null;}
   let answer=null;try{answer=await regional.run(subTask);}catch(_){answer=null;}
-  let best=pickClosest(answer);
+  let best=pickClosest(answer,'large');
   let tight=false;
   // 22/11/2026 (Laurent : train réel arrivant 08h29 à Thonon, correspondance bus T réelle à 08h30 juste à
   // côté — disparue de l'appli) : quand AUCUN départ n'existe après le battement de sécurité, on ne
@@ -576,17 +578,17 @@ async function completeWalks(j,task,router,scooter,regional){
     let tightOk=false;try{tightOk=regional.enabled(tightTask);}catch(_){}
     if(tightOk){
      let tightAnswer=null;try{tightAnswer=await regional.run(tightTask);}catch(_){tightAnswer=null;}
-     best=pickClosest(tightAnswer);
+     best=pickClosest(tightAnswer,'tight');
      if(best)tight=true;
     }
    }
   }
   if(!best){
-   const n=Array.isArray(answer?.itineraries)?answer.itineraries.length:0;
    const fmtPt=p=>p&&finite(p.lat)&&finite(p.lon)?p.lat.toFixed(6)+','+p.lon.toFixed(6):'?';
-   missing.push('🚌 substitution bus local sans résultat exploitable ('+(fromName||'?')+' → '+(toName||'?')+') : '+n+
-    ' proposition(s) reçue(s) du moteur régional, aucune ne passe le filtre horaire/transport — requête : '+
-    fmtPt(a)+' → '+fmtPt(b)+' @ '+(subTask.latestArrival||subTask.earliestDeparture||'?'));
+   const perEngine=debugTrace.attempts.map(a=>a.name+'='+(a.enabled===false?'non concerné':a.enabled===true?(a.result===undefined?'en cours/annulé':a.result):a.enabled)).join(', ');
+   const stages=['large','tight'].map(s=>debugTrace[s]?s+'[brut:'+debugTrace[s].raw+',avec transport:'+debugTrace[s].withTransit+',dans la fenêtre horaire:'+debugTrace[s].timely+']':null).filter(Boolean).join(' · ');
+   missing.push('🚌 substitution bus local sans résultat exploitable ('+(fromName||'?')+' → '+(toName||'?')+') — requête : '+
+    fmtPt(a)+' → '+fmtPt(b)+' @ '+(subTask.latestArrival||subTask.earliestDeparture||'?')+' · moteurs : '+perEngine+' · '+stages);
    return null;
   }
 
@@ -4560,13 +4562,24 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   run:async (task,deadline=Date.now()+90000)=>{
    const rows=[];
    const runners=[];
-   const run=p=>{
-    try{if(p?.enabled(task))runners.push(Promise.resolve(p.run(task,controller.signal)).then(list=>{
-     if(Array.isArray(list))rows.push(...list);
-    }).catch(()=>{}));}catch(_){}
+   // 21/12/2026 : diagnostic temporaire (Laurent : marche 5,3 km Échirolles→Grenoble toujours écartée bien
+   // que l'API Mobilités M réponde correctement en direct pour les mêmes coordonnées/horaire) — on isole ici
+   // la contribution de CHAQUE moteur (enabled() a-t-il seulement été tenté, combien de lignes a-t-il rendu)
+   // pour savoir si providers.regional est même appelé pour cette tâche, et ce qu'il renvoie individuellement.
+   if(task.__debugTrace)task.__debugTrace.attempts=task.__debugTrace.attempts||[];
+   const run=(p,name)=>{
+    try{
+     const en=!!p?.enabled(task);
+     if(task.__debugTrace)task.__debugTrace.attempts.push({name,enabled:en});
+     if(en)runners.push(Promise.resolve(p.run(task,controller.signal)).then(list=>{
+      const n=Array.isArray(list)?list.length:-1;
+      if(task.__debugTrace){const rec=task.__debugTrace.attempts.find(x=>x.name===name&&x.result===undefined);if(rec)rec.result=n;}
+      if(Array.isArray(list))rows.push(...list);
+     }).catch(e=>{if(task.__debugTrace){const rec=task.__debugTrace.attempts.find(x=>x.name===name&&x.result===undefined);if(rec)rec.result='erreur:'+(e&&e.message||e);}}));
+    }catch(e){if(task.__debugTrace)task.__debugTrace.attempts.push({name,enabled:'erreur:'+(e&&e.message||e)});}
    };
-   run(providers.regional);
-   complementIds.forEach(k=>run(providers[k]));
+   run(providers.regional,'regional');
+   complementIds.forEach(k=>run(providers[k],k));
    if(!runners.length)return [];
    // 20/12/2026 : ce cap partagé par TOUTES les substitutions marche→bus de l'appli était fixe à 5 s,
    // insuffisant pour un premier chargement à froid d'un grand réseau urbain (Synchro Chambéry, 1257
