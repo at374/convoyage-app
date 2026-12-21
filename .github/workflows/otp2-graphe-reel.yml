@@ -15,8 +15,11 @@ concurrency:
   group: otp2-graphe-reel
   cancel-in-progress: true
 env:
-  TEST_DATE: '2026-11-24'
-  BBOX: '4.65,45.40,6.75,46.60'
+  TEST_DATE: '2026-12-22'
+  # 21/12/2026 : lat_min abaissée de 45.40 à 45.00 pour inclure l'agglomération grenobloise (mreso-grenoble
+  # ajouté côté GTFS dans preparer_donnees.py) ; l'extrait OSM rhone-alpes-latest.osm.pbf couvre déjà cette
+  # zone, seul le découpage par bbox change.
+  BBOX: '4.65,45.00,6.75,46.60'
 jobs:
   graphe:
     runs-on: ubuntu-latest
@@ -47,7 +50,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: osm-cache
-          key: osm-couloir-lyon-lausanne-v1-${{ env.OSM_WEEK }}
+          # v2 (21/12/2026) : bbox élargie à Grenoble — invalide volontairement l'ancien cache v1 (zone différente).
+          key: osm-couloir-lyon-lausanne-v2-${{ env.OSM_WEEK }}
       - name: Reprendre l'extrait OpenStreetMap en cache
         if: steps.osm.outputs.cache-hit == 'true'
         run: cp osm-cache/couloir.osm.pbf osm-cache/osm.json otp-data/

@@ -20,10 +20,16 @@ const P={
  amberieu:{lat:45.9542,lon:5.3419,name:'Ambérieu-en-Bugey gare'},lyon:{lat:45.7606,lon:4.8593,name:'Lyon Part-Dieu'},
  chambery:{lat:45.5711,lon:5.9196,name:'Chambéry gare'},stjulien:{lat:46.1446,lon:6.0812,name:'Saint-Julien-en-Genevois gare'},
  annemasse:{lat:46.1993,lon:6.2366,name:'Annemasse gare'},archamps:{lat:46.1362,lon:6.1328,name:'Archamps Technopole'},
- lausanne:{lat:46.5167,lon:6.6291,name:'Lausanne gare'}
+ lausanne:{lat:46.5167,lon:6.6291,name:'Lausanne gare'},
+ // 21/12/2026 : agglomération grenobloise, ajoutée avec mreso-grenoble (bbox élargie) pour vérifier
+ // réellement que ce trajet (point de départ constaté : Laurent, mission Échirolles→Epagny Metz-Tessy)
+ // est désormais couvert par ce serveur, au lieu de supposer que l'ajout du flux suffit.
+ grenoble:{lat:45.1910,lon:5.7149,name:'Grenoble gare'},
+ echirolles:{lat:45.151418,lon:5.729614,name:'Échirolles (12 impasse de Lorraine)'}
 };
 const AXES=[['amberieu','lyon'],['lyon','amberieu'],['chambery','stjulien'],['stjulien','chambery'],['annecy','geneve'],['geneve','annecy'],
- ['annecy','annemasse'],['annemasse','annecy'],['archamps','geneve'],['geneve','archamps'],['archamps','annecy'],['geneve','lausanne']]
+ ['annecy','annemasse'],['annemasse','annecy'],['archamps','geneve'],['geneve','archamps'],['archamps','annecy'],['geneve','lausanne'],
+ ['grenoble','chambery'],['chambery','grenoble'],['echirolles','annecy'],['annecy','echirolles']]
  .map(([a,b])=>({id:a+'-'+b,name:P[a].name+' → '+P[b].name,from:P[a],to:P[b]}));
 const hm=iso=>new Date(iso).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'});
 async function post(url,body){

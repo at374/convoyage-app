@@ -13,16 +13,28 @@ import argparse, csv, datetime, hashlib, io, json, os, re, sys, tempfile, unicod
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 csv.field_size_limit(1 << 30)
 UA = {'User-Agent': 'ConvoyageUltra-OTP2/1.0'}
-# lat_min, lon_min, lat_max, lon_max : Lyon – Ambérieu – Chambéry – Annecy – Genève – Lausanne.
-BBOX = (45.40, 4.65, 46.60, 6.75)
+# lat_min, lon_min, lat_max, lon_max : Grenoble – Lyon – Ambérieu – Chambéry – Annecy – Genève – Lausanne.
+# 21/12/2026 (Laurent : retour Échirolles→Epagny Metz-Tessy jamais couvert par OTP2 — le serveur n'avait
+# aucun réseau grenoblois chargé) : lat_min abaissée de 45.40 à 45.00 pour inclure l'agglomération
+# grenobloise (mêmes bornes que mreso-grenoble dans build_regional_gtfs.py), sans rien retirer du couloir
+# existant (lon et lat_max inchangés).
+BBOX = (45.00, 4.65, 46.60, 6.75)
 SNCF_URL = 'https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip'
 SWISS_API = 'https://data.opentransportdata.swiss/api/3/action/package_show?id=timetable-2026-gtfs2020'
 SWISS_PERMALINK = 'https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020/permalink'
-INDIVIDUAL_IDS = ('sibra-annecy', 'tac-annemasse', 'tcl-lyon', 'synchro-chambery', 'ondea-grand-lac', 'start-thonon')
+# 21/12/2026 : 'mreso-grenoble' (M Réso — Métropole grenobloise, déjà une source officielle validée et
+# utilisée par l'application elle-même dans build_regional_gtfs.py) ajouté pour que le trajet Échirolles
+# (agglomération grenobloise) dispose enfin d'un réseau urbain local sur ce serveur OTP2.
+INDIVIDUAL_IDS = ('sibra-annecy', 'tac-annemasse', 'tcl-lyon', 'synchro-chambery', 'ondea-grand-lac', 'start-thonon',
+                  'mreso-grenoble')
 # Doublons constatés lors de la première exécution réelle (16/11/2026) : l'agrégat Oùra contient déjà TAC, Ondéa,
 # Synchro et Star't ; le GTFS suisse contient déjà les trains SNCF et des lignes Sibra, TAC, Thonon, Évian, Ain.
 # Le flux propre de chaque réseau est gardé ; ses lignes sont retirées des flux plus larges (motifs sur le nom
 # d'agence normalisé, sans accents). Un retrait n'est appliqué que si le flux propre a bien été importé.
+# 21/12/2026 : pas encore su si l'agrégat Oùra contient aussi des lignes grenobloises (zone jamais couverte
+# avant cet élargissement de BBOX) — à vérifier sur le rapport de la première exécution réelle avec Grenoble
+# (docs/otp2-reel/) avant d'ajouter, le cas échéant, un motif de retrait pour 'mreso-grenoble' ci-dessous,
+# plutôt que de deviner un nom d'agence sans l'avoir vu dans un flux réel.
 DUPLICATES = {
     'oura-agregat': {'tac-annemasse': r'\btac\b', 'ondea-grand-lac': r'ondea', 'synchro-chambery': r'synchro',
                      'start-thonon': r"star.?t\b", 'sibra-annecy': r'sibra', 'tcl-lyon': r'\btcl\b'},
@@ -32,7 +44,7 @@ DUPLICATES = {
     'sncf': {'suisse-ski': r'^cff$'},
 }
 ORDER = ('sibra-annecy', 'tac-annemasse', 'tcl-lyon', 'synchro-chambery', 'ondea-grand-lac', 'start-thonon',
-         'flixbus', 'blablacar-bus', 'sncf', 'oura-agregat', 'suisse-ski')
+         'mreso-grenoble', 'flixbus', 'blablacar-bus', 'sncf', 'oura-agregat', 'suisse-ski')
 COPY_AS_IS = ('feed_info.txt', 'fare_attributes.txt')
 
 
