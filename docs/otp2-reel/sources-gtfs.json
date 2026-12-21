@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-21T13:03:48+00:00",
+ "generatedAt": "2026-12-21T13:31:30+00:00",
  "testDate": "2026-12-22",
  "bbox": {
   "latMin": 45.0,
@@ -25,7 +25,7 @@
     "stops": 1482,
     "trips": 16070,
     "routes": 32,
-    "bytes": 4770610
+    "bytes": 4770675
    },
    "excludedAgencies": [],
    "excludedTrips": 0,
@@ -61,7 +61,7 @@
     "stops": 280,
     "trips": 1357,
     "routes": 8,
-    "bytes": 715154
+    "bytes": 715153
    },
    "excludedAgencies": [],
    "excludedTrips": 0,
@@ -97,7 +97,7 @@
     "stops": 6357,
     "trips": 115586,
     "routes": 518,
-    "bytes": 30153251
+    "bytes": 30153627
    },
    "excludedAgencies": [],
    "excludedTrips": 0,
@@ -141,7 +141,7 @@
     "stops": 1257,
     "trips": 18462,
     "routes": 26,
-    "bytes": 2901376
+    "bytes": 2901384
    },
    "excludedAgencies": [],
    "excludedTrips": 0,
@@ -177,7 +177,7 @@
     "stops": 814,
     "trips": 2290,
     "routes": 64,
-    "bytes": 1083874
+    "bytes": 1083885
    },
    "excludedAgencies": [],
    "excludedTrips": 0,
@@ -213,7 +213,7 @@
     "stops": 633,
     "trips": 4251,
     "routes": 15,
-    "bytes": 591690
+    "bytes": 591705
    },
    "excludedAgencies": [],
    "excludedTrips": 0,
@@ -249,7 +249,7 @@
     "stops": 3209,
     "trips": 24804,
     "routes": 131,
-    "bytes": 7285858
+    "bytes": 7286145
    },
    "excludedAgencies": [],
    "excludedTrips": 0,
@@ -285,7 +285,7 @@
     "stops": 33,
     "trips": 2413,
     "routes": 100,
-    "bytes": 2107344
+    "bytes": 2107347
    },
    "excludedAgencies": [],
    "excludedTrips": 0,
@@ -321,7 +321,7 @@
     "stops": 21,
     "trips": 245,
     "routes": 245,
-    "bytes": 22363
+    "bytes": 22361
    },
    "excludedAgencies": [],
    "excludedTrips": 0,
@@ -357,7 +357,7 @@
     "stops": 766,
     "trips": 5232,
     "routes": 102,
-    "bytes": 535005
+    "bytes": 535148
    },
    "excludedAgencies": [
     "CFF"
@@ -399,7 +399,7 @@
     "stops": 13198,
     "trips": 22340,
     "routes": 787,
-    "bytes": 49094919
+    "bytes": 49095380
    },
    "excludedAgencies": [
     "AIX-LES-BAINS - Ondéa",
@@ -515,7 +515,7 @@
    "id": "suisse-ski",
    "url": "https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020/permalink",
    "origin": "permalien (API CKAN en échec : HTTP Error 403: Forbidden)",
-   "finalUrl": "https://83025b28472d6aa2bf5ae59f3724aa78.eu.r2.cloudflarestorage.com/dx-omd-prod/resources/68e2c930-3d2f-44ae-b600-55b009588d52/gtfs_fp2026_20261210.zip?response-content-disposition=attachment%3B%20filename%3Dgtfs_fp2026_20261210.zip&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=9bd93e9511bb186699e38b472e825929%2F20261221%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=20261221T130519Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&X-Amz-Signature=6cf4eadf1b4f9e5f72776f9cc52c512c9bdd208483b86d6f7bc517509f4eb255",
+   "finalUrl": "https://83025b28472d6aa2bf5ae59f3724aa78.eu.r2.cloudflarestorage.com/dx-omd-prod/resources/68e2c930-3d2f-44ae-b600-55b009588d52/gtfs_fp2026_20261210.zip?response-content-disposition=attachment%3B%20filename%3Dgtfs_fp2026_20261210.zip&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=9bd93e9511bb186699e38b472e825929%2F20261221%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=20261221T133247Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&X-Amz-Signature=5a6b2e1db23fa339c212189f32d88f9350d2548c44b160b4a05a2ae140488442",
    "bytes": 345995809,
    "sha256": "c92ffbc8777ae7c5471dfcef636b59bc1824345fdf356acdad2bef19d79d2326",
    "before": {
@@ -528,7 +528,7 @@
     "stops": 7417,
     "trips": 423734,
     "routes": 537,
-    "bytes": 53390387
+    "bytes": 53390105
    },
    "excludedAgencies": [
     "Société Nationale des Chemins de fer Français",
