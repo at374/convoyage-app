@@ -953,7 +953,9 @@ test('le fournisseur SNCF charge le TER K21 avec la limite des fiches mission',a
 test('les budgets locaux GTFS tiennent compte du poids de chaque archive',()=>{
  const feedSizes=new Map([['mreso-gresivaudan.zip',239*1024],['mreso-grenoble.zip',6*1024*1024]]);
  const providers=H.makeProviders({CPGTFSLoader:{loadResource(){}},CPGTFSIndex:{nearbyDirectTrips(){}}},{feedSizes});
- assert.equal(providers.local_mreso_gresivaudan.timeoutMs,25000);
+ // 21/12/2026 : palier ≤512 Ko porté de 25000 à 30000, et 512 Ko-2 Mo de 35000 à 60000 (worker en échec
+ // répété à 35 s pour un flux proche de ce seuil, cf. transport-mission-hub.js).
+ assert.equal(providers.local_mreso_gresivaudan.timeoutMs,30000);
  // 06/12/2026 : palier 2-8 Mo porté de 65000 à 90000 (décodage CPU, cf. transport-mission-hub.js).
  assert.equal(providers.local_mreso_grenoble.timeoutMs,90000);
  assert.equal(providers.local_mreso_voironnais.timeoutMs,undefined);

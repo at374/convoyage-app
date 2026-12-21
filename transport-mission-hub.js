@@ -3538,11 +3538,18 @@ function makeProviders(r,opts={}){
     // entre tous les moteurs et rend ce palier plus susceptible d'être dépassé. On porte ce palier de 65 s
     // à 90 s pour laisser une marge réaliste au décodage, sans toucher aux autres paliers (plus petits
     // fichiers, déjà confortables ; plus gros fichiers, déjà à 85 s — portés eux aussi à 100 s par cohérence).
+    // 21/12/2026 (Laurent : Retour Échirolles→Epagny Metz-Tessy, « Aucun trajet trouvé » alors que des bus
+    // existent à Grenoble ; diagnostic : « worker de calcul en échec (215 fois) — délai dépassé (35 s) », et
+    // écran figé au retour sur l'onglet — ce dernier symptôme correspond exactement au repli synchrone sur le
+    // fil principal décrit plus haut, déclenché par CHAQUE échec du worker) : le palier 512 Ko-2 Mo (ex. SIBRA
+    // Annecy, ~2,1 Mo, tout juste sous ce seuil) n'avait jamais reçu la même marge que les paliers voisins déjà
+    // relevés le 06/12 (65→90 s, 85→100 s par cohérence) ; porté à 60 s. Le palier le plus bas (≤512 Ko) reste
+    // à 25 s, confortable pour sa taille, mais relevé légèrement à 30 s par cohérence avec les deux hausses.
     get timeoutMs(){
      const bytes=opts.feedSizes?.get(file);
      if(!Number.isFinite(bytes)||bytes<=0)return undefined;
-     if(bytes<=512*1024)return 25000;
-     if(bytes<=2*1024*1024)return 35000;
+     if(bytes<=512*1024)return 30000;
+     if(bytes<=2*1024*1024)return 60000;
      if(bytes<=8*1024*1024)return 90000;
      return 100000;
     },
@@ -4922,7 +4929,19 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    return (j.source||j.sources?.[0]||'?')+' : véhicule '+(vehicleLeg?.departure?new Date(vehicleLeg.departure).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—')+
     ' → départ retenu (après marche) '+(j.departure?new Date(j.departure).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—');
   });
-  return {task:s.task,...ranked,alternatives,hiddenPool,latePool,beforeDeadlinePool,extraSession:s,extraCandidates:eligible,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary,visibleKeys,axis)=>searchExtra(label,direction,boundary,visibleKeys,axis),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:tooEarly.filter(j=>j.reasons.includes('trajet hors plage de jour ou date de mission')).length},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
+  // 21/12/2026 (Laurent : Retour Échirolles→Epagny Metz-Tessy, 12 trajets réels écartés « hors plage de jour »,
+  // mais « le bus arrive aujourd'hui pas demain » — donc pas un trajet traversant minuit comme imaginé d'abord) :
+  // aucun détail n'était affiché pour ce motif (seul « avant la fin de la mission précédente » en avait un),
+  // rendant le vrai motif du rejet impossible à vérifier à distance. Même principe que beforeSamples ci-dessus :
+  // horaire du véhicule lui-même et jour calendaire de départ/arrivée retenus, pour voir si le trajet est
+  // réellement un jour différent de celui de la mission (et lequel) plutôt que de deviner.
+  const nightList=tooEarly.filter(j=>j.reasons.includes('trajet hors plage de jour ou date de mission'));
+  const nightSamples=nightList.slice(0,6).map(j=>{
+   const vehicleLeg=(j.legs||[]).find(l=>l&&l.kind!=='walk');
+   const fmt=v=>v?new Date(v).toLocaleString('fr-FR',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+   return (j.source||j.sources?.[0]||'?')+' : véhicule '+fmt(vehicleLeg?.departure)+' → arrivée '+fmt(j.arrival);
+  });
+  return {task:s.task,...ranked,alternatives,hiddenPool,latePool,beforeDeadlinePool,extraSession:s,extraCandidates:eligible,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary,visibleKeys,axis)=>searchExtra(label,direction,boundary,visibleKeys,axis),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:nightList.length,nightSamples},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
   // 20/11/2026 (demande Laurent) : pouvoir suggérer la trottinette électrique quand des trajets sont écartés
   // uniquement pour une marche trop longue — seulement si l'option n'est pas déjà activée dans les Réglages.
   scooterEnabled:!!(scooter&&scooter.enabled),
@@ -8102,11 +8121,16 @@ function render(host,v,walkMaxKm){
   // « avant la fin de la mission précédente ») : affiche la fenêtre earliestDeparture/latestArrival réellement
   // utilisée pour CETTE recherche, pour voir directement si elle est décalée (mauvais jour, mauvaise heure)
   // au lieu de deviner encore.
-  if(h.before)host.appendChild(el(doc,'p','cp-hub-note','🩺 fenêtre utilisée pour cette recherche : départ au plus tôt '+(v.task&&v.task.earliestDeparture?new Date(v.task.earliestDeparture).toLocaleString('fr-FR',{timeZone:'Europe/Paris'}):'—')+' · arrivée au plus tard '+(v.task&&v.task.latestArrival?new Date(v.task.latestArrival).toLocaleString('fr-FR',{timeZone:'Europe/Paris'}):'—')));
+  // 21/12/2026 : affiche aussi la fenêtre quand seul le motif « hors plage de jour » est présent (h.night),
+  // auparavant réservé à h.before — c'est justement ce motif qui manquait de diagnostic (cf. plus bas).
+  if(h.before||h.night)host.appendChild(el(doc,'p','cp-hub-note','🩺 fenêtre utilisée pour cette recherche : départ au plus tôt '+(v.task&&v.task.earliestDeparture?new Date(v.task.earliestDeparture).toLocaleString('fr-FR',{timeZone:'Europe/Paris'}):'—')+' · arrivée au plus tard '+(v.task&&v.task.latestArrival?new Date(v.task.latestArrival).toLocaleString('fr-FR',{timeZone:'Europe/Paris'}):'—')));
   // 22/11/2026 (suite) : échantillon des trajets réellement écartés pour ce motif — horaire du véhicule lui-même
   // vs horaire retenu après ajout de la marche d'accès, pour voir si l'écart vient du véhicule (horaire GTFS
   // incohérent) ou de la marche (distance/durée aberrante calculée par le routeur piéton).
-  if(h.before&&Array.isArray(h.beforeSamples)&&h.beforeSamples.length)host.appendChild(el(doc,'p','cp-hub-note','🩺 exemples écartés : '+h.beforeSamples.join(' · ')));}
+  if(h.before&&Array.isArray(h.beforeSamples)&&h.beforeSamples.length)host.appendChild(el(doc,'p','cp-hub-note','🩺 exemples écartés : '+h.beforeSamples.join(' · ')));
+  // 21/12/2026 : même principe pour « hors plage de jour » — montre le jour/l'heure réels du véhicule et de
+  // l'arrivée retenue, pour vérifier si le trajet change vraiment de jour calendaire ou si le rejet vient d'ailleurs.
+  if(h.night&&Array.isArray(h.nightSamples)&&h.nightSamples.length)host.appendChild(el(doc,'p','cp-hub-note','🩺 exemples écartés (hors plage de jour) : '+h.nightSamples.join(' · ')));}
  // 22/11/2026 (Laurent : blocage toujours ~40 s malgré le correctif du répit de 10 s après échec du worker) :
  // on affiche la vraie raison du dernier échec du worker de calcul (au lieu du message générique 'worker' affiché
  // avant), pour savoir enfin si le worker échoue systématiquement ici (réseau, sécurité, autre) plutôt que de
