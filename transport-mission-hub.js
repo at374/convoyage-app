@@ -4546,7 +4546,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    try{if(providers.regional&&providers.regional.enabled(task))return true;}catch(_){}
    return complementIds.some(k=>{try{return providers[k].enabled(task);}catch(_){return false;}});
   },
-  run:async (task,deadline=Date.now()+15000)=>{
+  run:async (task,deadline=Date.now()+90000)=>{
    const rows=[];
    const runners=[];
    const run=p=>{
@@ -4561,7 +4561,12 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    // insuffisant pour un premier chargement à froid d'un grand réseau urbain (Synchro Chambéry, 1257
    // arrêts). Porté à 15 s, toujours borné par Math.min() au temps réellement restant avant le deadline
    // global transmis par l'appelant : ne peut donc jamais dépasser le budget déjà alloué à l'enrichissement.
-   await until(Promise.all(runners),Math.min(deadline,Date.now()+15000),null);
+   // 21/12/2026 (Laurent : retour Échirolles→Epagny Metz-Tessy via Grenoble, dernière marche 5,3 km) :
+   // 15 s restait trop court pour le premier décodage à froid d'un gros réseau urbain (M Réso Grenoble,
+   // 7,3 Mo, jusqu'à 90 s selon le palier de poids ci-dessus) — la substitution bus/tram échouait alors
+   // systématiquement par manque de temps, et la marche de secours dépassait la limite réglée. Porté à
+   // 90 s pour couvrir ce palier, toujours borné par le deadline de l'appelant.
+   await until(Promise.all(runners),Math.min(deadline,Date.now()+90000),null);
    const merged=rows.filter(it=>it&&Array.isArray(it.legs)&&it.legs.length);
    return hasTransit(merged)?merged:[];
   }
