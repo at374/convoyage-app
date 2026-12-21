@@ -638,9 +638,9 @@ Généré le 2026-12-21 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | altigo_briancon (semaine) | altigo-briancon.zip | 474 | OK | 2026-12-22 06:15:00 retrouvée (12 départs proposés) |
 | altigo_briancon (samedi) | altigo-briancon.zip | 474 | OK | 2026-12-26 06:15:00 retrouvée (13 départs proposés) |
 | altigo_briancon (dimanche) | altigo-briancon.zip | 474 | OK | 2026-12-27 06:15:00 retrouvée (13 départs proposés) |
-| divia_dijon (semaine) | divia-dijon.zip | 38949 | OK | 2026-12-22 06:01:17 retrouvée (132 départs proposés) |
-| divia_dijon (samedi) | divia-dijon.zip | 38949 | OK | 2026-12-26 06:01:17 retrouvée (132 départs proposés) |
-| divia_dijon (dimanche) | divia-dijon.zip | 38949 | OK | 2026-12-27 13:29:00 retrouvée (60 départs proposés) |
+| divia_dijon (semaine) | divia-dijon.zip | 27600 | OK | 2026-12-22 06:01:17 retrouvée (132 départs proposés) |
+| divia_dijon (samedi) | divia-dijon.zip | 27600 | OK | 2026-12-26 06:01:17 retrouvée (132 départs proposés) |
+| divia_dijon (dimanche) | divia-dijon.zip | 27600 | OK | 2026-12-27 13:29:00 retrouvée (60 départs proposés) |
 | tango_nimes (semaine) | tango-nimes.zip | 24592 | OK | 2026-12-22 06:00:00 retrouvée (39 départs proposés) |
 | tango_nimes (samedi) | tango-nimes.zip | 24592 | OK | 2026-12-26 06:00:00 retrouvée (215 départs proposés) |
 | tango_nimes (dimanche) | tango-nimes.zip | 24592 | OK | 2026-12-27 06:54:00 retrouvée (42 départs proposés) |
@@ -1191,9 +1191,9 @@ Généré le 2026-12-21 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | idfm_paris (semaine) | idfm-paris.zip | 57287 | OK | 2026-12-22 06:00:10 retrouvée (617 départs proposés) |
 | idfm_paris (samedi) | idfm-paris.zip | 57287 | OK | 2026-12-26 06:00:10 retrouvée (26 départs proposés) |
 | idfm_paris (dimanche) | idfm-paris.zip | 57287 | OK | 2026-12-27 06:00:10 retrouvée (8 départs proposés) |
-| transilien_idf (semaine) | transilien-idf.zip | 22536 | OK | 2026-12-22 10:33:00 retrouvée (87 départs proposés) |
-| transilien_idf (samedi) | transilien-idf.zip | 22536 | OK | 2026-12-26 18:23:30 retrouvée (16 départs proposés) |
-| transilien_idf (dimanche) | transilien-idf.zip | 22536 | OK | 2026-12-27 18:23:30 retrouvée (15 départs proposés) |
+| transilien_idf (semaine) | transilien-idf.zip | 22956 | OK | 2026-12-22 17:12:00 retrouvée (28 départs proposés) |
+| transilien_idf (samedi) | transilien-idf.zip | 22956 | OK | 2026-12-26 12:35:00 retrouvée (67 départs proposés) |
+| transilien_idf (dimanche) | transilien-idf.zip | 22956 | OK | 2026-12-27 06:02:30 retrouvée (233 départs proposés) |
 | cherpa_issoire (semaine) | cherpa-issoire.zip | 66 | OK | 2026-12-22 07:07:00 retrouvée (44 départs proposés) |
 | cotebus_beaune (semaine) | cotebus-beaune.zip | 365 | OK | 2026-12-22 07:22:00 retrouvée (2 départs proposés) |
 | cotebus_beaune (samedi) | cotebus-beaune.zip | 365 | OK | 2026-12-26 08:24:00 retrouvée (2 départs proposés) |
