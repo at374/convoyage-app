@@ -556,7 +556,11 @@ async function completeWalks(j,task,router,scooter,regional){
    return timely.sort((x,y)=>walkTotal(x)-walkTotal(y)||arrivalOf(x)-arrivalOf(y))[0];
   };
   let ok=false;try{ok=regional.enabled(subTask);}catch(_){}
-  if(!ok)return null;
+  // 21/12/2026 (Laurent : marche de 5,3 km Échirolles → Grenoble toujours écartée malgré un tram réel
+  // confirmé en direct sur l'API Mobilités M pour ce créneau) : aucune trace n'était laissée quand cette
+  // substitution échouait silencieusement (porte fermée par enabled(), ou aucune proposition exploitable
+  // retenue par pickClosest) — impossible de savoir laquelle des deux sans relire le code. On journalise.
+  if(!ok){missing.push('🚌 substitution bus local non tentée ('+(fromName||'?')+' → '+(toName||'?')+') : hors zone couverte ou coordonnées de marche invalides');return null;}
   let answer=null;try{answer=await regional.run(subTask);}catch(_){answer=null;}
   let best=pickClosest(answer);
   let tight=false;
@@ -577,7 +581,11 @@ async function completeWalks(j,task,router,scooter,regional){
     }
    }
   }
-  if(!best)return null;
+  if(!best){
+   const n=Array.isArray(answer?.itineraries)?answer.itineraries.length:0;
+   missing.push('🚌 substitution bus local sans résultat exploitable ('+(fromName||'?')+' → '+(toName||'?')+') : '+n+' proposition(s) reçue(s) du moteur régional, aucune ne passe le filtre horaire/transport');
+   return null;
+  }
 
   let chosen=best.legs.slice();
   const headLeg=chosen[0],tailLeg=chosen[chosen.length-1];
@@ -4962,7 +4970,11 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    return (j.source||j.sources?.[0]||'?')+' : véhicule '+fmt(vehicleLeg?.departure)+' — '+reason+
     (walkLeg?' ('+(walkLeg.from||'?')+' → '+(walkLeg.to||'?')+')':'');
   });
-  return {task:s.task,...ranked,alternatives,hiddenPool,latePool,beforeDeadlinePool,extraSession:s,extraCandidates:eligible,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary,visibleKeys,axis)=>searchExtra(label,direction,boundary,visibleKeys,axis),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:longWalkList.length,longWalkSamples,night:nightList.length,nightSamples},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
+  // 21/12/2026 : pourquoi la substitution bus/tram local n'a pas remplacé la marche ci-dessus (porte
+  // fermée par enabled(), ou aucune proposition du moteur régional ne passe le filtre) — cf. les deux
+  // points de journalisation ajoutés dans trySubstituteLongWalk (missing[], préfixe 🚌).
+  const busSubstitutionSamples=[...new Set(longWalkList.flatMap(j=>(j.missing||[]).filter(m=>typeof m==='string'&&m.startsWith('🚌'))))].slice(0,6);
+  return {task:s.task,...ranked,alternatives,hiddenPool,latePool,beforeDeadlinePool,extraSession:s,extraCandidates:eligible,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary,visibleKeys,axis)=>searchExtra(label,direction,boundary,visibleKeys,axis),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:longWalkList.length,longWalkSamples,busSubstitutionSamples,night:nightList.length,nightSamples},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
   // 20/11/2026 (demande Laurent) : pouvoir suggérer la trottinette électrique quand des trajets sont écartés
   // uniquement pour une marche trop longue — seulement si l'option n'est pas déjà activée dans les Réglages.
   scooterEnabled:!!(scooter&&scooter.enabled),
@@ -8154,7 +8166,8 @@ function render(host,v,walkMaxKm){
   if(h.night&&Array.isArray(h.nightSamples)&&h.nightSamples.length)host.appendChild(el(doc,'p','cp-hub-note','🩺 exemples écartés (hors plage de jour) : '+h.nightSamples.join(' · ')));
   // 21/12/2026 : même principe pour « marche trop longue », avec la distance réelle calculée (réglage Paramètres) —
   // seul motif qui n'avait encore aucun détail affiché, jusqu'ici impossible à vérifier sans deviner.
-  if(h.longWalk&&Array.isArray(h.longWalkSamples)&&h.longWalkSamples.length)host.appendChild(el(doc,'p','cp-hub-note','🩺 exemples écartés (marche trop longue) : '+h.longWalkSamples.join(' · ')));}
+  if(h.longWalk&&Array.isArray(h.longWalkSamples)&&h.longWalkSamples.length)host.appendChild(el(doc,'p','cp-hub-note','🩺 exemples écartés (marche trop longue) : '+h.longWalkSamples.join(' · ')));
+  if(Array.isArray(h.busSubstitutionSamples)&&h.busSubstitutionSamples.length)host.appendChild(el(doc,'p','cp-hub-note',h.busSubstitutionSamples.join(' · ')));}
  // 22/11/2026 (Laurent : blocage toujours ~40 s malgré le correctif du répit de 10 s après échec du worker) :
  // on affiche la vraie raison du dernier échec du worker de calcul (au lieu du message générique 'worker' affiché
  // avant), pour savoir enfin si le worker échoue systématiquement ici (réseau, sécurité, autre) plutôt que de
