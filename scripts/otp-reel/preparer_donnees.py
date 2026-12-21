@@ -45,7 +45,13 @@ DUPLICATES = {
 }
 ORDER = ('sibra-annecy', 'tac-annemasse', 'tcl-lyon', 'synchro-chambery', 'ondea-grand-lac', 'start-thonon',
          'mreso-grenoble', 'flixbus', 'blablacar-bus', 'sncf', 'oura-agregat', 'suisse-ski')
-COPY_AS_IS = ('feed_info.txt', 'fare_attributes.txt')
+# 21/12/2026 (échec réel du premier essai avec mreso-grenoble) : OTP2 a refusé le graphe avec
+# « entity reference not found: type=BookingRule id=1 » — stop_times.txt (GTFS-Flex) référence
+# booking_rules.txt, jamais recopié jusqu'ici, donc silencieusement absent du flux réduit alors que
+# les lignes stop_times qui le référencent, elles, étaient conservées (dans la zone). Table de
+# référence globale, non liée à des arrêts/trajets précis : recopiée telle quelle comme les deux
+# autres, jamais filtrée par zone.
+COPY_AS_IS = ('feed_info.txt', 'fare_attributes.txt', 'booking_rules.txt')
 
 
 def norm(text):
