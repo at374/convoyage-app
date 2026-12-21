@@ -110,7 +110,7 @@ test('Recherche sélective : l’heure dépassée seule ne termine jamais l’Al
 
 test('Actualiser Retour utilise le GPS le jour de la mission même avant la livraison prévue',async()=>{
   const {runInNewContext}=require('node:vm');
-  const from=app.indexOf('        refreshDirection.onclick=async()=>{');
+  const from=app.indexOf('        const fetchLivePosition=async triggerButton=>{');
   const to=app.indexOf('        section.appendChild(refreshDirection);',from);
   assert.ok(from>=0&&to>from);
   const simulate=async(deliveryDate,hasGps=true,key='Retour',state='en_cours',next={},detected=null,kind='acceptee',selectedDay=deliveryDate.slice(0,10))=>{
@@ -153,14 +153,14 @@ test('Actualiser Retour utilise le GPS le jour de la mission même avant la livr
   const noGps=await simulate(new Date(Date.now()-60000).toISOString(),false);
   assert.deepEqual(noGps.calls,[]);
   assert.match(noGps.context.path.textContent,/GPS indisponible/);
+  // 21/12/2026 : hors de la fenêtre de livraison (trop tôt ou trop tard), Retour ne doit plus
+  // jamais déclencher le GPS sans arrivée détectée, quel que soit l'onglet (activeDay) affiché.
   const past=await simulate(new Date(Date.now()-7200000).toISOString());
-  if(past.context.activeDay===new Date().toISOString().slice(0,10))assert.deepEqual(past.calls,['GPS','cache masqué',[false,'Retour']]);
-  else assert.deepEqual(past.calls,[[false,'Retour']]);
+  assert.deepEqual(past.calls,[[false,'Retour']]);
+  assert.equal(past.context.livePositions.Retour,undefined);
   const early=await simulate(new Date(Date.now()+3600000).toISOString());
-  if(early.context.activeDay===new Date().toISOString().slice(0,10)){
-    assert.deepEqual(early.calls,['GPS','cache masqué',[false,'Retour']]);
-    assert.ok(Date.parse(early.context.livePositions.Retour.earliest)>=early.pressedAt);
-  }
+  assert.deepEqual(early.calls,[[false,'Retour']]);
+  assert.equal(early.context.livePositions.Retour,undefined);
   const detected=await simulate(new Date(Date.now()-7200000).toISOString(),true,'Retour','en_cours',{},new Date(Date.now()-1000).toISOString());
   assert.deepEqual(detected.calls,['GPS','cache masqué',[false,'Retour']]);
   const deliveredEarly=await simulate(new Date(Date.now()+86400000).toISOString(),true,'Retour','terminee',{},new Date().toISOString());

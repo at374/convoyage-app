@@ -2949,6 +2949,45 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         refreshDirection.type='button';refreshDirection.className='second cp-transport-refresh';
         refreshDirection.textContent='🔄 Actualiser '+key;
         refreshDirection.setAttribute('aria-label','Actualiser uniquement le trajet '+key);
+        // 21/12/2026 (Laurent : « on devrait rajouter un bouton recherche depuis votre position qu'on pourra
+        // éventuellement cliquer ») : extrait pour être partagé par le rafraîchissement automatique (gated par
+        // manualLive/inProgress ci-dessous) et par le nouveau bouton explicite, toujours disponible sur demande.
+        const fetchLivePosition=async triggerButton=>{
+          triggerButton.disabled=true;
+          // Ne supprimer les horaires précédents qu'après obtention d'un GPS valide.
+          path.textContent='Recherche du GPS actuel…';
+          try{
+            const coords=await new Promise((resolve,reject)=>{
+              if(!navigator.geolocation){reject(new Error('GPS indisponible'));return;}
+              navigator.geolocation.getCurrentPosition(position=>resolve(position.coords),reject,
+                {enableHighAccuracy:true,maximumAge:0,timeout:15000});
+            });
+            const lat=Number(coords.latitude),lon=Number(coords.longitude),accuracy=Number(coords.accuracy);
+            if(!Number.isFinite(lat)||!Number.isFinite(lon)||!Number.isFinite(accuracy)||accuracy>150||
+               Math.abs(lat)>90||Math.abs(lon)>180||(lat===0&&lon===0))throw Error('GPS imprécis');
+            const position=await origineTransportManque(lat,lon);
+            if(!panel.isConnected||$('feuille').hidden)return false;
+            if(key==='Jonction'){
+              junctionOverride=false;
+              junctionHub?.dispose();
+              junctionHub=null;
+            }
+            for(const label of Object.keys(transportDestinations)){
+              if(label!==key&&!label.startsWith(key+'@'))continue;
+              hubHosts[label]?.remove();
+              delete pendingViews[label];
+              delete lastViews[label];
+              masquerRecherche(label);
+            }
+            livePositions[key]={...position,earliest:new Date(Date.now()).toISOString()};
+            if(key==='Aller'){liveReroutePosition=null;liveDelayPlan=null;if(liveRerouteStatus?.isConnected)liveRerouteStatus.remove();}
+            path.textContent=position.address+' → '+{Aller:from,Jonction:nextOrigin,Retour:home}[key];
+            return true;
+          }catch(_){
+            path.textContent=(key==='Retour'?to+' → '+home:'Trajet précédent')+' · GPS indisponible ou imprécis ; horaires précédents conservés.';
+            return false;
+          }finally{triggerButton.disabled=false;}
+        };
         refreshDirection.onclick=async()=>{
           if(!panel.isConnected)return;
           if(key==='Jonction'&&!next)return;
@@ -2965,49 +3004,25 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           const sameDay=(a,b)=>Number.isFinite(a)&&new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris'}).format(a)===new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris'}).format(b);
           // Explicit refresh of a current accepted mission must not depend on its planned delivery window.
           const today=parisServiceDay(new Date(now).toISOString());
+          // 21/12/2026 (Laurent : « je ne suis pas encore arrivée à la livraison, pourquoi retour calcule mon
+          // point GPS actuel ») : pour Retour, le statut local « en_route » (posé dès la prise en charge, donc
+          // valable pendant tout l'Aller) et « pickupDate/deliveryDate === aujourd'hui » (vrai toute la journée
+          // de la mission) déclenchaient le GPS bien avant d'être arrivé — contraire au commentaire ci-dessus.
+          // Retour n'utilise désormais le GPS que si une arrivée est détectée, ou si l'heure actuelle est
+          // réellement dans la fenêtre de livraison (deliveryBegin–deliveryLimit) ; Jonction est inchangé.
           const manualLive=(key==='Retour'||key==='Jonction')&&m.kind==='acceptee'&&!/^(annulee|cancelled|canceled)$/i.test(String(m.status||''))&&
-            (sameDay(detectedAt,now)||((key==='Jonction'||!activeDay||activeDay===today)&&
-             (parisServiceDay(pickupDate)===today||parisServiceDay(deliveryDate)===today||lireLocal(SUIVI_CONVOYAGE_KEY,{})[transportMissionKey]?.status==='en_route')));
+            (sameDay(detectedAt,now)||(key==='Retour'
+              ?(Number.isFinite(deliveryBegin)&&Number.isFinite(deliveryLimit)&&now>=deliveryBegin&&now<=deliveryLimit)
+              :((key==='Jonction'||!activeDay||activeDay===today)&&
+               (parisServiceDay(pickupDate)===today||parisServiceDay(deliveryDate)===today||lireLocal(SUIVI_CONVOYAGE_KEY,{})[transportMissionKey]?.status==='en_route'))));
           const returnLive=key==='Retour'&&manualLive;
           if(key==='Retour'&&!returnLive){
             delete livePositions.Retour;
             path.textContent=to+' → '+home;
           }
           if(manualLive||inProgress){
-            refreshDirection.disabled=true;
-            // Ne supprimer les horaires précédents qu'après obtention d'un GPS valide.
-            path.textContent='Recherche du GPS actuel…';
-            try{
-              const coords=await new Promise((resolve,reject)=>{
-                if(!navigator.geolocation){reject(new Error('GPS indisponible'));return;}
-                navigator.geolocation.getCurrentPosition(position=>resolve(position.coords),reject,
-                  {enableHighAccuracy:true,maximumAge:0,timeout:15000});
-              });
-              const lat=Number(coords.latitude),lon=Number(coords.longitude),accuracy=Number(coords.accuracy);
-              if(!Number.isFinite(lat)||!Number.isFinite(lon)||!Number.isFinite(accuracy)||accuracy>150||
-                 Math.abs(lat)>90||Math.abs(lon)>180||(lat===0&&lon===0))throw Error('GPS imprécis');
-              const position=await origineTransportManque(lat,lon);
-              if(!panel.isConnected||$('feuille').hidden)return;
-              if(key==='Jonction'){
-                junctionOverride=false;
-                junctionHub?.dispose();
-                junctionHub=null;
-              }
-              for(const label of Object.keys(transportDestinations)){
-                if(label!==key&&!label.startsWith(key+'@'))continue;
-                hubHosts[label]?.remove();
-                delete pendingViews[label];
-                delete lastViews[label];
-                masquerRecherche(label);
-              }
-              livePositions[key]={...position,earliest:new Date(Date.now()).toISOString()};
-              if(key==='Aller'){liveReroutePosition=null;liveDelayPlan=null;if(liveRerouteStatus?.isConnected)liveRerouteStatus.remove();}
-              path.textContent=position.address+' → '+{Aller:from,Jonction:nextOrigin,Retour:home}[key];
-            }catch(_){
-              path.textContent=(key==='Retour'?to+' → '+home:'Trajet précédent')+' · GPS indisponible ou imprécis ; horaires précédents conservés.';
-              // Ne jamais relancer depuis une adresse prévue si la position actuelle est indisponible.
-              return;
-            }finally{refreshDirection.disabled=false;}
+            // Ne jamais relancer depuis une adresse prévue si la position actuelle est indisponible.
+            if(!await fetchLivePosition(refreshDirection))return;
           }
           bt.dataset.transportRefreshAt=String(Date.now());
           bt.dataset.transportRefreshLabel=key;
@@ -3016,6 +3031,23 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         };
         section.appendChild(refreshDirection);
         refreshButtons[key]=refreshDirection;
+        // 21/12/2026 (Laurent : « bouton recherche depuis votre position qu'on pourra éventuellement cliquer »,
+        // puis « autre bouton aussi dans aller et jonction ») : disponible en permanence sur les 3 trajets,
+        // sans dépendre de manualLive/inProgress — toujours utilisable si besoin, même hors fenêtre de livraison.
+        const liveButton=document.createElement('button');
+        liveButton.type='button';liveButton.className='second cp-transport-live';
+        liveButton.textContent='📍 Chercher depuis ma position actuelle';
+        liveButton.setAttribute('aria-label','Rechercher le trajet '+key+' depuis ma position GPS actuelle');
+        liveButton.onclick=async()=>{
+          if(!panel.isConnected)return;
+          if(key==='Jonction'&&!next)return;
+          if(!await fetchLivePosition(liveButton))return;
+          bt.dataset.transportRefreshAt=String(Date.now());
+          bt.dataset.transportRefreshLabel=key;
+          panel.cpRefreshStarted=false;
+          startTransportHub(false,key);
+        };
+        section.appendChild(liveButton);
         // Ancien conteneur conservé pour les écritures des moteurs historiques,
         // mais jamais affiché : leurs informations utiles sont déjà réunies
         // dans « Diagnostic et anomalies » du hub.
