@@ -5661,33 +5661,46 @@ async function tclLineSource(raw){
  return {...raw,tclLine:false,networkUrls:[TCL_LINE_BASE+file,
   'https://raw.githubusercontent.com/at374/convoyage-app/main/data/tcl-lines/'+file]};
 }
+// 21/12/2026 (Laurent : « Tous les horaires » indisponible sur Tram A M Réso alors que le flux
+// mreso-grenoble est bien chargé) : quand deux réseaux locaux se chevauchent géographiquement (ex. M Réso
+// Grenoble et M Réso Grésivaudan, dont les bounds se recouvrent autour de Grenoble) et que le nom d'agence
+// réel du GTFS/OTP2 ne permet toujours pas de trancher (cf. commentaire plus bas), l'ancienne version
+// abandonnait purement et simplement (comme s'il n'y avait aucun réseau local) au lieu d'essayer les
+// candidats restants un par un. scheduleSourceCandidatesForLeg() renvoie maintenant la liste ORDONNÉE de
+// toutes les sources plausibles ; scheduleSourceForLeg() ne garde que la première (compat. des usages qui
+// n'affichent qu'une métadonnée, ex. la date du bouton) et le bouton « Tous les horaires » lui-même essaie
+// chaque candidat jusqu'à trouver un qui renvoie réellement des horaires (voir plus bas).
 function scheduleSourceForLeg(l,useRaw=true){
+ return scheduleSourceCandidatesForLeg(l,useRaw)[0]||null;
+}
+function scheduleSourceCandidatesForLeg(l,useRaw=true){
  l=normalizeThononBus(l);
  const raw=l.gtfsRaw;
  const tclEvidence=[l.provider,raw?.network].some(v=>/\btcl\b/i.test(String(v||'')))||
   (raw?.networkUrls||[]).some(url=>/\/tcl-lyon\.zip(?:$|\?)/i.test(String(url)));
  if(tclEvidence&&l.line){
   const serviceDate=raw?.serviceDate||parisDayParts(l.departure)?.day;
-  if(serviceDate)return {tclLine:true,network:'TCL',sourceUrl:'https://www.tcl.fr/',serviceDate,
+  if(serviceDate)return [{tclLine:true,network:'TCL',sourceUrl:'https://www.tcl.fr/',serviceDate,
    line:String(l.line).trim().replace(/^(?:bus|metro|métro|tram|tramway|funiculaire)\s+/i,''),
    fromPoint:pt(l.fromPoint),toPoint:pt(l.toPoint),fromName:l.from,toName:l.to,
    networkUrls:raw?.networkUrls||['https://at374.github.io/convoyage-app/data/gtfs/tcl-lyon.zip'],
-   ...(useRaw&&hasExactSchedule(raw)?{routeId:raw.routeId,from:raw.from,to:raw.to}:{})};
+   ...(useRaw&&hasExactSchedule(raw)?{routeId:raw.routeId,from:raw.from,to:raw.to}:{})}];
+  return [];
  }
- if(useRaw&&hasExactSchedule(raw))return raw;
+ if(useRaw&&hasExactSchedule(raw))return [raw];
  const date=parisDayParts(l.departure)?.day;
  const fromPoint=pt(l.fromPoint),toPoint=pt(l.toPoint);
- if(!date||!l.line)return null;
+ if(!date||!l.line)return [];
  const name=String(l.provider||'');
  const national=/sncf|\bter\b/i.test(name)?'sncf':/flixbus/i.test(name)?'flixbus':/blablacar.*bus/i.test(name)?'blablacarBus':null;
  const resource=nationalResourceForTrip(root.CP_NATIONAL_GTFS_RESOURCES,national,fromPoint,toPoint)||
   root.CP_NATIONAL_GTFS_RESOURCES?.[national];
  if(scheduleLabel(l.line)==='c'&&thononCStops(l)){
   const network='Star’t Thonon';
-  return {network,networkUrls:[
+  return [{network,networkUrls:[
    'https://at374.github.io/convoyage-app/data/gtfs/start-thonon.zip',
    'https://www.data.gouv.fr/api/1/datasets/r/7cbb883b-d0cb-4bc7-b2e0-7537afdbc86e'
-  ],serviceDate:date,routeId:'C',from:'T_BDC2',to:'T_SerrM2',sourceUrl:THONON_C_URL};
+  ],serviceDate:date,routeId:'C',from:'T_BDC2',to:'T_SerrM2',sourceUrl:THONON_C_URL}];
  }
  const voiron={lat:45.373,lon:5.589};
  const isVoiron31=String(l.line).trim()==='31'&&[fromPoint,toPoint].every(point=>point&&meters(point,voiron)<=5000);
@@ -5697,7 +5710,10 @@ function scheduleSourceForLeg(l,useRaw=true){
  // que ce libellé commence par le nom d'opérateur complet ne correspond quasiment jamais en pratique, et
  // désactivait silencieusement le bouton « Tous les horaires » pour des réseaux pourtant câblés (constaté
  // sur M Réso Grenoble). Le découpage géographique (bounds) identifie déjà le réseau de façon fiable ; le
- // nom ne sert plus qu'à départager les rares cas où plusieurs réseaux voisins se recouvrent.
+ // nom ne sert plus qu'à départager les rares cas où plusieurs réseaux voisins se recouvrent — et quand
+ // même ce départage échoue (ex. « M Réso - Métropole Grenobloise » ne matche ni l'alias Grenoble ni
+ // Grésivaudan à cause du mot « Métropole » intercalé), on ne tranche plus arbitrairement : chaque réseau
+ // encore en lice devient un candidat à essayer (voir le bouton « Tous les horaires » plus bas).
  const boundsMatches=LOCAL_GTFS_NETWORKS.filter(([,,,bounds])=>
   ![fromPoint,toPoint].some(point=>point&&!nearTransportBounds(point,bounds,200)));
  let matches=boundsMatches;
@@ -5709,18 +5725,29 @@ function scheduleSourceForLeg(l,useRaw=true){
   });
   if(named.length)matches=named;
  }
- const file=isVoiron31?'mreso-voironnais.zip':matches.length===1?matches[0][2]:null;
- const networkUrls=[
-  ...(raw?.networkUrls||[]),
-  ...(file?[
-   'https://at374.github.io/convoyage-app/data/gtfs/'+file,
-   'https://raw.githubusercontent.com/at374/convoyage-app/main/data/gtfs/'+file,
-   'https://raw.githubusercontent.com/at374/convoyage-app/feature/transports-aura-suisse/data/gtfs/'+file
-  ]:[]),
-  ...(resource?[resource.url,...(resource.fallbackUrls||[])]:[])
- ];
- return networkUrls.length?{networkUrls:[...new Set(networkUrls)],serviceDate:raw?.serviceDate||date,
-  line:String(l.line),fromPoint,toPoint,fromName:l.from,toName:l.to}:null;
+ // 21/12/2026 : quand plusieurs candidats restent en lice, les essayer dans l'ordre de déclaration ferait
+ // souvent télécharger/analyser de gros réseaux régionaux ou nationaux (ex. Trenitalia France, Cars Région
+ // Isère — bounds très larges) avant d'atteindre le bon réseau urbain, local et donc bien plus spécifique
+ // (ex. mreso_grenoble). Essayer d'abord les bounds les plus petites (les plus précises) tombe presque
+ // toujours juste en premier et évite ces téléchargements inutiles.
+ const area=([,,,bounds])=>Math.max(0,bounds[2]-bounds[0])*Math.max(0,bounds[3]-bounds[1]);
+ if(matches.length>1)matches=[...matches].sort((a,b)=>area(a)-area(b));
+ const files=isVoiron31?['mreso-voironnais.zip']:matches.map(m=>m[2]);
+ const commonNetworkUrls=raw?.networkUrls||[];
+ const resourceUrls=resource?[resource.url,...(resource.fallbackUrls||[])]:[];
+ const base={serviceDate:raw?.serviceDate||date,line:String(l.line),fromPoint,toPoint,fromName:l.from,toName:l.to};
+ const sources=files.map(file=>({...base,networkUrls:[...new Set([
+  ...commonNetworkUrls,
+  'https://at374.github.io/convoyage-app/data/gtfs/'+file,
+  'https://raw.githubusercontent.com/at374/convoyage-app/main/data/gtfs/'+file,
+  'https://raw.githubusercontent.com/at374/convoyage-app/feature/transports-aura-suisse/data/gtfs/'+file,
+  ...resourceUrls
+ ])]}));
+ if(!files.length){
+  const networkUrls=[...new Set([...commonNetworkUrls,...resourceUrls])];
+  if(networkUrls.length)sources.push({...base,networkUrls});
+ }
+ return sources;
 }
 // 20/12/2026 (Laurent : « la recherche aller se fige encore » — mission Annemasse, 400 propositions GTFS) :
 // scheduleLabel() est une fonction pure (normalisation Unicode + regex), mais rank() l'appelle dans des
@@ -6142,9 +6169,15 @@ function card(doc,j,labels,expanded=false,task=null){
        link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';dayRes.appendChild(link);
       }
      };
-     dayScheduleForLeg(raw).catch(()=>[]).then(rows=>{
+     dayScheduleForLeg(raw).catch(()=>[]).then(async rows=>{
       if(rows.length||!raw?.routeId)return rows;
-      return dayScheduleForLeg(scheduleSourceForLeg(l,false));
+      // 21/12/2026 : quand plusieurs réseaux locaux se chevauchent sans que le nom d'agence permette de
+      // trancher (ex. M Réso Grenoble/Grésivaudan), on essaie chaque candidat à la suite et on garde le
+      // premier qui renvoie réellement des horaires, au lieu d'abandonner après un seul essai arbitraire.
+      for(const candidate of scheduleSourceCandidatesForLeg(l,false)){
+       try{const found=await dayScheduleForLeg(candidate);if(found.length)return found;}catch(_){}
+      }
+      return [];
      }).then(rows=>{
       dayRes.textContent='';
       if(!rows.length){showSource();return;}
@@ -8327,7 +8360,7 @@ function render(host,v,walkMaxKm){
 }
 
 const api={VERSION,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
- marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,dayScheduleForLeg,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
+ marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,scheduleSourceCandidatesForLeg,dayScheduleForLeg,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
 })(typeof window!=='undefined'?window:globalThis);

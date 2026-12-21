@@ -133,6 +133,49 @@ test('Voiron : horaires du bus 31 même sans identifiants GTFS dans la fiche',as
  }
 });
 
+test('Grenoble : deux réseaux M Réso qui se chevauchent (Grenoble/Grésivaudan) ne font plus abandonner la grille',async()=>{
+ // 21/12/2026 (Laurent : « Tous les horaires » indisponible sur le Tram A alors que mreso-grenoble est bien
+ // chargé) : ces deux points réels (Échirolles, Les Granges → Grenoble, Gares, cf. data/gtfs/mreso-grenoble.zip
+ // stops.txt) tombent dans les bounds de mreso_grenoble ET mreso_gresivaudan (LOCAL_GTFS_NETWORKS), et le nom
+ // d'agence réel du GTFS/OTP2 (« M Réso - Métropole grenobloise ») ne matche aucun des deux alias courts à
+ // cause du mot « Métropole » intercalé — l'ancien code abandonnait (file=null) au lieu d'essayer les deux.
+ const grenobleBytes=fs.readFileSync(path.join(__dirname,'..','data','gtfs','mreso-grenoble.zip'));
+ const gresivaudanBytes=fs.readFileSync(path.join(__dirname,'..','data','gtfs','mreso-gresivaudan.zip'));
+ const previous=[globalThis.fetch,globalThis.CPGTFSLoader,globalThis.CPSibraPlanner];
+ try{
+  globalThis.CPGTFSLoader=require('../transport-gtfs-loader.js');
+  globalThis.CPSibraPlanner=require('../sibra-planner.js');
+  const hub=require('../transport-mission-hub.js');
+  const leg={line:'A',mode:'Tram',provider:'M Réso - Métropole grenobloise',departure:'2026-12-21T13:18:00+01:00',
+   from:'Échirolles, Les Granges',to:'Grenoble, Gares',
+   fromPoint:{lat:45.15719,lon:5.72799},toPoint:{lat:45.19021,lon:5.71517}};
+  // D'autres réseaux (régionaux/nationaux) partagent aussi des bounds qui couvrent ce point ; seuls les deux
+  // réseaux M Réso nous intéressent ici (le tri par bounds les plus petites les place tous les deux en tête).
+  const candidates=hub.scheduleSourceCandidatesForLeg(leg,false);
+  assert.ok(candidates.length>2);
+  assert.ok(candidates.some(c=>c.networkUrls.some(u=>u.endsWith('mreso-grenoble.zip'))));
+  assert.ok(candidates.some(c=>c.networkUrls.some(u=>u.endsWith('mreso-gresivaudan.zip'))));
+  // Délibérément inversé entre les deux seuls réseaux pertinents, et en échec pour tous les autres
+  // candidats (réseaux régionaux/nationaux sans rapport) : prouve que c'est bien la boucle d'essais — pas
+  // un simple hasard d'ordre ou de contenu — qui retrouve la bonne grille.
+  globalThis.fetch=async url=>{
+   if(url.endsWith('mreso-grenoble.zip'))return new Response(gresivaudanBytes);
+   if(url.endsWith('mreso-gresivaudan.zip'))return new Response(grenobleBytes);
+   throw new Error('réseau hors test');
+  };
+  let rows=[];
+  for(const candidate of candidates){
+   const found=await hub.dayScheduleForLeg(candidate);
+   if(found.length){rows=found;break;}
+  }
+  assert.ok(rows.length>1);
+  assert.ok(rows.some(row=>hub.hmFromSeconds(row.departureSeconds)==='13:18'));
+ }finally{
+  [globalThis.fetch,globalThis.CPGTFSLoader,globalThis.CPSibraPlanner]=previous;
+  delete require.cache[require.resolve('../transport-mission-hub.js')];
+ }
+});
+
 test('Sibra : la fiche sans identifiants GTFS retrouve les 20 horaires entre Mairie Épagny et Hôpital',async()=>{
  const bytes=fs.readFileSync(path.join(__dirname,'..','data','gtfs','sibra-annecy.zip'));
  const previous=[globalThis.fetch,globalThis.CPGTFSLoader,globalThis.CPSibraPlanner];

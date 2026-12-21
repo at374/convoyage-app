@@ -116,8 +116,11 @@ test('Actualiser Retour utilise le GPS le jour de la mission même avant la livr
   const simulate=async(deliveryDate,hasGps=true,key='Retour',state='en_cours',next={},detected=null,kind='acceptee',selectedDay=deliveryDate.slice(0,10))=>{
     const calls=[];
     const button={dataset:{},disabled:false};
+    const route=key==='Aller'?'Domicile → Adresse de prise en charge'
+      :key==='Jonction'?(next?'Adresse de livraison → Adresse de la mission suivante':'Aucune prochaine mission prévue')
+      :'Adresse de livraison → Domicile';
     const context={
-      refreshDirection:button,panel:{isConnected:true},Date,deliveryDate,
+      refreshDirection:button,panel:{isConnected:true},Date,deliveryDate,route,
       parisServiceDay:value=>value.slice(0,10),activeDay:selectedDay,key,next,m:{status:'acceptee',kind},
       deliveryStartFloor:Date.parse(deliveryDate),missionTiming:()=>({key:'mission',deadline:new Date(Date.parse(deliveryDate)+3600000).toISOString()}),to:'Adresse de livraison',
       missionEnCours:()=>null,missionForPlanning:m=>m,window:{CPAgenda:{etat:()=>state}},
@@ -150,9 +153,13 @@ test('Actualiser Retour utilise le GPS le jour de la mission même avant la livr
   assert.deepEqual(future.calls,[[false,'Retour']]);
   assert.equal(future.context.livePositions.Retour,undefined);
   assert.equal(future.context.path.textContent,'Adresse de livraison → Domicile');
+  // 21/12/2026 (Laurent, confirmé) : un GPS indisponible pendant la fenêtre de livraison ne bloque plus
+  // la recherche — elle relance quand même depuis l'adresse prévue, avec un message explicite.
   const noGps=await simulate(new Date(Date.now()-60000).toISOString(),false);
-  assert.deepEqual(noGps.calls,[]);
+  assert.deepEqual(noGps.calls,[[false,'Retour']]);
+  assert.equal(noGps.context.livePositions.Retour,undefined);
   assert.match(noGps.context.path.textContent,/GPS indisponible/);
+  assert.match(noGps.context.path.textContent,/Adresse de livraison → Domicile/);
   // 21/12/2026 : hors de la fenêtre de livraison (trop tôt ou trop tard), Retour ne doit plus
   // jamais déclencher le GPS sans arrivée détectée, quel que soit l'onglet (activeDay) affiché.
   const past=await simulate(new Date(Date.now()-7200000).toISOString());

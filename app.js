@@ -1539,7 +1539,14 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           // en profiter ici, sinon ils restent à télécharger en direct pendant la recherche réelle.
           for (const [k, prov] of Object.entries(P)) {
             if (!/^(local_|national_)/.test(k)) continue;
-            if (document.hidden) { preparees.delete(cle); return; }
+            // 21/12/2026 (Laurent : « blocage 20-30s au retour sur l'app après quelques secondes ») :
+            // supprimer `cle` ici faisait reprendre cette mission DEPUIS LE DÉBUT (réseaux déjà précalculés
+            // compris) dès le prochain retour au premier plan, au lieu de simplement laisser pour plus tard
+            // les réseaux pas encore précalculés. Un aller-retour rapide (quitter l'app puis y revenir)
+            // redéclenchait donc le même téléchargement/analyse GTFS coûteux (hors Worker, cf. fil principal)
+            // à chaque fois, sans jamais finir. Ce préchargement est purement spéculatif (la vraie recherche
+            // retélécharge au besoin si un réseau manque) : on ne retente plus cette mission ce cycle-ci.
+            if (document.hidden) return;
             // 14/12/2026 : tache transmis à prefetch() — local_correspondances (ajouté ci-dessous dans
             // transport-mission-hub.js) a besoin du trajet pour savoir quels réseaux précharger
             // (pickFeeds(task)) ; les autres prefetch (local_*/national_*) l'ignorent sans risque.
@@ -1551,7 +1558,12 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     } finally { try { P?.dispose?.(); } finally { preparationEnCours = false; } }
   }
   setTimeout(preparerTransports, 8000); setInterval(preparerTransports, 15 * 60000);
-  if (typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(preparerTransports, 3000); });
+  // 21/12/2026 (Laurent : « blocage 20-30s au retour sur l'app après quelques secondes ») : un aller-retour
+  // bref (quelques secondes, ex. notification consultée puis retour) relançait ce préchargement spéculatif
+  // 3 s après chaque retour au premier plan, avec le risque qu'une mission reste « en cours » (cf. ci-dessus)
+  // et redéclenche un téléchargement/analyse GTFS coûteux à répétition. Un délai plus long laisse les
+  // allers-retours brefs tranquilles ; seule une absence réellement significative relance le préchargement.
+  if (typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(preparerTransports, 30000); });
   // Suggestions dès 3 lettres (ou un numéro de département) : villes, départements, régions.
   function montrerSuggestions() {
     const box = $('sugg'); if (!box) return;
@@ -3021,8 +3033,15 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             path.textContent=to+' → '+home;
           }
           if(manualLive||inProgress){
-            // Ne jamais relancer depuis une adresse prévue si la position actuelle est indisponible.
-            if(!await fetchLivePosition(refreshDirection))return;
+            // 21/12/2026 (Laurent, confirmé) : auparavant, un GPS indisponible/imprécis bloquait
+            // silencieusement toute recherche (aucune requête réseau, résultats précédents affichés sans
+            // dire qu'ils datent potentiellement d'avant le début du trajet). On relance désormais quand
+            // même la recherche, depuis l'adresse prévue (plus fiable qu'un résultat potentiellement périmé),
+            // avec un message explicite indiquant que ce n'est pas la position réelle.
+            if(!await fetchLivePosition(refreshDirection)){
+              delete livePositions[key];
+              path.textContent=route+' · GPS indisponible : recherche relancée depuis l’adresse prévue (position réelle non confirmée).';
+            }
           }
           bt.dataset.transportRefreshAt=String(Date.now());
           bt.dataset.transportRefreshLabel=key;
