@@ -4941,7 +4941,18 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    const fmt=v=>v?new Date(v).toLocaleString('fr-FR',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
    return (j.source||j.sources?.[0]||'?')+' : véhicule '+fmt(vehicleLeg?.departure)+' → arrivée '+fmt(j.arrival);
   });
-  return {task:s.task,...ranked,alternatives,hiddenPool,latePool,beforeDeadlinePool,extraSession:s,extraCandidates:eligible,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary,visibleKeys,axis)=>searchExtra(label,direction,boundary,visibleKeys,axis),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue'))).length,night:nightList.length,nightSamples},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
+  // 21/12/2026 (Laurent : « je prends le BlaBlaCar de 13h15 », mais absent des résultats, et absent aussi des 3
+  // échantillons « avant la fin de la mission précédente » déjà expliqués ci-dessus — seul « marche trop longue »
+  // (3 trajets) n'a encore aucun détail) : même principe, avec la distance de marche réelle en cause, pour voir
+  // si c'est bien ce motif qui écarte ce trajet précis et quelle distance a été calculée.
+  const longWalkList=tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue')));
+  const longWalkSamples=longWalkList.slice(0,6).map(j=>{
+   const vehicleLeg=(j.legs||[]).find(l=>l&&l.kind!=='walk');
+   const reason=(j.reasons||[]).find(r=>r.startsWith('marche trop longue'))||'';
+   const fmt=v=>v?new Date(v).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—';
+   return (j.source||j.sources?.[0]||'?')+' : véhicule '+fmt(vehicleLeg?.departure)+' — '+reason;
+  });
+  return {task:s.task,...ranked,alternatives,hiddenPool,latePool,beforeDeadlinePool,extraSession:s,extraCandidates:eligible,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary,visibleKeys,axis)=>searchExtra(label,direction,boundary,visibleKeys,axis),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:longWalkList.length,longWalkSamples,night:nightList.length,nightSamples},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
   // 20/11/2026 (demande Laurent) : pouvoir suggérer la trottinette électrique quand des trajets sont écartés
   // uniquement pour une marche trop longue — seulement si l'option n'est pas déjà activée dans les Réglages.
   scooterEnabled:!!(scooter&&scooter.enabled),
@@ -8130,7 +8141,10 @@ function render(host,v,walkMaxKm){
   if(h.before&&Array.isArray(h.beforeSamples)&&h.beforeSamples.length)host.appendChild(el(doc,'p','cp-hub-note','🩺 exemples écartés : '+h.beforeSamples.join(' · ')));
   // 21/12/2026 : même principe pour « hors plage de jour » — montre le jour/l'heure réels du véhicule et de
   // l'arrivée retenue, pour vérifier si le trajet change vraiment de jour calendaire ou si le rejet vient d'ailleurs.
-  if(h.night&&Array.isArray(h.nightSamples)&&h.nightSamples.length)host.appendChild(el(doc,'p','cp-hub-note','🩺 exemples écartés (hors plage de jour) : '+h.nightSamples.join(' · ')));}
+  if(h.night&&Array.isArray(h.nightSamples)&&h.nightSamples.length)host.appendChild(el(doc,'p','cp-hub-note','🩺 exemples écartés (hors plage de jour) : '+h.nightSamples.join(' · ')));
+  // 21/12/2026 : même principe pour « marche trop longue », avec la distance réelle calculée (réglage Paramètres) —
+  // seul motif qui n'avait encore aucun détail affiché, jusqu'ici impossible à vérifier sans deviner.
+  if(h.longWalk&&Array.isArray(h.longWalkSamples)&&h.longWalkSamples.length)host.appendChild(el(doc,'p','cp-hub-note','🩺 exemples écartés (marche trop longue) : '+h.longWalkSamples.join(' · ')));}
  // 22/11/2026 (Laurent : blocage toujours ~40 s malgré le correctif du répit de 10 s après échec du worker) :
  // on affiche la vraie raison du dernier échec du worker de calcul (au lieu du message générique 'worker' affiché
  // avant), pour savoir enfin si le worker échoue systématiquement ici (réseau, sécurité, autre) plutôt que de
