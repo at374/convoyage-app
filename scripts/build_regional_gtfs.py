@@ -485,6 +485,17 @@ FILTERED_MIRROR = [
      # Une seule ligne : beaucoup plus petit que TPG, horizon complet probablement suffisant d'emblée,
      # mais on garde le même repli au cas où.
      'horizon_steps': [21, 14, 10]},
+    # 21/12/2026 (Laurent : retour Échirolles→Epagny Metz-Tessy, marche de 5,3 km jamais remplacée par un
+    # bus local M Réso — la recopie brute pesait 6,1 Mo, avec shapes.txt (9,6 Mo décompressé, jamais lu par
+    # le chargeur) et stop_times.txt (18,5 Mo) parmi les plus gros flux locaux de l'appli) : seul miroir M
+    # Réso réellement volumineux (Grésivaudan et Voironnais pèsent quelques centaines de Ko, inchangés) —
+    # basculé en flux filtré par emprise (même traitement que les réseaux urbains comparables ci-dessus) :
+    # shapes.txt n'est jamais recopié par filter_by_bounds(), et 'slim' retire les colonnes facultatives
+    # inutilisées (dont shape_dist_traveled, jamais lue par le moteur). Pas de 'horizon_days' : ce flux
+    # mono-opérateur n'agrège pas plusieurs années de calendrier comme un extrait national.
+    {'id': 'mreso-grenoble', 'network': 'M Réso — Métropole grenobloise',
+     'url': 'https://www.data.gouv.fr/api/1/datasets/r/b6ec7ba4-09bc-46df-b9a1-79a2c2668cf2',
+     'bounds': [45.0, 5.5, 45.45, 6.0], 'slim': True},
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [
@@ -564,8 +575,6 @@ MIRROR = [
     # disparu le 11/11/2026) ; 'dataset' fait résoudre l'archive GTFS courante du jeu officiel via l'API data.gouv.fr.
     {'id': 'sibra-annecy', 'network': 'Sibra', 'dataset': 'offre-de-transports-sibra-a-annecy-gtfs',
      'url': 'https://transport.data.gouv.fr/resources/80100/download', 'bounds': [45.7, 5.9, 46.1, 6.5]},
-    # M réso (Grenoble) : même besoin que SIBRA — data.gouv.fr échoue par intermittence depuis les téléphones.
-    {'id': 'mreso-grenoble', 'network': 'M Réso — Métropole grenobloise', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/b6ec7ba4-09bc-46df-b9a1-79a2c2668cf2', 'bounds': [45.0, 5.5, 45.45, 6.0]},
     {'id': 'mreso-gresivaudan', 'network': 'M Réso — Grésivaudan', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/c1067233-c35e-4c53-93b3-050f707bf6a2', 'bounds': [45.15, 5.7, 45.5, 6.15]},
     {'id': 'mreso-voironnais', 'network': 'M Réso — Pays Voironnais',
      'url': 'https://data.mobilites-m.fr/api/gtfs/TPV', 'download_limit': 12 * 1024 * 1024,
