@@ -4951,11 +4951,16 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // (3 trajets) n'a encore aucun détail) : même principe, avec la distance de marche réelle en cause, pour voir
   // si c'est bien ce motif qui écarte ce trajet précis et quelle distance a été calculée.
   const longWalkList=tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('marche trop longue')));
+  // 21/12/2026 (Laurent : impossible de savoir, sans le nom des lieux, si la marche trop longue
+  // concerne le départ (domicile) ou l'arrivée (dépôt) — deux zones géographiques différentes, donc deux
+  // réseaux locaux de substitution différents) : on ajoute from/to de la marche elle-même au diagnostic.
   const longWalkSamples=longWalkList.slice(0,6).map(j=>{
    const vehicleLeg=(j.legs||[]).find(l=>l&&l.kind!=='walk');
+   const walkLeg=(j.legs||[]).find(l=>l&&l.kind==='walk'&&finite(l.distanceMeters)&&l.distanceMeters>REGIONAL_WALK_THRESHOLD_M);
    const reason=(j.reasons||[]).find(r=>r.startsWith('marche trop longue'))||'';
    const fmt=v=>v?new Date(v).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—';
-   return (j.source||j.sources?.[0]||'?')+' : véhicule '+fmt(vehicleLeg?.departure)+' — '+reason;
+   return (j.source||j.sources?.[0]||'?')+' : véhicule '+fmt(vehicleLeg?.departure)+' — '+reason+
+    (walkLeg?' ('+(walkLeg.from||'?')+' → '+(walkLeg.to||'?')+')':'');
   });
   return {task:s.task,...ranked,alternatives,hiddenPool,latePool,beforeDeadlinePool,extraSession:s,extraCandidates:eligible,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary,visibleKeys,axis)=>searchExtra(label,direction,boundary,visibleKeys,axis),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:longWalkList.length,longWalkSamples,night:nightList.length,nightSamples},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
   // 20/11/2026 (demande Laurent) : pouvoir suggérer la trottinette électrique quand des trajets sont écartés
