@@ -89,7 +89,7 @@ test('precise purge retains the newest successful timestamp and protects mission
 test("04/12/2026 — purge précise désactivée en urgence : enregistrerPassesReussies est du bookkeeping sans effet sur le statut, seul l'échec du filet de secours (ancienneté) est reporté comme partiel", () => {
   assert.doesNotMatch(source, /await marquerMissionsDisparuesPrecisement\(SUPABASE_URL/);
   assert.match(source, /enregistrement des passes réussies échoué \(sans effet sur la purge\)/);
-  assert.match(source, /if \(statut === 'ok'\) statut = 'partiel';\s*detail = \[detail, 'purge par ancienneté échouée : '/);
+  assert.match(source, /if \(statut === 'ok'\) statut = 'partiel';[\s\S]*?detail = \[detail, 'purge par ancienneté échouée : '/);
 });
 
 test('sync lock skips overlapping requests including alert evaluation and releases on completion', async () => {
@@ -201,8 +201,14 @@ test('DriiveMe pagination reaching its page cap with full pages remains incomple
   assert.equal(result.complet,false);
 });
 
-test('DriiveMe source state is OK only when every national pass in the lot is confirmed', () => {
-  assert.match(source, /const ok = statut === 'ok' && depsOk === aLire\.length && !cloudflareBloque && !blocageSilencieux/);
+test('DriiveMe source state is OK when every national pass is confirmed, or when the only gap is an unconfirmed coverage (not a real failure)', () => {
+  // 22/12/2026 (Laurent : « je veux que tout soit au vert quand il n'y a pas de problème particulier ») :
+  // une ville alternative non confirmée ou une pagination à son plafond ne sont pas des pannes (missions
+  // quand même lues, purge exclue pour ces zones) — seulementCouvertureNonConfirmee le distingue d'une
+  // vraie panne (ville introuvable, exception réseau, blocage), qui continue d'empêcher ok=true comme avant.
+  assert.match(source, /const ok = !cloudflareBloque && !blocageSilencieux &&/);
+  assert.match(source, /\(statut === 'ok' && depsOk === aLire\.length\) \|\| \(statut === 'partiel' && seulementCouvertureNonConfirmee\)/);
+  assert.match(source, /let seulementCouvertureNonConfirmee = true;/);
 });
 
 

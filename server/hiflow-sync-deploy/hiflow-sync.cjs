@@ -967,7 +967,11 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   const etatResp = await fetch(`${SUPABASE_URL}/rest/v1/sources_etat?on_conflict=user_id,platform`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify([{ user_id: USER_ID, platform: PLATFORM, lu_le: new Date().toISOString(), maj_le: new Date().toISOString(), ok: statut === 'ok' && regionsOk === REGIONS.length, message: messageEtat }]),
+    // 22/12/2026 (Laurent : « je veux que tout soit au vert quand il n'y a pas de problème particulier ») :
+    // le plafond devis (seulementPlafondDevis ci-dessus) marquait statut='partiel' même quand ce n'était que
+    // lui et que toutes les régions avaient bien lu — ok restait donc toujours à false (jamais vert) pour une
+    // situation déjà reconnue comme non problématique (cf. commentaire plus haut, « plafond habituel »).
+    body: JSON.stringify([{ user_id: USER_ID, platform: PLATFORM, lu_le: new Date().toISOString(), maj_le: new Date().toISOString(), ok: (statut === 'ok' || seulementPlafondDevis) && regionsOk === REGIONS.length, message: messageEtat }]),
   }).catch((e) => { console.error(`[hiflow-sync] écriture sources_etat échouée : ${e.message}`); return null; });
   if (etatResp && !etatResp.ok) console.error(`[hiflow-sync] sources_etat refusé (${etatResp.status}) : ${(await etatResp.text()).slice(0, 300)}`);
 

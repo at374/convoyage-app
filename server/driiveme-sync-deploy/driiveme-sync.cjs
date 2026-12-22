@@ -441,13 +441,21 @@ async function dmPages(page, cote, idVille) {
 async function traiterLot(page, aLire, villeCache) {
   const missionsBucket = {};
   let statut = 'ok', detail = null, depsOk = 0, connexionPerdue = false, cloudflareBloque = false;
+  // 22/12/2026 (Laurent : « je veux que tout soit au vert quand il n'y a pas de problème particulier ») :
+  // distingue, parmi les causes de statut='partiel' ci-dessous, celles qui ne sont PAS une vraie panne — liste
+  // incomplète (plafond de pages) ou ville alternative non confirmée (cf. commentaires ci-dessus et plus bas
+  // sur `couvertureConfirmee`/la purge, volontairement conservateurs pour NE JAMAIS purger à tort) — des
+  // vraies pannes (ville introuvable, exception réseau/HTTP, blocage). Reste à `true` tant que seules les
+  // premières se sont produites ; sert uniquement à l'indicateur affiché (sources_etat.ok), jamais à
+  // cycleFailed/depsOk/couvertureConfirmee/la purge, qui restent exactement aussi stricts qu'avant.
+  let seulementCouvertureNonConfirmee = true;
   // 01/12/2026 : chaque passe réussie (x.complet) ici est enregistrée par l'appelant (table
   // plateforme_passes_etat) pour la purge précise par zone — cf. marquerMissionsDisparuesPrecisement.
   const passesReussies = [];
   for (const pas of aLire) {
     try {
       const v = await dmVille(page, pas.dep, villeCache);
-      if (!v) { statut = 'partiel'; detail = 'ville introuvable pour le département ' + pas.dep; continue; }
+      if (!v) { statut = 'partiel'; detail = 'ville introuvable pour le département ' + pas.dep; seulementCouvertureNonConfirmee = false; continue; }
       const debut = new Date().toISOString();
       const x = await dmPages(page, pas.cote, v.id);
       if (x.complet && v.couvertureConfirmee === true) {
@@ -464,12 +472,13 @@ async function traiterLot(page, aLire, villeCache) {
       statut = e && e.connexion ? 'erreur' : 'partiel';
       detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.dep + ' : ' + e.message;
       console.error(`[driiveme-sync] ${detail}`);
+      seulementCouvertureNonConfirmee = false;
       if (e && e.connexion) { connexionPerdue = true; break; }
       if (e && e.bloque) { cloudflareBloque = true; break; } // Cloudflare : on arrête ce passage, le curseur reprendra plus loin au prochain appel.
     }
     await sleepAvecGigue(PAUSE_VILLE_MS);
   }
-  return { missionsBucket, statut, detail, depsOk, connexionPerdue, cloudflareBloque, passesReussies };
+  return { missionsBucket, statut, detail, depsOk, connexionPerdue, cloudflareBloque, passesReussies, seulementCouvertureNonConfirmee };
 }
 
 // 05/12/2026 : même principe que traiterLot() ci-dessus, pour les passes étrangères (pas, dep) → (pas, pays,
@@ -480,10 +489,12 @@ async function traiterLot(page, aLire, villeCache) {
 async function traiterLotEtranger(page, aLire, villeCache) {
   const missionsBucket = {};
   let statut = 'ok', detail = null, depsOk = 0, connexionPerdue = false, cloudflareBloque = false;
+  // cf. commentaire équivalent dans traiterLot() ci-dessus (même principe, même portée limitée à l'indicateur affiché).
+  let seulementCouvertureNonConfirmee = true;
   for (const pas of aLire) {
     try {
       const v = await dmVilleEtranger(page, pas.pays, pas.ville, villeCache);
-      if (!v) { statut = 'partiel'; detail = 'ville introuvable : ' + pas.ville + ' (' + pas.pays + ')'; continue; }
+      if (!v) { statut = 'partiel'; detail = 'ville introuvable : ' + pas.ville + ' (' + pas.pays + ')'; seulementCouvertureNonConfirmee = false; continue; }
       const x = await dmPages(page, pas.cote, v.id);
       if (x.complet) depsOk++;
       else { statut = 'partiel'; detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.ville + ' (' + pas.pays + ') : liste incomplète'; }
@@ -495,12 +506,13 @@ async function traiterLotEtranger(page, aLire, villeCache) {
       statut = e && e.connexion ? 'erreur' : 'partiel';
       detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.ville + ' (' + pas.pays + ') : ' + e.message;
       console.error(`[driiveme-sync] ${detail}`);
+      seulementCouvertureNonConfirmee = false;
       if (e && e.connexion) { connexionPerdue = true; break; }
       if (e && e.bloque) { cloudflareBloque = true; break; }
     }
     await sleepAvecGigue(PAUSE_VILLE_MS);
   }
-  return { missionsBucket, statut, detail, depsOk, connexionPerdue, cloudflareBloque };
+  return { missionsBucket, statut, detail, depsOk, connexionPerdue, cloudflareBloque, seulementCouvertureNonConfirmee };
 }
 
 // ---------- Pause progressive anti-Cloudflare (colonnes prochain_essai / echecs_consecutifs, 29/11/2026) ----------
@@ -652,6 +664,10 @@ async function runSync() {
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-blink-features=AutomationControlled'] });
   let missionsBucket = {}, villeCache = {};
   let statut = 'ok', detail = null, depsOk = 0, connexion = false, cloudflareBloque = false;
+  // 22/12/2026 : cf. commentaire dans traiterLot() — fusionné (ET logique) avec les lots région/étranger et
+  // mis à `false` par les mêmes genres de vraies pannes que `statut='erreur'/'partiel'` ailleurs dans cette
+  // fonction (échec général, purge par échéance/ancienneté échouée) ; n'affecte que sources_etat.ok ci-dessous.
+  let seulementCouvertureNonConfirmee = true;
   let passesReussies = []; // (cote, dep) relus avec succès ce tour-ci, pour la purge précise par zone
   let depsOkRegion = 0; // uniquement pour le journal ; n'influence jamais cycleFailed/purge (logique nationale)
   let tentativesAJour = {}; // adresse_tentatives à écrire pour les missions de rattrapage encore sans adresse
@@ -712,6 +728,7 @@ async function runSync() {
     ({ missionsBucket, statut, detail, depsOk, passesReussies } = resultat);
     connexion = resultat.connexionPerdue;
     cloudflareBloque = resultat.cloudflareBloque;
+    seulementCouvertureNonConfirmee = resultat.seulementCouvertureNonConfirmee;
     console.log(`[driiveme-sync] lot ${cur0}-${(cur0 + aLire.length - 1) % passes.length} (sur ${passes.length}) : ${depsOk}/${aLire.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
 
     // 30/11/2026 : lot régional prioritaire, sur la même session déjà connectée — seulement si la rotation
@@ -726,6 +743,7 @@ async function runSync() {
       if (resultatRegion.cloudflareBloque) cloudflareBloque = true;
       if (resultatRegion.connexionPerdue) connexion = true;
       if (resultatRegion.statut !== 'ok' && statut === 'ok') statut = 'partiel';
+      if (!resultatRegion.seulementCouvertureNonConfirmee) seulementCouvertureNonConfirmee = false;
       console.log(`[driiveme-sync] lot région ${REGION_PRIORITAIRE} ${curRegion0}-${(curRegion0 + aRegion.length - 1) % passesRegion.length} (sur ${passesRegion.length}) : ${depsOkRegion}/${aRegion.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
     }
 
@@ -741,6 +759,7 @@ async function runSync() {
       if (resultatEtranger.cloudflareBloque) cloudflareBloque = true;
       if (resultatEtranger.connexionPerdue) connexion = true;
       if (resultatEtranger.statut !== 'ok' && statut === 'ok') statut = 'partiel';
+      if (!resultatEtranger.seulementCouvertureNonConfirmee) seulementCouvertureNonConfirmee = false;
       console.log(`[driiveme-sync] lot étranger ${curEtranger0}-${(curEtranger0 + aEtranger.length - 1) % passesEtranger.length} (sur ${passesEtranger.length}, pays actifs : ${paysActifs.join(',') || 'aucun'}) : ${resultatEtranger.depsOk}/${aEtranger.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
     }
 
@@ -955,7 +974,7 @@ async function runSync() {
     // nouvelles jamais encore vues (valeur par défaut de la colonne, explicite pour la même raison).
     for (const id of idsBucket) if (!(id in tentativesAJour)) tentativesAJour[id] = tentativesExistantes.get(id) || 0;
   } catch (e) {
-    statut = 'erreur'; detail = e.message;
+    statut = 'erreur'; detail = e.message; seulementCouvertureNonConfirmee = false;
     console.error(`[driiveme-sync] échec général : ${e.message}`);
   } finally {
     // Sauve les cookies à jour même en cas d'échec partiel (une page peut avoir rafraîchi un jeton de
@@ -1079,6 +1098,7 @@ async function runSync() {
       if (nbStagnantes) console.log(`[driiveme-sync] ${nbStagnantes} mission(s) non revue(s) depuis 12h marquée(s) plus_vue (filet de secours)`);
     } catch (e) {
       if (statut === 'ok') statut = 'partiel';
+      seulementCouvertureNonConfirmee = false;
       detail = [detail, 'purge par ancienneté échouée : ' + e.message].filter(Boolean).join(' · ');
       console.error(`[driiveme-sync] purge par ancienneté échouée : ${e.message}`);
     }
@@ -1089,6 +1109,7 @@ async function runSync() {
     if (nbEcheance) console.log(`[driiveme-sync] ${nbEcheance} mission(s) à échéance déjà passée (>24h) marquée(s) plus_vue (filet par échéance)`);
   } catch (e) {
     if (statut === 'ok') statut = 'partiel';
+    seulementCouvertureNonConfirmee = false;
     detail = [detail, 'purge par échéance échouée : ' + e.message].filter(Boolean).join(' · ');
     console.error(`[driiveme-sync] purge par échéance échouée : ${e.message}`);
   }
@@ -1111,7 +1132,15 @@ async function runSync() {
   // ci-dessus (`etatPrecedent.ok === false`) remettait `echecsPrecedents` à 0 à chaque fois : la pause restait
   // bloquée à 20 min (échec « n°1 ») en boucle pendant plus de 24h, au lieu de s'allonger (20 → 40 → 80 → 160),
   // et le robot retentait trop souvent pour laisser le blocage se lever. `ok` doit refléter le blocage.
-  const ok = statut === 'ok' && depsOk === aLire.length && !cloudflareBloque && !blocageSilencieux;
+  // 22/12/2026 (Laurent : « je veux que tout soit au vert quand il n'y a pas de problème particulier ») :
+  // `depsOk === aLire.length` exigeait jusqu'ici une couverture départementale confirmée à 100 % sur CE lot
+  // précis pour afficher vert — or une ville alternative non confirmée, ou une pagination qui atteint son
+  // plafond (cf. traiterLot), ne sont pas des pannes : les missions de ce lot sont quand même bien lues
+  // (purge exclue pour ces zones, cf. commentaires plus haut — aucun changement de ce côté-là). `ok` compte
+  // donc aussi comme vert quand depsOk<aLire.length MAIS que seulementCouvertureNonConfirmee est resté `true`
+  // (aucune vraie panne rencontrée) ; cloudflareBloque/blocageSilencieux restent des blocages absolus, comme avant.
+  const ok = !cloudflareBloque && !blocageSilencieux &&
+    ((statut === 'ok' && depsOk === aLire.length) || (statut === 'partiel' && seulementCouvertureNonConfirmee));
   const etatResp = await fetch(`${SUPABASE_URL}/rest/v1/sources_etat?on_conflict=user_id,platform`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, Prefer: 'resolution=merge-duplicates,return=minimal' },

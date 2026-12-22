@@ -69,7 +69,10 @@ test('un blocage silencieux déclenche la même pause progressive qu’un blocag
 });
 
 test('un blocage silencieux (comme un blocage Cloudflare) enregistre ok=false dans sources_etat', () => {
-  assert.match(source, /const ok = statut === 'ok' && depsOk === aLire.length && !cloudflareBloque && !blocageSilencieux;/);
+  // 22/12/2026 : `ok` tolère désormais une couverture non confirmée quand ce n'est pas une vraie panne (cf.
+  // seulementCouvertureNonConfirmee), mais cloudflareBloque/blocageSilencieux restent des blocages absolus.
+  assert.match(source, /const ok = !cloudflareBloque && !blocageSilencieux &&/);
+  assert.match(source, /\(statut === 'ok' && depsOk === aLire\.length\) \|\| \(statut === 'partiel' && seulementCouvertureNonConfirmee\)/);
 });
 
 
