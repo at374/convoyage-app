@@ -656,9 +656,9 @@ Généré le 2026-12-22 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | citibus_narbonne (semaine) | citibus-narbonne.zip | 7456 | OK | 2026-12-23 12:05:00 retrouvée (4 départs proposés) |
 | citibus_narbonne (samedi) | citibus-narbonne.zip | 7456 | OK | 2026-12-26 09:13:00 retrouvée (10 départs proposés) |
 | citibus_narbonne (dimanche) | citibus-narbonne.zip | 7456 | OK | 2026-12-27 08:08:00 retrouvée (66 départs proposés) |
-| lebus_frejus (semaine) | lebus-frejus.zip | 3132 | OK | 2026-12-23 10:00:00 retrouvée (18 départs proposés) |
-| lebus_frejus (samedi) | lebus-frejus.zip | 3132 | OK | 2026-12-26 11:00:00 retrouvée (135 départs proposés) |
-| lebus_frejus (dimanche) | lebus-frejus.zip | 3132 | OK | 2026-12-27 15:30:00 retrouvée (47 départs proposés) |
+| lebus_frejus (semaine) | lebus-frejus.zip | 4073 | OK | 2026-12-23 07:00:00 retrouvée (66 départs proposés) |
+| lebus_frejus (samedi) | lebus-frejus.zip | 4073 | OK | 2026-12-26 07:00:00 retrouvée (66 départs proposés) |
+| lebus_frejus (dimanche) | lebus-frejus.zip | 4073 | OK | 2026-12-27 10:40:00 retrouvée (47 départs proposés) |
 | envibus_antibes | envibus-antibes.zip | 2381 | EXPIRÉ | Dernière date de validité publiée : 20261220 ; aucun trajet validé |
 | ge_le_fil (semaine) | ge-le-fil.zip | 178 | OK | 2026-12-23 11:57:00 retrouvée (9 départs proposés) |
 | ge_le_fil (samedi) | ge-le-fil.zip | 178 | OK | 2026-12-26 11:57:00 retrouvée (9 départs proposés) |
@@ -938,7 +938,7 @@ Généré le 2026-12-22 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | mobigo_bfc_yonne (samedi) | mobigo-bfc-yonne.zip | 99 | OK | 2026-12-26 11:00:00 retrouvée (2 départs proposés) |
 | mobigo_bfc_yonne (dimanche) | mobigo-bfc-yonne.zip | 99 | OK | 2026-12-27 17:30:00 retrouvée (1 départs proposés) |
 | mobigo_bfc_nievre (semaine) | mobigo-bfc-nievre.zip | 240 | OK | 2026-12-23 15:57:00 retrouvée (2 départs proposés) |
-| mobigo_bfc_nievre (samedi) | mobigo-bfc-nievre.zip | 240 | OK | 2026-12-26 18:40:00 retrouvée (4 départs proposés) |
+| mobigo_bfc_nievre (samedi) | mobigo-bfc-nievre.zip | 240 | OK | 2026-12-26 09:38:00 retrouvée (2 départs proposés) |
 | mobigo_bfc_nievre (dimanche) | mobigo-bfc-nievre.zip | 240 | OK | 2026-12-27 08:57:00 retrouvée (2 départs proposés) |
 | mobigo_bfc_haute_saone (semaine) | mobigo-bfc-haute-saone.zip | 259 | OK | 2026-12-23 07:43:00 retrouvée (5 départs proposés) |
 | mobigo_bfc_haute_saone (samedi) | mobigo-bfc-haute-saone.zip | 259 | OK | 2026-12-26 06:00:00 retrouvée (4 départs proposés) |
@@ -1192,12 +1192,12 @@ Généré le 2026-12-22 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | tao_orleans (semaine) | tao-orleans.zip | 19671 | OK | 2026-12-23 06:25:00 retrouvée (90 départs proposés) |
 | tao_orleans (samedi) | tao-orleans.zip | 19671 | OK | 2026-12-26 07:13:00 retrouvée (84 départs proposés) |
 | tao_orleans (dimanche) | tao-orleans.zip | 19671 | OK | 2026-12-27 07:36:01 retrouvée (42 départs proposés) |
-| idfm_paris (semaine) | idfm-paris.zip | 50630 | OK | 2026-12-23 06:00:15 retrouvée (308 départs proposés) |
-| idfm_paris (samedi) | idfm-paris.zip | 50630 | OK | 2026-12-26 06:00:15 retrouvée (4 départs proposés) |
-| idfm_paris (dimanche) | idfm-paris.zip | 50630 | OK | 2026-12-27 06:00:15 retrouvée (3 départs proposés) |
-| transilien_idf (semaine) | transilien-idf.zip | 22723 | OK | 2026-12-23 06:36:00 retrouvée (53 départs proposés) |
-| transilien_idf (samedi) | transilien-idf.zip | 22723 | OK | 2026-12-26 09:28:20 retrouvée (32 départs proposés) |
-| transilien_idf (dimanche) | transilien-idf.zip | 22723 | OK | 2026-12-27 09:28:20 retrouvée (32 départs proposés) |
+| idfm_paris (semaine) | idfm-paris.zip | 50630 | OK | 2026-12-23 06:01:29 retrouvée (187 départs proposés) |
+| idfm_paris (samedi) | idfm-paris.zip | 50630 | OK | 2026-12-26 06:01:29 retrouvée (4 départs proposés) |
+| idfm_paris (dimanche) | idfm-paris.zip | 50630 | OK | 2026-12-27 06:01:29 retrouvée (2 départs proposés) |
+| transilien_idf (semaine) | transilien-idf.zip | 23573 | OK | 2026-12-23 10:22:19 retrouvée (130 départs proposés) |
+| transilien_idf (samedi) | transilien-idf.zip | 23573 | OK | 2026-12-26 15:20:04 retrouvée (35 départs proposés) |
+| transilien_idf (dimanche) | transilien-idf.zip | 23573 | OK | 2026-12-27 15:20:04 retrouvée (35 départs proposés) |
 | cherpa_issoire (semaine) | cherpa-issoire.zip | 66 | OK | 2026-12-23 07:07:00 retrouvée (44 départs proposés) |
 | cotebus_beaune (semaine) | cotebus-beaune.zip | 365 | OK | 2026-12-23 07:22:00 retrouvée (2 départs proposés) |
 | cotebus_beaune (samedi) | cotebus-beaune.zip | 365 | OK | 2026-12-26 08:24:00 retrouvée (2 départs proposés) |
@@ -1778,6 +1778,6 @@ Généré le 2026-12-22 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | aura-arche-agglo (semaine) | reseau-urbain-arche-agglo.zip | 99 | OK | 2026-12-23 06:21:00 retrouvée (20 départs proposés) |
 | aura-arche-agglo (samedi) | reseau-urbain-arche-agglo.zip | 99 | OK | 2026-12-26 12:20:00 retrouvée (12 départs proposés) |
 | aura-arche-agglo (dimanche) | reseau-urbain-arche-agglo.zip | 99 | OK | 2026-12-27 17:44:00 retrouvée (2 départs proposés) |
-| sncf_ter (semaine) | national-sncf-aura.zip | 6754 | OK | 2026-12-23 15:13:00 retrouvée (16 départs proposés) |
-| sncf_ter (samedi) | national-sncf-aura.zip | 6754 | OK | 2026-12-26 15:13:00 retrouvée (16 départs proposés) |
-| sncf_ter (dimanche) | national-sncf-aura.zip | 6754 | OK | 2026-12-27 15:13:00 retrouvée (17 départs proposés) |
+| sncf_ter (semaine) | national-sncf-aura.zip | 6825 | OK | 2026-12-23 15:13:00 retrouvée (16 départs proposés) |
+| sncf_ter (samedi) | national-sncf-aura.zip | 6825 | OK | 2026-12-26 15:13:00 retrouvée (16 départs proposés) |
+| sncf_ter (dimanche) | national-sncf-aura.zip | 6825 | OK | 2026-12-27 15:13:00 retrouvée (17 départs proposés) |
