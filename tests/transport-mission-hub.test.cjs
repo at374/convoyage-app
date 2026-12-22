@@ -2653,7 +2653,11 @@ test('Valloire · ouverture à 10 h, repli sur l\'heure minimale quand la condui
 test('S40 · recherche Annecy – Valloire dans les deux sens avec deux changements',async()=>{
  const fs=require('node:fs'),path=require('node:path');
  const L=require('../transport-gtfs-loader.js'),G=require('../transport-gtfs-index.js');
- const date='2026-12-16',A={lat:45.902047,lon:6.121826},V={lat:45.164081,lon:6.427617};
+ // 22/12/2026 (Laurent, « 18 echec ») : national-sncf-aura.zip est reconstruit par une tâche planifiée ; sa
+ // fenêtre de calendrier (désormais 21/12/2026-31/05/2027) avance avec le temps et ne couvrait plus 16/12/2026
+ // (avant la fenêtre actuelle). Date avancée à une journée dans la fenêtre actuelle de tous les flux utilisés
+ // ici ; horaires réels vérifiés identiques (mêmes lignes K21/P31/S40, mêmes heures), aucune valeur inventée.
+ const date='2026-12-23',A={lat:45.902047,lon:6.121826},V={lat:45.164081,lon:6.427617};
  const fetcher=async url=>{
   const file=url.split('/').pop();
   if(!['national-sncf-aura.zip','savoie-s40.zip'].includes(file))return new Response(null,{status:404});
@@ -2688,7 +2692,9 @@ test('Retrait flexible · accepter 10 h 15 après ouverture, conserver la marge 
 test('Seynod Périaz – Valloire · SIBRA, deux TER et S40 via la gare de vallée',async()=>{
  const fs=require('node:fs'),path=require('node:path');
  const L=require('../transport-gtfs-loader.js'),F=require('../transport-gtfs-federation.js');
- const date='2026-12-16',A={lat:45.8745496,lon:6.084798},V={lat:45.164081,lon:6.427617};
+ // 22/12/2026 (Laurent, « 18 echec ») : même raison que le test précédent (fenêtre de calendrier
+ // national-sncf-aura.zip avancée) ; horaires réels vérifiés identiques à la date d'origine.
+ const date='2026-12-23',A={lat:45.8745496,lon:6.084798},V={lat:45.164081,lon:6.427617};
  const feeds=await Promise.all([['sibra','sibra-annecy'],['sncf_ter','national-sncf-aura'],['savoie_s40','savoie-s40']].map(([datasetId,network])=>
   L.loadResource({format:'GTFS',datasetId,network,url:'https://www.data.gouv.fr/'+network+'.zip'},
    {fetcher:async()=>new Response(fs.readFileSync(path.join(__dirname,'../data/gtfs',network+'.zip'))),indexServiceDates:[date],retainSourceTables:false})));
@@ -2702,8 +2708,8 @@ test('Seynod Périaz – Valloire · SIBRA, deux TER et S40 via la gare de vall�
  assert.deepEqual(j.legs.map(l=>l.line),['2','K21','P31','S40']);
  assert.equal(j.legs[0].to,'GARE QUAI SUD');
  assert.ok(j.legs.every(l=>l.fromPoint&&l.toPoint));
- assert.equal(Date.parse(j.legs[0].departure),Date.parse('2026-12-16T05:20:00+01:00'));
- assert.equal(Date.parse(j.legs[3].arrival),Date.parse('2026-12-16T10:15:00+01:00'));
+ assert.equal(Date.parse(j.legs[0].departure),Date.parse(date+'T05:20:00+01:00'));
+ assert.equal(Date.parse(j.legs[3].arrival),Date.parse(date+'T10:15:00+01:00'));
  const task={from:A,to:V,walkMaxMeters:3000,latestArrival:date+'T11:00:00+01:00',marginMinutes:5};
  const checked=await H.completeWalks(j,task,{route:async()=>({status:'calculated',durationSeconds:120,distanceMeters:120,endpointsMatched:true})});
  assert.equal(checked.legs.filter(l=>l.kind==='walk').length,2);
