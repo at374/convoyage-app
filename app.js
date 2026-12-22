@@ -1051,11 +1051,19 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       return '<div class="pvar ' + (fee > x.avant ? 'up' : 'down') + '">' + (fee > x.avant ? '↑' : '↓') + ' avant ' + esc(euros(x.avant)) + '</div>';
     } catch (_) { return ''; }
   };
+  // 22/12/2026 (Laurent : « rajouter à côté du prix immédiatement quand on peut valider immédiatement le
+  // prix », couleur différente du bleu utilisé par l'app partenaire Hiflow pour le cas NON immédiat) :
+  // réservation immédiate Hiflow (is_instant_booking_activated), prix fixé sans devis à attendre — signal
+  // propagé depuis net-core.js (trajetsHiflow) dans fees.prix_reservation_immediate, jusqu'ici calculé puis
+  // perdu (fees restait toujours {}). Concept propre à Hiflow (DriiveMe n'a pas de système de devis/réservation
+  // immédiate) : badge réservé aux missions disponibles Hiflow qui ont ce prix fixé.
+  const prixImmediat = m => (m.platform === 'Hiflow' && m.kind !== 'acceptee' && m.fees && m.fees.prix_reservation_immediate != null)
+    ? '<span class="immediat" title="Réservation immédiate Hiflow : ce prix est validable tout de suite, sans devis à attendre">⚡ Immédiat</span>' : '';
   function carteMission(m, i, extra, datesHtml) {
     const r = renta(m), reste = m.kind === 'acceptee' ? null : heuresRestantes(m);
     return `<button class="mission${clsPlat(m.platform)}${estPassee(m) ? ' passe' : ''}${reste != null && reste > 0 && reste < SEUIL_URGENT_H && !estPassee(m) ? ' urgent' : ''}" data-i="${i}">
       <div class="haut"><span><span class="etiq">${esc(PLATS[m.platform] || m.platform)}</span>${' <span class="verif">' + esc(verifPast(m)) + '</span>'}</span>
-      <span><div class="prix">${m.fee != null ? esc(euros(m.fee)) : '—'}</div>${prixVar(m)}${prixKm(m, r)}</span></div>
+      <span><div class="prix">${m.fee != null ? esc(euros(m.fee)) : '—'}</div>${prixImmediat(m)}${prixVar(m)}${prixKm(m, r)}</span></div>
       ${reste != null && reste > 0 && reste < SEUIL_URGENT_H && !estPassee(m) ? `<div class="urgence">⏳ Plus que ${esc(reste < 1 ? Math.max(1, Math.round(reste * 60)) + ' min' : Math.round(reste) + ' h')} pour la faire</div>` : ''}<div class="trajet">${trajetHtml(m)}</div>${adrHtml(m)}
       <div class="meta">${datesHtml || bkDates(m, hfDates(m) ? fmtDate(hfLiv(m)) : arriveeTxt(m))}
       ${devisAccepte(m) ? '<div style="background:#c9f2cf;color:#173;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:600">✅ Devis accepté</div>' : ''}${m.fees && m.fees.devis_numero && m.kind !== 'acceptee' && m.fees.devis_accepte !== 1 ? '<div style="background:#ffe8a3;color:#222;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:600">📝 Devis envoyé</div>' : ''}${vehHtml(m)}${blocKm(m, true)}${sugHtml(m)}</div>${extra || ''}</button>`;

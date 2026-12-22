@@ -266,6 +266,9 @@ html[data-style]:not([data-style="classique"]):not([data-style="jour"]){--rNeg:#
 .pvar { font-size: .72em; font-weight: 700; }
 .pvar.up { color: #15803d; }
 .pvar.down { color: #b91c1c; }
+/* 22/12/2026 (Laurent : badge « réservation immédiate » Hiflow à côté du prix, couleur différente du bleu
+   utilisé par l'app partenaire Hiflow pour le cas NON immédiat — jamais de bleu ici pour éviter la confusion) */
+.immediat { display: inline-block; font-size: .72em; font-weight: 700; color: #581c87; background: #e9d5ff; border-radius: 6px; padding: 1px 6px; margin-top: 2px; }
 
 /* V154 : boutons de plateformes (3 par ligne, couleur de leur étiquette), « Plus de filtres » en évidence, bandeau d'autorisations */
 .puces { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 100%; }   /* V279 : minmax(0,…) : les boutons ne font plus déborder la page à droite */
