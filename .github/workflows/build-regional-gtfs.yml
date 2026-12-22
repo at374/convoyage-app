@@ -12,7 +12,15 @@ on:
       - 'scripts/verifier-reseaux.cjs'
       - 'scripts/moteurs_regionaux_paires.py'
   schedule:
-    - cron: '41 2 * * 1'   # chaque lundi (consommation GitHub Actions : quelques minutes par semaine)
+    # 22/12/2026 (Laurent : « il faut vérifier et faire des mises à jour constantes de tous les transports »,
+    # suite à un calendrier TAM Ambérieu trop court — seulement 10 jours publiés — pour une mission du
+    # 12 janvier) : passé de chaque lundi à chaque jour. Ça ne fait PAS apparaître plus loin les horaires
+    # qu'un réseau ne publie pas encore (le calendrier de TAM ne couvre réellement qu'environ 10 jours à
+    # l'avance, quelle que soit la fréquence de reconstruction) — mais ça réduit le décalage entre une mise
+    # à jour d'un réseau et sa prise en compte ici, au lieu d'attendre jusqu'à 6 jours le lundi suivant. En
+    # contrepartie, la consommation GitHub Actions passe de quelques minutes par semaine à quelques minutes
+    # par jour (ce job peut durer jusqu'à 90 min au pire, timeout ci-dessous).
+    - cron: '41 2 * * *'   # chaque jour
 permissions:
   contents: write
   pages: write

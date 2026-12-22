@@ -1,7 +1,13 @@
 name: Construire les extraits GTFS des opérateurs nationaux
 on:
   schedule:
-    - cron: '17 3 * * 2'   # chaque mardi : SNCF, FlixBus, BlaBlaCar Bus (extraits AURA) restent à jour
+    # 22/12/2026 (Laurent : « il faut vérifier et faire des mises à jour constantes de tous les transports »,
+    # suite à un calendrier TAM Ambérieu trop court pour une mission du 12 janvier) : passé de chaque mardi à
+    # chaque jour. Ça ne fait PAS apparaître plus loin les horaires qu'un réseau ne publie pas encore (le
+    # calendrier d'un petit réseau comme TAM ne couvre réellement qu'environ 10 jours à l'avance, quelle que
+    # soit la fréquence de reconstruction) — mais ça réduit le décalage entre une mise à jour d'un opérateur et
+    # sa prise en compte ici, au lieu d'attendre jusqu'à 6 jours le mardi suivant.
+    - cron: '17 3 * * *'   # chaque jour : SNCF, FlixBus, BlaBlaCar Bus (extraits AURA) restent à jour
   push:
     branches: [main, feature/transports-aura-suisse]
     paths:
