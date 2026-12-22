@@ -167,7 +167,15 @@
   let communesFranceChargees = false;
   async function chargerCommunesFrance(fetchFn) {
     if (communesFranceChargees) return 0;
-    const r = await fetchFn('data/communes-france.json');
+    // 22/12/2026 (Laurent : « certaines villes françaises et étrangères sont toujours à vérifier » — ex.
+    // Seynod/Annecy, dont la fusion de commune 2017 est bien dans data/communes-aliases.json depuis le
+    // 12/12 sans que ça corrige l'affichage) : ce fichier n'avait aucun suffixe « ?v=... » contrairement à
+    // tous les autres fichiers de l'appli — le service worker (sw.js) sert alors le cache AVANT le réseau
+    // pour cette URL, donc un téléphone qui l'a déjà en cache ne revoit jamais une correction tant qu'un
+    // AUTRE changement de code ne force pas une réinstallation complète du service worker. Le suffixe de
+    // version ci-dessous doit être mis à jour (comme pour les autres fichiers) à chaque régénération réelle
+    // de ce fichier, pour que la correction atteigne les appareils dès la prochaine mise à jour de l'appli.
+    const r = await fetchFn('data/communes-france.json?v=communes-20261222');
     if (!r || !r.ok) throw new Error('communes-france.json');
     const j = await r.json();
     if (!Array.isArray(j) || j.length < 30000) throw new Error('communes-france.json invalide ou tronqué');
@@ -209,7 +217,8 @@
 
   const aliasesCommunes = new Map();
   async function chargerAliasesCommunes(fetchFn) {
-    const response = await fetchFn('data/communes-aliases.json');
+    // 22/12/2026 : voir le commentaire de chargerCommunesFrance ci-dessus — même correctif de cache.
+    const response = await fetchFn('data/communes-aliases.json?v=communes-20261222');
     if (!response?.ok) throw new Error('communes-aliases.json');
     const rows = await response.json();
     if (!Array.isArray(rows) || !rows.length) throw new Error('Aliases communes invalides');
@@ -520,7 +529,8 @@
   let chargementAdressesHomonymes;
   function chargerAdressesHomonymes(fetchFn) {
     return chargementAdressesHomonymes ||= Promise.resolve().then(async () => {
-      const r = await fetchFn('data/adresses-communes-homonymes.json');
+      // 22/12/2026 : voir le commentaire de chargerCommunesFrance plus haut — même correctif de cache.
+      const r = await fetchFn('data/adresses-communes-homonymes.json?v=communes-20261222');
       if (!r?.ok) throw new Error('adresses-communes-homonymes.json');
       for (const [commune, adresses] of Object.entries(await r.json())) {
         const index = new Map();
