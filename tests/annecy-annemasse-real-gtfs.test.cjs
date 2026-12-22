@@ -90,8 +90,16 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
  assert.ok(directExact.length>0,'la course 34344 doit être interrogeable directement par ses arrêts Annecy et Annemasse ; targetActive='+JSON.stringify(targetActive));
  const origin={lat:45.93561,lon:6.09269};
  const destination={lat:46.194003,lon:6.256708};
+ // 22/12/2026 (Laurent, « 18 echec » — trouvé en relançant la suite complète) : sans timeBudgetMs explicite,
+ // crossNetworkTripsChained retombe sur son défaut interne (~6 s, cf. transport-hub-local-worker.js) — devenu
+ // insuffisant pour achever la recherche à transferRadiusMeters=3000 sur ce jeu de données figé (vérifié :
+ // 0 trajet renvoyé en ~6 s par défaut, des milliers dès qu'un budget explicite de 20 s est transmis). Pas un
+ // recul fonctionnel : le chemin de production (test « worker de production » ci-dessous) essaie toujours
+ // transferRadiusMeters=1000 en premier et trouve la correspondance en ~1 s, sans jamais dépendre du rayon
+ // large. On transmet donc ici aussi un budget explicite, pour que cette sonde manuelle à rayon large ne soit
+ // plus tronquée avant d'avoir rien renvoyé.
  for(const deadline of ['08:55','10:00'])for(const radius of [1000,3000]){
- const probe=crossNetworkTripsChained([sibra,sncf,tac],date,origin,destination,{earliestDeparture:date+'T05:00:00+01:00',latestArrival:date+'T'+deadline+':00+01:00',marginMinutes:0},{transferRadiusMeters:radius,maxWaitMinutes:120,debugDiagnostics:true});
+ const probe=crossNetworkTripsChained([sibra,sncf,tac],date,origin,destination,{earliestDeparture:date+'T05:00:00+01:00',latestArrival:date+'T'+deadline+':00+01:00',marginMinutes:0},{transferRadiusMeters:radius,maxWaitMinutes:120,debugDiagnostics:true,timeBudgetMs:20000});
  const matching=probe.journeys.filter(row=>row.legs.some(l=>String(l.tripId).includes('34344')));
  console.log('ANNEMASSE MATRIX',JSON.stringify({deadline,radius,total:probe.journeys.length,matching:matching.map(row=>({arrival:row.arrival,legs:row.legs.map(l=>({from:l.from,to:l.to,departure:l.departure,arrival:l.arrival,mode:l.mode}))})).slice(0,5),diagnostics:probe.diagnostics}));
  }
@@ -99,7 +107,7 @@ test('réel GTFS 09/12/2026 : Epagny → Sibra → SNCF LEX 07:10–08:10 → TA
   earliestDeparture:'2026-12-09T05:00:00+01:00',
   latestArrival:'2026-12-09T08:55:00+01:00',
   marginMinutes:0
- },{transferRadiusMeters:radius,maxWaitMinutes:120,debugDiagnostics:true}));
+ },{transferRadiusMeters:radius,maxWaitMinutes:120,debugDiagnostics:true,timeBudgetMs:20000}));
  const result={journeys:results.flatMap(r=>r.journeys||[]),diagnostics:results.map(r=>r.diagnostics)};
  const journeys=result.journeys;
  const stopName=(feed,id)=>String(feed.index.stopById.get(String(id))?.stop_name||id||'');
