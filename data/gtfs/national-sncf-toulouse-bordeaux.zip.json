@@ -1,8 +1,8 @@
 {
   "operator": "sncf",
   "file": "national-sncf-toulouse-bordeaux.zip",
-  "sha256": "1d17250e22c99a28c844cebc5b4c326381f7e331c1e74aafb76e7cdab7cce306",
-  "bytes": 507932,
+  "sha256": "58a9840eaa09ae3cfea5534d672ffb0112b5a866fc20701fa8fb9bf8afef3cf1",
+  "bytes": 517346,
   "bounds": [
     43.35,
     -0.85,
@@ -15,8 +15,8 @@
   "keepsCompleteTrips": true,
   "details": {
     "routes": 60,
-    "trips": 3936,
-    "stops": 987,
+    "trips": 4002,
+    "stops": 1008,
     "fares": false,
     "bounds": [
       43.35,
@@ -26,7 +26,7 @@
     ],
     "lastServiceDate": "2027-05-31",
     "minimumValidityDays": 30,
-    "validityHorizonDays": 166,
+    "validityHorizonDays": 160,
     "validityWarning": null
   }
 }

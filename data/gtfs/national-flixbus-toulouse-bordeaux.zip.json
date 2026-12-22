@@ -1,8 +1,8 @@
 {
   "operator": "flixbus",
   "file": "national-flixbus-toulouse-bordeaux.zip",
-  "sha256": "fea08732913cfb92f368d70365b8bc7d8692169d86e101091e9703716455c6c7",
-  "bytes": 81783,
+  "sha256": "27428aee00144aef8448f2b97da491d2bbec582af1997f24db5aa9ad32e64bbb",
+  "bytes": 80654,
   "bounds": [
     43.35,
     -0.85,
@@ -14,8 +14,8 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": true,
   "details": {
-    "routes": 35,
-    "trips": 633,
+    "routes": 34,
+    "trips": 631,
     "stops": 114,
     "fares": false,
     "bounds": [
@@ -24,9 +24,9 @@
       45.05,
       1.65
     ],
-    "lastServiceDate": "2027-06-12",
+    "lastServiceDate": "2027-06-19",
     "minimumValidityDays": 30,
-    "validityHorizonDays": 178,
+    "validityHorizonDays": 179,
     "validityWarning": null
   }
 }

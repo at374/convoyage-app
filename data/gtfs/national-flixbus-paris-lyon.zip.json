@@ -1,8 +1,8 @@
 {
   "operator": "flixbus",
   "file": "national-flixbus-paris-lyon.zip",
-  "sha256": "7a6211fcc7d7e231add57f91b6709710a782e8199cc36cd753c5558d2c5ebb95",
-  "bytes": 220568,
+  "sha256": "1fc28baf087c3e1ac8bf0037932f2978ebbe6be72c1bb4bdc12d28fc8d7ad83a",
+  "bytes": 216199,
   "bounds": [
     45.55,
     2.15,
@@ -11,12 +11,12 @@
   ],
   "source": "https://gtfs.gis.flix.tech/gtfs_generic_eu.zip",
   "scope": "Static GTFS slice for paris-lyon; no live ticket prices or seat availability",
-  "excludedOutOfRegionDetourTrips": 97,
+  "excludedOutOfRegionDetourTrips": 95,
   "keepsCompleteTrips": false,
   "details": {
-    "routes": 185,
-    "trips": 4312,
-    "stops": 43,
+    "routes": 183,
+    "trips": 4275,
+    "stops": 42,
     "fares": false,
     "bounds": [
       45.55,
@@ -24,9 +24,9 @@
       49.05,
       5.45
     ],
-    "lastServiceDate": "2027-06-12",
+    "lastServiceDate": "2027-06-19",
     "minimumValidityDays": 30,
-    "validityHorizonDays": 178,
+    "validityHorizonDays": 179,
     "validityWarning": null
   }
 }
