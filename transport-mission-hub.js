@@ -1033,7 +1033,12 @@ function assess(j,task,fareFor){
  const longWalkTolerated=longWalk&&approxHere&&longWalk.distanceMeters<=walkMax+APPROX_TOLERANCE_M;
  if(longWalk&&longWalkTolerated)reasons.push('marche longue à vérifier ('+(longWalk.distanceMeters/1000).toFixed(1).replace('.',',')+' km, point GPS approximatif)');
  else if(longWalk)reasons.push('marche trop longue ('+(longWalk.distanceMeters/1000).toFixed(1).replace('.',',')+' km, limite '+(walkMax/1000).toFixed(1).replace('.',',')+' km)');
- const cumulativeWalk=legs.reduce((sum,l)=>sum+(l.kind==='walk'&&finite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0);
+ // 22/12/2026 (Laurent, « 18 echec » — test transport-walklimit-approx-endpoint.test.cjs) : la marche déjà
+ // tolérée ci-dessus (longWalkTolerated) ne doit pas être recomptée ici — sinon ce contrôle cumulatif
+ // annulait systématiquement la tolérance pour le cas le plus courant (une seule jambe de marche, donc
+ // cumul = cette même jambe), rendant le trajet invisible malgré le message « à vérifier » censé le garder
+ // visible. Les AUTRES jambes de marche du trajet continuent d'être comptées normalement.
+ const cumulativeWalk=legs.reduce((sum,l)=>sum+((l.kind==='walk'&&finite(l.distanceMeters)&&!(longWalkTolerated&&l===longWalk))?Math.max(0,l.distanceMeters):0),0);
  if(walkMax!==null&&cumulativeWalk>walkMax&&(!longWalk||longWalkTolerated))reasons.push('marche trop longue (cumul '+(cumulativeWalk/1000).toFixed(2)+' km, limite '+(walkMax/1000)+' km)');
  const price=priceOf(j,fareFor);
  const delays=legs.filter(l=>finite(l.delayMinutes)&&l.delayMinutes>0).map(l=>(l.line||l.mode)+' +'+l.delayMinutes+' min');

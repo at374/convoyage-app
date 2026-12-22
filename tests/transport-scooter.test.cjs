@@ -86,7 +86,10 @@ test('paramètres : adresse exacte du domicile localisée, gardée en local, pri
  // le numéro/la rue restent en local (cp_domicile_exact), jamais envoyés au serveur.
  assert.match(src,/id="rAdr"/);
  assert.doesNotMatch(src,/id="rDom"/);
- assert.match(src,/ecrireLocal\('cp_domicile_exact', precis \? \{ texte/);
+ // 22/12/2026 (drift constaté, Laurent) : scindé depuis en deux instructions (v.domicile_exact=... puis
+ // ecrireLocal('cp_domicile_exact', v.domicile_exact)) au lieu d'un seul appel combiné.
+ assert.match(src,/v\.domicile_exact = precis \? \{ texte/);
+ assert.match(src,/ecrireLocal\('cp_domicile_exact', v\.domicile_exact\);/);
  assert.match(src,/lireLocal\('cp_domicile_exact',null\)/);
  assert.match(src,/homeAdrOk\?\{lat:homeAdr\.lat,lon:homeAdr\.lon\}/);
  // seule la ville dérivée du géocodage est assignée à v (objet synchronisé) : jamais le texte saisi,
@@ -110,7 +113,11 @@ test('point GPS approximatif : marche longue et détour ne font pas écarter le 
   {kind:'transit',mode:'Train',provider:'SNCF',from:'a',to:'b',fromPoint:A,toPoint:B,departure:'2026-11-20T09:00:00Z',arrival:'2026-11-20T10:00:00Z',durationSeconds:3600}],walkOnly:false};
  const task=ap=>({from:A,to:B,latestArrival:'2026-11-20T11:00:00Z',marginMinutes:15,walkMaxMeters:3000,approximateEndpoint:ap});
  const exact=H.assess(j,task(false),null),approx=H.assess(j,task(true),null);
- assert.ok(exact.reasons.some(r=>r.startsWith('marche trop longue')));
+ assert.ok(exact.reasons.some(r=>r.startsWith('marche trop longue (')));
+ // 22/12/2026 (Laurent, « 18 echec ») : un contrôle cumulatif ajouté depuis l'écriture de ce test recomptait
+ // à tort la même jambe déjà tolérée ci-dessus, annulant systématiquement la tolérance pour le cas le plus
+ // courant (une seule jambe de marche). Corrigé dans transport-mission-hub.js (la jambe tolérée est exclue
+ // du cumul) : la tolérance doit bien s'appliquer pleinement ici, aucun message « trop longue » ne doit rester.
  assert.ok(!approx.reasons.some(r=>r.startsWith('marche trop longue')));
  assert.ok(approx.reasons.some(r=>r.startsWith('marche longue à vérifier')));
 });
@@ -214,8 +221,11 @@ test('suivi GPS : arrivée à la livraison + marge 15 min met à jour retours et
  assert.ok(app.includes("new CustomEvent('cp-arrivee'"));
  assert.ok(app.includes("document.addEventListener('cp-arrivee', surArrivee)"));
  assert.ok(app.includes("const plancher = iso =>"));
- assert.ok(app.includes("plancher(nextDay&&delivDay"));
- assert.ok(app.includes("const startIso=first?plancher(firstStart)"));
+ // 22/12/2026 (drift constaté, Laurent) : enveloppé depuis dans departureAfterDelivery(...).
+ assert.ok(app.includes("plancher(departureAfterDelivery(nextDay&&delivDay"));
+ // 22/12/2026 (drift constaté, Laurent) : enveloppé depuis dans un ternaire inferredReturn?...:first?... et
+ // dans departureAfterDelivery(...), même esprit (estimation réaliste du départ) qu'au moment de l'écriture.
+ assert.ok(app.includes("first?plancher(departureAfterDelivery(firstStart))"));
 });
 
 test('suivi GPS : reprise au premier plan, cadence de 10 min et détection d’arrivée suspendue en roulant',()=>{
@@ -225,8 +235,11 @@ test('suivi GPS : reprise au premier plan, cadence de 10 min et détection d’a
  assert.ok(app.includes('suiviReprise = true; setTimeout(() => { suiviReprise = false; }, 20000); suiviMaj();'));
  assert.ok(app.includes('if (!suiviRefus && !document.hidden && gpsDisponible)'));
  assert.ok(app.includes('missions.length ? (echantillonDu ? SUIVI_CONVOYAGE_INTERVALLE_MS'));
- assert.ok(app.includes('suiviTimer = setTimeout(() => { suiviTimer = null; suiviMaj(true); }, delay)'));
- assert.ok(app.includes('{ enableHighAccuracy: false, maximumAge: 5 * 60000, timeout: 25000 }'));
+ // 22/12/2026 (drift constaté, Laurent) : suiviMaj() ne prend plus d'argument (le paramètre booléen a été retiré).
+ assert.ok(app.includes('suiviTimer = setTimeout(() => { suiviTimer = null; suiviMaj(); }, delay)'));
+ // 22/12/2026 (drift constaté, Laurent) : maximumAge passé de 5 min à 0 (une position fraîche systématique
+ // à chaque échantillon, plutôt qu'une position potentiellement réutilisée jusqu'à 5 min, cf. echantillonDu).
+ assert.ok(app.includes('{ enableHighAccuracy: false, maximumAge: 0, timeout: 25000 }'));
  assert.ok(!app.includes('watchPosition(suiviTraiter'));
  assert.ok(app.includes("vit > 3"));
 });
