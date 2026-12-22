@@ -3672,7 +3672,24 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
               ...(inferredReturn?{convoyageSansPeageAVerifier:true,deadlineEstimated:true}:{}),
               windowKind:'departure',windowStartMs:Date.parse(startIso),windowEndMs:endMs});
           }
-        }else if(deliveryDate)tasks.push({...retourBase,label:'Retour',siteCloseMinutes:closeFor(origT.delivery_end),earliestDeparture:plancher(departureAfterDelivery(deliveryStartIso||deliveryDate)),...(deliveryStartIso?{windowKind:'departure',windowStartMs:Date.parse(plancher(departureAfterDelivery(deliveryStartIso))),windowEndMs:deliveryEndMs}:{})});
+        }else if(deliveryDate){
+          // 22/12/2026 (Laurent : Retour Cessy→Epagny Metz-Tessy « jamais de transport » ; mission DriiveMe
+          // sans delivery_start, delivery_end = repli générique 23:59 posé par parseListe — jamais une heure
+          // réelle, cf. commentaire arriveeTxt() plus haut) : utiliser ce repli tel quel comme earliestDeparture
+          // place le départ du Retour à ~minuit, ce qui fait rejeter presque tous les trajets réels comme
+          // « hors plage de jour ». Seul le cas multi-jours (inferredReturn ci-dessus) estimait déjà un
+          // départ réaliste (prise en charge + durée de trajet connue + marge) quand la livraison n'a pas
+          // d'heure réelle — même traitement ici pour le cas mono-jour.
+          const unknownDeliveryTime=!transportPlannedReturn&&deliveryStartFloor===null;
+          const routeHoursSingle=Number(routes.get(m)?.valeur);
+          const knownDurationSingle=Number.isFinite(routeHoursSingle)&&routeHoursSingle>0;
+          const pickupFloorSingle=Math.max(Date.parse(parisIso(dPlan,9,0))||0,Date.parse(origT.pickup_start||'')||0);
+          const estimatedMsSingle=pickupFloorSingle+(knownDurationSingle?routeHoursSingle*3600000:0)+2*securityMarginMin*60000;
+          const earliestSingle=unknownDeliveryTime?plancher(departureAfterDelivery(new Date(estimatedMsSingle).toISOString())):plancher(departureAfterDelivery(deliveryStartIso||deliveryDate));
+          tasks.push({...retourBase,label:'Retour',siteCloseMinutes:closeFor(origT.delivery_end),earliestDeparture:earliestSingle,
+            ...(unknownDeliveryTime?{convoyageSansPeageAVerifier:true,deadlineEstimated:true}:{}),
+            ...(deliveryStartIso?{windowKind:'departure',windowStartMs:Date.parse(plancher(departureAfterDelivery(deliveryStartIso))),windowEndMs:deliveryEndMs}:{})});
+        }
         if(liveReroutePosition&&livePositions.Aller&&livePositions.Aller.earliest===new Date(liveRerouteAt).toISOString()){
           const target=tasks.find(task=>task.label==='Aller');
           if(target){
