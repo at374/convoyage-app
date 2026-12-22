@@ -528,6 +528,25 @@ async function listerUtilisateursHiflowActifs(url, key) {
   return [...new Set(rows.map((row) => row.user_id))];
 }
 
+// 22/12/2026 (Laurent : « peux tu inclure les pays étrangers avec hiflow et rajoutant aussi les filtres
+// modifiables ») : contrairement à DriiveMe (pays_actifs, sweep étranger désactivé par défaut), Hiflow
+// balaie déjà ces 4 régions à chaque cycle sans réglage — le défaut en base (migration 007) est donc la
+// liste COMPLÈTE, pour ne rien changer tant que Laurent n'a rien décoché dans les Réglages. Repli sur la
+// liste complète (comportement historique, aucune région ignorée) si la colonne n'existe pas encore, si la
+// ligne est absente, ou si la valeur lue n'est pas un tableau exploitable.
+const REGIONS_ETRANGERES_HIFLOW = ['DOM-TOM', 'Wallonie', 'Flandre', 'Bruxelles-Capitale'];
+async function lireRegionsEtrangeresActives(url, key, userId) {
+  const r = await fetch(`${url}/rest/v1/reglages?user_id=eq.${userId}&select=hiflow_regions_etrangeres`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
+  if (!r.ok) return REGIONS_ETRANGERES_HIFLOW;
+  const rows = await r.json().catch(() => null);
+  const v = rows && rows[0] && rows[0].hiflow_regions_etrangeres;
+  if (!Array.isArray(v)) return REGIONS_ETRANGERES_HIFLOW;
+  const connues = new Set(REGIONS_ETRANGERES_HIFLOW);
+  return v.filter((r2) => connues.has(r2));
+}
+
 async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   const [cred] = await supabaseRpc(SUPABASE_URL, SERVICE_KEY, 'lire_identifiant_plateforme', { p_user_id: USER_ID, p_platform: PLATFORM });
   if (!cred || !cred.email || !cred.password) throw new Error('aucun identifiant Hiflow enregistré pour cet utilisateur');
@@ -544,7 +563,18 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteBucket, devisBucket, audit);
     await loginHiflow(page, cred.email, cred.password);
     await lireMesTrajets(page, resaBucket);
+    const regionsEtrangeresActives = await lireRegionsEtrangeresActives(SUPABASE_URL, SERVICE_KEY, USER_ID).catch(() => REGIONS_ETRANGERES_HIFLOW);
     for (const region of REGIONS) {
+      // 22/12/2026 : région étrangère décochée dans les Réglages — ignorée ce cycle, sans compter comme un
+      // échec (regionsOk++ : rien n'a été tenté, donc rien n'a pu échouer). Le nettoyage régional
+      // (reconcileRegion) ne s'applique de toute façon qu'aux régions présentes dans REGION_DEPARTMENTS,
+      // qui ne contient aucune des régions étrangères : les ignorer ici ne change rien à cette logique.
+      if (REGIONS_ETRANGERES_HIFLOW.includes(region) && !regionsEtrangeresActives.includes(region)) {
+        regionsOk++;
+        regionResults.push(`${region}: désactivée (réglages)`);
+        console.log(`[hiflow-sync] région ${region} désactivée dans les réglages — scan ignoré ce cycle`);
+        continue;
+      }
       const regionStartedAt = new Date().toISOString();
       audit.current = { responses: 0, raw: 0, parsed: 0, oversize: 0, rejected: 0, errors: 0, pending: 0, repeated: 0, pages: new Set(), ids: new Set() };
       try {

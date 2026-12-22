@@ -1893,12 +1893,20 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     } catch (_) { /* pas de connexion ou fichier indisponible : on retentera au prochain démarrage */ }
   }
   function vueReglages() {
-    const r = { statut: 'micro', taux_cotisations: 21.2, cout_km: 0, prix_minimum: 0, alertes_nouvelles: true, alertes_prix: true, domicile_ville: null, domicile_lat: null, domicile_lng: null, cout_transport_km: 0.12, vitesse_liaison: 60, marge_minutes: 60, rayon_retour_km: 60, attente_max_h: 24, carte_sncf: 'aucune', trottinette: false, region_prioritaire: '', pays_actifs: [], ...(etat.reglages || {}) };
+    const r = { statut: 'micro', taux_cotisations: 21.2, cout_km: 0, prix_minimum: 0, alertes_nouvelles: true, alertes_prix: true, domicile_ville: null, domicile_lat: null, domicile_lng: null, cout_transport_km: 0.12, vitesse_liaison: 60, marge_minutes: 60, rayon_retour_km: 60, attente_max_h: 24, carte_sncf: 'aucune', trottinette: false, region_prioritaire: '', hiflow_regions_etrangeres: ['DOM-TOM', 'Wallonie', 'Flandre', 'Bruxelles-Capitale'], pays_actifs: [], ...(etat.reglages || {}) };
     // 05/12/2026 (Laurent : « on peut maintenant intégrer les missions à l'étranger car certains convoyeurs
     // les font », « les filtres pays seront intégrés à Convoyage Ultra ») : mêmes 8 pays que la liste de
     // villes-pivots côté robot (server/driiveme-sync-deploy/driiveme-vendor/geo-villes-etranger.js) et que la
     // contrainte SQL (reglages.pays_actifs) — à tenir synchronisés si cette liste est étendue un jour.
     const PAYS_DRIIVEME = { CH: 'Suisse', BE: 'Belgique', LU: 'Luxembourg', DE: 'Allemagne (zone frontalière)', IT: 'Italie (zone frontalière)', ES: 'Espagne (zone frontalière)', MC: 'Monaco', AD: 'Andorre' };
+    // 22/12/2026 (Laurent : « peux tu inclure les pays étrangers avec hiflow et rajoutant aussi les filtres
+    // modifiables », défaut confirmé « tout reste actif », granularité confirmée « une case par région ») :
+    // contrairement à PAYS_DRIIVEME ci-dessus (désactivé par défaut), Hiflow balaie déjà ces 4 régions à
+    // chaque cycle sans réglage — décocher une case ici l'exclut du prochain cycle, cocher ne change rien
+    // (comportement historique). À tenir synchronisé avec REGIONS_ETRANGERES_HIFLOW côté
+    // server/hiflow-sync-deploy/hiflow-sync.cjs et la contrainte SQL (reglages.hiflow_regions_etrangeres,
+    // migration 007_regions_etrangeres.sql) si cette liste est étendue un jour.
+    const HIFLOW_REGIONS_ETRANGERES = { 'Wallonie': 'Wallonie (Belgique)', 'Flandre': 'Flandre (Belgique)', 'Bruxelles-Capitale': 'Bruxelles-Capitale (Belgique)', 'DOM-TOM': 'DOM-TOM' };
     $('ecran').innerHTML = `<div class="carte plusFiltres"><h2>Rentabilité</h2>
       <label for="rStatut">Statut</label><select id="rStatut"><option value="micro">Micro-entrepreneur</option><option value="autre">Autre statut</option></select>
       <label for="rTaux">Taux de cotisations (%)</label><input id="rTaux" type="number" step="0.1" min="0" max="60" inputmode="decimal">
@@ -1910,10 +1918,13 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       <label for="rAdr">Adresse de ton domicile (numéro, rue, code postal, ville) : point de départ et de retour</label><input id="rAdr" autocomplete="street-address" placeholder="ex. 12 rue de la Gare 74000 Annecy">
       <p class="doux" id="rAdrEtat">L’adresse complète est enregistrée dans tes réglages privés et synchronisée entre tes appareils pour calculer les départs et retours depuis ta porte. Le service public d’adresses (IGN / Géoplateforme) reçoit l’adresse pour la localiser.</p>
       <label for="rRegion">Ta région (relue en priorité sur DriiveMe)</label><select id="rRegion"><option value="">Aucune — rotation nationale normale (DriiveMe met jusqu’à ~8h à tout relire)</option>${Object.entries(G.REGIONS).map(([code, nom]) => `<option value="${code}">${esc(nom)}</option>`).join('')}</select>
-      <p class="doux">DriiveMe relit toute la France en tournant département par département (~8h pour un tour complet) : en choisissant ta région, elle est relue en boucle toutes les ~30 min en plus de cette rotation normale, sans y toucher. Hiflow n’est pas concerné : il relit déjà toutes les régions à chaque passage.</p>
+      <p class="doux">DriiveMe relit toute la France en tournant département par département (~8h pour un tour complet) : en choisissant ta région, elle est relue en boucle toutes les ~30 min en plus de cette rotation normale, sans y toucher. Hiflow n’est pas concerné par cette rotation : il relit déjà toutes les régions françaises à chaque passage.</p>
       <label>Missions DriiveMe à l’étranger (pays à relire en plus de la France)</label>
       <div id="rPaysBox">${Object.entries(PAYS_DRIIVEME).map(([code, nom]) => `<label><input type="checkbox" class="rPays" value="${code}" style="width:auto;min-height:0"> ${esc(nom)}</label>`).join('')}</div>
       <p class="doux">Désactivé par défaut (aucune case cochée). Chaque pays coché est relu en boucle, séparément de la rotation nationale, sur quelques villes-pivots proches de la frontière française — à un rythme volontairement prudent pour ne pas se faire bloquer par DriiveMe.</p>
+      <label>Missions Hiflow à l’étranger (régions relues à chaque passage, comme le reste de la France)</label>
+      <div id="rHiflowRegionsBox">${Object.entries(HIFLOW_REGIONS_ETRANGERES).map(([code, nom]) => `<label><input type="checkbox" class="hRegion" value="${code}" style="width:auto;min-height:0"> ${esc(nom)}</label>`).join('')}</div>
+      <p class="doux">Activé par défaut (toutes les cases cochées) : rien ne change tant que tu ne décoches rien. Décoche une région pour que Hiflow arrête de la relire à chaque cycle de 10 minutes.</p>
       <label for="rTr">Coût des transports de liaison (€/km : train, car, covoiturage)</label><input id="rTr" type="number" step="0.01" min="0" max="2" inputmode="decimal">
       <label for="rVit">Vitesse moyenne porte à porte de ces liaisons (km/h)</label><input id="rVit" type="number" step="1" min="10" max="300" inputmode="numeric">
       <label for="rMarge">Marge de sécurité entre deux missions (minutes)</label><input id="rMarge" type="number" step="5" min="0" max="600" inputmode="numeric">
@@ -1943,6 +1954,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       <p class="doux" style="text-align:center">Convoyage Ultra · outil d’aide à la décision : aucune mission n’est acceptée à ta place.</p>`;
     $('rStatut').value = r.statut; $('rTaux').value = r.taux_cotisations; $('rKm').value = r.cout_km; $('rMin').value = r.prix_minimum; $('rNv').checked = !!r.alertes_nouvelles; $('rRegion').value = r.region_prioritaire || '';
     { const actifs = new Set(Array.isArray(r.pays_actifs) ? r.pays_actifs : []); document.querySelectorAll('.rPays').forEach((c) => { c.checked = actifs.has(c.value); }); }
+    { const actifs = new Set(Array.isArray(r.hiflow_regions_etrangeres) ? r.hiflow_regions_etrangeres : Object.keys(HIFLOW_REGIONS_ETRANGERES)); document.querySelectorAll('.hRegion').forEach((c) => { c.checked = actifs.has(c.value); }); }
     { const C = window.CPTransportCoverage, H = window.CPTransportHub, inv = $('rCouvInv');
       if (C && inv) { C.renderInventory(inv, C.inventory(window.CPAccount?.storage));
         try { const last = JSON.parse(globalThis.CPAccount?.storage?.getItem(C.STORE) || '{}').lastReport; if (last) $('rDiagOut').textContent = C.reportText(last, C.inventory(window.CPAccount?.storage)); } catch (_) {}
@@ -1969,6 +1981,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       const v = { statut: $('rStatut').value, taux_cotisations: Number($('rTaux').value), cout_km: Number($('rKm').value), prix_minimum: Number($('rMin').value), alertes_nouvelles: $('rNv').checked, alertes_prix: false,
         cout_transport_km: Number($('rTr').value), vitesse_liaison: Number($('rVit').value), marge_minutes: Math.round(Number($('rMarge').value)), rayon_retour_km: Math.round(Number($('rRayon').value)), attente_max_h: Math.round(Number($('rAtt').value)), carte_sncf: $('rSncf').value, trottinette: $('rTrot').checked,
         region_prioritaire: $('rRegion').value || null,
+        hiflow_regions_etrangeres: [...document.querySelectorAll('.hRegion')].filter((c) => c.checked).map((c) => c.value),
         pays_actifs: [...document.querySelectorAll('.rPays')].filter((c) => c.checked).map((c) => c.value) };
       if (!(v.taux_cotisations >= 0 && v.taux_cotisations <= 60) || !(v.cout_km >= 0 && v.cout_km <= 5) || !(v.prix_minimum >= 0)) return toast('Valeurs hors limites');
       if (!(v.cout_transport_km >= 0 && v.cout_transport_km <= 2) || !(v.vitesse_liaison >= 10 && v.vitesse_liaison <= 300) || !(v.marge_minutes >= 0 && v.marge_minutes <= 600) || !(v.rayon_retour_km >= 1 && v.rayon_retour_km <= 500) || !(v.attente_max_h >= 1 && v.attente_max_h <= 96)) return toast('Valeurs de liaison hors limites');
