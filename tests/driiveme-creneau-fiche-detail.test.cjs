@@ -126,8 +126,12 @@ test('parseInfos (adresse précise + véhicule) est appelée sur la même fiche 
 });
 
 test('adresse et véhicule lus sont fusionnés dans la mission sans écraser un champ déjà présent par un vide', () => {
-  assert.match(source, /if \(infos\.origin_address\) \{ m\.origin_address = infos\.origin_address; m\.origin = \{ \.\.\.\(m\.origin \|\| \{\}\), \.\.\.infos\.origin \}; adresseTrouvee = true; \}/);
-  assert.match(source, /if \(infos\.destination_address\) \{ m\.destination_address = infos\.destination_address; m\.destination = \{ \.\.\.\(m\.destination \|\| \{\}\), \.\.\.infos\.destination \}; adresseTrouvee = true; \}/);
+  // 10/12/2026 (drift constaté le 22/12/2026, Laurent : regex devenues obsolètes) : ces deux blocs mettent
+  // désormais aussi à jour from/from_department (resp. to/to_department) quand la ville est connue — ajouté
+  // depuis l'écriture initiale de ce test, sans toucher au comportement « jamais d'écrasement par un vide »
+  // vérifié ici.
+  assert.match(source, /if \(infos\.origin_address\) \{ m\.origin_address = infos\.origin_address; m\.origin = \{ \.\.\.\(m\.origin \|\| \{\}\), \.\.\.infos\.origin \}; if \(infos\.origin\.city\) \{ m\.from = infos\.origin\.city; m\.from_department = CPDriiveMe\.depLieu\(m\.origin\); \} adresseTrouvee = true; \}/);
+  assert.match(source, /if \(infos\.destination_address\) \{ m\.destination_address = infos\.destination_address; m\.destination = \{ \.\.\.\(m\.destination \|\| \{\}\), \.\.\.infos\.destination \}; if \(infos\.destination\.city\) \{ m\.to = infos\.destination\.city; m\.to_department = CPDriiveMe\.depLieu\(m\.destination\); \} adresseTrouvee = true; \}/);
   assert.match(source, /if \(infos\.vehicle\) m\.vehicle = infos\.vehicle;/);
 });
 
@@ -137,7 +141,12 @@ test('une mission déjà connue mais toujours sans adresse OU sans véhicule est
   // absent n'était jamais resélectionnée pour une nouvelle visite — le véhicule compte désormais autant
   // que l'adresse dans l'éligibilité au rattrapage.
   assert.match(source, /select=external_id,origin,destination,origin_address,destination_address,adresse_tentatives,vehicle/);
-  assert.match(source, /aRelire = lignes\.filter\(\(x\) => \(!\(x\.origin && x\.origin\.street\) \|\| !\(x\.destination && x\.destination\.street\) \|\| !vehiculeComplet\(x\.vehicle\)\) && \(Number\(x\.adresse_tentatives\) \|\| 0\) < MAX_TENTATIVES_ADRESSE\)/);
+  // 19/12/2026 (drift constaté le 22/12/2026, Laurent) : aRelire ne filtre plus que sur adresse/véhicule
+  // manquants — le plafond MAX_TENTATIVES_ADRESSE qui vivait ici est maintenant appliqué séparément plus bas
+  // (normales/epuisees), pour que les fiches ayant épuisé leurs tentatives soient quand même retentées de
+  // temps en temps (par roulement, cf. epuisees/reprises) plutôt que plus jamais retentées du tout.
+  assert.match(source, /aRelire = lignes\.filter\(\(x\) => \(!\(x\.origin && x\.origin\.street\) \|\| !\(x\.destination && x\.destination\.street\) \|\| !vehiculeComplet\(x\.vehicle\)\)\s*\);/);
+  assert.match(source, /const normales = incompletes\.filter\(x => \(Number\(x\.adresse_tentatives\)\|\|0\) < MAX_TENTATIVES_ADRESSE\);/);
   // 06/12/2026 : le rattrapage n'est plus simplement concaténé après le neuf (voir plus bas, test dédié) —
   // il a désormais un quota réservé, garanti même quand les missions neuves saturent l'appel à elles seules.
   assert.match(source, /const rattrapagePris = idsARattraper\.slice\(0, DETAIL_MAX_PAR_APPEL - nouveauxPris\.length\);/);
@@ -149,8 +158,11 @@ test('le véhicule déjà connu de Supabase est reporté d’un tour à l’autr
 });
 
 test('le rattrapage est plafonné par mission (adresse_tentatives) et ne retente plus au-delà de MAX_TENTATIVES_ADRESSE', () => {
-  assert.match(source, /\(Number\(x\.adresse_tentatives\) \|\| 0\) < MAX_TENTATIVES_ADRESSE/);
-  assert.match(source, /if \(!adresseTrouvee\) tentativesAJour\[id\] = \(tentativesExistantes\.get\(id\) \|\| 0\) \+ 1;/);
+  assert.match(source, /\(Number\(x\.adresse_tentatives\)\|\|0\) < MAX_TENTATIVES_ADRESSE/);
+  // 19/12/2026 (drift constaté le 22/12/2026, Laurent) : le compteur est désormais lui-même plafonné à
+  // MAX_TENTATIVES_ADRESSE (Math.min) — avant, rien n'empêchait adresse_tentatives de grimper indéfiniment
+  // au-delà du seuil sur une fiche qui résiste.
+  assert.match(source, /if \(!adresseTrouvee\) tentativesAJour\[id\] = Math\.min\(MAX_TENTATIVES_ADRESSE, \(tentativesExistantes\.get\(id\) \|\| 0\) \+ 1\);/);
 });
 
 test('adresse_tentatives est envoyée explicitement sur CHAQUE ligne de l\'upsert (jamais une clé absente sur certaines lignes du même envoi groupé)', () => {
@@ -250,7 +262,9 @@ test('le recontrôle des anciennes fiches lit désormais adresse/véhicule/horai
   const start = source.indexOf('Recontrôle borné des anciennes fiches');
   assert.ok(start >= 0, 'bloc de recontrôle introuvable');
   const bloc = source.slice(start, start + 6500);
-  assert.match(bloc, /select:'external_id,detail_url,last_seen_at,origin,destination,origin_address,destination_address,vehicle,horaires,adresse_tentatives'/);
+  // 19/12/2026 (drift constaté le 22/12/2026, Laurent) : pickup_start ajouté à la sélection, utilisé pour
+  // ancrer parseDetail sur le bon mois (comme le bloc principal utilise m.dates.pickup_start).
+  assert.match(bloc, /select:'external_id,detail_url,last_seen_at,pickup_start,origin,destination,origin_address,destination_address,vehicle,horaires,adresse_tentatives'/);
 });
 
 test('le recontrôle des anciennes fiches extrait désormais adresse/véhicule/horaires de la page déjà récupérée (parseInfos/parseHoraires), au lieu de la jeter', () => {
@@ -269,8 +283,12 @@ test('le recontrôle des anciennes fiches fait progresser adresse_tentatives (pl
 test('le recontrôle des anciennes fiches n\'écrase jamais un champ déjà présent par un vide (origin/destination/vehicle/horaires)', () => {
   const start = source.indexOf('Recontrôle borné des anciennes fiches');
   const bloc = source.slice(start, start + 6500);
-  assert.match(bloc, /if \(infos\.origin_address && !\(m\.origin && m\.origin\.street\)\)/);
-  assert.match(bloc, /if \(infos\.destination_address && !\(m\.destination && m\.destination\.street\)\)/);
+  // 19/12/2026 (drift constaté le 22/12/2026, Laurent) : la garde n'est plus « pas déjà présent » mais
+  // « parseInfos a bien trouvé une ville » (infos.origin?.city) — toujours une fusion (patchBody.origin =
+  // {...(m.origin||{}), ...infos.origin}), jamais un remplacement par du vide : seule change la condition qui
+  // déclenche le rafraîchissement, pour permettre de corriger une adresse déjà présente mais incomplète.
+  assert.match(bloc, /if \(infos\.origin_address && infos\.origin\?\.city\) \{ patchBody\.origin_address = infos\.origin_address; patchBody\.origin = \{ \.\.\.\(m\.origin \|\| \{\}\), \.\.\.infos\.origin \};/);
+  assert.match(bloc, /if \(infos\.destination_address && infos\.destination\?\.city\) \{ patchBody\.destination_address = infos\.destination_address; patchBody\.destination = \{ \.\.\.\(m\.destination \|\| \{\}\), \.\.\.infos\.destination \};/);
   assert.match(bloc, /if \(infos\.vehicle && !vehiculeComplet\(m\.vehicle\)\) patchBody\.vehicle = infos\.vehicle;/);
   assert.match(bloc, /if \(horaires && !\(m\.horaires && typeof m\.horaires === 'object' && Object\.keys\(m\.horaires\)\.length\)\) patchBody\.horaires = horaires;/);
 });
@@ -281,7 +299,7 @@ test('les horaires déjà connus de Supabase sont reportés d\'un tour à l\'aut
 });
 
 test('l\'absence d\'horaires (mission sur un seul jour) ne déclenche pas de rattrapage supplémentaire : seuls adresse et véhicule restent les critères de aRelire', () => {
-  assert.match(source, /aRelire = lignes\.filter\(\(x\) => \(!\(x\.origin && x\.origin\.street\) \|\| !\(x\.destination && x\.destination\.street\) \|\| !vehiculeComplet\(x\.vehicle\)\) && \(Number\(x\.adresse_tentatives\) \|\| 0\) < MAX_TENTATIVES_ADRESSE\)/);
+  assert.match(source, /aRelire = lignes\.filter\(\(x\) => \(!\(x\.origin && x\.origin\.street\) \|\| !\(x\.destination && x\.destination\.street\) \|\| !vehiculeComplet\(x\.vehicle\)\)\s*\);/);
 });
 
 test('la colonne horaires est envoyée à Supabase (sanitizer sync-core + COLUMNS) et survit à la construction de la ligne', () => {

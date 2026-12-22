@@ -8,7 +8,9 @@ const fs=require('node:fs');
 const src=fs.readFileSync(require.resolve('../app.js'),'utf8');
 
 test('kmDeMoi (filtre et tri par distance) exclut le repli "departement", comme kmVolOiseau (affichage)', () => {
-  const m = src.match(/const kmDeMoi = m => \{[^}]*\};/);
+  // 22/12/2026 (drift constaté, Laurent) : kmDeMoi est devenue une function déclarée (plus une const fléchée)
+  // depuis l'écriture initiale de ce test, sans changer le comportement vérifié ici.
+  const m = src.match(/function kmDeMoi\(m\) \{[^}]*\}/);
   assert.ok(m, 'définition de kmDeMoi introuvable');
   assert.match(m[0], /c && c\.precision !== 'departement'/, 'kmDeMoi doit ignorer un repli trop grossier, pas seulement kmVolOiseau');
 });

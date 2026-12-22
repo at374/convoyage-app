@@ -80,14 +80,21 @@ function idxByNorm() {
 
 function dist(a, b, c, d) { const R = 6371, t = Math.PI / 180, x = (c - a) * t, y = (d - b) * t, h = Math.sin(x / 2) ** 2 + Math.cos(a * t) * Math.cos(c * t) * Math.sin(y / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
 
-test('la grille AREA locale reste disponible, parse integralement par regex (955 relations)', () => {
+// 22/12/2026 (echec constate, Laurent) : AREA_PATH pointe un fichier temporaire d'une session passee
+// (scratchpad/<id-session>/...), jamais commite dans le depot (extraction texte d'un PDF officiel, non
+// redistribuable) -- il n'existe donc plus dans une session/sandbox fraiche. Les deux tests ci-dessous
+// restent l'audit exhaustif a relancer manuellement si ce fichier est reconstitue (voir le commentaire
+// d'en-tete), mais ne doivent plus faire echouer la suite complete faute de ce fichier ephemere.
+const grilleDisponible = fs.existsSync(AREA_PATH);
+
+test('la grille AREA locale reste disponible, parse integralement par regex (955 relations)', { skip: !grilleDisponible && 'fichier scratchpad ephemere absent (audit a relancer manuellement)' }, () => {
   const lines = fs.readFileSync(AREA_PATH, 'utf8').split('\n');
   let ok = 0;
   for (const l of lines) { if (!/^\s*\d+/.test(l)) continue; if (RE.test(l)) ok++; }
   assert.equal(ok, 955);
 });
 
-test('grille AREA complete : 0 divergence de prix sur toutes les relations point-a-point resolvables', () => {
+test('grille AREA complete : 0 divergence de prix sur toutes les relations point-a-point resolvables', { skip: !grilleDisponible && 'fichier scratchpad ephemere absent (audit a relancer manuellement)' }, () => {
   const lines = fs.readFileSync(AREA_PATH, 'utf8').split('\n');
   const prix = decoderPrix();
   const idx = idxByNorm();
