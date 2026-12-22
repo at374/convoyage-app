@@ -950,6 +950,38 @@ test('le fournisseur SNCF charge le TER K21 avec la limite des fiches mission',a
  assert.ok(assessed.reasons.includes('horaire GTFS non confirmé en temps réel'));
 });
 
+test('le fournisseur SNCF : une mission hors de la fenêtre de ~8 jours publiée (« Calendrier SNCF non publié ») ne lève pas d\'erreur — un trajet trouvé par ailleurs ne doit pas afficher cette anomalie structurelle', async()=>{
+ // 22/12/2026 (Laurent : « ❌ SNCF : Calendrier SNCF non publié pour 2027-01-11 » affiché comme anomalie
+ // alors qu'un trajet avait quand même été trouvé pour cette mission par un autre moyen) : sncf-fallback.js
+ // ne publie qu'une fenêtre glissante d'environ 8 jours (refresh_sncf_fallback.py) — une mission au-delà
+ // déclenche ce message pour TOUTE mission suffisamment lointaine, structurellement, jamais une vraie panne
+ // réseau/parsing. run() doit renvoyer [] (silencieux, comme un moteur hors zone) plutôt que de lever cette
+ // erreur précise, pour que le panneau diagnostic ne la remonte plus comme anomalie.
+ const fallback=require('../sncf-fallback.js');
+ const manifest={schemaVersion:1,sourceSha256:'a'.repeat(64),dates:{},sourceVersion:'test',licenseUrl:'https://example.test'};
+ const {sncf}=H.makeProviders({CPSncfFallback:fallback},{
+  fetcher:async url=>new Response(JSON.stringify(String(url).includes('manifest')?manifest:{}))
+ });
+ const journeys=await sncf.run({
+  fromName:'Epagny Metz-Tessy',fromCity:'Epagny Metz-Tessy',toName:'Seynod',toCity:'Seynod',
+  from:{lat:45.9243,lon:6.0820},to:{lat:45.8857,lon:6.1183},
+  latestArrival:'2027-01-11T16:00:00+01:00',marginMinutes:15
+ });
+ assert.deepEqual(journeys,[]);
+});
+
+test('le fournisseur SNCF : une vraie panne (réseau, catalogue invalide…) reste bien remontée comme anomalie', async()=>{
+ const fallback=require('../sncf-fallback.js');
+ const {sncf}=H.makeProviders({CPSncfFallback:fallback},{
+  fetcher:async()=>{throw new Error('panne réseau simulée');}
+ });
+ await assert.rejects(sncf.run({
+  fromName:'Epagny Metz-Tessy',fromCity:'Epagny Metz-Tessy',toName:'Seynod',toCity:'Seynod',
+  from:{lat:45.9243,lon:6.0820},to:{lat:45.8857,lon:6.1183},
+  latestArrival:'2027-01-11T16:00:00+01:00',marginMinutes:15
+ }), /panne réseau simulée/);
+});
+
 test('les budgets locaux GTFS tiennent compte du poids de chaque archive',()=>{
  const feedSizes=new Map([['mreso-gresivaudan.zip',239*1024],['mreso-grenoble.zip',6*1024*1024]]);
  const providers=H.makeProviders({CPGTFSLoader:{loadResource(){}},CPGTFSIndex:{nearbyDirectTrips(){}}},{feedSizes});
@@ -2078,6 +2110,29 @@ test('une liaison initiale éloignée compare le bus local avant toute requête 
  assert.equal(completed.legs.some(l=>l.kind==='walk'),false);
  assert.deepEqual(H.missingWalkLabels(completed,task),[]);
 });
+
+test('substitution bus local sans résultat : la fiche reste courte, sans le détail par moteur (console uniquement)',async()=>{
+ // 22/12/2026 (Laurent, capture d'écran : un pavé « moteurs : local_zou-transdev-rail=non concerné,
+ // local_eau-dolle-express=non concerné, … » listant des dizaines de réseaux hors zone s'affichait
+ // directement dans la fiche de mission) : seul un résumé court doit atterrir dans `missing` (affiché
+ // directement) ; le détail par moteur part en console.debug, jamais dans la fiche.
+ const farStop={lat:HOME.lat+0.04,lon:HOME.lon};
+ const destination=MISSION;
+ const vehicle=bus(at(7,50),at(8,20),farStop,destination,{provider:'SNCF',line:'TER'});
+ vehicle.mode='Train';
+ const router={route:async()=>({status:'unavailable'})};
+ const regional={enabled:()=>true,run:async()=>[]};
+ const task={label:'Aller',from:HOME,to:destination,latestArrival:at(9,0),walkMaxMeters:3000};
+ const completed=await H.completeWalks({source:'SNCF',legs:[vehicle],missing:[]},task,router,null,regional);
+ // completed.missing alimente directement j.statusDetail (affiché tel quel dans la fiche, cf.
+ // '⚠️ Non confirmé : '+j.statusDetail) — c'est ce tableau, pas missingWalkLabels() (qui catégorise et
+ // reformule), qu'il faut vérifier pour s'assurer que rien de verbeux n'atteint la fiche.
+ const sub=(completed.missing||[]).find(l=>l.includes('substitution bus local sans résultat exploitable'));
+ assert.ok(sub,'la raison courte doit être présente');
+ assert.ok(!sub.includes('moteurs'),'le détail par moteur ne doit pas apparaître dans la fiche');
+ assert.ok(!sub.includes('requête'),'le détail de requête ne doit pas apparaître dans la fiche');
+});
+
 test('Rémi · les départements partagent une requête par flux et gardent les horaires si le flux échoue',async t=>{
  const now=Date.parse('2026-12-12T08:00:00Z');
  t.mock.method(Date,'now',()=>now);

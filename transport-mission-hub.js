@@ -584,11 +584,18 @@ async function completeWalks(j,task,router,scooter,regional){
    }
   }
   if(!best){
+   // 22/12/2026 (Laurent : « pourquoi ça apparaît directement dans les fiches » — ce détail par moteur,
+   // ajouté le 21/12/2026 pour une investigation précise (Échirolles → Grenoble), listait TOUS les moteurs
+   // locaux de toute la France, la plupart « non concerné » car hors zone, sans rapport avec ce trajet :
+   // contrairement aux autres raisons de `missing` (courtes, une par ligne), celle-ci à elle seule faisait
+   // plusieurs lignes dans la fiche. Le détail reste utile pour investiguer, mais seulement dans les outils
+   // de développement (console) — jamais affiché directement dans la fiche, comme toutes les autres raisons.
    const fmtPt=p=>p&&finite(p.lat)&&finite(p.lon)?p.lat.toFixed(6)+','+p.lon.toFixed(6):'?';
    const perEngine=debugTrace.attempts.map(a=>a.name+'='+(a.enabled===false?'non concerné':a.enabled===true?(a.result===undefined?'en cours/annulé':a.result):a.enabled)).join(', ');
    const stages=['large','tight'].map(s=>debugTrace[s]?s+'[brut:'+debugTrace[s].raw+',avec transport:'+debugTrace[s].withTransit+',dans la fenêtre horaire:'+debugTrace[s].timely+']':null).filter(Boolean).join(' · ');
-   missing.push('🚌 substitution bus local sans résultat exploitable ('+(fromName||'?')+' → '+(toName||'?')+') — requête : '+
-    fmtPt(a)+' → '+fmtPt(b)+' @ '+(subTask.latestArrival||subTask.earliestDeparture||'?')+' · moteurs : '+perEngine+' · '+stages);
+   try{console.debug('[transport-mission-hub] substitution bus local sans résultat — requête : '+
+    fmtPt(a)+' → '+fmtPt(b)+' @ '+(subTask.latestArrival||subTask.earliestDeparture||'?')+' · moteurs : '+perEngine+' · '+stages);}catch(_){}
+   missing.push('🚌 substitution bus local sans résultat exploitable ('+(fromName||'?')+' → '+(toName||'?')+')');
    return null;
   }
 
@@ -4425,7 +4432,18 @@ function makeProviders(r,opts={}){
    const answers=await Promise.allSettled(offsets.map(m=>r.CPSncfFallback.plan({from:{name:task.fromCity||'',point:pt(task.from)},to:{name:task.toCity||'',point:pt(task.to)},
     when:new Date(base+m*60000).toISOString(),arriveBy:w.arriveBy,earliestDeparture:Number.isFinite(earliest)?new Date(earliest).toISOString():undefined,limit:40,transferMinutes:5,signal,fetcher})));
    const successful=answers.filter(a=>a.status==='fulfilled').map(a=>a.value);
-   if(!successful.length)throw answers[0].reason;
+   if(!successful.length){
+    // 22/12/2026 (Laurent : « ❌ SNCF : Calendrier SNCF non publié pour 2027-01-11 » affiché comme anomalie
+    // alors qu'un trajet avait quand même été trouvé par un autre moyen) : sncf-fallback.js ne publie qu'une
+    // fenêtre glissante d'environ 8 jours (refresh_sncf_fallback.py, range(8)) — une mission au-delà de cette
+    // fenêtre déclenche CE message pour TOUTE mission suffisamment lointaine, structurellement, jamais une
+    // vraie panne. Le confondre avec un échec réseau/parsing (qui, lui, peut légitimement priver la mission
+    // d'un trajet réel) en faisait une anomalie systématique et non actionnable dès qu'une mission dépassait
+    // ~1 semaine. Seul ce cas précis est traité comme une absence de résultat silencieuse (comme un moteur
+    // hors zone) ; toute autre erreur SNCF (réseau, catalogue invalide, parsing…) reste remontée normalement.
+    if(answers.every(a=>/^Calendrier SNCF non publié pour /.test(String(a.reason&&a.reason.message))))return [];
+    throw answers[0].reason;
+   }
    const best=new Map();
    for(const a of successful)for(const it of a.itineraries||[]){
     // 23/11/2026 : la clé ne retenait que le premier train + son départ, donc deux combinaisons partageant ce
