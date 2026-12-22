@@ -1,7 +1,7 @@
 {
   "operator": "sncf",
   "file": "national-sncf-aura.zip",
-  "sha256": "e57f31f5cd224bbf34aab3c7c7c9a7ed34239bd87ea647c83ca3f26ba04d9b2b",
+  "sha256": "d413dad1371d375b997384f714eae6c029c5753914b95230d177ee3db64d8b8a",
   "bytes": 743232,
   "bounds": [
     44.0,
