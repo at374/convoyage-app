@@ -107,6 +107,40 @@
   const norm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'`\-_.]/g, ' ')
     .replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').replace(/\s+/g, ' ').trim();
 
+  // 23/12/2026 (Laurent, mission 5408704 Sallanches : « j'ai déjà marché à pied de la gare de Sallanches
+  // jusqu'à la prise en charge donc ça se fait » puis « il faudra impérativement mettre un test des adresses
+  // pour celles qui ont une erreur et qui se rapprochent ») : la rue demandée (« Avenue Andrée Lasquin ») et
+  // celle renvoyée par le géocodeur officiel (« Avenue Andre Lasquin », sans le second « e ») ne différaient
+  // que d'une lettre, mais les comparaisons strictes (=== / !==) de chercherPoint() rejetaient quand même la
+  // correspondance, faisant retomber l'app sur le centre-ville. distanceLevenshtein()/texteProche() tolèrent un
+  // petit écart d'orthographe entre deux noms de voie DÉJÀ normalisés (accents enlevés, articles retirés) sans
+  // confondre deux voies réellement différentes : tolérance resserrée pour les noms courts (1 caractère d'écart
+  // à partir de 5 caractères, 2 à partir de 12), où un seul caractère de différence change souvent de voie
+  // (« rue de la paix » / « rue de la paex »).
+  function distanceLevenshtein(a, b) {
+    if (a === b) return 0;
+    const m = a.length, n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    let prev = new Array(n + 1);
+    for (let j = 0; j <= n; j++) prev[j] = j;
+    for (let i = 1; i <= m; i++) {
+      const cur = [i];
+      for (let j = 1; j <= n; j++) {
+        cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] : 1 + Math.min(prev[j - 1], prev[j], cur[j - 1]);
+      }
+      prev = cur;
+    }
+    return prev[n];
+  }
+  const texteProche = (a, b) => {
+    if (!a || !b) return false;
+    if (a === b) return true;
+    const longueur = Math.max(a.length, b.length);
+    const tolerance = longueur >= 12 ? 2 : longueur >= 5 ? 1 : 0;
+    return distanceLevenshtein(a, b) <= tolerance;
+  };
+
   // Normalisation réservée aux noms de communes (ligatures, apostrophes échappées, CEDEX).
   const countrySuffix = /\s*\(\s*(FR|AL|AD|AT|BE|BA|BG|BY|CH|CY|CZ|DE|DK|EE|ES|FI|GB|GR|HR|HU|IE|IS|IT|LI|LT|LU|LV|MC|MD|ME|MK|MT|NL|NO|PL|PT|RO|RS|RU|SE|SI|SK|SM|TR|UA|VA|XK)\s*\)\s*$/i;
   const normCommune = s => {
@@ -665,7 +699,7 @@
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
       if (['boundary', 'place'].includes(f.class) || f.type === 'administrative') return null;
       const a = f.address || {};
-      if (![a.city, a.town, a.village, a.municipality].some(v => v && norm(v) === norm(x.v))) return null;
+      if (![a.city, a.town, a.village, a.municipality].some(v => v && texteProche(norm(v), norm(x.v)))) return null;
       return { lat, lng, precision: 'adresse' };
     } catch (_) { return null; }
   }
@@ -706,7 +740,7 @@
       const numeroOK = p => String(p.housenumber || '').toLowerCase().replace(/\s/g, '') === numDemande;
       const communeCompatible = p => {
         const communes = [p.city, p.municipality, p.oldcity].filter(Boolean);
-        return !communes.length || communes.some(v => norm(v) === norm(x.v));
+        return !communes.length || communes.some(v => texteProche(norm(v), norm(x.v)));
       };
       if (numero && x.cp) essais.push({ q: [sansLieu.replace(/\b\d{5}\b/g, ''), x.v].filter(Boolean).join(' '), commune: false, sansCP: true });
       if (numero) {
@@ -733,7 +767,7 @@
             const motsVoie = v => norm(v).replace(/\b(?:d|de|du|des|la|le|les|l)\b/g,' ').replace(/\s+/g,' ').trim();
             const demandee = motsVoie(sansLieu.slice(numero.index + numero[0].indexOf(numero[1]) + numero[1].length).replace(/^\s*(?:bis|ter)\b/i,'').replace(/^\s*[,\-–—]\s*/,'').split(/\b\d{5}\b|,/)[0]);
             const trouvee = motsVoie(f.properties.street);
-            if (demandee && trouvee && demandee !== trouvee && !demandee.startsWith(trouvee+' ')) continue;
+            if (demandee && trouvee && !texteProche(demandee, trouvee) && !demandee.startsWith(trouvee+' ')) continue;
           }
           if (precision === 'adresse' || !x.a) return { cle, trouve: true, point };
           if (!meilleur || (meilleur.precision === 'ville' && precision === 'rue')) meilleur = point;
@@ -742,8 +776,8 @@
       if (numero) {
         const motsVoie = v => norm(v).replace(/\b(?:d|de|du|des|la|le|les|l)\b/g,' ').replace(/\s+/g,' ').trim();
         const rue = sansLieu.slice(numero.index + numero[0].indexOf(numero[1]) + numero[1].length).replace(/^\s*(?:bis|ter)\b/i,'').replace(/^\s*[,\-–—]\s*/,'').split(/\b\d{5}\b|,/)[0].trim();
-        const communeOK = p => [p.city,p.municipality,p.oldcity].some(v => v && norm(v) === norm(x.v));
-        const voieOK = v => !!v && motsVoie(v) === motsVoie(rue);
+        const communeOK = p => [p.city,p.municipality,p.oldcity].some(v => v && texteProche(norm(v), norm(x.v)));
+        const voieOK = v => !!v && texteProche(motsVoie(v), motsVoie(rue));
         const base = 'https://data.geopf.fr/geocodage/search?limit=5&q=';
         const rv = await fetchFn(base + encodeURIComponent([motsVoie(rue),x.v].join(' ')) + '&type=street');
         if (rv && rv.ok) {
@@ -768,7 +802,7 @@
         // Fallback: nearest numbered address on the same verified street and commune.
         const normVoie = v => norm(v || '').replace(/\b(?:d|de|du|des|la|le|les|l)\b/g,' ').replace(/\s+/g,' ').trim();
         const rue = sansLieu.slice(numero.index + numero[0].indexOf(numero[1]) + numero[1].length).replace(/^\s*(?:bis|ter)\b/i,'').replace(/^\s*[,\-–—]\s*/,'').split(/\b\d{5}\b|,/)[0].trim();
-        const communeOK = p => [p.city,p.municipality,p.oldcity].some(v=>v&&norm(v)===norm(x.v));
+        const communeOK = p => [p.city,p.municipality,p.oldcity].some(v=>v&&texteProche(norm(v),norm(x.v)));
         const candidats=[];
         for(const q of [[rue,x.cp,x.v],[numero[1],rue,x.cp,x.v]]) {
           const res=await fetchFn('https://data.geopf.fr/geocodage/search?limit=20&type=housenumber&q='+encodeURIComponent(q.filter(Boolean).join(' ')));
@@ -776,7 +810,7 @@
           for(const f of ((await res.json()).features||[])){
             const p=f.properties||{}, [lng,lat]=f.geometry?.coordinates||[];
             const n=/^\d+/.exec(String(p.housenumber||''));
-            if(p.type!=='housenumber'||!(p.score>=0.5)||!n||!communeOK(p)||normVoie(p.street)!==normVoie(rue)||!Number.isFinite(lat)||!Number.isFinite(lng))continue;
+            if(p.type!=='housenumber'||!(p.score>=0.5)||!n||!communeOK(p)||!texteProche(normVoie(p.street),normVoie(rue))||!Number.isFinite(lat)||!Number.isFinite(lng))continue;
             if(x.cp&&String(p.postcode||'')!==String(x.cp))continue;
             candidats.push({lat,lng,precision:'rue',ecart:Math.abs(Number(n[0])-Number(numero[1]))});
           }
@@ -792,7 +826,7 @@
         const res=await fetchFn('https://data.geopf.fr/geocodage/search?limit=10&type=street&q='+encodeURIComponent([rue,x.cp,x.v].filter(Boolean).join(' ')));
         if(res?.ok)for(const f of ((await res.json()).features||[])){
           const p=f.properties||{},[lng,lat]=f.geometry?.coordinates||[];
-          if(p.type==='street'&&p.score>=0.5&&communeOK(p)&&normVoie(p.street||p.name)===normVoie(rue)&&(!x.cp||String(p.postcode)===String(x.cp))&&Number.isFinite(lat)&&Number.isFinite(lng))return {cle,trouve:true,point:{lat,lng,precision:'rue'}};
+          if(p.type==='street'&&p.score>=0.5&&communeOK(p)&&texteProche(normVoie(p.street||p.name),normVoie(rue))&&(!x.cp||String(p.postcode)===String(x.cp))&&Number.isFinite(lat)&&Number.isFinite(lng))return {cle,trouve:true,point:{lat,lng,precision:'rue'}};
         }
         return {cle,trouve:false};
       }
@@ -806,8 +840,8 @@
             const j = await response.json();
             for (const f of (j.features || [])) {
               const p = f.properties || {};
-              if (p.type !== 'street' || !(p.score >= 0.5) || ![p.city,p.municipality,p.oldcity].some(v=>v&&norm(v)===norm(x.v))) continue;
-              if (normaliseVoie(p.name || p.street || '') !== normaliseVoie(rue)) continue;
+              if (p.type !== 'street' || !(p.score >= 0.5) || ![p.city,p.municipality,p.oldcity].some(v=>v&&texteProche(norm(v),norm(x.v)))) continue;
+              if (!texteProche(normaliseVoie(p.name || p.street || ''), normaliseVoie(rue))) continue;
               const [lng,lat] = f.geometry?.coordinates || [];
               if (Number.isFinite(lat) && Number.isFinite(lng)) return {cle,trouve:true,point:{lat,lng,precision:'rue'}};
             }
@@ -832,7 +866,7 @@
     const r2 = await fetchFn('https://geocoding-api.open-meteo.com/v1/search?count=10&language=fr&format=json&name=' + encodeURIComponent(x.v));
     if (!r2 || !r2.ok) throw new Error('service communes');
     const j2 = await r2.json();
-    const l = ((j2 && j2.results) || []).filter(e => Number.isFinite(e.latitude) && Number.isFinite(e.longitude) && norm(e.name) === norm(x.v) && (!pays || String(e.country_code || '').toUpperCase() === pays));
+    const l = ((j2 && j2.results) || []).filter(e => Number.isFinite(e.latitude) && Number.isFinite(e.longitude) && texteProche(norm(e.name), norm(x.v)) && (!pays || String(e.country_code || '').toUpperCase() === pays));
     const e = l.length === 1 ? l[0] : null;
     return e ? { cle, trouve: true, point: { lat: e.latitude, lng: e.longitude, precision: 'ville' } } : { cle, trouve: false };
   }
@@ -869,9 +903,10 @@
   // que « 1490 Avenue Andrée Lasquin, 74700 Sallanches » EXISTE bien et se géocode précisément (numéro 1490
   // trouvé, score 0,86, 45.95236/6.634926) — mais sous le nom « Avenue Andre Lasquin » (sans le deuxième
   // « e » qu'a « Andrée » après le retrait de l'accent par norm()) : le contrôle strict de concordance de
-  // voie plus bas (« demandee !== trouvee ») rejetait donc ce candidat pourtant correct, et l'app retombait
-  // sur le centre de la commune. Point exact fixé ici (comme pour Ayvens ci-dessus) en attendant une
-  // comparaison de voie plus tolérante aux variantes d'accent/orthographe.
+  // voie rejetait donc ce candidat pourtant correct, et l'app retombait sur le centre de la commune.
+  // Depuis, texteProche() (définie en haut du fichier, près de norm()) tolère ce genre d'écart d'un
+  // caractère partout où une voie est comparée dans chercherPoint() — ce point exact reste ici en filet de
+  // sécurité (comme pour Ayvens ci-dessus), indépendant du cache POINTS et de tout nouvel appel réseau.
   function pointSallanchesLasquinVerifie(m,cote) {
     const x=adresseDe(m,cote);
     const address=norm(x.a).replace(/[^a-z0-9]+/g,' ').trim();
@@ -1061,7 +1096,7 @@
     if (z.type === 'region') return REGIONS[z.code] || z.code;
     return z.nom + ((z.pays || z.dep) ? ' (' + (z.pays || z.dep) + ')' : '');
   }
-  const api = { chargerAdressesHomonymes, communeMissionAmbigue, paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance };
+  const api = { chargerAdressesHomonymes, communeMissionAmbigue, paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance, distanceLevenshtein, texteProche };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
