@@ -198,7 +198,7 @@ test('Sibra : la fiche sans identifiants GTFS retrouve les 20 horaires entre Mai
    // calendrier (désormais 04/12/2026-07/02/2027) avance donc avec le temps et ne couvre plus 27/11/2026 (avant la
    // fenêtre actuelle). Date avancée à une journée bien à l'intérieur de la fenêtre ; horaires réels vérifiés
    // identiques (même ligne/arrêts, même motif hebdomadaire), aucune valeur inventée.
-   departure:'2026-12-09T05:56:00+01:00'});
+   departure:'2027-02-03T05:56:00+01:00'});
   const [rows,duplicate]=await Promise.all([hub.dayScheduleForLeg(source),hub.dayScheduleForLeg(source)]);
   assert.deepEqual(duplicate,rows);
   assert.equal(downloads,1);
