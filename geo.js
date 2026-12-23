@@ -312,6 +312,11 @@
     // Munich Airport is addressed as München-Flughafen (85356), while postal reference lists Freising.
     if (String(pays).toUpperCase() === 'DE' && normaliserPostalEurope(postal) === '85356' &&
         ['munchen','munich','muenchen'].includes(normCommune(nom))) return true;
+    // 23/12/2026 (Laurent : « il y a encore milano ») : aéroport de Milan-Malpensa, adressé par DriiveMe
+    // sous « Milano » alors que le code postal 21010 appartient officiellement à Ferno — même cas que
+    // Genève Aéroport/Munich ci-dessus (voir paysMission).
+    if (String(pays).toUpperCase() === 'IT' && normaliserPostalEurope(postal) === '21010' &&
+        ['milano','milan'].includes(normCommune(nom))) return true;
     // 12/12/2026 (Laurent : « incohérence géographique » signalée à tort pour Vienne (Autriche), code
     // postal 1110 — adresse réelle « 2 Simmeringer Hauptstraße, 1110 Wien ») : pour les grandes villes
     // découpées en arrondissements/quartiers, le référentiel postal officiel nomme souvent chaque code
@@ -491,6 +496,12 @@
     const postal = postalMission(m,cote);
     // Munich airport: verified municipality/postal pair, independent of partial indexes.
     if (['munchen','munich','muenchen'].includes(normCommune(nom)) && String(postal) === '85356') return 'DE';
+    // 23/12/2026 (Laurent : « il y a encore milano ») : l'aéroport de Milan-Malpensa est adressé par
+    // DriiveMe sous la ville « Milano », code postal 21010 — code réellement rattaché à la commune de
+    // Ferno (vérifié dans le référentiel postal italien, l'aéroport est à ~49 km de Milan elle-même), donc
+    // absent de tout index « 21010|milano ». « 21010 » coïncide en plus avec un département français
+    // (Côte-d'Or), d'où le from_department erroné et le faux « pays non confirmé » côté paysMissionIncertain.
+    if (['milano','milan'].includes(normCommune(nom)) && String(postal) === '21010') return 'IT';
     // A partial European index cannot establish global uniqueness.
     // Use postal evidence only when no French exact-name candidate exists.
     if (communesFranceChargees && !(indexVilles.get(normCommune(nom)) || []).some(v => DEPARTEMENTS[v.dep])) {

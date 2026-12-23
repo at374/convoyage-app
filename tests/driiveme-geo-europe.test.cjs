@@ -21,3 +21,14 @@ test('Munich Airport postal code 85356 matches its municipal address in the Euro
  assert.equal(AppGeo.verifierCodePostalEurope('Muenchen','DE','85356'),true);
  assert.equal(AppGeo.verifierCodePostalEurope('München','DE','85354'),false);
 });
+
+test('23/12/2026 (Laurent : « il y a encore milano ») : aéroport Milan-Malpensa (ville « Milano », code postal 21010) reconnu italien malgré from_department=21 coïncidant avec un département français et un code postal réel rattaché à Ferno, pas Milano',async()=>{
+ const mission={platform:'DriiveMe',from_department:'21',from_city:'Milano',origin:{city:'Milano',street:'Malpensa Aeroporto',postal_code:'21010'}};
+ assert.equal(AppGeo.paysMission(mission,'origin'),'IT');
+ assert.equal(AppGeo.paysMissionIncertain(mission,'origin'),false);
+ await AppGeo.chargerCodesPostauxEurope('IT',async()=>({ok:true,json:async()=>[['21010','Ferno','LOM','VA','012133']]}));
+ assert.equal(AppGeo.verifierCodePostalEurope('Milano','IT','21010'),true);
+ assert.equal(AppGeo.verifierCodePostalEurope('Milan','IT','21010'),true);
+ // Une véritable incohérence (ex. mauvais code postal pour Milano) reste détectée.
+ assert.equal(AppGeo.verifierCodePostalEurope('Milano','IT','99999'),false);
+});
