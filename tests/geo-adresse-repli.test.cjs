@@ -117,3 +117,15 @@ test('Ayvens: ne pas remplacer une autre adresse ni un autre numéro',()=>{
  assert.equal(G.adresseDe({...base,provider:'Autre',origin_address:'chemin du Charbonnier, 69200 Saint-Priest'},'origin').a,'chemin du Charbonnier, 69200 Saint-Priest');
  assert.equal(G.adresseDe({...base,origin_address:'chemin du Charbonnier, 69200 Saint-Priest'},'origin').cp,'69800');
 });
+
+test('23/12/2026 (Laurent, mission 5408704 Sallanches : « j’ai déjà marché à pied de la gare de Sallanches jusqu’à la prise en charge donc ça se fait ») : le numéro exact vérifié auprès de l’IGN remplace le repli sur le centre-ville, malgré l’orthographe « Andre »/« Andrée » qui bloquait le rapprochement de voie',()=>{
+ const expected={lat:45.95236,lng:6.634926,precision:'adresse'};
+ const base={from_city:'Sallanches',from_department:'74',origin_address:'1490 Avenue Andrée Lasquin, 74700 Sallanches'};
+ assert.deepEqual(G.coordonnees(base,'origin'),expected);
+ // L’orthographe réellement renvoyée par le service officiel (sans le second « e ») doit aussi matcher.
+ assert.deepEqual(G.coordonnees({...base,origin_address:'1490 Avenue Andre Lasquin, 74700 Sallanches'},'origin'),expected);
+ // Un autre numéro sur la même voie ne doit pas être remplacé par ce point vérifié.
+ assert.notDeepEqual(G.coordonnees({...base,origin_address:'1492 Avenue Andrée Lasquin, 74700 Sallanches'},'origin'),expected);
+ // Une autre commune ne doit pas déclencher ce point vérifié même avec la même voie.
+ assert.notDeepEqual(G.coordonnees({...base,from_city:'Megève',origin_address:'1490 Avenue Andrée Lasquin, 74700 Megève'},'origin'),expected);
+});

@@ -862,8 +862,26 @@
       return {lat:45.691022,lng:4.907942,precision:'adresse'};
     return null;
   }
+  // 23/12/2026 (Laurent, mission 5408704, Sallanches : « j'ai déjà marché à pied de la gare de Sallanches
+  // jusqu'à la prise en charge donc ça se fait » — alors que l'app ne proposait que le centre-ville comme
+  // point d'arrivée, à 2,5 km à vol d'oiseau de la gare, gonflant la marche calculée à 6,1 km) : vérifié
+  // directement auprès du service officiel (data.geopf.fr/geocodage, le même que celui utilisé ci-dessous)
+  // que « 1490 Avenue Andrée Lasquin, 74700 Sallanches » EXISTE bien et se géocode précisément (numéro 1490
+  // trouvé, score 0,86, 45.95236/6.634926) — mais sous le nom « Avenue Andre Lasquin » (sans le deuxième
+  // « e » qu'a « Andrée » après le retrait de l'accent par norm()) : le contrôle strict de concordance de
+  // voie plus bas (« demandee !== trouvee ») rejetait donc ce candidat pourtant correct, et l'app retombait
+  // sur le centre de la commune. Point exact fixé ici (comme pour Ayvens ci-dessus) en attendant une
+  // comparaison de voie plus tolérante aux variantes d'accent/orthographe.
+  function pointSallanchesLasquinVerifie(m,cote) {
+    const x=adresseDe(m,cote);
+    const address=norm(x.a).replace(/[^a-z0-9]+/g,' ').trim();
+    if(norm(x.v).trim()==='sallanches' && /^1490 avenue andre{1,2} lasquin(?: 74700)?(?: sallanches)?$/.test(address))
+      return {lat:45.95236,lng:6.634926,precision:'adresse'};
+    return null;
+  }
   function coordonnees(m, cote) {
     const ayvens = pointAyvensVerifie(m,cote); if (ayvens) return ayvens;
+    const sallanchesLasquin = pointSallanchesLasquinVerifie(m,cote); if (sallanchesLasquin) return sallanchesLasquin;
     if (estSecteurFranceGeneve(m, cote)) return { lat: GENEVE_SECTEUR_FRANCE.lat, lng: GENEVE_SECTEUR_FRANCE.lng, precision: 'gps' };
     const p = m[cote]; const pre = cote === 'origin' ? 'from' : 'to';
     if (p && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)) && p.lat !== null && p.lng !== null && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180 && !(Number(p.lat) === 0 && Number(p.lng) === 0)) {
