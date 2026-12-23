@@ -248,6 +248,40 @@ test('23/12/2026 : la relance automatique ne se déclenche qu’une seule fois p
  s.dispose();
 });
 
+test('23/12/2026 (Laurent, Sallanches 24/12 : « il y a des trains », « trouve la solution ») : plusieurs trains candidats arrivant à des heures différentes à la même gare partagent un seul calcul de bus local de substitution au lieu d’en déclencher un par train',async()=>{
+ const FARSTOP={lat:45.9920,lon:6.1600};
+ const trainTimes=[[4,54],[5,24],[5,54],[6,37],[7,9]];
+ let localCalls=0;
+ const providers={
+  train:{name:'SNCF',enabled:()=>true,run:async()=>trainTimes.map(([h,m])=>({
+   source:'SNCF',sources:['SNCF'],
+   legs:[{...bus(at(Math.max(0,h-1),30),at(h,m),HOME,FARSTOP,{provider:'SNCF',line:'TER'}),mode:'Train'}]
+  }))},
+  local_test:{name:'Réseau local test',enabled:()=>true,run:async()=>{
+   localCalls++;
+   return trainTimes.map(([h,m])=>{
+    const total=h*60+m+5,dHour=Math.floor(total/60),dMinute=total%60,
+     arrTotal=total+20,aHour=Math.floor(arrTotal/60),aMinute=arrTotal%60;
+    return {source:'Réseau local test',sources:['Réseau local test'],
+     legs:[bus(at(dHour,dMinute),at(aHour,aMinute),FARSTOP,MISSION,{provider:'Réseau local test',line:'L'})]};
+   });
+  }}
+ };
+ const task={label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,30),walkMaxMeters:3000};
+ let finished;
+ const done=new Promise(resolve=>{finished=resolve;});
+ const s=H.createSession({tasks:[task],providers,router:fakeRouter({fail:true}),onUpdate:(label,view)=>{if(label==='Aller'&&view.done)finished();}});
+ await Promise.race([done,new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout substitution partagée')),5000))]);
+ const v=s.view('Aller');
+ assert.ok(v.total>=1,'au moins un trajet train doit avoir été reçu');
+ assert.ok(localCalls<=2,
+  'la fenêtre élargie (jour entier côté départ, échéance de toute la mission côté arrivée) doit permettre à anyLocalBus.run() de mettre en cache un seul calcul partagé pour les '+trainTimes.length+' trains de la même matinée, au lieu d’un calcul par train : '+localCalls+' appel(s) au moteur local');
+ const withTrain=v.others.concat(v.picks.map(p=>p.journey)).filter(j=>j.legs.some(l=>l.mode==='Train'));
+ assert.ok(withTrain.length>=1,'au moins un trajet basé sur un train doit rester présent, correspondance comprise, pas seulement les trains sans correspondance');
+ assert.ok(withTrain.some(j=>j.legs.some(l=>l.provider==='Réseau local test')),'la correspondance en bus local doit avoir été effectivement rattachée à au moins un trajet train');
+ s.dispose();
+});
+
 test('fenêtre large : Correspondances/national GTFS ne sont appelés qu’une fois par label, pas une fois par variante d’heure (23/11/2026 : « 4 ou 5 minutes » — ces moteurs parcourent déjà toute la fenêtre en un seul appel, contrairement aux moteurs classiques)',async()=>{
  const calls={ok:0,corr:0,sncf:0};
  const providers={

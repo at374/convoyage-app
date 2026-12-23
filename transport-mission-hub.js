@@ -529,8 +529,28 @@ async function completeWalks(j,task,router,scooter,regional){
   const missionStart=ms(task.earliestDeparture);
   const earliestApproach=Number.isFinite(missionStart)?{earliestDeparture:new Date(missionStart).toISOString()}:{};
   const debugTrace={attempts:[]};
-  const subTask=Number.isFinite(endMs)?{from:a,to:b,fromName,toName,latestArrival:new Date(endMs-bufferMs).toISOString(),...earliestApproach,marginMinutes:0,__debugTrace:debugTrace}
-   :Number.isFinite(startMs)?{from:a,to:b,fromName,toName,earliestDeparture:new Date(startMs+bufferMs).toISOString(),marginMinutes:0,__debugTrace:debugTrace}:null;
+  // 23/12/2026 (Laurent, Sallanches 24/12 : « il y a des trains », « trouve la solution » — un train SNCF
+  // réel confirmé avant 9h (données SNCF locales : arrivées 04h54-08h24 à Sallanches-Combloux-Megève)
+  // n'apparaissait jamais dans les trajets proposés, alors que « Correspondances entre réseaux » recevait
+  // bien 56+84+16 propositions incluant ces trains) : la « dernière marche » de completeWalks() (gare →
+  // adresse exacte, cf. plus bas) appelle ICI trySubstituteLongWalk ancré sur startMs = l'heure d'arrivée
+  // PRÉCISE de CE train. Avec ~100 trains candidats arrivant chacun à une minute différente, chaque appel
+  // construisait une fenêtre quasi unique (startMs+bufferMs) : aucune chance de cache, jusqu'à 227 appels
+  // moteur distincts pour une seule recherche (cf. anyLocalBus.run plus bas), la plupart finissant en
+  // « délai dépassé (30 s) » par simple engorgement du téléphone — aucun train ne pouvait alors aboutir, et
+  // seule une unique option déjà complète sans train (BlaBlaCar Bus, après 9h) restait affichée. On élargit
+  // la borne envoyée au moteur à un repère grossier et partagé : le début de la journée civile UTC de CE
+  // départ (dayFloorMs) côté « earliestDeparture », et l'heure limite de TOUTE la mission (task.latestArrival,
+  // identique pour tous les candidats d'un même sens) côté « latestArrival ». Des dizaines de trains de la
+  // même matinée tombent alors sur EXACTEMENT la même requête, qu'anyLocalBus.run() peut mettre en cache et
+  // partager au lieu de la refaire à chaque fois. Le filtrage précis sur l'heure réelle de CE candidat
+  // (pickClosest/timely juste en dessous) continue lui à utiliser startMs/endMs tels quels, inchangés : cet
+  // élargissement ne change donc pas quel trajet est retenu au final, seulement combien de fois le moteur
+  // est sollicité pour y arriver.
+  const DAY_MS=86400000,dayFloorMs=t=>Math.floor(t/DAY_MS)*DAY_MS;
+  const missionEnd=ms(task.latestArrival);
+  const subTask=Number.isFinite(endMs)?{from:a,to:b,fromName,toName,latestArrival:new Date(Number.isFinite(missionEnd)&&missionEnd>=endMs?missionEnd:endMs-bufferMs).toISOString(),...earliestApproach,marginMinutes:0,__debugTrace:debugTrace}
+   :Number.isFinite(startMs)?{from:a,to:b,fromName,toName,earliestDeparture:new Date(dayFloorMs(startMs)).toISOString(),marginMinutes:0,__debugTrace:debugTrace}:null;
   if(!subTask)return null;
   // 22/11/2026 (Laurent : correspondance bus à Thonon-les-Bains — la ligne C part de l'arrêt « Les Arts »,
   // à 100 m de la gare, directement vers Saint-Disdille (la zone de l'adresse de livraison), mais .find()
@@ -4577,12 +4597,32 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
  // totale puis l'horaire : on lui fournit maintenant l'union de TOUTES les sources locales pertinentes
  // (Mobilités M, réseaux locaux français, et Suisse/OJP près de la frontière) au lieu de s'arrêter au
  // premier qui répond.
+ // 23/12/2026 (Laurent, Sallanches 24/12 : « trouve la solution » — cf. le commentaire du même jour sur
+ // trySubstituteLongWalk, où la fenêtre demandée à anyLocalBus.run() est désormais élargie à toute la
+ // mission pour que des candidats différents puissent partager un même calcul) : sans ce cache, l'appel
+ // ci-dessous reste refait à chaque candidat même quand sa requête est désormais identique à une requête
+ // déjà en cours ou déjà terminée — élargir la fenêtre ne sert à rien sans mémoriser le résultat. Un Map
+ // par session (vidé à chaque nouvelle recherche, jamais partagé entre sessions) ; on met en cache la
+ // PROMESSE elle-même (pas seulement le résultat résolu), pour que les appels concurrents sur la même
+ // requête (Aller et son « rechercher avant/après », par exemple) attendent le même calcul en vol au lieu
+ // d'en lancer un second en parallèle. Un échec (rejet) retire l'entrée pour permettre un nouvel essai.
+ const regionalRunCache=new Map();
  const anyLocalBus={
   enabled:task=>{
    try{if(providers.regional&&providers.regional.enabled(task))return true;}catch(_){}
    return complementIds.some(k=>{try{return providers[k].enabled(task);}catch(_){return false;}});
   },
-  run:async (task,deadline=Date.now()+90000)=>{
+  run:(task,deadline=Date.now()+90000)=>{
+   const key=JSON.stringify([task&&task.from&&[task.from.lat,task.from.lon],task&&task.to&&[task.to.lat,task.to.lon],
+    task&&task.fromName,task&&task.toName,task&&task.earliestDeparture,task&&task.latestArrival,task&&task.marginMinutes]);
+   if(regionalRunCache.has(key))return regionalRunCache.get(key);
+   const promise=anyLocalBusRun(task,deadline);
+   regionalRunCache.set(key,promise);
+   promise.catch(()=>{if(regionalRunCache.get(key)===promise)regionalRunCache.delete(key);});
+   return promise;
+  }
+ };
+ async function anyLocalBusRun(task,deadline=Date.now()+90000){
    const rows=[];
    const runners=[];
    // 21/12/2026 : diagnostic temporaire (Laurent : marche 5,3 km Échirolles→Grenoble toujours écartée bien
@@ -4616,8 +4656,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    await until(Promise.all(runners),Math.min(deadline,Date.now()+90000),null);
    const merged=rows.filter(it=>it&&Array.isArray(it.legs)&&it.legs.length);
    return hasTransit(merged)?merged:[];
-  }
- };
+ }
  // Mises à jour regroupées (au plus une par 350 ms et par direction) : chaque résultat réseau ne reconstruit plus toute la fiche,
  // ce qui figeait l'écran au défilement quand plusieurs jours sont cherchés en parallèle.
  const lastEmit={},timers={};
