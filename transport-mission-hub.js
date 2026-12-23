@@ -7788,29 +7788,38 @@ function boardingKey(j){
   norm(ride.from),Math.floor(ms(ride.departure)/60000)]);
 }
 // 23/12/2026 (Laurent : mission Sallanches 24/12, « enlève les doublons » — deux cartes affichées côte à côte,
-// départ/arrivée/durée totale strictement identiques, ne différant QUE par le premier bus local emprunté pour
-// rejoindre la gare, par exemple « Bus 21 06:07–06:25 » contre « Bus 2 06:24–06:27 » avant exactement le même
-// train L2/L3 puis le même bus Y83 à l'arrivée) : boardingKey() (ci-dessus) identifie à raison CHAQUE embarquement
-// réel distinct, y compris ce premier bus local — demande explicite de Laurent le 06/12/2026, qui ne doit pas être
-// affaiblie ici. Mais quand tout le reste du trajet (chaque embarquement à partir du deuxième) ET l'heure de
-// départ/arrivée globale sont rigoureusement identiques, les deux options mènent au même résultat pour l'usager :
-// peu importe le bus pris en premier, il attrape le même train derrière. outcomeKey() ne sert qu'à repérer CE cas
-// précis (toutes les courses suivantes confirmées par GTFS, horaires globaux identiques à la minute) pour ne garder
-// qu'une seule carte parmi ces options strictement équivalentes — jamais entre deux trajets dont une seule course
-// embarquée diffère véritablement (arrivée ou durée différente), qui restent chacun affichés comme avant.
-function outcomeKey(j){
+// départ/arrivée/durée totale strictement identiques, ne différant QUE par un embarquement interchangeable en
+// cours de route — ex. réel observé : marche 5 min puis Bus 25 05:56 identique dans les deux cas, puis
+// correspondance « Bus 21 06:07–06:25 » contre « Bus 2 06:24–06:27 », puis exactement le même train L2/L3 et le
+// même bus Y85 jusqu'à l'arrivée) : boardingKey() (ci-dessus) identifie à raison CHAQUE embarquement réel
+// distinct, y compris celui-là — demande explicite de Laurent le 06/12/2026, qui ne doit pas être affaiblie ici.
+// Mais quand TOUS les autres embarquements ET l'heure de départ/arrivée globale sont rigoureusement identiques,
+// et qu'un SEUL embarquement diffère (quelle que soit sa position dans la chaîne, pas seulement le premier), les
+// deux options mènent au même résultat pour l'usager : peu importe lequel des deux bus interchangeables il
+// prend, il attrape la suite identique derrière. rideOutcomeSignature()/isOutcomeDuplicate() ne servent qu'à
+// repérer CE cas précis (toutes les autres courses confirmées par GTFS, horaires globaux identiques à la
+// minute) pour ne garder qu'une seule carte parmi ces options strictement équivalentes — jamais entre deux
+// trajets dont deux courses embarquées ou plus diffèrent véritablement (ou dont l'arrivée/la durée diffère),
+// qui restent chacun affichés comme avant.
+function rideOutcomeSignature(j){
  if(!j)return null;
  const rides=(j.legs||[]).filter(l=>!isFoot(l));
  if(rides.length<2)return null;
  if(!Number.isFinite(ms(j.departure))||!Number.isFinite(ms(j.arrival))||!Number.isFinite(j.durationMinutes))return null;
  const norm=s=>String(s||'').toLowerCase().trim();
- const tail=[];
- for(const l of rides.slice(1)){
+ const rideSigs=[];
+ for(const l of rides){
   const g=l.gtfsRaw;
   if(!g?.tripId)return null;
-  tail.push([l.mode,norm(g.networkId||g.network||l.provider),g.tripId,g.date||g.serviceDate||parisDayParts(l.departure)?.day].join('|'));
+  rideSigs.push([l.mode,norm(g.networkId||g.network||l.provider),g.tripId,g.date||g.serviceDate||parisDayParts(l.departure)?.day].join('|'));
  }
- return JSON.stringify([Math.round(ms(j.departure)/60000),Math.round(ms(j.arrival)/60000),j.durationMinutes,tail]);
+ return{overall:JSON.stringify([Math.round(ms(j.departure)/60000),Math.round(ms(j.arrival)/60000),j.durationMinutes,rideSigs.length]),rideSigs};
+}
+function isOutcomeDuplicate(a,b){
+ if(!a||!b||a.overall!==b.overall||a.rideSigs.length!==b.rideSigs.length)return false;
+ let diff=0;
+ for(let i=0;i<a.rideSigs.length;i++)if(a.rideSigs[i]!==b.rideSigs[i])diff++;
+ return diff<=1;
 }
 function selectJourneyCards(view,next,limit=6){
  const others=[...(view.picks||[]).map(p=>p.journey),...(view.others||[])].filter(j=>j!==next);
@@ -7910,18 +7919,21 @@ function allBeforeDeadline(view,next){
    !(j.legs||[]).some(l=>l.kind==='walk'&&l.gpsEndpointsMatched===false)&&
    !(j.legs||[]).some(l=>l.kind==='walk'&&(!finite(l.distanceMeters)||l.distanceMeters<0||!finite(l.durationSeconds)||l.durationSeconds<0))&&
    (j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'?l.distanceMeters:0),0)<=maxWalkMeters);
- const seen=new Set([boardingKey(next)].filter(Boolean)),seenOutcome=new Set([outcomeKey(next)].filter(Boolean)),selected=[];
+ const seen=new Set([boardingKey(next)].filter(Boolean)),selected=[];
+ const nextOutcome=rideOutcomeSignature(next);
+ const outcomesSeen=nextOutcome?[nextOutcome]:[];
  const quality=j=>j.feasible?0:j.scheduled?1:2;
  const walk=j=>(j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'&&Number.isFinite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0);
  for(const journey of pool.sort((a,b)=>quality(a)-quality(b)||missingWalkLabels(a,task).length-missingWalkLabels(b,task).length||walk(a)-walk(b)||ms(a.departure)-ms(b.departure)||ms(a.arrival)-ms(b.arrival))){
   const key=boardingKey(journey);
   if(key&&seen.has(key))continue;
-  // cf. commentaire du 23/12/2026 sur outcomeKey() : même résultat réel (toutes les courses suivantes et
-  // l'horaire global identiques), seul le premier bus local diffère — n'afficher qu'une seule carte.
-  const outcome=outcomeKey(journey);
-  if(outcome&&seenOutcome.has(outcome))continue;
+  // cf. commentaire du 23/12/2026 sur rideOutcomeSignature()/isOutcomeDuplicate() : même résultat réel (un
+  // seul embarquement interchangeable diffère, tout le reste et l'horaire global identiques) — n'afficher
+  // qu'une seule carte parmi ces options équivalentes.
+  const outcome=rideOutcomeSignature(journey);
+  if(outcome&&outcomesSeen.some(seenOutcome=>isOutcomeDuplicate(seenOutcome,outcome)))continue;
   if(key)seen.add(key);
-  if(outcome)seenOutcome.add(outcome);
+  if(outcome)outcomesSeen.push(outcome);
   selected.push(journey);
  }
  return selected.sort((a,b)=>ms(a.departure)-ms(b.departure)||ms(a.arrival)-ms(b.arrival));
@@ -8061,27 +8073,31 @@ function render(host,v,walkMaxKm){
  // 23/12/2026 (Laurent : « quand on clique sur la recherche, la page ne doit pas se retrouver tout en bas
  // mais au niveau de la barre de recherche ») : chaque réponse de moteur pendant une recherche en direct
  // déclenche un nouveau render() complet (host.textContent='' puis reconstruction), et la liste reconstruite
- // est parfois momentanément bien plus courte que la précédente (ex. l'ancienne liste de 59 trajets vidée
- // avant que les premiers résultats de la nouvelle recherche ne reviennent) — le navigateur borne alors
- // immédiatement scrollTop à la nouvelle hauteur, plus courte, ce qui pousse visuellement la page vers le bas
- // de ce contenu réduit ; cette position « collée en bas » n'est ensuite jamais corrigée quand la liste
- // regrandit au fil des réponses suivantes. On mémorise ici la position de défilement de l'utilisateur
- // relative au DÉBUT de ce panneau (host), puis on la restaure après reconstruction (bornée à la hauteur
- // réellement disponible) : si rien n'a changé en hauteur, restoreScroll() est un no-op ; si tout s'est
- // momentanément réduit puis regrandi, l'utilisateur retrouve exactement où il était, au niveau du bouton
- // « Actualiser » plutôt qu'en bas de la nouvelle liste.
+ // est parfois momentanément bien plus courte que la précédente (ex. l'ancienne liste vidée avant que les
+ // premiers résultats de la nouvelle recherche ne reviennent) — le navigateur borne alors immédiatement
+ // scrollTop à la nouvelle hauteur, plus courte, ce qui pousse visuellement la page vers le bas de ce contenu
+ // réduit. Vérifié en direct (23/12/2026) : mesurer et restaurer le décalage à CHAQUE render() ne suffit pas —
+ // si un rendu intermédiaire a déjà été réduit puis borné en bas, le rendu SUIVANT capturerait ce bas-de-liste
+ // comme nouvelle référence au lieu de la position d'origine de l'utilisateur, et la position « collée en bas »
+ // ne serait alors jamais corrigée. On ne capture donc le décalage qu'UNE SEULE FOIS par recherche — au tout
+ // premier rendu de ce panneau, ou au premier rendu suivant la fin d'une recherche précédente (v.done passe de
+ // vrai à faux) — on le réutilise tel quel à chaque rendu suivant tant que la recherche continue, et on l'efface
+ // une fois celle-ci terminée (v.done) pour qu'un futur clic reparte d'une mesure fraîche.
  let restoreScroll=()=>{};
  try{
   const scroller=host.closest('.feuilleBoite');
   if(scroller){
    const hostTopOf=()=>host.getBoundingClientRect().top-scroller.getBoundingClientRect().top+scroller.scrollTop;
-   const offset=scroller.scrollTop-hostTopOf();
+   if(!('__cpScrollOffset'in host)||(host.__cpWasDone&&!v.done))host.__cpScrollOffset=scroller.scrollTop-hostTopOf();
+   const offset=host.__cpScrollOffset;
    restoreScroll=()=>{try{
     const target=Math.max(0,Math.min(hostTopOf()+offset,scroller.scrollHeight-scroller.clientHeight));
     if(Math.abs(scroller.scrollTop-target)>1)scroller.scrollTop=target;
-   }catch(_){}};
+   }catch(_){}
+   if(v.done)delete host.__cpScrollOffset;};
   }
  }catch(_){}
+ host.__cpWasDone=!!v.done;
  // Préserver les cartes ouvertes lors des arrivées progressives des moteurs.
  // Sans cela, chaque résultat réseau referme les détails et recrée les SVG.
  const opened=new Map(Array.from(host.querySelectorAll('details.cp-hub-card[open]'))

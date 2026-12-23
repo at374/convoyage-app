@@ -2177,6 +2177,23 @@ test('doublons de résultat : même train/bus suivant et mêmes horaires globaux
  assert.equal(shown.filter(j=>j.arrival===at(8,23)).length,1,'une seule carte pour l’arrivée 08:23');
 });
 
+test('doublons de résultat : embarquement interchangeable au MILIEU de la chaîne (pas seulement le premier) => une seule carte',()=>{
+ // 23/12/2026 (Laurent, mission Sallanches 24/12, vérification en direct après déploiement) : le cas réellement
+ // rencontré n'avait PAS le premier bus qui différait, mais le DEUXIÈME — marche puis « Bus 25 » identique dans
+ // les deux options, puis correspondance « Bus 21 06:07–06:25 » contre « Bus 2 06:24–06:27 », puis exactement le
+ // même train L2/L3 et le même bus Y85 jusqu'à l'arrivée. rideOutcomeSignature()/isOutcomeDuplicate() doivent
+ // fusionner ce cas aussi (un seul embarquement diffère, à n'importe quelle position), pas seulement quand c'est
+ // le premier.
+ const task={label:'Aller',from:HOME,to:HOME,windowKind:'arrival',windowStartMs:Date.parse(at(9,0)),marginMinutes:5,walkMaxMeters:3000};
+ const ride=(tripId,dep,arr,extra={})=>({kind:'transit',mode:extra.mode||'Bus',provider:extra.provider||'Sibra',line:extra.line||'25',
+  fromPoint:HOME,toPoint:HOME,departure:dep,arrival:arr,gtfsRaw:{network:extra.network||'Sibra',tripId,date:'2026-12-24'}});
+ const base={durationMinutes:152,departure:at(5,51),arrival:at(8,23),feasible:false,scheduled:true,reasons:[],missing:[],source:'GTFS'};
+ const viaBus21={...base,legs:[ride('bus-25-trip',at(5,56),at(5,57)),ride('bus-21-trip',at(6,7),at(6,25),{line:'21'}),ride('train-l2-trip',at(6,49),at(7,18),{mode:'Train',network:'SNCF',line:'L2'}),ride('train-l3-trip',at(7,23),at(8,9),{mode:'Train',network:'SNCF',line:'L3'}),ride('bus-y85-trip',at(8,16),at(8,23),{network:'CarsHauteSavoie',line:'Y85'})]};
+ const viaBus2={...base,legs:[ride('bus-25-trip',at(5,56),at(6,7)),ride('bus-2-trip',at(6,24),at(6,27),{line:'2'}),ride('train-l2-trip',at(6,49),at(7,18),{mode:'Train',network:'SNCF',line:'L2'}),ride('train-l3-trip',at(7,23),at(8,9),{mode:'Train',network:'SNCF',line:'L3'}),ride('bus-y85-trip',at(8,16),at(8,23),{network:'CarsHauteSavoie',line:'Y85'})]};
+ const shown=H.allBeforeDeadline({task,others:[viaBus21,viaBus2]},null);
+ assert.equal(shown.length,1,'les deux options ne diffèrent que par la correspondance du milieu (Bus 21 / Bus 2) : une seule carte');
+});
+
 test('un départ GPS dans la minute précédant la relance reste exclu',()=>{
  const earliestDeparture=at(18,21);
  const departure=new Date(Date.parse(earliestDeparture)-30000).toISOString();
