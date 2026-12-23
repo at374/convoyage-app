@@ -2194,6 +2194,31 @@ test('doublons de résultat : embarquement interchangeable au MILIEU de la chaî
  assert.equal(shown.length,1,'les deux options ne diffèrent que par la correspondance du milieu (Bus 21 / Bus 2) : une seule carte');
 });
 
+test('doublons de résultat : un embarquement réel strictement superflu (sans bénéfice) => ne garder que la version la plus simple',()=>{
+ // 24/12/2026 (Laurent, mission Sallanches 24/12, vérification en direct : « là il y a un réel problème ») :
+ // deux trajets affichés avec la MÊME arrivée et la MÊME durée globale (09:58 → 12:23 · 2h25), tous deux
+ // attrapant le même train L2 à 10:49 — mais l'un ajoute un détour « Bus 25 10:32–10:33 » (direction Epagny
+ // Metz-Tessy, le point de DÉPART) qui ne fait gagner ni arriver plus tôt, juste un embarquement réel en plus
+ // pour rien (trySubstituteLongWalk() propose cette substitution de marche par bus sans jamais vérifier si le
+ // résultat final est réellement meilleur). outcomeHasRedundantExtra() doit repérer ce cas (même résultat
+ // global, UN SEUL embarquement réel de plus, qui disparaît sans rien changer d'autre à la chaîne) et ne garder
+ // que la version la plus simple (ici sans le Bus 25). Un troisième trajet dont la suite diffère réellement
+ // (train L2 différent) doit lui rester affiché séparément.
+ const task={label:'Aller',from:HOME,to:HOME,windowKind:'arrival',windowStartMs:Date.parse(at(13,0)),marginMinutes:5,walkMaxMeters:3000};
+ const ride=(tripId,dep,arr,extra={})=>({kind:'transit',mode:extra.mode||'Bus',provider:extra.provider||'Sibra',line:extra.line||'21',
+  fromPoint:HOME,toPoint:HOME,departure:dep,arrival:arr,gtfsRaw:{network:extra.network||'Sibra',tripId,date:'2026-12-24'}});
+ const base={departure:at(9,58),arrival:at(12,23),durationMinutes:145,feasible:false,scheduled:true,reasons:[],missing:[],source:'GTFS'};
+ const simple={...base,legs:[ride('bus-21-trip',at(10,4),at(10,22)),ride('train-l2-trip',at(10,49),at(11,19),{mode:'Train',network:'SNCF',line:'L2'}),ride('train-l3-trip',at(11,24),at(12,9),{mode:'Train',network:'SNCF',line:'L3'}),ride('bus-y85-trip',at(12,16),at(12,20),{network:'CarsHauteSavoie',line:'Y85'})]};
+ const withUselessDetour={...base,legs:[ride('bus-21-trip',at(10,4),at(10,21)),ride('bus-25-trip',at(10,32),at(10,33),{line:'25'}),ride('train-l2-trip',at(10,49),at(11,19),{mode:'Train',network:'SNCF',line:'L2'}),ride('train-l3-trip',at(11,24),at(12,9),{mode:'Train',network:'SNCF',line:'L3'}),ride('bus-y85-trip',at(12,16),at(12,20),{network:'CarsHauteSavoie',line:'Y85'})]};
+ const trulyDifferent={...base,arrival:at(12,40),legs:[ride('bus-21-trip',at(10,4),at(10,22)),ride('train-l2-autre-trip',at(10,55),at(11,25),{mode:'Train',network:'SNCF',line:'L2'}),ride('train-l3-trip',at(11,30),at(12,15),{mode:'Train',network:'SNCF',line:'L3'}),ride('bus-y85-trip',at(12,22),at(12,26),{network:'CarsHauteSavoie',line:'Y85'})]};
+ const shown=H.allBeforeDeadline({task,others:[withUselessDetour,simple,trulyDifferent]},null);
+ assert.equal(shown.length,2,'le détour Bus 25 inutile doit fusionner avec la version simple, le trajet réellement différent reste');
+ assert.ok(shown.some(j=>j.arrival===at(12,40)),'le trajet avec un train différent reste affiché');
+ const merged=shown.find(j=>j.arrival===at(12,23));
+ assert.ok(merged,'une carte pour l’arrivée 12:23 reste affichée');
+ assert.ok(!merged.legs.some(l=>l.gtfsRaw?.tripId==='bus-25-trip'),'la version retenue est la plus simple, sans le détour Bus 25 superflu');
+});
+
 test('un départ GPS dans la minute précédant la relance reste exclu',()=>{
  const earliestDeparture=at(18,21);
  const departure=new Date(Date.parse(earliestDeparture)-30000).toISOString();
