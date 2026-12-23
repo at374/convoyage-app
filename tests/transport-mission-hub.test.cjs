@@ -2156,6 +2156,27 @@ test('GTFS direct trip compares two distinct stop pairs after walking routes are
  assert.ok(shown[0].legs.some(l=>l.mode==='Tram'&&l.from===far.name));
 });
 
+test('doublons de résultat : même train/bus suivant et mêmes horaires globaux, seul le premier bus local diffère => une seule carte',()=>{
+ // 23/12/2026 (Laurent, mission Sallanches 24/12 : « enlève les doublons ») : deux trajets « Bus 21 » et
+ // « Bus 2 » mènent tous deux au même train L2/L3 puis au même bus Y83, avec un départ/arrivée global et une
+ // durée totale rigoureusement identiques — seul le bus local pris en premier diffère. allBeforeDeadline()
+ // ne doit en garder qu'un (outcomeKey(), cf. transport-mission-hub.js) ; un troisième trajet dont la SUITE
+ // diffère réellement (bus d'arrivée différent, arrivée différente) doit lui rester affiché séparément.
+ // Un seul point GPS réutilisé pour chaque extrémité : ce test porte uniquement sur la déduplication par
+ // identité GTFS (outcomeKey), pas sur la continuité géographique des correspondances (missingWalkLabels).
+ const task={label:'Aller',from:HOME,to:HOME,windowKind:'arrival',windowStartMs:Date.parse(at(9,0)),marginMinutes:5,walkMaxMeters:3000};
+ const ride=(tripId,dep,arr,extra={})=>({kind:'transit',mode:extra.mode||'Bus',provider:extra.provider||'Sibra',line:extra.line||'21',
+  fromPoint:HOME,toPoint:HOME,departure:dep,arrival:arr,gtfsRaw:{network:extra.network||'Sibra',tripId,date:'2026-12-24'}});
+ const base={durationMinutes:160,departure:at(5,51),arrival:at(8,23),feasible:false,scheduled:true,reasons:[],missing:[],source:'GTFS'};
+ const viaBus21={...base,legs:[ride('bus-21-trip',at(5,51),at(6,25)),ride('train-l2-trip',at(6,49),at(7,18),{mode:'Train',network:'SNCF',line:'L2'}),ride('train-l3-trip',at(7,23),at(8,9),{mode:'Train',network:'SNCF',line:'L3'}),ride('bus-y83-trip',at(8,16),at(8,23),{network:'CarsHauteSavoie',line:'Y83'})]};
+ const viaBus2={...base,legs:[ride('bus-2-trip',at(5,51),at(6,27),{line:'2'}),ride('train-l2-trip',at(6,49),at(7,18),{mode:'Train',network:'SNCF',line:'L2'}),ride('train-l3-trip',at(7,23),at(8,9),{mode:'Train',network:'SNCF',line:'L3'}),ride('bus-y83-trip',at(8,16),at(8,23),{network:'CarsHauteSavoie',line:'Y83'})]};
+ const trulyDifferent={...base,arrival:at(8,38),legs:[ride('bus-21-trip',at(5,51),at(6,25)),ride('train-l2-trip',at(6,49),at(7,18),{mode:'Train',network:'SNCF',line:'L2'}),ride('train-l3-trip',at(7,23),at(8,9),{mode:'Train',network:'SNCF',line:'L3'}),ride('bus-y84-trip',at(8,30),at(8,38),{network:'CarsHauteSavoie',line:'Y84'})]};
+ const shown=H.allBeforeDeadline({task,others:[viaBus21,viaBus2,trulyDifferent]},null);
+ assert.equal(shown.length,2,'le doublon Bus 21/Bus 2 doit fusionner, le trajet réellement différent (Y84) reste');
+ assert.ok(shown.some(j=>j.arrival===at(8,38)),'le trajet avec un bus final différent reste affiché');
+ assert.equal(shown.filter(j=>j.arrival===at(8,23)).length,1,'une seule carte pour l’arrivée 08:23');
+});
+
 test('un départ GPS dans la minute précédant la relance reste exclu',()=>{
  const earliestDeparture=at(18,21);
  const departure=new Date(Date.parse(earliestDeparture)-30000).toISOString();

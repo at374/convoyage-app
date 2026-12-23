@@ -7787,6 +7787,31 @@ function boardingKey(j){
  return JSON.stringify([ride.mode,norm(raw?.network||ride.provider),norm(ride.line),
   norm(ride.from),Math.floor(ms(ride.departure)/60000)]);
 }
+// 23/12/2026 (Laurent : mission Sallanches 24/12, « enlève les doublons » — deux cartes affichées côte à côte,
+// départ/arrivée/durée totale strictement identiques, ne différant QUE par le premier bus local emprunté pour
+// rejoindre la gare, par exemple « Bus 21 06:07–06:25 » contre « Bus 2 06:24–06:27 » avant exactement le même
+// train L2/L3 puis le même bus Y83 à l'arrivée) : boardingKey() (ci-dessus) identifie à raison CHAQUE embarquement
+// réel distinct, y compris ce premier bus local — demande explicite de Laurent le 06/12/2026, qui ne doit pas être
+// affaiblie ici. Mais quand tout le reste du trajet (chaque embarquement à partir du deuxième) ET l'heure de
+// départ/arrivée globale sont rigoureusement identiques, les deux options mènent au même résultat pour l'usager :
+// peu importe le bus pris en premier, il attrape le même train derrière. outcomeKey() ne sert qu'à repérer CE cas
+// précis (toutes les courses suivantes confirmées par GTFS, horaires globaux identiques à la minute) pour ne garder
+// qu'une seule carte parmi ces options strictement équivalentes — jamais entre deux trajets dont une seule course
+// embarquée diffère véritablement (arrivée ou durée différente), qui restent chacun affichés comme avant.
+function outcomeKey(j){
+ if(!j)return null;
+ const rides=(j.legs||[]).filter(l=>!isFoot(l));
+ if(rides.length<2)return null;
+ if(!Number.isFinite(ms(j.departure))||!Number.isFinite(ms(j.arrival))||!Number.isFinite(j.durationMinutes))return null;
+ const norm=s=>String(s||'').toLowerCase().trim();
+ const tail=[];
+ for(const l of rides.slice(1)){
+  const g=l.gtfsRaw;
+  if(!g?.tripId)return null;
+  tail.push([l.mode,norm(g.networkId||g.network||l.provider),g.tripId,g.date||g.serviceDate||parisDayParts(l.departure)?.day].join('|'));
+ }
+ return JSON.stringify([Math.round(ms(j.departure)/60000),Math.round(ms(j.arrival)/60000),j.durationMinutes,tail]);
+}
 function selectJourneyCards(view,next,limit=6){
  const others=[...(view.picks||[]).map(p=>p.journey),...(view.others||[])].filter(j=>j!==next);
  const quality=j=>j.feasible?0:j.scheduled?1:j.computing?3:2;
@@ -7885,13 +7910,18 @@ function allBeforeDeadline(view,next){
    !(j.legs||[]).some(l=>l.kind==='walk'&&l.gpsEndpointsMatched===false)&&
    !(j.legs||[]).some(l=>l.kind==='walk'&&(!finite(l.distanceMeters)||l.distanceMeters<0||!finite(l.durationSeconds)||l.durationSeconds<0))&&
    (j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'?l.distanceMeters:0),0)<=maxWalkMeters);
- const seen=new Set([boardingKey(next)].filter(Boolean)),selected=[];
+ const seen=new Set([boardingKey(next)].filter(Boolean)),seenOutcome=new Set([outcomeKey(next)].filter(Boolean)),selected=[];
  const quality=j=>j.feasible?0:j.scheduled?1:2;
  const walk=j=>(j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'&&Number.isFinite(l.distanceMeters)?Math.max(0,l.distanceMeters):0),0);
  for(const journey of pool.sort((a,b)=>quality(a)-quality(b)||missingWalkLabels(a,task).length-missingWalkLabels(b,task).length||walk(a)-walk(b)||ms(a.departure)-ms(b.departure)||ms(a.arrival)-ms(b.arrival))){
   const key=boardingKey(journey);
   if(key&&seen.has(key))continue;
+  // cf. commentaire du 23/12/2026 sur outcomeKey() : même résultat réel (toutes les courses suivantes et
+  // l'horaire global identiques), seul le premier bus local diffère — n'afficher qu'une seule carte.
+  const outcome=outcomeKey(journey);
+  if(outcome&&seenOutcome.has(outcome))continue;
   if(key)seen.add(key);
+  if(outcome)seenOutcome.add(outcome);
   selected.push(journey);
  }
  return selected.sort((a,b)=>ms(a.departure)-ms(b.departure)||ms(a.arrival)-ms(b.arrival));
@@ -8028,6 +8058,30 @@ function render(host,v,walkMaxKm){
  const doc=host.ownerDocument;
  // Rien de changé depuis le dernier dessin : on ne reconstruit pas la liste (évite saccades et perte de position au défilement).
  {const fp=viewFingerprint(v);if(host.__cpFp===fp&&host.childNodes.length)return;host.__cpFp=fp;}
+ // 23/12/2026 (Laurent : « quand on clique sur la recherche, la page ne doit pas se retrouver tout en bas
+ // mais au niveau de la barre de recherche ») : chaque réponse de moteur pendant une recherche en direct
+ // déclenche un nouveau render() complet (host.textContent='' puis reconstruction), et la liste reconstruite
+ // est parfois momentanément bien plus courte que la précédente (ex. l'ancienne liste de 59 trajets vidée
+ // avant que les premiers résultats de la nouvelle recherche ne reviennent) — le navigateur borne alors
+ // immédiatement scrollTop à la nouvelle hauteur, plus courte, ce qui pousse visuellement la page vers le bas
+ // de ce contenu réduit ; cette position « collée en bas » n'est ensuite jamais corrigée quand la liste
+ // regrandit au fil des réponses suivantes. On mémorise ici la position de défilement de l'utilisateur
+ // relative au DÉBUT de ce panneau (host), puis on la restaure après reconstruction (bornée à la hauteur
+ // réellement disponible) : si rien n'a changé en hauteur, restoreScroll() est un no-op ; si tout s'est
+ // momentanément réduit puis regrandi, l'utilisateur retrouve exactement où il était, au niveau du bouton
+ // « Actualiser » plutôt qu'en bas de la nouvelle liste.
+ let restoreScroll=()=>{};
+ try{
+  const scroller=host.closest('.feuilleBoite');
+  if(scroller){
+   const hostTopOf=()=>host.getBoundingClientRect().top-scroller.getBoundingClientRect().top+scroller.scrollTop;
+   const offset=scroller.scrollTop-hostTopOf();
+   restoreScroll=()=>{try{
+    const target=Math.max(0,Math.min(hostTopOf()+offset,scroller.scrollHeight-scroller.clientHeight));
+    if(Math.abs(scroller.scrollTop-target)>1)scroller.scrollTop=target;
+   }catch(_){}};
+  }
+ }catch(_){}
  // Préserver les cartes ouvertes lors des arrivées progressives des moteurs.
  // Sans cela, chaque résultat réseau referme les détails et recrée les SVG.
  const opened=new Map(Array.from(host.querySelectorAll('details.cp-hub-card[open]'))
@@ -8174,8 +8228,13 @@ function render(host,v,walkMaxKm){
   return v.task.windowKind==='arrival'?(ms(j.arrival)<=v.task.windowStartMs?0:1):(ms(j.departure)>=v.task.windowStartMs?0:1);
  };
  const sort=host.__cpSort||{key:'departure',desc:false};
- const secondary=sort.key==='departure'?'arrival':'departure';
- const timeline=[...timelineMap.values()].sort((x,y)=>dansFenetre(x.journey)-dansFenetre(y.journey)||(sort.desc?-1:1)*(ms(x.journey[sort.key])-ms(y.journey[sort.key])||ms(x.journey[secondary])-ms(y.journey[secondary])));
+ const secondary=sort.key==='departure'?'arrival':sort.key==='arrival'?'departure':'departure';
+ // 23/12/2026 (Laurent : « rajoute un bouton tri croissant par temps de trajet sur Aller, Jonction et
+ // Retour ») : troisième clé de tri, à côté de départ/arrivée — durationMinutes est un nombre de minutes,
+ // pas une date, donc ms() (qui attend un horodatage départ/arrivée) ne s'applique pas directement ;
+ // sortValue() choisit la bonne valeur brute selon la clé, sans toucher au tri départ/arrivée existant.
+ const sortValue=(journey,key)=>key==='duration'?journey.durationMinutes:ms(journey[key]);
+ const timeline=[...timelineMap.values()].sort((x,y)=>dansFenetre(x.journey)-dansFenetre(y.journey)||(sort.desc?-1:1)*(sortValue(x.journey,sort.key)-sortValue(y.journey,sort.key)||ms(x.journey[secondary])-ms(y.journey[secondary])));
  if(next){
   const late=Number.isFinite(next.slackMinutes)&&next.slackMinutes<0;
   const label=late?'Prochain départ · arrivée '+durationText(-next.slackMinutes)+' après l’heure de mission':
@@ -8187,9 +8246,15 @@ function render(host,v,walkMaxKm){
  if(moreState.active)for(const it of timeline)moreState.retained.set(extraKey(it.journey),it);
  if(timeline.length>1){
   // 20/11/2026 : bouton pour inverser l'ordre (départ le plus tôt en premier ↔ départ le plus tard en premier), choix gardé sur ce téléphone.
-  for(const [key,label] of [['departure','départ'],['arrival','arrivée']]){
+  // 23/12/2026 (Laurent : « rajoute un bouton tri croissant par temps de trajet sur Aller, Jonction et
+  // Retour ») : troisième bouton, même fonction render() partagée par les trois panneaux — pas de
+  // doublon de code nécessaire pour Jonction/Retour. Libellé dédié (pas « depuis le lieu de… », qui ne
+  // décrit pas un tri par durée).
+  for(const [key,label] of [['departure','départ'],['arrival','arrivée'],['duration','temps de trajet']]){
    const desc=sort.key===key&&sort.desc;
-   const btn=el(doc,'button','cp-hub-ordre',(desc?'↓ Ordre décroissant':'↑ Ordre croissant')+" depuis le lieu "+(key==='departure'?'de ':'d’')+label);
+   const text=key==='duration'?(desc?'↓ Temps de trajet décroissant':'↑ Temps de trajet croissant'):
+    (desc?'↓ Ordre décroissant':'↑ Ordre croissant')+" depuis le lieu "+(key==='departure'?'de ':'d’')+label;
+   const btn=el(doc,'button','cp-hub-ordre',text);
    btn.type='button';btn.style.display='block';btn.style.width='100%';
    btn.setAttribute('aria-pressed',String(sort.key===key));
    btn.onclick=()=>{host.__cpSort={key,desc:sort.key===key?!sort.desc:false};host.__cpFp=null;render(host,moreState.latestView||v,walkMaxKm);};
@@ -8489,6 +8554,7 @@ function render(host,v,walkMaxKm){
  }
  if(v.done&&!v.picks.some(p=>p.journey.feasible)&&v.picks.some(p=>p.journey.scheduled))host.appendChild(el(doc,'p','cp-hub-note','Aucun trajet confirmé en temps réel pour l’instant. Les propositions « Horaire programmé » suivent les horaires officiels publiés, avec marches et marge vérifiées : à confirmer le jour J.'));
  else if(v.done&&!v.picks.some(p=>p.journey.feasible))host.appendChild(el(doc,'p','cp-hub-none','Transport non confirmé : aucune proposition ne permet d’arriver avec la marge requise, ou une marche/correspondance n’a pas pu être calculée.'));
+ restoreScroll();
 }
 
 const api={VERSION,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
