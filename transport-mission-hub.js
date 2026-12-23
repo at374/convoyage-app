@@ -6115,11 +6115,17 @@ function card(doc,j,labels,expanded=false,task=null){
  for(const [i,l] of j.legs.entries()){
   if(l.kind==='walk'||!['Bus','Car','Tram','Métro','Train'].includes(l.mode))continue;
   const direction=directionForLeg(l,task);
-  if(l.mode==='Bus'&&direction&&direction!==l.line)
+  const showedDirection=l.mode==='Bus'&&direction&&direction!==l.line;
+  if(showedDirection)
    s.appendChild(el(doc,'small','cp-hub-endpoints',['Bus',l.line,'· Direction',direction].filter(Boolean).join(' ')));
   const f=j.price?.legFares?.[i];
+  // 24/12/2026 (Laurent : « les bus sont répétés 2 fois au début dans l'étiquette ») : quand la ligne « Bus X ·
+  // Direction … » ci-dessus est déjà affichée pour cette étape, elle commence déjà par le mode et la ligne —
+  // les répéter ici (« Bus X Sibra Annecy · Tarif… ») double inutilement le texte. On ne les reprend donc que
+  // si cette ligne de direction n'a PAS été affichée (autres modes, ou bus sans direction distincte résolue),
+  // pour que l'étiquette du tarif garde un contexte (mode + ligne) même seule.
   if(f&&finite(f.amount)&&f.amount>=0&&/^(EUR|CHF)$/.test(f.currency)&&f.source)
-   s.appendChild(el(doc,'small','cp-hub-leg-fare',[l.mode,l.line,l.provider].filter(Boolean).join(' ')+' · '+(f.covered?'Correspondance incluse':'Tarif : '+f.amount.toFixed(2).replace('.',',')+(f.currency==='EUR'?' €':' CHF'))));
+   s.appendChild(el(doc,'small','cp-hub-leg-fare',(showedDirection?[l.provider]:[l.mode,l.line,l.provider]).filter(Boolean).join(' ')+' · '+(f.covered?'Correspondance incluse':'Tarif : '+f.amount.toFixed(2).replace('.',',')+(f.currency==='EUR'?' €':' CHF'))));
  }
  s.appendChild(el(doc,'span','cp-hub-status',(j.feasible?'✅ ':j.scheduled?'🕒 ':'⚠️ ')+j.status+(j.slackMinutes!=null?' · '+(j.lateArrival?'retard '+durationText(j.latenessMinutes):j.deadlineEstimated?'avance avant fermeture estimée de l’agence ('+clock(j.deadlineMs)+')':'avance')+(j.lateArrival?'':' '+signedDurationText(j.slackMinutes))+' (marge '+durationText(j.marginMinutes)+')':'')));
  const walkLabels=missingWalkLabels(j,task);
