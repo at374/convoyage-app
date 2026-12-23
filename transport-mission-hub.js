@@ -4566,6 +4566,41 @@ function until(promise,deadline,fallback){
  return Promise.race([promise,new Promise(resolve=>{timer=setTimeout(()=>resolve(fallback),Math.max(0,deadline-Date.now()));})])
   .finally(()=>clearTimeout(timer));
 }
+// Cache des substitutions bus locales (anyLocalBus.run) : partagé entre TOUS les appels de createSession()
+// de cette page (au niveau du module, pas à l'intérieur de createSession), avec une durée de vie courte
+// (10 min). 23/12/2026 (Laurent, Sallanches 24/12 : « y en a marre tu dois trouver maintenant » / « tu dois
+// tout améliorer pour que tous les moteurs fonctionnent » — recherches répétées sur « Actualiser Aller »,
+// « worker de calcul en échec » 62 puis 111 puis 252 fois, nombre croissant à CHAQUE nouvel essai alors que
+// les mêmes couples départ/arrivée étaient redemandés) : ce cache était déclaré À L'INTÉRIEUR de
+// createSession() (cf. commentaire plus bas sur regionalRunCache), donc entièrement reconstruit à chaque
+// nouvel appel — chaque clic sur « Actualiser » ou « rechercher avant/après » jetait tout travail de
+// substitution déjà en cours ou déjà terminé pour les mêmes points, et relançait du zéro les mêmes appels
+// aux réseaux locaux (feuilles GTFS) qui saturaient déjà le pool de workers (cf. commentaires du 12/12 sur
+// LOCAL_WORKER_POOL_SIZE, volontairement laissé inchangé ici : le vrai gaspillage n'était pas un pool trop
+// petit, mais ce travail refait inutilement). Remonté au niveau du module pour survivre d'un appel à
+// l'autre : un essai encore en cours (ou son résultat, s'il a trouvé au moins une correspondance) profite
+// désormais au prochain clic au lieu d'être jeté. Un résultat VIDE (aucune correspondance trouvée, qu'il
+// s'agisse d'une vraie absence de transport ou d'un simple délai dépassé — les deux ne sont pas
+// distinguables à ce niveau, cf. anyLocalBusRun ci-dessous) n'est PAS conservé au-delà de sa propre
+// résolution : on préfère réessayer franchement au clic suivant plutôt que de figer un échec qui n'en est
+// peut-être pas un. La promesse partagée ne rejette jamais (y compris si la session d'origine a été
+// disposée entre-temps, ce qui annule son AbortController) : un rejet est ramené à un résultat vide, exactement
+// comme un délai dépassé l'est déjà plus bas — jamais propagé tel quel à un appelant d'une session différente.
+const REGIONAL_RUN_CACHE_TTL_MS=10*60000,REGIONAL_RUN_CACHE_MAX=200;
+const regionalRunCacheGlobal=new Map();
+function regionalRunCacheGet(key){
+ const hit=regionalRunCacheGlobal.get(key);
+ if(!hit)return undefined;
+ if(Date.now()-hit.t>REGIONAL_RUN_CACHE_TTL_MS){regionalRunCacheGlobal.delete(key);return undefined;}
+ return hit.promise;
+}
+function regionalRunCacheSet(key,rawPromise){
+ const safe=rawPromise.catch(()=>[]);
+ regionalRunCacheGlobal.set(key,{promise:safe,t:Date.now()});
+ trimMemoryCache(regionalRunCacheGlobal,REGIONAL_RUN_CACHE_MAX);
+ safe.then(list=>{if(!Array.isArray(list)||!list.length){const hit=regionalRunCacheGlobal.get(key);if(hit&&hit.promise===safe)regionalRunCacheGlobal.delete(key);}});
+ return safe;
+}
 function createSession({tasks=[],providers={},router=null,scooterRouter=null,scooter=null,fareFor=null,walkMaxKm=3,timeoutMs=25000,enrichmentMs=14000,directWalkMs=enrichmentMs===14000?45000:enrichmentMs,maxProviderMs=Infinity,onUpdate=()=>{}}={}){
  tasks=tasks.map(t=>({...t,walkMaxMeters:Number.isFinite(t.walkMaxMeters)?t.walkMaxMeters:(Number.isFinite(walkMaxKm)&&walkMaxKm>0?walkMaxKm*1000:undefined)}));
  const state={},controller=new AbortController(),requests=new Set();let disposed=false;
@@ -4601,12 +4636,14 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
  // trySubstituteLongWalk, où la fenêtre demandée à anyLocalBus.run() est désormais élargie à toute la
  // mission pour que des candidats différents puissent partager un même calcul) : sans ce cache, l'appel
  // ci-dessous reste refait à chaque candidat même quand sa requête est désormais identique à une requête
- // déjà en cours ou déjà terminée — élargir la fenêtre ne sert à rien sans mémoriser le résultat. Un Map
- // par session (vidé à chaque nouvelle recherche, jamais partagé entre sessions) ; on met en cache la
- // PROMESSE elle-même (pas seulement le résultat résolu), pour que les appels concurrents sur la même
- // requête (Aller et son « rechercher avant/après », par exemple) attendent le même calcul en vol au lieu
- // d'en lancer un second en parallèle. Un échec (rejet) retire l'entrée pour permettre un nouvel essai.
- const regionalRunCache=new Map();
+ // déjà en cours ou déjà terminée — élargir la fenêtre ne sert à rien sans mémoriser le résultat. On met en
+ // cache la PROMESSE elle-même (pas seulement le résultat résolu), pour que les appels concurrents sur la
+ // même requête (Aller et son « rechercher avant/après », par exemple) attendent le même calcul en vol au
+ // lieu d'en lancer un second en parallèle.
+ // 23/12/2026, plus tard le même soir (cf. commentaire détaillé juste avant createSession ci-dessus) : ce
+ // Map était encore local à CETTE session et donc jeté à chaque nouvel appel de createSession() (chaque
+ // clic « Actualiser ») ; regionalRunCacheGet/Set (module-niveau, TTL 10 min, jamais de rejet propagé)
+ // le remplacent pour que deux clics rapprochés sur la même recherche ne relancent plus tout depuis zéro.
  const anyLocalBus={
   enabled:task=>{
    try{if(providers.regional&&providers.regional.enabled(task))return true;}catch(_){}
@@ -4615,11 +4652,9 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   run:(task,deadline=Date.now()+90000)=>{
    const key=JSON.stringify([task&&task.from&&[task.from.lat,task.from.lon],task&&task.to&&[task.to.lat,task.to.lon],
     task&&task.fromName,task&&task.toName,task&&task.earliestDeparture,task&&task.latestArrival,task&&task.marginMinutes]);
-   if(regionalRunCache.has(key))return regionalRunCache.get(key);
-   const promise=anyLocalBusRun(task,deadline);
-   regionalRunCache.set(key,promise);
-   promise.catch(()=>{if(regionalRunCache.get(key)===promise)regionalRunCache.delete(key);});
-   return promise;
+   const cached=regionalRunCacheGet(key);
+   if(cached)return cached;
+   return regionalRunCacheSet(key,anyLocalBusRun(task,deadline));
   }
  };
  async function anyLocalBusRun(task,deadline=Date.now()+90000){
