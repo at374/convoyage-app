@@ -2,6 +2,16 @@
 (function(root){
 'use strict';
 const DEFAULT_ENDPOINT='https://valhalla1.openstreetmap.de/route';
+// 23/12/2026 (Laurent, Sallanches 24/12 : « j'ai déjà marché à pied de la gare de Sallanches jusqu'à la
+// prise en charge donc ça se fait ») : la marche calculée (2068 m, dans la limite de 3,5 km) n'était quand
+// même pas affichée comme confirmée — endGapMeters valait 15,7 m (12,5 m côté départ), juste au-dessus de
+// l'ancien seuil fixe de 10 m utilisé pour endpointsMatched. Ce n'est pas un signe d'adresse fausse : c'est
+// l'écart normal entre le point exact demandé et l'endroit où Valhalla/IGN rattache le tracé au trottoir ou
+// chemin piéton le plus proche (entrée de bâtiment, recul par rapport à la voie…). Porté à 20 m, décidé avec
+// Laurent (qui a confirmé ce trajet précis à pied) après lui avoir présenté le choix : toujours strictement
+// inférieur au plafond de 50 m au-delà duquel le trajet est rejeté comme invalide (cf. validateValhalla et
+// le flux IGN ci-dessous), qui reste inchangé.
+const ENDPOINT_MATCH_TOLERANCE_M=20;
 const cooldowns=new Map();
 // 05/12/2026 (Laurent : « actualiser la jonction n'a rien changé toujours pas de marche ») : createRouter()
 // crée une NOUVELLE instance (failures=0) à chaque appel de startTransportHub(), donc « échecs consécutifs »
@@ -59,7 +69,7 @@ function validateValhalla(data,from,to,{endpoint=DEFAULT_ENDPOINT,retrievedAt=ne
   meters:Math.round((Number(m.length)||0)*1000),seconds:Math.round(Number(m.time)||0)})).filter(x=>x.text).slice(0,40);
  return {status:'calculated',mode:bike?'bicycle':'pedestrian',provider:bike?'Valhalla vélo / OpenStreetMap':'Valhalla pedestrian / OpenStreetMap',endpoint,retrievedAt,
   from:{...from},to:{...to},durationSeconds,distanceMeters,geometry,steps,
-  startGapMeters:startGap,endGapMeters:endGap,endpointsMatched:startGap<=10&&endGap<=10,
+  startGapMeters:startGap,endGapMeters:endGap,endpointsMatched:startGap<=ENDPOINT_MATCH_TOLERANCE_M&&endGap<=ENDPOINT_MATCH_TOLERANCE_M,
   realWorldAccessConfirmed:false,timeSpecific:false};
 }
 async function readJSON(response,signal,maxBytes=524288){
@@ -160,7 +170,7 @@ function validateIGN(data,from,to){
  const startGap=distance(from,geometry[0]),endGap=distance(to,geometry.at(-1));
  let length=0;for(let i=1;i<geometry.length;i++)length+=distance(geometry[i-1],geometry[i]);
  if(startGap>50||endGap>50||Math.abs(length-d)>Math.max(30,length*.25)||(d>10&&(t===0||d/t>4||d/t<.1)))throw new Error('Inconsistent IGN route');
- return {status:'calculated',mode:'pedestrian',provider:'IGN / BD TOPO',endpoint:IGN_ENDPOINT,retrievedAt:new Date().toISOString(),from:{...from},to:{...to},durationSeconds:t,distanceMeters:d,geometry,steps:[],startGapMeters:startGap,endGapMeters:endGap,endpointsMatched:startGap<=10&&endGap<=10,realWorldAccessConfirmed:false,timeSpecific:false};
+ return {status:'calculated',mode:'pedestrian',provider:'IGN / BD TOPO',endpoint:IGN_ENDPOINT,retrievedAt:new Date().toISOString(),from:{...from},to:{...to},durationSeconds:t,distanceMeters:d,geometry,steps:[],startGapMeters:startGap,endGapMeters:endGap,endpointsMatched:startGap<=ENDPOINT_MATCH_TOLERANCE_M&&endGap<=ENDPOINT_MATCH_TOLERANCE_M,realWorldAccessConfirmed:false,timeSpecific:false};
 }
 function walkingBudgetMeters(r){return r.distanceMeters+Math.max(0,Number(r.startGapMeters)||0)+Math.max(0,Number(r.endGapMeters)||0);}
 // Timing allowance only: endpoint gaps do not prove pedestrian connectivity.
