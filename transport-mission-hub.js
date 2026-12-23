@@ -766,7 +766,15 @@ async function completeWalks(j,task,router,scooter,regional){
 // Cache des marches : partagé entre moteurs, directions et fiches (stockage local du téléphone, 30 jours).
 // V4 invalide les anciennes coordonnées arrondies à ~10 m : les arrêts/adresses proches pouvaient
 // réutiliser une marche calculée depuis un point différent et empêcher un nouvel itinéraire piéton.
-function cachedRouter(router,{storage=null,key='cp_marches_v4',ttlDays=30,maxEntries=400}={}){
+// 23/12/2026 (Laurent, Sallanches 24/12) : V5 invalide les entrées V4, qui stockaient aussi le booléen
+// `matched` (endpointsMatched) calculé par transport-walking.js — ce booléen vient de changer de définition
+// (ENDPOINT_MATCH_TOLERANCE_M 10 → 20 m, cf. transport-walking.js) mais une marche déjà calculée ET
+// mémorisée sur le téléphone (jusqu'à 30 jours) continuait de servir son ancien `matched:false`, sans jamais
+// être recalculée avec la nouvelle tolérance : exactement le trajet de Sallanches resté « non confirmé »
+// malgré le correctif déployé, le temps que Laurent reteste. Toute évolution future du calcul de `matched`
+// (ou plus généralement de ce que cette fonction stocke) doit de la même façon changer `key` pour forcer un
+// nouveau calcul, plutôt que de compter sur l'expiration naturelle à 30 jours.
+function cachedRouter(router,{storage=null,key='cp_marches_v5',ttlDays=30,maxEntries=400}={}){
  if(!router||typeof router.route!=='function')return router;
  const round=p=>({lat:Math.round(p.lat*1e5)/1e5,lon:Math.round(p.lon*1e5)/1e5});
  const id=(a,b)=>[a.lat,a.lon,b.lat,b.lon].join(',');

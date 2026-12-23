@@ -142,9 +142,13 @@ test('persistent walking cache never promotes unverified GPS endpoints',async()=
  second.dispose();
 });
 
- test('v4 walking cache ignores stale coarse v3 entries and requests a fresh route',async t=>{
+ test('v5 walking cache ignores stale coarse v4 entries and requests a fresh route',async t=>{
+ // 23/12/2026 (Laurent, Sallanches 24/12) : même principe que la migration v3 → v4 documentée ici, mais
+ // pour la migration v4 → v5 (cf. cachedRouter dans transport-mission-hub.js) : une entrée v4 stockait un
+ // `matched` calculé avec l'ancienne tolérance de 10 m, qui ne doit jamais être réutilisé tel quel une fois
+ // la tolérance passée à 20 m — sans ce changement de clé, un résultat périmé reste servi jusqu'à 30 jours.
  const H=require('../transport-mission-hub.js');
- const data=new Map([['cp_marches_v3',JSON.stringify({'45.9011,6.1216,45.902,6.1218':{
+ const data=new Map([['cp_marches_v4',JSON.stringify({'45.9011,6.1216,45.902,6.1218':{
   t:Date.now(),d:160,m:199,matched:true,provider:'ancienne route'
  }})]]);
  const storage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};
@@ -160,7 +164,7 @@ test('persistent walking cache never promotes unverified GPS endpoints',async()=
  assert.equal(result.distanceMeters,420);
  assert.equal(router.stats().hits,0);
  assert.equal(router.stats().misses,1);
- assert.ok(data.has('cp_marches_v4'));
+ assert.ok(data.has('cp_marches_v5'));
  router.dispose();
 });
 
