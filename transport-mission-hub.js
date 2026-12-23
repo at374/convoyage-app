@@ -5330,11 +5330,19 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    });
   }
   const heavyOncePerLabel=key=>key==='local_correspondances'||key.startsWith('national_');
-  for(const variant of variants)for(const [key,p] of Object.entries(providers)){
-   if(variant!==searchTask&&heavyOncePerLabel(key))continue;
-   let ok=false;try{ok=p.enabled(variant)&&!!queryWindow(variant);}catch(_){}
-   if(!ok){if(variant===searchTask)state[label].skipped[p.name]=p.disabledReason||'non applicable';continue;}
-   state[label].pending++;state[label].total=(state[label].total||0)+1;
+  // 23/12/2026 (Laurent : « je ne veux plus cliquer deux fois de suite sur rechercher. Tu dois trouver un
+  // moyen de relancer immédiatement en arrière-plan les moteurs qui ne répondent pas tout de suite ») :
+  // jusqu'ici, un moteur en « délai fournisseur dépassé » restait en échec jusqu'à ce que l'utilisateur
+  // rouvre/actualise la fiche (ce qui relance TOUS les moteurs, y compris ceux ayant déjà répondu). attempt()
+  // isole un seul essai moteur (extrait tel quel de l'ancienne boucle) pour pouvoir le rejouer UNE fois,
+  // automatiquement, uniquement quand l'échec est CE timeout précis — jamais sur une réponse métier légitime
+  // (« non applicable », 0 proposition, erreur réseau explicite du moteur) ni sur une recherche annulée
+  // (panneau fermé/disposé). `retry` ne recompte pas `total` (le dénominateur de « Moteurs consultés » et le
+  // pourcentage affiché restent stables), mais incrémente bien `pending` le temps de l'essai supplémentaire,
+  // donc le badge « recherche en cours » affiché reflète cette tentative en arrière-plan sans action requise.
+  const retried=new Set();
+  const attempt=(variant,key,p,retry)=>{
+   state[label].pending++;
    // Délai borné par moteur (idée reprise du module ChatGPT transport_mission_search.js).
    const providerTimeout=typeof p.timeoutMs==='function'?p.timeoutMs(variant):p.timeoutMs;
    const limitMs=Number.isFinite(providerTimeout)&&providerTimeout>0?Math.min(maxProviderMs,providerTimeout):Math.min(maxProviderMs,timeoutMs);
@@ -5347,10 +5355,11 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    // d'un simple appel réellement bloqué, le temps RÉEL de chaque moteur (succès ou échec) est désormais mesuré
    // et affiché dans « Détail par moteur » — plus besoin de deviner où va le temps à la prochaine remontée.
    const startedAt=Date.now();
+   const timeoutMessage='délai fournisseur dépassé ('+Math.round(limitMs/1000)+' s)';
    const bounded=new Promise((resolve,reject)=>{
     onAbort=()=>reject(new Error('recherche annulée'));
     request.signal.addEventListener('abort',onAbort,{once:true});
-    requestTimer=setTimeout(()=>{reject(new Error('délai fournisseur dépassé ('+Math.round(limitMs/1000)+' s)'));abort();},limitMs);
+    requestTimer=setTimeout(()=>{reject(new Error(timeoutMessage));abort();},limitMs);
     Promise.resolve().then(()=>p.run(variant,request.signal)).then(resolve,reject);
    }).finally(()=>{clearTimeout(requestTimer);request.signal.removeEventListener('abort',onAbort);requests.delete(request);});
    let activeDeadline=deadline;
@@ -5360,10 +5369,28 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
     if(idx>=0)state[label].deadlines[idx]=activeDeadline;
     return add(label,p.name,js,activeDeadline);
    }).catch(e=>{
-    if(!disposed)state[label].errors[p.name]=String(e&&e.message||e).slice(0,140);
+    if(disposed)return;
+    const message=String(e&&e.message||e).slice(0,140);
+    const retryKey=key+'|'+JSON.stringify(variant);
+    if(!retry&&message===timeoutMessage&&!retried.has(retryKey)){
+     retried.add(retryKey);
+     // Relancé tel quel en arrière-plan, sans attendre une action de l'utilisateur ; state[label].errors
+     // n'est posé qu'après cette tentative automatique, pour ne jamais afficher un échec que le moteur a en
+     // fait résolu seul entre-temps.
+     attempt(variant,key,p,true);
+     return;
+    }
+    state[label].errors[p.name]=message;
    }).finally(()=>{if(disposed)return;state[label].pending--;
     (state[label].durationsMs=state[label].durationsMs||{})[p.name]=Date.now()-startedAt;
     const idx=state[label].deadlines.indexOf(activeDeadline);if(idx>=0)state[label].deadlines.splice(idx,1);emit(label);});
+  };
+  for(const variant of variants)for(const [key,p] of Object.entries(providers)){
+   if(variant!==searchTask&&heavyOncePerLabel(key))continue;
+   let ok=false;try{ok=p.enabled(variant)&&!!queryWindow(variant);}catch(_){}
+   if(!ok){if(variant===searchTask)state[label].skipped[p.name]=p.disabledReason||'non applicable';continue;}
+   state[label].total=(state[label].total||0)+1;
+   attempt(variant,key,p,false);
   }
   emit(label);
  };

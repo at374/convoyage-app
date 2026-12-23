@@ -3339,7 +3339,17 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         tabs.className='cp-transport-day-tabs';
         tabs.setAttribute('aria-label','Jour des transports de la mission');
         const buttons=[];
-        const selectDay=day=>{
+        // 23/12/2026 (Laurent : « quand je clique sur 24 décembre pourquoi il actualise l'aller et le
+        // retour en même temps » / « il ne devrait rien faire si je ne clique pas ») : quand Aller et
+        // Retour (ou Jonction) tombent le même jour, startDayLabels(day) débloquait et lançait leurs deux
+        // recherches « lazy » d'un coup au clic sur l'onglet — l'onglet ne devait pourtant « ne pas saturer
+        // le téléphone » qu'en affichant un jour à la fois (voir le commentaire d'origine sur `lazy` dans
+        // transport-mission-hub.js), pas en lançant plusieurs directions à la fois dès qu'elles partagent
+        // une date. Un clic sur l'onglet n'affiche désormais que ce qui est déjà en mémoire pour ce jour
+        // (renderPending), sans rien relancer : chaque direction garde son propre bouton « 🔄 Actualiser »
+        // pour une recherche explicite. Seul le tout premier jour affiché à l'ouverture de la fiche (isInitial)
+        // garde son lancement automatique existant, non concerné par cette demande.
+        const selectDay=(day,isInitial=false)=>{
           activeDay=day;
           transportSelectedDays.set(transportMemoryKey,day);
           for(const [direction,section] of Object.entries(transportDestinations)){
@@ -3350,9 +3360,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
             button.setAttribute('aria-pressed',String(active));
             button.classList.toggle('active',active);
           }
-          startDayLabels(day);
           renderPending();
-          if(bt.cpRefreshHub)bt.cpRefreshHub();
+          if(isInitial){
+            startDayLabels(day);
+            if(bt.cpRefreshHub)bt.cpRefreshHub();
+          }
         };
         for(const day of availableTransportDays){
           const button=document.createElement('button');
@@ -3367,7 +3379,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           tabs.appendChild(button);buttons.push(button);
         }
         hero.insertAdjacentElement('afterend',tabs);
-        {const today=parisServiceDay(new Date().toISOString());selectDay((missedAt&&transportDays.Jonction)||availableTransportDays.find(d=>d===transportSelectedDays.get(transportMemoryKey))||availableTransportDays.find(d=>d>=today)||transportDays.Aller||availableTransportDays[0]);}
+        {const today=parisServiceDay(new Date().toISOString());selectDay((missedAt&&transportDays.Jonction)||availableTransportDays.find(d=>d===transportSelectedDays.get(transportMemoryKey))||availableTransportDays.find(d=>d>=today)||transportDays.Aller||availableTransportDays[0],true);}
         // Un onglet de jour n'apparaît que si au moins un transport compatible avec le créneau existe (ou si la recherche est en cours).
         updateDayTabs=()=>{
           const empty=day=>{const ls=Object.entries(transportDays).filter(([,d])=>d===day).map(([l])=>l);
