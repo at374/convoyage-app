@@ -71,6 +71,18 @@ jobs:
         run: |
           python3 -I scripts/moteurs_regionaux_paires.py /tmp/pairs.json
           node scripts/verifier-reseaux.cjs /tmp/pairs.json docs/VERIFICATION-RESEAUX.md
+      - name: Alerter si des réseaux restent en échec
+        # 24/12/2026 (Laurent : « tous les moteurs doivent être mis à jour régulièrement pour ne pas bloquer,
+        # tu dois mettre en place une vérification automatique ») : la vérification ci-dessus existait déjà et
+        # tourne chaque jour, mais `continue-on-error: true` la rend invisible (le job reste vert). On ouvre/
+        # met à jour une Issue GitHub quand des réseaux restent en échec (calendrier expiré ou aucune course
+        # trouvée), et on la ferme automatiquement dès que tout redevient OK. Seulement sur main : `schedule`
+        # ne se déclenche de toute façon que sur la branche par défaut, mais ceci évite aussi un doublon si un
+        # jour ce workflow tourne aussi sur workflow_dispatch/push depuis la branche de travail.
+        if: always() && github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/alerter-reseaux.cjs docs/verification-reseaux.json
       - name: Publier les flux validés
         env:
           GH_TOKEN: ${{ github.token }}

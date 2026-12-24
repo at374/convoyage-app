@@ -53,5 +53,17 @@ const L=['# Vérification de bout en bout des réseaux locaux','','Généré le 
  '**'+ok+' / '+rows.length+' contrôles réussis ; '+expired+' calendriers expirés ; '+failed+' échecs.**','','| Réseau | Fichier | Courses | Statut | Détail |','|---|---|---|---|---|'];
 for(const r of rows)L.push('| '+[r.id,r.file,r.trips||'',r.statut,r.detail].join(' | ')+' |');
 fs.writeFileSync(out,L.join('\n')+'\n');
+// 24/12/2026 (Laurent : « tous les moteurs doivent être mis à jour régulièrement pour ne pas bloquer, tu dois
+// mettre en place une vérification automatique ») : la détection existait déjà (ce script, chaque jour) mais
+// restait invisible — l'étape workflow qui l'exécute a `continue-on-error: true` (volontaire, pour ne jamais
+// bloquer la publication des ~750 autres réseaux à cause d'une poignée en échec), donc le job global reste
+// « vert » et personne n'est prévenu. On ajoute ici un résumé JSON, lu ensuite par scripts/alerter-reseaux.cjs
+// pour ouvrir/mettre à jour une Issue GitHub quand des réseaux restent en échec — sans changer le statut ni le
+// contenu de ce script (qui continue d'échouer avec le code 1 ci-dessous, inchangé).
+const jsonOut=out.replace(/\.md$/,'.json');
+fs.writeFileSync(jsonOut,JSON.stringify({
+ generatedAt:new Date().toISOString(),ok,expired,failed,total:rows.length,
+ problems:rows.filter(r=>r.statut!=='OK').map(r=>({id:r.id,file:r.file,statut:r.statut,detail:r.detail}))
+},null,1)+'\n');
 console.log(ok+'/'+rows.length+' OK');for(const r of rows.filter(r=>r.statut!=='OK'))console.log('ÉCHEC',r.id,r.detail);
 process.exit(ok===rows.length?0:1);
