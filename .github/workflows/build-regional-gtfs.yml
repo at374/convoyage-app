@@ -82,7 +82,7 @@ jobs:
         if: always() && github.ref_name == 'main'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/alerter-reseaux.cjs docs/verification-reseaux.json
+        run: node scripts/alerter-reseaux.cjs docs/VERIFICATION-RESEAUX.json
       - name: Publier les flux validés
         env:
           GH_TOKEN: ${{ github.token }}
@@ -91,6 +91,7 @@ jobs:
           set -euo pipefail
           git add -- data/gtfs
           git add -- docs/VERIFICATION-RESEAUX.md 2>/dev/null || true
+          git add -- docs/VERIFICATION-RESEAUX.json 2>/dev/null || true
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

@@ -37,16 +37,25 @@ function findExistingIssue(repo){
 }
 
 function buildBody(data){
+ const fareGaps=Array.isArray(data.fareGaps)?data.fareGaps:[];
  const lines=[MARKER,'',
   'Détecté automatiquement par `scripts/verifier-reseaux.cjs` (exécuté chaque jour par `.github/workflows/build-regional-gtfs.yml`).',
   '',
   '**'+data.ok+' / '+data.total+' réseaux OK ; '+data.expired+' calendriers expirés ; '+data.failed+' échecs.**',
   '',
-  'Généré le '+data.generatedAt+'.',
-  '',
-  '| Réseau | Fichier | Statut | Détail |','|---|---|---|---|'];
- for(const p of data.problems)lines.push('| '+[p.id,p.file,p.statut,p.detail].join(' | ')+' |');
- lines.push('','Voir `docs/VERIFICATION-RESEAUX.md` pour le détail complet (y compris les réseaux OK). Cette Issue se ferme automatiquement d\u2019elle-même dès que tous les réseaux repassent OK.');
+  'Généré le '+data.generatedAt+'.'];
+ if(data.problems&&data.problems.length){
+  lines.push('','### Horaires en échec ou expirés','','| Réseau | Fichier | Statut | Détail |','|---|---|---|---|');
+  for(const p of data.problems)lines.push('| '+[p.id,p.file,p.statut,p.detail].join(' | ')+' |');
+ }
+ if(fareGaps.length){
+  // Section informative (pas un « échec ») : 24/12/2026, Laurent — « Oui, ajouter le contrôle tarifs » — réseaux
+  // dont les horaires sont vérifiés OK mais pour qui aucun tarif n'a été retrouvé (ni GTFS Fares V1 natif, ni
+  // grille/règle spéciale dans transport-fare-grids.js). À compléter quand une source officielle existe.
+  lines.push('','### Réseaux OK sans tarif connu (à compléter, pas des échecs)','','| Réseau | Fichier | Détail |','|---|---|---|');
+  for(const g of fareGaps)lines.push('| '+[g.id,g.file,g.detail].join(' | ')+' |');
+ }
+ lines.push('','Voir `docs/VERIFICATION-RESEAUX.md` pour le détail complet (y compris les réseaux OK). Cette Issue se ferme automatiquement d\u2019elle-même dès que tous les réseaux repassent OK et que tous les tarifs sont connus.');
  return lines.join('\n');
 }
 
@@ -60,24 +69,27 @@ function main(){
  try{data=JSON.parse(fs.readFileSync(jsonPath,'utf8'));}
  catch(e){console.error('[alerter-reseaux] JSON illisible : '+e.message);process.exit(0);}
 
+ const problems=Array.isArray(data.problems)?data.problems:[];
+ const fareGaps=Array.isArray(data.fareGaps)?data.fareGaps:[];
  const existing=findExistingIssue(repoApi);
- if(!data.problems||!data.problems.length){
+ if(!problems.length&&!fareGaps.length){
   if(existing){
-   gh(['api',repoApi+'/issues/'+existing+'/comments','-f','body=Tous les réseaux sont repassés OK ('+data.generatedAt+'). Fermeture automatique.']);
+   gh(['api',repoApi+'/issues/'+existing+'/comments','-f','body=Tous les réseaux sont repassés OK et tous les tarifs sont connus ('+data.generatedAt+'). Fermeture automatique.']);
    gh(['api',repoApi+'/issues/'+existing,'-X','PATCH','-f','state=closed']);
-   console.log('[alerter-reseaux] Issue #'+existing+' fermée (plus aucun réseau en échec).');
+   console.log('[alerter-reseaux] Issue #'+existing+' fermée (plus aucun réseau en échec ni tarif manquant).');
   } else {
-   console.log('[alerter-reseaux] Aucun réseau en échec, rien à signaler.');
+   console.log('[alerter-reseaux] Aucun réseau en échec ni tarif manquant, rien à signaler.');
   }
   return;
  }
  const body=buildBody(data);
+ const summary=problems.length+' réseau(x) en échec, '+fareGaps.length+' sans tarif connu';
  if(existing){
   gh(['api',repoApi+'/issues/'+existing,'-X','PATCH','-f','title='+TITLE,'-f','body='+body]);
-  console.log('[alerter-reseaux] Issue #'+existing+' mise à jour ('+data.problems.length+' réseau(x) en échec).');
+  console.log('[alerter-reseaux] Issue #'+existing+' mise à jour ('+summary+').');
  } else {
   const out=gh(['api',repoApi+'/issues','-f','title='+TITLE,'-f','body='+body,'-f','labels[]=bug']);
-  console.log('[alerter-reseaux] Nouvelle Issue créée ('+data.problems.length+' réseau(x) en échec).');
+  console.log('[alerter-reseaux] Nouvelle Issue créée ('+summary+').');
   if(out){try{console.log((JSON.parse(out).html_url)||'');}catch(_){/* ignore */}}
  }
 }
