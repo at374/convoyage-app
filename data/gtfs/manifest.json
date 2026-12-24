@@ -803,7 +803,8 @@
     7.08
    ],
    "origin": "https://transport.data.gouv.fr/resources/79822/download",
-   "trips": 582
+   "trips": 582,
+   "updatedAt": "2026-12-24T08:55:25.750727+00:00"
   },
   "eau-dolle-express": {
    "network": "Eau d’Olle Express Allemond – Oz",
