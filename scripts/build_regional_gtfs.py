@@ -750,11 +750,14 @@ MIRROR = [
     # qu'un par sous-réseau) : ajoute Ciotabus, Marcoulines, lebateau (Frioul), Bus des Cigales, Côte Bleue,
     # Cassis-Carnoux-Roquefort, Bus des Collines, CPA, etc. RTM Marseille et Aix en Bus restent câblés à part
     # (ressources dédiées déjà en place) ; recouvrement partiel sans impact fonctionnel. Ressource PAN 81969,
-    # 36-42 Mo compressés sur un territoire dense (761 lignes, >10 000 arrêts) → même traitement que RTM/TCL.
+    # estimée 36-42 Mo compressés sur un territoire dense (761 lignes, >10 000 arrêts) → même traitement que
+    # RTM/TCL. 24/12/2026 : échec réel en production (« Archive trop volumineuse », manifest.json) — le
+    # téléchargement brut (avant filtrage slim/horizon_days, qui n'agit qu'après) dépasse 80 Mo ; relevé à 250 Mo
+    # pour laisser la marge nécessaire au téléchargement complet avant réduction.
     # Emprise approximative des 92 communes de la métropole (source : Wikipedia/INSEE/Banatic), à affiner si besoin.
     {'id': 'amp-referentiel', 'network': "Métropole Aix-Marseille-Provence (référentiel complet)",
      'url': 'https://app.mecatran.com/utw/ws/gtfsfeed/static/mamp?apiKey=60327e505a214c77303f52206f11483069257343',
-     'bounds': [43.15, 4.85, 43.75, 5.75], 'horizon_days': 45, 'slim': True, 'download_limit': 80 * 1024 * 1024},
+     'bounds': [43.15, 4.85, 43.75, 5.75], 'horizon_days': 45, 'slim': True, 'download_limit': 250 * 1024 * 1024},
 
 ]
 REQUIRED = ['agency.txt', 'stops.txt', 'routes.txt', 'trips.txt', 'stop_times.txt']

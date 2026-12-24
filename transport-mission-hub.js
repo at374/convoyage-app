@@ -1746,7 +1746,9 @@ const LOCAL_GTFS_NETWORKS=[
  ['zou-scolaire-paca','ZOU ! réseau scolaire','reseau-scolaire-interurbain-zou.zip',[43.09788,4.61792,44.88758,7.41621]],
  ['zou-ter-express','ZOU ! TER Express','zou-ter.zip',[42.424701,2.867807,46.302572,7.610233]],
  ['cars-region-loire-l19-l32','Cars Région Loire — lignes 19 et 32','cars-region-loire-lignes-19-et-32.zip',[45.42458594,4.039980491,45.612294,4.281408333333333]],
- ['u-vagabondu','U Vagabondu','u-vagabondu.zip',[41.95,8.48,42.45,9.12]],
+ // 24/12/2026 : U Vagabondu retiré (voir transport-coverage.js) — fichier jamais produit par le pipeline
+ // (source PAN cassée : trips.txt absent/illisible, et validité déclarée expirée depuis le 30/09/2026) ;
+ // le laisser câblé pointait vers un fichier inexistant dans l'index de recherche en production.
  ['a-citadina','A Citadina Porto-Vecchio','a-citadina.zip',[41.45,9.12,41.72,9.42]],
  ['a-berlina','A Berlina','a-berlina.zip',[41.30,8.85,41.85,9.45]],
  ['a-balanina','A Balanina','a-balanina.zip',[42.40,8.75,42.70,9.20]],
@@ -2260,6 +2262,9 @@ const LOCAL_GTFS_NETWORKS=[
  ["pdl-irigo-angers","IRIGO Angers","pdl-irigo-angers.zip",[47.34288,-0.751186,47.616505,-0.296042]],
  ["pdl-brevibus","Brévibus","pdl-brevibus.zip",[47.20343,-2.175259,47.268318,-2.042087]],
  ["pdl-tul-laval","TUL Laval","pdl-tul-laval.zip",[47.986195,-1.067463,48.182369,-0.630723]],
+ // 24/12/2026 : vérification nationale de bout en bout — import PAN (scripts/import_pan_static_gtfs.py) :
+ // navette saisonnière littorale de Pornic Agglo Pays de Retz (2 lignes, 37 arrêts, Sainte-Marie-sur-Mer ↔ Le Clion-sur-Mer).
+ ['navettes-pornic','Navettes Pornic (Pornic Agglo Pays de Retz)','navettes-pornic.zip',[47.111371,-2.133577,47.124904,-2.054437]],
  ["pdl-naolib-nantes","Naolib Nantes","pdl-naolib-nantes-part-01.zip",[47.122986,-1.778301,47.339466,-1.347233]],
  ["pdl-naolib-nantes_part_2","Naolib Nantes","pdl-naolib-nantes-part-02.zip",[47.122986,-1.778301,47.339466,-1.347233]],
  ["pdl-naolib-nantes_part_3","Naolib Nantes","pdl-naolib-nantes-part-03.zip",[47.122986,-1.778301,47.339466,-1.347233]],
