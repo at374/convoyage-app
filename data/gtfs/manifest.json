@@ -3,26 +3,6 @@
  "generatedAt": "2026-12-24T12:16:17.979138+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
-  "jybus-rumilly": {
-   "network": "J'y bus Rumilly",
-   "file": "jybus-rumilly.zip",
-   "sha256": "8dd4132465ffcf428cf8004db6ca040f0adebc3ca2e605a3781a584003d59a66",
-   "bytes": 62676,
-   "bounds": [
-    45.8,
-    5.85,
-    45.93,
-    6.05
-   ],
-   "origin": "agrégat Oùra",
-   "agencies": [
-    "RUMILLY - J'ybus"
-   ],
-   "routes": 5,
-   "trips": 402,
-   "stops": 121,
-   "fares": false
-  },
   "tam-amberieu": {
    "network": "TAM Ambérieu-en-Bugey",
    "file": "tam-amberieu.zip",
@@ -483,26 +463,6 @@
    "stops": 454,
    "fares": false
   },
-  "coqueligo-annonay": {
-   "network": "CoqueliGO Annonay",
-   "file": "coqueligo-annonay.zip",
-   "sha256": "54b71455d15a34c85f783fed6e2ce40323a6b933c03e607ae0fc19718ad310da",
-   "bytes": 30440,
-   "bounds": [
-    45.21,
-    4.62,
-    45.29,
-    4.72
-   ],
-   "origin": "agrégat Oùra",
-   "agencies": [
-    "ANNONAY - CoqueliGO"
-   ],
-   "routes": 4,
-   "trips": 145,
-   "stops": 136,
-   "fares": false
-  },
   "toutenbus-aubenas": {
    "network": "Tout'enbus Aubenas",
    "file": "toutenbus-aubenas.zip",
@@ -776,20 +736,6 @@
    ],
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/764d6d5b-d04e-4aa7-94b7-f8b2274d2964",
    "trips": 5879
-  },
-  "sillages-grasse-urbain": {
-   "network": "Sillages Grasse — réseau urbain (15 lignes)",
-   "file": "sillages-grasse-urbain.zip",
-   "sha256": "97140ea0166b091afff0536adbdc4939c1919c0a669919f453d41dd5e080a850",
-   "bytes": 216169,
-   "bounds": [
-    43.53,
-    6.7,
-    43.8,
-    6.98
-   ],
-   "origin": "https://transport.data.gouv.fr/resources/79822/download",
-   "trips": 582
   },
   "sillages-grasse": {
    "network": "Sillages (Pays de Grasse, urbain)",
@@ -2261,20 +2207,6 @@
    ],
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/81deae28-2805-4d89-89e3-458c98eb6c5d",
    "trips": 3736
-  },
-  "ge-linggo-en-ville": {
-   "network": "Linggo En Ville (PETR du pays de Langres)",
-   "file": "ge-linggo-en-ville.zip",
-   "sha256": "c204674a3a7f0e0e98c3cb5c11a8e647c5c379377196e8e05eb371cada997d2f",
-   "bytes": 464004,
-   "bounds": [
-    47.4,
-    3.5,
-    50.2,
-    8.3
-   ],
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/56a0a326-549a-4d50-bfa0-11138946e064",
-   "trips": 79
   },
   "ge-riv-connect": {
    "network": "Riv'Connect (CC Rives de Moselle)",
@@ -4186,40 +4118,6 @@
    "routes": 288,
    "trips": 18010,
    "stops": 2205,
-   "fares": false
-  },
-  "stas-saint-etienne": {
-   "network": "STAS (Saint-Étienne Métropole)",
-   "file": "stas-saint-etienne.zip",
-   "sha256": "7981c255bfe7943a28746391f7f284e6e6ec14863458f3cf29bcdf03a048a703",
-   "bytes": 3826896,
-   "origin": "https://transport.data.gouv.fr/resources/81023/download",
-   "bounds": [
-    45.38,
-    4.32,
-    45.5,
-    4.45
-   ],
-   "routes": 51,
-   "trips": 30841,
-   "stops": 1052,
-   "fares": false
-  },
-  "t2c-clermont": {
-   "network": "T2C (Clermont Auvergne Métropole, SMTC)",
-   "file": "t2c-clermont.zip",
-   "sha256": "e767cade8143ff923bbbf42c797acd7391b61f562aa5540223fc8e5275743c7d",
-   "bytes": 2780619,
-   "origin": "https://opendata.clermontmetropole.eu/api/v2/catalog/datasets/gtfs-smtc/alternative_exports/gtfs",
-   "bounds": [
-    45.72,
-    3.0,
-    45.85,
-    3.2
-   ],
-   "routes": 47,
-   "trips": 10836,
-   "stops": 1695,
    "fares": false
   },
   "cherpa-issoire": {
@@ -9803,36 +9701,6 @@
     5.0067884
    ]
   },
-  "region-auvergne-rhone-alpes": {
-   "network": "REGION Auvergne Rhone Alpes",
-   "file": "region-auvergne-rhone-alpes.zip",
-   "sha256": "457945a4e287d1cc5c307b73cfcd7d2c8e6c3dcf1ee80f6f4973d99954c4e3f9",
-   "bytes": 40638,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/974cede8-3a14-4c7b-b94d-b2655c31932e",
-   "dataset": "Réseau urbain Montelibus",
-   "resource": "gtfs-montelibus-mybus.zip",
-   "publisher": "Montélibus",
-   "license": "lov2",
-   "agencies": [
-    "REGION Auvergne Rhone Alpes"
-   ],
-   "agency_ids": [
-    "GA"
-   ],
-   "routes": 8,
-   "trips": 206,
-   "stop_times": 3452,
-   "stops": 186,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:31.349393+00:00",
-   "active_services_60d": 15,
-   "bounds": [
-    44.514889,
-    4.593658,
-    44.734587,
-    5.008778
-   ]
-  },
   "montelibus": {
    "network": "MONTELIBUS",
    "file": "montelibus.zip",
@@ -9951,66 +9819,6 @@
     3.9239071,
     49.0651172,
     4.0524241
-   ]
-  },
-  "reseau-urbain-muvistrada": {
-   "network": "Réseau urbain Muvistrada",
-   "file": "reseau-urbain-muvistrada.zip",
-   "sha256": "0ef6ce9a02c8769296aeb046c1d190dff3e51a705bc51df0f220637644637436",
-   "bytes": 109483,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/5021a054-43c8-49b7-9166-832f2af6c8f0",
-   "dataset": "Réseau urbain Muvistrada",
-   "resource": "GTFS Bus urbain",
-   "publisher": "Communauté d'Agglomération du Pays Ajaccien",
-   "license": "lov2",
-   "agencies": [
-    "muvitarra"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "routes": 13,
-   "trips": 974,
-   "stop_times": 15824,
-   "stops": 384,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:31.926512+00:00",
-   "active_services_60d": 9,
-   "bounds": [
-    41.901726,
-    8.6192518,
-    41.985912,
-    8.841902
-   ]
-  },
-  "reseau-urbain-navette-ariane": {
-   "network": "Réseau urbain - Navette Ariane",
-   "file": "reseau-urbain-navette-ariane.zip",
-   "sha256": "35e950deda1782dad694bc59450fad656cd629ec474ba1b0d540d99742186e57",
-   "bytes": 4130,
-   "origin": "https://transport.data.gouv.fr/resources/83982/download",
-   "dataset": "Réseau urbain - Navette Ariane",
-   "resource": "Offre transport NA Mobilités GTFS",
-   "publisher": "Nouvelle-Aquitaine Mobilités",
-   "license": "odc-odbl",
-   "agencies": [
-    "keolis_littoral"
-   ],
-   "agency_ids": [
-    "CC_AUNIS_ATLANTIQUE:Operator:1"
-   ],
-   "routes": 2,
-   "trips": 20,
-   "stop_times": 112,
-   "stops": 22,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:31.931033+00:00",
-   "active_services_60d": 3,
-   "bounds": [
-    46.226501,
-    -0.989277,
-    46.308064,
-    -0.80936
    ]
   },
   "reseau-urbain-nemus": {
@@ -10253,36 +10061,6 @@
     7.0571680590032235
    ]
   },
-  "palmbus": {
-   "network": "Palmbus",
-   "file": "palmbus.zip",
-   "sha256": "f9d3ace6a782414c6171078230c31e7f95b9a1b5b4b35db365833e5332972603",
-   "bytes": 6322844,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/47bc8088-6c72-43ad-a959-a5bbdd1aa14f",
-   "dataset": "Réseau urbain Palmbus",
-   "resource": "palmbus-cannes-fr.zip",
-   "publisher": "Palmbus",
-   "license": "lov2",
-   "agencies": [
-    "Palmbus"
-   ],
-   "agency_ids": [
-    "busazur"
-   ],
-   "routes": 38,
-   "trips": 15362,
-   "stop_times": 461053,
-   "stops": 1392,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:40.524005+00:00",
-   "active_services_60d": 11,
-   "bounds": [
-    43.480905133389065,
-    6.920097917318344,
-    43.62414939145257,
-    7.058013752102852
-   ]
-  },
   "reseau-urbain-parc-d-activites-du-val-drouette": {
    "network": "Réseau urbain - Parc d'Activités du Val Drouette",
    "file": "reseau-urbain-parc-d-activites-du-val-drouette.zip",
@@ -10311,36 +10089,6 @@
     1.6814393,
     48.604752,
     1.6929245
-   ]
-  },
-  "reseau-urbain-pass-o": {
-   "network": "Réseau urbain Pass'O",
-   "file": "reseau-urbain-pass-o.zip",
-   "sha256": "c556426c0f7e3e0fdbac1cb9735f23d49d03074472c4fc654018a6ef2071d152",
-   "bytes": 45388,
-   "origin": "https://transport.data.gouv.fr/resources/80439/download",
-   "dataset": "Réseau urbain Pass'O",
-   "resource": "Horaires théoriques du réseau Pass'O (Obernai) - GTFS",
-   "publisher": "Fluo Grand Est",
-   "license": "lov2",
-   "agencies": [
-    "KEOLIS"
-   ],
-   "agency_ids": [
-    "62"
-   ],
-   "routes": 7,
-   "trips": 325,
-   "stop_times": 4899,
-   "stops": 121,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:40.566609+00:00",
-   "active_services_60d": 4,
-   "bounds": [
-    48.4462919,
-    7.461181,
-    48.4730189,
-    7.51632
    ]
   },
   "reseau-urbain-passthelle-bus": {
@@ -10583,96 +10331,6 @@
     0.771478
    ]
   },
-  "reseau-urbain-rezo": {
-   "network": "Réseau urbain Rezo",
-   "file": "reseau-urbain-rezo.zip",
-   "sha256": "5d617ba144f3078c4e2557696fbe5968739124176ee9d62d46bab79b993b10e0",
-   "bytes": 91472,
-   "origin": "https://transport.data.gouv.fr/resources/80772/download",
-   "dataset": "Réseau urbain Rezo",
-   "resource": "Horaires théoriques du réseau REZO (Grand Verdun) - GTFS",
-   "publisher": "Fluo Grand Est",
-   "license": "lov2",
-   "agencies": [
-    "REZO"
-   ],
-   "agency_ids": [
-    "43"
-   ],
-   "routes": 8,
-   "trips": 420,
-   "stop_times": 11361,
-   "stops": 339,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:41.200207+00:00",
-   "active_services_60d": 12,
-   "bounds": [
-    49.1232692,
-    5.2954216,
-    49.1841372,
-    5.4233421496
-   ]
-  },
-  "reseau-urbain-ritmo": {
-   "network": "Réseau urbain Ritmo",
-   "file": "reseau-urbain-ritmo.zip",
-   "sha256": "428ed4b2e2b76c6894d9543d39269929ac2ef1c3e3449ff9ec57cb6ab407e1ae",
-   "bytes": 329990,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/8df46b2d-1be4-4a84-a227-bc2c61af97ca",
-   "dataset": "Réseau urbain Ritmo",
-   "resource": "Horaires temps-réel du réseau Ritmo -Haguenau (GTFS)",
-   "publisher": "Zenbus",
-   "license": "odc-odbl",
-   "agencies": [
-    "Keolis Secteur Alsace"
-   ],
-   "agency_ids": [
-    "Keolis Secteur Alsace"
-   ],
-   "routes": 10,
-   "trips": 1721,
-   "stop_times": 44966,
-   "stops": 349,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:41.538902+00:00",
-   "active_services_60d": 9,
-   "bounds": [
-    48.710846,
-    7.608429,
-    48.852772,
-    7.870991
-   ]
-  },
-  "reseau-urbain-riv-connect": {
-   "network": "Réseau urbain Riv'Connect",
-   "file": "reseau-urbain-riv-connect.zip",
-   "sha256": "97f169553e9ec5c104d06417538bf54b122be7562817fea3386fc23ad72e1d89",
-   "bytes": 13257,
-   "origin": "https://transport.data.gouv.fr/resources/83277/download",
-   "dataset": "Réseau urbain Riv'Connect",
-   "resource": "Horaires théoriques du réseau Riv'Connect (Rives de Moselle) - GTFS",
-   "publisher": "Fluo Grand Est",
-   "license": "lov2",
-   "agencies": [
-    "Riv'Connect"
-   ],
-   "agency_ids": [
-    "653"
-   ],
-   "routes": 4,
-   "trips": 97,
-   "stop_times": 1111,
-   "stops": 110,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:41.595077+00:00",
-   "active_services_60d": 2,
-   "bounds": [
-    49.1783812,
-    6.1388362,
-    49.2533533,
-    6.2369729
-   ]
-  },
   "reseau-urbain-rubis": {
    "network": "Réseau urbain Rubis",
    "file": "reseau-urbain-rubis.zip",
@@ -10733,126 +10391,6 @@
     2.143967
    ]
   },
-  "reseau-urbain-sarlat-bus": {
-   "network": "Réseau urbain Sarlat Bus",
-   "file": "reseau-urbain-sarlat-bus.zip",
-   "sha256": "a4647623ad3ab9c908de16abdbede894ff57285d800c21426c4dd27a25f0248e",
-   "bytes": 9350,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/f1119940-adc5-4d2e-af7d-5535e50da539",
-   "dataset": "Réseau urbain Sarlat Bus",
-   "resource": "Horaires théoriques du réseau Sarlat'BUS (GTFS)",
-   "publisher": "Zenbus",
-   "license": "odc-odbl",
-   "agencies": [
-    "Périgord voyages"
-   ],
-   "agency_ids": [
-    "Périgord voyages"
-   ],
-   "routes": 2,
-   "trips": 14,
-   "stop_times": 430,
-   "stops": 66,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:41.967949+00:00",
-   "active_services_60d": 2,
-   "bounds": [
-    44.858058,
-    1.205513,
-    44.921463,
-    1.238247
-   ]
-  },
-  "reseau-urbain-sibra": {
-   "network": "Réseau urbain Sibra",
-   "file": "reseau-urbain-sibra.zip",
-   "sha256": "3823e1fcc5b03a683c81ebca76b6ea47905a37bdeb1413036458d1b3774b806c",
-   "bytes": 2141003,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/8b12f6db-9aa7-43dc-a179-013998a1c4c0",
-   "dataset": "Réseau urbain Sibra",
-   "resource": "gtfs-sibra.zip",
-   "publisher": "Sibra",
-   "license": "odc-odbl",
-   "agencies": [
-    "SIBRA"
-   ],
-   "agency_ids": [
-    "SIBRA"
-   ],
-   "routes": 32,
-   "trips": 9003,
-   "stop_times": 263605,
-   "stops": 1482,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:44.002354+00:00",
-   "active_services_60d": 8,
-   "bounds": [
-    45.6874086,
-    5.9476862,
-    46.0368608,
-    6.3268681
-   ]
-  },
-  "reseau-urbain-sitac": {
-   "network": "Réseau urbain SITAC",
-   "file": "reseau-urbain-sitac.zip",
-   "sha256": "45a4c0588c0804d8b6144661e0afe6d4b4745958ac86af51047c81b56afa2273",
-   "bytes": 375755,
-   "origin": "https://transport.data.gouv.fr/resources/80457/download",
-   "dataset": "Réseau urbain SITAC",
-   "resource": "Horaires théoriques du réseau SITAC (CA de Chalons-en-Champagne) - GTFS",
-   "publisher": "Fluo Grand Est",
-   "license": "lov2",
-   "agencies": [
-    "Châlons-en-Champagne"
-   ],
-   "agency_ids": [
-    "74"
-   ],
-   "routes": 32,
-   "trips": 2305,
-   "stop_times": 56915,
-   "stops": 677,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:44.358825+00:00",
-   "active_services_60d": 6,
-   "bounds": [
-    48.7124366,
-    4.1142779,
-    49.1907331,
-    4.470841
-   ]
-  },
-  "reseau-urbain-solea": {
-   "network": "Réseau urbain Solea",
-   "file": "reseau-urbain-solea.zip",
-   "sha256": "073ee73a21ab3511bc93ec6eddb48de19c3290566a340cdcf6a2bdbf410775ee",
-   "bytes": 1829604,
-   "origin": "https://transport.data.gouv.fr/resources/80787/download",
-   "dataset": "Réseau urbain Solea",
-   "resource": "Horaires théoriques du réseau Soléa (Mulhouse Alsace Agglomération) - GTFS",
-   "publisher": "Fluo Grand Est",
-   "license": "lov2",
-   "agencies": [
-    "SOLEA"
-   ],
-   "agency_ids": [
-    "237"
-   ],
-   "routes": 46,
-   "trips": 13660,
-   "stop_times": 283573,
-   "stops": 1471,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:46.480435+00:00",
-   "active_services_60d": 23,
-   "bounds": [
-    47.6747339,
-    7.093469,
-    47.8722659,
-    7.548896
-   ]
-  },
   "reseau-urbain-sorg-en-bus": {
    "network": "Réseau urbain Sorg'en Bus",
    "file": "reseau-urbain-sorg-en-bus.zip",
@@ -10883,96 +10421,6 @@
     4.8980677
    ]
   },
-  "reseau-urbain-st-sulpice-la-pointe": {
-   "network": "Réseau urbain ST SULPICE LA POINTE",
-   "file": "reseau-urbain-st-sulpice-la-pointe.zip",
-   "sha256": "ed2cbe806f6e9260cf75eb55d797d09e155855dfeb7c88d738104c72fa4d8281",
-   "bytes": 14728,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/e1633c9d-2d18-47cf-96c3-eccedd445060",
-   "dataset": "Réseau urbain ST SULPICE LA POINTE",
-   "resource": "GTFS",
-   "publisher": "SPL D'UN POINT A L'AUTRE",
-   "license": "lov2",
-   "agencies": [
-    "Tarn mobilite"
-   ],
-   "agency_ids": [
-    "Tarn mobilite"
-   ],
-   "routes": 2,
-   "trips": 70,
-   "stop_times": 1184,
-   "stops": 73,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:46.769153+00:00",
-   "active_services_60d": 3,
-   "bounds": [
-    43.756717,
-    1.661397,
-    43.777861,
-    1.702505
-   ]
-  },
-  "reseau-urbain-stan": {
-   "network": "Réseau urbain Stan",
-   "file": "reseau-urbain-stan.zip",
-   "sha256": "4f2cdd942c40cddff1ec77a7ffaf769a96e1e8cbe5a2722b99d3d8cde86180f3",
-   "bytes": 4765928,
-   "origin": "https://transport.data.gouv.fr/resources/83710/download",
-   "dataset": "Réseau urbain Stan",
-   "resource": "Horaires théoriques du réseau STAN (GTFS)",
-   "publisher": "Fluo Grand Est",
-   "license": "lov2",
-   "agencies": [
-    "STAN Nancy"
-   ],
-   "agency_ids": [
-    "249"
-   ],
-   "routes": 42,
-   "trips": 21871,
-   "stop_times": 771827,
-   "stops": 1466,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:44:52.044363+00:00",
-   "active_services_60d": 12,
-   "bounds": [
-    48.6103859,
-    6.1084771,
-    48.7316629,
-    6.27393
-   ]
-  },
-  "reseau-urbain-star": {
-   "network": "Réseau urbain STAR",
-   "file": "reseau-urbain-star.zip",
-   "sha256": "28d05c33e438494f189337619b99ec7ab591fe63e9d66907e9af71cba32cc6e3",
-   "bytes": 10709054,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0644f537-575e-4cce-9570-06165d6f3b27",
-   "dataset": "Réseau urbain STAR",
-   "resource": "GTFS (Version en cours)",
-   "publisher": "STAR",
-   "license": "odc-odbl",
-   "agencies": [
-    "STAR"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "routes": 154,
-   "trips": 93253,
-   "stop_times": 2090175,
-   "stops": 1807,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:45:06.209004+00:00",
-   "active_services_60d": 84,
-   "bounds": [
-    47.939335,
-    -1.946498,
-    48.299796,
-    -1.478292
-   ]
-  },
   "reseau-urbain-stas": {
    "network": "Réseau urbain STAS",
    "file": "reseau-urbain-stas.zip",
@@ -11001,64 +10449,6 @@
     -3.4045606,
     45.6354215,
     4.6845799
-   ]
-  },
-  "reseau-urbain-stibus": {
-   "network": "Réseau urbain STIBUS",
-   "file": "reseau-urbain-stibus.zip",
-   "sha256": "f78aee19fdfb9fe2971dae06def580d9658c8d0109032a9955ce7df324b078a2",
-   "bytes": 535401,
-   "origin": "https://transport.data.gouv.fr/resources/84240/download",
-   "dataset": "Réseau urbain STIBUS",
-   "resource": "google transit.zip",
-   "publisher": "STIBUS",
-   "license": "lov2",
-   "agencies": [
-    "stibus"
-   ],
-   "agency_ids": [],
-   "routes": 115,
-   "trips": 2019,
-   "stop_times": 61977,
-   "stops": 1217,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:45:13.357337+00:00",
-   "active_services_60d": 16,
-   "bounds": [
-    50.151214,
-    3.763718,
-    50.340373,
-    4.181621
-   ]
-  },
-  "reseau-urbain-sub-nancy": {
-   "network": "Réseau urbain SUB - Nancy",
-   "file": "reseau-urbain-sub-nancy.zip",
-   "sha256": "853b21bb076293129b33d271db92caff0b50a20fb620c96717583e2847ff2082",
-   "bytes": 768765,
-   "origin": "https://transport.data.gouv.fr/resources/80431/download",
-   "dataset": "Réseau urbain SUB - Nancy",
-   "resource": "Horaires théoriques du réseau SUB (Suburbains de Nancy - SMTSN) - GTFS",
-   "publisher": "Fluo Grand Est",
-   "license": "lov2",
-   "agencies": [
-    "SUB Nancy"
-   ],
-   "agency_ids": [
-    "32"
-   ],
-   "routes": 10,
-   "trips": 3736,
-   "stop_times": 112372,
-   "stops": 572,
-   "source_updated_at": null,
-   "importedAt": "2026-12-13T23:35:01.728024+00:00",
-   "active_services_60d": 14,
-   "bounds": [
-    48.5996439,
-    6.0767718,
-    48.7945759,
-    6.352883
    ]
   },
   "reseau-urbain-sud-sainte-baume": {
@@ -11241,96 +10631,6 @@
     3.265781609
    ]
   },
-  "reseau-urbain-tac": {
-   "network": "Réseau urbain TAC",
-   "file": "reseau-urbain-tac.zip",
-   "sha256": "680566bef36a2f300fbe0cee3f959204d461372b40d3ff8e52947e15881d4657",
-   "bytes": 183514,
-   "origin": "https://transport.data.gouv.fr/resources/80451/download",
-   "dataset": "Réseau urbain TAC",
-   "resource": "Horaires théoriques du réseau TAC (Ardenne Métropole) - GTFS",
-   "publisher": "Fluo Grand Est",
-   "license": "lov2",
-   "agencies": [
-    "RD Ardennes Métropole"
-   ],
-   "agency_ids": [
-    "75"
-   ],
-   "routes": 26,
-   "trips": 766,
-   "stop_times": 16563,
-   "stops": 890,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:48:44.559138+00:00",
-   "active_services_60d": 122,
-   "bounds": [
-    49.6500773,
-    4.6134811,
-    49.8602533,
-    4.9890661
-   ]
-  },
-  "reseau-urbain-tac-mobilite": {
-   "network": "Réseau urbain TAC Mobilité",
-   "file": "reseau-urbain-tac-mobilite.zip",
-   "sha256": "1264be9eb16b499b5b3beb31a779387ee19c15d6e378bdb9759c5b0c3f1c1703",
-   "bytes": 218296,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/373e19e2-af0a-4939-9f33-3f1268d1e0bb",
-   "dataset": "Réseau urbain TAC Mobilité",
-   "resource": "OFFRE DE TRANSPORTS RESEAU TAC, GTFS , URL pour automatisation des mises à jours",
-   "publisher": "Communauté d'Agglomération Annemasse - les Voirons Agglomération",
-   "license": "lov2",
-   "agencies": [
-    "TAC Mobilités"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "routes": 8,
-   "trips": 1357,
-   "stop_times": 29782,
-   "stops": 280,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:48:44.806076+00:00",
-   "active_services_60d": 29,
-   "bounds": [
-    46.116021,
-    6.069999,
-    46.251427,
-    6.333951
-   ]
-  },
-  "reseau-urbain-tam": {
-   "network": "Réseau urbain TaM",
-   "file": "reseau-urbain-tam.zip",
-   "sha256": "5c729a23128a452f2d8696d828be31c2da5a2081127dbbed2bb1035c55deb4fb",
-   "bytes": 6630072,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/93a29ce2-cfc8-44ff-b712-bcfd814b7f00",
-   "dataset": "Réseau urbain TaM",
-   "resource": "GTFS commun urbain et suburbain",
-   "publisher": "Montpellier Méditerranée Métropole",
-   "license": "odc-odbl",
-   "agencies": [
-    "TaM"
-   ],
-   "agency_ids": [
-    "TAM"
-   ],
-   "routes": 44,
-   "trips": 42489,
-   "stop_times": 898043,
-   "stops": 1454,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:48:51.296369+00:00",
-   "active_services_60d": 183,
-   "bounds": [
-    43.52428661736799,
-    3.700952474964781,
-    43.75180876361738,
-    4.040797544550798
-   ]
-  },
   "neobus": {
    "network": "Néobus",
    "file": "neobus.zip",
@@ -11359,36 +10659,6 @@
     166.441503,
     -22.2054547,
     166.4754709
-   ]
-  },
-  "carsud": {
-   "network": "Carsud",
-   "file": "carsud.zip",
-   "sha256": "4d1e155b3d455a6dc08da4890e0e6b1eea1cac30f8c238384f6df5854ebba8a5",
-   "bytes": 709384,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/c1cd3c14-f18e-471d-9184-85ab668b8910",
-   "dataset": "Réseau urbain Tanéo",
-   "resource": "Réseau Tanéo",
-   "publisher": "Syndicat Mixte des Transports Urbains du grand Nouméa",
-   "license": "odc-odbl",
-   "agencies": [
-    "Carsud"
-   ],
-   "agency_ids": [
-    "CARSUD"
-   ],
-   "routes": 12,
-   "trips": 2289,
-   "stop_times": 63808,
-   "stops": 754,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:48:52.026905+00:00",
-   "active_services_60d": 11,
-   "bounds": [
-    -22.3076924,
-    166.33846,
-    -22.1230848,
-    166.6637328
    ]
   },
   "reseau-urbain-tbk": {
@@ -11449,36 +10719,6 @@
     3.905314,
     48.3988783,
     4.244121
-   ]
-  },
-  "masque": {
-   "network": "MASQUE",
-   "file": "masque.zip",
-   "sha256": "d8930d748b5f462c999d925223dd88e2309b6ccf786042887bbd94a46a6b69cd",
-   "bytes": 7867,
-   "origin": "https://transport.data.gouv.fr/resources/79847/download",
-   "dataset": "Réseau urbain TCAT",
-   "resource": "gtfs-navineo.zip",
-   "publisher": "TCAT - Transports en Commun de l'Agglomération Troyenne",
-   "license": "odc-odbl",
-   "agencies": [
-    "MASQUE"
-   ],
-   "agency_ids": [
-    "MASQUE"
-   ],
-   "routes": 7,
-   "trips": 184,
-   "stop_times": 782,
-   "stops": 21,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:48:55.386298+00:00",
-   "active_services_60d": 4,
-   "bounds": [
-    48.2957213,
-    4.0664707,
-    48.3080152,
-    4.1636756
    ]
   },
   "reseau-urbain-ticea": {
@@ -11571,96 +10811,6 @@
     -0.86317
    ]
   },
-  "reseau-urbain-tmco": {
-   "network": "Réseau urbain TMCO",
-   "file": "reseau-urbain-tmco.zip",
-   "sha256": "98c3043102f786c9d7879c0b579fbef0ab8fda8da251127babbb9d185ef6a31f",
-   "bytes": 14477,
-   "origin": "https://transport.data.gouv.fr/resources/83891/download",
-   "dataset": "Réseau urbain TMCO",
-   "resource": "GTFS_TMCO_3CO_2026_02_01_V2.zip",
-   "publisher": "Communauté de Communes du Centre-Ouest",
-   "license": "lov2",
-   "agencies": [
-    "Transport et Mobilités Centre-Ouest"
-   ],
-   "agency_ids": [
-    "TMCO"
-   ],
-   "routes": 2,
-   "trips": 66,
-   "stop_times": 1500,
-   "stops": 61,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:48:55.593576+00:00",
-   "active_services_60d": 1,
-   "bounds": [
-    -12.8547479,
-    45.0553892,
-    -12.7506549,
-    45.140612
-   ]
-  },
-  "reseau-urbain-tohm": {
-   "network": "Réseau urbain TOHM",
-   "file": "reseau-urbain-tohm.zip",
-   "sha256": "fe10b4d85e1dc41ab4fe5a19be9d6732ad89b0b38d15c732a9f144e7181ca766",
-   "bytes": 24179,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/6fdd303a-7b76-4742-b877-d0923c59505b",
-   "dataset": "Réseau urbain TOHM",
-   "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau TOHM",
-   "publisher": "Oise Mobilité - Syndicat mixte des transports collectifs de l'Oise",
-   "license": "lov2",
-   "agencies": [
-    "Tohm - C.C. des pays d'Oise et d'Halatte"
-   ],
-   "agency_ids": [
-    "TOHM"
-   ],
-   "routes": 10,
-   "trips": 204,
-   "stop_times": 2367,
-   "stops": 118,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:48:55.617782+00:00",
-   "active_services_60d": 4,
-   "bounds": [
-    49.2556323,
-    2.497462,
-    49.3468199,
-    2.6799908
-   ]
-  },
-  "reseau-urbain-trace": {
-   "network": "Réseau urbain TRACE",
-   "file": "reseau-urbain-trace.zip",
-   "sha256": "fa54b045d10c88ab113e3941aedd86851c47afca1541253d3cc76ec3797df915",
-   "bytes": 307257,
-   "origin": "https://transport.data.gouv.fr/resources/80479/download",
-   "dataset": "Réseau urbain TRACE",
-   "resource": "Horaires théoriques du réseau TRACE (Colmar Agglomération) - GTFS",
-   "publisher": "Fluo Grand Est",
-   "license": "lov2",
-   "agencies": [
-    "TRACE"
-   ],
-   "agency_ids": [
-    "434"
-   ],
-   "routes": 8,
-   "trips": 1762,
-   "stop_times": 45062,
-   "stops": 470,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:48:55.925993+00:00",
-   "active_services_60d": 7,
-   "bounds": [
-    48.0029829,
-    7.223971,
-    48.1276679,
-    7.448601
-   ]
-  },
   "reseau-urbain-trans-cove": {
    "network": "Réseau urbain Trans'CoVe",
    "file": "reseau-urbain-trans-cove.zip",
@@ -11721,36 +10871,6 @@
     6.7849389
    ]
   },
-  "reseau-urbain-transports-du-pays-voironnais": {
-   "network": "Réseau urbain Transports du Pays Voironnais",
-   "file": "reseau-urbain-transports-du-pays-voironnais.zip",
-   "sha256": "f3b909dc58a33974b2b18dc0e518d227ba02bf9f4d2362aacda54038988fc99e",
-   "bytes": 151440,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/2ee1e02f-da22-4b86-8451-5ef67ae32cdd",
-   "dataset": "Réseau urbain Transports du Pays Voironnais",
-   "resource": "Horaires théoriques du réseau Transport du Pays Voironnais",
-   "publisher": "Syndicat Mixte des Mobilités de l'Aire Grenobloise",
-   "license": "odc-odbl",
-   "agencies": [
-    "M Réso - Pays Voironnais"
-   ],
-   "agency_ids": [
-    "TPV"
-   ],
-   "routes": 86,
-   "trips": 811,
-   "stop_times": 13946,
-   "stops": 1191,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:48:56.249222+00:00",
-   "active_services_60d": 18,
-   "bounds": [
-    45.25469,
-    5.48328,
-    45.53061,
-    5.71009
-   ]
-  },
   "reseau-urbain-tub": {
    "network": "Réseau urbain TUB",
    "file": "reseau-urbain-tub.zip",
@@ -11781,66 +10901,6 @@
     5.3871771
    ]
   },
-  "reseau-urbain-tuc": {
-   "network": "Réseau urbain TUC",
-   "file": "reseau-urbain-tuc.zip",
-   "sha256": "b5e915ad94a85bc469812c67c07aadb7de20470ff7d9fafd64bc04dd2a353d45",
-   "bytes": 101560,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/d00d1684-6980-4f84-ac38-363b6f058a68",
-   "dataset": "Réseau urbain TUC",
-   "resource": "RHDF_GTFS_CAC_TUC_26_11_2026",
-   "publisher": "Communauté d'Agglomération de Cambrai",
-   "license": "lov2",
-   "agencies": [
-    "CAC"
-   ],
-   "agency_ids": [
-    "59_013"
-   ],
-   "routes": 40,
-   "trips": 752,
-   "stop_times": 11286,
-   "stops": 541,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:48:56.463708+00:00",
-   "active_services_60d": 13,
-   "bounds": [
-    50.0326,
-    3.0083783,
-    50.2588,
-    3.40598
-   ]
-  },
-  "reseau-urbain-tud": {
-   "network": "Réseau urbain TUD",
-   "file": "reseau-urbain-tud.zip",
-   "sha256": "3bf14ef8194213ec2993ae8a30116682c56e013af4a85c1cf8199aab08d0f631",
-   "bytes": 27028,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9ebca0-d18e-44ad-ab95-d89e8a72d781",
-   "dataset": "Réseau urbain TUD",
-   "resource": "RTUD_V16_gtfs_2026-03-17_14-14-15.zip",
-   "publisher": "PROVENCE-ALPES-AGGLOMERATION",
-   "license": "lov2",
-   "agencies": [
-    "RTUD"
-   ],
-   "agency_ids": [
-    "RTUD"
-   ],
-   "routes": 5,
-   "trips": 118,
-   "stop_times": 1779,
-   "stops": 212,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:48:56.483349+00:00",
-   "active_services_60d": 2,
-   "bounds": [
-    44.06008611,
-    6.17448566,
-    44.114825,
-    6.263291
-   ]
-  },
   "reseau-urbain-tul": {
    "network": "Réseau urbain TUL",
    "file": "reseau-urbain-tul.zip",
@@ -11869,66 +10929,6 @@
     3.584078,
     49.593508,
     3.65777
-   ]
-  },
-  "reseau-urbain-tum": {
-   "network": "Réseau urbain TUM",
-   "file": "reseau-urbain-tum.zip",
-   "sha256": "1d6d18f5a843621c23c759c4fe51f0ee32854a89c83ea67cd25e99065bd65061",
-   "bytes": 8662,
-   "origin": "https://transport.data.gouv.fr/resources/80471/download",
-   "dataset": "Réseau urbain TUM",
-   "resource": "Horaires théoriques du réseau TUM (Sainte-Ménehould) - GTFS",
-   "publisher": "Fluo Grand Est",
-   "license": "lov2",
-   "agencies": [
-    "TUM - Transport Urbain Ménéhildien"
-   ],
-   "agency_ids": [
-    "82"
-   ],
-   "routes": 1,
-   "trips": 50,
-   "stop_times": 970,
-   "stops": 49,
-   "source_updated_at": null,
-   "importedAt": "2026-12-13T23:35:01.737610+00:00",
-   "active_services_60d": 3,
-   "bounds": [
-    49.0789102,
-    4.8806441,
-    49.1095049,
-    5.0028312
-   ]
-  },
-  "reseau-urbain-tungt": {
-   "network": "Réseau urbain TUNGT",
-   "file": "reseau-urbain-tungt.zip",
-   "sha256": "62abc59e873be7716f6a7924959ef8205abd612b72f6327e04b8df978e9803ba",
-   "bytes": 39559,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/dbfbff0f-46b6-44d5-a4d4-60d4ac645026",
-   "dataset": "Réseau urbain TUNGT",
-   "resource": "Urbain-CANGT-V7_v7-3_gtfs_2026-01-27.zip",
-   "publisher": "Communauté d'Agglomération du Nord Grande-Terre",
-   "license": "lov2",
-   "agencies": [
-    "Urbain CANGT V7"
-   ],
-   "agency_ids": [
-    "URBAIN-CANGT"
-   ],
-   "routes": 10,
-   "trips": 171,
-   "stop_times": 2717,
-   "stops": 376,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:48:56.604936+00:00",
-   "active_services_60d": 7,
-   "bounds": [
-    -61.4877602,
-    -61.53089274,
-    16.473266,
-    16.464756
    ]
   },
   "reseau-urbain-tus": {
@@ -11989,66 +10989,6 @@
     4.4163322,
     44.379641,
     4.7553527
-   ]
-  },
-  "reseau-urbain-vai-embrun": {
-   "network": "Réseau urbain Vaï Embrun",
-   "file": "reseau-urbain-vai-embrun.zip",
-   "sha256": "e51213ffd04b089d6e63a30a974be3e1d95eea04681cffc16ad7a25343deb7a4",
-   "bytes": 10176,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/00729dab-d14a-4412-90f3-1985738bd1e4",
-   "dataset": "Réseau urbain Vaï Embrun",
-   "resource": "Transports Vaï Embrun 2026-2027.zip",
-   "publisher": "Communauté de communes de Serre-Ponçon",
-   "license": "lov2",
-   "agencies": [
-    "Vaï"
-   ],
-   "agency_ids": [
-    "Vaï"
-   ],
-   "routes": 2,
-   "trips": 47,
-   "stop_times": 1056,
-   "stops": 73,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:48:56.734362+00:00",
-   "active_services_60d": 1,
-   "bounds": [
-    44.546798,
-    6.478987,
-    44.587697,
-    6.507098
-   ]
-  },
-  "reseau-urbain-via-bastia": {
-   "network": "Réseau urbain Via Bastia",
-   "file": "reseau-urbain-via-bastia.zip",
-   "sha256": "77fb0c9cd4db823abf4be38f752181a39951ac62896f5100b7eb0439a97402fb",
-   "bytes": 211017,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/ddbec19b-ed75-42f8-9205-573519298632",
-   "dataset": "Réseau urbain Via Bastia",
-   "resource": "VIABASTIA_VIABASTIA-V8-2_gtfs_2025-12-23_21-11-52.zip",
-   "publisher": "Communauté d'Agglomération de Bastia",
-   "license": "lov2",
-   "agencies": [
-    "VIABASTIA"
-   ],
-   "agency_ids": [
-    "VIABASTIA"
-   ],
-   "routes": 24,
-   "trips": 970,
-   "stop_times": 20331,
-   "stops": 296,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:48:56.904319+00:00",
-   "active_services_60d": 18,
-   "bounds": [
-    9.488801,
-    9.414022,
-    42.808122,
-    42.808122
    ]
   },
   "reseau-urbain-villeo-retzeo": {
@@ -12231,36 +11171,6 @@
     3.512704589147005
    ]
   },
-  "tad-reseau-allotic": {
-   "network": "TAD réseau AlloTIC",
-   "file": "tad-reseau-allotic.zip",
-   "sha256": "c026ca172ff579f45f5b09ac71444744446670a849b8114785b8a8cbf10afc21",
-   "bytes": 29518,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/2c64085e-8c3d-4bb6-b935-a4b6c0a2e550",
-   "dataset": "TAD réseau AlloTIC",
-   "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau AlloTIC",
-   "publisher": "Oise Mobilité - Syndicat mixte des transports collectifs de l'Oise",
-   "license": "lov2",
-   "agencies": [
-    "TIC - AlloTIC- AR de Compiègne"
-   ],
-   "agency_ids": [
-    "38"
-   ],
-   "routes": 7,
-   "trips": 268,
-   "stop_times": 3912,
-   "stops": 75,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:49:01.480439+00:00",
-   "active_services_60d": 4,
-   "bounds": [
-    49.2811129,
-    2.7315908,
-    49.4566736,
-    2.938136
-   ]
-  },
   "tad-reseau-tiva": {
    "network": "TAD réseau Tiva",
    "file": "tad-reseau-tiva.zip",
@@ -12289,66 +11199,6 @@
     -1.04871939289742,
     49.0116034356437,
     -0.540577961598559
-   ]
-  },
-  "telecabine-eau-d-olle-express-allemond-oz": {
-   "network": "Télécabine Eau d'Olle Express (Allemond - Oz)",
-   "file": "telecabine-eau-d-olle-express-allemond-oz.zip",
-   "sha256": "591ca775de72ebb606a947bb0e78d1095a9ebe4c211fa32e303b11c8fe92b7c6",
-   "bytes": 1894,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/179d2464-f007-4005-976e-a7fd98eabcfe",
-   "dataset": "Télécabine Eau d'Olle Express (Allemond - Oz)",
-   "resource": "Telecabine Eau d'Olle Express Allemond Oz 2026 - Avril 2027",
-   "publisher": "Loopi, Mobilité Touristique",
-   "license": "lov2",
-   "agencies": [
-    "SATA"
-   ],
-   "agency_ids": [
-    "SATA"
-   ],
-   "routes": 1,
-   "trips": 2,
-   "stop_times": 4,
-   "stops": 4,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:49:01.485804+00:00",
-   "active_services_60d": 1,
-   "bounds": [
-    45.126026,
-    6.038039,
-    45.12732,
-    6.072457
-   ]
-  },
-  "telepherique-papang": {
-   "network": "Téléphérique Papang",
-   "file": "telepherique-papang.zip",
-   "sha256": "db980fe8f6f2220e598d2da9c52a8a5f34fb4459bc16f34e091308c3a0039fdb",
-   "bytes": 1516,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/fa444b8c-c1c6-4015-ac50-f748c12764d3",
-   "dataset": "Téléphérique Papang",
-   "resource": "PAP1_GTFS_2024-12-01--2028-03-01.zip",
-   "publisher": "CITALIS",
-   "license": "lov2",
-   "agencies": [
-    "CITALIS-TELEPHERIQUE"
-   ],
-   "agency_ids": [
-    "AG1_PAP1"
-   ],
-   "routes": 1,
-   "trips": 2,
-   "stop_times": 10,
-   "stops": 15,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T15:49:01.491511+00:00",
-   "active_services_60d": 1,
-   "bounds": [
-    -20.915283,
-    55.47799,
-    -20.893682,
-    55.487555
    ]
   },
   "transport-urbain-c-bus": {
@@ -12561,36 +11411,6 @@
     3.44591975
    ]
   },
-  "telepherique-de-la-bastille-bulles-de-grenoble": {
-   "network": "Téléphérique de la Bastille - Bulles de Grenoble",
-   "file": "telepherique-de-la-bastille-bulles-de-grenoble.zip",
-   "sha256": "e79d5e302bd4ddbdd5afa3ba8fff654064c4bd4c980cf4bd4d391c7156edb301",
-   "bytes": 2125,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/3ec51aee-ce59-4608-b721-faae118ea1d0",
-   "dataset": "Téléphérique de la Bastille - Bulles de Grenoble",
-   "resource": "Horaires théoriques téléphérique de Grenoble",
-   "publisher": "Syndicat Mixte des Mobilités de l'Aire Grenobloise",
-   "license": "odc-odbl",
-   "agencies": [
-    "OT Grenoble"
-   ],
-   "agency_ids": [
-    "BUL"
-   ],
-   "routes": 1,
-   "trips": 4,
-   "stop_times": 8,
-   "stops": 4,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:02:33.558961+00:00",
-   "active_services_60d": 2,
-   "bounds": [
-    45.192984,
-    5.724519,
-    45.198644,
-    5.726084
-   ]
-  },
   "zou-intermetropole": {
    "network": "ZOU ! Intermétropole",
    "file": "zou-intermetropole.zip",
@@ -12679,36 +11499,6 @@
     4.61792,
     44.88758,
     7.41621
-   ]
-  },
-  "reseaux-urbains-de-la-metropole-aix-marseille-provence": {
-   "network": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
-   "file": "reseaux-urbains-de-la-metropole-aix-marseille-provence.zip",
-   "sha256": "86eec1f4407e8840c49686776f1dbadd1cdedfd2f77244f1f5e4826f557e2633",
-   "bytes": 219704,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/cde22673-d7e4-4cbd-837f-3c8bd9fb2f9b",
-   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
-   "resource": "GTFS Agglobus - Les lignes de l'agglo",
-   "publisher": "Métropole d'Aix-Marseille-Provence",
-   "license": "lov2",
-   "agencies": [
-    "Aubagne"
-   ],
-   "agency_ids": [
-    "AUB"
-   ],
-   "routes": 46,
-   "trips": 2038,
-   "stop_times": 32152,
-   "stops": 777,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:02:35.534610+00:00",
-   "active_services_60d": 12,
-   "bounds": [
-    43.267632,
-    5.504352,
-    43.426166,
-    5.727546
    ]
   },
   "aix-lebus": {
@@ -13131,36 +11921,6 @@
     5.35339778
    ]
   },
-  "sncf-ter": {
-   "network": "SNCF / TER",
-   "file": "sncf-ter.zip",
-   "sha256": "445cab75719dc5c465ac98171c367ca1d8505c79ee543ca1e21b0051536e1385",
-   "bytes": 360026,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1",
-   "dataset": "Réseaux urbains de la Métropole Aix-Marseille-Provence",
-   "resource": "Référentiel complet (tous les réseaux)",
-   "publisher": "Métropole d'Aix-Marseille-Provence",
-   "license": "lov2",
-   "agencies": [
-    "SNCF / TER"
-   ],
-   "agency_ids": [
-    "TER"
-   ],
-   "routes": 17,
-   "trips": 3656,
-   "stop_times": 41502,
-   "stops": 312,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:04:39.861641+00:00",
-   "active_services_60d": 660,
-   "bounds": [
-    43.10890188,
-    4.63210505,
-    48.58510989,
-    7.73388204
-   ]
-  },
   "reseau-interurbain-fluo-grand-est-ardennes-08": {
    "network": "Réseau interurbain Fluo Grand-Est - Ardennes (08)",
    "file": "reseau-interurbain-fluo-grand-est-ardennes-08.zip",
@@ -13461,186 +12221,6 @@
     7.1374305
    ]
   },
-  "reseau-urbain-arc-en-ciel-perimetre-caudresis-catesis": {
-   "network": "Réseau urbain Arc-en-ciel - Périmètre Caudrésis-Catésis",
-   "file": "reseau-urbain-arc-en-ciel-perimetre-caudresis-catesis.zip",
-   "sha256": "30942c2a65f399850f30992cacadc226d5768d03d6c192300401aa9b6b26d2a2",
-   "bytes": 47469,
-   "origin": "https://transport.data.gouv.fr/resources/83396/download",
-   "dataset": "Réseau urbain Arc-en-ciel - Périmètre Caudrésis-Catésis",
-   "resource": "Fichier GFTS - Réseau Hauts-de-France - Secteur Caudrésis-Catésis",
-   "publisher": "Communauté d'Agglomération du Caudrésis et du Catésis",
-   "license": "lov2",
-   "agencies": [
-    "RHDF-59-P3B"
-   ],
-   "agency_ids": [
-    "59_035"
-   ],
-   "routes": 11,
-   "trips": 186,
-   "stop_times": 2976,
-   "stops": 549,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:04:42.188613+00:00",
-   "active_services_60d": 12,
-   "bounds": [
-    50.0285204614337,
-    3.2917,
-    50.209190040115,
-    3.6811149
-   ]
-  },
-  "sncf-voyageurs": {
-   "network": "SNCF VOYAGEURS",
-   "file": "sncf-voyageurs.zip",
-   "sha256": "bd0ad95abf6b4c3613c138a12909782100b1b19da16668bd3cd23116058b6022",
-   "bytes": 438462,
-   "origin": "https://transport.data.gouv.fr/resources/83620/download",
-   "dataset": "Trains régionaux Hauts-de-France mobilités",
-   "resource": "Données réseau ferré_GTFS",
-   "publisher": "Région Hauts-de-France",
-   "license": "notspecified",
-   "agencies": [
-    "SNCF VOYAGEURS"
-   ],
-   "agency_ids": [
-    "1187"
-   ],
-   "routes": 62,
-   "trips": 4351,
-   "stop_times": 36437,
-   "stops": 737,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:04:42.837621+00:00",
-   "active_services_60d": 700,
-   "bounds": [
-    48.58511,
-    1.094103,
-    51.03041,
-    7.733882
-   ]
-  },
-  "sncf-voyageurs-ea": {
-   "network": "SNCF Voyageurs EA",
-   "file": "sncf-voyageurs-ea.zip",
-   "sha256": "ead9f12e8f726be64744c7861012c6af273943c469f54e626f88e5d3c94ebae1",
-   "bytes": 83096,
-   "origin": "https://transport.data.gouv.fr/resources/83620/download",
-   "dataset": "Trains régionaux Hauts-de-France mobilités",
-   "resource": "Données réseau ferré_GTFS",
-   "publisher": "Région Hauts-de-France",
-   "license": "notspecified",
-   "agencies": [
-    "SNCF Voyageurs EA"
-   ],
-   "agency_ids": [
-    "5235"
-   ],
-   "routes": 10,
-   "trips": 731,
-   "stop_times": 6555,
-   "stops": 208,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:04:43.112523+00:00",
-   "active_services_60d": 104,
-   "bounds": [
-    49.251143,
-    1.376078,
-    50.286971,
-    4.086152
-   ]
-  },
-  "programme-des-vols-finist-air": {
-   "network": "Programme des vols Finist'Air",
-   "file": "programme-des-vols-finist-air.zip",
-   "sha256": "404bce2f992c42d3c198b133dc8882d276210d0c20dfa6352ba919d65510981e",
-   "bytes": 1979,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/073a6dbc-2bef-4088-afe4-68a29dd4e796",
-   "dataset": "Programme des vols Finist'Air",
-   "resource": "Finist'Air - Région Bretagne",
-   "publisher": "Région Bretagne",
-   "license": "odc-odbl",
-   "agencies": [
-    "Finist'Air"
-   ],
-   "agency_ids": [
-    "69"
-   ],
-   "routes": 1,
-   "trips": 6,
-   "stop_times": 12,
-   "stops": 2,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:04:43.114863+00:00",
-   "active_services_60d": 2,
-   "bounds": [
-    48.443268,
-    -5.06261,
-    48.46195,
-    -4.41755
-   ]
-  },
-  "flixbus-eu": {
-   "network": "FlixBus-eu",
-   "file": "flixbus-eu.zip",
-   "sha256": "204035befa48272f55cab1731584403e6cdea729d1f2a529a4d2e26b9e42a504",
-   "bytes": 2895324,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/30d94e83-48a4-4c44-8a96-c082377f5221",
-   "dataset": "Réseau européen FlixBus et FlixTrain",
-   "resource": "Horaires Flixbus Europe",
-   "publisher": "Flixbus France",
-   "license": "odc-odbl",
-   "agencies": [
-    "FlixBus-eu"
-   ],
-   "agency_ids": [
-    "FLIXBUS-eu"
-   ],
-   "routes": 1230,
-   "trips": 18490,
-   "stop_times": 125696,
-   "stops": 1966,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:04:45.764117+00:00",
-   "active_services_60d": 18490,
-   "bounds": [
-    36.126004,
-    -9.394962,
-    68.906296,
-    36.39831
-   ]
-  },
-  "flixtrain-eu": {
-   "network": "FlixTrain-eu",
-   "file": "flixtrain-eu.zip",
-   "sha256": "ab4fd3764a8fc2b62d721b7524040fca9a47825090b46aad2c41fe83c9bea2f2",
-   "bytes": 35028,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/30d94e83-48a4-4c44-8a96-c082377f5221",
-   "dataset": "Réseau européen FlixBus et FlixTrain",
-   "resource": "Horaires Flixbus Europe",
-   "publisher": "Flixbus France",
-   "license": "odc-odbl",
-   "agencies": [
-    "FlixTrain-eu"
-   ],
-   "agency_ids": [
-    "FLIXTRAIN-eu"
-   ],
-   "routes": 3,
-   "trips": 244,
-   "stop_times": 2393,
-   "stops": 42,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:04:46.723305+00:00",
-   "active_services_60d": 244,
-   "bounds": [
-    47.567793,
-    6.777084,
-    53.552993,
-    13.741062
-   ]
-  },
   "reseau-interurbain-breizhgo-ter": {
    "network": "Réseau interurbain BreizhGo TER",
    "file": "reseau-interurbain-breizhgo-ter.zip",
@@ -13669,126 +12249,6 @@
     -4.480306,
     50.636577,
     3.089958
-   ]
-  },
-  "reseau-urbain-agglobus": {
-   "network": "Réseau urbain Agglobus",
-   "file": "reseau-urbain-agglobus.zip",
-   "sha256": "69d942222482661167e67ab5a9ec417bc0e31f276cf2676ad2c00639fd6066f5",
-   "bytes": 237920,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/d358344a-ed1e-4d74-b092-9cbc517b10a8",
-   "dataset": "Réseau urbain Agglobus",
-   "resource": "GTFS YANABUS 2026",
-   "publisher": "Communauté d’Agglomération du Centre Littoral de Guyane",
-   "license": "lov2",
-   "agencies": [
-    "CACL-YANA'BUS"
-   ],
-   "agency_ids": [
-    "2"
-   ],
-   "routes": 8,
-   "trips": 1207,
-   "stop_times": 29206,
-   "stops": 523,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:32.909717+00:00",
-   "active_services_60d": 4,
-   "bounds": [
-    4.88019,
-    -52.360026,
-    4.94787,
-    -52.272841
-   ]
-  },
-  "ligne-de-covoiturage-pays-nantais": {
-   "network": "Ligne de covoiturage Pays Nantais",
-   "file": "ligne-de-covoiturage-pays-nantais.zip",
-   "sha256": "489b75b421c00a8e78511b8608a322702cda03035be9f67058ef383d55fccd14",
-   "bytes": 4235,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/53f79f73-e770-4772-a315-1117708f2647",
-   "dataset": "Ligne de covoiturage Pays Nantais",
-   "resource": "Lignes de covoiturage Covoit'ici Pays Nantais",
-   "publisher": "Ecov",
-   "license": "lov2",
-   "agencies": [
-    "Covoit'ici"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "routes": 2,
-   "trips": 60,
-   "stop_times": 120,
-   "stops": 14,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:33.306362+00:00",
-   "active_services_60d": 2,
-   "bounds": [
-    47.057977373991214,
-    -1.9681711612520747,
-    47.47234270471688,
-    -1.374475660837926
-   ]
-  },
-  "lignes-de-covoiturage-m-covoit-lignes": {
-   "network": "Lignes de covoiturage M covoit' Lignes+",
-   "file": "lignes-de-covoiturage-m-covoit-lignes.zip",
-   "sha256": "9f7e288d7c67402c1db8f37f7edc438de0294db6225c3866a4e44d3ff0bea2ba",
-   "bytes": 11493,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/91dbf9cb-4ab2-42a3-9f40-0791a53d58d2",
-   "dataset": "Lignes de covoiturage M covoit' Lignes+",
-   "resource": "Horaires théoriques M'Covoit Ligne Plus",
-   "publisher": "Syndicat Mixte des Mobilités de l'Aire Grenobloise",
-   "license": "odc-odbl",
-   "agencies": [
-    "Mobilités M - Covoit Lignes +"
-   ],
-   "agency_ids": [
-    "MCO"
-   ],
-   "routes": 4,
-   "trips": 276,
-   "stop_times": 552,
-   "stops": 92,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:33.312494+00:00",
-   "active_services_60d": 4,
-   "bounds": [
-    45.07365,
-    5.47738,
-    45.42581,
-    5.99389
-   ]
-  },
-  "navette-de-la-cc-sel-et-vermois": {
-   "network": "Navette de la CC Sel et Vermois",
-   "file": "navette-de-la-cc-sel-et-vermois.zip",
-   "sha256": "e4b417bfb9c15ae78a71d350143fcb793cc772d3a70b8bbf323a5997a6f767be",
-   "bytes": 10756,
-   "origin": "https://transport.data.gouv.fr/resources/82907/download",
-   "dataset": "Navette de la CC Sel et Vermois",
-   "resource": "Horaires théoriques de la navette de Sel et Vermois (GTFS)",
-   "publisher": "Fluo Grand Est",
-   "license": "lov2",
-   "agencies": [
-    "CC Sel et Vermois"
-   ],
-   "agency_ids": [
-    "435"
-   ],
-   "routes": 1,
-   "trips": 27,
-   "stop_times": 1013,
-   "stops": 107,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:33.319245+00:00",
-   "active_services_60d": 1,
-   "bounds": [
-    48.5934444,
-    6.275339,
-    48.6372789,
-    6.369394
    ]
   },
   "navette-saisonniere-meribus": {
@@ -14031,66 +12491,6 @@
     6.965949
    ]
   },
-  "reseau-europeen-blablacar-bus": {
-   "network": "Réseau européen BlaBlaCar Bus",
-   "file": "reseau-europeen-blablacar-bus.zip",
-   "sha256": "305f3299051a2aa486f760add75327a3fcdbf102b062887ef0a64a84a63e2330",
-   "bytes": 116365,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/fd54f81f-4389-4e73-be75-491133d011c3",
-   "dataset": "Réseau européen BlaBlaCar Bus",
-   "resource": "GTFS BlaBlaCar Bus",
-   "publisher": "BlaBlaCar Bus",
-   "license": "odc-odbl",
-   "agencies": [
-    "BlaBlaCar Bus"
-   ],
-   "agency_ids": [
-    "0"
-   ],
-   "routes": 1597,
-   "trips": 1046,
-   "stop_times": 5658,
-   "stops": 217,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:33.642079+00:00",
-   "active_services_60d": 1046,
-   "bounds": [
-    38.525805,
-    -9.39496,
-    53.552107,
-    14.440614
-   ]
-  },
-  "eurostar": {
-   "network": "Eurostar",
-   "file": "eurostar.zip",
-   "sha256": "b028fce48625285cd6111583225a1ea7b648bbfb4a78b1000f46c7f5b7bf6010",
-   "bytes": 46721,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/bfd97acd-63f3-4ea4-bfe8-70e4c7fd8d13",
-   "dataset": "Réseau européen Eurostar",
-   "resource": "Eurostar GTFS a partir du 16/09/2025",
-   "publisher": "Eurostar",
-   "license": "lov2",
-   "agencies": [
-    "Eurostar"
-   ],
-   "agency_ids": [
-    "EUROSTAR_CHANNEL"
-   ],
-   "routes": 7,
-   "trips": 2635,
-   "stop_times": 7434,
-   "stops": 28,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:33.759914+00:00",
-   "active_services_60d": 2635,
-   "bounds": [
-    48.880948,
-    -0.126133,
-    52.3791283,
-    4.900272
-   ]
-  },
   "reseau-interurbain-aisne-02": {
    "network": "Réseau interurbain - Aisne (02)",
    "file": "reseau-interurbain-aisne-02.zip",
@@ -14119,36 +12519,6 @@
     3.00955,
     50.10811,
     4.27913
-   ]
-  },
-  "reseau-interurbain-car-jaune": {
-   "network": "Réseau interurbain Car Jaune",
-   "file": "reseau-interurbain-car-jaune.zip",
-   "sha256": "afffe1dabd13ce8f6538346407c0133490b83deba06b46addf00270a867ed56b",
-   "bytes": 288243,
-   "origin": "https://transport.data.gouv.fr/resources/80934/download",
-   "dataset": "Réseau interurbain Car Jaune",
-   "resource": "Horaires théoriques du réseau Car Jaunes",
-   "publisher": "Région Réunion",
-   "license": "lov2",
-   "agencies": [
-    "CAR JAUNE"
-   ],
-   "agency_ids": [
-    "CAR JAUNE"
-   ],
-   "routes": 16,
-   "trips": 2286,
-   "stop_times": 36852,
-   "stops": 468,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:34.051260+00:00",
-   "active_services_60d": 6,
-   "bounds": [
-    -21.38037,
-    55.218722,
-    -20.87433,
-    55.826848
    ]
   },
   "reseau-interurbain-et-scolaire-nord-59": {
@@ -14209,36 +12579,6 @@
     1.611875,
     49.893938,
     2.824356
-   ]
-  },
-  "reseau-interurbain-et-tad-zonal-corolis": {
-   "network": "Réseau interurbain et TAD zonal Corolis",
-   "file": "reseau-interurbain-et-tad-zonal-corolis.zip",
-   "sha256": "3617d07d6da9593237c2cc48410e9ff1f87018f097a2b3c7e51f68789fae0430",
-   "bytes": 23943,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/191ae476-2ce8-48d7-bed2-b9cb93f63364",
-   "dataset": "Réseau interurbain et TAD zonal Corolis",
-   "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau Corolis (interurbain)",
-   "publisher": "Oise Mobilité - Syndicat mixte des transports collectifs de l'Oise",
-   "license": "lov2",
-   "agencies": [
-    "Corolis C.A. du Beauvaisis - Interurbain"
-   ],
-   "agency_ids": [
-    "TOC"
-   ],
-   "routes": 26,
-   "trips": 230,
-   "stop_times": 1617,
-   "stops": 247,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:34.339508+00:00",
-   "active_services_60d": 11,
-   "bounds": [
-    49.340329,
-    1.952699,
-    49.609404,
-    2.33168
    ]
   },
   "reseau-interurbain-pas-de-calais-62": {
@@ -14451,36 +12791,6 @@
     2.32515
    ]
   },
-  "reseau-interurbain-tic": {
-   "network": "Réseau interurbain TIC",
-   "file": "reseau-interurbain-tic.zip",
-   "sha256": "413700e62aa65bf2871036277bf3bab203a3c3206a54715b53d517975a1c6e35",
-   "bytes": 36179,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/d9ea4b4a-0717-4a7d-bd14-054afa192457",
-   "dataset": "Réseau interurbain TIC",
-   "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau TIC (interurbain)",
-   "publisher": "Oise Mobilité - Syndicat mixte des transports collectifs de l'Oise",
-   "license": "lov2",
-   "agencies": [
-    "TIC Interurbain - AR de Compiègne"
-   ],
-   "agency_ids": [
-    "60OM"
-   ],
-   "routes": 24,
-   "trips": 330,
-   "stop_times": 2760,
-   "stops": 209,
-   "source_updated_at": null,
-   "importedAt": "2026-12-13T23:35:01.577964+00:00",
-   "active_services_60d": 20,
-   "bounds": [
-    49.259934,
-    2.71893,
-    49.45354,
-    2.93163
-   ]
-  },
   "reseau-interurbain-txik-txak": {
    "network": "Réseau interurbain TXIK TXAK",
    "file": "reseau-interurbain-txik-txak.zip",
@@ -14571,66 +12881,6 @@
     9.205479
    ]
   },
-  "reseau-scolaire-coqueligo": {
-   "network": "Réseau scolaire CoqueliGO",
-   "file": "reseau-scolaire-coqueligo.zip",
-   "sha256": "8287b445b386b6255385115943bdcfa0c98b73488c733a14a87eed68e51b2ebe",
-   "bytes": 31843,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/df09ccf2-6cf5-4d7a-b03a-b3ebb89f7e49",
-   "dataset": "Réseau scolaire CoqueliGO",
-   "resource": "CoqueliGO_CoqueliGO-Scolaire-V9-14_gtfs_2025-11-06_13-49-31.zip",
-   "publisher": "CA ANNONAY RHONE AGGLO",
-   "license": "lov2",
-   "agencies": [
-    "CoqueliGO"
-   ],
-   "agency_ids": [
-    "2"
-   ],
-   "routes": 11,
-   "trips": 116,
-   "stop_times": 1553,
-   "stops": 558,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:36.260369+00:00",
-   "active_services_60d": 3,
-   "bounds": [
-    45.170673,
-    4.503205,
-    45.5521,
-    4.79778
-   ]
-  },
-  "reseau-scolaire-de-flers": {
-   "network": "Réseau scolaire de Flers",
-   "file": "reseau-scolaire-de-flers.zip",
-   "sha256": "0358b592e7a964918e2c2a8648876eb707c26862f453c22288584584185b2a78",
-   "bytes": 15531,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/e833d9ed-201b-4154-aa16-45bc00939571",
-   "dataset": "Réseau scolaire de Flers",
-   "resource": "GTFS  SCOLAIRE DU 01/09/2026 AU 02/07/2027",
-   "publisher": "NEMUS (Réseau de transports de Flers Agglo)",
-   "license": "lov2",
-   "agencies": [
-    "FlersAgglo"
-   ],
-   "agency_ids": [
-    "FA"
-   ],
-   "routes": 34,
-   "trips": 134,
-   "stop_times": 1220,
-   "stops": 190,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:36.266527+00:00",
-   "active_services_60d": 2,
-   "bounds": [
-    48.585559470402586,
-    -0.683349219308029,
-    48.87293064254873,
-    -0.346998981938784
-   ]
-  },
   "reseau-scolaire-de-l-aisne-02": {
    "network": "Réseau scolaire de l'Aisne (02)",
    "file": "reseau-scolaire-de-l-aisne-02.zip",
@@ -14691,36 +12941,6 @@
     3.21281
    ]
   },
-  "reseau-scolaire-de-pas-de-calais-62": {
-   "network": "Réseau scolaire de Pas-de-Calais (62)",
-   "file": "reseau-scolaire-de-pas-de-calais-62.zip",
-   "sha256": "e4c3443e091ca06e23251d43503e5f86b8abaf4542807f529236e99b92a6ea45",
-   "bytes": 465185,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/deb2e6c8-fc48-4a11-b7d0-180f961fd4dc",
-   "dataset": "Réseau scolaire de Pas-de-Calais (62)",
-   "resource": "Fichier GTFS scolaire du Pas-de-Calais",
-   "publisher": "Région Hauts-de-France",
-   "license": "notspecified",
-   "agencies": [
-    "RHDF-62-SCO"
-   ],
-   "agency_ids": [
-    "62SCO"
-   ],
-   "routes": 212,
-   "trips": 1936,
-   "stop_times": 19434,
-   "stops": 6875,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:36.736870+00:00",
-   "active_services_60d": 332,
-   "bounds": [
-    50.049808,
-    1.562648,
-    51.003461,
-    3.195561
-   ]
-  },
   "nor-et-via": {
    "network": "NOR et VIA",
    "file": "nor-et-via.zip",
@@ -14779,36 +12999,6 @@
     -2.08906,
     47.65741,
     -1.8391317
-   ]
-  },
-  "reseau-ter-pays-de-la-loire": {
-   "network": "Reseau TER - Pays de la Loire",
-   "file": "reseau-ter-pays-de-la-loire.zip",
-   "sha256": "f3f297a1edcae1bb7951c616a7e117989ad0e20e24d3f123e0261fb3d3762cc2",
-   "bytes": 2472,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/342f132a-055a-45dd-a50a-6bef89c58444",
-   "dataset": "Réseau scolaire REDON Agglomération",
-   "resource": "GTFS",
-   "publisher": "REDON Agglomération",
-   "license": "odc-odbl",
-   "agencies": [
-    "Reseau TER - Pays de la Loire"
-   ],
-   "agency_ids": [
-    "TER"
-   ],
-   "routes": 1,
-   "trips": 3,
-   "stop_times": 10,
-   "stops": 10,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:36.770193+00:00",
-   "active_services_60d": 3,
-   "bounds": [
-    47.651154,
-    -2.088867,
-    47.729675,
-    -1.8517756
    ]
   },
   "orain": {
@@ -14961,96 +13151,6 @@
     -2.0703392
    ]
   },
-  "reseau-scolaire-scolaris": {
-   "network": "Réseau scolaire Scolaris",
-   "file": "reseau-scolaire-scolaris.zip",
-   "sha256": "33921a6dc3a365a79bfb2bde6c06214999f6d50e3941632017947ed898ff833e",
-   "bytes": 59759,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/cf2d4693-a21d-41af-9c92-a5f8847e38cb",
-   "dataset": "Réseau scolaire Scolaris",
-   "resource": "https://opendata.idelis.fr/?file=GTFS_Scolaris/Data.GTFS.zip",
-   "publisher": "Pau Béarn Pyrénées Mobilités",
-   "license": "lov2",
-   "agencies": [
-    "Scolaris"
-   ],
-   "agency_ids": [
-    "SCOLARIS"
-   ],
-   "routes": 72,
-   "trips": 215,
-   "stop_times": 2428,
-   "stops": 844,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:09:36.853429+00:00",
-   "active_services_60d": 5,
-   "bounds": [
-    43.160005,
-    -0.5100873124,
-    43.42872038,
-    -0.237621917
-   ]
-  },
-  "reseau-scolaire-tedbus": {
-   "network": "Réseau scolaire TEDbus",
-   "file": "reseau-scolaire-tedbus.zip",
-   "sha256": "2725160ea0bb53dc3a20a1419085c3f19f3fbcff3869b0bf300c7387e4959109",
-   "bytes": 49354,
-   "origin": "https://transport.data.gouv.fr/resources/84251/download",
-   "dataset": "Réseau scolaire TEDbus",
-   "resource": "TEDbus-horaires_scolaires.zip",
-   "publisher": "Dracénie Provence Verdon agglomération",
-   "license": "lov2",
-   "agencies": [
-    "TedBus"
-   ],
-   "agency_ids": [
-    "01"
-   ],
-   "routes": 66,
-   "trips": 258,
-   "stop_times": 2496,
-   "stops": 713,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:28.268174+00:00",
-   "active_services_60d": 27,
-   "bounds": [
-    43.373396,
-    6.154176,
-    43.735438,
-    6.6290274
-   ]
-  },
-  "reseau-scolaire-tiva": {
-   "network": "Réseau scolaire Tiva",
-   "file": "reseau-scolaire-tiva.zip",
-   "sha256": "7596d84c6311693dc01968e41b13dd01f37529ead11f9f1c5f3c6bf6f044a51e",
-   "bytes": 7983,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/4d6b5107-fec7-41bb-9115-bbaafb7e71f1",
-   "dataset": "Réseau scolaire Tiva",
-   "resource": "Intercom_de_la_Vire_au_Noireau_Tiva_scolaire_secondaires_a_2025_2026_GTFS",
-   "publisher": "Intercom de la Vire au Noireau",
-   "license": "lov2",
-   "agencies": [
-    "Tiva_scolaire (Intercom de la Vire au Noireau)"
-   ],
-   "agency_ids": [
-    "INTERCOM DE LA VIRE AU NOIREAU"
-   ],
-   "routes": 5,
-   "trips": 11,
-   "stop_times": 73,
-   "stops": 23,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:28.278156+00:00",
-   "active_services_60d": 11,
-   "bounds": [
-    48.83042167278768,
-    -0.9056179422597554,
-    48.880403914602695,
-    -0.8621147620260035
-   ]
-  },
   "cff": {
    "network": "CFF",
    "file": "cff.zip",
@@ -15079,66 +13179,6 @@
     6.125174,
     46.53704,
     7.07911
-   ]
-  },
-  "sncf-voyageurs-sa": {
-   "network": "SNCF Voyageurs SA",
-   "file": "sncf-voyageurs-sa.zip",
-   "sha256": "7deb644642796ea523f3315b9bcf314789a897d66d967139ac680f8bc2b35853",
-   "bytes": 179985,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/9ae758ec-cd7a-40cd-a890-bb3963224942",
-   "dataset": "Réseau SNCF TGV, Intercités et TER",
-   "resource": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
-   "publisher": "SNCF",
-   "license": "odc-odbl",
-   "agencies": [
-    "SNCF Voyageurs SA"
-   ],
-   "agency_ids": [
-    "5111"
-   ],
-   "routes": 3,
-   "trips": 1056,
-   "stop_times": 17705,
-   "stops": 108,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:33.343439+00:00",
-   "active_services_60d": 200,
-   "bounds": [
-    43.416333,
-    6.482424,
-    44.08992,
-    7.610233
-   ]
-  },
-  "sncf-voyageurs-lo": {
-   "network": "SNCF Voyageurs LO",
-   "file": "sncf-voyageurs-lo.zip",
-   "sha256": "5963d4f572303dd9b346c917cbc5d13575868d8a297acfe7e4624a9bf85679fd",
-   "bytes": 28060,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/9ae758ec-cd7a-40cd-a890-bb3963224942",
-   "dataset": "Réseau SNCF TGV, Intercités et TER",
-   "resource": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
-   "publisher": "SNCF",
-   "license": "odc-odbl",
-   "agencies": [
-    "SNCF Voyageurs LO"
-   ],
-   "agency_ids": [
-    "5270"
-   ],
-   "routes": 2,
-   "trips": 307,
-   "stop_times": 2648,
-   "stops": 37,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:35.397023+00:00",
-   "active_services_60d": 29,
-   "bounds": [
-    47.086015,
-    -1.547956,
-    47.717348,
-    -1.286292
    ]
   },
   "tmr-sa": {
@@ -15171,66 +13211,6 @@
     7.07911
    ]
   },
-  "sncf-voyageurs-bo": {
-   "network": "SNCF Voyageurs BO",
-   "file": "sncf-voyageurs-bo.zip",
-   "sha256": "2d0476ee6a05409f0831e56ecd13ba28acdc95d907a7d9a50fbe7449becba603",
-   "bytes": 71035,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/9ae758ec-cd7a-40cd-a890-bb3963224942",
-   "dataset": "Réseau SNCF TGV, Intercités et TER",
-   "resource": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
-   "publisher": "SNCF",
-   "license": "odc-odbl",
-   "agencies": [
-    "SNCF Voyageurs BO"
-   ],
-   "agency_ids": [
-    "5733"
-   ],
-   "routes": 11,
-   "trips": 315,
-   "stop_times": 3842,
-   "stops": 195,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:39.499592+00:00",
-   "active_services_60d": 200,
-   "bounds": [
-    45.748508,
-    2.880298,
-    47.413966,
-    5.027256
-   ]
-  },
-  "ocedefault": {
-   "network": "OCEdefault",
-   "file": "ocedefault.zip",
-   "sha256": "53480911bdec37b14c9885be0d04c6bd3f1079d920eeb5258dcd1586bb9a867d",
-   "bytes": 20776,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/9ae758ec-cd7a-40cd-a890-bb3963224942",
-   "dataset": "Réseau SNCF TGV, Intercités et TER",
-   "resource": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
-   "publisher": "SNCF",
-   "license": "odc-odbl",
-   "agencies": [
-    "OCEdefault"
-   ],
-   "agency_ids": [
-    "OCEdefault"
-   ],
-   "routes": 49,
-   "trips": 115,
-   "stop_times": 1147,
-   "stops": 325,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:41.513549+00:00",
-   "active_services_60d": 61,
-   "bounds": [
-    42.424701,
-    -1.621487,
-    49.890584,
-    6.632966
-   ]
-  },
   "reseau-urbain-3cma": {
    "network": "Réseau urbain 3CMA",
    "file": "reseau-urbain-3cma.zip",
@@ -15261,156 +13241,6 @@
     6.411706
    ]
   },
-  "reseau-urbain-a-balanina": {
-   "network": "Réseau urbain A Balanina",
-   "file": "reseau-urbain-a-balanina.zip",
-   "sha256": "4a85b1f6b014ce611add225a331a784802bceeeeada7aeec9b15cc5e9319e1c2",
-   "bytes": 2789,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/ac894310-d926-45cf-a0fa-593508f64928",
-   "dataset": "Réseau urbain A Balanina",
-   "resource": "A-Balanina.zip",
-   "publisher": "Collectivité de Corse",
-   "license": "lov2",
-   "agencies": [
-    "A Balanina"
-   ],
-   "agency_ids": [
-    "A-BALANINA"
-   ],
-   "routes": 11,
-   "trips": 6,
-   "stop_times": 24,
-   "stops": 16,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:41.545539+00:00",
-   "active_services_60d": 2,
-   "bounds": [
-    42.52853666,
-    8.922928041,
-    42.63225435,
-    9.116613352
-   ]
-  },
-  "reseau-urbain-a-berlina": {
-   "network": "Réseau urbain A Berlina",
-   "file": "reseau-urbain-a-berlina.zip",
-   "sha256": "3bc2cdef686574e7bf794aa835f72dcf27896ad5b949c6b7f97589811a9f0593",
-   "bytes": 9031,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/a84de823-7cb2-4d87-917e-e2dda306d280",
-   "dataset": "Réseau urbain A Berlina",
-   "resource": "A-Berlina",
-   "publisher": "Collectivité de Corse",
-   "license": "lov2",
-   "agencies": [
-    "A Berlina"
-   ],
-   "agency_ids": [
-    "A-BERLINA"
-   ],
-   "routes": 3,
-   "trips": 12,
-   "stop_times": 160,
-   "stops": 72,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:41.558350+00:00",
-   "active_services_60d": 3,
-   "bounds": [
-    41.389398,
-    9.0132,
-    41.698915,
-    9.347567
-   ]
-  },
-  "reseau-urbain-a-citadina": {
-   "network": "Réseau urbain A Citadina",
-   "file": "reseau-urbain-a-citadina.zip",
-   "sha256": "e641831dfaf072754ebe5de24660f0a55313e7bd07b33fc264480d89ef5fd897",
-   "bytes": 15293,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/74f0577f-f709-49db-9750-53c9341f6e50",
-   "dataset": "Réseau urbain A Citadina",
-   "resource": "Horaires du réseau de transport A Citadina au format GTFS",
-   "publisher": "Communauté de Communes du Sud Corse",
-   "license": "lov2",
-   "agencies": [
-    "Transports Urbains Porto Vecchiais\tEurope/Paris\thttp://acitadina.porto-vecchio.corsica/\t\t"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "routes": 4,
-   "trips": 72,
-   "stop_times": 2016,
-   "stops": 54,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:41.570754+00:00",
-   "active_services_60d": 2,
-   "bounds": [
-    41.579638,
-    9.265832,
-    41.605973,
-    9.283983
-   ]
-  },
-  "reseau-urbain-agglo-bus": {
-   "network": "Réseau urbain agglo'Bus",
-   "file": "reseau-urbain-agglo-bus.zip",
-   "sha256": "66b6ffc43c23cdc4a94d64f766bcacf8493ec7ff537dca07218081e86a431bc6",
-   "bytes": 18106,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/4b6bb4e3-86de-491c-8a0a-7892a02ccb60",
-   "dataset": "Réseau urbain agglo'Bus",
-   "resource": "230718-agglobus.zip",
-   "publisher": "Communauté d'agglomération du grand Gueret",
-   "license": "lov2",
-   "agencies": [
-    "Agglo’Bus (Grand Guéret)"
-   ],
-   "agency_ids": [
-    "AggloBus"
-   ],
-   "routes": 8,
-   "trips": 117,
-   "stop_times": 1675,
-   "stops": 69,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:41.583271+00:00",
-   "active_services_60d": 2,
-   "bounds": [
-    46.15755476,
-    1.8548,
-    46.18858341,
-    1.89775229
-   ]
-  },
-  "reseau-urbain-alego": {
-   "network": "Réseau urbain Alégo",
-   "file": "reseau-urbain-alego.zip",
-   "sha256": "fd4f29f396b7246b599b4b7606d69ff8264932cd1dcdbf0536394b3bc6427983",
-   "bytes": 208519,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/88be32ef-3b1a-493f-b73f-660a1f1b24f7",
-   "dataset": "Réseau urbain Alégo",
-   "resource": "Offre transport NA Mobilités GTFS",
-   "publisher": "Nouvelle-Aquitaine Mobilités",
-   "license": "odc-odbl",
-   "agencies": [
-    "ALEGO (Nord Bassin)"
-   ],
-   "agency_ids": [
-    "COBAN:Operator:ALEGO"
-   ],
-   "routes": 46,
-   "trips": 1128,
-   "stop_times": 29167,
-   "stops": 616,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:41.794128+00:00",
-   "active_services_60d": 13,
-   "bounds": [
-    44.590752,
-    -1.254395,
-    44.798656,
-    -0.813231
-   ]
-  },
   "reseau-urbain-alesy": {
    "network": "Réseau urbain Alesy",
    "file": "reseau-urbain-alesy.zip",
@@ -15439,66 +13269,6 @@
     3.826701068,
     44.4008504,
     4.3545786
-   ]
-  },
-  "reseau-urbain-alliance": {
-   "network": "Réseau urbain Alliance",
-   "file": "reseau-urbain-alliance.zip",
-   "sha256": "aa4b105807d28ff0d584ce67575c471b1aead6790a79d3d1d2488c068c215f1e",
-   "bytes": 184314,
-   "origin": "https://transport.data.gouv.fr/resources/84228/download",
-   "dataset": "Réseau urbain Alliance",
-   "resource": "GTFS statique - Alliance bus",
-   "publisher": "Communauté d'agglomération Grand Auch Coeur de Gascogne ",
-   "license": "lov2",
-   "agencies": [
-    "Alliance"
-   ],
-   "agency_ids": [
-    "Alliance"
-   ],
-   "routes": 9,
-   "trips": 1212,
-   "stop_times": 21138,
-   "stops": 300,
-   "source_updated_at": null,
-   "importedAt": "2026-12-13T23:35:01.380679+00:00",
-   "active_services_60d": 8,
-   "bounds": [
-    43.605553,
-    0.559832,
-    43.712123,
-    0.630739
-   ]
-  },
-  "reseau-urbain-alterneo": {
-   "network": "Réseau urbain Alternéo",
-   "file": "reseau-urbain-alterneo.zip",
-   "sha256": "2f078335d1e6f56e53b01a1f3a8c87ac67ec036cb9fd3c05b78ad14ce1a400e2",
-   "bytes": 3551120,
-   "origin": "https://transport.data.gouv.fr/resources/80676/download",
-   "dataset": "Réseau urbain Alternéo",
-   "resource": "gtfs-cineo-20260825-20270825.zip",
-   "publisher": "ALTERNEO",
-   "license": "lov2",
-   "agencies": [
-    "ALTERNEO"
-   ],
-   "agency_ids": [
-    "ALTERNEO"
-   ],
-   "routes": 68,
-   "trips": 10483,
-   "stop_times": 367750,
-   "stops": 3595,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:44.637066+00:00",
-   "active_services_60d": 12,
-   "bounds": [
-    -21.370994,
-    55.3228162,
-    -21.1171267,
-    55.5882896
    ]
   },
   "reseau-urbain-ametis": {
@@ -15591,66 +13361,6 @@
     6.691521
    ]
   },
-  "reseau-astuce-secteur-rouen": {
-   "network": "Réseau Astuce (secteur Rouen)",
-   "file": "reseau-astuce-secteur-rouen.zip",
-   "sha256": "5df80af83f1cd6a44f3f64cc5dd6d91fb1a8bd2050b07bb99f7f04c43488cdb2",
-   "bytes": 3251085,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/307f2911-39a3-42a6-85ee-2b742955836a",
-   "dataset": "Réseau urbain Astuce",
-   "resource": "GTFS - Données enrichies du réseau Astuce",
-   "publisher": "Métropole Rouen Normandie",
-   "license": "lov2",
-   "agencies": [
-    "Réseau Astuce (secteur Rouen)"
-   ],
-   "agency_ids": [
-    "TCAR"
-   ],
-   "routes": 90,
-   "trips": 17740,
-   "stop_times": 462700,
-   "stops": 2747,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:49.732649+00:00",
-   "active_services_60d": 30,
-   "bounds": [
-    49.328469,
-    0.780057,
-    49.53909,
-    1.259097
-   ]
-  },
-  "reseau-astuce-lignes-26-et-530": {
-   "network": "Réseau Astuce (lignes 26 et 530)",
-   "file": "reseau-astuce-lignes-26-et-530.zip",
-   "sha256": "a3aaed08744c48c4523e691181b852e5e762ed25a15557f06bd94cdac94cccc3",
-   "bytes": 45581,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/307f2911-39a3-42a6-85ee-2b742955836a",
-   "dataset": "Réseau urbain Astuce",
-   "resource": "GTFS - Données enrichies du réseau Astuce",
-   "publisher": "Métropole Rouen Normandie",
-   "license": "lov2",
-   "agencies": [
-    "Réseau Astuce (lignes 26 et 530)"
-   ],
-   "agency_ids": [
-    "TNI"
-   ],
-   "routes": 2,
-   "trips": 228,
-   "stop_times": 5855,
-   "stops": 166,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:50.507708+00:00",
-   "active_services_60d": 14,
-   "bounds": [
-    49.410130991557196,
-    0.728925776045827,
-    49.524719,
-    1.089813
-   ]
-  },
   "reseau-urbain-axo": {
    "network": "Réseau urbain AXO",
    "file": "reseau-urbain-axo.zip",
@@ -15679,66 +13389,6 @@
     2.3707988,
     49.2911381,
     2.5046641
-   ]
-  },
-  "reseau-urbain-baia": {
-   "network": "Réseau urbain Baïa",
-   "file": "reseau-urbain-baia.zip",
-   "sha256": "80d9ba3ed46417b65d63df28352435b5b0568652cabfcbe32b4f0686ba64471a",
-   "bytes": 202737,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/9564e981-7d13-481d-a29f-452025af7432",
-   "dataset": "Réseau urbain Baïa",
-   "resource": "Offre transport NA Mobilités GTFS",
-   "publisher": "Nouvelle-Aquitaine Mobilités",
-   "license": "odc-odbl",
-   "agencies": [
-    "BAIA"
-   ],
-   "agency_ids": [
-    "COBAS:Operator:BAIA"
-   ],
-   "routes": 14,
-   "trips": 839,
-   "stop_times": 26711,
-   "stops": 655,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:50.994082+00:00",
-   "active_services_60d": 11,
-   "bounds": [
-    44.533882,
-    -1.205387,
-    44.662716,
-    -0.988486
-   ]
-  },
-  "reseau-urbain-bastibus": {
-   "network": "Réseau urbain Bastibus",
-   "file": "reseau-urbain-bastibus.zip",
-   "sha256": "0656a9a1a7d803f968d0a68b01be94da0d29665291479444c81642a3c09d0d28",
-   "bytes": 5842,
-   "origin": "https://transport.data.gouv.fr/resources/84234/download",
-   "dataset": "Réseau urbain Bastibus",
-   "resource": "GTFS.zip",
-   "publisher": "Réseau Urbain Bastibus",
-   "license": "lov2",
-   "agencies": [
-    "Bastibus"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "routes": 3,
-   "trips": 18,
-   "stop_times": 372,
-   "stops": 81,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:50.998149+00:00",
-   "active_services_60d": 1,
-   "bounds": [
-    44.333066,
-    1.9857466,
-    44.3844388888889,
-    2.04246555
    ]
   },
   "reseau-urbain-buss": {
@@ -15771,36 +13421,6 @@
     -0.375518
    ]
   },
-  "reseau-urbain-ca2bm": {
-   "network": "Réseau urbain CA2BM",
-   "file": "reseau-urbain-ca2bm.zip",
-   "sha256": "542d152c7c8317383592faa2cae308f55c29a40007b2e09407f8fda881974b6f",
-   "bytes": 64275,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/db348d20-dc9a-48c7-8120-30afa160a921",
-   "dataset": "Réseau urbain CA2BM",
-   "resource": "CA2BM-Lignes-Regulieres_V6-Modif-arret-MAYVILLAGE_gtfs_2025-06-26_08-15-46.zip",
-   "publisher": "COMMUNAUTE D'AGGLOMERATION DES 2 BAIES EN MONTREUILLOIS",
-   "license": "lov2",
-   "agencies": [
-    "CA2BM Lignes Régulières"
-   ],
-   "agency_ids": [
-    "CA2BM-REG"
-   ],
-   "routes": 10,
-   "trips": 155,
-   "stop_times": 3986,
-   "stops": 398,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:51.339810+00:00",
-   "active_services_60d": 22,
-   "bounds": [
-    1.59428,
-    1.56201,
-    50.52636,
-    50.48467
-   ]
-  },
   "reseau-urbain-cabus": {
    "network": "Réseau urbain CABUS",
    "file": "reseau-urbain-cabus.zip",
@@ -15829,36 +13449,6 @@
     6.8677,
     49.1646382,
     7.190332
-   ]
-  },
-  "reseau-urbain-capbus": {
-   "network": "Réseau urbain Cap’Bus",
-   "file": "reseau-urbain-capbus.zip",
-   "sha256": "bcf0e97a7763daee764db9ce0b0cbf01eff626b4ed3636707d803447ccc60040",
-   "bytes": 150685,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/8ce8ad14-836e-427d-bb43-a6ce0ab5ecda",
-   "dataset": "Réseau urbain Cap’Bus",
-   "resource": "GTFS CapBus",
-   "publisher": "Communauté d'Agglomération Hérault Méditerranée",
-   "license": "lov2",
-   "agencies": [
-    "Carpostal Agde"
-   ],
-   "agency_ids": [
-    "Carpostal Agde"
-   ],
-   "routes": 6,
-   "trips": 846,
-   "stop_times": 18412,
-   "stops": 258,
-   "source_updated_at": null,
-   "importedAt": "2026-12-13T23:22:41.852650+00:00",
-   "active_services_60d": 8,
-   "bounds": [
-    43.274083,
-    3.407112,
-    43.4628,
-    3.523256
    ]
   },
   "reseau-urbain-cap-cotentin": {
@@ -15891,36 +13481,6 @@
     -1.259287
    ]
   },
-  "reseau-urbain-cara-bus": {
-   "network": "Réseau urbain Cara'bus",
-   "file": "reseau-urbain-cara-bus.zip",
-   "sha256": "1ac3f86b9e1362479a5da214006b325132e26489647d3cb8bbe1843740259f12",
-   "bytes": 137819,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/d4915904-ebd0-43cf-9b35-fbfc04ce91fd",
-   "dataset": "Réseau urbain Cara'bus",
-   "resource": "GTFS",
-   "publisher": "Communauté d'Agglomération Royan Atlantique",
-   "license": "fr-lo",
-   "agencies": [
-    "Carabus (Royan Atlantique)"
-   ],
-   "agency_ids": [
-    "TDRA"
-   ],
-   "routes": 85,
-   "trips": 1005,
-   "stop_times": 18336,
-   "stops": 746,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:52.745875+00:00",
-   "active_services_60d": 9,
-   "bounds": [
-    45.449706,
-    -1.176769,
-    45.846776,
-    -0.723135
-   ]
-  },
   "reseau-urbain-chamonix": {
    "network": "Réseau urbain Chamonix",
    "file": "reseau-urbain-chamonix.zip",
@@ -15947,34 +13507,6 @@
     6.75602,
     46.049325,
     6.946672
-   ]
-  },
-  "reseau-urbain-citalis": {
-   "network": "Réseau urbain CITALIS",
-   "file": "reseau-urbain-citalis.zip",
-   "sha256": "472e079297c4236c57d9fc7213dc46159cfcfbd74976e8a0b4c23545740c4dbc",
-   "bytes": 1402868,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/fc065c47-8644-4941-a8ca-4d8322a45749",
-   "dataset": "Réseau urbain CITALIS",
-   "resource": "GTFS_CITALIS_BUS.zip",
-   "publisher": "CITALIS",
-   "license": "lov2",
-   "agencies": [
-    "Citalis"
-   ],
-   "agency_ids": [],
-   "routes": 71,
-   "trips": 9591,
-   "stop_times": 200035,
-   "stops": 1616,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:54.508368+00:00",
-   "active_services_60d": 14,
-   "bounds": [
-    -20.97427249495247,
-    55.39138896620376,
-    -20.87469642034174,
-    55.64343710012366
    ]
   },
   "reseau-urbain-cmonbus": {
@@ -16097,96 +13629,6 @@
     2.11782
    ]
   },
-  "reseau-urbain-cote-bus": {
-   "network": "Réseau urbain Côte&Bus",
-   "file": "reseau-urbain-cote-bus.zip",
-   "sha256": "fe6fe4012932f47fce34ac30b62926233fff5553098be6795a6d25bd68017d37",
-   "bytes": 59869,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/c00d487c-4766-4ca1-b736-e7de110331d9",
-   "dataset": "Réseau urbain Côte&Bus",
-   "resource": "coteetbus-sae-30-12-2025.zip",
-   "publisher": "Communauté d'Agglomération Beaune Côte et Sud",
-   "license": "lov2",
-   "agencies": [
-    "Espace Coteetbus"
-   ],
-   "agency_ids": [
-    "COTEETBUS"
-   ],
-   "routes": 18,
-   "trips": 365,
-   "stop_times": 5609,
-   "stops": 218,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:55.031459+00:00",
-   "active_services_60d": 6,
-   "bounds": [
-    46.904602,
-    4.626571,
-    47.077312,
-    4.889997
-   ]
-  },
-  "reseau-urbain-couralin": {
-   "network": "Réseau urbain Couralin",
-   "file": "reseau-urbain-couralin.zip",
-   "sha256": "09e7a5d19f66c74e8433a6a3b25f925ee3411c9fae1b80e508dd623a936211cc",
-   "bytes": 151032,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/3a010c2b-67da-404c-8cbb-85e62cae129c",
-   "dataset": "Réseau urbain Couralin",
-   "resource": "GTFS - COURALIN - GRAND DAX - ETE 2026",
-   "publisher": "Trans-Landes",
-   "license": "lov2",
-   "agencies": [
-    "COURALIN - Grand DAX  (RRTL)"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "routes": 7,
-   "trips": 518,
-   "stop_times": 13223,
-   "stops": 434,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:16:55.209665+00:00",
-   "active_services_60d": 518,
-   "bounds": [
-    43.666353,
-    -1.111668,
-    43.781846,
-    -0.98718469
-   ]
-  },
-  "reseau-urbain-cts": {
-   "network": "Réseau urbain CTS",
-   "file": "reseau-urbain-cts.zip",
-   "sha256": "8ef4e9ffbc403a792e04300c9f075c4f202b77051b7751c696658384d94d5ea6",
-   "bytes": 7740560,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/eeea9e52-4f8a-459e-aef5-a093a3b05356",
-   "dataset": "Réseau urbain CTS",
-   "resource": "Données théoriques (GTFS)",
-   "publisher": "CTS - Compagnie des Transports Strasbourgeois",
-   "license": "lov2",
-   "agencies": [
-    "CTS"
-   ],
-   "agency_ids": [
-    "CTS"
-   ],
-   "routes": 47,
-   "trips": 50548,
-   "stop_times": 1101490,
-   "stops": 1355,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:17:02.586220+00:00",
-   "active_services_60d": 131,
-   "bounds": [
-    48.4656293195,
-    7.5864937946,
-    48.6851140577,
-    7.8312664479
-   ]
-  },
   "reseau-urbain-cvl-mobilite": {
    "network": "Réseau urbain CVL Mobilité",
    "file": "reseau-urbain-cvl-mobilite.zip",
@@ -16215,156 +13657,6 @@
     0.156412,
     47.28484,
     0.291587
-   ]
-  },
-  "reseau-urbain-de-la-cc-jalle-eau-bourde": {
-   "network": "Réseau urbain de la CC Jalle Eau Bourde",
-   "file": "reseau-urbain-de-la-cc-jalle-eau-bourde.zip",
-   "sha256": "07df3ecd937ef2366b94df321625ef354adb4cdafff2d8f50c2b145b591ce281",
-   "bytes": 23812,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/6fa85772-cc88-43ae-88b9-290e2f9345ff",
-   "dataset": "Réseau urbain de la CC Jalle Eau Bourde",
-   "resource": "Offre transport NA Mobilités GTFS",
-   "publisher": "Nouvelle-Aquitaine Mobilités",
-   "license": "odc-odbl",
-   "agencies": [
-    "Proxbus (Jalle Eau Bourde)"
-   ],
-   "agency_ids": [
-    "JALLE_EAU_BOURDE:Operator:jalle_eau_bourde"
-   ],
-   "routes": 1,
-   "trips": 47,
-   "stop_times": 1425,
-   "stops": 159,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:17:02.616278+00:00",
-   "active_services_60d": 5,
-   "bounds": [
-    44.732327,
-    -0.795082,
-    44.839966,
-    -0.64104
-   ]
-  },
-  "reseau-urbain-de-la-cc-montesquieu": {
-   "network": "Réseau urbain de la CC Montesquieu",
-   "file": "reseau-urbain-de-la-cc-montesquieu.zip",
-   "sha256": "c6ed20981054a4ee7e8a0121356abc1666bf4bb7eb0165d177531dadf4700922",
-   "bytes": 5683,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/fd030551-a63e-441a-98f0-231186f35d82",
-   "dataset": "Réseau urbain de la CC Montesquieu",
-   "resource": "Offre transport NA Mobilités GTFS",
-   "publisher": "Nouvelle-Aquitaine Mobilités",
-   "license": "odc-odbl",
-   "agencies": [
-    "M'bus (Montesquieu)"
-   ],
-   "agency_ids": [
-    "MONTESQUIEU:Operator:MONTESQUIEU"
-   ],
-   "routes": 3,
-   "trips": 33,
-   "stop_times": 239,
-   "stops": 58,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:17:02.621522+00:00",
-   "active_services_60d": 2,
-   "bounds": [
-    44.571152,
-    -0.599956,
-    44.753155,
-    -0.446196
-   ]
-  },
-  "reseau-urbain-de-la-zone-centre-cacem": {
-   "network": "Réseau urbain de la zone Centre (CACEM)",
-   "file": "reseau-urbain-de-la-zone-centre-cacem.zip",
-   "sha256": "cb2005e05c24c0608af635f9e417f14bbd3168ddccb5bc566fd0462e2e811fcf",
-   "bytes": 1730102,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/6e599077-0719-44b4-82ad-0da90a282846",
-   "dataset": "Réseau urbain de la zone Centre (CACEM)",
-   "resource": "gtfs-centre-rtm.zip",
-   "publisher": "Martinique Transport",
-   "license": "lov2",
-   "agencies": [
-    "Régie des Transports de Martinique"
-   ],
-   "agency_ids": [
-    "RTM"
-   ],
-   "routes": 60,
-   "trips": 9082,
-   "stop_times": 218614,
-   "stops": 2245,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:17:04.218157+00:00",
-   "active_services_60d": 5,
-   "bounds": [
-    14.5955,
-    -61.1179,
-    14.6906,
-    -60.9455
-   ]
-  },
-  "reseau-urbain-de-la-zone-nord-cap-nord": {
-   "network": "Réseau urbain de la zone Nord (CAP NORD)",
-   "file": "reseau-urbain-de-la-zone-nord-cap-nord.zip",
-   "sha256": "a6a027cdf4dbbdc8654b38b6cf16163db72f28793b9253bcb4652988ef2d5d66",
-   "bytes": 535377,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/82481c27-2e52-40ef-a563-b011ba487ead",
-   "dataset": "Réseau urbain de la zone Nord (CAP NORD)",
-   "resource": "gtfs-nord-rtm.zip",
-   "publisher": "Martinique Transport",
-   "license": "lov2",
-   "agencies": [
-    "Réseau Centre"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "routes": 56,
-   "trips": 1979,
-   "stop_times": 61172,
-   "stops": 3210,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:17:04.613276+00:00",
-   "active_services_60d": 3,
-   "bounds": [
-    14.602619,
-    -61.228775,
-    14.8771,
-    -60.896845
-   ]
-  },
-  "reseau-urbain-de-la-zone-sud-caesm": {
-   "network": "Réseau urbain de la zone Sud (CAESM)",
-   "file": "reseau-urbain-de-la-zone-sud-caesm.zip",
-   "sha256": "f9ab7875678a01e776eea168b88d459d61a25e2e9ece2a06470dc5255081349a",
-   "bytes": 308506,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/d910480b-c9a5-4f48-a257-4e1aa799c5c8",
-   "dataset": "Réseau urbain de la zone Sud (CAESM)",
-   "resource": "gtfs-sud-sudlib.zip",
-   "publisher": "Martinique Transport",
-   "license": "lov2",
-   "agencies": [
-    "mobilite_sud"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "routes": 96,
-   "trips": 2573,
-   "stop_times": 35245,
-   "stops": 851,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:17:04.827966+00:00",
-   "active_services_60d": 3,
-   "bounds": [
-    14.40277003,
-    -61.089023805,
-    14.65330188585593,
-    -60.831872782243
    ]
   },
   "reseau-urbain-dinamo": {
@@ -16457,66 +13749,6 @@
     5.182949
    ]
   },
-  "reseau-urbain-du-grand-albigeois": {
-   "network": "Réseau urbain du Grand Albigeois",
-   "file": "reseau-urbain-du-grand-albigeois.zip",
-   "sha256": "ed2f0508e4bd4d8283a8a3161949b8fa213f0ea130b382bac5b72c299d1f8271",
-   "bytes": 12249,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/15878ceb-7c8f-4546-bb0f-c540a15f2188",
-   "dataset": "Réseau urbain du Grand Albigeois",
-   "resource": "libea-navettes.zip",
-   "publisher": "Communauté d'agglomération de l'Albigeois",
-   "license": "odc-odbl",
-   "agencies": [
-    "libéA Mobilités"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "routes": 2,
-   "trips": 79,
-   "stop_times": 1323,
-   "stops": 64,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:17:10.351947+00:00",
-   "active_services_60d": 1,
-   "bounds": [
-    43.922152,
-    2.131072,
-    43.938081,
-    2.153397
-   ]
-  },
-  "reseau-urbain-elios": {
-   "network": "Réseau urbain Elios",
-   "file": "reseau-urbain-elios.zip",
-   "sha256": "5f3cb1fa9ad934bdba783b26779ba1d1315d490764bcd8c388125a744c186de1",
-   "bytes": 75887,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/9248b0d3-3675-491b-8990-8058f0fdbcb5",
-   "dataset": "Réseau urbain Elios",
-   "resource": "Données GTFS du réseau urbain Elios du Grand Villeneuvois",
-   "publisher": "Communauté d'Agglomération du Grand Villeneuvois",
-   "license": "lov2",
-   "agencies": [
-    "Villeneuve-sur-Lot"
-   ],
-   "agency_ids": [
-    "VSL"
-   ],
-   "routes": 5,
-   "trips": 559,
-   "stop_times": 11056,
-   "stops": 175,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:17:10.464267+00:00",
-   "active_services_60d": 4,
-   "bounds": [
-    44.384154,
-    0.55616,
-    44.44297,
-    0.755789
-   ]
-  },
   "reseau-urbain-elsa": {
    "network": "Réseau urbain ELSA",
    "file": "reseau-urbain-elsa.zip",
@@ -16545,66 +13777,6 @@
     7.1805457,
     48.3098856,
     7.5400386
-   ]
-  },
-  "reseau-urbain-estival-biscabus": {
-   "network": "Réseau urbain estival Biscabus",
-   "file": "reseau-urbain-estival-biscabus.zip",
-   "sha256": "815d531ea355ec2c9c03478fceac2575e88d32c530d3c9dcc4c368865dbc1e96",
-   "bytes": 10983,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/7e4a061d-60d8-498b-aee1-b4f23d942a0c",
-   "dataset": "Réseau urbain estival Biscabus",
-   "resource": "GTFS_BISCABUS_ 2026-06-15",
-   "publisher": "Trans-Landes",
-   "license": "lov2",
-   "agencies": [
-    "BISCABUS"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "routes": 2,
-   "trips": 20,
-   "stop_times": 349,
-   "stops": 60,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:17:10.594253+00:00",
-   "active_services_60d": 20,
-   "bounds": [
-    44.383747,
-    -1.2511218,
-    44.456054,
-    -1.1477709
-   ]
-  },
-  "reseau-urbain-estival": {
-   "network": "Réseau urbain Estival",
-   "file": "reseau-urbain-estival.zip",
-   "sha256": "d85cd38e155c890625887c3a77c838d53051076ae0fa6c0ead58e53c96f1f7e5",
-   "bytes": 195151,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/3b659ebb-8c17-46f4-a8ac-78c4129a4a29",
-   "dataset": "Réseau urbain Estival",
-   "resource": "GTFS 2026-SPLESTIVAL.zip",
-   "publisher": "SPL Estival/ Cirest ",
-   "license": "lov2",
-   "agencies": [
-    "ESTIVAL"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "routes": 37,
-   "trips": 717,
-   "stop_times": 19740,
-   "stops": 1869,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:17:10.728736+00:00",
-   "active_services_60d": 2,
-   "bounds": [
-    -21.220153,
-    55.450825,
-    -20.913762,
-    55.826856
    ]
   },
   "reseau-urbain-et-interurbain-airemob": {
@@ -16697,66 +13869,6 @@
     -2.1878
    ]
   },
-  "reseau-urbain-et-scolaire-sankeo": {
-   "network": "Réseau urbain et scolaire Sankéo",
-   "file": "reseau-urbain-et-scolaire-sankeo.zip",
-   "sha256": "cb544e3d4310ccb44e2c39bd3df6ce86bdd8d4066bcb0613a2774f406dc04c34",
-   "bytes": 2192767,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/2afffa1f-aa4a-4fe4-9802-4b5f82bb96c6",
-   "dataset": "Réseau urbain et scolaire Sankéo",
-   "resource": "Réseau Sankéo - Lignes Régulières",
-   "publisher": "Sankéo",
-   "license": "lov2",
-   "agencies": [
-    "Sankéo"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "routes": 42,
-   "trips": 9967,
-   "stop_times": 284345,
-   "stops": 1044,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:17:12.801054+00:00",
-   "active_services_60d": 29,
-   "bounds": [
-    42.616804817749134,
-    2.61143947,
-    42.869746992834976,
-    3.03958154
-   ]
-  },
-  "reseau-urbain-et-scolaire-sillages": {
-   "network": "Réseau urbain et scolaire Sillages",
-   "file": "reseau-urbain-et-scolaire-sillages.zip",
-   "sha256": "d3536d0889c48c0db31be71016bdfe56e2bc38da5d54aa9c9eebf47e27323762",
-   "bytes": 98478,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/1580b34b-8ebe-42b1-b75c-a4ae41d579b7",
-   "dataset": "Réseau urbain et scolaire Sillages",
-   "resource": "Réseau Scolaire Sillages 2026",
-   "publisher": "Communauté d'agglomération du Pays de Grasse",
-   "license": "lov2",
-   "agencies": [
-    "Grasse Sillages Réseau scolaire"
-   ],
-   "agency_ids": [
-    "GRASSE_SILLAGES_SCOLAIRE"
-   ],
-   "routes": 36,
-   "trips": 221,
-   "stop_times": 6673,
-   "stops": 1201,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:21:19.937271+00:00",
-   "active_services_60d": 3,
-   "bounds": [
-    43.56928997,
-    6.641745,
-    43.8824131,
-    6.99847186
-   ]
-  },
   "reseau-urbain-et-scolaire-t-cap": {
    "network": "Réseau urbain et scolaire T'CAP",
    "file": "reseau-urbain-et-scolaire-t-cap.zip",
@@ -16785,36 +13897,6 @@
     4.5391982,
     44.8323,
     4.80923
-   ]
-  },
-  "reseau-urbain-et-scolaire-tbm": {
-   "network": "Réseau urbain et scolaire TBM",
-   "file": "reseau-urbain-et-scolaire-tbm.zip",
-   "sha256": "adf8f9320adc4ac864f0af73411282b8f0baea584e0ca7a053e69500c6f0d254",
-   "bytes": 10886605,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/10b87ffe-e6bb-494d-93df-bb6019e223d9",
-   "dataset": "Réseau urbain et scolaire TBM",
-   "resource": "GTFS",
-   "publisher": "Bordeaux Métropole",
-   "license": "fr-lo",
-   "agencies": [
-    "TBM"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "routes": 199,
-   "trips": 40783,
-   "stop_times": 1634018,
-   "stops": 6080,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:21:34.393357+00:00",
-   "active_services_60d": 298,
-   "bounds": [
-    44.75085,
-    -0.79898,
-    45.025554,
-    -0.464777
    ]
   },
   "reseau-urbain-et-scolaire-topaz": {
@@ -16907,36 +13989,6 @@
     2.4966276
    ]
   },
-  "reseau-urbain-evidence": {
-   "network": "Réseau urbain Evidence",
-   "file": "reseau-urbain-evidence.zip",
-   "sha256": "1cb4c4d1cf11aa1687729c8db4e143e1d74b3c6dc6078c157a3dc7d91c8a73f8",
-   "bytes": 95538,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/a92df49e-1865-4c50-b05c-de4229c02b00",
-   "dataset": "Réseau urbain Evidence",
-   "resource": "GTFS.zip",
-   "publisher": "Communauté d'Agglomération du Grand Cahors",
-   "license": "odc-odbl",
-   "agencies": [
-    "Évidence Grand Cahors"
-   ],
-   "agency_ids": [
-    "10189408"
-   ],
-   "routes": 13,
-   "trips": 565,
-   "stop_times": 9917,
-   "stops": 179,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:21:34.819747+00:00",
-   "active_services_60d": 18,
-   "bounds": [
-    44.41326,
-    1.3701011,
-    44.49733183,
-    1.516145
-   ]
-  },
   "reseau-urbain-evolity": {
    "network": "Réseau urbain évolitY",
    "file": "reseau-urbain-evolity.zip",
@@ -16997,36 +14049,6 @@
     3.45037376
    ]
   },
-  "reseau-urbain-figeac-le-bus": {
-   "network": "Réseau urbain Figeac - Le Bus",
-   "file": "reseau-urbain-figeac-le-bus.zip",
-   "sha256": "1055be981f083b429686f03cc1fe5bc99791a88ce4a3046cf95dde53e68db456",
-   "bytes": 37689,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/ab2d1451-dddd-4814-bc5c-8e219834a3e3",
-   "dataset": "Réseau urbain Figeac - Le Bus",
-   "resource": "Horaires théoriques du réseau Figeac - Le Bus (GTFS)",
-   "publisher": "Zenbus",
-   "license": "odc-odbl",
-   "agencies": [
-    "Cars Delbos"
-   ],
-   "agency_ids": [
-    "Cars Delbos"
-   ],
-   "routes": 13,
-   "trips": 185,
-   "stop_times": 3839,
-   "stops": 174,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:21:35.476962+00:00",
-   "active_services_60d": 4,
-   "bounds": [
-    44.57117,
-    1.975267,
-    44.628341,
-    2.044955
-   ]
-  },
   "reseau-urbain-ginko": {
    "network": "Réseau urbain Ginko",
    "file": "reseau-urbain-ginko.zip",
@@ -17085,36 +14107,6 @@
     -3.02625,
     47.689668,
     -2.959164
-   ]
-  },
-  "reseau-urbain-grand-reims-mobilites": {
-   "network": "Réseau urbain Grand Reims Mobilités",
-   "file": "reseau-urbain-grand-reims-mobilites.zip",
-   "sha256": "1b3b999776a8fc768d6e652dfb9ab4d5d30242aec6bf9a288fd386a94f442992",
-   "bytes": 2315487,
-   "origin": "https://transport.data.gouv.fr/resources/80594/download",
-   "dataset": "Réseau urbain Grand Reims Mobilités",
-   "resource": "Horaires théoriques du réseau Grand Reims Mobilités (GTFS)",
-   "publisher": "Fluo Grand Est",
-   "license": "lov2",
-   "agencies": [
-    "Transdev Reims"
-   ],
-   "agency_ids": [
-    "84"
-   ],
-   "routes": 28,
-   "trips": 15984,
-   "stop_times": 404976,
-   "stops": 1185,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:21:41.204590+00:00",
-   "active_services_60d": 25,
-   "bounds": [
-    49.1652382,
-    3.6783871,
-    49.3862943,
-    4.3678021
    ]
   },
   "reseau-urbain-grandole-mobilites": {
@@ -17207,36 +14199,6 @@
     2.7220666
    ]
   },
-  "reseau-urbain-idelis": {
-   "network": "Réseau urbain Idelis",
-   "file": "reseau-urbain-idelis.zip",
-   "sha256": "75419417dfba02bfb969deb6b74a4b0cc8b9237352176bf08aa448a14cf1045a",
-   "bytes": 849996,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/25c5caff-fb19-4358-bb83-7f18d320bea8",
-   "dataset": "Réseau urbain Idelis",
-   "resource": "https://opendata.idelis.fr/?file=GTFS_MultiRoutes/Data.GTFS.zip",
-   "publisher": "Pau Béarn Pyrénées Mobilités",
-   "license": "lov2",
-   "agencies": [
-    "IDELIS (Pau)"
-   ],
-   "agency_ids": [
-    "IDE_PlEsp1"
-   ],
-   "routes": 26,
-   "trips": 3446,
-   "stop_times": 108724,
-   "stops": 822,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:21:42.339385+00:00",
-   "active_services_60d": 12,
-   "bounds": [
-    43.217906,
-    -0.477045175888,
-    43.405834981242,
-    -0.240241203498354
-   ]
-  },
   "reseau-urbain-ilevia": {
    "network": "Réseau urbain ilévia",
    "file": "reseau-urbain-ilevia.zip",
@@ -17267,36 +14229,6 @@
     3.273467
    ]
   },
-  "reseau-urbain-intercom": {
-   "network": "Réseau urbain Intercom",
-   "file": "reseau-urbain-intercom.zip",
-   "sha256": "e6ff15de2ad7b8fdc84fd535154fef79c54f638820f71b157a910477271bdbc3",
-   "bytes": 85001,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/5f2edbfa-9025-467d-b769-80f4b1ec4ba6",
-   "dataset": "Réseau urbain Intercom",
-   "resource": "gtfs-open-data.zip",
-   "publisher": "Communauté d'Agglomération du Grand Sénonais INTERCOM",
-   "license": "odc-odbl",
-   "agencies": [
-    "INTERCOM"
-   ],
-   "agency_ids": [
-    "INTERCOM"
-   ],
-   "routes": 36,
-   "trips": 466,
-   "stop_times": 9047,
-   "stops": 465,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:21:53.503242+00:00",
-   "active_services_60d": 20,
-   "bounds": [
-    48.04493,
-    3.21086,
-    48.259124,
-    3.462651
-   ]
-  },
   "jybus": {
    "network": "JYBUS",
    "file": "jybus.zip",
@@ -17325,66 +14257,6 @@
     5.928544,
     45.9282794,
     6.0954145
-   ]
-  },
-  "reseau-urbain-kar-ouest": {
-   "network": "Réseau urbain Kar'Ouest",
-   "file": "reseau-urbain-kar-ouest.zip",
-   "sha256": "763a7279cfb94e875cae1cac844ae3ddb90e6c03cec673f84e49c7a5c4850f3b",
-   "bytes": 1129907,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/c9c2f609-d0cd-4233-ad1b-cf86b9bf2dc8",
-   "dataset": "Réseau urbain Kar'Ouest",
-   "resource": "gtfs-ko.zip",
-   "publisher": "SEMTO",
-   "license": "lov2",
-   "agencies": [
-    "KAROUEST"
-   ],
-   "agency_ids": [
-    "KAROUEST"
-   ],
-   "routes": 76,
-   "trips": 4297,
-   "stop_times": 129431,
-   "stops": 2283,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:21:54.756543+00:00",
-   "active_services_60d": 11,
-   "bounds": [
-    -21.250535,
-    55.218778,
-    -20.922835,
-    55.39446
-   ]
-  },
-  "reseau-urbain-karu-lis": {
-   "network": "Réseau urbain KARU'LIS",
-   "file": "reseau-urbain-karu-lis.zip",
-   "sha256": "42b0336bc684e948fbe507e421730780d940967739b093bfbc82a2c9dd2782aa",
-   "bytes": 896767,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/ac89688b-252b-4b23-9e97-39226402cf2b",
-   "dataset": "Réseau urbain KARU'LIS",
-   "resource": "gtfs-smtpcsm-2026.zip",
-   "publisher": "Syndicat Mixte des Transports du Petit Cul de Sac Marin",
-   "license": "lov2",
-   "agencies": [
-    "step"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "routes": 51,
-   "trips": 2824,
-   "stop_times": 55224,
-   "stops": 912,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:21:55.317018+00:00",
-   "active_services_60d": 4,
-   "bounds": [
-    16.205391,
-    -61.651967,
-    16.342426,
-    -61.177185
    ]
   },
   "reseau-urbain-l-agglo-en-bus": {
@@ -17477,66 +14349,6 @@
     5.478672
    ]
   },
-  "reseau-urbain-la-navette-gaillac": {
-   "network": "Réseau urbain La Navette (Gaillac)",
-   "file": "reseau-urbain-la-navette-gaillac.zip",
-   "sha256": "29238ccb6c5951af849d864a2747e5731127702d2cbf76121ffbde7816d6c96a",
-   "bytes": 24985,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/d0579894-2c5a-42c1-a44c-d550af952f49",
-   "dataset": "Réseau urbain La Navette (Gaillac)",
-   "resource": "gtfs-gaillac.zip",
-   "publisher": "Communauté d'Agglomération Gaillac Graulhet",
-   "license": "lov2",
-   "agencies": [
-    "LIO"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "routes": 6,
-   "trips": 113,
-   "stop_times": 1532,
-   "stops": 129,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:21:56.844568+00:00",
-   "active_services_60d": 113,
-   "bounds": [
-    43.882672,
-    1.8712592,
-    43.9198222,
-    1.9176292
-   ]
-  },
-  "reseau-urbain-la-navette-oloron-sainte-marie": {
-   "network": "Réseau urbain La Navette Oloron Sainte-Marie",
-   "file": "reseau-urbain-la-navette-oloron-sainte-marie.zip",
-   "sha256": "bf35c5def958abe93e9dd8b6dd43c35f80df291d0c72a189153012cbca49d105",
-   "bytes": 18782,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/10bb8fff-521d-4b27-a85e-79ae704f1ccc",
-   "dataset": "Réseau urbain La Navette Oloron Sainte-Marie",
-   "resource": "Horaires théoriques du réseau Oloron Sainte-Marie (GTFS)",
-   "publisher": "Zenbus",
-   "license": "odc-odbl",
-   "agencies": [
-    "TPO"
-   ],
-   "agency_ids": [
-    "TPO"
-   ],
-   "routes": 7,
-   "trips": 97,
-   "stop_times": 1536,
-   "stops": 79,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:21:56.862648+00:00",
-   "active_services_60d": 8,
-   "bounds": [
-    43.15562,
-    -0.657445,
-    43.21725,
-    -0.58062
-   ]
-  },
   "reseau-urbain-le-bus": {
    "network": "Réseau urbain Le Bus",
    "file": "reseau-urbain-le-bus.zip",
@@ -17565,66 +14377,6 @@
     2.320981,
     49.39839,
     2.50993
-   ]
-  },
-  "reseau-urbain-le-fil": {
-   "network": "Réseau urbain Le Fil",
-   "file": "reseau-urbain-le-fil.zip",
-   "sha256": "176472ad3173065edc8605446f1b47d0bed472393cae8663195e9bda7d9c5ebe",
-   "bytes": 39937,
-   "origin": "https://transport.data.gouv.fr/resources/80445/download",
-   "dataset": "Réseau urbain Le Fil",
-   "resource": "Horaires théoriques du réseau LE FIL (ST2B) - GTFS",
-   "publisher": "Fluo Grand Est",
-   "license": "lov2",
-   "agencies": [
-    "TGE MEUSE MOSELLE"
-   ],
-   "agency_ids": [
-    "53"
-   ],
-   "routes": 9,
-   "trips": 178,
-   "stop_times": 4055,
-   "stops": 349,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:21:56.950972+00:00",
-   "active_services_60d": 9,
-   "bounds": [
-    49.1422872,
-    5.7779691,
-    49.3698793,
-    6.0433441
-   ]
-  },
-  "reseau-urbain-le-met": {
-   "network": "Réseau urbain Le Met'",
-   "file": "reseau-urbain-le-met.zip",
-   "sha256": "92c1f5b2007e71b12121913a4789e91636e34eac71e8819ae3d1a2d544d8cad0",
-   "bytes": 7480626,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/92af6161-1b1a-4e0b-8f60-d97f213d993a",
-   "dataset": "Réseau urbain Le Met'",
-   "resource": "Transport - Données GTFS LEMET",
-   "publisher": "Eurométropole de Metz",
-   "license": "lov2",
-   "agencies": [
-    "LE MET'"
-   ],
-   "agency_ids": [
-    "TAMM"
-   ],
-   "routes": 77,
-   "trips": 36695,
-   "stop_times": 887442,
-   "stops": 1662,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:22:04.151962+00:00",
-   "active_services_60d": 16,
-   "bounds": [
-    48.9757411,
-    6.0031229,
-    49.2036605,
-    6.3244844
    ]
   },
   "reseau-urbain-le-sit": {
@@ -17685,36 +14437,6 @@
     6.29548,
     43.401677,
     6.346957
-   ]
-  },
-  "reseau-urbain-leo": {
-   "network": "Réseau urbain Léo",
-   "file": "reseau-urbain-leo.zip",
-   "sha256": "e4255d668278585f21481ab11567172fd69bd2335738823fa59c2a1f81110d02",
-   "bytes": 242117,
-   "origin": "https://transport.data.gouv.fr/resources/78934/download",
-   "dataset": "Réseau urbain Léo",
-   "resource": "gtfs-mdma.zip",
-   "publisher": "Communauté d'Agglomération de l'Auxerrois",
-   "license": "lov2",
-   "agencies": [
-    "AuxR_M le bus"
-   ],
-   "agency_ids": [
-    "leo"
-   ],
-   "routes": 36,
-   "trips": 1197,
-   "stop_times": 30409,
-   "stops": 626,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:22:04.531109+00:00",
-   "active_services_60d": 15,
-   "bounds": [
-    47.697547,
-    3.41888516,
-    47.88059997,
-    3.69321651
    ]
   },
   "reseau-urbain-lib-bus": {
@@ -17865,66 +14587,6 @@
     5.3618501898
    ]
   },
-  "reseau-urbain-luneo": {
-   "network": "Réseau urbain Lunéo",
-   "file": "reseau-urbain-luneo.zip",
-   "sha256": "0855fcff9636e6a9f277f0eb65983919b7f570eacf8a8c7bf0fe3a0ad183ec7f",
-   "bytes": 15351,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/94b9beba-c897-46ca-98a4-a78bf320047a",
-   "dataset": "Réseau urbain Lunéo",
-   "resource": "GTFS Lulu en Bus (Ex LUNEO)",
-   "publisher": "Lulu en Bus (Ex. Lunéo)",
-   "license": "odc-odbl",
-   "agencies": [
-    "LUNEO"
-   ],
-   "agency_ids": [
-    "LUNEO"
-   ],
-   "routes": 3,
-   "trips": 70,
-   "stop_times": 1589,
-   "stops": 97,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:22:13.677223+00:00",
-   "active_services_60d": 2,
-   "bounds": [
-    48.571792,
-    6.476206,
-    48.605305,
-    6.534705
-   ]
-  },
-  "reseau-urbain-lyneo": {
-   "network": "Réseau urbain Lyneo",
-   "file": "reseau-urbain-lyneo.zip",
-   "sha256": "9c307f8c6c08384c00d2d88942ad9ee40fead407dca6fac2a2be3f1e7a6de7b4",
-   "bytes": 86276,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/6b80d2f2-ecd4-4b52-b481-c8b715ae8948",
-   "dataset": "Réseau urbain Lyneo",
-   "resource": "Données GTFS du réseau de mobilité Lyneo",
-   "publisher": "Communauté d'agglomération Chauny-Tergnier-La Fère",
-   "license": "lov2",
-   "agencies": [
-    "Lyneo_2024"
-   ],
-   "agency_ids": [
-    "LYNEO-2024"
-   ],
-   "routes": 50,
-   "trips": 292,
-   "stop_times": 5928,
-   "stops": 529,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:22:13.760844+00:00",
-   "active_services_60d": 14,
-   "bounds": [
-    49.5690385,
-    3.117612626,
-    49.70362931,
-    3.493611136
-   ]
-  },
   "reseau-urbain-maelis": {
    "network": "Réseau urbain Maelis",
    "file": "reseau-urbain-maelis.zip",
@@ -17953,36 +14615,6 @@
     2.5068403,
     46.404847,
     2.72476253
-   ]
-  },
-  "reseau-urbain-marineo": {
-   "network": "Réseau urbain Marinéo",
-   "file": "reseau-urbain-marineo.zip",
-   "sha256": "35262f7c8e0b2796d3166d4de7855ef74a4802300a6f0cda1f110c087fdda03d",
-   "bytes": 364844,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/579e4f5e-2916-4b95-90b8-f675943d0136",
-   "dataset": "Réseau urbain Marinéo",
-   "resource": "GTFS Données théoriques  ",
-   "publisher": "Communauté d'agglomération du Boulonnais",
-   "license": "lov2",
-   "agencies": [
-    "Marineo"
-   ],
-   "agency_ids": [
-    "2"
-   ],
-   "routes": 49,
-   "trips": 1498,
-   "stop_times": 40130,
-   "stops": 646,
-   "source_updated_at": null,
-   "importedAt": "2026-12-06T16:22:14.374361+00:00",
-   "active_services_60d": 103,
-   "bounds": [
-    50.58513,
-    1.57011,
-    50.784473,
-    1.737789
    ]
   },
   "reseau-urbain-mat": {
@@ -18074,66 +14706,6 @@
    "source_updated_at": null,
    "importedAt": "2026-12-13T23:22:41.755886+00:00",
    "active_services_60d": 28
-  },
-  "agence-ruban": {
-   "network": "Agence Ruban",
-   "file": "agence-ruban.zip",
-   "sha256": "4d956ee8dc716c06c79765b4b8b64d11746d480e6d82f47b7a6f707e2dd1dd66",
-   "bytes": 35240,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/34d2cc17-3eb5-4581-917b-a8c06a112e61",
-   "dataset": "Réseau urbain Ruban",
-   "resource": "RUBAN - Offre théorique au format GTFS",
-   "publisher": "Communauté d'agglomération Porte de l'Isère",
-   "license": "odc-odbl",
-   "agencies": [
-    "Agence Ruban"
-   ],
-   "agency_ids": [
-    "54"
-   ],
-   "bounds": [
-    45.49838239,
-    5.093956,
-    45.695884,
-    5.381583
-   ],
-   "routes": 24,
-   "trips": 158,
-   "stop_times": 1258,
-   "stops": 560,
-   "source_updated_at": null,
-   "importedAt": "2026-12-09T16:04:15.612326+00:00",
-   "active_services_60d": 4
-  },
-  "reseau-urbain-ticobus": {
-   "network": "Réseau urbain Ticobus",
-   "file": "reseau-urbain-ticobus.zip",
-   "sha256": "24a5110afdb97c39f3a77cfe317685c100a2ddf235c1e3abfbd11c555b3a91b7",
-   "bytes": 7208,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/10bf603d-9302-435e-a1dd-a60d91a645ee",
-   "dataset": "Réseau urbain Ticobus",
-   "resource": "Offre TC théorique TICO Bus",
-   "publisher": "Oùra",
-   "license": "odc-odbl",
-   "agencies": [
-    "MONTLUEL - TICO Bus"
-   ],
-   "agency_ids": [
-    "MONTLUEL:Network:1:LOC"
-   ],
-   "bounds": [
-    45.826383,
-    5.047929,
-    45.867178,
-    5.129317
-   ],
-   "routes": 1,
-   "trips": 22,
-   "stop_times": 484,
-   "stops": 44,
-   "source_updated_at": null,
-   "importedAt": "2026-12-09T16:04:18.184076+00:00",
-   "active_services_60d": 1
   },
   "aura-coqueligo-tad": {
    "network": "CoqueliGO TAD Annonay",
@@ -18566,126 +15138,6 @@
    "source_updated_at": null,
    "importedAt": "2026-12-24T12:16:16.431238+00:00",
    "active_services_60d": 3
-  },
-  "reseau-urbain-fil-bus": {
-   "network": "Réseau urbain Fil Bus",
-   "file": "reseau-urbain-fil-bus.zip",
-   "sha256": "b6dac94c787b422bccf6fac949c8fe8f1badd3fbd5454bfecbef6fd31654e1d1",
-   "bytes": 6044,
-   "origin": "https://transport.data.gouv.fr/resources/84279/download",
-   "dataset": "Réseau urbain Fil Bus",
-   "resource": "Fil Bus Saint-Maixentais (GTFS)",
-   "publisher": "COMMUNAUTE DE COMMUNES HAUT VAL DE SEVRE",
-   "license": "lov2",
-   "agencies": [
-    "FilBus"
-   ],
-   "agency_ids": [
-    "FilBus"
-   ],
-   "bounds": [
-    46.403446,
-    -0.223052,
-    46.420761,
-    -0.197238
-   ],
-   "routes": 1,
-   "trips": 15,
-   "stop_times": 278,
-   "stops": 21,
-   "source_updated_at": null,
-   "importedAt": "2026-12-24T12:16:16.434182+00:00",
-   "active_services_60d": 2
-  },
-  "reseau-urbain-pastel": {
-   "network": "Réseau urbain Pastel",
-   "file": "reseau-urbain-pastel.zip",
-   "sha256": "46d6729a6817119870cc89e3a4a263a16463dcbd118bf007af639a113bc75f7c",
-   "bytes": 286955,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/42e3ea9d-251e-47c1-988d-f7227f0e2d0f",
-   "dataset": "Réseau urbain Pastel",
-   "resource": "gtfs-20251204-171737-SQM.zip",
-   "publisher": "PASTEL",
-   "license": "lov2",
-   "agencies": [
-    "Saint_Quentin Mobilite"
-   ],
-   "agency_ids": [
-    "SQM"
-   ],
-   "bounds": [
-    49.817862,
-    3.25119,
-    49.86818,
-    3.32898
-   ],
-   "routes": 8,
-   "trips": 1280,
-   "stop_times": 38190,
-   "stops": 333,
-   "source_updated_at": null,
-   "importedAt": "2026-12-24T12:16:16.610936+00:00",
-   "active_services_60d": 15
-  },
-  "reseau-urbain-tcvo": {
-   "network": "Réseau urbain TCVO",
-   "file": "reseau-urbain-tcvo.zip",
-   "sha256": "833eeb4776fc141f3ee795a7cc03466c2c2b81c90742bc6c29fdc15411d2d631",
-   "bytes": 40383,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/d6c75600-f730-421e-93df-74a143d3e723",
-   "dataset": "Réseau urbain TCVO",
-   "resource": "Réseau TCVO_Orange GTFS",
-   "publisher": "Communauté de Communes du Pays d'Orange en Provence",
-   "license": "odc-odbl",
-   "agencies": [
-    "Transports en Commun de la Ville d'Orange"
-   ],
-   "agency_ids": [
-    "TCVO"
-   ],
-   "bounds": [
-    44.09417,
-    4.78974,
-    44.154791,
-    4.85022
-   ],
-   "routes": 10,
-   "trips": 251,
-   "stop_times": 5134,
-   "stops": 137,
-   "source_updated_at": null,
-   "importedAt": "2026-12-24T12:16:17.886333+00:00",
-   "active_services_60d": 12
-  },
-  "telepherique-du-mont-faron": {
-   "network": "Téléphérique du Mont Faron",
-   "file": "telepherique-du-mont-faron.zip",
-   "sha256": "050a6649fca4ddb6dac546921ba3b54b097315beed4e243f7416877ae3fa7acf",
-   "bytes": 2347,
-   "origin": "https://www.data.gouv.fr/api/1/datasets/r/9bba0b17-2863-4ee1-a38a-c7a445f820d1",
-   "dataset": "Téléphérique du Mont Faron",
-   "resource": "Téléphérique - 2027 - PART1",
-   "publisher": "Métropole Toulon Provence Méditerranée",
-   "license": "lov2",
-   "agencies": [
-    "Téléphérique du Faron"
-   ],
-   "agency_ids": [
-    "1"
-   ],
-   "bounds": [
-    43.137293,
-    5.930214,
-    43.149344,
-    5.93441
-   ],
-   "routes": 1,
-   "trips": 60,
-   "stop_times": 120,
-   "stops": 2,
-   "source_updated_at": null,
-   "importedAt": "2026-12-24T12:16:17.979127+00:00",
-   "active_services_60d": 1
   }
  },
  "errors": {
