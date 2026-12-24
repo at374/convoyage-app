@@ -2,7 +2,7 @@
 
 Généré le 2026-12-24 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche.
 
-**1743 / 1776 contrôles réussis ; 19 calendriers expirés ; 14 échecs.**
+**1745 / 1778 contrôles réussis ; 19 calendriers expirés ; 14 échecs.**
 
 | Réseau | Fichier | Courses | Statut | Détail |
 |---|---|---|---|---|
@@ -281,6 +281,7 @@ Généré le 2026-12-24 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | bretagne-vitobus-vitre (semaine) | reseau-urbain-vitobus.zip | 1280 | OK | 2026-12-28 19:05:00 retrouvée (38 départs proposés) |
 | normandie-tiva (semaine) | reseau-urbain-tiva.zip | 17 | OK | 2026-12-25 07:00:00 retrouvée (40 départs proposés) |
 | normandie-tiva (samedi) | reseau-urbain-tiva.zip | 17 | OK | 2026-12-26 07:00:00 retrouvée (40 départs proposés) |
+| tad-reseau-tiva | tad-reseau-tiva.zip | 4 | ÉCHEC | aucune course dans l’emprise sur 8 jours ; services actifs : 4/4 courses ; arrêts dans emprise : 22/24 ; courses actives avec deux arrêts : 4 ; dernière date publiée : 20290831 ; emprise réelle : [48.8357892769062, -1.04871939289742, 49.0116034356437, -0.540577961598559] |
 | hdf-oise-valois (semaine) | hdf-oise-valois.zip | 64 | OK | 2026-12-25 06:55:00 retrouvée (6 départs proposés) |
 | hdf-oise-valois (samedi) | hdf-oise-valois.zip | 64 | OK | 2026-12-26 06:55:00 retrouvée (6 départs proposés) |
 | hdf-oise-valois (dimanche) | hdf-oise-valois.zip | 64 | OK | 2026-12-27 06:55:00 retrouvée (6 départs proposés) |
@@ -434,7 +435,6 @@ Généré le 2026-12-24 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | cars-region-loire-l19-l32 (semaine) | cars-region-loire-lignes-19-et-32.zip | 70 | OK | 2026-12-25 12:05:00 retrouvée (8 départs proposés) |
 | cars-region-loire-l19-l32 (samedi) | cars-region-loire-lignes-19-et-32.zip | 70 | OK | 2026-12-26 11:30:00 retrouvée (4 départs proposés) |
 | cars-region-loire-l19-l32 (dimanche) | cars-region-loire-lignes-19-et-32.zip | 70 | OK | 2026-12-27 12:30:00 retrouvée (2 départs proposés) |
-| u-vagabondu | u-vagabondu.zip |  | ÉCHEC | fichier absent |
 | a-citadina (semaine) | a-citadina.zip | 124 | OK | 2026-12-25 17:00:00 retrouvée (192 départs proposés) |
 | a-citadina (samedi) | a-citadina.zip | 124 | OK | 2026-12-26 08:00:00 retrouvée (1108 départs proposés) |
 | a-citadina (dimanche) | a-citadina.zip | 124 | OK | 2026-12-27 08:00:00 retrouvée (600 départs proposés) |
@@ -748,9 +748,9 @@ Généré le 2026-12-24 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | bibus_brest (semaine) | bibus-brest.zip | 8686 | OK | 2026-12-25 08:20:00 retrouvée (60 départs proposés) |
 | bibus_brest (samedi) | bibus-brest.zip | 8686 | OK | 2026-12-26 07:01:00 retrouvée (84 départs proposés) |
 | bibus_brest (dimanche) | bibus-brest.zip | 8686 | OK | 2026-12-27 08:20:00 retrouvée (60 départs proposés) |
-| astuce_rouen (semaine) | astuce-rouen.zip | 22747 | OK | 2026-12-25 07:53:00 retrouvée (44 départs proposés) |
-| astuce_rouen (samedi) | astuce-rouen.zip | 22747 | OK | 2026-12-26 10:57:00 retrouvée (112 départs proposés) |
-| astuce_rouen (dimanche) | astuce-rouen.zip | 22747 | OK | 2026-12-27 07:53:00 retrouvée (44 départs proposés) |
+| astuce_rouen (semaine) | astuce-rouen.zip | 22313 | OK | 2026-12-25 07:53:00 retrouvée (44 départs proposés) |
+| astuce_rouen (samedi) | astuce-rouen.zip | 22313 | OK | 2026-12-26 10:57:00 retrouvée (112 départs proposés) |
+| astuce_rouen (dimanche) | astuce-rouen.zip | 22313 | OK | 2026-12-27 07:53:00 retrouvée (44 départs proposés) |
 | izilo_lorient (semaine) | izilo-lorient.zip | 3471 | OK | 2026-12-25 14:06:00 retrouvée (2 départs proposés) |
 | izilo_lorient (samedi) | izilo-lorient.zip | 3471 | OK | 2026-12-26 13:45:00 retrouvée (2 départs proposés) |
 | izilo_lorient (dimanche) | izilo-lorient.zip | 3471 | OK | 2026-12-27 14:06:00 retrouvée (2 départs proposés) |
@@ -1193,9 +1193,9 @@ Généré le 2026-12-24 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | tao_orleans (semaine) | tao-orleans.zip | 20609 | OK | 2026-12-25 07:36:01 retrouvée (42 départs proposés) |
 | tao_orleans (samedi) | tao-orleans.zip | 20609 | OK | 2026-12-26 07:13:00 retrouvée (84 départs proposés) |
 | tao_orleans (dimanche) | tao-orleans.zip | 20609 | OK | 2026-12-27 07:36:01 retrouvée (42 départs proposés) |
-| idfm_paris (semaine) | idfm-paris.zip | 53179 | OK | 2026-12-25 06:00:07 retrouvée (45 départs proposés) |
-| idfm_paris (samedi) | idfm-paris.zip | 53179 | OK | 2026-12-26 06:00:07 retrouvée (46 départs proposés) |
-| idfm_paris (dimanche) | idfm-paris.zip | 53179 | OK | 2026-12-27 06:00:07 retrouvée (22 départs proposés) |
+| idfm_paris (semaine) | idfm-paris.zip | 51500 | OK | 2026-12-25 06:00:15 retrouvée (9 départs proposés) |
+| idfm_paris (samedi) | idfm-paris.zip | 51500 | OK | 2026-12-26 06:00:15 retrouvée (17 départs proposés) |
+| idfm_paris (dimanche) | idfm-paris.zip | 51500 | OK | 2026-12-27 06:00:15 retrouvée (3 départs proposés) |
 | transilien_idf (semaine) | transilien-idf.zip | 20280 | OK | 2026-12-25 18:46:00 retrouvée (71 départs proposés) |
 | transilien_idf (samedi) | transilien-idf.zip | 20280 | OK | 2026-12-26 14:03:00 retrouvée (12 départs proposés) |
 | transilien_idf (dimanche) | transilien-idf.zip | 20280 | OK | 2026-12-27 14:03:00 retrouvée (11 départs proposés) |
@@ -1573,6 +1573,8 @@ Généré le 2026-12-24 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | pdl-tul-laval (semaine) | pdl-tul-laval.zip | 4674 | OK | 2026-12-25 14:25:00 retrouvée (7 départs proposés) |
 | pdl-tul-laval (samedi) | pdl-tul-laval.zip | 4674 | OK | 2026-12-26 08:58:00 retrouvée (59 départs proposés) |
 | pdl-tul-laval (dimanche) | pdl-tul-laval.zip | 4674 | OK | 2026-12-27 14:25:00 retrouvée (7 départs proposés) |
+| navettes-pornic (semaine) | navettes-pornic.zip | 53 | OK | 2026-12-25 06:55:00 retrouvée (36 départs proposés) |
+| navettes-pornic (samedi) | navettes-pornic.zip | 53 | OK | 2026-12-26 11:33:00 retrouvée (14 départs proposés) |
 | pdl-naolib-nantes (semaine) | pdl-naolib-nantes-part-01.zip | 10236 | OK | 2026-12-25 12:15:00 retrouvée (3 départs proposés) |
 | pdl-naolib-nantes (samedi) | pdl-naolib-nantes-part-01.zip | 10236 | OK | 2026-12-26 06:00:00 retrouvée (125 départs proposés) |
 | pdl-naolib-nantes (dimanche) | pdl-naolib-nantes-part-01.zip | 10236 | OK | 2026-12-27 12:15:00 retrouvée (3 départs proposés) |
@@ -1779,6 +1781,6 @@ Généré le 2026-12-24 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | carabus-royan (samedi) | carabus-royan.zip | 1035 | OK | 2026-12-26 19:35:00 retrouvée (12 départs proposés) |
 | carabus-royan (semaine) | carabus-royan.zip | 1035 | OK | 2026-12-28 19:35:00 retrouvée (14 départs proposés) |
 | amp-referentiel | amp-referentiel.zip |  | ÉCHEC | fichier absent |
-| sncf_ter (semaine) | national-sncf-aura.zip | 6836 | OK | 2026-12-25 10:40:00 retrouvée (17 départs proposés) |
-| sncf_ter (samedi) | national-sncf-aura.zip | 6836 | OK | 2026-12-26 15:13:00 retrouvée (16 départs proposés) |
-| sncf_ter (dimanche) | national-sncf-aura.zip | 6836 | OK | 2026-12-27 15:13:00 retrouvée (17 départs proposés) |
+| sncf_ter (semaine) | national-sncf-aura.zip | 6849 | OK | 2026-12-25 10:40:00 retrouvée (17 départs proposés) |
+| sncf_ter (samedi) | national-sncf-aura.zip | 6849 | OK | 2026-12-26 15:13:00 retrouvée (16 départs proposés) |
+| sncf_ter (dimanche) | national-sncf-aura.zip | 6849 | OK | 2026-12-27 15:13:00 retrouvée (17 départs proposés) |
