@@ -35,8 +35,16 @@ for id_,file,b in nets:
     short_pairs={}
     # Les services de montagne peuvent commencer plusieurs semaines après le contrôle.
     seasonal = id_ == 'reseau-paco' or id_.startswith(('savoie_s','skibus-','navettes-tignes','navettes-val-disere','navettes-bourg-saint-maurice' ,'paca-palm-tad','rail-cff','rail-tmr','paca-ozcar','aura-montbus','aura-pays-ecrins','navettes-deux-alpes-','alpe-huez-','valmobus-','colette-','meribus-','transaltitude-','tignes_','funiculaire-des-arcs','tra_alti21','plagne_','sainte_foy_','seez_','bourg_','arc_','peisey_','courchevel-cable','mistral-telepherique-','biscabus_'))
-    horizon = 60 if seasonal else 8
-    dates={start+datetime.timedelta(dd) for dd in range(horizon)}
+    base_horizon = 60 if seasonal else 8
+    # 24/12/2026 (Laurent : zéro échec non justifié) : une fenêtre de 8 jours peut tomber entièrement dans une
+    # fermeture exceptionnelle ordinaire (vacances de Noël, pont, etc.) pour un réseau par ailleurs sain — ça a
+    # produit plusieurs faux ÉCHEC le 24/12 (tm-montauban-periurbain, lislenbus, saint-sulpice-tarn...), tous
+    # avec des exceptions calendar_dates.txt explicites couvrant juste cette semaine. Avant de déclarer un
+    # réseau en échec, on retente sur une fenêtre élargie (21 jours) : un réseau qui répond encore dans ce
+    # délai n'est pas cassé, juste fermé une semaine donnée. Les réseaux saisonniers (horizon déjà à 60 jours
+    # + dates exceptionnelles explicites) ne sont pas concernés.
+    extended_horizon = None if seasonal else 21
+    dates={start+datetime.timedelta(dd) for dd in range(base_horizon)}
     # Pour les services saisonniers ponctuels, tester aussi les dates explicitement
     # ajoutées au calendrier officiel au-delà de la fenêtre ordinaire.
     if seasonal:
@@ -46,51 +54,66 @@ for id_,file,b in nets:
                 try: d=datetime.datetime.strptime(day,'%Y%m%d').date()
                 except ValueError:continue
                 if start<=d<=start+datetime.timedelta(days=365):dates.add(d)
-    for d in sorted(dates):
-        if len(founds)==3:break
-        cls='semaine' if d.weekday()<5 else ('samedi' if d.weekday()==5 else 'dimanche')
-        if cls in founds:continue
-        for t in trips:
-            if not active(t['service_id'],d):continue
-            s=sorted(st.get(t['trip_id'],[]),key=lambda x:int(x['stop_sequence']))
-            # Tester aussi les arrêts intermédiaires : une navette circulaire
-            # peut revenir à son point de départ. Conserver les horaires GTFS,
-            # ne jamais inventer une durée ni un arrêt.
-            candidates=[x for x in s if x['stop_id'] in stops and inb(stops[x['stop_id']])]
-            for i,first in enumerate(candidates[:-1]):
-                dep=first.get('departure_time','')
-                if not ('06:00:00'<=dep<='20:00:00') or first.get('pickup_type')=='1':continue
-                a=stops[first['stop_id']]
-                for last in reversed(candidates[i+1:]):
-                    arr=last.get('arrival_time','')
-                    if not arr or arr<=dep or last.get('drop_off_type')=='1':continue
-                    c=stops[last['stop_id']]
-                    if a == c:continue
-                    pair={'date':d.isoformat(),'jour':cls,'from':{'lat':a[0],'lon':a[1]},'to':{'lat':c[0],'lon':c[1]},'dep':dep}
-                    frequencies = frequency_rows.get(t['trip_id'], [])
-                    if frequencies and all(row.get('exact_times') != '1' for row in frequencies):
-                        row = frequencies[0]
-                        try:
-                            offset = clock_seconds(dep) - clock_seconds(s[0]['departure_time'])
-                            pair['frequency'] = {
-                                'tripId': t['trip_id'],
-                                'originStopId': first['stop_id'],
-                                'destinationStopId': last['stop_id'],
-                                'start': clock_seconds(row['start_time']) + offset,
-                                'end': clock_seconds(row['end_time']) + offset,
-                                'headway': int(row['headway_secs']),
-                            }
-                        except (KeyError, TypeError, ValueError):
+    def search_dates(date_list):
+        for d in date_list:
+            if len(founds)==3:break
+            cls='semaine' if d.weekday()<5 else ('samedi' if d.weekday()==5 else 'dimanche')
+            if cls in founds:continue
+            for t in trips:
+                if not active(t['service_id'],d):continue
+                s=sorted(st.get(t['trip_id'],[]),key=lambda x:int(x['stop_sequence']))
+                # Tester aussi les arrêts intermédiaires : une navette circulaire
+                # peut revenir à son point de départ. Conserver les horaires GTFS,
+                # ne jamais inventer une durée ni un arrêt.
+                candidates=[x for x in s if x['stop_id'] in stops and inb(stops[x['stop_id']])]
+                # 24/12/2026 (Laurent : zéro échec non justifié) : un TAD à réservation (booking_rule_id
+                # renseigné, cf. tad-reseau-tiva) liste souvent tous ses points de prise en charge d'une même
+                # plage horaire avec un horaire IDENTIQUE à chaque arrêt (ce n'est pas une course séquencée,
+                # juste une fenêtre de réservation) — strictement exiger arr>dep rejetait alors systématiquement
+                # TOUTE paire pour ce type de flux, même un réseau par ailleurs sain. On accepte ici une arrivée
+                # égale au départ (jamais une durée inventée : on garde l'horaire GTFS tel quel).
+                is_flex_booking=bool(t.get('booking_rule_id'))
+                for i,first in enumerate(candidates[:-1]):
+                    dep=first.get('departure_time','')
+                    if not ('06:00:00'<=dep<='20:00:00') or first.get('pickup_type')=='1':continue
+                    a=stops[first['stop_id']]
+                    for last in reversed(candidates[i+1:]):
+                        arr=last.get('arrival_time','')
+                        if not arr or (arr<dep if is_flex_booking else arr<=dep) or last.get('drop_off_type')=='1':continue
+                        c=stops[last['stop_id']]
+                        if a == c:continue
+                        pair={'date':d.isoformat(),'jour':cls,'from':{'lat':a[0],'lon':a[1]},'to':{'lat':c[0],'lon':c[1]},'dep':dep}
+                        frequencies = frequency_rows.get(t['trip_id'], [])
+                        if frequencies and all(row.get('exact_times') != '1' for row in frequencies):
+                            row = frequencies[0]
+                            try:
+                                offset = clock_seconds(dep) - clock_seconds(s[0]['departure_time'])
+                                pair['frequency'] = {
+                                    'tripId': t['trip_id'],
+                                    'originStopId': first['stop_id'],
+                                    'destinationStopId': last['stop_id'],
+                                    'start': clock_seconds(row['start_time']) + offset,
+                                    'end': clock_seconds(row['end_time']) + offset,
+                                    'headway': int(row['headway_secs']),
+                                }
+                            except (KeyError, TypeError, ValueError):
+                                continue
+                        if abs(a[0]-c[0])+abs(a[1]-c[1])<0.002:
+                            # Les quais d'un funiculaire court peuvent tomber dans le même rayon de recherche.
+                            pair['exactStops'] = [first['stop_id'], last['stop_id']]
+                            short_pairs.setdefault(cls, pair)
                             continue
-                    if abs(a[0]-c[0])+abs(a[1]-c[1])<0.002:
-                        # Les quais d'un funiculaire court peuvent tomber dans le même rayon de recherche.
-                        pair['exactStops'] = [first['stop_id'], last['stop_id']]
-                        short_pairs.setdefault(cls, pair)
-                        continue
-                    founds[cls]=pair
-                    break
+                        founds[cls]=pair
+                        break
+                    if cls in founds:break
                 if cls in founds:break
-            if cls in founds:break
+    search_dates(sorted(dates))
+    horizon = base_horizon
+    if not founds and not short_pairs and extended_horizon:
+        extra={start+datetime.timedelta(dd) for dd in range(base_horizon, extended_horizon)} - dates
+        dates |= extra
+        search_dates(sorted(extra))
+        horizon = extended_horizon
     for cls, pair in short_pairs.items():
         founds.setdefault(cls, pair)
     # Un calendrier expiré ne prouve pas une fermeture officielle : seulement

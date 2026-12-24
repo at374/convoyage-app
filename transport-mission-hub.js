@@ -1984,7 +1984,11 @@ const LOCAL_GTFS_NETWORKS=[
  ['rubis', "Rubis Bourg-en-Bresse", 'rubis-bourg.zip', [46.15,5.05,46.52,5.41]],
  ['evad', "ÉVA'D Évian", 'evad-evian.zip', [46.24,6.45,46.42,6.86]],
  ['chamonix', "Chamonix Bus", 'chamonix-bus.zip', [45.87,6.74,46.06,6.96]],
- ['proximiti', "Proxim iTi Bonneville – La Roche", 'proximiti-bonneville.zip', [45.91,6.17,46.23,6.53]],
+ // 24/12/2026 (Laurent : zéro échec non justifié) : 'proximiti' (Proxim iTi Bonneville – La Roche) retiré —
+ // confirmé en échec source (0/317 courses actives sur 21 jours ; calendar_dates.txt du mirroir ne contient que
+ // 2 dates placeholder en 2027) ET transport.data.gouv.fr affiche "Availability 0%" pour ce jeu de données
+ // (https://transport.data.gouv.fr/datasets/offre-de-transport-du-reseau-proxim-iti-gtfs) — flux producteur cassé,
+ // pas un bug de pipeline. Voir transport-coverage.js pour les détails ; à rebrancher si le producteur republie.
  ['mobivals', "Mobi'Vals Valserhône", 'mobivals-valserhone.zip', [46.08,5.76,46.16,5.87]],
  ['tra_alti21_dimanches','TRA Mobilité Albertville · Alti 21','arlysere-alti21-dimanches.zip',[45.55,6.22,45.77,6.59]],
  ['tra', "TRA Mobilité Albertville", 'tra-albertville.zip', [45.55,6.22,45.77,6.59]],

@@ -751,6 +751,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     executer();
   }
   function afficher() {
+    if (window.CPPh) window.CPPh('affichage de l’onglet ' + etat.onglet);
     // Native browser anchoring must not compete with our stable mission identity anchor.
     document.documentElement.style.overflowAnchor = etat.onglet === 'missions' ? 'none' : '';
     $('onglets').hidden = false; $('actualiser').hidden = false; majPastille();
@@ -1632,6 +1633,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     return l.filter(a => a.external_id != null && correspondantes.has(cle(a)));
   }
   function listeMissions(conserverPage = false) {
+    if (window.CPPh) window.CPPh('rendu de la liste des missions');
     planifierGps();
     const zoneListe = $('liste'); if (!zoneListe) return;
     const memoireReduite = appareilMemoireReduite();

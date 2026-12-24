@@ -719,7 +719,11 @@ MIRROR = [
     {'id': 'ge-tcat', 'network': 'TCAT (CA Troyes Champagne Métropole)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/db6708ac-bfb4-45cf-8c79-a88c3b805bc0', 'bounds': [47.4, 3.5, 50.2, 8.3]},
     {'id': 'ge-sylvia', 'network': 'SYLVIA (CA Saint Dié des Vosges)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/f7a3c744-c717-4ae9-a5f7-b48873a9e82a', 'bounds': [47.4, 3.5, 50.2, 8.3]},
     {'id': 'ge-tub', 'network': 'TUB (CA Bar-le-Duc Sud Meuse)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/46055750-4ab2-46f1-b4cf-83900bc071b8', 'bounds': [47.4, 3.5, 50.2, 8.3]},
-    {'id': 'twisto-caen', 'network': 'Twisto (Caen la mer)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/a5a8f046-e282-4010-91c5-82bc1f70ff73', 'bounds': [46.0, -2.0, 49.5, 2.5]},
+    # 24/12/2026 (Laurent : zéro échec non justifié) : l'ancienne adresse pointait vers un jeu de données archivé
+    # sur data.gouv.fr depuis le 10/04/2025 (« tables manquantes » à chaque tentative, remonté via
+    # carte-transports.html « à surveiller »). Jeu de données actif reconfirmé : « Caen La Mer - Réseau Twisto -
+    # GTFS & SIRI » (ressource transport.data.gouv.fr/resources/84255) ; adresse de téléchargement direct ci-dessous.
+    {'id': 'twisto-caen', 'network': 'Twisto (Caen la mer)', 'url': 'https://twisto-caen.opendatasoft.com/api/v2/catalog/datasets/fichier-gtfs-du-reseau-twisto/alternative_exports/gtfs_twisto_zip', 'bounds': [46.0, -2.0, 49.5, 2.5]},
     {'id': 'setram-lemans', 'network': 'SETRAM (Le Mans Métropole)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/dee9adc5-044c-4f68-9cd3-eefbdf7a6abd', 'bounds': [46.0, -2.0, 49.5, 2.5]},
     {'id': 'transurbain-evreux', 'network': 'Transurbain (Évreux Portes de Normandie)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/ec78df83-2e60-4284-acc3-86a0baa76bf0', 'bounds': [48.94, 1.04, 49.1, 1.21]},
     {'id': 'choletbus', 'network': 'Choletbus (Cholet Agglomération)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/71e8ee8e-0b55-40a1-a297-21ef89aba4dc', 'bounds': [46.98, -1.05, 47.22, -0.35]},
@@ -735,8 +739,11 @@ MIRROR = [
     {'id': 'mistral-toulon', 'network': 'Réseau Mistral (Toulon)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/b0789d9e-5077-4124-b6b2-773353ada8cf', 'bounds': [43.0, 5.75, 43.25, 6.15]},
     {'id': 'aixenbus-aix', 'network': 'Aix en Bus', 'url': 'https://transport.data.gouv.fr/resources/39603/download', 'bounds': [43.45, 5.35, 43.65, 5.55]},
     {'id': 'tam-montpellier', 'network': 'TaM (Montpellier, urbain et suburbain)', 'url': 'https://gtfsproxy.e-tam.fr/COMMON/GTFS.zip', 'bounds': [43.45, 3.5, 43.95, 4.15]},
+    # 24/12/2026 (Laurent : zéro échec non justifié) : « Archive trop volumineuse » avec la limite par défaut
+    # (12 Mo, MAX_OUT) — même nature de panne que amp-referentiel, remontée via carte-transports.html (« à
+    # surveiller »). Relevée à 60 Mo, cohérent avec d'autres réseaux urbains de taille comparable.
     {'id': 'palmbus-cannes', 'network': 'Palmbus (Cannes Pays de Lérins)', 'dataset': 'horaires-theoriques-et-temps-reel-gtfs-gtfs-rt-du-reseau-palmbus-cannes-pays-de-lerins',
-     'url': 'https://www.data.gouv.fr/api/1/datasets/r/47bc8088-6c72-43ad-a959-a5bbdd1aa14f', 'bounds': [43.45, 6.85, 43.7, 7.15]},
+     'url': 'https://www.data.gouv.fr/api/1/datasets/r/47bc8088-6c72-43ad-a959-a5bbdd1aa14f', 'bounds': [43.45, 6.85, 43.7, 7.15], 'download_limit': 60 * 1024 * 1024},
     {'id': 'start-thonon', 'network': "Star't Thonon", 'url': 'https://www.data.gouv.fr/api/1/datasets/r/7cbb883b-d0cb-4bc7-b2e0-7537afdbc86e', 'bounds': [46.25, 6.3, 46.45, 6.65]},
     {'id': 'kiceo-vannes', 'network': 'KICEO (Vannes)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/565533c0-64ae-44d6-9dfa-169be5b805c6', 'bounds': [47.49, -2.95, 47.83, -2.53]},
     {'id': 'axeo-saint-brieuc', 'network': "Axéo (Baie d'Armor, Saint-Brieuc)", 'url': 'https://www.data.gouv.fr/api/1/datasets/r/9bccfc79-5d35-4fc3-8296-526b791fc950', 'bounds': [48.31, -3.04, 48.67, -2.63]},
@@ -796,13 +803,18 @@ def download_mirror(spec, origin):
 def _download_once(url, limit=400 * 1024 * 1024, headers=None):
     req = urllib.request.Request(url, headers=headers or UA)
     with urllib.request.urlopen(req, timeout=120) as r, tempfile.NamedTemporaryFile(delete=False, suffix='.zip') as tmp:
+        # 24/12/2026 : amp-referentiel dépasse la limite (250 Mo) alors que son catalogue PAN annonce ~24,5 Mo —
+        # un vrai réseau ne grossit pas d'un facteur 10 du jour au lendemain ; plutôt qu'augmenter encore la
+        # limite à l'aveugle (on ne devine jamais une taille), on consigne le Content-Length annoncé par le
+        # serveur et le nombre d'octets réellement lus avant l'abandon, pour corriger en connaissance de cause.
+        content_length = r.headers.get('Content-Length')
         while True:
             chunk = r.read(1 << 20)
             if not chunk:
                 break
             tmp.write(chunk)
             if tmp.tell() > limit:
-                raise SystemExit('Archive trop volumineuse : ' + url)
+                raise SystemExit('Archive trop volumineuse : %s (Content-Length annoncé : %s ; %d octets lus avant abandon, limite %d)' % (url, content_length, tmp.tell(), limit))
         return tmp.name
 
 
@@ -1032,7 +1044,11 @@ def extract(z, spec):
     afields, agencies = read_table(z, 'agency.txt')
     keep_ag = [a for a in agencies if pat.search(norm(a.get('agency_name'))) or pat.search(norm(a.get('agency_id')))]
     if not keep_ag:
-        return None, 'aucune agence correspondante'
+        # 24/12/2026 : diagnostic pour "aucune agence correspondante" (ex. cars-region-express dans l'agrégat
+        # Oùra) — on ne devine jamais le nouveau nom d'agence, mais on le consigne dans le journal de build pour
+        # pouvoir corriger le motif en connaissance de cause au lieu de supposer.
+        noms = ', '.join(sorted({(a.get('agency_name') or '?') for a in agencies})) or '(agency.txt vide ou absent)'
+        return None, 'aucune agence correspondante (motif %r ; agences présentes : %s)' % (spec['pattern'], noms[:500])
     ag_ids = {a.get('agency_id') or '' for a in keep_ag}
     single = len(agencies) == 1
     rfields, routes = read_table_filtered(z, 'routes.txt', lambda r: (r.get('agency_id') or '') in ag_ids or (single and not r.get('agency_id')))

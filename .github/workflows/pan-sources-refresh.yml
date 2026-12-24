@@ -1,0 +1,43 @@
+name: Rafraîchir les flux PAN à fenêtre glissante (zéro échec)
+# 24/12/2026 (Laurent : zéro échec non justifié, docs/VERIFICATION-RESEAUX.md) : certains réseaux importés une
+# seule fois via pan-static-reimport.yml (outil de DÉCOUVERTE, pas de rafraîchissement) viennent d'un producteur
+# qui ne publie qu'une fenêtre glissante de calendrier GTFS (~1-2 semaines) et finissent en faux « calendrier
+# expiré » quelques jours après l'import. scripts/refresh_pan_short_window.py retélécharge uniquement cette
+# liste précise et déjà câblée, la valide, et ne remplace le fichier local que si strictement plus récent.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: pan-sources-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rafraîchir les flux à fenêtre glissante
+        run: python3 scripts/refresh_pan_short_window.py
+      - name: Valider et committer si changement
+        run: |
+          if git diff --quiet -- data/gtfs; then
+            echo "Rien à committer."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/gtfs
+          git commit -m "data(gtfs): rafraîchir les flux PAN à fenêtre glissante
+
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01JufSSA1iWQEJsoSVpLuvD8"
+          git pull --rebase origin main
+          git push origin main
