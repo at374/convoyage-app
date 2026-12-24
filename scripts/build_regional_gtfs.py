@@ -741,6 +741,20 @@ MIRROR = [
     {'id': 'kiceo-vannes', 'network': 'KICEO (Vannes)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/565533c0-64ae-44d6-9dfa-169be5b805c6', 'bounds': [47.49, -2.95, 47.83, -2.53]},
     {'id': 'axeo-saint-brieuc', 'network': "Axéo (Baie d'Armor, Saint-Brieuc)", 'url': 'https://www.data.gouv.fr/api/1/datasets/r/9bccfc79-5d35-4fc3-8296-526b791fc950', 'bounds': [48.31, -3.04, 48.67, -2.63]},
     {'id': 'lia-le-havre', 'network': 'LiA (Le Havre Seine Métropole)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/2178bfa8-9fe0-4633-8223-8c151728ef28', 'bounds': [49.35, 0.0, 49.7, 0.5]},
+    # 24/12/2026 : méthode escargot élargie (AURA et BFC vérifiés complets via recoupement avec le catalogue
+    # Mobility Database) — sondage Nouvelle-Aquitaine/PACA. Réseau urbain Cara'bus (Royan Atlantique) : absent
+    # jusqu'ici, ressource PAN 82361 valide 24/08/2026->06/07/2027, 100 % de disponibilité constatée.
+    {'id': 'carabus-royan', 'network': "Cara'bus (Royan Atlantique)", 'url': 'https://transport.data.gouv.fr/resources/82361/download',
+     'bounds': [45.55, -1.15, 45.72, -0.85]},
+    # Référentiel fédéré de la Métropole Aix-Marseille-Provence (choix explicite : un seul flux fédéré plutôt
+    # qu'un par sous-réseau) : ajoute Ciotabus, Marcoulines, lebateau (Frioul), Bus des Cigales, Côte Bleue,
+    # Cassis-Carnoux-Roquefort, Bus des Collines, CPA, etc. RTM Marseille et Aix en Bus restent câblés à part
+    # (ressources dédiées déjà en place) ; recouvrement partiel sans impact fonctionnel. Ressource PAN 81969,
+    # 36-42 Mo compressés sur un territoire dense (761 lignes, >10 000 arrêts) → même traitement que RTM/TCL.
+    # Emprise approximative des 92 communes de la métropole (source : Wikipedia/INSEE/Banatic), à affiner si besoin.
+    {'id': 'amp-referentiel', 'network': "Métropole Aix-Marseille-Provence (référentiel complet)",
+     'url': 'https://app.mecatran.com/utw/ws/gtfsfeed/static/mamp?apiKey=60327e505a214c77303f52206f11483069257343',
+     'bounds': [43.15, 4.85, 43.75, 5.75], 'horizon_days': 45, 'slim': True, 'download_limit': 80 * 1024 * 1024},
 
 ]
 REQUIRED = ['agency.txt', 'stops.txt', 'routes.txt', 'trips.txt', 'stop_times.txt']

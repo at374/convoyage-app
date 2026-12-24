@@ -2340,6 +2340,11 @@ const LOCAL_GTFS_NETWORKS=[
  ["bretagne-riv-ploermel","RIV Ploërmel","bretagne-riv-ploermel.zip",[47.864667,-2.563861,48.084417,-2.282444]],
  ["bretagne-aleop-morbihan","BreizhGo en Morbihan","bretagne-aleop-morbihan.zip",[47.478376,-3.606616,48.514088,-2.056498]],
  ['aura-arche-agglo','Arche Agglo Le Bus (Tain–Tournon)','reseau-urbain-arche-agglo.zip',[45.013,4.608,45.145,5.033]],
+ // 24/12/2026 : escargot élargi (AURA + BFC vérifiés complets via recoupement Mobility Database) — sondage NAQ/PACA.
+ ['carabus-royan',"Cara'bus (Royan Atlantique)",'carabus-royan.zip',[45.55,-1.15,45.72,-0.85]],
+ // Référentiel fédéré choisi par Laurent plutôt qu'un câblage réseau par réseau (Ciotabus, Marcoulines, lebateau/Frioul,
+ // Bus des Cigales, Côte Bleue, Cassis-Carnoux-Roquefort, Bus des Collines, CPA… RTM et Aix en Bus restent câblés à part).
+ ['amp-referentiel','Métropole Aix-Marseille-Provence (référentiel complet)','amp-referentiel.zip',[43.15,4.85,43.75,5.75]],
 ];
 const GTFS_CACHE_TTL_MS=12*3600*1000;
 async function gtfsCacheFetch(r,url,init){
