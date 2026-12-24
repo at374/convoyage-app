@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-24T09:21:48.897917+00:00",
+ "generatedAt": "2026-12-24T12:16:17.979138+00:00",
  "scope": "GTFS officiels réduits ou recopiés ; aucun horaire ni tarif créé",
  "networks": {
   "jybus-rumilly": {
@@ -18533,6 +18533,156 @@
     49.2425806,
     2.9150314
    ]
+  },
+  "navettes-pornic": {
+   "network": "Navettes Pornic",
+   "file": "navettes-pornic.zip",
+   "sha256": "8b641a3ad124c82f501022d2e9a77d68af4b793e420eb09de02906232c53f65e",
+   "bytes": 12417,
+   "origin": "https://transport.data.gouv.fr/resources/84353/download",
+   "dataset": "Navettes Pornic",
+   "resource": "Navette_urbaine_Pornic_septembre_2026_-_juillet_2027_ (1).zip",
+   "publisher": "CA PORNIC AGGLO PAYS DE RETZ",
+   "license": "lov2",
+   "agencies": [
+    "PAPR1"
+   ],
+   "agency_ids": [
+    "PAPR1"
+   ],
+   "bounds": [
+    47.111371,
+    -2.133577,
+    47.124904,
+    -2.054437
+   ],
+   "routes": 2,
+   "trips": 53,
+   "stop_times": 1050,
+   "stops": 37,
+   "source_updated_at": null,
+   "importedAt": "2026-12-24T12:16:16.431238+00:00",
+   "active_services_60d": 3
+  },
+  "reseau-urbain-fil-bus": {
+   "network": "Réseau urbain Fil Bus",
+   "file": "reseau-urbain-fil-bus.zip",
+   "sha256": "b6dac94c787b422bccf6fac949c8fe8f1badd3fbd5454bfecbef6fd31654e1d1",
+   "bytes": 6044,
+   "origin": "https://transport.data.gouv.fr/resources/84279/download",
+   "dataset": "Réseau urbain Fil Bus",
+   "resource": "Fil Bus Saint-Maixentais (GTFS)",
+   "publisher": "COMMUNAUTE DE COMMUNES HAUT VAL DE SEVRE",
+   "license": "lov2",
+   "agencies": [
+    "FilBus"
+   ],
+   "agency_ids": [
+    "FilBus"
+   ],
+   "bounds": [
+    46.403446,
+    -0.223052,
+    46.420761,
+    -0.197238
+   ],
+   "routes": 1,
+   "trips": 15,
+   "stop_times": 278,
+   "stops": 21,
+   "source_updated_at": null,
+   "importedAt": "2026-12-24T12:16:16.434182+00:00",
+   "active_services_60d": 2
+  },
+  "reseau-urbain-pastel": {
+   "network": "Réseau urbain Pastel",
+   "file": "reseau-urbain-pastel.zip",
+   "sha256": "46d6729a6817119870cc89e3a4a263a16463dcbd118bf007af639a113bc75f7c",
+   "bytes": 286955,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/42e3ea9d-251e-47c1-988d-f7227f0e2d0f",
+   "dataset": "Réseau urbain Pastel",
+   "resource": "gtfs-20251204-171737-SQM.zip",
+   "publisher": "PASTEL",
+   "license": "lov2",
+   "agencies": [
+    "Saint_Quentin Mobilite"
+   ],
+   "agency_ids": [
+    "SQM"
+   ],
+   "bounds": [
+    49.817862,
+    3.25119,
+    49.86818,
+    3.32898
+   ],
+   "routes": 8,
+   "trips": 1280,
+   "stop_times": 38190,
+   "stops": 333,
+   "source_updated_at": null,
+   "importedAt": "2026-12-24T12:16:16.610936+00:00",
+   "active_services_60d": 15
+  },
+  "reseau-urbain-tcvo": {
+   "network": "Réseau urbain TCVO",
+   "file": "reseau-urbain-tcvo.zip",
+   "sha256": "833eeb4776fc141f3ee795a7cc03466c2c2b81c90742bc6c29fdc15411d2d631",
+   "bytes": 40383,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/d6c75600-f730-421e-93df-74a143d3e723",
+   "dataset": "Réseau urbain TCVO",
+   "resource": "Réseau TCVO_Orange GTFS",
+   "publisher": "Communauté de Communes du Pays d'Orange en Provence",
+   "license": "odc-odbl",
+   "agencies": [
+    "Transports en Commun de la Ville d'Orange"
+   ],
+   "agency_ids": [
+    "TCVO"
+   ],
+   "bounds": [
+    44.09417,
+    4.78974,
+    44.154791,
+    4.85022
+   ],
+   "routes": 10,
+   "trips": 251,
+   "stop_times": 5134,
+   "stops": 137,
+   "source_updated_at": null,
+   "importedAt": "2026-12-24T12:16:17.886333+00:00",
+   "active_services_60d": 12
+  },
+  "telepherique-du-mont-faron": {
+   "network": "Téléphérique du Mont Faron",
+   "file": "telepherique-du-mont-faron.zip",
+   "sha256": "050a6649fca4ddb6dac546921ba3b54b097315beed4e243f7416877ae3fa7acf",
+   "bytes": 2347,
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/9bba0b17-2863-4ee1-a38a-c7a445f820d1",
+   "dataset": "Téléphérique du Mont Faron",
+   "resource": "Téléphérique - 2027 - PART1",
+   "publisher": "Métropole Toulon Provence Méditerranée",
+   "license": "lov2",
+   "agencies": [
+    "Téléphérique du Faron"
+   ],
+   "agency_ids": [
+    "1"
+   ],
+   "bounds": [
+    43.137293,
+    5.930214,
+    43.149344,
+    5.93441
+   ],
+   "routes": 1,
+   "trips": 60,
+   "stop_times": 120,
+   "stops": 2,
+   "source_updated_at": null,
+   "importedAt": "2026-12-24T12:16:17.979127+00:00",
+   "active_services_60d": 1
   }
  },
  "errors": {
