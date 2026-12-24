@@ -164,7 +164,8 @@ const NETWORKS=[
  // Repérés sur transport.data.gouv.fr mais NON câblés : source actuellement invalide (0 % disponibilité /
  // aucune ressource GTFS en cours de validité) à la date de vérification ci-dessous — à ressurveiller.
  {id:'aravis-bus',name:'Aravis Bus (Ain/Haute-Savoie, saisonnier)',zone:'AURA',match:/aravis/i,sources:['https://transport.data.gouv.fr/datasets/reseau-urbain-aravis-bus'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Réseau hivernal CC Vallées de Thônes ; aucune ressource GTFS valide au 24/12/2026 (été 2026 et hiver 2025/26 tous deux périmés, hiver 2026/27 non publié) ; ne pas activer sans flux valide'},
- {id:'libellule-urbain',name:'Libellule (CA Villefranche Beaujolais Saône, lignes régulières)',zone:'AURA',match:/libellule(?!.*r[ée]salib)/i,sources:['https://transport.data.gouv.fr/resources/80650'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Ressource GTFS à 0 % de disponibilité au 24/12/2026 ; source cassée côté producteur, ne pas activer sans confirmation de reprise'}
+ {id:'libellule-urbain',name:'Libellule (CA Villefranche Beaujolais Saône, lignes régulières)',zone:'AURA',match:/libellule(?!.*r[ée]salib)/i,sources:['https://transport.data.gouv.fr/resources/80650'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Ressource GTFS à 0 % de disponibilité au 24/12/2026 ; source cassée côté producteur, ne pas activer sans confirmation de reprise'},
+ {id:'tad-velay',name:'TAD réseau Mobilité en Velay (CA du Puy-en-Velay)',zone:'AURA',match:/tad.*velay/i,sources:['https://transport.data.gouv.fr/datasets/commune/43187'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Jeu GTFS distinct du réseau urbain Velay (créé 13/03/2026) ; disponibilité non confirmée (miroir externe mobilitydatabase.org signale un échec de téléchargement) ; à vérifier directement sur le flux avant câblage'}
 ];
 // Axes de test (points de gare ou de centre-ville, pas des adresses de mission).
 const AXES=[
