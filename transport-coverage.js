@@ -188,7 +188,13 @@ const NETWORKS=[
  // transport-mission-hub.js, complément zonal du réseau TIVA déjà câblé, données valides jusqu'au 31/08/2029).
  // Ces doublons restent dans data/gtfs/ (fichiers inutilisés) et continueront d'apparaître comme « NON branché »
  // sur la carte tant qu'ils n'auront pas été nettoyés ou reliés aux entrées existantes — ce n'est pas un trou de
- // couverture réel, à signaler à Laurent pour décision sur un nettoyage éventuel.
+ // couverture réel. Laurent a demandé leur suppression (24/12/2026) ; la suppression en masse a été bloquée par
+ // un contrôle de sécurité automatique côté outils, à relancer manuellement si besoin.
+ // Bretagne vérifiée complète (Bibus, BreizhGo, SURF déjà câblés). Hauts-de-France vérifiée complète (Amiens,
+ // Saint-Omer, DK'Bus Dunkerque, ilévia Lille, Marinéo, PASTEL, Région HdF déjà câblés). Île-de-France déjà
+ // couverte en profondeur (centaines d'entrées idfm-* ligne par ligne + SNCF Transilien/RER distinct). Seul trou
+ // mineur repéré : réseau urbain Titus (Rosny-sous-Bois), 2 lignes/41 arrêts.
+ {id:'titus-rosny',name:'Réseau urbain Titus (Rosny-sous-Bois)',zone:'Île-de-France',match:/\btitus\b/i,sources:['https://transport.data.gouv.fr/datasets/region/6?q=GTFS'],fare:'Tarification IDFM standard',fareOk:false,recorded:[],note:'Petit réseau communal (2 lignes, 41 arrêts) ; dernier instantané GTFS statique catalogué daté (2024), GTFS-RT toujours suivi en 2026 ; validité exacte à reconfirmer sur PAN avant câblage'},
  {id:'tad-reseau-tiva',name:'TAD réseau Tiva (zone élargie, Intercom de la Vire au Noireau)',zone:'Normandie',match:/tad.*tiva|tiva.*tad/i,sources:['https://www.data.gouv.fr/api/1/datasets/r/f3b71a3c-85fd-48c3-a3f0-30b988a4e64b'],fare:'Prix à confirmer',fareOk:false,recorded:['Données réelles jusqu’au 31/08/2029'],note:'Complément TAD zonal du réseau urbain TIVA déjà câblé (normandie-tiva) ; câblé séparément'}
 ];
 // Axes de test (points de gare ou de centre-ville, pas des adresses de mission).
