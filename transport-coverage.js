@@ -178,7 +178,18 @@ const NETWORKS=[
  // Grand Est vérifié complet (CTS, Fluo, REZO, Neobus, T'MM, Transavold, TCAT Troyes, Stan Nancy, Metz déjà câblés).
  // Normandie vérifiée complète (Bmob = ancien nom, déjà câblé sous I'Bus Bernay ; Hobus, Néva, Cap Cotentin, SEMO OK).
  // Pays de la Loire quasi complet (Aléop, Irigo, Naolib, Impulsyon, LILA, Choletbus, May'bus déjà câblés). Seul trou :
- {id:'yeu-continent',name:'Réseau maritime Yeu-Continent (bac Île d’Yeu / Fromentine)',zone:'Pays de la Loire',match:/yeu.?continent|[iî]le.?d.?yeu/i,sources:['https://transport.data.gouv.fr/datasets/arrets-horaires-et-circuit-de-la-lignes-yeu-continent-gtfs'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Liaison maritime 1 ligne/2 arrêts, pertinence convoyage limitée ; ressource autonome valide seulement jusqu’au 31/12/2026 (le flux Aléop régional combiné la couvre jusqu’en 12/2027) ; non câblé'}
+ {id:'yeu-continent',name:'Réseau maritime Yeu-Continent (bac Île d’Yeu / Fromentine)',zone:'Pays de la Loire',match:/yeu.?continent|[iî]le.?d.?yeu/i,sources:['https://transport.data.gouv.fr/datasets/arrets-horaires-et-circuit-de-la-lignes-yeu-continent-gtfs'],fare:'Prix à confirmer',fareOk:false,recorded:[],note:'Liaison maritime 1 ligne/2 arrêts, pertinence convoyage limitée ; ressource autonome valide seulement jusqu’au 31/12/2026 (le flux Aléop régional combiné la couvre jusqu’en 12/2027) ; non câblé'},
+ // 24/12/2026 : réconciliation des annotations « NON branché » de carte-transports.html (data/gtfs/manifest.json
+ // vs transport-mission-hub.js). Sur 118 fichiers GTFS présents mais absents du hub, 117 se sont révélés être des
+ // doublons déjà câblés sous un autre identifiant/nom de fichier (republications PAN sous un titre générique :
+ // ex. reseau-urbain-du-grand-albigeois.zip = LibéA Albi déjà câblé, reseau-urbain-sarlat-bus.zip = sarlat-bus.zip
+ // déjà câblé, masque.zip = TCAT Troyes déjà câblé sous un nom d'agence interne "MASQUE", etc. — vérifié par
+ // recoupement nom de marque + recouvrement d'emprise géographique). Seul ajout réel : TAD réseau Tiva (voir
+ // transport-mission-hub.js, complément zonal du réseau TIVA déjà câblé, données valides jusqu'au 31/08/2029).
+ // Ces doublons restent dans data/gtfs/ (fichiers inutilisés) et continueront d'apparaître comme « NON branché »
+ // sur la carte tant qu'ils n'auront pas été nettoyés ou reliés aux entrées existantes — ce n'est pas un trou de
+ // couverture réel, à signaler à Laurent pour décision sur un nettoyage éventuel.
+ {id:'tad-reseau-tiva',name:'TAD réseau Tiva (zone élargie, Intercom de la Vire au Noireau)',zone:'Normandie',match:/tad.*tiva|tiva.*tad/i,sources:['https://www.data.gouv.fr/api/1/datasets/r/f3b71a3c-85fd-48c3-a3f0-30b988a4e64b'],fare:'Prix à confirmer',fareOk:false,recorded:['Données réelles jusqu’au 31/08/2029'],note:'Complément TAD zonal du réseau urbain TIVA déjà câblé (normandie-tiva) ; câblé séparément'}
 ];
 // Axes de test (points de gare ou de centre-ville, pas des adresses de mission).
 const AXES=[
