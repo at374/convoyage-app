@@ -1423,7 +1423,7 @@ def main():
         with open(manifest_path, encoding='utf-8') as f:
             manifest = json.load(f)
         origin = current_dataset_zip(spec['dataset'], spec['url']) if spec.get('dataset') else spec['url']
-        p, origin = download_mirror(spec, origin) if spec.get("archive_url") else (download(origin, MAX_OUT), origin)
+        p, origin = download_mirror(spec, origin) if spec.get("archive_url") else (download(origin, spec.get('download_limit', MAX_OUT)), origin)
         try:
             data = None
             if network == 'valmobus-valmorel':
@@ -1506,7 +1506,11 @@ def main():
                 for candidate in origins:
                     try:
                         origin = candidate
-                        p = download(origin, MAX_OUT)
+                        # 24/12/2026 : download_limit du spec ignoré ici (toujours MAX_OUT=12 Mo), alors que
+                        # download_mirror() plus haut le respecte déjà — c'est la cause confirmée (logs CI,
+                        # Content-Length annoncé non lu) de l'échec persistant d'amp-referentiel et
+                        # palmbus-cannes malgré leur download_limit relevé à 250 Mo / 60 Mo.
+                        p = download(origin, spec.get('download_limit', MAX_OUT))
                         if spec['id'] == 'valmobus-valmorel' and candidate == origins[-1]:
                             origin = valmobus_source(p, origin)
                         data = None
