@@ -44,6 +44,17 @@ def mobilitydata_swiss_gtfs_url():
         datasets = json.load(r)
     # L'API renvoie l'historique du plus récent au plus ancien ; on garde le premier avec une URL hébergée.
     datasets = datasets if isinstance(datasets, list) else datasets.get('datasets', [])
+    # 24/12/2026 (Laurent : TPG renvoie « agence trouvée mais aucune course » depuis plusieurs jours malgré
+    # un rafraîchissement quotidien réussi) : la même archive hébergée (mdb-2898-202612110202.zip, calendrier
+    # expiré au 17/12) revient identique run après run. Impossible de savoir d'ici, sans deviner, si c'est
+    # l'API MobilityData elle-même qui n'a pas republié de version plus récente de ce flux depuis le 11/12,
+    # ou si l'hypothèse « premier élément = le plus récent » est fausse et masque une entrée plus fraîche
+    # plus loin dans la liste. On journalise les champs bruts (quels qu'ils soient : pas de nom de champ
+    # deviné) de chaque entrée pour trancher au prochain run planifié, sans rien changer à la sélection
+    # tant que l'hypothèse n'est pas vérifiée sur une vraie réponse de l'API.
+    print('[diagnostic] MobilityData %s : %d jeu(x) de données reçu(s)' % (MOBILITYDATA_FEED_ID, len(datasets)), file=sys.stderr)
+    for i, d in enumerate(datasets[:5]):
+        print('[diagnostic]   #%d : %s' % (i, json.dumps(d, ensure_ascii=False, default=str)), file=sys.stderr)
     hosted = next((d.get('hosted_url') for d in datasets if d.get('hosted_url')), None)
     if not hosted:
         raise SystemExit('MobilityData : aucune archive hébergée trouvée pour ' + MOBILITYDATA_FEED_ID)
