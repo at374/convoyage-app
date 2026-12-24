@@ -749,9 +749,9 @@ Généré le 2026-12-24 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | bibus_brest (semaine) | bibus-brest.zip | 8686 | OK | 2026-12-25 08:20:00 retrouvée (60 départs proposés) |
 | bibus_brest (samedi) | bibus-brest.zip | 8686 | OK | 2026-12-26 07:01:00 retrouvée (84 départs proposés) |
 | bibus_brest (dimanche) | bibus-brest.zip | 8686 | OK | 2026-12-27 08:20:00 retrouvée (60 départs proposés) |
-| astuce_rouen (semaine) | astuce-rouen.zip | 22747 | OK | 2026-12-25 07:53:00 retrouvée (44 départs proposés) |
-| astuce_rouen (samedi) | astuce-rouen.zip | 22747 | OK | 2026-12-26 10:57:00 retrouvée (112 départs proposés) |
-| astuce_rouen (dimanche) | astuce-rouen.zip | 22747 | OK | 2026-12-27 07:53:00 retrouvée (44 départs proposés) |
+| astuce_rouen (semaine) | astuce-rouen.zip | 22313 | OK | 2026-12-25 07:53:00 retrouvée (44 départs proposés) |
+| astuce_rouen (samedi) | astuce-rouen.zip | 22313 | OK | 2026-12-26 10:57:00 retrouvée (112 départs proposés) |
+| astuce_rouen (dimanche) | astuce-rouen.zip | 22313 | OK | 2026-12-27 07:53:00 retrouvée (44 départs proposés) |
 | izilo_lorient (semaine) | izilo-lorient.zip | 3471 | OK | 2026-12-25 14:06:00 retrouvée (2 départs proposés) |
 | izilo_lorient (samedi) | izilo-lorient.zip | 3471 | OK | 2026-12-26 13:45:00 retrouvée (2 départs proposés) |
 | izilo_lorient (dimanche) | izilo-lorient.zip | 3471 | OK | 2026-12-27 14:06:00 retrouvée (2 départs proposés) |
@@ -1193,9 +1193,9 @@ Généré le 2026-12-24 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | tao_orleans (semaine) | tao-orleans.zip | 20609 | OK | 2026-12-25 07:36:01 retrouvée (42 départs proposés) |
 | tao_orleans (samedi) | tao-orleans.zip | 20609 | OK | 2026-12-26 07:13:00 retrouvée (84 départs proposés) |
 | tao_orleans (dimanche) | tao-orleans.zip | 20609 | OK | 2026-12-27 07:36:01 retrouvée (42 départs proposés) |
-| idfm_paris (semaine) | idfm-paris.zip | 53179 | OK | 2026-12-25 06:00:07 retrouvée (45 départs proposés) |
-| idfm_paris (samedi) | idfm-paris.zip | 53179 | OK | 2026-12-26 06:00:07 retrouvée (46 départs proposés) |
-| idfm_paris (dimanche) | idfm-paris.zip | 53179 | OK | 2026-12-27 06:00:07 retrouvée (22 départs proposés) |
+| idfm_paris (semaine) | idfm-paris.zip | 51500 | OK | 2026-12-25 06:00:15 retrouvée (9 départs proposés) |
+| idfm_paris (samedi) | idfm-paris.zip | 51500 | OK | 2026-12-26 06:00:15 retrouvée (17 départs proposés) |
+| idfm_paris (dimanche) | idfm-paris.zip | 51500 | OK | 2026-12-27 06:00:15 retrouvée (3 départs proposés) |
 | transilien_idf (semaine) | transilien-idf.zip | 20280 | OK | 2026-12-25 18:46:00 retrouvée (71 départs proposés) |
 | transilien_idf (samedi) | transilien-idf.zip | 20280 | OK | 2026-12-26 14:03:00 retrouvée (12 départs proposés) |
 | transilien_idf (dimanche) | transilien-idf.zip | 20280 | OK | 2026-12-27 14:03:00 retrouvée (11 départs proposés) |
