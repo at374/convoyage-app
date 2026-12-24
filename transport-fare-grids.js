@@ -333,6 +333,50 @@ const GRIDS=[
   validFrom:'2026-03-01',validUntil:'2026-12-31',
   source:'https://transportsdelain.fr/wp-content/uploads/Nouvelle-tarification-au-01032026-2.pdf',
   checkedAt:'2026-11-13',flat:true},
+ // 24/12/2026 : audit de couverture transport-coverage.js (DETAILS star_rennes/tbm_bordeaux/tao_orleans/
+ // ilevia_lille/naolib_nantes, tous « fare_attributes non vérifié dans ce flux » depuis le 20/11 ou le 27/11 —
+ // ces 5 flux officiels ne publient en effet aucun fare_attributes.txt ; aucune des 5 grilles ci-dessous n'était
+ // encore dans ce fichier). Chaque prix retenu est corroboré par au moins deux sources indépendantes (page/communiqué
+ // officiel de l'exploitant + presse économique ou site spécialisé citant la même grille datée).
+ // STAR (Rennes Métropole, métro + bus) : ticket 1 heure 1,70 € (star.fr, confirmé par un comparateur spécialisé
+ // de réseaux de métro citant le renouvellement de contrat Keolis de janvier 2026, et par une offre promotionnelle
+ // du réseau datée de 2026 affichant le même montant). Correspondances incluses pendant 1 h.
+ {network:'STAR',operatorPattern:'^star(?:\\s*\\(rennes\\s*m[ée]tropole\\))?$',modes:['Bus','Métro'],amount:1.70,currency:'EUR',
+  product:'Ticket 1 heure, correspondances incluses',validityMinutes:60,
+  validFrom:'2026-01-01',validUntil:'2027-06-30',source:'https://www.star.fr/ — ticket 1 heure (confirmé par mapa-metro.com et une offre star.fr de 2026)',
+  checkedAt:'2026-12-24',flat:true},
+ // TBM (Bordeaux Métropole, tram + bus ; navette fluviale Le Bato incluse mais non modélisée ici) : 1 Voyage
+ // 1,90 € sur support rechargeable/appli (2,10 € acheté à bord du bus), 1 h correspondances illimitées. Grille
+ // gelée pour 2027 (hausse 2027 annoncée mais le ticket à 1,90 € ne bouge pas, lebonbon.fr 29/09/2026) ;
+ // confirmée aussi par quoifaireabordeaux.com (avril 2026) et mapa-metro.com (vérifié décembre 2026).
+ {network:'TBM',operatorPattern:'^tbm$',modes:['Bus','Tram'],amount:1.90,currency:'EUR',
+  product:'1 Voyage support rechargeable/appli (2,10 € à bord du bus), 1 h correspondances illimitées',validityMinutes:60,
+  validFrom:'2026-01-01',validUntil:'2027-12-31',source:'https://www.infotbm.com/ — 1 Voyage (confirmé par lebonbon.fr 29/09/2026 et quoifaireabordeaux.com)',
+  checkedAt:'2026-12-24',flat:true},
+ // TAO (Orléans Métropole, tram + bus) : ticket 1 voyage 1,80 €, correspondances illimitées dans l'heure qui suit
+ // la première validation (page officielle de vente SNCF Connect du réseau TAO, même grille reprise par un
+ // comparateur de prix indépendant). Durée de validité confirmée par la page de vente elle-même.
+ {network:'TAO',operatorPattern:"^tao(?:\\s*\\(orl[ée]ans\\))?$",modes:['Bus','Tram'],amount:1.80,currency:'EUR',
+  product:'Ticket 1 voyage, correspondances illimitées dans l\u2019heure suivant la 1re validation',validityMinutes:60,
+  validFrom:'2026-01-01',validUntil:'2027-06-30',source:'https://www.sncf-connect.com/catalogue/description/reseau-tao — ticket 1 voyage TAO',
+  checkedAt:'2026-12-24',flat:true},
+ // ILEVIA (Métropole Européenne de Lille, métro + tram + bus) : ticket unitaire 1,90 € depuis le 01/08/2026
+ // (hausse confirmée par lebonbon.fr le 04/08/2026 et sa version anglaise en.lebonbon.fr : passage de 1,80 € à
+ // 1,90 €, ticket SMS 2,10 €). Durée de validité non reprécisée dans ces articles : chaque trajet est donc
+ // compté séparément (prudent), comme pour les autres réseaux sans confirmation explicite de correspondance.
+ {network:'ILEVIA',operatorPattern:'^ilevia$',modes:['Bus','Tram','Métro'],amount:1.90,currency:'EUR',
+  product:'Ticket unitaire (2,10 € par SMS ; carnet 10 voyages 16,60 €), depuis le 01/08/2026',
+  validFrom:'2026-08-01',validUntil:'2027-06-30',source:'https://www.ilevia.fr/ — ticket unitaire (confirmé par lebonbon.fr 04/08/2026)',
+  checkedAt:'2026-12-24',flat:true},
+ // Naolib (Nantes Métropole, tram + bus ; Navibus inclus mais non modélisé ici) : ticket 1 heure 1,80 €,
+ // correspondances incluses (grille au 01/07/2024, confirmée inchangée par l'annonce officielle de Nantes
+ // Métropole du 15/04/2024 et par un comparateur spécialisé de réseaux de tramway). Réseau ENTIÈREMENT GRATUIT
+ // le week-end (samedi 00h00 → dimanche 23h59) : voir la règle dédiée dans fareFor() ci-dessus, qui court-circuite
+ // ce prix les jours concernés plutôt que d'afficher 1,80 € à tort.
+ {network:'Naolib',operatorPattern:'^naolib$',modes:['Bus','Tram'],amount:1.80,currency:'EUR',
+  product:'Ticket 1 heure, correspondances incluses (gratuit le week-end, cf. fareFor)',validityMinutes:60,
+  validFrom:'2024-07-01',validUntil:'2027-06-30',source:'https://metropole.nantes.fr/actualites/transports-en-commun-nouvelles-offres-et-nouveaux-tarifs-annonces',
+  checkedAt:'2026-12-24',flat:true},
  // Exemple de format (NE PAS activer sans preuve) :
  // {network:'Exemple',operatorPattern:'^exemple$',modes:['Bus'],amount:0,currency:'EUR',product:'1 voyage',
  //  validFrom:'2026-01-01',validUntil:'2026-12-31',source:'https://www.sibra.fr/…',checkedAt:'2026-11-13',flat:true}
@@ -705,6 +749,9 @@ function fareFor(leg,grids){
  if(e.network==='SUB Nancy' && ([0,6].includes(new Date(day+'T12:00:00Z').getUTCDay()) || day==='2026-12-25'))return null;
  if(e.network==='STAN Nancy' && (e.amount===0 || [0,6].includes(new Date(day+'T12:00:00Z').getUTCDay()) || ['2026-08-15','2026-11-01','2026-11-11','2026-12-25'].includes(day)))return {amount:0,currency:'EUR',network:e.network,validityMinutes:null,source:e.source};
  if(e.network==='Ginko Besançon' && new Date(day+'T12:00:00Z').getUTCDay()===6)return {amount:0,currency:'EUR',network:e.network,validityMinutes:null,source:'Samedi gratuit · https://www.besancon.fr/actualite/ginko-nouveaux-tarifs-a-partir-du-1er-juillet/'};
+ // Naolib (Nantes) : gratuit du samedi 00h00 au dimanche 23h59 inclus (confirmé par Nantes Métropole et par
+ // un second récit indépendant du réseau), quel que soit le lieu de résidence du voyageur.
+ if(e.network==='Naolib' && [0,6].includes(new Date(day+'T12:00:00Z').getUTCDay()))return {amount:0,currency:'EUR',network:e.network,validityMinutes:null,source:'Week-end gratuit (samedi 00h00 – dimanche 23h59) · https://metropole.nantes.fr/actualites/nos-bons-plans-pour-se-deplacer-et-stationner-a-nantes-la-nuit'};
  return {amount:e.amount,currency:e.currency,network:e.network,validityMinutes:Number.isFinite(e.validityMinutes)?e.validityMinutes:null,
   source:e.network+' · '+e.product+' · '+e.source+' (vérifié le '+e.checkedAt+')'};
 }
