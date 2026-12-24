@@ -1176,7 +1176,7 @@ Généré le 2026-12-24 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | t2c (samedi) | reseau-urbain-t2c.zip | 11496 | OK | 2026-12-26 06:30:00 retrouvée (18 départs proposés) |
 | t2c (dimanche) | reseau-urbain-t2c.zip | 11496 | OK | 2026-12-27 16:16:00 retrouvée (104 départs proposés) |
 | cts_strasbourg (semaine) | cts-strasbourg.zip | 34172 | OK | 2026-12-25 11:42:00 retrouvée (10 départs proposés) |
-| cts_strasbourg (samedi) | cts-strasbourg.zip | 34172 | OK | 2026-12-26 19:50:00 retrouvée (70 départs proposés) |
+| cts_strasbourg (samedi) | cts-strasbourg.zip | 34172 | OK | 2026-12-26 11:42:00 retrouvée (10 départs proposés) |
 | cts_strasbourg (dimanche) | cts-strasbourg.zip | 34172 | OK | 2026-12-27 12:32:00 retrouvée (152 départs proposés) |
 | ilevia_lille (semaine) | ilevia-lille.zip | 39419 | OK | 2026-12-25 11:05:00 retrouvée (6 départs proposés) |
 | ilevia_lille (samedi) | ilevia-lille.zip | 39419 | OK | 2026-12-26 18:24:00 retrouvée (249 départs proposés) |
@@ -1193,12 +1193,12 @@ Généré le 2026-12-24 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | tao_orleans (semaine) | tao-orleans.zip | 20609 | OK | 2026-12-25 07:36:01 retrouvée (42 départs proposés) |
 | tao_orleans (samedi) | tao-orleans.zip | 20609 | OK | 2026-12-26 07:13:00 retrouvée (84 départs proposés) |
 | tao_orleans (dimanche) | tao-orleans.zip | 20609 | OK | 2026-12-27 07:36:01 retrouvée (42 départs proposés) |
-| idfm_paris (semaine) | idfm-paris.zip | 51500 | OK | 2026-12-25 06:00:15 retrouvée (9 départs proposés) |
-| idfm_paris (samedi) | idfm-paris.zip | 51500 | OK | 2026-12-26 06:00:15 retrouvée (17 départs proposés) |
-| idfm_paris (dimanche) | idfm-paris.zip | 51500 | OK | 2026-12-27 06:00:15 retrouvée (3 départs proposés) |
-| transilien_idf (semaine) | transilien-idf.zip | 20280 | OK | 2026-12-25 18:46:00 retrouvée (71 départs proposés) |
-| transilien_idf (samedi) | transilien-idf.zip | 20280 | OK | 2026-12-26 14:03:00 retrouvée (12 départs proposés) |
-| transilien_idf (dimanche) | transilien-idf.zip | 20280 | OK | 2026-12-27 14:03:00 retrouvée (11 départs proposés) |
+| idfm_paris (semaine) | idfm-paris.zip | 51495 | OK | 2026-12-25 06:00:15 retrouvée (9 départs proposés) |
+| idfm_paris (samedi) | idfm-paris.zip | 51495 | OK | 2026-12-26 06:00:15 retrouvée (17 départs proposés) |
+| idfm_paris (dimanche) | idfm-paris.zip | 51495 | OK | 2026-12-27 06:00:15 retrouvée (3 départs proposés) |
+| transilien_idf (semaine) | transilien-idf.zip | 22439 | OK | 2026-12-25 17:20:00 retrouvée (29 départs proposés) |
+| transilien_idf (samedi) | transilien-idf.zip | 22439 | OK | 2026-12-26 06:42:00 retrouvée (79 départs proposés) |
+| transilien_idf (dimanche) | transilien-idf.zip | 22439 | OK | 2026-12-27 19:19:40 retrouvée (31 départs proposés) |
 | cherpa_issoire (semaine) | cherpa-issoire.zip | 66 | OK | 2026-12-28 07:07:00 retrouvée (44 départs proposés) |
 | cotebus_beaune (samedi) | cotebus-beaune.zip | 365 | OK | 2026-12-26 08:24:00 retrouvée (2 départs proposés) |
 | cotebus_beaune (semaine) | cotebus-beaune.zip | 365 | OK | 2026-12-28 07:22:00 retrouvée (2 départs proposés) |
