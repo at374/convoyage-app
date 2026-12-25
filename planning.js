@@ -286,6 +286,35 @@
     function premiere(s) { let x = s; while (x.prec && x.prec.c) x = x.prec; return x.c.cle; }
     const signature = s => { const l = []; for (let x = s; x && x.c; x = x.prec) l.unshift(x.c.cle); return l; };
 
+    // 25/12/2026 (Laurent : « tous les plannings possibles en fonction des kilomètres entre les missions ») :
+    // toutes les suites d'au moins 2 missions dont chaque liaison entre deux missions tient dans « kmMax »,
+    // explorées longueur par longueur (si la limite de calcul est atteinte, les plus courtes sont complètes).
+    function tousLesPlannings() {
+      const kmMax = n(o.kmMax) ?? 25, maxListe = n(o.maxPlannings) ?? 20000, limite = Date.now() + (n(o.dureeMaxMs) ?? 6000);
+      const liste = [], vus = new Set(), voisins = new Map();
+      const proches = a => { let v = voisins.get(a.cle); if (!v) voisins.set(a.cle, v = pool.filter(b => b !== a && G.routeKm(a.pd, b.po) <= kmMax)); return v; };
+      let file = []; for (const c of pool) for (const x of etendre({ c: null, t: base, depart: base, net: 0, heures: 0, nuits: 0, km: 0, cout: 0, ancres: 0, prof: 0, note: 0 }, c).slice(0, 2)) { x.kmEntre = 0; file.push(x); }
+      let tronque = false, completJusqua = 1;
+      for (let taille = 2; taille <= o.profondeur && file.length && !tronque; taille++) {
+        const suivant = [], parSuite = new Map();
+        boucle: for (const s of file) for (const c of proches(s.c)) {
+          if (Date.now() > limite || liste.length >= maxListe || suivant.length >= maxListe * 3) { tronque = true; break boucle; }
+          if (s.t > priseMax(c) || dejaFaite(s, c)) continue;
+          for (const x of etendre(s, c).slice(0, 2)) {
+            x.kmEntre = s.kmEntre + G.routeKm(s.c.pd, c.po);
+            const suite = signature(x), k = suite.join('>');
+            const q = parSuite.get(k) || 0; if (q < 2) { parSuite.set(k, q + 1); suivant.push(x); }
+            const p = terminer(x); if (p && !vus.has(k)) { vus.add(k); liste.push({ p, kmEntre: Math.round(x.kmEntre), net: p.net, nuits: p.nuits, villes: suite.length, etapes: missionsDe(x) }); }
+          }
+        }
+        if (!tronque) completJusqua = taille;
+        file = suivant;
+      }
+      liste.sort((a, b) => a.kmEntre - b.kmEntre || b.net - a.net);
+      return { kmMax, tronque, completJusqua, liste: liste.map(x => ({ kmEntre: x.kmEntre, net: x.net, nuits: x.nuits, etapes: x.etapes, detail: () => detailler(x.p) })) };
+    }
+    function missionsDe(s) { const l = []; for (let x = s; x && x.c; x = x.prec) l.unshift(x.c.m); return l; }
+
     finis.sort(cmp);
     // 3 propositions différentes (première mission différente de préférence).
     const choisis = [], cles = new Set(), sigs = new Set();
@@ -293,7 +322,7 @@
     for (const p of finis) { if (choisis.length >= 3) break; const k = signature(p.s).join(); if (!sigs.has(k)) { sigs.add(k); choisis.push(p); } }
     choisis.sort(cmp);
 
-    res.plans = choisis.map(p => {
+    const detailler = p => {
       const etats = []; for (let x = p.s; x && x.c; x = x.prec) etats.unshift(x);
       const evts = [{ type: 'depart', t: p.s.depart }], trajets = [];
       const ajoute = t => { if (t.km >= 2) { trajets.push(t); evts.push({ type: 'trajet', t: t.depart, trajet: t }); } };
@@ -313,7 +342,9 @@
       return { etapes, evenements: evts, trajets, depart: p.s.depart, retour: { km: p.l.km, heures: p.l.heures, cout: p.l.cout, arrivee: p.ret }, nuits: p.nuits, nuitsDomicile: nuitees.length - p.nuits, coutHotel: arr(p.nuits * hotel),
         prestations: arr(etapes.reduce((x, e) => x + (n(e.mission.fee) || 0), 0)), netMissions: arr(p.s.net), net: p.net, heures: p.heures, parHeure: p.parHeure, jours: p.jours, parJour: p.parJourNet,
         liaisonKm: p.s.km + p.l.km, coutLiaisons: arr(p.s.cout + p.l.cout), estimations: etapes.some(e => e.horairesInconnus) ? ['horaires d’ouverture à vérifier'] : [] };
-    });
+    };
+    res.plans = choisis.map(detailler);
+    if (o.tous) res.tous = tousLesPlannings();
     res.candidates = pool.length; res.ancres = ancres.length;
     if (ancres.length && !finis.length) res.erreurs.push('acceptees_incompatibles');
     return res;

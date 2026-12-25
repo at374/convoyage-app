@@ -49,3 +49,14 @@ test('chaque proposition reste cohérente (contrôle aléatoire indépendant, ch
    for(const q of p.trajets)assert.ok(q.depart>=q.plusTot-1&&q.arrivee+q.margeMin*6e4<=q.plusTard+1);}}
  assert.ok(vus>50);
 });
+
+test('tous les plannings : chaque suite possible dans la distance choisie, classée par km entre missions',()=>{
+ const ms=[M('Lyon','Grenoble',d(11,'09:00'),d(11,'10:00'),d(11,'12:00'),d(11,'13:00'),120),M('Grenoble','Lyon',d(12,'09:00'),d(12,'10:00'),d(12,'12:00'),d(12,'13:00'),120),
+  M('Grenoble','Valence',d(12,'10:00'),d(12,'11:00'),d(12,'14:00'),d(12,'15:00'),120),M('Valence','Lyon',d(13,'09:00'),d(13,'10:00'),d(13,'12:00'),d(13,'13:00'),120)];
+ const t=plan(ms,{tous:true,kmMax:10}).tous,s=t.liste.map(x=>x.etapes.map(m=>m.from_city+'>'+m.to_city).join(' '));
+ assert.equal(t.tronque,false);assert.equal(new Set(s).size,s.length);
+ for(const attendu of ['Lyon>Grenoble Grenoble>Lyon','Lyon>Grenoble Grenoble>Valence','Grenoble>Valence Valence>Lyon','Lyon>Grenoble Grenoble>Valence Valence>Lyon'])assert.ok(s.includes(attendu),attendu);
+ assert.ok(t.liste.every(x=>x.etapes.length>=2&&x.kmEntre<=10*(x.etapes.length-1)));
+ assert.deepEqual(t.liste.map(x=>x.kmEntre),t.liste.map(x=>x.kmEntre).slice().sort((a,b)=>a-b));
+ assert.equal(t.liste[0].detail().etapes.length,t.liste[0].etapes.length);
+});

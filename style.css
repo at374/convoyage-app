@@ -836,3 +836,16 @@ html:root[data-style="jour"]{--lg-s:72%;--lg-l:34%;--lg-rot:0}
 .misTuile b{font-size:1.15em}.misTuile small{font-size:.75em;opacity:.85}
 .misTuile.ok{background:#14532d}.misTuile.ko{background:#7f1d1d}
 .misDetail>summary{cursor:pointer;padding:8px 4px;font-weight:700}
+
+.mjTrC{display:block;margin:2px 0;list-style:none}
+summary.mjTrC{cursor:pointer}
+summary.mjTrC::-webkit-details-marker{display:none}
+.mjBouts{display:flex;justify-content:space-between;gap:10px}
+.mjBouts b:last-child{text-align:right}
+.mjLigne{display:flex;align-items:center;gap:6px;margin:6px 0}
+.mjLigne::before,.mjLigne::after{content:'';flex:1;border-top:1.5px solid var(--ligne)}
+.mjPastille{padding:2px 9px;border:1px solid var(--ligne);border-radius:10px;font-size:.8rem;white-space:nowrap}
+.mjPied{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.8rem}
+.mjBouton{padding:3px 10px;border:1px solid var(--ligne);border-radius:8px;white-space:nowrap}
+.mjTr{margin:6px 0 2px}
+.mjAutre{border-top:1px solid var(--ligne);margin-top:8px;padding-top:6px}

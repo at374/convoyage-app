@@ -1762,7 +1762,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (debut == null) return toast('Date ou heure invalide');
     const mn = x => { const q = String(x || '').split(':').map(Number); return q[0] * 60 + (q[1] || 0); };
     const dom = domicilePrecis() || RT.domicile(etat.reglages);
-    const res = PL.planifier(planningMissions().map(m => m.kind === 'acceptee' ? m : missionAvecHoraires(m)), etat.reglages, { debut, domicile: dom && { ...dom, nom: etat.reglages?.domicile_ville || 'domicile' }, jours: p.jours, heureFin: mn(p.fin || '22:00'), nuits_max: p.nuits, budget_hotel: p.hotelOn ? p.hotel : 0, seuil_dom: p.seuil, zones: p.zones, rayon: p.rayon, inclureAcceptees: p.acc, tri: p.tri, interdits: p.interdits || [] });
+    const res = PL.planifier(planningMissions().map(m => m.kind === 'acceptee' ? m : missionAvecHoraires(m)), etat.reglages, { debut, domicile: dom && { ...dom, nom: etat.reglages?.domicile_ville || 'domicile' }, jours: p.jours, heureFin: mn(p.fin || '22:00'), nuits_max: p.nuits, budget_hotel: p.hotelOn ? p.hotel : 0, seuil_dom: p.seuil, zones: p.zones, rayon: p.rayon, inclureAcceptees: p.acc, tri: p.tri, tous: true, kmMax: etat.planKmEntre || 25, interdits: p.interdits || [] });
     etat.planResultat = res; afficherPlans(res);
     const r = $('pRes'); if (r) r.scrollIntoView({ block: 'start' });
   }
@@ -1782,15 +1782,16 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const ville = v => esc(v || '?');
     const ligne = (h, cls, corps) => `<li class="mjL ${cls}"><time>${h || ''}</time><div class="mjC">${corps}</div></li>`;
     const rond = v => Math.round(v).toLocaleString('fr-FR') + ' €';
-    box.innerHTML = `<h2 class="mjTitre">${res.plans.length > 1 ? 'Tes ' + res.plans.length + ' meilleures propositions' : 'Ta meilleure proposition'}</h2>` + res.plans.map((pl, ip) => {
+    let cartePlan = null;
+    box.innerHTML = `<h2 class="mjTitre">${res.plans.length > 1 ? 'Tes ' + res.plans.length + ' meilleures propositions' : 'Ta meilleure proposition'}</h2>` + res.plans.map(cartePlan = (pl, ip) => {
       const etapesVilles = [domNom]; for (const e of pl.etapes) for (const v of [e.mission.from_city, e.mission.to_city]) if (v && v !== etapesVilles[etapesVilles.length - 1]) etapesVilles.push(v); if (etapesVilles[etapesVilles.length - 1] !== domNom) etapesVilles.push(domNom);
       const jours = PL.parJour(pl).map((j, ij) => {
         const lignes = j.lignes.map(l => {
           if (l.type === 'depart') return ligne(hm(l.t), 'mjDom', '<b>Départ de ' + ville(domNom) + '</b>');
           if (l.type === 'retour') return ligne(hm(l.t), 'mjDom', '<b>Retour à ' + ville(domNom) + '</b>');
           if (l.type === 'nuit') return ligne('', 'mjNuit', (l.domicile ? '<b>Nuit chez toi</b>' : l.lieu === 'en route' ? '<b>Nuit en route</b><small>Étape sur deux jours. Avec un véhicule de mission, vérifie que la plateforme l’accepte.</small>' : '<b>Nuit à ' + ville(l.lieu) + '</b>') + (!l.domicile && pl.coutHotel > 0 ? '<small>Hôtel ≈ ' + esc(euros(pl.coutHotel / pl.nuits)) + '</small>' : ''));
-          if (l.type === 'trajet') { const t = l.trajet, k = pl.trajets.indexOf(t), autre = PL.jourParis(t.depart) !== PL.jourParis(t.arrivee);
-            return ligne(hm(t.depart), 'mjTrajet', '<b>' + ville(t.de.nom) + ' → ' + ville(t.vers.nom) + '</b><small>Arrivée ' + hm(t.arrivee) + (autre ? ' (un autre jour)' : '') + ' · ' + esc(duree(t.heures)) + ' · ≈ ' + esc(Math.round(t.km)) + ' km</small><div data-verif-trajet="' + ip + '-' + k + '">' + verifTrajetHtml(t) + '</div>'); }
+          if (l.type === 'trajet') { const t = l.trajet, k = pl.trajets.indexOf(t); 
+            return ligne(hm(t.depart), 'mjTrajet', '<div data-verif-trajet="' + ip + '-' + k + '">' + verifTrajetHtml(t) + '</div>'); }
           const et = l.etape, m = et.mission, ie = pl.etapes.indexOf(et), autreJour = PL.jourParis(et.fin) !== PL.jourParis(et.debut), lim = Date.parse(m.delivery_end || '');
           return ligne(hm(et.debut), 'mjMission', `<button class="mission${clsPlat(m.platform)}" data-plan="${ip}" data-etape="${ie}"><span class="mjHaut"><span><span class="etiq">${esc(PLATS[m.platform] || m.platform)}</span>${et.acceptee ? ' <span class="etiq ok">acceptée</span>' : ''}</span><b class="mjPrix">${m.fee != null ? esc(euros(m.fee)) : '—'}</b></span>
             <b class="mjVilles">${ville(m.from_city)} → ${ville(m.to_city)}</b><span class="mjInfo"><span>🏁 Livraison ≈ ${autreJour ? esc(new Date(et.fin).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', timeZone: 'Europe/Paris' })) + ' ' : ''}${hm(et.fin)}</span><span>net ≈ ${esc(euros(et.net))}</span></span>${Number.isFinite(lim) && !et.acceptee ? '<span class="mjLim">À livrer avant : ' + esc(fmtDate(m.delivery_end)) + '</span>' : ''}${et.horairesInconnus ? '<span class="mjAlerte">⚠️ Horaires du dépôt à vérifier</span>' : ''}</button>`);
@@ -1807,6 +1808,14 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     for (const b of box.querySelectorAll('[data-verif-plan]')) b.onclick = () => verifierPlan(res, Number(b.dataset.verifPlan), b);
     brancherVerifPlans(res);
     for (const b of box.querySelectorAll('[data-plan]')) b.onclick = () => { const pl = res.plans[Number(b.dataset.plan)], i = Number(b.dataset.etape); detail(pl.etapes[i].mission, i > 0 ? G.coordonnees(pl.etapes[i - 1].mission, 'destination') : null); };
+    // Les vrais horaires de transport se cherchent dès qu'un planning est ouvert.
+    const autoVerif = (carte, ip) => {
+      const lancer = () => { const b = carte.querySelector('[data-verif-plan]'); if (b && !b.disabled && carte.open && res.plans[ip].trajets.some(t => !t.verif || !['ok', 'aucun'].includes(t.verif.etat))) verifierPlan(res, ip, b); };
+      carte.addEventListener('toggle', lancer); return lancer;
+    };
+    const lanceurs = Array.from(box.querySelectorAll('.mjPlan'), (carte, ip) => autoVerif(carte, ip));
+    if (lanceurs[0]) lanceurs[0]();
+    afficherTousPlannings(res, box, cartePlan, autoVerif);
   }
   // 25/12/2026 : transports réels d'une proposition (mêmes moteurs, horaires et tarifs que la fiche mission).
   // Lancé à la demande, une proposition à la fois : la recherche est lourde pour un téléphone.
@@ -1826,19 +1835,41 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     }).join('<i></i>') : '<span class="friseLeg frise-vide">' + etat + '</span>';
     return '<div class="friseTransport' + (legs && legs.length ? '' : ' friseVide') + '"><b class="friseVille">' + nom(t.de) + '</b><i></i>' + pastilles + '<i></i><b class="friseVille">' + nom(t.vers) + '</b></div>';
   }
+  // 25/12/2026 (Laurent : « synthétique, avec appui sur un bouton pour le détail ; une seule heure de transport »,
+  // présentation « style C avec les villes » choisie : heure et ville aux deux bouts, durée et km au milieu).
   function verifTrajetHtml(t) {
-    const v = t.verif; if (!v) return friseTransport(t, null, '❔ transport à vérifier');
-    if (!v.journey) return friseTransport(t, null, v.etat === 'aucun' ? '✖ aucun transport' : v.etat === 'recherche' ? '⏳ recherche…' : '⏳ en attente') + verifTexteHtml(t);
-    return friseTransport(t, v.journey.legs || [], '') + verifTexteHtml(t);
+    const v = t.verif, j = v?.journey;
+    const h = x => new Date(x).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+    const depart = j ? j.departure : t.depart, arrivee = j ? j.arrival : t.arrivee, prix = j ? euroVerifie(j) : null;
+    const lendemain = PL.jourParis(new Date(depart).getTime()) !== PL.jourParis(new Date(arrivee).getTime());
+    const duree = x => { const n = Math.round(x * 60); return n < 60 ? n + ' min' : Math.floor(n / 60) + ' h' + (n % 60 ? ' ' + String(n % 60).padStart(2, '0') : ''); };
+    const heures = j ? (Date.parse(j.arrival) - Date.parse(j.departure)) / 3600000 : t.heures;
+    const modes = [...new Set((j?.legs || []).filter(l => l.kind !== 'walk' && l.mode !== 'walk').map(l => (MODES_FRISE[l.kind === 'scooter' ? l.kind : l.mode] || ['🚏'])[0]))].join(' ');
+    const note = j ? (modes ? modes + ' · ' : '') + (prix != null ? (prix === 0 ? 'Gratuit' : euros(prix)) : 'prix à confirmer') + (j.feasible ? '' : ' · horaire à confirmer')
+      : !v ? 'Horaire estimé, à vérifier' : v.etat === 'aucun' ? 'Horaire estimé' : v.etat === 'recherche' ? '⏳ recherche…' : '⏳ en attente';
+    const bloc = '<span class="mjBouts"><b>' + esc(h(depart) + ' ' + (t.de?.nom || '?')) + '</b><b>' + esc(h(arrivee) + (lendemain ? ' (+1 j)' : '') + ' ' + (t.vers?.nom || '?')) + '</b></span>' +
+      '<span class="mjLigne"><span class="mjPastille">' + esc(duree(heures) + ' · ' + Math.round(t.km) + ' km') + '</span></span>' +
+      '<span class="mjPied"><span>' + esc(note) + '</span>' + (j ? '<span class="mjBouton">Détail</span>' : '') + '</span>';
+    if (!j) return '<div class="mjTrC">' + bloc + '</div>' + (v ? verifTexteHtml(t) : '');
+    const autres = v.autres || [];
+    return '<details class="mjTrPlus"><summary class="mjTrC">' + bloc + '</summary><p class="mjTr">' + horaireTransport(j) + '</p>' + friseTransport(t, j.legs || [], '') + arretsTransport(j) +
+      (autres.length ? '<p class="doux">' + autres.length + ' autre' + (autres.length > 1 ? 's' : '') + ' horaire' + (autres.length > 1 ? 's' : '') + ' :</p>' : '') +
+      autres.map(a => '<div class="mjAutre"><p class="mjTr">' + horaireTransport(a) + '</p>' + friseTransport(t, a.legs || [], '') + arretsTransport(a) + '</div>').join('') + '</details>' + (v.etat === 'recherche' ? '<p class="doux">Recherche d’autres horaires…</p>' : '');
+  }
+  function horaireTransport(j) {
+    const p = euroVerifie(j), am = j.price?.status === 'verified' ? Object.entries(j.price.amounts || {}).map(([c, x]) => x + ' ' + c).join(' + ') : '';
+    const h = x => new Date(x).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }), jour = x => new Date(x).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', timeZone: 'Europe/Paris' });
+    return (j.feasible ? '✅' : '🕒') + ' <b>' + esc(jour(j.departure) + ' ' + h(j.departure) + ' → ' + (jour(j.arrival) !== jour(j.departure) ? jour(j.arrival) + ' ' : '') + h(j.arrival)) + '</b>' + (p != null || am ? ' · ' + esc(p != null ? (p === 0 ? 'Gratuit' : euros(p)) : am) : ' · prix à confirmer') + (j.feasible ? '' : ' · à confirmer');
+  }
+  function arretsTransport(j) {
+    return (j.legs || []).map(l => '<div class="doux">' + esc([l.mode, l.line, (l.from?.name || l.from || '') + ' → ' + (l.to?.name || l.to || '')].filter(Boolean).join(' · ')) + '</div>').join('');
   }
   function verifTexteHtml(t) {
     const v = t.verif;
     if (v.etat === 'attente') return '<p class="doux">En attente de vérification…</p>';
     if (v.etat === 'recherche') return '<p class="doux">Recherche des transports réels…</p>';
     if (v.etat === 'aucun') return '<p class="erreur">Aucun transport trouvé dans ce créneau.</p><button type="button" class="second" data-sans-trajet="' + esc(t.de.cle + '>' + t.vers.cle) + '">Recalculer sans ce trajet</button>';
-    const j = v.journey, p = euroVerifie(j), am = j.price?.status === 'verified' ? Object.entries(j.price.amounts || {}).map(([c, x]) => x + ' ' + c).join(' + ') : '';
-    return '<p>' + (j.feasible ? '✅' : '🕒') + ' <b>' + esc(fmtDate(j.departure)) + ' → ' + esc(fmtDate(j.arrival)) + '</b>' + (p != null || am ? ' · ' + esc(p != null ? (p === 0 ? 'Gratuit' : euros(p)) : am) : '') + (j.feasible ? '' : ' · horaire programmé, à confirmer le jour J') + '</p>' +
-      '<details><summary>Arrêts</summary>' + (j.legs || []).map(l => '<div class="doux">' + esc([l.mode, l.line, (l.from?.name || l.from || '') + ' → ' + (l.to?.name || l.to || '')].filter(Boolean).join(' · ')) + '</div>').join('') + '</details>';
+    return '';
   }
   function verifBilanHtml(pl) {
     const l = pl.trajets, faits = l.filter(t => t.verif && ['ok', 'aucun'].includes(t.verif.etat)); if (!l.some(t => t.verif)) return '';
@@ -1850,11 +1881,43 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   function brancherVerifPlans(res) {
     for (const b of document.querySelectorAll('#pRes [data-sans-trajet]')) b.onclick = () => { etat.plan.interdits = [...new Set([...(etat.plan.interdits || []), b.dataset.sansTrajet])]; calculerPlanning(); };
   }
+  function afficherTousPlannings(res, box, cartePlan, autoVerif) {
+    const T = res.tous; if (!T) return;
+    const zone = document.createElement('div'); zone.id = 'mjTous'; box.appendChild(zone);
+    zone.innerHTML = '<h2 class="mjTitre">Tous les plannings possibles</h2><label for="pKmEntre">Kilomètres maximum entre deux missions</label><select id="pKmEntre">' +
+      [10, 25, 50, 100, 200].map(k => '<option value="' + k + '"' + (k === T.kmMax ? ' selected' : '') + '>' + k + ' km</option>').join('') + '</select>' +
+      '<p class="doux">' + T.liste.length.toLocaleString('fr-FR') + ' planning' + (T.liste.length > 1 ? 's' : '') + ' d’au moins 2 missions, classés par kilomètres entre les missions.' +
+      (T.tronque ? ' <b>Liste incomplète</b> : trop de combinaisons ; complète seulement jusqu’à ' + T.completJusqua + ' mission' + (T.completJusqua > 1 ? 's' : '') + '. Réduis la distance ou la période.' : '') + '</p><div data-liste></div><button type="button" class="second" data-suite></button>';
+    const liste = zone.querySelector('[data-liste]'), bouton = zone.querySelector('[data-suite]');
+    let n = 0;
+    const plus = () => {
+      for (const x of T.liste.slice(n, n + 20)) {
+        const d = document.createElement('details'); d.className = 'carte misDetail';
+        const villes = x.etapes.map(m => esc(m.from_city || '?') + ' → ' + esc(m.to_city || '?')).join(' · ');
+        d.innerHTML = '<summary><b>' + x.kmEntre + ' km entre missions</b> · ' + x.etapes.length + ' missions · net ≈ ' + esc(euros(x.net)) + (x.nuits ? ' · ' + x.nuits + ' nuit' + (x.nuits > 1 ? 's' : '') : '') + '<br><small>' + villes + '</small></summary><div></div>';
+        d.addEventListener('toggle', () => {
+          const corps = d.lastElementChild; if (!d.open || corps.firstChild) return;
+          const ip = res.plans.push(x.detail()) - 1;
+          corps.innerHTML = cartePlan(res.plans[ip], ip);
+          const carte = corps.querySelector('.mjPlan');
+          carte.querySelector('[data-verif-plan]')?.addEventListener('click', e => verifierPlan(res, ip, e.currentTarget));
+          brancherVerifPlans(res);
+          for (const b of carte.querySelectorAll('[data-plan]')) b.onclick = () => { const pl = res.plans[ip], i = Number(b.dataset.etape); detail(pl.etapes[i].mission, i > 0 ? G.coordonnees(pl.etapes[i - 1].mission, 'destination') : null); };
+          const lancer = autoVerif(carte, ip); carte.open = true; lancer();
+        });
+        liste.appendChild(d);
+      }
+      n = Math.min(T.liste.length, n + 20);
+      bouton.hidden = n >= T.liste.length; bouton.textContent = 'Voir plus (' + (T.liste.length - n).toLocaleString('fr-FR') + ' restants)';
+    };
+    bouton.onclick = plus; plus();
+    zone.querySelector('#pKmEntre').onchange = e => { etat.planKmEntre = Number(e.target.value); $('pGo')?.click(); };
+  }
   function verifierPlan(res, ip, bouton) {
     const Hub = window.CPTransportHub, pl = res.plans[ip], box = $('pRes'); if (!Hub || !pl || !box) return toast('Module Transports indisponible');
     arreterVerifPlans();
     for (const q of res.plans) for (const t of q.trajets) if (t.verif && !['ok', 'aucun'].includes(t.verif.etat)) t.verif = null;
-    const maj = () => { res.plans.forEach((q, i) => { q.trajets.forEach((t, k) => { const h = box.querySelector('[data-verif-trajet="' + i + '-' + k + '"]'); if (h) h.innerHTML = verifTrajetHtml(t); }); const h = box.querySelector('[data-verif-bilan="' + i + '"]'); if (h) h.innerHTML = verifBilanHtml(q); }); brancherVerifPlans(res); };
+    const maj = () => { res.plans.forEach((q, i) => { q.trajets.forEach((t, k) => { const h = box.querySelector('[data-verif-trajet="' + i + '-' + k + '"]'); if (h) { const ouvert = h.querySelector('.mjTrPlus')?.open; h.innerHTML = verifTrajetHtml(t); if (ouvert) { const d = h.querySelector('.mjTrPlus'); if (d) d.open = true; } } }); const h = box.querySelector('[data-verif-bilan="' + i + '"]'); if (h) h.innerHTML = verifBilanHtml(q); }); brancherVerifPlans(res); };
     const exact = p => ['gps', 'adresse'].includes(p.precision), iso = t => new Date(t).toISOString();
     const tasks = pl.trajets.map((t, k) => { t.verif = { etat: 'attente' }; return { label: 'Étape ' + k, from: { lat: Number(t.de.lat), lon: Number(t.de.lng) }, to: { lat: Number(t.vers.lat), lon: Number(t.vers.lng) }, fromName: t.de.nom, toName: t.vers.nom, fromCity: t.de.nom, toCity: t.vers.nom,
       earliestDeparture: iso(t.plusTot), ...(t.vers.cle === 'domicile' ? {} : { latestArrival: iso(t.plusTard) }), marginMinutes: t.margeMin, exactTarget: exact(t.vers), approximateFrom: !exact(t.de), approximateTo: !exact(t.vers), approximateEndpoint: !exact(t.de) || !exact(t.vers), maxEarlyArrivalMinutes: 1440, lazy: true }; });
@@ -1870,7 +1933,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const ok = [...(v.picks || []).map(p => p.journey), ...(v.others || [])].filter(j => { const d = Date.parse(j?.departure), a = Date.parse(j?.arrival); return (j?.feasible || j?.scheduled) && Number.isFinite(d) && Number.isFinite(a) && d >= t.plusTot && a + t.margeMin * 60000 <= t.plusTard; });
         // Trajet confirmé d'abord, puis le moins cher au prix prouvé, puis le plus court.
         ok.sort((x, y) => (y.feasible ? 1 : 0) - (x.feasible ? 1 : 0) || (euroVerifie(x) ?? 1e6) - (euroVerifie(y) ?? 1e6) || (Date.parse(x.arrival) - Date.parse(x.departure)) - (Date.parse(y.arrival) - Date.parse(y.departure)));
-        if (ok[0]) t.verif = { etat: v.done ? 'ok' : 'recherche', journey: ok[0] };
+        const vus = new Set(), distincts = ok.filter(j => { const k = Math.round(Date.parse(j.departure) / 300000) + '|' + Math.round(Date.parse(j.arrival) / 300000); if (vus.has(k)) return false; vus.add(k); return true; });
+        if (ok[0]) t.verif = { etat: v.done ? 'ok' : 'recherche', journey: ok[0], autres: distincts.slice(1) };
         if (v.done) { finis.add(k); if (!ok[0]) t.verif = { etat: 'aucun' }; maj(); queueMicrotask(lancer); }
       } });
     verifPlanSession = session; bouton.disabled = true; bouton.textContent = 'Vérification en cours…'; maj(); lancer();
