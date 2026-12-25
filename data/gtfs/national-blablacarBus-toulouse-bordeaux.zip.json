@@ -1,8 +1,8 @@
 {
   "operator": "blablacarBus",
   "file": "national-blablacarBus-toulouse-bordeaux.zip",
-  "sha256": "85f6305a1f090a892a9683551bf88dd48d8235d8666fecbe80deb5b125503327",
-  "bytes": 12227,
+  "sha256": "e4db8b2f5f5aae6e469e518426f6be7b7b7b599f15f86a70935fc7e6c03bb5ce",
+  "bytes": 12125,
   "bounds": [
     43.35,
     -0.85,
@@ -14,8 +14,8 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": true,
   "details": {
-    "routes": 81,
-    "trips": 81,
+    "routes": 80,
+    "trips": 80,
     "stops": 43,
     "fares": false,
     "bounds": [
@@ -26,7 +26,7 @@
     ],
     "lastServiceDate": "2027-01-04",
     "minimumValidityDays": 7,
-    "validityHorizonDays": 11,
+    "validityHorizonDays": 10,
     "validityWarning": "Rolling booking window: refresh before the recorded last service date"
   }
 }

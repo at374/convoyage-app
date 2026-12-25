@@ -1,8 +1,8 @@
 {
   "operator": "sncf",
   "file": "national-sncf-lyon-marseille.zip",
-  "sha256": "248b6a5969e48a97e95ce75e81510ae6e8e4d94e32f81db9ef0d754f34332974",
-  "bytes": 692445,
+  "sha256": "4df0043c150de8f1302253830891c39e8b936d04af1c4eb1cd7d21b211020712",
+  "bytes": 692827,
   "bounds": [
     43.1,
     3.65,
@@ -11,12 +11,12 @@
   ],
   "source": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
   "scope": "Static GTFS slice for lyon-marseille; no live ticket prices or seat availability",
-  "excludedOutOfRegionDetourTrips": 100,
+  "excludedOutOfRegionDetourTrips": 108,
   "keepsCompleteTrips": false,
   "details": {
     "routes": 129,
-    "trips": 7368,
-    "stops": 1021,
+    "trips": 7383,
+    "stops": 1024,
     "fares": false,
     "bounds": [
       43.1,
@@ -26,7 +26,7 @@
     ],
     "lastServiceDate": "2027-05-31",
     "minimumValidityDays": 30,
-    "validityHorizonDays": 158,
+    "validityHorizonDays": 157,
     "validityWarning": null
   }
 }

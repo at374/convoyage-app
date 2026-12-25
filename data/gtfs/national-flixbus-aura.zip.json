@@ -1,7 +1,7 @@
 {
   "operator": "flixbus",
   "file": "national-flixbus-aura.zip",
-  "sha256": "4075ecb4f2df58f7b2dd281027e11df1dc81767462db3b2e0204519ce837a3b2",
+  "sha256": "a15c82344e726c9daca30302e003e638bd93a03f18c5a97490bbf0b5a7223c34",
   "bytes": 172871,
   "bounds": [
     44.0,
@@ -26,7 +26,7 @@
     ],
     "lastServiceDate": "2027-06-19",
     "minimumValidityDays": 30,
-    "validityHorizonDays": 177,
+    "validityHorizonDays": 176,
     "validityWarning": null
   }
 }
