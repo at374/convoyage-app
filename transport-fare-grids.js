@@ -270,15 +270,15 @@ const GRIDS=[
   product:'1 voyage M-Ticket (application Ondéa Grand Lac), 1 h',validityMinutes:60,
   validFrom:'2026-07-01',validUntil:'2027-06-30',source:'https://www.ondeagrandlac.fr/tarifs/choisir-son-titre',
   checkedAt:'2026-11-13',flat:true},
- // TAC Mobilités (Annemasse Agglo, zone 210) : « Guide des tarifs », TARIFS EN VIGUEUR AU 14/12/2025 (PDF de mars 2026,
- // files.tac-mobilites.fr, texte relu le 13/11/2026) : ticket unité valable 60 minutes 1,70 € (carte bancaire sans contact,
+ // TAC Mobilités (Annemasse Agglo, zone 210) : « Guide des tarifs », TARIFS EN VIGUEUR AU 13/12/2026 (PDF de décembre 2026,
+ // files.tac-mobilites.fr, lu le 25/12/2026) : ticket unité valable 60 minutes 1,70 € (carte bancaire sans contact,
  // application, ou conducteur toutes lignes) ; 2,00 € auprès du conducteur à bord de la T1 ; tous transports de la zone 210
- // (bus, tram, TAD). Fin de validité prudente : 12/12/2026 (changement de service annuel).
+ // (bus, tram, TAD). Fin de validité prudente : 11/12/2027 (changement de service annuel).
  {network:'TAC',operatorPattern:'^tac\\b',modes:['Bus','Tram'],amount:1.70,currency:'EUR',
   product:'ticket unité 60 min, zone 210 (2,00 € auprès du conducteur de la T1)',validityMinutes:60,
-  validFrom:'2025-12-14',validUntil:'2026-12-12',
-  source:'https://files.tac-mobilites.fr/s3fs-public/documents/Guide%20des%20tarifs%20MARS%202026%20VF%20%28DIGITAL%29.pdf',
-  checkedAt:'2026-11-13',flat:true},
+  validFrom:'2026-12-13',validUntil:'2027-12-11',
+  source:'https://files.tac-mobilites.fr/s3fs-public/documents/Guide%20des%20tarifs%20-%20d%C3%A9cembre%202026_0.pdf',
+  checkedAt:'2026-12-25',flat:true},
  // Synchro Bus (Grand Chambéry) : délibération n° 080-25 C du 10/04/2025, « tarifs applicables à compter du
  // 7 juillet 2025 » : ticket 1 voyage 1,40 €, valable 1 h correspondance comprise (1,70 € vendu à bord en espèces
  // ou CB). Recherché le 13/11/2026 : aucune délibération de 2026 modifiant ce tarif n'a été trouvée (les actes de
@@ -397,18 +397,14 @@ function officialZoneFare(leg){
   ' · '+q.product+' · grille officielle AURA en vigueur au '+q.effectiveFrom+' (vérifiée le '+q.checkedOn+')',url:q.source};
 }
 // Léman Pass multizones 10 + 210 : 4,80 € plein tarif, 90 min, tous modes dans les deux zones.
-// Sources lues le 13/11/2026 : grille Jacquet « Déplacements transfrontaliers, valables à partir du 14/12/2025 »
-// (Léman Pass multizones 10, 210 : billet unité 4,80 €) ; tpg « Occasional travelers » (multizones : 90 minutes) ;
-// grille tpg/Alpbus 14/12/2025 → 12/12/2026 (même prix 4,80 € pour 10 + 230). Fin de validité prudente : 12/12/2026.
+// Sources lues le 25/12/2026 : guide des tarifs TAC « en vigueur au 13/12/2026 » (Léman Pass zones 210 + 10, billet unité
+// 16 ans et +, 90 min, tous modes) : 5,00 € ; grille officielle 274 du 13/12/2026 au 11/12/2027 (multizones 10,210) :
+// 5,00 €, les deux concordent. Fin de validité prudente : 11/12/2027.
 // Appliqué seulement à un TRAIN dont un arrêt est la gare d'Annemasse (zone 210) et l'autre une gare Léman
 // Express du canton de Genève (zone 10). Tout autre cas : pas de prix.
-// Léman Pass multizones 10+210 (Annemasse Agglo <> canton de Genève), billet unité 16 ans et +, 90 min, tous modes
-// (bus, trams, trains Léman Express, Mouettes) : 4,90 €. Sources concordantes : guide des tarifs TAC « en vigueur au
-// 14/12/2025 » et page TAC « Titres et cartes journalières Léman Pass » (4,90 €) ; tpg.ch (zone 10 : 3,20 € + zone 210 :
-// 1,70 €). Les 4,80 € de la grille Jacquet 274 concernent l'arrêt de Nangy sur cette ligne et ne sont pas utilisés.
-const LEMAN_PASS={amount:4.90,currency:'EUR',network:'Léman Pass multizones 10+210',validityMinutes:90,
- validFrom:'2025-12-14',validUntil:'2026-12-12',checkedAt:'2026-11-15',
- source:'https://www.lemanpass.com/points-de-vente/ (code 10210) et https://www.tac-mobilites.fr/titres/titres-et-cartes-journalieres-leman-pass'};
+const LEMAN_PASS={amount:5.00,currency:'EUR',network:'Léman Pass multizones 10+210',validityMinutes:90,
+ validFrom:'2026-12-13',validUntil:'2027-12-11',checkedAt:'2026-12-25',
+ source:'https://files.tac-mobilites.fr/s3fs-public/documents/Guide%20des%20tarifs%20-%20d%C3%A9cembre%202026_0.pdf'};
 const ZONE10_STATIONS=['geneve','geneve cornavin','geneve-secheron','geneve-aeroport','lancy-pont-rouge','lancy-bachet',
  'geneve-champel','geneve-eaux-vives','chene-bourg','chambesy','les tuileries','genthod-bellevue','creux-de-genthod',
  'versoix','pont-ceard','vernier','meyrin','zimeysa','satigny','russin','la plaine'];
@@ -427,17 +423,17 @@ function lemanPassFare(leg){
  if(!pair)return null;
  return {amount:LEMAN_PASS.amount,currency:LEMAN_PASS.currency,network:LEMAN_PASS.network,validityMinutes:LEMAN_PASS.validityMinutes,
   combined:{amount:LEMAN_PASS.amount,covers:[ZONE10.network,'TAC'],label:'billet Léman Pass multizones 10+210 (tous modes dans les deux zones)'},
-  source:LEMAN_PASS.network+' · billet unité plein tarif, 90 min · '+LEMAN_PASS.source+' (valable jusqu’au 12/12/2026, vérifié le '+LEMAN_PASS.checkedAt+')'};
+  source:LEMAN_PASS.network+' · billet unité plein tarif, 90 min · '+LEMAN_PASS.source+' (valable jusqu’au 11/12/2027, vérifié le '+LEMAN_PASS.checkedAt+')'};
 }
 // unireso « Tout Genève », zone 10 = tout le canton de Genève, valable sur tpg, CFF et Mouettes : billet 60 min,
 // 2e classe, prix entier 3,00 CHF. Sources officielles lues le 14/11/2026 : unireso.com/titres-de-transport
 // (« Billet zone 10 | 60 min. | 3,00 CHF ») et dépliant tarifaire unireso « Dès le 14 décembre 2025 ». Fin de validité
-// prudente : 12/12/2026 (changement d'horaire annuel). Appliqué seulement si les DEUX arrêts sont prouvés dans le
+// prudente : 11/12/2027 (changement d'horaire annuel) ; 3,00 CHF relu le 25/12/2026. Appliqué seulement si les DEUX arrêts sont prouvés dans le
 // canton : gare de la liste ZONE10_STATIONS pour un train ; pour un bus/tram, opérateur tpg ET localité genevoise
 // en tête du nom d'arrêt officiel (« Genève, Bel-Air »). Un arrêt français (Saint-Julien, Collonges, Annemasse…)
 // ou inconnu = pas de prix : le trajet relève alors du Léman Pass, non intégré.
 const ZONE10={amount:3.00,currency:'CHF',network:'unireso Tout Genève (zone 10)',validityMinutes:60,
- validFrom:'2025-12-14',validUntil:'2026-12-12',checkedAt:'2026-11-14',source:'https://www.unireso.com/titres-de-transport/'};
+ validFrom:'2026-12-13',validUntil:'2027-12-11',checkedAt:'2026-12-25',source:'https://www.unireso.com/titres-de-transport/'};
 const ZONE10_LOCALITIES=['geneve','geneve-eaux-vives','geneve-champel','geneve-secheron','geneve-aeroport','carouge ge','lancy',
  'lancy-bachet','lancy-pont-rouge','petit-lancy','grand-lancy','chene-bourg','chene-bougeries','thonex','vernier','meyrin','onex',
  'plan-les-ouates','grand-saconnex','le grand-saconnex','cologny','confignon','perly','troinex','bardonnex','croix-de-rozon',
@@ -461,16 +457,17 @@ function zone10Fare(leg){
  else if(leg.mode==='Bus'||leg.mode==='Tram')inside=/^tpg$/i.test(provider)&&zone10Locality(leg.from)&&zone10Locality(leg.to);
  if(!inside)return null;
  return {amount:ZONE10.amount,currency:ZONE10.currency,network:ZONE10.network,validityMinutes:ZONE10.validityMinutes,
-  source:ZONE10.network+' · billet 60 min, 2e classe, prix entier · '+ZONE10.source+' (valable jusqu’au 12/12/2026, vérifié le '+ZONE10.checkedAt+')'};
+  source:ZONE10.network+' · billet 60 min, 2e classe, prix entier · '+ZONE10.source+' (valable jusqu’au 11/12/2027, vérifié le '+ZONE10.checkedAt+')'};
 }
-// LIGNE 272 Annecy – Genève (ALPBUS / Cars Région Haute-Savoie) : grille officielle « Tarification du 14/12/2025 au
-// 12/12/2026 » publiée par les tpg (LIT_272_Grille_tarifaire_20251214_20261212.pdf), relue le 14/11/2026. Le prix
+// LIGNE 272 Annecy – Genève (ALPBUS / Cars Région Haute-Savoie) : grille officielle « Du 13/12/2026 au 11/12/2027 »
+// publiée par les tpg (LIT_grille_tarifaire_20261213_20271211.pdf), lue le 25/12/2026 (matrice identique à 2026).
+// Les trajets internes France ont leur propre prix en zones 3 et 4 (priceFr). Le prix
 // dépend du couple de communes (matrice départ/arrivée du document, extraite case par case et vérifiée symétrique).
 // La commune de chaque arrêt vient de son identifiant officiel dans le flux Oùra (FR:<code INSEE>:ZE:<n°>), recoupé
 // avec la Base Adresse Nationale (docs/sources-tarifs/cars74-271-272-274-arrets.txt). Arrêt inconnu, non recoupé,
 // même commune ou zone Sibra : aucun prix. « combined » = titre couvrant aussi la zone 10 de Genève (voir priceOf).
-const L272={validFrom:'2025-12-14',validUntil:'2026-12-12',checkedAt:'2026-11-14',
- source:'https://www.tpg.ch/sites/default/files/2025-12/LIT_272_Grille_tarifaire_20251214_20261212.pdf',
+const L272={validFrom:'2026-12-13',validUntil:'2027-12-11',checkedAt:'2026-12-25',
+ source:'https://www.tpg.ch/sites/default/files/2026-11/LIT_grille_tarifaire_20261213_20271211.pdf',
  order:['GE','SJ','NEY','BEA','PRE','SBL','AND','COP','CRU','ALL','FIL','PRI','ANN'],
  // Lignes = départ, colonnes = arrivée dans l'ordre ANN PRI FIL ALL CRU COP AND SBL PRE BEA NEY SJ GE.
  rows:{GE:'5 4 4 4 3 3 3 3 L L L L -',SJ:'4 3 3 3 2 2 2 2 P P P P L',NEY:'4 3 3 2 2 1 1 1 P P P P L',BEA:'3 3 3 2 1 1 1 1 P P P P L',
@@ -479,7 +476,8 @@ const L272={validFrom:'2025-12-14',validUntil:'2026-12-12',checkedAt:'2026-11-14
   ANN:'- S S 2 2 3 3 3 3 3 4 4 5'},
  cols:['ANN','PRI','FIL','ALL','CRU','COP','AND','SBL','PRE','BEA','NEY','SJ','GE'],
  // [billet unité Parcours, billet unité Parcours + zone 10] ; P = zone locale 230 ; L = Léman Pass multizones 10+230.
- price:{'1':[1.60,null],'2':[3.80,null],'3':[6.40,9.60],'4':[8.60,11.80],'5':[11.30,14.50],P:[1.60,null],L:[4.80,4.80]},
+ price:{'1':[1.70,null],'2':[4.00,null],'3':[6.40,9.70],'4':[8.60,11.90],'5':[11.30,14.60],P:[1.60,null],L:[4.90,4.90]},
+ priceFr:{'3':6.60,'4':8.90},
  insee:{'74006':'ALL','74009':'AND','74031':'BEA','74088':'COP','74096':'CRU','74201':'NEY','74216':'PRE','74228':'SBL','74282':'FIL'},
  geneva:['6608','6623','6628','6633','6643'],
  annecy:['57539','57834','57835','57866','57867','58714','58715'],pringy:['57836','57837','57875','57876'],
@@ -503,22 +501,23 @@ function line272Fare(leg){
  if(!a||!b)return null;
  const cell=L272.rows[a].split(' ')[L272.cols.indexOf(b)],back=L272.rows[b].split(' ')[L272.cols.indexOf(a)];
  if(cell!==back)return null; // la matrice officielle est symétrique : toute incohérence = pas de prix
- const p=L272.price[cell];if(!p)return null;
+ const t=L272.price[cell];if(!t)return null;
+ const p=a!=='GE'&&b!=='GE'&&L272.priceFr[cell]?[L272.priceFr[cell],null]:t;
  const label=cell==='L'?'Léman Pass multizones 10+230':cell==='P'?'zone locale 230':'zone '+cell+(a==='GE'||b==='GE'?' (billet unité Parcours)':'');
  return {amount:p[0],currency:'EUR',network:'Ligne 272 ALPBUS · '+label,validityMinutes:cell==='L'?90:null,
   ...(p[1]!==null&&(a==='GE'||b==='GE')?{combined:{amount:p[1],covers:ZONE10.network,label:cell==='L'?label:'billet unité Parcours + zone 10'}}:{}),
-  source:'Ligne 272 · '+label+' · grille officielle du 14/12/2025 au 12/12/2026 · '+L272.source+' (vérifiée le '+L272.checkedAt+')'};
+  source:'Ligne 272 · '+label+' · grille officielle du 13/12/2026 au 11/12/2027 · '+L272.source+' (vérifiée le '+L272.checkedAt+')'};
 }
 // Ligne 274 Sallanches – Genève Aéroport (Jacquet / Cars Région Haute-Savoie) : grille officielle « Déplacements
-// transfrontaliers » valable à partir du 14/12/2025. Billet unité Parcours par commune française <> Genève ;
+// transfrontaliers » du 13/12/2026 au 11/12/2027 (dépliant horaires et tarifs, lu le 25/12/2026). Billet unité Parcours par commune française <> Genève ;
 // « Parcours + zone 10 » retenu seulement si le trajet continue dans Genève (priceOf). Commune = code INSEE de
 // l'identifiant officiel d'arrêt, recoupé avec la Base Adresse Nationale. Nangy (multizones 10,210) non recoupé,
 // trajets internes France (matrice couleur) et internes Genève : aucun prix.
-const L274={validFrom:'2025-12-14',validUntil:'2026-12-12',checkedAt:'2026-11-15',
- source:'https://jacquet-autocars.com/wp-content/uploads/2025/11/Grille-tarifaire-TRANSFRONTALIERS-2025-2026.pdf',
+const L274={validFrom:'2026-12-13',validUntil:'2027-12-11',checkedAt:'2026-12-25',
+ source:'https://storage.googleapis.com/is-wp-170-prod/uploads-prod/2026/11/cars_region_haute_savoie_horaires_274_2026-2027.pdf',
  geneva:['6621','6623','6634'],
  zone:{'74128':1,'74241':2,'74304':2,'74311':2,'74042':3,'74276':4,'74183':4,'74256':5},
- price:{1:[4.60,4.90],2:[6.00,6.40],3:[6.40,8.10],4:[7.50,8.20],5:[11.40,14.60]}};
+ price:{1:[4.60,5.00],2:[6.00,6.50],3:[6.40,8.20],4:[7.50,8.30],5:[11.40,14.70]}};
 function line274Fare(leg){
  if(!leg||leg.kind==='walk'||leg.mode!=='Bus'||typeof leg.provider!=='string'||typeof leg.departure!=='string')return null;
  if(!/^cars\s*r[ée]gion\s*haute[- ]savoie$/i.test(leg.provider.trim())||String(leg.line||'').trim()!=='274')return null;
@@ -530,10 +529,10 @@ function line274Fare(leg){
  const z=L274.zone[ga?b:a],p=L274.price[z];if(!p)return null;
  return {amount:p[0],currency:'EUR',network:'Ligne 274 · zone '+z+' (billet unité Parcours)',validityMinutes:null,
   combined:{amount:p[1],covers:ZONE10.network,label:'billet unité Parcours + zone 10'},
-  source:'Ligne 274 · zone '+z+' <> Genève · grille officielle valable à partir du 14/12/2025 · '+L274.source+' (vérifiée le '+L274.checkedAt+')'};
+  source:'Ligne 274 · zone '+z+' <> Genève · grille officielle du 13/12/2026 au 11/12/2027 · '+L274.source+' (vérifiée le '+L274.checkedAt+')'};
 }
 // tpg, lignes urbaines transfrontalières entre Saint-Julien-en-Genevois (zone 230) et le canton de Genève (zone 10) :
-// billet Léman Pass multizones 10+230, 4,80 €, 90 min, tous modes dans les deux zones — même grille officielle 272
+// billet Léman Pass multizones 10+230, 4,90 €, 90 min, tous modes dans les deux zones — même grille officielle 272
 // (« Titre Multizones 10,230 ») et lemanpass.com/tarifs. Seule la localité « Saint-Julien » (nom officiel d'arrêt
 // « Saint-Julien, … ») est prouvée en zone 230 ; Collonges, Archamps, etc. : aucun prix.
 function lemanMultizone230Fare(leg){
@@ -543,13 +542,13 @@ function lemanMultizone230Fare(leg){
  const day=leg.departure.slice(0,10);if(day<L272.validFrom||day>L272.validUntil)return null;
  const head=n=>{const raw=String(typeof n==='string'?n:(n&&typeof n==='object'?(n.name||n.stopName||n.label||''):''));
   return raw.includes(',')?raw.split(',')[0].normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim():'';};
- // Zone 230 officielle = « St-Julien y compris Collonges et Valleiry » (lemanpass.com/tarifs) ; billet 10+230 : 4,80 €
+ // Zone 230 officielle = « St-Julien y compris Collonges et Valleiry » (lemanpass.com/tarifs) ; billet 10+230 : 4,90 €
  // (lemanpass.com/points-de-vente, code 10230). Archamps et autres communes : non prouvé, aucun prix.
  const sj=n=>['saint-julien','collonges','valleiry'].includes(head(n))&&!/douane/i.test(String(n));
  if(!((sj(leg.from)&&zone10Locality(leg.to))||(sj(leg.to)&&zone10Locality(leg.from))))return null;
- return {amount:4.80,currency:'EUR',network:'Léman Pass multizones 10+230',validityMinutes:90,
-  combined:{amount:4.80,covers:ZONE10.network,label:'Léman Pass multizones 10+230'},
-  source:'Léman Pass · billet multizones 10+230, 90 min · https://www.lemanpass.com/points-de-vente/ et '+L272.source+' (vérifié le 2026-11-15)'};
+ return {amount:4.90,currency:'EUR',network:'Léman Pass multizones 10+230',validityMinutes:90,
+  combined:{amount:4.90,covers:ZONE10.network,label:'Léman Pass multizones 10+230'},
+  source:'Léman Pass · billet multizones 10+230, 90 min · https://www.lemanpass.com/points-de-vente/ et '+L272.source+' (vérifié le 2026-12-25)'};
 }
 // STAR'T (Thonon Agglomération) : tarif par zone de l'arrêt. Zone A / zone B = listes officielles de communes
 // (star-t.fr, « Titres & abonnements ») ; chaque arrêt ci-dessous a sa commune (Base Adresse Nationale) ET le

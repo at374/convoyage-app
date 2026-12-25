@@ -467,12 +467,12 @@ test('classement : un horaire programmé plus rapide passe devant un réalisable
 
 test('titre combiné officiel : 272 Parcours + zone 10 compté une fois, tram genevois non repayé',()=>{
  const G=require('../transport-fare-grids.js'),id=(c,z)=>'FR:'+c+':ZE:'+z+':HAUTExSAVOIE';
- const car={kind:'ride',mode:'Bus',provider:'Cars Région Haute-Savoie',line:'272',departure:'2026-11-16T08:00:00+01:00',arrival:'2026-11-16T09:00:00+01:00',gtfsRaw:{from:id('74010','57539'),to:id('6628','58921')}};
- const tram={kind:'ride',mode:'Tram',provider:'TPG',line:'T 12',from:'Lancy-Bachet, gare',to:'Genève, Bel-Air',departure:'2026-11-16T09:05:00+01:00',arrival:'2026-11-16T09:20:00+01:00'};
+ const car={kind:'ride',mode:'Bus',provider:'Cars Région Haute-Savoie',line:'272',departure:'2027-01-15T08:00:00+01:00',arrival:'2027-01-15T09:00:00+01:00',gtfsRaw:{from:id('74010','57539'),to:id('6628','58921')}};
+ const tram={kind:'ride',mode:'Tram',provider:'TPG',line:'T 12',from:'Lancy-Bachet, gare',to:'Genève, Bel-Air',departure:'2027-01-15T09:05:00+01:00',arrival:'2027-01-15T09:20:00+01:00'};
  const alone=H.priceOf({legs:[car]},G.fareFor);assert.deepEqual(alone.amounts,{EUR:11.30});
- const both=H.priceOf({legs:[car,tram]},G.fareFor);assert.equal(both.status,'verified');assert.deepEqual(both.amounts,{EUR:14.50});
- const b80={kind:'ride',mode:'Bus',provider:'TPG',line:'B 80',from:'Saint-Julien, centre',to:'Lancy-Bachet, gare',departure:'2026-11-16T08:30:00+01:00',arrival:'2026-11-16T08:50:00+01:00'};
- assert.deepEqual(H.priceOf({legs:[b80,tram]},G.fareFor).amounts,{EUR:4.80});
+ const both=H.priceOf({legs:[car,tram]},G.fareFor);assert.equal(both.status,'verified');assert.deepEqual(both.amounts,{EUR:14.60});
+ const b80={kind:'ride',mode:'Bus',provider:'TPG',line:'B 80',from:'Saint-Julien, centre',to:'Lancy-Bachet, gare',departure:'2027-01-15T08:30:00+01:00',arrival:'2027-01-15T08:50:00+01:00'};
+ assert.deepEqual(H.priceOf({legs:[b80,tram]},G.fareFor).amounts,{EUR:4.90});
  assert.deepEqual(H.priceOf({legs:[tram]},G.fareFor).amounts,{CHF:3});
 });
 
