@@ -19,7 +19,8 @@ test('Synchro : 1,40 € / 60 min dans la période prouvée (délib. 080-25 C, 7
  const legS=(day='2026-11-16')=>({mode:'Bus',provider:'Synchro Bus',line:'4',from:'Chambéry gare',to:'Technolac',departure:day+'T08:06:00+01:00'});
  const f=G.fareFor(legS());assert.equal(f.amount,1.40);assert.equal(f.currency,'EUR');assert.equal(f.validityMinutes,60);
  assert.match(f.source,/Acte16655|grandchambery/);
- assert.equal(G.fareFor(legS('2027-01-01')),null); // hors période prouvée (recherche à refaire)
+ const r=G.fareFor(legS('2027-01-05'));assert.equal(r.amount,1.40);assert.equal(r.aConfirmer,true);assert.match(r.source,/tarif 2026.*à confirmer/); // choix de Laurent, 25/12
+ assert.equal(G.fareFor(legS('2027-04-01')),null); // au-delà du 31/03/2027 : plus aucun prix
 });
 test('Sibra Annecy : le prix du ticket (2,00 €, 1 h) est connu pour le réseau « Sibra Annecy » (plus de copier-coller)',()=>{
  for(const p of ['Sibra Annecy','SIBRA','Sibra']){

@@ -2880,7 +2880,10 @@ test('Official departmental GTFS agency aliases preserve fare dates and exceptio
  assert.equal(fare('REGION - cars Région Ain','A71').amount,2.3);
  assert.equal(fare('REGION - cars Région Ain','A32'),null);
  assert.equal(fare('REGION - cars Région Ain','A71','2026-12-16','Lyon'),null);
- assert.equal(fare('REGION - cars Région Ain','A71','2027-01-01'),null);
+ assert.equal(fare('REGION - cars Région Ain','A71','2027-01-01').aConfirmer,true); // dernier tarif 2026, à confirmer
+ const H=require('../transport-mission-hub.js');
+ const p=H.priceOf({legs:[{kind:'transit',mode:'Bus',provider:'Synchro Bus',line:'4',departure:'2027-01-05T09:00:00+01:00'}]},G.fareFor);
+ assert.equal(p.status,'a_confirmer');assert.match(p.label,/1,40 € · tarif 2026, à confirmer/); // jamais « verified »
  assert.equal(fare('REGION - cars Région Loire','L12').amount,2.3);
  assert.equal(fare('REGION - cars Région Loire','L12','2027-01-01').amount,4);
  assert.equal(fare('REGION - cars Région Loire','L17'),null);

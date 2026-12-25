@@ -715,6 +715,22 @@ function distribusInflexFare(leg){
  if(!((fr(x)&&ch(y))||(ch(x)&&fr(y))))return null;
  return {amount:day<'2026-12-13'?3.3:3.8,currency:'EUR',network:'Distribus Inflex',validityMinutes:null,source:day<'2026-12-13'?'https://www.distribus.com/se-deplacer/se-rendre-en-suisse':'https://www.distribus.com/actualites/evolution-des-tarifs-des-transports-suisses-compter-du-13-decembre-2026'};
 }
+// 25/12/2026 (choix de Laurent, « A ») : après le 31/12, le dernier prix officiel 2026 reste affiché avec la mention
+// « tarif 2026, à confirmer » tant que le réseau n'a pas été revérifié (jusqu'au 31/03/2027 au plus tard). Ce n'est
+// jamais un prix vérifié. Les réseaux à gratuité selon le jour ne sont pas reportés le week-end.
+function dernierTarif2026(leg,grids,day){
+ if(day<'2027-01-01'||day>'2027-03-31')return null;
+ const line=String(leg.line||'').trim();
+ const c=grids.filter(e=>valid(e)&&e.validUntil==='2026-12-31'&&e.modes.includes(leg.mode)&&new RegExp(e.operatorPattern,'i').test(leg.provider.trim())&&
+  !(typeof e.excludeLines==='string'&&new RegExp(e.excludeLines,'i').test(line))&&
+  !(typeof e.includeLines==='string'&&!new RegExp(e.includeLines,'i').test(line))&&
+  !grids.some(g=>g.network===e.network&&g.validUntil>'2026-12-31'));
+ if(c.length!==1)return null;
+ const e=c[0];
+ if([0,6].includes(new Date(day+'T12:00:00Z').getUTCDay())&&/^(T2C Clermont-Ferrand|SUB Nancy|STAN Nancy|Ginko Besançon|Naolib)$/.test(e.network))return null;
+ return {amount:e.amount,currency:e.currency,network:e.network,validityMinutes:Number.isFinite(e.validityMinutes)?e.validityMinutes:null,aConfirmer:true,
+  source:e.network+' · '+e.product+' · '+e.source+' (tarif 2026, vérifié le '+e.checkedAt+', à confirmer)'};
+}
 function fareFor(leg,grids){
  const inflex=distribusInflexFare(leg);if(inflex)return inflex;
  if(!Array.isArray(grids))grids=GRIDS;
@@ -741,6 +757,7 @@ function fareFor(leg,grids){
   day>=e.validFrom&&day<=e.validUntil&&
   !(typeof e.excludeLines==='string'&&new RegExp(e.excludeLines,'i').test(String(leg.line||'').trim()))&&
   !(typeof e.includeLines==='string'&&!new RegExp(e.includeLines,'i').test(String(leg.line||'').trim())));
+ if(!matches.length)return dernierTarif2026(leg,grids,day);
  if(matches.length!==1)return null; // ambiguïté = pas de prix
  const e=matches[0];
  if(e.network==='T2C Clermont-Ferrand'){const m=String(leg.departure).match(/T(\d{2}):(\d{2})/);const dow=new Date(day+'T12:00:00Z').getUTCDay();if(!m&&[0,1,6].includes(dow))return null;const minutes=m?Number(m[1])*60+Number(m[2]):0;if(dow===0||(dow===6&&minutes>=255)||(dow===1&&minutes<90))return {amount:0,currency:'EUR',network:e.network,validityMinutes:null,source:'Week-end gratuit · https://www.t2c.fr/page/la-gratuite-les-samedis-et-dimanches'};}

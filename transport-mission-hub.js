@@ -902,7 +902,9 @@ function priceOf(j,fareFor){
  const order=o=>Object.entries(o).sort((a,b)=>a[0]===b[0]?0:a[0]==='EUR'?-1:1);
  if(missingSources.length)return {status:'unknown',amounts,label:'Prix à confirmer',missingSources:[...new Set(missingSources)],
   partial:Object.keys(amounts).length?order(amounts).map(([c,v])=>fmt(v,c)).join(' + '):null,sources,legFares};
- return {status:'verified',amounts,label:order(amounts).map(([c,v])=>fmt(v,c)).join(' + ')||'0,00 €',missingSources:[],sources:[...new Set(sources)],legFares};
+ const label=order(amounts).map(([c,v])=>fmt(v,c)).join(' + ')||'0,00 €';
+ if(legFares.some(f=>f&&f.aConfirmer))return {status:'a_confirmer',amounts,label:label+' · tarif 2026, à confirmer',missingSources:[],sources:[...new Set(sources)],legFares};
+ return {status:'verified',amounts,label,missingSources:[],sources:[...new Set(sources)],legFares};
 }
 // Valeur de tri en euros : on ne convertit pas les CHF (pas de taux inventé) ; CHF trié après EUR.
 function priceSortKey(p){if(p.status==='free')return 0;if(p.status!=='verified')return Infinity;
