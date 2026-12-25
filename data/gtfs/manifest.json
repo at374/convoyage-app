@@ -6135,8 +6135,8 @@
    "trips": 18,
    "license": "Licence Ouverte 2.0",
    "publisher": "Communauté de communes Cœur de Loire",
-   "source_sha256": "54b5e69f3da6f5dbb349f3923c209bb62a554769d99d77d645e484ca65bb4df5",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00",
+   "source_sha256": "7d7117c0619e19952a9835b1b53e93987b0ef538dfe9287ee84260b4f6babe45",
+   "refreshedAt": "2026-12-25T14:54:50.847861+00:00",
    "routes": 2,
    "stop_times": 531,
    "stops": 42
@@ -9982,8 +9982,8 @@
     48.318,
     -0.594489
    ],
-   "source_sha256": "005c252b425b3aba247f69a64ed06e2347a57bbd976f3449b36330cfa491be2a",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "source_sha256": "e4dcaa37c84ba062a93b400e0140146c39178fa5d3935615f321ef8138857a53",
+   "refreshedAt": "2026-12-25T14:54:50.847861+00:00"
   },
   "reseau-urbain-mio": {
    "network": "Réseau urbain Mio",
@@ -10526,8 +10526,8 @@
     43.450946,
     6.342521
    ],
-   "source_sha256": "a163040cb44bec1ce8e553246a6773770382c0758e138444ac9849d76d113a52",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "source_sha256": "5026e395f3e801b03538fe2fadc04ed16d718926329aa55a261795e92ceb136c",
+   "refreshedAt": "2026-12-25T14:54:50.847861+00:00"
   },
   "palm-a-la-demande": {
    "network": "Palm à la demande",
@@ -10718,8 +10718,8 @@
     46.654995,
     -0.21674
    ],
-   "source_sha256": "8c86d193de45d8a8e1291f6e6386bb36cdfb7b3aa89a4bef839d82e0490b0fb8",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "source_sha256": "43c27bbb5c86384b9db5a11100831381afd23e3f2c094b2425007dfc3a5fb044",
+   "refreshedAt": "2026-12-25T14:54:50.847861+00:00"
   },
   "reseau-urbain-qub": {
    "network": "Réseau urbain Qub",
@@ -10814,8 +10814,8 @@
     46.205818,
     -1.355311
    ],
-   "source_sha256": "4fbbe16fdc0cb3645f4b15c104ffa866c9e866f8d9b9b87cb516218e71ebae64",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "source_sha256": "8e711a7da974665ab5f9c6d63151dac2effb5f94503a9ea9754616a5f96b3212",
+   "refreshedAt": "2026-12-25T14:54:50.847861+00:00"
   },
   "reseau-urbain-rezo-bus": {
    "network": "Réseau urbain REZO'BUS",
@@ -10846,8 +10846,8 @@
     49.659918,
     0.771478
    ],
-   "source_sha256": "9a9ac52842fe80408abf0a04665c3693db3f46490c02902353dd0f07feafdb16",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "source_sha256": "f91cc39aff15fbce45935d0d1af41c4552e6d38790be7d406f67725b362513a1",
+   "refreshedAt": "2026-12-25T14:54:50.847861+00:00"
   },
   "reseau-urbain-rubis": {
    "network": "Réseau urbain Rubis",
@@ -11326,8 +11326,8 @@
     48.883379,
     2.507094
    ],
-   "source_sha256": "a7ecd71ea6c7c9982abc1a276b0d4caa30dda252ff4cf51b51c8b79ea1b4d7e0",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "source_sha256": "4443bdc474ad60829e2148b324659e38897397a949f31462824257aeafb9d243",
+   "refreshedAt": "2026-12-25T14:54:50.847861+00:00"
   },
   "reseau-urbain-tiva": {
    "network": "Réseau urbain TIVA",
@@ -11870,8 +11870,8 @@
     45.496105,
     7.011363
    ],
-   "source_sha256": "ea572efc47b987b95efc4bb66ceb594363eb72e5a305c18cad1e4dd782189f34",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "source_sha256": "aaf67115b2a060bdb5688ffd7ce71c941a02aabdc2d6aa97f6bdd452a151423c",
+   "refreshedAt": "2026-12-25T14:54:50.847861+00:00"
   },
   "reseau-interurbain-mobigo": {
    "network": "Réseau interurbain Mobigo",
@@ -11998,8 +11998,8 @@
     46.6358,
     3.44591975
    ],
-   "source_sha256": "1812b7a14b80d61c84da275ca19546be5598d05af935ddf47a21b933b34e3a0f",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "source_sha256": "6cc413ae7624e729449fc151a48f9c0b5b3587db42d812c751d3f1b15448f98a",
+   "refreshedAt": "2026-12-25T14:54:50.847861+00:00"
   },
   "zou-intermetropole": {
    "network": "ZOU ! Intermétropole",
@@ -12988,8 +12988,8 @@
     43.068908,
     0.227316
    ],
-   "source_sha256": "86cef7f6c3d1b0c458ac48da43c16add5e77061cf18f123f61f69cf9460098e6",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "source_sha256": "5ab3597e7636da5fe8ea2d0bff9bff33c79e37482cf73be7ce7fd1a2c55fd791",
+   "refreshedAt": "2026-12-25T14:54:50.847861+00:00"
   },
   "navettes-du-giffre": {
    "network": "Navettes du Giffre",
@@ -13052,8 +13052,8 @@
     45.096928,
     6.084444
    ],
-   "source_sha256": "c981bcfe48795e26b5d126b9bd01f323cfbca31f1e06a8e8cea822569f87c0d0",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "source_sha256": "679a15af42fd4a1bd27c431f927b8e51f408e34fc0f539fc593510842145b146",
+   "refreshedAt": "2026-12-25T14:54:50.847861+00:00"
   },
   "navettes-hivernales-des-2-alpes": {
    "network": "Navettes hivernales des 2 Alpes",
@@ -13148,8 +13148,8 @@
     45.51044,
     6.965949
    ],
-   "source_sha256": "74b1b701dedb305b158a12e0471867dbae82e3ae4c03d2f6dc4c19e8032f804f",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "source_sha256": "d03cc12ea77426653d483090ddaec33dc2e89e46606ce1649338e96a758a6680",
+   "refreshedAt": "2026-12-25T14:54:50.847861+00:00"
   },
   "reseau-interurbain-aisne-02": {
    "network": "Réseau interurbain - Aisne (02)",
@@ -13532,8 +13532,8 @@
     47.97502087346166,
     -1.2233189331739092
    ],
-   "source_sha256": "abe91e32f46652be8fb0c7563f0a66e24a731f2534ddc69f19b9f55cbf34320e",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "source_sha256": "6029d8a68a79aefb9620dc7d933e2a0ad6904f9c7728d4df12f2aa54725b5e32",
+   "refreshedAt": "2026-12-25T14:54:50.847861+00:00"
   },
   "reseau-national-trenitalia-france": {
    "network": "Réseau national Trenitalia France",
@@ -14140,8 +14140,8 @@
     45.822612,
     -0.375518
    ],
-   "source_sha256": "8a142ced82ceaf2d6ff8c574195f5c2dcd96742d471bd9000cdbc375892a4bee",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "source_sha256": "c6cf9fb3791b0e598fa71b374eb0794659da3c0a47679800a0de9cdcce1d22de",
+   "refreshedAt": "2026-12-25T14:54:50.847861+00:00"
   },
   "reseau-urbain-cabus": {
    "network": "Réseau urbain CABUS",
@@ -14266,8 +14266,8 @@
     43.882607,
     5.105504
    ],
-   "source_sha256": "6e94f75454be70648517fe291b73fea7a7ede52f1a37d5d9632549cd265e3c7c",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "source_sha256": "642ddd2cb872e2cba8174745063d8ed3a4fabf8f3d4dc16d9d3586108db76617",
+   "refreshedAt": "2026-12-25T14:54:50.847861+00:00"
   },
   "reseau-urbain-compagnie-d-autobus-de-monaco": {
    "network": "Réseau urbain Compagnie d'Autobus de Monaco",
@@ -15560,8 +15560,8 @@
    "resource": "Horaires théoriques du réseau Bordeaux - Navettes aéroport - 30 Direct (GTFS)",
    "license": "odc-odbl",
    "publisher": "Zenbus",
-   "source_sha256": "01bf2ff0c4a89f7097f932ea77e2866c30a814661e672935ebb1563cee91786c",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "source_sha256": "b8181456c2fc709aa04884ad696e256841a27ba2b63599447090aa445ab227b3",
+   "refreshedAt": "2026-12-25T14:54:50.847861+00:00"
   },
   "ge-tgl-longwy-regulier": {
    "network": "TGL Longwy",
