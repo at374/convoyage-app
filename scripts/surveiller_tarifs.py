@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Surveille chaque jour les grilles officielles de péage et les dates de validité des tarifs de transport.
+"""Surveille chaque jour les grilles officielles de péage, les pages de prix des transports et leurs dates de validité.
 
 25/12/2026 (Laurent : « tous les transports et les péages doivent être mis à jour très régulièrement »).
 Ce script ne change AUCUN prix : un tarif publié est relu sur sa source avant d'être intégré. Il signale
@@ -16,6 +16,15 @@ def sources(overlay='peages-overlay.json'):
         urls = json.load(f)['u']
     found = [m.group(0).rstrip('.,;)') for u in urls for m in [re.match(r'https?://\S+', u)] if m]
     return sorted(u for u in set(found) if len(u.split('/')) > 3 and u.split('/', 3)[3])
+
+
+def grid_sources(path='transport-fare-grids.js'):
+    """25/12/2026 : pages officielles des prix de transport citées par les grilles (un changement de prix
+    avant la date de fin doit aussi être signalé, pas seulement l'expiration)."""
+    with open(path, encoding='utf-8') as f:
+        text = f.read()
+    found = re.findall(r"""source['"]?\s*:\s*['"](https?://[^'"\s]+)""", text)
+    return sorted(set(u.rstrip('.,;)') for u in found))
 
 
 def fingerprint(body, content_type):
@@ -77,7 +86,7 @@ def main():
             previous = json.load(f)
     except FileNotFoundError:
         previous = {}
-    urls = sources()
+    urls = sorted(set(sources()) | set(grid_sources()))
     state, changed, unreachable, unreadable = check(urls, previous)
     old_grids = expiring()
     lines = ['# Surveillance des tarifs officiels', '', 'Exécution du %s. %d sources suivies, %d lues.'

@@ -27,5 +27,19 @@ class Watch(unittest.TestCase):
         os.unlink(f.name)
 
 
+
+
+class SourcesTransportTest(unittest.TestCase):
+    def test_les_pages_de_prix_des_transports_sont_suivies(self):
+        import os, sys
+        racine = os.path.join(os.path.dirname(__file__), '..', '..')
+        sys.path.insert(0, os.path.join(racine, 'scripts'))
+        import surveiller_tarifs
+        urls = surveiller_tarifs.grid_sources(os.path.join(racine, 'transport-fare-grids.js'))
+        self.assertGreater(len(urls), 80)
+        self.assertTrue(any('tac-mobilites.fr' in u for u in urls))
+        self.assertTrue(all(u.startswith('http') for u in urls))
+
+
 if __name__ == '__main__':
     unittest.main()
