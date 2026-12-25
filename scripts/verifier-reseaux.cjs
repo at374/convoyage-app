@@ -97,6 +97,22 @@ for(const p of pairs){
  const r={id:p.id+(p.jour?' ('+p.jour+')':''),file:p.file,trips:p.trips,statut:'',detail:''};
  if(p.status==='calendrier_expire'){r.statut='EXPIRÉ';r.detail='Dernière date de validité publiée : '+p.last_service_date+' ; aucun trajet validé';rows.push(r);continue;}
  if(p.error){r.statut='ÉCHEC';r.detail=p.error;rows.push(r);continue;}
+ // 25/12/2026 : amp-referentiel et palmbus-cannes (seuls réseaux du corpus à dépasser 20 Mo de zip brut,
+ // ~463 Mo et ~198 Mo une fois décompressés) ont fait planter ce script en production (« JavaScript heap
+ // out of memory », run CI 51707544565) — lecture intégrale de tous les .txt en mémoire (ligne suivante)
+ // puis gtfs.buildIndex() sur des centaines de Mo, répété pour chaque variante jour (3× pour ces deux
+ // réseaux), en plus des ~1780 autres réseaux déjà traités dans le même processus Node. Les mêmes deux
+ // réseaux sont par ailleurs déjà bloqués côté application pour la même raison de volumétrie, en attente
+ // d'une décision de Laurent (filtrage par zone vs relèvement du plafond mémoire) — voir le commentaire du
+ // même jour dans transport-mission-hub.js. En attendant, on ne tente plus l'analyse complète ici : mieux
+ // vaut un statut explicite que de faire échouer la vérification de ~1780 autres réseaux.
+ const rawBytes=(()=>{try{return fs.statSync(path.join(ROOT,'data','gtfs',p.file)).size;}catch{return 0;}})();
+ const SAFE_RAW_BYTES=25*1024*1024;// tout le reste du corpus est ≤20 Mo brut ; marge avant ce seuil
+ if(rawBytes>SAFE_RAW_BYTES){
+  r.statut='NON VÉRIFIÉ';
+  r.detail='fichier trop volumineux pour l\u2019analyse automatique ('+(rawBytes/1024/1024).toFixed(1)+' Mo brut) ; décision en attente (filtrage par zone vs relèvement du plafond mémoire), voir transport-mission-hub.js';
+  rows.push(r);continue;
+ }
  try{
   const dir=fs.mkdtempSync('/tmp/vr-');
   cp.execFileSync('unzip',['-q','-o',path.join(ROOT,'data','gtfs',p.file),'-d',dir]);
@@ -136,6 +152,7 @@ for(const p of pairs){
 const ok=rows.filter(r=>r.statut==='OK').length;
 const expired=rows.filter(r=>r.statut==='EXPIRÉ').length;
 const failed=rows.filter(r=>r.statut==='ÉCHEC').length;
+const unchecked=rows.filter(r=>r.statut==='NON VÉRIFIÉ').length;
 // Un même fichier peut apparaître sur plusieurs lignes (variantes semaine/samedi/dimanche) : le tarif est une
 // propriété du réseau, pas du jour, donc on ne le compte/liste qu'une fois par fichier.
 const fareGapsByFileDedup=new Map();
@@ -143,7 +160,7 @@ for(const r of rows)if(r.statut==='OK'&&r.tarif==='inconnu'&&!fareGapsByFileDedu
  fareGapsByFileDedup.set(r.file,{id:r.id.replace(/\s*\([^)]*\)$/,''),file:r.file,detail:r.tarifDetail});
 const fareGaps=[...fareGapsByFileDedup.values()];
 const L=['# Vérification de bout en bout des réseaux locaux','','Généré le '+new Date().toISOString().slice(0,10)+' par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche ; pour les réseaux OK, un tarif réel est aussi redemandé à fareFor() (grille ou règle spéciale) ou recherché en GTFS Fares V1 natif.','',
- '**'+ok+' / '+rows.length+' contrôles réussis ; '+expired+' calendriers expirés ; '+failed+' échecs ; '+fareGaps.length+' réseau(x) OK sans tarif connu.**','','| Réseau | Fichier | Courses | Statut | Détail | Tarif |','|---|---|---|---|---|---|'];
+ '**'+ok+' / '+rows.length+' contrôles réussis ; '+expired+' calendriers expirés ; '+failed+' échecs ; '+unchecked+' non vérifié(s) (fichier trop volumineux) ; '+fareGaps.length+' réseau(x) OK sans tarif connu.**','','| Réseau | Fichier | Courses | Statut | Détail | Tarif |','|---|---|---|---|---|---|'];
 for(const r of rows)L.push('| '+[r.id,r.file,r.trips||'',r.statut,r.detail,r.statut==='OK'?(r.tarif==='connu'?'connu':'**inconnu**'):''].join(' | ')+' |');
 fs.writeFileSync(out,L.join('\n')+'\n');
 // 24/12/2026 (Laurent : « tous les moteurs doivent être mis à jour régulièrement pour ne pas bloquer, tu dois
@@ -155,11 +172,11 @@ fs.writeFileSync(out,L.join('\n')+'\n');
 // contenu de ce script (qui continue d'échouer avec le code 1 ci-dessous, inchangé).
 const jsonOut=out.replace(/\.md$/,'.json');
 fs.writeFileSync(jsonOut,JSON.stringify({
- generatedAt:new Date().toISOString(),ok,expired,failed,total:rows.length,
+ generatedAt:new Date().toISOString(),ok,expired,failed,unchecked,total:rows.length,
  problems:rows.filter(r=>r.statut!=='OK').map(r=>({id:r.id,file:r.file,statut:r.statut,detail:r.detail})),
  fareGaps
 },null,1)+'\n');
-console.log(ok+'/'+rows.length+' OK');for(const r of rows.filter(r=>r.statut!=='OK'))console.log('ÉCHEC',r.id,r.detail);
+console.log(ok+'/'+rows.length+' OK');for(const r of rows.filter(r=>r.statut!=='OK'))console.log(r.statut,r.id,r.detail);
 if(fareGaps.length)console.log(fareGaps.length+' réseau(x) OK sans tarif connu :');for(const g of fareGaps)console.log('  TARIF INCONNU',g.id,g.detail);
 // Le code de sortie reste fondé uniquement sur les horaires (objet historique de ce script) : un tarif manquant
 // est signalé (Markdown, JSON, puis Issue GitHub via alerter-reseaux.cjs) mais ne doit jamais, à lui seul, être

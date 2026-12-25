@@ -16,7 +16,12 @@ const VERSION='hub-20261211-early-local-transit-and-real-walks';
 // à défaut, par nom de fichier dans l'URL), le chargement échouerait avec « GTFS exceeds size limit »
 // malgré un téléchargement réussi (cf. correctif du même jour dans scripts/build_regional_gtfs.py). Jamais
 // de hausse globale de la limite : seulement ces deux réseaux.
-const LARGE_LOCAL_FEED_ARCHIVE_BYTES={'amp-referentiel':50*1024*1024,'palmbus-cannes':50*1024*1024};
+// Attention : deux schémas d'identifiants coexistent pour le même réseau — 'palmbus_cannes' (underscore,
+// LOCAL_GTFS_NETWORKS ci-dessous, utilisé par le hub/worker pour l'id de réseau) et 'palmbus-cannes'
+// (tiret, nom de fichier .zip et id interne de scripts/build_regional_gtfs.py/manifest.json). Les deux
+// clés sont listées ici pour couvrir à la fois les lookups par id (P['local_'+id], n.id côté worker) et
+// par nom de fichier (maxArchiveBytesForUrl ci-dessous).
+const LARGE_LOCAL_FEED_ARCHIVE_BYTES={'amp-referentiel':50*1024*1024,'palmbus-cannes':50*1024*1024,'palmbus_cannes':50*1024*1024};
 const maxArchiveBytesForUrl=url=>{
  const m=/\/([\w-]+)\.zip(?:\?|$)/.exec(String(url||''));
  return m?LARGE_LOCAL_FEED_ARCHIVE_BYTES[m[1]]:undefined;

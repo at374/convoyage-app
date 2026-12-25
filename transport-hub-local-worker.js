@@ -29,8 +29,10 @@ const feeds=new Map();
 let readyFeedLimit=8;
 // 25/12/2026 : voir le commentaire jumeau dans transport-mission-hub.js (P['local_'+id]) — amp-referentiel
 // et palmbus-cannes dépassent la limite d'archive par défaut du chargeur (20 Mo) ; dérogation ciblée à ces
-// deux seuls réseaux, jamais une hausse globale.
-const LARGE_LOCAL_FEED_ARCHIVE_BYTES={'amp-referentiel':50*1024*1024,'palmbus-cannes':50*1024*1024};
+// deux seuls réseaux, jamais une hausse globale. 'palmbus_cannes' (underscore) est l'id réel utilisé par
+// LOCAL_GTFS_NETWORKS/n.id ici ; 'palmbus-cannes' (tiret) est gardé aussi par sécurité (id interne du
+// script de build / nom de fichier).
+const LARGE_LOCAL_FEED_ARCHIVE_BYTES={'amp-referentiel':50*1024*1024,'palmbus-cannes':50*1024*1024,'palmbus_cannes':50*1024*1024};
 const downloads=new Map();
 const cacheFetch=async(url,init)=>{
  if(!self.caches||!/\/data\/gtfs\/[^/?]+\.zip(\?|$)/.test(String(url)))return fetch(url,init);
