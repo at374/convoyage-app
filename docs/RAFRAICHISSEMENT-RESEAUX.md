@@ -1,0 +1,349 @@
+# Rafraîchissement des réseaux importés
+
+Exécution du 25/12/2026 13:16 (UTC).
+
+actualisé : 127 · inchangé : 63 · conservé : 169 · manuel : 39
+
+## Ancien fichier conservé
+
+- `aix-lebus` : source injoignable ou illisible : extrait trop volumineux (17049237 octets)
+- `aix-lecar` : source injoignable ou illisible : extrait trop volumineux (17049237 octets)
+- `allauch` : source injoignable ou illisible : extrait trop volumineux (17049237 octets)
+- `bretagne-aleop-cotes-armor` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-aleop-finistere` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-aleop-ille-et-vilaine` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-aleop-morbihan` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-arbus-landerneau` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-auraybus` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-bibus-brest` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-coralie-concarneau` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-distribus-lamballe` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-guingamp-paimpol` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-izilo-lorient` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-kiceo-vannes` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-lineotim-morlaix` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-lineotim-periurbain` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-mat-saint-malo` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-pondibus-pontivy` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-qub-quimper` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-riv-ploermel` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-star-rennes` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-surf-fougeres` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-tbk-quimperle` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-tilt-lannion` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-tub-saint-brieuc` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `bretagne-tudbus-douarnenez` : source injoignable ou illisible : extrait trop volumineux (20160384 octets)
+- `cassis-carnoux-roquefort` : source injoignable ou illisible : extrait trop volumineux (17049237 octets)
+- `cote-bleue` : source injoignable ou illisible : extrait trop volumineux (17049237 octets)
+- `envia` : source injoignable ou illisible : extrait trop volumineux (17049237 octets)
+- `est-etang` : source injoignable ou illisible : extrait trop volumineux (17049237 octets)
+- `gemenos` : source injoignable ou illisible : extrait trop volumineux (17049237 octets)
+- `idfm-idfm-1046` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1048` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1049` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1050` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1051` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1052` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1054` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1055` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1056` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1057` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1058` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1059` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1060` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1061` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1062` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1063` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1064` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1065` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1068` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1069` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1070` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1071` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1072` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1073` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1074` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1075` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1076` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1077` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1078` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1079` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1080` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1081` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1082` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1083` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1085` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1086` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1087` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1088` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1089` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1090` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1091` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1092` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1093` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1094` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1095` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1096` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1097` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1098` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1099` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-1100` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-593` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-64` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-71` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-78` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-885` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-043` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01371` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01372` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01373` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01374` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01375` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01376` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01377` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01378` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01379` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01380` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01381` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01382` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01383` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01384` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01385` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01386` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01387` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01388` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01389` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01390` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01391` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01679` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01684` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01774` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01794` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c01795` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-100-route-idfm-c02534` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-1042` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-1044` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-1047-route-idfm-c02344` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-1047-route-idfm-c02469` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-1047-route-idfm-c02529` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-1054` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-1055-route-idfm-c02896` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-1057` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `idfm-idfm-operator-231` : source multi-réseaux avec tables spéciales : reprise manuelle
+- `jvmalin-agglobus-bourges` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-amelys-montargis` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-azalys-blois` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-fil-bleu-tours` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-filibus-chartres` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-horizon-chateauroux` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-le-bus-amboise` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-linead-dreux` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-move-vendomois` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-nosbus-nogent` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-remi-18` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-remi-28` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-remi-36` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-remi-37` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-remi-41` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-remi-45` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-tao-orleans` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-tigr-issoudun` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `jvmalin-vib-vierzon` : source injoignable ou illisible : extrait trop volumineux (14830588 octets)
+- `la-ciotat` : source injoignable ou illisible : extrait trop volumineux (17049237 octets)
+- `ler-zou` : source injoignable ou illisible : extrait trop volumineux (17049237 octets)
+- `marseille` : source injoignable ou illisible : extrait trop volumineux (17049237 octets)
+- `metropole-lecar` : source injoignable ou illisible : extrait trop volumineux (17049237 octets)
+- `mistral-telepherique-faron` : aucune course dans les 14 prochains jours
+- `ouest-etang` : source injoignable ou illisible : extrait trop volumineux (17049237 octets)
+- `pdl-aleop-ler` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-aleop-loire-atlantique` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-aleop-maine-et-loire` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-aleop-mayenne` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-aleop-sarthe` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-aleop-vendee` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-brevibus` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-choletbus` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-heoh-clisson` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-illygo` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-impulsyon-la-roche` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-irigo-angers` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-naolib-nantes` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-oleane-les-sables` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-reso-sable` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-sovetours` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-tul-laval` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `pdl-yceo-saint-nazaire` : source injoignable ou illisible : extrait trop volumineux (15632478 octets)
+- `reseau-urbain-et-scolaire-lila-presqu-ile` : les tarifs publiés disparaîtraient
+- `salon` : source injoignable ou illisible : extrait trop volumineux (17049237 octets)
+
+## À suivre à la main
+
+- `arc-1600-1800` : la source ne renvoie pas une archive GTFS
+- `arc-1600-2000` : la source ne renvoie pas une archive GTFS
+- `arc-chantel` : la source ne renvoie pas une archive GTFS
+- `arc-courbaton` : la source ne renvoie pas une archive GTFS
+- `arlysere-alti21-dimanches` : la source ne renvoie pas une archive GTFS
+- `bourg-landry` : la source ne renvoie pas une archive GTFS
+- `bourg-seez` : source non GTFS (fiche horaire) : https://seez.fr/wp-content/uploads/FH-LigneC-2026-2027-HD.pdf
+- `les-deux-alpes-express` : source non GTFS (fiche horaire) : https://www.mairie2alpes.fr/wp-content/uploads/2026/11/HIV-26-27_LES-2-ALPES_SAISONS-COMBINEES_LIGNE-1.pdf
+- `peisey-nordic-express` : source non GTFS (fiche horaire) : https://www.peisey-vallandry.com/brochures-plans.html
+- `plagne-altitude` : source non GTFS (fiche horaire) : https://www.la-plagne.com/sites/default/files/brochures/pdf/PLAGNE%20CENTRE%20%20PLAGNE%201800%20%20PLAGNE%20BELLECOTE%20hiver%202026%202027.pdf
+- `plagne-montalbert` : source non GTFS (fiche horaire) : https://www.la-plagne.com/sites/default/files/brochures/pdf/Affiche%20navette%20gratuite%20saison%20hiver%202026-2027.pdf
+- `sainte-foy-village` : source non GTFS (fiche horaire) : https://www.saintefoy-tarentaise.fr/wp-content/uploads/2026/11/Horaire-navette-Sainte-Foy-hiver.pdf
+- `sainte-foy-villaroger` : source non GTFS (fiche horaire) : https://www.saintefoy-tarentaise.fr/wp-content/uploads/2026/11/Horaire-navette-Sainte-Foy-hiver.pdf#page=2
+- `savoie-s30` : la source ne renvoie pas une archive GTFS
+- `savoie-s31` : la source ne renvoie pas une archive GTFS
+- `savoie-s32` : la source ne renvoie pas une archive GTFS
+- `savoie-s33` : la source ne renvoie pas une archive GTFS
+- `savoie-s34` : la source ne renvoie pas une archive GTFS
+- `savoie-s35` : la source ne renvoie pas une archive GTFS
+- `savoie-s40` : la source ne renvoie pas une archive GTFS
+- `savoie-s41` : la source ne renvoie pas une archive GTFS
+- `savoie-s42` : la source ne renvoie pas une archive GTFS
+- `savoie-s50-s51` : la source ne renvoie pas une archive GTFS
+- `savoie-s52` : la source ne renvoie pas une archive GTFS
+- `savoie-s53` : la source ne renvoie pas une archive GTFS
+- `savoie-s63` : la source ne renvoie pas une archive GTFS
+- `savoie-s64` : la source ne renvoie pas une archive GTFS
+- `savoie-s66` : la source ne renvoie pas une archive GTFS
+- `savoie-s70` : la source ne renvoie pas une archive GTFS
+- `savoie-s71` : source non GTFS (fiche horaire) : https://www.altibus.com/wp-content/uploads/S71-Aime-La-Plagne-station.pdf
+- `savoie-s71-matin` : la source ne renvoie pas une archive GTFS
+- `savoie-s72` : source non GTFS (fiche horaire) : https://www.altibus.com/wp-content/uploads/S72-Landry-Montchavin-Les-Coches.pdf
+- `savoie-s80` : source non GTFS (fiche horaire) : https://www.larosiere.net/wp-content/uploads/2026/10/horaires-26-27-VD.pdf
+- `savoie-s81` : la source ne renvoie pas une archive GTFS
+- `seez-ecudets` : source non GTFS (fiche horaire) : https://seez.fr/wp-content/uploads/Horaires-de-la-navette-Ecudets-hiver-26-27.pdf
+- `tignes-1550-hiver` : source non GTFS (fiche horaire) : https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_1550_HIVER.pdf
+- `tignes-1800-hiver` : source non GTFS (fiche horaire) : https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_1800_HIVER.pdf
+- `tignes-2100-hiver` : source non GTFS (fiche horaire) : https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_2100_HIVER.pdf
+- `urbus-saint-claude` : source non GTFS (fiche horaire) : https://www.urbus.fr/wp-content/uploads/2025/03/Depliant-Ligne-1-10032025.pdf
+
+## Actualisés
+
+- `aleop-ter` : 3 lignes, 85 courses
+- `aura-coqueligo-tad` : 4 lignes, 32 courses
+- `aura-rubis-cv` : 120 lignes, 1528 courses
+- `cars-region-nouvelle-aquitaine` : 279 lignes, 4444 courses
+- `cff` : 1 lignes, 61 courses
+- `fluo-grand-est` : 2163 lignes, 11889 courses
+- `forbus-forbach` : 32 lignes, 589 courses
+- `ge-tgl-longwy-regulier` : 47 lignes, 381 courses
+- `hdf-ca2bm-regulier` : 10 lignes, 155 courses
+- `hdf-corolis-cars` : 27 lignes, 258 courses
+- `hdf-hopbus-regulier` : 10 lignes, 179 courses
+- `hdf-lyneo-regulier` : 50 lignes, 292 courses
+- `hdf-marineo-regulier` : 49 lignes, 1498 courses
+- `hdf-mouveo-saint-omer` : 7 lignes, 407 courses
+- `hdf-nord-avesnois` : 54 lignes, 738 courses
+- `hdf-nord-cambresis` : 28 lignes, 456 courses
+- `hdf-nord-pevele` : 39 lignes, 1303 courses
+- `hdf-oise-valois` : 35 lignes, 298 courses
+- `hdf-stibus-regulier` : 115 lignes, 2019 courses
+- `hdf-tic-cars` : 12 lignes, 67 courses
+- `hdf-tohm-regulier` : 10 lignes, 204 courses
+- `hdf-tuc-regulier` : 40 lignes, 752 courses
+- `lignes-d-azur` : 111 lignes, 29744 courses
+- `lio-interurbain-occitanie` : 313 lignes, 6930 courses
+- `montelibus` : 28 lignes, 1768 courses
+- `navette-saisonniere-meribus` : 6 lignes, 389 courses
+- `navettes-bagneres-de-bigorre-la-mongie` : 1 lignes, 77 courses
+- `navettes-hivernales-de-l-alpe-d-huez` : 3 lignes, 40 courses
+- `navettes-hivernales-des-2-alpes` : 8 lignes, 322 courses
+- `navettes-hivernales-skibus-courchevel` : 14 lignes, 965 courses
+- `navettes-saisonnieres-tignes` : 4 lignes, 301 courses
+- `navettes-saisonnieres-val-d-isere` : 5 lignes, 415 courses
+- `neobus` : 1 lignes, 166 courses
+- `optymo-suburbain` : 41 lignes, 990 courses
+- `optymo-urbain` : 8 lignes, 2299 courses
+- `palm-a-la-demande` : 7 lignes, 1176 courses
+- `papillon-cosne` : 2 lignes, 18 courses
+- `reseau-interurbain-aisne-02` : 73 lignes, 891 courses
+- `reseau-interurbain-breizhgo-ter` : 97 lignes, 2887 courses
+- `reseau-interurbain-et-scolaire-nord-59` : 47 lignes, 1051 courses
+- `reseau-interurbain-et-scolaire-oise-60` : 133 lignes, 1545 courses
+- `reseau-interurbain-fluo-grand-est-ardennes-08` : 266 lignes, 836 courses
+- `reseau-interurbain-fluo-grand-est-aube-10` : 12 lignes, 160 courses
+- `reseau-interurbain-fluo-grand-est-bas-rhin-67` : 49 lignes, 1723 courses
+- `reseau-interurbain-fluo-grand-est-haut-rhin-68` : 360 lignes, 2286 courses
+- `reseau-interurbain-fluo-grand-est-haute-marne-52` : 198 lignes, 569 courses
+- `reseau-interurbain-fluo-grand-est-marne-51` : 9 lignes, 130 courses
+- `reseau-interurbain-fluo-grand-est-meurthe-et-moselle-5` : 223 lignes, 988 courses
+- `reseau-interurbain-fluo-grand-est-meuse-55` : 296 lignes, 1167 courses
+- `reseau-interurbain-fluo-grand-est-moselle-57` : 423 lignes, 2728 courses
+- `reseau-interurbain-fluo-grand-est-vosges-88` : 327 lignes, 1302 courses
+- `reseau-interurbain-mobigo` : 20 lignes, 228 courses
+- `reseau-interurbain-pas-de-calais-62` : 36 lignes, 1160 courses
+- `reseau-interurbain-puy-de-dome-63` : 584 lignes, 2056 courses
+- `reseau-interurbain-savoie-73` : 26 lignes, 895 courses
+- `reseau-interurbain-txik-txak` : 45 lignes, 8820 courses
+- `reseau-national-trenitalia-france` : 27 lignes, 1097 courses
+- `reseau-paco` : 14 lignes, 48 courses
+- `reseau-scolaire-de-l-aisne-02` : 238 lignes, 1620 courses
+- `reseau-scolaire-de-la-somme-80` : 783 lignes, 1495 courses
+- `reseau-scolaire-interurbain-zou` : 527 lignes, 3341 courses
+- `reseau-urbain-3cma` : 8 lignes, 195 courses
+- `reseau-urbain-alesy` : 123 lignes, 1330 courses
+- `reseau-urbain-ametis` : 42 lignes, 4606 courses
+- `reseau-urbain-arvi` : 7 lignes, 369 courses
+- `reseau-urbain-axo` : 24 lignes, 1715 courses
+- `reseau-urbain-cabus` : 43 lignes, 477 courses
+- `reseau-urbain-cap-cotentin` : 35 lignes, 6190 courses
+- `reseau-urbain-chamonix` : 29 lignes, 810 courses
+- `reseau-urbain-cmonbus` : 12 lignes, 548 courses
+- `reseau-urbain-compagnie-d-autobus-de-monaco` : 13 lignes, 7327 courses
+- `reseau-urbain-coqueligo` : 4 lignes, 145 courses
+- `reseau-urbain-corolis` : 10 lignes, 1572 courses
+- `reseau-urbain-dinamo` : 9 lignes, 485 courses
+- `reseau-urbain-distribus` : 5 lignes, 278 courses
+- `reseau-urbain-diviamobilites` : 60 lignes, 24239 courses
+- `reseau-urbain-elsa` : 5 lignes, 126 courses
+- `reseau-urbain-et-interurbain-airemob` : 8 lignes, 233 courses
+- `reseau-urbain-et-interurbain-trans-agglo` : 41 lignes, 200 courses
+- `reseau-urbain-et-tad-zonal-libellule` : 1 lignes, 26 courses
+- `reseau-urbain-eva-d` : 10 lignes, 1395 courses
+- `reseau-urbain-ginko` : 181 lignes, 14532 courses
+- `reseau-urbain-hopla` : 2 lignes, 30 courses
+- `reseau-urbain-ilevia` : 157 lignes, 41694 courses
+- `reseau-urbain-l-agglo-en-bus` : 14 lignes, 577 courses
+- `reseau-urbain-l-va` : 48 lignes, 4525 courses
+- `reseau-urbain-le-bus` : 5 lignes, 417 courses
+- `reseau-urbain-lib-bus` : 9 lignes, 342 courses
+- `reseau-urbain-libellus` : 12 lignes, 531 courses
+- `reseau-urbain-maelis` : 20 lignes, 222 courses
+- `reseau-urbain-mat` : 65 lignes, 5634 courses
+- `reseau-urbain-mio` : 4 lignes, 112 courses
+- `reseau-urbain-mobi` : 2 lignes, 568 courses
+- `reseau-urbain-mont-en-bus` : 1 lignes, 53 courses
+- `reseau-urbain-mouveo` : 12 lignes, 713 courses
+- `reseau-urbain-orizo` : 67 lignes, 9271 courses
+- `reseau-urbain-passthelle-bus` : 2 lignes, 133 courses
+- `reseau-urbain-pays-des-ecrins` : 6 lignes, 165 courses
+- `reseau-urbain-qub` : 60 lignes, 1974 courses
+- `reseau-urbain-rezo-bus` : 23 lignes, 418 courses
+- `reseau-urbain-sablons-bus` : 5 lignes, 185 courses
+- `reseau-urbain-sorg-en-bus` : 5 lignes, 56 courses
+- `reseau-urbain-stas` : 83 lignes, 31847 courses
+- `reseau-urbain-surf` : 8 lignes, 562 courses
+- `reseau-urbain-sylvia` : 88 lignes, 564 courses
+- `reseau-urbain-t2c` : 50 lignes, 8262 courses
+- `reseau-urbain-tbk` : 52 lignes, 391 courses
+- `reseau-urbain-titus` : 2 lignes, 137 courses
+- `reseau-urbain-trans-cove` : 17 lignes, 238 courses
+- `reseau-urbain-tub` : 16 lignes, 493 courses
+- `reseau-urbain-uggo` : 43 lignes, 132 courses
+- `reseau-urbain-villeo-retzeo` : 4 lignes, 49 courses
+- `reseau-urbain-vitobus` : 135 lignes, 1473 courses
+- `reseau-urbain-zoom` : 41 lignes, 652 courses
+- `reseaux-urbains-star-t` : 15 lignes, 3736 courses
+- `savoie-s61` : 26 lignes, 895 courses
+- `savoie-s62` : 26 lignes, 895 courses
+- `savoie-s82-s83` : 26 lignes, 895 courses
+- `tadao-lens` : 336 lignes, 3133 courses
+- `tcat` : 56 lignes, 6247 courses
+- `temob-thionville` : 54 lignes, 4258 courses
+- `ter` : 10 lignes, 1507 courses
+- `tmr-sa` : 1 lignes, 22 courses
+- `zou-express-paca` : 23 lignes, 664 courses
+- `zou-intermetropole` : 1 lignes, 1842 courses
+- `zou-proximite-paca` : 135 lignes, 3602 courses
+- `zou-ter` : 35 lignes, 1846 courses

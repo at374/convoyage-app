@@ -5705,49 +5705,58 @@
    "network": "Cars Région Savoie · S61 Moûtiers – Doucy",
    "file": "savoie-s61.zip",
    "bounds": [
-    45.48,
-    6.449,
-    45.51,
-    6.537
+    45.146123,
+    6.218082,
+    45.6296073,
+    7.052573
    ],
-   "bytes": 2243,
-   "sha256": "6d778ea42083d3adfe9d787af48e74f33e9fe4f23625239826bb4d837582838d",
+   "bytes": 122369,
+   "sha256": "cad74f8584c90abd6d9abd794ba96c14e6259c55f0e9273e7f4c3b9cefefee9e",
    "origin": "https://api.oura3.cityway.fr/dataflow/offre-tc/download?dataFormat=GTFS&dataProfil=OPENDATA&provider=CARS_REGION_73_TOURISME",
-   "trips": 12,
-   "routes": 1,
-   "stops": 7
+   "trips": 895,
+   "routes": 26,
+   "stops": 607,
+   "source_sha256": "b790e873028585ad282c31c2a10fd3ce18323a962e3d8825699d8bd1526452f0",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00",
+   "stop_times": 9966
   },
   "savoie-s62": {
    "network": "Cars Région Savoie · S62 Moûtiers – Valmorel",
    "file": "savoie-s62.zip",
    "bounds": [
-    45.453,
-    6.436,
-    45.508,
-    6.537
+    45.146123,
+    6.218082,
+    45.6296073,
+    7.052573
    ],
-   "bytes": 4638,
-   "sha256": "7ac75d973e8fc29e562522752bfb52c5a2c88f8683425f61c7081902c7d69bd8",
+   "bytes": 122369,
+   "sha256": "cad74f8584c90abd6d9abd794ba96c14e6259c55f0e9273e7f4c3b9cefefee9e",
    "origin": "https://api.oura3.cityway.fr/dataflow/offre-tc/download?dataFormat=GTFS&dataProfil=OPENDATA&provider=CARS_REGION_73_TOURISME",
-   "trips": 33,
-   "routes": 1,
-   "stops": 16
+   "trips": 895,
+   "routes": 26,
+   "stops": 607,
+   "source_sha256": "b790e873028585ad282c31c2a10fd3ce18323a962e3d8825699d8bd1526452f0",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00",
+   "stop_times": 9966
   },
   "savoie-s82-s83": {
    "network": "Cars Région Savoie · S82/S83",
    "file": "savoie-s82-s83.zip",
    "bounds": [
-    45.45,
-    6.765,
-    45.63,
-    6.973
+    45.146123,
+    6.218082,
+    45.6296073,
+    7.052573
    ],
-   "bytes": 10958,
-   "sha256": "a05737ead41152f6e4655ea282d9a0d79b278391ad4d728111f34d02dd8973e3",
+   "bytes": 122369,
+   "sha256": "cad74f8584c90abd6d9abd794ba96c14e6259c55f0e9273e7f4c3b9cefefee9e",
    "origin": "https://api.oura3.cityway.fr/dataflow/offre-tc/download?dataFormat=GTFS&dataProfil=OPENDATA&provider=CARS_REGION_73_TOURISME",
-   "trips": 99,
-   "routes": 2,
-   "stops": 20
+   "trips": 895,
+   "routes": 26,
+   "stops": 607,
+   "source_sha256": "b790e873028585ad282c31c2a10fd3ce18323a962e3d8825699d8bd1526452f0",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00",
+   "stop_times": 9966
   },
   "savoie-s80": {
    "network": "Cars Région Savoie · S80 Bourg-Saint-Maurice – La Rosière",
@@ -6040,57 +6049,63 @@
   "forbus-forbach": {
    "network": "Forbus Forbach",
    "file": "forbus-forbach.zip",
-   "sha256": "b40302511dee33f2c4b0e00c52c4145d20e0943bae927a1faf58075e64727ae9",
-   "bytes": 178751,
+   "sha256": "8493fa4d46a7a84c8c9bddb1e05c5923d69933f2686b649c7a64828807bc27ec",
+   "bytes": 188823,
    "bounds": [
-    49.032498,
+    49.0324982,
     6.707675,
-    49.240929,
-    7.078891
+    49.2409196,
+    7.0787755
    ],
    "origin": "https://api.grandest2.cityway.fr/exs/GTFS?Key=OPENDATA&OperatorCode=FORBUS",
    "agencies": [
     "Forbus"
    ],
-   "routes": 30,
-   "trips": 574,
-   "stops": 866,
+   "routes": 32,
+   "trips": 589,
+   "stops": 888,
    "fares": false,
    "license": "Licence Ouverte 2.0",
-   "publisher": "Fluo Grand Est / CA de Forbach Porte de France"
+   "publisher": "Fluo Grand Est / CA de Forbach Porte de France",
+   "source_sha256": "cac639bdbce61b1a46861a3ed2e37c05ead2a2815c1091f5833a494a29bd2d0b",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00",
+   "stop_times": 14239
   },
   "temob-thionville": {
    "network": "TeMo'b Thionville-Fensch",
    "file": "temob-thionville.zip",
-   "sha256": "ae04054d657a7792e95bf544fb62bc7f51cd9e6040ccc177563094a219c03bc7",
-   "bytes": 757005,
+   "sha256": "1f20a00165a8fd56ec1c96d88ddec53178eda52a69a1b199084fa038847533dc",
+   "bytes": 691517,
    "bounds": [
-    49.286631,
-    5.936856,
-    49.504588,
-    6.341696
+    49.2866313,
+    5.9179321,
+    49.5045873,
+    6.3416951
    ],
    "origin": "https://api.grandest2.cityway.fr/exs/GTFS?Key=OPENDATA&OperatorCode=CITELINE",
    "agencies": [
     "Keolis Thionville Fensch"
    ],
-   "routes": 53,
-   "trips": 4980,
-   "stops": 1569,
+   "routes": 54,
+   "trips": 4258,
+   "stops": 1649,
    "fares": false,
    "license": "Licence Ouverte 2.0",
-   "publisher": "Fluo Grand Est / SM des transports urbains Thionville Fensch"
+   "publisher": "Fluo Grand Est / SM des transports urbains Thionville Fensch",
+   "source_sha256": "a126f9164d197e73fa99ec2da5efd9f0ede0b002275fe7aea383d4a9a2ba892e",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00",
+   "stop_times": 93870
   },
   "tadao-lens": {
    "network": "TADAO Lens-Liévin",
    "file": "tadao-lens.zip",
-   "sha256": "fb94b6ebdf4e05e171fcec086536f4b0462802cad58c87d7b76b4dc8fa58de50",
-   "bytes": 1677963,
+   "sha256": "0437a6f8a37993a825defe3bb97464e1bec79371241c7d5ace71451e26792afb",
+   "bytes": 800805,
    "bounds": [
-    50.368141,
-    2.321316,
-    50.632855,
-    3.070861
+    50.36814174180917,
+    2.41010778614431,
+    50.63285494832237,
+    3.070860071729508
    ],
    "origin": "https://chouette.enroute.mobi/api/v1/datas/opendata/gtfs.zip",
    "agencies": [
@@ -6098,35 +6113,43 @@
     "TADAO"
    ],
    "routes": 336,
-   "trips": 7363,
-   "stops": 5279,
+   "trips": 3133,
+   "stops": 3908,
    "fares": false,
    "license": "ODbL",
-   "publisher": "Syndicat Mixte des Transports Artois-Gohelle"
+   "publisher": "Syndicat Mixte des Transports Artois-Gohelle",
+   "source_sha256": "1057d44061af29012d8b92c6d30251a86459a99c001c70f803885f863b7d98f9",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00",
+   "stop_times": 106315
   },
   "papillon-cosne": {
    "network": "Papillon Cosne-Cours-sur-Loire",
    "file": "papillon-cosne.zip",
-   "sha256": "227dcbf52abf6202532f2430bcb6ce9ca319c239e1faad3c54cb4084c15e2dca",
-   "bytes": 77296,
+   "sha256": "7e54de490a3d597c09d6be97418b6d225915054cd7bfd4412fe116fe9e5ea219",
+   "bytes": 7249,
    "bounds": [
-    47.36,
-    2.85,
-    47.46,
-    3
+    47.353682,
+    2.899201,
+    47.436934,
+    2.982571
    ],
    "origin": "https://transport.data.gouv.fr/resources/83859/download",
    "trips": 18,
    "license": "Licence Ouverte 2.0",
-   "publisher": "Communauté de communes Cœur de Loire"
+   "publisher": "Communauté de communes Cœur de Loire",
+   "source_sha256": "b97f344816964ebf0b811b6d9fe8ac9dcd6a6105ea102dd103bb61689bf639f2",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00",
+   "routes": 2,
+   "stop_times": 531,
+   "stops": 42
   },
   "zou-proximite-paca": {
    "network": "ZOU Proximité (cars régionaux PACA)",
    "file": "zou-proximite-paca.zip",
-   "sha256": "a074d3c8991fa9da675dba2dbfd9a75c3d8aa77345b5820a075452c3d30d1d04",
-   "bytes": 993040,
+   "sha256": "3bba79909c697cd7f5523a759c41f2e2c54ca6198d9d11c23a1101c2bb462270",
+   "bytes": 1116728,
    "bounds": [
-    43.09314,
+    43.10742,
     4.61792,
     44.8984,
     7.49791
@@ -6135,53 +6158,62 @@
    "agencies": [
     "ZOU ! Proximité"
    ],
-   "routes": 121,
-   "trips": 3160,
-   "stops": 6048,
+   "routes": 135,
+   "trips": 3602,
+   "stops": 6289,
    "fares": false,
    "license": "Licence Ouverte 2.0",
-   "publisher": "Région Sud — Provence-Alpes-Côte d’Azur"
+   "publisher": "Région Sud — Provence-Alpes-Côte d’Azur",
+   "source_sha256": "00904e29698ffcfb9642ea2c045461f98d23cc22705c3eec42a46d256e2b27d4",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00",
+   "stop_times": 108370
   },
   "zou-express-paca": {
    "network": "ZOU Express (cars régionaux PACA)",
    "file": "zou-express-paca.zip",
-   "sha256": "8545d01b42c50ad01b64bce0fd98931f519eecbf927af14725ab57402a88729c",
-   "bytes": 55285,
+   "sha256": "ee52e3a6528906fd5331af4c85d36beb667ca66cac9779b735df10a98ddd05a9",
+   "bytes": 89264,
    "bounds": [
     43.12723,
     4.80777,
     45.19287,
-    7.28615
+    7.49791
    ],
    "origin": "https://www.datasud.fr/fr/dataset/datasets/3743/resource/5153/download/",
    "agencies": [
     "ZOU ! Express Bus"
    ],
-   "routes": 18,
-   "trips": 456,
-   "stops": 544,
+   "routes": 23,
+   "trips": 664,
+   "stops": 807,
    "fares": false,
    "license": "Licence Ouverte 2.0",
-   "publisher": "Région Sud — Provence-Alpes-Côte d’Azur"
+   "publisher": "Région Sud — Provence-Alpes-Côte d’Azur",
+   "source_sha256": "93d09e8671ac21f65ed66cd7376a6a6de4128334585028bdb6e0dc3c15c920a3",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00",
+   "stop_times": 6981
   },
   "fluo-grand-est": {
    "network": "Fluo Grand Est (interurbain)",
    "file": "fluo-grand-est.zip",
-   "sha256": "9f58e7671be5f18d77096c357c774b24bbf25cbff17b6303edc43472f23f7c54",
-   "bytes": 2086987,
+   "sha256": "6c6569836b2eff45157c513b46dbebce524eeeed88d4ff44efed4780881fcf0c",
+   "bytes": 2120299,
    "origin": "https://transport.data.gouv.fr/resources/83635/download",
-   "routes": 2162,
-   "trips": 11968,
-   "stops": 19080,
+   "routes": 2163,
+   "trips": 11889,
+   "stops": 19075,
    "fares": false,
    "bounds": [
-    47.3,
-    3.2,
-    50.35,
-    8.45
+    47.44052,
+    3.302452,
+    50.138498,
+    8.20103
    ],
    "license": "Licence Ouverte 2.0",
-   "publisher": "Région Grand Est / Fluo Grand Est"
+   "publisher": "Région Grand Est / Fluo Grand Est",
+   "source_sha256": "ed16b85f4b036dbeec806b1121b91f06c30764abddd067ab3134513d841454f5",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00",
+   "stop_times": 138617
   },
   "idfm-idfm-1080": {
    "network": "Evry Centre Essonne",
@@ -8516,8 +8548,8 @@
   "lio-interurbain-occitanie": {
    "network": "liO — cars interurbains Occitanie",
    "file": "lio-interurbain-occitanie.zip",
-   "sha256": "e710d11ded0a1ba85c318b8c530f2e7d73149d0788155a9cf572d930d5c806ee",
-   "bytes": 1489343,
+   "sha256": "bc8bad6859e766320de0461832216415321fb0a20db42b02890791ee9e37d365",
+   "bytes": 1423269,
    "bounds": [
     42.367208,
     -0.368846,
@@ -8525,10 +8557,10 @@
     4.80963
    ],
    "origin": "https://transport.data.gouv.fr/resources/81026/download",
-   "routes": 304,
-   "trips": 7441,
-   "stop_times": 129371,
-   "stops": 12089,
+   "routes": 313,
+   "trips": 6930,
+   "stop_times": 118396,
+   "stops": 12001,
    "agencies": [
     ".liO 09",
     ".liO 11",
@@ -8547,13 +8579,15 @@
    ],
    "fares": false,
    "license": "Licence Ouverte 2.0",
-   "publisher": "Région Occitanie"
+   "publisher": "Région Occitanie",
+   "source_sha256": "9b9a943c42fd949340008baab26e37aaaf40315af93679aad1bc5fbc915209be",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "cars-region-nouvelle-aquitaine": {
    "network": "Cars Région Nouvelle-Aquitaine",
    "file": "cars-region-nouvelle-aquitaine.zip",
-   "sha256": "e29c62bc27a6f25df77ada439b16694112835ce03b31f1592a9779b4bff55c3d",
-   "bytes": 1416952,
+   "sha256": "c2995ffd3a6b289b277af497f13c4fedaf990b9499b948af6dedfe5e0a722d93",
+   "bytes": 1332562,
    "bounds": [
     42.751541,
     -1.555172,
@@ -8562,9 +8596,9 @@
    ],
    "origin": "https://www.pigma.org/public/opendata/nouvelle_aquitaine_mobilites/publication/naq-aggregated-gtfs.zip",
    "routes": 279,
-   "trips": 4817,
-   "stop_times": 81892,
-   "stops": 13457,
+   "trips": 4444,
+   "stop_times": 75865,
+   "stops": 13288,
    "agencies": [
     "Cars régionaux 24 - Dordogne",
     "Cars régionaux 79 - Deux Sèvres",
@@ -8581,7 +8615,9 @@
    ],
    "fares": false,
    "license": "ODbL 1.0 + Conditions Particulières PAN",
-   "publisher": "Nouvelle-Aquitaine Mobilités"
+   "publisher": "Nouvelle-Aquitaine Mobilités",
+   "source_sha256": "8b537069b60289e80239a7e2f979705546e3c76147bf234c78963291774986a1",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "pdl-irigo-angers": {
    "network": "IRIGO Angers",
@@ -9659,13 +9695,15 @@
     -0.642207,
     48.318,
     -0.594489
-   ]
+   ],
+   "source_sha256": "2c988c5239b5dd56259f98dccc153764aebea2900d2dc81a4ea55e044d3e2937",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-mio": {
    "network": "Réseau urbain Mio",
    "file": "reseau-urbain-mio.zip",
-   "sha256": "7769c0b044cfe0a0b8c34f055f3a4a3750cf3e3c0c81b792bb8152d6256adab1",
-   "bytes": 33411,
+   "sha256": "dc579136a273329d7c6f937adedbd0e09e877f8ed6780b3d57b46ca33d93ae26",
+   "bytes": 21277,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/b1b9a7a6-1baf-4113-a6c3-4c5713764ffd",
    "dataset": "Réseau urbain Mio",
    "resource": "Fiches horaires Réseau transports urbains - Mio 2026",
@@ -9678,8 +9716,8 @@
     "MIL2018"
    ],
    "routes": 4,
-   "trips": 189,
-   "stop_times": 4747,
+   "trips": 112,
+   "stop_times": 2750,
    "stops": 143,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:30.155231+00:00",
@@ -9689,13 +9727,15 @@
     3.04281,
     44.118436,
     3.083259
-   ]
+   ],
+   "source_sha256": "3aca7c002d7cec0322b928e195fa587eb2640a076f0e9cba3d1b13c2507740f3",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-mobi": {
    "network": "Réseau urbain Mobi",
    "file": "reseau-urbain-mobi.zip",
-   "sha256": "97fb60dd32695c706813b5e783d4b5e49a5aa8e8a4ae71bd9f66e4e4fe63c7cc",
-   "bytes": 28578,
+   "sha256": "cc96a66938b0f4224ab191a8fbe88882a11a7a2894b78d4dcdbb94765953a58e",
+   "bytes": 54516,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/ad0a4757-eb8a-4c06-b459-51442466d5c4",
    "dataset": "Réseau urbain Mobi",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau Mobi",
@@ -9708,8 +9748,8 @@
     "MOBI"
    ],
    "routes": 2,
-   "trips": 284,
-   "stop_times": 3971,
+   "trips": 568,
+   "stop_times": 7950,
    "stops": 57,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:30.180855+00:00",
@@ -9719,7 +9759,9 @@
     2.8726648,
     49.2376625,
     2.9150975
-   ]
+   ],
+   "source_sha256": "fb85e6f61ae99c43cf3c959b241a24f51c8c37f1f3591ff7d75ea58ad6613473",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-mobius": {
    "network": "Réseau urbain Möbius",
@@ -9749,7 +9791,9 @@
     -0.018949,
     45.784996,
     0.391091
-   ]
+   ],
+   "source_sha256": "57cc74c6ca0104f27f375f90b73e5dc41ab4587d09782c4da0e5994f264b0d38",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-monrezo": {
    "network": "Réseau urbain MonRéZO",
@@ -9779,7 +9823,9 @@
     4.28913,
     46.810219,
     4.498566
-   ]
+   ],
+   "source_sha256": "3fe9669451bc474b527e8237fbcbcc9859feac4dbd7e26a890873fc97987aedc",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-mont-bus": {
    "network": "Réseau urbain Mont'bus",
@@ -9809,13 +9855,15 @@
     6.043339,
     45.507473,
     6.074724
-   ]
+   ],
+   "source_sha256": "41b3fe2014afe0ece0c22fc5a6b800d722a67fc8da25c52d52167c29c8c6b613",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-mont-en-bus": {
    "network": "Réseau urbain Mont'en Bus",
    "file": "reseau-urbain-mont-en-bus.zip",
-   "sha256": "959bf6e07460fc7e7a9f495dca3ac5c2e9f101cfd0e1df75e85366f65bbebaba",
-   "bytes": 27192,
+   "sha256": "ea1ebc990bbc2914682814752e2f459a6be464898c7ec5d2ab3923cbfd236313",
+   "bytes": 19665,
    "origin": "https://transport.data.gouv.fr/resources/84186/download",
    "dataset": "Réseau urbain Mont'en Bus",
    "resource": "CASC_GTFS MONT'EN BUS 2026.zip",
@@ -9828,8 +9876,8 @@
     "1"
    ],
    "routes": 1,
-   "trips": 83,
-   "stop_times": 1587,
+   "trips": 53,
+   "stop_times": 1015,
    "stops": 82,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.206926+00:00",
@@ -9839,13 +9887,15 @@
     4.96489088,
     44.038584,
     5.0067884
-   ]
+   ],
+   "source_sha256": "b1a84fb331d2321576d0c6c7af3a1c06c928ec92efa3b25bffcd7af9084029f6",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "montelibus": {
    "network": "MONTELIBUS",
    "file": "montelibus.zip",
-   "sha256": "8ea3ccc5aa4310aced999e4475db150fca15923aa909ab903b52fb4241c076dc",
-   "bytes": 282284,
+   "sha256": "370ab09a6f7201725d0378881676d401184b1406431e8533bfc6cd02b51fe10a",
+   "bytes": 388678,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/974cede8-3a14-4c7b-b94d-b2655c31932e",
    "dataset": "Réseau urbain Montelibus",
    "resource": "gtfs-montelibus-mybus.zip",
@@ -9858,8 +9908,8 @@
     "27"
    ],
    "routes": 28,
-   "trips": 1262,
-   "stop_times": 24536,
+   "trips": 1768,
+   "stop_times": 34812,
    "stops": 370,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.551498+00:00",
@@ -9869,7 +9919,9 @@
     4.707446,
     44.663404,
     5.008778
-   ]
+   ],
+   "source_sha256": "d3747ef59da3ccbcfd218499015270a8bed1364834ad70495c4e569231e95e62",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-moova": {
    "network": "Réseau urbain moova",
@@ -9899,7 +9951,9 @@
     6.034618,
     47.669773,
     6.240636
-   ]
+   ],
+   "source_sha256": "b4badba11d873af192b691c39b41febbf7aa4cb874fe0b5470192d53fae3f2ad",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-mouv-enbus": {
    "network": "Réseau urbain Mouv'enbus",
@@ -9929,13 +9983,15 @@
     5.71157,
     43.526704,
     6.243108
-   ]
+   ],
+   "source_sha256": "b1023c4d63e32b60c58a53fe9fc9c05eff213b02c8ac01da0c6745bfb030276b",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-mouveo": {
    "network": "Réseau urbain Mouvéo",
    "file": "reseau-urbain-mouveo.zip",
-   "sha256": "5a61b1fb2906869f31513aa7abb7fdf13138548d308f07a72e85dfe8306a66c1",
-   "bytes": 125579,
+   "sha256": "c73eae9fe982a7c7f63f64ac7a72d855599796e3aa15081443a2552cc355b40b",
+   "bytes": 111870,
    "origin": "https://transport.data.gouv.fr/resources/80443/download",
    "dataset": "Réseau urbain Mouvéo",
    "resource": "Horaires théoriques du réseau Mouvéo (CA Epernay Coteaux et Plaine de Champagne) - GTFS",
@@ -9948,8 +10004,8 @@
     "77"
    ],
    "routes": 12,
-   "trips": 841,
-   "stop_times": 16177,
+   "trips": 713,
+   "stop_times": 14017,
    "stops": 287,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:31.817298+00:00",
@@ -9959,7 +10015,9 @@
     3.9239071,
     49.0651172,
     4.0524241
-   ]
+   ],
+   "source_sha256": "cb1aea5778f054881a058a9ebfe3f4b7bbdfd5dfee2cc61d62b9e8e91aecae84",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-nemus": {
    "network": "Réseau urbain Nemus",
@@ -9989,7 +10047,9 @@
     -0.604081,
     48.7776,
     -0.54182
-   ]
+   ],
+   "source_sha256": "4fac5f7a7bf5d8a297a2dea6edbbcc5068d573ef43dc0d4c6be33b26062bf202",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-neobus": {
    "network": "Réseau urbain Neobus",
@@ -10019,7 +10079,9 @@
     5.68161,
     48.370027,
     5.711167
-   ]
+   ],
+   "source_sha256": "e4b639a9f719ef1ab2079edf237e55be848fba6b911db5e57b7cd46f6de1d2f5",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-obc": {
    "network": "Réseau urbain OBC",
@@ -10049,13 +10111,15 @@
     -2.386024,
     47.930492,
     -2.120144
-   ]
+   ],
+   "source_sha256": "d396eaf557ef107df59ed20338716143bc619faefaea93434a1604d14221d14d",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "optymo-suburbain": {
    "network": "OPTYMO suburbain",
    "file": "optymo-suburbain.zip",
-   "sha256": "6cd8809f701be8b45e843c63c8f8383091f1380eaa2bc26efa923796b8abf530",
-   "bytes": 233189,
+   "sha256": "850138813c77674cc737e6cbc761e3acb5054c729dc154a07a9a33bf009b0ad4",
+   "bytes": 173076,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/797c424e-7d28-4e65-84f6-6677e47d8a6e",
    "dataset": "Réseau urbain Optymo",
    "resource": "gtfs.zip",
@@ -10068,8 +10132,8 @@
     "OPTYMO_SUB"
    ],
    "routes": 41,
-   "trips": 1680,
-   "stop_times": 36606,
+   "trips": 990,
+   "stop_times": 21808,
    "stops": 1377,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:32.438294+00:00",
@@ -10079,13 +10143,15 @@
     6.77158,
     47.78289,
     7.117168
-   ]
+   ],
+   "source_sha256": "7107de229b0afc420c62f3142b5f3a7ee25f157013bbd8996d3387dd0af5aa5e",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "optymo-urbain": {
    "network": "OPTYMO urbain",
    "file": "optymo-urbain.zip",
-   "sha256": "658dd722f5909ca84d2ec9b28bbedfecbc9c5ff4cdbc53f831f2f8a11b2c0a79",
-   "bytes": 515108,
+   "sha256": "ffb6eae3f3886dc784a3bd2ee040bb02003e510d80d3bac0996799ef75851156",
+   "bytes": 368713,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/797c424e-7d28-4e65-84f6-6677e47d8a6e",
    "dataset": "Réseau urbain Optymo",
    "resource": "gtfs.zip",
@@ -10098,8 +10164,8 @@
     "OPTYMO_URB"
    ],
    "routes": 8,
-   "trips": 4004,
-   "stop_times": 98729,
+   "trips": 2299,
+   "stop_times": 56632,
    "stops": 433,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:33.017270+00:00",
@@ -10109,13 +10175,15 @@
     6.78879,
     47.69445,
     6.898181
-   ]
+   ],
+   "source_sha256": "7107de229b0afc420c62f3142b5f3a7ee25f157013bbd8996d3387dd0af5aa5e",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-orizo": {
    "network": "Réseau urbain Orizo",
    "file": "reseau-urbain-orizo.zip",
-   "sha256": "dd3df2a7e90bfc5364946d77e2a574cc36182ed1ad85ed16ad6592e37be0d565",
-   "bytes": 912906,
+   "sha256": "46114c4b9ff816603231c4d97aeced43296da3a6e086292772dec1af853834f5",
+   "bytes": 1458288,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/40b26c33-9be2-47ea-a46c-8bda9f63273e",
    "dataset": "Réseau urbain Orizo",
    "resource": "Horaires Théoriques - GTFS",
@@ -10128,8 +10196,8 @@
     "34"
    ],
    "routes": 67,
-   "trips": 5600,
-   "stop_times": 120843,
+   "trips": 9271,
+   "stop_times": 196442,
    "stops": 971,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:33.862788+00:00",
@@ -10139,7 +10207,9 @@
     4.666373,
     44.052708,
     5.029943
-   ]
+   ],
+   "source_sha256": "a4cce42ddfb221f073395ed84ef9303e813248a104411fa17cce5085f86e5a83",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-oz-car": {
    "network": "Réseau urbain OZ'CAR",
@@ -10169,13 +10239,15 @@
     6.18154,
     43.450946,
     6.342521
-   ]
+   ],
+   "source_sha256": "498d529aa059119f462be248de2a9831fad1a13327aa5df4b41187786f78052a",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "palm-a-la-demande": {
    "network": "Palm à la demande",
    "file": "palm-a-la-demande.zip",
-   "sha256": "b10133f4786bb1a6fcaa8d53b5fd8655fc5a993e9ea7e944468b22337a0d6670",
-   "bytes": 119673,
+   "sha256": "23ceec3179a2d8b4ed01f62c6d4fc3f30ece7cb58a19e29e8c36d28fc3946299",
+   "bytes": 202885,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/47bc8088-6c72-43ad-a959-a5bbdd1aa14f",
    "dataset": "Réseau urbain Palmbus",
    "resource": "palmbus-cannes-fr.zip",
@@ -10187,19 +10259,21 @@
    "agency_ids": [
     "pad_A"
    ],
-   "routes": 5,
-   "trips": 678,
-   "stop_times": 14544,
-   "stops": 202,
+   "routes": 7,
+   "trips": 1176,
+   "stop_times": 23817,
+   "stops": 299,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:36.395379+00:00",
    "active_services_60d": 9,
    "bounds": [
-    43.57579365364598,
+    43.54888136209945,
     6.9648706912994385,
     43.62410732247899,
     7.0571680590032235
-   ]
+   ],
+   "source_sha256": "343b67ac0ad5f49cb3bd802ea70a30a7823fc2385da9f5c932d65f2927169d0d",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-parc-d-activites-du-val-drouette": {
    "network": "Réseau urbain - Parc d'Activités du Val Drouette",
@@ -10229,13 +10303,15 @@
     1.6814393,
     48.604752,
     1.6929245
-   ]
+   ],
+   "source_sha256": "6e7ec0b6328cab2b4008dfccf4de78b0a8657580097f38367b09bb2a6bd9a3fb",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-passthelle-bus": {
    "network": "Réseau urbain PassThelle Bus",
    "file": "reseau-urbain-passthelle-bus.zip",
-   "sha256": "494c4c177ff9eecdc79becb9c0c3a8ed2f6e40e4f60c1579af5feae82e0d6ae3",
-   "bytes": 12938,
+   "sha256": "9d09bf654dc4f018da5a866f243bfb0d851a50e144a72c8b4d81dac9e34d5300",
+   "bytes": 13885,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/44f6333d-58ab-4e0c-965e-5349d6d1cdcd",
    "dataset": "Réseau urbain PassThelle Bus",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau Pass Thelle Bus",
@@ -10248,24 +10324,26 @@
     "PAS"
    ],
    "routes": 2,
-   "trips": 128,
-   "stop_times": 1780,
-   "stops": 33,
+   "trips": 133,
+   "stop_times": 1916,
+   "stops": 38,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:40.579986+00:00",
    "active_services_60d": 16,
    "bounds": [
     49.149086,
     2.229656,
-    49.233725,
+    49.238726,
     2.303546
-   ]
+   ],
+   "source_sha256": "4c70683419a3956d83d48138c71b42d4db3f4c0b1c241b40cbd0e9b175db40f4",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-pays-des-ecrins": {
    "network": "Réseau urbain Pays des Ecrins",
    "file": "reseau-urbain-pays-des-ecrins.zip",
-   "sha256": "a1eba48cf2c5633959ee826a00c096427f57abcae7ac18d929a846784ffff4d2",
-   "bytes": 27087,
+   "sha256": "204222647736e99d0645bb3c87e9c3ffdc574672312b8c553471b4a7e30c6333",
+   "bytes": 26257,
    "origin": "https://transport.data.gouv.fr/resources/83467/download",
    "dataset": "Réseau urbain Pays des Ecrins",
    "resource": "CCPE_Transports publics théoriques",
@@ -10278,8 +10356,8 @@
     "1"
    ],
    "routes": 6,
-   "trips": 169,
-   "stop_times": 2358,
+   "trips": 165,
+   "stop_times": 2260,
    "stops": 52,
    "source_updated_at": null,
    "importedAt": "2026-12-13T23:22:41.817685+00:00",
@@ -10289,7 +10367,9 @@
     6.47964226002,
     44.8763286131,
     6.595113
-   ]
+   ],
+   "source_sha256": "b38350524f36b3d9ac774d5a5c8d2f2774207cf3da7859055c80b304ecbacff8",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-pondibus": {
    "network": "Réseau urbain PondiBUS",
@@ -10319,7 +10399,9 @@
     -2.986288,
     48.087405,
     -2.886475
-   ]
+   ],
+   "source_sha256": "5aea5e429a6585d5ab43d8922760a59e6212eb3e97544c2e340f779533cf14c0",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-pybus": {
    "network": "Réseau urbain Pybus",
@@ -10349,13 +10431,15 @@
     -0.264035,
     46.654995,
     -0.21674
-   ]
+   ],
+   "source_sha256": "3ab8d4b6cfb87ecd6b4fe32ce3f214250d1e4c389fc52311ae557c1b202d4a24",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-qub": {
    "network": "Réseau urbain Qub",
    "file": "reseau-urbain-qub.zip",
-   "sha256": "0f80ef2105658369863c123135ea0739430fcfe6e4bcc464ca8aa93cfe10b346",
-   "bytes": 504064,
+   "sha256": "0fdb8cecd270218357d0e9cc79cdebb2f1c4b71a46e0ee7fa2194a9bbb8d37ee",
+   "bytes": 503374,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/95530333-7002-401d-9d64-2829496d1c36",
    "dataset": "Réseau urbain Qub",
    "resource": "QUB - Offre théorique au format GTFS",
@@ -10368,8 +10452,8 @@
     "30"
    ],
    "routes": 60,
-   "trips": 1979,
-   "stop_times": 55502,
+   "trips": 1974,
+   "stop_times": 55431,
    "stops": 1608,
    "source_updated_at": null,
    "importedAt": "2026-12-13T23:35:01.838484+00:00",
@@ -10379,7 +10463,9 @@
     -4.229707,
     48.151912,
     -3.869734
-   ]
+   ],
+   "source_sha256": "1dc3df3977fd9a9983e4f3b60f3f8d271886204c4833d436a68aaadca5bad436",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-red": {
    "network": "Réseau urbain RED",
@@ -10409,7 +10495,9 @@
     -2.1735779,
     47.6945251,
     -2.0003096
-   ]
+   ],
+   "source_sha256": "36ee708c8265a4f15d573034b4c03e3a10928d578c644ceb17993682bbe88dd6",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-respire": {
    "network": "Réseau urbain RespiRé",
@@ -10439,13 +10527,15 @@
     -1.367423,
     46.205818,
     -1.355311
-   ]
+   ],
+   "source_sha256": "8cef945bc3500ee2be5cf506a5adc046ca24892ec000cc455a0c117152567265",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-rezo-bus": {
    "network": "Réseau urbain REZO'BUS",
    "file": "reseau-urbain-rezo-bus.zip",
-   "sha256": "3d0682d0d02a07649dee6e3dd0bc81e2df67ed6e8a19d34c42b2b6843f9ee449",
-   "bytes": 63187,
+   "sha256": "0fdac08de05eb4bc37cdb8ef7b0ba1ddaefd70c064a5f3aacda29dcc7dc3f93d",
+   "bytes": 43821,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/b0687cf2-03f5-4d39-8412-01b3d93e0d2b",
    "dataset": "Réseau urbain REZO'BUS",
    "resource": "GTFS Rezobus du 01/09/2026 au 31/08/2027",
@@ -10458,8 +10548,8 @@
     "SEMOP"
    ],
    "routes": 23,
-   "trips": 649,
-   "stop_times": 5885,
+   "trips": 418,
+   "stop_times": 3736,
    "stops": 185,
    "source_updated_at": null,
    "importedAt": "2026-12-13T23:35:01.749415+00:00",
@@ -10469,7 +10559,9 @@
     0.45775,
     49.659918,
     0.771478
-   ]
+   ],
+   "source_sha256": "4128f8876e0c84435a413caf495f0a59b73083c502d7ac9608c87a6467f7f9e7",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-rubis": {
    "network": "Réseau urbain Rubis",
@@ -10499,13 +10591,15 @@
     5.024617,
     46.501919,
     5.48929
-   ]
+   ],
+   "source_sha256": "9c9b4955511266401146b409fdd86c997bfcaec031a620c2a6e48bc98197db43",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-sablons-bus": {
    "network": "Réseau urbain Sablons Bus",
    "file": "reseau-urbain-sablons-bus.zip",
-   "sha256": "fc3ff9b24b28499ae29f0feb070bdc5c0d623a364ac24fa8c79b340bb2e5ac91",
-   "bytes": 23531,
+   "sha256": "4a2a47a90852bb69ac2ffc71ff35a6b0ff8727f028b0e92f79e37b9e1f43e4c3",
+   "bytes": 24270,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/1364ed96-7246-4344-a04c-34bd06ef2b0c",
    "dataset": "Réseau urbain Sablons Bus",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau Sablons Bus",
@@ -10518,8 +10612,8 @@
     "SABLONSBUS"
    ],
    "routes": 5,
-   "trips": 179,
-   "stop_times": 3375,
+   "trips": 185,
+   "stop_times": 3497,
    "stops": 54,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:41.960027+00:00",
@@ -10529,13 +10623,15 @@
     2.02918,
     49.263239,
     2.143967
-   ]
+   ],
+   "source_sha256": "6e4b213d19a4a4eae995a6e0d5c19efd1d4181b2c10a84ae6578d4af4eb608aa",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-sorg-en-bus": {
    "network": "Réseau urbain Sorg'en Bus",
    "file": "reseau-urbain-sorg-en-bus.zip",
-   "sha256": "7b4e8401a6a48312eba91ca05e78e12ae13a2be289409c4949e1a79ca501e55c",
-   "bytes": 13035,
+   "sha256": "0c674a69c73a8025769668ee5ebf3abf3c30b8d6c01a613fcf73ecd730953310",
+   "bytes": 11744,
    "origin": "https://transport.data.gouv.fr/resources/84187/download",
    "dataset": "Réseau urbain Sorg'en Bus",
    "resource": "CASC - GTFS_SORG'EN BUS 2026.zip",
@@ -10548,9 +10644,9 @@
     "1"
    ],
    "routes": 5,
-   "trips": 61,
-   "stop_times": 1129,
-   "stops": 142,
+   "trips": 56,
+   "stop_times": 1046,
+   "stops": 140,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:44:46.756511+00:00",
    "active_services_60d": 61,
@@ -10559,13 +10655,15 @@
     4.8589826,
     44.023218,
     4.8980677
-   ]
+   ],
+   "source_sha256": "eeb167da6a4d25ca6fa65089efbc551fc3d03bd9018e98978ef75c2951bcbac8",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-stas": {
    "network": "Réseau urbain STAS",
    "file": "reseau-urbain-stas.zip",
-   "sha256": "7ef0b7f09e4d5a2c8617a23ff3b700e59a2462ac1dc6051af460006670ad8c5f",
-   "bytes": 6522677,
+   "sha256": "27c53e2d45d246cec57d5f54ef95a5ed2b3b36046b87c095246e9ba74c9dbc0d",
+   "bytes": 4732120,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/fc66b270-658c-4678-9794-229a1a8a4938",
    "dataset": "Réseau urbain STAS",
    "resource": "GTFS",
@@ -10577,19 +10675,21 @@
    "agency_ids": [
     "1"
    ],
-   "routes": 84,
-   "trips": 42854,
-   "stop_times": 1048521,
-   "stops": 2268,
+   "routes": 83,
+   "trips": 31847,
+   "stop_times": 782117,
+   "stops": 2269,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:45:12.898232+00:00",
    "active_services_60d": 59,
    "bounds": [
-    27.1409683,
-    -3.4045606,
+    45.3676394,
+    4.0634625,
     45.6354215,
     4.6845799
-   ]
+   ],
+   "source_sha256": "4590ab66fba3d23f13c3b952ea77dc22e7c66cb09a7d66a183c615207f36dcb3",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-sud-sainte-baume": {
    "network": "Réseau urbain Sud Sainte Baume",
@@ -10619,13 +10719,15 @@
     5.68404,
     43.298198,
     5.88377
-   ]
+   ],
+   "source_sha256": "f191d37d5ffd600c99a7f5947a018a5efb9c4bcfd98d7823420cc0049e717151",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-surf": {
    "network": "Réseau urbain SURF",
    "file": "reseau-urbain-surf.zip",
-   "sha256": "913e167452f91bf50c985f559c8eedce02c7f37ee2d97267571db105bede1243",
-   "bytes": 71854,
+   "sha256": "70051a659f6f3c4a97105504e24df3578eca2e9b168cc17e722f3e4bcf769e4b",
+   "bytes": 69524,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/665d6c43-598d-4d9d-aa98-206072f4dfa0",
    "dataset": "Réseau urbain SURF",
    "resource": "Données théoriques au format GTFS",
@@ -10638,9 +10740,9 @@
     "SURF"
    ],
    "routes": 8,
-   "trips": 580,
-   "stop_times": 8185,
-   "stops": 240,
+   "trips": 562,
+   "stop_times": 7909,
+   "stops": 238,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:45:14.052411+00:00",
    "active_services_60d": 9,
@@ -10649,13 +10751,15 @@
     -1.234321,
     48.37095,
     -1.147296
-   ]
+   ],
+   "source_sha256": "757ee7078db905e008530e73cfcc64758d9c41584deb4016b66995c96eba81ca",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-sylvia": {
    "network": "Réseau urbain Sylvia",
    "file": "reseau-urbain-sylvia.zip",
-   "sha256": "a4768661714bdbc88a09ea42298e907ad3afa9853e253b3eb36e75ad7efae917",
-   "bytes": 112484,
+   "sha256": "7160042dab6fd5d62a1fb4bfe875494665f78dfeb3be9ed6a6d60fa7dda1712e",
+   "bytes": 111873,
    "origin": "https://transport.data.gouv.fr/resources/80453/download",
    "dataset": "Réseau urbain Sylvia",
    "resource": "Horaires théoriques du réseau Sylvia (CA de Saint-Dié-des-Vosges) - GTFS",
@@ -10669,8 +10773,8 @@
    ],
    "routes": 88,
    "trips": 564,
-   "stop_times": 10232,
-   "stops": 1036,
+   "stop_times": 10245,
+   "stops": 1030,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:45:14.148698+00:00",
    "active_services_60d": 21,
@@ -10679,7 +10783,9 @@
     6.7779885,
     48.5117879,
     7.152643
-   ]
+   ],
+   "source_sha256": "3f13777fc803d321c6ae0dd87fc11e50f96e5c35998d29d5360c270783dab4bd",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-t-bus": {
    "network": "Réseau urbain T'Bus",
@@ -10709,7 +10815,9 @@
     -0.244927,
     47.004349,
     -0.173143
-   ]
+   ],
+   "source_sha256": "81cf98c61a421cbe72ebc26387296eea4cf657b3b5643473d32055f496d3b7a8",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-t-mm": {
    "network": "Réseau urbain T'MM",
@@ -10739,13 +10847,15 @@
     6.0308479,
     48.6492078,
     6.205192
-   ]
+   ],
+   "source_sha256": "9087f16d39e56563e35e7c00f4b6dd64441787a62107e039e9eb3644dc38c6bd",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-t2c": {
    "network": "Réseau urbain T2C",
    "file": "reseau-urbain-t2c.zip",
-   "sha256": "f42d5487376089581b50d50ee03827d0b18cd42d9cdbc6116582feed61d3ae37",
-   "bytes": 3535893,
+   "sha256": "2986b72d8ca2f0e2257c7900b649794aeb784e2d7bb63a14bf9e1f6e5f132922",
+   "bytes": 2168960,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/08e7e625-12cb-4732-9b85-6ee50a7ce733",
    "dataset": "Réseau urbain T2C",
    "resource": "GTFS",
@@ -10758,8 +10868,8 @@
     "6192453782601729"
    ],
    "routes": 50,
-   "trips": 11496,
-   "stop_times": 334029,
+   "trips": 8262,
+   "stop_times": 232867,
    "stops": 2029,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:45:16.568786+00:00",
@@ -10769,13 +10879,15 @@
     2.965246448,
     45.87230321,
     3.265781609
-   ]
+   ],
+   "source_sha256": "1d59e0156faaf0c56a9a38b42d5c593f6aaeb86423bfbe2c06995e4e73e37500",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "neobus": {
    "network": "Néobus",
    "file": "neobus.zip",
-   "sha256": "76eee60c43c90bc348044979bd623dd1e16f14a38549bf2cbb523ebb3277e5a0",
-   "bytes": 51594,
+   "sha256": "3b6af148f15dde2af322a03c4ae935205e5a30ea06553b9dc852a7d46f037676",
+   "bytes": 19603,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/c1cd3c14-f18e-471d-9184-85ab668b8910",
    "dataset": "Réseau urbain Tanéo",
    "resource": "Réseau Tanéo",
@@ -10788,8 +10900,8 @@
     "NEOBUS"
    ],
    "routes": 1,
-   "trips": 403,
-   "stop_times": 6851,
+   "trips": 166,
+   "stop_times": 2822,
    "stops": 50,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:51.569004+00:00",
@@ -10799,13 +10911,15 @@
     166.441503,
     -22.2054547,
     166.4754709
-   ]
+   ],
+   "source_sha256": "0949524de6f1480fc27542545ca773a742b6e3248a20ad4b7ea2b8449eed7e22",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-tbk": {
    "network": "Réseau urbain TBK",
    "file": "reseau-urbain-tbk.zip",
-   "sha256": "47c26992650d97e1578b8ac401e6dd0a204a394210b9b0f2cde726fef09c7dcc",
-   "bytes": 134941,
+   "sha256": "67eaee0a3f3ba33fb432108c499a7d15d7a5940d0fc10263679916e7907b9a3d",
+   "bytes": 127914,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/e530ec1c-7432-4c3a-9908-e1c5fb44de3a",
    "dataset": "Réseau urbain TBK",
    "resource": "GTFS automatique - offre théorique du réseau de Quimperlé",
@@ -10819,8 +10933,8 @@
    ],
    "routes": 52,
    "trips": 391,
-   "stop_times": 8145,
-   "stops": 770,
+   "stop_times": 8120,
+   "stops": 765,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:53.950127+00:00",
    "active_services_60d": 134,
@@ -10829,13 +10943,15 @@
     -3.805557,
     48.086078,
     -3.332212
-   ]
+   ],
+   "source_sha256": "1bb67d6766043a952097acd1d78e900d556723e9bb67941bb309a080fa150e3a",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "tcat": {
    "network": "TCAT",
    "file": "tcat.zip",
-   "sha256": "e936cdc69ddf39713f4c8f718b16e794c3bfea12aab461a2bee06ced94c5e1e1",
-   "bytes": 1299405,
+   "sha256": "7379ca414995a15331ff9fd7c4713f5df6e00bcf738073c85d3fbfaede9ad055",
+   "bytes": 1694659,
    "origin": "https://transport.data.gouv.fr/resources/79847/download",
    "dataset": "Réseau urbain TCAT",
    "resource": "gtfs-navineo.zip",
@@ -10848,8 +10964,8 @@
     "TCAT"
    ],
    "routes": 56,
-   "trips": 5191,
-   "stop_times": 138831,
+   "trips": 6247,
+   "stop_times": 182490,
    "stops": 1589,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:55.092959+00:00",
@@ -10859,7 +10975,9 @@
     3.905314,
     48.3988783,
     4.244121
-   ]
+   ],
+   "source_sha256": "cc30f82a48b5877adb5ce84a9cf20707dcd64e5036ce6dc509e10bff5227ffda",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-ticea": {
    "network": "Réseau urbain Ticéa",
@@ -10889,13 +11007,15 @@
     4.8660971,
     48.6560669,
     4.9900686
-   ]
+   ],
+   "source_sha256": "24b8906a1b10ff5f3064b4b76703f3cb38759a8ac3444702f33c876d6b7a2306",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-titus": {
    "network": "Réseau urbain Titus",
    "file": "reseau-urbain-titus.zip",
-   "sha256": "0ae9c50054c6d25b6f30e806e245c5ec42f1b592a833578435f1fc64bc98da9b",
-   "bytes": 26376,
+   "sha256": "16ef301be89c8e885760e5e99eddc78698516dd9dfa1ec8bc2fe7bd19a403b45",
+   "bytes": 26359,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/ed7049d4-4063-457c-ab65-4a26c640e0a1",
    "dataset": "Réseau urbain Titus",
    "resource": "Horaires temps-réel du réseau Titus (GTFS)",
@@ -10919,7 +11039,9 @@
     2.45408,
     48.883379,
     2.507094
-   ]
+   ],
+   "source_sha256": "736de6bbe1b7b295cfe56876557abf4aee4f65f7256499ca32b40543de3e8efd",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-tiva": {
    "network": "Réseau urbain TIVA",
@@ -10949,13 +11071,15 @@
     -0.8981935,
     48.8633745,
     -0.86317
-   ]
+   ],
+   "source_sha256": "3c594faf2bbfc63f4e2c3068b0b084307a3d49f1eb6df6c0bc9d9692f92c27a6",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-trans-cove": {
    "network": "Réseau urbain Trans'CoVe",
    "file": "reseau-urbain-trans-cove.zip",
-   "sha256": "2cc052132ab31bdd42a3b5e3d62443016e2305258dbd394eda393f5d5209349a",
-   "bytes": 94629,
+   "sha256": "4a16031d34075075b0cfe75d2f480315d8a86e8d5c2efa3fe0f68115bbb9e39e",
+   "bytes": 39717,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/39454716-461b-4fca-843f-0345fc412c28",
    "dataset": "Réseau urbain Trans'CoVe",
    "resource": "TransCoVe_GTFS",
@@ -10968,18 +11092,20 @@
     "1"
    ],
    "routes": 17,
-   "trips": 624,
-   "stop_times": 14145,
-   "stops": 756,
+   "trips": 238,
+   "stop_times": 5373,
+   "stops": 522,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.022105+00:00",
    "active_services_60d": 31,
    "bounds": [
-    43.977947,
+    43.996319,
     4.967773,
-    44.2152084,
-    5.2419269
-   ]
+    44.17496,
+    5.1876283
+   ],
+   "source_sha256": "696850d9c84ba238db8bf8631a5603fb2b07783269b9062cfb148a2f6e6568eb",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-transavold": {
    "network": "Réseau urbain Transavold",
@@ -11009,13 +11135,15 @@
     6.58078,
     49.1689102,
     6.7849389
-   ]
+   ],
+   "source_sha256": "f681e34f4d58229a196f507ad6aadf54d6e923538246d474903a6b781dd3a64d",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-tub": {
    "network": "Réseau urbain TUB",
    "file": "reseau-urbain-tub.zip",
-   "sha256": "728a71dc825d76adc7792eaa830109a68b4f16b181acf507463612e9bc3131ca",
-   "bytes": 69119,
+   "sha256": "266d8f57b618bf40281d39a1655c20c9cfb6bcb86e8c6cf3e0f7c0b1cde775bb",
+   "bytes": 68736,
    "origin": "https://transport.data.gouv.fr/resources/80441/download",
    "dataset": "Réseau urbain TUB",
    "resource": "Horaires théoriques du réseau TUB (Bar-le-Duc Sud Meuse) - GTFS",
@@ -11029,17 +11157,19 @@
    ],
    "routes": 16,
    "trips": 493,
-   "stop_times": 8006,
+   "stop_times": 8011,
    "stops": 421,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.361035+00:00",
    "active_services_60d": 15,
    "bounds": [
-    48.6274149,
+    48.6256679,
     5.0260291,
     48.8374602,
-    5.3871771
-   ]
+    5.3877151
+   ],
+   "source_sha256": "921629d97f34d3f4424c79150711dbec00d3d1c46699a49fa8c716decf742a85",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-tul": {
    "network": "Réseau urbain TUL",
@@ -11069,7 +11199,9 @@
     3.584078,
     49.593508,
     3.65777
-   ]
+   ],
+   "source_sha256": "4ac3945805f0c5c5b679a2c52f8535cb76059fa84b7b8f48ae7b266310f01ade",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-tus": {
    "network": "Réseau urbain TUS",
@@ -11099,13 +11231,15 @@
     3.2921582,
     49.4082706,
     3.4352258
-   ]
+   ],
+   "source_sha256": "ed4e374d99fe7592cdc117a04a19f7a5c6fcda6a540938c24419e96f3ede530c",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-uggo": {
    "network": "Réseau urbain UGGO",
    "file": "reseau-urbain-uggo.zip",
-   "sha256": "d81d8cea602a2723da9d6a99645fdfd6f1ecc0d2e7b07df3b2d2563b43e84ddb",
-   "bytes": 53337,
+   "sha256": "560479599d30a02dcd977ead81eea77047eb0b42209383ec418784c49aa9381a",
+   "bytes": 21175,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/3ba2db00-235a-4958-980e-5cdd20ce204e",
    "dataset": "Réseau urbain UGGO",
    "resource": "donnees 2026",
@@ -11118,24 +11252,26 @@
     "1"
    ],
    "routes": 43,
-   "trips": 460,
-   "stop_times": 5120,
-   "stops": 926,
+   "trips": 132,
+   "stop_times": 2028,
+   "stops": 350,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.722555+00:00",
    "active_services_60d": 90,
    "bounds": [
-    43.973928,
-    4.4163322,
-    44.379641,
-    4.7553527
-   ]
+    44.072244,
+    4.4207901,
+    44.306307,
+    4.7059894
+   ],
+   "source_sha256": "b7adcefe0c220361b685eb09776914f242300b8d994afa29922636cfc1897031",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-villeo-retzeo": {
    "network": "Réseau urbain Villéo Retzéo",
    "file": "reseau-urbain-villeo-retzeo.zip",
-   "sha256": "1f4998a20afc39fe59b449b66a9ac7e04b37b06154f859a1d278b918c6211375",
-   "bytes": 14903,
+   "sha256": "2afcfcc33878100939acabba400a613c6111727ee4eac9e275bc7ae9a9fe2015",
+   "bytes": 8629,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/39bc7064-a387-4eef-9fb3-05fe3c00782b",
    "dataset": "Réseau urbain Villéo Retzéo",
    "resource": "Données de mobilité CCRV",
@@ -11148,9 +11284,9 @@
     "VILLEO"
    ],
    "routes": 4,
-   "trips": 119,
-   "stop_times": 1618,
-   "stops": 74,
+   "trips": 49,
+   "stop_times": 680,
+   "stops": 64,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:56.921564+00:00",
    "active_services_60d": 3,
@@ -11159,13 +11295,15 @@
     3.074476,
     49.262983,
     3.12909
-   ]
+   ],
+   "source_sha256": "48b858025a1615b8af7c2acbcf70c1b5a0452af11de15ae9ac5bb5f8c8a12283",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-vitobus": {
    "network": "Réseau urbain Vitobus",
    "file": "reseau-urbain-vitobus.zip",
-   "sha256": "a87db9e059311cc6fb0cede2d9ff367d0aacd8f0cb229b8c1438391653454add",
-   "bytes": 158671,
+   "sha256": "f911e16f9e75244fd4142ff420055bc70e4c18b534d3ef1b51fb7ca6176520c5",
+   "bytes": 174083,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/d69ee565-f06f-4f12-b604-8f3db9fa66a9",
    "dataset": "Réseau urbain Vitobus",
    "resource": "GTFS - Données enrichies du réseau Mova",
@@ -11178,9 +11316,9 @@
     "MOVA"
    ],
    "routes": 135,
-   "trips": 1280,
-   "stop_times": 15677,
-   "stops": 749,
+   "trips": 1473,
+   "stop_times": 17327,
+   "stops": 802,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:57.062493+00:00",
    "active_services_60d": 7,
@@ -11189,7 +11327,9 @@
     -1.445023,
     48.254875,
     -1.018779
-   ]
+   ],
+   "source_sha256": "cf33c706df9109744f7c018835d56926ac41bb9b4d376b333296cf0882affa67",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-yole": {
    "network": "Réseau urbain Yolé",
@@ -11219,13 +11359,15 @@
     -1.9061521051,
     46.866288,
     -1.8453583333333334
-   ]
+   ],
+   "source_sha256": "f8a8d2828ebd1fe26cb50ab82b38e4a4a2236ae84137356279ddfe490bc636ed",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-zoom": {
    "network": "Réseau urbain Zoom",
    "file": "reseau-urbain-zoom.zip",
-   "sha256": "465484c5f6372dd2dc8640cbda42b7750ea0af401719deabb3796f99d4a79bf1",
-   "bytes": 302361,
+   "sha256": "8b6776eabf02260ccee44120a36ca03ba22b7ff603011fbc5ecc758f2f6c40e7",
+   "bytes": 110001,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/f11a3766-1fe3-40ff-8d5a-27eacda3d9a7",
    "dataset": "Réseau urbain Zoom",
    "resource": "Horaires bus",
@@ -11238,24 +11380,26 @@
     "STAC"
    ],
    "routes": 41,
-   "trips": 2087,
-   "stop_times": 43199,
-   "stops": 751,
+   "trips": 652,
+   "stop_times": 13985,
+   "stops": 644,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:57.432227+00:00",
    "active_services_60d": 32,
    "bounds": [
-    46.654786,
-    4.633575,
+    46.696306,
+    4.670131,
     46.955736,
     4.9936
-   ]
+   ],
+   "source_sha256": "f7af8c13741d4500351c2282edd6151ed1491e2d46ced685abb86c07ddd1de29",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseaux-urbains-star-t": {
    "network": "Réseaux urbains STAR'T",
    "file": "reseaux-urbains-star-t.zip",
-   "sha256": "75a62d0cd18eb30f27393cee0c528c726a7a0f63f2b8250a4d40124bb68ac90a",
-   "bytes": 396072,
+   "sha256": "43ce82d02ab3c6b8c1df1f91ff4142c52522177294771e4c75611720d0b50f87",
+   "bytes": 441432,
    "origin": "https://transport.data.gouv.fr/resources/84108/download",
    "dataset": "Réseaux urbains STAR'T",
    "resource": "GTFS du réseau STAR'T (Thonon Agglomération)",
@@ -11267,25 +11411,27 @@
    "agency_ids": [
     "THONON:Network:1:LOC"
    ],
-   "routes": 25,
-   "trips": 3626,
-   "stop_times": 53942,
-   "stops": 506,
+   "routes": 15,
+   "trips": 3736,
+   "stop_times": 58924,
+   "stops": 550,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:58.533086+00:00",
    "active_services_60d": 6,
    "bounds": [
-    46.1832664,
-    6.2427479,
-    46.3992705,
-    6.5795008
-   ]
+    46.2063138,
+    6.2669543,
+    46.398987,
+    6.5222618
+   ],
+   "source_sha256": "e8d6ee265982cf3b0468a81eee7073c57530457b72d8b8cdddf1ccd38222770b",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "ter": {
    "network": "TER",
    "file": "ter.zip",
-   "sha256": "f7ee9f550662356a3a8aac2a857772f72c9ff8c7e3b569b1808157235ad2651f",
-   "bytes": 172207,
+   "sha256": "420f71ca6165686112a04a2c7ab994eb6e1ed436bc491b18f86fe455c61fdad8",
+   "bytes": 148394,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/1a1eb5ee-6895-4895-a18e-e87827fff0be",
    "dataset": "SNCF Transilien",
    "resource": "https://eu.ftp.opendatasoft.com/sncf/gtfs/transilien-gtfs.zip",
@@ -11298,9 +11444,9 @@
     "IDFM:93"
    ],
    "routes": 10,
-   "trips": 1730,
-   "stop_times": 7485,
-   "stops": 191,
+   "trips": 1507,
+   "stop_times": 6328,
+   "stops": 204,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:49:01.451487+00:00",
    "active_services_60d": 174,
@@ -11309,7 +11455,9 @@
     1.1498558322259897,
     49.42633975667528,
     3.512704589147005
-   ]
+   ],
+   "source_sha256": "b34b9fa3650c50100bbac58d8251b344da7dccd782a338139b813c5bd51a55fd",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "tad-reseau-tiva": {
    "network": "TAD réseau Tiva",
@@ -11339,7 +11487,9 @@
     -1.04871939289742,
     49.0116034356437,
     -0.540577961598559
-   ]
+   ],
+   "source_sha256": "1c0f19f64bbc35b123553f682b4a9406ac797102ad229034607f59e1a91171c3",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "transport-urbain-c-bus": {
    "network": "Transport urbain C'Bus",
@@ -11369,7 +11519,9 @@
     -1.40629987,
     47.74602,
     -1.35846
-   ]
+   ],
+   "source_sha256": "52433ce3fa1096a57793a2d7c5dc982a05637419b52d4b70f71d55da8f233241",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "cars-region-loire-lignes-19-et-32": {
    "network": "Cars Région Loire - lignes 19 et 32",
@@ -11399,13 +11551,15 @@
     4.039980491,
     45.612294,
     4.281408333333333
-   ]
+   ],
+   "source_sha256": "d7e3e2c579464c4a0804762855b3d5265628e935821e4ebd512fdeb22d4b0c46",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "navettes-saisonnieres-val-d-isere": {
    "network": "Navettes saisonnières Val d'Isère",
    "file": "navettes-saisonnieres-val-d-isere.zip",
-   "sha256": "c198a8c3bdbcea9ca3f7aebfd6c253e2973d6186231e2f13338f87a12c930adb",
-   "bytes": 42911,
+   "sha256": "e1cf0763b2ed805482520695ed1574ff3cbdf3accc7e39bb463e4969a37993a1",
+   "bytes": 26221,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/d6c3eae8-fab6-4ff2-adc2-32bb2d213dd7",
    "dataset": "Navettes saisonnières Val d'Isère",
    "resource": "Horaires théoriques du réseau Val d'Isère (GTFS)",
@@ -11418,8 +11572,8 @@
     "STVI"
    ],
    "routes": 5,
-   "trips": 696,
-   "stop_times": 8565,
+   "trips": 415,
+   "stop_times": 4909,
    "stops": 48,
    "source_updated_at": null,
    "importedAt": "2026-12-13T23:12:34.569129+00:00",
@@ -11429,13 +11583,15 @@
     6.927286,
     45.496105,
     7.011363
-   ]
+   ],
+   "source_sha256": "9d79b1aab10604fb962f7b78475f3c829ebb24a299807e467f6d85d054042a2d",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-mobigo": {
    "network": "Réseau interurbain Mobigo",
    "file": "reseau-interurbain-mobigo.zip",
-   "sha256": "edd665e388f32a11e8505a9e682f35391e4d226d09b7cece7d30495df467a58d",
-   "bytes": 41477,
+   "sha256": "97dba59c1a9c3d44c07b1076d68299e21f52a4eb9538b7019ea6162d24307a79",
+   "bytes": 43659,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/2ccfe3e5-8e1d-47a6-9d68-a2e3d16f63b1",
    "dataset": "Réseau interurbain Mobigo",
    "resource": "Données du réseau Mobigo en Saône et Loire - 71",
@@ -11448,9 +11604,9 @@
     "34"
    ],
    "routes": 20,
-   "trips": 226,
-   "stop_times": 2578,
-   "stops": 240,
+   "trips": 228,
+   "stop_times": 2673,
+   "stops": 244,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:32.932379+00:00",
    "active_services_60d": 33,
@@ -11459,13 +11615,15 @@
     3.934099,
     47.062945,
     5.55163
-   ]
+   ],
+   "source_sha256": "fd14b853289f44fcdd1e5aa7d52e4beabd544c5f59aa260abbc8a4b427370a94",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-puy-de-dome-63": {
    "network": "Réseau interurbain - Puy-de-Dôme (63)",
    "file": "reseau-interurbain-puy-de-dome-63.zip",
-   "sha256": "97df5ab4664bae3b11987b04edde0ef7988d148d883478c8fc8eee9e5c6b4ebb",
-   "bytes": 373616,
+   "sha256": "b590ffb2d3c6dc96312ce2f2aa37186acb079a490dc17ab28ac1939db8de9f7e",
+   "bytes": 372961,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/fff9c08f-6172-4c94-b46e-c0144ae0bd10",
    "dataset": "Réseau interurbain - Puy-de-Dôme (63)",
    "resource": "GTFS - Puy-de-Dôme (63)",
@@ -11478,9 +11636,9 @@
     "PUYxDExDOME:Network:1:LOC"
    ],
    "routes": 584,
-   "trips": 2046,
-   "stop_times": 18284,
-   "stops": 3126,
+   "trips": 2056,
+   "stop_times": 18327,
+   "stops": 3127,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:33.196271+00:00",
    "active_services_60d": 58,
@@ -11489,13 +11647,15 @@
     2.307976,
     46.338699,
     4.065991
-   ]
+   ],
+   "source_sha256": "76831d8cb28eb7e4056523b4a1896572deb8861edd5441c86714912c70bd65e4",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-savoie-73": {
    "network": "Réseau interurbain - Savoie (73)",
    "file": "reseau-interurbain-savoie-73.zip",
-   "sha256": "67ecb375bcb401a4a8d24650fc3edae54d99e3c0fd345ef4ea56beb22360bd0b",
-   "bytes": 123828,
+   "sha256": "e305a4e5ae934072d65ff99f04c35a534cc65ca529d7ac284b09034ce5c0cfc6",
+   "bytes": 122369,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/3f74ea07-5385-467c-be4c-74bca2404333",
    "dataset": "Réseau interurbain - Savoie (73)",
    "resource": "GTFS - Cars Région Savoie lignes touristiques (73)",
@@ -11507,10 +11667,10 @@
    "agency_ids": [
     "CARSxREGIONx73xTOURISME:Network:1:LOC"
    ],
-   "routes": 27,
-   "trips": 859,
-   "stop_times": 9634,
-   "stops": 611,
+   "routes": 26,
+   "trips": 895,
+   "stop_times": 9966,
+   "stops": 607,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:33.341994+00:00",
    "active_services_60d": 272,
@@ -11519,7 +11679,9 @@
     6.218082,
     45.6296073,
     7.052573
-   ]
+   ],
+   "source_sha256": "b790e873028585ad282c31c2a10fd3ce18323a962e3d8825699d8bd1526452f0",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-aleo": {
    "network": "Réseau urbain Aléo",
@@ -11549,13 +11711,15 @@
     3.28514231,
     46.6358,
     3.44591975
-   ]
+   ],
+   "source_sha256": "f825857903ce1cf8ed7c9f38946bcb2ac0bd46739b4bba1ea4432731c4a2b6a8",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "zou-intermetropole": {
    "network": "ZOU ! Intermétropole",
    "file": "zou-intermetropole.zip",
-   "sha256": "acd9e79171878f6dbe33f41132b09a7b6795004bb19d345ce8c041a7b4f8f47c",
-   "bytes": 92794,
+   "sha256": "98208388f0b95c7707c78c3b710d455c32287971724855c5c24fbc5e703c2ddc",
+   "bytes": 91591,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/1164d75b-4a9f-4c5a-b765-31d861b34fda",
    "dataset": "Réseau interurbain Express ZOU !",
    "resource": "ZOU_Réseau Express GTFS.Zip",
@@ -11568,8 +11732,8 @@
     "MCN:5241"
    ],
    "routes": 1,
-   "trips": 1665,
-   "stop_times": 13962,
+   "trips": 1842,
+   "stop_times": 14686,
    "stops": 18,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:34.138521+00:00",
@@ -11579,13 +11743,15 @@
     5.380406856536865,
     43.70455551147461,
     7.261903762817383
-   ]
+   ],
+   "source_sha256": "93d09e8671ac21f65ed66cd7376a6a6de4128334585028bdb6e0dc3c15c920a3",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "zou-ter": {
    "network": "ZOU ! TER",
    "file": "zou-ter.zip",
-   "sha256": "9e20cba3edfd34dc907ccb147d4b289cd5edd9d8543bf6214f519ef3f4f2f353",
-   "bytes": 506327,
+   "sha256": "54e4cfec5b22533ca2640873be026ffdbd123aa12678e00ac007c577ab0c1dd8",
+   "bytes": 307420,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/1164d75b-4a9f-4c5a-b765-31d861b34fda",
    "dataset": "Réseau interurbain Express ZOU !",
    "resource": "ZOU_Réseau Express GTFS.Zip",
@@ -11597,25 +11763,27 @@
    "agency_ids": [
     "ZTER"
    ],
-   "routes": 40,
-   "trips": 2939,
-   "stop_times": 39805,
-   "stops": 518,
+   "routes": 35,
+   "trips": 1846,
+   "stop_times": 23558,
+   "stops": 526,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:34.712964+00:00",
    "active_services_60d": 686,
    "bounds": [
-    42.424701,
-    2.867807,
+    43.108902,
+    3.005667,
     46.302572,
     7.610233
-   ]
+   ],
+   "source_sha256": "93d09e8671ac21f65ed66cd7376a6a6de4128334585028bdb6e0dc3c15c920a3",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-scolaire-interurbain-zou": {
    "network": "Réseau scolaire interurbain ZOU !",
    "file": "reseau-scolaire-interurbain-zou.zip",
-   "sha256": "d241f7b5d5e86b74e39194d3de7b06e3fb3ed4a50295ec4891588ea2b501bc5d",
-   "bytes": 675232,
+   "sha256": "e1eb82e749c53861314f3dff7fa01fbb5e98f3520566ca2bfb23f5e0eae4ab80",
+   "bytes": 673545,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/6471d334-17df-4308-bae0-5736c24a2e6a",
    "dataset": "Réseau scolaire interurbain ZOU !",
    "resource": "ZOU_Réseau Scolaire GTFS.Zip",
@@ -11627,10 +11795,10 @@
    "agency_ids": [
     "ZOS:3"
    ],
-   "routes": 528,
-   "trips": 3342,
-   "stop_times": 34325,
-   "stops": 10206,
+   "routes": 527,
+   "trips": 3341,
+   "stop_times": 34324,
+   "stops": 10209,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:35.154176+00:00",
    "active_services_60d": 69,
@@ -11639,7 +11807,9 @@
     4.61792,
     44.88758,
     7.41621
-   ]
+   ],
+   "source_sha256": "a1cd4b2fd0e5e1f24b27d5938e579c91a97df7080ccc0925050d4de3ed6d3171",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "aix-lebus": {
    "network": "Aix lebus",
@@ -12064,8 +12234,8 @@
   "reseau-interurbain-fluo-grand-est-ardennes-08": {
    "network": "Réseau interurbain Fluo Grand-Est - Ardennes (08)",
    "file": "reseau-interurbain-fluo-grand-est-ardennes-08.zip",
-   "sha256": "151fdadbdaa48f99134536ec76ae5fbbaf5ecea8b1b870ac3d56e939465eab55",
-   "bytes": 131129,
+   "sha256": "471a783da47d631ccc5807392ca7776bca94fe422420ec0a32d2116e8500a668",
+   "bytes": 129446,
    "origin": "https://transport.data.gouv.fr/resources/80413/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Ardennes (08)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est dans les Ardennes (GTFS)",
@@ -12078,9 +12248,9 @@
     "676"
    ],
    "routes": 266,
-   "trips": 837,
-   "stop_times": 5736,
-   "stops": 1405,
+   "trips": 836,
+   "stop_times": 5729,
+   "stops": 1403,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:40.431962+00:00",
    "active_services_60d": 71,
@@ -12089,13 +12259,15 @@
     4.0347444,
     50.1384984,
     5.3513901
-   ]
+   ],
+   "source_sha256": "1c7fe2b1d0b780b1c91f08ea2bf811ae51c36dd5a1a2b66dc3b26e51d19bf46a",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-fluo-grand-est-aube-10": {
    "network": "Réseau interurbain Fluo Grand-Est - Aube (10)",
    "file": "reseau-interurbain-fluo-grand-est-aube-10.zip",
-   "sha256": "83112dc6f1d695327d4bbe17f50e3c41d97925141d1f4ce241f8c0d4b1638973",
-   "bytes": 21582,
+   "sha256": "324fe23ea02596a3fd78dc730f76ebb83d84c3f3faf470129fc18313ce27b6b6",
+   "bytes": 24648,
    "origin": "https://transport.data.gouv.fr/resources/80415/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Aube (10)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est dans l'Aube (GTFS)",
@@ -12108,9 +12280,9 @@
     "288"
    ],
    "routes": 12,
-   "trips": 133,
-   "stop_times": 947,
-   "stops": 157,
+   "trips": 160,
+   "stop_times": 1188,
+   "stops": 165,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:40.454192+00:00",
    "active_services_60d": 24,
@@ -12119,13 +12291,15 @@
     3.3024524,
     48.6746421,
     4.7935601
-   ]
+   ],
+   "source_sha256": "b6b3a21152dca6cbfb2834400c52d757cc5f6f0fd6db7d6316fb90ed3d79341b",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-fluo-grand-est-bas-rhin-67": {
    "network": "Réseau interurbain Fluo Grand-Est - Bas-Rhin (67)",
    "file": "reseau-interurbain-fluo-grand-est-bas-rhin-67.zip",
-   "sha256": "725f015963f14d10fb509df3340b85652993ebd89b5fed84f224cc4f9074f60f",
-   "bytes": 218346,
+   "sha256": "b909554723dc5dd1402e70edf78d1c5d7e402237f08c999d1addfeff5a62c29c",
+   "bytes": 218427,
    "origin": "https://transport.data.gouv.fr/resources/80417/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Bas-Rhin (67)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est dans le Bas-Rhin (GTFS)",
@@ -12138,8 +12312,8 @@
     "450"
    ],
    "routes": 49,
-   "trips": 1721,
-   "stop_times": 27064,
+   "trips": 1723,
+   "stop_times": 27079,
    "stops": 1515,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:40.630651+00:00",
@@ -12149,13 +12323,15 @@
     7.0855155,
     49.0086243,
     8.2010298
-   ]
+   ],
+   "source_sha256": "1f4e2e052edcf906ed294781af43c59f6ef848c33b11c0dd7c8585d37dc0a5d6",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-fluo-grand-est-haut-rhin-68": {
    "network": "Réseau interurbain Fluo Grand-Est - Haut-Rhin (68)",
    "file": "reseau-interurbain-fluo-grand-est-haut-rhin-68.zip",
-   "sha256": "fab350e145a58ade52ed8bbb1ccd2eb48c7f7b6ebe41d8d1868a8a127768a4fa",
-   "bytes": 328494,
+   "sha256": "8769416a13b6d584bb4879223ecff3a8c47c0ccb76a98763f80e6a2f469aa7f5",
+   "bytes": 387831,
    "origin": "https://transport.data.gouv.fr/resources/80419/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Haut-Rhin (68)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est dans le Haut-Rin (GTFS)",
@@ -12168,9 +12344,9 @@
     "48"
    ],
    "routes": 360,
-   "trips": 2290,
-   "stop_times": 24968,
-   "stops": 2785,
+   "trips": 2286,
+   "stop_times": 25199,
+   "stops": 2784,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:40.850801+00:00",
    "active_services_60d": 242,
@@ -12179,13 +12355,15 @@
     6.876037,
     48.2830159,
     7.8766323
-   ]
+   ],
+   "source_sha256": "331c04a6ff217d4101ff190d09486e50230bd9ede40e926da712bcc32231eb14",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-fluo-grand-est-haute-marne-52": {
    "network": "Réseau interurbain Fluo Grand-Est - Haute-Marne (52)",
    "file": "reseau-interurbain-fluo-grand-est-haute-marne-52.zip",
-   "sha256": "46f21aa4dfa690bf687d2fbefe5271ef9152ad3891717dddeba1a0f06908f29f",
-   "bytes": 132671,
+   "sha256": "7cb4fcbec8282e502cba5e2297a3c44d396bcb91fff4d0e80e5bc7a4f7a1e89c",
+   "bytes": 134557,
    "origin": "https://transport.data.gouv.fr/resources/81989/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Haute-Marne (52)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est en Haute-Marne (GTFS)",
@@ -12198,9 +12376,9 @@
     "618"
    ],
    "routes": 198,
-   "trips": 568,
-   "stop_times": 3535,
-   "stops": 1121,
+   "trips": 569,
+   "stop_times": 3517,
+   "stops": 1115,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:40.993503+00:00",
    "active_services_60d": 173,
@@ -12209,13 +12387,15 @@
     4.7453001,
     48.6455329,
     5.867619
-   ]
+   ],
+   "source_sha256": "2e13705de4ecce4051dbbfa4aabcaf8d7c19240b592309044984e3bd6eb18bd6",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-fluo-grand-est-marne-51": {
    "network": "Réseau interurbain Fluo Grand-Est - Marne (51)",
    "file": "reseau-interurbain-fluo-grand-est-marne-51.zip",
-   "sha256": "433c2939689aa5fbfbc054756f6d8e13b535e27d88fb5157091a8f540227fc6f",
-   "bytes": 20969,
+   "sha256": "b5db331c0126786973eb71305934f6276be5c9802c486449dd8326c5e570a34e",
+   "bytes": 20497,
    "origin": "https://transport.data.gouv.fr/resources/80421/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Marne (51)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est dans la Marne (GTFS)",
@@ -12239,13 +12419,15 @@
     3.6794941,
     49.1663259,
     5.3802209
-   ]
+   ],
+   "source_sha256": "0c4e4d9f9d29a9473eb0139a9971a50d3aef4ea62b390bcd2c4ed43269f901c7",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-fluo-grand-est-meurthe-et-moselle-5": {
    "network": "Réseau interurbain Fluo Grand-Est - Meurthe-et-Moselle (54)",
    "file": "reseau-interurbain-fluo-grand-est-meurthe-et-moselle-5.zip",
-   "sha256": "fa2fc962ceb21aab828489d57ac8c078d562affd4f7617fe79c6117979dba6df",
-   "bytes": 245367,
+   "sha256": "9b2ab276f6acd542641c2264a8eb4d54473d7d09c620472d659d0cdac714dfea",
+   "bytes": 240851,
    "origin": "https://transport.data.gouv.fr/resources/80423/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Meurthe-et-Moselle (54)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est en Meurthe-et-Moselle (GTFS)",
@@ -12258,8 +12440,8 @@
     "39"
    ],
    "routes": 223,
-   "trips": 984,
-   "stop_times": 11731,
+   "trips": 988,
+   "stop_times": 11781,
    "stops": 2712,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:41.235686+00:00",
@@ -12269,13 +12451,15 @@
     5.3586011,
     49.5447723,
     7.001012
-   ]
+   ],
+   "source_sha256": "7a3ba782ab44c54be35c0bf292ec13645a3bf0d1cc956e06b4614de9265cd503",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-fluo-grand-est-meuse-55": {
    "network": "Réseau interurbain Fluo Grand-Est - Meuse (55)",
    "file": "reseau-interurbain-fluo-grand-est-meuse-55.zip",
-   "sha256": "9fc4cd12250708079d607d6bd4b8cf64420c2ea3e5640b4fadc9c1bef31f49d1",
-   "bytes": 202076,
+   "sha256": "ded17164fa93b7d48837f31388c44c59d3ca7873b727ebe83c09a5e7cc0f9523",
+   "bytes": 189147,
    "origin": "https://transport.data.gouv.fr/resources/80425/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Meuse (55)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est dans la Meuse (GTFS)",
@@ -12288,9 +12472,9 @@
     "34"
    ],
    "routes": 296,
-   "trips": 1303,
-   "stop_times": 10233,
-   "stops": 1678,
+   "trips": 1167,
+   "stop_times": 9628,
+   "stops": 1677,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:41.417532+00:00",
    "active_services_60d": 158,
@@ -12299,13 +12483,15 @@
     4.8982497,
     49.5829233,
     5.8657941
-   ]
+   ],
+   "source_sha256": "014a143255b46ea4e5bb2512d24aad8f27943b92b7801b40efe62bad47724773",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-fluo-grand-est-moselle-57": {
    "network": "Réseau interurbain Fluo Grand-Est - Moselle (57)",
    "file": "reseau-interurbain-fluo-grand-est-moselle-57.zip",
-   "sha256": "45fbf548b4f901972185d73c8c18a3aa383f4a7e2a00dec03558db38b8e8937e",
-   "bytes": 628165,
+   "sha256": "1cef56247cfd2536f96678ef4b4d717848dd6e716559ff6a22c7c8be24d88b95",
+   "bytes": 617725,
    "origin": "https://transport.data.gouv.fr/resources/80427/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Moselle (57)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est en Moselle (GTFS)",
@@ -12318,8 +12504,8 @@
     "619"
    ],
    "routes": 423,
-   "trips": 2725,
-   "stop_times": 40044,
+   "trips": 2728,
+   "stop_times": 40080,
    "stops": 4901,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:41.932321+00:00",
@@ -12329,13 +12515,15 @@
     5.7692282,
     49.5135682,
     7.61332
-   ]
+   ],
+   "source_sha256": "016b21da6a105d0a9044edd786d37e9d6a7397d516942c12f63fbd49a319fe2a",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-fluo-grand-est-vosges-88": {
    "network": "Réseau interurbain Fluo Grand-Est - Vosges (88)",
    "file": "reseau-interurbain-fluo-grand-est-vosges-88.zip",
-   "sha256": "8434a47200c36507e2788a99a64026afb5b7f9707b32b26b2bc6751d5c98a642",
-   "bytes": 253760,
+   "sha256": "3979763a153ac7aef5d74ca1ab17b4d76d2bb77a77f74adad2cdf29e64627dd2",
+   "bytes": 249340,
    "origin": "https://transport.data.gouv.fr/resources/80429/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Vosges (88)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est dans les Vosges (GTFS)",
@@ -12348,9 +12536,9 @@
     "31"
    ],
    "routes": 327,
-   "trips": 1283,
-   "stop_times": 13126,
-   "stops": 2748,
+   "trips": 1302,
+   "stop_times": 13326,
+   "stops": 2751,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:42.154398+00:00",
    "active_services_60d": 174,
@@ -12359,13 +12547,15 @@
     5.1343921,
     48.5294386,
     7.1374305
-   ]
+   ],
+   "source_sha256": "70059521fb9b7c6626a70dba2f5f824a4c72da604f98707f86c33eb74f25d3ac",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-breizhgo-ter": {
    "network": "Réseau interurbain BreizhGo TER",
    "file": "reseau-interurbain-breizhgo-ter.zip",
-   "sha256": "ca5d2e9dac46ed6c1eeb1a8b7e87678cee8e76c2978bb708677442ec877ece3b",
-   "bytes": 477599,
+   "sha256": "accdd654962a525a88a2f0743b3232733e7ed792893376152dcc95010c9998ad",
+   "bytes": 295350,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/b7a835d4-7a93-4d8b-87bd-c657800fc29f",
    "dataset": "Réseau interurbain BreizhGo TER",
    "resource": "Breizhgo TER",
@@ -12378,9 +12568,9 @@
     "105"
    ],
    "routes": 97,
-   "trips": 5688,
-   "stop_times": 44872,
-   "stops": 406,
+   "trips": 2887,
+   "stop_times": 22933,
+   "stops": 405,
    "source_updated_at": null,
    "importedAt": "2026-12-13T23:35:01.469413+00:00",
    "active_services_60d": 955,
@@ -12389,13 +12579,15 @@
     -4.480306,
     50.636577,
     3.089958
-   ]
+   ],
+   "source_sha256": "c55cb5ad9e5ab35efdfea298943f92b98c75fc7aee9966c94d3b1e15b526511b",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "navette-saisonniere-meribus": {
    "network": "Navette saisonnière Méribus",
    "file": "navette-saisonniere-meribus.zip",
-   "sha256": "4ae0ba0950c8fac3dab5ce3269a79a3d917175fd84d92fcf5489160a6fef5b87",
-   "bytes": 54093,
+   "sha256": "1fc02df90ee449efdee1dac02d3e28f410971857ae0988a2be6df23f33efd83b",
+   "bytes": 31248,
    "origin": "https://transport.data.gouv.fr/resources/82682/download",
    "dataset": "Navette saisonnière Méribus",
    "resource": "MERIBUS HIVER 2026 2027",
@@ -12408,9 +12600,9 @@
     "1"
    ],
    "routes": 6,
-   "trips": 687,
-   "stop_times": 7427,
-   "stops": 105,
+   "trips": 389,
+   "stop_times": 4127,
+   "stops": 103,
    "source_updated_at": null,
    "importedAt": "2026-12-13T23:22:41.672277+00:00",
    "active_services_60d": 10,
@@ -12419,7 +12611,9 @@
     6.5489727,
     45.442997,
     6.5830958
-   ]
+   ],
+   "source_sha256": "9e3fb6a6570fc3cea7b3f05646c2ecc6e1f8fbf63d46ad111534a91fded2f4ef",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "navettes-aeroport-de-lille": {
    "network": "Navettes Aéroport de Lille",
@@ -12449,13 +12643,15 @@
     3.070969,
     50.637528,
     3.10594
-   ]
+   ],
+   "source_sha256": "99644d85e8924fb33fc26087344a03c7243696feb62d3f528663e033fc20f8c7",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "navettes-bagneres-de-bigorre-la-mongie": {
    "network": "Navettes Bagnères-de-Bigorre - La Mongie",
    "file": "navettes-bagneres-de-bigorre-la-mongie.zip",
-   "sha256": "f4ce422ecc85a08bd5b5a11aa9ceef7320151229f11b6bbec37d1dc93f241fd5",
-   "bytes": 9421,
+   "sha256": "c789ed458d661f697f2c8f203cfe6378d6916aa046a95649b435b0c3e331a601",
+   "bytes": 8245,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/2a189c2d-7ccd-4b2e-bca0-40df0734fe0a",
    "dataset": "Navettes Bagnères-de-Bigorre - La Mongie",
    "resource": "Horaires théoriques de la station de Bagnères / La Mongie (GTFS)",
@@ -12468,8 +12664,8 @@
     "Ville Bagnere de Bigorre"
    ],
    "routes": 1,
-   "trips": 97,
-   "stop_times": 1067,
+   "trips": 77,
+   "stop_times": 847,
    "stops": 28,
    "source_updated_at": null,
    "importedAt": "2026-12-13T23:35:01.392176+00:00",
@@ -12479,7 +12675,9 @@
     0.148157,
     43.068908,
     0.227316
-   ]
+   ],
+   "source_sha256": "d2f59641a9f9fbae9f8ed209fae0d6f04e25114f3a109a777ac31ffa64d27450",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "navettes-du-giffre": {
    "network": "Navettes du Giffre",
@@ -12509,13 +12707,15 @@
     6.5827954,
     46.128735,
     6.77552992
-   ]
+   ],
+   "source_sha256": "ea89684d275ea24bd2924f00059552c8818e146de11515a65e0c987c22486169",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "navettes-hivernales-de-l-alpe-d-huez": {
    "network": "Navettes hivernales de l'Alpe d'Huez",
    "file": "navettes-hivernales-de-l-alpe-d-huez.zip",
-   "sha256": "0b393bb3d42e8ac38ae5075836c4d3f086302778c769370107b8fc5d89dc7f1a",
-   "bytes": 17332,
+   "sha256": "7948a6ee6569c1e5d0f43de31dcec99b9fd4f8fd49062d067a266cd6ce5972c5",
+   "bytes": 10563,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/c3fa69f0-f8b1-4324-be67-be72baf80ceb",
    "dataset": "Navettes hivernales de l'Alpe d'Huez",
    "resource": "Horaires théoriques du réseau Resalp - Alpe d'Huez",
@@ -12527,9 +12727,9 @@
    "agency_ids": [
     "Autocars RESALP"
    ],
-   "routes": 5,
-   "trips": 64,
-   "stop_times": 1623,
+   "routes": 3,
+   "trips": 40,
+   "stop_times": 861,
    "stops": 51,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.520529+00:00",
@@ -12539,13 +12739,15 @@
     6.056527,
     45.096928,
     6.084444
-   ]
+   ],
+   "source_sha256": "2ad48ab6f5803a99de4ed39b418c5f7abb2936bc42555bb5a14b63acc2fa0f8d",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "navettes-hivernales-des-2-alpes": {
    "network": "Navettes hivernales des 2 Alpes",
    "file": "navettes-hivernales-des-2-alpes.zip",
-   "sha256": "ef88dbd5b8e3631c81234be815fabbf3c699ab1b33039564bdb7d7e30a111f63",
-   "bytes": 18217,
+   "sha256": "d952e7553c2b8a20ec01a08a395cc0e2993ac3f272a17a607eea864c6ffce093",
+   "bytes": 34817,
    "origin": "https://transport.data.gouv.fr/resources/83989/download",
    "dataset": "Navettes hivernales des 2 Alpes",
    "resource": "GTFS",
@@ -12558,8 +12760,8 @@
     "1"
    ],
    "routes": 8,
-   "trips": 171,
-   "stop_times": 2364,
+   "trips": 322,
+   "stop_times": 4505,
    "stops": 86,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.530535+00:00",
@@ -12569,13 +12771,15 @@
     6.025029,
     45.062957,
     6.13229304436815
-   ]
+   ],
+   "source_sha256": "dbb8ee3e6071adddf7ecae36b331d7e0a663cf9ef9f5fbda43aa38ee5ba23be3",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "navettes-hivernales-skibus-courchevel": {
    "network": "Navettes hivernales Skibus Courchevel",
    "file": "navettes-hivernales-skibus-courchevel.zip",
-   "sha256": "f34450ea5c2a7a28deee2525ac75318bcde43ebcb6c7c3086b6053d3f7b7ad62",
-   "bytes": 31562,
+   "sha256": "7443e7161f242454c5af3e18edbfabb0c3b8dfd103c88ed4081e23f3c556a98e",
+   "bytes": 42064,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/cefefa57-65ca-4f9e-94be-c1fd3dc5551a",
    "dataset": "Navettes hivernales Skibus Courchevel",
    "resource": "Courchevel hiver",
@@ -12588,8 +12792,8 @@
     "TDS-COURCHEVEL"
    ],
    "routes": 14,
-   "trips": 441,
-   "stop_times": 3403,
+   "trips": 965,
+   "stop_times": 6437,
    "stops": 85,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.549245+00:00",
@@ -12599,13 +12803,15 @@
     6.5714,
     45.4493,
     6.6604
-   ]
+   ],
+   "source_sha256": "76c76dfa1cc5755dfb01f5e8e8757c99178b992e16bb226a68c473b0dbac06ed",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "navettes-saisonnieres-tignes": {
    "network": "Navettes saisonnières Tignes",
    "file": "navettes-saisonnieres-tignes.zip",
-   "sha256": "5e2b4e4d82bc0e853b7847da3bc5fefd6ecbad306309e55d1feef3ef16a33bcc",
-   "bytes": 12216,
+   "sha256": "23edf1da8d8241bef511415eb0d5c15435a7211ca77b3909517ae351d7c7cdcf",
+   "bytes": 13398,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/9f5669e6-202f-4166-99e4-0e15586e1473",
    "dataset": "Navettes saisonnières Tignes",
    "resource": "Horaires théoriques de la station de Tignes (GTFS)",
@@ -12618,8 +12824,8 @@
     "Tignes"
    ],
    "routes": 4,
-   "trips": 239,
-   "stop_times": 1592,
+   "trips": 301,
+   "stop_times": 1749,
    "stops": 36,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.559072+00:00",
@@ -12629,13 +12835,15 @@
     6.898104,
     45.51044,
     6.965949
-   ]
+   ],
+   "source_sha256": "39ebf2968589d3915f57cd68cf55af881e61a4378c93dbf9726b30191392d3d0",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-aisne-02": {
    "network": "Réseau interurbain - Aisne (02)",
    "file": "reseau-interurbain-aisne-02.zip",
-   "sha256": "3e959e63a1dda6591e06bf4e4691e4510f0144af78b4ca0bcd80ada04eee303d",
-   "bytes": 201038,
+   "sha256": "df2f3fdce13e9a338bf82eea20ba322af155a5c7e8834ab4b37d467366768a7d",
+   "bytes": 204508,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/4258bcab-8da4-42fe-a811-0135d7476e85",
    "dataset": "Réseau interurbain - Aisne (02)",
    "resource": "Fichier GTFS commercial de l'Aisne",
@@ -12648,9 +12856,9 @@
     "02"
    ],
    "routes": 73,
-   "trips": 878,
-   "stop_times": 13327,
-   "stops": 2241,
+   "trips": 891,
+   "stop_times": 13572,
+   "stops": 2244,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.874943+00:00",
    "active_services_60d": 142,
@@ -12659,13 +12867,15 @@
     3.00955,
     50.10811,
     4.27913
-   ]
+   ],
+   "source_sha256": "d3b34b002454717628d9eace011f6aefa90ca1b3aeaf4fad3ced8babaae83c88",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-et-scolaire-nord-59": {
    "network": "Réseau interurbain et scolaire - Nord (59)",
    "file": "reseau-interurbain-et-scolaire-nord-59.zip",
-   "sha256": "88989caca5a36be8ef723af2d4a22e11d63c1e9fd3f550961075ad228c17a286",
-   "bytes": 241856,
+   "sha256": "1d967595bae5cbce87e3140c7aa482e923ea30157ed259ba0c6005e940b3df72",
+   "bytes": 241765,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/293d12e7-7db8-42d8-bbb4-543aad13fc7e",
    "dataset": "Réseau interurbain et scolaire - Nord (59)",
    "resource": "Fichier GTFS commercial et scolaire du Nord – Périmètre 1",
@@ -12678,8 +12888,8 @@
     "59_019"
    ],
    "routes": 47,
-   "trips": 1052,
-   "stop_times": 13409,
+   "trips": 1051,
+   "stop_times": 13402,
    "stops": 2134,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:34.157303+00:00",
@@ -12689,13 +12899,15 @@
     2.042435109615326,
     51.07559179120877,
     3.048595147090964
-   ]
+   ],
+   "source_sha256": "b8d14c4713eb819cbc578fe979d416f227f53d6a1156742c644344920e18d86c",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-et-scolaire-oise-60": {
    "network": "Réseau interurbain et scolaire - Oise (60)",
    "file": "reseau-interurbain-et-scolaire-oise-60.zip",
-   "sha256": "b490aa28a2604577c909621207fdecadbc006afd98555c6932cd4128c3cfc57c",
-   "bytes": 239087,
+   "sha256": "2fbc533e29d662e11e6f80993b4375e456224530a4a870ab627104861c974676",
+   "bytes": 255151,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/ae3f2c20-ddf9-4469-a953-ebb56e273d3f",
    "dataset": "Réseau interurbain et scolaire - Oise (60)",
    "resource": "Fichier GTFS commercial et scolaire de l'Oise - Périmètre 1",
@@ -12707,10 +12919,10 @@
    "agency_ids": [
     "TRIO1"
    ],
-   "routes": 134,
-   "trips": 1316,
-   "stop_times": 12132,
-   "stops": 2079,
+   "routes": 133,
+   "trips": 1545,
+   "stop_times": 14552,
+   "stops": 2067,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:34.302725+00:00",
    "active_services_60d": 34,
@@ -12719,13 +12931,15 @@
     1.611875,
     49.893938,
     2.824356
-   ]
+   ],
+   "source_sha256": "0991a5ed4d5abf3292b4935b472d76bc74e91e15b39f6e2a38751b417d187462",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-pas-de-calais-62": {
    "network": "Réseau interurbain - Pas-de-Calais (62)",
    "file": "reseau-interurbain-pas-de-calais-62.zip",
-   "sha256": "a856246ef8c55427002787ea58553bf07f52217c47e745dc473fedf6ad571f64",
-   "bytes": 312057,
+   "sha256": "8c8229175270082a8eafa15cb11e44adcd3066f19d795ffb1070530abb201fde",
+   "bytes": 313434,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/3e744287-1221-47fd-96e0-fa154e79c4f8",
    "dataset": "Réseau interurbain - Pas-de-Calais (62)",
    "resource": "Fichier GTFS commercial du Pas-de-Calais",
@@ -12738,18 +12952,20 @@
     "62"
    ],
    "routes": 36,
-   "trips": 1163,
-   "stop_times": 20291,
-   "stops": 3575,
+   "trips": 1160,
+   "stop_times": 20192,
+   "stops": 3580,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:34.547508+00:00",
    "active_services_60d": 164,
    "bounds": [
-    50.026127,
+    50.02603,
     1.562648,
     51.002582,
     3.243649
-   ]
+   ],
+   "source_sha256": "119a75e7bc59e14cbd6484621b9049d0a010fa1aae7d5152aca2e7e1a9ccb6cc",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "mixte-cap-oiseau-bleu": {
    "network": "Mixte CAP & Oiseau Bleu",
@@ -12779,7 +12995,9 @@
     1.375695,
     50.102227,
     1.824552
-   ]
+   ],
+   "source_sha256": "ebc4334400585c27f08a9a211c2d6cedc8213b22196a217ca7d5b043bb40abc1",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "voyages-dumont": {
    "network": "Voyages DUMONT",
@@ -12809,7 +13027,9 @@
     1.554299,
     50.404663,
     2.04231
-   ]
+   ],
+   "source_sha256": "ebc4334400585c27f08a9a211c2d6cedc8213b22196a217ca7d5b043bb40abc1",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "oiseau-bleu": {
    "network": "Oiseau bleu",
@@ -12839,7 +13059,9 @@
     1.840735,
     50.26588,
     2.062561
-   ]
+   ],
+   "source_sha256": "ebc4334400585c27f08a9a211c2d6cedc8213b22196a217ca7d5b043bb40abc1",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "cars-perdigeon": {
    "network": "Cars Perdigeon",
@@ -12869,7 +13091,9 @@
     2.644686,
     50.176501,
     3.240856
-   ]
+   ],
+   "source_sha256": "ebc4334400585c27f08a9a211c2d6cedc8213b22196a217ca7d5b043bb40abc1",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "cap": {
    "network": "CAP",
@@ -12899,7 +13123,9 @@
     1.361553,
     50.348299,
     3.298251
-   ]
+   ],
+   "source_sha256": "ebc4334400585c27f08a9a211c2d6cedc8213b22196a217ca7d5b043bb40abc1",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "taquet-ratpdev": {
    "network": "TAQUET (RATPDev)",
@@ -12929,13 +13155,15 @@
     1.754644,
     50.121347,
     2.32515
-   ]
+   ],
+   "source_sha256": "ebc4334400585c27f08a9a211c2d6cedc8213b22196a217ca7d5b043bb40abc1",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-interurbain-txik-txak": {
    "network": "Réseau interurbain TXIK TXAK",
    "file": "reseau-interurbain-txik-txak.zip",
-   "sha256": "cd91c5dddfcc3e88849cdf2d2523a1a50a66b62d52506bfabd14765c3bdfaeaa",
-   "bytes": 1795904,
+   "sha256": "213be0af594ad3437e929e51467c72500c1f2e5868c149d9b9a20ef721a6e75f",
+   "bytes": 1683835,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/a6c39f5b-9e05-4dc6-be13-f2620ff73216",
    "dataset": "Réseau interurbain TXIK TXAK",
    "resource": "Horaires théoriques au format GTFS des lignes du réseau Txik Txak",
@@ -12948,8 +13176,8 @@
     "TXIKTXAK"
    ],
    "routes": 45,
-   "trips": 9542,
-   "stop_times": 324396,
+   "trips": 8820,
+   "stop_times": 298263,
    "stops": 2606,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.206233+00:00",
@@ -12959,7 +13187,9 @@
     -1.79019,
     43.576383,
     -0.864263
-   ]
+   ],
+   "source_sha256": "9c71b48e90536a603c6d3d5d10909ad8c5f2bd9d900c59176fc8f239255ec6b4",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-mobilifees": {
    "network": "Réseau Mobilifées",
@@ -12989,13 +13219,15 @@
     -1.538338253394118,
     47.97502087346166,
     -1.2233189331739092
-   ]
+   ],
+   "source_sha256": "82dba15fa8dd3cbdc8923f5692533c186bc53c69df06deb874ae7df76dedbe75",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-national-trenitalia-france": {
    "network": "Réseau national Trenitalia France",
    "file": "reseau-national-trenitalia-france.zip",
-   "sha256": "5f3f68c87f6c21426c6d178baa5005cf41998f75fa06018653ad034eae174c7e",
-   "bytes": 31082,
+   "sha256": "46258939b81b52d4ff4118ee8ee24d52e289f7026631bc42f6f4b6c1dd74fa38",
+   "bytes": 27997,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/bdecea2c-ebc9-4f22-812d-927e4a2e4bad",
    "dataset": "Réseau national Trenitalia France",
    "resource": "GTFS Trenitalia France",
@@ -13007,10 +13239,10 @@
    "agency_ids": [
     "TI"
    ],
-   "routes": 32,
-   "trips": 1160,
-   "stop_times": 4774,
-   "stops": 18,
+   "routes": 27,
+   "trips": 1097,
+   "stop_times": 4539,
+   "stops": 13,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.247962+00:00",
    "active_services_60d": 1160,
@@ -13018,14 +13250,16 @@
     43.303283,
     2.37361111,
     48.84472222,
-    9.205479
-   ]
+    6.65833333
+   ],
+   "source_sha256": "539ecd7d59bcdc82821c181f1b90faf2f4917220eb256f5ab920a43e11f9e3dd",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-scolaire-de-l-aisne-02": {
    "network": "Réseau scolaire de l'Aisne (02)",
    "file": "reseau-scolaire-de-l-aisne-02.zip",
-   "sha256": "0ec2bf51436a70a5110416063c2f8161a502eab50729a28044a3893ffa69e002",
-   "bytes": 257222,
+   "sha256": "61c840f1bbe5992d47e879586e1fe10217392b16396c434a03a4e630184a2d29",
+   "bytes": 259003,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/46fa1d25-72a8-40e2-849d-c08c096a44c7",
    "dataset": "Réseau scolaire de l'Aisne (02)",
    "resource": "Fichier GTFS scolaire de l'Aisne",
@@ -13038,8 +13272,8 @@
     "02SCO"
    ],
    "routes": 238,
-   "trips": 1619,
-   "stop_times": 11715,
+   "trips": 1620,
+   "stop_times": 11726,
    "stops": 3965,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.398833+00:00",
@@ -13049,13 +13283,15 @@
     3.00955,
     50.12784,
     4.23659
-   ]
+   ],
+   "source_sha256": "be52df94390d6c8a02e51b8ee2332b3bd05a84b37c78531110607eef40c00239",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-scolaire-de-la-somme-80": {
    "network": "Réseau scolaire de la Somme (80)",
    "file": "reseau-scolaire-de-la-somme-80.zip",
-   "sha256": "9366d692dce4717a428f8a7cfbd70d7dff502e7f4d408a07a47ecdb3880c5fe7",
-   "bytes": 218860,
+   "sha256": "5982aaab0b8e41ce44d05f53cc668947a27e0a1d5795156689c98262b870ed05",
+   "bytes": 219421,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/8628947a-a940-40b2-85db-f598321123de",
    "dataset": "Réseau scolaire de la Somme (80)",
    "resource": "Fichier GTFS scolaire de la Somme",
@@ -13068,9 +13304,9 @@
     "80SCO"
    ],
    "routes": 783,
-   "trips": 1496,
-   "stop_times": 11756,
-   "stops": 3241,
+   "trips": 1495,
+   "stop_times": 11738,
+   "stops": 3243,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.494034+00:00",
    "active_services_60d": 39,
@@ -13079,7 +13315,9 @@
     1.39261,
     50.3568,
     3.21281
-   ]
+   ],
+   "source_sha256": "9f7a868854e90771b8d9254a95527830aefeb9a50124af4d8d0cc9a022a59c4d",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "nor-et-via": {
    "network": "NOR et VIA",
@@ -13109,7 +13347,9 @@
     -1.8884146,
     47.752823,
     -1.7883521
-   ]
+   ],
+   "source_sha256": "8281aea6a8311fd6ff434a71597a4e019402b5c9ba9f99c016bee6f91a147eb7",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "maury44": {
    "network": "MAURY44",
@@ -13139,7 +13379,9 @@
     -2.08906,
     47.65741,
     -1.8391317
-   ]
+   ],
+   "source_sha256": "8281aea6a8311fd6ff434a71597a4e019402b5c9ba9f99c016bee6f91a147eb7",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "orain": {
    "network": "ORAIN",
@@ -13169,7 +13411,9 @@
     -2.1153066,
     47.86322,
     -1.835146
-   ]
+   ],
+   "source_sha256": "8281aea6a8311fd6ff434a71597a4e019402b5c9ba9f99c016bee6f91a147eb7",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "linevia-savenay": {
    "network": "LINEVIA SAVENAY",
@@ -13199,7 +13443,9 @@
     -2.08906,
     47.68714,
     -1.7230122
-   ]
+   ],
+   "source_sha256": "8281aea6a8311fd6ff434a71597a4e019402b5c9ba9f99c016bee6f91a147eb7",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "voyages-cave": {
    "network": "VOYAGES CAVE",
@@ -13229,7 +13475,9 @@
     -2.08906,
     47.70241,
     -1.7230122
-   ]
+   ],
+   "source_sha256": "8281aea6a8311fd6ff434a71597a4e019402b5c9ba9f99c016bee6f91a147eb7",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "maury-56": {
    "network": "MAURY 56",
@@ -13259,7 +13507,9 @@
     -2.2853923,
     47.75543,
     -2.0768116
-   ]
+   ],
+   "source_sha256": "8281aea6a8311fd6ff434a71597a4e019402b5c9ba9f99c016bee6f91a147eb7",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "linevia-guer": {
    "network": "LINEVIA GUER",
@@ -13289,13 +13539,15 @@
     -2.1162891,
     47.733894,
     -2.0703392
-   ]
+   ],
+   "source_sha256": "8281aea6a8311fd6ff434a71597a4e019402b5c9ba9f99c016bee6f91a147eb7",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "cff": {
    "network": "CFF",
    "file": "cff.zip",
-   "sha256": "45ec29fd969ed014e5de7d14092dea9a07ddf2b67e478ee8d1d38189dd66fc1b",
-   "bytes": 13819,
+   "sha256": "156564f6408dc4ce0b75513b6281b3681aa6b4285e5e02b0e98d63841b780e34",
+   "bytes": 13593,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/9ae758ec-cd7a-40cd-a890-bb3963224942",
    "dataset": "Réseau SNCF TGV, Intercités et TER",
    "resource": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
@@ -13308,8 +13560,8 @@
     "1185"
    ],
    "routes": 1,
-   "trips": 62,
-   "stop_times": 1274,
+   "trips": 61,
+   "stop_times": 1259,
    "stops": 44,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:31.155807+00:00",
@@ -13319,13 +13571,15 @@
     6.125174,
     46.53704,
     7.07911
-   ]
+   ],
+   "source_sha256": "197a05f6302d6bd6987701723506678015f448d6512b7f20f5ba52ef70a4b07c",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "tmr-sa": {
    "network": "TMR SA",
    "file": "tmr-sa.zip",
-   "sha256": "3a607c20a082dc82452c46f19592d1f8b114036db29c86bd82f66e60398cdc59",
-   "bytes": 6824,
+   "sha256": "c34ddda242d1d1ffa3a8b8b459a43e7678ef89661a86cedb4e0cea7702cb52ad",
+   "bytes": 4618,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/9ae758ec-cd7a-40cd-a890-bb3963224942",
    "dataset": "Réseau SNCF TGV, Intercités et TER",
    "resource": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
@@ -13338,8 +13592,8 @@
     "5429"
    ],
    "routes": 1,
-   "trips": 50,
-   "stop_times": 547,
+   "trips": 22,
+   "stop_times": 239,
    "stops": 22,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:37.421581+00:00",
@@ -13349,13 +13603,15 @@
     6.932669,
     46.130414,
     7.07911
-   ]
+   ],
+   "source_sha256": "197a05f6302d6bd6987701723506678015f448d6512b7f20f5ba52ef70a4b07c",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-3cma": {
    "network": "Réseau urbain 3CMA",
    "file": "reseau-urbain-3cma.zip",
-   "sha256": "26678ded30f15e29ba0402b207fb8a80b0b64d33b5f6a9cfe349dd998dcecde5",
-   "bytes": 25150,
+   "sha256": "075166a4c656b274f60417478d18a418db56680395289754dd8ad1c2d9761a86",
+   "bytes": 25051,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/ff226a89-a0f7-4e6d-af0c-3b34b54306ae",
    "dataset": "Réseau urbain 3CMA",
    "resource": "3CMA BUS Horaires GTFS",
@@ -13367,7 +13623,7 @@
    "agency_ids": [
     "Arvan Bus"
    ],
-   "routes": 9,
+   "routes": 8,
    "trips": 195,
    "stop_times": 2665,
    "stops": 144,
@@ -13379,13 +13635,15 @@
     6.317124,
     45.320719,
     6.411706
-   ]
+   ],
+   "source_sha256": "c0f90950682c534a0f0e9a437c359c6b4c5d7db6c0dd8cca6317aa4a13639703",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-alesy": {
    "network": "Réseau urbain Alesy",
    "file": "reseau-urbain-alesy.zip",
-   "sha256": "ff5bec8facb722f103303bedf04df8c01721961715dcb79a2b1a0274b53c4d80",
-   "bytes": 235778,
+   "sha256": "82a46d9aa758d80e28aaf9e36bd2da20b14321c61e58f4de86669a1f9b6a5632",
+   "bytes": 214187,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/b9a0f32e-4386-454c-8759-b82653fa861e",
    "dataset": "Réseau urbain Alesy",
    "resource": "gtfs-is-20261123.zip",
@@ -13398,9 +13656,9 @@
     "1"
    ],
    "routes": 123,
-   "trips": 1602,
-   "stop_times": 27015,
-   "stops": 2494,
+   "trips": 1330,
+   "stop_times": 23361,
+   "stops": 2492,
    "source_updated_at": null,
    "importedAt": "2026-12-13T23:22:41.805820+00:00",
    "active_services_60d": 48,
@@ -13409,13 +13667,15 @@
     3.826701068,
     44.4008504,
     4.3545786
-   ]
+   ],
+   "source_sha256": "5e866215e2ab0f2c15d0da6ae4178ba572bcf5fe467cb7a65cb5873f9cea73c2",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-ametis": {
    "network": "Réseau urbain Ametis",
    "file": "reseau-urbain-ametis.zip",
-   "sha256": "da9841816d2fcaa98071a6800d9e5984f0cf02857c701aca9dd716d3d448ea26",
-   "bytes": 1779710,
+   "sha256": "95ad655b2987bcf2c865eacf46793d314401c8f9c9887e3e820342d55210c3dc",
+   "bytes": 1182647,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/571e3014-066d-4bd6-9f73-fb8065c928c6",
    "dataset": "Réseau urbain Ametis",
    "resource": "GTFS - Horaires théoriques + TAD + Scolaire + Shapes",
@@ -13427,19 +13687,21 @@
    "agency_ids": [
     "ametis"
    ],
-   "routes": 41,
-   "trips": 6885,
-   "stop_times": 229551,
-   "stops": 1223,
+   "routes": 42,
+   "trips": 4606,
+   "stop_times": 149976,
+   "stops": 1490,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:46.386776+00:00",
    "active_services_60d": 23,
    "bounds": [
     49.782146,
     2.107003,
-    49.970084,
+    49.976819,
     2.436031
-   ]
+   ],
+   "source_sha256": "8edc72b108590278d2e7e82c4664d286bb6c12a47096d7e8037022455bcfb4ad",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-arche-agglo": {
    "network": "Réseau urbain Arche Agglo",
@@ -13469,13 +13731,15 @@
     4.534344,
     45.1483333,
     5.055
-   ]
+   ],
+   "source_sha256": "031eda595af2a70b6d907e499d7e3cdda76ebc2f846679270afb75100fe6181b",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-arvi": {
    "network": "Réseau urbain ARVI",
    "file": "reseau-urbain-arvi.zip",
-   "sha256": "b2b38b8d2ee27d02c1f01b74b6f5a2629f9fe3c5a4173599980679236cacce6e",
-   "bytes": 70843,
+   "sha256": "0d8371400bbdda891ab6a1dfba8e8720a992cf0ba72e598cf40e07a75ec1183d",
+   "bytes": 48842,
    "origin": "https://transport.data.gouv.fr/resources/83578/download",
    "dataset": "Réseau urbain ARVI",
    "resource": "GTFS_ARV'i-2CCAM rentrée",
@@ -13487,10 +13751,10 @@
    "agency_ids": [
     "TMBB"
    ],
-   "routes": 8,
-   "trips": 517,
-   "stop_times": 9224,
-   "stops": 172,
+   "routes": 7,
+   "trips": 369,
+   "stop_times": 6460,
+   "stops": 173,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:46.681869+00:00",
    "active_services_60d": 15,
@@ -13499,13 +13763,15 @@
     6.503623,
     46.089092,
     6.691521
-   ]
+   ],
+   "source_sha256": "2c15ca77889c50bca01c37a02ec62a7138fd4875db5c50289e0e3f36c5e10267",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-axo": {
    "network": "Réseau urbain AXO",
    "file": "reseau-urbain-axo.zip",
-   "sha256": "6343843d07cda8f34a0767703adf0d6ecdceeb1d6ba6589e6a8f593bfdd58310",
-   "bytes": 243575,
+   "sha256": "6f470c3e7c78065eca8ec6c462b86866182b1b41fe083ae8edfd30129bee537a",
+   "bytes": 322346,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/0676f78f-66f9-4d37-a67e-0944ac5164e3",
    "dataset": "Réseau urbain AXO",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau AXO",
@@ -13517,10 +13783,10 @@
    "agency_ids": [
     "AXO"
    ],
-   "routes": 25,
-   "trips": 1338,
-   "stop_times": 35867,
-   "stops": 268,
+   "routes": 24,
+   "trips": 1715,
+   "stop_times": 47084,
+   "stops": 266,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:50.704752+00:00",
    "active_services_60d": 7,
@@ -13529,7 +13795,9 @@
     2.3707988,
     49.2911381,
     2.5046641
-   ]
+   ],
+   "source_sha256": "7fd0df5543dc5cb922af20ed93a99ead3aed91e4d3c07e51e8d18688684b73bc",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-buss": {
    "network": "Réseau urbain Buss",
@@ -13559,13 +13827,15 @@
     -0.818986,
     45.822612,
     -0.375518
-   ]
+   ],
+   "source_sha256": "0cbba63c95e65a2e50cab4a3dcbb9e2739279acb778e6a8419ab0c275d95598f",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-cabus": {
    "network": "Réseau urbain CABUS",
    "file": "reseau-urbain-cabus.zip",
-   "sha256": "d3fcca9e064c42db55e2cfec98a6c7f1a228425c3c25928f576ea5a81a62b8f9",
-   "bytes": 142815,
+   "sha256": "65d0268f2c4fbbffb67ae100570372dd31f2d3590ed5de783982305429974ea9",
+   "bytes": 144066,
    "origin": "https://transport.data.gouv.fr/resources/80469/download",
    "dataset": "Réseau urbain CABUS",
    "resource": "Horaires théoriques du réseau Cabus (Sarreguemines Confluences) - GTFS",
@@ -13578,24 +13848,26 @@
     "40"
    ],
    "routes": 43,
-   "trips": 473,
-   "stop_times": 9163,
-   "stops": 571,
+   "trips": 477,
+   "stop_times": 9279,
+   "stops": 564,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:51.435632+00:00",
    "active_services_60d": 34,
    "bounds": [
-    48.9530197,
+    48.9530569,
     6.8677,
     49.1646382,
     7.190332
-   ]
+   ],
+   "source_sha256": "2d184cb09c0c718ced9fbb7c474bb4072e1ae5c10f26b928412d9a89baddcd30",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-cap-cotentin": {
    "network": "Réseau urbain Cap Cotentin",
    "file": "reseau-urbain-cap-cotentin.zip",
-   "sha256": "dabd0ac2e84c22dd0754eb640c28e799309b944661a3b8a8d70dfcb629974501",
-   "bytes": 1156179,
+   "sha256": "402a0ed5c35df90372b1cce19d4a79135dbcac26676cdd2032d515d42ee4a345",
+   "bytes": 1156540,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/2e97c9b3-a59f-42dd-9b9e-a232fa771f21",
    "dataset": "Réseau urbain Cap Cotentin",
    "resource": "Horaires théoriques des lignes régulières et secondaires du réseau Cap Cotentin",
@@ -13608,8 +13880,8 @@
     "35"
    ],
    "routes": 35,
-   "trips": 6181,
-   "stop_times": 160781,
+   "trips": 6190,
+   "stop_times": 160799,
    "stops": 620,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:52.628792+00:00",
@@ -13619,13 +13891,15 @@
     -1.944424,
     49.715702,
     -1.259287
-   ]
+   ],
+   "source_sha256": "ba24b0eab24dbda76699a8c43f33ccc4b21eca9339854bb1aab68f23b2b5de71",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-chamonix": {
    "network": "Réseau urbain Chamonix",
    "file": "reseau-urbain-chamonix.zip",
-   "sha256": "c92e459a6c69d9f34c68f054269fb0d5f820ab4b821154bbd9c5228fce5c3624",
-   "bytes": 227156,
+   "sha256": "d872c639484114da4884df7328f55b014b127859ac3f252558b775d546241bd6",
+   "bytes": 105356,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/83a2f241-a0a4-4901-b77b-8a71572a9f6a",
    "dataset": "Réseau urbain Chamonix",
    "resource": "Données théoriques au format GTFS",
@@ -13636,9 +13910,9 @@
    ],
    "agency_ids": [],
    "routes": 29,
-   "trips": 1725,
-   "stop_times": 29271,
-   "stops": 538,
+   "trips": 810,
+   "stop_times": 12208,
+   "stops": 534,
    "source_updated_at": null,
    "importedAt": "2026-12-13T23:12:34.605359+00:00",
    "active_services_60d": 78,
@@ -13647,13 +13921,15 @@
     6.75602,
     46.049325,
     6.946672
-   ]
+   ],
+   "source_sha256": "472406f158f03bc48abf4484765043c329ea7524fefbd5c5f8d1eec44591e031",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-cmonbus": {
    "network": "Réseau urbain Cmonbus",
    "file": "reseau-urbain-cmonbus.zip",
-   "sha256": "d2a4309d2e7094b958240aa886d9a6ab9fed74f5166575fb8e8140c7753f073d",
-   "bytes": 51795,
+   "sha256": "7863fb36f27f8ccacde30ef427934454cf2bd4c9a4fa8fed9a98fe0d85fb19e4",
+   "bytes": 51630,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/a6a32465-7366-47dc-a6fc-96f1d52b09d8",
    "dataset": "Réseau urbain Cmonbus",
    "resource": "GTFS réseau Cmonbus",
@@ -13666,8 +13942,8 @@
     "Cmonbus – LMV"
    ],
    "routes": 12,
-   "trips": 551,
-   "stop_times": 5139,
+   "trips": 548,
+   "stop_times": 5121,
    "stops": 190,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:54.553318+00:00",
@@ -13677,13 +13953,15 @@
     5.006284,
     43.882607,
     5.105504
-   ]
+   ],
+   "source_sha256": "70a97b9dbd1b71fae03f678b4b3ae7ec1eeb9f5d96a44a43e9ac5e3d61800877",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-compagnie-d-autobus-de-monaco": {
    "network": "Réseau urbain Compagnie d'Autobus de Monaco",
    "file": "reseau-urbain-compagnie-d-autobus-de-monaco.zip",
-   "sha256": "6ee9ecda6fdaac40ef5300c24b5b1753b2eeedd0b177111869dafd294312900d",
-   "bytes": 834737,
+   "sha256": "d0eb15ac2835eea3bee1f3478c62d8975cb8726f81db489e594fc49fc927d4b0",
+   "bytes": 830012,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/2f510784-2957-48e3-b01c-b0e4f9938da7",
    "dataset": "Réseau urbain Compagnie d'Autobus de Monaco",
    "resource": "gtfs.zip",
@@ -13696,8 +13974,8 @@
     "0-1"
    ],
    "routes": 13,
-   "trips": 7329,
-   "stop_times": 101825,
+   "trips": 7327,
+   "stop_times": 100820,
    "stops": 93,
    "source_updated_at": null,
    "importedAt": "2026-12-13T23:35:01.962401+00:00",
@@ -13707,13 +13985,15 @@
     7.410849,
     43.75188,
     7.438602
-   ]
+   ],
+   "source_sha256": "630260bec3e975694e210d85e3e51dcaba51142e6ad32df890ba7119b3db2222",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-coqueligo": {
    "network": "Réseau urbain CoqueliGO",
    "file": "reseau-urbain-coqueligo.zip",
-   "sha256": "9153a6c128ac9cd5d634d2188087cbe57b63792a7baa366e19a406c449cfeaf6",
-   "bytes": 82584,
+   "sha256": "9e2fd2e26651723900280d4ee57cf1e905cdbdf9ccd0f5af669215eb080f45e6",
+   "bytes": 34892,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/3bfed862-eba7-4480-9fd5-609b90f8a282",
    "dataset": "Réseau urbain CoqueliGO",
    "resource": "GTFS Nouveau réseau urbain CoqueliGO au 01_12_2025",
@@ -13726,9 +14006,9 @@
     "AGENC1"
    ],
    "routes": 4,
-   "trips": 368,
-   "stop_times": 8050,
-   "stops": 224,
+   "trips": 145,
+   "stop_times": 3163,
+   "stops": 223,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:54.845789+00:00",
    "active_services_60d": 5,
@@ -13737,13 +14017,15 @@
     4.639028,
     45.271192,
     4.706314
-   ]
+   ],
+   "source_sha256": "dcf296c986cc2837225fe97c3ea25315a57cc9603be4325649ae84bd3a020b5d",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-corolis": {
    "network": "Réseau urbain Corolis",
    "file": "reseau-urbain-corolis.zip",
-   "sha256": "107b657325c6aa933370bc627b55792f03b987cd8770b873cdbfa421f5694d1b",
-   "bytes": 123603,
+   "sha256": "678557c197d35d69c0e7b753de88960bcb82277fc20cb5976b96d5a7c8db6813",
+   "bytes": 211563,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/2b8e53ce-a26c-4986-8d33-505e1b680bb4",
    "dataset": "Réseau urbain Corolis",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau Corolis (urbain)",
@@ -13755,9 +14037,9 @@
    "agency_ids": [
     "01-COROBVS"
    ],
-   "routes": 9,
-   "trips": 899,
-   "stop_times": 19469,
+   "routes": 10,
+   "trips": 1572,
+   "stop_times": 34388,
    "stops": 247,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:54.987254+00:00",
@@ -13767,7 +14049,9 @@
     2.049785,
     49.464347,
     2.11782
-   ]
+   ],
+   "source_sha256": "ac23dc307f952ef50ffd0da915a2efe77ccab93392ea920190cc705f348c2e6e",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-cvl-mobilite": {
    "network": "Réseau urbain CVL Mobilité",
@@ -13797,13 +14081,15 @@
     0.156412,
     47.28484,
     0.291587
-   ]
+   ],
+   "source_sha256": "0c5b34b0328b79bcde33c2078d641324afda730bd1e44fa2db842029f89399dd",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-dinamo": {
    "network": "Réseau urbain Dinamo",
    "file": "reseau-urbain-dinamo.zip",
-   "sha256": "15a006a8354c7ea49dbfdb1574073a624c8e599e694a41d4371d47e6670402f4",
-   "bytes": 80175,
+   "sha256": "f643967bb2af248dcf8fb5d44f60b4c2f881841e2dcec3ec42cf8c3a6140e956",
+   "bytes": 74583,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/7ec415c9-a963-40fc-8350-7ca77cb824c8",
    "dataset": "Réseau urbain Dinamo",
    "resource": "Données théoriques au format GTFS",
@@ -13816,8 +14102,8 @@
     "DINAMO"
    ],
    "routes": 9,
-   "trips": 484,
-   "stop_times": 9167,
+   "trips": 485,
+   "stop_times": 9182,
    "stops": 390,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:04.927806+00:00",
@@ -13827,13 +14113,15 @@
     -2.291973,
     48.637947,
     -1.996778
-   ]
+   ],
+   "source_sha256": "827daee05e542409d0f013ffb7d36098e890f292e1865a770d5081151acaaafc",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-distribus": {
    "network": "Réseau urbain Distribus",
    "file": "reseau-urbain-distribus.zip",
-   "sha256": "7432e82ebf27b78c42fda6725c1d7464454f0db5a6e725315914cdf828fc13c4",
-   "bytes": 35683,
+   "sha256": "b2cc16fa49f1c341bb578915510e95fa42d868d193b56de5ac1a2717aac3a864",
+   "bytes": 35434,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/148bf3a3-792f-44e2-9757-e0cc0d83afae",
    "dataset": "Réseau urbain Distribus",
    "resource": "Données théoriques au format GTFS",
@@ -13845,7 +14133,7 @@
    "agency_ids": [
     "DISTRIBUS"
    ],
-   "routes": 8,
+   "routes": 5,
    "trips": 278,
    "stop_times": 3718,
    "stops": 155,
@@ -13857,13 +14145,15 @@
     -2.562996,
     48.636547,
     -2.436293
-   ]
+   ],
+   "source_sha256": "ebe661c7ef1380d5332bcfd31a68f14be720c949b1384c33d7dcc7cd19bc4b16",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-diviamobilites": {
    "network": "Réseau urbain DiviaMobilités",
    "file": "reseau-urbain-diviamobilites.zip",
-   "sha256": "8f8c97eb22848110a039e51e12779f77c2446c9ac71da327ea5a6af0fa99723f",
-   "bytes": 7339151,
+   "sha256": "011fa155b7ca4e95b005b775a5f3d2c62ba14977620c136541a11d7c2909e349",
+   "bytes": 4580571,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/e0dbd217-15cd-4e28-9459-211a27511a34",
    "dataset": "Réseau urbain DiviaMobilités",
    "resource": "gtfs-diviamobilites-current.zip",
@@ -13876,9 +14166,9 @@
     "KD"
    ],
    "routes": 60,
-   "trips": 38793,
-   "stop_times": 919157,
-   "stops": 1076,
+   "trips": 24239,
+   "stop_times": 573353,
+   "stops": 1075,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:10.342003+00:00",
    "active_services_60d": 42,
@@ -13887,13 +14177,15 @@
     4.916306,
     47.368587,
     5.182949
-   ]
+   ],
+   "source_sha256": "a7115208fa70aeb10d09879926d75a07909c6dbe19e2cf5f8f540c8142b13437",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-elsa": {
    "network": "Réseau urbain ELSA",
    "file": "reseau-urbain-elsa.zip",
-   "sha256": "a570c392d20131726749f8f0fb17a82a40de035e4d7062bec09f8dbaa8e26092",
-   "bytes": 106286,
+   "sha256": "a19d871fc35dd02473b885a6d6ebb7d4db4af0ae624a82dd20546ff15a431272",
+   "bytes": 25642,
    "origin": "https://transport.data.gouv.fr/resources/80401/download",
    "dataset": "Réseau urbain ELSA",
    "resource": "Horaires théoriques du réseau ELSA (PETR Sélestat Alsace Centrale) - GTFS",
@@ -13906,8 +14198,8 @@
     "60"
    ],
    "routes": 5,
-   "trips": 818,
-   "stop_times": 15528,
+   "trips": 126,
+   "stop_times": 2386,
    "stops": 183,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:10.570400+00:00",
@@ -13917,13 +14209,15 @@
     7.1805457,
     48.3098856,
     7.5400386
-   ]
+   ],
+   "source_sha256": "9e45b11edad59dfd170f8dacacc96c83c04b19e936c20d0eb04b3ce064d500bd",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-et-interurbain-airemob": {
    "network": "Réseau urbain et interurbain Aire’MOB",
    "file": "reseau-urbain-et-interurbain-airemob.zip",
-   "sha256": "9b676a81a56145794f0b035b2a549a8aad27ff658c4856dcb88380e5843a109a",
-   "bytes": 35584,
+   "sha256": "30df53fdbe772c3f1c925ef94311e281e557f24c5bfde49107b91f61f119c0a4",
+   "bytes": 34727,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/1f143621-2afa-4aa8-a958-d5399e709347",
    "dataset": "Réseau urbain et interurbain Aire’MOB",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau Aire'MOB",
@@ -13947,13 +14241,15 @@
     2.3751388,
     49.2025123,
     2.4901627
-   ]
+   ],
+   "source_sha256": "e031ddb46aea344e2d327384ccf9b7b46455fdceda16e3dfdf43fa02a9121bf2",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-et-interurbain-trans-agglo": {
    "network": "Réseau urbain et interurbain Trans'Agglo",
    "file": "reseau-urbain-et-interurbain-trans-agglo.zip",
-   "sha256": "bef40f86748c88fe94385cdd107f779faaa9c90a04fcfb8b266bc60a15196706",
-   "bytes": 87361,
+   "sha256": "011a77a9df82d48884bcc7b6be4697fe1591cd8fe58f544933ff83b78be8951f",
+   "bytes": 38397,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/117daa0d-0708-43aa-a562-7d5b3d6570b0",
    "dataset": "Réseau urbain et interurbain Trans'Agglo",
    "resource": "GTFS_695e0e00e75be_0701.zip",
@@ -13966,9 +14262,9 @@
     "1"
    ],
    "routes": 41,
-   "trips": 585,
-   "stop_times": 9498,
-   "stops": 249,
+   "trips": 200,
+   "stop_times": 3247,
+   "stops": 202,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:10.842468+00:00",
    "active_services_60d": 17,
@@ -13977,7 +14273,9 @@
     5.694571,
     43.972707,
     6.128675
-   ]
+   ],
+   "source_sha256": "e76964b154fc6809e3fa02052b33e11e2f80023f1f2c2168ffca3977c9a3d47b",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-et-scolaire-lila-presqu-ile": {
    "network": "Réseau urbain et scolaire Lila Presqu'ile",
@@ -14037,7 +14335,9 @@
     4.5391982,
     44.8323,
     4.80923
-   ]
+   ],
+   "source_sha256": "c23a4ac6cda909697874468542938a0612a44519bef2af1c404119532ee4e49c",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-et-scolaire-topaz": {
    "network": "Réseau urbain et scolaire - ToPAz",
@@ -14067,13 +14367,15 @@
     4.7422923,
     43.9081409,
     5.0327139
-   ]
+   ],
+   "source_sha256": "1042d93fd9433ada192c164050203e44737354b47c12cc26f01cb92e4328fbca",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "aleop-ter": {
    "network": "Aléop TER",
    "file": "aleop-ter.zip",
-   "sha256": "ac3de01795cdbd6678738dae270a06272970d1a3084a626830b6c3decaa71635",
-   "bytes": 22553,
+   "sha256": "74cbe9823c75483b992189ec60c3a96f73671e90ff0040921c4a0406a59fbe22",
+   "bytes": 17343,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/a1867718-7921-42a6-b672-c53b8c583aa3",
    "dataset": "Réseau urbain et scolaire Ycéo",
    "resource": "https://app.mecatran.com/utw/ws/gtfsfeed/static/stran-merge?apiKey=2e6071036d276153761f0c090b4a45420",
@@ -14086,8 +14388,8 @@
     "ALEOP_TER"
    ],
    "routes": 3,
-   "trips": 158,
-   "stop_times": 1652,
+   "trips": 85,
+   "stop_times": 907,
    "stops": 82,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:34.718873+00:00",
@@ -14097,13 +14399,15 @@
     -2.50734,
     47.99587456,
     1.904242
-   ]
+   ],
+   "source_sha256": "e4a4ab2337003366ab365b30e4016b675e7b333aab91051f97d1c34686b9bd4d",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-et-tad-zonal-libellule": {
    "network": "Réseau urbain et TAD zonal Libellule",
    "file": "reseau-urbain-et-tad-zonal-libellule.zip",
-   "sha256": "7d70619e8f28449adcc1bcd7c7c2fcda629fab18ad2c94fa9fcbf5009917af58",
-   "bytes": 5107,
+   "sha256": "72c1747eb7bf56527f3186c598b359fb7abc1f7b743a7baf8fad33e63a8edaef",
+   "bytes": 5081,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/2ca2ec9b-666a-4fc8-a348-6e7ec79e59a0",
    "dataset": "Réseau urbain et TAD zonal Libellule",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - Le Libellule",
@@ -14127,7 +14431,9 @@
     2.4357018,
     49.3545717,
     2.4966276
-   ]
+   ],
+   "source_sha256": "d4a62ff3226e0369500cf7f29b462b2cb56546bba03e613daf938c4f5d601491",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-evolity": {
    "network": "Réseau urbain évolitY",
@@ -14157,7 +14463,9 @@
     6.707555309192643,
     47.633481417480205,
     6.9258928298950195
-   ]
+   ],
+   "source_sha256": "cd340dee8a50bb80a18154b0bcf0174309714020b968d4cbbfa92fdaf412efc3",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-fablio": {
    "network": "Réseau urbain Fablio",
@@ -14187,13 +14495,15 @@
     3.34852192,
     49.10809893,
     3.45037376
-   ]
+   ],
+   "source_sha256": "da8690944c5c3aa488cbd28e1bbfdbd6e91b6002cf7b5856a76df0ebdccfe6a0",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-ginko": {
    "network": "Réseau urbain Ginko",
    "file": "reseau-urbain-ginko.zip",
-   "sha256": "fd601cbccbeaf98b79d023944ca9bd06f51485479cc04e13f005fb39a2fb033d",
-   "bytes": 1906038,
+   "sha256": "519f5c4def1528bfa48f7400deb71054440d5db0dbd8b88ee8629c650d7d45c0",
+   "bytes": 2067594,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/e18e0aeb-8805-47fd-bcdb-c226d21c96fe",
    "dataset": "Réseau urbain Ginko",
    "resource": "GTFS du réseau Ginko (lignes urbaines et périurbaines)",
@@ -14207,8 +14517,8 @@
    ],
    "routes": 181,
    "trips": 14532,
-   "stop_times": 292200,
-   "stops": 2025,
+   "stop_times": 315400,
+   "stops": 2017,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:37.963180+00:00",
    "active_services_60d": 67,
@@ -14216,8 +14526,10 @@
     47.11553955078125,
     5.790387,
     47.37154,
-    6.201003
-   ]
+    6.200865745544434
+   ],
+   "source_sha256": "8525365c1c28fcae8e861149868a0bae5f087abd82e3d5b986e7a30f424d672a",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-glazgo": {
    "network": "Réseau urbain Glazgo",
@@ -14247,7 +14559,9 @@
     -3.02625,
     47.689668,
     -2.959164
-   ]
+   ],
+   "source_sha256": "c390847e8b2fae96cdfc37e5d46c82160c214f87583cf21f3af905c94da6a9d6",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-grandole-mobilites": {
    "network": "Réseau urbain Grandole Mobilités",
@@ -14277,7 +14591,9 @@
     5.3249,
     47.285052,
     5.6505
-   ]
+   ],
+   "source_sha256": "5fc48d2daf3fc593b06c9f1d86bad940920b9fa0d6fcef220b71f25df6a2e294",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-hilagobus-et-gillobus": {
    "network": "Réseau urbain Hilagobus et Gillobus",
@@ -14307,13 +14623,15 @@
     -1.97824908,
     46.77199,
     -1.90953
-   ]
+   ],
+   "source_sha256": "2e45d286f5482433c29e3ab041b897af1721d725cb6299e8b56469d40b57e76b",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-hopla": {
    "network": "Réseau urbain Hoplà",
    "file": "reseau-urbain-hopla.zip",
-   "sha256": "a5df4cedd67c48c3f060905916ad0521d54a03ed72c481bcce25dd7b9e99a811",
-   "bytes": 6297,
+   "sha256": "c420927692871dd61ef59ba64ae66fe66e50f3456cffd465de3ed760248bd324",
+   "bytes": 6259,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/b892a9c7-eda3-4d95-a70b-89b2391e81b0",
    "dataset": "Réseau urbain Hoplà",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau Hoplà",
@@ -14337,13 +14655,15 @@
     2.642068,
     49.4378438,
     2.7220666
-   ]
+   ],
+   "source_sha256": "06d27230585619fa9011816f1a7ea6d9ccfc5a4fbc0011677f36e955673c577d",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-ilevia": {
    "network": "Réseau urbain ilévia",
    "file": "reseau-urbain-ilevia.zip",
-   "sha256": "4cf2eb434b77085a85a2cf82129a0622b5f8f183fa7a0f4eea041e47b1533543",
-   "bytes": 9154312,
+   "sha256": "84ccc20fa851f4f2cc6eda07b9361ac9c06b372e8fc84e34d897ca20270b38a4",
+   "bytes": 9892670,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/c9e5dd3f-8eed-4ad7-aec2-915240599cf6",
    "dataset": "Réseau urbain ilévia",
    "resource": "Télécharger depuis un site web",
@@ -14355,10 +14675,10 @@
    "agency_ids": [
     "ILE"
    ],
-   "routes": 158,
-   "trips": 38034,
-   "stop_times": 1105217,
-   "stops": 4925,
+   "routes": 157,
+   "trips": 41694,
+   "stop_times": 1232030,
+   "stops": 4916,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:53.337179+00:00",
    "active_services_60d": 6528,
@@ -14367,7 +14687,9 @@
     2.800832,
     50.788235,
     3.273467
-   ]
+   ],
+   "source_sha256": "d40175c80d0fe1a93369e4d2eb17a48784c6db185c198972f0e2e444f98fac0f",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "jybus": {
    "network": "JYBUS",
@@ -14397,13 +14719,15 @@
     5.928544,
     45.9282794,
     6.0954145
-   ]
+   ],
+   "source_sha256": "c7993e0d3b9e9fbff45f1f6b711c7aadb3c40e0c4f83901c0498171ff6486605",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-l-agglo-en-bus": {
    "network": "Réseau urbain L'Agglo en Bus",
    "file": "reseau-urbain-l-agglo-en-bus.zip",
-   "sha256": "d3da2af1b77b264939222fbc5b86006c71add23e2d409ac6e8b999a354df3ff2",
-   "bytes": 97173,
+   "sha256": "c544b7fb323e93748b9231bc3dbe3833b47ad5d5731e5c4a1fd418250402623b",
+   "bytes": 96958,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/78b7910e-1e31-4f47-b0a8-949647205ffa",
    "dataset": "Réseau urbain L'Agglo en Bus",
    "resource": "GTFS_CAGTD",
@@ -14427,7 +14751,9 @@
     6.031117,
     44.58155,
     6.121213
-   ]
+   ],
+   "source_sha256": "a501301d869b9845e428a9a7b07eadda6c937c3f56069e5db855747d031e2691",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-l-bus": {
    "network": "Réseau urbain l'Bus",
@@ -14457,13 +14783,15 @@
     0.577306,
     49.10759733,
     0.61574936
-   ]
+   ],
+   "source_sha256": "917620a95564ede096908e315adf7afeabc5994417213d155634deaa2992af38",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-l-va": {
    "network": "Réseau urbain L'va",
    "file": "reseau-urbain-l-va.zip",
-   "sha256": "aeb9ee8770f60938f9ef75494495a4eb15383f5bb56c465adaa11a4c18b96244",
-   "bytes": 1017935,
+   "sha256": "c65aca493443d3933ebccbc738b34fe7148f3210ac195ed0041de92ce3142119",
+   "bytes": 868659,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/e0831d78-5577-4cae-aa00-de5eeaf3ecb6",
    "dataset": "Réseau urbain L'va",
    "resource": "L'va - Offre théorique au format GTFS",
@@ -14475,25 +14803,27 @@
    "agency_ids": [
     "5"
    ],
-   "routes": 49,
-   "trips": 5384,
-   "stop_times": 126097,
-   "stops": 1037,
+   "routes": 48,
+   "trips": 4525,
+   "stop_times": 114637,
+   "stops": 999,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:56.802239+00:00",
    "active_services_60d": 15,
    "bounds": [
     45.406183,
     4.600544,
-    45.671946,
-    5.478672
-   ]
+    45.619851,
+    5.108024
+   ],
+   "source_sha256": "3fb8d9944fba201759f10e7ddb1dc0fd2b918bc65f5f8bf157d8f5c86a6730b8",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-le-bus": {
    "network": "Réseau urbain Le Bus",
    "file": "reseau-urbain-le-bus.zip",
-   "sha256": "056e7b89adbde3466c011beb4976f073b475e0fe34e1e28acc2f5f96d862889d",
-   "bytes": 34399,
+   "sha256": "4d84cf73eadb89122eb4cd05681b604c9ebc457f20175481fcd4568853a27f2c",
+   "bytes": 51469,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/960fa36a-d183-4140-ae64-462d92a06eb8",
    "dataset": "Réseau urbain Le Bus",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau Le Bus",
@@ -14506,8 +14836,8 @@
     "CLT_LB"
    ],
    "routes": 5,
-   "trips": 310,
-   "stop_times": 5185,
+   "trips": 417,
+   "stop_times": 6992,
    "stops": 74,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:56.902639+00:00",
@@ -14517,7 +14847,9 @@
     2.320981,
     49.39839,
     2.50993
-   ]
+   ],
+   "source_sha256": "2a4ae53003f81cb558f0cb123cc93d61ee095f0bbd1ca8066bc6a369e2391181",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-le-sit": {
    "network": "Réseau urbain Le SIT",
@@ -14547,7 +14879,9 @@
     6.0429044,
     48.8020309,
     6.2340869
-   ]
+   ],
+   "source_sha256": "1fce8ee8009ac2ce9a5ba5d689c1498a683795154ec9de6c72a3ec912434f927",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-le-taco": {
    "network": "Réseau urbain Le TACO",
@@ -14577,13 +14911,15 @@
     6.29548,
     43.401677,
     6.346957
-   ]
+   ],
+   "source_sha256": "3db5a1fb0cf9f03285cc1caa6813f7bc66fb989a4c1e846de8c429adcef8d308",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-lib-bus": {
    "network": "Réseau urbain Lib'Bus",
    "file": "reseau-urbain-lib-bus.zip",
-   "sha256": "13dc65d4a312e6b162d15239b606428c7db85cd25a79c6296261942246a02f19",
-   "bytes": 16687,
+   "sha256": "933ae164862abe276a873a8b703bf4d254b1c0212eabca04f1701ad743d77e6a",
+   "bytes": 25476,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/3074dfb5-2209-44b4-891a-a86694ecaeec",
    "dataset": "Réseau urbain Lib'Bus",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau Lib'Bus",
@@ -14596,8 +14932,8 @@
     "CAP"
    ],
    "routes": 9,
-   "trips": 248,
-   "stop_times": 2189,
+   "trips": 342,
+   "stop_times": 3051,
    "stops": 42,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:04.548765+00:00",
@@ -14607,13 +14943,15 @@
     2.977404,
     49.598962,
     3.026391
-   ]
+   ],
+   "source_sha256": "48ccb26c162d737e7ed34951879461c687b43518eb2ea64161a0fbf7454d4ec5",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-libellus": {
    "network": "Réseau urbain Libellus",
    "file": "reseau-urbain-libellus.zip",
-   "sha256": "c751d9624366ca9b490324be4aa931f977b3c61a9f225cfb1393ce9034fedec2",
-   "bytes": 188212,
+   "sha256": "2a6141047350433325310adfd29253251f0b33678e384811ab76b7488c60dc0c",
+   "bytes": 122775,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/70c9f936-129e-41f4-940a-8e6f272535d1",
    "dataset": "Réseau urbain Libellus",
    "resource": "libellus.zip",
@@ -14624,8 +14962,8 @@
    ],
    "agency_ids": [],
    "routes": 12,
-   "trips": 771,
-   "stop_times": 21308,
+   "trips": 531,
+   "stop_times": 13193,
    "stops": 428,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:04.736594+00:00",
@@ -14635,13 +14973,15 @@
     2.185479,
     43.63264,
     2.4054
-   ]
+   ],
+   "source_sha256": "59671563bf083a7d97625395ad9150677a440f796d810c61e0c420c242bf600d",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "lignes-d-azur": {
    "network": "Lignes d'Azur",
    "file": "lignes-d-azur.zip",
-   "sha256": "179f98ef148baf19f5ab5adf2ace23d012ec241e6418951a6b92ca10776f9c8a",
-   "bytes": 7746732,
+   "sha256": "5381189c3208761c74c678a669dac66fff3984cf7630f43c736b9970bf56be95",
+   "bytes": 6751789,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/f5678ab2-c863-4b48-ba1f-9021c7d97634",
    "dataset": "Réseau urbain Lignes d'Azur",
    "resource": "Flux GTFS du réseau de transport public Lignes d'Azur",
@@ -14653,10 +14993,10 @@
    "agency_ids": [
     "lignes-d-azur"
    ],
-   "routes": 109,
-   "trips": 33885,
-   "stop_times": 791270,
-   "stops": 4533,
+   "routes": 111,
+   "trips": 29744,
+   "stop_times": 696303,
+   "stops": 4538,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:11.677214+00:00",
    "active_services_60d": 492,
@@ -14665,7 +15005,9 @@
     6.866431,
     44.28372,
     7.382698
-   ]
+   ],
+   "source_sha256": "ec09ac2845871c73c480ba3b0c87ad203174c2bfd3bc86f545122da8aebba39a",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-linead": {
    "network": "Réseau urbain Linead",
@@ -14695,7 +15037,9 @@
     0.9005,
     48.933815,
     1.555579
-   ]
+   ],
+   "source_sha256": "ed4deae9f6921a200b2f0e00f8119139740e2040cb277643984f0ccba30351d0",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-linggo-en-ville": {
    "network": "Réseau urbain Linggo En Ville",
@@ -14725,13 +15069,15 @@
     5.3139001,
     47.8775999,
     5.3618501898
-   ]
+   ],
+   "source_sha256": "c204674a3a7f0e0e98c3cb5c11a8e647c5c379377196e8e05eb371cada997d2f",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-maelis": {
    "network": "Réseau urbain Maelis",
    "file": "reseau-urbain-maelis.zip",
-   "sha256": "e74ead4e16d9a07c21ee555dc703f6faf74bdc94e4132320049afb63b19b2b71",
-   "bytes": 173328,
+   "sha256": "93be5e3547755175d4e43b539c4d61f8562773df80ae939df0ab1d9396b2ca97",
+   "bytes": 62774,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/e8599784-71ba-4814-a905-4e215295109f",
    "dataset": "Réseau urbain Maelis",
    "resource": "GTFS théorique 31/08/26 au 03/01/2027",
@@ -14744,24 +15090,26 @@
     "112"
    ],
    "routes": 20,
-   "trips": 661,
-   "stop_times": 18721,
-   "stops": 730,
+   "trips": 222,
+   "stop_times": 6052,
+   "stops": 424,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:13.942806+00:00",
    "active_services_60d": 9,
    "bounds": [
-    46.16450016,
-    2.5068403,
-    46.404847,
-    2.72476253
-   ]
+    46.314977,
+    2.5156858,
+    46.3792146,
+    2.6228862
+   ],
+   "source_sha256": "5d9c00cd28f1d33c17a260d5d681c2ea7b7eb7217703155ea77b7ec2fd14ba7b",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-mat": {
    "network": "Réseau urbain MAT",
    "file": "reseau-urbain-mat.zip",
-   "sha256": "dfa56da2d91adf179c7fe212fbb60a65e7c02bab85bf6ea39f2a1dd3cc13a82e",
-   "bytes": 760342,
+   "sha256": "54d9635c8e6a3809575ac528eedc9cc3899ea0444038804a2dec71ab518a1736",
+   "bytes": 1065566,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/3bd31fbe-93f4-432d-ade7-ee8d69897880",
    "dataset": "Réseau urbain MAT",
    "resource": "Réseau_MAT_24102026_au_31122026",
@@ -14773,10 +15121,10 @@
    "agency_ids": [
     "MAT"
    ],
-   "routes": 73,
-   "trips": 4290,
-   "stop_times": 99026,
-   "stops": 1131,
+   "routes": 65,
+   "trips": 5634,
+   "stop_times": 143247,
+   "stops": 1125,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:15.615154+00:00",
    "active_services_60d": 14,
@@ -14785,13 +15133,15 @@
     -2.02638,
     48.705359,
     -1.795744
-   ]
+   ],
+   "source_sha256": "045d54fc299a220ce10b08ede98bb1bc8803dc2e075f8369fc897c9e5d350611",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-paco": {
    "network": "Réseau PACO",
    "file": "reseau-paco.zip",
-   "sha256": "a483bae0517553df12bbeae38b036ad8688fa7d0520f523a75059db85feb3de1",
-   "bytes": 11427,
+   "sha256": "d33300404786c6226dd91c274e2adeb47a8eea1e974e861a7d36b8a49591000a",
+   "bytes": 11007,
    "origin": "https://transport.data.gouv.fr/resources/84341/download",
    "dataset": "Réseau PACO",
    "resource": "GTFS PACO - horaires théoriques (mis à jour automatiquement)",
@@ -14809,19 +15159,21 @@
     51.031716,
     7.2098454
    ],
-   "routes": 17,
-   "trips": 71,
-   "stop_times": 382,
-   "stops": 41,
+   "routes": 14,
+   "trips": 48,
+   "stop_times": 235,
+   "stops": 44,
    "source_updated_at": null,
    "importedAt": "2026-12-13T23:22:41.678807+00:00",
-   "active_services_60d": 21
+   "active_services_60d": 21,
+   "source_sha256": "203b6701ab2f2c889e08215af043b75a27127ca1b99096046bcb2ad51311abfa",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "reseau-urbain-eva-d": {
    "network": "Réseau urbain EVA'D",
    "file": "reseau-urbain-eva-d.zip",
-   "sha256": "7046cb48f7dfbb6e612f51e88c231d241cc863e0e6dfaf496bce5443d52e2df2",
-   "bytes": 237438,
+   "sha256": "c0482fe0f19404ffa7ad9d04f00fd2682f806a3473e4a4705e56c2cd7d66f989",
+   "bytes": 327612,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/429c8587-676a-4ed3-8279-e67403bc36f4",
    "dataset": "Réseau urbain EVA'D",
    "resource": "Données GTFS réseau EVA'D",
@@ -14840,35 +15192,39 @@
     6.840646
    ],
    "routes": 10,
-   "trips": 965,
-   "stop_times": 27084,
+   "trips": 1395,
+   "stop_times": 38848,
    "stops": 736,
    "source_updated_at": null,
    "importedAt": "2026-12-13T23:22:41.755886+00:00",
-   "active_services_60d": 28
+   "active_services_60d": 28,
+   "source_sha256": "bd14c19482b9f3057d5444fb6e3739884fc5873969331701bcaada5e4e2d97f1",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "aura-coqueligo-tad": {
    "network": "CoqueliGO TAD Annonay",
    "file": "aura-coqueligo-tad.zip",
-   "sha256": "02da14e53e24cbd7030114d3732303fe92359eea8506c405c94c05f6738a55a0",
-   "bytes": 11474,
+   "sha256": "6cb33996f2fab658c4c750bbc7ecc857a640407500b2a0c2a11599af03e9a481",
+   "bytes": 7972,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/5e4b3c12-dd7d-4dcf-a761-41024867e56d",
    "bounds": [
-    45.173,
-    4.503,
-    45.352,
-    4.786
+    45.17350346,
+    4.503287033,
+    45.35176672,
+    4.785459013
    ],
    "routes": 4,
    "trips": 32,
-   "stops": 41,
+   "stops": 82,
    "stop_times": 352,
    "datasetId": "67e40a9dcf1f7d85d15517b0",
    "resourceId": 82904,
    "dataset": "TAD réseau CoqueliGO",
    "resource": "GFTS TAD COQUELIGO ARA 2026",
    "license": "lov2",
-   "publisher": "CA ANNONAY RHONE AGGLO"
+   "publisher": "CA ANNONAY RHONE AGGLO",
+   "source_sha256": "02da14e53e24cbd7030114d3732303fe92359eea8506c405c94c05f6738a55a0",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "na-30direct-bordeaux": {
    "network": "30 Direct Bordeaux Aéroport",
@@ -14891,145 +15247,159 @@
    "dataset": "Navette Aéroport de Bordeaux",
    "resource": "Horaires théoriques du réseau Bordeaux - Navettes aéroport - 30 Direct (GTFS)",
    "license": "odc-odbl",
-   "publisher": "Zenbus"
+   "publisher": "Zenbus",
+   "source_sha256": "fa73fd70aec1bff9c14f7db79d98ae145ccc904df63228401dfdb10dbfaafccf",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "ge-tgl-longwy-regulier": {
    "network": "TGL Longwy",
    "file": "ge-tgl-longwy-regulier.zip",
-   "sha256": "780ec8708ee9ddd6705013b383b2a30f476eb84d46028c5852d0e2e0b362dd81",
-   "bytes": 73241,
+   "sha256": "0563d77492e0894eca49a023b49f9024ed5c052c8dd397ea9bfd75ac2de088f7",
+   "bytes": 107603,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/4f11e16d-e326-44fe-b18a-d83e7d041806",
    "bounds": [
-    49.454,
-    5.711,
-    49.548,
-    5.938
+    49.444798,
+    5.67374,
+    49.551195,
+    5.9379
    ],
-   "routes": 5,
-   "trips": 211,
-   "stops": 304,
-   "stop_times": 6931,
+   "routes": 47,
+   "trips": 381,
+   "stops": 579,
+   "stop_times": 9409,
    "datasetId": "664f4eefa1d5dcbfa43655d9",
    "resourceId": 84148,
    "dataset": "Réseau urbain TGL",
    "resource": "Septembre-2026",
    "license": "lov2",
-   "publisher": "Transport du Grand Longwy"
+   "publisher": "Transport du Grand Longwy",
+   "source_sha256": "ed29f84caaa68b90d43c7e115ee62ecf0bc12e7ece33686e0096af542f924ed5",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "hdf-hopbus-regulier": {
    "network": "Hop Bus Flandre",
    "file": "hdf-hopbus-regulier.zip",
-   "sha256": "ffd53e4fc9e2b8ceed88e53ef710a0b41d59d22aa4c101900a680e705538195f",
-   "bytes": 65325,
+   "sha256": "836a4b76f6f1b783e3c3ad2cceae3735189ac8ce6bfeabe26d3c207df5c5e9b7",
+   "bytes": 75625,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/d10fb9b2-1a5a-498c-ba55-e89cf0136ef1",
    "bounds": [
-    50.673,
-    2.485,
-    50.767,
-    2.86
+    50.67392162,
+    2.355325,
+    50.846306,
+    2.859464
    ],
-   "routes": 7,
-   "trips": 147,
-   "stops": 109,
-   "stop_times": 2706,
+   "routes": 10,
+   "trips": 179,
+   "stops": 259,
+   "stop_times": 3017,
    "datasetId": "685572caa318890ea3139e64",
    "resourceId": 83202,
    "dataset": "Réseau urbain Hop Bus",
    "resource": "Lien pour la mise à jour du GTFS du réseau Hop Bus",
    "license": "lov2",
-   "publisher": "Coeur de Flandre Agglo"
+   "publisher": "Coeur de Flandre Agglo",
+   "source_sha256": "03d3e84e6739f65240e800980e9e5bba850f89c4652c8b017eeed5aa4f1b2b1e",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "hdf-nord-pevele": {
    "network": "Cars du Nord · Pévèle",
    "file": "hdf-nord-pevele.zip",
-   "sha256": "ad8aaa054bf6f121dc5f31a7187da3e75b8c412b3be468d345bcd1fbc42cb380",
-   "bytes": 132568,
+   "sha256": "039d6e622c81edbc9706160c9755fe5da9d98357fec550c66e0406ac4f6a5dcb",
+   "bytes": 329599,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/58babea3-fc7a-4e2d-be16-69936f10e81c",
    "bounds": [
-    50.325,
-    2.866,
-    50.651,
-    3.444
+    50.325690223799256,
+    2.7182257175445557,
+    50.78144267341874,
+    3.4433045983314514
    ],
-   "routes": 22,
-   "trips": 480,
-   "stops": 875,
-   "stop_times": 12270,
+   "routes": 39,
+   "trips": 1303,
+   "stops": 2504,
+   "stop_times": 20943,
    "datasetId": "667005c713503ed936c4be46",
    "resourceId": 81829,
    "dataset": "Réseau interurbain et scolaire - Nord (59)",
    "resource": "Fichier GTFS commercial et scolaire du Nord – Périmètre 2",
    "license": "notspecified",
-   "publisher": "Région Hauts-de-France"
+   "publisher": "Région Hauts-de-France",
+   "source_sha256": "df901863aeb3b4cb2fa8289762069061e5f5eff17df0ac6bfbda38ab477f90ad",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "hdf-nord-cambresis": {
    "network": "Cars du Nord · Cambrésis",
    "file": "hdf-nord-cambresis.zip",
-   "sha256": "a3599020f0c6d2a41b7249e57b84e4a13ca056c3851536aa95dc400973b12699",
-   "bytes": 61117,
+   "sha256": "f619a6b391ee0688349b6db5d065017e0c1a5957973db55e774896709fc8f098",
+   "bytes": 103609,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/bb4ce18c-af05-4a8c-b7ae-f9c53bdb3fae",
    "bounds": [
-    50.028,
-    3.021,
-    50.379,
-    3.548
+    50.014378455316,
+    3.02189,
+    50.3837538657,
+    3.662
    ],
-   "routes": 16,
-   "trips": 279,
-   "stops": 499,
-   "stop_times": 5294,
+   "routes": 28,
+   "trips": 456,
+   "stops": 1110,
+   "stop_times": 7352,
    "datasetId": "667005c713503ed936c4be46",
    "resourceId": 81830,
    "dataset": "Réseau interurbain et scolaire - Nord (59)",
    "resource": "Fichier GTFS commercial et scolaire du Nord – Périmètre 3A",
    "license": "notspecified",
-   "publisher": "Région Hauts-de-France"
+   "publisher": "Région Hauts-de-France",
+   "source_sha256": "860d51b591de0203d06453a95821d19987f7ba930a72679fa4776db48284d7d8",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "hdf-nord-avesnois": {
    "network": "Cars du Nord · Avesnois",
    "file": "hdf-nord-avesnois.zip",
-   "sha256": "d90a83e0087bd3524fedb369ef952a719da1e310cda98755820d73c0a1741c1e",
-   "bytes": 110927,
+   "sha256": "f47120bbe35f3ee3a214c6f342f47d302108d8382e36a21081d18230d261ba7e",
+   "bytes": 175683,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/1e2937e3-d495-44bc-aec0-bd5da085e3a4",
    "bounds": [
-    49.984,
-    3.496,
-    50.365,
-    4.201
+    49.981425943652,
+    3.496767406082,
+    50.422214449371,
+    4.200223622654
    ],
-   "routes": 30,
-   "trips": 462,
-   "stops": 817,
-   "stop_times": 10818,
+   "routes": 54,
+   "trips": 738,
+   "stops": 1722,
+   "stop_times": 14285,
    "datasetId": "667005c713503ed936c4be46",
    "resourceId": 81832,
    "dataset": "Réseau interurbain et scolaire - Nord (59)",
    "resource": "Fichier GTFS commercial et scolaire du Nord – Périmètre 4",
    "license": "notspecified",
-   "publisher": "Région Hauts-de-France"
+   "publisher": "Région Hauts-de-France",
+   "source_sha256": "0c389b9173d46563318481b79097bcc791747a45e5854e8f6c01b0a51482ded8",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "hdf-mouveo-saint-omer": {
    "network": "Mouvéo Saint-Omer",
    "file": "hdf-mouveo-saint-omer.zip",
-   "sha256": "6dd22617283b3649fe3d3f2256073f00c72b3cad56185278a42a2da60b08ecb9",
-   "bytes": 48515,
+   "sha256": "9a4e6dad134b2c4f83bc7ed1ac88e2a031bcf1a6e05cc819e2b9add54093dcd3",
+   "bytes": 53014,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/a490d239-942a-4206-bed5-cef5a2007bcd",
    "bounds": [
-    50.607,
-    2.208,
-    50.77,
-    2.489
+    50.6079,
+    2.208217,
+    50.769533,
+    2.488208
    ],
    "routes": 7,
    "trips": 407,
-   "stops": 186,
+   "stops": 294,
    "stop_times": 6177,
    "datasetId": "5ed7997e20371802a7ee1400",
    "resourceId": 83987,
    "dataset": "Réseau urbain Mouvéo",
    "resource": "MOUVEO.zip",
    "license": "lov2",
-   "publisher": "Communauté d'Agglomération du Pays de Saint-Omer"
+   "publisher": "Communauté d'Agglomération du Pays de Saint-Omer",
+   "source_sha256": "47dd86c4db06d4393422543aa0ec236d01ca6d418d012dc86cce64cc7b0ff2cb",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "hdf-tohm-regulier": {
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/6fdd303a-7b76-4742-b877-d0923c59505b",
@@ -15044,13 +15414,15 @@
     2.6799908
    ],
    "network": "TOHM Oise et Halatte · lignes régulières",
-   "sha256": "abd1a4c79b926245ea840114ae59daa7b5392477dbb3a26ae1b25aaee01dc6c6",
-   "bytes": 19413,
+   "sha256": "b6d16f50c81f9bbd0a60b6bee6aa99e62df0ad11f8a1bfd21f5d301f009c1c34",
+   "bytes": 24179,
    "file": "hdf-tohm-regulier.zip",
-   "routes": 8,
-   "trips": 185,
-   "stops": 88,
-   "stop_times": 2030
+   "routes": 10,
+   "trips": 204,
+   "stops": 118,
+   "stop_times": 2367,
+   "source_sha256": "acf15c60f659cafacd72690c6452851626a7cf94e8383e1f72b356b8b8ebe9d4",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "hdf-lyneo-regulier": {
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/6b80d2f2-ecd4-4b52-b481-c8b715ae8948",
@@ -15065,13 +15437,15 @@
     3.493611136
    ],
    "network": "Lynéo Chauny Tergnier",
-   "sha256": "df1f25d8fe80e3d4e7225d4f3c0cab78fb150b85c932de073adf768228f1d5b6",
-   "bytes": 52274,
+   "sha256": "7d0e47978b002f62aacb0e3e9ba9b440d16b079a7006af68566984199d2a3d8e",
+   "bytes": 86277,
    "file": "hdf-lyneo-regulier.zip",
-   "routes": 3,
-   "trips": 112,
-   "stops": 163,
-   "stop_times": 4800
+   "routes": 50,
+   "trips": 292,
+   "stops": 529,
+   "stop_times": 5928,
+   "source_sha256": "0f5b80b9aaf7014b53031e8054387fd07dddb31bccd0b10c27c10262f4379a86",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "hdf-tuc-regulier": {
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/d00d1684-6980-4f84-ac38-363b6f058a68",
@@ -15086,13 +15460,15 @@
     3.40598
    ],
    "network": "TUC Cambrai",
-   "sha256": "b7a65fe5a2d19941dbe9943545f3c8cfd8ff5c6fc07e1913225857ad4281bd4f",
-   "bytes": 86633,
+   "sha256": "f155329e45cfee7eef155a6d4139a360a4e34679ec6c3ae99b2efc7067ea2717",
+   "bytes": 101560,
    "file": "hdf-tuc-regulier.zip",
-   "routes": 19,
-   "trips": 627,
-   "stops": 473,
-   "stop_times": 10199
+   "routes": 40,
+   "trips": 752,
+   "stops": 541,
+   "stop_times": 11286,
+   "source_sha256": "29687f3610cfeef584f55ec6e3c563ff3d4c692245944061b87fb9cf8fe9fdcf",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "hdf-marineo-regulier": {
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/579e4f5e-2916-4b95-90b8-f675943d0136",
@@ -15107,13 +15483,15 @@
     1.737789
    ],
    "network": "Marinéo Boulonnais",
-   "sha256": "0d2dc425f7108916e67591b29c0b5717a95b01f07992f8773d1ca32c4f1677c0",
-   "bytes": 295721,
+   "sha256": "f9e1200d7546115ee68fb6c674c6b00ac9fb487ffa45720aad03d60acb10ac07",
+   "bytes": 364844,
    "file": "hdf-marineo-regulier.zip",
-   "routes": 19,
-   "trips": 1403,
-   "stops": 524,
-   "stop_times": 38483
+   "routes": 49,
+   "trips": 1498,
+   "stops": 646,
+   "stop_times": 40130,
+   "source_sha256": "cd7e27cdd7e6e798022e769612e02bd866ca8ca0521c49ee909551e5d3b902d2",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "hdf-stibus-regulier": {
    "origin": "https://transport.data.gouv.fr/resources/84240/download",
@@ -15128,13 +15506,15 @@
     4.181621
    ],
    "network": "Stibus Maubeuge",
-   "sha256": "1a25a8798ec17614fa7a4693b65f45c5300f8a7fe1d8868e63d37148f80ae55b",
-   "bytes": 399422,
+   "sha256": "e8573c06f0c21fd562a1b3cc7e88b0f9e3621ce084dc9c646a992ca5c937faa3",
+   "bytes": 534718,
    "file": "hdf-stibus-regulier.zip",
-   "routes": 13,
-   "trips": 1400,
-   "stops": 538,
-   "stop_times": 51368
+   "routes": 115,
+   "trips": 2019,
+   "stops": 1217,
+   "stop_times": 61977,
+   "source_sha256": "f58e4add6c5623b9b521d63400e6f337405988a329d1de84fa63f6f11055ae9c",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "aura-rubis-cv": {
    "origin": "https://transport.data.gouv.fr/resources/84267/download",
@@ -15143,19 +15523,21 @@
    "publisher": "Grand Bourg Agglomération",
    "license": "lov2",
    "bounds": [
-    46.199744,
-    5.215655,
-    46.20751,
-    5.227977
+    46.040765,
+    5.024617,
+    46.501919,
+    5.48929
    ],
    "network": "Rubis Bourg-en-Bresse Centre-ville",
-   "sha256": "7438d3aa644a98edf0a83e22522f424064e2ac3408294b3a2141cd0b9b8b4cc4",
-   "bytes": 4947,
+   "sha256": "fc14c1a2c5a23e21cfbedc0497928190b11230456a358beb2af3124672d11a3a",
+   "bytes": 283818,
    "file": "aura-rubis-cv.zip",
-   "routes": 1,
-   "trips": 96,
-   "stops": 8,
-   "stop_times": 480
+   "routes": 120,
+   "trips": 1528,
+   "stops": 1196,
+   "stop_times": 35921,
+   "source_sha256": "9c9b4955511266401146b409fdd86c997bfcaec031a620c2a6e48bc98197db43",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "hdf-ca2bm-regulier": {
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/db348d20-dc9a-48c7-8120-30afa160a921",
@@ -15164,19 +15546,21 @@
    "publisher": "COMMUNAUTE D'AGGLOMERATION DES 2 BAIES EN MONTREUILLOIS",
    "license": "lov2",
    "bounds": [
-    50.398701,
+    1.59428,
     1.56201,
-    50.52622,
-    1.76847
+    50.52636,
+    50.48467
    ],
    "network": "CA2BM Étaples Berck",
-   "sha256": "79aed6c17ba5a0a49a92be56ce7295e6a22691a0f61bcf22fe1f3c46c9159ed9",
-   "bytes": 46154,
+   "sha256": "183e95c82b95400c34eac93a048a301dcae4dff2f7f9f4e5732ad22a288ee60e",
+   "bytes": 64275,
    "file": "hdf-ca2bm-regulier.zip",
-   "routes": 5,
-   "trips": 95,
-   "stops": 146,
-   "stop_times": 2903
+   "routes": 10,
+   "trips": 155,
+   "stops": 398,
+   "stop_times": 3986,
+   "source_sha256": "665631eaf45d88ee5017c4c29cb61f0951c01fbb8cac91fe82b72beb41c166f9",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "hdf-tic-cars": {
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/d9ea4b4a-0717-4a7d-bd14-054afa192457",
@@ -15185,19 +15569,21 @@
    "publisher": "Oise Mobilité - Syndicat mixte des transports collectifs de l'Oise",
    "license": "lov2",
    "bounds": [
-    49.259934,
+    49.294683,
     2.71893,
     49.45354,
     2.93163
    ],
    "network": "TIC Compiègne interurbain",
-   "sha256": "9a75c35623569ae0034909a9be5d8e7cc02c92d08735166d5c83e65acafadad5",
-   "bytes": 16880,
+   "sha256": "98d8a3ca32ec040e1d0a9774e576a44cc062b95efa53da9ba7eb66f10656198a",
+   "bytes": 10622,
    "file": "hdf-tic-cars.zip",
-   "routes": 9,
-   "trips": 151,
-   "stops": 157,
-   "stop_times": 1477
+   "routes": 12,
+   "trips": 67,
+   "stops": 109,
+   "stop_times": 630,
+   "source_sha256": "b9c52be1b6aff9d1a49aa48aaffe4d6ade120196759e39c6a8c19cb7809c10e8",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "hdf-corolis-cars": {
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/191ae476-2ce8-48d7-bed2-b9cb93f63364",
@@ -15208,23 +15594,25 @@
    "bounds": [
     49.340329,
     1.952699,
-    49.60839,
+    49.609404,
     2.33168
    ],
    "network": "Corolis Beauvais interurbain",
-   "sha256": "c19ff1b53d30180b8f704949e67558d6b27048354f7cee549f028e1701b59280",
-   "bytes": 17427,
+   "sha256": "cfea2b36e2cd64129166ac52c5f90ee67cd6bf997a7d5a68942a526373b9fe16",
+   "bytes": 30146,
    "file": "hdf-corolis-cars.zip",
-   "routes": 14,
-   "trips": 179,
-   "stops": 228,
-   "stop_times": 1322
+   "routes": 27,
+   "trips": 258,
+   "stops": 242,
+   "stop_times": 1965,
+   "source_sha256": "acfae6bbbd7f4e5ba0e30a8fd5e5b5132fa4ea6850127243835e2ec999f5407b",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "hdf-oise-valois": {
    "network": "Oise Valois · Crépy, Roissypôle, Senlis et Nanteuil",
    "file": "hdf-oise-valois.zip",
-   "sha256": "9d7fac3eab60cd68eab738ee8dae7a7b6c049db2307cfb3f3813064344d171cf",
-   "bytes": 12417,
+   "sha256": "1de58daf5cc1c3d1d50778a660fdcd9c56b13bd5b0fee9aaa6ef9c4f4bbc9884",
+   "bytes": 44709,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/5338146c-d7d5-44fe-aa17-df21e170b7d5",
    "dataset": "Réseau interurbain et scolaire - Oise (60)",
    "resource": "Fichier GTFS commercial et scolaire de l’Oise – Périmètre 4",
@@ -15236,18 +15624,20 @@
    "agency_ids": [
     "RIO4"
    ],
-   "routes": 3,
-   "trips": 64,
-   "stop_times": 603,
-   "stops": 92,
+   "routes": 35,
+   "trips": 298,
+   "stop_times": 2272,
+   "stops": 497,
    "source_updated_at": null,
    "importedAt": "2026-12-12T20:47:53.902376+00:00",
    "bounds": [
-    49.0106834,
-    2.5594373,
-    49.2425806,
-    2.9150314
-   ]
+    49.0107456,
+    2.5596793,
+    49.3112241,
+    3.111058
+   ],
+   "source_sha256": "018b16f09125b15f972eba39414a50ba96fc483d7d81b78c93cc34b01e5ae02a",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   },
   "navettes-pornic": {
    "network": "Navettes Pornic",
@@ -15277,7 +15667,9 @@
    "stops": 37,
    "source_updated_at": null,
    "importedAt": "2026-12-24T12:16:16.431238+00:00",
-   "active_services_60d": 3
+   "active_services_60d": 3,
+   "source_sha256": "fe9eeaa772a3cab1a195484a81acbc35bb3420593bc123e7391e735b920b3bff",
+   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
   }
  },
  "errors": {
