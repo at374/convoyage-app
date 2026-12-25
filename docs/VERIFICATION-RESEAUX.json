@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-25T14:06:20.117Z",
- "ok": 1699,
- "expired": 15,
+ "generatedAt": "2026-12-25T15:32:55.234Z",
+ "ok": 1886,
+ "expired": 7,
  "failed": 2,
  "unchecked": 0,
- "total": 1716,
+ "total": 1895,
  "problems": [
   {
    "id": "pays_de_gex",
@@ -25,18 +25,6 @@
    "detail": "Dernière date de validité publiée : 20261218 ; aucun trajet validé"
   },
   {
-   "id": "tpg_geneve",
-   "file": "tpg-geneve.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261217 ; aucun trajet validé"
-  },
-  {
-   "id": "alpbus_fournier_272",
-   "file": "alpbus-fournier-272.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261217 ; aucun trajet validé"
-  },
-  {
    "id": "colette-saisies",
    "file": "colette-saisies.zip",
    "statut": "EXPIRÉ",
@@ -49,40 +37,10 @@
    "detail": "Dernière date de validité publiée : 20261220 ; aucun trajet validé"
   },
   {
-   "id": "idfm-idfm-64",
-   "file": "idfm-idfm-64.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261225 ; aucun trajet validé"
-  },
-  {
-   "id": "idfm-idfm-1056",
-   "file": "idfm-idfm-1056.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261220 ; aucun trajet validé"
-  },
-  {
-   "id": "idfm-idfm-1095",
-   "file": "idfm-idfm-1095.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261217 ; aucun trajet validé"
-  },
-  {
-   "id": "idfm-idfm-operator-1047-route-idfm-c02344",
-   "file": "idfm-idfm-operator-1047-route-idfm-c02344.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261212 ; aucun trajet validé"
-  },
-  {
    "id": "idfm-idfm-operator-1047-route-idfm-c02469",
    "file": "idfm-idfm-operator-1047-route-idfm-c02469.zip",
    "statut": "EXPIRÉ",
    "detail": "Dernière date de validité publiée : 20261128 ; aucun trajet validé"
-  },
-  {
-   "id": "idfm-idfm-operator-1047-route-idfm-c02529",
-   "file": "idfm-idfm-operator-1047-route-idfm-c02529.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261212 ; aucun trajet validé"
   },
   {
    "id": "idfm-idfm-operator-100-route-idfm-c02534",
@@ -94,19 +52,13 @@
    "id": "idfm-idfm-1046",
    "file": "idfm-idfm-1046.zip",
    "statut": "ÉCHEC",
-   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 20/1543 courses ; arrêts dans emprise : 381/381 ; courses actives avec deux arrêts : 20 ; dernière date publiée : 20261228 ; emprise réelle : [48.00672778886036, 1.3710627915334217, 49.147958558429266, 3.4094551756509444]"
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 102/376 courses ; arrêts dans emprise : 324/324 ; courses actives avec deux arrêts : 102 ; dernière date publiée : 20270123 ; emprise réelle : [48.00672778886036, 1.3710627915334217, 49.147958558429266, 3.4094551756509444]"
   },
   {
    "id": "idfm-idfm-71",
    "file": "idfm-idfm-71.zip",
    "statut": "ÉCHEC",
-   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 58/5181 courses ; arrêts dans emprise : 305/305 ; courses actives avec deux arrêts : 58 ; dernière date publiée : 20261228 ; emprise réelle : [48.293523590987114, 2.007537675249471, 49.26428583193278, 2.7594994877417056]"
-  },
-  {
-   "id": "bretagne-lineotim-periurbain",
-   "file": "bretagne-lineotim-periurbain.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261220 ; aucun trajet validé"
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 356/1220 courses ; arrêts dans emprise : 250/250 ; courses actives avec deux arrêts : 356 ; dernière date publiée : 20270123 ; emprise réelle : [48.427506301897594, 2.007537675249471, 49.26428583193278, 2.7594994877417056]"
   }
  ],
  "fareGaps": [
@@ -283,7 +235,7 @@
   {
    "id": "ouest-etang",
    "file": "ouest-etang.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 181 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 183 ligne(s))"
   },
   {
    "id": "aura-3cma",
@@ -1044,6 +996,16 @@
    "id": "tac",
    "file": "tac-annemasse.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 8 ligne(s))"
+  },
+  {
+   "id": "tpg_geneve",
+   "file": "tpg-geneve.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 82 ligne(s))"
+  },
+  {
+   "id": "alpbus_fournier_272",
+   "file": "alpbus-fournier-272.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 2 ligne(s))"
   },
   {
    "id": "navespace-montmelian",
@@ -2046,6 +2008,11 @@
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 62 ligne(s))"
   },
   {
+   "id": "idfm-idfm-64",
+   "file": "idfm-idfm-64.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 37 ligne(s))"
+  },
+  {
    "id": "idfm-idfm-1052",
    "file": "idfm-idfm-1052.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 64 ligne(s))"
@@ -2126,6 +2093,11 @@
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 56 ligne(s))"
   },
   {
+   "id": "idfm-idfm-1056",
+   "file": "idfm-idfm-1056.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 65 ligne(s))"
+  },
+  {
    "id": "idfm-idfm-1088",
    "file": "idfm-idfm-1088.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 9 ligne(s))"
@@ -2133,7 +2105,7 @@
   {
    "id": "idfm-idfm-1070",
    "file": "idfm-idfm-1070.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 55 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 54 ligne(s))"
   },
   {
    "id": "idfm-idfm-1073",
@@ -2228,7 +2200,7 @@
   {
    "id": "idfm-idfm-1050",
    "file": "idfm-idfm-1050.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 35 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 33 ligne(s))"
   },
   {
    "id": "idfm-idfm-1075",
@@ -2259,6 +2231,11 @@
    "id": "idfm-idfm-1097",
    "file": "idfm-idfm-1097.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 23 ligne(s))"
+  },
+  {
+   "id": "idfm-idfm-1095",
+   "file": "idfm-idfm-1095.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 31 ligne(s))"
   },
   {
    "id": "idfm-idfm-1063",
@@ -2441,6 +2418,16 @@
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 2 ligne(s))"
   },
   {
+   "id": "idfm-idfm-operator-1047-route-idfm-c02344",
+   "file": "idfm-idfm-operator-1047-route-idfm-c02344.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 1 ligne(s))"
+  },
+  {
+   "id": "idfm-idfm-operator-1047-route-idfm-c02529",
+   "file": "idfm-idfm-operator-1047-route-idfm-c02529.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 1 ligne(s))"
+  },
+  {
    "id": "idfm-idfm-operator-1055-route-idfm-c02896",
    "file": "idfm-idfm-operator-1055-route-idfm-c02896.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 1 ligne(s))"
@@ -2598,7 +2585,7 @@
   {
    "id": "jvmalin-azalys-blois",
    "file": "jvmalin-azalys-blois.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 73 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 74 ligne(s))"
   },
   {
    "id": "jvmalin-agglobus-bourges",
@@ -2833,7 +2820,7 @@
   {
    "id": "pdl-oleane-les-sables",
    "file": "pdl-oleane-les-sables.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 11 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 14 ligne(s))"
   },
   {
    "id": "pdl-illygo",
@@ -2863,7 +2850,7 @@
   {
    "id": "pdl-aleop-vendee",
    "file": "pdl-aleop-vendee.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 13 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 12 ligne(s))"
   },
   {
    "id": "pdl-aleop-ler",
@@ -2888,7 +2875,7 @@
   {
    "id": "pdl-reso-sable",
    "file": "pdl-reso-sable.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 4 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 2 ligne(s))"
   },
   {
    "id": "pdl-heoh-clisson",
@@ -2918,7 +2905,7 @@
   {
    "id": "bretagne-lineotim-morlaix",
    "file": "bretagne-lineotim-morlaix.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 9 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 8 ligne(s))"
   },
   {
    "id": "lisatis-lavaur",
@@ -3011,6 +2998,11 @@
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 28 ligne(s))"
   },
   {
+   "id": "bretagne-lineotim-periurbain",
+   "file": "bretagne-lineotim-periurbain.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 10 ligne(s))"
+  },
+  {
    "id": "bretagne-qub-quimper",
    "file": "bretagne-qub-quimper.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 60 ligne(s))"
@@ -3018,12 +3010,12 @@
   {
    "id": "bretagne-tub-saint-brieuc",
    "file": "bretagne-tub-saint-brieuc.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 91 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 92 ligne(s))"
   },
   {
    "id": "bretagne-mat-saint-malo",
    "file": "bretagne-mat-saint-malo.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 67 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 65 ligne(s))"
   },
   {
    "id": "bretagne-kiceo-vannes",
@@ -3033,17 +3025,17 @@
   {
    "id": "bretagne-aleop-finistere",
    "file": "bretagne-aleop-finistere.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 79 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 80 ligne(s))"
   },
   {
    "id": "bretagne-bibus-brest",
    "file": "bretagne-bibus-brest.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 69 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 67 ligne(s))"
   },
   {
    "id": "bretagne-izilo-lorient",
    "file": "bretagne-izilo-lorient.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 128 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 132 ligne(s))"
   },
   {
    "id": "bretagne-aleop-cotes-armor",
