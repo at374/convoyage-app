@@ -1,9 +1,10 @@
 {
- "generatedAt": "2026-12-24T17:14:13.372Z",
- "ok": 1758,
- "expired": 19,
- "failed": 3,
- "total": 1780,
+ "generatedAt": "2026-12-25T11:05:54.862Z",
+ "ok": 1676,
+ "expired": 20,
+ "failed": 2,
+ "unchecked": 6,
+ "total": 1704,
  "problems": [
   {
    "id": "pays_de_gex",
@@ -78,6 +79,30 @@
    "detail": "Dernière date de validité publiée : 20261220 ; aucun trajet validé"
   },
   {
+   "id": "palmbus_cannes (samedi)",
+   "file": "palmbus-cannes.zip",
+   "statut": "NON VÉRIFIÉ",
+   "detail": "fichier trop volumineux pour l’analyse automatique (40.4 Mo brut) ; décision en attente (filtrage par zone vs relèvement du plafond mémoire), voir transport-mission-hub.js"
+  },
+  {
+   "id": "palmbus_cannes (dimanche)",
+   "file": "palmbus-cannes.zip",
+   "statut": "NON VÉRIFIÉ",
+   "detail": "fichier trop volumineux pour l’analyse automatique (40.4 Mo brut) ; décision en attente (filtrage par zone vs relèvement du plafond mémoire), voir transport-mission-hub.js"
+  },
+  {
+   "id": "palmbus_cannes (semaine)",
+   "file": "palmbus-cannes.zip",
+   "statut": "NON VÉRIFIÉ",
+   "detail": "fichier trop volumineux pour l’analyse automatique (40.4 Mo brut) ; décision en attente (filtrage par zone vs relèvement du plafond mémoire), voir transport-mission-hub.js"
+  },
+  {
+   "id": "idfm-idfm-64",
+   "file": "idfm-idfm-64.zip",
+   "statut": "EXPIRÉ",
+   "detail": "Dernière date de validité publiée : 20261225 ; aucun trajet validé"
+  },
+  {
    "id": "idfm-idfm-1056",
    "file": "idfm-idfm-1056.zip",
    "statut": "EXPIRÉ",
@@ -117,13 +142,13 @@
    "id": "idfm-idfm-1046",
    "file": "idfm-idfm-1046.zip",
    "statut": "ÉCHEC",
-   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 31/1543 courses ; arrêts dans emprise : 381/381 ; courses actives avec deux arrêts : 31 ; dernière date publiée : 20261228 ; emprise réelle : [48.00672778886036, 1.3710627915334217, 49.147958558429266, 3.4094551756509444]"
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 20/1543 courses ; arrêts dans emprise : 381/381 ; courses actives avec deux arrêts : 20 ; dernière date publiée : 20261228 ; emprise réelle : [48.00672778886036, 1.3710627915334217, 49.147958558429266, 3.4094551756509444]"
   },
   {
    "id": "idfm-idfm-71",
    "file": "idfm-idfm-71.zip",
    "statut": "ÉCHEC",
-   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 89/5181 courses ; arrêts dans emprise : 305/305 ; courses actives avec deux arrêts : 89 ; dernière date publiée : 20261228 ; emprise réelle : [48.293523590987114, 2.007537675249471, 49.26428583193278, 2.7594994877417056]"
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 58/5181 courses ; arrêts dans emprise : 305/305 ; courses actives avec deux arrêts : 58 ; dernière date publiée : 20261228 ; emprise réelle : [48.293523590987114, 2.007537675249471, 49.26428583193278, 2.7594994877417056]"
   },
   {
    "id": "bretagne-lineotim-periurbain",
@@ -132,10 +157,22 @@
    "detail": "Dernière date de validité publiée : 20261220 ; aucun trajet validé"
   },
   {
-   "id": "amp-referentiel",
+   "id": "amp-referentiel (samedi)",
    "file": "amp-referentiel.zip",
-   "statut": "ÉCHEC",
-   "detail": "fichier absent"
+   "statut": "NON VÉRIFIÉ",
+   "detail": "fichier trop volumineux pour l’analyse automatique (36.3 Mo brut) ; décision en attente (filtrage par zone vs relèvement du plafond mémoire), voir transport-mission-hub.js"
+  },
+  {
+   "id": "amp-referentiel (dimanche)",
+   "file": "amp-referentiel.zip",
+   "statut": "NON VÉRIFIÉ",
+   "detail": "fichier trop volumineux pour l’analyse automatique (36.3 Mo brut) ; décision en attente (filtrage par zone vs relèvement du plafond mémoire), voir transport-mission-hub.js"
+  },
+  {
+   "id": "amp-referentiel (semaine)",
+   "file": "amp-referentiel.zip",
+   "statut": "NON VÉRIFIÉ",
+   "detail": "fichier trop volumineux pour l’analyse automatique (36.3 Mo brut) ; décision en attente (filtrage par zone vs relèvement du plafond mémoire), voir transport-mission-hub.js"
   }
  ],
  "fareGaps": [
@@ -1982,7 +2019,7 @@
   {
    "id": "idfm_paris",
    "file": "idfm-paris.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 272 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 243 ligne(s))"
   },
   {
    "id": "transilien_idf",
@@ -2048,11 +2085,6 @@
    "id": "idfm-idfm-1087",
    "file": "idfm-idfm-1087.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 62 ligne(s))"
-  },
-  {
-   "id": "idfm-idfm-64",
-   "file": "idfm-idfm-64.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 37 ligne(s))"
   },
   {
    "id": "idfm-idfm-1052",
