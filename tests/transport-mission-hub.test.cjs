@@ -2940,3 +2940,11 @@ test('étape multi jours : la SNCF cherche aussi les départs de la veille en jo
   const veille = appels.filter(a => a.arriveBy === false);
   assert.equal(veille.length, 1); assert.equal(veille[0].when, '2026-12-28T06:00:00.000Z'); assert.ok(veille[0].latestArrival);
 });
+
+test('25/12/2026 : un centre-ville approximatif rend le trajet « à vérifier », jamais confirmé ; une arrivée trop tard reste écartée',()=>{
+ const task={approximateTo:true,approximateEndpoint:true,marginMinutes:30,maxEarlyArrivalMinutes:1440,latestArrival:at(18,0),earliestDeparture:at(8,0)};
+ const j={source:'x',legs:[{kind:'transit',mode:'Bus',line:'1',departure:at(9,0),arrival:at(10,0),from:'A',to:'B'}],missing:[]};
+ const ok=H.assess(j,task);
+ assert.equal(ok.feasible,false);assert.equal(ok.scheduled,false);assert.equal(ok.toVerify,true);
+ assert.equal(H.assess(j,{...task,latestArrival:at(10,10)}).toVerify,false);
+});

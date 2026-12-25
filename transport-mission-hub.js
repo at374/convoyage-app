@@ -935,6 +935,10 @@ function marginFor(task){
  return finite(task.marginMinutes)?Math.max(5,task.marginMinutes):5;
 }
 const ADVISORY=/^(?:horaire GTFS(?: local)? non confirmé en temps réel|correspondance programmée non confirmée en temps réel|prix commercial et disponibilité non vérifiés|recherche des correspondances incomplète)$/;
+// 25/12/2026 (Laurent : « aucun transport pour toute la semaine ») : avec un centre-ville en guise d'adresse, un trajet
+// réel n'était jamais « programmé » et disparaissait du planning. Ces motifs demandent une vérification, sans rendre
+// le trajet impossible : il peut être montré, clairement marqué « à vérifier ».
+const A_VERIFIER=/^(?:point de départ ou d’arrivée approximatif |marche longue à vérifier |correspondance (?:tendue|très courte) |📞 |🚌 substitution bus local sans résultat)/;
 // Horaires civils français : une arrivée la veille ou un trajet de nuit ne doit
 // jamais apparaître comme une solution normale pour une mission du lendemain.
 function parisDayParts(value){
@@ -1089,7 +1093,8 @@ function assess(j,task,fareFor){
  // Sans ce niveau intermédiaire, tout trajet issu d'un horaire GTFS (TER, cars, bus locaux) apparaissait comme
  // « non confirmé » avec le même avertissement qu'un trajet impossible (constaté en navigateur le 14/11/2026).
  const scheduled=!feasible&&reasons.every(r=>ADVISORY.test(r));
- return {...j,scheduled,departure:Number.isFinite(dep)?new Date(dep).toISOString():null,arrival:Number.isFinite(arr)?new Date(arr).toISOString():null,
+ const toVerify=!feasible&&!scheduled&&reasons.every(r=>ADVISORY.test(r)||A_VERIFIER.test(r));
+ return {...j,scheduled,toVerify,departure:Number.isFinite(dep)?new Date(dep).toISOString():null,arrival:Number.isFinite(arr)?new Date(arr).toISOString():null,
   durationMinutes:chrono?Math.ceil((arr-dep)/60000):null,slackMinutes:slack,marginMinutes:margin,
   // 20/11/2026 : pour une fenêtre de prise en charge/livraison étalée sur plusieurs jours, un jour intermédiaire
   // utilise une heure limite ESTIMÉE (agence/parc supposé fermé, jamais après 19:00), pas l'heure réelle de fin de
@@ -4946,7 +4951,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const old=s.items.includes(journey)?journey:s.bySignature.get(key);
   if(!old||old.computing||extraWalksComplete(old,s.task))return;
   const i=s.items.indexOf(old);if(i<0)return;
-  const pending={...old,computing:true,feasible:false,scheduled:false};
+  const pending={...old,computing:true,feasible:false,scheduled:false};pending.toVerify=false;
   s.items[i]=pending;
   for(const [k,value] of s.bySignature)if(value===old)s.bySignature.set(k,pending);
   const deadline=Math.min(Date.now()+25000,extraDeadline);
@@ -8195,7 +8200,7 @@ function enforceWalkingLimit(view,walkMaxKm){
 function render(host,v,walkMaxKm){
  v=enforceWalkingLimit(v,walkMaxKm);
  if(v.cpCachedPreview){
-  const stale=j=>({...j,feasible:false,scheduled:false,delayEligible:false,status:'Transport non confirmé — résultat antérieur'});
+  const stale=j=>({...j,feasible:false,scheduled:false,toVerify:false,delayEligible:false,status:'Transport non confirmé — résultat antérieur'});
   v={...v,picks:(v.picks||[]).map(p=>({...p,journey:stale(p.journey)})),
    others:(v.others||[]).map(stale),alternatives:(v.alternatives||[]).map(stale),hiddenPool:(v.hiddenPool||[]).map(stale)};
  }
