@@ -59,6 +59,14 @@ async function search(config){
 // les noms exacts acceptés par ce serveur OTP2 avant de retenter l'enrichissement gtfsId séparément.
 const FIELDS='edges{node{start end legs{mode duration distance start{scheduledTime} end{scheduledTime} '+
  'from{name lat lon} to{name lat lon} route{shortName longName agency{name}} legGeometry{points}}}}';
+// 25/12/2026 (Laurent : « aucun transport pour toute la semaine ») : sans searchWindow, OTP2 n'examine qu'une
+// fenêtre de 1 h 30 autour de l'heure demandée et répond NO_TRANSIT_CONNECTION_IN_SEARCH_WINDOW sur les
+// liaisons peu fréquentes (vérifié en direct, Épagny → Chazey-Bons : 0 trajet à 8 h, des trajets dès 9 h 58).
+// La fenêtre couvre donc tout le créneau de l'étape, entre 16 h et 24 h.
+function searchHours(task){
+ const span=(Date.parse(task?.latestArrival)-Date.parse(task?.earliestDeparture))/3600000;
+ return Number.isFinite(span)?Math.min(24,Math.max(16,Math.ceil(span))):16;
+}
 function buildQuery(task,window,count){
  const ok=p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180;
  const norm=p=>p&&typeof p==='object'&&p.lat!=null&&(p.lon??p.lng)!=null?{lat:Number(p.lat),lon:Number(p.lon??p.lng)}:null;
@@ -69,7 +77,7 @@ function buildQuery(task,window,count){
  const n=Number.isInteger(count)&&count>0&&count<=10?count:6;
  const at=p=>'{location:{coordinate:{latitude:'+Number(p.lat)+',longitude:'+Number(p.lon)+'}}}';
  const key=window.arriveBy===true?'latestArrival':'earliestDeparture';
- const fallbackQuery='{planConnection(origin:'+at(f)+',destination:'+at(t)+',dateTime:{'+key+':"'+when.toISOString()+'"},first:'+n+'){'+FIELDS+'}}';
+ const fallbackQuery='{planConnection(origin:'+at(f)+',destination:'+at(t)+',dateTime:{'+key+':"'+when.toISOString()+'"},searchWindow:"PT'+searchHours(task)+'H",first:'+n+'){'+FIELDS+'}}';
  return {query:fallbackQuery.replace('legs{mode','legs{headsign mode'),fallbackQuery,variables:{}};
 }
 const api={search,buildQuery};

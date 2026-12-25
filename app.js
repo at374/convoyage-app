@@ -106,7 +106,10 @@
   const masquees = () => new Set(lireLocal('cp_masquees', []) || []);
   // V276 : une mission DriiveMe « disponible » qui n'a plus été vue depuis plus de 90 min alors que l'APK a lu DriiveMe depuis (autres missions plus récentes) n'est plus sur le site : on la retire.
   // Normalise les adresses structurées reçues de Supabase, sans inventer de rue.
-  const normaliserAdresses = missions => (missions || []).map(m => {
+  // Certaines annonces arrivent avec une apostrophe échappée (« Castelnau-D\'Estrétefonds ») : barre retirée à l'affichage et à la recherche.
+  const sansEchappement = v => typeof v === 'string' && v.includes('\\') ? v.replace(/\\+(?=['’])/g, '') : v;
+  const normaliserAdresses = missions => (missions || []).map(brute => {
+    const m = brute && [brute.from_city, brute.to_city].some(v => sansEchappement(v) !== v) ? { ...brute, from_city: sansEchappement(brute.from_city), to_city: sansEchappement(brute.to_city) } : brute;
     if (!m || !['Hiflow', 'DriiveMe'].includes(m.platform)) return m;
     const copie = { ...m };
     for (const cote of ['origin', 'destination']) {
