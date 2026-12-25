@@ -2922,3 +2922,11 @@ test('doublons : deux trajets aux heures très rapprochées n’en font qu’un 
  assert.deepEqual(drop([a,b,c]),[b,c]);
  assert.deepEqual(drop([a],[b]),[]);
 });
+
+test('étape multi jours : un départ la veille du rendez-vous reste proposé', () => {
+  const j = () => ({ source: 'SNCF', legs: [{ kind: 'train', mode: 'TRAIN', from: 'A', to: 'B', departure: '2026-12-27T15:52:00+01:00', arrival: '2026-12-27T16:54:00+01:00' }], departure: '2026-12-27T15:52:00+01:00', arrival: '2026-12-27T16:54:00+01:00' });
+  const task = { from: { lat: 45.9, lon: 6.1 }, to: { lat: 45.8, lon: 5.7 }, earliestDeparture: '2026-12-27T07:00:00+01:00', latestArrival: '2026-12-28T08:00:00+01:00', maxEarlyArrivalMinutes: 1440 };
+  const hors = t => (H.assess(j(), t).reasons || []).includes('trajet hors plage de jour ou date de mission');
+  assert.equal(hors(task), true);
+  assert.equal(hors({ ...task, multiDay: true }), false);
+});

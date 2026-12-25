@@ -958,6 +958,8 @@ function dayWindowOk(j,task){
   if((depart?dep.minute:arr.minute)>task.siteCloseMinutes)return false;
  }
  const reference=parisDayParts(task.afterMissedTransport?task.earliestDeparture:task.latestArrival||task.earliestDeparture);
+ // Planning multi jours : l'étape peut se faire n'importe quel jour du créneau (départ la veille puis nuit sur place).
+ if(task.multiDay){const from=parisDayParts(task.earliestDeparture),to=parisDayParts(task.latestArrival);if(from&&to)return dep.day>=from.day&&dep.day<=to.day;}
  return !reference||dep.day===reference.day;
 }
 // Un GTFS-Flex publie une fenêtre de service, pas un horaire ni une réservation.

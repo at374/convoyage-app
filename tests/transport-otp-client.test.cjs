@@ -46,3 +46,9 @@ test('OTP2 client : requête standard de fiche mission depuis les points GPS, sa
  assert.equal(buildQuery({from:{lat:1,lon:2},to:{lat:3,lon:4}},{when:'pas une date'}),null);
  assert.equal(buildQuery({from:{lat:1,lon:2}},{when:'2026-11-24T07:00:00Z'}),null);
 });
+
+test('OTP2 : la recherche couvre tout le créneau de l’étape (searchWindow 16 à 24 h)', () => {
+  const C = require('../transport-otp-client.js'), from = { lat: 45.9, lon: 6.1 }, to = { lat: 45.8, lon: 5.7 }, w = { when: '2026-12-28T06:30:00Z', arriveBy: true };
+  assert.match(C.buildQuery({ from, to }, w).fallbackQuery, /searchWindow:"PT16H"/);
+  assert.match(C.buildQuery({ from, to, earliestDeparture: '2026-12-27T06:00:00Z', latestArrival: '2026-12-28T07:00:00Z' }, w).fallbackQuery, /searchWindow:"PT24H"/);
+});
