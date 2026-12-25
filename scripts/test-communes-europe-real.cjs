@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const geo = require('../geo.js');
-const fetcher = async url => ({ok:true,json:async()=>JSON.parse(await fs.readFile(path.join(__dirname,'..',url),'utf8'))});
+const fetcher = async url => ({ok:true,json:async()=>JSON.parse(await fs.readFile(path.join(__dirname,'..',url.split('?')[0]),'utf8'))});
 (async()=>{
   await geo.chargerCommunesFrance(fetcher);
   for (const [city,dep,cp,country] of [['Milano','2A','20121','IT'],['Korntal-Münchingen','70','70825','DE']]) {
