@@ -1,0 +1,61 @@
+name: Rafraîchir les réseaux importés et surveiller les tarifs
+# 25/12/2026 : tous les transports et péages doivent être suivis chaque jour.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 1 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/rafraichir_reseaux_importes.py'
+      - 'scripts/surveiller_tarifs.py'
+      - '.github/workflows/rafraichir-reseaux-et-tarifs.yml'
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: rafraichir-reseaux-et-tarifs
+  cancel-in-progress: false
+jobs:
+  rafraichir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rafraîchir les réseaux importés
+        run: python3 scripts/rafraichir_reseaux_importes.py
+      - name: Surveiller les grilles officielles
+        id: tarifs
+        continue-on-error: true
+        run: python3 scripts/surveiller_tarifs.py --alerte
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- data/gtfs data/surveillance-tarifs.json docs/RAFRAICHISSEMENT-RESEAUX.md docs/SURVEILLANCE-TARIFS.md
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          depart=$(git rev-parse HEAD)
+          git commit -m 'Rafraîchir les réseaux importés et la surveillance des tarifs'
+          produit=$(git rev-parse HEAD)
+          for essai in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git reset --hard "origin/${GITHUB_REF_NAME}"
+            python3 -I scripts/publier_gtfs.py "$depart" "$produit"
+            if git diff --cached --quiet; then break; fi
+            git commit -m 'Rafraîchir les réseaux importés et la surveillance des tarifs'
+            git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            [ "$essai" = 5 ] && exit 1
+            sleep 10
+          done
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" || true
+      - name: Alerter si une grille officielle a changé (courriel GitHub)
+        if: steps.tarifs.outcome == 'failure'
+        run: |
+          echo "Une source tarifaire a changé : voir docs/SURVEILLANCE-TARIFS.md"; exit 1

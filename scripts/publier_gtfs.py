@@ -16,7 +16,8 @@ MANIFEST = 'data/gtfs/manifest.json'
 # courant), ce fichier n'était PAS rejoué depuis `built` et redevenait l'ancienne version déjà sur la
 # branche : la vérification quotidienne committée restait périmée (ex. amp-referentiel encore marqué en
 # échec alors que le téléchargement avait réellement réussi dans cette même exécution).
-PATHS = ['data/gtfs', 'docs/VERIFICATION-RESEAUX.md', 'docs/VERIFICATION-RESEAUX.json']
+PATHS = ['data/gtfs', 'docs/VERIFICATION-RESEAUX.md', 'docs/VERIFICATION-RESEAUX.json',
+         'docs/RAFRAICHISSEMENT-RESEAUX.md', 'docs/SURVEILLANCE-TARIFS.md', 'data/surveillance-tarifs.json']
 
 
 def git(*args):

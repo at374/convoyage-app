@@ -1,0 +1,31 @@
+import datetime, os, sys, tempfile, unittest
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'scripts'))
+import surveiller_tarifs as s
+
+
+class Watch(unittest.TestCase):
+    def test_change_is_flagged_and_outage_keeps_previous(self):
+        first = s.check(['u'], {}, lambda _: (b'a', 'application/pdf'))[0]
+        self.assertFalse(first['u']['a_relire'])
+        second, changed, _, _ = s.check(['u'], first, lambda _: (b'b', 'application/pdf'))
+        self.assertEqual(changed, ['u'])
+        self.assertTrue(second['u']['a_relire'])
+        def down(_):
+            raise OSError('x')
+        third, changed, unreachable, _ = s.check(['u'], second, down)
+        self.assertEqual((third, changed, len(unreachable)), (second, [], 1))
+
+    def test_html_ignores_noise(self):
+        a = s.fingerprint(b'<p>2,60 \xe2\x82\xac</p><i>1</i>', 'text/html')
+        self.assertEqual(a, s.fingerprint(b'<p>2,60 \xe2\x82\xac</p><i>2</i>', 'text/html'))
+        self.assertIsNone(s.fingerprint(b'<div id=app></div>', 'text/html'))
+
+    def test_expiring_grids(self):
+        with tempfile.NamedTemporaryFile('w', delete=False, suffix='.js') as f:
+            f.write("{validUntil:'2026-12-12',source:'https://x'},{validUntil:'2028-01-01'}")
+        self.assertEqual(s.expiring(f.name, datetime.date(2026, 12, 25)), [('2026-12-12', 'https://x')])
+        os.unlink(f.name)
+
+
+if __name__ == '__main__':
+    unittest.main()
