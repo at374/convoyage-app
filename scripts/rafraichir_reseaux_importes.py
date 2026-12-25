@@ -15,7 +15,8 @@ DATA = 'data/gtfs'
 REPORT = 'docs/RAFRAICHISSEMENT-RESEAUX.md'
 HORIZONS = [60, 45, 30, 21, 14]
 # tables que la réduction par agence ne réécrit pas : un fichier publié qui en contient ne doit pas les perdre
-EXTRA_TABLES = {'frequencies.txt', 'transfers.txt', 'booking_rules.txt', 'locations.geojson', 'location_groups.txt', 'pathways.txt'}
+CARRIED_TABLES = ('transfers.txt', 'booking_rules.txt', 'frequencies.txt')  # filtrées sur le réseau et reprises
+EXTRA_TABLES = {'locations.geojson', 'location_groups.txt', 'pathways.txt'}  # recopie intégrale seulement
 MAX_AGE_DAYS = 14  # source inchangée : réextraction quand même passé ce délai (la fenêtre de 60 jours avance)
 
 
@@ -76,7 +77,33 @@ def bounds_of(data):
     return [min(p[0] for p in points), min(p[1] for p in points), max(p[0] for p in points), max(p[1] for p in points)]
 
 
-def rebuild(source, spec, before, previous_bounds):
+def carry(data, original, names):
+    """Ajoute à l'extrait les tables annexes de la source, limitées à ses arrêts, lignes et courses."""
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        stops = {s['stop_id'] for s in regional.read_table(z, 'stops.txt')[1]}
+        routes = {s['route_id'] for s in regional.read_table(z, 'routes.txt')[1]}
+        trips = {s['trip_id'] for s in regional.read_table(z, 'trips.txt')[1]}
+        rules = {r.get(k) for r in regional.read_table(z, 'stop_times.txt')[1]
+                 for k in ('pickup_booking_rule_id', 'drop_off_booking_rule_id')} - {None, ''}
+
+    def keep(name, row):
+        if name == 'frequencies.txt':
+            return row.get('trip_id') in trips
+        if name == 'booking_rules.txt':
+            return row.get('booking_rule_id') in rules
+        return (row.get('from_stop_id') in stops and row.get('to_stop_id') in stops
+                and all(not row.get(k) or row[k] in routes for k in ('from_route_id', 'to_route_id'))
+                and all(not row.get(k) or row[k] in trips for k in ('from_trip_id', 'to_trip_id')))
+    buf = io.BytesIO(data)
+    with zipfile.ZipFile(buf, 'a', zipfile.ZIP_DEFLATED) as out:
+        for name in names:
+            fields, rows = regional.read_table_filtered(original, name, lambda row, n=name: keep(n, row))
+            if fields:
+                regional.write_table(out, name, fields, rows)
+    return buf.getvalue()
+
+
+def rebuild(source, spec, before, previous_bounds, original=None):
     """Extrait le réseau de la source fraîche ; lève ValueError si le résultat n'est pas sûr."""
     reason, data, info = 'aucun horizon essayé', None, None
     if spec.get('copy'):
@@ -101,6 +128,8 @@ def rebuild(source, spec, before, previous_bounds):
         reason, data = 'extrait trop volumineux', None
     if data is None:
         raise ValueError(reason)
+    if spec.get('carry') and not spec.get('copy'):
+        data = carry(data, original, spec['carry'])
     with zipfile.ZipFile(io.BytesIO(data)) as check:
         trips, times = regional.validate(check)
         _, rows = regional.read_table(check, 'trips.txt')
@@ -124,7 +153,8 @@ def prefilter(path, specs):
     pattern = '|'.join('(?:%s)' % s['pattern'] for s in specs)
     routes = set().union(*(s['route_ids'] for s in specs)) if all(s.get('route_ids') for s in specs) else None
     with zipfile.ZipFile(path) as z:
-        data, info = regional.extract(z, {'pattern': pattern, 'route_ids': routes, 'horizon_days': max(HORIZONS)})
+        data, info = regional.extract(z, {'pattern': pattern, 'route_ids': routes, 'horizon_days': max(HORIZONS),
+                                    'max_out': 400 * 1024 * 1024})
     if data is None:
         raise ValueError(info)
     return data
@@ -171,6 +201,7 @@ def main(only=None):
                     spec, before = selection(key, entry, old)
                     with zipfile.ZipFile(io.BytesIO(old)) as z:
                         spec['copy'] = bool(EXTRA_TABLES & set(z.namelist()))
+                        spec['carry'] = [n for n in CARRIED_TABLES if n in z.namelist()]
                     todo[key] = (old, spec, before)
                 except Exception as exc:
                     status[key] = ('conservé', str(exc)[:200])
@@ -181,8 +212,9 @@ def main(only=None):
             for key, (old, spec, before) in todo.items():
                 entry = networks[key]
                 try:
-                    with zipfile.ZipFile(io.BytesIO(shared) if shared and not spec['copy'] else path) as source:
-                        data, info = rebuild(source, spec, before, entry.get('bounds'))
+                    with zipfile.ZipFile(io.BytesIO(shared) if shared and not spec['copy'] else path) as source, \
+                            zipfile.ZipFile(path) as original:
+                        data, info = rebuild(source, spec, before, entry.get('bounds'), original)
                     entry['source_sha256'], entry['refreshedAt'] = source_digest, now.isoformat()
                     if content_digest(data) == content_digest(old):
                         status[key] = ('inchangé', 'mêmes horaires')
@@ -194,6 +226,7 @@ def main(only=None):
                 except Exception as exc:
                     status[key] = ('conservé', str(exc)[:200])
         except (Exception, SystemExit) as exc:
+            gc.collect()
             for key in keys:
                 status.setdefault(key, ('conservé', 'source injoignable ou illisible : %s' % str(exc)[:150]))
         finally:

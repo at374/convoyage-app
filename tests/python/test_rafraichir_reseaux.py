@@ -3,7 +3,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'scripts'
 import rafraichir_reseaux_importes as r
 
 
-def gtfs(path, hour, days=30, routes=('L1', 'L2')):
+def gtfs(path, hour, days=30, routes=('L1', 'L2'), transfers=True):
     day = [(datetime.date.today() + datetime.timedelta(d)).strftime('%Y%m%d') for d in range(1, days)]
     t = {'agency.txt': 'agency_id,agency_name\nA,Alpha\nB,Beta\n',
          'routes.txt': 'route_id,agency_id,route_type\n' + ''.join('%s,A,3\n' % x for x in routes) + 'Z,B,3\n',
@@ -12,6 +12,8 @@ def gtfs(path, hour, days=30, routes=('L1', 'L2')):
              'T%s,%02d:00:00,%02d:00:00,P,1\nT%s,%02d:30:00,%02d:30:00,Q,2\n' % (x, hour, hour, x, hour, hour) for x in routes + ('Z',)),
          'stops.txt': 'stop_id,stop_name,stop_lat,stop_lon\nP,P,45.0,5.0\nQ,Q,45.1,5.1\n',
          'calendar_dates.txt': 'service_id,date,exception_type\n' + ''.join('S,%s,1\n' % d for d in day)}
+    if transfers:
+        t['transfers.txt'] = 'from_stop_id,to_stop_id,transfer_type\nP,Q,2\nP,ailleurs,2\n'
     with zipfile.ZipFile(path, 'w') as z:
         for n, c in t.items():
             z.writestr(n, c)
@@ -38,6 +40,7 @@ class Refresh(unittest.TestCase):
             try:
                 status = r.main()
                 with zipfile.ZipFile(os.path.join(out, 'alpha.zip')) as z:
+                    self.transfers = z.read('transfers.txt').decode()
                     return status, z.read('stop_times.txt').decode(), z.read('routes.txt').decode()
             finally:
                 r.DATA, r.REPORT, r.regional.download = saved
@@ -48,6 +51,8 @@ class Refresh(unittest.TestCase):
         self.assertIn('09:00:00', times)
         self.assertNotIn('Z,B', routes)
         self.assertEqual(status['fiche'][0], 'manuel')
+        self.assertIn('P,Q,2', self.transfers)
+        self.assertNotIn('ailleurs', self.transfers)
 
     def test_expired_source_keeps_published_file(self):
         status, times, _ = self.run_once(9, days=1)

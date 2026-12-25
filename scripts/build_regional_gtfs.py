@@ -1140,7 +1140,7 @@ def extract(z, spec):
                 fares = [x for x in fares if (x.get('agency_id') or '') in ag_ids or len(fares) == 1]
             write_table(out, 'fare_attributes.txt', ff, fares)
     data = buf.getvalue()
-    if len(data) > MAX_OUT:
+    if len(data) > spec.get('max_out', MAX_OUT):
         return None, 'extrait trop volumineux (%d octets)' % len(data)
     with zipfile.ZipFile(io.BytesIO(data)) as result:
         largest = max(i.file_size for i in result.infolist())
