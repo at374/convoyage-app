@@ -1,4 +1,54 @@
 {
+ "https://ccgvm.com/transports-urbains/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "14a94208a03516722bd0fd1b72286ee365e8bf1a1d742bf4c9050cc5eefb5461"
+ },
+ "https://ccphva.com/temo": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "5e03d0006c603cc5a3173aa2aed1dcbdd64fbb0bbd51807dcdd1969886239c94"
+ },
+ "https://eboutique.tisseo.fr/fr/produits/1-deplacement-pour-tous-occ": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "25dfa3a59370ad407fe5e6b8d2da173fc4122d8c8ce90a8d4bda2c7c1e80c035"
+ },
+ "https://files.tac-mobilites.fr/s3fs-public/documents/Guide%20des%20tarifs%20-%20d%C3%A9cembre%202026_0.pdf": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "3309a42e8ca1a57904d3e615f1d6021f1a9139a66de28f9407a51f1ee34736a5"
+ },
+ "https://information.divia.fr/titres-et-tarifs/ou-acheter-mon-titre/bus-tram/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "bfa0c8a3c8fa751e073824b8bc2ba069240802f85abab75d2e52e27b6349433e"
+ },
+ "https://lesit.bassinpompey.fr/tarifs/la-gamme-mixcites": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "37a843ecfa7ac528913a8002fef7c268af7aea37becb3fa6546fb7f54cee9ed6"
+ },
+ "https://lignes-agglo.fr/foire-aux-questions": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "100671ebc925ea3ae6370b71dcbc1374b6037e1ad4cfaad17f44af147cce0cb4"
+ },
+ "https://linggo.fr/nos-services/en-ville/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "c2d4e2e94ec7950b74f29feeae5d77e1c068f7ef927b16dd3876ac40ff1411a0"
+ },
+ "https://metropole.nantes.fr/actualites/transports-en-commun-nouvelles-offres-et-nouveaux-tarifs-annonces": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "55febfc27faf922b742cd69b4d5e64fa78a8008128425301d5b3a5085f523f99"
+ },
+ "https://philibert-transport.fr/wp-content/uploads/2017/08/TAM-TARIFS-2026.pdf": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "f1947b32818d64099690dae13177a9c2422ce46341b4ffca3a0d0da87b824248"
+ },
  "https://public-content.vinci-autoroutes.com/PDF/Tarifs-Duplex-A86/Tarifs_A86.txt": {
   "a_relire": false,
   "depuis": "2026-12-25",
@@ -23,6 +73,56 @@
   "a_relire": false,
   "depuis": "2026-12-25",
   "empreinte": "37d6934275ac40ab9c97abfdfcdbc7724ce2250d0573cf6332be95346d58d01f"
+ },
+ "https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_1550_HIVER.pdf": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "c63701991919d77d7cfcf4016758fb0c3930d5043ffacbc9b267f2f6e8e92176"
+ },
+ "https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_1800_HIVER.pdf": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "04590e7a6ab4de15e945870b196ca4ba072a8f033a3384276cf14d8f17641f58"
+ },
+ "https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_2100_HIVER.pdf": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "fd505e1954026a4ebc3884b946a7a9f659c5580377613db0c751ccc83cff9ffb"
+ },
+ "https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_VDI_HIVER.pdf": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "7a68ad6f1515e661a95047ce47c192d77869586906c0c98dff21f8643b5c323d"
+ },
+ "https://seez.fr/vivre-a-seez/transports/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "0690cd36ef99cc420c21df543ffa16083a0ee556ec36823319d65c004f9afec8"
+ },
+ "https://storage.googleapis.com/is-wp-170-prod/uploads-prod/2026/08/cars_region_haute_savoie_tarifs_MAJ-septembre_2026_Y13-03-04-81-82-83-84-85-86-91-92-93-94.pdf": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "7750f3af0bde6eab074c005e5dab0b902de46e644d94613b47530d14d09cf3dd"
+ },
+ "https://storage.googleapis.com/is-wp-170-prod/uploads-prod/2026/11/cars_region_haute_savoie_horaires_274_2026-2027.pdf": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "288e82478c2620d0a80b0a16ee760c0433144c839b61c941040ada25c6bcd535"
+ },
+ "https://sylvia.saint-die-des-vosges.fr/mon-voyage/nos-tarifs/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "bf70d72d8e838eb2339dc89b3be3150af31edd410641ed56c589eed0e23c7447"
+ },
+ "https://sylvia.saint-die-des-vosges.fr/mon-voyage/nos-tarifs/?ligne=interurbain": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "03d2fdcccc32e0ecceb08b41d1b191aabfbe84bf127182847aaf0513c066e78c"
+ },
+ "https://tcat.fr/titres-et-tarifs/la-gamme-tarifaire/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "a1f368084fc7e2f64ccad0ed6190e19e5c4f5042d98e18209d583d9702f7cf78"
  },
  "https://tunnelmb.net/public/files/301/01--carta-dei-servizi-ing-2026.pdf": {
   "a_relire": false,
@@ -54,6 +154,11 @@
   "depuis": "2026-12-25",
   "empreinte": "4a44e9c379dbdb83c40ad7c59b098a0e7353d6984f40eecd2cb8c2aeef1996a1"
  },
+ "https://www.agglo-sarreguemines.fr/transports-urbains-et-suburbains/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "c40339a24c6097d0c17c3b88a63435cfdf52b3f7356a240e1ca596631767b47c"
+ },
  "https://www.aliae.com/files/live/sites/aliae/files/Documents/TARIFS_ALIAE-2026.pdf": {
   "a_relire": false,
   "depuis": "2026-12-25",
@@ -79,6 +184,91 @@
   "depuis": "2026-12-25",
   "empreinte": "43b6f73a1bd27d1b95e66b89ed4099107be7945ffbf3b7e7a1c0d58c5ca43e82"
  },
+ "https://www.auxrmlebus.com/tarifs/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "c47ca2134c3cdc0cb43dbcd41086f5c506a2b11171d0462657eaad3ce89f2215"
+ },
+ "https://www.beemob.fr/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "53e9f351f9ecbe72f34a5abb02eb37b6b9a55d59fc477c5041da22248d7a13e1"
+ },
+ "https://www.bus-tub.com/titres-tarifs/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "f182f7c8fed7ca4666ea400088f5985e9f5ca43f1dc5ed6aeec03668dd0e9214"
+ },
+ "https://www.caroule-mobilites.fr/se-deplacer/voyager-en-regle/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "205ce9156c2e6c6d319de87a544b3e60292a7c5e4284ace0408313f5b4023d62"
+ },
+ "https://www.cts-strasbourg.eu/fr/acheter/nos-titres/titres-occasionnels/aller-simple/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "e7d6abb3ec52f2d5b1465f0455c55d17e16181cedb6a072a1e1d6f6c2709eb87"
+ },
+ "https://www.distribus.com/titres-de-transport/ticket-unite-1-voyage": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "52473faebb0bf83ce3c2d204740bd64ae6a5bfa963ee54fcb06f2a0afd1883f0"
+ },
+ "https://www.ecla-mobilites.fr/tarifs/titres-et-tarifs/tous-les-titres/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "df88c8f5874069aec048cdaa9394300253249b2ad945de3e2cfdb03824838394"
+ },
+ "https://www.envibus.fr/fileadmin/user_upload/icila/Dossier_PMR__mai2026.pdf": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "c74c427ab1d97bf28856480c3e14dff8e64c8f6fe8e86e842af90f454f212f44"
+ },
+ "https://www.forbus.fr/titres-tarifs/tarifs/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "8172f90916d6aab6c4e5b18f1ce598436924fd85ae8be2794a1a5a613f220955"
+ },
+ "https://www.ginko.voyage/tarifs/titres-et-tarifs/tous-les-titres/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "1d506e6e43315f39da5304792c6f32b923f4daa501144a75a9af0889702e7013"
+ },
+ "https://www.grandchambery.fr/fileadmin/mediatheque/Oxyad/DelmDec/indexdelm_20250410/Acte16655.pdf": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "71ea324313819d5d8527aee8b3be7fd9b4d9a0d332b4f5e2d6d1141d3ab948e0"
+ },
+ "https://www.grandreims-mobilites.fr/fr/znm-Lignes-1-et-2.html": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "72e4faa24a4b74f905deb1b536480856f2a9f322c9517643e93585c3b107b447"
+ },
+ "https://www.jybus.fr/sites/jybus/files/page/reglement_bus_-_rumilly_vf_1.pdf": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "ab15eb9e411bf9d1a82fb86b7cb31a579bcef2d1d1ed129293ae554f470d23da"
+ },
+ "https://www.la-plagne.com/decouvrir-la-plagne/pratique/navettes-liaisons/navettes-liaisons-en-altitude": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "dd47bbb03e7a287bf6a76c65ab9571de311b6a486583fa8d0d5e5bd288e66a13"
+ },
+ "https://www.laregionvoustransporte.fr/cars-region/cars-region-de-la-loire/infos-et-services-cars-region-de-la-loire/titres-et-tarifs-loire/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "e03cdcf6aa3da1752357940a3b6ff0aca2de53a4065bc78018945b7e863f3caf"
+ },
+ "https://www.laregionvoustransporte.fr/cars-region/titres-et-tarifs-cars-region/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "8bcfb98ef0c110367970d165bb68e511d3a9c45a6621c5bbb831a514bad31186"
+ },
+ "https://www.larosiere.net/wp-content/uploads/2026/10/horaires-26-27-VD.pdf": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "008691998f4dac517911081542ab4fa332f5a27662752449ebd4614517cad89e"
+ },
  "https://www.leviaducdemillau.com/accueil-viaduc-de-millau/tarifs-du-peage.html": {
   "a_relire": false,
   "depuis": "2026-12-25",
@@ -89,10 +279,115 @@
   "depuis": "2026-12-25",
   "empreinte": "9c752e3d47c4707574d8617689167ca55fa97c98f19871e73a67d7c55271ab14"
  },
+ "https://www.mairie2alpes.fr/mon-quotidien/transport-et-stationnement/navettes-gratuites/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "ae5f7b3b2ede485eb3e7a2e256b021bd36ead11aa320d06bbdbb6323df649a5e"
+ },
+ "https://www.mobivie.fr/trouver-mon-titre/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "d17d95751568213642aa00d335e94e50c620988ba4e4a89dadcedb2669c85050"
+ },
+ "https://www.monrezo.org/tarifs-et-titres/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "b0496fe7f880f687d26211fb21a26adaeec9a5aade5d6899e87780b402c3e873"
+ },
+ "https://www.orizo.fr/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "f47f26e750874fc1905b6fe26f870a005df146672d52b30f372670d98228623b"
+ },
+ "https://www.reseau-colibri.fr/tarifs.jsp": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "334b2d957f13e544ce46e512bcd8bb19eed4d83d26d2ccbbcd02b54eb2e5ac14"
+ },
+ "https://www.reseau-stan.com/loffre-de-transport/gratuite": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "09ac446ec687ae493fb4fc27129a5d0f44b7a076a398bf7b5044ea1704d8c16a"
+ },
+ "https://www.reseau-stan.com/titres-tarifs/tous-les-titres": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "ff2c7f6725e517dc0db73c865a7513a8fbef4715b670cc53b62a582c0398da5c"
+ },
+ "https://www.reso-m.fr/67-un-tarif-pour-chacun.htm": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "d9424bf3c457fbc5b5287c5e60774daa994969313a97a91b9c274ba8346ffae4"
+ },
+ "https://www.rezo-grandverdun.fr/titres-de-transport/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "3ce0681484c64f34dab1fb8d0ab72fb367ad084a1a0df55c66c36e9d24314727"
+ },
+ "https://www.ritmo.fr/choisir-mon-titre": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "51bcc607be4a268de993c8bffb7c1e48c7fb58c7dacdbb4f1d94c0239bb4dd1b"
+ },
+ "https://www.rubis.grandbourg.fr/titres-abonnements/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "3a582a62cf2363c2b5d36819703b99ddeb9263e141d98e2fb7c5655a7fe4ebc0"
+ },
+ "https://www.saintefoy-tarentaise.fr/wp-content/uploads/2026/11/Horaire-navette-Sainte-Foy-hiver.pdf": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "dc458e2878cb20eef7ab0450e0cde7d7114ac77e4c590a1562a4cb574f6f3478"
+ },
+ "https://www.saintefoy-tarentaise.fr/wp-content/uploads/2026/11/Horaire-navette-Sainte-Foy-hiver.pdf#page=2": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "dc458e2878cb20eef7ab0450e0cde7d7114ac77e4c590a1562a4cb574f6f3478"
+ },
+ "https://www.sibra.fr/app/uploads/2026/07/Reglement_BUS_CARS_CGV_01072026_3.pdf": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "55f996ec4df7af9253f3a6f1ca42c53b284f57ba66371e4a546c52d5180479a6"
+ },
  "https://www.sitaf.it/en/tariffs-and-passes/": {
   "a_relire": false,
   "depuis": "2026-12-25",
   "empreinte": "57e06cd299cca9268be43d7972980df6a1f7a8ffcf830e1485f3e13c5f793784"
+ },
+ "https://www.solea.info/1-voyage-1-heure-solea": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "2c643823e8626c41b9c3393fbcfc4e0268f91e845043ce3996926afd5619d14b"
+ },
+ "https://www.t2c.fr/page/voyageur-occasionnel": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "93dacdda9111cca9847708c5952b981724004748b63141a958dc8b4514c27de0"
+ },
+ "https://www.taneo-bus.fr/titres-tarifs/tarifs-et-titres-de-transport": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "267ef4eecb6e2d9a411ab0816e0ce45dcbf6110b99f4bc3871b300eae6695527"
+ },
+ "https://www.tignes.net/guide-station/mobilite/se-deplacer": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "98a35318573c78f6fcb7eaa552ee6de661b2d303c13864f51529fabe5a89d7b6"
+ },
+ "https://www.trace-colmar.fr/acheter/titres-de-transport/billets-et-abonnements/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "148583591f62cf7fb4a4bb1b9899575d755c6ae07072aa165afe342cf05eb5fb"
+ },
+ "https://www.unireso.com/titres-de-transport/": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "9b29e9ef03e3d744d88c00298ca84b290ced61983dc9d908df26e8a0c6b3e161"
+ },
+ "https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/intercom-ticket-a-lunite/18?PartnerId=0&Profile=All": {
+  "a_relire": false,
+  "depuis": "2026-12-25",
+  "empreinte": "135cfc0a4cd2ae7c37f377c4892b6841bffc2331013251618a100f6ad93d2d8a"
  },
  "https://www.vinci-autoroutes.com/fr/conseils/autoroute-mode-demploi/tarifs-peage-vinci-autoroutes/": {
   "a_relire": false,

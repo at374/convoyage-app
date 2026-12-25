@@ -1,6 +1,6 @@
 # Surveillance des tarifs officiels
 
-Exécution du 25/12/2026. 26 sources suivies, 20 lues.
+Exécution du 25/12/2026. 126 sources suivies, 79 lues.
 
 ## Sources modifiées, à relire
 
@@ -9,11 +9,6 @@ Aucune.
 ## Grilles de transport expirées ou à moins de 30 jours
 
 - 2026-12-11 : https://www.tignes.net/guide-station/mobilite/se-deplacer
-- 2026-12-12 : https://files.tac-mobilites.fr/s3fs-public/documents/Guide%20des%20tarifs%20MARS%202026%20VF%20%28DIGITAL%29.pdf
-- 2026-12-12 : https://jacquet-autocars.com/wp-content/uploads/2025/11/Grille-tarifaire-TRANSFRONTALIERS-2025-2026.pdf
-- 2026-12-12 : https://www.lemanpass.com/points-de-vente/ (code 10210) et https://www.tac-mobilites.fr/titres/titres-et-cartes-journalieres-leman-pass
-- 2026-12-12 : https://www.tpg.ch/sites/default/files/2025-12/LIT_272_Grille_tarifaire_20251214_20261212.pdf
-- 2026-12-12 : https://www.unireso.com/titres-de-transport/
 - 2026-12-31 : https://philibert-transport.fr/wp-content/uploads/2017/08/TAM-TARIFS-2026.pdf
 - 2026-12-31 : https://storage.googleapis.com/is-wp-170-prod/uploads-prod/2026/08/cars_region_haute_savoie_tarifs_MAJ-septembre_2026_Y13-03-04-81-82-83-84-85-86-91-92-93-94.pdf
 - 2026-12-31 : https://transportsdelain.fr/wp-content/uploads/Nouvelle-tarification-au-01032026-2.pdf
@@ -28,13 +23,53 @@ Aucune.
 
 ## Sources injoignables depuis le serveur
 
+- https://transportsdelain.fr/wp-content/uploads/Nouvelle-tarification-au-01032026-2.pdf : <urlopen error timed out>
 - https://www.autoroutes.sanef.com/sites/default/files/2026-01/2026_02-Grille-Sanef.pdf : HTTP Error 403: Forbidden
+- https://www.citibus.fr/titres/les-tickets-citibus/citi1-ticket-unite : HTTP Error 403: Forbidden
+- https://www.hautetarentaise.fr/cms_viewFile.php?idtf=254034&path=Guide-Mobilite-Hiver-2026-2027-interactif.pdf#page=11 : <urlopen error timed out>
+- https://www.hautetarentaise.fr/cms_viewFile.php?idtf=254034&path=Guide-Mobilite-Hiver-2026-2027-interactif.pdf#page=13 : <urlopen error timed out>
+- https://www.isibus.fr/news/isimouv-votre-nouveau-reseau-de-mobilites-des-le-1er-septembre-2025 : HTTP Error 404: Not Found
+- https://www.lametropolemobilite.fr/ : HTTP Error 403: Forbidden
 - https://www.legifrance.gouv.fr/eli/arrete/2026/1/28/TRAT2534086A/jo/article_snum7 : HTTP Error 403: Forbidden
 - https://www.legifrance.gouv.fr/eli/arrete/2026/1/28/TRAT2600883A/jo/texte : HTTP Error 403: Forbidden
 - https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053417634 : HTTP Error 403: Forbidden
 - https://www.legifrance.gouv.fr/jorf/id/JORFSCTA000053417614 : HTTP Error 403: Forbidden
 - https://www.legifrance.gouv.fr/loda/id/JORFTEXT000053916305/2026-05-04 : HTTP Error 403: Forbidden
+- https://www.lemet.fr/titres-occasionnels/ : HTTP Error 403: Forbidden
+- https://www.lignesdazur.com/ : HTTP Error 403: Forbidden
+- https://www.ondeagrandlac.fr/tarifs/choisir-son-titre : HTTP Error 403: Forbidden
+- https://www.palmbus.fr/ : <urlopen error [Errno -2] Name or service not known>
+- https://www.sankeo.com/ : HTTP Error 403: Forbidden
+- https://www.sibra.fr/… : 'ascii' codec can't encode character '\u2026' in position 5: ordinal not in range(128)
+- https://www.sitac.net/billet-1-voyage : HTTP Error 404: Not Found
+- https://www.sncf-connect.com/catalogue/description/reseau-cote-bus : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-evolity : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-optymo : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-tao : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-tedbus : HTTP Error 403: Forbidden
+- https://www.star.fr/ : HTTP Error 403: Forbidden
+- https://www.tpg.ch/sites/default/files/2026-11/LIT_grille_tarifaire_20261213_20271211.pdf : HTTP Error 403: Forbidden
 
 ## Pages non lisibles automatiquement (à vérifier à la main)
 
-Aucune.
+- https://booje.fr/tarifs-2/tarifs-par-service/tarifs-imagine/
+- https://rtca.carcassonne-agglo.fr/
+- https://www.esterelcotedazur-lebus.fr/horaires/
+- https://www.gaillac-graulhet.fr/actualites/lettre-ouverte-fierte-communautaire/
+- https://www.grandole-mobilites.fr/tarifs
+- https://www.ilevia.fr/
+- https://www.infotbm.com/
+- https://www.intramuros.org/publication/actualite/826411
+- https://www.la-plagne.com/decouvrir-la-plagne/pratique/navettes-liaisons/navettes-et-liaisons-a-la-plagne-montalbert
+- https://www.mairie-valdisere.fr/vie-quotidienne/se-deplacer/vos-trajets-du-quotidien/
+- https://www.mobilite.agglopole.fr/en/check-your-ticket-and-fare
+- https://www.peisey-vallandry.com/brochures-plans.html
+- https://www.reseaumistral.com/titres/1-voyage/1-voyage-terrestre
+- https://www.rtm.fr/
+- https://www.star-t.fr/titres-abonnements/titres-abonnements
+- https://www.tam-voyages.com/
+- https://www.tangobus.fr/
+- https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/mobigo-ticket-unitaire/461
+- https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/mobigo-ticket-unitaire/467
+- https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/mobigo-ticket-unitaire/476
+- https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/moova-ticket-unite/303

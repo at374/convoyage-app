@@ -1,8 +1,8 @@
 # Rafraîchissement des réseaux importés
 
-Exécution du 25/12/2026 14:54 (UTC).
+Exécution du 25/12/2026 16:19 (UTC).
 
-actualisé : 0 · inchangé : 347 · conservé : 8 · manuel : 39
+actualisé : 3 · inchangé : 344 · conservé : 8 · manuel : 39
 
 ## Ancien fichier conservé
 
@@ -56,3 +56,9 @@ actualisé : 0 · inchangé : 347 · conservé : 8 · manuel : 39
 - `tignes-1800-hiver` : source non GTFS (fiche horaire) : https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_1800_HIVER.pdf
 - `tignes-2100-hiver` : source non GTFS (fiche horaire) : https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_2100_HIVER.pdf
 - `urbus-saint-claude` : source non GTFS (fiche horaire) : https://www.urbus.fr/wp-content/uploads/2025/03/Depliant-Ligne-1-10032025.pdf
+
+## Actualisés
+
+- `neobus` : 1 lignes, 166 courses
+- `reseau-national-trenitalia-france` : 27 lignes, 1075 courses
+- `reseau-paco` : 14 lignes, 48 courses
