@@ -174,8 +174,13 @@
       const min = Math.min(...out.map(r => r.nuits)); return out.filter(r => r.nuits === min);
     }
 
+    // 25/12/2026 (Laurent : « 8 trajets sans transport ») : les liaisons en transports en commun étaient comptées comme en
+    // voiture (133 km en 2 h 07 ; les vrais horaires donnaient 4 h à 7 h). Au-delà de 8 km, au moins 1 h 30 (accès,
+    // attente, correspondances) + 1 h par tranche de 60 km. Taxi, trottinette et covoiturage gardent leur durée propre.
+    const DIRECTS = new Set(['taxi', 'trottinette', 'covoiturage', 'blablacar_daily']);
+    const enTransports = l => l.km > 8 && !DIRECTS.has(l.mode) ? { ...l, heures: arr(Math.max(l.heures, 1.5 + l.km / 60)) } : l;
     const liens = new Map();
-    const lien = (k, a, b) => { let x = liens.get(k); if (!x) { const km = G.routeKm(a, b); liens.set(k, x = { ...C.liaison(km, reg), marge: R.margeJonction(a, b, { ...reg, marge_minutes: n(reg.marge_minutes) ?? 60 }) * MIN }); } return x; };
+    const lien = (k, a, b) => { let x = liens.get(k); if (!x) { const km = G.routeKm(a, b); liens.set(k, x = { ...enTransports(C.liaison(km, reg)), marge: R.margeJonction(a, b, { ...reg, marge_minutes: n(reg.marge_minutes) ?? 60 }) * MIN }); } return x; };
     const versDom = c => lien(c.cle + '>' + DOM, c.pd, dom), depuisDom = c => lien(DOM + '>' + c.cle, dom, c.po);
     const trajet = (de, vers, l, depart, arrivee, plusTot, plusTard, marge) => ({ de, vers, km: l.km, heures: l.heures, cout: l.cout, mode: l.mode, depart, arrivee, plusTot, plusTard, margeMin: Math.round((marge || 0) / MIN) });
     const pt = (p, nom, cle) => ({ lat: p.lat, lng: p.lng, precision: p.precision, nom, cle });

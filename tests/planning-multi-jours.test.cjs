@@ -60,3 +60,8 @@ test('tous les plannings : chaque suite possible dans la distance choisie, class
  assert.deepEqual(t.liste.map(x=>x.kmEntre),t.liste.map(x=>x.kmEntre).slice().sort((a,b)=>a-b));
  assert.equal(t.liste[0].detail().etapes.length,t.liste[0].etapes.length);
 });
+
+test('25/12/2026 : une liaison en transports est comptée en durée réaliste, pas en durée voiture',()=>{
+ const p=plan([M('Grenoble','Lyon',d(11,'14:00'),d(11,'15:00'),d(11,'17:00'),d(11,'18:00'),200)]).plans[0];
+ const t=p.trajets[0];assert.ok(t.km>80);assert.ok(t.heures>=1.5+t.km/60-0.01);
+});
