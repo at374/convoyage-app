@@ -54,9 +54,9 @@ assert.deepEqual(swissGTFSResources({success:false,result:swissPayload.result}),
 
 const {latestSwissGTFSResource}=require('../transport-catalogue.js');
 const swissVersions=swissGTFSResources({success:true,result:{resources:[
- {id:'old',name:'GTFS_FP2026_20261028.zip',url:'https://example.org/old.zip'},
- {id:'new',name:'GTFS_FP2026_20261101.zip',url:'https://example.org/new.zip'}
+ {id:'old',name:'GTFS_FP2027_20261028.zip',url:'https://example.org/old.zip'},
+ {id:'new',name:'GTFS_FP2027_20261101.zip',url:'https://example.org/new.zip'}
 ]}});
-assert.equal(latestSwissGTFSResource(swissVersions,2026)?.id,'new');
-assert.equal(latestSwissGTFSResource(swissVersions,2027),null);
+assert.equal(latestSwissGTFSResource(swissVersions,2027)?.id,'new');
+assert.equal(latestSwissGTFSResource(swissVersions,2028),null);
 assert.equal(latestSwissGTFSResource(swissVersions,NaN),null);

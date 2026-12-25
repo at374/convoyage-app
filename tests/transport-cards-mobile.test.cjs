@@ -125,7 +125,7 @@ test('liste unique : sélection limitée puis triée par heure de départ (Aller
  // recherches sans échéance (windowKind==='departure').
  assert.match(hub,/const timeline=/);
  assert.match(hub,/ms\(x\.journey\.departure\)-ms\(y\.journey\.departure\)/);
- assert.match(hub,/const coreTimeline=\(allBeforeDeadline\(v,next\)\|\|selectJourneyCards\(v,next\)\)/);
+ assert.match(hub,/const coreTimeline=dropNearDuplicates\(allBeforeDeadline\(v,next\)\|\|selectJourneyCards\(v,next\),next\?\[next\]:\[\]\)/);
 });
 
 test('la liste « avant ouverture » respecte le plafond de marche paramétré, y compris le pool dédié',()=>{

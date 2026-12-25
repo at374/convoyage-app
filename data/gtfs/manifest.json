@@ -8337,14 +8337,14 @@
     "jvmalin-fil-bleu-tours-part-03.zip",
     "jvmalin-fil-bleu-tours-part-04.zip"
    ],
-   "sha256": "8333d34ed28eae3712800b7bef4d052bf8b6ee16f6e7af4e3930489b92b9f900",
+   "sha256": "4469806f91361b3a9c483f4cc87f2cf024ff8e1803dd56a2ea338de8464a6d7c",
    "sha256_files": [
     "4469806f91361b3a9c483f4cc87f2cf024ff8e1803dd56a2ea338de8464a6d7c",
     "60e27e1c1d93b2a4f63d8ade59be5be2049de85f8492be1b14c78734a8379316",
     "2935067fe35091fb7059f07c4cd7a364bc5e44e4de94985d6b6c5bc140f70ad3",
     "94d3ef606079e6ed7b328082446118b98bdaeff8772feb4ad3a63d50cb493243"
    ],
-   "bytes": 3390818,
+   "bytes": 2097296,
    "bounds": [
     47.315681,
     0.486719,
@@ -8353,8 +8353,8 @@
    ],
    "origin": "https://fr.ftp.opendatasoft.com/centrevaldeloire/OKINAGTFS/GTFS_AGREGE/JVMALIN.zip",
    "routes": 44,
-   "trips": 12892,
-   "stop_times": 425526,
+   "trips": 24690,
+   "stop_times": 813499,
    "stops": 2141,
    "agencies": [
     "Fil Bleu (Tours)"
@@ -8362,9 +8362,7 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "sharded": true,
-   "source_sha256": "9fe12095529264ac10351c64620ee299db001bf6ba3047fd9b6ceb01bb0e142f",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "sharded": true
   },
   "jvmalin-filibus-chartres": {
    "network": "Filibus Chartres",
@@ -8675,7 +8673,7 @@
     "jvmalin-tao-orleans-part-05.zip",
     "jvmalin-tao-orleans-part-06.zip"
    ],
-   "sha256": "f9076b19b422e7f6d634d349f2d81e8d91332a348238730d841926e46a86af85",
+   "sha256": "9ff6f3768b40d201611af5e8994edd193db10c34cdf537d52476d6ddeecac504",
    "sha256_files": [
     "9ff6f3768b40d201611af5e8994edd193db10c34cdf537d52476d6ddeecac504",
     "d5c20509e4d8ee10880c9c2d98b1996be6a7a20275f168a0acba888411748beb",
@@ -8684,7 +8682,7 @@
     "6766a27c863f7a42fcf2073533cde26adba05a1b1a84ef2982b3181bd6ad9d4e",
     "14b1a4e9000f72122dc5c9da808d92fd9d0c4528240166098d51b2306293b373"
    ],
-   "bytes": 6407930,
+   "bytes": 2312925,
    "bounds": [
     47.804367,
     1.801197,
@@ -8693,18 +8691,16 @@
    ],
    "origin": "https://fr.ftp.opendatasoft.com/centrevaldeloire/OKINAGTFS/GTFS_AGREGE/JVMALIN.zip",
    "routes": 41,
-   "trips": 24960,
-   "stop_times": 816864,
-   "stops": 2089,
+   "trips": 45004,
+   "stop_times": 1467467,
+   "stops": 2098,
    "agencies": [
     "TAO (Orléans)"
    ],
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "sharded": true,
-   "source_sha256": "9fe12095529264ac10351c64620ee299db001bf6ba3047fd9b6ceb01bb0e142f",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "sharded": true
   },
   "jvmalin-tigr-issoudun": {
    "network": "TIG+R Issoudun",
@@ -8922,7 +8918,7 @@
     "pdl-naolib-nantes-part-13.zip",
     "pdl-naolib-nantes-part-14.zip"
    ],
-   "sha256": "3c6e4291dc1d607825585d8029410ad49383a8580d2a4ed59d7b2c8175e0166c",
+   "sha256": "f657b73b92521cff2b3ab293ce38b89e81478300f0b846ce3615f5aacb4789d8",
    "sha256_files": [
     "f657b73b92521cff2b3ab293ce38b89e81478300f0b846ce3615f5aacb4789d8",
     "f90c99bf206d84e84e72519e4a0dc84766d4ec1dde5660ed1023d5da652ad418",
@@ -8939,7 +8935,7 @@
     "b656f565acea38c128efb30842a82bfc4428f971eb9327c0ab612a3291586bc4",
     "cd55ed41ac6983b4f3b898d607dc3af2302c1de510963101629a264a49bb3380"
    ],
-   "bytes": 10994780,
+   "bytes": 2003256,
    "bounds": [
     47.122986,
     -1.778301,
@@ -8947,9 +8943,9 @@
     -1.347233
    ],
    "origin": "https://mobi-iti-pdl.okina.fr/static/mobiiti_technique/gtfs_global.zip",
-   "routes": 95,
-   "trips": 62219,
-   "stop_times": 1600920,
+   "routes": 93,
+   "trips": 147768,
+   "stop_times": 3875919,
    "stops": 3577,
    "agencies": [
     "Naolib"
@@ -8957,9 +8953,7 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "sharded": true,
-   "source_sha256": "3d47d9943facf617f8fa7fc766b0a4f8f263bb5d263de45ac4d0880132d57b54",
-   "refreshedAt": "2026-12-25T14:16:06.463969+00:00"
+   "sharded": true
   },
   "pdl-choletbus": {
    "network": "Choletbus",

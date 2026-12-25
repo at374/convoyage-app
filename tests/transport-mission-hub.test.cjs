@@ -1877,7 +1877,7 @@ test('Annecy–Annemasse : le train arrivant à 08:10 reste classé pour une pri
 
 test('les horaires départ–arrivée sont visibles dans les cartes compactes pour chaque segment de transport, sans heure sur les marches',()=>{
  const hub=require('fs').readFileSync(require('path').join(__dirname,'../transport-mission-hub.js'),'utf8');
- assert.match(hub,/j\.legs\.map\(l=>\{const icon=ICON\[l\.mode\]\|\|'🚏';if\(l\.kind==='walk'\)return icon\+' '\+durationText/);
+ assert.match(hub,/groupSameLine\(j\.legs,task\)\.map\(g=>[^\n]*\.map\(l=>\{const icon=ICON\[l\.mode\]\|\|'🚏';if\(l\.kind==='walk'\)return icon\+' '\+durationText/);
  assert.match(hub,/Number\.isFinite\(ms\(l\.departure\)\)&&Number\.isFinite\(ms\(l\.arrival\)\)/);
  assert.match(hub,/clock\(l\.departure\)\+'–'\+clock\(l\.arrival\)/);
 });
@@ -2886,4 +2886,36 @@ test('Official departmental GTFS agency aliases preserve fare dates and exceptio
  assert.equal(fare('REGION - cars Région Loire','L17'),null);
  assert.equal(fare('REGION - cars Région Haute-Savoie','Y13').amount,1.7);
  assert.equal(fare('REGION - cars Région Haute-Savoie','Y99'),null);
+});
+
+test('dernier tronçon trop long à pied : les trains restent proposés au lieu d’un écran vide (Nice → Epagny, 25/12)',async()=>{
+ const FIN={lat:46.0400,lon:6.1200}; // environ 5,5 km après le dernier arrêt
+ const js=[{source:'SNCF',sources:['SNCF'],legs:[{...bus(at(15,12),at(22,11),HOME,STOP2,{line:'TER'}),mode:'Train'}]}];
+ const s=H.createSession({tasks:[{label:'Retour',from:HOME,to:FIN,earliestDeparture:at(12,45)}],providers:{a:{name:'SNCF',enabled:()=>true,run:async()=>js}},router:fakeRouter()});
+ s.start('Retour');await new Promise(r=>setTimeout(r,150));
+ const v=s.view('Retour');
+ assert.equal(v.picks.length+v.others.length+v.alternatives.length,0);
+ assert.equal(v.longWalkFallback.length,1);
+ assert.ok(v.longWalkFallback[0].reasons.some(r=>r.startsWith('marche trop longue')));
+ s.dispose();
+});
+
+test('même ligne : deux courses consécutives forment un seul bloc (Tram A Grenoble, 25/12)',()=>{
+ const src=require('fs').readFileSync(require('path').join(__dirname,'../transport-mission-hub.js'),'utf8');
+ const part=src.slice(src.indexOf('function sameLineContinuation'),src.indexOf('function card('));
+ const group=new Function('directionForLeg',part+'return groupSameLine;')(l=>l.direction||'');
+ const leg=(line,from,to)=>({kind:'ride',mode:'Tram',provider:'M Réso',line,from,to,direction:'Pont-de-Claix'});
+ assert.deepEqual(group([leg('A','Les Granges','Surieux'),leg('A','Surieux','Marie Curie')]).map(g=>g.length),[2]);
+ assert.deepEqual(group([leg('A','Les Granges','Surieux'),leg('E','Surieux','Marie Curie')]).map(g=>g.length),[1,1]);
+ assert.deepEqual(group([leg('A','Les Granges','Surieux'),{kind:'walk'},leg('A','Surieux','Marie Curie')]).map(g=>g.length),[1,1,1]);
+});
+
+test('doublons : deux trajets aux heures très rapprochées n’en font qu’un à l’écran (25/12)',()=>{
+ const src=require('fs').readFileSync(require('path').join(__dirname,'../transport-mission-hub.js'),'utf8');
+ const part=src.slice(src.indexOf('const NEAR_DUPLICATE_MS'),src.indexOf('function card('));
+ const drop=new Function('ms','isFoot',part+'return dropNearDuplicates;')(Date.parse,l=>l.kind==='walk');
+ const j=(dep,arr,n,scheduled=true)=>({departure:at(...dep),arrival:at(...arr),durationMinutes:60,scheduled,legs:Array.from({length:n},()=>({kind:'ride'}))});
+ const a=j([7,0],[9,0],3),b=j([7,5],[9,4],2),c=j([8,0],[10,0],2);
+ assert.deepEqual(drop([a,b,c]),[b,c]);
+ assert.deepEqual(drop([a],[b]),[]);
 });

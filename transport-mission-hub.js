@@ -5063,6 +5063,14 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const latePool=Number.isFinite(ms(s.task.latestArrival))?tooEarly.filter(j=>
    Number.isFinite(ms(j.arrival))&&j.reasons.includes('arrivée après l’heure de mission')&&
    !j.reasons.some(r=>/départ avant|hors plage de jour|annulée|horaires incohérents/.test(r))):[];
+  // 25/12/2026 (Laurent : « les transports nationaux, rien ne fonctionne » — Nice → Epagny : trains réels jusqu'à
+  // Annecy le soir, sans bus ensuite) : un trajet écarté UNIQUEMENT pour sa marche ne doit pas laisser l'écran vide.
+  // Gardé à part ; render() ne le montre que s'il n'y a rien d'autre.
+  const walkOnlyRefusal=j=>!j.computing&&(j.legs||[]).some(l=>!isFoot(l))&&(j.reasons||[]).some(r=>r.startsWith('marche trop longue'))&&
+   !(j.reasons||[]).some(r=>/départ avant|hors plage de jour|arrivée après|arrivée trop tôt|annulée|horaires incohérents|correspondance trop courte|marge insuffisante/.test(r));
+  const longWalkRank=s.pending===0||includeFinalAlternatives?rank(s.items.filter(walkOnlyRefusal),s.task,true):null;
+  const longWalkFallback=longWalkRank?[...new Set([...longWalkRank.picks.map(p=>p.journey),...longWalkRank.others])]
+   .sort((a,b)=>ms(a.arrival)-ms(b.arrival)).slice(0,4):[];
   const alternativeCandidates=(includeFinalAlternatives||s.pending===0)&&!ranked.total?relaxedCandidates:[];
   const alternateRank=(includeFinalAlternatives||s.pending===0)&&!ranked.total?relaxedRank:rank([],s.task,true);
   const alternatives=[...alternateRank.picks.map(p=>p.journey),...alternateRank.others]
@@ -5099,19 +5107,19 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // 21/12/2026 (Laurent : impossible de savoir, sans le nom des lieux, si la marche trop longue
   // concerne le départ (domicile) ou l'arrivée (dépôt) — deux zones géographiques différentes, donc deux
   // réseaux locaux de substitution différents) : on ajoute from/to de la marche elle-même au diagnostic.
-  const longWalkSamples=longWalkList.slice(0,6).map(j=>{
+  const longWalkSamples=[...new Set(longWalkList.map(j=>{
    const vehicleLeg=(j.legs||[]).find(l=>l&&l.kind!=='walk');
    const walkLeg=(j.legs||[]).find(l=>l&&l.kind==='walk'&&finite(l.distanceMeters)&&l.distanceMeters>REGIONAL_WALK_THRESHOLD_M);
    const reason=(j.reasons||[]).find(r=>r.startsWith('marche trop longue'))||'';
    const fmt=v=>v?new Date(v).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}):'—';
    return (j.source||j.sources?.[0]||'?')+' : véhicule '+fmt(vehicleLeg?.departure)+' — '+reason+
     (walkLeg?' ('+(walkLeg.from||'?')+' → '+(walkLeg.to||'?')+')':'');
-  });
+  }))].slice(0,6);
   // 21/12/2026 : pourquoi la substitution bus/tram local n'a pas remplacé la marche ci-dessus (porte
   // fermée par enabled(), ou aucune proposition du moteur régional ne passe le filtre) — cf. les deux
   // points de journalisation ajoutés dans trySubstituteLongWalk (missing[], préfixe 🚌).
   const busSubstitutionSamples=[...new Set(longWalkList.flatMap(j=>(j.missing||[]).filter(m=>typeof m==='string'&&m.startsWith('🚌'))))].slice(0,6);
-  return {task:s.task,...ranked,alternatives,hiddenPool,latePool,beforeDeadlinePool,extraSession:s,extraCandidates:eligible,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary,visibleKeys,axis)=>searchExtra(label,direction,boundary,visibleKeys,axis),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:longWalkList.length,longWalkSamples,busSubstitutionSamples,night:nightList.length,nightSamples},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
+  return {task:s.task,...ranked,alternatives,longWalkFallback,hiddenPool,latePool,beforeDeadlinePool,extraSession:s,extraCandidates:eligible,recalculateExtra:journey=>recalculateExtra(label,journey),searchExtra:(direction,boundary,visibleKeys,axis)=>searchExtra(label,direction,boundary,visibleKeys,axis),extraSearching:!!s.extraSearching,hidden:{tooEarly:tooEarly.length,before:beforeList.length,beforeSamples,early:tooEarly.filter(j=>j.reasons.some(r=>r.startsWith('arrivée trop tôt'))).length,longWalk:longWalkList.length,longWalkSamples,busSubstitutionSamples,night:nightList.length,nightSamples},pending:s.pending,percent,remainingMs,errors:{...s.errors},skipped:{...s.skipped},received:{...s.received},discarded:{...s.discarded},durationsMs:{...s.durationsMs},done:s.pending===0,
   // 20/11/2026 (demande Laurent) : pouvoir suggérer la trottinette électrique quand des trajets sont écartés
   // uniquement pour une marche trop longue — seulement si l'option n'est pas déjà activée dans les Réglages.
   scooterEnabled:!!(scooter&&scooter.enabled),
@@ -6105,6 +6113,36 @@ async function retryMissingWalks(journey,task,router,fareFor,regional){
  const route=await completeWalks({...journey,missing,computing:false},task,router,undefined,regional);
  return {...assess(route,task,fareFor),price:journey.price};
 }
+// 25/12/2026 (Laurent : « les transports de la même ligne ne doivent pas être séparés en deux ») : deux courses
+// consécutives de la même ligne, même sens, au même arrêt, sont présentées dans un seul bloc — le changement de
+// véhicule reste écrit (arrêt, heure de descente, heure de reprise), rien n'est effacé.
+function sameLineContinuation(a,b,task=null){
+ if(!a||!b||a.kind==='walk'||b.kind==='walk'||a.kind==='scooter'||b.kind==='scooter')return false;
+ const n=v=>String(v||'').trim().toLowerCase();
+ return !!n(a.line)&&n(a.line)===n(b.line)&&a.mode===b.mode&&n(a.provider)===n(b.provider)&&
+  n(directionForLeg(a,task))===n(directionForLeg(b,task));
+}
+function groupSameLine(legs,task=null){
+ const groups=[];
+ for(const [i,l] of legs.entries()){
+  const g=groups[groups.length-1];
+  if(g&&sameLineContinuation(g[g.length-1].leg,l,task))g.push({leg:l,index:i});else groups.push([{leg:l,index:i}]);
+ }
+ return groups;
+}
+// 25/12/2026 (Laurent : « il faut éliminer tous les doublons dont les heures des trajets sont très rapprochées ») :
+// départ ET arrivée à moins de 10 min d'un trajet déjà gardé = doublon. On garde le meilleur : confirmé, puis
+// programmé, moins de véhicules, plus court, moins de marche.
+const NEAR_DUPLICATE_MS=10*60000;
+function dropNearDuplicates(journeys,already=[]){
+ const state=j=>j.feasible?0:j.scheduled?1:j.computing?3:2,rides=j=>(j.legs||[]).filter(l=>!isFoot(l)).length;
+ const near=(a,b)=>Math.abs(ms(a.departure)-ms(b.departure))<NEAR_DUPLICATE_MS&&Math.abs(ms(a.arrival)-ms(b.arrival))<NEAR_DUPLICATE_MS;
+ const kept=[];
+ for(const j of [...journeys].sort((a,b)=>state(a)-state(b)||rides(a)-rides(b)||a.durationMinutes-b.durationMinutes||(a.walkMeters||0)-(b.walkMeters||0)))
+  if(!kept.some(k=>near(k,j))&&!already.some(k=>near(k,j)))kept.push(j);
+ const keep=new Set(kept);
+ return journeys.filter(j=>keep.has(j));
+}
 function card(doc,j,labels,expanded=false,task=null){
  j={...j,legs:j.legs.map(normalizeThononBus)};
  const c=el(doc,'details','cp-hub-card'+(j.feasible?' ok':j.scheduled?' sched':' warn'));
@@ -6127,9 +6165,10 @@ function card(doc,j,labels,expanded=false,task=null){
   const link=el(doc,'a','cp-hub-ticket','🎟️ '+t.label);link.href=t.url;link.target='_blank';link.rel='noopener noreferrer';
   link.title='Acheter le billet ou consulter le prix : '+t.label;link.setAttribute('aria-label','Acheter le billet sur '+t.label);
   if(link.addEventListener)link.addEventListener('click',e=>e.stopPropagation());s.appendChild(link);}
- s.appendChild(el(doc,'span','cp-hub-modes',j.legs.map(l=>{const icon=ICON[l.mode]||'🚏';if(l.kind==='walk')return icon+' '+durationText(Math.max(1,Math.round((l.durationSeconds||0)/60)));const line=l.line?' '+l.line:'';const times=Number.isFinite(ms(l.departure))&&Number.isFinite(ms(l.arrival))?' '+clock(l.departure)+'–'+clock(l.arrival):'';return icon+line+times;}).join(' › ')));
+ const followers=new Set(groupSameLine(j.legs,task).flatMap(g=>g.slice(1).map(x=>x.index)));
+ s.appendChild(el(doc,'span','cp-hub-modes',groupSameLine(j.legs,task).map(g=>({...g[0].leg,arrival:g[g.length-1].leg.arrival})).map(l=>{const icon=ICON[l.mode]||'🚏';if(l.kind==='walk')return icon+' '+durationText(Math.max(1,Math.round((l.durationSeconds||0)/60)));const line=l.line?' '+l.line:'';const times=Number.isFinite(ms(l.departure))&&Number.isFinite(ms(l.arrival))?' '+clock(l.departure)+'–'+clock(l.arrival):'';return icon+line+times;}).join(' › ')));
  for(const [i,l] of j.legs.entries()){
-  if(l.kind==='walk'||!['Bus','Car','Tram','Métro','Train'].includes(l.mode))continue;
+  if(l.kind==='walk'||followers.has(i)&&(!j.price?.legFares?.[i]||j.price.legFares[i].covered)||!['Bus','Car','Tram','Métro','Train'].includes(l.mode))continue;
   const direction=directionForLeg(l,task);
   const showedDirection=l.mode==='Bus'&&direction&&direction!==l.line;
   if(showedDirection)
@@ -6190,9 +6229,16 @@ function card(doc,j,labels,expanded=false,task=null){
    body.appendChild(box);
   }
   const ol=el(doc,'ol','cp-hub-legs');
+ let lineBlock=null;
  for(const [legIndex,l] of j.legs.entries()){
   const direction=directionForLeg(l,task);
+  if(followers.has(legIndex)&&lineBlock){
+   const prev=j.legs[legIndex-1];
+   lineBlock.appendChild(el(doc,'div','cp-hub-sameline','🔁 Même ligne : changement de véhicule, descente à '+(prev.to||'?')+' à '+clock(prev.arrival)+', reprise'+(prev.to===l.from?'':' à '+(l.from||'?'))+' à '+clock(l.departure)+' → '+clock(l.arrival)+' '+(l.to||'?')));
+   continue;
+  }
   const li=el(doc,'li',l.kind==='walk'?'walk':'ride');
+  lineBlock=li;
   const legTitle=el(doc,'strong',null,(ICON[l.mode]||'🚏')+' '+(l.kind==='scooter'?'Trottinette'+(l.distanceMeters!=null?' '+(l.distanceMeters/1000).toFixed(1).replace('.',',')+' km':'')+(l.durationSeconds!=null?' · '+durationText(Math.max(1,Math.round(l.durationSeconds/60)))+' (estimé)':''):l.kind==='walk'?'Marche'+(l.distanceMeters!=null?' '+Math.round(l.distanceMeters)+' m':'')+(l.durationSeconds!=null?' · '+durationText(Math.max(1,Math.round(l.durationSeconds/60))):''):[l.mode,l.line,l.provider&&l.provider!==l.line?'('+l.provider+')':'',direction&&direction!==l.line?'→ direction '+direction:['Bus','Train','Car'].includes(l.mode)?'→ terminus non renseigné':''].filter(Boolean).join(' ')));
   li.appendChild(legTitle);
   if(!direction&&l.mode==='Train'&&/SNCF/i.test(l.provider||'')&&/^\d+$/.test(String(l.headsign||'').trim())){
@@ -6353,18 +6399,22 @@ function card(doc,j,labels,expanded=false,task=null){
  // Accès à une vraie carte pour chaque marche : le schéma SVG n'est pas une carte de rues.
  const svg=j.scooterOnly?null:mapSvg(doc,j);if(svg)body.appendChild(svg);
  else if(!j.scooterOnly)body.appendChild(el(doc,'p','cp-hub-note','Schéma indisponible : tracé GPS insuffisant.'));
- if(j.price.status==='unknown')body.appendChild(el(doc,'p','cp-hub-note','Source tarifaire manquante : '+j.price.missingSources.join(', ')+'.'));
+ // 25/12/2026 (Laurent : « ça doit seulement apparaître dans le diagnostic ») : motifs techniques, tarif manquant et
+ // sources sont repliés ; les retards et alertes réels restent visibles sur la fiche.
+ const diag=el(doc,'details','cp-hub-diag');diag.appendChild(el(doc,'summary',null,'🩺 Diagnostic'));
+ if(j.price.status==='unknown')diag.appendChild(el(doc,'p','cp-hub-note','Source tarifaire manquante : '+j.price.missingSources.join(', ')+'.'));
  if(j.delays.length)body.appendChild(el(doc,'p','cp-hub-note','Retards signalés : '+j.delays.join(', ')));
  if(j.alerts.length)body.appendChild(el(doc,'p','cp-hub-note','Alertes : '+j.alerts.join(' · ')));
- if(j.feasible)body.appendChild(el(doc,'p','cp-hub-note',j.statusDetail));
+ if(j.feasible)diag.appendChild(el(doc,'p','cp-hub-note',j.statusDetail));
  // 22/11/2026 (Laurent : aucun moyen de voir pourquoi un trajet est « Transport non confirmé » — le résumé
  // masque volontairement cp-hub-reason depuis le 20/11/2026 (style.css : .cp-hub-card>summary .cp-hub-reason
  // {display:none!important}), et jusqu'ici la raison n'était montrée dans le corps déplié QUE pour un trajet
  // réalisable. Résultat : un trajet non confirmé n'affichait sa raison NULLE PART dans l'interface, même
  // déplié — obligeant à deviner. On l'affiche maintenant dans le corps déplié pour un trajet non confirmé
  // aussi, clairement préfixé pour ne pas le confondre avec les horaires théoriques/temps réel.
- else if(!j.scheduled&&j.statusDetail)body.appendChild(el(doc,'p','cp-hub-note cp-hub-reason-body','⚠️ Non confirmé : '+j.statusDetail));
- body.appendChild(el(doc,'small','cp-hub-src','Sources : '+j.sources.join(', ')+(j.dataDate?' · données '+j.dataDate:'')));
+ else if(!j.scheduled&&j.statusDetail)diag.appendChild(el(doc,'p','cp-hub-note cp-hub-reason-body','⚠️ Non confirmé : '+j.statusDetail));
+ diag.appendChild(el(doc,'small','cp-hub-src','Sources : '+j.sources.join(', ')+(j.dataDate?' · données '+j.dataDate:'')));
+ body.appendChild(diag);
   c.appendChild(body);
  };
  if(c.addEventListener)c.addEventListener('toggle',()=>{if(c.open)buildBody();else releaseBody();});
@@ -8187,11 +8237,13 @@ function render(host,v,walkMaxKm){
    node.querySelectorAll('.cp-hub-dayline[aria-expanded="true"]'),button=>button.getAttribute('data-ride-key')))]));
  host.textContent='';host.setAttribute('data-transport-hub',VERSION);
  const next=nextDepartureAfterMiss(v);
- const coreTimeline=(allBeforeDeadline(v,next)||selectJourneyCards(v,next)).map(journey=>({journey,labels:null}))
+ const coreTimeline=dropNearDuplicates(allBeforeDeadline(v,next)||selectJourneyCards(v,next),next?[next]:[]).map(journey=>({journey,labels:null}))
   .sort((x,y)=>ms(x.journey.departure)-ms(y.journey.departure)||ms(x.journey.arrival)-ms(y.journey.arrival));
  const count=coreTimeline.length+Number(!!next)+(v.alternatives?.length||0);
+ const lastStretch=!count&&v.done?(v.longWalkFallback||[]):[];
  const countText=count+' trajet'+(count>1?'s':'')+(v.done?' affiché'+(count>1?'s':''):' provisoire'+(count>1?'s':''));
- const head=el(doc,'p','cp-hub-progress',count?countText:v.done?
+ const head=el(doc,'p','cp-hub-progress',count?countText:lastStretch.length?
+  lastStretch.length+' trajet'+(lastStretch.length>1?'s':'')+' avec un dernier tronçon à organiser':v.done?
   (v.previousArrival?.length?'Aucun nouveau trajet complet trouvé':Object.keys(v.errors||{}).length?
    'Aucun trajet trouvé avec les moteurs qui ont répondu':'Aucun trajet trouvé'):'Recherche en cours');
  host.appendChild(head);
@@ -8233,6 +8285,13 @@ function render(host,v,walkMaxKm){
  if(openInitial)host.dataset.cpInitialCardOpened='true';
  // 20/11/2026 : une seule liste, tous les trajets (choix recommandés + autres propositions) par heure de départ croissante,
  // puis heure d'arrivée. Plus d'étiquettes « Moins cher / Meilleur compromis / Plus rapide » : les tarifs réels n'existent plus, tous les horaires trouvés sont listés.
+ if(lastStretch.length){
+  const limit=Number.isFinite(v.task?.walkMaxMeters)?v.task.walkMaxMeters:3000;
+  const group=el(doc,'section','cp-hub-laststretch');
+  group.appendChild(el(doc,'p','cp-hub-note','Aucun trajet complet : ces trains ou cars existent, mais une partie à pied dépasse ta marche maximale ('+String(limit/1000).replace('.',',')+' km) et aucun bus n’a été trouvé pour la remplacer. Prévois un taxi, un VTC ou une trottinette pour ce tronçon (prix non compris).'));
+  for(const journey of lastStretch)addCard(group,journey,null);
+  host.appendChild(group);
+ }
  if(v.alternatives?.length){
   const group=el(doc,'details','cp-hub-alternatives');
   group.open=true;
@@ -8331,7 +8390,9 @@ function render(host,v,walkMaxKm){
  // pas une date, donc ms() (qui attend un horodatage départ/arrivée) ne s'applique pas directement ;
  // sortValue() choisit la bonne valeur brute selon la clé, sans toucher au tri départ/arrivée existant.
  const sortValue=(journey,key)=>key==='duration'?journey.durationMinutes:ms(journey[key]);
- const timeline=[...timelineMap.values()].sort((x,y)=>dansFenetre(x.journey)-dansFenetre(y.journey)||(sort.desc?-1:1)*(sortValue(x.journey,sort.key)-sortValue(y.journey,sort.key)||ms(x.journey[secondary])-ms(y.journey[secondary])));
+ const timelineItems=[...timelineMap.values()].sort((x,y)=>dansFenetre(x.journey)-dansFenetre(y.journey)||(sort.desc?-1:1)*(sortValue(x.journey,sort.key)-sortValue(y.journey,sort.key)||ms(x.journey[secondary])-ms(y.journey[secondary])));
+ const shownJourneys=new Set(dropNearDuplicates(timelineItems.map(it=>it.journey),next?[next]:[]));
+ const timeline=timelineItems.filter(it=>shownJourneys.has(it.journey));
  if(next){
   const late=Number.isFinite(next.slackMinutes)&&next.slackMinutes<0;
   const label=late?'Prochain départ · arrivée '+durationText(-next.slackMinutes)+' après l’heure de mission':

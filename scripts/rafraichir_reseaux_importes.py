@@ -22,7 +22,10 @@ MAX_AGE_DAYS = 14  # source inchangée : réextraction quand même passé ce dé
 
 def managed_ids(manifest):
     ids = {s['id'] for l in (regional.EXTRACT, regional.MIRROR, regional.FILTERED_MIRROR) for s in l}
-    return ids | {k for k, v in manifest.items() if k.startswith('atoumod-') and v.get('agencies') and v.get('origin')}
+    # 25/12/2026 : un réseau découpé en plusieurs archives (Naolib Nantes, Tao Orléans, Fil Bleu Tours, Star Rennes)
+    # ne se rafraîchit pas ici : réécrire la seule première partie avec le réseau entier la rendait illisible.
+    multi = {k for k, v in manifest.items() if len(v.get('files') or []) > 1}
+    return ids | multi | {k for k, v in manifest.items() if k.startswith('atoumod-') and v.get('agencies') and v.get('origin')}
 
 
 def as_list(value):

@@ -23,7 +23,11 @@ MAX_FILE = 64 * 1024 * 1024  # taille décompressée maximale d'une table accept
 # MobilityData (mobilitydatabase.org), qui republie ce même flux GTFS officiel suisse sans ce blocage.
 # Authentification : jeton de rafraîchissement (compte gratuit Laurent) stocké dans le secret GitHub
 # MOBILITYDATA_REFRESH_TOKEN, jamais dans le dépôt — voir .github/workflows/build-regional-gtfs.yml.
-MOBILITYDATA_FEED_ID = 'mdb-2898'  # "Switzerland Aggregate 2026" (SKI+) — même jeu de données que timetable-2026-gtfs2020
+# 25/12/2026 : l'horaire suisse change chaque année à la mi-décembre et le miroir publie CHAQUE année sous un
+# NOUVEL identifiant. mdb-2898 (année 2026) s'est arrêté au 17/12 ; l'année 2027 (13/12/2026 – 11/12/2027)
+# est mdb-3619 (mobilitydatabase.org/feeds/gtfs/mdb-3619). À renouveler en décembre 2027 : un test le rappelle.
+MOBILITYDATA_FEED_ID = 'mdb-3619'  # "Switzerland Aggregate 2027" (SKI+) — timetable-2027-gtfs2020
+MOBILITYDATA_FEED_VALIDE_JUSQU_AU = '2027-12-11'
 def mobilitydata_swiss_gtfs_url():
     """Dernier horaire officiel suisse (agrégat national), via le miroir MobilityData plutôt que le
     portail suisse direct (bloqué pour tout client automatisé, cf. commentaire ci-dessus)."""
@@ -484,13 +488,13 @@ FILTERED_MIRROR = [
     # Versoix…) et, pour la 272, jusqu'à Annecy — documentaire ici (extract() ne filtre que par agence) ;
     # sert à LOCAL_GTFS_NETWORKS côté app.
     {'id': 'tpg-geneve', 'network': 'TPG (Genève, zone 10)',
-     'url': 'https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020',
+     'url': 'https://data.opentransportdata.swiss/dataset/timetable-2027-gtfs2020',
      'resolve': mobilitydata_swiss_gtfs_url, 'pattern': r'\btpg\b|transports publics genevois',
      'bounds': [45.85, 5.90, 46.35, 6.30], 'download_limit': 1_500_000_000,
      # Horizon raccourci tant que le fichier dépasse les plafonds (rafraîchi chaque semaine).
      'horizon_steps': [21, 14, 10]},
     {'id': 'alpbus-fournier-272', 'network': 'Alpbus Fournier (ligne 272 Annecy↔Genève)',
-     'url': 'https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020',
+     'url': 'https://data.opentransportdata.swiss/dataset/timetable-2027-gtfs2020',
      'resolve': mobilitydata_swiss_gtfs_url, 'pattern': r'alpbus',
      'bounds': [45.85, 5.90, 46.35, 6.30], 'download_limit': 1_500_000_000,
      # Une seule ligne : beaucoup plus petit que TPG, horizon complet probablement suffisant d'emblée,

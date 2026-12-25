@@ -16,8 +16,8 @@ UA = {'User-Agent': 'ConvoyageUltra-OTP2/1.0'}
 # lat_min, lon_min, lat_max, lon_max : Lyon – Ambérieu – Chambéry – Annecy – Genève – Lausanne.
 BBOX = (45.40, 4.65, 46.60, 6.75)
 SNCF_URL = 'https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip'
-SWISS_API = 'https://data.opentransportdata.swiss/api/3/action/package_show?id=timetable-2026-gtfs2020'
-SWISS_PERMALINK = 'https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020/permalink'
+SWISS_API = 'https://data.opentransportdata.swiss/api/3/action/package_show?id=timetable-2027-gtfs2020'
+SWISS_PERMALINK = 'https://data.opentransportdata.swiss/dataset/timetable-2027-gtfs2020/permalink'
 INDIVIDUAL_IDS = ('sibra-annecy', 'tac-annemasse', 'tcl-lyon', 'synchro-chambery', 'ondea-grand-lac', 'start-thonon')
 # Doublons constatés lors de la première exécution réelle (16/11/2026) : l'agrégat Oùra contient déjà TAC, Ondéa,
 # Synchro et Star't ; le GTFS suisse contient déjà les trains SNCF et des lignes Sibra, TAC, Thonon, Évian, Ain.

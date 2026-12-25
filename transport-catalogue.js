@@ -95,16 +95,16 @@ async function fetchCatalogue(fetcher,{signal}={}){
 }
 // Swiss national GTFS includes operators serving Geneva; coverage in Ain must be
 // verified from stop coordinates and trips, never inferred from this catalogue.
-const SWISS_DATASET='https://data.opentransportdata.swiss/api/3/action/package_show?id=timetable-2026-gtfs2020';
+const SWISS_DATASET='https://data.opentransportdata.swiss/api/3/action/package_show?id=timetable-2027-gtfs2020';
 function swissGTFSResources(payload){
   if(payload?.success!==true||!Array.isArray(payload?.result?.resources))return [];
   return payload.result.resources.filter(r=>r&&typeof r==='object'&&
     /\.zip(?:$|[?#])/i.test(r.url||'')&&/^https:\/\//i.test(r.url||'')&&
     /GTFS/i.test(String(r.name||r.description||''))).map(r=>({
-      id:String(r.id||''),name:String(r.name||''),datasetId:'timetable-2026-gtfs2020',
+      id:String(r.id||''),name:String(r.name||''),datasetId:'timetable-2027-gtfs2020',
       network:'Transports publics suisses (GTFS national)',format:'GTFS',
       url:r.url,updatedAt:r.last_modified||r.created||null,
-      sourcePage:'https://data.opentransportdata.swiss/fr/dataset/timetable-2026-gtfs2020',
+      sourcePage:'https://data.opentransportdata.swiss/fr/dataset/timetable-2027-gtfs2020',
       // National archives may exceed the mobile loader's 20 MB safety limit.
       requiresServerSideIndex:true
     })).filter(r=>r.id);

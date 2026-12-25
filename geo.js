@@ -304,9 +304,9 @@
     const rows = await r.json();
     if (!Array.isArray(rows) || !rows.length) throw new Error('Referentiel Europe invalide');
     const index = new Map();
-    for (const [id, nom, ascii, aliases, lat, lng, fc] of rows) {
+    for (const [id, nom, ascii, aliases, lat, lng, fc, admin] of rows) {
       if (!id || !nom || !Number.isFinite(lat) || !Number.isFinite(lng)) continue;
-      const ville = {id, nom, pays:code, lat, lng, fc};
+      const ville = {id, nom, pays:code, lat, lng, fc, admin};
       for (const key of new Set([nom, ascii, ...(Array.isArray(aliases) ? aliases : [])].map(normCommune).filter(Boolean))) {
         const list = index.get(key) || [];
         list.push(ville); index.set(key, list);
@@ -351,6 +351,10 @@
     // Genève Aéroport/Munich ci-dessus (voir paysMission).
     if (String(pays).toUpperCase() === 'IT' && normaliserPostalEurope(postal) === '21010' &&
         ['milano','milan'].includes(normCommune(nom))) return true;
+    // 25/12/2026 : aéroport de Luxembourg-Findel (L-1110, absent du référentiel postal) et aéroport de Venise
+    // Marco Polo, que DriiveMe adresse « Venezia 30010 » — même traitement que Genève, Munich et Milan.
+    if (String(pays).toUpperCase() === 'LU' && /^L?1110$/.test(normaliserPostalEurope(postal)) && normCommune(nom) === 'luxembourg') return true;
+    if (String(pays).toUpperCase() === 'IT' && normaliserPostalEurope(postal) === '30010' && ['venezia','venise','venice'].includes(normCommune(nom))) return true;
     // 12/12/2026 (Laurent : « incohérence géographique » signalée à tort pour Vienne (Autriche), code
     // postal 1110 — adresse réelle « 2 Simmeringer Hauptstraße, 1110 Wien ») : pour les grandes villes
     // découpées en arrondissements/quartiers, le référentiel postal officiel nomme souvent chaque code
@@ -497,8 +501,18 @@
   // l'ambiguïté réelle est conservée (retour null, comme avant).
   const IMPORTANCE_GEONAMES = { PPLC: 0, PPLA: 1, PPLA2: 2, PPLA3: 3, PPLA4: 4, PPLA5: 5, PPLG: 6, PPL: 7 };
   const rangImportance = fc => Object.prototype.hasOwnProperty.call(IMPORTANCE_GEONAMES, fc) ? IMPORTANCE_GEONAMES[fc] : 9;
-  function trouverVilleEurope(nom, pays) {
-    const list = indexEurope.get(String(pays || '').toUpperCase())?.get(normCommune(nom)) || [];
+  // 25/12/2026 (Laurent : villes allemandes « à vérifier ») : entre homonymes (Kehl, Langenfeld, Bevera…), le code
+  // postal désigne la bonne commune grâce aux codes administratifs communs aux deux référentiels officiels.
+  function departagerParPostal(list, nom, pays, postal) {
+    const rows = (postal && indexPostauxEurope.get(String(pays || '').toUpperCase())?.get(normaliserPostalEurope(postal)) || [])
+      .filter(r => normCommune(r.nom) === normCommune(nom) && r.admin2);
+    if (!rows.length) return list;
+    const retenus = list.filter(v => rows.some(r => v.admin?.[1] === r.admin2 && (!r.admin3 || v.admin?.[2] === r.admin3)));
+    return retenus.length ? retenus : list;
+  }
+  function trouverVilleEurope(nom, pays, postal) {
+    let list = indexEurope.get(String(pays || '').toUpperCase())?.get(normCommune(nom)) || [];
+    if (list.length > 1) list = departagerParPostal(list, nom, pays, postal);
     if (list.length === 1) return list[0];
     if (list.length < 2) return null;
     const rangs = list.map(v => rangImportance(v.fc));
@@ -642,8 +656,17 @@
     }
     return indique || (trouverVille(nom) || {}).dep || null;
   }
+  // Noms abrégés ou anciens que seul le code postal désigne sans ambiguïté (vérifiés le 25/12/2026).
+  const COMMUNES_PAR_POSTAL = Object.freeze({
+    'saint martin|51520': {nom:'Saint-Martin-sur-le-Pré', dep:'51'},
+    'saint aignan de grand lieu|44860': {nom:'Saint-Aignan-Grandlieu', dep:'44'}
+  });
+  function communeParPostal(m, cote) {
+    const pre = cote === 'origin' ? 'from' : 'to';
+    return COMMUNES_PAR_POSTAL[normCommune(m[pre + '_city'] || m[cote]?.city) + '|' + postalMission(m, cote)] || null;
+  }
   function communeMissionAmbigue(m, cote) {
-    if (!communesFranceChargees) return false;
+    if (!communesFranceChargees || communeParPostal(m, cote)) return false;
     const pre = cote === 'origin' ? 'from' : 'to';
     const nom = m[pre + '_city'] || m[cote]?.city;
     const matches = indexVilles.get(normCommune(nom)) || [];
@@ -947,10 +970,12 @@
     if (pays && pays !== 'FR') {
       const nom = m[pre + '_city'] || (p && p.city);
       const postal = p?.postal_code || cpDans(m[cote + '_address']);
-      const v = trouverVilleEurope(nom, pays);
+      const v = trouverVilleEurope(nom, pays, postal);
       if (v && verifierCodePostalEurope(nom, pays, postal) !== false) return {lat:v.lat, lng:v.lng, precision:'ville'};
       return null;
     }
+    const connue = communeParPostal(m, cote), ville = connue && trouverVille(connue.nom, connue.dep);
+    if (ville) return { lat: ville.lat, lng: ville.lng, precision: 'ville' };
     if (paysMissionIncertain(m,cote)) return null;
     const dep = departementMission(m, cote);
     const v = trouverVille(m[pre + '_city'] || (p && p.city), dep); if (v) return { lat: v.lat, lng: v.lng, precision: 'ville' };

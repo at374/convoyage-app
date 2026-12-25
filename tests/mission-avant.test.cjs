@@ -163,3 +163,8 @@ test('multi-day windows allow a following mission when its pickup window starts 
   const x=RT.retours(source,[candidate],{marge_minutes:5},{maintenant:Date.parse('2026-12-07T18:00:00+01:00')});
   assert.equal(x.compatibles.length,1);assert.equal(new Date(x.compatibles[0].arrivee).toISOString().slice(0,10),'2026-12-08');
 });
+
+test('mission avant follows the configured radius',()=>{const c={...first,destination:p(45.4)};assert.equal(RT.avants(target,[c],{marge_minutes:60,rayon_retour_km:80},opts).ecartes.horsZone,0);assert.equal(RT.avants(target,[c],{marge_minutes:60,rayon_retour_km:40},opts).ecartes.horsZone,1);});
+test('mission avant reports why candidates are rejected',()=>{const r=search({...first,pickup_start:'2026-12-06T08:00:00+01:00'});assert.equal(r.ecartes.autreJour,1);});
+test('mission avant ranks by hourly gain, not by junction cost',()=>{const old=global.CPCalc.rentabiliteComplete;global.CPCalc.rentabiliteComplete=m=>({connu:true,net:m.fee,parHeure:m.fee});try{const r=RT.avants(target,[{...first,fee:10},{...first,external_id:'9',fee:90}],{marge_minutes:60},{...opts,dureesAvant:{'DriiveMe|1':2,'DriiveMe|9':2}});assert.deepEqual(r.map(x=>x.mission.external_id),['9','1']);}finally{global.CPCalc.rentabiliteComplete=old;}});
+test('chain total counts the home return only after the last mission',()=>{const old=global.CPCalc.rentabiliteComplete,vus=[];global.CPCalc.rentabiliteComplete=(m,r,o)=>{vus.push(o.retourKm);return{connu:true,net:50-(o.retourKm?20:0)};};try{const e=k=>({mission:{},liaison:{km:1},retourDomicileKm:k});assert.deepEqual(RT.totalChaine([e(300),e(40)],{}),{net:80,nombre:2,retourCompris:true});assert.deepEqual(vus,[null,40]);}finally{global.CPCalc.rentabiliteComplete=old;}});
