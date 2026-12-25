@@ -2792,7 +2792,9 @@ test('S40 · recherche Annecy – Valloire dans les deux sens avec deux changeme
  // fenêtre de calendrier (désormais 21/12/2026-31/05/2027) avance avec le temps et ne couvrait plus 16/12/2026
  // (avant la fenêtre actuelle). Date avancée à une journée dans la fenêtre actuelle de tous les flux utilisés
  // ici ; horaires réels vérifiés identiques (mêmes lignes K21/P31/S40, mêmes heures), aucune valeur inventée.
- const date='2026-12-23',A={lat:45.902047,lon:6.121826},V={lat:45.164081,lon:6.427617};
+ // 25/12/2026 : même raison (la fenêtre SNCF republiée ce matin commence après le 23/12) ; mêmes lignes et mêmes
+ // heures vérifiées du 28/12/2026 au 20/01/2027.
+ const date='2027-01-20',A={lat:45.902047,lon:6.121826},V={lat:45.164081,lon:6.427617};
  const fetcher=async url=>{
   const file=url.split('/').pop();
   if(!['national-sncf-aura.zip','savoie-s40.zip'].includes(file))return new Response(null,{status:404});
@@ -2829,7 +2831,7 @@ test('Seynod Périaz – Valloire · SIBRA, deux TER et S40 via la gare de vall�
  const L=require('../transport-gtfs-loader.js'),F=require('../transport-gtfs-federation.js');
  // 22/12/2026 (Laurent, « 18 echec ») : même raison que le test précédent (fenêtre de calendrier
  // national-sncf-aura.zip avancée) ; horaires réels vérifiés identiques à la date d'origine.
- const date='2026-12-23',A={lat:45.8745496,lon:6.084798},V={lat:45.164081,lon:6.427617};
+ const date='2027-01-20',A={lat:45.8745496,lon:6.084798},V={lat:45.164081,lon:6.427617};
  const feeds=await Promise.all([['sibra','sibra-annecy'],['sncf_ter','national-sncf-aura'],['savoie_s40','savoie-s40']].map(([datasetId,network])=>
   L.loadResource({format:'GTFS',datasetId,network,url:'https://www.data.gouv.fr/'+network+'.zip'},
    {fetcher:async()=>new Response(fs.readFileSync(path.join(__dirname,'../data/gtfs',network+'.zip'))),indexServiceDates:[date],retainSourceTables:false})));

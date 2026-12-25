@@ -773,3 +773,51 @@ html:root[data-style="jour"]{--lg-s:72%;--lg-l:34%;--lg-rot:0}
 .cp-hub-tad-card strong{display:block;margin-bottom:5px}
 .cp-hub-tad-card a{display:inline-block;padding:5px 4px;font-weight:650}
 .cp-hub-tad-caveat{display:block;color:var(--doux);margin-top:5px}
+
+/* 25/12/2026 — Multi Jours : résumé, frise du déroulé, formulaire en blocs (couleurs du thème choisi) */
+#ecran .mjBloc{margin:12px 0 0;padding:10px 12px;border:1px solid var(--ligne);border-radius:12px;background:color-mix(in srgb,var(--carte) 94%,var(--accent))}
+#ecran .mjBloc h3{margin:0;font-size:.95rem;color:var(--texte)}
+#ecran .mjBloc .grilleFiltres>div{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+#ecran .mjBloc>p.doux{margin:8px 0 0}
+#ecran .mjBloc>summary{color:var(--texte);min-height:32px;display:flex;align-items:center}
+#ecran .mjCoche{display:flex;align-items:center;gap:10px;margin:14px 2px 0;min-height:44px;color:var(--texte)}
+.mjTitre{font-size:1.05rem;margin:22px 4px 8px;color:var(--texte)}
+.carte.mjPlan{padding:0;overflow:hidden;border:1.5px solid var(--ligne);margin:0 0 14px}
+.carte.mjPlan[open]{border-color:var(--accent)}
+.mjPlan>summary{list-style:none;cursor:pointer;padding:14px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;background:color-mix(in srgb,var(--carte) 90%,var(--accent))}
+.mjPlan>summary::-webkit-details-marker{display:none}
+.mjPlan>summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.mjRang{font-weight:700;font-size:.9rem;color:var(--texte)}
+.mjRang::after{content:" ▾";color:var(--doux)}.mjPlan[open] .mjRang::after{content:" ▴"}
+.mjNet{font-size:1.5rem;font-weight:800;color:var(--ok);text-align:right;line-height:1.1;font-variant-numeric:tabular-nums}
+.mjNet small{display:block;font-size:.75rem;font-weight:600;color:var(--doux)}
+.mjRoute{grid-column:1/-1;font-size:.92rem;font-weight:600;color:var(--texte);line-height:1.4}
+.mjTuiles{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.mjTuiles div{background:var(--carte);border:1px solid var(--ligne);border-radius:10px;padding:7px 2px;text-align:center;min-width:0}
+.mjTuiles b{display:block;font-size:1rem;color:var(--texte);font-variant-numeric:tabular-nums}
+.mjTuiles span{font-size:.72rem;color:var(--doux)}
+.mjPlan>:not(summary){margin-left:14px;margin-right:14px}
+.mjPlan .mjVerif{display:block;width:calc(100% - 28px);margin-top:14px;min-height:48px}
+#ecran .mjPlan h3.mjJour{margin-top:18px;margin-bottom:8px;font-size:.98rem;color:var(--texte);display:flex;align-items:center;gap:8px}
+.mjJour span{background:var(--accent);color:var(--bt,var(--carte));border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:800;white-space:nowrap}
+.mjFrise{list-style:none;padding:0;margin-top:0;margin-bottom:4px}
+.mjL{display:grid;grid-template-columns:44px 1fr;gap:26px;position:relative;padding-bottom:14px}
+.mjL time{font-weight:700;font-size:.88rem;color:var(--texte);text-align:right;padding-top:2px;font-variant-numeric:tabular-nums}
+.mjL::before{content:"";position:absolute;left:56px;top:8px;bottom:-8px;width:2px;background:var(--ligne)}
+.mjL:last-child::before{display:none}
+.mjL::after{content:"";position:absolute;left:51px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--doux);box-sizing:border-box}
+.mjDom::after{background:var(--ok)}.mjMission::after{background:var(--accent)}
+.mjTrajet::after{background:var(--carte);border:3px solid var(--accent)}
+.mjNuit::after{background:#7c5cd6}
+.mjC{min-width:0;color:var(--texte);line-height:1.35}
+.mjC small{display:block;font-size:.82rem;color:var(--doux);margin-top:2px}
+.mjTrajet .mjC p{margin:6px 0 2px;font-size:.88rem}.mjTrajet .mjC button{margin-top:6px;min-height:44px}
+.mjNuit .mjC{background:color-mix(in srgb,var(--carte) 82%,#7c5cd6);border-radius:10px;padding:9px 12px}
+.mjPlan button.mission{width:100%;margin:0;padding:11px 12px;display:grid;gap:5px;text-align:left}
+.mjHaut,.mjInfo{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.mjPrix{font-size:1.1rem;font-variant-numeric:tabular-nums}.mjVilles{font-size:1.02rem}
+.mjInfo{font-size:.86rem}.mjLim{font-size:.8rem;opacity:.85}.mjAlerte{font-size:.82rem;font-weight:700}
+.mjCalcul{margin-top:6px;margin-bottom:14px;border-top:1px solid var(--ligne);padding-top:10px}
+.mjCalcul summary{cursor:pointer;font-weight:700;min-height:32px;color:var(--texte)}
+.mjCalcul dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:8px 0 0;font-size:.88rem;color:var(--texte)}
+.mjCalcul dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}

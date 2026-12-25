@@ -1722,27 +1722,30 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   const PL = window.CPPlanning;
   const demainParis = () => { const d = new Date(Date.now() + 86400000); return d.toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }); };
   function vuePlanning() {
-    const p = etat.plan = { date: demainParis(), heure: '06:00', jours: 3, nuits: 2, hotel: 60, hotelOn: false, seuil: 150, zones: [], rayon: 50, acc: true, tri: 'net', ...(etat.plan || {}) };
+    const p = etat.plan = { date: demainParis(), heure: '06:00', fin: '22:00', jours: 3, nuits: 2, hotel: 60, hotelOn: false, seuil: 150, zones: [], rayon: 50, acc: true, tri: 'net', ...(etat.plan || {}) };
     if (!p.date || p.date < new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' })) p.date = demainParis();
     const opt = (l, v, f) => l.map(x => `<option value="${x}"${String(x) === String(v) ? ' selected' : ''}>${f(x)}</option>`).join('');
     const dom = RT.domicile(etat.reglages);
     $('ecran').innerHTML = `<div class="carte plusFiltres"><h2>🗺️ Préparer plusieurs jours</h2>
       ${dom ? `<p class="doux">Départ et retour : ${esc(etat.reglages.domicile_ville)} (Réglages). Liaisons, marge et attente maximale : tes réglages.</p>` : '<p class="erreur">Renseigne d’abord la ville de ton domicile dans Réglages → « Approche, retours et liaisons ».</p>'}
-      <div class="grilleFiltres"><div><label for="pDate">Départ le</label><input id="pDate" type="date" value="${esc(p.date)}"></div><div><label for="pHeure">à partir de</label><input id="pHeure" type="time" value="${esc(p.heure)}"></div>
+      <div class="mjBloc"><h3>📅 Quand</h3><div class="grilleFiltres"><div><label for="pDate">Départ le</label><input id="pDate" type="date" value="${esc(p.date)}"></div>
       <div><label for="pJours">Durée</label><select id="pJours">${opt([1, 2, 3, 4, 5, 6, 7], p.jours, x => x + ' jour' + (x > 1 ? 's' : ''))}</select></div>
-      <div><label for="pNuits">Nuits hors de chez toi (max)</label><select id="pNuits">${opt([0, 1, 2, 3, 4, 5, 6], p.nuits, x => x ? x + ' nuit' + (x > 1 ? 's' : '') : 'aucune')}</select></div>
-      <div><label for="pHotelOn">Frais d’hôtel</label><label style="margin:0;display:flex;align-items:center;gap:8px;min-height:44px;color:var(--texte)"><input id="pHotelOn" type="checkbox" style="width:auto;min-height:0"${p.hotelOn ? ' checked' : ''}> à compter</label></div>
-      <div><label for="pHotel">Budget hôtel par nuit (€)</label><input id="pHotel" type="number" min="0" max="500" step="5" inputmode="numeric" value="${esc(p.hotel)}"${p.hotelOn ? '' : ' disabled'}></div>
-      <div><label for="pSeuil">Nuit à ton domicile si moins de (km par la route)</label><input id="pSeuil" type="number" min="0" max="2000" value="${esc(p.seuil != null ? p.seuil : 150)}"></div>
-      <div><label for="pTri">Priorité</label><select id="pTri"><option value="net"${p.tri === 'net' ? ' selected' : ''}>Gagner le plus</option><option value="heure"${p.tri === 'heure' ? ' selected' : ''}>Meilleur €/heure</option></select></div></div>
+      <div><label for="pHeure">Journée à partir de</label><input id="pHeure" type="time" value="${esc(p.heure)}"></div>
+      <div><label for="pFin">Fini au plus tard à</label><input id="pFin" type="time" value="${esc(p.fin)}"></div></div><p class="doux">Heures valables chaque jour, trajets compris.</p></div>
+      <div class="mjBloc"><h3>🌙 Nuits et priorité</h3><div class="grilleFiltres"><div><label for="pNuits">Nuits dehors (max)</label><select id="pNuits">${opt([0, 1, 2, 3, 4, 5, 6], p.nuits, x => x ? x + ' nuit' + (x > 1 ? 's' : '') : 'aucune')}</select></div>
+      <div><label for="pTri">Priorité</label><select id="pTri"><option value="net"${p.tri === 'net' ? ' selected' : ''}>Gagner le plus</option><option value="jour"${p.tri === 'jour' ? ' selected' : ''}>Meilleur € par jour</option><option value="heure"${p.tri === 'heure' ? ' selected' : ''}>Meilleur €/heure</option></select></div></div></div>
+      <details class="mjBloc" id="pOptions"${etat.planOptions ? ' open' : ''}><summary>⚙️ Hôtel, domicile et zones${p.zones.length ? ' · ' + p.zones.length + ' zone' + (p.zones.length > 1 ? 's' : '') : ''}${p.hotelOn ? ' · hôtel ' + esc(p.hotel) + ' €' : ''}</summary>
+      <div class="grilleFiltres"><div><label for="pHotelOn">Frais d’hôtel</label><label style="margin:0;display:flex;align-items:center;gap:8px;min-height:44px;color:var(--texte)"><input id="pHotelOn" type="checkbox" style="width:auto;min-height:0"${p.hotelOn ? ' checked' : ''}> à compter</label></div>
+      <div><label for="pHotel">Budget par nuit (€)</label><input id="pHotel" type="number" min="0" max="500" step="5" inputmode="numeric" value="${esc(p.hotel)}"${p.hotelOn ? '' : ' disabled'}></div></div>
+      <label for="pSeuil">Rentrer dormir chez toi si le départ suivant est à moins de (km)</label><input id="pSeuil" type="number" min="0" max="2000" value="${esc(p.seuil != null ? p.seuil : 150)}">
       <label for="pZone">Zones de travail (vide = toute la France)</label>
       <div class="recherche"><input id="pZone" autocomplete="off" placeholder="Région, département ou ville (3 lettres)" aria-controls="pSugg"><div id="pSugg" class="sugg" role="listbox" hidden></div></div>
-      <div class="zones" id="pZones">${p.zones.map((z, i) => `<button class="zone" data-pzone="${i}" aria-label="Retirer cette zone">${esc(G.libelleZone(z))} ✕</button>`).join('')}</div>
-      <label><input id="pAcc" type="checkbox" style="width:auto;min-height:0"${p.acc ? ' checked' : ''}> Inclure obligatoirement mes missions déjà acceptées</label>
+      <div class="zones" id="pZones">${p.zones.map((z, i) => `<button class="zone" data-pzone="${i}" aria-label="Retirer cette zone">${esc(G.libelleZone(z))} ✕</button>`).join('')}</div></details>
+      <label class="mjCoche"><input id="pAcc" type="checkbox" style="width:auto;min-height:0"${p.acc ? ' checked' : ''}> Inclure mes missions déjà acceptées</label>
       <button id="pGo" style="width:100%;margin-top:12px"${dom ? '' : ' disabled'}>Calculer les meilleurs enchaînements</button></div>
       <div id="pRes"></div>`;
-    const lire = () => Object.assign(p, { date: $('pDate').value, heure: $('pHeure').value || '06:00', jours: Number($('pJours').value), nuits: Number($('pNuits').value), hotel: Math.max(0, Math.min(500, Number($('pHotel').value) || 0)), hotelOn: $('pHotelOn').checked, seuil: Math.max(0, Math.min(2000, Number($('pSeuil').value) || 150)), acc: $('pAcc').checked, tri: $('pTri').value });
-    for (const id of ['pDate', 'pHeure', 'pJours', 'pNuits', 'pHotel', 'pSeuil', 'pAcc', 'pTri']) $(id).onchange = () => { lire(); memoriser(); };
+    const lire = () => Object.assign(p, { date: $('pDate').value, heure: $('pHeure').value || '06:00', fin: $('pFin').value || '22:00', jours: Number($('pJours').value), nuits: Number($('pNuits').value), hotel: Math.max(0, Math.min(500, Number($('pHotel').value) || 0)), hotelOn: $('pHotelOn').checked, seuil: Math.max(0, Math.min(2000, Number($('pSeuil').value) || 150)), acc: $('pAcc').checked, tri: $('pTri').value });
+    for (const id of ['pDate', 'pHeure', 'pFin', 'pJours', 'pNuits', 'pHotel', 'pSeuil', 'pAcc', 'pTri']) $(id).onchange = () => { lire(); memoriser(); };
     $('pHotelOn').onchange = () => { lire(); memoriser(); $('pHotel').disabled = !p.hotelOn; };   // frais d'hôtel en option (coche)
     for (const b of document.querySelectorAll('[data-pzone]')) b.onclick = () => { lire(); p.zones.splice(Number(b.dataset.pzone), 1); memoriser(); afficher(); };
     $('pZone').oninput = () => {
@@ -1750,47 +1753,109 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       box.innerHTML = l.map((x, i) => `<button role="option" data-pz="${i}">${esc(x.libelle)}<small>${esc(x.detail)}</small></button>`).join(''); box.hidden = !l.length;
       for (const b of box.querySelectorAll('[data-pz]')) b.onclick = () => { const x = l[Number(b.dataset.pz)]; lire(); p.zones.push(x.type === 'ville' ? { type: 'ville', nom: x.nom, dep: x.dep, pays: x.pays || null, geonamesId: x.geonamesId || null, codeInsee: x.codeInsee || null, lat: x.lat, lng: x.lng } : { type: x.type, code: x.code }); memoriser(); afficher(); };
     };
-    $('pGo').onclick = () => { lire(); memoriser(); calculerPlanning(); };
+    $('pOptions').ontoggle = () => { etat.planOptions = $('pOptions').open; };
+    $('pGo').onclick = () => { lire(); memoriser(); p.interdits = []; calculerPlanning(); };
     if (etat.planResultat) afficherPlans(etat.planResultat);
   }
   function calculerPlanning() {
     const p = etat.plan, debut = PL.parisVersMs(p.date, p.heure);
     if (debut == null) return toast('Date ou heure invalide');
-    const res = PL.planifier(planningMissions(), etat.reglages, { debut, jours: p.jours, nuits_max: p.nuits, budget_hotel: p.hotelOn ? p.hotel : 0, seuil_dom: p.seuil, zones: p.zones, rayon: p.rayon, inclureAcceptees: p.acc, tri: p.tri });
+    const mn = x => { const q = String(x || '').split(':').map(Number); return q[0] * 60 + (q[1] || 0); };
+    const dom = domicilePrecis() || RT.domicile(etat.reglages);
+    const res = PL.planifier(planningMissions().map(m => m.kind === 'acceptee' ? m : missionAvecHoraires(m)), etat.reglages, { debut, domicile: dom && { ...dom, nom: etat.reglages?.domicile_ville || 'domicile' }, jours: p.jours, heureFin: mn(p.fin || '22:00'), nuits_max: p.nuits, budget_hotel: p.hotelOn ? p.hotel : 0, seuil_dom: p.seuil, zones: p.zones, rayon: p.rayon, inclureAcceptees: p.acc, tri: p.tri, interdits: p.interdits || [] });
     etat.planResultat = res; afficherPlans(res);
     const r = $('pRes'); if (r) r.scrollIntoView({ block: 'start' });
   }
   function afficherPlans(res) {
     const box = $('pRes'); if (!box) return;
+    arreterVerifPlans();
     if (res.erreurs.includes('domicile')) { box.innerHTML = ''; return; }
-    const e = res.ecartees, ecartes = [[e.horsPeriode, 'hors période'], [e.horsZone, 'hors zones'], [e.sansDate, 'sans horaire'], [e.sansLieu, 'lieu inconnu']].filter(([k]) => k).map(([k, t]) => k + ' ' + t).join(', ');
+    if (res.erreurs.includes('heures')) { box.innerHTML = '<div class="carte"><p class="erreur">L’heure de fin de journée doit être au moins une heure après l’heure de départ.</p></div>'; return; }
+    const e = res.ecartees, ecartes = [[e.horsPeriode, 'hors période'], [e.horsZone, 'hors zones'], [e.sansDate, 'sans horaire'], [e.sansLieu, 'lieu inconnu'], [e.horaires, 'dépôt fermé ou livraison impossible dans tes heures'], [e.sansPrix, 'sans prix']].filter(([k]) => k).map(([k, t]) => k + ' ' + t).join(', ');
     if (!res.plans.length) {
-      box.innerHTML = `<div class="carte" id="pAucun"><h2>Aucun enchaînement possible</h2><p>${res.erreurs.includes('acceptees_incompatibles') ? 'Tes missions déjà acceptées ne peuvent pas être toutes enchaînées dans cette période avec ces contraintes (nuits, retour au domicile). Allonge la période, autorise plus de nuits ou décoche l’inclusion des missions acceptées.' : 'Essaie une période plus longue, plus de nuits ou des zones plus larges.'}</p><p class="doux">${res.candidates || 0} mission(s) utilisable(s)${ecartes ? ' · écartées : ' + esc(ecartes) : ''}.</p></div>`;
+      box.innerHTML = `<div class="carte" id="pAucun"><h2>Aucun enchaînement possible</h2><p>${res.erreurs.includes('acceptees_incompatibles') ? 'Tes missions déjà acceptées ne peuvent pas être toutes enchaînées dans cette période avec ces contraintes (nuits, retour au domicile). Allonge la période, autorise plus de nuits ou décoche l’inclusion des missions acceptées.' : 'Essaie une période plus longue, plus de nuits, une fin de journée plus tardive ou des zones plus larges.'}</p><p class="doux">${res.candidates || 0} mission(s) utilisable(s)${ecartes ? ' · écartées : ' + esc(ecartes) : ''}.</p></div>`;
       return;
     }
     const duree = h => { const t = Math.round(h * 60); return t < 60 ? t + ' min' : Math.floor(t / 60) + ' h' + (t % 60 ? String(t % 60).padStart(2, '0') : ''); };
     const hm = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
     const domNom = (etat.reglages && etat.reglages.domicile_ville) || 'domicile';
-    box.innerHTML = res.plans.map((pl, ip) => {
-      let nuit = 0;
-      const jours = PL.parJour(pl).map((j, ij, tous) => {
+    const ville = v => esc(v || '?');
+    const ligne = (h, cls, corps) => `<li class="mjL ${cls}"><time>${h || ''}</time><div class="mjC">${corps}</div></li>`;
+    const rond = v => Math.round(v).toLocaleString('fr-FR') + ' €';
+    box.innerHTML = `<h2 class="mjTitre">${res.plans.length > 1 ? 'Tes ' + res.plans.length + ' meilleures propositions' : 'Ta meilleure proposition'}</h2>` + res.plans.map((pl, ip) => {
+      const etapesVilles = [domNom]; for (const e of pl.etapes) for (const v of [e.mission.from_city, e.mission.to_city]) if (v && v !== etapesVilles[etapesVilles.length - 1]) etapesVilles.push(v); if (etapesVilles[etapesVilles.length - 1] !== domNom) etapesVilles.push(domNom);
+      const jours = PL.parJour(pl).map((j, ij) => {
         const lignes = j.lignes.map(l => {
-          if (l.type === 'depart') { const e0 = pl.etapes[0]; return bk('bkTr', '🏠 DÉPART', '<b>' + hm(l.t) + '</b> départ de ' + esc(domNom) + (e0.liaison.km >= 2 ? '<br>🚆 liaison ≈ ' + esc(e0.liaison.km) + ' km · ' + esc(duree(e0.liaison.heures)) + ' · ' + esc(euros(e0.liaison.cout)) : '')); }
-          if (l.type === 'retour') return bk('bkTr', '🏠 RETOUR', '<b>' + hm(l.t) + '</b> retour à ' + esc(domNom) + (pl.retour.km >= 2 ? '<br>🚆 ≈ ' + esc(pl.retour.km) + ' km · ' + esc(duree(pl.retour.heures)) + ' · ' + esc(euros(pl.retour.cout)) : ''));
-          const et = l.etape, m = et.mission, ie = pl.etapes.indexOf(et);
-          const nlM = (pl.nuitsLiaison || []).find(x => x && x.cle === et.cle && x.matin);
-          const lienPlan = nlM ? bk('bkTr', '🚆 LE MATIN', '<b>Domicile → ' + esc(m.from_city || '?') + '</b><br>≈ ' + esc(Math.round(nlM.matin.km)) + ' km · ' + esc(duree(nlM.matin.heures)) + ' · ' + esc(euros(nlM.matin.cout))) : (ie > 0 && et.liaison.km >= 2 && !(pl.nuitsLiaison || []).some(x => x && x.cle === et.cle)) ? bk('bkTr', '🚆 TRANSPORT', '<b>' + esc(et.depuis) + ' → ' + esc(m.from_city || '?') + '</b><br>≈ ' + esc(et.liaison.km) + ' km · ' + esc(duree(et.liaison.heures)) + ' · ' + esc(euros(et.liaison.cout)) + (et.attenteH ? ' · attente ' + esc(duree(et.attenteH)) : '')) : '';
-          return lienPlan + `<button class="mission${clsPlat(m.platform)}" data-plan="${ip}" data-etape="${ie}"><div class="haut"><span><span class="etiq">${esc(PLATS[m.platform] || m.platform)}</span>${et.acceptee ? ' <span class="etiq ok">déjà acceptée</span>' : ''}</span><span><div class="prix">${m.fee != null ? esc(euros(m.fee)) : '—'}</div><div class="net">net ≈ ${esc(euros(et.net))}</div></span></div><div class="trajet">${trajetHtml(m)}</div><div class="meta">${agendaDateBlocks(m,{t:et.fin,estimee:et.finEstimee},et.debut)}</div></button>`;
+          if (l.type === 'depart') return ligne(hm(l.t), 'mjDom', '<b>Départ de ' + ville(domNom) + '</b>');
+          if (l.type === 'retour') return ligne(hm(l.t), 'mjDom', '<b>Retour à ' + ville(domNom) + '</b>');
+          if (l.type === 'nuit') return ligne('', 'mjNuit', (l.domicile ? '<b>Nuit chez toi</b>' : l.lieu === 'en route' ? '<b>Nuit en route</b><small>Étape sur deux jours. Avec un véhicule de mission, vérifie que la plateforme l’accepte.</small>' : '<b>Nuit à ' + ville(l.lieu) + '</b>') + (!l.domicile && pl.coutHotel > 0 ? '<small>Hôtel ≈ ' + esc(euros(pl.coutHotel / pl.nuits)) + '</small>' : ''));
+          if (l.type === 'trajet') { const t = l.trajet, k = pl.trajets.indexOf(t), autre = PL.jourParis(t.depart) !== PL.jourParis(t.arrivee);
+            return ligne(hm(t.depart), 'mjTrajet', '<b>' + ville(t.de.nom) + ' → ' + ville(t.vers.nom) + '</b><small>Arrivée ' + hm(t.arrivee) + (autre ? ' (un autre jour)' : '') + ' · ' + esc(duree(t.heures)) + ' · ≈ ' + esc(Math.round(t.km)) + ' km · ' + esc(euros(t.cout)) + ' estimé</small><div data-verif-trajet="' + ip + '-' + k + '">' + verifTrajetHtml(t) + '</div>'); }
+          const et = l.etape, m = et.mission, ie = pl.etapes.indexOf(et), autreJour = PL.jourParis(et.fin) !== PL.jourParis(et.debut), lim = Date.parse(m.delivery_end || '');
+          return ligne(hm(et.debut), 'mjMission', `<button class="mission${clsPlat(m.platform)}" data-plan="${ip}" data-etape="${ie}"><span class="mjHaut"><span><span class="etiq">${esc(PLATS[m.platform] || m.platform)}</span>${et.acceptee ? ' <span class="etiq ok">acceptée</span>' : ''}</span><b class="mjPrix">${m.fee != null ? esc(euros(m.fee)) : '—'}</b></span>
+            <b class="mjVilles">${ville(m.from_city)} → ${ville(m.to_city)}</b><span class="mjInfo"><span>🏁 Livraison ≈ ${autreJour ? esc(new Date(et.fin).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', timeZone: 'Europe/Paris' })) + ' ' : ''}${hm(et.fin)}</span><span>net ≈ ${esc(euros(et.net))}</span></span>${Number.isFinite(lim) && !et.acceptee ? '<span class="mjLim">À livrer avant : ' + esc(fmtDate(m.delivery_end)) + '</span>' : ''}${et.horairesInconnus ? '<span class="mjAlerte">⚠️ Horaires du dépôt à vérifier</span>' : ''}</button>`);
         }).join('');
-        const dort = ij < tous.length - 1 && nuit < pl.nuits ? `${(pl.nuitsLiaison || [])[nuit] && pl.nuitsLiaison[nuit].km >= 2 ? bk('bkTr', '🚆 EN SOIRÉE', '<b>' + esc(pl.nuitsLiaison[nuit].depuis) + ' → ' + esc(pl.nuitsLiaison[nuit].soir ? 'Domicile' : pl.lieuxNuits[nuit]) + '</b><br>≈ ' + esc(Math.round((pl.nuitsLiaison[nuit].soir || pl.nuitsLiaison[nuit]).km)) + ' km · ' + esc(duree((pl.nuitsLiaison[nuit].soir || pl.nuitsLiaison[nuit]).heures)) + ' · ' + esc(euros((pl.nuitsLiaison[nuit].soir || pl.nuitsLiaison[nuit]).cout))) : ''}<div class="bk bkC bkSuite nuit"><div class="bkt">🌙 NUIT</div>${(() => { const nd = (pl.nuitsDom || [])[nuit]; const vl = pl.lieuxNuits[nuit++]; return nd && nd.domicile ? 'Nuit à ton domicile' + (nd.km != null && nd.km >= nd.seuil * 0.6 ? ' <span class="doux">(≈ ' + esc(Math.round(nd.km)) + ' km par la route)</span>' : '') : 'Nuit à ' + esc(vl) + (nd && nd.km != null && nd.km < nd.seuil * 1.4 ? ' <span class="doux">(≈ ' + esc(Math.round(nd.km)) + ' km du domicile)</span>' : ''); })()}${pl.coutHotel > 0 ? ' (hôtel ≈ ' + esc(euros(pl.coutHotel / pl.nuits)) + ')' : ''}</div>` : '';
-        return `<div class="jour">${esc(new Date(j.t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }))}</div>${lignes}${dort}`;
+        return `<h3 class="mjJour"><span>Jour ${ij + 1}</span> ${esc(new Date(j.t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }))}</h3><ol class="mjFrise">${lignes}</ol>`;
       }).join('');
-      return `<div class="carte plan propC" id="plan${ip}"><div class="propBandeau">Proposition ${ip + 1}</div>
-        <div class="resume">≈ ${esc(euros(pl.net))} net${pl.parHeure != null ? ' · ' + esc(euros(pl.parHeure)) + '/h' : ''} · ${pl.etapes.length} mission${pl.etapes.length > 1 ? 's' : ''} · ${pl.nuits ? pl.nuits + ' nuit' + (pl.nuits > 1 ? 's' : '') : 'sans nuit'}</div>
-        <div class="bk bkC bkRen bilan"><div class="bkt">💶 BILAN</div>Prestations ${esc(euros(pl.prestations))} → net des missions ${esc(euros(pl.netMissions))} (cotisations et liaisons déduites)${pl.coutHotel > 0 ? ' − hôtel ' + esc(euros(pl.coutHotel)) : ''} − retour ${esc(euros(pl.retour.cout))} · ${esc(duree(pl.heures))} de travail et de trajets · ≈ ${esc(pl.liaisonKm)} km de liaisons</div>
-        ${jours}</div>`;
+      const tuile = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
+      return `<details class="carte mjPlan" id="plan${ip}"${ip === 0 ? ' open' : ''}><summary><span class="mjRang">${ip === 0 ? '⭐ Recommandée' : 'Proposition ' + (ip + 1)}</span><span class="mjNet">${esc(rond(pl.net))} <small>net estimé</small></span><span class="mjRoute">${etapesVilles.map(esc).join(' → ')}</span>
+        <span class="mjTuiles">${tuile(pl.etapes.length, 'mission' + (pl.etapes.length > 1 ? 's' : ''))}${tuile(pl.nuits, 'nuit' + (pl.nuits > 1 ? 's' : '') + ' dehors')}${tuile(esc(rond(pl.parJour)), 'par jour')}${tuile(pl.parHeure != null ? esc(rond(pl.parHeure)) : '—', 'par heure')}</span></summary>
+        ${pl.trajets.length ? `<button class="second mjVerif" type="button" data-verif-plan="${ip}">🔎 Vérifier les transports réels</button><div data-verif-bilan="${ip}">${verifBilanHtml(pl)}</div>` : ''}
+        ${jours}
+        <details class="mjCalcul"><summary>💶 Détail du calcul</summary><dl><dt>Prestations</dt><dd>${esc(euros(pl.prestations))}</dd><dt>Net des missions, cotisations et liaisons déduites</dt><dd>${esc(euros(pl.netMissions))}</dd><dt>Trajet de retour</dt><dd>− ${esc(euros(pl.retour.cout))}</dd>${pl.coutHotel > 0 ? `<dt>Hôtel</dt><dd>− ${esc(euros(pl.coutHotel))}</dd>` : ''}<dt><b>Net estimé</b></dt><dd><b>${esc(euros(pl.net))}</b></dd><dt>Travail et trajets</dt><dd>${esc(duree(pl.heures))}</dd><dt>Liaisons</dt><dd>≈ ${esc(Math.round(pl.liaisonKm))} km</dd></dl></details></details>`;
     }).join('') + `<p class="doux">Estimation (distances à vol d’oiseau × 1,25, durées approximatives)${ecartes ? ' · écartées : ' + esc(ecartes) : ''}. Rien n’est réservé : prends chaque mission sur sa plateforme, en commençant par la plus proche.</p>`;
+    for (const b of box.querySelectorAll('[data-verif-plan]')) b.onclick = () => verifierPlan(res, Number(b.dataset.verifPlan), b);
+    brancherVerifPlans(res);
     for (const b of box.querySelectorAll('[data-plan]')) b.onclick = () => { const pl = res.plans[Number(b.dataset.plan)], i = Number(b.dataset.etape); detail(pl.etapes[i].mission, i > 0 ? G.coordonnees(pl.etapes[i - 1].mission, 'destination') : null); };
+  }
+  // 25/12/2026 : transports réels d'une proposition (mêmes moteurs, horaires et tarifs que la fiche mission).
+  // Lancé à la demande, une proposition à la fois : la recherche est lourde pour un téléphone.
+  let verifPlanSession = null;
+  function arreterVerifPlans() { if (verifPlanSession) { const s = verifPlanSession; verifPlanSession = null; s.dispose(); } }
+  const euroVerifie = j => { if (j?.price?.status === 'free') return 0; const a = j?.price?.status === 'verified' ? j.price.amounts : null; return a && Object.keys(a).length === 1 && Number.isFinite(a.EUR) ? a.EUR : null; };
+  function verifTrajetHtml(t) {
+    const v = t.verif; if (!v) return '';
+    if (v.etat === 'attente') return '<p class="doux">En attente de vérification…</p>';
+    if (v.etat === 'recherche') return '<p class="doux">Recherche des transports réels…</p>';
+    if (v.etat === 'aucun') return '<p class="erreur">Aucun transport trouvé dans ce créneau.</p><button type="button" class="second" data-sans-trajet="' + esc(t.de.cle + '>' + t.vers.cle) + '">Recalculer sans ce trajet</button>';
+    const j = v.journey, p = euroVerifie(j), am = j.price?.status === 'verified' ? Object.entries(j.price.amounts || {}).map(([c, x]) => x + ' ' + c).join(' + ') : '';
+    return '<p>' + (j.feasible ? '✅' : '🕒') + ' <b>' + esc(fmtDate(j.departure)) + ' → ' + esc(fmtDate(j.arrival)) + '</b> · ' + esc(p != null ? (p === 0 ? 'Gratuit' : euros(p)) : am || 'prix à confirmer') + (j.feasible ? '' : ' · horaire programmé, à confirmer le jour J') + '</p>' +
+      (j.legs || []).map(l => '<div class="doux">' + esc([l.mode, l.line, (l.from?.name || l.from || '') + ' → ' + (l.to?.name || l.to || '')].filter(Boolean).join(' · ')) + '</div>').join('');
+  }
+  function verifBilanHtml(pl) {
+    const l = pl.trajets, faits = l.filter(t => t.verif && ['ok', 'aucun'].includes(t.verif.etat)); if (!l.some(t => t.verif)) return '';
+    if (faits.length < l.length) return '<p class="doux">Transports vérifiés : ' + faits.length + ' / ' + l.length + '</p>';
+    const ko = l.filter(t => t.verif.etat === 'aucun').length; if (ko) return '<p class="erreur">' + ko + ' trajet' + (ko > 1 ? 's' : '') + ' sans transport trouvé : cette proposition n’est pas confirmée.</p>';
+    const prix = l.map(t => euroVerifie(t.verif.journey)), connus = prix.every(x => x != null), calc = connus && l.every(t => t.deduit || t.cout === prix[l.indexOf(t)]);
+    return '<p>✅ Tous les transports ont été trouvés.' + (connus ? ' Prix réel total : <b>' + esc(euros(prix.reduce((a, b) => a + b, 0))) + '</b> (estimé ' + esc(euros(pl.coutLiaisons)) + ').' : ' Au moins un prix reste à confirmer.') + (calc ? ' Net recalculé ≈ <b>' + esc(euros(pl.net + l.reduce((a, t, i) => a + (t.deduit ? t.cout - prix[i] : 0), 0))) + '</b>.' : '') + '</p>';
+  }
+  function brancherVerifPlans(res) {
+    for (const b of document.querySelectorAll('#pRes [data-sans-trajet]')) b.onclick = () => { etat.plan.interdits = [...new Set([...(etat.plan.interdits || []), b.dataset.sansTrajet])]; calculerPlanning(); };
+  }
+  function verifierPlan(res, ip, bouton) {
+    const Hub = window.CPTransportHub, pl = res.plans[ip], box = $('pRes'); if (!Hub || !pl || !box) return toast('Module Transports indisponible');
+    arreterVerifPlans();
+    for (const q of res.plans) for (const t of q.trajets) if (t.verif && !['ok', 'aucun'].includes(t.verif.etat)) t.verif = null;
+    const maj = () => { res.plans.forEach((q, i) => { q.trajets.forEach((t, k) => { const h = box.querySelector('[data-verif-trajet="' + i + '-' + k + '"]'); if (h) h.innerHTML = verifTrajetHtml(t); }); const h = box.querySelector('[data-verif-bilan="' + i + '"]'); if (h) h.innerHTML = verifBilanHtml(q); }); brancherVerifPlans(res); };
+    const exact = p => ['gps', 'adresse'].includes(p.precision), iso = t => new Date(t).toISOString();
+    const tasks = pl.trajets.map((t, k) => { t.verif = { etat: 'attente' }; return { label: 'Étape ' + k, from: { lat: Number(t.de.lat), lon: Number(t.de.lng) }, to: { lat: Number(t.vers.lat), lon: Number(t.vers.lng) }, fromName: t.de.nom, toName: t.vers.nom, fromCity: t.de.nom, toCity: t.vers.nom,
+      earliestDeparture: iso(t.plusTot), ...(t.vers.cle === 'domicile' ? {} : { latestArrival: iso(t.plusTard) }), marginMinutes: t.margeMin, exactTarget: exact(t.vers), approximateFrom: !exact(t.de), approximateTo: !exact(t.vers), approximateEndpoint: !exact(t.de) || !exact(t.vers), maxEarlyArrivalMinutes: 1440, lazy: true }; });
+    let router = null; try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: regionalFetch, maxRequests: 100, intervalMs: 1100 }), { storage: window.CPAccount?.storage }); } catch (_) {}
+    const finis = new Set(); let suivant = 0, session = null;
+    const lancer = () => { if (verifPlanSession !== session) return; if (suivant >= tasks.length) { arreterVerifPlans(); if (bouton.isConnected) { bouton.disabled = false; bouton.textContent = '🔎 Vérifier à nouveau les transports'; } return; } const k = suivant++; pl.trajets[k].verif = { etat: 'recherche' }; maj(); session.start(tasks[k].label); };
+    session = Hub.createSession({ tasks, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: Number(lireLocal('cp_marche_max_km', 3)), timeoutMs: 35000,
+      providers: Hub.makeProviders(window, { fetcher: regionalFetch, regionalEndpoint: window.CP_REGIONAL_ROUTING_ENDPOINT, nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {}, lyonCoachAccess: true, allowOTP: !!window.CP_OTP_ENDPOINT && !!window.CPOTPClient?.buildQuery, otpEndpoint: window.CP_OTP_ENDPOINT, otpQuery: window.CPOTPClient?.buildQuery }),
+      onUpdate: (label, v) => {
+        if (verifPlanSession !== session) return;
+        if (!box.isConnected) { arreterVerifPlans(); return; }
+        const k = tasks.findIndex(t => t.label === label), t = pl.trajets[k]; if (!t || k >= suivant || finis.has(k)) return;
+        const ok = [...(v.picks || []).map(p => p.journey), ...(v.others || [])].filter(j => { const d = Date.parse(j?.departure), a = Date.parse(j?.arrival); return (j?.feasible || j?.scheduled) && Number.isFinite(d) && Number.isFinite(a) && d >= t.plusTot && a + t.margeMin * 60000 <= t.plusTard; });
+        // Trajet confirmé d'abord, puis le moins cher au prix prouvé, puis le plus court.
+        ok.sort((x, y) => (y.feasible ? 1 : 0) - (x.feasible ? 1 : 0) || (euroVerifie(x) ?? 1e6) - (euroVerifie(y) ?? 1e6) || (Date.parse(x.arrival) - Date.parse(x.departure)) - (Date.parse(y.arrival) - Date.parse(y.departure)));
+        if (ok[0]) t.verif = { etat: v.done ? 'ok' : 'recherche', journey: ok[0] };
+        if (v.done) { finis.add(k); if (!ok[0]) t.verif = { etat: 'aucun' }; maj(); queueMicrotask(lancer); }
+      } });
+    verifPlanSession = session; bouton.disabled = true; bouton.textContent = 'Vérification en cours…'; maj(); lancer();
   }
   // V90 : alerte → sa mission (fiche avec « Faire le devis »).
   const missionDeAlerte = a => a && a.external_id ? etat.missions.find(m => m.platform === a.platform && String(m.external_id) === String(a.external_id) && (a.type === 'mission_acceptee' || a.type === 'mission_modifiee' || a.type === 'mission_annulee' ? m.kind === 'acceptee' : m.kind !== 'acceptee')) || null : null;
