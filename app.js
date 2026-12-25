@@ -1848,7 +1848,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const duree = x => { const n = Math.round(x * 60); return n < 60 ? n + ' min' : Math.floor(n / 60) + ' h' + (n % 60 ? ' ' + String(n % 60).padStart(2, '0') : ''); };
     const heures = j ? (Date.parse(j.arrival) - Date.parse(j.departure)) / 3600000 : t.heures;
     const modes = [...new Set((j?.legs || []).filter(l => l.kind !== 'walk' && l.mode !== 'walk').map(l => (MODES_FRISE[l.kind === 'scooter' ? l.kind : l.mode] || ['🚏'])[0]))].join(' ');
-    const note = j ? (modes ? modes + ' · ' : '') + (prix != null ? (prix === 0 ? 'Gratuit' : euros(prix)) : j.price?.status === 'a_confirmer' ? j.price.label : 'prix à confirmer') + (j.feasible ? '' : j.toVerify ? ' · ⚠️ à vérifier' : ' · horaire à confirmer')
+    const note = j ? (modes ? modes + ' · ' : '') + (prix != null ? (prix === 0 ? 'Gratuit' : euros(prix)) : j.price?.status === 'a_confirmer' ? j.price.label : 'prix à confirmer') + (j.feasible ? '' : j.toVerify ? ' · ⚠️ à vérifier' + (j.marcheLongue ? ' : ' + j.marcheLongue + ' km à pied' : '') : ' · horaire à confirmer')
       : !v ? 'Horaire estimé, à vérifier' : v.etat === 'aucun' ? 'Horaire estimé' : v.etat === 'recherche' ? '⏳ recherche…' : '⏳ en attente';
     const bloc = '<span class="mjBouts"><b>' + esc(h(depart) + ' ' + (t.de?.nom || '?')) + '</b><b>' + esc(h(arrivee) + (lendemain ? ' (+1 j)' : '') + ' ' + (t.vers?.nom || '?')) + '</b></span>' +
       '<span class="mjLigne"><span class="mjPastille">' + esc(duree(heures) + ' · ' + Math.round(t.km) + ' km') + '</span></span>' +
@@ -1934,6 +1934,10 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     let router = null; try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: regionalFetch, maxRequests: 100, intervalMs: 1100 }), { storage: window.CPAccount?.storage }); } catch (_) {}
     const finis = new Set(); let suivant = 0, session = null;
     const lancer = () => { if (verifPlanSession !== session) return; if (suivant >= pl.trajets.length) { arreterVerifPlans(); if (bouton.isConnected) { bouton.disabled = false; bouton.textContent = '🔎 Vérifier à nouveau les transports'; } return; } const k = suivant++; pl.trajets[k].verif = { etat: 'recherche' }; maj(); session.start('Étape ' + k); };
+    // 25/12/2026 (Laurent : « oui ») : sans rien d'autre, un trajet réel écarté seulement pour sa marche est montré,
+    // marqué « à vérifier » avec la distance calculée, au lieu de « Aucun transport ».
+    const replis = new Map(), kmPied = j => (Number(j.walkMeters || 0) / 1000).toFixed(1).replace('.', ',');
+    const repliMarche = (v, t) => (v.longWalkFallback || []).filter(j => { const d = Date.parse(j?.departure), a = Date.parse(j?.arrival); return Number.isFinite(d) && Number.isFinite(a) && d >= t.plusTot && a + t.margeMin * 60000 <= t.plusTard; }).map(j => ({ ...j, feasible: false, scheduled: false, toVerify: true, marcheLongue: kmPied(j) }));
     session = Hub.createSession({ tasks, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: Number(lireLocal('cp_marche_max_km', 3)), timeoutMs: 35000,
       providers: Hub.makeProviders(window, { fetcher: regionalFetch, regionalEndpoint: window.CP_REGIONAL_ROUTING_ENDPOINT, nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {}, lyonCoachAccess: true, allowOTP: !!window.CP_OTP_ENDPOINT && !!window.CPOTPClient?.buildQuery, otpEndpoint: window.CP_OTP_ENDPOINT, otpQuery: window.CPOTPClient?.buildQuery }),
       onUpdate: (label, v) => {
@@ -1945,8 +1949,9 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         ok.sort((x, y) => (y.feasible ? 1 : 0) - (x.feasible ? 1 : 0) || (x.toVerify ? 1 : 0) - (y.toVerify ? 1 : 0) || (euroVerifie(x) ?? 1e6) - (euroVerifie(y) ?? 1e6) || (Date.parse(x.arrival) - Date.parse(x.departure)) - (Date.parse(y.arrival) - Date.parse(y.departure)));
         const vus = new Set(), distincts = ok.filter(j => { const k = Math.round(Date.parse(j.departure) / 300000) + '|' + Math.round(Date.parse(j.arrival) / 300000); if (vus.has(k)) return false; vus.add(k); return true; });
         if (ok[0]) t.verif = { etat: v.done ? 'ok' : 'recherche', journey: ok[0], autres: distincts.slice(1) };
+        if (v.done && !ok[0]) replis.set(k, [...(replis.get(k) || []), ...repliMarche(v, t)]);
         if (v.done && !ok[0] && secours.has(k) && !label.endsWith(' bis')) { queueMicrotask(() => { if (verifPlanSession === session) session.start(label + ' bis'); }); return; }
-        if (v.done) { finis.add(k); if (!ok[0]) t.verif = { etat: 'aucun' }; maj(); queueMicrotask(lancer); }
+        if (v.done) { finis.add(k); if (!ok[0]) { const r = (replis.get(k) || []).sort((x, y) => x.walkMeters - y.walkMeters || (Date.parse(x.arrival) - Date.parse(x.departure)) - (Date.parse(y.arrival) - Date.parse(y.departure))); t.verif = r[0] ? { etat: 'ok', journey: r[0], autres: [] } : { etat: 'aucun' }; } maj(); queueMicrotask(lancer); }
       } });
     verifPlanSession = session; bouton.disabled = true; bouton.textContent = 'Vérification en cours…'; maj(); lancer();
   }
