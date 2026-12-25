@@ -10,7 +10,13 @@ la version produite par la construction."""
 import hashlib, json, os, subprocess, sys
 
 MANIFEST = 'data/gtfs/manifest.json'
-PATHS = ['data/gtfs', 'docs/VERIFICATION-RESEAUX.md']
+# 25/12/2026 : docs/VERIFICATION-RESEAUX.json manquait ici alors que le workflow le commit bien dans le
+# premier commit de l'étape « Publier » — dès que la boucle de nouvelle tentative passe par un
+# git reset --hard origin/<branche> (poussée concurrente pendant les ~30-45 min de construction, le cas
+# courant), ce fichier n'était PAS rejoué depuis `built` et redevenait l'ancienne version déjà sur la
+# branche : la vérification quotidienne committée restait périmée (ex. amp-referentiel encore marqué en
+# échec alors que le téléchargement avait réellement réussi dans cette même exécution).
+PATHS = ['data/gtfs', 'docs/VERIFICATION-RESEAUX.md', 'docs/VERIFICATION-RESEAUX.json']
 
 
 def git(*args):
