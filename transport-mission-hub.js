@@ -4484,6 +4484,12 @@ function makeProviders(r,opts={}){
    // en-dessous, aucune garantie de faisabilité réelle (quai différent, etc.), donc on ne descend pas plus bas.
    const answers=await Promise.allSettled(offsets.map(m=>r.CPSncfFallback.plan({from:{name:task.fromCity||'',point:pt(task.from)},to:{name:task.toCity||'',point:pt(task.to)},
     when:new Date(base+m*60000).toISOString(),arriveBy:w.arriveBy,earliestDeparture:Number.isFinite(earliest)?new Date(earliest).toISOString():undefined,limit:40,transferMinutes:5,signal,fetcher})));
+   // Étape multi jours (Laurent, 25/12/2026 : Nîmes → Saint-Vulbas sans aucun train) : « arriver avant » ne remonte
+   // que 12 h en arrière, donc la nuit seulement quand le rendez-vous est le matin. On cherche aussi les départs
+   // depuis le début du créneau (la veille en journée), toujours avec la même heure limite d'arrivée.
+   if(task.multiDay&&w.arriveBy&&Number.isFinite(earliest)&&base-earliest>43200000)
+    answers.push(...await Promise.allSettled([r.CPSncfFallback.plan({from:{name:task.fromCity||'',point:pt(task.from)},to:{name:task.toCity||'',point:pt(task.to)},
+     when:new Date(earliest).toISOString(),arriveBy:false,earliestDeparture:new Date(earliest).toISOString(),latestArrival:new Date(base).toISOString(),limit:40,transferMinutes:5,signal,fetcher})]));
    const successful=answers.filter(a=>a.status==='fulfilled').map(a=>a.value);
    if(!successful.length){
     // 22/12/2026 (Laurent : « ❌ SNCF : Calendrier SNCF non publié pour 2027-01-11 » affiché comme anomalie

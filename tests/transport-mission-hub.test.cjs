@@ -2930,3 +2930,13 @@ test('étape multi jours : un départ la veille du rendez-vous reste proposé', 
   assert.equal(hors(task), true);
   assert.equal(hors({ ...task, multiDay: true }), false);
 });
+
+test('étape multi jours : la SNCF cherche aussi les départs de la veille en journée', async () => {
+  const appels = [];
+  const P = H.makeProviders({ CPSncfFallback: { plan: async o => { appels.push(o); return { itineraries: [] }; } } }, {});
+  const base = { from: { lat: 43.8, lon: 4.36 }, to: { lat: 45.83, lon: 5.29 }, fromCity: 'Nîmes', toCity: 'Saint-Vulbas', earliestDeparture: '2026-12-28T07:00:00+01:00', latestArrival: '2026-12-29T08:00:00+01:00' };
+  await P.sncf.run(base); assert.equal(appels.filter(a => a.arriveBy === false).length, 0);
+  appels.length = 0; await P.sncf.run({ ...base, multiDay: true });
+  const veille = appels.filter(a => a.arriveBy === false);
+  assert.equal(veille.length, 1); assert.equal(veille[0].when, '2026-12-28T06:00:00.000Z'); assert.ok(veille[0].latestArrival);
+});
