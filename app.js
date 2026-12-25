@@ -2201,6 +2201,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     return '<div class="misTuiles">' + t.join('') + '</div>';
   }
   const detailReplie = corps => '<details class="misDetail"><summary>Détails du transport et du gain</summary>' + corps + '</details>';
+  // Les 6 meilleures sont visibles, toutes les autres restent accessibles en un appui.
+  function toutesMissions(cartes) {
+    const reste = cartes.slice(6);
+    return cartes.slice(0, 6).join('') + (reste.length ? '<details class="misDetail misPlus"><summary>Voir les ' + reste.length + ' autre' + (reste.length > 1 ? 's' : '') + ' mission' + (reste.length > 1 ? 's' : '') + '</summary>' + reste.join('') + '</details>' : '');
+  }
   function blocRetours(m) {
     const acceptees = planningMissions().filter(x => x.kind === 'acceptee');
     const res = RT.retours(missionAvecHoraires(missionForPlanning(m)), etat.missions.filter(estDisponible).map(missionAvecHoraires), etat.reglages, { acceptees: m.kind === 'acceptee' ? acceptees : acceptees.concat([m]) });
@@ -2279,8 +2284,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const ecartes = [[res.autreJour, 'un autre jour'], [res.tropTot, 'partent trop tôt'], [res.conflits, 'chevauchent ton agenda'], [res.horsZone, 'trop loin'], [res.tropTard, 'attente trop longue'], [res.passees, 'déjà passées']].filter(([k]) => k).map(([k, t]) => k + ' ' + t).join(', ');
     return `<div class="carte" id="retours">
       <p class="doux">Départ à moins de ${esc(r.rayon_retour_km ?? 60)} km de ${esc(m.to_city ? lieu(m, 'destination') : 'l’arrivée')}, même jour que l’arrivée, moyen de transport le moins cher qui arrive à temps (covoiturage, bus, train…, estimations), marge de sécurité ${esc(r.marge_minutes ?? 60)} min${res.finSource && res.finSource.estimee ? ', heure de livraison estimée' : ''}. Toutes plateformes.</p>
-      ${(n || extras.length) ? (() => { const L = res.compatibles.slice(0, 6).map((x, i) => [x, i]).concat(extras.map((x, k) => [x, baseIdx + k])), prox = L.filter(([x]) => estProche(x)), rappr = L.filter(([x]) => !estProche(x) && x.rapprocheKm >= 50), suite = L.filter(([x]) => !estProche(x) && !(x.rapprocheKm >= 50)), T = s => '<h2>' + s + '</h2>'; return (prox.length ? T('Retour possible vers le domicile') + prox.map(([x, i]) => item(x, i)).join('') : '') + (rappr.length ? T('Te rapproche de chez toi') + rappr.map(([x, i]) => item(x, i)).join('') : '') + (suite.length ? T('Mission à la suite possible') + suite.map(([x, i]) => item(x, i)).join('') : ''); })() : '<p>Aucun retour compatible pour l’instant.</p>'}
-      ${res.dateInconnue.length ? `<p class="doux">À vérifier (horaire non fourni) :</p>${res.dateInconnue.slice(0, 3).map((x, i) => item(x, n + i)).join('')}` : ''}
+      ${(n || extras.length) ? (() => { const L = res.compatibles.map((x, i) => [x, i]).concat(extras.map((x, k) => [x, baseIdx + k])), prox = L.filter(([x]) => estProche(x)), rappr = L.filter(([x]) => !estProche(x) && x.rapprocheKm >= 50), suite = L.filter(([x]) => !estProche(x) && !(x.rapprocheKm >= 50)), T = s => '<h2>' + s + '</h2>'; return (prox.length ? T('Retour possible vers le domicile') + toutesMissions(prox.map(([x, i]) => item(x, i))) : '') + (rappr.length ? T('Te rapproche de chez toi') + toutesMissions(rappr.map(([x, i]) => item(x, i))) : '') + (suite.length ? T('Mission à la suite possible') + toutesMissions(suite.map(([x, i]) => item(x, i))) : ''); })() : '<p>Aucun retour compatible pour l’instant.</p>'}
+      ${res.dateInconnue.length ? `<p class="doux">À vérifier (horaire non fourni) :</p>${toutesMissions(res.dateInconnue.map((x, i) => item(x, n + i)))}` : ''}
       ${ecartes ? `<p class="doux">Écartées : ${esc(ecartes)}.</p>` : ''}
       <p class="doux">Rien n’est réservé : ouvre la mission sur sa plateforme pour la prendre.</p></div>`;
   }
@@ -2362,7 +2367,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     box.outerHTML=blocAvants(m,h);
     brancherAvants();
     const current=document.getElementById('missionsAvant');
-    const candidates=(detail.avants||[]).slice();
+    const candidates=(detail.avants||[]).slice(0,6);   // même charge de routage qu’avant : les suivantes gardent la durée estimée
     const dureesAvant=Object.create(null);
     // Deux requêtes routières simultanées au maximum ; abandon si la fiche a changé.
     for(let i=0;i<candidates.length;i+=2){
@@ -2464,7 +2469,10 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if(!tasks.length)return;
     let router=null;try{router=Hub.cachedRouter(window.CPTransportWalking?.createRouter({fetcher:regionalFetch,maxRequests:100,intervalMs:1100}),{storage:window.CPAccount?.storage});}catch(_){}
     let next=0,active=0;const done=new Set();
-    const pump=()=>{while(box.isConnected&&active<2&&next<tasks.length){const task=tasks[next++];active++;session.start(task.label);}};
+    let limite=tasks.filter(t=>Number(t.label.split(' ')[1])<6).length;
+    const pump=()=>{while(box.isConnected&&active<2&&next<limite){const task=tasks[next++];active++;session.start(task.label);}};
+    const plus=box.querySelector('details.misPlus');
+    if(plus)plus.addEventListener('toggle',()=>{if(plus.open){limite=tasks.length;pump();}});
     const session=Hub.createSession({tasks,router,fareFor:leg=>window.CPTransportFareGrids?.fareFor(leg)||null,walkMaxKm:Number(lireLocal('cp_marche_max_km',3)),timeoutMs:35000,
       providers:Hub.makeProviders(window,{fetcher:regionalFetch,regionalEndpoint:window.CP_REGIONAL_ROUTING_ENDPOINT,nationalGTFSResources:window.CP_NATIONAL_GTFS_RESOURCES||{},allowOTP:!!window.CP_OTP_ENDPOINT&&!!window.CPOTPClient?.buildQuery,otpEndpoint:window.CP_OTP_ENDPOINT,otpQuery:window.CPOTPClient?.buildQuery}),
       onUpdate:(label,v)=>{
@@ -2520,16 +2528,16 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
   function blocAvants(m, dureeSansPeageH, dureesAvant) {
     const candidates=RT.avants(missionAvecHoraires(missionForPlanning(m)),etat.missions.filter(estDisponible).map(missionAvecHoraires),etat.reglages,{acceptees:planningMissions().filter(x=>x.kind==='acceptee'),dureeSansPeageH,dureesAvant});
-    detail.avants=candidates.slice(0,6);
+    detail.avants=candidates;
     const ligne=(l,v)=>'<div class="rd"><span>'+esc(l)+'</span><b>'+esc(v)+'</b></div>';
     return '<div class="carte" id="missionsAvant"><h2>Mission avant possible</h2><p class="doux">Livraison dans la fenêtre de disponibilité de la mission sélectionnée, à moins de '+esc(etat.reglages?.rayon_retour_km??60)+' km du départ, jonction et marge comprises, classées par gain horaire estimé. Toutes plateformes activées. Présélection estimative : horaires et prix des transports à confirmer.</p>'+
-      (detail.avants.length?detail.avants.map((x,i)=>{
+      (detail.avants.length?toutesMissions(detail.avants.map((x,i)=>{
         const c=x.mission,l=x.liaison;
         return '<div class="retourBloc"><button type="button" class="retour'+clsPlat(c.platform)+'" data-avant="'+i+'">'+plaqueW(c)+
           '<div class="haut"><span class="etiq">'+esc(PLATS[c.platform]||c.platform)+'</span><div class="prix">'+(c.fee!=null?esc(euros(c.fee)):'?')+'</div></div><div class="trajet">'+trajetHtml(c)+'</div><div class="verifLigne"><span class="verif">'+esc(verifPast(c))+'</span></div>'+
           bkDates(c,arriveeTxt(c))+friseLiaison(c.to_city||'arrivée',m.from_city||'départ',l)+tuilesMission(x.rentabilite,null)+'</button>'+detailReplie(bk('bkTr','💶 RENTABILITÉ — ESTIMATION',x.rentabilite?.connu?ligne('Net (jonction déduite)','≈ '+euros(x.rentabilite.net))+(x.rentabilite.parHeure?ligne('Par heure',euros(x.rentabilite.parHeure)+'/h'):'')+ligne('Non compris','trajet depuis chez toi'):ligne('Net','prix inconnu'))+bk('bkTr','TRANSPORT DE JONCTION — ESTIMATION',ligne('De → À',(c.to_city||'arrivée')+' → '+(m.from_city||'départ'))+ligne('Moyen',l.mode||'transport')+ligne('Distance','≈ '+l.km+' km')+ligne('Durée',duree(l.heures))+ligne('Coût estimé',euros(l.cout))+ligne(x.dureeAvantConfirmee?'Livraison précédente (sans péage + remise)':'Livraison précédente estimée',fmtDate(new Date(x.finMission).toISOString()))+ligne('Horaires des quatre établissements',x.horairesConfirmes?'Vérifiés':'Horaires d’ouverture à vérifier')+ligne('Première prise en charge proposée',fmtDate(new Date(x.pickupAvant).toISOString()))+ligne('Marge de sécurité',x.margeMinutes+' min')+ligne('Prêt après marge (estimé)',fmtDate(new Date(x.arrivee).toISOString()))+ligne('Prise en charge proposée',fmtDate(new Date(x.pickupPropose).toISOString()))+ligne('Prise en charge au plus tard'+(x.dureeCibleConfirmee?' (sans péage + remise)':' (estimation)'),fmtDate(new Date(x.pickupLimite).toISOString())))+
           bk('bkTr','TRANSPORT NON CONFIRMÉ','Horaires réels, adresse exacte et durée du convoyage à vérifier.'))+'<div class="bk bkTr" data-avant-transport="'+i+'">Transports réels à rechercher</div>'+liensTransports(c.to_city,c.to_department,m.from_city,m.from_department,'')+'</div>';
-      }).join(''):'<p>Aucune mission avant compatible trouvée avec les horaires renseignés.</p>')+ecartesAvant(candidates.ecartes)+'</div>';
+      })):'<p>Aucune mission avant compatible trouvée avec les horaires renseignés.</p>')+ecartesAvant(candidates.ecartes)+'</div>';
   }
   function blocHistorique(m) {
     const A = window.CPAgenda.analyser(etat.missions, etat.reglages), x = A.parCle[RT.cle(m)] || { conflits: [], etat: '' };
