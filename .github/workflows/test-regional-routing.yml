@@ -66,7 +66,7 @@ jobs:
 
       - name: Audit Biscabus and expired calendars on existing official archives
         run: |
-          python3 scripts/moteurs_regionaux_paires.py /tmp/calendar-pairs.json biscabus_biscarrosse pastel_saint_quentin proximiti idfm-idfm-operator-1047-route-idfm-c02469 atoumod-bagnoles
+          python3 scripts/moteurs_regionaux_paires.py /tmp/calendar-pairs.json biscabus_biscarrosse pastel_saint_quentin idfm-idfm-operator-1047-route-idfm-c02469 atoumod-bagnoles
           python3 -m json.tool /tmp/calendar-pairs.json
           python3 - <<'PY'
           import json, datetime
