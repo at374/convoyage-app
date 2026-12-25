@@ -14,7 +14,9 @@ test('un véhicule électrique ne reçoit jamais de calcul carburant', () => {
   const end = source.indexOf('const majConso =', start);
   assert.ok(start >= 0 && end > start);
   const fn = source.slice(start, end);
-  assert.match(fn, /if \(!V \|\| V\.ev \|\| !Number\.isFinite\(km\)\) return ''/);
+  // 25/12/2026 : un électrique reçoit un coût en kWh, et sort de la fonction avant tout calcul de carburant.
+  assert.ok(fn.indexOf('if (V.ev || (A && A.ev)) return txtElec(km, V, A);') > 0);
+  assert.ok(fn.indexOf('return txtElec(km, V, A)') < fn.indexOf('⛽ ≈'));
 });
 
 test('les liens des bornes de recharge sont affichés aussi pour le trajet sans péage', () => {

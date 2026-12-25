@@ -9,6 +9,8 @@ on:
     paths:
       - 'scripts/rafraichir_reseaux_importes.py'
       - 'scripts/surveiller_tarifs.py'
+      - 'scripts/maj_prix_recharge.py'
+      - 'scripts/maj_conso_electrique.py'
       - '.github/workflows/rafraichir-reseaux-et-tarifs.yml'
 permissions:
   contents: write
@@ -31,13 +33,19 @@ jobs:
         id: tarifs
         continue-on-error: true
         run: python3 scripts/surveiller_tarifs.py --alerte
+      - name: Prix des bornes de recharge
+        continue-on-error: true
+        run: python3 scripts/maj_prix_recharge.py
+      - name: Base des consommations électriques
+        continue-on-error: true
+        run: python3 scripts/maj_conso_electrique.py
       - name: Publier
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          git add -- data/gtfs data/surveillance-tarifs.json docs/RAFRAICHISSEMENT-RESEAUX.md docs/SURVEILLANCE-TARIFS.md
+          git add -- data/gtfs data/prix-recharge.json data/conso-electrique.json data/surveillance-tarifs.json docs/RAFRAICHISSEMENT-RESEAUX.md docs/SURVEILLANCE-TARIFS.md
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

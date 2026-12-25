@@ -1,0 +1,9 @@
+{
+ "schemaVersion": 1,
+ "currency": "EUR",
+ "unit": "kWh",
+ "date": "2026-12-23",
+ "min": 0.4,
+ "max": 0.69,
+ "source": "https://www.meilleurecharge.fr/barometre-prix"
+}
