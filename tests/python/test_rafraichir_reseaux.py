@@ -54,6 +54,17 @@ class Refresh(unittest.TestCase):
         self.assertIn('P,Q,2', self.transfers)
         self.assertNotIn('ailleurs', self.transfers)
 
+    def test_shared_source_is_split_once_per_network(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, 'src.zip')
+            gtfs(src, 9)
+            specs = {k: {'pattern': '^(?:%s)$' % a} for k, a in (('un', 'alpha'), ('deux', 'beta'))}
+            parts = r.split(src, specs, d)
+            with zipfile.ZipFile(parts['deux']) as z:
+                self.assertIn('TZ,09:00:00', z.read('stop_times.txt').decode())
+                self.assertNotIn('TL1', z.read('stop_times.txt').decode())
+                self.assertIn('Z,B', z.read('routes.txt').decode())
+
     def test_expired_source_keeps_published_file(self):
         status, times, _ = self.run_once(9, days=1)
         self.assertEqual(status['alpha'][0], 'conservé')

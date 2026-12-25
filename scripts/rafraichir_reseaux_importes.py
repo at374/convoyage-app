@@ -148,16 +148,69 @@ def rebuild(source, spec, before, previous_bounds, original=None):
     return data, {'bounds': bounds, 'routes': routes, 'trips': trips, 'stop_times': times, 'stops': stops}
 
 
-def prefilter(path, specs):
-    """Source partagée par beaucoup de réseaux (IDFM) : une seule réduction préalable aux agences voulues."""
-    pattern = '|'.join('(?:%s)' % s['pattern'] for s in specs)
-    routes = set().union(*(s['route_ids'] for s in specs)) if all(s.get('route_ids') for s in specs) else None
+def split(path, specs, folder):
+    """Source partagée par beaucoup de réseaux (IDFM : 92) : une seule lecture de chaque table, qui écrit une
+    petite archive par réseau. Relire la source entière pour chacun dépassait le temps alloué à la tâche."""
     with zipfile.ZipFile(path) as z:
-        data, info = regional.extract(z, {'pattern': pattern, 'route_ids': routes, 'horizon_days': max(HORIZONS),
-                                    'max_out': 400 * 1024 * 1024})
-    if data is None:
-        raise ValueError(info)
-    return data
+        afields, agencies = regional.read_table(z, 'agency.txt')
+        rfields, routes = regional.read_table(z, 'routes.txt')
+        by_route = collections.defaultdict(list)
+        own = {}
+        for key, spec in specs.items():
+            pattern = re.compile(spec['pattern'])
+            mine = [a for a in agencies if pattern.search(regional.norm(a.get('agency_name')))
+                    or pattern.search(regional.norm(a.get('agency_id')))]
+            ids = {a.get('agency_id') or '' for a in mine}
+            rows = [r for r in routes if ((r.get('agency_id') or '') in ids or (len(agencies) == 1 and not r.get('agency_id')))
+                    and (not spec.get('route_ids') or r['route_id'] in spec['route_ids'])]
+            own[key] = (mine, rows)
+            for r in rows:
+                by_route[r['route_id']].append(key)
+        tfields, trips = regional.read_table_filtered(z, 'trips.txt', lambda t: t['route_id'] in by_route)
+        by_trip = {t['trip_id']: by_route[t['route_id']] for t in trips}
+        own_trips, services = collections.defaultdict(list), collections.defaultdict(set)
+        for t in trips:
+            for key in by_route[t['route_id']]:
+                own_trips[key].append(t)
+                services[key].add(t['service_id'])
+        # stop_times : lu une seule fois, écrit au fil de l'eau (jamais matérialisé en mémoire)
+        stop_ids, handles, writers = collections.defaultdict(set), {}, {}
+        with z.open('stop_times.txt') as raw:
+            reader = csv.reader(io.TextIOWrapper(raw, encoding='utf-8-sig', newline=''))
+            header = next(reader)
+            trip_at, stop_at = header.index('trip_id'), header.index('stop_id')
+            for key in own:
+                handles[key] = open(os.path.join(folder, key + '.times'), 'w', encoding='utf-8', newline='')
+                writers[key] = csv.writer(handles[key], lineterminator='\n')
+                writers[key].writerow(header)
+            for row in reader:
+                for key in by_trip.get(row[trip_at] if row else None, ()):
+                    writers[key].writerow(row)
+                    stop_ids[key].add(row[stop_at])
+        for handle in handles.values():
+            handle.close()
+        sfields, stops = regional.read_table(z, 'stops.txt')
+        calendars = {name: regional.read_table(z, name) for name in ('calendar.txt', 'calendar_dates.txt')}
+        extras = {name: regional.read_table(z, name) for name in ('feed_info.txt', 'fare_attributes.txt', 'fare_rules.txt')}
+    result = {}
+    for key, (mine, rows) in own.items():
+        parents = {s.get('parent_station') for s in stops if s['stop_id'] in stop_ids[key] and s.get('parent_station')}
+        result[key] = os.path.join(folder, key + '.zip')
+        with zipfile.ZipFile(result[key], 'w', zipfile.ZIP_DEFLATED) as out:
+            regional.write_table(out, 'agency.txt', afields, mine)
+            regional.write_table(out, 'routes.txt', rfields, rows)
+            regional.write_table(out, 'trips.txt', tfields, own_trips[key])
+            out.write(os.path.join(folder, key + '.times'), 'stop_times.txt')
+            regional.write_table(out, 'stops.txt', sfields,
+                                 [s for s in stops if s['stop_id'] in stop_ids[key] or s['stop_id'] in parents])
+            for name, (fields, table) in calendars.items():
+                if fields:
+                    regional.write_table(out, name, fields, [r for r in table if r['service_id'] in services[key]])
+            for name, (fields, table) in extras.items():
+                if fields:
+                    regional.write_table(out, name, fields, table)
+        os.remove(os.path.join(folder, key + '.times'))
+    return result
 
 
 def main(only=None):
@@ -207,24 +260,26 @@ def main(only=None):
                     status[key] = ('conservé', str(exc)[:200])
             if not todo:
                 continue
-            reducible = [t[1] for t in todo.values() if not t[1]['copy']]
-            shared = prefilter(path, reducible) if len(reducible) > 3 else None
-            for key, (old, spec, before) in todo.items():
-                entry = networks[key]
-                try:
-                    with zipfile.ZipFile(io.BytesIO(shared) if shared and not spec['copy'] else path) as source, \
-                            zipfile.ZipFile(path) as original:
-                        data, info = rebuild(source, spec, before, entry.get('bounds'), original)
-                    entry['source_sha256'], entry['refreshedAt'] = source_digest, now.isoformat()
-                    if content_digest(data) == content_digest(old):
-                        status[key] = ('inchangé', 'mêmes horaires')
-                        continue
-                    with open(os.path.join(DATA, entry['file']), 'wb') as f:
-                        f.write(data)
-                    entry.update(info, bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
-                    status[key] = ('actualisé', '%d lignes, %d courses' % (info['routes'], info['trips']))
-                except Exception as exc:
-                    status[key] = ('conservé', str(exc)[:200])
+            folder = tempfile.TemporaryDirectory()
+            reducible = {k: t[1] for k, t in todo.items() if not t[1]['copy']}
+            parts = split(path, reducible, folder.name) if len(reducible) > 3 else {}
+            with zipfile.ZipFile(path) as original:
+                for key, (old, spec, before) in todo.items():
+                    entry = networks[key]
+                    try:
+                        with zipfile.ZipFile(parts.get(key, path)) as source:
+                            data, info = rebuild(source, spec, before, entry.get('bounds'), original)
+                        entry['source_sha256'], entry['refreshedAt'] = source_digest, now.isoformat()
+                        if content_digest(data) == content_digest(old):
+                            status[key] = ('inchangé', 'mêmes horaires')
+                            continue
+                        with open(os.path.join(DATA, entry['file']), 'wb') as f:
+                            f.write(data)
+                        entry.update(info, bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+                        status[key] = ('actualisé', '%d lignes, %d courses' % (info['routes'], info['trips']))
+                    except Exception as exc:
+                        status[key] = ('conservé', str(exc)[:200])
+            folder.cleanup()
         except (Exception, SystemExit) as exc:
             gc.collect()
             for key in keys:
