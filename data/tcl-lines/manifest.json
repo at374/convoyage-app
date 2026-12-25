@@ -3,99 +3,99 @@
   "source": "https://www.data.gouv.fr/api/1/datasets/r/abebedc6-28cf-4e2e-9c64-db57a40156f8",
   "lines": {
     "102": {
-      "file": "37834f2f25762f23e1f74a53-a0b37aa2d06a9649.zip",
-      "sha256": "a0b37aa2d06a9649bedabafa1600d3b55967339fb1856d5628390be95f732e35",
+      "file": "37834f2f25762f23e1f74a53-76fa99ad83b5b078.zip",
+      "sha256": "76fa99ad83b5b0789defdea056d7e1e0bff7f8e2a238d66390ac488a7d2acc42",
       "trips": 425,
       "stops": 55,
       "routes": 1
     },
     "103": {
-      "file": "454f63ac30c8322997ef025e-b8ef001f1ffee545.zip",
-      "sha256": "b8ef001f1ffee545b78a72ac89559854858d6fa5762597f9cbb5f7d05f2d41a8",
+      "file": "454f63ac30c8322997ef025e-c7ba255cbdcea205.zip",
+      "sha256": "c7ba255cbdcea205c58f3ca5857cbba3177ff72e970cd386424c1bd36b15ddf0",
       "trips": 405,
       "stops": 76,
       "routes": 1
     },
     "104A": {
-      "file": "9f4b33cb6b83a2fe126dd433-60f7039390dc9860.zip",
-      "sha256": "60f7039390dc986057f1beb85b6eb1584c90ccaa8884fe42767fdd788408795c",
+      "file": "9f4b33cb6b83a2fe126dd433-7968813580e42c63.zip",
+      "sha256": "7968813580e42c63da4899d6684465596d0aabb95a8a8294062c8ed452dd6f79",
       "trips": 184,
       "stops": 28,
       "routes": 1
     },
     "104B": {
-      "file": "23cd26ef8535aab855568810-7c31e29d4db4e3d2.zip",
-      "sha256": "7c31e29d4db4e3d27c26abbc8e9161d17d6fecd1a3175f468ef6b632aafa2964",
+      "file": "23cd26ef8535aab855568810-e8828a4459c14dba.zip",
+      "sha256": "e8828a4459c14dba258662554e83a65e856776e8a4c13e12b2c640622e097160",
       "trips": 174,
       "stops": 23,
       "routes": 1
     },
     "105": {
-      "file": "1253e9373e781b7500266caa-c2e3d0a6024fc113.zip",
-      "sha256": "c2e3d0a6024fc113a402a616d798c5038418fc97d67dd0af5c2e52fa2f62360e",
+      "file": "1253e9373e781b7500266caa-4ede9b47451cbb41.zip",
+      "sha256": "4ede9b47451cbb415fb18952941df7316d0fdd7539c9a68340562e9f66b12d28",
       "trips": 172,
       "stops": 57,
       "routes": 1
     },
     "106": {
-      "file": "482d9673cfee5de391f97fde-a1bffa9724b7afd2.zip",
-      "sha256": "a1bffa9724b7afd2d92c3911df6d34e266bc77c5f9514bb03d7f06aaaf9ce0ef",
+      "file": "482d9673cfee5de391f97fde-1cbed70e41fe468e.zip",
+      "sha256": "1cbed70e41fe468e31795e0150bdae12147d85921df25b2809b799f7777b6cb8",
       "trips": 193,
       "stops": 42,
       "routes": 1
     },
     "106EX": {
-      "file": "7e4d0dd558f8c7f225930f9c-c4d23efdebfc16fb.zip",
-      "sha256": "c4d23efdebfc16fb5c11ea064fd857e64b189a6d647981777a53d61c0eae048f",
+      "file": "7e4d0dd558f8c7f225930f9c-c1a9d295e38fb9ed.zip",
+      "sha256": "c1a9d295e38fb9ed3ca0a5547667830b75b0b6d4fe6e6e5fc667ceba5bf7109a",
       "trips": 24,
       "stops": 27,
       "routes": 1
     },
     "107": {
-      "file": "3346f2bbf6c34bd2dbe28bd1-4e53e96cc9a10440.zip",
-      "sha256": "4e53e96cc9a104402914813921e22f977d2fb72f0ee1677c8350d1d086aac5cb",
+      "file": "3346f2bbf6c34bd2dbe28bd1-aa55c4dfa8566794.zip",
+      "sha256": "aa55c4dfa8566794e364fd6e60468c803ffac628b63da25bfa7d467878029aa9",
       "trips": 780,
       "stops": 40,
       "routes": 1
     },
     "108": {
-      "file": "9537f32ec7599e1ae953af6c-799dac39115017ea.zip",
-      "sha256": "799dac39115017ea93ffd4e3fb6cc0f22e01c7b866cd249941f045facda85f73",
+      "file": "9537f32ec7599e1ae953af6c-1a5d9a2a635a1334.zip",
+      "sha256": "1a5d9a2a635a13348263b85ff7037d9f6f301ae46a60f6299c3ee763c65b0b24",
       "trips": 345,
       "stops": 34,
       "routes": 1
     },
     "109": {
-      "file": "0fd42b3f73c448b34940b339-b4fd5e28379786d9.zip",
-      "sha256": "b4fd5e28379786d96cc2327a1baaaa06b5f8c7f0f96f05297c8d37a31df83db0",
+      "file": "0fd42b3f73c448b34940b339-5c11d76503469885.zip",
+      "sha256": "5c11d765034698851d2ea7afcaf0f9e63bc69ebdb3025529ae9a3fbcfff66b65",
       "trips": 664,
       "stops": 48,
       "routes": 1
     },
     "110": {
-      "file": "9bdb2af6799204a299c60399-80090ba2d5c4b303.zip",
-      "sha256": "80090ba2d5c4b3037e46d12a12674b2ed30b2a1768a955ee835ac69d275a19f5",
+      "file": "9bdb2af6799204a299c60399-aab4fb66da8d0c04.zip",
+      "sha256": "aab4fb66da8d0c04c48bdb87700a284a541c69df1b725fe06189b2582ebfca9d",
       "trips": 89,
       "stops": 22,
       "routes": 1
     },
     "110EX": {
-      "file": "fb6644ba2b1676a0bf33ecbc-61f88264c8bc231e.zip",
-      "sha256": "61f88264c8bc231ee8bd81cd6a4b64f4dfcc5180ac19293a26e80f4d41d496bd",
+      "file": "fb6644ba2b1676a0bf33ecbc-dbc11b74c5ea1072.zip",
+      "sha256": "dbc11b74c5ea107267f75427a7e0a25791fffbe3a8d0f2cb2d462f34ffd6ce8e",
       "trips": 63,
       "stops": 8,
       "routes": 1
     },
     "111": {
-      "file": "f6e0a1e2ac41945a9aa7ff8a-4e9449e108881d6b.zip",
-      "sha256": "4e9449e108881d6bebe4017239ee483d38fcd94cfc6b304a43caf183a50c2cac",
+      "file": "f6e0a1e2ac41945a9aa7ff8a-288f943fe0e5d22a.zip",
+      "sha256": "288f943fe0e5d22a54df9ebaffb9a3b4ac6c339c32e4a8466cde84804907bce1",
       "trips": 210,
       "stops": 63,
       "routes": 1
     },
     "112": {
-      "file": "b1556dea32e9d0cdbfed038f-c904ca719231a1a2.zip",
-      "sha256": "c904ca719231a1a27f84543576763fb3cf503842f461fd160e64b03b68e3297f",
+      "file": "b1556dea32e9d0cdbfed038f-187ce2e9c76f40b0.zip",
+      "sha256": "187ce2e9c76f40b0f6912ae7947531bd5ec2b9df279ccc3c2d81b7e22f80e6a9",
       "trips": 391,
       "stops": 87,
       "routes": 1
@@ -108,267 +108,267 @@
       "routes": 1
     },
     "114": {
-      "file": "9f1f9dce319c4700ef28ec8c-439c43ecfaec6400.zip",
-      "sha256": "439c43ecfaec64001ec177445c35f644b694cc58f440755d4d7974bbcfb5814a",
+      "file": "9f1f9dce319c4700ef28ec8c-d23852fe6da2e8c9.zip",
+      "sha256": "d23852fe6da2e8c916c7d37352a00e894f7e3bd0a0159cfcc1fef34bdbfe17b9",
       "trips": 551,
       "stops": 46,
       "routes": 1
     },
     "115": {
-      "file": "28dae7c8bde2f3ca608f86d0-e3d7b9290fd71c48.zip",
-      "sha256": "e3d7b9290fd71c48e60d7531ce894f9ae028b17c4cbf98de7d1496b1789d786b",
-      "trips": 793,
+      "file": "28dae7c8bde2f3ca608f86d0-2c50ab2f98ccf780.zip",
+      "sha256": "2c50ab2f98ccf7800241717cafa50eca26d78b537156d7f7fb6bcb6edb65b755",
+      "trips": 627,
       "stops": 68,
       "routes": 1
     },
     "116": {
-      "file": "e5b861a6d8a966dfca7e7341-8aae8826c9146c0b.zip",
-      "sha256": "8aae8826c9146c0b5905cc0bb06dee8a07e87b3e693cf1c9825e8daedde1ea67",
+      "file": "e5b861a6d8a966dfca7e7341-a73e71c382251e78.zip",
+      "sha256": "a73e71c382251e7803600fd7774f2ec95b08ff6114e3301ecc88e443ec354d35",
       "trips": 408,
       "stops": 32,
       "routes": 1
     },
     "117": {
-      "file": "2ac878b0e2180616993b4b6a-c60992ae3323c50b.zip",
-      "sha256": "c60992ae3323c50b86c5b01ace38beafddcfb0ee22a3ab32308a014357bf6579",
+      "file": "2ac878b0e2180616993b4b6a-346a024bbd472cb6.zip",
+      "sha256": "346a024bbd472cb607fd8d4e3b964fdfad9d8f1761c455f787981ba894935a74",
       "trips": 349,
       "stops": 79,
       "routes": 1
     },
     "118": {
-      "file": "85daaf6f7055cd5736287fae-d41a893bcaf47903.zip",
-      "sha256": "d41a893bcaf47903cd65ef9c716c4b7cceb7b9dd192ff54939f951c6d83c1c11",
+      "file": "85daaf6f7055cd5736287fae-9bb0eb8e3548641b.zip",
+      "sha256": "9bb0eb8e3548641b9ab2b34505bbaa7aae3b72b3a5baaef2b95af9ae1a8d490a",
       "trips": 354,
       "stops": 48,
       "routes": 1
     },
     "119": {
-      "file": "3038bfb575bee6a0e61945ef-986062fbbbd155a6.zip",
-      "sha256": "986062fbbbd155a6edf4370aeef207c6f6f8466a9a8da94428c812cf937afb20",
+      "file": "3038bfb575bee6a0e61945ef-000b32551352b427.zip",
+      "sha256": "000b32551352b427675de0d03b158ca1e7cf71260c20dd5e9607b73d0609d138",
       "trips": 484,
       "stops": 65,
       "routes": 1
     },
     "120": {
-      "file": "2abaca4911e68fa9bfbf3482-94d8355eb154aa5c.zip",
-      "sha256": "94d8355eb154aa5cf9fd4d1b07887d56173cba193c582367caffb8a096dc371b",
+      "file": "2abaca4911e68fa9bfbf3482-6c0c3bf0f8a9131c.zip",
+      "sha256": "6c0c3bf0f8a9131c1d70b62231e4959ac82140ef9b338c6d82910bd085bbd9ad",
       "trips": 448,
       "stops": 49,
       "routes": 1
     },
     "121": {
-      "file": "89aa1e580023722db67646e8-3ab1192244ecf200.zip",
-      "sha256": "3ab1192244ecf200fd006780b37b8fdc2268723ce026fd75a14c9d102e420b8e",
+      "file": "89aa1e580023722db67646e8-3f274047a5d5ec6e.zip",
+      "sha256": "3f274047a5d5ec6edfc65ac62fdc521ed3cea1e60900525ae7c3f78139839fe5",
       "trips": 305,
       "stops": 85,
       "routes": 1
     },
     "122": {
-      "file": "1be00341082e25c4e251ca67-4b8d9cc079d60e8e.zip",
-      "sha256": "4b8d9cc079d60e8ee7e8939fb6fa43988ed9170cc177810afab74c2d98c8107f",
+      "file": "1be00341082e25c4e251ca67-9b4a50e84eb94c4f.zip",
+      "sha256": "9b4a50e84eb94c4f598d13cc11e1b11afc05c7b74bfbb9bb041d040c52b53534",
       "trips": 278,
       "stops": 33,
       "routes": 1
     },
     "123": {
-      "file": "a665a45920422f9d417e4867-fb6c31609f76cba4.zip",
-      "sha256": "fb6c31609f76cba41879b351dfe96d0d555fe8a07c6fec64e568c656f61f595c",
+      "file": "a665a45920422f9d417e4867-43e3f7c456bfe39b.zip",
+      "sha256": "43e3f7c456bfe39ba7893d3cd5fe546b1f2e9af6a1c8043a597771be331c3680",
       "trips": 46,
       "stops": 37,
       "routes": 1
     },
     "124": {
-      "file": "6affdae3b3c1aa6aa7689e9b-4f627488e2f6c59d.zip",
-      "sha256": "4f627488e2f6c59d7f8e47d3f9530171f1caf4480ccdcf5c43c9578db68cc3b1",
+      "file": "6affdae3b3c1aa6aa7689e9b-361a010157a099d2.zip",
+      "sha256": "361a010157a099d241b42a98181dad974b164485c47a7a44cba5ec864718816e",
       "trips": 308,
       "stops": 49,
       "routes": 1
     },
     "125": {
-      "file": "0f8ef3377b30fc47f96b4824-337a7a60da8dd9ed.zip",
-      "sha256": "337a7a60da8dd9ed52393ad4d46d3907300cf9f6143234daef1d8abcdcc93bb9",
+      "file": "0f8ef3377b30fc47f96b4824-6eda73e6b2164be0.zip",
+      "sha256": "6eda73e6b2164be09fc62d961efeccda2c347872e7bcec7f0acacf8e96c2b875",
       "trips": 541,
       "stops": 44,
       "routes": 1
     },
     "126": {
-      "file": "65a699905c02619370bcf920-526e31e6e2ef2939.zip",
-      "sha256": "526e31e6e2ef2939b51c0ad15d2800d8107b903946fdadde717b338bcf789576",
+      "file": "65a699905c02619370bcf920-e02a3bc34fdc981b.zip",
+      "sha256": "e02a3bc34fdc981b82e4ab71a5957eff943bb836b28145b79dc436008fa9fb62",
       "trips": 291,
       "stops": 56,
       "routes": 1
     },
     "127": {
-      "file": "922c7954216ccfe7a61def60-fc0c3c59a9298420.zip",
-      "sha256": "fc0c3c59a92984207e86dd5efff3426e6651faf99e72f408305b35ece5b96f6c",
+      "file": "922c7954216ccfe7a61def60-ef84e4007842f75e.zip",
+      "sha256": "ef84e4007842f75e07389b5a005e4d87ee655cfd32bfce2cf87dba8baa33907b",
       "trips": 212,
       "stops": 29,
       "routes": 1
     },
     "128": {
-      "file": "2747b7c718564ba5f066f052-13d50888701a0fc1.zip",
-      "sha256": "13d50888701a0fc14cdd9e16a1e57edf6fa3d75badc49e056a852212e3e0e1b4",
+      "file": "2747b7c718564ba5f066f052-6d983815ab2e2740.zip",
+      "sha256": "6d983815ab2e27401a5a52c36bd44857bb67dcb89e4537949b18bf538fbe9f71",
       "trips": 188,
       "stops": 63,
       "routes": 1
     },
     "130": {
-      "file": "38d66d9692ac590000a91b03-cd0bfd2deb858c4d.zip",
-      "sha256": "cd0bfd2deb858c4d7c5bc10b018ab5d2fde63c4c275d34ab060e45095177c548",
+      "file": "38d66d9692ac590000a91b03-5b78a410a87df902.zip",
+      "sha256": "5b78a410a87df9020337c4d769bdb755452da5b66fb2c65b1b716bd336d65297",
       "trips": 20,
       "stops": 13,
       "routes": 1
     },
     "131": {
-      "file": "eeca91fd439b6d5e827e8fda-4116edd11c7eb92d.zip",
-      "sha256": "4116edd11c7eb92d78d8096fd43a344cf1387ad0aa2d083201c2352bc6ebfce8",
+      "file": "eeca91fd439b6d5e827e8fda-d573d487555c9ece.zip",
+      "sha256": "d573d487555c9ecee6ee7d2ba6dff0b498de5eb01cf0780307098859470b1844",
       "trips": 10,
       "stops": 54,
       "routes": 1
     },
     "132": {
-      "file": "dbb1ded63bc70732626c5dfe-bb97abea9c60ee98.zip",
-      "sha256": "bb97abea9c60ee985c31c0543f66fb79c643af2e004885a04a23e81d92aef24c",
+      "file": "dbb1ded63bc70732626c5dfe-12f770269cf532c7.zip",
+      "sha256": "12f770269cf532c7204f9349e38121d93a99e7476464f466faee2062e889c647",
       "trips": 65,
       "stops": 21,
       "routes": 1
     },
     "133": {
-      "file": "d2f483672c0239f6d7dd3c9e-ca3e68c2f974e83a.zip",
-      "sha256": "ca3e68c2f974e83a5bba375db6bb513aa3e16bdf6ce3534f5ecfc3810dfa32b4",
+      "file": "d2f483672c0239f6d7dd3c9e-4fbad279a111e9f1.zip",
+      "sha256": "4fbad279a111e9f13769391ec315cde0cd42df61fbd32638f1928fe3956acff2",
       "trips": 264,
       "stops": 43,
       "routes": 1
     },
     "134": {
-      "file": "5d389f5e2e34c6b0bad96581-71003b0d525bec10.zip",
-      "sha256": "71003b0d525bec10c0f02f59e645d4dbbff007cb5cf6f3b9d37d289ca0f53601",
+      "file": "5d389f5e2e34c6b0bad96581-d06f4a712b8b10a9.zip",
+      "sha256": "d06f4a712b8b10a9d9618635fcb995f8490d3a9c635de92c7dfd6dee20727584",
       "trips": 28,
       "stops": 29,
       "routes": 1
     },
     "135": {
-      "file": "13671077b66a29874a2578b5-968ba56a65ed4898.zip",
-      "sha256": "968ba56a65ed4898d9df882af3ce34532c239584ff79f1c1b657daf86408622f",
+      "file": "13671077b66a29874a2578b5-97ee3d0838b499ae.zip",
+      "sha256": "97ee3d0838b499ae827db3f02d19b59ac36cb05f4ad0534e6126946b2c9e9709",
       "trips": 76,
       "stops": 27,
       "routes": 1
     },
     "136": {
-      "file": "36ebe205bcdfc499a25e6923-06e083c3ec0443ec.zip",
-      "sha256": "06e083c3ec0443ec6b42dca17198770c864d696578266fee5a0b5f375f34040c",
+      "file": "36ebe205bcdfc499a25e6923-f67fba4f3deb6da3.zip",
+      "sha256": "f67fba4f3deb6da31e78388ce0f8685b11d92c1a9f62be4417689525016d24ea",
       "trips": 76,
       "stops": 31,
       "routes": 1
     },
     "137": {
-      "file": "d80eae6e96d148b3b2abbbc6-19bb59ad85433fa1.zip",
-      "sha256": "19bb59ad85433fa107b9fd85c19c3dbccc632042c5a2b0f79130d4817020741d",
+      "file": "d80eae6e96d148b3b2abbbc6-480d6f5c2e57740a.zip",
+      "sha256": "480d6f5c2e57740a312ea975af27b54bbce7634b03c843bae3f7954b3feace74",
       "trips": 10,
       "stops": 28,
       "routes": 1
     },
     "138": {
-      "file": "d6a4031733610bb080d0bfa7-5ca3f7808710b252.zip",
-      "sha256": "5ca3f7808710b25233ba12b4bb0bb081190f70e7883245e5f1aaaf6953e97950",
+      "file": "d6a4031733610bb080d0bfa7-01e8659de2827ca1.zip",
+      "sha256": "01e8659de2827ca18a5f35eb32635e940b6201c32ebeb55d49e3c2849553b690",
       "trips": 51,
       "stops": 14,
       "routes": 1
     },
     "139": {
-      "file": "8d27ba37c5d810106b55f3fd-f0f0cf2957e01998.zip",
-      "sha256": "f0f0cf2957e019988211af59d9a091fc635671a7342b8d0ac8e7d28026fa8da3",
+      "file": "8d27ba37c5d810106b55f3fd-57678852ca80ba5e.zip",
+      "sha256": "57678852ca80ba5e62140d63a7a44055a29fb14a122f38084b233fda10fe38b2",
       "trips": 48,
       "stops": 15,
       "routes": 1
     },
     "140": {
-      "file": "dbae772db29058a88f9bd830-a33b6862276b0f24.zip",
-      "sha256": "a33b6862276b0f24d95331b311cd14968f5f4e6d4874ff21ec85373cae69cb9f",
+      "file": "dbae772db29058a88f9bd830-9fe5cd9c86e32d56.zip",
+      "sha256": "9fe5cd9c86e32d568c48af96ab16d4838c33336b40e4f25dd874ab4476875cd8",
       "trips": 170,
       "stops": 51,
       "routes": 1
     },
     "141": {
-      "file": "2c7d5490e6050836f8f2f0d4-6cd85cb539b8d512.zip",
-      "sha256": "6cd85cb539b8d51224246b6b7da0278dcc5942ad9455ab63b2f81697d285f5f8",
+      "file": "2c7d5490e6050836f8f2f0d4-fa5eb7bc666312cb.zip",
+      "sha256": "fa5eb7bc666312cb5999102d1fcd409c5f1522e220a5cf80f78e03d4adb86812",
       "trips": 444,
       "stops": 19,
       "routes": 1
     },
     "142": {
-      "file": "d4ee9f58e5860574ca98e3b4-f50748fc7b0f0fc8.zip",
-      "sha256": "f50748fc7b0f0fc8d15afdf84d13e0a03f414373d7968cdfdcf29a194141427a",
+      "file": "d4ee9f58e5860574ca98e3b4-5adaf79912e14580.zip",
+      "sha256": "5adaf79912e145801cffb18e9f826709775ec5bd50844187e47bc1e1cde21000",
       "trips": 13,
       "stops": 17,
       "routes": 1
     },
     "143": {
-      "file": "d6f0c71ef0c88e45e4b3a211-fdcd1fcb19a7662c.zip",
-      "sha256": "fdcd1fcb19a7662c86d139a45c6c44076dad5b9026aa6cf044ed80873da736a6",
+      "file": "d6f0c71ef0c88e45e4b3a211-db47aa835bb5450f.zip",
+      "sha256": "db47aa835bb5450feb34e014a4d45e310a55da978a402debfff4af90cd111bcb",
       "trips": 233,
       "stops": 32,
       "routes": 1
     },
     "144": {
-      "file": "5ec1a0c99d428601ce42b407-04302da0d6903fba.zip",
-      "sha256": "04302da0d6903fba74beaaad7f85db070a30abb9123d125e9b3602998bfe4dbd",
+      "file": "5ec1a0c99d428601ce42b407-fc27f65f065945e5.zip",
+      "sha256": "fc27f65f065945e5bcf8b78db91632af0717a9024f487f20911a2217c439a71f",
       "trips": 82,
       "stops": 54,
       "routes": 1
     },
     "145": {
-      "file": "be47addbcb8f60566a3d7fd5-f0c4b31fd34e2ec6.zip",
-      "sha256": "f0c4b31fd34e2ec67f8e06fd4d1704892b3703ac2a19dda27f0be763e2cb6ab0",
+      "file": "be47addbcb8f60566a3d7fd5-34abc8c6f79e9f51.zip",
+      "sha256": "34abc8c6f79e9f516f77ca743d390776e7e6de63c25da6b00527201f0bf49bff",
       "trips": 50,
       "stops": 51,
       "routes": 1
     },
     "146": {
-      "file": "0a5b046d07f6f971b7776de6-7f808bdc2bb392d0.zip",
-      "sha256": "7f808bdc2bb392d0b8c5e0da69c39329d91b99cc900620783b70079f44ee6bd2",
+      "file": "0a5b046d07f6f971b7776de6-a95b1f7eb1dcff26.zip",
+      "sha256": "a95b1f7eb1dcff2640574051cb62af3ee20a0a15efbdd383832c2ef027e3602e",
       "trips": 41,
       "stops": 21,
       "routes": 1
     },
     "147": {
-      "file": "1d28c120568c10e19b9d8abe-6142a21ea7cba48a.zip",
-      "sha256": "6142a21ea7cba48a15c53a34df13abc283455afcacf25dee05eacc4f453cbcb0",
+      "file": "1d28c120568c10e19b9d8abe-fe9704dc9dd0f9e3.zip",
+      "sha256": "fe9704dc9dd0f9e302990aa72029c968839abc93c7fb15fc48b4292f81343294",
       "trips": 54,
       "stops": 30,
       "routes": 1
     },
     "148": {
-      "file": "ec2e990b934dde55cb873006-10b431e8f734f156.zip",
-      "sha256": "10b431e8f734f156103ec6128d3d16b798b8389ea4d67b5663440dafd34886b8",
+      "file": "ec2e990b934dde55cb873006-b2e6664c1ef65358.zip",
+      "sha256": "b2e6664c1ef653589453aa64d96cfcb99283ee11dca99af42a660cc172c94822",
       "trips": 38,
       "stops": 49,
       "routes": 1
     },
     "149": {
-      "file": "05ada863a4cf9660fd8c68e2-266ca4bc6890dd96.zip",
-      "sha256": "266ca4bc6890dd96b37f1854bfa924e5ad9dd4ef3f4badb1ac4e036acd7bc4bc",
+      "file": "05ada863a4cf9660fd8c68e2-5febd3451217fd54.zip",
+      "sha256": "5febd3451217fd54833bb8522e6bbb3c0b8f5fb30cfa36179d9691430b46368f",
       "trips": 50,
       "stops": 38,
       "routes": 1
     },
     "150": {
-      "file": "9ae2bdd7beedc2e766c6b765-0bf286e651cd33f1.zip",
-      "sha256": "0bf286e651cd33f1bcd44c12fa9e0711877e7ba763eb2389b016be650936117b",
+      "file": "9ae2bdd7beedc2e766c6b765-34038f4232984e93.zip",
+      "sha256": "34038f4232984e9393d847371668bece3665fcc50408952d5148d3301a0dc111",
       "trips": 66,
       "stops": 16,
       "routes": 1
     },
     "217": {
-      "file": "16badfc6202cb3f8889e0f27-4c16402e1b25d708.zip",
-      "sha256": "4c16402e1b25d7080580cd860be82335ec80f57897026cb09a8518f64feecb34",
+      "file": "16badfc6202cb3f8889e0f27-2a096773b61b39e6.zip",
+      "sha256": "2a096773b61b39e6dd7ec0cfac78ad9c330b4717f4c100e0c29590a715efd7cc",
       "trips": 93,
       "stops": 46,
       "routes": 1
     },
     "237": {
-      "file": "f0bc318fb8965cad8d73d578-41849e9caf016527.zip",
-      "sha256": "41849e9caf01652759bea30b6753d3d1d106ecf3a7a1ccdb22b6242c171093d1",
+      "file": "f0bc318fb8965cad8d73d578-de1c34d6746d6826.zip",
+      "sha256": "de1c34d6746d68264b49c79586f66a68f13bd815ad6d10addbcf010f791a9317",
       "trips": 88,
       "stops": 57,
       "routes": 1
@@ -381,8 +381,8 @@
       "routes": 1
     },
     "240": {
-      "file": "6af1f692e9496c6d0b668316-1ac89226ec6c3223.zip",
-      "sha256": "1ac89226ec6c3223c3185466e28cd98a5f9fd145e339152ed430694e468f5081",
+      "file": "6af1f692e9496c6d0b668316-283743c08e299147.zip",
+      "sha256": "283743c08e29914778efad7eb4580cff834c8168cf251baf7597e5960c1d9aa4",
       "trips": 55,
       "stops": 40,
       "routes": 1
@@ -458,15 +458,15 @@
       "routes": 1
     },
     "216": {
-      "file": "0f4121d0ef1df4c86854c7eb-482570e859d1b66d.zip",
-      "sha256": "482570e859d1b66dd780879c5ed1f7af9803ef2c57c1b78bc1ac5f085cd14cb3",
+      "file": "0f4121d0ef1df4c86854c7eb-52f6a54c733763a7.zip",
+      "sha256": "52f6a54c733763a77d62cf218c0a6b9c0e5989cecc97ae017af9e56ed455f6b5",
       "trips": 40,
       "stops": 19,
       "routes": 1
     },
     "164": {
-      "file": "3f9807cb9ae9fb6c30942af6-cf94018e67b9ed00.zip",
-      "sha256": "cf94018e67b9ed0013d7942320a4f5a1f37ed41bfee184ee9aa5a3fca221d9f3",
+      "file": "3f9807cb9ae9fb6c30942af6-89e40d98406eada5.zip",
+      "sha256": "89e40d98406eada56a77a2227a284924aa25b41b4c71a19d012778709b003451",
       "trips": 76,
       "stops": 39,
       "routes": 1
@@ -787,8 +787,8 @@
       "routes": 1
     },
     "JD378": {
-      "file": "0187208c93386186745df75d-34982f1468502fee.zip",
-      "sha256": "34982f1468502fee95e1181ac2a3725453fee9d4865a8b4288e0ff4395a263c2",
+      "file": "0187208c93386186745df75d-db6ebed8d6a450db.zip",
+      "sha256": "db6ebed8d6a450db8152f7ed2443e5a3d992b7b4ef7d7f747f74a209bfbaf1f2",
       "trips": 4,
       "stops": 47,
       "routes": 1
@@ -836,22 +836,22 @@
       "routes": 1
     },
     "230": {
-      "file": "a0eaec5a55dc2f5b2ba52301-5abc9793a8e952a5.zip",
-      "sha256": "5abc9793a8e952a5dd624d7d9d56c2e341b41a839b7e2bd94654c9cb00d424f5",
+      "file": "a0eaec5a55dc2f5b2ba52301-0de3e6b568d9e1a4.zip",
+      "sha256": "0de3e6b568d9e1a4eb44fef7d8c00a904836cbaa7a54a10da1d0e0e8b328bee8",
       "trips": 56,
       "stops": 34,
       "routes": 1
     },
     "232": {
-      "file": "835d5e8314340ab852a2f979-1386bdf5c1bd6f3f.zip",
-      "sha256": "1386bdf5c1bd6f3fe1984204844b67736d922cf8864a52891de41ca9a45cdfd1",
+      "file": "835d5e8314340ab852a2f979-00d2ba540ac1bc58.zip",
+      "sha256": "00d2ba540ac1bc586c88f673d012007c13e71d03fba2d4b1b76206d3ece14a84",
       "trips": 18,
       "stops": 11,
       "routes": 1
     },
     "248": {
-      "file": "766cb53c753baedac5dc7825-7ea353a5468e8398.zip",
-      "sha256": "7ea353a5468e839857766505f96dd998500f1aa8e4367183e5c47d47b3b6f709",
+      "file": "766cb53c753baedac5dc7825-6c6225daed012674.zip",
+      "sha256": "6c6225daed012674a3ea8cd05b0859a559caa4ccc16f69b9f3065597376bb73e",
       "trips": 110,
       "stops": 32,
       "routes": 1
@@ -871,57 +871,57 @@
       "routes": 1
     },
     "211": {
-      "file": "093434a3ee9e0a010bb2c2aa-6b514a53a50710fd.zip",
-      "sha256": "6b514a53a50710fdb26710335071b41da90cade0753f84b266555a9bd6340e5c",
+      "file": "093434a3ee9e0a010bb2c2aa-104f3504606a79b0.zip",
+      "sha256": "104f3504606a79b0cea6196cad543b5d8b1e7815c6b3f03ca46bf22cab2eba33",
       "trips": 140,
       "stops": 70,
       "routes": 1
     },
     "212": {
-      "file": "fa2b7af0a811b9acde602aac-4f55857fef99b3e9.zip",
-      "sha256": "4f55857fef99b3e958d8bf9081891fba8602c8e296860b7a1ef7105768309dd8",
+      "file": "fa2b7af0a811b9acde602aac-7aef44d8234566a0.zip",
+      "sha256": "7aef44d8234566a02ae97521621de9763ffe656b6b0722f7dfa815eeef32f07e",
       "trips": 220,
       "stops": 43,
       "routes": 1
     },
     "213": {
-      "file": "d48ff4b2f68a10fd7c86f185-58f3cae84a029c67.zip",
-      "sha256": "58f3cae84a029c67a3f957106b9823026bfebdc10ce90984876a9b6de694e016",
+      "file": "d48ff4b2f68a10fd7c86f185-a0e85235bb458dc0.zip",
+      "sha256": "a0e85235bb458dc04a6286dbac154dc49b5bb601359958f337f5b81fe7b89ac6",
       "trips": 188,
       "stops": 46,
       "routes": 1
     },
     "214": {
-      "file": "802b906a18591ead8a6dd809-cd8ce125bff798fa.zip",
-      "sha256": "cd8ce125bff798fae1df6cdb2fa87b21db3b740a680d300c9b9a83f75442e6d0",
+      "file": "802b906a18591ead8a6dd809-40d00c0507e5a388.zip",
+      "sha256": "40d00c0507e5a388a4043332e35814019ba0c3d4ebfc087a350a2d15865bc797",
       "trips": 188,
       "stops": 44,
       "routes": 1
     },
     "165": {
-      "file": "bc52dd634277c4a34a2d6210-f1dc5527b3ee76b8.zip",
-      "sha256": "f1dc5527b3ee76b87ad26aa43ff593773f0f92abbbdda3dbba90962506e485b3",
+      "file": "bc52dd634277c4a34a2d6210-d4532f32da23e0cd.zip",
+      "sha256": "d4532f32da23e0cd4ddf22f4330ad2b1f56d73078e48273d2dbac3138f2a24d2",
       "trips": 220,
       "stops": 61,
       "routes": 1
     },
     "220": {
-      "file": "36790ecd55c2030dc553685b-75ce8b3f3f4b4df9.zip",
-      "sha256": "75ce8b3f3f4b4df92081da8b1bc8ae3b65b48aca4da9df68a43309f0f051c5fd",
+      "file": "36790ecd55c2030dc553685b-de281cfb1ee08bc2.zip",
+      "sha256": "de281cfb1ee08bc2512110335413ef7014cb914b7c5cd911be87fe400a220808",
       "trips": 148,
       "stops": 88,
       "routes": 1
     },
     "245": {
-      "file": "011af72a910ac4acf367eef9-e1ad43029f9d2b42.zip",
-      "sha256": "e1ad43029f9d2b4239d0ecd907e090213d0fca66b1da25245252f4138d4fa236",
+      "file": "011af72a910ac4acf367eef9-fb610da6717b263f.zip",
+      "sha256": "fb610da6717b263f278fdeb3e8db29bfc775fd6543b3e0453c3487a3187a6389",
       "trips": 136,
       "stops": 70,
       "routes": 1
     },
     "C205": {
-      "file": "d7a867eebd98e42255d71b43-b91c17396c3cb334.zip",
-      "sha256": "b91c17396c3cb3347a96497b1ce10a1f3118b69c110bf7f47c858ef7ae6af81b",
+      "file": "d7a867eebd98e42255d71b43-05f1d6415dde0172.zip",
+      "sha256": "05f1d6415dde0172f1592ee72d8ec6f89f8f4a57612357570097aeaecae066ee",
       "trips": 80,
       "stops": 25,
       "routes": 1
@@ -1004,8 +1004,8 @@
       "routes": 1
     },
     "31": {
-      "file": "eb1e33e8a81b697b75855af6-f0cefc14b0eed263.zip",
-      "sha256": "f0cefc14b0eed2631b599aeab6eda333a08625b81e50db0abff9a414039d4680",
+      "file": "eb1e33e8a81b697b75855af6-3a1215ebecb4afff.zip",
+      "sha256": "3a1215ebecb4afff254634089d46d16bc9ea9e60d551fc0b4afcb2b273b00bc4",
       "trips": 1034,
       "stops": 52,
       "routes": 1
@@ -1326,8 +1326,8 @@
       "routes": 1
     },
     "33": {
-      "file": "c6f3ac57944a531490cd3990-93197a6e7e4b2c18.zip",
-      "sha256": "93197a6e7e4b2c18390cc1b3795520460d682b0deae45f3a2afaf974bcbf4409",
+      "file": "c6f3ac57944a531490cd3990-19fe542677d811fd.zip",
+      "sha256": "19fe542677d811fd5ddd5a9abace6101f8b6cdd0f173c0c63dec9448f2d3979d",
       "trips": 768,
       "stops": 74,
       "routes": 1
@@ -1340,85 +1340,85 @@
       "routes": 1
     },
     "35": {
-      "file": "9f14025af0065b30e47e23eb-be4b688083f96d7b.zip",
-      "sha256": "be4b688083f96d7b05d4465075f78adde785830eae114932f26ad33509affdef",
+      "file": "9f14025af0065b30e47e23eb-16e0b4263058fd12.zip",
+      "sha256": "16e0b4263058fd12595735450b382419c8d5242209d00232d8aa92e8ba308050",
       "trips": 364,
       "stops": 56,
       "routes": 1
     },
     "36": {
-      "file": "76a50887d8f1c2e930175542-6ba8dd058c47a51c.zip",
-      "sha256": "6ba8dd058c47a51c8965303ce5768566a2d2c96c7fd177bf94f46091f7ffc46c",
-      "trips": 1205,
+      "file": "76a50887d8f1c2e930175542-a0327cabab4045dd.zip",
+      "sha256": "a0327cabab4045ddba36b2487648b7fa2a77256cea608f6be73d10561344e02b",
+      "trips": 1074,
       "stops": 76,
       "routes": 1
     },
     "37": {
-      "file": "7a61b53701befdae0eeeffae-1b8d65eefb39ef81.zip",
-      "sha256": "1b8d65eefb39ef810a194f64432635883d3a157387065fb4f3c059f91ef699df",
-      "trips": 1316,
+      "file": "7a61b53701befdae0eeeffae-e06aaa6b72cc87e1.zip",
+      "sha256": "e06aaa6b72cc87e12c67d21b548573b30f0a894d10eba74b354cf2a67737d3a1",
+      "trips": 1161,
       "stops": 57,
       "routes": 1
     },
     "38": {
-      "file": "aea92132c4cbeb263e6ac2bf-0801ceaadeaf74a3.zip",
-      "sha256": "0801ceaadeaf74a3aad82a435965cc8f9e9a32d4aa6b739f412549e2a3bb8cea",
+      "file": "aea92132c4cbeb263e6ac2bf-c91b0a6b6d31a7ef.zip",
+      "sha256": "c91b0a6b6d31a7ef9c51100c65c4cf2e9095394ba353ebe7edb5dcc60e8fb235",
       "trips": 706,
       "stops": 35,
       "routes": 1
     },
     "39": {
-      "file": "0b918943df0962bc7a1824c0-ad3c0c8776d609f7.zip",
-      "sha256": "ad3c0c8776d609f7b295c995f33f006ee87633b65ac0058de471c57a7f21c5d1",
+      "file": "0b918943df0962bc7a1824c0-552171b5e19f0f45.zip",
+      "sha256": "552171b5e19f0f45bdaf65e15adb9b312918b160363eab55f3325cdeade34c32",
       "trips": 188,
       "stops": 47,
       "routes": 1
     },
     "40": {
-      "file": "d59eced1ded07f84c145592f-595a031877f1ca05.zip",
-      "sha256": "595a031877f1ca0571b946743d85142a4367610b521a70e0d193f3a7a7a09b35",
+      "file": "d59eced1ded07f84c145592f-9a0833b2b9f0eca2.zip",
+      "sha256": "9a0833b2b9f0eca260650db18010dd7926c4f2f3d3b3ee9ca83fd083798baf71",
       "trips": 371,
       "stops": 77,
       "routes": 1
     },
     "41": {
-      "file": "3d914f9348c9cc0ff8a79716-79f7e771449c5bbc.zip",
-      "sha256": "79f7e771449c5bbcc9009d642c79979d8b39dcfd91d7db6022c438ae1c6f8ee2",
+      "file": "3d914f9348c9cc0ff8a79716-cc22d009fb812baa.zip",
+      "sha256": "cc22d009fb812baa57724669ba3ba21c9bac0a063e5bfcfe3c885df88ddcd817",
       "trips": 1090,
       "stops": 48,
       "routes": 1
     },
     "222": {
-      "file": "9b871512327c09ce91dd649b-8ba7958149017ac5.zip",
-      "sha256": "8ba7958149017ac529c12a7abbe30064c8841f504f6fd8eb9001bfd079bd1ce4",
+      "file": "9b871512327c09ce91dd649b-555f9c9504320478.zip",
+      "sha256": "555f9c9504320478d87c464f59c0e1729de6fa31c4689347820f61f09f65cb52",
       "trips": 16,
       "stops": 46,
       "routes": 1
     },
     "241": {
-      "file": "749fc650cacb0f06547520d5-90f6001bf79afeb6.zip",
-      "sha256": "90f6001bf79afeb6d0cdccd0fecf44d6d2240e02aec9d41dc2b3fcc22069d846",
+      "file": "749fc650cacb0f06547520d5-1d9180b3e5894c0b.zip",
+      "sha256": "1d9180b3e5894c0bc1f64c9c02b177bb54b33edccbec7581b9462ef893ce5e97",
       "trips": 37,
       "stops": 25,
       "routes": 1
     },
     "243": {
-      "file": "72440a20f54075ac43f51a2c-19f22557dbd39a10.zip",
-      "sha256": "19f22557dbd39a10dfc24f8350bdfa3b058c4d4c36e75e9e25ac1bd43f8174ca",
+      "file": "72440a20f54075ac43f51a2c-059758fd53e51570.zip",
+      "sha256": "059758fd53e515704c38006219cde4c71044b9decdeeb34483719a877b01e613",
       "trips": 26,
       "stops": 32,
       "routes": 1
     },
     "247": {
-      "file": "396f804443825586c1283a27-a893b5f85ef9fcc1.zip",
-      "sha256": "a893b5f85ef9fcc1aa6d7c4983e30d5d129a54183d18258a1267c012fecfc7e9",
+      "file": "396f804443825586c1283a27-c0bf1f137c76b1f5.zip",
+      "sha256": "c0bf1f137c76b1f578953509e8fe506ee992b810ffc7f89d343e7711faab4cdc",
       "trips": 244,
       "stops": 49,
       "routes": 1
     },
     "285": {
-      "file": "a0d177b4967a6d99f4ff117d-3c7fc2fb89245965.zip",
-      "sha256": "3c7fc2fb89245965f03d113e701f788ecf001bfe470f00cd6802f905ef7c89a7",
+      "file": "a0d177b4967a6d99f4ff117d-bf375f552fa3a39a.zip",
+      "sha256": "bf375f552fa3a39a1b6422141f3ca894c951d53307bd568de2eb0679c92ee90c",
       "trips": 16,
       "stops": 18,
       "routes": 1
@@ -1585,8 +1585,8 @@
       "routes": 1
     },
     "JD532": {
-      "file": "c0050189fac620a2881503b8-479ae4efffc5062a.zip",
-      "sha256": "479ae4efffc5062a009affebf7a0282d88546bcb0ba57a44083deb082b6c3e1a",
+      "file": "c0050189fac620a2881503b8-2d112fabcdfc401b.zip",
+      "sha256": "2d112fabcdfc401b8c6d1866270a4c4b2a15293164d22177c4b4cdd2e83d93b0",
       "trips": 4,
       "stops": 25,
       "routes": 1
@@ -2054,8 +2054,8 @@
       "routes": 1
     },
     "C203": {
-      "file": "c2c503a7b40805f69ed1324e-3fbf02496c580956.zip",
-      "sha256": "3fbf02496c580956c716fc693fd510a65f6cb5aec38c6e130c0e424cdb2e76ce",
+      "file": "c2c503a7b40805f69ed1324e-5e1ff67c6e9d7fe3.zip",
+      "sha256": "5e1ff67c6e9d7fe31c040d44f5657f3e4e6881b75a84215f9d1a687211ae277e",
       "trips": 92,
       "stops": 47,
       "routes": 1
@@ -2236,8 +2236,8 @@
       "routes": 1
     },
     "C202": {
-      "file": "1ce846951063accf86661258-d42debb807cb39b7.zip",
-      "sha256": "d42debb807cb39b711cc73254679d0989f8eb6c6c6cbb398e48218a65d3febd0",
+      "file": "1ce846951063accf86661258-ce2fbbdc46acb260.zip",
+      "sha256": "ce2fbbdc46acb260fdc475b6ce27c8c847e1f7ff5f59e61d13f3f428376a9d52",
       "trips": 124,
       "stops": 28,
       "routes": 1
@@ -2264,43 +2264,43 @@
       "routes": 1
     },
     "43": {
-      "file": "44cb730c420480a0477b505a-fb542222147adec8.zip",
-      "sha256": "fb542222147adec885cfdc86167b0c4609ac3d5603e6e34f84b68d64e1fcdf25",
+      "file": "44cb730c420480a0477b505a-2879d2913b6599d7.zip",
+      "sha256": "2879d2913b6599d75d4bcd7ccc4d64203aaa124f0f1aae30d7d99046826a1330",
       "trips": 290,
       "stops": 81,
       "routes": 1
     },
     "44": {
-      "file": "71ee45a3c0db9a9865f7313d-717e615cd56f3896.zip",
-      "sha256": "717e615cd56f3896321f66b58995aba5ce1aedd2b4edd7c856508fe7b19e55df",
+      "file": "71ee45a3c0db9a9865f7313d-779676c31a8bca27.zip",
+      "sha256": "779676c31a8bca27cf7c905b1bfd27e42e31dda75af1bfa0b6561a2c4ecd2ed7",
       "trips": 20,
       "stops": 19,
       "routes": 1
     },
     "45": {
-      "file": "811786ad1ae74adfdd20dd03-c2a157ede12effdf.zip",
-      "sha256": "c2a157ede12effdf6b89b4cfec04294cf8a6a7e2d5659b65aeb38cc38dceb3a1",
+      "file": "811786ad1ae74adfdd20dd03-0067740ba592dd7f.zip",
+      "sha256": "0067740ba592dd7f275b512c50e9d6f196e643b0cfc116783c771271a3d51826",
       "trips": 647,
       "stops": 57,
       "routes": 1
     },
     "46": {
-      "file": "25fc0e7096fc653718202dc3-418d2715dad040be.zip",
-      "sha256": "418d2715dad040bef68d0d9884cfe79f57b98759199d99595c52e6a19bc47028",
+      "file": "25fc0e7096fc653718202dc3-70816cbbb14bcd92.zip",
+      "sha256": "70816cbbb14bcd92ddd23855739c4c93d370c9c332c1c43308caa32cd13c3349",
       "trips": 358,
       "stops": 31,
       "routes": 1
     },
     "49": {
-      "file": "0e17daca5f3e175f448bacac-cbf3d1c22f2bd234.zip",
-      "sha256": "cbf3d1c22f2bd234e6ec921cd14ca865b331d9a1a0ce229b0a2d4772676b4464",
+      "file": "0e17daca5f3e175f448bacac-08162e48a07a0137.zip",
+      "sha256": "08162e48a07a01375efeb2f61bd57c7a71f486eb6448aefcba283a612e77fca2",
       "trips": 479,
       "stops": 39,
       "routes": 1
     },
     "50": {
-      "file": "1a6562590ef19d1045d06c40-eeda68ea6c2e9446.zip",
-      "sha256": "eeda68ea6c2e94463c729977bf7b563547c91579d78d5fca96fd1d10fe128e91",
+      "file": "1a6562590ef19d1045d06c40-033a38e08fc8ead3.zip",
+      "sha256": "033a38e08fc8ead3aac61556f689f8c5ac98321fbef88275779af28ce7b42042",
       "trips": 122,
       "stops": 35,
       "routes": 1
@@ -2313,8 +2313,8 @@
       "routes": 1
     },
     "C204": {
-      "file": "014242352e2ebf89e63dc370-aebf042235075464.zip",
-      "sha256": "aebf042235075464c212fb0090bad1373ecf6b4b1eb1eba1b93020762a9d8f8d",
+      "file": "014242352e2ebf89e63dc370-84d5cf7d750d5c3f.zip",
+      "sha256": "84d5cf7d750d5c3fb0979f36952a022bf5f1c7c1273476532cd7b16ca0aeaff0",
       "trips": 122,
       "stops": 59,
       "routes": 1
@@ -2327,9 +2327,9 @@
       "routes": 1
     },
     "52": {
-      "file": "41cfc0d1f2d127b04555b724-672166ef004e559c.zip",
-      "sha256": "672166ef004e559c2fd6fcd9ab0716c2d71bbaf42e485eb317e8195efb84519b",
-      "trips": 784,
+      "file": "41cfc0d1f2d127b04555b724-ae076a6a37c025bc.zip",
+      "sha256": "ae076a6a37c025bc8852d7b6664e9710920a001f1cdee6b126be53862ad950b0",
+      "trips": 659,
       "stops": 74,
       "routes": 1
     },
@@ -2341,78 +2341,78 @@
       "routes": 1
     },
     "52EX": {
-      "file": "c746e40a2288dbff9d831588-840afdb7f0bdff3c.zip",
-      "sha256": "840afdb7f0bdff3c139f22749c8063844655d9d50f2228c52838b796bbd79db3",
-      "trips": 27,
+      "file": "c746e40a2288dbff9d831588-561b34ed6105b63e.zip",
+      "sha256": "561b34ed6105b63eecaf6dff9931c49072b25669b6f4b28bcaa07a99944c79cc",
+      "trips": 18,
       "stops": 9,
       "routes": 1
     },
     "54": {
-      "file": "2fca346db656187102ce806a-6d62aec264743c27.zip",
-      "sha256": "6d62aec264743c2718be26bb5ded073e9be72a6a7840c9411f2e954704341af0",
+      "file": "2fca346db656187102ce806a-31ff67c232e0c155.zip",
+      "sha256": "31ff67c232e0c155f11837f443a14cfc833309b76020d6fb2ca6cf8dbaf5c906",
       "trips": 428,
       "stops": 54,
       "routes": 1
     },
     "55": {
-      "file": "02d20bbd7e394ad5999a4ceb-8ed567d513f06596.zip",
-      "sha256": "8ed567d513f06596ee4e7484f203ac8ff84cda62bdcee6b9fac6e382a54f77bd",
+      "file": "02d20bbd7e394ad5999a4ceb-e9231ec5aaca0e47.zip",
+      "sha256": "e9231ec5aaca0e476ef27ae182cc861ea2de927eaeab715db05133e44085272d",
       "trips": 558,
       "stops": 49,
       "routes": 1
     },
     "57": {
-      "file": "c837649cce43f2729138e72c-9614153531564242.zip",
-      "sha256": "9614153531564242067fa5ce6f3e76a4ae624f0e6831679d08fc1c873f1539eb",
+      "file": "c837649cce43f2729138e72c-77d8bdddeede07ac.zip",
+      "sha256": "77d8bdddeede07ac00c330f8b2836bb957d14e4045847491b631b249a1c82c1b",
       "trips": 317,
       "stops": 52,
       "routes": 1
     },
     "59": {
-      "file": "3e1e967e9b793e908f8eae83-5ad7636f71360436.zip",
-      "sha256": "5ad7636f7136043678d1ded6fd493a9ae9b0af0997963780688df8980c2e2be4",
+      "file": "3e1e967e9b793e908f8eae83-9a47528839fb8929.zip",
+      "sha256": "9a47528839fb8929baf418ef3cd7db8a8b70dbdbafc095e9deb21ef7de3cef6a",
       "trips": 436,
       "stops": 59,
       "routes": 1
     },
     "60": {
-      "file": "39fa9ec190eee7b6f4dff110-09b7d8bb33868e02.zip",
-      "sha256": "09b7d8bb33868e0291ca889518712b55c9eabdb25c9187323c0d5c1cf2c2d724",
+      "file": "39fa9ec190eee7b6f4dff110-1aaf5d94f21d48b6.zip",
+      "sha256": "1aaf5d94f21d48b6ae9ff67d661d871af4acf60f9b0a755d49a1dcbd847d0e4f",
       "trips": 529,
       "stops": 58,
       "routes": 1
     },
     "151": {
-      "file": "8e612bd1f5d132a339575b8d-73a162c8a80156bb.zip",
-      "sha256": "73a162c8a80156bb9380dbc04bae002c9c62f626d0814ca9650cd978d72e1ae1",
+      "file": "8e612bd1f5d132a339575b8d-ba2b3752733a8482.zip",
+      "sha256": "ba2b3752733a8482979b1658fbc90f113bf29484cf3d0849c2fd70be6322807a",
       "trips": 386,
       "stops": 52,
       "routes": 1
     },
     "152": {
-      "file": "043066daf2109523a7490d4b-5d959cf76348a298.zip",
-      "sha256": "5d959cf76348a29869e7a71d6c1f683c83abf8973224d384885f6de251251075",
+      "file": "043066daf2109523a7490d4b-a3dd2eb69596ee42.zip",
+      "sha256": "a3dd2eb69596ee42cb976ebf6d979ed25afcde9894e4928fac4987496596b2d4",
       "trips": 270,
       "stops": 66,
       "routes": 1
     },
     "153": {
-      "file": "620c9c332101a5bae955c66a-2226cb9fd3fa8334.zip",
-      "sha256": "2226cb9fd3fa833493bbd908a074e2c4245dee4f1a831cced63c44c0f18b9327",
+      "file": "620c9c332101a5bae955c66a-8a858f67e8de0da7.zip",
+      "sha256": "8a858f67e8de0da72d3c6032d4190c4df33ec186320bb79c18b4c11ce6c78a27",
       "trips": 323,
       "stops": 45,
       "routes": 1
     },
     "154": {
-      "file": "1d0ebea552eb43d0b1e1561f-0a053e1383663e28.zip",
-      "sha256": "0a053e1383663e2851d95126b52c516aabf7e026b6aca5f0d6d600e3337290db",
+      "file": "1d0ebea552eb43d0b1e1561f-cce68660dac6cf1d.zip",
+      "sha256": "cce68660dac6cf1de4d4259c829b2b1293be1028380dfdc1cbaca3b5cefa83ca",
       "trips": 158,
       "stops": 39,
       "routes": 1
     },
     "155": {
-      "file": "210e3b160c355818509425b9-56798294b8c7b711.zip",
-      "sha256": "56798294b8c7b711d5357343c8a933456b7ec22ee9c452d02c2dbc08ccc1372f",
+      "file": "210e3b160c355818509425b9-ba894f71fe270753.zip",
+      "sha256": "ba894f71fe27075384d6eec7763d71f0007cb25139d4ef77cddb5caec7c4b8f4",
       "trips": 134,
       "stops": 44,
       "routes": 1
@@ -2551,85 +2551,85 @@
       "routes": 1
     },
     "61": {
-      "file": "d029fa3a95e174a19934857f-89a2ac9490237ef4.zip",
-      "sha256": "89a2ac9490237ef46425b8b859db6de892f4d4cd5606d40b2c2d3880a336af30",
+      "file": "d029fa3a95e174a19934857f-9a3796f2b28b427c.zip",
+      "sha256": "9a3796f2b28b427c3f4e0d9b211abcdf88b817d887feb1faffef02e10e3fe21e",
       "trips": 247,
       "stops": 51,
       "routes": 1
     },
     "62": {
-      "file": "81b8a03f97e8787c53fe1a86-a884a3cf170b0293.zip",
-      "sha256": "a884a3cf170b02936af3f55aca35e94d1f2c34627499af287c0409463e7cd36a",
+      "file": "81b8a03f97e8787c53fe1a86-80e8954cc3ba785a.zip",
+      "sha256": "80e8954cc3ba785a9926c10d96d8c4cf0a5546e83316447ba0276dfe6be09491",
       "trips": 481,
       "stops": 85,
       "routes": 1
     },
     "63": {
-      "file": "da4ea2a5506f2693eae190d9-5380ab91d0e0c540.zip",
-      "sha256": "5380ab91d0e0c540741ce03d00da35b565800c03f0459fa2a388ca5da8d12566",
+      "file": "da4ea2a5506f2693eae190d9-e329f60b790380cd.zip",
+      "sha256": "e329f60b790380cd3caaff98a55125b290029fc8c80e6ed958c2e7a188ecc2c9",
       "trips": 618,
       "stops": 37,
       "routes": 1
     },
     "64": {
-      "file": "a68b412c4282555f15546cf6-c6cddfd930da48fc.zip",
-      "sha256": "c6cddfd930da48fc31c8599a00701f2ebaaf6b84307887cb6ae586f7e626b283",
+      "file": "a68b412c4282555f15546cf6-b5600da8b0c4e411.zip",
+      "sha256": "b5600da8b0c4e411bd58d9fc64050d88c67dadd6fed4179382694e4a5c6f67a8",
       "trips": 58,
       "stops": 33,
       "routes": 1
     },
     "65": {
-      "file": "108c995b953c8a35561103e2-ad6329fbd9664611.zip",
-      "sha256": "ad6329fbd9664611aca62d7bea1f15f03f4290cf72070e3a35831b552d777599",
+      "file": "108c995b953c8a35561103e2-23ba004aad88c718.zip",
+      "sha256": "23ba004aad88c718fb5416654b7d28fc8284fc9ec1022c76bb644cd5cd814d91",
       "trips": 35,
       "stops": 22,
       "routes": 1
     },
     "66": {
-      "file": "3ada92f28b4ceda38562ebf0-9cdbb015ca550bea.zip",
-      "sha256": "9cdbb015ca550bea11611bd5f77bacee24357127e8eeb496d840956189d08def",
+      "file": "3ada92f28b4ceda38562ebf0-9cbbe1332af757c4.zip",
+      "sha256": "9cbbe1332af757c4be83c0841120c28871e4ca06bc39c7d64415f1fe059ed357",
       "trips": 298,
       "stops": 50,
       "routes": 1
     },
     "67": {
-      "file": "49d180ecf56132819571bf39-d98a5a08462fd79c.zip",
-      "sha256": "d98a5a08462fd79cb77973d8f057372c741c1a2df697952892fa1c79c0c1b0b9",
+      "file": "49d180ecf56132819571bf39-5f90c5d213df41b6.zip",
+      "sha256": "5f90c5d213df41b61f5dc8f9c8998f5729e9c736937468dc2c4afcc773e1626d",
       "trips": 648,
       "stops": 65,
       "routes": 1
     },
     "68": {
-      "file": "a21855da08cb102d1d217c53-1160ff030df653a1.zip",
-      "sha256": "1160ff030df653a1bda7c8067cbbcf3de105a7abaa721d66b78089d6647c0f19",
+      "file": "a21855da08cb102d1d217c53-a34040156e66f028.zip",
+      "sha256": "a34040156e66f028af1dabbbf6ea4555cc94005797dadbd00eecd882840ffa1a",
       "trips": 324,
       "stops": 52,
       "routes": 1
     },
     "69": {
-      "file": "c75cb66ae28d8ebc6eded002-982036a71d049bec.zip",
-      "sha256": "982036a71d049bec90ffc51e9e76d9bfbe43a1614bd6fdde809e5fba2d3891f5",
+      "file": "c75cb66ae28d8ebc6eded002-c647d7741b534588.zip",
+      "sha256": "c647d7741b5345886f4d6d01dba0eb3fff34de0b0c7aa5510c22ac073b5a57d9",
       "trips": 440,
       "stops": 57,
       "routes": 1
     },
     "70": {
-      "file": "ff5a1ae012afa5d4c889c50a-cd88f29fe5cbc51f.zip",
-      "sha256": "cd88f29fe5cbc51fc64657e48577cf81b305e79e41fbd94dbe66c61924148644",
+      "file": "ff5a1ae012afa5d4c889c50a-c368fadf02a3f406.zip",
+      "sha256": "c368fadf02a3f406930a112c95bf5b44ca854740df34f6892a0ca93f916f9d70",
       "trips": 362,
       "stops": 67,
       "routes": 1
     },
     "71": {
-      "file": "7f2253d7e228b22a08bda1f0-472146afa2f11ad5.zip",
-      "sha256": "472146afa2f11ad5310512b5a4d8c1da599be015776f6dba410899caf39d26b1",
+      "file": "7f2253d7e228b22a08bda1f0-74d3e5b2c6838d84.zip",
+      "sha256": "74d3e5b2c6838d847ba664493775093dfbbb5eaebef7abe9bd816edafe9b5086",
       "trips": 214,
       "stops": 43,
       "routes": 1
     },
     "72": {
-      "file": "8722616204217eddb39e7df9-3553e47b67b089ec.zip",
-      "sha256": "3553e47b67b089ec38f860e231be9b97c50912d20ec1176500ef6379b3435195",
+      "file": "8722616204217eddb39e7df9-acdc1dda5f828d83.zip",
+      "sha256": "acdc1dda5f828d83d1d54a525a3f87b66875af92b1c78b80607877acadb3805d",
       "trips": 280,
       "stops": 84,
       "routes": 1
@@ -2642,113 +2642,113 @@
       "routes": 1
     },
     "76": {
-      "file": "f74efabef12ea619e30b79bd-a32e530c19febfcc.zip",
-      "sha256": "a32e530c19febfcc3f00b4a1e0e6925e53c7d448f9d04c81c29e5f640488f779",
+      "file": "f74efabef12ea619e30b79bd-af2f06b4ea518e3c.zip",
+      "sha256": "af2f06b4ea518e3c384b45297175697017b9da651abe80eb04138a7bcf008a6d",
       "trips": 136,
       "stops": 88,
       "routes": 1
     },
     "1": {
-      "file": "6b86b273ff34fce19d6b804e-37d10015a0979167.zip",
-      "sha256": "37d10015a0979167be579645c67344b0126e6eae061682f88bfcc0130bc6ef59",
+      "file": "6b86b273ff34fce19d6b804e-f3ba541f38ff7b31.zip",
+      "sha256": "f3ba541f38ff7b319aabef1d95e8e5b3b4af3de104475fc57eddd13be966db52",
       "trips": 211,
       "stops": 8,
       "routes": 1
     },
     "77": {
-      "file": "a88a7902cb4ef697ba0b6759-3f553f3f7d595689.zip",
-      "sha256": "3f553f3f7d595689690b6e32a4b920ea997e28eab19e7afafbf5d05c48ed4ae4",
+      "file": "a88a7902cb4ef697ba0b6759-486193624545df04.zip",
+      "sha256": "486193624545df042c661c0b36cf563f0ad1fecd8fb2e59552bb5622d03f6e89",
       "trips": 190,
       "stops": 67,
       "routes": 1
     },
     "78": {
-      "file": "349c41201b62db851192665c-a9575f97cd120d73.zip",
-      "sha256": "a9575f97cd120d738783242d9e525f38c83a0d12adb65037134ad34c4f3b4619",
+      "file": "349c41201b62db851192665c-2f939ff1573a88b9.zip",
+      "sha256": "2f939ff1573a88b9e3ea9acf0e254c2943e62f70c5b65cacd3a7f1ef1dea54c0",
       "trips": 309,
       "stops": 86,
       "routes": 1
     },
     "79": {
-      "file": "98a3ab7c340e8a033e7b37b6-b332b7fe3d0ef840.zip",
-      "sha256": "b332b7fe3d0ef8406eefb9398c851c189f66da204a95153298653a09f4615198",
+      "file": "98a3ab7c340e8a033e7b37b6-9b968799467eee81.zip",
+      "sha256": "9b968799467eee81565bfafd6b8560197203d6bed3ea02651fb1986e45ec907f",
       "trips": 264,
       "stops": 73,
       "routes": 1
     },
     "80": {
-      "file": "48449a14a4ff7d79bb7a1b6f-bcbcfe1447680edf.zip",
-      "sha256": "bcbcfe1447680edf2ab2e8980037ca2a48e411fa37d4599fd39d7448a762a77c",
+      "file": "48449a14a4ff7d79bb7a1b6f-48bb1a3003c6648b.zip",
+      "sha256": "48bb1a3003c6648bab52def801d2cc4c450b163dea918220e8e2066c70dad90f",
       "trips": 337,
       "stops": 82,
       "routes": 1
     },
     "81": {
-      "file": "5316ca1c5ddca8e6ceccfce5-05c415c0efa2da02.zip",
-      "sha256": "05c415c0efa2da02a753c2d0fb00bd513c2733b20e8fc0206349af5c6b55f885",
+      "file": "5316ca1c5ddca8e6ceccfce5-3c54925e5be3de56.zip",
+      "sha256": "3c54925e5be3de565902817b096c0251edc460656424fd7650ac1854fe13b5fb",
       "trips": 251,
       "stops": 56,
       "routes": 1
     },
     "82": {
-      "file": "a46e37632fa6ca51a13fe39a-9bb574c673ec2f40.zip",
-      "sha256": "9bb574c673ec2f40adb0469d14904fd11b19749055d5f6ca0fa9f1836306b4a4",
+      "file": "a46e37632fa6ca51a13fe39a-0465976fbdde782d.zip",
+      "sha256": "0465976fbdde782d2be709d8e28cea0bb34b77a707afb5f69a0dbe5f3aad118d",
       "trips": 21,
       "stops": 28,
       "routes": 1
     },
     "84": {
-      "file": "44c8031cb036a7350d8b9b86-ad7b7eb55457cfda.zip",
-      "sha256": "ad7b7eb55457cfda09baa1df4bf002cffad79ebbc1fd80865f8506277c0cafcc",
+      "file": "44c8031cb036a7350d8b9b86-240511692e16ff8e.zip",
+      "sha256": "240511692e16ff8ea6fe9b25b964941c6e085b7d7756b1bac2e15ed73bebcf51",
       "trips": 104,
       "stops": 69,
       "routes": 1
     },
     "85": {
-      "file": "b4944c6ff08dc6f43da2e9c8-d4dd824b2334c181.zip",
-      "sha256": "d4dd824b2334c181774338d4273375dc86f1f104004c6beccc5e2b0f48b18870",
+      "file": "b4944c6ff08dc6f43da2e9c8-4c42507a34b3e692.zip",
+      "sha256": "4c42507a34b3e692d676be570d89ac9c3c705591640c088e759f927b80d718d7",
       "trips": 271,
       "stops": 52,
       "routes": 1
     },
     "86": {
-      "file": "434c9b5ae514646bbd91b500-ae44e24ec1a8f1e9.zip",
-      "sha256": "ae44e24ec1a8f1e91b19d19429f7dcbb5a56e6a6e17bf65a42f95601f03b8b40",
+      "file": "434c9b5ae514646bbd91b500-4264398ee8a82230.zip",
+      "sha256": "4264398ee8a822304b35ff6bb7a50a30c875d41acff058c36e38e1960b5cdc69",
       "trips": 361,
       "stops": 45,
       "routes": 1
     },
     "87": {
-      "file": "bdd2d3af3a5a1213497d4f1f-fcec9e4ffc5a47c8.zip",
-      "sha256": "fcec9e4ffc5a47c848dffd514805bb1b76d3820f3db1765c384118b8057f27e0",
+      "file": "bdd2d3af3a5a1213497d4f1f-b1668f861978e9f1.zip",
+      "sha256": "b1668f861978e9f1a4dab92d9a4e3bb5f0c702af265f00e6361d8d3adfc5a788",
       "trips": 266,
       "stops": 70,
       "routes": 1
     },
     "88": {
-      "file": "8b940be7fb78aaa6b6567dd7-75ab2360de026855.zip",
-      "sha256": "75ab2360de026855fb5f0f4509e0dc2f225932308e395033560671cd8ec19bf3",
-      "trips": 754,
+      "file": "8b940be7fb78aaa6b6567dd7-a888ce291419adb2.zip",
+      "sha256": "a888ce291419adb29917c66536ce10386efa6d0f0e9b4bbbefa4008b2e195066",
+      "trips": 644,
       "stops": 49,
       "routes": 1
     },
     "89": {
-      "file": "cd70bea023f752a0564abb6e-b8f100cdc9a29348.zip",
-      "sha256": "b8f100cdc9a293486e9ca0565cad6a6b23facf98e6229084d4ca723b6c793462",
+      "file": "cd70bea023f752a0564abb6e-54d68c43c7788a5f.zip",
+      "sha256": "54d68c43c7788a5f1a6bb4902e676fb25a4b73d8ccef63be0827b2182498c573",
       "trips": 596,
       "stops": 44,
       "routes": 1
     },
     "89EX": {
-      "file": "2896b734c171e5456ddaf70d-0e39021121d559f1.zip",
-      "sha256": "0e39021121d559f15e7f154b6b67fa18dea0ea7397649756a6d4e011ada9bb37",
+      "file": "2896b734c171e5456ddaf70d-b4cc36a5bb1380f5.zip",
+      "sha256": "b4cc36a5bb1380f52dd83ee38cac986f2c951bc15de5f6251b74ba619973b9ce",
       "trips": 14,
       "stops": 23,
       "routes": 1
     },
     "90": {
-      "file": "69f59c273b6e669ac32a6dd5-ec849c604f499a29.zip",
-      "sha256": "ec849c604f499a29757e7dfa5d09e0c5938af5cbf8daa05751104c3d4411b339",
+      "file": "69f59c273b6e669ac32a6dd5-7fc5f3066ee0b6ac.zip",
+      "sha256": "7fc5f3066ee0b6acad9e64f4778a0a30794b5ea5066b709eff6f76fba9bdf41b",
       "trips": 530,
       "stops": 75,
       "routes": 1
@@ -2775,8 +2775,8 @@
       "routes": 1
     },
     "93": {
-      "file": "6e4001871c0cf27c7634ef1d-c9d7412eb93c97ef.zip",
-      "sha256": "c9d7412eb93c97ef460bc6f99195ec22fe31fdcaa11fb4256ff6139689d62ce7",
+      "file": "6e4001871c0cf27c7634ef1d-85eae63c50b7a598.zip",
+      "sha256": "85eae63c50b7a5988bb87a387bf0c751381ea7991537798af2b56980278c019d",
       "trips": 217,
       "stops": 65,
       "routes": 1
@@ -2852,15 +2852,15 @@
       "routes": 1
     },
     "95": {
-      "file": "ad48ff99415b2f007dc35b7e-0c5c6a55aad27c72.zip",
-      "sha256": "0c5c6a55aad27c724c167c1699fc816f831773046412d55f51e1a65e1e28c981",
+      "file": "ad48ff99415b2f007dc35b7e-d93c6eef545d4af9.zip",
+      "sha256": "d93c6eef545d4af93baaf8ab530d3fa2418c3608d0df7968fa0a4865cd872883",
       "trips": 221,
       "stops": 49,
       "routes": 1
     },
     "96": {
-      "file": "7b1a278f5abe8e9da907fc9c-f67e70e6be3a6391.zip",
-      "sha256": "f67e70e6be3a63915c8adccc60ad9ce61ed7528da8df7994ffc6a313e4353086",
+      "file": "7b1a278f5abe8e9da907fc9c-7b9ba3228ef0c6a4.zip",
+      "sha256": "7b9ba3228ef0c6a40cf42ed1b63e6dc9d15dc2655ae80346f3532eaa3f996069",
       "trips": 178,
       "stops": 33,
       "routes": 1
@@ -2894,15 +2894,15 @@
       "routes": 1
     },
     "97": {
-      "file": "d6d824abba4afde81129c71d-42cbfd7aaa06e2e6.zip",
-      "sha256": "42cbfd7aaa06e2e61f9cbc4cc3f8c886c59190d474dac383450ed261d19bf64e",
+      "file": "d6d824abba4afde81129c71d-4e99c550e4915f85.zip",
+      "sha256": "4e99c550e4915f8500c96a4923f4eeab2715c8204144c7fe9de2da9e1db394a5",
       "trips": 157,
       "stops": 23,
       "routes": 1
     },
     "JD971": {
-      "file": "ee7ab7a1130fef96e1ad74b8-a84bd533a6f61b0d.zip",
-      "sha256": "a84bd533a6f61b0d68b3faba489a39ac1cf08b6e52f4f573e016879ebb2d69fb",
+      "file": "ee7ab7a1130fef96e1ad74b8-efa0967c33bc01f3.zip",
+      "sha256": "efa0967c33bc01f3529ea5f33d97f01049eef03e395548a380b90bc270a1fa61",
       "trips": 4,
       "stops": 37,
       "routes": 1
@@ -2964,8 +2964,8 @@
       "routes": 1
     },
     "98": {
-      "file": "29db0c6782dbd5000559ef4d-04a2dc6eabb566dc.zip",
-      "sha256": "04a2dc6eabb566dc16c7e75f87a320c822d34bb8c5a42a551e727b933fee5dd1",
+      "file": "29db0c6782dbd5000559ef4d-51049fadf8f3663d.zip",
+      "sha256": "51049fadf8f3663d6d6d20306f7c4b759d07facfedd5f608a9d3ea80237e34a9",
       "trips": 279,
       "stops": 59,
       "routes": 1
@@ -2992,50 +2992,50 @@
       "routes": 1
     },
     "98EX": {
-      "file": "195735c6e4a077da27867291-946e7d4befdf99db.zip",
-      "sha256": "946e7d4befdf99dbb0172c7dd0af901a8272a0b78d141b7ed267820163c4e936",
+      "file": "195735c6e4a077da27867291-a162b4ac79a3546f.zip",
+      "sha256": "a162b4ac79a3546fbfd676450ccca41b7b3e3eb4d41dfbd0d33be40866ec56da",
       "trips": 14,
       "stops": 9,
       "routes": 1
     },
     "99EX": {
-      "file": "70e28c0cf948ce02b74f83e5-0bc2144aa6774f19.zip",
-      "sha256": "0bc2144aa6774f19f616a88c65a2a3773d94d3a5843660401ff991a9c39249e8",
+      "file": "70e28c0cf948ce02b74f83e5-04044cb4dbe8c476.zip",
+      "sha256": "04044cb4dbe8c4768d60c22866992e3992a2ff5e25c68e01b097a8d00c19ae88",
       "trips": 62,
       "stops": 49,
       "routes": 1
     },
     "A": {
-      "file": "559aead08264d5795d390971-339dee8f0e2cabbc.zip",
-      "sha256": "339dee8f0e2cabbce0779809046933f710d00d1afc5dfb2155b2f75888973b66",
-      "trips": 5615,
+      "file": "559aead08264d5795d390971-28cbf00dd7e5a77b.zip",
+      "sha256": "28cbf00dd7e5a77ba7917a11065bbea0960b0dfdd47aff83b7c2bd38b226ed3b",
+      "trips": 5049,
       "stops": 42,
       "routes": 1
     },
     "A32": {
-      "file": "25cac6548e8f6044c8b3e3de-39eb0747494aebd6.zip",
-      "sha256": "39eb0747494aebd673b33036a848b68b38f8ecfeb40b4989aa51c57f863d38c3",
+      "file": "25cac6548e8f6044c8b3e3de-325c827cbc2b354f.zip",
+      "sha256": "325c827cbc2b354f33d8f45babde966dc1b22ee8d8baf9ea49393f48723208a4",
       "trips": 28,
       "stops": 40,
       "routes": 1
     },
     "A71": {
-      "file": "94a63b51a6e77663d974e59f-02d593662c83ad2e.zip",
-      "sha256": "02d593662c83ad2e0a9a053eaf55b98841d4654b1888e6943cab374b9ebb0d6f",
+      "file": "94a63b51a6e77663d974e59f-0ba7d944e538af23.zip",
+      "sha256": "0ba7d944e538af23dd7d918c6b5075fc1149f7d29b502620e7f642baf063da14",
       "trips": 132,
       "stops": 40,
       "routes": 1
     },
     "B": {
-      "file": "df7e70e5021544f4834bbee6-cb525c0b1cfaedfa.zip",
-      "sha256": "cb525c0b1cfaedfa28eb1a58c0103bd6f454e486b4f25ff66b9e9453e898e5db",
-      "trips": 10428,
+      "file": "df7e70e5021544f4834bbee6-80c0660f152a3b09.zip",
+      "sha256": "80c0660f152a3b09faa9f924862da6ec32974c619ad2e3c185a22cb7250d6f68",
+      "trips": 9253,
       "stops": 35,
       "routes": 1
     },
     "BR60": {
-      "file": "62017dfed5c6f4ddf0ac26b5-27ad7c8e9b96423e.zip",
-      "sha256": "27ad7c8e9b96423e4c3b2ea72e45b61331c99c88320c66a9bb297451a938da0f",
+      "file": "62017dfed5c6f4ddf0ac26b5-53f1f8bdbc3bbb80.zip",
+      "sha256": "53f1f8bdbc3bbb80073eb9274e0d1fc959f655c740fafca37fc8c32e8917de29",
       "trips": 401,
       "stops": 16,
       "routes": 1
@@ -3062,15 +3062,15 @@
       "routes": 1
     },
     "BRMC": {
-      "file": "781a87f1f12e0f6cea57e73a-eb79730c4a48ccf5.zip",
-      "sha256": "eb79730c4a48ccf52802442cd5188b566a236f99b158e11cdf132717b94ba847",
+      "file": "781a87f1f12e0f6cea57e73a-029d1cd5b5bdf399.zip",
+      "sha256": "029d1cd5b5bdf39934f7480076873d4fee2db46dc57015690ec17cf9327fd205",
       "trips": 665,
       "stops": 10,
       "routes": 1
     },
     "BRMD": {
-      "file": "a850389aec7b92a9db77df5b-63d94a3021c229be.zip",
-      "sha256": "63d94a3021c229be2ee625b02300045b633323ac5e2d58d6b40b29492bbe086a",
+      "file": "a850389aec7b92a9db77df5b-603623198e3fc224.zip",
+      "sha256": "603623198e3fc2240c9e102023f317264183af838bcdff55409a3bbd7239f0e5",
       "trips": 75,
       "stops": 32,
       "routes": 1
@@ -3097,212 +3097,212 @@
       "routes": 1
     },
     "C": {
-      "file": "6b23c0d5f35d1b11f9b683f0-f1ba4b2f79a56fba.zip",
-      "sha256": "f1ba4b2f79a56fba5357c75edc992ad9b372f253a329c52ce95e141a59a2b907",
+      "file": "6b23c0d5f35d1b11f9b683f0-dae90d7dd61d6ac7.zip",
+      "sha256": "dae90d7dd61d6ac7f2fb9080cb9c3984c95d2df60ac29e0b8234757751b29e86",
       "trips": 2130,
       "stops": 13,
       "routes": 1
     },
     "C1": {
-      "file": "ab861dc170dc2e43224e4527-06d6d899e1dd6a78.zip",
-      "sha256": "06d6d899e1dd6a78e292bdf3e9be48759f111a245d86196db6438791c0f7865f",
-      "trips": 1201,
+      "file": "ab861dc170dc2e43224e4527-24af3e2120c42296.zip",
+      "sha256": "24af3e2120c422965e1e40cb70102b978a8d8f3d7fa82316bda912ec9ff7de8f",
+      "trips": 1040,
       "stops": 35,
       "routes": 1
     },
     "C10": {
-      "file": "908d72900e2475921b580e97-6f80a6724a9eada0.zip",
-      "sha256": "6f80a6724a9eada06fe86f0a6623d5aef140af83e32b8b1f79b5b3f163d23f33",
-      "trips": 1172,
+      "file": "908d72900e2475921b580e97-7b5a1762f7d0f586.zip",
+      "sha256": "7b5a1762f7d0f5869d3d197860d0b932a14d2242b0dbe250a9c4225faaf0e7e5",
+      "trips": 992,
       "stops": 67,
       "routes": 1
     },
     "C12": {
-      "file": "fa70213c8aaf9d8fdd6d9377-9c51576d3b5a8dc1.zip",
-      "sha256": "9c51576d3b5a8dc12751725747e2f8810f46c9dfdf84c88fabd821d03effe289",
+      "file": "fa70213c8aaf9d8fdd6d9377-08580cbe9627f5be.zip",
+      "sha256": "08580cbe9627f5bebf05979c5b9a20a52d1178f79431e8e4cae7aeea12a7ecd1",
       "trips": 840,
       "stops": 63,
       "routes": 1
     },
     "C13": {
-      "file": "6645ca87da6316d5bb2b8e48-e77460c3b322b1c6.zip",
-      "sha256": "e77460c3b322b1c67e9a8c59c3fa892ebe208682ad6303c584be716ff6373bcf",
+      "file": "6645ca87da6316d5bb2b8e48-4d49fdb06e6a3159.zip",
+      "sha256": "4d49fdb06e6a3159c02b79f64979100d42ee7f308f41720d30c88a76e5affa60",
       "trips": 657,
       "stops": 73,
       "routes": 1
     },
     "C14": {
-      "file": "fafc221218d3b700c520f88d-3ff71014646d5cce.zip",
-      "sha256": "3ff71014646d5ccefac65dd70c9499a247ddc2d6d3edaad42a2de3050d6bb64a",
+      "file": "fafc221218d3b700c520f88d-a031ffae74ea212f.zip",
+      "sha256": "a031ffae74ea212f922686d7aec58193753310a871e71c90f704d420f32427b6",
       "trips": 692,
       "stops": 64,
       "routes": 1
     },
     "C15": {
-      "file": "c1f5e527f9d411dfe793aebe-fc4fda1698bb899e.zip",
-      "sha256": "fc4fda1698bb899e82fa4483375b5011ec01288c546c3e218946e752565921c5",
+      "file": "c1f5e527f9d411dfe793aebe-4527a2a0b0d3d7b1.zip",
+      "sha256": "4527a2a0b0d3d7b1962e893749b6c54f13a2cc0ac3f870c28c297a8377408054",
       "trips": 935,
       "stops": 55,
       "routes": 1
     },
     "C16": {
-      "file": "e1d53e4f418bb7139ba12d5f-1c2f0e020488b1cb.zip",
-      "sha256": "1c2f0e020488b1cbb80ee45c999f7f8115e653e0dcfb0e432b6d5510e4f8d288",
+      "file": "e1d53e4f418bb7139ba12d5f-f68dcb184e713716.zip",
+      "sha256": "f68dcb184e713716dd5a5426b7e77b28daa04538c5a6b6f2e85c190f134bde73",
       "trips": 699,
       "stops": 54,
       "routes": 1
     },
     "C17": {
-      "file": "aa482ed186eee527c77d7a03-c6a5b28ec4372cbe.zip",
-      "sha256": "c6a5b28ec4372cbe0a74c1ecb7d66c9664e2457d3f72ad7a4063e910c719189a",
-      "trips": 1277,
+      "file": "aa482ed186eee527c77d7a03-08b771883bb5fba9.zip",
+      "sha256": "08b771883bb5fba90014d5f9fe44cbb3df0cecb269b53a3acbc549042c01feac",
+      "trips": 1089,
       "stops": 43,
       "routes": 1
     },
     "C18": {
-      "file": "d7cbb6e7dea72fb5061dbc60-7c06bedde955c598.zip",
-      "sha256": "7c06bedde955c5987d529e37b85b8025a5287d80859b3c7ee74e58d9475c05f8",
-      "trips": 1203,
+      "file": "d7cbb6e7dea72fb5061dbc60-01f04203056b71b2.zip",
+      "sha256": "01f04203056b71b2b477bd845301c62f5dddecc43fc9d22f2ade46e1c7b3d70d",
+      "trips": 1067,
       "stops": 34,
       "routes": 1
     },
     "C2": {
-      "file": "9685eb765661ea3b95f31e1b-e9f3532e1defeff4.zip",
-      "sha256": "e9f3532e1defeff4c71dff5f05ae5418ff185b2936400ba956b097b3baefa49c",
-      "trips": 1460,
+      "file": "9685eb765661ea3b95f31e1b-b709fa07da2ec89b.zip",
+      "sha256": "b709fa07da2ec89bfc57f23a31e225d5aa41965a1ba686f6750e7a6d1a6d58e5",
+      "trips": 1235,
       "stops": 48,
       "routes": 1
     },
     "C20": {
-      "file": "c9c1dd0d52c99ca43beb6a58-b4d86f9a078386ce.zip",
-      "sha256": "b4d86f9a078386ce4bf6e48232b215642db948f8dabdf664b92c61480259af8a",
+      "file": "c9c1dd0d52c99ca43beb6a58-57221941e7c93830.zip",
+      "sha256": "57221941e7c938305240c5580d6b9e57b3c2e0c6d629b6ec1f87959ff8ab6dc2",
       "trips": 533,
       "stops": 68,
       "routes": 1
     },
     "C200": {
-      "file": "4cb9c6562c0cc679b6c1a820-21022b3791d61ca1.zip",
-      "sha256": "21022b3791d61ca1121441a5ed7b8791b4fa8ec0c5c1944fcb7dcf90a9ea5622",
+      "file": "4cb9c6562c0cc679b6c1a820-feea2349747ac64a.zip",
+      "sha256": "feea2349747ac64a51f0417bc33fa374c021951bd8cfe2cbb508eec18be1e549",
       "trips": 624,
       "stops": 35,
       "routes": 1
     },
     "C201": {
-      "file": "ebfd667cd02ab7300b180f55-4deb1c53eee7340b.zip",
-      "sha256": "4deb1c53eee7340b3c2b077eee6bf0bba85465fb6553bbb3c7be3e8389f5bcdc",
+      "file": "ebfd667cd02ab7300b180f55-2c69375e2bb65970.zip",
+      "sha256": "2c69375e2bb65970bb108a77c3685595579564a2e113295c006ef558f8a1d4ed",
       "trips": 205,
       "stops": 41,
       "routes": 1
     },
     "C20EX": {
-      "file": "ab4688067333238bfb3f6a0f-0caa7be9b80f25a9.zip",
-      "sha256": "0caa7be9b80f25a92ae9e7f9aca0595d66b891083b3062e764ffdc175dbcc7fc",
+      "file": "ab4688067333238bfb3f6a0f-afe44832acff50b9.zip",
+      "sha256": "afe44832acff50b99abf4b5d82b0b3c689dbb91617ac73e71ba8dabc3ad9fee0",
       "trips": 408,
       "stops": 63,
       "routes": 1
     },
     "C21": {
-      "file": "abb23d0d25cdc46d225e695a-6009c762e676082d.zip",
-      "sha256": "6009c762e676082d4e90351a48ba2ec36cd90914ca1ef0bfd9c141c8e8cafe03",
+      "file": "abb23d0d25cdc46d225e695a-3ecf0cd525867cbc.zip",
+      "sha256": "3ecf0cd525867cbcfe943e51049e4031126a0be3faf421fa0e483af205d469eb",
       "trips": 1009,
       "stops": 50,
       "routes": 1
     },
     "C22": {
-      "file": "0ee73df9932df156b0c890d3-b742c7ad4fe07924.zip",
-      "sha256": "b742c7ad4fe07924fd2134b524085c938b3891092d3145f1ecb0e7734b51ad59",
+      "file": "0ee73df9932df156b0c890d3-7c891a705e604fa6.zip",
+      "sha256": "7c891a705e604fa6d2d28edb0b32342b8ed950b0026190b860bddfc871732098",
       "trips": 521,
       "stops": 52,
       "routes": 1
     },
     "C22EX": {
-      "file": "74bd661b36b580ed48aa5ccc-8ddd026427a6a323.zip",
-      "sha256": "8ddd026427a6a3235961e17c88d0c1d3beda0dc37f03d760cfa7a6d5f43e84a3",
+      "file": "74bd661b36b580ed48aa5ccc-8330fbaf30c8861c.zip",
+      "sha256": "8330fbaf30c8861c133b7ad748a7a0e9297a24452b2d57b4dc2a822206d22e62",
       "trips": 42,
       "stops": 34,
       "routes": 1
     },
     "C23": {
-      "file": "e377a9bf7155f78dcc33de07-116af471fb4ed489.zip",
-      "sha256": "116af471fb4ed489390cf6855ff8ed9014cee04b658be626b97f7a4716fb8304",
+      "file": "e377a9bf7155f78dcc33de07-e20f651ee7f070f9.zip",
+      "sha256": "e20f651ee7f070f960183242220090f446a20a29d29d7f13253807817bfa83ca",
       "trips": 387,
       "stops": 39,
       "routes": 1
     },
     "C24": {
-      "file": "133d22d985245624bd63ba05-e5ac7465291f6ddd.zip",
-      "sha256": "e5ac7465291f6ddd3ae57662402a242b55edc1fe6f7c3d6cd336b166745adbc7",
+      "file": "133d22d985245624bd63ba05-939254f220422804.zip",
+      "sha256": "939254f2204228041df98140a94d8a70ae674eb2e8dbdf8ee3d1fd8267d0e023",
       "trips": 545,
       "stops": 45,
       "routes": 1
     },
     "C25": {
-      "file": "ae44923efec2b790c7e0df0c-6d244963ed410365.zip",
-      "sha256": "6d244963ed410365ad5ca02f2052c253a948d8b710ea05447d448f1bc7936d2e",
+      "file": "ae44923efec2b790c7e0df0c-970bc6d72f72dc70.zip",
+      "sha256": "970bc6d72f72dc70a7b710e458d2e52cb951c879367e912fe6ecb9ac8236c4e1",
       "trips": 631,
       "stops": 97,
       "routes": 1
     },
     "C26": {
-      "file": "31c65e04980243a6ba57f10f-345858b07634b377.zip",
-      "sha256": "345858b07634b377528660254d233790cea5f81395147b6440b253f4568e1851",
+      "file": "31c65e04980243a6ba57f10f-1ff58adfcf01d6c4.zip",
+      "sha256": "1ff58adfcf01d6c46616218f148a44faa7e9020e93871631df4c31e792e2b237",
       "trips": 896,
       "stops": 38,
       "routes": 1
     },
     "C27": {
-      "file": "2fbe87fe5a122515b67adfbb-97d9807e0ff19bec.zip",
-      "sha256": "97d9807e0ff19bec1f38be279e3f31fd115c5195f2699443970432e71cf376eb",
+      "file": "2fbe87fe5a122515b67adfbb-b690f81759d636dd.zip",
+      "sha256": "b690f81759d636dd8fc27e387ab855634209d8bd85bd975d075d306840eb03e6",
       "trips": 1541,
       "stops": 51,
       "routes": 1
     },
     "C5": {
-      "file": "1d96682bdb05ed312e0ce774-1b010403769a7342.zip",
-      "sha256": "1b010403769a7342f95a09ed1e49c73790e5e015760746b47280e960f2f50be1",
+      "file": "1d96682bdb05ed312e0ce774-6597938ce7ffd5d4.zip",
+      "sha256": "6597938ce7ffd5d4fe4b6b058535845877552d67d0568b77b9042de5cc8364c2",
       "trips": 959,
       "stops": 66,
       "routes": 1
     },
     "C6": {
-      "file": "90fce73cb7c144cf09bf1f8c-4f9285504efeb8d9.zip",
-      "sha256": "4f9285504efeb8d9776193e12b1b5c77447196952f82e92692b8cd05c9dd11fe",
+      "file": "90fce73cb7c144cf09bf1f8c-621f94f358b958da.zip",
+      "sha256": "621f94f358b958daabd0309ac667c7b048bad2112b161d4024ec097129572877",
       "trips": 820,
       "stops": 48,
       "routes": 1
     },
     "C8": {
-      "file": "f09d8479566a0c7cdb156fa8-b06f68b379618a64.zip",
-      "sha256": "b06f68b379618a6430bb8e683e39eb8c16dad48bd3f63216902acac5cb0e420c",
+      "file": "f09d8479566a0c7cdb156fa8-4ec43a6faabe3f67.zip",
+      "sha256": "4ec43a6faabe3f676c7c54116b0345c9e947fff211e73ffa538991defbdb678a",
       "trips": 889,
       "stops": 60,
       "routes": 1
     },
     "C9": {
-      "file": "2a36848a80644691f0e2f3c5-264908ca790768c3.zip",
-      "sha256": "264908ca790768c3f4cdb3d4b1c986a8ed0c8b52884081429ae7c5a5b82a3f10",
+      "file": "2a36848a80644691f0e2f3c5-84d2195229b8fa96.zip",
+      "sha256": "84d2195229b8fa9637a325e8f4e51c1758573f7692548b05bb86a76bb3dbc8db",
       "trips": 737,
       "stops": 52,
       "routes": 1
     },
     "D": {
-      "file": "3f39d5c348e5b79d06e842c1-f851a8e6fd70c33e.zip",
-      "sha256": "f851a8e6fd70c33e0337ee5118207360cb377b444a46c3d7774502b047d3416e",
-      "trips": 12709,
+      "file": "3f39d5c348e5b79d06e842c1-f75972dc7aa25152.zip",
+      "sha256": "f75972dc7aa251520362c099d1dcdc6897dc4f6e772957219e17d58b6031e900",
+      "trips": 11885,
       "stops": 45,
       "routes": 1
     },
     "F1": {
-      "file": "deae2d4d75857c1081f113bc-91c427260388016c.zip",
-      "sha256": "91c427260388016cff3e30925cfd6ce150c265ff0717af3823a705502ce20366",
-      "trips": 1998,
+      "file": "deae2d4d75857c1081f113bc-e7379ae4b7fc4f9c.zip",
+      "sha256": "e7379ae4b7fc4f9c9c4c0c4cf7210b730256d945efb117f6691037ecb181fbe1",
+      "trips": 1734,
       "stops": 7,
       "routes": 1
     },
     "F2": {
-      "file": "8e2de3335023201ffa4d8037-2930fe8a0f5b6cdb.zip",
-      "sha256": "2930fe8a0f5b6cdbf6e60f2036e945dc70c5e4a6f8aed169f8dc2de3331fb62f",
-      "trips": 5200,
+      "file": "8e2de3335023201ffa4d8037-8b312a1c9ed4bb17.zip",
+      "sha256": "8b312a1c9ed4bb17a935ff5a8bdb972df0472377a554a1a1acfbd699654a694f",
+      "trips": 4874,
       "stops": 4,
       "routes": 1
     },
@@ -4056,8 +4056,8 @@
       "routes": 1
     },
     "JD837": {
-      "file": "986cfe70b554bae54aca2245-7220279518e0b471.zip",
-      "sha256": "7220279518e0b471120e929d3ff88bd534943dbf7b0b9f663657f52ed0331c42",
+      "file": "986cfe70b554bae54aca2245-5ac5b66eac21ea40.zip",
+      "sha256": "5ac5b66eac21ea4082fb61e9566f7ff0d2cfb35dd72c02bb4006f02347da21e7",
       "trips": 9,
       "stops": 35,
       "routes": 1
@@ -4679,78 +4679,78 @@
       "routes": 1
     },
     "Rhônexpress": {
-      "file": "d1494d8c8c13f6280643a1c8-7658fd7c229fab22.zip",
-      "sha256": "7658fd7c229fab22721563d4e64e09840fddeee2f05c84322c73f4bd9d81283f",
+      "file": "d1494d8c8c13f6280643a1c8-4d3472a9d9a13947.zip",
+      "sha256": "4d3472a9d9a13947e867188f50b4afb724221b100c541f11660a9c977bbc986a",
       "trips": 483,
       "stops": 7,
       "routes": 1
     },
     "T1": {
-      "file": "1f93603db53bfad5c92390f7-f62e04afb8c59fea.zip",
-      "sha256": "f62e04afb8c59feaa64a67a0b266ed06cd4afe3c2960df19f283bfafa5d6f8c3",
-      "trips": 2092,
+      "file": "1f93603db53bfad5c92390f7-de217cac36cd3ac2.zip",
+      "sha256": "de217cac36cd3ac2e916f5af3a493b3f2c4e765b577e6025777e88888b167ae8",
+      "trips": 1797,
       "stops": 52,
       "routes": 1
     },
     "T2": {
-      "file": "0f617ba98e6a0f426517e51a-202da81591fdbda2.zip",
-      "sha256": "202da81591fdbda2098bf87ace34132e4f72e15060a6e92447a2b34c7470ef7a",
-      "trips": 1886,
+      "file": "0f617ba98e6a0f426517e51a-fda6ed613cc6b6d5.zip",
+      "sha256": "fda6ed613cc6b6d57ffb1b01cfbe802d362565227020485d9341aee429329890",
+      "trips": 1555,
       "stops": 64,
       "routes": 1
     },
     "T3": {
-      "file": "5dd67f7fb9c529cb28245800-e8d54ad51449ff79.zip",
-      "sha256": "e8d54ad51449ff795254206effa82d710c0774f14ea5d3266f7f06a7adb9b686",
-      "trips": 1806,
+      "file": "5dd67f7fb9c529cb28245800-bfa89902d8bfc920.zip",
+      "sha256": "bfa89902d8bfc920959c3922e2140dfd1708b015063e6c790605ad976c74fd9e",
+      "trips": 1797,
       "stops": 26,
       "routes": 1
     },
     "T36": {
-      "file": "a9d6b6fc316c18b6d31e7344-35dd195be19397ef.zip",
-      "sha256": "35dd195be19397ef11d51fb363c2914808e28ea3a4af16e68adceefd85b56622",
+      "file": "a9d6b6fc316c18b6d31e7344-c05130d8ae5488b6.zip",
+      "sha256": "c05130d8ae5488b6612da3685d00276dc5ee0b5f07a2fde346e9b4bbc029da1d",
       "trips": 96,
       "stops": 32,
       "routes": 1
     },
     "T4": {
-      "file": "11ee5e9af3eec0dc5afa6d11-7f1fb01c38bbc896.zip",
-      "sha256": "7f1fb01c38bbc896d9c811dea6233fbdeea642459308f94f62efd42969f0b5bf",
-      "trips": 2999,
+      "file": "11ee5e9af3eec0dc5afa6d11-a151c9c6f59487b6.zip",
+      "sha256": "a151c9c6f59487b6daded72a8b8e05c989b18c43aa36a9549679ceb2675c708f",
+      "trips": 2748,
       "stops": 64,
       "routes": 1
     },
     "T5": {
-      "file": "020d01e5b92677a3996c6d0e-201a6e87748939ee.zip",
-      "sha256": "201a6e87748939eebc5360abb83ee5ca9eec6bdeec456bd9d6b32dd9dcf11413",
-      "trips": 726,
+      "file": "020d01e5b92677a3996c6d0e-83f2a9f324b89258.zip",
+      "sha256": "83f2a9f324b8925862e42b56a13da2b1b63730b145e51854b74dc26b467b2dd0",
+      "trips": 580,
       "stops": 23,
       "routes": 1
     },
     "T6": {
-      "file": "6dbdaf93ad1fc37e98ef72e5-f127b6c4d7f1d200.zip",
-      "sha256": "f127b6c4d7f1d200449eadb7acaf10cb8d4442e0757523323cfae2eaf51900cc",
-      "trips": 1095,
+      "file": "6dbdaf93ad1fc37e98ef72e5-e9bb499012ba2f06.zip",
+      "sha256": "e9bb499012ba2f06cd6a933ddd13c1ac6b56ea2ebab16a4a355959e13ff10094",
+      "trips": 1075,
       "stops": 48,
       "routes": 1
     },
     "T7": {
-      "file": "f005e93def09f72e6e16f17c-4b88c2a628fbe064.zip",
-      "sha256": "4b88c2a628fbe064f3ac61445a255758ecf8cdc7965b0f891d69d212c1800267",
+      "file": "f005e93def09f72e6e16f17c-068131d4e72b8ba1.zip",
+      "sha256": "068131d4e72b8ba187b00806c56752c2afc41844e4bdb49614b0b2efd152bc01",
       "trips": 1141,
       "stops": 7,
       "routes": 1
     },
     "TB11": {
-      "file": "ca9489b79619616939a6f5ea-11a09b1bce0b0587.zip",
-      "sha256": "11a09b1bce0b0587d37ef24ab547f8e0130d6cf526f846e9d6d9e67cc126d74a",
+      "file": "ca9489b79619616939a6f5ea-9fb300c9abe4cae6.zip",
+      "sha256": "9fb300c9abe4cae6b672bab6de4c21a6999c84b43a2da41b7ec3bcfdf5d81b89",
       "trips": 1144,
       "stops": 33,
       "routes": 1
     },
     "TB12": {
-      "file": "114bf3762db28dc166cff05d-bf738279db15f41b.zip",
-      "sha256": "bf738279db15f41b915ae711a956ef6449cba9ca1e37bc1b654d11436a58a3a3",
+      "file": "114bf3762db28dc166cff05d-7fdc1f22ab17101f.zip",
+      "sha256": "7fdc1f22ab17101fc5996ef476e2bcfff906b9f8e6500a550239b0bc292716e8",
       "trips": 594,
       "stops": 22,
       "routes": 1
