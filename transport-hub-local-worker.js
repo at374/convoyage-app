@@ -27,12 +27,6 @@ const feeds=new Map();
 // pendant le calcul : aucune hausse de la mémoire de pointe), avec un plancher de 3 conservé pour les
 // recherches courtes/locales classiques.
 let readyFeedLimit=8;
-// 25/12/2026 : voir le commentaire jumeau dans transport-mission-hub.js (P['local_'+id]) — amp-referentiel
-// et palmbus-cannes dépassent la limite d'archive par défaut du chargeur (20 Mo) ; dérogation ciblée à ces
-// deux seuls réseaux, jamais une hausse globale. 'palmbus_cannes' (underscore) est l'id réel utilisé par
-// LOCAL_GTFS_NETWORKS/n.id ici ; 'palmbus-cannes' (tiret) est gardé aussi par sécurité (id interne du
-// script de build / nom de fichier).
-const LARGE_LOCAL_FEED_ARCHIVE_BYTES={'amp-referentiel':50*1024*1024,'palmbus-cannes':50*1024*1024,'palmbus_cannes':50*1024*1024};
 const downloads=new Map();
 const cacheFetch=async(url,init)=>{
  if(!self.caches||!/\/data\/gtfs\/[^/?]+\.zip(\?|$)/.test(String(url)))return fetch(url,init);
@@ -69,7 +63,7 @@ function attachFares(feed,rows){
  const one=l=>{try{return F.legFare(feed.preparedFares,feed.index,l);}catch(_){return null;}};
  return rows.map(row=>!row?row:Array.isArray(row.legs)&&row.legs.length?{...row,legs:row.legs.map(l=>({...l,gtfsFare:l.gtfsFare||one(l)}))}:{...row,gtfsFare:row.gtfsFare||one(row)});
 }
-const feedFor=async(urls,date,timeoutMs=30000,maxArchiveBytes)=>{
+const feedFor=async(urls,date,timeoutMs=30000)=>{
  const key=urls[0]+'|'+date;
  let entry=feeds.get(key);
  if(entry){
@@ -77,7 +71,7 @@ const feedFor=async(urls,date,timeoutMs=30000,maxArchiveBytes)=>{
  }else{
   entry={done:false};
   entry.promise=CPGTFSLoader.loadResource({format:'GTFS',url:urls[0],fallbackUrls:urls.slice(1)},
-   {fetcher:cacheFetch,indexServiceDates:[date],retainSourceTables:false,timeoutMs,...(maxArchiveBytes?{maxArchiveBytes}:{})}).then(feed=>{
+   {fetcher:cacheFetch,indexServiceDates:[date],retainSourceTables:false,timeoutMs}).then(feed=>{
     entry.done=true;
     const ready=[...feeds].filter(([,value])=>value.done);
     while(ready.length>readyFeedLimit)feeds.delete(ready.shift()[0]);
@@ -195,7 +189,7 @@ const computeCorrespondances=async data=>{
   try{
    const remaining=loadDeadline-Date.now();
    if(remaining<=0)return null;
-   const feed=await feedFor(n.urls,date,remaining,LARGE_LOCAL_FEED_ARCHIVE_BYTES[n.id]);
+   const feed=await feedFor(n.urls,date,remaining);
    // 21/11/2026 : datasetId doit être propagé dans source (CPGTFSFederation.crossNetworkTrips exige des
    // identifiants distincts par réseau), et networkUrls/serviceDate sont attachés à chaque trajet/correspondance
    // ci-dessous pour que le bouton « Tous les horaires » fonctionne aussi sur les résultats de correspondance (Y22).
@@ -452,7 +446,7 @@ self.onmessage=async({data})=>{
  }
  const {urls,date,from,to,radius,clock,arriveBy,directMeters,includeFlex}=data||{};
  try{
-  const feed=await feedFor(urls,date,data.loadTimeoutMs,LARGE_LOCAL_FEED_ARCHIVE_BYTES[id]);
+  const feed=await feedFor(urls,date,data.loadTimeoutMs);
   // Pré-sélection (même règle que le fil principal) : un seul passage par véhicule (le plus proche à pied), avant d'envoyer le résultat à l'écran.
   const sec=t=>{const a=String(t||'').split(':').map(Number);return a.length===3&&a.every(Number.isFinite)?a[0]*3600+a[1]*60+a[2]:NaN;};
   const all=CPGTFSIndex.nearbyDirectTrips(feed.files,feed.index,date,from,to,radius||3000),best=new Map();

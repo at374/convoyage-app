@@ -507,6 +507,21 @@ FILTERED_MIRROR = [
     {'id': 'mreso-grenoble', 'network': 'M Réso — Métropole grenobloise',
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/b6ec7ba4-09bc-46df-b9a1-79a2c2668cf2',
      'bounds': [45.0, 5.5, 45.45, 6.0], 'slim': True},
+    # 25/12/2026 (Laurent, « allège les gros fichiers au maximum ») : recopiés tels quels jusqu'ici (MIRROR),
+    # donc bbox/slim/horizon jamais appliqués : 38 Mo et 42 Mo, au-delà de la limite d'archive du chargeur.
+    # Désormais réduits à la construction, reconstruite chaque jour. Cannes garde ses identifiants
+    # de courses d'origine, qui servent à raccorder le temps réel (GTFS-RT).
+    {'id': 'amp-referentiel', 'network': "Métropole Aix-Marseille-Provence (référentiel complet)",
+     'url': 'https://app.mecatran.com/utw/ws/gtfsfeed/static/mamp?apiKey=60327e505a214c77303f52206f11483069257343',
+     'bounds': [43.15, 4.85, 43.75, 5.75], 'horizon_steps': [30, 21, 14], 'slim': True, 'keep_transfers': True,
+     # stop_times.txt est lu en flux par le chargeur (plafond 144 Mo) ; archive bien sous ses 20 Mo.
+     'max_out': 18 * 1024 * 1024, 'max_file': 140 * 1024 * 1024,
+     # Aucun temps réel branché sur ce flux : numéros de courses courts, sans effet sur les horaires.
+     'compact_ids': 'amp',
+     'drop_trip_columns': ('ext_', 'import_id', 'shape_id', 'block_id'), 'download_limit': 250 * 1024 * 1024},
+    {'id': 'palmbus-cannes', 'network': 'Palmbus (Cannes Pays de Lérins)', 'dataset': 'horaires-theoriques-et-temps-reel-gtfs-gtfs-rt-du-reseau-palmbus-cannes-pays-de-lerins',
+     'url': 'https://www.data.gouv.fr/api/1/datasets/r/47bc8088-6c72-43ad-a959-a5bbdd1aa14f', 'bounds': [43.45, 6.85, 43.7, 7.15],
+     'horizon_steps': [45, 30, 21], 'slim': True, 'drop_trip_columns': ('shape_id',), 'download_limit': 60 * 1024 * 1024},
 ]
 # Flux propres recopiés tels quels (après validation).
 MIRROR = [
@@ -750,11 +765,6 @@ MIRROR = [
     {'id': 'mistral-toulon', 'network': 'Réseau Mistral (Toulon)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/b0789d9e-5077-4124-b6b2-773353ada8cf', 'bounds': [43.0, 5.75, 43.25, 6.15]},
     {'id': 'aixenbus-aix', 'network': 'Aix en Bus', 'url': 'https://transport.data.gouv.fr/resources/39603/download', 'bounds': [43.45, 5.35, 43.65, 5.55]},
     {'id': 'tam-montpellier', 'network': 'TaM (Montpellier, urbain et suburbain)', 'url': 'https://gtfsproxy.e-tam.fr/COMMON/GTFS.zip', 'bounds': [43.45, 3.5, 43.95, 4.15]},
-    # 24/12/2026 (Laurent : zéro échec non justifié) : « Archive trop volumineuse » avec la limite par défaut
-    # (12 Mo, MAX_OUT) — même nature de panne que amp-referentiel, remontée via carte-transports.html (« à
-    # surveiller »). Relevée à 60 Mo, cohérent avec d'autres réseaux urbains de taille comparable.
-    {'id': 'palmbus-cannes', 'network': 'Palmbus (Cannes Pays de Lérins)', 'dataset': 'horaires-theoriques-et-temps-reel-gtfs-gtfs-rt-du-reseau-palmbus-cannes-pays-de-lerins',
-     'url': 'https://www.data.gouv.fr/api/1/datasets/r/47bc8088-6c72-43ad-a959-a5bbdd1aa14f', 'bounds': [43.45, 6.85, 43.7, 7.15], 'download_limit': 60 * 1024 * 1024},
     {'id': 'start-thonon', 'network': "Star't Thonon", 'url': 'https://www.data.gouv.fr/api/1/datasets/r/7cbb883b-d0cb-4bc7-b2e0-7537afdbc86e', 'bounds': [46.25, 6.3, 46.45, 6.65]},
     {'id': 'kiceo-vannes', 'network': 'KICEO (Vannes)', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/565533c0-64ae-44d6-9dfa-169be5b805c6', 'bounds': [47.49, -2.95, 47.83, -2.53]},
     {'id': 'axeo-saint-brieuc', 'network': "Axéo (Baie d'Armor, Saint-Brieuc)", 'url': 'https://www.data.gouv.fr/api/1/datasets/r/9bccfc79-5d35-4fc3-8296-526b791fc950', 'bounds': [48.31, -3.04, 48.67, -2.63]},
@@ -764,18 +774,6 @@ MIRROR = [
     # jusqu'ici, ressource PAN 82361 valide 24/08/2026->06/07/2027, 100 % de disponibilité constatée.
     {'id': 'carabus-royan', 'network': "Cara'bus (Royan Atlantique)", 'url': 'https://transport.data.gouv.fr/resources/82361/download',
      'bounds': [45.55, -1.15, 45.72, -0.85]},
-    # Référentiel fédéré de la Métropole Aix-Marseille-Provence (choix explicite : un seul flux fédéré plutôt
-    # qu'un par sous-réseau) : ajoute Ciotabus, Marcoulines, lebateau (Frioul), Bus des Cigales, Côte Bleue,
-    # Cassis-Carnoux-Roquefort, Bus des Collines, CPA, etc. RTM Marseille et Aix en Bus restent câblés à part
-    # (ressources dédiées déjà en place) ; recouvrement partiel sans impact fonctionnel. Ressource PAN 81969,
-    # estimée 36-42 Mo compressés sur un territoire dense (761 lignes, >10 000 arrêts) → même traitement que
-    # RTM/TCL. 24/12/2026 : échec réel en production (« Archive trop volumineuse », manifest.json) — le
-    # téléchargement brut (avant filtrage slim/horizon_days, qui n'agit qu'après) dépasse 80 Mo ; relevé à 250 Mo
-    # pour laisser la marge nécessaire au téléchargement complet avant réduction.
-    # Emprise approximative des 92 communes de la métropole (source : Wikipedia/INSEE/Banatic), à affiner si besoin.
-    {'id': 'amp-referentiel', 'network': "Métropole Aix-Marseille-Provence (référentiel complet)",
-     'url': 'https://app.mecatran.com/utw/ws/gtfsfeed/static/mamp?apiKey=60327e505a214c77303f52206f11483069257343',
-     'bounds': [43.15, 4.85, 43.75, 5.75], 'horizon_days': 45, 'slim': True, 'download_limit': 250 * 1024 * 1024},
 
 ]
 REQUIRED = ['agency.txt', 'stops.txt', 'routes.txt', 'trips.txt', 'stop_times.txt']
@@ -1241,7 +1239,8 @@ def filter_by_bounds(z, spec):
     with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as out:
         write_table(out, 'agency.txt', afields, keep_ag)
         write_table(out, 'routes.txt', rfields, routes)
-        write_table(out, 'trips.txt', tfields, trips)
+        dropped = tuple(spec.get('drop_trip_columns') or ())  # colonnes jamais lues par les moteurs
+        write_table(out, 'trips.txt', [c for c in tfields if not (dropped and c.startswith(dropped))], trips)
         if spec.get('slim'):
             # Colonnes facultatives vides ou à leur valeur par défaut : retirées pour alléger le flux.
             defaults = {'pickup_type': {'', '0'}, 'drop_off_type': {'', '0'}, 'timepoint': {'', '1'},
@@ -1289,12 +1288,12 @@ def filter_by_bounds(z, spec):
                 fares = fares if len(fares) == 1 else []
             write_table(out, 'fare_attributes.txt', ff, fares)
     data = buf.getvalue()
-    if len(data) > MAX_OUT:
+    if len(data) > spec.get('max_out', MAX_OUT):
         return None, 'extrait géographique trop volumineux (%d octets) : réduire la bbox' % len(data)
     if spec.get('horizon_steps'):
         with zipfile.ZipFile(io.BytesIO(data)) as result:
             largest = max(i.file_size for i in result.infolist())
-        if largest > MAX_FILE:
+        if largest > spec.get('max_file', MAX_FILE):
             return None, 'extrait trop volumineux une fois décompressé (%d octets)' % largest
     return data, {'routes': len(routes), 'trips': len(trips), 'stops': len(stops), 'fares': bool(ff), 'bounds': spec['bounds']}
 

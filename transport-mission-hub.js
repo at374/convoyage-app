@@ -9,23 +9,6 @@
 (function(root){
 'use strict';
 const VERSION='hub-20261211-early-local-transit-and-real-walks';
-// 25/12/2026 : amp-referentiel (37,9 Mo) et palmbus-cannes (40,4 Mo) dépassent la limite d'archive par
-// défaut du chargeur GTFS (20 Mo, transport-gtfs-loader.js) — ce ne sont pas des flux filtrés par zone
-// (bounds) comme la plupart des gros réseaux (ex. idfm-paris, bien plus petit une fois filtré), mais des
-// copies complètes de leur référentiel source. Sans cette dérogation ciblée (par identifiant de réseau ou,
-// à défaut, par nom de fichier dans l'URL), le chargement échouerait avec « GTFS exceeds size limit »
-// malgré un téléchargement réussi (cf. correctif du même jour dans scripts/build_regional_gtfs.py). Jamais
-// de hausse globale de la limite : seulement ces deux réseaux.
-// Attention : deux schémas d'identifiants coexistent pour le même réseau — 'palmbus_cannes' (underscore,
-// LOCAL_GTFS_NETWORKS ci-dessous, utilisé par le hub/worker pour l'id de réseau) et 'palmbus-cannes'
-// (tiret, nom de fichier .zip et id interne de scripts/build_regional_gtfs.py/manifest.json). Les deux
-// clés sont listées ici pour couvrir à la fois les lookups par id (P['local_'+id], n.id côté worker) et
-// par nom de fichier (maxArchiveBytesForUrl ci-dessous).
-const LARGE_LOCAL_FEED_ARCHIVE_BYTES={'amp-referentiel':50*1024*1024,'palmbus-cannes':50*1024*1024,'palmbus_cannes':50*1024*1024};
-const maxArchiveBytesForUrl=url=>{
- const m=/\/([\w-]+)\.zip(?:\?|$)/.exec(String(url||''));
- return m?LARGE_LOCAL_FEED_ARCHIVE_BYTES[m[1]]:undefined;
-};
 function lowMemoryDevice(win=root){
  try{if(win.CPNatif?.modeMemoireReduite?.()===true)return true;}catch(_){}
  return Number(win.navigator?.deviceMemory)>0&&Number(win.navigator.deviceMemory)<=3;
@@ -3432,7 +3415,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=gros-flux-20261225');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=allege-20261225');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -3703,8 +3686,7 @@ function makeProviders(r,opts={}){
       _viaWorker=false;
       let promise=cache.get(id+'|'+date);
       if(!promise){
-       promise=r.CPGTFSLoader.loadResource(resource,{fetcher,indexServiceDates:[date],retainSourceTables:false,timeoutMs:Math.max(1000,(P['local_'+id].timeoutMs||90000)-5000),
-        ...(LARGE_LOCAL_FEED_ARCHIVE_BYTES[id]?{maxArchiveBytes:LARGE_LOCAL_FEED_ARCHIVE_BYTES[id]}:{})});
+       promise=r.CPGTFSLoader.loadResource(resource,{fetcher,indexServiceDates:[date],retainSourceTables:false,timeoutMs:Math.max(1000,(P['local_'+id].timeoutMs||90000)-5000)});
        cache.set(id+'|'+date,promise);
        promise.catch(()=>cache.delete(id+'|'+date));
       }
@@ -5736,8 +5718,7 @@ async function gtfsFeedForDaySchedule(raw){
   if(typeof loader?.loadResource!=='function')return null;
   entry={expiresAt:Infinity};
   entry.promise=loader.loadResource({format:'GTFS',url:raw.networkUrls[0],fallbackUrls:raw.networkUrls.slice(1)},
-   {fetcher:(url,init)=>gtfsCacheFetch(root,url,init),indexServiceDates:[raw.serviceDate],retainSourceTables:true,maxFileBytes:80*1024*1024,
-    ...(maxArchiveBytesForUrl(raw.networkUrls[0])?{maxArchiveBytes:maxArchiveBytesForUrl(raw.networkUrls[0])}:{})});
+   {fetcher:(url,init)=>gtfsCacheFetch(root,url,init),indexServiceDates:[raw.serviceDate],retainSourceTables:true,maxFileBytes:80*1024*1024});
   dayScheduleTablesCache.set(key,entry);
   entry.promise.then(feed=>{
    if(feed)entry.expiresAt=Date.now()+GTFS_CACHE_TTL_MS;

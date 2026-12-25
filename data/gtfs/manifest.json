@@ -2894,8 +2894,8 @@
   "palmbus-cannes": {
    "network": "Palmbus (Cannes Pays de Lérins)",
    "file": "palmbus-cannes.zip",
-   "sha256": "343b67ac0ad5f49cb3bd802ea70a30a7823fc2385da9f5c932d65f2927169d0d",
-   "bytes": 42385610,
+   "sha256": "4dfd73035165142ff8c161bf6f3a55e793f14636e4e28711ca3d6d36be147829",
+   "bytes": 6672442,
    "bounds": [
     43.45,
     6.85,
@@ -2903,7 +2903,12 @@
     7.15
    ],
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/47bc8088-6c72-43ad-a959-a5bbdd1aa14f",
-   "trips": 105947
+   "trips": 21381,
+   "routes": 46,
+   "stops": 1494,
+   "fares": true,
+   "horizon_days": 45,
+   "updatedAt": "2026-12-25T13:05:55.709722+00:00"
   },
   "start-thonon": {
    "network": "Star't Thonon",
@@ -2978,8 +2983,8 @@
   "amp-referentiel": {
    "network": "Métropole Aix-Marseille-Provence (référentiel complet)",
    "file": "amp-referentiel.zip",
-   "sha256": "613cd4210257a518b14f837aa4c68ac13ceef9b3cc5902d64efcdcef4602b8f6",
-   "bytes": 38036374,
+   "sha256": "c81eeb55b9bf0295928984ea1025a20de794093b07046b69bc942f19ef46870b",
+   "bytes": 11681608,
    "bounds": [
     43.15,
     4.85,
@@ -2987,7 +2992,12 @@
     5.75
    ],
    "origin": "https://app.mecatran.com/utw/ws/gtfsfeed/static/mamp?apiKey=60327e505a214c77303f52206f11483069257343",
-   "trips": 293266
+   "trips": 107752,
+   "routes": 622,
+   "stops": 13368,
+   "fares": false,
+   "horizon_days": 30,
+   "updatedAt": "2026-12-25T13:05:47.447161+00:00"
   },
   "zou-proximite-sophia": {
    "network": "ZOU ! Proximité (Nice, Sophia Antipolis, Grasse, Cannes)",

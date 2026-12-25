@@ -110,10 +110,7 @@ test('connection worker shares a single loading deadline across batches',()=>{
  assert.match(body,/const loadDeadline=callStart\+\(data.loadTimeoutMs\?\?30000\)/);
  assert.match(body,/const remaining=loadDeadline-Date.now\(\)/);
  assert.match(body,/if\(remaining<=0\)return null/);
- // 25/12/2026 : feedFor() a gagné un 4e paramètre (maxArchiveBytes, dérogation ciblée amp-referentiel/
- // palmbus-cannes) — l'invariant vérifié ici (même `remaining` partagé) tient toujours, seule la forme
- // littérale de l'appel a changé.
- assert.match(body,/feedFor\(n\.urls,date,remaining,LARGE_LOCAL_FEED_ARCHIVE_BYTES\[n\.id\]\)/);
+ assert.match(body,/feedFor\(n\.urls,date,remaining\)/);
 });
 
 test('14/12/2026 (Laurent : « trouve la solution obligatoirement » — Epagny Metz-Tessy → Ville-la-Grand, « Aucun trajet trouvé » après 234 s au lieu de 90 s malgré le correctif maxProviderMs du jour même) : searchDeadline (recherche inter-réseaux) est ancré sur le même callStart que loadDeadline, pas sur un Date.now() pris après la fin du chargement des flux — sinon le temps de chargement s\'additionne au budget de recherche au lieu de l\'amputer, et l\'appelant (qui abandonne lui à budgetMs depuis callStart) abandonne systématiquement avant que ce calcul n\'ait fini, même quand il respecte scrupuleusement son propre budget interne',()=>{
