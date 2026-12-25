@@ -822,3 +822,17 @@ html:root[data-style="jour"]{--lg-s:72%;--lg-l:34%;--lg-rot:0}
 .mjCalcul summary{cursor:pointer;font-weight:700;min-height:32px;color:var(--texte)}
 .mjCalcul dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:8px 0 0;font-size:.88rem;color:var(--texte)}
 .mjCalcul dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 25/12/2026 : visuel des transports entre deux missions (planning multi-jours). */
+.friseTransport{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0}
+.friseTransport i{flex:0 0 12px;border-top:3px solid var(--doux)}
+.friseVide i{border-top-style:dashed}
+.friseVille{font-size:.85em}
+.friseLeg{display:inline-flex;flex-direction:column;align-items:center;padding:4px 8px;border-radius:10px;font-weight:700;font-size:.85em;color:#fff;background:#475569}
+.friseLeg small{font-weight:400;color:#fff}
+.frise-train{background:#1d4ed8}.frise-car{background:#7c3aed}.frise-bus{background:#047857}.frise-tram{background:#b45309}.frise-metro{background:#be123c}.frise-pied{background:#475569}
+.frise-vide{background:transparent;color:var(--texte);border:2px dashed var(--doux)}
+.misTuiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.misTuile{flex:1 1 90px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 6px;border-radius:12px;background:rgba(0,0,0,.45);color:#fff}
+.misTuile b{font-size:1.15em}.misTuile small{font-size:.75em;opacity:.85}
+.misTuile.ok{background:#14532d}.misTuile.ko{background:#7f1d1d}
+.misDetail>summary{cursor:pointer;padding:8px 4px;font-weight:700}

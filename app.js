@@ -1790,7 +1790,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
           if (l.type === 'retour') return ligne(hm(l.t), 'mjDom', '<b>Retour à ' + ville(domNom) + '</b>');
           if (l.type === 'nuit') return ligne('', 'mjNuit', (l.domicile ? '<b>Nuit chez toi</b>' : l.lieu === 'en route' ? '<b>Nuit en route</b><small>Étape sur deux jours. Avec un véhicule de mission, vérifie que la plateforme l’accepte.</small>' : '<b>Nuit à ' + ville(l.lieu) + '</b>') + (!l.domicile && pl.coutHotel > 0 ? '<small>Hôtel ≈ ' + esc(euros(pl.coutHotel / pl.nuits)) + '</small>' : ''));
           if (l.type === 'trajet') { const t = l.trajet, k = pl.trajets.indexOf(t), autre = PL.jourParis(t.depart) !== PL.jourParis(t.arrivee);
-            return ligne(hm(t.depart), 'mjTrajet', '<b>' + ville(t.de.nom) + ' → ' + ville(t.vers.nom) + '</b><small>Arrivée ' + hm(t.arrivee) + (autre ? ' (un autre jour)' : '') + ' · ' + esc(duree(t.heures)) + ' · ≈ ' + esc(Math.round(t.km)) + ' km · ' + esc(euros(t.cout)) + ' estimé</small><div data-verif-trajet="' + ip + '-' + k + '">' + verifTrajetHtml(t) + '</div>'); }
+            return ligne(hm(t.depart), 'mjTrajet', '<b>' + ville(t.de.nom) + ' → ' + ville(t.vers.nom) + '</b><small>Arrivée ' + hm(t.arrivee) + (autre ? ' (un autre jour)' : '') + ' · ' + esc(duree(t.heures)) + ' · ≈ ' + esc(Math.round(t.km)) + ' km</small><div data-verif-trajet="' + ip + '-' + k + '">' + verifTrajetHtml(t) + '</div>'); }
           const et = l.etape, m = et.mission, ie = pl.etapes.indexOf(et), autreJour = PL.jourParis(et.fin) !== PL.jourParis(et.debut), lim = Date.parse(m.delivery_end || '');
           return ligne(hm(et.debut), 'mjMission', `<button class="mission${clsPlat(m.platform)}" data-plan="${ip}" data-etape="${ie}"><span class="mjHaut"><span><span class="etiq">${esc(PLATS[m.platform] || m.platform)}</span>${et.acceptee ? ' <span class="etiq ok">acceptée</span>' : ''}</span><b class="mjPrix">${m.fee != null ? esc(euros(m.fee)) : '—'}</b></span>
             <b class="mjVilles">${ville(m.from_city)} → ${ville(m.to_city)}</b><span class="mjInfo"><span>🏁 Livraison ≈ ${autreJour ? esc(new Date(et.fin).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', timeZone: 'Europe/Paris' })) + ' ' : ''}${hm(et.fin)}</span><span>net ≈ ${esc(euros(et.net))}</span></span>${Number.isFinite(lim) && !et.acceptee ? '<span class="mjLim">À livrer avant : ' + esc(fmtDate(m.delivery_end)) + '</span>' : ''}${et.horairesInconnus ? '<span class="mjAlerte">⚠️ Horaires du dépôt à vérifier</span>' : ''}</button>`);
@@ -1813,21 +1813,39 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   let verifPlanSession = null;
   function arreterVerifPlans() { if (verifPlanSession) { const s = verifPlanSession; verifPlanSession = null; s.dispose(); } }
   const euroVerifie = j => { if (j?.price?.status === 'free') return 0; const a = j?.price?.status === 'verified' ? j.price.amounts : null; return a && Object.keys(a).length === 1 && Number.isFinite(a.EUR) ? a.EUR : null; };
+  // 25/12/2026 (Laurent : « un visuel sur les transports qui peuvent relier les missions entre elles ») : bande
+  // départ → véhicules → arrivée. En pointillés tant qu'aucun transport réel n'a été trouvé : rien n'est inventé.
+  const MODES_FRISE = { Train: ['🚆', 'train'], Car: ['🚌', 'car'], Bus: ['🚌', 'bus'], Tram: ['🚊', 'tram'], 'Métro': ['🚇', 'metro'], walk: ['🚶', 'pied'], scooter: ['🛴', 'pied'] };
+  function friseTransport(t, legs, etat) {
+    const heure = d => { const x = Date.parse(d || ''); return Number.isFinite(x) ? new Date(x).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : ''; };
+    const nom = x => esc(x?.nom || '?');
+    const pastilles = legs && legs.length ? legs.map(l => {
+      const [icone, classe] = MODES_FRISE[l.kind === 'walk' || l.kind === 'scooter' ? l.kind : l.mode] || ['🚏', 'bus'];
+      const min = Math.max(1, Math.round((l.durationSeconds || (Date.parse(l.arrival) - Date.parse(l.departure)) / 1000 || 0) / 60));
+      return '<span class="friseLeg frise-' + classe + '">' + icone + ' ' + (classe === 'pied' ? min + ' min' : esc(l.line || l.mode) + '<small>' + heure(l.departure) + '–' + heure(l.arrival) + '</small>') + '</span>';
+    }).join('<i></i>') : '<span class="friseLeg frise-vide">' + etat + '</span>';
+    return '<div class="friseTransport' + (legs && legs.length ? '' : ' friseVide') + '"><b class="friseVille">' + nom(t.de) + '</b><i></i>' + pastilles + '<i></i><b class="friseVille">' + nom(t.vers) + '</b></div>';
+  }
   function verifTrajetHtml(t) {
-    const v = t.verif; if (!v) return '';
+    const v = t.verif; if (!v) return friseTransport(t, null, '❔ transport à vérifier');
+    if (!v.journey) return friseTransport(t, null, v.etat === 'aucun' ? '✖ aucun transport' : v.etat === 'recherche' ? '⏳ recherche…' : '⏳ en attente') + verifTexteHtml(t);
+    return friseTransport(t, v.journey.legs || [], '') + verifTexteHtml(t);
+  }
+  function verifTexteHtml(t) {
+    const v = t.verif;
     if (v.etat === 'attente') return '<p class="doux">En attente de vérification…</p>';
     if (v.etat === 'recherche') return '<p class="doux">Recherche des transports réels…</p>';
     if (v.etat === 'aucun') return '<p class="erreur">Aucun transport trouvé dans ce créneau.</p><button type="button" class="second" data-sans-trajet="' + esc(t.de.cle + '>' + t.vers.cle) + '">Recalculer sans ce trajet</button>';
     const j = v.journey, p = euroVerifie(j), am = j.price?.status === 'verified' ? Object.entries(j.price.amounts || {}).map(([c, x]) => x + ' ' + c).join(' + ') : '';
-    return '<p>' + (j.feasible ? '✅' : '🕒') + ' <b>' + esc(fmtDate(j.departure)) + ' → ' + esc(fmtDate(j.arrival)) + '</b> · ' + esc(p != null ? (p === 0 ? 'Gratuit' : euros(p)) : am || 'prix à confirmer') + (j.feasible ? '' : ' · horaire programmé, à confirmer le jour J') + '</p>' +
-      (j.legs || []).map(l => '<div class="doux">' + esc([l.mode, l.line, (l.from?.name || l.from || '') + ' → ' + (l.to?.name || l.to || '')].filter(Boolean).join(' · ')) + '</div>').join('');
+    return '<p>' + (j.feasible ? '✅' : '🕒') + ' <b>' + esc(fmtDate(j.departure)) + ' → ' + esc(fmtDate(j.arrival)) + '</b>' + (p != null || am ? ' · ' + esc(p != null ? (p === 0 ? 'Gratuit' : euros(p)) : am) : '') + (j.feasible ? '' : ' · horaire programmé, à confirmer le jour J') + '</p>' +
+      '<details><summary>Arrêts</summary>' + (j.legs || []).map(l => '<div class="doux">' + esc([l.mode, l.line, (l.from?.name || l.from || '') + ' → ' + (l.to?.name || l.to || '')].filter(Boolean).join(' · ')) + '</div>').join('') + '</details>';
   }
   function verifBilanHtml(pl) {
     const l = pl.trajets, faits = l.filter(t => t.verif && ['ok', 'aucun'].includes(t.verif.etat)); if (!l.some(t => t.verif)) return '';
     if (faits.length < l.length) return '<p class="doux">Transports vérifiés : ' + faits.length + ' / ' + l.length + '</p>';
     const ko = l.filter(t => t.verif.etat === 'aucun').length; if (ko) return '<p class="erreur">' + ko + ' trajet' + (ko > 1 ? 's' : '') + ' sans transport trouvé : cette proposition n’est pas confirmée.</p>';
     const prix = l.map(t => euroVerifie(t.verif.journey)), connus = prix.every(x => x != null), calc = connus && l.every(t => t.deduit || t.cout === prix[l.indexOf(t)]);
-    return '<p>✅ Tous les transports ont été trouvés.' + (connus ? ' Prix réel total : <b>' + esc(euros(prix.reduce((a, b) => a + b, 0))) + '</b> (estimé ' + esc(euros(pl.coutLiaisons)) + ').' : ' Au moins un prix reste à confirmer.') + (calc ? ' Net recalculé ≈ <b>' + esc(euros(pl.net + l.reduce((a, t, i) => a + (t.deduit ? t.cout - prix[i] : 0), 0))) + '</b>.' : '') + '</p>';
+    return '<p>✅ Tous les transports ont été trouvés.' + (connus ? ' Prix réel total des transports : <b>' + esc(euros(prix.reduce((a, b) => a + b, 0))) + '</b>.' : '') + (calc ? ' Net recalculé ≈ <b>' + esc(euros(pl.net + l.reduce((a, t, i) => a + (t.deduit ? t.cout - prix[i] : 0), 0))) + '</b>.' : '') + '</p>';
   }
   function brancherVerifPlans(res) {
     for (const b of document.querySelectorAll('#pRes [data-sans-trajet]')) b.onclick = () => { etat.plan.interdits = [...new Set([...(etat.plan.interdits || []), b.dataset.sansTrajet])]; calculerPlanning(); };
@@ -2167,6 +2185,22 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // V215 : exposé à la fenêtre « Trajet réel » (onglet Transports) : Rome2rio en premier, sites de transport seulement, sans les outils d'itinéraire routier.
   window.CPLiensTr = (a, ad, b, bd) => { const h = liensTransports(a, ad, b, bd, ''); return h ? h.replace(/<a href="[^"]*travelmode=transit[^"]*">[^<]*<\/a>/, '') : ''; };
   // V78 : retours possibles après cette mission (toutes plateformes), estimés.
+  // 25/12/2026 (Laurent : « missions possibles avant, après et retour domicile : le visuel doit être bien amélioré ») :
+  // en un coup d'œil, le trajet de liaison (en pointillés : estimé) puis trois repères. Le détail est replié.
+  const ICONES_LIAISON = { covoiturage: ['🚗', 'car'], bus: ['🚌', 'bus'], car: ['🚌', 'car'], train: ['🚆', 'train'], taxi: ['🚕', 'pied'] };
+  function friseLiaison(de, vers, lia) {
+    const [ico, classe] = ICONES_LIAISON[lia.mode] || ['🚆', 'train'];
+    return '<div class="friseTransport friseVide"><b class="friseVille">' + esc(de) + '</b><i></i><span class="friseLeg frise-' + classe + '">' + ico + ' ' + esc(lia.mode || 'liaison') + '<small>≈ ' + esc(duree(lia.heures)) + ' · ' + esc(lia.km) + ' km</small></span><i></i><b class="friseVille">' + esc(vers) + '</b></div>';
+  }
+  function tuilesMission(rr, rapprocheKm) {
+    const tuile = (v, t, cls) => '<span class="misTuile' + (cls ? ' ' + cls : '') + '"><b>' + esc(v) + '</b><small>' + esc(t) + '</small></span>';
+    const t = [];
+    if (rr && rr.connu) { t.push(tuile('≈ ' + euros(rr.net), 'net estimé', rr.net > 0 ? 'ok' : 'ko')); if (rr.parHeure) t.push(tuile(euros(rr.parHeure) + '/h', 'par heure')); }
+    else t.push(tuile('?', 'prix inconnu'));
+    if (rapprocheKm != null && Math.abs(rapprocheKm) >= 1) t.push(rapprocheKm > 0 ? tuile('🏠 ' + Math.round(rapprocheKm) + ' km', 'plus près de chez toi', 'ok') : tuile('↗ ' + Math.round(-rapprocheKm) + ' km', 'plus loin de chez toi', 'ko'));
+    return '<div class="misTuiles">' + t.join('') + '</div>';
+  }
+  const detailReplie = corps => '<details class="misDetail"><summary>Détails du transport et du gain</summary>' + corps + '</details>';
   function blocRetours(m) {
     const acceptees = planningMissions().filter(x => x.kind === 'acceptee');
     const res = RT.retours(missionAvecHoraires(missionForPlanning(m)), etat.missions.filter(estDisponible).map(missionAvecHoraires), etat.reglages, { acceptees: m.kind === 'acceptee' ? acceptees : acceptees.concat([m]) });
@@ -2216,11 +2250,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       if (rr && rr.connu) { n.push(ligne('Net', '≈ ' + esc(euros(rr.net)), 'gras')); if (rr.parHeure) n.push(ligne('Par heure', esc(euros(rr.parHeure)) + '/h')); } else n.push(ligne('Net', 'prix inconnu'));
       if (x.rapprocheKm != null) n.push(Math.abs(x.rapprocheKm) < 1 ? ligne('Position', 'même distance de chez toi') : x.rapprocheKm > 0 ? ligne('Position', 'te rapproche de ≈ ' + esc(x.rapprocheKm) + ' km', 'ok') : ligne('Position', 't’éloigne de ≈ ' + esc(-x.rapprocheKm) + ' km', 'ko'));
       // 25/12/2026 (Laurent) : net et position affichés, présentés comme des estimations.
-      return tr + bk('bkTr', '💶 RENTABILITÉ — ESTIMATION', n.join(''));
+      return { resume: friseLiaison(p.to_city || 'arrivée', c.from_city || 'départ', lia) + tuilesMission(rr, x.rapprocheKm), detail: detailReplie(tr + bk('bkTr', '💶 RENTABILITÉ — ESTIMATION', n.join(''))) };
     };
     const quand = (c, z) => bkDates(c, arriveeTxt(c)) + (z.attenteH ? bk('bkTr', '⏱ ATTENTE', '≈ ' + esc(duree(z.attenteH))) : '');
     const tete = c => '<div class="haut"><span><span class="etiq">' + esc(PLATS[c.platform] || c.platform) + '</span></span><span><div class="prix">' + (c.fee != null ? esc(euros(c.fee)) : '?') + '</div></span></div><div class="trajet">' + trajetHtml(c) + '</div>';
-    const suiteHtml = (s, prof) => { const z = s.x, c = z.mission, p = s.src; return '<div class="retour retourSuite' + clsPlat(c.platform) + '" style="margin-left:' + (prof * 8) + 'px"><div class="suiteT2">↪ ÉTAPE ' + (prof + 1) + ' : MISSION POSSIBLE ENSUITE</div>' + tete(c) + quand(c, z) + puces(z, c, p) + '</div>' + s.suite.map(u => suiteHtml(u, prof + 1)).join(''); };
+    const suiteHtml = (s, prof) => { const z = s.x, c = z.mission, p = s.src; return '<div class="retour retourSuite' + clsPlat(c.platform) + '" style="margin-left:' + (prof * 8) + 'px"><div class="suiteT2">↪ ÉTAPE ' + (prof + 1) + ' : MISSION POSSIBLE ENSUITE</div>' + tete(c) + quand(c, z) + puces(z, c, p).resume + puces(z, c, p).detail + '</div>' + s.suite.map(u => suiteHtml(u, prof + 1)).join(''); };
     // Meilleure chaîne (2 ou 3 missions) : celle dont le total net est le plus élevé.
     const meilleureChaine = (x, arbre) => {
       let best = null;
@@ -2239,7 +2273,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const dernLiens = (() => { let k = -1; res.compatibles.slice(0, 6).forEach((z, q) => { if (z.liaison && z.liaison.km >= 2) k = q; }); return k; })();   // V211 : sites de transport une seule fois, sous la dernière étiquette
     // V271 : logo W et bandeau « Devis envoyé » aussi sur les cartes Retour / Suite possible
     const devisProp = c => (c && c.fees && c.fees.devis_numero && c.kind !== 'acceptee' && c.fees.devis_accepte !== 1) ? '<div style="background:#ffe8a3;color:#222;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:600">📝 Devis envoyé</div>' : '';
-    const item = (x, i) => { const c = x.mission; return '<div class="retourBloc"><button class="retour' + clsPlat(c.platform) + '" data-retour="' + i + '">' + (x.sug ? bk('bkSuite', '↪ SUITE PROPOSÉE PAR DRIIVEME', 'Cette mission figure dans les suites de la fiche DriiveMe' + (x.horsCriteres ? ' (hors des critères de l’application : distance, jour ou délai).' : '.')) : '') + plaqueW(c) + tete(c) + '<div class="verifLigne"><span class="verif">' + esc(verifPast(c)) + '</span></div>' + devisProp(c) + quand(c, x) + puces(x, c, m) + (x.estimations.length ? bk('bkTr', 'ESTIMATION', esc(x.estimations.join(', '))) : '') + '</button>' + (i === dernLiens && x.liaison && x.liaison.km >= 2 ? liensTransports(m.to_city, m.to_department, c.from_city, c.from_department, 'r|' + (m.id || m.external_id) + '|' + (c.id || c.external_id)) : '') + chaine(x, c, i) + '</div>'; };
+    const item = (x, i) => { const c = x.mission; return '<div class="retourBloc"><button class="retour' + clsPlat(c.platform) + '" data-retour="' + i + '">' + (x.sug ? bk('bkSuite', '↪ SUITE PROPOSÉE PAR DRIIVEME', 'Cette mission figure dans les suites de la fiche DriiveMe' + (x.horsCriteres ? ' (hors des critères de l’application : distance, jour ou délai).' : '.')) : '') + plaqueW(c) + tete(c) + '<div class="verifLigne"><span class="verif">' + esc(verifPast(c)) + '</span></div>' + devisProp(c) + quand(c, x) + puces(x, c, m).resume + '</button>' + puces(x, c, m).detail + (x.estimations.length ? '<p class="doux">Estimation : ' + esc(x.estimations.join(', ')) + '</p>' : '') + (i === dernLiens && x.liaison && x.liaison.km >= 2 ? liensTransports(m.to_city, m.to_department, c.from_city, c.from_department, 'r|' + (m.id || m.external_id) + '|' + (c.id || c.external_id)) : '') + chaine(x, c, i) + '</div>'; };
     const dP = Date.parse(m.pickup_start || ''), dF = Date.parse(m.delivery_end || m.delivery_start || ''), multi = Number.isFinite(dP) && Number.isFinite(dF) && new Date(dP).toDateString() !== new Date(dF).toDateString();
     const n = res.compatibles.length, r = etat.reglages || {};
     const ecartes = [[res.autreJour, 'un autre jour'], [res.tropTot, 'partent trop tôt'], [res.conflits, 'chevauchent ton agenda'], [res.horsZone, 'trop loin'], [res.tropTard, 'attente trop longue'], [res.passees, 'déjà passées']].filter(([k]) => k).map(([k, t]) => k + ' ' + t).join(', ');
@@ -2493,8 +2527,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         const c=x.mission,l=x.liaison;
         return '<div class="retourBloc"><button type="button" class="retour'+clsPlat(c.platform)+'" data-avant="'+i+'">'+plaqueW(c)+
           '<div class="haut"><span class="etiq">'+esc(PLATS[c.platform]||c.platform)+'</span><div class="prix">'+(c.fee!=null?esc(euros(c.fee)):'?')+'</div></div><div class="trajet">'+trajetHtml(c)+'</div><div class="verifLigne"><span class="verif">'+esc(verifPast(c))+'</span></div>'+
-          bkDates(c,arriveeTxt(c))+bk('bkTr','💶 RENTABILITÉ — ESTIMATION',x.rentabilite?.connu?ligne('Net (jonction déduite)','≈ '+euros(x.rentabilite.net))+(x.rentabilite.parHeure?ligne('Par heure',euros(x.rentabilite.parHeure)+'/h'):'')+ligne('Non compris','trajet depuis chez toi'):ligne('Net','prix inconnu'))+bk('bkTr','TRANSPORT DE JONCTION — ESTIMATION',ligne('De → À',(c.to_city||'arrivée')+' → '+(m.from_city||'départ'))+ligne('Moyen',l.mode||'transport')+ligne('Distance','≈ '+l.km+' km')+ligne('Durée',duree(l.heures))+ligne('Coût estimé',euros(l.cout))+ligne(x.dureeAvantConfirmee?'Livraison précédente (sans péage + remise)':'Livraison précédente estimée',fmtDate(new Date(x.finMission).toISOString()))+ligne('Horaires des quatre établissements',x.horairesConfirmes?'Vérifiés':'Horaires d’ouverture à vérifier')+ligne('Première prise en charge proposée',fmtDate(new Date(x.pickupAvant).toISOString()))+ligne('Marge de sécurité',x.margeMinutes+' min')+ligne('Prêt après marge (estimé)',fmtDate(new Date(x.arrivee).toISOString()))+ligne('Prise en charge proposée',fmtDate(new Date(x.pickupPropose).toISOString()))+ligne('Prise en charge au plus tard'+(x.dureeCibleConfirmee?' (sans péage + remise)':' (estimation)'),fmtDate(new Date(x.pickupLimite).toISOString())))+
-          bk('bkTr','TRANSPORT NON CONFIRMÉ','Horaires réels, adresse exacte et durée du convoyage à vérifier.')+'</button><div class="bk bkTr" data-avant-transport="'+i+'">Transports réels à rechercher</div>'+liensTransports(c.to_city,c.to_department,m.from_city,m.from_department,'')+'</div>';
+          bkDates(c,arriveeTxt(c))+friseLiaison(c.to_city||'arrivée',m.from_city||'départ',l)+tuilesMission(x.rentabilite,null)+'</button>'+detailReplie(bk('bkTr','💶 RENTABILITÉ — ESTIMATION',x.rentabilite?.connu?ligne('Net (jonction déduite)','≈ '+euros(x.rentabilite.net))+(x.rentabilite.parHeure?ligne('Par heure',euros(x.rentabilite.parHeure)+'/h'):'')+ligne('Non compris','trajet depuis chez toi'):ligne('Net','prix inconnu'))+bk('bkTr','TRANSPORT DE JONCTION — ESTIMATION',ligne('De → À',(c.to_city||'arrivée')+' → '+(m.from_city||'départ'))+ligne('Moyen',l.mode||'transport')+ligne('Distance','≈ '+l.km+' km')+ligne('Durée',duree(l.heures))+ligne('Coût estimé',euros(l.cout))+ligne(x.dureeAvantConfirmee?'Livraison précédente (sans péage + remise)':'Livraison précédente estimée',fmtDate(new Date(x.finMission).toISOString()))+ligne('Horaires des quatre établissements',x.horairesConfirmes?'Vérifiés':'Horaires d’ouverture à vérifier')+ligne('Première prise en charge proposée',fmtDate(new Date(x.pickupAvant).toISOString()))+ligne('Marge de sécurité',x.margeMinutes+' min')+ligne('Prêt après marge (estimé)',fmtDate(new Date(x.arrivee).toISOString()))+ligne('Prise en charge proposée',fmtDate(new Date(x.pickupPropose).toISOString()))+ligne('Prise en charge au plus tard'+(x.dureeCibleConfirmee?' (sans péage + remise)':' (estimation)'),fmtDate(new Date(x.pickupLimite).toISOString())))+
+          bk('bkTr','TRANSPORT NON CONFIRMÉ','Horaires réels, adresse exacte et durée du convoyage à vérifier.'))+'<div class="bk bkTr" data-avant-transport="'+i+'">Transports réels à rechercher</div>'+liensTransports(c.to_city,c.to_department,m.from_city,m.from_department,'')+'</div>';
       }).join(''):'<p>Aucune mission avant compatible trouvée avec les horaires renseignés.</p>')+ecartesAvant(candidates.ecartes)+'</div>';
   }
   function blocHistorique(m) {
@@ -5436,7 +5470,15 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   $('fermer').onclick = () => { stopGTFSTransports(); $('feuille').hidden = true; };
   $('feuille').onclick = ev => { if (ev.target === $('feuille')) { stopGTFSTransports(); $('feuille').hidden = true; } };
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { stopGTFSTransports(); $('feuille').hidden = true; } });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') charger(true); });
+  // 25/12/2026 (Laurent : « ça bloque toujours quand on passe de Convoyage Ultra à autre chose ») : chaque retour
+  // relisait aussitôt toutes les missions (lecture, tri, réécriture du cache) pendant que l'écran se redessinait.
+  // Désormais : rien si la dernière lecture a moins de 2 min, sinon 1,5 s après le retour, une seule fois.
+  let relectureRetour = null;
+  document.addEventListener('visibilitychange', () => {
+    clearTimeout(relectureRetour);
+    if (document.visibilityState !== 'visible' || Date.now() - Date.parse(etat.chargeLe || 0) < 120000) return;
+    relectureRetour = setTimeout(() => charger(true), 1500);
+  });
   window.addEventListener('online', () => { if (document.visibilityState === 'visible') charger(true); });
   setInterval(() => { if (document.visibilityState === 'visible') charger(true); }, 60000);
 
