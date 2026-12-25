@@ -1924,22 +1924,28 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     for (const q of res.plans) for (const t of q.trajets) if (t.verif && !['ok', 'aucun'].includes(t.verif.etat)) t.verif = null;
     const maj = () => { res.plans.forEach((q, i) => { q.trajets.forEach((t, k) => { const h = box.querySelector('[data-verif-trajet="' + i + '-' + k + '"]'); if (h) { const ouvert = h.querySelector('.mjTrPlus')?.open; h.innerHTML = verifTrajetHtml(t); if (ouvert) { const d = h.querySelector('.mjTrPlus'); if (d) d.open = true; } } }); const h = box.querySelector('[data-verif-bilan="' + i + '"]'); if (h) h.innerHTML = verifBilanHtml(q); }); brancherVerifPlans(res); };
     const exact = p => ['gps', 'adresse'].includes(p.precision), iso = t => new Date(t).toISOString();
-    const tasks = pl.trajets.map((t, k) => { t.verif = { etat: 'attente' }; return { label: 'Étape ' + k, from: { lat: Number(t.de.lat), lon: Number(t.de.lng) }, to: { lat: Number(t.vers.lat), lon: Number(t.vers.lng) }, fromName: t.de.nom, toName: t.vers.nom, fromCity: t.de.nom, toCity: t.vers.nom,
+    // 25/12/2026 (Laurent : « 8 trajets sans transport ») : quand la mission suivante n'est que le lendemain, la recherche
+    // « arriver avant demain matin » rate les trains du jour. On cherche d'abord jusqu'à 23 h le jour du départ, puis,
+    // seulement si rien n'est trouvé, sur tout le créneau.
+    const finJour = t => { const [h, m] = new Date(t.plusTot).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Paris' }).split(':').map(Number); const fin = t.plusTot + (23 * 60 - h * 60 - m) * 60000; return t.vers.cle !== 'domicile' && fin - t.plusTot >= 3 * 3600000 && t.plusTard > fin ? fin : null; };
+    const complets = pl.trajets.map((t, k) => { t.verif = { etat: 'attente' }; return { label: 'Étape ' + k, from: { lat: Number(t.de.lat), lon: Number(t.de.lng) }, to: { lat: Number(t.vers.lat), lon: Number(t.vers.lng) }, fromName: t.de.nom, toName: t.vers.nom, fromCity: t.de.nom, toCity: t.vers.nom,
       earliestDeparture: iso(t.plusTot), ...(t.vers.cle === 'domicile' ? {} : { latestArrival: iso(t.plusTard) }), marginMinutes: t.margeMin, exactTarget: exact(t.vers), approximateFrom: !exact(t.de), approximateTo: !exact(t.vers), approximateEndpoint: !exact(t.de) || !exact(t.vers), maxEarlyArrivalMinutes: 1440, multiDay: true, lazy: true }; });
+    const secours = new Set(), tasks = complets.flatMap((x, k) => { const fin = finJour(pl.trajets[k]); if (!fin) return [x]; secours.add(k); return [{ ...x, latestArrival: iso(fin) }, { ...x, label: 'Étape ' + k + ' bis' }]; });
     let router = null; try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: regionalFetch, maxRequests: 100, intervalMs: 1100 }), { storage: window.CPAccount?.storage }); } catch (_) {}
     const finis = new Set(); let suivant = 0, session = null;
-    const lancer = () => { if (verifPlanSession !== session) return; if (suivant >= tasks.length) { arreterVerifPlans(); if (bouton.isConnected) { bouton.disabled = false; bouton.textContent = '🔎 Vérifier à nouveau les transports'; } return; } const k = suivant++; pl.trajets[k].verif = { etat: 'recherche' }; maj(); session.start(tasks[k].label); };
+    const lancer = () => { if (verifPlanSession !== session) return; if (suivant >= pl.trajets.length) { arreterVerifPlans(); if (bouton.isConnected) { bouton.disabled = false; bouton.textContent = '🔎 Vérifier à nouveau les transports'; } return; } const k = suivant++; pl.trajets[k].verif = { etat: 'recherche' }; maj(); session.start('Étape ' + k); };
     session = Hub.createSession({ tasks, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: Number(lireLocal('cp_marche_max_km', 3)), timeoutMs: 35000,
       providers: Hub.makeProviders(window, { fetcher: regionalFetch, regionalEndpoint: window.CP_REGIONAL_ROUTING_ENDPOINT, nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {}, lyonCoachAccess: true, allowOTP: !!window.CP_OTP_ENDPOINT && !!window.CPOTPClient?.buildQuery, otpEndpoint: window.CP_OTP_ENDPOINT, otpQuery: window.CPOTPClient?.buildQuery }),
       onUpdate: (label, v) => {
         if (verifPlanSession !== session) return;
         if (!box.isConnected) { arreterVerifPlans(); return; }
-        const k = tasks.findIndex(t => t.label === label), t = pl.trajets[k]; if (!t || k >= suivant || finis.has(k)) return;
+        const k = Number(label.split(' ')[1]), t = pl.trajets[k]; if (!t || k >= suivant || finis.has(k)) return;
         const ok = [...(v.picks || []).map(p => p.journey), ...(v.others || [])].filter(j => { const d = Date.parse(j?.departure), a = Date.parse(j?.arrival); return (j?.feasible || j?.scheduled || j?.toVerify) && Number.isFinite(d) && Number.isFinite(a) && d >= t.plusTot && a + t.margeMin * 60000 <= t.plusTard; });
         // Trajet confirmé d'abord, puis le moins cher au prix prouvé, puis le plus court.
         ok.sort((x, y) => (y.feasible ? 1 : 0) - (x.feasible ? 1 : 0) || (x.toVerify ? 1 : 0) - (y.toVerify ? 1 : 0) || (euroVerifie(x) ?? 1e6) - (euroVerifie(y) ?? 1e6) || (Date.parse(x.arrival) - Date.parse(x.departure)) - (Date.parse(y.arrival) - Date.parse(y.departure)));
         const vus = new Set(), distincts = ok.filter(j => { const k = Math.round(Date.parse(j.departure) / 300000) + '|' + Math.round(Date.parse(j.arrival) / 300000); if (vus.has(k)) return false; vus.add(k); return true; });
         if (ok[0]) t.verif = { etat: v.done ? 'ok' : 'recherche', journey: ok[0], autres: distincts.slice(1) };
+        if (v.done && !ok[0] && secours.has(k) && !label.endsWith(' bis')) { queueMicrotask(() => { if (verifPlanSession === session) session.start(label + ' bis'); }); return; }
         if (v.done) { finis.add(k); if (!ok[0]) t.verif = { etat: 'aucun' }; maj(); queueMicrotask(lancer); }
       } });
     verifPlanSession = session; bouton.disabled = true; bouton.textContent = 'Vérification en cours…'; maj(); lancer();
