@@ -4612,7 +4612,9 @@ async function accessFor(j,task,otp,localAccess,signal){
  let otpErr=null,localErr=null;
  const [otpList,localList]=await Promise.all([
   otpOk?otp.run(t2,signal).catch(e=>{otpErr=e;return [];}):Promise.resolve([]),
-  localOk?localAccess.run(t2).catch(e=>{localErr=e;return [];}):Promise.resolve([])
+  // Accès à un train : une seconde recherche part 20 min plus tard, le temps de rejoindre un arrêt éloigné.
+  localOk?Promise.all([t2,...(j.needsAccess.train&&side==='from'&&Number.isFinite(ms(t2.earliestDeparture))?[{...t2,earliestDeparture:new Date(ms(t2.earliestDeparture)+1200000).toISOString()}]:[])]
+   .map(t=>localAccess.run(t).catch(e=>{localErr=e;return [];}))).then(x=>x.flatMap(v=>Array.isArray(v)?v:[])):Promise.resolve([])
  ]);
  const list=[...(Array.isArray(otpList)?otpList:[]),...(Array.isArray(localList)?localList:[])];
  // Une source qui échoue (délai dépassé, erreur réseau…) ne doit pas faire taire l'autre : on ne signale
@@ -4635,7 +4637,9 @@ async function accessFor(j,task,otp,localAccess,signal){
  const cote=a=>!train?0:side==='from'?hors(a.legs[a.legs.length-1].toPoint,first.fromPoint):hors(last.toPoint,a.legs[0].fromPoint);
  const tient=a=>{if(!train)return true;const gare=cote(a);if(gare>1500)return false;
   if(side==='from'){const debut=hors(task.from,a.legs[0].fromPoint),tot=ms(task.earliestDeparture);
-   return ms(a.legs[a.legs.length-1].arrival)+gare/1.25*1000+180000<=ms(first.departure)&&(!Number.isFinite(tot)||ms(a.legs[0].departure)-debut/1.25*1000>=tot);}
+   // Jusqu'au premier arrêt : à pied jusqu'à 3,5 km, au-delà en trottinette (15 km/h), 10 km au plus.
+   const approche=debut/(debut<=3500?1.25:15/3.6)*1000;
+   return debut<=10000&&ms(a.legs[a.legs.length-1].arrival)+gare/1.25*1000+180000<=ms(first.departure)&&(!Number.isFinite(tot)||ms(a.legs[0].departure)-approche>=tot);}
   return ms(last.arrival)+gare/1.25*1000+180000<=ms(a.legs[0].departure);};
  const walkOf=a=>cote(a)+(a.legs||[]).filter(isFoot).reduce((s,l)=>s+(Number(l.distanceMeters)||0),0);
  if(side==='from'){const dep=ms(first.departure);
