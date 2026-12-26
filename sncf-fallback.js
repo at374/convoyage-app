@@ -78,7 +78,8 @@
       const timeoutMs=resource.bytes>2097152?60000:25000;
       current.promise=json(BASE+resource.file+'?v='+resource.sha256.slice(0,16),fetcher,current.controller.signal,timeoutMs).then(value=>{
         checkSignal(current.controller.signal);
-        const data=validateDay(value,day,manifest.sourceSha256);
+        // Les jours lointains peuvent venir d'une publication SNCF un peu plus ancienne.
+        const data=validateDay(value,day,resource.sourceSha256||manifest.sourceSha256);
         rememberDay(key,data);return data;
       }).finally(()=>{current.settled=true;if(pending.get(key)===current)pending.delete(key);});
       pending.set(key,current);

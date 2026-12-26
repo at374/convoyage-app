@@ -61,7 +61,7 @@ assert.deepEqual(api.search([fixture('2026-10-30',[a,...windowTrips])],request).
  let checked=0;
  for(const [date,entry] of Object.entries(manifest.dates)){
   const bytes=fs.readFileSync(path.join(root,entry.file));assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),entry.sha256);
-  const loaded=api.validateDay(JSON.parse(bytes),date,manifest.sourceSha256);assert.equal(loaded.trips.length,entry.trips);checked++;
+  const loaded=api.validateDay(JSON.parse(bytes),date,entry.sourceSha256||manifest.sourceSha256);assert.equal(loaded.trips.length,entry.trips);checked++;
  }
 
  // Exercise a fresh module so the production-data checks cannot mask eviction.

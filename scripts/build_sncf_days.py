@@ -13,7 +13,7 @@ def seconds(value):
     return h*3600+m*60+s
 
 def build(archive, output, start, days):
-    if not 1<=days<=15:raise ValueError('1–15 days required')
+    if not 1<=days<=60:raise ValueError('1–60 days required')
     dates=[date.fromisoformat(start)+timedelta(days=i) for i in range(days)]
     sha=hashlib.sha256(archive.read_bytes()).hexdigest()
     def read(z,name):
@@ -76,7 +76,7 @@ def build(archive, output, start, days):
                 'transportConfirmed':False,'realtime':False,'stations':stations,'trips':compact}
             encoded=json.dumps(payload,ensure_ascii=False,separators=(',',':')).encode()
             filename='sncf-'+day+'.json';(output/filename).write_bytes(encoded)
-            manifest['dates'][day]={'file':filename,'sha256':hashlib.sha256(encoded).hexdigest(),'bytes':len(encoded),'trips':len(compact),'stations':len(stations),'excludedTrips':len(ids&blocked)}
+            manifest['dates'][day]={'file':filename,'sha256':hashlib.sha256(encoded).hexdigest(),'bytes':len(encoded),'sourceSha256':sha,'trips':len(compact),'stations':len(stations),'excludedTrips':len(ids&blocked)}
         (output/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
         return manifest
 

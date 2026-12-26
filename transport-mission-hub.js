@@ -4499,7 +4499,7 @@ function makeProviders(r,opts={}){
    if(!successful.length){
     // 22/12/2026 (Laurent : « ❌ SNCF : Calendrier SNCF non publié pour 2027-01-11 » affiché comme anomalie
     // alors qu'un trajet avait quand même été trouvé par un autre moyen) : sncf-fallback.js ne publie qu'une
-    // fenêtre glissante d'environ 8 jours (refresh_sncf_fallback.py, range(8)) — une mission au-delà de cette
+    // fenêtre glissante de 45 jours (refresh_sncf_fallback.py, DAYS) — une mission au-delà de cette
     // fenêtre déclenche CE message pour TOUTE mission suffisamment lointaine, structurellement, jamais une
     // vraie panne. Le confondre avec un échec réseau/parsing (qui, lui, peut légitimement priver la mission
     // d'un trajet réel) en faisait une anomalie systématique et non actionnable dès qu'une mission dépassait
