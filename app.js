@@ -1757,7 +1757,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
       for (const b of box.querySelectorAll('[data-pz]')) b.onclick = () => { const x = l[Number(b.dataset.pz)]; lire(); p.zones.push(x.type === 'ville' ? { type: 'ville', nom: x.nom, dep: x.dep, pays: x.pays || null, geonamesId: x.geonamesId || null, codeInsee: x.codeInsee || null, lat: x.lat, lng: x.lng } : { type: x.type, code: x.code }); memoriser(); afficher(); };
     };
     $('pOptions').ontoggle = () => { etat.planOptions = $('pOptions').open; };
-    $('pGo').onclick = () => { lire(); memoriser(); p.interdits = []; calculerPlanning(); };
+    $('pGo').onclick = () => { lire(); memoriser(); p.interdits = []; p.retraits = []; verifOk.clear(); calculerPlanning(); };
     if (etat.planResultat) afficherPlans(etat.planResultat);
   }
   function calculerPlanning() {
@@ -1776,7 +1776,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     if (res.erreurs.includes('heures')) { box.innerHTML = '<div class="carte"><p class="erreur">L’heure de fin de journée doit être au moins une heure après l’heure de départ.</p></div>'; return; }
     const e = res.ecartees, ecartes = [[e.horsPeriode, 'hors période'], [e.horsZone, 'hors zones'], [e.sansDate, 'sans horaire'], [e.sansLieu, 'lieu inconnu'], [e.horaires, 'dépôt fermé ou livraison impossible dans tes heures'], [e.sansPrix, 'sans prix']].filter(([k]) => k).map(([k, t]) => k + ' ' + t).join(', ');
     if (!res.plans.length) {
-      box.innerHTML = `<div class="carte" id="pAucun"><h2>Aucun enchaînement possible</h2><p>${res.erreurs.includes('acceptees_incompatibles') ? 'Tes missions déjà acceptées ne peuvent pas être toutes enchaînées dans cette période avec ces contraintes (nuits, retour au domicile). Allonge la période, autorise plus de nuits ou décoche l’inclusion des missions acceptées.' : 'Essaie une période plus longue, plus de nuits, une fin de journée plus tardive ou des zones plus larges.'}</p><p class="doux">${res.candidates || 0} mission(s) utilisable(s)${ecartes ? ' · écartées : ' + esc(ecartes) : ''}.</p></div>`;
+      box.innerHTML = (etat.plan?.retraits?.length ? '<div class="carte"><p>♻️ Aucun transport trouvé pour ' + esc(etat.plan.retraits.join(', ')) + '.</p></div>' : '') + `<div class="carte" id="pAucun"><h2>Aucun enchaînement possible</h2><p>${res.erreurs.includes('acceptees_incompatibles') ? 'Tes missions déjà acceptées ne peuvent pas être toutes enchaînées dans cette période avec ces contraintes (nuits, retour au domicile). Allonge la période, autorise plus de nuits ou décoche l’inclusion des missions acceptées.' : 'Essaie une période plus longue, plus de nuits, une fin de journée plus tardive ou des zones plus larges.'}</p><p class="doux">${res.candidates || 0} mission(s) utilisable(s)${ecartes ? ' · écartées : ' + esc(ecartes) : ''}.</p></div>`;
       return;
     }
     const duree = h => { const t = Math.round(h * 60); return t < 60 ? t + ' min' : Math.floor(t / 60) + ' h' + (t % 60 ? String(t % 60).padStart(2, '0') : ''); };
@@ -1786,7 +1786,8 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const ligne = (h, cls, corps) => `<li class="mjL ${cls}"><time>${h || ''}</time><div class="mjC">${corps}</div></li>`;
     const rond = v => Math.round(v).toLocaleString('fr-FR') + ' €';
     let cartePlan = null;
-    box.innerHTML = `<h2 class="mjTitre">${res.plans.length > 1 ? 'Tes ' + res.plans.length + ' meilleures propositions' : 'Ta meilleure proposition'}</h2>` + res.plans.map(cartePlan = (pl, ip) => {
+    const retraits = etat.plan?.retraits || [], avis = retraits.length ? '<div class="carte"><p>♻️ Planning recalculé : aucun transport trouvé pour ' + esc(retraits.join(', ')) + '. Ces liaisons sont écartées.</p></div>' : '';
+    box.innerHTML = avis + `<h2 class="mjTitre">${res.plans.length > 1 ? 'Tes ' + res.plans.length + ' meilleures propositions' : 'Ta meilleure proposition'}</h2>` + res.plans.map(cartePlan = (pl, ip) => {
       const etapesVilles = [domNom]; for (const e of pl.etapes) for (const v of [e.mission.from_city, e.mission.to_city]) if (v && v !== etapesVilles[etapesVilles.length - 1]) etapesVilles.push(v); if (etapesVilles[etapesVilles.length - 1] !== domNom) etapesVilles.push(domNom);
       const jours = PL.parJour(pl).map((j, ij) => {
         const lignes = j.lignes.map(l => {
@@ -1823,6 +1824,17 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   // 25/12/2026 : transports réels d'une proposition (mêmes moteurs, horaires et tarifs que la fiche mission).
   // Lancé à la demande, une proposition à la fois : la recherche est lourde pour un téléphone.
   let verifPlanSession = null;
+  // 26/12/2026 (Laurent : « toutes les missions multi jours doivent être réalisables ») : les trajets déjà trouvés sont
+  // gardés d'un recalcul à l'autre ; une liaison sans aucun transport est retirée de la proposition recommandée.
+  const verifOk = new Map(), cleTrajet = t => [t.de.cle, t.vers.cle, t.plusTot, t.plusTard].join('|');
+  function retirerSansTransport(pl) {
+    const ko = pl.trajets.filter(t => t.verif?.etat === 'aucun'), p = etat.plan;
+    // Tous les trajets vides : panne de réseau ou des moteurs, on ne retire rien.
+    if (!ko.length || ko.length === pl.trajets.length || (p.retraits || []).length >= 12) return false;
+    p.interdits = [...new Set([...(p.interdits || []), ...ko.map(t => t.de.cle + '>' + t.vers.cle)])];
+    p.retraits = [...new Set([...(p.retraits || []), ...ko.map(t => t.de.nom + ' → ' + t.vers.nom)])];
+    calculerPlanning(); return true;
+  }
   function arreterVerifPlans() { if (verifPlanSession) { const s = verifPlanSession; verifPlanSession = null; s.dispose(); } }
   const euroVerifie = j => { if (j?.price?.status === 'free') return 0; const a = j?.price?.status === 'verified' ? j.price.amounts : null; return a && Object.keys(a).length === 1 && Number.isFinite(a.EUR) ? a.EUR : null; };
   // 25/12/2026 (Laurent : « un visuel sur les transports qui peuvent relier les missions entre elles ») : bande
@@ -1840,6 +1852,17 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   }
   // 25/12/2026 (Laurent : « synthétique, avec appui sur un bouton pour le détail ; une seule heure de transport »,
   // présentation « style C avec les villes » choisie : heure et ville aux deux bouts, durée et km au milieu).
+  // 26/12/2026 (Laurent : « dans tout le trajet ») : chaque marche d'au moins 1 km (départ, correspondance ou arrivée)
+  // est annoncée avec sa distance, et la trottinette est proposée en alternative (durée estimée à sa vitesse).
+  function marcheHtml(j) {
+    const vit = Number(lireLocal('cp_trot_vitesse_kmh', 15)) || 15, max = Number(lireLocal('cp_trot_max_km', 8)) || 8;
+    const km = m => (m / 1000).toFixed(1).replace('.', ','), nom = x => x?.name || (typeof x === 'string' ? x : '');
+    const ligne = (m, s, ou) => '<span class="mjMarche">🚶 <b>' + km(m) + ' km à pied</b> (≈ ' + Math.round((s > 0 ? s : m / 1.25) / 60) + ' min)' + (ou ? ' · ' + esc(ou) : '') +
+      '<br>🛴 ou ≈ ' + Math.max(1, Math.round(m / 1000 / vit * 60)) + ' min en trottinette' + (m > max * 1000 ? ' (au-delà de ta distance réglée, ' + max + ' km)' : '') + '</span>';
+    const marches = (j?.legs || []).filter(l => l.kind === 'walk' && Number(l.distanceMeters) >= 1000);
+    if (marches.length) return marches.map(l => ligne(Number(l.distanceMeters), Number(l.durationSeconds), [nom(l.from), nom(l.to)].filter(Boolean).join(' → '))).join('');
+    return Number(j?.walkMeters) >= 1000 ? ligne(Number(j.walkMeters), 0, 'au total sur le trajet') : '';
+  }
   function verifTrajetHtml(t) {
     const v = t.verif, j = v?.journey;
     const h = x => new Date(x).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
@@ -1848,10 +1871,11 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const duree = x => { const n = Math.round(x * 60); return n < 60 ? n + ' min' : Math.floor(n / 60) + ' h' + (n % 60 ? ' ' + String(n % 60).padStart(2, '0') : ''); };
     const heures = j ? (Date.parse(j.arrival) - Date.parse(j.departure)) / 3600000 : t.heures;
     const modes = [...new Set((j?.legs || []).filter(l => l.kind !== 'walk' && l.mode !== 'walk').map(l => (MODES_FRISE[l.kind === 'scooter' ? l.kind : l.mode] || ['🚏'])[0]))].join(' ');
-    const note = j ? (modes ? modes + ' · ' : '') + (prix != null ? (prix === 0 ? 'Gratuit' : euros(prix)) : j.price?.status === 'a_confirmer' ? j.price.label : 'prix à confirmer') + (j.feasible ? '' : j.toVerify ? ' · ⚠️ à vérifier' + (j.marcheLongue ? ' : ' + j.marcheLongue + ' km à pied' : '') : ' · horaire à confirmer')
+    const note = j ? (modes ? modes + ' · ' : '') + (prix != null ? (prix === 0 ? 'Gratuit' : euros(prix)) : j.price?.status === 'a_confirmer' ? j.price.label : 'prix à confirmer') + (j.feasible ? '' : j.toVerify ? ' · ⚠️ à vérifier' : ' · horaire à confirmer')
       : !v ? 'Horaire estimé, à vérifier' : v.etat === 'aucun' ? 'Horaire estimé' : v.etat === 'recherche' ? '⏳ recherche…' : '⏳ en attente';
     const bloc = '<span class="mjBouts"><b>' + esc(h(depart) + ' ' + (t.de?.nom || '?')) + '</b><b>' + esc(h(arrivee) + (lendemain ? ' (+1 j)' : '') + ' ' + (t.vers?.nom || '?')) + '</b></span>' +
       '<span class="mjLigne"><span class="mjPastille">' + esc(duree(heures) + ' · ' + Math.round(t.km) + ' km') + '</span></span>' +
+      marcheHtml(j) +
       '<span class="mjPied"><span>' + esc(note) + '</span>' + (j ? '<span class="mjBouton">Détail</span>' : '') + '</span>';
     if (!j) return '<div class="mjTrC">' + bloc + '</div>' + (v ? verifTexteHtml(t) : '');
     const autres = v.autres || [];
@@ -1931,13 +1955,14 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const complets = pl.trajets.map((t, k) => { t.verif = { etat: 'attente' }; return { label: 'Étape ' + k, from: { lat: Number(t.de.lat), lon: Number(t.de.lng) }, to: { lat: Number(t.vers.lat), lon: Number(t.vers.lng) }, fromName: t.de.nom, toName: t.vers.nom, fromCity: t.de.nom, toCity: t.vers.nom,
       earliestDeparture: iso(t.plusTot), ...(t.vers.cle === 'domicile' ? {} : { latestArrival: iso(t.plusTard) }), marginMinutes: t.margeMin, exactTarget: exact(t.vers), approximateFrom: !exact(t.de), approximateTo: !exact(t.vers), approximateEndpoint: !exact(t.de) || !exact(t.vers), maxEarlyArrivalMinutes: 1440, multiDay: true, lazy: true }; });
     const secours = new Set(), tasks = complets.flatMap((x, k) => { const fin = finJour(pl.trajets[k]); if (!fin) return [x]; secours.add(k); return [{ ...x, latestArrival: iso(fin) }, { ...x, label: 'Étape ' + k + ' bis' }]; });
+    const connus = new Set(); pl.trajets.forEach((t, k) => { const v = verifOk.get(cleTrajet(t)); if (v) { t.verif = v; connus.add(k); } });
     let router = null; try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: regionalFetch, maxRequests: 100, intervalMs: 1100 }), { storage: window.CPAccount?.storage }); } catch (_) {}
-    const finis = new Set(); let suivant = 0, session = null;
-    const lancer = () => { if (verifPlanSession !== session) return; if (suivant >= pl.trajets.length) { arreterVerifPlans(); if (bouton.isConnected) { bouton.disabled = false; bouton.textContent = '🔎 Vérifier à nouveau les transports'; } return; } const k = suivant++; pl.trajets[k].verif = { etat: 'recherche' }; maj(); session.start('Étape ' + k); };
+    const finis = new Set(connus); let suivant = 0, session = null;
+    const lancer = () => { if (verifPlanSession !== session) return; while (connus.has(suivant)) suivant++; if (suivant >= pl.trajets.length) { arreterVerifPlans(); if (ip === 0 && retirerSansTransport(pl)) return; if (bouton.isConnected) { bouton.disabled = false; bouton.textContent = '🔎 Vérifier à nouveau les transports'; } return; } const k = suivant++; pl.trajets[k].verif = { etat: 'recherche' }; maj(); session.start('Étape ' + k); };
     // 25/12/2026 (Laurent : « oui ») : sans rien d'autre, un trajet réel écarté seulement pour sa marche est montré,
     // marqué « à vérifier » avec la distance calculée, au lieu de « Aucun transport ».
-    const replis = new Map(), kmPied = j => (Number(j.walkMeters || 0) / 1000).toFixed(1).replace('.', ',');
-    const repliMarche = (v, t) => (v.longWalkFallback || []).filter(j => { const d = Date.parse(j?.departure), a = Date.parse(j?.arrival); return Number.isFinite(d) && Number.isFinite(a) && d >= t.plusTot && a + t.margeMin * 60000 <= t.plusTard; }).map(j => ({ ...j, feasible: false, scheduled: false, toVerify: true, marcheLongue: kmPied(j) }));
+    const replis = new Map();
+    const repliMarche = (v, t) => (v.longWalkFallback || []).filter(j => { const d = Date.parse(j?.departure), a = Date.parse(j?.arrival); return Number.isFinite(d) && Number.isFinite(a) && d >= t.plusTot && a + t.margeMin * 60000 <= t.plusTard; }).map(j => ({ ...j, feasible: false, scheduled: false, toVerify: true }));
     session = Hub.createSession({ tasks, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: Number(lireLocal('cp_marche_max_km', 3)), timeoutMs: 35000,
       providers: Hub.makeProviders(window, { fetcher: regionalFetch, regionalEndpoint: window.CP_REGIONAL_ROUTING_ENDPOINT, nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {}, lyonCoachAccess: true, allowOTP: !!window.CP_OTP_ENDPOINT && !!window.CPOTPClient?.buildQuery, otpEndpoint: window.CP_OTP_ENDPOINT, otpQuery: window.CPOTPClient?.buildQuery }),
       onUpdate: (label, v) => {
@@ -1951,7 +1976,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         if (ok[0]) t.verif = { etat: v.done ? 'ok' : 'recherche', journey: ok[0], autres: distincts.slice(1) };
         if (v.done && !ok[0]) replis.set(k, [...(replis.get(k) || []), ...repliMarche(v, t)]);
         if (v.done && !ok[0] && secours.has(k) && !label.endsWith(' bis')) { queueMicrotask(() => { if (verifPlanSession === session) session.start(label + ' bis'); }); return; }
-        if (v.done) { finis.add(k); if (!ok[0]) { const r = (replis.get(k) || []).sort((x, y) => x.walkMeters - y.walkMeters || (Date.parse(x.arrival) - Date.parse(x.departure)) - (Date.parse(y.arrival) - Date.parse(y.departure))); t.verif = r[0] ? { etat: 'ok', journey: r[0], autres: [] } : { etat: 'aucun' }; } maj(); queueMicrotask(lancer); }
+        if (v.done) { finis.add(k); if (!ok[0]) { const r = (replis.get(k) || []).sort((x, y) => x.walkMeters - y.walkMeters || (Date.parse(x.arrival) - Date.parse(x.departure)) - (Date.parse(y.arrival) - Date.parse(y.departure))); t.verif = r[0] ? { etat: 'ok', journey: r[0], autres: [] } : { etat: 'aucun' }; } if (t.verif.etat === 'ok') verifOk.set(cleTrajet(t), t.verif); maj(); queueMicrotask(lancer); }
       } });
     verifPlanSession = session; bouton.disabled = true; bouton.textContent = 'Vérification en cours…'; maj(); lancer();
   }
