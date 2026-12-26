@@ -934,7 +934,10 @@ async function runSync() {
           await sleepAvecGigue(PAUSE_DETAIL_MS);
           const rd = await dmDetail(page,m.detail_url);
           if (rd.statut === 403 || rd.statut === 429) { cloudflareBloque=true; break; }
-          if (rd.statut === 401 || rd.redirige) { connexion=true; break; }
+          // 26/12/2026 : une fiche redirigée (retirée, expirée…) n'est PAS une déconnexion. La prendre pour telle,
+          // sans rien journaliser, a figé le curseur et empêché la détection du blocage silencieux depuis le 24/12.
+          if (rd.statut === 401) { connexion=true; console.warn('[driiveme-sync] non connecté (401) en relisant la fiche '+m.external_id); break; }
+          if (rd.redirige) { console.log('[driiveme-sync] fiche ancienne redirigée, ignorée : '+m.external_id); continue; }
           // 404/410 explicites, ou fiche « réservée » par un autre convoyeur (05/12/2026, Laurent) : seuls
           // signaux non ambigus. Un HTML 200 sans l'un ni l'autre peut être une page de connexion ou une erreur.
           const disparue = rd.statut === 404 || rd.statut === 410;
@@ -1092,6 +1095,9 @@ async function runSync() {
   // dernier recours pour les missions que ce recontrôle n'a pas encore eu le temps d'atteindre.
   if (blocageSilencieux || cloudflareBloque || connexion) {
     console.warn('[driiveme-sync] purge 12h suspendue : lecture non fiable (blocage, session ou connexion)');
+  } else if (!Object.keys(missionsBucket).length) {
+    // Un passage sans aucune mission ne prouve pas que les autres ont disparu.
+    console.log('[driiveme-sync] purge 12h suspendue : aucune mission lue ce passage');
   } else {
     try {
       const nbStagnantes = await marquerMissionsStagnantes(SUPABASE_URL, SERVICE_KEY, USER_ID, 12);
