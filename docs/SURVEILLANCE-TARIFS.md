@@ -1,10 +1,10 @@
 # Surveillance des tarifs officiels
 
-Exécution du 25/12/2026. 126 sources suivies, 79 lues.
+Exécution du 26/12/2026. 126 sources suivies, 79 lues.
 
 ## Sources modifiées, à relire
 
-- https://eboutique.tisseo.fr/fr/produits/1-deplacement-pour-tous-occ (depuis le 2026-12-25)
+- https://eboutique.tisseo.fr/fr/produits/1-deplacement-pour-tous-occ (depuis le 2026-12-26)
 
 ## Grilles de transport expirées ou à moins de 30 jours
 
