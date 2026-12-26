@@ -1,8 +1,8 @@
 {
   "operator": "blablacarBus",
   "file": "national-blablacarBus-paris-marseille.zip",
-  "sha256": "9484454ab1ff035b379cc87b792e706b880f5802ea4b73ed161426ef219d3399",
-  "bytes": 71223,
+  "sha256": "297d8e16ccfe74729aeb603fdaa282ed153b006842ee5934886347f208ce1743",
+  "bytes": 70943,
   "bounds": [
     43.1,
     2.15,
@@ -14,8 +14,8 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": true,
   "details": {
-    "routes": 598,
-    "trips": 598,
+    "routes": 599,
+    "trips": 599,
     "stops": 200,
     "fares": false,
     "bounds": [
@@ -26,7 +26,7 @@
     ],
     "lastServiceDate": "2027-01-05",
     "minimumValidityDays": 7,
-    "validityHorizonDays": 11,
+    "validityHorizonDays": 10,
     "validityWarning": "Rolling booking window: refresh before the recorded last service date"
   }
 }

@@ -1,8 +1,8 @@
 {
   "operator": "blablacarBus",
   "file": "national-blablacarBus-aura.zip",
-  "sha256": "9b0128cb747d1d59de0101ddbbf56bb85b47c703fcc2ce19942e903e2ba4c2d4",
-  "bytes": 24449,
+  "sha256": "1db6213ff5a8e2266de2742d62c3b29c3ffa30dac840b1b1f101b4fcb6e2a07f",
+  "bytes": 24318,
   "bounds": [
     44.0,
     3.6,
@@ -26,7 +26,7 @@
     ],
     "lastServiceDate": "2027-01-05",
     "minimumValidityDays": 7,
-    "validityHorizonDays": 11,
+    "validityHorizonDays": 10,
     "validityWarning": "Rolling booking window: refresh before the recorded last service date"
   }
 }
