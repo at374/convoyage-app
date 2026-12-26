@@ -11,7 +11,7 @@
   const LAY = n => { const t0 = performance.now(); void document.body.offsetHeight; window.CPT('mise en page ' + n, t0); };   // V257 : coût d'un recalcul de mise en page sur ce téléphone
   const EST = new Map();   // V256 : un seul appel Google par trajet, même si la fenêtre est redessinée pendant l'attente
   setInterval(() => { const n = performance.now(), g = n - dernier - 250; dernier = n; if (g > 300) { GAPS.push(Math.round(g) + ' ms · ' + (window.__ph || '?')); if (GAPS.length > 12) GAPS.shift(); } }, 250);
-  const endpoint = 'https://convoyage-routes-691310598055.europe-west1.run.app/api/routes/estimate';
+  const endpoint = '' /* plus de serveur : routes-pricing.js */;
   const euro = v => Number(v).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
   const session = () => {
     const api = window.CPAuthenticatedApi;
@@ -535,7 +535,7 @@
         const R = await calculPeage(sh, tms, km), x = R.x;
         const IT = viaGoogle ? null : italie(sh, tms);
         PARTV = R.part || null;
-        window.CPT('calcul péage' + (viaGoogle ? ' (Google)' : ''), tC);
+        window.CPT('calcul péage' + (viaGoogle ? ' (repli)' : ''), tC);
         const O = await chargerOverlay();
         const i0 = tms[0].begin_shape_index, i1 = tms[tms.length - 1].end_shape_index;
         let bar = O ? barrieresTraversees(O, sh, i0, i1) : [];
@@ -623,7 +623,7 @@
       ok.forEach(c => { c.score = (fast.c1 - c.c1) - 0.2 * Math.max(0, c.min - fast.min); });
       ok.sort((a, b) => b.score - a.score);
       const best = ok[0];
-if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.abs(best.min - fast.min) <= 2) { ko('Pas de trajet mixte distinct : le trajet rapide de Google passe déjà par la route gratuite sur ce tronçon (même distance, même durée, mêmes tracés). Le prix « avec péage » vient du calcul des gares : il peut être plus élevé que ce que ce trajet coûte vraiment.'); return; } // V300 : un trajet mixte identique au trajet rapide n’est pas un vrai trajet mixte
+if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.abs(best.min - fast.min) <= 2) { ko('Pas de trajet mixte distinct : le trajet rapide passe déjà par la route gratuite sur ce tronçon (même distance, même durée, mêmes tracés). Le prix « avec péage » vient du calcul des gares : il peut être plus élevé que ce que ce trajet coûte vraiment.'); return; } // V300 : un trajet mixte identique au trajet rapide n’est pas un vrai trajet mixte
       if (!best || best.score < 0.5) { ko('Aucun trajet mixte intéressant : le trajet rapide reste le meilleur compromis (ou le prix exact d’une partie n’est pas disponible).'); return; }
       const dep = typeof B.origin === 'string' ? B.origin : 'départ', arr = typeof B.destination === 'string' ? B.destination : 'arrivée';
       const piv = (await nomLieu(best.p.lat, best.p.lng)) || 'point intermédiaire';
@@ -882,7 +882,7 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
     if (!host || document.getElementById(id) || !origin || !destination) return;
     const box = document.createElement('div');
     box.id = id; box.className = 'carte';
-    box.innerHTML = '<b>🧭 Trajet réel Google</b><p class="doux">Distance routière, durée et péage exact.</p><button type="button" data-rmode="voiture">🚗 Voiture et péages</button><div class="doux" data-routes-result style="margin-top:8px"></div>' + liens(origin, destination) + '<div class="bk bkC bkTr bkTn" style="display:none"><div class="bkt">TRANSPORTS EN COMMUN · SITES</div><div class="tnZone"></div></div>';
+    box.innerHTML = '<b>🧭 Trajet en voiture</b><p class="doux">Distance routière, durée et péage exact.</p><button type="button" data-rmode="voiture">🚗 Voiture et péages</button><div class="doux" data-routes-result style="margin-top:8px"></div>' + liens(origin, destination) + '<div class="bk bkC bkTr bkTn" style="display:none"><div class="bkt">TRANSPORTS EN COMMUN · SITES</div><div class="tnZone"></div></div>';
     host.appendChild(box);
     // V252 : comme avant, la mini carte et le prix exact du péage s'affichent d'un seul coup (un seul calcul, pas de doublon) : « Voiture et péages » est déclenché tout seul, une fois, quand la fenêtre est prête.
     setTimeout(() => { try { if (!document.body.contains(box) || box.dataset.auto) return; box.dataset.auto = '1'; const b = box.querySelector('button[data-rmode="voiture"]'); if (b) b.click(); } catch (_) { } }, 300);
@@ -890,7 +890,7 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
     { const dg = document.createElement('div'); dg.className = 'doux'; dg.style.cssText = 'font-size:.68rem;margin-top:6px'; box.appendChild(dg); const iv = setInterval(() => { if (!document.body.contains(box)) { clearInterval(iv); return; } dg.textContent = '🩺 ' + (GAPS.length ? 'blocages mesurés : ' + GAPS.slice(-6).join(' | ') : 'aucun blocage mesuré') + (TPS.length ? ' · durées : ' + TPS.join(' | ') : ''); }, 1500); }
     box.querySelectorAll('button[data-rmode]').forEach(b => b.onclick = async () => {
       const out = box.querySelector('[data-routes-result]'), mode = b.dataset.rmode;
-      const s = session(), c = config(); out.textContent = 'Calcul Google en cours…'; window.__cpMix = { endpoint, accessToken: s?.access_token, refreshToken: s?.refresh_token, expiresAt: s?.expires_at, email: s?.email, userId: s?.user_id, supabaseUrl: c?.url, supabaseApiKey: c?.anonKey, origin, destination, departureTime, veh: vehiculeConso() }; const tn = mode === 'transport'; box.querySelectorAll('.bkIt').forEach(a => { a.style.display = tn ? 'none' : ''; }); box.querySelectorAll('.bkTn').forEach(a => { a.style.display = tn ? '' : 'none'; }); if (tn) { const z = box.querySelector('.tnZone'); try { z.innerHTML = window.CPLiensTr && tr ? window.CPLiensTr(tr[0], tr[1], tr[2], tr[3]) : ''; } catch (_) { z.innerHTML = ''; } if (!z.innerHTML) z.innerHTML = '<span class="doux">Sites de transport indisponibles pour ce trajet.</span>';
+      const s = session(), c = config(); out.textContent = 'Calcul du trajet en cours…'; window.__cpMix = { endpoint, accessToken: s?.access_token, refreshToken: s?.refresh_token, expiresAt: s?.expires_at, email: s?.email, userId: s?.user_id, supabaseUrl: c?.url, supabaseApiKey: c?.anonKey, origin, destination, departureTime, veh: vehiculeConso() }; const tn = mode === 'transport'; box.querySelectorAll('.bkIt').forEach(a => { a.style.display = tn ? 'none' : ''; }); box.querySelectorAll('.bkTn').forEach(a => { a.style.display = tn ? '' : 'none'; }); if (tn) { const z = box.querySelector('.tnZone'); try { z.innerHTML = window.CPLiensTr && tr ? window.CPLiensTr(tr[0], tr[1], tr[2], tr[3]) : ''; } catch (_) { z.innerHTML = ''; } if (!z.innerHTML) z.innerHTML = '<span class="doux">Sites de transport indisponibles pour ce trajet.</span>';
         const googleTransit = 'https://www.google.com/maps/dir/?api=1&origin=' +
           lieu(origin) + '&destination=' + lieu(destination) + '&travelmode=transit';
         const link = document.createElement('a');
@@ -906,7 +906,7 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
         z.appendChild(note);
       }
       try {
-        const kk = mode + '|' + lieu(origin) + '|' + lieu(destination) + '|' + (departureTime || ''); let pr = EST.get(kk); if (!pr) { const t0 = performance.now(); pr = window.CPRoutes.estimate({ endpoint, accessToken: s?.access_token, refreshToken: s?.refresh_token, expiresAt: s?.expires_at, email: s?.email, userId: s?.user_id, supabaseUrl: c?.url, supabaseApiKey: c?.anonKey, origin, destination, mode, departureTime }); EST.set(kk, pr); pr.then(() => window.CPT('Google', t0), () => EST.delete(kk)); setTimeout(() => EST.delete(kk), 120000); } const r = await pr;
+        const kk = mode + '|' + lieu(origin) + '|' + lieu(destination) + '|' + (departureTime || ''); let pr = EST.get(kk); if (!pr) { const t0 = performance.now(); pr = window.CPRoutes.estimate({ endpoint, accessToken: s?.access_token, refreshToken: s?.refresh_token, expiresAt: s?.expires_at, email: s?.email, userId: s?.user_id, supabaseUrl: c?.url, supabaseApiKey: c?.anonKey, origin, destination, mode, departureTime }); EST.set(kk, pr); pr.then(() => window.CPT('trajet', t0), () => EST.delete(kk)); setTimeout(() => EST.delete(kk), 120000); } const r = await pr;
         out.__cpMix = {...window.__cpMix, origin, destination, departureTime};
         render(out, r, mode === 'voiture' ? 'DRIVE' : 'TRANSIT');
       } catch (e) { out.textContent = /failed to fetch|networkerror|load failed|aborted/i.test(String(e.message || e)) ? 'Connexion au serveur de trajets impossible. Vérifie ta connexion (wifi ou 4G), puis réessaie.' : String(e.message || e); }

@@ -8,9 +8,9 @@ test('SANEF guard is available as a browser-safe module',()=>{
  const source=fs.readFileSync(path.join(root,'sanef-gps-protection.js'),'utf8');
  assert.match(source,/CPSanefGpsProtection/);
 });
-test('Google Routes prices remain estimates, never official tariffs',()=>{
+test('the route source gives no toll price, never an official tariff',()=>{
  const src=fs.readFileSync(path.join(root,'routes-pricing.js'),'utf8');
- assert.match(src,/status: 'estimation'/);
+ assert.doesNotMatch(src,/amount:|status: 'estimation'/);
  assert.match(src,/priceIsGuaranteed: false/);
 });
 test('application has not silently wired the guard without a reviewed pricing integration',()=>{

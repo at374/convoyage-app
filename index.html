@@ -53,7 +53,7 @@
 <script src="facturation.js?v=controle-seuil-hiflow-20261213"></script>
 <script src="etat.js?v=account-20261125"></script>
 <script src="api.js?v=transports-serveur-20261226"></script>
-<script src="routes-pricing.js?v=account-20261125"></script>
+<script src="routes-pricing.js?v=sans-cloud-run-20261226"></script>
 <script src="sibra-feed.js?v=325-json-timeout"></script>
 <script src="sibra-planner.js"></script>
 <script src="transport-blablacar-realtime.js?v=bus-relay-20261031"></script>
@@ -90,7 +90,7 @@
 <script>
 // Serveur OpenTripPlanner 2 AURA–Suisse (Cloud Run à la demande, service convoyage-otp2). Retirer cette ligne désactive le moteur.
 // Cloud Run OTP2 réactivé après relèvement du plafond de consommation.
-window.CP_OTP_ENDPOINT='https://convoyage-otp2-glqa2uqrtq-od.a.run.app/otp/gtfs/v1';
+window.CP_OTP_ENDPOINT=''; // 26/12/2026 : serveur OTP2 Cloud Run retiré
 const nationalAuraBounds = Object.freeze([44.0,3.6,46.7,7.4]);
 window.CP_NATIONAL_GTFS_RESOURCES = Object.freeze({
   sncf: Object.freeze({bounds:nationalAuraBounds,url:'https://raw.githubusercontent.com/at374/convoyage-app/feature/transports-aura-suisse/data/gtfs/national-sncf-aura.zip',format:'GTFS',fallbackUrls:Object.freeze(['https://raw.githubusercontent.com/at374/convoyage-app/main/data/gtfs/national-sncf-aura.zip','https://at374.github.io/convoyage-app/data/gtfs/national-sncf-aura.zip'])}),
@@ -133,9 +133,9 @@ window.CP_NATIONAL_GTFS_RESOURCES = Object.freeze({
 <script src="plaque-w.js?v=driiveme-plaque-w-20261205"></script>
 <script src="mission-availability.js?v=horaires-jours-mission-20261209"></script>
 <script src="transports-serveur.js?v=enregistres-20261226"></script>
-<script src="app.js?v=temps-reel-sncf-20261226"></script>
+<script src="app.js?v=sans-cloud-run-20261226"></script>
 <script src="sanef-gps-protection.js"></script>
-<script src="routes-ui.js?v=electrique-20261225"></script>
+<script src="routes-ui.js?v=sans-cloud-run-20261226"></script>
 <script src="admin.js?v=apk-download-20261208"></script>
 <script src="messagerie.js?v=messagerie-20261129"></script>
 </body>
