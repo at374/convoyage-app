@@ -12,6 +12,19 @@
   const cle = m => m.platform + '|' + m.external_id;
   const jourParis = t => { try { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t)); } catch (_) { return new Date(t).toISOString().slice(0, 10); } };
 
+  // 26/12/2026 (Laurent : « on ne travaille pas un jour férié en France ») : les 11 jours fériés nationaux (Pâques calculé).
+  const FIXES = { '01-01': 'Jour de l’an', '05-01': 'Fête du Travail', '05-08': 'Victoire 1945', '07-14': 'Fête nationale', '08-15': 'Assomption', '11-01': 'Toussaint', '11-11': 'Armistice', '12-25': 'Noël' };
+  function paques(an) {
+    const a = an % 19, b = Math.floor(an / 100), c = an % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+    const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    return Date.UTC(an, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+  }
+  function jourFerie(date) {   // 'AAAA-MM-JJ' → nom du jour férié, sinon null
+    const fixe = FIXES[String(date).slice(5, 10)]; if (fixe) return fixe;
+    const ecart = Math.round((Date.parse(date + 'T00:00:00Z') - paques(Number(String(date).slice(0, 4)))) / 86400000);
+    return ecart === 1 ? 'Lundi de Pâques' : ecart === 39 ? 'Ascension' : ecart === 50 ? 'Lundi de Pentecôte' : null;
+  }
+
   function debut(m) { const t = Date.parse(m.pickup_start || ''); return Number.isFinite(t) ? t : null; }
   // Fin de mission : heure de livraison fournie, sinon prise en charge + durée estimée (signalée).
   function fin(m) {
@@ -57,7 +70,7 @@
       const limite = Date.parse(c.pickup_end || c.pickup_start || ''), dc = debutPriseEnCharge(c);
       if (!finS || !Number.isFinite(limite)) { lien = C.liaisonMoinsChere(km, r); item.liaison = lien; item.rentabilite = C.rentabiliteComplete(c, r, { approcheKm: km, retourKm, approcheLiaison: lien }); res.dateInconnue.push(item); continue; }
       // V115 : même jour que l'arrivée de la mission de départ (créneaux de plusieurs jours : le jour d'arrivée doit en faire partie)
-      { const j0 = jourParis(finS.t), d0 = Date.parse(c.pickup_start || c.pickup_end || ''), jd = jourParis(Number.isFinite(d0) ? d0 : limite), jf = jourParis(limite); if (j0 < jd || j0 > jf) { res.autreJour++; continue; } }
+      { const j0 = jourParis(finS.t), d0 = Date.parse(c.pickup_start || c.pickup_end || ''), jd = jourParis(Number.isFinite(d0) ? d0 : limite), jf = jourParis(limite); if (j0 < jd || j0 > jf) { res.autreJour++; continue; } if (jourFerie(j0)) { res.ferie = (res.ferie || 0) + 1; continue; } }
       // le moyen de transport le MOINS CHER qui arrive avant la fin du créneau de prise en charge (marge comprise)
       lien = C.liaisonMoinsChere(km, r, (limite - finS.t - marge) / H);
       if (!lien) { res.tropTot++; continue; }
@@ -224,6 +237,7 @@
       const endFirst=Date.parse(c.pickup_end||c.pickup_start||'');
       const op1=ouverture(c,'origin',Math.max(raw,maintenant),endFirst);
       const a=op1.t;if(a==null){ecartes.tropTard++;continue;}
+      if(jourFerie(jourParis(a))){ecartes.ferie=(ecartes.ferie||0)+1;continue;}
       // Une fenêtre de livraison ne mesure pas la durée de conduite.
       // Présélection seulement : distance / vitesse + remise, avant routage sans péage.
       const distance=n(c.distance_km)??G.routeKm(o,d);
@@ -275,7 +289,7 @@
     const out = {}; for (const m of acceptees) out[cle(m)] = retours(m, dispo, reglages, { acceptees }).compatibles.length;
     return out;
   }
-  const api = { debutPriseEnCharge, ouverture, verifierJourneeAvant, verifierJonctionAvant, margeJonction, limiteAvant, avants, retours, totalChaine, resumeAgenda, fin, debut, domicile, DEFAUTS, cle };
+  const api = { debutPriseEnCharge, ouverture, verifierJourneeAvant, verifierJonctionAvant, margeJonction, limiteAvant, avants, retours, totalChaine, resumeAgenda, jourFerie, fin, debut, domicile, DEFAUTS, cle };
   root.CPRetours = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

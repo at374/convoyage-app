@@ -59,8 +59,13 @@
       for (let i = 0; i <= nbJours; i++) {
         const u = new Date(Date.UTC(y, m - 1, d + i)), date = u.toISOString().slice(0, 10);
         const a = k => parisVersMs(date, String(Math.floor(k / 60)).padStart(2, '0') + ':' + String(k % 60).padStart(2, '0'));
-        J.push({ date, nom: JOURS_SEMAINE[u.getUTCDay()], minuit: a(0), ouvre: a(heureMin), ferme: a(heureFin), a });
+        // Jour férié : aucune plage de travail (ni mission ni liaison).
+        const ferie = R.jourFerie(date);
+        J.push({ date, ferie, nom: JOURS_SEMAINE[u.getUTCDay()], minuit: a(0), ouvre: ferie ? a(0) : a(heureMin), ferme: ferie ? a(0) : a(heureFin), a });
       } }
+    const feries = J.slice(0, nbJours).map((j, i) => j.ferie ? { date: j.date, nom: j.ferie, debut: j.minuit, fin: J[i + 1].minuit } : null).filter(Boolean);
+    res.feries = feries.map(({ date, nom }) => ({ date, nom }));
+    const joursFeriesEntre = (x, y) => feries.filter(f => f.debut < y && f.fin > x).length;
     const base = Math.max(debut, n(o.maintenant) ?? Date.now()), finFenetre = J[nbJours - 1].ferme, finPeriode = J[nbJours].minuit;
     const jourDe = t => { let i = 0; while (i < nbJours && t >= J[i + 1].minuit) i++; return i; };
     // Arrivée d'un trajet de h heures parti au plus tôt à t. null = au-delà de la période.
@@ -94,6 +99,7 @@
       const finJournee = Number.isFinite(b) && minutesParis(b) >= 1439, debJournee = Number.isFinite(a) && minutesParis(a) === 0;
       let inconnu = false;
       for (let i = 0; i < nbJours; i++) {
+        if (J[i].ferie) continue;
         const j = J[i], lo = Math.max(j.ouvre, Number.isFinite(a) ? a : -Infinity), hi = Math.min(j.ferme, Number.isFinite(b) ? b : Infinity);
         if (lo > hi) continue;
         const rec = m.horaires_ouverture?.[cote]?.[j.date], hebdo = m.horaires?.[sens]?.jours;
@@ -182,7 +188,8 @@
     const liens = new Map();
     const lien = (k, a, b) => { let x = liens.get(k); if (!x) { const km = G.routeKm(a, b); liens.set(k, x = { ...enTransports(C.liaison(km, reg)), marge: R.margeJonction(a, b, { ...reg, marge_minutes: n(reg.marge_minutes) ?? 60 }) * MIN }); } return x; };
     const versDom = c => lien(c.cle + '>' + DOM, c.pd, dom), depuisDom = c => lien(DOM + '>' + c.cle, dom, c.po);
-    const trajet = (de, vers, l, depart, arrivee, plusTot, plusTard, marge) => ({ de, vers, km: l.km, heures: l.heures, cout: l.cout, mode: l.mode, depart, arrivee, plusTot, plusTard, margeMin: Math.round((marge || 0) / MIN) });
+    // La recherche des transports réels ne doit pas proposer un départ ou une arrivée un jour férié.
+    const trajet = (de, vers, l, depart, arrivee, plusTot, plusTard, marge) => { for (const f of feries) { if (arrivee <= f.debut) plusTard = Math.min(plusTard, f.debut); else if (depart >= f.fin) plusTot = Math.max(plusTot, f.fin); } return { de, vers, km: l.km, heures: l.heures, cout: l.cout, mode: l.mode, depart, arrivee, plusTot, plusTard, margeMin: Math.round((marge || 0) / MIN) }; };
     const pt = (p, nom, cle) => ({ lat: p.lat, lng: p.lng, precision: p.precision, nom, cle });
     const ptDom = pt(dom, dom.nom || reg.domicile_ville || DOM, DOM);
     const arrivee = c => pt(c.pd, c.m.to_city || '?', c.cle), depart = c => pt(c.po, c.m.from_city || '?', c.cle);
@@ -208,7 +215,7 @@
           for (let j = jourDe(dep); j < j1; j++) dodo.push({ j, lieu: jourDe(fait) <= j ? c.m.from_city || '?' : 'en route', domicile: false });
           nuits += dodo.length;
         } else {
-          if (r.t - pret > attenteMax && !c.acceptee) continue;
+          if (r.t - pret > attenteMax + 24 * H * joursFeriesEntre(pret, r.t) && !c.acceptee) continue;
           const j0 = jourDe(s.t), nb = j1 - j0;
           let chezMoi = null;
           if (nb > 0) {
@@ -268,7 +275,7 @@
       const parCle = new Map();
       for (const s of niveau) for (const c of pool) {
         if (s.t > priseMax(c) || dejaFaite(s, c)) continue;
-        if (s.c && c.d > s.t + attenteMax + 24 * H && !c.acceptee) break;
+        if (s.c && c.d > s.t + attenteMax + 24 * H * (1 + feries.length) && !c.acceptee) break;
         const prochaine = ancres[s.ancres]; if (prochaine && prochaine !== c && c.d >= prochaine.limite) continue;
         for (const x of etendre(s, c)) {
           const p = terminer(x); if (p) finis.push(p);
