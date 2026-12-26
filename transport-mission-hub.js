@@ -8345,6 +8345,38 @@ function boutonsHeures(doc,host,task,journeys,redessiner){
   host.__cpSort={key:'duration',desc:duree?!sort.desc:false};redessiner();}));
  return map=>{cartes=map;appliquer();};
 }
+// 26/12/2026 (Laurent : « quand on fait une recherche la page se met n'importe où ») : chaque réponse de moteur redessine
+// la liste d'un trajet (Aller, Jonction, Retour). On mesure où est le lecteur AU MOMENT du redessin (il a pu faire
+// défiler entre-temps) au lieu de le ramener à la position du clic : liste sous l'écran → on ne bouge pas ; liste
+// au-dessus → on compense son changement de hauteur ; liste à l'écran → la même carte reste à la même place.
+function gardePosition(host,occupe){
+ try{
+  const doc=host.ownerDocument,boite=host.closest('.feuilleBoite'),scroller=boite||doc.scrollingElement;
+  if(!scroller)return ()=>{};
+  const haut=()=>boite?boite.getBoundingClientRect().top:0;
+  scroller.style.overflowAnchor='none';
+  const avant=host.getBoundingClientRect(),position=scroller.scrollTop,vue=haut();
+  const cartes=()=>Array.from(host.querySelectorAll('[data-journey-key]'));
+  let repere=null;
+  if(avant.top<vue&&avant.bottom>vue){
+   const c=cartes().find(x=>x.getBoundingClientRect().bottom>vue);
+   if(c)repere={cle:c.getAttribute('data-journey-key'),ecart:c.getBoundingClientRect().top-vue};
+  }
+  // Pendant la recherche, la liste ne rétrécit pas : sinon la page remonte ou saute en bas.
+  host.style.minHeight=occupe&&avant.height>0?avant.height+'px':'';
+  return ()=>{try{
+   const apres=host.getBoundingClientRect();
+   let cible=position;
+   if(avant.bottom<=vue&&avant.height>0)cible=position+apres.height-avant.height;
+   else if(repere){
+    const c=cartes().find(x=>x.getAttribute('data-journey-key')===repere.cle);
+    if(c){scroller.scrollTop=position;cible=position+c.getBoundingClientRect().top-haut()-repere.ecart;}
+    else{scroller.scrollTop=position;cible=position+Math.min(0,host.getBoundingClientRect().top-haut());}
+   }
+   if(Math.abs(scroller.scrollTop-cible)>1)scroller.scrollTop=cible;
+  }catch(_){}};
+ }catch(_){return ()=>{};}
+}
 function render(host,v,walkMaxKm){
  v=enforceWalkingLimit(v,walkMaxKm);
  if(v.cpCachedPreview){
@@ -8356,43 +8388,7 @@ function render(host,v,walkMaxKm){
  const doc=host.ownerDocument;
  // Rien de changé depuis le dernier dessin : on ne reconstruit pas la liste (évite saccades et perte de position au défilement).
  {const fp=viewFingerprint(v);if(host.__cpFp===fp&&host.childNodes.length)return;host.__cpFp=fp;}
- // 23/12/2026 (Laurent : « quand on clique sur la recherche, la page ne doit pas se retrouver tout en bas
- // mais au niveau de la barre de recherche ») : chaque réponse de moteur pendant une recherche en direct
- // déclenche un nouveau render() complet (host.textContent='' puis reconstruction), et la liste reconstruite
- // est parfois momentanément bien plus courte que la précédente (ex. l'ancienne liste vidée avant que les
- // premiers résultats de la nouvelle recherche ne reviennent) — le navigateur borne alors immédiatement
- // scrollTop à la nouvelle hauteur, plus courte, ce qui pousse visuellement la page vers le bas de ce contenu
- // réduit. Vérifié en direct (23/12/2026) : mesurer et restaurer le décalage à CHAQUE render() ne suffit pas —
- // si un rendu intermédiaire a déjà été réduit puis borné en bas, le rendu SUIVANT capturerait ce bas-de-liste
- // comme nouvelle référence au lieu de la position d'origine de l'utilisateur, et la position « collée en bas »
- // ne serait alors jamais corrigée. On ne capture donc le décalage qu'UNE SEULE FOIS par séquence de chargement
- // — au tout premier rendu de ce panneau, ou au premier rendu suivant la fin d'une séquence précédente (on
- // passe d'« occupé » à « au repos ») — on le réutilise tel quel tant que la séquence continue, et on l'efface
- // une fois celle-ci bien terminée pour qu'un futur clic reparte d'une mesure fraîche.
- // 24/12/2026 (Laurent, vérifié en direct : « décalage de page toujours présent quand on clique sur
- // rechercher ») : v.done seul ne suffit pas comme signal de fin de séquence — le bouton « Rechercher d'autres
- // trajets avant/après » (cf. moreBtn() plus bas) force lui aussi un render() complet (host.__cpFp=null) alors
- // que v.done reste VRAI tout du long (ce n'est pas une nouvelle recherche principale, juste un complément) :
- // avec la seule condition sur v.done, le décalage était capturé PUIS aussitôt effacé à chaque rendu de cette
- // séquence, recréant exactement le bug qu'on venait de corriger. « Occupé » couvre maintenant aussi la
- // recherche principale (!v.done) ET ce chargement complémentaire (v.extraSearching, ou host.__cpMore.busy —
- // posé par moreBtn() AVANT son premier render(), donc déjà lisible ici dès ce premier rendu).
- let restoreScroll=()=>{};
- try{
-  const scroller=host.closest('.feuilleBoite');
-  if(scroller){
-   const busyNow=!v.done||!!v.extraSearching||!!host.__cpMore?.busy;
-   const hostTopOf=()=>host.getBoundingClientRect().top-scroller.getBoundingClientRect().top+scroller.scrollTop;
-   if(!('__cpScrollOffset'in host)||(!host.__cpWasBusy&&busyNow))host.__cpScrollOffset=scroller.scrollTop-hostTopOf();
-   const offset=host.__cpScrollOffset;
-   restoreScroll=()=>{try{
-    const target=Math.max(0,Math.min(hostTopOf()+offset,scroller.scrollHeight-scroller.clientHeight));
-    if(Math.abs(scroller.scrollTop-target)>1)scroller.scrollTop=target;
-   }catch(_){}
-   if(!busyNow)delete host.__cpScrollOffset;};
-   host.__cpWasBusy=busyNow;
-  }
- }catch(_){}
+ const restoreScroll=gardePosition(host,!v.done||!!v.extraSearching||!!host.__cpMore?.busy);
  // Préserver les cartes ouvertes lors des arrivées progressives des moteurs.
  // Sans cela, chaque résultat réseau referme les détails et recrée les SVG.
  const opened=new Map(Array.from(host.querySelectorAll('details.cp-hub-card[open]'))
