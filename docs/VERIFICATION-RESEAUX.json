@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-25T15:32:55.234Z",
- "ok": 1886,
+ "generatedAt": "2026-12-26T09:53:33.637Z",
+ "ok": 1826,
  "expired": 7,
  "failed": 2,
  "unchecked": 0,
- "total": 1895,
+ "total": 1835,
  "problems": [
   {
    "id": "pays_de_gex",
@@ -52,13 +52,13 @@
    "id": "idfm-idfm-1046",
    "file": "idfm-idfm-1046.zip",
    "statut": "ÉCHEC",
-   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 102/376 courses ; arrêts dans emprise : 324/324 ; courses actives avec deux arrêts : 102 ; dernière date publiée : 20270123 ; emprise réelle : [48.00672778886036, 1.3710627915334217, 49.147958558429266, 3.4094551756509444]"
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 102/495 courses ; arrêts dans emprise : 322/322 ; courses actives avec deux arrêts : 102 ; dernière date publiée : 20270124 ; emprise réelle : [48.00672778886036, 1.3710627915334217, 49.147958558429266, 3.4094551756509444]"
   },
   {
    "id": "idfm-idfm-71",
    "file": "idfm-idfm-71.zip",
    "statut": "ÉCHEC",
-   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 356/1220 courses ; arrêts dans emprise : 250/250 ; courses actives avec deux arrêts : 356 ; dernière date publiée : 20270123 ; emprise réelle : [48.427506301897594, 2.007537675249471, 49.26428583193278, 2.7594994877417056]"
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 367/1676 courses ; arrêts dans emprise : 250/250 ; courses actives avec deux arrêts : 367 ; dernière date publiée : 20270124 ; emprise réelle : [48.427506301897594, 2.007537675249471, 49.26428583193278, 2.7594994877417056]"
   }
  ],
  "fareGaps": [
@@ -993,11 +993,6 @@
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 1 ligne(s))"
   },
   {
-   "id": "tac",
-   "file": "tac-annemasse.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 8 ligne(s))"
-  },
-  {
    "id": "tpg_geneve",
    "file": "tpg-geneve.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 82 ligne(s))"
@@ -1256,11 +1251,6 @@
    "id": "ge_elsa",
    "file": "ge-elsa.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 5 ligne(s))"
-  },
-  {
-   "id": "ge_tac",
-   "file": "ge-tac.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 26 ligne(s))"
   },
   {
    "id": "ge_transavold",
@@ -1930,7 +1920,7 @@
   {
    "id": "tbm_bordeaux",
    "file": "tbm-bordeaux.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 121 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 122 ligne(s))"
   },
   {
    "id": "tao_orleans",
@@ -1940,7 +1930,7 @@
   {
    "id": "idfm_paris",
    "file": "idfm-paris.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 243 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 263 ligne(s))"
   },
   {
    "id": "transilien_idf",
@@ -3121,11 +3111,6 @@
    "id": "amp-referentiel",
    "file": "amp-referentiel.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 622 ligne(s))"
-  },
-  {
-   "id": "sncf_ter",
-   "file": "national-sncf-aura.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 144 ligne(s))"
   }
  ]
 }
