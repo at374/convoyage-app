@@ -244,11 +244,11 @@
       const inverse=liaisons.filter(c=>c.dep>=earliest&&c.arr<=aller.t).map(c=>({trip:c.trip,i:-c.i,de:c.vers,vers:c.de,dep:-c.arr,arr:-c.dep,monte:c.descend,descend:c.monte})).sort((x,y)=>x.dep-y.dep||x.i-y.i);
       const retour=balayer(inverse,new Map([...d].map(([k,v])=>[k,-aller.t+v.ms])),new Map([...o].map(([k,v])=>[k,v.ms])));
       const etapes=raccourcir(retour&&-retour.t>=earliest?retour.etapes.slice().reverse().map(e=>({trip:e.trip,de:e.vers,vers:e.de,dep:-e.arr,arr:-e.dep})):aller.etapes.slice());
-      const nom=id=>stations.get(id)[1],acc=o.get(etapes[0].de),sor=d.get(etapes.at(-1).vers),iso=t=>new Date(t).toISOString();
+      const point=id=>({lat:stations.get(id)[2],lon:stations.get(id)[3]}),nom=id=>stations.get(id)[1],acc=o.get(etapes[0].de),sor=d.get(etapes.at(-1).vers),iso=t=>new Date(t).toISOString();
       const marche=(a,de,vers,debut)=>({kind:'walk',mode:'walk',from:de,to:vers,distanceMeters:a.m,durationSeconds:Math.round(a.m/1.25),departure:iso(debut),arrival:iso(debut+a.ms),estimated:true});
       const depart=etapes[0].dep-acc.ms,arrivee=etapes.at(-1).arr+sor.ms;
       return {departure:iso(depart),arrival:iso(arrivee),walkMeters:acc.m+sor.m,changes:etapes.length-1,legs:[marche(acc,fromName||'Départ',nom(etapes[0].de),depart),
-        ...etapes.map(e=>({kind:'transit',mode:'Train',line:courses.get(e.trip).line,headsign:courses.get(e.trip).numero,tripId:courses.get(e.trip).tripId,from:nom(e.de),to:nom(e.vers),departure:iso(e.dep),arrival:iso(e.arr)})),
+        ...etapes.map(e=>({kind:'transit',mode:'Train',line:courses.get(e.trip).line,headsign:courses.get(e.trip).numero,tripId:courses.get(e.trip).tripId,fromPoint:point(e.de),toPoint:point(e.vers),from:nom(e.de),to:nom(e.vers),departure:iso(e.dep),arrival:iso(e.arr)})),
         marche(sor,nom(etapes.at(-1).vers),toName||'Arrivée',etapes.at(-1).arr)]};
     }
     return null;

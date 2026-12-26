@@ -4539,6 +4539,14 @@ function makeProviders(r,opts={}){
     if(!old||Date.parse(it.arrival)<Date.parse(old.arrival))best.set(k,it);
    }
    let list=fusionSNCF([...best.values()],officiels);
+   // 26/12/2026 (Laurent : « pourquoi rien », Saint-Priest → Epagny) : plan() ne fait qu'un changement et OTP2
+   // n'existe plus. Sans résultat, balayage complet des horaires du jour (autant de changements que nécessaire).
+   if(!list.length&&r.CPSncfFallback.chaine&&pt(task.from)&&pt(task.to)){
+    const limite=w.arriveBy?base:base+43200000,debut=w.arriveBy?(Number.isFinite(earliest)?earliest:base-43200000):base;
+    const x=await r.CPSncfFallback.chaine({from:pt(task.from),to:pt(task.to),earliest:debut,latest:limite,fetcher,signal}).catch(()=>null);
+    const trains=(x?.legs||[]).filter(l=>l.kind==='transit');
+    if(trains.length)list=[{departure:trains[0].departure,arrival:trains.at(-1).arrival,legs:trains.map(l=>({...l,trainNumber:l.headsign}))}];
+   }
    if(r.CPSncfApi?.tempsReel)list=await r.CPSncfApi.tempsReel(list);
    return fromSNCF({itineraries:list,sourceVersion:successful[0]?.sourceVersion});}};
  return P;

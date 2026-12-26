@@ -12,6 +12,7 @@ test('trois trains enchaînés, avec la marche aux deux bouts', () => {
   const j = api.chainer([jour], q);
   assert.equal(j.changes, 2);
   assert.deepEqual(j.legs.filter(l => l.kind === 'transit').map(l => l.to), ['B-gare', 'C-gare', 'D-gare']);
+  assert.deepEqual(j.legs[1].fromPoint, { lat: 45, lon: 1 });
   assert.ok(j.walkMeters > 100 && j.walkMeters < 400);
   assert.ok(Date.parse(j.departure) >= q.earliest && Date.parse(j.arrival) <= q.latest);
 });
