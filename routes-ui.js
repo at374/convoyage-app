@@ -702,14 +702,14 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
     ['petite', /twingo|yaris|\b10[78]\b|\bc1\b|aygo|\bup\b|fiat 500|\b500\b|panda|picanto|\bi10\b|sandero|spark|\bmii\b|citigo|\bka\b|smart|mini one/],
     ['moyenne', /clio|scenic|golf|\b208\b|\b308\b|megane|polo|focus|corsa|astra|\bc3\b|\bc4\b|leon|ibiza|fiesta|captur|2008|kadjar|juke|qashqai|duster|\bi20\b|\bi30\b|ceed|\brio\b|fabia|octavia|arkana|taigo|t-?roc|puma|kamiq|yaris cross|c-?hr|megane|cooper|swift|vitara|tipo|bipper|punto/]
   ];
-  const vehDom = () => { try { const b = [...document.querySelectorAll('.bkVeh')].pop(); if (!b) return null; const ds = b.querySelectorAll('div'); const ty = (ds[1] ? ds[1].textContent : '').replace('🚗', '').trim(); const en = (b.querySelector('.ve') ? b.querySelector('.ve').textContent : '').replace(/^[^:]*:\s*/, '').trim(); if (!ty || /^inconnu$/i.test(ty)) return null; const p = ty.split(/\s·\s/); return p.length > 1 ? { category: p[0], model: p[1], energy: en } : { model: p[0], energy: en }; } catch (_) { return null; } };
+  const vehDom = () => { try { const b = [...document.querySelectorAll('.bkVeh')].pop(); if (!b) return null; const ds = b.querySelectorAll('div'); const ty = (ds[1] ? ds[1].textContent : '').replace('🚗', '').trim(); const en = (b.querySelector('.ve') ? b.querySelector('.ve').textContent : '').replace(/^[^:]*:\s*/, '').trim(); if (!ty || /^inconnu$/i.test(ty)) return null; const p = ty.split(/\s·\s/); return p.length > 1 ? { category: p[0], model: p[1], gearbox: p[2] || '', energy: en } : { model: p[0], energy: en }; } catch (_) { return null; } };
   // 05/12/2026 (Laurent : BYD Atto 3 « Électrique » — l'estimation affichait quand même du carburant au lieu des
   // liens de recharge) : vehDom() lit .bkVeh via un SÉLECTEUR NON SCOPÉ (…querySelectorAll('.bkVeh').pop()), or
   // CHAQUE mission de la liste a son propre bloc .bkVeh (carteMission() en pose un par carte affichée) — .pop()
   // peut donc renvoyer le véhicule d'une AUTRE mission que celle réellement ouverte dans la fiche. missionActive()
   // identifie fiablement la mission ouverte via #feuilleTitre : on la préfère désormais, vehDom() ne sert plus
   // qu'en repli si aucune mission active n'est trouvée ou si elle n'a pas de champ vehicle.
-  const vehiculeConso = () => { try { let v = null; const m = missionActive(); if (m && m.vehicle) v = m.vehicle; if (!v) v = vehDom(); if (!v) return null; if (typeof v === 'string' && v.trim().charAt(0) === '{') { try { v = JSON.parse(v); } catch (_) {} } const txt = sansAcc(typeof v === 'object' ? [v.category, v.type, v.model, v.brand, v.make, v.name, v.label].filter(Boolean).join(' ') : v); const en = sansAcc(typeof v === 'object' ? v.energy : ''); let cat = null; for (const [k, re] of CAT) if (re.test(txt)) { cat = k; break; } if (!cat) for (const [k, re] of [['petite', /citadine|mini|city/], ['moyenne', /berline|compacte|break|polyvalente/], ['routiere', /suv|monospace|routiere|crossover|4x4/]]) if (re.test(txt)) { cat = k; break; } const marque = marqueDe(typeof v === 'object' ? sansAcc([v.brand, v.make, v.model].filter(Boolean).join(' ')) : sansAcc(v)); const brut = sansAcc(typeof v === 'object' ? v.model : String(v)).toUpperCase().replace(/[^A-Z0-9+ -]/g, ' ').replace(/\s+/g, ' ').trim(); const mdl = marque && (brut + ' ').startsWith(marque + ' ') ? brut.slice(marque.length + 1) : brut; const tk = mdl.split(' ').filter(Boolean); const mod = tk.filter(w => !/^(NOUVEAU|NOUVELLE|NEW|II|III)$/.test(w))[0] || ''; const mod2 = tk.length > 1 && /^[A-Z]/.test(tk[1]) && !/HYBRID|HDI|TCE|DCI|TDI|TSI|PURETECH|BLUE|ESSENCE|DIESEL/.test(tk[1]) ? mod + ' ' + tk[1] : ''; const chm = (' ' + mdl + ' ').match(/ (\d{2,3}) /g) || []; const ch = chm.map(x => Number(x)).filter(n => n >= 50 && n <= 450 && String(n) !== mod)[0] || 0; const nrj = /hybrid/.test(en) ? (/non|hnr/.test(en) ? 'HNR' : 'HR') : /diesel|gazole|gasoil/.test(en) ? 'GAZOLE' : /essence|ther|gasoline|petrol/.test(en) ? 'ESSENCE' : ''; return { cat, en, mod, mod2, marque, nom: mdl, ch, nrj, ev: /\btesla\b/.test(txt) || (/electri|\bev\b|\bbev\b/.test(en) && !/hybrid/.test(en)) }; } catch (_) { return null; } };
+  const vehiculeConso = () => { try { let v = null; const m = missionActive(); if (m && m.vehicle) v = m.vehicle; if (!v) v = vehDom(); if (!v) return null; if (typeof v === 'string' && v.trim().charAt(0) === '{') { try { v = JSON.parse(v); } catch (_) {} } const txt = sansAcc(typeof v === 'object' ? [v.category, v.type, v.model, v.brand, v.make, v.name, v.label].filter(Boolean).join(' ') : v); const en = sansAcc(typeof v === 'object' ? v.energy : ''); let cat = null; for (const [k, re] of CAT) if (re.test(txt)) { cat = k; break; } if (!cat) for (const [k, re] of [['petite', /citadine|mini|city/], ['moyenne', /berline|compacte|break|polyvalente/], ['routiere', /suv|monospace|routiere|crossover|4x4/]]) if (re.test(txt)) { cat = k; break; } const marque = marqueDe(typeof v === 'object' ? sansAcc([v.brand, v.make, v.model].filter(Boolean).join(' ')) : sansAcc(v)); const brut = sansAcc(typeof v === 'object' ? v.model : String(v)).toUpperCase().replace(/[^A-Z0-9+ -]/g, ' ').replace(/\s+/g, ' ').trim(); const mdl = marque && (brut + ' ').startsWith(marque + ' ') ? brut.slice(marque.length + 1) : brut; const tk = mdl.split(' ').filter(Boolean); const mod = tk.filter(w => !/^(NOUVEAU|NOUVELLE|NEW|II|III)$/.test(w))[0] || ''; const mod2 = tk.length > 1 && /^[A-Z]/.test(tk[1]) && !/HYBRID|HDI|TCE|DCI|TDI|TSI|PURETECH|BLUE|ESSENCE|DIESEL/.test(tk[1]) ? mod + ' ' + tk[1] : ''; const chm = (' ' + mdl + ' ').match(/ (\d{2,3}) /g) || []; const ch = chm.map(x => Number(x)).filter(n => n >= 50 && n <= 450 && String(n) !== mod)[0] || 0; const nrj = /hybrid/.test(en) ? (/non|hnr/.test(en) ? 'HNR' : 'HR') : /diesel|gazole|gasoil/.test(en) ? 'GAZOLE' : /essence|ther|gasoline|petrol/.test(en) ? 'ESSENCE' : ''; const manuelle = /manu/.test(typeof v === 'object' ? sansAcc(v.gearbox) : ''); return { cat, en, mod, mod2, marque, nom: mdl, manuelle, ch, nrj, ev: /\btesla\b/.test(txt) || (/electri|\bev\b|\bbev\b/.test(en) && !/hybrid/.test(en)) }; } catch (_) { return null; } };
   const sgn = (v, u) => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 10) / 10).toLocaleString('fr-FR') + ' ' + u;
   const sgnMin = v => (v >= 0 ? '+' : '−') + (Math.abs(v) >= 60 ? hm(Math.abs(v)) : Math.abs(v) + ' min');
   const ADK = 'cp_ademe5', ADU = 'https://data.ademe.fr/data-fair/api/v1/datasets/ademe-car-labelling/lines?size=200&select=Energie,Conso_vitesse_mixte_Min,Conso_vitesse_mixte_Max,Conso_basse_vitesse_Min,Conso_basse_vitesse_Max,Conso_moyenne_vitesse_Min,Conso_moyenne_vitesse_Max,Conso_haute_vitesse_Min,Conso_haute_vitesse_Max,Conso_T-haute_vitesse_Min,Conso_T-haute_vitesse_Max,Conso_elec_Min,Conso_elec_Max,Puissance_maximale&qs=';
@@ -764,9 +764,17 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
       ' · ' + f2(E.min) + '–' + f2(E.max) + ' €/kWh (' + (E.perso ? 'tes prix' : 'bornes publiques, ' + EV_PRIX.date) + ')' + noteProche(A) + (A && A.base ? ' · conso indicative ' + A.base : '');
   };
   const ademeEnCours = {};
+  // 26/12/2026 (Laurent : « c'est un Master donc ça devrait me faire le calcul ») : l'ADEME ne publie pas les grands
+  // utilitaires. Valeur WLTP mixte relevée sur fiche technique (L'argus, Master IV F3300 L2H2 2.0 Blue dCi manuel).
+  // La boîte manuelle n'existe qu'en diesel sur le Master IV : énergie absente + manuelle = gazole.
+  const consoUtilitaire = V => {
+    if (V.marque !== 'RENAULT' || !/^MASTER (IV|4)\b/.test(V.nom || '') || V.ev) return null;
+    const diesel = /diesel|gazole|gasoil/.test(V.en), inconnue = !V.en || /inconnu/.test(V.en);
+    return diesel || (inconnue && V.manuelle) ? { l: 8.4, e: 'gazole', base: "fiche technique L'argus" } : null;
+  };
   const txtConso = (km, mn) => {
     const V = window.__cpMix && window.__cpMix.veh; if (!V || !Number.isFinite(km)) return '';
-    const C = lireConso(); const A = ademeLire()[ademeCle(V)];
+    const C = lireConso(); const A = consoUtilitaire(V) || ademeLire()[ademeCle(V)];
     // 05/12/2026 : modèle reconnu électrique par l'ADEME alors que la plateforme ne l'indiquait pas (V.ev resté
     // faux) — ne pas afficher de coût carburant pour un véhicule qui n'en consomme pas.
     if (V.ev || (A && A.ev)) return txtElec(km, V, A);
@@ -786,12 +794,12 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
     const prix = explicite ? C.p[explicite] : moy ? (C.p.gazole && C.p.essence ? (C.p.gazole + C.p.essence)/2 : null) : gaz ? C.p.gazole : C.p.essence;
     const L = km * l100 / 100;
     const volume = '⛽ ≈ ' + (Math.round(L * 10) / 10).toLocaleString('fr-FR') + ' L';
-    if (!(prix > 0) || !C.datePrix) return volume + ' · Prix carburant non disponible';
-    return volume + ' · ' + euro(L * prix) + ' · ' + prix.toLocaleString('fr-FR', {minimumFractionDigits:3, maximumFractionDigits:3}) + ' €/L (' + C.datePrix.split('-').reverse().join('/') + ')' + noteProche(A);
+    if (!(prix > 0) || !C.datePrix) return volume + ' · Prix carburant non disponible' + (A.base ? ' · conso indicative ' + A.base : '');
+    return volume + ' · ' + euro(L * prix) + ' · ' + prix.toLocaleString('fr-FR', {minimumFractionDigits:3, maximumFractionDigits:3}) + ' €/L (' + C.datePrix.split('-').reverse().join('/') + ')' + noteProche(A) + (A.base ? ' · conso indicative ' + A.base : '');
   };
   const majConso = () => { document.querySelectorAll('.etqC[data-ckm]').forEach(s => { const x = txtConso(Number(s.dataset.ckm), Number(s.dataset.cmin)); s.textContent = x; s.style.display = x ? '' : 'none'; }); };
   const ademeCharger = async V => {
-    const k = ademeCle(V); if (!V.mod || ademeEnCours[k] || ademeLire()[k] !== undefined) return; ademeEnCours[k] = 1;
+    const k = ademeCle(V); if (!V.mod || consoUtilitaire(V) || ademeEnCours[k] || ademeLire()[k] !== undefined) return; ademeEnCours[k] = 1;
     try {
       let rowsBrutes = [];
       const chercher = async q => { const r = await fetch(ADU + encodeURIComponent(q)); if (!r.ok) throw new Error('ademe'); return (await r.json()).results || []; };

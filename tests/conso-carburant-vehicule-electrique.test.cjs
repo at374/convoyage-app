@@ -134,3 +134,13 @@ test('électrique absent de l’ADEME : la petite base prend le relais et le dit
   assert.equal(M.ademeLire()[M.ademeCle(V)].kwh, base.marques.BYD['ATTO 3']);
   assert.match(M.txtConso(100, 90), /kWh · €.* · conso indicative Open EV Data/);
 });
+
+test('Master IV manuel sans énergie : carburant gazole calculé (absent de l’ADEME)', () => {
+  contexte({ storageInitial: { cp_ademe5: '{}' } });
+  const M = construireModule();
+  const V = { cat:'utilitaire', en:'', mod:'MASTER', mod2:'MASTER IV', marque:'RENAULT', nom:'MASTER IV', manuelle:true, ch:0, nrj:'', ev:false };
+  global.window.__cpMix = { veh: V };
+  assert.match(M.txtConso(100, 90), /⛽ ≈ 9,2 L.*fiche technique/);
+  V.manuelle = false; V.mod = 'MASTER';
+  assert.doesNotMatch(M.txtConso(100, 90), /≈/, 'automatique sans énergie : peut être électrique, aucun coût inventé');
+});
