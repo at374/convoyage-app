@@ -290,7 +290,7 @@
         if (s.c && c.d > s.t + attenteMax + 24 * H * (1 + feries.length) && !c.acceptee) break;
         const prochaine = ancres[s.ancres]; if (prochaine && prochaine !== c && c.d >= prochaine.limite) continue;
         for (const x of etendre(s, c)) {
-          const p = terminer(x); if (p) finis.push(p);
+          const p = terminer(x); if (p && rentable(p)) finis.push(p);
           const k = c.cle + '|' + jourDe(x.t) + '|' + x.ancres; let g = parCle.get(k); if (!g) parCle.set(k, g = []); g.push(x);
         }
       }
@@ -328,7 +328,8 @@
             x.kmEntre = s.kmEntre + G.routeKm(s.c.pd, c.po);
             const suite = signature(x), k = suite.join('>');
             const q = parSuite.get(k) || 0; if (q < 2) { parSuite.set(k, q + 1); suivant.push(x); }
-            const p = terminer(x); if (p && !vus.has(k)) { vus.add(k); liste.push({ p, kmEntre: Math.round(x.kmEntre), net: p.net, nuits: p.nuits, villes: suite.length, etapes: missionsDe(x) }); }
+            const p = terminer(x), meme = p && missionsDe(x).map(m => m.from_city + '>' + m.to_city).join() + '|' + Math.round(p.net);
+            if (p && rentable(p) && !vus.has(k) && !vus.has(meme)) { vus.add(k); vus.add(meme); liste.push({ p, kmEntre: Math.round(x.kmEntre), net: p.net, nuits: p.nuits, villes: suite.length, etapes: missionsDe(x) }); }
           }
         }
         if (!tronque) completJusqua = taille;
@@ -337,6 +338,9 @@
       liste.sort((a, b) => a.kmEntre - b.kmEntre || b.net - a.net);
       return { kmMax, tronque, completJusqua, liste: liste.map(x => ({ kmEntre: x.kmEntre, net: x.net, nuits: x.nuits, etapes: x.etapes, detail: () => detailler(x.p) })) };
     }
+    // 26/12/2026 (Laurent : « il faut enlever toutes ces missions solde négatif ») : un planning qui ne rapporte rien n'est
+    // pas proposé (sauf s'il contient une mission déjà acceptée, à honorer).
+    function rentable(p) { return p.net > 0 || ancres.length > 0; }
     function missionsDe(s) { const l = []; for (let x = s; x && x.c; x = x.prec) l.unshift(x.c.m); return l; }
 
     finis.sort(cmp);
