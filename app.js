@@ -111,6 +111,8 @@
     const s = transportsSync(); if (!s) return;
     (document.hidden ? s.vider() : s.synchroniser()).catch(e => console.warn('Transports enregistrés indisponibles', e.message));
   });
+  // Session du convoyeur pour les relais du serveur, utilisée par tous les écrans de transports.
+  globalThis.CP_SESSION_RELAIS = () => api?.connecte ? { url: api.url, cle: api.cle, accessToken: api.session.access_token } : null;
   function stopGTFSTransports() { gtfsAgendaSession?.dispose(); gtfsAgendaSession = null; }
   function transportParisDate(value) {
     if (!/^20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;

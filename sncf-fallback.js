@@ -259,6 +259,14 @@
     if(!dates.includes(localDate(options.earliest)))return null;
     return chainer(await Promise.all(dates.map(d=>loadDay(d,manifest,fetcher,options.signal))),options);
   }
-  const api={chaine,chainer,terminusForLeg,plan,search,stationsFor,validateDay,serviceBase};root.CPSncfFallback=api;
+  // Gares les plus proches des deux extrémités, même pour une date hors des horaires embarqués.
+  async function garesProches(options){
+    const fetcher=options.fetcher||defaultFetch,manifest=await loadManifest(fetcher,options.signal);
+    const voulu=localDate(Date.parse(options.when)),jour=manifest.dates[voulu]?voulu:Object.keys(manifest.dates).sort().at(-1);
+    const data=await loadDay(jour,manifest,fetcher,options.signal);
+    const gare=query=>{const s=stationsFor(query,data.stations)[0];return s?data.stations[s.index][0]:null;};
+    return {from:gare(options.from),to:gare(options.to)};
+  }
+  const api={garesProches,chaine,chainer,terminusForLeg,plan,search,stationsFor,validateDay,serviceBase};root.CPSncfFallback=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -266,6 +266,21 @@ function fromRegional(itineraries,source='Mobilités M'){
    leg({mode,line:l.route||null,headsign:l.headsign,terminus:l.terminus,provider:l.agency||source,from:l.from,to:l.to,fromPoint:l.fromPoint,toPoint:l.toPoint,departure:l.startTime,arrival:l.endTime});
  })));
 }
+// API officielle SNCF : en plus des horaires embarqués, jamais à leur place.
+async function ajouterApiSNCF(r,session,task,w,earliest,fetcher,signal,embarques){
+ if(!session||!r.CPSncfApi||!r.CPSncfFallback?.garesProches)return [];
+ try{
+  const gares=await r.CPSncfFallback.garesProches({from:{name:task.fromCity||'',point:pt(task.from)},to:{name:task.toCity||'',point:pt(task.to)},when:w.when,fetcher,signal});
+  const trouves=await r.CPSncfApi.chercher({session,fromId:gares.from,toId:gares.to,when:w.when,arriveBy:w.arriveBy,serviceBase:r.CPSncfFallback.serviceBase,signal});
+  return trouves.filter(it=>!Number.isFinite(earliest)||Date.parse(it.departure)>=earliest);
+ }catch(_){return [];}
+}
+// Même train vu des deux côtés (mêmes heures) : on garde la version de l'API, qui porte le temps réel.
+function fusionSNCF(embarques,api){
+ const cle=it=>(it.legs||[]).map(l=>Math.round(Date.parse(l.departure)/60000)+'-'+Math.round(Date.parse(l.arrival)/60000)).join('>');
+ const vus=new Set(api.map(cle));
+ return [...api,...embarques.filter(it=>!vus.has(cle(it)))].sort((x,y)=>Date.parse(x.departure)-Date.parse(y.departure));
+}
 function fromSNCF(answer){
  // 23/11/2026 : la correspondance la plus serrée autorisée (5 min, voir appel ci-dessus) n'est pas vérifiée
  // marche/quai : on prévient le convoyeur plutôt que de la présenter comme une correspondance ordinaire.
@@ -273,9 +288,9 @@ function fromSNCF(answer){
   return Number.isFinite(wait)&&wait>0&&wait<10*60000?'⚠ Correspondance serrée à '+l.from+' : '+Math.round(wait/60000)+' min (horaire officiel SNCF, changement de quai non vérifié).':null;};
  return (answer&&Array.isArray(answer.itineraries)?answer.itineraries:[]).map(it=>{
   const legs=it.legs||[],alerts=legs.slice(1).map((l,i)=>tightTransferAlert({...l,arrival:legs[i].arrival})).filter(Boolean);
-  return {...journey('SNCF (GTFS officiel)',legs.map(l=>leg({
+  return {...journey(it.tempsReel===undefined?'SNCF (GTFS officiel)':'SNCF (API officielle)',legs.map(l=>leg({
    mode:/car|bus/i.test(l.line||'')?'Car':'Train',line:[l.line,l.trainNumber].filter(Boolean).join(' '),provider:'SNCF',terminus:l.terminus,
-   from:l.from,to:l.to,fromPoint:l.fromPoint,toPoint:l.toPoint,departure:l.departure,arrival:l.arrival})),{dataDate:answer.sourceVersion||null,alerts}),missing:['horaire GTFS non confirmé en temps réel']};
+   from:l.from,to:l.to,fromPoint:l.fromPoint,toPoint:l.toPoint,departure:l.departure,arrival:l.arrival})),{dataDate:answer.sourceVersion||null,alerts:it.perturbation?[...alerts,'⚠ SNCF signale une perturbation sur ce trajet.']:alerts}),missing:it.tempsReel?[]:['horaire GTFS non confirmé en temps réel']};
  });
 }
 // Tarif publié dans le flux GTFS lui-même (fare_attributes / fare_rules), attaché à chaque portion comme le fait
@@ -4496,6 +4511,8 @@ function makeProviders(r,opts={}){
     answers.push(...await Promise.allSettled([r.CPSncfFallback.plan({from:{name:task.fromCity||'',point:pt(task.from)},to:{name:task.toCity||'',point:pt(task.to)},
      when:new Date(earliest).toISOString(),arriveBy:false,earliestDeparture:new Date(earliest).toISOString(),latestArrival:new Date(base).toISOString(),limit:40,transferMinutes:5,signal,fetcher})]));
    const successful=answers.filter(a=>a.status==='fulfilled').map(a=>a.value);
+   const officiels=await ajouterApiSNCF(r,opts.ojpSession||r.CP_SESSION_RELAIS?.(),task,w,earliest,fetcher,signal);
+   if(!successful.length&&officiels.length)return fromSNCF({itineraries:officiels});
    if(!successful.length){
     // 22/12/2026 (Laurent : « ❌ SNCF : Calendrier SNCF non publié pour 2027-01-11 » affiché comme anomalie
     // alors qu'un trajet avait quand même été trouvé par un autre moyen) : sncf-fallback.js ne publie qu'une
@@ -4519,7 +4536,7 @@ function makeProviders(r,opts={}){
     const k=(it.legs||[]).map(l=>l.tripId+'@'+l.departure).join('>'),old=best.get(k);
     if(!old||Date.parse(it.arrival)<Date.parse(old.arrival))best.set(k,it);
    }
-   const list=[...best.values()].sort((x,y)=>Date.parse(x.departure)-Date.parse(y.departure));
+   const list=fusionSNCF([...best.values()],officiels);
    return fromSNCF({itineraries:list,sourceVersion:successful[0]?.sourceVersion});}};
  return P;
 }
