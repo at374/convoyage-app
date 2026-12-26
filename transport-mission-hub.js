@@ -4548,7 +4548,30 @@ function makeProviders(r,opts={}){
     if(trains.length)list=[{departure:trains[0].departure,arrival:trains.at(-1).arrival,legs:trains.map(l=>({...l,trainNumber:l.headsign}))}];
    }
    if(r.CPSncfApi?.tempsReel)list=await r.CPSncfApi.tempsReel(list);
-   return fromSNCF({itineraries:list,sourceVersion:successful[0]?.sourceVersion});}};
+   const directs=fromSNCF({itineraries:list,sourceVersion:successful[0]?.sourceVersion});
+   // 26/12/2026 (Laurent : « il enchaînait plusieurs modes de transport normalement ») : sans OTP2, les trains de
+   // Lyon Part-Dieu sont aussi cherchés quand un bout du trajet est trop loin pour y aller à pied ; l'accès en
+   // bus / métro / tram est ensuite calculé sur les horaires locaux (accessFor), jamais estimé.
+   const viaLyon=[],anchor=LYON_COACH_ANCHORS[0];
+   if(opts.lyonCoachAccess===true)for(const side of ['from','to']){
+    const near=pt(task[side]),other=pt(task[side==='from'?'to':'from']);
+    if(signal?.aborted||!near||!other)continue;
+    const d=meters(near,anchor);if(d<=3500||d>25000||meters(other,anchor)<=25000)continue;
+    const bout={name:anchor.name,point:{lat:anchor.lat,lon:anchor.lon}},loin={name:task[side==='from'?'toCity':'fromCity']||'',point:other};
+    const ends=side==='from'?{from:bout,to:loin}:{from:loin,to:bout};
+    const marge=45*60000,quand=base+(side==='from'&&!w.arriveBy?marge:side==='to'&&w.arriveBy?-marge:0);
+    const dep=Number.isFinite(earliest)?earliest+(side==='from'?marge:0):NaN;
+    let trajets=(await r.CPSncfFallback.plan({...ends,when:new Date(quand).toISOString(),arriveBy:w.arriveBy,earliestDeparture:Number.isFinite(dep)?new Date(dep).toISOString():undefined,limit:40,transferMinutes:5,signal,fetcher}).catch(()=>null))?.itineraries||[];
+    if(!trajets.length&&r.CPSncfFallback.chaine){
+     const x=await r.CPSncfFallback.chaine({from:ends.from.point,to:ends.to.point,fetcher,signal,marcheKm:1,maxKm:side==='from'?10:3,
+      earliest:w.arriveBy?(Number.isFinite(dep)?dep:quand-43200000):quand,latest:w.arriveBy?quand:quand+43200000}).catch(()=>null);
+     const t=(x?.legs||[]).filter(l=>l.kind==='transit');
+     if(t.length)trajets=[{departure:t[0].departure,arrival:t.at(-1).arrival,legs:t.map(l=>({...l,trainNumber:l.headsign}))}];
+    }
+    trajets=trajets.slice().sort((a,b)=>w.arriveBy?Date.parse(b.departure)-Date.parse(a.departure):Date.parse(a.arrival)-Date.parse(b.arrival)).slice(0,4);
+    viaLyon.push(...fromSNCF({itineraries:trajets}).map(j=>({...j,needsAccess:{side,anchor:anchor.name,train:true}})));
+   }
+   return directs.concat(viaLyon);}};
  return P;
 }
 
@@ -4570,7 +4593,7 @@ const COACH_ACCESS_MAX_WAIT_MIN=20;
 // marches de substitution).
 async function accessFor(j,task,otp,localAccess,signal){
  const side=j.needsAccess.side,legs=j.legs,gap=10*60000,maxWait=COACH_ACCESS_MAX_WAIT_MIN*60000;
- const first=legs[0],last=legs[legs.length-1],miss=t=>({...j,needsAccess:undefined,missing:[...(j.missing||[]),t]});
+ const first=legs[0],last=legs[legs.length-1],miss=t=>({...j,needsAccess:undefined,missing:[...(j.missing||[]),j.needsAccess.train?t.replace('gare routière','gare'):t]});
  const otpOk=!!(otp&&otp.run&&(()=>{try{return otp.enabled(task);}catch(_){return false;}})());
  const localOk=!!(localAccess&&localAccess.run&&(()=>{try{return localAccess.enabled(task);}catch(_){return false;}})());
  if(!otpOk&&!localOk)return miss('accès à la gare routière non calculé (ni serveur OTP2 ni réseau local disponible)');
@@ -4623,7 +4646,7 @@ async function accessFor(j,task,otp,localAccess,signal){
  const merged=side==='from'?[...best.legs,...legs]:[...legs,...best.legs];
  const accessSource=best.sources?.[0]||best.source||'un moteur local';
  return {...j,needsAccess:undefined,legs:merged,sources:[...new Set([...(j.sources||[j.source]),...(best.sources||[best.source]).filter(Boolean)])],
-  missing:[...(j.missing||[])],alerts:[...(j.alerts||[]),'Accès à la gare routière calculé par '+accessSource+' (horaires théoriques).']};
+  missing:[...(j.missing||[])],alerts:[...(j.alerts||[]),'Accès à la gare'+(j.needsAccess.train?'':' routière')+' calculé par '+accessSource+' (horaires théoriques).']};
 }
 
 /* ---------- Session ---------- */
@@ -5187,7 +5210,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // 6 -> 12, demande de Laurent) ; sans accès calculé, le car reste signalé « accès non calculé ».
   if(clean.some(j=>j.needsAccess)){
    const withAccess=clean.filter(j=>j.needsAccess).sort((a,b)=>ms(a.departure||a.legs[0]?.departure)-ms(b.departure||b.legs[0]?.departure)).slice(0,12);
-   const resolved=await Promise.all(withAccess.map(j=>until(accessFor(j,s.task,providers.otp,nearby,controller.signal),Math.min(deadline,Date.now()+5000),
+   const resolved=await Promise.all(withAccess.map(j=>until(accessFor(j,s.task,providers.otp,nearby,controller.signal),Math.min(deadline,Date.now()+(j.needsAccess.train?25000:5000)),
     {...j,needsAccess:undefined,missing:[...(j.missing||[]),'accès à la gare routière non calculé (délai dépassé)']})));
    clean=clean.filter(j=>!j.needsAccess).concat(resolved);
   }
