@@ -288,9 +288,9 @@ function fromSNCF(answer){
   return Number.isFinite(wait)&&wait>0&&wait<10*60000?'⚠ Correspondance serrée à '+l.from+' : '+Math.round(wait/60000)+' min (horaire officiel SNCF, changement de quai non vérifié).':null;};
  return (answer&&Array.isArray(answer.itineraries)?answer.itineraries:[]).map(it=>{
   const legs=it.legs||[],alerts=legs.slice(1).map((l,i)=>tightTransferAlert({...l,arrival:legs[i].arrival})).filter(Boolean);
-  return {...journey(it.tempsReel===undefined?'SNCF (GTFS officiel)':'SNCF (API officielle)',legs.map(l=>leg({
+  return {...journey(it.source==='api'?'SNCF (API officielle)':'SNCF (GTFS officiel)',legs.map(l=>leg({
    mode:/car|bus/i.test(l.line||'')?'Car':'Train',line:[l.line,l.trainNumber].filter(Boolean).join(' '),provider:'SNCF',terminus:l.terminus,
-   from:l.from,to:l.to,fromPoint:l.fromPoint,toPoint:l.toPoint,departure:l.departure,arrival:l.arrival})),{dataDate:answer.sourceVersion||null,alerts:it.perturbation?[...alerts,'⚠ SNCF signale une perturbation sur ce trajet.']:alerts}),missing:it.tempsReel?[]:['horaire GTFS non confirmé en temps réel']};
+   from:l.from,to:l.to,fromPoint:l.fromPoint,toPoint:l.toPoint,departure:l.departure,arrival:l.arrival})),{dataDate:answer.sourceVersion||null,alerts:[...alerts,...(it.alertesDirect||[]),...(it.perturbation?['⚠ SNCF signale une perturbation sur ce trajet.']:[])]}),missing:it.tempsReel?[]:['horaire GTFS non confirmé en temps réel']};
  });
 }
 // Tarif publié dans le flux GTFS lui-même (fare_attributes / fare_rules), attaché à chaque portion comme le fait
@@ -4536,7 +4536,8 @@ function makeProviders(r,opts={}){
     const k=(it.legs||[]).map(l=>l.tripId+'@'+l.departure).join('>'),old=best.get(k);
     if(!old||Date.parse(it.arrival)<Date.parse(old.arrival))best.set(k,it);
    }
-   const list=fusionSNCF([...best.values()],officiels);
+   let list=fusionSNCF([...best.values()],officiels);
+   if(r.CPSncfApi?.tempsReel)list=await r.CPSncfApi.tempsReel(list);
    return fromSNCF({itineraries:list,sourceVersion:successful[0]?.sourceVersion});}};
  return P;
 }
