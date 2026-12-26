@@ -199,6 +199,65 @@
     }
     return endings.size===1?[...endings][0]:null;
   }
-  const api={terminusForLeg,plan,search,stationsFor,validateDay,serviceBase};root.CPSncfFallback=api;
+  // 26/12/2026 (Laurent : « toutes les missions multi jours doivent être réalisables ») : plan() ne fait qu'un
+  // changement (Cublac → Castelnau en demande deux ou plus). Ici, balayage des horaires publiés du jour, sans limite
+  // de changements (10 min par correspondance, même gare). L'accès aux gares est une estimation à vol d'oiseau × 1,25.
+  function balayer(liaisons,depart,arrivee){
+    const pret=new Map(depart),origine=new Set(depart.keys()),parent=new Map(),montee=new Map();let meilleur=null;
+    for(const c of liaisons){
+      if(meilleur&&c.dep>=meilleur.t)break;
+      let m=montee.get(c.trip);
+      if(!m){if(!c.monte||!(pret.get(c.de)<=c.dep))continue;m={gare:c.de,dep:c.dep};montee.set(c.trip,m);}
+      if(!c.descend)continue;
+      const etape={trip:c.trip,de:m.gare,dep:m.dep,vers:c.vers,arr:c.arr};
+      if(!origine.has(c.vers)&&c.arr+600000<(pret.get(c.vers)??Infinity)){pret.set(c.vers,c.arr+600000);parent.set(c.vers,etape);}
+      if(arrivee.has(c.vers)&&m.gare!==c.vers){const t=c.arr+arrivee.get(c.vers);if(!meilleur||t<meilleur.t)meilleur={t,etape};}
+    }
+    if(!meilleur)return null;
+    const etapes=[meilleur.etape];
+    for(let e=meilleur.etape;!origine.has(e.de)&&etapes.length<12;){e=parent.get(e.de);if(!e)return null;etapes.unshift(e);}
+    return {t:meilleur.t,etapes};
+  }
+  function chainer(days,{from,to,fromName,toName,earliest,latest,speedKmh=15,maxKm=20}){
+    const stations=new Map(),courses=new Map(),liaisons=[];
+    for(const data of days){const base=serviceBase(data.date);
+      for(const s of data.stations)stations.set(s[0],s);
+      for(const t of data.trips){const id=data.date+'|'+t[0],ev=t[3];courses.set(id,{line:t[1],numero:t[2]||null,tripId:t[0],arrets:ev.map(e=>({gare:data.stations[e[0]][0],arr:base+e[1]*1000,descend:e[4]===0}))});
+        for(let i=0;i<ev.length-1;i++){const a=ev[i],b=ev[i+1];
+          liaisons.push({trip:id,i,de:data.stations[a[0]][0],vers:data.stations[b[0]][0],dep:base+a[2]*1000,arr:base+b[1]*1000,monte:a[3]===0,descend:b[4]===0});}
+      }
+    }
+    // Un train qui passe par la gare où l'on repartirait plus tard : on y descend, au lieu de faire un aller-retour.
+    const raccourcir=etapes=>{for(let i=0;i<etapes.length-1;i++){const e=etapes[i],arrets=courses.get(e.trip).arrets;
+      for(let j=etapes.length-1;j>i;j--){const a=arrets.find(x=>x.descend&&x.gare===etapes[j].de&&x.arr>e.dep&&x.arr+600000<=etapes[j].dep);
+        if(a){etapes.splice(i,j-i,{...e,vers:a.gare,arr:a.arr});break;}}}return etapes;};
+    // Gares proches d'abord (la plus proche + 3 km), puis jusqu'à 20 km seulement si rien ne passe.
+    const proche=p=>Math.min(maxKm,Math.min(...[...stations.values()].map(s=>distance(p,s)*1.25/1000))+3);
+    for(const [ro,rd] of [[proche(from),proche(to)],[maxKm,maxKm]]){
+      const pres=(p,rayon)=>{const out=new Map();for(const s of stations.values()){const m=distance(p,s)*1.25;if(m<=rayon*1000){const sec=m<=2000?m/1.25:m/(speedKmh/3.6);out.set(s[0],{m:Math.round(m),ms:Math.round(sec)*1000});}}return out;};
+      const o=pres(from,ro),d=pres(to,rd);if(!o.size||!d.size)continue;
+      const aller=balayer(liaisons.filter(c=>c.dep>=earliest&&c.arr<=latest).sort((x,y)=>x.dep-y.dep||x.i-y.i),
+        new Map([...o].map(([k,v])=>[k,earliest+v.ms])),new Map([...d].map(([k,v])=>[k,v.ms])));
+      if(!aller||aller.t>latest)continue;
+      // Même balayage à rebours : départ le plus tard pour la même heure d'arrivée.
+      const inverse=liaisons.filter(c=>c.dep>=earliest&&c.arr<=aller.t).map(c=>({trip:c.trip,i:-c.i,de:c.vers,vers:c.de,dep:-c.arr,arr:-c.dep,monte:c.descend,descend:c.monte})).sort((x,y)=>x.dep-y.dep||x.i-y.i);
+      const retour=balayer(inverse,new Map([...d].map(([k,v])=>[k,-aller.t+v.ms])),new Map([...o].map(([k,v])=>[k,v.ms])));
+      const etapes=raccourcir(retour&&-retour.t>=earliest?retour.etapes.slice().reverse().map(e=>({trip:e.trip,de:e.vers,vers:e.de,dep:-e.arr,arr:-e.dep})):aller.etapes.slice());
+      const nom=id=>stations.get(id)[1],acc=o.get(etapes[0].de),sor=d.get(etapes.at(-1).vers),iso=t=>new Date(t).toISOString();
+      const marche=(a,de,vers,debut)=>({kind:'walk',mode:'walk',from:de,to:vers,distanceMeters:a.m,durationSeconds:Math.round(a.m/1.25),departure:iso(debut),arrival:iso(debut+a.ms),estimated:true});
+      const depart=etapes[0].dep-acc.ms,arrivee=etapes.at(-1).arr+sor.ms;
+      return {departure:iso(depart),arrival:iso(arrivee),walkMeters:acc.m+sor.m,changes:etapes.length-1,legs:[marche(acc,fromName||'Départ',nom(etapes[0].de),depart),
+        ...etapes.map(e=>({kind:'transit',mode:'Train',line:courses.get(e.trip).line,headsign:courses.get(e.trip).numero,tripId:courses.get(e.trip).tripId,from:nom(e.de),to:nom(e.vers),departure:iso(e.dep),arrival:iso(e.arr)})),
+        marche(sor,nom(etapes.at(-1).vers),toName||'Arrivée',etapes.at(-1).arr)]};
+    }
+    return null;
+  }
+  async function chaine(options){
+    const fetcher=options.fetcher||defaultFetch,manifest=await loadManifest(fetcher,options.signal);
+    const dates=[...new Set([localDate(options.earliest),localDate(options.latest)])].filter(d=>manifest.dates[d]);
+    if(!dates.includes(localDate(options.earliest)))return null;
+    return chainer(await Promise.all(dates.map(d=>loadDay(d,manifest,fetcher,options.signal))),options);
+  }
+  const api={chaine,chainer,terminusForLeg,plan,search,stationsFor,validateDay,serviceBase};root.CPSncfFallback=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

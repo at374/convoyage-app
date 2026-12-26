@@ -1857,10 +1857,10 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
   function marcheHtml(j) {
     const vit = Number(lireLocal('cp_trot_vitesse_kmh', 15)) || 15, max = Number(lireLocal('cp_trot_max_km', 8)) || 8;
     const km = m => (m / 1000).toFixed(1).replace('.', ','), nom = x => x?.name || (typeof x === 'string' ? x : '');
-    const ligne = (m, s, ou) => '<span class="mjMarche">🚶 <b>' + km(m) + ' km à pied</b> (≈ ' + Math.round((s > 0 ? s : m / 1.25) / 60) + ' min)' + (ou ? ' · ' + esc(ou) : '') +
+    const ligne = (m, s, ou, env) => '<span class="mjMarche">🚶 <b>' + (env ? '≈ ' : '') + km(m) + ' km à pied</b> (≈ ' + Math.round((s > 0 ? s : m / 1.25) / 60) + ' min)' + (ou ? ' · ' + esc(ou) : '') +
       '<br>🛴 ou ≈ ' + Math.max(1, Math.round(m / 1000 / vit * 60)) + ' min en trottinette' + (m > max * 1000 ? ' (au-delà de ta distance réglée, ' + max + ' km)' : '') + '</span>';
     const marches = (j?.legs || []).filter(l => l.kind === 'walk' && Number(l.distanceMeters) >= 1000);
-    if (marches.length) return marches.map(l => ligne(Number(l.distanceMeters), Number(l.durationSeconds), [nom(l.from), nom(l.to)].filter(Boolean).join(' → '))).join('');
+    if (marches.length) return marches.map(l => ligne(Number(l.distanceMeters), Number(l.durationSeconds), [nom(l.from), nom(l.to)].filter(Boolean).join(' → '), l.estimated)).join('');
     return Number(j?.walkMeters) >= 1000 ? ligne(Number(j.walkMeters), 0, 'au total sur le trajet') : '';
   }
   function verifTrajetHtml(t) {
@@ -1957,7 +1957,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const secours = new Set(), tasks = complets.flatMap((x, k) => { const fin = finJour(pl.trajets[k]); if (!fin) return [x]; secours.add(k); return [{ ...x, latestArrival: iso(fin) }, { ...x, label: 'Étape ' + k + ' bis' }]; });
     const connus = new Set(); pl.trajets.forEach((t, k) => { const v = verifOk.get(cleTrajet(t)); if (v) { t.verif = v; connus.add(k); } });
     let router = null; try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: regionalFetch, maxRequests: 100, intervalMs: 1100 }), { storage: window.CPAccount?.storage }); } catch (_) {}
-    const finis = new Set(connus); let suivant = 0, session = null;
+    const finis = new Set(connus), chaines = new Set(); let suivant = 0, session = null;
     const lancer = () => { if (verifPlanSession !== session) return; while (connus.has(suivant)) suivant++; if (suivant >= pl.trajets.length) { arreterVerifPlans(); if (ip === 0 && retirerSansTransport(pl)) return; if (bouton.isConnected) { bouton.disabled = false; bouton.textContent = '🔎 Vérifier à nouveau les transports'; } return; } const k = suivant++; pl.trajets[k].verif = { etat: 'recherche' }; maj(); session.start('Étape ' + k); };
     // 25/12/2026 (Laurent : « oui ») : sans rien d'autre, un trajet réel écarté seulement pour sa marche est montré,
     // marqué « à vérifier » avec la distance calculée, au lieu de « Aucun transport ».
@@ -1976,8 +1976,23 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
         if (ok[0]) t.verif = { etat: v.done ? 'ok' : 'recherche', journey: ok[0], autres: distincts.slice(1) };
         if (v.done && !ok[0]) replis.set(k, [...(replis.get(k) || []), ...repliMarche(v, t)]);
         if (v.done && !ok[0] && secours.has(k) && !label.endsWith(' bis')) { queueMicrotask(() => { if (verifPlanSession === session) session.start(label + ' bis'); }); return; }
-        if (v.done) { finis.add(k); if (!ok[0]) { const r = (replis.get(k) || []).sort((x, y) => x.walkMeters - y.walkMeters || (Date.parse(x.arrival) - Date.parse(x.departure)) - (Date.parse(y.arrival) - Date.parse(y.departure))); t.verif = r[0] ? { etat: 'ok', journey: r[0], autres: [] } : { etat: 'aucun' }; } if (t.verif.etat === 'ok') verifOk.set(cleTrajet(t), t.verif); maj(); queueMicrotask(lancer); }
+        if (v.done && !ok[0] && !chaines.has(k) && window.CPSncfFallback?.chaine) { chaines.add(k); t.verif = { etat: 'recherche' }; maj(); chercherTrain(t).then(j => { if (verifPlanSession === session) conclure(k, t, ok, j); }); return; }
+        if (v.done) conclure(k, t, ok, null);
       } });
+    // 26/12/2026 (Laurent : « oui ») : rien trouvé → trains nationaux avec autant de changements que nécessaire,
+    // puis marche (ou trottinette) jusqu'aux gares (distances estimées, signalées « ≈ »).
+    async function chercherTrain(t) {
+      try {
+        const j = await window.CPSncfFallback.chaine({ from: { lat: Number(t.de.lat), lon: Number(t.de.lng) }, to: { lat: Number(t.vers.lat), lon: Number(t.vers.lng) }, fromName: t.de.nom, toName: t.vers.nom,
+          earliest: t.plusTot, latest: t.plusTard - t.margeMin * 60000, speedKmh: Number(lireLocal('cp_trot_vitesse_kmh', 15)) || 15, fetcher: regionalFetch });
+        return j && { ...j, feasible: false, scheduled: false, toVerify: true, source: 'SNCF GTFS', price: { status: 'a_confirmer', label: 'prix à confirmer' },
+          reasons: ['horaires théoriques SNCF, ' + j.changes + ' changement' + (j.changes > 1 ? 's' : ''), 'distances jusqu’aux gares estimées à vol d’oiseau × 1,25', 'au-delà de 2 km, départ calculé en trottinette'] };
+      } catch (_) { return null; }
+    }
+    function conclure(k, t, ok, train) {
+      if (finis.has(k)) return;
+      finis.add(k); if (!ok[0]) { const r = (replis.get(k) || []).sort((x, y) => x.walkMeters - y.walkMeters || (Date.parse(x.arrival) - Date.parse(x.departure)) - (Date.parse(y.arrival) - Date.parse(y.departure))); if (train && (!r[0] || train.walkMeters < r[0].walkMeters)) r.unshift(train); t.verif = r[0] ? { etat: 'ok', journey: r[0], autres: [] } : { etat: 'aucun' }; } if (t.verif.etat === 'ok') verifOk.set(cleTrajet(t), t.verif); maj(); queueMicrotask(lancer);
+    }
     verifPlanSession = session; bouton.disabled = true; bouton.textContent = 'Vérification en cours…'; maj(); lancer();
   }
   // V90 : alerte → sa mission (fiche avec « Faire le devis »).
