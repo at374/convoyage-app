@@ -3441,7 +3441,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=allege-20261225');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=moteur-20261226');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -3572,7 +3572,7 @@ function makeProviders(r,opts={}){
  const releaseIdleWorkers=()=>{localWorkerPool.forEach(w=>w.releaseIdle());connectionWorkerPool.forEach(w=>w.releaseIdle());nationalWorker.releaseIdle();};
  r.addEventListener?.('convoyage-memory-pressure',releaseIdleWorkers);
  Object.defineProperty(P,'dispose',{value:()=>{r.removeEventListener?.('convoyage-memory-pressure',releaseIdleWorkers);nationalLoads.abort();nationalFeedCaches.forEach(cache=>cache.clear());localWorkerPool.forEach(w=>w.dispose());connectionWorkerPool.forEach(w=>w.dispose());nationalWorker.dispose();}});
- const workerCall=(payload,timeoutMs)=>(payload.op==='national'?nationalWorker:payload.op==='correspondances'?pickConnectionWorker(payload.key):pickLocalWorker(payload.key)).run(payload,timeoutMs);
+ const workerCall=(payload,timeoutMs)=>(payload.op==='national'?nationalWorker:payload.op==='correspondances'||payload.op==='moteur'?pickConnectionWorker(payload.key):pickLocalWorker(payload.key)).run(payload,timeoutMs);
  const workerRows=(key,urls,date,from,to,extra,budget)=>workerCall({key,urls,date,from,to,radius:3000,...extra},budget);
  // 21/11/2026 (Laurent : « l'écran se fige pendant la recherche ») : la recherche de correspondances
  // (nearbyTransferTrips même réseau + CPGTFSFederation.crossNetworkTrips entre réseaux, jusqu'à 28 paires
@@ -3955,6 +3955,37 @@ function makeProviders(r,opts={}){
     // budget, une fois élargi, venait quand même à être dépassé.
     return Math.min(300000,60000+Math.ceil(mb)*10000+sizes.length*8000);
    };
+   // Moteur intégré (remplace OTP2, retiré le 26/12/2026) : enchaîne sans limite de modes, horaires publiés.
+   P.moteur={name:'Itinéraires enchaînés (bus, métro, tram, car, train)',
+    enabled:task=>canWorker()&&!!queryWindow(task)&&pickFeeds(task).some(n=>n!==sncfFeed),
+    disabledReason:'trajet hors zone des réseaux locaux ou horaires manquants',
+    timeoutMs:connectionBudget,
+    run:async(task,signal)=>{
+     const w=queryWindow(task),earliest=ms(task.earliestDeparture),latest=ms(task.latestArrival);
+     const debut=Number.isFinite(earliest)?earliest:(w.arriveBy?ms(w.when)-6*3600000:ms(w.when));
+     if(!Number.isFinite(debut))return [];
+     const nets=pickFeeds(task).filter(n=>n!==sncfFeed).map(([,name,file])=>({network:name,urls:urlsFor(file)}));
+     const chercher=async(depuis,limite)=>{
+      const {date,clock}=dateParts(depuis),[h,m,sec]=String(clock).split(':').map(Number);
+      const depart=h*3600+m*60+(sec||0),minuit=depuis-depart*1000;
+      const d=await workerCall({op:'moteur',key:task.label,feeds:nets,date,from:pt(task.from),to:pt(task.to),depart,
+       arriveeMax:Number.isFinite(limite)?Math.round((limite-minuit)/1000):null,marcheMax:task.walkMaxMeters>0?task.walkMaxMeters:3500},connectionBudget(task));
+      return {...d.result,minuit,date};
+     };
+     let res=await chercher(debut,latest);
+     // Rien le jour même (soirée) : premiers départs du lendemain.
+     if(!res.trajets.length&&!Number.isFinite(latest))res=await chercher(Date.parse(res.date+'T00:00:00Z')+27*3600000,latest);
+     if(signal?.aborted)return [];
+     const at=s=>new Date(res.minuit+s*1000).toISOString();
+     const modeDe=e=>{if(e.network==='SNCF')return /^[CK]\d|car/i.test(e.line||'')?'Car':'Train';const n=Number(e.type);return n===0||(n>=900&&n<1000)?'Tram':n===1||(n>=400&&n<500)?'Métro':n===2||(n>=100&&n<200)?'Train':'Bus';};
+     const alerts=res.manquants.length?['⚠ Horaires non chargés pour : '+res.manquants.join(', ')+' — d’autres trajets peuvent exister.']:[];
+     return res.trajets.map(t=>journey('Moteur Convoyage Ultra',t.etapes.map((e,i)=>{
+      const nomDe=i===0?(task.fromName||'Départ'):e.from?.name,nomA=i===t.etapes.length-1?(task.toName||'Arrivée'):e.to?.name;
+      return leg(e.kind==='transit'?{mode:modeDe(e),line:e.line||null,headsign:e.headsign,provider:e.network,from:e.from.name,to:e.to.name,fromPoint:e.from,toPoint:e.to,departure:at(e.dep),arrival:at(e.arr)}:
+       {kind:e.kind,mode:e.kind==='scooter'?'Trottinette':'Marche',from:nomDe,to:nomA,fromPoint:e.from,toPoint:e.to,departure:at(e.dep),arrival:at(e.arr),
+        distanceMeters:e.metres,durationSeconds:e.arr-e.dep,walkSource:'estimation (vol d’oiseau × 1,25)'});
+     }),{alerts}));
+    }};
    P.local_correspondances={name:'Correspondances entre réseaux (GTFS)',
     enabled:task=>!!queryWindow(task)&&pickFeeds(task).length>0,
     disabledReason:'trajet hors zone des réseaux locaux ou horaires manquants',
@@ -5514,7 +5545,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
     emit(label);
    });
   }
-  const heavyOncePerLabel=key=>key==='local_correspondances'||key.startsWith('national_');
+  const heavyOncePerLabel=key=>key==='local_correspondances'||key==='moteur'||key.startsWith('national_');
   // 23/12/2026 (Laurent : « je ne veux plus cliquer deux fois de suite sur rechercher. Tu dois trouver un
   // moyen de relancer immédiatement en arrière-plan les moteurs qui ne répondent pas tout de suite ») :
   // jusqu'ici, un moteur en « délai fournisseur dépassé » restait en échec jusqu'à ce que l'utilisateur
