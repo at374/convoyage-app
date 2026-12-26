@@ -1876,6 +1876,7 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const bloc = '<span class="mjBouts"><b>' + esc(h(depart) + ' ' + (t.de?.nom || '?')) + '</b><b>' + esc(h(arrivee) + (lendemain ? ' (+1 j)' : '') + ' ' + (t.vers?.nom || '?')) + '</b></span>' +
       '<span class="mjLigne"><span class="mjPastille">' + esc(duree(heures) + ' · ' + Math.round(t.km) + ' km') + '</span></span>' +
       marcheHtml(j) +
+      (j && v?.etat === 'recherche' ? '<span class="mjMarche">⏳ recherche d’une meilleure option…</span>' : '') +
       '<span class="mjPied"><span>' + esc(note) + '</span>' + (j ? '<span class="mjBouton">Détail</span>' : '') + '</span>';
     if (!j) return '<div class="mjTrC">' + bloc + '</div>' + (v ? verifTexteHtml(t) : '');
     const autres = v.autres || [];
@@ -1957,55 +1958,84 @@ const ecrireLocal = (k, v) => { const ess = x => { try { globalThis.CPAccount?.s
     const secours = new Set(), tasks = complets.flatMap((x, k) => { const fin = finJour(pl.trajets[k]); if (!fin) return [x]; secours.add(k); return [{ ...x, latestArrival: iso(fin) }, { ...x, label: 'Étape ' + k + ' bis' }]; });
     const connus = new Set(); pl.trajets.forEach((t, k) => { const v = verifOk.get(cleTrajet(t)); if (v) { t.verif = v; connus.add(k); } });
     let router = null; try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: regionalFetch, maxRequests: 100, intervalMs: 1100 }), { storage: window.CPAccount?.storage }); } catch (_) {}
-    const finis = new Set(connus), chaines = new Set(); let suivant = 0, session = null;
-    const lancer = () => { if (verifPlanSession !== session) return; while (connus.has(suivant)) suivant++; if (suivant >= pl.trajets.length) { arreterVerifPlans(); if (ip === 0 && retirerSansTransport(pl)) return; if (bouton.isConnected) { bouton.disabled = false; bouton.textContent = '🔎 Vérifier à nouveau les transports'; } return; } const k = suivant++; pl.trajets[k].verif = { etat: 'recherche' }; maj(); garde(k); session.start('Étape ' + k); };
+    // 26/12/2026 (Laurent : « il faut améliorer la vitesse de la recherche ») : les trains SNCF (calcul local, quelques
+    // secondes) s'affichent d'abord pour tous les trajets ; puis les moteurs tournent sur 2 trajets à la fois, avec une
+    // session par trajet qu'on arrête dès qu'elle a assez attendu (12 s après le premier résultat, 50 s au plus).
+    const PARALLELE = 2, ATTENTE_MAX = 50000, APRES_RESULTAT = 12000;
+    const finis = new Set(connus), trains = new Map(), replis = new Map(), actifs = new Map();
+    let suivant = 0, arrete = false, providers = null;
+    const controle = { dispose: () => { if (arrete) return; arrete = true; for (const a of actifs.values()) fermer(a); actifs.clear(); providers?.dispose?.(); router?.dispose?.(); } };
+    const vivant = () => !arrete && verifPlanSession === controle;
+    const fermer = a => { clearTimeout(a.max); clearTimeout(a.grace); a.session?.dispose(); };
     // 25/12/2026 (Laurent : « oui ») : sans rien d'autre, un trajet réel écarté seulement pour sa marche est montré,
     // marqué « à vérifier » avec la distance calculée, au lieu de « Aucun transport ».
-    const replis = new Map();
-    const repliMarche = (v, t) => (v.longWalkFallback || []).filter(j => { const d = Date.parse(j?.departure), a = Date.parse(j?.arrival); return Number.isFinite(d) && Number.isFinite(a) && d >= t.plusTot && a + t.margeMin * 60000 <= t.plusTard; }).map(j => ({ ...j, feasible: false, scheduled: false, toVerify: true }));
-    session = Hub.createSession({ tasks, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: Number(lireLocal('cp_marche_max_km', 3)), timeoutMs: 35000,
-      providers: Hub.makeProviders(window, { fetcher: regionalFetch, regionalEndpoint: window.CP_REGIONAL_ROUTING_ENDPOINT, nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {}, lyonCoachAccess: true, allowOTP: !!window.CP_OTP_ENDPOINT && !!window.CPOTPClient?.buildQuery, otpEndpoint: window.CP_OTP_ENDPOINT, otpQuery: window.CPOTPClient?.buildQuery }),
-      onUpdate: (label, v) => {
-        if (verifPlanSession !== session) return;
-        if (!box.isConnected) { arreterVerifPlans(); return; }
-        const k = Number(label.split(' ')[1]), t = pl.trajets[k]; if (!t || k >= suivant || finis.has(k)) return;
-        garde(k);
-        const ok = [...(v.picks || []).map(p => p.journey), ...(v.others || [])].filter(j => { const d = Date.parse(j?.departure), a = Date.parse(j?.arrival); return (j?.feasible || j?.scheduled || j?.toVerify) && Number.isFinite(d) && Number.isFinite(a) && d >= t.plusTot && a + t.margeMin * 60000 <= t.plusTard; });
-        // Trajet confirmé d'abord, puis le moins cher au prix prouvé, puis le plus court.
-        ok.sort((x, y) => (y.feasible ? 1 : 0) - (x.feasible ? 1 : 0) || (x.toVerify ? 1 : 0) - (y.toVerify ? 1 : 0) || (euroVerifie(x) ?? 1e6) - (euroVerifie(y) ?? 1e6) || (Date.parse(x.arrival) - Date.parse(x.departure)) - (Date.parse(y.arrival) - Date.parse(y.departure)));
-        const vus = new Set(), distincts = ok.filter(j => { const k = Math.round(Date.parse(j.departure) / 300000) + '|' + Math.round(Date.parse(j.arrival) / 300000); if (vus.has(k)) return false; vus.add(k); return true; });
-        if (ok[0]) t.verif = { etat: v.done ? 'ok' : 'recherche', journey: ok[0], autres: distincts.slice(1) };
-        if (v.done && !ok[0]) replis.set(k, [...(replis.get(k) || []), ...repliMarche(v, t)]);
-        if (v.done && !ok[0] && secours.has(k) && !label.endsWith(' bis')) { queueMicrotask(() => { if (verifPlanSession === session) session.start(label + ' bis'); }); return; }
-        if (v.done && !ok[0] && !chaines.has(k) && window.CPSncfFallback?.chaine) { chaines.add(k); t.verif = { etat: 'recherche' }; maj(); chercherTrain(t).then(j => { if (verifPlanSession === session) conclure(k, t, ok, j); }); return; }
-        if (v.done) conclure(k, t, ok, null);
-      } });
-    // 26/12/2026 (Laurent : « oui ») : rien trouvé → trains nationaux avec autant de changements que nécessaire,
-    // puis marche (ou trottinette) jusqu'aux gares (distances estimées, signalées « ≈ »).
-    // Un moteur qui ne répond jamais laissait le trajet sur « recherche… » et bloquait les suivants : après 2 min sans
-    // nouvelle, on garde ce qui a été trouvé, sinon on essaie les trains. Un délai dépassé n'écarte pas la liaison.
-    let minuterie = null;
-    function garde(k) {
-      clearTimeout(minuterie);
-      minuterie = setTimeout(() => {
-        const t = pl.trajets[k]; if (verifPlanSession !== session || finis.has(k)) return;
-        if (t.verif?.journey) { finis.add(k); t.verif = { ...t.verif, etat: 'ok' }; maj(); lancer(); return; }
-        chaines.add(k); chercherTrain(t).then(j => { if (verifPlanSession === session) conclure(k, t, [], j, true); });
-      }, 120000);
-    }
+    const dansCreneau = (x, t) => { const d = Date.parse(x?.departure), a = Date.parse(x?.arrival); return Number.isFinite(d) && Number.isFinite(a) && d >= t.plusTot && a + t.margeMin * 60000 <= t.plusTard; };
+    const repliMarche = (v, t) => (v.longWalkFallback || []).filter(x => dansCreneau(x, t)).map(x => ({ ...x, feasible: false, scheduled: false, toVerify: true }));
+    // 26/12/2026 (Laurent : « oui ») : trains nationaux avec autant de changements que nécessaire, puis marche (ou
+    // trottinette) jusqu'aux gares (distances estimées, signalées « ≈ »).
     async function chercherTrain(t) {
       try {
-        const j = await window.CPSncfFallback.chaine({ from: { lat: Number(t.de.lat), lon: Number(t.de.lng) }, to: { lat: Number(t.vers.lat), lon: Number(t.vers.lng) }, fromName: t.de.nom, toName: t.vers.nom,
+        const x = await window.CPSncfFallback.chaine({ from: { lat: Number(t.de.lat), lon: Number(t.de.lng) }, to: { lat: Number(t.vers.lat), lon: Number(t.vers.lng) }, fromName: t.de.nom, toName: t.vers.nom,
           earliest: t.plusTot, latest: t.plusTard - t.margeMin * 60000, speedKmh: Number(lireLocal('cp_trot_vitesse_kmh', 15)) || 15, fetcher: regionalFetch });
-        return j && { ...j, feasible: false, scheduled: false, toVerify: true, source: 'SNCF GTFS', price: { status: 'a_confirmer', label: 'prix à confirmer' },
-          reasons: ['horaires théoriques SNCF, ' + j.changes + ' changement' + (j.changes > 1 ? 's' : ''), 'distances jusqu’aux gares estimées à vol d’oiseau × 1,25', 'au-delà de 2 km, départ calculé en trottinette'] };
+        return x && { ...x, feasible: false, scheduled: false, toVerify: true, source: 'SNCF GTFS', price: { status: 'a_confirmer', label: 'prix à confirmer' },
+          reasons: ['horaires théoriques SNCF, ' + x.changes + ' changement' + (x.changes > 1 ? 's' : ''), 'distances jusqu’aux gares estimées à vol d’oiseau × 1,25', 'au-delà de 2 km, départ calculé en trottinette'] };
       } catch (_) { return null; }
     }
-    function conclure(k, t, ok, train, delai) {
-      if (finis.has(k)) return;
-      finis.add(k); if (!ok[0]) { const r = (replis.get(k) || []).sort((x, y) => x.walkMeters - y.walkMeters || (Date.parse(x.arrival) - Date.parse(x.departure)) - (Date.parse(y.arrival) - Date.parse(y.departure))); if (train && (!r[0] || train.walkMeters < r[0].walkMeters)) r.unshift(train); t.verif = r[0] ? { etat: 'ok', journey: r[0], autres: [] } : { etat: 'aucun', delai }; } if (t.verif.etat === 'ok') verifOk.set(cleTrajet(t), t.verif); maj(); queueMicrotask(lancer);
+    function conclure(k, delai) {
+      if (!vivant() || finis.has(k)) return;
+      const t = pl.trajets[k], a = actifs.get(k); finis.add(k); actifs.delete(k); if (a) queueMicrotask(() => fermer(a));
+      if (t.verif?.journey && !t.verif.provisoire) t.verif = { ...t.verif, etat: 'ok' };
+      else {
+        const r = (replis.get(k) || []).sort((x, y) => x.walkMeters - y.walkMeters || (Date.parse(x.arrival) - Date.parse(x.departure)) - (Date.parse(y.arrival) - Date.parse(y.departure))), train = trains.get(k);
+        if (train && (!r[0] || train.walkMeters < r[0].walkMeters)) r.unshift(train);
+        t.verif = r[0] ? { etat: 'ok', journey: r[0], autres: [] } : { etat: 'aucun', delai };
+      }
+      if (t.verif.etat === 'ok') verifOk.set(cleTrajet(t), t.verif);
+      maj(); lancer();
     }
-    verifPlanSession = session; bouton.disabled = true; bouton.textContent = 'Vérification en cours…'; maj(); lancer();
+    function recevoir(k, label, v) {
+      if (!vivant() || finis.has(k)) return;
+      if (!box.isConnected) { arreterVerifPlans(); return; }
+      const t = pl.trajets[k], a = actifs.get(k); if (!a) return;
+      const ok = [...(v.picks || []).map(p => p.journey), ...(v.others || [])].filter(x => (x?.feasible || x?.scheduled || x?.toVerify) && dansCreneau(x, t));
+      // Trajet confirmé d'abord, puis le moins cher au prix prouvé, puis le plus court.
+      ok.sort((x, y) => (y.feasible ? 1 : 0) - (x.feasible ? 1 : 0) || (x.toVerify ? 1 : 0) - (y.toVerify ? 1 : 0) || (euroVerifie(x) ?? 1e6) - (euroVerifie(y) ?? 1e6) || (Date.parse(x.arrival) - Date.parse(x.departure)) - (Date.parse(y.arrival) - Date.parse(y.departure)));
+      const vus = new Set(), distincts = ok.filter(x => { const c = Math.round(Date.parse(x.departure) / 300000) + '|' + Math.round(Date.parse(x.arrival) / 300000); if (vus.has(c)) return false; vus.add(c); return true; });
+      if (ok[0]) { t.verif = { etat: 'recherche', journey: ok[0], autres: distincts.slice(1) }; if (!a.grace) a.grace = setTimeout(() => conclure(k), APRES_RESULTAT); maj(); }
+      if (!v.done) return;
+      if (ok[0]) return conclure(k);
+      replis.set(k, [...(replis.get(k) || []), ...repliMarche(v, t)]);
+      // Un train le jour même suffit : pas de seconde recherche jusqu'au lendemain.
+      const train = trains.get(k), fin = finJour(t);
+      if (secours.has(k) && !label.endsWith(' bis') && !(train && fin && Date.parse(train.arrival) <= fin)) { queueMicrotask(() => { if (vivant() && !finis.has(k)) a.session.start(label + ' bis'); }); return; }
+      conclure(k);
+    }
+    function lancer() {
+      if (!vivant()) return;
+      while (actifs.size < PARALLELE && suivant < pl.trajets.length) {
+        const k = suivant++; if (finis.has(k)) continue;
+        const t = pl.trajets[k], a = {}; actifs.set(k, a);
+        if (!t.verif?.journey) t.verif = { etat: 'recherche' };
+        a.session = Hub.createSession({ tasks: tasks.filter(x => Number(x.label.split(' ')[1]) === k), router: router && { ...router, dispose: () => {} }, providers: { ...providers },
+          fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: Number(lireLocal('cp_marche_max_km', 3)), timeoutMs: 25000, onUpdate: (label, v) => recevoir(k, label, v) });
+        a.max = setTimeout(() => conclure(k, true), ATTENTE_MAX);
+        a.session.start('Étape ' + k); maj();
+      }
+      if (!actifs.size && finis.size >= pl.trajets.length) {
+        arreterVerifPlans(); if (ip === 0 && retirerSansTransport(pl)) return;
+        if (bouton.isConnected) { bouton.disabled = false; bouton.textContent = '🔎 Vérifier à nouveau les transports'; }
+      }
+    }
+    verifPlanSession = controle; bouton.disabled = true; bouton.textContent = 'Vérification en cours…'; maj();
+    (async () => {
+      if (window.CPSncfFallback?.chaine) for (let k = 0; k < pl.trajets.length; k++) {
+        if (finis.has(k)) continue;
+        const x = await chercherTrain(pl.trajets[k]); if (!vivant()) return;
+        if (x) { trains.set(k, x); pl.trajets[k].verif = { etat: 'recherche', journey: x, autres: [], provisoire: true }; maj(); }
+      }
+      providers = Hub.makeProviders(window, { fetcher: regionalFetch, regionalEndpoint: window.CP_REGIONAL_ROUTING_ENDPOINT, nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {}, lyonCoachAccess: true, allowOTP: !!window.CP_OTP_ENDPOINT && !!window.CPOTPClient?.buildQuery, otpEndpoint: window.CP_OTP_ENDPOINT, otpQuery: window.CPOTPClient?.buildQuery });
+      lancer();
+    })();
   }
   // V90 : alerte → sa mission (fiche avec « Faire le devis »).
   const missionDeAlerte = a => a && a.external_id ? etat.missions.find(m => m.platform === a.platform && String(m.external_id) === String(a.external_id) && (a.type === 'mission_acceptee' || a.type === 'mission_modifiee' || a.type === 'mission_annulee' ? m.kind === 'acceptee' : m.kind !== 'acceptee')) || null : null;
