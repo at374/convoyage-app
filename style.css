@@ -850,3 +850,11 @@ summary.mjTrC::-webkit-details-marker{display:none}
 .mjTr{margin:6px 0 2px}
 .mjAutre{border-top:1px solid var(--ligne);margin-top:8px;padding-top:6px}
 .mjMarche{display:block;margin:6px 0 0;font-size:.9em}
+
+/* 26/12/2026 : boutons « je pars à / j'arrive à » et heures au-dessus des listes de transport. */
+.cp-hub-axes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 6px}
+.cp-hub-heures{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cp-hub-axes .cp-hub-ordre,.cp-hub-heures .cp-hub-ordre{margin:0;text-align:center}
+.cp-hub-heures .cp-hub-ordre{white-space:pre-line;padding:8px 2px;min-width:0}
+.cp-hub-jour{grid-column:1/-1;font-size:.8rem;opacity:.8}
+button.cp-hub-axe[aria-pressed="false"],button.cp-hub-h[aria-pressed="false"],button.cp-hub-duree[aria-pressed="false"]{background:transparent!important;color:inherit!important;box-shadow:none!important}

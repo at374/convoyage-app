@@ -8197,6 +8197,51 @@ function enforceWalkingLimit(view,walkMaxKm){
   latePool:(view.latePool||[]).filter(allowed),
   ...(Array.isArray(view.extraRetained)?{extraRetained:view.extraRetained.filter(item=>allowed(item?.journey))}:{})};
 }
+// Boutons d'heure au-dessus de la liste. Renvoie la fonction qui masque les cartes hors de l'heure choisie.
+function boutonsHeures(doc,host,task,journeys,redessiner){
+ const sort=host.__cpSort||{key:'departure',desc:false};
+ const choix=host.__cpHeure||(host.__cpHeure={creneau:null});
+ const axe=sort.key==='arrival'?'arrival':'departure';
+ const nom=String(task?.label||'');
+ const textes={departure:/^Aller/.test(nom)?'🏠 Je pars à':/^(Retour|Jonction)/.test(nom)?'📦 Je quitte la livraison à':'Je pars à',
+  arrival:/^(Aller|Jonction)/.test(nom)?'🏁 J’arrive à la prise en charge à':/^Retour/.test(nom)?'🏠 J’arrive chez moi à':'J’arrive à'};
+ const format=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'short',day:'numeric',hour:'2-digit',hourCycle:'h23'});
+ const creneau=j=>{const t=ms(j?.[axe]);if(!Number.isFinite(t))return null;const p=Object.fromEntries(format.formatToParts(new Date(t)).map(x=>[x.type,x.value]));
+  return {cle:Math.floor(t/3600000),jour:p.weekday+' '+p.day,heure:Number(p.hour)+' h'};};
+ const creneaux=new Map();
+ for(const j of journeys){const c=creneau(j);if(!c)continue;const x=creneaux.get(c.cle)||creneaux.set(c.cle,{...c,n:0}).get(c.cle);x.n++;}
+ if(choix.creneau!=null&&!creneaux.has(choix.creneau))choix.creneau=null;
+ const bouton=(classe,texte,actif,clic)=>{const b=el(doc,'button','cp-hub-ordre '+classe,texte);b.type='button';b.setAttribute('aria-pressed',String(actif));b.onclick=clic;return b;};
+ const barre=el(doc,'div','cp-hub-axes');
+ for(const key of ['departure','arrival']){
+  const actif=sort.key===key;
+  barre.appendChild(bouton('cp-hub-axe',textes[key]+(actif?(sort.desc?' ↓':' ↑'):''),actif,()=>{
+   if(!actif)choix.creneau=null;host.__cpSort={key,desc:actif?!sort.desc:false};redessiner();}));
+ }
+ host.appendChild(barre);
+ const grille=el(doc,'div','cp-hub-heures'),boutons=[];
+ const info=el(doc,'p','cp-hub-note');
+ let cartes=new Map();
+ const appliquer=()=>{
+  let n=0;
+  for(const j of journeys){const oui=choix.creneau==null||creneau(j)?.cle===choix.creneau,node=cartes.get(j);if(oui)n++;if(node){node.hidden=!oui;if(node.style)node.style.display=oui?'':'none';}}
+  for(const [cle,b] of boutons)b.setAttribute('aria-pressed',String(cle===choix.creneau));
+  info.textContent=choix.creneau==null?'':n+' trajet'+(n>1?'s':'')+(axe==='arrival'?' : arrivée':' : départ')+' entre '+creneaux.get(choix.creneau).heure+' et '+((Number.parseInt(creneaux.get(choix.creneau).heure,10)+1)%24)+' h';
+ };
+ const ajouter=(cle,texte)=>{const b=bouton('cp-hub-h',texte,cle===choix.creneau,()=>{choix.creneau=cle;appliquer();});boutons.push([cle,b]);grille.appendChild(b);};
+ const tries=[...creneaux.values()].sort((a,b)=>a.cle-b.cle),plusieursJours=new Set(tries.map(c=>c.jour)).size>1;
+ ajouter(null,'Toutes\n'+journeys.length);
+ let jour='';
+ for(const c of tries){
+  if(plusieursJours&&c.jour!==jour){jour=c.jour;grille.appendChild(el(doc,'span','cp-hub-jour',jour));}
+  ajouter(c.cle,c.heure+'\n'+c.n);
+ }
+ host.appendChild(grille);host.appendChild(info);
+ const duree=sort.key==='duration';
+ host.appendChild(bouton('cp-hub-duree',duree&&sort.desc?'↓ Temps de trajet décroissant':'↑ Temps de trajet croissant',duree,()=>{
+  host.__cpSort={key:'duration',desc:duree?!sort.desc:false};redessiner();}));
+ return map=>{cartes=map;appliquer();};
+}
 function render(host,v,walkMaxKm){
  v=enforceWalkingLimit(v,walkMaxKm);
  if(v.cpCachedPreview){
@@ -8278,6 +8323,7 @@ function render(host,v,walkMaxKm){
   prior.appendChild(list);host.appendChild(prior);
  }
  if(v.savedAt)host.appendChild(el(doc,'p','cp-hub-note','Recherche enregistrée le '+new Date(v.savedAt).toLocaleString('fr-FR',{timeZone:'Europe/Paris'})+'. Actualise pour vérifier les horaires et la circulation.'));
+ const cartes=new Map();
  const addCard=(parent,j,labels,expandFirst=false)=>{
   const key=signature(j)||(j.walkOnly?'walk|'+Math.round(ms(j.departure)/60000)+'|'+Math.round(ms(j.arrival)/60000)+'|'+Math.round(j.durationMinutes||0):'');
   // Construire immédiatement les détails si cette carte était déjà ouverte :
@@ -8287,7 +8333,7 @@ function render(host,v,walkMaxKm){
   // Une marche seule n'a pas de ligne de transport : sa signature classique est vide.
   // Identifier aussi ces trajets pour ne pas refermer leur carte à chaque résultat réseau.
   if(key)node.setAttribute('data-journey-key',key);
-  parent.appendChild(node);
+  parent.appendChild(node);cartes.set(j,node);
   const expandedSchedules=opened.get(key);
   if(expandedSchedules?.size){
    for(const button of node.querySelectorAll('.cp-hub-dayline'))
@@ -8417,25 +8463,12 @@ function render(host,v,walkMaxKm){
   host.appendChild(el(doc,'p','cp-hub-note','Aucun départ ultérieur trouvé parmi les propositions reçues.'));
  }
  if(moreState.active)for(const it of timeline)moreState.retained.set(extraKey(it.journey),it);
- if(timeline.length>1){
-  // 20/11/2026 : bouton pour inverser l'ordre (départ le plus tôt en premier ↔ départ le plus tard en premier), choix gardé sur ce téléphone.
-  // 23/12/2026 (Laurent : « rajoute un bouton tri croissant par temps de trajet sur Aller, Jonction et
-  // Retour ») : troisième bouton, même fonction render() partagée par les trois panneaux — pas de
-  // doublon de code nécessaire pour Jonction/Retour. Libellé dédié (pas « depuis le lieu de… », qui ne
-  // décrit pas un tri par durée).
-  for(const [key,label] of [['departure','départ'],['arrival','arrivée'],['duration','temps de trajet']]){
-   const desc=sort.key===key&&sort.desc;
-   const text=key==='duration'?(desc?'↓ Temps de trajet décroissant':'↑ Temps de trajet croissant'):
-    (desc?'↓ Ordre décroissant':'↑ Ordre croissant')+" depuis le lieu "+(key==='departure'?'de ':'d’')+label;
-   const btn=el(doc,'button','cp-hub-ordre',text);
-   btn.type='button';btn.style.display='block';btn.style.width='100%';
-   btn.setAttribute('aria-pressed',String(sort.key===key));
-   btn.onclick=()=>{host.__cpSort={key,desc:sort.key===key?!sort.desc:false};host.__cpFp=null;render(host,moreState.latestView||v,walkMaxKm);};
-   host.appendChild(btn);
-  }
- }
+ // 26/12/2026 (Laurent : « bouton A pour l'aller, la jonction et le retour ») : on choisit « je pars à » ou « j'arrive à »,
+ // puis une heure ; seuls les trajets de cette heure restent affichés.
+ const filtre=timeline.length>1?boutonsHeures(doc,host,v.task,timeline.map(it=>it.journey),()=>{host.__cpFp=null;render(host,moreState.latestView||v,walkMaxKm);}):null;
  if(coreTimeline.length||timeline.length)host.appendChild(moreBtn('before'));
  for(const item of timeline)addCard(host,item.journey,item.labels);
+ filtre?.(cartes);
  if(coreTimeline.length||timeline.length)host.appendChild(moreBtn('after'));
  if(moreState.notice)host.appendChild(el(doc,'p','cp-hub-note',moreState.notice));
  if(v.done&&v.total>timeline.length&&timeline.length)
