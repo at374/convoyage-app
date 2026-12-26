@@ -205,7 +205,18 @@
       if (c.acceptee && (pret == null || pret + marge > c.limite)) pret = toutDroit(s.t, l.heures);
       if (pret == null) return out;
       pret += marge;
-      for (const r of departs(c, pret)) {
+      // 26/12/2026 (Laurent : « pourquoi nuit à Quincieux et pas retour au domicile ») : la première mission était prise au plus
+      // tôt, quitte à partir la veille. Quand son créneau le permet, on propose aussi de partir de chez soi le matin même.
+      const choix = departs(c, pret);
+      if (premier && !c.acceptee) for (const r of choix.slice()) {
+        const j = jourDe(r.t), veille = reculer(r.t - marge, l.heures);
+        if (veille != null && veille >= base && jourDe(veille) === j) continue;
+        const sur = avancer(Math.max(base, J[j].ouvre), l.heures);
+        if (sur == null || jourDe(sur) !== j) continue;
+        const x = c.prises.find(p => p.j === j && Math.max(p.a, sur + marge) <= p.b), r2 = x && livrer(c, Math.max(x.a, sur + marge));
+        if (r2 && r2.nuits <= r.nuits) choix.push(r2);
+      }
+      for (const r of choix) {
         const j1 = jourDe(r.t); let dep = s.depart, nuits = s.nuits + r.nuits, trajets, dodo = [], cout = l.cout, heures = l.heures, km = l.km;
         if (premier) {
           dep = reculer(r.t - marge, l.heures);
@@ -270,7 +281,8 @@
     let niveau = [{ c: null, t: base, depart: base, net: 0, heures: 0, nuits: 0, km: 0, cout: 0, ancres: 0, prof: 0, note: 0 }];
     let finis = [];
     const critere = o.tri === 'heure' ? (p => p.parHeure ?? -1e9) : o.tri === 'jour' ? (p => p.parJourNet) : (p => p.net);
-    const cmp = (a, b) => critere(b) - critere(a) || b.net - a.net;
+    // À gain égal, le moins de nuits dehors.
+    const cmp = (a, b) => critere(b) - critere(a) || b.net - a.net || a.nuits - b.nuits;
     for (let prof = 0; prof < o.profondeur && niveau.length; prof++) {
       const parCle = new Map();
       for (const s of niveau) for (const c of pool) {
@@ -289,7 +301,7 @@
         prend(g.sort((a, b) => b.note - a.note), 3); prend(g.slice().sort((a, b) => b.note / (b.heures || 1) - a.note / (a.heures || 1)), 1); prend(g.slice().sort((a, b) => a.nuits - b.nuits || b.note - a.note), 1);
       }
       // Départage à durée comparable : le gain rapporté au temps déjà consommé, puis le gain.
-      suivant.sort((a, b) => b.note - a.note);
+      suivant.sort((a, b) => b.note - a.note || a.nuits - b.nuits);
       const moitie = Math.floor(o.largeur / 2), garde = new Set(suivant.slice(0, moitie));
       for (const x of suivant.slice().sort((a, b) => b.note / (b.t - b.depart + 6 * H) - a.note / (a.t - a.depart + 6 * H))) { if (garde.size >= o.largeur) break; garde.add(x); }
       niveau = [...garde];

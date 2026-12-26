@@ -1852,11 +1852,11 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const etapesVilles = [domNom]; for (const e of pl.etapes) for (const v of [e.mission.from_city, e.mission.to_city]) if (v && v !== etapesVilles[etapesVilles.length - 1]) etapesVilles.push(v); if (etapesVilles[etapesVilles.length - 1] !== domNom) etapesVilles.push(domNom);
       const jours = PL.parJour(pl).map((j, ij) => {
         const lignes = j.lignes.map(l => {
-          if (l.type === 'depart') return ligne(hm(l.t), 'mjDom', '<b>Départ de ' + ville(domNom) + '</b>');
+          if (l.type === 'depart') return ligne('<span data-mj-depart="' + ip + '">' + heureDepart(pl, l.t) + '</span>', 'mjDom', '<b>Départ de ' + ville(domNom) + '</b>');
           if (l.type === 'retour') return ligne(hm(l.t), 'mjDom', '<b>Retour à ' + ville(domNom) + '</b>');
           if (l.type === 'nuit') return ligne('', 'mjNuit', '<span data-mj-nuit="' + ip + '-' + pl.evenements.indexOf(l) + '">' + nuitHtml(pl, l) + '</span>');
           if (l.type === 'trajet') { const t = l.trajet, k = pl.trajets.indexOf(t); 
-            return ligne(hm(t.depart), 'mjTrajet', '<div data-verif-trajet="' + ip + '-' + k + '">' + verifTrajetHtml(t) + '</div>'); }
+            return ligne(t.de.cle === 'domicile' && k === 0 ? '<span data-mj-depart="' + ip + '">' + heureDepart(pl, t.depart) + '</span>' : hm(t.depart), 'mjTrajet', '<div data-verif-trajet="' + ip + '-' + k + '">' + verifTrajetHtml(t) + '</div>'); }
           const et = l.etape, m = et.mission, ie = pl.etapes.indexOf(et), autreJour = PL.jourParis(et.fin) !== PL.jourParis(et.debut), lim = Date.parse(m.delivery_end || '');
           return ligne(hm(et.debut), 'mjMission', `<button class="mission${clsPlat(m.platform)}" data-plan="${ip}" data-etape="${ie}"><span class="mjHaut"><span><span class="etiq">${esc(PLATS[m.platform] || m.platform)}</span>${et.acceptee ? ' <span class="etiq ok">acceptée</span>' : ''}</span><b class="mjPrix">${m.fee != null ? esc(euros(m.fee)) : '—'}</b></span>
             <b class="mjVilles">${ville(m.from_city)} → ${ville(m.to_city)}</b><span class="mjInfo"><span>🏁 Livraison ≈ ${autreJour ? esc(new Date(et.fin).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', timeZone: 'Europe/Paris' })) + ' ' : ''}${hm(et.fin)}</span><span>net ≈ ${esc(euros(et.net))}</span></span>${Number.isFinite(lim) && !et.acceptee ? '<span class="mjLim">À livrer avant : ' + esc(fmtDate(m.delivery_end)) + '</span>' : ''}${et.horairesInconnus ? '<span class="mjAlerte">⚠️ Horaires du dépôt à vérifier</span>' : ''}</button>`);
@@ -1948,6 +1948,11 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   // 26/12/2026 : quand le transport trouvé ne part que le lendemain de la livraison, la nuit se passe au point de départ.
   const jourDepartNuit = x => new Date(x).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', timeZone: 'Europe/Paris' });
   const partPlusTard = (t, jour) => !!t.verif?.journey && Number.isFinite(t.plusTot) && PL.jourParis(t.plusTot) <= jour && PL.jourParis(Date.parse(t.verif.journey.departure)) > jour;
+  // L'heure de départ de chez soi suit le transport trouvé (et non l'estimation en voiture du planning).
+  function heureDepart(pl, prevu) {
+    const t = pl.trajets[0], j = t && t.de.cle === 'domicile' ? t.verif?.journey : null;
+    return new Date(j ? Date.parse(j.departure) : prevu).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+  }
   function nuitHtml(pl, l) {
     const attente = l.domicile ? null : pl.trajets.find(t => partPlusTard(t, PL.jourParis(l.t)));
     const lieu = attente ? attente.de.nom : l.lieu;
@@ -2041,7 +2046,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const Hub = window.CPTransportHub, pl = res.plans[ip], box = $('pRes'); if (!Hub || !pl || !box) return toast('Module Transports indisponible');
     arreterVerifPlans();
     for (const q of res.plans) for (const t of q.trajets) if (t.verif && !['ok', 'aucun'].includes(t.verif.etat)) t.verif = null;
-    const maj = () => { res.plans.forEach((q, i) => { q.trajets.forEach((t, k) => { const h = box.querySelector('[data-verif-trajet="' + i + '-' + k + '"]'); if (h) { const ouvert = h.querySelector('.mjTrPlus')?.open; h.innerHTML = verifTrajetHtml(t); if (ouvert) { const d = h.querySelector('.mjTrPlus'); if (d) d.open = true; } } }); const h = box.querySelector('[data-verif-bilan="' + i + '"]'); if (h) h.innerHTML = verifBilanHtml(q); q.evenements.forEach((l, n) => { const x = box.querySelector('[data-mj-nuit="' + i + '-' + n + '"]'); if (x) x.innerHTML = nuitHtml(q, l); }); }); brancherVerifPlans(res); };
+    const maj = () => { res.plans.forEach((q, i) => { q.trajets.forEach((t, k) => { const h = box.querySelector('[data-verif-trajet="' + i + '-' + k + '"]'); if (h) { const ouvert = h.querySelector('.mjTrPlus')?.open; h.innerHTML = verifTrajetHtml(t); if (ouvert) { const d = h.querySelector('.mjTrPlus'); if (d) d.open = true; } } }); const h = box.querySelector('[data-verif-bilan="' + i + '"]'); if (h) h.innerHTML = verifBilanHtml(q); q.evenements.forEach((l, n) => { const x = box.querySelector('[data-mj-nuit="' + i + '-' + n + '"]'); if (x) x.innerHTML = nuitHtml(q, l); }); for (const x of box.querySelectorAll('[data-mj-depart="' + i + '"]')) x.textContent = heureDepart(q, q.depart); }); brancherVerifPlans(res); };
     const exact = p => ['gps', 'adresse'].includes(p.precision), iso = t => new Date(t).toISOString();
     // 25/12/2026 (Laurent : « 8 trajets sans transport ») : quand la mission suivante n'est que le lendemain, la recherche
     // « arriver avant demain matin » rate les trains du jour. On cherche d'abord jusqu'à 23 h le jour du départ, puis,
