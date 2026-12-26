@@ -4628,12 +4628,21 @@ async function accessFor(j,task,otp,localAccess,signal){
  // arrivant plus tôt avec de la marge. Repéré en réel : 37 min de marche proposées au départ du domicile alors
  // qu'un bus Sibra existait. On choisit maintenant l'option qui marche le moins, l'heure ne servant qu'à départager
  // les options à marche égale.
- const walkOf=a=>(a.legs||[]).filter(isFoot).reduce((s,l)=>s+(Number(l.distanceMeters)||0),0);
+ // Accès à un train : la marche entre l'arrêt et la gare (et entre le départ et le premier arrêt) n'est pas dans la
+ // proposition locale. Elle est comptée (vol d'oiseau × 1,25, 1,25 m/s) : 1,5 km au plus côté gare, et le temps de
+ // la faire doit tenir avant le train (26/12/2026, vu en réel : descente à 3 km de Part-Dieu pour 15 min de marge).
+ const train=j.needsAccess.train===true,hors=(p,q)=>{const d=pt(p)&&pt(q)?meters(pt(p),pt(q))*1.25:0;return Number.isFinite(d)?d:0;};
+ const cote=a=>!train?0:side==='from'?hors(a.legs[a.legs.length-1].toPoint,first.fromPoint):hors(last.toPoint,a.legs[0].fromPoint);
+ const tient=a=>{if(!train)return true;const gare=cote(a);if(gare>1500)return false;
+  if(side==='from'){const debut=hors(task.from,a.legs[0].fromPoint),tot=ms(task.earliestDeparture);
+   return ms(a.legs[a.legs.length-1].arrival)+gare/1.25*1000+180000<=ms(first.departure)&&(!Number.isFinite(tot)||ms(a.legs[0].departure)-debut/1.25*1000>=tot);}
+  return ms(last.arrival)+gare/1.25*1000+180000<=ms(a.legs[0].departure);};
+ const walkOf=a=>cote(a)+(a.legs||[]).filter(isFoot).reduce((s,l)=>s+(Number(l.distanceMeters)||0),0);
  if(side==='from'){const dep=ms(first.departure);
-  const fit=ok.filter(a=>{const arr=ms(a.legs[a.legs.length-1].arrival);return arr<=dep-gap&&arr>=dep-gap-maxWait&&(!Number.isFinite(ms(task.earliestDeparture))||ms(a.legs[0].departure)>=ms(task.earliestDeparture));});
+  const fit=ok.filter(a=>{const arr=ms(a.legs[a.legs.length-1].arrival);return tient(a)&&arr<=dep-gap&&arr>=dep-gap-maxWait&&(!Number.isFinite(ms(task.earliestDeparture))||ms(a.legs[0].departure)>=ms(task.earliestDeparture));});
   best=fit.sort((a,b)=>walkOf(a)-walkOf(b)||ms(b.legs[b.legs.length-1].arrival)-ms(a.legs[a.legs.length-1].arrival))[0];}
  else{const arr=ms(last.arrival);
-  const fit=ok.filter(a=>{const dep=ms(a.legs[0].departure);return dep>=arr+gap&&dep<=arr+gap+maxWait;});
+  const fit=ok.filter(a=>{const dep=ms(a.legs[0].departure);return tient(a)&&dep>=arr+gap&&dep<=arr+gap+maxWait;});
   best=fit.sort((a,b)=>walkOf(a)-walkOf(b)||ms(a.legs[a.legs.length-1].arrival)-ms(b.legs[b.legs.length-1].arrival))[0];}
  // 22/11/2026 : attente excessive (au-delà de COACH_ACCESS_MAX_WAIT_MIN) plutôt qu'aucun accès du tout — message
  // distinct pour que le convoyeur comprenne que la ligne existe mais n'offre aucune correspondance praticable,
@@ -5212,7 +5221,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    const withAccess=clean.filter(j=>j.needsAccess).sort((a,b)=>ms(a.departure||a.legs[0]?.departure)-ms(b.departure||b.legs[0]?.departure)).slice(0,12);
    const resolved=await Promise.all(withAccess.map(j=>until(accessFor(j,s.task,providers.otp,nearby,controller.signal),Math.min(deadline,Date.now()+(j.needsAccess.train?25000:5000)),
     {...j,needsAccess:undefined,missing:[...(j.missing||[]),'accès à la gare routière non calculé (délai dépassé)']})));
-   clean=clean.filter(j=>!j.needsAccess).concat(resolved);
+   clean=clean.filter(j=>!j.needsAccess).concat(resolved.filter(j=>!(j.missing||[]).some(t=>/accès à la gare (?!routière)/.test(t))));
   }
   if(clean.length!==usable.length)s.discarded[source]=(s.discarded[source]||0)+usable.length-clean.length;
   // 1) Doublon d'un trajet déjà traité (autre moteur) : on ajoute la source, sans recalculer les marches.
