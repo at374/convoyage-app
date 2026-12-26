@@ -19,3 +19,7 @@ test('trois trains enchaînés, avec la marche aux deux bouts', () => {
 test('rien si l’heure limite ne permet pas la dernière correspondance', () => {
   assert.equal(api.chainer([jour], { ...q, latest: Date.parse('2026-12-28T14:30:00+01:00') }), null);
 });
+
+test('gare à plus de 10 km : aucun trajet proposé', () => {
+  assert.equal(api.chainer([jour], { ...q, from: { lat: 44.88, lon: 1 } }), null);
+});

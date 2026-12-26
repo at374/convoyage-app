@@ -218,7 +218,7 @@
     for(let e=meilleur.etape;!origine.has(e.de)&&etapes.length<12;){e=parent.get(e.de);if(!e)return null;etapes.unshift(e);}
     return {t:meilleur.t,etapes};
   }
-  function chainer(days,{from,to,fromName,toName,earliest,latest,speedKmh=15,maxKm=20}){
+  function chainer(days,{from,to,fromName,toName,earliest,latest,speedKmh=15,maxKm=10,marcheKm=3.5}){
     const stations=new Map(),courses=new Map(),liaisons=[];
     for(const data of days){const base=serviceBase(data.date);
       for(const s of data.stations)stations.set(s[0],s);
@@ -231,10 +231,10 @@
     const raccourcir=etapes=>{for(let i=0;i<etapes.length-1;i++){const e=etapes[i],arrets=courses.get(e.trip).arrets;
       for(let j=etapes.length-1;j>i;j--){const a=arrets.find(x=>x.descend&&x.gare===etapes[j].de&&x.arr>e.dep&&x.arr+600000<=etapes[j].dep);
         if(a){etapes.splice(i,j-i,{...e,vers:a.gare,arr:a.arr});break;}}}return etapes;};
-    // Gares proches d'abord (la plus proche + 3 km), puis jusqu'à 20 km seulement si rien ne passe.
+    // Gares proches d'abord (la plus proche + 3 km), puis jusqu'à la distance maximale en trottinette.
     const proche=p=>Math.min(maxKm,Math.min(...[...stations.values()].map(s=>distance(p,s)*1.25/1000))+3);
     for(const [ro,rd] of [[proche(from),proche(to)],[maxKm,maxKm]]){
-      const pres=(p,rayon)=>{const out=new Map();for(const s of stations.values()){const m=distance(p,s)*1.25;if(m<=rayon*1000){const sec=m<=2000?m/1.25:m/(speedKmh/3.6);out.set(s[0],{m:Math.round(m),ms:Math.round(sec)*1000});}}return out;};
+      const pres=(p,rayon)=>{const out=new Map();for(const s of stations.values()){const m=distance(p,s)*1.25;if(m<=rayon*1000){const sec=m<=marcheKm*1000?m/1.25:m/(speedKmh/3.6);out.set(s[0],{m:Math.round(m),ms:Math.round(sec)*1000});}}return out;};
       const o=pres(from,ro),d=pres(to,rd);if(!o.size||!d.size)continue;
       const aller=balayer(liaisons.filter(c=>c.dep>=earliest&&c.arr<=latest).sort((x,y)=>x.dep-y.dep||x.i-y.i),
         new Map([...o].map(([k,v])=>[k,earliest+v.ms])),new Map([...d].map(([k,v])=>[k,v.ms])));
