@@ -138,6 +138,16 @@ async function supabaseUpsert(url, key, table, rows, onConflict) {
 // ---------- Curseur de rotation (table plateforme_curseurs, V322) ----------
 // `cle` permet de garder, sous la même table, un curseur INDÉPENDANT pour la rotation régionale prioritaire
 // (30/11/2026) sans toucher au curseur national ni à la table — une simple valeur de `platform` différente.
+// Fiche refusée (401) alors que les listes répondent vides sans erreur : session morte. On se reconnecte au
+// plus une fois toutes les 6 h (les reconnexions répétées ont déjà fait bloquer le compte).
+async function reconnexionPermise(url, key, userId) {
+  const minute = Math.floor(Date.now() / 60000);
+  const derniere = await lireCurseur(url, key, userId, 'DriiveMe:reconnexion').catch(() => minute);
+  if (derniere && minute - derniere < 360) return false;
+  await ecrireCurseur(url, key, userId, minute, 'DriiveMe:reconnexion');
+  console.log('[driiveme-sync] session refusée (401) : reconnexion, le lot sera relu au prochain passage');
+  return true;
+}
 async function lireCurseur(url, key, userId, cle = PLATFORM) {
   const r = await fetch(`${url}/rest/v1/plateforme_curseurs?user_id=eq.${userId}&platform=eq.${encodeURIComponent(cle)}&select=position`, {
     headers: { apikey: key, Authorization: `Bearer ${key}` },
@@ -936,7 +946,10 @@ async function runSync() {
           if (rd.statut === 403 || rd.statut === 429) { cloudflareBloque=true; break; }
           // 26/12/2026 : une fiche redirigée (retirée, expirée…) n'est PAS une déconnexion. La prendre pour telle,
           // sans rien journaliser, a figé le curseur et empêché la détection du blocage silencieux depuis le 24/12.
-          if (rd.statut === 401) { connexion=true; console.warn('[driiveme-sync] non connecté (401) en relisant la fiche '+m.external_id); break; }
+          if (rd.statut === 401) {
+            if (!reconnecteCeTour && !Object.keys(missionsBucket).length && await reconnexionPermise(SUPABASE_URL, SERVICE_KEY, USER_ID)) { await loginDriiveMe(page, cred.email, cred.password); reconnecteCeTour = true; connexion = true; break; }
+            continue;
+          }
           if (rd.redirige) { console.log('[driiveme-sync] fiche ancienne redirigée, ignorée : '+m.external_id); continue; }
           // 404/410 explicites, ou fiche « réservée » par un autre convoyeur (05/12/2026, Laurent) : seuls
           // signaux non ambigus. Un HTML 200 sans l'un ni l'autre peut être une page de connexion ou une erreur.
