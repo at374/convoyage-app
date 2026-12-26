@@ -4,6 +4,18 @@
 (function (racine) {
   'use strict';
   const TAILLE_MAX = 500000, DUREE = 30 * 86400000;
+  // Trop gros pour le serveur : on retire les réserves de trajets secondaires plutôt que de ne rien enregistrer.
+  function alleger(donnees) {
+    if (JSON.stringify(donnees).length <= TAILLE_MAX) return donnees;
+    if (!donnees?.views) return null;
+    const copie = JSON.parse(JSON.stringify(donnees));
+    delete copie.endpointHistory; delete copie.olderJonction;
+    for (const champ of ['latePool', 'hiddenPool', 'extraCandidates', 'beforeDeadlinePool', 'alternatives', 'others']) {
+      for (const vue of Object.values(copie.views)) delete vue[champ];
+      if (JSON.stringify(copie).length <= TAILLE_MAX) return copie;
+    }
+    return null;
+  }
   function creer({ api, lire, ecrire, lireLocales, appliquer, attendre = 3000, maintenant = () => Date.now() }) {
     const minuteries = new Map(), enAttente = new Map();
     const uid = () => api?.session?.user_id || '';
@@ -16,7 +28,7 @@
       if (!attendu || !etat || uid() !== u) return;
       try {
         if (attendu.donnees == null) await api.effacerTransport(cle);
-        else if (JSON.stringify(attendu.donnees).length <= TAILLE_MAX) await api.enregistrerTransport(cle, attendu.donnees, etat.maj);
+        else { const d = alleger(attendu.donnees); if (d) await api.enregistrerTransport(cle, d, etat.maj); }
         // Une nouvelle version notée pendant l'envoi reste en attente.
         if (enAttente.get(cle) !== attendu) return;
         enAttente.delete(cle);
@@ -31,7 +43,16 @@
       minuteries.set(cle, setTimeout(() => envoyer(u, cle), attendre));
     }
     // Renvoie le nombre de résultats repris du serveur (ou retirés parce qu'effacés sur un autre appareil).
-    async function synchroniser() {
+    // L'application passe en arrière-plan : envoyer tout de suite ce qui attendait.
+    function vider() {
+      const u = uid();
+      return Promise.all([...minuteries].map(([cle, t]) => { clearTimeout(t); return envoyer(u, cle); }));
+    }
+    let enCours = null;
+    function synchroniser() {
+      return enCours || (enCours = reprendre().finally(() => { enCours = null; }));
+    }
+    async function reprendre() {
       const u = uid(); if (!u) return 0;
       const liste = await api.transportsListe();
       if (uid() !== u || !Array.isArray(liste)) return 0;
@@ -66,7 +87,7 @@
       }
       return changes;
     }
-    return { noter, synchroniser };
+    return { noter, synchroniser, vider };
   }
   const api = { creer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.CPTransportsSync = api;

@@ -116,6 +116,8 @@ test('cars : horaires reçus mais aucune proposition retenue, diagnostic explici
 });
 
 test('liste unique : sélection limitée puis triée par heure de départ (Aller, Jonction, Retour)',()=>{
+ // 26/12/2026 : le choix liste complète / repli est dans cartesDeLaListe (résultats enregistrés avant la fin des marches).
+ assert.match(hub,/const tous=allBeforeDeadline\(v,next\);/);assert.match(hub,/return selectJourneyCards\(v,next\);/);
  // 28/11/2026 : la sélection de base (6 trajets) est désormais nommée coreTimeline — la liste réellement
  // affichée (timeline) y ajoute les trajets "avant/après" demandés par le convoyeur, voir boutons dédiés.
  // 06/12/2026 (Laurent : « afficher tous les trajets possibles qui arrivent avant l'heure de prise en
@@ -125,7 +127,7 @@ test('liste unique : sélection limitée puis triée par heure de départ (Aller
  // recherches sans échéance (windowKind==='departure').
  assert.match(hub,/const timeline=/);
  assert.match(hub,/ms\(x\.journey\.departure\)-ms\(y\.journey\.departure\)/);
- assert.match(hub,/const coreTimeline=dropNearDuplicates\(allBeforeDeadline\(v,next\)\|\|selectJourneyCards\(v,next\),next\?\[next\]:\[\]\)/);
+ assert.match(hub,/const coreTimeline=dropNearDuplicates\(cartesDeLaListe\(v,next\),next\?\[next\]:\[\]\)/);
 });
 
 test('la liste « avant ouverture » respecte le plafond de marche paramétré, y compris le pool dédié',()=>{

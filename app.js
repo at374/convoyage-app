@@ -106,6 +106,11 @@
     const prefixe = key === vues ? 'vue:' : key === vues + ':plans' ? 'plan:' : '';
     if (vues && prefixe) transportsSync()?.noter(prefixe + missionKey, valeur);
   }
+  // Retour dans l'application : reprendre les recherches faites ailleurs ; départ : envoyer celles en attente.
+  if (typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', () => {
+    const s = transportsSync(); if (!s) return;
+    (document.hidden ? s.vider() : s.synchroniser()).catch(e => console.warn('Transports enregistrés indisponibles', e.message));
+  });
   function stopGTFSTransports() { gtfsAgendaSession?.dispose(); gtfsAgendaSession = null; }
   function transportParisDate(value) {
     if (!/^20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;

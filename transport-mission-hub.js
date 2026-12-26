@@ -8197,6 +8197,14 @@ function enforceWalkingLimit(view,walkMaxKm){
   latePool:(view.latePool||[]).filter(allowed),
   ...(Array.isArray(view.extraRetained)?{extraRetained:view.extraRetained.filter(item=>allowed(item?.journey))}:{})};
 }
+// 26/12/2026 (Laurent : « il ne me donne plus les trajets déjà enregistrés ») : la liste complète écarte les trajets
+// dont les marches ne sont pas calculées. Pendant une recherche, ou pour un résultat enregistré avant sa fin, elle
+// peut donc être vide alors que des trajets existent : on les montre quand même, marches signalées non calculées.
+function cartesDeLaListe(v,next){
+ const tous=allBeforeDeadline(v,next);
+ if(tous&&(tous.length||(v.done&&!v.cpCachedPreview)))return tous;
+ return selectJourneyCards(v,next);
+}
 // Boutons d'heure au-dessus de la liste. Renvoie la fonction qui masque les cartes hors de l'heure choisie.
 function boutonsHeures(doc,host,task,journeys,redessiner){
  const sort=host.__cpSort||{key:'departure',desc:false};
@@ -8245,7 +8253,8 @@ function boutonsHeures(doc,host,task,journeys,redessiner){
 function render(host,v,walkMaxKm){
  v=enforceWalkingLimit(v,walkMaxKm);
  if(v.cpCachedPreview){
-  const stale=j=>({...j,feasible:false,scheduled:false,toVerify:false,delayEligible:false,status:'Transport non confirmé — résultat antérieur'});
+  // 26/12/2026 : recherche enregistrée avant la fin du calcul des marches, plus rien ne les calcule ici.
+  const stale=j=>({...j,computing:false,reasons:(j.reasons||[]).filter(r=>r!=='marches en cours de calcul'),feasible:false,scheduled:false,toVerify:false,delayEligible:false,status:'Transport non confirmé — résultat antérieur'});
   v={...v,picks:(v.picks||[]).map(p=>({...p,journey:stale(p.journey)})),
    others:(v.others||[]).map(stale),alternatives:(v.alternatives||[]).map(stale),hiddenPool:(v.hiddenPool||[]).map(stale)};
  }
@@ -8297,7 +8306,7 @@ function render(host,v,walkMaxKm){
    node.querySelectorAll('.cp-hub-dayline[aria-expanded="true"]'),button=>button.getAttribute('data-ride-key')))]));
  host.textContent='';host.setAttribute('data-transport-hub',VERSION);
  const next=nextDepartureAfterMiss(v);
- const coreTimeline=dropNearDuplicates(allBeforeDeadline(v,next)||selectJourneyCards(v,next),next?[next]:[]).map(journey=>({journey,labels:null}))
+ const coreTimeline=dropNearDuplicates(cartesDeLaListe(v,next),next?[next]:[]).map(journey=>({journey,labels:null}))
   .sort((x,y)=>ms(x.journey.departure)-ms(y.journey.departure)||ms(x.journey.arrival)-ms(y.journey.arrival));
  const count=coreTimeline.length+Number(!!next)+(v.alternatives?.length||0);
  const lastStretch=!count&&v.done?(v.longWalkFallback||[]):[];
@@ -8763,7 +8772,7 @@ function render(host,v,walkMaxKm){
  restoreScroll();
 }
 
-const api={VERSION,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,scheduleSourceCandidatesForLeg,dayScheduleForLeg,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
