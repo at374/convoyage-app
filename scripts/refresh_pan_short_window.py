@@ -142,6 +142,12 @@ def main():
         except Exception as e:
             print(f'[{key}] échec de rafraîchissement, fichier local conservé : {e}')
             continue
+        # 26/12/2026 : le fichier de Morlaix avait été remplacé par celui de toute la Bretagne (63 Mo, 1 143 lignes au
+        # lieu de 10), illisible par l'application (limite 20 Mo).
+        anciennes = current.get('routes') or 0
+        if meta['bytes'] > 20 * 1024 * 1024 or (anciennes and meta['routes'] > 3 * anciennes):
+            print(f'[{key}] fichier trop gros ou périmètre différent ({meta["bytes"]} octets, {meta["routes"]} lignes), local conservé')
+            continue
         if current_end and meta['calendar_end'] <= current_end:
             print(f'[{key}] rien de plus récent côté producteur (local={current_end}, téléchargé={meta["calendar_end"]}), ignoré')
             continue

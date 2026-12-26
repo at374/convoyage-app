@@ -71,8 +71,41 @@
     const missions = Object.keys(saved);
     while (JSON.stringify(saved).length > 1500000 && missions.length > 1) delete saved[missions.shift()];
     ecrireLocal(key, saved);
+    if (typeof noterTransport === 'function') noterTransport(key, missionKey, saved[missionKey] ?? null);
   }
   let gtfsAgendaSession = null;
+  // Copie serveur des transports déjà recherchés (transports-serveur.js) : même résultats sur le site et dans l'APK.
+  let syncTransports = null;
+  const cleMultiTransports = () => api?.session?.user_id ? 'cp_transport_multi:' + api.session.user_id : '';
+  function transportsSync() {
+    if (syncTransports || !window.CPTransportsSync) return syncTransports;
+    syncTransports = window.CPTransportsSync.creer({ api, lire: lireLocal, ecrire: ecrireLocal,
+      lireLocales: () => {
+        const vues = transportCacheKey(), tout = {};
+        if (!vues) return tout;
+        for (const [prefixe, cle] of [['vue:', vues], ['plan:', vues + ':plans'], ['multi:', cleMultiTransports()]]) {
+          for (const [k, v] of Object.entries(lireLocal(cle, {}))) if (v != null) tout[prefixe + k] = v;
+        }
+        return tout;
+      },
+      appliquer: (cleServeur, donnees) => {
+        const i = cleServeur.indexOf(':'), type = cleServeur.slice(0, i), k = cleServeur.slice(i + 1), vues = transportCacheKey();
+        const cle = type === 'vue' ? vues : type === 'plan' ? vues + ':plans' : type === 'multi' ? cleMultiTransports() : '';
+        if (!cle || !vues) return;
+        const tout = lireLocal(cle, {});
+        delete tout[k]; if (donnees != null) tout[k] = donnees;
+        while (JSON.stringify(tout).length > 1500000 && Object.keys(tout).length > 1) delete tout[Object.keys(tout)[0]];
+        ecrireLocal(cle, tout);
+        if (type === 'vue') transportViewCache.delete(vues + '|' + k);
+        if (type === 'plan') transportReturnPlans.delete(k);
+      } });
+    return syncTransports;
+  }
+  function noterTransport(key, missionKey, valeur) {
+    const vues = transportCacheKey();
+    const prefixe = key === vues ? 'vue:' : key === vues + ':plans' ? 'plan:' : '';
+    if (vues && prefixe) transportsSync()?.noter(prefixe + missionKey, valeur);
+  }
   function stopGTFSTransports() { gtfsAgendaSession?.dispose(); gtfsAgendaSession = null; }
   function transportParisDate(value) {
     if (!/^20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
@@ -529,6 +562,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const alertes = a.status === 'fulfilled' ? a.value : etat.alertes;
       const reglagesServeur = r.status === 'fulfilled' ? r.value : null;
       if (r.status === 'fulfilled') synchroniserReglages(reglagesServeur);
+      transportsSync()?.synchroniser().catch(e => console.warn('Transports enregistrés indisponibles', e.message));
       // Preserve the exact home address from this device when an older/incomplete server row omits it.
       // An explicit local clear removes cp_domicile_exact, so it cannot resurrect a deleted address.
       const domicileExactLocal = lireLocal('cp_domicile_exact', null);
@@ -1853,6 +1887,23 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   // 26/12/2026 (Laurent : « toutes les missions multi jours doivent être réalisables ») : les trajets déjà trouvés sont
   // gardés d'un recalcul à l'autre ; une liaison sans aucun transport est retirée de la proposition recommandée.
   const verifOk = new Map(), cleTrajet = t => [t.de.cle, t.vers.cle, t.plusTot, t.plusTard].join('|');
+  // 26/12/2026 : un trajet déjà trouvé est enregistré (appareil + serveur) et repris tant qu'il reste à venir, avec les
+  // mêmes réglages d'accès et depuis moins de 24 h (les horaires publiés changent chaque jour).
+  const reglagesRecherche = () => JSON.stringify([limitesAcces(), Number(lireLocal('cp_trot_vitesse_kmh', 15)), lireLocal('cp_bus_actif', false)]);
+  function reprendreVerif(t) {
+    const x = lireLocal(cleMultiTransports(), {})[cleTrajet(t)];
+    return x && x.reglages === reglagesRecherche() && Date.now() - x.le < 86400000 && Date.parse(x.verif?.journey?.departure) > Date.now() ? x.verif : null;
+  }
+  function garderVerif(t, verif) {
+    verifOk.set(cleTrajet(t), verif);
+    const cle = cleMultiTransports(); if (!cle) return;
+    const tout = lireLocal(cle, {});
+    for (const [k, v] of Object.entries(tout)) if (!(Date.now() - v.le < 86400000)) { delete tout[k]; transportsSync()?.noter('multi:' + k, null); }
+    const x = { le: Date.now(), reglages: reglagesRecherche(), verif };
+    tout[cleTrajet(t)] = x;
+    ecrireLocal(cle, tout);
+    transportsSync()?.noter('multi:' + cleTrajet(t), x);
+  }
   function retirerSansTransport(pl) {
     const ko = pl.trajets.filter(t => t.verif?.etat === 'aucun' && !t.verif.delai), p = etat.plan;
     // Tous les trajets vides : panne de réseau ou des moteurs, on ne retire rien.
@@ -1986,7 +2037,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const complets = pl.trajets.map((t, k) => { t.verif = { etat: 'attente' }; return { label: 'Étape ' + k, from: { lat: Number(t.de.lat), lon: Number(t.de.lng) }, to: { lat: Number(t.vers.lat), lon: Number(t.vers.lng) }, fromName: t.de.nom, toName: t.vers.nom, fromCity: t.de.nom, toCity: t.vers.nom,
       earliestDeparture: iso(t.plusTot), ...(t.vers.cle === 'domicile' ? {} : { latestArrival: iso(t.plusTard) }), marginMinutes: t.margeMin, exactTarget: exact(t.vers), approximateFrom: !exact(t.de), approximateTo: !exact(t.vers), approximateEndpoint: !exact(t.de) || !exact(t.vers), maxEarlyArrivalMinutes: 1440, multiDay: true, lazy: true }; });
     const secours = new Set(), tasks = complets.flatMap((x, k) => { const fin = finJour(pl.trajets[k]); if (!fin) return [x]; secours.add(k); return [{ ...x, latestArrival: iso(fin) }, { ...x, label: 'Étape ' + k + ' bis' }]; });
-    const connus = new Set(); pl.trajets.forEach((t, k) => { const v = verifOk.get(cleTrajet(t)); if (v) { t.verif = v; connus.add(k); } });
+    const connus = new Set(); pl.trajets.forEach((t, k) => { const v = verifOk.get(cleTrajet(t)) || reprendreVerif(t); if (v) { t.verif = v; connus.add(k); } });
     let router = null; try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: regionalFetch, maxRequests: 100, intervalMs: 1100 }), { storage: window.CPAccount?.storage }); } catch (_) {}
     // 26/12/2026 (Laurent : « il faut améliorer la vitesse de la recherche ») : les trains SNCF (calcul local, quelques
     // secondes) s'affichent d'abord pour tous les trajets ; puis les moteurs tournent sur 2 trajets à la fois, avec une
@@ -2021,7 +2072,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         if (train && (!r[0] || train.walkMeters < r[0].walkMeters)) r.unshift(train);
         t.verif = r[0] ? { etat: 'ok', journey: r[0], autres: [] } : { etat: 'aucun', delai };
       }
-      if (t.verif.etat === 'ok') verifOk.set(cleTrajet(t), t.verif);
+      if (t.verif.etat === 'ok') garderVerif(t, t.verif);
       maj(); lancer();
     }
     function recevoir(k, label, v) {

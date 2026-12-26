@@ -9916,8 +9916,8 @@
   "bretagne-lineotim-periurbain": {
    "network": "Linéotim Morlaix périurbain",
    "file": "bretagne-lineotim-periurbain.zip",
-   "sha256": "9aadd59fd7d46ea0ad9b685408277d62d2e96e41d01b2ec2421cf8a386a0ca3a",
-   "bytes": 63178988,
+   "sha256": "8b1488c3213f76716d463f4386f74253cf985c6243e3f846a9ee942b1039071d",
+   "bytes": 18381,
    "bounds": [
     48.440753,
     -3.9692,
@@ -9925,10 +9925,10 @@
     -3.587637
    ],
    "origin": "https://www.korrigo.bzh/ftp/OPENDATA/KORRIGOBRET.gtfs.zip",
-   "routes": 1143,
-   "trips": 112542,
-   "stop_times": 2478520,
-   "stops": 28156,
+   "routes": 10,
+   "trips": 94,
+   "stop_times": 1173,
+   "stops": 237,
    "agencies": [
     "Linéotim (Morlaix périurbain)"
    ],

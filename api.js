@@ -184,6 +184,11 @@
       const row = { user_id: this.session.user_id, platform: String(platform), external_id: String(externalId), annulee_le: valeur.at || null, penalite: valeur.pen == null ? null : Number(valeur.pen), active: valeur.active !== false, updated_at: new Date().toISOString() };
       return this.requete('annulations_convoyeur?on_conflict=user_id,platform,external_id', { method: 'POST', body: JSON.stringify([row]), headers: { prefer: 'resolution=' + (ancien ? 'ignore-duplicates' : 'merge-duplicates') + ',return=minimal' } });
     }
+    // Résultats de transport déjà recherchés (table privée par convoyeur).
+    async transportsListe() { return (await this.requete('transports_recherches?select=cle,updated_at&order=updated_at.desc&limit=1000')) || []; }
+    async transportDonnees(cle) { const r = await this.requete('transports_recherches?select=donnees&cle=eq.' + encodeURIComponent(cle)); return (r && r[0]?.donnees) ?? null; }
+    async enregistrerTransport(cle, donnees, maj) { await this.requete('transports_recherches?on_conflict=user_id,cle', { method: 'POST', body: JSON.stringify([{ user_id: this.session.user_id, cle, donnees, updated_at: new Date(maj).toISOString() }]), headers: { prefer: 'resolution=merge-duplicates,return=minimal' } }); }
+    async effacerTransport(cle) { await this.requete('transports_recherches?cle=eq.' + encodeURIComponent(cle), { method: 'DELETE', headers: { prefer: 'return=minimal' } }); }
     async reglages() { const r = await this.requete('reglages?select=*'); return (r && r[0]) || null; }
     async enregistrerReglages(v) {
       const envoi = w => this.requete('reglages?on_conflict=user_id', { method: 'POST', body: JSON.stringify([{ ...w, user_id: this.session.user_id }]), headers: { prefer: 'resolution=merge-duplicates,return=minimal' } });
