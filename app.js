@@ -1143,10 +1143,9 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     return '<div class="bandeauL" data-bl="' + k + '"></div>';
   }
   function htmlBandeau(c) {
-    const s = (n, mot) => n > 1 ? mot + 's' : mot;
     return (c.avant ? '<span class="blAvant">← <b>' + c.avant + '</b> avant</span>' : '') +
       (c.apres ? '<span class="blApres"><b>' + c.apres + '</b> après →</span>' : '') +
-      (c.retour ? '<span class="blRetour">🏠 <b>' + c.retour + '</b> ' + s(c.retour, 'retour') + '</span>' : '');
+      (c.retour ? '<span class="blRetour">🏠 RETOUR DOMICILE POSSIBLE (<b>' + c.retour + '</b>)</span>' : '');
   }
   function remplirBandeaux() {
     liaisonsTimer = null;
@@ -1178,6 +1177,33 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       restaurerLectureMissions(ancres);
     }
     if (liaisonsAFaire.size) liaisonsTimer = setTimeout(remplirBandeaux, 30);
+  }
+  // 27/12/2026 : bouton « Avec retour » — comptage de toutes les missions disponibles, par petits paquets.
+  let retoursListe = { signature: '', cles: new Set(), fini: false, timer: null };
+  const libelleAvecRetour = () => '🏠 Avec retour (' + (retoursListe.fini ? retoursListe.cles.size : '…') + ')';
+  function calculerRetoursListe() {
+    if (!RT.domicile(etat.reglages)) return;
+    const liste = etat.missions.filter(estDisponible), acceptees = planningMissions().filter(x => x.kind === 'acceptee');
+    const signature = [etat.chargeLe, liste.length, acceptees.length, JSON.stringify(etat.reglages || {})].join('#');
+    if (signature === retoursListe.signature) return;
+    clearTimeout(retoursListe.timer);
+    const suivi = retoursListe = { signature, cles: retoursListe.cles, fini: retoursListe.fini, timer: null }, cles = new Set();
+    let candidats = null, i = 0;
+    const paquet = () => {
+      if (suivi !== retoursListe) return;
+      const debut = Date.now();
+      if (!candidats) candidats = RT.candidatsRetour(liste.map(missionAvecHoraires), etat.reglages);
+      while (i < liste.length && Date.now() - debut < 25) {
+        const m = liste[i++];
+        try { if (candidats.length && RT.nbRetours(missionAvecHoraires(missionForPlanning(m)), candidats, etat.reglages, acceptees) > 0) cles.add(cleLiaisons(m)); } catch (_) {}
+      }
+      if (i < liste.length) { suivi.timer = setTimeout(paquet, 30); return; }
+      const change = !suivi.fini || cles.size !== suivi.cles.size || [...cles].some(k => !suivi.cles.has(k));
+      suivi.cles = cles; suivi.fini = true;
+      const b = document.getElementById('avecRetour'); if (b) b.textContent = libelleAvecRetour();
+      if (change && etat.avecRetour && $('liste')) listeMissions(true);
+    };
+    suivi.timer = setTimeout(paquet, 200);
   }
   function carteMission(m, i, extra, datesHtml) {
     const r = renta(m), reste = m.kind === 'acceptee' ? null : heuresRestantes(m);
@@ -1277,6 +1303,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const aVille = etat.zones.some(z => z.type === 'ville');
     const rapAct = (etat.recherche ? 1 : 0) + (etat.tri && etat.tri !== 'recent' ? 1 : 0) + (['acceptees', 'devis'].includes(etat.filtre) ? 1 : 0) + ((etat.plus || {}).dateDeb ? 1 : 0) + ((etat.plus || {}).dateFin ? 1 : 0) + (etat.cote && etat.cote !== 'tous' ? 1 : 0) + (etat.rayon > 0 ? 1 : 0) + (etat.posMax > 0 ? 1 : 0);
     $('ecran').innerHTML = `<div class="puces" role="group" aria-label="Plateformes">${puces}</div>
+      ${RT.domicile(etat.reglages) ? `<button id="avecRetour" type="button" class="puce puceRetour${etat.avecRetour ? ' actif' : ''}" aria-pressed="${!!etat.avecRetour}">${libelleAvecRetour()}</button>` : ''}
       <details class="plusFiltres" id="filtresRapides"${etat.rapidesOuvert ? ' open' : ''}><summary>Filtres : recherche, tri, acceptées, devis, dates, lieu, distance, position${rapAct ? ' · <b>' + rapAct + ' actif' + (rapAct > 1 ? 's' : '') + '</b>' : ''}</summary>
       <div class="filtres" style="display:block"><div class="recherche" style="width:100%;margin:6px 0"><input id="recherche" style="width:100%;box-sizing:border-box" type="search" placeholder="Ville, département ou région (3 lettres)" value="${esc(etat.recherche)}" aria-label="Rechercher un lieu" autocomplete="off" aria-autocomplete="list" aria-controls="sugg">
       <div id="sugg" class="sugg" role="listbox" hidden></div></div>
@@ -1292,6 +1319,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       ${etat.erreur ? `<p class="erreur">${esc(etat.erreur)}</p>` : ''}<div id="liste"></div>`;
     $('tri').value = etat.tri; $('cote').value = etat.cote; $('rayon').value = String(etat.rayon);
     { const dr = $('filtresRapides'); if (dr) dr.ontoggle = () => { etat.rapidesOuvert = dr.open; }; }
+    { const br = $('avecRetour'); if (br) br.onclick = () => { etat.avecRetour = !etat.avecRetour; afficher(); }; }
+    calculerRetoursListe();
     for (const b of document.querySelectorAll('[data-filtre]')) b.onclick = () => { etat.filtre = b.dataset.filtre; memoriser(); afficher(); };
     for (const b of document.querySelectorAll('[data-zone]')) b.onclick = () => { etat.zones.splice(Number(b.dataset.zone), 1); memoriser(); afficher(); };
     $('tri').onchange = ev => { etat.tri = ev.target.value; memoriser(); listeMissions(); };
@@ -1764,6 +1793,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const total = l.length;
     if (etat.filtre === 'devis' || etat.filtre === 'acceptees') l = listeDevis(etat.filtre); else if (etat.filtre !== 'toutes') l = l.filter(m => m.platform === etat.filtre);
     l = appliquerFiltresMissions(l, q);
+    if (etat.avecRetour) l = l.filter(m => retoursListe.cles.has(cleLiaisons(m)));
     const cache = new Map(), ph = m => { if (!cache.has(m)) cache.set(m, renta(m)); return cache.get(m); };
     if (etat.tri === 'prix') l.sort((a, b) => (b.fee || 0) - (a.fee || 0));
     else if (etat.tri === 'heure') l.sort((a, b) => (ph(b).parHeure || 0) - (ph(a).parHeure || 0));
@@ -1786,7 +1816,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     for (const b of zoneListe.querySelectorAll('[data-rm]')) b.onclick = ev => { ev.stopPropagation(); retirerPuce(b.dataset.rm); };
     const plus = $('cpMissionsPlus');
     if (plus) plus.onclick = () => { const ancres = ancreLectureMissions(); zoneListe.__cpMissionLimit = limite + taillePage; listeMissions(true); restaurerLectureMissions(ancres); const suivante = zoneListe.querySelector('.mission[data-i="'+limite+'"]'); suivante?.scrollIntoView?.({block:'nearest'}); };
-    const tv = $('toutVoir'); if (tv) tv.onclick = () => { etat.zones = []; etat.recherche = ''; etat.plus = {}; etat.filtre = 'toutes'; memoriser(); afficher(); };   // V99 : retirer tous les filtres d'un coup
+    const tv = $('toutVoir'); if (tv) tv.onclick = () => { etat.zones = []; etat.recherche = ''; etat.plus = {}; etat.filtre = 'toutes'; etat.avecRetour = false; memoriser(); afficher(); };   // V99 : retirer tous les filtres d'un coup
   }
   // V79 : Agenda complet — états (à venir, en cours, passée, annulée ?, terminée), conflits horaires, modifications.
   const ETATS = { en_cours: ['en cours', 'ok'], annulee: ['annulée', 'ko'], terminee: ['terminée', ''], passee: ['passée', ''], date_inconnue: ['date à préciser', 'nv'] };

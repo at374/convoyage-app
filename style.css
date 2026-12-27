@@ -882,3 +882,8 @@ html:root #feuilleContenu h2.ts-retour{background:#eaf3de;color:#27500a;border-c
 /* 27/12/2026 (Laurent : « quand il y a un prix immédiat on ne met que ce prix ») */
 .prix:has(+ .immediat), .ficheprix b:has(+ .immediat) { display: none !important; }
 .immediat { font-size: 1.05rem; padding: 5px 10px; }
+/* 27/12/2026 : retour domicile en grand, et bouton « Avec retour » */
+.bandeauL{flex-wrap:wrap}
+.bandeauL .blRetour{flex-basis:100%;order:-1;background:#3b6d11;color:#fff;font-size:17px;font-weight:800;padding:11px 4px}
+.puceRetour{display:block;width:100%;margin:6px 0;font-weight:700;border:2px solid #3b6d11}
+.puceRetour.actif{background:#3b6d11;color:#fff}
