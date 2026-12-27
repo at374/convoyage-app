@@ -3441,7 +3441,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=moteur-20261226');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=tad-20261227');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -3979,12 +3979,12 @@ function makeProviders(r,opts={}){
      const at=s=>new Date(res.minuit+s*1000).toISOString();
      const modeDe=e=>{if(e.network==='SNCF')return /^[CK]\d|car/i.test(e.line||'')?'Car':'Train';const n=Number(e.type);return n===0||(n>=900&&n<1000)?'Tram':n===1||(n>=400&&n<500)?'Métro':n===2||(n>=100&&n<200)?'Train':'Bus';};
      const alerts=res.manquants.length?['⚠ Horaires non chargés pour : '+res.manquants.join(', ')+' — d’autres trajets peuvent exister.']:[];
-     return res.trajets.map(t=>journey('Moteur Convoyage Ultra',t.etapes.map((e,i)=>{
+     return res.trajets.map(t=>({...journey('Moteur Convoyage Ultra',t.etapes.map((e,i)=>{
       const nomDe=i===0?(task.fromName||'Départ'):e.from?.name,nomA=i===t.etapes.length-1?(task.toName||'Arrivée'):e.to?.name;
       return leg(e.kind==='transit'?{mode:modeDe(e),line:e.line||null,headsign:e.headsign,provider:e.network,from:e.from.name,to:e.to.name,fromPoint:e.from,toPoint:e.to,departure:at(e.dep),arrival:at(e.arr)}:
        {kind:e.kind,mode:e.kind==='scooter'?'Trottinette':'Marche',from:nomDe,to:nomA,fromPoint:e.from,toPoint:e.to,departure:at(e.dep),arrival:at(e.arr),
         distanceMeters:e.metres,durationSeconds:e.arr-e.dep,walkSource:'estimation (vol d’oiseau × 1,25)'});
-     }),{alerts}));
+     }),{alerts}),missing:[...new Set(t.etapes.filter(e=>e.kind==='transit'&&e.demandes&&(e.demandes.includes(e.from.name)||e.demandes.includes(e.to.name))).map(e=>bookingNote(e.network)))]}));
     }};
    P.local_correspondances={name:'Correspondances entre réseaux (GTFS)',
     enabled:task=>!!queryWindow(task)&&pickFeeds(task).length>0,
@@ -6258,12 +6258,25 @@ function dropNearDuplicates(journeys,already=[]){
  const keep=new Set(kept);
  return journeys.filter(j=>keep.has(j));
 }
+// 27/12/2026 (Laurent, style A) : trajet avec transport à la demande → bandeau rouge et numéro de réservation.
+function alerteTad(j){
+ const note=[...(j.missing||[]),...(j.reasons||[])].find(r=>String(r).startsWith('📞'));
+ if(!note&&!j.flexBooking&&!(j.legs||[]).some(l=>l&&l.onDemand))return null;
+ return {telephone:(String(note||'').match(/\b0\d(?: ?\d){8}\b/)||[null])[0]};
+}
 function card(doc,j,labels,expanded=false,task=null){
  j={...j,legs:j.legs.map(normalizeThononBus)};
  const c=el(doc,'details','cp-hub-card'+(j.feasible?' ok':j.scheduled?' sched':' warn'));
  if(expanded)c.open=true;
  const s=el(doc,'summary');
  if(labels&&labels.length)s.appendChild(el(doc,'span','cp-hub-chip',labels.join(' · ')));
+ const tad=alerteTad(j);
+ if(tad){
+  const bandeau=el(doc,'span','cp-hub-tad-alerte','⚠ TAD à réserver avant');
+  const numero=el(doc,tad.telephone?'a':'small',null,tad.telephone?'☎ '+tad.telephone:'Numéro sur la fiche horaire de la ligne');
+  if(tad.telephone){numero.href='tel:'+tad.telephone.replace(/\s/g,'');if(numero.addEventListener)numero.addEventListener('click',e=>e.stopPropagation());}
+  bandeau.appendChild(numero);s.appendChild(bandeau);
+ }
  s.appendChild(el(doc,'strong','cp-hub-times',clock(j.departure)+' → '+clock(j.arrival)+' · '+durationText(j.durationMinutes)));
  // 22/11/2026 (Laurent : « marquer en petit en dessous de l'heure l'adresse exacte de départ et d'arrivée, pour
  // éviter toute erreur de trajet ») : jusqu'ici le nom des extrémités n'apparaissait que dans le détail de
@@ -8868,7 +8881,7 @@ function render(host,v,walkMaxKm){
  restoreScroll();
 }
 
-const api={VERSION,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,scheduleSourceCandidatesForLeg,dayScheduleForLeg,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;

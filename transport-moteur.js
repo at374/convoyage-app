@@ -17,7 +17,7 @@ function grille(points,pas){
 function preparer(sources,{correspondanceMetres=700}={}){
  const arrets=[],index=new Map(),courses=[],liaisons=[];
  for(const src of sources)for(const t of src.trips){
-  let prec=null,precStop=null;const course=courses.length;courses.push({network:src.network,line:t.line,headsign:t.headsign,type:t.type,id:t.id});
+  let prec=null,precStop=null;const course=courses.length;courses.push({network:src.network,line:t.line,headsign:t.headsign,type:t.type,id:t.id,...(t.demandes?.length?{demandes:t.demandes}:{})});
   for(const s of t.stops){
    if(!Number.isFinite(s.lat)||!Number.isFinite(s.lon))continue;
    let i=index.get(s.key);
@@ -108,7 +108,7 @@ function coursesGTFS(I,feed,date,network){
  return {network,trips:I.scheduledTrips(feed.files,feed.index,date)
   // Pas de maritime.
   .filter(t=>{const n=Number(t.routeType);return !(n===4||(n>=1000&&n<1300&&n!==1100));})
-  .map(t=>({id:network+':'+t.tripId,line:t.line,headsign:t.headsign,type:t.routeType,stops:t.stops.map(s=>{const a=feed.index.stopById.get(s.stopId)||{};
+  .map(t=>({id:network+':'+t.tripId,line:t.line,headsign:t.headsign,type:t.routeType,demandes:t.stops.filter(s=>s.onDemand).map(s=>s.stopName),stops:t.stops.map(s=>{const a=feed.index.stopById.get(s.stopId)||{};
    return {key:network+'|'+s.stopId,name:s.stopName,lat:a.stop_lat?Number(a.stop_lat):NaN,lon:a.stop_lon?Number(a.stop_lon):NaN,arr:sec(s.arrival),dep:sec(s.departure)};})}))};
 }
 function coursesSNCF(jour){

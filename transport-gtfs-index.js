@@ -76,7 +76,8 @@ function scheduledTrips(files,index,date){
    line:route.route_short_name||route.route_long_name||'',headsign:headsignOf(index,trip,times),terminus:terminusOf(index,times),
    stops:times.map(t=>({
     stopId:t.stop_id,stopName:officialStopName(index,t.stop_id),
-    arrival:t.arrival_time,departure:t.departure_time,sequence:Number(t.stop_sequence)
+    arrival:t.arrival_time,departure:t.departure_time,sequence:Number(t.stop_sequence),
+    ...(demandAccess(t.pickup_type)||demandAccess(t.drop_off_type)?{onDemand:true}:{})
    })),
    serviceScheduled:true,serviceConfirmed:false
   });
