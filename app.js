@@ -106,10 +106,14 @@
     const prefixe = key === vues ? 'vue:' : key === vues + ':plans' ? 'plan:' : '';
     if (vues && prefixe) transportsSync()?.noter(prefixe + missionKey, valeur);
   }
+  let syncRetour = null;
   // Retour dans l'application : reprendre les recherches faites ailleurs ; départ : envoyer celles en attente.
   if (typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', () => {
     const s = transportsSync(); if (!s) return;
-    (document.hidden ? s.vider() : s.synchroniser()).catch(e => console.warn('Transports enregistrés indisponibles', e.message));
+    clearTimeout(syncRetour);
+    const lancer = () => (document.hidden ? s.vider() : s.synchroniser()).catch(e => console.warn('Transports enregistrés indisponibles', e.message));
+    // Au retour, on laisse d'abord l'écran répondre au doigt.
+    if (document.hidden) lancer(); else syncRetour = setTimeout(lancer, 4000);
   });
   // Session du convoyeur pour les relais du serveur, utilisée par tous les écrans de transports.
   globalThis.CP_SESSION_RELAIS = () => api?.connecte ? { url: api.url, cle: api.cle, accessToken: api.session.access_token } : null;
@@ -5840,7 +5844,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   document.addEventListener('visibilitychange', () => {
     clearTimeout(relectureRetour);
     if (document.visibilityState !== 'visible' || Date.now() - Date.parse(etat.chargeLe || 0) < 120000) return;
-    relectureRetour = setTimeout(() => charger(true), 1500);
+    relectureRetour = setTimeout(() => charger(true), 8000);
   });
   window.addEventListener('online', () => { if (document.visibilityState === 'visible') charger(true); });
   setInterval(() => { if (document.visibilityState === 'visible') charger(true); }, 60000);

@@ -4853,12 +4853,12 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const attempted=new Set();
   if(!router||s.walkCompletionStarted||!visibleWithMissingWalks(label,attempted).length)return false;
   s.walkCompletionStarted=true;
-  const deadline=Date.now()+Math.min(25000,enrichmentMs*2);
+  const deadline=Date.now()+Math.min(60000,enrichmentMs*4);
   const pendingRoutes=new Map();
   const primary={route:(a,b)=>{
    if(Date.now()>=deadline||disposed)return null;
    const key=[a.lat,a.lon,b.lat,b.lon].join(',');
-   if(!pendingRoutes.has(key)){if(pendingRoutes.size>=40)return null;pendingRoutes.set(key,until(router.route(a,b),deadline,null));}
+   if(!pendingRoutes.has(key)){if(pendingRoutes.size>=100)return null;pendingRoutes.set(key,until(router.route(a,b),deadline,null));}
    return pendingRoutes.get(key);
   }};
   const nearby={enabled:anyLocalBus.enabled,run:task=>Date.now()>=deadline||disposed?Promise.resolve([]):anyLocalBus.run(task,deadline)};
@@ -4871,7 +4871,9 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
    // (WALK_CONCURRENCY), comme avant, pour ne pas solliciter le moteur piéton public au point de déclencher
    // son cooldown (déjà observé lors de rafraîchissements rapprochés) — plusieurs vagues successives
    // couvrent donc le budget total au lieu d'une seule explosion de requêtes simultanées.
-   const WALK_BUDGET=40,WALK_CONCURRENCY=12;
+   // 27/12/2026 (Laurent : « il n'y a que 3 trajets alors qu'il y en a des dizaines ») : 40 trajets complétés au plus
+   // laissaient les autres sans marche, donc masqués. Les trajets partagent leurs arrêts (marches en cache).
+   const WALK_BUDGET=400,WALK_CONCURRENCY=12;let vague=0;
    let batch=visibleWithMissingWalks(label,attempted);
    while(batch.length&&attempted.size<WALK_BUDGET&&!disposed&&Date.now()<deadline){
     await Promise.all([...new Set(batch)].slice(0,Math.min(WALK_CONCURRENCY,WALK_BUDGET-attempted.size)).map(async j=>{
@@ -4903,8 +4905,9 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
      for(const [key,current] of s.bySignature)if(current===j)s.bySignature.set(key,updated);
     }));
     // Re-evaluate the final selection, including any alternative revealed by the new walking times.
-    batch=visibleWithMissingWalks(label,attempted);
-    emitNow(label);
+    // Classement et affichage coûteux sur téléphone : pas à chaque vague.
+    batch=batch.filter(j=>!attempted.has(j));
+    if(!batch.length||++vague%4===0){batch=visibleWithMissingWalks(label,attempted);emitNow(label);}
    }
   })().catch(()=>{}).finally(()=>{
    if(disposed)return;
@@ -4929,6 +4932,8 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   const now=Date.now(),wait=emitIntervalMs(label)-(now-(lastEmit[label]||0));
   const finished=state[label]&&state[label].pending===0;
   if(finished&&finishVisibleWalks(label,state[label]))return;
+  // Application en arrière-plan : un seul affichage au retour, pas une file de recalculs qui fige le téléphone.
+  if(root.document?.hidden){if(!timers[label])timers[label]=setTimeout(()=>{timers[label]=null;emit(label);},800);return;}
   if(finished){if(timers[label]){clearTimeout(timers[label]);timers[label]=null;}lastEmit[label]=now;emitNow(label);return;}
   if(wait<=0&&!timers[label]){lastEmit[label]=now;emitNow(label);return;}
   if(timers[label])return;
