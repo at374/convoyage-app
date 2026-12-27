@@ -14631,8 +14631,8 @@
   "reseau-urbain-et-scolaire-lila-presqu-ile": {
    "network": "Réseau urbain et scolaire Lila Presqu'ile",
    "file": "reseau-urbain-et-scolaire-lila-presqu-ile.zip",
-   "sha256": "2a168fd0348d690339dde916364dbe81e0db119a08f80ff75df4cd23a8d160c1",
-   "bytes": 565114,
+   "sha256": "7259dcaeeb387b13a0086c27ad50875eb16b2d5956b19a71c4cf36605764ba1a",
+   "bytes": 4526566,
    "origin": "https://transport.data.gouv.fr/resources/83762/download",
    "dataset": "Réseau urbain et scolaire Lila Presqu'ile",
    "resource": "Données théoriques au format GTFS",
@@ -14645,9 +14645,9 @@
     "CAPATLANTIQUE"
    ],
    "routes": 117,
-   "trips": 2435,
-   "stop_times": 55922,
-   "stops": 1879,
+   "trips": 4954,
+   "stop_times": 114211,
+   "stops": 1881,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:10.972399+00:00",
    "active_services_60d": 13,
