@@ -454,10 +454,14 @@ async function lireMesDevis(page, devisBucket) {
   // scheduler. Plafond d'itérations réduit à 20 et budget de temps global ajouté (90 s), en plus du plafond
   // d'itérations : large marge pour une pagination réelle, sans pouvoir à elle seule menacer le cycle.
   const debutPagination = Date.now();
+  // 27/12/2026 (Laurent : « toujours une lecture partielle ») : 90 s s'arrêtaient vers 270 devis. Le workflow
+  // accorde plus à un passage « complet » toutes les 2 h ; les autres restent courts pour ne pas retarder les missions.
+  const reglage = nom => typeof process === 'object' ? Number(process.env[nom]) || 0 : 0;
+  const pagesMax = reglage('HIFLOW_DEVIS_PAGES') || 20, dureeMax = reglage('HIFLOW_DEVIS_MS') || 90000;
   const signatures = new Set([JSON.stringify(parsed.map(q=>String(q.id_quotation)).sort())]);
   const quoteIds = new Set(parsed.map(q=>String(q.id_quotation)));
   const total = payload.response.total_quotations == null ? NaN : Number(payload.response.total_quotations);
-  for (let i = 0; i <= 20; i++) {
+  for (let i = 0; i <= pagesMax; i++) {
     if (/\/login/.test(page.url())) throw new Error('déconnecté en cours de lecture');
     
     const next = page.locator('.pagination-tableJourneyList:visible [data-action="next"]:visible, [class*="pagination-table"]:visible [data-action="next"]:visible').first();
@@ -465,7 +469,8 @@ async function lireMesDevis(page, devisBucket) {
     const disabled = await next.evaluate(n => n.disabled || n.getAttribute('aria-disabled') === 'true' || !!n.closest('.disabled,[aria-disabled="true"]'));
     if (disabled) break;
     if (!(await next.isVisible())) { console.log('[hiflow-sync] devis : pagination masquée avant clic'); break; }
-    if (i === 20 || Date.now() - debutPagination > 90000) throw new Error('pagination devis : budget atteint, couverture partielle');
+    if (i === pagesMax || Date.now() - debutPagination > dureeMax) console.log(`[hiflow-sync] devis : arrêt à ${quoteIds.size} sur ${Number.isFinite(total) ? total : 'total inconnu'}`);
+    if (i === pagesMax || Date.now() - debutPagination > dureeMax) throw new Error('pagination devis : budget atteint, couverture partielle');
     const nextResponse = page.waitForResponse(resp => /getConveyorJourneyQuotation/i.test(resp.url()) && resp.ok(), { timeout: 15000 }).catch(() => null);
     await next.click({timeout:5000});
     const pageResponse = await nextResponse;
@@ -493,6 +498,7 @@ async function lireMesDevis(page, devisBucket) {
     for (const q of pageQuotes) if (q?.id_quotation) devisBucket[q.id_quotation] = { ...(devisBucket[q.id_quotation] || {}), ...q };
     if (pagePayload.response.quotations.length && !pageQuotes.length) throw new Error('pagination devis : entrées reçues mais aucune reconnue');
   }
+  console.log(`[hiflow-sync] devis : ${quoteIds.size} lus sur ${Number.isFinite(total) ? total : 'total inconnu'}`);
   if (Number.isFinite(total) && quoteIds.size < total) throw new Error(`pagination devis : ${quoteIds.size}/${total} devis confirmés`);
   console.log(`[hiflow-sync] fin lecture devis : ${Object.keys(devisBucket).length} devis captés`);
 }

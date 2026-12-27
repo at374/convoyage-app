@@ -64,7 +64,7 @@ const { evaluerAlertesFiltrees } = require('./alertes-filtre.cjs');
 const PLATFORM = 'DriiveMe';
 const BASE_URL = 'https://www.driiveme.com';
 const LOGIN_URL = BASE_URL + '/fr-FR/connexion.html';
-const PAUSE_VILLE_MS = 7000, PAUSE_PAGE_MS = 3000, MAX_PAGES = 10, TAILLE_PAGE = CPDriiveMe.TAILLE_PAGE;
+const PAUSE_VILLE_MS = 7000, PAUSE_PAGE_MS = 3000, MAX_PAGES = 22, TAILLE_PAGE = CPDriiveMe.TAILLE_PAGE;
 // 30/11/2026 (Laurent : « beaucoup d'heures non précisées alors qu'on a toujours un créneau entre heure et
 // heure ») : la liste (parseListe) ne donne que le jour ; seule la fiche détail de chaque mission
 // (parseDetail) donne le créneau horaire exact. La visiter pour TOUTES les missions à CHAQUE lecture
