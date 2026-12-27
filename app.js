@@ -538,6 +538,10 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     ecrireLocal('cp_annul', partage);
   }
   let generationChargementMissions = 0;
+  // 27/12/2026 (Laurent : « la page bloque toujours quand on change de tâche ») : une relecture silencieuse qui ne
+  // rapporte rien de neuf ne redessine plus la liste (au plus une fois toutes les 10 min pour les délais affichés).
+  let missionsDessinees = '', suiteDessinee = '', dessineLe = 0;
+  const empreinte = v => JSON.stringify(v, (k, x) => (k === 'last_seen_at' || k === 'updated_at' ? undefined : x));
   async function charger(silencieux, ouvertureAgenda = false) {
     if (!api?.connecte) return;
     if (silencieux && !ouvertureAgenda && pauseActive()) return;   // V146 : heures de désactivation
@@ -561,12 +565,16 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const missions = await api.missions();
       lectureComplete = true;
       if (!api.connecte || generation !== generationChargementMissions) return;
+      const lu = empreinte(missions);
+      const pareil = !!silencieux && !etat.erreur && lu === missionsDessinees && Date.now() - dessineLe < 600000;
       // Render and persist missions as soon as the core response is available; geography and diagnostics follow.
       etat.missions = normaliserAdresses(window.CPFiltres.francais(deLEdition(missions)));
       etat.chargeLe = new Date().toISOString();
       etat.erreur = '';
-      ecrireLocal('cp_cache', { missions: etat.missions, alertes: etat.alertes, reglages: etat.reglages, chargeLe: etat.chargeLe, factures: etat.factures });
-      rafraichirLectureMissions(true, !silencieux);
+      if (!pareil) {
+        ecrireLocal('cp_cache', { missions: etat.missions, alertes: etat.alertes, reglages: etat.reglages, chargeLe: etat.chargeLe, factures: etat.factures });
+        rafraichirLectureMissions(true, !silencieux);
+      }
       ouvrirMissionDemandee();
       const [a,r,f] = await secondaires;
       if (!api.connecte || generation !== generationChargementMissions) return;
@@ -603,12 +611,17 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       await Promise.allSettled(alertMissions.flatMap(m=>['origin','destination'].map(cote=>G.chargerPaysEuropeMission(m,cote,u=>fetch(u)))));
       if (!api.connecte || generation !== generationChargementMissions) return;
       actualiserSuiviApresSynchro();
-      ecrireLocal('cp_cache', { missions: etat.missions, alertes: etat.alertes, reglages: etat.reglages, chargeLe: etat.chargeLe, factures: etat.factures });
+      const suite = empreinte([etat.alertes, etat.reglages, etat.factures]);
+      const identique = pareil && suite === suiteDessinee;
+      if (!identique) ecrireLocal('cp_cache', { missions: etat.missions, alertes: etat.alertes, reglages: etat.reglages, chargeLe: etat.chargeLe, factures: etat.factures });
       if (etat.chargeLeDejaVu && nouvelles.length && !pauseActive()) notifier(alertesVisibles(nouvelles));
       // V233 : à chaque ouverture / retour au premier plan, on réexamine les alertes non lues de moins de 6 h (une alerte arrivée écran éteint n'était montrée qu'en petite notification)
       if (!pauseActive()) alerteRetour(alertesVisibles(alertesNouv).filter(a => { if (a.lue) return false; const d = Date.parse(a.created_at || a.cree_le || a.date || ''); return !Number.isFinite(d) || Date.now() - d < 6 * 3600000; }));
       etat.chargeLeDejaVu = true;
       if (!silencieux) toast('Missions à jour');
+      missionsDessinees = lu; suiteDessinee = suite;
+      if (identique) { majPastille(); return; }
+      dessineLe = Date.now();
     } catch (e) {
       if (generation !== generationChargementMissions) return;
       etat.erreur = String(e.message || e); majPastille();
@@ -2617,7 +2630,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     };
     const quand = (c, z) => bkDates(c, arriveeTxt(c)) + (z.attenteH ? bk('bkTr', '⏱ ATTENTE', '≈ ' + esc(duree(z.attenteH))) : '');
     const tete = c => '<div class="haut"><span><span class="etiq">' + esc(PLATS[c.platform] || c.platform) + '</span></span><span><div class="prix">' + (c.fee != null ? esc(euros(c.fee)) : '?') + '</div>' + prixImmediat(c) + '</span></div><div class="trajet">' + trajetHtml(c) + '</div>';
-    const suiteHtml = (s, prof) => { const z = s.x, c = z.mission, p = s.src; return '<div class="retour retourSuite' + clsPlat(c.platform) + '" style="margin-left:' + (prof * 8) + 'px"><div class="suiteT2">↪ ÉTAPE ' + (prof + 1) + ' : MISSION POSSIBLE ENSUITE</div>' + tete(c) + quand(c, z) + puces(z, c, p).resume + puces(z, c, p).detail + '</div>' + s.suite.map(u => suiteHtml(u, prof + 1)).join(''); };
+    const suiteHtml = (s, prof) => { const z = s.x, c = z.mission, p = s.src; return '<div class="retour retourSuite' + clsPlat(c.platform) + '" style="margin-left:' + (prof * 8) + 'px"><div class="suiteT2">↪ ÉTAPE ' + (prof + 1) + ' : APRÈS ' + esc(String(p.to_city || 'la précédente').toUpperCase()) + '</div>' + tete(c) + quand(c, z) + puces(z, c, p).resume + puces(z, c, p).detail + '</div>' + s.suite.map(u => suiteHtml(u, prof + 1)).join(''); };
     // Meilleure chaîne (2 ou 3 missions) : celle dont le total net est le plus élevé.
     const meilleureChaine = (x, arbre) => {
       let best = null;
@@ -2632,7 +2645,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       if (!best) return '';
       return bk('bkTr', '🔗 TOTAL DE LA CHAÎNE — ESTIMATION', ligne('Missions enchaînées', esc(best.nombre)) + ligne('Trajet', best.etapes.map(e => esc(e.mission.to_city || '?')).join(' → ')) + ligne('Net total', '≈ ' + esc(euros(best.net)), 'gras') + ligne('Compté', 'liaisons' + (best.retourCompris ? ' et retour au domicile' : ', retour au domicile inconnu')));
     };
-    const chaine = (x, c, i) => { if (!(i < 4 && x.statut === 'compatible')) return ''; const arbre = suites(c, [m, c], 1); return meilleureChaine(x, arbre) + arbre.map(s => suiteHtml(s, 1)).join(''); };
+    const chaine = (x, c, i) => { if (!(i < 4 && x.statut === 'compatible')) return ''; const arbre = suites(c, [m, c], 1); // 27/12/2026 (Laurent : « il n'y en a qu'une et c'est indiqué 2 ») : la chaîne est repliée, les missions du titre se suivent.
+      return arbre.length ? '<details class="misDetail misChaine"><summary>➕ Enchaîner d’autres missions après ' + esc(c.to_city || 'celle-ci') + '</summary>' + meilleureChaine(x, arbre) + arbre.map(s => suiteHtml(s, 1)).join('') + '</details>' : ''; };
     const dernLiens = (() => { let k = -1; res.compatibles.slice(0, 6).forEach((z, q) => { if (z.liaison && z.liaison.km >= 2) k = q; }); return k; })();   // V211 : sites de transport une seule fois, sous la dernière étiquette
     // V271 : logo W et bandeau « Devis envoyé » aussi sur les cartes Retour / Suite possible
     const devisProp = c => (c && c.fees && c.fees.devis_numero && c.kind !== 'acceptee' && c.fees.devis_accepte !== 1) ? '<div style="background:#ffe8a3;color:#222;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:600">📝 Devis envoyé</div>' : '';
@@ -5840,14 +5854,16 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   // 25/12/2026 (Laurent : « ça bloque toujours quand on passe de Convoyage Ultra à autre chose ») : chaque retour
   // relisait aussitôt toutes les missions (lecture, tri, réécriture du cache) pendant que l'écran se redessinait.
   // Désormais : rien si la dernière lecture a moins de 2 min, sinon 1,5 s après le retour, une seule fois.
-  let relectureRetour = null;
+  let relectureRetour = null, revenuLe = 0;
   document.addEventListener('visibilitychange', () => {
     clearTimeout(relectureRetour);
+    if (document.visibilityState === 'visible') revenuLe = Date.now();
     if (document.visibilityState !== 'visible' || Date.now() - Date.parse(etat.chargeLe || 0) < 120000) return;
     relectureRetour = setTimeout(() => charger(true), 8000);
   });
   window.addEventListener('online', () => { if (document.visibilityState === 'visible') charger(true); });
-  setInterval(() => { if (document.visibilityState === 'visible') charger(true); }, 60000);
+  // La minuterie en retard se déclenche dès le retour : on la laisse passer pendant les 15 premières secondes.
+  setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - revenuLe > 15000) charger(true); }, 60000);
 
   if (location.hash === '#alertes') etat.onglet = 'alertes';
   // V90 : notification touchée → la fiche de SA mission s'ouvre directement (bouton « Faire le devis » en haut).

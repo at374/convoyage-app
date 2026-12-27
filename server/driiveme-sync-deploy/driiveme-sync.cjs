@@ -442,6 +442,7 @@ async function dmPages(page, cote, idVille) {
   }
   // A resumed segment never proves complete coverage of the entire search.
   const suivante = complet || repetee ? 1 : debutPage + MAX_PAGES;
+  if (!complet || debutPage > 1) console.log(`[driiveme-sync] liste ${cote} ${idVille} non complète : départ page ${debutPage}, ${pages} page(s) lue(s), ${out.size} missions, ${repetee ? 'page pleine sans nouveauté' : complet ? 'reprise en cours de liste' : 'limite de pages'}`);
   await ecrireCurseur(url, key, userId, suivante, cle);
   return { missions: [...out.values()], pages, complet: complet && debutPage === 1 };
 }
