@@ -878,3 +878,7 @@ html:root #feuilleContenu h2.ts-retour{background:#eaf3de;color:#27500a;border-c
 .immediat { font-size: .9em; padding: 3px 8px; }
 .ficheprix { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; margin: 4px 0 8px; }
 .ficheprix:empty { display: none; }
+
+/* 27/12/2026 (Laurent : « quand il y a un prix immédiat on ne met que ce prix ») */
+.prix:has(+ .immediat), .ficheprix b:has(+ .immediat) { display: none !important; }
+.immediat { font-size: 1.05rem; padding: 5px 10px; }
