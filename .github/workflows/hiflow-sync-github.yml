@@ -36,7 +36,7 @@ jobs:
     # Cloud Run configure hiflow-sync avec timeoutSeconds: 900 (15 min) — un cycle complet (17 régions
     # x tous les convoyeurs actifs) peut légitimement s'approcher de cette durée. 8 min (valeur copiée
     # par erreur depuis driiveme-sync, plus rapide par nature) a coupé le premier test en plein milieu.
-    timeout-minutes: 21
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: server/hiflow-sync-deploy
@@ -71,12 +71,12 @@ jobs:
         run: npx playwright install-deps chromium
         if: steps.playwright-cache.outputs.cache-hit == 'true'
 
-      - name: Passage complet des devis toutes les 2 heures
+      - name: Passage complet des devis toutes les 6 heures
         run: |
           H=$((10#$(date -u +%H))); M=$((10#$(date -u +%M)))
-          if [ "${{ inputs.devis_complets }}" = "true" ] || { [ $((H % 2)) -eq 0 ] && [ $M -lt 10 ]; }; then
-            echo "HIFLOW_DEVIS_PAGES=90" >> "$GITHUB_ENV"
-            echo "HIFLOW_DEVIS_MS=420000" >> "$GITHUB_ENV"
+          if [ "${{ inputs.devis_complets }}" = "true" ] || { [ $((H % 6)) -eq 0 ] && [ $M -lt 10 ]; }; then
+            echo "HIFLOW_DEVIS_PAGES=170" >> "$GITHUB_ENV"
+            echo "HIFLOW_DEVIS_MS=900000" >> "$GITHUB_ENV"
           fi
 
       - name: Run sync
