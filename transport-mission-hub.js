@@ -3441,7 +3441,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=hauteur-20261227');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=fiche-20261227');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -4926,7 +4926,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
  // déjà reçu (rien ne change dans les résultats ni le classement, seulement la fréquence de recalcul) : pas de
  // raison de retrier 550 trajets toutes les 350 ms quand l'œil humain ne distingue de toute façon pas une mise
  // à jour de plus par seconde à ce stade.
- const emitIntervalMs=label=>{const n=state[label]?.items.length||0;return n>300?2000:n>100?1000:350;};
+ const emitIntervalMs=label=>{const n=state[label]?.items.length||0;return n>300?2500:n>100?1500:900;};
  const emit=label=>{
   if(disposed)return;
   const now=Date.now(),wait=emitIntervalMs(label)-(now-(lastEmit[label]||0));

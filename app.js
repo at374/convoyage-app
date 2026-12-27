@@ -2557,12 +2557,16 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const [ico, classe] = ICONES_LIAISON[lia.mode] || ['🚆', 'train'];
     return '<div class="friseTransport friseVide"><b class="friseVille">' + esc(de) + '</b><i></i><span class="friseLeg frise-' + classe + '">' + ico + ' ' + esc(lia.mode || 'liaison') + '<small>≈ ' + esc(duree(lia.heures)) + ' · ' + esc(lia.km) + ' km</small></span><i></i><b class="friseVille">' + esc(vers) + '</b></div>';
   }
-  function tuilesMission(rr, rapprocheKm) {
+  function tuilesMission(rr, rapprocheKm, retourKm, depuis) {
     const tuile = (v, t, cls) => '<span class="misTuile' + (cls ? ' ' + cls : '') + '"><b>' + esc(v) + '</b><small>' + esc(t) + '</small></span>';
     const t = [];
     if (rr && rr.connu) { t.push(tuile('≈ ' + euros(rr.net), 'net estimé', rr.net > 0 ? 'ok' : 'ko')); if (rr.parHeure) t.push(tuile(euros(rr.parHeure) + '/h', 'par heure')); }
     else t.push(tuile('?', 'prix inconnu'));
-    if (rapprocheKm != null && Math.abs(rapprocheKm) >= 1) t.push(rapprocheKm > 0 ? tuile('🏠 ' + Math.round(rapprocheKm) + ' km', 'plus près de chez toi', 'ok') : tuile('↗ ' + Math.round(-rapprocheKm) + ' km', 'plus loin de chez toi', 'ko'));
+    if (rapprocheKm != null && Math.abs(rapprocheKm) >= 1) {
+      // Les deux distances comparées sont écrites : domicile depuis l'arrivée de cette mission, et depuis la précédente.
+      const compare = retourKm != null && depuis ? ' : ' + Math.round(retourKm) + ' km au lieu de ' + Math.round(retourKm + rapprocheKm) + ' km depuis ' + depuis : '';
+      t.push(rapprocheKm > 0 ? tuile('🏠 ' + Math.round(rapprocheKm) + ' km', 'plus près de chez toi' + compare, 'ok') : tuile('↗ ' + Math.round(-rapprocheKm) + ' km', 'plus loin de chez toi' + compare, 'ko'));
+    }
     return '<div class="misTuiles">' + t.join('') + '</div>';
   }
   const detailReplie = corps => '<details class="misDetail"><summary>Détails du transport et du gain</summary>' + corps + '</details>';
@@ -2608,7 +2612,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     }
     const baseIdx = detail.retours.length; detail.retours = detail.retours.concat(extras);
     const estProche = x => x.retourDomicileKm != null && x.retourDomicileKm <= 50;   // V221 : « retour vers le domicile » = la mission arrive à 50 km ou moins du domicile
-    if (res.raison === 'lieu_arrivee_inconnu') return '<div class="carte" id="retours"><h2>🔁 Retours possibles</h2><p class="doux">Lieu d’arrivée non localisable : recherche impossible.</p></div>';
+    if (res.raison === 'lieu_arrivee_inconnu' || !(res.compatibles.length || extras.length || res.dateInconnue.length)) return '';
     // V159 : chaînage — pour chaque retour proposé, les suites possibles après lui (2 niveaux), avec distance et durée de liaison.
     const dispoR = etat.missions.filter(estDisponible);
     const suites = (src, deja, prof) => {
@@ -2626,7 +2630,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       if (rr && rr.connu) { n.push(ligne('Net', '≈ ' + esc(euros(rr.net)), 'gras')); if (rr.parHeure) n.push(ligne('Par heure', esc(euros(rr.parHeure)) + '/h')); } else n.push(ligne('Net', 'prix inconnu'));
       if (x.rapprocheKm != null) n.push(Math.abs(x.rapprocheKm) < 1 ? ligne('Position', 'même distance de chez toi') : x.rapprocheKm > 0 ? ligne('Position', 'te rapproche de ≈ ' + esc(x.rapprocheKm) + ' km', 'ok') : ligne('Position', 't’éloigne de ≈ ' + esc(-x.rapprocheKm) + ' km', 'ko'));
       // 25/12/2026 (Laurent) : net et position affichés, présentés comme des estimations.
-      return { resume: friseLiaison(p.to_city || 'arrivée', c.from_city || 'départ', lia) + tuilesMission(rr, x.rapprocheKm), detail: detailReplie(tr + bk('bkTr', '💶 RENTABILITÉ — ESTIMATION', n.join(''))) };
+      return { resume: friseLiaison(p.to_city || 'arrivée', c.from_city || 'départ', lia) + tuilesMission(rr, x.rapprocheKm, x.retourDomicileKm, p.to_city), detail: detailReplie(tr + bk('bkTr', '💶 RENTABILITÉ — ESTIMATION', n.join(''))) };
     };
     const quand = (c, z) => bkDates(c, arriveeTxt(c)) + (z.attenteH ? bk('bkTr', '⏱ ATTENTE', '≈ ' + esc(duree(z.attenteH))) : '');
     const tete = c => '<div class="haut"><span><span class="etiq">' + esc(PLATS[c.platform] || c.platform) + '</span></span><span><div class="prix">' + (c.fee != null ? esc(euros(c.fee)) : '?') + '</div>' + prixImmediat(c) + '</span></div><div class="trajet">' + trajetHtml(c) + '</div>';
@@ -2842,12 +2846,26 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     let router=null;try{router=Hub.cachedRouter(window.CPTransportWalking?.createRouter({fetcher:regionalFetch,maxRequests:100,intervalMs:1100}),{storage:window.CPAccount?.storage});}catch(_){}
     let next=0,active=0;const done=new Set();
     let limite=tasks.filter(t=>Number(t.label.split(' ')[1])<6).length;
-    const pump=()=>{while(box.isConnected&&active<2&&next<limite){const task=tasks[next++];active++;session.start(task.label);}};
+    // 27/12/2026 (Laurent : « ça bloque légèrement et ça saccade ») : une recherche à la fois, et aucun
+    // affichage pendant que la fiche défile.
+    let dernierGeste=0,minuterieAffichage=null;const attente=new Map();
+    box.closest?.('.feuilleBoite')?.addEventListener('scroll',()=>{dernierGeste=Date.now();},{passive:true});
+    const pump=()=>{while(box.isConnected&&active<1&&next<limite){const task=tasks[next++];active++;session.start(task.label);}};
     const plus=box.querySelector('details.misPlus');
     if(plus)plus.addEventListener('toggle',()=>{if(plus.open){limite=tasks.length;pump();}});
     const session=Hub.createSession({tasks,router,fareFor:leg=>window.CPTransportFareGrids?.fareFor(leg)||null,walkMaxKm:Number(lireLocal('cp_marche_max_km', 3.5)),timeoutMs:35000,
       providers:Hub.makeProviders(window,{fetcher:regionalFetch,regionalEndpoint:window.CP_REGIONAL_ROUTING_ENDPOINT,nationalGTFSResources:window.CP_NATIONAL_GTFS_RESOURCES||{},allowOTP:!!window.CP_OTP_ENDPOINT&&!!window.CPOTPClient?.buildQuery,otpEndpoint:window.CP_OTP_ENDPOINT,otpQuery:window.CPOTPClient?.buildQuery}),
       onUpdate:(label,v)=>{
+        if(!box.isConnected){session.dispose();return;}
+        attente.set(label,v);
+        const afficherQuandCalme=()=>{
+          minuterieAffichage=null;
+          if(Date.now()-dernierGeste<400){minuterieAffichage=setTimeout(afficherQuandCalme,400);return;}
+          for(const [l,vue] of attente){attente.delete(l);dessinerJonction(l,vue);}
+        };
+        if(!minuterieAffichage)afficherQuandCalme();
+      }});
+    const dessinerJonction=(label,v)=>{
         if(!box.isConnected){session.dispose();return;}
         const i=Number(label.split(' ')[1]),host=box.querySelector('[data-avant-transport="'+i+'"]');
         if(!host)return;
@@ -2872,8 +2890,13 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         if(v.done&&dayChoice)boutonJourneeAvant(m,x,dayChoice.check,host,dayChoice.confirmed);
         if(!host.childNodes.length)host.textContent=v.done?'Transport non confirmé : aucun trajet compatible trouvé.':'Recherche des transports réels…';
         if(v.done&&!done.has(label)){done.add(label);active--;pump();}
-      }});
-    avantSession=session;pump();
+    };
+    avantSession=session;
+    // La recherche ne démarre que lorsque la section arrive à l'écran.
+    if(typeof IntersectionObserver==='function'){
+      const veille=new IntersectionObserver(vues=>{if(vues.some(e=>e.isIntersecting)){veille.disconnect();if(avantSession===session)pump();}});
+      veille.observe(box);
+    }else pump();
   }
   function brancherAvants(){
     const precedents=detail.avants||[];
@@ -2902,6 +2925,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const candidates=RT.avants(missionAvecHoraires(missionForPlanning(m)),etat.missions.filter(estDisponible).map(missionAvecHoraires),etat.reglages,{acceptees:planningMissions().filter(x=>x.kind==='acceptee'),dureeSansPeageH,dureesAvant});
     detail.avants=candidates;
     const ligne=(l,v)=>'<div class="rd"><span>'+esc(l)+'</span><b>'+esc(v)+'</b></div>';
+    // 27/12/2026 (Laurent) : rien à proposer → pas de bloc (le repère reste, caché, pour la mise à jour suivante).
+    if(!detail.avants.length)return '<div id="missionsAvant" hidden></div>';
     return '<div class="carte" id="missionsAvant">'+titreSection('avant','Mission possible avant',detail.avants.length)+'<p class="doux">Livraison dans la fenêtre de disponibilité de la mission sélectionnée, à moins de '+esc(etat.reglages?.rayon_retour_km??60)+' km du départ, jonction et marge comprises, classées par gain horaire estimé. Toutes plateformes activées. Présélection estimative : horaires et prix des transports à confirmer.</p>'+
       (detail.avants.length?toutesMissions(detail.avants.map((x,i)=>{
         const c=x.mission,l=x.liaison;
@@ -2963,6 +2988,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     $('feuilleContenu').innerHTML = `<div class="doux"><span class="etiq">${esc(PLATS[m.platform])}</span> <span class="verif">${esc(verifPast(m))}</span> n° ${esc(m.external_id)}${m.validation === 'non_validee' ? ' · lecture non validée : vérifie sur le site' : ''}${verifFiche(m) ? '<br>🕒 ' + esc(verifFiche(m)) : ''}</div>
       <h2 id="feuilleTitre" class="trajet" style="font-size:20px">${esc(trajet(m))}</h2>
       <div class="ficheprix">${m.fee != null ? '<b>' + esc(euros(m.fee)) + '</b> ' : ''}${prixImmediat(m)}</div>
+      ${(m.price_history || []).length ? bk('bkKm', 'PRIX', 'Premier prix : <b>' + esc(euros(m.price_history[0].de)) + '</b> · dernier prix : <b>' + esc(euros(m.price_history[m.price_history.length - 1].a)) + '</b>') : ''}
       ${devisAccepte(m) ? '<div style="background:#c9f2cf;color:#173;border-radius:8px;padding:6px 10px;margin:6px 0;font-weight:600">✅ Devis accepté</div>' : dv && !dv.accepte && m.kind !== 'acceptee' ? `<div style="background:#ffe8a3;color:#222;border-radius:8px;padding:6px 10px;margin:6px 0;font-weight:600">📝 Devis envoyé · n° ${esc(dv.n)} (envoyé, en attente)${dv.total != null ? ' · total ' + esc(euros(dv.total)) : ''}</div>` : ''}
       ${m.kind === 'acceptee' && m.status !== 'annulee' ? '<button id="btnRetirer" class="second" type="button">Masquer de l’Agenda</button>' : ''}
       ${lienDevis(m) ? `<a href="${esc(lienAppliHiflow() || lienDevis(m))}"${lienAppliHiflow() ? '' : ' target="_blank" rel="noopener"'} id="lienDevis" data-numero="${esc(m.external_id)}"><button style="width:100%;margin:4px 0 2px">📱 Faire le devis dans l’application Hiflow</button></a><p class="doux" style="margin:0 0 8px">Mission n° <b>${esc(m.external_id)}</b> (copié en touchant le bouton) · ${esc(trajet(m))}</p>` : ''}
@@ -2977,7 +3003,6 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       ${m.kind === 'acceptee' ? blocHistorique(m) : ''}
       ${m.status === 'annulee' || m.status === 'terminee' || (m.kind === 'acceptee' && missionPassee(m)) ? '' : blocAvants(m) + blocRetours(m)}
       ${m.vehicle && /[ée]lectri|\bev\b|\bbev\b/i.test(String(m.vehicle.energy || '')) ? `<div class="carte"><b>🔌 Véhicule électrique : calculer la charge</b><p class="doux" style="margin:4px 0">Le prix et le temps de charge dépendent de la voiture, de la borne et de l’itinéraire : ces sites les calculent (l’appli ne les connaît pas).</p><span class="liensTr"><a href="https://abetterrouteplanner.com/">⚡ A Better Routeplanner</a><a href="https://fr.chargemap.com/">🗺️ Chargemap (bornes et prix)</a>${(m.origin_address || m.from_city) && (m.destination_address || m.to_city) ? `<a href="${esc('https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(m.origin_address || m.from_city + ' ' + (m.from_department || '')) + '&destination=' + encodeURIComponent(m.destination_address || m.to_city + ' ' + (m.to_department || '')))}">📍 Itinéraire Google Maps</a>` : ''}</span></div>` : ''}
-      ${(m.price_history || []).length ? bk('bkKm', 'PRIX', 'Premier prix : <b>' + esc(euros(m.price_history[0].de)) + '</b> · dernier prix : <b>' + esc(euros(m.price_history[m.price_history.length - 1].a)) + '</b>') : ''}
       ${m.platform === 'Hiflow' && lienAppliHiflow() ? `<a href="${esc(lienAppliHiflow())}" class="lienAppli" data-numero="${esc(m.external_id)}"><button style="width:100%;margin-top:6px">📱 Ouvrir l’application Hiflow</button></a>` : (lienAppliAutre(m.platform, lien) ? `<a href="${esc(lienAppliAutre(m.platform, lien))}"><button style="width:100%;margin-top:6px">📱 Ouvrir l’application ${esc(PLATS[m.platform])}</button></a>` : `<a href="${esc(lien)}" target="_blank" rel="noopener"><button style="width:100%;margin-top:6px">Ouvrir sur ${esc(PLATS[m.platform])}</button></a>`)}`;
     for (const a of document.querySelectorAll('#feuilleContenu [data-numero]')) a.addEventListener('click', () => { try { navigator.clipboard && navigator.clipboard.writeText(a.dataset.numero).then(() => toast('N° ' + a.dataset.numero + ' copié : colle-le dans la recherche de l’application Hiflow'), () => {}); } catch (_) {} });
     for (const b of document.querySelectorAll('#feuilleContenu [data-suite]')) b.addEventListener('click', () => { const z = etat.missions.find(x => x.platform === m.platform && String(x.external_id) === b.dataset.suite); if (z) detail(z); });
