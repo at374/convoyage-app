@@ -865,3 +865,11 @@ button.cp-hub-axe[aria-pressed="false"],button.cp-hub-h[aria-pressed="false"],bu
 .bandeauL span{flex:1;padding:7px 2px;white-space:nowrap}
 .bandeauL b{font-size:16px}
 .blAvant{background:#faeeda;color:#633806}.blApres{background:#e6f1fb;color:#0c447c}.blRetour{background:#eaf3de;color:#27500a}
+
+/* Titres de section avant / à la suite / retour dans la fiche mission (style D) */
+html:root #feuilleContenu h2.titreSection{display:flex;align-items:center;gap:12px;margin:14px 0 10px;padding:12px 14px;border-radius:12px 12px 0 0;border-bottom:6px solid;font-size:1.3rem;line-height:1.25;font-weight:900;text-shadow:none}
+h2.titreSection i{font-style:normal;font-size:1.6rem;flex:none}
+h2.titreSection small{display:block;font-size:.9rem;font-weight:600}
+html:root #feuilleContenu h2.ts-avant{background:#faeeda;color:#633806;border-color:#ef9f27}
+html:root #feuilleContenu h2.ts-apres{background:#e6f1fb;color:#0c447c;border-color:#378add}
+html:root #feuilleContenu h2.ts-retour{background:#eaf3de;color:#27500a;border-color:#639922}

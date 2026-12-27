@@ -2524,6 +2524,12 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const reste = cartes.slice(6);
     return cartes.slice(0, 6).join('') + (reste.length ? '<details class="misDetail misPlus"><summary>Voir les ' + reste.length + ' autre' + (reste.length > 1 ? 's' : '') + ' mission' + (reste.length > 1 ? 's' : '') + '</summary>' + reste.join('') + '</details>' : '');
   }
+  // 27/12/2026 (Laurent, style D, mêmes couleurs que le bandeau des étiquettes) : grands titres de section.
+  function titreSection(type, texte, nombre) {
+    const icone = { avant: '←', apres: '→', retour: '🏠' }[type];
+    const combien = nombre ? nombre + (nombre > 1 ? ' missions' : ' mission') : 'aucune mission';
+    return '<h2 class="titreSection ts-' + type + '"><i aria-hidden="true">' + icone + '</i><span>' + texte + '<small>' + combien + '</small></span></h2>';
+  }
   function blocRetours(m) {
     const acceptees = planningMissions().filter(x => x.kind === 'acceptee');
     const res = RT.retours(missionAvecHoraires(missionForPlanning(m)), etat.missions.filter(estDisponible).map(missionAvecHoraires), etat.reglages, { acceptees: m.kind === 'acceptee' ? acceptees : acceptees.concat([m]) });
@@ -2602,7 +2608,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const ecartes = [[res.autreJour, 'un autre jour'], [res.tropTot, 'partent trop tôt'], [res.conflits, 'chevauchent ton agenda'], [res.horsZone, 'trop loin'], [res.tropTard, 'attente trop longue'], [res.passees, 'déjà passées']].filter(([k]) => k).map(([k, t]) => k + ' ' + t).join(', ');
     return `<div class="carte" id="retours">
       <p class="doux">Départ à moins de ${esc(r.rayon_retour_km ?? 60)} km de ${esc(m.to_city ? lieu(m, 'destination') : 'l’arrivée')}, même jour que l’arrivée, moyen de transport le moins cher qui arrive à temps (covoiturage, bus, train…, estimations), marge de sécurité ${esc(r.marge_minutes ?? 60)} min${res.finSource && res.finSource.estimee ? ', heure de livraison estimée' : ''}. Toutes plateformes.</p>
-      ${(n || extras.length) ? (() => { const L = res.compatibles.map((x, i) => [x, i]).concat(extras.map((x, k) => [x, baseIdx + k])), prox = L.filter(([x]) => estProche(x)), rappr = L.filter(([x]) => !estProche(x) && x.rapprocheKm >= 50), suite = L.filter(([x]) => !estProche(x) && !(x.rapprocheKm >= 50)), T = s => '<h2>' + s + '</h2>'; return (prox.length ? T('Retour possible vers le domicile') + toutesMissions(prox.map(([x, i]) => item(x, i))) : '') + (rappr.length ? T('Te rapproche de chez toi') + toutesMissions(rappr.map(([x, i]) => item(x, i))) : '') + (suite.length ? T('Mission à la suite possible') + toutesMissions(suite.map(([x, i]) => item(x, i))) : ''); })() : '<p>Aucun retour compatible pour l’instant.</p>'}
+      ${(n || extras.length) ? (() => { const L = res.compatibles.map((x, i) => [x, i]).concat(extras.map((x, k) => [x, baseIdx + k])), prox = L.filter(([x]) => estProche(x)), rappr = L.filter(([x]) => !estProche(x) && x.rapprocheKm >= 50), suite = L.filter(([x]) => !estProche(x) && !(x.rapprocheKm >= 50)), T = (s, type, nb) => titreSection(type, s, nb); return (prox.length ? T('Retour domicile', 'retour', prox.length) + toutesMissions(prox.map(([x, i]) => item(x, i))) : '') + (rappr.length ? T('Te rapproche de chez toi', 'apres', rappr.length) + toutesMissions(rappr.map(([x, i]) => item(x, i))) : '') + (suite.length ? T('Mission à la suite possible', 'apres', suite.length) + toutesMissions(suite.map(([x, i]) => item(x, i))) : ''); })() : '<p>Aucun retour compatible pour l’instant.</p>'}
       ${res.dateInconnue.length ? `<p class="doux">À vérifier (horaire non fourni) :</p>${toutesMissions(res.dateInconnue.map((x, i) => item(x, n + i)))}` : ''}
       ${ecartes ? `<p class="doux">Écartées : ${esc(ecartes)}.</p>` : ''}
       <p class="doux">Rien n’est réservé : ouvre la mission sur sa plateforme pour la prendre.</p></div>`;
@@ -2848,7 +2854,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const candidates=RT.avants(missionAvecHoraires(missionForPlanning(m)),etat.missions.filter(estDisponible).map(missionAvecHoraires),etat.reglages,{acceptees:planningMissions().filter(x=>x.kind==='acceptee'),dureeSansPeageH,dureesAvant});
     detail.avants=candidates;
     const ligne=(l,v)=>'<div class="rd"><span>'+esc(l)+'</span><b>'+esc(v)+'</b></div>';
-    return '<div class="carte" id="missionsAvant"><h2>Mission avant possible</h2><p class="doux">Livraison dans la fenêtre de disponibilité de la mission sélectionnée, à moins de '+esc(etat.reglages?.rayon_retour_km??60)+' km du départ, jonction et marge comprises, classées par gain horaire estimé. Toutes plateformes activées. Présélection estimative : horaires et prix des transports à confirmer.</p>'+
+    return '<div class="carte" id="missionsAvant">'+titreSection('avant','Mission possible avant',detail.avants.length)+'<p class="doux">Livraison dans la fenêtre de disponibilité de la mission sélectionnée, à moins de '+esc(etat.reglages?.rayon_retour_km??60)+' km du départ, jonction et marge comprises, classées par gain horaire estimé. Toutes plateformes activées. Présélection estimative : horaires et prix des transports à confirmer.</p>'+
       (detail.avants.length?toutesMissions(detail.avants.map((x,i)=>{
         const c=x.mission,l=x.liaison;
         return '<div class="retourBloc"><button type="button" class="retour'+clsPlat(c.platform)+'" data-avant="'+i+'">'+plaqueW(c)+
