@@ -69,6 +69,13 @@
     // La géométrie IGN « polyline » est au format précision 5.
     return { distanceKm: Math.round(j.distance / 100) / 10, durationMinutes: Math.ceil(j.duration / 60), polyline: j.geometry, peage: null };
   }
+  // Secours quand Valhalla ne donne pas de trajet sans péage : IGN en interdisant les autoroutes.
+  async function ignSansAutoroute(fetcher, a, b) {
+    const contrainte = encodeURIComponent(JSON.stringify({ constraintType: 'banned', key: 'wayType', operator: '=', value: 'autoroute' }));
+    const j = await lireJson(fetcher, IGN + '?resource=bdtopo-osrm&profile=car&optimization=fastest&distanceUnit=meter&timeUnit=second&geometryFormat=polyline&start=' + a.lng + ',' + a.lat + '&end=' + b.lng + ',' + b.lat + '&constraints=' + contrainte);
+    if (!j?.geometry || !(j.distance > 0)) throw new Error('Aucun itinéraire trouvé');
+    return { distanceKm: Math.round(j.distance / 100) / 10, durationMinutes: Math.ceil(j.duration / 60), polyline: j.geometry };
+  }
   async function estimate(opts) {
     if (!opts) throw new Error('Trajet non précisé');
     const fetcher = opts.fetcher || ((...a) => root.fetch(...a));
@@ -77,10 +84,16 @@
     try { route = await valhalla(fetcher, a, b, false); }
     catch (_) { route = await ign(fetcher, a, b); source = 'IGN Géoplateforme'; }
     let sansPeage = null;
-    if (route.peage) {
+    // Toujours chercher un trajet sans péage, y compris quand l'existence d'un péage est inconnue (secours IGN).
+    if (route.peage !== false) {
       const libre = await valhalla(fetcher, a, b, true).catch(() => null);
       // Un « sans péage » qui passe encore par un péage n'est pas présenté.
       if (libre && !libre.peage) sansPeage = { distanceKm: libre.distanceKm, durationMinutes: libre.durationMinutes, polyline: libre.polyline };
+      else {
+        const sec = await ignSansAutoroute(fetcher, a, b).catch(() => null);
+        // Un tracé identique au trajet rapide signifie que l'interdiction n'a pas été prise en compte.
+        if (sec && sec.polyline !== route.polyline) sansPeage = { ...sec, sansAutoroute: true };
+      }
     }
     return { sansPeage, polyline: route.polyline, distanceKm: route.distanceKm, durationMinutes: route.durationMinutes,
       toll: { status: route.peage === false ? 'aucun_peage' : 'prix_inconnu' }, fare: { status: 'non_applicable' }, source, priceIsGuaranteed: false };
