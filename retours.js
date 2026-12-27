@@ -273,6 +273,22 @@
     return res.sort((a,b)=>v(b,'parHeure')-v(a,'parHeure')||v(b,'net')-v(a,'net')||a.liaison.cout-b.liaison.cout||b.arrivee-a.arrivee);
   }
   // Total d'une chaîne de missions : chaque liaison comptée une fois, le retour au domicile seulement après la dernière.
+  // Bandeau des étiquettes (Laurent, 27/12/2026) : nombre de missions possibles avant, après, et de retours
+  // (missions « après » qui arrivent à 50 km ou moins du domicile). Mêmes règles « même jour » que la fiche.
+  function compterLiaisons(source, disponibles, reglages, acceptees = [], options = {}) {
+    const res = retours(source, disponibles, reglages, { ...options, acceptees: source.kind === 'acceptee' ? acceptees : acceptees.concat([source]) });
+    const fin = res.finSource && res.finSource.t ? res.finSource.t : Date.parse(source.delivery_end || source.delivery_start || '');
+    const jour = Number.isFinite(fin) ? jourParis(fin) : '';
+    const memeJour = x => {
+      if (!jour || (x.arrivee != null && jourParis(x.arrivee) !== jour)) return false;
+      const z = x.mission, a = Date.parse(z.pickup_start || z.pickup_end || z.delivery_start || ''), b = Date.parse(z.pickup_end || z.pickup_start || z.delivery_start || '');
+      return Number.isFinite(a) && Number.isFinite(b) && jour >= jourParis(a) && jour <= jourParis(b);
+    };
+    const suites = res.compatibles.filter(memeJour);
+    const retour = suites.filter(x => x.retourDomicileKm != null && x.retourDomicileKm <= 50).length;
+    const avant = avants(source, disponibles, reglages, { ...options, acceptees: acceptees.filter(x => cle(x) !== cle(source)) }).length;
+    return { avant, apres: suites.length - retour, retour };
+  }
   function totalChaine(etapes, reglages) {
     let net = 0;
     for (let i = 0; i < etapes.length; i++) {
@@ -289,7 +305,7 @@
     const out = {}; for (const m of acceptees) out[cle(m)] = retours(m, dispo, reglages, { acceptees }).compatibles.length;
     return out;
   }
-  const api = { debutPriseEnCharge, ouverture, verifierJourneeAvant, verifierJonctionAvant, margeJonction, limiteAvant, avants, retours, totalChaine, resumeAgenda, jourFerie, fin, debut, domicile, DEFAUTS, cle };
+  const api = { debutPriseEnCharge, ouverture, verifierJourneeAvant, verifierJonctionAvant, margeJonction, limiteAvant, avants, retours, compterLiaisons, totalChaine, resumeAgenda, jourFerie, fin, debut, domicile, DEFAUTS, cle };
   root.CPRetours = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

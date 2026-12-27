@@ -1130,9 +1130,58 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   // immédiate) : badge réservé aux missions disponibles Hiflow qui ont ce prix fixé.
   const prixImmediat = m => (m.platform === 'Hiflow' && m.kind !== 'acceptee' && m.fees && m.fees.prix_reservation_immediate != null)
     ? '<span class="immediat" title="Réservation immédiate Hiflow : ce prix est validable tout de suite, sans devis à attendre">⚡ Immédiat</span>' : '';
+  // 27/12/2026 (Laurent, style D) : bandeau « avant / après / retour » en haut des étiquettes. La carte réserve un
+  // emplacement ; les comptes sont calculés ensuite par petits lots, sans bloquer l'écran ni déplacer la lecture.
+  const liaisonsAFaire = new Map(), liaisonsConnues = new Map();
+  let liaisonsTimer = null;
+  const cleLiaisons = m => [m.platform, m.external_id, m.kind].map(x => String(x ?? '')).join('|').replace(/[^\w|.-]/g, '_');
+  function bandeauLiaisons(m) {
+    if (m.status === 'annulee' || m.status === 'terminee' || (m.kind === 'acceptee' && missionPassee(m))) return '';
+    const k = cleLiaisons(m);
+    liaisonsAFaire.set(k, m);
+    if (liaisonsTimer === null) liaisonsTimer = setTimeout(remplirBandeaux, 60);
+    return '<div class="bandeauL" data-bl="' + k + '"></div>';
+  }
+  function htmlBandeau(c) {
+    const s = (n, mot) => n > 1 ? mot + 's' : mot;
+    return (c.avant ? '<span class="blAvant">← <b>' + c.avant + '</b> avant</span>' : '') +
+      (c.apres ? '<span class="blApres"><b>' + c.apres + '</b> après →</span>' : '') +
+      (c.retour ? '<span class="blRetour">🏠 <b>' + c.retour + '</b> ' + s(c.retour, 'retour') + '</span>' : '');
+  }
+  function remplirBandeaux() {
+    liaisonsTimer = null;
+    const debut = Date.now(), poses = [];
+    let dispo = null, acceptees = null, signature = null;
+    for (const [k, m] of liaisonsAFaire) {
+      const places = document.querySelectorAll('[data-bl="' + k + '"]');
+      if (places.length) {
+        if (!dispo) {
+          acceptees = planningMissions().filter(x => x.kind === 'acceptee');
+          dispo = etat.missions.filter(estDisponible).map(missionAvecHoraires);
+          signature = [etat.chargeLe, dispo.length, acceptees.length, JSON.stringify(etat.reglages || {})].join('#');
+        }
+        let c = liaisonsConnues.get(k);
+        if (!c || c.signature !== signature || Date.now() - c.le > 120000) {
+          try { c = { signature, le: Date.now(), html: htmlBandeau(RT.compterLiaisons(missionAvecHoraires(missionForPlanning(m)), dispo, etat.reglages, acceptees)) }; }
+          catch (_) { c = { signature, le: Date.now(), html: '' }; }
+          liaisonsConnues.set(k, c);
+        }
+        poses.push([places, c.html]);
+      }
+      liaisonsAFaire.delete(k);
+      if (Date.now() - debut > 25) break;
+    }
+    const changes = poses.filter(([places, html]) => Array.from(places).some(p => p.innerHTML !== html));
+    if (changes.length) {
+      const ancres = ancreLectureMissions();
+      for (const [places, html] of changes) for (const p of places) p.innerHTML = html;
+      restaurerLectureMissions(ancres);
+    }
+    if (liaisonsAFaire.size) liaisonsTimer = setTimeout(remplirBandeaux, 30);
+  }
   function carteMission(m, i, extra, datesHtml) {
     const r = renta(m), reste = m.kind === 'acceptee' ? null : heuresRestantes(m);
-    return `<button class="mission${clsPlat(m.platform)}${estPassee(m) ? ' passe' : ''}${reste != null && reste > 0 && reste < SEUIL_URGENT_H && !estPassee(m) ? ' urgent' : ''}" data-i="${i}">
+    return `<button class="mission${clsPlat(m.platform)}${estPassee(m) ? ' passe' : ''}${reste != null && reste > 0 && reste < SEUIL_URGENT_H && !estPassee(m) ? ' urgent' : ''}" data-i="${i}">${typeof bandeauLiaisons === 'function' ? bandeauLiaisons(m) : ''}
       <div class="haut"><span><span class="etiq">${esc(PLATS[m.platform] || m.platform)}</span>${' <span class="verif">' + esc(verifPast(m)) + '</span>'}</span>
       <span><div class="prix">${m.fee != null ? esc(euros(m.fee)) : '—'}</div>${prixImmediat(m)}${prixVar(m)}${prixKm(m, r)}</span></div>
       ${reste != null && reste > 0 && reste < SEUIL_URGENT_H && !estPassee(m) ? `<div class="urgence">⏳ Plus que ${esc(reste < 1 ? Math.max(1, Math.round(reste * 60)) + ' min' : Math.round(reste) + ' h')} pour la faire</div>` : ''}<div class="trajet">${trajetHtml(m)}</div>${adrHtml(m)}

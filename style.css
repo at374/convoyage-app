@@ -858,3 +858,10 @@ summary.mjTrC::-webkit-details-marker{display:none}
 .cp-hub-heures .cp-hub-ordre{white-space:pre-line;padding:8px 2px;min-width:0}
 .cp-hub-jour{grid-column:1/-1;font-size:.8rem;opacity:.8}
 button.cp-hub-axe[aria-pressed="false"],button.cp-hub-h[aria-pressed="false"],button.cp-hub-duree[aria-pressed="false"]{background:transparent!important;color:inherit!important;box-shadow:none!important}
+
+/* Bandeau avant / après / retour des étiquettes mission (style D) */
+.bandeauL{display:flex;margin:-12px -14px 10px;border-radius:13px 13px 0 0;overflow:hidden;text-align:center;font-size:13px;font-weight:600}
+.bandeauL:empty{display:none}
+.bandeauL span{flex:1;padding:7px 2px;white-space:nowrap}
+.bandeauL b{font-size:16px}
+.blAvant{background:#faeeda;color:#633806}.blApres{background:#e6f1fb;color:#0c447c}.blRetour{background:#eaf3de;color:#27500a}
