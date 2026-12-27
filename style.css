@@ -633,7 +633,7 @@ html:root[data-style]:not([data-style="classique"]) #ecran[data-vue="reglages"] 
 .plat-DeliveryCar .etiq:not(.ok):not(.ko):not(.nv) { background: var(--pf-DeliveryCar-bd); color: #fff; }
 
 /* Hub transports (13/11/2026) : cartes unifiées, lisibles sur Android */
-.cp-hub{margin:8px 0 12px;display:grid;gap:10px}
+.cp-hub{margin:8px 0 12px;display:grid;gap:10px;align-content:start}
 .cp-hub-progress{margin:0;font-size:.9em;color:var(--doux)}
 /* 22/11/2026 : badge affiché pendant la recherche, à la place des cartes (voir app.js, afficherRecherche). */
 .cp-hub-recherche{margin:8px 0 12px;padding:10px 14px;border-radius:12px;background:#b8860b;color:#fff;font-weight:700;display:grid;gap:6px}
