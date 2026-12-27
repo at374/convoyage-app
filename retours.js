@@ -103,12 +103,21 @@
   // restent contraignants. Une durée estimée ne vaut jamais confirmation.
   // Créneaux datés et vérifiés à l'adresse exacte. [] = fermé, absence = inconnu.
   // Les heures locales sont converties en timestamps par la source, pas ici.
+  // Formats créés une seule fois et résultats gardés : ces fonctions sont appelées des
+  // milliers de fois par affichage, et créer un format Intl est très coûteux sur téléphone.
+  let fmtParties=null,fmtHeure=null,fmtJourNom=null;
+  const memoHeure=new Map(),memoParis=new Map(),memoJourNom=new Map();
+  function garde(memo,cle,calcul){let v=memo.get(cle);if(v===undefined){v=calcul();if(memo.size>20000)memo.clear();memo.set(cle,v);}return v;}
+  const heureMinute=t=>garde(memoHeure,t,()=>(fmtHeure||=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})).format(new Date(t)));
+  const jourSemaine=t=>garde(memoJourNom,t,()=>(fmtJourNom||=new Intl.DateTimeFormat('fr-FR',{weekday:'long',timeZone:'Europe/Paris'})).format(new Date(t)).toLowerCase());
   function parisHeure(day,hhmm) {
-    const [y,mo,d]=day.split('-').map(Number),[h,mi]=hhmm.split(':').map(Number);
-    const cible=Date.UTC(y,mo-1,d,h,mi),fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-    let t=cible;
-    for(let i=0;i<3;i++){const p=Object.fromEntries(fmt.formatToParts(new Date(t)).map(x=>[x.type,x.value]));const local=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day),Number(p.hour),Number(p.minute));t=cible-(local-t);}
-    return t;
+    return garde(memoParis,day+' '+hhmm,()=>{
+      const [y,mo,d]=day.split('-').map(Number),[h,mi]=hhmm.split(':').map(Number);
+      const cible=Date.UTC(y,mo-1,d,h,mi),fmt=(fmtParties||=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}));
+      let t=cible;
+      for(let i=0;i<3;i++){const p=Object.fromEntries(fmt.formatToParts(new Date(t)).map(x=>[x.type,x.value]));const local=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day),Number(p.hour),Number(p.minute));t=cible-(local-t);}
+      return t;
+    });
   }
   function ouverture(m,side,at,limit=Infinity) {
     if(!Number.isFinite(at)||at>limit)return {t:null,confirme:false};
@@ -123,7 +132,7 @@
       }
       return {t:Number.isFinite(t)?t:null,confirme:record.verifie===true&&Number.isFinite(t)};
     }
-    const nom=new Intl.DateTimeFormat('fr-FR',{weekday:'long',timeZone:'Europe/Paris'}).format(new Date(at)).toLowerCase();
+    const nom=jourSemaine(at);
     const sens=side==='origin'?'depart':'arrivee', jours=m.horaires?.[sens]?.jours;
     if(jours&&Object.prototype.hasOwnProperty.call(jours,nom)){
       const plages=jours[nom];
@@ -145,7 +154,7 @@
     if(Number.isFinite(explicite))return {t:explicite,estimee:false};
     const debutMs=Date.parse(m.pickup_start||''),finRetrait=Date.parse(m.pickup_end||m.pickup_start||''),echeance=Date.parse(m.delivery_end||'');
     if(!Number.isFinite(debutMs)||!Number.isFinite(echeance))return fin(m);
-    const heure=t=>new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(t));
+    const heure=heureMinute;
     if(heure(debutMs)!=='00:00'||heure(echeance)!=='23:59')return fin(m);
     const km=n(m.distance_km),h=n(m.duree_h)??(km>0?km/C.VITESSE_CONDUITE+0.5:null);
     if(!(h>0))return null;
@@ -166,12 +175,11 @@
   // Une heure explicite de la plateforme reste la borne minimale.
   function debutPriseEnCharge(m) {
     const t=debut(m);if(t==null)return null;
-    const fmt=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-    if(fmt.format(new Date(t))!=='00:00')return t;
+    if(heureMinute(t)!=='00:00')return t;
     const record=m.horaires_ouverture?.origin?.[jourParis(t)];
     if(record&&(record.verifie===true||record.indicatif===true)&&Array.isArray(record.creneaux))return t;
     // 09h00 par défaut seulement si aucun horaire réel n'est connu ; reste non confirmé.
-    for(let i=1;i<=12;i++){const candidate=t+i*H;if(fmt.format(new Date(candidate))==='09:00')return candidate;}
+    for(let i=1;i<=12;i++){const candidate=t+i*H;if(heureMinute(candidate)==='09:00')return candidate;}
     return t+9*H;
   }
   function limiteAvant(source, dureeSansPeageH) {

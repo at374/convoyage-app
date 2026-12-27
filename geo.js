@@ -147,7 +147,13 @@
 
   // Normalisation réservée aux noms de communes (ligatures, apostrophes échappées, CEDEX).
   const countrySuffix = /\s*\(\s*(FR|AL|AD|AT|BE|BA|BG|BY|CH|CY|CZ|DE|DK|EE|ES|FI|GB|GR|HR|HU|IE|IS|IT|LI|LT|LU|LV|MC|MD|ME|MK|MT|NL|NO|PL|PT|RO|RS|RU|SE|SI|SK|SM|TR|UA|VA|XK)\s*\)\s*$/i;
+  const communeMemo = new Map();
   const normCommune = s => {
+    const cle = String(s || ''); let v = communeMemo.get(cle);
+    if (v === undefined) { v = normCommuneBrut(cle); if (communeMemo.size > 20000) communeMemo.clear(); communeMemo.set(cle, v); }
+    return v;
+  };
+  const normCommuneBrut = s => {
     const raw = String(s || '').replace(countrySuffix, '').replace(/\s*\(\s*(?:\d{2,5}|2[AB])\s*\)\s*$/, '')
       .replace(/\\(?=['’])/g, '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae')
       .replace(/\bFrance\s*$/i, '').replace(/\bCEDEX(?:\s*\d{1,2})?\s*$/i, '').trim();
@@ -524,24 +530,25 @@
     const retenus = list.filter((v, i) => rangs[i] === meilleur);
     return retenus.length === 1 ? retenus[0] : null;
   }
+  const codesPays = new Set('FR AL AD AT BE BA BG BY CH CY CZ DE DK EE ES FI GB GR HR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SK SM TR UA VA XK'.split(' '));
+  const nomsPays = {france:'FR', allemagne:'DE', germany:'DE', deutschland:'DE', italie:'IT', italy:'IT', italia:'IT', suisse:'CH', switzerland:'CH', schweiz:'CH', svizzera:'CH', belgique:'BE', belgium:'BE', espagne:'ES', spain:'ES', luxembourg:'LU', portugal:'PT', autriche:'AT', austria:'AT', 'pays bas':'NL', netherlands:'NL', 'royaume uni':'GB', 'united kingdom':'GB', monaco:'MC', andorre:'AD'};
+  const entreesPays = Object.entries(nomsPays);
   function paysMission(m, cote) {
     const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
-    const codes = new Set('FR AL AD AT BE BA BG BY CH CY CZ DE DK EE ES FI GB GR HR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SK SM TR UA VA XK'.split(' '));
-    const noms = {france:'FR', allemagne:'DE', germany:'DE', deutschland:'DE', italie:'IT', italy:'IT', italia:'IT', suisse:'CH', switzerland:'CH', schweiz:'CH', svizzera:'CH', belgique:'BE', belgium:'BE', espagne:'ES', spain:'ES', luxembourg:'LU', portugal:'PT', autriche:'AT', austria:'AT', 'pays bas':'NL', netherlands:'NL', 'royaume uni':'GB', 'united kingdom':'GB', monaco:'MC', andorre:'AD'};
     const legacyDriiveMe = String(m.platform || m.plateforme || '').toLowerCase() === 'driiveme' && !p.country_code && !m[pre + '_country_code'];
     for (const raw of [p.country_code, p.country, m[pre + '_country_code'], m[pre + '_country']]) {
       const t = String(raw || '').trim();
-      const code = codes.has(t.toUpperCase()) ? t.toUpperCase() : noms[norm(t)];
+      const code = codesPays.has(t.toUpperCase()) ? t.toUpperCase() : nomsPays[norm(t)];
       // Les anciens lecteurs DriiveMe forçaient France, même pour les adresses étrangères.
       if (code === 'FR' && legacyDriiveMe) continue;
       if (code) return code;
     }
     for (const raw of [m[cote + '_address'], p.address, m[pre + '_address']]) {
       const t = norm(raw || '');
-      for (const [name, code] of Object.entries(noms)) if (t === name || t.endsWith(' ' + name)) return code;
+      for (const [name, code] of entreesPays) if (t === name || t.endsWith(' ' + name)) return code;
     }
     const d = String(m[pre + '_department'] || '').trim().toUpperCase();
-    if (codes.has(d) && d !== 'FR') return d;
+    if (codesPays.has(d) && d !== 'FR') return d;
     const nom = m[pre + '_city'] || p.city;
     const suffix = String(nom || '').match(countrySuffix);
     if (suffix) return suffix[1].toUpperCase();

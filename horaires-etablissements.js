@@ -1,7 +1,8 @@
 // Cache d'horaires vérifiés par établissement, sans horaires génériques inventés.
 (function(root){
   'use strict';
-  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const normMemo=new Map();
+  const norm=s=>{const c=String(s||'');let v=normMemo.get(c);if(v===undefined){v=c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(normMemo.size>20000)normMemo.clear();normMemo.set(c,v);}return v;};
   function key(m,side,ref){
     const p=m?.[side]||{};
     const pre=side==='origin'?'from':'to';
