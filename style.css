@@ -892,4 +892,7 @@ html:root #feuilleContenu h2.ts-retour{background:#eaf3de;color:#27500a;border-c
 .cp-hub-tad-alerte a,.cp-hub-tad-alerte small{display:block;color:#fff;font-size:1em;margin-top:2px}
 
 /* 27/12/2026 : chaîne de missions repliée sous la carte */
-.misChaine>summary{font-weight:700;font-size:1.02rem;padding:10px 12px;border:2px dashed #c9a227;border-radius:12px;margin:6px 0 10px;cursor:pointer}
+.misChaine>summary{display:block;font-weight:700;font-size:1.05rem;line-height:1.35;text-align:center;padding:13px 14px;background:#6c3ad6;color:#fff;border:0;border-radius:14px;margin:8px 0 10px;cursor:pointer;list-style:none}
+.misChaine>summary::-webkit-details-marker{display:none}
+.misChaine>summary>span::after{content:' ▾'}
+.misChaine[open]>summary>span::after{content:' ▴'}

@@ -14,6 +14,13 @@
       }
     }).catch(() => {});
 
+  // Arrêts de chaque réseau : évite de télécharger et lire des réseaux sans arrêt près du trajet.
+  const transportStopGrid = new Map();
+  regionalFetch('data/grille-arrets.json')
+    .then(response => response.ok ? response.json() : null)
+    .then(grille => { for (const [file, entree] of Object.entries(grille || {})) transportStopGrid.set(file, entree); })
+    .catch(() => {});
+
   // Les estimations et résultats de transport sont conservés sur cet appareil.
   const transportReturnPlans = new Map();
   const transportViewCache = new Map();
@@ -2651,7 +2658,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       return bk('bkTr', '🔗 TOTAL DE LA CHAÎNE — ESTIMATION', ligne('Missions enchaînées', esc(best.nombre)) + ligne('Trajet', best.etapes.map(e => esc(e.mission.to_city || '?')).join(' → ')) + ligne('Net total', '≈ ' + esc(euros(best.net)), 'gras') + ligne('Compté', 'liaisons' + (best.retourCompris ? ' et retour au domicile' : ', retour au domicile inconnu')));
     };
     const chaine = (x, c, i) => { if (!(i < 4 && x.statut === 'compatible')) return ''; const arbre = suites(c, [m, c], 1); // 27/12/2026 (Laurent : « il n'y en a qu'une et c'est indiqué 2 ») : la chaîne est repliée, les missions du titre se suivent.
-      return arbre.length ? '<details class="misDetail misChaine"><summary>➕ Enchaîner d’autres missions après ' + esc(c.to_city || 'celle-ci') + '</summary>' + meilleureChaine(x, arbre) + arbre.map(s => suiteHtml(s, 1)).join('') + '</details>' : ''; };
+      return arbre.length ? '<details class="misDetail misChaine"><summary><span>Cliquez pour enchaîner<br>d’autres missions après ' + esc(c.to_city || 'celle-ci') + '</span></summary>' + meilleureChaine(x, arbre) + arbre.map(s => suiteHtml(s, 1)).join('') + '</details>' : ''; };
     const dernLiens = (() => { let k = -1; res.compatibles.slice(0, 6).forEach((z, q) => { if (z.liaison && z.liaison.km >= 2) k = q; }); return k; })();   // V211 : sites de transport une seule fois, sous la dernière étiquette
     // V271 : logo W et bandeau « Devis envoyé » aussi sur les cartes Retour / Suite possible
     const devisProp = c => (c && c.fees && c.fees.devis_numero && c.kind !== 'acceptee' && c.fees.devis_accepte !== 1) ? '<div style="background:#ffe8a3;color:#222;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:600">📝 Devis envoyé</div>' : '';
@@ -4519,7 +4526,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         // qui lui est réellement destiné ; les autres moteurs (tous avec un timeoutMs propre ≤ 85 000 ms) ne
         // sont pas affectés, Math.min() ne pouvant qu'autoriser plus de temps, jamais moins.
         const session=Hub.createSession({tasks:tasks.map(t=>cachedViews[t.label]?{...t,extraOnly:true}:t),router,fareFor,timeoutMs:35000,maxProviderMs:300000,walkMaxKm:Number(lireLocal('cp_marche_max_km', 3.5)),scooterRouter,scooter:{enabled:scooterOn,maxKm:Number(lireLocal('cp_trot_max_km', 10)),speedKmh:Number(lireLocal('cp_trot_vitesse_kmh',15))},
-          providers:Hub.makeProviders(window,{fetcher:hubFetch,feedSizes:transportFeedSizes,regionalEndpoint:window.CP_REGIONAL_ROUTING_ENDPOINT,
+          providers:Hub.makeProviders(window,{fetcher:hubFetch,feedSizes:transportFeedSizes,stopGrid:transportStopGrid,regionalEndpoint:window.CP_REGIONAL_ROUTING_ENDPOINT,
             nationalGTFSResources:window.CP_NATIONAL_GTFS_RESOURCES||{},ojpSession,
             onFrequencyWindows:({task:gtfsTask,network,windows})=>{
               const label=gtfsTask?.label;

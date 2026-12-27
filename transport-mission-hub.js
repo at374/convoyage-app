@@ -3441,7 +3441,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=vides-20261227');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=filtre-20261227');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -3606,6 +3606,18 @@ function makeProviders(r,opts={}){
   const cache=r.__cpHubFeedCache||(r.__cpHubFeedCache=new Map());
   if(!cache.__w){const o=cache.set.bind(cache);cache.set=(k,v)=>{o(k,v);trimMemoryCache(cache,lowMemoryDevice(r)?2:3);return cache;};cache.__w=true;}
   const inBounds=(p,b)=>p&&p.lat>=b[0]&&p.lon>=b[1]&&p.lat<=b[2]&&p.lon<=b[3];
+  // Un réseau n'est lu que s'il a un arrêt près du départ ET de l'arrivée (environ 15 km : au-delà de la trottinette).
+  // Sans grille, ou si le réseau a changé depuis qu'elle a été calculée, on ne filtre pas.
+  const casesParFichier=new Map();
+  const arretProche=(file,p)=>{
+   const entree=opts.stopGrid?.get(file);
+   if(!entree||entree[0]!==opts.feedSizes?.get(file))return true;
+   let cases=casesParFichier.get(file);
+   if(!cases){cases=new Set(entree[1].split(' '));casesParFichier.set(file,cases);}
+   const y=Math.floor(p.lat*20),x=Math.floor(p.lon*20);
+   for(let i=-3;i<=3;i++)for(let j=-4;j<=4;j++)if(cases.has((y+i)+','+(x+j)))return true;
+   return false;
+  };
   const toISO=(date,clock)=>{
    if(!/^\d{1,3}:[0-5]\d:[0-5]\d$/.test(clock||''))return null;
    const [h,m,s]=clock.split(':').map(Number);
@@ -3650,7 +3662,7 @@ function makeProviders(r,opts={}){
     },
     enabled:task=>!!queryWindow(task)&&(flexOnly
      ?nearTransportBounds(pt(task.from),bounds,3000)&&nearTransportBounds(pt(task.to),bounds,3000)
-     :inBounds(pt(task.from),bounds)&&inBounds(pt(task.to),bounds)),
+     :inBounds(pt(task.from),bounds)&&inBounds(pt(task.to),bounds)&&arretProche(file,pt(task.from))&&arretProche(file,pt(task.to))),
     disabledReason:'trajet hors zone du réseau local ou horaires manquants',
     // Préparation à l'avance : seulement le téléchargement (gardé sur le téléphone), sans lecture du fichier, pour ne jamais figer l'écran.
     prefetch:async()=>{

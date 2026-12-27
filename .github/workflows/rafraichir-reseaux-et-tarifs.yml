@@ -45,7 +45,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git add -- data/gtfs data/prix-recharge.json data/conso-electrique.json data/surveillance-tarifs.json docs/RAFRAICHISSEMENT-RESEAUX.md docs/SURVEILLANCE-TARIFS.md
+          python3 scripts/grille-arrets.py
+          git add -- data/grille-arrets.json data/gtfs data/prix-recharge.json data/conso-electrique.json data/surveillance-tarifs.json docs/RAFRAICHISSEMENT-RESEAUX.md docs/SURVEILLANCE-TARIFS.md
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
