@@ -873,3 +873,8 @@ h2.titreSection small{display:block;font-size:.9rem;font-weight:600}
 html:root #feuilleContenu h2.ts-avant{background:#faeeda;color:#633806;border-color:#ef9f27}
 html:root #feuilleContenu h2.ts-apres{background:#e6f1fb;color:#0c447c;border-color:#378add}
 html:root #feuilleContenu h2.ts-retour{background:#eaf3de;color:#27500a;border-color:#639922}
+
+/* 27/12/2026 (Laurent : « les prix immédiats n'apparaissent pas ») : montant affiché, plus lisible */
+.immediat { font-size: .9em; padding: 3px 8px; }
+.ficheprix { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; margin: 4px 0 8px; }
+.ficheprix:empty { display: none; }
