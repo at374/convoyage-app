@@ -896,3 +896,5 @@ html:root #feuilleContenu h2.ts-retour{background:#eaf3de;color:#27500a;border-c
 .misChaine>summary::-webkit-details-marker{display:none}
 .misChaine>summary>span::after{content:' ▾'}
 .misChaine[open]>summary>span::after{content:' ▴'}
+
+.ouverte{background:#e3f6e8;color:#14532d;border-radius:8px;padding:5px 9px;margin:6px 0;font-weight:700}.ouverte span{font-weight:400}
