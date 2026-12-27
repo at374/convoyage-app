@@ -1,7 +1,7 @@
 {
   "operator": "flixbus",
   "file": "national-flixbus-lyon-marseille.zip",
-  "sha256": "e1dccf4a3318765620cf0199f669057497878ba0a602b78a3cc62b89b394c90b",
+  "sha256": "2e201639d56699479076dd1e665fd2060b41840e64dead3abd0848da83cb6c68",
   "bytes": 140035,
   "bounds": [
     43.1,
@@ -26,7 +26,7 @@
     ],
     "lastServiceDate": "2027-06-19",
     "minimumValidityDays": 30,
-    "validityHorizonDays": 175,
+    "validityHorizonDays": 174,
     "validityWarning": null
   }
 }
