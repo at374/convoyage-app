@@ -1,6 +1,6 @@
 # Surveillance des tarifs officiels
 
-Exécution du 26/12/2026. 126 sources suivies, 79 lues.
+Exécution du 27/12/2026. 126 sources suivies, 77 lues.
 
 ## Sources modifiées, à relire
 
@@ -23,6 +23,8 @@ Exécution du 26/12/2026. 126 sources suivies, 79 lues.
 
 ## Sources injoignables depuis le serveur
 
+- https://eboutique.tisseo.fr/fr/produits/1-deplacement-pour-tous-occ : <urlopen error timed out>
+- https://lesit.bassinpompey.fr/tarifs/la-gamme-mixcites : HTTP Error 500: Internal Server Error
 - https://transportsdelain.fr/wp-content/uploads/Nouvelle-tarification-au-01032026-2.pdf : <urlopen error timed out>
 - https://www.autoroutes.sanef.com/sites/default/files/2026-01/2026_02-Grille-Sanef.pdf : HTTP Error 403: Forbidden
 - https://www.citibus.fr/titres/les-tickets-citibus/citi1-ticket-unite : HTTP Error 403: Forbidden
