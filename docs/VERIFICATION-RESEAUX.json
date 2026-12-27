@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-26T09:53:33.637Z",
- "ok": 1826,
- "expired": 7,
- "failed": 2,
+ "generatedAt": "2026-12-27T10:01:27.660Z",
+ "ok": 1799,
+ "expired": 6,
+ "failed": 3,
  "unchecked": 0,
- "total": 1835,
+ "total": 1808,
  "problems": [
   {
    "id": "pays_de_gex",
@@ -19,12 +19,6 @@
    "detail": "Dernière date de validité publiée : 20261220 ; aucun trajet validé"
   },
   {
-   "id": "bretagne-lila-presquile",
-   "file": "reseau-urbain-et-scolaire-lila-presqu-ile.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261218 ; aucun trajet validé"
-  },
-  {
    "id": "colette-saisies",
    "file": "colette-saisies.zip",
    "statut": "EXPIRÉ",
@@ -35,6 +29,12 @@
    "file": "envibus-antibes.zip",
    "statut": "EXPIRÉ",
    "detail": "Dernière date de validité publiée : 20261220 ; aucun trajet validé"
+  },
+  {
+   "id": "proximiti_bonneville",
+   "file": "proximiti-bonneville.zip",
+   "statut": "ÉCHEC",
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 0/317 courses ; arrêts dans emprise : 444/444 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20271212 ; emprise réelle : [45.922567, 6.183488, 46.215224, 6.515278]"
   },
   {
    "id": "idfm-idfm-operator-1047-route-idfm-c02469",
@@ -52,13 +52,13 @@
    "id": "idfm-idfm-1046",
    "file": "idfm-idfm-1046.zip",
    "statut": "ÉCHEC",
-   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 102/495 courses ; arrêts dans emprise : 322/322 ; courses actives avec deux arrêts : 102 ; dernière date publiée : 20270124 ; emprise réelle : [48.00672778886036, 1.3710627915334217, 49.147958558429266, 3.4094551756509444]"
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 121/506 courses ; arrêts dans emprise : 312/312 ; courses actives avec deux arrêts : 121 ; dernière date publiée : 20270125 ; emprise réelle : [48.00672778886036, 1.3710627915334217, 49.147958558429266, 3.4094551756509444]"
   },
   {
    "id": "idfm-idfm-71",
    "file": "idfm-idfm-71.zip",
    "statut": "ÉCHEC",
-   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 367/1676 courses ; arrêts dans emprise : 250/250 ; courses actives avec deux arrêts : 367 ; dernière date publiée : 20270124 ; emprise réelle : [48.427506301897594, 2.007537675249471, 49.26428583193278, 2.7594994877417056]"
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 430/1701 courses ; arrêts dans emprise : 250/250 ; courses actives avec deux arrêts : 430 ; dernière date publiée : 20270125 ; emprise réelle : [48.427506301897594, 2.007537675249471, 49.26428583193278, 2.7594994877417056]"
   }
  ],
  "fareGaps": [
@@ -170,7 +170,7 @@
   {
    "id": "skibus-courchevel-hiver",
    "file": "navettes-hivernales-skibus-courchevel.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 14 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 15 ligne(s))"
   },
   {
    "id": "meribus-navette-saisonniere",
@@ -481,6 +481,11 @@
    "id": "grand-est-fluo-moselle",
    "file": "reseau-interurbain-fluo-grand-est-moselle-57.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 423 ligne(s))"
+  },
+  {
+   "id": "bretagne-lila-presquile",
+   "file": "reseau-urbain-et-scolaire-lila-presqu-ile.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 117 ligne(s))"
   },
   {
    "id": "bretagne-obc-oust-broceliande",
@@ -1035,7 +1040,7 @@
   {
    "id": "skibus-courchevel",
    "file": "skibus-courchevel.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 14 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 15 ligne(s))"
   },
   {
    "id": "courchevel-cable",
@@ -1930,7 +1935,7 @@
   {
    "id": "idfm_paris",
    "file": "idfm-paris.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 263 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 244 ligne(s))"
   },
   {
    "id": "transilien_idf",
