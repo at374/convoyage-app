@@ -898,3 +898,5 @@ html:root #feuilleContenu h2.ts-retour{background:#eaf3de;color:#27500a;border-c
 .misChaine[open]>summary>span::after{content:' ▴'}
 
 .ouverte{background:#e3f6e8;color:#14532d;border-radius:8px;padding:5px 9px;margin:6px 0;font-weight:700}.ouverte span{font-weight:400}
+
+.filtresActifs{margin:6px 0}.filtresActifs>summary{display:block;list-style:none;cursor:pointer;padding:10px 14px;border:1px solid #c9a227;border-radius:14px;background:#2a2108;color:#f5d26b;font-weight:700}.filtresActifs>summary::-webkit-details-marker{display:none}.filtresActifs>summary::after{content:' ▾'}.filtresActifs[open]>summary::after{content:' ▴'}.filtresActifs>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}

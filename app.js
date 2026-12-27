@@ -1839,12 +1839,15 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     listeAffichee = l.concat(anciennes);
     const nonRevues = anciennes.length ? `<details class="plusFiltres"><summary>Delivery Car · ${anciennes.length} offre(s) non revue(s) au dernier balayage</summary><p class="doux">Disponibilité à vérifier dans Delivery Car.</p>${anciennes.map((m, i) => carteMission(m, l.length + i)).join('')}</details>` : '';
     const lesPuces = puces(q);
-    const htmlListe = `${lesPuces.n ? `<div id="puces" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${lesPuces.h}</div><p class="doux" id="compte">${l.length} mission(s) sur ${total} correspondent à tes filtres <button id="toutVoir" class="lienBouton">Tout afficher</button></p>` : ''}` +
+    const htmlListe = `${lesPuces.n ? `<details id="puces" class="filtresActifs"><summary>${lesPuces.n} filtre${lesPuces.n > 1 ? 's' : ''} actif${lesPuces.n > 1 ? 's' : ''}</summary><div>${lesPuces.h}</div></details><p class="doux" id="compte">${l.length} mission(s) sur ${total} correspondent à tes filtres <button id="toutVoir" class="lienBouton">Tout afficher</button></p>` : ''}` +
       (l.length ? (() => { let jr = ''; return l.slice(0,limite).map((m, i) => { let h = ''; { const d = dateListe(m); const j = Number.isFinite(d) ? new Date(d).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Date à préciser'; if (j !== jr) { h = '<div class="jour">' + esc(j) + '</div>'; jr = j; } } return h + carteMission(m, i); }).join(''); })() : `<div class="vide">${total ? 'Aucune mission ne correspond à tes filtres.' : 'Aucune mission reçue pour l’instant. Vérifie que l’extension de ton ordinateur est connectée à ton compte (Sources → Application téléphone).'}</div>`) + (l.length > limite ? `<p class="doux">${limite} missions affichées sur ${l.length}</p><button id="cpMissionsPlus" class="second" type="button">Afficher les ${Math.min(taillePage,l.length-limite)} missions suivantes</button>` : '') + nonRevues;
     // Identical refresh: keep existing cards, focus, expanded details and scroll.
     if (zoneListe.__cpRenderedHtml === htmlListe) return;
     zoneListe.innerHTML = htmlListe;
     zoneListe.__cpRenderedHtml = htmlListe;
+    // Filtres actifs repliés ; l'état ouvert est gardé quand la liste se redessine (ex. après le retrait d'un filtre).
+    const actifs = zoneListe.querySelector?.('#puces');
+    if (actifs) { actifs.open = zoneListe.__cpPucesOuvert === true; actifs.ontoggle = () => { zoneListe.__cpPucesOuvert = actifs.open; }; }
     for (const b of zoneListe.querySelectorAll('.mission')) b.onclick = () => detail(listeAffichee[Number(b.dataset.i)]);
     for (const b of zoneListe.querySelectorAll('[data-rm]')) b.onclick = ev => { ev.stopPropagation(); retirerPuce(b.dataset.rm); };
     const plus = $('cpMissionsPlus');
