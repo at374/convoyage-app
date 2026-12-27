@@ -3441,7 +3441,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=filtre-20261227');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=relais-20261227');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -3914,7 +3914,7 @@ function makeProviders(r,opts={}){
    const pickFeeds=task=>{
     const a=pt(task.from),b=pt(task.to);if(!a||!b)return [];
     const radius=Math.max(5000,(task.walkMaxMeters||0)*1.5);
-    const endpoints=point=>[...localNetworks,sncfFeed].filter(n=>nearTransportBounds(point,n[3],radius));
+    const endpoints=point=>[...localNetworks,sncfFeed].filter(n=>nearTransportBounds(point,n[3],radius)&&(n===sncfFeed||arretProche(n[2],point)));
     const departure=endpoints(a),arrival=endpoints(b);
     const reachesOtherEnd=(network,others)=>others.some(other=>other===network||
      r.CPGTFSFederation.bboxesNear?.(network[3],other[3])!==false);
@@ -3939,7 +3939,7 @@ function makeProviders(r,opts={}){
     // atteignable via le remplissage général par plafond (cap) juste en dessous.
     const closestAt=point=>{
      const seen=new Set(),picked=[];
-     for(const network of local.filter(network=>nearTransportBounds(point,network[3],radius))
+     for(const network of local.filter(network=>nearTransportBounds(point,network[3],radius)&&arretProche(network[2],point))
         .sort((x,y)=>bboxDistance(point,x[3])-bboxDistance(point,y[3])||area(x[3])-area(y[3]))){
       const key=network[3].join(',');
       if(seen.has(key))continue;
