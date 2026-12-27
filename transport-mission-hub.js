@@ -3441,7 +3441,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=fiche-20261227');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=vides-20261227');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -8382,6 +8382,8 @@ function gardePosition(host,occupe){
   }
   // Pendant la recherche, la liste ne rétrécit pas : sinon la page remonte ou saute en bas.
   host.style.minHeight=occupe&&avant.height>0?avant.height+'px':'';
+  // La hauteur gardée ne doit jamais étirer les boutons ni écarter les lignes.
+  host.style.alignContent='start';
   return ()=>{try{
    const apres=host.getBoundingClientRect();
    let cible=position;

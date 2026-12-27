@@ -903,7 +903,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const a = G.coordonnees(m, 'origin'), b = G.coordonnees(m, 'destination');
       const cadre = (carte, bas) => `<div class="popVolBoite"><button class="icone" id="popVolX" aria-label="Fermer">✕</button><h3>🗺️ Visualisation trajet estimé</h3>${carte}<p class="doux">🟢 ${esc(m.from_city || 'Départ')} → 🔴 ${esc(m.to_city || 'Arrivée')}</p>${bas}</div>`;
       if (!a || !b) { d.innerHTML = '<div class="popVolBoite"><button class="icone" id="popVolX" aria-label="Fermer">✕</button><h3>🗺️ Visualisation trajet estimé</h3><p>Départ ou arrivée non localisable : pas de carte possible.</p></div>'; return; }
-      d.dataset.pts = [a.lat, a.lng, b.lat, b.lng].join(',');   // V249 : points du trajet pour le calcul automatique du péage
+      d.dataset.pts = [a.lat, a.lng, b.lat, b.lng].join(',');
+      if (m.vehicle) d.dataset.veh = JSON.stringify(m.vehicle);   // V249 : points du trajet pour le calcul automatique du péage
       const pts = `<p class="doux">🟢 Départ : ${esc(ap(a))} · 🔴 Arrivée : ${esc(ap(b))}.</p>`;
       d.innerHTML = cadre(dessiner(a, b, []), '<p>Calcul des deux trajets en cours…</p>' + pts);
       if (window.CPPh) window.CPPh('attente des itinéraires');
