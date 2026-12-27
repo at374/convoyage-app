@@ -31,7 +31,9 @@
   };
   const point = (m, side) => {
     const p = window.CPGeo?.coordonnees(m, side);
-    return p ? { lat: p.lat, lng: p.lng } : (side === 'origin' ? m.origin_address || m.from_city : m.destination_address || m.to_city);
+    if (p && p.precision !== 'departement') return { lat: p.lat, lng: p.lng };
+    const pre = side === 'origin' ? 'from' : 'to', x = m[side] || {}, cp = x.postal_code || x.postcode, dep = m[pre + '_department'];
+    return m[side + '_address'] || [x.street || x.address, [cp, m[pre + '_city'] || x.city].filter(Boolean).join(' ') + (!cp && dep ? ' (' + dep + ')' : ''), 'France'].filter(Boolean).join(', ');
   };
   const hm = m => { if (!Number.isFinite(m)) return '—'; const h = Math.floor(m / 60), mm = m % 60; return h ? h + 'h' + String(mm).padStart(2, '0') : mm + ' min'; };
   const lieu = p => typeof p === 'string' ? encodeURIComponent(p) : p.lat + ',' + p.lng;
@@ -943,7 +945,10 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
     // V177 : dans la fenêtre du trajet, on ne garde que l’encart Google ; sous la carte : point vert (départ) et point rouge (arrivée).
     if (!document.getElementById('routesGoogleStyle')) { const st = document.createElement('style'); st.id = 'routesGoogleStyle'; st.textContent = '.popVolBoite.soloGoogle>*:not(#popVolX):not(#routesGoogleEstimate){display:none!important}'; document.head.appendChild(st); }
     const e2 = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    addBox(contenu, 'routesGoogleEstimate', match[1].trim(), match[2].trim(), undefined, '🟢 ' + e2(match[1].trim()) + ' → 🔴 ' + e2(match[2].trim()), [match[1].trim(), '', match[2].trim(), ''], (() => { const q = String((document.getElementById('popVol') || {}).dataset?.pts || '').split(',').map(Number); return q.length === 4 ? q : null; })());
+    // Les points (ou adresses complètes) de la fenêtre, jamais le seul nom de la commune.
+    let lieux = []; try { lieux = JSON.parse(host.dataset?.lieux || '[]'); } catch (_) { }
+    if (lieux.length !== 2) return;
+    addBox(contenu, 'routesGoogleEstimate', lieux[0], lieux[1], undefined, '🟢 ' + e2(match[1].trim()) + ' → 🔴 ' + e2(match[2].trim()), [match[1].trim(), '', match[2].trim(), ''], (() => { const q = String((document.getElementById('popVol') || {}).dataset?.pts || '').split(',').map(Number); return q.length === 4 ? q : null; })());
     contenu.classList.add('soloGoogle');
   };
   let rafale = false;

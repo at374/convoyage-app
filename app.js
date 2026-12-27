@@ -888,6 +888,14 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     } finally { gpsOccupe = false; ecrireLocal('cp_gps', gpsMem); if (n) rafraichirLectureMissions(); } }, 1500); }
   const mentionGps = (m, cote) => { const c = G.coordonnees(m, cote); const t = !c ? ['⚠️', 'aucun point GPS (lieu inconnu)'] : c.precision === 'gps' ? ['📍', 'point GPS exact (donné par la plateforme)'] : c.precision === 'adresse' ? ['📍', 'point GPS de l’adresse (vérifié)'] : c.precision === 'rue' ? ['📍', 'point GPS de la rue (vérifié)'] : c.precision === 'ville' ? ['📌', 'approximatif : centre de la ville'] : ['📌', 'approximatif : centre du département']; return `<span class="doux gpsInfo">${t[0]} ${esc(t[1])}</span>`; };
   // V138 : fenêtre « trajet à vol d'oiseau » : schéma départ → arrivée (sans fond de carte, rien n'est téléchargé), distance à vol d'oiseau et route estimée.
+  // Lieu envoyé au calcul d'itinéraire : le point GPS ; à défaut, l'adresse AVEC code postal ou département.
+  // Un nom de commune seul est ambigu (« La Terrasse » existe aussi hors d'Isère).
+  function lieuRoute(m, cote, p) {
+    if (p && p.precision !== 'departement') return { lat: p.lat, lng: p.lng };
+    const x = m[cote] || {}, pre = cote === 'origin' ? 'from' : 'to', ville = m[pre + '_city'] || x.city || '';
+    const cp = x.postal_code || x.postcode, dep = m[pre + '_department'];
+    return [x.street || x.address || m[cote + '_address'], [cp, ville].filter(Boolean).join(' ') + (!cp && dep ? ' (' + dep + ')' : ''), 'France'].filter(Boolean).join(', ');
+  }
   function popupVol(m) {
     const tP = performance.now();
     const ancien = document.getElementById('popVol'); if (ancien) ancien.remove();
@@ -919,6 +927,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const cadre = (carte, bas) => `<div class="popVolBoite"><button class="icone" id="popVolX" aria-label="Fermer">✕</button><h3>🗺️ Visualisation trajet estimé</h3>${carte}<p class="doux">🟢 ${esc(m.from_city || 'Départ')} → 🔴 ${esc(m.to_city || 'Arrivée')}</p>${bas}</div>`;
       if (!a || !b) { d.innerHTML = '<div class="popVolBoite"><button class="icone" id="popVolX" aria-label="Fermer">✕</button><h3>🗺️ Visualisation trajet estimé</h3><p>Départ ou arrivée non localisable : pas de carte possible.</p></div>'; return; }
       d.dataset.pts = [a.lat, a.lng, b.lat, b.lng].join(',');
+      d.dataset.lieux = JSON.stringify([lieuRoute(m, 'origin', a), lieuRoute(m, 'destination', b)]);
       if (m.vehicle) d.dataset.veh = JSON.stringify(m.vehicle);   // V249 : points du trajet pour le calcul automatique du péage
       const pts = `<p class="doux">🟢 Départ : ${esc(ap(a))} · 🔴 Arrivée : ${esc(ap(b))}.</p>`;
       d.innerHTML = cadre(dessiner(a, b, []), '<p>Calcul des deux trajets en cours…</p>' + pts);
