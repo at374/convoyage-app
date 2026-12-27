@@ -104,8 +104,12 @@
     // Autres micro-États voisins
     ['Andorre-la-Vieille', '', 42.506, 1.522], ['Monaco', '', 43.738, 7.425]
   ];
-  const norm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'`\-_.]/g, ' ')
-    .replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').replace(/\s+/g, ' ').trim();
+  // Les mêmes noms sont normalisés des milliers de fois : résultats gardés.
+  const normes = new Map();
+  const norm = s => { const brut = String(s == null ? '' : s); let v = normes.get(brut); if (v !== undefined) return v;
+    v = brut.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'`\-_.]/g, ' ')
+      .replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').replace(/\s+/g, ' ').trim();
+    if (normes.size > 20000) normes.clear(); normes.set(brut, v); return v; };
 
   // 23/12/2026 (Laurent, mission 5408704 Sallanches : « j'ai déjà marché à pied de la gare de Sallanches
   // jusqu'à la prise en charge donc ça se fait » puis « il faudra impérativement mettre un test des adresses

@@ -82,7 +82,7 @@
         const t=Math.max(start,now);
         if(!Number.isFinite(end)||end<t)continue;
         if(!Number.isFinite(t)||t<now)continue;
-        const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'});
+        const fmt=FORMAT_DATE;
         const service=side==='origin'?'retrait':'depot';
         const last=fmt.format(new Date(end)), firstDay=fmt.format(new Date(t));
         const days=[];
@@ -103,10 +103,13 @@
     return [...out.values()].sort((a,b)=>a.priorite-b.priorite).map(x=>({...x,dates:[...x.dates].sort(),services:[...x.services],besoins:[...x.besoins.values()]}));
   }
   // Convertir les heures locales du référentiel sans supposer un décalage UTC fixe.
+  // Formats créés une seule fois (leur création est coûteuse sur un téléphone).
+  const FORMAT_MINUTE=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const FORMAT_DATE=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'});
   function heureLocale(day,hhmm){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(hhmm))return null;
     const base=Date.parse(day+'T'+hhmm+':00Z');
-    const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    const fmt=FORMAT_MINUTE;
     for(const offset of [1,2]){
       const t=base-offset*3600000;
       if(fmt.format(new Date(t))===day+' '+hhmm)return new Date(t).toISOString();
@@ -119,7 +122,7 @@
       const start=Date.parse(side==='origin'?m.pickup_start:m.delivery_start||m.delivery_end);
       const end=Date.parse(side==='origin'?m.pickup_end||m.pickup_start:m.delivery_end||m.delivery_start);
       if(!Number.isFinite(start)||!Number.isFinite(end)||end<start)continue;
-      const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'});
+      const fmt=FORMAT_DATE;
       const last=fmt.format(new Date(end));
       for(let i=0;i<31;i++){
         const day=fmt.format(new Date(start+i*86400000));

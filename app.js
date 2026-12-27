@@ -362,10 +362,14 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   // L'icône 🗺️ d'une carte de mission ouvre la visualisation du trajet SANS ouvrir la fiche.
   document.addEventListener('click', ev => { const ic = ev.target && ev.target.closest && ev.target.closest('[data-carte]'); if (!ic) return; ev.preventDefault(); ev.stopPropagation(); const m = etat.missions.find(x => x.platform + '|' + x.external_id === ic.dataset.carte); if (m) popupVol(m); }, true);
   const classeQuand = m => { const t = Date.parse(m.pickup_start || ''); if (!Number.isFinite(t)) return 'q-inconnu'; const f = Date.parse(m.pickup_end || m.delivery_end || '') || t; if (f < Date.now()) return 'q-passee'; const h = (t - Date.now()) / 3600000; return h < 24 ? 'q-urgent' : h < 72 ? 'q-proche' : 'q-ok'; };
-  const jusquauHtml = m => { const d = Date.parse(m.pickup_start || ''), f = Date.parse(m.pickup_end || m.delivery_end || ''); const jp = x => new Date(x).toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' });
-    if (!(d < Date.now() && f >= Date.now() && jp(d) < jp(Date.now()))) return '';
+  // Créer un format de date à chaque comparaison du tri bloquait l'écran plusieurs secondes : un seul format, résultats gardés.
+  const FORMAT_JOUR = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }), joursParis = new Map();
+  const jourParisMemo = x => { const t = +new Date(x), cle = Math.floor(t / 60000); let j = joursParis.get(cle); if (j === undefined) { if (joursParis.size > 5000) joursParis.clear(); j = FORMAT_JOUR.format(t); joursParis.set(cle, j); } return j; };
+  const jusquauHtml = m => { const d = Date.parse(m.pickup_start || ''), f = Date.parse(m.pickup_end || m.delivery_end || ''); 
+    if (!(Number.isFinite(d) && f >= Date.now() && jourParisMemo(d) < jourParisMemo(f))) return '';
+    const ouverte = d < Date.now() && jourParisMemo(d) < jourParisMemo(Date.now());
     const jl = x => new Date(x).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' });
-    return '<div class="ouverte">Disponible jusqu’au ' + esc(jl(f)) + ' <span>· ouverte depuis le ' + esc(jl(d)) + '</span></div>'; };
+    return '<div class="ouverte">Disponible jusqu’au ' + esc(jl(f)) + ' <span>· ' + (ouverte ? 'ouverte depuis le ' : 'à partir du ') + esc(jl(d)) + '</span></div>'; };
   const quandHtml = (m, ico) => `<span class="quand ${classeQuand(m)}">${ico || '📅'} ${esc(quand(m))}</span>`;
   // V154 : créneau exact (heure de Paris). Jamais 00:00–23:59 : si l'heure n'est pas précisée, on l'écrit.
   const heureP = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }); };
@@ -1825,7 +1829,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     if (etat.avecRetour) l = l.filter(m => retoursListe.cles.has(cleLiaisons(m)));
     const cache = new Map(), ph = m => { if (!cache.has(m)) cache.set(m, renta(m)); return cache.get(m); };
     // Une mission commencée les jours précédents et encore ouverte est rangée à la date du jour.
-    const jourParisDe = d => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' });
+    const jourParisDe = jourParisMemo;
     const dateListe = m => { const d = Date.parse(m.pickup_start || ''), f = Date.parse(m.pickup_end || m.delivery_end || ''); return d < Date.now() && f >= Date.now() && jourParisDe(d) < jourParisDe(Date.now()) ? Date.now() : d; };
     const jourListe = m => { const d = dateListe(m); return Number.isFinite(d) ? jourParisDe(d) : '9999'; };
     if (etat.tri === 'prix') l.sort((a, b) => (b.fee || 0) - (a.fee || 0));
@@ -3006,7 +3010,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const ligne = (a, b) => { const t = String(a); const c = /^= /.test(t) ? 'net' : /^Rentabilit/.test(t) ? 'horaire' : /^[−-] /.test(t) ? 'neg' : /^(Prestation|\+)/.test(t) ? 'pos' : ''; return `<tr${c ? ' class="r-' + c + '"' : ''}><td>${esc(a)}</td><td>${b}</td></tr>`; };   // V146 : rangées colorées dans « Rentabilité estimée »
     $('feuilleContenu').innerHTML = `<div class="doux"><span class="etiq">${esc(PLATS[m.platform])}</span> <span class="verif">${esc(verifPast(m))}</span> n° ${esc(m.external_id)}${m.validation === 'non_validee' ? ' · lecture non validée : vérifie sur le site' : ''}${verifFiche(m) ? '<br>🕒 ' + esc(verifFiche(m)) : ''}</div>
       <h2 id="feuilleTitre" class="trajet" style="font-size:20px">${esc(trajet(m))}</h2>
-      <div class="ficheprix">${m.fee != null ? '<b>' + esc(euros(m.fee)) + '</b> ' : ''}${prixImmediat(m)}</div>
+      <div class="ficheprix">${m.fee != null ? '<b>' + esc(euros(m.fee)) + '</b> ' : ''}${prixImmediat(m)}</div>${jusquauHtml(m)}
       ${(m.price_history || []).length ? bk('bkKm', 'PRIX', 'Premier prix : <b>' + esc(euros(m.price_history[0].de)) + '</b> · dernier prix : <b>' + esc(euros(m.price_history[m.price_history.length - 1].a)) + '</b>') : ''}
       ${devisAccepte(m) ? '<div style="background:#c9f2cf;color:#173;border-radius:8px;padding:6px 10px;margin:6px 0;font-weight:600">✅ Devis accepté</div>' : dv && !dv.accepte && m.kind !== 'acceptee' ? `<div style="background:#ffe8a3;color:#222;border-radius:8px;padding:6px 10px;margin:6px 0;font-weight:600">📝 Devis envoyé · n° ${esc(dv.n)} (envoyé, en attente)${dv.total != null ? ' · total ' + esc(euros(dv.total)) : ''}</div>` : ''}
       ${m.kind === 'acceptee' && m.status !== 'annulee' ? '<button id="btnRetirer" class="second" type="button">Masquer de l’Agenda</button>' : ''}

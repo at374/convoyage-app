@@ -10,7 +10,9 @@
   const H = 3600000;
   const DEFAUTS = { marge_minutes: 60, rayon_retour_km: 60, attente_max_h: 24 };
   const cle = m => m.platform + '|' + m.external_id;
-  const jourParis = t => { try { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t)); } catch (_) { return new Date(t).toISOString().slice(0, 10); } };
+  // Un seul format de date et des résultats gardés : appelé des milliers de fois à l'affichage de la liste.
+  const FORMAT_JOUR = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }), joursCalcules = new Map();
+  const jourParis = t => { const cle = typeof t === 'number' ? t : String(t); let v = joursCalcules.get(cle); if (v !== undefined) return v; try { v = FORMAT_JOUR.format(new Date(t)); } catch (_) { v = new Date(t).toISOString().slice(0, 10); } if (joursCalcules.size > 5000) joursCalcules.clear(); joursCalcules.set(cle, v); return v; };
 
   // 26/12/2026 (Laurent : « on ne travaille pas un jour férié en France ») : les 11 jours fériés nationaux (Pâques calculé).
   const FIXES = { '01-01': 'Jour de l’an', '05-01': 'Fête du Travail', '05-08': 'Victoire 1945', '07-14': 'Fête nationale', '08-15': 'Assomption', '11-01': 'Toussaint', '11-11': 'Armistice', '12-25': 'Noël' };
