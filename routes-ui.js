@@ -714,7 +714,7 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
   const vehiculeConso = () => { try { let v = null; const m = missionActive(); if (m && m.vehicle) v = m.vehicle; const pv = document.getElementById('popVol')?.dataset?.veh; if (pv) v = pv; if (!v) v = vehDom(); if (!v) return null; if (typeof v === 'string' && v.trim().charAt(0) === '{') { try { v = JSON.parse(v); } catch (_) {} } const txt = sansAcc(typeof v === 'object' ? [v.category, v.type, v.model, v.brand, v.make, v.name, v.label].filter(Boolean).join(' ') : v); const en = sansAcc(typeof v === 'object' ? v.energy : ''); let cat = null; for (const [k, re] of CAT) if (re.test(txt)) { cat = k; break; } if (!cat) for (const [k, re] of [['petite', /citadine|mini|city/], ['moyenne', /berline|compacte|break|polyvalente/], ['routiere', /suv|monospace|routiere|crossover|4x4/]]) if (re.test(txt)) { cat = k; break; } const marque = marqueDe(typeof v === 'object' ? sansAcc([v.brand, v.make, v.model].filter(Boolean).join(' ')) : sansAcc(v)); const brut = sansAcc(typeof v === 'object' ? v.model : String(v)).toUpperCase().replace(/[^A-Z0-9+ -]/g, ' ').replace(/\s+/g, ' ').trim(); const mdl = marque && (brut + ' ').startsWith(marque + ' ') ? brut.slice(marque.length + 1) : brut; const tk = mdl.split(' ').filter(Boolean); const mod = tk.filter(w => !/^(NOUVEAU|NOUVELLE|NEW|II|III)$/.test(w))[0] || ''; const mod2 = tk.length > 1 && /^[A-Z]/.test(tk[1]) && !/HYBRID|HDI|TCE|DCI|TDI|TSI|PURETECH|BLUE|ESSENCE|DIESEL/.test(tk[1]) ? mod + ' ' + tk[1] : ''; const chm = (' ' + mdl + ' ').match(/ (\d{2,3}) /g) || []; const ch = chm.map(x => Number(x)).filter(n => n >= 50 && n <= 450 && String(n) !== mod)[0] || 0; const nrj = /hybrid/.test(en) ? (/non.?rechargeable|hnr/.test(en) || !/rechargeable|plug|phev/.test(en + ' ' + mdl.toLowerCase()) ? 'HNR' : 'HR') : /diesel|gazole|gasoil/.test(en) ? 'GAZOLE' : /essence|gasoline|petrol/.test(en) ? 'ESSENCE' : ''; const manuelle = /manu/.test(typeof v === 'object' ? sansAcc(v.gearbox) : ''); return { cat, en, mod, mod2, marque, nom: mdl, manuelle, ch, nrj, ev: /\btesla\b/.test(txt) || (/electri|\bev\b|\bbev\b/.test(en) && !/hybrid/.test(en)) }; } catch (_) { return null; } };
   const sgn = (v, u) => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 10) / 10).toLocaleString('fr-FR') + ' ' + u;
   const sgnMin = v => (v >= 0 ? '+' : '−') + (Math.abs(v) >= 60 ? hm(Math.abs(v)) : Math.abs(v) + ' min');
-  const ADK = 'cp_ademe7', ADU = 'https://data.ademe.fr/data-fair/api/v1/datasets/ademe-car-labelling/lines?size=200&select=Energie,Conso_vitesse_mixte_Min,Conso_vitesse_mixte_Max,Conso_basse_vitesse_Min,Conso_basse_vitesse_Max,Conso_moyenne_vitesse_Min,Conso_moyenne_vitesse_Max,Conso_haute_vitesse_Min,Conso_haute_vitesse_Max,Conso_T-haute_vitesse_Min,Conso_T-haute_vitesse_Max,Conso_elec_Min,Conso_elec_Max,Puissance_maximale&qs=';
+  const ADK = 'cp_ademe8', ADU = 'https://data.ademe.fr/data-fair/api/v1/datasets/ademe-car-labelling/lines?size=200&select=Energie,Conso_vitesse_mixte_Min,Conso_vitesse_mixte_Max,Conso_basse_vitesse_Min,Conso_basse_vitesse_Max,Conso_moyenne_vitesse_Min,Conso_moyenne_vitesse_Max,Conso_haute_vitesse_Min,Conso_haute_vitesse_Max,Conso_T-haute_vitesse_Min,Conso_T-haute_vitesse_Max,Conso_elec_Min,Conso_elec_Max,Puissance_maximale&qs=';
   const ademeLire = () => { try { return JSON.parse(globalThis.CPAccount?.storage?.getItem(ADK) || '{}') || {}; } catch (_) { return {}; } };
   const ademeCle = V => [V.mod, V.mod2, V.nrj, V.ch].concat(V.ev ? 'ev' : [], V.marque || [], V.nom || []).join('|');
   // 25/12/2026 (Laurent : « avec le véhicule électrique quand il est connu », prix « en fourchette car différents selon la borne ») :
@@ -751,12 +751,31 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
   const noteProche = A => A && A.proche ? ' · modèle proche : ' + A.proche : '';
   // Petite base « marque → modèle → kWh/100 km » (Open EV Data), pour les électriques que l'ADEME ne publie pas.
   const BASE_EV_URL = 'https://at374.github.io/convoyage-app/data/conso-electrique.json';
+  // 28/12/2026 (Laurent, « EV4 100 ELECTRIQUE EARTH 81.4KWH » sans marque) : la marque est retrouvée quand un seul
+  // constructeur a ce modèle, et la version est choisie d'après la batterie indiquée.
+  const choisirEv = (marques, V) => {
+    const demande = V.nom || V.mod, premier = motsModele(demande)[0] || '';
+    let marque = V.marque;
+    if (!marque && premier.length >= 3 && /[A-Z]/.test(premier)) {
+      const c = Object.keys(marques).filter(m => Object.keys(marques[m]).some(n => motsModele(n)[0] === premier));
+      if (c.length === 1) marque = c[0];
+    }
+    const modeles = marques[marque]; if (!modeles) return null;
+    let nom = modeleProche(demande, Object.keys(modeles));
+    if (!nom) {
+      const kwh = Number((/(\d{2,3})(?:[ .,]\d)? ?KWH/i.exec(demande) || [])[1]);
+      let l = Object.keys(modeles).filter(n => motsModele(n)[0] === premier);
+      if (kwh >= 70) l = l.filter(n => !/STANDARD/.test(n)); else if (kwh > 0 && kwh < 65) l = l.filter(n => !/LONG/.test(n)); else l = [];
+      if (l.length > 1 && !/SEDAN|FASTBACK/i.test(demande)) l = l.filter(n => !/SEDAN/.test(n));
+      if (l.length === 1) nom = l[0];
+    }
+    if (!nom) return null;
+    const exact = motsModele(nom).join('') === motsModele(demande).join('');
+    return Object.assign({ kwh: modeles[nom], base: 'Open EV Data' }, exact ? {} : { proche: nom });
+  };
   const baseEv = async V => {
     const r = await fetch(BASE_EV_URL); if (!r.ok) throw new Error('base-ev');
-    const modeles = (await r.json()).marques?.[V.marque]; if (!modeles) return null;
-    const nom = modeleProche(V.nom || V.mod, Object.keys(modeles)); if (!nom) return null;
-    const exact = motsModele(nom).join('') === motsModele(V.nom || V.mod).join('');
-    return Object.assign({ kwh: modeles[nom], base: 'Open EV Data' }, exact ? {} : { proche: nom });
+    return choisirEv((await r.json()).marques || {}, V);
   };
   const txtElec = (km, V, A) => {
     const E = lireEv(), conso = (A && A.kwh) || 0;
@@ -849,10 +868,16 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
         if (P.mix > 0) { const o = { l: Math.round(P.mix * 100) / 100, e: en }; for (const q of ['b', 'm', 'h', 't']) if (P[q] > 0) o[q] = Math.round(P[q] * 100) / 100; c[k] = o; } else c[k] = { l: 0 };
       } else c[k] = { l: 0 };
       if (proche && c[k]) c[k].proche = proche;
-      if (c[k]?.ev && !c[k].kwh && V.marque) { const b = await baseEv(V); if (b) c[k] = Object.assign({ l: 0, ev: true }, b); }
+      if (c[k]?.ev && !c[k].kwh) { const b = await baseEv(V); if (b) c[k] = Object.assign({ l: 0, ev: true }, b); }
       try { globalThis.CPAccount?.storage?.setItem(ADK, JSON.stringify(c)); } catch (_) {}
       majConso();
-    } catch (e) { ademeEchecs[k] = String(e?.message || e).slice(0, 60); majConso(); } finally { delete ademeEnCours[k]; }
+    } catch (e) {
+      // Base Ademe injoignable : pour un électrique, la petite base du site suffit.
+      let b = null; if (V.ev) { try { b = await baseEv(V); } catch (_) {} }
+      if (b) { const c = ademeLire(); c[k] = Object.assign({ l: 0, ev: true }, b); try { globalThis.CPAccount?.storage?.setItem(ADK, JSON.stringify(c)); } catch (_) {} }
+      else ademeEchecs[k] = String(e?.message || e).slice(0, 60);
+      majConso();
+    } finally { delete ademeEnCours[k]; }
   };
   const etqConso = (km, mn) => { const V = window.__cpMix && window.__cpMix.veh; if (!V || !Number.isFinite(km)) return ''; ademeCharger(V); if (V.ev) prixEvMaj(); else { prixMaj(); prixEvMaj(); } const x = txtConso(km, mn); return '<span class="etq etqC" data-ckm="' + km + '" data-cmin="' + (Number.isFinite(mn) ? mn : '') + '"' + (x ? '' : ' style="display:none"') + '>' + x + '</span>'; };
   const evLiens = () => { const V = window.__cpMix && window.__cpMix.veh; if (!V) return ''; const A = ademeLire()[ademeCle(V)]; if (!V.ev && !(A && A.ev)) return ''; return '<a class="etq etqE" href="https://abetterrouteplanner.com/" target="_blank" rel="noopener">⚡ ABRP</a><a class="etq etqE" href="https://fr.chargemap.com/" target="_blank" rel="noopener">🗺️ Chargemap</a><a class="etq etqE" href="https://www.miio.pt/fr" target="_blank" rel="noopener">🔌 Miio</a>'; };
