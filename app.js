@@ -2853,7 +2853,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
           const j=options.find(j=>j.feasible)||options[0];
           best[t.label]=j;
           const p=document.createElement('p');
-          p.textContent=t.label+' : '+(j?fmtDate(j.departure)+' → '+fmtDate(j.arrival)+(j.feasible?'':' · Horaire programmé, à confirmer'):q?.done?'Transport non confirmé':'Recherche…');
+          p.textContent=t.label+' : '+(j?fmtDate(j.departure)+' → '+fmtDate(j.arrival)+(j.feasible?'':' · Horaire prévu'):q?.done?'Transport non confirmé':'Recherche…');
           host.appendChild(p);
         }
         const status=document.createElement('strong');

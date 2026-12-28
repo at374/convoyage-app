@@ -427,7 +427,7 @@ test('trois niveaux : horaire GTFS complet = « Horaire programmé », jamais «
  const task={from:STOP1,to:STOP2,latestArrival:at(9,30)};
  const ok={source:'A',sources:['A'],legs:[bus(at(7,0),at(7,20),STOP1,STOP2,{line:'L'})]};
  const sched=H.assess({...ok,missing:['horaire GTFS local non confirmé en temps réel']},task,null);
- assert.equal(sched.feasible,false);assert.equal(sched.scheduled,true);assert.match(sched.status,/Horaire programmé/);assert.doesNotMatch(sched.status,/Réalisable/);
+ assert.equal(sched.feasible,false);assert.equal(sched.scheduled,true);assert.match(sched.status,/Horaire prévu/);assert.doesNotMatch(sched.status,/Réalisable/);
  const national=H.assess({...ok,missing:['horaire GTFS non confirmé en temps réel','prix commercial et disponibilité non vérifiés']},task,null);
  assert.equal(national.scheduled,true);
  const broken=H.assess({...ok,missing:['horaire GTFS local non confirmé en temps réel','marche jusqu’à l’adresse exacte d’arrivée non calculée']},task,null);

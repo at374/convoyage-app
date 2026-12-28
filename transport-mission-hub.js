@@ -991,7 +991,7 @@ function marginFor(task){
  // qui demande explicitement une marge plus grande (task.marginMinutes) la conserve.
  return finite(task.marginMinutes)?Math.max(5,task.marginMinutes):5;
 }
-const ADVISORY=/^(?:horaire GTFS(?: local)? non confirmé en temps réel|correspondance programmée non confirmée en temps réel|prix commercial et disponibilité non vérifiés|recherche des correspondances incomplète)$/;
+const ADVISORY=/^(?:horaire GTFS(?: local)? non confirmé en temps réel|correspondance(?: locale)? programmée non confirmée en temps réel|accès intérieur du quai .*non vérifié|prix commercial et disponibilité non vérifiés|recherche des correspondances incomplète)$/;
 // 25/12/2026 (Laurent : « aucun transport pour toute la semaine ») : avec un centre-ville en guise d'adresse, un trajet
 // réel n'était jamais « programmé » et disparaissait du planning. Ces motifs demandent une vérification, sans rendre
 // le trajet impossible : il peut être montré, clairement marqué « à vérifier ».
@@ -1161,7 +1161,7 @@ function assess(j,task,fareFor){
   transfers:Math.max(0,legs.filter(l=>!isFoot(l)).length-1),
   walkMeters:legs.filter(l=>l.kind==='walk').reduce((s,l)=>s+(l.distanceMeters||0),0),
   feasible,lateArrival,delayEligible,latenessMinutes,adjustedPickup,
-  status:delayEligible?'Retard accepté sous justificatif':feasible?'Réalisable':scheduled?'Horaire programmé — à confirmer le jour J':'Transport non confirmé',
+  status:delayEligible?'Retard accepté sous justificatif':feasible?'Réalisable':scheduled?'Horaire prévu':'Transport non confirmé',
   statusDetail:delayEligible?'Retard estimé de '+latenessMinutes+' min. Nouvelle prise en charge proposée à '+new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}).format(new Date(adjustedPickup))+' (arrivée transport + '+margin+' min de marge). Transmettre le justificatif de correspondance manquée à la plateforme.':scheduled?'Horaire officiel publié ; marches, correspondances et marge vérifiées. Reste à confirmer : '+reasons.join(' · '):feasible?(j.realtime?'Horaires temps réel du fournisseur':'Horaires théoriques : retards et annulations à surveiller le jour J'):reasons.join(' · ')};
 }
 // Un transport n'a d'intérêt que s'il rapproche du but : si la marche à vol d'oiseau jusqu'au premier arrêt plus celle
@@ -8932,7 +8932,7 @@ function render(host,v,walkMaxKm){
   }
   host.appendChild(group);
  }
- if(v.done&&!v.picks.some(p=>p.journey.feasible)&&v.picks.some(p=>p.journey.scheduled))host.appendChild(el(doc,'p','cp-hub-note','Aucun trajet confirmé en temps réel pour l’instant. Les propositions « Horaire programmé » suivent les horaires officiels publiés, avec marches et marge vérifiées : à confirmer le jour J.'));
+ if(v.done&&!v.picks.some(p=>p.journey.feasible)&&v.picks.some(p=>p.journey.scheduled))host.appendChild(el(doc,'p','cp-hub-note','Aucun trajet confirmé en temps réel pour l’instant. Les propositions « Horaire prévu » suivent les horaires officiels publiés, avec marches et marge vérifiées : à confirmer le jour J.'));
  else if(v.done&&!v.picks.some(p=>p.journey.feasible))host.appendChild(el(doc,'p','cp-hub-none','Transport non confirmé : aucune proposition ne permet d’arriver avec la marge requise, ou une marche/correspondance n’a pas pu être calculée.'));
  restoreScroll();
 }
