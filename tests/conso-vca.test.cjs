@@ -32,3 +32,11 @@ test('Corolla (vendue en hybride) et Golf : consommation VCA annoncée', async (
 test('modèle absent du fichier VCA : la fiche ADEME 2015 reste utilisée', async () => {
   assert.match(await calculer('RENAULT','LAGUNA'),/fiche ADEME|inconnue/);
 });
+
+test('« Renault Dacia » citadine manuelle : Sandero, annoncée comme supposée ; rien pour une berline', () => {
+  const vehicule = category => new Function('missionActive', 'document', 'MARQUES_', src.slice(src.indexOf('  const CONSO_DEF ='), src.indexOf('\n  const sgn =')) + '\nreturn vehiculeConso();')(
+    () => ({ vehicle: { model: 'Renault Dacia', gearbox: 'Manuelle', category } }), { getElementById: () => null, querySelectorAll: () => [] });
+  assert.equal(vehicule('Citadine').mod, 'SANDERO');
+  assert.equal(vehicule('Citadine').suppose, 'Sandero');
+  assert.notEqual(vehicule('Berline').mod, 'SANDERO');
+});
