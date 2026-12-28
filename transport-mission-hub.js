@@ -70,6 +70,17 @@ function retaillerP21(j,task){
  if(legs===j.legs||!legs.length)return j; // rien à couper, ou coupe impossible sans tout retirer : on garde l'original
  return {...j,legs};
 }
+// 29/12/2026 (Laurent : « on ne doit jamais passer à pied par la route douanière, on passe dans l'aéroport ») :
+// depuis ou vers P21, aucun arrêt côté route douanière / Fret, et aucune marche qui emprunte cette route.
+function accesInterdit(j,task){
+ const legs=j?.legs||[];
+ if(legs.some(l=>l&&l.kind==='walk'&&(l.steps||[]).some(s=>/route douani[eè]re/i.test(s?.text||''))))return true;
+ const rides=legs.filter(l=>l&&l.kind!=='walk'&&l.kind!=='scooter');
+ if(!rides.length)return false;
+ const derriere=(p,nom)=>nearP21(pt(p))||/saconnex.*\bfret\b/i.test(sansAccents(nom));
+ return (nearP21(pt(task?.from))&&derriere(rides[0].fromPoint,rides[0].from))||
+  (nearP21(pt(task?.to))&&derriere(rides[rides.length-1].toPoint,rides[rides.length-1].to));
+}
 const LYON_COACH_ANCHORS=[{name:'Lyon Part-Dieu',lat:45.7605,lon:4.8590},{name:'Lyon Perrache',lat:45.7487,lon:4.8262},{name:'Lyon Gerland',lat:45.7290,lon:4.8300}];
 // 21/11/2026 (demande Laurent) : 2 minutes de battement était trop court pour descendre d'un véhicule,
 // marcher jusqu'à un arrêt voisin et monter dans le suivant (vu réel : SNCF bus L1 arrivée Thonon-les-Bains
@@ -4022,7 +4033,7 @@ function makeProviders(r,opts={}){
      const chercher=async(depuis,limite)=>{
       const {date,clock}=dateParts(depuis),[h,m,sec]=String(clock).split(':').map(Number);
       const depart=h*3600+m*60+(sec||0),minuit=depuis-depart*1000;
-      const d=await workerCall({op:'moteur',key:task.label,feeds:nets,date,from:pt(task.from),to:pt(task.to),depart,
+      const d=await workerCall({op:'moteur',key:task.label,feeds:nets,date,from:pointMarcheP21(pt(task.from)),to:pointMarcheP21(pt(task.to)),depart,
        arriveeMax:Number.isFinite(limite)?Math.round((limite-minuit)/1000):null,marcheMax:task.walkMaxMeters>0?task.walkMaxMeters:3500},connectionBudget(task));
       return {...d.result,minuit,date};
      };
@@ -6519,7 +6530,7 @@ function card(doc,j,labels,expanded=false,task=null){
       detail.textContent='Adresse à proximité du point GPS : '+result.label+' · GPS '+coordinates;
     });
    }
-   if(nearP21(pt(l.toPoint))||nearP21(pt(l.fromPoint))){
+   if(nearP21(pt(l.toPoint))||nearP21(pt(l.fromPoint))||(legIndex===0&&nearP21(pt(task?.from)))||(legIndex===j.legs.length-1&&nearP21(pt(task?.to)))){
     const n=el(doc,'div','cp-hub-p21',null);
     n.setAttribute('style','border:1px solid #f5b400;border-radius:10px;padding:8px 10px;margin:8px 0;background:rgba(245,180,0,.12)');
     n.appendChild(el(doc,'strong',null,'⚠️ Marche vers/depuis le parking P21 (Genève, secteur France)'));
@@ -8384,7 +8395,7 @@ function enforceWalkingLimit(view,walkMaxKm){
  const km=Number(walkMaxKm);
  const limit=Number.isFinite(km)&&km>0?km*1000:
   Number.isFinite(view.task?.walkMaxMeters)?view.task.walkMaxMeters:3000;
- const allowed=j=>j&&totalWalkMeters(j)<=limit;
+ const allowed=j=>j&&totalWalkMeters(j)<=limit&&!accesInterdit(j,view.task);
  const picks=(view.picks||[]).filter(p=>allowed(p.journey));
  const others=(view.others||[]).filter(allowed);
  const removed=(view.picks||[]).length-picks.length+(view.others||[]).length-others.length;
