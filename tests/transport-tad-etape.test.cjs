@@ -6,6 +6,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'transport-mission-hub.js
 
 test('le A10 est signalé TAD dans son étiquette', () => {
   const debut = src.indexOf('const TAD_LIGNES=');
+  assert.match(src, /chargerTad\(doc/);
   const tadEtape = new Function('bookingNote', src.slice(debut, src.indexOf('function bandeauTad', debut)) + 'return tadEtape;')(() => '📞 transport à la demande');
   assert.equal(tadEtape({ kind: 'transit', provider: 'Cars Région Ain', line: 'A10' }).telephone, '04 8000 7000');
   assert.equal(tadEtape({ kind: 'transit', provider: 'Cars Région Ain', line: 'A19' }), null);

@@ -91,6 +91,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/grille-arrets.py
+          python3 -I scripts/lignes_tad.py
           git add -- data/gtfs data/grille-arrets.json
           git add -- docs/VERIFICATION-RESEAUX.md 2>/dev/null || true
           git add -- docs/VERIFICATION-RESEAUX.json 2>/dev/null || true

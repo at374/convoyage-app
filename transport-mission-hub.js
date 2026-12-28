@@ -115,7 +115,7 @@ function readableTransitLabel(value){
 }
 function leg(o){
  o=normalizeThononBus(o);
- return {kind:o.kind||'transit',mode:o.mode||'',line:o.line||null,headsign:readableTransitLabel(o.headsign).replace(/_/g,' ').replace(/^\s*direction\s*[:\-]?\s*/i,'').replace(/\s+/g,' ').trim()||null,provider:o.provider||null,terminus:readableTransitLabel(o.terminus)||null,
+ return {...(o.onDemand?{onDemand:true}:{}),kind:o.kind||'transit',mode:o.mode||'',line:o.line||null,headsign:readableTransitLabel(o.headsign).replace(/_/g,' ').replace(/^\s*direction\s*[:\-]?\s*/i,'').replace(/\s+/g,' ').trim()||null,provider:o.provider||null,terminus:readableTransitLabel(o.terminus)||null,
   from:o.from||'',to:o.to||'',fromPoint:pt(o.fromPoint),toPoint:pt(o.toPoint),
   departure:iso(o.departure),arrival:iso(o.arrival),
   distanceMeters:finite(o.distanceMeters)&&o.distanceMeters>=0?o.distanceMeters:null,
@@ -400,8 +400,7 @@ function fromGTFS(rows,network='Réseau local'){
    const fromRoad=annecyCoachAccess([start?.id,start?.stopId,start?.stop_id,l.from,l.fromStopId,l.fromPoint?.id,l.fromPoint?.stop_id],pt(start)?start:l.fromPoint)||coachRoadAccess([start?.id,start?.stopId,start?.stop_id,l.from,l.fromStopId,l.fromPoint?.id,l.fromPoint?.stop_id],pt(start)?start:l.fromPoint);
    const toRoad=coachRoadAccess([end?.id,end?.stopId,end?.stop_id,l.to,l.toStopId,l.toPoint?.id,l.toPoint?.stop_id],pt(end)?end:l.toPoint);
    const out=leg({mode,line:l.line||r.line,headsign:l.headsign||(r.legs?.length?'':r.headsign),terminus:l.terminus||(r.legs?.length?'':r.terminus),provider,from:start?.stop_name||start?.name||l.fromPoint?.stop_name||l.fromPoint?.name||l.from,to:end?.stop_name||end?.name||l.toPoint?.stop_name||l.toPoint?.name||l.to,
-    fromPoint:fromRoad||fromStationAccess?.point||pt(start)||pt(l.fromPoint)||null,toPoint:toRoad||toStationAccess?.point||pt(end)||pt(l.toPoint)||null,departure:l.departure,arrival:l.arrival});
-   if(l.onDemand)out.onDemand=true;
+    fromPoint:fromRoad||fromStationAccess?.point||pt(start)||pt(l.fromPoint)||null,toPoint:toRoad||toStationAccess?.point||pt(end)||pt(l.toPoint)||null,departure:l.departure,arrival:l.arrival,onDemand:l.onDemand});
    if(fromStationAccess)out.fromStationAccess=fromStationAccess;
    if(toStationAccess)out.toStationAccess=toStationAccess;
    // Ligne GTFS brute conservée pour les grilles tarifaires officielles (ex. Y51 : zones par arrêt).
@@ -4036,7 +4035,7 @@ function makeProviders(r,opts={}){
      const alerts=res.manquants.length?['⚠ Horaires non chargés pour : '+res.manquants.join(', ')+' — d’autres trajets peuvent exister.']:[];
      return res.trajets.map(t=>({...journey('Moteur Convoyage Ultra',t.etapes.map((e,i)=>{
       const nomDe=i===0?(task.fromName||'Départ'):e.from?.name,nomA=i===t.etapes.length-1?(task.toName||'Arrivée'):e.to?.name;
-      return leg(e.kind==='transit'?{mode:modeDe(e),line:e.line||null,headsign:e.headsign,provider:e.network,from:e.from.name,to:e.to.name,fromPoint:e.from,toPoint:e.to,departure:at(e.dep),arrival:at(e.arr)}:
+      return leg(e.kind==='transit'?{mode:modeDe(e),line:e.line||null,headsign:e.headsign,provider:e.network,onDemand:e.onDemand,from:e.from.name,to:e.to.name,fromPoint:e.from,toPoint:e.to,departure:at(e.dep),arrival:at(e.arr)}:
        {kind:e.kind,mode:e.kind==='scooter'?'Trottinette':'Marche',from:nomDe,to:nomA,fromPoint:e.from,toPoint:e.to,departure:at(e.dep),arrival:at(e.arr),
         distanceMeters:e.metres,durationSeconds:e.arr-e.dep,walkSource:'estimation (vol d’oiseau × 1,25)'});
      }),{alerts}),missing:[...new Set(t.etapes.filter(e=>e.kind==='transit'&&e.demandes&&(e.demandes.includes(e.from.name)||e.demandes.includes(e.to.name))).map(e=>bookingNote(e.network,e.line)))]}));
@@ -6316,11 +6315,19 @@ function dropNearDuplicates(journeys,already=[]){
 // 29/12/2026 (Laurent) : lignes entièrement à la demande (toutes les courses du GTFS), signalées quel que soit le moteur.
 // Consigne publiée par le réseau dans la fiche de la ligne (routes.txt, route_desc).
 const TAD_LIGNES={'Cars Région Ain|A10':{telephone:'04 8000 7000',delai:'Au plus tard la veille 12h ; pour un lundi, le vendredi 12h (lundi–samedi 8h–19h, hors jours fériés)'}};
+// Toutes les autres lignes entièrement à la demande : liste refaite chaque jour depuis les GTFS publiés.
+const TAD_COMPLETES=new Set();
+let tadDemande=false;
+function chargerTad(vue){
+ if(tadDemande||!vue?.fetch)return;
+ tadDemande=true;
+ try{vue.fetch('data/gtfs/tad-lignes.json').then(r=>r.ok?r.json():[]).then(l=>{for(const k of l||[])TAD_COMPLETES.add(k);}).catch(()=>{tadDemande=false;});}catch(_){tadDemande=false;}
+}
 function tadEtape(l){
  if(!l||l.kind==='walk'||l.kind==='scooter')return null;
  const ligne=TAD_LIGNES[String(l.provider||'').trim()+'|'+String(l.line||'').trim()];
  if(ligne)return ligne;
- if(!l.onDemand)return null;
+ if(!l.onDemand&&!TAD_COMPLETES.has(String(l.provider||'').trim()+'|'+String(l.line||'').trim()))return null;
  const note=bookingNote(l.provider,l.line);
  return {telephone:(note.match(/\b0\d(?: ?\d){8}\b/)||[null])[0],delai:null};
 }
@@ -8485,6 +8492,7 @@ function render(host,v,walkMaxKm){
    others:(v.others||[]).map(stale),alternatives:(v.alternatives||[]).map(stale),hiddenPool:(v.hiddenPool||[]).map(stale)};
  }
  const doc=host.ownerDocument;
+ chargerTad(doc?.defaultView);
  // Rien de changé depuis le dernier dessin : on ne reconstruit pas la liste (évite saccades et perte de position au défilement).
  {const fp=viewFingerprint(v);if(host.__cpFp===fp&&host.childNodes.length)return;host.__cpFp=fp;}
  const restoreScroll=gardePosition(host,!v.done||!!v.extraSearching||!!host.__cpMore?.busy);
@@ -8852,6 +8860,7 @@ function render(host,v,walkMaxKm){
    for(const c of valid.slice(0,20)){
     const card=el(doc,'details','cp-hub-flex-card');
     card.appendChild(el(doc,'summary',null,[c.network,c.line,c.terminus?'→ '+c.terminus:'',clock(c.windowStart)+'–'+clock(c.windowEndExclusive)].filter(Boolean).join(' · ')));
+    if(c.onDemand)card.appendChild(bandeauTad(doc,(bookingNote(c.network,c.line).match(/\b0\d(?: ?\d){8}\b/)||[null])[0]));
     card.appendChild(el(doc,'p','cp-hub-note',(c.originStop?.name||c.from)+' → '+(c.destinationStop?.name||c.to)+' · '+(c.date||'')));
     card.appendChild(el(doc,'p','cp-hub-note','Passage environ toutes les '+fmt(c.headwaySeconds)+' · Trajet estimé : '+fmt(c.estimatedRideSeconds)));
     card.appendChild(el(doc,'p','cp-hub-note','Transport non confirmé · Tarif et accès piéton à vérifier.'+(c.onDemand?' · Réservation à confirmer.':'')));
@@ -8881,6 +8890,7 @@ function render(host,v,walkMaxKm){
     const network=String(c.network||c.line||'Réseau TAD');
     const title=network+' · '+(c.line||'TAD')+' · '+asClock(c.pickupWindow.startSeconds)+'–'+asClock(c.pickupWindow.endSeconds)+' (fenêtre, non départ)';
     card.appendChild(el(doc,'summary',null,title));
+    card.appendChild(bandeauTad(doc,(bookingNote(network,c.line).match(/\b0\d(?: ?\d){8}\b/)||[null])[0]));
     card.appendChild(el(doc,'p','cp-hub-note','Transport non confirmé · Prix à confirmer · Réservation et heure de prise en charge à confirmer. Trajet piéton non calculable sans heure et arrêts confirmés.'));
     if(c.fromZone||c.toZone){
      const zones=[c.fromZone&&'Montée dans la zone '+c.fromZone.name,c.toZone&&'Descente dans la zone '+c.toZone.name].filter(Boolean);
@@ -8936,6 +8946,7 @@ function render(host,v,walkMaxKm){
   for(const t of tads){
    const item=el(doc,'article','cp-hub-tad-card');
    item.appendChild(el(doc,'strong',null,t.name));
+   item.appendChild(bandeauTad(doc,t.phone||null));
    item.appendChild(el(doc,'p','cp-hub-note',t.status||'Transport à la demande · disponibilité à confirmer auprès de l’opérateur.'));
    item.appendChild(el(doc,'p','cp-hub-note',t.note));
    if(t.timetable){
