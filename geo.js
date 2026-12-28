@@ -1160,7 +1160,19 @@
     const v = heureParis(midi), depart = midi - (Number(v.hour) * 60 + Number(v.minute) - 300) * 60000;
     return { earliestDeparture: new Date(depart).toISOString(), multiDay: true, maxEarlyArrivalMinutes: 1800, siteCloseMinutes: undefined };
   }
-  const api = { departVeille, avecMemo, chargerAdressesHomonymes, communeMissionAmbigue, paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance, distanceLevenshtein, texteProche };
+  // 28/12/2026 (Laurent : « pourquoi 9 h alors que la prise en charge commence à 8 h ») : horaires publiés du site
+  // (ex. ["08:00-12:00","14:00-18:00"]) pour le jour demandé ; rien n'est supposé quand ils manquent.
+  function creneauSite(horaires, iso, cote = 'depart') {
+    const t = Date.parse(iso || ''); if (!Number.isFinite(t)) return null;
+    const jour = new Date(t).toLocaleDateString('fr-FR', { weekday: 'long', timeZone: 'Europe/Paris' });
+    const plages = horaires?.[cote]?.jours?.[jour];
+    if (!Array.isArray(plages)) return null;
+    const lues = plages.map(p => /^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$/.exec(String(p).trim())).filter(Boolean);
+    if (!lues.length) return null;
+    const ouvre = Math.min(...lues.map(x => +x[1] * 60 + +x[2])), ferme = Math.max(...lues.map(x => +x[3] * 60 + +x[4]));
+    return ferme > ouvre ? { ouvre, ferme } : null;
+  }
+  const api = { creneauSite, departVeille, avecMemo, chargerAdressesHomonymes, communeMissionAmbigue, paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance, distanceLevenshtein, texteProche };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

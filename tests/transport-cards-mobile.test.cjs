@@ -179,7 +179,9 @@ test('boutons « Rechercher un autre trajet avant/après » : un par fiche (Alle
 test('mission sur plusieurs jours : un onglet par jour avec Aller et Retour cherchés ce jour-là',()=>{
  assert.match(app,/transportDays\['Aller@'\+d\]=d/);
  assert.match(app,/transportDays\['Retour@'\+d\]=d/);
-  assert.match(app,/const startIso=new Date\(Math\.max\(Date\.parse\(parisIso\(d,9,0\)\),first\?Date\.parse\(firstStart\):0\)\)\.toISOString\(\)/);
+ // 28/12/2026 : ouverture réelle de l’agence quand elle est connue, 9 h sinon.
+ assert.match(app,/const site=window\.CPGeo\.creneauSite\(origT\.horaires\|\|m\.horaires,parisIso\(d,12,0\)\),ouvre=site\?site\.ouvre:540;/);
+ assert.match(app,/const startIso=new Date\(Math\.max\(Date\.parse\(parisIso\(d,Math\.floor\(ouvre\/60\),ouvre%60\)\),first\?Date\.parse\(firstStart\):0\)\)\.toISOString\(\)/);
  assert.match(app,/const parisIso=\(day,hh,mm\)=>/);
 });
 

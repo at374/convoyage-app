@@ -4286,7 +4286,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
           for(const d of multiAller){
             const first=d===pDay0,last=d===pDay1;
             const firstStart=Number.isFinite(Date.parse(origT.pickup_start||''))?new Date(Date.parse(origT.pickup_start)).toISOString():pickupDate;
-            const startIso=new Date(Math.max(Date.parse(parisIso(d,9,0)),first?Date.parse(firstStart):0)).toISOString();
+            const site=window.CPGeo.creneauSite(origT.horaires||m.horaires,parisIso(d,12,0)),ouvre=site?site.ouvre:540;
+            const startIso=new Date(Math.max(Date.parse(parisIso(d,Math.floor(ouvre/60),ouvre%60)),first?Date.parse(firstStart):0)).toISOString();
             const endIsRealPickupEnd=last&&origT.pickup_end&&Number.isFinite(Date.parse(origT.pickup_end));
             const siteLimit=endIsRealPickupEnd?new Date(Date.parse(origT.pickup_end)).toISOString():siteEnd(d);
             if (routes.get(m)?.valeur && parisServiceDay(limiteAller.iso)<d) continue;
@@ -4305,9 +4306,13 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
           }
         }else if(pickupDate){
           const endIso = limiteAller.iso;
+          // Heure d'ouverture de l'agence le jour du début : sans elle, une prise en charge « dans la journée » commençait à minuit.
+          const jourDebut=parisServiceDay(pickupDate),site=jourDebut?window.CPGeo.creneauSite(origT.horaires||m.horaires,parisIso(jourDebut,12,0)):null;
+          const ouverture=site?Date.parse(parisIso(jourDebut,Math.floor(site.ouvre/60),site.ouvre%60)):NaN;
+          const debutFenetre=Math.max(Date.parse(pickupDate),Number.isFinite(ouverture)&&ouverture<Date.parse(endIso)?ouverture:0);
           tasks.push({...allerBase,label:'Aller',latestArrival:endIso,siteCloseMinutes:closeFor(endIso),
             pickupWindowImpossible:limiteAller.impossible,convoyageSansPeageAVerifier:limiteAller.dureeAConfirmer,
-            ...(Date.parse(endIso)>Date.parse(pickupDate)?{windowKind:'arrival',windowStartMs:Date.parse(pickupDate),windowEndMs:Date.parse(endIso)-securityMarginMin*60000}:{}),...departVeille(endIso)});
+            ...(Date.parse(endIso)>debutFenetre?{windowKind:'arrival',windowStartMs:debutFenetre,windowEndMs:Date.parse(endIso)-securityMarginMin*60000}:{}),...departVeille(endIso)});
         }
         if(next&&(deliveryDate||livePositions.Jonction?.earliest)&&next.pickup_start)tasks.push({label:'Jonction',from:gp(dest),to:gp(nextOrigin2),toPrecision:nextOrigin2?.precision,fromName:to||'Livraison',toName:nextOrigin||'Mission suivante',fromAddress:deliveryAddress,toAddress:missionAddress(next,'origin'),fromCity:m.to_city||'',toCity:next.from_city||'',
           earliestDeparture:jonctionEarliest,latestArrival:jonctionLatest,pickupWindowImpossible:limiteJonction.impossible,convoyageSansPeageAVerifier:limiteJonction.dureeAConfirmer,...(missedJunctionPosition&&missedAt?{afterMissedTransport:true}:{}),siteCloseMinutes:closeFor(jonctionLatest),...(Date.parse(jonctionLatest)>Date.parse(next.pickup_start)?{windowKind:'arrival',windowStartMs:Date.parse(next.pickup_start),windowEndMs:Date.parse(jonctionLatest)-securityMarginMin*60000}:{}),marginMinutes:securityMarginMin,exactTarget:exactGps(nextOrigin2),approximateFrom:!exact(dest),approximateTo:!exact(nextOrigin2),approximateEndpoint:!exact(dest)||!exact(nextOrigin2),allowShortMargin:short});
