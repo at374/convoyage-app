@@ -461,6 +461,13 @@ async function lireMesDevis(page, devisBucket) {
   const signatures = new Set([JSON.stringify(parsed.map(q=>String(q.id_quotation)).sort())]);
   const quoteIds = new Set(parsed.map(q=>String(q.id_quotation)));
   const total = payload.response.total_quotations == null ? NaN : Number(payload.response.total_quotations);
+  // Résumé anonyme d'une page (états, dates, numéros) : sert à vérifier le classement des devis.
+  const resumePage = (rang, liste) => {
+    const etats = {}; for (const q of liste) etats[q.statut || '?'] = (etats[q.statut || '?'] || 0) + 1;
+    const dates = liste.map(q => String(q.maj || '').slice(0, 10)).filter(Boolean).sort(), nums = liste.map(q => Number(q.id_quotation)).sort((a, b) => a - b);
+    console.log(`[hiflow-sync] devis page ${rang} : ${JSON.stringify(etats)} · n° ${nums[0]}-${nums[nums.length - 1]} · maj ${dates[0] || '?'} à ${dates[dates.length - 1] || '?'}`);
+  };
+  resumePage(1, parsed);
   for (let i = 0; i <= pagesMax; i++) {
     if (/\/login/.test(page.url())) throw new Error('déconnecté en cours de lecture');
     
@@ -494,6 +501,7 @@ async function lireMesDevis(page, devisBucket) {
     const signature = JSON.stringify(pageQuotes.map(q=>String(q.id_quotation)).sort());
     if (signatures.has(signature)) throw new Error('pagination devis : page répétée');
     signatures.add(signature);
+    resumePage(i + 2, pageQuotes);
     for (const q of pageQuotes) quoteIds.add(String(q.id_quotation));
     for (const q of pageQuotes) if (q?.id_quotation) devisBucket[q.id_quotation] = { ...(devisBucket[q.id_quotation] || {}), ...q };
     if (pagePayload.response.quotations.length && !pageQuotes.length) throw new Error('pagination devis : entrées reçues mais aucune reconnue');
