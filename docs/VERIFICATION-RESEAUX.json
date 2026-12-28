@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-27T21:42:08.657Z",
- "ok": 1799,
+ "generatedAt": "2026-12-28T11:03:03.479Z",
+ "ok": 1803,
  "expired": 6,
  "failed": 3,
  "unchecked": 0,
- "total": 1808,
+ "total": 1812,
  "problems": [
   {
    "id": "pays_de_gex",
@@ -52,13 +52,13 @@
    "id": "idfm-idfm-1046",
    "file": "idfm-idfm-1046.zip",
    "statut": "ÉCHEC",
-   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 121/506 courses ; arrêts dans emprise : 312/312 ; courses actives avec deux arrêts : 121 ; dernière date publiée : 20270125 ; emprise réelle : [48.00672778886036, 1.3710627915334217, 49.147958558429266, 3.4094551756509444]"
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 158/537 courses ; arrêts dans emprise : 312/312 ; courses actives avec deux arrêts : 158 ; dernière date publiée : 20270126 ; emprise réelle : [48.00672778886036, 1.3710627915334217, 49.147958558429266, 3.4094551756509444]"
   },
   {
    "id": "idfm-idfm-71",
    "file": "idfm-idfm-71.zip",
    "statut": "ÉCHEC",
-   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 430/1701 courses ; arrêts dans emprise : 250/250 ; courses actives avec deux arrêts : 430 ; dernière date publiée : 20270125 ; emprise réelle : [48.427506301897594, 2.007537675249471, 49.26428583193278, 2.7594994877417056]"
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 501/1794 courses ; arrêts dans emprise : 250/250 ; courses actives avec deux arrêts : 501 ; dernière date publiée : 20270126 ; emprise réelle : [48.427506301897594, 2.007537675249471, 49.26428583193278, 2.7594994877417056]"
   }
  ],
  "fareGaps": [
@@ -655,7 +655,7 @@
   {
    "id": "reseau-urbain-et-tad-zonal-libellule",
    "file": "reseau-urbain-et-tad-zonal-libellule.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 1 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 2 ligne(s))"
   },
   {
    "id": "reseau-urbain-hopla",
@@ -1925,7 +1925,7 @@
   {
    "id": "tbm_bordeaux",
    "file": "tbm-bordeaux.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 122 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 121 ligne(s))"
   },
   {
    "id": "tao_orleans",
@@ -1935,7 +1935,7 @@
   {
    "id": "idfm_paris",
    "file": "idfm-paris.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 244 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 271 ligne(s))"
   },
   {
    "id": "transilien_idf",
@@ -3115,7 +3115,7 @@
   {
    "id": "amp-referentiel",
    "file": "amp-referentiel.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 622 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 621 ligne(s))"
   }
  ]
 }
