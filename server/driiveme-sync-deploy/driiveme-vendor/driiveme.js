@@ -83,7 +83,9 @@
         client, detail_url: href ? HOTE + href : '', status_raw: 'available'
       });
     }
-    return { missions, cartes: parts.length, locations, indisponibles };
+    // Une signature par carte, lisible ou non : identifiant de la mission, sinon texte visible.
+    const signatures = parts.map(c => (/-details-(\d{4,12})\.html/.exec(c) || [])[1] || propre(c));
+    return { missions, cartes: parts.length, signatures, locations, indisponibles };
   }
   // Réponse de « /fr-FR/search/cities » (JSON) → villes [{ id, nom, cp, dep, pays }].
   // 05/12/2026 (Laurent : balayage hors France) : `pays` = code ISO2 lu sur le drapeau de la suggestion

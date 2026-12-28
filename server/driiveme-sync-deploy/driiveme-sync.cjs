@@ -419,7 +419,7 @@ async function dmPages(page, cote, idVille) {
   const url = env('SUPABASE_URL'), key = env('SUPABASE_SERVICE_ROLE_KEY'), userId = env('DRIIVEME_USER_ID');
   const cle = 'DriiveMe-page:' + cote + ':' + idVille;
   const debutPage = Math.max(1, await lireCurseur(url, key, userId, cle));
-  const out = new Map(); let pages = 0, retente = false, complet = false, repetee = false;
+  const out = new Map(), cartesVues = new Set(); let pages = 0, retente = false, complet = false, repetee = false;
   for (let p = debutPage; p < debutPage + MAX_PAGES; p++) {
     if (p > 1) await sleepAvecGigue(PAUSE_PAGE_MS);
     const q = (cote === 'arrivee' ? 'departureCityId=&arrivalCityId=' + idVille : 'departureCityId=' + idVille + '&arrivalCityId=') + '&minDate=&vehicleType=0&driverType=&page=' + p;
@@ -435,10 +435,12 @@ async function dmPages(page, cote, idVille) {
       const e = new Error('non connecté à DriiveMe (liste de trajets à 1 € seulement : session expirée)'); e.connexion = true; throw e;
     }
     let nouveaux = 0; for (const m of x.missions) if (!out.has(m.external_id)) { out.set(m.external_id, m); nouveaux++; }
+    // Les cartes « réservées » ou « location à 1 € » ne donnent aucune mission mais prouvent que la page a changé.
+    let cartesNouvelles = 0; for (const s of x.signatures || []) if (!cartesVues.has(s)) { cartesVues.add(s); cartesNouvelles++; }
     if (x.cartes < TAILLE_PAGE) { complet = true; break; }
     // Une page pleine sans nouvel identifiant indique une pagination répétée ou bloquée :
     // arrêter immédiatement sans la déclarer complète, pour ne pas valider une couverture fictive.
-    if (nouveaux === 0) { repetee = true; break; }
+    if (nouveaux === 0 && cartesNouvelles === 0) { repetee = true; break; }
   }
   // A resumed segment never proves complete coverage of the entire search.
   const suivante = complet || repetee ? 1 : debutPage + MAX_PAGES;
