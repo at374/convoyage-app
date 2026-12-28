@@ -73,7 +73,7 @@ def main():
                 print(an, nom, 'colonnes :', tete, flush=True)
                 mk = colonne(tete, r'lib_mrq(_utac)?', r'mrq_utac', r'marque')
                 mod = colonne(tete, r'lib_mod_doss', r'mod_utac', r'modele_dossier', r'dscom', r'modele_utac', r'modele')
-                en = colonne(tete, r'energ', r'typ_crb', r'cod_cbr', r'carburant', r'energie')
+                en = colonne(tete, r'energ', r'typ_crb', r'typ_cbr', r'cod_cbr', r'carburant', r'energie')
                 kw = colonne(tete, r'puiss_max', r'puissance_maximale.*')
                 cols = {'mix': colonne(tete, r'conso_mixte', r'conso_mix', r'consommation_mixte.*'),
                         'urb': colonne(tete, r'conso_urb', r'consommation_urbaine.*'),
