@@ -652,9 +652,20 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
   // 25/12/2026 (Laurent : « les modèles de la même marque seront rapprochés s'ils diffèrent légèrement ») :
   // e-208 → 208, Megane E-Tech → Megane… toujours dans la même marque, et le modèle retenu est affiché.
   const VOISIN = { '5008': '3008', 'PARTNER': 'RIFTER', 'EXPERT': 'TRAVELLER' };
-  const MARQUES = ['ALFA ROMEO','AUDI','BMW','BYD','CITROEN','CUPRA','DACIA','DS','FIAT','FORD','HONDA','HYUNDAI','IVECO','JEEP','KIA','LANCIA','LEXUS','MAZDA','MERCEDES','MG','MINI','MITSUBISHI','NISSAN','OPEL','PEUGEOT','RENAULT','SEAT','SKODA','SMART','SUZUKI','TESLA','TOYOTA','VOLKSWAGEN','VOLVO'];
-  const marqueDe = t => { const x = ' ' + String(t || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ') + ' '; return MARQUES.find(m => x.includes(' ' + m + ' ')) || ''; };
+  const MARQUES = ['ALFA ROMEO','AUDI','BMW','BYD','CITROEN','CUPRA','DACIA','DS','FIAT','FORD','HONDA','HYUNDAI','IVECO','JEEP','KIA','LANCIA','LEXUS','MAZDA','MERCEDES','MG','MINI','MITSUBISHI','NISSAN','OPEL','PEUGEOT','RENAULT','SEAT','SKODA','SMART','SUZUKI','TESLA','TOYOTA','VOLKSWAGEN','VOLVO','POLESTAR','LAND ROVER','JAGUAR','PORSCHE','SUBARU','ALPINE','ABARTH','LEAPMOTOR','XPENG'];
+  // 28/12/2026 (Laurent : « corrige le reste ») : écritures des plateformes (B.M.W., M.G., VW, Volk).
+  const ecritMarque = t => (' ' + String(t || '').toUpperCase().replace(/[^A-Z0-9+-]+/g, ' ').trim() + ' ').replace(/ B M W /g, ' BMW ').replace(/ M G /g, ' MG ').replace(/ (VW|VOLK)(?= )/g, ' VOLKSWAGEN').trim();
+  const marqueDe = t => { const x = ' ' + ecritMarque(t).replace(/-/g, ' ') + ' '; return MARQUES.find(m => x.includes(' ' + m + ' ')) || ''; };
   const motsModele = t => String(t || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\bE[- ](?=[A-Z0-9])/g, '').split(/[^A-Z0-9+]+/).filter(w => w && !/^(GRAND|NOUVEAU|NOUVELLE|NEW)$/.test(w));
+  // Les bases VCA et Open EV nomment autrement : « 1 SERIES », « A-CLASS », « 5 », « MODEL Y ».
+  const nomBase = (marque, t) => {
+    let x = String(t || '');
+    if (marque === 'BMW') x = x.replace(/^SERIE (\d)\b/i, '$1 SERIES');
+    if (marque === 'MERCEDES') x = x.replace(/^CLASSE (GL[ABCES]|CL[AES])\b/i, '$1').replace(/^CLASSE ([ABCEGSV])\b/i, '$1 CLASS');
+    if (marque === 'RENAULT') x = x.replace(/^R([45])\b/i, '$1');
+    if (marque === 'TESLA') x = x.replace(/^([3SXY])\b/i, 'MODEL $1');
+    return x;
+  };
   const modeleProche = (demande, liste) => {
     const d = motsModele(demande); if (!d.length) return null;
     const L = liste.map(n => [n, motsModele(n)]).filter(x => x[1].length);
@@ -711,14 +722,14 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
   // peut donc renvoyer le véhicule d'une AUTRE mission que celle réellement ouverte dans la fiche. missionActive()
   // identifie fiablement la mission ouverte via #feuilleTitre : on la préfère désormais, vehDom() ne sert plus
   // qu'en repli si aucune mission active n'est trouvée ou si elle n'a pas de champ vehicle.
-  const vehiculeConso = () => { try { let v = null; const m = missionActive(); if (m && m.vehicle) v = m.vehicle; const pv = document.getElementById('popVol')?.dataset?.veh; if (pv) v = pv; if (!v) v = vehDom(); if (!v) return null; if (typeof v === 'string' && v.trim().charAt(0) === '{') { try { v = JSON.parse(v); } catch (_) {} } const txt = sansAcc(typeof v === 'object' ? [v.category, v.type, v.model, v.brand, v.make, v.name, v.label].filter(Boolean).join(' ') : v); const en = sansAcc(typeof v === 'object' ? v.energy : ''); let cat = null; for (const [k, re] of CAT) if (re.test(txt)) { cat = k; break; } if (!cat) for (const [k, re] of [['petite', /citadine|mini|city/], ['moyenne', /berline|compacte|break|polyvalente/], ['routiere', /suv|monospace|routiere|crossover|4x4/]]) if (re.test(txt)) { cat = k; break; } const marque = marqueDe(typeof v === 'object' ? sansAcc([v.brand, v.make, v.model].filter(Boolean).join(' ')) : sansAcc(v)); const brut = sansAcc(typeof v === 'object' ? v.model : String(v)).toUpperCase().replace(/[^A-Z0-9+ -]/g, ' ').replace(/\s+/g, ' ').trim(); const mdl = marque && (brut + ' ').startsWith(marque + ' ') ? brut.slice(marque.length + 1) : brut; const tk = mdl.split(' ').filter(Boolean); const mod = tk.filter(w => !/^(NOUVEAU|NOUVELLE|NEW|II|III)$/.test(w))[0] || ''; const mod2 = tk.length > 1 && /^[A-Z]/.test(tk[1]) && !/HYBRID|HDI|TCE|DCI|TDI|TSI|PURETECH|BLUE|ESSENCE|DIESEL/.test(tk[1]) ? mod + ' ' + tk[1] : ''; const chm = (' ' + mdl + ' ').match(/ (\d{2,3}) /g) || []; const ch = chm.map(x => Number(x)).filter(n => n >= 50 && n <= 450 && String(n) !== mod)[0] || 0; const nrj = /hybrid/.test(en) ? (/non.?rechargeable|hnr/.test(en) || !/rechargeable|plug|phev/.test(en + ' ' + mdl.toLowerCase()) ? 'HNR' : 'HR') : /diesel|gazole|gasoil/.test(en) ? 'GAZOLE' : /essence|gasoline|petrol/.test(en) ? 'ESSENCE' : ''; const manuelle = /manu/.test(typeof v === 'object' ? sansAcc(v.gearbox) : ''); // 28/12/2026 (Laurent : « on doit trouver Dacia ») : DriiveMe annonce parfois « Renault Dacia » sans modèle.
+  const vehiculeConso = () => { try { let v = null; const m = missionActive(); if (m && m.vehicle) v = m.vehicle; const pv = document.getElementById('popVol')?.dataset?.veh; if (pv) v = pv; if (!v) v = vehDom(); if (!v) return null; if (typeof v === 'string' && v.trim().charAt(0) === '{') { try { v = JSON.parse(v); } catch (_) {} } const txt = sansAcc(typeof v === 'object' ? [v.category, v.type, v.model, v.brand, v.make, v.name, v.label].filter(Boolean).join(' ') : v); const en = sansAcc(typeof v === 'object' ? v.energy : ''); let cat = null; for (const [k, re] of CAT) if (re.test(txt)) { cat = k; break; } if (!cat) for (const [k, re] of [['petite', /citadine|mini|city/], ['moyenne', /berline|compacte|break|polyvalente/], ['routiere', /suv|monospace|routiere|crossover|4x4/]]) if (re.test(txt)) { cat = k; break; } const marque = marqueDe(typeof v === 'object' ? sansAcc([v.brand, v.make, v.model].filter(Boolean).join(' ')) : sansAcc(v)); const brut = sansAcc(typeof v === 'object' ? v.model || v.brand || v.make || v.name || v.label : String(v)).toUpperCase().replace(/[^A-Z0-9+ -]/g, ' ').replace(/\s+/g, ' ').trim(); let mdl = ecritMarque(brut); while (marque && (mdl + ' ').startsWith(marque + ' ')) mdl = mdl.slice(marque.length + 1).trim(); const tk = mdl.split(' ').filter(Boolean); const mod = tk.filter(w => !/^(NOUVEAU|NOUVELLE|NEW|II|III)$/.test(w))[0] || ''; const mod2 = tk.length > 1 && /^[A-Z]/.test(tk[1]) && !/HYBRID|HDI|TCE|DCI|TDI|TSI|PURETECH|BLUE|ESSENCE|DIESEL/.test(tk[1]) ? mod + ' ' + tk[1] : ''; const chm = (' ' + mdl + ' ').match(/ (\d{2,3}) /g) || []; const ch = chm.map(x => Number(x)).filter(n => n >= 50 && n <= 450 && String(n) !== mod)[0] || 0; const nrj = /hybrid/.test(en) ? (/non.?rechargeable|hnr/.test(en) || !/rechargeable|plug|phev/.test(en + ' ' + mdl.toLowerCase()) ? 'HNR' : 'HR') : /diesel|gazole|gasoil/.test(en) ? 'GAZOLE' : /essence|gasoline|petrol/.test(en) ? 'ESSENCE' : ''; const manuelle = /manu/.test(typeof v === 'object' ? sansAcc(v.gearbox) : ''); // 28/12/2026 (Laurent : « on doit trouver Dacia ») : DriiveMe annonce parfois « Renault Dacia » sans modèle.
     // Citadine à boîte manuelle : chez Dacia c'est la Sandero (la Spring est électrique et automatique).
     if (/^(renault )?dacia( dacia)?$/.test(sansAcc(typeof v === 'object' ? v.model : v).trim()) && manuelle && /citadine/.test(sansAcc(typeof v === 'object' ? v.category : '')))
       return { cat: 'petite', en, mod: 'SANDERO', mod2: '', marque: 'DACIA', nom: 'SANDERO', manuelle, ch: 0, nrj, ev: false, suppose: 'Sandero' };
-    return { cat, en, mod, mod2, marque, nom: mdl, manuelle, ch, nrj, ev: /\btesla\b/.test(txt) || (/electrique|\d ?kwh/.test(txt) && !/hybrid/.test(txt + ' ' + en)) || (/electri|\bev\b|\bbev\b/.test(en) && !/hybrid/.test(en)) }; } catch (_) { return null; } };
+    return { cat, en, mod, mod2, marque, nom: mdl, manuelle, ch, nrj, ev: /\btesla\b/.test(txt) || (/^(ID ?\.?\d|IX\d?\b|ENYAQ|ELROQ|BZ4X|BORN)/.test(mdl) && !/thermique|essence|diesel|hybrid/.test(en)) || (marque === 'RENAULT' && /^R?[45]$/.test(mod) && !/thermique|essence|diesel|hybrid/.test(en)) || (/electrique|\d ?kwh/.test(txt) && !/hybrid/.test(txt + ' ' + en)) || (/electri|\bev\b|\bbev\b/.test(en) && !/hybrid/.test(en)) }; } catch (_) { return null; } };
   const sgn = (v, u) => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 10) / 10).toLocaleString('fr-FR') + ' ' + u;
   const sgnMin = v => (v >= 0 ? '+' : '−') + (Math.abs(v) >= 60 ? hm(Math.abs(v)) : Math.abs(v) + ' min');
-  const ADK = 'cp_ademe15', ADU = 'https://data.ademe.fr/data-fair/api/v1/datasets/ademe-car-labelling/lines?size=200&select=Energie,Conso_vitesse_mixte_Min,Conso_vitesse_mixte_Max,Conso_basse_vitesse_Min,Conso_basse_vitesse_Max,Conso_moyenne_vitesse_Min,Conso_moyenne_vitesse_Max,Conso_haute_vitesse_Min,Conso_haute_vitesse_Max,Conso_T-haute_vitesse_Min,Conso_T-haute_vitesse_Max,Conso_elec_Min,Conso_elec_Max,Puissance_maximale&qs=';
+  const ADK = 'cp_ademe17', ADU = 'https://data.ademe.fr/data-fair/api/v1/datasets/ademe-car-labelling/lines?size=200&select=Energie,Conso_vitesse_mixte_Min,Conso_vitesse_mixte_Max,Conso_basse_vitesse_Min,Conso_basse_vitesse_Max,Conso_moyenne_vitesse_Min,Conso_moyenne_vitesse_Max,Conso_haute_vitesse_Min,Conso_haute_vitesse_Max,Conso_T-haute_vitesse_Min,Conso_T-haute_vitesse_Max,Conso_elec_Min,Conso_elec_Max,Puissance_maximale&qs=';
   const ademeLire = () => { try { return JSON.parse(globalThis.CPAccount?.storage?.getItem(ADK) || '{}') || {}; } catch (_) { return {}; } };
   const ademeCle = V => [V.mod, V.mod2, V.nrj, V.ch].concat(V.ev ? 'ev' : [], V.marque || [], V.nom || []).join('|');
   // 25/12/2026 (Laurent : « avec le véhicule électrique quand il est connu », prix « en fourchette car différents selon la borne ») :
@@ -768,8 +779,8 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
   // 28/12/2026 (Laurent, « EV4 100 ELECTRIQUE EARTH 81.4KWH » sans marque) : la marque est retrouvée quand un seul
   // constructeur a ce modèle, et la version est choisie d'après la batterie indiquée.
   const choisirEv = (marques, V) => {
-    const demande = V.nom || V.mod, premier = motsModele(demande)[0] || '';
     let marque = V.marque;
+    const demande = nomBase(marque, V.nom || V.mod), premier = motsModele(demande)[0] || '';
     if (!marque && premier.length >= 3 && /[A-Z]/.test(premier)) {
       const c = Object.keys(marques).filter(m => Object.keys(marques[m]).some(n => motsModele(n)[0] === premier));
       if (c.length === 1) marque = c[0];
@@ -781,6 +792,8 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
       let l = Object.keys(modeles).filter(n => motsModele(n)[0] === premier);
       if (kwh >= 70) l = l.filter(n => !/STANDARD/.test(n)); else if (kwh > 0 && kwh < 65) l = l.filter(n => !/LONG/.test(n)); else l = [];
       if (l.length > 1 && !/SEDAN|FASTBACK/i.test(demande)) l = l.filter(n => !/SEDAN/.test(n));
+      const roues = (/\b(RWD|AWD)\b/i.exec(demande) || [])[1];
+      if (l.length > 1 && roues) l = l.filter(n => n.toUpperCase().includes(roues.toUpperCase()));
       if (l.length === 1) nom = l[0];
     }
     if (!nom) return null;
@@ -801,10 +814,12 @@ if (best && Math.abs(best.km - fast.km) <= Math.max(1, fast.km * 0.01) && Math.a
   const choisirAncien = (lignes, V, vca) => {
     if (!V.marque || V.ev) return null;
     const marque = lignes.filter(l => l[0] === V.marque); if (!marque.length) return null;
-    const demande = V.nom || V.mod, liste = [...new Set(marque.map(l => l[1]))];
+    const demande = nomBase(V.marque, V.nom || V.mod), liste = [...new Set(marque.map(l => l[1]))];
     const exact = modeleProche(demande, liste), noms = exact ? [exact] : familleModele(demande, liste);
     const codes = { GAZOLE: ['GO'], ESSENCE: ['ES'], HNR: ['EE', 'EH', 'GH'], HR: [] }[V.nrj] || (vca ? ['ES', 'GO', 'EE', 'GH'] : ['ES', 'GO']);
     let l = marque.filter(x => noms.includes(x[1]) && codes.includes(x[2]));
+    // Hybride léger (208, C3, T-Roc « hybrid ») : classé essence ou gazole dans les bases.
+    if (!l.length && V.nrj === 'HNR') l = marque.filter(x => noms.includes(x[1]) && (x[2] === 'ES' || x[2] === 'GO'));
     if (V.ch && l.length > 1) { const kw = V.ch * 0.7355, p = l.filter(x => Math.abs(x[3] - kw) <= kw * 0.15); if (p.length) l = p; }
     if (!l.length) return null;
     const moy = x => x.reduce((s, y) => s + y[5], 0) / x.length;

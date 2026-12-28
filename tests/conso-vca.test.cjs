@@ -40,3 +40,13 @@ test('« Renault Dacia » citadine manuelle : Sandero, annoncée comme supposée
   assert.equal(vehicule('Citadine').suppose, 'Sandero');
   assert.notEqual(vehicule('Berline').mod, 'SANDERO');
 });
+
+test('écritures des plateformes : B.M.W., MG répété, modèle rangé dans la marque, Renault 5', () => {
+  const lire = v => new Function('missionActive', 'document', src.slice(src.indexOf('  const CONSO_DEF ='), src.indexOf('\n  const sgn =')) + '\nreturn vehiculeConso();')(
+    () => ({ vehicle: v }), { getElementById: () => null, querySelectorAll: () => [] });
+  assert.equal(lire({ model: 'B.M.W. SERIE 1', energy: 'Thermique' }).marque, 'BMW');
+  assert.equal(lire({ model: 'MG MG ZS' }).nom, 'ZS');
+  assert.equal(lire({ brand: 'PEUGEOT 5008', energy: 'Thermique' }).mod, '5008');
+  assert.equal(lire({ model: 'Renault r5' }).ev, true);
+  assert.equal(lire({ model: 'Renault Clio' }).ev, false);
+});

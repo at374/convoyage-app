@@ -68,6 +68,11 @@ def main(fichiers):
                 marque = l['Manufacturer'].strip().upper()
                 marque = MARQUES.get(marque, marque)
                 modele = nom_modele(l['Model'])
+                modele = re.sub(r'\b\d\d(\.\d)?MY\b.*$|\b20\d\dMY\b', ' ', modele)
+                modele = re.sub(r'^(ALL |%s )+' % re.escape(marque), '', re.sub(r'\s+', ' ', modele).strip(' -')).strip()
+                if marque == 'MG':
+                    modele = re.sub(r'^MG ?', '', modele)
+                    modele = re.sub(r'^3\b.*', 'MG3', modele)
                 e = code(l)
                 if not marque or not modele or not e:
                     continue
