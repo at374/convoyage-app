@@ -8,7 +8,7 @@ import json
 import re
 import sys
 
-MARQUES = {'MERCEDES-BENZ': 'MERCEDES', 'CHRYSLER JEEP': 'JEEP', 'MG MOTORS UK': 'MG', 'VAUXHALL': 'OPEL',
+MARQUES = {'MERCEDES-BENZ': 'MERCEDES', 'CHRYSLER JEEP': 'JEEP', 'VOLKSWAGEN C.V.': 'VOLKSWAGEN', 'MG MOTORS UK': 'MG', 'VAUXHALL': 'OPEL',
            'SMART UK AUTOMOTIVE LTD': 'SMART'}
 CARBURANTS = {'PETROL HYBRID': 'EE', 'PETROL': 'ES', 'PETROL / LPG': 'ES', 'DIESEL': 'GO', 'ELECTRICITY': 'EL'}
 
@@ -23,8 +23,14 @@ def nombre(v, mini, maxi):
 
 def code(l):
     carburant, chaine = l['Fuel Type'].strip().upper(), l.get('Powertrain', '').upper()
-    if 'PLUG-IN' in chaine or 'RANGE EXTENDED' in chaine or carburant.startswith('ELECTRICITY /'):
+    if 'RANGE EXTENDED' in chaine:
         return None
+    if 'PLUG-IN' in chaine or carburant.startswith('ELECTRICITY /'):
+        # Hybride rechargeable : seule la consommation batterie vide est retenue (colonne « Combined »), et
+        # seulement si la colonne pondérée (batterie pleine) prouve qu'il s'agit bien d'une autre valeur.
+        vide = nombre(l.get('WLTP Metric Combined'), 4, 30)
+        pondere = nombre(l.get('WLTP Metric Combined (Weighted)'), 0.1, 30)
+        return 'HR' if vide and pondere and vide >= pondere * 1.5 else None
     if carburant in ('PETROL ELECTRIC', 'DIESEL ELECTRIC'):
         hybride = '(HEV)' in chaine and 'MILD' not in chaine
         essence = carburant.startswith('PETROL')
