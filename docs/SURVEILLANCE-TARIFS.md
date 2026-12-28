@@ -1,20 +1,17 @@
 # Surveillance des tarifs officiels
 
-Exécution du 27/12/2026. 126 sources suivies, 79 lues.
+Exécution du 28/12/2026. 126 sources suivies, 79 lues.
 
 ## Sources modifiées, à relire
 
-- https://eboutique.tisseo.fr/fr/produits/1-deplacement-pour-tous-occ (depuis le 2026-12-27)
+- https://eboutique.tisseo.fr/fr/produits/1-deplacement-pour-tous-occ (depuis le 2026-12-28)
 
 ## Grilles de transport expirées ou à moins de 30 jours
 
 - 2026-12-11 : https://www.tignes.net/guide-station/mobilite/se-deplacer
-- 2026-12-31 : https://philibert-transport.fr/wp-content/uploads/2017/08/TAM-TARIFS-2026.pdf
 - 2026-12-31 : https://storage.googleapis.com/is-wp-170-prod/uploads-prod/2026/08/cars_region_haute_savoie_tarifs_MAJ-septembre_2026_Y13-03-04-81-82-83-84-85-86-91-92-93-94.pdf
 - 2026-12-31 : https://transportsdelain.fr/wp-content/uploads/Nouvelle-tarification-au-01032026-2.pdf
-- 2026-12-31 : https://www.envibus.fr/fileadmin/user_upload/icila/Dossier_PMR__mai2026.pdf
 - 2026-12-31 : https://www.grandchambery.fr/fileadmin/mediatheque/Oxyad/DelmDec/indexdelm_20250410/Acte16655.pdf
-- 2026-12-31 : https://www.jybus.fr/sites/jybus/files/page/reglement_bus_-_rumilly_vf_1.pdf
 - 2026-12-31 : https://www.orizo.fr/ — guide des tarifs ORIZO (tarifs en vigueur en mars 2025)
 - 2026-12-31 : https://www.sibra.fr/…
 - 2026-12-31 : https://www.star-t.fr/titres-abonnements/titres-abonnements
