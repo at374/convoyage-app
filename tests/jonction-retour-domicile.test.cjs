@@ -22,3 +22,13 @@ test('la jonction vise la mission retour choisie et range ses résultats à part
 test('le grand bouton des transports revient à la fiche habituelle', () => {
   assert.ok(app.includes('if (event?.isTrusted === true) delete bt.dataset.jonctionVers;'));
 });
+
+test('livraison sur plusieurs jours : la jonction part de l’heure retenue pour la proposition', () => {
+  assert.ok(app.includes('detail.finRetours = res.finSource;'));
+  assert.ok(app.includes('const transportDelivery = transportPlannedReturn || livraisonRetour ||'));
+  assert.ok(app.includes('jourDeParis(detail.finRetours.t) !== jourDeParis(transportFinish.t)'));
+});
+
+test('« Retour domicile » passe avant « Mission possible avant »', () => {
+  assert.ok(app.includes("return (suites ? detail.htmlDomicile : '') + blocAvants(m) + suites;"));
+});
