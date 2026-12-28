@@ -948,7 +948,16 @@
       return {lat:45.95236,lng:6.634926,precision:'adresse'};
     return null;
   }
+  // 28/12/2026 (lenteur) : pendant un même lot de calculs, le point d'une mission n'est cherché qu'une fois.
+  let memoPoints = null;
+  function avecMemo(memo, fn) { const avant = memoPoints; memoPoints = memo; try { return fn(); } finally { memoPoints = avant; } }
   function coordonnees(m, cote) {
+    if (!memoPoints || !m || typeof m !== 'object') return pointDe(m, cote);
+    let e = memoPoints.get(m); if (!e) memoPoints.set(m, e = {});
+    if (!(cote in e)) e[cote] = pointDe(m, cote);
+    return e[cote] && { ...e[cote] };
+  }
+  function pointDe(m, cote) {
     const ayvens = pointAyvensVerifie(m,cote); if (ayvens) return ayvens;
     const sallanchesLasquin = pointSallanchesLasquinVerifie(m,cote); if (sallanchesLasquin) return sallanchesLasquin;
     if (estSecteurFranceGeneve(m, cote)) return { lat: GENEVE_SECTEUR_FRANCE.lat, lng: GENEVE_SECTEUR_FRANCE.lng, precision: 'gps' };
@@ -1132,7 +1141,7 @@
     if (z.type === 'region') return REGIONS[z.code] || z.code;
     return z.nom + ((z.pays || z.dep) ? ' (' + (z.pays || z.dep) + ')' : '');
   }
-  const api = { chargerAdressesHomonymes, communeMissionAmbigue, paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance, distanceLevenshtein, texteProche };
+  const api = { avecMemo, chargerAdressesHomonymes, communeMissionAmbigue, paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance, distanceLevenshtein, texteProche };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

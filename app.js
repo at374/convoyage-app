@@ -681,7 +681,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const trouves = [];
       for (const al of nouvelles) {
         const c = missionDeAlerte(al); if (!c || c.kind === 'acceptee' || retourVus.has(RT.cle(c))) continue;
-        const res = RT.retours(missionAvecHoraires(missionForPlanning(src)), [missionAvecHoraires(c)], etat.reglages, { acceptees });
+        const res = avecLiaisons(()=>RT.retours(missionAvecHoraires(missionForPlanning(src)), [missionAvecHoraires(c)], etat.reglages, { acceptees }));
         const z = res.compatibles.find(x => RT.cle(x.mission) === RT.cle(c) && Number.isFinite(x.rapprocheKm) && x.rapprocheKm > 0 && !(res.finSource && x.arrivee != null && jP(x.arrivee) !== jP(res.finSource.t)));
         if (z) trouves.push({ c, z });
       }
@@ -1203,7 +1203,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         }
         let c = liaisonsConnues.get(k);
         if (!c || c.signature !== signature || Date.now() - c.le > 120000) {
-          try { c = { signature, le: Date.now(), html: htmlBandeau(RT.compterLiaisons(missionAvecHoraires(missionForPlanning(m)), dispo, etat.reglages, acceptees)) }; }
+          try { c = { signature, le: Date.now(), html: htmlBandeau(avecLiaisons(()=>RT.compterLiaisons(missionAvecHoraires(missionForPlanning(m)), dispo, etat.reglages, acceptees))) }; }
           catch (_) { c = { signature, le: Date.now(), html: '' }; }
           liaisonsConnues.set(k, c);
         }
@@ -1234,10 +1234,10 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const paquet = () => {
       if (suivi !== retoursListe) return;
       const debut = Date.now();
-      if (!candidats) candidats = RT.candidatsRetour(liste.map(missionAvecHoraires), etat.reglages);
+      if (!candidats) candidats = avecLiaisons(()=>RT.candidatsRetour(liste.map(missionAvecHoraires), etat.reglages));
       while (i < liste.length && Date.now() - debut < 25) {
         const m = liste[i++];
-        try { if (candidats.length && RT.nbRetours(missionAvecHoraires(missionForPlanning(m)), candidats, etat.reglages, acceptees) > 0) cles.add(cleLiaisons(m)); } catch (_) {}
+        try { if (candidats.length && avecLiaisons(()=>RT.nbRetours(missionAvecHoraires(missionForPlanning(m)), candidats, etat.reglages, acceptees)) > 0) cles.add(cleLiaisons(m)); } catch (_) {}
       }
       if (i < liste.length) { suivi.timer = setTimeout(paquet, 30); return; }
       const change = !suivi.fini || cles.size !== suivi.cles.size || [...cles].some(k => !suivi.cles.has(k));
@@ -2615,7 +2615,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   }
   function blocRetours(m) {
     const acceptees = planningMissions().filter(x => x.kind === 'acceptee');
-    const res = RT.retours(missionAvecHoraires(missionForPlanning(m)), etat.missions.filter(estDisponible).map(missionAvecHoraires), etat.reglages, { acceptees: m.kind === 'acceptee' ? acceptees : acceptees.concat([m]) });
+    const res = avecLiaisons(()=>RT.retours(missionAvecHoraires(missionForPlanning(m)), etat.missions.filter(estDisponible).map(missionAvecHoraires), etat.reglages, { acceptees: m.kind === 'acceptee' ? acceptees : acceptees.concat([m]) }));
     // V223 : une mission « à la suite » doit pouvoir démarrer le MÊME JOUR que la fin de la mission précédente ; les jours suivants relèvent du Planning sur plusieurs jours
     const jP = ms => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(new Date(ms));
     const jSrc = (res.finSource && res.finSource.t) ? jP(res.finSource.t) : (Number.isFinite(Date.parse(m.delivery_end || m.delivery_start || '')) ? jP(Date.parse(m.delivery_end || m.delivery_start)) : '');
@@ -2649,7 +2649,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const dispoR = etat.missions.filter(estDisponible);
     const suites = (src, deja, prof) => {
       if (prof > 2) return [];
-      let r2; try { r2 = RT.retours(missionAvecHoraires(src), dispoR.map(missionAvecHoraires), etat.reglages, { acceptees: acceptees.concat(deja) }); } catch (_) { return []; }
+      let r2; try { r2 = avecLiaisons(()=>RT.retours(missionAvecHoraires(src), dispoR.map(missionAvecHoraires), etat.reglages, { acceptees: acceptees.concat(deja) })); } catch (_) { return []; }
       return r2.compatibles.filter(z => memeJour(r2, z) && !deja.some(d => RT.cle(d) === RT.cle(z.mission))).slice(0, 2).map(z => ({ x: z, src, suite: suites(z.mission, deja.concat([z.mission]), prof + 1) }));
     };
     // V179 : étiquettes titrées, sections encadrées (Quand / Transport / Rentabilité), une carte par suggestion.
@@ -2944,17 +2944,31 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       .catch(()=>null).finally(()=>{chargementCatalogueHoraires=null;});
     return chargementCatalogueHoraires;
   }
+  // 28/12/2026 (lenteur) : missions avec horaires et points GPS gardés 5 s, le temps d'un lot de calculs.
+  let memoLiaisons=null;
+  function contexteLiaisons(){
+    if(!memoLiaisons||Date.now()-memoLiaisons.le>5000||memoLiaisons.ref!==catalogueHoraires)
+      memoLiaisons={le:Date.now(),ref:catalogueHoraires,horaires:lireLocal('cp_horaires_etablissements_v1',{}),missions:new WeakMap(),points:new WeakMap()};
+    return memoLiaisons;
+  }
+  function avecLiaisons(fn){
+    return window.CPGeo?.avecMemo?window.CPGeo.avecMemo(contexteLiaisons().points,fn):fn();
+  }
   function missionAvecHoraires(m){
-    const H=window.CPHorairesEtablissements;
-    const cache=lireLocal('cp_horaires_etablissements_v1',{});
-    return H?.enrichCatalogue?H.enrichCatalogue(m,cache,catalogueHoraires):H?H.enrich(m,cache): {...m,horaires_ouverture:{}};
+    const H=window.CPHorairesEtablissements,ctx=contexteLiaisons();
+    let v=ctx.missions.get(m);
+    if(!v){
+      v=H?.enrichCatalogue?H.enrichCatalogue(m,ctx.horaires,catalogueHoraires):H?H.enrich(m,ctx.horaires): {...m,horaires_ouverture:{}};
+      ctx.missions.set(m,v);
+    }
+    return v;
   }
   function ecartesAvant(e) {
     const t=[[e?.autreJour,'un autre jour'],[e?.horsZone,'trop loin'],[e?.tropTard,'ne finissent pas à temps'],[e?.conflits,'chevauchent ton agenda'],[e?.nonLocalisees,'lieu imprécis']].filter(([k])=>k).map(([k,l])=>k+' '+l).join(', ');
     return t?'<p class="doux">Écartées : '+esc(t)+'.</p>':'';
   }
   function blocAvants(m, dureeSansPeageH, dureesAvant) {
-    const candidates=RT.avants(missionAvecHoraires(missionForPlanning(m)),etat.missions.filter(estDisponible).map(missionAvecHoraires),etat.reglages,{acceptees:planningMissions().filter(x=>x.kind==='acceptee'),dureeSansPeageH,dureesAvant});
+    const candidates=avecLiaisons(()=>RT.avants(missionAvecHoraires(missionForPlanning(m)),etat.missions.filter(estDisponible).map(missionAvecHoraires),etat.reglages,{acceptees:planningMissions().filter(x=>x.kind==='acceptee'),dureeSansPeageH,dureesAvant}));
     detail.avants=candidates;
     const ligne=(l,v)=>'<div class="rd"><span>'+esc(l)+'</span><b>'+esc(v)+'</b></div>';
     // 27/12/2026 (Laurent) : rien à proposer → pas de bloc (le repère reste, caché, pour la mise à jour suivante).
