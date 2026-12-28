@@ -776,8 +776,36 @@ async function completeWalks(j,task,router,scooter,regional){
   if(w&&w.length)legs.push(...w);
   else missing.push('marche jusqu’à l’adresse exacte d’arrivée non calculée');
  }
+ // 28/12/2026 (Laurent : 15 min d'attente pour 1 min de bus 67) : un dernier (ou premier) bus très court est remplacé
+ // par la marche, ou la trottinette, quand on n'arrive pas plus tard (ou qu'on ne part pas plus tôt).
+ const reach=async(a,b,fromName,toName,{startMs,endMs})=>{
+  const r=await call(a,b),max=Number.isFinite(task.walkMaxMeters)?task.walkMaxMeters:SHORT_RIDE_M;
+  if(r&&r.endpointsMatched!==false&&r.distanceMeters<=max){
+   const dep=Number.isFinite(startMs)?startMs:endMs-r.durationSeconds*1000;
+   return {dep,arr:dep+r.durationSeconds*1000,legs:[walkLeg(r,a,b,fromName,toName,dep)]};
+  }
+  const w=await scooterLeg(a,b,fromName,toName,{startMs,endMs});
+  return w?{dep:ms(w[0].departure),arr:ms(w[0].arrival),legs:w}:null;
+ };
+ const rides=()=>legs.map((l,i)=>isFoot(l)?-1:i).filter(i=>i>=0);
+ for(let r=rides();to&&r.length>1;r=rides()){
+  const prev=legs[r.at(-2)],start=ms(prev.arrival),end=ms(legs.at(-1).arrival);
+  if(!prev.toPoint||!Number.isFinite(start)||!Number.isFinite(end)||meters(prev.toPoint,walkTo)>SHORT_RIDE_M)break;
+  const w=await reach(prev.toPoint,walkTo,prev.to,task.toName||'Adresse d’arrivée',{startMs:start});
+  if(!w||!(w.arr<=end))break;
+  legs.splice(r.at(-2)+1,legs.length,...w.legs);
+ }
+ for(let r=rides();from&&r.length>1;r=rides()){
+  const next=legs[r[1]],end=ms(next.departure)-TRANSFER_BUFFER_S*1000,start=ms(legs[0].departure);
+  if(!next.fromPoint||!Number.isFinite(start)||!Number.isFinite(end)||meters(walkFrom,next.fromPoint)>SHORT_RIDE_M)break;
+  const w=await reach(walkFrom,next.fromPoint,task.fromName||'Adresse de départ',next.from,{endMs:end});
+  if(!w||!(w.dep>=start))break;
+  legs.splice(0,r[1],...w.legs);
+ }
  return renameEnds({...j,legs,missing},task);
 }
+// Au-delà de cette distance à vol d'oiseau, on ne cherche pas à remplacer un véhicule (évite des calculs inutiles).
+const SHORT_RIDE_M=2000;
 // Cache des marches : partagé entre moteurs, directions et fiches (stockage local du téléphone, 30 jours).
 // V4 invalide les anciennes coordonnées arrondies à ~10 m : les arrêts/adresses proches pouvaient
 // réutiliser une marche calculée depuis un point différent et empêcher un nouvel itinéraire piéton.

@@ -1,6 +1,6 @@
 // Convoyage Ultra — service worker de l'application : met en cache l'interface (ouverture hors ligne).
 // Les données des missions ne passent jamais par ce cache (elles sont gardées par l'application).
-const CACHE = 'cp-app-sanspeage-20261228-v621';
+const CACHE = 'cp-app-sanspeage-20261228-v622';
 // 23/12/2026 (Laurent : « tu te moques de moi. Aucun trajet avant 09h00 Sallanches » après un push déjà
 // effectué) : le commit qui corrige transport-mission-hub.js (partage du calcul de bus local de
 // substitution entre trains candidats) ne touchait PAS CACHE ni le suffixe « ?v=... » de
