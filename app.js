@@ -4277,6 +4277,9 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         const retourBase={from:gp(dest),to:homePt,fromName:to||'Livraison',toName:homeText,fromAddress:deliveryAddress,toAddress:homeAddress,fromCity:m.to_city||'',toCity:homeName,approximateFrom:!exact(dest),approximateTo:!homeExact&&!homeAdrOk,approximateEndpoint:!exact(dest)||(!homeExact&&!homeAdrOk)};
         // Fermeture des agences / parcs : 17:30, ou l'heure de fin de la fenêtre du jour si elle est plus tardive (jamais après 19:00).
         const closeFor=iso=>{const t=Date.parse(iso||'');if(!Number.isFinite(t))return 1050;const q=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));return Math.min(1140,Math.max(1050,Number(q.hour)*60+Number(q.minute)));};
+        // 28/12/2026 (Laurent : « pas de transport ? », Annecy → Saint-Désir à 8 h 30) : quand même en partant à 5 h
+        // on ne peut pas être à l'heure, on cherche aussi les départs de la veille (nuit sur place).
+        const departVeille=limiteIso=>window.CPGeo.departVeille(allerBase.from,allerBase.to,limiteIso,securityMarginMin);
         const dayEnd=d=>parisIso(d,19,0),siteEnd=d=>parisIso(d,17,30);   // siteEnd : heure limite au site (agences/parcs fermés) pour un jour intermédiaire   // fin de la journée de voyage (voyager de jour : 05:00–19:00)
         if(pickupDate&&multiAller.length){
           // Chaque jour : arrivées juste avant l'heure d'ouverture du jour (18:00 le premier jour), puis plus tard jusqu'à la fin de la fenêtre.
@@ -4298,13 +4301,13 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
             // annoncée par la plateforme mais une estimation (agence/parc supposé fermé) — à signaler dans l'UI (20/11/2026).
             tasks.push({...allerBase,label:d===pPlan?'Aller':'Aller@'+d,earliestDeparture:first?undefined:parisIso(d,4,0),latestArrival:endIso,siteCloseMinutes:closeFor(last&&origT.pickup_end?endIso:null),
               deadlineEstimated:!endIsRealPickupEnd,pickupWindowImpossible:limiteAller.impossible,convoyageSansPeageAVerifier:limiteAller.dureeAConfirmer,
-              windowKind:'arrival',windowStartMs:Date.parse(startIso),windowEndMs:Date.parse(endIso)-securityMarginMin*60000});
+              windowKind:'arrival',windowStartMs:Date.parse(startIso),windowEndMs:Date.parse(endIso)-securityMarginMin*60000,...(first?departVeille(endIso):{})});
           }
         }else if(pickupDate){
           const endIso = limiteAller.iso;
           tasks.push({...allerBase,label:'Aller',latestArrival:endIso,siteCloseMinutes:closeFor(endIso),
             pickupWindowImpossible:limiteAller.impossible,convoyageSansPeageAVerifier:limiteAller.dureeAConfirmer,
-            ...(Date.parse(endIso)>Date.parse(pickupDate)?{windowKind:'arrival',windowStartMs:Date.parse(pickupDate),windowEndMs:Date.parse(endIso)-securityMarginMin*60000}:{})});
+            ...(Date.parse(endIso)>Date.parse(pickupDate)?{windowKind:'arrival',windowStartMs:Date.parse(pickupDate),windowEndMs:Date.parse(endIso)-securityMarginMin*60000}:{}),...departVeille(endIso)});
         }
         if(next&&(deliveryDate||livePositions.Jonction?.earliest)&&next.pickup_start)tasks.push({label:'Jonction',from:gp(dest),to:gp(nextOrigin2),toPrecision:nextOrigin2?.precision,fromName:to||'Livraison',toName:nextOrigin||'Mission suivante',fromAddress:deliveryAddress,toAddress:missionAddress(next,'origin'),fromCity:m.to_city||'',toCity:next.from_city||'',
           earliestDeparture:jonctionEarliest,latestArrival:jonctionLatest,pickupWindowImpossible:limiteJonction.impossible,convoyageSansPeageAVerifier:limiteJonction.dureeAConfirmer,...(missedJunctionPosition&&missedAt?{afterMissedTransport:true}:{}),siteCloseMinutes:closeFor(jonctionLatest),...(Date.parse(jonctionLatest)>Date.parse(next.pickup_start)?{windowKind:'arrival',windowStartMs:Date.parse(next.pickup_start),windowEndMs:Date.parse(jonctionLatest)-securityMarginMin*60000}:{}),marginMinutes:securityMarginMin,exactTarget:exactGps(nextOrigin2),approximateFrom:!exact(dest),approximateTo:!exact(nextOrigin2),approximateEndpoint:!exact(dest)||!exact(nextOrigin2),allowShortMargin:short});

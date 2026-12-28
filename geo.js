@@ -1146,7 +1146,21 @@
     if (z.type === 'region') return REGIONS[z.code] || z.code;
     return z.nom + ((z.pays || z.dep) ? ' (' + (z.pays || z.dep) + ')' : '');
   }
-  const api = { avecMemo, chargerAdressesHomonymes, communeMissionAmbigue, paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance, distanceLevenshtein, texteProche };
+  // Départ la veille : distance à vol d'oiseau à 130 km/h de moyenne, plus une heure d'accès — en dessous de ce
+  // temps aucun transport ne peut arriver. Renvoie les champs à ajouter à la recherche « Aller », sinon rien.
+  function departVeille(de, a, limiteIso, margeMinutes = 0) {
+    const limite = Date.parse(limiteIso || ''), lat = p => Number(p?.lat), lng = p => Number(p?.lng ?? p?.lon);
+    if (!Number.isFinite(limite) || ![lat(de), lng(de), lat(a), lng(a)].every(Number.isFinite)) return {};
+    const heureParis = t => Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Paris', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(new Date(t)).map(x => [x.type, x.value]));
+    const h = heureParis(limite), disponible = Number(h.hour) * 60 + Number(h.minute) - (margeMinutes || 0) - 300;
+    const necessaire = volOiseauKm({lat:lat(de), lng:lng(de)}, {lat:lat(a), lng:lng(a)}) / 130 * 60 + 60;
+    if (!(necessaire > disponible)) return {};
+    // La veille à 05:00, heure de Paris.
+    const midi = Date.parse(`${h.year}-${h.month}-${h.day}T12:00:00Z`) - 86400000;
+    const v = heureParis(midi), depart = midi - (Number(v.hour) * 60 + Number(v.minute) - 300) * 60000;
+    return { earliestDeparture: new Date(depart).toISOString(), multiDay: true, maxEarlyArrivalMinutes: 1800, siteCloseMinutes: undefined };
+  }
+  const api = { departVeille, avecMemo, chargerAdressesHomonymes, communeMissionAmbigue, paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance, distanceLevenshtein, texteProche };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
