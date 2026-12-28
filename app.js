@@ -624,6 +624,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       if (!api.connecte || generation !== generationChargementMissions) return;
       const alertMissions = [...new Set(alertesNouv.map(a=>missionDeAlerte(a) || missionDepuisTexteAlerte(a.message)?.mission).filter(Boolean))];
       await Promise.allSettled(alertMissions.flatMap(m=>['origin','destination'].map(cote=>G.chargerPaysEuropeMission(m,cote,u=>fetch(u)))));
+      // 28/12/2026 (Laurent : « ça devrait être vérifié ») : pays des villes étrangères résolu avant le premier affichage.
+      await Promise.allSettled((etat.missions || []).flatMap(m=>['origin','destination'].filter(cote=>G.paysMissionIncertain?.(m,cote)).map(cote=>G.chargerPaysEuropeMission(m,cote,u=>fetch(u)))));
       if (!api.connecte || generation !== generationChargementMissions) return;
       actualiserSuiviApresSynchro();
       const suite = empreinte([etat.alertes, etat.reglages, etat.factures]);

@@ -346,6 +346,9 @@
     indexPostauxEurope.set(code, index);
     return index.size;
   }
+  // 28/12/2026 (Laurent : Francfort « à vérifier ») : DriiveMe écrit « Frankfurt », le référentiel postal
+  // « Frankfurt am Main » (de même Freiburg im Breisgau…). Accepté seulement avec le même code postal.
+  const nomAbrege = (court, officiel) => !!court && officiel.startsWith(court) && /^[ -](?:am|an|im|in|ob|bei|a[ .]?d)(?=[ .-])/.test(officiel.slice(court.length));
   function verifierCodePostalEurope(nom, pays, postal) {
     const index = indexPostauxEurope.get(String(pays || '').toUpperCase());
     if (!index || !postal || !nom || /^(?:\d{1,2}|2[AB])$/i.test(String(postal).trim())) return null;
@@ -372,7 +375,7 @@
     // ce format, et le même motif existe en Allemagne, Espagne, Albanie…) alors que la mission ne connaît
     // que le nom de la ville. On accepte donc aussi une correspondance sur la seule partie avant la
     // virgule, sans quoi la quasi-totalité des arrondissements de ces villes étaient signalés à tort.
-    const nomRefCorrespond = refNom => { const n = normCommune(nom); if (normCommune(refNom) === n) return true; const i = String(refNom).indexOf(','); return i > -1 && normCommune(String(refNom).slice(0, i)) === n; };
+    const nomRefCorrespond = refNom => { const n = normCommune(nom); if (normCommune(refNom) === n || nomAbrege(n, normCommune(refNom))) return true; const i = String(refNom).indexOf(','); return i > -1 && normCommune(String(refNom).slice(0, i)) === n; };
     return (index.get(normaliserPostalEurope(postal)) || []).some(v => nomRefCorrespond(v.nom));
   }
   const paysEuropeShards = new Map(), paysEuropePending = new Map();
@@ -488,7 +491,9 @@
   }
   function paysEuropeParPostal(nom, postal) {
     if (!nom || !postal) return null;
-    const matches = paysEuropeShards.get(shardPostalEurope(postal))?.[normaliserPostalEurope(postal) + '|' + normCommune(nom)];
+    const shard = paysEuropeShards.get(shardPostalEurope(postal)), cp = normaliserPostalEurope(postal) + '|', court = normCommune(nom);
+    let matches = shard?.[cp + court];
+    if (!matches && shard) matches = [...new Set(Object.keys(shard).filter(k => k.startsWith(cp) && nomAbrege(court, k.slice(cp.length))).flatMap(k => shard[k]))];
     return Array.isArray(matches) && matches.length === 1 ? matches[0] : null;
   }
   function verifierGpsEurope(nom, pays, lat, lng) {
