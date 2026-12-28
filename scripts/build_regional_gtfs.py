@@ -66,7 +66,12 @@ def mobilitydata_swiss_gtfs_url():
 # Réseaux extraits de l'agrégat : motifs sur agency_name / agency_id (normalisés sans accents, minuscules).
 EXTRACT = [
     {'id': 'jybus-rumilly', 'network': "J'y bus Rumilly", 'pattern': r"j.?y ?bus|rumilly", 'bounds': [45.80, 5.85, 45.93, 6.05]},
-    {'id': 'tam-amberieu', 'network': 'TAM Ambérieu-en-Bugey', 'pattern': r"\btam\b|amberieu", 'bounds': [45.90, 5.28, 46.02, 5.45]},
+    # 28/12/2026 (Laurent : « mets les horaires de 2026 avec une mention ») : la TAM est lue sur son flux propre
+    # (année entière) ; tant que l'année suivante n'est pas publiée, les horaires de l'année écoulée sont
+    # reconduits et chaque course porte « (horaires AAAA) ». La publication officielle les remplace d'elle-même.
+    {'id': 'tam-amberieu', 'network': 'TAM Ambérieu-en-Bugey', 'pattern': r"\btam\b|amberieu", 'bounds': [45.90, 5.28, 46.02, 5.45],
+     'source_url': 'https://api.oura3.cityway.fr/dataflow/offre-tc/download?provider=TAM&dataFormat=GTFS&dataProfil=OPENDATA',
+     'reconduire': 90},
     {'id': 'cars-region-isere', 'network': 'Cars Région Isère', 'pattern': r"cars? region.*isere|\bisere\b", 'bounds': [44.69, 4.74, 45.89, 6.36]},
     # 18/11/2026 : Haute-Savoie (Cluses, Taninges, Morzine, Samoëns : lignes Y92/Y93/Y94 à la demande, Y51…), emprise resserrée pour rester sous MAX_OUT.
     {'id': 'cars-region-haute-savoie', 'network': 'Cars Région Haute-Savoie', 'pattern': r"cars? region.*haute.?savoie", 'bounds': [45.90, 6.30, 46.30, 6.85]},
@@ -1052,6 +1057,92 @@ def extract_fitting(z, spec):
     return result
 
 
+FERIES_FIXES = ('0101', '0501', '0508', '0714', '0815', '1101', '1111', '1225')
+
+
+def jour_reconduit(jour):
+    """Jour de l'année précédente qui sert de modèle : même jour de semaine (52 semaines avant) ; un jour
+    férié fixe reprend le même férié, et un jour ordinaire n'imite jamais un férié."""
+    if jour.strftime('%m%d') in FERIES_FIXES:
+        return jour.replace(year=jour.year - 1)
+    modele = jour - datetime.timedelta(days=364)
+    return modele - datetime.timedelta(days=7) if modele.strftime('%m%d') in FERIES_FIXES else modele
+
+
+def reconduire(data, jours, aujourd_hui=None):
+    """Complète un flux dont le calendrier s'arrête bientôt : courses copiées et marquées « (horaires AAAA) »,
+    uniquement pour les dates que le producteur n'a pas encore publiées."""
+    aujourd_hui = aujourd_hui or datetime.date.today()
+    lire_date = lambda t: datetime.datetime.strptime(t, '%Y%m%d').date()
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        actifs = {}
+        _, semaines = read_table(z, 'calendar.txt')
+        for r in semaines:
+            jour, fin = lire_date(r['start_date']), lire_date(r['end_date'])
+            while jour <= fin:
+                if r[('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')[jour.weekday()]] == '1':
+                    actifs.setdefault(jour, set()).add(r['service_id'])
+                jour += datetime.timedelta(days=1)
+        cf, exceptions = read_table(z, 'calendar_dates.txt')
+        for r in exceptions:
+            s = actifs.setdefault(lire_date(r['date']), set())
+            s.add(r['service_id']) if r['exception_type'] == '1' else s.discard(r['service_id'])
+        publies = [d for d, s in actifs.items() if s]
+        if not publies:
+            return data
+        dernier, ajouts = max(publies), {}
+        jour = max(dernier + datetime.timedelta(days=1), aujourd_hui)
+        while jour <= aujourd_hui + datetime.timedelta(days=jours):
+            modele = jour_reconduit(jour)
+            if actifs.get(modele):
+                ajouts[jour] = (modele.year, actifs[modele])
+            jour += datetime.timedelta(days=1)
+        if not ajouts:
+            return data
+        tf, trips = read_table(z, 'trips.txt')
+        sf, times = read_table(z, 'stop_times.txt')
+        utiles = {(an, s) for an, services in ajouts.values() for s in services}
+        nouveaux = {}
+        for an, service in sorted(utiles):
+            for t in trips:
+                if t['service_id'] == service:
+                    nouveaux.setdefault(t['trip_id'], []).append(('R%d_' % an, an, t))
+        tf = list(tf) + [c for c in ('trip_headsign',) if c not in tf]
+        copies = [{**t, 'trip_id': p + t['trip_id'], 'service_id': p + t['service_id'],
+                   'trip_headsign': ('%s (horaires %d)' % (t.get('trip_headsign') or '', an)).strip()}
+                  for liste in nouveaux.values() for p, an, t in liste]
+        passages = [{**r, 'trip_id': p + r['trip_id']} for r in times for p, _, _ in nouveaux.get(r['trip_id'], [])]
+        dates = [{'service_id': 'R%d_%s' % (an, s), 'date': jour.strftime('%Y%m%d'), 'exception_type': '1'}
+                 for jour, (an, services) in sorted(ajouts.items()) for s in sorted(services)]
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as out:
+            for nom in z.namelist():
+                if nom not in ('trips.txt', 'stop_times.txt', 'calendar_dates.txt'):
+                    out.writestr(nom, z.read(nom))
+            write_table(out, 'trips.txt', tf, trips + copies)
+            write_table(out, 'stop_times.txt', sf, times + passages)
+            write_table(out, 'calendar_dates.txt', cf or ['service_id', 'date', 'exception_type'], exceptions + dates)
+    return buf.getvalue()
+
+
+def extraire_reseau(agregat, spec, hors_ligne=False):
+    """Flux propre du réseau quand il en a un (année entière), sinon l'agrégat régional."""
+    if spec.get('source_url') and not hors_ligne:
+        try:
+            chemin = download(spec['source_url'], MAX_FILE)
+            try:
+                with zipfile.ZipFile(chemin) as z:
+                    data, info = extract(z, {**spec, 'pattern': '.'})
+            finally:
+                os.remove(chemin)
+            if data is not None:
+                return (reconduire(data, spec['reconduire']) if spec.get('reconduire') else data), info
+            log('flux propre %s inutilisable : %s' % (spec['id'], info))
+        except Exception as e:
+            log('flux propre %s indisponible : %s' % (spec['id'], e))
+    return extract(agregat, spec)
+
+
 def extract(z, spec):
     pat = re.compile(spec['pattern'])
     afields, agencies = read_table(z, 'agency.txt')
@@ -1485,7 +1576,7 @@ def main():
         for spec in EXTRACT:
             log('extraction (agrégat Oùra) : %s' % spec['id'])
             try:
-                data, info = extract(z, spec)
+                data, info = extraire_reseau(z, spec, args.offline or bool(args.aggregate))
             except Exception as e:  # une erreur sur un réseau n'arrête pas les autres
                 data, info = None, 'erreur : %s' % e
             if data is None:

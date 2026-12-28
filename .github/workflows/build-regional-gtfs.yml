@@ -56,6 +56,7 @@ jobs:
         run: |
           python3 -I tests/python/test_build_regional_gtfs.py
           python3 -I tests/python/test_publier_gtfs.py
+          python3 -I tests/python/test_reconduire_gtfs.py
       - name: Télécharger, extraire et valider
         env:
           # 28/11/2026 : opentransportdata.swiss (portail officiel suisse) bloque les requêtes automatisées

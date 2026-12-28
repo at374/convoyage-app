@@ -6318,12 +6318,19 @@ function alerteTad(j){
  if(!note&&!j.flexBooking&&!(j.legs||[]).some(l=>l&&l.onDemand))return null;
  return {telephone:(String(note||'').match(/\b0\d(?: ?\d){8}\b/)||[null])[0]};
 }
+// 28/12/2026 (Laurent) : horaires de l'année écoulée reconduits tant que les nouveaux ne sont pas publiés.
+function alerteHorairesReconduits(j){
+ for(const l of j.legs||[]){const m=String(l&&l.headsign||'').match(/\(horaires (\d{4})\)/);if(m)return '⚠ Attention : horaires de '+m[1]+' ('+(Number(m[1])+1)+' pas encore sorti)';}
+ return null;
+}
 function card(doc,j,labels,expanded=false,task=null){
  j={...j,legs:j.legs.map(normalizeThononBus)};
  const c=el(doc,'details','cp-hub-card'+(j.feasible?' ok':j.scheduled?' sched':' warn'));
  if(expanded)c.open=true;
  const s=el(doc,'summary');
  if(labels&&labels.length)s.appendChild(el(doc,'span','cp-hub-chip',labels.join(' · ')));
+ const reconduit=alerteHorairesReconduits(j);
+ if(reconduit)s.appendChild(el(doc,'span','cp-hub-tad-alerte',reconduit));
  const tad=alerteTad(j);
  if(tad){
   const bandeau=el(doc,'span','cp-hub-tad-alerte','⚠ TAD à réserver avant');
