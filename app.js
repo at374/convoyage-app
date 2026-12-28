@@ -3223,15 +3223,16 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const transportPlanKey = timing.key;
       const transportPlannedReturn = timing.planned;
       const transportFinish = RT.fin(missionForPlanning(m));
-      // Créneau sur un seul jour : on part de la fin du créneau (prudent). Sur plusieurs jours : de l'heure retenue pour la proposition.
+      // Heure annoncée sur un seul jour : on part de la fin du créneau (prudent). Créneau sans heure (journée entière) ou sur
+      // plusieurs jours : de l'heure retenue pour la proposition, sinon la jonction partirait de 23:59 (28/12/2026).
       const jourDeParis = t => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(new Date(t));
-      const livraisonRetour = bt.dataset.jonctionVers && detail.finRetours?.t && transportFinish && jourDeParis(detail.finRetours.t) !== jourDeParis(transportFinish.t) ? new Date(detail.finRetours.t).toISOString() : null;
+      const livraisonRetour = bt.dataset.jonctionVers && detail.finRetours?.t && transportFinish && (detail.finRetours.estimee || jourDeParis(detail.finRetours.t) !== jourDeParis(transportFinish.t)) ? new Date(detail.finRetours.t).toISOString() : null;
       const transportDelivery = transportPlannedReturn || livraisonRetour ||
         (transportFinish ? new Date(transportFinish.t).toISOString() : null);
       const home = etat.reglages && (etat.reglages.domicile_adresse ||
         etat.reglages.adresse_domicile || etat.reglages.domicile_ville);
       const locationText = (address, city, department) => {
-        const a = String(address || '').trim(), c = String(city || '').trim();
+        const a = String(address || '').replace(/\\+(?=['’])/g, '').trim(), c = String(city || '').trim();
         if (!a) return [c, department].filter(Boolean).join(', ');
         return c && !a.toLocaleLowerCase('fr').includes(c.toLocaleLowerCase('fr')) ?
           [a, c, department].filter(Boolean).join(', ') : a;
