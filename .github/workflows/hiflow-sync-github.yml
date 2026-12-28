@@ -71,12 +71,13 @@ jobs:
         run: npx playwright install-deps chromium
         if: steps.playwright-cache.outputs.cache-hit == 'true'
 
-      - name: Passage complet des devis toutes les 6 heures
+      - name: Passage complet des devis une fois par nuit
         run: |
           H=$((10#$(date -u +%H))); M=$((10#$(date -u +%M)))
-          if [ "${{ inputs.devis_complets }}" = "true" ] || { [ $((H % 6)) -eq 0 ] && [ $M -lt 12 ]; }; then
+          if [ "${{ inputs.devis_complets }}" = "true" ] || { [ $H -eq 1 ] && [ $M -lt 12 ]; }; then
             echo "HIFLOW_DEVIS_PAGES=170" >> "$GITHUB_ENV"
             echo "HIFLOW_DEVIS_MS=900000" >> "$GITHUB_ENV"
+            echo "HIFLOW_DEVIS_COMPLET=1" >> "$GITHUB_ENV"
           fi
 
       - name: Run sync

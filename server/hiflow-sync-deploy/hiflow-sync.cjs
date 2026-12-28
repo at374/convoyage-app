@@ -417,6 +417,30 @@ async function lireMesTrajets(page, resaBucket) {
 // d'abord le même composant que « Missions disponibles » (pagination-tableJourneyList), puis un sélecteur
 // générique par préfixe de classe, sans jamais bloquer si aucun des deux n'existe (quelques devis tiennent
 // peut-être sur une seule page, sans pagination visible).
+// 28/12/2026 (Laurent : « les premières pages suffisent ») : Hiflow classe les devis du plus récent au plus ancien.
+// Une page est « ancienne » quand aucun devis n'y a bougé depuis 30 jours et qu'aucun n'est en attente.
+function pageDevisAncienne(liste, maintenant = Date.now()) {
+  const limite = maintenant - 30 * 86400000;
+  return liste.length > 0 && liste.every(q => !/^(pending|sent|submitted|waiting|en attente)$/i.test(q.statut) && Date.parse(q.maj) < limite);
+}
+// Passage courant : arrêt après deux pages anciennes d'affilée, et seulement une fois atteint le plus ancien
+// devis enregistré sur une mission encore proposée (cible). cible null = inconnue : on ne s'arrête pas.
+function arretDevisPermis(anciennes, plusPetitNumero, cible) {
+  return anciennes >= 2 && cible != null && plusPetitNumero <= cible;
+}
+async function devisPlusAncienUtile(url, key, userId, idsOuverts) {
+  const ids = idsOuverts.filter(id => /^\d{5,10}$/.test(id));
+  if (!ids.length) return null;
+  let cible = Infinity;
+  for (let i = 0; i < ids.length; i += 100) {
+    const params = new URLSearchParams({ user_id: 'eq.' + userId, platform: 'eq.Hiflow', kind: 'eq.disponible', external_id: 'in.(' + ids.slice(i, i + 100).join(',') + ')', select: 'fees', 'fees->>devis_numero': 'not.is.null' });
+    const r = await fetch(url + '/rest/v1/missions?' + params, { headers: { apikey: key, Authorization: 'Bearer ' + key } });
+    if (!r.ok) return null;
+    for (const row of await r.json()) if (row.fees && !row.fees.devis_refuse && Number(row.fees.devis_numero) > 0) cible = Math.min(cible, Number(row.fees.devis_numero));
+  }
+  return cible;
+}
+
 async function lireMesDevis(page, devisBucket) {
   // Arm before navigating: a successful click alone is not proof that quotations were read.
   const responseDevis = page.waitForResponse(resp => /getConveyorJourneyQuotation/i.test(resp.url()) && resp.ok(), {timeout:25000}).catch(()=>null);
@@ -468,6 +492,8 @@ async function lireMesDevis(page, devisBucket) {
     console.log(`[hiflow-sync] devis page ${rang} : ${JSON.stringify(etats)} · n° ${nums[0]}-${nums[nums.length - 1]} · maj ${dates[0] || '?'} à ${dates[dates.length - 1] || '?'}`);
   };
   resumePage(1, parsed);
+  const complet = typeof process === 'object' && process.env.HIFLOW_DEVIS_COMPLET === '1';
+  let anciennes = pageDevisAncienne(parsed) ? 1 : 0;
   for (let i = 0; i <= pagesMax; i++) {
     if (/\/login/.test(page.url())) throw new Error('déconnecté en cours de lecture');
     
@@ -502,9 +528,14 @@ async function lireMesDevis(page, devisBucket) {
     if (signatures.has(signature)) throw new Error('pagination devis : page répétée');
     signatures.add(signature);
     resumePage(i + 2, pageQuotes);
+    anciennes = pageDevisAncienne(pageQuotes) ? anciennes + 1 : 0;
     for (const q of pageQuotes) quoteIds.add(String(q.id_quotation));
     for (const q of pageQuotes) if (q?.id_quotation) devisBucket[q.id_quotation] = { ...(devisBucket[q.id_quotation] || {}), ...q };
     if (pagePayload.response.quotations.length && !pageQuotes.length) throw new Error('pagination devis : entrées reçues mais aucune reconnue');
+    if (!complet && arretDevisPermis(anciennes, Math.min(...pageQuotes.map(q => Number(q.id_quotation))), page.cpDevisCible)) {
+      console.log(`[hiflow-sync] devis : ${quoteIds.size} récents lus sur ${Number.isFinite(total) ? total : 'total inconnu'}, les suivants sont anciens`);
+      return;
+    }
   }
   console.log(`[hiflow-sync] devis : ${quoteIds.size} lus sur ${Number.isFinite(total) ? total : 'total inconnu'}`);
   if (Number.isFinite(total) && quoteIds.size < total) throw new Error(`pagination devis : ${quoteIds.size}/${total} devis confirmés`);
@@ -638,6 +669,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     console.log(`[hiflow-sync] régions : ${regionsOk}/${REGIONS.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
     // 23/11/2026 : « Mes devis » lu à chaque passage (pas de mise en cache comme les factures) — c'est
     // justement ce qui détermine si une mission disponible garde son badge « Devis envoyé » ou disparaît.
+    try { page.cpDevisCible = await devisPlusAncienUtile(SUPABASE_URL, SERVICE_KEY, USER_ID, Object.keys(missionsBucket)); } catch (_) { page.cpDevisCible = null; }
     try { await lireMesDevis(page, devisBucket); } catch (e) { statut = 'partiel'; detail = `devis: ${e.message}`; }
     console.log(`[hiflow-sync] devis captés : ${Object.keys(devisBucket).length}`);
     if (await fauteDeFacturesRecentes(SUPABASE_URL, SERVICE_KEY, USER_ID)) {

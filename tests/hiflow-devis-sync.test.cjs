@@ -399,7 +399,10 @@ test('quotation pagination reports cap and repeated pages without discarding cap
  const source=fs.readFileSync(require('node:path').join(__dirname,'../server/hiflow-sync-deploy/hiflow-sync.cjs'),'utf8');
  const start=source.indexOf('const debutPagination = Date.now();'),end=source.indexOf('  console.log(`[hiflow-sync] fin lecture devis',start);
  assert.ok(start>=0&&end>start);
- const run=new Function('page','parsed','devisBucket','CPNet','Date','payload','return (async()=>{'+source.slice(start,end)+'})()');
+ const aides=source.slice(source.indexOf('function pageDevisAncienne'),source.indexOf('async function devisPlusAncienUtile'));
+ const {pageDevisAncienne,arretDevisPermis}=new Function(aides+'return {pageDevisAncienne,arretDevisPermis};')();
+ const brut=new Function('pageDevisAncienne','arretDevisPermis','page','parsed','devisBucket','CPNet','Date','payload','return (async()=>{'+source.slice(start,end)+'})()');
+ const run=(...args)=>brut(pageDevisAncienne,arretDevisPermis,...args);
  const scenario=async({repeat=false,cap=false,timeout=false,total=undefined}={})=>{
   let clicks=0,clock=0;const bucket={'1':{id_quotation:'1'}};
   const next={count:async()=>1,evaluate:async()=>!cap&&!repeat&&!timeout&&clicks===2,isVisible:async()=>true,click:async()=>{clicks++;}};
