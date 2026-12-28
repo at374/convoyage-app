@@ -1,8 +1,8 @@
 {
   "operator": "sncf",
   "file": "national-sncf-marseille-toulouse.zip",
-  "sha256": "8d115e9abeb2137a22375d04d4439d15aeacd75c39f6adcbcf35cf44c1293d38",
-  "bytes": 607509,
+  "sha256": "1c170c7a12ee3a779b980b5deea85923bf561b9c23060a8523ddef79fb76f0bc",
+  "bytes": 643279,
   "bounds": [
     43.05,
     1.25,
@@ -14,9 +14,9 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": true,
   "details": {
-    "routes": 83,
-    "trips": 5162,
-    "stops": 1287,
+    "routes": 84,
+    "trips": 5243,
+    "stops": 1301,
     "fares": false,
     "bounds": [
       43.05,
@@ -24,9 +24,9 @@
       44.25,
       5.65
     ],
-    "lastServiceDate": "2027-05-31",
+    "lastServiceDate": "2027-06-25",
     "minimumValidityDays": 30,
-    "validityHorizonDays": 155,
+    "validityHorizonDays": 179,
     "validityWarning": null
   }
 }

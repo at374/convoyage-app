@@ -1,8 +1,8 @@
 {
   "operator": "blablacarBus",
   "file": "national-blablacarBus-aura.zip",
-  "sha256": "e20ad897d36a686b622ad138bcf3503fb16b39033ee4c86de8ef55061f0e5dbd",
-  "bytes": 25051,
+  "sha256": "de6a582417f7bf4e720b1d53c8e35a1f0df0f172f54ddd004dec499a6c757446",
+  "bytes": 24020,
   "bounds": [
     44.0,
     3.6,
@@ -14,8 +14,8 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": false,
   "details": {
-    "routes": 277,
-    "trips": 277,
+    "routes": 261,
+    "trips": 261,
     "stops": 29,
     "fares": false,
     "bounds": [
@@ -26,7 +26,7 @@
     ],
     "lastServiceDate": "2027-01-05",
     "minimumValidityDays": 7,
-    "validityHorizonDays": 9,
+    "validityHorizonDays": 8,
     "validityWarning": "Rolling booking window: refresh before the recorded last service date"
   }
 }

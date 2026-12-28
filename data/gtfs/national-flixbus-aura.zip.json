@@ -1,8 +1,8 @@
 {
   "operator": "flixbus",
   "file": "national-flixbus-aura.zip",
-  "sha256": "d2971e30e20ec26057dfd5b6d50c44f1187b5dbfc1f33b811e1e32eda6eaafa3",
-  "bytes": 172871,
+  "sha256": "3179c274e080f647e619ce64a285e0205f064fda66dc97c4298e474ad8ab4d34",
+  "bytes": 173979,
   "bounds": [
     44.0,
     3.6,
@@ -14,8 +14,8 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": false,
   "details": {
-    "routes": 127,
-    "trips": 2909,
+    "routes": 129,
+    "trips": 2950,
     "stops": 49,
     "fares": false,
     "bounds": [
@@ -24,9 +24,9 @@
       46.7,
       7.4
     ],
-    "lastServiceDate": "2027-06-19",
+    "lastServiceDate": "2027-06-26",
     "minimumValidityDays": 30,
-    "validityHorizonDays": 174,
+    "validityHorizonDays": 180,
     "validityWarning": null
   }
 }
