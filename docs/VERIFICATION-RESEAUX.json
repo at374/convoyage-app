@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-28T11:03:03.479Z",
- "ok": 1803,
- "expired": 6,
+ "generatedAt": "2026-12-28T22:43:30.562Z",
+ "ok": 1801,
+ "expired": 7,
  "failed": 3,
  "unchecked": 0,
- "total": 1812,
+ "total": 1811,
  "problems": [
   {
    "id": "pays_de_gex",
@@ -23,6 +23,12 @@
    "file": "colette-saisies.zip",
    "statut": "EXPIRÉ",
    "detail": "Dernière date de validité publiée : 20260828 ; aucun trajet validé"
+  },
+  {
+   "id": "navettes-tignes",
+   "file": "navettes-tignes.zip",
+   "statut": "EXPIRÉ",
+   "detail": "Dernière date de validité publiée : 20261228 ; aucun trajet validé"
   },
   {
    "id": "envibus_antibes",
@@ -1330,7 +1336,7 @@
   {
    "id": "tic_compiegne",
    "file": "tic-compiegne.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 9 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 15 ligne(s))"
   },
   {
    "id": "envia_arles",
@@ -1555,7 +1561,7 @@
   {
    "id": "fil_bleu_tours",
    "file": "fil-bleu-tours.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 48 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 49 ligne(s))"
   },
   {
    "id": "filibus_chartres",
@@ -2495,7 +2501,7 @@
   {
    "id": "atoumod-lia-le-havre",
    "file": "atoumod-lia-le-havre.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 31 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 28 ligne(s))"
   },
   {
    "id": "atoumod-navette-pontorson",

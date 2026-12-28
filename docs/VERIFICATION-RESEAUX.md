@@ -2,13 +2,13 @@
 
 Généré le 2026-12-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche ; pour les réseaux OK, un tarif réel est aussi redemandé à fareFor() (grille ou règle spéciale) ou recherché en GTFS Fares V1 natif.
 
-**1803 / 1812 contrôles réussis ; 6 calendriers expirés ; 3 échecs ; 0 non vérifié(s) (fichier trop volumineux) ; 611 réseau(x) OK sans tarif connu.**
+**1801 / 1811 contrôles réussis ; 7 calendriers expirés ; 3 échecs ; 0 non vérifié(s) (fichier trop volumineux) ; 611 réseau(x) OK sans tarif connu.**
 
 | Réseau | Fichier | Courses | Statut | Détail | Tarif |
 |---|---|---|---|---|---|
-| zou-transdev-rail (semaine) | zou-transdev-rail.zip | 5879 | OK | 2026-12-29 06:02:00 retrouvée (16 départs proposés) | **inconnu** |
-| zou-transdev-rail (samedi) | zou-transdev-rail.zip | 5879 | OK | 2027-01-02 06:43:00 retrouvée (17 départs proposés) | **inconnu** |
-| zou-transdev-rail (dimanche) | zou-transdev-rail.zip | 5879 | OK | 2027-01-03 06:43:00 retrouvée (13 départs proposés) | **inconnu** |
+| zou-transdev-rail (semaine) | zou-transdev-rail.zip | 5877 | OK | 2026-12-29 06:02:00 retrouvée (16 départs proposés) | **inconnu** |
+| zou-transdev-rail (samedi) | zou-transdev-rail.zip | 5877 | OK | 2027-01-02 06:43:00 retrouvée (17 départs proposés) | **inconnu** |
+| zou-transdev-rail (dimanche) | zou-transdev-rail.zip | 5877 | OK | 2027-01-03 06:43:00 retrouvée (13 départs proposés) | **inconnu** |
 | eau-dolle-express (semaine) | eau-dolle-express.zip | 2 | OK | 2026-12-29 plage 08:30:00–18:00:00 retrouvée (intervalle de 30 s) | **inconnu** |
 | eau-dolle-express (samedi) | eau-dolle-express.zip | 2 | OK | 2027-01-02 plage 08:30:00–18:00:00 retrouvée (intervalle de 30 s) | **inconnu** |
 | eau-dolle-express (dimanche) | eau-dolle-express.zip | 2 | OK | 2027-01-03 plage 08:30:00–18:00:00 retrouvée (intervalle de 30 s) | **inconnu** |
@@ -487,9 +487,7 @@ Généré le 2026-12-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | courchevel-cable (semaine) | courchevel-cable.zip | 6 | OK | 2026-12-29 plage 07:30:00–23:30:00 retrouvée (intervalle de 60 s) | **inconnu** |
 | courchevel-cable (samedi) | courchevel-cable.zip | 6 | OK | 2027-01-02 plage 07:30:00–23:30:00 retrouvée (intervalle de 60 s) | **inconnu** |
 | courchevel-cable (dimanche) | courchevel-cable.zip | 6 | OK | 2027-01-03 plage 07:30:00–23:30:00 retrouvée (intervalle de 60 s) | **inconnu** |
-| navettes-tignes (semaine) | navettes-tignes.zip | 400 | OK | 2026-12-29 08:00:00 retrouvée (14 départs proposés) | connu |
-| navettes-tignes (samedi) | navettes-tignes.zip | 400 | OK | 2027-01-02 08:00:00 retrouvée (14 départs proposés) | connu |
-| navettes-tignes (dimanche) | navettes-tignes.zip | 400 | OK | 2027-01-03 08:00:00 retrouvée (14 départs proposés) | connu |
+| navettes-tignes | navettes-tignes.zip | 400 | EXPIRÉ | Dernière date de validité publiée : 20261228 ; aucun trajet validé |  |
 | tignes_2100_hiver (semaine) | tignes-2100-hiver.zip | 57 | OK | 2026-12-29 06:30:00 retrouvée (28 départs proposés) | connu |
 | tignes_2100_hiver (samedi) | tignes-2100-hiver.zip | 57 | OK | 2027-01-02 06:30:00 retrouvée (20 départs proposés) | connu |
 | tignes_2100_hiver (dimanche) | tignes-2100-hiver.zip | 57 | OK | 2027-01-03 06:30:00 retrouvée (20 départs proposés) | connu |
@@ -624,9 +622,9 @@ Généré le 2026-12-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | beemob_beziers (semaine) | beemob-beziers.zip | 5612 | OK | 2026-12-29 08:35:00 retrouvée (24 départs proposés) | connu |
 | beemob_beziers (samedi) | beemob-beziers.zip | 5612 | OK | 2027-01-02 06:00:00 retrouvée (48 départs proposés) | connu |
 | beemob_beziers (dimanche) | beemob-beziers.zip | 5612 | OK | 2027-01-03 06:40:00 retrouvée (13 départs proposés) | connu |
-| citibus_narbonne (semaine) | citibus-narbonne.zip | 7456 | OK | 2026-12-29 12:05:00 retrouvée (4 départs proposés) | connu |
-| citibus_narbonne (samedi) | citibus-narbonne.zip | 7456 | OK | 2027-01-02 09:13:00 retrouvée (10 départs proposés) | connu |
-| citibus_narbonne (dimanche) | citibus-narbonne.zip | 7456 | OK | 2027-01-03 08:08:00 retrouvée (66 départs proposés) | connu |
+| citibus_narbonne (semaine) | citibus-narbonne.zip | 6717 | OK | 2026-12-29 07:00:00 retrouvée (11 départs proposés) | connu |
+| citibus_narbonne (samedi) | citibus-narbonne.zip | 6717 | OK | 2027-01-02 07:00:00 retrouvée (5 départs proposés) | connu |
+| citibus_narbonne (dimanche) | citibus-narbonne.zip | 6717 | OK | 2027-01-03 08:08:00 retrouvée (66 départs proposés) | connu |
 | lebus_frejus (semaine) | lebus-frejus.zip | 3132 | OK | 2026-12-29 10:00:00 retrouvée (18 départs proposés) | connu |
 | lebus_frejus (samedi) | lebus-frejus.zip | 3132 | OK | 2027-01-02 11:00:00 retrouvée (135 départs proposés) | connu |
 | lebus_frejus (dimanche) | lebus-frejus.zip | 3132 | OK | 2027-01-03 15:30:00 retrouvée (47 départs proposés) | connu |
@@ -716,9 +714,9 @@ Généré le 2026-12-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | pastel_saint_quentin (semaine) | pastel-saint-quentin.zip | 1280 | OK | 2026-12-29 06:04:00 retrouvée (273 départs proposés) | **inconnu** |
 | pastel_saint_quentin (samedi) | pastel-saint-quentin.zip | 1280 | OK | 2027-01-02 06:04:00 retrouvée (273 départs proposés) | **inconnu** |
 | pastel_saint_quentin (dimanche) | pastel-saint-quentin.zip | 1280 | OK | 2027-01-03 09:00:00 retrouvée (20 départs proposés) | **inconnu** |
-| bibus_brest (semaine) | bibus-brest.zip | 8686 | OK | 2026-12-29 06:36:00 retrouvée (116 départs proposés) | **inconnu** |
-| bibus_brest (samedi) | bibus-brest.zip | 8686 | OK | 2027-01-02 07:01:00 retrouvée (84 départs proposés) | **inconnu** |
-| bibus_brest (dimanche) | bibus-brest.zip | 8686 | OK | 2027-01-03 08:20:00 retrouvée (60 départs proposés) | **inconnu** |
+| bibus_brest (semaine) | bibus-brest.zip | 7268 | OK | 2026-12-29 06:36:00 retrouvée (116 départs proposés) | **inconnu** |
+| bibus_brest (samedi) | bibus-brest.zip | 7268 | OK | 2027-01-02 07:01:00 retrouvée (84 départs proposés) | **inconnu** |
+| bibus_brest (dimanche) | bibus-brest.zip | 7268 | OK | 2027-01-03 08:20:00 retrouvée (60 départs proposés) | **inconnu** |
 | astuce_rouen (semaine) | astuce-rouen.zip | 21746 | OK | 2026-12-29 08:36:00 retrouvée (178 départs proposés) | **inconnu** |
 | astuce_rouen (samedi) | astuce-rouen.zip | 21746 | OK | 2027-01-02 10:57:00 retrouvée (112 départs proposés) | **inconnu** |
 | astuce_rouen (dimanche) | astuce-rouen.zip | 21746 | OK | 2027-01-03 07:53:00 retrouvée (44 départs proposés) | **inconnu** |
@@ -731,9 +729,9 @@ Généré le 2026-12-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | sitac_calais (semaine) | sitac-calais.zip | 10434 | OK | 2026-12-29 06:00:00 retrouvée (100 départs proposés) | **inconnu** |
 | sitac_calais (samedi) | sitac-calais.zip | 10434 | OK | 2027-01-02 06:00:00 retrouvée (100 départs proposés) | **inconnu** |
 | sitac_calais (dimanche) | sitac-calais.zip | 10434 | OK | 2027-01-03 11:33:00 retrouvée (15 départs proposés) | **inconnu** |
-| tic_compiegne (semaine) | tic-compiegne.zip | 1111 | OK | 2026-12-29 06:00:00 retrouvée (180 départs proposés) | **inconnu** |
-| tic_compiegne (samedi) | tic-compiegne.zip | 1111 | OK | 2027-01-02 08:33:00 retrouvée (159 départs proposés) | **inconnu** |
-| tic_compiegne (dimanche) | tic-compiegne.zip | 1111 | OK | 2027-01-03 13:33:00 retrouvée (12 départs proposés) | **inconnu** |
+| tic_compiegne (semaine) | tic-compiegne.zip | 2304 | OK | 2026-12-29 06:00:00 retrouvée (180 départs proposés) | **inconnu** |
+| tic_compiegne (samedi) | tic-compiegne.zip | 2304 | OK | 2027-01-02 08:33:00 retrouvée (159 départs proposés) | **inconnu** |
+| tic_compiegne (dimanche) | tic-compiegne.zip | 2304 | OK | 2027-01-03 13:33:00 retrouvée (12 départs proposés) | **inconnu** |
 | envia_arles (semaine) | envia-arles.zip | 4530 | OK | 2026-12-29 06:00:00 retrouvée (120 départs proposés) | **inconnu** |
 | envia_arles (samedi) | envia-arles.zip | 4530 | OK | 2027-01-02 06:00:00 retrouvée (120 départs proposés) | **inconnu** |
 | envia_arles (dimanche) | envia-arles.zip | 4530 | OK | 2027-01-03 07:50:00 retrouvée (6 départs proposés) | **inconnu** |
@@ -860,9 +858,9 @@ Généré le 2026-12-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | eveole_douai (semaine) | eveole-douai.zip | 4800 | OK | 2026-12-29 11:51:00 retrouvée (3 départs proposés) | **inconnu** |
 | eveole_douai (samedi) | eveole-douai.zip | 4800 | OK | 2027-01-02 13:23:00 retrouvée (11 départs proposés) | **inconnu** |
 | eveole_douai (dimanche) | eveole-douai.zip | 4800 | OK | 2027-01-03 13:26:46 retrouvée (4 départs proposés) | **inconnu** |
-| fil_bleu_tours (semaine) | fil-bleu-tours.zip | 19694 | OK | 2026-12-29 12:03:00 retrouvée (5 départs proposés) | **inconnu** |
-| fil_bleu_tours (samedi) | fil-bleu-tours.zip | 19694 | OK | 2027-01-02 07:40:00 retrouvée (36 départs proposés) | **inconnu** |
-| fil_bleu_tours (dimanche) | fil-bleu-tours.zip | 19694 | OK | 2027-01-03 13:14:00 retrouvée (4 départs proposés) | **inconnu** |
+| fil_bleu_tours (semaine) | fil-bleu-tours.zip | 24882 | OK | 2026-12-29 12:03:00 retrouvée (5 départs proposés) | **inconnu** |
+| fil_bleu_tours (samedi) | fil-bleu-tours.zip | 24882 | OK | 2027-01-02 07:40:00 retrouvée (36 départs proposés) | **inconnu** |
+| fil_bleu_tours (dimanche) | fil-bleu-tours.zip | 24882 | OK | 2027-01-03 13:14:00 retrouvée (4 départs proposés) | **inconnu** |
 | filibus_chartres (semaine) | filibus-chartres.zip | 10052 | OK | 2026-12-29 17:57:00 retrouvée (72 départs proposés) | **inconnu** |
 | filibus_chartres (samedi) | filibus-chartres.zip | 10052 | OK | 2027-01-02 18:03:00 retrouvée (192 départs proposés) | **inconnu** |
 | filibus_chartres (dimanche) | filibus-chartres.zip | 10052 | OK | 2027-01-03 18:21:00 retrouvée (36 départs proposés) | **inconnu** |
@@ -931,7 +929,8 @@ Généré le 2026-12-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | jybus (semaine) | jybus.zip | 402 | OK | 2026-12-29 13:44:42 retrouvée (87 départs proposés) | connu |
 | jybus (samedi) | jybus.zip | 402 | OK | 2027-01-02 13:44:42 retrouvée (87 départs proposés) | connu |
 | proximiti_bonneville | proximiti-bonneville.zip | 317 | ÉCHEC | aucune course dans l’emprise sur 21 jours ; services actifs : 0/317 courses ; arrêts dans emprise : 444/444 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20271212 ; emprise réelle : [45.922567, 6.183488, 46.215224, 6.515278] |  |
-| tam (semaine) | tam-amberieu.zip | 86 | OK | 2026-12-29 11:24:00 retrouvée (14 départs proposés) | **inconnu** |
+| tam (semaine) | tam-amberieu.zip | 186 | OK | 2026-12-29 11:24:00 retrouvée (14 départs proposés) | **inconnu** |
+| tam (samedi) | tam-amberieu.zip | 186 | OK | 2027-01-02 12:01:00 retrouvée (17 départs proposés) | **inconnu** |
 | rubis (semaine) | rubis-bourg.zip | 1121 | OK | 2026-12-29 08:12:00 retrouvée (10 départs proposés) | **inconnu** |
 | rubis (samedi) | rubis-bourg.zip | 1121 | OK | 2027-01-02 08:12:00 retrouvée (10 départs proposés) | **inconnu** |
 | evad (semaine) | evad-evian.zip | 1812 | OK | 2026-12-29 15:59:00 retrouvée (57 départs proposés) | **inconnu** |
@@ -1150,12 +1149,12 @@ Généré le 2026-12-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | tao_orleans (semaine) | tao-orleans.zip | 21235 | OK | 2026-12-29 06:22:00 retrouvée (60 départs proposés) | **inconnu** |
 | tao_orleans (samedi) | tao-orleans.zip | 21235 | OK | 2027-01-02 06:08:00 retrouvée (54 départs proposés) | **inconnu** |
 | tao_orleans (dimanche) | tao-orleans.zip | 21235 | OK | 2027-01-03 07:30:01 retrouvée (34 départs proposés) | **inconnu** |
-| idfm_paris (semaine) | idfm-paris.zip | 48200 | OK | 2026-12-29 06:00:59 retrouvée (367 départs proposés) | **inconnu** |
-| idfm_paris (samedi) | idfm-paris.zip | 48200 | OK | 2027-01-02 06:00:59 retrouvée (8 départs proposés) | **inconnu** |
-| idfm_paris (dimanche) | idfm-paris.zip | 48200 | OK | 2027-01-03 06:00:59 retrouvée (24 départs proposés) | **inconnu** |
-| transilien_idf (semaine) | transilien-idf.zip | 20814 | OK | 2026-12-29 12:34:20 retrouvée (73 départs proposés) | **inconnu** |
-| transilien_idf (samedi) | transilien-idf.zip | 20814 | OK | 2027-01-02 06:40:00 retrouvée (32 départs proposés) | **inconnu** |
-| transilien_idf (dimanche) | transilien-idf.zip | 20814 | OK | 2027-01-03 06:40:00 retrouvée (34 départs proposés) | **inconnu** |
+| idfm_paris (semaine) | idfm-paris.zip | 48190 | OK | 2026-12-29 06:00:57 retrouvée (268 départs proposés) | **inconnu** |
+| idfm_paris (samedi) | idfm-paris.zip | 48190 | OK | 2027-01-02 06:00:57 retrouvée (9 départs proposés) | **inconnu** |
+| idfm_paris (dimanche) | idfm-paris.zip | 48190 | OK | 2027-01-03 06:00:57 retrouvée (5 départs proposés) | **inconnu** |
+| transilien_idf (semaine) | transilien-idf.zip | 23501 | OK | 2026-12-29 06:36:30 retrouvée (104 départs proposés) | **inconnu** |
+| transilien_idf (samedi) | transilien-idf.zip | 23501 | OK | 2027-01-02 16:48:50 retrouvée (17 départs proposés) | **inconnu** |
+| transilien_idf (dimanche) | transilien-idf.zip | 23501 | OK | 2027-01-03 16:48:50 retrouvée (15 départs proposés) | **inconnu** |
 | cherpa_issoire (semaine) | cherpa-issoire.zip | 66 | OK | 2026-12-29 07:07:00 retrouvée (44 départs proposés) | **inconnu** |
 | cotebus_beaune (semaine) | cotebus-beaune.zip | 365 | OK | 2026-12-29 07:22:00 retrouvée (2 départs proposés) | connu |
 | intercom_sens (semaine) | intercom-sens.zip | 903 | OK | 2026-12-29 06:00:00 retrouvée (66 départs proposés) | connu |
@@ -1455,9 +1454,9 @@ Généré le 2026-12-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | mistral-telepherique-faron (dimanche) | mistral-telepherique-faron.zip | 344 | OK | 2027-02-07 10:00:00 retrouvée (30 départs proposés) | **inconnu** |
 | mistral-telepherique-faron (semaine) | mistral-telepherique-faron.zip | 344 | OK | 2027-02-08 10:00:00 retrouvée (30 départs proposés) | **inconnu** |
 | mistral-telepherique-faron (samedi) | mistral-telepherique-faron.zip | 344 | OK | 2027-02-13 10:00:00 retrouvée (30 départs proposés) | **inconnu** |
-| atoumod-altobus-alencon (semaine) | atoumod-altobus-alencon.zip | 2284 | OK | 2026-12-29 13:26:00 retrouvée (48 départs proposés) | **inconnu** |
-| atoumod-altobus-alencon (samedi) | atoumod-altobus-alencon.zip | 2284 | OK | 2027-01-02 07:20:00 retrouvée (28 départs proposés) | **inconnu** |
-| atoumod-altobus-alencon (dimanche) | atoumod-altobus-alencon.zip | 2284 | OK | 2027-01-03 18:45:00 retrouvée (6 départs proposés) | **inconnu** |
+| atoumod-altobus-alencon (semaine) | atoumod-altobus-alencon.zip | 2171 | OK | 2026-12-29 13:26:00 retrouvée (48 départs proposés) | **inconnu** |
+| atoumod-altobus-alencon (samedi) | atoumod-altobus-alencon.zip | 2171 | OK | 2027-01-02 07:20:00 retrouvée (28 départs proposés) | **inconnu** |
+| atoumod-altobus-alencon (dimanche) | atoumod-altobus-alencon.zip | 2171 | OK | 2027-01-03 18:45:00 retrouvée (6 départs proposés) | **inconnu** |
 | atoumod-tiva-vire-noireau (semaine) | atoumod-tiva-vire-noireau.zip | 17 | OK | 2026-12-29 07:00:00 retrouvée (38 départs proposés) | **inconnu** |
 | atoumod-tiva-vire-noireau (samedi) | atoumod-tiva-vire-noireau.zip | 17 | OK | 2027-01-02 07:00:00 retrouvée (38 départs proposés) | **inconnu** |
 | atoumod-argentanbus (semaine) | atoumod-argentanbus.zip | 183 | OK | 2026-12-29 12:13:00 retrouvée (10 départs proposés) | **inconnu** |
@@ -1471,9 +1470,9 @@ Généré le 2026-12-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | atoumod-bybus-bayeux (semaine) | atoumod-bybus-bayeux.zip | 35 | OK | 2026-12-29 13:30:00 retrouvée (12 départs proposés) | **inconnu** |
 | atoumod-cosibus-coutances (semaine) | atoumod-cosibus-coutances.zip | 52 | OK | 2026-12-29 06:59:00 retrouvée (14 départs proposés) | **inconnu** |
 | atoumod-cosibus-coutances (samedi) | atoumod-cosibus-coutances.zip | 52 | OK | 2027-01-02 06:59:00 retrouvée (14 départs proposés) | **inconnu** |
-| atoumod-deep-mob-dieppe (semaine) | atoumod-deep-mob-dieppe.zip | 2365 | OK | 2026-12-29 17:45:00 retrouvée (44 départs proposés) | **inconnu** |
-| atoumod-deep-mob-dieppe (samedi) | atoumod-deep-mob-dieppe.zip | 2365 | OK | 2027-01-02 17:45:00 retrouvée (44 départs proposés) | **inconnu** |
-| atoumod-deep-mob-dieppe (dimanche) | atoumod-deep-mob-dieppe.zip | 2365 | OK | 2027-01-03 12:30:00 retrouvée (5 départs proposés) | **inconnu** |
+| atoumod-deep-mob-dieppe (semaine) | atoumod-deep-mob-dieppe.zip | 2345 | OK | 2026-12-29 17:45:00 retrouvée (44 départs proposés) | **inconnu** |
+| atoumod-deep-mob-dieppe (samedi) | atoumod-deep-mob-dieppe.zip | 2345 | OK | 2027-01-02 17:45:00 retrouvée (44 départs proposés) | **inconnu** |
+| atoumod-deep-mob-dieppe (dimanche) | atoumod-deep-mob-dieppe.zip | 2345 | OK | 2027-01-03 12:30:00 retrouvée (5 départs proposés) | **inconnu** |
 | atoumod-ficibus-fecamp (semaine) | atoumod-ficibus-fecamp.zip | 327 | OK | 2026-12-29 17:40:00 retrouvée (522 départs proposés) | **inconnu** |
 | atoumod-ficibus-fecamp (samedi) | atoumod-ficibus-fecamp.zip | 327 | OK | 2027-01-02 17:40:00 retrouvée (522 départs proposés) | **inconnu** |
 | atoumod-ficibus-fecamp (dimanche) | atoumod-ficibus-fecamp.zip | 327 | OK | 2027-01-03 16:00:00 retrouvée (108 départs proposés) | **inconnu** |
@@ -1484,9 +1483,9 @@ Généré le 2026-12-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | atoumod-lia-le-havre (semaine) | atoumod-lia-le-havre.zip | 4989 | OK | 2026-12-29 08:14:00 retrouvée (193 départs proposés) | **inconnu** |
 | atoumod-lia-le-havre (samedi) | atoumod-lia-le-havre.zip | 4989 | OK | 2027-01-02 09:00:00 retrouvée (94 départs proposés) | **inconnu** |
 | atoumod-lia-le-havre (dimanche) | atoumod-lia-le-havre.zip | 4989 | OK | 2027-01-03 20:00:00 retrouvée (97 départs proposés) | **inconnu** |
-| atoumod-navette-pontorson (semaine) | atoumod-navette-pontorson.zip | 1262 | OK | 2026-12-29 08:30:00 retrouvée (136 départs proposés) | **inconnu** |
-| atoumod-navette-pontorson (samedi) | atoumod-navette-pontorson.zip | 1262 | OK | 2027-01-02 07:38:00 retrouvée (156 départs proposés) | **inconnu** |
-| atoumod-navette-pontorson (dimanche) | atoumod-navette-pontorson.zip | 1262 | OK | 2027-01-03 07:38:00 retrouvée (140 départs proposés) | **inconnu** |
+| atoumod-navette-pontorson (semaine) | atoumod-navette-pontorson.zip | 1250 | OK | 2026-12-29 08:30:00 retrouvée (136 départs proposés) | **inconnu** |
+| atoumod-navette-pontorson (samedi) | atoumod-navette-pontorson.zip | 1250 | OK | 2027-01-02 07:38:00 retrouvée (156 départs proposés) | **inconnu** |
+| atoumod-navette-pontorson (dimanche) | atoumod-navette-pontorson.zip | 1250 | OK | 2027-01-03 07:38:00 retrouvée (140 départs proposés) | **inconnu** |
 | atoumod-nemus-flers (semaine) | atoumod-nemus-flers.zip | 138 | OK | 2026-12-29 12:15:00 retrouvée (150 départs proposés) | **inconnu** |
 | atoumod-nemus-flers (samedi) | atoumod-nemus-flers.zip | 138 | OK | 2027-01-02 12:15:00 retrouvée (108 départs proposés) | **inconnu** |
 | atoumod-neva-granville (semaine) | atoumod-neva-granville.zip | 482 | OK | 2026-12-29 07:20:00 retrouvée (150 départs proposés) | **inconnu** |
@@ -1498,15 +1497,15 @@ Généré le 2026-12-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | atoumod-semo-seine-eure (dimanche) | atoumod-semo-seine-eure.zip | 7303 | OK | 2027-01-03 06:00:00 retrouvée (19 départs proposés) | **inconnu** |
 | atoumod-slam-saint-lo (semaine) | atoumod-slam-saint-lo.zip | 435 | OK | 2026-12-29 07:50:00 retrouvée (3 départs proposés) | **inconnu** |
 | atoumod-slam-saint-lo (samedi) | atoumod-slam-saint-lo.zip | 435 | OK | 2027-01-02 07:59:00 retrouvée (12 départs proposés) | **inconnu** |
-| atoumod-nomad-train (semaine) | atoumod-nomad-train.zip | 1625 | OK | 2026-12-29 07:27:00 retrouvée (4 départs proposés) | **inconnu** |
-| atoumod-nomad-train (samedi) | atoumod-nomad-train.zip | 1625 | OK | 2027-01-02 08:20:00 retrouvée (7 départs proposés) | **inconnu** |
-| atoumod-nomad-train (dimanche) | atoumod-nomad-train.zip | 1625 | OK | 2027-01-03 08:20:00 retrouvée (4 départs proposés) | **inconnu** |
+| atoumod-nomad-train (semaine) | atoumod-nomad-train.zip | 2270 | OK | 2026-12-29 09:59:00 retrouvée (16 départs proposés) | **inconnu** |
+| atoumod-nomad-train (samedi) | atoumod-nomad-train.zip | 2270 | OK | 2027-01-02 09:59:00 retrouvée (15 départs proposés) | **inconnu** |
+| atoumod-nomad-train (dimanche) | atoumod-nomad-train.zip | 2270 | OK | 2027-01-03 07:59:00 retrouvée (17 départs proposés) | **inconnu** |
 | atoumod-sngo-vernon (semaine) | atoumod-sngo-vernon.zip | 1606 | OK | 2026-12-29 10:16:00 retrouvée (15 départs proposés) | **inconnu** |
 | atoumod-sngo-vernon (samedi) | atoumod-sngo-vernon.zip | 1606 | OK | 2027-01-02 10:58:00 retrouvée (104 départs proposés) | **inconnu** |
 | atoumod-sngo-vernon (dimanche) | atoumod-sngo-vernon.zip | 1606 | OK | 2027-01-03 11:20:00 retrouvée (4 départs proposés) | **inconnu** |
-| atoumod-astuce-rouen (semaine) | atoumod-astuce-rouen.zip | 21987 | OK | 2026-12-29 06:33:00 retrouvée (180 départs proposés) | **inconnu** |
-| atoumod-astuce-rouen (samedi) | atoumod-astuce-rouen.zip | 21987 | OK | 2027-01-02 06:59:00 retrouvée (204 départs proposés) | **inconnu** |
-| atoumod-astuce-rouen (dimanche) | atoumod-astuce-rouen.zip | 21987 | OK | 2027-01-03 14:38:00 retrouvée (42 départs proposés) | **inconnu** |
+| atoumod-astuce-rouen (semaine) | atoumod-astuce-rouen.zip | 20986 | OK | 2026-12-29 06:33:00 retrouvée (180 départs proposés) | **inconnu** |
+| atoumod-astuce-rouen (samedi) | atoumod-astuce-rouen.zip | 20986 | OK | 2027-01-02 06:59:00 retrouvée (204 départs proposés) | **inconnu** |
+| atoumod-astuce-rouen (dimanche) | atoumod-astuce-rouen.zip | 20986 | OK | 2027-01-03 14:38:00 retrouvée (42 départs proposés) | **inconnu** |
 | atoumod-transurbain-evreux (semaine) | atoumod-transurbain-evreux.zip | 3674 | OK | 2026-12-29 12:10:00 retrouvée (24 départs proposés) | **inconnu** |
 | atoumod-transurbain-evreux (samedi) | atoumod-transurbain-evreux.zip | 3674 | OK | 2027-01-02 16:40:00 retrouvée (16 départs proposés) | **inconnu** |
 | atoumod-transurbain-evreux (dimanche) | atoumod-transurbain-evreux.zip | 3674 | OK | 2027-01-03 10:20:00 retrouvée (14 départs proposés) | **inconnu** |
@@ -1815,6 +1814,6 @@ Généré le 2026-12-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | amp-referentiel (semaine) | amp-referentiel.zip | 109038 | OK | 2026-12-29 07:00:00 retrouvée (80 départs proposés) | **inconnu** |
 | amp-referentiel (samedi) | amp-referentiel.zip | 109038 | OK | 2027-01-02 07:00:00 retrouvée (80 départs proposés) | **inconnu** |
 | amp-referentiel (dimanche) | amp-referentiel.zip | 109038 | OK | 2027-01-03 08:30:00 retrouvée (13 départs proposés) | **inconnu** |
-| sncf_ter (semaine) | national-sncf-aura.zip | 6832 | OK | 2026-12-29 15:13:00 retrouvée (16 départs proposés) | connu |
-| sncf_ter (samedi) | national-sncf-aura.zip | 6832 | OK | 2027-01-02 15:13:00 retrouvée (16 départs proposés) | connu |
-| sncf_ter (dimanche) | national-sncf-aura.zip | 6832 | OK | 2027-01-03 15:13:00 retrouvée (17 départs proposés) | connu |
+| sncf_ter (semaine) | national-sncf-aura.zip | 6891 | OK | 2026-12-29 15:13:00 retrouvée (16 départs proposés) | connu |
+| sncf_ter (samedi) | national-sncf-aura.zip | 6891 | OK | 2027-01-02 15:13:00 retrouvée (16 départs proposés) | connu |
+| sncf_ter (dimanche) | national-sncf-aura.zip | 6891 | OK | 2027-01-03 15:13:00 retrouvée (17 départs proposés) | connu |
