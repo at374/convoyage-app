@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/maj_conso_ademe.py'
+      - 'scripts/maj_conso_eea.py'
       - '.github/workflows/conso-ademe.yml'
 permissions:
   contents: write
@@ -16,16 +17,17 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python scripts/maj_conso_ademe.py
+      - run: python scripts/maj_conso_eea.py
       - name: Publier
         run: |
-          git add -- data/conso-ademe.json
+          git add -- data/conso-ademe.json data/conso-eea.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
