@@ -33,12 +33,13 @@ test('modèle absent du fichier VCA : la fiche ADEME 2015 reste utilisée', asyn
   assert.match(await calculer('RENAULT','LAGUNA'),/fiche ADEME|inconnue/);
 });
 
-test('« Renault Dacia » citadine manuelle : Sandero, annoncée comme supposée ; rien pour une berline', () => {
+test('« Renault Dacia » citadine manuelle : ou berline : Sandero, annoncée comme supposée ; rien pour un 4x4', () => {
   const vehicule = category => new Function('missionActive', 'document', 'MARQUES_', src.slice(src.indexOf('  const CONSO_DEF ='), src.indexOf('\n  const sgn =')) + '\nreturn vehiculeConso();')(
     () => ({ vehicle: { model: 'Renault Dacia', gearbox: 'Manuelle', category } }), { getElementById: () => null, querySelectorAll: () => [] });
   assert.equal(vehicule('Citadine').mod, 'SANDERO');
   assert.equal(vehicule('Citadine').suppose, 'Sandero');
-  assert.notEqual(vehicule('Berline').mod, 'SANDERO');
+  assert.equal(vehicule('Berline').mod, 'SANDERO');
+  assert.notEqual(vehicule('4x4').mod, 'SANDERO');
 });
 
 test('écritures des plateformes : B.M.W., MG répété, modèle rangé dans la marque, Renault 5', () => {
