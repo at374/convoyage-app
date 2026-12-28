@@ -305,18 +305,25 @@ function attachGTFSFares(feed,rows,F=root.CPGTFSFares){
   {...row,gtfsFare:row.gtfsFare||one(row)});
 }
 // Consignes de réservation d'un transport à la demande selon le réseau (sources : fiches horaires et sites des réseaux, 18/11/2026).
-function bookingNote(nets){
+// Numéros publiés par les réseaux dans la fiche de chaque ligne (routes.txt, route_desc), relevés le 28/12/2026.
+const TAD_TELEPHONES={"Izilo Lorient|101":"02 97 37 85 86","Izilo Lorient|102":"02 97 37 85 86","Izilo Lorient|103":"02 97 37 85 86","Izilo Lorient|104":"02 97 37 85 86","Izilo Lorient|105":"02 97 37 85 86","Izilo Lorient|109":"02 97 37 85 86","Izilo Lorient|131":"02 97 37 85 86","Izilo Lorient|133":"02 97 37 85 86","Izilo Lorient|135":"02 97 37 85 86","Izilo Lorient|201":"02 97 37 85 86","Izilo Lorient|202":"02 97 37 85 86","Izilo Lorient|216":"02 97 37 85 86","Izilo Lorient|40E":"02 97 37 85 86","Cars Région Ain|A10":"04 8000 7000","Cars Région Ain|A11":"04 8000 7000","Cars Région Ain|A91":"04 8000 7000","Cars Région Ain|A93":"04 8000 7000","Cars Région Allier|B03-R":"04 8000 7000","Cars Région Allier|B04-R":"04 8000 7000","Cars Région Allier|B05-R":"04 8000 7000","Cars Région Allier|B06-R":"04 8000 7000","Cars Région Allier|B07-R":"04 8000 7000","Cars Région Allier|B08-R":"04 8000 7000","Cars Région Allier|B10-R":"04 8000 7000","Cars Région Allier|B12-R":"04 8000 7000","Cars Région Allier|B16-R":"04 8000 7000","Cars Région Allier|B18-R":"04 8000 7000","Cars Région Drôme|D50":"04 8000 7000","Cars Région Drôme|D51":"04 8000 7000","Cars Région Drôme|D52":"04 8000 7000","Cars Région Drôme|D53":"04 8000 7000","Cars Région Drôme|D35TAD":"04 8000 7000","Cars Région Isère|T70":"04 8000 7000","Cars Région Isère|MUR18":"04 8000 7000","Cars Région Loire|L51":"04 8000 7000","Cars Région Loire|L50":"04 8000 7000","Cars Région Puy-de-Dôme|P20":"04 8000 7000","Cars Région Puy-de-Dôme|P35":"04 8000 7000","Cars Région Puy-de-Dôme|P44":"04 8000 7000","Cars Région Puy-de-Dôme (63)|P20":"04 8000 7000","Cars Région Puy-de-Dôme (63)|P35":"04 8000 7000","Cars Région Puy-de-Dôme (63)|P44":"04 8000 7000"};
+function bookingNote(nets,lines){
  const n=String(nets||'');
- if(/hopl[àa]/i.test(n))return '📞 HOPLÀ · réservation obligatoire pour le transport à la demande, conditions à vérifier auprès du réseau';
- if(/clermontois/i.test(n))return '📞 Le Bus du Clermontois · réservation obligatoire pour le transport à la demande, conditions à vérifier auprès du réseau';
- if(/[ée]vidence \(grand cahors\)/i.test(n))return '📞 Évidence (Grand Cahors) · transport à la demande : à réserver à l’avance ; renseignements au 05 32 09 54 87';
-if(/coqueligo/i.test(n))return '📞 CoqueliGO · réservation obligatoire pour le transport à la demande auprès du réseau CoqueliGO';
- if(/totoom/i.test(n))return '📞 TOTOOM : réservation obligatoire, au plus tard 2 h avant le départ, sur totoom.fr, l’application Totoom ou au 07 71 10 02 45';
- if(/ginko/i.test(n))return '📞 transport à la demande Ginko : à réserver jusqu’à la veille avant 18 h, sur ginko.voyage ou au 03 70 27 71 60 (lundi–samedi 7 h–19 h) ; pas de réservation le dimanche et les jours fériés pour le lendemain';
- if(/divia/i.test(n))return '📞 transport à la demande Divia : compte à créer au préalable (appli « Divia à la demande », divia.fr ou 03 80 11 29 29, lundi–samedi 7 h–19 h) ; délai exact de réservation à confirmer auprès de Divia';
- if(/mobigo.*(?:nièvre|yonne|jura|saône-et-loire)/i.test(n))return '📞 Mobigo : réservation obligatoire pour cette course. Consulte le délai de la ligne sur tad.viamobigo.fr ou au 03 80 11 29 29';
- if(/mobigo/i.test(n))return '📞 transport à la demande Mobigo : à réserver à l’avance, au plus tard la veille ; renseignements et réservation au 03 80 11 29 29 ; délai et numéro exacts sur la fiche horaire de la ligne';
- if(/haute[- ]savoie|y9[234]/i.test(n))return '📞 transport à la demande : à réserver 24 h à l’avance (la veille avant 16 h ; le vendredi avant 16 h pour un lundi) au 04 8000 7000';
+ for(const net of n.split('|'))for(const line of [].concat(lines||[])){
+  const t=TAD_TELEPHONES[net.trim()+'|'+line];
+  if(t)return '📞 transport à la demande (ligne '+line+') : à réserver à l’avance au '+t+' ; délai sur la fiche horaire';
+ }
+ const l=n.replace(/\|/g,' ');
+ if(/hopl[àa]/i.test(l))return '📞 HOPLÀ · réservation obligatoire pour le transport à la demande, conditions à vérifier auprès du réseau';
+ if(/clermontois/i.test(l))return '📞 Le Bus du Clermontois · réservation obligatoire pour le transport à la demande, conditions à vérifier auprès du réseau';
+ if(/[ée]vidence \(grand cahors\)/i.test(l))return '📞 Évidence (Grand Cahors) · transport à la demande : à réserver à l’avance ; renseignements au 05 32 09 54 87';
+if(/coqueligo/i.test(l))return '📞 CoqueliGO · réservation obligatoire pour le transport à la demande auprès du réseau CoqueliGO';
+ if(/totoom/i.test(l))return '📞 TOTOOM : réservation obligatoire, au plus tard 2 h avant le départ, sur totoom.fr, l’application Totoom ou au 07 71 10 02 45';
+ if(/ginko/i.test(l))return '📞 transport à la demande Ginko : à réserver jusqu’à la veille avant 18 h, sur ginko.voyage ou au 03 70 27 71 60 (lundi–samedi 7 h–19 h) ; pas de réservation le dimanche et les jours fériés pour le lendemain';
+ if(/divia/i.test(l))return '📞 transport à la demande Divia : compte à créer au préalable (appli « Divia à la demande », divia.fr ou 03 80 11 29 29, lundi–samedi 7 h–19 h) ; délai exact de réservation à confirmer auprès de Divia';
+ if(/mobigo.*(?:nièvre|yonne|jura|saône-et-loire)/i.test(l))return '📞 Mobigo : réservation obligatoire pour cette course. Consulte le délai de la ligne sur tad.viamobigo.fr ou au 03 80 11 29 29';
+ if(/mobigo/i.test(l))return '📞 transport à la demande Mobigo : à réserver à l’avance, au plus tard la veille ; renseignements et réservation au 03 80 11 29 29 ; délai et numéro exacts sur la fiche horaire de la ligne';
+ if(/haute[- ]savoie|y9[234]/i.test(l))return '📞 transport à la demande : à réserver 24 h à l’avance (la veille avant 16 h ; le vendredi avant 16 h pour un lundi) au 04 8000 7000';
  return '📞 transport à la demande : à réserver à l’avance (numéro et délai sur la fiche horaire de la ligne, repérer le petit téléphone)';
 }
 const RAIL_STATION_ACCESS_ANCHORS=[
@@ -417,7 +424,7 @@ function fromGTFS(rows,network='Réseau local'){
    // Never label the itinerary as confirmed until a live source validates it.
    missing:['horaire GTFS local non confirmé en temps réel',
     ...[...new Set(legs.flatMap(l=>[l.fromStationAccess,l.toStationAccess].filter(Boolean).map(a=>'accès intérieur du quai à l’entrée publique de la gare de '+(a.station==='annecy'?'Annecy':'Annemasse')+' non vérifié')))],
-    ...(r.onDemand?[bookingNote([r.network,network,...(r.legs||[]).filter(l=>l&&l.onDemand).map(l=>l.network)].filter(Boolean).join(' '))]:[]),
+    ...(r.onDemand?[bookingNote([r.network,network,...(r.legs||[]).filter(l=>l&&l.onDemand).map(l=>l.network)].filter(Boolean).join('|'),legs.filter(l=>l.line).map(l=>l.line))]:[]),
     ...((legs.some(l=>l.mode==='Train'&&[l.from,l.to].some(n=>/saint.michel\s*[-–]?\s*valloire/i.test(String(n||'')))))?['accès intérieur du quai à la gare de Saint-Michel–Valloire non vérifié']:[]),
     ...(r.searchTruncated?['recherche des correspondances incomplète']:[])]};
  });
@@ -499,7 +506,7 @@ function isFoot(l){return !!l&&(l.kind==='walk'||l.kind==='scooter');}
 function walkLeg(route,from,to,fromName,toName,depMs){
  return leg({kind:'walk',mode:'Marche',from:fromName,to:toName,fromPoint:from,toPoint:to,
   departure:new Date(depMs).toISOString(),arrival:new Date(depMs+route.durationSeconds*1000).toISOString(),
-  distanceMeters:route.distanceMeters,durationSeconds:route.durationSeconds,walkSource:/^IGN\b/i.test(route.provider||'')?'ign':'valhalla',
+  distanceMeters:route.distanceMeters,durationSeconds:route.durationSeconds,walkSource:route.short?'quelques mètres (vol d’oiseau)':/^IGN\b/i.test(route.provider||'')?'ign':'valhalla',
   gpsEndpointsMatched:route.endpointsMatched===true,geometry:route.geometry,steps:route.steps});
 }
 async function completeWalks(j,task,router,scooter,regional){
@@ -735,12 +742,19 @@ async function completeWalks(j,task,router,scooter,regional){
   !Number.isFinite(ms(l.departure))||!Number.isFinite(ms(l.arrival))))
   missing.push('marche fournisseur sans durée, distance ou horaires vérifiables');
  // Approche : l'adresse GPS doit être reliée au début exact de la première portion.
+ // 28/12/2026 (Laurent : « marche non calculée », arrêt Quinquin devant le 151 av. de Chambéry) : à 30 m au plus de
+ // l’adresse un échec du service piéton ne bloque plus le trajet.
+ const shortWalk=(a,b,fromName,toName,{startMs,endMs})=>{
+  const m=Math.round(meters(a,b)),s=Math.max(1,Math.round(m/1.25));
+  return [walkLeg({distanceMeters:m,durationSeconds:s,endpointsMatched:true,short:true},a,b,fromName,toName,Number.isFinite(startMs)?startMs:endMs-s*1000)];
+ };
+ const orShort=async(a,b,...rest)=>await footLeg(a,b,...rest)||(meters(a,b)<=SAME_POINT_M?shortWalk(a,b,...rest):null);
  const first=legs[0];
  if(!from)missing.push('point GPS de départ inconnu');
  else if(!first.fromPoint)missing.push('position du début de la marche ou de l’arrêt inconnue');
  else if(meters(walkFrom,first.fromPoint)>startTolerance){
   const dep=ms(first.departure);
-  const w=Number.isFinite(dep)?await footLeg(walkFrom,first.fromPoint,task.fromName||'Adresse de départ',first.from,{endMs:dep}):null;
+  const w=Number.isFinite(dep)?await orShort(walkFrom,first.fromPoint,task.fromName||'Adresse de départ',first.from,{endMs:dep}):null;
   if(w&&w.length)legs.unshift(...w);
   else missing.push('marche depuis l’adresse exacte de départ non calculée');
  }
@@ -772,7 +786,7 @@ async function completeWalks(j,task,router,scooter,regional){
  else if(!last.toPoint)missing.push('position de la fin de la marche ou de l’arrêt inconnue');
  else if(meters(last.toPoint,walkTo)>endTolerance){
   const arr=ms(last.arrival);
-  const w=Number.isFinite(arr)?await footLeg(last.toPoint,walkTo,last.to,task.toName||'Adresse d’arrivée',{startMs:arr}):null;
+  const w=Number.isFinite(arr)?await orShort(last.toPoint,walkTo,last.to,task.toName||'Adresse d’arrivée',{startMs:arr}):null;
   if(w&&w.length)legs.push(...w);
   else missing.push('marche jusqu’à l’adresse exacte d’arrivée non calculée');
  }
@@ -4024,7 +4038,7 @@ function makeProviders(r,opts={}){
       return leg(e.kind==='transit'?{mode:modeDe(e),line:e.line||null,headsign:e.headsign,provider:e.network,from:e.from.name,to:e.to.name,fromPoint:e.from,toPoint:e.to,departure:at(e.dep),arrival:at(e.arr)}:
        {kind:e.kind,mode:e.kind==='scooter'?'Trottinette':'Marche',from:nomDe,to:nomA,fromPoint:e.from,toPoint:e.to,departure:at(e.dep),arrival:at(e.arr),
         distanceMeters:e.metres,durationSeconds:e.arr-e.dep,walkSource:'estimation (vol d’oiseau × 1,25)'});
-     }),{alerts}),missing:[...new Set(t.etapes.filter(e=>e.kind==='transit'&&e.demandes&&(e.demandes.includes(e.from.name)||e.demandes.includes(e.to.name))).map(e=>bookingNote(e.network)))]}));
+     }),{alerts}),missing:[...new Set(t.etapes.filter(e=>e.kind==='transit'&&e.demandes&&(e.demandes.includes(e.from.name)||e.demandes.includes(e.to.name))).map(e=>bookingNote(e.network,e.line)))]}));
     }};
    P.local_correspondances={name:'Correspondances entre réseaux (GTFS)',
     enabled:task=>!!queryWindow(task)&&pickFeeds(task).length>0,
