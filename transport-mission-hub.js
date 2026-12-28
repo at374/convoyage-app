@@ -401,6 +401,7 @@ function fromGTFS(rows,network='Réseau local'){
    const toRoad=coachRoadAccess([end?.id,end?.stopId,end?.stop_id,l.to,l.toStopId,l.toPoint?.id,l.toPoint?.stop_id],pt(end)?end:l.toPoint);
    const out=leg({mode,line:l.line||r.line,headsign:l.headsign||(r.legs?.length?'':r.headsign),terminus:l.terminus||(r.legs?.length?'':r.terminus),provider,from:start?.stop_name||start?.name||l.fromPoint?.stop_name||l.fromPoint?.name||l.from,to:end?.stop_name||end?.name||l.toPoint?.stop_name||l.toPoint?.name||l.to,
     fromPoint:fromRoad||fromStationAccess?.point||pt(start)||pt(l.fromPoint)||null,toPoint:toRoad||toStationAccess?.point||pt(end)||pt(l.toPoint)||null,departure:l.departure,arrival:l.arrival});
+   if(l.onDemand)out.onDemand=true;
    if(fromStationAccess)out.fromStationAccess=fromStationAccess;
    if(toStationAccess)out.toStationAccess=toStationAccess;
    // Ligne GTFS brute conservée pour les grilles tarifaires officielles (ex. Y51 : zones par arrêt).
@@ -6312,11 +6313,31 @@ function dropNearDuplicates(journeys,already=[]){
  const keep=new Set(kept);
  return journeys.filter(j=>keep.has(j));
 }
+// 29/12/2026 (Laurent) : lignes entièrement à la demande (toutes les courses du GTFS), signalées quel que soit le moteur.
+// Consigne publiée par le réseau dans la fiche de la ligne (routes.txt, route_desc).
+const TAD_LIGNES={'Cars Région Ain|A10':{telephone:'04 8000 7000',delai:'Au plus tard la veille 12h ; pour un lundi, le vendredi 12h (lundi–samedi 8h–19h, hors jours fériés)'}};
+function tadEtape(l){
+ if(!l||l.kind==='walk'||l.kind==='scooter')return null;
+ const ligne=TAD_LIGNES[String(l.provider||'').trim()+'|'+String(l.line||'').trim()];
+ if(ligne)return ligne;
+ if(!l.onDemand)return null;
+ const note=bookingNote(l.provider,l.line);
+ return {telephone:(note.match(/\b0\d(?: ?\d){8}\b/)||[null])[0],delai:null};
+}
+function bandeauTad(doc,telephone,delai){
+ const bandeau=el(doc,'span','cp-hub-tad-alerte','⚠ TAD à réserver avant');
+ const numero=el(doc,telephone?'a':'small',null,telephone?'☎ '+telephone:'Numéro sur la fiche horaire de la ligne');
+ if(telephone){numero.href='tel:'+telephone.replace(/\s/g,'');if(numero.addEventListener)numero.addEventListener('click',e=>e.stopPropagation());}
+ bandeau.appendChild(numero);
+ if(delai)bandeau.appendChild(el(doc,'small',null,delai));
+ return bandeau;
+}
 // 27/12/2026 (Laurent, style A) : trajet avec transport à la demande → bandeau rouge et numéro de réservation.
 function alerteTad(j){
  const note=[...(j.missing||[]),...(j.reasons||[])].find(r=>String(r).startsWith('📞'));
- if(!note&&!j.flexBooking&&!(j.legs||[]).some(l=>l&&l.onDemand))return null;
- return {telephone:(String(note||'').match(/\b0\d(?: ?\d){8}\b/)||[null])[0]};
+ const etape=(j.legs||[]).map(tadEtape).find(Boolean);
+ if(!note&&!j.flexBooking&&!etape)return null;
+ return {telephone:(String(note||'').match(/\b0\d(?: ?\d){8}\b/)||[null])[0]||etape?.telephone||null};
 }
 // 28/12/2026 (Laurent) : horaires de l'année écoulée reconduits tant que les nouveaux ne sont pas publiés.
 function alerteHorairesReconduits(j){
@@ -6332,12 +6353,7 @@ function card(doc,j,labels,expanded=false,task=null){
  const reconduit=alerteHorairesReconduits(j);
  if(reconduit)s.appendChild(el(doc,'span','cp-hub-tad-alerte',reconduit));
  const tad=alerteTad(j);
- if(tad){
-  const bandeau=el(doc,'span','cp-hub-tad-alerte','⚠ TAD à réserver avant');
-  const numero=el(doc,tad.telephone?'a':'small',null,tad.telephone?'☎ '+tad.telephone:'Numéro sur la fiche horaire de la ligne');
-  if(tad.telephone){numero.href='tel:'+tad.telephone.replace(/\s/g,'');if(numero.addEventListener)numero.addEventListener('click',e=>e.stopPropagation());}
-  bandeau.appendChild(numero);s.appendChild(bandeau);
- }
+ if(tad)s.appendChild(bandeauTad(doc,tad.telephone));
  s.appendChild(el(doc,'strong','cp-hub-times',clock(j.departure)+' → '+clock(j.arrival)+' · '+durationText(j.durationMinutes)));
  // 22/11/2026 (Laurent : « marquer en petit en dessous de l'heure l'adresse exacte de départ et d'arrivée, pour
  // éviter toute erreur de trajet ») : jusqu'ici le nom des extrémités n'apparaissait que dans le détail de
@@ -6430,6 +6446,8 @@ function card(doc,j,labels,expanded=false,task=null){
   lineBlock=li;
   const legTitle=el(doc,'strong',null,(ICON[l.mode]||'🚏')+' '+(l.kind==='scooter'?'Trottinette'+(l.distanceMeters!=null?' '+(l.distanceMeters/1000).toFixed(1).replace('.',',')+' km':'')+(l.durationSeconds!=null?' · '+durationText(Math.max(1,Math.round(l.durationSeconds/60)))+' (estimé)':''):l.kind==='walk'?'Marche'+(l.distanceMeters!=null?' '+Math.round(l.distanceMeters)+' m':'')+(l.durationSeconds!=null?' · '+durationText(Math.max(1,Math.round(l.durationSeconds/60))):''):[l.mode,l.line,l.provider&&l.provider!==l.line?'('+l.provider+')':'',direction&&direction!==l.line?'→ direction '+direction:['Bus','Train','Car'].includes(l.mode)?'→ terminus non renseigné':''].filter(Boolean).join(' ')));
   li.appendChild(legTitle);
+  const tadLigne=tadEtape(l);
+  if(tadLigne)li.appendChild(bandeauTad(doc,tadLigne.telephone,tadLigne.delai));
   if(!direction&&l.mode==='Train'&&/SNCF/i.test(l.provider||'')&&/^\d+$/.test(String(l.headsign||'').trim())){
    root.CPSncfFallback?.terminusForLeg?.(l).then(value=>{
     if(value)legTitle.textContent=legTitle.textContent.replace('terminus non renseigné','direction '+value);
