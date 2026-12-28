@@ -912,3 +912,8 @@ html:root #feuilleContenu h2.ts-retour{background:#eaf3de;color:#27500a;border-c
 .carte.alerte.plat-MyExpress{background:var(--pf-MyExpress-bg);color:var(--pf-MyExpress-tx);border-left:5px solid var(--pf-MyExpress-bd)}
 .plat-MyExpress .etiq:not(.ok):not(.ko):not(.nv) { background: var(--pf-MyExpress-bd); color: #fff; }
 .puce[data-filtre="MyExpress"] { background: var(--pf-MyExpress-bg); color: var(--pf-MyExpress-tx); border: 2px solid var(--pf-MyExpress-bd); }
+
+/* 28/12/2026 : bloc « jonction » des missions Retour domicile (présentation C). */
+.blocJonction{margin:6px 0 8px;padding:10px 12px;border:2px solid #7c3aed;border-radius:12px;background:#fff;color:#1f2937;line-height:1.6}
+.blocJonction .btnJonction{width:100%;margin:8px 0 0;background:#7c3aed!important;color:#fff!important;border:1px solid #7c3aed!important;box-shadow:none!important;font-weight:700}
+.cp-jonction-seule .cp-transport-direction:not([data-transport-direction^="Jonction"]),.cp-jonction-seule .cp-transport-day-tabs{display:none!important}

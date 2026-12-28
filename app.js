@@ -149,7 +149,7 @@
   const $ = id => document.getElementById(id);
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const euros = v => Number(v).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
-  const PLATS = { Hiflow: 'Hiflow', DriiveMe: 'DriiveMe', Otoqi: 'Otoqi', PopValet: 'Pop Valet', DeliveryCar: 'Delivery Car', MyExpress: 'My Express Driver' };
+  const PLATS = { Hiflow: 'Hiflow', DriiveMe: 'DriiveMe', Otoqi: 'Otoqi', PopValet: 'Pop Valet', DeliveryCar: 'Delivery Car', MyExpress: 'MED' };
   const clsPlat = p => ' plat-' + String(p || '').replace(/[^A-Za-z]/g, '');   // V122 : couleur de fond et de police propres à chaque plateforme
   // V83 : édition (une par plateforme, ou personnelle) : seules ses plateformes sont affichées.
   const EDITION = window.CP_EDITION || { code: 'personnelle', nom: 'Convoyage Ultra', plateformes: Object.keys(PLATS) };
@@ -1247,7 +1247,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     };
     suivi.timer = setTimeout(paquet, 200);
   }
-  // 28/12/2026 : My Express Driver affiche « Remboursé » quand le carburant est remboursé (montant non indiqué).
+  // 28/12/2026 : MED affiche « Remboursé » quand le carburant est remboursé (montant non indiqué).
   const carburantRembourse = m => m && m.fees && Number(m.fees.devis_carburant_rembourse) === 1 ? '<div style="background:#c9f2cf;color:#173;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:600">⛽ Carburant remboursé</div>' : '';
   function carteMission(m, i, extra, datesHtml) {
     const r = renta(m), reste = m.kind === 'acceptee' ? null : heuresRestantes(m);
@@ -2688,16 +2688,35 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const dernLiens = (() => { let k = -1; res.compatibles.slice(0, 6).forEach((z, q) => { if (z.liaison && z.liaison.km >= 2) k = q; }); return k; })();   // V211 : sites de transport une seule fois, sous la dernière étiquette
     // V271 : logo W et bandeau « Devis envoyé » aussi sur les cartes Retour / Suite possible
     const devisProp = c => (c && c.fees && c.fees.devis_numero && c.kind !== 'acceptee' && c.fees.devis_accepte !== 1) ? '<div style="background:#ffe8a3;color:#222;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:600">📝 Devis envoyé</div>' : '';
-    const item = (x, i) => { const c = x.mission; return '<div class="retourBloc"><button class="retour' + clsPlat(c.platform) + '" data-retour="' + i + '">' + (x.sug ? bk('bkSuite', '↪ SUITE PROPOSÉE PAR DRIIVEME', 'Cette mission figure dans les suites de la fiche DriiveMe' + (x.horsCriteres ? ' (hors des critères de l’application : distance, jour ou délai).' : '.')) : '') + plaqueW(c) + tete(c) + '<div class="verifLigne"><span class="verif">' + esc(verifPast(c)) + '</span></div>' + devisProp(c) + quand(c, x) + puces(x, c, m).resume + '</button>' + puces(x, c, m).detail + (x.estimations.length ? '<p class="doux">Estimation : ' + esc(x.estimations.join(', ')) + '</p>' : '') + (i === dernLiens && x.liaison && x.liaison.km >= 2 ? liensTransports(m.to_city, m.to_department, c.from_city, c.from_department, 'r|' + (m.id || m.external_id) + '|' + (c.id || c.external_id)) : '') + chaine(x, c, i) + '</div>'; };
+    // 28/12/2026 (Laurent, présentation C) : sur chaque mission « Retour domicile », la recherche de jonction entre
+    // la livraison de la mission ouverte et la prise en charge de la mission retour. Seuls les horaires connus sont écrits.
+    const mH = missionAvecHoraires(missionForPlanning(m));
+    const heureJ = (debut, fin) => {
+      const h = v => { const t = Date.parse(v || ''); return Number.isFinite(t) ? new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(new Date(t)) : ''; };
+      const d = h(debut), f = h(fin);
+      return d && f && d !== f ? d + '–' + f : d || f || 'horaire non fourni';
+    };
+    const blocJonction = c => '<div class="blocJonction" data-jonction-bloc="' + esc(RT.cle(c)) + '"><div>Livraison à <b>' + esc(m.to_city || 'l’arrivée') + '</b> : <b>' + esc(heureJ(mH.delivery_start, mH.delivery_end)) + '</b></div><div>Prise en charge à <b>' + esc(c.from_city || 'le départ') + '</b> : <b>' + esc(heureJ(c.pickup_start, c.pickup_end)) + '</b></div><button type="button" class="btnJonction" data-jonction="' + esc(RT.cle(c)) + '">🔎 Rechercher la jonction</button></div>';
+    const item = (x, i, domicile) => { const c = x.mission; return '<div class="retourBloc"><button class="retour' + clsPlat(c.platform) + '" data-retour="' + i + '">' + (x.sug ? bk('bkSuite', '↪ SUITE PROPOSÉE PAR DRIIVEME', 'Cette mission figure dans les suites de la fiche DriiveMe' + (x.horsCriteres ? ' (hors des critères de l’application : distance, jour ou délai).' : '.')) : '') + plaqueW(c) + tete(c) + '<div class="verifLigne"><span class="verif">' + esc(verifPast(c)) + '</span></div>' + devisProp(c) + quand(c, x) + puces(x, c, m).resume + '</button>' + (domicile ? blocJonction(c) : '') + puces(x, c, m).detail + (x.estimations.length ? '<p class="doux">Estimation : ' + esc(x.estimations.join(', ')) + '</p>' : '') + (i === dernLiens && x.liaison && x.liaison.km >= 2 ? liensTransports(m.to_city, m.to_department, c.from_city, c.from_department, 'r|' + (m.id || m.external_id) + '|' + (c.id || c.external_id)) : '') + chaine(x, c, i) + '</div>'; };
     const dP = Date.parse(m.pickup_start || ''), dF = Date.parse(m.delivery_end || m.delivery_start || ''), multi = Number.isFinite(dP) && Number.isFinite(dF) && new Date(dP).toDateString() !== new Date(dF).toDateString();
     const n = res.compatibles.length, r = etat.reglages || {};
     const ecartes = [[res.autreJour, 'un autre jour'], [res.tropTot, 'partent trop tôt'], [res.conflits, 'chevauchent ton agenda'], [res.horsZone, 'trop loin'], [res.tropTard, 'attente trop longue'], [res.passees, 'déjà passées']].filter(([k]) => k).map(([k, t]) => k + ' ' + t).join(', ');
     return `<div class="carte" id="retours">
       <p class="doux">Départ à moins de ${esc(r.rayon_retour_km ?? 60)} km de ${esc(m.to_city ? lieu(m, 'destination') : 'l’arrivée')}, même jour que l’arrivée, moyen de transport le moins cher qui arrive à temps (covoiturage, bus, train…, estimations), marge de sécurité ${esc(r.marge_minutes ?? 60)} min${res.finSource && res.finSource.estimee ? ', heure de livraison estimée' : ''}. Toutes plateformes.</p>
-      ${(n || extras.length) ? (() => { const L = res.compatibles.map((x, i) => [x, i]).concat(extras.map((x, k) => [x, baseIdx + k])), prox = L.filter(([x]) => estProche(x)), rappr = L.filter(([x]) => !estProche(x) && x.rapprocheKm >= 50), suite = L.filter(([x]) => !estProche(x) && !(x.rapprocheKm >= 50)), T = (s, type, nb) => titreSection(type, s, nb); return (prox.length ? T('Retour domicile', 'retour', prox.length) + toutesMissions(prox.map(([x, i]) => item(x, i))) : '') + (rappr.length ? T('Te rapproche de chez toi', 'apres', rappr.length) + toutesMissions(rappr.map(([x, i]) => item(x, i))) : '') + (suite.length ? T('Mission à la suite possible', 'apres', suite.length) + toutesMissions(suite.map(([x, i]) => item(x, i))) : ''); })() : '<p>Aucun retour compatible pour l’instant.</p>'}
+      ${(n || extras.length) ? (() => { const L = res.compatibles.map((x, i) => [x, i]).concat(extras.map((x, k) => [x, baseIdx + k])), prox = L.filter(([x]) => estProche(x)), rappr = L.filter(([x]) => !estProche(x) && x.rapprocheKm >= 50), suite = L.filter(([x]) => !estProche(x) && !(x.rapprocheKm >= 50)), T = (s, type, nb) => titreSection(type, s, nb); return (prox.length ? T('Retour domicile', 'retour', prox.length) + toutesMissions(prox.map(([x, i]) => item(x, i, true))) : '') + (rappr.length ? T('Te rapproche de chez toi', 'apres', rappr.length) + toutesMissions(rappr.map(([x, i]) => item(x, i))) : '') + (suite.length ? T('Mission à la suite possible', 'apres', suite.length) + toutesMissions(suite.map(([x, i]) => item(x, i))) : ''); })() : '<p>Aucun retour compatible pour l’instant.</p>'}
       ${res.dateInconnue.length ? `<p class="doux">À vérifier (horaire non fourni) :</p>${toutesMissions(res.dateInconnue.map((x, i) => item(x, n + i)))}` : ''}
       ${ecartes ? `<p class="doux">Écartées : ${esc(ecartes)}.</p>` : ''}
       <p class="doux">Rien n’est réservé : ouvre la mission sur sa plateforme pour la prendre.</p></div>`;
+  }
+  function rechercherJonction(cle) {
+    const bt = $('btnTransportsMission'); if (!bt) return;
+    bt.dataset.jonctionVers = cle;
+    const ouvert = $('cpTransportMissionDetails');
+    if (!ouvert || (ouvert.dataset.jonctionVers || '') !== cle || ouvert.hidden || ouvert.dataset.cpSessionStopped === 'true') bt.click();
+    const panel = $('cpTransportMissionDetails'); if (!panel) return;
+    panel.style.display = '';
+    bt.cpRefreshHub?.(false, 'Jonction');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   // Missions rémunérées avant la mission sélectionnée : ne jamais présenter une estimation comme un transport confirmé.
   const avantRoutes=new Map();
@@ -3063,8 +3082,18 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     if(document.getElementById('missionsAvant'))actualiserAvantsSansPeage(m).catch(()=>{});
     const suivants = detail.retours || [], dest = G.coordonnees(m, 'destination');
     for (const b of document.querySelectorAll('[data-retour]')) b.onclick = () => detail(suivants[Number(b.dataset.retour)].mission, dest);
+    for (const b of document.querySelectorAll('[data-jonction]')) b.onclick = () => rechercherJonction(b.dataset.jonction);
     { const bv = $('btnVol'); if (bv) bv.onclick = () => { try { const g = document.querySelector('[data-rmode="voiture"]'); if (g) { g.scrollIntoView({ block: 'center' }); g.click(); return; } } catch (_) {} popupVol(m); }; }
     { const bt = $('btnTransportsMission'); if (bt) bt.onclick = (event) => {
+      // 28/12/2026 : appui sur le grand bouton = fiche transport habituelle ; un panneau qui vise une autre jonction est reconstruit.
+      if (event?.isTrusted === true) delete bt.dataset.jonctionVers;
+      const autreCible = $('cpTransportMissionDetails');
+      if (autreCible && (autreCible.dataset.jonctionVers || '') !== (bt.dataset.jonctionVers || '')) {
+        stopGTFSTransports();
+        autreCible.remove();
+        bt.cpRefreshHub = null;
+        delete bt.dataset.transportRefreshAt; delete bt.dataset.transportRefreshLabel; delete bt.dataset.transportMissedAt;
+      }
       const navigationVolontaire = event?.isTrusted === true;
       const existing = $('cpTransportMissionDetails');
       if (existing) {
@@ -3080,7 +3109,10 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       }
       const panel = document.createElement('section');
       panel.id = 'cpTransportMissionDetails';
-      panel.className = 'bk bkC bkTr';
+      // 28/12/2026 : jonction demandée depuis une carte « Retour domicile » (résultats sous la carte, rien d'autre).
+      const cibleJonction = bt.dataset.jonctionVers ? (detail.retours || []).map(x => x.mission).find(c => RT.cle(c) === bt.dataset.jonctionVers) || null : null;
+      if (cibleJonction) panel.dataset.jonctionVers = bt.dataset.jonctionVers;
+      panel.className = 'bk bkC bkTr' + (cibleJonction ? ' cp-jonction-seule' : '');
       panel.style.marginTop = '10px';
       panel.setAttribute('role', 'region');
       panel.setAttribute('aria-label', 'Détails des transports de la mission');
@@ -3173,7 +3205,9 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         host.appendChild(grid);
         host.appendChild(evidence);
       };
+      const ancre = cibleJonction && [...document.querySelectorAll('[data-jonction-bloc]')].find(x => x.dataset.jonctionBloc === bt.dataset.jonctionVers);
       bt.insertAdjacentElement('afterend', panel);
+      if (ancre) ancre.insertAdjacentElement('afterend', panel);   // jonction : résultats sous la carte choisie
       bt.setAttribute('aria-controls', panel.id);
       bt.setAttribute('aria-expanded', 'true');
       try {
@@ -3277,7 +3311,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const missionsPlanifiees = planningMissions();
       const previousMission = previousAcceptedMission(m, missionsPlanifiees);
       const previousFinish = previousMission ? RT.fin(missionForPlanning(previousMission)) : null;
-      const next = Number.isFinite(endTime) ? missionsPlanifiees
+      const next = cibleJonction ? missionForPlanning(cibleJonction) : Number.isFinite(endTime) ? missionsPlanifiees
         .filter(x => x && RT.cle(x) !== RT.cle(m) && (x.kind === 'acceptee' || x.status === 'acceptee') &&
           !['annulee', 'cancelled', 'canceled', 'refusee', 'terminee', 'completed'].includes(String(x.status || '').toLowerCase()) &&
           Number.isFinite(Date.parse(x.pickup_start || '')) &&
@@ -3443,7 +3477,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
           neighbours.appendChild(line);
         };
         neighbourLine('Mission précédente', previousMission, previousFinish?.t, previousFinish?.estimee);
-        neighbourLine('Mission suivante', next, next?.pickup_start, false);
+        neighbourLine(cibleJonction ? 'Mission retour domicile' : 'Mission suivante', next, next?.pickup_start, false);
         panel.appendChild(neighbours);
       }
       // Suivi GPS : à l'arrivée détectée, puis toutes les 5 min, les transports sont recalculés à partir de l'heure réelle (les départs passés disparaissent).
@@ -3546,7 +3580,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const transportDestinations={},legacySources={},refreshButtons={};
       const livePositions={};
       const livePositionFor=label=>livePositions[label.split('@')[0]];
-      for(const [key,label,route] of [['Aller','01 · Aller',home+' → '+from],['Jonction','02 · Jonction · Mission suivante',next?to+' → '+nextOrigin:'Aucune prochaine mission prévue'],['Retour','03 · Retour',to+' → '+home]]){
+      for(const [key,label,route] of [['Aller','01 · Aller',home+' → '+from],['Jonction',cibleJonction?'Jonction · Mission retour domicile':'02 · Jonction · Mission suivante',next?to+' → '+nextOrigin:'Aucune prochaine mission prévue'],['Retour','03 · Retour',to+' → '+home]]){
         const section=document.createElement('section');section.className='cp-transport-direction';section.dataset.transportDirection=key;
         const heading=document.createElement('h3');heading.textContent=label;
         const path=document.createElement('p');path.className='cp-transport-route';path.textContent=route;
@@ -3900,7 +3934,9 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const transportMissionKey=missionTiming(m).key;
       bt.dataset.transportMissionKey=transportMissionKey;
       const transportAccountKey=transportCacheKey();
-      const transportMemoryKey=transportAccountKey+'|'+transportMissionKey;
+      // Résultats rangés à part pour une jonction « Retour domicile » : ils ne remplacent pas ceux de la mission suivante.
+      const cleVues=transportMissionKey+(cibleJonction?'|j:'+RT.cle(cibleJonction):'');
+      const transportMemoryKey=transportAccountKey+'|'+cleVues;
       const availableTransportDays=[...new Set(Object.values(transportDays).filter(Boolean))].sort();
       let updateDayTabs=()=>{};const labelState={};const pendingViews={};let renderPending=()=>{};let activeDay=null;let transportHub=null,junctionHub=null,junctionOverride=false;
       const attachedSearches=new Set();
@@ -3952,7 +3988,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
           tabs.appendChild(button);buttons.push(button);
         }
         hero.insertAdjacentElement('afterend',tabs);
-        {const today=parisServiceDay(new Date().toISOString());selectDay((missedAt&&transportDays.Jonction)||availableTransportDays.find(d=>d===transportSelectedDays.get(transportMemoryKey))||availableTransportDays.find(d=>d>=today)||transportDays.Aller||availableTransportDays[0],true);}
+        {const today=parisServiceDay(new Date().toISOString());selectDay(((cibleJonction||missedAt)&&transportDays.Jonction)||availableTransportDays.find(d=>d===transportSelectedDays.get(transportMemoryKey))||availableTransportDays.find(d=>d>=today)||transportDays.Aller||availableTransportDays[0],true);}
         // Un onglet de jour n'apparaît que si au moins un transport compatible avec le créneau existe (ou si la recherche est en cours).
         updateDayTabs=()=>{
           const empty=day=>{const ls=Object.entries(transportDays).filter(([,d])=>d===day).map(([l])=>l);
@@ -4076,6 +4112,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         window.CPPh?.('transports:idle');
       };
       const startTransportHub=(onlyJonction=false,onlyLabel=null)=>{
+        if(cibleJonction&&!onlyJonction)onlyLabel='Jonction';
         window.CPPh?.('transports:ouverture');
         const Hub=window.CPTransportHub;
         if(!Hub||!panel.isConnected)return;
@@ -4083,7 +4120,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         // (« adresse GPS manquante »). On interroge d'abord le service officiel d'adresses (déjà utilisé ailleurs dans
         // l'application, géocodage au besoin), puis on relance une seule fois. Rien n'est inventé : sans résultat, le comportement reste identique.
         const missionKey=transportMissionKey,cacheKey=transportAccountKey,memoryKey=transportMemoryKey;
-        const stored=transportViewCache.get(memoryKey)||(cacheKey?lireLocal(cacheKey,{})[missionKey]:null);
+        const stored=transportViewCache.get(memoryKey)||(cacheKey?lireLocal(cacheKey,{})[cleVues]:null);
         const refresh=!!bt.dataset.transportRefreshAt&&!panel.cpRefreshStarted;
         const refreshLabel=refresh?(bt.dataset.transportRefreshLabel||null):null;
         const convoyage=lireLocal(SUIVI_CONVOYAGE_KEY,{})[missionKey];
@@ -4633,12 +4670,12 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
                   return;
                 }
                 transportSaveTimers.delete(memoryKey);
-                if(transportViewCache.get(memoryKey)===entry)saveTransportViews(cacheKey,missionKey,entry);
+                if(transportViewCache.get(memoryKey)===entry)saveTransportViews(cacheKey,cleVues,entry);
                 if(cacheKey)limiterVuesTransport(memoryKey);
               };
               if(firstJourneys){
                 transportSaveTimers.delete(memoryKey);
-                saveTransportViews(cacheKey,missionKey,entry);
+                saveTransportViews(cacheKey,cleVues,entry);
                 if(cacheKey)limiterVuesTransport(memoryKey);
               }else transportSaveTimers.set(memoryKey,setTimeout(persist,300));
             }
@@ -4677,7 +4714,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       if(bt.dataset.transportRefreshAt){
         startTransportHub();
       }else{
-        const stored=transportViewCache.get(transportMemoryKey)||(transportAccountKey?lireLocal(transportAccountKey,{})[transportMissionKey]:null);
+        const stored=transportViewCache.get(transportMemoryKey)||(transportAccountKey?lireLocal(transportAccountKey,{})[cleVues]:null);
         let hasCache=false;
         for(const [label,view] of Object.entries(stored?.views||{})){
           if(!transportDestinations[label]||!(view?.total>0))continue;
