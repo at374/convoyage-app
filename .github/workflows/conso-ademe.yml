@@ -8,6 +8,7 @@ on:
     paths:
       - 'scripts/maj_conso_ademe.py'
       - 'scripts/maj_conso_eea.py'
+      - 'scripts/maj_conso_anciens.py'
       - '.github/workflows/conso-ademe.yml'
 permissions:
   contents: write
@@ -24,10 +25,15 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/maj_conso_ademe.py
+      - run: python scripts/maj_conso_anciens.py
+        continue-on-error: true
       - run: python scripts/maj_conso_eea.py
+        continue-on-error: true
       - name: Publier
         run: |
-          git add -- data/conso-ademe.json data/conso-eea.json
+          for f in data/conso-ademe.json data/conso-anciens.json data/conso-eea.json; do
+            if [ -f "$f" ]; then git add -- "$f"; fi
+          done
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
