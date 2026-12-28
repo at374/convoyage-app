@@ -900,3 +900,15 @@ html:root #feuilleContenu h2.ts-retour{background:#eaf3de;color:#27500a;border-c
 .ouverte{background:#e3f6e8;color:#14532d;border-radius:8px;padding:5px 9px;margin:6px 0;font-weight:700}.ouverte span{font-weight:400}
 
 .filtresActifs{margin:6px 0}.filtresActifs>summary{display:block;list-style:none;cursor:pointer;padding:10px 14px;border:1px solid #c9a227;border-radius:14px;background:#2a2108;color:#f5d26b;font-weight:700}.filtresActifs>summary::-webkit-details-marker{display:none}.filtresActifs>summary::after{content:' ▾'}.filtresActifs[open]>summary::after{content:' ▴'}.filtresActifs>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+
+/* 28/12/2026 : My Express Driver (turquoise) */
+:root{--pf-MyExpress-bg:#d9f5f2;--pf-MyExpress-tx:#064e48;--pf-MyExpress-bd:#0d9488}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pf-MyExpress-bg:#0f766e;--pf-MyExpress-tx:#ffffff;--pf-MyExpress-bd:#99f6e4}}
+:root[data-theme="dark"]{--pf-MyExpress-bg:#0f766e;--pf-MyExpress-tx:#ffffff;--pf-MyExpress-bd:#99f6e4}
+.mission.plat-MyExpress,.retour.plat-MyExpress{background:var(--pf-MyExpress-bg);color:var(--pf-MyExpress-tx);border-left:5px solid var(--pf-MyExpress-bd)}
+.mission.plat-MyExpress .doux,.retour.plat-MyExpress .doux,.mission.plat-MyExpress .trajet{color:var(--pf-MyExpress-tx)}
+.mission.plat-MyExpress .doux,.retour.plat-MyExpress .doux{opacity:.8}
+.lignePlan.plat-MyExpress{background:var(--pf-MyExpress-bg);color:var(--pf-MyExpress-tx);padding-left:8px;border-left:4px solid var(--pf-MyExpress-bd)}
+.carte.alerte.plat-MyExpress{background:var(--pf-MyExpress-bg);color:var(--pf-MyExpress-tx);border-left:5px solid var(--pf-MyExpress-bd)}
+.plat-MyExpress .etiq:not(.ok):not(.ko):not(.nv) { background: var(--pf-MyExpress-bd); color: #fff; }
+.puce[data-filtre="MyExpress"] { background: var(--pf-MyExpress-bg); color: var(--pf-MyExpress-tx); border: 2px solid var(--pf-MyExpress-bd); }
