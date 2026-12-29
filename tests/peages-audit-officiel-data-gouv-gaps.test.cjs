@@ -164,10 +164,16 @@ test('audit complet : chaque point du referentiel officiel est a moins de 0,5km 
   for (const u of UNK) connus.push(u);
   const gaps = [];
   for (const [nom, route, lat, lon] of OFFICIEL.d) {
+    // Saint-Arnoult (A10) n'est ni un point sans tarif ni un point à part : son péage est compris dans les tarifs
+    // officiels depuis La Folie-Bessin (décision V292). On exige donc la paire qui le porte, au lieu d'un point UNK
+    // qui bloquait le prix exact de tout Paris → Bordeaux / Nantes / Rennes.
+    if (route === 'A0010' && nom === 'Saint-Arnoult Bpv') {
+      assert.ok(overlay.paires.some(q => q[0] === 'Dourdan' && q[1] === 'LA FOLIE-B/PARIS' && q[2] === 1.7 && q[3] === 4.1));
+      continue;
+    }
     // Coordonnées des barrières physiques contrôlées sur le terrain cartographié.
-    // OSM 26209736 (Saint-Arnoult) et 1520347089 / 1520347114 (Reims Nord).
-    const point = route === 'A0010' && nom === 'Saint-Arnoult Bpv' ? [48.5532405, 1.9306292]
-      : route === 'A0026' && nom.startsWith('Ormes BPV ') ? [49.2461410, 3.9620327] : [lat, lon];
+    // OSM 1520347089 / 1520347114 (Reims Nord).
+    const point = route === 'A0026' && nom.startsWith('Ormes BPV ') ? [49.2461410, 3.9620327] : [lat, lon];
     let minD = Infinity;
     for (const p of connus) { const d = dist(point[0], point[1], p[0], p[1]); if (d < minD) minD = d; }
     if (minD > 0.5) gaps.push({ nom, route, lat, lon, minD: +minD.toFixed(3) });
