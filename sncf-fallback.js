@@ -59,9 +59,19 @@
     signal?.addEventListener('abort',cancel,{once:true});
     const timer=setTimeout(cancel,timeoutMs);
     try{
-      const r=await fetcher(url,{signal:controller.signal,cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer'});
-      checkSignal(controller.signal);if(!r.ok)throw Error('Index SNCF indisponible ('+r.status+')');
-      const data=await r.json();checkSignal(controller.signal);return data;
+      // 29/12/2026 (Laurent : « ❌ SNCF : Failed to fetch ») : une coupure réseau passagère pendant le
+      // téléchargement est retentée deux fois avant d'être signalée.
+      for(let essai=0;;essai++){
+        try{
+          const r=await fetcher(url,{signal:controller.signal,cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer'});
+          checkSignal(controller.signal);if(!r.ok)throw Error('Index SNCF indisponible ('+r.status+')');
+          const data=await r.json();checkSignal(controller.signal);return data;
+        }catch(error){
+          if(error?.name!=='TypeError'||controller.signal.aborted)throw error;
+          if(essai>=2)throw Error('Connexion coupée pendant le chargement des horaires SNCF : relancez la recherche');
+          await new Promise(ok=>setTimeout(ok,1000*(essai+1)));checkSignal(controller.signal);
+        }
+      }
     }catch(error){
       if(controller.signal.aborted&&!signal?.aborted)throw Error('Délai de chargement SNCF dépassé');
       throw error;
