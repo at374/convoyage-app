@@ -1,0 +1,32 @@
+{
+  "operator": "flixbus",
+  "file": "national-flixbus-france.zip",
+  "sha256": "fc93a17118c528e270effbfe7725b615c3b19d9e000197f143c89d9b7f55df05",
+  "bytes": 2107262,
+  "bounds": [
+    41.3,
+    -5.2,
+    51.15,
+    9.6
+  ],
+  "source": "https://gtfs.gis.flix.tech/gtfs_generic_eu.zip",
+  "scope": "Static GTFS slice for france; no live ticket prices or seat availability",
+  "excludedOutOfRegionDetourTrips": 0,
+  "keepsCompleteTrips": true,
+  "details": {
+    "routes": 607,
+    "trips": 14948,
+    "stops": 1015,
+    "fares": false,
+    "bounds": [
+      41.3,
+      -5.2,
+      51.15,
+      9.6
+    ],
+    "lastServiceDate": "2027-06-26",
+    "minimumValidityDays": 30,
+    "validityHorizonDays": 179,
+    "validityWarning": null
+  }
+}

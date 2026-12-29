@@ -1,0 +1,32 @@
+{
+  "operator": "blablacarBus",
+  "file": "national-blablacarBus-france.zip",
+  "sha256": "c489464854671565e24091c4c114d2747338af7a433ec32701684b335b232e23",
+  "bytes": 106756,
+  "bounds": [
+    41.3,
+    -5.2,
+    51.15,
+    9.6
+  ],
+  "source": "https://drive.google.com/uc?export=download&id=1VXd01yQl2Mb67C9bkrx0P8sqNIL532_o",
+  "scope": "Static GTFS slice for france; no live ticket prices or seat availability",
+  "excludedOutOfRegionDetourTrips": 0,
+  "keepsCompleteTrips": true,
+  "details": {
+    "routes": 1002,
+    "trips": 1002,
+    "stops": 245,
+    "fares": false,
+    "bounds": [
+      41.3,
+      -5.2,
+      51.15,
+      9.6
+    ],
+    "lastServiceDate": "2027-01-05",
+    "minimumValidityDays": 7,
+    "validityHorizonDays": 7,
+    "validityWarning": "Rolling booking window: refresh before the recorded last service date"
+  }
+}

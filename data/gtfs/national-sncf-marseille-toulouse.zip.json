@@ -1,7 +1,7 @@
 {
   "operator": "sncf",
   "file": "national-sncf-marseille-toulouse.zip",
-  "sha256": "0ebd9c4756fd1258249abfe2cc2aaefe9f88a75bae8d24088e8e2beb6a04938a",
+  "sha256": "f68b41ab3c68c8e7154bba0e68d26756141fcf12865a3c4040c897001cf60644",
   "bytes": 652097,
   "bounds": [
     43.05,

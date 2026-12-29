@@ -1,7 +1,7 @@
 {
   "operator": "sncf",
   "file": "national-sncf-lyon-marseille.zip",
-  "sha256": "9ab4b4223e9e3b5f02999bfe20699bf41425197afbf539f51694739756f0fb50",
+  "sha256": "013a2a10536a78033e51f9c5b8990b85b2f538fec3e4eb02d1982a501b69286d",
   "bytes": 743203,
   "bounds": [
     43.1,

@@ -1,7 +1,7 @@
 {
   "operator": "sncf",
   "file": "national-sncf-toulouse-bordeaux.zip",
-  "sha256": "217537a90f1c5434335c15f2a61cc2950ed212c1de74182480aa2260c6cdabf2",
+  "sha256": "b72ca156a1eda969e79c146488bcc048bbd34593f1b8701c80e44ef5450a2152",
   "bytes": 538586,
   "bounds": [
     43.35,
