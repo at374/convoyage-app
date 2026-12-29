@@ -81,6 +81,14 @@
     if (typeof noterTransport === 'function') noterTransport(key, missionKey, saved[missionKey] ?? null);
   }
   let gtfsAgendaSession = null;
+  // 29/12/2026 (Laurent) : Aller, Jonction et Retour se replient et se déplient en touchant leur titre. Seul
+  // l'affichage change : les recherches continuent et restent enregistrées (appareil et serveur).
+  function pliable(section, heading) {
+    const basculer = () => heading.setAttribute('aria-expanded', String(!section.classList.toggle('replie')));
+    heading.setAttribute('role', 'button'); heading.setAttribute('tabindex', '0'); heading.setAttribute('aria-expanded', 'true');
+    heading.onclick = basculer;
+    heading.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculer(); } };
+  }
   // Copie serveur des transports déjà recherchés (transports-serveur.js) : même résultats sur le site et dans l'APK.
   let syncTransports = null;
   const cleMultiTransports = () => api?.session?.user_id ? 'cp_transport_multi:' + api.session.user_id : '';
@@ -3601,6 +3609,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         const heading=document.createElement('h3');heading.textContent=label;
         const path=document.createElement('p');path.className='cp-transport-route';path.textContent=route;
         section.append(heading,path);transportDestinations[key]=section;panel.appendChild(section);
+        if(typeof pliable==='function')pliable(section,heading);
         const refreshDirection=document.createElement('button');
         refreshDirection.type='button';refreshDirection.className='second cp-transport-refresh';
         refreshDirection.textContent='🔄 Actualiser '+key;
@@ -3930,6 +3939,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         const heading=document.createElement('h3');heading.textContent=(dir==='Aller'?'01 · Aller':'03 · Retour')+' · '+new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',weekday:'short',day:'2-digit',month:'short'}).format(new Date(d+'T12:00:00Z'));
         const path=document.createElement('p');path.className='cp-transport-route';path.textContent=dir==='Aller'?home+' → '+from:to+' → '+home;
         section.append(heading,path);transportDestinations[key]=section;panel.appendChild(section);
+        if(typeof pliable==='function')pliable(section,heading);
         const refreshDirection=document.createElement('button');
         refreshDirection.type='button';refreshDirection.className='second cp-transport-refresh';
         refreshDirection.textContent='🔄 Actualiser '+dir;
@@ -4386,6 +4396,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
             const heading=document.createElement('h3');heading.textContent=title;
             const route=document.createElement('p');route.className='cp-transport-route';route.textContent=routeText;
             section.append(heading,route);after.insertAdjacentElement('afterend',section);
+            if(typeof pliable==='function')pliable(section,heading);
             transportDestinations[label]=section;transportDays[label]=transportDays[dayKey];
             const legacy=document.createElement('details');legacy.className='cp-transport-sources';
             legacy.dataset.transportSources=label;legacy.hidden=true;section.appendChild(legacy);legacySources[label]=legacy;

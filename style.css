@@ -926,3 +926,8 @@ html:root #feuilleContenu h2.ts-retour{background:#eaf3de;color:#27500a;border-c
 .cp-hub-relais-choix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .cp-hub-relais-bouton { min-height: 44px; font-weight: 700; padding: 4px; }
 .cp-hub-relais-bouton[aria-pressed="true"] { outline: 3px solid var(--accent); }
+
+.cp-transport-direction > h3[role="button"] { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cp-transport-direction > h3[role="button"]::after { content: '▲'; font-size: .8em; }
+.cp-transport-direction.replie > h3[role="button"]::after { content: '▼'; }
+.cp-transport-direction.replie > :not(h3):not(.cp-transport-route) { display: none !important; }
