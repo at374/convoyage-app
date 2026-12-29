@@ -4749,15 +4749,20 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       if(bt.dataset.transportRefreshAt){
         startTransportHub();
       }else{
+        const montrerGardes=()=>{
         const stored=transportViewCache.get(transportMemoryKey)||(transportAccountKey?lireLocal(transportAccountKey,{})[cleVues]:null);
         let hasCache=false;
         for(const [label,view] of Object.entries(stored?.views||{})){
-          if(!transportDestinations[label]||!(view?.total>0))continue;
+          if(!transportDestinations[label]||lastViews[label]||!(view?.total>0))continue;
           lastViews[label]=pendingViews[label]={...view,cpCachedPreview:true};
           labelState[label]={done:true,total:view.total};
           hasCache=true;
         }
         if(hasCache)renderPending();
+          return !!stored;
+        };
+        // Pas gardée sur l'appareil faute de place : la copie du serveur.
+        if(!montrerGardes())transportsSync()?.recuperer('vue:'+cleVues).then(ok=>{if(ok&&panel.isConnected)montrerGardes();}).catch(()=>{});
       }
       // Les recherches secondaires sont chargées à la demande quand les résultats sont déjà disponibles.
       function initializeTransportSources(){

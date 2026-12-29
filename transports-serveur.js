@@ -57,13 +57,16 @@
       const liste = await api.transportsListe();
       if (uid() !== u || !Array.isArray(liste)) return 0;
       const serveur = new Map(), locales = lireLocales(); let changes = 0;
-      for (const l of liste) {
+      // Du plus ancien au plus récent : quand la place manque, l'appareil garde les recherches les plus récentes.
+      for (const l of [...liste].reverse()) {
         const maj = Date.parse(l.updated_at);
         if (maj < maintenant() - DUREE) { try { await api.effacerTransport(l.cle); marquer(u, l.cle, null); } catch (_) {} continue; }
         serveur.set(l.cle, maj);
         const s = suivi(u)[l.cle];
         if (s?.attente) continue;
-        if (s && maj <= s.maj && (l.cle in locales)) continue;
+        // 29/12/2026 (blocage à chaque retour dans l'application) : déjà reçue, on ne la retélécharge pas, même si
+        // l'appareil ne l'a pas gardée faute de place (elle est reprise à l'ouverture, voir recuperer).
+        if (s && maj <= s.maj) continue;
         const donnees = await api.transportDonnees(l.cle);
         if (uid() !== u) return changes;
         if (donnees == null || suivi(u)[l.cle]?.attente) continue;
@@ -87,7 +90,15 @@
       }
       return changes;
     }
-    return { noter, synchroniser, vider };
+    // Une recherche gardée sur le serveur mais absente de l'appareil : reprise seulement quand on l'ouvre.
+    async function recuperer(cle) {
+      const u = uid(); if (!u || cle in lireLocales() || suivi(u)[cle]?.attente) return false;
+      const donnees = await api.transportDonnees(cle);
+      if (uid() !== u || donnees == null || suivi(u)[cle]?.attente) return false;
+      appliquer(cle, donnees); marquer(u, cle, { maj: suivi(u)[cle]?.maj || maintenant() });
+      return true;
+    }
+    return { noter, synchroniser, vider, recuperer };
   }
   const api = { creer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.CPTransportsSync = api;

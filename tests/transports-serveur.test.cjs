@@ -35,3 +35,21 @@ test('un effacement sur un appareil est repris par l’autre', async () => {
   await apk.sync.synchroniser();
   assert.deepStrictEqual(serveur.a, {}); assert.deepStrictEqual(apk.local, {});
 });
+
+test('faute de place, rien n’est retéléchargé à chaque retour ; la recherche est reprise à l’ouverture', async () => {
+  const serveur = { a: { 'vue:vieille': { donnees: { n: 1 }, maj: Date.now() - 2000 }, 'vue:recente': { donnees: { n: 2 }, maj: Date.now() - 1000 } } };
+  const local = {}, stock = {}; let lectures = 0;
+  const api = { session: { user_id: 'a' },
+    async transportsListe() { return Object.entries(serveur.a).map(([cle, v]) => ({ cle, updated_at: new Date(v.maj).toISOString() })).sort((x, y) => y.updated_at.localeCompare(x.updated_at)); },
+    async transportDonnees(cle) { lectures++; return serveur.a[cle].donnees; } };
+  // L'appareil n'a de place que pour une recherche.
+  const sync = Sync.creer({ api, lire: (k, d) => stock[k] ?? d, ecrire: (k, v) => { stock[k] = v; }, lireLocales: () => ({ ...local }),
+    appliquer: (k, d) => { for (const x of Object.keys(local)) delete local[x]; if (d != null) local[k] = d; } });
+  await sync.synchroniser();
+  assert.deepStrictEqual(Object.keys(local), ['vue:recente']);
+  await sync.synchroniser(); await sync.synchroniser();
+  assert.equal(lectures, 2);
+  assert.equal(await sync.recuperer('vue:vieille'), true);
+  assert.deepStrictEqual(local, { 'vue:vieille': { n: 1 } });
+  assert.equal(await sync.recuperer('vue:vieille'), false);
+});
