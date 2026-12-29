@@ -22,6 +22,8 @@ REGIONS = {
     'paris-marseille': (43.10, 2.15, 49.05, 5.85),
     'marseille-toulouse': (43.05, 1.25, 44.25, 5.65),
     'toulouse-bordeaux': (43.35, -0.85, 45.05, 1.65),
+    # 29/12/2026 : filet pour tout le reste de la métropole (Ouest, Nord, Est, Centre, Côte d'Azur).
+    'france': (41.3, -5.2, 51.15, 9.6),
 }
 OPERATORS = ('sncf', 'blablacarBus', 'flixbus')
 # BlaBlaCar Bus publishes a rolling booking window. Seven days is the
@@ -74,7 +76,7 @@ def main():
     p.add_argument('--source-url', required=True, help='Provenance URL of the official archive')
     args = p.parse_args()
     bounds = REGIONS[args.region]
-    complete_trips = args.region in ('paris-marseille', 'marseille-toulouse', 'toulouse-bordeaux')
+    complete_trips = args.region in ('paris-marseille', 'marseille-toulouse', 'toulouse-bordeaux', 'france')
     filter_spec = {'bounds': bounds, 'keep_complete_trips': complete_trips}
     if not args.source_url.startswith('https://'):
         p.error('Official HTTPS provenance URL required')

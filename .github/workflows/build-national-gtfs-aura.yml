@@ -117,6 +117,20 @@ jobs:
           args=()
           if [ "$OPERATOR" != all ]; then args+=(--operator "$OPERATOR"); fi
           python3 scripts/build_national_from_catalogue.py --audit docs/audit-national-operators.json --region toulouse-bordeaux --out data/gtfs "${args[@]}" | tee national-toulouse-bordeaux-report.json
+      - name: Actualiser la France entière (cars longue distance) sur la branche publiée
+        id: france
+        if: github.ref == 'refs/heads/main' && inputs.operator != 'sncf'
+        continue-on-error: true
+        shell: bash
+        env:
+          OPERATOR: ${{ inputs.operator || 'all' }}
+        run: |
+          set -o pipefail
+          : > national-france-report.log
+          for op in flixbus blablacarBus; do
+            if [ "$OPERATOR" != all ] && [ "$OPERATOR" != "$op" ]; then continue; fi
+            python3 scripts/build_national_from_catalogue.py --audit docs/audit-national-operators.json --region france --out data/gtfs --operator "$op" | tee "national-france-$op-report.json"
+          done
       - name: Publier les extraits officiels sur la branche transports (sans déploiement Android)
         if: ${{ !cancelled() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/transports-aura-suisse') }}
         shell: bash
@@ -166,12 +180,13 @@ jobs:
             national-paris-marseille-report.json
             national-marseille-toulouse-report.json
             national-toulouse-bordeaux-report.json
+            national-france-*-report.json
             data/gtfs/national-*.zip
             data/gtfs/national-*.zip.json
           if-no-files-found: warn
           retention-days: 7
       - name: Signaler les opérateurs indisponibles
-        if: steps.build.outcome != 'success' || steps.paris_lyon.outcome == 'failure' || steps.lyon_marseille.outcome == 'failure' || steps.paris_marseille.outcome == 'failure' || steps.marseille_toulouse.outcome == 'failure' || steps.toulouse_bordeaux.outcome == 'failure'
+        if: steps.build.outcome != 'success' || steps.paris_lyon.outcome == 'failure' || steps.lyon_marseille.outcome == 'failure' || steps.paris_marseille.outcome == 'failure' || steps.marseille_toulouse.outcome == 'failure' || steps.toulouse_bordeaux.outcome == 'failure' || steps.france.outcome == 'failure'
         run: |
           echo 'Certains flux nationaux sont absents ou non exploitables : consulter le rapport, aucun tarif inventé.' >> "$GITHUB_STEP_SUMMARY"
           exit 1
