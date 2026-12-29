@@ -42,7 +42,12 @@ function balayer(r,origine,destination,depart,fin,{vehiculesMax=6,...limites}={}
  const n=r.arrets.length,tot=new Float64Array(n).fill(Infinity),via=new Array(n),abord=new Map();
  const sortie=new Map();
  for(const [s,d] of r.proches(destination,8000)){const a=acces(d,limites);if(a)sortie.set(s,a);}
- for(const [s,d] of r.proches(origine,8000)){const a=acces(d,limites);if(a){tot[s]=depart+a.sec;via[s]={debut:a,nb:0};}}
+ // 29/12/2026 (Laurent, Bons-en-Chablais : aucun trajet après 9 h) : la limite de marche vaut pour le CUMUL
+ // (départ + correspondances + arrivée). On réserve donc la marche d'arrivée la plus courte possible dès le départ,
+ // puis on compte les mètres marchés tout au long du trajet.
+ const marcheMax=limites.marcheMax??3500,aPied=a=>a.mode==='walk'?a.metres:0;
+ const sortieMin=sortie.size?Math.min(...[...sortie.values()].map(aPied)):0;
+ for(const [s,d] of r.proches(origine,8000)){const a=acces(d,limites);if(a&&aPied(a)+sortieMin<=marcheMax){tot[s]=depart+a.sec;via[s]={debut:a,nb:0,marche:aPied(a)};}}
  let best=Infinity,bestStop=-1;
  let lo=0,hi=r.liaisons.length;while(lo<hi){const m=(lo+hi)>>1;if(r.liaisons[m].dep<depart)lo=m+1;else hi=m;}
  for(let k=lo;k<r.liaisons.length;k++){
@@ -51,15 +56,16 @@ function balayer(r,origine,destination,depart,fin,{vehiculesMax=6,...limites}={}
   let e=abord.get(c.course);
   if(c.monte&&tot[c.de]<Infinity){
    const v=via[c.de],marge=v.liaison?120:0;
-   if(tot[c.de]+marge<=c.dep&&v.nb<vehiculesMax&&(!e||v.nb+1<e.nb))abord.set(c.course,e={montee:c,depuis:c.de,nb:v.nb+1});
+   if(tot[c.de]+marge<=c.dep&&v.nb<vehiculesMax&&(!e||v.nb+1<e.nb||(v.nb+1===e.nb&&v.marche<e.marche)))abord.set(c.course,e={montee:c,depuis:c.de,nb:v.nb+1,marche:v.marche});
   }
   if(!e||!c.descend||c.arr>=tot[c.a])continue;
-  tot[c.a]=c.arr;via[c.a]={liaison:c,montee:e.montee,depuis:e.depuis,nb:e.nb};
-  const fini=sortie.get(c.a);if(fini&&c.arr+fini.sec<best){best=c.arr+fini.sec;bestStop=c.a;}
+  tot[c.a]=c.arr;via[c.a]={liaison:c,montee:e.montee,depuis:e.depuis,nb:e.nb,marche:e.marche};
+  const fini=sortie.get(c.a);if(fini&&e.marche+aPied(fini)<=marcheMax&&c.arr+fini.sec<best){best=c.arr+fini.sec;bestStop=c.a;}
   for(const [j,m] of r.pied[c.a]){
    const h=c.arr+Math.round(m/MARCHE)+60;
-   if(h<tot[j]){tot[j]=h;via[j]={pied:{de:c.a,metres:Math.round(m),dep:c.arr},nb:e.nb};
-    const f=sortie.get(j);if(f&&h+f.sec<best){best=h+f.sec;bestStop=j;}}
+   const marche=e.marche+Math.round(m);
+   if(h<tot[j]&&marche+sortieMin<=marcheMax){tot[j]=h;via[j]={pied:{de:c.a,metres:Math.round(m),dep:c.arr},nb:e.nb,marche};
+    const f=sortie.get(j);if(f&&marche+aPied(f)<=marcheMax&&h+f.sec<best){best=h+f.sec;bestStop=j;}}
   }
  }
  if(bestStop<0)return null;

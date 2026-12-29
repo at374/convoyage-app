@@ -3,7 +3,7 @@
    sur le fil principal : mêmes fonctions (transport-gtfs-loader / -index / -fares). */
 'use strict';
 importScripts('transport-catalogue.js','transport-gtfs-index.js?v=tad-20261227','transport-gtfs-time.js','transport-gtfs-federation.js?v=savoie-relais-20261213','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=low-memory-20261204','transport-gtfs-flex-courses.js?v=zones-20261213');
-importScripts('transport-moteur.js?v=trot-20261229');
+importScripts('transport-moteur.js?v=marche-20261229');
 const feeds=new Map();
 // 11/12/2026 (Laurent : « worker de calcul en échec » répété, confirmé sur bonne connexion — donc pas un
 // problème réseau comme supposé jusqu'ici, mais le décodage CPU d'un flux GTFS qui recommence à chaque
