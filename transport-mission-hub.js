@@ -8,7 +8,7 @@
  */
 (function(root){
 'use strict';
-const VERSION='hub-20261211-early-local-transit-and-real-walks';
+const VERSION='hub-20261229-trottinette-seulement-si-cochee';
 function lowMemoryDevice(win=root){
  try{if(win.CPNatif?.modeMemoireReduite?.()===true)return true;}catch(_){}
  return Number(win.navigator?.deviceMemory)>0&&Number(win.navigator.deviceMemory)<=3;
@@ -3494,7 +3494,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=rapide-20261227');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=trot-20261229');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -4034,7 +4034,7 @@ function makeProviders(r,opts={}){
       const {date,clock}=dateParts(depuis),[h,m,sec]=String(clock).split(':').map(Number);
       const depart=h*3600+m*60+(sec||0),minuit=depuis-depart*1000;
       const d=await workerCall({op:'moteur',key:task.label,feeds:nets,date,from:pointMarcheP21(pt(task.from)),to:pointMarcheP21(pt(task.to)),depart,
-       arriveeMax:Number.isFinite(limite)?Math.round((limite-minuit)/1000):null,marcheMax:task.walkMaxMeters>0?task.walkMaxMeters:3500},connectionBudget(task));
+       arriveeMax:Number.isFinite(limite)?Math.round((limite-minuit)/1000):null,marcheMax:task.walkMaxMeters>0?task.walkMaxMeters:3500,trottinetteMax:task.trottinetteMaxMeters||0},connectionBudget(task));
       return {...d.result,minuit,date};
      };
      let res=await chercher(debut,latest);
@@ -4733,9 +4733,9 @@ async function accessFor(j,task,otp,localAccess,signal){
  const cote=a=>!train?0:side==='from'?hors(a.legs[a.legs.length-1].toPoint,first.fromPoint):hors(last.toPoint,a.legs[0].fromPoint);
  const tient=a=>{if(!train)return true;const gare=cote(a);if(gare>1500)return false;
   if(side==='from'){const debut=hors(task.from,a.legs[0].fromPoint),tot=ms(task.earliestDeparture);
-   // Jusqu'au premier arrêt : à pied jusqu'à 3,5 km, au-delà en trottinette (15 km/h), 10 km au plus.
-   const approche=debut/(debut<=3500?1.25:15/3.6)*1000;
-   return debut<=10000&&ms(a.legs[a.legs.length-1].arrival)+gare/1.25*1000+180000<=ms(first.departure)&&(!Number.isFinite(tot)||ms(a.legs[0].departure)-approche>=tot);}
+   // Jusqu'au premier arrêt : à pied ; en trottinette (15 km/h) seulement si elle est cochée dans les Paramètres.
+   const aPied=task.walkMaxMeters>0?task.walkMaxMeters:3500,approche=debut/(debut<=aPied?1.25:15/3.6)*1000;
+   return debut<=Math.max(aPied,task.trottinetteMaxMeters||0)&&ms(a.legs[a.legs.length-1].arrival)+gare/1.25*1000+180000<=ms(first.departure)&&(!Number.isFinite(tot)||ms(a.legs[0].departure)-approche>=tot);}
   return ms(last.arrival)+gare/1.25*1000+180000<=ms(a.legs[0].departure);};
  const walkOf=a=>cote(a)+(a.legs||[]).filter(isFoot).reduce((s,l)=>s+(Number(l.distanceMeters)||0),0);
  if(side==='from'){const dep=ms(first.departure);
@@ -4801,7 +4801,7 @@ function regionalRunCacheSet(key,rawPromise){
  return safe;
 }
 function createSession({tasks=[],providers={},router=null,scooterRouter=null,scooter=null,fareFor=null,walkMaxKm=3,timeoutMs=25000,enrichmentMs=14000,directWalkMs=enrichmentMs===14000?45000:enrichmentMs,maxProviderMs=Infinity,onUpdate=()=>{}}={}){
- tasks=tasks.map(t=>({...t,walkMaxMeters:Number.isFinite(t.walkMaxMeters)?t.walkMaxMeters:(Number.isFinite(walkMaxKm)&&walkMaxKm>0?walkMaxKm*1000:undefined)}));
+ tasks=tasks.map(t=>({...t,trottinetteMaxMeters:scooter&&scooter.enabled?(Number(scooter.maxKm)>0?Number(scooter.maxKm):10)*1000:0,walkMaxMeters:Number.isFinite(t.walkMaxMeters)?t.walkMaxMeters:(Number.isFinite(walkMaxKm)&&walkMaxKm>0?walkMaxKm*1000:undefined)}));
  const state={},controller=new AbortController(),requests=new Set();let disposed=false;
  // 21/11/2026 : une longue marche d'approche/sortie n'était comparée à un bus/tram local que dans
  // l'agglomération grenobloise (Mobilités M, providers.regional) — ailleurs (Thonon/Star't, Annecy/Sibra…),

@@ -95,7 +95,7 @@ function rechercher(r,origine,destination,{depart,fin=depart+12*3600,max=8,vehic
 /* Trajets « avec trottinette si besoin » et « à pied seulement », sans doublon. arriveeMax : on garde les départs les plus tardifs. */
 function proposer(r,origine,destination,{depart,arriveeMax=null,marcheMax=3500,trottinetteMax=10000}={}){
  const fin=arriveeMax===null?depart+12*3600:arriveeMax,vus=new Map();
- for(const t of [trottinetteMax,0]){
+ for(const t of new Set([trottinetteMax,0])){
   let liste=rechercher(r,origine,destination,{depart,fin,max:arriveeMax===null?8:40,marcheMax,trottinetteMax:t});
   if(arriveeMax!==null)liste=liste.filter(x=>x.arrivee<=arriveeMax).slice(-8);
   for(const x of liste){const k=x.etapes.filter(e=>e.kind==='transit').map(e=>e.id+'@'+e.dep).join('>');if(!vus.has(k))vus.set(k,x);}
