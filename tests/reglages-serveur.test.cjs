@@ -27,3 +27,14 @@ test('une modification restée non envoyée n’est pas écrasée', async () => 
   assert.equal(m.local.cp_marche_max_km, 2);
   assert.equal(m.envois[0].reglages_appareil.cp_marche_max_km, 2);
 });
+
+test('appareil neuf : les valeurs écrites avant la lecture du serveur ne l’écrasent pas', () => {
+  assert.match(bloc, /reglagesLus \|\| lireLocal\('cp_reglages_lus', false\) === true\) ecrireLocal\('cp_reglages_a_envoyer', true\)/);
+});
+
+test('les filtres reçus du serveur sont signalés pour être appliqués à l’écran', () => {
+  const m = monter();
+  assert.equal(m.sync({ reglages_appareil: { cp_preferences: { zones: [{ nom: 'Annecy' }] } } }), true);
+  assert.match(src, /if \(synchroniserReglages\(reglagesServeur\)\) \{\s*Object\.assign\(etat, lireLocal\('cp_preferences', \{\}\)\)/);
+  assert.match(src, /function syncFiltresAlertes\(\) \{\s*if \(!api \|\| !reglagesLus\) return;/);
+});

@@ -266,27 +266,30 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   // 26/12/2026 (Laurent : « les réglages initiaux doivent être sauvegardés systématiquement, sur le serveur, pour la
   // seule session du convoyeur, web comme application ») : copie locale + colonne reglages.reglages_appareil
   // (une ligne par convoyeur, protégée par RLS). Le serveur fait foi au chargement, sauf envoi resté en échec.
-  const CLES_REGLAGES = ['cp_marche_max_km', 'cp_trot_max_km', 'cp_trot_vitesse_kmh', 'cp_bus_actif', 'cp_transport', 'cp_marge_courte_gps', 'cp_pause', 'cp_notif', 'cp_preferences'];
+  const CLES_REGLAGES = ['cp_depuis', 'cp_marche_max_km', 'cp_trot_max_km', 'cp_trot_vitesse_kmh', 'cp_bus_actif', 'cp_transport', 'cp_marge_courte_gps', 'cp_pause', 'cp_notif', 'cp_preferences'];
   const REGLAGES_INITIAUX = { cp_marche_max_km: 3.5, cp_trot_max_km: 10, cp_trot_vitesse_kmh: 15, cp_bus_actif: false, cp_transport: 'moyenne', cp_marge_courte_gps: false };
   let reglagesLus = false, envoiPrevu = null;
   function planifierEnvoiReglages() { clearTimeout(envoiPrevu); envoiPrevu = setTimeout(() => envoyerReglagesAppareil(), 800); }
   const reglagesAppareil = () => Object.fromEntries(CLES_REGLAGES.map(k => [k, lireLocal(k, null)]).filter(([, v]) => v !== null));
   async function envoyerReglagesAppareil() {
-    if (!reglagesLus || !api?.connecte) return ecrireLocal('cp_reglages_a_envoyer', true);
+    // 29/12/2026 (Laurent : réglages non repris sur internet) : sur un appareil qui n'a encore jamais lu le serveur,
+    // les valeurs par défaut écrites au démarrage ne doivent pas passer pour des modifications à envoyer.
+    if (!reglagesLus || !api?.connecte) { if (reglagesLus || lireLocal('cp_reglages_lus', false) === true) ecrireLocal('cp_reglages_a_envoyer', true); return; }
     try { await api.enregistrerReglages({ reglages_appareil: reglagesAppareil() }); ecrireLocal('cp_reglages_a_envoyer', false); }
     catch (_) { ecrireLocal('cp_reglages_a_envoyer', true); }
   }
   function synchroniserReglages(serveur) {
     const distants = serveur?.reglages_appareil || {}, aEnvoyer = lireLocal('cp_reglages_a_envoyer', false) === true;
-    let manque = aEnvoyer;
+    let manque = aEnvoyer, prefsRecues = false;
     for (const k of CLES_REGLAGES) {
       const local = lireLocal(k, null), distant = distants[k] ?? null;
-      if (distant !== null && !(aEnvoyer && local !== null)) { if (JSON.stringify(local) !== JSON.stringify(distant)) ecrireLocal(k, distant); }
+      if (distant !== null && !(aEnvoyer && local !== null)) { if (JSON.stringify(local) !== JSON.stringify(distant)) { ecrireLocal(k, distant); if (k === 'cp_preferences') prefsRecues = true; } }
       else { if (local === null && k in REGLAGES_INITIAUX) ecrireLocal(k, REGLAGES_INITIAUX[k]); if (lireLocal(k, null) !== null) manque = true; }
     }
-    reglagesLus = true;
+    reglagesLus = true; ecrireLocal('cp_reglages_lus', true);
     window.CP_BUS_ACTIF = lireLocal('cp_bus_actif', false) === true; window.CP_TRANSPORT_CHOISI = lireLocal('cp_transport', 'moyenne');
     if (manque) envoyerReglagesAppareil();
+    return prefsRecues;   // filtres et tri reçus du serveur : à appliquer à l'écran
   }
   window.CP_BUS_ACTIF = lireLocal('cp_bus_actif', false) === true;   // V131 : bus locaux comptés dans les liaisons seulement si tu le demandes (réglage sur cet appareil)
 
@@ -583,6 +586,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     if (!api?.connecte) return;
     if (silencieux && !ouvertureAgenda && pauseActive()) return;   // V146 : heures de désactivation
     const generation = ++generationChargementMissions;
+    let preferencesRecues = false;
     try {
       // Start independent requests together, but never gate mission rendering on secondary data.
       const secondaires = Promise.allSettled([api.alertes(), api.reglages(), api.factures()]);
@@ -617,7 +621,15 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       if (!api.connecte || generation !== generationChargementMissions) return;
       const alertes = a.status === 'fulfilled' ? a.value : etat.alertes;
       const reglagesServeur = r.status === 'fulfilled' ? r.value : null;
-      if (r.status === 'fulfilled') synchroniserReglages(reglagesServeur);
+      if (r.status === 'fulfilled') {
+        if (synchroniserReglages(reglagesServeur)) {
+          Object.assign(etat, lireLocal('cp_preferences', {})); etat.posMax = Number(etat.posMax) || 0;
+          suiteDessinee = ''; missionsDessinees = '';
+          preferencesRecues = true;
+        }
+        // Seulement si cet appareil a des filtres (les siens ou ceux du compte) : sinon on effacerait ceux du serveur.
+        if (lireLocal('cp_preferences', null)) syncFiltresAlertes();
+      }
       transportsSync()?.synchroniser().catch(e => console.warn('Transports enregistrés indisponibles', e.message));
       // Preserve the exact home address from this device when an older/incomplete server row omits it.
       // An explicit local clear removes cp_domicile_exact, so it cannot resurrect a deleted address.
@@ -651,7 +663,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       if (!api.connecte || generation !== generationChargementMissions) return;
       actualiserSuiviApresSynchro();
       const suite = empreinte([etat.alertes, etat.reglages, etat.factures]);
-      const identique = pareil && suite === suiteDessinee;
+      const identique = pareil && suite === suiteDessinee && !preferencesRecues;
       if (!identique) ecrireLocal('cp_cache', { missions: etat.missions, alertes: etat.alertes, reglages: etat.reglages, chargeLe: etat.chargeLe, factures: etat.factures });
       if (etat.chargeLeDejaVu && nouvelles.length && !pauseActive()) notifier(alertesVisibles(nouvelles));
       // V233 : à chaque ouverture / retour au premier plan, on réexamine les alertes non lues de moins de 6 h (une alerte arrivée écran éteint n'était montrée qu'en petite notification)
@@ -661,6 +673,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       missionsDessinees = lu; suiteDessinee = suite;
       if (identique) { majPastille(); return; }
       dessineLe = Date.now();
+      if (preferencesRecues) afficher();
     } catch (e) {
       if (generation !== generationChargementMissions) return;
       etat.erreur = String(e.message || e); majPastille();
@@ -5991,7 +6004,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   let syncFiltresTimer = null;
   let syncFiltresDernier = null;
   function syncFiltresAlertes() {
-    if (!api) return;
+    if (!api || !reglagesLus) return;   // jamais avant d'avoir lu le serveur : un appareil neuf enverrait des filtres vides
     clearTimeout(syncFiltresTimer);
     syncFiltresTimer = setTimeout(() => {
       const v = { filtre_zones: etat.zones, filtre_rayon_km: etat.rayon, filtre_pos_max_km: etat.posMax, filtre_pos_source: sourceRecherche(), filtre_plus: etat.plus || {} };
