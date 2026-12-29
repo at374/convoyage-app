@@ -194,6 +194,9 @@ test('fenêtres de requête : aller en heure d’arrivée (limite − marge), re
  assert.equal(H.inSwissArea({lat:46.19,lon:6.23}),true,'Annemasse');
  assert.equal(H.inSwissArea({lat:45.76,lon:4.84}),false,'Lyon');
  assert.equal(H.inSwissArea({lat:45.90,lon:6.12}),false,'Annecy');
+ assert.equal(H.inSwissArea({lat:46.106,lon:7.079}),true,'Martigny (Valais)');
+ assert.equal(H.inSwissArea({lat:46.005,lon:8.951}),true,'Lugano (Tessin)');
+ assert.equal(H.inSwissArea({lat:45.19,lon:5.72}),false,'Grenoble');
 });
 
 test('moteur trop lent : délai borné, les autres résultats restent affichés ; courses annulées écartées',async()=>{

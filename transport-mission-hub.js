@@ -1534,8 +1534,8 @@ function rank(items,task={},includeLongWalk=false){
 
 /* ---------- Requêtes par direction ---------- */
 function inSwissArea(p){return !!p&&((p.lat>=SWISS_BOX.minLat&&p.lat<=SWISS_BOX.maxLat&&p.lon>=SWISS_BOX.minLon&&p.lon<=SWISS_BOX.maxLon&&
- // exclure la France au sud-ouest de Genève (hors frontière immédiate)
- !(p.lat<46.15&&meters(p,GENEVA)>30000))||meters(p,GENEVA)<=30000);}
+ // exclure la France au sud-ouest de Genève (hors frontière immédiate), sans écarter le Valais ni le Tessin
+ !(p.lat<46.15&&p.lon<6.75&&meters(p,GENEVA)>30000))||meters(p,GENEVA)<=30000);}
 function queryWindow(task){
  const margin=marginFor(task),deadline=ms(task.latestArrival),earliest=ms(task.earliestDeparture);
  // Une jonction impossible ne doit pas déclencher de recherche réseau inutile.
