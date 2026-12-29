@@ -291,7 +291,7 @@ FILTERED_MIRROR = [
     {'id': 'rtm-marseille', 'network': 'RTM (Marseille)', 'url': 'https://transport.data.gouv.fr/resources/39589/download',
      'bounds': [43.25, 5.33, 43.34, 5.46], 'horizon_days': 45, 'slim': True, 'download_limit': 60 * 1024 * 1024},
     {'id': 'tcl-lyon', 'network': 'TCL', 'url': 'https://www.data.gouv.fr/api/1/datasets/r/abebedc6-28cf-4e2e-9c64-db57a40156f8',
-     'bounds': [45.68, 4.81, 45.77, 4.91], 'horizon_steps': [35, 28, 21, 14],
+     'bounds': [45.68, 4.81, 45.81, 5.09], 'horizon_steps': [35, 28, 21, 14, 10],
      'slim': True, 'download_limit': 60 * 1024 * 1024},
     {'id': 'citea-valence', 'network': 'Citéa (Valence Romans Mobilités)',
      'url': 'https://www.data.gouv.fr/api/1/datasets/r/46bf6b5c-68c1-4198-a982-caeee88540a3',
