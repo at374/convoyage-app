@@ -28,7 +28,7 @@ for f in glob.glob('data/gtfs/national-flixbus-*.zip')+['data/gtfs/reseau-nation
 test('lien FlixBus : ville la plus proche de l’arrêt et recherche du bon jour',async()=>{
  const hub=require('../transport-mission-hub.js'),before=globalThis.fetch;
  globalThis.fetch=async()=>({ok:true,json:async()=>[
-  {id:'lyon',location:{lat:45.755561,lon:4.844977}},{id:'aeroport',location:{lat:45.7234,lon:5.0888}}]});
+  {id:'lyon',location:{lat:45.755561,lon:4.844977}},{id:'gare',name:'Lyon Saint Exupéry Airport Train Station',location:{lat:45.7212,lon:5.0754}},{id:'aeroport',location:{lat:45.7234,lon:5.0888}}]});
  try{
   assert.equal(await hub.flixbusCityId('Lyon Saint-Exupéry Airport',{lat:45.7185,lon:5.079}),'aeroport');
   assert.equal(await hub.flixbusCityId('Annecy (Central Bus Station)',{lat:45.9017,lon:6.1203}),null);

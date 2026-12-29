@@ -5735,7 +5735,7 @@ function flixbusCityId(name,point){
   .then(response=>response.ok?response.json():[])
   .then(list=>{
    // La ville FlixBus la plus proche de l'arrêt (l'aéroport est une « ville » distincte de Lyon).
-   const near=(Array.isArray(list)?list:[]).map(c=>({id:c.id,d:meters(point,pt(c.location))})).filter(c=>c.id&&c.d<=15000).sort((a,b)=>a.d-b.d)[0];
+   const near=(Array.isArray(list)?list:[]).map(c=>({id:c.id,name:c.name,d:meters(point,pt(c.location))})).filter(c=>c.id&&c.d<=15000&&!/train station/i.test(String(c.name||''))).sort((a,b)=>a.d-b.d)[0];
    return near?near.id:null;
   }).catch(()=>{flixbusCities.delete(key);return null;}));
  return flixbusCities.get(key);
