@@ -4036,6 +4036,11 @@ function makeProviders(r,opts={}){
      const debut=Number.isFinite(earliest)?earliest:(w.arriveBy?ms(w.when)-6*3600000:ms(w.when));
      if(!Number.isFinite(debut))return [];
      const nets=pickFeeds(task).filter(n=>n!==sncfFeed).map(([,name,file])=>({network:name,urls:urlsFor(file)}));
+     // 29/12/2026 (Laurent : « il n'y a pas de Flixbus ou BlaBlaCar ? ») : les cars longue distance sont aussi enchaînés avec les bus locaux.
+     for(const [operateur,nom] of [['flixbus','FlixBus'],['blablacarBus','BlaBlaCar Bus']]){
+      const car=nationalResourceForTrip(opts.nationalGTFSResources,operateur,pt(task.from),pt(task.to));
+      if(car)nets.push({network:nom,urls:[car.url]});
+     }
      const chercher=async(depuis,limite,relais=0)=>{
       const {date,clock}=dateParts(depuis),[h,m,sec]=String(clock).split(':').map(Number);
       const depart=h*3600+m*60+(sec||0),minuit=depuis-depart*1000;
@@ -4052,7 +4057,7 @@ function makeProviders(r,opts={}){
      if(!res.trajets.length&&!(task.trottinetteMaxMeters>0)&&!signal?.aborted){res=await chercher(debut,latest,10000);relais=true;}
      if(signal?.aborted)return [];
      const at=s=>new Date(res.minuit+s*1000).toISOString();
-     const modeDe=e=>{if(e.network==='SNCF')return /^[CK]\d|car/i.test(e.line||'')?'Car':'Train';const n=Number(e.type);return n===0||(n>=900&&n<1000)?'Tram':n===1||(n>=400&&n<500)?'Métro':n===2||(n>=100&&n<200)?'Train':'Bus';};
+     const modeDe=e=>{if(e.network==='FlixBus'||e.network==='BlaBlaCar Bus')return 'Car';if(e.network==='SNCF')return /^[CK]\d|car/i.test(e.line||'')?'Car':'Train';const n=Number(e.type);return n===0||(n>=900&&n<1000)?'Tram':n===1||(n>=400&&n<500)?'Métro':n===2||(n>=100&&n<200)?'Train':'Bus';};
      const alerts=res.manquants.length?['⚠ Horaires non chargés pour : '+res.manquants.join(', ')+' — d’autres trajets peuvent exister.']:[];
      return res.trajets.map(t=>({...journey('Moteur Convoyage Ultra',t.etapes.map((e,i)=>{
       const nomDe=i===0?(task.fromName||'Départ'):e.from?.name,nomA=i===t.etapes.length-1?(task.toName||'Arrivée'):e.to?.name;
