@@ -1810,9 +1810,9 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   const retirerPuce = cle => { if (cle === 'plateforme') etat.filtre = 'toutes'; else if (cle === 'rayon') etat.rayon = 0; else if (cle === 'posMax') etat.posMax = 0; else if (cle === 'recherche') etat.recherche = ''; else if (cle.startsWith('zone:')) etat.zones.splice(Number(cle.slice(5)), 1); else if (cle.startsWith('plus:')) { etat.plus = Object.assign({}, etat.plus); delete etat.plus[cle.slice(5)]; } memoriser(); afficher(); };
   function normaliserRechercheMission(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function kmDeMoi(m) { const p = pointRecherche(), c = p ? G.coordonnees(m, 'origin') : null; return c && c.precision !== 'departement' ? G.volOiseauKm(p, c) : null; }
-  function appliquerFiltresMissions(l, q) {
+  function appliquerFiltresMissions(l, q, plus = etat.plus) {
     l = G.filtrer(l, etat.zones, etat.rayon);
-    l = FI.appliquer(l, etat.plus, m => CALC.dureeEstimee(m).heures);   // V96 : client, véhicule, distance, durée
+    l = FI.appliquer(l, plus, m => CALC.dureeEstimee(m).heures);   // V96 : client, véhicule, distance, durée
     // V137/V138 : distance maximale DEPUIS MA POSITION, comptée À VOL D'OISEAU ; départ de position inconnue → gardé.
     // V250 : un point de repli « departement » (chef-lieu, faute de ville géocodée) est trop grossier pour filtrer
     // ou trier par distance — une ville peut être très proche OU très loin de son chef-lieu. On le traite comme
@@ -1835,7 +1835,10 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const missions = etat.missions.filter(m => estDisponible(m) && cibles.has(cle(m)) &&
       (filtre === 'toutes' || !filtre || m.platform === filtre));
     const correspondantes = new Set(appliquerFiltresMissions(missions, q).map(cle));
-    return l.filter(a => a.external_id != null && correspondantes.has(cle(a)));
+    // L'alerte retour reçue pendant une mission ignore le filtre de date (le retour se fait le jour même).
+    const sansDate = new Set(appliquerFiltresMissions(missions, q, { ...(etat.plus || {}), dateDeb: '', dateFin: '' }).map(cle));
+    const pendantMission = a => String(a.message || '').startsWith('🏠 Retour vers ton domicile');
+    return l.filter(a => a.external_id != null && (pendantMission(a) ? sansDate : correspondantes).has(cle(a)));
   }
   function listeMissions(conserverPage = false) {
     if (window.CPPh) window.CPPh('rendu de la liste des missions');
