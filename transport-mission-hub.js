@@ -8476,6 +8476,18 @@ function enforceWalkingLimit(view,walkMaxKm){
   latePool:(view.latePool||[]).filter(allowed),
   ...(Array.isArray(view.extraRetained)?{extraRetained:view.extraRetained.filter(item=>allowed(item?.journey))}:{})};
 }
+// 29/12/2026 (Laurent : « il devrait recharger la dernière recherche actualisée » : 2 trajets au lieu de 18) : trop
+// lourde, la recherche enregistrée perdait toutes ses réserves. On garde exactement les trajets de la liste affichée
+// (dans « others ») et on retire les réserves et le détail de diagnostic qui prenaient la place.
+function compacterVue(view){
+ if(!view?.done||view.cpCachedPreview||!view.task)return view;
+ const filtree=enforceWalkingLimit(view),liste=cartesDeLaListe(filtree,null)||[];
+ if(!liste.length)return view;
+ const {hiddenPool,beforeDeadlinePool,latePool,extraCandidates,longWalkFallback,...reste}=view;
+ return {...reste,others:liste,
+  ...(view.hidden?{hidden:Object.fromEntries(Object.entries(view.hidden).filter(([k])=>!k.endsWith('Samples')))}:{}),
+  ...(view.skipped?{skipped:Object.fromEntries(Object.entries(view.skipped).filter(([,v])=>!String(v).startsWith('trajet hors zone')))}:{})};
+}
 // 26/12/2026 (Laurent : « il ne me donne plus les trajets déjà enregistrés ») : la liste complète écarte les trajets
 // dont les marches ne sont pas calculées. Pendant une recherche, ou pour un résultat enregistré avant sa fin, elle
 // peut donc être vide alors que des trajets existent : on les montre quand même, marches signalées non calculées.
@@ -9053,7 +9065,7 @@ function render(host,v,walkMaxKm){
  restoreScroll();
 }
 
-const api={VERSION,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,scheduleSourceCandidatesForLeg,dayScheduleForLeg,flixbusCityId,flixbusSearchUrl,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;

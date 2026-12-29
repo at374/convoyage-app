@@ -62,7 +62,8 @@
     delete saved[missionKey];
     if(entry?.views){
       // Les états de session restent en mémoire. Le cache disque contient seulement les résultats.
-      const snapshot=({extraSession,searchExtra,recalculateExtra,extraCandidates,onExtraRetained,...view})=>view;
+      const compacter=globalThis.CPTransportHub?.compacterVue||(v=>v);
+      const snapshot=complet=>{const {extraSession,searchExtra,recalculateExtra,extraCandidates,onExtraRetained,...view}=compacter(complet);return view;};
       saved[missionKey]={...entry,views:Object.fromEntries(Object.entries(entry.views).map(([label,view])=>[label,snapshot(view)]))};
       if(entry.olderJonction)saved[missionKey].olderJonction=snapshot(entry.olderJonction);
       // Archive superseded endpoint results separately; never use as a route fallback.
