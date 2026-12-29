@@ -313,7 +313,9 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const gps = foreign ? G.verifierGpsEurope(nom, pays, p.lat, p.lng) : null;
     if (G.paysMissionIncertain(m,cote)) return '<div class="villeIncertaine">⚠️ Attention ville à vérifier — pays non confirmé</div>';
     if (!foreign && G.communeMissionAmbigue?.(m,cote)) return '<div class="villeIncertaine">⚠️ Attention ville à vérifier — commune ambiguë</div>';
-    if (gps === false || postal === false) return '<div class="villeIncertaine">⚠️ Attention ville à vérifier — incohérence géographique</div>';
+    // 29/12/2026 : une position exacte (GPS ou adresse) ou un des deux contrôles réussi suffit à situer la ville.
+    const exact = ['gps', 'adresse', 'rue'].includes(c?.precision);
+    if ((gps === false && postal !== true) || (postal === false && gps !== true && !exact)) return '<div class="villeIncertaine">⚠️ Attention ville à vérifier — incohérence géographique</div>';
     return !c || c.precision === 'departement' ? '<div class="villeIncertaine">⚠️ Attention ville à vérifier</div>' : '';
   };
   const chargementsEurope = new Map();

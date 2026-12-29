@@ -240,6 +240,7 @@
       }
     }
     communesFranceChargees = true;
+    await chargerCodesPostauxFrance(fetchFn).catch(() => {});
     return j.length;
   }
 
@@ -376,8 +377,40 @@
     // que le nom de la ville. On accepte donc aussi une correspondance sur la seule partie avant la
     // virgule, sans quoi la quasi-totalité des arrondissements de ces villes étaient signalés à tort.
     const nomRefCorrespond = refNom => { const n = normCommune(nom); if (normCommune(refNom) === n || nomAbrege(n, normCommune(refNom))) return true; const i = String(refNom).indexOf(','); return i > -1 && normCommune(String(refNom).slice(0, i)) === n; };
-    return (index.get(normaliserPostalEurope(postal)) || []).some(v => nomRefCorrespond(v.nom));
+    const lieux = index.get(normaliserPostalEurope(postal)) || [];
+    if (lieux.some(v => nomRefCorrespond(v.nom))) return true;
+    // 29/12/2026 (Laurent : « on doit toutes les trouver ») : le code postal désigne souvent un hameau, une zone
+    // d'activité ou la commune voisine (Caselle di Sommacampagna, Diegem pour Machelen).
+    const voulu = motsVille(nom);
+    if (voulu.length && lieux.some(v => { const lieu = motsVille(v.nom); return voulu.every(x => lieu.includes(x)) || lieu.join('') === voulu.join(''); })) return true;
+    const villes = indexEurope.get(String(pays).toUpperCase())?.get(normCommune(nom)) || [];
+    return lieux.some(lieu => (indexEurope.get(String(pays).toUpperCase())?.get(normCommune(lieu.nom)) || [])
+      .some(a => villes.some(b => volOiseauKm(a, b) <= 30)));
   }
+  function villeDuPostalEurope(nom, pays, postal) {
+    const code = String(pays || '').toUpperCase(), lieux = indexPostauxEurope.get(code)?.get(normaliserPostalEurope(postal)) || [];
+    const homonymes = indexEurope.get(code)?.get(normCommune(nom)) || [], voulu = motsVille(nom);
+    for (const lieu of lieux) {
+      if (!voulu.every(x => motsVille(lieu.nom).includes(x))) continue;
+      const exact = trouverVilleEurope(lieu.nom, code, postal);
+      if (exact) return exact;
+    }
+    // Sinon l'homonyme le plus proche d'une autre localité du même code postal.
+    for (const lieu of lieux) {
+      const repere = trouverVilleEurope(lieu.nom, code, postal); if (!repere) continue;
+      const proches = homonymes.filter(v => volOiseauKm(v, repere) <= 30);
+      if (proches.length) return proches[0];
+    }
+    return null;
+  }
+  // Un homonyme éloigné du code postal est écarté (Caselle près de Turin contre Caselle di Sommacampagna, 37066).
+  function accorderAuPostal(v, pays, postal) {
+    const code = String(pays || '').toUpperCase();
+    const reperes = (indexPostauxEurope.get(code)?.get(normaliserPostalEurope(postal)) || [])
+      .map(lieu => trouverVilleEurope(lieu.nom, code, postal)).filter(Boolean);
+    return !v || !reperes.length || reperes.some(x => volOiseauKm(v, x) <= 30) ? v : reperes[0];
+  }
+  const motsVille = s => normCommune(s).split(/[^a-z0-9]+/).filter(Boolean);
   const paysEuropeShards = new Map(), paysEuropePending = new Map();
   function shardPostalEurope(postal) {
     let h = 0;
@@ -592,7 +625,7 @@
   // Sans pays explicite ni commune française reconnue, un code postal numérique
   // ne suffit pas à attribuer un département français (ex. 70825 en Allemagne).
   function paysMissionIncertain(m,cote) {
-    if (!communesFranceChargees || paysMission(m,cote)) return false;
+    if (!communesFranceChargees || paysMission(m,cote) || communeParPostal(m,cote)) return false;
     const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
     const nom = m[pre+'_city'] || p.city;
     if (!nom) return false;
@@ -643,6 +676,7 @@
   function departementMission(m, cote) {
     const pre = cote === 'origin' ? 'from' : 'to';
     const pays = paysMission(m, cote); if ((pays && pays !== 'FR') || paysMissionIncertain(m,cote)) return null;
+    const parPostal = communeParPostal(m, cote); if (parPostal) return parPostal.dep;
     const nom = m[pre + '_city'] || m[cote]?.city;
     const indique = codeDepartement(m[pre + '_department']) || departementDuCodePostal(postalMission(m,cote));
     // Un nom officiel unique (INSEE) prime sur un département postal erroné.
@@ -677,9 +711,51 @@
     'saint martin|51520': {nom:'Saint-Martin-sur-le-Pré', dep:'51'},
     'saint aignan de grand lieu|44860': {nom:'Saint-Aignan-Grandlieu', dep:'44'}
   });
+  // 29/12/2026 (Laurent : « on ne doit plus avoir de villes à vérifier ») : le code postal désigne la commune quand le
+  // nom écrit par la plateforme est mal orthographié, allongé ou celui d'un quartier.
+  let codesPostauxFrance = null, communesParInsee = null;
+  async function chargerCodesPostauxFrance(fetchFn) {
+    if (codesPostauxFrance) return;
+    const r = await fetchFn('data/codes-postaux-france.json?v=postaux-20261229');
+    if (!r || !r.ok) throw new Error('codes-postaux-france.json');
+    const j = await r.json();
+    if (!j || Array.isArray(j) || Object.keys(j).length < 5000) throw new Error('codes-postaux-france.json invalide ou tronqué');
+    codesPostauxFrance = j;
+  }
+  const mots = s => normCommune(s).split(/[^a-z0-9]+/).filter(Boolean);
+  const soude = s => mots(s).join('').replace(/([a-z])\1+/g, '$1');
+  const contient = (grand, petit) => petit.length > 0 && petit.every(x => grand.includes(x));
+  function communeParCodePostal(m, cote) {
+    const pre = cote === 'origin' ? 'from' : 'to';
+    const nom = m[pre + '_city'] || m[cote]?.city, cp = postalMission(m, cote);
+    const codes = codesPostauxFrance?.[cp];
+    if (!nom || !codes || !communesFranceChargees) return null;
+    if (!communesParInsee) {
+      communesParInsee = new Map();
+      for (const v of VILLES) for (const code of v.codesInsee || (v.codeInsee ? [v.codeInsee] : [])) communesParInsee.set(String(code), v);
+    }
+    const communes = codes.map(code => communesParInsee.get(String(code))).filter(Boolean);
+    const exactes = communes.filter(v => v.n === normCommune(nom));
+    if (exactes.length) return exactes.length === 1 ? exactes[0] : null;
+    const homonymes = (indexVilles.get(normCommune(nom)) || []).filter(v => DEPARTEMENTS[v.dep]);
+    // Un nom officiel unique prime sur un code postal erroné ; un nom ancien officiel garde sa propre règle.
+    if (homonymes.length === 1 || homonymes.some(v => v.dep === departementDuCodePostal(cp)) || aliasCommune(nom, departementDuCodePostal(cp))) return null;
+    const voulu = soude(nom);
+    const proches = communes.filter(v => {
+      const s = soude(v.nom);
+      return s === voulu || (voulu.length >= 6 && distanceLevenshtein(s, voulu) <= 1) || contient(mots(nom), mots(v.nom)) || contient(mots(v.nom), mots(nom));
+    });
+    if (proches.length === 1) return proches[0];
+    // Nom de quartier (La Plaine-Saint-Denis) : le code postal ne couvre qu'une commune.
+    // Seulement pour un nom à la française : un code allemand à 5 chiffres peut coïncider avec un code français.
+    return !proches.length && !homonymes.length && communes.length === 1 && /^(?:l[ae]s? |l['’])|\bsainte?\b/i.test(String(nom).replace(/-/g, ' ')) ? communes[0] : null;
+  }
   function communeParPostal(m, cote) {
     const pre = cote === 'origin' ? 'from' : 'to';
-    return COMMUNES_PAR_POSTAL[normCommune(m[pre + '_city'] || m[cote]?.city) + '|' + postalMission(m, cote)] || null;
+    const connue = COMMUNES_PAR_POSTAL[normCommune(m[pre + '_city'] || m[cote]?.city) + '|' + postalMission(m, cote)];
+    if (connue) return connue;
+    const pays = paysMission(m, cote);
+    return pays && pays !== 'FR' ? null : communeParCodePostal(m, cote);
   }
   function communeMissionAmbigue(m, cote) {
     if (!communesFranceChargees || communeParPostal(m, cote)) return false;
@@ -995,9 +1071,10 @@
     if (pays && pays !== 'FR') {
       const nom = m[pre + '_city'] || (p && p.city);
       const postal = p?.postal_code || cpDans(m[cote + '_address']);
-      const v = trouverVilleEurope(nom, pays, postal);
-      if (v && verifierCodePostalEurope(nom, pays, postal) !== false) return {lat:v.lat, lng:v.lng, precision:'ville'};
-      return null;
+      if (verifierCodePostalEurope(nom, pays, postal) === false) return null;
+      // Plusieurs homonymes (Caselle…) : la localité du code postal qui porte ce nom les départage.
+      const v = accorderAuPostal(trouverVilleEurope(nom, pays, postal) || villeDuPostalEurope(nom, pays, postal), pays, postal);
+      return v ? {lat:v.lat, lng:v.lng, precision:'ville'} : null;
     }
     const connue = communeParPostal(m, cote), ville = connue && trouverVille(connue.nom, connue.dep);
     if (ville) return { lat: ville.lat, lng: ville.lng, precision: 'ville' };
@@ -1172,7 +1249,7 @@
     const ouvre = Math.min(...lues.map(x => +x[1] * 60 + +x[2])), ferme = Math.max(...lues.map(x => +x[3] * 60 + +x[4]));
     return ferme > ouvre ? { ouvre, ferme } : null;
   }
-  const api = { creneauSite, departVeille, avecMemo, chargerAdressesHomonymes, communeMissionAmbigue, paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance, distanceLevenshtein, texteProche };
+  const api = { chargerCodesPostauxFrance, creneauSite, departVeille, avecMemo, chargerAdressesHomonymes, communeMissionAmbigue, paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance, distanceLevenshtein, texteProche };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
