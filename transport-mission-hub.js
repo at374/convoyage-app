@@ -5724,6 +5724,36 @@ function durationText(min){min=Math.round(min);return min>=60?Math.floor(min/60)
 function signedDurationText(min){return min<0?'-'+durationText(Math.abs(min)):durationText(min);}
 const ICON={Relais:'🚕',Marche:'🚶',Trottinette:'🛴',Train:'🚆',Bus:'🚌',Car:'🚍',Tram:'🚊',Métro:'🚇',Funiculaire:'🚡',Transport:'🚏'};
 function el(doc,tag,cls,text){const e=doc.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+// 29/12/2026 (Laurent : le 5 janvier le car annoncé à l'aéroport n'y était pas vendu) : le fichier FlixBus ne
+// dit pas quels arrêts sont réellement en vente un jour donné ; on le signale, avec la recherche FlixBus du jour.
+const flixbusCities=new Map();
+function flixbusCityId(name,point){
+ const query=String(name||'').replace(/\(.*?\)/g,' ').replace(/\bairport\b/i,' ').replace(/\s+/g,' ').trim();
+ if(!query||!point||typeof root.fetch!=='function')return Promise.resolve(null);
+ const key=query+'|'+point.lat.toFixed(3)+','+point.lon.toFixed(3);
+ if(!flixbusCities.has(key))flixbusCities.set(key,root.fetch('https://global.api.flixbus.com/search/autocomplete/cities?lang=fr&country=fr&q='+encodeURIComponent(query))
+  .then(response=>response.ok?response.json():[])
+  .then(list=>{
+   // La ville FlixBus la plus proche de l'arrêt (l'aéroport est une « ville » distincte de Lyon).
+   const near=(Array.isArray(list)?list:[]).map(c=>({id:c.id,d:meters(point,pt(c.location))})).filter(c=>c.id&&c.d<=15000).sort((a,b)=>a.d-b.d)[0];
+   return near?near.id:null;
+  }).catch(()=>{flixbusCities.delete(key);return null;}));
+ return flixbusCities.get(key);
+}
+function flixbusSearchUrl(fromId,toId,day){
+ return 'https://shop.flixbus.fr/search?departureCity='+encodeURIComponent(fromId)+'&arrivalCity='+encodeURIComponent(toId)+
+  '&rideDate='+day.split('-').reverse().join('.')+'&adult=1&_locale=fr';
+}
+function flixbusCheck(doc,l){
+ const box=el(doc,'div','cp-hub-note','⚠ Vérifiez l’arrêt sur flixbus.fr : certains jours il n’est pas vendu. ');
+ const link=el(doc,'a','cp-hub-ticket','Vérifier sur FlixBus');
+ link.href='https://www.flixbus.fr/';link.target='_blank';link.rel='noopener noreferrer';box.appendChild(link);
+ const day=parisDayParts(l.departure)?.day;
+ // Seulement dans le navigateur : la recherche préremplie demande à FlixBus l'identifiant des deux villes.
+ if(day&&root.document)Promise.all([flixbusCityId(l.from,pt(l.fromPoint)),flixbusCityId(l.to,pt(l.toPoint))])
+  .then(([a,b])=>{if(a&&b)link.href=flixbusSearchUrl(a,b,day);});
+ return box;
+}
 function mapSvg(doc,j){
  // Éviter la duplication de milliers de coordonnées GPS pour chaque carte.
  // Les géométries d'origine restent intactes ; seul le SVG est échantillonné.
@@ -6519,6 +6549,7 @@ function card(doc,j,labels,expanded=false,task=null){
    }
   }
   li.appendChild(el(doc,'div',null,clock(l.departure)+' '+(l.from||'?')+' → '+clock(l.arrival)+' '+(l.to||'?')+(l.agilePublishedDeparture?' · Heure à l’arrêt, départ affiché par l’opérateur à '+l.agilePublishedDeparture+' · arrivée au plus tard':'')+(l.delayMinutes?' · retard annoncé +'+durationText(l.delayMinutes):'')));
+  if(/flixbus/i.test(String(l.provider||'')))li.appendChild(flixbusCheck(doc,l));
   if(l.gtfsLineNotices&&Date.now()-l.gtfsLineNotices.timestamp<=BOARDING_REALTIME_MAX_AGE){
    const notes=el(doc,'details','cp-hub-steps');
    notes.appendChild(el(doc,'summary',null,'Informations de ligne et d’arrêt ('+l.gtfsLineNotices.messages.length+')'));
@@ -9023,7 +9054,7 @@ function render(host,v,walkMaxKm){
 }
 
 const api={VERSION,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
- marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,scheduleSourceCandidatesForLeg,dayScheduleForLeg,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
+ marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,scheduleSourceCandidatesForLeg,dayScheduleForLeg,flixbusCityId,flixbusSearchUrl,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
 })(typeof window!=='undefined'?window:globalThis);

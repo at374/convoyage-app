@@ -24,3 +24,15 @@ for f in glob.glob('data/gtfs/national-flixbus-*.zip')+['data/gtfs/reseau-nation
  assert.ok(out.length>=8);
  for(const line of out)assert.equal(line,"['Europe/Paris']");
 });
+
+test('lien FlixBus : ville la plus proche de l’arrêt et recherche du bon jour',async()=>{
+ const hub=require('../transport-mission-hub.js'),before=globalThis.fetch;
+ globalThis.fetch=async()=>({ok:true,json:async()=>[
+  {id:'lyon',location:{lat:45.755561,lon:4.844977}},{id:'aeroport',location:{lat:45.7234,lon:5.0888}}]});
+ try{
+  assert.equal(await hub.flixbusCityId('Lyon Saint-Exupéry Airport',{lat:45.7185,lon:5.079}),'aeroport');
+  assert.equal(await hub.flixbusCityId('Annecy (Central Bus Station)',{lat:45.9017,lon:6.1203}),null);
+ }finally{globalThis.fetch=before;}
+ assert.equal(hub.flixbusSearchUrl('a','b','2027-01-05'),
+  'https://shop.flixbus.fr/search?departureCity=a&arrivalCity=b&rideDate=05.01.2027&adult=1&_locale=fr');
+});
