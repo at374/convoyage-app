@@ -285,6 +285,9 @@
 
   function trouverVille(nom, dep) {
     const n = normCommune(nom); if (!n) return null;
+    // 29/12/2026 : « Aunay /s Auneau » — « /s » ou « s/ » abrège « sous » ou « sur ».
+    const abr = /^(.+?) ?(?:\/ ?s|\bs ?\/) ?(.+)$/.exec(n);
+    if (abr) return trouverVille(abr[1] + ' sous ' + abr[2], dep) || trouverVille(abr[1] + ' sur ' + abr[2], dep);
     const d = codeDepartement(dep);
     const arrondissement = arrondissementCentres.get(arrondissementKey(nom));
     if (arrondissement && (!d || d === arrondissement.dep)) return arrondissement;
@@ -328,6 +331,8 @@
   }
   const indexPostauxEurope = new Map();
   const normaliserPostalEurope = cp => String(cp || '').toUpperCase().replace(/[\s-]/g, '');
+  // Luxembourg : le référentiel écrit « L-3980 », les missions « 3980 ».
+  const clePostale = (pays, cp) => { const v = normaliserPostalEurope(cp); return String(pays).toUpperCase() === 'LU' ? v.replace(/^L(?=\d{4}$)/, '') : v; };
   async function chargerCodesPostauxEurope(pays, fetchFn) {
     const code = String(pays || '').toUpperCase();
     if (!/^[A-Z]{2}$/.test(code) || code === 'FR') return 0;
@@ -338,7 +343,7 @@
     if (!Array.isArray(rows) || !rows.length) throw new Error('Codes postaux invalides');
     const index = new Map();
     for (const [postal, nom, admin1, admin2, admin3] of rows) {
-      const key = normaliserPostalEurope(postal);
+      const key = clePostale(code, postal);
       if (!key || !nom) continue;
       const list = index.get(key) || [];
       list.push({nom, admin1, admin2, admin3});
@@ -367,7 +372,7 @@
         ['milano','milan'].includes(normCommune(nom))) return true;
     // 25/12/2026 : aéroport de Luxembourg-Findel (L-1110, absent du référentiel postal) et aéroport de Venise
     // Marco Polo, que DriiveMe adresse « Venezia 30010 » — même traitement que Genève, Munich et Milan.
-    if (String(pays).toUpperCase() === 'LU' && /^L?1110$/.test(normaliserPostalEurope(postal)) && normCommune(nom) === 'luxembourg') return true;
+    if (String(pays).toUpperCase() === 'LU' && /^L?(?:1110|2632)$/.test(normaliserPostalEurope(postal)) && normCommune(nom) === 'luxembourg') return true;
     if (String(pays).toUpperCase() === 'IT' && normaliserPostalEurope(postal) === '30010' && ['venezia','venise','venice'].includes(normCommune(nom))) return true;
     // 12/12/2026 (Laurent : « incohérence géographique » signalée à tort pour Vienne (Autriche), code
     // postal 1110 — adresse réelle « 2 Simmeringer Hauptstraße, 1110 Wien ») : pour les grandes villes
@@ -377,7 +382,7 @@
     // que le nom de la ville. On accepte donc aussi une correspondance sur la seule partie avant la
     // virgule, sans quoi la quasi-totalité des arrondissements de ces villes étaient signalés à tort.
     const nomRefCorrespond = refNom => { const n = normCommune(nom); if (normCommune(refNom) === n || nomAbrege(n, normCommune(refNom))) return true; const i = String(refNom).indexOf(','); return i > -1 && normCommune(String(refNom).slice(0, i)) === n; };
-    const lieux = index.get(normaliserPostalEurope(postal)) || [];
+    const lieux = index.get(clePostale(pays, postal)) || [];
     if (lieux.some(v => nomRefCorrespond(v.nom))) return true;
     // 29/12/2026 (Laurent : « on doit toutes les trouver ») : le code postal désigne souvent un hameau, une zone
     // d'activité ou la commune voisine (Caselle di Sommacampagna, Diegem pour Machelen).
@@ -388,7 +393,7 @@
       .some(a => villes.some(b => volOiseauKm(a, b) <= 30)));
   }
   function villeDuPostalEurope(nom, pays, postal) {
-    const code = String(pays || '').toUpperCase(), lieux = indexPostauxEurope.get(code)?.get(normaliserPostalEurope(postal)) || [];
+    const code = String(pays || '').toUpperCase(), lieux = indexPostauxEurope.get(code)?.get(clePostale(code, postal)) || [];
     const homonymes = indexEurope.get(code)?.get(normCommune(nom)) || [], voulu = motsVille(nom);
     for (const lieu of lieux) {
       if (!voulu.every(x => motsVille(lieu.nom).includes(x))) continue;
@@ -406,12 +411,12 @@
   // Un homonyme éloigné du code postal est écarté (Caselle près de Turin contre Caselle di Sommacampagna, 37066).
   function accorderAuPostal(v, pays, postal) {
     const code = String(pays || '').toUpperCase();
-    const reperes = (indexPostauxEurope.get(code)?.get(normaliserPostalEurope(postal)) || [])
+    const reperes = (indexPostauxEurope.get(code)?.get(clePostale(code, postal)) || [])
       .map(lieu => trouverVilleEurope(lieu.nom, code, postal)).filter(Boolean);
     return !v || !reperes.length || reperes.some(x => volOiseauKm(v, x) <= 30) ? v : reperes[0];
   }
   const motsVille = s => normCommune(s).split(/[^a-z0-9]+/).filter(Boolean);
-  const paysEuropeShards = new Map(), paysEuropePending = new Map();
+  const paysEuropeShards = new Map(), paysEuropePending = new Map(), paysParPostalVoisin = new Map();
   function shardPostalEurope(postal) {
     let h = 0;
     for (const c of normaliserPostalEurope(postal)) h = (h * 31 + c.codePointAt(0)) & 255;
@@ -514,6 +519,13 @@
       const changed = await chargerPaysEuropeNom(nom,fetchFn);
       const candidates = paysEuropeNoms.get(normCommune(nom)) || [];
       if (candidates.length === 1) return true;
+      // 29/12/2026 (Laurent : Foetz « pays non confirmé ») : plusieurs pays ont ce nom et le code postal est
+      // celui du village voisin (L-3980 Wickrange) : retenir le seul pays où ce code désigne les environs.
+      if (candidates.length > 1) {
+        await Promise.allSettled(candidates.flatMap(code=>[chargerCommunesEurope(code,fetchFn), chargerCodesPostauxEurope(code,fetchFn)]));
+        const voisins = candidates.filter(code => verifierCodePostalEurope(nom,code,postal) === true);
+        if (voisins.length === 1) { paysParPostalVoisin.set(normCommune(nom) + '|' + normaliserPostalEurope(postal), voisins[0]); return true; }
+      }
       if (candidates.length > 1 && p.lat != null && p.lng != null && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)) && Math.abs(Number(p.lat))<=90 && Math.abs(Number(p.lng))<=180 && (Number(p.lat)!==0 || Number(p.lng)!==0)) {
         await Promise.allSettled(candidates.map(code=>chargerCommunesEurope(code,fetchFn)));
         return changed || !!paysEuropeParGps(nom,candidates,p);
@@ -552,7 +564,7 @@
   // 25/12/2026 (Laurent : villes allemandes « à vérifier ») : entre homonymes (Kehl, Langenfeld, Bevera…), le code
   // postal désigne la bonne commune grâce aux codes administratifs communs aux deux référentiels officiels.
   function departagerParPostal(list, nom, pays, postal) {
-    const rows = (postal && indexPostauxEurope.get(String(pays || '').toUpperCase())?.get(normaliserPostalEurope(postal)) || [])
+    const rows = (postal && indexPostauxEurope.get(String(pays || '').toUpperCase())?.get(clePostale(pays, postal)) || [])
       .filter(r => normCommune(r.nom) === normCommune(nom) && r.admin2);
     if (!rows.length) return list;
     const retenus = list.filter(v => rows.some(r => v.admin?.[1] === r.admin2 && (!r.admin3 || v.admin?.[2] === r.admin3)));
@@ -602,7 +614,7 @@
     // A partial European index cannot establish global uniqueness.
     // Use postal evidence only when no French exact-name candidate exists.
     if (communesFranceChargees && !(indexVilles.get(normCommune(nom)) || []).some(v => DEPARTEMENTS[v.dep])) {
-      const inferred = paysEuropeParPostal(nom, postal);
+      const inferred = paysEuropeParPostal(nom, postal) || (postal && paysParPostalVoisin.get(normCommune(nom) + '|' + normaliserPostalEurope(postal)));
       if (inferred) return inferred;
       if (!aliasCommune(nom,codeDepartement(d))) {
         const byName = paysEuropeParNom(nom);
