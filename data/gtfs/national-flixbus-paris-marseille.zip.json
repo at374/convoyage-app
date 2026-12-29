@@ -1,8 +1,8 @@
 {
   "operator": "flixbus",
   "file": "national-flixbus-paris-marseille.zip",
-  "sha256": "3473ef610910486162bc68524a5d2e138fc03960ae39e043fa46a03bb78c0672",
-  "bytes": 341844,
+  "sha256": "59364986ed91cc36ba8793c7306e1ea57e7597673b533bb4f6ccf4ee4ecdbcf3",
+  "bytes": 342155,
   "bounds": [
     43.1,
     2.15,
