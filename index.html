@@ -100,8 +100,11 @@ window.CP_NATIONAL_GTFS_RESOURCES = Object.freeze({
     ['paris-lyon','Paris–Lyon',[45.55,2.15,49.05,5.45]],
     ['lyon-marseille','Lyon–Marseille',[43.10,3.65,46.15,5.85]],
     ['paris-marseille','Paris–Marseille',[43.10,2.15,49.05,5.85]],
-    ['marseille-toulouse','Marseille–Toulouse',[43.05,1.25,44.25,5.65]]
-  ].flatMap(([slug,area,bounds])=>['sncf','blablacarBus','flixbus'].map(operator=>{
+    ['marseille-toulouse','Marseille–Toulouse',[43.05,1.25,44.25,5.65]],
+    ['toulouse-bordeaux','Toulouse–Bordeaux',[43.35,-0.85,45.05,1.65]],
+    // En dernier : utilisé seulement quand aucun axe ne contient à la fois le départ et l'arrivée.
+    ['france','France',[41.3,-5.2,51.15,9.6],['blablacarBus','flixbus']]
+  ].flatMap(([slug,area,bounds,operateurs])=>(operateurs||['sncf','blablacarBus','flixbus']).map(operator=>{
     const file='national-'+operator+'-'+slug+'.zip';
     return [operator+'_'+slug.replaceAll('-','_'),Object.freeze({operator,area,
       bounds:Object.freeze(bounds),format:'GTFS',
@@ -128,12 +131,12 @@ window.CP_NATIONAL_GTFS_RESOURCES = Object.freeze({
 <script src="transport-otp-adapter.js?v=otp-gtfsid-horaires-20261123a"></script>
 <script src="transport-otp-client.js?v=otp-fenetre-20261225"></script>
 <script src="data/proximiti-460-461-official.js?v=20261214"></script>
-<script src="transport-mission-hub.js?v=v658-20261229"></script>
+<script src="transport-mission-hub.js?v=v659-20261229"></script>
 <script src="transport-coverage.js?v=verif-nationale-20261224b"></script>
 <script src="plaque-w.js?v=driiveme-plaque-w-20261205"></script>
 <script src="mission-availability.js?v=horaires-jours-mission-20261209"></script>
 <script src="transports-serveur.js?v=v652-20261229"></script>
-<script src="app.js?v=v658-20261229"></script>
+<script src="app.js?v=v659-20261229"></script>
 <script src="sanef-gps-protection.js"></script>
 <script src="routes-ui.js?v=v640-20261228"></script>
 <script src="admin.js?v=apk-download-20261208"></script>
