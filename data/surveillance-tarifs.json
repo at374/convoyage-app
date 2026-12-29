@@ -11,8 +11,8 @@
  },
  "https://eboutique.tisseo.fr/fr/produits/1-deplacement-pour-tous-occ": {
   "a_relire": true,
-  "depuis": "2026-12-28",
-  "empreinte": "b2e63d44b5d88bf765e89e634533274ef3e39b25816d86bdaa5347f33c4b9204"
+  "depuis": "2026-12-29",
+  "empreinte": "9219a97d2f39ab2716ebafa62e5f97be83b76f3fbf4659d45306829709176c73"
  },
  "https://files.tac-mobilites.fr/s3fs-public/documents/Guide%20des%20tarifs%20-%20d%C3%A9cembre%202026_0.pdf": {
   "a_relire": false,
@@ -295,9 +295,9 @@
   "empreinte": "b0496fe7f880f687d26211fb21a26adaeec9a5aade5d6899e87780b402c3e873"
  },
  "https://www.orizo.fr/": {
-  "a_relire": false,
-  "depuis": "2026-12-25",
-  "empreinte": "f47f26e750874fc1905b6fe26f870a005df146672d52b30f372670d98228623b"
+  "a_relire": true,
+  "depuis": "2026-12-29",
+  "empreinte": "8e1f7192730453b52be01e031eea5ffbb93f9c4d00c1fa1a1d852bc3f1a751e8"
  },
  "https://www.reseau-colibri.fr/tarifs.jsp": {
   "a_relire": false,
