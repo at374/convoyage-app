@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-28T22:43:30.562Z",
- "ok": 1801,
- "expired": 7,
+ "generatedAt": "2026-12-29T00:06:50.623Z",
+ "ok": 1804,
+ "expired": 6,
  "failed": 3,
  "unchecked": 0,
- "total": 1811,
+ "total": 1813,
  "problems": [
   {
    "id": "pays_de_gex",
@@ -23,12 +23,6 @@
    "file": "colette-saisies.zip",
    "statut": "EXPIRÉ",
    "detail": "Dernière date de validité publiée : 20260828 ; aucun trajet validé"
-  },
-  {
-   "id": "navettes-tignes",
-   "file": "navettes-tignes.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261228 ; aucun trajet validé"
   },
   {
    "id": "envibus_antibes",

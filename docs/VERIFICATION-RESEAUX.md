@@ -1,8 +1,8 @@
 # Vérification de bout en bout des réseaux locaux
 
-Généré le 2026-12-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche ; pour les réseaux OK, un tarif réel est aussi redemandé à fareFor() (grille ou règle spéciale) ou recherché en GTFS Fares V1 natif.
+Généré le 2026-12-29 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche ; pour les réseaux OK, un tarif réel est aussi redemandé à fareFor() (grille ou règle spéciale) ou recherché en GTFS Fares V1 natif.
 
-**1801 / 1811 contrôles réussis ; 7 calendriers expirés ; 3 échecs ; 0 non vérifié(s) (fichier trop volumineux) ; 611 réseau(x) OK sans tarif connu.**
+**1804 / 1813 contrôles réussis ; 6 calendriers expirés ; 3 échecs ; 0 non vérifié(s) (fichier trop volumineux) ; 611 réseau(x) OK sans tarif connu.**
 
 | Réseau | Fichier | Courses | Statut | Détail | Tarif |
 |---|---|---|---|---|---|
@@ -487,7 +487,9 @@ Généré le 2026-12-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | courchevel-cable (semaine) | courchevel-cable.zip | 6 | OK | 2026-12-29 plage 07:30:00–23:30:00 retrouvée (intervalle de 60 s) | **inconnu** |
 | courchevel-cable (samedi) | courchevel-cable.zip | 6 | OK | 2027-01-02 plage 07:30:00–23:30:00 retrouvée (intervalle de 60 s) | **inconnu** |
 | courchevel-cable (dimanche) | courchevel-cable.zip | 6 | OK | 2027-01-03 plage 07:30:00–23:30:00 retrouvée (intervalle de 60 s) | **inconnu** |
-| navettes-tignes | navettes-tignes.zip | 400 | EXPIRÉ | Dernière date de validité publiée : 20261228 ; aucun trajet validé |  |
+| navettes-tignes (semaine) | navettes-tignes.zip | 400 | OK | 2026-12-29 08:00:00 retrouvée (14 départs proposés) | connu |
+| navettes-tignes (samedi) | navettes-tignes.zip | 400 | OK | 2027-01-02 08:00:00 retrouvée (14 départs proposés) | connu |
+| navettes-tignes (dimanche) | navettes-tignes.zip | 400 | OK | 2027-01-03 08:00:00 retrouvée (14 départs proposés) | connu |
 | tignes_2100_hiver (semaine) | tignes-2100-hiver.zip | 57 | OK | 2026-12-29 06:30:00 retrouvée (28 départs proposés) | connu |
 | tignes_2100_hiver (samedi) | tignes-2100-hiver.zip | 57 | OK | 2027-01-02 06:30:00 retrouvée (20 départs proposés) | connu |
 | tignes_2100_hiver (dimanche) | tignes-2100-hiver.zip | 57 | OK | 2027-01-03 06:30:00 retrouvée (20 départs proposés) | connu |
@@ -879,9 +881,9 @@ Généré le 2026-12-28 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | aixenbus_aix (semaine) | aixenbus-aix.zip | 6867 | OK | 2026-12-29 06:00:00 retrouvée (694 départs proposés) | connu |
 | aixenbus_aix (samedi) | aixenbus-aix.zip | 6867 | OK | 2027-01-02 06:00:00 retrouvée (473 départs proposés) | connu |
 | aixenbus_aix (dimanche) | aixenbus-aix.zip | 6867 | OK | 2027-01-03 10:05:00 retrouvée (63 départs proposés) | connu |
-| tam_montpellier (semaine) | tam-montpellier.zip | 30773 | OK | 2026-12-29 08:15:00 retrouvée (15 départs proposés) | connu |
-| tam_montpellier (samedi) | tam-montpellier.zip | 30773 | OK | 2027-01-02 06:13:00 retrouvée (272 départs proposés) | connu |
-| tam_montpellier (dimanche) | tam-montpellier.zip | 30773 | OK | 2027-01-03 06:43:00 retrouvée (147 départs proposés) | connu |
+| tam_montpellier (semaine) | tam-montpellier.zip | 29103 | OK | 2026-12-29 08:15:00 retrouvée (15 départs proposés) | connu |
+| tam_montpellier (samedi) | tam-montpellier.zip | 29103 | OK | 2027-01-02 06:13:00 retrouvée (272 départs proposés) | connu |
+| tam_montpellier (dimanche) | tam-montpellier.zip | 29103 | OK | 2027-01-03 06:43:00 retrouvée (147 départs proposés) | connu |
 | palmbus_cannes (semaine) | palmbus-cannes.zip | 21381 | OK | 2026-12-29 06:00:52 retrouvée (168 départs proposés) | connu |
 | palmbus_cannes (samedi) | palmbus-cannes.zip | 21381 | OK | 2027-01-02 06:00:05 retrouvée (396 départs proposés) | connu |
 | palmbus_cannes (dimanche) | palmbus-cannes.zip | 21381 | OK | 2027-01-03 06:24:00 retrouvée (126 départs proposés) | connu |
