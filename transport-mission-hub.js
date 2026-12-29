@@ -8249,6 +8249,10 @@ function selectJourneyCards(view,next,limit=6){
 // sans classement ni plafond — de tout ce qui arrive avant cette échéance et qui n'est pas purement
 // impossible (annulé, horaires incohérents, en dehors de la fenêtre de circulation, ou déjà avant la fin
 // de la mission précédente) ; chaque embarquement réel (même train/bus) n'apparaît qu'une fois.
+// 29/12/2026 (Jonage, avenue sans numéro) : quand l'adresse de la mission est elle-même approximative (rue ou
+// centre-ville, déjà signalée sur la carte), la première ou la dernière marche ne peut pas tomber à 20 m près. Sa
+// distance est calculée : le trajet reste affiché, avec ses alertes. Les marches entre deux arrêts restent strictes.
+function boutApproximatif(task,i,n){return (i===0&&!!task.approximateFrom)||(i===n-1&&!!task.approximateTo);}
 function allBeforeDeadline(view,next){
  const task=view?.task;
  // 11/12/2026 (cas Epagny → Cran-Gevrier, prise en charge unique à 09h00 sans fenêtre) : windowKind==='arrival'
@@ -8281,7 +8285,7 @@ function allBeforeDeadline(view,next){
    (isArrivalSearch?Number.isFinite(ms(j.arrival))&&ms(j.arrival)<=cutoff:Number.isFinite(ms(j.departure))&&ms(j.departure)>=earliestBound)&&
    !(j.reasons||[]).some(r=>impossible.test(r))&&
    !missingWalkLabels(j,task).length&&
-   !(j.legs||[]).some(l=>l.kind==='walk'&&l.gpsEndpointsMatched===false)&&
+   !(j.legs||[]).some((l,i)=>l.kind==='walk'&&l.gpsEndpointsMatched===false&&!boutApproximatif(task,i,j.legs.length))&&
    !(j.legs||[]).some(l=>l.kind==='walk'&&(!finite(l.distanceMeters)||l.distanceMeters<0||!finite(l.durationSeconds)||l.durationSeconds<0))&&
    (j.legs||[]).reduce((sum,l)=>sum+(l.kind==='walk'?l.distanceMeters:0),0)<=maxWalkMeters);
  const seen=new Set([boardingKey(next)].filter(Boolean)),selected=[];

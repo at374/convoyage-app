@@ -77,8 +77,18 @@
     }else if(entry) saved[missionKey] = entry;
     const missions = Object.keys(saved);
     while (JSON.stringify(saved).length > 1500000 && missions.length > 1) delete saved[missions.shift()];
-    ecrireLocal(key, saved);
+    ecrireRecherches(key, saved);
     if (typeof noterTransport === 'function') noterTransport(key, missionKey, saved[missionKey] ?? null);
+  }
+  // 29/12/2026 (Laurent : « les anciennes recherches non visibles si on redémarre ») : quand la mémoire du téléphone
+  // est pleine, l'écriture était refusée sans rien dire et l'ancien contenu restait. On retire les recherches les plus
+  // anciennes jusqu'à ce que la nouvelle soit réellement gardée. Renvoie false si rien n'a pu être écrit.
+  function ecrireRecherches(key, tout) {
+    const cles = Object.keys(tout);
+    for (;;) {
+      try { const st = globalThis.CPAccount?.storage; if (!st) { ecrireLocal(key, tout); return true; } st.setItem(key, JSON.stringify(tout)); return true; }
+      catch (_) { if (cles.length <= 1) return false; delete tout[cles.shift()]; }
+    }
   }
   let gtfsAgendaSession = null;
   // 29/12/2026 (Laurent) : Aller, Jonction et Retour se replient et se déplient en touchant leur titre. Seul
@@ -110,8 +120,10 @@
         const tout = lireLocal(cle, {});
         delete tout[k]; if (donnees != null) tout[k] = donnees;
         while (JSON.stringify(tout).length > 1500000 && Object.keys(tout).length > 1) delete tout[Object.keys(tout)[0]];
-        ecrireLocal(cle, tout);
+        const garde = ecrireRecherches(cle, tout);
         if (type === 'vue') transportViewCache.delete(vues + '|' + k);
+        // Plus aucune place sur l'appareil : la copie reprise du serveur reste affichable tant que l'application est ouverte.
+        if (type === 'vue' && !garde && donnees != null) { transportViewCache.set(vues + '|' + k, donnees); limiterVuesTransport(vues + '|' + k); }
         if (type === 'plan') transportReturnPlans.delete(k);
       } });
     return syncTransports;
