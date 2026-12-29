@@ -1,6 +1,6 @@
 # Surveillance des tarifs officiels
 
-Exécution du 29/12/2026. 126 sources suivies, 79 lues.
+Exécution du 29/12/2026. 126 sources suivies, 75 lues.
 
 ## Sources modifiées, à relire
 
@@ -21,6 +21,12 @@ Exécution du 29/12/2026. 126 sources suivies, 79 lues.
 
 ## Sources injoignables depuis le serveur
 
+- https://eboutique.tisseo.fr/fr/produits/1-deplacement-pour-tous-occ : <urlopen error timed out>
+- https://linggo.fr/nos-services/en-ville/ : <urlopen error [Errno 101] Network is unreachable>
+- https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_1550_HIVER.pdf : <urlopen error timed out>
+- https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_1800_HIVER.pdf : <urlopen error timed out>
+- https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_2100_HIVER.pdf : <urlopen error timed out>
+- https://public.tignes.net/TIGNES.NET/NAVETTES/TIGNES_VDI_HIVER.pdf : <urlopen error timed out>
 - https://transportsdelain.fr/wp-content/uploads/Nouvelle-tarification-au-01032026-2.pdf : <urlopen error timed out>
 - https://www.autoroutes.sanef.com/sites/default/files/2026-01/2026_02-Grille-Sanef.pdf : HTTP Error 403: Forbidden
 - https://www.citibus.fr/titres/les-tickets-citibus/citi1-ticket-unite : HTTP Error 403: Forbidden
@@ -40,13 +46,14 @@ Exécution du 29/12/2026. 126 sources suivies, 79 lues.
 - https://www.sankeo.com/ : HTTP Error 403: Forbidden
 - https://www.sibra.fr/… : 'ascii' codec can't encode character '\u2026' in position 5: ordinal not in range(128)
 - https://www.sitac.net/billet-1-voyage : HTTP Error 404: Not Found
-- https://www.sncf-connect.com/catalogue/description/reseau-cote-bus : HTTP Error 403: Forbidden
-- https://www.sncf-connect.com/catalogue/description/reseau-evolity : HTTP Error 403: Forbidden
-- https://www.sncf-connect.com/catalogue/description/reseau-optymo : HTTP Error 403: Forbidden
-- https://www.sncf-connect.com/catalogue/description/reseau-tao : HTTP Error 403: Forbidden
-- https://www.sncf-connect.com/catalogue/description/reseau-tedbus : HTTP Error 403: Forbidden
 - https://www.star.fr/ : HTTP Error 403: Forbidden
+- https://www.tignes.net/guide-station/mobilite/se-deplacer : <urlopen error timed out>
 - https://www.tpg.ch/sites/default/files/2026-11/LIT_grille_tarifaire_20261213_20271211.pdf : HTTP Error 403: Forbidden
+- https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/intercom-ticket-a-lunite/18?PartnerId=0&Profile=All : <urlopen error timed out>
+- https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/mobigo-ticket-unitaire/461 : <urlopen error timed out>
+- https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/mobigo-ticket-unitaire/467 : <urlopen error timed out>
+- https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/mobigo-ticket-unitaire/476 : <urlopen error timed out>
+- https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/moova-ticket-unite/303 : <urlopen error timed out>
 
 ## Pages non lisibles automatiquement (à vérifier à la main)
 
@@ -64,10 +71,7 @@ Exécution du 29/12/2026. 126 sources suivies, 79 lues.
 - https://www.peisey-vallandry.com/brochures-plans.html
 - https://www.reseaumistral.com/titres/1-voyage/1-voyage-terrestre
 - https://www.rtm.fr/
+- https://www.sncf-connect.com/catalogue/description/reseau-cote-bus
 - https://www.star-t.fr/titres-abonnements/titres-abonnements
 - https://www.tam-voyages.com/
 - https://www.tangobus.fr/
-- https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/mobigo-ticket-unitaire/461
-- https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/mobigo-ticket-unitaire/467
-- https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/mobigo-ticket-unitaire/476
-- https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/moova-ticket-unite/303

@@ -354,6 +354,26 @@
   "depuis": "2026-12-25",
   "empreinte": "57e06cd299cca9268be43d7972980df6a1f7a8ffcf830e1485f3e13c5f793784"
  },
+ "https://www.sncf-connect.com/catalogue/description/reseau-evolity": {
+  "a_relire": false,
+  "depuis": "2026-12-29",
+  "empreinte": "e815faef721fcfdc1f4d05c17b83e793255c5fd7b33ec84a7f950308e720de63"
+ },
+ "https://www.sncf-connect.com/catalogue/description/reseau-optymo": {
+  "a_relire": false,
+  "depuis": "2026-12-29",
+  "empreinte": "fea3d6d22425f555ed65d400fd75d1aab1254e58373db8c3e68af3e6a88b4e66"
+ },
+ "https://www.sncf-connect.com/catalogue/description/reseau-tao": {
+  "a_relire": false,
+  "depuis": "2026-12-29",
+  "empreinte": "645edb574de403b3eb90dae4893234e09b705bb8f77e2a6ee8717a460cefb25b"
+ },
+ "https://www.sncf-connect.com/catalogue/description/reseau-tedbus": {
+  "a_relire": false,
+  "depuis": "2026-12-29",
+  "empreinte": "0cd4fbdbb04594beed63e077e0bf2b7395fde3bf6368c28ea9148ebbd98f04e7"
+ },
  "https://www.solea.info/1-voyage-1-heure-solea": {
   "a_relire": false,
   "depuis": "2026-12-25",

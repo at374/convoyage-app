@@ -6040,8 +6040,8 @@
    "trips": 18,
    "license": "Licence Ouverte 2.0",
    "publisher": "Communauté de communes Cœur de Loire",
-   "source_sha256": "a60c72f40da5d6561202f797ed3dd175894627a827f76fcda6af90b850df1594",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00",
+   "source_sha256": "eda8cff0710900eaae9ef8fce08caf562031bd8c1565e20f88e2a3e3d9d0ab11",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00",
    "routes": 2,
    "stop_times": 531,
    "stops": 42
@@ -6099,12 +6099,12 @@
   "fluo-grand-est": {
    "network": "Fluo Grand Est (interurbain)",
    "file": "fluo-grand-est.zip",
-   "sha256": "6c6569836b2eff45157c513b46dbebce524eeeed88d4ff44efed4780881fcf0c",
-   "bytes": 2120299,
+   "sha256": "2d93c4853d9d1c614b5c8fe498ecd7cbe7cdad31a2802cd7a72a0686cb45acef",
+   "bytes": 2096838,
    "origin": "https://transport.data.gouv.fr/resources/83635/download",
-   "routes": 2163,
-   "trips": 11889,
-   "stops": 19075,
+   "routes": 2164,
+   "trips": 11895,
+   "stops": 19077,
    "fares": false,
    "bounds": [
     47.44052,
@@ -6114,9 +6114,9 @@
    ],
    "license": "Licence Ouverte 2.0",
    "publisher": "Région Grand Est / Fluo Grand Est",
-   "source_sha256": "ed16b85f4b036dbeec806b1121b91f06c30764abddd067ab3134513d841454f5",
-   "refreshedAt": "2026-12-25T13:16:04.656984+00:00",
-   "stop_times": 138617
+   "source_sha256": "9accf40b86114403eb9621e730c397b11ec8e10401b0331e5bf091e46eaf6f82",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00",
+   "stop_times": 138674
   },
   "idfm-idfm-1080": {
    "network": "Evry Centre Essonne",
@@ -9254,8 +9254,8 @@
   "bretagne-qub-quimper": {
    "network": "QUB Quimper",
    "file": "bretagne-qub-quimper.zip",
-   "sha256": "b896d0f4023b02f52a525c46260d506ea283f229ed341fd5003ff1fb0d553e97",
-   "bytes": 458294,
+   "sha256": "4bd69b60e31156c7bcfa15fe180bac07e7ff754c37385906aaee5047077bbcae",
+   "bytes": 456268,
    "bounds": [
     47.911367,
     -4.229707,
@@ -9273,14 +9273,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-tub-saint-brieuc": {
    "network": "TUB Saint-Brieuc",
    "file": "bretagne-tub-saint-brieuc.zip",
-   "sha256": "481bf15c895a966f372e9e5608cfc3ca5d04f3e3b1fb1ec009e011dc3305b44f",
-   "bytes": 451047,
+   "sha256": "b8a0fe8b13989411898e2ebf8c6be8b3ae018a99ad95629e7b025bce2a0728d3",
+   "bytes": 447730,
    "bounds": [
     48.307588,
     -3.03629,
@@ -9298,14 +9298,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-mat-saint-malo": {
    "network": "MAT Saint-Malo",
    "file": "bretagne-mat-saint-malo.zip",
-   "sha256": "27e6e5383f1c15d26757cd47fccc905003fc2eed0557aaef0a9330f969d2bf53",
-   "bytes": 1103092,
+   "sha256": "fe9135f4118e6bfa56d48ed4d8d4d7d2061b96ef5302acb19f578144f4392a0b",
+   "bytes": 1109798,
    "bounds": [
     48.486236,
     -2.02638,
@@ -9323,14 +9323,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-kiceo-vannes": {
    "network": "Kicéo Vannes",
    "file": "bretagne-kiceo-vannes.zip",
-   "sha256": "41ca325afd95347b8a862b198ea098b557e9d16a8d98a2ab6ccd0fa5bc1277f8",
-   "bytes": 586389,
+   "sha256": "53d10b3f215f8efc7864b80bb0b92e27f8299d8efe3135250b017932edd84180",
+   "bytes": 597828,
    "bounds": [
     47.490644,
     -2.952535,
@@ -9348,14 +9348,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-aleop-finistere": {
    "network": "BreizhGo en Finistère",
    "file": "bretagne-aleop-finistere.zip",
-   "sha256": "08ba69888038baf0fcdce32d7f0523732f066398f111448d1230d047451f8fcd",
-   "bytes": 482939,
+   "sha256": "68b0167914c17073cd6eb2489165a8eb7f917b05f5f0dd6fdee1d945e6a4a8a4",
+   "bytes": 472074,
    "bounds": [
     47.795987,
     -4.780532,
@@ -9373,14 +9373,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-bibus-brest": {
    "network": "Bibus Brest",
    "file": "bretagne-bibus-brest.zip",
-   "sha256": "3eefd43e03b23b2cc19f427ee32b68b19becae30b43c51b2bf86dace2d9fc2a2",
-   "bytes": 1347355,
+   "sha256": "e4bfec4846a969d12c6e9875a0ab2d2ce2c342fcad1f6eff9fc08eeda13526cf",
+   "bytes": 1338050,
    "bounds": [
     48.341685,
     -4.622326,
@@ -9398,14 +9398,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-izilo-lorient": {
    "network": "Izilo Lorient",
    "file": "bretagne-izilo-lorient.zip",
-   "sha256": "64d227797f9ba9ee205c11ec00412d8eaa715069f7a097c0e4ac20dcf67ac4e2",
-   "bytes": 844753,
+   "sha256": "af63fbdb87b391c60c5c89e99341ab0725b26472be40c3674dcf9b579ea92237",
+   "bytes": 861520,
    "bounds": [
     47.627059,
     -3.526621,
@@ -9423,14 +9423,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-aleop-cotes-armor": {
    "network": "BreizhGo en Côtes d’Armor",
    "file": "bretagne-aleop-cotes-armor.zip",
-   "sha256": "f3852bc88138f48198e5c5b3fc3a7c84e93dac03cee0eca9ce321bf30ed8c72f",
-   "bytes": 42594,
+   "sha256": "430b7eaf75b8d722d5de82abac4637a8bc4cb5bb3d0e758b763c8e2770f2e241",
+   "bytes": 42799,
    "bounds": [
     48.18864,
     -3.561181,
@@ -9448,14 +9448,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-distribus-lamballe": {
    "network": "Distribus Lamballe",
    "file": "bretagne-distribus-lamballe.zip",
-   "sha256": "2dd707c3c58de41f4ee8a5321b36dbb930d31cc31c9cc958187895fbfa35267e",
-   "bytes": 36925,
+   "sha256": "6e18ce59514d0582527e4abd8184330981ebd72f8138c69b26ea1b49416c2f6d",
+   "bytes": 36905,
    "bounds": [
     48.453294,
     -2.562996,
@@ -9473,14 +9473,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-tbk-quimperle": {
    "network": "TBK Quimperlé",
    "file": "bretagne-tbk-quimperle.zip",
-   "sha256": "cb9fc39bbb84ea92b582de0bb8e70a24d063af2605d0663061360bb2f1161063",
-   "bytes": 101591,
+   "sha256": "245af3be9f2021af690fc0da2ab7d0696035a12fd5d69e0c84256623a324d0bd",
+   "bytes": 101542,
    "bounds": [
     47.76648,
     -3.805557,
@@ -9498,14 +9498,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-arbus-landerneau": {
    "network": "Ar Bus Landerneau",
    "file": "bretagne-arbus-landerneau.zip",
-   "sha256": "6fa9b78e520f90c0fb4dfca400442be658390b3ba3fd98fc434333b800c4fc6f",
-   "bytes": 48761,
+   "sha256": "481f2bcfd61b9f33caa5889565ec3d479662c15eeee741ee3033c4ba7b56bcce",
+   "bytes": 49066,
    "bounds": [
     48.436129,
     -4.289596,
@@ -9523,14 +9523,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-guingamp-paimpol": {
    "network": "Guingamp-Paimpol Mobilité",
    "file": "bretagne-guingamp-paimpol.zip",
-   "sha256": "01be5cb04908a2f6d2b2f6d97ffc842aaf64d5da047499841a4d91fc6d4e9c85",
-   "bytes": 44676,
+   "sha256": "953111da03a1a41c44d6f6883bf562f9bca59346f7aa2d2c298ba86a7baec898",
+   "bytes": 44722,
    "bounds": [
     48.543272,
     -3.196483,
@@ -9548,14 +9548,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-coralie-concarneau": {
    "network": "Coralie Concarneau",
    "file": "bretagne-coralie-concarneau.zip",
-   "sha256": "e34685c2262eceb1c4197afb8eadc71b290962f9574707f3f968c94284ff007a",
-   "bytes": 107250,
+   "sha256": "97b959585674de8c707b144d0faed249ec1f09dd70b6c19e2d9894be44650d84",
+   "bytes": 107529,
    "bounds": [
     47.788605,
     -3.973887,
@@ -9573,14 +9573,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-tudbus-douarnenez": {
    "network": "Tud’Bus Douarnenez",
    "file": "bretagne-tudbus-douarnenez.zip",
-   "sha256": "53381701c8e33307cd0c1ece9d729778c776e73e10365ba337ddbc3fdc46c342",
-   "bytes": 24837,
+   "sha256": "ad208b35c5d84f7a6969b466aabbe86643ecd274d41e3fa5005f3a084d30c59f",
+   "bytes": 24807,
    "bounds": [
     48.039771,
     -4.416537,
@@ -9598,8 +9598,8 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-auraybus": {
    "network": "Auray Bus",
@@ -9627,8 +9627,8 @@
   "bretagne-pondibus-pontivy": {
    "network": "PondiBUS et MOOVI",
    "file": "bretagne-pondibus-pontivy.zip",
-   "sha256": "7a8554fa5a19680575e9dd7861fb31abc5e5c2846638d25ee7c5f77353f3b890",
-   "bytes": 31855,
+   "sha256": "218992498d37bcd92b9d6921eae2a89f9fa1dd9058eb1709bd5a5cb4ca0fad09",
+   "bytes": 31838,
    "bounds": [
     48.037738,
     -2.986288,
@@ -9646,14 +9646,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-aleop-ille-et-vilaine": {
    "network": "BreizhGo en Ille-et-Vilaine",
    "file": "bretagne-aleop-ille-et-vilaine.zip",
-   "sha256": "83a822abf8c779361fb62fd4ef90fc513b8a394f0d0242fa8e3f269e3b1ef2d5",
-   "bytes": 235053,
+   "sha256": "2e8a5451cc99dd27251967a801b7a1624fee311f3ca1534fdd2150e99d590eab",
+   "bytes": 222527,
    "bounds": [
     47.721656,
     -3.562317,
@@ -9663,22 +9663,22 @@
    "origin": "https://www.korrigo.bzh/ftp/OPENDATA/KORRIGOBRET.gtfs.zip",
    "routes": 27,
    "trips": 1645,
-   "stop_times": 21017,
-   "stops": 1288,
+   "stop_times": 19452,
+   "stops": 1276,
    "agencies": [
     "BreizhGo en Ille-et-Vilaine"
    ],
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-tilt-lannion": {
    "network": "TILT Lannion",
    "file": "bretagne-tilt-lannion.zip",
-   "sha256": "a3496eef194ee9ec36fb3168a812fa3c01dcce6dabcfb1e4cdf631821001da1c",
-   "bytes": 45886,
+   "sha256": "9ad58aa029f010d087380e942e6b795a62c011c4eb4562f7954a150c7cc93661",
+   "bytes": 45779,
    "bounds": [
     48.577213,
     -3.834531,
@@ -9696,14 +9696,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-surf-fougeres": {
    "network": "SURF Fougères",
    "file": "bretagne-surf-fougeres.zip",
-   "sha256": "9d06cca4adcecc71bec8f096102bc4cedf06fd68cb765a2cf3cd935d4825e867",
-   "bytes": 70565,
+   "sha256": "cc725db7c64ca3d8f8c6d12959d6223d40c6313093f19bdcc167de6d9d3669f7",
+   "bytes": 70780,
    "bounds": [
     48.319667,
     -1.234321,
@@ -9721,14 +9721,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-riv-ploermel": {
    "network": "RIV Ploërmel",
    "file": "bretagne-riv-ploermel.zip",
-   "sha256": "cfc1f9bc4c36dca777b3bfb8b056c8b2580efe34193338018e82ed473e2a7a9c",
-   "bytes": 8998,
+   "sha256": "e095ab4fa8f09568c0869e6787a720a575fe394f867833ea0397a43a47e874bf",
+   "bytes": 8988,
    "bounds": [
     47.864667,
     -2.563861,
@@ -9746,14 +9746,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-lineotim-morlaix": {
    "network": "Linéotim Morlaix urbain",
    "file": "bretagne-lineotim-morlaix.zip",
-   "sha256": "f75b0e2a9cefb45fe358e15aaa12cbbb5d2519334ba38a5bb6ffc63327f6a86c",
-   "bytes": 68425,
+   "sha256": "61a4c80057d5e7d5fd18be174ef47db2a0f56171eba7552ea967171bed349405",
+   "bytes": 67805,
    "bounds": [
     48.534459,
     -3.866818,
@@ -9771,14 +9771,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-aleop-morbihan": {
    "network": "BreizhGo en Morbihan",
    "file": "bretagne-aleop-morbihan.zip",
-   "sha256": "e7c70500b9b9e42088e907836cebac96644f3d3f36b4847f8aee30bfe4360c65",
-   "bytes": 118618,
+   "sha256": "082905b4dd8c411a0d14741e5cfb31d4ff79efa539029dbe47167fda933d8be8",
+   "bytes": 120170,
    "bounds": [
     47.478376,
     -3.606616,
@@ -9796,14 +9796,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "bretagne-lineotim-periurbain": {
    "network": "Linéotim Morlaix périurbain",
    "file": "bretagne-lineotim-periurbain.zip",
-   "sha256": "e527e57c1bbf348c4a0aef8e5d9aee647594ead041fccb09bddf8f56096d7b4b",
-   "bytes": 18546,
+   "sha256": "7e9324533748ec3fda53b0c379151708ab24db534ea285a957687704a8df3453",
+   "bytes": 18306,
    "bounds": [
     48.440753,
     -3.9692,
@@ -9821,8 +9821,8 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "6c6e499b543ba303592112b55b00be8ffb0ea5ec87c7aaeda0248cb8a471a6da",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "76e8da52f12edb3d02b8b0b5989b1859988f5b9bb2a817dbd32d92ed06a6d247",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "savoie-s72": {
    "network": "Cars Région Savoie · S72 Landry–Les Coches",
@@ -9889,8 +9889,8 @@
     48.318,
     -0.594489
    ],
-   "source_sha256": "1ab14cf020c81cbac36fa116003f7832641f0dfbc14b3abd364962c567435416",
-   "refreshedAt": "2026-12-28T08:50:10.454776+00:00"
+   "source_sha256": "18188cc926ed2409dc896f7eb48f9f82bd874acffa13fb711edcb131db394f13",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-urbain-mio": {
    "network": "Réseau urbain Mio",
@@ -10433,8 +10433,8 @@
     43.450946,
     6.342521
    ],
-   "source_sha256": "a84d57932084845c48b3fdae6cfab83b9a2632802b7ed78054328389cc436ea5",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "b55bdb8965c6e5c5184a9ab683d7956fe2ef8299d6d85bce633a885310992a41",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "palm-a-la-demande": {
    "network": "Palm à la demande",
@@ -10625,8 +10625,8 @@
     46.654995,
     -0.21674
    ],
-   "source_sha256": "9cd567bb2555796547564043a26a0ee2661ba4383836a7940d5eb7682128b5f9",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "2279744176c9aee72321ee31190fee76672c5e4de8416b60b3d375a555e97813",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-urbain-qub": {
    "network": "Réseau urbain Qub",
@@ -10721,8 +10721,8 @@
     46.205818,
     -1.355311
    ],
-   "source_sha256": "e68015e9b46c93a099c377647e0fd0e8cb30ba55dba198075f92df3de022b4c9",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "eee8723dda3cbb1fb487fe9cdc8cb34a8c8ba15549b11485e3fb25fd02c587fc",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-urbain-rezo-bus": {
    "network": "Réseau urbain REZO'BUS",
@@ -10753,8 +10753,8 @@
     49.659918,
     0.771478
    ],
-   "source_sha256": "f2e7b1ce8c59b4420a3e3f52d10c23fd2a9a7e9757d7b18d7e4a201636ba3cda",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "2f4507f568a6e61a3ccffc8517371c24060cde229d25eee32450687849b45727",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-urbain-rubis": {
    "network": "Réseau urbain Rubis",
@@ -11079,8 +11079,8 @@
   "neobus": {
    "network": "Néobus",
    "file": "neobus.zip",
-   "sha256": "12520b6403281f29cbbe70b3be2fb0f6f2f50bc12a975aa85a7dce31ee04ccc1",
-   "bytes": 19595,
+   "sha256": "dcceaf1895768febbaf07a00170dc484c7b65b29fcd17d3b051c286f407263a5",
+   "bytes": 19592,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/c1cd3c14-f18e-471d-9184-85ab668b8910",
    "dataset": "Réseau urbain Tanéo",
    "resource": "Réseau Tanéo",
@@ -11105,8 +11105,8 @@
     -22.2054547,
     166.4754709
    ],
-   "source_sha256": "c95db1eb5cce77f1d5c148e356e708b7a63b6e2bf86716eaf0f6e3803089b80a",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "b8ff1cab921efb83b82740f85f6336a927d2bf81f05ba36109e056b41ffec3cc",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-urbain-tbk": {
    "network": "Réseau urbain TBK",
@@ -11207,8 +11207,8 @@
   "reseau-urbain-titus": {
    "network": "Réseau urbain Titus",
    "file": "reseau-urbain-titus.zip",
-   "sha256": "76440bbb159f14ab1d12ce1a9f80c737ddded5ebe0eee8a62fdf4db2f8738227",
-   "bytes": 19442,
+   "sha256": "07035db41dca887db801f560620d436fcaff343707d267a1de429f35614bc526",
+   "bytes": 13366,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/ed7049d4-4063-457c-ab65-4a26c640e0a1",
    "dataset": "Réseau urbain Titus",
    "resource": "Horaires temps-réel du réseau Titus (GTFS)",
@@ -11221,8 +11221,8 @@
     "ville de Rosny-sous-Bois"
    ],
    "routes": 2,
-   "trips": 92,
-   "stop_times": 2138,
+   "trips": 55,
+   "stop_times": 1267,
    "stops": 41,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:48:55.575569+00:00",
@@ -11233,8 +11233,8 @@
     48.883379,
     2.507094
    ],
-   "source_sha256": "fc94990b2ac54a7bec97aef258c3e3ca86b19cbb9feca057546e4863fee66955",
-   "refreshedAt": "2026-12-28T08:50:10.454776+00:00"
+   "source_sha256": "c4cbf424dcd30298f3293d1669a09dde488bee819bcf790c07765b18509559fa",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-urbain-tiva": {
    "network": "Réseau urbain TIVA",
@@ -11623,8 +11623,8 @@
   "ter": {
    "network": "TER",
    "file": "ter.zip",
-   "sha256": "6d6f272543ba2416a554ec24d7adb6ba57950462b979400cc588c3b0e9e2720b",
-   "bytes": 174032,
+   "sha256": "097e11c9eba7042eb55fcdce490292cb1fbef5442a9840f10db4fbc08c2796d3",
+   "bytes": 176150,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/1a1eb5ee-6895-4895-a18e-e87827fff0be",
    "dataset": "SNCF Transilien",
    "resource": "https://eu.ftp.opendatasoft.com/sncf/gtfs/transilien-gtfs.zip",
@@ -11649,8 +11649,8 @@
     49.42633975667528,
     3.512704589147005
    ],
-   "source_sha256": "668b404cd0ce90dab0e249ab2617528a21bc9311717e2107325ffbe547364484",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "9747d688afe960caecef4e0d1e6e899c4ced099b691e68bc7659bea0ec4fdd9d",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "tad-reseau-tiva": {
    "network": "TAD réseau Tiva",
@@ -11777,8 +11777,8 @@
     45.496105,
     7.011363
    ],
-   "source_sha256": "aaf67115b2a060bdb5688ffd7ce71c941a02aabdc2d6aa97f6bdd452a151423c",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "b3f82687eee641ce7dbf578677367fbbd6e447faeea2b32a795302a8e2f9bb3d",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-interurbain-mobigo": {
    "network": "Réseau interurbain Mobigo",
@@ -11905,8 +11905,8 @@
     46.6358,
     3.44591975
    ],
-   "source_sha256": "817152fd2d0afa422a8c671180249759c86075b5af2965c78fd3831d5f962f27",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "a80e19630afec3d917e68290ce15b90e36aafc22c131415face5fde50bbbddcd",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "zou-intermetropole": {
    "network": "ZOU ! Intermétropole",
@@ -12487,8 +12487,8 @@
   "reseau-interurbain-fluo-grand-est-aube-10": {
    "network": "Réseau interurbain Fluo Grand-Est - Aube (10)",
    "file": "reseau-interurbain-fluo-grand-est-aube-10.zip",
-   "sha256": "324fe23ea02596a3fd78dc730f76ebb83d84c3f3faf470129fc18313ce27b6b6",
-   "bytes": 24648,
+   "sha256": "db2533fbd36cf317a28454dd6b7155cc30d2945e0a71ecd4288e3e6198d84a82",
+   "bytes": 24302,
    "origin": "https://transport.data.gouv.fr/resources/80415/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Aube (10)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est dans l'Aube (GTFS)",
@@ -12513,8 +12513,8 @@
     48.6746421,
     4.7935601
    ],
-   "source_sha256": "b6b3a21152dca6cbfb2834400c52d757cc5f6f0fd6db7d6316fb90ed3d79341b",
-   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
+   "source_sha256": "5cf97320a6f046dffeb857fd6c21604f46ee3fba8d92bfca49d378fcb570892c",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-interurbain-fluo-grand-est-bas-rhin-67": {
    "network": "Réseau interurbain Fluo Grand-Est - Bas-Rhin (67)",
@@ -12583,8 +12583,8 @@
   "reseau-interurbain-fluo-grand-est-haute-marne-52": {
    "network": "Réseau interurbain Fluo Grand-Est - Haute-Marne (52)",
    "file": "reseau-interurbain-fluo-grand-est-haute-marne-52.zip",
-   "sha256": "7cb4fcbec8282e502cba5e2297a3c44d396bcb91fff4d0e80e5bc7a4f7a1e89c",
-   "bytes": 134557,
+   "sha256": "750c7cb239eaa02627da1b434b42ace7706de7b296c065e395e157b988ae71a6",
+   "bytes": 134454,
    "origin": "https://transport.data.gouv.fr/resources/81989/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Haute-Marne (52)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est en Haute-Marne (GTFS)",
@@ -12609,14 +12609,14 @@
     48.6455329,
     5.867619
    ],
-   "source_sha256": "2e13705de4ecce4051dbbfa4aabcaf8d7c19240b592309044984e3bd6eb18bd6",
-   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
+   "source_sha256": "721eb06fdb01b362354b540c5d2f76fdee4c188bf3c3d92583ea607c5f409cea",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-interurbain-fluo-grand-est-marne-51": {
    "network": "Réseau interurbain Fluo Grand-Est - Marne (51)",
    "file": "reseau-interurbain-fluo-grand-est-marne-51.zip",
-   "sha256": "b5db331c0126786973eb71305934f6276be5c9802c486449dd8326c5e570a34e",
-   "bytes": 20497,
+   "sha256": "a1fa7ed69b8e0f6414f7325f11a1b47aa64ed462a4125b156f46e8461de7d213",
+   "bytes": 21301,
    "origin": "https://transport.data.gouv.fr/resources/80421/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Marne (51)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est dans la Marne (GTFS)",
@@ -12628,10 +12628,10 @@
    "agency_ids": [
     "85"
    ],
-   "routes": 9,
-   "trips": 130,
-   "stop_times": 1042,
-   "stops": 181,
+   "routes": 10,
+   "trips": 134,
+   "stop_times": 1082,
+   "stops": 183,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:41.012358+00:00",
    "active_services_60d": 16,
@@ -12641,14 +12641,14 @@
     49.1663259,
     5.3802209
    ],
-   "source_sha256": "0c4e4d9f9d29a9473eb0139a9971a50d3aef4ea62b390bcd2c4ed43269f901c7",
-   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
+   "source_sha256": "fa18e17199d18b3b5fcd617b0b77fd2efe8fcaab0ec43e03662af3a073dc7ce0",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-interurbain-fluo-grand-est-meurthe-et-moselle-5": {
    "network": "Réseau interurbain Fluo Grand-Est - Meurthe-et-Moselle (54)",
    "file": "reseau-interurbain-fluo-grand-est-meurthe-et-moselle-5.zip",
-   "sha256": "9b2ab276f6acd542641c2264a8eb4d54473d7d09c620472d659d0cdac714dfea",
-   "bytes": 240851,
+   "sha256": "9df850ba25f1428b113ee1d05beb8df37bad1c09cfd7fc10277ce245384b2e1d",
+   "bytes": 236543,
    "origin": "https://transport.data.gouv.fr/resources/80423/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Meurthe-et-Moselle (54)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est en Meurthe-et-Moselle (GTFS)",
@@ -12673,14 +12673,14 @@
     49.5447723,
     7.001012
    ],
-   "source_sha256": "7a3ba782ab44c54be35c0bf292ec13645a3bf0d1cc956e06b4614de9265cd503",
-   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
+   "source_sha256": "58ee1b4168dcb8f5409177fd79ef599d8a411baf3658a2e9cd1553daf99c3769",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-interurbain-fluo-grand-est-meuse-55": {
    "network": "Réseau interurbain Fluo Grand-Est - Meuse (55)",
    "file": "reseau-interurbain-fluo-grand-est-meuse-55.zip",
-   "sha256": "ded17164fa93b7d48837f31388c44c59d3ca7873b727ebe83c09a5e7cc0f9523",
-   "bytes": 189147,
+   "sha256": "39f78600336f562a20d0660ccbe6634b82909ed31416eca3e8c8ddddd795bd27",
+   "bytes": 188474,
    "origin": "https://transport.data.gouv.fr/resources/80425/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Meuse (55)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est dans la Meuse (GTFS)",
@@ -12705,14 +12705,14 @@
     49.5829233,
     5.8657941
    ],
-   "source_sha256": "014a143255b46ea4e5bb2512d24aad8f27943b92b7801b40efe62bad47724773",
-   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
+   "source_sha256": "fcf2f8860503b1af1c10c04682b8da55c3791029bb2eb25646f39d03b91aaa00",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-interurbain-fluo-grand-est-moselle-57": {
    "network": "Réseau interurbain Fluo Grand-Est - Moselle (57)",
    "file": "reseau-interurbain-fluo-grand-est-moselle-57.zip",
-   "sha256": "1cef56247cfd2536f96678ef4b4d717848dd6e716559ff6a22c7c8be24d88b95",
-   "bytes": 617725,
+   "sha256": "e03c6453b24b4491442e01af54228aaa881ebda76a18f9998b8356e96581af5a",
+   "bytes": 617135,
    "origin": "https://transport.data.gouv.fr/resources/80427/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Moselle (57)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est en Moselle (GTFS)",
@@ -12725,8 +12725,8 @@
     "619"
    ],
    "routes": 423,
-   "trips": 2728,
-   "stop_times": 40080,
+   "trips": 2729,
+   "stop_times": 40095,
    "stops": 4901,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:41.932321+00:00",
@@ -12737,14 +12737,14 @@
     49.5135682,
     7.61332
    ],
-   "source_sha256": "016b21da6a105d0a9044edd786d37e9d6a7397d516942c12f63fbd49a319fe2a",
-   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
+   "source_sha256": "e36e7fd35afd0cfb7520b657ff2da9681b1eaf1ed3144cdd493af6e0ad4e8aad",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-interurbain-fluo-grand-est-vosges-88": {
    "network": "Réseau interurbain Fluo Grand-Est - Vosges (88)",
    "file": "reseau-interurbain-fluo-grand-est-vosges-88.zip",
-   "sha256": "3979763a153ac7aef5d74ca1ab17b4d76d2bb77a77f74adad2cdf29e64627dd2",
-   "bytes": 249340,
+   "sha256": "3177cb1e0cb1fad3602af2306fe0a28a1447c9ddb80cebf2b214cba0dbb03b9b",
+   "bytes": 249565,
    "origin": "https://transport.data.gouv.fr/resources/80429/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Vosges (88)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est dans les Vosges (GTFS)",
@@ -12757,8 +12757,8 @@
     "31"
    ],
    "routes": 327,
-   "trips": 1302,
-   "stop_times": 13326,
+   "trips": 1303,
+   "stop_times": 13328,
    "stops": 2751,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:42.154398+00:00",
@@ -12769,8 +12769,8 @@
     48.5294386,
     7.1374305
    ],
-   "source_sha256": "70059521fb9b7c6626a70dba2f5f824a4c72da604f98707f86c33eb74f25d3ac",
-   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
+   "source_sha256": "649d7cb7c5bcd4cbb612a541f3e4b9018837f807ef32cb9eec120df1b9146de6",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-interurbain-breizhgo-ter": {
    "network": "Réseau interurbain BreizhGo TER",
@@ -12897,8 +12897,8 @@
     43.068908,
     0.227316
    ],
-   "source_sha256": "ba223c0973b133c9e353d26721b3ea4f217c034ec2dfd4164b699bc7b61b7adb",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "3a94c59a78a10de80518cf958dd6d7cf19e4afd8e6cc5d395f2114068b521c1d",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "navettes-du-giffre": {
    "network": "Navettes du Giffre",
@@ -12961,8 +12961,8 @@
     45.096928,
     6.084444
    ],
-   "source_sha256": "83a8099c96ca4a4d793eb9eef7fed26073ba0c47c8431ff4de1cd1359c56e2dc",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "d014b9f7e042d1a1c57725eef658e2b2df9634af02f1bfee30e93ba962b8fefe",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "navettes-hivernales-des-2-alpes": {
    "network": "Navettes hivernales des 2 Alpes",
@@ -12999,8 +12999,8 @@
   "navettes-hivernales-skibus-courchevel": {
    "network": "Navettes hivernales Skibus Courchevel",
    "file": "navettes-hivernales-skibus-courchevel.zip",
-   "sha256": "e7a4d12cc0283dadae07e8f71ab187b65c417c1f60363b9ecaca3b2622f2b6ce",
-   "bytes": 57593,
+   "sha256": "ca06e0f78851756f16e6b60171d3a2e131a5497f16de8713a347f86b4c93d05c",
+   "bytes": 56788,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/cefefa57-65ca-4f9e-94be-c1fd3dc5551a",
    "dataset": "Navettes hivernales Skibus Courchevel",
    "resource": "Courchevel hiver",
@@ -13014,7 +13014,7 @@
    ],
    "routes": 15,
    "trips": 977,
-   "stop_times": 6617,
+   "stop_times": 6515,
    "stops": 85,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:33.549245+00:00",
@@ -13025,8 +13025,8 @@
     45.4493,
     6.6604
    ],
-   "source_sha256": "fe0b6653a8633e30ce005262623a73130078cc850c88b44a12c24d315eb2952a",
-   "refreshedAt": "2026-12-27T07:45:48.624415+00:00"
+   "source_sha256": "af529fd8d868e41dfa8df4942eba776dcd83d0d64627cb8356b0ee91ae4856b5",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "navettes-saisonnieres-tignes": {
    "network": "Navettes saisonnières Tignes",
@@ -13057,8 +13057,8 @@
     45.51044,
     6.965949
    ],
-   "source_sha256": "8622c72a45c9320497a1f7c16b025d877f9f28751051af6bd97e7f4f6995d256",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "95293318c7a50e49642c166e17454916a7bc72b65ee819308c9baf2300a7f502",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-interurbain-aisne-02": {
    "network": "Réseau interurbain - Aisne (02)",
@@ -13441,14 +13441,14 @@
     47.97502087346166,
     -1.2233189331739092
    ],
-   "source_sha256": "6157c42ea1d0331fff29178b1f7b46380a59e1683cd0c471b8ab3defcad783ba",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "efb1cec51bbd53cdad22cfa6c124596c4b4b6400c0241adfb12c47f916309a98",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-national-trenitalia-france": {
    "network": "Réseau national Trenitalia France",
    "file": "reseau-national-trenitalia-france.zip",
-   "sha256": "7e31e26867299b4c40f7378b123ca2bddac1cfed5d3bf099a36ee29cd8a04fdf",
-   "bytes": 27734,
+   "sha256": "15012110ecb504f236c0941c4ff3e612f843ba30d2a8751f8bcadb2dadebb62f",
+   "bytes": 27337,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/bdecea2c-ebc9-4f22-812d-927e4a2e4bad",
    "dataset": "Réseau national Trenitalia France",
    "resource": "GTFS Trenitalia France",
@@ -13461,8 +13461,8 @@
     "TI"
    ],
    "routes": 27,
-   "trips": 1087,
-   "stop_times": 4509,
+   "trips": 1065,
+   "stop_times": 4422,
    "stops": 13,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.247962+00:00",
@@ -13473,8 +13473,8 @@
     48.84472222,
     6.65833333
    ],
-   "source_sha256": "140fd782dd9386663a66397bb580524ba387e0e440523e87cb3087bc9dc9f13f",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "21cfac5512b878c62b13880e3d5f78b7d124770d4f85cdf81aa49abacc9f1292",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-scolaire-de-l-aisne-02": {
    "network": "Réseau scolaire de l'Aisne (02)",
@@ -13767,7 +13767,7 @@
   "cff": {
    "network": "CFF",
    "file": "cff.zip",
-   "sha256": "a58351d4da1492afd23fc8dc9a2358af18a74d8f1897953644d89b12a5280be4",
+   "sha256": "33a45dcb91aad44bf34cb477a7a8cdf18f461d6d36e1de91d82b2079d4158e66",
    "bytes": 13695,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/9ae758ec-cd7a-40cd-a890-bb3963224942",
    "dataset": "Réseau SNCF TGV, Intercités et TER",
@@ -13793,14 +13793,14 @@
     46.53704,
     7.07911
    ],
-   "source_sha256": "7d375d3a660afc90e9edf10fff3412f35f3c90215a35454423ac9e3457e6e9ee",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "1efa3f10af951ce4b1d9efb638ce3a783d4ce1864fe729db4415b97b199f1d67",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "tmr-sa": {
    "network": "TMR SA",
    "file": "tmr-sa.zip",
-   "sha256": "bdb0f0fa882459c83c89b4f36b060be9746ff0ea64afc4966dc8ea5412639d4e",
-   "bytes": 4952,
+   "sha256": "3bbbc936edbccaad3c2b5ee2f642bdd3fc6417b333f1e83e01eb0e9a283907bf",
+   "bytes": 4949,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/9ae758ec-cd7a-40cd-a890-bb3963224942",
    "dataset": "Réseau SNCF TGV, Intercités et TER",
    "resource": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
@@ -13825,8 +13825,8 @@
     46.130414,
     7.07911
    ],
-   "source_sha256": "7d375d3a660afc90e9edf10fff3412f35f3c90215a35454423ac9e3457e6e9ee",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "1efa3f10af951ce4b1d9efb638ce3a783d4ce1864fe729db4415b97b199f1d67",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-urbain-3cma": {
    "network": "Réseau urbain 3CMA",
@@ -14049,8 +14049,8 @@
     45.822612,
     -0.375518
    ],
-   "source_sha256": "4f35109d8a2b7b02c4a2e2aebf0fde95176296674fb6f8d7d54a74eb9678dcfd",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "2eb7a29d8b14418e7b8bc3eac33eedf72abf65edad97ecc0c392f7ecb3397c49",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-urbain-cabus": {
    "network": "Réseau urbain CABUS",
@@ -14175,8 +14175,8 @@
     43.882607,
     5.105504
    ],
-   "source_sha256": "05331bce7cf6cea642c4086822c98f2dfd129f07eaa9371f64c7ffd0bd2ba425",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "2512009ad15d93bb8f9bacc0429171af4d315674d5c024cbd54803209353cf84",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "reseau-urbain-compagnie-d-autobus-de-monaco": {
    "network": "Réseau urbain Compagnie d'Autobus de Monaco",
@@ -15471,8 +15471,8 @@
    "resource": "Horaires théoriques du réseau Bordeaux - Navettes aéroport - 30 Direct (GTFS)",
    "license": "odc-odbl",
    "publisher": "Zenbus",
-   "source_sha256": "54ca56794fa544758a2fb80cc6ab80f87e74d39efa05d73027a06c560893951e",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "35dd8c96c12963d269de8fdb1e09e321623b5bb33529d40735524cfdfe5a774d",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "ge-tgl-longwy-regulier": {
    "network": "TGL Longwy",
@@ -15521,8 +15521,8 @@
    "resource": "Lien pour la mise à jour du GTFS du réseau Hop Bus",
    "license": "lov2",
    "publisher": "Coeur de Flandre Agglo",
-   "source_sha256": "668ecbbf342dd57038a64710590115064e002da2dc13522e239b5da04b6dabf6",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "ed62a08d203482efe1ddec30db67c235b4a3290c4f5c981a89e77dad82baa585",
+   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
   },
   "hdf-nord-pevele": {
    "network": "Cars du Nord · Pévèle",
