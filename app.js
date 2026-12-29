@@ -1264,6 +1264,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   }
   // 28/12/2026 : MED affiche « Remboursé » quand le carburant est remboursé (montant non indiqué).
   const carburantRembourse = m => m && m.fees && Number(m.fees.devis_carburant_rembourse) === 1 ? '<div style="background:#c9f2cf;color:#173;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:600">⛽ Carburant remboursé</div>' : '';
+  // 29/12/2026 : MED « mission en boucle » : deux missions distinctes à prendre ensemble.
+  const boucleMED = m => m && m.fees && m.fees.boucle_ordre ? '<div style="background:#dbe9ff;color:#0b3a75;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:600">🔁 Mission en boucle ' + esc(m.fees.boucle_ordre + '/' + m.fees.boucle_nombre) + ' · à enchaîner avec ' + esc(m.fees.boucle_avec) + ' · total ' + esc(euros(m.fees.boucle_total)) + '</div>' : '';
   function carteMission(m, i, extra, datesHtml) {
     const r = renta(m), reste = m.kind === 'acceptee' ? null : heuresRestantes(m);
     return `<button class="mission${clsPlat(m.platform)}${estPassee(m) ? ' passe' : ''}${reste != null && reste > 0 && reste < SEUIL_URGENT_H && !estPassee(m) ? ' urgent' : ''}" data-i="${i}">${typeof bandeauLiaisons === 'function' ? bandeauLiaisons(m) : ''}
@@ -1271,7 +1273,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       <span><div class="prix">${m.fee != null ? esc(euros(m.fee)) : '—'}</div>${prixImmediat(m)}${prixVar(m)}${prixKm(m, r)}</span></div>
       ${reste != null && reste > 0 && reste < SEUIL_URGENT_H && !estPassee(m) ? `<div class="urgence">⏳ Plus que ${esc(reste < 1 ? Math.max(1, Math.round(reste * 60)) + ' min' : Math.round(reste) + ' h')} pour la faire</div>` : ''}${jusquauHtml(m)}<div class="trajet">${trajetHtml(m)}</div>${adrHtml(m)}
       <div class="meta">${datesHtml || bkDates(m, hfDates(m) ? fmtDate(hfLiv(m)) : arriveeTxt(m))}
-      ${devisAccepte(m) ? '<div style="background:#c9f2cf;color:#173;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:600">✅ Devis accepté</div>' : ''}${m.fees && m.fees.devis_numero && m.kind !== 'acceptee' && m.fees.devis_accepte !== 1 ? '<div style="background:#ffe8a3;color:#222;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:600">📝 Devis envoyé</div>' : ''}${carburantRembourse(m)}${vehHtml(m)}${blocKm(m, true)}${sugHtml(m)}</div>${extra || ''}</button>`;
+      ${devisAccepte(m) ? '<div style="background:#c9f2cf;color:#173;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:600">✅ Devis accepté</div>' : ''}${m.fees && m.fees.devis_numero && m.kind !== 'acceptee' && m.fees.devis_accepte !== 1 ? '<div style="background:#ffe8a3;color:#222;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:600">📝 Devis envoyé</div>' : ''}${boucleMED(m)}${carburantRembourse(m)}${vehHtml(m)}${blocKm(m, true)}${sugHtml(m)}</div>${extra || ''}</button>`;
   }
   // V137 : mission dont il reste peu de temps (moins de 24 h avant la fin de la période ou l'heure de livraison) → cadre rouge qui clignote.
   const SEUIL_URGENT_H = 24;
