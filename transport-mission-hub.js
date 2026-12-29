@@ -876,20 +876,24 @@ function cachedRouter(router,{storage=null,key='cp_marches_v5',ttlDays=30,maxEnt
  }
  return {route,stats:()=>({hits,misses,stored:Object.keys(saved).length,...(router.stats?router.stats():{})}),dispose:()=>{memory.clear();router.dispose?.();}};
 }
-async function walkOnly(task,router,maxKm){
+async function walkOnly(task,router,maxKm,refus={}){
  // Trajet 100 % piéton touchant P21 : s'arrête devant le terminal, jamais au point GPS du parking (cf. pointMarcheP21).
  const from=pointMarcheP21(pt(task.from)),to=pointMarcheP21(pt(task.to)),limit=(finite(maxKm)&&maxKm>0?maxKm:3)*1000;
  if(!from||!to||!router)return null;
  if(meters(from,to)>limit)return null; // la marche réelle est toujours au moins aussi longue
  let r=null;try{r=await router.route(from,to);}catch(_){}
- if(!r||r.status!=='calculated'||!finite(r.distanceMeters)||!finite(r.durationSeconds)||r.distanceMeters<0||r.durationSeconds<0||r.distanceMeters>limit)return null;
+ if(!r||r.status!=='calculated'||!finite(r.distanceMeters)||!finite(r.durationSeconds)||r.distanceMeters<0||r.durationSeconds<0){
+  refus.texte='le service piéton n’a pas donné de chemin';return null;}
+ const km=v=>(v/1000).toFixed(1).replace('.',',')+' km';
+ if(r.distanceMeters>limit){refus.texte='à pied par les rues il y a '+km(r.distanceMeters)+', plus que ta limite de '+km(limit);return null;}
  const margin=marginFor(task);
  const deadline=ms(task.latestArrival),earliest=ms(task.earliestDeparture);
  // Avec deux bornes (jonction), partir le plus tard possible tout en arrivant
  // avant la marge : partir à earliest peut afficher une marche inutilement tôt.
  const latestWalkDeparture=Number.isFinite(deadline)?deadline-margin*60000-r.durationSeconds*1000:NaN;
  const dep=Number.isFinite(latestWalkDeparture)?latestWalkDeparture:earliest;
- if(!Number.isFinite(dep)||Number.isFinite(earliest)&&dep<earliest)return null;
+ if(!Number.isFinite(dep)||Number.isFinite(earliest)&&dep<earliest){
+  refus.texte='les '+Math.ceil(r.durationSeconds/60)+' min de marche ne tiennent pas dans le créneau';return null;}
  const j=journey('Marche (Valhalla / OpenStreetMap)',[walkLeg(r,from,to,task.fromName||'Départ',task.toName||'Arrivée',dep)]);
  return {...j,walkOnly:true,missing:[]};
 }
@@ -5595,7 +5599,8 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // les plus lourds de toute la recherche, tous sérialisés sur le même worker partagé (mono-thread) — exactement
   // la cause d'un total de plusieurs minutes même après le correctif du budget par appel (90 s → 150 s).
   const directDeadline=Date.now()+directWalkMs;
-  const directRoutes=[walkOnly(task,router,walkMaxKm)];
+  const refusMarche={};
+  const directRoutes=[walkOnly(task,router,walkMaxKm,refusMarche)];
   if(scooter&&scooter.enabled&&scooterRouter)
    directRoutes.push(scooterOnly(task,scooterRouter,{maxKm:scooter.maxKm,speedKmh:scooter.speedKmh}));
   const s=state[label];
@@ -5610,7 +5615,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
     if(disposed)return;
     if(journey===expired)s.errors[mode]='délai de calcul dépassé';
     else if(journey)s.items.push(assess(journey,task,fareFor));
-    else if(index===0&&meters(pt(task.from),pt(task.to))<=walkMaxKm*1000)s.errors[mode]='aucun itinéraire piéton confirmé dans les limites de distance et horaires';
+    else if(index===0&&meters(pt(task.from),pt(task.to))<=walkMaxKm*1000)s.errors[mode]=refusMarche.texte||'aucun itinéraire piéton confirmé';
    }).catch(e=>{if(!disposed)s.errors[mode]=String(e?.message||e).slice(0,140);}).finally(()=>{
     if(disposed)return;
     s.pending--;
