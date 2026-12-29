@@ -917,3 +917,5 @@ html:root #feuilleContenu h2.ts-retour{background:#eaf3de;color:#27500a;border-c
 .blocJonction{margin:6px 0 8px;padding:10px 12px;border:2px solid #7c3aed;border-radius:12px;background:#fff;color:#1f2937;line-height:1.6}
 .blocJonction .btnJonction{width:100%;margin:8px 0 0;background:#7c3aed!important;color:#fff!important;border:1px solid #7c3aed!important;box-shadow:none!important;font-weight:700}
 .cp-jonction-seule .cp-transport-direction:not([data-transport-direction^="Jonction"]),.cp-jonction-seule .cp-transport-day-tabs{display:none!important}
+
+.vieille { display: block; width: fit-content; margin-top: 4px; padding: 2px 8px; border-radius: 8px; background: #ffedd5; color: #9a3412; border: 1px solid #fb923c; font-size: .75rem; font-weight: 700; }

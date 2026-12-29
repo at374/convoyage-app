@@ -920,6 +920,19 @@ async function runSync() {
       if (detailsLus || detailsEchoues) console.log(`[driiveme-sync] fiches détail (créneau horaire exact) : ${detailsLus}/${candidats.length} fiche(s) lue(s) (${nouveauxPris.length}/${idsNouveaux.length} nouvelle(s) retenue(s), ${rattrapagePris.length}/${idsARattraper.length} rattrapage(s) retenu(s)), ${detailsEchoues} échec(s) (créneau jour conservé)`);
       if (reserveesDetectees) console.log(`[driiveme-sync] ${reserveesDetectees} fiche(s) réservée(s) ou introuvable(s) détectée(s) pendant la lecture (lot courant, hors recontrôle dédié)`);
     }
+    // 29/12/2026 (Laurent) : les fiches anciennes de la région prioritaire sont revérifiées d'abord, puis le
+    // reste de la France ; le nombre de pages ouvertes sur DriiveMe (3 au plus) ne change pas.
+    const lireAnciennes = async (q, headers) => {
+      const lire = async (params) => {
+        const rr = await fetch(SUPABASE_URL+'/rest/v1/missions?'+params, {headers});
+        if (!rr.ok) throw new Error('lecture anciennes missions HTTP '+rr.status);
+        return rr.json();
+      };
+      const depsRegion = [...new Set(passesRegion.map(p => p.dep))];
+      const qRegion = new URLSearchParams(q);
+      if (depsRegion.length) qRegion.set('or', `(from_department.in.(${depsRegion}),to_department.in.(${depsRegion}))`);
+      return [...(depsRegion.length ? await lire(qRegion) : []), ...await lire(q)];
+    };
     // Recontrôle borné des anciennes fiches, même hors des départements actuellement balayés.
     // Ne jamais réécrire une mission depuis une réponse ambiguë, ni supprimer sur la seule ancienneté.
     // 06/12/2026 (Laurent : « toutes les fiches doivent avoir des horaires et le véhicule affiché, c'est pas
@@ -938,9 +951,7 @@ async function runSync() {
       try {
         const q = new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.'+PLATFORM,kind:'eq.disponible',status:'eq.disponible',last_seen_at:'lt.'+new Date(Date.now()-60*60000).toISOString(),select:'external_id,detail_url,last_seen_at,pickup_start,origin,destination,origin_address,destination_address,vehicle,horaires,adresse_tentatives',order:'last_seen_at.asc',limit:'30'});
         const headers = {apikey:SERVICE_KEY,Authorization:'Bearer '+SERVICE_KEY};
-        const rr = await fetch(SUPABASE_URL+'/rest/v1/missions?'+q, {headers});
-        if (!rr.ok) throw new Error('lecture anciennes missions HTTP '+rr.status);
-        const candidates = (await rr.json()).filter(m => !missionsBucket[m.external_id] && /^\d+$/.test(String(m.external_id))).filter(m => {
+        const candidates = [...new Map((await lireAnciennes(q, headers)).map(m => [m.external_id, m])).values()].filter(m => !missionsBucket[m.external_id] && /^\d+$/.test(String(m.external_id))).filter(m => {
           try { const u = new URL(m.detail_url,'https://www.driiveme.com'); return u.origin === 'https://www.driiveme.com' && u.pathname.startsWith('/fr-FR/mission/') && u.pathname.endsWith('-details-'+m.external_id+'.html'); } catch (_) { return false; }
         }).slice(0,3);
         for (const m of candidates) {
