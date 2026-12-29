@@ -15890,6 +15890,17 @@
    "active_services_60d": 3,
    "source_sha256": "fe9eeaa772a3cab1a195484a81acbc35bb3420593bc123e7391e735b920b3bff",
    "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
+  },
+  "envibus-antibes": {
+   "network": "Envibus Antibes",
+   "origin": "https://www.data.gouv.fr/api/1/datasets/r/344e5a88-e993-4952-a8bf-503048020116",
+   "file": "envibus-antibes.zip",
+   "sha256": "5fc2605784ed2805c5809e6c316f1a07c8e70d3eee66bdcf2076d563ef77699e",
+   "bytes": 1671761,
+   "routes": 26,
+   "trips": 4626,
+   "stop_times": 114613,
+   "stops": 734
   }
  },
  "errors": {
