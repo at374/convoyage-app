@@ -919,3 +919,10 @@ html:root #feuilleContenu h2.ts-retour{background:#eaf3de;color:#27500a;border-c
 .cp-jonction-seule .cp-transport-direction:not([data-transport-direction^="Jonction"]),.cp-jonction-seule .cp-transport-day-tabs{display:none!important}
 
 .vieille { display: block; width: fit-content; margin-top: 4px; padding: 2px 8px; border-radius: 8px; background: #ffedd5; color: #9a3412; border: 1px solid #fb923c; font-size: .75rem; font-weight: 700; }
+
+.carte.alerte.retourDom, .carte.alerte.retourDom[class*="plat-"] { background: #EAF3DE; color: #173404; border: 2px solid #3B6D11; border-left-width: 6px; }
+.carte.alerte.retourDom .doux { color: #27500A; }
+.cp-hub-relais { margin-top: 6px; padding: 8px; border: 2px solid var(--alerte); border-radius: 10px; }
+.cp-hub-relais-choix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cp-hub-relais-bouton { min-height: 44px; font-weight: 700; padding: 4px; }
+.cp-hub-relais-bouton[aria-pressed="true"] { outline: 3px solid var(--accent); }

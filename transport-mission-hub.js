@@ -8,7 +8,7 @@
  */
 (function(root){
 'use strict';
-const VERSION='hub-20261229-trottinette-seulement-si-cochee';
+const VERSION='hub-20261229-relais-au-choix';
 function lowMemoryDevice(win=root){
  try{if(win.CPNatif?.modeMemoireReduite?.()===true)return true;}catch(_){}
  return Number(win.navigator?.deviceMemory)>0&&Number(win.navigator.deviceMemory)<=3;
@@ -126,7 +126,7 @@ function readableTransitLabel(value){
 }
 function leg(o){
  o=normalizeThononBus(o);
- return {...(o.onDemand?{onDemand:true}:{}),kind:o.kind||'transit',mode:o.mode||'',line:o.line||null,headsign:readableTransitLabel(o.headsign).replace(/_/g,' ').replace(/^\s*direction\s*[:\-]?\s*/i,'').replace(/\s+/g,' ').trim()||null,provider:o.provider||null,terminus:readableTransitLabel(o.terminus)||null,
+ return {...(o.onDemand?{onDemand:true}:{}),...(o.aChoisir?{aChoisir:true}:{}),kind:o.kind||'transit',mode:o.mode||'',line:o.line||null,headsign:readableTransitLabel(o.headsign).replace(/_/g,' ').replace(/^\s*direction\s*[:\-]?\s*/i,'').replace(/\s+/g,' ').trim()||null,provider:o.provider||null,terminus:readableTransitLabel(o.terminus)||null,
   from:o.from||'',to:o.to||'',fromPoint:pt(o.fromPoint),toPoint:pt(o.toPoint),
   departure:iso(o.departure),arrival:iso(o.arrival),
   distanceMeters:finite(o.distanceMeters)&&o.distanceMeters>=0?o.distanceMeters:null,
@@ -919,6 +919,8 @@ async function scooterOnly(task,router,{maxKm=8,speedKmh=15}={}){
 function priceOf(j,fareFor){
  // Une marche issue d'un fournisseur tiers peut ne pas avoir le drapeau walkOnly.
  // La tarification doit rester gratuite si toutes les étapes sont piétonnes.
+ // 29/12/2026 : portion trop longue à pied, moyen au choix : le prix du trajet n'est pas connu.
+ if(j.legs?.some(l=>l.aChoisir))return {status:'a_confirmer',amounts:{},label:'Prix à confirmer (taxi ou VTC non compris)',missingSources:[]};
  if(j.scooterOnly)return {status:'free',amounts:{EUR:0},label:'Gratuit (trottinette personnelle)',missingSources:[]};
  if(j.walkOnly||j.legs?.length>0&&j.legs.every(l=>l.kind==='walk'))
   return {status:'free',amounts:{EUR:0},label:'Gratuit (à pied)',missingSources:[]};
@@ -4030,16 +4032,20 @@ function makeProviders(r,opts={}){
      const debut=Number.isFinite(earliest)?earliest:(w.arriveBy?ms(w.when)-6*3600000:ms(w.when));
      if(!Number.isFinite(debut))return [];
      const nets=pickFeeds(task).filter(n=>n!==sncfFeed).map(([,name,file])=>({network:name,urls:urlsFor(file)}));
-     const chercher=async(depuis,limite)=>{
+     const chercher=async(depuis,limite,relais=0)=>{
       const {date,clock}=dateParts(depuis),[h,m,sec]=String(clock).split(':').map(Number);
       const depart=h*3600+m*60+(sec||0),minuit=depuis-depart*1000;
       const d=await workerCall({op:'moteur',key:task.label,feeds:nets,date,from:pointMarcheP21(pt(task.from)),to:pointMarcheP21(pt(task.to)),depart,
-       arriveeMax:Number.isFinite(limite)?Math.round((limite-minuit)/1000):null,marcheMax:task.walkMaxMeters>0?task.walkMaxMeters:3500,trottinetteMax:task.trottinetteMaxMeters||0},connectionBudget(task));
+       arriveeMax:Number.isFinite(limite)?Math.round((limite-minuit)/1000):null,marcheMax:task.walkMaxMeters>0?task.walkMaxMeters:3500,trottinetteMax:task.trottinetteMaxMeters||relais},connectionBudget(task));
       return {...d.result,minuit,date};
      };
      let res=await chercher(debut,latest);
      // Rien le jour même (soirée) : premiers départs du lendemain.
      if(!res.trajets.length&&!Number.isFinite(latest))res=await chercher(Date.parse(res.date+'T00:00:00Z')+27*3600000,latest);
+     // 29/12/2026 (Laurent, présentation A) : aucun trajet à pied et trottinette non cochée : on cherche avec une
+     // portion plus longue (10 km au plus) et le convoyeur choisit trottinette, taxi ou VTC.
+     let relais=false;
+     if(!res.trajets.length&&!(task.trottinetteMaxMeters>0)&&!signal?.aborted){res=await chercher(debut,latest,10000);relais=true;}
      if(signal?.aborted)return [];
      const at=s=>new Date(res.minuit+s*1000).toISOString();
      const modeDe=e=>{if(e.network==='SNCF')return /^[CK]\d|car/i.test(e.line||'')?'Car':'Train';const n=Number(e.type);return n===0||(n>=900&&n<1000)?'Tram':n===1||(n>=400&&n<500)?'Métro':n===2||(n>=100&&n<200)?'Train':'Bus';};
@@ -4047,7 +4053,7 @@ function makeProviders(r,opts={}){
      return res.trajets.map(t=>({...journey('Moteur Convoyage Ultra',t.etapes.map((e,i)=>{
       const nomDe=i===0?(task.fromName||'Départ'):e.from?.name,nomA=i===t.etapes.length-1?(task.toName||'Arrivée'):e.to?.name;
       return leg(e.kind==='transit'?{mode:modeDe(e),line:e.line||null,headsign:e.headsign,provider:e.network,onDemand:e.onDemand,from:e.from.name,to:e.to.name,fromPoint:e.from,toPoint:e.to,departure:at(e.dep),arrival:at(e.arr)}:
-       {kind:e.kind,mode:e.kind==='scooter'?'Trottinette':'Marche',from:nomDe,to:nomA,fromPoint:e.from,toPoint:e.to,departure:at(e.dep),arrival:at(e.arr),
+       {kind:e.kind,mode:e.kind==='scooter'?(relais?'Relais':'Trottinette'):'Marche',aChoisir:relais&&e.kind==='scooter',from:nomDe,to:nomA,fromPoint:e.from,toPoint:e.to,departure:at(e.dep),arrival:at(e.arr),
         distanceMeters:e.metres,durationSeconds:e.arr-e.dep,walkSource:'estimation (vol d’oiseau × 1,25)'});
      }),{alerts}),missing:[...new Set(t.etapes.filter(e=>e.kind==='transit'&&e.demandes&&(e.demandes.includes(e.from.name)||e.demandes.includes(e.to.name))).map(e=>bookingNote(e.network,e.line)))]}));
     }};
@@ -5692,10 +5698,21 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
 
 /* ---------- Affichage (cartes Android) ---------- */
 function dayText(v){const t=ms(v);return Number.isFinite(t)?new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Paris'}).format(new Date(t)):'?';}
+// Trois boutons pour la portion trop longue à pied. Aucun prix ni durée de taxi ou de VTC n'est inventé.
+function choixRelais(doc,l){
+ const bloc=el(doc,'div','cp-hub-relais'),info=el(doc,'p','cp-hub-note','Choisis un moyen pour cette portion.'),barre=el(doc,'div','cp-hub-relais-choix'),boutons=[];
+ const voiture=nom=>nom+' : durée et prix à confirmer. Arrivée nécessaire à « '+(l.to||'?')+' » au plus tard à '+clock(l.arrival)+', départ possible dès '+clock(l.departure)+'.';
+ for(const [titre,texte] of [['🛴 Trottinette','Trottinette : '+clock(l.departure)+' → '+clock(l.arrival)+' (estimation à 15 km/h), gratuit.'],['🚕 Taxi',voiture('Taxi')],['📱 VTC',voiture('VTC')]]){
+  const b=el(doc,'button','cp-hub-relais-bouton',titre);b.type='button';b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{for(const x of boutons)x.setAttribute('aria-pressed',String(x===b));info.textContent=texte;};
+  boutons.push(b);barre.appendChild(b);
+ }
+ bloc.appendChild(barre);bloc.appendChild(info);return bloc;
+}
 function clock(v){const t=ms(v);return Number.isFinite(t)?new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}).format(new Date(t)):'?';}
 function durationText(min){min=Math.round(min);return min>=60?Math.floor(min/60)+' h '+String(min%60).padStart(2,'0')+' min':min+' min';}
 function signedDurationText(min){return min<0?'-'+durationText(Math.abs(min)):durationText(min);}
-const ICON={Marche:'🚶',Trottinette:'🛴',Train:'🚆',Bus:'🚌',Car:'🚍',Tram:'🚊',Métro:'🚇',Funiculaire:'🚡',Transport:'🚏'};
+const ICON={Relais:'🚕',Marche:'🚶',Trottinette:'🛴',Train:'🚆',Bus:'🚌',Car:'🚍',Tram:'🚊',Métro:'🚇',Funiculaire:'🚡',Transport:'🚏'};
 function el(doc,tag,cls,text){const e=doc.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function mapSvg(doc,j){
  // Éviter la duplication de milliers de coordonnées GPS pour chaque carte.
@@ -6389,7 +6406,7 @@ function card(doc,j,labels,expanded=false,task=null){
   link.title='Acheter le billet ou consulter le prix : '+t.label;link.setAttribute('aria-label','Acheter le billet sur '+t.label);
   if(link.addEventListener)link.addEventListener('click',e=>e.stopPropagation());s.appendChild(link);}
  const followers=new Set(groupSameLine(j.legs,task).flatMap(g=>g.slice(1).map(x=>x.index)));
- s.appendChild(el(doc,'span','cp-hub-modes',groupSameLine(j.legs,task).map(g=>({...g[0].leg,arrival:g[g.length-1].leg.arrival})).map(l=>{const icon=ICON[l.mode]||'🚏';if(l.kind==='walk')return icon+' '+durationText(Math.max(1,Math.round((l.durationSeconds||0)/60)));const line=l.line?' '+l.line:'';const times=Number.isFinite(ms(l.departure))&&Number.isFinite(ms(l.arrival))?' '+clock(l.departure)+'–'+clock(l.arrival):'';return icon+line+times;}).join(' › ')));
+ s.appendChild(el(doc,'span','cp-hub-modes',groupSameLine(j.legs,task).map(g=>({...g[0].leg,arrival:g[g.length-1].leg.arrival})).map(l=>{const icon=ICON[l.mode]||'🚏';if(l.kind==='walk')return icon+' '+durationText(Math.max(1,Math.round((l.durationSeconds||0)/60)));if(l.aChoisir)return '🛴/🚕 au choix';const line=l.line?' '+l.line:'';const times=Number.isFinite(ms(l.departure))&&Number.isFinite(ms(l.arrival))?' '+clock(l.departure)+'–'+clock(l.arrival):'';return icon+line+times;}).join(' › ')));
  for(const [i,l] of j.legs.entries()){
   if(l.kind==='walk'||followers.has(i)&&(!j.price?.legFares?.[i]||j.price.legFares[i].covered)||!['Bus','Car','Tram','Métro','Train'].includes(l.mode))continue;
   const direction=directionForLeg(l,task);
@@ -6462,7 +6479,7 @@ function card(doc,j,labels,expanded=false,task=null){
   }
   const li=el(doc,'li',l.kind==='walk'?'walk':'ride');
   lineBlock=li;
-  const legTitle=el(doc,'strong',null,(ICON[l.mode]||'🚏')+' '+(l.kind==='scooter'?'Trottinette'+(l.distanceMeters!=null?' '+(l.distanceMeters/1000).toFixed(1).replace('.',',')+' km':'')+(l.durationSeconds!=null?' · '+durationText(Math.max(1,Math.round(l.durationSeconds/60)))+' (estimé)':''):l.kind==='walk'?'Marche'+(l.distanceMeters!=null?' '+Math.round(l.distanceMeters)+' m':'')+(l.durationSeconds!=null?' · '+durationText(Math.max(1,Math.round(l.durationSeconds/60))):''):[l.mode,l.line,l.provider&&l.provider!==l.line?'('+l.provider+')':'',direction&&direction!==l.line?'→ direction '+direction:['Bus','Train','Car'].includes(l.mode)?'→ terminus non renseigné':''].filter(Boolean).join(' ')));
+  const legTitle=el(doc,'strong',null,(ICON[l.mode]||'🚏')+' '+(l.aChoisir?'Trop loin à pied'+(l.distanceMeters!=null?' · ≈ '+(l.distanceMeters/1000).toFixed(1).replace('.',',')+' km':''):l.kind==='scooter'?'Trottinette'+(l.distanceMeters!=null?' '+(l.distanceMeters/1000).toFixed(1).replace('.',',')+' km':'')+(l.durationSeconds!=null?' · '+durationText(Math.max(1,Math.round(l.durationSeconds/60)))+' (estimé)':''):l.kind==='walk'?'Marche'+(l.distanceMeters!=null?' '+Math.round(l.distanceMeters)+' m':'')+(l.durationSeconds!=null?' · '+durationText(Math.max(1,Math.round(l.durationSeconds/60))):''):[l.mode,l.line,l.provider&&l.provider!==l.line?'('+l.provider+')':'',direction&&direction!==l.line?'→ direction '+direction:['Bus','Train','Car'].includes(l.mode)?'→ terminus non renseigné':''].filter(Boolean).join(' ')));
   li.appendChild(legTitle);
   const tadLigne=tadEtape(l);
   if(tadLigne)li.appendChild(bandeauTad(doc,tadLigne.telephone,tadLigne.delai));
@@ -6499,7 +6516,8 @@ function card(doc,j,labels,expanded=false,task=null){
   if(l.gtfsBoardingUpdate&&Date.now()-l.gtfsBoardingUpdate.timestamp<=BOARDING_REALTIME_MAX_AGE){
    li.appendChild(el(doc,'small',null,(l.gtfsBoardingUpdate.source||'GTFS-RT')+(l.gtfsBoardingUpdate.estimated?' · retard estimé à la montée : +':' · retard à la montée : +')+durationText(l.gtfsBoardingUpdate.minutes)+' (flux temps réel)'));
   }
-  if(l.kind==='scooter'){
+  if(l.aChoisir)li.appendChild(choixRelais(doc,l));
+  else if(l.kind==='scooter'){
    li.appendChild(el(doc,'small',null,'Tracé calculé (OpenStreetMap, mode vélo) · durée estimée à '+(l.speedKmh||j.scooterSpeedKmh||15)+' km/h : réglages de l’application'));
    const sm=mapSvg(doc,{legs:[l]});
    if(sm){sm.setAttribute('class','cp-hub-map cp-hub-walk-map');sm.setAttribute('aria-label','Carte du trajet en trottinette (OpenStreetMap)');li.appendChild(sm);}
@@ -8395,7 +8413,11 @@ function enforceWalkingLimit(view,walkMaxKm){
  const km=Number(walkMaxKm);
  const limit=Number.isFinite(km)&&km>0?km*1000:
   Number.isFinite(view.task?.walkMaxMeters)?view.task.walkMaxMeters:3000;
- const allowed=j=>j&&totalWalkMeters(j)<=limit&&!accesInterdit(j,view.task);
+ const possible=j=>j&&totalWalkMeters(j)<=limit&&!accesInterdit(j,view.task);
+ // Les trajets « au choix » (trottinette, taxi, VTC) ne restent que si aucun trajet ne se fait à pied.
+ const aChoix=j=>!!j?.legs?.some(l=>l.aChoisir);
+ const aPied=[...(view.picks||[]).map(p=>p.journey),...(view.others||[])].some(j=>possible(j)&&!aChoix(j));
+ const allowed=j=>possible(j)&&!(aPied&&aChoix(j));
  const picks=(view.picks||[]).filter(p=>allowed(p.journey));
  const others=(view.others||[]).filter(allowed);
  const removed=(view.picks||[]).length-picks.length+(view.others||[]).length-others.length;

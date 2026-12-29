@@ -18,6 +18,6 @@ test('case cochée : trottinette au-delà de la marche',()=>{
   assert.equal(x.trotSession().enabled,true);
 });
 test('le réglage arrive jusqu’au moteur multimodal',()=>{
-  assert.match(fs.readFileSync('transport-mission-hub.js','utf8'),/trottinetteMax:task\.trottinetteMaxMeters\|\|0/);
+  assert.match(fs.readFileSync('transport-mission-hub.js','utf8'),/trottinetteMax:task\.trottinetteMaxMeters\|\|relais/);
   assert.match(fs.readFileSync('transport-hub-local-worker.js','utf8'),/marcheMax,trottinetteMax\}\),manquants/);
 });
