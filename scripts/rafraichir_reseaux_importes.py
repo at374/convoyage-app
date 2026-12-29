@@ -10,6 +10,7 @@ import ast, collections, csv, datetime, gc, hashlib, io, json, os, re, sys, temp
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_regional_gtfs as regional
+from gtfs_heure_paris import vers_heure_paris
 
 DATA = 'data/gtfs'
 REPORT = 'docs/RAFRAICHISSEMENT-RESEAUX.md'
@@ -272,6 +273,7 @@ def main(only=None):
                     try:
                         with zipfile.ZipFile(parts.get(key, path)) as source:
                             data, info = rebuild(source, spec, before, entry.get('bounds'), original)
+                        data = vers_heure_paris(data)
                         entry['source_sha256'], entry['refreshedAt'] = source_digest, now.isoformat()
                         if content_digest(data) == content_digest(old):
                             status[key] = ('inchangé', 'mêmes horaires')

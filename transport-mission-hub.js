@@ -6106,9 +6106,11 @@ function scheduleSourceCandidatesForLeg(l,useRaw=true){
   'https://raw.githubusercontent.com/at374/convoyage-app/feature/transports-aura-suisse/data/gtfs/'+file,
   ...resourceUrls
  ])]}));
- if(!files.length){
+ // 29/12/2026 (Laurent, FlixBus 766 « grille indisponible ») : pour SNCF, FlixBus et BlaBlaCar le fichier national
+ // passe AVANT les réseaux locaux du secteur ; en simple secours, il n'était jamais lu.
+ if(!files.length||resource){
   const networkUrls=[...new Set([...commonNetworkUrls,...resourceUrls])];
-  if(networkUrls.length)sources.push({...base,networkUrls});
+  if(networkUrls.length)sources[resource?'unshift':'push']({...base,networkUrls});
  }
  return sources;
 }

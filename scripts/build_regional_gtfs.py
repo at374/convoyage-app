@@ -13,6 +13,8 @@ Usage : python3 scripts/build_regional_gtfs.py [--aggregate fichier.zip] [--out 
 """
 import gc, time, argparse, csv, hashlib, io, json, os, re, sys, tempfile, unicodedata, urllib.request, zipfile, datetime
 from copy import copy
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gtfs_heure_paris import vers_heure_paris
 
 UA = {'User-Agent': 'ConvoyageUltra-GTFS/1.0'}
 MAX_OUT = 12 * 1024 * 1024
@@ -1544,6 +1546,7 @@ def main():
             if data is None:
                 with open(p, 'rb') as f:
                     data = f.read()
+            data = vers_heure_paris(data)
             name = spec['id'] + '.zip'
             with open(os.path.join(args.out, name + '.tmp'), 'wb') as f:
                 f.write(data)

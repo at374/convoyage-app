@@ -14,6 +14,8 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(__file__))
 from build_regional_gtfs import filter_by_bounds, read_table, validate
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gtfs_heure_paris import vers_heure_paris
 
 REGIONS = {
     'aura': (44.0, 3.6, 46.7, 7.4),
@@ -159,6 +161,7 @@ def main():
             'Rolling booking window: refresh before the recorded last service date'
             if horizon_days < 30 else None
         )
+    data = vers_heure_paris(data)
     os.makedirs(args.out, exist_ok=True)
     name = 'national-' + args.operator + '-' + args.region + '.zip'
     target = os.path.join(args.out, name)

@@ -13444,8 +13444,8 @@
   "reseau-national-trenitalia-france": {
    "network": "Réseau national Trenitalia France",
    "file": "reseau-national-trenitalia-france.zip",
-   "sha256": "f245ba9d4dc05222e4cd9671b419caf2675842778b8639f5f172771afdaacfae",
-   "bytes": 27878,
+   "sha256": "7e31e26867299b4c40f7378b123ca2bddac1cfed5d3bf099a36ee29cd8a04fdf",
+   "bytes": 27734,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/bdecea2c-ebc9-4f22-812d-927e4a2e4bad",
    "dataset": "Réseau national Trenitalia France",
    "resource": "GTFS Trenitalia France",
