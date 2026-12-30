@@ -1,8 +1,9 @@
-// Convoyage Ultra — prix TER Auvergne-Rhône-Alpes et Bretagne (fonction Supabase Edge, Deno).
+// Convoyage Ultra — prix TER Auvergne-Rhône-Alpes, Bretagne et Occitanie (fonction Supabase Edge, Deno).
 // Interroge le comparateur officiel de la Région pour un trajet, réservé aux abonnés connectés.
 // Destinations fixes, gares vérifiées dans sa liste, rien n'est journalisé ni écrit en base.
 import { CARTES, gares, normaliser, prix } from "./parse.mjs";
 import { cleGare, DEPARTEMENTS_BRETONS, garesBretagne, jeton, prixBretagne } from "./bretagne.mjs";
+import { DEPARTEMENTS_OCCITANS, garesOccitanie, prixOccitanie } from "./occitanie.mjs";
 
 const SITE = "https://ter-aura.concept-image.fr";
 const cors = {
@@ -33,13 +34,39 @@ const chercher = async (depart: string, arrivee: string, period: string, profile
   return v;
 };
 
-// Département du point, par le service officiel des communes : la Bretagne n'est retenue que si les deux gares y sont.
-const breton = async (p: unknown) => {
+// Département du point, par le service officiel des communes : une région n'est retenue que si les deux gares y sont.
+const departement = async (p: unknown) => {
   const { lat, lon } = (p ?? {}) as Record<string, unknown>;
-  if (typeof lat !== "number" || typeof lon !== "number" || lat < 47 || lat > 49 || lon < -5.3 || lon > -0.9) return false;
+  // Hors du rectangle Bretagne ou Occitanie, inutile d'interroger le service des communes.
+  if (typeof lat !== "number" || typeof lon !== "number") return "";
+  const bzh = lat >= 47 && lat <= 49 && lon >= -5.3 && lon <= -0.9, occ = lat >= 42.3 && lat <= 45.1 && lon >= -0.4 && lon <= 4.9;
+  if (!bzh && !occ) return "";
   const r = await fetch(`https://geo.api.gouv.fr/communes?lat=${lat}&lon=${lon}&fields=codeDepartement`, { signal: AbortSignal.timeout(8_000) });
-  if (!r.ok) return false;
-  return DEPARTEMENTS_BRETONS.includes((await r.json())?.[0]?.codeDepartement);
+  if (!r.ok) return "";
+  return String((await r.json())?.[0]?.codeDepartement ?? "");
+};
+
+const OCC = "https://simu-flex-liotrain-occitanie.fr";
+let listeOcc: { a: number; v: Map<string, number> } | null = null;
+const demander = async (chemin: string) => {
+  const r = await fetch(OCC + chemin, { signal: AbortSignal.timeout(15_000) });
+  if (!r.ok) throw new Error("simulateur " + r.status);
+  return await r.json();
+};
+const occitanie = async (de: string, vers: string) => {
+  const k = "occ|" + de + "|" + vers;
+  const vu = memoire.get(k);
+  if (vu && Date.now() - vu.a < DUREE) return vu.v;
+  if (!listeOcc || Date.now() - listeOcc.a > DUREE) listeOcc = { a: Date.now(), v: garesOccitanie(await demander("/api/stations")) };
+  const depart = listeOcc.v.get(cleGare(de)), arrivee = listeOcc.v.get(cleGare(vers));
+  let v: unknown = { prix: [], raison: "gare absente du simulateur", region: "Occitanie" };
+  if (depart && arrivee) {
+    const q = new URLSearchParams({ from_station_id: String(depart), to_station_id: String(arrivee), trip_number: "1" });
+    v = { prix: prixOccitanie(await demander("/api/new?" + q)), tarif2026: true, region: "Occitanie" };
+  }
+  if (memoire.size > 500) memoire.clear();
+  memoire.set(k, { a: Date.now(), v });
+  return v;
 };
 
 const BZH = "https://terbretagne.concept-image.fr";
@@ -93,7 +120,9 @@ Deno.serve(async (req: Request) => {
   const periode = d.weekend === true ? "2" : "1";
   if (!de || !vers || de === vers) return reponse({ erreur: "Paramètres non reconnus" }, 400);
   try {
-    if (await breton(d.dePoint) && await breton(d.versPoint)) return reponse(await bretagne(de, vers));
+    const [dd, dv] = await Promise.all([departement(d.dePoint), departement(d.versPoint)]);
+    if (DEPARTEMENTS_BRETONS.includes(dd) && DEPARTEMENTS_BRETONS.includes(dv)) return reponse(await bretagne(de, vers));
+    if (DEPARTEMENTS_OCCITANS.includes(dd) && DEPARTEMENTS_OCCITANS.includes(dv)) return reponse(await occitanie(de, vers));
     if (!liste || Date.now() - liste.a > DUREE) liste = { a: Date.now(), v: gares(await lire("/")) };
     const depart = liste.v.get(de), arrivee = liste.v.get(vers);
     if (!depart || !arrivee) return reponse({ prix: [], raison: "gare absente du comparateur" });

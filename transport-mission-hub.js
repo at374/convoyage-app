@@ -5835,8 +5835,8 @@ async function completeTerPrice(j){
   const asked=askTer(c);if(!asked)return null;
   const answer=await asked.data.catch(()=>null);
   if(!answer||answer.tarif2026&&asked.day>='2027-01-01')return null;
-  // Les cartes illico ne valent qu'en Auvergne-Rhône-Alpes : en Bretagne, plein tarif.
-  const carte=answer.region==='Bretagne'?null:asked.card;
+  // Les cartes illico ne valent qu'en Auvergne-Rhône-Alpes (seule réponse sans région) : ailleurs, plein tarif.
+  const carte=answer.region?null:asked.card;
   const amount=terAmount(answer.prix||[],indexes.slice(1).map(i=>legs[i].from),!!carte);
   if(!(amount>0))return null;
   sum+=amount;
@@ -5852,7 +5852,7 @@ function terCheck(doc,c){
  const asked=askTer(c);
  if(!asked){note.textContent='';return note;}
  const {data,day,card,mine}=asked;
- data.then(j=>{note.textContent=terText(j.prix||[],c,j.region==='Bretagne'?null:card,day,j.tarif2026)+(j.region!=='Bretagne'&&!card&&/^avantage_|^liberte$/.test(mine||'')?' · votre carte SNCF nationale n’est pas prise en compte dans ce prix TER':'');}).catch(()=>{note.textContent='💶 Prix TER : indisponible pour le moment.';});
+ data.then(j=>{note.textContent=terText(j.prix||[],c,j.region?null:card,day,j.tarif2026)+(!j.region&&!card&&/^avantage_|^liberte$/.test(mine||'')?' · votre carte SNCF nationale n’est pas prise en compte dans ce prix TER':'');}).catch(()=>{note.textContent='💶 Prix TER : indisponible pour le moment.';});
  return note;
 }
 // Un billet vendu par SNCF (TER, TGV, Intercités), hors trains suisses et Léman Express.
