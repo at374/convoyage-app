@@ -5849,6 +5849,13 @@ async function completeTerPrice(j){
  if(legFares.some(f=>f&&f.plafond))return {status:'plafond',amounts:{EUR:sum},label:'au plus '+sum.toFixed(2).replace('.',',')+' €',missingSources:[],sources:[...new Set([...(price.sources||[]),'Comparateur officiel TER'])],legFares};
  return {status:'verified',amounts:{EUR:sum},label:sum.toFixed(2).replace('.',',')+' €',missingSources:[],sources:[...new Set([...(price.sources||[]),'Comparateur officiel TER'])],legFares};
 }
+// 30/12/2026 (Laurent : « ajouter bouton ») : simple lien, le convoyeur lit lui-même le prix sur Mappy.
+const mappyUrl=(de,vers)=>{const gare=n=>encodeURIComponent('Gare de '+String(n||'').replace(/^gare (de |d['’])?/i,''));return 'https://fr.mappy.com/itineraire#/train/'+gare(de)+'/'+gare(vers)+'/train/feuille_de_route/11';};
+function mappyLien(doc,c){
+ const a=el(doc,'a','cp-hub-ticket','🚆 Voir le prix sur Mappy');a.href=mappyUrl(c.from,c.to);a.target='_blank';a.rel='noopener noreferrer';
+ if(a.addEventListener)a.addEventListener('click',e=>e.stopPropagation());
+ return a;
+}
 function terCheck(doc,c){
  const note=el(doc,'div','cp-hub-note','💶 Prix TER : recherche…');
  const asked=askTer(c);
@@ -6732,6 +6739,7 @@ function card(doc,j,labels,expanded=false,task=null){
   }
   li.appendChild(el(doc,'div',null,clock(l.departure)+' '+(l.from||'?')+' → '+clock(l.arrival)+' '+(l.to||'?')+(l.agilePublishedDeparture?' · Heure à l’arrêt, départ affiché par l’opérateur à '+l.agilePublishedDeparture+' · arrivée au plus tard':'')+(l.delayMinutes?' · retard annoncé +'+durationText(l.delayMinutes):'')));
   if(terByStart.has(legIndex))li.appendChild(terCheck(doc,terByStart.get(legIndex)));
+  if(terByStart.has(legIndex)&&!j.price?.legFares?.[legIndex])li.appendChild(mappyLien(doc,terByStart.get(legIndex)));
   if(sncfByStart.has(legIndex))li.appendChild(releveBloc(doc,sncfByStart.get(legIndex)));
   if(/flixbus/i.test(String(l.provider||'')))li.appendChild(flixbusCheck(doc,l));
   if(l.gtfsLineNotices&&Date.now()-l.gtfsLineNotices.timestamp<=BOARDING_REALTIME_MAX_AGE){
@@ -9249,7 +9257,7 @@ function render(host,v,walkMaxKm){
  restoreScroll();
 }
 
-const api={VERSION,isSncfLeg,releveBloc,releveTexte,relevePrix,terChains,terText,completeTerPrice,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,isSncfLeg,releveBloc,releveTexte,relevePrix,terChains,terText,completeTerPrice,mappyUrl,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,scheduleSourceCandidatesForLeg,dayScheduleForLeg,flixbusCityId,flixbusSearchUrl,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
