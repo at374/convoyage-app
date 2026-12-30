@@ -42,7 +42,9 @@ jobs:
     # finalement se faire tuer par NOTRE PROPRE timeout de 45 min — et cette terminaison forcée a empêché toute
     # récupération des logs (même les nouveaux print() de diagnostic du commit dc8838b), donc impossible de voir
     # où le temps a été passé. On augmente la marge pour laisser le build vraiment finir au moins une fois.
-    timeout-minutes: 90
+    # 30/12/2026 : 90 -> 150 min. Les passages du 29 et du 30/12 (planifiés) ont été coupés par ce délai pile à la
+    # publication, après ~89 min de travail (le dernier réussi avait pris 82 min). Aucun réseau en cause.
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
         with:
