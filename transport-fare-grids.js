@@ -732,6 +732,29 @@ function dernierTarif2026(leg,grids,day){
  return {amount:e.amount,currency:e.currency,network:e.network,validityMinutes:Number.isFinite(e.validityMinutes)?e.validityMinutes:null,aConfirmer:true,
   source:e.network+' · '+e.product+' · '+e.source+' (tarif 2026, vérifié le '+e.checkedAt+', à confirmer)'};
 }
+// Île-de-France : ticket unique Métro-Train-RER (métro, RER, Transilien, 2 h) et ticket Paris Région <> Aéroports.
+// Sources lues le 30/12/2026 : service-public.gouv.fr (actualité A18679) et iledefrance-mobilites.fr, grilles 2026 et 2027.
+// Gares hors Île-de-France desservies par ces lignes (département de la commune la plus proche, relevé sur les horaires
+// du dépôt, plus Malesherbes par prudence) : aucun prix. Lignes TER : aucun prix.
+const IDF_HORS=new Set(["auneau","bonneval","boran sur oise","bueil","champigny sur yonne","chantilly gouvieux","chartres","chateau thierry","chezy sur marne","creil","crepy en valois","dordives","dreux","epernon","etigny veron","ferrieres fontenay","gare de chantilly gouvieux","gare de ferrieres fontenay","jouy","la borne blanche","la ferte milon","la villette saint prest","lavilletertre","le plessis belleville","liancourt saint pierre","maintenon","malesherbes","marchezais broue","mareuil sur ourcq","montargis","nanteuil le haudouin","nogent l artaud charly","ormoy villers","orry la ville coye","pont sur yonne","precy sur oise","saint leu d esserent","saint piat","sens","vernon giverny","villeneuve la guyard","villeneuve sur yonne","voves"]);
+const IDF_TRAINS=['transilien_idf','idfm-idfm-1046','idfm-idfm-71'];
+const IDF_PRIX={'2026':[2.55,14],'2027':[2.60,14.90]};
+const IDF_RESEAU='Île-de-France · Métro-Train-RER';
+function idfRailFare(leg){
+ if(!leg||leg.kind==='walk'||typeof leg.departure!=='string')return null;
+ const id=String(leg.gtfsRaw?.networkId||leg.networkId||''),metro=leg.mode==='Métro';
+ if(!(metro&&/^idfm[_-]/.test(id))&&!((leg.mode==='Train'||leg.mode==='RER')&&IDF_TRAINS.includes(id)))return null;
+ if(/\bTER\b/i.test(String(leg.line||'')))return null;
+ const prix=IDF_PRIX[leg.departure.slice(0,4)];if(!prix)return null;
+ const nom=v=>String(typeof v==='string'?v:(v?.name||v?.stopName||''));
+ const cle=v=>nom(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ if(!nom(leg.from)||!nom(leg.to)||IDF_HORS.has(cle(leg.from))||IDF_HORS.has(cle(leg.to)))return null;
+ const aero=[leg.from,leg.to].some(v=>/^(?:roissypole )?aeroport\b|^orly [1-4]/.test(cle(v)));
+ const source='https://www.iledefrance-mobilites.fr/tarifs-titres-de-transport-en-commun';
+ if(aero)return {amount:prix[1],currency:'EUR',network:'Île-de-France · ticket Aéroports',validityMinutes:120,
+  combined:{amount:prix[1],covers:IDF_RESEAU,label:'ticket Paris Région <> Aéroports'},source:'Ticket Paris Région <> Aéroports, plein tarif · '+source};
+ return {amount:prix[0],currency:'EUR',network:IDF_RESEAU,validityMinutes:120,source:'Ticket Métro-Train-RER, plein tarif · '+source};
+}
 function fareFor(leg,grids){
  const inflex=distribusInflexFare(leg);if(inflex)return inflex;
  if(!Array.isArray(grids))grids=GRIDS;
@@ -744,6 +767,7 @@ function fareFor(leg,grids){
  const l274=line274Fare(leg);if(l274)return l274;
  const lm230=lemanMultizone230Fare(leg);if(lm230)return lm230;
  const z10=zone10Fare(leg);if(z10)return z10;
+ const idf=idfRailFare(leg);if(idf)return idf;
  if(!leg||leg.kind==='walk'||typeof leg.provider!=='string'||!leg.provider.trim())return null;
  // Official departmental GTFS agency names carry a REGION prefix.
  leg={...leg,provider:leg.provider.trim().replace(/^REGION\s*-\s*(?=cars\s+r[ée]gion\s+(?:ain|loire|haute[- ]savoie)$)/i,'')};
