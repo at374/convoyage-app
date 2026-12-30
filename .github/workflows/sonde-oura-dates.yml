@@ -15,8 +15,8 @@ jobs:
         run: |
           cat > sonde.py <<'PY'
           import csv, datetime, io, urllib.request, zipfile
-          for p in ['ANNONAY','ARLYSERE','PEAGExROUSSILLON','THIERS','MONTLUCON','PANODESDOMES','BONNEVILLE','TAM']:
-              u = 'https://api.oura3.cityway.fr/dataflow/offre-tc/download?provider=%s&dataFormat=GTFS&dataProfil=OPENDATA' % p
+          for p in ['LE37']:
+              u = 'https://transport.data.gouv.fr/resources/83725/download'
               try:
                   z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(u, timeout=90).read()))
                   R = lambda n: list(csv.DictReader(io.TextIOWrapper(z.open(n), 'utf-8-sig'))) if n in z.namelist() else []
