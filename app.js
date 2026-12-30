@@ -2019,6 +2019,12 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     etat.planResultat = res; afficherPlans(res);
     const r = $('pRes'); if (r) r.scrollIntoView({ block: 'start' });
   }
+  // 30/12/2026 (Laurent) : les propositions ouvertes le restent quand l’écran est redessiné ; rien n’est ouvert
+  // d’office, les transports ne sont cherchés que pour ce qu’il ouvre ; tri par prix ou par km entre missions.
+  const signaturePlan = pl => pl.etapes.map(e => e.mission.platform + '|' + e.mission.external_id).join('>');
+  const kmEntreMissions = pl => Math.round(pl.trajets.reduce((a, t) => a + (t.de.cle !== 'domicile' && t.vers.cle !== 'domicile' ? Number(t.km) || 0 : 0), 0));
+  const planOuverts = new Set();
+  function suivreOuverture(details, cle) { details.addEventListener('toggle', () => { if (details.open) planOuverts.add(cle); else planOuverts.delete(cle); }); }
   function afficherPlans(res) {
     const box = $('pRes'); if (!box) return;
     arreterVerifPlans();
@@ -2038,7 +2044,13 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const rond = v => Math.round(v).toLocaleString('fr-FR') + ' €';
     let cartePlan = null;
     const retraits = etat.plan?.retraits || [], avis = retraits.length ? '<div class="carte"><p>♻️ Planning recalculé : aucun transport trouvé pour ' + esc(retraits.join(', ')) + '. Ces liaisons sont écartées.</p></div>' : '';
-    box.innerHTML = reposFeries + avis + `<h2 class="mjTitre">${res.plans.length > 1 ? 'Tes ' + res.plans.length + ' meilleures propositions' : 'Ta meilleure proposition'}</h2>` + res.plans.map(cartePlan = (pl, ip) => {
+    res.nbPlans = res.nbPlans || res.plans.length;
+    if (etat.ouvrirPremier) { etat.ouvrirPremier = false; planOuverts.add(signaturePlan(res.plans[0])); }
+    const ordre = etat.plan?.ordre || 'reco';
+    const rangs = res.plans.slice(0, res.nbPlans).map((pl, i) => i);
+    if (ordre === 'prix') rangs.sort((a, b) => res.plans[b].net - res.plans[a].net);
+    else if (ordre === 'km') rangs.sort((a, b) => kmEntreMissions(res.plans[a]) - kmEntreMissions(res.plans[b]) || res.plans[b].net - res.plans[a].net);
+    cartePlan = (pl, ip) => {
       const etapesVilles = [domNom]; for (const e of pl.etapes) for (const v of [e.mission.from_city, e.mission.to_city]) if (v && v !== etapesVilles[etapesVilles.length - 1]) etapesVilles.push(v); if (etapesVilles[etapesVilles.length - 1] !== domNom) etapesVilles.push(domNom);
       const jours = PL.parJour(pl).map((j, ij) => {
         const lignes = j.lignes.map(l => {
@@ -2054,22 +2066,28 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         return `<h3 class="mjJour"><span>Jour ${ij + 1}</span> ${esc(new Date(j.t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }))}${(res.feries || []).some(f => f.date === new Date(j.t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' })) ? ' · 🎌 férié, repos' : ''}</h3><ol class="mjFrise">${lignes}</ol>`;
       }).join('');
       const tuile = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
-      return `<details class="carte mjPlan" id="plan${ip}"${ip === 0 ? ' open' : ''}><summary><span class="mjRang">${ip === 0 ? '⭐ Recommandée' : 'Proposition ' + (ip + 1)}</span><span class="mjNet">${esc(rond(pl.net))} <small>net estimé</small></span><span class="mjRoute">${etapesVilles.map(esc).join(' → ')}</span>
+      return `<details class="carte mjPlan" id="plan${ip}"${planOuverts.has(signaturePlan(pl)) ? ' open' : ''}><summary><span class="mjRang">${ip === 0 ? '⭐ Recommandée' : 'Proposition ' + (ip + 1)}</span><span class="mjNet">${esc(rond(pl.net))} <small>net estimé</small></span><span class="mjRoute">${etapesVilles.map(esc).join(' → ')}<br><small>${kmEntreMissions(pl)} km entre missions</small></span>
         <span class="mjTuiles">${tuile(pl.etapes.length, 'mission' + (pl.etapes.length > 1 ? 's' : ''))}${tuile(pl.nuits, 'nuit' + (pl.nuits > 1 ? 's' : '') + ' dehors')}${tuile(esc(rond(pl.parJour)), 'par jour')}${tuile(pl.parHeure != null ? esc(rond(pl.parHeure)) : '—', 'par heure')}</span></summary>
         ${pl.trajets.length ? `<button class="second mjVerif" type="button" data-verif-plan="${ip}">🔎 Vérifier les transports réels</button><div data-verif-bilan="${ip}">${verifBilanHtml(pl)}</div>` : ''}
         ${jours}
         <details class="mjCalcul"><summary>💶 Détail du calcul</summary><dl><dt>Prestations</dt><dd>${esc(euros(pl.prestations))}</dd><dt>Net des missions, cotisations et liaisons déduites</dt><dd>${esc(euros(pl.netMissions))}</dd><dt>Trajet de retour</dt><dd>− ${esc(euros(pl.retour.cout))}</dd>${pl.coutHotel > 0 ? `<dt>Hôtel</dt><dd>− ${esc(euros(pl.coutHotel))}</dd>` : ''}<dt><b>Net estimé</b></dt><dd><b>${esc(euros(pl.net))}</b></dd><dt>Travail et trajets</dt><dd>${esc(duree(pl.heures))}</dd><dt>Liaisons</dt><dd>≈ ${esc(Math.round(pl.liaisonKm))} km</dd></dl></details></details>`;
-    }).join('') + `<p class="doux">Estimation (distances à vol d’oiseau × 1,25, durées approximatives)${ecartes ? ' · écartées : ' + esc(ecartes) : ''}. Rien n’est réservé : prends chaque mission sur sa plateforme, en commençant par la plus proche.</p>`;
+    };
+    const boutonTri = (v, t) => '<button type="button" class="puce' + (ordre === v ? ' actif' : '') + '" data-mjtri="' + v + '" aria-pressed="' + (ordre === v) + '">' + t + '</button>';
+    box.innerHTML = reposFeries + avis + `<h2 class="mjTitre">${res.nbPlans > 1 ? 'Tes ' + res.nbPlans + ' meilleures propositions' : 'Ta meilleure proposition'}</h2>` + '<div class="puces" role="group" aria-label="Trier">' + boutonTri('reco', '⭐ Conseillé') + boutonTri('prix', '💶 Prix ↓') + boutonTri('km', '📏 Km entre') + '</div>' + rangs.map(i => cartePlan(res.plans[i], i)).join('') + `<p class="doux">Estimation (distances à vol d’oiseau × 1,25, durées approximatives)${ecartes ? ' · écartées : ' + esc(ecartes) : ''}. Rien n’est réservé : prends chaque mission sur sa plateforme, en commençant par la plus proche.</p>`;
     for (const b of box.querySelectorAll('[data-verif-plan]')) b.onclick = () => verifierPlan(res, Number(b.dataset.verifPlan), b);
     brancherVerifPlans(res);
+    for (const b of box.querySelectorAll('[data-mjtri]')) b.onclick = () => { etat.plan.ordre = b.dataset.mjtri; memoriser(); afficherPlans(res); };
     for (const b of box.querySelectorAll('[data-plan]')) b.onclick = () => { const pl = res.plans[Number(b.dataset.plan)], i = Number(b.dataset.etape); detail(pl.etapes[i].mission, i > 0 ? G.coordonnees(pl.etapes[i - 1].mission, 'destination') : null); };
-    // Les vrais horaires de transport se cherchent dès qu'un planning est ouvert.
+    // Les vrais horaires de transport se cherchent seulement quand un planning est ouvert.
     const autoVerif = (carte, ip) => {
       const lancer = () => { const b = carte.querySelector('[data-verif-plan]'); if (b && !b.disabled && carte.open && res.plans[ip].trajets.some(t => !t.verif || !['ok', 'aucun'].includes(t.verif.etat))) verifierPlan(res, ip, b); };
       carte.addEventListener('toggle', lancer); return lancer;
     };
-    const lanceurs = Array.from(box.querySelectorAll('.mjPlan'), (carte, ip) => autoVerif(carte, ip));
-    if (lanceurs[0]) lanceurs[0]();
+    for (const carte of box.querySelectorAll('.mjPlan')) {
+      const ip = Number(carte.id.slice(4)), lancer = autoVerif(carte, ip);
+      suivreOuverture(carte, signaturePlan(res.plans[ip]));
+      if (carte.open) lancer();
+    }
     afficherTousPlannings(res, box, cartePlan, autoVerif);
   }
   // 25/12/2026 : transports réels d'une proposition (mêmes moteurs, horaires et tarifs que la fiche mission).
@@ -2101,6 +2119,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     if (!ko.length || ko.length === pl.trajets.length || (p.retraits || []).length >= 12) return false;
     p.interdits = [...new Set([...(p.interdits || []), ...ko.map(t => t.de.cle + '>' + t.vers.cle)])];
     p.retraits = [...new Set([...(p.retraits || []), ...ko.map(t => t.de.nom + ' → ' + t.vers.nom)])];
+    etat.ouvrirPremier = planOuverts.has(signaturePlan(pl));
     calculerPlanning(); return true;
   }
   function arreterVerifPlans() { if (verifPlanSession) { const s = verifPlanSession; verifPlanSession = null; s.dispose(); } }
@@ -2208,12 +2227,14 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const zone = document.createElement('div'); zone.id = 'mjTous'; box.appendChild(zone);
     zone.innerHTML = '<h2 class="mjTitre">Tous les plannings possibles</h2><label for="pKmEntre">Kilomètres maximum entre deux missions</label><select id="pKmEntre">' +
       [10, 25, 50, 100, 200].map(k => '<option value="' + k + '"' + (k === T.kmMax ? ' selected' : '') + '>' + k + ' km</option>').join('') + '</select>' +
-      '<p class="doux">' + T.liste.length.toLocaleString('fr-FR') + ' planning' + (T.liste.length > 1 ? 's' : '') + ' d’au moins 2 missions, classés par kilomètres entre les missions.' +
+      '<p class="doux">' + T.liste.length.toLocaleString('fr-FR') + ' planning' + (T.liste.length > 1 ? 's' : '') + ' d’au moins 2 missions, classés ' + (etat.plan?.ordre === 'prix' ? 'par prix, du plus élevé au plus faible.' : 'par kilomètres entre les missions.') +
       (T.tronque ? ' <b>Liste incomplète</b> : trop de combinaisons ; complète seulement jusqu’à ' + T.completJusqua + ' mission' + (T.completJusqua > 1 ? 's' : '') + '. Réduis la distance ou la période.' : '') + '</p><div data-liste></div><button type="button" class="second" data-suite></button>';
     const liste = zone.querySelector('[data-liste]'), bouton = zone.querySelector('[data-suite]');
+    const classes = etat.plan?.ordre === 'prix' ? [...T.liste].sort((a, b) => b.net - a.net) : T.liste;
+    const cleTous = x => 'tous:' + x.etapes.map(m => m.platform + '|' + m.external_id).join('>');
     let n = 0;
     const plus = () => {
-      for (const x of T.liste.slice(n, n + 20)) {
+      for (const x of classes.slice(n, n + 20)) {
         const d = document.createElement('details'); d.className = 'carte misDetail';
         const villes = x.etapes.map(m => esc(m.from_city || '?') + ' → ' + esc(m.to_city || '?')).join(' · ');
         d.innerHTML = '<summary><b>' + x.kmEntre + ' km entre missions</b> · ' + x.etapes.length + ' missions · net ≈ ' + esc(euros(x.net)) + (x.nuits ? ' · ' + x.nuits + ' nuit' + (x.nuits > 1 ? 's' : '') : '') + '<br><small>' + villes + '</small></summary><div></div>';
@@ -2227,7 +2248,9 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
           for (const b of carte.querySelectorAll('[data-plan]')) b.onclick = () => { const pl = res.plans[ip], i = Number(b.dataset.etape); detail(pl.etapes[i].mission, i > 0 ? G.coordonnees(pl.etapes[i - 1].mission, 'destination') : null); };
           const lancer = autoVerif(carte, ip); carte.open = true; lancer();
         });
+        suivreOuverture(d, cleTous(x));
         liste.appendChild(d);
+        if (planOuverts.has(cleTous(x))) d.open = true;
       }
       n = Math.min(T.liste.length, n + 20);
       bouton.hidden = n >= T.liste.length; bouton.textContent = 'Voir plus (' + (T.liste.length - n).toLocaleString('fr-FR') + ' restants)';
