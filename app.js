@@ -228,9 +228,11 @@
   // V154 : taille du texte de toute l'application (A− / A+), mémorisée.
   (function () {
     const lire = () => { try { return Math.min(150, Math.max(80, Number(globalThis.CPAccount?.storage?.getItem('cp_zoom')) || 100)); } catch (_) { return 100; } };
-    const poser = p => { try { globalThis.CPAccount?.storage?.setItem('cp_zoom', String(p)); } catch (_) {} document.body.style.zoom = ''; for (const sel of ['#ecran', 'header.barre']) { const el = document.querySelector(sel); if (el) el.style.zoom = p / 100; } };   // le zoom ne touche pas la barre du bas (sinon elle sort de l'écran)
+    const poser = p => { try { globalThis.CPAccount?.storage?.setItem('cp_zoom', String(p)); } catch (_) {} document.body.style.zoom = ''; for (const sel of ['#ecran', 'header.barre', '#feuilleContenu']) { const el = document.querySelector(sel); if (el) el.style.zoom = p / 100; } };   // le zoom ne touche pas la barre du bas (sinon elle sort de l'écran)
     const monter = () => { const ref = document.getElementById('policeBtn'); if (!ref || document.getElementById('zoomMoins')) return; const mk = (id, txt, delta, titre) => { const b = document.createElement('button'); b.id = id; b.className = 'icone'; b.textContent = txt; b.title = titre; b.setAttribute('aria-label', titre); b.onclick = () => poser(Math.min(150, Math.max(80, lire() + delta))); return b; }; ref.parentNode.insertBefore(mk('zoomMoins', 'A−', -10, 'Réduire le texte'), ref); ref.parentNode.insertBefore(mk('zoomPlus', 'A+', 10, 'Agrandir le texte'), ref); };
-    const demarrer = () => { poser(lire()); monter(); };
+    // 30/12/2026 (Laurent, choix A) : A− / A+ agissent aussi sur les fiches et les transports ; la feuille s'arrête sous l'en-tête.
+    const mesurer = () => { const h = document.querySelector('header.barre'); if (!h || typeof ResizeObserver !== 'function') return; new ResizeObserver(() => document.documentElement.style.setProperty('--hbarre', Math.ceil(h.getBoundingClientRect().height) + 'px')).observe(h); };
+    const demarrer = () => { poser(lire()); monter(); mesurer(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
   })();
   // V154 : bandeau (application Android seulement) si les notifications ou la batterie « sans restriction » ne sont pas autorisées.

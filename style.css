@@ -931,3 +931,8 @@ html:root #feuilleContenu h2.ts-retour{background:#eaf3de;color:#27500a;border-c
 .cp-transport-direction > h3[role="button"]::after { content: '▲'; font-size: .8em; }
 .cp-transport-direction.replie > h3[role="button"]::after { content: '▼'; }
 .cp-transport-direction.replie > :not(h3):not(.cp-transport-route) { display: none !important; }
+
+/* 30/12/2026 : fiche ouverte, les boutons A− / A+ de l'en-tête restent utilisables (les autres restent inactifs). */
+body:has(#feuille:not([hidden])) header.barre{z-index:11}
+html:root body:has(#feuille:not([hidden])) header.barre button:not(#zoomMoins):not(#zoomPlus){pointer-events:none;opacity:.35}
+body:has(#feuille:not([hidden])) .feuilleBoite{max-height:min(88vh,calc(100vh - var(--hbarre,0px)))}
