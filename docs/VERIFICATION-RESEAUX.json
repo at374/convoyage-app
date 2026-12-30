@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-29T12:44:58.362Z",
- "ok": 1818,
- "expired": 4,
- "failed": 3,
+ "generatedAt": "2026-12-30T18:54:06.373Z",
+ "ok": 1822,
+ "expired": 3,
+ "failed": 4,
  "unchecked": 0,
- "total": 1825,
+ "total": 1829,
  "problems": [
   {
    "id": "pays_de_gex",
@@ -13,16 +13,16 @@
    "detail": "Dernière date de validité publiée : 20261212 ; aucun trajet validé"
   },
   {
+   "id": "aura-montbus",
+   "file": "reseau-urbain-mont-bus.zip",
+   "statut": "ÉCHEC",
+   "detail": "aucune course dans l’emprise sur 60 jours ni aux dates exceptionnelles futures ; services actifs : 0/12 courses ; arrêts dans emprise : 25/25 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20261231 ; emprise réelle : [45.49717, 6.043339, 45.507473, 6.074724]"
+  },
+  {
    "id": "colette-saisies",
    "file": "colette-saisies.zip",
    "statut": "EXPIRÉ",
    "detail": "Dernière date de validité publiée : 20260828 ; aucun trajet validé"
-  },
-  {
-   "id": "envibus_antibes",
-   "file": "envibus-antibes.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261220 ; aucun trajet validé"
   },
   {
    "id": "proximiti_bonneville",
@@ -40,13 +40,13 @@
    "id": "idfm-idfm-1046",
    "file": "idfm-idfm-1046.zip",
    "statut": "ÉCHEC",
-   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 154/548 courses ; arrêts dans emprise : 312/312 ; courses actives avec deux arrêts : 154 ; dernière date publiée : 20270127 ; emprise réelle : [48.00672778886036, 1.3710627915334217, 49.147958558429266, 3.4094551756509444]"
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 123/528 courses ; arrêts dans emprise : 312/312 ; courses actives avec deux arrêts : 123 ; dernière date publiée : 20270128 ; emprise réelle : [48.00672778886036, 1.3710627915334217, 49.147958558429266, 3.4094551756509444]"
   },
   {
    "id": "idfm-idfm-71",
    "file": "idfm-idfm-71.zip",
    "statut": "ÉCHEC",
-   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 467/1826 courses ; arrêts dans emprise : 250/250 ; courses actives avec deux arrêts : 467 ; dernière date publiée : 20270127 ; emprise réelle : [48.427506301897594, 2.007537675249471, 49.26428583193278, 2.7594994877417056]"
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 369/1760 courses ; arrêts dans emprise : 250/250 ; courses actives avec deux arrêts : 369 ; dernière date publiée : 20270128 ; emprise réelle : [48.427506301897594, 2.007537675249471, 49.26428583193278, 2.7594994877417056]"
   }
  ],
  "fareGaps": [
@@ -244,11 +244,6 @@
    "id": "aura-lva",
    "file": "reseau-urbain-l-va.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 48 ligne(s))"
-  },
-  {
-   "id": "aura-montbus",
-   "file": "reseau-urbain-mont-bus.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 1 ligne(s))"
   },
   {
    "id": "aura-montenbus",
@@ -833,7 +828,7 @@
   {
    "id": "fluo-grand-est-marne",
    "file": "reseau-interurbain-fluo-grand-est-marne-51.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 9 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 10 ligne(s))"
   },
   {
    "id": "fluo-grand-est-meurthe-moselle",
@@ -1918,7 +1913,7 @@
   {
    "id": "tbm_bordeaux",
    "file": "tbm-bordeaux.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 122 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 123 ligne(s))"
   },
   {
    "id": "tao_orleans",
@@ -1928,7 +1923,7 @@
   {
    "id": "idfm_paris",
    "file": "idfm-paris.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 271 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 272 ligne(s))"
   },
   {
    "id": "transilien_idf",
@@ -1978,7 +1973,7 @@
   {
    "id": "fluo-grand-est",
    "file": "fluo-grand-est.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 2163 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 2164 ligne(s))"
   },
   {
    "id": "idfm-idfm-1080",
@@ -2663,7 +2658,7 @@
   {
    "id": "jvmalin-remi-45",
    "file": "jvmalin-remi-45.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 51 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 77 ligne(s))"
   },
   {
    "id": "jvmalin-tao-orleans",
@@ -2938,7 +2933,7 @@
   {
    "id": "agglobus-rodez",
    "file": "agglobus-rodez.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 22 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 49 ligne(s))"
   },
   {
    "id": "mio-millau",
@@ -3033,7 +3028,7 @@
   {
    "id": "bretagne-aleop-cotes-armor",
    "file": "bretagne-aleop-cotes-armor.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 17 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 33 ligne(s))"
   },
   {
    "id": "bretagne-distribus-lamballe",
@@ -3113,7 +3108,7 @@
   {
    "id": "amp-referentiel",
    "file": "amp-referentiel.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 654 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 660 ligne(s))"
   }
  ]
 }
