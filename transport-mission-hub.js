@@ -977,6 +977,7 @@ function priceOf(j,fareFor){
  if(missingSources.length)return {status:'unknown',amounts,label:'Prix à confirmer',missingSources:[...new Set(missingSources)],
   partial:Object.keys(amounts).length?order(amounts).map(([c,v])=>fmt(v,c)).join(' + '):null,sources,legFares};
  const label=order(amounts).map(([c,v])=>fmt(v,c)).join(' + ')||'0,00 €';
+ if(legFares.some(f=>f&&f.plafond))return {status:'plafond',amounts,label:'au plus '+label,missingSources:[],sources:[...new Set(sources)],legFares};
  if(legFares.some(f=>f&&f.aConfirmer))return {status:'a_confirmer',amounts,label:label+' · tarif 2026, à confirmer',missingSources:[],sources:[...new Set(sources)],legFares};
  return {status:'verified',amounts,label,missingSources:[],sources:[...new Set(sources)],legFares};
 }
@@ -5845,6 +5846,7 @@ async function completeTerPrice(j){
  }
  if(missing.length)return null;
  sum=Math.round(sum*100)/100;
+ if(legFares.some(f=>f&&f.plafond))return {status:'plafond',amounts:{EUR:sum},label:'au plus '+sum.toFixed(2).replace('.',',')+' €',missingSources:[],sources:[...new Set([...(price.sources||[]),'Comparateur officiel TER'])],legFares};
  return {status:'verified',amounts:{EUR:sum},label:sum.toFixed(2).replace('.',',')+' €',missingSources:[],sources:[...new Set([...(price.sources||[]),'Comparateur officiel TER'])],legFares};
 }
 function terCheck(doc,c){
@@ -6641,7 +6643,7 @@ function card(doc,j,labels,expanded=false,task=null){
   // si cette ligne de direction n'a PAS été affichée (autres modes, ou bus sans direction distincte résolue),
   // pour que l'étiquette du tarif garde un contexte (mode + ligne) même seule.
   if(f&&finite(f.amount)&&f.amount>=0&&/^(EUR|CHF)$/.test(f.currency)&&f.source)
-   s.appendChild(el(doc,'small','cp-hub-leg-fare',(showedDirection?[l.provider]:[l.mode,l.line,l.provider]).filter(Boolean).join(' ')+' · '+(f.covered?'Correspondance incluse':'Tarif : '+f.amount.toFixed(2).replace('.',',')+(f.currency==='EUR'?' €':' CHF'))));
+   s.appendChild(el(doc,'small','cp-hub-leg-fare',(showedDirection?[l.provider]:[l.mode,l.line,l.provider]).filter(Boolean).join(' ')+' · '+(f.covered?'Correspondance incluse':(f.plafond?'Tarif : au plus ':'Tarif : ')+f.amount.toFixed(2).replace('.',',')+(f.currency==='EUR'?' €':' CHF'))));
  }
  s.appendChild(el(doc,'span','cp-hub-status',(j.feasible?'✅ ':j.scheduled?'🕒 ':'⚠️ ')+j.status+(j.slackMinutes!=null?' · '+(j.lateArrival?'retard '+durationText(j.latenessMinutes):j.deadlineEstimated?'avance avant fermeture estimée de l’agence ('+clock(j.deadlineMs)+')':'avance')+(j.lateArrival?'':' '+signedDurationText(j.slackMinutes))+' (marge '+durationText(j.marginMinutes)+')':'')));
  const walkLabels=missingWalkLabels(j,task);
@@ -6803,7 +6805,7 @@ function card(doc,j,labels,expanded=false,task=null){
    guide.appendChild(steps);li.appendChild(guide);
    }
   }
-  else{const f=j.price.legFares?.[legIndex]||null;if(f)li.appendChild(el(doc,'small',null,(f.covered?'Correspondance incluse':'Tarif : '+f.amount.toFixed(2).replace('.',',')+(f.currency==='EUR'?' €':' CHF'))+' · '+f.source));
+  else{const f=j.price.legFares?.[legIndex]||null;if(f)li.appendChild(el(doc,'small',null,(f.covered?'Correspondance incluse':(f.plafond?'Tarif : au plus ':'Tarif : ')+f.amount.toFixed(2).replace('.',',')+(f.currency==='EUR'?' €':' CHF'))+' · '+f.source));
    // Le carnet rechargeable Ondéa est utilisable sur les lignes 400–419, contrairement au M-ticket.
    // Ne pas présenter son prix d'achat comme le coût d'un trajet unique.
    if(!f&&/^ond[ée]a\b/i.test(String(l.provider||''))&&/^(?:40\d|41\d)$/.test(String(l.line||'').trim()))

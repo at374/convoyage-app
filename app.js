@@ -2190,7 +2190,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const duree = x => { const n = Math.round(x * 60); return n < 60 ? n + ' min' : Math.floor(n / 60) + ' h' + (n % 60 ? ' ' + String(n % 60).padStart(2, '0') : ''); };
     const heures = j ? (Date.parse(j.arrival) - Date.parse(j.departure)) / 3600000 : t.heures;
     const modes = [...new Set((j?.legs || []).filter(l => l.kind !== 'walk' && l.mode !== 'walk').map(l => (MODES_FRISE[l.kind === 'scooter' ? l.kind : l.mode] || ['🚏'])[0]))].join(' ');
-    const note = j ? (modes ? modes + ' · ' : '') + (prix != null ? (prix === 0 ? 'Gratuit' : euros(prix)) : j.price?.status === 'a_confirmer' ? j.price.label : 'prix à confirmer') + (j.feasible ? '' : j.toVerify ? ' · ⚠️ à vérifier' : ' · horaire à confirmer')
+    const note = j ? (modes ? modes + ' · ' : '') + (prix != null ? (prix === 0 ? 'Gratuit' : euros(prix)) : ['a_confirmer', 'plafond'].includes(j.price?.status) ? j.price.label : 'prix à confirmer') + (j.feasible ? '' : j.toVerify ? ' · ⚠️ à vérifier' : ' · horaire à confirmer')
       : !v ? 'Horaire estimé, à vérifier' : v.etat === 'aucun' ? 'Horaire estimé' : v.etat === 'recherche' ? '⏳ recherche…' : '⏳ en attente';
     const autreJour = !!j && Number.isFinite(t.plusTot) && partPlusTard(t, PL.jourParis(t.plusTot));
     const bloc = (autreJour ? '<span class="mjMarche">🌙 <b>Départ le lendemain, ' + esc(jourDepartNuit(depart)) + '</b> (nuit à ' + esc(t.de?.nom || '?') + ')</span>' : '') +
@@ -2206,7 +2206,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       autres.map(a => '<div class="mjAutre"><p class="mjTr">' + horaireTransport(a) + '</p>' + friseTransport(t, a.legs || [], '') + arretsTransport(a) + motifsTransport(a) + '</div>').join('') + '</details>' + (v.etat === 'recherche' ? '<p class="doux">Recherche d’autres horaires…</p>' : '');
   }
   function horaireTransport(j) {
-    const p = euroVerifie(j), am = j.price?.status === 'verified' ? Object.entries(j.price.amounts || {}).map(([c, x]) => x + ' ' + c).join(' + ') : j.price?.status === 'a_confirmer' ? j.price.label : '';
+    const p = euroVerifie(j), am = j.price?.status === 'verified' ? Object.entries(j.price.amounts || {}).map(([c, x]) => x + ' ' + c).join(' + ') : ['a_confirmer', 'plafond'].includes(j.price?.status) ? j.price.label : '';
     const h = x => new Date(x).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }), jour = x => new Date(x).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', timeZone: 'Europe/Paris' });
     return (j.feasible ? '✅' : j.toVerify ? '⚠️' : '🕒') + ' <b>' + esc(jour(j.departure) + ' ' + h(j.departure) + ' → ' + (jour(j.arrival) !== jour(j.departure) ? jour(j.arrival) + ' ' : '') + h(j.arrival)) + '</b>' + (p != null || am ? ' · ' + esc(p != null ? (p === 0 ? 'Gratuit' : euros(p)) : am) : ' · prix à confirmer') + (j.feasible ? '' : ' · à confirmer');
   }
@@ -3043,7 +3043,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
           if(!check)continue;
           const pickup=check.pickup;
           const confirmed=check.horairesConfirmes===true&&j.feasible&&x.dureeAvantConfirmee&&x.dureeCibleConfirmee;
-          const price=j.price?.status==='free'?' · Gratuit':j.price?.status==='verified'? ' · '+Object.entries(j.price.amounts||{}).map(([c,n])=>n+' '+c).join(' + '):j.price?.status==='a_confirmer'?' · '+j.price.label:' · Prix à confirmer';
+          const price=j.price?.status==='free'?' · Gratuit':j.price?.status==='verified'? ' · '+Object.entries(j.price.amounts||{}).map(([c,n])=>n+' '+c).join(' + '):['a_confirmer','plafond'].includes(j.price?.status)?' · '+j.price.label:' · Prix à confirmer';
           line.textContent=p.labels.join(' / ')+' : '+fmtDate(j.departure)+' → '+fmtDate(j.arrival)+price+' · Prise en charge '+fmtDate(new Date(pickup).toISOString())+' · Livraison prévue '+fmtDate(new Date(check.delivery).toISOString())+' · '+(confirmed?'Jonction compatible (hors approche domicile et retour)': 'À vérifier — enchaînement non confirmé')+(check.horairesConfirmes?'':' · Horaires d’ouverture à vérifier');
           host.appendChild(line);
           if(!dayChoice||confirmed&&!dayChoice.confirmed)dayChoice={check,confirmed};

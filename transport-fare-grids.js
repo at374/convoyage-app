@@ -755,7 +755,23 @@ function idfRailFare(leg){
   combined:{amount:prix[1],covers:IDF_RESEAU,label:'ticket Paris Région <> Aéroports'},source:'Ticket Paris Région <> Aéroports, plein tarif · '+source};
  return {amount:prix[0],currency:'EUR',network:IDF_RESEAU,validityMinutes:120,source:'Ticket Métro-Train-RER, plein tarif · '+source};
 }
+// 30/12/2026 (Laurent : « oui ») : TGV INOUI, OUIGO, Intercités → prix maximum officiel du plein tarif en 2de classe.
+let plafonds=null;
+function setPlafonds(d){plafonds=d;}
+function cleGare(v){return String(typeof v==='string'?v:(v?.name||v?.stopName||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()
+ .replace(/[^A-Z0-9]+/g,' ').replace(/\bHALL\b|\bET\b|\b\d+\b/g,' ').replace(/\bSAINTE?\b/g,m=>m.length>5?'STE':'ST').replace(/\s+/g,' ').trim();}
+function plafondSncf(leg){
+ if(!plafonds||!leg||leg.kind==='walk'||leg.mode!=='Train'||typeof leg.departure!=='string')return null;
+ const txt=[leg.line,leg.provider,leg.gtfsRaw?.from,leg.gtfsRaw?.routeId].filter(Boolean).join(' ');
+ if(/lyria|l[ée]man|eurostar|trenitalia|renfe|\bTER\b/i.test(txt))return null;
+ const marque=/ouigo/i.test(txt)?(/classique/i.test(txt)?'ouigoClassique':'ouigo'):/inoui/i.test(txt)?'inoui':/intercit/i.test(txt)?'intercites':null;
+ const t=marque&&plafonds[marque];if(!t||!t.depuis||leg.departure.slice(0,10)<t.depuis)return null;
+ const amount=t.prix[[cleGare(leg.from),cleGare(leg.to)].sort().join('|')];if(!(amount>0))return null;
+ const nom={inoui:'TGV INOUI',ouigo:'OUIGO',ouigoClassique:'OUIGO Train Classique',intercites:'Intercités'}[marque];
+ return {amount,currency:'EUR',network:nom,plafond:true,validityMinutes:null,source:nom+' · prix maximum officiel, plein tarif 2de classe · '+plafonds.source};
+}
 function fareFor(leg,grids){
+ const plafond=plafondSncf(leg);if(plafond)return plafond;
  const inflex=distribusInflexFare(leg);if(inflex)return inflex;
  if(!Array.isArray(grids))grids=GRIDS;
  const zoned=officialZoneFare(leg);if(zoned)return zoned;
@@ -812,7 +828,9 @@ function weekendOuFerie(day){
   paques=Date.UTC(y,Math.floor((h+l-7*m+114)/31)-1,((h+l-7*m+114)%31)+1,12);
  return [1,39,50].some(n=>paques+n*864e5===d.getTime());
 }
-const api={GRIDS,fareFor,weekendOuFerie,valid,officialZoneFare,lemanPassFare,startInterzoneFare,startZoneFare,zone10Fare,line272Fare,line272Locality,line274Fare,lemanMultizone230Fare,stationKey};
+const api={GRIDS,fareFor,setPlafonds,cleGare,plafondSncf,weekendOuFerie,valid,officialZoneFare,lemanPassFare,startInterzoneFare,startZoneFare,zone10Fare,line272Fare,line272Locality,line274Fare,lemanMultizone230Fare,stationKey};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportFareGrids=api;
+if(root.document&&typeof root.fetch==='function')
+ root.fetch('data/plafonds-sncf.json?j='+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).then(d=>{if(d)setPlafonds(d);}).catch(()=>{});
 })(typeof window!=='undefined'?window:globalThis);
