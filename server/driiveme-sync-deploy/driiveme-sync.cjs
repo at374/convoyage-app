@@ -402,18 +402,34 @@ async function dmVille(page, codeDep, cache) {
 // pas de département ici, la ville elle-même est le pivot (villeDuPays filtre par drapeau pays plutôt que
 // par chefLieu de département). Mêmes codes HTTP traités de la même façon (401 → reconnexion, 403/429 →
 // pause progressive anti-Cloudflare).
+// DriiveMe ne connaît pas toujours le nom français d'une ville étrangère : on essaie aussi son nom sur place.
+const NOMS_LOCAUX = {
+  'Bâle': ['Basel'], 'Bienne': ['Biel'], 'Sarrebruck': ['Saarbrücken'], 'Bade-Bade': ['Baden-Baden'],
+  'Fribourg-en-Brisgau': ['Freiburg'], 'Turin': ['Torino'], 'Aoste': ['Aosta'], 'Vintimille': ['Ventimiglia'],
+  'Coni': ['Cuneo'], 'Suse': ['Susa'], 'Gérone': ['Girona'], 'Saint-Sébastien': ['San Sebastian'],
+  'Figueras': ['Figueres'], 'Pampelune': ['Pamplona'], 'Andorre-la-Vieille': ['Andorra la Vella'],
+};
 async function dmVilleEtranger(page, codePays, nomVille, cache) {
   const cle = codePays + ':' + nomVille;
   if (cache[cle]) return cache[cle];
+  const propositions = [];
+  for (const [i, nom] of [nomVille, ...(NOMS_LOCAUX[nomVille] || [])].entries()) {
+    if (i) await sleepAvecGigue(PAUSE_PAGE_MS);
+    const v = await chercherVilleEtrangere(page, codePays, nom, propositions);
+    if (v) { cache[cle] = { id: v.id, nom: v.nom }; return cache[cle]; }
+  }
+  console.log(`[driiveme-sync] ville inconnue de DriiveMe : ${nomVille} (${codePays}), non lue · propositions : ${propositions.slice(0, 5).join(', ') || 'aucune'}`);
+  return null;
+}
+async function chercherVilleEtrangere(page, codePays, nomVille, propositions) {
   const r = await dmFetch(page, '/fr-FR/search/cities', { method: 'POST', body: 'query=' + encodeURIComponent(nomVille) });
   if (r.statut === 401) { const e = new Error('non connecté à DriiveMe'); e.connexion = true; throw e; }
   if (r.statut === 403 || r.statut === 429) { const e = new Error('DriiveMe refuse les lectures (HTTP ' + r.statut + ', recherche de la ville ' + nomVille + ') : pause avant le prochain essai'); e.bloque = true; throw e; }
   if (r.statut < 200 || r.statut >= 300) throw new Error('HTTP ' + r.statut + ' (recherche de la ville ' + nomVille + ')');
   let j = null; try { j = JSON.parse(r.texte); } catch (_) { throw new Error('réponse illisible (recherche de la ville ' + nomVille + ')'); }
-  const v = CPDriiveMe.villeDuPays(CPDriiveMe.villes(j), codePays, nomVille, CPGeo.norm);
-  if (!v) return null;
-  cache[cle] = { id: v.id, nom: v.nom };
-  return cache[cle];
+  const liste = CPDriiveMe.villes(j);
+  for (const x of liste.slice(0, 3)) propositions.push(x.nom + ' [' + (x.pays || '?') + ']');
+  return CPDriiveMe.villeDuPays(liste, codePays, nomVille, CPGeo.norm);
 }
 async function dmPages(page, cote, idVille) {
   const url = env('SUPABASE_URL'), key = env('SUPABASE_SERVICE_ROLE_KEY'), userId = env('DRIIVEME_USER_ID');
@@ -507,7 +523,8 @@ async function traiterLotEtranger(page, aLire, villeCache) {
   for (const pas of aLire) {
     try {
       const v = await dmVilleEtranger(page, pas.pays, pas.ville, villeCache);
-      if (!v) { statut = 'partiel'; detail = 'ville introuvable : ' + pas.ville + ' (' + pas.pays + ')'; seulementCouvertureNonConfirmee = false; continue; }
+      // Une ville que DriiveMe ne propose pas n'a rien à lire : ce n'est pas une lecture ratée.
+      if (!v) { depsOk++; continue; }
       const x = await dmPages(page, pas.cote, v.id);
       if (x.complet) depsOk++;
       else { statut = 'partiel'; detail = (pas.cote === 'arrivee' ? 'arrivée' : 'départ') + ' ' + pas.ville + ' (' + pas.pays + ') : liste incomplète'; }
@@ -677,6 +694,7 @@ async function runSync() {
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-blink-features=AutomationControlled'] });
   let missionsBucket = {}, villeCache = {};
   let statut = 'ok', detail = null, depsOk = 0, connexion = false, cloudflareBloque = false;
+  let statutAutres = 'ok'; // région prioritaire et étranger : affiché, mais sans effet sur le cycle national
   // 22/12/2026 : cf. commentaire dans traiterLot() — fusionné (ET logique) avec les lots région/étranger et
   // mis à `false` par les mêmes genres de vraies pannes que `statut='erreur'/'partiel'` ailleurs dans cette
   // fonction (échec général, purge par échéance/ancienneté échouée) ; n'affecte que sources_etat.ok ci-dessous.
@@ -755,7 +773,7 @@ async function runSync() {
       passesReussies = passesReussies.concat(resultatRegion.passesReussies);
       if (resultatRegion.cloudflareBloque) cloudflareBloque = true;
       if (resultatRegion.connexionPerdue) connexion = true;
-      if (resultatRegion.statut !== 'ok' && statut === 'ok') statut = 'partiel';
+      if (resultatRegion.statut !== 'ok') statutAutres = 'partiel';
       if (!resultatRegion.seulementCouvertureNonConfirmee) seulementCouvertureNonConfirmee = false;
       console.log(`[driiveme-sync] lot région ${REGION_PRIORITAIRE} ${curRegion0}-${(curRegion0 + aRegion.length - 1) % passesRegion.length} (sur ${passesRegion.length}) : ${depsOkRegion}/${aRegion.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
     }
@@ -771,7 +789,7 @@ async function runSync() {
       Object.assign(missionsBucket, resultatEtranger.missionsBucket);
       if (resultatEtranger.cloudflareBloque) cloudflareBloque = true;
       if (resultatEtranger.connexionPerdue) connexion = true;
-      if (resultatEtranger.statut !== 'ok' && statut === 'ok') statut = 'partiel';
+      if (resultatEtranger.statut !== 'ok') statutAutres = 'partiel';
       if (!resultatEtranger.seulementCouvertureNonConfirmee) seulementCouvertureNonConfirmee = false;
       console.log(`[driiveme-sync] lot étranger ${curEtranger0}-${(curEtranger0 + aEtranger.length - 1) % passesEtranger.length} (sur ${passesEtranger.length}, pays actifs : ${paysActifs.join(',') || 'aucun'}) : ${resultatEtranger.depsOk}/${aEtranger.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
     }
@@ -1019,7 +1037,9 @@ async function runSync() {
   // le même lot une fois reconnecté, pour ne pas sauter des départements pendant la coupure).
   const curseurSuivant = connexion ? cur0 : (cur0 + aLire.length) % passes.length;
   if (!connexion) await ecrireCurseur(SUPABASE_URL, SERVICE_KEY, USER_ID, curseurSuivant);
+  // Seul le tour national décide si le cycle est purgeable : un souci en région prioritaire ou à l'étranger ne l'annule pas.
   if (depsOk !== aLire.length || statut !== 'ok') cycleFailed = true;
+  if (statutAutres !== 'ok' && statut === 'ok') statut = 'partiel';
 
   // Curseur régional : avance uniquement si on a effectivement pu le lire ce tour-ci (jamais si la session
   // a sauté avant ou pendant, ni s'il n'y a aucun département dans cette région — code inconnu ou désactivée).
