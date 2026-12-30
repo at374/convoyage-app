@@ -1,7 +1,7 @@
 // Convoyage Ultra — prix TER Auvergne-Rhône-Alpes, Bretagne et Occitanie (fonction Supabase Edge, Deno).
 // Interroge le comparateur officiel de la Région pour un trajet, réservé aux abonnés connectés.
 // Destinations fixes, gares vérifiées dans sa liste, rien n'est journalisé ni écrit en base.
-import { CARTES, gares, normaliser, prix } from "./parse.mjs";
+import { CARTES, gares, normaliser, prix, trouverGare } from "./parse.mjs";
 import { cleGare, DEPARTEMENTS_BRETONS, garesBretagne, jeton, prixBretagne } from "./bretagne.mjs";
 import { DEPARTEMENTS_OCCITANS, garesOccitanie, prixOccitanie } from "./occitanie.mjs";
 
@@ -124,7 +124,7 @@ Deno.serve(async (req: Request) => {
     if (DEPARTEMENTS_BRETONS.includes(dd) && DEPARTEMENTS_BRETONS.includes(dv)) return reponse(await bretagne(de, vers));
     if (DEPARTEMENTS_OCCITANS.includes(dd) && DEPARTEMENTS_OCCITANS.includes(dv)) return reponse(await occitanie(de, vers));
     if (!liste || Date.now() - liste.a > DUREE) liste = { a: Date.now(), v: gares(await lire("/")) };
-    const depart = liste.v.get(de), arrivee = liste.v.get(vers);
+    const depart = trouverGare(liste.v, de), arrivee = trouverGare(liste.v, vers);
     if (!depart || !arrivee) return reponse({ prix: [], raison: "gare absente du comparateur" });
     const carte = Object.hasOwn(CARTES, String(d.carte)) ? CARTES[String(d.carte) as keyof typeof CARTES] : null;
     const resultat = await chercher(depart, arrivee, periode, carte?.profile ?? "3", carte?.card ?? "");

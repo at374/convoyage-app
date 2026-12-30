@@ -10,6 +10,33 @@ export function gares(html) {
   return out;
 }
 
+// Les horaires et le comparateur n'écrivent pas toujours une gare pareil. Équivalences relevées le 30/12/2026 sur la
+// liste du comparateur, à gauche le nom des horaires SNCF. Une gare absente de cette liste reste sans prix.
+const AUTRES_NOMS = {
+  "BELLEGARDE": "BELLEGARDE GARE", "BRION MONTREAL LA CLUSE GARE": "BRION MONTREAL LA CLUSE",
+  "CHAMALIERES SUR LOIRE": "CHAMALIERES (43)", "CHAMBERY": "CHAMBERY CHALLES LES EAUX",
+  "CHAMONIX AIGUILLE DU MIDI": "CHAMONIX AIGUILLE MIDI", "CHESSY": "CHESSY RHONE", "CLUSES": "CLUSES 74",
+  "FRAISSES UNIEUX": "FRAISSE UNIEUX", "GENEVE": "GENEVE VOYAGEURS", "GENEVE CORNAVIN": "GENEVE VOYAGEURS",
+  "LA CHAMBRE": "ST AVRE - LA CHAMBRE", "LA LECHERE LES BAINS PETIT COEUR": "PETIT COEUR LA LECHERE L BAINS",
+  "MACON": "MACON VILLE", "MONTELIMAR": "MONTELIMAR GARE SNCF", "MOUTIERS SALINS BRIDES LES B": "MOUTIERS SALINS BRIDES L BAINS",
+  "NURIEUX GARE": "NURIEUX", "PONT DE CLAIX L ETOILE": "PONT DE CLAIX", "PONTCHARRA SUR BREDA": "PONTCHARRA SUR BREDA ALLEVARD",
+  "PRINGY": "PRINGY HAUTE SAVOIE", "ROMANECHE THORINS MAISON BLANCHE": "ROMANECHE THORINS",
+  "ST GERVAIS LES BAINS LE FAYET": "ST GERVAIS LES BAINS LE FA", "ST MARCELLIN": "ST MARCELLIN ISERE",
+  "TAIN L HERMITAGE TOURNON": "TAIN",
+};
+const cleNom = (s) => normaliser(s).replace(/^GARE (?:SNCF )?(?:DE |D )?/, "").replace(/\bSAINTE\b/g, "STE").replace(/\bSAINT\b/g, "ST");
+const PAR_CLE = new Map(Object.entries(AUTRES_NOMS).map(([k, v]) => [cleNom(k), v]));
+
+// Nom du comparateur pour une gare : le même nom d'abord, puis Saint/St et « Gare de », puis les équivalences.
+export function trouverGare(liste, nom) {
+  const exact = liste.get(normaliser(nom));
+  if (exact) return exact;
+  const cle = cleNom(nom), autre = PAR_CLE.get(cle);
+  if (autre) return liste.get(normaliser(autre));
+  const trouves = [...liste].filter(([k]) => cleNom(k) === cle);
+  return trouves.length === 1 ? trouves[0][1] : undefined;
+}
+
 // Cartes régionales que le comparateur sait calculer (valeurs de son formulaire).
 export const CARTES = {
   illico_liberte: { card: "1", profile: "3" }, illico_liberte_jeunes: { card: "2", profile: "2" },
