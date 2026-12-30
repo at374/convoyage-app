@@ -2021,6 +2021,10 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   }
   // 30/12/2026 (Laurent) : les propositions ouvertes le restent quand l’écran est redessiné ; rien n’est ouvert
   // d’office, les transports ne sont cherchés que pour ce qu’il ouvre ; tri par prix ou par km entre missions.
+  // Tri Multi Jours (style C choisi par Laurent le 30/12/2026) : sens naturel au 1er appui, inverse au 2e, conseillé au 3e.
+  const TRIS_MJ = { prix: ['€ Prix', -1], km: ['📏 Km', 1], missions: ['🚗 Missions', -1], nuits: ['🌙 Nuits', 1] };
+  const sensTri = (ordre, inverse) => TRIS_MJ[ordre] ? TRIS_MJ[ordre][1] * (inverse ? -1 : 1) : 0;
+  const comparerTri = (ordre, inverse, a, b) => TRIS_MJ[ordre] ? sensTri(ordre, inverse) * (a[ordre] - b[ordre]) || b.prix - a.prix : 0;
   const signaturePlan = pl => pl.etapes.map(e => e.mission.platform + '|' + e.mission.external_id).join('>');
   const kmEntreMissions = pl => Math.round(pl.trajets.reduce((a, t) => a + (t.de.cle !== 'domicile' && t.vers.cle !== 'domicile' ? Number(t.km) || 0 : 0), 0));
   const planOuverts = new Set();
@@ -2048,8 +2052,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     if (etat.ouvrirPremier) { etat.ouvrirPremier = false; planOuverts.add(signaturePlan(res.plans[0])); }
     const ordre = etat.plan?.ordre || 'reco';
     const rangs = res.plans.slice(0, res.nbPlans).map((pl, i) => i);
-    if (ordre === 'prix') rangs.sort((a, b) => res.plans[b].net - res.plans[a].net);
-    else if (ordre === 'km') rangs.sort((a, b) => kmEntreMissions(res.plans[a]) - kmEntreMissions(res.plans[b]) || res.plans[b].net - res.plans[a].net);
+    const inverse = !!etat.plan?.inverse, valeurs = pl => ({ prix: pl.net, km: kmEntreMissions(pl), missions: pl.etapes.length, nuits: pl.nuits });
+    rangs.sort((a, b) => comparerTri(ordre, inverse, valeurs(res.plans[a]), valeurs(res.plans[b])));
     cartePlan = (pl, ip) => {
       const etapesVilles = [domNom]; for (const e of pl.etapes) for (const v of [e.mission.from_city, e.mission.to_city]) if (v && v !== etapesVilles[etapesVilles.length - 1]) etapesVilles.push(v); if (etapesVilles[etapesVilles.length - 1] !== domNom) etapesVilles.push(domNom);
       const jours = PL.parJour(pl).map((j, ij) => {
@@ -2072,11 +2076,15 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         ${jours}
         <details class="mjCalcul"><summary>💶 Détail du calcul</summary><dl><dt>Prestations</dt><dd>${esc(euros(pl.prestations))}</dd><dt>Net des missions, cotisations et liaisons déduites</dt><dd>${esc(euros(pl.netMissions))}</dd><dt>Trajet de retour</dt><dd>− ${esc(euros(pl.retour.cout))}</dd>${pl.coutHotel > 0 ? `<dt>Hôtel</dt><dd>− ${esc(euros(pl.coutHotel))}</dd>` : ''}<dt><b>Net estimé</b></dt><dd><b>${esc(euros(pl.net))}</b></dd><dt>Travail et trajets</dt><dd>${esc(duree(pl.heures))}</dd><dt>Liaisons</dt><dd>≈ ${esc(Math.round(pl.liaisonKm))} km</dd></dl></details></details>`;
     };
-    const boutonTri = (v, t) => '<button type="button" class="puce' + (ordre === v ? ' actif' : '') + '" data-mjtri="' + v + '" aria-pressed="' + (ordre === v) + '">' + t + '</button>';
-    box.innerHTML = reposFeries + avis + `<h2 class="mjTitre">${res.nbPlans > 1 ? 'Tes ' + res.nbPlans + ' meilleures propositions' : 'Ta meilleure proposition'}</h2>` + '<div class="puces" role="group" aria-label="Trier">' + boutonTri('reco', '⭐ Conseillé') + boutonTri('prix', '💶 Prix ↓') + boutonTri('km', '📏 Km entre') + '</div>' + rangs.map(i => cartePlan(res.plans[i], i)).join('') + `<p class="doux">Estimation (distances à vol d’oiseau × 1,25, durées approximatives)${ecartes ? ' · écartées : ' + esc(ecartes) : ''}. Rien n’est réservé : prends chaque mission sur sa plateforme, en commençant par la plus proche.</p>`;
+    const boutonTri = v => '<button type="button" class="puce' + (ordre === v ? ' actif' : '') + '" data-mjtri="' + v + '" aria-pressed="' + (ordre === v) + '">' + TRIS_MJ[v][0] + (ordre === v ? (sensTri(v, inverse) > 0 ? ' ↑' : ' ↓') : '') + '</button>';
+    box.innerHTML = reposFeries + avis + `<h2 class="mjTitre">${res.nbPlans > 1 ? 'Tes ' + res.nbPlans + ' meilleures propositions' : 'Ta meilleure proposition'}</h2>` + '<div class="puces" role="group" aria-label="Trier">' + Object.keys(TRIS_MJ).map(boutonTri).join('') + '</div><p class="doux">' + (ordre === 'reco' || !TRIS_MJ[ordre] ? '⭐ Ordre conseillé.' : '2e appui : sens inverse · 3e appui : retour à l’ordre conseillé.') + '</p>' + rangs.map(i => cartePlan(res.plans[i], i)).join('') + `<p class="doux">Estimation (distances à vol d’oiseau × 1,25, durées approximatives)${ecartes ? ' · écartées : ' + esc(ecartes) : ''}. Rien n’est réservé : prends chaque mission sur sa plateforme, en commençant par la plus proche.</p>`;
     for (const b of box.querySelectorAll('[data-verif-plan]')) b.onclick = () => verifierPlan(res, Number(b.dataset.verifPlan), b);
     brancherVerifPlans(res);
-    for (const b of box.querySelectorAll('[data-mjtri]')) b.onclick = () => { etat.plan.ordre = b.dataset.mjtri; memoriser(); afficherPlans(res); };
+    for (const b of box.querySelectorAll('[data-mjtri]')) b.onclick = () => {
+      const v = b.dataset.mjtri;
+      if (etat.plan.ordre !== v) { etat.plan.ordre = v; etat.plan.inverse = false; } else if (!etat.plan.inverse) etat.plan.inverse = true; else { etat.plan.ordre = 'reco'; etat.plan.inverse = false; }
+      memoriser(); afficherPlans(res);
+    };
     for (const b of box.querySelectorAll('[data-plan]')) b.onclick = () => { const pl = res.plans[Number(b.dataset.plan)], i = Number(b.dataset.etape); detail(pl.etapes[i].mission, i > 0 ? G.coordonnees(pl.etapes[i - 1].mission, 'destination') : null); };
     // Les vrais horaires de transport se cherchent seulement quand un planning est ouvert.
     const autoVerif = (carte, ip) => {
@@ -2227,10 +2235,11 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const zone = document.createElement('div'); zone.id = 'mjTous'; box.appendChild(zone);
     zone.innerHTML = '<h2 class="mjTitre">Tous les plannings possibles</h2><label for="pKmEntre">Kilomètres maximum entre deux missions</label><select id="pKmEntre">' +
       [10, 25, 50, 100, 200].map(k => '<option value="' + k + '"' + (k === T.kmMax ? ' selected' : '') + '>' + k + ' km</option>').join('') + '</select>' +
-      '<p class="doux">' + T.liste.length.toLocaleString('fr-FR') + ' planning' + (T.liste.length > 1 ? 's' : '') + ' d’au moins 2 missions, classés ' + (etat.plan?.ordre === 'prix' ? 'par prix, du plus élevé au plus faible.' : 'par kilomètres entre les missions.') +
+      '<p class="doux">' + T.liste.length.toLocaleString('fr-FR') + ' planning' + (T.liste.length > 1 ? 's' : '') + ' d’au moins 2 missions, classés ' + ({ prix: 'par prix', km: 'par kilomètres entre les missions', missions: 'par nombre de missions', nuits: 'par nuits dehors' }[etat.plan?.ordre] ? { prix: 'par prix', km: 'par kilomètres entre les missions', missions: 'par nombre de missions', nuits: 'par nuits dehors' }[etat.plan.ordre] + (sensTri(etat.plan.ordre, etat.plan.inverse) > 0 ? ', du plus petit au plus grand.' : ', du plus grand au plus petit.') : 'par kilomètres entre les missions.') +
       (T.tronque ? ' <b>Liste incomplète</b> : trop de combinaisons ; complète seulement jusqu’à ' + T.completJusqua + ' mission' + (T.completJusqua > 1 ? 's' : '') + '. Réduis la distance ou la période.' : '') + '</p><div data-liste></div><button type="button" class="second" data-suite></button>';
     const liste = zone.querySelector('[data-liste]'), bouton = zone.querySelector('[data-suite]');
-    const classes = etat.plan?.ordre === 'prix' ? [...T.liste].sort((a, b) => b.net - a.net) : T.liste;
+    const valeursTous = x => ({ prix: x.net, km: x.kmEntre, missions: x.etapes.length, nuits: x.nuits });
+    const classes = TRIS_MJ[etat.plan?.ordre] ? [...T.liste].sort((a, b) => comparerTri(etat.plan.ordre, etat.plan.inverse, valeursTous(a), valeursTous(b))) : T.liste;
     const cleTous = x => 'tous:' + x.etapes.map(m => m.platform + '|' + m.external_id).join('>');
     let n = 0;
     const plus = () => {
