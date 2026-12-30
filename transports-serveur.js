@@ -10,8 +10,19 @@
     if (!donnees?.views) return null;
     const copie = JSON.parse(JSON.stringify(donnees));
     delete copie.endpointHistory; delete copie.olderJonction;
-    for (const champ of ['latePool', 'hiddenPool', 'extraCandidates', 'beforeDeadlinePool', 'alternatives', 'others']) {
+    for (const champ of ['latePool', 'hiddenPool', 'extraCandidates', 'beforeDeadlinePool', 'alternatives']) {
       for (const vue of Object.values(copie.views)) delete vue[champ];
+      if (JSON.stringify(copie).length <= TAILLE_MAX) return copie;
+    }
+    // 30/12/2026 : la liste affichée n'est plus supprimée d'un bloc ; on l'éclaircit régulièrement, sur toute la journée.
+    for (let reste = true; reste;) {
+      reste = false;
+      for (const vue of Object.values(copie.views)) {
+        const liste = vue.others;
+        if (!Array.isArray(liste) || !liste.length) continue;
+        vue.others = liste.length > 4 ? liste.filter((_, i) => i % 4 !== 3) : liste.slice(0, -1);
+        reste = true;
+      }
       if (JSON.stringify(copie).length <= TAILLE_MAX) return copie;
     }
     return null;

@@ -17,3 +17,12 @@ test('la recherche enregistrée garde tous les trajets affichés sans les réser
  assert.equal(complete.hiddenPool.length,3);
 });
 test('une recherche non terminée n’est pas modifiée',()=>{const v={...vue(),done:false};assert.equal(H.compacterVue(v),v);});
+
+test('une liste trop lourde pour le serveur est éclaircie, pas supprimée',async()=>{
+ const S=require('../transports-serveur.js'),gros='x'.repeat(5000),envois=[],memoire={};
+ const serveur=S.creer({api:{session:{user_id:'u'},enregistrerTransport:async(cle,d)=>envois.push(d)},lire:(k,d)=>memoire[k]??d,ecrire:(k,v)=>{memoire[k]=v;},lireLocales:()=>({}),appliquer(){},attendre:1});
+ serveur.noter('vue:x',{views:{Aller:{others:Array.from({length:200},(_,i)=>({i,gros}))}}});
+ await new Promise(r=>setTimeout(r,50));
+ const liste=envois[0].views.Aller.others;
+ assert.ok(liste.length>50&&liste.length<100);assert.ok(liste.at(-1).i>190);
+});

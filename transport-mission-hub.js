@@ -8484,7 +8484,7 @@ function compacterVue(view){
  const filtree=enforceWalkingLimit(view),liste=cartesDeLaListe(filtree,null)||[];
  if(!liste.length)return view;
  const {hiddenPool,beforeDeadlinePool,latePool,extraCandidates,longWalkFallback,...reste}=view;
- return {...reste,others:liste,
+ return {...reste,others:dropNearDuplicates(liste,[]),
   ...(view.hidden?{hidden:Object.fromEntries(Object.entries(view.hidden).filter(([k])=>!k.endsWith('Samples')))}:{}),
   ...(view.skipped?{skipped:Object.fromEntries(Object.entries(view.skipped).filter(([,v])=>!String(v).startsWith('trajet hors zone')))}:{})};
 }

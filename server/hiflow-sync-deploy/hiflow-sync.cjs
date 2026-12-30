@@ -293,6 +293,9 @@ function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteB
       }
       const dispo = CPNet.trajetsHiflow(json);
       if (dispo) {
+        // 30/12/2026 (Laurent : prix immédiat disparu) : on note ce que Hiflow envoie pour chaque trajet (drapeau et
+        // montants seulement) afin de distinguer un retrait par le site d'une lecture contradictoire.
+        noterImmediat(json, missionsBucket);
         if (regionAudit) regionAudit.parsed += dispo.length;
         if (regionAudit && dispo.length) {
           const signature = dispo.map(m => String(m.external_id || '')).sort().join(',');
@@ -397,6 +400,28 @@ async function tournerLesPages(page, initialSignature) {
     }
   }
   return { clicks, capped: clicks === 60, confirmedResponses, terminalRepeat };
+}
+
+const relevesImmediat = new WeakMap();
+function noterImmediat(json, bucket) {
+  let vus = relevesImmediat.get(bucket);
+  if (!vus) relevesImmediat.set(bucket, vus = new Map());
+  for (const j of json?.response?.journeys || []) {
+    const id = String(j?.id_journey || ''); if (!/^\d{5,10}$/.test(id)) continue;
+    const p = j.pricing || {}, n = v => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : '-');
+    const releve = `${String(j.is_instant_booking_activated)}/${n(p.instant_booking_cost)}/${n(p.conveyor_price)}`;
+    if (!vus.has(id)) vus.set(id, new Set());
+    vus.get(id).add(releve);
+  }
+}
+function bilanImmediat(bucket) {
+  const vus = relevesImmediat.get(bucket) || new Map();
+  const tous = [...vus.entries()];
+  const actif = s => [...s].some(r => r.startsWith('true/')), inactif = s => [...s].some(r => !r.startsWith('true/'));
+  const contradictoires = tous.filter(([, s]) => actif(s) && inactif(s));
+  return `prix immédiat : ${tous.filter(([, s]) => actif(s)).length} actifs / ${tous.length} trajets · contradictoires dans ce passage : ${contradictoires.length}`
+    + contradictoires.slice(0, 3).map(([id, s]) => ` · ${id}=[${[...s].join(' ; ')}]`).join('')
+    + tous.filter(([id]) => id === '1316451').map(([id, s]) => ` · suivi ${id}=[${[...s].join(' ; ')}]`).join('');
 }
 
 async function scrapeRegion(page, region, missionsBucket, resaBucket, audit) {
@@ -667,6 +692,7 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
       }
     }
     console.log(`[hiflow-sync] régions : ${regionsOk}/${REGIONS.length} ok · missions en mémoire : ${Object.keys(missionsBucket).length}`);
+    console.log('[hiflow-sync] ' + bilanImmediat(missionsBucket));
     // 23/11/2026 : « Mes devis » lu à chaque passage (pas de mise en cache comme les factures) — c'est
     // justement ce qui détermine si une mission disponible garde son badge « Devis envoyé » ou disparaît.
     try { page.cpDevisCible = await devisPlusAncienUtile(SUPABASE_URL, SERVICE_KEY, USER_ID, Object.keys(missionsBucket)); } catch (_) { page.cpDevisCible = null; }
