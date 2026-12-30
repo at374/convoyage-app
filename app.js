@@ -1886,8 +1886,10 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     let l = etat.missions.filter(estDisponible);
     const total = l.length;
     if (etat.filtre === 'devis' || etat.filtre === 'acceptees') l = listeDevis(etat.filtre); else if (etat.filtre !== 'toutes') l = l.filter(m => m.platform === etat.filtre);
-    l = appliquerFiltresMissions(l, q);
-    if (etat.avecRetour) l = l.filter(m => retoursListe.cles.has(cleLiaisons(m)));
+    // 30/12/2026 (Laurent : « ça doit toujours s'afficher ») : devis envoyés et acceptées ignorent tous les filtres.
+    const suivies = etat.filtre === 'devis' || etat.filtre === 'acceptees';
+    if (!suivies) l = appliquerFiltresMissions(l, q);
+    if (!suivies && etat.avecRetour) l = l.filter(m => retoursListe.cles.has(cleLiaisons(m)));
     const cache = new Map(), ph = m => { if (!cache.has(m)) cache.set(m, renta(m)); return cache.get(m); };
     // Une mission commencée les jours précédents et encore ouverte est rangée à la date du jour.
     const jourParisDe = jourParisMemo;
@@ -1904,7 +1906,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     listeAffichee = l.concat(anciennes);
     const nonRevues = anciennes.length ? `<details class="plusFiltres"><summary>Delivery Car · ${anciennes.length} offre(s) non revue(s) au dernier balayage</summary><p class="doux">Disponibilité à vérifier dans Delivery Car.</p>${anciennes.map((m, i) => carteMission(m, l.length + i)).join('')}</details>` : '';
     const lesPuces = puces(q);
-    const htmlListe = `${lesPuces.n ? `<details id="puces" class="filtresActifs"><summary>${lesPuces.n} filtre${lesPuces.n > 1 ? 's' : ''} actif${lesPuces.n > 1 ? 's' : ''}</summary><div>${lesPuces.h}</div></details><p class="doux" id="compte">${l.length} mission(s) sur ${total} correspondent à tes filtres <button id="toutVoir" class="lienBouton">Tout afficher</button></p>` : ''}` +
+    const htmlListe = `${suivies ? `<p class="doux" id="compte">${l.length} mission(s) · toutes affichées, vos filtres ne s’appliquent pas ici</p>` : lesPuces.n ? `<details id="puces" class="filtresActifs"><summary>${lesPuces.n} filtre${lesPuces.n > 1 ? 's' : ''} actif${lesPuces.n > 1 ? 's' : ''}</summary><div>${lesPuces.h}</div></details><p class="doux" id="compte">${l.length} mission(s) sur ${total} correspondent à tes filtres <button id="toutVoir" class="lienBouton">Tout afficher</button></p>` : ''}` +
       (l.length ? (() => { let jr = ''; return l.slice(0,limite).map((m, i) => { let h = ''; { const d = dateListe(m); const j = Number.isFinite(d) ? new Date(d).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Date à préciser'; if (j !== jr) { h = '<div class="jour">' + esc(j) + '</div>'; jr = j; } } return h + carteMission(m, i); }).join(''); })() : `<div class="vide">${total ? 'Aucune mission ne correspond à tes filtres.' : 'Aucune mission reçue pour l’instant. Vérifie que l’extension de ton ordinateur est connectée à ton compte (Sources → Application téléphone).'}</div>`) + (l.length > limite ? `<p class="doux">${limite} missions affichées sur ${l.length}</p><button id="cpMissionsPlus" class="second" type="button">Afficher les ${Math.min(taillePage,l.length-limite)} missions suivantes</button>` : '') + nonRevues;
     // Identical refresh: keep existing cards, focus, expanded details and scroll.
     if (zoneListe.__cpRenderedHtml === htmlListe) return;
