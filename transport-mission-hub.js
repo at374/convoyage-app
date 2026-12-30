@@ -5801,9 +5801,12 @@ const terPrices=new Map();
 // horaires embarqués ne portent qu'un code (« C4 », « 807A »), un TGV ne doit jamais recevoir un prix TER.
 function isTerLeg(l){
  if(l.mode!=='Train'&&l.mode!=='Car')return false;
- const txt=String(l.line||'')+' '+String(l.provider||''),id=String(l.tripId||l.sncfTripId||'');
+ // Le nom du flux national « SNCF (TER, TGV) » ne désigne pas le train : on l'ignore.
+ const txt=String(l.line||'')+' '+String(l.provider||'').replace(/\(TER, TGV\)/i,''),id=String(l.tripId||l.sncfTripId||'');
  if(/TGV|INOUI|OUIGO|Intercit|Lyria|L[ée]man|CFF|SBB|\bTPG\b/i.test(txt)||/_[A-Z]:(OUI|OGO|IC|ICN|LYR|ICE|TRN|NAV):/.test(id))return false;
- return /_[A-Z]:(TER|CTE):/.test(id)||/\bTER\b/.test(txt);
+ // 30/12/2026 (Laurent : tarifs présents dans les moteurs) : les lignes TER arrivent aussi sans la mention
+ // « TER », sous leur seul code régional (C21, K23, K1+) : le comparateur officiel doit être interrogé.
+ return /_[A-Z]:(TER|CTE):/.test(id)||/\bTER\b/.test(txt)||(/^SNCF\b/.test(String(l.provider||''))&&/^[CK]\d{1,2}\+?$/.test(String(l.line||'').trim()));
 }
 function terChains(legs,match=isTerLeg){
  const chains=new Map();let start=null,last=null;
@@ -6766,7 +6769,9 @@ function card(doc,j,labels,expanded=false,task=null){
   }
   li.appendChild(el(doc,'div',null,clock(l.departure)+' '+(l.from||'?')+' → '+clock(l.arrival)+' '+(l.to||'?')+(l.agilePublishedDeparture?' · Heure à l’arrêt, départ affiché par l’opérateur à '+l.agilePublishedDeparture+' · arrivée au plus tard':'')+(l.delayMinutes?' · retard annoncé +'+durationText(l.delayMinutes):'')));
   if(terByStart.has(legIndex))li.appendChild(terCheck(doc,terByStart.get(legIndex)));
-  if(terByStart.has(legIndex)&&!j.price?.legFares?.[legIndex])li.appendChild(mappyLien(doc,terByStart.get(legIndex)));
+  // 30/12/2026 (Laurent : « bouton Mappy et prix aussi ») : les trains arrivent souvent nommés « SNCF C21 », sans « TER ».
+  // Tout train ou car SNCF sans prix exact (inconnu ou « au plus ») a le bouton.
+  if(sncfByStart.has(legIndex)&&(!j.price?.legFares?.[legIndex]||j.price.legFares[legIndex].plafond))li.appendChild(mappyLien(doc,sncfByStart.get(legIndex)));
   if(sncfByStart.has(legIndex))li.appendChild(releveBloc(doc,sncfByStart.get(legIndex)));
   if(/flixbus/i.test(String(l.provider||'')))li.appendChild(flixbusCheck(doc,l));
   if(l.gtfsLineNotices&&Date.now()-l.gtfsLineNotices.timestamp<=BOARDING_REALTIME_MAX_AGE){

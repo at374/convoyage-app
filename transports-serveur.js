@@ -36,21 +36,25 @@
     const marquer = (u, cle, v) => { const s = suivi(u); if (v) s[cle] = v; else delete s[cle]; ecrire(cleSuivi(u), s); };
     async function envoyer(u, cle) {
       minuteries.delete(cle);
-      const attendu = enAttente.get(cle), etat = suivi(u)[cle];
-      if (!attendu || !etat || uid() !== u) return;
+      const attendu = enAttente.get(cle);
+      if (!attendu || uid() !== u) return;
+      // La date vient de la mémoire : appareil plein, le suivi n'a peut-être pas pu être écrit.
+      const maj = attendu.maj;
+      let trop = false;
       try {
         if (attendu.donnees == null) await api.effacerTransport(cle);
-        else { const d = alleger(attendu.donnees); if (d) await api.enregistrerTransport(cle, d, etat.maj); }
+        else { const d = alleger(attendu.donnees); if (d) await api.enregistrerTransport(cle, d, maj); else trop = true; }
         // Une nouvelle version notée pendant l'envoi reste en attente.
         if (enAttente.get(cle) !== attendu) return;
         enAttente.delete(cle);
-        marquer(u, cle, attendu.donnees == null ? null : { maj: etat.maj });
+        marquer(u, cle, attendu.donnees == null ? null : { maj, ...(trop ? { trop: true } : {}) });
       } catch (_) { /* reste « attente » : renvoyé à la prochaine synchronisation */ }
     }
     function noter(cle, donnees) {
       const u = uid(); if (!u) return;
-      enAttente.set(cle, { donnees });
-      marquer(u, cle, { maj: maintenant(), attente: true, ...(donnees == null ? { efface: true } : {}) });
+      const maj = maintenant();
+      enAttente.set(cle, { donnees, maj });
+      marquer(u, cle, { maj, attente: true, ...(donnees == null ? { efface: true } : {}) });
       clearTimeout(minuteries.get(cle));
       minuteries.set(cle, setTimeout(() => envoyer(u, cle), attendre));
     }
@@ -91,9 +95,9 @@
       for (const [cle, s] of Object.entries(suivi(u))) {
         if (s.attente && !minuteries.has(cle)) {
           if (!s.efface && !(cle in locales)) { marquer(u, cle, null); continue; }
-          enAttente.set(cle, { donnees: s.efface ? null : locales[cle] });
+          enAttente.set(cle, { donnees: s.efface ? null : locales[cle], maj: s.maj });
           await envoyer(u, cle);
-        } else if (!s.attente && !serveur.has(cle) && liste.length < 1000) {
+        } else if (!s.attente && !s.trop && !serveur.has(cle) && liste.length < 1000) {
           if (cle in locales) { appliquer(cle, null); delete locales[cle]; changes++; }
           marquer(u, cle, null);
         }

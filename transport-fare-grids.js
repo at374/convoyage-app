@@ -164,7 +164,7 @@ const GRIDS=[
   checkedAt:'2026-11-18',flat:true},
  // TaM (Montpellier, tram + bus) : tickets individuels (page TaM transmise par le convoyeur) : Ticket 1h30 2,10 €,
  // valable 1h30 dès l'achat sur tout le réseau. Vérifié le 18/11/2026.
- {network:'TaM',operatorPattern:'^tam\\b',modes:['Bus','Tram'],amount:2.10,currency:'EUR',
+ {network:'TaM',operatorPattern:'^tam\\b(?!\\s+amb)',modes:['Bus','Tram'],amount:2.10,currency:'EUR',
   product:'Ticket 1h30 (4 h : 3,80 € ; 24 h : 6,50 €), tout le réseau TaM',validityMinutes:90,
   validFrom:'2026-11-18',validUntil:'2027-06-30',source:'https://www.tam-voyages.com/ — tickets individuels TaM, Ticket 1h30',
   checkedAt:'2026-11-18',flat:true},

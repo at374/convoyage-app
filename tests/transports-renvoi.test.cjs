@@ -9,3 +9,14 @@ test('une recherche de l’appareil jamais arrivée au serveur est renvoyée, pa
   await s.synchroniser();
   assert.deepEqual(envois,['vue:a']);assert.deepEqual(repris,[]);
 });
+
+test('appareil plein : la recherche part quand même ; trop grosse : jamais effacée de l’appareil',async()=>{
+  const envois=[];const api={session:{user_id:'u'},transportsListe:async()=>[],transportDonnees:async()=>null,enregistrerTransport:async(c,d,m)=>envois.push([c,m]),effacerTransport:async()=>{}};
+  const plein=Sync.creer({api,lire:(k,d)=>d,ecrire:()=>{},lireLocales:()=>({}),appliquer:()=>{},attendre:1,maintenant:()=>5000});
+  plein.noter('vue:a',{views:{}});await plein.vider();
+  assert.deepEqual(envois,[['vue:a',5000]]);
+  const memoire={},effaces=[],gros={x:'a'.repeat(600000)};
+  const s=Sync.creer({api,lire:(k,d)=>structuredClone(memoire[k]??d),ecrire:(k,v)=>{memoire[k]=v;},lireLocales:()=>({'vue:g':gros}),appliquer:(c,d)=>effaces.push([c,d]),attendre:1});
+  await s.synchroniser();await s.synchroniser();
+  assert.deepEqual(effaces,[]);assert.equal(envois.length,1);
+});
