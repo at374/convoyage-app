@@ -306,7 +306,7 @@ function armerCapture(page, missionsBucket, resaBucket, facturesBucket, attenteB
           const id = String(m.external_id || ''); if (!/^\d{5,10}$/.test(id) || !m.from || !m.to) { if (regionAudit) regionAudit.rejected++; continue; }
           if (regionAudit) regionAudit.ids.add(id);
           const prev = missionsBucket[id] || {};
-          missionsBucket[id] = { ...prev, ...m, platform: 'Hiflow', first_seen_at: prev.first_seen_at || now, last_seen_at: now };
+          missionsBucket[id] = { ...prev, ...m, ...garderImmediat(prev, m), platform: 'Hiflow', first_seen_at: prev.first_seen_at || now, last_seen_at: now };
         }
         return;
       }
@@ -402,6 +402,12 @@ async function tournerLesPages(page, initialSignature) {
   return { clicks, capped: clicks === 60, confirmedResponses, terminalRepeat };
 }
 
+// 30/12/2026 : dans un même passage, Hiflow renvoie certains trajets deux fois, avec puis sans réservation
+// immédiate. La réponse qui l'annonce prime, quel que soit l'ordre d'arrivée (le passage suivant repart de zéro).
+function garderImmediat(prev, m) {
+  return prev?.fees?.prix_reservation_immediate != null && m?.fees?.prix_reservation_immediate == null
+    ? { fee: prev.fee, fees: prev.fees } : {};
+}
 const relevesImmediat = new WeakMap();
 function noterImmediat(json, bucket) {
   let vus = relevesImmediat.get(bucket);
