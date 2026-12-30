@@ -1412,7 +1412,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     { const dr = $('filtresRapides'); if (dr) dr.ontoggle = () => { etat.rapidesOuvert = dr.open; }; }
     { const br = $('avecRetour'); if (br) br.onclick = () => { etat.avecRetour = !etat.avecRetour; afficher(); }; }
     calculerRetoursListe();
-    for (const b of document.querySelectorAll('[data-filtre]')) b.onclick = () => { etat.filtre = b.dataset.filtre; memoriser(); afficher(); };
+    // 30/12/2026 (Laurent) : « Acceptées » et « Devis envoyés » se désactivent en les touchant une seconde fois.
+    for (const b of document.querySelectorAll('[data-filtre]')) b.onclick = () => { const v = b.dataset.filtre; etat.filtre = (v === 'devis' || v === 'acceptees') && etat.filtre === v ? 'toutes' : v; memoriser(); afficher(); };
     for (const b of document.querySelectorAll('[data-zone]')) b.onclick = () => { etat.zones.splice(Number(b.dataset.zone), 1); memoriser(); afficher(); };
     $('tri').onchange = ev => { etat.tri = ev.target.value; memoriser(); listeMissions(); };
     $('cote').onchange = ev => { etat.cote = ev.target.value; memoriser(); };
