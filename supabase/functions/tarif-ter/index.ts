@@ -1,7 +1,8 @@
-// Convoyage Ultra — prix TER Auvergne-Rhône-Alpes (fonction Supabase Edge, Deno).
+// Convoyage Ultra — prix TER Auvergne-Rhône-Alpes et Bretagne (fonction Supabase Edge, Deno).
 // Interroge le comparateur officiel de la Région pour un trajet, réservé aux abonnés connectés.
-// Une seule destination, gares vérifiées dans sa liste, rien n'est journalisé ni écrit en base.
+// Destinations fixes, gares vérifiées dans sa liste, rien n'est journalisé ni écrit en base.
 import { CARTES, gares, normaliser, prix } from "./parse.mjs";
+import { cleGare, DEPARTEMENTS_BRETONS, garesBretagne, jeton, prixBretagne } from "./bretagne.mjs";
 
 const SITE = "https://ter-aura.concept-image.fr";
 const cors = {
@@ -32,6 +33,44 @@ const chercher = async (depart: string, arrivee: string, period: string, profile
   return v;
 };
 
+// Département du point, par le service officiel des communes : la Bretagne n'est retenue que si les deux gares y sont.
+const breton = async (p: unknown) => {
+  const { lat, lon } = (p ?? {}) as Record<string, unknown>;
+  if (typeof lat !== "number" || typeof lon !== "number" || lat < 47 || lat > 49 || lon < -5.3 || lon > -0.9) return false;
+  const r = await fetch(`https://geo.api.gouv.fr/communes?lat=${lat}&lon=${lon}&fields=codeDepartement`, { signal: AbortSignal.timeout(8_000) });
+  if (!r.ok) return false;
+  return DEPARTEMENTS_BRETONS.includes((await r.json())?.[0]?.codeDepartement);
+};
+
+const BZH = "https://terbretagne.concept-image.fr";
+let listeBzh: { a: number; v: Map<string, string> } | null = null;
+// Le formulaire breton demande un jeton et un cookie de visite, pris sur sa page d'accueil à chaque recherche.
+const bretagne = async (de: string, vers: string) => {
+  const k = "bzh|" + de + "|" + vers;
+  const vu = memoire.get(k);
+  if (vu && Date.now() - vu.a < DUREE) return vu.v;
+  const accueil = await fetch(BZH + "/", { signal: AbortSignal.timeout(15_000) });
+  if (!accueil.ok) throw new Error("comparateur " + accueil.status);
+  const html = await accueil.text();
+  if (!listeBzh || Date.now() - listeBzh.a > DUREE) listeBzh = { a: Date.now(), v: garesBretagne(html) };
+  const depart = listeBzh.v.get(cleGare(de)), arrivee = listeBzh.v.get(cleGare(vers));
+  let v: unknown = { prix: [], raison: "gare absente du comparateur" };
+  if (depart && arrivee) {
+    const cookie = accueil.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+    const r = await fetch(BZH + "/result", {
+      method: "POST", signal: AbortSignal.timeout(15_000),
+      headers: { cookie, "x-requested-with": "XMLHttpRequest", "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ _token: jeton(html), origin_station: depart, destination_station: arrivee, profile: "3", profile_type: "1", frequency: "4" }),
+    });
+    if (!r.ok) throw new Error("comparateur " + r.status);
+    // Année non indiquée par ce comparateur : tenu pour 2026 tant que 2027 n'est pas confirmé.
+    v = { prix: prixBretagne(await r.text()), tarif2026: true, region: "Bretagne" };
+  }
+  if (memoire.size > 500) memoire.clear();
+  memoire.set(k, { a: Date.now(), v });
+  return v;
+};
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== "POST") return reponse({ erreur: "Méthode non autorisée" }, 405);
@@ -54,6 +93,7 @@ Deno.serve(async (req: Request) => {
   const periode = d.weekend === true ? "2" : "1";
   if (!de || !vers || de === vers) return reponse({ erreur: "Paramètres non reconnus" }, 400);
   try {
+    if (await breton(d.dePoint) && await breton(d.versPoint)) return reponse(await bretagne(de, vers));
     if (!liste || Date.now() - liste.a > DUREE) liste = { a: Date.now(), v: gares(await lire("/")) };
     const depart = liste.v.get(de), arrivee = liste.v.get(vers);
     if (!depart || !arrivee) return reponse({ prix: [], raison: "gare absente du comparateur" });

@@ -5780,7 +5780,7 @@ function isTerLeg(l){
 function terChains(legs,match=isTerLeg){
  const chains=new Map();let start=null,last=null;
  for(const [i,l] of legs.entries()){
-  if(match(l)){if(start===null)start=i;last=l;chains.set(start,{from:legs[start].from,to:last.to,departure:legs[start].departure,indexes:[...(chains.get(start)?.indexes||[]),i]});}
+  if(match(l)){if(start===null)start=i;last=l;chains.set(start,{from:legs[start].from,to:last.to,fromPoint:legs[start].fromPoint,toPoint:last.toPoint,departure:legs[start].departure,indexes:[...(chains.get(start)?.indexes||[]),i]});}
   else if(!(l.kind==='walk'&&Number(l.meters||0)<=300))start=null;
  }
  return chains;
@@ -5809,11 +5809,12 @@ function askTer(c){
  if(!session?.accessToken||!day||typeof root.fetch!=='function')return null;
  const weekend=!!root.CPTransportFareGrids?.weekendOuFerie(day);
  const mine=typeof root.CP_CARTE_SNCF==='function'?root.CP_CARTE_SNCF():null,card=TER_CARDS[mine]||null;
- const key=[c.from,c.to,weekend,card?mine:''].join('|'),seen=terPrices.get(key);
+ const dePoint=pt(c.fromPoint),versPoint=pt(c.toPoint);
+ const key=[c.from,c.to,weekend,card?mine:'',dePoint?.lat,versPoint?.lat].join('|'),seen=terPrices.get(key);
  let data=seen&&Date.now()-seen.at<3600000?seen.data:null;
  if(!data){
   data=root.fetch(session.url+'/functions/v1/tarif-ter',{method:'POST',headers:{'content-type':'application/json',apikey:session.cle,authorization:'Bearer '+session.accessToken},
-   body:JSON.stringify({de:c.from,vers:c.to,weekend,carte:card?mine:''})}).then(r=>{if(!r.ok)throw new Error('TER '+r.status);return r.json();});
+   body:JSON.stringify({de:c.from,vers:c.to,weekend,carte:card?mine:'',dePoint,versPoint})}).then(r=>{if(!r.ok)throw new Error('TER '+r.status);return r.json();});
   terPrices.set(key,{at:Date.now(),data});data.catch(()=>terPrices.delete(key));
  }
  return {data,day,card,mine};
@@ -5834,11 +5835,13 @@ async function completeTerPrice(j){
   const asked=askTer(c);if(!asked)return null;
   const answer=await asked.data.catch(()=>null);
   if(!answer||answer.tarif2026&&asked.day>='2027-01-01')return null;
-  const amount=terAmount(answer.prix||[],indexes.slice(1).map(i=>legs[i].from),!!asked.card);
+  // Les cartes illico ne valent qu'en Auvergne-Rhône-Alpes : en Bretagne, plein tarif.
+  const carte=answer.region==='Bretagne'?null:asked.card;
+  const amount=terAmount(answer.prix||[],indexes.slice(1).map(i=>legs[i].from),!!carte);
   if(!(amount>0))return null;
   sum+=amount;
   missing.splice(0,missing.length,...missing.filter(i=>!indexes.includes(i)));
-  indexes.forEach((i,k)=>{legFares[i]={amount:k?0:amount,covered:k>0,currency:'EUR',network:'TER Auvergne-Rhône-Alpes',source:'Comparateur officiel TER'+(asked.card?' · carte '+asked.card:' · plein tarif')};});
+  indexes.forEach((i,k)=>{legFares[i]={amount:k?0:amount,covered:k>0,currency:'EUR',network:'TER '+(answer.region||'Auvergne-Rhône-Alpes'),source:'Comparateur officiel TER'+(carte?' · carte '+carte:' · plein tarif')};});
  }
  if(missing.length)return null;
  sum=Math.round(sum*100)/100;
@@ -5849,7 +5852,7 @@ function terCheck(doc,c){
  const asked=askTer(c);
  if(!asked){note.textContent='';return note;}
  const {data,day,card,mine}=asked;
- data.then(j=>{note.textContent=terText(j.prix||[],c,card,day,j.tarif2026)+(!card&&/^avantage_|^liberte$/.test(mine||'')?' · votre carte SNCF nationale n’est pas prise en compte dans ce prix TER':'');}).catch(()=>{note.textContent='💶 Prix TER : indisponible pour le moment.';});
+ data.then(j=>{note.textContent=terText(j.prix||[],c,j.region==='Bretagne'?null:card,day,j.tarif2026)+(j.region!=='Bretagne'&&!card&&/^avantage_|^liberte$/.test(mine||'')?' · votre carte SNCF nationale n’est pas prise en compte dans ce prix TER':'');}).catch(()=>{note.textContent='💶 Prix TER : indisponible pour le moment.';});
  return note;
 }
 // Un billet vendu par SNCF (TER, TGV, Intercités), hors trains suisses et Léman Express.
