@@ -29,6 +29,15 @@ class Reconduire(unittest.TestCase):
         data = flux(['20260105', '20271231'])
         self.assertEqual(b.reconduire(data, 90, datetime.date(2026, 12, 28)), data)
 
+    def test_semaine_type_quand_l_annee_passee_manque(self):
+        flux_court = flux(['20261207', '20261231'])
+        data = b.reconduire(flux_court, 20, datetime.date(2026, 12, 28), semaine_type='20261207')
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            dates = z.read('calendar_dates.txt').decode()
+            self.assertIn('R2026_S,20270104,1', dates)
+            self.assertNotIn('R2026_S,20270105', dates)
+        self.assertEqual(b.reconduire(flux_court, 20, datetime.date(2026, 12, 28)), flux_court)
+
     def test_feries(self):
         self.assertEqual(b.jour_reconduit(datetime.date(2027, 1, 1)), datetime.date(2026, 1, 1))
         self.assertEqual(b.jour_reconduit(datetime.date(2027, 1, 4)), datetime.date(2026, 1, 5))

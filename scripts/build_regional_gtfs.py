@@ -83,9 +83,9 @@ EXTRACT = [
     {'id': 'rubis-bourg', 'network': 'Rubis Bourg-en-Bresse', 'pattern': '\\brubis\\b', 'bounds': [46.15, 5.05, 46.52, 5.41]},
     {'id': 'evad-evian', 'network': "ÉVA'D Évian", 'pattern': '\\bevian\\b', 'bounds': [46.24, 6.45, 46.42, 6.86]},
     {'id': 'chamonix-bus', 'network': 'Chamonix Bus', 'pattern': '\\bchamonix\\b', 'bounds': [45.87, 6.74, 46.06, 6.96]},
-    {'id': 'proximiti-bonneville', 'network': 'Proxim iTi Bonneville – La Roche', 'pattern': 'proxim ?iti', 'bounds': [45.90, 6.17, 46.23, 6.53]},
+    {'id': 'proximiti-bonneville', 'network': 'Proxim iTi Bonneville – La Roche', 'pattern': 'proxim ?iti', 'bounds': [45.90, 6.17, 46.23, 6.53], 'source_url': 'https://api.oura3.cityway.fr/dataflow/offre-tc/download?provider=BONNEVILLE&dataFormat=GTFS&dataProfil=OPENDATA'},
     {'id': 'mobivals-valserhone', 'network': "Mobi'Vals Valserhône", 'pattern': "mobi'?vals", 'bounds': [46.08, 5.76, 46.16, 5.87]},
-    {'id': 'tra-albertville', 'network': 'TRA Mobilité Albertville', 'pattern': '\\balbertville\\b', 'bounds': [45.55, 6.22, 45.77, 6.59]},
+    {'id': 'tra-albertville', 'network': 'TRA Mobilité Albertville', 'pattern': '\\balbertville\\b', 'bounds': [45.55, 6.22, 45.77, 6.59], 'source_url': 'https://api.oura3.cityway.fr/dataflow/offre-tc/download?provider=ARLYSERE&dataFormat=GTFS&dataProfil=OPENDATA', 'reconduire': 90},
     {'id': 'duobus-oyonnax', 'network': 'Duobus Oyonnax', 'pattern': '\\boyonnax\\b', 'bounds': [46.19, 5.59, 46.34, 5.7]},
     {'id': 'ruban-bourgoin', 'network': 'Ruban Bourgoin-Jallieu', 'pattern': '\\bbourgoin', 'bounds': [45.48, 5.08, 45.71, 5.4]},
     {'id': 'lva-vienne', 'network': "L'va Vienne", 'pattern': '^vienne\\b', 'bounds': [45.39, 4.59, 45.69, 5.49]},
@@ -99,19 +99,19 @@ EXTRACT = [
     {'id': 'cars-region-allier', 'network': 'Cars Région Allier', 'pattern': 'cars region allier', 'bounds': [46.02, 2.18, 46.85, 4.07]},
     {'id': 'cars-region-cantal', 'network': 'Cars Région Cantal', 'pattern': 'cars region cantal', 'bounds': [44.67, 2.18, 45.79, 3.32]},
     {'id': 'cars-region-haute-loire', 'network': 'Cars Région Haute-Loire', 'pattern': 'cars region haute-loire', 'bounds': [44.71, 3.23, 45.56, 4.41]},
-    {'id': 'coqueligo-annonay', 'network': 'CoqueliGO Annonay', 'pattern': '\\bannonay\\b', 'bounds': [45.21, 4.62, 45.29, 4.72]},
+    {'id': 'coqueligo-annonay', 'network': 'CoqueliGO Annonay', 'pattern': '\\bannonay\\b', 'bounds': [45.21, 4.62, 45.29, 4.72], 'source_url': 'https://api.oura3.cityway.fr/dataflow/offre-tc/download?provider=ANNONAY&dataFormat=GTFS&dataProfil=OPENDATA', 'reconduire': 90, 'semaine_type': '20261207'},
     {'id': 'toutenbus-aubenas', 'network': "Tout'enbus Aubenas", 'pattern': '\\baubenas\\b', 'bounds': [44.54, 4.3, 44.69, 4.47]},
     {'id': 'transcab-aurillac', 'network': "Trans'Cab Aurillac", 'pattern': '\\baurillac\\b', 'bounds': [44.8, 2.22, 45.09, 2.68]},
     {'id': 'montelibus-montelimar', 'network': 'Montélibus Montélimar', 'pattern': '\\bmontelimar\\b', 'bounds': [44.44, 4.69, 44.73, 5.02]},
-    {'id': 'maelis-montlucon', 'network': 'Maelis Montluçon', 'pattern': '\\bmontlucon\\b', 'bounds': [46.15, 2.49, 46.42, 2.74]},
+    {'id': 'maelis-montlucon', 'network': 'Maelis Montluçon', 'pattern': '\\bmontlucon\\b', 'bounds': [46.15, 2.49, 46.42, 2.74], 'source_url': 'https://api.oura3.cityway.fr/dataflow/offre-tc/download?provider=MONTLUCON&dataFormat=GTFS&dataProfil=OPENDATA', 'reconduire': 90, 'semaine_type': '20261207'},
     {'id': 'aleo-moulins', 'network': 'Aléo Moulins', 'pattern': '\\bmoulins\\b', 'bounds': [46.49, 3.27, 46.65, 3.46]},
     {'id': 'tcap-privas', 'network': "T'CAP Privas", 'pattern': '\\bprivas\\b', 'bounds': [44.68, 4.52, 44.84, 4.82]},
     {'id': 'velay-le-puy', 'network': 'Mobilité en Velay (Le Puy)', 'pattern': 'puy-en-velay', 'bounds': [44.97, 3.83, 45.09, 4.01]},
     {'id': 'rlv-riom', 'network': 'RLV Mobilités Riom', 'pattern': '\\briom\\b', 'bounds': [45.83, 3.02, 45.98, 3.24]},
     {'id': 'star-roanne', 'network': 'Star Roanne', 'pattern': '\\broanne\\b', 'bounds': [45.96, 3.78, 46.22, 4.26]},
-    {'id': 'smtut-thiers', 'network': 'SMTUT Thiers', 'pattern': '\\bthiers\\b', 'bounds': [45.69, 3.36, 46.03, 3.74]},
+    {'id': 'smtut-thiers', 'network': 'SMTUT Thiers', 'pattern': '\\bthiers\\b', 'bounds': [45.69, 3.36, 46.03, 3.74], 'source_url': 'https://api.oura3.cityway.fr/dataflow/offre-tc/download?provider=THIERS&dataFormat=GTFS&dataProfil=OPENDATA'},
     {'id': 'mobivie-vichy', 'network': 'MobiVie Vichy', 'pattern': '\\bvichy\\b', 'bounds': [46.06, 3.37, 46.17, 3.49]},
-    {'id': 'le37-roussillon', 'network': 'Le 37 Péage-de-Roussillon', 'pattern': 'peage-de-roussillon', 'bounds': [45.3, 4.75, 45.47, 5.07]},
+    {'id': 'le37-roussillon', 'network': 'Le 37 Péage-de-Roussillon', 'pattern': 'peage-de-roussillon', 'bounds': [45.3, 4.75, 45.47, 5.07], 'source_url': 'https://transport.data.gouv.fr/resources/83725/download'},
     # 28/11/2026 : présente dans l'agrégat (oura-agencies.json) mais jamais extraite.
     {'id': 'navette-panoramique-domes', 'network': 'Navette Panoramique des Dômes', 'pattern': 'panoramique des domes', 'bounds': [45.72, 2.90, 45.83, 3.15]},
 ]
@@ -1071,7 +1071,7 @@ def jour_reconduit(jour):
     return modele - datetime.timedelta(days=7) if modele.strftime('%m%d') in FERIES_FIXES else modele
 
 
-def reconduire(data, jours, aujourd_hui=None):
+def reconduire(data, jours, aujourd_hui=None, semaine_type=None):
     """Complète un flux dont le calendrier s'arrête bientôt : courses copiées et marquées « (horaires AAAA) »,
     uniquement pour les dates que le producteur n'a pas encore publiées."""
     aujourd_hui = aujourd_hui or datetime.date.today()
@@ -1096,6 +1096,11 @@ def reconduire(data, jours, aujourd_hui=None):
         jour = max(dernier + datetime.timedelta(days=1), aujourd_hui)
         while jour <= aujourd_hui + datetime.timedelta(days=jours):
             modele = jour_reconduit(jour)
+            # 30/12/2026 : flux qui ne remonte pas jusqu'au même jour de l'année passée (Annonay, Montluçon) :
+            # même jour d'une semaine ordinaire récente, jamais pour un jour férié (1er janvier, lundi de Pâques).
+            if (semaine_type and modele < min(publies) and jour.strftime('%m%d') not in FERIES_FIXES
+                    and jour.strftime('%Y%m%d') != '20270329'):
+                modele = lire_date(semaine_type) + datetime.timedelta(days=jour.weekday())
             if actifs.get(modele):
                 ajouts[jour] = (modele.year, actifs[modele])
             jour += datetime.timedelta(days=1)
@@ -1138,7 +1143,7 @@ def extraire_reseau(agregat, spec, hors_ligne=False):
             finally:
                 os.remove(chemin)
             if data is not None:
-                return (reconduire(data, spec['reconduire']) if spec.get('reconduire') else data), info
+                return (reconduire(data, spec['reconduire'], semaine_type=spec.get('semaine_type')) if spec.get('reconduire') else data), info
             log('flux propre %s inutilisable : %s' % (spec['id'], info))
         except Exception as e:
             log('flux propre %s indisponible : %s' % (spec['id'], e))
