@@ -5744,15 +5744,48 @@ function flixbusSearchUrl(fromId,toId,day){
  return 'https://shop.flixbus.fr/search?departureCity='+encodeURIComponent(fromId)+'&arrivalCity='+encodeURIComponent(toId)+
   '&rideDate='+day.split('-').reverse().join('.')+'&adult=1&_locale=fr';
 }
+// 30/12/2026 (Laurent : « récupérer aussi le prix des FlixBus ») : prix en vente relevé sur le service de recherche
+// de flixbus.fr, pour le départ exact du trajet (même heure à 2 min près, arrivée à 10 min près). Jamais estimé.
+const flixbusPrices=new Map();
+function flixbusTrip(data,l){
+ const dep=Date.parse(l.departure),arr=Date.parse(l.arrival);
+ for(const t of (data&&data.trips)||[])for(const r of Object.values(t.results||{})){
+  if(Math.abs(Date.parse(r.departure&&r.departure.date)-dep)>120000||Math.abs(Date.parse(r.arrival&&r.arrival.date)-arr)>600000)continue;
+  const price=Number(r.price&&(r.price.total_with_platform_fee||r.price.total));
+  if(r.status!=='available')return {full:true};
+  if(price>0)return {price};
+ }
+ return null;
+}
+function flixbusSearch(fromId,toId,day){
+ const key=[fromId,toId,day].join('|'),seen=flixbusPrices.get(key);
+ if(seen&&Date.now()-seen.at<600000)return seen.data;
+ const data=root.fetch('https://global.api.flixbus.com/search/service/v4/search?from_city_id='+encodeURIComponent(fromId)+'&to_city_id='+encodeURIComponent(toId)+
+  '&departure_date='+day.split('-').reverse().join('.')+'&products=%7B%22adult%22%3A1%7D&currency=EUR&locale=fr&search_by=cities&include_after_midnight_rides=1')
+  .then(response=>{if(!response.ok)throw new Error('FlixBus '+response.status);return response.json();});
+ flixbusPrices.set(key,{at:Date.now(),data});data.catch(()=>flixbusPrices.delete(key));
+ return data;
+}
 function flixbusCheck(doc,l){
  const box=el(doc,'div','cp-hub-note','⚠ Vérifiez l’arrêt sur flixbus.fr : certains jours il n’est pas vendu. ');
  const link=el(doc,'a','cp-hub-ticket','Vérifier sur FlixBus');
  link.href='https://www.flixbus.fr/';link.target='_blank';link.rel='noopener noreferrer';box.appendChild(link);
  const day=parisDayParts(l.departure)?.day;
+ const tarif=el(doc,'div','cp-hub-note','💶 Prix FlixBus : recherche…');
  // Seulement dans le navigateur : la recherche préremplie demande à FlixBus l'identifiant des deux villes.
  if(day&&root.document)Promise.all([flixbusCityId(l.from,pt(l.fromPoint)),flixbusCityId(l.to,pt(l.toPoint))])
-  .then(([a,b])=>{if(a&&b)link.href=flixbusSearchUrl(a,b,day);});
- return box;
+  .then(([a,b])=>{
+   if(!a||!b){tarif.textContent='💶 Prix FlixBus : non trouvé.';return;}
+   link.href=flixbusSearchUrl(a,b,day);
+   return flixbusSearch(a,b,day).then(data=>{
+    const found=flixbusTrip(data,l),now=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
+    tarif.textContent=!found?'💶 Prix FlixBus : ce départ n’apparaît pas à la vente ce jour-là.':found.full?'💶 FlixBus : ce départ est complet.':
+     '💶 Prix FlixBus pour ce départ : '+found.price.toFixed(2).replace('.',',')+' € (frais compris, relevé à '+now+', il peut changer).';
+   });
+  }).catch(()=>{tarif.textContent='💶 Prix FlixBus : indisponible pour le moment.';});
+ else tarif.textContent='';
+ const both=el(doc,'div','cp-hub-flixbus');both.appendChild(tarif);both.appendChild(box);
+ return both;
 }
 function mapSvg(doc,j){
  // Éviter la duplication de milliers de coordonnées GPS pour chaque carte.
@@ -9065,7 +9098,7 @@ function render(host,v,walkMaxKm){
  restoreScroll();
 }
 
-const api={VERSION,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,scheduleSourceCandidatesForLeg,dayScheduleForLeg,flixbusCityId,flixbusSearchUrl,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
