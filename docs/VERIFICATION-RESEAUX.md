@@ -2,7 +2,7 @@
 
 Généré le 2026-12-30 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau, une vraie course est redemandée au moteur de recherche ; pour les réseaux OK, un tarif réel est aussi redemandé à fareFor() (grille ou règle spéciale) ou recherché en GTFS Fares V1 natif.
 
-**1822 / 1829 contrôles réussis ; 3 calendriers expirés ; 4 échecs ; 0 non vérifié(s) (fichier trop volumineux) ; 612 réseau(x) OK sans tarif connu.**
+**1827 / 1833 contrôles réussis ; 3 calendriers expirés ; 3 échecs ; 0 non vérifié(s) (fichier trop volumineux) ; 613 réseau(x) OK sans tarif connu.**
 
 | Réseau | Fichier | Courses | Statut | Détail | Tarif |
 |---|---|---|---|---|---|
@@ -688,9 +688,9 @@ Généré le 2026-12-30 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | ge_cabus (semaine) | ge-cabus.zip | 499 | OK | 2026-12-31 18:28:00 retrouvée (40 départs proposés) | connu |
 | ge_cabus (samedi) | ge-cabus.zip | 499 | OK | 2027-01-02 18:28:00 retrouvée (30 départs proposés) | connu |
 | ge_cabus (dimanche) | ge-cabus.zip | 499 | OK | 2027-01-03 14:45:00 retrouvée (6 départs proposés) | connu |
-| ge_le_met (semaine) | ge-le-met.zip | 28649 | OK | 2026-12-31 07:10:00 retrouvée (250 départs proposés) | connu |
-| ge_le_met (samedi) | ge-le-met.zip | 28649 | OK | 2027-01-02 14:15:00 retrouvée (24 départs proposés) | connu |
-| ge_le_met (dimanche) | ge-le-met.zip | 28649 | OK | 2027-01-03 13:08:00 retrouvée (7 départs proposés) | connu |
+| ge_le_met (semaine) | ge-le-met.zip | 26232 | OK | 2026-12-31 09:31:00 retrouvée (73 départs proposés) | connu |
+| ge_le_met (samedi) | ge-le-met.zip | 26232 | OK | 2027-01-02 06:41:00 retrouvée (80 départs proposés) | connu |
+| ge_le_met (dimanche) | ge-le-met.zip | 26232 | OK | 2027-01-03 13:08:00 retrouvée (7 départs proposés) | connu |
 | ge_transavold (semaine) | ge-transavold.zip | 765 | OK | 2026-12-31 09:20:00 retrouvée (6 départs proposés) | **inconnu** |
 | ge_transavold (samedi) | ge-transavold.zip | 765 | OK | 2027-01-02 09:20:00 retrouvée (6 départs proposés) | **inconnu** |
 | ge_solea (semaine) | ge-solea.zip | 19016 | OK | 2026-12-31 06:05:00 retrouvée (46 départs proposés) | connu |
@@ -938,7 +938,9 @@ Généré le 2026-12-30 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | cars_ain (dimanche) | cars-region-ain.zip | 721 | OK | 2027-01-03 16:55:00 retrouvée (6 départs proposés) | connu |
 | jybus (semaine) | jybus.zip | 402 | OK | 2026-12-31 13:44:42 retrouvée (87 départs proposés) | connu |
 | jybus (samedi) | jybus.zip | 402 | OK | 2027-01-02 13:44:42 retrouvée (87 départs proposés) | connu |
-| proximiti_bonneville | proximiti-bonneville.zip | 317 | ÉCHEC | aucune course dans l’emprise sur 21 jours ; services actifs : 0/317 courses ; arrêts dans emprise : 444/444 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20271212 ; emprise réelle : [45.922567, 6.183488, 46.215224, 6.515278] |  |
+| proximiti_bonneville (semaine) | proximiti-bonneville.zip | 439 | OK | 2026-12-31 11:30:00 retrouvée (4 départs proposés) | **inconnu** |
+| proximiti_bonneville (samedi) | proximiti-bonneville.zip | 439 | OK | 2027-01-02 11:30:00 retrouvée (4 départs proposés) | **inconnu** |
+| proximiti_bonneville (dimanche) | proximiti-bonneville.zip | 439 | OK | 2027-01-03 09:28:00 retrouvée (6 départs proposés) | **inconnu** |
 | tam (semaine) | tam-amberieu.zip | 186 | OK | 2026-12-31 11:24:00 retrouvée (14 départs proposés) | **inconnu** |
 | tam (samedi) | tam-amberieu.zip | 186 | OK | 2027-01-02 12:01:00 retrouvée (17 départs proposés) | **inconnu** |
 | rubis (semaine) | rubis-bourg.zip | 1121 | OK | 2026-12-31 08:12:00 retrouvée (10 départs proposés) | **inconnu** |
@@ -954,7 +956,8 @@ Généré le 2026-12-30 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | tra_alti21_dimanches (samedi) | arlysere-alti21-dimanches.zip | 87 | OK | 2027-01-02 08:30:00 retrouvée (2 départs proposés) | **inconnu** |
 | tra_alti21_dimanches (dimanche) | arlysere-alti21-dimanches.zip | 87 | OK | 2027-01-03 08:30:00 retrouvée (2 départs proposés) | **inconnu** |
 | tra_alti21_dimanches (semaine) | arlysere-alti21-dimanches.zip | 87 | OK | 2027-01-04 06:15:00 retrouvée (5 départs proposés) | **inconnu** |
-| tra (semaine) | tra-albertville.zip | 126 | OK | 2026-12-31 07:00:00 retrouvée (26 départs proposés) | **inconnu** |
+| tra (semaine) | tra-albertville.zip | 842 | OK | 2026-12-31 07:00:00 retrouvée (26 départs proposés) | **inconnu** |
+| tra (samedi) | tra-albertville.zip | 842 | OK | 2027-01-02 09:30:00 retrouvée (6 départs proposés) | **inconnu** |
 | duobus (semaine) | duobus-oyonnax.zip | 225 | OK | 2026-12-31 12:00:00 retrouvée (34 départs proposés) | **inconnu** |
 | duobus (samedi) | duobus-oyonnax.zip | 225 | OK | 2027-01-02 18:30:00 retrouvée (21 départs proposés) | **inconnu** |
 | ruban (semaine) | ruban-bourgoin.zip | 1898 | OK | 2026-12-31 09:45:00 retrouvée (15 départs proposés) | **inconnu** |
@@ -1005,9 +1008,9 @@ Généré le 2026-12-30 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | montelibus (semaine) | montelibus-montelimar.zip | 1250 | OK | 2026-12-31 10:07:00 retrouvée (86 départs proposés) | **inconnu** |
 | montelibus (samedi) | montelibus-montelimar.zip | 1250 | OK | 2027-01-02 06:45:00 retrouvée (5 départs proposés) | **inconnu** |
 | montelibus (dimanche) | montelibus-montelimar.zip | 1250 | OK | 2027-01-03 06:45:00 retrouvée (5 départs proposés) | **inconnu** |
-| maelis (semaine) | maelis-montlucon.zip | 222 | OK | 2026-12-31 18:49:00 retrouvée (90 départs proposés) | **inconnu** |
-| maelis (samedi) | maelis-montlucon.zip | 222 | OK | 2027-01-02 07:19:00 retrouvée (26 départs proposés) | **inconnu** |
-| maelis (dimanche) | maelis-montlucon.zip | 222 | OK | 2027-01-03 18:19:00 retrouvée (30 départs proposés) | **inconnu** |
+| maelis (semaine) | maelis-montlucon.zip | 1100 | OK | 2026-12-31 18:49:00 retrouvée (90 départs proposés) | **inconnu** |
+| maelis (samedi) | maelis-montlucon.zip | 1100 | OK | 2027-01-02 07:19:00 retrouvée (26 départs proposés) | **inconnu** |
+| maelis (dimanche) | maelis-montlucon.zip | 1100 | OK | 2027-01-03 18:19:00 retrouvée (30 départs proposés) | **inconnu** |
 | aleo (semaine) | aleo-moulins.zip | 767 | OK | 2026-12-31 06:25:00 retrouvée (248 départs proposés) | **inconnu** |
 | aleo (samedi) | aleo-moulins.zip | 767 | OK | 2027-01-02 09:26:00 retrouvée (76 départs proposés) | **inconnu** |
 | tcap (semaine) | tcap-privas.zip | 272 | OK | 2026-12-31 13:20:00 retrouvée (40 départs proposés) | **inconnu** |
@@ -1127,12 +1130,13 @@ Généré le 2026-12-30 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | lebus (semaine) | lebus-tain-tournon.zip | 99 | OK | 2026-12-31 06:21:00 retrouvée (20 départs proposés) | **inconnu** |
 | lebus (samedi) | lebus-tain-tournon.zip | 99 | OK | 2027-01-02 12:20:00 retrouvée (12 départs proposés) | **inconnu** |
 | lebus (dimanche) | lebus-tain-tournon.zip | 99 | OK | 2027-01-03 17:44:00 retrouvée (2 départs proposés) | **inconnu** |
-| smtut (semaine) | smtut-thiers.zip | 58 | OK | 2026-12-31 10:45:00 retrouvée (30 départs proposés) | **inconnu** |
-| smtut (samedi) | smtut-thiers.zip | 58 | OK | 2027-01-02 10:45:00 retrouvée (30 départs proposés) | **inconnu** |
+| smtut (semaine) | smtut-thiers.zip | 356 | OK | 2026-12-31 10:45:00 retrouvée (30 départs proposés) | **inconnu** |
+| smtut (samedi) | smtut-thiers.zip | 356 | OK | 2027-01-02 10:45:00 retrouvée (30 départs proposés) | **inconnu** |
 | mobivie (semaine) | mobivie-vichy.zip | 753 | OK | 2026-12-31 10:20:00 retrouvée (78 départs proposés) | connu |
 | mobivie (samedi) | mobivie-vichy.zip | 753 | OK | 2027-01-02 13:30:00 retrouvée (74 départs proposés) | connu |
 | mobivie (dimanche) | mobivie-vichy.zip | 753 | OK | 2027-01-03 10:00:00 retrouvée (10 départs proposés) | connu |
-| le37 (semaine) | le37-roussillon.zip | 84 | OK | 2026-12-31 17:45:00 retrouvée (10 départs proposés) | **inconnu** |
+| le37 (semaine) | le37-roussillon.zip | 108 | OK | 2026-12-31 17:45:00 retrouvée (10 départs proposés) | **inconnu** |
+| le37 (samedi) | le37-roussillon.zip | 108 | OK | 2027-01-02 17:45:00 retrouvée (10 départs proposés) | **inconnu** |
 | panoramique_domes (semaine) | navette-panoramique-domes.zip | 30 | OK | 2026-12-31 10:30:00 retrouvée (15 départs proposés) | **inconnu** |
 | panoramique_domes (samedi) | navette-panoramique-domes.zip | 30 | OK | 2027-01-02 10:30:00 retrouvée (15 départs proposés) | **inconnu** |
 | panoramique_domes (dimanche) | navette-panoramique-domes.zip | 30 | OK | 2027-01-03 10:30:00 retrouvée (15 départs proposés) | **inconnu** |
@@ -1165,9 +1169,9 @@ Généré le 2026-12-30 par `scripts/verifier-reseaux.cjs`. Pour chaque réseau,
 | idfm_paris (semaine) | idfm-paris.zip | 48273 | OK | 2026-12-31 07:12:00 retrouvée (1265 départs proposés) | **inconnu** |
 | idfm_paris (samedi) | idfm-paris.zip | 48273 | OK | 2027-01-02 07:12:00 retrouvée (17 départs proposés) | **inconnu** |
 | idfm_paris (dimanche) | idfm-paris.zip | 48273 | OK | 2027-01-03 07:12:00 retrouvée (10 départs proposés) | **inconnu** |
-| transilien_idf (semaine) | transilien-idf.zip | 19510 | OK | 2026-12-31 07:41:00 retrouvée (70 départs proposés) | **inconnu** |
-| transilien_idf (samedi) | transilien-idf.zip | 19510 | OK | 2027-01-02 17:08:10 retrouvée (35 départs proposés) | **inconnu** |
-| transilien_idf (dimanche) | transilien-idf.zip | 19510 | OK | 2027-01-03 17:08:10 retrouvée (28 départs proposés) | **inconnu** |
+| transilien_idf (semaine) | transilien-idf.zip | 20891 | OK | 2026-12-31 16:55:00 retrouvée (42 départs proposés) | **inconnu** |
+| transilien_idf (samedi) | transilien-idf.zip | 20891 | OK | 2027-01-02 17:07:50 retrouvée (8 départs proposés) | **inconnu** |
+| transilien_idf (dimanche) | transilien-idf.zip | 20891 | OK | 2027-01-03 17:07:50 retrouvée (8 départs proposés) | **inconnu** |
 | cherpa_issoire (semaine) | cherpa-issoire.zip | 66 | OK | 2026-12-31 07:07:00 retrouvée (44 départs proposés) | **inconnu** |
 | cotebus_beaune (semaine) | cotebus-beaune.zip | 365 | OK | 2026-12-31 07:22:00 retrouvée (2 départs proposés) | connu |
 | intercom_sens (semaine) | intercom-sens.zip | 903 | OK | 2026-12-31 06:00:00 retrouvée (66 départs proposés) | connu |
