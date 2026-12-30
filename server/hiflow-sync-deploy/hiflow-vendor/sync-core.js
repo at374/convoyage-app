@@ -155,7 +155,9 @@ if (Array.isArray(v.suites)) { const L = v.suites.slice(0, 8).map(s => ({ id: st
       r.vehicle = {...(r.vehicle || {}), competences:[...new Set([...(r.vehicle?.competences || []).filter(x=>x !== 'Plaque W non obligatoire'), 'Plaque W'])]};
     }
     if (q.prestation != null) r.fee = q.prestation;
-    r.fees = { ...f, devis_numero: Number(q.id_quotation), ...(q.total != null ? { devis_total: q.total } : {}), devis_accepte: q.statut === 'accepted' ? 1 : 0 };
+    // 30/12/2026 (Laurent : prix immédiat absent d'un devis envoyé) : le devis ne doit pas effacer ce prix.
+    const immediat = r.fees?.prix_reservation_immediate;
+    r.fees = { ...f, ...(immediat != null ? { prix_reservation_immediate: immediat } : {}), devis_numero: Number(q.id_quotation), ...(q.total != null ? { devis_total: q.total } : {}), devis_accepte: q.statut === 'accepted' ? 1 : 0 };
     return r;
   }
   // V96 : factures Hiflow → table « factures » (une ligne par facture).

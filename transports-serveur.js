@@ -27,6 +27,7 @@
     }
     return null;
   }
+  const plusRecente = (donnees, maj) => Number(donnees?.savedAt) > maj + 60000;
   function creer({ api, lire, ecrire, lireLocales, appliquer, attendre = 3000, maintenant = () => Date.now() }) {
     const minuteries = new Map(), enAttente = new Map();
     const uid = () => api?.session?.user_id || '';
@@ -75,6 +76,9 @@
         serveur.set(l.cle, maj);
         const s = suivi(u)[l.cle];
         if (s?.attente) continue;
+        // 30/12/2026 (Laurent : la recherche de l'application absente du site) : un envoi peut se perdre sans rien dire.
+        // Une copie de l'appareil plus récente que celle du serveur n'est pas écrasée : elle est renvoyée plus bas.
+        if (plusRecente(locales[l.cle], maj)) continue;
         // 29/12/2026 (blocage à chaque retour dans l'application) : déjà reçue, on ne la retélécharge pas, même si
         // l'appareil ne l'a pas gardée faute de place (elle est reprise à l'ouverture, voir recuperer).
         if (s && maj <= s.maj) continue;
@@ -96,7 +100,7 @@
       }
       for (const [cle, donnees] of Object.entries(locales)) {
         if (uid() !== u) break;
-        if (serveur.has(cle) || suivi(u)[cle]) continue;
+        if (serveur.has(cle) ? !plusRecente(donnees, serveur.get(cle)) || suivi(u)[cle]?.attente : suivi(u)[cle]) continue;
         noter(cle, donnees); clearTimeout(minuteries.get(cle)); minuteries.delete(cle); await envoyer(u, cle);
       }
       return changes;

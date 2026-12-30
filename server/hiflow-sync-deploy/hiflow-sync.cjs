@@ -879,6 +879,21 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
   const completeWindows = availableRows.filter(r => r.pickup_start && r.pickup_end && r.delivery_start && r.delivery_end).length;
   console.log('[hiflow-sync] couverture créneaux avant fusion : '+JSON.stringify({total:availableRows.length,complete:completeWindows,missingPickup,missingDelivery}));
 
+  // Un trajet avec devis, sorti de la liste ouverte, garde le dernier prix immédiat que Hiflow a annoncé.
+  const sortis = rows.filter(r => r.kind === 'disponible' && r.status !== 'disponible' && r.fees?.devis_numero && r.fees.prix_reservation_immediate == null);
+  for (let i=0;i<sortis.length;i+=100) {
+    const ids = sortis.slice(i,i+100).map(r => String(r.external_id)).filter(id => /^\d{5,10}$/.test(id));
+    if (!ids.length) continue;
+    const params = new URLSearchParams({user_id:'eq.'+USER_ID,platform:'eq.Hiflow',kind:'eq.disponible',external_id:'in.('+ids.join(',')+')',select:'external_id,fees','fees->>prix_reservation_immediate':'not.is.null'});
+    const response = await fetch(SUPABASE_URL+'/rest/v1/missions?'+params, {headers:{apikey:SERVICE_KEY,Authorization:'Bearer '+SERVICE_KEY}});
+    if (!response.ok) throw new Error('lecture des prix immédiats précédents impossible : '+response.status);
+    const previous = new Map((await response.json()).map(r=>[String(r.external_id),r.fees?.prix_reservation_immediate]));
+    for (const row of sortis.slice(i,i+100)) {
+      const prix = previous.get(String(row.external_id));
+      if (prix != null) row.fees = {...row.fees, prix_reservation_immediate: prix};
+    }
+  }
+
   // Preserve previously confirmed quotation metadata when this scan has no evidence
   // about that journey. Never revive a quotation explicitly rejected by Hiflow.
   const observedJourneys = new Set(Object.values(devisBucket).map(q => String(q.id_journey || '')).filter(Boolean));

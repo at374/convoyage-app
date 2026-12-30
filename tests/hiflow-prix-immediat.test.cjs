@@ -54,7 +54,8 @@ test('trajetsHiflow : le prix affiché reste le plus haut des deux (conveyor_pri
 test('app.js : badge « ⚡ Immédiat » à côté du prix, réservé à Hiflow disponible, jamais bleu', () => {
   assert.match(appSource, /const prixImmediat = m => \(m\.platform === 'Hiflow' && m\.kind !== 'acceptee' && m\.fees && m\.fees\.prix_reservation_immediate != null\)/);
   assert.match(appSource, /class="immediat"/);
-  assert.match(appSource, /\$\{m\.fee != null \? esc\(euros\(m\.fee\)\) : '—'\}<\/div>\$\{prixImmediat\(m\)\}\$\{prixVar\(m\)\}/);
+  // 30/12/2026 : l’ordre dépend du devis (au-dessus du prix proposé quand il est envoyé), via blocPrix.
+  assert.match(appSource, /\$\{blocPrix\(m, `<div class="prix">\$\{m\.fee != null \? esc\(euros\(m\.fee\)\) : '—'\}<\/div>`\)\}\$\{prixVar\(m\)\}/);
 });
 
 test('style.css : le badge « immediat » n\'utilise aucune couleur bleue', () => {
