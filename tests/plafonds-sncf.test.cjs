@@ -1,6 +1,10 @@
 const test=require('node:test'),assert=require('node:assert');
 const G=require('../transport-fare-grids.js'),{construire}=require('../scripts/build-plafonds-sncf.cjs');
 const leg=(o)=>({mode:'Train',line:'TGV INOUI',provider:'SNCF',from:'Paris Gare de Lyon Hall 1 - 2',to:'Lyon Part Dieu',departure:'2027-01-05T08:00:00+01:00',...o});
+test('noms de gares des horaires et des grilles',()=>{
+ for(const [a,b] of [['Metz','METZ VILLE'],['Paris Gare du Nord','PARIS NORD'],['Paris Bercy Bourg. Pays d\'Auv.','PARIS BERCY'],['Nîmes Centre','NIMES'],['Montélimar','MONTELIMAR GARE SNCF'],['Aéroport Charles de Gaulle 2 TGV','AEROPORT CDG2 TGV ROISSY']])assert.equal(G.cleGare(a),G.cleGare(b),a);
+ assert.notEqual(G.cleGare('Paris Gare de Lyon Hall 1 - 2'),G.cleGare('Paris Nord'));
+});
 test('prix maximum TGV et Intercités',()=>{
  G.setPlafonds(construire([
   {transporteur:'TGV INOUI',gare_origine:'PARIS GARE DE LYON',gare_destination:'LYON PART DIEU',classe:'2',profil_tarifaire:'Tarif Normal',prix_maximum:120},

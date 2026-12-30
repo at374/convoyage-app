@@ -758,8 +758,11 @@ function idfRailFare(leg){
 // 30/12/2026 (Laurent : « oui ») : TGV INOUI, OUIGO, Intercités → prix maximum officiel du plein tarif en 2de classe.
 let plafonds=null;
 function setPlafonds(d){plafonds=d;}
-function cleGare(v){return String(typeof v==='string'?v:(v?.name||v?.stopName||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()
- .replace(/[^A-Z0-9]+/g,' ').replace(/\bHALL\b|\bET\b|\b\d+\b/g,' ').replace(/\bSAINTE?\b/g,m=>m.length>5?'STE':'ST').replace(/\s+/g,' ').trim();}
+// Noms des horaires ↔ noms des grilles tarifaires (même gare, écriture différente).
+const GARES_AUTRES_NOMS={'PARIS GARE DU NORD':'PARIS NORD','PARIS BERCY BOURG PAYS D AUV':'PARIS BERCY','PARIS BERCY BOURGOGNE PAYS D AUVERGNE':'PARIS BERCY','NIMES CENTRE':'NIMES','AVIGNON CENTRE':'AVIGNON','AEROPORT CHARLES DE GAULLE TGV':'AEROPORT CDG TGV ROISSY','AEROPORT CDG2 TGV ROISSY':'AEROPORT CDG TGV ROISSY','CHAMPAGNE ARDENNE TGV':'CHAMPAGNE ARDENNE','BESANCON FRANCHE COMTE TGV':'BESANCON F COMTE TGV','MOUTIERS SALINS BRIDES LES B':'MOUTIERS SALINS BRIDES L BAINS'};
+function cleGare(v){const k=cleBrute(v);return GARES_AUTRES_NOMS[k]||k;}
+function cleBrute(v){return String(typeof v==='string'?v:(v?.name||v?.stopName||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()
+ .replace(/[^A-Z0-9]+/g,' ').replace(/\bHALL\b|\bET\b|\b\d+\b/g,' ').replace(/\bSAINTE?\b/g,m=>m.length>5?'STE':'ST').replace(/\s+/g,' ').trim().replace(/ (VILLE|GARE SNCF|GARE)$/,'');}
 function plafondSncf(leg){
  if(!plafonds||!leg||leg.kind==='walk'||leg.mode!=='Train'||typeof leg.departure!=='string')return null;
  const txt=[leg.line,leg.provider,leg.gtfsRaw?.from,leg.gtfsRaw?.routeId].filter(Boolean).join(' ');
