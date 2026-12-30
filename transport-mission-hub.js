@@ -920,6 +920,28 @@ async function scooterOnly(task,router,{maxKm=8,speedKmh=15}={}){
 }
 
 /* ---------- Tarifs ---------- */
+// 30/12/2026 (Laurent : « oui ») : le prix lu et saisi par le convoyeur compte dans le total. Seulement ses propres
+// saisies. TER : prix fixe, valable toute l'année du voyage saisi ; TGV, Intercités : même date et même heure.
+let mesPrix=[],mesPrixLus=0,mesPrixDe='';
+function setMesPrix(rows){mesPrix=Array.isArray(rows)?rows:[];}
+function chargerMesPrix(){
+ const s=typeof root.CP_SESSION_RELAIS==='function'?root.CP_SESSION_RELAIS():null;
+ if(!s?.accessToken||typeof root.fetch!=='function')return;
+ if(mesPrixDe!==s.accessToken){mesPrix=[];mesPrixLus=0;mesPrixDe=s.accessToken;}
+ if(Date.now()-mesPrixLus<300000)return;
+ mesPrixLus=Date.now();
+ root.fetch(s.url+'/rest/v1/prix_releves?select=de_cle,vers_cle,date_voyage,heure,carte,prix,releve_le&order=releve_le.desc&limit=500',{headers:{apikey:s.cle,authorization:'Bearer '+s.accessToken}})
+  .then(r=>r.ok?r.json():Promise.reject(new Error('prix '+r.status))).then(rows=>{if(mesPrixDe===s.accessToken)setMesPrix(rows);}).catch(()=>{mesPrixLus=0;});
+}
+function monPrix(c,ter){
+ const day=parisDayParts(c.departure)?.day;if(!day||!mesPrix.length)return null;
+ const mine=typeof root.CP_CARTE_SNCF==='function'?root.CP_CARTE_SNCF():null,maCarte=RELEVE_CARTES[mine]?mine:'aucune';
+ const de=gareCle(c.from),vers=gareCle(c.to),heure=clock(c.departure);
+ const memes=mesPrix.filter(r=>r.de_cle===de&&r.vers_cle===vers&&(ter?String(r.date_voyage).slice(0,4)===day.slice(0,4):r.date_voyage===day&&r.heure===heure));
+ const r=memes.find(x=>x.carte===maCarte)||memes.find(x=>x.carte==='aucune');
+ if(!r||!(Number(r.prix)>0))return null;
+ return {amount:Number(r.prix),currency:'EUR',network:'SNCF',validityMinutes:null,releve:true,source:'Prix saisi par vous · '+(r.carte==='aucune'?'plein tarif':'carte '+RELEVE_CARTES[r.carte])};
+}
 function priceOf(j,fareFor){
  // Une marche issue d'un fournisseur tiers peut ne pas avoir le drapeau walkOnly.
  // La tarification doit rester gratuite si toutes les étapes sont piétonnes.
@@ -952,6 +974,10 @@ function priceOf(j,fareFor){
      Number.isFinite(departure)&&new Intl.DateTimeFormat('fr-FR',{year:'numeric',timeZone:'Europe/Paris'}).format(new Date(departure))==='2026')
    return {amount:6.6,currency:'EUR',network:'grenoble-bastille',validityMinutes:null,source:'https://bastille-grenoble.fr/tarifs-individuels/ — tarifs 2026'};
   return typeof fareFor==='function'?fareFor(l):null;});
+ for(const c of terChains(j.legs,isSncfLeg).values()){
+  const saisi=monPrix(c,c.indexes.every(i=>isTerLeg(j.legs[i])));
+  if(saisi)c.indexes.forEach((i,k)=>{found[i]=k?{...saisi,amount:0,covered:true}:saisi;});
+ }
  // Titre combiné officiel (ex. ligne 272 « Parcours + zone 10 », Léman Pass multizones) : quand le même trajet
  // emprunte aussi le réseau que ce titre couvre, on compte le titre combiné une fois et les portions couvertes
  // ne se repaient pas — on n'additionne jamais deux titres là où la grille officielle en prévoit un seul.
@@ -1151,6 +1177,7 @@ function assess(j,task,fareFor){
  // visible. Les AUTRES jambes de marche du trajet continuent d'être comptées normalement.
  const cumulativeWalk=legs.reduce((sum,l)=>sum+((l.kind==='walk'&&finite(l.distanceMeters)&&!(longWalkTolerated&&l===longWalk))?Math.max(0,l.distanceMeters):0),0);
  if(walkMax!==null&&cumulativeWalk>walkMax&&(!longWalk||longWalkTolerated))reasons.push('marche trop longue (cumul '+(cumulativeWalk/1000).toFixed(2)+' km, limite '+(walkMax/1000)+' km)');
+ chargerMesPrix();
  const price=priceOf(j,fareFor);
  const delays=legs.filter(l=>finite(l.delayMinutes)&&l.delayMinutes>0).map(l=>(l.line||l.mode)+' +'+l.delayMinutes+' min');
  const lateArrival=task.allowJustifiedDelay===true&&Number.isFinite(deadline)&&Number.isFinite(arr)&&arr>deadline;
@@ -5850,7 +5877,7 @@ async function completeTerPrice(j){
  return {status:'verified',amounts:{EUR:sum},label:sum.toFixed(2).replace('.',',')+' €',missingSources:[],sources:[...new Set([...(price.sources||[]),'Comparateur officiel TER'])],legFares};
 }
 // 30/12/2026 (Laurent : « ajouter bouton ») : simple lien, le convoyeur lit lui-même le prix sur Mappy.
-const mappyUrl=(de,vers)=>{const gare=n=>encodeURIComponent('Gare de '+String(n||'').replace(/^gare (de |d['’])?/i,''));return 'https://fr.mappy.com/itineraire#/train/'+gare(de)+'/'+gare(vers)+'/train/feuille_de_route/11';};
+const mappyUrl=(de,vers)=>{const gare=n=>{const v=String(n||'').replace(/^gare (de |d['’])?/i,'');return encodeURIComponent((/^[aeiouyéèê]/i.test(v)?'Gare d\'':'Gare de ')+v);};return 'https://fr.mappy.com/itineraire#/train/'+gare(de)+'/'+gare(vers)+'/train/feuille_de_route/11';};
 function mappyLien(doc,c){
  const a=el(doc,'a','cp-hub-ticket','🚆 Voir le prix sur Mappy');a.href=mappyUrl(c.from,c.to);a.target='_blank';a.rel='noopener noreferrer';
  if(a.addEventListener)a.addEventListener('click',e=>e.stopPropagation());
@@ -5915,7 +5942,7 @@ function releveBloc(doc,c){
   etatNote.textContent='Enregistrement…';
   const envoi=releveAppel('prix_releves?on_conflict=user_id,de_cle,vers_cle,date_voyage,heure,carte',
    {de_cle:gareCle(c.from),vers_cle:gareCle(c.to),date_voyage:day,heure,carte:choix.value||maCarte,prix,releve_le:new Date().toISOString()},'resolution=merge-duplicates,return=minimal');
-  envoi?.then(()=>{etatNote.textContent='✅ Prix enregistré.';champ.value='';lire();}).catch(()=>{etatNote.textContent='Le prix n’a pas été enregistré. Réessayez.';});
+  envoi?.then(()=>{etatNote.textContent='✅ Prix enregistré. Actualisez la recherche pour le voir dans le total.';champ.value='';mesPrixLus=0;chargerMesPrix();lire();}).catch(()=>{etatNote.textContent='Le prix n’a pas été enregistré. Réessayez.';});
  });
  for(const x of [champ,choix,ok,etatNote])box.appendChild(x);
  lire();
@@ -9257,7 +9284,7 @@ function render(host,v,walkMaxKm){
  restoreScroll();
 }
 
-const api={VERSION,isSncfLeg,releveBloc,releveTexte,relevePrix,terChains,terText,completeTerPrice,mappyUrl,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,isSncfLeg,releveBloc,releveTexte,relevePrix,terChains,terText,completeTerPrice,mappyUrl,setMesPrix,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,scheduleSourceCandidatesForLeg,dayScheduleForLeg,flixbusCityId,flixbusSearchUrl,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
