@@ -1,0 +1,31 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const H=require('../transport-mission-hub.js');
+const bloc=(via,carte,plein)=>`<h3>${via}</h3><p>Billet illico LIBERTE semaine - 25%</p><p>Prix : ${carte} €</p><p>Carnet de 6 billets Prix : 163,20 €</p><p>Plein Tarif Régional Prix : ${plein} €</p>`;
+test('lecture du comparateur TER : gares et prix par itinéraire',async()=>{
+ const P=await import('../supabase/functions/tarif-ter/parse.mjs');
+ assert.equal(P.gares('<option value="CHAMBERY CHALLES LES EAUX">x</option>').get(P.normaliser('Chambéry - Challes-les-Eaux')),'CHAMBERY CHALLES LES EAUX');
+ const r=P.prix('<h2>R&Eacute;SULTATS DE VOTRE RECHERCHE</h2>'+bloc('DIRECT','25,50','33,90')+bloc('VIA CHAMBERY CHALLES LES EAUX','25,50','33,90'));
+ assert.deepEqual(r.map(x=>[x.via,x.plein,x.carte,x.remise]),[['DIRECT',33.9,25.5,25],['VIA CHAMBERY CHALLES LES EAUX',33.9,25.5,25]]);
+ const w=P.prix('RÉSULTATS DE VOTRE RECHERCHE Billet illico LIBERTE week-end - 50% Prix : 2,60 € x Plein Tarif Régional Prix : 5,10 €');
+ assert.deepEqual([w[0].carte,w[0].plein,w[0].remise],[2.6,5.1,50]);
+ assert.deepEqual(P.prix('<p>rien</p>'),[]);
+});
+test('TER : une correspondance = un billet, jamais de TGV, tarif 2026 signalé en 2027',()=>{
+ const t=(from,to,line='TER')=>({mode:'Train',provider:'SNCF',line,from,to,departure:'2027-01-05T09:00:00+01:00'});
+ assert.deepEqual([...H.terChains([t('A','B'),{kind:'walk',meters:50},t('B','C')]).values()].map(c=>c.from+c.to),['AC']);
+ assert.equal(H.terChains([t('A','B','TGV INOUI')]).size,0);
+ const p=[{via:'',plein:33.9,carte:25.5,remise:25}],c={from:'A',to:'B'};
+ assert.match(H.terText(p,c,'illico LIBERTÉ','2027-01-05',true),/25,50 € avec la carte.*tarif 2026, à confirmer/);
+ assert.ok(!/carte|2026/.test(H.terText(p,c,null,'2026-12-31',true)));
+});
+
+test('TER : les quatre cartes régionales sont lues',async()=>{
+ const P=await import('../supabase/functions/tarif-ter/parse.mjs');
+ for(const [libelle,prix] of [['LIBERTE JEUNES semaine -50%','17,00'],['SOLIDAIRE - 75 %','8,50'],['MOBILITE - 90 %','3,40']]){
+  const r=P.prix('RÉSULTATS DE VOTRE RECHERCHE DIRECT Billet illico '+libelle+' Prix : '+prix+' €');
+  assert.equal(r[0].carte,Number(prix.replace(',','.')),libelle);
+  assert.match(H.terText(r,{from:'A',to:'B'},'X','2026-12-30',true),/avec la carte X/);
+ }
+ for(const k of Object.keys(P.CARTES))assert.ok(require('../calc.js').CARTES_SNCF[k],k);
+});

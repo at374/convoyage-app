@@ -770,9 +770,10 @@ function fareFor(leg,grids){
  // un second récit indépendant du réseau), quel que soit le lieu de résidence du voyageur.
  if(e.network==='Naolib' && [0,6].includes(new Date(day+'T12:00:00Z').getUTCDay()))return {amount:0,currency:'EUR',network:e.network,validityMinutes:null,source:'Week-end gratuit (samedi 00h00 – dimanche 23h59) · https://metropole.nantes.fr/actualites/nos-bons-plans-pour-se-deplacer-et-stationner-a-nantes-la-nuit'};
  // 30/12/2026 (Laurent a la carte illico LIBERTÉ) : tarifs Proximité 2027 publiés par la Région avec cette carte.
- if(e.amount===4&&e.validFrom==='2027-01-01'&&/^Cars Région/.test(e.network)&&carte()==='illico_liberte'){
-  const amount=weekendOuFerie(day)?2:2.8;
-  return {amount,currency:e.currency,network:e.network,validityMinutes:180,source:e.network+' · 1 voyage avec carte illico LIBERTÉ · '+e.source+' (vérifié le 2026-12-30)'};
+ if(e.amount===4&&e.validFrom==='2027-01-01'&&/^Cars Région/.test(e.network)&&/^illico_liberte(_jeunes)?$/.test(carte()||'')){
+  // JEUNES : -50 % tous les jours (2 €). SOLIDAIRE et MOBILITÉ : réduction non confirmée sur ces cars, plein tarif.
+  const jeunes=carte()==='illico_liberte_jeunes',amount=jeunes||weekendOuFerie(day)?2:2.8;
+  return {amount,currency:e.currency,network:e.network,validityMinutes:180,source:e.network+' · 1 voyage avec carte illico LIBERTÉ'+(jeunes?' JEUNES':'')+' · '+e.source+' (vérifié le 2026-12-30)'};
  }
  return {amount:e.amount,currency:e.currency,network:e.network,validityMinutes:Number.isFinite(e.validityMinutes)?e.validityMinutes:null,
   source:e.network+' · '+e.product+' · '+e.source+' (vérifié le '+e.checkedAt+')'};

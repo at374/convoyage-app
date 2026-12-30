@@ -5766,6 +5766,47 @@ function flixbusSearch(fromId,toId,day){
  flixbusPrices.set(key,{at:Date.now(),data});data.catch(()=>flixbusPrices.delete(key));
  return data;
 }
+// 30/12/2026 (Laurent, carte illico LIBERTÉ) : prix TER lu dans le comparateur officiel de la Région, via le
+// serveur. Une correspondance TER → TER est un seul billet : on demande le prix de bout en bout.
+const terPrices=new Map();
+function isTerLeg(l){
+ const txt=String(l.line||'')+' '+String(l.provider||'');
+ return l.mode==='Train'&&/\bTER\b|SNCF/i.test(txt)&&!/TGV|INOUI|OUIGO|Intercit|Lyria|L[ée]man|CFF|SBB|\bTPG\b/i.test(txt);
+}
+function terChains(legs){
+ const chains=new Map();let start=null,last=null;
+ for(const [i,l] of legs.entries()){
+  if(isTerLeg(l)){if(start===null)start=i;last=l;chains.set(start,{from:legs[start].from,to:last.to,departure:legs[start].departure});}
+  else if(!(l.kind==='walk'&&Number(l.meters||0)<=300))start=null;
+ }
+ return chains;
+}
+const TER_CARDS={illico_liberte:'illico LIBERTÉ',illico_liberte_jeunes:'illico LIBERTÉ JEUNES',illico_solidaire:'illico SOLIDAIRE',illico_mobilite:'illico MOBILITÉ'};
+function terText(prices,c,card,day,is2026){
+ if(!prices.length)return '💶 Prix TER : non disponible pour ce trajet.';
+ const eur=n=>n.toFixed(2).replace('.',',')+' €';
+ const rows=prices.map(p=>{const withCard=card&&p.carte!=null;
+  if(withCard&&p.plein==null)return (p.via&&prices.length>1?p.via.toLowerCase()+' : ':'')+eur(p.carte)+' avec la carte '+card;
+  return (p.via&&prices.length>1?p.via.toLowerCase()+' : ':'')+(withCard?eur(p.carte)+' avec la carte '+card+' (plein tarif '+eur(p.plein)+')':eur(p.plein)+' plein tarif');});
+ const stale=is2026&&day>='2027-01-01';
+ return '💶 Prix TER '+c.from+' → '+c.to+' : '+[...new Set(rows)].join(' · ')+(stale?' · tarif 2026, à confirmer':'');
+}
+function terCheck(doc,c){
+ const note=el(doc,'div','cp-hub-note','💶 Prix TER : recherche…');
+ const session=typeof root.CP_SESSION_RELAIS==='function'?root.CP_SESSION_RELAIS():null,day=parisDayParts(c.departure)?.day;
+ if(!session?.accessToken||!day||typeof root.fetch!=='function'){note.textContent='';return note;}
+ const weekend=!!root.CPTransportFareGrids?.weekendOuFerie(day);
+ const mine=typeof root.CP_CARTE_SNCF==='function'?root.CP_CARTE_SNCF():null,card=TER_CARDS[mine]||null;
+ const key=[c.from,c.to,weekend,card?mine:''].join('|'),seen=terPrices.get(key);
+ let data=seen&&Date.now()-seen.at<3600000?seen.data:null;
+ if(!data){
+  data=root.fetch(session.url+'/functions/v1/tarif-ter',{method:'POST',headers:{'content-type':'application/json',apikey:session.cle,authorization:'Bearer '+session.accessToken},
+   body:JSON.stringify({de:c.from,vers:c.to,weekend,carte:card?mine:''})}).then(r=>{if(!r.ok)throw new Error('TER '+r.status);return r.json();});
+  terPrices.set(key,{at:Date.now(),data});data.catch(()=>terPrices.delete(key));
+ }
+ data.then(j=>{note.textContent=terText(j.prix||[],c,card,day,j.tarif2026)+(!card&&/^avantage_|^liberte$/.test(mine||'')?' · votre carte SNCF nationale n’est pas prise en compte dans ce prix TER':'');}).catch(()=>{note.textContent='💶 Prix TER : indisponible pour le moment.';});
+ return note;
+}
 function flixbusCheck(doc,l){
  const box=el(doc,'div','cp-hub-note','⚠ Vérifiez l’arrêt sur flixbus.fr : certains jours il n’est pas vendu. ');
  const link=el(doc,'a','cp-hub-ticket','Vérifier sur FlixBus');
@@ -6545,6 +6586,7 @@ function card(doc,j,labels,expanded=false,task=null){
   }
   const ol=el(doc,'ol','cp-hub-legs');
  let lineBlock=null;
+ const terByStart=terChains(j.legs);
  for(const [legIndex,l] of j.legs.entries()){
   const direction=directionForLeg(l,task);
   if(followers.has(legIndex)&&lineBlock){
@@ -6582,6 +6624,7 @@ function card(doc,j,labels,expanded=false,task=null){
    }
   }
   li.appendChild(el(doc,'div',null,clock(l.departure)+' '+(l.from||'?')+' → '+clock(l.arrival)+' '+(l.to||'?')+(l.agilePublishedDeparture?' · Heure à l’arrêt, départ affiché par l’opérateur à '+l.agilePublishedDeparture+' · arrivée au plus tard':'')+(l.delayMinutes?' · retard annoncé +'+durationText(l.delayMinutes):'')));
+  if(terByStart.has(legIndex))li.appendChild(terCheck(doc,terByStart.get(legIndex)));
   if(/flixbus/i.test(String(l.provider||'')))li.appendChild(flixbusCheck(doc,l));
   if(l.gtfsLineNotices&&Date.now()-l.gtfsLineNotices.timestamp<=BOARDING_REALTIME_MAX_AGE){
    const notes=el(doc,'details','cp-hub-steps');
@@ -9098,7 +9141,7 @@ function render(host,v,walkMaxKm){
  restoreScroll();
 }
 
-const api={VERSION,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,terChains,terText,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,scheduleSourceCandidatesForLeg,dayScheduleForLeg,flixbusCityId,flixbusSearchUrl,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
