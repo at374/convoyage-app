@@ -2072,7 +2072,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         return `<h3 class="mjJour"><span>Jour ${ij + 1}</span> ${esc(new Date(j.t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }))}${(res.feries || []).some(f => f.date === new Date(j.t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' })) ? ' · 🎌 férié, repos' : ''}</h3><ol class="mjFrise">${lignes}</ol>`;
       }).join('');
       const tuile = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
-      return `<details class="carte mjPlan" id="plan${ip}"${planOuverts.has(signaturePlan(pl)) ? ' open' : ''}><summary><span class="mjRang">${ip === 0 ? '⭐ Recommandée' : 'Proposition ' + (ip + 1)}</span><span class="mjNet">${esc(rond(pl.net))} <small>net estimé</small></span><span class="mjRoute">${etapesVilles.map(esc).join(' → ')}<br><small>${kmEntreMissions(pl)} km entre missions</small></span>
+      return `<details class="carte mjPlan" id="plan${ip}"${planOuverts.has(signaturePlan(pl)) ? ' open' : ''}><summary><span class="mjRang">${ip === 0 ? '⭐ Recommandée' : 'Proposition ' + (ip + 1)}</span><span class="mjNet" data-net-plan="${ip}">${netEnTete(pl)}</span><span class="mjRoute">${etapesVilles.map(esc).join(' → ')}<br><small>${kmEntreMissions(pl)} km entre missions</small></span>
         <span class="mjTuiles">${tuile(pl.etapes.length, 'mission' + (pl.etapes.length > 1 ? 's' : ''))}${tuile(pl.nuits, 'nuit' + (pl.nuits > 1 ? 's' : '') + ' dehors')}${tuile(esc(rond(pl.parJour)), 'par jour')}${tuile(pl.parHeure != null ? esc(rond(pl.parHeure)) : '—', 'par heure')}</span></summary>
         ${pl.trajets.length ? `<button class="second mjVerif" type="button" data-verif-plan="${ip}">🔎 Vérifier les transports réels</button><div data-verif-bilan="${ip}">${verifBilanHtml(pl)}</div>` : ''}
         ${jours}
@@ -2221,13 +2221,22 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     if (v.etat === 'aucun') return '<p class="erreur">Aucun transport trouvé dans ce créneau.</p><button type="button" class="second" data-sans-trajet="' + esc(t.de.cle + '>' + t.vers.cle) + '">Recalculer sans ce trajet</button>';
     return '';
   }
+  // 30/12/2026 (Laurent : « 1 ») : quand tous les prix des transports sont connus, ils remplacent la moyenne dans le
+  // net de la proposition ; sinon la moyenne reste, marquée « estimé ».
+  function netReel(pl) {
+    const l = pl.trajets; if (!l.length || !l.every(t => t.verif?.etat === 'ok')) return null;
+    const prix = l.map(t => euroVerifie(t.verif.journey));
+    if (!prix.every((x, i) => x != null && (l[i].deduit || l[i].cout === x))) return null;
+    return pl.net + l.reduce((a, t, i) => a + (t.deduit ? t.cout - prix[i] : 0), 0);
+  }
+  const netEnTete = pl => { const reel = netReel(pl); return esc(Math.round(reel ?? pl.net).toLocaleString('fr-FR') + ' €') + ' <small>' + (reel != null ? 'net, transports au prix réel' : 'net estimé') + '</small>'; };
   function verifBilanHtml(pl) {
     const l = pl.trajets, faits = l.filter(t => t.verif && ['ok', 'aucun'].includes(t.verif.etat)); if (!l.some(t => t.verif)) return '';
     if (faits.length < l.length) return '<p class="doux">Transports vérifiés : ' + faits.length + ' / ' + l.length + '</p>';
     const ko = l.filter(t => t.verif.etat === 'aucun').length; if (ko) return '<p class="erreur">' + ko + ' trajet' + (ko > 1 ? 's' : '') + ' sans transport trouvé : cette proposition n’est pas confirmée.</p>';
-    const prix = l.map(t => euroVerifie(t.verif.journey)), connus = prix.every(x => x != null), calc = connus && l.every(t => t.deduit || t.cout === prix[l.indexOf(t)]);
+    const prix = l.map(t => euroVerifie(t.verif.journey)), connus = prix.every(x => x != null), reel = netReel(pl);
     const nv = l.filter(t => t.verif.journey?.toVerify).length;
-    return '<p>' + (nv ? '⚠️ Tous les transports ont été trouvés, dont ' + nv + ' à vérifier (voir le détail).' : '✅ Tous les transports ont été trouvés.') + (connus ? ' Prix réel total des transports : <b>' + esc(euros(prix.reduce((a, b) => a + b, 0))) + '</b>.' : '') + (calc ? ' Net recalculé ≈ <b>' + esc(euros(pl.net + l.reduce((a, t, i) => a + (t.deduit ? t.cout - prix[i] : 0), 0))) + '</b>.' : '') + '</p>';
+    return '<p>' + (nv ? '⚠️ Tous les transports ont été trouvés, dont ' + nv + ' à vérifier (voir le détail).' : '✅ Tous les transports ont été trouvés.') + (connus ? ' Prix réel total des transports : <b>' + esc(euros(prix.reduce((a, b) => a + b, 0))) + '</b>.' : '') + (reel != null ? ' Net recalculé ≈ <b>' + esc(euros(reel)) + '</b>.' : '') + '</p>';
   }
   function brancherVerifPlans(res) {
     for (const b of document.querySelectorAll('#pRes [data-sans-trajet]')) b.onclick = () => { etat.plan.interdits = [...new Set([...(etat.plan.interdits || []), b.dataset.sansTrajet])]; calculerPlanning(); };
@@ -2273,7 +2282,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const Hub = window.CPTransportHub, pl = res.plans[ip], box = $('pRes'); if (!Hub || !pl || !box) return toast('Module Transports indisponible');
     arreterVerifPlans();
     for (const q of res.plans) for (const t of q.trajets) if (t.verif && !['ok', 'aucun'].includes(t.verif.etat)) t.verif = null;
-    const maj = () => { res.plans.forEach((q, i) => { q.trajets.forEach((t, k) => { const h = box.querySelector('[data-verif-trajet="' + i + '-' + k + '"]'); if (h) { const ouvert = h.querySelector('.mjTrPlus')?.open; h.innerHTML = verifTrajetHtml(t); if (ouvert) { const d = h.querySelector('.mjTrPlus'); if (d) d.open = true; } } }); const h = box.querySelector('[data-verif-bilan="' + i + '"]'); if (h) h.innerHTML = verifBilanHtml(q); q.evenements.forEach((l, n) => { const x = box.querySelector('[data-mj-nuit="' + i + '-' + n + '"]'); if (x) x.innerHTML = nuitHtml(q, l); }); for (const x of box.querySelectorAll('[data-mj-depart="' + i + '"]')) x.textContent = heureDepart(q, q.depart); }); brancherVerifPlans(res); };
+    const maj = () => { res.plans.forEach((q, i) => { q.trajets.forEach((t, k) => { const h = box.querySelector('[data-verif-trajet="' + i + '-' + k + '"]'); if (h) { const ouvert = h.querySelector('.mjTrPlus')?.open; h.innerHTML = verifTrajetHtml(t); if (ouvert) { const d = h.querySelector('.mjTrPlus'); if (d) d.open = true; } } }); const h = box.querySelector('[data-verif-bilan="' + i + '"]'); if (h) h.innerHTML = verifBilanHtml(q); const net = box.querySelector('[data-net-plan="' + i + '"]'); if (net) net.innerHTML = netEnTete(q); q.evenements.forEach((l, n) => { const x = box.querySelector('[data-mj-nuit="' + i + '-' + n + '"]'); if (x) x.innerHTML = nuitHtml(q, l); }); for (const x of box.querySelectorAll('[data-mj-depart="' + i + '"]')) x.textContent = heureDepart(q, q.depart); }); brancherVerifPlans(res); };
     const exact = p => ['gps', 'adresse'].includes(p.precision), iso = t => new Date(t).toISOString();
     // 25/12/2026 (Laurent : « 8 trajets sans transport ») : quand la mission suivante n'est que le lendemain, la recherche
     // « arriver avant demain matin » rate les trains du jour. On cherche d'abord jusqu'à 23 h le jour du départ, puis,
@@ -2283,6 +2292,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       earliestDeparture: iso(t.plusTot), ...(t.vers.cle === 'domicile' ? {} : { latestArrival: iso(t.plusTard) }), marginMinutes: t.margeMin, exactTarget: exact(t.vers), approximateFrom: !exact(t.de), approximateTo: !exact(t.vers), approximateEndpoint: !exact(t.de) || !exact(t.vers), maxEarlyArrivalMinutes: 1440, multiDay: true, lazy: true }; });
     const secours = new Set(), tasks = complets.flatMap((x, k) => { const fin = finJour(pl.trajets[k]); if (!fin) return [x]; secours.add(k); return [{ ...x, latestArrival: iso(fin) }, { ...x, label: 'Étape ' + k + ' bis' }]; });
     const connus = new Set(); pl.trajets.forEach((t, k) => { const v = verifOk.get(cleTrajet(t)) || reprendreVerif(t); if (v) { t.verif = v; connus.add(k); } });
+    // Trajets déjà connus : leur prix TER est complété aussi (après l'affichage).
+    queueMicrotask(() => { for (const k of connus) prixTer(pl.trajets[k]); });
     let router = null; try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: regionalFetch, maxRequests: 100, intervalMs: 1100 }), { storage: window.CPAccount?.storage }); } catch (_) {}
     // 26/12/2026 (Laurent : « il faut améliorer la vitesse de la recherche ») : les trains SNCF (calcul local, quelques
     // secondes) s'affichent d'abord pour tous les trajets ; puis les moteurs tournent sur 2 trajets à la fois, avec une
@@ -2308,6 +2319,10 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
           reasons: ['horaires théoriques SNCF, ' + x.changes + ' changement' + (x.changes > 1 ? 's' : ''), 'distances jusqu’aux gares estimées à vol d’oiseau × 1,25', 'au-delà de ' + String(limitesAcces().pied).replace('.', ',') + ' km, départ calculé en trottinette'] };
       } catch (_) { return null; }
     }
+    function prixTer(t) {
+      const j = t.verif?.journey; if (!j) return;
+      Hub.completeTerPrice?.(j).then(p => { if (!p) return; j.price = p; garderVerif(t, t.verif); if (box.isConnected) maj(); }).catch(() => {});
+    }
     function conclure(k, delai) {
       if (!vivant() || finis.has(k)) return;
       const t = pl.trajets[k], a = actifs.get(k); finis.add(k); actifs.delete(k); if (a) queueMicrotask(() => fermer(a));
@@ -2318,7 +2333,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         t.verif = r[0] ? { etat: 'ok', journey: r[0], autres: [] } : { etat: 'aucun', delai };
       }
       if (t.verif.etat === 'ok') garderVerif(t, t.verif);
-      maj(); lancer();
+      maj(); lancer(); prixTer(t);
     }
     function recevoir(k, label, v) {
       if (!vivant() || finis.has(k)) return;

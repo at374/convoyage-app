@@ -29,3 +29,20 @@ test('TER : les quatre cartes régionales sont lues',async()=>{
  }
  for(const k of Object.keys(P.CARTES))assert.ok(require('../calc.js').CARTES_SNCF[k],k);
 });
+
+test('total du trajet : le prix TER s’ajoute, jamais sur un TGV ni en tarif 2026 pour 2027',async()=>{
+ const appels=[];
+ const avant={fetch:globalThis.fetch,s:globalThis.CP_SESSION_RELAIS};
+ globalThis.CP_SESSION_RELAIS=()=>({url:'u',cle:'k',accessToken:'t'});
+ globalThis.fetch=async(url,o)=>{appels.push(JSON.parse(o.body));return {ok:true,json:async()=>({tarif2026:true,prix:[{via:'DIRECT',plein:33.9,carte:25.5},{via:'VIA AIX LES BAINS - LE REVARD ET CULOZ',plein:34.3,carte:25.8}]})};};
+ try{
+  const leg=(from,to,tripId,day='2026-12-31')=>({kind:'transit',mode:'Train',provider:'SNCF',line:'C4',tripId,from,to,departure:day+'T09:00:00+01:00'});
+  const id='OCESN1_F:TER:FR:Line::x';
+  const j={legs:[{kind:'walk'},leg('Annecy','Culoz',id),leg('Culoz','Lyon Part Dieu',id)],price:{status:'a_confirmer',label:'prix à confirmer'}};
+  const p=await H.completeTerPrice(j);
+  assert.deepEqual([p.status,p.amounts.EUR],['verified',34.3]);
+  assert.equal(appels.length,1);
+  assert.equal(await H.completeTerPrice({legs:[leg('Paris','Lyon','OCESN2_F:OUI:FR:Line::y')],price:{status:'unknown',amounts:{}}}),null);
+  assert.equal(await H.completeTerPrice({legs:[leg('Annecy','Grenoble',id,'2027-01-05')],price:{status:'unknown',amounts:{}}}),null);
+ }finally{globalThis.fetch=avant.fetch;globalThis.CP_SESSION_RELAIS=avant.s;}
+});

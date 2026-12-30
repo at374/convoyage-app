@@ -126,7 +126,7 @@ function readableTransitLabel(value){
 }
 function leg(o){
  o=normalizeThononBus(o);
- return {...(o.onDemand?{onDemand:true}:{}),...(o.aChoisir?{aChoisir:true}:{}),kind:o.kind||'transit',mode:o.mode||'',line:o.line||null,headsign:readableTransitLabel(o.headsign).replace(/_/g,' ').replace(/^\s*direction\s*[:\-]?\s*/i,'').replace(/\s+/g,' ').trim()||null,provider:o.provider||null,terminus:readableTransitLabel(o.terminus)||null,
+ return {...(o.onDemand?{onDemand:true}:{}),...(o.sncfTripId?{sncfTripId:o.sncfTripId}:{}),...(o.aChoisir?{aChoisir:true}:{}),kind:o.kind||'transit',mode:o.mode||'',line:o.line||null,headsign:readableTransitLabel(o.headsign).replace(/_/g,' ').replace(/^\s*direction\s*[:\-]?\s*/i,'').replace(/\s+/g,' ').trim()||null,provider:o.provider||null,terminus:readableTransitLabel(o.terminus)||null,
   from:o.from||'',to:o.to||'',fromPoint:pt(o.fromPoint),toPoint:pt(o.toPoint),
   departure:iso(o.departure),arrival:iso(o.arrival),
   distanceMeters:finite(o.distanceMeters)&&o.distanceMeters>=0?o.distanceMeters:null,
@@ -300,7 +300,7 @@ function fromSNCF(answer){
  return (answer&&Array.isArray(answer.itineraries)?answer.itineraries:[]).map(it=>{
   const legs=it.legs||[],alerts=legs.slice(1).map((l,i)=>tightTransferAlert({...l,arrival:legs[i].arrival})).filter(Boolean);
   return {...journey(it.source==='api'?'SNCF (API officielle)':'SNCF (GTFS officiel)',legs.map(l=>leg({
-   mode:/car|bus/i.test(l.line||'')?'Car':'Train',line:[l.line,l.trainNumber].filter(Boolean).join(' '),provider:'SNCF',terminus:l.terminus,
+   mode:/car|bus/i.test(l.line||'')?'Car':'Train',line:[l.line,l.trainNumber].filter(Boolean).join(' '),provider:'SNCF',terminus:l.terminus,sncfTripId:l.tripId,
    from:l.from,to:l.to,fromPoint:l.fromPoint,toPoint:l.toPoint,departure:l.departure,arrival:l.arrival})),{dataDate:answer.sourceVersion||null,alerts:[...alerts,...(it.alertesDirect||[]),...(it.perturbation?['⚠ SNCF signale une perturbation sur ce trajet.']:[])]}),missing:it.tempsReel?[]:['horaire GTFS non confirmé en temps réel']};
  });
 }
@@ -5769,14 +5769,18 @@ function flixbusSearch(fromId,toId,day){
 // 30/12/2026 (Laurent, carte illico LIBERTÉ) : prix TER lu dans le comparateur officiel de la Région, via le
 // serveur. Une correspondance TER → TER est un seul billet : on demande le prix de bout en bout.
 const terPrices=new Map();
+// Un TER n'est retenu que s'il est identifié comme tel (identifiant officiel SNCF ou mention TER) : les lignes des
+// horaires embarqués ne portent qu'un code (« C4 », « 807A »), un TGV ne doit jamais recevoir un prix TER.
 function isTerLeg(l){
- const txt=String(l.line||'')+' '+String(l.provider||'');
- return l.mode==='Train'&&/\bTER\b|SNCF/i.test(txt)&&!/TGV|INOUI|OUIGO|Intercit|Lyria|L[ée]man|CFF|SBB|\bTPG\b/i.test(txt);
+ if(l.mode!=='Train'&&l.mode!=='Car')return false;
+ const txt=String(l.line||'')+' '+String(l.provider||''),id=String(l.tripId||l.sncfTripId||'');
+ if(/TGV|INOUI|OUIGO|Intercit|Lyria|L[ée]man|CFF|SBB|\bTPG\b/i.test(txt)||/_[A-Z]:(OUI|OGO|IC|ICN|LYR|ICE|TRN|NAV):/.test(id))return false;
+ return /_[A-Z]:(TER|CTE):/.test(id)||/\bTER\b/.test(txt);
 }
 function terChains(legs){
  const chains=new Map();let start=null,last=null;
  for(const [i,l] of legs.entries()){
-  if(isTerLeg(l)){if(start===null)start=i;last=l;chains.set(start,{from:legs[start].from,to:last.to,departure:legs[start].departure});}
+  if(isTerLeg(l)){if(start===null)start=i;last=l;chains.set(start,{from:legs[start].from,to:last.to,departure:legs[start].departure,indexes:[...(chains.get(start)?.indexes||[]),i]});}
   else if(!(l.kind==='walk'&&Number(l.meters||0)<=300))start=null;
  }
  return chains;
@@ -5791,10 +5795,18 @@ function terText(prices,c,card,day,is2026){
  const stale=is2026&&day>='2027-01-01';
  return '💶 Prix TER '+c.from+' → '+c.to+' : '+[...new Set(rows)].join(' · ')+(stale?' · tarif 2026, à confirmer':'');
 }
-function terCheck(doc,c){
- const note=el(doc,'div','cp-hub-note','💶 Prix TER : recherche…');
+// Prix du comparateur pour ce trajet précis : l'itinéraire « VIA » emprunté, sinon le direct, sinon le prix unique.
+function terAmount(prices,via,card){
+ const key=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+ const value=p=>card?p.carte:p.plein;
+ const route=prices.find(p=>p.via!=='DIRECT'&&via.some(name=>key(name)&&key(p.via).includes(key(name))))||prices.find(p=>p.via==='DIRECT');
+ if(route)return value(route)??null;
+ const all=[...new Set(prices.map(value))];
+ return all.length===1?all[0]??null:null;
+}
+function askTer(c){
  const session=typeof root.CP_SESSION_RELAIS==='function'?root.CP_SESSION_RELAIS():null,day=parisDayParts(c.departure)?.day;
- if(!session?.accessToken||!day||typeof root.fetch!=='function'){note.textContent='';return note;}
+ if(!session?.accessToken||!day||typeof root.fetch!=='function')return null;
  const weekend=!!root.CPTransportFareGrids?.weekendOuFerie(day);
  const mine=typeof root.CP_CARTE_SNCF==='function'?root.CP_CARTE_SNCF():null,card=TER_CARDS[mine]||null;
  const key=[c.from,c.to,weekend,card?mine:''].join('|'),seen=terPrices.get(key);
@@ -5804,6 +5816,39 @@ function terCheck(doc,c){
    body:JSON.stringify({de:c.from,vers:c.to,weekend,carte:card?mine:''})}).then(r=>{if(!r.ok)throw new Error('TER '+r.status);return r.json();});
   terPrices.set(key,{at:Date.now(),data});data.catch(()=>terPrices.delete(key));
  }
+ return {data,day,card,mine};
+}
+// Fait entrer les prix TER dans le total d'un trajet, seulement si cela suffit à connaître tout son prix.
+async function completeTerPrice(j){
+ const legs=j?.legs||[],price=j?.price;
+ if(!price||price.status==='verified'||price.status==='free'||legs.some(l=>l.aChoisir))return null;
+ const fares=price.legFares||[];
+ if(fares.some(f=>f&&f.aConfirmer)||Object.keys(price.amounts||{}).some(c=>c!=='EUR'))return null;
+ const missing=legs.map((l,i)=>i).filter(i=>legs[i].kind!=='walk'&&legs[i].kind!=='scooter'&&!fares[i]);
+ if(!missing.length||!missing.every(i=>isTerLeg(legs[i])))return null;
+ let sum=price.amounts?.EUR||0;const legFares=legs.map((l,i)=>fares[i]||null);
+ for(const c of terChains(legs).values()){
+  const indexes=c.indexes;
+  if(!indexes.some(i=>missing.includes(i)))continue;
+  if(!indexes.every(i=>missing.includes(i)))return null;
+  const asked=askTer(c);if(!asked)return null;
+  const answer=await asked.data.catch(()=>null);
+  if(!answer||answer.tarif2026&&asked.day>='2027-01-01')return null;
+  const amount=terAmount(answer.prix||[],indexes.slice(1).map(i=>legs[i].from),!!asked.card);
+  if(!(amount>0))return null;
+  sum+=amount;
+  missing.splice(0,missing.length,...missing.filter(i=>!indexes.includes(i)));
+  indexes.forEach((i,k)=>{legFares[i]={amount:k?0:amount,covered:k>0,currency:'EUR',network:'TER Auvergne-Rhône-Alpes',source:'Comparateur officiel TER'+(asked.card?' · carte '+asked.card:' · plein tarif')};});
+ }
+ if(missing.length)return null;
+ sum=Math.round(sum*100)/100;
+ return {status:'verified',amounts:{EUR:sum},label:sum.toFixed(2).replace('.',',')+' €',missingSources:[],sources:[...new Set([...(price.sources||[]),'Comparateur officiel TER'])],legFares};
+}
+function terCheck(doc,c){
+ const note=el(doc,'div','cp-hub-note','💶 Prix TER : recherche…');
+ const asked=askTer(c);
+ if(!asked){note.textContent='';return note;}
+ const {data,day,card,mine}=asked;
  data.then(j=>{note.textContent=terText(j.prix||[],c,card,day,j.tarif2026)+(!card&&/^avantage_|^liberte$/.test(mine||'')?' · votre carte SNCF nationale n’est pas prise en compte dans ce prix TER':'');}).catch(()=>{note.textContent='💶 Prix TER : indisponible pour le moment.';});
  return note;
 }
@@ -9141,7 +9186,7 @@ function render(host,v,walkMaxKm){
  restoreScroll();
 }
 
-const api={VERSION,terChains,terText,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,terChains,terText,completeTerPrice,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,scheduleSourceCandidatesForLeg,dayScheduleForLeg,flixbusCityId,flixbusSearchUrl,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
