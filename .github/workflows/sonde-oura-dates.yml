@@ -1,0 +1,36 @@
+name: Sonde dates OùRA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sonde-oura-dates.yml']
+permissions:
+  contents: read
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Périodes couvertes par les flux propres
+        run: |
+          cat > sonde.py <<'PY'
+          import csv, datetime, io, urllib.request, zipfile
+          for p in ['ANNONAY','ARLYSERE','PEAGExROUSSILLON','THIERS','MONTLUCON','PANODESDOMES','BONNEVILLE','TAM']:
+              u = 'https://api.oura3.cityway.fr/dataflow/offre-tc/download?provider=%s&dataFormat=GTFS&dataProfil=OPENDATA' % p
+              try:
+                  z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(u, timeout=90).read()))
+                  R = lambda n: list(csv.DictReader(io.TextIOWrapper(z.open(n), 'utf-8-sig'))) if n in z.namelist() else []
+                  jours = set()
+                  for c in R('calendar.txt'):
+                      j, fin = [datetime.datetime.strptime(c[k], '%Y%m%d').date() for k in ('start_date', 'end_date')]
+                      while j <= fin:
+                          if c[j.strftime('%A').lower()] == '1': jours.add(j.strftime('%Y%m%d'))
+                          j += datetime.timedelta(1)
+                  jours |= {c['date'] for c in R('calendar_dates.txt') if c['exception_type'] == '1'}
+                  j = sorted(jours)
+                  janvier = [d for d in j if '20260105' <= d <= '20260131']
+                  print(p, 'du', j[0] if j else '-', 'au', j[-1] if j else '-', '| jours', len(j), '| janvier 2026', len(janvier), '| courses', len(R('trips.txt')))
+              except Exception as e:
+                  print(p, 'ERREUR', str(e)[:150])
+          PY
+          python3 -I sonde.py
