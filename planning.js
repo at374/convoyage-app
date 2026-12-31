@@ -357,6 +357,8 @@
       const nuit = x => evts.push({ type: 'nuit', t: J[x.j + 1].minuit - 1, lieu: x.lieu, domicile: x.domicile, km: x.km });
       const etapes = etats.map(x => {
         for (const t of x.trajets) { t.deduit = x.renta.transportNonCouvert === arr(x.trajets.reduce((q, y) => q + y.cout, 0)); ajoute(t); }
+        // Couverture partielle : la part restée dans le net est rangée sur un seul trajet.
+        if (x.trajets.length && !x.trajets[0].deduit) x.trajets[0].partNonCouverte = x.renta.transportNonCouvert;
         x.dodo.forEach(nuit);
         const e = { mission: x.c.m, cle: x.c.cle, acceptee: x.c.acceptee, liaison: x.l, depuis: x.prec.c ? x.prec.c.m.to_city || '?' : ptDom.nom, attenteH: arr(x.attente / H), debut: x.r.t, fin: x.r.fin, finEstimee: !x.c.acceptee || !!x.c.estimee, horairesInconnus: !x.c.acceptee && x.c.inconnu, net: x.renta.net, heures: arr(x.duree), rentabilite: x.renta };
         evts.push({ type: 'mission', t: x.r.t, etape: e }); return e;

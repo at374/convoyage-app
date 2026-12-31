@@ -131,6 +131,41 @@
       net, heuresMission: duree.heures, dureeEstimee: duree.estimee, heures, parHeure: heures ? arr(net / heures) : null,
       liaisonsConnues: !!(approche && retour) };
   }
+  // 31/12/2026 (Laurent : « A + B ») : la rentabilité affichée ne prend que des prix de billets trouvés, jamais une
+  // moyenne. Parmi les trajets enregistrés d'une recherche, le moins cher dont le prix est connu en euros.
+  function meilleurBillet(trajets, maintenant = Date.now()) {
+    const bons = [];
+    for (const j of trajets || []) {
+      const p = j && j.price, a = p && p.amounts;
+      if (!p || !['free', 'verified', 'plafond'].includes(p.status) || !a || Object.keys(a).length !== 1 || !Number.isFinite(a.EUR)) continue;
+      if (!(j.feasible || j.scheduled || j.toVerify) || j.latenessMinutes > 0 || !(Date.parse(j.departure) > maintenant)) continue;
+      const minutes = Number.isFinite(j.durationMinutes) ? j.durationMinutes : Math.ceil((Date.parse(j.arrival) - Date.parse(j.departure)) / 60000);
+      const lignes = [...new Set((j.legs || []).filter(l => l.kind !== 'walk' && l.kind !== 'scooter').map(l => [l.mode, l.line].filter(Boolean).join(' ')).filter(Boolean))];
+      bons.push({ prix: a.EUR, plafond: p.status === 'plafond', aConfirmer: /à confirmer/i.test(p.label || ''), minutes: Number.isFinite(minutes) ? minutes : null, lignes, depart: j.departure });
+    }
+    bons.sort((x, y) => x.prix - y.prix || (x.minutes ?? 1e9) - (y.minutes ?? 1e9));
+    return bons[0] || null;
+  }
+  // r : résultat de rentabiliteComplete (sert aux montants sûrs : prestation, cotisations, péage, frais).
+  // borne : 'exact' | 'mieux' (un coût manque : le net réel sera plus bas) | 'moins' (un prix est un maximum).
+  function rentabiliteReelle(r, { aller = null, retour = null } = {}) {
+    if (!r || !r.connu) return { connu: false };
+    const cotes = [['aller', aller], ['retour', retour]];
+    const manquants = cotes.filter(([, b]) => !b).map(([c]) => c);
+    const rembourse = !!r.transportRembourse;
+    if (r.peageAbsent) manquants.push('peage');
+    const bloquants = manquants.filter(x => !rembourse || x === 'peage');
+    // Un prix maximal ne borne pas le coût par le bas : quand un autre prix manque, il n'est pas déduit.
+    const compte = b => b && !(bloquants.length && b.plafond) ? b.prix : 0;
+    const transports = arr(compte(aller) + compte(retour));
+    const nonCouvert = rembourse ? 0 : arr(Math.max(0, transports - (r.rembTransport || 0)));
+    const net = arr(r.net + (r.transportNonCouvert || 0) - nonCouvert);
+    const borne = bloquants.length ? 'mieux' : !rembourse && (aller?.plafond || retour?.plafond) && nonCouvert > 0 ? 'moins' : 'exact';
+    const dureesConnues = !!(aller && retour && aller.minutes != null && retour.minutes != null);
+    const heures = r.heuresMission == null ? null : arr(r.heuresMission + (dureesConnues ? (aller.minutes + retour.minutes) / 60 : 0));
+    return { connu: true, net, borne, manquants, rembourse, transports, nonCouvert, aller, retour, heures, dureesConnues,
+      parHeure: heures ? arr(net / heures) : null, parHeureBorne: !dureesConnues || borne === 'mieux' ? 'mieux' : borne };
+  }
   // V142 : péage estimé par catégorie de véhicule (classes des autoroutes françaises). Base : voiture (classe 1) ≈ 0,09 €/km à péage
   // (tarifs 2026 : Paris-Lyon 41,28 € / ≈ 466 km, Lyon-Marseille 28,17 € / 315 km) ; fourchette 0,08 à 0,11 €/km. Les autres classes sont des
   // multiples indicatifs (classe 2 ≈ 1,5 × la voiture : ordre de grandeur, les barèmes réels varient selon le concessionnaire). Seules les classes 1 et 2 sont affichées : on ne convoie que des voitures et des utilitaires.
@@ -160,7 +195,7 @@
     return { connu:true, estime:true, carburant:key, prixLitre:prix, litres:arr(km*litres100/100),
       montant:arr(km*litres100*prix/100), datePrix:releve.date, ageJours, prixAncien:ageJours>1, stations:p.stations };
   }
-  const api = { coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, LIAISON, VITESSE_CONDUITE };
+  const api = { coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, meilleurBillet, rentabiliteReelle, LIAISON, VITESSE_CONDUITE };
   root.CPCalc = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

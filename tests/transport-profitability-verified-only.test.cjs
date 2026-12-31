@@ -11,12 +11,12 @@ test('fiche mission : aucune rentabilite issue des couts kilometriques estimes',
   const end = app.indexOf('\n  function detail(', start);
   assert.ok(start >= 0 && end > start, 'blocRenta et detail doivent exister');
   const body = app.slice(start, end);
-  assert.match(body, /function blocRenta\([^)]*\)\s*\{\s*\/\/[\s\S]*?return '';/);
-  const prefix = body.slice(0, body.indexOf("return '';"));
-  assert.doesNotMatch(prefix, /\bbk\(|\brow\(|innerHTML|\.net\b/, 'aucun rendu de net avant le garde-fou');
+  // Le net vient du calcul sur billets trouvés, plus des montants à la moyenne de rentabiliteComplete.
+  assert.match(body, /rentaReelle\(m, r, depuis\)/);
+  assert.doesNotMatch(body, /r\.net\b|r\.coutTransport|\.cout\b/);
 });
 
-test('fiche mission : le bloc rentabilite passe par le garde-fou central', () => {
+test('fiche mission : le bloc rentabilite passe par une seule fonction', () => {
   assert.match(app, /function blocRenta\(/);
   const detail = app.slice(app.indexOf('\n  function detail('));
   assert.match(detail, /blocRenta\(/);

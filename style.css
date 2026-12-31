@@ -937,3 +937,9 @@ html:root #feuilleContenu h2.ts-retour{background:#eaf3de;color:#27500a;border-c
 body:has(#feuille:not([hidden])) header.barre{z-index:11}
 html:root body:has(#feuille:not([hidden])) header.barre button:not(#zoomMoins):not(#zoomPlus){pointer-events:none;opacity:.35}
 body:has(#feuille:not([hidden])) .feuilleBoite{max-height:min(88vh,calc(100vh - var(--hbarre,0px)))}
+
+.misTuile.attente{background:#7c4a03}
+.rentaNote{display:block;margin-top:6px;font-size:.85em;color:var(--alerte)}
+.rentaNote.doux{color:var(--doux)}
+.rentaManque{color:var(--alerte);font-weight:600}
+.mjRapports{display:contents}
