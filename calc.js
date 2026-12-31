@@ -12,7 +12,8 @@
   // V78 : durée de conduite estimée quand la plateforme ne donne pas l'heure de livraison (distance ÷ 70 km/h + 30 min de remise).
   const VITESSE_CONDUITE = 70;
   function dureeEstimee(m) {
-    const h = dureeHeures(m); if (h) return { heures: h, estimee: false };
+    // Une fenêtre plus courte que la route (418 km « en 2 h ») n'est pas une durée : on l'estime d'après les kilomètres.
+    const h = dureeHeures(m), k = n(m.distance_km); if (h && !(k > 0 && h < k / 100)) return { heures: h, estimee: false };
     const km = n(m.distance_km); if (km != null && km > 0) return { heures: arr(km / VITESSE_CONDUITE + 0.5), estimee: true };
     return { heures: null, estimee: true };
   }
@@ -42,7 +43,7 @@
     const remboursements = Object.entries(m.fees || {}).filter(([k]) => !/^(devis|facture)_/.test(k)).map(([, v]) => n(v)).filter(x => x != null).reduce((s, x) => s + x, 0);   // V95 : devis_* = repères du devis, pas des frais
     const peage = peageACharge(m);
     const net = Math.round((fee - cotisations - depenses - peage.montant) * 100) / 100;
-    const h = dureeHeures(m);
+    const h = dureeHeures(m) == null ? null : dureeEstimee(m).heures;
     return { connu: true, prestation: fee, remboursements: Math.round(remboursements * 100) / 100, cotisations, taux, depenses, net,
       peageCharge: peage.montant, peageAbsent: peage.absent, heures: h, parHeure: h ? Math.round(net / h * 100) / 100 : null, depensesConnues: coutKm > 0 && km != null };
   }
