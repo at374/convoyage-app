@@ -1,7 +1,7 @@
 {
   "operator": "flixbus",
   "file": "national-flixbus-paris-lyon.zip",
-  "sha256": "bea9464035328a95ad6a668a064f0940e86880cbf32bb0e882676783f0048867",
+  "sha256": "49dd80d5c4ea9cb7fa54088e8d26082eb73bb3643853a100d112178ccdb9a05b",
   "bytes": 147572,
   "bounds": [
     45.55,
@@ -26,7 +26,7 @@
     ],
     "lastServiceDate": "2027-06-26",
     "minimumValidityDays": 30,
-    "validityHorizonDays": 178,
+    "validityHorizonDays": 177,
     "validityWarning": null
   }
 }

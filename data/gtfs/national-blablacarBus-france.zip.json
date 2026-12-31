@@ -1,8 +1,8 @@
 {
   "operator": "blablacarBus",
   "file": "national-blablacarBus-france.zip",
-  "sha256": "7c69dd2871a79d8301682b6c1a6510b82e73bee4ca0d7811e7ded1ac5490b3bf",
-  "bytes": 106756,
+  "sha256": "ac8050861b45d295c265ee4af4fcb37e0c252e955b8c8880dbae457e604f34d5",
+  "bytes": 106036,
   "bounds": [
     41.3,
     -5.2,
@@ -14,8 +14,8 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": true,
   "details": {
-    "routes": 1002,
-    "trips": 1002,
+    "routes": 1009,
+    "trips": 1009,
     "stops": 245,
     "fares": false,
     "bounds": [
@@ -25,8 +25,8 @@
       9.6
     ],
     "lastServiceDate": "2027-01-05",
-    "minimumValidityDays": 7,
-    "validityHorizonDays": 7,
+    "minimumValidityDays": 2,
+    "validityHorizonDays": 5,
     "validityWarning": "Rolling booking window: refresh before the recorded last service date"
   }
 }
