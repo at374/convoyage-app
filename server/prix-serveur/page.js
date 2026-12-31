@@ -45,13 +45,26 @@ window.__prixChercher = async function ({ mission: m, home, carte, marche, trott
   const vues = new Map();
   let router = null;
   try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: fetch.bind(window), maxRequests: 60, intervalMs: 1100 }), {}); } catch (_) { }
-  await new Promise(fin => {
-    const session = Hub.createSession({ tasks, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: marche || 3.5, scooter: trottinette || null, timeoutMs: 35000,
+  const lancer = liste => new Promise(fin => {
+    const session = Hub.createSession({ tasks: liste, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: marche || 3.5, scooter: trottinette || null, timeoutMs: 35000,
       providers: Hub.makeProviders(window, { fetcher: fetch.bind(window), regionalEndpoint: window.CP_REGIONAL_ROUTING_ENDPOINT, nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {} }),
-      onUpdate: (label, v) => { vues.set(label, v); if (tasks.every(t => vues.get(t.label)?.done)) setTimeout(() => { session.dispose(); fin(); }, 0); } });
-    setTimeout(() => { session.dispose(); fin(); }, 120000);
-    for (const t of tasks) session.start(t.label);
+      onUpdate: (label, v) => { vues.set(label, v); if (liste.every(t => vues.get(t.label)?.done)) setTimeout(() => { session.dispose(); fin(); }, 0); } });
+    setTimeout(() => { session.dispose(); fin(); }, 90000);
+    for (const t of liste) session.start(t.label);
   });
+  await lancer(tasks);
+  // Aller lointain sans aucun trajet le jour même : on cherche aussi un départ la veille.
+  const aller = tasks.find(t => t.label === 'Aller');
+  let veille = !!aller?.multiDay;
+  if (aller && !veille && km(home, o) > 150 && !Hub.trajetsEnregistres(vues.get('Aller') || {}).length) {
+    // La veille à 05:00 (heure de Paris).
+    const jour = new Date(Date.parse(aller.latestArrival) - 86400000);
+    const d0 = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(jour);
+    const midi = new Date(d0 + 'T12:00:00Z'), h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit' }).format(midi));
+    vues.delete('Aller');
+    await lancer([{ ...aller, earliestDeparture: new Date(midi.getTime() - (h - 5) * 3600000).toISOString(), multiDay: true, maxEarlyArrivalMinutes: 1800, siteCloseMinutes: undefined }]);
+    veille = true;
+  }
   for (const t of tasks) {
     const cote = t.label.toLowerCase(), v = vues.get(t.label), trajets = v ? Hub.trajetsEnregistres(v) : [];
     for (const j of trajets.filter(j => !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 15)) {
@@ -59,6 +72,9 @@ window.__prixChercher = async function ({ mission: m, home, carte, marche, trott
       if (p) j.price = p;
     }
     res[cote] = C.meilleurBillet(trajets); res.cherche.push(cote);
+    // Le billet part la veille : la nuit sur place n'est pas comptée, on le dit.
+    const b = res[cote];
+    if (cote === 'aller' && veille && b?.depart && new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date(b.depart)) < new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date(t.latestArrival))) b.lignes = [...(b.lignes || []), 'départ la veille, nuit non comptée'];
     // Comptes seulement : trajets trouvés et trajets avec un prix.
     (res.diag = res.diag || {})[cote] = { trajets: trajets.length, prix: trajets.filter(j => ['verified', 'free', 'plafond'].includes(j.price?.status)).length,
       erreurs: Object.entries(v?.extraSession?.errors || {}).slice(0, 25).map(([k, e]) => k + ' : ' + String(e).slice(0, 80)),

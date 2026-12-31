@@ -33,7 +33,7 @@ async function servir(route) {
   try { return await route.fulfill({ status: 200, contentType: TYPES[path.extname(f)] || 'application/octet-stream', body: await fs.promises.readFile(f) }); }
   catch (_) { return route.fulfill({ status: 404, body: '' }); }
 }
-const signature = (m, home, carte) => crypto.createHash('sha1').update(JSON.stringify(['v2', m.pickup_start, m.pickup_end, m.delivery_start, m.delivery_end, m.origin, m.destination, m.origin_address, m.destination_address, home.lat, home.lng, carte])).digest('hex');
+const signature = (m, home, carte) => crypto.createHash('sha1').update(JSON.stringify(['v3', m.pickup_start, m.pickup_end, m.delivery_start, m.delivery_end, m.origin, m.destination, m.origin_address, m.destination_address, home.lat, home.lng, carte])).digest('hex');
 // À refaire : jamais calculée, mission ou domicile changés, plus de 24 h, ou un côté sans prix depuis plus de 3 h.
 function aRefaire(ligne, sig, maintenant) {
   if (!ligne || ligne.signature !== sig) return true;
