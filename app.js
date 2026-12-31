@@ -3208,7 +3208,64 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       if (p && lieu && G.routeKm(lieu, { lat: Number(p.lat), lon: Number(p.lon ?? p.lng) }) > 3) return null;
       try { return CALC.meilleurBillet(Hub.trajetsEnregistres(vue)); } catch (e) { console.warn('Rentabilité : recherche illisible', e.message); return null; }
     };
-    return { aller: billet('approche', 'Aller', G.coordonnees(m, 'origin'), 'to'), retour: billet('retour', 'Retour', G.coordonnees(m, 'destination'), 'from') };
+    const auto = billetsAuto(m), futur = b => b && Date.parse(b.depart) > Date.now() ? b : null;
+    return { aller: billet('approche', 'Aller', G.coordonnees(m, 'origin'), 'to') || (depuis ? null : futur(auto?.aller)),
+      retour: billet('retour', 'Retour', G.coordonnees(m, 'destination'), 'from') || futur(auto?.retour) };
+  }
+  // 31/12/2026 (Laurent : « il faut absolument inclure le prix de tous les transports ») : à l'ouverture d'une mission,
+  // l'aller et le retour sans prix sont cherchés tout seuls. Aucun prix inventé : sans tarif trouvé, la ligne le dit.
+  const CLE_BILLETS = 'cp_renta_billets';
+  let billetsSession = null;
+  const domicileRenta = () => domicilePrecis() || RT.domicile(etat.reglages);
+  const sigBillets = m => [m.pickup_start, m.pickup_end, m.delivery_end || m.delivery_start, adresse(m, 'origin'), adresse(m, 'destination'), domicileRenta()?.lat, domicileRenta()?.lon ?? domicileRenta()?.lng].join('|');
+  const billetsAuto = m => { const v = (lireLocal(CLE_BILLETS, {}) || {})[missionTiming(m).key]; return v && v.sig === sigBillets(m) && Date.now() - v.le < 6 * 3600000 ? v : null; };
+  const etatBillet = (m, cote) => billetsSession?.cle === missionTiming(m).key && billetsSession.cotes.includes(cote) ? 'recherche en cours…' : billetsAuto(m)?.cherche?.includes(cote) ? 'prix non disponible' : 'à chercher';
+  function arreterBillets() { const s = billetsSession; billetsSession = null; if (!s) return; clearTimeout(s.max); s.session?.dispose(); }
+  async function chercherBillets(m, depuis) {
+    const cle = missionTiming(m).key, Hub = window.CPTransportHub;
+    if (billetsSession?.cle === cle || !Hub?.createSession || billetsAuto(m)) return;
+    arreterBillets();
+    const debut = Date.parse(m.pickup_start || ''), home = domicileRenta();
+    if (!home || !(debut > Date.now())) return;
+    const mien = billetsSession = { cle, cotes: [] };
+    await pointsMission(m).catch(() => { });
+    if (billetsSession !== mien) return;
+    const o = G.coordonnees(m, 'origin'), d = G.coordonnees(m, 'destination'), connus = billetsMission(m, renta(m, depuis), depuis);
+    const pt = p => ({ lat: Number(p.lat), lon: Number(p.lon ?? p.lng) }), exact = p => ['gps', 'adresse'].includes(p?.precision);
+    const fin = Date.parse(m.delivery_end || m.delivery_start || '') || debut + ((Number(m.distance_km) || 0) / 70 + 0.5) * 3600000;
+    const tasks = [];
+    if (!connus.aller && !depuis && o) tasks.push({ label: 'Aller', from: pt(home), to: pt(o), latestArrival: new Date(Date.parse(m.pickup_end || '') || debut).toISOString(), marginMinutes: 5, exactTarget: exact(o), approximateEndpoint: !exact(home) || !exact(o), fromName: 'Domicile', toName: adresse(m, 'origin') });
+    if (!connus.retour && d) tasks.push({ label: 'Retour', from: pt(d), to: pt(home), earliestDeparture: new Date(fin).toISOString(), marginMinutes: 5, approximateEndpoint: !exact(d) || !exact(home), fromName: adresse(m, 'destination'), toName: 'Domicile' });
+    if (!tasks.length) { billetsSession = null; return; }
+    mien.cotes = tasks.map(t => t.label.toLowerCase());
+    const vues = new Map();
+    const garder = billets => {
+      const tout = Object.entries(lireLocal(CLE_BILLETS, {}) || {}).filter(([, v]) => Date.now() - v.le < 6 * 3600000).slice(-200);
+      ecrireLocal(CLE_BILLETS, { ...Object.fromEntries(tout), [cle]: { ...billets, sig: sigBillets(m), le: Date.now() } });
+    };
+    const conclure = async () => {
+      if (billetsSession !== mien || mien.fini) return;
+      mien.fini = true;
+      const res = { cherche: [] };
+      for (const t of tasks) {
+        const cote = t.label.toLowerCase(), v = vues.get(t.label), trajets = v ? Hub.trajetsEnregistres(v) : [];
+        // Les TER sans prix en grille sont demandés au comparateur officiel (les cinq premiers trajets).
+        for (const j of trajets.filter(j => !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 5)) { const p = await Hub.completeTerPrice?.(j).catch(() => null); if (p) j.price = p; }
+        res[cote] = CALC.meilleurBillet(trajets); res.cherche.push(cote);
+      }
+      if (billetsSession !== mien) return;
+      garder(res); arreterBillets(); majRentaFiche(cle);
+      document.querySelectorAll('[data-renta]').forEach(z => { if (z.dataset.renta === cle) z.innerHTML = tuilesRenta(rentaReelle(m, renta(m)), m, renta(m)); });
+    };
+    let router = null; try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: regionalFetch, maxRequests: 60, intervalMs: 1100 }), { storage: window.CPAccount?.storage }); } catch (_) { }
+    try {
+      mien.session = Hub.createSession({ tasks, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: Number(lireLocal('cp_marche_max_km', 3.5)), scooter: trotSession(), timeoutMs: 35000,
+        providers: Hub.makeProviders(window, { fetcher: regionalFetch, regionalEndpoint: window.CP_REGIONAL_ROUTING_ENDPOINT, nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {} }),
+        onUpdate: (label, v) => { if (billetsSession !== mien) return; vues.set(label, v); if (tasks.every(t => vues.get(t.label)?.done)) queueMicrotask(conclure); } });
+      mien.max = setTimeout(conclure, 60000);
+      for (const t of tasks) mien.session.start?.(t.label);
+      majRentaFiche(cle);
+    } catch (e) { billetsSession = null; console.warn('Rentabilité : recherche des transports impossible', e.message); }
   }
   const rentaReelle = (m, r, depuis) => CALC.rentabiliteReelle(r, r.connu ? billetsMission(m, r, depuis) : {});
   const PREFIXE_NET = { exact: '', mieux: 'au mieux ', moins: 'au moins ' };
@@ -3275,7 +3332,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const nets = netsMission(m, r, x);
     if (!nets) { if (r.peageCharge > 0) L.push(row('− Péage à ta charge', '− ' + esc(euros(r.peageCharge)))); else if (r.peageAbsent) L.push(row('− Péage à ta charge', '<span class="rentaManque">en calcul</span>')); }
     const transport = (nom, b, cote) => {
-      if (!b) return row(nom, '<span class="rentaManque">' + (cote === 'aller' && depuis ? 'voir la jonction' : 'à chercher') + '</span>');
+      if (!b) return row(nom, '<span class="rentaManque">' + (cote === 'aller' && depuis ? 'voir la jonction' : etatBillet(m, cote)) + '</span>');
       const detail = [b.lignes.slice(0, 3).join(' + '), b.depart ? fmtDate(b.depart) : ''].filter(Boolean).join(' · ');
       return row(nom + (detail ? '<br><small class="doux">' + esc(detail) + '</small>' : ''), (x.rembourse ? '' : '− ') + (b.plafond ? 'au plus ' : '') + esc(euros(b.prix)) + (b.aConfirmer ? ' <span class="petit">à confirmer</span>' : '') + (b.trajetAConfirmer ? ' <span class="petit rentaManque">trajet à confirmer</span>' : '') + (x.rembourse ? ' <span class="petit">remboursé</span>' : ''));
     };
@@ -3291,7 +3348,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         const pre = c.transportsPartiels || c.nonRembourse.inconnus.length ? 'au moins ' : '';
         const du = [];
         const manqueT = !x.rembourse && x.manquants.some(k => k === 'aller' || k === 'retour');
-        if (x.nonCouvert > 0 || manqueT) du.push('Transports ' + (x.nonCouvert > 0 ? euros(x.nonCouvert) + (manqueT ? ' (incomplet)' : '') : 'à chercher'));
+        if (x.nonCouvert > 0 || manqueT) du.push('Transports ' + (x.nonCouvert > 0 ? euros(x.nonCouvert) + (manqueT ? ' (incomplet)' : '') : etatBillet(m, x.aller ? 'retour' : 'aller')));
         if (c.peage == null) du.push('Péage prix inconnu'); else if (c.peage > 0) du.push('Péage ' + euros(c.peage));
         if (c.carburant === null) du.push('Carburant inconnu'); else if (c.carburant > 0) du.push('Carburant ≈ ' + euros(c.carburant));
         const rendu = [];
@@ -3343,7 +3400,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       <button id="btnVol" class="btnVert" type="button" aria-label="Visualisation trajet voiture">🚗 Visualisation trajet voiture</button>
       <button id="btnTransportsMission" class="second" type="button" style="width:100%;margin-top:8px;background:#cdeaff;color:#123d72;border:1px solid #70b7eb;font-weight:600" aria-label="Visualisation des transports aller, jonction mission et retour">🚌 Visualisation des transports<span style="display:block;font-size:.9em;font-weight:500;margin-top:3px">Aller / Jonction mission / Retour</span></button>
       ${mailBloc(m)}
-      ${(majRentaFiche.args = [m, r, frais, dv, depuis], chercherRoutes(m), blocRenta(m, r, frais, dv, depuis))}
+      ${(majRentaFiche.args = [m, r, frais, dv, depuis], chercherRoutes(m), setTimeout(() => chercherBillets(m, depuis), 0), blocRenta(m, r, frais, dv, depuis))}
       ${m.kind === 'acceptee' ? blocHistorique(m) : ''}
       ${m.status === 'annulee' || m.status === 'terminee' || (m.kind === 'acceptee' && missionPassee(m)) ? '' : (() => { const suites = blocRetours(m); return (suites ? detail.htmlDomicile : '') + blocAvants(m) + suites; })()}
       ${m.vehicle && /[ée]lectri|\bev\b|\bbev\b/i.test(String(m.vehicle.energy || '')) ? `<div class="carte"><b>🔌 Véhicule électrique : calculer la charge</b><p class="doux" style="margin:4px 0">Le prix et le temps de charge dépendent de la voiture, de la borne et de l’itinéraire : ces sites les calculent (l’appli ne les connaît pas).</p><span class="liensTr"><a href="https://abetterrouteplanner.com/">⚡ A Better Routeplanner</a><a href="https://fr.chargemap.com/">🗺️ Chargemap (bornes et prix)</a>${(m.origin_address || m.from_city) && (m.destination_address || m.to_city) ? `<a href="${esc('https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(m.origin_address || m.from_city + ' ' + (m.from_department || '')) + '&destination=' + encodeURIComponent(m.destination_address || m.to_city + ' ' + (m.to_department || '')))}">📍 Itinéraire Google Maps</a>` : ''}</span></div>` : ''}
