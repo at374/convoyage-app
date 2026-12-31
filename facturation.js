@@ -27,7 +27,7 @@
   function lignesFrais(fees) {
     const m = new Map();
     for (const [c, v] of Object.entries(fees || {})) {
-      if (/^(devis|facture)_/.test(c)) continue;
+      if (/^(devis|facture|prix|distance)_|_fiche$/.test(c)) continue;
       const x = num(v); if (!x) continue;
       const r = RUBRIQUES.find(q => q[1].test(c)), k = r ? r[0] : 'autre';
       const o = m.get(k) || { cle: k, designation: r ? r[2] : 'Frais exceptionnels', montant: 0, type: 'disbursement' };
