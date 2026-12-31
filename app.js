@@ -2272,6 +2272,12 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     L.push(row(x.exact ? 'Net' : 'Net au mieux', esc(euros(x.net)), 'gras gros'));
     if (pl.heures) L.push(row('Par heure', (x.exact ? '' : 'au mieux ') + esc(euros(Math.round(x.net / pl.heures * 100) / 100)) + '/h', 'gras'));
     if (x.manquants) L.push('<div class="rentaNote">Il manque le prix de ' + x.manquants + ' trajet' + (x.manquants > 1 ? 's' : '') + ' : touche « Vérifier les transports réels ».</div>');
+    const cotis = Math.round(pl.etapes.reduce((q, e) => q + (CALC.rentabilite(e.mission, etat.reglages).cotisations || 0), 0) * 100) / 100;
+    const rents = pl.etapes.map(e => CALC.rentabilite(e.mission, etat.reglages));
+    L.push(row('Frais non remboursés', esc(CALC.fraisNonRembourses([['transports', x.manquants ? (transports || null) : transports],
+      ['péages', rents.some(q => q.peageAbsent) ? null : Math.max(0, Math.round((charges - cotis) * 100) / 100)],
+      ['hôtel', pl.coutHotel || 0], ['carburant', pl.etapes.some(e => CALC.carburantACharge(e.mission)) ? null : 0]]).texte), 'gras'));
+    for (const regle of new Set(pl.etapes.map(e => CALC.reglesFrais(e.mission)))) L.push('<div class="rentaNote rentaRegle">ℹ️ ' + esc(regle) + '</div>');
     return bk('bkRen', 'RENTABILITÉ', L.join(''));
   }
   function rapportsPlan(pl) {
@@ -2825,7 +2831,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       if (rr && rr.connu) { const x = netSansMoyenne(rr); n.push(ligne(rr.transportRembourse ? 'Net' : 'Net au mieux (transport non chiffré)', esc(euros(x.net)), 'gras')); if (x.parHeure != null) n.push(ligne('Par heure', '≈ ' + esc(euros(x.parHeure)) + '/h')); } else n.push(ligne('Net', 'prix inconnu'));
       if (x.rapprocheKm != null) n.push(Math.abs(x.rapprocheKm) < 1 ? ligne('Position', 'même distance de chez toi') : x.rapprocheKm > 0 ? ligne('Position', 'te rapproche de ≈ ' + esc(x.rapprocheKm) + ' km', 'ok') : ligne('Position', 't’éloigne de ≈ ' + esc(-x.rapprocheKm) + ' km', 'ko'));
       // 25/12/2026 (Laurent) : net et position affichés, présentés comme des estimations.
-      return { resume: friseLiaison(p.to_city || 'arrivée', c.from_city || 'départ', lia) + tuilesMission(rr, x.rapprocheKm, x.retourDomicileKm, p.to_city), detail: detailReplie(tr + bk('bkTr', '💶 RENTABILITÉ — ESTIMATION', n.join(''))) };
+      return { resume: friseLiaison(p.to_city || 'arrivée', c.from_city || 'départ', lia) + tuilesMission(rr, x.rapprocheKm, x.retourDomicileKm, p.to_city), detail: detailReplie(tr + bk('bkTr', '💶 RENTABILITÉ — ESTIMATION', n.join('') + (rr && rr.connu ? ligne('Frais non remboursés', esc(CALC.fraisNonRembourses([['jonction estimée', rr.transportRembourse ? 0 : lia.cout], ['péage', rr.peageAbsent ? null : rr.peageCharge || 0], ['carburant', CALC.carburantACharge(c) ? null : 0]]).texte)) : '') + '<div class="rentaNote rentaRegle">ℹ️ ' + esc(CALC.reglesFrais(c)) + '</div>')) };
     };
     const quand = (c, z) => bkDates(c, arriveeTxt(c)) + (z.attenteH ? bk('bkTr', '⏱ ATTENTE', '≈ ' + esc(duree(z.attenteH))) : '');
     const tete = c => '<div class="haut"><span><span class="etiq">' + esc(PLATS[c.platform] || c.platform) + '</span></span><span>' + blocPrix(c, '<div class="prix">' + (c.fee != null ? esc(euros(c.fee)) : '?') + '</div>') + '</span></div><div class="trajet">' + trajetHtml(c) + '</div>';
@@ -3162,7 +3168,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         const c=x.mission,l=x.liaison;
         return '<div class="retourBloc"><button type="button" class="retour'+clsPlat(c.platform)+'" data-avant="'+i+'">'+plaqueW(c)+
           '<div class="haut"><span class="etiq">'+esc(PLATS[c.platform]||c.platform)+'</span><span>'+blocPrix(c,'<div class="prix">'+(c.fee!=null?esc(euros(c.fee)):'?')+'</div>')+'</span></div><div class="trajet">'+trajetHtml(c)+'</div><div class="verifLigne"><span class="verif">'+esc(verifPast(c))+'</span>'+vieille(c)+'</div>'+
-          bkDates(c,arriveeTxt(c))+friseLiaison(c.to_city||'arrivée',m.from_city||'départ',l)+tuilesMission(x.rentabilite,null)+'</button>'+detailReplie(bk('bkTr','💶 RENTABILITÉ — ESTIMATION',x.rentabilite?.connu?ligne(x.rentabilite.transportRembourse?'Net':'Net au mieux (jonction non chiffrée)',euros(netSansMoyenne(x.rentabilite).net))+(netSansMoyenne(x.rentabilite).parHeure!=null?ligne('Par heure','≈ '+euros(netSansMoyenne(x.rentabilite).parHeure)+'/h'):'')+ligne('Non compris','trajet depuis chez toi'):ligne('Net','prix inconnu'))+bk('bkTr','TRANSPORT DE JONCTION — ESTIMATION',ligne('De → À',(c.to_city||'arrivée')+' → '+(m.from_city||'départ'))+ligne('Moyen',l.mode||'transport')+ligne('Distance','≈ '+l.km+' km')+ligne('Durée',duree(l.heures))+ligne('Coût estimé',euros(l.cout))+ligne(x.dureeAvantConfirmee?'Livraison précédente (sans péage + remise)':'Livraison précédente estimée',fmtDate(new Date(x.finMission).toISOString()))+ligne('Horaires des quatre établissements',x.horairesConfirmes?'Vérifiés':'Horaires d’ouverture à vérifier')+ligne('Première prise en charge proposée',fmtDate(new Date(x.pickupAvant).toISOString()))+ligne('Marge de sécurité',x.margeMinutes+' min')+ligne('Prêt après marge (estimé)',fmtDate(new Date(x.arrivee).toISOString()))+ligne('Prise en charge proposée',fmtDate(new Date(x.pickupPropose).toISOString()))+ligne('Prise en charge au plus tard'+(x.dureeCibleConfirmee?' (sans péage + remise)':' (estimation)'),fmtDate(new Date(x.pickupLimite).toISOString())))+
+          bkDates(c,arriveeTxt(c))+friseLiaison(c.to_city||'arrivée',m.from_city||'départ',l)+tuilesMission(x.rentabilite,null)+'</button>'+detailReplie(bk('bkTr','💶 RENTABILITÉ — ESTIMATION',x.rentabilite?.connu?ligne(x.rentabilite.transportRembourse?'Net':'Net au mieux (jonction non chiffrée)',euros(netSansMoyenne(x.rentabilite).net))+(netSansMoyenne(x.rentabilite).parHeure!=null?ligne('Par heure','≈ '+euros(netSansMoyenne(x.rentabilite).parHeure)+'/h'):'')+ligne('Non compris','trajet depuis chez toi')+ligne('Frais non remboursés',esc(CALC.fraisNonRembourses([['jonction estimée',x.rentabilite.transportRembourse?0:l.cout],['péage',x.rentabilite.peageAbsent?null:x.rentabilite.peageCharge||0],['carburant',CALC.carburantACharge(c)?null:0]]).texte))+'<div class="rentaNote rentaRegle">ℹ️ '+esc(CALC.reglesFrais(c))+'</div>':ligne('Net','prix inconnu'))+bk('bkTr','TRANSPORT DE JONCTION — ESTIMATION',ligne('De → À',(c.to_city||'arrivée')+' → '+(m.from_city||'départ'))+ligne('Moyen',l.mode||'transport')+ligne('Distance','≈ '+l.km+' km')+ligne('Durée',duree(l.heures))+ligne('Coût estimé',euros(l.cout))+ligne(x.dureeAvantConfirmee?'Livraison précédente (sans péage + remise)':'Livraison précédente estimée',fmtDate(new Date(x.finMission).toISOString()))+ligne('Horaires des quatre établissements',x.horairesConfirmes?'Vérifiés':'Horaires d’ouverture à vérifier')+ligne('Première prise en charge proposée',fmtDate(new Date(x.pickupAvant).toISOString()))+ligne('Marge de sécurité',x.margeMinutes+' min')+ligne('Prêt après marge (estimé)',fmtDate(new Date(x.arrivee).toISOString()))+ligne('Prise en charge proposée',fmtDate(new Date(x.pickupPropose).toISOString()))+ligne('Prise en charge au plus tard'+(x.dureeCibleConfirmee?' (sans péage + remise)':' (estimation)'),fmtDate(new Date(x.pickupLimite).toISOString())))+
           bk('bkTr','TRANSPORT NON CONFIRMÉ','Horaires réels, adresse exacte et durée du convoyage à vérifier.'))+'<div class="bk bkTr" data-avant-transport="'+i+'">Transports réels à rechercher</div>'+liensTransports(c.to_city,c.to_department,m.from_city,m.from_department,'')+'</div>';
       })):'<p>Aucune mission avant compatible trouvée avec les horaires renseignés.</p>')+ecartesAvant(candidates.ecartes)+'</div>';
   }
@@ -3214,7 +3220,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   }
   // Routes et péage de chaque mission ouverte, gardés 30 jours.
   const CLE_ROUTES = 'cp_routes_missions', routesEnCours = new Set();
-  const sigRoutes = m => [adresse(m, 'origin'), adresse(m, 'destination')].join('|');
+  const sigRoutes = m => [adresse(m, 'origin'), adresse(m, 'destination'), CALC.classePeage(m.vehicle).classe].join('|');
   const routesDe = m => { const v = (lireLocal(CLE_ROUTES, {}) || {})[missionTiming(m).key]; return v && v.sig === sigRoutes(m) && Date.now() - v.le < 30 * 86400000 ? v : null; };
   const netsMission = (m, r, x) => CALC.netsSelonPeage(m, r, x, routesDe(m), etat.reglages?.cout_km);
   async function chercherRoutes(m) {
@@ -3225,7 +3231,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       await pointsMission(m).catch(() => { });
       const a = G.coordonnees(m, 'origin'), b = G.coordonnees(m, 'destination');
       if (!a || !b) return;
-      const res = await window.CPRoutesMission(lieuRoute(m, 'origin', a), lieuRoute(m, 'destination', b), CALC.carburantACharge(m) ? m.vehicle : null);
+      const res = await window.CPRoutesMission(lieuRoute(m, 'origin', a), lieuRoute(m, 'destination', b), CALC.carburantACharge(m) ? m.vehicle : null, CALC.classePeage(m.vehicle).classe);
       // Un péage non trouvé est redemandé à la prochaine ouverture.
       const tout = Object.entries(lireLocal(CLE_ROUTES, {}) || {}).filter(([, v]) => Date.now() - v.le < 30 * 86400000).slice(-200);
       ecrireLocal(CLE_ROUTES, { ...Object.fromEntries(tout), [cle]: { ...res, sig: sigRoutes(m), le: res.avec.peage == null || (CALC.carburantACharge(m) && res.avec.carburant == null) ? Date.now() - 30 * 86400000 + 600000 : Date.now() } });
@@ -3234,12 +3240,20 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     } catch (e) { console.warn('Rentabilité : routes indisponibles', e.message); }
     finally { routesEnCours.delete(cle); }
   }
+  // Sans les deux routes calculées : transports trouvés, péage et carburant connus ou signalés.
+  function nonRembourseSimple(r, x) {
+    const manque = !x.rembourse && x.manquants.some(k => k === 'aller' || k === 'retour');
+    return CALC.fraisNonRembourses([['transports', manque ? (x.nonCouvert || null) : x.nonCouvert || 0],
+      ['péage', r.peageAbsent ? null : r.peageCharge || 0], ['carburant', r.carburantACharge ? null : 0]]);
+  }
   function tuilesRenta(x, m, r) {
     if (!x.connu) return '';
     const nets = m ? netsMission(m, r, x) : null;
     if (nets) {
-      const t = (c, nom) => '<span class="misTuile ' + (c.net <= 0 ? 'ko' : c.borne === 'mieux' ? 'attente' : rentableOk(c) ? 'ok' : 'ko') + '"><b>' + esc(euros(c.net)) + '</b><small>' + esc((PREFIXE_NET[c.borne] + nom).trim()) + (c.parHeure != null ? ' · ' + esc(euros(c.parHeure)) + '/h' : '') + '</small></span>';
-      return '<span class="misTuiles">' + t(nets.avec, 'avec péage') + (nets.sans ? t(nets.sans, 'sans péage') : '') + '</span>' + (x.manquants.some(k => !['peage', 'carburant'].includes(k)) && !x.rembourse ? '<span class="rentaNote">' + esc(manqueTexte({ manquants: x.manquants.filter(k => !['peage', 'carburant'].includes(k)) })) + '</span>' : '');
+      const t = (c, nom) => '<span class="misTuile ' + (c.net <= 0 || c.interdit ? 'ko' : c.borne === 'mieux' ? 'attente' : rentableOk(c) ? 'ok' : 'ko') + '"><b>' + esc(euros(c.net)) + '</b><small>' + esc((PREFIXE_NET[c.borne] + nom).trim()) + (c.parHeure != null ? ' · ' + esc(euros(c.parHeure)) + '/h' : '') + '</small></span>';
+      const nr = [['avec péage', nets.avec], ['sans péage', nets.sans]].filter(([, c]) => c)
+        .map(([nom, c]) => nom + ' ' + (c.nonRembourse.inconnus.length || c.transportsPartiels ? 'au moins ' : '') + euros(c.nonRembourse.total)).join(' · ');
+      return '<span class="rentaNote doux">Non remboursé : ' + esc(nr) + '</span><span class="misTuiles">' + t(nets.avec, 'avec péage') + (nets.sans ? t(nets.sans, nets.sans.interdit ? '⚠️ sans péage non toléré' : 'sans péage') : '') + '</span>' + (x.manquants.some(k => !['peage', 'carburant'].includes(k)) && !x.rembourse ? '<span class="rentaNote">' + esc(manqueTexte({ manquants: x.manquants.filter(k => !['peage', 'carburant'].includes(k)) })) + '</span>' : '');
     }
     const cls = x.net <= 0 ? 'ko' : x.borne === 'mieux' ? 'attente' : rentableOk(x) ? 'ok' : 'ko';
     const tuile = (v, t) => '<span class="misTuile ' + cls + '"><b>' + esc(v) + '</b><small>' + esc(t) + '</small></span>';
@@ -3247,7 +3261,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     if (x.parHeure != null) t.push(tuile(euros(x.parHeure) + '/h', PREFIXE_NET[x.parHeureBorne] + 'par heure'));
     const note = x.rembourse && x.manquants.some(k => !['peage', 'carburant'].includes(k)) ? 'Transports remboursés par Hiflow' : x.manquants.length ? manqueTexte(x)
       : x.rembourse ? 'Transports remboursés par Hiflow' : 'Transports au prix trouvé : ' + euros(x.transports);
-    return '<span class="misTuiles">' + t.join('') + '</span><span class="rentaNote' + (x.manquants.length && !x.rembourse ? '' : ' doux') + '">' + esc(note) + '</span>';
+    return (r ? '<span class="rentaNote doux">Non remboursé : ' + esc(nonRembourseSimple(r, x).texte) + '</span>' : '') + '<span class="misTuiles">' + t.join('') + '</span><span class="rentaNote' + (x.manquants.length && !x.rembourse ? '' : ' doux') + '">' + esc(note) + '</span>';
   }
   function blocRenta(m, r, frais, dv, depuis) {
     if (!r.connu) return '<div id="rentaFiche">' + bk('bkRen', 'RENTABILITÉ', '<div class="doux">Prix non connu.</div>') + '</div>';
@@ -3276,13 +3290,18 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       L.push('<table class="rentaRoutes">' + '<tr><th></th>' + cols.map(([t]) => '<th>' + t + '</th>').join('') + '</tr>' +
         ligneR('Péage à ta charge', c => c.peage == null ? '<span class="rentaManque">prix inconnu</span>' : c.peage ? '− ' + esc(euros(c.peage)) : esc(euros(0))) +
         (nets.avec.carburant !== undefined ? ligneR('Carburant à ta charge', c => c.carburant == null ? '<span class="rentaManque">inconnu</span>' : '− ≈ ' + esc(euros(c.carburant))) : '') +
+        ligneR('Transports à ta charge', c => esc(euros(x.nonCouvert || 0)) + (c.transportsPartiels || (!x.rembourse && !x.nonCouvert && x.manquants.some(k => k === 'aller' || k === 'retour')) ? ' <span class="rentaManque">incomplet</span>' : '')) +
+        ligneR('<b>Total non remboursé</b>', c => '<b>' + (c.nonRembourse.inconnus.length || c.transportsPartiels ? 'au moins ' : '') + esc(euros(c.nonRembourse.total)) + '</b>') +
         ligneR('Route', c => Math.round(c.km) + ' km · ' + esc(duree(c.minutes / 60))) +
         ligneR('Net', c => esc((PREFIXE_NET[c.borne] + euros(c.net)).trim()), 'net') +
         ligneR('Par heure', c => c.parHeure != null ? esc(euros(c.parHeure)) + '/h' : '—') + '</table>' +
-        '<div class="rentaNote doux">Péage : ' + esc(nets.avec.regle) + ' (tarif classe 1).' + (nets.sans ? '' : ' Route sans péage non trouvée.') + '</div>');
+        '<div class="rentaNote doux">Péage : ' + esc(nets.avec.regle) + ' (tarif classe ' + CALC.classePeage(m.vehicle).classe + (CALC.classePeage(m.vehicle).incertain ? ', taille de l’utilitaire non précisée' : '') + ').' + (nets.sans ? '' : ' Route sans péage non trouvée.') + '</div>' +
+        (nets.sans?.interdit ? '<div class="rentaNote rentaManque">⚠️ MED n’accepte pas cette route sans péage (plus longue ou plus lente) : pénalités possibles.</div>' : '') );
     } else L.push(row(x.borne === 'exact' ? 'Net' : 'Net ' + PREFIXE_NET[x.borne].trim(), esc(euros(x.net)), 'gras gros ' + couleur));
     if (!nets) L.push(row('Par heure', x.parHeure != null ? PREFIXE_NET[x.parHeureBorne] + esc(euros(x.parHeure)) + '/h <span class="petit">(' + (r.dureeEstimee ? '≈ ' : '') + esc(duree(x.heures)) + (x.dureesConnues ? ', trajets compris' : ', hors trajets') + ')</span>' : 'durée inconnue', 'gras ' + couleur));
     if (x.manquants.some(k => !['peage', 'carburant'].includes(k))) L.push('<div class="rentaNote">' + (x.rembourse ? 'Le net ne change pas : Hiflow rembourse les transports.' : esc(manqueTexte(x)) + ' Touche « Visualisation des transports » pour chercher.') + '</div>');
+    if (!nets) L.push(row('Frais non remboursés', esc(nonRembourseSimple(r, x).texte), 'gras'));
+    L.push('<div class="rentaNote rentaRegle">ℹ️ ' + esc(CALC.reglesFrais(m)) + '</div>');
     return '<div id="rentaFiche">' + bk('bkRen ' + (couleur === 'ok' ? 'bkRenOk' : couleur === 'ko' ? 'bkRenKo' : ''), 'RENTABILITÉ', L.join('')) + '</div>';
   }
   // La fiche reste ouverte pendant la recherche : le ticket suit les prix trouvés.

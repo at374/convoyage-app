@@ -595,13 +595,13 @@
     try { const t = txtConso(km, mn).match(/ L · ([0-9\s]+,\d\d)\s*€/); return t ? Number(t[1].replace(/\s/g, '').replace(',', '.')) : null; }
     finally { window.__cpMix = avant; }
   };
-  window.CPRoutesMission = async (origin, destination, vehicule) => {
+  window.CPRoutesMission = async (origin, destination, vehicule, classe = 1) => {
     const r = await window.CPRoutes.estimate({ origin, destination, mode: 'voiture' });
     let peage = 0;
     if (r.toll?.status !== 'aucun_peage') {
       const d = document.createElement('div'); d.innerHTML = '<div data-peage></div>';
       await estimerPeage(r, d);
-      const t = d.querySelector('[data-peage] .c1 b')?.textContent || '';
+      const t = d.querySelector('[data-peage] .c' + (classe === 2 ? 2 : 1) + ' b')?.textContent || '';
       const v = Number(t.replace(/[^0-9,.]/g, '').replace(',', '.'));
       peage = /aucun péage/i.test(d.textContent) ? 0 : t && !t.includes('≈') && v > 0 ? v : null;
     }

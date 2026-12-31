@@ -30,3 +30,29 @@ test('MED : le carburant est déduit sauf si la fiche dit qu’il est remboursé
   const paye = nets(m('MyExpress', { devis_carburant_rembourse: 1 }), rt); assert.equal(paye.avec.net, 58); assert.equal(paye.avec.carburant, undefined);
   assert.equal(nets(m('MyExpress'), { avec: { km: 100, minutes: 60, peage: 0 }, sans: null }).avec.borne, 'mieux');
 });
+
+test('MED : route sans péage plus longue ou plus lente signalée comme non tolérée', () => {
+  assert.equal(nets(m('MyExpress')).sans.interdit, true);
+  assert.equal(nets(m('MyExpress'), { avec: routes.avec, sans: { km: 100, minutes: 60 } }).sans.interdit, false);
+  assert.equal(nets(m('Otoqi')).sans.interdit, undefined);
+});
+
+test('classe de péage : grand utilitaire en classe 2', () => {
+  const c = v => C.classePeage(v).classe;
+  assert.equal(c({ model: 'Renault Master' }), 2); assert.equal(c({ category: '20m3' }), 2); assert.equal(c({ model: 'Ford Transit' }), 2);
+  assert.equal(c({ model: 'Ford Transit Custom' }), 1); assert.equal(c({ model: 'Renault Kangoo' }), 1); assert.equal(c({ category: 'Berline' }), 1);
+  assert.deepEqual(C.classePeage({ category: 'Utilitaire' }), { classe: 2, incertain: true }); assert.equal(c(undefined), 1);
+});
+
+test('chaque plateforme a sa règle de frais affichée', () => {
+  for (const [p, re] of [['Hiflow', /devis/], ['DriiveMe', /péage et carburant remboursés/], ['Otoqi', /Péage à ta charge/], ['PopValet', /Pop Valet/], ['MyExpress', /majoration utilitaire/], ['DeliveryCar', /non connues/]])
+    assert.match(C.reglesFrais(m(p)), re);
+});
+
+test('les frais non remboursés sont détaillés et totalisés', () => {
+  const n = nets(m('Otoqi'));
+  assert.equal(n.avec.nonRembourse.texte, 'transports 10,00 € · péage 12,00 € — total 22,00 €');
+  assert.equal(n.sans.nonRembourse.total, 10);
+  assert.equal(nets(m('Hiflow')).avec.nonRembourse.texte, 'aucun');
+  assert.match(C.fraisNonRembourses([['péage', null], ['transports', 5]]).texte, /péage non chiffré · transports 5,00 € — total au moins 5,00 €/);
+});

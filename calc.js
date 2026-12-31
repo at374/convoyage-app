@@ -142,11 +142,39 @@
     const couvert = devis ? Object.entries(m.fees).filter(([k]) => RE_PEAGE.test(k)).reduce((s, [, v]) => s + (n(v) || 0), 0) : 0;
     const montant = n(peage) == null ? null : arr(Math.max(0, n(peage) - couvert));
     const regle = devis ? (couvert ? 'devis Hiflow : ' + String(couvert).replace('.', ',') + ' € remboursés' : 'non inscrit au devis Hiflow')
-      : p === 'Otoqi' || p === 'PopValet' ? 'à votre charge' : 'remboursement non indiqué par la plateforme';
+      : p === 'Otoqi' || p === 'PopValet' ? 'à ta charge' : 'remboursement non indiqué par la plateforme';
     return { montant, regle };
   }
   // 31/12/2026 (Laurent : « MED rembourse les frais de carburant seulement si c'est écrit dans la fiche »).
   const carburantACharge = m => m.platform === 'MyExpress' && Number(m.fees && m.fees.devis_carburant_rembourse) !== 1;
+  // Classe de péage du véhicule convoyé : 2 pour un grand utilitaire (2 à 3 m de haut). « incertain » : utilitaire de taille inconnue.
+  function classePeage(v) {
+    const t = [v?.category, v?.type, v?.brand, v?.model].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const m3 = t.match(/(\d{1,2}) ?m(?:3|³)/);
+    if (/\b(master|ducato|boxer|jumper|sprinter|movano|crafter|daily|tge|maxity|interstar|nv400|camping)\b|benne|transit(?! (custom|connect))(?!.*(custom|connect))/.test(t) || (m3 && +m3[1] >= 8)) return { classe: 2, incertain: false };
+    if (/\b(kangoo|berlingo|partner|express|combo|caddy|citan|doblo|fiorino|trafic|expert|jumpy|scudo|vivaro|vito|custom|connect|proace|townstar)\b/.test(t) || (m3 && +m3[1] <= 6)) return { classe: 1, incertain: false };
+    return /utilitaire|fourgon/.test(t) ? { classe: 2, incertain: true } : { classe: 1, incertain: false };
+  }
+  // Ce que chaque plateforme rembourse, affiché dans tous les détails de rentabilité.
+  function reglesFrais(m) {
+    const p = m.platform;
+    if (p === 'Hiflow') return m.fees && m.fees.devis_numero ? 'Hiflow : tous les frais inscrits au devis sont remboursés. Ce qui dépasse le devis est à ta charge.'
+      : 'Hiflow : tous les frais inscrits au devis sont remboursés. Pense à y mettre péage, carburant et transports.';
+    if (p === 'DriiveMe') return 'DriiveMe : péage et carburant remboursés. Transports compris dans la prestation, donc à ta charge.';
+    if (p === 'Otoqi' || p === 'PopValet') return (p === 'PopValet' ? 'Pop Valet' : p) + ' : carburant remboursé. Péage à ta charge. Transports compris dans la prestation, donc à ta charge.';
+    if (p === 'MyExpress') return 'MED : péage, train, taxi et majoration utilitaire compris dans la prestation, donc à ta charge. Carburant ' +
+      (carburantACharge(m) ? 'à ta charge (la fiche n’indique pas de remboursement).' : 'remboursé (indiqué sur la fiche).');
+    return (p || 'Plateforme') + ' : règles de remboursement non connues, péage et transports comptés à ta charge.';
+  }
+  // Détail des frais qui restent à la charge du convoyeur. montant null = frais dû mais pas encore chiffré.
+  function fraisNonRembourses(postes) {
+    const utiles = postes.filter(([, v]) => v === null || v > 0);
+    const total = arr(utiles.reduce((s, [, v]) => s + (v || 0), 0)), inconnus = utiles.filter(([, v]) => v === null).map(([k]) => k);
+    const fr = v => v.toFixed(2).replace('.', ',') + ' €';
+    const texte = !utiles.length ? 'aucun' : utiles.map(([k, v]) => k + ' ' + (v === null ? 'non chiffré' : fr(v))).join(' · ') +
+      (utiles.length > 1 || inconnus.length ? ' — total ' + (inconnus.length ? 'au moins ' : '') + fr(total) : '');
+    return { total, inconnus, texte };
+  }
   // x : résultat de rentabiliteReelle ; routes : { avec:{km,minutes,peage}, sans:{km,minutes}|null }.
   function netsSelonPeage(m, r, x, routes, coutKm) {
     if (!x || !x.connu || !routes || !routes.avec) return null;
@@ -160,9 +188,14 @@
       const net = arr(base - (p.montant || 0) - carburant - (essence || 0));
       const borne = manque || essence == null || autres.length ? 'mieux' : x.borne === 'moins' ? 'moins' : 'exact';
       const heures = x.heures == null ? null : arr(x.heures + (route.minutes - routes.avec.minutes) / 60);
-      return { net, borne, carburant: paieCarburant ? essence : undefined, peage: p.montant, regle: p.regle, minutes: route.minutes, km: route.km, heures, parHeure: heures > 0 ? arr(net / heures) : null };
+      const transports = x.nonCouvert || 0, manqueTransport = !x.rembourse && x.manquants.some(k => k === 'aller' || k === 'retour');
+      const nonRembourse = fraisNonRembourses([['transports', manqueTransport ? (transports || null) : transports], ['péage', p.montant], ['carburant', essence]]);
+      return { net, borne, nonRembourse, transportsPartiels: manqueTransport && transports > 0, carburant: paieCarburant ? essence : undefined, peage: p.montant, regle: p.regle, minutes: route.minutes, km: route.km, heures, parHeure: heures > 0 ? arr(net / heures) : null };
     };
-    return { avec: colonne(routes.avec, peageRestant(m, routes.avec.peage)), sans: routes.sans ? colonne(routes.sans, { montant: 0, regle: 'aucun péage' }) : null };
+    const sans = routes.sans ? colonne(routes.sans, { montant: 0, regle: 'aucun péage' }) : null;
+    // Guide MED « Tarif de mission » : la nationale n'est tolérée que sans retard ni kilomètres en plus.
+    if (sans && m.platform === 'MyExpress') sans.interdit = Math.round(sans.km) > Math.round(routes.avec.km) || sans.minutes > routes.avec.minutes;
+    return { avec: colonne(routes.avec, peageRestant(m, routes.avec.peage)), sans };
   }
   // 31/12/2026 (Laurent : « A + B ») : la rentabilité affichée ne prend que des prix de billets trouvés, jamais une
   // moyenne. Parmi les trajets enregistrés d'une recherche, le moins cher dont le prix est connu en euros.
@@ -229,7 +262,7 @@
     return { connu:true, estime:true, carburant:key, prixLitre:prix, litres:arr(km*litres100/100),
       montant:arr(km*litres100*prix/100), datePrix:releve.date, ageJours, prixAncien:ageJours>1, stations:p.stations };
   }
-  const api = { carburantACharge, peageRestant, netsSelonPeage, coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, meilleurBillet, rentabiliteReelle, LIAISON, VITESSE_CONDUITE };
+  const api = { fraisNonRembourses, reglesFrais, classePeage, carburantACharge, peageRestant, netsSelonPeage, coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, meilleurBillet, rentabiliteReelle, LIAISON, VITESSE_CONDUITE };
   root.CPCalc = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

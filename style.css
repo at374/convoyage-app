@@ -950,3 +950,4 @@ body:has(#feuille:not([hidden])) .feuilleBoite{max-height:min(88vh,calc(100vh - 
 .rentaRoutes td:first-child{text-align:left}
 .rentaRoutes th{font-weight:600}
 .rentaRoutes tr.net td{border-top:1px solid #8886;font-weight:700;font-size:1.1rem}
+.rentaRegle{margin-top:8px;font-size:.82rem;opacity:.85}
