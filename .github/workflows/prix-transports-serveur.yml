@@ -1,0 +1,34 @@
+# Prix des transports des missions Hiflow / DriiveMe qui passent les filtres, après chaque lecture des plateformes.
+# Journaux publics : le script n'affiche que des nombres.
+name: Prix des transports (serveur)
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Hiflow sync (hébergement gratuit GitHub Actions)", "DriiveMe sync (hébergement gratuit GitHub Actions)"]
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: prix-transports-serveur
+  cancel-in-progress: false
+jobs:
+  prix:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Installer Playwright
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Chercher les prix
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node server/prix-serveur/run.cjs

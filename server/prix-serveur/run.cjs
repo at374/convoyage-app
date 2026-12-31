@@ -1,0 +1,117 @@
+'use strict';
+// 31/12/2026 (Laurent : « oui on ne cherche que celles des filtres ») : prix des transports des missions Hiflow et DriiveMe
+// calculés sur le serveur. Les journaux sont publics : uniquement des nombres, jamais d'adresse, de compte ni de mission.
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const { chromium } = require('playwright');
+
+const RACINE = path.resolve(__dirname, '../..');
+const URL_BASE = String(process.env.SUPABASE_URL || '').replace(/\/(rest\/v1)?\/?$/, ''), CLE = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const DUREE_MAX = Number(process.env.PRIX_DUREE_MS) || 20 * 60000, PARALLELE = 2, FAUX_RELAIS = 'http://relais.invalid';
+if (!URL_BASE || !CLE) { console.error('Configuration absente.'); process.exit(1); }
+const entetes = { apikey: CLE, authorization: 'Bearer ' + CLE, 'content-type': 'application/json' };
+
+async function lire(chemin) {
+  const tout = [];
+  for (let de = 0; ; de += 1000) {
+    const r = await fetch(URL_BASE + '/rest/v1/' + chemin + (chemin.includes('?') ? '&' : '?') + 'limit=1000&offset=' + de, { headers: entetes });
+    if (!r.ok) throw new Error('lecture ' + chemin.split('?')[0] + ' : ' + r.status);
+    const l = await r.json(); tout.push(...l); if (l.length < 1000) return tout;
+  }
+}
+async function ecrire(ligne) {
+  const r = await fetch(URL_BASE + '/rest/v1/prix_transports_missions?on_conflict=user_id,platform,external_id', { method: 'POST',
+    headers: { ...entetes, prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(ligne) });
+  if (!r.ok) throw new Error('écriture : ' + r.status);
+}
+const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.css': 'text/css' };
+function servir() {
+  const s = http.createServer((q, r) => {
+    const f = path.join(RACINE, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
+    if (!f.startsWith(RACINE + path.sep) || /[\\/](server|supabase|tests|\.git|\.github|node_modules)[\\/]/.test(f)) { r.writeHead(404); return r.end(); }
+    fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(b); });
+  });
+  return new Promise(ok => s.listen(0, '127.0.0.1', () => ok(s)));
+}
+const signature = (m, home, carte) => crypto.createHash('sha1').update(JSON.stringify([m.pickup_start, m.pickup_end, m.delivery_start, m.delivery_end, m.origin, m.destination, m.origin_address, m.destination_address, home.lat, home.lng, carte])).digest('hex');
+// À refaire : jamais calculée, mission ou domicile changés, plus de 24 h, ou un côté sans prix depuis plus de 3 h.
+function aRefaire(ligne, sig, maintenant) {
+  if (!ligne || ligne.signature !== sig) return true;
+  const age = maintenant - Date.parse(ligne.calcule_le), b = ligne.billets || {};
+  return age > 24 * 3600000 || (age > 3 * 3600000 && (b.cherche || []).some(c => !b[c]));
+}
+
+async function main() {
+  const debut = Date.now();
+  const reglages = await lire('reglages?select=user_id,domicile_exact,domicile_lat,domicile_lng,filtre_zones,filtre_rayon_km,filtre_pos_max_km,filtre_pos_source,filtre_plus,plateformes_choisies,carte_sncf');
+  const serveur = await servir(), navigateur = await chromium.launch();
+  const bilan = { comptes: 0, filtrees: 0, aCalculer: 0, calculees: 0, avecPrix: 0, erreurs: 0, relais: {} };
+  try {
+    for (const r of reglages) {
+      const e = r.domicile_exact, lat = Number(e?.lat ?? r.domicile_lat), lng = Number(e?.lon ?? r.domicile_lng);
+      // Sans domicile ou sans aucun filtre de lieu, rien n'est cherché.
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || !lat || !((r.filtre_zones || []).length || Number(r.filtre_pos_max_km) > 0)) continue;
+      const home = { lat, lng, precision: e ? 'adresse' : 'ville' }, carte = r.carte_sncf || null;
+      const plateformes = ['Hiflow', 'DriiveMe'].filter(p => !r.plateformes_choisies || r.plateformes_choisies.includes(p));
+      if (!plateformes.length) continue;
+      // Filtre « depuis ma position » : le serveur ne connaît pas la position du téléphone, il ne l'applique pas.
+      if (r.filtre_pos_source !== 'domicile') { if (!(r.filtre_zones || []).length) continue; r.filtre_pos_max_km = 0; }
+      const u = 'user_id=eq.' + r.user_id;
+      const missions = await lire('missions?' + u + '&platform=in.(' + plateformes.join(',') + ')&kind=eq.disponible&status=eq.disponible&pickup_start=gt.' + new Date().toISOString() +
+        '&select=platform,external_id,kind,status,from_city,to_city,from_department,to_department,origin,destination,origin_address,destination_address,pickup_start,pickup_end,delivery_start,delivery_end,fee,fees,vehicle,distance_km,duree_h,client,first_seen_at');
+      if (!missions.length) continue;
+      bilan.comptes++;
+      const mesPrix = await lire('prix_releves?' + u + '&select=de_cle,vers_cle,date_voyage,heure,carte,prix,releve_le&order=releve_le.desc').catch(() => []);
+      const connues = new Map((await lire('prix_transports_missions?' + u + '&select=platform,external_id,signature,billets,calcule_le')).map(l => [l.platform + '|' + l.external_id, l]));
+      const contexte = await navigateur.newContext({ serviceWorkers: 'block', timezoneId: 'Europe/Paris', locale: 'fr-FR' });
+      await contexte.route(FAUX_RELAIS + '/**', async route => {
+        const q = route.request(), cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
+        if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+        const chemin = new URL(q.url()).pathname;
+        if (chemin === '/rest/v1/prix_releves') return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(mesPrix) });
+        if (chemin !== '/functions/v1/tarif-ter') return route.fulfill({ status: 404, headers: cors, body: '' });
+        const x = await fetch(URL_BASE + chemin, { method: 'POST', headers: entetes, body: q.postData() }).catch(() => null);
+        const code = x ? x.status : 502; bilan.relais[code] = (bilan.relais[code] || 0) + 1;
+        return route.fulfill({ status: code, headers: cors, contentType: 'application/json', body: x ? await x.text() : '{}' });
+      });
+      const ouvrir = async () => {
+        const page = await contexte.newPage();
+        await page.goto('http://127.0.0.1:' + serveur.address().port + '/', { waitUntil: 'load', timeout: 90000 });
+        await page.waitForFunction(() => window.CPTransportHub && window.CPGeo && window.CPCalc && window.CPFiltres, null, { timeout: 60000 });
+        await page.addScriptTag({ path: path.join(__dirname, 'page.js') });
+        await page.evaluate(([url, lignes]) => { window.CP_SESSION_RELAIS = () => ({ url, cle: 'serveur', accessToken: 'serveur' }); window.CPTransportHub.setMesPrix(lignes); }, [FAUX_RELAIS, mesPrix]);
+        return page;
+      };
+      const premiere = await ouvrir();
+      const gardees = new Set(await premiere.evaluate(a => window.__prixFiltrer(a), { missions, reglages: r, home }));
+      const file = missions.filter(m => gardees.has(m.platform + '|' + m.external_id))
+        .map(m => ({ m, sig: signature(m, home, carte), l: connues.get(m.platform + '|' + m.external_id) }))
+        .filter(x => aRefaire(x.l, x.sig, Date.now()))
+        // Jamais calculées d'abord, les plus récentes en tête.
+        .sort((a, b) => Number(!!a.l) - Number(!!b.l) || Date.parse(b.m.first_seen_at) - Date.parse(a.m.first_seen_at));
+      bilan.filtrees += gardees.size; bilan.aCalculer += file.length;
+      const ouvrier = async page => {
+        while (file.length && Date.now() - debut < DUREE_MAX) {
+          const { m, sig } = file.shift();
+          try {
+            const billets = await Promise.race([page.evaluate(a => window.__prixChercher(a), { mission: m, home, carte }),
+              new Promise((_, ko) => setTimeout(() => ko(new Error('trop long')), 200000).unref())]);
+            await ecrire({ user_id: r.user_id, platform: m.platform, external_id: String(m.external_id), signature: sig, billets, calcule_le: new Date().toISOString() });
+            bilan.calculees++; if (billets.aller || billets.retour) bilan.avecPrix++;
+          } catch (err) {
+            bilan.erreurs++;
+            await page.close().catch(() => {}); page = await ouvrir();
+          }
+        }
+      };
+      const pages = [premiere]; while (pages.length < Math.min(PARALLELE, file.length)) pages.push(await ouvrir());
+      await Promise.all(pages.map(ouvrier));
+      await contexte.close();
+    }
+    // Ménage : les prix des missions passées depuis longtemps ne servent plus.
+    await fetch(URL_BASE + '/rest/v1/prix_transports_missions?calcule_le=lt.' + new Date(Date.now() - 30 * 86400000).toISOString(), { method: 'DELETE', headers: entetes });
+  } finally {
+    await navigateur.close(); serveur.close();
+    console.log('Bilan', JSON.stringify({ ...bilan, secondes: Math.round((Date.now() - debut) / 1000) }));
+  }
+}
+main().then(() => process.exit(0), e => { console.error('Échec :', String(e.message).split('\n')[0].replace(/https?:\/\/\S+/g, '…')); process.exit(1); });

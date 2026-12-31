@@ -1,0 +1,61 @@
+'use strict';
+// Exécuté DANS la page (copie locale de l'application) : mêmes filtres et mêmes moteurs que le téléphone.
+// Aucune clé secrète n'arrive ici : les appels au relais sont interceptés et faits par Node.
+
+// Missions disponibles Hiflow / DriiveMe qui passent les filtres du convoyeur.
+window.__prixFiltrer = async function ({ missions, reglages, home }) {
+  const G = window.CPGeo, FI = window.CPFiltres, C = window.CPCalc;
+  let l = FI.francais(missions);
+  const zones = reglages.filtre_zones || [];
+  if (zones.length) l = G.filtrer(l, zones, Number(reglages.filtre_rayon_km) || 0);
+  const plus = reglages.filtre_plus || {};
+  l = FI.appliquer(l, plus, m => C.dureeEstimee(m).heures);
+  const max = Number(reglages.filtre_pos_max_km) || 0;
+  if (max > 0) l = l.filter(m => { const c = G.coordonnees(m, 'origin'); return !c || c.precision === 'departement' || G.volOiseauKm(home, c) <= max; });
+  return l.map(m => m.platform + '|' + m.external_id);
+};
+
+// Aller (domicile → prise en charge) et retour (livraison → domicile) d'une mission, avec le moins cher des prix connus.
+window.__prixChercher = async function ({ mission: m, home, carte }) {
+  const G = window.CPGeo, C = window.CPCalc, Hub = window.CPTransportHub;
+  window.CP_CARTE_SNCF = () => carte;
+  for (const cote of ['origin', 'destination']) {
+    try { const r = await G.chercherPoint(m, cote, u => fetch(u)); if (r && r.trouve) G.POINTS[r.cle] = r.point; } catch (_) { }
+  }
+  const o = G.coordonnees(m, 'origin'), d = G.coordonnees(m, 'destination');
+  const pt = p => ({ lat: Number(p.lat), lon: Number(p.lon ?? p.lng) }), exact = p => ['gps', 'adresse'].includes(p?.precision);
+  const sur = p => p && p.precision !== 'departement';
+  const debut = Date.parse(m.pickup_start || ''), lieu = c => [m[c]?.street, m[c]?.city].filter(Boolean).join(', ') || (c === 'origin' ? m.from_city : m.to_city);
+  const tasks = [], res = { cherche: [] };
+  const km = (a, b) => G.routeKm(a, b);
+  if (sur(o)) {
+    if (km(home, o) < 2) { res.aller = { prix: 0, minutes: 0, lignes: ['sur place'], plafond: false }; res.cherche.push('aller'); }
+    else tasks.push({ label: 'Aller', from: pt(home), to: pt(o), marginMinutes: 5, exactTarget: exact(o), approximateEndpoint: !exact(o), fromName: 'Domicile', toName: lieu('origin'),
+      latestArrival: new Date(Date.parse(m.pickup_end || '') || debut).toISOString() });
+  }
+  if (sur(d)) {
+    if (km(d, home) < 2) { res.retour = { prix: 0, minutes: 0, lignes: ['sur place'], plafond: false }; res.cherche.push('retour'); }
+    else tasks.push({ label: 'Retour', from: pt(d), to: pt(home), marginMinutes: 5, approximateEndpoint: !exact(d), fromName: lieu('destination'), toName: 'Domicile',
+      earliestDeparture: new Date(C.finMission(m)).toISOString() });
+  }
+  if (!tasks.length) return res;
+  const vues = new Map();
+  let router = null;
+  try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: fetch.bind(window), maxRequests: 60, intervalMs: 1100 }), {}); } catch (_) { }
+  await new Promise(fin => {
+    const session = Hub.createSession({ tasks, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: 3.5, timeoutMs: 35000,
+      providers: Hub.makeProviders(window, { fetcher: fetch.bind(window), regionalEndpoint: window.CP_REGIONAL_ROUTING_ENDPOINT, nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {} }),
+      onUpdate: (label, v) => { vues.set(label, v); if (tasks.every(t => vues.get(t.label)?.done)) setTimeout(() => { session.dispose(); fin(); }, 0); } });
+    setTimeout(() => { session.dispose(); fin(); }, 120000);
+    for (const t of tasks) session.start(t.label);
+  });
+  for (const t of tasks) {
+    const cote = t.label.toLowerCase(), v = vues.get(t.label), trajets = v ? Hub.trajetsEnregistres(v) : [];
+    for (const j of trajets.filter(j => !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 15)) {
+      const p = await Promise.race([Hub.completeTerPrice(j).catch(() => null), new Promise(r => setTimeout(() => r(null), 20000))]);
+      if (p) j.price = p;
+    }
+    res[cote] = C.meilleurBillet(trajets); res.cherche.push(cote);
+  }
+  return res;
+};

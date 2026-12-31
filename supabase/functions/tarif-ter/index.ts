@@ -105,7 +105,15 @@ Deno.serve(async (req: Request) => {
   const cle = req.headers.get("apikey") ?? Deno.env.get("SUPABASE_ANON_KEY") ?? "";
   const base = Deno.env.get("SUPABASE_URL") ?? "";
   if (!/^Bearer\s+\S+/.test(session) || !cle || !base) return reponse({ erreur: "Connexion requise" }, 401);
-  try {
+  // 31/12/2026 : la tâche serveur des prix (clé de service, jamais dans un navigateur) est admise sans abonnement.
+  // Elle envoie la même clé en « apikey » et en session : seule une clé de service ouvre la liste des comptes (réponse ignorée).
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  let admis = !!service && session === "Bearer " + service;
+  if (!admis && session === "Bearer " + cle) {
+    admis = await fetch(base + "/auth/v1/admin/users?page=1&per_page=1", { headers: { authorization: session, apikey: cle }, signal: AbortSignal.timeout(8_000) })
+      .then((r) => r.ok, () => false);
+  }
+  if (!admis) try {
     const droit = await fetch(base + "/rest/v1/rpc/abonnement_valide", {
       method: "POST", headers: { authorization: session, apikey: cle, "content-type": "application/json" }, body: "{}",
       signal: AbortSignal.timeout(8_000),
