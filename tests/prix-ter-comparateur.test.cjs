@@ -16,7 +16,7 @@ test('TER : une correspondance = un billet, jamais de TGV, tarif 2026 signalé e
  assert.deepEqual([...H.terChains([t('A','B'),{kind:'walk',meters:50},t('B','C')]).values()].map(c=>c.from+c.to),['AC']);
  assert.equal(H.terChains([t('A','B','TGV INOUI')]).size,0);
  const p=[{via:'',plein:33.9,carte:25.5,remise:25}],c={from:'A',to:'B'};
- assert.match(H.terText(p,c,'illico LIBERTÉ','2027-01-05',true),/25,50 € avec la carte.*tarif 2026, à confirmer/);
+ assert.match(H.terText(p,c,'illico LIBERTÉ','2027-01-05',true),/25,50 € avec la carte.*Attention : tarif 2026/);
  assert.ok(!/carte|2026/.test(H.terText(p,c,null,'2026-12-31',true)));
 });
 
@@ -30,7 +30,7 @@ test('TER : les quatre cartes régionales sont lues',async()=>{
  for(const k of Object.keys(P.CARTES))assert.ok(require('../calc.js').CARTES_SNCF[k],k);
 });
 
-test('total du trajet : le prix TER s’ajoute, jamais sur un TGV ni en tarif 2026 pour 2027',async()=>{
+test('total du trajet : le prix TER s’ajoute, jamais sur un TGV et le tarif 2026 compté pour 2027 avec sa mention',async()=>{
  const appels=[];
  const avant={fetch:globalThis.fetch,s:globalThis.CP_SESSION_RELAIS};
  globalThis.CP_SESSION_RELAIS=()=>({url:'u',cle:'k',accessToken:'t'});
@@ -43,6 +43,8 @@ test('total du trajet : le prix TER s’ajoute, jamais sur un TGV ni en tarif 20
   assert.deepEqual([p.status,p.amounts.EUR],['verified',34.3]);
   assert.equal(appels.length,1);
   assert.equal(await H.completeTerPrice({legs:[leg('Paris','Lyon','OCESN2_F:OUI:FR:Line::y')],price:{status:'unknown',amounts:{}}}),null);
-  assert.equal(await H.completeTerPrice({legs:[leg('Annecy','Grenoble',id,'2027-01-05')],price:{status:'unknown',amounts:{}}}),null);
+  // 31/12/2026 (Laurent : « oui ») : le tarif 2026 est compté pour 2027, avec la mention.
+ const v=await H.completeTerPrice({legs:[leg('Annecy','Grenoble',id,'2027-01-05')],price:{status:'unknown',amounts:{}}});
+ assert.equal(v.tarif2026,true);assert.match(v.label,/Attention : tarif 2026/);
  }finally{globalThis.fetch=avant.fetch;globalThis.CP_SESSION_RELAIS=avant.s;}
 });

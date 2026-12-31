@@ -5828,7 +5828,7 @@ function terText(prices,c,card,day,is2026){
   if(withCard&&p.plein==null)return (p.via&&prices.length>1?p.via.toLowerCase()+' : ':'')+eur(p.carte)+' avec la carte '+card;
   return (p.via&&prices.length>1?p.via.toLowerCase()+' : ':'')+(withCard?eur(p.carte)+' avec la carte '+card+' (plein tarif '+eur(p.plein)+')':eur(p.plein)+' plein tarif');});
  const stale=is2026&&day>='2027-01-01';
- return '💶 Prix TER '+c.from+' → '+c.to+' : '+[...new Set(rows)].join(' · ')+(stale?' · tarif 2026, à confirmer':'');
+ return '💶 Prix TER '+c.from+' → '+c.to+' : '+[...new Set(rows)].join(' · ')+(stale?' · Attention : tarif 2026 (2027 pas encore sorti)':'');
 }
 // Prix du comparateur pour ce trajet précis : l'itinéraire « VIA » emprunté, sinon le direct, sinon le prix unique.
 function terAmount(prices,via,card){
@@ -5856,32 +5856,42 @@ function askTer(c){
 }
 // Fait entrer les prix TER dans le total d'un trajet, seulement si cela suffit à connaître tout son prix.
 async function completeTerPrice(j){
- const legs=j?.legs||[],price=j?.price;
- if(!price||price.status==='verified'||price.status==='free'||legs.some(l=>l.aChoisir))return null;
- const fares=price.legFares||[];
+ const legs=j?.legs||[];let price=j?.price;
+ if(!price||price.status==='verified'&&!price.tarif2026||price.status==='free'||legs.some(l=>l.aChoisir))return null;
+ let fares=price.legFares||[];
+ // 31/12/2026 : un prix TER 2026 déjà enregistré est redemandé, pour passer au tarif 2027 dès sa sortie.
+ if(price.tarif2026){
+  const anciens=fares.filter(f=>f&&f.tarif2026).reduce((s,f)=>s+f.amount,0);
+  price={...price,tarif2026:false,amounts:{EUR:Math.round(((price.amounts?.EUR||0)-anciens)*100)/100},sources:(price.sources||[]).filter(s=>!/tarif 2026/.test(s))};
+  fares=fares.map(f=>f&&f.tarif2026?null:f);
+ }
  if(fares.some(f=>f&&f.aConfirmer)||Object.keys(price.amounts||{}).some(c=>c!=='EUR'))return null;
  const missing=legs.map((l,i)=>i).filter(i=>legs[i].kind!=='walk'&&legs[i].kind!=='scooter'&&!fares[i]);
  if(!missing.length||!missing.every(i=>isTerLeg(legs[i])))return null;
- let sum=price.amounts?.EUR||0;const legFares=legs.map((l,i)=>fares[i]||null);
+ let sum=price.amounts?.EUR||0,ancien=false;const legFares=legs.map((l,i)=>fares[i]||null);
  for(const c of terChains(legs).values()){
   const indexes=c.indexes;
   if(!indexes.some(i=>missing.includes(i)))continue;
   if(!indexes.every(i=>missing.includes(i)))return null;
   const asked=askTer(c);if(!asked)return null;
   const answer=await asked.data.catch(()=>null);
-  if(!answer||answer.tarif2026&&asked.day>='2027-01-01')return null;
+  if(!answer)return null;
+  // 31/12/2026 (Laurent : « oui ») : tant que le tarif 2027 n'est pas publié, celui de 2026 est compté, avec la mention.
+  const vieux=!!answer.tarif2026&&asked.day>='2027-01-01';
   // Les cartes illico ne valent qu'en Auvergne-Rhône-Alpes (seule réponse sans région) : ailleurs, plein tarif.
   const carte=answer.region?null:asked.card;
   const amount=terAmount(answer.prix||[],indexes.slice(1).map(i=>legs[i].from),!!carte);
   if(!(amount>0))return null;
   sum+=amount;
   missing.splice(0,missing.length,...missing.filter(i=>!indexes.includes(i)));
-  indexes.forEach((i,k)=>{legFares[i]={amount:k?0:amount,covered:k>0,currency:'EUR',network:'TER '+(answer.region||'Auvergne-Rhône-Alpes'),source:'Comparateur officiel TER'+(carte?' · carte '+carte:' · plein tarif')};});
+  indexes.forEach((i,k)=>{legFares[i]={amount:k?0:amount,covered:k>0,currency:'EUR',network:'TER '+(answer.region||'Auvergne-Rhône-Alpes'),source:'Comparateur officiel TER'+(carte?' · carte '+carte:' · plein tarif')+(vieux?' · tarif 2026':''),...(vieux?{tarif2026:true}:{})};});
+  ancien=ancien||vieux;
  }
  if(missing.length)return null;
  sum=Math.round(sum*100)/100;
- if(legFares.some(f=>f&&f.plafond))return {status:'plafond',amounts:{EUR:sum},label:'au plus '+sum.toFixed(2).replace('.',',')+' €',missingSources:[],sources:[...new Set([...(price.sources||[]),'Comparateur officiel TER'])],legFares};
- return {status:'verified',amounts:{EUR:sum},label:sum.toFixed(2).replace('.',',')+' €',missingSources:[],sources:[...new Set([...(price.sources||[]),'Comparateur officiel TER'])],legFares};
+ const mention=ancien?' · Attention : tarif 2026 (2027 pas encore sorti)':'',extra=ancien?{tarif2026:true}:{};
+ if(legFares.some(f=>f&&f.plafond))return {...extra,status:'plafond',amounts:{EUR:sum},label:'au plus '+sum.toFixed(2).replace('.',',')+' €'+mention,missingSources:[],sources:[...new Set([...(price.sources||[]),'Comparateur officiel TER'])],legFares};
+ return {...extra,status:'verified',amounts:{EUR:sum},label:sum.toFixed(2).replace('.',',')+' €'+mention,missingSources:[],sources:[...new Set([...(price.sources||[]),'Comparateur officiel TER'])],legFares};
 }
 // 30/12/2026 (Laurent : « ajouter bouton ») : simple lien, le convoyeur lit lui-même le prix sur Mappy.
 const mappyUrl=(de,vers)=>{const gare=n=>{const v=String(n||'').replace(/^gare (de |d['’])?/i,'');return encodeURIComponent((/^[aeiouyéèê]/i.test(v)?'Gare d\'':'Gare de ')+v);};return 'https://fr.mappy.com/itineraire#/train/'+gare(de)+'/'+gare(vers)+'/train/feuille_de_route/11';};

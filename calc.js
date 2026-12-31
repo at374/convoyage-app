@@ -225,14 +225,15 @@
       const transports = x.nonCouvert || 0, manqueTransport = !x.rembourse && x.manquants.some(k => k === 'aller' || k === 'retour');
       const nonRembourse = fraisNonRembourses([['transports', manqueTransport ? (transports || null) : transports], ['péage', p.montant], ['carburant', essence]]);
       // 31/12/2026 (Laurent : « même remboursés, les frais complets doivent être calculés et déduits ») : estimation tous frais.
-      const plein = route === routes.avec ? n(routes.avec.peage) : 0, ess = n(route.carburant);
-      const trous = !x.aller || !x.retour || plein == null || ess == null;
-      const trajets = arr([x.aller, x.retour].reduce((s, b) => s + (b && !(trous && b.plafond) ? b.prix : 0), 0));
+      const d = x.devis || {}, duDevis = d.transports != null;
+      const plein = route === routes.avec ? d.peage ?? n(routes.avec.peage) : 0, ess = d.carburant ?? n(route.carburant);
+      const trous = !duDevis && (!x.aller || !x.retour) || plein == null || ess == null;
+      const trajets = duDevis ? d.transports : arr([x.aller, x.retour].reduce((s, b) => s + (b && !(trous && b.plafond) ? b.prix : 0), 0));
       const brut = arr(x.net + (x.nonCouvert || 0) + (r.peageCharge || 0) - carburant);
       const netE = arr(brut - trajets - (plein || 0) - (ess || 0));
-      const electrique = route.carburantMin != null && route.carburantMin !== route.carburant;
-      const estime = { net: netE, borne: trous ? 'mieux' : electrique || x.aller?.plafond || x.retour?.plafond ? 'moins' : 'exact',
-        transports: x.aller || x.retour ? trajets : null, transportsIncomplets: !x.aller || !x.retour, peage: plein,
+      const electrique = d.carburant == null && route.carburantMin != null && route.carburantMin !== route.carburant;
+      const estime = { net: netE, borne: trous ? 'mieux' : electrique || !duDevis && (x.aller?.plafond || x.retour?.plafond) ? 'moins' : 'exact',
+        transports: duDevis || x.aller || x.retour ? trajets : null, transportsIncomplets: !duDevis && (!x.aller || !x.retour), peage: plein,
         carburant: ess, carburantMin: electrique ? route.carburantMin : null, total: arr(trajets + (plein || 0) + (ess || 0)),
         parHeure: heures > 0 ? arr(netE / heures) : null };
       return { estime, net, borne, nonRembourse, transportsPartiels: manqueTransport && transports > 0, carburant: paieCarburant ? essence : undefined, peage: p.montant, regle: p.regle, minutes: route.minutes, km: route.km, heures, parHeure: heures > 0 ? arr(net / heures) : null };
@@ -252,30 +253,40 @@
       if (j.latenessMinutes > 0 || !(Date.parse(j.departure) > maintenant)) continue;
       const minutes = Number.isFinite(j.durationMinutes) ? j.durationMinutes : Math.ceil((Date.parse(j.arrival) - Date.parse(j.departure)) / 60000);
       const lignes = [...new Set((j.legs || []).filter(l => l.kind !== 'walk' && l.kind !== 'scooter').map(l => [l.mode, l.line].filter(Boolean).join(' ')).filter(Boolean))];
-      bons.push({ prix: a.EUR, plafond: p.status === 'plafond', aConfirmer: /à confirmer/i.test(p.label || ''), minutes: Number.isFinite(minutes) ? minutes : null, lignes, depart: j.departure, trajetAConfirmer: !(j.feasible || j.scheduled || j.toVerify) });
+      bons.push({ prix: a.EUR, plafond: p.status === 'plafond', ...(p.tarif2026 ? { tarif2026: true } : {}), aConfirmer: /à confirmer/i.test(p.label || ''), minutes: Number.isFinite(minutes) ? minutes : null, lignes, depart: j.departure, trajetAConfirmer: !(j.feasible || j.scheduled || j.toVerify) });
     }
     bons.sort((x, y) => x.trajetAConfirmer - y.trajetAConfirmer || x.prix - y.prix || (x.minutes ?? 1e9) - (y.minutes ?? 1e9));
     return bons[0] || null;
   }
   // r : résultat de rentabiliteComplete (sert aux montants sûrs : prestation, cotisations, péage, frais).
   // borne : 'exact' | 'mieux' (un coût manque : le net réel sera plus bas) | 'moins' (un prix est un maximum).
-  function rentabiliteReelle(r, { aller = null, retour = null } = {}) {
+  // 31/12/2026 (Laurent : « pour les missions acceptées, reprendre le devis détaillé si c'est Hiflow ») : les montants
+  // du devis accepté remplacent les estimations. Un poste absent du devis reste calculé comme avant (null ici).
+  function devisHiflow(m) {
+    const f = m?.fees;
+    if (!f || m.platform !== 'Hiflow' || !f.devis_numero || !(m.kind === 'acceptee' || Number(f.devis_accepte) === 1)) return null;
+    const somme = re => { const v = Object.entries(f).filter(([k]) => !/^(devis|facture|prix|distance)_|_fiche$/.test(k) && re.test(k)).map(([, x]) => n(x)).filter(x => x !== null);
+      return v.length ? arr(v.reduce((s, x) => s + x, 0)) : null; };
+    return { numero: f.devis_numero, transports: somme(TRANSPORT), carburant: somme(/carburant|fuel|essence|gazole|gasoil|recharge/i), peage: somme(RE_PEAGE) };
+  }
+  function rentabiliteReelle(r, { aller = null, retour = null, devis = null } = {}) {
     if (!r || !r.connu) return { connu: false };
     const cotes = [['aller', aller], ['retour', retour]];
-    const manquants = cotes.filter(([, b]) => !b).map(([c]) => c);
+    const duDevis = devis?.transports != null;
+    const manquants = duDevis ? [] : cotes.filter(([, b]) => !b).map(([c]) => c);
     const rembourse = !!r.transportRembourse;
     if (r.peageAbsent) manquants.push('peage');
     if (r.carburantACharge) manquants.push('carburant');
     const bloquants = manquants.filter(x => !rembourse || x === 'peage' || x === 'carburant');
     // Un prix maximal ne borne pas le coût par le bas : quand un autre prix manque, il n'est pas déduit.
     const compte = b => b && !(bloquants.length && b.plafond) ? b.prix : 0;
-    const transports = arr(compte(aller) + compte(retour));
+    const transports = duDevis ? devis.transports : arr(compte(aller) + compte(retour));
     const nonCouvert = rembourse ? 0 : arr(Math.max(0, transports - (r.rembTransport || 0)));
     const net = arr(r.net + (r.transportNonCouvert || 0) - nonCouvert);
-    const borne = bloquants.length ? 'mieux' : !rembourse && (aller?.plafond || retour?.plafond) && nonCouvert > 0 ? 'moins' : 'exact';
+    const borne = bloquants.length ? 'mieux' : !duDevis && !rembourse && (aller?.plafond || retour?.plafond) && nonCouvert > 0 ? 'moins' : 'exact';
     const dureesConnues = !!(aller && retour && aller.minutes != null && retour.minutes != null);
     const heures = r.heuresMission == null ? null : arr(r.heuresMission + (dureesConnues ? (aller.minutes + retour.minutes) / 60 : 0));
-    return { connu: true, net, borne, manquants, rembourse, transports, nonCouvert, aller, retour, heures, dureesConnues,
+    return { connu: true, net, borne, manquants, rembourse, transports, nonCouvert, aller, retour, heures, dureesConnues, ...(devis ? { devis } : {}),
       parHeure: heures ? arr(net / heures) : null, parHeureBorne: !dureesConnues || borne === 'mieux' ? 'mieux' : borne };
   }
   // V142 : péage estimé par catégorie de véhicule (classes des autoroutes françaises). Base : voiture (classe 1) ≈ 0,09 €/km à péage
@@ -307,7 +318,7 @@
     return { connu:true, estime:true, carburant:key, prixLitre:prix, litres:arr(km*litres100/100),
       montant:arr(km*litres100*prix/100), datePrix:releve.date, ageJours, prixAncien:ageJours>1, stations:p.stations };
   }
-  const api = { fraisNonRembourses, reglesFrais, classePeage, carburantACharge, peageRestant, netsSelonPeage, fraisComplets, missionsLiees, finMission, coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, meilleurBillet, rentabiliteReelle, LIAISON, VITESSE_CONDUITE };
+  const api = { devisHiflow, fraisNonRembourses, reglesFrais, classePeage, carburantACharge, peageRestant, netsSelonPeage, fraisComplets, missionsLiees, finMission, coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, meilleurBillet, rentabiliteReelle, LIAISON, VITESSE_CONDUITE };
   root.CPCalc = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

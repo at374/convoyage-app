@@ -2199,7 +2199,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const duree = x => { const n = Math.round(x * 60); return n < 60 ? n + ' min' : Math.floor(n / 60) + ' h' + (n % 60 ? ' ' + String(n % 60).padStart(2, '0') : ''); };
     const heures = j ? (Date.parse(j.arrival) - Date.parse(j.departure)) / 3600000 : t.heures;
     const modes = [...new Set((j?.legs || []).filter(l => l.kind !== 'walk' && l.mode !== 'walk').map(l => (MODES_FRISE[l.kind === 'scooter' ? l.kind : l.mode] || ['🚏'])[0]))].join(' ');
-    const note = j ? (modes ? modes + ' · ' : '') + (prix != null ? (prix === 0 ? 'Gratuit' : euros(prix)) : ['a_confirmer', 'plafond'].includes(j.price?.status) ? j.price.label : 'prix à confirmer') + (j.feasible ? '' : j.toVerify ? ' · ⚠️ à vérifier' : ' · horaire à confirmer')
+    const note = j ? (modes ? modes + ' · ' : '') + (prix != null ? (prix === 0 ? 'Gratuit' : euros(prix)) + (j.price?.tarif2026 ? ' (tarif 2026)' : '') : ['a_confirmer', 'plafond'].includes(j.price?.status) ? j.price.label : 'prix à confirmer') + (j.feasible ? '' : j.toVerify ? ' · ⚠️ à vérifier' : ' · horaire à confirmer')
       : !v ? 'Horaire estimé, à vérifier' : v.etat === 'aucun' ? 'Horaire estimé' : v.etat === 'recherche' ? '⏳ recherche…' : '⏳ en attente';
     const autreJour = !!j && Number.isFinite(t.plusTot) && partPlusTard(t, PL.jourParis(t.plusTot));
     const bloc = (autreJour ? '<span class="mjMarche">🌙 <b>Départ le lendemain, ' + esc(jourDepartNuit(depart)) + '</b> (nuit à ' + esc(t.de?.nom || '?') + ')</span>' : '') +
@@ -2217,7 +2217,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   function horaireTransport(j) {
     const p = euroVerifie(j), am = j.price?.status === 'verified' ? Object.entries(j.price.amounts || {}).map(([c, x]) => x + ' ' + c).join(' + ') : ['a_confirmer', 'plafond'].includes(j.price?.status) ? j.price.label : '';
     const h = x => new Date(x).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }), jour = x => new Date(x).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', timeZone: 'Europe/Paris' });
-    return (j.feasible ? '✅' : j.toVerify ? '⚠️' : '🕒') + ' <b>' + esc(jour(j.departure) + ' ' + h(j.departure) + ' → ' + (jour(j.arrival) !== jour(j.departure) ? jour(j.arrival) + ' ' : '') + h(j.arrival)) + '</b>' + (p != null || am ? ' · ' + esc(p != null ? (p === 0 ? 'Gratuit' : euros(p)) : am) : ' · prix à confirmer') + (j.feasible ? '' : ' · à confirmer');
+    return (j.feasible ? '✅' : j.toVerify ? '⚠️' : '🕒') + ' <b>' + esc(jour(j.departure) + ' ' + h(j.departure) + ' → ' + (jour(j.arrival) !== jour(j.departure) ? jour(j.arrival) + ' ' : '') + h(j.arrival)) + '</b>' + (p != null || am ? ' · ' + esc(p != null ? (p === 0 ? 'Gratuit' : euros(p)) : am) + (j.price?.tarif2026 ? ' (tarif 2026)' : '') : ' · prix à confirmer') + (j.feasible ? '' : ' · à confirmer');
   }
   function arretsTransport(j) {
     return (j.legs || []).map(l => '<div class="doux">' + esc([l.mode, l.line, (l.from?.name || l.from || '') + ' → ' + (l.to?.name || l.to || '')].filter(Boolean).join(' · ')) + '</div>').join('');
@@ -3107,7 +3107,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
           if(!check)continue;
           const pickup=check.pickup;
           const confirmed=check.horairesConfirmes===true&&j.feasible&&x.dureeAvantConfirmee&&x.dureeCibleConfirmee;
-          const price=j.price?.status==='free'?' · Gratuit':j.price?.status==='verified'? ' · '+Object.entries(j.price.amounts||{}).map(([c,n])=>n+' '+c).join(' + '):['a_confirmer','plafond'].includes(j.price?.status)?' · '+j.price.label:' · Prix à confirmer';
+          const price=j.price?.status==='free'?' · Gratuit':j.price?.status==='verified'? ' · '+Object.entries(j.price.amounts||{}).map(([c,n])=>n+' '+c).join(' + ')+(j.price.tarif2026?' (tarif 2026)':''):['a_confirmer','plafond'].includes(j.price?.status)?' · '+j.price.label:' · Prix à confirmer';
           line.textContent=p.labels.join(' / ')+' : '+fmtDate(j.departure)+' → '+fmtDate(j.arrival)+price+' · Prise en charge '+fmtDate(new Date(pickup).toISOString())+' · Livraison prévue '+fmtDate(new Date(check.delivery).toISOString())+' · '+(confirmed?'Jonction compatible (hors approche domicile et retour)': 'À vérifier — enchaînement non confirmé')+(check.horairesConfirmes?'':' · Horaires d’ouverture à vérifier');
           host.appendChild(line);
           if(!dayChoice||confirmed&&!dayChoice.confirmed)dayChoice={check,confirmed};
@@ -3238,7 +3238,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   const CLE_BILLETS = 'cp_renta_billets';
   let billetsSession = null;
   const domicileRenta = () => domicilePrecis() || RT.domicile(etat.reglages);
-  const sigBillets = m => [m.pickup_start, m.pickup_end, m.delivery_end || m.delivery_start, adresse(m, 'origin'), adresse(m, 'destination'), domicileRenta()?.lat, domicileRenta()?.lon ?? domicileRenta()?.lng, liees(m).avant?.external_id, liees(m).apres?.external_id].join('|');
+  const sigBillets = m => [m.pickup_start, m.pickup_end, m.delivery_end || m.delivery_start, adresse(m, 'origin'), adresse(m, 'destination'), domicileRenta()?.lat, domicileRenta()?.lon ?? domicileRenta()?.lng, liees(m).avant?.external_id, liees(m).apres?.external_id, 'ter2026'].join('|');
   const billetsAuto = m => { const v = (lireLocal(CLE_BILLETS, {}) || {})[missionTiming(m).key]; return v && v.sig === sigBillets(m) && Date.now() - v.le < 6 * 3600000 ? v : null; };
   const etatBillet = (m, cote) => billetsSession?.cle === missionTiming(m).key && billetsSession.cotes.includes(cote) ? 'recherche en cours…' : billetsAuto(m)?.cherche?.includes(cote) ? 'prix non disponible' : 'à chercher';
   function arreterBillets() { const s = billetsSession; billetsSession = null; if (!s) return; clearTimeout(s.max); s.session?.dispose(); }
@@ -3283,7 +3283,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       for (const t of tasks) {
         const cote = t.label.toLowerCase(), v = vues.get(t.label), trajets = v ? Hub.trajetsEnregistres(v) : [];
         // Les TER sans prix en grille sont demandés au comparateur officiel (les cinq premiers trajets).
-        for (const j of trajets.filter(j => !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 5)) { const p = await Hub.completeTerPrice?.(j).catch(() => null); if (p) j.price = p; }
+        for (const j of trajets.filter(j => j.price?.tarif2026 || !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 5)) { const p = await Hub.completeTerPrice?.(j).catch(() => null); if (p) j.price = p; }
         res[cote] = CALC.meilleurBillet(trajets); res.cherche.push(cote);
       }
       if (billetsSession !== mien) return;
@@ -3300,7 +3300,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       majRentaFiche(cle);
     } catch (e) { billetsSession = null; console.warn('Rentabilité : recherche des transports impossible', e.message); }
   }
-  const rentaReelle = (m, r, depuis) => CALC.rentabiliteReelle(r, r.connu ? billetsMission(m, r, depuis) : {});
+  const rentaReelle = (m, r, depuis) => CALC.rentabiliteReelle(r, r.connu ? { ...billetsMission(m, r, depuis), devis: CALC.devisHiflow(m) } : {});
   const PREFIXE_NET = { exact: '', mieux: 'au mieux ', moins: 'au moins ' };
   const NOM_MANQUANT = { aller: 'le prix de l’aller', retour: 'le prix du retour', peage: 'le péage', carburant: 'le carburant' };
   const rentableOk = x => x.net > 0 && (!x.parHeure || x.parHeure >= 15);
@@ -3347,7 +3347,10 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   const blocsFrais = new Map();
   function contenuFrais(cle) {
     const b = blocsFrais.get(cle); if (!b) return '';
-    const routes = b.missions.map(routesDe);
+    // Devis Hiflow accepté : ses montants de carburant et de péage remplacent l'estimation de la route.
+    const routes = b.missions.map(m => { const r = routesDe(m), d = CALC.devisHiflow(m); if (!r || !d) return r;
+      const avec = c => c && { ...c, ...(d.carburant != null ? { carburant: d.carburant } : {}) };
+      return { avec: avec({ ...r.avec, ...(d.peage != null ? { peage: d.peage } : {}) }), sans: avec(r.sans) }; });
     const trous = b.opts.transportsIncomplets ? '<div class="rentaNote">Transports non chiffrés ou incomplets : net au mieux.</div>' : '';
     const res = CALC.fraisComplets(b.opts, routes);
     if (routes.some(r => !r)) return '<div class="doux">Tous frais déduits : calcul des routes…</div>';
@@ -3398,7 +3401,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const t = [tuile(euros(x.net), ('net ' + PREFIXE_NET[x.borne]).trim())];
     if (x.parHeure != null) t.push(tuile(euros(x.parHeure) + '/h', PREFIXE_NET[x.parHeureBorne] + 'par heure'));
     const note = x.rembourse && x.manquants.some(k => !['peage', 'carburant'].includes(k)) ? 'Transports remboursés par Hiflow' : x.manquants.length ? manqueTexte(x)
-      : x.rembourse ? 'Transports remboursés par Hiflow' : 'Transports au prix trouvé : ' + euros(x.transports);
+      : x.rembourse ? 'Transports remboursés par Hiflow' : (x.devis?.transports != null ? 'Transports du devis : ' : 'Transports au prix trouvé : ') + euros(x.transports);
     return (r ? '<span class="rentaNote doux">Non remboursé : ' + esc(nonRembourseSimple(r, x).texte) + '</span>' : '') + '<span class="misTuiles">' + t.join('') + '</span><span class="rentaNote' + (x.manquants.length && !x.rembourse ? '' : ' doux') + '">' + esc(note) + '</span>';
   }
   function blocRenta(m, r, frais, dv, depuis) {
@@ -3417,9 +3420,13 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       if (z) nom = (cote === 'aller' ? 'Liaison depuis la ' : 'Liaison vers la ') + nomLiee(z) + ' acceptée';
       if (!b) return row(nom, '<span class="rentaManque">' + (cote === 'aller' && depuis ? 'voir la jonction' : etatBillet(m, cote)) + '</span>');
       const detail = [b.lignes.slice(0, 3).join(' + '), b.depart ? fmtDate(b.depart) : ''].filter(Boolean).join(' · ');
-      return row(nom + (detail ? '<br><small class="doux">' + esc(detail) + '</small>' : ''), (x.rembourse && !netsMission(m, r, x) ? '' : '− ') + (b.plafond ? 'au plus ' : '') + esc(euros(b.prix)) + (b.aConfirmer ? ' <span class="petit">à confirmer</span>' : '') + (b.trajetAConfirmer ? ' <span class="petit rentaManque">trajet à confirmer</span>' : '') + (x.rembourse ? ' <span class="petit">remboursé</span>' : ''));
+      return row(nom + (detail ? '<br><small class="doux">' + esc(detail) + '</small>' : ''), (x.rembourse && !netsMission(m, r, x) ? '' : '− ') + (b.plafond ? 'au plus ' : '') + esc(euros(b.prix)) + (b.aConfirmer ? ' <span class="petit">à confirmer</span>' : '') + (b.tarif2026 ? ' <span class="petit rentaManque">Attention : tarif 2026</span>' : '') + (b.trajetAConfirmer ? ' <span class="petit rentaManque">trajet à confirmer</span>' : '') + (x.rembourse ? ' <span class="petit">remboursé</span>' : ''));
     };
-    L.push(transport('Aller', x.aller, 'aller'), transport('Retour', x.retour, 'retour'));
+    if (x.devis?.transports != null) {
+      // Missions enchaînées : au même endroit, aucun transport à prévoir entre les deux.
+      const surPlace = [['Aller', x.aller], ['Retour', x.retour]].filter(([, b]) => b?.liaison && b.prix === 0).map(([c, b]) => c + ' : sur place, aucun transport avec la ' + nomLiee(b.liaison));
+      L.push(row('Transports (devis)' + (surPlace.length ? '<br><small class="doux">' + esc(surPlace.join(' · ')) + '</small>' : ''), '− ' + esc(euros(x.devis.transports))));
+    } else L.push(transport('Aller', x.aller, 'aller'), transport('Retour', x.retour, 'retour'));
     if (!x.rembourse && r.rembTransport && x.transports) L.push(row('↳ Couvert par le remboursement prévu', '+ ' + esc(euros(Math.min(r.rembTransport, x.transports))), 'sub'));
     L.push(row('− Cotisations (' + String(r.taux).replace('.', ',') + ' %)', '− ' + esc(euros(r.cotisations))));
     let couleur = x.net <= 0 ? 'ko' : x.borne === 'mieux' ? '' : rentableOk(x) ? 'ok' : 'ko';
@@ -3431,9 +3438,9 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         const e = c.estime, sans = titre === 'Sans péage';
         const carbDu = CALC.carburantACharge(m) || m.platform === 'DeliveryCar';
         const postes = [
-          { type: 'transports', nom: 'Transports', v: e.transports, texte: e.transports == null ? etatBillet(m, 'aller') : euros(e.transports), note: (x.rembourse ? 'remboursé' : 'à ta charge') + (e.transportsIncomplets ? ' · incomplet' : '') },
-          { type: 'peage', nom: 'Péage', v: e.peage, texte: e.peage == null ? 'inconnu' : euros(e.peage), note: sans ? 'aucun' : c.peage === 0 ? 'remboursé' : 'à ta charge' },
-          { type: 'carburant', nom: 'Carburant', v: e.carburant, texte: e.carburant == null ? 'inconnu' : '≈ ' + (e.carburantMin != null ? euros(e.carburantMin) + ' à ' : '') + euros(e.carburant), note: carbDu ? 'à ta charge' : 'remboursé' },
+          { type: 'transports', nom: 'Transports', v: e.transports, texte: e.transports == null ? etatBillet(m, 'aller') : euros(e.transports), note: (x.devis?.transports != null ? 'devis' : x.rembourse ? 'remboursé' : 'à ta charge') + (e.transportsIncomplets ? ' · incomplet' : '') },
+          { type: 'peage', nom: 'Péage', v: e.peage, texte: e.peage == null ? 'inconnu' : euros(e.peage), note: sans ? 'aucun' : x.devis?.peage != null ? 'devis' : c.peage === 0 ? 'remboursé' : 'à ta charge' },
+          { type: 'carburant', nom: 'Carburant', v: e.carburant, texte: e.carburant == null ? 'inconnu' : (x.devis?.carburant != null ? '' : '≈ ') + (e.carburantMin != null ? euros(e.carburantMin) + ' à ' : '') + euros(e.carburant), note: x.devis?.carburant != null ? 'devis' : carbDu ? 'à ta charge' : 'remboursé' },
           { type: 'cotisations', nom: 'Cotisations', v: r.cotisations, texte: euros(r.cotisations), note: 'à ta charge' }];
         const autres = Math.round((r.prestation - r.cotisations - e.total - e.net) * 100) / 100;
         if (autres > 0.01) postes.push({ type: 'autres', nom: 'Coût au km', v: autres, texte: euros(autres), note: 'à ta charge' });
