@@ -592,7 +592,10 @@
   // Coût du carburant d'une route avec la consommation du modèle ; null si inconnue (ou véhicule électrique).
   const euroCarburant = (V, km, mn) => {
     const avant = window.__cpMix; window.__cpMix = { veh: V };
-    try { const t = txtConso(km, mn).match(/ L · ([0-9\s]+,\d\d)\s*€/); return t ? Number(t[1].replace(/\s/g, '').replace(',', '.')) : null; }
+    const num = v => Number(v.replace(/\s/g, '').replace(',', '.'));
+    // Électrique : fourchette selon la borne ; le haut est déduit (prudent).
+    try { const s = txtConso(km, mn), e = s.match(/kWh · ([0-9\s]+,\d\d)\s*€ à ([0-9\s]+,\d\d)/); if (e) return { max: num(e[2]), min: num(e[1]) };
+      const t = s.match(/ L · ([0-9\s]+,\d\d)\s*€/); return t ? { max: num(t[1]), min: null } : null; }
     finally { window.__cpMix = avant; }
   };
   window.CPRoutesMission = async (origin, destination, vehicule, classe = 1) => {
@@ -611,7 +614,7 @@
     const V = vehicule ? vehiculeConso(vehicule) : null;
     if (V) {
       await ademeCharger(V).catch(() => { });
-      for (const c of [avec, sans]) if (c) c.carburant = euroCarburant(V, c.km, c.minutes);
+      for (const c of [avec, sans]) if (c) { const e = euroCarburant(V, c.km, c.minutes); c.carburant = e ? e.max : null; if (e && e.min != null) c.carburantMin = e.min; }
     }
     return { avec, sans };
   };

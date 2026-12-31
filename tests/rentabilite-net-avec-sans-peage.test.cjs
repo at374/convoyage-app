@@ -56,3 +56,12 @@ test('les frais non remboursés sont détaillés et totalisés', () => {
   assert.equal(nets(m('Hiflow')).avec.nonRembourse.texte, 'aucun');
   assert.match(C.fraisNonRembourses([['péage', null], ['transports', 5]]).texte, /péage non chiffré · transports 5,00 € — total au moins 5,00 €/);
 });
+
+test('frais complets déduits même remboursés : transports, péage, carburant', () => {
+  const rt = { avec: { km: 100, minutes: 60, peage: 12, carburant: 10 }, sans: { km: 110, minutes: 120, carburant: 11 } };
+  const n = nets(m('Hiflow'), rt);
+  assert.equal(n.avec.estime.total, 32); assert.equal(n.avec.estime.net, 80 - 32); assert.equal(n.sans.estime.net, 80 - 21);
+  assert.equal(n.avec.estime.borne, 'exact'); assert.equal(n.avec.net, 80);
+  assert.equal(nets(m('DriiveMe'), rt).avec.estime.net, 80 - 32);
+  assert.equal(nets(m('Hiflow')).avec.estime.borne, 'mieux');
+});

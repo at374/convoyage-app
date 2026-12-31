@@ -191,7 +191,18 @@
       const heures = x.heures == null ? null : arr(x.heures + (route.minutes - routes.avec.minutes) / 60);
       const transports = x.nonCouvert || 0, manqueTransport = !x.rembourse && x.manquants.some(k => k === 'aller' || k === 'retour');
       const nonRembourse = fraisNonRembourses([['transports', manqueTransport ? (transports || null) : transports], ['péage', p.montant], ['carburant', essence]]);
-      return { net, borne, nonRembourse, transportsPartiels: manqueTransport && transports > 0, carburant: paieCarburant ? essence : undefined, peage: p.montant, regle: p.regle, minutes: route.minutes, km: route.km, heures, parHeure: heures > 0 ? arr(net / heures) : null };
+      // 31/12/2026 (Laurent : « même remboursés, les frais complets doivent être calculés et déduits ») : estimation tous frais.
+      const plein = route === routes.avec ? n(routes.avec.peage) : 0, ess = n(route.carburant);
+      const trous = !x.aller || !x.retour || plein == null || ess == null;
+      const trajets = arr([x.aller, x.retour].reduce((s, b) => s + (b && !(trous && b.plafond) ? b.prix : 0), 0));
+      const brut = arr(x.net + (x.nonCouvert || 0) + (r.peageCharge || 0) - carburant);
+      const netE = arr(brut - trajets - (plein || 0) - (ess || 0));
+      const electrique = route.carburantMin != null && route.carburantMin !== route.carburant;
+      const estime = { net: netE, borne: trous ? 'mieux' : electrique || x.aller?.plafond || x.retour?.plafond ? 'moins' : 'exact',
+        transports: x.aller || x.retour ? trajets : null, transportsIncomplets: !x.aller || !x.retour, peage: plein,
+        carburant: ess, carburantMin: electrique ? route.carburantMin : null, total: arr(trajets + (plein || 0) + (ess || 0)),
+        parHeure: heures > 0 ? arr(netE / heures) : null };
+      return { estime, net, borne, nonRembourse, transportsPartiels: manqueTransport && transports > 0, carburant: paieCarburant ? essence : undefined, peage: p.montant, regle: p.regle, minutes: route.minutes, km: route.km, heures, parHeure: heures > 0 ? arr(net / heures) : null };
     };
     const sans = routes.sans ? colonne(routes.sans, { montant: 0, regle: 'aucun péage' }) : null;
     // Guide MED « Tarif de mission » : la nationale n'est tolérée que sans retard ni kilomètres en plus.
