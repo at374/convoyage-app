@@ -3,6 +3,10 @@
 name: Prix des transports (serveur)
 on:
   workflow_dispatch:
+    inputs:
+      duree_ms:
+        description: Durée maximale de recherche (ms)
+        required: false
   workflow_run:
     workflows: ["Hiflow sync (hébergement gratuit GitHub Actions)", "DriiveMe sync (hébergement gratuit GitHub Actions)"]
     types: [completed]
@@ -31,4 +35,5 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          PRIX_DUREE_MS: ${{ inputs.duree_ms }}
         run: node server/prix-serveur/run.cjs
