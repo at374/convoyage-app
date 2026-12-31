@@ -11,8 +11,8 @@
  },
  "https://eboutique.tisseo.fr/fr/produits/1-deplacement-pour-tous-occ": {
   "a_relire": true,
-  "depuis": "2026-12-30",
-  "empreinte": "7411f097ed4445f1efc0db8f847d79d6f1f94aeb6afe9b92160183ce5159d3d2"
+  "depuis": "2026-12-31",
+  "empreinte": "6560c75385fcd5f367757b7b56fb6537394be07e9f10b94397fe7426f81ffea1"
  },
  "https://files.tac-mobilites.fr/s3fs-public/documents/Guide%20des%20tarifs%20-%20d%C3%A9cembre%202026_0.pdf": {
   "a_relire": false,
@@ -315,9 +315,9 @@
   "empreinte": "ff2c7f6725e517dc0db73c865a7513a8fbef4715b670cc53b62a582c0398da5c"
  },
  "https://www.reso-m.fr/67-un-tarif-pour-chacun.htm": {
-  "a_relire": false,
-  "depuis": "2026-12-25",
-  "empreinte": "d9424bf3c457fbc5b5287c5e60774daa994969313a97a91b9c274ba8346ffae4"
+  "a_relire": true,
+  "depuis": "2026-12-31",
+  "empreinte": "072348bce7cbac44e5c53a64fe91de657f40d6443ec89f5b675f4fde7f27f255"
  },
  "https://www.rezo-grandverdun.fr/titres-de-transport/": {
   "a_relire": false,

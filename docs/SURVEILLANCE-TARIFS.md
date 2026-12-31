@@ -1,11 +1,12 @@
 # Surveillance des tarifs officiels
 
-Exécution du 30/12/2026. 126 sources suivies, 78 lues.
+Exécution du 31/12/2026. 126 sources suivies, 78 lues.
 
 ## Sources modifiées, à relire
 
-- https://eboutique.tisseo.fr/fr/produits/1-deplacement-pour-tous-occ (depuis le 2026-12-30)
+- https://eboutique.tisseo.fr/fr/produits/1-deplacement-pour-tous-occ (depuis le 2026-12-31)
 - https://www.orizo.fr/ (depuis le 2026-12-29)
+- https://www.reso-m.fr/67-un-tarif-pour-chacun.htm (depuis le 2026-12-31)
 
 ## Grilles de transport expirées ou à moins de 30 jours
 
@@ -13,10 +14,19 @@ Exécution du 30/12/2026. 126 sources suivies, 78 lues.
 - 2026-12-31 : https://storage.googleapis.com/is-wp-170-prod/uploads-prod/2026/08/cars_region_haute_savoie_tarifs_MAJ-septembre_2026_Y13-03-04-81-82-83-84-85-86-91-92-93-94.pdf
 - 2026-12-31 : https://transportsdelain.fr/wp-content/uploads/Nouvelle-tarification-au-01032026-2.pdf
 - 2026-12-31 : https://www.grandchambery.fr/fileadmin/mediatheque/Oxyad/DelmDec/indexdelm_20250410/Acte16655.pdf
+- 2026-12-31 : https://www.intramuros.org/publication/actualite/826411
+- 2026-12-31 : https://www.isibus.fr/news/isimouv-votre-nouveau-reseau-de-mobilites-des-le-1er-septembre-2025
+- 2026-12-31 : https://www.laregionvoustransporte.fr/cars-region/cars-region-de-la-loire/infos-et-services-cars-region-de-la-loire/titres-et-tarifs-loire/
+- 2026-12-31 : https://www.lemet.fr/titres-occasionnels/
 - 2026-12-31 : https://www.orizo.fr/ — guide des tarifs ORIZO (tarifs en vigueur en mars 2025)
 - 2026-12-31 : https://www.sibra.fr/…
+- 2026-12-31 : https://www.sitac.net/billet-1-voyage
+- 2026-12-31 : https://www.sncf-connect.com/catalogue/description/reseau-cote-bus
+- 2026-12-31 : https://www.sncf-connect.com/catalogue/description/reseau-evolity
+- 2026-12-31 : https://www.sncf-connect.com/catalogue/description/reseau-optymo
 - 2026-12-31 : https://www.star-t.fr/titres-abonnements/titres-abonnements
 - 2026-12-31 : https://www.tangobus.fr/ — guide tarifaire Tango, tarifs au 01/09/2025
+- 2027-01-03 : https://www.caroule-mobilites.fr/se-deplacer/voyager-en-regle/
 - 2027-01-03 : https://www.saintefoy-tarentaise.fr/wp-content/uploads/2026/11/Horaire-navette-Sainte-Foy-hiver.pdf#page=2
 
 ## Sources injoignables depuis le serveur

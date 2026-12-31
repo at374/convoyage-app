@@ -6002,8 +6002,8 @@
   "tadao-lens": {
    "network": "TADAO Lens-Liévin",
    "file": "tadao-lens.zip",
-   "sha256": "0437a6f8a37993a825defe3bb97464e1bec79371241c7d5ace71451e26792afb",
-   "bytes": 800805,
+   "sha256": "b3c93203cb46c9a70694f689090b69eaff29bde4caf455c696ac3959f8429d0a",
+   "bytes": 800056,
    "bounds": [
     50.36814174180917,
     2.41010778614431,
@@ -6016,14 +6016,14 @@
     "TADAO"
    ],
    "routes": 336,
-   "trips": 3133,
-   "stops": 3908,
+   "trips": 3127,
+   "stops": 3903,
    "fares": false,
    "license": "ODbL",
    "publisher": "Syndicat Mixte des Transports Artois-Gohelle",
-   "source_sha256": "04b23a4af0fcbce3c816d2fccf2c568e09fc8dfc1d5870a996fa8ad96a8c6489",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00",
-   "stop_times": 106315
+   "source_sha256": "d5062a4747cf4567a47997900ad9173b9d8e71049efdf142edef049252af6fd7",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00",
+   "stop_times": 106275
   },
   "papillon-cosne": {
    "network": "Papillon Cosne-Cours-sur-Loire",
@@ -6040,8 +6040,8 @@
    "trips": 18,
    "license": "Licence Ouverte 2.0",
    "publisher": "Communauté de communes Cœur de Loire",
-   "source_sha256": "5b860240c93f9bbb59fe0f4ce4ea64f873c20a0828f21a2cd93ff957665dc411",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00",
+   "source_sha256": "e4fee91a76b9435dcef4264f7a19ee7d5bf358d06762f38771891d9526e22dd7",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00",
    "routes": 2,
    "stop_times": 531,
    "stops": 42
@@ -6049,8 +6049,8 @@
   "zou-proximite-paca": {
    "network": "ZOU Proximité (cars régionaux PACA)",
    "file": "zou-proximite-paca.zip",
-   "sha256": "cce0fcf9519427838702bc5015b927d80789e5aaee6e45a1e1231057ad4cc3bf",
-   "bytes": 1114759,
+   "sha256": "14bb58d48d282cb048c1a4761269f4c56cacb187de1b362afeb6759ae0a3393b",
+   "bytes": 1114277,
    "bounds": [
     43.10742,
     4.61792,
@@ -6062,20 +6062,20 @@
     "ZOU ! Proximité"
    ],
    "routes": 135,
-   "trips": 3597,
+   "trips": 3604,
    "stops": 6289,
    "fares": false,
    "license": "Licence Ouverte 2.0",
    "publisher": "Région Sud — Provence-Alpes-Côte d’Azur",
-   "source_sha256": "1009c0ed962b32d006bcb4ff1c3135fc326c40402f21e63490cc882929b8add4",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00",
-   "stop_times": 108224
+   "source_sha256": "fbdf36d703ff56af2add0fc7de8be88b684c2000fd62d6373f1fc4cfd1970d72",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00",
+   "stop_times": 108289
   },
   "zou-express-paca": {
    "network": "ZOU Express (cars régionaux PACA)",
    "file": "zou-express-paca.zip",
-   "sha256": "a69a4534fea3ffd9763b93526625a6f520988fa9d74c02eeb3451fd9cea3453b",
-   "bytes": 88172,
+   "sha256": "88d31a45a64c05ea10c87246a65259e5d9f8f2c85b8dd635c684088c6662bfbe",
+   "bytes": 88108,
    "bounds": [
     43.12723,
     4.80777,
@@ -6092,8 +6092,8 @@
    "fares": false,
    "license": "Licence Ouverte 2.0",
    "publisher": "Région Sud — Provence-Alpes-Côte d’Azur",
-   "source_sha256": "f6b7bb520e969654c8521295ec6ce6efd34f6488513cbabc2403ca7d181f3c8e",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00",
+   "source_sha256": "7125095f431331c5b92d0cd5fdd73a73b011dcbefff68c8ce1521218b19da170",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00",
    "stop_times": 6864
   },
   "fluo-grand-est": {
@@ -6121,8 +6121,8 @@
   "idfm-idfm-1080": {
    "network": "Evry Centre Essonne",
    "file": "idfm-idfm-1080.zip",
-   "sha256": "b022c88cefad85b0c0c41d3419550a5a8793c48cffb42ec7e2e268d311c70da3",
-   "bytes": 1658154,
+   "sha256": "14fb40c300fc9bf3e38db4ca0025d2448e56ce1a35aea5ee3e15b149c74cf8e9",
+   "bytes": 1658127,
    "bounds": [
     48.48511842150954,
     2.267506749273881,
@@ -6137,14 +6137,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1081": {
    "network": "Centre et Sud Yvelines",
    "file": "idfm-idfm-1081.zip",
-   "sha256": "2f5546017dbd0a251130606bca810194872a9ad8390b7f67c900e892b7aa19c1",
-   "bytes": 751644,
+   "sha256": "a2901c5bbeff0e75e368ed9d8aca18166b9a3009e9c05dc28aa191efee59d2de",
+   "bytes": 751638,
    "bounds": [
     48.441636745601684,
     1.5209997111536018,
@@ -6159,14 +6159,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1087": {
    "network": "Marne et Brie",
    "file": "idfm-idfm-1087.zip",
-   "sha256": "4315284907d0b0b26bbec218b829944d8d396e8d4a36a576392adc34ece71e19",
-   "bytes": 2452014,
+   "sha256": "e9501e4b86f64d01192d93cb0ce3f16dc90081e042f153fcc21426ec158061da",
+   "bytes": 2452069,
    "bounds": [
     48.756813517894614,
     2.4939084027353804,
@@ -6181,14 +6181,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-64": {
    "network": "Marne-la-Vallée",
    "file": "idfm-idfm-64.zip",
-   "sha256": "0a215907520f58a5d96d1b75e4c0e700d2fa0d52c92cd940146b8e165a644314",
-   "bytes": 938467,
+   "sha256": "a937dd6db460da5f0df1e71045d75a89f0a2c05f6a3f0ff4765331c3235dcf78",
+   "bytes": 938461,
    "bounds": [
     48.73918504346419,
     2.575705536148069,
@@ -6203,14 +6203,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1052": {
    "network": "Mantois",
    "file": "idfm-idfm-1052.zip",
-   "sha256": "d4c272af2bef12b948792b8b381dee797640e2b5fd74d4c559315ac1f5c64566",
-   "bytes": 525762,
+   "sha256": "85dd4a037d2705e1029e7e2ba30945093afe8b3e589b65a1c3d537d27c38f25f",
+   "bytes": 525748,
    "bounds": [
     48.725521366445044,
     1.3474028192304768,
@@ -6225,14 +6225,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1098": {
    "network": "Seine Orly",
    "file": "idfm-idfm-1098.zip",
-   "sha256": "56b2d4be13db7832ce21364d81046c74b3494d92f1575e261936775be9a37778",
-   "bytes": 5059521,
+   "sha256": "7a83e496a4a633e5be4a61eac5bcfd1d311311d3f344e598dbc32550f3ddea24",
+   "bytes": 5059549,
    "bounds": [
     48.68906177368439,
     2.1576013994335117,
@@ -6247,14 +6247,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-1042": {
    "network": "STRETTO",
    "file": "idfm-idfm-operator-1042.zip",
-   "sha256": "1f9346953a7dbe3b8d4911171ec54dfe6d2848ee96ac75bdd64300a0eb0b488b",
-   "bytes": 608962,
+   "sha256": "a049c5edb3a8aaf2452a912e54f642fc265ce27b8a2c62495cbf55742e9f0a64",
+   "bytes": 608973,
    "bounds": [
     48.8593793998079,
     2.30155084085226,
@@ -6269,14 +6269,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1060": {
    "network": "Paris Saclay",
    "file": "idfm-idfm-1060.zip",
-   "sha256": "3f26c790970b14f1f525c6511c6fe81d4f40ee370d8b7049efb1f40c1c065b5f",
-   "bytes": 1273739,
+   "sha256": "c8e9f7d6ff3af1efea9dcd5cbb119811eecedd7d12eabb501d9d753bc063b709",
+   "bytes": 1273757,
    "bounds": [
     48.57961525831597,
     2.0982307170469556,
@@ -6291,14 +6291,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1054": {
    "network": "Argenteuil - Boucles de Seine",
    "file": "idfm-idfm-1054.zip",
-   "sha256": "c81665406dbd1c6cc8732fd09c73926e7484500a0eba0fb73d8fb6f46eadcc90",
-   "bytes": 1155503,
+   "sha256": "543d37e4037cc30b95cc9d997f0f3ee333440de1068f9edd386c4e019a62cb11",
+   "bytes": 1155509,
    "bounds": [
     48.818259697571925,
     2.0616201655611315,
@@ -6313,14 +6313,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-1044": {
    "network": "Origami / Paris Seine Mobilités",
    "file": "idfm-idfm-operator-1044.zip",
-   "sha256": "5f7295ceec8b140731d9e71a2a8bbbe27d301ef175a1bc8adcb3d01d3349a171",
-   "bytes": 140114,
+   "sha256": "6574dc6ae361cfb7ed36a351711420d05f6ccad822ff888a15bde9b26a0e39ca",
+   "bytes": 140111,
    "bounds": [
     48.74987130181864,
     2.1803594784967704,
@@ -6335,14 +6335,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1099": {
    "network": "Rive Droite",
    "file": "idfm-idfm-1099.zip",
-   "sha256": "844f029fa7eb5b26c0c661ba0716dcc7ce39bf9a0a26ccbeccbc447713625aef",
-   "bytes": 5832784,
+   "sha256": "e5614fbccfb89f348e3c3b2c723c62ee33eab95df58f8ba3f29a313e97ee9e33",
+   "bytes": 5832705,
    "bounds": [
     48.80809651182427,
     2.182588479361821,
@@ -6357,14 +6357,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1069": {
    "network": "Terres d'Envol",
    "file": "idfm-idfm-1069.zip",
-   "sha256": "b5e8e4641023db680ba6ce4f82da6f29c53be0a2c6b2cf0e989c8f6980700190",
-   "bytes": 2295265,
+   "sha256": "60355a48691372499f49863acfcd9c3231311d907653c031a0741a1ed90b22de",
+   "bytes": 2295258,
    "bounds": [
     48.85239738373075,
     2.403510214042626,
@@ -6379,14 +6379,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1077": {
    "network": "Grand Versailles",
    "file": "idfm-idfm-1077.zip",
-   "sha256": "dd6c26d874a71cefe32eda474ce34903a3529f4730a5afb29cb644cf46532368",
-   "bytes": 1285393,
+   "sha256": "9c74a7e460777e6d5ac6d52769d65f22022bb02c9dad3e4dd65b943c11a9095b",
+   "bytes": 1285386,
    "bounds": [
     48.76908983140823,
     2.0043204126470164,
@@ -6401,14 +6401,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1058": {
    "network": "Essonne Sud Est",
    "file": "idfm-idfm-1058.zip",
-   "sha256": "75e166189691f058af51a671e73c9c5707934cb61248bed1bc39dacb7c06a848",
-   "bytes": 239844,
+   "sha256": "b8d7dd3228463baafe20bbb438c52049c15908b27d27024dd1556f6c8d0bc955",
+   "bytes": 239828,
    "bounds": [
     48.31321704319974,
     2.1378865957932005,
@@ -6423,14 +6423,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1049": {
    "network": "Vallée de Montmorency",
    "file": "idfm-idfm-1049.zip",
-   "sha256": "631b1abcc6ca5deb9b88727f218b8395078125edac186cc207b26d41236b0796",
-   "bytes": 799472,
+   "sha256": "0f3a3508d8ac40a09893abfa922ebf3c8761f0f25e2d06ea6c35877cd93bd701",
+   "bytes": 799463,
    "bounds": [
     48.94642045904161,
     2.253587446589058,
@@ -6445,14 +6445,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1074": {
    "network": "Fontainebleau - Moret",
    "file": "idfm-idfm-1074.zip",
-   "sha256": "fceb889977a8aadd71129c2708d1f09d3f72fc038c94b5c66cfb4410a11b4e9e",
-   "bytes": 360787,
+   "sha256": "9243d2c08d86d9a2f18e0f574ceb6af2a86e55679fef978b25a49a8441591749",
+   "bytes": 360781,
    "bounds": [
     48.26707430939939,
     2.3716781292263405,
@@ -6467,14 +6467,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1096": {
    "network": "La Défense - Saint Cloud",
    "file": "idfm-idfm-1096.zip",
-   "sha256": "240eddb3b5fa78ba74e82043e3e3d1e5e4778e399ca4bd8c4cd2f747bc74c091",
-   "bytes": 7250970,
+   "sha256": "5385576ce8838ce98b981f6e1fa872ca9b609f493a49575505d950a82b45eb9a",
+   "bytes": 7250944,
    "bounds": [
     48.80774852227277,
     2.0951827834510732,
@@ -6489,14 +6489,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1061": {
    "network": "Vélizy Vallées",
    "file": "idfm-idfm-1061.zip",
-   "sha256": "8fafe0be04a1ebc5a7d81707765c42198a9c4a516e7fda2ed13a3546e40cb7f2",
-   "bytes": 365160,
+   "sha256": "f25782389482f533b6af4fdcef9ce1193068e06a8de0915b133c1be509a73dcc",
+   "bytes": 365165,
    "bounds": [
     48.70283094038205,
     2.037543395919414,
@@ -6511,14 +6511,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1057": {
    "network": "Val d'Yerres Val de Seine",
    "file": "idfm-idfm-1057.zip",
-   "sha256": "6e7cf9c8fff8231612058f5ae2b2668ffab3f2c2e6223268a00507dda5899582",
-   "bytes": 683011,
+   "sha256": "78a7b085572d0dcd74b3e4d7fe4cd13d1f75c17db725566e6b162e30a0c00447",
+   "bytes": 683003,
    "bounds": [
     48.61356887862974,
     2.357797608784391,
@@ -6533,14 +6533,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1055": {
    "network": "Meaux et Ourcq",
    "file": "idfm-idfm-1055.zip",
-   "sha256": "08da1b41878ad121653de99b385c7e86584093af0c87e4b24995afce6f6471ca",
-   "bytes": 728814,
+   "sha256": "ea4514917ddc04495b1ae7903a4edc4a6cd3315be56c1853e390acf3cfa4bc9f",
+   "bytes": 728792,
    "bounds": [
     48.5258510371801,
     2.357580664776451,
@@ -6555,14 +6555,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1056": {
    "network": "Brie et 2 Morin",
    "file": "idfm-idfm-1056.zip",
-   "sha256": "3e3d8e86381c1b8d26f25623aa445844ef1ec357d888d0b687402d1b00be82f1",
-   "bytes": 304242,
+   "sha256": "023715662ad2bf21026aa4b34fcb6dc05eb48dfeaef81279379314d17e7e7b88",
+   "bytes": 304250,
    "bounds": [
     48.526177579494636,
     2.3716781292263405,
@@ -6577,14 +6577,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1088": {
    "network": "Grand Paris Seine Ouest",
    "file": "idfm-idfm-1088.zip",
-   "sha256": "0c47f2b137122866f11ad5c7a86047a7db8ffc8671badfbe5ef67513233be6d9",
-   "bytes": 357978,
+   "sha256": "abb51dfe5733403ff5d79aceb87820d6ca54755b6c77e53593e91f42ed33bc31",
+   "bytes": 357970,
    "bounds": [
     48.797400492332564,
     2.157385531236118,
@@ -6599,14 +6599,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1070": {
    "network": "Pays Briard",
    "file": "idfm-idfm-1070.zip",
-   "sha256": "5078d667b87bc326b6a8ebca4793e3067d65f3c6a806f6791ef91692f7fa9f75",
-   "bytes": 311854,
+   "sha256": "d9b0e1eb5042eadbf7f08133d363adab70e0e07760aa6d1a4e9cf0cbb38c67ce",
+   "bytes": 311810,
    "bounds": [
     48.52609297220904,
     2.3570266705748444,
@@ -6621,14 +6621,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1073": {
    "network": "Pays de Montereau",
    "file": "idfm-idfm-1073.zip",
-   "sha256": "c49495b33f3b19ad3082160a1e36e6ed6d512c1016a65a026195e7d0fb619b14",
-   "bytes": 154596,
+   "sha256": "0ff3f7753260c6e22fe2d82589a3247b66d9d03333993edeed0c16b9f1ad9f95",
+   "bytes": 154614,
    "bounds": [
     48.176773355908416,
     2.6533397142981143,
@@ -6643,14 +6643,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1059": {
    "network": "Essonne Sud Ouest",
    "file": "idfm-idfm-1059.zip",
-   "sha256": "62acb02d3f1a7240f3160cfe8a5ce4ee7bd87358c0b9f920d5f9e5ebff428573",
-   "bytes": 337978,
+   "sha256": "9915b7389f66d8c52d1d84b774650465aa05158a8d339a2a4a33d20cb189464a",
+   "bytes": 338013,
    "bounds": [
     48.30363238980065,
     1.84853829749388,
@@ -6665,14 +6665,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1082": {
    "network": "Cergy-Pontoise Confluence",
    "file": "idfm-idfm-1082.zip",
-   "sha256": "7ae51f9ee16b75b9156c61b0e9a8d061ddb1b6d5e87665fd89f12f01f16c00b0",
-   "bytes": 1593306,
+   "sha256": "afe64ac36565c7b6f1f8af5de03f3986a78fe1da93d1492f3ecfc1e2f66742d2",
+   "bytes": 1593293,
    "bounds": [
     48.89194623504426,
     1.9721445325891216,
@@ -6687,14 +6687,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1083": {
    "network": "Haut Val d'Oise",
    "file": "idfm-idfm-1083.zip",
-   "sha256": "df62c1360a11bf53a1be768be0059554230eee7006b2fac7106ea3074e236a04",
-   "bytes": 181473,
+   "sha256": "717f704d1ec573e13d7448755c017bf5a1cad701c1dc690d3db21831f1b1b21b",
+   "bytes": 181483,
    "bounds": [
     48.87630131769447,
     2.078183459888771,
@@ -6709,14 +6709,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1078": {
    "network": "Provinois - Brie et Seine",
    "file": "idfm-idfm-1078.zip",
-   "sha256": "0230aaf0c06c726403917926d941aad89d113276abb23b71342e56a4697b1432",
-   "bytes": 219568,
+   "sha256": "af5f90593c160635b22beb5be528179232c5241fe59809114b2784855db8ed40",
+   "bytes": 219580,
    "bounds": [
     48.36667400356816,
     2.5678756442234874,
@@ -6731,14 +6731,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1068": {
    "network": "Saint-Quentin-en-Yvelines",
    "file": "idfm-idfm-1068.zip",
-   "sha256": "1bf35602f5fa86bf6bc0df7ea5bc1b2bceaed15a44183adc32e25c19cbbf1e40",
-   "bytes": 1427494,
+   "sha256": "6072db18d82f7589430f76e74e83e23f65061a7e1d7607053c837d43dd37197b",
+   "bytes": 1427488,
    "bounds": [
     48.70283094038205,
     1.9089112021477974,
@@ -6753,14 +6753,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1048": {
    "network": "Vexin",
    "file": "idfm-idfm-1048.zip",
-   "sha256": "2a7c39e456128a5ef424db7e58621e5d9f0b6abd65b0169ca0a9e7ca6174a1cf",
-   "bytes": 333005,
+   "sha256": "0d428c23c01bf19650a04bb440555866d5cdd713071a949ef43e6e9b52784ed6",
+   "bytes": 332992,
    "bounds": [
     48.87550260222938,
     1.6222480758441868,
@@ -6775,14 +6775,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1076": {
    "network": "Cœur d’Essonne",
    "file": "idfm-idfm-1076.zip",
-   "sha256": "29be10c883442218a392d8a00912f237062a0df4afa49aa346da931d49068b75",
-   "bytes": 1314706,
+   "sha256": "0e5b637337d8ab0be067b9c890355e9718eb81cebe9931045d8982f51f60c4af",
+   "bytes": 1314711,
    "bounds": [
     48.530304598388284,
     2.1214254415909553,
@@ -6797,14 +6797,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1051": {
    "network": "Poissy - Les Mureaux",
    "file": "idfm-idfm-1051.zip",
-   "sha256": "103744a19d876e3239b16ffe4fea450e2a3517ddb65d7086f8ef4247dfe575b2",
-   "bytes": 629773,
+   "sha256": "56c73199152339a707ec1e61702a1ea58ccc848e1db8d4d6416608e55766c5cd",
+   "bytes": 629765,
    "bounds": [
     48.78075126481597,
     1.8006969294471686,
@@ -6819,13 +6819,13 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1062": {
    "network": "Saint Germain Boucles de Seine",
    "file": "idfm-idfm-1062.zip",
-   "sha256": "936d97844075d14b009ba34c59680d22c6b52673ce2a09d2d07ba62f8a3d477c",
+   "sha256": "cb0a636cb3e903514ab2601ca473477533d75b2fca96bbca5f4bda98a16c3198",
    "bytes": 500929,
    "bounds": [
     48.795532948557636,
@@ -6841,13 +6841,13 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1065": {
    "network": "Marne et Seine",
    "file": "idfm-idfm-1065.zip",
-   "sha256": "b05de6017d8560aa1fac70abd16caa54355b599edc064747bc9728fa01adb1ee",
+   "sha256": "f01bceb1fc6e64d1a1a4808e56132620ed00b1c27947f34434544237acb1b3f6",
    "bytes": 1621907,
    "bounds": [
     48.69728455882782,
@@ -6863,14 +6863,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1071": {
    "network": "Roissy Ouest",
    "file": "idfm-idfm-1071.zip",
-   "sha256": "ac3b057317dfe59e07b5d876acdfd97101e66677e9d3b7ca08eebb48d7738128",
-   "bytes": 1380597,
+   "sha256": "98b09f3387cf5a3a5b86a9586c6901afc0c273af4f35402659f962a27823f2fc",
+   "bytes": 1380611,
    "bounds": [
     48.87630131769447,
     2.3200125601192214,
@@ -6885,14 +6885,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1092": {
    "network": "Massy-Juvisy",
    "file": "idfm-idfm-1092.zip",
-   "sha256": "4cbb1c0259df398e3934ba7651aedeb11c5c6087f133f74370c22546d755c8ee",
-   "bytes": 1972100,
+   "sha256": "dee3bdd50a4a815fde1770376e28f0e44afad22069bd8c27e7d46f34643817cb",
+   "bytes": 1972059,
    "bounds": [
     48.670002135422266,
     2.160202861616486,
@@ -6907,14 +6907,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1091": {
    "network": "Bord de Marne",
    "file": "idfm-idfm-1091.zip",
-   "sha256": "8370ab0054313734d2c6d3c9f66749d4bf8e7258125f99198d825d11cdd8dcb6",
-   "bytes": 4261711,
+   "sha256": "ae3de06b29c6bdb53f8c109bdaeebb92eaefb6643346801eca72e2d68b3aaea3",
+   "bytes": 4261797,
    "bounds": [
     48.752854688430745,
     2.2587595020843043,
@@ -6929,14 +6929,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-885": {
    "network": "Paris-Saclay Mobilités",
    "file": "idfm-idfm-885.zip",
-   "sha256": "4d641ffb2cfeaa6b4ea267bcd59f9edead7a520006e8b2b33a52003b6a969957",
-   "bytes": 62889,
+   "sha256": "421b0fd9b7578ae9efc5ba248036acb76011a61f128f194e1d6cc12cf1e28c44",
+   "bytes": 62888,
    "bounds": [
     48.62322900141897,
     2.1036193721029464,
@@ -6951,14 +6951,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1064": {
    "network": "Vallée Sud Grand Paris",
    "file": "idfm-idfm-1064.zip",
-   "sha256": "514e919f233b42a62a966e0509f18823eaa3040797f65fe2555586c5a32454d5",
-   "bytes": 162757,
+   "sha256": "0bfa7ea5621252903f3baa74ea6e82754b195b51f9514cc84f871d1682b180b6",
+   "bytes": 162758,
    "bounds": [
     48.734964841578275,
     2.2303301327152982,
@@ -6973,14 +6973,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1093": {
    "network": "Croix du Sud",
    "file": "idfm-idfm-1093.zip",
-   "sha256": "db8ef7c03e02ec0129d19246e09ada4665468d0e307a212f789997e57ba73f89",
-   "bytes": 2363479,
+   "sha256": "0f8c50232fb572c17c4d9e7de2a39854cbf23f554e45c34137336b750aad2637",
+   "bytes": 2363518,
    "bounds": [
     48.7097796410075,
     2.1662226050751907,
@@ -6995,13 +6995,13 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01388": {
    "network": "RATP — ligne ORLYVAL (tram)",
    "file": "idfm-idfm-operator-100-route-idfm-c01388.zip",
-   "sha256": "a5327a399eaff2d280739c8ff8ea55fb39c144e7912fc0da5768800d04e74af7",
+   "sha256": "d2007d6c7f95d6f9e52e3eee28760252a1b030af23a80ece1d83cf5bc27eeaa9",
    "bytes": 12629,
    "bounds": [
     48.72845779957597,
@@ -7017,14 +7017,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1050": {
    "network": "Grand Melun",
    "file": "idfm-idfm-1050.zip",
-   "sha256": "595f2af571b785eb2d3c5ee3305562983d15f14d4fa3f67c8b4b606a07e70fb5",
-   "bytes": 518665,
+   "sha256": "b33c93f6d4bdef434d84bf1f82bcb38b01415a029b5f87f81b1a1178ca068dfc",
+   "bytes": 518678,
    "bounds": [
     48.472467422128126,
     2.5119777313146905,
@@ -7039,14 +7039,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1075": {
    "network": "Vallée du Loing - Nemours",
    "file": "idfm-idfm-1075.zip",
-   "sha256": "e61fad3c428d435015b7f8ce093eb3ea2cc7de855ffa07d34e004e8df2e08e27",
-   "bytes": 170676,
+   "sha256": "e41335c0971df7dbb70a20de3b6e57b11d0e042ca374f87e5e204d2f2ac991fb",
+   "bytes": 170687,
    "bounds": [
     48.13103142709997,
     2.417056482132814,
@@ -7061,14 +7061,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1072": {
    "network": "Roissy Est",
    "file": "idfm-idfm-1072.zip",
-   "sha256": "19c3a73f6bb86d2c3c831f02f822069a5311b48a62fe5c21691ff63dce5719d0",
-   "bytes": 521056,
+   "sha256": "575e1b30b1a117a5d4186512c67c10b8a0bbd023149a5827bb011c8225ce397f",
+   "bytes": 521021,
    "bounds": [
     48.89454669426244,
     2.4783763203455744,
@@ -7083,14 +7083,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1090": {
    "network": "Boucles Nord de Seine",
    "file": "idfm-idfm-1090.zip",
-   "sha256": "40ec8d3615e56fc03fe7d2b9272f8fc47fc341c061aa09b74263847263a9c29f",
-   "bytes": 2921691,
+   "sha256": "a7923fc5d772a146c4dc392462af9ca4c04b908d4583892cd1ef0cf8bc83a518",
+   "bytes": 2921731,
    "bounds": [
     48.83371834976639,
     2.220906712648718,
@@ -7105,14 +7105,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1094": {
    "network": "Ourcq",
    "file": "idfm-idfm-1094.zip",
-   "sha256": "027cabba9c8644b351f7db3143a08dc3eca0d708414ec3c32dadd30967cb4bd2",
-   "bytes": 4673801,
+   "sha256": "ad82b10f04faa02e2076c0dd87a23063b705805fec06001d5742078441f1b20d",
+   "bytes": 4673777,
    "bounds": [
     48.82976382100985,
     2.3436843842725605,
@@ -7127,14 +7127,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1100": {
    "network": "Rive Gauche",
    "file": "idfm-idfm-1100.zip",
-   "sha256": "07ff3593dca0aada9cf740550a280cd1e82a13eaed344339a4229317c7ab74db",
-   "bytes": 5605498,
+   "sha256": "b56b60fee1571be863c9cc46893497493d91b34c93f661b673b7d0b6b3760d78",
+   "bytes": 5605371,
    "bounds": [
     48.77867292335528,
     2.1273779496560032,
@@ -7149,14 +7149,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1097": {
    "network": "Pompadour",
    "file": "idfm-idfm-1097.zip",
-   "sha256": "e9d24f747793aaaa5cbe8fd73b00c00d7cfc94a546c83709dcf845e097500c70",
-   "bytes": 4939146,
+   "sha256": "03785c465bfb4ebd33af6fd5a8cf06861c9943891cd5ff207b7bfbde1cffa1ec",
+   "bytes": 4939142,
    "bounds": [
     48.728185704036264,
     2.2809142810460457,
@@ -7171,14 +7171,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1095": {
    "network": "Plaine Saint-Denis",
    "file": "idfm-idfm-1095.zip",
-   "sha256": "10a1cf8dbd80432ab794aea554dfe20e194ef68a7a8362e44bf21d891fac684d",
-   "bytes": 4584391,
+   "sha256": "54cbe466c5719fb5b14e87e88007b111a251824892c5f7820a1367f4471b9ee6",
+   "bytes": 4584355,
    "bounds": [
     48.82497617592906,
     2.2247597271350408,
@@ -7193,14 +7193,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1063": {
    "network": "Bièvre",
    "file": "idfm-idfm-1063.zip",
-   "sha256": "43cc9cfa1f991d6880ff9505ab4af2e76c7de260355936ce5223b425e49ffc2d",
-   "bytes": 343468,
+   "sha256": "e69d98b89ef639f986db4722deb509724a99026d6e16a704a9b7acfb9099dc49",
+   "bytes": 343457,
    "bounds": [
     48.72126405249384,
     2.249641226496323,
@@ -7215,14 +7215,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-78": {
    "network": "Sénart",
    "file": "idfm-idfm-78.zip",
-   "sha256": "319c97c8354552b37ab4857c37a803dcbe5b671a018011978519b22ecd62372f",
-   "bytes": 471472,
+   "sha256": "9d543b687d4726431256a3a822770300db07e5d5c1d2e154777f231e92bebd5a",
+   "bytes": 471468,
    "bounds": [
     48.53098752143636,
     2.257159748720551,
@@ -7237,14 +7237,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1086": {
    "network": "Val Parisis",
    "file": "idfm-idfm-1086.zip",
-   "sha256": "50aca2a867aa86a68a645e37afcaf2de8a69521e35760375d57f1e9d34b1f917",
-   "bytes": 1119419,
+   "sha256": "3458d9566b82c55cbd956c18d384e43338f23523819b901ebb9c0e8ae2fae990",
+   "bytes": 1119434,
    "bounds": [
     48.87630131769447,
     2.0801284821231096,
@@ -7259,14 +7259,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1079": {
    "network": "Lignes Île-de-France Ouest",
    "file": "idfm-idfm-1079.zip",
-   "sha256": "436fb5d6c0b7cece8a5a259d1bb5fbd4b575e69bf0129d1f620d1b3c1d8d6a6e",
-   "bytes": 339445,
+   "sha256": "26c5d7a08bb2cb217e2a72df0640da22bff5cfac71f340a77a83f81c626713ac",
+   "bytes": 339448,
    "bounds": [
     48.7097796410075,
     1.7034173686909426,
@@ -7281,14 +7281,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01371": {
    "network": "RATP — ligne 1 (métro)",
    "file": "idfm-idfm-operator-100-route-idfm-c01371.zip",
-   "sha256": "8373f1649994aaa2877410d0fb42bc472382a43842dd8c4f8e5f350836a04251",
-   "bytes": 1727489,
+   "sha256": "c110f028c3f685b3e78d7d71fb67e91d4e229c46ba33ac409ccec81030511d23",
+   "bytes": 1727482,
    "bounds": [
     48.84427095545899,
     2.2370151812077856,
@@ -7303,14 +7303,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01372": {
    "network": "RATP — ligne 2 (métro)",
    "file": "idfm-idfm-operator-100-route-idfm-c01372.zip",
-   "sha256": "dd23312fb8dc6d78bdb284dbae2017bc285f69719b2e01ea237e11cd8e71bbf3",
-   "bytes": 836778,
+   "sha256": "864f7146af458361509ed8d1d9256ef5ff9bd254da476d2b54829ef7fe12a436",
+   "bytes": 836756,
    "bounds": [
     48.84845279707999,
     2.276084338825033,
@@ -7325,14 +7325,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01373": {
    "network": "RATP — ligne 3 (métro)",
    "file": "idfm-idfm-operator-100-route-idfm-c01373.zip",
-   "sha256": "e268df2f08ae50f6a2e2e0e65cc46bf851ec099f148d611e45233fa9ef3f8be4",
-   "bytes": 558918,
+   "sha256": "810fdfc264c000120a1e6b4dc90c86b773fe35163d29510a93186494baa9b7e8",
+   "bytes": 558921,
    "bounds": [
     48.86268718407304,
     2.2796274493223128,
@@ -7347,14 +7347,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01384": {
    "network": "RATP — ligne 14 (métro)",
    "file": "idfm-idfm-operator-100-route-idfm-c01384.zip",
-   "sha256": "757640d81cf911351734a82e8afd4a2391943a34e76036b61cda250c14b50505",
-   "bytes": 893640,
+   "sha256": "bc477126055ebcc84e2a32aff135658153a28440ca4e661441f73eca08f3ffa8",
+   "bytes": 893646,
    "bounds": [
     48.72824562683868,
     2.3126172426195786,
@@ -7369,14 +7369,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01386": {
    "network": "RATP — ligne 3B (métro)",
    "file": "idfm-idfm-operator-100-route-idfm-c01386.zip",
-   "sha256": "708dcc07bd1d4ed9a03613de31e49f2c7183cc004c80dfe248b78dd1b7da6fc0",
-   "bytes": 68655,
+   "sha256": "2591dbc2bb41890c3641e7a9c3091aaf76e4fa31cf89dd74c4603c5681ade0c3",
+   "bytes": 68658,
    "bounds": [
     48.865055765835464,
     2.3986801681736405,
@@ -7391,13 +7391,13 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01387": {
    "network": "RATP — ligne 7B (métro)",
    "file": "idfm-idfm-operator-100-route-idfm-c01387.zip",
-   "sha256": "4320dfaa6b2668b818d4c26b6d40c77efde80e278a4d42f6a49984acdc224bc4",
+   "sha256": "cb28b487b2e0bd761bebcd7961f683d88e253c6b27628eb0d205cfa40e23d1c5",
    "bytes": 102214,
    "bounds": [
     48.87691209561659,
@@ -7413,14 +7413,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01377": {
    "network": "RATP — ligne 7 (métro)",
    "file": "idfm-idfm-operator-100-route-idfm-c01377.zip",
-   "sha256": "a5e92ef0809e72ed867a9a26dcad0121f370998e3946e697a8279eb4a738f132",
-   "bytes": 803200,
+   "sha256": "55d5badaf0924c83942b7e29bd441d0c300634d5599bb0e16d290917acbdecf2",
+   "bytes": 803191,
    "bounds": [
     48.78753717099888,
     2.3320039082601087,
@@ -7435,14 +7435,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-1054": {
    "network": "Grisel",
    "file": "idfm-idfm-operator-1054.zip",
-   "sha256": "9cc068549bdacc889e3b275922978a8b6dbc1dfb7c113a1f96ca4866b38749ef",
-   "bytes": 177029,
+   "sha256": "c921531f774c53a06dee09ae4153dc01add9902ff5460711eb676d7995b09e10",
+   "bytes": 177027,
    "bounds": [
     48.8219013692367,
     2.2910061612269454,
@@ -7457,14 +7457,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01684": {
    "network": "RATP — ligne T5 (tram)",
    "file": "idfm-idfm-operator-100-route-idfm-c01684.zip",
-   "sha256": "fc81cf2c177b4a31471e2c23f97b9ee4c065bc4ff769082a69baa071ac39eba0",
-   "bytes": 240879,
+   "sha256": "6039e59963a2d03deecbb8fac30c3f21a1ede6b6ad32da3da9183e369fa0b536",
+   "bytes": 240867,
    "bounds": [
     48.9387089334631,
     2.356169935832105,
@@ -7479,14 +7479,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1089": {
    "network": "Express Roissy",
    "file": "idfm-idfm-1089.zip",
-   "sha256": "b5f16e5d0e7ca1d2e0785c35d0792eeea25dfc8cadf3c41632a4be81e5a41c5d",
-   "bytes": 204168,
+   "sha256": "9444fa4509e709454085c687ced5c4f3c6e77e7e947d9c7f528c5fc19398afcb",
+   "bytes": 204141,
    "bounds": [
     48.84697880529259,
     2.255212430634127,
@@ -7501,14 +7501,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-1057": {
    "network": "Bluestation",
    "file": "idfm-idfm-operator-1057.zip",
-   "sha256": "72a8c1ba34672f2408a9d58c7e944c9351a2ef75e56d33c70bd26873f167dfb8",
-   "bytes": 27381,
+   "sha256": "16a41236d48e9e766633a52326ee170c27f723fd160bade8a6f3c61ca590978a",
+   "bytes": 27387,
    "bounds": [
     48.87149753712956,
     2.227264318174567,
@@ -7523,13 +7523,13 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-231": {
    "network": "Magical Shuttle",
    "file": "idfm-idfm-operator-231.zip",
-   "sha256": "5ce08af166e01e5038bf2781e6b136289361dc047464b9463fd448b53f1043ab",
+   "sha256": "941b6e31a694b2ec29469cfd987034ee66466ebe86b4d3dbaa34666ae0d02527",
    "bytes": 6099,
    "bounds": [
     48.72886778044917,
@@ -7545,14 +7545,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01794": {
    "network": "RATP — ligne T6 (tram)",
    "file": "idfm-idfm-operator-100-route-idfm-c01794.zip",
-   "sha256": "d465c1f37cb7b565cf0c32d566e44bf64005e365cfc76e97681b681ee296902e",
-   "bytes": 129631,
+   "sha256": "e29bfde5f9be191dd4c8b442ffebad3fd97d58df35899e392283045ea8a66a9c",
+   "bytes": 129626,
    "bounds": [
     48.780017820123895,
     2.1682704999631928,
@@ -7567,14 +7567,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01795": {
    "network": "RATP — ligne T8 (tram)",
    "file": "idfm-idfm-operator-100-route-idfm-c01795.zip",
-   "sha256": "5ff9d7fa9fb8a4404d77ae1f3c236838993d9a07ae9195fbb724252d958719ae",
-   "bytes": 131077,
+   "sha256": "e0cedc1f2ebd8e3b423ae52e06cb3919d3f686b0850732cb60525f5451cd5f29",
+   "bytes": 131069,
    "bounds": [
     48.92963594957094,
     2.294750750880302,
@@ -7589,14 +7589,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-043": {
    "network": "ADP",
    "file": "idfm-idfm-operator-043.zip",
-   "sha256": "ab15d90ad3d8c247d93824ae3639fb60e32072a37a6c27eb5ed8ddb0fddabd43",
-   "bytes": 45367,
+   "sha256": "fdf03ef83b4e78a99d4e6d5ec420ebda6da0fa1cfd7c285b61e4544cb1536bae",
+   "bytes": 45365,
    "bounds": [
     49.00291752223889,
     2.541760214012357,
@@ -7611,14 +7611,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01679": {
    "network": "RATP — ligne T3b (tram)",
    "file": "idfm-idfm-operator-100-route-idfm-c01679.zip",
-   "sha256": "6ed713e8cfa9d24ca7104a2bdd598cc173ecf33bba753a31dc0241b37de2a602",
-   "bytes": 326197,
+   "sha256": "7b485a8d1126e441787a7c25cbcf90eae61cfc75cda19aaf873a3ee4ffe90e9b",
+   "bytes": 326194,
    "bounds": [
     48.84715268441593,
     2.2746344140069596,
@@ -7633,13 +7633,13 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1085": {
    "network": "Aérobus",
    "file": "idfm-idfm-1085.zip",
-   "sha256": "81c35a0e0bdff60bd152807546c52ca5a3d27d67dd8c327e959a41df4d22e894",
+   "sha256": "b8bb16fc8b64fbbdd3f8d28b3fab4afec1d723267c93456866188a7d70064435",
    "bytes": 6058,
    "bounds": [
     48.87806426540321,
@@ -7655,14 +7655,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01391": {
    "network": "RATP — ligne T3a (tram)",
    "file": "idfm-idfm-operator-100-route-idfm-c01391.zip",
-   "sha256": "624932ca491811c67cce1374d4584a67dc45d3e551201792a445bbdea48cdedb",
-   "bytes": 320692,
+   "sha256": "500375869d2abfb7eb47b42a8fea06f4d59eef10dbaef6b70713b78ec73d5a96",
+   "bytes": 320686,
    "bounds": [
     48.8187668233125,
     2.2706081760621872,
@@ -7677,13 +7677,13 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01774": {
    "network": "RATP — ligne T7 (tram)",
    "file": "idfm-idfm-operator-100-route-idfm-c01774.zip",
-   "sha256": "0481d35c2dded250099f9a0109da54c3de46074fd5df1ab21cc3628745c542e1",
+   "sha256": "e62c509bc283a4af8099754ee4eadc5a2048fe58fde5aadbe3cf1a440063f8a2",
    "bytes": 109839,
    "bounds": [
     48.71439567864485,
@@ -7699,14 +7699,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01383": {
    "network": "RATP — ligne 13 (métro)",
    "file": "idfm-idfm-operator-100-route-idfm-c01383.zip",
-   "sha256": "a57f6e0d6d8a4e4cbea02b2841db2095e1ec630b09a32cce4b821fadd580467e",
-   "bytes": 976986,
+   "sha256": "cf9eba9587d929d85017eb1f5fd19156102ab295b1dc667b1a7277cb507ec56d",
+   "bytes": 976983,
    "bounds": [
     48.810622111384355,
     2.2836555357019,
@@ -7721,8 +7721,8 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01385": {
    "network": "RATP — ligne FUN (funiculaire)",
@@ -7743,14 +7743,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01374": {
    "network": "RATP — ligne 4 (métro)",
    "file": "idfm-idfm-operator-100-route-idfm-c01374.zip",
-   "sha256": "884b99ce8b398d2f1206ec8e8b4bb0d8fb5d64c3d05e307de05f8fa0f6650e7b",
-   "bytes": 1151926,
+   "sha256": "ae2f3e000faf4f68f807b5c1cff8448e5c7991bfe5b9eedcb77f2998cde2f1fe",
+   "bytes": 1151932,
    "bounds": [
     48.80328126091915,
     2.3174174096489284,
@@ -7765,14 +7765,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01375": {
    "network": "RATP — ligne 5 (métro)",
    "file": "idfm-idfm-operator-100-route-idfm-c01375.zip",
-   "sha256": "7dc64c903326daf2db53b538cf8d840ffbcc284e371b52554ad138710098f611",
-   "bytes": 623612,
+   "sha256": "004c4ddcb759a58a27f27d95ac0819e019bd0290a610235956b5e04c99267d6a",
+   "bytes": 623604,
    "bounds": [
     48.830965713292656,
     2.355501591481485,
@@ -7787,14 +7787,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01376": {
    "network": "RATP — ligne 6 (métro)",
    "file": "idfm-idfm-operator-100-route-idfm-c01376.zip",
-   "sha256": "b68c33f4a6325b4ccb104238248cbe185eb41b6dc50c27e1866feeae31fd23a7",
-   "bytes": 843549,
+   "sha256": "ac1fd322a3900bc95df9e7a4b7e1164ac54e256d84b5fb8eb70c47ca90c6874d",
+   "bytes": 843535,
    "bounds": [
     48.82976926843797,
     2.285371349647822,
@@ -7809,14 +7809,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01378": {
    "network": "RATP — ligne 8 (métro)",
    "file": "idfm-idfm-operator-100-route-idfm-c01378.zip",
-   "sha256": "7191520bce0e36193125906f10f9d39e22fbbf89d346f6971d68291cfd3f59ad",
-   "bytes": 799163,
+   "sha256": "424fb92b00a84dc1e941ae75fe2310b41c79ed57706a7c5818150a0f4faf7582",
+   "bytes": 799149,
    "bounds": [
     48.768752248609914,
     2.2781029709215312,
@@ -7831,14 +7831,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01379": {
    "network": "RATP — ligne 9 (métro)",
    "file": "idfm-idfm-operator-100-route-idfm-c01379.zip",
-   "sha256": "73d1a5b1207652e3828834dd7588ee958700caff78783273e510043017106e91",
-   "bytes": 1245533,
+   "sha256": "892877207fe042f07721aa652e8b3b7ac2371821010d83d778befd571037633d",
+   "bytes": 1245562,
    "bounds": [
     48.82850613109185,
     2.2305052170885546,
@@ -7853,14 +7853,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01380": {
    "network": "RATP — ligne 10 (métro)",
    "file": "idfm-idfm-operator-100-route-idfm-c01380.zip",
-   "sha256": "f1ab6877ff6f5148b2c4bbf27785c3914d8789c6d9c8230ae7c14270d976458d",
-   "bytes": 314433,
+   "sha256": "bd7b53c070abe06eac4255db5ad38aaed4d4d4a241b1749ed2c0327d3e3a8407",
+   "bytes": 314434,
    "bounds": [
     48.84069544769919,
     2.2283871891914253,
@@ -7875,14 +7875,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01382": {
    "network": "RATP — ligne 12 (métro)",
    "file": "idfm-idfm-operator-100-route-idfm-c01382.zip",
-   "sha256": "9371e065100dbe6b80ce79dab0427415cdf2841d4be03101ac2a1b875806b907",
-   "bytes": 810183,
+   "sha256": "9f23dd4e967eaa72bd28a043905635d21c480c764ae3a0b9a41e1d26eae91652",
+   "bytes": 810181,
    "bounds": [
     48.82430023224004,
     2.2736366921941396,
@@ -7897,14 +7897,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01381": {
    "network": "RATP — ligne 11 (métro)",
    "file": "idfm-idfm-operator-100-route-idfm-c01381.zip",
-   "sha256": "15a2d9ab5f4b389a41f32d7ba9e331f98b0c10df800a7b2f756da968d28cb2c1",
-   "bytes": 442026,
+   "sha256": "5ae870ec75ab5f0ad1ff944bfc44777e15d3120889314465ff1dc168734f9863",
+   "bytes": 442027,
    "bounds": [
     48.85662106401504,
     2.3480711187720034,
@@ -7919,14 +7919,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01389": {
    "network": "RATP — ligne T1 (tram)",
    "file": "idfm-idfm-operator-100-route-idfm-c01389.zip",
-   "sha256": "850c3642ac31a7571d32eb01bbf3cfcc3d646102c0b3e04e628a29e0d9a9b6b8",
-   "bytes": 501865,
+   "sha256": "5566fbf2de44745359e1a5c8d65b6d10888f88bef3bf1a0b6e561bc2bf4f3411",
+   "bytes": 501860,
    "bounds": [
     48.895904382025236,
     2.2743866062948217,
@@ -7941,14 +7941,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c01390": {
    "network": "RATP — ligne T2 (tram)",
    "file": "idfm-idfm-operator-100-route-idfm-c01390.zip",
-   "sha256": "8694d3208b080f8a7cf81983ea4014c855b02ea9ff9b6d0f4fa401213e699cc8",
-   "bytes": 214650,
+   "sha256": "70ac0eafde82e75731b5c95227b199c8529a3e2c7603aad5c4cfd934f51414f0",
+   "bytes": 214648,
    "bounds": [
     48.81895405069261,
     2.217520042522579,
@@ -7963,14 +7963,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-593": {
    "network": "Titus",
    "file": "idfm-idfm-593.zip",
-   "sha256": "6a19579d0e37f35c2b9cbe35e408cba6bd0654798d52506d1202f0b33f2678cb",
-   "bytes": 26893,
+   "sha256": "a57e1324f18b4ae19916f7c05729c227dadf121daeaa8bd6ef171b41accd778d",
+   "bytes": 26899,
    "bounds": [
     48.8612860528554,
     2.4547647778277257,
@@ -7985,13 +7985,13 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-1047-route-idfm-c02344": {
    "network": "RATP Cap Arc Sud et Ouest — ligne T13 (tram)",
    "file": "idfm-idfm-operator-1047-route-idfm-c02344.zip",
-   "sha256": "1d3f5ad47e6cc254b58d3c2364e771ed928dd03905365d1b96c31a7c93073ed5",
+   "sha256": "02d60d4cb90a3e3723b164cf1ba8720ee52cc9b4f84181017e6168a05e295e0b",
    "bytes": 44473,
    "bounds": [
     48.79901049572037,
@@ -8007,8 +8007,8 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-1047-route-idfm-c02469": {
    "network": "RATP Cap Arc Sud et Ouest — ligne T13 (bus)",
@@ -8033,8 +8033,8 @@
   "idfm-idfm-operator-1047-route-idfm-c02529": {
    "network": "RATP Cap Arc Sud et Ouest — ligne T12 (tram)",
    "file": "idfm-idfm-operator-1047-route-idfm-c02529.zip",
-   "sha256": "f5546f6ede6a4c86c3ec64219c056b762645b3f85bac7275c9a38a38294a1540",
-   "bytes": 94342,
+   "sha256": "0204cf2982c7a7baf013928bdb95432b2b43dd11c87611048d7cbfb60eb8dcce",
+   "bytes": 94344,
    "bounds": [
     48.62169297774355,
     2.2565407731383607,
@@ -8049,14 +8049,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-100-route-idfm-c02534": {
    "network": "RATP — ligne 13 (bus)",
    "file": "idfm-idfm-operator-100-route-idfm-c02534.zip",
-   "sha256": "7a4ff7a9da9245529c8e26c572dfef565b81dcfd7fbee15ca01cfd872d4ce7a5",
-   "bytes": 40125,
+   "sha256": "614d55e70db9604680066fbd4b619afa6515c7a9b649a4d146ac712d5feab52d",
+   "bytes": 40129,
    "bounds": [
     48.8944797112822,
     2.2835321622100335,
@@ -8071,13 +8071,13 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-operator-1055-route-idfm-c02896": {
    "network": "RATP Cap Défense Seine Ouest — ligne 426R (bus)",
    "file": "idfm-idfm-operator-1055-route-idfm-c02896.zip",
-   "sha256": "97a796000c665143f75f27505f1b7f226450b4bc4aa25f6a9add7c67d26d7263",
+   "sha256": "6f3443ac17b4f4396fd92da23c555adb5121bb0d33051fc7f1642fc5b328c549",
    "bytes": 5000,
    "bounds": [
     48.82541713232028,
@@ -8093,14 +8093,14 @@
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-1046": {
    "network": "Transilien",
    "file": "idfm-idfm-1046.zip",
-   "sha256": "3c2082d6d66a8da5b603dd9d4c635d355430e4958315c946e26732cf24e4b71d",
-   "bytes": 72560,
+   "sha256": "25c970d864e94c24e8154230ccfae005e483f2d560713bd16716f08db0aa956b",
+   "bytes": 69391,
    "bounds": [
     48.00672778886036,
     1.3710627915334217,
@@ -8109,20 +8109,20 @@
    ],
    "origin": "https://eu.ftp.opendatasoft.com/stif/GTFS/IDFM-gtfs.zip",
    "routes": 6,
-   "trips": 528,
-   "stop_times": 3826,
+   "trips": 497,
+   "stop_times": 3615,
    "stops": 312,
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "idfm-idfm-71": {
    "network": "RER",
    "file": "idfm-idfm-71.zip",
-   "sha256": "29f4ea257dccf2bfb47c344d55a112b36fdf251a66c9b057d7eca5eccf57c064",
-   "bytes": 184851,
+   "sha256": "7c17c9bf59d6419e6607c4fc58c1456580712b35aa169afc9b32d347c4271cfe",
+   "bytes": 172961,
    "bounds": [
     48.427506301897594,
     2.007537675249471,
@@ -8131,14 +8131,14 @@
    ],
    "origin": "https://eu.ftp.opendatasoft.com/stif/GTFS/IDFM-gtfs.zip",
    "routes": 4,
-   "trips": 1760,
-   "stop_times": 10190,
+   "trips": 1669,
+   "stop_times": 9436,
    "stops": 250,
    "fares": false,
    "license": "Licence Mobilités",
    "publisher": "Île-de-France Mobilités",
-   "source_sha256": "b9045c51d810721e079af652d2c59c27874cef67410e015c621e0fced4caf681",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "385c11aeda45aeb913b2aa28a4bb100f869401fa436883d46e42f78a789da9fc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "mistral-telepherique-faron": {
    "network": "Téléphérique du Faron",
@@ -8166,7 +8166,7 @@
   "jvmalin-amelys-montargis": {
    "network": "Amelys Montargis",
    "file": "jvmalin-amelys-montargis.zip",
-   "sha256": "315bb3f8a7c10e50fade07e27f202ad98d88957f0db78211c4fa4740b5bf7f79",
+   "sha256": "abcf88b9f449398298e2a639604e11726d3f5554ce679ab7c4dda604e7a19089",
    "bytes": 352233,
    "bounds": [
     47.905998,
@@ -8185,14 +8185,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "1f1d7d4015436e2a2c118ca511d5c79045926a0e677bea180c955d06fddb6b4c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f588be10826ff66d2fb653676ed69a82f1ccfd495246373f150f6d68fffce14b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "jvmalin-azalys-blois": {
    "network": "Azalys Blois",
    "file": "jvmalin-azalys-blois.zip",
-   "sha256": "8ed123492ee532222f382dcb5fef2ae94d1570b9cb2c88e02ff608192b9f7c97",
-   "bytes": 413762,
+   "sha256": "792534fabc8d489ba85f3ffe382e828b058ffbdb26c08f2e895144dbfd0f219c",
+   "bytes": 414102,
    "bounds": [
     47.460381,
     1.030837,
@@ -8200,7 +8200,7 @@
     1.500264
    ],
    "origin": "https://fr.ftp.opendatasoft.com/centrevaldeloire/OKINAGTFS/GTFS_AGREGE/JVMALIN.zip",
-   "routes": 74,
+   "routes": 72,
    "trips": 2290,
    "stop_times": 49397,
    "stops": 1157,
@@ -8210,14 +8210,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "1f1d7d4015436e2a2c118ca511d5c79045926a0e677bea180c955d06fddb6b4c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f588be10826ff66d2fb653676ed69a82f1ccfd495246373f150f6d68fffce14b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "jvmalin-agglobus-bourges": {
    "network": "Agglobus Bourges",
    "file": "jvmalin-agglobus-bourges.zip",
-   "sha256": "6ff85610668251c90fc2a7ac7634da062077bcb97d962a4764c5a601f344a0ed",
-   "bytes": 852530,
+   "sha256": "5eb8717b4cb53e046c6cb8197943edf4a1dd9e4043e655ebb0ce88dc2d0591f9",
+   "bytes": 852487,
    "bounds": [
     46.944756,
     2.204658,
@@ -8235,8 +8235,8 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "1f1d7d4015436e2a2c118ca511d5c79045926a0e677bea180c955d06fddb6b4c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f588be10826ff66d2fb653676ed69a82f1ccfd495246373f150f6d68fffce14b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "jvmalin-fil-bleu-tours": {
    "network": "Fil Bleu Tours",
@@ -8277,8 +8277,8 @@
   "jvmalin-filibus-chartres": {
    "network": "Filibus Chartres",
    "file": "jvmalin-filibus-chartres.zip",
-   "sha256": "3381f31225d26b9b7da48c28fd1a9d574cf2634716af289ec6a6056e5fadde4d",
-   "bytes": 1962780,
+   "sha256": "aeb03be592b3d2afb8360bebd8f0751e8723ed4b2d87bce535f7aa8d45441b5a",
+   "bytes": 1962775,
    "bounds": [
     48.26432,
     1.23771,
@@ -8296,13 +8296,13 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "1f1d7d4015436e2a2c118ca511d5c79045926a0e677bea180c955d06fddb6b4c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f588be10826ff66d2fb653676ed69a82f1ccfd495246373f150f6d68fffce14b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "jvmalin-horizon-chateauroux": {
    "network": "HORIZON Châteauroux",
    "file": "jvmalin-horizon-chateauroux.zip",
-   "sha256": "9ee5b36510269593804dfbfd9473dada074c1a99159bbedf847f4c985ec9d04b",
+   "sha256": "3d038ea67845ec1c2a9a5fe55de551827525839057455ee825235be409ff2657",
    "bytes": 247108,
    "bounds": [
     46.673225,
@@ -8321,8 +8321,8 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "1f1d7d4015436e2a2c118ca511d5c79045926a0e677bea180c955d06fddb6b4c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f588be10826ff66d2fb653676ed69a82f1ccfd495246373f150f6d68fffce14b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "jvmalin-linead-dreux": {
    "network": "Linéad Dreux",
@@ -8350,8 +8350,8 @@
   "jvmalin-vib-vierzon": {
    "network": "Le VIB Vierzon",
    "file": "jvmalin-vib-vierzon.zip",
-   "sha256": "2ce1c50836cd1609fa91d997ac5c5a8343a9fd04c648397d3535ba5f10900932",
-   "bytes": 39361,
+   "sha256": "d8c0aab560989695bd0f8e60f3716b7797b97f67dfdc61f8362542de24e9f7fc",
+   "bytes": 39323,
    "bounds": [
     47.199833,
     2.038361,
@@ -8369,14 +8369,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "1f1d7d4015436e2a2c118ca511d5c79045926a0e677bea180c955d06fddb6b4c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f588be10826ff66d2fb653676ed69a82f1ccfd495246373f150f6d68fffce14b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "jvmalin-move-vendomois": {
    "network": "MOVE Vendômois",
    "file": "jvmalin-move-vendomois.zip",
-   "sha256": "3bb3f889cf5f1271eefce61ff373c4d4a62ef604e5658d0b58050bc10017edad",
-   "bytes": 63060,
+   "sha256": "971974eed3ed276ce54bb8f5f086913a22c9a4e7919e338769ee186df3be7613",
+   "bytes": 62981,
    "bounds": [
     47.744907,
     0.686523,
@@ -8394,14 +8394,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "1f1d7d4015436e2a2c118ca511d5c79045926a0e677bea180c955d06fddb6b4c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f588be10826ff66d2fb653676ed69a82f1ccfd495246373f150f6d68fffce14b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "jvmalin-nosbus-nogent": {
    "network": "Nosbus Nogent-le-Rotrou",
    "file": "jvmalin-nosbus-nogent.zip",
-   "sha256": "9084f4291049b36bdf3ea5affc955c4e0b0fcb6a8660ee0710f4b03099d69cc7",
-   "bytes": 35772,
+   "sha256": "60032969c3eaf04cecf5e1ec65006d8153f98a1e684710c955642e8e745606ea",
+   "bytes": 35758,
    "bounds": [
     48.31118,
     0.798079,
@@ -8419,14 +8419,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "1f1d7d4015436e2a2c118ca511d5c79045926a0e677bea180c955d06fddb6b4c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f588be10826ff66d2fb653676ed69a82f1ccfd495246373f150f6d68fffce14b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "jvmalin-remi-18": {
    "network": "Rémi Car 18",
    "file": "jvmalin-remi-18.zip",
-   "sha256": "419853d6a4b16dd85cdb331dd026e897e97b3ea7043578c527de9de1e72ac301",
-   "bytes": 88969,
+   "sha256": "6c7bcfdcd906dbc805be14f548f5e5e09d16ca14180984ada7a07c7cdb854011",
+   "bytes": 84641,
    "bounds": [
     46.547497,
     1.81039,
@@ -8435,8 +8435,8 @@
    ],
    "origin": "https://fr.ftp.opendatasoft.com/centrevaldeloire/OKINAGTFS/GTFS_AGREGE/JVMALIN.zip",
    "routes": 11,
-   "trips": 1065,
-   "stop_times": 13295,
+   "trips": 993,
+   "stop_times": 12307,
    "stops": 398,
    "agencies": [
     "Rémi 18"
@@ -8444,14 +8444,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "1f1d7d4015436e2a2c118ca511d5c79045926a0e677bea180c955d06fddb6b4c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f588be10826ff66d2fb653676ed69a82f1ccfd495246373f150f6d68fffce14b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "jvmalin-remi-28": {
    "network": "Rémi Car 28",
    "file": "jvmalin-remi-28.zip",
-   "sha256": "d343c8946a0ed0de736aa05a63e4d1cf72e1b33a24fd846ef4412db4d0980299",
-   "bytes": 151584,
+   "sha256": "227ff7b4403c7567da43ccb78cb68ac185ffbbf2d7e8883020ad27bd98d8f4bb",
+   "bytes": 151499,
    "bounds": [
     47.390167,
     0.692893,
@@ -8469,14 +8469,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "1f1d7d4015436e2a2c118ca511d5c79045926a0e677bea180c955d06fddb6b4c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f588be10826ff66d2fb653676ed69a82f1ccfd495246373f150f6d68fffce14b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "jvmalin-remi-36": {
    "network": "Rémi Car 36",
    "file": "jvmalin-remi-36.zip",
-   "sha256": "a2573381dc8385c6e1b754e2cb050833059e26aad793234092d7ae428f9bb9b2",
-   "bytes": 163405,
+   "sha256": "3e41577ee888466ebb2948442907b2986f3d7469ce614432df709e296ba1c0f0",
+   "bytes": 155557,
    "bounds": [
     46.373951,
     0.335014,
@@ -8485,8 +8485,8 @@
    ],
    "origin": "https://fr.ftp.opendatasoft.com/centrevaldeloire/OKINAGTFS/GTFS_AGREGE/JVMALIN.zip",
    "routes": 11,
-   "trips": 1798,
-   "stop_times": 25912,
+   "trips": 1669,
+   "stop_times": 24152,
    "stops": 457,
    "agencies": [
     "Rémi 36"
@@ -8494,14 +8494,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "1f1d7d4015436e2a2c118ca511d5c79045926a0e677bea180c955d06fddb6b4c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f588be10826ff66d2fb653676ed69a82f1ccfd495246373f150f6d68fffce14b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "jvmalin-remi-37": {
    "network": "Rémi Car 37",
    "file": "jvmalin-remi-37.zip",
-   "sha256": "7e06ac051df408c2e8b6a4862c0a6ccc1738864ce5ee07d6f2491c6c390c873e",
-   "bytes": 176704,
+   "sha256": "f1e34e0719980e061c9cc1d65193c3d5fe2bbf8297fb590d2b62a480918d4925",
+   "bytes": 176659,
    "bounds": [
     46.734516,
     -0.083938,
@@ -8519,14 +8519,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "1f1d7d4015436e2a2c118ca511d5c79045926a0e677bea180c955d06fddb6b4c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f588be10826ff66d2fb653676ed69a82f1ccfd495246373f150f6d68fffce14b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "jvmalin-remi-41": {
    "network": "Rémi Car 41",
    "file": "jvmalin-remi-41.zip",
-   "sha256": "84ffb060e47d483085f6e0feea5746b971aead242d2b3d0ff9bb8a9194e76dea",
-   "bytes": 152179,
+   "sha256": "5e22b8831f8c2af33a8af80d9db0b9c5f709a7a05fe3798a50a86fa527bb8ebc",
+   "bytes": 151921,
    "bounds": [
     47.221279,
     0.853137,
@@ -8535,8 +8535,8 @@
    ],
    "origin": "https://fr.ftp.opendatasoft.com/centrevaldeloire/OKINAGTFS/GTFS_AGREGE/JVMALIN.zip",
    "routes": 28,
-   "trips": 1005,
-   "stop_times": 12880,
+   "trips": 1003,
+   "stop_times": 12870,
    "stops": 1002,
    "agencies": [
     "Rémi 41"
@@ -8544,8 +8544,8 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "1f1d7d4015436e2a2c118ca511d5c79045926a0e677bea180c955d06fddb6b4c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f588be10826ff66d2fb653676ed69a82f1ccfd495246373f150f6d68fffce14b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "jvmalin-remi-45": {
    "network": "Rémi Car 45",
@@ -8569,8 +8569,8 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "1f1d7d4015436e2a2c118ca511d5c79045926a0e677bea180c955d06fddb6b4c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f588be10826ff66d2fb653676ed69a82f1ccfd495246373f150f6d68fffce14b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "jvmalin-tao-orleans": {
    "network": "TAO Orléans",
@@ -8615,7 +8615,7 @@
   "jvmalin-tigr-issoudun": {
    "network": "TIG+R Issoudun",
    "file": "jvmalin-tigr-issoudun.zip",
-   "sha256": "8a91eba1b5732ca276b5c98c28ce6f59df4be39128ad9fd71c7d0e00e2b2ccac",
+   "sha256": "51abafed605f075e35c44b30beb3728589c4a16dda9b264bb006cf3f2fdd837c",
    "bytes": 6367,
    "bounds": [
     46.826035,
@@ -8634,8 +8634,8 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "1f1d7d4015436e2a2c118ca511d5c79045926a0e677bea180c955d06fddb6b4c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f588be10826ff66d2fb653676ed69a82f1ccfd495246373f150f6d68fffce14b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "jvmalin-le-bus-amboise": {
    "network": "Le Bus Amboise",
@@ -8659,14 +8659,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "1f1d7d4015436e2a2c118ca511d5c79045926a0e677bea180c955d06fddb6b4c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f588be10826ff66d2fb653676ed69a82f1ccfd495246373f150f6d68fffce14b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "lio-interurbain-occitanie": {
    "network": "liO — cars interurbains Occitanie",
    "file": "lio-interurbain-occitanie.zip",
-   "sha256": "2934914b4ca3d7c6bae7e81ebfcef51aa39c501474bc953fcb80385e64d32dd4",
-   "bytes": 1404573,
+   "sha256": "4589c2a3ef8a963a7af2cf067c1a11480afce6da3d5f102be731763e29194f63",
+   "bytes": 1406883,
    "bounds": [
     42.367208,
     -0.368846,
@@ -8675,9 +8675,9 @@
    ],
    "origin": "https://transport.data.gouv.fr/resources/81026/download",
    "routes": 313,
-   "trips": 6829,
-   "stop_times": 116114,
-   "stops": 11969,
+   "trips": 6820,
+   "stop_times": 116027,
+   "stops": 11967,
    "agencies": [
     ".liO 09",
     ".liO 11",
@@ -8697,8 +8697,8 @@
    "fares": false,
    "license": "Licence Ouverte 2.0",
    "publisher": "Région Occitanie",
-   "source_sha256": "9747ad5d8e1edc1d3f75a7cef028bb2ff0f567b61c6a79efe1a106bf0fc72146",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "268d7e5962b698235dc7ed4c0ac250bfaf70b36cc0f0eb845d44364ef3a75f06",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "cars-region-nouvelle-aquitaine": {
    "network": "Cars Région Nouvelle-Aquitaine",
@@ -8739,8 +8739,8 @@
   "pdl-irigo-angers": {
    "network": "IRIGO Angers",
    "file": "pdl-irigo-angers.zip",
-   "sha256": "4fa4534f0b4f5b457ef61da43e2e16fcbb63493cf60028b6c2b54369b8e335b9",
-   "bytes": 2400796,
+   "sha256": "aa473771897660bf0cda1aa452560e309e92f4e80452716f92a66b422ed04486",
+   "bytes": 2400221,
    "bounds": [
     47.34288,
     -0.751186,
@@ -8758,13 +8758,13 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "source_sha256": "5008b8834140ee41cb4a28c422fa6487f0f2d00364497dd2ac862bc2bd3eaa3f",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b380841789f224c6bb9cd43e539c43510ca5ab7512845132af60da2b155a9b0c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "pdl-brevibus": {
    "network": "Brévibus",
    "file": "pdl-brevibus.zip",
-   "sha256": "9260dea31670f9942fa502a0580fb47946a51fd77b126930e30d111498ae3917",
+   "sha256": "3665ddbd9dc3849de787789a7950595bfe1466016bb9021a944b424e3bf2985d",
    "bytes": 15052,
    "bounds": [
     47.20343,
@@ -8783,8 +8783,8 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "source_sha256": "5008b8834140ee41cb4a28c422fa6487f0f2d00364497dd2ac862bc2bd3eaa3f",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b380841789f224c6bb9cd43e539c43510ca5ab7512845132af60da2b155a9b0c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "pdl-tul-laval": {
    "network": "TUL Laval",
@@ -8868,8 +8868,8 @@
   "pdl-choletbus": {
    "network": "Choletbus",
    "file": "pdl-choletbus.zip",
-   "sha256": "ea0d96194ca68cc29a947e307f4e277e8f567184f587c793763e2029000a433c",
-   "bytes": 205527,
+   "sha256": "dff898d4d589983a47f1b3d26b19e35e7f9c4667f6d6e4ae174bd332cf2c6c29",
+   "bytes": 205503,
    "bounds": [
     46.996525,
     -1.025292,
@@ -8887,14 +8887,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "source_sha256": "5008b8834140ee41cb4a28c422fa6487f0f2d00364497dd2ac862bc2bd3eaa3f",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b380841789f224c6bb9cd43e539c43510ca5ab7512845132af60da2b155a9b0c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "pdl-oleane-les-sables": {
    "network": "OLEANE Les Sables-d’Olonne",
    "file": "pdl-oleane-les-sables.zip",
-   "sha256": "a3b69c32f1791f74e0fa877ce69e347bd53f71b9b5405a923f70821f9540b86f",
-   "bytes": 76022,
+   "sha256": "ddf356de084136a24fd34f1b9863745dc4e812ad89db06de1bbc58ac4be92545",
+   "bytes": 75872,
    "bounds": [
     46.476704,
     -1.81103,
@@ -8912,14 +8912,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "source_sha256": "5008b8834140ee41cb4a28c422fa6487f0f2d00364497dd2ac862bc2bd3eaa3f",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b380841789f224c6bb9cd43e539c43510ca5ab7512845132af60da2b155a9b0c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "pdl-illygo": {
    "network": "illyGO",
    "file": "pdl-illygo.zip",
-   "sha256": "d7a1cd712fd468619674ca611377ee0c05d2b6a86a5fb684c21a1c7b76d499b3",
-   "bytes": 21514,
+   "sha256": "ef01eacc8abae0d343723df338c15d137bfe99b7da62d4fc721177a9b26a013f",
+   "bytes": 21463,
    "bounds": [
     47.817245,
     -0.150787,
@@ -8937,14 +8937,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "source_sha256": "5008b8834140ee41cb4a28c422fa6487f0f2d00364497dd2ac862bc2bd3eaa3f",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b380841789f224c6bb9cd43e539c43510ca5ab7512845132af60da2b155a9b0c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "pdl-sovetours": {
    "network": "SOVETOURS",
    "file": "pdl-sovetours.zip",
-   "sha256": "7eda720c0fab095259632c707136ee6f120fd0ca36e0d1529ca2d6e00edfb44e",
-   "bytes": 8172,
+   "sha256": "2125f5deaf46c44d25e74115f792b6488ec33c02d7638e49cba73f28e44886a9",
+   "bytes": 8171,
    "bounds": [
     46.44981,
     -0.825715,
@@ -8962,14 +8962,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "source_sha256": "5008b8834140ee41cb4a28c422fa6487f0f2d00364497dd2ac862bc2bd3eaa3f",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b380841789f224c6bb9cd43e539c43510ca5ab7512845132af60da2b155a9b0c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "pdl-yceo-saint-nazaire": {
    "network": "Ycéo Saint-Nazaire",
    "file": "pdl-yceo-saint-nazaire.zip",
-   "sha256": "028784c911ebaa36cfc3a4358a7c3fd971040677b96d7b15f095b5ee1c39aa82",
-   "bytes": 434704,
+   "sha256": "347f60fc90f9f92b6623a12288d0301eebc58846e6557d15c260ef0a4663ce2d",
+   "bytes": 434730,
    "bounds": [
     47.236698,
     -2.34973,
@@ -8987,14 +8987,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "source_sha256": "5008b8834140ee41cb4a28c422fa6487f0f2d00364497dd2ac862bc2bd3eaa3f",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b380841789f224c6bb9cd43e539c43510ca5ab7512845132af60da2b155a9b0c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "pdl-impulsyon-la-roche": {
    "network": "Impulsyon La Roche-sur-Yon",
    "file": "pdl-impulsyon-la-roche.zip",
-   "sha256": "1ab642bc8e60949583599f4ad1113ec1e1ba0650a06a134c42a5e1ec1702af1f",
-   "bytes": 422234,
+   "sha256": "a3d584b3d3a0685c5178837b80f81e6507742983453343831c87af02563e8906",
+   "bytes": 422172,
    "bounds": [
     46.573444,
     -1.571489,
@@ -9012,14 +9012,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "source_sha256": "5008b8834140ee41cb4a28c422fa6487f0f2d00364497dd2ac862bc2bd3eaa3f",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b380841789f224c6bb9cd43e539c43510ca5ab7512845132af60da2b155a9b0c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "pdl-aleop-sarthe": {
    "network": "Aléop en Sarthe",
    "file": "pdl-aleop-sarthe.zip",
-   "sha256": "8ac3205af9735a7f0bf42bac870af91350000d73e230c3f686d5512eb67a6896",
-   "bytes": 145372,
+   "sha256": "3d5a2020bf00be3fba5935ab7e12ae06f745012b1386059d6b892cbd4890ab69",
+   "bytes": 145189,
    "bounds": [
     47.643642,
     -0.34185,
@@ -9037,14 +9037,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "source_sha256": "5008b8834140ee41cb4a28c422fa6487f0f2d00364497dd2ac862bc2bd3eaa3f",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b380841789f224c6bb9cd43e539c43510ca5ab7512845132af60da2b155a9b0c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "pdl-aleop-vendee": {
    "network": "Aléop en Vendée",
    "file": "pdl-aleop-vendee.zip",
-   "sha256": "cc8756c78b286f4de959bb973ecab661970c55396f222abcbc964c124473215a",
-   "bytes": 39142,
+   "sha256": "4e6a3c0badef196490c35c938b03735de3c679ca64327b22ff0351bd7f6d3c93",
+   "bytes": 39172,
    "bounds": [
     46.152397,
     -2.299102,
@@ -9062,14 +9062,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "source_sha256": "5008b8834140ee41cb4a28c422fa6487f0f2d00364497dd2ac862bc2bd3eaa3f",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b380841789f224c6bb9cd43e539c43510ca5ab7512845132af60da2b155a9b0c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "pdl-aleop-ler": {
    "network": "Aléop Lignes Express régionales",
    "file": "pdl-aleop-ler.zip",
-   "sha256": "e92bb8037a064a952cf873fd421b614900d7d967c7aff1af99b42d228ff904a3",
-   "bytes": 37463,
+   "sha256": "37331956329c8937d5ae62252f0e61e2d616fec9512942ead73571168d0efdd7",
+   "bytes": 37405,
    "bounds": [
     46.152397,
     -2.26441,
@@ -9087,14 +9087,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "source_sha256": "5008b8834140ee41cb4a28c422fa6487f0f2d00364497dd2ac862bc2bd3eaa3f",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b380841789f224c6bb9cd43e539c43510ca5ab7512845132af60da2b155a9b0c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "pdl-aleop-mayenne": {
    "network": "Aléop en Mayenne",
    "file": "pdl-aleop-mayenne.zip",
-   "sha256": "7722e073978f40a9842c83f33d00a134fb83e6c75e79e156f5303b0c86a15f4d",
-   "bytes": 109197,
+   "sha256": "afa092f22ac7133ac7b2b87077b6095cea2938f9971a824bd16bf0c1a93a1586",
+   "bytes": 109178,
    "bounds": [
     47.464859,
     -1.374651,
@@ -9112,14 +9112,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "source_sha256": "5008b8834140ee41cb4a28c422fa6487f0f2d00364497dd2ac862bc2bd3eaa3f",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b380841789f224c6bb9cd43e539c43510ca5ab7512845132af60da2b155a9b0c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "pdl-aleop-loire-atlantique": {
    "network": "Aléop en Loire-Atlantique",
    "file": "pdl-aleop-loire-atlantique.zip",
-   "sha256": "f7d92069ee88cce04f4de00bfbdaf1ec4ffa57975bf5dd32e596ea179cbda9bb",
-   "bytes": 295183,
+   "sha256": "3e9eab619b954dd4900d98a1c6634ae47f186fb88e1745b5d97852c2fbcf6e49",
+   "bytes": 303078,
    "bounds": [
     46.861324,
     -2.219055,
@@ -9137,14 +9137,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "source_sha256": "5008b8834140ee41cb4a28c422fa6487f0f2d00364497dd2ac862bc2bd3eaa3f",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b380841789f224c6bb9cd43e539c43510ca5ab7512845132af60da2b155a9b0c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "pdl-aleop-maine-et-loire": {
    "network": "Aléop en Maine-et-Loire",
    "file": "pdl-aleop-maine-et-loire.zip",
-   "sha256": "6839c16b9aee06dda45c136c94892baac7685e91bf2ab3d4825a753d39fdf131",
-   "bytes": 168212,
+   "sha256": "009cbe21eb0d054c930fde507fb154625e22c5735490581cd7c9151d36aa31ce",
+   "bytes": 168218,
    "bounds": [
     47.012371,
     -1.372049,
@@ -9162,38 +9162,38 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "source_sha256": "5008b8834140ee41cb4a28c422fa6487f0f2d00364497dd2ac862bc2bd3eaa3f",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b380841789f224c6bb9cd43e539c43510ca5ab7512845132af60da2b155a9b0c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "pdl-reso-sable": {
    "network": "Réso Sablé-sur-Sarthe",
    "file": "pdl-reso-sable.zip",
-   "sha256": "52ae8c19bbbd49126ef401902d9687e9f22fa5f7226d82262181fc925e8c7e47",
-   "bytes": 12243,
+   "sha256": "f2cf0a248ee4e7cce5880957a87c41b2d7641582af7262935d04225210c1de46",
+   "bytes": 22937,
    "bounds": [
-    47.822269,
+    47.826149,
     -0.362821,
     47.857777,
-    -0.295294
+    -0.303344
    ],
    "origin": "https://mobi-iti-pdl.okina.fr/static/mobiiti_technique/gtfs_global.zip",
-   "routes": 2,
-   "trips": 28,
-   "stop_times": 642,
-   "stops": 109,
+   "routes": 3,
+   "trips": 74,
+   "stop_times": 2016,
+   "stops": 97,
    "agencies": [
     "Réso"
    ],
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "source_sha256": "5008b8834140ee41cb4a28c422fa6487f0f2d00364497dd2ac862bc2bd3eaa3f",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b380841789f224c6bb9cd43e539c43510ca5ab7512845132af60da2b155a9b0c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "pdl-heoh-clisson": {
    "network": "héoh Clisson",
    "file": "pdl-heoh-clisson.zip",
-   "sha256": "18d0769d0dea63416a661b77fa2a2ecadd4d0ecb7b653b7fe48632690404e2e8",
+   "sha256": "28eecf5c59eeb8b7af4d60889a0c9dd8426c96f78daeb2d8705a1878afbc320c",
    "bytes": 5421,
    "bounds": [
     47.076775,
@@ -9212,8 +9212,8 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région des Pays de la Loire et autorités organisatrices participantes",
-   "source_sha256": "5008b8834140ee41cb4a28c422fa6487f0f2d00364497dd2ac862bc2bd3eaa3f",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b380841789f224c6bb9cd43e539c43510ca5ab7512845132af60da2b155a9b0c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-star-rennes": {
    "network": "STAR Rennes",
@@ -9254,8 +9254,8 @@
   "bretagne-qub-quimper": {
    "network": "QUB Quimper",
    "file": "bretagne-qub-quimper.zip",
-   "sha256": "723fbf656e3bc92b06c663ec5074f9c956308dd8c24124f695507cdea2198102",
-   "bytes": 460224,
+   "sha256": "57ab256a3b6b6aab0fb853ae14e553ac927d24b6b9fc58918661e1c3a8efff6b",
+   "bytes": 457821,
    "bounds": [
     47.911367,
     -4.229707,
@@ -9273,14 +9273,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-tub-saint-brieuc": {
    "network": "TUB Saint-Brieuc",
    "file": "bretagne-tub-saint-brieuc.zip",
-   "sha256": "20d6beab4fd9ce2840e6d0fd13b02ea90c52c64c17dc17d5198b49263490b98e",
-   "bytes": 448857,
+   "sha256": "1880aff6bebadddf90019211fb08068e543c9708d9c8df1a7e94edb8ce724faa",
+   "bytes": 449781,
    "bounds": [
     48.307588,
     -3.03629,
@@ -9298,14 +9298,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-mat-saint-malo": {
    "network": "MAT Saint-Malo",
    "file": "bretagne-mat-saint-malo.zip",
-   "sha256": "620d5441f04eedd73a26be8e12b45a9e8eb92528f997cc2687759de7407a98c5",
-   "bytes": 1108195,
+   "sha256": "0540acc46c46fbf443a9d938d939ef52c943f7bd5520d91e5ddfc2dc1b997041",
+   "bytes": 992293,
    "bounds": [
     48.486236,
     -2.02638,
@@ -9314,8 +9314,8 @@
    ],
    "origin": "https://www.korrigo.bzh/ftp/OPENDATA/KORRIGOBRET.gtfs.zip",
    "routes": 65,
-   "trips": 5817,
-   "stop_times": 149757,
+   "trips": 5280,
+   "stop_times": 135362,
    "stops": 1125,
    "agencies": [
     "MAT (St Malo Agglomération)"
@@ -9323,14 +9323,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-kiceo-vannes": {
    "network": "Kicéo Vannes",
    "file": "bretagne-kiceo-vannes.zip",
-   "sha256": "100570280ebe8a4679a5db60c0b05946a9e0af488a055b1097c0f61020957197",
-   "bytes": 596576,
+   "sha256": "01fc3e0be0a0068839cf69b77b13767f636742fd7570d8d39cae1ec101f24651",
+   "bytes": 590411,
    "bounds": [
     47.490644,
     -2.952535,
@@ -9348,14 +9348,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-aleop-finistere": {
    "network": "BreizhGo en Finistère",
    "file": "bretagne-aleop-finistere.zip",
-   "sha256": "bf627673804668bf94107df51cf7a90d56bae82b5eae4bcdc6f20af74600774e",
-   "bytes": 481871,
+   "sha256": "363f08e8a91b2a45100b87569ab78f482b9fb78254c0e968b161f8d99b455b65",
+   "bytes": 466019,
    "bounds": [
     47.795987,
     -4.780532,
@@ -9373,14 +9373,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-bibus-brest": {
    "network": "Bibus Brest",
    "file": "bretagne-bibus-brest.zip",
-   "sha256": "c2c1314071214513a896d279e2f412baf03efb75c46183c628d7a18d0e98bcc5",
-   "bytes": 1362795,
+   "sha256": "1a4967464e15627169ad4e5d1b1e77081c089638582f1c9c6ae09fda8a839bc5",
+   "bytes": 1330711,
    "bounds": [
     48.341685,
     -4.622326,
@@ -9398,14 +9398,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-izilo-lorient": {
    "network": "Izilo Lorient",
    "file": "bretagne-izilo-lorient.zip",
-   "sha256": "97b31ddccd5338b7acb81d538bc1b8600c37b415e9f4d0c4154c9727cb218f24",
-   "bytes": 845856,
+   "sha256": "fcf2692c744cf53ce3c5fee6ca2e20dde15e16985c4b5af7e781cf25c0383346",
+   "bytes": 842148,
    "bounds": [
     47.627059,
     -3.526621,
@@ -9423,14 +9423,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-aleop-cotes-armor": {
    "network": "BreizhGo en Côtes d’Armor",
    "file": "bretagne-aleop-cotes-armor.zip",
-   "sha256": "bcabed8f20028aa568386da6d248c407bda3823b4818c43c2e387c83eb75f400",
-   "bytes": 192433,
+   "sha256": "9907b4298a480277294e6a6be7dd461cb07f18f05a7402453ce7125536f4f939",
+   "bytes": 189917,
    "bounds": [
     48.178075,
     -3.58238,
@@ -9448,14 +9448,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-distribus-lamballe": {
    "network": "Distribus Lamballe",
    "file": "bretagne-distribus-lamballe.zip",
-   "sha256": "716f1121a98833b801e05317215f69b6b7933eb0594eb53002cf27f6a89ac283",
-   "bytes": 36900,
+   "sha256": "f0e88745079ce9352f3bc4ce897c8e1738c9272bac614228d65a3dc88dfa07e5",
+   "bytes": 36460,
    "bounds": [
     48.453294,
     -2.562996,
@@ -9473,14 +9473,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-tbk-quimperle": {
    "network": "TBK Quimperlé",
    "file": "bretagne-tbk-quimperle.zip",
-   "sha256": "ce16fdcdcd18439a4b2a37a193cc596f38a74015af20121b5869a8f6b9c5b528",
-   "bytes": 101365,
+   "sha256": "5bc0a1e97e072770dca9db785ac9d310dfdb4945a5dea1b9b78afc7a2ec03095",
+   "bytes": 101637,
    "bounds": [
     47.76648,
     -3.805557,
@@ -9498,14 +9498,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-arbus-landerneau": {
    "network": "Ar Bus Landerneau",
    "file": "bretagne-arbus-landerneau.zip",
-   "sha256": "a7499d17355ffcc6ae6be3c1e98fa3e9af08bd3ab0e86431f08400fe1fd8322e",
-   "bytes": 49104,
+   "sha256": "2ac6398cc91efed98b6c25b8e630b05af5b461c2673e63d46870a4c2264d786e",
+   "bytes": 49106,
    "bounds": [
     48.436129,
     -4.289596,
@@ -9523,14 +9523,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-guingamp-paimpol": {
    "network": "Guingamp-Paimpol Mobilité",
    "file": "bretagne-guingamp-paimpol.zip",
-   "sha256": "60d87554c1b441758b265071d2463a900ef0904af0f9f060b0df07b763345f3d",
-   "bytes": 46675,
+   "sha256": "7150668c86d70f827fddb4d1d6dee56a8b7b8c4fc6705dd577b513d3f48ba139",
+   "bytes": 45154,
    "bounds": [
     48.543272,
     -3.196483,
@@ -9548,14 +9548,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-coralie-concarneau": {
    "network": "Coralie Concarneau",
    "file": "bretagne-coralie-concarneau.zip",
-   "sha256": "45d6d8e063daea897ebde482dbf685754ab7920fc71f6215c23de54f126812b6",
-   "bytes": 106869,
+   "sha256": "388932d12cf0a8760c97440199aaed3eca1ec938524eff049f6726d0a8e793cb",
+   "bytes": 106656,
    "bounds": [
     47.788605,
     -3.973887,
@@ -9573,14 +9573,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-tudbus-douarnenez": {
    "network": "Tud’Bus Douarnenez",
    "file": "bretagne-tudbus-douarnenez.zip",
-   "sha256": "f14cbe620aee71aee35d153f10cfa4d51559775972f5f20211dac33ab7f87e06",
-   "bytes": 24537,
+   "sha256": "c1ee9c21305e14923df5dac298f0acec78f68a7008128ab914911c658ec0d525",
+   "bytes": 25008,
    "bounds": [
     48.039771,
     -4.416537,
@@ -9598,8 +9598,8 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-auraybus": {
    "network": "Auray Bus",
@@ -9627,8 +9627,8 @@
   "bretagne-pondibus-pontivy": {
    "network": "PondiBUS et MOOVI",
    "file": "bretagne-pondibus-pontivy.zip",
-   "sha256": "0cdab82df3394060c4b47a319e126028b80955c02c11a719849e8fd339f883d1",
-   "bytes": 31770,
+   "sha256": "2654f55b6e01ce230a31db0f889c4bd8ec96ab32bff8f10c3173d3f5d97251cb",
+   "bytes": 31567,
    "bounds": [
     48.037738,
     -2.986288,
@@ -9646,14 +9646,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-aleop-ille-et-vilaine": {
    "network": "BreizhGo en Ille-et-Vilaine",
    "file": "bretagne-aleop-ille-et-vilaine.zip",
-   "sha256": "ef9245b24b2b22d30bba5c236fbc44fe22dec9779bacf2b7b85b8c84fb283a83",
-   "bytes": 236463,
+   "sha256": "f3acebff3ecaa0f1d1292986a54298d0d056e6d3ce8389ce6ef76482b20e5e80",
+   "bytes": 236004,
    "bounds": [
     47.721656,
     -3.562317,
@@ -9671,14 +9671,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-tilt-lannion": {
    "network": "TILT Lannion",
    "file": "bretagne-tilt-lannion.zip",
-   "sha256": "00281c60533d3ae766f8a005aeae1f18953d89590fd1a9e296c2af3c5af732d1",
-   "bytes": 46793,
+   "sha256": "4c460ffadfa7a8c6be5ea6e2a5081f941440930c02db3b6f572c160eb5d3b268",
+   "bytes": 45597,
    "bounds": [
     48.577213,
     -3.834531,
@@ -9696,14 +9696,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-surf-fougeres": {
    "network": "SURF Fougères",
    "file": "bretagne-surf-fougeres.zip",
-   "sha256": "8e63e0ee693a1ac5c95f721e9ac5360b9a7cf83feaf2c2e4a741c015fb57ebf6",
-   "bytes": 70531,
+   "sha256": "2089ae8edcedb2facbd26a8b360e666a547c98f04dd6ec0c9e7378b24494034a",
+   "bytes": 70765,
    "bounds": [
     48.319667,
     -1.234321,
@@ -9711,9 +9711,9 @@
     -1.147296
    ],
    "origin": "https://www.korrigo.bzh/ftp/OPENDATA/KORRIGOBRET.gtfs.zip",
-   "routes": 8,
-   "trips": 562,
-   "stop_times": 7909,
+   "routes": 6,
+   "trips": 566,
+   "stop_times": 7960,
    "stops": 238,
    "agencies": [
     "SURF (Fougères)"
@@ -9721,14 +9721,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-riv-ploermel": {
    "network": "RIV Ploërmel",
    "file": "bretagne-riv-ploermel.zip",
-   "sha256": "ba554a94b08f62a1238cfac0fd23d1e6ed5a95b1d9b9859f900346e63c515434",
-   "bytes": 8985,
+   "sha256": "3c6970d4dadf816228a8778f1819d6525f1b01dec1c0c628e39d936c88855779",
+   "bytes": 8965,
    "bounds": [
     47.864667,
     -2.563861,
@@ -9746,14 +9746,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-lineotim-morlaix": {
    "network": "Linéotim Morlaix urbain",
    "file": "bretagne-lineotim-morlaix.zip",
-   "sha256": "74042e9825b4bdef169681f06dcccd4957457b62327a1754f5a9cb669f832025",
-   "bytes": 67781,
+   "sha256": "c1586f68f8a649556734702ddfc4716684467487a7e1642f4e211b1db1636c66",
+   "bytes": 67895,
    "bounds": [
     48.534459,
     -3.866818,
@@ -9771,14 +9771,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-aleop-morbihan": {
    "network": "BreizhGo en Morbihan",
    "file": "bretagne-aleop-morbihan.zip",
-   "sha256": "c141e90ceb83e6f5c9256458f8a9e36e4984dc476dc69e340cb2f27b18f01fc2",
-   "bytes": 118822,
+   "sha256": "090fdb658b53d89d08c7c2cc46928a4a7caff42aee67b29a1ac2cf42076cee29",
+   "bytes": 118682,
    "bounds": [
     47.478376,
     -3.606616,
@@ -9796,14 +9796,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "bretagne-lineotim-periurbain": {
    "network": "Linéotim Morlaix périurbain",
    "file": "bretagne-lineotim-periurbain.zip",
-   "sha256": "deb6aad7e3ed670119c6d688a93e3e24b94dfa171552e048f92ed0b4c29afabe",
-   "bytes": 18792,
+   "sha256": "ea864f3bc9ffbb6f51271e2fe38d21c9d8e83df9d90405bd3c121b315b3e7a05",
+   "bytes": 18491,
    "bounds": [
     48.440753,
     -3.9692,
@@ -9821,8 +9821,8 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "Région Bretagne et autorités organisatrices participantes",
-   "source_sha256": "3435ef72e99f066d844a644bb6f9e36ae1ba761d0b5a56fb20e6ccbc1f0c1879",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "042b02544079b1e656e5297db0418f6c728d623d427ab19fd09237119b682110",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "savoie-s72": {
    "network": "Cars Région Savoie · S72 Landry–Les Coches",
@@ -9889,8 +9889,8 @@
     48.318,
     -0.594489
    ],
-   "source_sha256": "b774f93508c3e2d99466254af76122b12797ab44a41cceedfaf724bd7370e530",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "df929956bfb80c9d10a3495de478ef9dbca0cd4c9feb09de4d8f0fb98409070e",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-mio": {
    "network": "Réseau urbain Mio",
@@ -10433,8 +10433,8 @@
     43.450946,
     6.342521
    ],
-   "source_sha256": "af6020db5b2cfcd5559c06d672600c581640188fd393e4dfce78c89a0410b216",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "a1a336f10bdbafc0428e8d245efc3868fdce04c708afd493258c5378054ee2c7",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "palm-a-la-demande": {
    "network": "Palm à la demande",
@@ -10503,8 +10503,8 @@
   "reseau-urbain-passthelle-bus": {
    "network": "Réseau urbain PassThelle Bus",
    "file": "reseau-urbain-passthelle-bus.zip",
-   "sha256": "c6495a9e44792905f796b638361701b9e4f5e3cd1e825b9b146772fef30a2d13",
-   "bytes": 13823,
+   "sha256": "23d23057edba5bd6b4d9221a4100445b791075d734966f894d6fdf532615ea28",
+   "bytes": 13811,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/44f6333d-58ab-4e0c-965e-5349d6d1cdcd",
    "dataset": "Réseau urbain PassThelle Bus",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau Pass Thelle Bus",
@@ -10529,8 +10529,8 @@
     49.238726,
     2.303546
    ],
-   "source_sha256": "c1c8980bf006ec47f1e9e5211396a05076f47a33a4b2f4b2f6be330ae6ec683b",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "d79849f0b4d03abdde024cbfa66e28c79dd3f5f7854c3e52e5104681597bc2c3",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-pays-des-ecrins": {
    "network": "Réseau urbain Pays des Ecrins",
@@ -10561,8 +10561,8 @@
     44.8763286131,
     6.595113
    ],
-   "source_sha256": "e0be8649a8d107aee84d681c4353892012fa1e3a8f3f04bd43e088599f07cee3",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "e3d58fe3058da3b79e648b956605111bed43fc2577baab3d22eeb5cd27cb28da",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-pondibus": {
    "network": "Réseau urbain PondiBUS",
@@ -10625,8 +10625,8 @@
     46.654995,
     -0.21674
    ],
-   "source_sha256": "97a4456ffb9faccad5eedeb5d2ea6c4e37c87cf5565d9a2cbbd0900f671cefb7",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "39b5c8f7344fa37d44e091e99d95edd96d8229aa26b0613b19c87bc2572859c7",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-qub": {
    "network": "Réseau urbain Qub",
@@ -10721,8 +10721,8 @@
     46.205818,
     -1.355311
    ],
-   "source_sha256": "ca083ecdcc00188a1ecc410007b6f5dde4fe21ade6ec0d59c3610af983924a58",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "8e711a7da974665ab5f9c6d63151dac2effb5f94503a9ea9754616a5f96b3212",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-rezo-bus": {
    "network": "Réseau urbain REZO'BUS",
@@ -10753,8 +10753,8 @@
     49.659918,
     0.771478
    ],
-   "source_sha256": "e8dcf480d2fbecee632eff9582b04b814c3e48b4d1448327e83792f147bc149a",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "be56c89b0ddbb0f611b7642f86e74aee8b6fc4ce19af6a0b631c39f93f76b038",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-rubis": {
    "network": "Réseau urbain Rubis",
@@ -10791,8 +10791,8 @@
   "reseau-urbain-sablons-bus": {
    "network": "Réseau urbain Sablons Bus",
    "file": "reseau-urbain-sablons-bus.zip",
-   "sha256": "56f6772f3551b078bda57188ad52e3fd5360413d76812ede7a1c3ccac9a5e977",
-   "bytes": 24235,
+   "sha256": "35feb6eb57a9f238cf48ae27dec56d1d2937b3a4ab141a84e1a28f8e5ca6efa1",
+   "bytes": 24230,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/1364ed96-7246-4344-a04c-34bd06ef2b0c",
    "dataset": "Réseau urbain Sablons Bus",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau Sablons Bus",
@@ -10817,8 +10817,8 @@
     49.263239,
     2.143967
    ],
-   "source_sha256": "27b1945f5fa0e79918833633cea854f2b1a2ecf4cf8a4ed90998da8896e71b13",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "4a01fcb864703c0492e0cbed8a9dda9f0d56c795a711f260b2d76aa4da1ef39b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-sorg-en-bus": {
    "network": "Réseau urbain Sorg'en Bus",
@@ -10855,8 +10855,8 @@
   "reseau-urbain-stas": {
    "network": "Réseau urbain STAS",
    "file": "reseau-urbain-stas.zip",
-   "sha256": "3beee3d4df9b9438b2b7c2f9ad59df9b8914df9062397f97eb291d2ef1e536f9",
-   "bytes": 4729340,
+   "sha256": "7433aa2fc0e5a4983b5f078d3626a4ef062fadc1e5c5c6acb53f72e514ff0d2a",
+   "bytes": 4292224,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/fc66b270-658c-4678-9794-229a1a8a4938",
    "dataset": "Réseau urbain STAS",
    "resource": "GTFS",
@@ -10869,8 +10869,8 @@
     "1"
    ],
    "routes": 83,
-   "trips": 31828,
-   "stop_times": 781741,
+   "trips": 28852,
+   "stop_times": 708174,
    "stops": 2269,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:45:12.898232+00:00",
@@ -10881,8 +10881,8 @@
     45.6354215,
     4.6845799
    ],
-   "source_sha256": "b8963f62336c64991afb71106cc898bcf5f29014d25c81ec1a353e286103148e",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f8a2c3ca724a976f4655f09a1817c2b658ab185d15726e2d08f1c9ff923b1c08",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-sud-sainte-baume": {
    "network": "Réseau urbain Sud Sainte Baume",
@@ -10919,8 +10919,8 @@
   "reseau-urbain-surf": {
    "network": "Réseau urbain SURF",
    "file": "reseau-urbain-surf.zip",
-   "sha256": "70051a659f6f3c4a97105504e24df3578eca2e9b168cc17e722f3e4bcf769e4b",
-   "bytes": 69524,
+   "sha256": "840ee0a30c927edeced417370f35ad22f7abe482c57af63add21ed60ef8a478d",
+   "bytes": 69745,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/665d6c43-598d-4d9d-aa98-206072f4dfa0",
    "dataset": "Réseau urbain SURF",
    "resource": "Données théoriques au format GTFS",
@@ -10933,8 +10933,8 @@
     "SURF"
    ],
    "routes": 8,
-   "trips": 562,
-   "stop_times": 7909,
+   "trips": 566,
+   "stop_times": 7960,
    "stops": 238,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:45:14.052411+00:00",
@@ -10945,8 +10945,8 @@
     48.37095,
     -1.147296
    ],
-   "source_sha256": "757ee7078db905e008530e73cfcc64758d9c41584deb4016b66995c96eba81ca",
-   "refreshedAt": "2026-12-25T13:16:04.656984+00:00"
+   "source_sha256": "ac7dd9a44e17bd905a8718a9635426f2f010eb663ee9221d01674074d040bbd0",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-sylvia": {
    "network": "Réseau urbain Sylvia",
@@ -11079,8 +11079,8 @@
   "neobus": {
    "network": "Néobus",
    "file": "neobus.zip",
-   "sha256": "dcceaf1895768febbaf07a00170dc484c7b65b29fcd17d3b051c286f407263a5",
-   "bytes": 19592,
+   "sha256": "827518c2608f996d9aba74c69453252d0771d26cb1990c5f4c4253ab896b6f7d",
+   "bytes": 19588,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/c1cd3c14-f18e-471d-9184-85ab668b8910",
    "dataset": "Réseau urbain Tanéo",
    "resource": "Réseau Tanéo",
@@ -11105,8 +11105,8 @@
     -22.2054547,
     166.4754709
    ],
-   "source_sha256": "b8ff1cab921efb83b82740f85f6336a927d2bf81f05ba36109e056b41ffec3cc",
-   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
+   "source_sha256": "45b291de8aaf76d915537e75d2680756c78c8e5775c6410269496137919af98b",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-tbk": {
    "network": "Réseau urbain TBK",
@@ -11233,8 +11233,8 @@
     48.883379,
     2.507094
    ],
-   "source_sha256": "a56c81ae2af2e7f5f18a2e35d2e474edd3d9e82b8fbae55bff10293719acb2f9",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "96dbc72ea1540d8f5cc51c4412eab2a4e91f9e42667d80f409c0d02277e17ba1",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-tiva": {
    "network": "Réseau urbain TIVA",
@@ -11623,8 +11623,8 @@
   "ter": {
    "network": "TER",
    "file": "ter.zip",
-   "sha256": "f1770eceead5c16dcfa46ecef79a05e5c83b055230ec524f7dfc8b232311d2e6",
-   "bytes": 172227,
+   "sha256": "90f7d47868155cb945aa45cae0a5daf0cf46fafd7c5c2d09b714b86be28c67da",
+   "bytes": 154749,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/1a1eb5ee-6895-4895-a18e-e87827fff0be",
    "dataset": "SNCF Transilien",
    "resource": "https://eu.ftp.opendatasoft.com/sncf/gtfs/transilien-gtfs.zip",
@@ -11637,9 +11637,9 @@
     "IDFM:93"
    ],
    "routes": 10,
-   "trips": 1777,
-   "stop_times": 7467,
-   "stops": 195,
+   "trips": 1595,
+   "stop_times": 6578,
+   "stops": 203,
    "source_updated_at": null,
    "importedAt": "2026-12-06T15:49:01.451487+00:00",
    "active_services_60d": 174,
@@ -11649,8 +11649,8 @@
     49.42633975667528,
     3.512704589147005
    ],
-   "source_sha256": "7b12ee0ba8f898798d1a56b95701c87f9e0309a4a0d212b6be2e5d47fa4a7e42",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "a680d868218336e5e8b92762d5c8a647716ea0c1845b9540996c24f7115283df",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "tad-reseau-tiva": {
    "network": "TAD réseau Tiva",
@@ -11777,8 +11777,8 @@
     45.496105,
     7.011363
    ],
-   "source_sha256": "01651f071ac3652b8c5ebf6bff4679d26ef2823985731cc497ae9e062cc15bb0",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "7d14c79964bbb1f0c21a20291911ea8908fdc70891a658175b830899f292fc46",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-interurbain-mobigo": {
    "network": "Réseau interurbain Mobigo",
@@ -11905,14 +11905,14 @@
     46.6358,
     3.44591975
    ],
-   "source_sha256": "a5b308c0c58a90825e443718be01f7e9c6a91d0ffe55801f8f4535a361abefd7",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "4aa31ff22f4049f5950a07eb1025d3ac75736f8bb20526db08ab075779289b03",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "zou-intermetropole": {
    "network": "ZOU ! Intermétropole",
    "file": "zou-intermetropole.zip",
-   "sha256": "6117c78d8d6bf2ae3ade61700c50d1248132f112d9abfc4a321235ad747595d7",
-   "bytes": 90283,
+   "sha256": "4da814fa203b6c47fc21a88712e742c9fed19ca0cfbb91447fd2e95a3f5e6318",
+   "bytes": 89215,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/1164d75b-4a9f-4c5a-b765-31d861b34fda",
    "dataset": "Réseau interurbain Express ZOU !",
    "resource": "ZOU_Réseau Express GTFS.Zip",
@@ -11925,8 +11925,8 @@
     "MCN:5241"
    ],
    "routes": 1,
-   "trips": 1832,
-   "stop_times": 14598,
+   "trips": 1827,
+   "stop_times": 14555,
    "stops": 18,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:34.138521+00:00",
@@ -11937,14 +11937,14 @@
     43.70455551147461,
     7.261903762817383
    ],
-   "source_sha256": "f6b7bb520e969654c8521295ec6ce6efd34f6488513cbabc2403ca7d181f3c8e",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "7125095f431331c5b92d0cd5fdd73a73b011dcbefff68c8ce1521218b19da170",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "zou-ter": {
    "network": "ZOU ! TER",
    "file": "zou-ter.zip",
-   "sha256": "ee1800f08676491e0f21155e4c3e29987e68bfbb0b006fce045d4048a42d11ed",
-   "bytes": 294786,
+   "sha256": "351049e37475733d232ae078f070783cc866523910ebad22078c1a0b8eb824e2",
+   "bytes": 295466,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/1164d75b-4a9f-4c5a-b765-31d861b34fda",
    "dataset": "Réseau interurbain Express ZOU !",
    "resource": "ZOU_Réseau Express GTFS.Zip",
@@ -11957,8 +11957,8 @@
     "ZTER"
    ],
    "routes": 35,
-   "trips": 1772,
-   "stop_times": 22506,
+   "trips": 1777,
+   "stop_times": 22563,
    "stops": 526,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:02:34.712964+00:00",
@@ -11969,14 +11969,14 @@
     46.302572,
     7.610233
    ],
-   "source_sha256": "f6b7bb520e969654c8521295ec6ce6efd34f6488513cbabc2403ca7d181f3c8e",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "7125095f431331c5b92d0cd5fdd73a73b011dcbefff68c8ce1521218b19da170",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-scolaire-interurbain-zou": {
    "network": "Réseau scolaire interurbain ZOU !",
    "file": "reseau-scolaire-interurbain-zou.zip",
-   "sha256": "d4eb081fff149465418c9d6131048a5e490376c09e81ab83dd18469eead45043",
-   "bytes": 672856,
+   "sha256": "a8f5a475292b9e89c3c81235304f2f5a9cb6c1929097fb26249138a561f81d4a",
+   "bytes": 672859,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/6471d334-17df-4308-bae0-5736c24a2e6a",
    "dataset": "Réseau scolaire interurbain ZOU !",
    "resource": "ZOU_Réseau Scolaire GTFS.Zip",
@@ -12001,8 +12001,8 @@
     44.88758,
     7.41621
    ],
-   "source_sha256": "ce1f75b114164d5501f856c0c4560a037f72df7e0de6192cd3f793362bacb80c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "6d5cb1d52aa902a08944026a1939f8044e1ec9ef60cdde2a0c901902859437cb",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "aix-lebus": {
    "network": "Aix lebus",
@@ -12897,8 +12897,8 @@
     43.068908,
     0.227316
    ],
-   "source_sha256": "80e0809f74b84bdb8f08809f2f8f305bbb4243022ec5cdf65376dea280e33f8d",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "2180a56a5d9ab7e08030a92f4b8eebf5f7cacddc171a26cf3b005d3fb40b3fbc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "navettes-du-giffre": {
    "network": "Navettes du Giffre",
@@ -12961,8 +12961,8 @@
     45.096928,
     6.084444
    ],
-   "source_sha256": "fb2052c3cf7bb09134ef7fdddf926f77acb34a89a86951558c75db5b64dd1123",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "9489e3e46b00172f1ae54bb5dc2ab4737924be0b5a01a2458294f55ab18ba171",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "navettes-hivernales-des-2-alpes": {
    "network": "Navettes hivernales des 2 Alpes",
@@ -13057,8 +13057,8 @@
     45.51044,
     6.965949
    ],
-   "source_sha256": "95293318c7a50e49642c166e17454916a7bc72b65ee819308c9baf2300a7f502",
-   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
+   "source_sha256": "0374b3df2ab994f11d70fb8eab1c1cf994905793ec76ce7374286b32103d376f",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-interurbain-aisne-02": {
    "network": "Réseau interurbain - Aisne (02)",
@@ -13089,8 +13089,8 @@
     50.10811,
     4.27913
    ],
-   "source_sha256": "1b60b4aa123f6075bbdeb92e0096c603d7804a1a41ffb33f57eb27d4643e8176",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "e99ab38c2f2a7c1c20a270aba5bfbf8930a4c1d7ced963f0ce630b63a3f821f8",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-interurbain-et-scolaire-nord-59": {
    "network": "Réseau interurbain et scolaire - Nord (59)",
@@ -13185,8 +13185,8 @@
     51.002582,
     3.243649
    ],
-   "source_sha256": "99c07fd8d65f05f91c0c1cfbc82c4356cc11cbb235808723ce80631e005a88e6",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "f954b3f23441a5770e2d2b174484b80055085acca3b601c07a30986516e92df7",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "mixte-cap-oiseau-bleu": {
    "network": "Mixte CAP & Oiseau Bleu",
@@ -13441,14 +13441,14 @@
     47.97502087346166,
     -1.2233189331739092
    ],
-   "source_sha256": "8a48806eb94c6b8ad80435c0e1170f0a4e8498cfe7d9323d45ea6be87565ae0c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "806393a6a06f5c639b8b2dec05dad310e23ed4c14da495a8ee3508df26699e15",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-national-trenitalia-france": {
    "network": "Réseau national Trenitalia France",
    "file": "reseau-national-trenitalia-france.zip",
-   "sha256": "15012110ecb504f236c0941c4ff3e612f843ba30d2a8751f8bcadb2dadebb62f",
-   "bytes": 27337,
+   "sha256": "fad4023d2d4c87524dbf4ee8baa75574503c456abc698dd4f4ebd5341d906143",
+   "bytes": 27648,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/bdecea2c-ebc9-4f22-812d-927e4a2e4bad",
    "dataset": "Réseau national Trenitalia France",
    "resource": "GTFS Trenitalia France",
@@ -13461,8 +13461,8 @@
     "TI"
    ],
    "routes": 27,
-   "trips": 1065,
-   "stop_times": 4422,
+   "trips": 1077,
+   "stop_times": 4480,
    "stops": 13,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.247962+00:00",
@@ -13473,14 +13473,14 @@
     48.84472222,
     6.65833333
    ],
-   "source_sha256": "21cfac5512b878c62b13880e3d5f78b7d124770d4f85cdf81aa49abacc9f1292",
-   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
+   "source_sha256": "8bb9267866c49be6a8018d61ae4ab89b22ebb94013f0f498feac9dcad2174117",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-scolaire-de-l-aisne-02": {
    "network": "Réseau scolaire de l'Aisne (02)",
    "file": "reseau-scolaire-de-l-aisne-02.zip",
-   "sha256": "dfee90eec77ae230b2e60b0744aca28552082451cbdc56c97a9d8d65dc0c536c",
-   "bytes": 259333,
+   "sha256": "aba7ef410a12deddaf393b5652b9ff15dadcf7e00ccaa8a8e55b3510cba3436b",
+   "bytes": 259811,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/46fa1d25-72a8-40e2-849d-c08c096a44c7",
    "dataset": "Réseau scolaire de l'Aisne (02)",
    "resource": "Fichier GTFS scolaire de l'Aisne",
@@ -13493,8 +13493,8 @@
     "02SCO"
    ],
    "routes": 238,
-   "trips": 1621,
-   "stop_times": 11736,
+   "trips": 1622,
+   "stop_times": 11742,
    "stops": 3965,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.398833+00:00",
@@ -13505,8 +13505,8 @@
     50.12784,
     4.23659
    ],
-   "source_sha256": "59c6e351f174ebe3afa9364e87c6e94bbf6e18500ebed342f33d0fd8ec0e3577",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b8fbf3b51fcc7b8d2ed892c37ee3da55574151b9ad34b6c8757fa611c0922426",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-scolaire-de-la-somme-80": {
    "network": "Réseau scolaire de la Somme (80)",
@@ -13537,8 +13537,8 @@
     50.3568,
     3.21281
    ],
-   "source_sha256": "4bee49d41fd3b6f7d3be0dd9cb3c2ec29be80bd58dc1371425113c049a62766c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "58b28c046762b1bd5296df222455721bd72f440b165564491ddc045cbbd28867",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "nor-et-via": {
    "network": "NOR et VIA",
@@ -13767,8 +13767,8 @@
   "cff": {
    "network": "CFF",
    "file": "cff.zip",
-   "sha256": "33a45dcb91aad44bf34cb477a7a8cdf18f461d6d36e1de91d82b2079d4158e66",
-   "bytes": 13695,
+   "sha256": "3748a1380d86632a354b49854aef15dc5c293ff2c4f178e8e56a5546754ace51",
+   "bytes": 13691,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/9ae758ec-cd7a-40cd-a890-bb3963224942",
    "dataset": "Réseau SNCF TGV, Intercités et TER",
    "resource": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
@@ -13793,14 +13793,14 @@
     46.53704,
     7.07911
    ],
-   "source_sha256": "1efa3f10af951ce4b1d9efb638ce3a783d4ce1864fe729db4415b97b199f1d67",
-   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
+   "source_sha256": "20dbdebc1e1f994715eca8a7af35aa19f13800ac03c759ca87e76414907ebcc5",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "tmr-sa": {
    "network": "TMR SA",
    "file": "tmr-sa.zip",
-   "sha256": "3bbbc936edbccaad3c2b5ee2f642bdd3fc6417b333f1e83e01eb0e9a283907bf",
-   "bytes": 4949,
+   "sha256": "5649f6929d09e80b62b8057dc2968e2024158abe7281e7db3ca8c714e45608d1",
+   "bytes": 4944,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/9ae758ec-cd7a-40cd-a890-bb3963224942",
    "dataset": "Réseau SNCF TGV, Intercités et TER",
    "resource": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
@@ -13825,8 +13825,8 @@
     46.130414,
     7.07911
    ],
-   "source_sha256": "1efa3f10af951ce4b1d9efb638ce3a783d4ce1864fe729db4415b97b199f1d67",
-   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
+   "source_sha256": "20dbdebc1e1f994715eca8a7af35aa19f13800ac03c759ca87e76414907ebcc5",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-3cma": {
    "network": "Réseau urbain 3CMA",
@@ -13953,8 +13953,8 @@
     45.1483333,
     5.055
    ],
-   "source_sha256": "17a3d2a2b5d46bead66a2b4cd5d2231babcd0652005c29c700aaa6aae9c3cb88",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "2f6fe3379b5ca71f06b098f81f89f0ebeedb6c45ab1f89c5d8ecc0a5beaa99dd",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-arvi": {
    "network": "Réseau urbain ARVI",
@@ -13991,8 +13991,8 @@
   "reseau-urbain-axo": {
    "network": "Réseau urbain AXO",
    "file": "reseau-urbain-axo.zip",
-   "sha256": "4a5720d3f958011eb6f23ed3ca05be9769329348ec58fbaeba2a369e6e12f36c",
-   "bytes": 249071,
+   "sha256": "f1c407a0d3118d685144e4b954aca55ff0aca736d99a44826ca1b652513ec19f",
+   "bytes": 249063,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/0676f78f-66f9-4d37-a67e-0944ac5164e3",
    "dataset": "Réseau urbain AXO",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau AXO",
@@ -14017,8 +14017,8 @@
     49.2911381,
     2.5046641
    ],
-   "source_sha256": "8fe909d54d3ee06dfe9f46d89aa9a0461a69dcaeb639490aa99b071ffe5722d7",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "1346334d385642ebf429dd1b27ca1ee5b437321a9120dc4e89a0b3c9fe6a3230",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-buss": {
    "network": "Réseau urbain Buss",
@@ -14049,8 +14049,8 @@
     45.822612,
     -0.375518
    ],
-   "source_sha256": "7b1211766dc1ed87170d5521fe3a3a5af79a17c4d65642220c5d7129f0764f1c",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "a15195dcf568487a83764d8b5e528ea16516066e86ab4d5ea40d5080da5fb961",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-cabus": {
    "network": "Réseau urbain CABUS",
@@ -14175,14 +14175,14 @@
     43.882607,
     5.105504
    ],
-   "source_sha256": "aef87d28011ba4c84e9c1c1d5c6fc6ec32cb14d77f6303f7a3177ad5f5669305",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "6228ceaed7b39987b6782e85f11404378865fe7980991a2330b1181522cd1e2e",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-compagnie-d-autobus-de-monaco": {
    "network": "Réseau urbain Compagnie d'Autobus de Monaco",
    "file": "reseau-urbain-compagnie-d-autobus-de-monaco.zip",
-   "sha256": "87b43642df419436708d9664c8585ababd27e1978dd22253fdcc83ad5a6bf624",
-   "bytes": 694027,
+   "sha256": "761fd427f41b2313da02aefab6a2b83ebaf3d9ae4140382eb4a2367d427dc59b",
+   "bytes": 560736,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/2f510784-2957-48e3-b01c-b0e4f9938da7",
    "dataset": "Réseau urbain Compagnie d'Autobus de Monaco",
    "resource": "gtfs.zip",
@@ -14195,8 +14195,8 @@
     "0-1"
    ],
    "routes": 13,
-   "trips": 6282,
-   "stop_times": 83950,
+   "trips": 4964,
+   "stop_times": 68055,
    "stops": 93,
    "source_updated_at": null,
    "importedAt": "2026-12-13T23:35:01.962401+00:00",
@@ -14207,8 +14207,8 @@
     43.75188,
     7.438602
    ],
-   "source_sha256": "ffe0d581c0ec7e7018d53bab5746c565ce75aeeba5d8b4af8a861c2fb317f5dc",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "3526bae477f492837b5f28fec8ab2b5a341e3ca31a80d1733ea998620cdf3125",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-coqueligo": {
    "network": "Réseau urbain CoqueliGO",
@@ -14501,8 +14501,8 @@
   "reseau-urbain-et-scolaire-lila-presqu-ile": {
    "network": "Réseau urbain et scolaire Lila Presqu'ile",
    "file": "reseau-urbain-et-scolaire-lila-presqu-ile.zip",
-   "sha256": "7259dcaeeb387b13a0086c27ad50875eb16b2d5956b19a71c4cf36605764ba1a",
-   "bytes": 4526566,
+   "sha256": "1de216a1ae8c7db9d0f87bd2aea65f80fdcc15f5443129b21b2f5e89ce6d2076",
+   "bytes": 564797,
    "origin": "https://transport.data.gouv.fr/resources/83762/download",
    "dataset": "Réseau urbain et scolaire Lila Presqu'ile",
    "resource": "Données théoriques au format GTFS",
@@ -14515,9 +14515,9 @@
     "CAPATLANTIQUE"
    ],
    "routes": 117,
-   "trips": 4954,
-   "stop_times": 114211,
-   "stops": 1881,
+   "trips": 2435,
+   "stop_times": 55956,
+   "stops": 1873,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:17:10.972399+00:00",
    "active_services_60d": 13,
@@ -14527,8 +14527,8 @@
     47.512206,
     -2.1878
    ],
-   "source_sha256": "7259dcaeeb387b13a0086c27ad50875eb16b2d5956b19a71c4cf36605764ba1a",
-   "refreshedAt": "2026-12-27T07:45:48.624415+00:00"
+   "source_sha256": "4037bd49d6b4685ce5baf8678e2604bf9267a84a0383fde8a0649e1d0d21b689",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-et-scolaire-t-cap": {
    "network": "Réseau urbain et scolaire T'CAP",
@@ -14597,8 +14597,8 @@
   "aleop-ter": {
    "network": "Aléop TER",
    "file": "aleop-ter.zip",
-   "sha256": "2a89cc4b08aa3c93e0aa1b1af8c77989a64ad5ae1d0fb66dc0bf55fcb68fb656",
-   "bytes": 17337,
+   "sha256": "9100d0dfcaea1443ef2d9da7541e65068bf2cede1c1bf6c5009c609acba2fc51",
+   "bytes": 17098,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/a1867718-7921-42a6-b672-c53b8c583aa3",
    "dataset": "Réseau urbain et scolaire Ycéo",
    "resource": "https://app.mecatran.com/utw/ws/gtfsfeed/static/stran-merge?apiKey=2e6071036d276153761f0c090b4a45420",
@@ -14611,8 +14611,8 @@
     "ALEOP_TER"
    ],
    "routes": 3,
-   "trips": 86,
-   "stop_times": 903,
+   "trips": 84,
+   "stop_times": 886,
    "stops": 82,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:34.718873+00:00",
@@ -14623,14 +14623,14 @@
     47.99587456,
     1.904242
    ],
-   "source_sha256": "19b6cc2e2b609230ca41aca48c67abe1fb63d37916e157cafd2214f48a127b15",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "e08d18cd924bb63d323861c3ded20de7df5be69e5ad87cbf55b13027de098400",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-et-tad-zonal-libellule": {
    "network": "Réseau urbain et TAD zonal Libellule",
    "file": "reseau-urbain-et-tad-zonal-libellule.zip",
-   "sha256": "d720c111d47d88df25708945be87544be30d7bfcd204d164c882d3f7772a7bf7",
-   "bytes": 7354,
+   "sha256": "9a8473ba7140bb60121572e40d55bef2fcea20b84a9f3b558d5817c35d902bb8",
+   "bytes": 7352,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/2ca2ec9b-666a-4fc8-a348-6e7ec79e59a0",
    "dataset": "Réseau urbain et TAD zonal Libellule",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - Le Libellule",
@@ -14655,8 +14655,8 @@
     49.3545717,
     2.4966276
    ],
-   "source_sha256": "a0385a6b30f419ec6e2370ce4ee9e0e2466d891eb5e2357e1b8769f13634ed05",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "e3ea70a254ffd3d148826e402777a334675b34b26599e9e5c6e57b700f686fdc",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-evolity": {
    "network": "Réseau urbain évolitY",
@@ -14725,8 +14725,8 @@
   "reseau-urbain-ginko": {
    "network": "Réseau urbain Ginko",
    "file": "reseau-urbain-ginko.zip",
-   "sha256": "b9cdd7d0c8cade9e8f85d4e9bc70dc4c19233990c3659acf69d64560dee0552d",
-   "bytes": 1607408,
+   "sha256": "258494666b813d80da0e0aa7e746bc23486550fc234b21a22962c7867a531206",
+   "bytes": 1599465,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/e18e0aeb-8805-47fd-bcdb-c226d21c96fe",
    "dataset": "Réseau urbain Ginko",
    "resource": "GTFS du réseau Ginko (lignes urbaines et périurbaines)",
@@ -14739,8 +14739,8 @@
     "2427153"
    ],
    "routes": 181,
-   "trips": 12329,
-   "stop_times": 248413,
+   "trips": 12189,
+   "stop_times": 246372,
    "stops": 2017,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:37.963180+00:00",
@@ -14751,8 +14751,8 @@
     47.37154,
     6.200865745544434
    ],
-   "source_sha256": "98facb219a8b0d902cd16e6e50ae3389090923d7bbb2b22a11a95dc0db2ae560",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "3462694bff466e32ed1bd292ead88da8e7c06365c329ef01b58a7358c6b94414",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-glazgo": {
    "network": "Réseau urbain Glazgo",
@@ -14853,8 +14853,8 @@
   "reseau-urbain-hopla": {
    "network": "Réseau urbain Hoplà",
    "file": "reseau-urbain-hopla.zip",
-   "sha256": "9c9e8d8788f153436e0b5335229619aeaa41f20cfc11134f4e749410fef5afd2",
-   "bytes": 6234,
+   "sha256": "84d3ac5ffc947aba7017a73c6ffb2daba25dbb4bdd0773051866378d8ead1c2d",
+   "bytes": 6232,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/b892a9c7-eda3-4d95-a70b-89b2391e81b0",
    "dataset": "Réseau urbain Hoplà",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau Hoplà",
@@ -14879,14 +14879,14 @@
     49.4378438,
     2.7220666
    ],
-   "source_sha256": "6403d14512db47168d5b82f69b180b06e7e1d881983cc6cce903ef3592534c07",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "1f7412e2640363fedce306881b7cac0068747fdf77443214c367827a41fdde25",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-ilevia": {
    "network": "Réseau urbain ilévia",
    "file": "reseau-urbain-ilevia.zip",
-   "sha256": "338f1cf4a88153dbad3ad23b79afeed4daafdc95b7f93ee59405f421b28e80b2",
-   "bytes": 10269695,
+   "sha256": "18df299aafe3e697f5ebf16023a89005dcdc826b4d6e560afbb2156380ebdbb0",
+   "bytes": 10008505,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/c9e5dd3f-8eed-4ad7-aec2-915240599cf6",
    "dataset": "Réseau urbain ilévia",
    "resource": "Télécharger depuis un site web",
@@ -14899,8 +14899,8 @@
     "ILE"
    ],
    "routes": 157,
-   "trips": 43737,
-   "stop_times": 1281238,
+   "trips": 42825,
+   "stop_times": 1248469,
    "stops": 4916,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:21:53.337179+00:00",
@@ -14911,8 +14911,8 @@
     50.788235,
     3.273467
    ],
-   "source_sha256": "b60bbf91cfafeb92898d2067408dc8f310a4b70f04a48ab238f9e062ff454b29",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "c8a88a03cffea9abff4350326229e14ee6d172e239c65b75394d16db4d2daa15",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "jybus": {
    "network": "JYBUS",
@@ -15045,8 +15045,8 @@
   "reseau-urbain-le-bus": {
    "network": "Réseau urbain Le Bus",
    "file": "reseau-urbain-le-bus.zip",
-   "sha256": "5ab0e9a9d669480fc0fe4bcf5701b9224361501faf7be63a4de3b29d60ece251",
-   "bytes": 51874,
+   "sha256": "054d574c493838d378d2775782cb61d34596538105e3d707dc0cb988d43e72b9",
+   "bytes": 51867,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/960fa36a-d183-4140-ae64-462d92a06eb8",
    "dataset": "Réseau urbain Le Bus",
    "resource": "Arrêts, horaires et parcours théoriques (GTFS) - réseau Le Bus",
@@ -15071,8 +15071,8 @@
     49.39839,
     2.50993
    ],
-   "source_sha256": "538b05fe6b0790ab5a33ef3260da313d23fce15310e249bec27c13047f4e85a1",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "2a02af18f356a7de9dbef4d57add4b67439746c0aa50a23108e3e6fc8da7acd4",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-le-sit": {
    "network": "Réseau urbain Le SIT",
@@ -15203,8 +15203,8 @@
   "lignes-d-azur": {
    "network": "Lignes d'Azur",
    "file": "lignes-d-azur.zip",
-   "sha256": "9530b800a14ab673ecc2589161debb4bbf07e884f5f943766c3a030eebfd1dbb",
-   "bytes": 6752301,
+   "sha256": "00eac483259d863171d531f6606b77336d7512c89292b5d74ffea2de5092f506",
+   "bytes": 7124394,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/f5678ab2-c863-4b48-ba1f-9021c7d97634",
    "dataset": "Réseau urbain Lignes d'Azur",
    "resource": "Flux GTFS du réseau de transport public Lignes d'Azur",
@@ -15216,9 +15216,9 @@
    "agency_ids": [
     "lignes-d-azur"
    ],
-   "routes": 112,
-   "trips": 29748,
-   "stop_times": 696321,
+   "routes": 113,
+   "trips": 32784,
+   "stop_times": 771481,
    "stops": 4540,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:22:11.677214+00:00",
@@ -15229,8 +15229,8 @@
     44.28372,
     7.382698
    ],
-   "source_sha256": "6e46b82273708d2127dc5d83a3589538a1af1508afe3024f52b44d90bdb73f1e",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "aafd47df6ba2de93d48f00a61ba8ea239c54b8d712ece247022121107559ac90",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-linead": {
    "network": "Réseau urbain Linead",
@@ -15363,8 +15363,8 @@
   "reseau-paco": {
    "network": "Réseau PACO",
    "file": "reseau-paco.zip",
-   "sha256": "6de341747367b1007c72593d931ee948e0970208026045f324f271399cd6b2dc",
-   "bytes": 10439,
+   "sha256": "91c282044a07087cd3316b08809a36eac32205fbf8d4917823cefcfe12509846",
+   "bytes": 10568,
    "origin": "https://transport.data.gouv.fr/resources/84341/download",
    "dataset": "Réseau PACO",
    "resource": "GTFS PACO - horaires théoriques (mis à jour automatiquement)",
@@ -15389,8 +15389,8 @@
    "source_updated_at": null,
    "importedAt": "2026-12-13T23:22:41.678807+00:00",
    "active_services_60d": 21,
-   "source_sha256": "e91be4f0d464e82f2a999995e6abc53b197dd17032a408545cbe671f9afc4b85",
-   "refreshedAt": "2026-12-29T08:50:03.905798+00:00"
+   "source_sha256": "0171aab8cb3f5dd123ecb713e2468827dd40d04e65bb98f1cc98fc22edee0d96",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "reseau-urbain-eva-d": {
    "network": "Réseau urbain EVA'D",
@@ -15471,8 +15471,8 @@
    "resource": "Horaires théoriques du réseau Bordeaux - Navettes aéroport - 30 Direct (GTFS)",
    "license": "odc-odbl",
    "publisher": "Zenbus",
-   "source_sha256": "d2d361f1d397862d05fd0eaff7d7c6c23147e0a63901af1ea3535e5553c9da65",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "b8181456c2fc709aa04884ad696e256841a27ba2b63599447090aa445ab227b3",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "ge-tgl-longwy-regulier": {
    "network": "TGL Longwy",
@@ -15521,8 +15521,8 @@
    "resource": "Lien pour la mise à jour du GTFS du réseau Hop Bus",
    "license": "lov2",
    "publisher": "Coeur de Flandre Agglo",
-   "source_sha256": "d0f4e580a53109e60ff03ef75e19cc0e28461711df7946d64f1ad4dcb8299e15",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "3f64aea5511af227fb99dc2c0c6d44c035437121ea7f58c93ae6e06aa16909d3",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "hdf-nord-pevele": {
    "network": "Cars du Nord · Pévèle",
@@ -15571,8 +15571,8 @@
    "resource": "Fichier GTFS commercial et scolaire du Nord – Périmètre 3A",
    "license": "notspecified",
    "publisher": "Région Hauts-de-France",
-   "source_sha256": "bc304ed94efbc884dff23bca636795602344b9eaeca318ba1090543859fd21ab",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "964cca7a6b29b87dcba3e7143af9411ca61b9085dec6c700e77a52189335874e",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "hdf-nord-avesnois": {
    "network": "Cars du Nord · Avesnois",
@@ -15596,8 +15596,8 @@
    "resource": "Fichier GTFS commercial et scolaire du Nord – Périmètre 4",
    "license": "notspecified",
    "publisher": "Région Hauts-de-France",
-   "source_sha256": "bcf1f692923e98c629697c10bcb418fab22e1ac4a7b473eb0073e5ae7f82af32",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "e4633dbae0d91806fe9ac6d4fb85da362d3b5c05b30515c346bcaa11be166b6c",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "hdf-mouveo-saint-omer": {
    "network": "Mouvéo Saint-Omer",
@@ -15821,15 +15821,15 @@
     2.33168
    ],
    "network": "Corolis Beauvais interurbain",
-   "sha256": "40ad031090e8e82e7e6c2b8f236ce8fe60c5e0f57e343694fac94e78f26f2e80",
-   "bytes": 30128,
+   "sha256": "f9931800fc6ee57947d833d1e13a3d778a3a2e0fa12615d1151d4d8ca4d76a44",
+   "bytes": 30127,
    "file": "hdf-corolis-cars.zip",
    "routes": 27,
    "trips": 258,
    "stops": 242,
    "stop_times": 1965,
-   "source_sha256": "39c035e7dc3acca124e85903a6ba74d7226db61c9420572fa976d0d87bb7157e",
-   "refreshedAt": "2026-12-30T08:37:37.375927+00:00"
+   "source_sha256": "a16ecb8b614afd33ede71d2e5784eeb2c8f5c1c3f657398fd672a34eb1698b74",
+   "refreshedAt": "2026-12-31T07:50:18.291355+00:00"
   },
   "hdf-oise-valois": {
    "network": "Oise Valois · Crépy, Roissypôle, Senlis et Nanteuil",
