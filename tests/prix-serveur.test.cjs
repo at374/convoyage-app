@@ -34,4 +34,10 @@ test('journaux publics : la tâche serveur n’affiche que des nombres, la clé 
   assert.equal(sorties.length, 3);
   assert.ok(!/page\.evaluate\([^\n]*CLE/.test(job) && !/CLE/.test(lire('server/prix-serveur/page.js')));
   assert.match(flux, /workflow_run/);
+  // La page est en https : un relais en http serait bloqué par le navigateur.
+  assert.match(job, /FAUX_RELAIS = 'https:/);
+});
+test('le téléphone cherche encore tant que le serveur n’a pas tous les prix', () => {
+  assert.match(app, /billetsTel\(m\) \|\| serveurComplet\(m\)/);
+  assert.match(app, /const serveurComplet = .*every\(c => s\[c\]\)/);
 });

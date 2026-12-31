@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
 const RACINE = path.resolve(__dirname, '../..');
 const URL_BASE = String(process.env.SUPABASE_URL || '').replace(/\/(rest\/v1)?\/?$/, ''), CLE = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const DUREE_MAX = Number(process.env.PRIX_DUREE_MS) || 20 * 60000, PARALLELE = 2, FAUX_RELAIS = 'http://relais.invalid';
+const DUREE_MAX = Number(process.env.PRIX_DUREE_MS) || 20 * 60000, PARALLELE = 2, FAUX_RELAIS = 'https://relais.invalid';
 if (!URL_BASE || !CLE) { console.error('Configuration absente.'); process.exit(1); }
 const entetes = { apikey: CLE, authorization: 'Bearer ' + CLE, 'content-type': 'application/json' };
 
@@ -33,7 +33,7 @@ async function servir(route) {
   try { return await route.fulfill({ status: 200, contentType: TYPES[path.extname(f)] || 'application/octet-stream', body: await fs.promises.readFile(f) }); }
   catch (_) { return route.fulfill({ status: 404, body: '' }); }
 }
-const signature = (m, home, carte) => crypto.createHash('sha1').update(JSON.stringify([m.pickup_start, m.pickup_end, m.delivery_start, m.delivery_end, m.origin, m.destination, m.origin_address, m.destination_address, home.lat, home.lng, carte])).digest('hex');
+const signature = (m, home, carte) => crypto.createHash('sha1').update(JSON.stringify(['v2', m.pickup_start, m.pickup_end, m.delivery_start, m.delivery_end, m.origin, m.destination, m.origin_address, m.destination_address, home.lat, home.lng, carte])).digest('hex');
 // À refaire : jamais calculée, mission ou domicile changés, plus de 24 h, ou un côté sans prix depuis plus de 3 h.
 function aRefaire(ligne, sig, maintenant) {
   if (!ligne || ligne.signature !== sig) return true;
