@@ -2250,7 +2250,19 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     }
     return { net: Math.round(net * 100) / 100, exact: false, manquants };
   }
-  const netEnTete = pl => { const x = netAffiche(pl); return esc(Math.round(x.net).toLocaleString('fr-FR') + ' €') + ' <small>' + (x.exact ? 'net, transports au prix réel' : 'net au mieux') + '</small>'; };
+  // 31/12/2026 : quand les routes de toutes les missions sont connues, l'en-tête donne le net « tous frais déduits »
+  // (le même que dans le détail) ; sinon l'ancien net, présenté comme « après remboursements ».
+  const optsFrais = pl => {
+    const prix = pl.trajets.map(t => t.verif?.etat === 'ok' ? euroVerifie(t.verif.journey) : null);
+    return { prestation: pl.prestations, hotel: pl.coutHotel || 0,
+      cotisations: Math.round(pl.etapes.reduce((q, e) => q + (CALC.rentabilite(e.mission, etat.reglages).cotisations || 0), 0) * 100) / 100,
+      transports: Math.round(prix.reduce((q, p) => q + (p || 0), 0) * 100) / 100, transportsIncomplets: prix.some(p => p == null) };
+  };
+  const fraisDuPlan = pl => { const routes = routesFrais(pl.etapes.map(e => e.mission)); return routes.some(r => !r) ? null : CALC.fraisComplets(optsFrais(pl), routes); };
+  const netEnTete = pl => {
+    const f = fraisDuPlan(pl), e = v => esc(Math.round(v).toLocaleString('fr-FR') + ' €');
+    if (f) return e(f.avec.net) + ' <small>' + (f.avec.borne === 'mieux' ? 'au mieux, ' : '') + 'tous frais, avec péage' + (f.sans ? ' · ' + e(f.sans.net) + ' sans' : '') + '</small>';
+    const x = netAffiche(pl); return esc(Math.round(x.net).toLocaleString('fr-FR') + ' €') + ' <small>' + (x.exact ? 'après remboursements' : 'au mieux, après remboursements') + '</small>'; };
   function ticketPlan(pl) {
     const x = netAffiche(pl), domNom = (etat.reglages && etat.reglages.domicile_ville) || 'domicile';
     const row = (a, b, c) => '<div class="rd' + (c ? ' ' + c : '') + '"><span>' + a + '</span><span>' + b + '</span></div>';
@@ -2277,15 +2289,12 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     L.push(row('Frais non remboursés', esc(CALC.fraisNonRembourses([['transports', x.manquants ? (transports || null) : transports],
       ['péages', rents.some(q => q.peageAbsent) ? null : Math.max(0, Math.round((charges - cotis) * 100) / 100)],
       ['hôtel', pl.coutHotel || 0], ['carburant', pl.etapes.some(e => CALC.carburantACharge(e.mission)) ? null : 0]]).texte), 'gras'));
-    const prixT = pl.trajets.map(t => t.verif?.etat === 'ok' ? euroVerifie(t.verif.journey) : null);
-    L.push(blocFrais('plan|' + pl.etapes.map(e => missionTiming(e.mission).key).join('|'), pl.etapes.map(e => e.mission), {
-      prestation: pl.prestations, cotisations: cotis, hotel: pl.coutHotel || 0,
-      transports: Math.round(prixT.reduce((q, p) => q + (p || 0), 0) * 100) / 100, transportsIncomplets: prixT.some(p => p == null) }));
+    L.push(blocFrais('plan|' + pl.etapes.map(e => missionTiming(e.mission).key).join('|'), pl.etapes.map(e => e.mission), { ...optsFrais(pl), plan: pl }));
     for (const regle of new Set(pl.etapes.map(e => CALC.reglesFrais(e.mission)))) L.push('<div class="rentaNote rentaRegle">ℹ️ ' + esc(regle) + '</div>');
     return bk('bkRen', 'RENTABILITÉ', L.join(''));
   }
   function rapportsPlan(pl) {
-    const x = netAffiche(pl), pre = x.exact ? '' : ' au mieux', v = n => Math.round(n).toLocaleString('fr-FR') + ' €';
+    const f = fraisDuPlan(pl), x = f ? { net: f.avec.net, exact: f.avec.borne !== 'mieux' } : netAffiche(pl), pre = x.exact ? '' : ' au mieux', v = n => Math.round(n).toLocaleString('fr-FR') + ' €';
     const tuile = (n, t) => '<div><b>' + esc(n) + '</b><span>' + t + '</span></div>';
     return tuile(pl.jours ? v(x.net / pl.jours) : '—', 'par jour' + pre) + tuile(pl.heures ? v(x.net / pl.heures) : '—', 'par heure' + pre);
   }
@@ -3345,12 +3354,15 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       '<div class="rentaNet ' + cls + '"><span>Net estimé</span><b>' + esc((PREFIXE_NET[net.borne] + euros(net.valeur)).trim()) + '</b>' + (net.parHeure != null ? '<small>' + esc(euros(net.parHeure)) + '/h</small>' : '') + '</div></div>';
   }
   const blocsFrais = new Map();
-  function contenuFrais(cle) {
-    const b = blocsFrais.get(cle); if (!b) return '';
-    // Devis Hiflow accepté : ses montants de carburant et de péage remplacent l'estimation de la route.
-    const routes = b.missions.map(m => { const r = routesDe(m), d = CALC.devisHiflow(m); if (!r || !d) return r;
+  // Devis Hiflow accepté : ses montants de carburant et de péage remplacent l'estimation de la route.
+  function routesFrais(missions) {
+    return missions.map(m => { const r = routesDe(m), d = CALC.devisHiflow(m); if (!r || !d) return r;
       const avec = c => c && { ...c, ...(d.carburant != null ? { carburant: d.carburant } : {}) };
       return { avec: avec({ ...r.avec, ...(d.peage != null ? { peage: d.peage } : {}) }), sans: avec(r.sans) }; });
+  }
+  function contenuFrais(cle) {
+    const b = blocsFrais.get(cle); if (!b) return '';
+    const routes = routesFrais(b.missions);
     const trous = b.opts.transportsIncomplets ? '<div class="rentaNote">Transports non chiffrés ou incomplets : net au mieux.</div>' : '';
     const res = CALC.fraisComplets(b.opts, routes);
     if (routes.some(r => !r)) return '<div class="doux">Tous frais déduits : calcul des routes…</div>';
@@ -3367,7 +3379,14 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     return carte('Avec péage', res.avec) + carte('Sans péage', res.sans) + trous;
   }
   function blocFrais(cle, missions, opts) { blocsFrais.set(cle, { missions, opts }); return '<div data-frais="' + esc(cle) + '">' + contenuFrais(cle) + '</div>'; }
-  const majFrais = () => document.querySelectorAll('[data-frais]').forEach(z => { z.innerHTML = contenuFrais(z.dataset.frais); });
+  const majFrais = () => document.querySelectorAll('[data-frais]').forEach(z => {
+    z.innerHTML = contenuFrais(z.dataset.frais);
+    const pl = blocsFrais.get(z.dataset.frais)?.opts.plan, carte = pl && z.closest('.mjPlan');
+    if (!carte) return;
+    const net = carte.querySelector('.mjNet'), r = carte.querySelector('.mjRapports');
+    if (net) net.innerHTML = netEnTete(pl);
+    if (r) r.innerHTML = rapportsPlan(pl);
+  });
   function fraisPropose(prefixe, c, rr) {
     if (!rr || !rr.connu) return '';
     return blocFrais(prefixe + '|' + missionTiming(c).key, [c], { prestation: rr.prestation, cotisations: rr.cotisations, transportsIncomplets: true });
@@ -3376,7 +3395,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('toggle', e => {
     if (!e.target?.open || !e.target.querySelectorAll) return;
     for (const z of e.target.querySelectorAll('[data-frais]')) {
-      if (z.closest('details:not([open])')) continue;
+      if (z.closest('details:not([open]):not(.mjCalcul)')) continue;
       for (const m of blocsFrais.get(z.dataset.frais)?.missions || []) fileFrais = fileFrais.then(() => chercherRoutes(m)).catch(() => { });
     }
   }, true);
