@@ -1062,7 +1062,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     return n > 0;
   }
   // 20/11/2026 : certaines adresses de plateforme commencent par un identifiant (suite de lettres et chiffres) : on ne l'affiche plus.
-  function adrNet(a) { return typeof a === 'string' ? a.replace(/\b[0-9a-f]{16,}\b/gi, '').replace(/^[\s,;:\-–]+/, '').replace(/\n\s*\n+/g, '\n').trim() : a; }
+  function adrNet(a) { return typeof a === 'string' ? a.replace(/\\+(?=['’"])/g, '').replace(/\b[0-9a-f]{16,}\b/gi, '').replace(/^[\s,;:\-–]+/, '').replace(/\n\s*\n+/g, '\n').trim() : a; }
   function adresse(m, cote) {
     // 22/11/2026 (Laurent : « point GPS de la rue (vérifié) » affiché dans LIEUX, mais seule la ville apparaît
     // au-dessus) : la géolocalisation (geo.js, adresseDe) utilise m[côté].address / m[côté].street en repli de
@@ -1073,7 +1073,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const a = adrNet(m[cote + '_address']) || (rue && (rue + (ville && !new RegExp(ville.replace(/[.*+?^${}()|[\]\\]/i, '\\$&'), 'i').test(rue) ? ', ' + ville : '') + (dep && !rue.includes(dep) ? ' (' + dep + ')' : ''))) ||
      (m.mail_info && m.mail_info[cote === 'origin' ? 'depart' : 'arrivee'] && m.mail_info[cote === 'origin' ? 'depart' : 'arrivee'].adresse);
     const adresseRue = G.adresseDe(m,cote).a;
-    if (adresseRue && (!a || !G.norm(a).includes(G.norm(adresseRue)))) return adresseRue;
+    if (adresseRue && (!a || !G.norm(a).includes(G.norm(adresseRue)))) return adrNet(adresseRue);
     if (a) return a;
     if (m.adresses_locales) return ville ? ville + (dep ? ' (' + dep + ')' : '') + ' — ' + LOCAL : LOCAL;
     // V88 : ville connue → affichée ; l'adresse exacte d'une mission acceptée arrive quand « Mes trajets » Hiflow est ouvert sur l'ordinateur.
@@ -3409,9 +3409,12 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const x = rentaReelle(m, r, depuis);
     const row = (a, b, c) => '<div class="rd' + (c ? ' ' + c : '') + '"><span>' + a + '</span><span>' + b + '</span></div>';
     const L = [];
+    // 31/12/2026 (Laurent, captures « Résumé de votre devis ») : devis accepté repris ligne par ligne, comme sur Hiflow.
+    const detaille = x.devis?.complet ? x.devis : null;
     if (dv) L.push('<div class="petit">📄 Montants de ton devis Hiflow n° ' + esc(dv.n) + ' (' + (dv.accepte ? 'accepté' : 'envoyé, en attente') + ')' + (dv.total != null ? ' — total ' + esc(euros(dv.total)) : '') + '</div>');
-    L.push(row('Prestation', esc(euros(r.prestation)), 'gras'));
-    if (frais.length) { L.push(row(dv ? '+ Frais remboursés (devis)' : '+ Remboursements prévus', esc(frais.map(([k, v]) => (FRAIS[k.toLowerCase()] || k) + ' ' + euros(v)).join(' · ')))); L.push(row('− Frais avancés (remboursés après)', '− ' + esc(euros(r.fraisAvances)))); }
+    L.push(row(detaille ? 'Prestation (HT)' : 'Prestation', esc(euros(r.prestation)), 'gras'));
+    if (detaille) { detaille.lignes.forEach(([nom, v]) => L.push(row(esc(nom), esc(euros(v))))); L.push(row('Total du devis (HT)', esc(euros(detaille.total)), 'gras')); }
+    else if (frais.length) { L.push(row(dv ? '+ Frais remboursés (devis)' : '+ Remboursements prévus', esc(frais.map(([k, v]) => (FRAIS[k.toLowerCase()] || k) + ' ' + euros(v)).join(' · ')))); L.push(row('− Frais avancés (remboursés après)', '− ' + esc(euros(r.fraisAvances)))); }
     if (m.kind === 'acceptee' && m.platform === 'Hiflow' && !dv) L.push(row('Frais du devis Hiflow', '<span class="doux">montant du devis non lu</span>'));
     const nets = netsMission(m, r, x);
     if (!nets) { if (r.peageCharge > 0) L.push(row('− Péage à ta charge', '− ' + esc(euros(r.peageCharge)))); else if (r.peageAbsent) L.push(row('− Péage à ta charge', '<span class="rentaManque">en calcul</span>')); }
@@ -3425,15 +3428,19 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     if (x.devis?.transports != null) {
       // Missions enchaînées : au même endroit, aucun transport à prévoir entre les deux.
       const surPlace = [['Aller', x.aller], ['Retour', x.retour]].filter(([, b]) => b?.liaison && b.prix === 0).map(([c, b]) => c + ' : sur place, aucun transport avec la ' + nomLiee(b.liaison));
-      L.push(row('Transports (devis)' + (surPlace.length ? '<br><small class="doux">' + esc(surPlace.join(' · ')) + '</small>' : ''), '− ' + esc(euros(x.devis.transports))));
+      if (!detaille) L.push(row('Transports (devis)', '− ' + esc(euros(x.devis.transports))));
+      if (surPlace.length) L.push('<div class="rentaNote">✅ ' + esc(surPlace.join(' · ')) + '</div>');
     } else L.push(transport('Aller', x.aller, 'aller'), transport('Retour', x.retour, 'retour'));
-    if (!x.rembourse && r.rembTransport && x.transports) L.push(row('↳ Couvert par le remboursement prévu', '+ ' + esc(euros(Math.min(r.rembTransport, x.transports))), 'sub'));
+    if (!detaille && !x.rembourse && r.rembTransport && x.transports) L.push(row('↳ Couvert par le remboursement prévu', '+ ' + esc(euros(Math.min(r.rembTransport, x.transports))), 'sub'));
     L.push(row('− Cotisations (' + String(r.taux).replace('.', ',') + ' %)', '− ' + esc(euros(r.cotisations))));
     let couleur = x.net <= 0 ? 'ko' : x.borne === 'mieux' ? '' : rentableOk(x) ? 'ok' : 'ko';
     if (nets) {
       couleur = '';
       // 31/12/2026 (Laurent : présentation 2, « sépare avec péages et sans péage ») : un encadré par route.
-      for (const [titre, c] of [['Avec péage', nets.avec], ['Sans péage', nets.sans]]) {
+      // Devis accepté avec péage à 0 € : la route sans péage est celle prévue, elle passe en premier.
+      const prevuSans = !!(detaille && !(detaille.peage > 0) && nets.sans);
+      const ordre = [['Avec péage', nets.avec], ['Sans péage', nets.sans]];
+      for (const [titre, c] of prevuSans ? ordre.reverse() : ordre) {
         if (!c) continue;
         const e = c.estime, sans = titre === 'Sans péage';
         const carbDu = CALC.carburantACharge(m) || m.platform === 'DeliveryCar';
@@ -3444,7 +3451,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
           { type: 'cotisations', nom: 'Cotisations', v: r.cotisations, texte: euros(r.cotisations), note: 'à ta charge' }];
         const autres = Math.round((r.prestation - r.cotisations - e.total - e.net) * 100) / 100;
         if (autres > 0.01) postes.push({ type: 'autres', nom: 'Coût au km', v: autres, texte: euros(autres), note: 'à ta charge' });
-        L.push(carteRoute(titre, Math.round(c.km) + ' km · ' + esc(duree(c.minutes / 60)), r.prestation, postes, { valeur: e.net, borne: e.borne, parHeure: e.parHeure }, c.interdit) +
+        L.push(carteRoute(titre, (sans && prevuSans ? 'prévu au devis (péage 0 €) · ' : '') + Math.round(c.km) + ' km · ' + esc(duree(c.minutes / 60)), r.prestation, postes, { valeur: e.net, borne: e.borne, parHeure: e.parHeure }, c.interdit) +
           '<div class="rentaApres">Après remboursements : ' + esc((PREFIXE_NET[c.borne] + euros(c.net)).trim()) + '</div>' +
           (c.interdit ? '<div class="rentaNote rentaManque">⚠️ MED n’accepte pas cette route sans péage (plus longue ou plus lente) : pénalités possibles.</div>' : ''));
       }

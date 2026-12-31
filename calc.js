@@ -267,7 +267,14 @@
     if (!f || m.platform !== 'Hiflow' || !f.devis_numero || !(m.kind === 'acceptee' || Number(f.devis_accepte) === 1)) return null;
     const somme = re => { const v = Object.entries(f).filter(([k]) => !/^(devis|facture|prix|distance)_|_fiche$/.test(k) && re.test(k)).map(([, x]) => n(x)).filter(x => x !== null);
       return v.length ? arr(v.reduce((s, x) => s + x, 0)) : null; };
-    return { numero: f.devis_numero, transports: somme(TRANSPORT), carburant: somme(/carburant|fuel|essence|gazole|gasoil|recharge/i), peage: somme(RE_PEAGE) };
+    // Les lignes à 0 € ne sont pas enregistrées : elles ne valent 0 que si prestation + lignes lues = total du devis.
+    const lues = Object.entries(f).filter(([k]) => !/^(devis|facture|prix|distance)_|_fiche$/.test(k)).map(([k, x]) => [k, n(x)]).filter(([, x]) => x !== null);
+    const total = n(f.devis_total), complet = total !== null && n(m.fee) !== null && Math.abs(n(m.fee) + lues.reduce((s, [, x]) => s + x, 0) - total) < 0.01;
+    const postes = [['Transport', k => TRANSPORT.test(k) && !/^(taxi|vtc)$/i.test(k)], ['Taxi', k => /^(taxi|vtc)$/i.test(k)], ['Carburant', k => /carburant|fuel|essence|gazole|gasoil|recharge/i.test(k)],
+      ['Péage', k => RE_PEAGE.test(k)], ['Frais exceptionnels', k => RE_INCLUS.test(k)]];
+    const pris = new Set(), lignes = postes.map(([nom, ok]) => { const v = lues.filter(([k]) => !pris.has(k) && ok(k)); v.forEach(([k]) => pris.add(k)); return [nom, arr(v.reduce((s, [, x]) => s + x, 0))]; });
+    const autres = arr(lues.filter(([k]) => !pris.has(k)).reduce((s, [, x]) => s + x, 0)); if (autres) lignes.push(['Autres frais', autres]);
+    return { numero: f.devis_numero, total, complet, lignes, transports: somme(TRANSPORT), carburant: somme(/carburant|fuel|essence|gazole|gasoil|recharge/i), peage: somme(RE_PEAGE) };
   }
   function rentabiliteReelle(r, { aller = null, retour = null, devis = null } = {}) {
     if (!r || !r.connu) return { connu: false };

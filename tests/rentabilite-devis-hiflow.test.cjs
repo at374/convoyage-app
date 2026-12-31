@@ -31,3 +31,9 @@ test('livraison puis reprise au même endroit : la seconde mission est liée à 
   assert.equal(CALC.missionsLiees(a, [a, b], lieu, dom, km).apres, b);
   assert.equal(CALC.missionsLiees(b, [a, b], lieu, dom, km).avant, a);
 });
+test('détail du devis comme sur Hiflow : les lignes à 0 € seulement si le total concorde', () => {
+  const d = CALC.devisHiflow(m);
+  assert.equal(d.complet, true);
+  assert.deepEqual(d.lignes, [['Transport', 2], ['Taxi', 0], ['Carburant', 12], ['Péage', 0], ['Frais exceptionnels', 0]]);
+  assert.equal(CALC.devisHiflow({ ...m, fees: { ...m.fees, devis_total: 70 } }).complet, false);
+});
