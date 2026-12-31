@@ -16,7 +16,7 @@ window.__prixFiltrer = async function ({ missions, reglages, home }) {
 };
 
 // Aller (domicile → prise en charge) et retour (livraison → domicile) d'une mission, avec le moins cher des prix connus.
-window.__prixChercher = async function ({ mission: m, home, carte }) {
+window.__prixChercher = async function ({ mission: m, home, carte, marche, trottinette }) {
   const G = window.CPGeo, C = window.CPCalc, Hub = window.CPTransportHub;
   window.CP_CARTE_SNCF = () => carte;
   for (const cote of ['origin', 'destination']) {
@@ -43,7 +43,7 @@ window.__prixChercher = async function ({ mission: m, home, carte }) {
   let router = null;
   try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: fetch.bind(window), maxRequests: 60, intervalMs: 1100 }), {}); } catch (_) { }
   await new Promise(fin => {
-    const session = Hub.createSession({ tasks, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: 3.5, timeoutMs: 35000,
+    const session = Hub.createSession({ tasks, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: marche || 3.5, scooter: trottinette || null, timeoutMs: 35000,
       providers: Hub.makeProviders(window, { fetcher: fetch.bind(window), regionalEndpoint: window.CP_REGIONAL_ROUTING_ENDPOINT, nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {} }),
       onUpdate: (label, v) => { vues.set(label, v); if (tasks.every(t => vues.get(t.label)?.done)) setTimeout(() => { session.dispose(); fin(); }, 0); } });
     setTimeout(() => { session.dispose(); fin(); }, 120000);
@@ -56,6 +56,8 @@ window.__prixChercher = async function ({ mission: m, home, carte }) {
       if (p) j.price = p;
     }
     res[cote] = C.meilleurBillet(trajets); res.cherche.push(cote);
+    // Comptes seulement : trajets trouvés et trajets avec un prix.
+    (res.diag = res.diag || {})[cote] = { trajets: trajets.length, prix: trajets.filter(j => ['verified', 'free', 'plafond'].includes(j.price?.status)).length };
   }
   return res;
 };

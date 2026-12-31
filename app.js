@@ -3248,18 +3248,52 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   let billetsSession = null;
   const domicileRenta = () => domicilePrecis() || RT.domicile(etat.reglages);
   const sigBillets = m => [m.pickup_start, m.pickup_end, m.delivery_end || m.delivery_start, adresse(m, 'origin'), adresse(m, 'destination'), domicileRenta()?.lat, domicileRenta()?.lon ?? domicileRenta()?.lng, liees(m).avant?.external_id, liees(m).apres?.external_id, 'ter2026'].join('|');
-  const billetsAuto = m => { const v = (lireLocal(CLE_BILLETS, {}) || {})[missionTiming(m).key]; return v && v.sig === sigBillets(m) && Date.now() - v.le < 6 * 3600000 ? v : null; };
+  const billetsTel = m => { const v = (lireLocal(CLE_BILLETS, {}) || {})[missionTiming(m).key]; return v && v.sig === sigBillets(m) && Date.now() - v.le < 6 * 3600000 ? v : null; };
+  // 31/12/2026 (Laurent : « oui on ne cherche que celles des filtres ») : pour Hiflow et DriiveMe, le serveur cherche les
+  // prix (table prix_transports_missions). Ils ne valent que pour la même mission, le même domicile et la même carte, et
+  // jamais quand une mission acceptée précède ou suit (le trajet ne part alors pas du domicile).
+  let prixServeur = null, prixServeurLu = 0, prixServeurDernier = 0;
+  const auServeur = m => ['Hiflow', 'DriiveMe'].includes(m.platform) && m.kind === 'disponible' && !liees(m).avant && !liees(m).apres;
+  function billetsDuServeur(m) {
+    const v = prixServeur?.get(m.platform + '|' + m.external_id), b = v?.billets, x = b?.ref, home = domicileRenta();
+    if (!x || !home || !auServeur(m) || !(Date.now() - Date.parse(v.calcule_le) < 30 * 3600000)) return null;
+    const t = s => Date.parse(s || '') || 0;
+    if (t(x.debut) !== t(m.pickup_start) || t(x.fin) !== t(m.delivery_end || m.delivery_start)) return null;
+    if (Math.abs(x.lat - home.lat) > 0.005 || Math.abs(x.lng - (home.lon ?? home.lng)) > 0.005) return null;
+    if ((x.carte || null) !== (window.CP_CARTE_SNCF?.() || null)) return null;
+    return b;
+  }
+  async function lirePrixServeur() {
+    if (!api?.connecte || !api.requete || Date.now() - prixServeurLu < 180000) return;
+    prixServeurLu = Date.now();
+    try {
+      const l = await api.requete('prix_transports_missions?select=platform,external_id,billets,calcule_le&order=calcule_le.desc&limit=1000');
+      if (!Array.isArray(l)) return;
+      prixServeur = new Map(l.map(v => [v.platform + '|' + v.external_id, v])); prixServeurDernier = Date.parse(l[0]?.calcule_le || '') || 0;
+      document.querySelectorAll('[data-renta]').forEach(z => { const m = (etat.missions || []).find(x => missionTiming(x).key === z.dataset.renta); if (m && billetsDuServeur(m)) z.innerHTML = tuilesRenta(rentaReelle(m, renta(m)), m, renta(m)); });
+    } catch (e) { prixServeurLu = Date.now() - 120000; }
+  }
+  // Ce que le téléphone a cherché passe devant, le serveur complète les côtés qu'il n'a pas.
+  const billetsAuto = m => {
+    const t = billetsTel(m), s = billetsDuServeur(m);
+    return t && s ? { ...t, aller: t.aller || s.aller, retour: t.retour || s.retour, cherche: [...new Set([...(t.cherche || []), ...(s.cherche || [])])] } : t || s;
+  };
   const etatBillet = (m, cote) => billetsSession?.cle === missionTiming(m).key && billetsSession.cotes.includes(cote) ? 'recherche en cours…' : billetsAuto(m)?.cherche?.includes(cote) ? 'prix non disponible' : 'à chercher';
   function arreterBillets() { const s = billetsSession; billetsSession = null; if (!s) return; clearTimeout(s.max); s.session?.dispose(); }
   // 31/12/2026 (Laurent : « oui ») : les prix des transports des missions affichées sont cherchés tout seuls, une mission
   // à la fois, seulement quand l'application est à l'écran, qu'aucune fiche n'est ouverte et que la liste ne défile pas.
   const billetsEssayes = new Map();
   function billetsDeLaListe() {
-    if (document.hidden || billetsSession || $('feuille')?.hidden === false || performance.now() - dernierDefilement < 1500) return;
+    if (document.hidden) return;
+    lirePrixServeur();
+    if (billetsSession || $('feuille')?.hidden === false || performance.now() - dernierDefilement < 1500) return;
     const maintenant = Date.now();
+    // Serveur en panne (rien de calculé depuis 6 h) : le téléphone reprend la recherche.
+    const serveurActif = maintenant - prixServeurDernier < 6 * 3600000;
     const cles = [...document.querySelectorAll('[data-renta]')].slice(0, 30).map(z => z.dataset.renta).filter(c => !(maintenant - billetsEssayes.get(c) < 900000));
     for (const cle of cles) {
       const m = (etat.missions || []).find(x => missionTiming(x).key === cle);
+      if (m && serveurActif && auServeur(m)) continue;
       billetsEssayes.set(cle, maintenant);
       if (!m || !(Date.parse(m.pickup_start || '') > maintenant) || billetsAuto(m) || CALC.devisHiflow(m)?.transports != null) continue;
       chercherBillets(m).catch(e => console.warn('Rentabilité : recherche de la liste', e.message));
@@ -3269,7 +3303,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   if (typeof window !== 'undefined' && typeof window.setInterval === 'function' && typeof document.querySelectorAll === 'function') window.setInterval(billetsDeLaListe, 5000);
   async function chercherBillets(m, depuis) {
     const cle = missionTiming(m).key, Hub = window.CPTransportHub;
-    if (billetsSession?.cle === cle || !Hub?.createSession || billetsAuto(m)) return;
+    const s = billetsDuServeur(m);
+    if (billetsSession?.cle === cle || !Hub?.createSession || billetsTel(m) || (s && (s.cherche || []).every(c => s[c]))) return;
     arreterBillets();
     const debut = Date.parse(m.pickup_start || ''), home = domicileRenta();
     if (!home || !(debut > Date.now())) return;

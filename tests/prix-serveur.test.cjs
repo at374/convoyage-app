@@ -1,0 +1,37 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
+const lire = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const app = lire('app.js'), job = lire('server/prix-serveur/run.cjs'), flux = lire('.github/workflows/prix-transports-serveur.yml');
+
+function fonctions({ liees = {}, home = { lat: 45.9, lng: 6.1 }, carte = 'illico_liberte', local = null } = {}) {
+  const src = app.slice(app.indexOf('  const billetsTel = '), app.indexOf('  const etatBillet = '));
+  return new Function('liees', 'domicileRenta', 'window', 'lireLocal', 'CLE_BILLETS', 'missionTiming', 'sigBillets', 'api', 'document', 'etat',
+    src + '; return { billetsAuto, billetsDuServeur, charger: l => { prixServeur = new Map(l.map(v => [v.platform + "|" + v.external_id, v])); } };')(
+    () => liees, () => home, { CP_CARTE_SNCF: () => carte }, () => (local ? { k: local } : {}), 'c', () => ({ key: 'k' }), () => 's', null, null, {});
+}
+const m = { platform: 'Hiflow', external_id: '1', kind: 'disponible', pickup_start: '2027-01-06T08:00:00+00:00', delivery_end: '2027-01-06T12:00:00+00:00' };
+const ligne = () => ({ platform: 'Hiflow', external_id: '1', calcule_le: new Date().toISOString(),
+  billets: { aller: { prix: 5 }, retour: null, cherche: ['aller', 'retour'], ref: { debut: m.pickup_start, fin: m.delivery_end, lat: 45.9, lng: 6.1, carte: 'illico_liberte' } } });
+
+test('les prix du serveur servent pour la même mission, le même domicile et la même carte', () => {
+  const f = fonctions(); f.charger([ligne()]);
+  assert.equal(f.billetsAuto(m).aller.prix, 5);
+  assert.equal(f.billetsAuto({ ...m, pickup_start: '2027-01-07T08:00:00+00:00' }), null);
+  assert.equal(f.billetsAuto({ ...m, platform: 'Otoqi' }), null);
+});
+test('jamais quand le domicile, la carte ou les missions liées diffèrent', () => {
+  for (const o of [{ home: { lat: 45.1, lng: 5.7 } }, { carte: null }, { liees: { avant: { external_id: '9' } } }]) {
+    const f = fonctions(o); f.charger([ligne()]); assert.equal(f.billetsAuto(m), null);
+  }
+});
+test('le téléphone complète sans effacer ce que le serveur a trouvé', () => {
+  const f = fonctions({ local: { sig: 's', le: Date.now(), aller: null, retour: { prix: 7 }, cherche: ['retour'] } }); f.charger([ligne()]);
+  const v = f.billetsAuto(m);
+  assert.equal(v.aller.prix, 5); assert.equal(v.retour.prix, 7);
+});
+test('journaux publics : la tâche serveur n’affiche que des nombres, la clé reste hors du navigateur', () => {
+  const sorties = job.match(/console\.\w+\([^\n]*/g);
+  assert.equal(sorties.length, 3);
+  assert.ok(!/page\.evaluate\([^\n]*CLE/.test(job) && !/CLE/.test(lire('server/prix-serveur/page.js')));
+  assert.match(flux, /workflow_run/);
+});
