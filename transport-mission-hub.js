@@ -9293,7 +9293,10 @@ function render(host,v,walkMaxKm){
  restoreScroll();
 }
 
-const trajetsEnregistres=v=>v?cartesDeLaListe(enforceWalkingLimit(v),null)||[]:[];
+// Un trajet enregistré avant l'ajout d'un tarif est relu avec les grilles actuelles (un prix déjà trouvé est gardé).
+const prixActuel=j=>{if(['verified','free','plafond'].includes(j?.price?.status))return j;
+ const p=priceOf(j,root.CPTransportFareGrids?.fareFor);return p.status==='verified'||p.status==='free'?{...j,price:p}:j;};
+const trajetsEnregistres=v=>v?(cartesDeLaListe(enforceWalkingLimit(v),null)||[]).map(prixActuel):[];
 const api={VERSION,trajetsEnregistres,isSncfLeg,releveBloc,releveTexte,relevePrix,terChains,terText,completeTerPrice,mappyUrl,setMesPrix,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,scheduleSourceCandidatesForLeg,dayScheduleForLeg,flixbusCityId,flixbusSearchUrl,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;

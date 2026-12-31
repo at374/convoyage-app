@@ -1114,7 +1114,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     if (m.kind !== 'acceptee') return m;
     const timing = missionTiming(m);
     const copy = {...timing.original, pickup_start:timing.pickup, delivery_end:timing.planned,
-      delivery_start:null};
+      // Sans arrivée réelle connue, le début du créneau de livraison reste l'heure la plus tôt possible.
+      delivery_start:timing.planned?null:timing.original.delivery_start||null};
     Object.defineProperty(copy,'_cpTimingOriginal',{value:timing.original});
     return copy;
   }
@@ -2162,14 +2163,18 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   const limitesAcces = () => { const pied = Number(lireLocal('cp_marche_max_km', 3.5)) || 3.5; return { pied, trot: trotCochee() ? Number(lireLocal('cp_trot_max_km', 10)) || 10 : pied }; };
   const trotSession = () => (trotCochee() ? { enabled: true, maxKm: limitesAcces().trot, speedKmh: Number(lireLocal('cp_trot_vitesse_kmh', 15)) || 15 } : null);
   const accesPossible = j => (j?.legs || []).every(l => l.kind !== 'walk' || !(Number(l.distanceMeters) > limitesAcces().trot * 1000));
+  // 31/12/2026 (contrôle) : la limite à pied vaut pour l'ensemble du trajet, comme dans la vue des transports.
+  const marcheTotale = j => (j?.legs || []).reduce((a, l) => a + (l.kind === 'walk' ? Number(l.distanceMeters) || 0 : 0), 0);
+  const tropDeMarche = j => !trotCochee() && marcheTotale(j) > limitesAcces().pied * 1000;
   function marcheHtml(j) {
     const vit = Number(lireLocal('cp_trot_vitesse_kmh', 15)) || 15, max = limitesAcces().trot;
     const km = m => (m / 1000).toFixed(1).replace('.', ','), nom = x => x?.name || (typeof x === 'string' ? x : '');
     const ligne = (m, s, ou, env) => '<span class="mjMarche">🚶 <b>' + (env ? '≈ ' : '') + km(m) + ' km à pied</b> (≈ ' + Math.round((s > 0 ? s : m / 1.25) / 60) + ' min)' + (ou ? ' · ' + esc(ou) : '') +
       (trotCochee() ? '<br>🛴 ou ≈ ' + Math.max(1, Math.round(m / 1000 / vit * 60)) + ' min en trottinette' + (m > max * 1000 ? ' (au-delà de ta distance réglée, ' + max + ' km)' : '') : '') + '</span>';
     const marches = (j?.legs || []).filter(l => l.kind === 'walk' && Number(l.distanceMeters) >= 1000);
-    if (marches.length) return marches.map(l => ligne(Number(l.distanceMeters), Number(l.durationSeconds), [nom(l.from), nom(l.to)].filter(Boolean).join(' → '), l.estimated)).join('');
-    return Number(j?.walkMeters) >= 1000 ? ligne(Number(j.walkMeters), 0, 'au total sur le trajet') : '';
+    const total = tropDeMarche(j) ? '<span class="mjMarche">⚠️ Marche totale ' + km(marcheTotale(j)) + ' km, au-delà de ' + String(limitesAcces().pied).replace('.', ',') + ' km : taxi ou VTC à prévoir</span>' : '';
+    if (marches.length) return marches.map(l => ligne(Number(l.distanceMeters), Number(l.durationSeconds), [nom(l.from), nom(l.to)].filter(Boolean).join(' → '), l.estimated)).join('') + total;
+    return total || (Number(j?.walkMeters) >= 1000 ? ligne(Number(j.walkMeters), 0, 'au total sur le trajet') : '');
   }
   // 26/12/2026 : quand le transport trouvé ne part que le lendemain de la livraison, la nuit se passe au point de départ.
   const jourDepartNuit = x => new Date(x).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', timeZone: 'Europe/Paris' });
@@ -2385,7 +2390,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const t = pl.trajets[k], a = actifs.get(k); if (!a) return;
       const ok = [...(v.picks || []).map(p => p.journey), ...(v.others || [])].filter(x => (x?.feasible || x?.scheduled || x?.toVerify) && dansCreneau(x, t) && accesPossible(x));
       // Trajet confirmé d'abord, puis le moins cher au prix prouvé, puis le plus court.
-      ok.sort((x, y) => (y.feasible ? 1 : 0) - (x.feasible ? 1 : 0) || (x.toVerify ? 1 : 0) - (y.toVerify ? 1 : 0) || (euroVerifie(x) ?? 1e6) - (euroVerifie(y) ?? 1e6) || (Date.parse(x.arrival) - Date.parse(x.departure)) - (Date.parse(y.arrival) - Date.parse(y.departure)));
+      ok.sort((x, y) => tropDeMarche(x) - tropDeMarche(y) || (y.feasible ? 1 : 0) - (x.feasible ? 1 : 0) || (x.toVerify ? 1 : 0) - (y.toVerify ? 1 : 0) || (euroVerifie(x) ?? 1e6) - (euroVerifie(y) ?? 1e6) || (Date.parse(x.arrival) - Date.parse(x.departure)) - (Date.parse(y.arrival) - Date.parse(y.departure)));
       const vus = new Set(), distincts = ok.filter(x => { const c = Math.round(Date.parse(x.departure) / 300000) + '|' + Math.round(Date.parse(x.arrival) / 300000); if (vus.has(c)) return false; vus.add(c); return true; });
       if (ok[0]) { t.verif = { etat: 'recherche', journey: ok[0], autres: distincts.slice(1) }; if (!a.grace) a.grace = setTimeout(() => conclure(k), APRES_RESULTAT); maj(); }
       if (!v.done) return;
@@ -3230,7 +3235,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const transport = (nom, b, cote) => {
       if (!b) return row(nom, '<span class="rentaManque">' + (cote === 'aller' && depuis ? 'voir la jonction' : 'à chercher') + '</span>');
       const detail = [b.lignes.slice(0, 3).join(' + '), b.depart ? fmtDate(b.depart) : ''].filter(Boolean).join(' · ');
-      return row(nom + (detail ? '<br><small class="doux">' + esc(detail) + '</small>' : ''), (x.rembourse ? '' : '− ') + (b.plafond ? 'au plus ' : '') + esc(euros(b.prix)) + (b.aConfirmer ? ' <span class="petit">à confirmer</span>' : '') + (x.rembourse ? ' <span class="petit">remboursé</span>' : ''));
+      return row(nom + (detail ? '<br><small class="doux">' + esc(detail) + '</small>' : ''), (x.rembourse ? '' : '− ') + (b.plafond ? 'au plus ' : '') + esc(euros(b.prix)) + (b.aConfirmer ? ' <span class="petit">à confirmer</span>' : '') + (b.trajetAConfirmer ? ' <span class="petit rentaManque">trajet à confirmer</span>' : '') + (x.rembourse ? ' <span class="petit">remboursé</span>' : ''));
     };
     L.push(transport('Aller', x.aller, 'aller'), transport('Retour', x.retour, 'retour'));
     if (!x.rembourse && r.rembTransport && x.transports) L.push(row('↳ Couvert par le remboursement prévu', '+ ' + esc(euros(Math.min(r.rembTransport, x.transports))), 'sub'));

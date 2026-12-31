@@ -10,12 +10,15 @@ const renta = m => C.rentabiliteComplete(m, { taux_cotisations: 20 }, { approche
 
 test('billet retenu : le moins cher dont le prix est connu et le trajet valable', () => {
   const b = C.meilleurBillet([
-    trajet(9), trajet(4, { feasible: false }), trajet(3, { latenessMinutes: 10 }),
+    trajet(9), trajet(3, { latenessMinutes: 10 }),
     trajet(2, { departure: '2000-01-01T08:00:00Z' }), { ...trajet(1), price: { status: 'a_confirmer', amounts: {} } },
     { ...trajet(1), price: { status: 'verified', amounts: { CHF: 1 } } }, trajet(5)]);
   assert.equal(b.prix, 5);
   assert.deepEqual(b.lignes, ['Car T75']);
   assert.equal(C.meilleurBillet([]), null);
+  // Un trajet confirmé passe devant un moins cher non confirmé ; seul, ce dernier est gardé et signalé.
+  assert.equal(C.meilleurBillet([trajet(4, { feasible: false }), trajet(5)]).prix, 5);
+  assert.equal(C.meilleurBillet([trajet(4, { feasible: false })]).trajetAConfirmer, true);
 });
 
 test('tous les prix connus : net exact', () => {

@@ -28,3 +28,8 @@ test('trottinette non cochée : ni proposée, ni utilisée au-delà de 3,5 km', 
   assert.doesNotMatch(html({ legs: [{ kind: 'walk', distanceMeters: 2700, durationSeconds: 2100 }] }), /trottinette/);
   assert.equal(possible({ legs: [{ kind: 'walk', distanceMeters: 3600 }] }), false);
 });
+
+test('trottinette non cochée : la marche totale au-delà de 3,5 km est signalée', () => {
+  const [html] = avec(false);
+  assert.match(html({ legs: [{ kind: 'walk', distanceMeters: 3200 }, { kind: 'transit' }, { kind: 'walk', distanceMeters: 3000 }] }), /Marche totale 6,2 km, au-delà de 3,5 km/);
+});

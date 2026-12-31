@@ -30,10 +30,21 @@
   function debut(m) { const t = Date.parse(m.pickup_start || ''); return Number.isFinite(t) ? t : null; }
   // Fin de mission : heure de livraison fournie, sinon prise en charge + durée estimée (signalée).
   function fin(m) {
-    const t = Date.parse(m.delivery_end || m.delivery_start || ''); if (Number.isFinite(t)) return { t, estimee: false };
+    const t = Date.parse(m.delivery_end || ''); if (Number.isFinite(t)) return { t, estimee: false };
+    if (Number.isFinite(Date.parse(m.delivery_start || ''))) return finCreneau(m);
     const dureeMission = n(m.duree_h);
     const d = debut(m), h = dureeMission > 0 ? dureeMission : C.dureeEstimee(m).heures; if (d != null && h) return { t: d + h * H, estimee: true };
     return null;
+  }
+  // 31/12/2026 (contrôle demandé par Laurent) : « delivery_start » est l'ouverture du créneau de livraison, souvent
+  // égale à l'heure de prise en charge (Otoqi). La mission ne peut pas finir avant d'avoir roulé.
+  function finCreneau(m) {
+    const ouverture = Date.parse(m.delivery_start || ''), echeance = Date.parse(m.delivery_end || ''), d = Date.parse(m.pickup_start || '');
+    const km = n(m.distance_km), h = n(m.duree_h) || (km > 0 ? km / C.VITESSE_CONDUITE + 0.5 : null);
+    // Une prise en charge à minuit est une date de disponibilité, pas un départ à minuit.
+    const roule = Number.isFinite(d) && h > 0 && heureMinute(d) !== '00:00' ? d + h * H : null;
+    if (roule == null || roule <= ouverture) return { t: ouverture, estimee: false };
+    return { t: Number.isFinite(echeance) && echeance >= ouverture ? Math.min(roule, echeance) : roule, estimee: true };
   }
   function domicile(reglages) {
     const r = reglages || {}; const lat = n(r.domicile_lat), lng = n(r.domicile_lng);
@@ -150,8 +161,7 @@
     return {t:at,confirme:false};
   }
   function finPourChaine(m,options={}) {
-    const explicite=Date.parse(m.delivery_start||'');
-    if(Number.isFinite(explicite))return {t:explicite,estimee:false};
+    if(Number.isFinite(Date.parse(m.delivery_start||'')))return finCreneau(m);
     const debutMs=Date.parse(m.pickup_start||''),finRetrait=Date.parse(m.pickup_end||m.pickup_start||''),echeance=Date.parse(m.delivery_end||'');
     if(!Number.isFinite(debutMs)||!Number.isFinite(echeance))return fin(m);
     const heure=heureMinute;

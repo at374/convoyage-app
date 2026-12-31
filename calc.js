@@ -138,12 +138,12 @@
     for (const j of trajets || []) {
       const p = j && j.price, a = p && p.amounts;
       if (!p || !['free', 'verified', 'plafond'].includes(p.status) || !a || Object.keys(a).length !== 1 || !Number.isFinite(a.EUR)) continue;
-      if (!(j.feasible || j.scheduled || j.toVerify) || j.latenessMinutes > 0 || !(Date.parse(j.departure) > maintenant)) continue;
+      if (j.latenessMinutes > 0 || !(Date.parse(j.departure) > maintenant)) continue;
       const minutes = Number.isFinite(j.durationMinutes) ? j.durationMinutes : Math.ceil((Date.parse(j.arrival) - Date.parse(j.departure)) / 60000);
       const lignes = [...new Set((j.legs || []).filter(l => l.kind !== 'walk' && l.kind !== 'scooter').map(l => [l.mode, l.line].filter(Boolean).join(' ')).filter(Boolean))];
-      bons.push({ prix: a.EUR, plafond: p.status === 'plafond', aConfirmer: /à confirmer/i.test(p.label || ''), minutes: Number.isFinite(minutes) ? minutes : null, lignes, depart: j.departure });
+      bons.push({ prix: a.EUR, plafond: p.status === 'plafond', aConfirmer: /à confirmer/i.test(p.label || ''), minutes: Number.isFinite(minutes) ? minutes : null, lignes, depart: j.departure, trajetAConfirmer: !(j.feasible || j.scheduled || j.toVerify) });
     }
-    bons.sort((x, y) => x.prix - y.prix || (x.minutes ?? 1e9) - (y.minutes ?? 1e9));
+    bons.sort((x, y) => x.trajetAConfirmer - y.trajetAConfirmer || x.prix - y.prix || (x.minutes ?? 1e9) - (y.minutes ?? 1e9));
     return bons[0] || null;
   }
   // r : résultat de rentabiliteComplete (sert aux montants sûrs : prestation, cotisations, péage, frais).
