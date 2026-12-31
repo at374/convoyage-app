@@ -481,7 +481,7 @@
     // poche Troinex/Veyrier, cf. correctif shapeBrute ci-dessous) et corrigée. La capture silencieuse
     // (noterPeageDebug / window.__cpPeageDebug) reste en place, sans impact visuel, au cas où un futur cas
     // différent se présenterait.
-    const put = (h, ok) => { if (!zone) return; let hh = h; if (suisse) { const h2 = h.replace(/(<div class="rd gros c2">[\s\S]*?<\/div>)/, '$1' + NOTE_CH); hh = h2 !== h ? h2 : h + NOTE_CH; } zone.innerHTML = hh; LAY('péage'); };   // V290 : liseret vert/rouge à gauche de « Avec péage » supprimé
+    const put = (h, ok) => { if (!zone) return; let hh = h; if (suisse) { const h2 = h.replace(/(<div class="rd gros c2">[\s\S]*?<\/div>)/, '$1' + NOTE_CH); hh = h2 !== h ? h2 : h + NOTE_CH; } zone.innerHTML = hh; montrerClasse(zone); LAY('péage'); };   // V290 : liseret vert/rouge à gauche de « Avec péage » supprimé
     const KO = '💶 <b>Prix exact non disponible</b> pour ce trajet.<div class="rd sub"><span>Aucune estimation affichée : seuls les tarifs officiels exacts sont montrés.</span></div>';
     try {
       const A = r.pts || decode(r.polyline);
@@ -598,6 +598,13 @@
       const t = s.match(/ L · ([0-9\s]+,\d\d)\s*€/); return t ? { max: num(t[1]), min: null } : null; }
     finally { window.__cpMix = avant; }
   };
+  // 31/12/2026 (Laurent : « pour un fourgon de classe 2, choisir le prix de classe 2 ») : seul le prix utile est montré.
+  function montrerClasse(zone) {
+    if (!zone.isConnected) return;
+    let v = null; try { v = JSON.parse(document.getElementById('popVol')?.dataset?.veh || 'null'); } catch (_) { }
+    const c = window.CPCalc?.classePeage?.(v || missionActive()?.vehicle);
+    if (c && c.classe === 2 && !c.incertain) zone.dataset.classe = '2'; else delete zone.dataset.classe;
+  }
   window.CPRoutesMission = async (origin, destination, vehicule, classe = 1) => {
     const r = await window.CPRoutes.estimate({ origin, destination, mode: 'voiture' });
     let peage = 0;

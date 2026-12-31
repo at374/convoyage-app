@@ -152,8 +152,10 @@
   function classePeage(v) {
     const t = [v?.category, v?.type, v?.brand, v?.model].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const m3 = t.match(/(\d{1,2}) ?m(?:3|³)/);
-    if (/\b(master|ducato|boxer|jumper|sprinter|movano|crafter|daily|tge|maxity|interstar|nv400|camping)\b|benne|transit(?! (custom|connect))(?!.*(custom|connect))/.test(t) || (m3 && +m3[1] >= 8)) return { classe: 2, incertain: false };
-    if (/\b(kangoo|berlingo|partner|express|combo|caddy|citan|doblo|fiorino|trafic|expert|jumpy|scudo|vivaro|vito|custom|connect|proace|townstar)\b/.test(t) || (m3 && +m3[1] <= 6)) return { classe: 1, incertain: false };
+    if (/\b(master|ducato|boxer|jumper|sprinter|movano|crafter|daily|tge|maxity|interstar|nv400|camping)\b|benne|transit(?! (custom|connect|courier))(?!.*(custom|connect|courier))/.test(t)) return { classe: 2, incertain: false };
+    // Le modèle prime sur le volume annoncé : un Kangoo « 8 m³ » ou un Trafic « 12 m³ » reste en classe 1.
+    if (/\b(kangoo|berlingo|partner|express|combo|caddy|citan|doblo|fiorino|trafic|expert|jumpy|scudo|vivaro|vito|custom|connect|courier|proace|townstar)\b/.test(t) || (m3 && +m3[1] <= 6)) return { classe: 1, incertain: false };
+    if (m3 && +m3[1] >= 8) return { classe: 2, incertain: false };
     return /utilitaire|fourgon/.test(t) ? { classe: 2, incertain: true } : { classe: 1, incertain: false };
   }
   // Ce que chaque plateforme rembourse, affiché dans tous les détails de rentabilité.

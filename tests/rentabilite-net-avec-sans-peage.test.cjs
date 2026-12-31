@@ -65,3 +65,9 @@ test('frais complets déduits même remboursés : transports, péage, carburant'
   assert.equal(nets(m('DriiveMe'), rt).avec.estime.net, 80 - 32);
   assert.equal(nets(m('Hiflow')).avec.estime.borne, 'mieux');
 });
+
+test('classe de péage : le modèle prime sur le volume annoncé', () => {
+  const c = v => C.classePeage(v).classe;
+  assert.equal(c({ model: 'KANGOO VAN', category: '8m3' }), 1); assert.equal(c({ model: 'Renault Trafic', category: 'Utilitaire 12m³' }), 1);
+  assert.equal(c({ model: 'TRANSIT COURIER', category: '2m3' }), 1); assert.equal(c({ model: 'MASTER G. MASTER', category: '13m3' }), 2);
+});
