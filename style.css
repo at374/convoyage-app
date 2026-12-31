@@ -951,3 +951,11 @@ body:has(#feuille:not([hidden])) .feuilleBoite{max-height:min(88vh,calc(100vh - 
 .rentaRoutes th{font-weight:600}
 .rentaRoutes tr.net td{border-top:1px solid #8886;font-weight:700;font-size:1.1rem}
 .rentaRegle{margin-top:8px;font-size:.82rem;opacity:.85}
+/* 31/12/2026 : encadrés avec / sans péage */
+.rentaRoute{border:1px solid #8884;border-radius:10px;padding:8px 10px;margin-top:8px}
+.rentaRouteTitre{font-weight:700}.rentaRouteTitre small{font-weight:400;opacity:.75}
+.rentaSous{margin-top:6px;font-size:.82rem;opacity:.8}
+.rentaBadge{display:inline-block;border-radius:6px;padding:2px 8px;margin:2px 4px 0 0;font-size:.88rem}
+.rentaBadge.du{background:#fde2e2;color:#8a1c1c}.rentaBadge.rendu{background:#d9f2dc;color:#14521f}
+.rentaTotal{margin-top:8px;border-top:1px solid #8886;padding-top:4px}
+.rentaNet{font-size:1.15rem;font-weight:700}.rentaNet.ok{color:#178a3a}.rentaNet.ko{color:#c62828}
