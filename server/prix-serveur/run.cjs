@@ -104,7 +104,7 @@ async function main() {
             const billets = await Promise.race([page.evaluate(a => window.__prixChercher(a), { mission: m, home, carte, marche, trottinette }),
               new Promise((_, ko) => setTimeout(() => ko(new Error('trop long')), 200000).unref())]);
             for (const [c, d] of Object.entries(billets.diag || {})) { const k = bilan.cotes[c] = bilan.cotes[c] || { cherches: 0, sansTrajet: 0, sansPrix: 0, avecPrix: 0 }; k.cherches++; k[!d.trajets ? 'sansTrajet' : !d.prix ? 'sansPrix' : 'avecPrix']++; }
-            delete billets.diag;
+            // Le détail (moteurs muets) reste dans la base privée, jamais dans les journaux.
             // Repères que l'application compare avant d'utiliser ces prix.
             billets.ref = { debut: m.pickup_start, fin: m.delivery_end || m.delivery_start || null, lat: home.lat, lng: home.lng, carte };
             await ecrire({ user_id: r.user_id, platform: m.platform, external_id: String(m.external_id), signature: sig, billets, calcule_le: new Date().toISOString() });

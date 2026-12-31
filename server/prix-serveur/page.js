@@ -57,7 +57,9 @@ window.__prixChercher = async function ({ mission: m, home, carte, marche, trott
     }
     res[cote] = C.meilleurBillet(trajets); res.cherche.push(cote);
     // Comptes seulement : trajets trouvés et trajets avec un prix.
-    (res.diag = res.diag || {})[cote] = { trajets: trajets.length, prix: trajets.filter(j => ['verified', 'free', 'plafond'].includes(j.price?.status)).length };
+    (res.diag = res.diag || {})[cote] = { trajets: trajets.length, prix: trajets.filter(j => ['verified', 'free', 'plafond'].includes(j.price?.status)).length,
+      erreurs: Object.entries(v?.extraSession?.errors || {}).slice(0, 25).map(([k, e]) => k + ' : ' + String(e).slice(0, 80)),
+      sources: [...new Set((v?.extraSession?.items || []).map(j => j.source || (j.sources || [])[0] || '?'))].slice(0, 10) };
   }
   return res;
 };
