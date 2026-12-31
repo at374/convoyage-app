@@ -8,7 +8,7 @@
 'use strict';
 // Entrées vérifiées uniquement. Laisser vide plutôt qu'approximatif.
 const GRIDS=[
- {"network":"Cars Région (départements AURA)","operatorPattern":"^Cars\\s+R[ée]gion\\s+(?:Ain|Allier|Ard[èe]che|Cantal|Dr[ôo]me|Is[èe]re|Haute[- ]Loire|Puy[- ]de[- ]D[ôo]me|Haute[- ]Savoie)$","modes":["Bus","Car"],"amount":4,"currency":"EUR","product":"1 voyage plein tarif Proximité, 3 h; hors Express, saisonnières, transfrontalières et lignes à tarif particulier","validityMinutes":180,"validFrom":"2027-01-01","validUntil":"2027-12-31","checkedAt":"2026-12-30","source":"https://www.laregionvoustransporte.fr/cars-region/titres-et-tarifs-cars-region/","flat":true,"excludeLines":"(?:^X\\d|express|scolaire|transaltitude|transfront|balad|brev|giffre|^27[24]$|^Y(?:0[234]|8[1-6]|9[1-4])$|^L(?:17|20|40)$)"},
+ {"network":"Cars Région (départements AURA)","operatorPattern":"^Cars\\s+R[ée]gion\\s+(?:Ain|Allier|Ard[èe]che|Cantal|Dr[ôo]me|Is[èe]re|Haute[- ]Loire|Puy[- ]de[- ]D[ôo]me|Haute[- ]Savoie|Savoie)$","modes":["Bus","Car"],"amount":4,"currency":"EUR","product":"1 voyage plein tarif Proximité, 3 h; hors Express, saisonnières, transfrontalières et lignes à tarif particulier","validityMinutes":180,"validFrom":"2027-01-01","validUntil":"2027-12-31","checkedAt":"2026-12-30","source":"https://www.laregionvoustransporte.fr/cars-region/titres-et-tarifs-cars-region/","flat":true,"excludeLines":"(?:^X\\d|express|scolaire|transaltitude|transfront|balad|brev|giffre|^27[24]$|^Y(?:0[234]|8[1-6]|9[1-4])$|^L(?:17|20|40)$|^S(?:10|3[0-4]|4[0-2]|5[0-3]|6[1-6]|7[0-2]|8[0-3])$)"},
  {"network":"Cars Région Proximité","operatorPattern":"^Cars\\s+R[ée]gion\\s+Proximit[ée]$","modes":["Bus","Car"],"amount":4,"currency":"EUR","product":"1 voyage plein tarif Proximité, 3 h; hors lignes saisonnières et transfrontalières","validityMinutes":180,"validFrom":"2027-01-01","validUntil":"2027-12-31","checkedAt":"2026-12-15","source":"https://www.laregionvoustransporte.fr/cars-region/titres-et-tarifs-cars-region/","flat":true,"excludeLines":"(?:^X\\d|express|scolaire|transaltitude|transfront|^Y(?:0[234]|8[1-6]|9[1-4])$|^L(?:17|20|40)$)"},
  {"amount":2.3,"validityMinutes":90,"validFrom":"2026-12-15","validUntil":"2026-12-31","source":"https://www.laregionvoustransporte.fr/cars-region/cars-region-de-la-loire/infos-et-services-cars-region-de-la-loire/titres-et-tarifs-loire/","network":"Cars Région Loire","operatorPattern":"^Cars\\s+R[ée]gion\\s+Loire$","modes":["Bus","Car"],"includeLines":"^L\\s*\\d+$","excludeLines":"^L\\s*(?:17|20|40)$","currency":"EUR","product":"1 voyage plein tarif Proximité; hors exceptions locales et Express","checkedAt":"2026-12-15","flat":true},
  {"amount":4,"validityMinutes":180,"validFrom":"2027-01-01","validUntil":"2027-12-31","source":"https://www.laregionvoustransporte.fr/cars-region/titres-et-tarifs-cars-region/","network":"Cars Région Loire","operatorPattern":"^Cars\\s+R[ée]gion\\s+Loire$","modes":["Bus","Car"],"includeLines":"^L\\s*\\d+$","excludeLines":"^L\\s*(?:17|20|40)$","currency":"EUR","product":"1 voyage plein tarif Proximité; hors exceptions locales et Express","checkedAt":"2026-12-15","flat":true},
@@ -389,6 +389,7 @@ function valid(e){
   /^\d{4}-\d{2}-\d{2}$/.test(e.checkedAt||'')&&e.flat===true;
 }
 // Grilles officielles déjà présentes dans le dépôt (zones prouvées arrêt par arrêt).
+const TPG=/^tpg(?:\s+gen[eè]ve|\s*\(gen[eè]ve, zone 10\))?$/i;
 function officialZoneFare(leg){
  const y51=root.CPTY51Fares;
  if(!y51||!leg||!leg.gtfsRaw)return null;
@@ -455,7 +456,7 @@ function zone10Fare(leg){
  if(/^\s*(?:27[124])\s*$/.test(String(leg.line||'').replace(/^[A-Za-z]+\s+/,'')))return null;
  let inside=false;
  if(leg.mode==='Train')inside=/^(sbb|cff|sncf)\b/i.test(provider)&&ZONE10_STATIONS.includes(stationKey(leg.from))&&ZONE10_STATIONS.includes(stationKey(leg.to));
- else if(leg.mode==='Bus'||leg.mode==='Tram')inside=/^tpg$/i.test(provider)&&zone10Locality(leg.from)&&zone10Locality(leg.to);
+ else if(leg.mode==='Bus'||leg.mode==='Tram')inside=TPG.test(provider)&&zone10Locality(leg.from)&&zone10Locality(leg.to);
  if(!inside)return null;
  return {amount:ZONE10.amount,currency:ZONE10.currency,network:ZONE10.network,validityMinutes:ZONE10.validityMinutes,
   source:ZONE10.network+' · billet 60 min, 2e classe, prix entier · '+ZONE10.source+' (valable jusqu’au 11/12/2027, vérifié le '+ZONE10.checkedAt+')'};
@@ -538,7 +539,7 @@ function line274Fare(leg){
 // « Saint-Julien, … ») est prouvée en zone 230 ; Collonges, Archamps, etc. : aucun prix.
 function lemanMultizone230Fare(leg){
  if(!leg||leg.kind==='walk'||leg.mode!=='Bus'||typeof leg.provider!=='string'||typeof leg.departure!=='string')return null;
- if(!/^tpg$/i.test(leg.provider.trim()))return null;
+ if(!TPG.test(leg.provider.trim()))return null;
  if(/^\s*(?:27[124])\s*$/.test(String(leg.line||'').replace(/^[A-Za-z]+\s+/,'')))return null;
  const day=leg.departure.slice(0,10);if(day<L272.validFrom||day>L272.validUntil)return null;
  const head=n=>{const raw=String(typeof n==='string'?n:(n&&typeof n==='object'?(n.name||n.stopName||n.label||''):''));
@@ -562,12 +563,13 @@ function startZoneFare(leg){
  if(!leg||leg.kind==='walk'||leg.mode!=='Bus'||typeof leg.provider!=='string'||typeof leg.departure!=='string')return null;
  if(!/^(?:star['’]?t(?:\s+thonon)?|thonon-les-bains\s*-\s*star['’]?t)$/i.test(leg.provider.trim()))return null;
  const line=String(leg.line||'').trim();if(!line||/^271$/.test(line)||/^(?:sTh|S[A-Z]{2,})/.test(line))return null;
- const day=leg.departure.slice(0,10);if(day<'2022-12-19'||day>'2026-12-31')return null;
+ const day=leg.departure.slice(0,10);if(day<'2022-12-19'||day>'2027-03-31')return null;
+ const ancien=day>'2026-12-31'?{aConfirmer:true}:{};
  const raw=leg.gtfsRaw||{},pick=(v,p)=>typeof v==='string'&&v?v:(p&&(p.stopId||p.stop_id||p.id))||null;
  const zone=id=>START_ZONE.A.has(id)?'A':START_ZONE.B.has(id)?'B':null;
  const a=zone(pick(raw.from,leg.fromPoint)),b=zone(pick(raw.to,leg.toPoint));if(!a||!b)return null;
  const inter=a!==b;
- return {amount:inter?2.20:1.20,currency:'EUR',network:inter?"STAR'T zones A+B":"STAR'T zone "+a,validityMinutes:60,
+ return {amount:inter?2.20:1.20,currency:'EUR',network:inter?"STAR'T zones A+B":"STAR'T zone "+a,validityMinutes:60,...ancien,
   source:"STAR'T · ticket 1 heure tout public "+(inter?'A+B':'zone '+a)+" · https://www.star-t.fr/titres-abonnements/titres-abonnements (vérifié le 15/11/2026)"};
 }
 // STAR'T : trajets interzones A+B prouvés sur les lignes L et 142.
@@ -578,13 +580,14 @@ function startInterzoneFare(leg){
  if(!/^(?:star['’]?t(?:\s+thonon)?|thonon-les-bains\s*-\s*star['’]?t)$/i.test(leg.provider.trim()))return null;
  if(!/^(?:L|142)$/i.test(String(leg.line||'').trim()))return null;
  const day=typeof leg.departure==='string'?leg.departure.slice(0,10):'';
- if(day<'2022-12-19'||day>'2026-12-31')return null;
+ if(day<'2022-12-19'||day>'2027-03-31')return null;
+ const ancien=day>'2026-12-31'?{aConfirmer:true}:{};
  const norm=s=>String(typeof s==='string'?s:(s&&typeof s==='object'?(s.name||s.stopName||s.label||''):'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  const a=norm(leg.from),b=norm(leg.to);
  const thonon=s=>s==='les arts'||s==='thonon les bains les arts'||s==='sacre coeur'||s==='thonon les bains sacre coeur';
  const bons=s=>s==='mairie'||s==='bons en chablais mairie';
  if(!((thonon(a)&&bons(b))||(thonon(b)&&bons(a))))return null;
- return {amount:2.20,currency:'EUR',network:"STAR'T zones A+B",validityMinutes:60,
+ return {amount:2.20,currency:'EUR',network:"STAR'T zones A+B",validityMinutes:60,...ancien,
   source:"STAR'T · ticket 1 heure tout public A+B · https://www.star-t.fr/titres-abonnements/titres-abonnements (vérifié le 13/11/2026)"};
 }
 // Ales'Y (Alès) : zones tarifaires lues dans le GTFS officiel du réseau (champ zone_id des arrêts, zone 1 = centre, zone 2 = périphérie).
@@ -719,18 +722,22 @@ function distribusInflexFare(leg){
 // 25/12/2026 (choix de Laurent, « A ») : après le 31/12, le dernier prix officiel 2026 reste affiché avec la mention
 // « tarif 2026, à confirmer » tant que le réseau n'a pas été revérifié (jusqu'au 31/03/2027 au plus tard). Ce n'est
 // jamais un prix vérifié. Les réseaux à gratuité selon le jour ne sont pas reportés le week-end.
+// 31/12/2026 (Laurent : « tout doit être mis à jour et corrigé automatiquement quand c'est expiré ») : la même règle vaut
+// pour toute grille qui expire ensuite, pendant 90 jours au plus, avec la date d'expiration affichée.
 function dernierTarif2026(leg,grids,day){
- if(day<'2027-01-01'||day>'2027-03-31')return null;
+ if(day<'2027-01-01')return null;
+ const limite=new Date(Date.parse(day+'T12:00:00Z')-90*86400000).toISOString().slice(0,10);
  const line=String(leg.line||'').trim();
- const c=grids.filter(e=>valid(e)&&e.validUntil==='2026-12-31'&&e.modes.includes(leg.mode)&&new RegExp(e.operatorPattern,'i').test(leg.provider.trim())&&
+ const c=grids.filter(e=>valid(e)&&e.validUntil>='2026-12-31'&&e.validUntil<day&&e.validUntil>=limite&&e.modes.includes(leg.mode)&&new RegExp(e.operatorPattern,'i').test(leg.provider.trim())&&
   !(typeof e.excludeLines==='string'&&new RegExp(e.excludeLines,'i').test(line))&&
   !(typeof e.includeLines==='string'&&!new RegExp(e.includeLines,'i').test(line))&&
-  !grids.some(g=>g.network===e.network&&g.validUntil>'2026-12-31'));
+  !grids.some(g=>g.network===e.network&&g.validUntil>e.validUntil));
  if(c.length!==1)return null;
  const e=c[0];
  if([0,6].includes(new Date(day+'T12:00:00Z').getUTCDay())&&/^(T2C Clermont-Ferrand|SUB Nancy|STAN Nancy|Ginko Besançon|Naolib)$/.test(e.network))return null;
- return {amount:e.amount,currency:e.currency,network:e.network,validityMinutes:Number.isFinite(e.validityMinutes)?e.validityMinutes:null,aConfirmer:true,
-  source:e.network+' · '+e.product+' · '+e.source+' (tarif 2026, vérifié le '+e.checkedAt+', à confirmer)'};
+ const mention=e.validUntil==='2026-12-31'?'tarif 2026, à confirmer':'tarif expiré le '+e.validUntil.split('-').reverse().join('/')+', à confirmer';
+ return {amount:e.amount,currency:e.currency,network:e.network,validityMinutes:Number.isFinite(e.validityMinutes)?e.validityMinutes:null,aConfirmer:true,mention,
+  source:e.network+' · '+e.product+' · '+e.source+' (vérifié le '+e.checkedAt+', '+mention+')'};
 }
 // Île-de-France : ticket unique Métro-Train-RER (métro, RER, Transilien, 2 h) et ticket Paris Région <> Aéroports.
 // Sources lues le 30/12/2026 : service-public.gouv.fr (actualité A18679) et iledefrance-mobilites.fr, grilles 2026 et 2027.
@@ -773,9 +780,19 @@ function plafondSncf(leg){
  const nom={inoui:'TGV INOUI',ouigo:'OUIGO',ouigoClassique:'OUIGO Train Classique',intercites:'Intercités'}[marque];
  return {amount,currency:'EUR',network:nom,plafond:true,validityMinutes:null,source:nom+' · prix maximum officiel, plein tarif 2de classe · '+plafonds.source};
 }
+// Rhônexpress : 16,30 € en ligne (17,40 € au distributeur) jusqu'au 3/01/2027 (rhonexpress.fr/fr_FR/tarifs) ; 16 € annoncés
+// à partir du 4/01/2027 (presse ; le site officiel n'avait pas encore publié le montant le 31/12/2026 : « à confirmer »).
+function rhonexpressFare(leg){
+ if(!leg||leg.kind==='walk'||typeof leg.departure!=='string'||!/rh[oô]n[- ]?express/i.test(String(leg.line||'')+' '+String(leg.provider||'')))return null;
+ const day=leg.departure.slice(0,10);if(day<'2026-12-01'||day>'2027-12-31')return null;
+ const nouveau=day>='2027-01-04';
+ return {amount:nouveau?16:16.30,currency:'EUR',network:'Rhônexpress',validityMinutes:null,...(nouveau?{aConfirmer:true,mention:'prix annoncé, à confirmer'}:{}),
+  source:nouveau?'Rhônexpress · aller simple annoncé à partir du 4/01/2027 · https://www.economiematin.fr/rhonexpress-tarifs-2027-janvier-septembre-correspondances-tcl (vérifié le 31/12/2026)':'Rhônexpress · aller simple en ligne (17,40 € au distributeur) · https://www.rhonexpress.fr/fr_FR/tarifs (vérifié le 31/12/2026)'};
+}
 function fareFor(leg,grids){
  const plafond=plafondSncf(leg);if(plafond)return plafond;
  const inflex=distribusInflexFare(leg);if(inflex)return inflex;
+ const rx=rhonexpressFare(leg);if(rx)return rx;
  if(!Array.isArray(grids))grids=GRIDS;
  const zoned=officialZoneFare(leg);if(zoned)return zoned;
  const alesy=alesyFare(leg);if(alesy)return alesy;

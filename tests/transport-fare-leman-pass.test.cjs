@@ -11,7 +11,9 @@ test('Léman Pass 210+10 : 5,00 € / 90 min en train Annemasse <> Genève (gril
 test('TAC : 1,70 € / 60 min dans la période prouvée, rien hors période ni hors TAC',()=>{
  const f=G.fareFor(leg('Annemasse Gare','Saint-Julien','2027-01-15','Bus','TAC Annemasse','T2'));
  assert.equal(f.amount,1.70);assert.equal(f.currency,'EUR');assert.equal(f.validityMinutes,60);assert.match(f.source,/tac-mobilites/);
- assert.equal(G.fareFor(leg('Annemasse Gare','Saint-Julien','2027-12-12','Bus','TAC Annemasse','T2')),null);
+ // 31/12/2026 (demande de Laurent) : après l'expiration, le dernier prix reste 90 jours, « à confirmer » avec la date.
+ const apres=G.fareFor(leg('Annemasse Gare','Saint-Julien','2027-12-12','Bus','TAC Annemasse','T2'));
+ assert.equal(apres.aConfirmer,true);assert.match(apres.mention,/tarif expiré le/);
  assert.equal(G.fareFor(leg('Annemasse','Genève','2027-01-15','Tram','TPG','17')),null);
 });
 

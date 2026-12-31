@@ -28,9 +28,9 @@ REGIONS = {
     'france': (41.3, -5.2, 51.15, 9.6),
 }
 OPERATORS = ('sncf', 'blablacarBus', 'flixbus')
-# BlaBlaCar Bus publishes a rolling booking window. Seven days is the
-# minimum safe horizon for its weekly refresh; longer static feeds keep 30 days.
-MINIMUM_VALIDITY_DAYS = {'sncf': 30, 'blablacarBus': 7, 'flixbus': 30}
+# BlaBlaCar Bus publishes a rolling booking window, shorter than a week around
+# New Year (31/12/2026). The refresh is daily: rejecting it only froze older data.
+MINIMUM_VALIDITY_DAYS = {'sncf': 30, 'blablacarBus': 2, 'flixbus': 30}
 MAX_OUTPUT = 12 * 1024 * 1024
 
 

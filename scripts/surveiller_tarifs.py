@@ -49,7 +49,7 @@ def expiring(path='transport-fare-grids.js', today=None, days=30):
     with open(path, encoding='utf-8') as f:
         text = f.read()
     rows = []
-    for m in re.finditer(r"validUntil\s*:\s*'(\d{4}-\d{2}-\d{2})'(?:[^}]{0,200}?source\s*:\s*'([^']*)')?", text):
+    for m in re.finditer(r"""validUntil['"]?\s*:\s*['"](\d{4}-\d{2}-\d{2})['"](?:[^}]{0,200}?source['"]?\s*:\s*['"]([^'"]*)['"])?""", text):
         end = datetime.date.fromisoformat(m.group(1))
         if (end - today).days <= days:
             rows.append((m.group(1), m.group(2) or 'ligne %d' % (text[:m.start()].count('\n') + 1)))
