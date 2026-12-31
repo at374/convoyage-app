@@ -3283,7 +3283,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const vues = new Map();
     const garder = billets => {
       const tout = Object.entries(lireLocal(CLE_BILLETS, {}) || {}).filter(([, v]) => Date.now() - v.le < 6 * 3600000).slice(-200);
-      ecrireLocal(CLE_BILLETS, { ...Object.fromEntries(tout), [cle]: { ...billets, sig: sigBillets(m), le: Date.now() } });
+      const incomplet = (billets.cherche || []).some(c => !billets[c]);
+      ecrireLocal(CLE_BILLETS, { ...Object.fromEntries(tout), [cle]: { ...billets, sig: sigBillets(m), le: incomplet ? Date.now() - 6 * 3600000 + 600000 : Date.now() } });
     };
     const conclure = async () => {
       if (billetsSession !== mien || mien.fini) return;
@@ -3291,8 +3292,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const res = { cherche: [] };
       for (const t of tasks) {
         const cote = t.label.toLowerCase(), v = vues.get(t.label), trajets = v ? Hub.trajetsEnregistres(v) : [];
-        // Les TER sans prix en grille sont demandés au comparateur officiel (les cinq premiers trajets).
-        for (const j of trajets.filter(j => j.price?.tarif2026 || !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 5)) { const p = await Hub.completeTerPrice?.(j).catch(() => null); if (p) j.price = p; }
+        // Les TER sans prix en grille sont demandés au comparateur officiel (les quinze premiers trajets).
+        for (const j of trajets.filter(j => j.price?.tarif2026 || !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 15)) { const p = await Hub.completeTerPrice?.(j).catch(() => null); if (p) j.price = p; }
         res[cote] = CALC.meilleurBillet(trajets); res.cherche.push(cote);
       }
       if (billetsSession !== mien) return;
@@ -3304,7 +3305,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       mien.session = Hub.createSession({ tasks, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: Number(lireLocal('cp_marche_max_km', 3.5)), scooter: trotSession(), timeoutMs: 35000,
         providers: Hub.makeProviders(window, { fetcher: regionalFetch, regionalEndpoint: window.CP_REGIONAL_ROUTING_ENDPOINT, nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {} }),
         onUpdate: (label, v) => { if (billetsSession !== mien) return; vues.set(label, v); if (tasks.every(t => vues.get(t.label)?.done)) queueMicrotask(conclure); } });
-      mien.max = setTimeout(conclure, 60000);
+      mien.max = setTimeout(conclure, 150000);
       for (const t of tasks) mien.session.start?.(t.label);
       majRentaFiche(cle);
     } catch (e) { billetsSession = null; console.warn('Rentabilité : recherche des transports impossible', e.message); }
