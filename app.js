@@ -3251,6 +3251,22 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   const billetsAuto = m => { const v = (lireLocal(CLE_BILLETS, {}) || {})[missionTiming(m).key]; return v && v.sig === sigBillets(m) && Date.now() - v.le < 6 * 3600000 ? v : null; };
   const etatBillet = (m, cote) => billetsSession?.cle === missionTiming(m).key && billetsSession.cotes.includes(cote) ? 'recherche en cours…' : billetsAuto(m)?.cherche?.includes(cote) ? 'prix non disponible' : 'à chercher';
   function arreterBillets() { const s = billetsSession; billetsSession = null; if (!s) return; clearTimeout(s.max); s.session?.dispose(); }
+  // 31/12/2026 (Laurent : « oui ») : les prix des transports des missions affichées sont cherchés tout seuls, une mission
+  // à la fois, seulement quand l'application est à l'écran, qu'aucune fiche n'est ouverte et que la liste ne défile pas.
+  const billetsEssayes = new Map();
+  function billetsDeLaListe() {
+    if (document.hidden || billetsSession || $('feuille')?.hidden === false || performance.now() - dernierDefilement < 1500) return;
+    const maintenant = Date.now();
+    const cles = [...document.querySelectorAll('[data-renta]')].slice(0, 30).map(z => z.dataset.renta).filter(c => !(maintenant - billetsEssayes.get(c) < 900000));
+    for (const cle of cles) {
+      const m = (etat.missions || []).find(x => missionTiming(x).key === cle);
+      billetsEssayes.set(cle, maintenant);
+      if (!m || !(Date.parse(m.pickup_start || '') > maintenant) || billetsAuto(m) || CALC.devisHiflow(m)?.transports != null) continue;
+      chercherBillets(m).catch(e => console.warn('Rentabilité : recherche de la liste', e.message));
+      return;
+    }
+  }
+  if (typeof window !== 'undefined' && typeof window.setInterval === 'function' && typeof document.querySelectorAll === 'function') window.setInterval(billetsDeLaListe, 5000);
   async function chercherBillets(m, depuis) {
     const cle = missionTiming(m).key, Hub = window.CPTransportHub;
     if (billetsSession?.cle === cle || !Hub?.createSession || billetsAuto(m)) return;
