@@ -597,6 +597,8 @@
       const t = norm(raw || '');
       for (const [name, code] of entreesPays) if (t === name || t.endsWith(' ' + name)) return code;
     }
+    // Adresse au format allemand (« Hammer Straße 172, 48153 Münster ») : le code postal n'est pas un département.
+    if ([m[cote + '_address'], p.address, m[pre + '_address']].some(a => /stra(ß|ss)e\s+\d+[^,]*,\s*\d{5}\b/i.test(String(a || '')))) return 'DE';
     const d = String(m[pre + '_department'] || '').trim().toUpperCase();
     if (codesPays.has(d) && d !== 'FR') return d;
     const nom = m[pre + '_city'] || p.city;
