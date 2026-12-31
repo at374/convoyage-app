@@ -194,6 +194,19 @@
     }
     return res;
   }
+  // Tous frais déduits pour une ou plusieurs missions (Multi Jours, propositions) : un montant inconnu n'est jamais
+  // inventé, le net est alors « au mieux ».
+  function fraisComplets({ prestation = 0, cotisations = 0, hotel = 0, transports = 0, transportsIncomplets = false }, routes) {
+    const colonne = cote => {
+      const somme = champ => routes.every(r => r && r[cote] && (champ === 'peage' && cote === 'sans' ? true : n(r[cote][champ]) != null))
+        ? arr(routes.reduce((s, r) => s + (champ === 'peage' && cote === 'sans' ? 0 : n(r[cote][champ])), 0)) : null;
+      const peage = somme('peage'), carburant = somme('carburant');
+      const total = arr(transports + (peage || 0) + (carburant || 0));
+      return { peage, carburant, total, transports, net: arr(prestation - cotisations - hotel - total),
+        borne: transportsIncomplets || peage == null || carburant == null ? 'mieux' : 'exact' };
+    };
+    return { avec: colonne('avec'), sans: routes.every(r => r && r.sans) ? colonne('sans') : null };
+  }
   // x : résultat de rentabiliteReelle ; routes : { avec:{km,minutes,peage}, sans:{km,minutes}|null }.
   function netsSelonPeage(m, r, x, routes, coutKm) {
     if (!x || !x.connu || !routes || !routes.avec) return null;
@@ -292,7 +305,7 @@
     return { connu:true, estime:true, carburant:key, prixLitre:prix, litres:arr(km*litres100/100),
       montant:arr(km*litres100*prix/100), datePrix:releve.date, ageJours, prixAncien:ageJours>1, stations:p.stations };
   }
-  const api = { fraisNonRembourses, reglesFrais, classePeage, carburantACharge, peageRestant, netsSelonPeage, missionsLiees, finMission, coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, meilleurBillet, rentabiliteReelle, LIAISON, VITESSE_CONDUITE };
+  const api = { fraisNonRembourses, reglesFrais, classePeage, carburantACharge, peageRestant, netsSelonPeage, fraisComplets, missionsLiees, finMission, coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, meilleurBillet, rentabiliteReelle, LIAISON, VITESSE_CONDUITE };
   root.CPCalc = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
