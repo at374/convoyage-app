@@ -120,16 +120,49 @@
     const coutTransport = arr((approche ? approche.cout : 0) + (retour ? retour.cout : 0));
     // Les frais remboursés sont avancés puis rendus : effet nul. Seul le transport NON couvert par un remboursement prévu est une dépense.
     // V96 : sur Hiflow, les frais de transport (approche et retour) sont avancés puis REMBOURSÉS via le devis → effet nul sur le net.
-    const transportRembourse = m.platform === 'Hiflow';
+    // 31/12/2026 (Laurent : « Hiflow rembourse tous les frais inclus dans les devis ») : avec un devis lu, seuls ses
+    // montants sont couverts ; sans devis, les frais sont à y inscrire (considérés remboursés).
+    const transportRembourse = m.platform === 'Hiflow' && !(m.fees && m.fees.devis_numero);
     const transportNonCouvert = transportRembourse ? 0 : arr(Math.max(0, coutTransport - rembTransport));
     const avances = base.remboursements;
     const depenses = arr(base.depenses + avances + transportNonCouvert + (base.peageCharge || 0));
     const net = arr(base.prestation + base.remboursements - depenses - base.cotisations);
     const duree = dureeEstimee(m);
     const heures = duree.heures == null ? null : arr(duree.heures + (approche ? approche.heures : 0) + (retour ? retour.heures : 0));
-    return { ...base, complet: true, approche, retour, rembTransport, coutTransport, transportNonCouvert, transportRembourse, fraisAvances: avances, depensesTotales: depenses,
+    return { ...base, carburantACharge: carburantACharge(m), complet: true, approche, retour, rembTransport, coutTransport, transportNonCouvert, transportRembourse, fraisAvances: avances, depensesTotales: depenses,
       net, heuresMission: duree.heures, dureeEstimee: duree.estimee, heures, parHeure: heures ? arr(net / heures) : null,
       liaisonsConnues: !!(approche && retour) };
+  }
+  // 31/12/2026 (Laurent : « un prix net avec les péages et un deuxième sans péage ») : part du péage qui reste à la
+  // charge du convoyeur selon ce que la plateforme rembourse réellement. null = péage à payer mais prix inconnu.
+  function peageRestant(m, peage) {
+    const p = m.platform, devis = p === 'Hiflow' && !!(m.fees && m.fees.devis_numero);
+    if (p === 'DriiveMe') return { montant: 0, regle: 'remboursé par DriiveMe' };
+    if (p === 'Hiflow' && !devis) return { montant: 0, regle: 'remboursé par Hiflow s’il est inscrit au devis' };
+    const couvert = devis ? Object.entries(m.fees).filter(([k]) => RE_PEAGE.test(k)).reduce((s, [, v]) => s + (n(v) || 0), 0) : 0;
+    const montant = n(peage) == null ? null : arr(Math.max(0, n(peage) - couvert));
+    const regle = devis ? (couvert ? 'devis Hiflow : ' + String(couvert).replace('.', ',') + ' € remboursés' : 'non inscrit au devis Hiflow')
+      : p === 'Otoqi' || p === 'PopValet' ? 'à votre charge' : 'remboursement non indiqué par la plateforme';
+    return { montant, regle };
+  }
+  // 31/12/2026 (Laurent : « MED rembourse les frais de carburant seulement si c'est écrit dans la fiche »).
+  const carburantACharge = m => m.platform === 'MyExpress' && Number(m.fees && m.fees.devis_carburant_rembourse) !== 1;
+  // x : résultat de rentabiliteReelle ; routes : { avec:{km,minutes,peage}, sans:{km,minutes}|null }.
+  function netsSelonPeage(m, r, x, routes, coutKm) {
+    if (!x || !x.connu || !routes || !routes.avec) return null;
+    const base = arr(x.net + (r.peageCharge || 0));
+    const autres = x.manquants.filter(k => k !== 'peage' && k !== 'carburant' && !x.rembourse);
+    const paieCarburant = carburantACharge(m);
+    const colonne = (route, p) => {
+      const manque = p.montant == null;
+      const carburant = arr(((Number(route.km) || 0) - (Number(routes.avec.km) || 0)) * (Number(coutKm) || 0));
+      const essence = paieCarburant ? n(route.carburant) : 0;
+      const net = arr(base - (p.montant || 0) - carburant - (essence || 0));
+      const borne = manque || essence == null || autres.length ? 'mieux' : x.borne === 'moins' ? 'moins' : 'exact';
+      const heures = x.heures == null ? null : arr(x.heures + (route.minutes - routes.avec.minutes) / 60);
+      return { net, borne, carburant: paieCarburant ? essence : undefined, peage: p.montant, regle: p.regle, minutes: route.minutes, km: route.km, heures, parHeure: heures > 0 ? arr(net / heures) : null };
+    };
+    return { avec: colonne(routes.avec, peageRestant(m, routes.avec.peage)), sans: routes.sans ? colonne(routes.sans, { montant: 0, regle: 'aucun péage' }) : null };
   }
   // 31/12/2026 (Laurent : « A + B ») : la rentabilité affichée ne prend que des prix de billets trouvés, jamais une
   // moyenne. Parmi les trajets enregistrés d'une recherche, le moins cher dont le prix est connu en euros.
@@ -154,7 +187,8 @@
     const manquants = cotes.filter(([, b]) => !b).map(([c]) => c);
     const rembourse = !!r.transportRembourse;
     if (r.peageAbsent) manquants.push('peage');
-    const bloquants = manquants.filter(x => !rembourse || x === 'peage');
+    if (r.carburantACharge) manquants.push('carburant');
+    const bloquants = manquants.filter(x => !rembourse || x === 'peage' || x === 'carburant');
     // Un prix maximal ne borne pas le coût par le bas : quand un autre prix manque, il n'est pas déduit.
     const compte = b => b && !(bloquants.length && b.plafond) ? b.prix : 0;
     const transports = arr(compte(aller) + compte(retour));
@@ -195,7 +229,7 @@
     return { connu:true, estime:true, carburant:key, prixLitre:prix, litres:arr(km*litres100/100),
       montant:arr(km*litres100*prix/100), datePrix:releve.date, ageJours, prixAncien:ageJours>1, stations:p.stations };
   }
-  const api = { coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, meilleurBillet, rentabiliteReelle, LIAISON, VITESSE_CONDUITE };
+  const api = { carburantACharge, peageRestant, netsSelonPeage, coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, meilleurBillet, rentabiliteReelle, LIAISON, VITESSE_CONDUITE };
   root.CPCalc = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

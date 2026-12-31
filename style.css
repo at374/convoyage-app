@@ -943,3 +943,10 @@ body:has(#feuille:not([hidden])) .feuilleBoite{max-height:min(88vh,calc(100vh - 
 .rentaNote.doux{color:var(--doux)}
 .rentaManque{color:var(--alerte);font-weight:600}
 .mjRapports{display:contents}
+
+/* 31/12/2026 : net avec et sans péage */
+.rentaRoutes{width:100%;border-collapse:collapse;margin-top:6px;font-size:.9rem}
+.rentaRoutes th,.rentaRoutes td{text-align:right;padding:3px 0 3px 4px;font-weight:400}
+.rentaRoutes td:first-child{text-align:left}
+.rentaRoutes th{font-weight:600}
+.rentaRoutes tr.net td{border-top:1px solid #8886;font-weight:700;font-size:1.1rem}

@@ -1,0 +1,32 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict');
+const C = require('../calc.js');
+const m = (platform, fees = {}) => ({ platform, fees, fee: 100, distance_km: 100 });
+const routes = { avec: { km: 100, minutes: 60, peage: 12 }, sans: { km: 110, minutes: 120 } };
+const nets = (mi, rt = routes) => { const r = C.rentabiliteComplete(mi, { taux_cotisations: 20 }); return C.netsSelonPeage(mi, r, C.rentabiliteReelle(r, { aller: { prix: 5 }, retour: { prix: 5 } }), rt, 0); };
+
+test('Otoqi et PopValet : le péage reste à la charge du convoyeur', () => {
+  for (const p of ['Otoqi', 'PopValet']) { const n = nets(m(p)); assert.equal(n.avec.net, 58); assert.equal(n.sans.net, 70); }
+});
+test('DriiveMe : péage remboursé, les deux nets sont égaux', () => {
+  const n = nets(m('DriiveMe')); assert.equal(n.avec.net, 70); assert.equal(n.sans.net, 70); assert.equal(n.avec.peage, 0);
+});
+test('Hiflow avec devis : seuls les montants du devis sont couverts', () => {
+  const n = nets(m('Hiflow', { devis_numero: 1, peages: 8, transport: 6 }));
+  assert.equal(n.avec.peage, 4); assert.equal(n.avec.net, 100 - 20 - 4 - 4);
+  assert.equal(nets(m('Hiflow', { devis_numero: 1 })).avec.peage, 12);
+});
+test('Hiflow sans devis : frais à inscrire au devis, rien à la charge', () => {
+  assert.equal(nets(m('Hiflow')).avec.net, 80);
+});
+test('péage non trouvé : net « au mieux » avec péage, exact sans péage', () => {
+  const n = nets(m('Otoqi'), { avec: { km: 100, minutes: 60, peage: null }, sans: { km: 110, minutes: 120 } });
+  assert.equal(n.avec.borne, 'mieux'); assert.equal(n.sans.borne, 'exact');
+});
+
+test('MED : le carburant est déduit sauf si la fiche dit qu’il est remboursé', () => {
+  const rt = { avec: { km: 100, minutes: 60, peage: 12, carburant: 10 }, sans: { km: 110, minutes: 120, carburant: 11 } };
+  const n = nets(m('MyExpress'), rt); assert.equal(n.avec.net, 70 - 12 - 10); assert.equal(n.sans.net, 70 - 11);
+  const paye = nets(m('MyExpress', { devis_carburant_rembourse: 1 }), rt); assert.equal(paye.avec.net, 58); assert.equal(paye.avec.carburant, undefined);
+  assert.equal(nets(m('MyExpress'), { avec: { km: 100, minutes: 60, peage: 0 }, sans: null }).avec.borne, 'mieux');
+});
