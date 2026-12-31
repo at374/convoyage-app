@@ -3323,7 +3323,10 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         fromName: adresse(a ? z : m, 'destination'), toName: adresse(a ? m : z, 'origin') }; };
     if (!connus.aller && !depuis && o) {
       const t = l.avant ? fiche('Aller', l.avant, 'destination', o, true) : { label: 'Aller', from: pt(home), to: pt(o), marginMinutes: 5, exactTarget: exact(o), approximateEndpoint: !exact(home) || !exact(o), fromName: 'Domicile', toName: adresse(m, 'origin') };
-      if (t) tasks.push({ ...t, ...(l.avant ? { earliestDeparture: new Date(CALC.finMission(l.avant)).toISOString() } : {}), latestArrival: new Date(Date.parse(m.pickup_end || '') || debut).toISOString() });
+      const limite = new Date(Date.parse(m.pickup_end || '') || debut).toISOString();
+      // Comme dans la fiche : créneau de prise en charge visé, et départ la veille quand le jour même ne suffit pas.
+      if (t) tasks.push({ ...t, latestArrival: limite, ...(Date.parse(m.pickup_end || '') > debut ? { windowKind: 'arrival', windowStartMs: debut, windowEndMs: Date.parse(m.pickup_end) - 300000 } : {}),
+        ...(l.avant ? { earliestDeparture: new Date(CALC.finMission(l.avant)).toISOString() } : G.departVeille(pt(home), pt(o), limite, 5)) });
     }
     if (!connus.retour && d) {
       const t = l.apres ? fiche('Retour', l.apres, 'origin', d, false) : { label: 'Retour', from: pt(d), to: pt(home), marginMinutes: 5, approximateEndpoint: !exact(d) || !exact(home), fromName: adresse(m, 'destination'), toName: 'Domicile' };

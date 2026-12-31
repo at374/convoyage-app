@@ -31,7 +31,10 @@ window.__prixChercher = async function ({ mission: m, home, carte, marche, trott
   if (sur(o)) {
     if (km(home, o) < 2) { res.aller = { prix: 0, minutes: 0, lignes: ['sur place'], plafond: false }; res.cherche.push('aller'); }
     else tasks.push({ label: 'Aller', from: pt(home), to: pt(o), marginMinutes: 5, exactTarget: exact(o), approximateEndpoint: !exact(o), fromName: 'Domicile', toName: lieu('origin'),
-      latestArrival: new Date(Date.parse(m.pickup_end || '') || debut).toISOString() });
+      latestArrival: new Date(Date.parse(m.pickup_end || '') || debut).toISOString(),
+      // Comme dans la fiche : créneau de prise en charge visé, et départ la veille quand le jour même ne suffit pas.
+      ...(Date.parse(m.pickup_end || '') > debut ? { windowKind: 'arrival', windowStartMs: debut, windowEndMs: Date.parse(m.pickup_end) - 300000 } : {}),
+      ...G.departVeille(pt(home), pt(o), new Date(Date.parse(m.pickup_end || '') || debut).toISOString(), 5) });
   }
   if (sur(d)) {
     if (km(d, home) < 2) { res.retour = { prix: 0, minutes: 0, lignes: ['sur place'], plafond: false }; res.cherche.push('retour'); }
