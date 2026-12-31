@@ -23,3 +23,14 @@ test('grille expirée : dernier prix gardé 90 jours avec la date, jamais comme 
  const f=F.fareFor(leg('Essai','1','2027-02-10'),g);assert.equal(f.amount,1.5);assert.equal(f.aConfirmer,true);assert.match(f.mention,/31\/01\/2027/);
  assert.equal(F.fareFor(leg('Essai','1','2027-06-10'),g),null);
 });
+test('ligne 272 (flux Alpbus) : prix par les noms d’arrêts vérifiés, rien pour un arrêt non recoupé',()=>{
+ const p='Alpbus Fournier (ligne 272 Annecy↔Genève)';
+ const f=F.fareFor(leg(p,'272','2027-01-04',{from:'Plan-les-Ouates, Galaise',to:'Annecy, Pringy Gare'}));
+ assert.equal(f.amount,8.6);assert.equal(f.combined.amount,11.9);
+ assert.notEqual(F.fareFor(leg(p,'272','2027-01-04',{from:'Fillière, Burgaz',to:'Annecy, Pringy Gare'}))?.amount,8.6);
+});
+test('ligne 66 côté français : billet zone 250, jamais pour un arrêt suisse',()=>{
+ const f=F.fareFor(leg('TPG Genève','66','2027-01-05',{from:'Saint-Genis, Schuman',to:'Prévessin, CERN'}));
+ assert.equal(f.amount,1.6);assert.equal(f.aConfirmer,true);
+ assert.notEqual(F.fareFor(leg('TPG Genève','66','2027-01-05',{from:'Saint-Genis, Schuman',to:'Meyrin, CERN'}))?.amount,1.6);
+});

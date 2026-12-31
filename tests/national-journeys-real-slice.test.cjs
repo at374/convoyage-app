@@ -50,7 +50,8 @@ test('SNCF : la fiche retrouve la grille de la ligne même sans configuration gl
  }finally{globalThis.fetch=previousFetch;}
 });
 
-for(const operator of ['blablacarBus','flixbus']){
+// 31/12/2026 : BlaBlaCar Bus s'arrête le 6/01/2027 (Laurent) ; ses contrôles sur données réelles sont retirés.
+for(const operator of ['flixbus']){
  test(operator+' : le bouton charge les départs du jour depuis le flux utilisé par la recherche',async()=>{
   globalThis.CPGTFSLoader=require('../transport-gtfs-loader.js');
   globalThis.CPSibraPlanner=require('../sibra-planner.js');
@@ -72,7 +73,7 @@ for(const operator of ['blablacarBus','flixbus']){
  });
 }
 
-test('BlaBlaCar Bus réel : tous les départs Lyon Gerland → Saint-Exupéry, plusieurs parcours',async()=>{
+test('BlaBlaCar Bus réel : tous les départs Lyon Gerland → Saint-Exupéry, plusieurs parcours',{skip:'BlaBlaCar Bus s’arrête le 6/01/2027'},async()=>{
  const file=path.join(path.dirname(zip),'national-blablacarBus-paris-marseille.zip');
  const loader=require('../transport-gtfs-loader.js');
  const indexer=require('../transport-gtfs-index.js');
@@ -110,7 +111,7 @@ test(slug+' charge un seul extrait par opérateur et fournit la grille du trajet
  const hub=require('../transport-mission-hub.js');
  const task={from,to,earliestDeparture:DATE+'T06:00:00+01:00'};
  const suffix='_'+slug.replaceAll('-','_');
- const operators=['sncf','blablacarBus','flixbus'];
+ const operators=['sncf','flixbus'];
  const loads=[];
  const fetcher=async url=>{
   loads.push(url);

@@ -1584,6 +1584,10 @@ function nearTransportBounds(point,bounds,radiusMeters){
   lon:Math.min(east,Math.max(west,point.lon))
  })<=radiusMeters;
 }
+// 31/12/2026 (Laurent : « BlaBlaCar doit normalement s'arrêter le 6 janvier […] ne met plus la recherche à partir de cette date ») :
+// dernier jour recherché le 6/01/2027 (dernières courses publiées) ; rien pour les jours suivants.
+const BLABLACAR_FIN=Date.parse('2027-01-07T00:00:00+01:00');
+const blablacarArrete=quand=>(typeof quand==='number'?quand:Date.parse(quand))>=BLABLACAR_FIN;
 function nationalResourceForTrip(resources,operator,from,to){
  if(!operator)return null;
  return Object.entries(resources||{}).find(([key,resource])=>resource?.url&&
@@ -4066,7 +4070,7 @@ function makeProviders(r,opts={}){
      const nets=pickFeeds(task).filter(n=>n!==sncfFeed).map(([,name,file])=>({network:name,urls:urlsFor(file)}));
      // 29/12/2026 (Laurent : « il n'y a pas de Flixbus ou BlaBlaCar ? ») : les cars longue distance sont aussi enchaînés avec les bus locaux.
      for(const [operateur,nom] of [['flixbus','FlixBus'],['blablacarBus','BlaBlaCar Bus']]){
-      const car=nationalResourceForTrip(opts.nationalGTFSResources,operateur,pt(task.from),pt(task.to));
+      const car=operateur==='blablacarBus'&&blablacarArrete(debut)?null:nationalResourceForTrip(opts.nationalGTFSResources,operateur,pt(task.from),pt(task.to));
       if(car)nets.push({network:nom,urls:[car.url]});
      }
      const chercher=async(depuis,limite,relais=0)=>{
@@ -4386,7 +4390,7 @@ function makeProviders(r,opts={}){
     }
     return r.CPNationalGTFSJourneys.loadAndSearch({...params,feedByDate,feedSignal:nationalLoads.signal});
    };
-   const coversTrip=task=>!!queryWindow(task)&&nationalResourceForTrip(resources,operator,pt(task.from),pt(task.to))===resource;
+   const coversTrip=task=>!!queryWindow(task)&&!(operator==='blablacarBus'&&blablacarArrete(queryWindow(task).when))&&nationalResourceForTrip(resources,operator,pt(task.from),pt(task.to))===resource;
    P['national_'+key]={name,enabled:coversTrip,
     disabledReason:'trajet hors zone de ce flux GTFS ou adresse GPS ou horaire manquant',
     // 22/11/2026 (Laurent : « SNCF GTFS : délai fournisseur dépassé (35 s) », puis FlixBus/BlaBlaCar Bus

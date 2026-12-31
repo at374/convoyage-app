@@ -3,6 +3,7 @@
 Never invent fares, schedules or feeds. Failed operators are reported, not silently omitted.
 """
 import argparse
+from datetime import date
 import json
 import os
 import subprocess
@@ -80,6 +81,9 @@ def main():
         parser.error('Audit provenance does not match the public catalogue')
     operators = (args.operator,) if args.operator else OPERATORS
     report = {'sourceAudit': args.audit, 'results': {}}
+    # 31/12/2026 (Laurent) : BlaBlaCar Bus s'arrête le 6/01/2027 ; on ne le reconstruit plus ensuite (pas d'alerte quotidienne).
+    if date.today() > date(2027, 1, 6):
+        operators = [o for o in operators if o != 'blablacarBus']
     for operator in operators:
         feeds = audit.get('operators', {}).get(operator, {}).get('feeds', [])
         if not isinstance(feeds, list):

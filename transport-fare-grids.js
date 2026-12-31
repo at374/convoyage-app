@@ -494,12 +494,21 @@ function line272Locality(id){
  if(code==='74243')return L272.douane.includes(ze)?'GE':L272.stJulien.includes(ze)?'SJ':null;
  return L272.insee[code]||null;
 }
+// 31/12/2026 : le flux « Alpbus Fournier (ligne 272) » n'a pas les identifiants Oùra ; ses noms d'arrêts « Commune, Arrêt »
+// désignent les mêmes arrêts que la liste vérifiée ci-dessus. Burgaz et tout nom inconnu : aucun prix.
+const L272_NOMS=[[/^annecy, pringy (gare|bourg)$/,'PRI'],[/^annecy, (gare routi[eè]re|eglise des fins|galbert|colombi[eè]re)$/,'ANN'],
+ [/^saint-julien, douane$/,'GE'],[/^saint-julien, (route feig[eè]res|centre|gare|cervonnex|casino|rue des muguets)$/,'SJ'],
+ [/^neydens, /,'NEY'],[/^beaumont, le ch[aâ]ble$/,'BEA'],[/^pr[eé]silly, /,'PRE'],[/^saint-blaise, mont[- ]sion$/,'SBL'],[/^andilly, jussy$/,'AND'],
+ [/^copponex, /,'COP'],[/^cruseilles, /,'CRU'],[/^allonzier-(c\.|caille), /,'ALL'],[/^filli[eè]re, (p\+r|croix d'or)$/,'FIL'],
+ [/^(gen[eè]ve-a[eé]roport, |lancy-bachet, |lancy-pont-rouge, |plan-les-ouates, galaise$|vernier, avanchets)/,'GE']];
+const l272ParNom=v=>{const n=String(typeof v==='string'?v:v&&v.name||'').trim().toLowerCase();const r=L272_NOMS.find(([re])=>re.test(n));return r?r[1]:null;};
 function line272Fare(leg){
  if(!leg||leg.kind==='walk'||leg.mode!=='Bus'||typeof leg.provider!=='string'||typeof leg.departure!=='string')return null;
- if(!/^cars\s*r[ée]gion\s*haute[- ]savoie$/i.test(leg.provider.trim())||String(leg.line||'').trim()!=='272')return null;
+ const alpbus=/^alpbus fournier \(ligne 272/i.test(leg.provider.trim());
+ if(!(alpbus||/^cars\s*r[ée]gion\s*haute[- ]savoie$/i.test(leg.provider.trim()))||String(leg.line||'').trim()!=='272')return null;
  const day=leg.departure.slice(0,10);if(day<L272.validFrom||day>L272.validUntil)return null;
  const raw=leg.gtfsRaw||{},pick=(v,p)=>typeof v==='string'&&v?v:(p&&(p.stopId||p.stop_id||p.id))||null;
- const a=line272Locality(pick(raw.from,leg.fromPoint)),b=line272Locality(pick(raw.to,leg.toPoint));
+ const a=alpbus?l272ParNom(leg.from):line272Locality(pick(raw.from,leg.fromPoint)),b=alpbus?l272ParNom(leg.to):line272Locality(pick(raw.to,leg.toPoint));
  if(!a||!b)return null;
  const cell=L272.rows[a].split(' ')[L272.cols.indexOf(b)],back=L272.rows[b].split(' ')[L272.cols.indexOf(a)];
  if(cell!==back)return null; // la matrice officielle est symétrique : toute incohérence = pas de prix
@@ -789,6 +798,17 @@ function rhonexpressFare(leg){
  return {amount:nouveau?16:16.30,currency:'EUR',network:'Rhônexpress',validityMinutes:null,...(nouveau?{aConfirmer:true,mention:'prix annoncé, à confirmer'}:{}),
   source:nouveau?'Rhônexpress · aller simple annoncé à partir du 4/01/2027 · https://www.economiematin.fr/rhonexpress-tarifs-2027-janvier-septembre-correspondances-tcl (vérifié le 31/12/2026)':'Rhônexpress · aller simple en ligne (17,40 € au distributeur) · https://www.rhonexpress.fr/fr_FR/tarifs (vérifié le 31/12/2026)'};
 }
+// Pays de Gex (zone Léman Pass 250) : trajet en bus TPG entièrement côté français. Prix lu le 31/12/2026 sur la page de
+// l'agglomération (non datée : « à confirmer »). Challex et Pougny (zone 240) et tout arrêt suisse sont exclus.
+const GEX=/^(ferney|pr[eé]vessin(-mo[eë]ns)?|saint-genis|thoiry), /i;
+function paysDeGexFare(leg){
+ if(!leg||leg.kind==='walk'||leg.mode!=='Bus'||typeof leg.departure!=='string'||!TPG.test(String(leg.provider||'').trim()))return null;
+ const day=leg.departure.slice(0,10);if(day<'2026-12-13'||day>'2027-12-11')return null;
+ const nom=v=>String(typeof v==='string'?v:v&&v.name||'').trim();
+ if(!GEX.test(nom(leg.from))||!GEX.test(nom(leg.to)))return null;
+ return {amount:1.60,currency:'EUR',network:'Léman Pass · billet local zone 250 (Pays de Gex)',validityMinutes:60,aConfirmer:true,mention:'prix de l’agglo, à confirmer',
+  source:'Pays de Gex agglo · billet unitaire zone 250 · https://www.paysdegexagglo.fr/9688-tarifs-et-points-de-vente.htm (lu le 31/12/2026)'};
+}
 function fareFor(leg,grids){
  const plafond=plafondSncf(leg);if(plafond)return plafond;
  const inflex=distribusInflexFare(leg);if(inflex)return inflex;
@@ -800,6 +820,7 @@ function fareFor(leg,grids){
  const startZ=startZoneFare(leg);if(startZ)return startZ;
  const startAB=startInterzoneFare(leg);if(startAB)return startAB;
  const l272=line272Fare(leg);if(l272)return l272;
+ const gex=paysDeGexFare(leg);if(gex)return gex;
  const l274=line274Fare(leg);if(l274)return l274;
  const lm230=lemanMultizone230Fare(leg);if(lm230)return lm230;
  const z10=zone10Fare(leg);if(z10)return z10;

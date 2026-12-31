@@ -3353,7 +3353,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         const transitExtra = '<a href="' + esc('https://www.sncf-connect.com/app/home/search' ) +
           '" target="_blank" rel="noopener noreferrer">🚆 SNCF Connect</a>' +
           '<a href="https://www.flixbus.fr/" target="_blank" rel="noopener noreferrer">🚌 FlixBus</a>' +
-          '<a href="https://www.blablacar.fr/bus" target="_blank" rel="noopener noreferrer">🚌 BlaBlaCar Bus</a>';
+          (Date.now() < Date.parse('2027-01-07T00:00:00+01:00') ? '<a href="https://www.blablacar.fr/bus" target="_blank" rel="noopener noreferrer">🚌 BlaBlaCar Bus</a>' : '');
         return '<div class="liensTr">' +
           link('transit', '🚌 Bus / train') +
           transitExtra +
