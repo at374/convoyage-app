@@ -952,10 +952,14 @@ body:has(#feuille:not([hidden])) .feuilleBoite{max-height:min(88vh,calc(100vh - 
 .rentaRoutes tr.net td{border-top:1px solid #8886;font-weight:700;font-size:1.1rem}
 .rentaRegle{margin-top:8px;font-size:.82rem;opacity:.85}
 /* 31/12/2026 : encadrés avec / sans péage */
-.rentaRoute{border:1px solid #8884;border-radius:10px;padding:8px 10px;margin-top:8px}
-.rentaRouteTitre{font-weight:700}.rentaRouteTitre small{font-weight:400;opacity:.75}
-.rentaSous{margin-top:6px;font-size:.82rem;opacity:.8}
-.rentaBadge{display:inline-block;border-radius:6px;padding:2px 8px;margin:2px 4px 0 0;font-size:.88rem}
-.rentaBadge.du{background:#fde2e2;color:#8a1c1c}.rentaBadge.rendu{background:#d9f2dc;color:#14521f}
-.rentaTotal{margin-top:8px;border-top:1px solid #8886;padding-top:4px}
-.rentaNet{font-size:1.15rem;font-weight:700}.rentaNet.ok{color:#178a3a}.rentaNet.ko{color:#c62828}
+.rentaRoute{margin-top:12px}
+.rentaRouteTitre{font-weight:700;border-radius:8px 8px 0 0;padding:6px 10px}.rentaRouteTitre small{font-weight:600}
+.rentaRouteTitre.rt-avec{background:#fac775;color:#412402}.rentaRouteTitre.rt-sans{background:#9fe1cb;color:#04342c}
+.rentaBarre{display:flex;height:18px;border-radius:0 0 6px 6px;overflow:hidden;background:#8883}.rentaBarre i{display:block;height:100%}
+.rentaBarre .rc-transports{background:#378add}.rentaBarre .rc-peage{background:#7f77dd}.rentaBarre .rc-carburant{background:#ef9f27}.rentaBarre .rc-cotisations{background:#d4537e}.rentaBarre .rc-autres{background:#878787}.rentaBarre .rc-net{background:#97c459}
+.rentaCases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.rentaCases>div{border-radius:8px;padding:6px 10px;display:flex;flex-direction:column}.rentaCases b{font-size:1.15rem}.rentaCases small{font-size:.8rem}
+.rentaCases .rc-transports{background:#0c447c;color:#e6f1fb}.rentaCases .rc-peage{background:#3c3489;color:#eeedfe}.rentaCases .rc-carburant{background:#633806;color:#faeeda}.rentaCases .rc-cotisations{background:#72243e;color:#fbeaf0}.rentaCases .rc-autres{background:#444;color:#efefef}
+.rentaNet{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;border-radius:8px;padding:8px 10px;margin-top:6px;font-weight:700}.rentaNet b{font-size:1.45rem}
+.rentaNet.ok{background:#97c459;color:#173404}.rentaNet.moyen{background:#ef9f27;color:#412402}.rentaNet.ko{background:#a32d2d;color:#fff}
+.rentaApres{margin-top:4px;font-size:.9rem;font-weight:600}

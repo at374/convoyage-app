@@ -613,7 +613,11 @@
     const avec = { km: r.distanceKm, minutes: r.durationMinutes, peage };
     const V = vehicule ? vehiculeConso(vehicule) : null;
     if (V) {
-      await ademeCharger(V).catch(() => { });
+      // 31/12/2026 (Laurent : « pourquoi carburant inconnu alors que le trajet voiture donne le prix ») : ici les prix à la
+      // pompe n'étaient pas chargés. On les demande, et on attend aussi une consommation déjà en cours de recherche.
+      prixMaj(); prixEvMaj(); ademeCharger(V).catch(() => { });
+      const k = ademeCle(V), attendu = () => prixEnCours || (V.mod && !consoUtilitaire(V) && ademeLire()[k] === undefined && !ademeEchecs[k]);
+      for (let essai = 0; essai < 100 && attendu(); essai++) await new Promise(s => setTimeout(s, 200));
       for (const c of [avec, sans]) if (c) { const e = euroCarburant(V, c.km, c.minutes); c.carburant = e ? e.max : null; if (e && e.min != null) c.carburantMin = e.min; }
     }
     return { avec, sans };

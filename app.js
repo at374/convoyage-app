@@ -3310,7 +3310,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   }
   // Routes et péage de chaque mission ouverte, gardés 30 jours.
   const CLE_ROUTES = 'cp_routes_missions', routesEnCours = new Set();
-  const sigRoutes = m => [adresse(m, 'origin'), adresse(m, 'destination'), CALC.classePeage(m.vehicle).classe, 'frais-complets'].join('|');
+  const sigRoutes = m => [adresse(m, 'origin'), adresse(m, 'destination'), CALC.classePeage(m.vehicle).classe, 'frais-complets-2'].join('|');
   const routesDe = m => { const v = (lireLocal(CLE_ROUTES, {}) || {})[missionTiming(m).key]; return v && v.sig === sigRoutes(m) && Date.now() - v.le < 30 * 86400000 ? v : null; };
   const netsMission = (m, r, x) => CALC.netsSelonPeage(m, r, x, routesDe(m), etat.reglages?.cout_km);
   async function chercherRoutes(m) {
@@ -3333,15 +3333,35 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   // Sans les deux routes calculées : transports trouvés, péage et carburant connus ou signalés.
   // 31/12/2026 : même calcul « tous frais déduits » pour le Multi Jours et les propositions. Les routes ne sont
   // calculées que pour les blocs ouverts, l'une après l'autre.
+  // 31/12/2026 (Laurent : « plus de couleur », présentations A et B) : barre de répartition, cases par poste, net en bandeau.
+  // postes : [{ type, nom, v (null = inconnu), texte, note }] ; net : { valeur, borne, parHeure }.
+  function carteRoute(titre, sousTitre, prestation, postes, net, interdit) {
+    const somme = postes.reduce((s, p) => s + (p.v || 0), 0), total = Math.max(prestation, somme) || 1, reste = Math.max(0, prestation - somme);
+    const part = (type, v) => v > 0 ? '<i class="rc-' + type + '" style="width:' + (v / total * 100).toFixed(1) + '%"></i>' : '';
+    const cls = net.valeur <= 0 || interdit ? 'ko' : net.parHeure == null || net.parHeure >= 15 ? 'ok' : 'moyen';
+    return '<div class="rentaRoute"><div class="rentaRouteTitre rt-' + (titre.startsWith('Sans') ? 'sans' : 'avec') + '">' + titre + (sousTitre ? ' <small>' + sousTitre + '</small>' : '') + '</div>' +
+      '<div class="rentaBarre" aria-hidden="true">' + postes.map(p => part(p.type, p.v)).join('') + part('net', reste) + '</div>' +
+      '<div class="rentaCases">' + postes.map(p => '<div class="rc-' + p.type + '"><span>' + p.nom + '</span><b>' + esc(p.texte) + '</b><small>' + esc(p.note) + '</small></div>').join('') + '</div>' +
+      '<div class="rentaNet ' + cls + '"><span>Net estimé</span><b>' + esc((PREFIXE_NET[net.borne] + euros(net.valeur)).trim()) + '</b>' + (net.parHeure != null ? '<small>' + esc(euros(net.parHeure)) + '/h</small>' : '') + '</div></div>';
+  }
   const blocsFrais = new Map();
   function contenuFrais(cle) {
     const b = blocsFrais.get(cle); if (!b) return '';
     const routes = b.missions.map(routesDe);
     const trous = b.opts.transportsIncomplets ? '<div class="rentaNote">Transports non chiffrés ou incomplets : net au mieux.</div>' : '';
     const res = CALC.fraisComplets(b.opts, routes);
-    const ligne = (titre, c) => c ? '<div class="rd"><span>' + titre + ' <small class="doux">transports ' + esc(euros(c.transports)) + ' · péage ' + esc(c.peage == null ? 'inconnu' : euros(c.peage)) + ' · carburant ' + esc(c.carburant == null ? 'inconnu' : '≈ ' + euros(c.carburant)) + '</small></span><span>' + esc((PREFIXE_NET[c.borne] + euros(c.net)).trim()) + '</span></div>' : '';
     if (routes.some(r => !r)) return '<div class="doux">Tous frais déduits : calcul des routes…</div>';
-    return '<div class="rentaSous">Net estimé, tous frais déduits</div>' + ligne('Avec péage', res.avec) + ligne('Sans péage', res.sans) + trous;
+    const o = b.opts, carte = (titre, c) => {
+      if (!c) return '';
+      const postes = [
+        { type: 'transports', nom: 'Transports', v: c.transports, texte: euros(c.transports), note: o.transportsIncomplets ? 'incomplet' : 'trouvés' },
+        { type: 'peage', nom: 'Péage', v: c.peage, texte: c.peage == null ? 'inconnu' : euros(c.peage), note: titre === 'Sans péage' ? 'aucun' : 'estimé' },
+        { type: 'carburant', nom: 'Carburant', v: c.carburant, texte: c.carburant == null ? 'inconnu' : '≈ ' + euros(c.carburant), note: 'estimé' },
+        { type: 'cotisations', nom: 'Cotisations', v: o.cotisations, texte: euros(o.cotisations), note: 'à ta charge' }];
+      if (o.hotel > 0) postes.push({ type: 'autres', nom: 'Hôtel', v: o.hotel, texte: euros(o.hotel), note: 'à ta charge' });
+      return carteRoute(titre, '', o.prestation, postes, { valeur: c.net, borne: c.borne, parHeure: null }, false);
+    };
+    return carte('Avec péage', res.avec) + carte('Sans péage', res.sans) + trous;
   }
   function blocFrais(cle, missions, opts) { blocsFrais.set(cle, { missions, opts }); return '<div data-frais="' + esc(cle) + '">' + contenuFrais(cle) + '</div>'; }
   const majFrais = () => document.querySelectorAll('[data-frais]').forEach(z => { z.innerHTML = contenuFrais(z.dataset.frais); });
@@ -3408,19 +3428,18 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       // 31/12/2026 (Laurent : présentation 2, « sépare avec péages et sans péage ») : un encadré par route.
       for (const [titre, c] of [['Avec péage', nets.avec], ['Sans péage', nets.sans]]) {
         if (!c) continue;
-        const e = c.estime, du = [], rendu = [];
-        const poste = (nom, v, aCharge) => (aCharge ? du : rendu).push(nom + ' ' + v);
-        poste('Transports', e.transports == null ? etatBillet(m, 'aller') : euros(e.transports) + (e.transportsIncomplets ? ' (incomplet)' : ''), !x.rembourse);
-        if (titre === 'Avec péage') poste('Péage', e.peage == null ? 'prix inconnu' : euros(e.peage), c.peage == null || c.peage > 0);
-        poste('Carburant', e.carburant == null ? 'inconnu' : '≈ ' + (e.carburantMin != null ? euros(e.carburantMin) + ' à ' : '') + euros(e.carburant), CALC.carburantACharge(m) || m.platform === 'DeliveryCar');
-        const badges = (l, cls) => l.length ? l.map(t => '<span class="rentaBadge ' + cls + '">' + esc(t) + '</span>').join('') : '<span class="doux">rien</span>';
-        const trou = e.transportsIncomplets || e.peage == null || e.carburant == null;
-        L.push('<div class="rentaRoute' + (titre === 'Sans péage' ? ' sans' : '') + '"><div class="rentaRouteTitre">' + titre + ' <small>' + Math.round(c.km) + ' km · ' + esc(duree(c.minutes / 60)) + '</small></div>' +
-          '<div class="rentaSous">À ta charge</div>' + badges(du, 'du') + '<div class="rentaSous">Remboursé</div>' + badges(rendu, 'rendu') +
-          '<div class="rentaTotal">Total des frais déduits : ' + (trou ? 'au moins ' : '') + esc(euros(e.total)) + '</div>' +
-          '<div class="rentaNet ' + (e.net <= 0 || c.interdit ? 'ko' : e.borne === 'mieux' ? '' : rentableOk(e) ? 'ok' : 'ko') + '">Net estimé ' + esc((PREFIXE_NET[e.borne] + euros(e.net)).trim()) + (e.parHeure != null ? ' <small>' + esc(euros(e.parHeure)) + '/h</small>' : '') + '</div>' +
-          '<div class="rentaNote doux">Après remboursements : ' + esc((PREFIXE_NET[c.borne] + euros(c.net)).trim()) + '</div>' +
-          (c.interdit ? '<div class="rentaNote rentaManque">⚠️ MED n’accepte pas cette route sans péage (plus longue ou plus lente) : pénalités possibles.</div>' : '') + '</div>');
+        const e = c.estime, sans = titre === 'Sans péage';
+        const carbDu = CALC.carburantACharge(m) || m.platform === 'DeliveryCar';
+        const postes = [
+          { type: 'transports', nom: 'Transports', v: e.transports, texte: e.transports == null ? etatBillet(m, 'aller') : euros(e.transports), note: (x.rembourse ? 'remboursé' : 'à ta charge') + (e.transportsIncomplets ? ' · incomplet' : '') },
+          { type: 'peage', nom: 'Péage', v: e.peage, texte: e.peage == null ? 'inconnu' : euros(e.peage), note: sans ? 'aucun' : c.peage === 0 ? 'remboursé' : 'à ta charge' },
+          { type: 'carburant', nom: 'Carburant', v: e.carburant, texte: e.carburant == null ? 'inconnu' : '≈ ' + (e.carburantMin != null ? euros(e.carburantMin) + ' à ' : '') + euros(e.carburant), note: carbDu ? 'à ta charge' : 'remboursé' },
+          { type: 'cotisations', nom: 'Cotisations', v: r.cotisations, texte: euros(r.cotisations), note: 'à ta charge' }];
+        const autres = Math.round((r.prestation - r.cotisations - e.total - e.net) * 100) / 100;
+        if (autres > 0.01) postes.push({ type: 'autres', nom: 'Coût au km', v: autres, texte: euros(autres), note: 'à ta charge' });
+        L.push(carteRoute(titre, Math.round(c.km) + ' km · ' + esc(duree(c.minutes / 60)), r.prestation, postes, { valeur: e.net, borne: e.borne, parHeure: e.parHeure }, c.interdit) +
+          '<div class="rentaApres">Après remboursements : ' + esc((PREFIXE_NET[c.borne] + euros(c.net)).trim()) + '</div>' +
+          (c.interdit ? '<div class="rentaNote rentaManque">⚠️ MED n’accepte pas cette route sans péage (plus longue ou plus lente) : pénalités possibles.</div>' : ''));
       }
       L.push('<div class="rentaNote doux">Péage au tarif classe ' + CALC.classePeage(m.vehicle).classe + (CALC.classePeage(m.vehicle).incertain ? ' (taille de l’utilitaire non précisée)' : '') + '.' + (nets.sans ? '' : ' Route sans péage non trouvée.') + '</div>');
     } else L.push(row(x.borne === 'exact' ? 'Net' : 'Net ' + PREFIXE_NET[x.borne].trim(), esc(euros(x.net)), 'gras gros ' + couleur));
