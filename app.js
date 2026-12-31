@@ -3198,6 +3198,21 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     if (brut !== vuesRentaBrut) { vuesRentaBrut = brut; try { vuesRentaLues = JSON.parse(brut || '{}') || {}; } catch (_) { vuesRentaLues = {}; } }
     return vuesRentaLues[k]?.views || null;
   }
+  // Liste gardée 2 s : elle sert à chaque étiquette de la liste.
+  let memoAcceptees = null;
+  const missionsAcceptees = () => memoAcceptees?.src === etat.missions && Date.now() - memoAcceptees.le < 2000 ? memoAcceptees.liste
+    : (memoAcceptees = { src: etat.missions, le: Date.now(), liste: (etat.missions || []).filter(z => z && z.status !== 'annulee' && (z.kind === 'acceptee' || Number(z.fees?.devis_accepte) === 1)) }).liste;
+  const liees = m => { const dom = domicileRenta(); return CALC.missionsLiees(m, missionsAcceptees(), (z, c) => G.coordonnees(z, c), dom && { lat: Number(dom.lat), lng: Number(dom.lon ?? dom.lng) }, G.routeKm); };
+  const nomLiee = z => 'mission n° ' + z.external_id;
+  const acceptee = m => missionsAcceptees().some(z => z.platform === m.platform && String(z.external_id) === String(m.external_id));
+  // Liaison déjà réglée sans recherche : sur place, ou comptée sur la mission précédente (les deux acceptées).
+  function billetLie(m, cote, l) {
+    const z = cote === 'aller' ? l.avant : l.apres; if (!z) return null;
+    const nul = texte => ({ prix: 0, minutes: 0, lignes: [texte], plafond: false, liaison: z });
+    if (cote === 'aller' && acceptee(m)) { const p = liees(z).apres; if (p && p.external_id === m.external_id) return nul('compté sur la ' + nomLiee(z)); }
+    const a = G.coordonnees(z, cote === 'aller' ? 'destination' : 'origin'), b = G.coordonnees(m, cote === 'aller' ? 'origin' : 'destination');
+    return a && b && G.routeKm(a, b) < 1 ? nul('sur place') : null;
+  }
   function billetsMission(m, r, depuis) {
     const Hub = globalThis.CPTransportHub, vues = Hub?.trajetsEnregistres ? vuesMission(m) : null;
     const billet = (cote, label, lieu, bout) => {
@@ -3209,15 +3224,17 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       try { return CALC.meilleurBillet(Hub.trajetsEnregistres(vue)); } catch (e) { console.warn('Rentabilité : recherche illisible', e.message); return null; }
     };
     const auto = billetsAuto(m), futur = b => b && Date.parse(b.depart) > Date.now() ? b : null;
-    return { aller: billet('approche', 'Aller', G.coordonnees(m, 'origin'), 'to') || (depuis ? null : futur(auto?.aller)),
-      retour: billet('retour', 'Retour', G.coordonnees(m, 'destination'), 'from') || futur(auto?.retour) };
+    // Avec une mission acceptée avant ou après, les recherches faites depuis / vers le domicile ne comptent plus.
+    const l = liees(m), lie = (b, z) => b && { ...b, liaison: z };
+    return { aller: !depuis && l.avant ? billetLie(m, 'aller', l) || lie(futur(auto?.aller), l.avant) : billet('approche', 'Aller', G.coordonnees(m, 'origin'), 'to') || (depuis ? null : futur(auto?.aller)),
+      retour: l.apres ? billetLie(m, 'retour', l) || lie(futur(auto?.retour), l.apres) : billet('retour', 'Retour', G.coordonnees(m, 'destination'), 'from') || futur(auto?.retour) };
   }
   // 31/12/2026 (Laurent : « il faut absolument inclure le prix de tous les transports ») : à l'ouverture d'une mission,
   // l'aller et le retour sans prix sont cherchés tout seuls. Aucun prix inventé : sans tarif trouvé, la ligne le dit.
   const CLE_BILLETS = 'cp_renta_billets';
   let billetsSession = null;
   const domicileRenta = () => domicilePrecis() || RT.domicile(etat.reglages);
-  const sigBillets = m => [m.pickup_start, m.pickup_end, m.delivery_end || m.delivery_start, adresse(m, 'origin'), adresse(m, 'destination'), domicileRenta()?.lat, domicileRenta()?.lon ?? domicileRenta()?.lng].join('|');
+  const sigBillets = m => [m.pickup_start, m.pickup_end, m.delivery_end || m.delivery_start, adresse(m, 'origin'), adresse(m, 'destination'), domicileRenta()?.lat, domicileRenta()?.lon ?? domicileRenta()?.lng, liees(m).avant?.external_id, liees(m).apres?.external_id].join('|');
   const billetsAuto = m => { const v = (lireLocal(CLE_BILLETS, {}) || {})[missionTiming(m).key]; return v && v.sig === sigBillets(m) && Date.now() - v.le < 6 * 3600000 ? v : null; };
   const etatBillet = (m, cote) => billetsSession?.cle === missionTiming(m).key && billetsSession.cotes.includes(cote) ? 'recherche en cours…' : billetsAuto(m)?.cherche?.includes(cote) ? 'prix non disponible' : 'à chercher';
   function arreterBillets() { const s = billetsSession; billetsSession = null; if (!s) return; clearTimeout(s.max); s.session?.dispose(); }
@@ -3232,10 +3249,22 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     if (billetsSession !== mien) return;
     const o = G.coordonnees(m, 'origin'), d = G.coordonnees(m, 'destination'), connus = billetsMission(m, renta(m, depuis), depuis);
     const pt = p => ({ lat: Number(p.lat), lon: Number(p.lon ?? p.lng) }), exact = p => ['gps', 'adresse'].includes(p?.precision);
-    const fin = Math.max(Date.parse(m.delivery_end || m.delivery_start || '') || 0, debut + ((Number(m.distance_km) || 0) / (m.delivery_end || m.delivery_start ? 100 : 70) + 0.5) * 3600000);
+    const fin = CALC.finMission(m), l = depuis ? { avant: null, apres: liees(m).apres } : liees(m);
+    for (const z of [l.avant, l.apres]) if (z) await pointsMission(z).catch(() => { });
+    if (billetsSession !== mien) return;
     const tasks = [];
-    if (!connus.aller && !depuis && o) tasks.push({ label: 'Aller', from: pt(home), to: pt(o), latestArrival: new Date(Date.parse(m.pickup_end || '') || debut).toISOString(), marginMinutes: 5, exactTarget: exact(o), approximateEndpoint: !exact(home) || !exact(o), fromName: 'Domicile', toName: adresse(m, 'origin') });
-    if (!connus.retour && d) tasks.push({ label: 'Retour', from: pt(d), to: pt(home), earliestDeparture: new Date(fin).toISOString(), marginMinutes: 5, approximateEndpoint: !exact(d) || !exact(home), fromName: adresse(m, 'destination'), toName: 'Domicile' });
+    const fiche = (label, z, cz, p, a) => { // trajet de liaison entre la mission acceptée et celle-ci
+      const q = G.coordonnees(z, cz); if (!q || !p) return null;
+      return { label, from: pt(a ? q : p), to: pt(a ? p : q), marginMinutes: 5, exactTarget: exact(a ? p : q), approximateEndpoint: !exact(p) || !exact(q),
+        fromName: adresse(a ? z : m, 'destination'), toName: adresse(a ? m : z, 'origin') }; };
+    if (!connus.aller && !depuis && o) {
+      const t = l.avant ? fiche('Aller', l.avant, 'destination', o, true) : { label: 'Aller', from: pt(home), to: pt(o), marginMinutes: 5, exactTarget: exact(o), approximateEndpoint: !exact(home) || !exact(o), fromName: 'Domicile', toName: adresse(m, 'origin') };
+      if (t) tasks.push({ ...t, ...(l.avant ? { earliestDeparture: new Date(CALC.finMission(l.avant)).toISOString() } : {}), latestArrival: new Date(Date.parse(m.pickup_end || '') || debut).toISOString() });
+    }
+    if (!connus.retour && d) {
+      const t = l.apres ? fiche('Retour', l.apres, 'origin', d, false) : { label: 'Retour', from: pt(d), to: pt(home), marginMinutes: 5, approximateEndpoint: !exact(d) || !exact(home), fromName: adresse(m, 'destination'), toName: 'Domicile' };
+      if (t) tasks.push({ ...t, earliestDeparture: new Date(fin).toISOString(), ...(l.apres ? { latestArrival: new Date(Date.parse(l.apres.pickup_end || l.apres.pickup_start)).toISOString() } : {}) });
+    }
     if (!tasks.length) { billetsSession = null; return; }
     mien.cotes = tasks.map(t => t.label.toLowerCase());
     const vues = new Map();
@@ -3312,7 +3341,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const liste = f => cols.map(([nom, c]) => nom + ' ' + f(c)).join(' · ');
       const trous = [nets.avec.estime.transportsIncomplets && 'transports', nets.avec.estime.peage == null && 'péage', nets.avec.estime.carburant == null && 'carburant'].filter(Boolean);
       return '<span class="rentaNote doux">Tous frais déduits : ' + esc(liste(c => euros(c.estime.total))) + '</span><span class="misTuiles">' + cols.map(([nom, c]) => t(c, c.interdit ? '⚠️ sans péage non toléré' : nom)).join('') + '</span>' +
-        '<span class="rentaNote doux">Après remboursements : ' + esc(liste(c => euros(c.net))) + '</span>' + (trous.length ? '<span class="rentaNote">Non chiffré : ' + esc(trous.join(', ')) + '.</span>' : '');
+        '<span class="rentaNote doux">Après remboursements : ' + esc(liste(c => euros(c.net))) + '</span>' + (m && (liees(m).avant || liees(m).apres) ? '<span class="rentaNote doux">🔗 Transport réduit : liaison avec une mission acceptée.</span>' : '') + (trous.length ? '<span class="rentaNote">Non chiffré : ' + esc(trous.join(', ')) + '.</span>' : '');
     }
     const cls = x.net <= 0 ? 'ko' : x.borne === 'mieux' ? 'attente' : rentableOk(x) ? 'ok' : 'ko';
     const tuile = (v, t) => '<span class="misTuile ' + cls + '"><b>' + esc(v) + '</b><small>' + esc(t) + '</small></span>';
@@ -3334,6 +3363,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const nets = netsMission(m, r, x);
     if (!nets) { if (r.peageCharge > 0) L.push(row('− Péage à ta charge', '− ' + esc(euros(r.peageCharge)))); else if (r.peageAbsent) L.push(row('− Péage à ta charge', '<span class="rentaManque">en calcul</span>')); }
     const transport = (nom, b, cote) => {
+      const z = cote === 'aller' ? (depuis ? null : liees(m).avant) : liees(m).apres;
+      if (z) nom = (cote === 'aller' ? 'Liaison depuis la ' : 'Liaison vers la ') + nomLiee(z) + ' acceptée';
       if (!b) return row(nom, '<span class="rentaManque">' + (cote === 'aller' && depuis ? 'voir la jonction' : etatBillet(m, cote)) + '</span>');
       const detail = [b.lignes.slice(0, 3).join(' + '), b.depart ? fmtDate(b.depart) : ''].filter(Boolean).join(' · ');
       return row(nom + (detail ? '<br><small class="doux">' + esc(detail) + '</small>' : ''), (x.rembourse && !netsMission(m, r, x) ? '' : '− ') + (b.plafond ? 'au plus ' : '') + esc(euros(b.prix)) + (b.aConfirmer ? ' <span class="petit">à confirmer</span>' : '') + (b.trajetAConfirmer ? ' <span class="petit rentaManque">trajet à confirmer</span>' : '') + (x.rembourse ? ' <span class="petit">remboursé</span>' : ''));

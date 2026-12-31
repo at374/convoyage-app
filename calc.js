@@ -176,6 +176,24 @@
       (utiles.length > 1 || inconnus.length ? ' — total ' + (inconnus.length ? 'au moins ' : '') + fr(total) : '');
     return { total, inconnus, texte };
   }
+  // 31/12/2026 (Laurent : « avec une mission Retour domicile ou avant / après au devis accepté, le prix des transports
+  // diminue selon la distance qu'il reste à faire ») : missions acceptées qui encadrent celle-ci (36 h au plus), quand
+  // les rejoindre est plus court que passer par le domicile.
+  const finMission = m => Math.max(Date.parse(m.delivery_end || m.delivery_start || '') || 0,
+    Date.parse(m.pickup_start || '') + ((Number(m.distance_km) || 0) / (m.delivery_end || m.delivery_start ? 100 : 70) + 0.5) * 3600000);
+  function missionsLiees(m, acceptees, lieu, domicile, km) {
+    const res = { avant: null, apres: null }, debut = Date.parse(m.pickup_start || ''), fin = finMission(m), H36 = 36 * 3600000;
+    if (!Number.isFinite(debut) || !domicile) return res;
+    const o = lieu(m, 'origin'), d = lieu(m, 'destination');
+    for (const z of acceptees) {
+      if (z === m || (z.platform === m.platform && String(z.external_id) === String(m.external_id))) continue;
+      const zd = Date.parse(z.pickup_start || ''); if (!Number.isFinite(zd)) continue;
+      const zo = lieu(z, 'origin'), za = lieu(z, 'destination'), zf = finMission(z);
+      if (d && zo && Date.parse(z.pickup_end || z.pickup_start) >= fin && zd - fin <= H36 && km(d, zo) < km(d, domicile) && (!res.apres || zd < Date.parse(res.apres.pickup_start))) res.apres = z;
+      if (o && za && zf <= Date.parse(m.pickup_end || m.pickup_start) && debut - zf <= H36 && km(za, o) < km(domicile, o) && (!res.avant || zf > finMission(res.avant))) res.avant = z;
+    }
+    return res;
+  }
   // x : résultat de rentabiliteReelle ; routes : { avec:{km,minutes,peage}, sans:{km,minutes}|null }.
   function netsSelonPeage(m, r, x, routes, coutKm) {
     if (!x || !x.connu || !routes || !routes.avec) return null;
@@ -274,7 +292,7 @@
     return { connu:true, estime:true, carburant:key, prixLitre:prix, litres:arr(km*litres100/100),
       montant:arr(km*litres100*prix/100), datePrix:releve.date, ageJours, prixAncien:ageJours>1, stations:p.stations };
   }
-  const api = { fraisNonRembourses, reglesFrais, classePeage, carburantACharge, peageRestant, netsSelonPeage, coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, meilleurBillet, rentabiliteReelle, LIAISON, VITESSE_CONDUITE };
+  const api = { fraisNonRembourses, reglesFrais, classePeage, carburantACharge, peageRestant, netsSelonPeage, missionsLiees, finMission, coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, meilleurBillet, rentabiliteReelle, LIAISON, VITESSE_CONDUITE };
   root.CPCalc = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
