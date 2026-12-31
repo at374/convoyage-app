@@ -12,7 +12,7 @@
  "https://eboutique.tisseo.fr/fr/produits/1-deplacement-pour-tous-occ": {
   "a_relire": true,
   "depuis": "2026-12-31",
-  "empreinte": "6560c75385fcd5f367757b7b56fb6537394be07e9f10b94397fe7426f81ffea1"
+  "empreinte": "e284197d0d442994824f04a45a33c661e61d2d48befc7209b151bc32f2879d50"
  },
  "https://files.tac-mobilites.fr/s3fs-public/documents/Guide%20des%20tarifs%20-%20d%C3%A9cembre%202026_0.pdf": {
   "a_relire": false,
@@ -279,6 +279,11 @@
   "depuis": "2026-12-25",
   "empreinte": "9c752e3d47c4707574d8617689167ca55fa97c98f19871e73a67d7c55271ab14"
  },
+ "https://www.maelis.eu/contact/faq/": {
+  "a_relire": false,
+  "depuis": "2026-12-31",
+  "empreinte": "d7332bede9e70dd3ca5bf3e7ec47a1c49f693189e5369777a35c25557ad4bb75"
+ },
  "https://www.mairie2alpes.fr/mon-quotidien/transport-et-stationnement/navettes-gratuites/": {
   "a_relire": false,
   "depuis": "2026-12-25",
@@ -293,6 +298,16 @@
   "a_relire": false,
   "depuis": "2026-12-25",
   "empreinte": "b0496fe7f880f687d26211fb21a26adaeec9a5aade5d6899e87780b402c3e873"
+ },
+ "https://www.montelibus.fr/titres-et-tarifs": {
+  "a_relire": false,
+  "depuis": "2026-12-31",
+  "empreinte": "e43973ff6d6acadcc872f08ccb10424bb424389c5e106430f9c07147e034c56e"
+ },
+ "https://www.moulins-bus.com/tarification-generale": {
+  "a_relire": false,
+  "depuis": "2026-12-31",
+  "empreinte": "21891c998bc961c1d5e501bcac800df9c8622c50f938b56b415c81ce3461bf73"
  },
  "https://www.orizo.fr/": {
   "a_relire": true,

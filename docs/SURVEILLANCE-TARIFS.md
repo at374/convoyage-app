@@ -1,6 +1,6 @@
 # Surveillance des tarifs officiels
 
-Exécution du 31/12/2026. 126 sources suivies, 78 lues.
+Exécution du 31/12/2026. 130 sources suivies, 81 lues.
 
 ## Sources modifiées, à relire
 
@@ -45,6 +45,7 @@ Exécution du 31/12/2026. 126 sources suivies, 78 lues.
 - https://www.legifrance.gouv.fr/loda/id/JORFTEXT000053916305/2026-05-04 : HTTP Error 403: Forbidden
 - https://www.lemet.fr/titres-occasionnels/ : HTTP Error 403: Forbidden
 - https://www.lignesdazur.com/ : HTTP Error 403: Forbidden
+- https://www.lva-mobilite.fr/titres-pour-tous : HTTP Error 403: Forbidden
 - https://www.ondeagrandlac.fr/tarifs/choisir-son-titre : HTTP Error 403: Forbidden
 - https://www.palmbus.fr/ : <urlopen error [Errno -2] Name or service not known>
 - https://www.sankeo.com/ : HTTP Error 403: Forbidden
