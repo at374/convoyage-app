@@ -787,7 +787,9 @@ function plafondSncf(leg){
  if(!plafonds||!leg||leg.kind==='walk'||leg.mode!=='Train'||typeof leg.departure!=='string')return null;
  const txt=[leg.line,leg.provider,leg.gtfsRaw?.from,leg.gtfsRaw?.routeId].filter(Boolean).join(' ');
  if(/lyria|l[ée]man|eurostar|trenitalia|renfe|\bTER\b/i.test(txt))return null;
- const marque=/ouigo/i.test(txt)?(/classique/i.test(txt)?'ouigoClassique':'ouigo'):/inoui/i.test(txt)?'inoui':/intercit/i.test(txt)?'intercites':null;
+ // Les horaires embarqués ne portent qu'un code de ligne (« 001B ») : la marque est dans l'identifiant officiel SNCF.
+ const code=String(leg.sncfTripId||leg.tripId||'').match(/_[A-Z]:(OUI|OGO|IC|ICN):/)?.[1];
+ const marque=/ouigo/i.test(txt)?(/classique/i.test(txt)?'ouigoClassique':'ouigo'):/inoui/i.test(txt)?'inoui':/intercit/i.test(txt)?'intercites':{OUI:'inoui',OGO:'ouigo',IC:'intercites',ICN:'intercites'}[code]||null;
  const t=marque&&plafonds[marque];if(!t||!t.depuis||leg.departure.slice(0,10)<t.depuis)return null;
  const amount=t.prix[[cleGare(leg.from),cleGare(leg.to)].sort().join('|')];if(!(amount>0))return null;
  const nom={inoui:'TGV INOUI',ouigo:'OUIGO',ouigoClassique:'OUIGO Train Classique',intercites:'Intercités'}[marque];

@@ -4093,7 +4093,7 @@ function makeProviders(r,opts={}){
      const alerts=res.manquants.length?['⚠ Horaires non chargés pour : '+res.manquants.join(', ')+' — d’autres trajets peuvent exister.']:[];
      return res.trajets.map(t=>({...journey('Moteur Convoyage Ultra',t.etapes.map((e,i)=>{
       const nomDe=i===0?(task.fromName||'Départ'):e.from?.name,nomA=i===t.etapes.length-1?(task.toName||'Arrivée'):e.to?.name;
-      return leg(e.kind==='transit'?{mode:modeDe(e),line:e.line||null,headsign:e.headsign,provider:e.network,onDemand:e.onDemand,from:e.from.name,to:e.to.name,fromPoint:e.from,toPoint:e.to,departure:at(e.dep),arrival:at(e.arr)}:
+      return leg(e.kind==='transit'?{...(e.network==='SNCF'?{sncfTripId:e.id}:{}),mode:modeDe(e),line:e.line||null,headsign:e.headsign,provider:e.network,onDemand:e.onDemand,from:e.from.name,to:e.to.name,fromPoint:e.from,toPoint:e.to,departure:at(e.dep),arrival:at(e.arr)}:
        {kind:e.kind,mode:e.kind==='scooter'?(relais?'Relais':'Trottinette'):'Marche',aChoisir:relais&&e.kind==='scooter',from:nomDe,to:nomA,fromPoint:e.from,toPoint:e.to,departure:at(e.dep),arrival:at(e.arr),
         distanceMeters:e.metres,durationSeconds:e.arr-e.dep,walkSource:'estimation (vol d’oiseau × 1,25)'});
      }),{alerts}),missing:[...new Set(t.etapes.filter(e=>e.kind==='transit'&&e.demandes&&(e.demandes.includes(e.from.name)||e.demandes.includes(e.to.name))).map(e=>bookingNote(e.network,e.line)))]}));
