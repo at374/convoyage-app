@@ -47,6 +47,8 @@ jobs:
           node server/prix-serveur/junction-key.cjs
           node server/prix-serveur/junction-candidates.cjs
           node server/prix-serveur/junction-profit.cjs
+          node server/prix-serveur/junction-ticket.cjs
+          node --check calc.js
           node --check server/prix-serveur/run.cjs
           node --check server/prix-serveur/page.js
           node --test tests/jonction-journee-entiere.test.cjs tests/jonction-retour-domicile.test.cjs
