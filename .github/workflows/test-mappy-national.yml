@@ -1,0 +1,44 @@
+name: Mappy national routes diagnostic
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['.github/workflows/test-mappy-national.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - origin: Amiens Gare
+            destination: Paris Gare du Nord
+          - origin: Lyon Perrache Gare
+            destination: Grenoble Gare
+          - origin: Bordeaux Saint Jean Gare
+            destination: Toulouse Matabiau Gare
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - env:
+          ORIGIN: ${{ matrix.origin }}
+          DESTINATION: ${{ matrix.destination }}
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const {searchMappy}=require('./server/prix-serveur/mappy-search.cjs');
+          (async()=>{
+            const b=await chromium.launch({headless:true});
+            try{
+              const date=new Date(Date.now()+86400000).toISOString().slice(0,10);
+              const offers=await searchMappy(b,{origin:process.env.ORIGIN,destination:process.env.DESTINATION,date,time:'08:00'});
+              console.log(JSON.stringify({origin:process.env.ORIGIN,destination:process.env.DESTINATION,offers},null,2));
+              if(!offers.length)throw Error('No verified offers extracted');
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
