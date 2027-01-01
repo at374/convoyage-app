@@ -44,8 +44,8 @@ jobs:
             try{
               const date=new Date(Date.now()+86400000).toISOString().slice(0,10);
               let offers=[];
-              for(const time of ['08:00','07:00']){
-                try{offers=await searchMappyExact(b,{origin:process.env.ORIGIN,destination:process.env.DESTINATION,date,time},{onAttempt:attempt=>console.log('STATION_ATTEMPT',JSON.stringify(attempt))});}catch(e){console.log('Search failed:',e.message);}
+              for(const time of (from.commercialCode==='FRLPE'?['11:15','08:00','07:00']:['08:00','07:00'])){
+                try{offers=await searchMappyExact(b,{origin:process.env.ORIGIN,destination:process.env.DESTINATION,date,time,prefill:true},{onAttempt:attempt=>console.log('STATION_ATTEMPT',JSON.stringify(attempt))});}catch(e){console.log('Search failed:',e.message);}
                 if(offers.some(accepted))break;
               }
               console.log(JSON.stringify({origin:process.env.ORIGIN,destination:process.env.DESTINATION,offers},null,2));
