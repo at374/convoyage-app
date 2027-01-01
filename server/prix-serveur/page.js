@@ -109,7 +109,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, home, carte, 
   }
   for (const t of tasks) {
     const cote = t.label.toLowerCase(), v = vues.get(t.label), trajets = v ? Hub.trajetsEnregistres(v) : [];
-    for (const j of trajets.filter(j => !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 15)) {
+    for (const j of trajets.filter(j => j.price?.tarif2026 === true || !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 15)) {
       if(remaining()<1000){res.tarifsIncomplets=true;break;}
       const p=await within(()=>Hub.completeTerPrice(j),20000);
       if(p)j.price=p;
