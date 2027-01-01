@@ -169,6 +169,9 @@ async function main() {
       if (jonctionsActives && Date.now() < limiteCompte-200000) {
         bilan.phasesJonctions = (bilan.phasesJonctions || 0) + 1;
         const {junctionCandidates}=require('./junction-candidates.cjs');
+        const limiteDemandee=Number(process.env.PRIX_JONCTIONS_CANDIDATS || 5);
+        const limiteCandidats=Number.isSafeInteger(limiteDemandee) ? Math.max(1,Math.min(30,limiteDemandee)) : 5;
+        bilan.limiteCandidatsJonctions=limiteCandidats;
         const {junctionKey}=require('./junction-key.cjs');
         const {junctionTicket}=require('./junction-ticket.cjs');
         const eligible=missions.filter(m=>gardees.has(m.platform+'|'+m.external_id));
@@ -179,7 +182,7 @@ async function main() {
           const cache=new Map(known.map(x=>[JSON.stringify([x.first_platform,x.first_external_id,x.second_platform,x.second_external_id]),x]));
           outer: for(const m of eligible.filter(maPart)){
             const finish=await jp.evaluate(m=>Number(window.CPCalc.finMission(m)),m);
-            for(const next of junctionCandidates(m,eligible,{finish})){
+            for(const next of junctionCandidates(m,eligible,{finish,limit:limiteCandidats})){
               if(Date.now()>limiteCompte-200000)break outer;
               bilan.candidatsJonctions = (bilan.candidatsJonctions || 0) + 1;
               const sig=junctionKey({userId:r.user_id,first:m,second:next,cards:cartes|| (carte?[{code:carte}]:[]),walkMaxKm:marche,scooter:trottinette,earliestDeparture:new Date(finish).toISOString(),latestArrival:next.pickup_end||next.pickup_start});
