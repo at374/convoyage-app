@@ -159,6 +159,16 @@ const GRIDS=[
   product:'Solo 1 voyage (2,00 € à bord), correspondances 74 min, lignes urbaines hors tarification spécifique',validityMinutes:74,
   validFrom:'2026-10-01',validUntil:'2027-06-30',source:'https://www.lignesdazur.com/ — Guide des tarifs Lignes d\u2019Azur, édition octobre 2026',
   checkedAt:'2026-11-18',flat:true},
+ // 01/01/2027 : TCL Lyon. Seules les lignes entièrement dans les zones 1 et 2 sont chiffrées (métro, tram, funiculaire,
+ // lignes C et TB). Les autres cars TCL (K…) changent de zone selon l'arrêt : prix à confirmer.
+ {network:'TCL Lyon',operatorPattern:'^tcl\\b',modes:['Métro','Tram','Funiculaire'],amount:2.10,currency:'EUR',
+  product:'ticket 1 voyage zones 1 et 2 (Métropole de Lyon), 1 h correspondances comprises',validityMinutes:60,
+  validFrom:'2026-09-01',validUntil:'2027-08-31',source:'https://www.tcl.fr/sites/default/files/2026-05/TCL_Campagne_Unification_Guide_Tarifaire_Mai2026_W.pdf',
+  checkedAt:'2026-11-17',flat:true},
+ {network:'TCL Lyon',operatorPattern:'^tcl\\b',modes:['Bus','Trolleybus'],includeLines:'^(C\\d+E?|TB\\d+)$',amount:2.10,currency:'EUR',
+  product:'ticket 1 voyage zones 1 et 2 (Métropole de Lyon), 1 h correspondances comprises',validityMinutes:60,
+  validFrom:'2026-09-01',validUntil:'2027-08-31',source:'https://www.tcl.fr/sites/default/files/2026-05/TCL_Campagne_Unification_Guide_Tarifaire_Mai2026_W.pdf',
+  checkedAt:'2026-11-17',flat:true},
  // Tisséo (Toulouse, métro/tram/bus/téléphérique) : e-boutique Tisséo « 1 déplacement » tout public 1,90 € (ticket, carte ou
  // carte bancaire) ; 2,50 € « dernière minute ». Un déplacement = jusqu'à 4 lignes en 1 h après la 1re validation
  // (CGVU Tisséo, art. IV). Vérifié le 18/11/2026 (page transmise par le convoyeur).

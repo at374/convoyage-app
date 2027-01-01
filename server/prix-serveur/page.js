@@ -78,7 +78,7 @@ window.__prixChercher = async function ({ mission: m, home, carte, marche, trott
     // Comptes seulement : trajets trouvés et trajets avec un prix.
     (res.diag = res.diag || {})[cote] = { trajets: trajets.length, prix: trajets.filter(j => ['verified', 'free', 'plafond'].includes(j.price?.status)).length,
       // Réseaux des trajets restés sans prix (noms de lignes seulement, aucune adresse) : pour savoir quel tarif manque.
-      sansPrix: [...new Set(trajets.filter(j => !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 8).flatMap(j => (j.legs || []).filter((l, i) => l.kind !== 'walk' && l.kind !== 'scooter' && !j.price?.legFares?.[i]).map(l => [l.mode, l.agency || l.operator || l.network, l.line].filter(Boolean).join(' ').slice(0, 60))))].slice(0, 12),
+      sansPrix: [...new Set(trajets.filter(j => !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 8).flatMap(j => (j.legs || []).filter((l, i) => l.kind !== 'walk' && l.kind !== 'scooter' && !j.price?.legFares?.[i]).map(l => [l.mode, l.provider, l.line].filter(Boolean).join(' ').slice(0, 60))))].slice(0, 12),
       erreurs: Object.entries(v?.extraSession?.errors || {}).slice(0, 25).map(([k, e]) => k + ' : ' + String(e).slice(0, 80)),
       sources: [...new Set((v?.extraSession?.items || []).map(j => j.source || (j.sources || [])[0] || '?'))].slice(0, 10) };
   }
