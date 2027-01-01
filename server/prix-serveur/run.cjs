@@ -53,6 +53,7 @@ const signature = (m, home, carte, marche, cartes, trottinette) => crypto.create
 function aRefaire(ligne, sig, maintenant) {
   if (!ligne || ligne.signature !== sig) return true;
   const age = maintenant - Date.parse(ligne.calcule_le), b = ligne.billets || {};
+  if (b.refJonction && age >= 3 * 3600000) return true;
   if (!Number.isFinite(age) || age < 0) return true;
   return age > 24 * 3600000 || (age > 3 * 3600000 && ((b.cherche || []).some(c => !b[c]) || (b.mappyQuotes || []).length > 0 || b.tarifsIncomplets===true));
 }
