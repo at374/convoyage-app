@@ -47,12 +47,12 @@ async function servir(route) {
 }
 const signature = (m, home, carte, marche, cartes, trottinette) => crypto.createHash('sha1').update(JSON.stringify(['v8', m.pickup_start, m.pickup_end, m.delivery_start, m.delivery_end, m.origin, m.destination, m.origin_address, m.destination_address, home.lat, home.lng, carte, marche, cartes, trottinette])).digest('hex');
 // À refaire : jamais calculée, mission ou domicile changés, plus de 24 h, ou un côté sans prix depuis plus de 3 h.
-function aRefaire(ligne, sig, maintenant) {
+function aRefaire(ligne, sig, maintenant, modeMappy = false) {
   if (!ligne || ligne.signature !== sig) return true;
   const age = maintenant - Date.parse(ligne.calcule_le), b = ligne.billets || {};
   if (b.refJonction && age >= 3 * 3600000) return true;
   if (!Number.isFinite(age) || age < 0 || (b.cherche != null && !Array.isArray(b.cherche))) return true;
-  if (mappySeul && age > 3 * 3600000 && ['aller','retour'].some(c => !junctionTicket(b[c]).verified)) return true;
+  if (modeMappy && age > 3 * 3600000 && ['aller','retour'].some(c => !junctionTicket(b[c]).verified)) return true;
   return age > 24 * 3600000 || (age > 3 * 3600000 && ((Array.isArray(b.cherche) ? b.cherche : []).some(c => !b[c]) || (b.mappyQuotes || []).length > 0 || b.tarifsIncomplets===true));
 }
 
@@ -170,7 +170,7 @@ async function main() {
       const gardees = new Set(await premiere.evaluate(a => window.__prixFiltrer(a), { missions, reglages: r, home }));
       const file = missions.filter(m => gardees.has(m.platform + '|' + m.external_id) && maPart(m))
         .map(m => ({ m, sig: signature(m, home, carte, marche, cartes, trottinette), l: connues.get(m.platform + '|' + m.external_id) }))
-        .filter(x => (mappySeul && lectureSeule) || aRefaire(x.l, x.sig, Date.now()))
+        .filter(x => (mappySeul && lectureSeule) || aRefaire(x.l, x.sig, Date.now(), mappySeul))
         // Jamais calculées d'abord, puis les calculs les plus anciens pour éviter la famine.
         .sort((a, b) => Number(!!a.l) - Number(!!b.l) || (Date.parse(a.l?.calcule_le) || 0) - (Date.parse(b.l?.calcule_le) || 0) || Date.parse(b.m.first_seen_at) - Date.parse(a.m.first_seen_at))
         .slice(0,mappySeul?mappyMissionLimit:undefined);
