@@ -3346,7 +3346,9 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   // Ce que le téléphone a cherché passe devant, le serveur complète les côtés qu'il n'a pas.
   const billetsAuto = m => {
     const t = billetsTel(m), s = billetsDuServeur(m);
-    return t && s ? { ...t, aller: t.aller || s.aller, retour: t.retour || s.retour, cherche: [...new Set([...(t.cherche || []), ...(s.cherche || [])])] } : t || s;
+    const verifie = b => b && typeof b.prix==='number' && Number.isFinite(b.prix) && b.prix>=0 && ['verified','free'].includes(b.statutTarif) && (b.statutTarif!=='free'||b.prix===0) && !b.plafond && !b.tarif2026 && !b.aConfirmer && !b.trajetAConfirmer;
+    const choisir = (local, serveur) => verifie(local) ? local : verifie(serveur) ? serveur : local || serveur;
+    return t && s ? { ...t, aller: choisir(t.aller,s.aller), retour: choisir(t.retour,s.retour), cherche: [...new Set([...(t.cherche || []), ...(s.cherche || [])])] } : t || s;
   };
   const etatBillet = (m, cote) => billetsSession?.cle === missionTiming(m).key && billetsSession.cotes.includes(cote) ? 'recherche en cours…' : billetsTel(m)?.cherche?.includes(cote) ? 'prix non disponible' : 'à chercher';
   function arreterBillets() { const s = billetsSession; billetsSession = null; if (!s) return; clearTimeout(s.max); s.session?.dispose(); }
