@@ -27,7 +27,10 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12}){
  if(!await link.count())await card.click({timeout:5000}).catch(()=>{});
  await link.waitFor({state:'attached',timeout:5000}).catch(()=>{});
  const detail=card.getByText('Voir détails',{exact:true});
- if(await detail.count()===1)await detail.click({timeout:5000}).catch(()=>{});
+ if(await detail.count()===1){
+  await detail.click({timeout:5000}).catch(e=>{if(process.env.MAPPY_DIAG==='1')console.log('DETAIL_CLICK',String(e.message).slice(0,300));});
+  if(process.env.MAPPY_DIAG==='1'){await p.waitForTimeout(1500);console.log('DETAIL_BODY', (await p.locator('body').innerText()).slice(0,14000));}
+ }
  const description=await card.innerText();
  for(const href of await card.locator('a').evaluateAll(es=>es.map(e=>e.href))){
  const fare=parseFare(href);
