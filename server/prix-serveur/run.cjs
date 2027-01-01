@@ -160,6 +160,32 @@ async function main() {
       };
       const pages = [premiere]; while (pages.length < Math.min(PARALLELE, file.length)) pages.push(await ouvrir());
       await Promise.all(pages.map(ouvrier));
+      // Experimental junction pass, after ordinary mission prices, opt-in only.
+      if (process.env.PRIX_JONCTIONS_ACTIF === '1' && Date.now()-debut < DUREE_MAX-200000) {
+        const {junctionCandidates}=require('./junction-candidates.cjs');
+        const {junctionKey}=require('./junction-key.cjs');
+        const eligible=missions.filter(m=>gardees.has(m.platform+'|'+m.external_id));
+        const jp=await ouvrir();
+        try {
+          const known=await lire('prix_transports_jonctions?'+u+'&select=first_platform,first_external_id,second_platform,second_external_id,signature,billets,calcule_le');
+          const pair=(a,b)=>JSON.stringify([a.platform,String(a.external_id),b.platform,String(b.external_id)]);
+          const cache=new Map(known.map(x=>[JSON.stringify([x.first_platform,x.first_external_id,x.second_platform,x.second_external_id]),x]));
+          outer: for(const m of eligible.filter(maPart)){
+            const finish=await jp.evaluate(m=>Number(window.CPCalc.finMission(m)),m);
+            for(const next of junctionCandidates(m,eligible,{finish})){
+              if(Date.now()-debut>DUREE_MAX-200000)break outer;
+              const sig=junctionKey({userId:r.user_id,first:m,second:next,cards:cartes|| (carte?[{code:carte}]:[]),walkMaxKm:marche,scooter:trottinette,earliestDeparture:new Date(finish).toISOString(),latestArrival:next.pickup_end||next.pickup_start});
+              if(!sig||!aRefaire(cache.get(pair(m,next)),sig,Date.now()))continue;
+              try {
+                const billets=await jp.evaluate(a=>window.__prixChercher(a),{mission:m,nextMission:next,onlyJunction:true,home,carte,cartes,marche,trottinette});
+                const response=await fetch(URL_BASE+'/rest/v1/prix_transports_jonctions?on_conflict=user_id,first_platform,first_external_id,second_platform,second_external_id',{method:'POST',headers:{...entetes,prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:r.user_id,first_platform:m.platform,first_external_id:String(m.external_id),second_platform:next.platform,second_external_id:String(next.external_id),signature:sig,billets,calcule_le:new Date().toISOString()})});
+                if(!response.ok)throw Error('junction write '+response.status);
+                bilan.jonctions=(bilan.jonctions||0)+1;
+              } catch (_) {bilan.erreursJonctions=(bilan.erreursJonctions||0)+1;}
+            }
+          }
+        } finally {await jp.close();}
+      }
       await contexte.close();
     }
     // Ménage : les prix des missions passées depuis longtemps ne servent plus.
