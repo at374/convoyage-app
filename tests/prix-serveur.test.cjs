@@ -120,3 +120,21 @@ test('diagnostic Mappy : classe les trajets SNCF réellement tarifables avant le
  const last={...train,from:'Aix-les-Bains',departure:'2027-01-02T06:41:00Z'};
  assert.deepEqual(eligibility({legs:[first,last],price:{status:'unknown',amounts:{}}},H),{reason:'connectionEligible',priority:1});
 });
+
+
+test('le classement serveur conserve les alternatives bus, car et tram face au train Mappy',()=>{
+ const calc=lire('calc.js');
+ const start=calc.indexOf('  function meilleurBillet('),end=calc.indexOf('  // r : résultat de rentabiliteComplete',start);
+ assert.ok(start>=0&&end>start);
+ const best=new Function(calc.slice(start,end)+';return meilleurBillet;')();
+ const now=Date.parse('2027-01-02T05:00:00Z');
+ const journey=(mode,prix,extra={})=>({source:mode==='Train'?'SNCF · Mappy':'Réseau local',price:{status:'verified',amounts:{EUR:prix}},departure:'2027-01-02T06:00:00Z',arrival:'2027-01-02T07:00:00Z',durationMinutes:60,feasible:true,walkMeters:500,legs:[{mode}],...extra});
+ const train=journey('Train',25),bus=journey('Bus',8),tram=journey('Tram',2);
+ assert.equal(best([train,bus],now).prix,8);
+ assert.equal(best([train,bus,tram],now).prix,2);
+ assert.equal(best([train,{...bus,latenessMinutes:1}],now).prix,25);
+ assert.equal(best([train,{...bus,departure:'2027-01-02T04:00:00Z'}],now).prix,25);
+ assert.equal(best([{...train,price:{status:'unknown'}},bus],now).prix,8);
+ const mix=journey('Train',12,{legs:[{mode:'Bus'},{mode:'Train'},{mode:'Tram'}]});
+ assert.deepEqual(best([train,mix],now).lignes,['Bus','Train','Tram']);
+});
