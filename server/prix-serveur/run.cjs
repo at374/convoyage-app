@@ -173,6 +173,10 @@ async function main() {
             await ecrire({ user_id: r.user_id, platform: m.platform, external_id: String(m.external_id), signature: sig, billets, calcule_le: new Date().toISOString() });
             connues.set(m.platform+'|'+m.external_id,{signature:sig,billets,calcule_le:new Date().toISOString()});
             bilan.calculees++; if (billets.aller || billets.retour) bilan.avecPrix++;
+            const {junctionTicket: normaliserBillet}=require('./junction-ticket.cjs');
+            const allerVerifie=normaliserBillet(billets.aller).verified, retourVerifie=normaliserBillet(billets.retour).verified;
+            bilan.missionsAvecPrixVerifie=(bilan.missionsAvecPrixVerifie||0)+Number(allerVerifie||retourVerifie);
+            bilan.missionsDeuxPrixVerifies=(bilan.missionsDeuxPrixVerifies||0)+Number(allerVerifie&&retourVerifie);
           } catch (err) {
             bilan.erreurs++;
             await page.close().catch(() => {}); page = await ouvrir();
