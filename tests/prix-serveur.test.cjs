@@ -55,9 +55,13 @@ test('mission deadline: keep completed fares and stop launching requests once ti
 });
 test('mission with incomplete fare budget is eligible for retry after three hours',()=>{
  const start=job.indexOf('function aRefaire('),end=job.indexOf('let prochainTrace',start);
- const retry=new Function(job.slice(start,end)+';return aRefaire;')();
+ const retry=new Function('junctionTicket',job.slice(start,end)+';return aRefaire;')(require('../server/prix-serveur/junction-ticket.cjs').junctionTicket);
  const now=Date.now(),row={signature:'same',calcule_le:new Date(now-4*3600000).toISOString(),billets:{cherche:['aller','retour'],aller:{prix:12},retour:{prix:15}}};
  assert.equal(retry(row,'same',now),false);
+ assert.equal(retry(row,'same',now,true),true);
+ const verified={...row,billets:{cherche:['aller','retour'],aller:{prix:12,statutTarif:'verified'},retour:{prix:0,statutTarif:'free'}}};
+ assert.equal(retry(verified,'same',now,true),false);
+ assert.equal(retry({...row,calcule_le:new Date(now-2*3600000).toISOString()},'same',now,true),false);
  assert.equal(retry({...row,billets:{...row.billets,tarifsIncomplets:true}},'same',now),true);
 });
 
