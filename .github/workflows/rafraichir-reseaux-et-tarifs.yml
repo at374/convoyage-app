@@ -9,6 +9,7 @@ on:
     paths:
       - 'scripts/rafraichir_reseaux_importes.py'
       - 'scripts/surveiller_tarifs.py'
+      - 'scripts/reconduire_fin_annee.py'
       - 'scripts/maj_prix_recharge.py'
       - 'scripts/maj_conso_electrique.py'
       - '.github/workflows/rafraichir-reseaux-et-tarifs.yml'
@@ -29,6 +30,8 @@ jobs:
           python-version: '3.12'
       - name: Rafraîchir les réseaux importés
         run: python3 scripts/rafraichir_reseaux_importes.py
+      - name: Reprendre les horaires de l'an passé tant que la suite n'est pas publiée
+        run: python3 scripts/reconduire_fin_annee.py
       - name: Surveiller les grilles officielles
         id: tarifs
         continue-on-error: true
