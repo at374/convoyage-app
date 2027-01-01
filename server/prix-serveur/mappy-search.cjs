@@ -98,9 +98,10 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
 
  }
  if(process.env.MAPPY_CARD_DIAG==='1'){
-  const detail=cards.filter({hasText:/\d+\s+correspondances?/i}).getByRole('button',{name:'Voir détails',exact:true}).first();
+  const target=offers.find(o=>o.connections>0);
+ const detail=target?cards.filter({hasText:target.description.replace(/\s+/g,' ').trim()}).getByRole('button',{name:'Voir détails',exact:true}).first():p.locator('li').filter({hasText:/a^/});
   if(await detail.count()){
-   try{await detail.click({timeout:5000});await p.waitForTimeout(1500);console.log('MAPPY_CONNECTION_DETAILS',JSON.stringify({url:p.url(),text:(await p.locator('body').innerText()).slice(0,12000)}));}catch(e){console.log('MAPPY_CONNECTION_DETAILS_ERROR',String(e.message||e).slice(0,300));}
+   try{console.log('MAPPY_CONNECTION_TARGET',JSON.stringify({departure:target.departure,arrivalTime:target.arrivalTime,cents:target.cents}));await detail.click({timeout:5000});await p.waitForTimeout(1500);console.log('MAPPY_CONNECTION_DETAILS',JSON.stringify({url:p.url(),text:(await p.locator('body').innerText()).slice(0,12000)}));}catch(e){console.log('MAPPY_CONNECTION_DETAILS_ERROR',String(e.message||e).slice(0,300));}
   }
  }
  return offers.map(offer=>({...offer,stationIdentity:identifyOffer(offer,stations)}));
