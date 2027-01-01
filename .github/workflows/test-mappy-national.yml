@@ -2,7 +2,7 @@ name: Mappy national routes diagnostic
 on:
   push:
     branches: ['test/mappy-train-diagnostic']
-    paths: ['.github/workflows/test-mappy-national.yml']
+    paths: ['.github/workflows/test-mappy-national.yml', 'server/prix-serveur/mappy-search.cjs']
 permissions:
   contents: read
 jobs:
@@ -36,7 +36,11 @@ jobs:
             const b=await chromium.launch({headless:true});
             try{
               const date=new Date(Date.now()+86400000).toISOString().slice(0,10);
-              const offers=await searchMappy(b,{origin:process.env.ORIGIN,destination:process.env.DESTINATION,date,time:'08:00'});
+              let offers=[];
+              for(const time of ['08:00','07:00']){
+                try{offers=await searchMappy(b,{origin:process.env.ORIGIN,destination:process.env.DESTINATION,date,time});}catch(e){console.log('Search failed:',e.message);}
+                if(offers.some(o=>o.stationIdentity?.originUic&&o.stationIdentity?.destinationUic))break;
+              }
               console.log(JSON.stringify({origin:process.env.ORIGIN,destination:process.env.DESTINATION,offers},null,2));
               if(!offers.length)throw Error('No verified offers extracted');
               if(!offers.some(o=>o.stationIdentity?.originUic&&o.stationIdentity?.destinationUic))throw Error('No official station identities matched');
