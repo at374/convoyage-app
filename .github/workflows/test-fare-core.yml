@@ -28,3 +28,16 @@ jobs:
           node --check app.js
           node --check api.js
           node --test tests/prix-serveur.test.cjs
+          node server/prix-serveur/avantage-rules.cjs
+          node server/prix-serveur/ter-national-rules.cjs
+          node server/prix-serveur/hdf-card-rules.cjs
+          node server/prix-serveur/fluo-card-rules.cjs
+          node server/prix-serveur/aleop-card-rules.cjs
+          node server/prix-serveur/tempo-card-rules.cjs
+          node server/prix-serveur/remi-card-rules.cjs
+          node server/prix-serveur/breizhgo-card-rules.cjs
+          node server/prix-serveur/aquitaine-card-rules.cjs
+          node server/prix-serveur/mobigo-card-rules.cjs
+          node server/prix-serveur/lio-card-rules.cjs
+          node server/prix-serveur/zou-card-rules.cjs
+          node server/prix-serveur/national-ter-2027.cjs
