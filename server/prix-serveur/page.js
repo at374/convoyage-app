@@ -16,7 +16,7 @@ window.__prixFiltrer = async function ({ missions, reglages, home }) {
 };
 
 // Aller (domicile → prise en charge) et retour (livraison → domicile) d'une mission, avec le moins cher des prix connus.
-window.__prixChercher = async function ({ mission: m, home, carte, cartes, marche, trottinette }) {
+window.__prixChercher = async function ({ mission: m, nextMission, home, carte, cartes, marche, trottinette }) {
   const G = window.CPGeo, C = window.CPCalc, Hub = window.CPTransportHub;
   window.CP_CARTE_SNCF = () => carte;
   window.CP_CARTES_SNCF = day => Array.isArray(cartes) ? cartes.filter(c => c && c.enabled !== false && (!c.validFrom || c.validFrom <= day) && (!c.validUntil || c.validUntil >= day)).map(c => c.code) : null;
@@ -56,6 +56,17 @@ window.__prixChercher = async function ({ mission: m, home, carte, cartes, march
     if (km(d, home) === 0 && exact(home) && exact(d)) { res.retour = { prix: 0, minutes: 0, lignes: ['sur place'], plafond: false }; res.cherche.push('retour'); }
     else tasks.push({ label: 'Retour', from: pt(d), to: pt(home), marginMinutes: 5, approximateEndpoint: !exact(d), fromName: lieu('destination'), toName: 'Domicile',
       earliestDeparture: new Date(C.finMission(m)).toISOString() });
+  }
+  if (nextMission && sur(d)) {
+    try {
+      const r = await G.chercherPoint(nextMission, 'origin', u => fetch(u));
+      if (r && r.trouve) G.POINTS[r.cle] = r.point;
+    } catch (_) {}
+    const target = G.coordonnees(nextMission, 'origin');
+    const start = C.finMission(m), end = Date.parse(nextMission.pickup_end || nextMission.pickup_start || '');
+    if (sur(target) && Number.isFinite(Number(start)) && Number.isFinite(end) && end - Number(start) >= 900000) {
+      tasks.push({label:'Jonction',from:pt(d),to:pt(target),marginMinutes:15,exactTarget:exact(target),approximateEndpoint:!exact(target),fromName:lieu('destination'),toName:[nextMission.origin?.street,nextMission.origin?.city].filter(Boolean).join(', ') || nextMission.from_city,earliestDeparture:new Date(start).toISOString(),latestArrival:new Date(end).toISOString()});
+    }
   }
   if (!tasks.length) return res;
   const vues = new Map();
