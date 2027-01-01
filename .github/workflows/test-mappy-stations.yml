@@ -42,6 +42,10 @@ jobs:
               if(await destination.count()!==1)throw Error('Grenoble station suggestion not unique');
               await destination.click({timeout:15000});
               console.log('AFTER_SELECTION',p.url());
+              const selected=new URL(p.url());
+              const match=/^#\/recherche\/([^/]+)\/([^/]+)$/.exec(selected.hash);
+              if(!match)throw Error('Missing selected station route');
+              await p.goto('https://fr.mappy.com/itineraire#/train/'+match[1]+'/'+match[2]+'/train',{waitUntil:'domcontentloaded'});
               await p.waitForTimeout(3000);
               guard();
               console.log('URL',p.url());
