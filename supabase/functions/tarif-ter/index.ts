@@ -138,7 +138,11 @@ Deno.serve(async (req: Request) => {
     const resultat = await chercher(depart, arrivee, periode, carte?.profile ?? "3", carte?.card ?? "");
     // Année du tarif : la remise de semaine illico LIBERTÉ vaut 25 % en 2026, 30 % en 2027 (trajet témoin).
     const temoin = await chercher("ANNECY", "RUMILLY", "1", "3", "");
-    return reponse({ prix: resultat, tarif2026: temoin.some((p) => p.remise === 25) });
+    const ancien = temoin.some((p) => p.remise === 25);
+    const nouveau = temoin.some((p) => p.remise === 30);
+    const anneeTarif = ancien === nouveau ? null : ancien ? 2026 : 2027;
+    // Compatibilité avec les clients existants : toute année non confirmée reste indicative.
+    return reponse({ prix: resultat, tarif2026: anneeTarif !== 2027, anneeTarif });
   } catch (_) {
     return reponse({ erreur: "Comparateur TER injoignable" }, 502);
   }
