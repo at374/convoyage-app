@@ -30,11 +30,11 @@ window.__prixChercher = async function ({ mission: m, home, carte, marche, trott
   const km = (a, b) => G.routeKm(a, b);
   if (sur(o)) {
     if (km(home, o) < 2) { res.aller = { prix: 0, minutes: 0, lignes: ['sur place'], plafond: false }; res.cherche.push('aller'); }
-    else tasks.push({ label: 'Aller', from: pt(home), to: pt(o), marginMinutes: 5, exactTarget: exact(o), approximateEndpoint: !exact(o), fromName: 'Domicile', toName: lieu('origin'),
+    else tasks.push({ label: 'Aller', from: pt(home), to: pt(o), marginMinutes: 15, exactTarget: exact(o), approximateEndpoint: !exact(o), fromName: 'Domicile', toName: lieu('origin'),
       latestArrival: new Date(Date.parse(m.pickup_end || '') || debut).toISOString(),
       // Comme dans la fiche : créneau de prise en charge visé, et départ la veille quand le jour même ne suffit pas.
-      ...(Date.parse(m.pickup_end || '') > debut ? { windowKind: 'arrival', windowStartMs: debut, windowEndMs: Date.parse(m.pickup_end) - 300000 } : {}),
-      ...G.departVeille(pt(home), pt(o), new Date(Date.parse(m.pickup_end || '') || debut).toISOString(), 5) });
+      ...(Date.parse(m.pickup_end || '') > debut ? { windowKind: 'arrival', windowStartMs: debut, windowEndMs: Date.parse(m.pickup_end) - 900000 } : {}),
+      ...G.departVeille(pt(home), pt(o), new Date(Date.parse(m.pickup_end || '') || debut).toISOString(), 15) });
   }
   if (sur(d)) {
     if (km(d, home) < 2) { res.retour = { prix: 0, minutes: 0, lignes: ['sur place'], plafond: false }; res.cherche.push('retour'); }
@@ -46,7 +46,7 @@ window.__prixChercher = async function ({ mission: m, home, carte, marche, trott
   let router = null;
   try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: fetch.bind(window), maxRequests: 60, intervalMs: 1100 }), {}); } catch (_) { }
   const lancer = liste => new Promise(fin => {
-    const session = Hub.createSession({ tasks: liste, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: marche || 3.5, scooter: trottinette || null, timeoutMs: 35000,
+    const session = Hub.createSession({ tasks: liste, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: Math.min(Number(marche) > 0 ? Number(marche) : 3, 3), scooter: trottinette || null, timeoutMs: 35000,
       providers: Hub.makeProviders(window, { fetcher: fetch.bind(window), regionalEndpoint: window.CP_REGIONAL_ROUTING_ENDPOINT, nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {} }),
       onUpdate: (label, v) => { vues.set(label, v); if (liste.every(t => vues.get(t.label)?.done)) setTimeout(() => { session.dispose(); fin(); }, 0); } });
     setTimeout(() => { session.dispose(); fin(); }, 90000);
