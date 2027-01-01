@@ -44,3 +44,15 @@ test('carte active à la date du transport : dates invalides, expirées et doubl
  a.deepEqual(H.activeSncfCardCodes([],'2027-01-05'),[]);
  a.equal(H.activeSncfCardCodes(null,'2027-01-05'),null);
 });
+
+test('TER avec autre réseau sans prix : prix du billet connu, total indéterminé',async()=>{
+ const saved={fetch:global.fetch,session:global.CP_SESSION_RELAIS,cards:global.CP_CARTES_SNCF};
+ global.CP_SESSION_RELAIS=()=>({url:'https://example.test',cle:'test',accessToken:'test'});
+ global.CP_CARTES_SNCF=()=>['illico_liberte'];
+ global.fetch=async()=>({ok:true,json:async()=>({tarif2026:true,prix:[{via:'DIRECT',plein:40,carte:30}]})});
+ try{
+  const j={legs:[{...legs[0],from:'Test PARTIEL A',to:'Test PARTIEL B'}, {kind:'transit',mode:'Bus',provider:'Réseau test'}],price:{status:'unknown',amounts:{},legFares:[null,null]}};
+  const p=await H.completeTerPrice(j);a.equal(p.status,'unknown');a.equal(p.legFares[0].amount,30);a.equal(p.legFares[1],null);a.equal(p.tarif2026,true);
+  a.equal(require('../calc.js').meilleurBillet([{...j,price:p,departure:legs[0].departure}],0),null);
+ }finally{global.fetch=saved.fetch;global.CP_SESSION_RELAIS=saved.session;global.CP_CARTES_SNCF=saved.cards;}
+});

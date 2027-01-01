@@ -102,7 +102,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, home, carte, 
     for (const j of trajets.filter(j => !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 15)) {
       const p = await Promise.race([Hub.completeTerPrice(j).catch(() => null), new Promise(r => setTimeout(() => r(null), 20000))]);
       if (p) j.price = p;
-      else if (!mappyUnavailable && Hub.completeMappyPrice) {
+      if ((!p||p.status==='unknown') && !mappyUnavailable && Hub.completeMappyPrice) {
         const q=await Promise.race([Hub.completeMappyPrice(j).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),65000))]);
         if(q)j.price=q;
       }

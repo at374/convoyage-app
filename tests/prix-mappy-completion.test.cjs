@@ -40,3 +40,15 @@ test('prix serveur réutilisé seulement pour le même trajet et pendant trois h
  try{const p=await H.completeSncfPrice({legs:[train],price:{status:'unknown',amounts:{}}});a.equal(p.amounts.EUR,34.9);a.match(p.legFares[0].source,/Mappy · plein tarif/);}
  finally{delete global.CP_MAPPY_QUOTE;}
 });
+
+test('un prix SNCF connu reste affichable même si le bus est sans prix, sans total fictif',async()=>{
+ global.CP_MAPPY_QUOTE=async()=>({cents:3490,source:'mappy',cardCode:null,observedAt:1000});
+ try{
+  const j={legs:[train,{kind:'transit',mode:'Bus',provider:'Réseau test',line:'A'}],price:{status:'unknown',amounts:{},legFares:[null,null]}};
+  const p=await H.completeMappyPrice(j);
+  a.equal(p.status,'unknown');a.equal(p.legFares[0].amount,34.9);a.equal(p.legFares[1],null);
+  a.equal(require('../calc.js').meilleurBillet([{...j,price:p,departure:train.departure}],0),null);
+  const old=H.expireMappyPrice({...j,price:p},1000+3*3600000);
+  a.equal(old.price.status,'unknown');a.equal(old.price.amounts.EUR,0);a.equal(old.price.legFares[0],null);
+ }finally{delete global.CP_MAPPY_QUOTE;}
+});
