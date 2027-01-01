@@ -4,7 +4,7 @@ const site='https://ter-aura.concept-image.fr';
 const mode=process.argv[2]||'public';
 const from='Lyon Perrache',to='Grenoble';
 const cards=[['aucune',{profile:'3',card:''}],...Object.entries(CARTES)];
-const checked=rows=>Array.isArray(rows)&&rows.some(r=>Number.isFinite(r.plein)&&r.plein>0||Number.isFinite(r.carte)&&r.carte>0);
+const checked=(rows,code)=>Array.isArray(rows)&&rows.some(r=>{const amount=code==='aucune'?r.plein:r.carte;return Number.isFinite(amount)&&amount>0;});
 async function get(path){const r=await fetch(site+path,{signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('Comparateur HTTP '+r.status);return r.text();}
 if(mode==='public'){
  const stations=gares(await get('/')),depart=trouverGare(stations,from),arrivee=trouverGare(stations,to);
@@ -15,8 +15,8 @@ if(mode==='public'){
   const q=new URLSearchParams({depart,arrivee,profile:card.profile,frequency:'3',class:'2',period,...(card.card?{card:card.card}:{})});
   const rows=prix(await get('/listing?'+q));result.push({period,code,rows});console.log('PUBLIC',JSON.stringify(result.at(-1)));
  }
- assert.ok(result.some(r=>r.code==='aucune'&&checked(r.rows)),'No normal fare returned');
- assert.ok(result.some(r=>r.code==='illico_liberte'&&r.rows.some(p=>p.carte>0)),'No illico LIBERTE fare returned');
+ assert.equal(result.length,2*cards.length);
+ for(const r of result)assert.ok(checked(r.rows,r.code),`Missing public fare: ${r.period}/${r.code}`);
 }else if(mode==='relay'){
  const base=process.env.SUPABASE_URL?.replace(/\/$/,''),key=process.env.SUPABASE_SERVICE_ROLE_KEY;
  if(!base||!key)throw Error('Supabase secrets unavailable');
@@ -26,6 +26,6 @@ if(mode==='public'){
   const body=await r.json().catch(()=>({}));const rows=(Array.isArray(body.prix)?body.prix:[]).map(p=>({via:String(p.via||'').slice(0,120),plein:p.plein,carte:p.carte,remise:p.remise}));
   const row={weekend,code,status:r.status,tarif2026:body.tarif2026===true,rows};results.push(row);console.log('RELAY',JSON.stringify(row));
  }
- assert.ok(results.some(r=>r.code==='aucune'&&r.status===200&&checked(r.rows)),'Relay did not return normal fare');
- assert.ok(results.some(r=>r.code==='illico_liberte'&&r.status===200&&r.rows.some(p=>p.carte>0)),'Relay did not return illico LIBERTE fare');
+ assert.equal(results.length,2*cards.length);
+ for(const r of results){assert.equal(r.status,200,`Relay HTTP: ${r.weekend}/${r.code}`);assert.ok(checked(r.rows,r.code),`Missing relay fare: ${r.weekend}/${r.code}`);}
 }else throw Error('Invalid diagnostic mode');
