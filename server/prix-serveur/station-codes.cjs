@@ -9,7 +9,9 @@ function stationCode(name){return codes.get(normalize(name))||null;}
 function resolveStation(value,rows){
  const input=String(value||'').trim();
  const uic=/^(?:stop_area:SNCF:)?(\d{8})$/i.exec(input)?.[1];
- const candidates=rows.filter(r=>uic?String(r.uic||'').split(/[^0-9]+/).includes(uic):normalize(r.name)===normalize(input));
+ const alias=s=>normalize(s).replace(/^GARE (?:DE |D |DU |DES )?/, '').replace(/ GARE$/, '');
+ let candidates=rows.filter(r=>uic?String(r.uic||'').split(/[^0-9]+/).includes(uic):normalize(r.name)===normalize(input));
+ if(!uic&&candidates.length===0&&alias(input))candidates=rows.filter(r=>alias(r.name)===alias(input));
  if(candidates.length!==1)return null;
  const r=candidates[0];
  return {...r,commercialCode:stationCode(r.name)};
@@ -39,6 +41,11 @@ if(require.main===module){
  a.equal(resolveStation('stop_area:SNCF:87723197',rows).commercialCode,'FRLPD');
  a.equal(resolveStation('Lyon Perrache',rows).commercialCode,null);
  a.equal(resolveStation('Lyon',rows),null);
+ a.equal(resolveStation("Gare d’Annecy",rows).uic,'87746008');
+ a.equal(resolveStation('Annecy Gare',rows).uic,'87746008');
+ a.equal(resolveStation('Gare de Lyon Part-Dieu',rows).uic,'87723197');
+ a.equal(resolveStation('Gare de Lyon',rows),null);
+ a.equal(resolveStation('Annecy Gare',[...rows,rows[0]]),null);
  a.equal(resolveStation('Annecy',[...rows,rows[0]]),null);
  console.log('Station registry tests passed');
 }
