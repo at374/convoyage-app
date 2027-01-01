@@ -194,6 +194,7 @@
       const envoi = w => this.requete('reglages?on_conflict=user_id', { method: 'POST', body: JSON.stringify([{ ...w, user_id: this.session.user_id }]), headers: { prefer: 'resolution=merge-duplicates,return=minimal' } });
       try { return await envoi(v); } catch (e) {
         // V115 : serveur pas encore mis à jour (maj_V115.sql) → on enregistre le reste et on le dit clairement
+        if ('cartes_sncf' in v) throw e; // Ne jamais ignorer une sauvegarde multicarte.
         if (!('carte_sncf' in v) || !/carte_sncf|trottinette|column|colonne/i.test(String(e && e.message || e))) throw e;
         const { carte_sncf, trottinette, ...reste } = v; await envoi(reste); throw new Error('Réglages enregistrés, SAUF carte SNCF et trottinette : exécute maj_V115.sql dans Supabase.');
       }
