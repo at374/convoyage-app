@@ -1787,9 +1787,9 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         const fin = t.planned || t.deadline;
         const o = pt(G.coordonnees(m, 'origin')), d = pt(G.coordonnees(m, 'destination'));
         const taches = [];
-        if (home && o) taches.push({ label: 'Aller', from: home, to: o, latestArrival: t.pickup, marginMinutes: 5 });
+        if (home && o) taches.push({ label: 'Aller', from: home, to: o, latestArrival: t.pickup, marginMinutes: 15 });
         if (home && d && fin) taches.push({ label: 'Retour', from: d, to: home, earliestDeparture: fin });
-        if (suivante && d && fin && suivante.pickup_start) { const so = pt(G.coordonnees(suivante, 'origin')); if (so) taches.push({ label: 'Jonction', from: d, to: so, earliestDeparture: fin, latestArrival: suivante.pickup_start, marginMinutes: 5 }); }
+        if (suivante && d && fin && suivante.pickup_start) { const so = pt(G.coordonnees(suivante, 'origin')); if (so) taches.push({ label: 'Jonction', from: d, to: so, earliestDeparture: fin, latestArrival: suivante.pickup_start, marginMinutes: 15 }); }
         for (const tache of taches) {
           // 14/12/2026 : élargi de local_* seul à local_*/national_* — SNCF/FlixBus/BlaBlaCar Bus
           // (national_*) ont désormais eux aussi un prefetch (cf. transport-mission-hub.js) et doivent
@@ -2193,7 +2193,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   // de l'appareil, sinon 3,5 km à pied et 10 km en trottinette. Au-delà, le trajet n'est pas retenu.
   // 29/12/2026 (Laurent : « pourquoi des trajets en trottinette si on n'a pas coché ») : sans la case, marche seulement.
   const trotCochee = () => (etat.reglages || {}).trottinette === true;
-  const limitesAcces = () => { const km = Number(lireLocal('cp_marche_max_km', 3.5)); const pied = Number.isFinite(km) && km >= 0 && km <= 10 ? km : 3.5; return { pied, trot: trotCochee() ? Number(lireLocal('cp_trot_max_km', 10)) || 10 : pied }; };
+  const limitesAcces = () => { const km = Number(lireLocal('cp_marche_max_km', 3)); const pied = Number.isFinite(km) && km >= 0 && km <= 10 ? km : 3.5; return { pied, trot: trotCochee() ? Number(lireLocal('cp_trot_max_km', 10)) || 10 : pied }; };
   const trotSession = () => (trotCochee() ? { enabled: true, maxKm: limitesAcces().trot, speedKmh: Number(lireLocal('cp_trot_vitesse_kmh', 15)) || 15 } : null);
   const accesPossible = j => (j?.legs || []).every(l => l.kind !== 'walk' || !(Number(l.distanceMeters) > limitesAcces().trot * 1000));
   // 31/12/2026 (contrôle) : la limite à pied vaut pour l'ensemble du trajet, comme dans la vue des transports.
@@ -2674,7 +2674,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
           b.disabled = false;
         };
       } }
-    $('rBus').checked = window.CP_BUS_ACTIF === true; $('rMarcheMax').value = lireLocal('cp_marche_max_km', 3.5); $('rTrotVit').value = lireLocal('cp_trot_vitesse_kmh', 15); $('rTrotMax').value = lireLocal('cp_trot_max_km', 10); $('rMargeCourte').checked = lireLocal('cp_marge_courte_gps', false) === true; $('rTransport').value = window.CP_TRANSPORT_CHOISI || 'general';
+    $('rBus').checked = window.CP_BUS_ACTIF === true; $('rMarcheMax').value = lireLocal('cp_marche_max_km', 3); $('rTrotVit').value = lireLocal('cp_trot_vitesse_kmh', 15); $('rTrotMax').value = lireLocal('cp_trot_max_km', 10); $('rMargeCourte').checked = lireLocal('cp_marge_courte_gps', false) === true; $('rTransport').value = window.CP_TRANSPORT_CHOISI || 'general';
     { const a = (etat.reglages?.domicile_exact || lireLocal('cp_domicile_exact', null)); $('rAdr').value = (a && a.texte) || r.domicile_ville || ''; if (a && a.texte) $('rAdrEtat').textContent = '✅ Adresse localisée (' + (a.precision === 'adresse' ? 'numéro exact' : 'rue') + ') : ' + a.libelle + '. L’adresse exacte est enregistrée dans tes réglages privés.'; } $('rTr').value = r.cout_transport_km; $('rVit').value = r.vitesse_liaison; $('rMarge').value = r.marge_minutes; $('rRayon').value = r.rayon_retour_km; $('rAtt').value = r.attente_max_h; for (const c of document.querySelectorAll('.rCarteSncf')) c.checked = Array.isArray(r.cartes_sncf) ? r.cartes_sncf.some(x => x && x.code === c.value && x.enabled !== false) : r.carte_sncf === c.value; $('rTrot').checked = r.trottinette === true;
     $('rOk').onclick = async () => {
       const v = { statut: $('rStatut').value, taux_cotisations: Number($('rTaux').value), cout_km: Number($('rKm').value), prix_minimum: Number($('rMin').value), alertes_nouvelles: $('rNv').checked, alertes_prix: false,
@@ -3046,7 +3046,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const views=new Map();
     host.textContent='Vérification approche et retour au domicile…';
     let session;
-    session=Hub.createSession({tasks,router,walkMaxKm:Number(lireLocal('cp_marche_max_km', 3.5)),scooter:trotSession(),timeoutMs:35000,
+    session=Hub.createSession({tasks,router,walkMaxKm:Number(lireLocal('cp_marche_max_km', 3)),scooter:trotSession(),timeoutMs:35000,
       providers:Hub.makeProviders(window,{fetcher:regionalFetch,regionalEndpoint:window.CP_REGIONAL_ROUTING_ENDPOINT,nationalGTFSResources:window.CP_NATIONAL_GTFS_RESOURCES||{}}),
       onUpdate:(label,v)=>{
         if(!host.isConnected){session?.dispose();avantJourSessions.delete(session);return;}
@@ -3122,7 +3122,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const pump=()=>{while(box.isConnected&&active<1&&next<limite){const task=tasks[next++];active++;session.start(task.label);}};
     const plus=box.querySelector('details.misPlus');
     if(plus)plus.addEventListener('toggle',()=>{if(plus.open){limite=tasks.length;pump();}});
-    const session=Hub.createSession({tasks,router,fareFor:leg=>window.CPTransportFareGrids?.fareFor(leg)||null,walkMaxKm:Number(lireLocal('cp_marche_max_km', 3.5)),scooter:trotSession(),timeoutMs:35000,
+    const session=Hub.createSession({tasks,router,fareFor:leg=>window.CPTransportFareGrids?.fareFor(leg)||null,walkMaxKm:Number(lireLocal('cp_marche_max_km', 3)),scooter:trotSession(),timeoutMs:35000,
       providers:Hub.makeProviders(window,{fetcher:regionalFetch,regionalEndpoint:window.CP_REGIONAL_ROUTING_ENDPOINT,nationalGTFSResources:window.CP_NATIONAL_GTFS_RESOURCES||{},allowOTP:!!window.CP_OTP_ENDPOINT&&!!window.CPOTPClient?.buildQuery,otpEndpoint:window.CP_OTP_ENDPOINT,otpQuery:window.CPOTPClient?.buildQuery}),
       onUpdate:(label,v)=>{
         if(!box.isConnected){session.dispose();return;}
@@ -3387,17 +3387,17 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const tasks = [];
     const fiche = (label, z, cz, p, a) => { // trajet de liaison entre la mission acceptée et celle-ci
       const q = G.coordonnees(z, cz); if (!q || !p) return null;
-      return { label, from: pt(a ? q : p), to: pt(a ? p : q), marginMinutes: 5, exactTarget: exact(a ? p : q), approximateEndpoint: !exact(p) || !exact(q),
+      return { label, from: pt(a ? q : p), to: pt(a ? p : q), marginMinutes: 15, exactTarget: exact(a ? p : q), approximateEndpoint: !exact(p) || !exact(q),
         fromName: adresse(a ? z : m, 'destination'), toName: adresse(a ? m : z, 'origin') }; };
     if (!connus.aller && !depuis && o) {
-      const t = l.avant ? fiche('Aller', l.avant, 'destination', o, true) : { label: 'Aller', from: pt(home), to: pt(o), marginMinutes: 5, exactTarget: exact(o), approximateEndpoint: !exact(home) || !exact(o), fromName: 'Domicile', toName: adresse(m, 'origin') };
+      const t = l.avant ? fiche('Aller', l.avant, 'destination', o, true) : { label: 'Aller', from: pt(home), to: pt(o), marginMinutes: 15, exactTarget: exact(o), approximateEndpoint: !exact(home) || !exact(o), fromName: 'Domicile', toName: adresse(m, 'origin') };
       const limite = new Date(Date.parse(m.pickup_end || '') || debut).toISOString();
       // Comme dans la fiche : créneau de prise en charge visé, et départ la veille quand le jour même ne suffit pas.
-      if (t) tasks.push({ ...t, latestArrival: limite, ...(Date.parse(m.pickup_end || '') > debut ? { windowKind: 'arrival', windowStartMs: debut, windowEndMs: Date.parse(m.pickup_end) - 300000 } : {}),
+      if (t) tasks.push({ ...t, latestArrival: limite, ...(Date.parse(m.pickup_end || '') > debut ? { windowKind: 'arrival', windowStartMs: debut, windowEndMs: Date.parse(m.pickup_end) - 900000 } : {}),
         ...(l.avant ? { earliestDeparture: new Date(CALC.finMission(l.avant)).toISOString() } : G.departVeille(pt(home), pt(o), limite, 5)) });
     }
     if (!connus.retour && d) {
-      const t = l.apres ? fiche('Retour', l.apres, 'origin', d, false) : { label: 'Retour', from: pt(d), to: pt(home), marginMinutes: 5, approximateEndpoint: !exact(d) || !exact(home), fromName: adresse(m, 'destination'), toName: 'Domicile' };
+      const t = l.apres ? fiche('Retour', l.apres, 'origin', d, false) : { label: 'Retour', from: pt(d), to: pt(home), marginMinutes: 15, approximateEndpoint: !exact(d) || !exact(home), fromName: adresse(m, 'destination'), toName: 'Domicile' };
       if (t) tasks.push({ ...t, earliestDeparture: new Date(fin).toISOString(), ...(l.apres ? { latestArrival: new Date(Date.parse(l.apres.pickup_end || l.apres.pickup_start)).toISOString() } : {}) });
     }
     if (!tasks.length) { billetsSession = null; return; }
@@ -3424,7 +3424,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     };
     let router = null; try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: regionalFetch, maxRequests: 60, intervalMs: 1100 }), { storage: window.CPAccount?.storage }); } catch (_) { }
     try {
-      mien.session = Hub.createSession({ tasks, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: Number(lireLocal('cp_marche_max_km', 3.5)), scooter: trotSession(), timeoutMs: 35000,
+      mien.session = Hub.createSession({ tasks, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: Number(lireLocal('cp_marche_max_km', 3)), scooter: trotSession(), timeoutMs: 35000,
         providers: Hub.makeProviders(window, { fetcher: regionalFetch, regionalEndpoint: window.CP_REGIONAL_ROUTING_ENDPOINT, nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {} }),
         onUpdate: (label, v) => { if (billetsSession !== mien) return; vues.set(label, v); if (tasks.every(t => vues.get(t.label)?.done)) queueMicrotask(conclure); } });
       mien.max = setTimeout(conclure, 150000);
@@ -4682,7 +4682,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
               transportViewCache.set(transportMemoryKey,entry);
               saveTransportViews(transportAccountKey,transportMissionKey,entry);
               if(transportAccountKey)limiterVuesTransport(transportMemoryKey);
-            }},Number(lireLocal('cp_marche_max_km', 3.5)));
+            }},Number(lireLocal('cp_marche_max_km', 3)));
             if(view.cpCachedPreview||view.cpPartialPreview){
               host.querySelector('.cp-transport-preview-note')?.remove();
               const note=document.createElement('p');note.className='doux cp-transport-preview-note';note.setAttribute('role','status');
@@ -5009,7 +5009,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
           tasks.splice(0,tasks.length,...(selected?[selected]:[]));
         }
         if(!scope&&availableTransportDays.length>1&&activeDay)for(const t of tasks)t.lazy=transportDays[t.label]!==activeDay;
-        const commonSignature=JSON.stringify([Hub.VERSION,lireLocal('cp_marche_max_km', 3.5),(etat.reglages||{}).trottinette===true,lireLocal('cp_trot_vitesse_kmh',15),lireLocal('cp_trot_max_km', 10),(etat.reglages?.domicile_exact || lireLocal('cp_domicile_exact',null))]);
+        const commonSignature=JSON.stringify([Hub.VERSION,lireLocal('cp_marche_max_km', 3),(etat.reglages||{}).trottinette===true,lireLocal('cp_trot_vitesse_kmh',15),lireLocal('cp_trot_max_km', 10),(etat.reglages?.domicile_exact || lireLocal('cp_domicile_exact',null))]);
         const taskSignatures=Object.fromEntries(allTasks.map(({lazy,...task})=>[task.label,JSON.stringify([task,commonSignature])]));
         const signature=JSON.stringify([commonSignature,allTasks.map(({lazy,...r})=>r)]);
         const searchSignature=JSON.stringify(tasks.map(t=>[t.label,taskSignatures[t.label]]));
@@ -5199,7 +5199,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         // dépassait largement cette valeur). Relevé à 300 000 ms pour laisser chaque moteur utiliser le budget
         // qui lui est réellement destiné ; les autres moteurs (tous avec un timeoutMs propre ≤ 85 000 ms) ne
         // sont pas affectés, Math.min() ne pouvant qu'autoriser plus de temps, jamais moins.
-        const session=Hub.createSession({tasks:tasks.map(t=>cachedViews[t.label]?{...t,extraOnly:true}:t),router,fareFor,timeoutMs:35000,maxProviderMs:300000,walkMaxKm:Number(lireLocal('cp_marche_max_km', 3.5)),scooterRouter,scooter:{enabled:scooterOn,maxKm:Number(lireLocal('cp_trot_max_km', 10)),speedKmh:Number(lireLocal('cp_trot_vitesse_kmh',15))},
+        const session=Hub.createSession({tasks:tasks.map(t=>cachedViews[t.label]?{...t,extraOnly:true}:t),router,fareFor,timeoutMs:35000,maxProviderMs:300000,walkMaxKm:Number(lireLocal('cp_marche_max_km', 3)),scooterRouter,scooter:{enabled:scooterOn,maxKm:Number(lireLocal('cp_trot_max_km', 10)),speedKmh:Number(lireLocal('cp_trot_vitesse_kmh',15))},
           providers:Hub.makeProviders(window,{fetcher:hubFetch,feedSizes:transportFeedSizes,stopGrid:transportStopGrid,regionalEndpoint:window.CP_REGIONAL_ROUTING_ENDPOINT,
             nationalGTFSResources:window.CP_NATIONAL_GTFS_RESOURCES||{},ojpSession,
             onFrequencyWindows:({task:gtfsTask,network,windows})=>{
