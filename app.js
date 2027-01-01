@@ -2161,7 +2161,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   // de l'appareil, sinon 3,5 km à pied et 10 km en trottinette. Au-delà, le trajet n'est pas retenu.
   // 29/12/2026 (Laurent : « pourquoi des trajets en trottinette si on n'a pas coché ») : sans la case, marche seulement.
   const trotCochee = () => (etat.reglages || {}).trottinette === true;
-  const limitesAcces = () => { const pied = Number(lireLocal('cp_marche_max_km', 3.5)) || 3.5; return { pied, trot: trotCochee() ? Number(lireLocal('cp_trot_max_km', 10)) || 10 : pied }; };
+  const limitesAcces = () => { const km = Number(lireLocal('cp_marche_max_km', 3.5)); const pied = Number.isFinite(km) && km >= 0 && km <= 10 ? km : 3.5; return { pied, trot: trotCochee() ? Number(lireLocal('cp_trot_max_km', 10)) || 10 : pied }; };
   const trotSession = () => (trotCochee() ? { enabled: true, maxKm: limitesAcces().trot, speedKmh: Number(lireLocal('cp_trot_vitesse_kmh', 15)) || 15 } : null);
   const accesPossible = j => (j?.legs || []).every(l => l.kind !== 'walk' || !(Number(l.distanceMeters) > limitesAcces().trot * 1000));
   // 31/12/2026 (contrôle) : la limite à pied vaut pour l'ensemble du trajet, comme dans la vue des transports.
