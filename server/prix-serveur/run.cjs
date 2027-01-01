@@ -125,7 +125,13 @@ async function main() {
         const stats=(bilan.relaisParFonction ||= {});
         const codes=(stats[nomRelais] ||= {});
         codes[code]=(codes[code]||0)+1;
-        return route.fulfill({ status: code, headers: cors, contentType: x?.headers.get('content-type') || 'application/json', body: x ? await x.text() : '{}' });
+        const corps=x?await x.text():'{}';
+        if (lectureSeule && nomRelais==='sncf-relais' && code===503) {
+          let motif='autre';
+          try { const erreur=JSON.parse(corps).erreur; if(erreur==='Relais SNCF non configuré (secret SNCF_API_TOKEN absent)') motif='secret_absent'; else if(erreur==='Clé SNCF refusée') motif='cle_refusee'; } catch (_) {}
+          const motifs=(bilan.sncf503 ||= {}); motifs[motif]=(motifs[motif]||0)+1;
+        }
+        return route.fulfill({ status: code, headers: cors, contentType: x?.headers.get('content-type') || 'application/json', body: corps });
       });
       await contexte.route(SITE + '**', servir);
       // Serveur de tracé gratuit : une demande par seconde au plus, toutes les pages confondues.
