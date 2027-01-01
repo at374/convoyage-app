@@ -6,7 +6,8 @@ const { chromium } = require('playwright');
 
 const RACINE = path.resolve(__dirname, '../..');
 const URL_BASE = String(process.env.SUPABASE_URL || '').replace(/\/(rest\/v1)?\/?$/, ''), CLE = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const DUREE_MAX = Number(process.env.PRIX_DUREE_MS) || 20 * 60000, PARALLELE = 5, FAUX_RELAIS = 'https://relais.invalid';
+const DUREE_MAX = Number(process.env.PRIX_DUREE_MS) || 20 * 60000, PARALLELE = 5, PARTS = Number(process.env.PRIX_PARTS) || 1, PART = Number(process.env.PRIX_PART) || 0,
+  maPart = m => crypto.createHash('sha1').update(m.platform + '|' + m.external_id).digest()[0] % PARTS === PART, FAUX_RELAIS = 'https://relais.invalid';
 if (!URL_BASE || !CLE) { console.error('Configuration absente.'); process.exit(1); }
 const entetes = { apikey: CLE, authorization: 'Bearer ' + CLE, 'content-type': 'application/json' };
 
@@ -81,7 +82,7 @@ async function main() {
       // Serveur de tracé gratuit : une demande par seconde au plus, toutes les pages confondues.
       await contexte.route('https://valhalla1.openstreetmap.de/**', async route => {
         const attente = Math.max(0, prochainTrace - Date.now());
-        prochainTrace = Date.now() + attente + 1000;
+        prochainTrace = Date.now() + attente + 1000 * PARTS;
         if (attente) await new Promise(r => setTimeout(r, attente));
         await route.continue().catch(() => {});
       });
@@ -99,7 +100,7 @@ async function main() {
       };
       const premiere = await ouvrir();
       const gardees = new Set(await premiere.evaluate(a => window.__prixFiltrer(a), { missions, reglages: r, home }));
-      const file = missions.filter(m => gardees.has(m.platform + '|' + m.external_id))
+      const file = missions.filter(m => gardees.has(m.platform + '|' + m.external_id) && maPart(m))
         .map(m => ({ m, sig: signature(m, home, carte), l: connues.get(m.platform + '|' + m.external_id) }))
         .filter(x => aRefaire(x.l, x.sig, Date.now()))
         // Jamais calculées d'abord, les plus récentes en tête.

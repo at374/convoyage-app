@@ -20,6 +20,11 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    # Les missions sont réparties entre trois machines gratuites qui cherchent en même temps.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,4 +41,6 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
           PRIX_DUREE_MS: ${{ inputs.duree_ms }}
+          PRIX_PARTS: '3'
+          PRIX_PART: ${{ matrix.part }}
         run: node server/prix-serveur/run.cjs
