@@ -80,7 +80,12 @@ test('mission with incomplete fare budget is eligible for retry after three hour
  assert.equal(retry(row,'same',now),false);
  assert.equal(retry(row,'same',now,true),true);
  const verified={...row,billets:{cherche:['aller','retour'],aller:{prix:12,statutTarif:'verified'},retour:{prix:0,statutTarif:'free'}}};
- assert.equal(retry(verified,'same',now,true),false);
+ assert.equal(retry(verified,'same',now,true),true);
+ for(const [hours,minutes] of [[1,15],[12,30],[36,60],[72,180]]){
+  const fresh={...verified,billets:{...verified.billets,ref:{debut:new Date(now+hours*3600000).toISOString()}}};
+  assert.equal(retry({...fresh,calcule_le:new Date(now-(minutes*60000-1)).toISOString()},'same',now,true),false);
+  assert.equal(retry({...fresh,calcule_le:new Date(now-minutes*60000).toISOString()},'same',now,true),true);
+ }
  assert.equal(retry({...row,calcule_le:new Date(now-2*3600000).toISOString()},'same',now,true),false);
  assert.equal(retry({...row,billets:{...row.billets,tarifsIncomplets:true}},'same',now),true);
 });
