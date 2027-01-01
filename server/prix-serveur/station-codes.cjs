@@ -14,7 +14,17 @@ function resolveStation(value,rows){
  const r=candidates[0];
  return {...r,commercialCode:stationCode(r.name)};
 }
-module.exports={stationCode,resolveStation};
+function identifyOffer(offer,rows){
+ const origin=resolveStation(offer.originName,rows);
+ const destination=resolveStation(offer.destinationName,rows);
+ if(!origin||!destination||origin.id===destination.id)return null;
+ for(const [station,code] of [[origin,offer.origin],[destination,offer.destination]]){
+ if(!/^FR[A-Z0-9]{3}$/.test(code||''))return null;
+ if(station.commercialCode&&station.commercialCode!==code)return null;
+ }
+ return {originUic:origin.uic,destinationUic:destination.uic,originCode:offer.origin,destinationCode:offer.destination};
+}
+module.exports={stationCode,resolveStation,identifyOffer};
 if(require.main===module){
  const a=require('node:assert/strict');
  a.equal(stationCode('Lyon Part-Dieu'),'FRLPD');
