@@ -1,10 +1,7 @@
 {
   "description": "Baseline des sources officielles data.gouv.fr suivies pour Convoyage Ultra. Un job planifie compare les dates last_modified actuelles a celles-ci ; toute difference signale une mise a jour a analyser.",
-  "derniere_verification": "2026-11-09",
-  "derniere_tentative_echouee": {
-    "date": "2026-12-01",
-    "raison": "Echec reseau constant (curl: (35) Recv failure: Connection reset by peer, apres tunnel CONNECT etabli) sur data.gouv.fr ET static.data.gouv.fr, racine et chemins API, sur ~10 tentatives espacees sur plus de 5 minutes. api.github.com repondait normalement pendant la meme fenetre (HTTP 200) : le blocage est specifique a data.gouv.fr ce jour-la, pas une panne generale du proxy de sortie. Aucune comparaison last_modified n'a pu etre faite -- les valeurs ci-dessous restent celles du 9 novembre 2026, ni confirmees ni infirmees. Voir docs/TRANSMISSION-CLAUDE-PEAGES-2026.md, section du 1er decembre 2026."
-  },
+  "derniere_verification": "2027-01-01",
+  "derniere_verification_note": "Acces a data.gouv.fr retabli (l'echec reseau du 1er dec. 2026 ne s'est pas reproduit). Comparaison complete effectuee, y compris rattrapage de la periode sans verification depuis le 9 nov. 2026. Voir docs/TRANSMISSION-CLAUDE-PEAGES-2026.md, section du 1er janvier 2027.",
   "sources": [
     {
       "nom": "Gares de peage du reseau routier national concede (MTE)",
@@ -27,9 +24,9 @@
       "nom": "Autoroutes et peages en flux libre (portiques GPS, bornes)",
       "dataset_id": "68f7f6e2cb331a47613d7778",
       "dataset_api": "https://www.data.gouv.fr/api/1/datasets/68f7f6e2cb331a47613d7778/",
-      "ressource_actuelle": "portiques free flow 07-11-2026 (csv)",
-      "last_modified_connu": "2026-11-07T15:14:16.195000+00:00",
-      "usage": "GPS des portiques flux libre (A79/Aliae, A13-A14-A29-A131-A154/SAPN, A4/SANEF, A10-A86/Cofiroute, A387/ASF, A69/Atosca). Verifie le 9 nov. 2026 : confirme <0.01km les points deja resolus LE MONTET OUEST/EST et MONTBEUGNY OUEST/EST (A79) ; ne couvre PAS les noms dangling sans suffixe LE MONTET/MONTBEUGNY/MOLINET. DECOUVERTE : l'edition 07-11-2026 a ajoute 4 points GPS A69/Atosca (Verfeil, Villeneuve-les-Lavaur/Maurens-Scopont, Puylaurens, Soual Est-Saint Palais), absents de l'edition precedente du 25-10-2025 -- premiere source GPS officielle pour l'A69. A surveiller en priorite : toute nouvelle edition pourrait ajouter d'autres points A69, et c'est le signal qu'une grille tarifaire A69 structuree pourrait suivre."
+      "ressource_actuelle": "autoroutes free flow - fr - version 16-12-2026 (gpx/geojson)",
+      "last_modified_connu": "2026-12-16T14:36:56.671000+00:00",
+      "usage": "GPS des portiques flux libre (A79/Aliae, A13-A14-A29-A131-A154/SAPN, A4/SANEF, A10-A86/Cofiroute, A387/ASF, A69/Atosca). Verifie le 9 nov. 2026 : confirme <0.01km les points deja resolus LE MONTET OUEST/EST et MONTBEUGNY OUEST/EST (A79) ; ne couvre PAS les noms dangling sans suffixe LE MONTET/MONTBEUGNY/MOLINET. NOUVELLE EDITION 16-12-2026 (verifiee 1er jan. 2027) : format totalement different -- 93 objets LineString (troncons routiers/echangeurs nommes, probablement pour une carte Google MyMap), PAS de points nommes 'Portique flux libre <Nom>' comme les editions precedentes (25-10-2025, 07-11-2026, toujours disponibles inchangees). Mentionne l'A69 (5 troncons/diffuseurs) mais sans aucune grille tarifaire. Voir tests/peages-flux-libre-edition-16-12-2026-segments-routiers-sans-gares.test.cjs. A surveiller en priorite : toute nouvelle edition ponctuelle (points, pas segments) pourrait ajouter d'autres points A69 exploitables, et une grille tarifaire A69 structuree pourrait suivre."
     },
     {
       "nom": "A69 / Atosca (grille tarifaire)",

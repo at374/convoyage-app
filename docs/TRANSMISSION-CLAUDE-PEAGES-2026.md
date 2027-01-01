@@ -223,3 +223,38 @@ Le contenu de ces deux commits viole directement la discipline "zéro approximat
 11-12. `tests/peages-unk-nettoyage-points-resolus.test.cjs` (2 tests) — cause réelle : `UNK` a 24 entrées au lieu des 28 attendues, et contient un point en doublon exact avec le nouvel "Aubagne Est".
 
 **Aucune correction n'a été appliquée par cette session** : résoudre `Aubagne Est`/`Antibes` proprement demande de savoir si Laurent avait une source officielle en tête pour ces ajouts manuels du 12 novembre (aucune trace de preuve GPS ou de prix dans les commits), et retirer un nom sans preuve serait aussi risqué qu'en ajouter un sans preuve. De même, les 4 points `UNK` manquants doivent être restaurés ou authentiquement résolus par quelqu'un qui dispose du contexte du nettoyage du 12 novembre. Les tests 1 à 7 ci-dessus (fichiers `*_public.txt`/`sanef2026.txt` absents) sont un problème distinct de fragilité d'environnement (chemins scratchpad non pérennes) à traiter séparément, sans rapport avec la discipline tarifaire.
+
+## 1er janvier 2027 — vérification périodique : accès rétabli, une nouvelle édition sans gares exploitables
+
+Exécution planifiée de la vérification périodique. `data.gouv.fr` et `static.data.gouv.fr` sont de nouveau pleinement accessibles (l'échec réseau du 1er décembre 2026 ne s'est pas reproduit, confirmé sur plusieurs requêtes `curl` réussies dès la première tentative). Comparaison complète effectuée, **en rattrapant aussi la période sans vérification depuis le 9 novembre 2026** (conformément à la consigne laissée le 1er décembre).
+
+**Note annexe (hors périmètre de cette vérification) :** la régression des 12 tests en échec sur `main`, signalée le 1er décembre 2026 (commits `38622d46`/`3d4155e9` du 12 nov.), **n'est plus présente** — `node --test tests/*.cjs tests/*.js` passe intégralement aujourd'hui (2715 tests, 2705 réussis, 0 échec, 10 ignorés). Elle a visiblement été corrigée par des commits postérieurs (ex. `e998304a`, `a31e80ae`, `195249e8`, `73313f7f`) sans rapport avec cette session. Aucune action requise ici.
+
+### 1. Gares de péage du réseau routier national concédé (id `59a0416ec751df23aa4d2736`)
+
+Ressource CSV toujours datée du `2025-07-28T14:08:59.840000+00:00` — **identique** à `last_modified_connu`. Aucun changement, toujours aucune gare A69/Atosca dans le référentiel des 1266 gares.
+
+### 2. Tarifs autoroutes APRR (id `6a6f41cdc81693872f209760`)
+
+Ressources « APRR - tarifs au 2026-02 » et « AREA - tarifs au 2026-02 » toujours issues du même lot d'upload du 2026-08-02 (écarts de quelques secondes entre elles, sans signification). **Aucune nouvelle période tarifaire publiée** depuis 2026-02. Grille toujours considérée à jour (13347 relations vérifiées le 9 nov. 2026, 0 divergence).
+
+### 3. Autoroutes et péages en flux libre (id `68f7f6e2cb331a47613d7778`) — **changement réel détecté**
+
+Une nouvelle ressource a été publiée le **16 décembre 2026** : « autoroutes free flow - fr - version 16-12-2026 » (gpx + geojson). Téléchargée et analysée (geojson, 390 Ko) :
+
+- **93 objets, tous de type `LineString`** (tracés de tronçons routiers et d'échangeurs : `"diff 21 nord A13"`, `"échangeur A29/A13"`, `"A79 sud"`, `"autoroute A69 nord"`, etc.), à la différence des éditions précédentes (25-10-2025, 07-11-2026) qui étaient des **points nommés** `"Portique flux libre <Nom>"`. Format totalement différent, vraisemblablement destiné à une carte Google MyMap — un PDF `"Tutoriel Google Maps - Créer une carte MyMap..."` a été ajouté au même jeu de données le 27 nov. 2026.
+- Les ressources ponctuelles précédentes (25-10-2025, 07-11-2026) restent disponibles sur data.gouv.fr, **inchangées** : les validations déjà faites (`tests/peages-flux-libre-a79-validation-a69-gps-decouverte.test.cjs`, `tests/peages-a79-aliae-flux-libre-gares.test.cjs`) restent valides et n'ont pas été refaites.
+- Aucun des 80 noms de tronçons/échangeurs ne correspond aux noms dangling sans suffixe encore non résolus (**LE MONTET, MONTBEUGNY, MOLINET**) — ce sont des tronçons de route, pas des gares de péage nommées. Aucune fusion possible.
+- 5 objets mentionnent explicitement l'A69 (« autoroute A69 nord/sud », « diffuseur 4 A69 sud/nord », « diffuseur 7 entrée nord A69 ») mais restent de simples tronçons de route sans aucune grille tarifaire associée. **L'A69 reste hors base** (toujours aucun prix officiel disponible).
+- Documenté dans `tests/peages-flux-libre-edition-16-12-2026-segments-routiers-sans-gares.test.cjs` (2 tests, tous passants).
+- **Baseline mise à jour** : `last_modified_connu` de cette source passe à `2026-12-16T14:36:56.671000+00:00`, avec note sur le changement de format et consigne de surveiller en priorité une future édition *ponctuelle* (points, pas segments) qui pourrait enfin fournir des points A69 exploitables pour une fusion par preuve GPS.
+
+### 4. Recherches par mots-clés
+
+`A69`, `atosca`, `tarifs sanef`, `tarifs asf`, `tarifs escota`, `tarifs cofiroute`, `gares peage` : **0 nouveau résultat pertinent** (seule « gares peage » retrouve le dataset déjà connu des 1266 gares). Identique à l'état du 9 nov. 2026.
+
+### Conclusion
+
+**Aucune fusion effectuée, aucune modification de `peages-aprr.json` ni `peages-overlay.json`** — le nouveau format (segments routiers) ne remplit ni la condition GPS (<0,06km sur un point nommé correspondant à une gare) ni la condition prix de la discipline « zéro approximation ». Seules la baseline et ce document sont mis à jour, plus un test de non-régression documentant l'analyse. `node --test tests/*.cjs tests/*.js` : 2715 tests, 2705 réussis, 0 échec, 10 ignorés avant commit.
+
+**État final : rien de nouveau à intégrer cette fois-ci — sources inchangées côté gares et tarifs, une nouvelle ressource GPS trouvée mais inexploitable en l'état. À surveiller au prochain passage : une édition ponctuelle (points) de ce même jeu de données, et toute apparition d'une grille tarifaire A69 structurée.**
