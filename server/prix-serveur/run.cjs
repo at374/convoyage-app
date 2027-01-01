@@ -199,7 +199,7 @@ async function main() {
                 const a=fresh(m),b=fresh(next);
                 const direct=[a.aller,billets.jonction,b.retour].map(junctionTicket);
                 const viaHome=[a.aller,a.retour,b.aller,b.retour].map(junctionTicket);
-                const total=legs=>legs.every(l=>l.verified)?legs.reduce((s,l)=>s+l.cents,0):null;
+                const total=legs=>{if(!legs.every(l=>l.verified))return null;const cents=legs.reduce((s,l)=>s+l.cents,0);return Number.isSafeInteger(cents)?cents:null;};
                 const walk=legs=>legs.every(l=>l.walkMeters!==null)?legs.reduce((s,l)=>s+l.walkMeters,0):null;
                 const dc=total(direct),hc=total(viaHome),dw=walk(direct),hw=walk(viaHome);
                 billets.refJonction={first:{platform:m.platform,external_id:String(m.external_id),destination:m.destination??null,destination_address:m.destination_address??null,pickup_start:m.pickup_start??null,pickup_end:m.pickup_end??null,delivery_start:m.delivery_start??null,delivery_end:m.delivery_end??null},second:{platform:next.platform,external_id:String(next.external_id),origin:next.origin??null,origin_address:next.origin_address??null,pickup_start:next.pickup_start??null,pickup_end:next.pickup_end??null},home:{lat:home.lat,lng:home.lng},carte,cartes,marche,trottinette};
