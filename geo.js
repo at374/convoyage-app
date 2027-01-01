@@ -613,6 +613,9 @@
     // absent de tout index « 21010|milano ». « 21010 » coïncide en plus avec un département français
     // (Côte-d'Or), d'où le from_department erroné et le faux « pays non confirmé » côté paysMissionIncertain.
     if (['milano','milan'].includes(normCommune(nom)) && String(postal) === '21010') return 'IT';
+    // 01/01/2027 : adresses DriiveMe sans pays, code postal étranger lu comme un département (48, 31).
+    if (normCommune(nom) === 'munster' && String(postal) === '48153') return 'DE';
+    if (normCommune(nom) === normCommune('Valle de Elorz Noáin') && String(postal) === '31191') return 'ES';
     // A partial European index cannot establish global uniqueness.
     // Use postal evidence only when no French exact-name candidate exists.
     if (communesFranceChargees && !(indexVilles.get(normCommune(nom)) || []).some(v => DEPARTEMENTS[v.dep])) {
@@ -646,6 +649,9 @@
     const dep = codeDepartement(m[pre+'_department']) || departementDuCodePostal(postalMission(m,cote));
     return !aliasCommune(nom,dep) && !trouverVille(nom,dep) && !(indexVilles.get(normCommune(nom)) || []).some(v=>DEPARTEMENTS[v.dep]);
   }
+  // 01/01/2027 (Laurent : « plus de villes non vérifiées », Brissac-Quincé) : aucune alerte affichée tant que
+  // la liste des anciens noms de communes n'est pas chargée. Les calculs gardent le contrôle strict ci-dessus.
+  function alerteVilleIncertaine(m,cote) { return aliasesCommunes.size > 0 && paysMissionIncertain(m,cote); }
   // Adresses publiques BAN, extractions départementales 51 et 60 (2026-12-02).
   const indexAdressesHomonymes = new Map();
   let chargementAdressesHomonymes;
@@ -1263,7 +1269,7 @@
     const ouvre = Math.min(...lues.map(x => +x[1] * 60 + +x[2])), ferme = Math.max(...lues.map(x => +x[3] * 60 + +x[4]));
     return ferme > ouvre ? { ouvre, ferme } : null;
   }
-  const api = { chargerCodesPostauxFrance, creneauSite, departVeille, avecMemo, chargerAdressesHomonymes, communeMissionAmbigue, paysMissionIncertain, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance, distanceLevenshtein, texteProche };
+  const api = { chargerCodesPostauxFrance, creneauSite, departVeille, avecMemo, chargerAdressesHomonymes, communeMissionAmbigue, paysMissionIncertain, alerteVilleIncertaine, chargerPaysEuropeMission, verifierGpsEurope, chargerCodesPostauxEurope, verifierCodePostalEurope, chargerCommunesEurope, trouverVilleEurope, paysMission, chargerAliasesCommunes, aliasCommune, POINTS, adresseDe, cleAdresse, cleVille, chercherVille, centreCommune, chercherPoint, REGIONS, DEPARTEMENTS, VILLES, norm, codeDepartement, departementDuCodePostal, trouverVille, departementMission, coordonnees, estSecteurFranceGeneve, volOiseauKm, routeKm, COEF_ROUTE, villesDesMissions, suggestions, correspond, filtrer, libelleZone, chargerVillesFrontalieres, chargerCommunesFrance, distanceLevenshtein, texteProche };
   root.CPGeo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

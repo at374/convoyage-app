@@ -332,7 +332,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const foreign = pays && pays !== 'FR';
     const postal = foreign ? G.verifierCodePostalEurope(nom, pays, p.postal_code) : null;
     const gps = foreign ? G.verifierGpsEurope(nom, pays, p.lat, p.lng) : null;
-    if (G.paysMissionIncertain(m,cote)) return '<div class="villeIncertaine">⚠️ Attention ville à vérifier — pays non confirmé</div>';
+    if (G.alerteVilleIncertaine(m,cote)) return '<div class="villeIncertaine">⚠️ Attention ville à vérifier — pays non confirmé</div>';
     if (!foreign && G.communeMissionAmbigue?.(m,cote)) return '<div class="villeIncertaine">⚠️ Attention ville à vérifier — commune ambiguë</div>';
     // 29/12/2026 : une position exacte (GPS ou adresse) ou un des deux contrôles réussi suffit à situer la ville.
     const exact = ['gps', 'adresse', 'rue'].includes(c?.precision);
