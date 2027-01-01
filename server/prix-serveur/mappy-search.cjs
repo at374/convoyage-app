@@ -106,7 +106,8 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
     detailCaptured=true;
     try{
      console.log('MAPPY_CONNECTION_TARGET',JSON.stringify({departure:candidate.departure,arrivalTime:candidate.arrivalTime,cents:candidate.cents}));
-     await detail.click({timeout:5000});await p.waitForTimeout(1500);
+     await detail.click({timeout:5000});await p.waitForTimeout(4500);
+     console.log('MAPPY_DETAIL_CONTROLS',JSON.stringify(await p.locator('button,[role=button],summary,[aria-expanded]').evaluateAll(es=>es.filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).map(e=>({text:(e.innerText||'').trim().slice(0,200),title:e.getAttribute('title'),aria:e.getAttribute('aria-label'),expanded:e.getAttribute('aria-expanded')})).slice(0,100)).catch(()=>[])));
      console.log('MAPPY_CONNECTION_DETAILS',JSON.stringify({url:p.url(),text:(await p.locator('body').innerText()).slice(0,12000)}));
      await p.goBack({waitUntil:'domcontentloaded',timeout:10000});await dismissMappyOverlays(p);
     }catch(e){console.log('MAPPY_CONNECTION_DETAILS_ERROR',String(e.message||e).slice(0,300));}
