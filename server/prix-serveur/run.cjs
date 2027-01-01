@@ -60,7 +60,7 @@ async function main() {
       if (!plateformes.length) continue;
       // Filtre « depuis ma position » : le serveur ne connaît pas la position du téléphone, il ne l'applique pas.
       if (r.filtre_pos_source !== 'domicile') { if (!(r.filtre_zones || []).length) continue; r.filtre_pos_max_km = 0; }
-      const a = r.reglages_appareil || {}, marche = a.cp_marche_max_km != null && a.cp_marche_max_km !== '' && Number.isFinite(Number(a.cp_marche_max_km)) && Number(a.cp_marche_max_km) >= 0 ? Number(a.cp_marche_max_km) : 3;
+      const a = r.reglages_appareil || {}, marche = a.cp_marche_max_km != null && a.cp_marche_max_km !== '' && Number.isFinite(Number(a.cp_marche_max_km)) && Number(a.cp_marche_max_km) >= 0 ? Number(a.cp_marche_max_km) : 3.5;
       const trottinette = r.trottinette ? { enabled: true, maxKm: Number(a.cp_trot_max_km) || 10, speedKmh: Number(a.cp_trot_vitesse_kmh) || 15 } : null;
       const u = 'user_id=eq.' + r.user_id;
       const missions = await lire('missions?' + u + '&platform=in.(' + plateformes.join(',') + ')&kind=eq.disponible&status=eq.disponible&pickup_start=gt.' + new Date().toISOString() +
