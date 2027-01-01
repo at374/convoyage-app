@@ -75,6 +75,17 @@ async function main() {
         if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
         const chemin = new URL(q.url()).pathname;
         if (chemin === '/rest/v1/prix_releves') return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(mesPrix) });
+        if (chemin === '/functions/v1/mappy-train' && q.method() === 'POST' && process.env.PRIX_MAPPY_ACTIF === '1') {
+          try {
+            const a = JSON.parse(q.postData() || '{}');
+            const { searchMappy } = require('./mappy-search.cjs');
+            if (![a.origin,a.destination].every(x => typeof x === 'string' && x.length > 0 && x.length <= 160)) throw Error('Invalid stations');
+            const offers = await searchMappy(navigateur, a);
+            return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ offers }) });
+          } catch (_) {
+            return route.fulfill({ status: 502, headers: cors, contentType: 'application/json', body: '{"offers":[]}' });
+          }
+        }
         if (chemin !== '/functions/v1/tarif-ter') return route.fulfill({ status: 404, headers: cors, body: '' });
         const x = await fetch(URL_BASE + chemin, { method: 'POST', headers: entetes, body: q.postData() }).catch(() => null);
         const code = x ? x.status : 502; bilan.relais[code] = (bilan.relais[code] || 0) + 1;
