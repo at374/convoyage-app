@@ -2101,6 +2101,17 @@ test('extra departure search includes departures less than one minute after the 
  }finally{session.dispose();}
 });
 
+test('« avant » sans résultat jusqu au premier départ possible : recherche terminée (bouton grisé)',async()=>{
+ const session=H.createSession({tasks:[{label:'Retour',from:HOME,to:MISSION,earliestDeparture:at(14,0)}],
+  providers:{a:{name:'A',enabled:()=>true,run:async()=>[]}},router:fakeRouter()});
+ try{
+  for(let i=0;i<100&&!session.view('Retour').done;i++)await new Promise(r=>setTimeout(r,10));
+  const clic=()=>session.view('Retour').searchExtra('before',Date.parse(at(15,10)),[],'departure');
+  assert.notEqual((await clic()).exhausted,true);
+  assert.equal((await clic()).exhausted,true);
+ }finally{session.dispose();}
+});
+
 test('GTFS incomplete stop metadata does not hide valid segment coordinates',async()=>{
  const [j]=H.fromGTFS([{originStop:{name:'FIER'},destinationStop:{name:'Jet d Eau'},legs:[{line:'T4',routeType:0,fromPoint:STOP1,toPoint:STOP2,departure:at(7,0),arrival:at(8,0)}]}]);
  assert.deepEqual(j.legs[0].fromPoint,STOP1);

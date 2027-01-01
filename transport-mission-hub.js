@@ -5097,7 +5097,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   emitNow(label);
   const request=new AbortController();requests.add(request);
   const returned=new Set(),excluded=new Set(visibleKeys);
-  let result=[];
+  let result=[],enEchec=false;
   try{
    await Promise.all(Object.values(providers).map(async p=>{
     try{
@@ -5108,8 +5108,9 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
       return Array.isArray(j?.legs)&&j.legs.length>0;
      });
      await add(label,p.name,candidates,Date.now()+enrichmentMs,returned);
-    }catch(_){}
+    }catch(_){enEchec=true;}
    }));
+   if(Date.now()>=deadline)enEchec=true;
    if(!disposed){
     // Include previously received journeys for this same task, not only the latest provider response.
     const received=()=>true;
@@ -5157,6 +5158,13 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
     // Advance only one minute after an empty search to avoid skipping unexamined departures.
     // A successful search resets the cursor to the newly displayed edge.
     (s.extraCursor||={})[cursorKey]=result.length?null:edge+step*minute;
+    // 01/01/2027 (Laurent : « ne fonctionne jamais alors que le bouton n'est pas grisé ») : vers l'avant, reculer
+    // de 30 min (fenêtres d'1 h qui se recouvrent) ; une fois le premier départ possible atteint sans résultat ni
+    // panne d'un moteur, la recherche est terminée.
+    if(!result.length&&direction==='before'&&!byArrival&&Number.isFinite(early)){
+     if(pivot-3600000<=early&&!enEchec)return Object.assign([],{exhausted:true});
+     s.extraCursor[cursorKey]=Math.max(early+minute,edge-30*minute);
+    }
    }
    return result;
   }finally{
