@@ -9,7 +9,7 @@ function stationCode(name){return codes.get(normalize(name))||null;}
 function resolveStation(value,rows){
  const input=String(value||'').trim();
  const uic=/^(?:stop_area:SNCF:)?(\d{8})$/i.exec(input)?.[1];
- const alias=s=>normalize(s).replace(/^GARE (?:DE |D |DU |DES )?/, '').replace(/ GARE$/, '');
+ const alias=s=>normalize(s).replace(/^GARE (?:DE |D |DU |DES )?/, '').replace(/ GARE$/, '').replace(/^PARIS GARE DU NORD$/, 'PARIS NORD');
  let candidates=rows.filter(r=>uic?String(r.uic||'').split(/[^0-9]+/).includes(uic):normalize(r.name)===normalize(input));
  if(!uic&&candidates.length===0&&alias(input))candidates=rows.filter(r=>alias(r.name)===alias(input));
  if(candidates.length!==1)return null;
@@ -19,7 +19,7 @@ function resolveStation(value,rows){
 function identifyOffer(offer,rows){
  const origin=resolveStation(offer.originName,rows);
  const destination=resolveStation(offer.destinationName,rows);
- if(!origin||!destination||origin.id===destination.id)return null;
+ if(!origin||!destination||String(origin.uic)===String(destination.uic))return null;
  for(const [station,code] of [[origin,offer.origin],[destination,offer.destination]]){
  if(!/^FR[A-Z0-9]{3}$/.test(code||''))return null;
  if(station.commercialCode&&station.commercialCode!==code)return null;
@@ -47,5 +47,7 @@ if(require.main===module){
  a.equal(resolveStation('Gare de Lyon',rows),null);
  a.equal(resolveStation('Annecy Gare',[...rows,rows[0]]),null);
  a.equal(resolveStation('Annecy',[...rows,rows[0]]),null);
+ const north=[{name:'Amiens',uic:'87313882'},{name:'Paris Gare du Nord',uic:'87271007'}];
+ a.equal(identifyOffer({originName:'Amiens',destinationName:'Paris Nord',origin:'FRQAM',destination:'FRPNO'},north).destinationUic,'87271007');
  console.log('Station registry tests passed');
 }
