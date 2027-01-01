@@ -88,6 +88,9 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
  // the intermediate rail station in the observed Lyon–Grenoble offer.
  // Keep the offer card intact. Connections without a verified via remain unpriced.
  const description=await card.innerText();
+ if(process.env.MAPPY_CARD_DIAG==='1' && /\d+\s+correspondances?/i.test(description)){
+  console.log('MAPPY_CONNECTION_CARD',JSON.stringify({description:description.slice(0,4000),controls:await card.locator('button,[role=button],summary').evaluateAll(es=>es.map(e=>({text:(e.innerText||'').trim(),title:e.getAttribute('title'),aria:e.getAttribute('aria-label')}))).catch(()=>[])}));
+ }
  for(const href of await card.getByRole('link',{name:'Réserver',exact:true}).evaluateAll(es=>es.map(e=>e.href))){
   const candidate=parseMappyCard(description,href,date);
   if(candidate&&!offers.some(x=>['departure','arrivalTime','connections','cents','origin','destination','originName','destinationName'].every(k=>x[k]===candidate[k])))offers.push(candidate);
