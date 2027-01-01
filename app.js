@@ -3312,7 +3312,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     return b;
   }
   // Le téléphone cherche tant que le serveur n'a pas un prix pour chaque côté qu'il a cherché.
-  const serveurComplet = m => { const s = billetsDuServeur(m); return !!s && (s.cherche || []).every(c => s[c]); };
+  const serveurComplet = m => { const s = billetsDuServeur(m); return !!s && ['aller','retour'].every(c => { const b=s[c]; return b && typeof b.prix==='number' && Number.isFinite(b.prix) && b.prix>=0 && ['verified','free'].includes(b.statutTarif) && (b.statutTarif!=='free'||b.prix===0) && !b.plafond && !b.tarif2026 && !b.aConfirmer && !b.trajetAConfirmer; }); };
   async function lirePrixServeur() {
     const compte=comptePrix();
     if(!api?.connecte||!api.requete||!compte)return;
