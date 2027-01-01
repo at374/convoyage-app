@@ -1,0 +1,33 @@
+name: Mappy transport controls
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['.github/workflows/test-mappy-controls.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const p=await b.newPage({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width:1440,height:1000}});
+              await p.goto('https://fr.mappy.com/itineraire#/recherche/train/69000-lyon/38000-grenoble',{waitUntil:'domcontentloaded'});
+              await p.waitForTimeout(8000);
+              console.log('URL',p.url());
+              console.log('MODE AREA',await p.getByPlaceholder('Arrivée').evaluate(e=>{let a=e;for(let i=0;i<6&&a.parentElement;i++)a=a.parentElement;return a.outerHTML.slice(0,35000)}));
+              console.log('INTERACTIVE',JSON.stringify(await p.locator('body *').evaluateAll(es=>es.filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.x<650&&r.y<600&&getComputedStyle(e).cursor==='pointer'}).slice(0,150).map(e=>({tag:e.tagName,cls:e.getAttribute('class'),title:e.getAttribute('title'),data:e.getAttribute('data-tag'),text:e.innerText?.slice(0,100),html:e.outerHTML.slice(0,450)})))));
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
