@@ -19,6 +19,7 @@ jobs:
       - run: |
           node server/prix-serveur/mappy-fare.cjs
           node server/prix-serveur/mappy-match.cjs
+          node server/prix-serveur/mappy-quote.cjs
           node server/prix-serveur/sncf-reconcile.cjs
           node server/prix-serveur/station-codes.cjs
           node -e "const a=require('node:assert/strict'), r=require('./server/prix-serveur/stations-sncf.json'), {resolveStation}=require('./server/prix-serveur/station-codes.cjs'); a.ok(r.length>=2000); a.equal(resolveStation('87723197',r).commercialCode,'FRLPD'); a.equal(resolveStation('87746008',r).commercialCode,'FRNCY'); a.equal(resolveStation('87722025',r).commercialCode,'FRLPE'); a.equal(resolveStation('87747006',r).commercialCode,'FRGNB'); a.equal(resolveStation('Lyon',r),null);"

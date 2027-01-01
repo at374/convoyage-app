@@ -116,11 +116,7 @@ async function main() {
             if (![a.origin,a.destination].every(x => typeof x === 'string' && x.length > 0 && x.length <= 160)) throw Error('Invalid stations');
             const offers = await cachedMappy(navigateur, a, bilan.mappy);
             if (a.train) {
-              const {matchFareByUic}=require('./mappy-match.cjs');
-              const {resolveStation}=require('./station-codes.cjs');
-              const stations=require('./stations-sncf.json');
-              const from=resolveStation(a.origin,stations),to=resolveStation(a.destination,stations);
-              const quote=from&&to?matchFareByUic(offers,{...a.train,originUic:String(from.uic),destinationUic:String(to.uic),originCode:from.commercialCode,destinationCode:to.commercialCode}):null;
+              const quote=require('./mappy-quote.cjs').matchRequestedMappyFare(offers,a);
               bilan.mappy[quote?'matched':'unmatched']++;
               return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({quote})});
             }

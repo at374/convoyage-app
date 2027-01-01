@@ -1,0 +1,39 @@
+name: Mappy public exact train — mission bridge
+on:
+  push:
+    branches: [test/mappy-train-diagnostic]
+    paths: ['.github/workflows/test-mappy-e2e.yml','server/prix-serveur/test-mappy-e2e.cjs']
+permissions:
+  contents: read
+jobs:
+  public-train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - origin: Annecy
+            destination: Lyon Part Dieu
+            departure: '06:52'
+            arrival: '08:53'
+          - origin: Amiens
+            destination: Paris Nord
+            departure: '09:20'
+            arrival: '10:54'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - env:
+          PUBLIC_DATE: '2027-01-02' # Public trains observed on Mappy on 1 January 2027
+          UTC_OFFSET: '+01:00'
+          ORIGIN: ${{ matrix.origin }}
+          DESTINATION: ${{ matrix.destination }}
+          TRAIN_DEPARTURE: ${{ matrix.departure }}
+          TRAIN_ARRIVAL: ${{ matrix.arrival }}
+        run: node server/prix-serveur/test-mappy-e2e.cjs
