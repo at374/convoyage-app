@@ -206,6 +206,11 @@ async function main() {
                 const dc=total(direct),hc=total(viaHome),dw=walk(direct),hw=walk(viaHome);
                 billets.refJonction={first:{platform:m.platform,external_id:String(m.external_id),destination:m.destination??null,destination_address:m.destination_address??null,pickup_start:m.pickup_start??null,pickup_end:m.pickup_end??null,delivery_start:m.delivery_start??null,delivery_end:m.delivery_end??null},second:{platform:next.platform,external_id:String(next.external_id),origin:next.origin??null,origin_address:next.origin_address??null,pickup_start:next.pickup_start??null,pickup_end:next.pickup_end??null},home:{lat:home.lat,lng:home.lng},carte,cartes,marche,trottinette};
                 billets.comparaisonTransport={version:3,directCents:dc,viaHomeCents:hc,directWalkMeters:dw,viaHomeWalkMeters:hw,economieTransportCents:dc!==null&&hc!==null?hc-dc:null,walkMaxMeters:marche*1000,directWalkEligible:dw===null?null:dw<=marche*1000,viaHomeWalkEligible:hw===null?null:hw<=marche*1000,horsNuitees:true,horsFraisMission:true};
+                if (lectureSeule) {
+                  bilan.jonctionsTarifVerifie=(bilan.jonctionsTarifVerifie||0)+Number(junctionTicket(billets.jonction).verified);
+                  bilan.jonctionsComparables=(bilan.jonctionsComparables||0)+Number(dc!==null&&hc!==null&&dw!==null&&hw!==null&&dw<=marche*1000&&hw<=marche*1000);
+                  bilan.jonctionsMarcheInconnue=(bilan.jonctionsMarcheInconnue||0)+Number(dw===null||hw===null);
+                }
                 const response=lectureSeule?{ok:true}:await fetch(URL_BASE+'/rest/v1/prix_transports_jonctions?on_conflict=user_id,first_platform,first_external_id,second_platform,second_external_id',{method:'POST',headers:{...entetes,prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:r.user_id,first_platform:m.platform,first_external_id:String(m.external_id),second_platform:next.platform,second_external_id:String(next.external_id),signature:sig,billets,calcule_le:new Date().toISOString()})});
                 if(!response.ok)throw Error('junction write '+response.status);
                 bilan.jonctions=(bilan.jonctions||0)+1;
