@@ -74,12 +74,12 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
   await dismissMappyOverlays(p);
  }
  await p.locator('[title="Train"]:visible').click({timeout:15000});
- await p.waitForTimeout(8000);
  await dismissMappyOverlays(p);
- if(prefill&&!hasMappyDate(p.url(),date,time))throw Error('Mappy did not retain the requested departure date/time');
  const cards=p.locator('li').filter({hasText:/Départ (aujourd['’]hui|demain|le )/i});
  let cardsVisible=true;
- await cards.first().waitFor({state:'visible',timeout:15000}).catch(()=>{cardsVisible=false;});
+ await cards.first().waitFor({state:'visible',timeout:23000}).catch(()=>{cardsVisible=false;});
+ await dismissMappyOverlays(p);
+ if(prefill&&!hasMappyDate(p.url(),date,time))throw Error('Mappy did not retain the requested departure date/time');
  if(!cardsVisible&&process.env.MAPPY_CARD_DIAG==='1')console.log('MAPPY_EMPTY_DIAG',JSON.stringify({origin,destination,date,time,url:p.url(),cardCount:await cards.count(),body:(await p.locator('body').innerText().catch(()=> '')).slice(0,6000)}));
  const offers=[];let detailCaptured=false;
  for(let i=0,n=Math.min(await cards.count(),Math.max(1,Math.min(30,Number(maxOffers)||12)));i<n;i++){
