@@ -17,3 +17,4 @@ jobs:
           node server/prix-serveur/mappy-fare.cjs
           node server/prix-serveur/multicarte.cjs
           node server/prix-serveur/mission-train.cjs
+          node server/prix-serveur/mission-cost.cjs
