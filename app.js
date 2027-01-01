@@ -3436,7 +3436,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   function carteRoute(titre, sousTitre, prestation, postes, net, interdit) {
     const somme = postes.reduce((s, p) => s + (p.v || 0), 0), total = Math.max(prestation, somme) || 1, reste = Math.max(0, prestation - somme);
     const part = (type, v) => v > 0 ? '<i class="rc-' + type + '" style="width:' + (v / total * 100).toFixed(1) + '%"></i>' : '';
-    const cls = net.valeur <= 0 || interdit ? 'ko' : net.parHeure == null || net.parHeure >= 15 ? 'ok' : 'moyen';
+    const cls = net.valeur <= 0 || interdit ? 'ko' : net.borne === 'mieux' ? 'moyen' : net.parHeure == null || net.parHeure >= 15 ? 'ok' : 'moyen';
     return '<div class="rentaRoute"><div class="rentaRouteTitre rt-' + (titre.startsWith('Sans') ? 'sans' : 'avec') + '">' + titre + (sousTitre ? ' <small>' + sousTitre + '</small>' : '') + '</div>' +
       '<div class="rentaBarre" aria-hidden="true">' + postes.map(p => part(p.type, p.v)).join('') + part('net', reste) + '</div>' +
       '<div class="rentaCases">' + postes.map(p => '<div class="rc-' + p.type + '"><span>' + p.nom + '</span><b>' + esc(p.texte) + '</b><small>' + esc(p.note) + '</small></div>').join('') + '</div>' +
@@ -3463,7 +3463,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         { type: 'carburant', nom: 'Carburant', v: c.carburant, texte: c.carburant == null ? 'inconnu' : '≈ ' + euros(c.carburant), note: 'estimé' },
         { type: 'cotisations', nom: 'Cotisations', v: o.cotisations, texte: euros(o.cotisations), note: 'à ta charge' }];
       if (o.hotel > 0) postes.push({ type: 'autres', nom: 'Hôtel', v: o.hotel, texte: euros(o.hotel), note: 'à ta charge' });
-      return carteRoute(titre, '', o.prestation, postes, { valeur: c.net, borne: c.borne, parHeure: null }, false);
+      return carteRoute(titre, '', o.prestation, postes, { valeur: c.net, borne: c.borne, parHeure: o.plan?.heures > 0 ? Math.round(c.net / o.plan.heures * 100) / 100 : null }, false);
     };
     return carte('Avec péage', res.avec) + carte('Sans péage', res.sans) + trous;
   }
