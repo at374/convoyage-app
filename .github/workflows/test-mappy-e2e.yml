@@ -2,7 +2,7 @@ name: Mappy public exact train — mission bridge
 on:
   push:
     branches: [test/mappy-train-diagnostic]
-    paths: ['.github/workflows/test-mappy-e2e.yml','server/prix-serveur/test-mappy-e2e.cjs']
+    paths: ['.github/workflows/test-mappy-e2e.yml','server/prix-serveur/test-mappy-e2e.cjs','server/prix-serveur/mappy-quote.cjs','server/prix-serveur/mappy-window.cjs']
 permissions:
   contents: read
 jobs:
@@ -17,30 +17,10 @@ jobs:
             destination: Lyon Part Dieu
             departure: '06:52'
             arrival: '08:53'
-            query_origin: Annecy Gare
-            query_destination: Lyon Part-Dieu
-            query_time: '05:00'
-          - origin: Annecy
-            destination: Lyon Part Dieu
-            departure: '06:52'
-            arrival: '08:53'
-            query_origin: Annecy Gare
-            query_destination: Lyon Part-Dieu
-            query_time: '06:07'
           - origin: Amiens
             destination: Paris Nord
             departure: '09:20'
             arrival: '10:54'
-            query_origin: Amiens Gare
-            query_destination: Paris Gare du Nord
-            query_time: '08:00'
-          - origin: Amiens
-            destination: Paris Nord
-            departure: '09:20'
-            arrival: '10:54'
-            query_origin: Amiens Gare
-            query_destination: Paris Gare du Nord
-            query_time: '08:35'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,8 +36,5 @@ jobs:
           DESTINATION: ${{ matrix.destination }}
           TRAIN_DEPARTURE: ${{ matrix.departure }}
           TRAIN_ARRIVAL: ${{ matrix.arrival }}
-          MAPPY_SEARCH_TIME: ${{ matrix.query_time }}
-          MAPPY_SEARCH_ORIGIN: ${{ matrix.query_origin }}
-          MAPPY_SEARCH_DESTINATION: ${{ matrix.query_destination }}
         run: node server/prix-serveur/test-mappy-e2e.cjs
 

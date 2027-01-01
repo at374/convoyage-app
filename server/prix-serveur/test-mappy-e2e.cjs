@@ -4,8 +4,7 @@
 const assert=require('node:assert/strict'),path=require('node:path');
 const {chromium}=require('playwright');
 const {searchMappyExact}=require('./mappy-search.cjs');
-const {mappySearchTime}=require('./mappy-window.cjs');
-const {requestedMappyTrain,matchRequestedMappyFare}=require('./mappy-quote.cjs');
+const {requestedMappyTrain,matchRequestedMappyFare,mappyQuoteSearchArgs}=require('./mappy-quote.cjs');
 const appPath=path.resolve(__dirname,'../..');
 const date=process.env.PUBLIC_DATE,origin=process.env.ORIGIN,destination=process.env.DESTINATION;
 const dep=process.env.TRAIN_DEPARTURE,arr=process.env.TRAIN_ARRIVAL;
@@ -29,8 +28,9 @@ const relay='https://relais.invalid',leg={kind:'transit',mode:'Train',provider:'
     assert.equal(a.date,date);assert.equal(a.time,dep);assert.equal(a.train.arrivalTime,arr);assert.ok(requestedMappyTrain(a));
     // Diagnostic only: vary the public Mappy access window and station wording
     // without changing the train requested by the mission hub.
-    const time=process.env.MAPPY_SEARCH_TIME||mappySearchTime(a.time,true),start=Date.now();
-    const searchOrigin=process.env.MAPPY_SEARCH_ORIGIN||a.origin,searchDestination=process.env.MAPPY_SEARCH_DESTINATION||a.destination;
+    const production=mappyQuoteSearchArgs(a);assert.ok(production);
+    const time=process.env.MAPPY_SEARCH_TIME||production.time,start=Date.now();
+    const searchOrigin=process.env.MAPPY_SEARCH_ORIGIN||production.origin,searchDestination=process.env.MAPPY_SEARCH_DESTINATION||production.destination;
     const target=requestedMappyTrain(a),variant=requestedMappyTrain({...a,origin:searchOrigin,destination:searchDestination});
     assert.ok(variant&&variant.originUic===target.originUic&&variant.destinationUic===target.destinationUic,'Diagnostic must search the same stations');
     const offers=await searchMappyExact(browser,{origin:searchOrigin,destination:searchDestination,date:a.date,time},{onAttempt:attempt=>console.log('STATION_ATTEMPT',JSON.stringify(attempt))});

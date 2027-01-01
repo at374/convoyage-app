@@ -1,4 +1,4 @@
-name: Missions réelles — éligibilité Mappy
+name: Missions réelles — Mappy gares explicites et 45 min
 on:
   push:
     branches: [test/mappy-train-diagnostic]
@@ -33,3 +33,4 @@ jobs:
           PRIX_PARTS: '1'
           PRIX_PART: '0'
         run: node server/prix-serveur/run.cjs
+
