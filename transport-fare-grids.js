@@ -53,6 +53,7 @@ const GRIDS=[
  {"network":"monRéZO Creusot Montceau","operatorPattern":"^monr[ée]zo(?: \\((?:Le )?Creusot(?:[ –-]+Montceau(?:-les-Mines)?)?\\))?$","modes":["Bus"],"excludeLines":"(?:TPMR|PMR|TAD|scolaire|TGV)","amount":1.2,"currency":"EUR","product":"Ticket unitaire, espèces ou application Némo, correspondances 1 h · tarif relu le 28/12/2026","validityMinutes":60,"validFrom":"2026-12-02","validUntil":"2027-01-31","source":"https://www.monrezo.org/tarifs-et-titres/","checkedAt":"2026-12-28","flat":true},
  {"network":"évolitY Montbéliard","operatorPattern":"^[ée]volity(?: \\(Montb[ée]liard\\))?$","modes":["Bus"],"excludeLines":"(?:TPMR|PMR|TAD|scolaire|access)","amount":1,"currency":"EUR","product":"Pass 1 voyage numérique, correspondances 1 h","validityMinutes":60,"validFrom":"2026-01-01","validUntil":"2026-12-31","source":"https://www.sncf-connect.com/catalogue/description/reseau-evolity","checkedAt":"2026-12-02","flat":true},
  {"network":"Optymo Belfort","operatorPattern":"^Optymo(?: \\(Belfort\\))?$","modes":["Bus"],"excludeLines":"(?:TPMR|PMR|TAD|scolaire)","amount":1.2,"currency":"EUR","product":"Ticket numérique 1 trajet via SNCF Connect, valable 1 h","validityMinutes":60,"validFrom":"2026-12-02","validUntil":"2026-12-31","source":"https://www.sncf-connect.com/catalogue/description/reseau-optymo","checkedAt":"2026-12-02","flat":true},
+{"network":"Optymo Belfort","operatorPattern":"^Optymo(?: \\(Belfort\\))?$","modes":["Bus"],"excludeLines":"(?:TPMR|PMR|TAD|scolaire)","amount":1.2,"currency":"EUR","product":"Ticket numérique 1 trajet via SNCF Connect, valable 1 h · tarif relu le 01/01/2027","validityMinutes":60,"validFrom":"2027-01-01","validUntil":"2027-01-31","source":"https://www.sncf-connect.com/catalogue/description/reseau-optymo","checkedAt":"2027-01-01","flat":true},
  {"network":"Moova Vesoul","operatorPattern":"^Moova \\(Vesoul\\)$","modes":["Bus"],"excludeLines":"(?:flexo|access|tad|scolaire)","amount":1,"currency":"EUR","product":"Ticket unité, correspondances 1 h · tarif relu le 28/12/2026","validityMinutes":60,"validFrom":"2026-12-02","validUntil":"2027-01-31","source":"https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/moova-ticket-unite/303","checkedAt":"2026-12-28","flat":true},
  {"network":"ECLA Mobilités","operatorPattern":"^(?:Tallis|ECLA(?: Mobilit[ée]s)?) \\(Lons(?:-le-Saunier)?\\)$","modes":["Bus"],"includeLines":"^(?:[1-4]|Navette urbaine|TAD urbain)$","amount":1.5,"currency":"EUR","product":"Pass 1 voyage urbain, correspondances 1 h · tarif relu le 28/12/2026","validityMinutes":60,"validFrom":"2026-12-02","validUntil":"2027-01-31","source":"https://www.ecla-mobilites.fr/tarifs/titres-et-tarifs/tous-les-titres/","checkedAt":"2026-12-28","flat":true},
  {"network":"ECLA Mobilités","operatorPattern":"^(?:Tallis|ECLA(?: Mobilit[ée]s)?) \\(Lons(?:-le-Saunier)?\\)$","modes":["Bus"],"includeLines":"^TAD p[ée]riurbain$","amount":3,"currency":"EUR","product":"Pass 1 voyage TAD périurbain, réservation nécessaire · tarif relu le 28/12/2026","validityMinutes":60,"validFrom":"2026-12-02","validUntil":"2027-01-31","source":"https://www.ecla-mobilites.fr/tarifs/titres-et-tarifs/tous-les-titres/","checkedAt":"2026-12-28","flat":true},
@@ -78,6 +79,9 @@ const GRIDS=[
  {network:'Tignes',operatorPattern:'^Navettes Tignes$',modes:['Bus'],
   includeLines:'^(?:1550|1800|2100)$',amount:0,currency:'EUR',product:'Navette gratuite',
   validFrom:'2026-11-27',validUntil:'2026-12-11',source:'https://www.tignes.net/guide-station/mobilite/se-deplacer',checkedAt:'2026-12-01',flat:true},
+ {network:'Tignes',operatorPattern:'^Navettes Tignes$',modes:['Bus'],
+  includeLines:'^(?:1550|1800|2100)$',amount:0,currency:'EUR',product:'Navette gratuite de la station, saison d’hiver 2026-2027',
+  validFrom:'2026-12-12',validUntil:'2027-05-02',source:'https://www.transbus.org/reseaux/73320.html ; https://www.skiinfo.fr/alpes-du-nord/tignes/evenements.html',checkedAt:'2027-01-01',flat:true},
  {network:'Valbus',operatorPattern:'^Navettes Val-d[’\\x27]Isère$',modes:['Bus'],
   includeLines:'^(?:B|J|RD|RT)$',amount:0,currency:'EUR',product:'Navette gratuite',
   validFrom:'2026-11-28',validUntil:'2027-05-02',source:'https://www.mairie-valdisere.fr/vie-quotidienne/se-deplacer/vos-trajets-du-quotidien/',checkedAt:'2026-12-01',flat:true},
@@ -234,6 +238,10 @@ const GRIDS=[
   product:'Ticket 1 voyage (10 voyages 10 € ; Pass journée 3,50 €), 1 h correspondance comprise',validityMinutes:60,
   validFrom:'2025-03-01',validUntil:'2026-12-31',source:'https://www.orizo.fr/ — guide des tarifs ORIZO (tarifs en vigueur en mars 2025)',
   checkedAt:'2026-11-18',flat:true},
+ {network:'Orizo',operatorPattern:'^orizo\\b',modes:['Bus','Tram'],amount:1.40,currency:'EUR',
+  product:'Ticket 1 voyage, 1 h correspondance comprise · tarif relu le 01/01/2027',validityMinutes:60,
+  validFrom:'2027-01-01',validUntil:'2027-01-31',source:'https://www.sncf-connect.com/app/catalogue/description/reseau-orizo',
+  checkedAt:'2027-01-01',flat:true},
  // Sankéo (Perpignan Méditerranée Métropole) : dépliant « Les tickets » (image fournie par le convoyeur) : Aller simple 1,30 €
  // (1,50 € à bord), 1 voyage valable 1 h 30, correspondances possibles ; Duo 2,30 € ; Pass 24 h 4,50 ; 10 voyages 10 €. Vérifié le 18/11/2026.
  {network:'Sankéo',operatorPattern:'^sank[ée]o\\b',modes:['Bus'],amount:1.30,currency:'EUR',
