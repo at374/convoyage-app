@@ -3350,6 +3350,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const choisir = (local, serveur) => verifie(local) ? local : verifie(serveur) ? serveur : local || serveur;
     return t && s ? { ...t, aller: choisir(t.aller,s.aller), retour: choisir(t.retour,s.retour), cherche: [...new Set([...(t.cherche || []), ...(s.cherche || [])])] } : t || s;
   };
+  const cacheBilletsSuffisant = m => { const t=billetsTel(m); return !!t && (Date.now()-t.le<900000 || ['aller','retour'].every(c=>{const b=t[c];return b && typeof b.prix==='number' && Number.isFinite(b.prix) && b.prix>=0 && ['verified','free'].includes(b.statutTarif) && (b.statutTarif!=='free'||b.prix===0) && !b.plafond && !b.tarif2026 && !b.aConfirmer && !b.trajetAConfirmer;})); };
   const etatBillet = (m, cote) => billetsSession?.cle === missionTiming(m).key && billetsSession.cotes.includes(cote) ? 'recherche en cours…' : billetsTel(m)?.cherche?.includes(cote) ? 'prix non disponible' : 'à chercher';
   function arreterBillets() { const s = billetsSession; billetsSession = null; if (!s) return; clearTimeout(s.max); s.session?.dispose(); }
   // 31/12/2026 (Laurent : « oui ») : les prix des transports des missions affichées sont cherchés tout seuls, une mission
@@ -3364,7 +3365,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     for (const cle of cles) {
       const m = [...(etat.missions || []), ...planningMissions()].find(x => missionTiming(x).key === cle);
       billetsEssayes.set(cle, maintenant);
-      if (!m || !(Date.parse(m.pickup_start || '') > maintenant) || billetsTel(m) || serveurComplet(m) || CALC.devisHiflow(m)?.transports != null) continue;
+      if (!m || !(Date.parse(m.pickup_start || '') > maintenant) || cacheBilletsSuffisant(m) || serveurComplet(m) || CALC.devisHiflow(m)?.transports != null) continue;
       chercherBillets(m).catch(e => console.warn('Rentabilité : recherche de la liste', e.message));
       return;
     }
@@ -3372,7 +3373,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   if (typeof window !== 'undefined' && typeof window.setInterval === 'function' && typeof document.querySelectorAll === 'function') window.setInterval(billetsDeLaListe, 5000);
   async function chercherBillets(m, depuis) {
     const cle = missionTiming(m).key, Hub = window.CPTransportHub;
-    if (billetsSession?.cle === cle || !Hub?.createSession || billetsTel(m) || serveurComplet(m) || (!depuis && CALC.devisHiflow(m)?.transports != null)) return;
+    if (billetsSession?.cle === cle || !Hub?.createSession || cacheBilletsSuffisant(m) || serveurComplet(m) || (!depuis && CALC.devisHiflow(m)?.transports != null)) return;
     arreterBillets();
     const debut = Date.parse(m.pickup_start || ''), home = domicileRenta();
     if (!home || !(debut > Date.now())) return;
@@ -3385,18 +3386,19 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     for (const z of [l.avant, l.apres]) if (z) await pointsMission(z).catch(() => { });
     if (billetsSession !== mien) return;
     const tasks = [];
+    const billetVerifie = b => b && typeof b.prix==='number' && Number.isFinite(b.prix) && b.prix>=0 && ['verified','free'].includes(b.statutTarif) && (b.statutTarif!=='free'||b.prix===0) && !b.plafond && !b.tarif2026 && !b.aConfirmer && !b.trajetAConfirmer;
     const fiche = (label, z, cz, p, a) => { // trajet de liaison entre la mission acceptée et celle-ci
       const q = G.coordonnees(z, cz); if (!q || !p) return null;
       return { label, from: pt(a ? q : p), to: pt(a ? p : q), marginMinutes: 15, exactTarget: exact(a ? p : q), approximateEndpoint: !exact(p) || !exact(q),
         fromName: adresse(a ? z : m, 'destination'), toName: adresse(a ? m : z, 'origin') }; };
-    if (!connus.aller && !depuis && o) {
+    if (!billetVerifie(connus.aller) && !depuis && o) {
       const t = l.avant ? fiche('Aller', l.avant, 'destination', o, true) : { label: 'Aller', from: pt(home), to: pt(o), marginMinutes: 15, exactTarget: exact(o), approximateEndpoint: !exact(home) || !exact(o), fromName: 'Domicile', toName: adresse(m, 'origin') };
       const limite = new Date(Date.parse(m.pickup_end || '') || debut).toISOString();
       // Comme dans la fiche : créneau de prise en charge visé, et départ la veille quand le jour même ne suffit pas.
       if (t) tasks.push({ ...t, latestArrival: limite, ...(Date.parse(m.pickup_end || '') > debut ? { windowKind: 'arrival', windowStartMs: debut, windowEndMs: Date.parse(m.pickup_end) - 900000 } : {}),
         ...(l.avant ? { earliestDeparture: new Date(CALC.finMission(l.avant)).toISOString() } : G.departVeille(pt(home), pt(o), limite, 15)) });
     }
-    if (!connus.retour && d) {
+    if (!billetVerifie(connus.retour) && d) {
       const t = l.apres ? fiche('Retour', l.apres, 'origin', d, false) : { label: 'Retour', from: pt(d), to: pt(home), marginMinutes: 15, approximateEndpoint: !exact(d) || !exact(home), fromName: adresse(m, 'destination'), toName: 'Domicile' };
       if (t) tasks.push({ ...t, earliestDeparture: new Date(fin).toISOString(), ...(l.apres ? { latestArrival: new Date(Date.parse(l.apres.pickup_end || l.apres.pickup_start)).toISOString() } : {}) });
     }
