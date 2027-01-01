@@ -1,0 +1,43 @@
+name: Mappy direct railway diagnostic
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['.github/workflows/test-mappy-direct.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const p=await b.newPage({locale:'fr-FR'});
+              await p.goto('https://fr.mappy.com/itineraire/train/69000-lyon/38000-grenoble',{waitUntil:'domcontentloaded'});
+              const reject=p.getByRole('button',{name:/tout refuser|refuser tout|continuer sans accepter/i}).first();
+              if(await reject.isVisible())await reject.click();
+              await p.waitForTimeout(5000);
+              console.log('URL',p.url());
+              console.log('BODY',(await p.locator('body').innerText()).slice(0,10000));
+              const controls=await p.locator('button,a,[role=tab]').evaluateAll(es=>es.filter(e=>e.getBoundingClientRect().width>0).map(e=>({text:e.innerText,aria:e.getAttribute('aria-label'),title:e.title})).filter(e=>/train|réserver|partir|horaire/i.test([e.text,e.aria,e.title].join(' '))).slice(0,35));
+              console.log('CONTROLS',JSON.stringify(controls));
+              const reserve=p.getByText('Réserver',{exact:true});
+              console.log('RESERVE',await reserve.count());
+              if(await reserve.count()===1&&await reserve.isVisible()){
+                await reserve.click();
+                await p.waitForTimeout(5000);
+                console.log('AFTER',p.url(),(await p.locator('body').innerText()).slice(0,10000));
+              }
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
