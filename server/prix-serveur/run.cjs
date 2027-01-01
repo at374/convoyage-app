@@ -69,6 +69,12 @@ async function main() {
   const bilan = { comptes: 0, filtrees: 0, aCalculer: 0, calculees: 0, avecPrix: 0, erreurs: 0, relais: {}, services: {}, cotes: {} };
   try {
     for (const [indexCompte, r] of reglages.entries()) {
+      // Preserve the subscription gate for trusted server-side provider calls; fail closed.
+      const autorisation = await fetch(URL_BASE + '/rest/v1/rpc/abonnement_valide', {method:'POST',headers:entetes,body:JSON.stringify({uid:r.user_id})}).catch(()=>null);
+      if (!autorisation?.ok || await autorisation.json().catch(()=>false) !== true) {
+        bilan.comptesNonAutorises=(bilan.comptesNonAutorises||0)+1;
+        continue;
+      }
       const limiteCompte = Date.now() + Math.max(0, DUREE_MAX - (Date.now() - debut)) / (reglages.length - indexCompte);
       const e = r.domicile_exact, lat = Number(e?.lat ?? r.domicile_lat), lng = Number(e?.lon ?? r.domicile_lng);
       // Sans domicile ou sans aucun filtre de lieu, rien n'est cherché.
