@@ -5849,11 +5849,11 @@ function terAmount(prices,via,card){
 // 01/01/2027 : les cars TER de la ligne K23 s'arrêtent à « Lyon-Part-Dieu Gare Routière », le comparateur ne connaît
 // que la gare : c'est le même billet.
 const gareTer=n=>/^lyon[- ]part[- ]dieu gare routi[eè]re$/i.test(String(n||'').trim())?'Lyon Part Dieu':n;
-function askTer(c){
+function askTer(c,override){
  const session=typeof root.CP_SESSION_RELAIS==='function'?root.CP_SESSION_RELAIS():null,day=parisDayParts(c.departure)?.day;
  if(!session?.accessToken||!day||typeof root.fetch!=='function')return null;
  const weekend=!!root.CPTransportFareGrids?.weekendOuFerie(day);
- const mine=typeof root.CP_CARTE_SNCF==='function'?root.CP_CARTE_SNCF():null,card=TER_CARDS[mine]||null;
+ const mine=override!==undefined?override:(typeof root.CP_CARTE_SNCF==='function'?root.CP_CARTE_SNCF():null),card=TER_CARDS[mine]||null;
  const dePoint=pt(c.fromPoint),versPoint=pt(c.toPoint);
  const key=[c.from,c.to,weekend,card?mine:'',dePoint?.lat,versPoint?.lat].join('|'),seen=terPrices.get(key);
  let data=seen&&Date.now()-seen.at<3600000?seen.data:null;
@@ -5885,8 +5885,17 @@ async function completeTerPrice(j){
   const indexes=c.indexes;
   if(!indexes.some(i=>missing.includes(i)))continue;
   if(!indexes.every(i=>missing.includes(i)))return null;
-  const asked=askTer(c);if(!asked)return null;
-  const answer=await asked.data.catch(()=>null);
+  const configured=typeof root.CP_CARTES_SNCF==='function'?root.CP_CARTES_SNCF(parisDayParts(c.departure)?.day):null;
+  const codes=Array.isArray(configured)?[null,...new Set(configured.map(x=>typeof x==='string'?x:x?.code).filter(x=>TER_CARDS[x]))]:[undefined];
+  const candidates=await Promise.all(codes.map(async code=>{
+   const asked=askTer(c,code);if(!asked)return null;
+   const answer=await asked.data.catch(()=>null);if(!answer)return null;
+   const amount=terAmount(answer.prix||[],indexes.slice(1).map(i=>legs[i].from),!!(!answer.region&&asked.card));
+   return amount>0?{asked,answer,amount,stale:!!answer.tarif2026&&asked.day>='2027-01-01'}:null;
+  }));
+  const best=candidates.filter(Boolean).sort((a,b)=>Number(a.stale)-Number(b.stale)||a.amount-b.amount)[0];
+  if(!best){j.terRaison='aucun tarif TER applicable';return null;}
+  const {asked,answer}=best;
   if(!answer){j.terRaison='comparateur injoignable';return null;}
   // 31/12/2026 (Laurent : « oui ») : tant que le tarif 2027 n'est pas publié, celui de 2026 est compté, avec la mention.
   const vieux=!!answer.tarif2026&&asked.day>='2027-01-01';
