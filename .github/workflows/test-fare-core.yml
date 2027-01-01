@@ -2,7 +2,7 @@ name: Fare core regression
 on:
   push:
     branches: ['test/mappy-train-diagnostic']
-    paths: ['server/prix-serveur/*.cjs', 'server/prix-serveur/page.js', 'transport-mission-hub.js', 'tests/prix-ter-comparateur.test.cjs', 'supabase/functions/tarif-ter/**', '.github/workflows/test-fare-core.yml']
+    paths: ['server/prix-serveur/*.cjs', 'server/prix-serveur/page.js', 'transport-mission-hub.js', 'app.js', 'api.js', 'tests/prix-ter-comparateur.test.cjs', 'supabase/functions/tarif-ter/**', '.github/workflows/test-fare-core.yml']
 permissions:
   contents: read
 jobs:
@@ -20,3 +20,6 @@ jobs:
           node --check server/prix-serveur/page.js
           node --check server/prix-serveur/run.cjs
           node --test tests/prix-ter-comparateur.test.cjs
+          node --check app.js
+          node --check api.js
+          node --test tests/prix-serveur.test.cjs
