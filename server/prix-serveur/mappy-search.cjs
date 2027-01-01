@@ -34,13 +34,16 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12}){
  const description=await card.innerText();
  for(const href of await card.locator('a').evaluateAll(es=>es.map(e=>e.href))){
  const fare=parseFare(href);
- if(fare&&fare.departure.startsWith(date+'-')&&!offers.some(x=>x.departure===fare.departure&&x.cents===fare.cents&&x.origin===fare.origin&&x.destination===fare.destination)){
+ if(fare&&fare.departure.startsWith(date+'-')){
  const arrival=/Arrivée([^\n]*?) - (\d{2})h(\d{2}) à /i.exec(description);
- const departureLabel=/Départ([^\n]*?) - \d{2}h\d{2} de /i.exec(description);
+ const departureLabel=/Départ([^\n]*?) - (\d{2})h(\d{2}) de /i.exec(description);
  const changes=/2ème classe - (Direct|\d+ correspondances?)/i.exec(description);
  const originName=/Départ[^\n]*? - \d{2}h\d{2} de ([^\n]+)/i.exec(description)?.[1]?.trim();
  const destinationName=/Arrivée[^\n]*? - \d{2}h\d{2} à ([^\n]+)/i.exec(description)?.[1]?.trim();
- if(arrival&&departureLabel&&arrival[1].trim()===departureLabel[1].trim()&&changes&&originName&&destinationName)offers.push({...fare,originName,destinationName,arrivalTime:arrival[2]+':'+arrival[3],arrivalLabel:arrival[0],connections:changes[1].toLowerCase()==='direct'?0:parseInt(changes[1],10),description});
+ if(arrival&&departureLabel&&fare.departure===date+'-'+departureLabel[2]+'-'+departureLabel[3]&&arrival[1].trim()===departureLabel[1].trim()&&changes&&originName&&destinationName){
+ const candidate={...fare,originName,destinationName,arrivalTime:arrival[2]+':'+arrival[3],arrivalLabel:arrival[0],connections:changes[1].toLowerCase()==='direct'?0:parseInt(changes[1],10),description};
+ if(!offers.some(x=>['departure','arrivalTime','connections','cents','origin','destination','originName','destinationName'].every(k=>x[k]===candidate[k])))offers.push(candidate);
+ }
  }
  }
  }
