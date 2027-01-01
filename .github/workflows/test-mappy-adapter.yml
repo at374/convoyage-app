@@ -19,7 +19,9 @@ jobs:
       - run: |
           npm install --no-audit --no-fund playwright@1.49.1
           npx playwright install --with-deps chromium
-      - run: |
+      - env:
+          MAPPY_DIAG: '1'
+        run: |
           node <<'JS'
           const {chromium}=require('playwright');
           const {searchMappy}=require('./server/prix-serveur/mappy-search.cjs');
