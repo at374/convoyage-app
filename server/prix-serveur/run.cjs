@@ -81,6 +81,14 @@ async function main() {
             const { searchMappy } = require('./mappy-search.cjs');
             if (![a.origin,a.destination].every(x => typeof x === 'string' && x.length > 0 && x.length <= 160)) throw Error('Invalid stations');
             const offers = await searchMappy(navigateur, a);
+            if (a.train) {
+              const {matchFareByUic}=require('./mappy-match.cjs');
+              const {resolveStation}=require('./station-codes.cjs');
+              const stations=require('./stations-sncf.json');
+              const from=resolveStation(a.origin,stations),to=resolveStation(a.destination,stations);
+              const quote=from&&to?matchFareByUic(offers,{...a.train,originUic:String(from.uic),destinationUic:String(to.uic)}):null;
+              return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({quote})});
+            }
             return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ offers }) });
           } catch (_) {
             return route.fulfill({ status: 502, headers: cors, contentType: 'application/json', body: '{"offers":[]}' });
