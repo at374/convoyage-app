@@ -5,8 +5,9 @@ function missionCost({revenueCents,legs=[],otherCosts=[],maxWalkMeters=3000}){
  const walkKnown=legs.every(l=>Number.isFinite(l.walkMeters)&&l.walkMeters>=0);
  const walkMeters=walkKnown?legs.reduce((s,l)=>s+l.walkMeters,0):null;
  const complete=legs.length>0&&missing.length===0&&otherCosts.every(money)&&money(revenueCents);
- const costCents=complete?legs.reduce((s,l)=>s+l.cents,0)+otherCosts.reduce((s,n)=>s+n,0):null;
- return {missing,walkMeters,walkEligible:walkKnown&&walkMeters<=maxWalkMeters,costCents,netCents:complete?revenueCents-costCents:null};
+ const total=complete?legs.reduce((s,l)=>s+l.cents,0)+otherCosts.reduce((s,n)=>s+n,0):null;
+ const costCents=money(total)?total:null;
+ return {missing,walkMeters,walkEligible:walkKnown&&walkMeters<=maxWalkMeters,costCents,netCents:costCents!==null?revenueCents-costCents:null};
 }
 module.exports={missionCost};
 if(require.main===module){
@@ -16,5 +17,7 @@ if(require.main===module){
  a.equal(missionCost(base).walkEligible,true);
  a.equal(missionCost({...base,maxWalkMeters:2000}).walkEligible,false);
  a.equal(missionCost({...base,legs:[{id:'jonction',cents:null,walkMeters:0}]}).netCents,null);
+ a.equal(missionCost({...base,otherCosts:[Number.MAX_SAFE_INTEGER]}).netCents,null);
+ a.equal(missionCost({...base,otherCosts:[10000]}).netCents,-5085);
  console.log('Synthetic mission cost tests passed');
 }
