@@ -17,7 +17,7 @@
  {
   "agency_id": "ANNONAY:Network:1:LOC",
   "agency_name": "ANNONAY - CoqueliGO",
-  "routes": 4
+  "routes": 0
  },
  {
   "agency_id": "ARDECHE:Network:1:LOC",
@@ -27,7 +27,7 @@
  {
   "agency_id": "ARLYSERE:Network:1:LOC",
   "agency_name": "ALBERTVILLE - TRA Mobilité",
-  "routes": 11
+  "routes": 0
  },
  {
   "agency_id": "AUBENAS:Network:1:LOC",
@@ -42,7 +42,7 @@
  {
   "agency_id": "BONNEVILLE:Network:1:LOC",
   "agency_name": "BONNEVILLE-LA ROCHE-REIGNIER-VIUZ - Proxim iTi",
-  "routes": 18
+  "routes": 20
  },
  {
   "agency_id": "BOURGOINxJALLIEU:Network:1:LOC",
@@ -77,7 +77,7 @@
  {
   "agency_id": "DROME:Network:1:LOC",
   "agency_name": "REGION - cars Région Drôme",
-  "routes": 135
+  "routes": 147
  },
  {
   "agency_id": "EVIAN:Network:1:LOC",
@@ -187,7 +187,7 @@
  {
   "agency_id": "TAM:Network:1:LOC",
   "agency_name": "AMBERIEU-EN-BUGEY - Tam",
-  "routes": 4
+  "routes": 0
  },
  {
   "agency_id": "THIERS:Network:1:LOC",
