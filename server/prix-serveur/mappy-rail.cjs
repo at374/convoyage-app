@@ -178,6 +178,9 @@ if(require.main===module){
   a.equal(peak,2);a.equal(active,0);
   let attempts=0;const altStats={};const alternative=createMappyRailSearch({rows,searcher:async()=>++attempts===1?[]:[substitute]});
   a.equal((await alternative(null,task,altStats)).length,1);a.equal(attempts,2);a.equal(altStats.directAlternativeAttempts,1);
+  let fakeNow=1000,slowCalls=0;const slowStats={};
+  const slow=createMappyRailSearch({rows,clock:()=>fakeNow,searcher:async()=>{slowCalls++;if(slowCalls===1){fakeNow+=40000;return [];}return [substitute];}});
+  a.equal((await slow(null,{...task,budgetMs:75000},slowStats)).length,1);a.equal(slowCalls,2);a.equal(slowStats.directAlternativeAttempts,1);
   console.log('Mappy direct journey candidate, distinct station, deadline and public-only query tests passed');
  })().catch(e=>{console.error(e);process.exitCode=1;});
 }
