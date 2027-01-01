@@ -27,7 +27,9 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12}){
  if(fare&&fare.departure.startsWith(date+'-')&&!offers.some(x=>x.departure===fare.departure&&x.cents===fare.cents&&x.origin===fare.origin&&x.destination===fare.destination)){
  const arrival=/Arrivée[^\n]*? - (\d{2})h(\d{2}) à /i.exec(description);
  const changes=/2ème classe - (Direct|\d+ correspondances?)/i.exec(description);
- if(arrival&&changes)offers.push({...fare,arrivalTime:arrival[1]+':'+arrival[2],arrivalLabel:arrival[0],connections:changes[1].toLowerCase()==='direct'?0:parseInt(changes[1],10),description});
+ const originName=/Départ[^\n]*? - \d{2}h\d{2} de ([^\n]+)/i.exec(description)?.[1]?.trim();
+ const destinationName=/Arrivée[^\n]*? - \d{2}h\d{2} à ([^\n]+)/i.exec(description)?.[1]?.trim();
+ if(arrival&&changes&&originName&&destinationName)offers.push({...fare,originName,destinationName,arrivalTime:arrival[1]+':'+arrival[2],arrivalLabel:arrival[0],connections:changes[1].toLowerCase()==='direct'?0:parseInt(changes[1],10),description});
  }
  }
  }
