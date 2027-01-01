@@ -112,7 +112,7 @@ async function main() {
             return route.fulfill({ status: 502, headers: cors, contentType: 'application/json', body: '{"offers":[]}' });
           }
         }
-        if (chemin !== '/functions/v1/tarif-ter') return route.fulfill({ status: 404, headers: cors, body: '' });
+        if (!['/functions/v1/tarif-ter','/functions/v1/sncf-relais','/functions/v1/ojp-relais'].includes(chemin)) return route.fulfill({ status: 404, headers: cors, body: '' });
         const x = await fetch(URL_BASE + chemin, { method: 'POST', headers: entetes, body: q.postData() }).catch(() => null);
         const code = x ? x.status : 502; bilan.relais[code] = (bilan.relais[code] || 0) + 1;
         return route.fulfill({ status: code, headers: cors, contentType: 'application/json', body: x ? await x.text() : '{}' });
