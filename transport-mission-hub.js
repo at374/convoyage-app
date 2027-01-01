@@ -955,6 +955,8 @@ function priceOf(j,fareFor){
  const isVerifiedFare=f=>!!(f&&finite(f.amount)&&f.amount>=0&&/^(EUR|CHF)$/.test(f.currency)&&f.source);
  const found=j.legs.map(l=>{if(isFoot(l))return null;
   const direct=isVerifiedFare(l.fare)?l.fare:null;
+  // SNCF automatic fares must originate from Mappy; manual observations are handled separately below.
+  if(isSncfLeg(l))return direct && /mappy/i.test(String(direct.source)) && Number.isFinite(direct.mappyObservedAt) && Date.now()-direct.mappyObservedAt>=0 && Date.now()-direct.mappyObservedAt<3*3600000 ? direct : null;
   if(direct)return direct;
   // Official common single ticket for the two regular urban networks.
   const provider=scheduleLabel(l.provider);
