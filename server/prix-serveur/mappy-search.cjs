@@ -26,6 +26,8 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12}){
  const card=cards.nth(i),link=card.locator('a[href*="price="]').first();
  if(!await link.count())await card.click({timeout:5000}).catch(()=>{});
  await link.waitFor({state:'attached',timeout:5000}).catch(()=>{});
+ const detail=card.getByText('Voir détails',{exact:true});
+ if(await detail.count()===1)await detail.click({timeout:5000}).catch(()=>{});
  const description=await card.innerText();
  for(const href of await card.locator('a').evaluateAll(es=>es.map(e=>e.href))){
  const fare=parseFare(href);
