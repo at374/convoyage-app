@@ -7,6 +7,10 @@ on:
       duree_ms:
         description: Durée maximale de recherche (ms)
         required: false
+      jonctions:
+        description: Activer le calcul serveur des jonctions
+        type: boolean
+        default: false
   workflow_run:
     workflows: ["Hiflow sync (hébergement gratuit GitHub Actions)", "DriiveMe sync (hébergement gratuit GitHub Actions)"]
     types: [completed]
@@ -17,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prix:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/test/mappy-train-diagnostic' && inputs.jonctions == true)
     runs-on: ubuntu-latest
     timeout-minutes: 35
     # Les missions sont réparties entre trois machines gratuites qui cherchent en même temps.
@@ -41,6 +45,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
           PRIX_DUREE_MS: ${{ inputs.duree_ms }}
+          PRIX_JONCTIONS_ACTIF: ${{ inputs.jonctions && '1' || '0' }}
           PRIX_PARTS: '3'
           PRIX_PART: ${{ matrix.part }}
         run: node server/prix-serveur/run.cjs
