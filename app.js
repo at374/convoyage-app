@@ -2290,7 +2290,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   const fraisDuPlan = pl => { const routes = routesFrais(pl.etapes.map(e => e.mission)); return routes.some(r => !r) ? null : CALC.fraisComplets(optsFrais(pl), routes); };
   const netEnTete = pl => {
     const f = fraisDuPlan(pl), e = v => esc(Math.round(v).toLocaleString('fr-FR') + ' €');
-    if (f) return e(f.avec.net) + ' <small>' + (f.avec.borne === 'mieux' ? 'au mieux, ' : '') + 'tous frais, avec péage' + (f.sans ? ' · ' + e(f.sans.net) + ' sans' : '') + '</small>';
+    if (f?.sans) return e(f.sans.net) + ' <small>' + (f.sans.borne === 'mieux' ? 'au mieux, ' : '') + 'tous frais, sans péage · ' + e(f.avec.net) + ' avec' + (f.avec.borne === 'mieux' ? ' (au mieux)' : '') + '</small>';
+    if (f) return e(f.avec.net) + ' <small>' + (f.avec.borne === 'mieux' ? 'au mieux, ' : '') + 'tous frais, avec péage · sans péage à vérifier</small>';
     const x = netAffiche(pl); return esc(Math.round(x.net).toLocaleString('fr-FR') + ' €') + ' <small>' + (x.exact ? 'après remboursements' : 'au mieux, après remboursements') + '</small>'; };
   function ticketPlan(pl) {
     const x = netAffiche(pl), domNom = (etat.reglages && etat.reglages.domicile_ville) || 'domicile';
