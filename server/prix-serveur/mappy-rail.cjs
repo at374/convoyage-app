@@ -172,6 +172,14 @@ if(require.main===module){
  (async()=>{
   let calls=0;const stats={};const execute=createMappyRailSearch({rows,searcher:async(_,q)=>{calls++;a.deepEqual(Object.keys(q).sort(),['date','destination','origin','prefill','signal','time']);return [offer];}});
   const r=await execute(null,task,stats);a.equal(r.length,1);a.equal((await execute(null,task,stats)).length,1);a.equal(calls,1);a.equal(stats.directCacheHits,1);
+  let emptyNow=1000,emptyCalls=0;const emptyStats={};
+  const empty=createMappyRailSearch({rows,clock:()=>emptyNow,searcher:async()=>{emptyCalls++;return [];}});
+  await empty(null,task,emptyStats);const initialEmptyCalls=emptyCalls;a.ok(initialEmptyCalls>0);
+  await empty(null,task,emptyStats);a.equal(emptyCalls,initialEmptyCalls);
+  emptyNow+=121000;await empty(null,task,emptyStats);a.equal(emptyCalls,2*initialEmptyCalls);
+  let errorCalls=0;const failing=createMappyRailSearch({rows,searcher:async()=>{errorCalls++;throw Error('test');}});
+  await failing(null,task,{});const initialErrorCalls=errorCalls;
+  await failing(null,task,{});a.equal(errorCalls,2*initialErrorCalls);
   let active=0,peak=0;
   const parallel=createMappyRailSearch({rows,searcher:async()=>{active++;peak=Math.max(peak,active);await new Promise(r=>setTimeout(r,20));active--;return [offer];}});
   await Promise.all(['08:00','08:01','08:02','08:03'].map(time=>parallel(null,{...task,when:'2027-01-02T'+time+':00+01:00'})));
