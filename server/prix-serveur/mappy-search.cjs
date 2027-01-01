@@ -13,14 +13,18 @@ function parseMappyCard(description,href,date){
  return {...fare,originName:m[4].trim(),destinationName:m[8].trim(),arrivalTime:m[6]+':'+m[7],connections:m[9].toLowerCase()==='direct'?0:parseInt(m[9],10),description};
 }
 async function dismissMappyOverlays(p){
- // Both the primary Mappy consent and the optional Gimii prompt were observed live.
- for(let i=0;i<3;i++){
+ // Mappy's consent overlays can appear in succession, including while a tip is open.
+ // Re-evaluate the visible buttons after a transient interception, with a fixed retry limit.
+ let lastError=null;
+ for(let i=0;i<5;i++){
   const reject=p.getByRole('button',{name:/^(Continue without agreeing|Continuer sans accepter|Tout refuser|Refuser tout|I refuse|Je refuse)$/i});
-  if(await reject.count()===1){await reject.click({timeout:3000});continue;}
-  const tip=p.locator('.ReactModal__Overlay:visible').filter({hasText:'Le saviez-vous ?'});
-  if(await tip.locator('button:visible').count()===1){await tip.locator('button:visible').click({timeout:3000});continue;}
-  break;
+  const tip=p.locator('.ReactModal__Overlay:visible').filter({hasText:'Le saviez-vous ?'}).locator('button:visible');
+  const target=await reject.count()?reject.first():(await tip.count()===1?tip:null);
+  if(!target)return;
+  try{await target.click({timeout:2300});lastError=null;}
+  catch(e){lastError=e;await p.waitForTimeout(350);}
  }
+ if(lastError)throw lastError;
 }
 // Public Mappy itinerary URL, as observed after validating the date in its UI.
 // This is a page address, not a call to a rail or Mappy API.
@@ -106,7 +110,10 @@ async function searchMappyExact(browser,args,{searcher=searchMappy,rows=stations
  if(!pair)return [];
  const exact=o=>sameStation(o.stationIdentity?.originUic,pair.from.uic)&&sameStation(o.stationIdentity?.destinationUic,pair.to.uic)&&(!pair.from.commercialCode||o.origin===pair.from.commercialCode)&&(!pair.to.commercialCode||o.destination===pair.to.commercialCode);
  let lastError=null,hadResponse=false;
- for(const [origin,destination] of pair.queries){
+ // A dated page needs unambiguous station names as early as possible.
+ // Keep the older UI method's order, and the original alternatives as a fallback.
+ const queries=args.prefill?[...pair.queries].reverse():pair.queries;
+ for(const [origin,destination] of queries){
   try{
    const offers=await searcher(browser,{...args,origin,destination});
    hadResponse=true;
@@ -130,6 +137,12 @@ if(require.main===module){
   const result=await searchMappyExact(null,args,{rows,searcher:async(_,q)=>{calls.push([q.origin,q.destination]);return calls.length===1?[wrong]:[wrong,correct];}});
   a.deepEqual(calls,[['Lyon Perrache Gare','Grenoble Gare'],['Gare de Lyon Perrache','Gare de Grenoble']]);
   a.deepEqual(result,[correct]);
+  calls.length=0;
+  a.deepEqual(await searchMappyExact(null,{...args,prefill:true},{rows,searcher:async(_,q)=>{calls.push([q.origin,q.destination]);return [correct];}}),[correct]);
+  a.deepEqual(calls,[['Gare de Lyon Perrache','Gare de Grenoble']]);
+  calls.length=0;
+  a.deepEqual(await searchMappyExact(null,{...args,prefill:true},{rows,searcher:async(_,q)=>{calls.push([q.origin,q.destination]);return calls.length===1?[wrong]:[correct];}}),[correct]);
+  a.deepEqual(calls,[['Gare de Lyon Perrache','Gare de Grenoble'],['Lyon Perrache Gare','Grenoble Gare']]);
   a.deepEqual(await searchMappyExact(null,args,{rows,searcher:async()=>[wrong]}),[]);
   let n=0;
   a.deepEqual(await searchMappyExact(null,args,{rows,searcher:async()=>{n++;return [correct];}}),[correct]);a.equal(n,1);
