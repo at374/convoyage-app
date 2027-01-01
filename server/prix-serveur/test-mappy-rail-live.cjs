@@ -33,7 +33,13 @@ const execute=createMappyRailSearch({clock:()=>clock.now(),searcher:async(b,q)=>
    fetch:async(url,opts)=>{
     const u=new URL(url);
     if(walkLive&&((u.hostname==='valhalla1.openstreetmap.de'&&u.pathname==='/route')||(u.hostname==='data.geopf.fr'&&u.pathname==='/navigation/itineraire'))){
-     walkCalls++;return fetch(url,opts); // Existing real pedestrian router, no rail API.
+     walkCalls++;
+     try{
+      const response=await fetch(url,opts);
+      const data=await response.clone().json().catch(()=>null);
+      console.log('WALK_ROUTER_DIAG',JSON.stringify({call:walkCalls,host:u.hostname,status:response.status,ok:response.ok,summary:data?.trip?.summary??null,distance:data?.distance??null,duration:data?.duration??null,error:data?.error??data?.message??null}));
+      return response;
+     }catch(e){console.log('WALK_ROUTER_DIAG',JSON.stringify({call:walkCalls,host:u.hostname,error:String(e.message||e)}));throw e;}
     }
     assert.equal(url,'https://relais.invalid/functions/v1/mappy-rail-search','No additional fare or external rail API call is permitted');
     calls++;
