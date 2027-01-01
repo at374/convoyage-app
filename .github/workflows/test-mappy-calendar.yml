@@ -1,0 +1,46 @@
+name: Mappy calendar controls
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['.github/workflows/test-mappy-calendar.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const p=await b.newPage({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width:1440,height:1000}});
+              await p.goto('https://fr.mappy.com/itineraire#/train/Annecy%20Gare/Lyon%20Part-Dieu/train',{waitUntil:'domcontentloaded'});
+              await p.waitForTimeout(8000);
+              const tip=p.locator('.ReactModal__Overlay:visible').filter({hasText:'Le saviez-vous ?'});
+              if(await tip.locator('button:visible').count()===1)await tip.locator('button:visible').click();
+              await p.getByText('Partir maintenant',{exact:true}).click();
+              await p.getByText('On veut arriver...',{exact:true}).click({timeout:10000});
+              await p.waitForTimeout(1500);
+              console.log('PAGE',await p.locator('body').innerText());
+              console.log('CONTROLS',await p.locator('input:visible,select:visible,button:visible,[role=dialog]:visible').evaluateAll(es=>es.map(e=>e.outerHTML.slice(0,2500))));
+              const v=p.getByText('Valider',{exact:true}).filter({visible:true});
+              if(await v.count()===1)console.log('PANEL',await v.evaluate(e=>e.parentElement.parentElement.parentElement.outerHTML.slice(0,40000)));
+              const d=p.locator('input[type=date]:visible'),t=p.locator('input[type=time]:visible');
+              if(await d.count()===1&&await t.count()===1){
+                await d.fill(new Date(Date.now()+86400000).toISOString().slice(0,10));await t.fill('08:40');
+                await v.click();await p.waitForTimeout(8000);
+                console.log('RESULT',await p.locator('body').innerText());
+                console.log('FARES',await p.getByText('Réserver',{exact:true}).evaluateAll(es=>es.map(e=>e.closest('a')?.href)));
+              }
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
