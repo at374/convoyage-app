@@ -19,3 +19,10 @@ test('Münster et Valle de Elorz Noáin sont situés à l’étranger malgré un
   assert.strictEqual(G.paysMission(mission('Münster', '48', '48153'), 'origin'), 'DE');
   assert.strictEqual(G.paysMission(mission('Valle de Elorz Noáin', '31', '31191'), 'origin'), 'ES');
 });
+
+test('Halle sans code postal : la distance de la carte désigne la Belgique', async () => {
+  const m = { platform: 'MyExpress', from_city: 'Halle', to_city: 'Andilly', distance_km: 293, origin: { city: 'Halle', postal_code: null }, destination: { city: 'Andilly', postal_code: '95580' } };
+  await G.chargerPaysEuropeMission(m, 'origin', lire);
+  assert.strictEqual(G.paysMission(m, 'origin'), 'BE');
+  assert.strictEqual(G.alerteVilleIncertaine(m, 'origin'), false);
+});

@@ -472,6 +472,19 @@
     const matches = checks.filter(([,ok])=>ok===true);
     return matches.length===1 ? matches[0][0] : null;
   }
+  // 01/01/2027 (Halle → Andilly, 293 km, sans code postal) : parmi les pays homonymes, seul celui dont la
+  // distance à vol d'oiseau est compatible avec la distance routière annoncée (60 à 100 %) est retenu.
+  function paysEuropeParDistance(m, cote, nom, candidates) {
+    const km = Number(m.distance_km), autre = cote === 'origin' ? 'destination' : 'origin', pre = cote === 'origin' ? 'to' : 'from';
+    if (!(km > 0) || !Array.isArray(candidates) || candidates.length < 2 || candidates.includes('FR')) return null;
+    const cp = String(m[autre]?.postal_code || ''), ville = m[pre + '_city'] || m[autre]?.city;
+    const b = /^\d{5}$/.test(cp) && ville ? trouverVille(ville, departementDuCodePostal(cp)) : null;
+    if (!b || !Number.isFinite(b.lat) || candidates.some(code => !indexEurope.has(code))) return null;
+    const rad = x => x * Math.PI / 180;
+    const vol = a => 12742 * Math.asin(Math.sqrt(Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2));
+    const ok = candidates.filter(code => (indexEurope.get(code).get(normCommune(nom)) || []).some(v => { const d = vol(v); return d <= km && d >= km * 0.6; }));
+    return ok.length === 1 ? ok[0] : null;
+  }
   async function chargerPaysEuropeMission(m, cote, fetchFn) {
     const pre = cote === 'origin' ? 'from' : 'to', p = m[cote] || {};
     const postal = postalMission(m,cote), nom = m[pre + '_city'] || p.city;
@@ -484,6 +497,10 @@
       if (candidates.length > 1 && p.lat != null && p.lng != null && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)) && Math.abs(Number(p.lat))<=90 && Math.abs(Number(p.lng))<=180 && (Number(p.lat)!==0 || Number(p.lng)!==0)) {
         await Promise.allSettled(candidates.map(code=>chargerCommunesEurope(code,fetchFn)));
         return changed || !!paysEuropeParGps(nom,candidates,p);
+      }
+      if (candidates.length > 1 && Number(m.distance_km) > 0 && !candidates.includes('FR')) {
+        await Promise.allSettled(candidates.map(code=>chargerCommunesEurope(code,fetchFn)));
+        return changed || !!paysEuropeParDistance(m,cote,nom,candidates);
       }
       return changed;
     }
@@ -626,6 +643,8 @@
         if (byName) return byName;
         const byGps = paysEuropeParGps(nom,paysEuropeNoms.get(normCommune(nom)),p);
         if (byGps) return byGps;
+        const byKm = !postal && paysEuropeParDistance(m,cote,nom,paysEuropeNoms.get(normCommune(nom)));
+        if (byKm) return byKm;
         // Un index européen complet signalant une ambiguïté prime sur l'index frontalier partiel.
         if (paysEuropeNoms.has(normCommune(nom))) return null;
       }
