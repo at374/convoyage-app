@@ -52,6 +52,12 @@ function aRefaire(ligne, sig, maintenant, modeMappy = false) {
   const age = maintenant - Date.parse(ligne.calcule_le), b = ligne.billets || {};
   if (b.refJonction && age >= 3 * 3600000) return true;
   if (!Number.isFinite(age) || age < 0 || (b.cherche != null && !Array.isArray(b.cherche))) return true;
+  if (modeMappy) {
+    const depart = Date.parse(b.ref?.debut);
+    const heures = (depart - maintenant) / 3600000;
+    const minutes = Number.isFinite(heures) && heures >= 0 ? (heures < 2 ? 15 : heures < 24 ? 30 : heures < 48 ? 60 : 180) : 180;
+    if (age >= minutes * 60000) return true;
+  }
   if (modeMappy && age > 3 * 3600000 && ['aller','retour'].some(c => !junctionTicket(b[c]).verified)) return true;
   return age > 24 * 3600000 || (age > 3 * 3600000 && ((Array.isArray(b.cherche) ? b.cherche : []).some(c => !b[c]) || (b.mappyQuotes || []).length > 0 || b.tarifsIncomplets===true));
 }
