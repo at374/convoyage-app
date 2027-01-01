@@ -27,10 +27,15 @@ const relay='https://relais.invalid',leg={kind:'transit',mode:'Train',provider:'
     const a=JSON.parse(request.postData()||'{}');
     assert.equal(a.origin,origin);assert.equal(a.destination,destination);
     assert.equal(a.date,date);assert.equal(a.time,dep);assert.equal(a.train.arrivalTime,arr);assert.ok(requestedMappyTrain(a));
-    const time=mappySearchTime(a.time,true),start=Date.now();
-    const offers=await searchMappyExact(browser,{origin:a.origin,destination:a.destination,date:a.date,time},{onAttempt:attempt=>console.log('STATION_ATTEMPT',JSON.stringify(attempt))});
+    // Diagnostic only: vary the public Mappy access window and station wording
+    // without changing the train requested by the mission hub.
+    const time=process.env.MAPPY_SEARCH_TIME||mappySearchTime(a.time,true),start=Date.now();
+    const searchOrigin=process.env.MAPPY_SEARCH_ORIGIN||a.origin,searchDestination=process.env.MAPPY_SEARCH_DESTINATION||a.destination;
+    const target=requestedMappyTrain(a),variant=requestedMappyTrain({...a,origin:searchOrigin,destination:searchDestination});
+    assert.ok(variant&&variant.originUic===target.originUic&&variant.destinationUic===target.destinationUic,'Diagnostic must search the same stations');
+    const offers=await searchMappyExact(browser,{origin:searchOrigin,destination:searchDestination,date:a.date,time},{onAttempt:attempt=>console.log('STATION_ATTEMPT',JSON.stringify(attempt))});
     const quote=matchRequestedMappyFare(offers,a);
-    last={queryTime:time,elapsedMs:Date.now()-start,offers:offers.map(o=>({departure:o.departure,arrivalTime:o.arrivalTime,cents:o.cents,connections:o.connections})),quoteCents:quote?.cents??null};
+    last={queryTime:time,searchOrigin,searchDestination,elapsedMs:Date.now()-start,offers:offers.map(o=>({departure:o.departure,arrivalTime:o.arrivalTime,cents:o.cents,connections:o.connections})),quoteCents:quote?.cents??null};
     // A nearby departure must not be assigned to this itinerary.
     assert.equal(matchRequestedMappyFare(offers,{...a,time:'00:00'},undefined),null);
     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({quote})});
@@ -60,3 +65,4 @@ const relay='https://relais.invalid',leg={kind:'transit',mode:'Train',provider:'
   if(last.elapsedMs>65000)console.log('MAPPY_BUDGET_WARNING',last.elapsedMs);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
