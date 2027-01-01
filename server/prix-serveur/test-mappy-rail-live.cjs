@@ -29,7 +29,7 @@ const execute=createMappyRailSearch({clock:()=>clock.now(),searcher:async(b,q)=>
 (async()=>{
  if(live)browser=await require('playwright').chromium.launch();
  try{
-  const sandbox={console,Date:clock,Intl,setTimeout,clearTimeout,setInterval,clearInterval,AbortController,URL,URLSearchParams,structuredClone,
+  const sandbox={console,Date:clock,Intl,setTimeout,clearTimeout,setInterval,clearInterval,AbortController,URL,URLSearchParams,structuredClone,TextDecoder,
    fetch:async(url,opts)=>{
     const u=new URL(url);
     if(walkLive&&((u.hostname==='valhalla1.openstreetmap.de'&&u.pathname==='/route')||(u.hostname==='data.geopf.fr'&&u.pathname==='/navigation/itineraire'))){
