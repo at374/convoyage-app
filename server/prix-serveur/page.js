@@ -20,6 +20,18 @@ window.__prixChercher = async function ({ mission: m, home, carte, cartes, march
   const G = window.CPGeo, C = window.CPCalc, Hub = window.CPTransportHub;
   window.CP_CARTE_SNCF = () => carte;
   window.CP_CARTES_SNCF = day => Array.isArray(cartes) ? cartes.filter(c => c && c.enabled !== false && (!c.validFrom || c.validFrom <= day) && (!c.validUntil || c.validUntil >= day)).map(c => c.code) : null;
+  window.CP_MAPPY_QUOTE = async leg => {
+    const parts = value => {
+      const d=new Date(value);if(!Number.isFinite(d.getTime()))return null;
+      const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));
+      return {date:p.year+'-'+p.month+'-'+p.day,time:p.hour+':'+p.minute};
+    };
+    const dep=parts(leg.departure),arr=parts(leg.arrival);
+    const session=window.CP_SESSION_RELAIS?.();
+    if(!dep||!arr||dep.date!==arr.date||!session?.url||!leg.from||!leg.to)return null;
+    const response=await fetch(session.url+'/functions/v1/mappy-train',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:leg.from,destination:leg.to,date:dep.date,time:dep.time,train:{departure:dep.date+'-'+dep.time.replace(':','-'),arrivalTime:arr.time,connections:0}})});
+    return response.ok?(await response.json()).quote:null;
+  };
   for (const cote of ['origin', 'destination']) {
     try { const r = await G.chercherPoint(m, cote, u => fetch(u)); if (r && r.trouve) G.POINTS[r.cle] = r.point; } catch (_) { }
   }
@@ -71,6 +83,10 @@ window.__prixChercher = async function ({ mission: m, home, carte, cartes, march
     for (const j of trajets.filter(j => !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 15)) {
       const p = await Promise.race([Hub.completeTerPrice(j).catch(() => null), new Promise(r => setTimeout(() => r(null), 20000))]);
       if (p) j.price = p;
+      else if (Hub.completeMappyPrice) {
+        const q=await Promise.race([Hub.completeMappyPrice(j).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),65000))]);
+        if(q)j.price=q;
+      }
     }
     res[cote] = C.meilleurBillet(trajets); res.cherche.push(cote);
     // Le billet part la veille : la nuit sur place n'est pas comptée, on le dit.
