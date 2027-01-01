@@ -4,7 +4,7 @@ on:
     branches: ['test/mappy-train-diagnostic']
     paths: ['.github/workflows/test-station-import.yml','server/prix-serveur/import-stations.cjs']
 permissions:
-  contents: read
+  contents: write
 jobs:
   import:
     runs-on: ubuntu-latest
@@ -19,6 +19,15 @@ jobs:
       - run: |
           node server/prix-serveur/import-stations.cjs
           node -e "const a=require('./server/prix-serveur/stations-sncf.json'); for(const n of ['Annecy','Lyon Part Dieu','Lyon Perrache','Amiens']) console.log(n,a.filter(x=>x.name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()===n.toLowerCase())); console.log('Missing trigrams',a.filter(x=>!x.trigram).length)"
+      - name: Persist validated public registry on experimental branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add server/prix-serveur/stations-sncf.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update validated SNCF public station registry"
+            git push origin HEAD:refs/heads/test/mappy-train-diagnostic
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: stations-sncf
