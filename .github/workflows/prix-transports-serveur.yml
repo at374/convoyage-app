@@ -11,6 +11,11 @@ on:
         description: Activer le calcul serveur des jonctions
         type: boolean
         default: false
+      candidats_jonctions:
+        description: Nombre maximal de candidats par mission (1 à 30)
+        type: choice
+        options: ['5', '10', '20', '30']
+        default: '5'
   workflow_run:
     workflows: ["Hiflow sync (hébergement gratuit GitHub Actions)", "DriiveMe sync (hébergement gratuit GitHub Actions)"]
     types: [completed]
@@ -46,6 +51,7 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
           PRIX_DUREE_MS: ${{ inputs.duree_ms }}
           PRIX_JONCTIONS_ACTIF: ${{ inputs.jonctions && '1' || '0' }}
+          PRIX_JONCTIONS_CANDIDATS: ${{ inputs.candidats_jonctions || '5' }}
           PRIX_PARTS: '3'
           PRIX_PART: ${{ matrix.part }}
         run: node server/prix-serveur/run.cjs
