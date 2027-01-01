@@ -1,4 +1,4 @@
-name: Missions réelles — Mappy gares explicites et 45 min
+name: Missions réelles — Mappy identité des gares ferroviaires
 on:
   push:
     branches: [test/mappy-train-diagnostic]

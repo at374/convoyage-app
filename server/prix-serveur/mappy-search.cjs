@@ -110,8 +110,16 @@ function stationPairQueries(origin,destination,rows=stations){
  const official=[stationQuery(from),stationQuery(to)];
  const raw=[origin,destination].map((v,i)=>/^(?:stop_area:SNCF:)?\d{8}$/i.test(String(v).trim())?official[i]:String(v).trim());
  const queries=[raw];
- if(raw.some((v,i)=>v.toLowerCase()!==official[i].toLowerCase()))queries.push(official);
- return {from,to,queries};
+ const differs=(x,y)=>x.some((v,i)=>v.toLowerCase()!==y[i].toLowerCase());
+ if(differs(raw,official))queries.push(official);
+ // If the caller already used the canonical "Gare de ..." wording, keep
+ // one other explicit public label available, provided it identifies the
+ // very same registry station. Never broaden to an unqualified city.
+ if(queries.length===1){
+  const suffix=[from,to].map(s=>/\bgare\b/i.test(s.name)?s.name:s.name+' Gare');
+  if(differs(raw,suffix)&&suffix.every((v,i)=>sameStation(resolveStation(v,rows)?.uic,[from,to][i].uic)))queries.push(suffix);
+ }
+ return {from,to,official,queries};
 }
 async function searchMappyExact(browser,args,{searcher=searchMappy,rows=stations,onAttempt=()=>{},deadlineMs=Infinity}={}){
  const pair=stationPairQueries(args.origin,args.destination,rows);
@@ -120,7 +128,7 @@ async function searchMappyExact(browser,args,{searcher=searchMappy,rows=stations
  let lastError=null,hadResponse=false;
  // A dated page needs unambiguous station names as early as possible.
  // Keep the older UI method's order, and the original alternatives as a fallback.
- const queries=args.prefill?[...pair.queries].reverse():pair.queries;
+ const queries=args.prefill?[pair.official,...pair.queries.filter(q=>q.some((v,i)=>v.toLowerCase()!==pair.official[i].toLowerCase()))]:pair.queries;
  for(const [index,[origin,destination]] of queries.entries()){
   const remaining=deadlineMs-Date.now();
   // A second wording is useful only when enough time remains for a real page
@@ -133,7 +141,9 @@ async function searchMappyExact(browser,args,{searcher=searchMappy,rows=stations
    if(controller.signal.aborted)throw Error('Mappy search deadline reached');
    hadResponse=true;
    const accepted=offers.filter(exact);
-   onAttempt({origin,destination,observed:offers.map(o=>({origin:o.originName,destination:o.destinationName,connections:o.connections})),accepted:accepted.length});
+   const unidentified=offers.filter(o=>!o.stationIdentity).length;
+   const substituted=offers.filter(o=>o.stationIdentity&&(!sameStation(o.stationIdentity.originUic,pair.from.uic)||!sameStation(o.stationIdentity.destinationUic,pair.to.uic))).length;
+   onAttempt({origin,destination,observed:offers.map(o=>({origin:o.originName,destination:o.destinationName,connections:o.connections})),accepted:accepted.length,unidentified,substituted,codeMismatch:Math.max(0,offers.length-unidentified-substituted-accepted.length)});
    if(accepted.length)return accepted;
   }catch(e){lastError=e;onAttempt({origin,destination,timedOut:controller.signal.aborted,error:String(e.message||e).slice(0,200)});}
   finally{clearTimeout(timer);}
@@ -167,7 +177,7 @@ if(require.main===module){
   await a.rejects(()=>searchMappyExact(null,args,{rows,deadlineMs:started+30,searcher:(_,q)=>new Promise((resolve,reject)=>q.signal.addEventListener('abort',()=>reject(Error('timeout')),{once:true})),onAttempt:x=>deadlineAttempts.push(x)}),/timeout/);
   a.equal(deadlineAttempts.length,1);a.equal(deadlineAttempts[0].timedOut,true);
   a.equal(stationPairQueries('Lyon','Grenoble',rows),null);
-  a.deepEqual(stationPairQueries('87722025','87747006',rows).queries,[['Gare de Lyon Perrache','Gare de Grenoble']]);
+  a.deepEqual(stationPairQueries('87722025','87747006',rows).queries,[['Gare de Lyon Perrache','Gare de Grenoble'],['Lyon Perrache Gare','Grenoble Gare']]);
   a.equal(stationPairQueries('Lyon Perrache','Lyon Perrache',rows),null);
   const prefilled=mappyDatedUrl({origin:'Lyon Perrache Gare',destination:'Grenoble Gare',date:'2027-01-02',time:'11:15'});
   a.equal(prefilled,'https://fr.mappy.com/itineraire#/recherche/Lyon%20Perrache%20Gare/Grenoble%20Gare?departureDateTime=2027-01-02T11%3A15');

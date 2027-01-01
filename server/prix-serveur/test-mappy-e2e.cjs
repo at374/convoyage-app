@@ -5,12 +5,16 @@ const assert=require('node:assert/strict'),path=require('node:path');
 const {chromium}=require('playwright');
 const {searchMappyExact}=require('./mappy-search.cjs');
 const {createMappyCache}=require('./mappy-cache.cjs');
-const {requestedMappyTrain,matchRequestedMappyFare}=require('./mappy-quote.cjs');
+const {requestedMappyTrain,matchRequestedMappyFare,inspectRequestedMappyTrain}=require('./mappy-quote.cjs');
+const {resolveStation}=require('./station-codes.cjs');
+const stations=require('./stations-sncf.json');
 const appPath=path.resolve(__dirname,'../..');
 const date=process.env.PUBLIC_DATE,origin=process.env.ORIGIN,destination=process.env.DESTINATION;
 const dep=process.env.TRAIN_DEPARTURE,arr=process.env.TRAIN_ARRIVAL;
 if(!date||!origin||!destination||!dep||!arr||!process.env.UTC_OFFSET)throw Error('Missing public fixture');
-const relay='https://relais.invalid',leg={kind:'transit',mode:'Train',provider:'SNCF',line:'TER',from:origin,to:destination,
+const fromStation=resolveStation(origin,stations),toStation=resolveStation(destination,stations);
+if(!fromStation?.point||!toStation?.point)throw Error('Missing public station points');
+const relay='https://relais.invalid',leg={kind:'transit',mode:'Train',provider:'SNCF',line:'TER',from:origin,to:destination,fromPoint:fromStation.point,toPoint:toStation.point,
  departure:new Date(date+'T'+dep+':00'+process.env.UTC_OFFSET).toISOString(),
  arrival:new Date(date+'T'+arr+':00'+process.env.UTC_OFFSET).toISOString()};
 (async()=>{
@@ -35,7 +39,10 @@ const relay='https://relais.invalid',leg={kind:'transit',mode:'Train',provider:'
    calls++;
    try{
     const a=JSON.parse(request.postData()||'{}');
-    assert.equal(a.origin,origin);assert.equal(a.destination,destination);
+    assert.equal(a.origin,calls===1?origin:'Gare SNCF');assert.equal(a.destination,destination);
+    assert.deepEqual(a.originPoint,fromStation.point);assert.deepEqual(a.destinationPoint,toStation.point);
+    const identity=inspectRequestedMappyTrain(a);assert.ok(identity.target);
+    if(calls>1){assert.equal(identity.originMethod,'point');assert.equal(identity.destinationMethod,'name');}
     assert.equal(a.date,date);assert.equal(a.time,calls===1?dep:alternative?.departure.slice(-5).replace('-',':'));
     assert.equal(a.train.arrivalTime,calls===1?arr:alternative?.arrivalTime);assert.ok(requestedMappyTrain(a));
     const offers=await cache.get(browser,a,stats);
@@ -74,17 +81,26 @@ const relay='https://relais.invalid',leg={kind:'transit',mode:'Train',provider:'
   alternative=publicOffers.find(o=>o.connections===0&&o.departure!==date+'-'+dep.replace(':','-')&&o.arrivalTime>o.departure.slice(-5).replace('-',':'));
   if(alternative){
    const depAlt=alternative.departure.slice(-5).replace('-',':');
-   const legAlt={...leg,departure:new Date(date+'T'+depAlt+':00'+process.env.UTC_OFFSET).toISOString(),
+   const legAlt={...leg,from:'Gare SNCF',departure:new Date(date+'T'+depAlt+':00'+process.env.UTC_OFFSET).toISOString(),
     arrival:new Date(date+'T'+alternative.arrivalTime+':00'+process.env.UTC_OFFSET).toISOString()};
-   const priced=await page.evaluate(l=>window.CPTransportHub.completeMappyPrice({legs:[l],price:{status:'unknown',amounts:{},legFares:[null]}}),legAlt);
+   const alt=await page.evaluate(async({l,canonicalOrigin,canonicalDestination})=>{
+    const H=window.CPTransportHub;
+    const priced=await H.completeMappyPrice({legs:[l],price:{status:'unknown',amounts:{},legFares:[null]}});
+    const record=await window.CP_MAPPY_QUOTE({...l,connections:0,via:[]});
+    const key=H.mappyQuoteKey({...l,from:canonicalOrigin,to:canonicalDestination,connections:0,via:[]});
+    return {priced,record,key};
+   },{l:legAlt,canonicalOrigin:fromStation.name,canonicalDestination:toStation.name});
+   const priced=alt.priced;
    assert.equal(error,null);
+   assert.equal(alt.record?.key,alt.key,'Generic station label must never become a shared price key');
    assert.equal(priced?.status,'verified');
    assert.equal(Math.round(priced.amounts.EUR*100),alternative.cents);
    assert.equal(priced.legFares[0].mappyObservedAt,result.first.legFares[0].mappyObservedAt);
    assert.equal(stats.searches,1);
    assert.equal(stats.reusedOffers,1);
    assert.equal(calls,2);
-   console.log('MAPPY_REUSED_PUBLIC_OFFER',JSON.stringify({departure:depAlt,arrival:alternative.arrivalTime,cents:alternative.cents,searches:stats.searches,reusedOffers:stats.reusedOffers}));
+   console.log('MAPPY_REUSED_PUBLIC_OFFER',JSON.stringify({departure:depAlt,arrival:alternative.arrivalTime,cents:alternative.cents,searches:stats.searches,reusedOffers:stats.reusedOffers,resolvedByPoint:stats.resolvedByPoint}));
+   assert.equal(stats.resolvedByPoint,1);
   }
   if(last.elapsedMs>90000)console.log('MAPPY_BUDGET_WARNING',last.elapsedMs);
   console.log('MAPPY_CACHE_STATS',JSON.stringify(stats));

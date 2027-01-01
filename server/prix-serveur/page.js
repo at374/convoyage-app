@@ -53,6 +53,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
   const mappyQuotes=new Map(), mappyRequests=new Map();
   window.CP_MAPPY_QUOTE = async leg => {
     countMappy('quoteInvocations');
+    if(leg.mode!=='Train'){countMappy('quoteNotRail');return null;}
     if (mappyUnavailable){countMappy('relayUnavailable');return null;}
     const parts = value => {
       const d=new Date(value);if(!Number.isFinite(d.getTime()))return null;
@@ -64,23 +65,31 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
     if(!key||!leg.from||!leg.to){countMappy('quoteInvalidIdentity');return null;}
     if(!dep||!arr||dep.date!==arr.date){countMappy('quoteInvalidDate');return null;}
     if(!session?.url){countMappy('quoteNoRelay');return null;}
-    if(mappyQuotes.has(key)){countMappy('quoteCacheHits');return mappyQuotes.get(key);}
-    if(mappyRequests.has(key)){countMappy('quoteDeduplicated');return mappyRequests.get(key);}
+    // These are the rail leg's public station points, not task endpoints or
+    // mission addresses. They stay inside the intercepted server relay.
+    const originPoint=Hub.pt(leg.fromPoint),destinationPoint=Hub.pt(leg.toPoint);
+    const localKey=JSON.stringify([key,originPoint,destinationPoint]);
+    if(mappyQuotes.has(localKey)){countMappy('quoteCacheHits');return mappyQuotes.get(localKey);}
+    if(mappyRequests.has(localKey)){countMappy('quoteDeduplicated');return mappyRequests.get(localKey);}
     const promise=(async()=>{
       try{
         countMappy('quoteFetches');
-        const response=await fetch(session.url+'/functions/v1/mappy-train',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:leg.from,destination:leg.to,date:dep.date,time:dep.time,budgetMs:Math.max(0,Math.min(90000,quoteDeadline-Date.now())),train:{departure:dep.date+'-'+dep.time.replace(':','-'),arrivalTime:arr.time,connections:Number.isSafeInteger(leg.connections)?leg.connections:0,via:leg.via||[]}})});
+        const response=await fetch(session.url+'/functions/v1/mappy-train',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:leg.from,destination:leg.to,originPoint,destinationPoint,date:dep.date,time:dep.time,budgetMs:Math.max(0,Math.min(90000,quoteDeadline-Date.now())),train:{departure:dep.date+'-'+dep.time.replace(':','-'),arrivalTime:arr.time,connections:Number.isSafeInteger(leg.connections)?leg.connections:0,via:leg.via||[]}})});
         if ([403,404,501].includes(response.status)) mappyUnavailable = true;
         const quote=response.ok?(await response.json()).quote:null;
         if(!Hub.validMappyQuote(quote)){countMappy('quoteNoMatch');return null;}
         countMappy('quoteVerified');
         const now=Date.now(),observedAt=Number.isFinite(quote.observedAt)?quote.observedAt:now;
         if(observedAt>now||now-observedAt>=3*3600000){countMappy('quoteExpired');return null;}
-        const record={key,cents:quote.cents,source:'mappy',cardCode:null,observedAt};
-        mappyQuotes.set(key,record);return record;
+        // A generic station label (e.g. "Gare SNCF") is not a safe shared
+        // fare key. Persist the canonical names only after UIC validation.
+        const storedKey=quote.pointResolved?Hub.mappyQuoteKey({...leg,from:quote.canonicalOrigin,to:quote.canonicalDestination}):key;
+        if(!storedKey){countMappy('quoteInvalidCanonicalKey');return null;}
+        const record={key:storedKey,cents:quote.cents,source:'mappy',cardCode:null,observedAt,...(quote.pointResolved&&!quote.shareableCanonical?{localOnly:true}:{})};
+        mappyQuotes.set(localKey,record);return record;
       }catch(_){countMappy('quoteFetchError');return null;}
     })();
-    mappyRequests.set(key,promise);return promise;
+    mappyRequests.set(localKey,promise);return promise;
   };
   for (const cote of ['origin', 'destination']) {
     try { const r = await G.chercherPoint(m, cote, u => fetch(u)); if (r && r.trouve) G.POINTS[r.cle] = r.point; } catch (_) { }
@@ -179,7 +188,8 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
       erreurs: Object.entries(v?.extraSession?.errors || {}).slice(0, 25).map(([k, e]) => k + ' : ' + String(e).slice(0, 80)),
       sources: [...new Set((v?.extraSession?.items || []).map(j => j.source || (j.sources || [])[0] || '?'))].slice(0, 10) };
   }
-  if(mappyQuotes.size)res.mappyQuotes=[...mappyQuotes.values()];
+  const sharedQuotes=[...new Map([...mappyQuotes.values()].filter(q=>!q.localOnly).map(q=>[q.key,q])).values()];
+  if(sharedQuotes.length)res.mappyQuotes=sharedQuotes;
   return res;
 };
 

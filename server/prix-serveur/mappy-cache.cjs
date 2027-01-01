@@ -1,6 +1,6 @@
 'use strict';
 const {mappySearchTime}=require('./mappy-window.cjs');
-const {mappyQuoteSearchArgs,requestedMappyTrain,matchRequestedMappyFare}=require('./mappy-quote.cjs');
+const {mappyQuoteSearchArgs,inspectRequestedMappyTrain,matchRequestedMappyFare}=require('./mappy-quote.cjs');
 const {matchFareByUic}=require('./mappy-match.cjs');
 const {searchMappyExact}=require('./mappy-search.cjs');
 const stations=require('./stations-sncf.json');
@@ -22,9 +22,18 @@ function createMappyCache({searcher=searchMappyExact,rows=stations,clock=Date.no
   return latest;
  }
  function get(browser,a,stats={}){
-  const args=a.train?mappyQuoteSearchArgs(a,rows):{origin:a.origin,destination:a.destination,date:a.date,time:mappySearchTime(a.time,false)};
-  if(!args){count(stats,'invalidTarget');return Promise.resolve([]);}
-  const now=clock(),target=a.train?requestedMappyTrain(a,rows):null,prior=exactCached(target,now);
+  const info=a.train?inspectRequestedMappyTrain(a,rows):null;
+  const args=a.train?mappyQuoteSearchArgs(a,rows,info):{origin:a.origin,destination:a.destination,date:a.date,time:mappySearchTime(a.time,false)};
+  if(!args){
+   count(stats,'invalidTarget');
+   if(info?.reason)count(stats,'target_'+info.reason);
+   if(info?.originReason)count(stats,'origin_'+info.originReason);
+   if(info?.destinationReason)count(stats,'destination_'+info.destinationReason);
+   return Promise.resolve([]);
+  }
+  if(info?.originMethod==='point'||info?.destinationMethod==='point')count(stats,'resolvedByPoint');
+  if(info?.originMethod==='alias'||info?.destinationMethod==='alias')count(stats,'resolvedByAlias');
+  const now=clock(),target=info?.target,prior=exactCached(target,now);
   if(prior){count(stats,'reusedOffers');return Promise.resolve([prior]);}
   const key=JSON.stringify([args.origin,args.destination,args.date,args.time]);
   const clientBudget=Number.isFinite(a.budgetMs)?Math.max(0,Math.floor(a.budgetMs)):maxRequestMs;
@@ -53,6 +62,9 @@ function createMappyCache({searcher=searchMappyExact,rows=stations,clock=Date.no
     if(x.error)count(stats,x.timedOut?'deadlineExpired':'stationAttemptErrors');
     else if(!x.observed?.length)count(stats,'noPublicOffers');
     else if(!x.accepted)count(stats,'otherStations');
+    if(x.unidentified>0)count(stats,'unidentifiedOffers',x.unidentified);
+    if(x.substituted>0)count(stats,'substitutedOffers',x.substituted);
+    if(x.codeMismatch>0)count(stats,'codeMismatchOffers',x.codeMismatch);
    }});
    const observedAt=clock();
    const offers=(Array.isArray(found)?found:[]).map(o=>({...o,observedAt}));
