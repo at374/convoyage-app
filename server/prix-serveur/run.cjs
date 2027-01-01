@@ -242,7 +242,7 @@ async function main() {
               bilan.jonctionsRecherchees=(bilan.jonctionsRecherchees||0)+1;
               try {
                 let timer; const billets=await Promise.race([jp.evaluate(a=>window.__prixChercher(a),{mission:m,nextMission:next,onlyJunction:true,home,carte,cartes,marche,trottinette,mappySeul,mappyRouteActif}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('junction timeout')),200000);})]).finally(()=>clearTimeout(timer));
-                const fresh=m=>{const x=connues.get(m.platform+'|'+m.external_id);return x&&!aRefaire(x,signature(m,home,carte,marche,cartes,trottinette),Date.now())?x.billets:{};};
+                const fresh=m=>{const x=connues.get(m.platform+'|'+m.external_id);return x&&!aRefaire(x,signature(m,home,carte,marche,cartes,trottinette),Date.now(),mappySeul)?x.billets:{};};
                 const a=fresh(m),b=fresh(next);
                 const direct=[a.aller,billets.jonction,b.retour].map(junctionTicket);
                 const viaHome=[a.aller,a.retour,b.aller,b.retour].map(junctionTicket);
