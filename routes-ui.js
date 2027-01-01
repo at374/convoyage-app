@@ -188,8 +188,9 @@
     let der = -2;
     for (let k = i0; k <= i1; k++) { const g = gareProche(P, sh[k][0], sh[k][1], 0.4); if (g >= 0 && g !== der) { hits.push({ g, k }); der = g; } }
     let unkHit = false;
+    const unkA13 = [];   // postes démontés de l'A13 (flux libre) : couverts par un couple officiel A13, vérifié après les tronçons
     // V265 : si le tracé passe près d'une gare officielle dont nous n'avons aucun tarif, le prix exact est refusé (jamais de prix partiel).
-    if (typeof UNK !== 'undefined') for (let k = i0; k <= i1; k++) { const w = sh[k]; if (!w) continue; for (let u = 0; u < UNK.length; u++) { const z = UNK[u]; if (Math.abs(w[0] - z[0]) < 0.006 && Math.abs(w[1] - z[1]) < 0.009 && dist(w[0], w[1], z[0], z[1]) < 0.5 && !hits.some(h => P.g[h.g][1].some(p => dist(z[0], z[1], p[0], p[1]) < 1.0))) unkHit = true; } }   // V294 : un point sans tarif situé à moins de 1 km d'une gare déjà reconnue sur le tracé (et tarifée) n'est plus bloquant : c'est la même barrière   // V289 : point sans tarif : on continue le calcul pour garder la partie vérifiée (le prix exact reste refusé)
+    if (typeof UNK !== 'undefined') for (let k = i0; k <= i1; k++) { const w = sh[k]; if (!w) continue; for (let u = 0; u < UNK.length; u++) { const z = UNK[u]; if (Math.abs(w[0] - z[0]) < 0.006 && Math.abs(w[1] - z[1]) < 0.009 && dist(w[0], w[1], z[0], z[1]) < 0.5 && !hits.some(h => P.g[h.g][1].some(p => dist(z[0], z[1], p[0], p[1]) < 1.0))) { if ([49.32195, 48.98384, 49.23071].includes(z[0])) unkA13.push(k); else unkHit = true; } } }   // V294 : un point sans tarif situé à moins de 1 km d'une gare déjà reconnue sur le tracé (et tarifée) n'est plus bloquant : c'est la même barrière   // V289 : point sans tarif : on continue le calcul pour garder la partie vérifiée (le prix exact reste refusé)
     // V259 : barrières « système ouvert » à tarif fixe : leur tarif est ajouté par le moteur de barrières (overlay) ; ici elles sont seulement retirées de la recherche des couples de gares.
     // V280 (6 nov. 2026) : « CHIGNIN BRETELLE » et « TOURNEAU Système Ouvert » ajoutés après verification exhaustive
     // de la grille AREA/APRR complete (tests/peages-area-grille-complete-chignin-bretelle.test.cjs et
@@ -237,7 +238,7 @@
         break;
       }
       if (ok.p.conflit) return null;
-      segs.push(ok); kmV += lon(hits[i].k, hits[ok.h].k); i = ok.h + 1;
+      ok.i = i; segs.push(ok); kmV += lon(hits[i].k, hits[ok.h].k); i = ok.h + 1;
       P.partiel = { c1: Math.round(segs.reduce((n, q) => n + q.p.v[0], 0) * 100) / 100, c2: Math.round(segs.reduce((n, q) => n + q.p.v[1], 0) * 100) / 100, km: kmV, det: segs.map(q => joli(P.g[q.p.a][0]) + ' → ' + joli(P.g[q.p.b][0])).join(' + ') };
     }
     if (!segs.length && !ouv.length) return null;
@@ -248,6 +249,10 @@
     const dout = segs.some(q => SUSPECTES.includes(P.g[q.p.a][0]) || SUSPECTES.includes(P.g[q.p.b][0]));
     const nO = ouv.map(o => P.g[o.g][0]);
     const detS = segs.map(q => joli(P.g[q.p.a][0]) + ' → ' + joli(P.g[q.p.b][0]));
+    // 01/01/2027 (Voglans → Ifs) : Buchelay, Beuzeville et Dozulé sont compris dans le tarif officiel du couple A13 qui les
+    // englobe (ex. Poissy/Orgeval → Caen) ; hors d'un tel couple, le prix exact reste refusé.
+    const a13 = n => /N°\d|\(A13\)|\(A813\)/.test(n);
+    if (unkA13.some(k => !segs.some(q => a13(P.g[q.p.a][0]) && a13(P.g[q.p.b][0]) && k >= hits[q.i].k && k <= hits[q.h].k))) unkHit = true;
     if (unkHit || gap) return null;
     return { e: segs.length ? joli(P.g[segs[0].p.a][0]) : joli(nO[0]), s: segs.length ? joli(P.g[segs[segs.length - 1].p.b][0]) : joli(nO[nO.length - 1]), c1: r2(segs.reduce((n, q) => n + q.p.v[0], 0)), c2: r2(segs.reduce((n, q) => n + q.p.v[1], 0)), det: detS.length ? detS.join(' + ') : 'Péages à tarif fixe', reste: dout ? 99 : 0, ouv: nO.map(n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-')) };
   };
@@ -472,16 +477,19 @@
     };
     return dist(...a[0], ...b[0]) < rayon && dist(...a[a.length-1], ...b[b.length-1]) < rayon && suit(a,b) && suit(b,a);
   };
+  const DUPLEX = [[48.78189, 2.15976], [48.8301, 2.1485], [48.8714, 2.15683]];
+  const passeDuplex = sh => sh.some(w => DUPLEX.some(z => Math.abs(w[0] - z[0]) < 0.006 && dist(w[0], w[1], z[0], z[1]) < 0.5));
+  const NOTE_DUPLEX = '<div class="rd sub"><span>Calculé sans le tunnel Duplex A86 (tarif variable selon l’heure, interdit aux véhicules de plus de 2 m) : passez par l’extérieur.</span></div>';
   const estimerPeage = async (r, out) => {
     window.CPPh('péage');
     const zone = out.querySelector('[data-peage]');
-    let suisse = false, suisseDebug = null;
+    let suisse = false, suisseDebug = null, sansDuplex = false;
     // 06/12/2026 : diagnostic temporaire (DEBUG_CH, affiché sur la fiche) retiré — cause confirmée en
     // conditions réelles sur Annemasse → Albertville (repli interpolé sur les points Google coupant à tort la
     // poche Troinex/Veyrier, cf. correctif shapeBrute ci-dessous) et corrigée. La capture silencieuse
     // (noterPeageDebug / window.__cpPeageDebug) reste en place, sans impact visuel, au cas où un futur cas
     // différent se présenterait.
-    const put = (h, ok) => { if (!zone) return; let hh = h; if (suisse) { const h2 = h.replace(/(<div class="rd gros c2">[\s\S]*?<\/div>)/, '$1' + NOTE_CH); hh = h2 !== h ? h2 : h + NOTE_CH; } zone.innerHTML = hh; montrerClasse(zone); LAY('péage'); };   // V290 : liseret vert/rouge à gauche de « Avec péage » supprimé
+    const put = (h, ok) => { if (!zone) return; let hh = sansDuplex && ok ? h + NOTE_DUPLEX : h; if (suisse) { const h2 = hh.replace(/(<div class="rd gros c2">[\s\S]*?<\/div>)/, '$1' + NOTE_CH); hh = h2 !== hh ? h2 : hh + NOTE_CH; } zone.innerHTML = hh; montrerClasse(zone); LAY('péage'); };   // V290 : liseret vert/rouge à gauche de « Avec péage » supprimé
     const KO = '💶 <b>Prix exact non disponible</b> pour ce trajet.<div class="rd sub"><span>Aucune estimation affichée : seuls les tarifs officiels exacts sont montrés.</span></div>';
     try {
       const A = r.pts || decode(r.polyline);
@@ -495,12 +503,19 @@
       if (!(j && j.trip && j.trip.legs && j.trip.legs[0] && j.trip.legs[0].maneuvers)) j = await att(valRoute({ locations: [{ lat: a[1], lon: a[0] }, { lat: b[1], lon: b[0] }], costing: 'auto', costing_options: { auto: { use_tolls: 1.0 } }, directions_options: { language: 'fr-FR', units: 'kilometers' } }));
       window.CPT('tracé péage', tV);
       let leg = j && j.trip && j.trip.legs && j.trip.legs[0];
+      // 01/01/2027 : tunnel Duplex A86 (tarif variable selon l'heure, interdit au-delà de 2 m) : le péage est calculé sur
+      // l'itinéraire qui l'évite, et c'est dit sur la fiche.
+      if (leg && leg.shape && passeDuplex(dec6(leg.shape))) {
+        const k = await att(valRoute({ locations: [{ lat: a[1], lon: a[0] }, { lat: b[1], lon: b[0] }], costing: 'auto', costing_options: { auto: { use_tolls: 1.0 } }, exclude_locations: DUPLEX.map(z => ({ lat: z[0], lon: z[1] })), units: 'kilometers' }));
+        const autre = k && k.trip && k.trip.legs && k.trip.legs[0];
+        if (autre && autre.shape && !passeDuplex(dec6(autre.shape))) { leg = autre; sansDuplex = true; }
+      }
       // 06/12/2026 (Laurent : « Annemasse Albertville dans agenda, la vignette suisse apparaît toujours »,
       // reproduit en conditions réelles) : le tracé réel Valhalla décodé (shapeBrute) est conservé même quand
       // il est jugé trop différent de Google pour en tirer un PRIX (tracesPeageCompatibles) — cf. cross-check
       // ci-dessous, seul mécanisme encore capable de distinguer un vrai passage suisse d'un artefact du repli.
       const shapeBrute = (leg && leg.shape) ? dec6(leg.shape) : null;
-      if (leg && (!shapeBrute || !tracesPeageCompatibles(A.map(p => [p[1], p[0]]), shapeBrute))) { leg = null; }
+      if (leg && !sansDuplex && (!shapeBrute || !tracesPeageCompatibles(A.map(p => [p[1], p[0]]), shapeBrute))) { leg = null; }
       // V261 : si le serveur de tracé ne répond pas, le prix se calcule sur l'itinéraire Google déjà reçu (points rapprochés tous les 150 m).
       let sh, tms, km = 0, viaGoogle = false, PARTV = null;
       if (leg && leg.maneuvers) {

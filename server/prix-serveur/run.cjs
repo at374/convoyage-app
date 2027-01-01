@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
 const RACINE = path.resolve(__dirname, '../..');
 const URL_BASE = String(process.env.SUPABASE_URL || '').replace(/\/(rest\/v1)?\/?$/, ''), CLE = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const DUREE_MAX = Number(process.env.PRIX_DUREE_MS) || 20 * 60000, PARALLELE = 2, FAUX_RELAIS = 'https://relais.invalid';
+const DUREE_MAX = Number(process.env.PRIX_DUREE_MS) || 20 * 60000, PARALLELE = 5, FAUX_RELAIS = 'https://relais.invalid';
 if (!URL_BASE || !CLE) { console.error('Configuration absente.'); process.exit(1); }
 const entetes = { apikey: CLE, authorization: 'Bearer ' + CLE, 'content-type': 'application/json' };
 
@@ -41,6 +41,7 @@ function aRefaire(ligne, sig, maintenant) {
   return age > 24 * 3600000 || (age > 3 * 3600000 && (b.cherche || []).some(c => !b[c]));
 }
 
+let prochainTrace = 0;
 async function main() {
   const debut = Date.now();
   const reglages = await lire('reglages?select=user_id,domicile_exact,domicile_lat,domicile_lng,filtre_zones,filtre_rayon_km,filtre_pos_max_km,filtre_pos_source,filtre_plus,plateformes_choisies,carte_sncf,trottinette,reglages_appareil');
@@ -77,6 +78,13 @@ async function main() {
         return route.fulfill({ status: code, headers: cors, contentType: 'application/json', body: x ? await x.text() : '{}' });
       });
       await contexte.route(SITE + '**', servir);
+      // Serveur de tracé gratuit : une demande par seconde au plus, toutes les pages confondues.
+      await contexte.route('https://valhalla1.openstreetmap.de/**', async route => {
+        const attente = Math.max(0, prochainTrace - Date.now());
+        prochainTrace = Date.now() + attente + 1000;
+        if (attente) await new Promise(r => setTimeout(r, attente));
+        await route.continue().catch(() => {});
+      });
       // Comptes par service public : aucune adresse complète.
       const noter = (u, etat) => { const h = new URL(u).hostname; if (h === 'relais.invalid' || h === 'at374.github.io') return; const c = bilan.services[h] = bilan.services[h] || {}; c[etat] = (c[etat] || 0) + 1; };
       contexte.on('response', x => noter(x.url(), x.status()));

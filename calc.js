@@ -147,7 +147,12 @@
     return { montant, regle };
   }
   // 31/12/2026 (Laurent : « MED rembourse les frais de carburant seulement si c'est écrit dans la fiche »).
-  const carburantACharge = m => m.platform === 'MyExpress' && Number(m.fees && m.fees.devis_carburant_rembourse) !== 1;
+  // 01/01/2027 (Laurent : « des fois c'est écrit pas de remise à niveau ») : consigne lue sur la fiche ou l'e-mail de la
+  // mission ; sans remise à niveau, aucun carburant n'est à payer. Sans mention, le carburant reste compté.
+  const RE_SANS_REMISE = /ne pas (re)?mettre de carburant|pas de (remise|mise) [àa] niveau|pas de remise de carburant|ne pas remettre [àa] niveau/i;
+  const sansRemiseCarburant = m => !!m && (m.fees?.carburant_niveau_fiche === 0 ||
+    RE_SANS_REMISE.test([].concat(m.mail_info?.consignes || []).join(' ')));
+  const carburantACharge = m => m.platform === 'MyExpress' && !sansRemiseCarburant(m) && Number(m.fees && m.fees.devis_carburant_rembourse) !== 1;
   // Classe de péage du véhicule convoyé : 2 pour un grand utilitaire (2 à 3 m de haut). « incertain » : utilitaire de taille inconnue.
   function classePeage(v) {
     const t = [v?.category, v?.type, v?.brand, v?.model].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -160,6 +165,9 @@
   }
   // Ce que chaque plateforme rembourse, affiché dans tous les détails de rentabilité.
   function reglesFrais(m) {
+    return reglesPlateforme(m) + (sansRemiseCarburant(m) ? ' Pas de remise à niveau (inscrit sur la mission) : aucun carburant à payer.' : '');
+  }
+  function reglesPlateforme(m) {
     const p = m.platform;
     if (p === 'Hiflow') return m.fees && m.fees.devis_numero ? 'Hiflow : tous les frais inscrits au devis sont remboursés. Ce qui dépasse le devis est à ta charge.'
       : 'Hiflow : tous les frais inscrits au devis sont remboursés. Pense à y mettre péage, carburant et transports.';
@@ -226,7 +234,7 @@
       const nonRembourse = fraisNonRembourses([['transports', manqueTransport ? (transports || null) : transports], ['péage', p.montant], ['carburant', essence]]);
       // 31/12/2026 (Laurent : « même remboursés, les frais complets doivent être calculés et déduits ») : estimation tous frais.
       const d = x.devis || {}, duDevis = d.transports != null;
-      const plein = route === routes.avec ? d.peage ?? n(routes.avec.peage) : 0, ess = d.carburant ?? n(route.carburant);
+      const plein = route === routes.avec ? d.peage ?? n(routes.avec.peage) : 0, ess = sansRemiseCarburant(m) ? 0 : d.carburant ?? n(route.carburant);
       const trous = !duDevis && (!x.aller || !x.retour) || plein == null || ess == null;
       const trajets = duDevis ? d.transports : arr([x.aller, x.retour].reduce((s, b) => s + (b && !(trous && b.plafond) ? b.prix : 0), 0));
       const brut = arr(x.net + (x.nonCouvert || 0) + (r.peageCharge || 0) - carburant);
@@ -328,7 +336,7 @@
     return { connu:true, estime:true, carburant:key, prixLitre:prix, litres:arr(km*litres100/100),
       montant:arr(km*litres100*prix/100), datePrix:releve.date, ageJours, prixAncien:ageJours>1, stations:p.stations };
   }
-  const api = { devisHiflow, fraisNonRembourses, reglesFrais, classePeage, carburantACharge, peageRestant, netsSelonPeage, fraisComplets, missionsLiees, finMission, coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, meilleurBillet, rentabiliteReelle, LIAISON, VITESSE_CONDUITE };
+  const api = { devisHiflow, fraisNonRembourses, reglesFrais, classePeage, carburantACharge, sansRemiseCarburant, peageRestant, netsSelonPeage, fraisComplets, missionsLiees, finMission, coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, meilleurBillet, rentabiliteReelle, LIAISON, VITESSE_CONDUITE };
   root.CPCalc = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

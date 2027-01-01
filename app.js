@@ -3373,7 +3373,10 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   // Routes et péage de chaque mission ouverte, gardés 30 jours.
   const CLE_ROUTES = 'cp_routes_missions', routesEnCours = new Set();
   const sigRoutes = m => [adresse(m, 'origin'), adresse(m, 'destination'), CALC.classePeage(m.vehicle).classe, 'frais-complets-2'].join('|');
-  const routesDe = m => { const v = (lireLocal(CLE_ROUTES, {}) || {})[missionTiming(m).key]; return v && v.sig === sigRoutes(m) && Date.now() - v.le < 30 * 86400000 ? v : null; };
+  const routesDe = m => { const v = (lireLocal(CLE_ROUTES, {}) || {})[missionTiming(m).key]; if (!(v && v.sig === sigRoutes(m) && Date.now() - v.le < 30 * 86400000)) return null;
+    if (!CALC.sansRemiseCarburant(m)) return v;
+    const zero = c => c && { ...c, carburant: 0, carburantMin: 0 };
+    return { ...v, avec: zero(v.avec), sans: zero(v.sans) }; };
   const netsMission = (m, r, x) => CALC.netsSelonPeage(m, r, x, routesDe(m), etat.reglages?.cout_km);
   async function chercherRoutes(m) {
     const cle = missionTiming(m).key;
@@ -3409,7 +3412,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   const blocsFrais = new Map();
   // Devis Hiflow accepté : ses montants de carburant et de péage remplacent l'estimation de la route.
   function routesFrais(missions) {
-    return missions.map(m => { const r = routesDe(m), d = CALC.devisHiflow(m); if (!r || !d) return r;
+    return missions.map(m => { const r = routesDe(m), d = CALC.devisHiflow(m); if (!r || !d || CALC.sansRemiseCarburant(m)) return r;
       const avec = c => c && { ...c, ...(d.carburant != null ? { carburant: d.carburant } : {}) };
       return { avec: avec({ ...r.avec, ...(d.peage != null ? { peage: d.peage } : {}) }), sans: avec(r.sans) }; });
   }
