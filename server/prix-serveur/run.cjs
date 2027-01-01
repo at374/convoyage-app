@@ -186,9 +186,10 @@ async function main() {
               if(Date.now()>limiteCompte-200000)break outer;
               bilan.candidatsJonctions = (bilan.candidatsJonctions || 0) + 1;
               const sig=junctionKey({userId:r.user_id,first:m,second:next,cards:cartes|| (carte?[{code:carte}]:[]),walkMaxKm:marche,scooter:trottinette,earliestDeparture:new Date(finish).toISOString(),latestArrival:next.pickup_end||next.pickup_start});
-              if(!sig)continue;
+              if(!sig){bilan.jonctionsSignatureInvalide=(bilan.jonctionsSignatureInvalide||0)+1;continue;}
               const previous=cache.get(pair(m,next));
-              if(!aRefaire(previous,sig,Date.now()) && previous?.billets?.comparaisonTransport?.version===3)continue;
+              if(!aRefaire(previous,sig,Date.now()) && previous?.billets?.comparaisonTransport?.version===3){bilan.jonctionsCache=(bilan.jonctionsCache||0)+1;continue;}
+              bilan.jonctionsRecherchees=(bilan.jonctionsRecherchees||0)+1;
               try {
                 let timer; const billets=await Promise.race([jp.evaluate(a=>window.__prixChercher(a),{mission:m,nextMission:next,onlyJunction:true,home,carte,cartes,marche,trottinette}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('junction timeout')),200000);})]).finally(()=>clearTimeout(timer));
                 const fresh=m=>{const x=connues.get(m.platform+'|'+m.external_id);return x&&!aRefaire(x,signature(m,home,carte,marche,cartes,trottinette),Date.now())?x.billets:{};};
