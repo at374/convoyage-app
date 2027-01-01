@@ -1,4 +1,16 @@
 'use strict';
+const mappyCache=new Map();
+let mappyQueue=Promise.resolve();
+function cachedMappy(browser,a){
+ const key=JSON.stringify([a.origin,a.destination,a.date,a.time]);
+ const old=mappyCache.get(key);if(old&&old.until>Date.now())return old.promise;
+ const promise=mappyQueue.then(()=>require('./mappy-search.cjs').searchMappy(browser,{origin:a.origin,destination:a.destination,date:a.date,time:a.time}));
+ mappyQueue=promise.catch(()=>{});
+ const entry={until:Date.now()+15*60000,promise};mappyCache.set(key,entry);
+ promise.then(rows=>{if(!rows.length&&mappyCache.get(key)===entry)mappyCache.delete(key);},()=>{if(mappyCache.get(key)===entry)mappyCache.delete(key);});
+ while(mappyCache.size>500)mappyCache.delete(mappyCache.keys().next().value);
+ return promise;
+}
 // 31/12/2026 (Laurent : « oui on ne cherche que celles des filtres ») : prix des transports des missions Hiflow et DriiveMe
 // calculés sur le serveur. Les journaux sont publics : uniquement des nombres, jamais d'adresse, de compte ni de mission.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -80,7 +92,7 @@ async function main() {
             const a = JSON.parse(q.postData() || '{}');
             const { searchMappy } = require('./mappy-search.cjs');
             if (![a.origin,a.destination].every(x => typeof x === 'string' && x.length > 0 && x.length <= 160)) throw Error('Invalid stations');
-            const offers = await searchMappy(navigateur, a);
+            const offers = await cachedMappy(navigateur, a);
             if (a.train) {
               const {matchFareByUic}=require('./mappy-match.cjs');
               const {resolveStation}=require('./station-codes.cjs');
