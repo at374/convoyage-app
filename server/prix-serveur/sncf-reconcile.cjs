@@ -1,13 +1,15 @@
 'use strict';
 // A schedule match is evidence, not proof of the commercial fare.
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const fields=['originUic','destinationUic','departure','arrivalTime','connections'];
+const {sameStation,uicSet}=require('./mappy-match.cjs');
+const fields=['departure','arrivalTime','connections'];
+const same=(a,b)=>sameStation(a.originUic,b.originUic)&&sameStation(a.destinationUic,b.destinationUic)&&fields.every(k=>a[k]===b[k]);
 function reconcile(offer,target,schedules){
  if(!offer||!target||!Array.isArray(schedules)||!Number.isSafeInteger(offer.cents)||offer.cents<=0||offer.source!=='mappy'||offer.cardCode!==null)return null;
- if(!/^\d{8}$/.test(target.originUic)||!/^\d{8}$/.test(target.destinationUic)||!Number.isInteger(target.connections)||target.connections<1)return null;
+ if(!uicSet(target.originUic)||!uicSet(target.destinationUic)||!Number.isInteger(target.connections)||target.connections<1)return null;
  const observed={...offer,originUic:offer.stationIdentity?.originUic,destinationUic:offer.stationIdentity?.destinationUic};
- if(!fields.every(k=>observed[k]===target[k]))return null;
- const matches=schedules.filter(s=>fields.every(k=>s[k]===target[k]));
+ if(!same(observed,target))return null;
+ const matches=schedules.filter(s=>same(s,target));
  if(matches.length!==1)return null;
  const s=matches[0];
  if(!Array.isArray(s.via)||!Array.isArray(target.via)||s.via.length!==target.connections||target.via.length!==target.connections||!s.via.every((v,i)=>norm(v)&&norm(v)===norm(target.via[i])))return null;

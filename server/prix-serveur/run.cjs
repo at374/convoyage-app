@@ -98,7 +98,7 @@ async function main() {
               const {resolveStation}=require('./station-codes.cjs');
               const stations=require('./stations-sncf.json');
               const from=resolveStation(a.origin,stations),to=resolveStation(a.destination,stations);
-              const quote=from&&to?matchFareByUic(offers,{...a.train,originUic:String(from.uic),destinationUic:String(to.uic)}):null;
+              const quote=from&&to?matchFareByUic(offers,{...a.train,originUic:String(from.uic),destinationUic:String(to.uic),originCode:from.commercialCode,destinationCode:to.commercialCode}):null;
               return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({quote})});
             }
             return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ offers }) });

@@ -32,6 +32,13 @@ jobs:
           node <<'JS'
           const {chromium}=require('playwright');
           const {searchMappy}=require('./server/prix-serveur/mappy-search.cjs');
+          const {resolveStation}=require('./server/prix-serveur/station-codes.cjs');
+          const {sameStation,matchFareByUic}=require('./server/prix-serveur/mappy-match.cjs');
+          const stations=require('./server/prix-serveur/stations-sncf.json');
+          const from=resolveStation(process.env.ORIGIN,stations),to=resolveStation(process.env.DESTINATION,stations);
+          if(!from||!to)throw Error('Requested stations not uniquely resolved');
+          const exact=o=>sameStation(o.stationIdentity?.originUic,from.uic)&&sameStation(o.stationIdentity?.destinationUic,to.uic);
+          const accepted=o=>exact(o)&&!!matchFareByUic([o],{...o,originUic:from.uic,destinationUic:to.uic,originCode:from.commercialCode,destinationCode:to.commercialCode});
           (async()=>{
             const b=await chromium.launch({headless:true});
             try{
@@ -39,11 +46,11 @@ jobs:
               let offers=[];
               for(const time of ['08:00','07:00']){
                 try{offers=await searchMappy(b,{origin:process.env.ORIGIN,destination:process.env.DESTINATION,date,time});}catch(e){console.log('Search failed:',e.message);}
-                if(offers.some(o=>o.stationIdentity?.originUic&&o.stationIdentity?.destinationUic))break;
+                if(offers.some(accepted))break;
               }
               console.log(JSON.stringify({origin:process.env.ORIGIN,destination:process.env.DESTINATION,offers},null,2));
               if(!offers.length)throw Error('No verified offers extracted');
-              if(!offers.some(o=>o.stationIdentity?.originUic&&o.stationIdentity?.destinationUic))throw Error('No official station identities matched');
+              if(!offers.some(accepted))throw Error('No exact bookable fare for requested station pair and itinerary');
             }finally{await b.close();}
           })().catch(e=>{console.error(e);process.exitCode=1});
           JS
