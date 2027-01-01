@@ -20,9 +20,10 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12}){
  await p.locator('[title="Train"]:visible').click({timeout:15000});
  await p.waitForTimeout(8000);
  const cards=p.locator('li').filter({hasText:/Départ (aujourd'hui|demain|le )/});
+ await cards.first().waitFor({state:'visible',timeout:15000}).catch(()=>{});
  const offers=[];
  for(let i=0,n=Math.min(await cards.count(),Math.max(1,Math.min(30,Number(maxOffers)||12)));i<n;i++){
- const card=cards.nth(i);await card.click();await p.waitForTimeout(700);
+ const card=cards.nth(i);await card.click();await card.locator('a[href*="price="]').first().waitFor({state:'attached',timeout:5000}).catch(()=>{});
  const description=await card.innerText();
  for(const href of await card.locator('a').evaluateAll(es=>es.map(e=>e.href))){
  const fare=parseFare(href);
