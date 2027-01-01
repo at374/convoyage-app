@@ -1,0 +1,48 @@
+name: Mappy train after tutorial
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['.github/workflows/test-mappy-tip.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const p=await b.newPage({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width:1440,height:1000}});
+              await p.goto('https://fr.mappy.com/itineraire#/recherche/train/69000-lyon/38000-grenoble',{waitUntil:'domcontentloaded'});
+              await p.waitForTimeout(7000);
+              const modal=p.locator('.ReactModal__Overlay:visible');
+              if(await modal.count()){
+                const tip=modal.filter({hasText:'Le saviez-vous ?'});
+                const btn=tip.locator('button:visible');
+                console.log('TIP BUTTON',await btn.count());
+                if(await btn.count()===1)await btn.click({timeout:10000});
+                await modal.waitFor({state:'hidden',timeout:10000});
+              }
+              await p.locator('[title="Train"]:visible').click({timeout:15000});
+              await p.waitForTimeout(10000);
+              console.log('TRAIN PAGE',p.url(),(await p.locator('body').innerText()).slice(0,16000));
+              const reserve=p.getByText('Réserver',{exact:true}).filter({visible:true});
+              console.log('RESERVE',await reserve.count());
+              if(await reserve.count()===1&&new URL(p.url()).hostname==='fr.mappy.com'){
+                await reserve.click({timeout:10000});
+                await p.waitForTimeout(6000);
+                console.log('OFFERS',p.url(),(await p.locator('body').innerText()).slice(0,16000));
+              }
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
