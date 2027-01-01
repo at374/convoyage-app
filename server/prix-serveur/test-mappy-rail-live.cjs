@@ -60,7 +60,8 @@ const execute=createMappyRailSearch({clock:()=>clock.now(),searcher:async(b,q)=>
   const r=await sandbox.__prixChercher({mission:{pickup_start:deadline,pickup_end:deadline},
    home:{...from,precision:'adresse'},marche:3,mappySeul:true,mappyRouteActif:true});
   console.log('MAPPY_DIRECT_E2E',JSON.stringify({live,walkLive,calls,walkCalls,stats,accepted:r.mappyDiag,billet:r.aller,diag:r.diag}));
-  assert.equal(calls,1);assert.equal(stats.directSearches,1);
+  assert.equal(calls,1);assert.ok(stats.directSearches>=1&&stats.directSearches<=2);
+  assert.equal(stats.directSearches,1+(stats.directAlternativeAttempts||0));
   assert.ok(r.mappyDiag.directProviderJourneyAccepted>=1);assert.ok(r.mappyDiag.directQuoteUsed>=1);
   const b=r.aller;assert.ok(b?.prix>0);assert.equal(b.statutTarif,'verified');assert.equal(b.trajetAConfirmer,false);
   if(walkLive){assert.ok(walkCalls>=2,'Both public station access paths must be calculated');assert.ok(b.walkMeters>0&&b.walkMeters<=3000);}
