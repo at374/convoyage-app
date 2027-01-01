@@ -122,7 +122,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
   const tasks = [], res = { cherche: [], ...(mappySeul?{mappyDiag}:{}) };
   const km = (a, b) => G.routeKm(a, b);
   if (!onlyJunction && sur(o)) {
-    if (km(home, o) === 0 && exact(home) && exact(o)) { res.aller = { prix: 0, minutes: 0, lignes: ['sur place'], plafond: false }; res.cherche.push('aller'); }
+    if (km(home, o) === 0 && exact(home) && exact(o)) { res.aller = { prix: 0, minutes: 0, lignes: ['sur place'], plafond: false, statutTarif: 'free', walkMeters: 0 }; res.cherche.push('aller'); }
     else tasks.push({ label: 'Aller', from: pt(home), to: pt(o), marginMinutes: 15, exactTarget: exact(o), approximateEndpoint: !exact(o), fromName: 'Domicile', toName: lieu('origin'),
       latestArrival: new Date(Date.parse(m.pickup_end || '') || debut).toISOString(),
       // Comme dans la fiche : créneau de prise en charge visé, et départ la veille quand le jour même ne suffit pas.
@@ -130,7 +130,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
       ...G.departVeille(pt(home), pt(o), new Date(Date.parse(m.pickup_end || '') || debut).toISOString(), 15) });
   }
   if (!onlyJunction && sur(d)) {
-    if (km(d, home) === 0 && exact(home) && exact(d)) { res.retour = { prix: 0, minutes: 0, lignes: ['sur place'], plafond: false }; res.cherche.push('retour'); }
+    if (km(d, home) === 0 && exact(home) && exact(d)) { res.retour = { prix: 0, minutes: 0, lignes: ['sur place'], plafond: false, statutTarif: 'free', walkMeters: 0 }; res.cherche.push('retour'); }
     else tasks.push({ label: 'Retour', from: pt(d), to: pt(home), marginMinutes: 5, approximateEndpoint: !exact(d), fromName: lieu('destination'), toName: 'Domicile',
       earliestDeparture: new Date(C.finMission(m)).toISOString() });
   }
