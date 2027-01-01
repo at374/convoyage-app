@@ -20,3 +20,4 @@ jobs:
           node server/prix-serveur/mission-cost.cjs
           node server/prix-serveur/cartes-reglages.cjs
           node --check server/prix-serveur/page.js
+          node --check server/prix-serveur/run.cjs
