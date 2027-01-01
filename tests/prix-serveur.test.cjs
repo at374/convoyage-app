@@ -6,7 +6,7 @@ const app = lire('app.js'), job = lire('server/prix-serveur/run.cjs'), flux = li
 function fonctions({ liees = {}, home = { lat: 45.9, lng: 6.1 }, carte = 'illico_liberte', local = null } = {}) {
   const src = app.slice(app.indexOf('  const billetsTel = '), app.indexOf('  const etatBillet = '));
   return new Function('liees', 'domicileRenta', 'window', 'lireLocal', 'CLE_BILLETS', 'missionTiming', 'sigBillets', 'api', 'document', 'etat',
-    src + '; return { billetsAuto, billetsDuServeur, charger: l => { prixServeur = new Map(l.map(v => [v.platform + "|" + v.external_id, v])); } };')(
+    src + '; return { billetsAuto, billetsDuServeur, serveurComplet, charger: l => { prixServeur = new Map(l.map(v => [v.platform + "|" + v.external_id, v])); } };')(
     () => liees, () => home, { CP_CARTE_SNCF: () => carte }, () => (local ? { k: local } : {}), 'c', () => ({ key: 'k' }), () => 's', null, null, {});
 }
 const m = { platform: 'Hiflow', external_id: '1', kind: 'disponible', pickup_start: '2027-01-06T08:00:00+00:00', delivery_end: '2027-01-06T12:00:00+00:00' };
@@ -39,7 +39,13 @@ test('journaux publics : la tâche serveur n’affiche que des nombres, la clé 
 });
 test('le téléphone cherche encore tant que le serveur n’a pas tous les prix', () => {
   assert.match(app, /billetsTel\(m\) \|\| serveurComplet\(m\)/);
-  assert.match(app, /const serveurComplet = .*every\(c => s\[c\]\)/);
+  const f=fonctions(), row=ligne();
+  f.charger([row]); assert.equal(f.serveurComplet(m),false);
+  row.billets.aller={prix:5,statutTarif:'verified'};
+  row.billets.retour={prix:0,statutTarif:'free'};
+  f.charger([row]); assert.equal(f.serveurComplet(m),true);
+  row.billets.retour.aConfirmer=true;
+  f.charger([row]); assert.equal(f.serveurComplet(m),false);
 });
 
 test('mission deadline: keep completed fares and stop launching requests once time runs out',async()=>{
