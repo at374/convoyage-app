@@ -1,0 +1,19 @@
+name: Fare core regression
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['server/prix-serveur/*.cjs', '.github/workflows/test-fare-core.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: server/prix-serveur
+      - run: |
+          node server/prix-serveur/mappy-fare.cjs
+          node server/prix-serveur/multicarte.cjs
+          node server/prix-serveur/mission-train.cjs
