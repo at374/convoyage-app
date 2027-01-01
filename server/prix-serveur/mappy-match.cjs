@@ -1,7 +1,9 @@
 'use strict';
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function sameVia(o,t){if(!t.connections)return true;return Array.isArray(t.via)&&Array.isArray(o.via)&&t.via.length===t.connections&&o.via.length===t.via.length&&t.via.every((v,i)=>norm(v)&&norm(v)===norm(o.via[i]));}
 function matchFare(offers,train){
  if(!train.origin||!train.destination||!train.departure||!train.arrivalTime||!Number.isInteger(train.connections))return null;
- const matches=offers.filter(o=>o.origin===train.origin&&o.destination===train.destination&&o.departure===train.departure&&o.arrivalTime===train.arrivalTime&&o.connections===train.connections&&o.source==='mappy'&&o.cardCode===null&&Number.isSafeInteger(o.cents)&&o.cents>0);
+ const matches=offers.filter(o=>o.origin===train.origin&&o.destination===train.destination&&o.departure===train.departure&&o.arrivalTime===train.arrivalTime&&o.connections===train.connections&&sameVia(o,train)&&o.source==='mappy'&&o.cardCode===null&&Number.isSafeInteger(o.cents)&&o.cents>0);
  return matches.sort((a,b)=>a.cents-b.cents)[0]||null;
 }
 function matchFareByUic(offers,train){
@@ -23,5 +25,9 @@ if(require.main===module){
  a.equal(matchFareByUic([identified],u).cents,3490);
  a.equal(matchFareByUic([identified],{...u,destinationUic:'87722025'}),null);
  a.equal(matchFareByUic([o],u),null);
+ const c={...t,connections:1,via:['Aix-les-Bains']};
+ a.equal(matchFare([{...o,connections:1}],c),null);
+ a.equal(matchFare([{...o,connections:1,via:['Chambéry']}],c),null);
+ a.equal(matchFare([{...o,connections:1,via:['Aix les Bains']}],c).cents,3490);
  console.log('Exact train fare matching tests passed');
 }
