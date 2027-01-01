@@ -154,6 +154,15 @@ async function main() {
             const billets = await Promise.race([page.evaluate(a => window.__prixChercher(a), { mission: m, home, carte, cartes, marche, trottinette }),
               new Promise((_, ko) => setTimeout(() => ko(new Error('trop long')), 200000).unref())]);
             for (const [c, d] of Object.entries(billets.diag || {})) { const k = bilan.cotes[c] = bilan.cotes[c] || { cherches: 0, sansTrajet: 0, sansPrix: 0, avecPrix: 0 }; k.cherches++; k[!d.trajets ? 'sansTrajet' : !d.prix ? 'sansPrix' : 'avecPrix']++; }
+            if (lectureSeule) {
+              const counts=bilan.reseauxSansPrix||(bilan.reseauxSansPrix={});
+              for(const d of Object.values(billets.diag||{})) for(const label of d.sansPrix||[]){
+                // Only known transport mode prefixes; never emit line labels, addresses or provider errors.
+                const mode=String(label).toLowerCase().split(/\s+/)[0];
+                const key=['train','bus','tram','metro','subway','rail','coach','ferry','rer','ter'].includes(mode)?mode:'autre';
+                counts[key]=(counts[key]||0)+1;
+              }
+            }
             // Le détail (moteurs muets) reste dans la base privée, jamais dans les journaux.
             // Repères que l'application compare avant d'utiliser ces prix.
             billets.ref = { debut: m.pickup_start, fin: m.delivery_end || m.delivery_start || null, lat: home.lat, lng: home.lng, carte, cartes, marche, trottinette };
