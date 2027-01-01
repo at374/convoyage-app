@@ -21,5 +21,10 @@ if(require.main===module){
  a.equal(junctionProfit({...base,directExtraCosts:[null]}).savingsCents,null);
  a.equal(junctionProfit({...base,jonction:null}).preferred,null);
  a.equal(junctionProfit({...base,maxWalkMeters:1000}).preferred,null);
+ a.equal(junctionProfit({...base,maxWalkMeters:2000}).preferred,'direct');
+ a.equal(junctionProfit({...base,maxWalkMeters:1999}).preferred,null);
+ a.equal(junctionProfit({...base,jonction:{...l(1400),walkMeters:null}}).preferred,null);
+ a.equal(junctionProfit({...base,directExtraCosts:[4000]}).savingsCents,100);
+ a.equal(junctionProfit({...base,directExtraCosts:[4200]}).savingsCents,-100);
  console.log('Junction profit synthetic tests passed');
 }
