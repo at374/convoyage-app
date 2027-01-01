@@ -1,0 +1,42 @@
+name: Mappy dates and individual fares
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['.github/workflows/test-mappy-dates.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const p=await b.newPage({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width:1440,height:1000}});
+              await p.goto('https://fr.mappy.com/itineraire#/train/Annecy%20Gare/Lyon%20Part-Dieu/train',{waitUntil:'domcontentloaded'});
+              await p.waitForTimeout(8000);
+              const tip=p.locator('.ReactModal__Overlay:visible').filter({hasText:'Le saviez-vous ?'});
+              if(await tip.locator('button:visible').count()===1)await tip.locator('button:visible').click();
+              const fares=p.getByText('Réserver',{exact:true}).filter({visible:true});
+              await fares.first().waitFor({timeout:20000});
+              console.log('CARD',await fares.first().evaluate(e=>e.parentElement.parentElement.parentElement.outerHTML.slice(0,20000)));
+              const date=p.getByText('Partir maintenant',{exact:true}).filter({visible:true});
+              console.log('DATE CONTROL',await date.count());
+              if(await date.count()===1){
+                await date.click();
+                console.log('DATE PANEL', (await p.locator('body').innerText()).slice(0,16000));
+                console.log('DATE INPUTS',await p.locator('input:visible,select:visible,button:visible').evaluateAll(es=>es.map(e=>({tag:e.tagName,text:e.innerText,placeholder:e.placeholder,type:e.type,aria:e.getAttribute('aria-label'),title:e.title,value:e.value})).slice(0,100)));
+              }
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
