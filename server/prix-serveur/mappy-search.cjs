@@ -1,5 +1,7 @@
 'use strict';
 const {parseFare}=require('./mappy-fare.cjs');
+const {identifyOffer}=require('./station-codes.cjs');
+const stations=require('./stations-sncf.json');
 async function searchMappy(browser,{origin,destination,date,time,maxOffers=12}){
  if(!origin||!destination||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time))throw Error('Invalid train search');
  const context=await browser.newContext({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width:1440,height:1000}});
@@ -33,7 +35,7 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12}){
  }
  }
  }
- return offers;
+ return offers.map(offer=>({...offer,stationIdentity:identifyOffer(offer,stations)}));
  }finally{await context.close();}
 }
 module.exports={searchMappy};
