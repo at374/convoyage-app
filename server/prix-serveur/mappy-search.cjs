@@ -99,6 +99,13 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
  }
  for(const href of await card.getByRole('link',{name:'Réserver',exact:true}).evaluateAll(es=>es.map(e=>e.href))){
   const candidate=parseMappyCard(description,href,date);
+  if(candidate&&candidate.connections>0&&process.env.MAPPY_CARD_DIAG==='1'){
+   try{
+    const raw=new URL(href).hostname==='clk.tradedoubler.com'?href.slice(href.indexOf('&url=')+5):href;
+    const target=new URL(raw.startsWith('https%3A')?decodeURIComponent(raw):raw);
+    if(target.hostname==='www.sncf-connect.com')console.log('MAPPY_CONNECTION_LINK_KEYS',JSON.stringify({departure:candidate.departure,keys:[...new Set(target.searchParams.keys())]}));
+   }catch(_){}
+  }
   if(candidate&&!offers.some(x=>['departure','arrivalTime','connections','cents','origin','destination','originName','destinationName'].every(k=>x[k]===candidate[k])))offers.push(candidate);
   if(candidate&&candidate.connections>0&&!detailCaptured&&process.env.MAPPY_CARD_DIAG==='1'){
    const detail=card.getByRole('button',{name:'Voir détails',exact:true});
