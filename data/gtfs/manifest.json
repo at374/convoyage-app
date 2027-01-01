@@ -6013,8 +6013,8 @@
    "trips": 18,
    "license": "Licence Ouverte 2.0",
    "publisher": "Communauté de communes Cœur de Loire",
-   "source_sha256": "bf5a926b5f6d6a28e1261b6b5ad93fea2110607db1aa3c280b3e185c22590c38",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00",
+   "source_sha256": "6983754341c3368c33755e14823c91682485208d4e950e3cb9d55260d9d5334d",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00",
    "routes": 2,
    "stop_times": 531,
    "stops": 42
@@ -8139,8 +8139,8 @@
   "jvmalin-amelys-montargis": {
    "network": "Amelys Montargis",
    "file": "jvmalin-amelys-montargis.zip",
-   "sha256": "4e87e97010d8e2127977d422f879afd12405f60d58ce3a8a557bc3307a187ec9",
-   "bytes": 352220,
+   "sha256": "ebbc6dfc3f6a37ba44f847fb91793eaab7039e215c473bc3fe26da19396d15f0",
+   "bytes": 352200,
    "bounds": [
     47.905998,
     2.609757,
@@ -8158,14 +8158,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "d013c88f5626c53f18db410c68d3ea63a674e940fc8413e15068e74fd1894eb3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8df56dbbc3c8500c05de7c598f7214fad27dde30ccf67b326de17f77158fdf15",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "jvmalin-azalys-blois": {
    "network": "Azalys Blois",
    "file": "jvmalin-azalys-blois.zip",
-   "sha256": "718e35a14ed0a8c8478fbd918359d3e771536d1bcce446acde082acd9620cff0",
-   "bytes": 416261,
+   "sha256": "eff277b25de54de3faacedd2b32ad0267c5864de585060e57de731bca8187c2c",
+   "bytes": 416255,
    "bounds": [
     47.460381,
     1.030837,
@@ -8183,14 +8183,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "d013c88f5626c53f18db410c68d3ea63a674e940fc8413e15068e74fd1894eb3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8df56dbbc3c8500c05de7c598f7214fad27dde30ccf67b326de17f77158fdf15",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "jvmalin-agglobus-bourges": {
    "network": "Agglobus Bourges",
    "file": "jvmalin-agglobus-bourges.zip",
-   "sha256": "43acb8f8e604381447d3accc4d754cde702f8835c24d160527b9adbe0881c644",
-   "bytes": 852410,
+   "sha256": "068326397532cd1986f76c0b4ad4fb9156047d1e8ffa0bcb5533c2a5bdc591cd",
+   "bytes": 852337,
    "bounds": [
     46.944756,
     2.204658,
@@ -8208,8 +8208,8 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "d013c88f5626c53f18db410c68d3ea63a674e940fc8413e15068e74fd1894eb3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8df56dbbc3c8500c05de7c598f7214fad27dde30ccf67b326de17f77158fdf15",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "jvmalin-fil-bleu-tours": {
    "network": "Fil Bleu Tours",
@@ -8250,8 +8250,8 @@
   "jvmalin-filibus-chartres": {
    "network": "Filibus Chartres",
    "file": "jvmalin-filibus-chartres.zip",
-   "sha256": "2d3f303807b38100b922a9a210355d85ec43eabe9184f2e6752908c7b7b52719",
-   "bytes": 1962768,
+   "sha256": "21a400d0f2a4f2849a10643516b95e385a32a0290cbf33c925ee80f35632f7b9",
+   "bytes": 1962760,
    "bounds": [
     48.26432,
     1.23771,
@@ -8269,14 +8269,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "d013c88f5626c53f18db410c68d3ea63a674e940fc8413e15068e74fd1894eb3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8df56dbbc3c8500c05de7c598f7214fad27dde30ccf67b326de17f77158fdf15",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "jvmalin-horizon-chateauroux": {
    "network": "HORIZON Châteauroux",
    "file": "jvmalin-horizon-chateauroux.zip",
-   "sha256": "abc6b2b527a684ee7b710753eedfc7ddb54a9a0bed95fd0036d8355593f241f4",
-   "bytes": 247092,
+   "sha256": "1626802d240a3085f91eda4b88bab2a309798b53a329a338468faa7df5c8c410",
+   "bytes": 247078,
    "bounds": [
     46.673225,
     1.559362,
@@ -8294,8 +8294,8 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "d013c88f5626c53f18db410c68d3ea63a674e940fc8413e15068e74fd1894eb3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8df56dbbc3c8500c05de7c598f7214fad27dde30ccf67b326de17f77158fdf15",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "jvmalin-linead-dreux": {
    "network": "Linéad Dreux",
@@ -8323,8 +8323,8 @@
   "jvmalin-vib-vierzon": {
    "network": "Le VIB Vierzon",
    "file": "jvmalin-vib-vierzon.zip",
-   "sha256": "0118e381c0af08f118b29c106bde74c8101cb04c239f86edadf2bce7737b0360",
-   "bytes": 39360,
+   "sha256": "51347c1c9a1bc175991a62f8f7817f960e335a7ef64e5343cc0fc29f4cc10165",
+   "bytes": 39272,
    "bounds": [
     47.199833,
     2.038361,
@@ -8342,14 +8342,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "d013c88f5626c53f18db410c68d3ea63a674e940fc8413e15068e74fd1894eb3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8df56dbbc3c8500c05de7c598f7214fad27dde30ccf67b326de17f77158fdf15",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "jvmalin-move-vendomois": {
    "network": "MOVE Vendômois",
    "file": "jvmalin-move-vendomois.zip",
-   "sha256": "0e9d022d419fc12b408388cc7bf9a90b0742cc92c0e2a20440eed535b7be5a22",
-   "bytes": 63062,
+   "sha256": "e19d2e18eeaafc7d3040e5f5dcd3c37700e3b66b316b809e2b6506ed6b3a521e",
+   "bytes": 63061,
    "bounds": [
     47.744907,
     0.686523,
@@ -8367,14 +8367,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "d013c88f5626c53f18db410c68d3ea63a674e940fc8413e15068e74fd1894eb3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8df56dbbc3c8500c05de7c598f7214fad27dde30ccf67b326de17f77158fdf15",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "jvmalin-nosbus-nogent": {
    "network": "Nosbus Nogent-le-Rotrou",
    "file": "jvmalin-nosbus-nogent.zip",
-   "sha256": "988fcb6544fe323bd46c1def4df55ebf6ccb973f6f6e36a324ea1a2bce8eceaa",
-   "bytes": 35745,
+   "sha256": "700f84675ede554a52c5096b5504222ec9cc641d3fdca3140304b3a53dacf94f",
+   "bytes": 35728,
    "bounds": [
     48.31118,
     0.798079,
@@ -8392,13 +8392,13 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "d013c88f5626c53f18db410c68d3ea63a674e940fc8413e15068e74fd1894eb3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8df56dbbc3c8500c05de7c598f7214fad27dde30ccf67b326de17f77158fdf15",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "jvmalin-remi-18": {
    "network": "Rémi Car 18",
    "file": "jvmalin-remi-18.zip",
-   "sha256": "2e45a910c3aec2bcd9057f653e228a1c9e17a438ddeedc91a31350a5cb2683f1",
+   "sha256": "82bd36c2b4c4c6a24aac9da6e027d48050e2f21550f488a1a15e9bcb38e237b2",
    "bytes": 80278,
    "bounds": [
     46.547497,
@@ -8417,14 +8417,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "d013c88f5626c53f18db410c68d3ea63a674e940fc8413e15068e74fd1894eb3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8df56dbbc3c8500c05de7c598f7214fad27dde30ccf67b326de17f77158fdf15",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "jvmalin-remi-28": {
    "network": "Rémi Car 28",
    "file": "jvmalin-remi-28.zip",
-   "sha256": "54c1abe0123e3e89c207815d7e210f89d6e6af9ccc3a09a20e103df655d6a7ce",
-   "bytes": 151414,
+   "sha256": "1c7888e60a99489f35031ff00eb73bdc2cd8156444d4bcd3b080559ddb4152c8",
+   "bytes": 151352,
    "bounds": [
     47.390167,
     0.692893,
@@ -8442,14 +8442,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "d013c88f5626c53f18db410c68d3ea63a674e940fc8413e15068e74fd1894eb3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8df56dbbc3c8500c05de7c598f7214fad27dde30ccf67b326de17f77158fdf15",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "jvmalin-remi-36": {
    "network": "Rémi Car 36",
    "file": "jvmalin-remi-36.zip",
-   "sha256": "8f4b7984e37854ca5a1c064152cbc702d3a29288587f6293417560ce70c51d9b",
-   "bytes": 147787,
+   "sha256": "d5ffea4874ca15ab2d2266a28761672214874a431ef6f74f6171ea6e1a36fba1",
+   "bytes": 147786,
    "bounds": [
     46.373951,
     0.335014,
@@ -8467,14 +8467,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "d013c88f5626c53f18db410c68d3ea63a674e940fc8413e15068e74fd1894eb3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8df56dbbc3c8500c05de7c598f7214fad27dde30ccf67b326de17f77158fdf15",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "jvmalin-remi-37": {
    "network": "Rémi Car 37",
    "file": "jvmalin-remi-37.zip",
-   "sha256": "79f96ab108843dab067b18190a84664324e8bd9cb49be1e67d923a7ffd6c44bf",
-   "bytes": 176624,
+   "sha256": "995ab3eab9cecfddd3ce42e1312e8350d5ede520714ef1e1a037d9b2cf12de1a",
+   "bytes": 176588,
    "bounds": [
     46.734516,
     -0.083938,
@@ -8492,14 +8492,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "d013c88f5626c53f18db410c68d3ea63a674e940fc8413e15068e74fd1894eb3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8df56dbbc3c8500c05de7c598f7214fad27dde30ccf67b326de17f77158fdf15",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "jvmalin-remi-41": {
    "network": "Rémi Car 41",
    "file": "jvmalin-remi-41.zip",
-   "sha256": "c73ea1200bef44bb9891ca5bf6b70a1db962382630772f8836df11e8156eec05",
-   "bytes": 151306,
+   "sha256": "74cd09efbcea1d4a602c7e419e92313ca617f2e071d1a3ac2dfa2a68ebdad102",
+   "bytes": 151200,
    "bounds": [
     47.221279,
     0.853137,
@@ -8517,8 +8517,8 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "d013c88f5626c53f18db410c68d3ea63a674e940fc8413e15068e74fd1894eb3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8df56dbbc3c8500c05de7c598f7214fad27dde30ccf67b326de17f77158fdf15",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "jvmalin-remi-45": {
    "network": "Rémi Car 45",
@@ -8542,8 +8542,8 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "d013c88f5626c53f18db410c68d3ea63a674e940fc8413e15068e74fd1894eb3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8df56dbbc3c8500c05de7c598f7214fad27dde30ccf67b326de17f77158fdf15",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "jvmalin-tao-orleans": {
    "network": "TAO Orléans",
@@ -8588,8 +8588,8 @@
   "jvmalin-tigr-issoudun": {
    "network": "TIG+R Issoudun",
    "file": "jvmalin-tigr-issoudun.zip",
-   "sha256": "c9bda503c6b4c5aeb99f31eef6c4a01ff078fb517a314748407e74af4872c117",
-   "bytes": 4437,
+   "sha256": "e50e2e624bec03ce75a65409b6f2c564e46487c559665984be0fd76e0552a4fa",
+   "bytes": 4436,
    "bounds": [
     46.932854,
     1.972244,
@@ -8607,14 +8607,14 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "d013c88f5626c53f18db410c68d3ea63a674e940fc8413e15068e74fd1894eb3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8df56dbbc3c8500c05de7c598f7214fad27dde30ccf67b326de17f77158fdf15",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "jvmalin-le-bus-amboise": {
    "network": "Le Bus Amboise",
    "file": "jvmalin-le-bus-amboise.zip",
-   "sha256": "34a68ac7d8dfed0c483c4a894dbb235a473c6cf450f916f42b4010ceceeb67c9",
-   "bytes": 5383,
+   "sha256": "7881e94a0874d83ac7c3934b4cf33af9969c26d820e106d1b5d46798c23e0ca5",
+   "bytes": 5379,
    "bounds": [
     47.400944,
     0.980935,
@@ -8632,8 +8632,8 @@
    "fares": false,
    "license": "ODbL 1.0 + conditions particulières PAN",
    "publisher": "JVMALIN / Région Centre-Val de Loire et autorités organisatrices partenaires",
-   "source_sha256": "d013c88f5626c53f18db410c68d3ea63a674e940fc8413e15068e74fd1894eb3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8df56dbbc3c8500c05de7c598f7214fad27dde30ccf67b326de17f77158fdf15",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "lio-interurbain-occitanie": {
    "network": "liO — cars interurbains Occitanie",
@@ -9862,8 +9862,8 @@
     48.318,
     -0.594489
    ],
-   "source_sha256": "d2a50d4f81d3298e7ed3183581f427547494883367c742d3f1e28dfa0c212901",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "b01068a8b38434bed9994d52654c988aec5e1a2d62cdd51df260cfc6e41f0490",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-urbain-mio": {
    "network": "Réseau urbain Mio",
@@ -9926,8 +9926,8 @@
     49.2376625,
     2.9149671
    ],
-   "source_sha256": "b576063cff6d7a0d1e0301b19f8a03dad25f5da18cf4400ec1ea0bff2df73e3e",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "af0a417a045e8d510d4d89f30442b7c657f24a482539d3c4f8cf9c3b6cf29f1f",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-urbain-mobius": {
    "network": "Réseau urbain Möbius",
@@ -10406,8 +10406,8 @@
     43.450946,
     6.342521
    ],
-   "source_sha256": "82b924eb995f72f0f6c9836417e5ed2d3077171eaf3b87f5a6cdfa4552c08e16",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "72a64279186b6bddc9e208a5b0fb33b0938d505e42bda3c29587aa3f2201a79a",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "palm-a-la-demande": {
    "network": "Palm à la demande",
@@ -10598,8 +10598,8 @@
     46.654995,
     -0.21674
    ],
-   "source_sha256": "4223c2c5f3c03b42a21af948afdde158e3071bef2d2c5f932fe52cdfe9b350a2",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "9d2c99e8f100a0ca0877396ff237180437df3f11ec567254e6704f84c12f8bab",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-urbain-qub": {
    "network": "Réseau urbain Qub",
@@ -10694,8 +10694,8 @@
     46.205818,
     -1.355311
    ],
-   "source_sha256": "837063b3f2b109f262e51d8fc701454a528cb4fba44c636abfd8d6c24849e627",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "3c1737fab13ea2e8dea00c3a5751422a93aaca6aab1a7c1d5486672c747bbae8",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-urbain-rezo-bus": {
    "network": "Réseau urbain REZO'BUS",
@@ -10726,8 +10726,8 @@
     49.659918,
     0.771478
    ],
-   "source_sha256": "7d71958b3711aa39a1d6c441b858a276edc67388f70b4b68bd2d64679c039a75",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "ea6eb181b2e3de938a25fefdd2d9c5716a2be6c2bdcec02a0aec3632ec6f478a",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-urbain-rubis": {
    "network": "Réseau urbain Rubis",
@@ -11052,8 +11052,8 @@
   "neobus": {
    "network": "Néobus",
    "file": "neobus.zip",
-   "sha256": "f001e7b13ef6e78226e6047146d06d99274eff0ddc1f48020c1e95a050d3b64b",
-   "bytes": 19583,
+   "sha256": "ec6491757c497b03eff848caad4626f67ee18e1753e54a33995e1906689945ab",
+   "bytes": 19574,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/c1cd3c14-f18e-471d-9184-85ab668b8910",
    "dataset": "Réseau urbain Tanéo",
    "resource": "Réseau Tanéo",
@@ -11078,8 +11078,8 @@
     -22.2054547,
     166.4754709
    ],
-   "source_sha256": "619aea606134dc9f1f092acfcd3a47396e324fca700e2dadb930e66b5ee86184",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "e9dd493e5de95b50fe32e99d494ab4f77215bd7be6785ca0adbe080833c16c61",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-urbain-tbk": {
    "network": "Réseau urbain TBK",
@@ -11206,8 +11206,8 @@
     48.883455,
     2.507094
    ],
-   "source_sha256": "f30996f13929f5be58750c3c3f6e982bf0d38bc71709fa77a6fd37bf6f66f5c2",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "99c6d50e31929b4dce5a902bfd6372ca326737870494bed88dc9d4f418b4c79f",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-urbain-tiva": {
    "network": "Réseau urbain TIVA",
@@ -11596,8 +11596,8 @@
   "ter": {
    "network": "TER",
    "file": "ter.zip",
-   "sha256": "6f834de277467fc90b779ee8055c5717f732414490099920b1450e22b73253e2",
-   "bytes": 135820,
+   "sha256": "63cbd5256df4be07b0fa500911752828c48ec0920f8dc4d889667e05b8d589de",
+   "bytes": 136051,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/1a1eb5ee-6895-4895-a18e-e87827fff0be",
    "dataset": "SNCF Transilien",
    "resource": "https://eu.ftp.opendatasoft.com/sncf/gtfs/transilien-gtfs.zip",
@@ -11622,8 +11622,8 @@
     49.42633975667528,
     3.512704589147005
    ],
-   "source_sha256": "55eecc9ff96c07d00634f3c8b17d55ece7b26d5462c131d5fc06fc68414654d3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "426330ae8aba424feaf4387baca288814d811f9c33cbcd954d2bf2f81b6d5b95",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "tad-reseau-tiva": {
    "network": "TAD réseau Tiva",
@@ -11750,8 +11750,8 @@
     45.496105,
     7.011363
    ],
-   "source_sha256": "73b19f75baae23955f4cb2dc72ecdbfa1156def6626867e1a9069ee5520ee36d",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "334c93c38b66e9d2e791844e68f572ad009291cb0550e7590f4f6c21c0d23322",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-interurbain-mobigo": {
    "network": "Réseau interurbain Mobigo",
@@ -11878,8 +11878,8 @@
     46.6358,
     3.44591975
    ],
-   "source_sha256": "eaae216c0fe544814755a41adb84cb59e6eb4cf9c16347a4ece5f6fe9e648124",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "c38756e3c2bbcb6c6b99e6a3c99d3fe3dac9a8d8f16bb2dd403b8ebc6a32522f",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "zou-intermetropole": {
    "network": "ZOU ! Intermétropole",
@@ -12460,8 +12460,8 @@
   "reseau-interurbain-fluo-grand-est-aube-10": {
    "network": "Réseau interurbain Fluo Grand-Est - Aube (10)",
    "file": "reseau-interurbain-fluo-grand-est-aube-10.zip",
-   "sha256": "db2533fbd36cf317a28454dd6b7155cc30d2945e0a71ecd4288e3e6198d84a82",
-   "bytes": 24302,
+   "sha256": "9d33f879fcf65fb376ad385f5078cc6936528393a0bb3a7e42aa48c6aec8619b",
+   "bytes": 22830,
    "origin": "https://transport.data.gouv.fr/resources/80415/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Aube (10)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est dans l'Aube (GTFS)",
@@ -12474,8 +12474,8 @@
     "288"
    ],
    "routes": 12,
-   "trips": 160,
-   "stop_times": 1188,
+   "trips": 144,
+   "stop_times": 1071,
    "stops": 165,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:04:40.454192+00:00",
@@ -12486,8 +12486,8 @@
     48.6746421,
     4.7935601
    ],
-   "source_sha256": "5cf97320a6f046dffeb857fd6c21604f46ee3fba8d92bfca49d378fcb570892c",
-   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
+   "source_sha256": "7bdf2074470b2f1977a90fe9c352af12d2b0ff869f4af01245f79e7391c3844c",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-interurbain-fluo-grand-est-bas-rhin-67": {
    "network": "Réseau interurbain Fluo Grand-Est - Bas-Rhin (67)",
@@ -12556,8 +12556,8 @@
   "reseau-interurbain-fluo-grand-est-haute-marne-52": {
    "network": "Réseau interurbain Fluo Grand-Est - Haute-Marne (52)",
    "file": "reseau-interurbain-fluo-grand-est-haute-marne-52.zip",
-   "sha256": "750c7cb239eaa02627da1b434b42ace7706de7b296c065e395e157b988ae71a6",
-   "bytes": 134454,
+   "sha256": "5f88a10aa839575a24cc5b78596085c0f9c62cbd33352abb3de2704e6e03a2cd",
+   "bytes": 134372,
    "origin": "https://transport.data.gouv.fr/resources/81989/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Haute-Marne (52)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est en Haute-Marne (GTFS)",
@@ -12582,8 +12582,8 @@
     48.6455329,
     5.867619
    ],
-   "source_sha256": "721eb06fdb01b362354b540c5d2f76fdee4c188bf3c3d92583ea607c5f409cea",
-   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
+   "source_sha256": "09a802a1d4752003c6abdb7786f7389ae0ca29be16879d2d23a81d02c306d0c7",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-interurbain-fluo-grand-est-marne-51": {
    "network": "Réseau interurbain Fluo Grand-Est - Marne (51)",
@@ -12684,8 +12684,8 @@
   "reseau-interurbain-fluo-grand-est-moselle-57": {
    "network": "Réseau interurbain Fluo Grand-Est - Moselle (57)",
    "file": "reseau-interurbain-fluo-grand-est-moselle-57.zip",
-   "sha256": "e03c6453b24b4491442e01af54228aaa881ebda76a18f9998b8356e96581af5a",
-   "bytes": 617135,
+   "sha256": "238eca7f96354e5ebe2329a9ade065ff03386f527c11ce63c9e598603d512471",
+   "bytes": 614879,
    "origin": "https://transport.data.gouv.fr/resources/80427/download",
    "dataset": "Réseau interurbain Fluo Grand-Est - Moselle (57)",
    "resource": "Horaires théoriques du réseau Fluo Grand Est en Moselle (GTFS)",
@@ -12710,8 +12710,8 @@
     49.5135682,
     7.61332
    ],
-   "source_sha256": "e36e7fd35afd0cfb7520b657ff2da9681b1eaf1ed3144cdd493af6e0ad4e8aad",
-   "refreshedAt": "2026-12-29T20:34:42.246274+00:00"
+   "source_sha256": "c91de5dd20174c933e9011b3581949a80ca96dc2e908941cbea9d389edd1b3ea",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-interurbain-fluo-grand-est-vosges-88": {
    "network": "Réseau interurbain Fluo Grand-Est - Vosges (88)",
@@ -12870,8 +12870,8 @@
     43.068908,
     0.227316
    ],
-   "source_sha256": "174d029e3cd5e6547b8a7e3baf24b00a0822380b80fde931d932989b6ad71d98",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "87e47a17a4969fffdb9d401319439f3b5a64ac8ec4f955a73c99e4449861dd0e",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "navettes-du-giffre": {
    "network": "Navettes du Giffre",
@@ -12934,8 +12934,8 @@
     45.096928,
     6.084444
    ],
-   "source_sha256": "830dd3c72a458ce8f56d944dc375f5133261f0e7fc8e9947e38ab98eec443229",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "a10f5a9e857232dc12aa57a05db516a04c535bc83fdae6f39300c871322ab22c",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "navettes-hivernales-des-2-alpes": {
    "network": "Navettes hivernales des 2 Alpes",
@@ -13030,8 +13030,8 @@
     45.51044,
     6.965949
    ],
-   "source_sha256": "95293318c7a50e49642c166e17454916a7bc72b65ee819308c9baf2300a7f502",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "37bc753731cf1d413911990b7fa79b3e8954eebd5107ceb785ce537d44de362e",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-interurbain-aisne-02": {
    "network": "Réseau interurbain - Aisne (02)",
@@ -13414,14 +13414,14 @@
     47.97502087346166,
     -1.2233189331739092
    ],
-   "source_sha256": "05dabcfe1d54a0234e8cf09fa5d040176b38746ad3af5a97fc33b6fab7083692",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "25078ba8c3851fc4b8fd87e265a0984dd0374868888f43fd09c35bc631ae3b18",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-national-trenitalia-france": {
    "network": "Réseau national Trenitalia France",
    "file": "reseau-national-trenitalia-france.zip",
-   "sha256": "e7f41a981f15c3880563f3e00d8ba14f5145c04932191b556290badd706b636d",
-   "bytes": 27593,
+   "sha256": "f10236d2007bd74b961a5925e57e7b19988e5c265c6b94a5d648a8c7658f0a77",
+   "bytes": 27047,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/bdecea2c-ebc9-4f22-812d-927e4a2e4bad",
    "dataset": "Réseau national Trenitalia France",
    "resource": "GTFS Trenitalia France",
@@ -13434,8 +13434,8 @@
     "TI"
    ],
    "routes": 27,
-   "trips": 1074,
-   "stop_times": 4471,
+   "trips": 1054,
+   "stop_times": 4391,
    "stops": 13,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:09:36.247962+00:00",
@@ -13446,8 +13446,8 @@
     48.84472222,
     6.65833333
    ],
-   "source_sha256": "6080ab19d9ea04b6f0a36827d37743f87b1e10b184fb586161effcdbc22d5cc3",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "8549701e066790a9ce7ec3bb3964224e9d9b6b56ff2f3deb3d8f1a1557e71392",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-scolaire-de-l-aisne-02": {
    "network": "Réseau scolaire de l'Aisne (02)",
@@ -13740,8 +13740,8 @@
   "cff": {
    "network": "CFF",
    "file": "cff.zip",
-   "sha256": "d26f92dbfb7c08e47bea1ae0363db37199a1857416b33502d99f5e3d19964f48",
-   "bytes": 13692,
+   "sha256": "1ca92d1a52958b14b13aa8cc6b92c105d08cd9b71cab21c0c4f8dde7baaf43ec",
+   "bytes": 13669,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/9ae758ec-cd7a-40cd-a890-bb3963224942",
    "dataset": "Réseau SNCF TGV, Intercités et TER",
    "resource": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
@@ -13766,14 +13766,14 @@
     46.53704,
     7.07911
    ],
-   "source_sha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "tmr-sa": {
    "network": "TMR SA",
    "file": "tmr-sa.zip",
-   "sha256": "906c9826977d314c797bd69fb36a55cfff45a9f980bf421a77d948e4d5b2f81d",
-   "bytes": 4939,
+   "sha256": "582d34c40f3e06066804f1a32b06770835927bf6f9cdc4ecc23d95544ca36cb0",
+   "bytes": 4836,
    "origin": "https://www.data.gouv.fr/api/1/datasets/r/9ae758ec-cd7a-40cd-a890-bb3963224942",
    "dataset": "Réseau SNCF TGV, Intercités et TER",
    "resource": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
@@ -13786,8 +13786,8 @@
     "5429"
    ],
    "routes": 1,
-   "trips": 23,
-   "stop_times": 250,
+   "trips": 22,
+   "stop_times": 242,
    "stops": 22,
    "source_updated_at": null,
    "importedAt": "2026-12-06T16:16:37.421581+00:00",
@@ -13798,8 +13798,8 @@
     46.130414,
     7.07911
    ],
-   "source_sha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-urbain-3cma": {
    "network": "Réseau urbain 3CMA",
@@ -13990,8 +13990,8 @@
     49.2911677,
     2.5046683
    ],
-   "source_sha256": "c97c02f5db7605d126d940acb6e4d54e2b3969b9eade101f0bb83817685640df",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "7da267e53f0b45c09665440be2c09028e765d73687f15c8870f375c44049297d",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-urbain-buss": {
    "network": "Réseau urbain Buss",
@@ -14022,8 +14022,8 @@
     45.822612,
     -0.375518
    ],
-   "source_sha256": "fc615ecb79037617357d4cd8a6eed9b22e93e89a2015e0eab0f92f063ccc8a38",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "ebc0b7bf3e150d1ac6cfcc6319c7d3a24758db64017aa90b3aa0eab8e92db7a4",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-urbain-cabus": {
    "network": "Réseau urbain CABUS",
@@ -14148,8 +14148,8 @@
     43.882607,
     5.105504
    ],
-   "source_sha256": "cbb5ed6cfd59cc9502a63de6e33ed91315fdb9bba5298fe58ad04f7700220491",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "1216287ef1d2e4053cca79af50e485b71f959c9e4dc426a03e3fdbc1f26510b3",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-urbain-compagnie-d-autobus-de-monaco": {
    "network": "Réseau urbain Compagnie d'Autobus de Monaco",
@@ -15336,8 +15336,8 @@
   "reseau-paco": {
    "network": "Réseau PACO",
    "file": "reseau-paco.zip",
-   "sha256": "2f44ee2063f59482e93713a3a4ad8730fc5e6306f6ee701ebf18c4100ec6de9a",
-   "bytes": 10594,
+   "sha256": "cfe0767bc3ac12408ff93727b26733cd5ee3a4434a2f13f0523dd202657e0db6",
+   "bytes": 10582,
    "origin": "https://transport.data.gouv.fr/resources/84341/download",
    "dataset": "Réseau PACO",
    "resource": "GTFS PACO - horaires théoriques (mis à jour automatiquement)",
@@ -15362,8 +15362,8 @@
    "source_updated_at": null,
    "importedAt": "2026-12-13T23:22:41.678807+00:00",
    "active_services_60d": 21,
-   "source_sha256": "b4a17dbf52f3f74b6ae62a4f74fa45a6d9f277b665c661b05f58a52b7d4d2bd8",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "3a60baad832cfac6ca4bd88b9080a1aecd2ad5ed93a348341e27349df0557f65",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "reseau-urbain-eva-d": {
    "network": "Réseau urbain EVA'D",
@@ -15444,8 +15444,8 @@
    "resource": "Horaires théoriques du réseau Bordeaux - Navettes aéroport - 30 Direct (GTFS)",
    "license": "odc-odbl",
    "publisher": "Zenbus",
-   "source_sha256": "7f43154d6b741a94d6384c757b6777e96c1ec53f95264426124a3122f8024835",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "146981003685dcb360ee87e25e5b7ca3948d47339d1a498d276519f790ae9282",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "ge-tgl-longwy-regulier": {
    "network": "TGL Longwy",
@@ -15494,8 +15494,8 @@
    "resource": "Lien pour la mise à jour du GTFS du réseau Hop Bus",
    "license": "lov2",
    "publisher": "Coeur de Flandre Agglo",
-   "source_sha256": "d3d2899a38159050992a51e95ba0b5687195e3296f1a38edc5f8f34effc1740d",
-   "refreshedAt": "2027-01-01T08:54:39.208254+00:00"
+   "source_sha256": "4c75b155317eeff1aebdb87dfcac706e755dba12fe62a2f31b727c9c9dad5c0f",
+   "refreshedAt": "2027-01-01T20:59:28.116343+00:00"
   },
   "hdf-nord-pevele": {
    "network": "Cars du Nord · Pévèle",

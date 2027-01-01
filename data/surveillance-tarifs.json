@@ -11,8 +11,8 @@
  },
  "https://eboutique.tisseo.fr/fr/produits/1-deplacement-pour-tous-occ": {
   "a_relire": true,
-  "depuis": "2026-12-31",
-  "empreinte": "e284197d0d442994824f04a45a33c661e61d2d48befc7209b151bc32f2879d50"
+  "depuis": "2027-01-01",
+  "empreinte": "03757d5f289c63a7eec1da36936e7e81e0bedf9da1f19c60e5f5014781e71a88"
  },
  "https://files.tac-mobilites.fr/s3fs-public/documents/Guide%20des%20tarifs%20-%20d%C3%A9cembre%202026_0.pdf": {
   "a_relire": false,
@@ -120,9 +120,9 @@
   "empreinte": "03d2fdcccc32e0ecceb08b41d1b191aabfbe84bf127182847aaf0513c066e78c"
  },
  "https://tcat.fr/titres-et-tarifs/la-gamme-tarifaire/": {
-  "a_relire": false,
-  "depuis": "2026-12-25",
-  "empreinte": "a1f368084fc7e2f64ccad0ed6190e19e5c4f5042d98e18209d583d9702f7cf78"
+  "a_relire": true,
+  "depuis": "2027-01-01",
+  "empreinte": "3f27acbe3f7075fbcb7e29ddf151fb3637805f992f9d5a692587f40bf2a11756"
  },
  "https://tunnelmb.net/public/files/301/01--carta-dei-servizi-ing-2026.pdf": {
   "a_relire": false,
