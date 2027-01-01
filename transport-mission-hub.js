@@ -5931,6 +5931,22 @@ function terCheck(doc,c){
  return note;
 }
 // Un billet vendu par SNCF (TER, TGV, Intercités), hors trains suisses et Léman Express.
+async function completeMappyPrice(j){
+ const legs=j?.legs||[],price=j?.price;
+ if(!price||['verified','free','plafond'].includes(price.status)||legs.some(l=>l.aChoisir))return null;
+ const fares=legs.map((l,i)=>price.legFares?.[i]||null);
+ if(fares.some(f=>f?.aConfirmer)||Object.keys(price.amounts||{}).some(c=>c!=='EUR'))return null;
+ const missing=legs.map((l,i)=>i).filter(i=>!['walk','scooter'].includes(legs[i].kind)&&!fares[i]);
+ if(missing.length!==1||!isSncfLeg(legs[missing[0]]))return null;
+ const i=missing[0],l=legs[i],dep=parisDayParts(l.departure),arr=parisDayParts(l.arrival);
+ if(!dep||!arr||dep.day!==arr.day||arr.minute<=dep.minute)return null;
+ if(typeof root.CP_MAPPY_QUOTE!=='function')return null;
+ const quote=await root.CP_MAPPY_QUOTE(l).catch(()=>null);
+ if(!quote||!Number.isSafeInteger(quote.cents)||quote.cents<=0)return null;
+ const amount=quote.cents/100,sum=Math.round(((price.amounts?.EUR||0)+amount)*100)/100;
+ fares[i]={amount,currency:'EUR',source:'Mappy · plein tarif',network:'SNCF'};
+ return {status:'verified',amounts:{EUR:sum},label:sum.toFixed(2).replace('.',',')+' €',missingSources:[],sources:[...new Set([...(price.sources||[]),'Mappy · plein tarif'])],legFares:fares};
+}
 function isSncfLeg(l){
  if(isTerLeg(l))return true;
  if(l.mode!=='Train')return false;
@@ -9329,7 +9345,7 @@ function render(host,v,walkMaxKm){
 const prixActuel=j=>{if(['verified','free','plafond'].includes(j?.price?.status))return j;
  const p=priceOf(j,root.CPTransportFareGrids?.fareFor);return p.status==='verified'||p.status==='free'?{...j,price:p}:j;};
 const trajetsEnregistres=v=>v?(cartesDeLaListe(enforceWalkingLimit(v),null)||[]).map(prixActuel):[];
-const api={VERSION,trajetsEnregistres,isSncfLeg,releveBloc,releveTexte,relevePrix,terChains,terText,completeTerPrice,mappyUrl,setMesPrix,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,trajetsEnregistres,isSncfLeg,releveBloc,releveTexte,relevePrix,terChains,terText,completeTerPrice,completeMappyPrice,mappyUrl,setMesPrix,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,scheduleSourceCandidatesForLeg,dayScheduleForLeg,flixbusCityId,flixbusSearchUrl,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;
