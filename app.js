@@ -2171,7 +2171,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     calculerPlanning(); return true;
   }
   function arreterVerifPlans() { if (verifPlanSession) { const s = verifPlanSession; verifPlanSession = null; s.dispose(); } }
-  const euroVerifie = j => { if (j?.price?.status === 'free') return 0; const a = j?.price?.status === 'verified' ? j.price.amounts : null; return a && Object.keys(a).length === 1 && Number.isFinite(a.EUR) ? a.EUR : null; };
+  const euroVerifie = j => { if (j?.price?.status === 'free') return 0; const a = j?.price?.status === 'verified' ? j.price.amounts : null; return a && Object.keys(a).length === 1 && Number.isFinite(a.EUR) && a.EUR >= 0 ? a.EUR : null; };
   // 25/12/2026 (Laurent : « un visuel sur les transports qui peuvent relier les missions entre elles ») : bande
   // départ → véhicules → arrivée. En pointillés tant qu'aucun transport réel n'a été trouvé : rien n'est inventé.
   const MODES_FRISE = { Train: ['🚆', 'train'], Car: ['🚌', 'car'], Bus: ['🚌', 'bus'], Tram: ['🚊', 'tram'], 'Métro': ['🚇', 'metro'], walk: ['🚶', 'pied'], scooter: ['🛴', 'pied'] };
