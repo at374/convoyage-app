@@ -1,0 +1,47 @@
+name: Mappy date controls and second fare
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['.github/workflows/test-mappy-date-controls.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const p=await b.newPage({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width:1440,height:1000}});
+              await p.goto('https://fr.mappy.com/itineraire#/train/Annecy%20Gare/Lyon%20Part-Dieu/train',{waitUntil:'domcontentloaded'});
+              await p.waitForTimeout(8000);
+              const tip=p.locator('.ReactModal__Overlay:visible').filter({hasText:'Le saviez-vous ?'});
+              if(await tip.locator('button:visible').count()===1)await tip.locator('button:visible').click();
+              await p.getByText('Réserver',{exact:true}).first().waitFor({timeout:20000});
+              const date=p.getByText('Partir maintenant',{exact:true}).filter({visible:true});
+              console.log('DATE HTML',await date.evaluate(e=>e.parentElement.parentElement.outerHTML.slice(0,20000)));
+              const second=p.getByText(/Départ aujourd'hui - 13h52 de Annecy/).filter({visible:true});
+              if(await second.count()===1){
+                console.log('SECOND HTML',await second.evaluate(e=>e.parentElement.parentElement.outerHTML.slice(0,15000)));
+                await second.click();
+                await p.waitForTimeout(2000);
+                console.log('SECOND PAGE',(await p.locator('body').innerText()).slice(0,10000));
+                console.log('SECOND LINKS',await p.getByText('Réserver',{exact:true}).evaluateAll(es=>es.map(e=>e.closest('a')?.href)));
+              }
+              await date.click();
+              await p.waitForTimeout(2000);
+              console.log('AFTER DATE',(await p.locator('body').innerText()).slice(0,10000));
+              console.log('DATE HTML AFTER',await date.evaluate(e=>e.parentElement.parentElement.outerHTML.slice(0,20000)));
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
