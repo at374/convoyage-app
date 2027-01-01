@@ -336,7 +336,17 @@
     return { connu:true, estime:true, carburant:key, prixLitre:prix, litres:arr(km*litres100/100),
       montant:arr(km*litres100*prix/100), datePrix:releve.date, ageJours, prixAncien:ageJours>1, stations:p.stations };
   }
-  const api = { devisHiflow, fraisNonRembourses, reglesFrais, classePeage, carburantACharge, sansRemiseCarburant, peageRestant, netsSelonPeage, fraisComplets, missionsLiees, finMission, coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, meilleurBillet, rentabiliteReelle, LIAISON, VITESSE_CONDUITE };
+  // 01/01/2027 (Laurent : « elle n'est plus disponible ») : le serveur ne retire les offres MED qu'après une
+  // lecture complète. Quand la dernière lecture a reconnu au moins 80 % des offres annoncées, une offre absente
+  // de toutes les lectures depuis plus de 6 h n'est plus proposée.
+  function retirerMedNonRevues(missions, sources) {
+    const s = (sources || []).find(x => x.platform === 'MyExpress'), lu = Date.parse(s?.lu_le || '');
+    if (!Number.isFinite(lu)) return missions;
+    const annonce = Number(/(\d+) offres? annoncées?/.exec(s.message || '')?.[1]), reconnues = Number(/(\d+) reconnue/.exec(s.message || '')?.[1]);
+    if (!s.ok && !(annonce > 0 && reconnues >= annonce * 0.8)) return missions;
+    return missions.filter(m => !(m.platform === 'MyExpress' && m.kind === 'disponible' && m.status === 'disponible' && Date.parse(m.last_seen_at || '') < lu - 6 * 3600000));
+  }
+  const api = { retirerMedNonRevues, devisHiflow, fraisNonRembourses, reglesFrais, classePeage, carburantACharge, sansRemiseCarburant, peageRestant, netsSelonPeage, fraisComplets, missionsLiees, finMission, coutCarburant, fraisRembourses, peageACharge, estimerPeage, PEAGE_CLASSES, PEAGE_KM, liaisonMoyenne, TRANSPORTS_CHOIX, rentabilite, dureeHeures, dureeEstimee, liaison, liaisonMoinsChere, MODES, CARTES_SNCF, rentabiliteComplete, meilleurBillet, rentabiliteReelle, LIAISON, VITESSE_CONDUITE };
   root.CPCalc = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
