@@ -31,7 +31,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, home, carte, 
     const dep=parts(leg.departure),arr=parts(leg.arrival);
     const session=window.CP_SESSION_RELAIS?.();
     if(!dep||!arr||dep.date!==arr.date||!session?.url||!leg.from||!leg.to)return null;
-    const response=await fetch(session.url+'/functions/v1/mappy-train',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:leg.from,destination:leg.to,date:dep.date,time:dep.time,train:{departure:dep.date+'-'+dep.time.replace(':','-'),arrivalTime:arr.time,connections:0}})});
+    const response=await fetch(session.url+'/functions/v1/mappy-train',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:leg.from,destination:leg.to,date:dep.date,time:dep.time,train:{departure:dep.date+'-'+dep.time.replace(':','-'),arrivalTime:arr.time,connections:Number.isSafeInteger(leg.connections)?leg.connections:0,via:leg.via||[]}})});
     if ([403,404,501].includes(response.status)) mappyUnavailable = true;
     return response.ok?(await response.json()).quote:null;
   };
