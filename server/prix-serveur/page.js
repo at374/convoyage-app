@@ -46,7 +46,7 @@ window.__prixChercher = async function ({ mission: m, home, carte, marche, trott
   let router = null;
   try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: fetch.bind(window), maxRequests: 60, intervalMs: 1100 }), {}); } catch (_) { }
   const lancer = liste => new Promise(fin => {
-    const session = Hub.createSession({ tasks: liste, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: Math.min(Number(marche) > 0 ? Number(marche) : 3, 3), scooter: trottinette || null, timeoutMs: 35000,
+    const session = Hub.createSession({ tasks: liste, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: Number.isFinite(Number(marche)) && marche != null && Number(marche) >= 0 ? Number(marche) : 3, scooter: trottinette || null, timeoutMs: 35000,
       providers: Hub.makeProviders(window, { fetcher: fetch.bind(window), regionalEndpoint: window.CP_REGIONAL_ROUTING_ENDPOINT, nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {} }),
       onUpdate: (label, v) => { vues.set(label, v); if (liste.every(t => vues.get(t.label)?.done)) setTimeout(() => { session.dispose(); fin(); }, 0); } });
     setTimeout(() => { session.dispose(); fin(); }, 90000);
