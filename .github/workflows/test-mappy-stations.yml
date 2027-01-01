@@ -30,14 +30,14 @@ jobs:
               await p.getByPlaceholder('Départ',{exact:true}).fill('Lyon Perrache');
               await p.waitForTimeout(3000);
               console.log('ORIGIN_SUGGESTIONS',await p.getByRole('button').allTextContents());
-              const origin=p.getByRole('button',{name:/Perrache/i}).filter({hasText:/gare|station|sncf/i});
+              const origin=p.getByRole('button',{name:/^Gare de Lyon Perrache\b/i});
               if(await origin.count()!==1)throw Error('Perrache station suggestion not unique');
               await origin.click({timeout:15000});
               guard();
               await p.getByPlaceholder('Arrivée',{exact:true}).fill('Grenoble Gare');
               await p.waitForTimeout(3000);
               console.log('DESTINATION_SUGGESTIONS',await p.getByRole('button').allTextContents());
-              const destination=p.getByRole('button',{name:/Grenoble/i}).filter({hasText:/gare|station|sncf/i});
+              const destination=p.getByRole('button',{name:/^Gare SNCF Grenoble\b/i});
               if(await destination.count()!==1)throw Error('Grenoble station suggestion not unique');
               await destination.click({timeout:15000});
               await p.waitForTimeout(3000);
