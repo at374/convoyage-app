@@ -48,3 +48,18 @@ test('total du trajet : le prix TER s’ajoute, jamais sur un TGV et le tarif 20
  assert.equal(v.tarif2026,true);assert.match(v.label,/Attention : tarif 2026/);
  }finally{globalThis.fetch=avant.fetch;globalThis.CP_SESSION_RELAIS=avant.s;}
 });
+
+test('multicarte TER : compare plein tarif et seules cartes configurées',async()=>{
+ const saved={fetch:globalThis.fetch,s:globalThis.CP_SESSION_RELAIS,c:globalThis.CP_CARTES_SNCF};
+ const calls=[];
+ globalThis.CP_SESSION_RELAIS=()=>({url:'u',cle:'k',accessToken:'t'});
+ globalThis.CP_CARTES_SNCF=()=>['illico_liberte','illico_liberte_jeunes'];
+ globalThis.fetch=async(u,o)=>{const b=JSON.parse(o.body);calls.push(b.carte);return {ok:true,json:async()=>({prix:[{via:'DIRECT',plein:40,carte:b.carte==='illico_liberte_jeunes'?20:30}]})};};
+ try{
+ const j={legs:[{kind:'transit',mode:'Train',provider:'SNCF',line:'TER',from:'Test multicarte A',to:'Test multicarte B',departure:'2027-01-06T09:00:00+01:00'}],price:{status:'unknown',amounts:{}}};
+ const p=await H.completeTerPrice(j);
+ assert.equal(p.amounts.EUR,20);
+ assert.match(p.legFares[0].source,/LIBERTÉ JEUNES/);
+ assert.deepEqual(calls.sort(),['','illico_liberte','illico_liberte_jeunes']);
+ }finally{globalThis.fetch=saved.fetch;globalThis.CP_SESSION_RELAIS=saved.s;globalThis.CP_CARTES_SNCF=saved.c;}
+});
