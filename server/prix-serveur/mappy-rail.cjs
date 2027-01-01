@@ -138,7 +138,10 @@ function createMappyRailSearch({rows=stations,searcher=searchMappy,clock=Date.no
  }
  return async function search(browser,task,stats={}){
   const start=clock(),budget=Math.min(75000,Number.isFinite(task.budgetMs)?Math.max(0,task.budgetMs):75000);
-  const found=await searchOne(browser,task,stats,0);
+  // Reserve time for a second public station pair when the total budget permits.
+  const hasAlternative=!!planMappyRail(task,rows,undefined,1);
+  const firstBudget=hasAlternative&&budget>=70000?Math.floor(budget/2):budget;
+  const found=await searchOne(browser,{...task,budgetMs:firstBudget},stats,0);
   const remaining=budget-(clock()-start);
   if(found.length)return found;
   if(remaining<35000){inc(stats,'directAlternativeBudgetTooShort');return found;}
