@@ -1,0 +1,49 @@
+name: Mappy future journey
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['.github/workflows/test-mappy-future.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const p=await b.newPage({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width:1440,height:1000}});
+              await p.goto('https://fr.mappy.com/itineraire#/train/Annecy%20Gare/Lyon%20Part-Dieu/train',{waitUntil:'domcontentloaded'});
+              await p.waitForTimeout(8000);
+              const tip=p.locator('.ReactModal__Overlay:visible').filter({hasText:'Le saviez-vous ?'});
+              if(await tip.locator('button:visible').count()===1)await tip.locator('button:visible').click();
+              await p.getByText('Partir maintenant',{exact:true}).click();
+              await p.getByText('On veut arriver...',{exact:true}).click({timeout:10000});
+              await p.waitForTimeout(1000);
+              const modal=p.locator('.ReactModal__Overlay:visible');
+              console.log('ARRIVAL PANEL',await modal.innerText());
+              console.log('ARRIVAL HTML',await modal.evaluate(e=>e.outerHTML.slice(0,35000)));
+              const inputs=modal.locator('input:visible');
+              console.log('INPUTS',await inputs.evaluateAll(es=>es.map(e=>({type:e.type,value:e.value,placeholder:e.placeholder,min:e.min,max:e.max}))));
+              const d=modal.locator('input[type=date]:visible'),t=modal.locator('input[type=time]:visible');
+              if(await d.count()===1&&await t.count()===1){
+                const tomorrow=new Date(Date.now()+86400000).toISOString().slice(0,10);
+                await d.fill(tomorrow);await t.fill('08:40');
+                await modal.getByText('Valider',{exact:true}).click();
+                await p.waitForTimeout(8000);
+                console.log('FUTURE PAGE',(await p.locator('body').innerText()).slice(0,15000));
+                console.log('FARES',await p.getByText('Réserver',{exact:true}).evaluateAll(es=>es.map(e=>e.closest('a')?.href)));
+              }else console.log('CUSTOM CALENDAR NEEDS INSPECTION');
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
