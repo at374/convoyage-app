@@ -21,5 +21,12 @@ if(require.main===module){
  const boundary=m('5','2027-01-02T10:15:00Z');
  a.deepEqual(junctionCandidates(first,[early,boundary],{finish}),[boundary]);
  a.deepEqual(junctionCandidates(first,[next],{finish,maxDays:0}),[]);
+ const many=Array.from({length:35},(_,i)=>m(String(i+100),new Date(finish+900000+i*60000).toISOString()));
+ for(const limit of [5,10,20,30]){
+   const selected=junctionCandidates(first,many,{finish,limit});
+   a.equal(selected.length,limit);
+   a.deepEqual(selected,many.slice(0,limit));
+ }
+ a.deepEqual(junctionCandidates(first,many,{finish,limit:0}),[]);
  console.log('Junction candidate tests passed');
 }
