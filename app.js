@@ -3362,7 +3362,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const maintenant = Date.now();
     const cles = [...document.querySelectorAll('[data-renta]')].slice(0, 30).map(z => z.dataset.renta).filter(c => !(maintenant - billetsEssayes.get(c) < 900000));
     for (const cle of cles) {
-      const m = (etat.missions || []).find(x => missionTiming(x).key === cle);
+      const m = [...(etat.missions || []), ...planningMissions()].find(x => missionTiming(x).key === cle);
       billetsEssayes.set(cle, maintenant);
       if (!m || !(Date.parse(m.pickup_start || '') > maintenant) || billetsTel(m) || serveurComplet(m) || CALC.devisHiflow(m)?.transports != null) continue;
       chercherBillets(m).catch(e => console.warn('Rentabilité : recherche de la liste', e.message));
