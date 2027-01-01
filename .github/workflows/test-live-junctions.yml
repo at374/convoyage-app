@@ -26,7 +26,7 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
           PRIX_LECTURE_SEULE: '1'
           PRIX_JONCTIONS_ACTIF: '1'
-          PRIX_JONCTIONS_CANDIDATS: '20'
+          PRIX_JONCTIONS_CANDIDATS: '20' # Retest after deployed relay authentication fixes
           PRIX_DUREE_MS: '900000'
           PRIX_PARTS: '1'
           PRIX_PART: '0'
