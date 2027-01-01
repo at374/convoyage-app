@@ -16,7 +16,7 @@ window.__prixFiltrer = async function ({ missions, reglages, home }) {
 };
 
 // Aller (domicile → prise en charge) et retour (livraison → domicile) d'une mission, avec le moins cher des prix connus.
-window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction = false, home, carte, cartes, marche, trottinette }) {
+window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction = false, home, carte, cartes, marche, trottinette, mappySeul = false }) {
   const G = window.CPGeo, C = window.CPCalc, Hub = window.CPTransportHub;
   // The worker has a hard 200 s deadline. Return already-known prices before that deadline.
   const stopAt=Date.now()+185000;
@@ -28,7 +28,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
   window.CP_CARTE_SNCF = () => carte;
   window.CP_CARTES_SNCF = day => Hub.activeSncfCardCodes(cartes,day);
   let mappyUnavailable = false;
-  const mappyQuotes=new Map();
+  const mappyQuotes=new Map(), mappyRequests=new Map();
   window.CP_MAPPY_QUOTE = async leg => {
     if (mappyUnavailable) return null;
     const parts = value => {
@@ -40,12 +40,18 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
     const session=window.CP_SESSION_RELAIS?.();
     if(!key||!dep||!arr||dep.date!==arr.date||!session?.url||!leg.from||!leg.to)return null;
     if(mappyQuotes.has(key))return mappyQuotes.get(key);
-    const response=await fetch(session.url+'/functions/v1/mappy-train',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:leg.from,destination:leg.to,date:dep.date,time:dep.time,train:{departure:dep.date+'-'+dep.time.replace(':','-'),arrivalTime:arr.time,connections:Number.isSafeInteger(leg.connections)?leg.connections:0,via:leg.via||[]}})});
-    if ([403,404,501].includes(response.status)) mappyUnavailable = true;
-    const quote=response.ok?(await response.json()).quote:null;
-    if(!Hub.validMappyQuote(quote))return null;
-    const record={key,cents:quote.cents,source:'mappy',cardCode:null,observedAt:Date.now()};
-    mappyQuotes.set(key,record);return record;
+    if(mappyRequests.has(key))return mappyRequests.get(key);
+    const promise=(async()=>{
+      try{
+        const response=await fetch(session.url+'/functions/v1/mappy-train',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:leg.from,destination:leg.to,date:dep.date,time:dep.time,train:{departure:dep.date+'-'+dep.time.replace(':','-'),arrivalTime:arr.time,connections:Number.isSafeInteger(leg.connections)?leg.connections:0,via:leg.via||[]}})});
+        if ([403,404,501].includes(response.status)) mappyUnavailable = true;
+        const quote=response.ok?(await response.json()).quote:null;
+        if(!Hub.validMappyQuote(quote))return null;
+        const record={key,cents:quote.cents,source:'mappy',cardCode:null,observedAt:Date.now()};
+        mappyQuotes.set(key,record);return record;
+      }catch(_){return null;}
+    })();
+    mappyRequests.set(key,promise);return promise;
   };
   for (const cote of ['origin', 'destination']) {
     try { const r = await G.chercherPoint(m, cote, u => fetch(u)); if (r && r.trouve) G.POINTS[r.cle] = r.point; } catch (_) { }
@@ -111,7 +117,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
     const cote = t.label.toLowerCase(), v = vues.get(t.label), trajets = v ? Hub.trajetsEnregistres(v) : [];
     for (const j of trajets.filter(j => j.price?.tarif2026 === true || !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 15)) {
       if(remaining()<1000){res.tarifsIncomplets=true;break;}
-      const p=await within(()=>Hub.completeTerPrice(j),20000);
+      const p=mappySeul?null:await within(()=>Hub.completeTerPrice(j),20000);
       if(p)j.price=p;
       if((!p||p.status==='unknown')&&!mappyUnavailable&&Hub.completeMappyPrice){
         if(remaining()<1000){res.tarifsIncomplets=true;break;}

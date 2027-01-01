@@ -19,14 +19,16 @@ jobs:
           npm init -y >/dev/null
           npm install --no-audit --no-fund playwright@1.49.1
           npx playwright install --with-deps chromium
-      - name: Diagnostic réel sans écriture — relais SNCF et OJP
+      - name: Diagnostic réel sans écriture — recherche SNCF sur Mappy uniquement
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
           PRIX_LECTURE_SEULE: '1'
+          PRIX_MAPPY_ACTIF: '1'
+          PRIX_MAPPY_SEUL: '1'
           PRIX_JONCTIONS_ACTIF: '1'
-          PRIX_JONCTIONS_CANDIDATS: '20' # Retest after deployed relay authentication fixes
+          PRIX_JONCTIONS_CANDIDATS: '5' # Bounded read-only test
           PRIX_DUREE_MS: '900000'
           PRIX_PARTS: '1'
           PRIX_PART: '0'

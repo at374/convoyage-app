@@ -2,14 +2,20 @@
 const {mappySearchTime}=require('./mappy-window.cjs');
 const mappyCache=new Map();
 let mappyQueue=Promise.resolve();
-function cachedMappy(browser,a){
+function cachedMappy(browser,a,stats){
  const time=mappySearchTime(a.time,!!a.train);
  const key=JSON.stringify([a.origin,a.destination,a.date,time]);
- const old=mappyCache.get(key);if(old&&old.until>Date.now())return old.promise;
- const promise=mappyQueue.then(()=>require('./mappy-search.cjs').searchMappyExact(browser,{origin:a.origin,destination:a.destination,date:a.date,time}));
+ const old=mappyCache.get(key);if(old&&old.until>Date.now()){stats.cacheHits++;return old.promise;}
+ const queuedAt=Date.now();
+ const promise=mappyQueue.then(()=>{
+  // Do not start a search that cannot return within the requesting page's budget.
+  if(mappySeul&&Date.now()-queuedAt>15000){stats.queueExpired++;return [];}
+  stats.searches++;
+  return require('./mappy-search.cjs').searchMappyExact(browser,{origin:a.origin,destination:a.destination,date:a.date,time});
+ });
  mappyQueue=promise.catch(()=>{});
  const entry={until:Date.now()+15*60000,promise};mappyCache.set(key,entry);
- promise.then(rows=>{if(!rows.length&&mappyCache.get(key)===entry)mappyCache.delete(key);},()=>{if(mappyCache.get(key)===entry)mappyCache.delete(key);});
+ promise.then(rows=>{stats.exactStationOffers+=rows.length;if(!rows.length&&mappyCache.get(key)===entry)mappyCache.delete(key);},()=>{stats.searchErrors++;if(mappyCache.get(key)===entry)mappyCache.delete(key);});
  while(mappyCache.size>500)mappyCache.delete(mappyCache.keys().next().value);
  return promise;
 }
@@ -20,9 +26,11 @@ const { chromium } = require('playwright');
 
 const RACINE = path.resolve(__dirname, '../..');
 const URL_BASE = String(process.env.SUPABASE_URL || '').replace(/\/(rest\/v1)?\/?$/, ''), CLE = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const DUREE_MAX = Number(process.env.PRIX_DUREE_MS) || 20 * 60000, PARALLELE = 5, PARTS = Number(process.env.PRIX_PARTS) || 1, PART = Number(process.env.PRIX_PART) || 0,
+const lectureSeule = process.env.PRIX_LECTURE_SEULE === '1';
+const mappySeul = process.env.PRIX_MAPPY_SEUL === '1';
+const DUREE_MAX = Number(process.env.PRIX_DUREE_MS) || 20 * 60000, PARALLELE = mappySeul ? 1 : 5, PARTS = Number(process.env.PRIX_PARTS) || 1, PART = Number(process.env.PRIX_PART) || 0,
   maPart = m => crypto.createHash('sha1').update(m.platform + '|' + m.external_id).digest()[0] % PARTS === PART, FAUX_RELAIS = 'https://relais.invalid';
-if (!URL_BASE || !CLE) { console.error('Configuration absente.'); process.exit(1); }
+if (!URL_BASE || !CLE || (mappySeul&&(!lectureSeule||process.env.PRIX_MAPPY_ACTIF!=='1'))) { console.error('Configuration absente ou diagnostic Mappy non autorisé.'); process.exit(1); }
 const entetes = { apikey: CLE, authorization: 'Bearer ' + CLE, 'content-type': 'application/json' };
 
 async function lire(chemin) {
@@ -33,7 +41,6 @@ async function lire(chemin) {
     const l = await r.json(); tout.push(...l); if (l.length < 1000) return tout;
   }
 }
-const lectureSeule = process.env.PRIX_LECTURE_SEULE === '1';
 async function ecrire(ligne) {
   if (lectureSeule) return;
   const r = await fetch(URL_BASE + '/rest/v1/prix_transports_missions?on_conflict=user_id,platform,external_id', { method: 'POST',
@@ -66,7 +73,7 @@ async function main() {
   const champsReglages = 'reglages?select=user_id,domicile_exact,domicile_lat,domicile_lng,filtre_zones,filtre_rayon_km,filtre_pos_max_km,filtre_pos_source,filtre_plus,plateformes_choisies,carte_sncf,trottinette,reglages_appareil';
   const reglages = await lire(champsReglages + ',cartes_sncf').catch(() => lire(champsReglages));
   const navigateur = await chromium.launch();
-  const bilan = { comptes: 0, filtrees: 0, aCalculer: 0, calculees: 0, avecPrix: 0, erreurs: 0, relais: {}, services: {}, cotes: {} };
+  const bilan = { comptes: 0, filtrees: 0, aCalculer: 0, calculees: 0, avecPrix: 0, erreurs: 0, relais: {}, services: {}, cotes: {}, mappySeul, mappy:{requests:0,searches:0,cacheHits:0,queueExpired:0,searchErrors:0,exactStationOffers:0,matched:0,unmatched:0,relayErrors:0,blockedSncf:0,blockedTer:0,quotesMissions:0,quotesJonctions:0} };
   try {
     for (const [indexCompte, r] of reglages.entries()) {
       // Preserve the subscription gate for trusted server-side provider calls; fail closed.
@@ -101,24 +108,31 @@ async function main() {
         const chemin = new URL(q.url()).pathname;
         if (chemin === '/rest/v1/prix_releves') return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(mesPrix) });
         if (chemin === '/functions/v1/mappy-train' && q.method() === 'POST' && process.env.PRIX_MAPPY_ACTIF === '1') {
+          bilan.mappy.requests++;
           try {
             const a = JSON.parse(q.postData() || '{}');
             if (![a.origin,a.destination].every(x => typeof x === 'string' && x.length > 0 && x.length <= 160)) throw Error('Invalid stations');
-            const offers = await cachedMappy(navigateur, a);
+            const offers = await cachedMappy(navigateur, a, bilan.mappy);
             if (a.train) {
               const {matchFareByUic}=require('./mappy-match.cjs');
               const {resolveStation}=require('./station-codes.cjs');
               const stations=require('./stations-sncf.json');
               const from=resolveStation(a.origin,stations),to=resolveStation(a.destination,stations);
               const quote=from&&to?matchFareByUic(offers,{...a.train,originUic:String(from.uic),destinationUic:String(to.uic),originCode:from.commercialCode,destinationCode:to.commercialCode}):null;
+              bilan.mappy[quote?'matched':'unmatched']++;
               return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({quote})});
             }
             return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ offers }) });
           } catch (_) {
+            bilan.mappy.relayErrors++;
             return route.fulfill({ status: 502, headers: cors, contentType: 'application/json', body: '{"offers":[]}' });
           }
         }
         if (!['/functions/v1/tarif-ter','/functions/v1/sncf-relais','/functions/v1/ojp-relais'].includes(chemin)) return route.fulfill({ status: 404, headers: cors, body: '' });
+        if(mappySeul&&['/functions/v1/sncf-relais','/functions/v1/tarif-ter'].includes(chemin)){
+          bilan.mappy[chemin.endsWith('/sncf-relais')?'blockedSncf':'blockedTer']++;
+          return route.fulfill({status:503,headers:cors,contentType:'application/json',body:'{"erreur":"Diagnostic Mappy uniquement"}'});
+        }
         const x = await fetch(URL_BASE + chemin, { method: 'POST', headers: { ...entetes, 'content-type': chemin.endsWith('/ojp-relais') ? 'application/xml' : 'application/json' }, body: q.postData() }).catch(() => null);
         const code = x ? x.status : 502; bilan.relais[code] = (bilan.relais[code] || 0) + 1;
         const nomRelais=chemin.split('/').pop();
@@ -157,9 +171,10 @@ async function main() {
       const gardees = new Set(await premiere.evaluate(a => window.__prixFiltrer(a), { missions, reglages: r, home }));
       const file = missions.filter(m => gardees.has(m.platform + '|' + m.external_id) && maPart(m))
         .map(m => ({ m, sig: signature(m, home, carte, marche, cartes, trottinette), l: connues.get(m.platform + '|' + m.external_id) }))
-        .filter(x => aRefaire(x.l, x.sig, Date.now()))
+        .filter(x => mappySeul || aRefaire(x.l, x.sig, Date.now()))
         // Jamais calculées d'abord, les plus récentes en tête.
-        .sort((a, b) => Number(!!a.l) - Number(!!b.l) || Date.parse(b.m.first_seen_at) - Date.parse(a.m.first_seen_at));
+        .sort((a, b) => Number(!!a.l) - Number(!!b.l) || Date.parse(b.m.first_seen_at) - Date.parse(a.m.first_seen_at))
+        .slice(0,mappySeul?3:undefined);
       bilan.filtrees += gardees.size; bilan.aCalculer += file.length;
       const jonctionsActives = process.env.PRIX_JONCTIONS_ACTIF === '1';
       const reserveJonctions = jonctionsActives ? Math.min(600000, Math.floor(Math.max(0, limiteCompte - Date.now()) / 2)) : 0;
@@ -167,7 +182,7 @@ async function main() {
         while (file.length && Date.now() < (jonctionsActives ? limiteCompte - reserveJonctions - 200000 : debut + DUREE_MAX)) {
           const { m, sig } = file.shift();
           try {
-            const billets = await Promise.race([page.evaluate(a => window.__prixChercher(a), { mission: m, home, carte, cartes, marche, trottinette }),
+            const billets = await Promise.race([page.evaluate(a => window.__prixChercher(a), { mission: m, home, carte, cartes, marche, trottinette, mappySeul }),
               new Promise((_, ko) => setTimeout(() => ko(new Error('trop long')), 200000).unref())]);
             for (const [c, d] of Object.entries(billets.diag || {})) { const k = bilan.cotes[c] = bilan.cotes[c] || { cherches: 0, sansTrajet: 0, sansPrix: 0, avecPrix: 0 }; k.cherches++; k[!d.trajets ? 'sansTrajet' : !d.prix ? 'sansPrix' : 'avecPrix']++; }
             if (lectureSeule) {
@@ -184,6 +199,7 @@ async function main() {
             billets.ref = { debut: m.pickup_start, fin: m.delivery_end || m.delivery_start || null, lat: home.lat, lng: home.lng, carte, cartes, marche, trottinette };
             await ecrire({ user_id: r.user_id, platform: m.platform, external_id: String(m.external_id), signature: sig, billets, calcule_le: new Date().toISOString() });
             connues.set(m.platform+'|'+m.external_id,{signature:sig,billets,calcule_le:new Date().toISOString()});
+            bilan.mappy.quotesMissions+=(billets.mappyQuotes||[]).length;
             bilan.calculees++; if (billets.aller || billets.retour) bilan.avecPrix++;
             const {junctionTicket: normaliserBillet}=require('./junction-ticket.cjs');
             const allerVerifie=normaliserBillet(billets.aller).verified, retourVerifie=normaliserBillet(billets.retour).verified;
@@ -222,10 +238,10 @@ async function main() {
               const sig=junctionKey({userId:r.user_id,first:m,second:next,cards:cartes|| (carte?[{code:carte}]:[]),walkMaxKm:marche,scooter:trottinette,earliestDeparture:new Date(finish).toISOString(),latestArrival:next.pickup_end||next.pickup_start});
               if(!sig){bilan.jonctionsSignatureInvalide=(bilan.jonctionsSignatureInvalide||0)+1;continue;}
               const previous=cache.get(pair(m,next));
-              if(!aRefaire(previous,sig,Date.now()) && previous?.billets?.comparaisonTransport?.version===3){bilan.jonctionsCache=(bilan.jonctionsCache||0)+1;continue;}
+              if(!mappySeul && !aRefaire(previous,sig,Date.now()) && previous?.billets?.comparaisonTransport?.version===3){bilan.jonctionsCache=(bilan.jonctionsCache||0)+1;continue;}
               bilan.jonctionsRecherchees=(bilan.jonctionsRecherchees||0)+1;
               try {
-                let timer; const billets=await Promise.race([jp.evaluate(a=>window.__prixChercher(a),{mission:m,nextMission:next,onlyJunction:true,home,carte,cartes,marche,trottinette}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('junction timeout')),200000);})]).finally(()=>clearTimeout(timer));
+                let timer; const billets=await Promise.race([jp.evaluate(a=>window.__prixChercher(a),{mission:m,nextMission:next,onlyJunction:true,home,carte,cartes,marche,trottinette,mappySeul}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('junction timeout')),200000);})]).finally(()=>clearTimeout(timer));
                 const fresh=m=>{const x=connues.get(m.platform+'|'+m.external_id);return x&&!aRefaire(x,signature(m,home,carte,marche,cartes,trottinette),Date.now())?x.billets:{};};
                 const a=fresh(m),b=fresh(next);
                 const direct=[a.aller,billets.jonction,b.retour].map(junctionTicket);
@@ -242,6 +258,7 @@ async function main() {
                 }
                 const response=lectureSeule?{ok:true}:await fetch(URL_BASE+'/rest/v1/prix_transports_jonctions?on_conflict=user_id,first_platform,first_external_id,second_platform,second_external_id',{method:'POST',headers:{...entetes,prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:r.user_id,first_platform:m.platform,first_external_id:String(m.external_id),second_platform:next.platform,second_external_id:String(next.external_id),signature:sig,billets,calcule_le:new Date().toISOString()})});
                 if(!response.ok)throw Error('junction write '+response.status);
+                bilan.mappy.quotesJonctions+=(billets.mappyQuotes||[]).length;
                 bilan.jonctions=(bilan.jonctions||0)+1;
               } catch (_) {bilan.erreursJonctions=(bilan.erreursJonctions||0)+1;await jp.close().catch(()=>{});if(Date.now()>limiteCompte-200000)break outer;jp=await ouvrir();}
             }

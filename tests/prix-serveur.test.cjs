@@ -60,3 +60,16 @@ test('mission with incomplete fare budget is eligible for retry after three hour
  assert.equal(retry(row,'same',now),false);
  assert.equal(retry({...row,billets:{...row.billets,tarifsIncomplets:true}},'same',now),true);
 });
+
+test('diagnostic Mappy réel : lecture seule, SNCF direct et comparateur TER désactivés',()=>{
+ const workflow=lire('.github/workflows/test-live-junctions.yml'),source=lire('server/prix-serveur/page.js');
+ assert.match(workflow,/PRIX_LECTURE_SEULE: '1'/);
+ assert.match(workflow,/PRIX_MAPPY_ACTIF: '1'/);
+ assert.match(workflow,/PRIX_MAPPY_SEUL: '1'/);
+ assert.match(job,/mappySeul&&\(!lectureSeule\|\|process\.env\.PRIX_MAPPY_ACTIF!=='1'\)/);
+ const block=job.indexOf("if(mappySeul&&['/functions/v1/sncf-relais','/functions/v1/tarif-ter'].includes(chemin))");
+ assert.ok(block>=0&&block<job.indexOf('const x = await fetch(URL_BASE + chemin'));
+ assert.match(source,/const p=mappySeul\?null:await within\(\(\)=>Hub\.completeTerPrice/);
+ assert.match(job,/bilan\.mappy\.quotesMissions/);
+ assert.match(job,/bilan\.mappy\.quotesJonctions/);
+});
