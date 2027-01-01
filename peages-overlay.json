@@ -38,7 +38,9 @@
     "Google Maps (resolution de lieu, 4 nov. 2026) : Péage d'Auriol, Péage de Tonnay-Charente, Péage de Cabariot (dessert le trafic Rochefort, A837)",
     "OpenStreetMap (verification de lieu, 4 nov. 2026) : noeuds highway=toll_gantry, name=\"Chambourcy\", operator=\"SAPN\" sur A14 (deux portiques, sens Paris et sens Caen)",
     "ESCOTA Guide des tarifs 2026 (grille complete A8/A52/A57/A50/A51, fournie localement par Laurent, extraite et verifiee contre 123 relations deja PROUVE sans aucune divergence)",
-    "https://www.atmb.com/app/uploads/2026/01/01_15_2026_Revision-tarifs-1.pdf (flyer officiel ATMB, grille Le Fayet-Gaillard + Annemasse-Chatillon-en-Michaille, applicable 1er fevrier 2026, lu visuellement)"
+    "https://www.atmb.com/app/uploads/2026/01/01_15_2026_Revision-tarifs-1.pdf (flyer officiel ATMB, grille Le Fayet-Gaillard + Annemasse-Chatillon-en-Michaille, applicable 1er fevrier 2026, lu visuellement)",
+    "https://www.atmb.com/telepeage-tarifs/les-tarifs-au-tunnel-du-mont-blanc-pour-les-vehicules-legers/",
+    "https://www.sftrf.fr/wp-content/uploads/2026/12/Tarifs_tunnel_2027_FR.pdf"
   ],
   "barrieres": [
     {
@@ -1030,37 +1032,37 @@
       "id": "o77",
       "b": "tunnel-mont-blanc-fr",
       "c": 1,
-      "a": 55.5,
+      "a": 57.1,
       "s": "PROUVE",
-      "f": "2026-01-01",
-      "u": 7
+      "f": "2027-01-01",
+      "u": 38
     },
     {
       "id": "o78",
       "b": "tunnel-mont-blanc-fr",
       "c": 2,
-      "a": 73.4,
+      "a": 75.5,
       "s": "PROUVE",
-      "f": "2026-01-01",
-      "u": 7
+      "f": "2027-01-01",
+      "u": 38
     },
     {
       "id": "o79",
       "b": "tunnel-frejus-fr",
       "c": 1,
-      "a": 55.5,
+      "a": 57.1,
       "s": "PROUVE",
-      "f": "2026-01-01",
-      "u": 8
+      "f": "2027-01-01",
+      "u": 39
     },
     {
       "id": "o80",
       "b": "tunnel-frejus-fr",
       "c": 2,
-      "a": 73.4,
+      "a": 75.5,
       "s": "PROUVE",
-      "f": "2026-01-01",
-      "u": 8
+      "f": "2027-01-01",
+      "u": 39
     },
     {
       "id": "o81",
