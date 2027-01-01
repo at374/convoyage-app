@@ -3293,6 +3293,21 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       document.querySelectorAll('[data-renta]').forEach(z => { const m = (etat.missions || []).find(x => missionTiming(x).key === z.dataset.renta); if (m && billetsDuServeur(m)) z.innerHTML = tuilesRenta(rentaReelle(m, renta(m)), m, renta(m)); });
     } catch (e) { prixServeurLu = Date.now() - 120000; }
   }
+  async function lireJonctionServeur(first,second) {
+    const compte=comptePrix(); if(!compte||!api?.connecte||!first||!second)return null;
+    const eq=v=>encodeURIComponent('eq.'+String(v));
+    const q='prix_transports_jonctions?select=billets,calcule_le&first_platform='+eq(first.platform)+'&first_external_id='+eq(first.external_id)+'&second_platform='+eq(second.platform)+'&second_external_id='+eq(second.external_id)+'&limit=1';
+    try {
+      const rows=await api.requete(q); if(comptePrix()!==compte||!Array.isArray(rows))return null;
+      const row=rows[0], b=row?.billets, r=b?.refJonction, c=b?.comparaisonTransport;
+      if(!r||c?.version!==3||!(Date.now()-Date.parse(row.calcule_le)<3*3600000))return null;
+      const same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+      if(!Object.entries(r.first).every(([k,v])=>k==='external_id'?String(first[k])===v:same(first[k],v))||!Object.entries(r.second).every(([k,v])=>k==='external_id'?String(second[k])===v:same(second[k],v)))return null;
+      const h=domicileRenta(); if(!h||!Number.isFinite(h.lat)||Math.abs(h.lat-r.home.lat)>0.005||Math.abs((h.lon??h.lng)-r.home.lng)>0.005)return null;
+      if(!same(r.carte,window.CP_CARTE_SNCF?.())||!same(r.cartes,Array.isArray(etat.reglages?.cartes_sncf)?etat.reglages.cartes_sncf:null)||r.marche!==limitesAcces().pied||!same(r.trottinette,trotSession()))return null;
+      return c;
+    } catch (_) {return null;}
+  }
   // Ce que le téléphone a cherché passe devant, le serveur complète les côtés qu'il n'a pas.
   const billetsAuto = m => {
     const t = billetsTel(m), s = billetsDuServeur(m);
@@ -4109,6 +4124,16 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         const heading=document.createElement('h3');heading.textContent=label;
         const path=document.createElement('p');path.className='cp-transport-route';path.textContent=route;
         section.append(heading,path);transportDestinations[key]=section;panel.appendChild(section);
+        if(key==='Jonction'&&next){
+          const compte=comptePrix();
+          lireJonctionServeur(m,cibleJonction||next).then(c=>{
+            if(!c||!section.isConnected||comptePrix()!==compte)return;
+            const p=document.createElement('p');p.className='cp-transport-route';
+            const euros=n=>Number.isSafeInteger(n)?(n/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}):'non confirmé';
+            p.textContent='Comparaison serveur : direct '+euros(c.directCents)+' · via domicile '+euros(c.viaHomeCents)+' · économie '+euros(c.economieTransportCents)+' · marche '+(c.directWalkMeters??'inconnue')+' m'+(c.directWalkEligible===false?' (plafond dépassé)':'')+' · hors nuitées et frais de mission';
+            path.after(p);
+          });
+        }
         if(typeof pliable==='function')pliable(section,heading);
         const refreshDirection=document.createElement('button');
         refreshDirection.type='button';refreshDirection.className='second cp-transport-refresh';
