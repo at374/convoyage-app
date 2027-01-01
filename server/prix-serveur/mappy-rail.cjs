@@ -169,6 +169,14 @@ if(require.main===module){
  a.equal(candidates[0].journey.legs[0].departure,'2027-01-02T08:20:00.000Z');a.equal(candidates[0].quote.cents,2590);
  for(const wrong of [{...offer,connections:1},{...offer,description:'en car TER'},{...offer,departure:'2027-01-03-09-20'},{...offer,arrivalTime:'08:10'},{...offer,cardCode:'liberte'},{...offer,stationIdentity:{originUic:rows[3].uic,destinationUic:rows[2].uic}}])a.equal(directMappyJourneys([wrong],plan,rows).length,0);
  a.equal(directMappyJourneys([offer],{...plan,arriveBy:true,when:Date.parse('2027-01-02T10:00:00+01:00')},rows).length,0);
+ const connectionStats={};
+ a.equal(directMappyJourneys([{...offer,connections:1}],plan,rows,Date.now(),connectionStats).length,0);
+ a.equal(connectionStats.directRejectConnections,1);
+ a.equal(connectionStats.connectionEndpointsAndWindowEligible,1);
+ const lateConnectionStats={};
+ a.equal(directMappyJourneys([{...offer,connections:1}],{...plan,arriveBy:true,when:Date.parse('2027-01-02T10:00:00+01:00')},rows,Date.now(),lateConnectionStats).length,0);
+ a.equal(lateConnectionStats.directRejectWindow,1);
+ a.equal(lateConnectionStats.connectionEndpointsAndWindowEligible,undefined);
  a.equal(parisInstant('2027-03-28','02:15'),null);a.equal(parisInstant('2027-10-31','02:15'),null);
  (async()=>{
   let calls=0;const stats={};const execute=createMappyRailSearch({rows,searcher:async(_,q)=>{calls++;a.deepEqual(Object.keys(q).sort(),['date','destination','origin','prefill','signal','time']);return [offer];}});
