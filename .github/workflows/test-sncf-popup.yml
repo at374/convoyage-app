@@ -1,0 +1,33 @@
+name: SNCF reservation popup diagnostic
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['.github/workflows/test-sncf-popup.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const p=await b.newPage({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width:1440,height:1000}});
+              await p.goto('https://fr.mappy.com/itineraire#/train/Annecy%20Gare/Lyon%20Part-Dieu/train',{waitUntil:'domcontentloaded'});
+              await p.waitForTimeout(8000);
+              const tip=p.locator('.ReactModal__Overlay:visible').filter({hasText:'Le saviez-vous ?'});
+              if(await tip.locator('button:visible').count()===1)await tip.locator('button:visible').click();
+              const a=p.getByText('Réserver',{exact:true}).filter({visible:true}).first();await a.waitFor({timeout:20000});const [q]=await Promise.all([p.waitForEvent('popup',{timeout:20000}),a.click()]);await q.waitForLoadState('domcontentloaded');await q.waitForTimeout(10000);console.log('SNCF URL',q.url());console.log('SNCF PAGE',(await q.locator('body').innerText()).slice(0,20000));console.log('CONTROLS',await q.locator('button:visible,input:visible,select:visible').evaluateAll(es=>es.map(e=>({text:e.innerText,aria:e.getAttribute('aria-label'),placeholder:e.getAttribute('placeholder')}))));return;
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
