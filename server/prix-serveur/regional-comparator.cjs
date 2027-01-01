@@ -1,4 +1,5 @@
 'use strict';
+const {cardsFromSettings}=require('./cartes-reglages.cjs');
 const {rate}=require('./national-ter-2027.cjs');
 const {hdfRate}=require('./hdf-card-rules.cjs');
 const {estimateFluo}=require('./fluo-card-rules.cjs');
@@ -26,11 +27,14 @@ function compare(trip,cards=[]){
  const estimates=cards.map(c=>estimate({...trip,card:c.code})).filter(Boolean).sort((a,b)=>a.cents-b.cents);
  return {estimates,bestEstimate:estimates[0]??null};
 }
-module.exports={estimate,compare};
+function compareForConvoyeur(trip,settings){return compare(trip,cardsFromSettings(settings,trip.date));}
+module.exports={estimate,compare,compareForConvoyeur};
 if(require.main===module){
  const a=require('node:assert/strict'),t={serviceType:'TER',service:'TER',travelClass:2,fromRegion:'hdf',toRegion:'hdf',scope:'intraregional_hdf',date:'2027-01-02',normalFareCents:2600,baseType:'official_normal_fare'};
  a.equal(compare(t,[{code:'avantage_adulte'},{code:'hdf_ter'}]).bestEstimate.cents,1300);
  a.equal(compare({...t,baseType:'mappy'},[{code:'hdf_ter'}]).bestEstimate,null);
  a.equal(compare(t,[{code:'hdf_ter'}]).bestEstimate.verified,false);
+ a.equal(compareForConvoyeur(t,{cartes_sncf:[{code:'hdf_ter',validUntil:'2026-12-31'},{code:'avantage_adulte'}]}).bestEstimate.cents,1950);
+ a.equal(compareForConvoyeur(t,{carte_sncf:'hdf_ter',cartes_sncf:[]}).bestEstimate,null);
  console.log('Regional comparator tests passed');
 }
