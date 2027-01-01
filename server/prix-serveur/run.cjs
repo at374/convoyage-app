@@ -1,10 +1,12 @@
 'use strict';
+const {mappySearchTime}=require('./mappy-window.cjs');
 const mappyCache=new Map();
 let mappyQueue=Promise.resolve();
 function cachedMappy(browser,a){
- const key=JSON.stringify([a.origin,a.destination,a.date,a.time]);
+ const time=mappySearchTime(a.time,!!a.train);
+ const key=JSON.stringify([a.origin,a.destination,a.date,time]);
  const old=mappyCache.get(key);if(old&&old.until>Date.now())return old.promise;
- const promise=mappyQueue.then(()=>require('./mappy-search.cjs').searchMappyExact(browser,{origin:a.origin,destination:a.destination,date:a.date,time:a.time}));
+ const promise=mappyQueue.then(()=>require('./mappy-search.cjs').searchMappyExact(browser,{origin:a.origin,destination:a.destination,date:a.date,time}));
  mappyQueue=promise.catch(()=>{});
  const entry={until:Date.now()+15*60000,promise};mappyCache.set(key,entry);
  promise.then(rows=>{if(!rows.length&&mappyCache.get(key)===entry)mappyCache.delete(key);},()=>{if(mappyCache.get(key)===entry)mappyCache.delete(key);});
