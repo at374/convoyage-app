@@ -81,7 +81,7 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
  let cardsVisible=true;
  await cards.first().waitFor({state:'visible',timeout:15000}).catch(()=>{cardsVisible=false;});
  if(!cardsVisible)console.log('MAPPY_EMPTY_DIAG',JSON.stringify({origin,destination,date,time,url:p.url(),cardCount:await cards.count(),body:(await p.locator('body').innerText().catch(()=> '')).slice(0,6000)}));
- const offers=[];
+ const offers=[];let detailCaptured=false;
  for(let i=0,n=Math.min(await cards.count(),Math.max(1,Math.min(30,Number(maxOffers)||12)));i<n;i++){
  const card=cards.nth(i),link=card.locator('a[href*="price="]').first();
  if(!await link.count())await card.click({timeout:5000}).catch(()=>{});
@@ -96,28 +96,20 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
  for(const href of await card.getByRole('link',{name:'Réserver',exact:true}).evaluateAll(es=>es.map(e=>e.href))){
   const candidate=parseMappyCard(description,href,date);
   if(candidate&&!offers.some(x=>['departure','arrivalTime','connections','cents','origin','destination','originName','destinationName'].every(k=>x[k]===candidate[k])))offers.push(candidate);
+  if(candidate&&candidate.connections>0&&!detailCaptured&&process.env.MAPPY_CARD_DIAG==='1'){
+   const detail=card.getByRole('button',{name:'Voir détails',exact:true});
+   if(await detail.count()===1){
+    detailCaptured=true;
+    try{
+     console.log('MAPPY_CONNECTION_TARGET',JSON.stringify({departure:candidate.departure,arrivalTime:candidate.arrivalTime,cents:candidate.cents}));
+     await detail.click({timeout:5000});await p.waitForTimeout(1500);
+     console.log('MAPPY_CONNECTION_DETAILS',JSON.stringify({url:p.url(),text:(await p.locator('body').innerText()).slice(0,12000)}));
+     await p.goBack({waitUntil:'domcontentloaded',timeout:10000});await dismissMappyOverlays(p);
+    }catch(e){console.log('MAPPY_CONNECTION_DETAILS_ERROR',String(e.message||e).slice(0,300));}
+   }
+  }
  }
 
- }
- if(process.env.MAPPY_CARD_DIAG==='1'){
-  const target=offers.find(o=>o.connections>0);
- let detail=null;
- if(target){
-  for(const card of await cards.all()){
-   const desc=await card.innerText().catch(()=> '');
-   for(const href of await card.getByRole('link',{name:'Réserver',exact:true}).evaluateAll(es=>es.map(e=>e.href))){
-    const candidate=parseMappyCard(desc,href,date);
-    if(candidate&&['departure','arrivalTime','connections','cents','origin','destination','originName','destinationName'].every(k=>candidate[k]===target[k])){
-     detail=card.getByRole('button',{name:'Voir détails',exact:true});break;
-    }
-   }
-   if(detail)break;
-  }
-  if(!detail)console.log('MAPPY_CONNECTION_TARGET_MISSING',JSON.stringify({departure:target.departure,arrivalTime:target.arrivalTime,cents:target.cents}));
- }
-  if(detail&&await detail.count()===1){
-   try{console.log('MAPPY_CONNECTION_TARGET',JSON.stringify({departure:target.departure,arrivalTime:target.arrivalTime,cents:target.cents}));await detail.click({timeout:5000});await p.waitForTimeout(1500);console.log('MAPPY_CONNECTION_DETAILS',JSON.stringify({url:p.url(),text:(await p.locator('body').innerText()).slice(0,12000)}));}catch(e){console.log('MAPPY_CONNECTION_DETAILS_ERROR',String(e.message||e).slice(0,300));}
-  }
  }
  if(cardsVisible&&!offers.length)console.log('MAPPY_UNPARSED_DIAG',JSON.stringify({origin,destination,date,time,cardCount:await cards.count(),cards:(await cards.allTextContents()).slice(0,5).map(s=>s.slice(0,1000))}));
  return offers.map(offer=>({...offer,stationIdentity:identifyOffer(offer,stations)}));
