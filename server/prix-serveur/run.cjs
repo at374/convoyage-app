@@ -169,8 +169,8 @@ async function main() {
       const file = missions.filter(m => gardees.has(m.platform + '|' + m.external_id) && maPart(m))
         .map(m => ({ m, sig: signature(m, home, carte, marche, cartes, trottinette), l: connues.get(m.platform + '|' + m.external_id) }))
         .filter(x => mappySeul || aRefaire(x.l, x.sig, Date.now()))
-        // Jamais calculées d'abord, les plus récentes en tête.
-        .sort((a, b) => Number(!!a.l) - Number(!!b.l) || Date.parse(b.m.first_seen_at) - Date.parse(a.m.first_seen_at))
+        // Jamais calculées d'abord, puis les calculs les plus anciens pour éviter la famine.
+        .sort((a, b) => Number(!!a.l) - Number(!!b.l) || (Date.parse(a.l?.calcule_le) || 0) - (Date.parse(b.l?.calcule_le) || 0) || Date.parse(b.m.first_seen_at) - Date.parse(a.m.first_seen_at))
         .slice(0,mappySeul?mappyMissionLimit:undefined);
       bilan.filtrees += gardees.size; bilan.aCalculer += file.length;
       const jonctionsActives = process.env.PRIX_JONCTIONS_ACTIF === '1';
