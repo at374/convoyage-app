@@ -54,6 +54,12 @@ const GRIDS=[
  {"network":"monRéZO Creusot Montceau","operatorPattern":"^monr[ée]zo(?: \\((?:Le )?Creusot(?:[ –-]+Montceau(?:-les-Mines)?)?\\))?$","modes":["Bus"],"excludeLines":"(?:TPMR|PMR|TAD|scolaire|TGV)","amount":1.2,"currency":"EUR","product":"Ticket unitaire, espèces ou application Némo, correspondances 1 h · tarif relu le 28/12/2026","validityMinutes":60,"validFrom":"2026-12-02","validUntil":"2027-01-31","source":"https://www.monrezo.org/tarifs-et-titres/","checkedAt":"2026-12-28","flat":true},
  {"network":"évolitY Montbéliard","operatorPattern":"^[ée]volity(?: \\(Montb[ée]liard\\))?$","modes":["Bus"],"excludeLines":"(?:TPMR|PMR|TAD|scolaire|access)","amount":1,"currency":"EUR","product":"Pass 1 voyage numérique, correspondances 1 h","validityMinutes":60,"validFrom":"2026-01-01","validUntil":"2026-12-31","source":"https://www.sncf-connect.com/catalogue/description/reseau-evolity","checkedAt":"2026-12-02","flat":true},
  {"network":"Optymo Belfort","operatorPattern":"^Optymo(?: \\(Belfort\\))?$","modes":["Bus"],"excludeLines":"(?:TPMR|PMR|TAD|scolaire)","amount":1.2,"currency":"EUR","product":"Ticket numérique 1 trajet via SNCF Connect, valable 1 h","validityMinutes":60,"validFrom":"2026-12-02","validUntil":"2026-12-31","source":"https://www.sncf-connect.com/catalogue/description/reseau-optymo","checkedAt":"2026-12-02","flat":true},
+{"network":"Twisto Caen","operatorPattern":"^Twisto(?: Caen| \\(Caen la mer\\))?$","modes":["Bus","Tram"],"excludeLines":"(?:TAD|TPMR|PMR|scolaire)","amount":1.6,"currency":"EUR","product":"Ticket 1 heure, correspondances illimitées pendant l’heure (Twisto et Nomad dans Caen la mer) · tarif relu le 02/01/2027","validityMinutes":60,"validFrom":"2027-01-01","validUntil":"2027-01-31","source":"https://www.sncf-connect.com/catalogue/description/reseau-twisto","checkedAt":"2027-01-02","flat":true},
+{"network":"Fil Bleu Tours","operatorPattern":"^Fil Bleu(?: \\(Tours(?: Métropole)?\\)| Tours)?$","modes":["Bus","Tram"],"excludeLines":"(?:TAD|TPMR|PMR|scolaire)","amount":1.6,"currency":"EUR","product":"Ticket 1 voyage, 1 h correspondances incluses · tarif relu le 02/01/2027","validityMinutes":60,"validFrom":"2027-01-01","validUntil":"2027-01-31","source":"https://www.sncf-connect.com/catalogue/description/reseau-filbleu","checkedAt":"2027-01-02","flat":true},
+{"network":"Agglobus Bourges","operatorPattern":"^Agglobus(?: \\(Bourges\\)| Bourges)$","modes":["Bus"],"excludeLines":"(?:TAD|TPMR|PMR|scolaire)","amount":0,"currency":"EUR","product":"Réseau gratuit pour tous, sans titre · tarif relu le 02/01/2027","validityMinutes":null,"validFrom":"2027-01-01","validUntil":"2027-01-31","source":"https://www.sncf-connect.com/catalogue/description/reseau-agglobus","checkedAt":"2027-01-02","flat":true},
+{"network":"Setram Le Mans","operatorPattern":"^SETRAM(?: \\(Le Mans Métropole\\)| Le Mans)?$|^Setram(?: Le Mans)?$","modes":["Bus","Tram"],"excludeLines":"(?:TAD|TPMR|PMR|scolaire)","amount":1.5,"currency":"EUR","product":"Ticket 1 voyage, valable 1 h après la 1re validation · tarif relu le 02/01/2027","validityMinutes":60,"validFrom":"2027-01-01","validUntil":"2027-01-31","source":"https://www.sncf-connect.com/catalogue/description/reseau-setram","checkedAt":"2027-01-02","flat":true},
+{"network":"Tanlib Niort","operatorPattern":"^(?:CA du Niortais \\(bus\\)|Tanlib(?: \\(Niort\\)| Niort)?)$","modes":["Bus"],"excludeLines":"(?:TAD|TPMR|PMR|scolaire)","amount":0,"currency":"EUR","product":"Réseau gratuit pour tous, sans titre · tarif relu le 02/01/2027","validityMinutes":null,"validFrom":"2027-01-01","validUntil":"2027-01-31","source":"https://www.sncf-connect.com/catalogue/description/reseau-tanlib","checkedAt":"2027-01-02","flat":true},
+{"network":"DK'Bus Dunkerque","operatorPattern":"^DK[’']?Bus(?: \\(Dunkerque\\)| Dunkerque)?$","modes":["Bus"],"excludeLines":"(?:TAD|TPMR|PMR|scolaire)","amount":0,"currency":"EUR","product":"Réseau gratuit pour tous, sans titre · tarif relu le 02/01/2027","validityMinutes":null,"validFrom":"2027-01-01","validUntil":"2027-01-31","source":"https://www.sncf-connect.com/catalogue/description/reseau-dkbus","checkedAt":"2027-01-02","flat":true},
 {"network":"Optymo Belfort","operatorPattern":"^Optymo(?: \\(Belfort\\))?$","modes":["Bus"],"excludeLines":"(?:TPMR|PMR|TAD|scolaire)","amount":1.2,"currency":"EUR","product":"Ticket numérique 1 trajet via SNCF Connect, valable 1 h · tarif relu le 01/01/2027","validityMinutes":60,"validFrom":"2027-01-01","validUntil":"2027-01-31","source":"https://www.sncf-connect.com/catalogue/description/reseau-optymo","checkedAt":"2027-01-01","flat":true},
  {"network":"Moova Vesoul","operatorPattern":"^Moova \\(Vesoul\\)$","modes":["Bus"],"excludeLines":"(?:flexo|access|tad|scolaire)","amount":1,"currency":"EUR","product":"Ticket unité, correspondances 1 h · tarif relu le 28/12/2026","validityMinutes":60,"validFrom":"2026-12-02","validUntil":"2027-01-31","source":"https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/moova-ticket-unite/303","checkedAt":"2026-12-28","flat":true},
  {"network":"ECLA Mobilités","operatorPattern":"^(?:Tallis|ECLA(?: Mobilit[ée]s)?) \\(Lons(?:-le-Saunier)?\\)$","modes":["Bus"],"includeLines":"^(?:[1-4]|Navette urbaine|TAD urbain)$","amount":1.5,"currency":"EUR","product":"Pass 1 voyage urbain, correspondances 1 h · tarif relu le 28/12/2026","validityMinutes":60,"validFrom":"2026-12-02","validUntil":"2027-01-31","source":"https://www.ecla-mobilites.fr/tarifs/titres-et-tarifs/tous-les-titres/","checkedAt":"2026-12-28","flat":true},
@@ -553,6 +559,34 @@ const L274={validFrom:'2026-12-13',validUntil:'2027-12-11',checkedAt:'2026-12-25
  geneva:['6621','6623','6634'],
  zone:{'74128':1,'74241':2,'74304':2,'74311':2,'74042':3,'74276':4,'74183':4,'74256':5},
  price:{1:[4.60,5.00],2:[6.00,6.50],3:[6.40,8.20],4:[7.50,8.30],5:[11.40,14.70]}};
+// Transaltitude (cars Région, lignes de stations de l'Isère) : tarifs saison 2026-2027 publiés station par station
+// sur transaltitude.fr (lus le 02/01/2027), uniquement entre la gare de départ (Grenoble gare routière, INSEE 38185,
+// ou Valence TGV, 26004) et la commune de la station. Prix retenu : plein tarif aller simple acheté sur le web
+// (en agence et à bord plus cher, indiqué dans la source). Arrêt intermédiaire ou trajet entre stations : aucun prix.
+const TRANSALTITUDE={validFrom:'2026-11-28',validUntil:'2027-04-25',checkedAt:'2027-01-02',
+ web:{oisans:[23.50,25.50,30],vercors:[18,20,25],valence:[33.50,35.50,40]},
+ lines:{TA2A:['38185',['38253'],'oisans','les-2-alpes'],TAAH:['38185',['38191'],'oisans','lalpe-dhuez'],
+  TAAU:['38185',['38020'],'oisans','auris-en-oisans'],TAOZ:['38185',['38289'],'oisans','oz-3300'],
+  TAVA:['38185',['38527'],'oisans','vaujany'],TAVR:['38185',['38550'],'oisans','villard-reculas'],
+  TAAG:['38185',['38264'],'vercors','alpe-du-grand-serre'],TAGV:['38185',['38186'],'vercors','gresse-en-vercors'],
+  TAME:['38185',['38225'],'vercors','autrans'],TALA:['38185',['38205'],'vercors','lans-en-vercors'],
+  TACO:['38185',['38548'],'vercors','villard-de-lans'],
+  TAVM:['26004',['38225','38205'],'valence','autrans'],TAVC:['26004',['38548','38129'],'valence','correncon-en-vercors']}};
+function transaltitudeFare(leg){
+ if(!leg||leg.kind==='walk'||leg.mode!=='Bus'||typeof leg.provider!=='string'||typeof leg.departure!=='string')return null;
+ if(!/^(?:REGION\s*-\s*)?cars\s+r[ée]gion\s+transaltitude$/i.test(leg.provider.trim()))return null;
+ const L=TRANSALTITUDE.lines[String(leg.line||'').trim().toUpperCase()];if(!L)return null;
+ const day=leg.departure.slice(0,10);if(day<TRANSALTITUDE.validFrom||day>TRANSALTITUDE.validUntil)return null;
+ const raw=leg.gtfsRaw||{},pick=(v,p)=>typeof v==='string'&&v?v:(p&&(p.stopId||p.stop_id||p.id))||null;
+ const code=id=>{const m=/^FR:(\d{5}):ZE:\d+:TRANSALTITUDE$/.exec(String(id||''));return m?m[1]:null;};
+ const a=code(pick(raw.from,leg.fromPoint)),b=code(pick(raw.to,leg.toPoint));if(!a||!b)return null;
+ const [origine,stations,groupe,page]=L;
+ if(!((a===origine&&stations.includes(b))||(b===origine&&stations.includes(a))))return null;
+ const [web,agence,bord]=TRANSALTITUDE.web[groupe];
+ const url='https://www.transaltitude.fr/fr/station/'+page+'/';
+ return {amount:web,currency:'EUR',network:'Transaltitude · '+(origine==='26004'?'Valence TGV':'Grenoble')+' ↔ station',validityMinutes:null,
+  source:'Transaltitude · aller simple plein tarif sur le web, saison 2026-2027 (en agence '+agence.toFixed(2).replace('.',',')+' €, à bord '+bord+' €) · '+url+' (vérifié le '+TRANSALTITUDE.checkedAt+')'};
+}
 function line274Fare(leg){
  if(!leg||leg.kind==='walk'||leg.mode!=='Bus'||typeof leg.provider!=='string'||typeof leg.departure!=='string')return null;
  if(!/^cars\s*r[ée]gion\s*haute[- ]savoie$/i.test(leg.provider.trim())||String(leg.line||'').trim()!=='274')return null;
@@ -869,6 +903,7 @@ function fareFor(leg,grids){
  const l272=line272Fare(leg);if(l272)return l272;
  const gex=paysDeGexFare(leg);if(gex)return gex;
  const l274=line274Fare(leg);if(l274)return l274;
+ const tal=transaltitudeFare(leg);if(tal)return tal;
  const lm230=lemanMultizone230Fare(leg);if(lm230)return lm230;
  const z10=zone10Fare(leg);if(z10)return z10;
  const idf=idfRailFare(leg);if(idf)return idf;
