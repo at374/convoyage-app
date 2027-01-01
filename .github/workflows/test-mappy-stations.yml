@@ -24,7 +24,8 @@ jobs:
             try {
               const p=await b.newPage({locale:'fr-FR'});
               const guard=()=>{if(new URL(p.url()).hostname!=='fr.mappy.com')throw Error('Unexpected navigation: '+p.url());};
-              await p.goto('https://fr.mappy.com/itineraire/train',{waitUntil:'domcontentloaded'});
+              await p.goto('https://fr.mappy.com/itineraire#/train',{waitUntil:'domcontentloaded'});
+              await p.route('**/*',route=>{const req=route.request();const host=new URL(req.url()).hostname;if(req.isNavigationRequest() && req.frame()===p.mainFrame() && host!=='fr.mappy.com'){console.log('EXTERNAL_NAVIGATION_BLOCKED',host);return route.abort();}return route.continue();});
               const reject=p.getByRole('button',{name:/tout refuser|refuser tout|continuer sans accepter/i}).first();
               if(await reject.isVisible())await reject.click();
               await p.getByPlaceholder('Départ',{exact:true}).fill('Lyon Perrache');
@@ -40,6 +41,7 @@ jobs:
               const destination=p.getByRole('button',{name:/^Gare SNCF Grenoble\b/i});
               if(await destination.count()!==1)throw Error('Grenoble station suggestion not unique');
               await destination.click({timeout:15000});
+              console.log('AFTER_SELECTION',p.url());
               await p.waitForTimeout(3000);
               guard();
               console.log('URL',p.url());
