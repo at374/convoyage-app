@@ -165,6 +165,7 @@ async function main() {
       if (process.env.PRIX_JONCTIONS_ACTIF === '1' && Date.now()-debut < DUREE_MAX-200000) {
         const {junctionCandidates}=require('./junction-candidates.cjs');
         const {junctionKey}=require('./junction-key.cjs');
+        const {junctionTicket}=require('./junction-ticket.cjs');
         const eligible=missions.filter(m=>gardees.has(m.platform+'|'+m.external_id));
         let jp=await ouvrir();
         try {
@@ -179,6 +180,13 @@ async function main() {
               if(!sig||!aRefaire(cache.get(pair(m,next)),sig,Date.now()))continue;
               try {
                 let timer; const billets=await Promise.race([jp.evaluate(a=>window.__prixChercher(a),{mission:m,nextMission:next,onlyJunction:true,home,carte,cartes,marche,trottinette}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('junction timeout')),200000);})]).finally(()=>clearTimeout(timer));
+                const fresh=m=>{const x=connues.get(m.platform+'|'+m.external_id);return x&&!aRefaire(x,signature(m,home,carte,marche,cartes,trottinette),Date.now())?x.billets:{};};
+                const a=fresh(m),b=fresh(next);
+                const direct=[a.aller,billets.jonction,b.retour].map(junctionTicket);
+                const viaHome=[a.aller,a.retour,b.aller,b.retour].map(junctionTicket);
+                const total=legs=>legs.every(l=>l.verified)?legs.reduce((s,l)=>s+l.cents,0):null;
+                const walk=legs=>legs.every(l=>l.walkMeters!==null)?legs.reduce((s,l)=>s+l.walkMeters,0):null;
+                billets.comparaisonTransport={directCents:total(direct),viaHomeCents:total(viaHome),directWalkMeters:walk(direct),viaHomeWalkMeters:walk(viaHome),horsNuitees:true,horsFraisMission:true};
                 const response=await fetch(URL_BASE+'/rest/v1/prix_transports_jonctions?on_conflict=user_id,first_platform,first_external_id,second_platform,second_external_id',{method:'POST',headers:{...entetes,prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:r.user_id,first_platform:m.platform,first_external_id:String(m.external_id),second_platform:next.platform,second_external_id:String(next.external_id),signature:sig,billets,calcule_le:new Date().toISOString()})});
                 if(!response.ok)throw Error('junction write '+response.status);
                 bilan.jonctions=(bilan.jonctions||0)+1;
