@@ -64,7 +64,8 @@ async function main() {
   const navigateur = await chromium.launch();
   const bilan = { comptes: 0, filtrees: 0, aCalculer: 0, calculees: 0, avecPrix: 0, erreurs: 0, relais: {}, services: {}, cotes: {} };
   try {
-    for (const r of reglages) {
+    for (const [indexCompte, r] of reglages.entries()) {
+      const limiteCompte = Date.now() + Math.max(0, DUREE_MAX - (Date.now() - debut)) / (reglages.length - indexCompte);
       const e = r.domicile_exact, lat = Number(e?.lat ?? r.domicile_lat), lng = Number(e?.lon ?? r.domicile_lng);
       // Sans domicile ou sans aucun filtre de lieu, rien n'est cherché.
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || !lat || !((r.filtre_zones || []).length || Number(r.filtre_pos_max_km) > 0)) continue;
@@ -141,9 +142,9 @@ async function main() {
         .sort((a, b) => Number(!!a.l) - Number(!!b.l) || Date.parse(b.m.first_seen_at) - Date.parse(a.m.first_seen_at));
       bilan.filtrees += gardees.size; bilan.aCalculer += file.length;
       const jonctionsActives = process.env.PRIX_JONCTIONS_ACTIF === '1';
-      const reserveJonctions = jonctionsActives ? Math.min(600000, Math.floor(DUREE_MAX / 2)) : 0;
+      const reserveJonctions = jonctionsActives ? Math.min(600000, Math.floor(Math.max(0, limiteCompte - Date.now()) / 2)) : 0;
       const ouvrier = async page => {
-        while (file.length && Date.now() - debut < DUREE_MAX - reserveJonctions - (jonctionsActives ? 200000 : 0)) {
+        while (file.length && Date.now() < (jonctionsActives ? limiteCompte - reserveJonctions - 200000 : debut + DUREE_MAX)) {
           const { m, sig } = file.shift();
           try {
             const billets = await Promise.race([page.evaluate(a => window.__prixChercher(a), { mission: m, home, carte, cartes, marche, trottinette }),
@@ -164,8 +165,8 @@ async function main() {
       const pages = [premiere]; while (pages.length < Math.min(PARALLELE, file.length)) pages.push(await ouvrir());
       await Promise.all(pages.map(ouvrier));
       // Experimental junction pass, after ordinary mission prices, opt-in only.
-      if (jonctionsActives && Date.now()-debut >= DUREE_MAX-200000) bilan.jonctionsSansTemps = (bilan.jonctionsSansTemps || 0) + 1;
-      if (jonctionsActives && Date.now()-debut < DUREE_MAX-200000) {
+      if (jonctionsActives && Date.now() >= limiteCompte-200000) bilan.jonctionsSansTemps = (bilan.jonctionsSansTemps || 0) + 1;
+      if (jonctionsActives && Date.now() < limiteCompte-200000) {
         bilan.phasesJonctions = (bilan.phasesJonctions || 0) + 1;
         const {junctionCandidates}=require('./junction-candidates.cjs');
         const {junctionKey}=require('./junction-key.cjs');
@@ -179,7 +180,7 @@ async function main() {
           outer: for(const m of eligible.filter(maPart)){
             const finish=await jp.evaluate(m=>Number(window.CPCalc.finMission(m)),m);
             for(const next of junctionCandidates(m,eligible,{finish})){
-              if(Date.now()-debut>DUREE_MAX-200000)break outer;
+              if(Date.now()>limiteCompte-200000)break outer;
               bilan.candidatsJonctions = (bilan.candidatsJonctions || 0) + 1;
               const sig=junctionKey({userId:r.user_id,first:m,second:next,cards:cartes|| (carte?[{code:carte}]:[]),walkMaxKm:marche,scooter:trottinette,earliestDeparture:new Date(finish).toISOString(),latestArrival:next.pickup_end||next.pickup_start});
               if(!sig)continue;
@@ -199,7 +200,7 @@ async function main() {
                 const response=await fetch(URL_BASE+'/rest/v1/prix_transports_jonctions?on_conflict=user_id,first_platform,first_external_id,second_platform,second_external_id',{method:'POST',headers:{...entetes,prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:r.user_id,first_platform:m.platform,first_external_id:String(m.external_id),second_platform:next.platform,second_external_id:String(next.external_id),signature:sig,billets,calcule_le:new Date().toISOString()})});
                 if(!response.ok)throw Error('junction write '+response.status);
                 bilan.jonctions=(bilan.jonctions||0)+1;
-              } catch (_) {bilan.erreursJonctions=(bilan.erreursJonctions||0)+1;await jp.close().catch(()=>{});if(Date.now()-debut>DUREE_MAX-200000)break outer;jp=await ouvrir();}
+              } catch (_) {bilan.erreursJonctions=(bilan.erreursJonctions||0)+1;await jp.close().catch(()=>{});if(Date.now()>limiteCompte-200000)break outer;jp=await ouvrir();}
             }
           }
         } finally {await jp.close().catch(()=>{});}
