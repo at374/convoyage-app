@@ -1,0 +1,104 @@
+'use strict';
+const {mappySearchTime}=require('./mappy-window.cjs');
+const {mappyQuoteSearchArgs,requestedMappyTrain,matchRequestedMappyFare}=require('./mappy-quote.cjs');
+const {matchFareByUic}=require('./mappy-match.cjs');
+const {searchMappyExact}=require('./mappy-search.cjs');
+const stations=require('./stations-sncf.json');
+// A Mappy search can contain several public train offers. Reuse an exact
+// match from any recent query before opening another browser page. A different
+// departure, destination, class or unverified transfer never inherits a fare.
+function createMappyCache({searcher=searchMappyExact,rows=stations,clock=Date.now,ttlMs=15*60000,maxEntries=500,maxRequestMs=90000,maxQueueMs=15000,minSearchMs=25000}={}){
+ const entries=new Map();let queue=Promise.resolve();
+ const count=(stats,key,n=1)=>{stats[key]=(stats[key]||0)+n;};
+ const remove=(key,entry)=>{if(entries.get(key)===entry)entries.delete(key);};
+ function exactCached(target,now){
+  if(!target)return null;
+  let latest=null;
+  for(const entry of entries.values()){
+   if(!entry.offers||entry.until<=now)continue;
+   const q=matchFareByUic(entry.offers,target);
+   if(q&&(!latest||q.observedAt>latest.observedAt))latest=q;
+  }
+  return latest;
+ }
+ function get(browser,a,stats={}){
+  const args=a.train?mappyQuoteSearchArgs(a,rows):{origin:a.origin,destination:a.destination,date:a.date,time:mappySearchTime(a.time,false)};
+  if(!args){count(stats,'invalidTarget');return Promise.resolve([]);}
+  const now=clock(),target=a.train?requestedMappyTrain(a,rows):null,prior=exactCached(target,now);
+  if(prior){count(stats,'reusedOffers');return Promise.resolve([prior]);}
+  const key=JSON.stringify([args.origin,args.destination,args.date,args.time]);
+  const clientBudget=Number.isFinite(a.budgetMs)?Math.max(0,Math.floor(a.budgetMs)):maxRequestMs;
+  const budget=Math.min(maxRequestMs,clientBudget),deadline=now+budget;
+  const old=entries.get(key);
+  if(old&&old.until>now){
+   count(stats,'cacheHits');
+   if(old.offers)return old.promise;
+   if(!budget){count(stats,'budgetTooShort');return Promise.resolve([]);}
+   // A repeat client may have less time available than the original caller.
+   // Return at its own deadline without cancelling the shared in-flight search.
+   let timer;return Promise.race([old.promise,new Promise(resolve=>{timer=setTimeout(()=>{count(stats,'clientDeadline');resolve([]);},budget);})]).finally(()=>clearTimeout(timer));
+  }
+  if(budget<minSearchMs){count(stats,'budgetTooShort');return Promise.resolve([]);}
+  const entry={until:now+ttlMs,promise:null,offers:null};
+  const promise=queue.then(async()=>{
+   const started=clock();
+   // An earlier queued search may have retrieved this exact train in the meantime.
+   const prior=exactCached(target,started);
+   if(prior){count(stats,'reusedOffers');return [prior];}
+   if(started-now>maxQueueMs){count(stats,'queueExpired');return [];}
+   if(deadline-started<minSearchMs){count(stats,'budgetTooShort');return [];}
+   count(stats,'searches');
+   const found=await searcher(browser,args,{rows,deadlineMs:deadline,onAttempt:x=>{
+    count(stats,'stationAttempts');
+    if(x.error)count(stats,x.timedOut?'deadlineExpired':'stationAttemptErrors');
+    else if(!x.observed?.length)count(stats,'noPublicOffers');
+    else if(!x.accepted)count(stats,'otherStations');
+   }});
+   const observedAt=clock();
+   const offers=(Array.isArray(found)?found:[]).map(o=>({...o,observedAt}));
+   count(stats,'exactStationOffers',offers.length);
+   if(offers.length){entry.offers=offers;entry.until=observedAt+ttlMs;}
+   return offers;
+  });
+  entry.promise=promise;entries.set(key,entry);queue=promise.catch(()=>{});
+  promise.then(offers=>{if(!entry.offers||!offers.length)remove(key,entry);},()=>{count(stats,'searchErrors');remove(key,entry);});
+  while(entries.size>maxEntries)entries.delete(entries.keys().next().value);
+  return promise;
+ }
+ return {get};
+}
+module.exports={createMappyCache};
+if(require.main===module){
+ const a=require('node:assert/strict');
+ const rows=[{name:'Annecy',uic:'87746008'},{name:'Lyon Part Dieu',uic:'87723197'},{name:'Lyon Perrache',uic:'87722025'}];
+ const req=(dep,arr,extra={})=>({origin:'Annecy',destination:'Lyon Part Dieu',date:'2027-01-02',time:dep,train:{departure:'2027-01-02-'+dep.replace(':','-'),arrivalTime:arr,connections:0,via:[]},...extra});
+ const offer=(dep,arr,cents)=>({origin:'FRNCY',destination:'FRLPD',departure:'2027-01-02-'+dep.replace(':','-'),arrivalTime:arr,connections:0,cents,source:'mappy',cardCode:null,stationIdentity:{originUic:'87746008',destinationUic:'87723197'}});
+ (async()=>{
+  let now=1000000,queries=0;const stats={};
+  const cache=createMappyCache({rows,clock:()=>now,searcher:async(_,q)=>{queries++;a.ok(q.time);return [offer('06:52','08:53',3490),offer('11:23','12:30',3590)];}});
+  const r1=req('06:52','08:53'),r2=req('11:23','12:30');
+  a.equal(matchRequestedMappyFare(await cache.get(null,r1,stats),r1,rows).cents,3490);
+  now+=1000;
+  let second=await cache.get(null,r2,stats);
+  a.equal(matchRequestedMappyFare(second,r2,rows).cents,3590);
+  a.equal(second[0].observedAt,1000000);a.equal(queries,1);a.equal(stats.reusedOffers,1);
+  const wrong=req('11:24','12:30',{budgetMs:1000});
+  a.deepEqual(await cache.get(null,wrong,stats),[]);a.equal(stats.budgetTooShort,1);a.equal(queries,1);
+  const wrongStation=req('11:23','12:30',{destination:'Lyon Perrache',budgetMs:1000});
+  a.deepEqual(await cache.get(null,wrongStation,stats),[]);
+  now+=16*60000;
+  second=await cache.get(null,r2,stats);a.equal(queries,2);a.equal(second[0].observedAt,now);
+  let release,started=0;const concurrent=createMappyCache({rows,clock:()=>now,searcher:()=>{started++;return new Promise(r=>{release=r;});}});
+  const p1=concurrent.get(null,r1,stats),p2=concurrent.get(null,r2,stats),p3=concurrent.get(null,{...r1,budgetMs:1},stats);
+  await Promise.resolve();a.equal(started,1);
+  a.deepEqual(await p3,[]);a.equal(stats.clientDeadline,1);
+  release([offer('06:52','08:53',3490),offer('11:23','12:30',3590)]);
+  await Promise.all([p1,p2]);a.equal(started,1);
+  // A slow first query cannot be followed by a search already outside its queue budget.
+  let go;const queued=createMappyCache({rows,clock:()=>now,searcher:()=>new Promise(r=>{go=r;})});
+  const q1=queued.get(null,r1,stats),q2=queued.get(null,req('16:12','17:59'),stats);
+  await Promise.resolve();now+=16000;go([offer('06:52','08:53',3490)]);
+  await q1;a.deepEqual(await q2,[]);a.equal(stats.queueExpired,1);
+  console.log('Mappy cross-window exact-offer cache and bounded queue tests passed');
+ })().catch(e=>{console.error(e);process.exitCode=1;});
+}

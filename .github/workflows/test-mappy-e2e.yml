@@ -2,7 +2,7 @@ name: Mappy public exact train — mission bridge
 on:
   push:
     branches: [test/mappy-train-diagnostic]
-    paths: ['.github/workflows/test-mappy-e2e.yml','server/prix-serveur/test-mappy-e2e.cjs','server/prix-serveur/mappy-quote.cjs','server/prix-serveur/mappy-window.cjs']
+    paths: ['.github/workflows/test-mappy-e2e.yml','server/prix-serveur/test-mappy-e2e.cjs','server/prix-serveur/mappy-quote.cjs','server/prix-serveur/mappy-window.cjs','server/prix-serveur/mappy-cache.cjs','server/prix-serveur/mappy-search.cjs','server/prix-serveur/page.js']
 permissions:
   contents: read
 jobs:

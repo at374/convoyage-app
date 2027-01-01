@@ -38,10 +38,18 @@ function hasMappyDate(url,date,time){
   return u.hostname==='fr.mappy.com'&&new URLSearchParams(u.hash.split('?')[1]||'').get('departureDateTime')===date+'T'+time;
  }catch{return false;}
 }
-async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,prefill=false}){
+async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,prefill=false,signal}){
  if(!origin||!destination||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time))throw Error('Invalid train search');
+ if(signal?.aborted)throw Error('Mappy search deadline reached');
  const context=await browser.newContext({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width:1440,height:1000}});
+ // Closing only this search's context cancels an outstanding Playwright
+ // navigation/click and releases the shared worker queue, not the browser.
+ let closePromise;
+ const close=()=>closePromise??=(context.close().catch(()=>{}));
+ const abort=()=>{void close();};
+ signal?.addEventListener('abort',abort,{once:true});
  try{
+ if(signal?.aborted){await close();throw Error('Mappy search deadline reached');}
  const p=await context.newPage();
  // Search stays on Mappy; no partner booking page is opened.
  await p.route('**/*',route=>{
@@ -87,7 +95,7 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
 
  }
  return offers.map(offer=>({...offer,stationIdentity:identifyOffer(offer,stations)}));
- }finally{await context.close();}
+ }finally{signal?.removeEventListener('abort',abort);await close();}
 }
 // Mappy's door-to-door search can substitute a nearby station. Keep the requested
 // station identity immutable, and try one alternative wording if that happens.
@@ -105,7 +113,7 @@ function stationPairQueries(origin,destination,rows=stations){
  if(raw.some((v,i)=>v.toLowerCase()!==official[i].toLowerCase()))queries.push(official);
  return {from,to,queries};
 }
-async function searchMappyExact(browser,args,{searcher=searchMappy,rows=stations,onAttempt=()=>{}}={}){
+async function searchMappyExact(browser,args,{searcher=searchMappy,rows=stations,onAttempt=()=>{},deadlineMs=Infinity}={}){
  const pair=stationPairQueries(args.origin,args.destination,rows);
  if(!pair)return [];
  const exact=o=>sameStation(o.stationIdentity?.originUic,pair.from.uic)&&sameStation(o.stationIdentity?.destinationUic,pair.to.uic)&&(!pair.from.commercialCode||o.origin===pair.from.commercialCode)&&(!pair.to.commercialCode||o.destination===pair.to.commercialCode);
@@ -113,14 +121,22 @@ async function searchMappyExact(browser,args,{searcher=searchMappy,rows=stations
  // A dated page needs unambiguous station names as early as possible.
  // Keep the older UI method's order, and the original alternatives as a fallback.
  const queries=args.prefill?[...pair.queries].reverse():pair.queries;
- for(const [origin,destination] of queries){
+ for(const [index,[origin,destination]] of queries.entries()){
+  const remaining=deadlineMs-Date.now();
+  // A second wording is useful only when enough time remains for a real page
+  // search. Never allow fallbacks to run after the requesting mission's budget.
+  if(remaining<=0||(index>0&&remaining<25000))break;
+  const controller=new AbortController();
+  const timer=Number.isFinite(remaining)?setTimeout(()=>controller.abort(),remaining):null;
   try{
-   const offers=await searcher(browser,{...args,origin,destination});
+   const offers=await searcher(browser,{...args,origin,destination,signal:controller.signal});
+   if(controller.signal.aborted)throw Error('Mappy search deadline reached');
    hadResponse=true;
    const accepted=offers.filter(exact);
    onAttempt({origin,destination,observed:offers.map(o=>({origin:o.originName,destination:o.destinationName,connections:o.connections})),accepted:accepted.length});
    if(accepted.length)return accepted;
-  }catch(e){lastError=e;onAttempt({origin,destination,error:String(e.message||e).slice(0,200)});}
+  }catch(e){lastError=e;onAttempt({origin,destination,timedOut:controller.signal.aborted,error:String(e.message||e).slice(0,200)});}
+  finally{clearTimeout(timer);}
  }
  if(!hadResponse&&lastError)throw lastError;
  return [];
@@ -146,6 +162,10 @@ if(require.main===module){
   a.deepEqual(await searchMappyExact(null,args,{rows,searcher:async()=>[wrong]}),[]);
   let n=0;
   a.deepEqual(await searchMappyExact(null,args,{rows,searcher:async()=>{n++;return [correct];}}),[correct]);a.equal(n,1);
+  const deadlineAttempts=[];
+  const started=Date.now();
+  await a.rejects(()=>searchMappyExact(null,args,{rows,deadlineMs:started+30,searcher:(_,q)=>new Promise((resolve,reject)=>q.signal.addEventListener('abort',()=>reject(Error('timeout')),{once:true})),onAttempt:x=>deadlineAttempts.push(x)}),/timeout/);
+  a.equal(deadlineAttempts.length,1);a.equal(deadlineAttempts[0].timedOut,true);
   a.equal(stationPairQueries('Lyon','Grenoble',rows),null);
   a.deepEqual(stationPairQueries('87722025','87747006',rows).queries,[['Gare de Lyon Perrache','Gare de Grenoble']]);
   a.equal(stationPairQueries('Lyon Perrache','Lyon Perrache',rows),null);
@@ -172,4 +192,5 @@ if(require.main===module){
   console.log('Exact station search, live Mappy card regression and bounded fallback tests passed');
  })().catch(e=>{console.error(e);process.exitCode=1;});
 }
+
 

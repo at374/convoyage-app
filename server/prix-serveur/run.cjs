@@ -1,31 +1,7 @@
 'use strict';
-const {mappySearchTime}=require('./mappy-window.cjs');
-const {mappyQuoteSearchArgs,matchRequestedMappyFare}=require('./mappy-quote.cjs');
-const mappyCache=new Map();
-let mappyQueue=Promise.resolve();
-function cachedMappy(browser,a,stats){
- const args=a.train?mappyQuoteSearchArgs(a):{origin:a.origin,destination:a.destination,date:a.date,time:mappySearchTime(a.time,false)};
- if(!args){stats.invalidTarget++;return Promise.resolve([]);}
- const key=JSON.stringify([args.origin,args.destination,args.date,args.time]);
- const old=mappyCache.get(key);if(old&&old.until>Date.now()){stats.cacheHits++;return old.promise;}
- const queuedAt=Date.now();
- const promise=mappyQueue.then(()=>{
-  // Do not start a search that cannot return within the requesting page's budget.
-  if(mappySeul&&Date.now()-queuedAt>15000){stats.queueExpired++;return [];}
-  stats.searches++;
-  return require('./mappy-search.cjs').searchMappyExact(browser,args,{onAttempt:x=>{
-   stats.stationAttempts++;
-   if(x.error)stats.stationAttemptErrors++;
-   else if(!x.observed?.length)stats.noPublicOffers++;
-   else if(!x.accepted)stats.otherStations++;
-  }});
- });
- mappyQueue=promise.catch(()=>{});
- const entry={until:Date.now()+15*60000,promise};mappyCache.set(key,entry);
- promise.then(rows=>{stats.exactStationOffers+=rows.length;if(!rows.length&&mappyCache.get(key)===entry)mappyCache.delete(key);},()=>{stats.searchErrors++;if(mappyCache.get(key)===entry)mappyCache.delete(key);});
- while(mappyCache.size>500)mappyCache.delete(mappyCache.keys().next().value);
- return promise;
-}
+const {createMappyCache}=require('./mappy-cache.cjs');
+const {matchRequestedMappyFare}=require('./mappy-quote.cjs');
+const mappyCache=createMappyCache();
 // 31/12/2026 (Laurent : « oui on ne cherche que celles des filtres ») : prix des transports des missions Hiflow et DriiveMe
 // calculés sur le serveur. Les journaux sont publics : uniquement des nombres, jamais d'adresse, de compte ni de mission.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -81,7 +57,7 @@ async function main() {
   const champsReglages = 'reglages?select=user_id,domicile_exact,domicile_lat,domicile_lng,filtre_zones,filtre_rayon_km,filtre_pos_max_km,filtre_pos_source,filtre_plus,plateformes_choisies,carte_sncf,trottinette,reglages_appareil';
   const reglages = await lire(champsReglages + ',cartes_sncf').catch(() => lire(champsReglages));
   const navigateur = await chromium.launch();
-  const bilan = { comptes: 0, filtrees: 0, aCalculer: 0, calculees: 0, avecPrix: 0, erreurs: 0, relais: {}, services: {}, cotes: {}, mappySeul, mappyEligibility:{missions:{},jonctions:{}}, mappy:{requests:0,searches:0,cacheHits:0,queueExpired:0,searchErrors:0,invalidTarget:0,stationAttempts:0,stationAttemptErrors:0,noPublicOffers:0,otherStations:0,exactStationOffers:0,matched:0,unmatched:0,relayErrors:0,blockedSncf:0,blockedTer:0,quotesMissions:0,quotesJonctions:0} };
+  const bilan = { comptes: 0, filtrees: 0, aCalculer: 0, calculees: 0, avecPrix: 0, erreurs: 0, relais: {}, services: {}, cotes: {}, mappySeul, mappyEligibility:{missions:{},jonctions:{}}, mappy:{requests:0,searches:0,cacheHits:0,reusedOffers:0,queueExpired:0,budgetTooShort:0,deadlineExpired:0,searchErrors:0,invalidTarget:0,stationAttempts:0,stationAttemptErrors:0,noPublicOffers:0,otherStations:0,exactStationOffers:0,matched:0,unmatched:0,relayErrors:0,blockedSncf:0,blockedTer:0,quotesMissions:0,quotesJonctions:0} };
   const collectMappy=(bucket,b)=>{if(!mappySeul)return;const d=bilan.mappyEligibility[bucket];for(const [k,v] of Object.entries(b?.mappyDiag||{}))if(Number.isSafeInteger(v)&&v>=0)d[k]=(d[k]||0)+v;};
   try {
     for (const [indexCompte, r] of reglages.entries()) {
@@ -121,7 +97,7 @@ async function main() {
           try {
             const a = JSON.parse(q.postData() || '{}');
             if (![a.origin,a.destination].every(x => typeof x === 'string' && x.length > 0 && x.length <= 160)) throw Error('Invalid stations');
-            const offers = await cachedMappy(navigateur, a, bilan.mappy);
+            const offers = await mappyCache.get(navigateur, a, bilan.mappy);
             if (a.train) {
               const quote=matchRequestedMappyFare(offers,a);
               bilan.mappy[quote?'matched':'unmatched']++;

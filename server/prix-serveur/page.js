@@ -47,7 +47,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
   };
   window.CP_CARTE_SNCF = () => carte;
   window.CP_CARTES_SNCF = day => Hub.activeSncfCardCodes(cartes,day);
-  let mappyUnavailable = false;
+  let mappyUnavailable = false, quoteDeadline=stopAt;
   const mappyDiag={};
   const countMappy=k=>{if(mappySeul)mappyDiag[k]=(mappyDiag[k]||0)+1;};
   const mappyQuotes=new Map(), mappyRequests=new Map();
@@ -69,12 +69,14 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
     const promise=(async()=>{
       try{
         countMappy('quoteFetches');
-        const response=await fetch(session.url+'/functions/v1/mappy-train',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:leg.from,destination:leg.to,date:dep.date,time:dep.time,train:{departure:dep.date+'-'+dep.time.replace(':','-'),arrivalTime:arr.time,connections:Number.isSafeInteger(leg.connections)?leg.connections:0,via:leg.via||[]}})});
+        const response=await fetch(session.url+'/functions/v1/mappy-train',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:leg.from,destination:leg.to,date:dep.date,time:dep.time,budgetMs:Math.max(0,Math.min(90000,quoteDeadline-Date.now())),train:{departure:dep.date+'-'+dep.time.replace(':','-'),arrivalTime:arr.time,connections:Number.isSafeInteger(leg.connections)?leg.connections:0,via:leg.via||[]}})});
         if ([403,404,501].includes(response.status)) mappyUnavailable = true;
         const quote=response.ok?(await response.json()).quote:null;
         if(!Hub.validMappyQuote(quote)){countMappy('quoteNoMatch');return null;}
         countMappy('quoteVerified');
-        const record={key,cents:quote.cents,source:'mappy',cardCode:null,observedAt:Date.now()};
+        const now=Date.now(),observedAt=Number.isFinite(quote.observedAt)?quote.observedAt:now;
+        if(observedAt>now||now-observedAt>=3*3600000){countMappy('quoteExpired');return null;}
+        const record={key,cents:quote.cents,source:'mappy',cardCode:null,observedAt};
         mappyQuotes.set(key,record);return record;
       }catch(_){countMappy('quoteFetchError');return null;}
     })();
@@ -159,7 +161,8 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
       if(p)j.price=p;
       if((!p||p.status==='unknown')&&!mappyUnavailable&&Hub.completeMappyPrice){
         if(remaining()<1000){res.tarifsIncomplets=true;break;}
-        const q=await within(()=>Hub.completeMappyPrice(j),65000);
+        quoteDeadline=Math.min(stopAt,Date.now()+92000);
+        const q=await within(()=>Hub.completeMappyPrice(j),95000);
         if(q){countMappy('candidatePriceAdded');j.price=q;}
       }
       if(remaining()<1000)res.tarifsIncomplets=true;
@@ -179,3 +182,4 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
   if(mappyQuotes.size)res.mappyQuotes=[...mappyQuotes.values()];
   return res;
 };
+
