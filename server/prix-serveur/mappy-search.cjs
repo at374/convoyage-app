@@ -23,16 +23,19 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12}){
  await cards.first().waitFor({state:'visible',timeout:15000}).catch(()=>{});
  const offers=[];
  for(let i=0,n=Math.min(await cards.count(),Math.max(1,Math.min(30,Number(maxOffers)||12)));i<n;i++){
- const card=cards.nth(i);await card.click();await card.locator('a[href*="price="]').first().waitFor({state:'attached',timeout:5000}).catch(()=>{});
+ const card=cards.nth(i),link=card.locator('a[href*="price="]').first();
+ if(!await link.count())await card.click({timeout:5000}).catch(()=>{});
+ await link.waitFor({state:'attached',timeout:5000}).catch(()=>{});
  const description=await card.innerText();
  for(const href of await card.locator('a').evaluateAll(es=>es.map(e=>e.href))){
  const fare=parseFare(href);
  if(fare&&fare.departure.startsWith(date+'-')&&!offers.some(x=>x.departure===fare.departure&&x.cents===fare.cents&&x.origin===fare.origin&&x.destination===fare.destination)){
- const arrival=/Arrivée[^\n]*? - (\d{2})h(\d{2}) à /i.exec(description);
+ const arrival=/Arrivée([^\n]*?) - (\d{2})h(\d{2}) à /i.exec(description);
+ const departureLabel=/Départ([^\n]*?) - \d{2}h\d{2} de /i.exec(description);
  const changes=/2ème classe - (Direct|\d+ correspondances?)/i.exec(description);
  const originName=/Départ[^\n]*? - \d{2}h\d{2} de ([^\n]+)/i.exec(description)?.[1]?.trim();
  const destinationName=/Arrivée[^\n]*? - \d{2}h\d{2} à ([^\n]+)/i.exec(description)?.[1]?.trim();
- if(arrival&&changes&&originName&&destinationName)offers.push({...fare,originName,destinationName,arrivalTime:arrival[1]+':'+arrival[2],arrivalLabel:arrival[0],connections:changes[1].toLowerCase()==='direct'?0:parseInt(changes[1],10),description});
+ if(arrival&&departureLabel&&arrival[1].trim()===departureLabel[1].trim()&&changes&&originName&&destinationName)offers.push({...fare,originName,destinationName,arrivalTime:arrival[2]+':'+arrival[3],arrivalLabel:arrival[0],connections:changes[1].toLowerCase()==='direct'?0:parseInt(changes[1],10),description});
  }
  }
  }
