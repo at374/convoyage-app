@@ -13,6 +13,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           node server/prix-serveur/mappy-fare.cjs
+          node server/prix-serveur/mappy-match.cjs
+          node --check server/prix-serveur/mappy-search.cjs
           node server/prix-serveur/multicarte.cjs
           node server/prix-serveur/mission-train.cjs
           node server/prix-serveur/mission-cost.cjs
