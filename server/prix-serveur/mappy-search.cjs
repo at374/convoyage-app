@@ -1,0 +1,33 @@
+'use strict';
+const {parseFare}=require('./mappy-fare.cjs');
+async function searchMappy(browser,{origin,destination,date,time}){
+ if(!origin||!destination||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time))throw Error('Invalid train search');
+ const context=await browser.newContext({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width:1440,height:1000}});
+ try{
+ const p=await context.newPage();
+ await p.goto('https://fr.mappy.com/itineraire#/train/'+encodeURIComponent(origin)+'/'+encodeURIComponent(destination)+'/train',{waitUntil:'domcontentloaded',timeout:30000});
+ await p.waitForTimeout(8000);
+ const tip=p.locator('.ReactModal__Overlay:visible').filter({hasText:'Le saviez-vous ?'});
+ if(await tip.locator('button:visible').count()===1)await tip.locator('button:visible').click();
+ await p.getByText('Partir maintenant',{exact:true}).click({timeout:10000});
+ await p.getByText('On part plus tard...',{exact:true}).click({timeout:10000});
+ await p.locator('input[type=date]:visible').fill(date);
+ await p.locator('input[type=time]:visible').fill(time);
+ await p.getByText('Valider',{exact:true}).filter({visible:true}).click();
+ await p.waitForTimeout(8000);
+ await p.locator('[title="Train"]:visible').click({timeout:15000});
+ await p.waitForTimeout(8000);
+ const cards=p.locator('li').filter({hasText:/Départ (aujourd'hui|demain|le )/});
+ const offers=[];
+ for(let i=0,n=Math.min(await cards.count(),3);i<n;i++){
+ const card=cards.nth(i);await card.click();await p.waitForTimeout(700);
+ const description=await card.innerText();
+ for(const href of await card.locator('a').evaluateAll(es=>es.map(e=>e.href))){
+ const fare=parseFare(href);
+ if(fare&&fare.departure.startsWith(date+'-')&&!offers.some(x=>x.departure===fare.departure&&x.cents===fare.cents&&x.origin===fare.origin&&x.destination===fare.destination))offers.push({...fare,description});
+ }
+ }
+ return offers;
+ }finally{await context.close();}
+}
+module.exports={searchMappy};
