@@ -1,0 +1,45 @@
+name: Mappy railway offers diagnostic
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['.github/workflows/test-mappy-offers.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const p=await b.newPage({locale:'fr-FR',timezoneId:'Europe/Paris'});
+              await p.goto('https://fr.mappy.com/itineraire/train/69000-lyon/38000-grenoble',{waitUntil:'domcontentloaded'});
+              const reject=p.getByRole('button',{name:/tout refuser|refuser tout|continuer sans accepter/i}).first();
+              if(await reject.isVisible())await reject.click();
+              const link=p.getByText('Voir les itinéraires',{exact:true}).first();
+              console.log('LINK',await link.evaluate(e=>e.outerHTML));
+              await link.click({timeout:15000});
+              await p.waitForTimeout(6000);
+              console.log('URL',p.url());
+              console.log('BODY',(await p.locator('body').innerText()).slice(0,12000));
+              console.log('CONTROLS',JSON.stringify(await p.locator('button,a,input,[role=tab]').evaluateAll(es=>es.filter(e=>e.getBoundingClientRect().width>0).map(e=>({text:e.innerText?.slice(0,120),aria:e.getAttribute('aria-label'),title:e.title,placeholder:e.placeholder})).filter(e=>/train|réserver|partir|horaire|date|arriv/i.test(Object.values(e).join(' '))).slice(0,50))));
+              const reserve=p.getByText('Réserver',{exact:true});
+              console.log('RESERVE',await reserve.count());
+              if(await reserve.count()===1&&await reserve.isVisible()&&new URL(p.url()).hostname==='fr.mappy.com'){
+                await reserve.click();
+                await p.waitForTimeout(5000);
+                console.log('OFFERS',p.url(),(await p.locator('body').innerText()).slice(0,12000));
+              }
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
