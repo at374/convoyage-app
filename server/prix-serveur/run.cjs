@@ -33,7 +33,9 @@ async function lire(chemin) {
     const l = await r.json(); tout.push(...l); if (l.length < 1000) return tout;
   }
 }
+const lectureSeule = process.env.PRIX_LECTURE_SEULE === '1';
 async function ecrire(ligne) {
+  if (lectureSeule) return;
   const r = await fetch(URL_BASE + '/rest/v1/prix_transports_missions?on_conflict=user_id,platform,external_id', { method: 'POST',
     headers: { ...entetes, prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(ligne) });
   if (!r.ok) throw new Error('écriture : ' + r.status);
@@ -204,7 +206,7 @@ async function main() {
                 const dc=total(direct),hc=total(viaHome),dw=walk(direct),hw=walk(viaHome);
                 billets.refJonction={first:{platform:m.platform,external_id:String(m.external_id),destination:m.destination??null,destination_address:m.destination_address??null,pickup_start:m.pickup_start??null,pickup_end:m.pickup_end??null,delivery_start:m.delivery_start??null,delivery_end:m.delivery_end??null},second:{platform:next.platform,external_id:String(next.external_id),origin:next.origin??null,origin_address:next.origin_address??null,pickup_start:next.pickup_start??null,pickup_end:next.pickup_end??null},home:{lat:home.lat,lng:home.lng},carte,cartes,marche,trottinette};
                 billets.comparaisonTransport={version:3,directCents:dc,viaHomeCents:hc,directWalkMeters:dw,viaHomeWalkMeters:hw,economieTransportCents:dc!==null&&hc!==null?hc-dc:null,walkMaxMeters:marche*1000,directWalkEligible:dw===null?null:dw<=marche*1000,viaHomeWalkEligible:hw===null?null:hw<=marche*1000,horsNuitees:true,horsFraisMission:true};
-                const response=await fetch(URL_BASE+'/rest/v1/prix_transports_jonctions?on_conflict=user_id,first_platform,first_external_id,second_platform,second_external_id',{method:'POST',headers:{...entetes,prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:r.user_id,first_platform:m.platform,first_external_id:String(m.external_id),second_platform:next.platform,second_external_id:String(next.external_id),signature:sig,billets,calcule_le:new Date().toISOString()})});
+                const response=lectureSeule?{ok:true}:await fetch(URL_BASE+'/rest/v1/prix_transports_jonctions?on_conflict=user_id,first_platform,first_external_id,second_platform,second_external_id',{method:'POST',headers:{...entetes,prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:r.user_id,first_platform:m.platform,first_external_id:String(m.external_id),second_platform:next.platform,second_external_id:String(next.external_id),signature:sig,billets,calcule_le:new Date().toISOString()})});
                 if(!response.ok)throw Error('junction write '+response.status);
                 bilan.jonctions=(bilan.jonctions||0)+1;
               } catch (_) {bilan.erreursJonctions=(bilan.erreursJonctions||0)+1;await jp.close().catch(()=>{});if(Date.now()>limiteCompte-200000)break outer;jp=await ouvrir();}
@@ -215,10 +217,10 @@ async function main() {
       await contexte.close();
     }
     // Ménage : les prix des missions passées depuis longtemps ne servent plus.
-    await fetch(URL_BASE + '/rest/v1/prix_transports_missions?calcule_le=lt.' + new Date(Date.now() - 30 * 86400000).toISOString(), { method: 'DELETE', headers: entetes });
+    if (!lectureSeule) await fetch(URL_BASE + '/rest/v1/prix_transports_missions?calcule_le=lt.' + new Date(Date.now() - 30 * 86400000).toISOString(), { method: 'DELETE', headers: entetes });
   } finally {
     await navigateur.close();
-    console.log('Bilan', JSON.stringify({ ...bilan, secondes: Math.round((Date.now() - debut) / 1000) }));
+    console.log('Bilan', JSON.stringify({ ...bilan, lectureSeule, secondes: Math.round((Date.now() - debut) / 1000) }));
   }
 }
 main().then(() => process.exit(0), e => { console.error('Échec :', String(e.message).split('\n')[0].replace(/https?:\/\/\S+/g, '…')); process.exit(1); });
