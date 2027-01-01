@@ -4060,7 +4060,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         neighbourLine(cibleJonction ? 'Mission retour domicile' : 'Mission suivante', next, next?.pickup_start, false);
         panel.appendChild(neighbours);
       }
-      // Suivi GPS : à l'arrivée détectée, puis toutes les 5 min, les transports sont recalculés à partir de l'heure réelle (les départs passés disparaissent).
+      // Suivi GPS : à l'arrivée détectée, puis toutes les 10 min, les transports sont recalculés à partir de l'heure réelle (les départs passés disparaissent).
       {
         const suivreHorloge = () => {
           if (!panel.isConnected) return false;
@@ -4075,7 +4075,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         };
         const surArrivee = ev => { if (!panel.isConnected) { document.removeEventListener('cp-arrivee', surArrivee); return; } if (ev.detail && ev.detail.key === transportPlanKey) { document.removeEventListener('cp-arrivee', surArrivee); suivreHorloge(); } };
         if (typeof document.addEventListener === 'function') document.addEventListener('cp-arrivee', surArrivee);
-        // Mission en cours (de 2 h avant la prise en charge jusqu'à 6 h après la livraison prévue) ou arrivée détectée : le parcours est actualisé toutes les 5 min (trajet aller, jonction, retour).
+        // Mission en cours (de 2 h avant la prise en charge jusqu'à 6 h après la livraison prévue) ou arrivée détectée : le parcours est actualisé toutes les 10 min (trajet aller, jonction, retour).
         // 22/11/2026 (Laurent : « Y51 après 13h01 s'affiche puis se fige puis disparaît ») : ce rafraîchissement
         // relance un rendu complet de la fiche (detail()) PUIS toute la recherche transport (clic simulé sur
         // btnTransportsMission) — un recalcul lourd, pas un simple filtrage des départs passés. Avec la fenêtre
@@ -4092,7 +4092,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
               if (document.hidden || !enCours()) return;
               const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   // ne pas interrompre une saisie
               clearInterval(iv); suivreHorloge();
-            }, 5 * 60000);
+            }, 10 * 60000);
           }
         }
       }
