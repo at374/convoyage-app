@@ -2,7 +2,8 @@
 const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
 const codes=new Map([
  ['ANNECY','FRNCY'],['GARE D ANNECY','FRNCY'],['ANNECY GARE','FRNCY'],
- ['LYON PART DIEU','FRLPD'],['GARE DE LYON PART DIEU','FRLPD']
+ ['LYON PART DIEU','FRLPD'],['GARE DE LYON PART DIEU','FRLPD'],
+ ['AMIENS','FRQAM'],['LONGUEAU','FRCQL'],['PARIS NORD','FRPNO'],['PARIS GARE DU NORD','FRPNO'],['LYON SAINT EXUPERY TGV','FRJDQ'],['GRENOBLE','FRGNB']
 ]);
 function stationCode(name){return codes.get(normalize(name))||null;}
 function resolveStation(value,rows){
