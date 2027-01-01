@@ -2,6 +2,7 @@
 const {createMappyCache}=require('./mappy-cache.cjs');
 const {createMappyRailSearch}=require('./mappy-rail.cjs');
 const {matchRequestedMappyFare}=require('./mappy-quote.cjs');
+const {junctionTicket}=require('./junction-ticket.cjs');
 const mappyCache=createMappyCache();
 const mappyRailSearch=createMappyRailSearch();
 // 31/12/2026 (Laurent : « oui on ne cherche que celles des filtres ») : prix des transports des missions Hiflow et DriiveMe
@@ -51,6 +52,7 @@ function aRefaire(ligne, sig, maintenant) {
   const age = maintenant - Date.parse(ligne.calcule_le), b = ligne.billets || {};
   if (b.refJonction && age >= 3 * 3600000) return true;
   if (!Number.isFinite(age) || age < 0 || (b.cherche != null && !Array.isArray(b.cherche))) return true;
+  if (mappySeul && age > 3 * 3600000 && ['aller','retour'].some(c => !junctionTicket(b[c]).verified)) return true;
   return age > 24 * 3600000 || (age > 3 * 3600000 && ((Array.isArray(b.cherche) ? b.cherche : []).some(c => !b[c]) || (b.mappyQuotes || []).length > 0 || b.tarifsIncomplets===true));
 }
 
