@@ -78,7 +78,9 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
  await dismissMappyOverlays(p);
  if(prefill&&!hasMappyDate(p.url(),date,time))throw Error('Mappy did not retain the requested departure date/time');
  const cards=p.locator('li').filter({hasText:/Départ (aujourd['’]hui|demain|le )/i});
- await cards.first().waitFor({state:'visible',timeout:15000}).catch(()=>{});
+ let cardsVisible=true;
+ await cards.first().waitFor({state:'visible',timeout:15000}).catch(()=>{cardsVisible=false;});
+ if(!cardsVisible)console.log('MAPPY_EMPTY_DIAG',JSON.stringify({origin,destination,date,time,url:p.url(),cardCount:await cards.count(),body:(await p.locator('body').innerText().catch(()=> '')).slice(0,6000)}));
  const offers=[];
  for(let i=0,n=Math.min(await cards.count(),Math.max(1,Math.min(30,Number(maxOffers)||12)));i<n;i++){
  const card=cards.nth(i),link=card.locator('a[href*="price="]').first();
@@ -117,6 +119,7 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
    try{console.log('MAPPY_CONNECTION_TARGET',JSON.stringify({departure:target.departure,arrivalTime:target.arrivalTime,cents:target.cents}));await detail.click({timeout:5000});await p.waitForTimeout(1500);console.log('MAPPY_CONNECTION_DETAILS',JSON.stringify({url:p.url(),text:(await p.locator('body').innerText()).slice(0,12000)}));}catch(e){console.log('MAPPY_CONNECTION_DETAILS_ERROR',String(e.message||e).slice(0,300));}
   }
  }
+ if(cardsVisible&&!offers.length)console.log('MAPPY_UNPARSED_DIAG',JSON.stringify({origin,destination,date,time,cardCount:await cards.count(),cards:(await cards.allTextContents()).slice(0,5).map(s=>s.slice(0,1000))}));
  return offers.map(offer=>({...offer,stationIdentity:identifyOffer(offer,stations)}));
  }finally{signal?.removeEventListener('abort',abort);await close();}
 }
