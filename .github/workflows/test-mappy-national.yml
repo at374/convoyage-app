@@ -2,7 +2,7 @@ name: Mappy national routes diagnostic
 on:
   push:
     branches: ['test/mappy-train-diagnostic']
-    paths: ['.github/workflows/test-mappy-national.yml', 'server/prix-serveur/mappy-search.cjs']
+    paths: ['.github/workflows/test-mappy-national.yml', 'server/prix-serveur/mappy-search.cjs', 'server/prix-serveur/station-codes.cjs', 'server/prix-serveur/mappy-match.cjs']
 permissions:
   contents: read
 jobs:
