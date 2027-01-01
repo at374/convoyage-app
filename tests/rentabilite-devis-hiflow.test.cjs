@@ -15,7 +15,9 @@ test('devis Hiflow accepté : ses montants remplacent les estimations', () => {
   assert.deepEqual(x.manquants, []);
   const e = CALC.netsSelonPeage(m, base, x, routes, 0).avec.estime;
   assert.deepEqual([e.transports, e.carburant, e.transportsIncomplets], [2, 12, false]);
-  assert.equal(e.net, Math.round((48 - base.cotisations - 14) * 100) / 100);
+  // 01/01/2027 « B » : total du devis (62) − cotisations − transport (2) − carburant (12).
+  assert.equal(e.net, Math.round((62 - base.cotisations - 14) * 100) / 100);
+  assert.equal(e.recettes, 62);
   assert.ok(r.connu);
 });
 test('pas de devis pour une mission non acceptée ou une autre plateforme', () => {

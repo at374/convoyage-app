@@ -230,9 +230,12 @@
       const trous = !duDevis && (!x.aller || !x.retour) || plein == null || ess == null;
       const trajets = duDevis ? d.transports : arr([x.aller, x.retour].reduce((s, b) => s + (b && !(trous && b.plafond) ? b.prix : 0), 0));
       const brut = arr(x.net + (x.nonCouvert || 0) + (r.peageCharge || 0) - carburant);
-      const netE = arr(brut - trajets - (plein || 0) - (ess || 0));
+      // 01/01/2027 (Laurent : « B ») : devis accepté complet = total du devis − cotisations − transport − carburant − péage.
+      // Sans péage, le péage inscrit au devis n'est pas compté comme reçu.
+      const recettes = d.complet ? arr(d.total - (route === routes.avec ? 0 : d.peage || 0)) : null;
+      const netE = arr(brut - trajets - (plein || 0) - (ess || 0) + (recettes == null ? 0 : recettes - r.prestation));
       const electrique = d.carburant == null && route.carburantMin != null && route.carburantMin !== route.carburant;
-      const estime = { net: netE, borne: trous ? 'mieux' : electrique || !duDevis && (x.aller?.plafond || x.retour?.plafond) ? 'moins' : 'exact',
+      const estime = { net: netE, ...(recettes == null ? {} : { recettes }), borne: trous ? 'mieux' : electrique || !duDevis && (x.aller?.plafond || x.retour?.plafond) ? 'moins' : 'exact',
         transports: duDevis || x.aller || x.retour ? trajets : null, transportsIncomplets: !duDevis && (!x.aller || !x.retour), peage: plein,
         carburant: ess, carburantMin: electrique ? route.carburantMin : null, total: arr(trajets + (plein || 0) + (ess || 0)),
         parHeure: heures > 0 ? arr(netE / heures) : null };
