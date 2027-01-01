@@ -870,6 +870,8 @@ async function syncUnUtilisateur(SUPABASE_URL, SERVICE_KEY, USER_ID) {
     cp95_devis: devisBucket,
     cp98_attente: attenteBucket,
   };
+  // 01/01/2027 : relever les consignes de carburant des devis (codes courts, aucune donnée personnelle).
+  console.log('[hiflow-sync] consignes carburant des devis : ' + JSON.stringify([...new Set(Object.values(devisBucket).map(q => q.remise_a_niveau).filter(Boolean))]));
   const rows = CPSync.buildRows(store, USER_ID, { plateformes: ['Hiflow'] }).map((r) => ({ ...r, first_seen_at: undefined }));
 
   // Mesurer la couverture sans confondre une date limite générique avec un créneau complet.
