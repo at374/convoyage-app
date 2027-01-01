@@ -71,24 +71,25 @@ function railLabel(description){
  const x=/\ben\s+(TGV(?:\s+INOUI)?|OUIGO|TER|INTERCIT[ÉE]S)\b/i.exec(text);
  return x?x[1].toUpperCase():null;
 }
-function directMappyJourneys(offers,plan,rows=stations,observedAt=Date.now()){
+function directMappyJourneys(offers,plan,rows=stations,observedAt=Date.now(),stats){
+ const reject=k=>{if(stats)stats[k]=(stats[k]||0)+1;};
  if(!plan)return [];
  const results=new Map();
  for(const o of offers||[]){
-  if(o.connections!==0)continue;
+  if(o.connections!==0){reject('directRejectConnections');continue;}
   const from=identifiedStation(o.stationIdentity?.originUic,rows),to=identifiedStation(o.stationIdentity?.destinationUic,rows),line=railLabel(o.description);
-  if(!from||!to||!line||sameStation(from.uic,to.uic))continue;
+  if(!from||!to||!line||sameStation(from.uic,to.uic)){reject('directRejectIdentityOrMode');continue;}
   // A station substituted by Mappy is a DISTINCT candidate, not an
   // alternative spelling of the requested station. It must remain near
   // the task's endpoint, then pass real walking and timing checks in Hub.
-  if(stationDistance(plan.from,from.point)>ACCESS_METERS||stationDistance(plan.to,to.point)>ACCESS_METERS)continue;
+  if(stationDistance(plan.from,from.point)>ACCESS_METERS||stationDistance(plan.to,to.point)>ACCESS_METERS){reject('directRejectAccess');continue;}
   const m=/^(\d{4}-\d{2}-\d{2})-(\d{2})-(\d{2})$/.exec(o.departure||'');
-  if(!m||m[1]!==plan.query.date)continue;
+  if(!m||m[1]!==plan.query.date){reject('directRejectDate');continue;}
   const dep=parisInstant(m[1],m[2]+':'+m[3]),arr=parisInstant(m[1],o.arrivalTime);
-  if(dep===null||arr===null||arr<=dep)continue;
-  if((plan.arriveBy&&arr>plan.when)||(!plan.arriveBy&&dep<plan.when)||(Number.isFinite(plan.earliest)&&dep<plan.earliest))continue;
+  if(dep===null||arr===null||arr<=dep){reject('directRejectTime');continue;}
+  if((plan.arriveBy&&arr>plan.when)||(!plan.arriveBy&&dep<plan.when)||(Number.isFinite(plan.earliest)&&dep<plan.earliest)){reject('directRejectWindow');continue;}
   const quote=matchFareByUic([o],{...o,originUic:from.uic,destinationUic:to.uic,originCode:from.commercialCode,destinationCode:to.commercialCode,connections:0,via:[]});
-  if(!quote)continue;
+  if(!quote){reject('directRejectFare');continue;}
   const leg={kind:'transit',mode:'Train',provider:'SNCF',line,from:from.name,to:to.name,fromPoint:publicPoint(from.point),toPoint:publicPoint(to.point),departure:new Date(dep).toISOString(),arrival:new Date(arr).toISOString(),realtime:false};
   const key=JSON.stringify([from.uic,to.uic,dep,arr]),old=results.get(key);
   if(!old||quote.cents<old.quote.cents)results.set(key,{journey:{source:'SNCF · Mappy',sources:['SNCF · Mappy'],legs:[leg],alerts:[],realtime:false},
@@ -131,7 +132,7 @@ function createMappyRailSearch({rows=stations,searcher=searchMappy,clock=Date.no
   }
   let timer;const data=await Promise.race([p,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),Math.max(0,deadline-clock()));})]).finally(()=>clearTimeout(timer));
   if(!data)return [];
-  const found=directMappyJourneys(data.offers,plan,rows,data.observedAt);
+  const found=directMappyJourneys(data.offers,plan,rows,data.observedAt,stats);
   inc(stats,'directCandidates',found.length);
   return found;
  }
