@@ -1,0 +1,33 @@
+# Diagnostic à la demande d'un péage « inconnu » entre deux centres de communes (aucune donnée privée, aucun secret).
+name: Diagnostic péage
+on:
+  workflow_dispatch:
+    inputs:
+      de:
+        description: "Départ (latitude,longitude)"
+        required: true
+      vers:
+        description: "Arrivée (latitude,longitude)"
+        required: true
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Installer Playwright
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Calculer
+        env:
+          DE: ${{ inputs.de }}
+          VERS: ${{ inputs.vers }}
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node server/diag-peage/run.cjs
