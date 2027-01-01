@@ -24,7 +24,7 @@ if(mode==='public'){
  for(const weekend of [false,true])for(const [code] of cards){
   const r=await fetch(base+'/functions/v1/tarif-ter',{method:'POST',headers:{apikey:key,authorization:'Bearer '+key,'content-type':'application/json'},body:JSON.stringify({de:from,vers:to,weekend,carte:code==='aucune'?'':code,dePoint:{lat:45.748476,lon:4.825733},versPoint:{lat:45.191493,lon:5.714584}}),signal:AbortSignal.timeout(30000)});
   const body=await r.json().catch(()=>({}));const rows=(Array.isArray(body.prix)?body.prix:[]).map(p=>({via:String(p.via||'').slice(0,120),plein:p.plein,carte:p.carte,remise:p.remise}));
-  const row={weekend,code,status:r.status,tarif2026:body.tarif2026===true,rows};results.push(row);console.log('RELAY',JSON.stringify(row));
+  const row={weekend,code,status:r.status,tarif2026:body.tarif2026===true,anneeTarif:body.anneeTarif??null,rows};results.push(row);console.log('RELAY',JSON.stringify(row));
  }
  assert.equal(results.length,2*cards.length);
  for(const r of results){assert.equal(r.status,200,`Relay HTTP: ${r.weekend}/${r.code}`);assert.ok(checked(r.rows,r.code),`Missing relay fare: ${r.weekend}/${r.code}`);}
