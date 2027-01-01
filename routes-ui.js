@@ -190,7 +190,7 @@
     let unkHit = false;
     const unkA13 = [];   // postes démontés de l'A13 (flux libre) : couverts par un couple officiel A13, vérifié après les tronçons
     // V265 : si le tracé passe près d'une gare officielle dont nous n'avons aucun tarif, le prix exact est refusé (jamais de prix partiel).
-    if (typeof UNK !== 'undefined') for (let k = i0; k <= i1; k++) { const w = sh[k]; if (!w) continue; for (let u = 0; u < UNK.length; u++) { const z = UNK[u]; if (Math.abs(w[0] - z[0]) < 0.006 && Math.abs(w[1] - z[1]) < 0.009 && dist(w[0], w[1], z[0], z[1]) < 0.5 && !hits.some(h => P.g[h.g][1].some(p => dist(z[0], z[1], p[0], p[1]) < 1.0))) { if ([49.32195, 48.98384, 49.23071].includes(z[0])) unkA13.push(k); else unkHit = true; } } }   // V294 : un point sans tarif situé à moins de 1 km d'une gare déjà reconnue sur le tracé (et tarifée) n'est plus bloquant : c'est la même barrière   // V289 : point sans tarif : on continue le calcul pour garder la partie vérifiée (le prix exact reste refusé)
+    if (typeof UNK !== 'undefined') for (let k = i0; k <= i1; k++) { const w = sh[k]; if (!w) continue; for (let u = 0; u < UNK.length; u++) { const z = UNK[u]; if (Math.abs(w[0] - z[0]) < 0.006 && Math.abs(w[1] - z[1]) < 0.009 && dist(w[0], w[1], z[0], z[1]) < (z[0] === 48.78189 || z[0] === 48.8301 ? 0.05 : 0.5) && !hits.some(h => P.g[h.g][1].some(p => dist(z[0], z[1], p[0], p[1]) < 1.0))) { if ([49.32195, 48.98384, 49.23071].includes(z[0])) unkA13.push(k); else unkHit = true; } } }   // V294 : un point sans tarif situé à moins de 1 km d'une gare déjà reconnue sur le tracé (et tarifée) n'est plus bloquant : c'est la même barrière   // V289 : point sans tarif : on continue le calcul pour garder la partie vérifiée (le prix exact reste refusé)
     // V259 : barrières « système ouvert » à tarif fixe : leur tarif est ajouté par le moteur de barrières (overlay) ; ici elles sont seulement retirées de la recherche des couples de gares.
     // V280 (6 nov. 2026) : « CHIGNIN BRETELLE » et « TOURNEAU Système Ouvert » ajoutés après verification exhaustive
     // de la grille AREA/APRR complete (tests/peages-area-grille-complete-chignin-bretelle.test.cjs et
@@ -478,7 +478,8 @@
     return dist(...a[0], ...b[0]) < rayon && dist(...a[a.length-1], ...b[b.length-1]) < rayon && suit(a,b) && suit(b,a);
   };
   const DUPLEX = [[48.78189, 2.15976], [48.8301, 2.1485], [48.8714, 2.15683]];
-  const passeDuplex = sh => sh.some(w => DUPLEX.some(z => Math.abs(w[0] - z[0]) < 0.006 && dist(w[0], w[1], z[0], z[1]) < 0.5));
+  // 50 m : la N12 passe à 110 m de l'entrée du tunnel sans l'emprunter.
+  const passeDuplex = sh => sh.some(w => DUPLEX.slice(0, 2).some(z => Math.abs(w[0] - z[0]) < 0.006 && dist(w[0], w[1], z[0], z[1]) < 0.05));
   const NOTE_DUPLEX = '<div class="rd sub"><span>Calculé sans le tunnel Duplex A86 (tarif variable selon l’heure, interdit aux véhicules de plus de 2 m) : passez par l’extérieur.</span></div>';
   const estimerPeage = async (r, out) => {
     window.CPPh('péage');
