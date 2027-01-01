@@ -314,6 +314,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   // Données gardées sur l'appareil : consultables hors connexion.
   // Carte de réduction du réglage, lue par les grilles de tarifs.
   window.CP_CARTE_SNCF = () => etat.reglages?.carte_sncf || null;
+  window.CP_CARTES_SNCF = day => Array.isArray(etat.reglages?.cartes_sncf) ? etat.reglages.cartes_sncf.filter(c => c && c.enabled !== false && (!c.validFrom || c.validFrom <= day) && (!c.validUntil || c.validUntil >= day)).map(c => c.code) : null;
   const cache = lireLocal('cp_cache', null); if (cache) { etat.factures = cache.factures || []; etat.missions = normaliserAdresses(window.CPFiltres.francais(deLEdition(cache.missions))); etat.alertes = seulesNouvelles(cache.alertes); etat.reglages = cache.reglages || null; etat.chargeLe = cache.chargeLe; }
 
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 3500); }
