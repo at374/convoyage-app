@@ -73,3 +73,21 @@ test('diagnostic Mappy réel : lecture seule, SNCF direct et comparateur TER dé
  assert.match(job,/bilan\.mappy\.quotesMissions/);
  assert.match(job,/bilan\.mappy\.quotesJonctions/);
 });
+
+test('diagnostic Mappy : classe les trajets SNCF réellement tarifables avant le plafond de temps',()=>{
+ const source=lire('server/prix-serveur/page.js'), start=source.indexOf('function mappyEligibility('),end=source.indexOf('// Aller (domicile',start);
+ assert.ok(start>=0&&end>start);
+ const eligibility=new Function(source.slice(start,end)+';return mappyEligibility;')(),H=require('../transport-mission-hub.js');
+ const train={kind:'transit',mode:'Train',provider:'SNCF',line:'TER',from:'Annecy',to:'Lyon Part Dieu',departure:'2027-01-02T05:52:00Z',arrival:'2027-01-02T07:53:00Z'};
+ const journey={legs:[train],price:{status:'unknown',amounts:{},legFares:[null]}};
+ assert.deepEqual(eligibility(journey,H),{reason:'directEligible',priority:2});
+ assert.equal(eligibility({...journey,legs:[{...train,provider:'CFF',line:'RE'}]},H).reason,'otherRail');
+ assert.equal(eligibility({...journey,legs:[{kind:'transit',mode:'Bus'}]},H).reason,'noRail');
+ assert.equal(eligibility({...journey,price:{status:'verified'}},H).reason,'alreadyPriced');
+ assert.equal(eligibility({...journey,legs:[{...train,aChoisir:true}]},H).reason,'unresolvedLeg');
+ assert.equal(eligibility({...journey,price:{status:'unknown',amounts:{CHF:2}}},H).reason,'otherCurrency');
+ assert.equal(eligibility({...journey,price:{status:'unknown',amounts:{},legFares:[{aConfirmer:true}]}},H).reason,'fareToConfirm');
+ const first={...train,to:'Aix-les-Bains',arrival:'2027-01-02T06:24:00Z'};
+ const last={...train,from:'Aix-les-Bains',departure:'2027-01-02T06:41:00Z'};
+ assert.deepEqual(eligibility({legs:[first,last],price:{status:'unknown',amounts:{}}},H),{reason:'connectionEligible',priority:1});
+});

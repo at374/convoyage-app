@@ -28,6 +28,7 @@ const RACINE = path.resolve(__dirname, '../..');
 const URL_BASE = String(process.env.SUPABASE_URL || '').replace(/\/(rest\/v1)?\/?$/, ''), CLE = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const lectureSeule = process.env.PRIX_LECTURE_SEULE === '1';
 const mappySeul = process.env.PRIX_MAPPY_SEUL === '1';
+const mappyMissionLimit=Math.max(1,Math.min(8,Number(process.env.PRIX_MAPPY_MISSIONS)||3));
 const DUREE_MAX = Number(process.env.PRIX_DUREE_MS) || 20 * 60000, PARALLELE = mappySeul ? 1 : 5, PARTS = Number(process.env.PRIX_PARTS) || 1, PART = Number(process.env.PRIX_PART) || 0,
   maPart = m => crypto.createHash('sha1').update(m.platform + '|' + m.external_id).digest()[0] % PARTS === PART, FAUX_RELAIS = 'https://relais.invalid';
 if (!URL_BASE || !CLE || (mappySeul&&(!lectureSeule||process.env.PRIX_MAPPY_ACTIF!=='1'))) { console.error('Configuration absente ou diagnostic Mappy non autorisé.'); process.exit(1); }
@@ -73,7 +74,8 @@ async function main() {
   const champsReglages = 'reglages?select=user_id,domicile_exact,domicile_lat,domicile_lng,filtre_zones,filtre_rayon_km,filtre_pos_max_km,filtre_pos_source,filtre_plus,plateformes_choisies,carte_sncf,trottinette,reglages_appareil';
   const reglages = await lire(champsReglages + ',cartes_sncf').catch(() => lire(champsReglages));
   const navigateur = await chromium.launch();
-  const bilan = { comptes: 0, filtrees: 0, aCalculer: 0, calculees: 0, avecPrix: 0, erreurs: 0, relais: {}, services: {}, cotes: {}, mappySeul, mappy:{requests:0,searches:0,cacheHits:0,queueExpired:0,searchErrors:0,exactStationOffers:0,matched:0,unmatched:0,relayErrors:0,blockedSncf:0,blockedTer:0,quotesMissions:0,quotesJonctions:0} };
+  const bilan = { comptes: 0, filtrees: 0, aCalculer: 0, calculees: 0, avecPrix: 0, erreurs: 0, relais: {}, services: {}, cotes: {}, mappySeul, mappyEligibility:{missions:{},jonctions:{}}, mappy:{requests:0,searches:0,cacheHits:0,queueExpired:0,searchErrors:0,exactStationOffers:0,matched:0,unmatched:0,relayErrors:0,blockedSncf:0,blockedTer:0,quotesMissions:0,quotesJonctions:0} };
+  const collectMappy=(bucket,b)=>{if(!mappySeul)return;const d=bilan.mappyEligibility[bucket];for(const [k,v] of Object.entries(b?.mappyDiag||{}))if(Number.isSafeInteger(v)&&v>=0)d[k]=(d[k]||0)+v;};
   try {
     for (const [indexCompte, r] of reglages.entries()) {
       // Preserve the subscription gate for trusted server-side provider calls; fail closed.
@@ -164,7 +166,7 @@ async function main() {
         await page.goto(SITE, { waitUntil: 'load', timeout: 90000 });
         await page.waitForFunction(() => window.CPTransportHub && window.CPGeo && window.CPCalc && window.CPFiltres, null, { timeout: 60000 });
         await page.addScriptTag({ path: path.join(__dirname, 'page.js') });
-        await page.evaluate(([url, lignes]) => { window.CP_SESSION_RELAIS = () => ({ url, cle: 'serveur', accessToken: 'serveur' }); window.CPTransportHub.setMesPrix(lignes); }, [FAUX_RELAIS, mesPrix]);
+        await page.evaluate(([url, lignes, modeMappy]) => { window.CP_SESSION_RELAIS = () => ({ url, cle: 'serveur', accessToken: 'serveur' }); window.CPTransportHub.setMesPrix(lignes); if(modeMappy)window.CPSncfApi=undefined; }, [FAUX_RELAIS, mesPrix, mappySeul]);
         return page;
       };
       const premiere = await ouvrir();
@@ -174,7 +176,7 @@ async function main() {
         .filter(x => mappySeul || aRefaire(x.l, x.sig, Date.now()))
         // Jamais calculées d'abord, les plus récentes en tête.
         .sort((a, b) => Number(!!a.l) - Number(!!b.l) || Date.parse(b.m.first_seen_at) - Date.parse(a.m.first_seen_at))
-        .slice(0,mappySeul?3:undefined);
+        .slice(0,mappySeul?mappyMissionLimit:undefined);
       bilan.filtrees += gardees.size; bilan.aCalculer += file.length;
       const jonctionsActives = process.env.PRIX_JONCTIONS_ACTIF === '1';
       const reserveJonctions = jonctionsActives ? Math.min(600000, Math.floor(Math.max(0, limiteCompte - Date.now()) / 2)) : 0;
@@ -199,6 +201,7 @@ async function main() {
             billets.ref = { debut: m.pickup_start, fin: m.delivery_end || m.delivery_start || null, lat: home.lat, lng: home.lng, carte, cartes, marche, trottinette };
             await ecrire({ user_id: r.user_id, platform: m.platform, external_id: String(m.external_id), signature: sig, billets, calcule_le: new Date().toISOString() });
             connues.set(m.platform+'|'+m.external_id,{signature:sig,billets,calcule_le:new Date().toISOString()});
+            collectMappy('missions',billets);
             bilan.mappy.quotesMissions+=(billets.mappyQuotes||[]).length;
             bilan.calculees++; if (billets.aller || billets.retour) bilan.avecPrix++;
             const {junctionTicket: normaliserBillet}=require('./junction-ticket.cjs');
@@ -258,6 +261,7 @@ async function main() {
                 }
                 const response=lectureSeule?{ok:true}:await fetch(URL_BASE+'/rest/v1/prix_transports_jonctions?on_conflict=user_id,first_platform,first_external_id,second_platform,second_external_id',{method:'POST',headers:{...entetes,prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:r.user_id,first_platform:m.platform,first_external_id:String(m.external_id),second_platform:next.platform,second_external_id:String(next.external_id),signature:sig,billets,calcule_le:new Date().toISOString()})});
                 if(!response.ok)throw Error('junction write '+response.status);
+                collectMappy('jonctions',billets);
                 bilan.mappy.quotesJonctions+=(billets.mappyQuotes||[]).length;
                 bilan.jonctions=(bilan.jonctions||0)+1;
               } catch (_) {bilan.erreursJonctions=(bilan.erreursJonctions||0)+1;await jp.close().catch(()=>{});if(Date.now()>limiteCompte-200000)break outer;jp=await ouvrir();}

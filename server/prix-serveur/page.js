@@ -15,6 +15,26 @@ window.__prixFiltrer = async function ({ missions, reglages, home }) {
   return l.map(m => m.platform + '|' + m.external_id);
 };
 
+// Diagnostic reasons are fixed labels, never station names or addresses.
+function mappyEligibility(j,Hub){
+ const legs=j?.legs||[],price=j?.price;
+ if(!legs.some(l=>Hub.isSncfLeg(l)))return {reason:legs.some(l=>l.mode==='Train')?'otherRail':'noRail',priority:0};
+ if(!price)return {reason:'noPriceRecord',priority:0};
+ if(['verified','free','plafond'].includes(price.status))return {reason:'alreadyPriced',priority:0};
+ if(legs.some(l=>l.aChoisir))return {reason:'unresolvedLeg',priority:0};
+ const fares=legs.map((_,i)=>price.legFares?.[i]||null);
+ if(fares.some(f=>f?.aConfirmer))return {reason:'fareToConfirm',priority:0};
+ if(Object.keys(price.amounts||{}).some(c=>c!=='EUR'))return {reason:'otherCurrency',priority:0};
+ const missing=legs.map((l,i)=>i).filter(i=>!['walk','scooter'].includes(legs[i].kind)&&!fares[i]);
+ const chains=[...Hub.terChains(legs,Hub.isSncfLeg).values()];
+ const eligible=chains.filter(c=>c.indexes.every(i=>missing.includes(i)));
+ if(!eligible.length)return {reason:'noCompleteUnpricedRailChain',priority:0};
+ const valid=eligible.map(c=>Hub.mappyChainLeg(legs,c)).filter(l=>l&&Hub.mappyQuoteKey(l));
+ if(!valid.length)return {reason:'invalidRailIdentityOrTimes',priority:0};
+ // Prefer a complete unpriced direct train because connections currently lack a verified via in Mappy.
+ return valid.some(l=>l.connections===0)?{reason:'directEligible',priority:2}:{reason:'connectionEligible',priority:1};
+}
+
 // Aller (domicile → prise en charge) et retour (livraison → domicile) d'une mission, avec le moins cher des prix connus.
 window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction = false, home, carte, cartes, marche, trottinette, mappySeul = false }) {
   const G = window.CPGeo, C = window.CPCalc, Hub = window.CPTransportHub;
@@ -28,9 +48,12 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
   window.CP_CARTE_SNCF = () => carte;
   window.CP_CARTES_SNCF = day => Hub.activeSncfCardCodes(cartes,day);
   let mappyUnavailable = false;
+  const mappyDiag={};
+  const countMappy=k=>{if(mappySeul)mappyDiag[k]=(mappyDiag[k]||0)+1;};
   const mappyQuotes=new Map(), mappyRequests=new Map();
   window.CP_MAPPY_QUOTE = async leg => {
-    if (mappyUnavailable) return null;
+    countMappy('quoteInvocations');
+    if (mappyUnavailable){countMappy('relayUnavailable');return null;}
     const parts = value => {
       const d=new Date(value);if(!Number.isFinite(d.getTime()))return null;
       const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));
@@ -38,18 +61,22 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
     };
     const dep=parts(leg.departure),arr=parts(leg.arrival),key=Hub.mappyQuoteKey(leg);
     const session=window.CP_SESSION_RELAIS?.();
-    if(!key||!dep||!arr||dep.date!==arr.date||!session?.url||!leg.from||!leg.to)return null;
-    if(mappyQuotes.has(key))return mappyQuotes.get(key);
-    if(mappyRequests.has(key))return mappyRequests.get(key);
+    if(!key||!leg.from||!leg.to){countMappy('quoteInvalidIdentity');return null;}
+    if(!dep||!arr||dep.date!==arr.date){countMappy('quoteInvalidDate');return null;}
+    if(!session?.url){countMappy('quoteNoRelay');return null;}
+    if(mappyQuotes.has(key)){countMappy('quoteCacheHits');return mappyQuotes.get(key);}
+    if(mappyRequests.has(key)){countMappy('quoteDeduplicated');return mappyRequests.get(key);}
     const promise=(async()=>{
       try{
+        countMappy('quoteFetches');
         const response=await fetch(session.url+'/functions/v1/mappy-train',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:leg.from,destination:leg.to,date:dep.date,time:dep.time,train:{departure:dep.date+'-'+dep.time.replace(':','-'),arrivalTime:arr.time,connections:Number.isSafeInteger(leg.connections)?leg.connections:0,via:leg.via||[]}})});
         if ([403,404,501].includes(response.status)) mappyUnavailable = true;
         const quote=response.ok?(await response.json()).quote:null;
-        if(!Hub.validMappyQuote(quote))return null;
+        if(!Hub.validMappyQuote(quote)){countMappy('quoteNoMatch');return null;}
+        countMappy('quoteVerified');
         const record={key,cents:quote.cents,source:'mappy',cardCode:null,observedAt:Date.now()};
         mappyQuotes.set(key,record);return record;
-      }catch(_){return null;}
+      }catch(_){countMappy('quoteFetchError');return null;}
     })();
     mappyRequests.set(key,promise);return promise;
   };
@@ -60,7 +87,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
   const pt = p => ({ lat: Number(p.lat), lon: Number(p.lon ?? p.lng) }), exact = p => ['gps', 'adresse'].includes(p?.precision);
   const sur = p => p && p.precision !== 'departement';
   const debut = Date.parse(m.pickup_start || ''), lieu = c => [m[c]?.street, m[c]?.city].filter(Boolean).join(', ') || (c === 'origin' ? m.from_city : m.to_city);
-  const tasks = [], res = { cherche: [] };
+  const tasks = [], res = { cherche: [], ...(mappySeul?{mappyDiag}:{}) };
   const km = (a, b) => G.routeKm(a, b);
   if (!onlyJunction && sur(o)) {
     if (km(home, o) === 0 && exact(home) && exact(o)) { res.aller = { prix: 0, minutes: 0, lignes: ['sur place'], plafond: false }; res.cherche.push('aller'); }
@@ -86,7 +113,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
       tasks.push({label:'Jonction',from:pt(d),to:pt(target),marginMinutes:15,exactTarget:exact(target),approximateEndpoint:!exact(target),fromName:lieu('destination'),toName:[nextMission.origin?.street,nextMission.origin?.city].filter(Boolean).join(', ') || nextMission.from_city,earliestDeparture:new Date(start).toISOString(),latestArrival:new Date(end).toISOString()});
     }
   }
-  if (!tasks.length) return res;
+  if (!tasks.length){countMappy('noTask');return res;}
   const vues = new Map();
   let router = null;
   try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: fetch.bind(window), maxRequests: 60, intervalMs: 1100 }), {}); } catch (_) { }
@@ -115,14 +142,25 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
   }
   for (const t of tasks) {
     const cote = t.label.toLowerCase(), v = vues.get(t.label), trajets = v ? Hub.trajetsEnregistres(v) : [];
-    for (const j of trajets.filter(j => j.price?.tarif2026 === true || !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 15)) {
-      if(remaining()<1000){res.tarifsIncomplets=true;break;}
+    const candidats=trajets.filter(j => j.price?.tarif2026 === true || !['verified', 'free', 'plafond'].includes(j.price?.status));
+    let aTarifer=candidats;
+    if(mappySeul){
+      const scores=new Map();
+      for(const j of trajets){
+        countMappy('journeys');
+        const info=mappyEligibility(j,Hub);countMappy(info.reason);scores.set(j,info.priority);
+      }
+      aTarifer=candidats.filter(j=>scores.get(j)>0).sort((a,b)=>scores.get(b)-scores.get(a));
+    }
+    for (const j of aTarifer.slice(0, 15)) {
+      countMappy('candidateAttempts');
+      if(remaining()<1000){countMappy('deadlineReached');res.tarifsIncomplets=true;break;}
       const p=mappySeul?null:await within(()=>Hub.completeTerPrice(j),20000);
       if(p)j.price=p;
       if((!p||p.status==='unknown')&&!mappyUnavailable&&Hub.completeMappyPrice){
         if(remaining()<1000){res.tarifsIncomplets=true;break;}
         const q=await within(()=>Hub.completeMappyPrice(j),65000);
-        if(q)j.price=q;
+        if(q){countMappy('candidatePriceAdded');j.price=q;}
       }
       if(remaining()<1000)res.tarifsIncomplets=true;
     }
