@@ -45,4 +45,5 @@ jobs:
           node server/prix-serveur/national-ter-2027.cjs
           node server/prix-serveur/regional-comparator.cjs
           node server/prix-serveur/junction-key.cjs
+          node --test tests/jonction-journee-entiere.test.cjs tests/jonction-retour-domicile.test.cjs
           node --test tests/prix-ter-fiche.test.cjs
