@@ -4,6 +4,8 @@
 (function(root){
 'use strict';
 const DETOUR=1.25,MARCHE=1.25,TROTTINETTE=15/3.6; // m/s
+// 01/01/2027 : la même marge que l'application (5 min) ; à 2 min, le moteur proposait des correspondances ensuite écartées.
+const CORRESPONDANCE=300; // secondes
 const metres=(a,b)=>{const R=6371000,p=Math.PI/180,x=(b.lon-a.lon)*p*Math.cos((a.lat+b.lat)*p/2),y=(b.lat-a.lat)*p;return R*Math.hypot(x,y);};
 function grille(points,pas){
  const g=new Map(),cle=(a,b)=>a+':'+b,lat=pas/111320,lon=pas/(111320*0.68);
@@ -55,14 +57,14 @@ function balayer(r,origine,destination,depart,fin,{vehiculesMax=6,...limites}={}
   if(c.dep>=best||c.dep>fin)break;
   let e=abord.get(c.course);
   if(c.monte&&tot[c.de]<Infinity){
-   const v=via[c.de],marge=v.liaison?120:0;
+   const v=via[c.de],marge=v.liaison?CORRESPONDANCE:0;
    if(tot[c.de]+marge<=c.dep&&v.nb<vehiculesMax&&(!e||v.nb+1<e.nb||(v.nb+1===e.nb&&v.marche<e.marche)))abord.set(c.course,e={montee:c,depuis:c.de,nb:v.nb+1,marche:v.marche});
   }
   if(!e||!c.descend||c.arr>=tot[c.a])continue;
   tot[c.a]=c.arr;via[c.a]={liaison:c,montee:e.montee,depuis:e.depuis,nb:e.nb,marche:e.marche};
   const fini=sortie.get(c.a);if(fini&&e.marche+aPied(fini)<=marcheMax&&c.arr+fini.sec<best){best=c.arr+fini.sec;bestStop=c.a;}
   for(const [j,m] of r.pied[c.a]){
-   const h=c.arr+Math.round(m/MARCHE)+60;
+   const h=c.arr+Math.max(CORRESPONDANCE,Math.round(m/MARCHE)+60);
    const marche=e.marche+Math.round(m);
    if(h<tot[j]&&marche+sortieMin<=marcheMax){tot[j]=h;via[j]={pied:{de:c.a,metres:Math.round(m),dep:c.arr},nb:e.nb,marche};
     const f=sortie.get(j);if(f&&marche+aPied(f)<=marcheMax&&h+f.sec<best){best=h+f.sec;bestStop=j;}}

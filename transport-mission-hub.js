@@ -1065,7 +1065,11 @@ function dayWindowOk(j,task){
  const reference=parisDayParts(task.afterMissedTransport?task.earliestDeparture:task.latestArrival||task.earliestDeparture);
  // Planning multi jours : l'étape peut se faire n'importe quel jour du créneau (départ la veille puis nuit sur place).
  if(task.multiDay){const from=parisDayParts(task.earliestDeparture),to=parisDayParts(task.latestArrival);if(from&&to)return dep.day>=from.day&&dep.day<=to.day;}
- return !reference||dep.day===reference.day;
+ if(!reference||dep.day===reference.day)return true;
+ // 01/01/2027 (contrôle) : une livraison en soirée sans heure limite de retour permet de repartir le lendemain matin ;
+ // ces trajets, bien trouvés, étaient écartés comme « hors date ».
+ if(!task.latestArrival&&!task.afterMissedTransport&&reference.minute>=17*60){const lendemain=parisDayParts(new Date(ms(task.earliestDeparture)+86400000).toISOString());return !!lendemain&&dep.day===lendemain.day;}
+ return false;
 }
 // Un GTFS-Flex publie une fenêtre de service, pas un horaire ni une réservation.
 function flexBookingCheck(booking,now=Date.now()){
@@ -3532,7 +3536,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=marche-20261229');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=marge-20270101');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -4065,7 +4069,10 @@ function makeProviders(r,opts={}){
     timeoutMs:connectionBudget,
     run:async(task,signal)=>{
      const w=queryWindow(task),earliest=ms(task.earliestDeparture),latest=ms(task.latestArrival);
-     const debut=Number.isFinite(earliest)?earliest:(w.arriveBy?ms(w.when)-6*3600000:ms(w.when));
+     // 01/01/2027 (contrôle, Annecy → Strasbourg introuvable) : arriver « avant 23 h » ne cherchait que les départs des
+     // 6 dernières heures, trop peu pour un long trajet. Le recul suit désormais la distance (de 6 h à 20 h).
+     const recul=Math.min(20,Math.max(6,meters(pt(task.from),pt(task.to))/60000+2))*3600000;
+     const debut=Number.isFinite(earliest)?earliest:(w.arriveBy?ms(w.when)-recul:ms(w.when));
      if(!Number.isFinite(debut))return [];
      const nets=pickFeeds(task).filter(n=>n!==sncfFeed).map(([,name,file])=>({network:name,urls:urlsFor(file)}));
      // 29/12/2026 (Laurent : « il n'y a pas de Flixbus ou BlaBlaCar ? ») : les cars longue distance sont aussi enchaînés avec les bus locaux.
