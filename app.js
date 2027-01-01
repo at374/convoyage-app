@@ -3498,7 +3498,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       if (o.hotel > 0) postes.push({ type: 'autres', nom: 'Hôtel', v: o.hotel, texte: euros(o.hotel), note: 'à ta charge' });
       return carteRoute(titre, '', o.prestation, postes, { valeur: c.net, borne: c.borne, parHeure: o.plan?.heures > 0 ? Math.round(c.net / o.plan.heures * 100) / 100 : null }, false);
     };
-    return carte('Avec péage', res.avec) + carte('Sans péage', res.sans) + trous;
+    return carte('Sans péage', res.sans) + carte('Avec péage', res.avec) + trous;
   }
   function blocFrais(cle, missions, opts) { blocsFrais.set(cle, { missions, opts }); return '<div data-frais="' + esc(cle) + '">' + contenuFrais(cle) + '</div>'; }
   const majFrais = () => document.querySelectorAll('[data-frais]').forEach(z => {
