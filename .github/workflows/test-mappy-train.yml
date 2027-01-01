@@ -1,0 +1,37 @@
+name: Diagnostic Mappy Train
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['.github/workflows/test-mappy-train.yml']
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: |
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Inspect public train form
+        run: |
+          node <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch();
+            try {
+              const page = await browser.newPage({locale:'fr-FR'});
+              const response = await page.goto('https://fr.mappy.com/itineraire/train',{waitUntil:'domcontentloaded',timeout:45000});
+              console.log('HTTP',response.status());
+              if(response.status() >= 400) throw Error('Public page unavailable');
+              await page.getByPlaceholder('Départ',{exact:true}).waitFor({timeout:20000});
+              console.log('Departure fields',await page.getByPlaceholder('Départ',{exact:true}).count());
+              console.log('Arrival fields',await page.getByPlaceholder('Arrivée',{exact:true}).count());
+              console.log('Reservation labels',await page.getByText('Réserver',{exact:true}).count());
+              console.log('Form metadata',await page.locator('input').evaluateAll(nodes=>nodes.map(n=>({placeholder:n.placeholder,type:n.type,role:n.getAttribute('role')}))));
+            } finally { await browser.close(); }
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
