@@ -76,7 +76,7 @@ function directMappyJourneys(offers,plan,rows=stations,observedAt=Date.now(),sta
  if(!plan)return [];
  const results=new Map();
  for(const o of offers||[]){
-  if(o.connections!==0){reject('directRejectConnections');continue;}
+  if(o.connections!==0)reject('directRejectConnections');
   const from=identifiedStation(o.stationIdentity?.originUic,rows),to=identifiedStation(o.stationIdentity?.destinationUic,rows),line=railLabel(o.description);
   if(!from||!to||!line||sameStation(from.uic,to.uic)){reject('directRejectIdentityOrMode');continue;}
   // A station substituted by Mappy is a DISTINCT candidate, not an
@@ -88,6 +88,7 @@ function directMappyJourneys(offers,plan,rows=stations,observedAt=Date.now(),sta
   const dep=parisInstant(m[1],m[2]+':'+m[3]),arr=parisInstant(m[1],o.arrivalTime);
   if(dep===null||arr===null||arr<=dep){reject('directRejectTime');continue;}
   if((plan.arriveBy&&arr>plan.when)||(!plan.arriveBy&&dep<plan.when)||(Number.isFinite(plan.earliest)&&dep<plan.earliest)){reject('directRejectWindow');continue;}
+  if(o.connections!==0){reject('connectionEndpointsAndWindowEligible');continue;}
   const quote=matchFareByUic([o],{...o,originUic:from.uic,destinationUic:to.uic,originCode:from.commercialCode,destinationCode:to.commercialCode,connections:0,via:[]});
   if(!quote){reject('directRejectFare');continue;}
   const leg={kind:'transit',mode:'Train',provider:'SNCF',line,from:from.name,to:to.name,fromPoint:publicPoint(from.point),toPoint:publicPoint(to.point),departure:new Date(dep).toISOString(),arrival:new Date(arr).toISOString(),realtime:false};
