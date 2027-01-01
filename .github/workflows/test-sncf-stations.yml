@@ -1,0 +1,22 @@
+name: SNCF station registry diagnostic
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['.github/workflows/test-sncf-stations.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import urllib.request,json
+          url='https://data.sncf.com/api/explore/v2.1/catalog/datasets/gares-de-voyageurs/records?limit=5'
+          with urllib.request.urlopen(url,timeout=45) as r:
+              data=json.load(r)
+          print('TOTAL',data.get('total_count'))
+          print(json.dumps(data.get('results'),ensure_ascii=False,indent=2))
+          assert data.get('results')
+          PY
