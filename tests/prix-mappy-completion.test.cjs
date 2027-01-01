@@ -2,11 +2,41 @@ const test=require('node:test'),a=require('node:assert/strict');
 const H=require('../transport-mission-hub.js');
 const train={kind:'transit',mode:'Train',provider:'SNCF',line:'TGV',from:'Annecy',to:'Lyon Part Dieu',departure:'2027-01-02T05:52:00Z',arrival:'2027-01-02T07:53:00Z'};
 test('complete exact public quote without losing bus fare',async()=>{
- global.CP_MAPPY_QUOTE=async l=>{a.equal(l.from,'Annecy');return {cents:3490};};
+ global.CP_MAPPY_QUOTE=async l=>{a.equal(l.from,'Annecy');return {cents:3490,source:'mappy',cardCode:null};};
  try{
  const j={legs:[train,{kind:'transit',mode:'Bus'}],price:{status:'partial',amounts:{EUR:2},legFares:[null,{amount:2,currency:'EUR'}]}};
  const p=await H.completeMappyPrice(j);a.equal(p.amounts.EUR,36.9);a.equal(p.legFares[1].amount,2);
  global.CP_MAPPY_QUOTE=async()=>null;a.equal(await H.completeMappyPrice(j),null);
  a.equal(await H.completeMappyPrice({...j,legs:[train,train],price:{status:'partial',amounts:{EUR:0}}}),null);
  }finally{delete global.CP_MAPPY_QUOTE;}
+});
+
+test('billet avec correspondance exact : destination, horaires, et un seul montant',async()=>{
+ const first={...train,to:'Aix-les-Bains',arrival:'2027-01-02T06:24:00Z',toPoint:{lat:45.68,lon:5.91}};
+ const last={...train,from:'Aix-les-Bains',departure:'2027-01-02T06:41:00Z',toPoint:{lat:45.76,lon:4.85}};
+ const j={legs:[first,last],price:{status:'unknown',amounts:{}}};
+ global.CP_MAPPY_QUOTE=async l=>{a.equal(l.to,'Lyon Part Dieu');a.deepEqual(l.toPoint,last.toPoint);a.deepEqual(l.via,['Aix-les-Bains']);a.equal(l.connections,1);return {cents:3430,source:'mappy',cardCode:null};};
+ try{
+  const p=await H.completeMappyPrice(j);
+  a.equal(p.amounts.EUR,34.3);a.equal(p.legFares[0].amount,34.3);a.equal(p.legFares[1].amount,0);a.equal(p.legFares[1].covered,true);
+  a.equal(await H.completeMappyPrice({...j,legs:[first,{...last,departure:'2027-01-02T06:10:00Z'}]}),null);
+  a.equal(await H.completeMappyPrice({...j,legs:[first,{...last,from:'Chambéry'}]}),null);
+  global.CP_MAPPY_QUOTE=async()=>({cents:123,source:'mappy',cardCode:'liberte'});
+  a.equal(await H.completeMappyPrice(j),null);
+ }finally{delete global.CP_MAPPY_QUOTE;}
+});
+test('prix serveur réutilisé seulement pour le même trajet et pendant trois heures',async()=>{
+ const l={...train,connections:0,via:[]};
+ const key=H.mappyQuoteKey(l),now=Date.now();
+ const q={key,cents:3490,source:'mappy',cardCode:null,observedAt:now-1000};
+ const row={billets:{mappyQuotes:[q]}};
+ a.equal(H.cachedMappyQuote([row],key,now).cents,3490);
+ a.equal(H.cachedMappyQuote([row],H.mappyQuoteKey({...l,to:'Lyon Perrache'}),now),null);
+ a.equal(H.cachedMappyQuote([row],H.mappyQuoteKey({...l,arrival:'2027-01-02T07:54:00Z'}),now),null);
+ a.equal(H.cachedMappyQuote([row],H.mappyQuoteKey({...l,departure:'2027-01-03T05:52:00Z',arrival:'2027-01-03T07:53:00Z'}),now),null);
+ a.equal(H.cachedMappyQuote([row],key,now+3*3600000),null);
+ a.equal(H.cachedMappyQuote([{billets:{mappyQuotes:[{...q,cardCode:'liberte'}]}}],key,now),null);
+ global.CP_MAPPY_QUOTE=async leg=>H.cachedMappyQuote([row],H.mappyQuoteKey(leg),now);
+ try{const p=await H.completeSncfPrice({legs:[train],price:{status:'unknown',amounts:{}}});a.equal(p.amounts.EUR,34.9);a.match(p.legFares[0].source,/Mappy · plein tarif/);}
+ finally{delete global.CP_MAPPY_QUOTE;}
 });

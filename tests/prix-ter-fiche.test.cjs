@@ -37,3 +37,10 @@ test('K21 + K23 : prix automatique identique dans la fiche et le total, un bille
   a.equal(p.tarif2026,true);a.equal(requests.length,2);
  }finally{global.fetch=original;delete global.CP_SESSION_RELAIS;delete global.CP_CARTES_SNCF;}
 });
+
+test('carte active à la date du transport : dates invalides, expirées et doublons exclus',()=>{
+ const cards=[{code:'illico_liberte'},{code:'illico_liberte'},{code:'illico_solidaire',enabled:false},{code:'illico_mobilite',validUntil:'2026-12-31'},{code:'illico_liberte_jeunes',validFrom:'2027-01-06'},{code:'liberte',validUntil:'2027-02-31'}];
+ a.deepEqual(H.activeSncfCardCodes(cards,'2027-01-05'),['illico_liberte']);
+ a.deepEqual(H.activeSncfCardCodes([],'2027-01-05'),[]);
+ a.equal(H.activeSncfCardCodes(null,'2027-01-05'),null);
+});

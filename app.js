@@ -314,7 +314,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   // Données gardées sur l'appareil : consultables hors connexion.
   // Carte de réduction du réglage, lue par les grilles de tarifs.
   window.CP_CARTE_SNCF = () => etat.reglages?.carte_sncf || null;
-  window.CP_CARTES_SNCF = day => Array.isArray(etat.reglages?.cartes_sncf) ? etat.reglages.cartes_sncf.filter(c => c && c.enabled !== false && (!c.validFrom || c.validFrom <= day) && (!c.validUntil || c.validUntil >= day)).map(c => c.code) : null;
+  window.CP_CARTES_SNCF = day => window.CPTransportHub?.activeSncfCardCodes(etat.reglages?.cartes_sncf,day) ?? null;
   const cache = lireLocal('cp_cache', null); if (cache) { etat.factures = cache.factures || []; etat.missions = normaliserAdresses(window.CPFiltres.francais(deLEdition(cache.missions))); etat.alertes = seulesNouvelles(cache.alertes); etat.reglages = cache.reglages || null; etat.chargeLe = cache.chargeLe; }
 
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 3500); }
@@ -2390,7 +2390,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     }
     function prixTer(t) {
       const j = t.verif?.journey; if (!j) return;
-      Hub.completeTerPrice?.(j).then(p => { if (!p) return; j.price = p; garderVerif(t, t.verif); if (box.isConnected) maj(); }).catch(() => {});
+      Hub.completeSncfPrice?.(j).then(p => { if (!p) return; j.price = p; garderVerif(t, t.verif); if (box.isConnected) maj(); }).catch(() => {});
     }
     function conclure(k, delai) {
       if (!vivant() || finis.has(k)) return;
@@ -3248,30 +3248,47 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   const CLE_BILLETS = 'cp_renta_billets';
   let billetsSession = null;
   const domicileRenta = () => domicilePrecis() || RT.domicile(etat.reglages);
-  const sigBillets = m => [m.pickup_start, m.pickup_end, m.delivery_end || m.delivery_start, adresse(m, 'origin'), adresse(m, 'destination'), domicileRenta()?.lat, domicileRenta()?.lon ?? domicileRenta()?.lng, liees(m).avant?.external_id, liees(m).apres?.external_id, 'ter2026'].join('|');
-  const billetsTel = m => { const v = (lireLocal(CLE_BILLETS, {}) || {})[missionTiming(m).key]; return v && v.sig === sigBillets(m) && Date.now() - v.le < 6 * 3600000 ? v : null; };
+  const sigBillets = m => [m.pickup_start, m.pickup_end, m.delivery_end || m.delivery_start, adresse(m, 'origin'), adresse(m, 'destination'), domicileRenta()?.lat, domicileRenta()?.lon ?? domicileRenta()?.lng, liees(m).avant?.external_id, liees(m).apres?.external_id, window.CP_CARTE_SNCF?.(), JSON.stringify(etat.reglages?.cartes_sncf??null), limitesAcces().pied, JSON.stringify(trotSession()), 'sncf2027-v2'].join('|');
+  const billetsTel = m => { const v = (lireLocal(CLE_BILLETS, {}) || {})[missionTiming(m).key]; return v && v.sig === sigBillets(m) && Date.now() - v.le < 3 * 3600000 ? v : null; };
   // 31/12/2026 (Laurent : « oui on ne cherche que celles des filtres ») : pour Hiflow et DriiveMe, le serveur cherche les
   // prix (table prix_transports_missions). Ils ne valent que pour la même mission, le même domicile et la même carte, et
   // jamais quand une mission acceptée précède ou suit (le trajet ne part alors pas du domicile).
-  let prixServeur = null, prixServeurLu = 0;
+  let prixServeur = null, prixServeurLu = 0, prixServeurCompte = null;
+  const comptePrix = () => api?.session?.user_id || null;
+  window.CP_MAPPY_QUOTE = async leg => {
+    const H=window.CPTransportHub, compte=comptePrix();
+    if(!compte||!H?.mappyQuoteKey)return null;
+    await lirePrixServeur();
+    if(comptePrix()!==compte||prixServeurCompte!==compte)return null;
+    return H.cachedMappyQuote(prixServeur?.values()||[],H.mappyQuoteKey(leg));
+  };
   const auServeur = m => ['Hiflow', 'DriiveMe'].includes(m.platform) && m.kind === 'disponible' && !liees(m).avant && !liees(m).apres;
   function billetsDuServeur(m) {
+    if(comptePrix()!==prixServeurCompte)return null;
     const v = prixServeur?.get(m.platform + '|' + m.external_id), b = v?.billets, x = b?.ref, home = domicileRenta();
     if (!x || !home || !auServeur(m) || !(Date.now() - Date.parse(v.calcule_le) < 30 * 3600000)) return null;
     const t = s => Date.parse(s || '') || 0;
     if (t(x.debut) !== t(m.pickup_start) || t(x.fin) !== t(m.delivery_end || m.delivery_start)) return null;
     if (Math.abs(x.lat - home.lat) > 0.005 || Math.abs(x.lng - (home.lon ?? home.lng)) > 0.005) return null;
     if ((x.carte || null) !== (window.CP_CARTE_SNCF?.() || null)) return null;
+    const cartes=Array.isArray(etat.reglages?.cartes_sncf)?etat.reglages.cartes_sncf:null;
+    if(JSON.stringify(x.cartes??null)!==JSON.stringify(cartes))return null;
+    if(x.marche!=null&&x.marche!==limitesAcces().pied)return null;
+    if(Object.hasOwn(x,'trottinette')&&JSON.stringify(x.trottinette)!==JSON.stringify(trotSession()))return null;
+    if(b.mappyQuotes?.length&&Date.now()-Date.parse(v.calcule_le)>=3*3600000)return null;
     return b;
   }
   // Le téléphone cherche tant que le serveur n'a pas un prix pour chaque côté qu'il a cherché.
   const serveurComplet = m => { const s = billetsDuServeur(m); return !!s && (s.cherche || []).every(c => s[c]); };
   async function lirePrixServeur() {
-    if (!api?.connecte || !api.requete || Date.now() - prixServeurLu < 180000) return;
+    const compte=comptePrix();
+    if(!api?.connecte||!api.requete||!compte)return;
+    if(prixServeurCompte!==compte){prixServeur=null;prixServeurLu=0;prixServeurCompte=compte;}
+    if(Date.now()-prixServeurLu<180000)return;
     prixServeurLu = Date.now();
     try {
       const l = await api.requete('prix_transports_missions?select=platform,external_id,billets,calcule_le&order=calcule_le.desc&limit=1000');
-      if (!Array.isArray(l)) return;
+      if (!Array.isArray(l)||comptePrix()!==compte) return;
       prixServeur = new Map(l.map(v => [v.platform + '|' + v.external_id, v]));
       document.querySelectorAll('[data-renta]').forEach(z => { const m = (etat.missions || []).find(x => missionTiming(x).key === z.dataset.renta); if (m && billetsDuServeur(m)) z.innerHTML = tuilesRenta(rentaReelle(m, renta(m)), m, renta(m)); });
     } catch (e) { prixServeurLu = Date.now() - 120000; }
@@ -3346,7 +3363,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       for (const t of tasks) {
         const cote = t.label.toLowerCase(), v = vues.get(t.label), trajets = v ? Hub.trajetsEnregistres(v) : [];
         // Les TER sans prix en grille sont demandés au comparateur officiel (les quinze premiers trajets).
-        for (const j of trajets.filter(j => j.price?.tarif2026 || !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 15)) { const p = await Hub.completeTerPrice?.(j).catch(() => null); if (p) j.price = p; }
+        for (const j of trajets.filter(j => j.price?.tarif2026 || !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 15)) { const p = await Hub.completeSncfPrice?.(j).catch(() => null); if (p) j.price = p; }
         res[cote] = CALC.meilleurBillet(trajets); res.cherche.push(cote);
       }
       if (billetsSession !== mien) return;

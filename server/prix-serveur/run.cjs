@@ -46,12 +46,12 @@ async function servir(route) {
   try { return await route.fulfill({ status: 200, contentType: TYPES[path.extname(f)] || 'application/octet-stream', body: await fs.promises.readFile(f) }); }
   catch (_) { return route.fulfill({ status: 404, body: '' }); }
 }
-const signature = (m, home, carte, marche, cartes) => crypto.createHash('sha1').update(JSON.stringify(['v6', m.pickup_start, m.pickup_end, m.delivery_start, m.delivery_end, m.origin, m.destination, m.origin_address, m.destination_address, home.lat, home.lng, carte, marche, cartes])).digest('hex');
+const signature = (m, home, carte, marche, cartes, trottinette) => crypto.createHash('sha1').update(JSON.stringify(['v7', m.pickup_start, m.pickup_end, m.delivery_start, m.delivery_end, m.origin, m.destination, m.origin_address, m.destination_address, home.lat, home.lng, carte, marche, cartes, trottinette])).digest('hex');
 // À refaire : jamais calculée, mission ou domicile changés, plus de 24 h, ou un côté sans prix depuis plus de 3 h.
 function aRefaire(ligne, sig, maintenant) {
   if (!ligne || ligne.signature !== sig) return true;
   const age = maintenant - Date.parse(ligne.calcule_le), b = ligne.billets || {};
-  return age > 24 * 3600000 || (age > 3 * 3600000 && (b.cherche || []).some(c => !b[c]));
+  return age > 24 * 3600000 || (age > 3 * 3600000 && ((b.cherche || []).some(c => !b[c]) || (b.mappyQuotes || []).length > 0));
 }
 
 let prochainTrace = 0;
@@ -134,7 +134,7 @@ async function main() {
       const premiere = await ouvrir();
       const gardees = new Set(await premiere.evaluate(a => window.__prixFiltrer(a), { missions, reglages: r, home }));
       const file = missions.filter(m => gardees.has(m.platform + '|' + m.external_id) && maPart(m))
-        .map(m => ({ m, sig: signature(m, home, carte, marche, cartes), l: connues.get(m.platform + '|' + m.external_id) }))
+        .map(m => ({ m, sig: signature(m, home, carte, marche, cartes, trottinette), l: connues.get(m.platform + '|' + m.external_id) }))
         .filter(x => aRefaire(x.l, x.sig, Date.now()))
         // Jamais calculées d'abord, les plus récentes en tête.
         .sort((a, b) => Number(!!a.l) - Number(!!b.l) || Date.parse(b.m.first_seen_at) - Date.parse(a.m.first_seen_at));
@@ -148,7 +148,7 @@ async function main() {
             for (const [c, d] of Object.entries(billets.diag || {})) { const k = bilan.cotes[c] = bilan.cotes[c] || { cherches: 0, sansTrajet: 0, sansPrix: 0, avecPrix: 0 }; k.cherches++; k[!d.trajets ? 'sansTrajet' : !d.prix ? 'sansPrix' : 'avecPrix']++; }
             // Le détail (moteurs muets) reste dans la base privée, jamais dans les journaux.
             // Repères que l'application compare avant d'utiliser ces prix.
-            billets.ref = { debut: m.pickup_start, fin: m.delivery_end || m.delivery_start || null, lat: home.lat, lng: home.lng, carte };
+            billets.ref = { debut: m.pickup_start, fin: m.delivery_end || m.delivery_start || null, lat: home.lat, lng: home.lng, carte, cartes, marche, trottinette };
             await ecrire({ user_id: r.user_id, platform: m.platform, external_id: String(m.external_id), signature: sig, billets, calcule_le: new Date().toISOString() });
             bilan.calculees++; if (billets.aller || billets.retour) bilan.avecPrix++;
           } catch (err) {

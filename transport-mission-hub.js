@@ -5857,7 +5857,7 @@ function askTer(c,override){
  const weekend=!!root.CPTransportFareGrids?.weekendOuFerie(day);
  const mine=override!==undefined?override:(typeof root.CP_CARTE_SNCF==='function'?root.CP_CARTE_SNCF():null),card=TER_CARDS[mine]||null;
  const dePoint=pt(c.fromPoint),versPoint=pt(c.toPoint);
- const key=[c.from,c.to,weekend,card?mine:'',dePoint?.lat,versPoint?.lat].join('|'),seen=terPrices.get(key);
+ const key=[c.from,c.to,day.slice(0,4),weekend,card?mine:'',dePoint?.lat,dePoint?.lon,versPoint?.lat,versPoint?.lon].join('|'),seen=terPrices.get(key);
  let data=seen&&Date.now()-seen.at<3600000?seen.data:null;
  if(!data){
   data=root.fetch(session.url+'/functions/v1/tarif-ter',{method:'POST',headers:{'content-type':'application/json',apikey:session.cle,authorization:'Bearer '+session.accessToken},
@@ -5866,10 +5866,20 @@ function askTer(c,override){
  }
  return {data,day,card,mine};
 }
+// Both server and phone must ignore expired, future, disabled and malformed cards.
+// An explicitly empty multi-card selection never falls back to the legacy card.
+function activeSncfCardCodes(configured,day){
+ if(!Array.isArray(configured))return null;
+ const dateOk=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+ if(!dateOk(day))return [];
+ return [...new Set(configured.filter(c=>c&&typeof c.code==='string'&&/^[a-z0-9_]+$/.test(c.code)&&c.code!=='aucune'&&c.enabled!==false&&(!c.validFrom||(dateOk(c.validFrom)&&c.validFrom<=day))&&(!c.validUntil||(dateOk(c.validUntil)&&c.validUntil>=day))).map(c=>c.code))];
+}
 // Même sélection pour la fiche et le calcul du total : carte active, date et correspondances réelles.
 async function quoteTerChain(c){
  const configured=typeof root.CP_CARTES_SNCF==='function'?root.CP_CARTES_SNCF(parisDayParts(c.departure)?.day):null;
- const codes=Array.isArray(configured)?[null,...new Set(configured.map(x=>typeof x==='string'?x:x?.code).filter(x=>TER_CARDS[x]))]:[undefined];
+ const legacy=typeof root.CP_CARTE_SNCF==='function'?root.CP_CARTE_SNCF():null;
+ const active=Array.isArray(configured)?configured:[legacy];
+ const codes=[null,...new Set(active.map(x=>typeof x==='string'?x:x?.code).filter(x=>TER_CARDS[x]))];
  const candidates=await Promise.all(codes.map(async code=>{
   const asked=askTer(c,code);if(!asked)return null;
   const answer=await asked.data.catch(()=>null);if(!answer)return null;
@@ -5934,6 +5944,44 @@ function terCheck(doc,c,quote,covered=false){
   .catch(()=>{note.textContent=covered?'':'💶 Prix TER indisponible pour le moment.';});
  return note;
 }
+// Stable identity of an exact SNCF itinerary, used by server and phone.
+// Deliberately excludes any personal address, user identifier or card data.
+function mappyQuoteKey(l){
+ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+ const dep=parisDayParts(l?.departure),arr=parisDayParts(l?.arrival),via=l?.via;
+ if(!dep||!arr||dep.day!==arr.day||arr.minute<=dep.minute||!norm(l.from)||!norm(l.to)||!Number.isSafeInteger(l.connections)||l.connections<0||!Array.isArray(via)||via.length!==l.connections||via.some(v=>!norm(v)))return null;
+ return JSON.stringify([norm(l.from),norm(l.to),dep.day,dep.minute,arr.minute,via.map(norm)]);
+}
+function mappyChainLeg(legs,c){
+ const rides=c.indexes.map(i=>legs[i]);
+ if(!rides.length)return null;
+ for(let i=0;i<rides.length;i++){
+  const l=rides[i],d=ms(l.departure),a=ms(l.arrival);
+  if(!Number.isFinite(d)||!Number.isFinite(a)||a<=d)return null;
+  if(i&&(d<ms(rides[i-1].arrival)||gareCle(gareTer(rides[i-1].to))!==gareCle(gareTer(l.from))))return null;
+ }
+ const first=rides[0],last=rides.at(-1);
+ return {...first,to:last.to,toPoint:last.toPoint,arrival:last.arrival,connections:rides.length-1,via:c.via};
+}
+const MAPPY_MAX_AGE=3*3600000;
+function validMappyQuote(q){
+ return q?.source==='mappy'&&q.cardCode===null&&Number.isSafeInteger(q.cents)&&q.cents>0;
+}
+function cachedMappyQuote(rows,key,now=Date.now()){
+ if(!key)return null;
+ let best=null;
+ for(const row of rows||[])for(const q of row?.billets?.mappyQuotes||[]){
+  if(q.key!==key||!validMappyQuote(q)||!Number.isFinite(q.observedAt)||q.observedAt>now||now-q.observedAt>=MAPPY_MAX_AGE)continue;
+  if(!best||q.observedAt>best.observedAt)best=q;
+  else if(q.observedAt===best.observedAt&&q.cents!==best.cents)return null;
+ }
+ return best;
+}
+async function completeSncfPrice(j){
+ const ter=await completeTerPrice(j).catch(()=>null);
+ // Prefer the published TER fare, including the explicitly marked previous-year fallback.
+ return ter||completeMappyPrice(j);
+}
 // Un billet vendu par SNCF (TER, TGV, Intercités), hors trains suisses et Léman Express.
 async function completeMappyPrice(j){
  const legs=j?.legs||[],price=j?.price;
@@ -5944,17 +5992,17 @@ async function completeMappyPrice(j){
  if(!missing.length||!missing.every(i=>isSncfLeg(legs[i])))return null;
  const chains=[...terChains(legs,isSncfLeg).values()].filter(c=>c.indexes.some(i=>missing.includes(i)));
  if(chains.length!==1||!chains[0].indexes.every(i=>missing.includes(i)))return null;
- const c=chains[0],i=c.indexes[0],last=legs[c.indexes.at(-1)];
- const l={...legs[i],to:last.to,arrival:last.arrival,connections:c.indexes.length-1,via:c.via};
- const dep=parisDayParts(l.departure),arr=parisDayParts(l.arrival);
- if(!dep||!arr||dep.day!==arr.day||arr.minute<=dep.minute)return null;
+ const c=chains[0],i=c.indexes[0];
+ const l=mappyChainLeg(legs,c);
+ if(!l||!mappyQuoteKey(l))return null;
  if(typeof root.CP_MAPPY_QUOTE!=='function')return null;
  const quote=await root.CP_MAPPY_QUOTE(l).catch(()=>null);
- if(!quote||!Number.isSafeInteger(quote.cents)||quote.cents<=0)return null;
+ if(!validMappyQuote(quote))return null;
  const amount=quote.cents/100,sum=Math.round(((price.amounts?.EUR||0)+amount)*100)/100;
  fares[i]={amount,currency:'EUR',source:'Mappy · plein tarif',network:'SNCF'};
  for(const k of c.indexes.slice(1))fares[k]={amount:0,currency:'EUR',source:'Mappy · correspondance incluse',network:'SNCF',covered:true};
- return {status:'verified',amounts:{EUR:sum},label:sum.toFixed(2).replace('.',',')+' €',missingSources:[],sources:[...new Set([...(price.sources||[]),'Mappy · plein tarif'])],legFares:fares};
+ const cap=fares.some(f=>f?.plafond);
+ return {status:cap?'plafond':'verified',amounts:{EUR:sum},label:(cap?'au plus ':'')+sum.toFixed(2).replace('.',',')+' €',missingSources:[],sources:[...new Set([...(price.sources||[]),'Mappy · plein tarif'])],legFares:fares};
 }
 function isSncfLeg(l){
  if(isTerLeg(l))return true;
@@ -6798,8 +6846,10 @@ function card(doc,j,labels,expanded=false,task=null){
   for(const i of chain.indexes)terByIndex.set(i,{chain,quote,first:i===chain.indexes[0]});
  }
  // Si tous les tronçons ont un tarif, le prix devient visible dans le résumé sans saisie.
- if(['unknown','a_confirmer'].includes(j.price.status)&&terByStart.size)completeTerPrice(j).then(p=>{
+ const completed=(!['verified','free','plafond'].includes(j.price.status)&&sncfByStart.size)?completeSncfPrice(j).catch(()=>null):Promise.resolve(null);
+ completed.then(p=>{
   if(p&&p.status!=='unknown'){
+   j.price=p;
    const existing=s.querySelector('.cp-hub-price');
    if(existing)existing.textContent=p.label;
    else s.insertBefore(el(doc,'span','cp-hub-price',p.label),s.querySelector('.cp-hub-modes'));
@@ -6843,7 +6893,19 @@ function card(doc,j,labels,expanded=false,task=null){
   }
   li.appendChild(el(doc,'div',null,clock(l.departure)+' '+(l.from||'?')+' → '+clock(l.arrival)+' '+(l.to||'?')+(l.agilePublishedDeparture?' · Heure à l’arrêt, départ affiché par l’opérateur à '+l.agilePublishedDeparture+' · arrivée au plus tard':'')+(l.delayMinutes?' · retard annoncé +'+durationText(l.delayMinutes):'')));
   const ter=terByIndex.get(legIndex),fare=j.price?.legFares?.[legIndex];
-  if(ter?.quote)li.appendChild(terCheck(doc,ter.chain,ter.quote,!ter.first));
+  if(ter?.quote||(!fare&&isSncfLeg(l))){
+   const note=ter?.quote?terCheck(doc,ter.chain,ter.quote,!ter.first):el(doc,'div','cp-hub-note','💶 Recherche du prix du billet…');
+   li.appendChild(note);
+   completed.then(async p=>{
+    const f=p?.legFares?.[legIndex];
+    if(f&&/Mappy/.test(f.source||'')) {
+     // Wait for the TER note (if any), then replace it with the actual public fare.
+     if(ter?.quote)await ter.quote.catch(()=>null);
+     const ch=[...sncfByStart.values()].find(c=>c.indexes.includes(legIndex));
+     note.textContent=f.covered?'💶 Correspondance incluse dans le billet '+ch.from+' → '+ch.to:'💶 Billet SNCF '+ch.from+' → '+ch.to+' : '+f.amount.toFixed(2).replace('.',',')+' € · Mappy · plein tarif';
+    }else if(!ter?.quote)note.textContent='💶 Prix SNCF non confirmé pour cet itinéraire.';
+   }).catch(()=>{});
+  }
   // Le prix déjà obtenu (comparateur, Mappy, relevé ou grille) se trouve lui aussi juste sous les horaires.
   if(fare&&isSncfLeg(l)&&!ter?.quote&&finite(fare.amount))li.appendChild(el(doc,'div','cp-hub-note',(fare.covered?'💶 Correspondance incluse'+(ter?' dans le billet '+ter.chain.from+' → '+ter.chain.to:''):(ter?'💶 Billet TER '+ter.chain.from+' → '+ter.chain.to+' : ':fare.plafond?'💶 Tarif : au plus ':'💶 Tarif : ')+fare.amount.toFixed(2).replace('.',',')+(fare.currency==='EUR'?' €':' CHF'))+' · '+fare.source+(fare.tarif2026?' · à confirmer pour 2027':'')));
   if(sncfByStart.has(legIndex)){
@@ -9372,7 +9434,7 @@ function render(host,v,walkMaxKm){
 const prixActuel=j=>{if(['verified','free','plafond'].includes(j?.price?.status))return j;
  const p=priceOf(j,root.CPTransportFareGrids?.fareFor);return p.status==='verified'||p.status==='free'?{...j,price:p}:j;};
 const trajetsEnregistres=v=>v?(cartesDeLaListe(enforceWalkingLimit(v),null)||[]).map(prixActuel):[];
-const api={VERSION,trajetsEnregistres,isSncfLeg,releveBloc,releveTexte,relevePrix,terChains,terText,terAmount,quoteTerChain,terChainLabel,completeTerPrice,completeMappyPrice,mappyUrl,setMesPrix,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,trajetsEnregistres,isSncfLeg,releveBloc,releveTexte,relevePrix,terChains,terText,terAmount,activeSncfCardCodes,quoteTerChain,terChainLabel,completeTerPrice,completeMappyPrice,completeSncfPrice,mappyQuoteKey,mappyChainLeg,cachedMappyQuote,validMappyQuote,mappyUrl,setMesPrix,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,scheduleSourceCandidatesForLeg,dayScheduleForLeg,flixbusCityId,flixbusSearchUrl,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;

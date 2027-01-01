@@ -19,8 +19,9 @@ window.__prixFiltrer = async function ({ missions, reglages, home }) {
 window.__prixChercher = async function ({ mission: m, nextMission, home, carte, cartes, marche, trottinette }) {
   const G = window.CPGeo, C = window.CPCalc, Hub = window.CPTransportHub;
   window.CP_CARTE_SNCF = () => carte;
-  window.CP_CARTES_SNCF = day => Array.isArray(cartes) ? cartes.filter(c => c && c.enabled !== false && (!c.validFrom || c.validFrom <= day) && (!c.validUntil || c.validUntil >= day)).map(c => c.code) : null;
+  window.CP_CARTES_SNCF = day => Hub.activeSncfCardCodes(cartes,day);
   let mappyUnavailable = false;
+  const mappyQuotes=new Map();
   window.CP_MAPPY_QUOTE = async leg => {
     if (mappyUnavailable) return null;
     const parts = value => {
@@ -28,12 +29,16 @@ window.__prixChercher = async function ({ mission: m, nextMission, home, carte, 
       const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));
       return {date:p.year+'-'+p.month+'-'+p.day,time:p.hour+':'+p.minute};
     };
-    const dep=parts(leg.departure),arr=parts(leg.arrival);
+    const dep=parts(leg.departure),arr=parts(leg.arrival),key=Hub.mappyQuoteKey(leg);
     const session=window.CP_SESSION_RELAIS?.();
-    if(!dep||!arr||dep.date!==arr.date||!session?.url||!leg.from||!leg.to)return null;
+    if(!key||!dep||!arr||dep.date!==arr.date||!session?.url||!leg.from||!leg.to)return null;
+    if(mappyQuotes.has(key))return mappyQuotes.get(key);
     const response=await fetch(session.url+'/functions/v1/mappy-train',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:leg.from,destination:leg.to,date:dep.date,time:dep.time,train:{departure:dep.date+'-'+dep.time.replace(':','-'),arrivalTime:arr.time,connections:Number.isSafeInteger(leg.connections)?leg.connections:0,via:leg.via||[]}})});
     if ([403,404,501].includes(response.status)) mappyUnavailable = true;
-    return response.ok?(await response.json()).quote:null;
+    const quote=response.ok?(await response.json()).quote:null;
+    if(!Hub.validMappyQuote(quote))return null;
+    const record={key,cents:quote.cents,source:'mappy',cardCode:null,observedAt:Date.now()};
+    mappyQuotes.set(key,record);return record;
   };
   for (const cote of ['origin', 'destination']) {
     try { const r = await G.chercherPoint(m, cote, u => fetch(u)); if (r && r.trouve) G.POINTS[r.cle] = r.point; } catch (_) { }
@@ -114,5 +119,6 @@ window.__prixChercher = async function ({ mission: m, nextMission, home, carte, 
       erreurs: Object.entries(v?.extraSession?.errors || {}).slice(0, 25).map(([k, e]) => k + ' : ' + String(e).slice(0, 80)),
       sources: [...new Set((v?.extraSession?.items || []).map(j => j.source || (j.sources || [])[0] || '?'))].slice(0, 10) };
   }
+  if(mappyQuotes.size)res.mappyQuotes=[...mappyQuotes.values()];
   return res;
 };
