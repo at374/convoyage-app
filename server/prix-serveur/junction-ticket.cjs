@@ -13,6 +13,10 @@ if(require.main===module){
  for(const flag of ['plafond','tarif2026','aConfirmer','trajetAConfirmer'])a.equal(junctionTicket({...b,[flag]:true}).verified,false);
  a.equal(junctionTicket({prix:0}).verified,false);
  a.equal(junctionTicket(null).cents,null);
+ a.equal(junctionTicket({...b,prix:-5}).verified,false);
+ a.equal(junctionTicket({...b,prix:NaN}).cents,null);
+ a.equal(junctionTicket({...b,prix:Infinity}).cents,null);
+ a.deepEqual(junctionTicket({prix:0,statutTarif:'free',walkMeters:0}),{cents:0,verified:true,walkMeters:0});
  a.equal(junctionTicket({...b,walkMeters:null}).walkMeters,null);
  console.log('Junction ticket normalization tests passed');
 }
