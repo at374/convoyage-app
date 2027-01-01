@@ -41,3 +41,22 @@ test('le téléphone cherche encore tant que le serveur n’a pas tous les prix'
   assert.match(app, /billetsTel\(m\) \|\| serveurComplet\(m\)/);
   assert.match(app, /const serveurComplet = .*every\(c => s\[c\]\)/);
 });
+
+test('mission deadline: keep completed fares and stop launching requests once time runs out',async()=>{
+ const source=lire('server/prix-serveur/page.js');
+ const start=source.indexOf('  const remaining='),end=source.indexOf('  window.CP_CARTE_SNCF',start);
+ assert.ok(start>=0&&end>start);
+ const within=new Function('stopAt',source.slice(start,end)+';return within;')(Date.now()+80);
+ assert.equal(await within(()=>Promise.resolve(25.5),50),25.5);
+ assert.equal(await within(()=>new Promise(()=>{}),10),null);
+ const expired=new Function('stopAt',source.slice(start,end)+';return within;')(Date.now()-1);
+ let called=false;assert.equal(await expired(()=>{called=true;return 5;},50),null);assert.equal(called,false);
+ assert.match(source,/res\.tarifsIncomplets=true/);
+});
+test('mission with incomplete fare budget is eligible for retry after three hours',()=>{
+ const start=job.indexOf('function aRefaire('),end=job.indexOf('let prochainTrace',start);
+ const retry=new Function(job.slice(start,end)+';return aRefaire;')();
+ const now=Date.now(),row={signature:'same',calcule_le:new Date(now-4*3600000).toISOString(),billets:{cherche:['aller','retour'],aller:{prix:12},retour:{prix:15}}};
+ assert.equal(retry(row,'same',now),false);
+ assert.equal(retry({...row,billets:{...row.billets,tarifsIncomplets:true}},'same',now),true);
+});

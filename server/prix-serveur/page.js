@@ -18,6 +18,13 @@ window.__prixFiltrer = async function ({ missions, reglages, home }) {
 // Aller (domicile → prise en charge) et retour (livraison → domicile) d'une mission, avec le moins cher des prix connus.
 window.__prixChercher = async function ({ mission: m, nextMission, home, carte, cartes, marche, trottinette }) {
   const G = window.CPGeo, C = window.CPCalc, Hub = window.CPTransportHub;
+  // The worker has a hard 200 s deadline. Return already-known prices before that deadline.
+  const stopAt=Date.now()+185000;
+  const remaining=()=>Math.max(0,stopAt-Date.now());
+  const within=async (work,cap)=>{
+    const budget=Math.min(cap,remaining());if(budget<=0)return null;
+    let timer;try{return await Promise.race([Promise.resolve().then(work).catch(()=>null),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),budget);})]);}finally{clearTimeout(timer);}
+  };
   window.CP_CARTE_SNCF = () => carte;
   window.CP_CARTES_SNCF = day => Hub.activeSncfCardCodes(cartes,day);
   let mappyUnavailable = false;
@@ -78,17 +85,20 @@ window.__prixChercher = async function ({ mission: m, nextMission, home, carte, 
   let router = null;
   try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: fetch.bind(window), maxRequests: 60, intervalMs: 1100 }), {}); } catch (_) { }
   const lancer = liste => new Promise(fin => {
+    if(!remaining()){fin();return;}
+    let timer,fini=false;
+    const finir=()=>{if(fini)return;fini=true;clearTimeout(timer);session.dispose();fin();};
     const session = Hub.createSession({ tasks: liste, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: Number.isFinite(Number(marche)) && marche != null && Number(marche) >= 0 ? Number(marche) : 3.5, scooter: trottinette || null, timeoutMs: 35000,
       providers: Hub.makeProviders(window, { fetcher: fetch.bind(window), regionalEndpoint: window.CP_REGIONAL_ROUTING_ENDPOINT, nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {} }),
-      onUpdate: (label, v) => { vues.set(label, v); if (liste.every(t => vues.get(t.label)?.done)) setTimeout(() => { session.dispose(); fin(); }, 0); } });
-    setTimeout(() => { session.dispose(); fin(); }, 90000);
+      onUpdate: (label, v) => { vues.set(label, v); if (liste.every(t => vues.get(t.label)?.done)) setTimeout(finir, 0); } });
+    timer=setTimeout(finir,Math.min(90000,remaining()));
     for (const t of liste) session.start(t.label);
   });
   await lancer(tasks);
   // Aller lointain sans aucun trajet le jour même : on cherche aussi un départ la veille.
   const aller = tasks.find(t => t.label === 'Aller');
   let veille = !!aller?.multiDay;
-  if (aller && !veille && km(home, o) > 150 && !Hub.trajetsEnregistres(vues.get('Aller') || {}).length) {
+  if (remaining()>25000 && aller && !veille && km(home, o) > 150 && !Hub.trajetsEnregistres(vues.get('Aller') || {}).length) {
     // La veille à 05:00 (heure de Paris).
     const jour = new Date(Date.parse(aller.latestArrival) - 86400000);
     const d0 = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(jour);
@@ -100,12 +110,15 @@ window.__prixChercher = async function ({ mission: m, nextMission, home, carte, 
   for (const t of tasks) {
     const cote = t.label.toLowerCase(), v = vues.get(t.label), trajets = v ? Hub.trajetsEnregistres(v) : [];
     for (const j of trajets.filter(j => !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 15)) {
-      const p = await Promise.race([Hub.completeTerPrice(j).catch(() => null), new Promise(r => setTimeout(() => r(null), 20000))]);
-      if (p) j.price = p;
-      if ((!p||p.status==='unknown') && !mappyUnavailable && Hub.completeMappyPrice) {
-        const q=await Promise.race([Hub.completeMappyPrice(j).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),65000))]);
+      if(remaining()<1000){res.tarifsIncomplets=true;break;}
+      const p=await within(()=>Hub.completeTerPrice(j),20000);
+      if(p)j.price=p;
+      if((!p||p.status==='unknown')&&!mappyUnavailable&&Hub.completeMappyPrice){
+        if(remaining()<1000){res.tarifsIncomplets=true;break;}
+        const q=await within(()=>Hub.completeMappyPrice(j),65000);
         if(q)j.price=q;
       }
+      if(remaining()<1000)res.tarifsIncomplets=true;
     }
     res[cote] = C.meilleurBillet(trajets); res.cherche.push(cote);
     // Le billet part la veille : la nuit sur place n'est pas comptée, on le dit.
