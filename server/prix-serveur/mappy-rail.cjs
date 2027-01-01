@@ -93,7 +93,7 @@ function directMappyJourneys(offers,plan,rows=stations,observedAt=Date.now()){
  return [...results.values()].sort((a,b)=>Date.parse(a.journey.legs[0].departure)-Date.parse(b.journey.legs[0].departure));
 }
 function createMappyRailSearch({rows=stations,searcher=searchMappy,clock=Date.now,cacheMs=10*60000}={}){
- let queue=Promise.resolve();const cache=new Map();
+ const queues=[Promise.resolve(),Promise.resolve()],pending=[0,0];const cache=new Map();
  const inc=(s,k,n=1)=>{s[k]=(s[k]||0)+n;};
  return async function search(browser,task,stats={}){
   const plan=planMappyRail(task,rows);
@@ -105,7 +105,8 @@ function createMappyRailSearch({rows=stations,searcher=searchMappy,clock=Date.no
   else {
    if(budget<20000){inc(stats,'directBudgetTooShort');return [];}
    const entry={until:now+cacheMs,promise:null};
-   p=queue.then(async()=>{
+   const lane=pending[0]<=pending[1]?0:1;pending[lane]++;
+   p=queues[lane].then(async()=>{
     const started=clock();
     if(started-now>40000||deadline-started<20000){inc(stats,'directQueueExpired');return null;}
     const c=new AbortController(),timer=setTimeout(()=>c.abort(),Math.max(1,deadline-started));
@@ -120,7 +121,7 @@ function createMappyRailSearch({rows=stations,searcher=searchMappy,clock=Date.no
     }catch(_){inc(stats,c.signal.aborted?'directDeadline':'directSearchErrors');return null;}
     finally{clearTimeout(timer);}
    });
-   entry.promise=p;cache.set(key,entry);queue=p.catch(()=>{});
+   entry.promise=p;cache.set(key,entry);queues[lane]=p.catch(()=>{}).finally(()=>{pending[lane]--;});
    p.then(x=>{if(!x?.offers?.length&&cache.get(key)===entry)cache.delete(key);},()=>{if(cache.get(key)===entry)cache.delete(key);});
    while(cache.size>200)cache.delete(cache.keys().next().value);
   }
@@ -154,6 +155,10 @@ if(require.main===module){
  (async()=>{
   let calls=0;const stats={};const execute=createMappyRailSearch({rows,searcher:async(_,q)=>{calls++;a.deepEqual(Object.keys(q).sort(),['date','destination','origin','prefill','signal','time']);return [offer];}});
   const r=await execute(null,task,stats);a.equal(r.length,1);a.equal((await execute(null,task,stats)).length,1);a.equal(calls,1);a.equal(stats.directCacheHits,1);
+  let active=0,peak=0;
+  const parallel=createMappyRailSearch({rows,searcher:async()=>{active++;peak=Math.max(peak,active);await new Promise(r=>setTimeout(r,20));active--;return [offer];}});
+  await Promise.all(['08:00','08:01','08:02','08:03'].map(time=>parallel(null,{...task,when:'2027-01-02T'+time+':00+01:00'})));
+  a.equal(peak,2);a.equal(active,0);
   console.log('Mappy direct journey candidate, distinct station, deadline and public-only query tests passed');
  })().catch(e=>{console.error(e);process.exitCode=1;});
 }
