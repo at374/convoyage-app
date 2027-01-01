@@ -31,7 +31,7 @@ jobs:
         run: |
           node <<'JS'
           const {chromium}=require('playwright');
-          const {searchMappy}=require('./server/prix-serveur/mappy-search.cjs');
+          const {searchMappyExact}=require('./server/prix-serveur/mappy-search.cjs');
           const {resolveStation}=require('./server/prix-serveur/station-codes.cjs');
           const {sameStation,matchFareByUic}=require('./server/prix-serveur/mappy-match.cjs');
           const stations=require('./server/prix-serveur/stations-sncf.json');
@@ -45,7 +45,7 @@ jobs:
               const date=new Date(Date.now()+86400000).toISOString().slice(0,10);
               let offers=[];
               for(const time of ['08:00','07:00']){
-                try{offers=await searchMappy(b,{origin:process.env.ORIGIN,destination:process.env.DESTINATION,date,time});}catch(e){console.log('Search failed:',e.message);}
+                try{offers=await searchMappyExact(b,{origin:process.env.ORIGIN,destination:process.env.DESTINATION,date,time},{onAttempt:attempt=>console.log('STATION_ATTEMPT',JSON.stringify(attempt))});}catch(e){console.log('Search failed:',e.message);}
                 if(offers.some(accepted))break;
               }
               console.log(JSON.stringify({origin:process.env.ORIGIN,destination:process.env.DESTINATION,offers},null,2));

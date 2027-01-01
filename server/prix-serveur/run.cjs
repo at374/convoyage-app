@@ -4,7 +4,7 @@ let mappyQueue=Promise.resolve();
 function cachedMappy(browser,a){
  const key=JSON.stringify([a.origin,a.destination,a.date,a.time]);
  const old=mappyCache.get(key);if(old&&old.until>Date.now())return old.promise;
- const promise=mappyQueue.then(()=>require('./mappy-search.cjs').searchMappy(browser,{origin:a.origin,destination:a.destination,date:a.date,time:a.time}));
+ const promise=mappyQueue.then(()=>require('./mappy-search.cjs').searchMappyExact(browser,{origin:a.origin,destination:a.destination,date:a.date,time:a.time}));
  mappyQueue=promise.catch(()=>{});
  const entry={until:Date.now()+15*60000,promise};mappyCache.set(key,entry);
  promise.then(rows=>{if(!rows.length&&mappyCache.get(key)===entry)mappyCache.delete(key);},()=>{if(mappyCache.get(key)===entry)mappyCache.delete(key);});
@@ -90,7 +90,6 @@ async function main() {
         if (chemin === '/functions/v1/mappy-train' && q.method() === 'POST' && process.env.PRIX_MAPPY_ACTIF === '1') {
           try {
             const a = JSON.parse(q.postData() || '{}');
-            const { searchMappy } = require('./mappy-search.cjs');
             if (![a.origin,a.destination].every(x => typeof x === 'string' && x.length > 0 && x.length <= 160)) throw Error('Invalid stations');
             const offers = await cachedMappy(navigateur, a);
             if (a.train) {
