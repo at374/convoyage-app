@@ -115,6 +115,10 @@ async function main() {
         if (!['/functions/v1/tarif-ter','/functions/v1/sncf-relais','/functions/v1/ojp-relais'].includes(chemin)) return route.fulfill({ status: 404, headers: cors, body: '' });
         const x = await fetch(URL_BASE + chemin, { method: 'POST', headers: entetes, body: q.postData() }).catch(() => null);
         const code = x ? x.status : 502; bilan.relais[code] = (bilan.relais[code] || 0) + 1;
+        const nomRelais=chemin.split('/').pop();
+        const stats=(bilan.relaisParFonction ||= {});
+        const codes=(stats[nomRelais] ||= {});
+        codes[code]=(codes[code]||0)+1;
         return route.fulfill({ status: code, headers: cors, contentType: 'application/json', body: x ? await x.text() : '{}' });
       });
       await contexte.route(SITE + '**', servir);
