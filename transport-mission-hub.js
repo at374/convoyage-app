@@ -5993,11 +5993,8 @@ function expireMappyPrice(j,now=Date.now()){
 }
 async function completeSncfPrice(j){
  j=expireMappyPrice(j);
- const ter=await completeTerPrice(j).catch(()=>null);
- // Prefer the published TER fare, including the explicitly marked previous-year fallback.
- if(ter&&ter.status!=='unknown')return ter;
- const mappy=await completeMappyPrice(ter?{...j,price:ter}:j).catch(()=>null);
- return mappy||ter;
+ // New SNCF quotes come exclusively from the public Mappy cache/provider.
+ return completeMappyPrice(j).catch(()=>null);
 }
 // Un billet vendu par SNCF (TER, TGV, Intercités), hors trains suisses et Léman Express.
 async function completeMappyPrice(j){
