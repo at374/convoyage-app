@@ -9,6 +9,10 @@ jobs:
   public-direct-train:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        walk: ['0','1']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,4 +24,5 @@ jobs:
       - env:
           PUBLIC_DATE: '2027-01-02'
           MAPPY_RAIL_LIVE: '1'
+          MAPPY_RAIL_WALK_LIVE: ${{ matrix.walk }}
         run: node server/prix-serveur/test-mappy-rail-live.cjs

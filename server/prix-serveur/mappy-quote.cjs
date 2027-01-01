@@ -45,7 +45,7 @@ function mappyQuoteSearchArgs(a,rows=stations,info=inspectRequestedMappyTrain(a,
   const preferred=MAPPY_LABELS[station.commercialCode]||official[i];
   return sameStation(resolveStation(preferred,rows)?.uic,station.uic)?preferred:id(station);
  };
- return {origin:label(pair.from,0),destination:label(pair.to,1),date:a.date,time:mappySearchTime(a.time,true)};
+ return {origin:label(pair.from,0),destination:label(pair.to,1),date:a.date,time:mappySearchTime(a.time,true),prefill:true};
 }
 module.exports={inspectRequestedMappyTrain,requestedMappyTrain,matchRequestedMappyFare,mappyQuoteSearchArgs};
 if(require.main===module){
@@ -54,7 +54,7 @@ if(require.main===module){
  const req={origin:'Annecy',destination:'Lyon Part Dieu',date:'2027-01-02',time:'06:52',train:{departure:'2027-01-02-06-52',arrivalTime:'08:53',connections:0,via:[]}};
  const offer={origin:'FRNCY',destination:'FRLPD',departure:req.train.departure,arrivalTime:req.train.arrivalTime,connections:0,cents:3490,source:'mappy',cardCode:null,stationIdentity:{originUic:'87746008',destinationUic:'87723197'}};
  a.equal(matchRequestedMappyFare([offer],req,rows).cents,3490);
- a.deepEqual(mappyQuoteSearchArgs(req,rows),{origin:'Annecy Gare',destination:'Lyon Part-Dieu',date:'2027-01-02',time:'06:07'});
+ a.deepEqual(mappyQuoteSearchArgs(req,rows),{origin:'Annecy Gare',destination:'Lyon Part-Dieu',date:'2027-01-02',time:'06:07',prefill:true});
  a.equal(mappyQuoteSearchArgs({...req,origin:'Lyon'},rows),null);
  a.equal(mappyQuoteSearchArgs({...req,time:'06:53'},rows),null);
  const geoRows=[
@@ -63,7 +63,7 @@ if(require.main===module){
   {...rows[2],point:{lat:45.748476,lon:4.825733}}
  ];
  const labelled={...req,origin:'Gare SNCF',destination:'Lyon Part Dieu Villette',originPoint:geoRows[0].point,destinationPoint:geoRows[1].point};
- a.deepEqual(mappyQuoteSearchArgs(labelled,geoRows),{origin:'Annecy Gare',destination:'Lyon Part-Dieu',date:'2027-01-02',time:'06:07'});
+ a.deepEqual(mappyQuoteSearchArgs(labelled,geoRows),{origin:'Annecy Gare',destination:'Lyon Part-Dieu',date:'2027-01-02',time:'06:07',prefill:true});
  const corrected=matchRequestedMappyFare([offer],labelled,geoRows);
  a.equal(corrected.cents,3490);a.equal(corrected.canonicalOrigin,'Annecy');a.equal(corrected.pointResolved,true);a.equal(corrected.shareableCanonical,true);
  a.equal(inspectRequestedMappyTrain({...labelled,originPoint:geoRows[1].point},geoRows).reason,'sameStation');
@@ -72,7 +72,7 @@ if(require.main===module){
 
  const north=[{name:'Amiens',uic:'87313874'},{name:'Paris Gare du Nord',uic:'87271031;87271023;87271007'}];
  const northReq={origin:'Amiens',destination:'Paris Nord',date:'2027-01-02',time:'09:20',train:{departure:'2027-01-02-09-20',arrivalTime:'10:54',connections:0,via:[]}};
- a.deepEqual(mappyQuoteSearchArgs(northReq,north),{origin:'Amiens Gare',destination:'Paris Gare du Nord',date:'2027-01-02',time:'08:35'});
+ a.deepEqual(mappyQuoteSearchArgs(northReq,north),{origin:'Amiens Gare',destination:'Paris Gare du Nord',date:'2027-01-02',time:'08:35',prefill:true});
  a.equal(matchRequestedMappyFare([offer],{...req,destination:'Lyon Perrache'},rows),null);
  a.equal(matchRequestedMappyFare([offer],{...req,time:'06:53'},rows),null);
  a.equal(matchRequestedMappyFare([offer],{...req,train:{...req.train,arrivalTime:'08:54'}},rows),null);

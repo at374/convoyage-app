@@ -135,7 +135,10 @@ async function searchMappyExact(browser,args,{searcher=searchMappy,rows=stations
   // search. Never allow fallbacks to run after the requesting mission's budget.
   if(remaining<=0||(index>0&&remaining<25000))break;
   const controller=new AbortController();
-  const timer=Number.isFinite(remaining)?setTimeout(()=>controller.abort(),remaining):null;
+  // Reserve enough time for a second public station wording when available.
+  const attemptBudget=Number.isFinite(remaining)&&remaining>=60000&&index+1<queries.length?remaining-35000:remaining;
+  const started=Date.now();
+  const timer=Number.isFinite(attemptBudget)?setTimeout(()=>controller.abort(),attemptBudget):null;
   try{
    const offers=await searcher(browser,{...args,origin,destination,signal:controller.signal});
    if(controller.signal.aborted)throw Error('Mappy search deadline reached');
@@ -143,9 +146,9 @@ async function searchMappyExact(browser,args,{searcher=searchMappy,rows=stations
    const accepted=offers.filter(exact);
    const unidentified=offers.filter(o=>!o.stationIdentity).length;
    const substituted=offers.filter(o=>o.stationIdentity&&(!sameStation(o.stationIdentity.originUic,pair.from.uic)||!sameStation(o.stationIdentity.destinationUic,pair.to.uic))).length;
-   onAttempt({origin,destination,observed:offers.map(o=>({origin:o.originName,destination:o.destinationName,connections:o.connections})),accepted:accepted.length,unidentified,substituted,codeMismatch:Math.max(0,offers.length-unidentified-substituted-accepted.length)});
+   onAttempt({origin,destination,prefill:!!args.prefill,elapsedMs:Date.now()-started,observed:offers.map(o=>({origin:o.originName,destination:o.destinationName,connections:o.connections})),accepted:accepted.length,unidentified,substituted,codeMismatch:Math.max(0,offers.length-unidentified-substituted-accepted.length)});
    if(accepted.length)return accepted;
-  }catch(e){lastError=e;onAttempt({origin,destination,timedOut:controller.signal.aborted,error:String(e.message||e).slice(0,200)});}
+  }catch(e){lastError=e;onAttempt({origin,destination,prefill:!!args.prefill,elapsedMs:Date.now()-started,timedOut:controller.signal.aborted,error:String(e.message||e).slice(0,200)});}
   finally{clearTimeout(timer);}
  }
  if(!hadResponse&&lastError)throw lastError;
