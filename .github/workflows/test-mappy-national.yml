@@ -26,6 +26,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - env:
+          MAPPY_CARD_DIAG: '1'
           ORIGIN: ${{ matrix.origin }}
           DESTINATION: ${{ matrix.destination }}
         run: |
