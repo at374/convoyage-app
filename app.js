@@ -3394,7 +3394,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const limite = new Date(Date.parse(m.pickup_end || '') || debut).toISOString();
       // Comme dans la fiche : créneau de prise en charge visé, et départ la veille quand le jour même ne suffit pas.
       if (t) tasks.push({ ...t, latestArrival: limite, ...(Date.parse(m.pickup_end || '') > debut ? { windowKind: 'arrival', windowStartMs: debut, windowEndMs: Date.parse(m.pickup_end) - 900000 } : {}),
-        ...(l.avant ? { earliestDeparture: new Date(CALC.finMission(l.avant)).toISOString() } : G.departVeille(pt(home), pt(o), limite, 5)) });
+        ...(l.avant ? { earliestDeparture: new Date(CALC.finMission(l.avant)).toISOString() } : G.departVeille(pt(home), pt(o), limite, 15)) });
     }
     if (!connus.retour && d) {
       const t = l.apres ? fiche('Retour', l.apres, 'origin', d, false) : { label: 'Retour', from: pt(d), to: pt(home), marginMinutes: 15, approximateEndpoint: !exact(d) || !exact(home), fromName: adresse(m, 'destination'), toName: 'Domicile' };
@@ -3405,8 +3405,10 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const vues = new Map();
     const garder = billets => {
       const tout = Object.entries(lireLocal(CLE_BILLETS, {}) || {}).filter(([, v]) => Date.now() - v.le < 6 * 3600000).slice(-200);
-      const incomplet = (billets.cherche || []).some(c => !billets[c]);
-      ecrireLocal(CLE_BILLETS, { ...Object.fromEntries(tout), [cle]: { ...billets, sig: sigBillets(m), le: incomplet ? Date.now() - 6 * 3600000 + 600000 : Date.now() } });
+      const precedent = billetsTel(m) || {};
+      const fusion = { ...precedent, ...billets, cherche: [...new Set([...(precedent.cherche || []), ...(billets.cherche || [])])] };
+      for (const c of ['aller','retour']) if (!fusion[c] && precedent[c]) fusion[c]=precedent[c];
+      ecrireLocal(CLE_BILLETS, { ...Object.fromEntries(tout), [cle]: { ...fusion, sig: sigBillets(m), le: Date.now() } });
     };
     const conclure = async () => {
       if (billetsSession !== mien || mien.fini) return;
