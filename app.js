@@ -3323,7 +3323,9 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const l = await api.requete('prix_transports_missions?select=platform,external_id,billets,calcule_le&order=calcule_le.desc&limit=1000');
       if (!Array.isArray(l)||comptePrix()!==compte) return;
       prixServeur = new Map(l.map(v => [v.platform + '|' + v.external_id, v]));
-      document.querySelectorAll('[data-renta]').forEach(z => { const m = (etat.missions || []).find(x => missionTiming(x).key === z.dataset.renta); if (m && billetsDuServeur(m)) z.innerHTML = tuilesRenta(rentaReelle(m, renta(m)), m, renta(m)); });
+      document.querySelectorAll('[data-renta]').forEach(z => { const m = [...(etat.missions || []), ...planningMissions()].find(x => missionTiming(x).key === z.dataset.renta); if (m && billetsDuServeur(m)) z.innerHTML = tuilesRenta(rentaReelle(m, renta(m)), m, renta(m)); });
+      const fiche = majRentaFiche.args?.[0];
+      if (fiche && billetsDuServeur(fiche)) majRentaFiche(missionTiming(fiche).key);
     } catch (e) { prixServeurLu = Date.now() - 120000; }
   }
   async function lireJonctionServeur(first,second) {
