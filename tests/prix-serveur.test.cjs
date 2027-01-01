@@ -29,6 +29,13 @@ test('le téléphone complète sans effacer ce que le serveur a trouvé', () => 
   const v = f.billetsAuto(m);
   assert.equal(v.aller.prix, 5); assert.equal(v.retour.prix, 7);
 });
+test('un prix serveur vérifié remplace une estimation locale mais pas un prix local vérifié', () => {
+  const row=ligne(); row.billets.aller={prix:34.9,statutTarif:'verified'};
+  for(const [local,expected] of [[{prix:20},34.9],[{prix:20,statutTarif:'verified',aConfirmer:true},34.9],[{prix:25,statutTarif:'verified'},25]]){
+    const f=fonctions({local:{sig:'s',le:Date.now(),aller:local,retour:null,cherche:['aller']}});
+    f.charger([row]); assert.equal(f.billetsAuto(m).aller.prix,expected);
+  }
+});
 test('journaux publics : la tâche serveur n’affiche que des nombres, la clé reste hors du navigateur', () => {
   const sorties = job.match(/console\.\w+\([^\n]*/g);
   assert.equal(sorties.length, 3);
