@@ -214,23 +214,25 @@ test('moteur trop lent : délai borné, les autres résultats restent affichés 
 });
 
 test('23/12/2026 (Laurent : « je ne veux plus cliquer deux fois de suite sur rechercher ») : un moteur qui ne répond pas dans son délai est relancé automatiquement en arrière-plan, sans action de l’utilisateur, et son résultat finit par apparaître',async()=>{
- let calls=0;
+ let calls=0, resolveRetry, notifyRetry;
+ const retryStarted=new Promise(resolve=>{notifyRetry=resolve;});
  const providers={
   flaky:{name:'Flaky',enabled:()=>true,run:()=>{
    calls++;
    // Premier appel : ne répond jamais (déclenche le timeout de 50 ms) ; deuxième appel (relance auto),
    // quelques ms plus tard : répond avec succès — jamais sollicité par un second clic de l'utilisateur.
    if(calls===1)return new Promise(()=>{});
-   return new Promise(resolve=>setTimeout(()=>resolve([{source:'R',sources:['R'],legs:[bus(at(8,0),at(8,30),STOP1,STOP2)]}]),10));
+   return new Promise(resolve=>{resolveRetry=resolve;notifyRetry();});
   }}
  };
  const s=H.createSession({tasks:[{label:'Aller',from:HOME,to:MISSION,latestArrival:at(9,30)}],providers,router:fakeRouter(),timeoutMs:50});
  // Juste après le premier timeout (~50 ms), avant que la relance (10 ms) n'ait eu le temps de répondre :
  // la relance vient d'être déclenchée toute seule, rien n'a encore été cliqué.
- await new Promise(r=>setTimeout(r,60));
+ await retryStarted;
  assert.equal(calls,2,'le moteur doit avoir été rappelé automatiquement une fois, sans second clic');
  assert.equal(s.view('Aller').done,false,'la relance en cours doit garder la recherche « en cours », pas en échec');
- // Laisser la relance se propager.
+ // Débloquer explicitement la réponse après avoir vérifié l’état intermédiaire.
+ resolveRetry([{source:'R',sources:['R'],legs:[bus(at(8,0),at(8,30),STOP1,STOP2)]}]);
  await new Promise(r=>setTimeout(r,30));
  const v=s.view('Aller');
  assert.equal(v.done,true);
