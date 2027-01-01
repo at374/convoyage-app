@@ -26,17 +26,21 @@ function nearestRows(point,rows){
  return rows.map(row=>({row,d:stationDistance(point,row.point)})).filter(x=>x.d<=ACCESS_METERS)
   .sort((a,b)=>a.d-b.d).slice(0,3);
 }
-function planMappyRail(task,rows=stations){
+function planMappyRail(task,rows=stations,stats){
+ const reject=reason=>{if(stats)stats[reason]=(stats[reason]||0)+1;return null;};
  const from=publicPoint(task?.from),to=publicPoint(task?.to),when=Date.parse(task?.when),earliest=Date.parse(task?.earliestDeparture||'');
  if(!from||!to||!Number.isFinite(when)||typeof task.arriveBy!=='boolean'||(task.arriveBy&&Number.isFinite(earliest)&&earliest>when))return null;
+ const origins=nearestRows(from,rows),destinations=nearestRows(to,rows);
+ if(!origins.length)return reject('directPlanNoOriginStation');
+ if(!destinations.length)return reject('directPlanNoDestinationStation');
  const pairs=[];
- for(const a of nearestRows(from,rows))for(const b of nearestRows(to,rows)){
+ for(const a of origins)for(const b of destinations){
   if(sameStation(a.row.uic,b.row.uic))continue;
   const ids=[a.row,b.row].map(r=>String(r.uic).split(';')[0].trim());
   const p=stationPairQueries(ids[0],ids[1],rows);
   if(p)pairs.push({pair:p,score:a.d+b.d});
  }
- const best=pairs.sort((a,b)=>a.score-b.score)[0];if(!best)return null;
+ const best=pairs.sort((a,b)=>a.score-b.score)[0];if(!best)return reject('directPlanNoValidStationPair');
  // This is just an initial SEARCH time, not an estimated train timetable.
  // Mappy currently exposes a departure query, so an arrival search starts
  // earlier and all returned trains are still checked against the real deadline.
@@ -96,7 +100,7 @@ function createMappyRailSearch({rows=stations,searcher=searchMappy,clock=Date.no
  const queues=[Promise.resolve(),Promise.resolve()],pending=[0,0];const cache=new Map();
  const inc=(s,k,n=1)=>{s[k]=(s[k]||0)+n;};
  return async function search(browser,task,stats={}){
-  const plan=planMappyRail(task,rows);
+  const plan=planMappyRail(task,rows,stats);
   if(!plan){inc(stats,'directNoStationPair');return [];}
   const now=clock(),key=JSON.stringify(plan.query),old=cache.get(key);
   const budget=Math.min(75000,Number.isFinite(task.budgetMs)?Math.max(0,task.budgetMs):75000),deadline=now+budget;
