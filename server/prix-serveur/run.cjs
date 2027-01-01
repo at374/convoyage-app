@@ -183,7 +183,8 @@ async function main() {
           const pair=(a,b)=>JSON.stringify([a.platform,String(a.external_id),b.platform,String(b.external_id)]);
           const cache=new Map(known.map(x=>[JSON.stringify([x.first_platform,x.first_external_id,x.second_platform,x.second_external_id]),x]));
           outer: for(const m of eligible.filter(maPart)){
-            const finish=await jp.evaluate(m=>Number(window.CPCalc.finMission(m)),m);
+            const finish=await jp.evaluate(m=>{const f=window.CPCalc.finMission(m);return f==null||f===''?null:Number(f);},m);
+            if(!Number.isFinite(finish)||finish<=0){bilan.jonctionsFinInvalide=(bilan.jonctionsFinInvalide||0)+1;continue;}
             for(const next of junctionCandidates(m,eligible,{finish,limit:limiteCandidats})){
               if(Date.now()>limiteCompte-200000)break outer;
               bilan.candidatsJonctions = (bilan.candidatsJonctions || 0) + 1;
