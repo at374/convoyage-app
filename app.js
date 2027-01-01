@@ -2061,7 +2061,18 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const ordre = etat.plan?.ordre || 'reco';
     const rangs = res.plans.slice(0, res.nbPlans).map((pl, i) => i);
     const inverse = !!etat.plan?.inverse, valeurs = pl => ({ prix: pl.net, km: kmEntreMissions(pl), missions: pl.etapes.length, nuits: pl.nuits });
-    rangs.sort((a, b) => comparerTri(ordre, inverse, valeurs(res.plans[a]), valeurs(res.plans[b])));
+    // Le classement conseillé privilégie les jonctions vérifiées et le net tous frais.
+    const classement = new Map(res.plans.map(pl => {
+      const f = fraisDuPlan(pl), x = netAffiche(pl);
+      const impossible = pl.trajets.some(t => t.verif?.etat === 'aucun');
+      const complet = !!f && f.avec.borne !== 'mieux' && x.exact && pl.trajets.every(t => t.verif?.etat === 'ok');
+      return [pl, { niveau: impossible ? 2 : complet ? 0 : 1, net: f ? f.avec.net : x.net }];
+    }));
+    rangs.sort((a, b) => {
+      const pa = res.plans[a], pb = res.plans[b], ca = classement.get(pa), cb = classement.get(pb);
+      if (ordre === 'reco') return ca.niveau - cb.niveau || (ca.niveau === 0 ? cb.net - ca.net : 0) || a - b;
+      return comparerTri(ordre, inverse, valeurs(pa), valeurs(pb));
+    });
     cartePlan = (pl, ip) => {
       const etapesVilles = [domNom]; for (const e of pl.etapes) for (const v of [e.mission.from_city, e.mission.to_city]) if (v && v !== etapesVilles[etapesVilles.length - 1]) etapesVilles.push(v); if (etapesVilles[etapesVilles.length - 1] !== domNom) etapesVilles.push(domNom);
       const jours = PL.parJour(pl).map((j, ij) => {
