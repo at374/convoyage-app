@@ -2,7 +2,7 @@ name: Fare core regression
 on:
   push:
     branches: ['test/mappy-train-diagnostic']
-    paths: ['server/prix-serveur/*.cjs', '.github/workflows/test-fare-core.yml']
+    paths: ['server/prix-serveur/*.cjs', 'server/prix-serveur/page.js', '.github/workflows/test-fare-core.yml']
 permissions:
   contents: read
 jobs:
@@ -19,3 +19,4 @@ jobs:
           node server/prix-serveur/mission-train.cjs
           node server/prix-serveur/mission-cost.cjs
           node server/prix-serveur/cartes-reglages.cjs
+          node --check server/prix-serveur/page.js
