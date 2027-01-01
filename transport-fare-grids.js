@@ -522,7 +522,8 @@ function line272Fare(leg){
  if(!(alpbus||/^cars\s*r[ée]gion\s*haute[- ]savoie$/i.test(leg.provider.trim()))||String(leg.line||'').trim()!=='272')return null;
  const day=leg.departure.slice(0,10);if(day<L272.validFrom||day>L272.validUntil)return null;
  const raw=leg.gtfsRaw||{},pick=(v,p)=>typeof v==='string'&&v?v:(p&&(p.stopId||p.stop_id||p.id))||null;
- const a=alpbus?l272ParNom(leg.from):line272Locality(pick(raw.from,leg.fromPoint)),b=alpbus?l272ParNom(leg.to):line272Locality(pick(raw.to,leg.toPoint));
+ // Flux sans identifiant Oùra : le nom exact d'un arrêt de la liste vérifiée suffit (même ligne 272).
+ const a=alpbus?l272ParNom(leg.from):line272Locality(pick(raw.from,leg.fromPoint))||l272ParNom(leg.from),b=alpbus?l272ParNom(leg.to):line272Locality(pick(raw.to,leg.toPoint))||l272ParNom(leg.to);
  if(!a||!b)return null;
  const cell=L272.rows[a].split(' ')[L272.cols.indexOf(b)],back=L272.rows[b].split(' ')[L272.cols.indexOf(a)];
  if(cell!==back)return null; // la matrice officielle est symétrique : toute incohérence = pas de prix
@@ -825,6 +826,12 @@ function paysDeGexFare(leg){
  return {amount:1.60,currency:'EUR',network:'Léman Pass · billet local zone 250 (Pays de Gex)',validityMinutes:60,aConfirmer:true,mention:'prix de l’agglo, à confirmer',
   source:'Pays de Gex agglo · billet unitaire zone 250 · https://www.paysdegexagglo.fr/9688-tarifs-et-points-de-vente.htm (lu le 31/12/2026)'};
 }
+// 01/01/2027 : le nom d'un réseau dans les horaires n'est pas toujours celui de sa grille. Correspondances exactes
+// seulement (même réseau, écrit autrement) : un nom absent de cette liste n'est jamais rapproché.
+const ALIAS_RESEAUX={'DiviaMobilités Dijon':'Divia','Divia Mobilités (Dijon)':'Divia','Rubis Bourg-en-Bresse':'Rubis','Ginko Besançon':'Ginko (Besançon)',
+ 'TAO Orléans':'TAO','TAO (Orléans Métropole)':'TAO','STAR Rennes':'STAR','Naolib Nantes':'Naolib','Naolib (Nantes Métropole)':'Naolib',
+ 'TBM (Bordeaux Métropole)':'TBM','ilévia Métropole Européenne de Lille':'ILEVIA','ilévia (Métropole Européenne de Lille)':'ILEVIA',
+ 'T2C (Clermont Auvergne Métropole)':'T2C'};
 function fareFor(leg,grids){
  const plafond=plafondSncf(leg);if(plafond)return plafond;
  const inflex=distribusInflexFare(leg);if(inflex)return inflex;
@@ -842,6 +849,7 @@ function fareFor(leg,grids){
  const z10=zone10Fare(leg);if(z10)return z10;
  const idf=idfRailFare(leg);if(idf)return idf;
  if(!leg||leg.kind==='walk'||typeof leg.provider!=='string'||!leg.provider.trim())return null;
+ if(Object.hasOwn(ALIAS_RESEAUX,leg.provider.trim()))leg={...leg,provider:ALIAS_RESEAUX[leg.provider.trim()]};
  // Official departmental GTFS agency names carry a REGION prefix.
  leg={...leg,provider:leg.provider.trim().replace(/^REGION\s*-\s*(?=cars\s+r[ée]gion\s+(?:ain|loire|haute[- ]savoie)$)/i,'')};
  const day=typeof leg.departure==='string'?leg.departure.slice(0,10):null;if(!day)return null;
@@ -885,7 +893,7 @@ function weekendOuFerie(day){
   paques=Date.UTC(y,Math.floor((h+l-7*m+114)/31)-1,((h+l-7*m+114)%31)+1,12);
  return [1,39,50].some(n=>paques+n*864e5===d.getTime());
 }
-const api={GRIDS,fareFor,setPlafonds,cleGare,plafondSncf,weekendOuFerie,valid,officialZoneFare,lemanPassFare,startInterzoneFare,startZoneFare,zone10Fare,line272Fare,line272Locality,line274Fare,lemanMultizone230Fare,stationKey};
+const api={ALIAS_RESEAUX,GRIDS,fareFor,setPlafonds,cleGare,plafondSncf,weekendOuFerie,valid,officialZoneFare,lemanPassFare,startInterzoneFare,startZoneFare,zone10Fare,line272Fare,line272Locality,line274Fare,lemanMultizone230Fare,stationKey};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportFareGrids=api;
 if(root.document&&typeof root.fetch==='function')
