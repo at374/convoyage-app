@@ -24,7 +24,11 @@ async function searchMappy(browser,{origin,destination,date,time}){
  const description=await card.innerText();
  for(const href of await card.locator('a').evaluateAll(es=>es.map(e=>e.href))){
  const fare=parseFare(href);
- if(fare&&fare.departure.startsWith(date+'-')&&!offers.some(x=>x.departure===fare.departure&&x.cents===fare.cents&&x.origin===fare.origin&&x.destination===fare.destination))offers.push({...fare,description});
+ if(fare&&fare.departure.startsWith(date+'-')&&!offers.some(x=>x.departure===fare.departure&&x.cents===fare.cents&&x.origin===fare.origin&&x.destination===fare.destination)){
+ const arrival=/Arrivée[^\n]*? - (\d{2})h(\d{2}) à /i.exec(description);
+ const changes=/2ème classe - (Direct|\d+ correspondances?)/i.exec(description);
+ if(arrival&&changes)offers.push({...fare,arrivalTime:arrival[1]+':'+arrival[2],arrivalLabel:arrival[0],connections:changes[1]==='Direct'?0:parseInt(changes[1],10),description});
+ }
  }
  }
  return offers;
