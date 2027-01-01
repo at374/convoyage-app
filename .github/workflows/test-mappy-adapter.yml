@@ -16,9 +16,19 @@ jobs:
           - origin: Annecy Gare
             destination: Lyon Part-Dieu
             time: '05:00'
+            method: ui
+          - origin: Annecy Gare
+            destination: Lyon Part-Dieu
+            time: '05:00'
+            method: prefill
           - origin: Lyon Perrache Gare
             destination: Grenoble Gare
             time: '11:15'
+            method: ui
+          - origin: Lyon Perrache Gare
+            destination: Grenoble Gare
+            time: '11:15'
+            method: prefill
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,6 +48,7 @@ jobs:
           ORIGIN: ${{ matrix.origin }}
           DESTINATION: ${{ matrix.destination }}
           SEARCH_TIME: ${{ matrix.time }}
+          SEARCH_METHOD: ${{ matrix.method }}
         run: |
           node <<'JS'
           const {chromium}=require('playwright');
@@ -53,9 +64,11 @@ jobs:
               const origin=process.env.ORIGIN,destination=process.env.DESTINATION;
               const from=resolveStation(origin,stations),to=resolveStation(destination,stations);
               assert.ok(from&&to,'Unresolved requested stations');
-              const offers=await searchMappyExact(b,{origin,destination,date,time:process.env.SEARCH_TIME},{onAttempt:attempt=>console.log('STATION_ATTEMPT',JSON.stringify(attempt))});
+              const prefill=process.env.SEARCH_METHOD==='prefill',started=Date.now();
+              const offers=await searchMappyExact(b,{origin,destination,date,time:process.env.SEARCH_TIME,prefill},{onAttempt:attempt=>console.log('STATION_ATTEMPT',JSON.stringify(attempt))});
+              const elapsedMs=Date.now()-started;
               const summary=offers.map(o=>({departure:o.departure,arrivalTime:o.arrivalTime,origin:o.originName,destination:o.destinationName,originCode:o.origin,destinationCode:o.destination,cents:o.cents,connections:o.connections,viaVerified:!!matchFareByUic([o],{...o,originUic:from.uic,destinationUic:to.uic,originCode:from.commercialCode,destinationCode:to.commercialCode})}));
-              console.log('MAPPY_PUBLIC_OFFERS',JSON.stringify({date,origin,destination,offers:summary}));
+              console.log('MAPPY_PUBLIC_OFFERS',JSON.stringify({date,origin,destination,method:process.env.SEARCH_METHOD,elapsedMs,offers:summary}));
               assert.ok(offers.length,'No dated fares for exact requested stations');
               assert.ok(offers.every(x=>x.origin===from.commercialCode&&x.destination===to.commercialCode&&x.departure.startsWith(date+'-')&&x.cents>0));
               // Extracted fares and fares safe to assign to an existing itinerary are separate.

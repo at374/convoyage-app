@@ -22,7 +22,19 @@ async function dismissMappyOverlays(p){
   break;
  }
 }
-async function searchMappy(browser,{origin,destination,date,time,maxOffers=12}){
+// Public Mappy itinerary URL, as observed after validating the date in its UI.
+// This is a page address, not a call to a rail or Mappy API.
+function mappyDatedUrl({origin,destination,date,time}){
+ if(!origin||!destination||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))throw Error('Invalid dated Mappy query');
+ return 'https://fr.mappy.com/itineraire#/recherche/'+encodeURIComponent(origin)+'/'+encodeURIComponent(destination)+'?departureDateTime='+encodeURIComponent(date+'T'+time);
+}
+function hasMappyDate(url,date,time){
+ try{
+  const u=new URL(url);
+  return u.hostname==='fr.mappy.com'&&new URLSearchParams(u.hash.split('?')[1]||'').get('departureDateTime')===date+'T'+time;
+ }catch{return false;}
+}
+async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,prefill=false}){
  if(!origin||!destination||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time))throw Error('Invalid train search');
  const context=await browser.newContext({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width:1440,height:1000}});
  try{
@@ -33,19 +45,26 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12}){
   if(req.isNavigationRequest()&&req.frame()===p.mainFrame()&&new URL(req.url()).hostname!=='fr.mappy.com')return route.abort();
   return route.continue();
  });
- await p.goto('https://fr.mappy.com/itineraire#/train/'+encodeURIComponent(origin)+'/'+encodeURIComponent(destination)+'/train',{waitUntil:'domcontentloaded',timeout:30000});
- await p.waitForTimeout(8000);
- await dismissMappyOverlays(p);
- await p.getByText('Partir maintenant',{exact:true}).click({timeout:10000});
- await p.getByText('On part plus tard...',{exact:true}).click({timeout:10000});
- await p.locator('input[type=date]:visible').fill(date);
- await p.locator('input[type=time]:visible').fill(time);
- await p.getByText('Valider',{exact:true}).filter({visible:true}).click();
- await p.waitForTimeout(8000);
- await dismissMappyOverlays(p);
+ if(prefill){
+  await p.goto(mappyDatedUrl({origin,destination,date,time}),{waitUntil:'domcontentloaded',timeout:30000});
+  await p.waitForTimeout(8000);
+  await dismissMappyOverlays(p);
+ }else{
+  await p.goto('https://fr.mappy.com/itineraire#/train/'+encodeURIComponent(origin)+'/'+encodeURIComponent(destination)+'/train',{waitUntil:'domcontentloaded',timeout:30000});
+  await p.waitForTimeout(8000);
+  await dismissMappyOverlays(p);
+  await p.getByText('Partir maintenant',{exact:true}).click({timeout:10000});
+  await p.getByText('On part plus tard...',{exact:true}).click({timeout:10000});
+  await p.locator('input[type=date]:visible').fill(date);
+  await p.locator('input[type=time]:visible').fill(time);
+  await p.getByText('Valider',{exact:true}).filter({visible:true}).click();
+  await p.waitForTimeout(8000);
+  await dismissMappyOverlays(p);
+ }
  await p.locator('[title="Train"]:visible').click({timeout:15000});
  await p.waitForTimeout(8000);
  await dismissMappyOverlays(p);
+ if(prefill&&!hasMappyDate(p.url(),date,time))throw Error('Mappy did not retain the requested departure date/time');
  const cards=p.locator('li').filter({hasText:/Départ (aujourd['’]hui|demain|le )/i});
  await cards.first().waitFor({state:'visible',timeout:15000}).catch(()=>{});
  const offers=[];
@@ -99,7 +118,7 @@ async function searchMappyExact(browser,args,{searcher=searchMappy,rows=stations
  if(!hadResponse&&lastError)throw lastError;
  return [];
 }
-module.exports={searchMappy,searchMappyExact,stationPairQueries,parseMappyCard};
+module.exports={searchMappy,searchMappyExact,stationPairQueries,parseMappyCard,mappyDatedUrl,hasMappyDate};
 if(require.main===module){
  const a=require('node:assert/strict');
  (async()=>{
@@ -117,6 +136,13 @@ if(require.main===module){
   a.equal(stationPairQueries('Lyon','Grenoble',rows),null);
   a.deepEqual(stationPairQueries('87722025','87747006',rows).queries,[['Gare de Lyon Perrache','Gare de Grenoble']]);
   a.equal(stationPairQueries('Lyon Perrache','Lyon Perrache',rows),null);
+  const prefilled=mappyDatedUrl({origin:'Lyon Perrache Gare',destination:'Grenoble Gare',date:'2027-01-02',time:'11:15'});
+  a.equal(prefilled,'https://fr.mappy.com/itineraire#/recherche/Lyon%20Perrache%20Gare/Grenoble%20Gare?departureDateTime=2027-01-02T11%3A15');
+  a.equal(hasMappyDate(prefilled,'2027-01-02','11:15'),true);
+  a.equal(hasMappyDate(prefilled,'2027-01-02','11:16'),false);
+  a.equal(hasMappyDate(prefilled.replace('fr.mappy.com','example.com'),'2027-01-02','11:15'),false);
+  a.equal(hasMappyDate(prefilled.split('?')[0],'2027-01-02','11:15'),false);
+  a.throws(()=>mappyDatedUrl({origin:'Amiens',destination:'Paris Nord',date:'2027-01-02',time:'25:00'}));
   // Live Mappy card observed 2027-01-01. No ticket purchase or SNCF API call.
   const text='en TER 1 min Départ demain - 11h57 de Lyon Perrache Arrivée demain - 13h39 à Grenoble 2ème classe - 1 correspondance';
   const href='https://clk.tradedoubler.com/click?a=2942000&url=https://www.sncf-connect.com/redirect?redirection_type=SEARCH&origin_transporter_code=FRLPE&destination_transporter_code=FRGNB&nb_pax=1&outward_date=2027-01-02-11-57&price=2790';
