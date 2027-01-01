@@ -1,0 +1,33 @@
+name: Jonctions réelles (diagnostic lecture seule)
+on:
+  push:
+    branches: [test/mappy-train-diagnostic]
+    paths: ['.github/workflows/test-live-junctions.yml']
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Diagnostic réel sans écriture
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          PRIX_LECTURE_SEULE: '1'
+          PRIX_JONCTIONS_ACTIF: '1'
+          PRIX_JONCTIONS_CANDIDATS: '10'
+          PRIX_DUREE_MS: '900000'
+          PRIX_PARTS: '1'
+          PRIX_PART: '0'
+        run: node server/prix-serveur/run.cjs
