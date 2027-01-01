@@ -2037,8 +2037,20 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   const kmEntreMissions = pl => Math.round(pl.trajets.reduce((a, t) => a + (t.de.cle !== 'domicile' && t.vers.cle !== 'domicile' ? Number(t.km) || 0 : 0), 0));
   const planOuverts = new Set();
   function suivreOuverture(details, cle) { details.addEventListener('toggle', () => { if (details.open) planOuverts.add(cle); else planOuverts.delete(cle); }); }
+  function comparerPlansConseilles(pa, pb) {
+    const score = pl => {
+      const f = fraisDuPlan(pl), x = netAffiche(pl);
+      const impossible = pl.trajets.some(t => t.verif?.etat === 'aucun');
+      const complet = !!f && f.avec.borne !== 'mieux' && x.exact && pl.trajets.every(t => t.verif?.etat === 'ok');
+      return { niveau: impossible ? 2 : complet ? 0 : 1, net: f ? f.avec.net : x.net };
+    };
+    const a = score(pa), b = score(pb);
+    return a.niveau - b.niveau || (a.niveau === 0 ? b.net - a.net : 0);
+  }
+  let rafraichirRangsPlans = () => {};
   function afficherPlans(res) {
     const box = $('pRes'); if (!box) return;
+    rafraichirRangsPlans = () => {};
     arreterVerifPlans();
     if (res.erreurs.includes('domicile')) { box.innerHTML = ''; return; }
     if (res.erreurs.includes('heures')) { box.innerHTML = '<div class="carte"><p class="erreur">L’heure de fin de journée doit être au moins une heure après l’heure de départ.</p></div>'; return; }
@@ -2061,18 +2073,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const ordre = etat.plan?.ordre || 'reco';
     const rangs = res.plans.slice(0, res.nbPlans).map((pl, i) => i);
     const inverse = !!etat.plan?.inverse, valeurs = pl => ({ prix: pl.net, km: kmEntreMissions(pl), missions: pl.etapes.length, nuits: pl.nuits });
-    // Le classement conseillé privilégie les jonctions vérifiées et le net tous frais.
-    const classement = new Map(res.plans.map(pl => {
-      const f = fraisDuPlan(pl), x = netAffiche(pl);
-      const impossible = pl.trajets.some(t => t.verif?.etat === 'aucun');
-      const complet = !!f && f.avec.borne !== 'mieux' && x.exact && pl.trajets.every(t => t.verif?.etat === 'ok');
-      return [pl, { niveau: impossible ? 2 : complet ? 0 : 1, net: f ? f.avec.net : x.net }];
-    }));
-    rangs.sort((a, b) => {
-      const pa = res.plans[a], pb = res.plans[b], ca = classement.get(pa), cb = classement.get(pb);
-      if (ordre === 'reco') return ca.niveau - cb.niveau || (ca.niveau === 0 ? cb.net - ca.net : 0) || a - b;
-      return comparerTri(ordre, inverse, valeurs(pa), valeurs(pb));
-    });
+    rangs.sort((a, b) => ordre === 'reco' ? comparerPlansConseilles(res.plans[a], res.plans[b]) || a - b : comparerTri(ordre, inverse, valeurs(res.plans[a]), valeurs(res.plans[b])));
     cartePlan = (pl, ip) => {
       const etapesVilles = [domNom]; for (const e of pl.etapes) for (const v of [e.mission.from_city, e.mission.to_city]) if (v && v !== etapesVilles[etapesVilles.length - 1]) etapesVilles.push(v); if (etapesVilles[etapesVilles.length - 1] !== domNom) etapesVilles.push(domNom);
       const jours = PL.parJour(pl).map((j, ij) => {
@@ -2115,6 +2116,20 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       suivreOuverture(carte, signaturePlan(res.plans[ip]));
       if (carte.open) lancer();
     }
+    rafraichirRangsPlans = () => {
+      if ((etat.plan?.ordre || 'reco') !== 'reco') return;
+      const cartes = rangs.map(i => box.querySelector('#plan' + i));
+      if (!cartes.length || cartes.some(c => !c || c.parentElement !== box)) return;
+      const ancre = cartes[cartes.length - 1].nextSibling;
+      const avant = rangs.join(',');
+      rangs.sort((a,b) => comparerPlansConseilles(res.plans[a],res.plans[b]) || a-b);
+      if (avant === rangs.join(',')) return;
+      rangs.forEach((ip, n) => {
+        const c = box.querySelector('#plan' + ip);
+        box.insertBefore(c, ancre);
+        c.querySelector('.mjRang').textContent = n === 0 ? '⭐ Recommandée' : 'Proposition ' + (n + 1);
+      });
+    };
     afficherTousPlannings(res, box, cartePlan, autoVerif);
   }
   // 25/12/2026 : transports réels d'une proposition (mêmes moteurs, horaires et tarifs que la fiche mission).
@@ -2362,7 +2377,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     const Hub = window.CPTransportHub, pl = res.plans[ip], box = $('pRes'); if (!Hub || !pl || !box) return toast('Module Transports indisponible');
     arreterVerifPlans();
     for (const q of res.plans) for (const t of q.trajets) if (t.verif && !['ok', 'aucun'].includes(t.verif.etat)) t.verif = null;
-    const maj = () => { res.plans.forEach((q, i) => { q.trajets.forEach((t, k) => { const h = box.querySelector('[data-verif-trajet="' + i + '-' + k + '"]'); if (h) { const ouvert = h.querySelector('.mjTrPlus')?.open; h.innerHTML = verifTrajetHtml(t); if (ouvert) { const d = h.querySelector('.mjTrPlus'); if (d) d.open = true; } } }); const h = box.querySelector('[data-verif-bilan="' + i + '"]'); if (h) h.innerHTML = verifBilanHtml(q); const t = box.querySelector('[data-ticket="' + i + '"]'); if (t) t.innerHTML = ticketPlan(q); const r = box.querySelector('[data-rapports="' + i + '"]'); if (r) r.innerHTML = rapportsPlan(q); const net = box.querySelector('[data-net-plan="' + i + '"]'); if (net) net.innerHTML = netEnTete(q); q.evenements.forEach((l, n) => { const x = box.querySelector('[data-mj-nuit="' + i + '-' + n + '"]'); if (x) x.innerHTML = nuitHtml(q, l); }); for (const x of box.querySelectorAll('[data-mj-depart="' + i + '"]')) x.textContent = heureDepart(q, q.depart); }); brancherVerifPlans(res); };
+    const maj = () => { res.plans.forEach((q, i) => { q.trajets.forEach((t, k) => { const h = box.querySelector('[data-verif-trajet="' + i + '-' + k + '"]'); if (h) { const ouvert = h.querySelector('.mjTrPlus')?.open; h.innerHTML = verifTrajetHtml(t); if (ouvert) { const d = h.querySelector('.mjTrPlus'); if (d) d.open = true; } } }); const h = box.querySelector('[data-verif-bilan="' + i + '"]'); if (h) h.innerHTML = verifBilanHtml(q); const t = box.querySelector('[data-ticket="' + i + '"]'); if (t) t.innerHTML = ticketPlan(q); const r = box.querySelector('[data-rapports="' + i + '"]'); if (r) r.innerHTML = rapportsPlan(q); const net = box.querySelector('[data-net-plan="' + i + '"]'); if (net) net.innerHTML = netEnTete(q); q.evenements.forEach((l, n) => { const x = box.querySelector('[data-mj-nuit="' + i + '-' + n + '"]'); if (x) x.innerHTML = nuitHtml(q, l); }); for (const x of box.querySelectorAll('[data-mj-depart="' + i + '"]')) x.textContent = heureDepart(q, q.depart); }); brancherVerifPlans(res); rafraichirRangsPlans(); };
     const exact = p => ['gps', 'adresse'].includes(p.precision), iso = t => new Date(t).toISOString();
     // 25/12/2026 (Laurent : « 8 trajets sans transport ») : quand la mission suivante n'est que le lendemain, la recherche
     // « arriver avant demain matin » rate les trains du jour. On cherche d'abord jusqu'à 23 h le jour du départ, puis,
@@ -3434,7 +3449,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       // Un péage non trouvé est redemandé à la prochaine ouverture.
       const tout = Object.entries(lireLocal(CLE_ROUTES, {}) || {}).filter(([, v]) => Date.now() - v.le < 30 * 86400000).slice(-200);
       ecrireLocal(CLE_ROUTES, { ...Object.fromEntries(tout), [cle]: { ...res, sig: sigRoutes(m), le: res.avec.peage == null || (m.vehicle && res.avec.carburant == null) ? Date.now() - 30 * 86400000 + 600000 : Date.now() } });
-      majRentaFiche(cle); majFrais();
+      majRentaFiche(cle); majFrais(); rafraichirRangsPlans();
       document.querySelectorAll('[data-renta]').forEach(z => { if (z.dataset.renta !== cle) return; z.innerHTML = tuilesRenta(rentaReelle(m, renta(m)), m, renta(m)); });
     } catch (e) { console.warn('Rentabilité : routes indisponibles', e.message); }
     finally { routesEnCours.delete(cle); }
