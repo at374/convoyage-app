@@ -260,7 +260,7 @@
     const bons = [];
     for (const j of trajets || []) {
       const p = j && j.price, a = p && p.amounts;
-      if (!p || !['free', 'verified', 'plafond'].includes(p.status) || !a || Object.keys(a).length !== 1 || !Number.isFinite(a.EUR)) continue;
+      if (!p || !['free', 'verified', 'plafond'].includes(p.status) || !a || Object.keys(a).length !== 1 || !Number.isFinite(a.EUR) || a.EUR < 0) continue;
       if (j.latenessMinutes > 0 || !(Date.parse(j.departure) > maintenant)) continue;
       const minutes = Number.isFinite(j.durationMinutes) ? j.durationMinutes : Math.ceil((Date.parse(j.arrival) - Date.parse(j.departure)) / 60000);
       const lignes = [...new Set((j.legs || []).filter(l => l.kind !== 'walk' && l.kind !== 'scooter').map(l => [l.mode, l.line].filter(Boolean).join(' ')).filter(Boolean))];
