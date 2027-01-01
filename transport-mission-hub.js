@@ -5878,7 +5878,8 @@ async function completeTerPrice(j){
  if(fares.some(f=>f&&f.aConfirmer)||Object.keys(price.amounts||{}).some(c=>c!=='EUR'))return null;
  const missing=legs.map((l,i)=>i).filter(i=>legs[i].kind!=='walk'&&legs[i].kind!=='scooter'&&!fares[i]);
  if(!missing.length)return null;
- if(!missing.every(i=>isTerLeg(legs[i]))){j.terRaison='autre tronçon sans tarif';return null;}
+ // Le diagnostic nomme le tronçon qui bloque (mode, transporteur, ligne : aucune adresse).
+ if(!missing.every(i=>isTerLeg(legs[i]))){j.terRaison='autre tronçon sans tarif : '+[...new Set(missing.filter(i=>!isTerLeg(legs[i])).map(i=>[legs[i].mode,legs[i].provider,legs[i].line,(/_[A-Z]:([A-Z]+):/.exec(legs[i].tripId||legs[i].sncfTripId||'')||[])[1]].filter(Boolean).join(' ')))].join(' + ');return null;}
  let sum=price.amounts?.EUR||0,ancien=false;const legFares=legs.map((l,i)=>fares[i]||null);
  for(const c of terChains(legs).values()){
   const indexes=c.indexes;
