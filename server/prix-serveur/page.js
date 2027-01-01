@@ -68,7 +68,7 @@ window.__prixChercher = async function ({ mission: m, home, carte, marche, trott
   for (const t of tasks) {
     const cote = t.label.toLowerCase(), v = vues.get(t.label), trajets = v ? Hub.trajetsEnregistres(v) : [];
     for (const j of trajets.filter(j => !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 15)) {
-      const p = await Promise.race([Hub.completeTerPrice(j).catch(() => null), new Promise(r => setTimeout(() => r(null), 20000))]);
+      const p = await Promise.race([Hub.completeTerPrice(j).catch(e => { j.terRaison = 'erreur : ' + String(e.message || e).slice(0, 80); return null; }), new Promise(r => setTimeout(() => { j.terRaison = j.terRaison || 'comparateur trop lent'; r(null); }, 20000))]);
       if (p) j.price = p;
     }
     res[cote] = C.meilleurBillet(trajets); res.cherche.push(cote);

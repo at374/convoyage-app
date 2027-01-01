@@ -5875,7 +5875,8 @@ async function completeTerPrice(j){
   price={...price,tarif2026:false,amounts:{EUR:Math.round(((price.amounts?.EUR||0)-anciens)*100)/100},sources:(price.sources||[]).filter(s=>!/tarif 2026/.test(s))};
   fares=fares.map(f=>f&&f.tarif2026?null:f);
  }
- if(fares.some(f=>f&&f.aConfirmer)||Object.keys(price.amounts||{}).some(c=>c!=='EUR'))return null;
+ if(fares.some(f=>f&&f.aConfirmer)){j.terRaison='un autre prix du trajet reste à confirmer';return null;}
+ if(Object.keys(price.amounts||{}).some(c=>c!=='EUR'))return null;
  const missing=legs.map((l,i)=>i).filter(i=>legs[i].kind!=='walk'&&legs[i].kind!=='scooter'&&!fares[i]);
  if(!missing.length)return null;
  // Le diagnostic nomme le tronçon qui bloque (mode, transporteur, ligne : aucune adresse).
@@ -5884,8 +5885,8 @@ async function completeTerPrice(j){
  for(const c of terChains(legs).values()){
   const indexes=c.indexes;
   if(!indexes.some(i=>missing.includes(i)))continue;
-  if(!indexes.every(i=>missing.includes(i)))return null;
-  const asked=askTer(c);if(!asked)return null;
+  if(!indexes.every(i=>missing.includes(i))){j.terRaison=c.from+' → '+c.to+' : correspondance TER dont une partie a déjà un prix';return null;}
+  const asked=askTer(c);if(!asked){j.terRaison='comparateur non interrogé (connexion ou date manquante)';return null;}
   const answer=await asked.data.catch(()=>null);
   if(!answer){j.terRaison='comparateur injoignable';return null;}
   // 31/12/2026 (Laurent : « oui ») : tant que le tarif 2027 n'est pas publié, celui de 2026 est compté, avec la mention.
