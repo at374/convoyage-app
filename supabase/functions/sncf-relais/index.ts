@@ -17,7 +17,10 @@ Deno.serve(async (req: Request) => {
   const cle = req.headers.get("apikey") ?? Deno.env.get("SUPABASE_ANON_KEY") ?? "";
   const base = Deno.env.get("SUPABASE_URL") ?? "";
   if (!/^Bearer\s+\S+/.test(session) || !cle || !base) return reponse({ erreur: "Connexion requise" }, 401);
-  try {
+  // Trusted server calls require the exact nonempty project service-role secret, never a claimed JWT role.
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const serveur = serviceKey.length > 0 && session === "Bearer " + serviceKey && cle === serviceKey;
+  if (!serveur) try {
     // Abonnement valide vérifié par la base avec la session du convoyeur : le quota SNCF est partagé.
     const droit = await fetch(base + "/rest/v1/rpc/abonnement_valide", {
       method: "POST", headers: { authorization: session, apikey: cle, "content-type": "application/json" }, body: "{}",
