@@ -1,0 +1,48 @@
+name: Mappy transport mode diagnostic
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['.github/workflows/test-mappy-mode.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const p=await b.newPage({locale:'fr-FR'});
+              p.on('framenavigated',f=>{if(f===p.mainFrame())console.log('Navigation',new URL(f.url()).hostname,new URL(f.url()).pathname)});
+              const inspect=async(label)=>{
+                console.log(label,p.url(),(await p.locator('body').innerText()).slice(0,6000));
+                console.log('Controls',JSON.stringify(await p.locator('button,a,input,[role=tab]').evaluateAll(es=>es.filter(e=>e.getBoundingClientRect().width>0).map(e=>({tag:e.tagName,text:e.innerText?.slice(0,150),aria:e.getAttribute('aria-label'),title:e.title,placeholder:e.placeholder,href:e.getAttribute('href'),selected:e.getAttribute('aria-selected')})))));
+              };
+              await p.goto('https://fr.mappy.com/itineraire/train',{waitUntil:'domcontentloaded'});
+              const reject=p.getByRole('button',{name:/tout refuser|refuser tout|continuer sans accepter/i}).first();
+              if(await reject.isVisible())await reject.click();
+              await inspect('INITIAL');
+              await p.getByPlaceholder('Départ',{exact:true}).fill('Annecy');
+              await p.getByRole('button',{name:/^Annecy - Gare SNCF - André Gide/}).click({timeout:15000});
+              await inspect('AFTER ORIGIN');
+              await p.getByPlaceholder('Arrivée',{exact:true}).fill('Lyon Part Dieu');
+              const dest=p.getByRole('button',{name:/^Station Gare Part-Dieu/});
+              await dest.waitFor({timeout:15000});
+              await inspect('BEFORE DESTINATION');
+              console.log('Destination HTML',await dest.evaluate(e=>e.outerHTML));
+              await dest.press('Enter');
+              await p.waitForTimeout(3000);
+              await inspect('AFTER DESTINATION');
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
