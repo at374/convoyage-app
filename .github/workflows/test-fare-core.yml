@@ -42,3 +42,4 @@ jobs:
           node server/prix-serveur/zou-card-rules.cjs
           node server/prix-serveur/national-ter-2027.cjs
           node server/prix-serveur/regional-comparator.cjs
+          node server/prix-serveur/junction-key.cjs
