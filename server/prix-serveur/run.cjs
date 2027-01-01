@@ -170,7 +170,7 @@ async function main() {
       const gardees = new Set(await premiere.evaluate(a => window.__prixFiltrer(a), { missions, reglages: r, home }));
       const file = missions.filter(m => gardees.has(m.platform + '|' + m.external_id) && maPart(m))
         .map(m => ({ m, sig: signature(m, home, carte, marche, cartes, trottinette), l: connues.get(m.platform + '|' + m.external_id) }))
-        .filter(x => mappySeul || aRefaire(x.l, x.sig, Date.now()))
+        .filter(x => (mappySeul && lectureSeule) || aRefaire(x.l, x.sig, Date.now()))
         // Jamais calculées d'abord, puis les calculs les plus anciens pour éviter la famine.
         .sort((a, b) => Number(!!a.l) - Number(!!b.l) || (Date.parse(a.l?.calcule_le) || 0) - (Date.parse(b.l?.calcule_le) || 0) || Date.parse(b.m.first_seen_at) - Date.parse(a.m.first_seen_at))
         .slice(0,mappySeul?mappyMissionLimit:undefined);
