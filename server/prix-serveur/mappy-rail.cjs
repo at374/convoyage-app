@@ -122,12 +122,12 @@ function createMappyRailSearch({rows=stations,searcher=searchMappy,clock=Date.no
      const offers=await searcher(browser,{...plan.query,signal:c.signal});
      if(c.signal.aborted){inc(stats,'directDeadline');return null;}
      const observedAt=clock();inc(stats,'directPublicOffers',offers.length);
-     entry.until=observedAt+cacheMs;return {offers,observedAt};
+     entry.until=observedAt+(offers.length?cacheMs:Math.min(cacheMs,120000));return {offers,observedAt};
     }catch(_){inc(stats,c.signal.aborted?'directDeadline':'directSearchErrors');return null;}
     finally{clearTimeout(timer);}
    });
    entry.promise=p;cache.set(key,entry);queues[lane]=p.catch(()=>{}).finally(()=>{pending[lane]--;});
-   p.then(x=>{if(!x?.offers?.length&&cache.get(key)===entry)cache.delete(key);},()=>{if(cache.get(key)===entry)cache.delete(key);});
+   p.then(x=>{if(!x&&cache.get(key)===entry)cache.delete(key);},()=>{if(cache.get(key)===entry)cache.delete(key);});
    while(cache.size>200)cache.delete(cache.keys().next().value);
   }
   let timer;const data=await Promise.race([p,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),Math.max(0,deadline-clock()));})]).finally(()=>clearTimeout(timer));
