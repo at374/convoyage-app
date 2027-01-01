@@ -5846,6 +5846,9 @@ function terAmount(prices,via,card){
  const all=[...new Set(prices.map(value))];
  return all.length===1?all[0]??null:null;
 }
+// 01/01/2027 : les cars TER de la ligne K23 s'arrêtent à « Lyon-Part-Dieu Gare Routière », le comparateur ne connaît
+// que la gare : c'est le même billet.
+const gareTer=n=>/^lyon[- ]part[- ]dieu gare routi[eè]re$/i.test(String(n||'').trim())?'Lyon Part Dieu':n;
 function askTer(c){
  const session=typeof root.CP_SESSION_RELAIS==='function'?root.CP_SESSION_RELAIS():null,day=parisDayParts(c.departure)?.day;
  if(!session?.accessToken||!day||typeof root.fetch!=='function')return null;
@@ -5856,7 +5859,7 @@ function askTer(c){
  let data=seen&&Date.now()-seen.at<3600000?seen.data:null;
  if(!data){
   data=root.fetch(session.url+'/functions/v1/tarif-ter',{method:'POST',headers:{'content-type':'application/json',apikey:session.cle,authorization:'Bearer '+session.accessToken},
-   body:JSON.stringify({de:c.from,vers:c.to,weekend,carte:card?mine:'',dePoint,versPoint})}).then(r=>{if(!r.ok)throw new Error('TER '+r.status);return r.json();});
+   body:JSON.stringify({de:gareTer(c.from),vers:gareTer(c.to),weekend,carte:card?mine:'',dePoint,versPoint})}).then(r=>{if(!r.ok)throw new Error('TER '+r.status);return r.json();});
   terPrices.set(key,{at:Date.now(),data});data.catch(()=>terPrices.delete(key));
  }
  return {data,day,card,mine};
