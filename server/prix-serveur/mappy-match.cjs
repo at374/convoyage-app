@@ -4,7 +4,13 @@ function matchFare(offers,train){
  const matches=offers.filter(o=>o.origin===train.origin&&o.destination===train.destination&&o.departure===train.departure&&o.arrivalTime===train.arrivalTime&&o.connections===train.connections&&o.source==='mappy'&&o.cardCode===null&&Number.isSafeInteger(o.cents)&&o.cents>0);
  return matches.sort((a,b)=>a.cents-b.cents)[0]||null;
 }
-module.exports={matchFare};
+function matchFareByUic(offers,train){
+ if(!/^\d{8}$/.test(train.originUic||'')||!/^\d{8}$/.test(train.destinationUic||''))return null;
+ const contains=(v,u)=>String(v||'').split(/[^0-9]+/).includes(u);
+ const matches=offers.filter(o=>contains(o.stationIdentity?.originUic,train.originUic)&&contains(o.stationIdentity?.destinationUic,train.destinationUic)&&matchFare([o],{...train,origin:o.origin,destination:o.destination}));
+ return matches.sort((a,b)=>a.cents-b.cents)[0]||null;
+}
+module.exports={matchFare,matchFareByUic};
 if(require.main===module){
  const a=require('node:assert/strict');
  const t={origin:'FRNCY',destination:'FRLPD',departure:'2027-01-02-06-52',arrivalTime:'08:53',connections:0};
@@ -12,5 +18,10 @@ if(require.main===module){
  a.equal(matchFare([o],t).cents,3490);
  for(const [k,v] of Object.entries({origin:'OTHER',destination:'OTHER',departure:'2027-01-03-06-52',arrivalTime:'09:53',connections:1}))a.equal(matchFare([o],{...t,[k]:v}),null);
  a.equal(matchFare([{...o,cardCode:'liberte'}],t),null);
+ const u={...t,originUic:'87746008',destinationUic:'87723197'};
+ const identified={...o,stationIdentity:{originUic:u.originUic,destinationUic:u.destinationUic}};
+ a.equal(matchFareByUic([identified],u).cents,3490);
+ a.equal(matchFareByUic([identified],{...u,destinationUic:'87722025'}),null);
+ a.equal(matchFareByUic([o],u),null);
  console.log('Exact train fare matching tests passed');
 }
