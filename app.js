@@ -2041,7 +2041,11 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const f = fraisDuPlan(pl), x = netAffiche(pl);
       const impossible = pl.trajets.some(t => t.verif?.etat === 'aucun');
       const sans = f?.sans;
-      const complet = !!sans && sans.borne === 'exact' && x.exact && pl.trajets.every(t => t.verif?.etat === 'ok');
+      const horairesSans = pl.etapes.length > 0 && pl.etapes.every(e => {
+        const minutes = routesDe(e.mission)?.sans?.minutes;
+        return Number.isFinite(minutes) && minutes >= 0 && Number.isFinite(e.debut) && Number.isFinite(e.fin) && e.fin >= e.debut && minutes * 60000 <= e.fin - e.debut;
+      });
+      const complet = !!sans && sans.borne === 'exact' && horairesSans && x.exact && pl.trajets.every(t => t.verif?.etat === 'ok');
       return { niveau: impossible ? 2 : complet ? 0 : 1, net: sans ? sans.net : x.net };
   }
   function comparerPlansConseilles(pa, pb) {
