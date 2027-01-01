@@ -1,4 +1,4 @@
-name: Missions réelles — Mappy identité des gares ferroviaires
+name: Missions réelles — Mappy recherche ferroviaire directe
 on:
   push:
     branches: [test/mappy-train-diagnostic]
@@ -27,6 +27,7 @@ jobs:
           PRIX_LECTURE_SEULE: '1'
           PRIX_MAPPY_ACTIF: '1'
           PRIX_MAPPY_SEUL: '1'
+          PRIX_MAPPY_ROUTE_ACTIF: '1'
           PRIX_MAPPY_MISSIONS: '5'
           PRIX_JONCTIONS_ACTIF: '0'
           PRIX_DUREE_MS: '900000'

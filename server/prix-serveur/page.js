@@ -35,8 +35,23 @@ function mappyEligibility(j,Hub){
  return valid.some(l=>l.connections===0)?{reason:'directEligible',priority:2}:{reason:'connectionEligible',priority:1};
 }
 
+// A new Mappy candidate must pass the real hub's itinerary checks before
+// its exact rail ticket can enter a mission's profitability calculation.
+function mappyRouteUsable(j,task,walkKm,Hub){
+ if(!j||(!j.feasible&&!j.scheduled)||j.computing||j.latenessMinutes>0||task.approximateEndpoint||!['gps','adresse'].includes(task.fromPrecision)||!['gps','adresse'].includes(task.toPrecision))return false;
+ const a=Hub.pt(j.legs?.[0]?.fromPoint),b=Hub.pt(j.legs?.at(-1)?.toPoint);
+ if(!a||!b||Hub.meters(a,task.from)>1||Hub.meters(b,task.to)>1)return false;
+ const limit=(Number.isFinite(Number(walkKm))&&walkKm!=null&&Number(walkKm)>=0?Number(walkKm):3)*1000;
+ if(!Number.isFinite(j.walkMeters)||j.walkMeters<0||j.walkMeters>limit)return false;
+ if((j.legs||[]).some(l=>l.kind==='walk'&&(!Number.isFinite(l.distanceMeters)||l.distanceMeters<0||l.gpsEndpointsMatched!==true||/vol d.oiseau/i.test(l.walkSource||''))))return false;
+ const earliest=Date.parse(task.earliestDeparture||''),latest=Date.parse(task.latestArrival||'');
+ if(!Number.isFinite(Date.parse(j.departure))||!Number.isFinite(Date.parse(j.arrival)))return false;
+ if(Number.isFinite(earliest)&&Date.parse(j.departure)<earliest)return false;
+ if(Number.isFinite(latest)&&Date.parse(j.arrival)+Math.max(0,Number(j.marginMinutes)||0)*60000>latest)return false;
+ return true;
+}
 // Aller (domicile → prise en charge) et retour (livraison → domicile) d'une mission, avec le moins cher des prix connus.
-window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction = false, home, carte, cartes, marche, trottinette, mappySeul = false }) {
+window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction = false, home, carte, cartes, marche, trottinette, mappySeul = false, mappyRouteActif = false }) {
   const G = window.CPGeo, C = window.CPCalc, Hub = window.CPTransportHub;
   // The worker has a hard 200 s deadline. Return already-known prices before that deadline.
   const stopAt=Date.now()+185000;
@@ -50,11 +65,11 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
   let mappyUnavailable = false, quoteDeadline=stopAt;
   const mappyDiag={};
   const countMappy=k=>{if(mappySeul)mappyDiag[k]=(mappyDiag[k]||0)+1;};
-  const mappyQuotes=new Map(), mappyRequests=new Map();
+  const mappyQuotes=new Map(), mappyRequests=new Map(), mappyRailOffers=new Map();
+  const railKey=leg=>{const key=Hub.mappyQuoteKey(leg);return key?JSON.stringify([key,Hub.pt(leg.fromPoint),Hub.pt(leg.toPoint)]):null;};
   window.CP_MAPPY_QUOTE = async leg => {
     countMappy('quoteInvocations');
     if(leg.mode!=='Train'){countMappy('quoteNotRail');return null;}
-    if (mappyUnavailable){countMappy('relayUnavailable');return null;}
     const parts = value => {
       const d=new Date(value);if(!Number.isFinite(d.getTime()))return null;
       const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));
@@ -68,9 +83,15 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
     // These are the rail leg's public station points, not task endpoints or
     // mission addresses. They stay inside the intercepted server relay.
     const originPoint=Hub.pt(leg.fromPoint),destinationPoint=Hub.pt(leg.toPoint);
-    const localKey=JSON.stringify([key,originPoint,destinationPoint]);
+    const localKey=railKey(leg);
     if(mappyQuotes.has(localKey)){countMappy('quoteCacheHits');return mappyQuotes.get(localKey);}
     if(mappyRequests.has(localKey)){countMappy('quoteDeduplicated');return mappyRequests.get(localKey);}
+    const direct=mappyRailOffers.get(localKey),now=Date.now();
+    if(Hub.validMappyQuote(direct)&&Number.isFinite(direct.observedAt)&&direct.observedAt<=now&&now-direct.observedAt<3*3600000){
+      const record={key,cents:direct.cents,source:'mappy',cardCode:null,observedAt:direct.observedAt};
+      countMappy('directQuoteUsed');mappyQuotes.set(localKey,record);return record;
+    }
+    if (mappyUnavailable){countMappy('relayUnavailable');return null;}
     const promise=(async()=>{
       try{
         countMappy('quoteFetches');
@@ -125,6 +146,10 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
     }
   }
   if (!tasks.length){countMappy('noTask');return res;}
+  if(mappySeul&&mappyRouteActif)for(const t of tasks){
+    t.fromPrecision=t.label==='Aller'?home?.precision:d?.precision;
+    t.toPrecision=t.label==='Aller'?o?.precision:t.label==='Retour'?home?.precision:G.coordonnees(nextMission,'origin')?.precision;
+  }
   const vues = new Map();
   let router = null;
   try { router = Hub.cachedRouter(window.CPTransportWalking?.createRouter({ fetcher: fetch.bind(window), maxRequests: 60, intervalMs: 1100 }), {}); } catch (_) { }
@@ -132,8 +157,38 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
     if(!remaining()){fin();return;}
     let timer,fini=false;
     const finir=()=>{if(fini)return;fini=true;clearTimeout(timer);session.dispose();fin();};
+    const providers=Hub.makeProviders(window,{fetcher:fetch.bind(window),regionalEndpoint:window.CP_REGIONAL_ROUTING_ENDPOINT,nationalGTFSResources:window.CP_NATIONAL_GTFS_RESOURCES||{}});
+    // One bounded, public-station search per direction in this diagnostic.
+    // The usual Hub enrichment/ranking still calculates actual walking,
+    // validates all time margins and rejects excessive cumulative walking.
+    const directStarted=new Set();
+    if(mappySeul&&mappyRouteActif)providers.mappyRail={name:'SNCF · Mappy',timeoutMs:80000,
+      enabled:t=>!!Hub.pt(t.from)&&!!Hub.pt(t.to),
+      run:async(t,signal)=>{
+        if(directStarted.has(t.label))return [];
+        directStarted.add(t.label);
+        const w=Hub.queryWindow(t),relay=window.CP_SESSION_RELAIS?.();
+        if(!w||!relay?.url||signal?.aborted)return [];
+        const budgetMs=Math.max(0,Math.min(75000,remaining()-14000));
+        if(budgetMs<20000)return [];
+        countMappy('directProviderRequests');
+        try{
+          const r=await fetch(relay.url+'/functions/v1/mappy-rail-search',{method:'POST',signal,headers:{'content-type':'application/json'},
+            body:JSON.stringify({from:Hub.pt(t.from),to:Hub.pt(t.to),when:w.when,arriveBy:w.arriveBy,earliestDeparture:t.earliestDeparture,budgetMs})});
+          if(!r.ok||signal?.aborted)return [];
+          const payload=await r.json(),journeys=[];
+          for(const row of Array.isArray(payload.candidates)?payload.candidates:[]){
+            const j=row.journey,l=j?.legs?.length===1?j.legs[0]:null;
+            const key=l?.mode==='Train'&&Hub.isSncfLeg(l)?railKey({...l,connections:0,via:[]}):null;
+            if(!key||!Hub.validMappyQuote(row.quote)||!Number.isFinite(row.quote.observedAt))continue;
+            mappyRailOffers.set(key,row.quote);
+            countMappy('directProviderCandidates');journeys.push(j);
+          }
+          return journeys;
+        }catch(_){countMappy('directProviderFetchError');return [];}
+      }};
     const session = Hub.createSession({ tasks: liste, router, fareFor: leg => window.CPTransportFareGrids?.fareFor(leg) || null, walkMaxKm: Number.isFinite(Number(marche)) && marche != null && Number(marche) >= 0 ? Number(marche) : 3, scooter: trottinette || null, timeoutMs: 35000,
-      providers: Hub.makeProviders(window, { fetcher: fetch.bind(window), regionalEndpoint: window.CP_REGIONAL_ROUTING_ENDPOINT, nationalGTFSResources: window.CP_NATIONAL_GTFS_RESOURCES || {} }),
+      providers,
       onUpdate: (label, v) => { vues.set(label, v); if (liste.every(t => vues.get(t.label)?.done)) setTimeout(finir, 0); } });
     timer=setTimeout(finir,Math.min(90000,remaining()));
     for (const t of liste) session.start(t.label);
@@ -152,13 +207,20 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
     veille = true;
   }
   for (const t of tasks) {
-    const cote = t.label.toLowerCase(), v = vues.get(t.label), trajets = v ? Hub.trajetsEnregistres(v) : [];
+    const cote = t.label.toLowerCase(), v = vues.get(t.label), all = v ? Hub.trajetsEnregistres(v) : [];
+    const trajets=all.filter(j=>{
+      const direct=j.source==='SNCF · Mappy'||j.sources?.includes('SNCF · Mappy');
+      if(!mappyRouteActif||!direct)return true;
+      if(mappyRouteUsable(j,t,marche,Hub))return true;
+      countMappy('directProviderRejected');return false;
+    });
     const candidats=trajets.filter(j => j.price?.tarif2026 === true || !['verified', 'free', 'plafond'].includes(j.price?.status));
     let aTarifer=candidats;
     if(mappySeul){
       const scores=new Map();
       for(const j of trajets){
         countMappy('journeys');
+        if(j.source==='SNCF · Mappy'||j.sources?.includes('SNCF · Mappy'))countMappy('directProviderJourneyAccepted');
         const info=mappyEligibility(j,Hub);countMappy(info.reason);scores.set(j,info.priority);
       }
       aTarifer=candidats.filter(j=>scores.get(j)>0).sort((a,b)=>scores.get(b)-scores.get(a));
@@ -168,7 +230,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
       if(remaining()<1000){countMappy('deadlineReached');res.tarifsIncomplets=true;break;}
       const p=mappySeul?null:await within(()=>Hub.completeTerPrice(j),20000);
       if(p)j.price=p;
-      if((!p||p.status==='unknown')&&!mappyUnavailable&&Hub.completeMappyPrice){
+      if((!p||p.status==='unknown')&&(!mappyUnavailable||mappyRouteActif)&&Hub.completeMappyPrice){
         if(remaining()<1000){res.tarifsIncomplets=true;break;}
         quoteDeadline=Math.min(stopAt,Date.now()+92000);
         const q=await within(()=>Hub.completeMappyPrice(j),95000);

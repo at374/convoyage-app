@@ -1,7 +1,9 @@
 'use strict';
 const {createMappyCache}=require('./mappy-cache.cjs');
+const {createMappyRailSearch}=require('./mappy-rail.cjs');
 const {matchRequestedMappyFare}=require('./mappy-quote.cjs');
 const mappyCache=createMappyCache();
+const mappyRailSearch=createMappyRailSearch();
 // 31/12/2026 (Laurent : « oui on ne cherche que celles des filtres ») : prix des transports des missions Hiflow et DriiveMe
 // calculés sur le serveur. Les journaux sont publics : uniquement des nombres, jamais d'adresse, de compte ni de mission.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -11,10 +13,11 @@ const RACINE = path.resolve(__dirname, '../..');
 const URL_BASE = String(process.env.SUPABASE_URL || '').replace(/\/(rest\/v1)?\/?$/, ''), CLE = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const lectureSeule = process.env.PRIX_LECTURE_SEULE === '1';
 const mappySeul = process.env.PRIX_MAPPY_SEUL === '1';
+const mappyRouteActif = process.env.PRIX_MAPPY_ROUTE_ACTIF === '1';
 const mappyMissionLimit=Math.max(1,Math.min(8,Number(process.env.PRIX_MAPPY_MISSIONS)||3));
 const DUREE_MAX = Number(process.env.PRIX_DUREE_MS) || 20 * 60000, PARALLELE = mappySeul ? 1 : 5, PARTS = Number(process.env.PRIX_PARTS) || 1, PART = Number(process.env.PRIX_PART) || 0,
   maPart = m => crypto.createHash('sha1').update(m.platform + '|' + m.external_id).digest()[0] % PARTS === PART, FAUX_RELAIS = 'https://relais.invalid';
-if (!URL_BASE || !CLE || (mappySeul&&(!lectureSeule||process.env.PRIX_MAPPY_ACTIF!=='1'))) { console.error('Configuration absente ou diagnostic Mappy non autorisé.'); process.exit(1); }
+if (!URL_BASE || !CLE || (mappySeul&&(!lectureSeule||process.env.PRIX_MAPPY_ACTIF!=='1')) || (mappyRouteActif&&(!lectureSeule||!mappySeul))) { console.error('Configuration absente ou diagnostic Mappy non autorisé.'); process.exit(1); }
 const entetes = { apikey: CLE, authorization: 'Bearer ' + CLE, 'content-type': 'application/json' };
 
 async function lire(chemin) {
@@ -57,7 +60,7 @@ async function main() {
   const champsReglages = 'reglages?select=user_id,domicile_exact,domicile_lat,domicile_lng,filtre_zones,filtre_rayon_km,filtre_pos_max_km,filtre_pos_source,filtre_plus,plateformes_choisies,carte_sncf,trottinette,reglages_appareil';
   const reglages = await lire(champsReglages + ',cartes_sncf').catch(() => lire(champsReglages));
   const navigateur = await chromium.launch();
-  const bilan = { comptes: 0, filtrees: 0, aCalculer: 0, calculees: 0, avecPrix: 0, erreurs: 0, relais: {}, services: {}, cotes: {}, mappySeul, mappyEligibility:{missions:{},jonctions:{}}, mappy:{requests:0,searches:0,cacheHits:0,reusedOffers:0,queueExpired:0,budgetTooShort:0,deadlineExpired:0,searchErrors:0,invalidTarget:0,stationAttempts:0,stationAttemptErrors:0,noPublicOffers:0,otherStations:0,exactStationOffers:0,matched:0,unmatched:0,relayErrors:0,blockedSncf:0,blockedTer:0,quotesMissions:0,quotesJonctions:0} };
+  const bilan = { comptes: 0, filtrees: 0, aCalculer: 0, calculees: 0, avecPrix: 0, erreurs: 0, relais: {}, services: {}, cotes: {}, mappySeul, mappyRouteActif, mappyEligibility:{missions:{},jonctions:{}}, mappy:{requests:0,searches:0,cacheHits:0,reusedOffers:0,queueExpired:0,budgetTooShort:0,deadlineExpired:0,searchErrors:0,invalidTarget:0,stationAttempts:0,stationAttemptErrors:0,noPublicOffers:0,otherStations:0,exactStationOffers:0,matched:0,unmatched:0,relayErrors:0,blockedSncf:0,blockedTer:0,quotesMissions:0,quotesJonctions:0} };
   const collectMappy=(bucket,b)=>{if(!mappySeul)return;const d=bilan.mappyEligibility[bucket];for(const [k,v] of Object.entries(b?.mappyDiag||{}))if(Number.isSafeInteger(v)&&v>=0)d[k]=(d[k]||0)+v;};
   try {
     for (const [indexCompte, r] of reglages.entries()) {
@@ -92,6 +95,19 @@ async function main() {
         if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
         const chemin = new URL(q.url()).pathname;
         if (chemin === '/rest/v1/prix_releves') return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(mesPrix) });
+        // Experimental rail provider: all mission coordinates remain in
+        // this intercepted relay. Mappy receives public station names only.
+        if (chemin === '/functions/v1/mappy-rail-search' && q.method() === 'POST' && mappyRouteActif && mappySeul && lectureSeule) {
+          bilan.mappy.directRequests=(bilan.mappy.directRequests||0)+1;
+          try {
+            const a=JSON.parse(q.postData()||'{}');
+            const candidates=await mappyRailSearch(navigateur,a,bilan.mappy);
+            return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({candidates})});
+          } catch (_) {
+            bilan.mappy.directRelayErrors=(bilan.mappy.directRelayErrors||0)+1;
+            return route.fulfill({status:502,headers:cors,contentType:'application/json',body:'{"candidates":[]}'});
+          }
+        }
         if (chemin === '/functions/v1/mappy-train' && q.method() === 'POST' && process.env.PRIX_MAPPY_ACTIF === '1') {
           bilan.mappy.requests++;
           try {
@@ -163,7 +179,7 @@ async function main() {
         while (file.length && Date.now() < (jonctionsActives ? limiteCompte - reserveJonctions - 200000 : debut + DUREE_MAX)) {
           const { m, sig } = file.shift();
           try {
-            const billets = await Promise.race([page.evaluate(a => window.__prixChercher(a), { mission: m, home, carte, cartes, marche, trottinette, mappySeul }),
+            const billets = await Promise.race([page.evaluate(a => window.__prixChercher(a), { mission: m, home, carte, cartes, marche, trottinette, mappySeul, mappyRouteActif }),
               new Promise((_, ko) => setTimeout(() => ko(new Error('trop long')), 200000).unref())]);
             for (const [c, d] of Object.entries(billets.diag || {})) { const k = bilan.cotes[c] = bilan.cotes[c] || { cherches: 0, sansTrajet: 0, sansPrix: 0, avecPrix: 0 }; k.cherches++; k[!d.trajets ? 'sansTrajet' : !d.prix ? 'sansPrix' : 'avecPrix']++; }
             if (lectureSeule) {
@@ -223,7 +239,7 @@ async function main() {
               if(!mappySeul && !aRefaire(previous,sig,Date.now()) && previous?.billets?.comparaisonTransport?.version===3){bilan.jonctionsCache=(bilan.jonctionsCache||0)+1;continue;}
               bilan.jonctionsRecherchees=(bilan.jonctionsRecherchees||0)+1;
               try {
-                let timer; const billets=await Promise.race([jp.evaluate(a=>window.__prixChercher(a),{mission:m,nextMission:next,onlyJunction:true,home,carte,cartes,marche,trottinette,mappySeul}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('junction timeout')),200000);})]).finally(()=>clearTimeout(timer));
+                let timer; const billets=await Promise.race([jp.evaluate(a=>window.__prixChercher(a),{mission:m,nextMission:next,onlyJunction:true,home,carte,cartes,marche,trottinette,mappySeul,mappyRouteActif}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('junction timeout')),200000);})]).finally(()=>clearTimeout(timer));
                 const fresh=m=>{const x=connues.get(m.platform+'|'+m.external_id);return x&&!aRefaire(x,signature(m,home,carte,marche,cartes,trottinette),Date.now())?x.billets:{};};
                 const a=fresh(m),b=fresh(next);
                 const direct=[a.aller,billets.jonction,b.retour].map(junctionTicket);

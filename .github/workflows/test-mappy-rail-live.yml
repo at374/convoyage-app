@@ -1,0 +1,23 @@
+name: Mappy public direct train — actual mission hub
+on:
+  push:
+    branches: [test/mappy-train-diagnostic]
+    paths: ['.github/workflows/test-mappy-rail-live.yml','server/prix-serveur/mappy-rail.cjs','server/prix-serveur/test-mappy-rail-live.cjs']
+permissions:
+  contents: read
+jobs:
+  public-direct-train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - env:
+          PUBLIC_DATE: '2027-01-02'
+          MAPPY_RAIL_LIVE: '1'
+        run: node server/prix-serveur/test-mappy-rail-live.cjs
