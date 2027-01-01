@@ -4,7 +4,11 @@ const {identifyOffer,resolveStation}=require('./station-codes.cjs');
 const {sameStation}=require('./mappy-match.cjs');
 const stations=require('./stations-sncf.json');
 // Read the actual Mappy card together with its reservation link; never open it.
+function unavailableTrain(description){
+ return /(?:^|\n)\s*(?:(?:train|trajet|offre)\s+)?(?:complet(?:e|s|es)?|indisponible|sold out|aucune place disponible|plus de places disponibles)\s*[.!]?\s*(?=\n|$)/i.test(String(description||''));
+}
 function parseMappyCard(description,href,date){
+ if(unavailableTrain(description))return null;
  const fare=parseFare(href);
  if(!fare||!fare.departure.startsWith(date+'-'))return null;
  const line=String(description||'').replace(/\s+/g,' ').trim();
@@ -211,6 +215,7 @@ if(require.main===module){
   const text='en TER 1 min Départ demain - 11h57 de Lyon Perrache Arrivée demain - 13h39 à Grenoble 2ème classe - 1 correspondance';
   const href='https://clk.tradedoubler.com/click?a=2942000&url=https://www.sncf-connect.com/redirect?redirection_type=SEARCH&origin_transporter_code=FRLPE&destination_transporter_code=FRGNB&nb_pax=1&outward_date=2027-01-02-11-57&price=2790';
   const offer=parseMappyCard(text,href,'2027-01-02');
+   for(const status of ['Complet','Train complet','Aucune place disponible','Indisponible','Plus de places disponibles'])a.equal(parseMappyCard(text+'\n'+status,href,'2027-01-02'),null);
   a.equal(offer.cents,2790);a.equal(offer.originName,'Lyon Perrache');a.equal(offer.destinationName,'Grenoble');a.equal(offer.arrivalTime,'13:39');a.equal(offer.connections,1);
   a.equal(parseMappyCard(text,href,'2027-01-03'),null);
   a.equal(parseMappyCard(text.replace('Arrivée demain','Arrivée le 3 janvier'),href,'2027-01-02'),null);
