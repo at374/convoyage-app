@@ -16,9 +16,10 @@ window.__prixFiltrer = async function ({ missions, reglages, home }) {
 };
 
 // Aller (domicile → prise en charge) et retour (livraison → domicile) d'une mission, avec le moins cher des prix connus.
-window.__prixChercher = async function ({ mission: m, home, carte, marche, trottinette }) {
+window.__prixChercher = async function ({ mission: m, home, carte, cartes, marche, trottinette }) {
   const G = window.CPGeo, C = window.CPCalc, Hub = window.CPTransportHub;
   window.CP_CARTE_SNCF = () => carte;
+  window.CP_CARTES_SNCF = day => Array.isArray(cartes) ? cartes.filter(c => c && c.enabled !== false && (!c.validFrom || c.validFrom <= day) && (!c.validUntil || c.validUntil >= day)).map(c => c.code) : null;
   for (const cote of ['origin', 'destination']) {
     try { const r = await G.chercherPoint(m, cote, u => fetch(u)); if (r && r.trouve) G.POINTS[r.cle] = r.point; } catch (_) { }
   }
