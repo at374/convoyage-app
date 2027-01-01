@@ -365,9 +365,9 @@
   "empreinte": "55f996ec4df7af9253f3a6f1ca42c53b284f57ba66371e4a546c52d5180479a6"
  },
  "https://www.sitaf.it/en/tariffs-and-passes/": {
-  "a_relire": false,
-  "depuis": "2026-12-25",
-  "empreinte": "57e06cd299cca9268be43d7972980df6a1f7a8ffcf830e1485f3e13c5f793784"
+  "a_relire": true,
+  "depuis": "2027-01-01",
+  "empreinte": "a85643cbe2bc46fec675d1edb3e06b950a0864ff3555cf7ec510b2a006f60dcb"
  },
  "https://www.sncf-connect.com/catalogue/description/reseau-evolity": {
   "a_relire": false,
