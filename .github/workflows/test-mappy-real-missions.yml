@@ -1,5 +1,6 @@
 name: Missions réelles — Mappy recherche ferroviaire directe
 on:
+  workflow_dispatch:
   push:
     branches: [test/mappy-train-diagnostic]
     paths: ['.github/workflows/test-mappy-real-missions.yml']
