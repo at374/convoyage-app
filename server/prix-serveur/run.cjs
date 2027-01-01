@@ -76,7 +76,7 @@ async function main() {
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || !lat || !((r.filtre_zones || []).length || Number(r.filtre_pos_max_km) > 0)) continue;
       const home = { lat, lng, precision: e ? 'adresse' : 'ville' }, carte = r.carte_sncf || null;
       const cartes = Array.isArray(r.cartes_sncf) ? r.cartes_sncf : null;
-      const plateformes = ['Hiflow', 'DriiveMe'].filter(p => !r.plateformes_choisies || r.plateformes_choisies.includes(p));
+      const plateformes = ['Hiflow', 'DriiveMe', 'Otoqi', 'PopValet', 'DeliveryCar', 'MyExpress'].filter(p => !r.plateformes_choisies || r.plateformes_choisies.includes(p));
       if (!plateformes.length) continue;
       // Filtre « depuis ma position » : le serveur ne connaît pas la position du téléphone, il ne l'applique pas.
       if (r.filtre_pos_source !== 'domicile') { if (!(r.filtre_zones || []).length) continue; r.filtre_pos_max_km = 0; }
@@ -274,4 +274,3 @@ async function main() {
   }
 }
 main().then(() => process.exit(0), e => { console.error('Échec :', String(e.message).split('\n')[0].replace(/https?:\/\/\S+/g, '…')); process.exit(1); });
-
