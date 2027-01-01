@@ -2,7 +2,7 @@
 const id=m=>JSON.stringify([m.platform,String(m.external_id)]);
 function junctionCandidates(first,missions,{finish,maxDays=3,limit=5}={}){
  const start=Number(finish);
- if(!Number.isFinite(start)||!Number.isFinite(maxDays)||maxDays<=0||!Number.isSafeInteger(limit)||limit<1)return [];
+ if(finish==null||finish===''||!Number.isFinite(start)||!Number.isFinite(maxDays)||maxDays<=0||!Number.isSafeInteger(limit)||limit<1)return [];
  const seen=new Set([id(first)]);
  return missions.filter(m=>m&&m.platform&&m.external_id!=null).map(m=>({m,end:Date.parse(m.pickup_end||m.pickup_start||'')}))
  .filter(x=>Number.isFinite(x.end)&&x.end-start>=900000&&x.end-start<=maxDays*86400000)
@@ -16,6 +16,10 @@ if(require.main===module){
  const next=m('2','2027-01-03T08:00:00Z'),late=m('3','2027-01-06T08:00:00Z'),early=m('4','2027-01-02T10:10:00Z');
  a.deepEqual(junctionCandidates(first,[late,next,early,next,{...first,pickup_start:next.pickup_start}],{finish}),[next]);
  a.deepEqual(junctionCandidates(first,[next],{finish:NaN}),[]);
+ a.deepEqual(junctionCandidates(first,[next],{finish:null}),[]);
+ a.deepEqual(junctionCandidates(first,[next],{finish:''}),[]);
+ const boundary=m('5','2027-01-02T10:15:00Z');
+ a.deepEqual(junctionCandidates(first,[early,boundary],{finish}),[boundary]);
  a.deepEqual(junctionCandidates(first,[next],{finish,maxDays:0}),[]);
  console.log('Junction candidate tests passed');
 }
