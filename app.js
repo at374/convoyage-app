@@ -2040,8 +2040,9 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   function scorePlanConseil(pl) {
       const f = fraisDuPlan(pl), x = netAffiche(pl);
       const impossible = pl.trajets.some(t => t.verif?.etat === 'aucun');
-      const complet = !!f && f.avec.borne !== 'mieux' && x.exact && pl.trajets.every(t => t.verif?.etat === 'ok');
-      return { niveau: impossible ? 2 : complet ? 0 : 1, net: f ? f.avec.net : x.net };
+      const sans = f?.sans;
+      const complet = !!sans && sans.borne === 'exact' && x.exact && pl.trajets.every(t => t.verif?.etat === 'ok');
+      return { niveau: impossible ? 2 : complet ? 0 : 1, net: sans ? sans.net : x.net };
   }
   function comparerPlansConseilles(pa, pb) {
     const a = scorePlanConseil(pa), b = scorePlanConseil(pb);
