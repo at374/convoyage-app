@@ -34,7 +34,7 @@ async function servir(route) {
   try { return await route.fulfill({ status: 200, contentType: TYPES[path.extname(f)] || 'application/octet-stream', body: await fs.promises.readFile(f) }); }
   catch (_) { return route.fulfill({ status: 404, body: '' }); }
 }
-const signature = (m, home, carte, marche) => crypto.createHash('sha1').update(JSON.stringify(['v5', m.pickup_start, m.pickup_end, m.delivery_start, m.delivery_end, m.origin, m.destination, m.origin_address, m.destination_address, home.lat, home.lng, carte, marche])).digest('hex');
+const signature = (m, home, carte, marche, cartes) => crypto.createHash('sha1').update(JSON.stringify(['v6', m.pickup_start, m.pickup_end, m.delivery_start, m.delivery_end, m.origin, m.destination, m.origin_address, m.destination_address, home.lat, home.lng, carte, marche, cartes])).digest('hex');
 // À refaire : jamais calculée, mission ou domicile changés, plus de 24 h, ou un côté sans prix depuis plus de 3 h.
 function aRefaire(ligne, sig, maintenant) {
   if (!ligne || ligne.signature !== sig) return true;
@@ -45,7 +45,8 @@ function aRefaire(ligne, sig, maintenant) {
 let prochainTrace = 0;
 async function main() {
   const debut = Date.now();
-  const reglages = await lire('reglages?select=user_id,domicile_exact,domicile_lat,domicile_lng,filtre_zones,filtre_rayon_km,filtre_pos_max_km,filtre_pos_source,filtre_plus,plateformes_choisies,carte_sncf,trottinette,reglages_appareil');
+  const champsReglages = 'reglages?select=user_id,domicile_exact,domicile_lat,domicile_lng,filtre_zones,filtre_rayon_km,filtre_pos_max_km,filtre_pos_source,filtre_plus,plateformes_choisies,carte_sncf,trottinette,reglages_appareil';
+  const reglages = await lire(champsReglages + ',cartes_sncf').catch(() => lire(champsReglages));
   const navigateur = await chromium.launch();
   const bilan = { comptes: 0, filtrees: 0, aCalculer: 0, calculees: 0, avecPrix: 0, erreurs: 0, relais: {}, services: {}, cotes: {} };
   try {
@@ -54,6 +55,7 @@ async function main() {
       // Sans domicile ou sans aucun filtre de lieu, rien n'est cherché.
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || !lat || !((r.filtre_zones || []).length || Number(r.filtre_pos_max_km) > 0)) continue;
       const home = { lat, lng, precision: e ? 'adresse' : 'ville' }, carte = r.carte_sncf || null;
+      const cartes = Array.isArray(r.cartes_sncf) ? r.cartes_sncf : null;
       const plateformes = ['Hiflow', 'DriiveMe'].filter(p => !r.plateformes_choisies || r.plateformes_choisies.includes(p));
       if (!plateformes.length) continue;
       // Filtre « depuis ma position » : le serveur ne connaît pas la position du téléphone, il ne l'applique pas.
@@ -101,7 +103,7 @@ async function main() {
       const premiere = await ouvrir();
       const gardees = new Set(await premiere.evaluate(a => window.__prixFiltrer(a), { missions, reglages: r, home }));
       const file = missions.filter(m => gardees.has(m.platform + '|' + m.external_id) && maPart(m))
-        .map(m => ({ m, sig: signature(m, home, carte, marche), l: connues.get(m.platform + '|' + m.external_id) }))
+        .map(m => ({ m, sig: signature(m, home, carte, marche, cartes), l: connues.get(m.platform + '|' + m.external_id) }))
         .filter(x => aRefaire(x.l, x.sig, Date.now()))
         // Jamais calculées d'abord, les plus récentes en tête.
         .sort((a, b) => Number(!!a.l) - Number(!!b.l) || Date.parse(b.m.first_seen_at) - Date.parse(a.m.first_seen_at));
@@ -110,7 +112,7 @@ async function main() {
         while (file.length && Date.now() - debut < DUREE_MAX) {
           const { m, sig } = file.shift();
           try {
-            const billets = await Promise.race([page.evaluate(a => window.__prixChercher(a), { mission: m, home, carte, marche, trottinette }),
+            const billets = await Promise.race([page.evaluate(a => window.__prixChercher(a), { mission: m, home, carte, cartes, marche, trottinette }),
               new Promise((_, ko) => setTimeout(() => ko(new Error('trop long')), 200000).unref())]);
             for (const [c, d] of Object.entries(billets.diag || {})) { const k = bilan.cotes[c] = bilan.cotes[c] || { cherches: 0, sansTrajet: 0, sansPrix: 0, avecPrix: 0 }; k.cherches++; k[!d.trajets ? 'sansTrajet' : !d.prix ? 'sansPrix' : 'avecPrix']++; }
             // Le détail (moteurs muets) reste dans la base privée, jamais dans les journaux.
