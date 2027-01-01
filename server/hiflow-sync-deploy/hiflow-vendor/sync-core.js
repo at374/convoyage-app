@@ -151,6 +151,9 @@ if (Array.isArray(v.suites)) { const L = v.suites.slice(0, 8).map(s => ({ id: st
     }
     const f = q.prestation == null ? { ...(r.fees || {}) } : {};
     for (const [k, v] of Object.entries(q.frais || {})) if (Number(v) > 0) f[k] = Number(v);
+    // 01/01/2027 : consigne Hiflow « no_refill » = pas de remise à niveau, aucun carburant à payer (« refill » sinon).
+    if (q.remise_a_niveau === 'no_refill') f.carburant_niveau_fiche = 0;
+    else if (q.remise_a_niveau === 'refill') delete f.carburant_niveau_fiche;
     if (Array.isArray(q.competences) && q.competences.some(x => /^(Plaque W|Plaque W garage obligatoire)$/i.test(x))) {
       r.vehicle = {...(r.vehicle || {}), competences:[...new Set([...(r.vehicle?.competences || []).filter(x=>x !== 'Plaque W non obligatoire'), 'Plaque W'])]};
     }

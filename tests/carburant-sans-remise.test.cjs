@@ -16,3 +16,10 @@ test('le péage compris dans un couple A13 ne bloque plus le prix, le Duplex A86
   assert.match(s, /unkA13\.some\(k => !segs\.some/);
   assert.match(s, /exclude_locations: DUPLEX/);
 });
+
+test('devis Hiflow « no_refill » : aucun carburant compté ; « refill » : carburant compté', () => {
+  const S = require('../server/hiflow-sync-deploy/hiflow-vendor/sync-core.js');
+  const appliquer = remise => S.appliquerDevis({ fees: {} }, { id_quotation: '5000001', statut: 'accepted', prestation: 60, frais: {}, remise_a_niveau: remise });
+  assert.strictEqual(C.sansRemiseCarburant(appliquer('no_refill')), true);
+  assert.strictEqual(C.sansRemiseCarburant(appliquer('refill')), false);
+});
