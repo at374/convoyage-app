@@ -26,7 +26,7 @@ function nearestRows(point,rows){
  return rows.map(row=>({row,d:stationDistance(point,row.point)})).filter(x=>x.d<=ACCESS_METERS)
   .sort((a,b)=>a.d-b.d).slice(0,3);
 }
-function planMappyRail(task,rows=stations,stats){
+function planMappyRail(task,rows=stations,stats,rank=0){
  const reject=reason=>{if(stats)stats[reason]=(stats[reason]||0)+1;return null;};
  const from=publicPoint(task?.from),to=publicPoint(task?.to),when=Date.parse(task?.when),earliest=Date.parse(task?.earliestDeparture||'');
  if(!from||!to||!Number.isFinite(when)||typeof task.arriveBy!=='boolean'||(task.arriveBy&&Number.isFinite(earliest)&&earliest>when))return null;
@@ -40,7 +40,7 @@ function planMappyRail(task,rows=stations,stats){
   const p=stationPairQueries(ids[0],ids[1],rows);
   if(p)pairs.push({pair:p,score:a.d+b.d});
  }
- const best=pairs.sort((a,b)=>a.score-b.score)[0];if(!best)return reject('directPlanNoValidStationPair');
+ const best=pairs.sort((a,b)=>a.score-b.score)[rank];if(!best)return reject('directPlanNoValidStationPair');
  // This is just an initial SEARCH time, not an estimated train timetable.
  // Mappy currently exposes a departure query, so an arrival search starts
  // earlier and all returned trains are still checked against the real deadline.
@@ -99,8 +99,8 @@ function directMappyJourneys(offers,plan,rows=stations,observedAt=Date.now()){
 function createMappyRailSearch({rows=stations,searcher=searchMappy,clock=Date.now,cacheMs=10*60000}={}){
  const queues=[Promise.resolve(),Promise.resolve()],pending=[0,0];const cache=new Map();
  const inc=(s,k,n=1)=>{s[k]=(s[k]||0)+n;};
- return async function search(browser,task,stats={}){
-  const plan=planMappyRail(task,rows,stats);
+ async function searchOne(browser,task,stats,rank){
+  const plan=planMappyRail(task,rows,rank===0?stats:undefined,rank);
   if(!plan){inc(stats,'directNoStationPair');return [];}
   const now=clock(),key=JSON.stringify(plan.query),old=cache.get(key);
   const budget=Math.min(75000,Number.isFinite(task.budgetMs)?Math.max(0,task.budgetMs):75000),deadline=now+budget;
@@ -134,6 +134,14 @@ function createMappyRailSearch({rows=stations,searcher=searchMappy,clock=Date.no
   const found=directMappyJourneys(data.offers,plan,rows,data.observedAt);
   inc(stats,'directCandidates',found.length);
   return found;
+ }
+ return async function search(browser,task,stats={}){
+  const start=clock(),budget=Math.min(75000,Number.isFinite(task.budgetMs)?Math.max(0,task.budgetMs):75000);
+  const found=await searchOne(browser,task,stats,0);
+  const remaining=budget-(clock()-start);
+  if(found.length||remaining<35000||!planMappyRail(task,rows,undefined,1))return found;
+  inc(stats,'directAlternativeAttempts');
+  return searchOne(browser,{...task,budgetMs:remaining},stats,1);
  };
 }
 module.exports={planMappyRail,directMappyJourneys,createMappyRailSearch,parisInstant};
@@ -163,6 +171,8 @@ if(require.main===module){
   const parallel=createMappyRailSearch({rows,searcher:async()=>{active++;peak=Math.max(peak,active);await new Promise(r=>setTimeout(r,20));active--;return [offer];}});
   await Promise.all(['08:00','08:01','08:02','08:03'].map(time=>parallel(null,{...task,when:'2027-01-02T'+time+':00+01:00'})));
   a.equal(peak,2);a.equal(active,0);
+  let attempts=0;const altStats={};const alternative=createMappyRailSearch({rows,searcher:async()=>++attempts===1?[]:[substitute]});
+  a.equal((await alternative(null,task,altStats)).length,1);a.equal(attempts,2);a.equal(altStats.directAlternativeAttempts,1);
   console.log('Mappy direct journey candidate, distinct station, deadline and public-only query tests passed');
  })().catch(e=>{console.error(e);process.exitCode=1;});
 }
