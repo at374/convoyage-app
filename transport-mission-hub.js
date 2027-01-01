@@ -5941,14 +5941,19 @@ async function completeMappyPrice(j){
  const fares=legs.map((l,i)=>price.legFares?.[i]||null);
  if(fares.some(f=>f?.aConfirmer)||Object.keys(price.amounts||{}).some(c=>c!=='EUR'))return null;
  const missing=legs.map((l,i)=>i).filter(i=>!['walk','scooter'].includes(legs[i].kind)&&!fares[i]);
- if(missing.length!==1||!isSncfLeg(legs[missing[0]]))return null;
- const i=missing[0],l=legs[i],dep=parisDayParts(l.departure),arr=parisDayParts(l.arrival);
+ if(!missing.length||!missing.every(i=>isSncfLeg(legs[i])))return null;
+ const chains=[...terChains(legs,isSncfLeg).values()].filter(c=>c.indexes.some(i=>missing.includes(i)));
+ if(chains.length!==1||!chains[0].indexes.every(i=>missing.includes(i)))return null;
+ const c=chains[0],i=c.indexes[0],last=legs[c.indexes.at(-1)];
+ const l={...legs[i],to:last.to,arrival:last.arrival,connections:c.indexes.length-1,via:c.via};
+ const dep=parisDayParts(l.departure),arr=parisDayParts(l.arrival);
  if(!dep||!arr||dep.day!==arr.day||arr.minute<=dep.minute)return null;
  if(typeof root.CP_MAPPY_QUOTE!=='function')return null;
  const quote=await root.CP_MAPPY_QUOTE(l).catch(()=>null);
  if(!quote||!Number.isSafeInteger(quote.cents)||quote.cents<=0)return null;
  const amount=quote.cents/100,sum=Math.round(((price.amounts?.EUR||0)+amount)*100)/100;
  fares[i]={amount,currency:'EUR',source:'Mappy · plein tarif',network:'SNCF'};
+ for(const k of c.indexes.slice(1))fares[k]={amount:0,currency:'EUR',source:'Mappy · correspondance incluse',network:'SNCF',covered:true};
  return {status:'verified',amounts:{EUR:sum},label:sum.toFixed(2).replace('.',',')+' €',missingSources:[],sources:[...new Set([...(price.sources||[]),'Mappy · plein tarif'])],legFares:fares};
 }
 function isSncfLeg(l){
