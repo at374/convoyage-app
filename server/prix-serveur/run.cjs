@@ -151,6 +151,7 @@ async function main() {
             // Repères que l'application compare avant d'utiliser ces prix.
             billets.ref = { debut: m.pickup_start, fin: m.delivery_end || m.delivery_start || null, lat: home.lat, lng: home.lng, carte, cartes, marche, trottinette };
             await ecrire({ user_id: r.user_id, platform: m.platform, external_id: String(m.external_id), signature: sig, billets, calcule_le: new Date().toISOString() });
+            connues.set(m.platform+'|'+m.external_id,{signature:sig,billets,calcule_le:new Date().toISOString()});
             bilan.calculees++; if (billets.aller || billets.retour) bilan.avecPrix++;
           } catch (err) {
             bilan.erreurs++;
@@ -165,7 +166,7 @@ async function main() {
         const {junctionCandidates}=require('./junction-candidates.cjs');
         const {junctionKey}=require('./junction-key.cjs');
         const eligible=missions.filter(m=>gardees.has(m.platform+'|'+m.external_id));
-        const jp=await ouvrir();
+        let jp=await ouvrir();
         try {
           const known=await lire('prix_transports_jonctions?'+u+'&select=first_platform,first_external_id,second_platform,second_external_id,signature,billets,calcule_le');
           const pair=(a,b)=>JSON.stringify([a.platform,String(a.external_id),b.platform,String(b.external_id)]);
@@ -177,14 +178,14 @@ async function main() {
               const sig=junctionKey({userId:r.user_id,first:m,second:next,cards:cartes|| (carte?[{code:carte}]:[]),walkMaxKm:marche,scooter:trottinette,earliestDeparture:new Date(finish).toISOString(),latestArrival:next.pickup_end||next.pickup_start});
               if(!sig||!aRefaire(cache.get(pair(m,next)),sig,Date.now()))continue;
               try {
-                const billets=await jp.evaluate(a=>window.__prixChercher(a),{mission:m,nextMission:next,onlyJunction:true,home,carte,cartes,marche,trottinette});
+                let timer; const billets=await Promise.race([jp.evaluate(a=>window.__prixChercher(a),{mission:m,nextMission:next,onlyJunction:true,home,carte,cartes,marche,trottinette}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('junction timeout')),200000);})]).finally(()=>clearTimeout(timer));
                 const response=await fetch(URL_BASE+'/rest/v1/prix_transports_jonctions?on_conflict=user_id,first_platform,first_external_id,second_platform,second_external_id',{method:'POST',headers:{...entetes,prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:r.user_id,first_platform:m.platform,first_external_id:String(m.external_id),second_platform:next.platform,second_external_id:String(next.external_id),signature:sig,billets,calcule_le:new Date().toISOString()})});
                 if(!response.ok)throw Error('junction write '+response.status);
                 bilan.jonctions=(bilan.jonctions||0)+1;
-              } catch (_) {bilan.erreursJonctions=(bilan.erreursJonctions||0)+1;}
+              } catch (_) {bilan.erreursJonctions=(bilan.erreursJonctions||0)+1;await jp.close().catch(()=>{});if(Date.now()-debut>DUREE_MAX-200000)break outer;jp=await ouvrir();}
             }
           }
-        } finally {await jp.close();}
+        } finally {await jp.close().catch(()=>{});}
       }
       await contexte.close();
     }
