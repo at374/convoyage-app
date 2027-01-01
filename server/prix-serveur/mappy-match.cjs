@@ -29,5 +29,9 @@ if(require.main===module){
  a.equal(matchFare([{...o,connections:1}],c),null);
  a.equal(matchFare([{...o,connections:1,via:['Chambéry']}],c),null);
  a.equal(matchFare([{...o,connections:1,via:['Aix les Bains']}],c).cents,3490);
+ const paris={origin:'FRQAM',destination:'FRPNO',departure:'2027-01-02-09-20',arrivalTime:'10:54',connections:0,cents:2590,source:'mappy',cardCode:null,stationIdentity:{originUic:'87313874',destinationUic:'87271031;87271023;87271007'}};
+ for(const destinationUic of ['87271031','87271023','87271007'])a.equal(matchFareByUic([paris],{...paris,originUic:'87313874',destinationUic}).cents,2590);
+ a.equal(matchFareByUic([paris],{...paris,originUic:'87313049',destinationUic:'87271007'}),null);
+ a.equal(matchFareByUic([paris],{...paris,originUic:'87313874',destinationUic:'87723197'}),null);
  console.log('Exact train fare matching tests passed');
 }
