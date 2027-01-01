@@ -2,13 +2,23 @@ name: Mappy adapter live test
 on:
   push:
     branches: ['test/mappy-train-diagnostic']
-    paths: ['.github/workflows/test-mappy-adapter.yml','server/prix-serveur/mappy-search.cjs']
+    paths: ['.github/workflows/test-mappy-adapter.yml','server/prix-serveur/mappy-search.cjs','server/prix-serveur/station-codes.cjs']
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - origin: Annecy Gare
+            destination: Lyon Part-Dieu
+            time: '05:00'
+          - origin: Lyon Perrache Gare
+            destination: Grenoble Gare
+            time: '11:15'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,23 +27,40 @@ jobs:
         with:
           node-version: '22'
       - run: |
+          node server/prix-serveur/mappy-fare.cjs
+          node server/prix-serveur/station-codes.cjs
+          node server/prix-serveur/mappy-match.cjs
+          node server/prix-serveur/mappy-window.cjs
+          node server/prix-serveur/mappy-search.cjs
           npm install --no-audit --no-fund playwright@1.49.1
           npx playwright install --with-deps chromium
       - env:
-          MAPPY_DIAG: '1'
+          ORIGIN: ${{ matrix.origin }}
+          DESTINATION: ${{ matrix.destination }}
+          SEARCH_TIME: ${{ matrix.time }}
         run: |
           node <<'JS'
           const {chromium}=require('playwright');
-          const {searchMappy}=require('./server/prix-serveur/mappy-search.cjs');
+          const {searchMappyExact}=require('./server/prix-serveur/mappy-search.cjs');
+          const {resolveStation}=require('./server/prix-serveur/station-codes.cjs');
+          const {matchFareByUic}=require('./server/prix-serveur/mappy-match.cjs');
+          const stations=require('./server/prix-serveur/stations-sncf.json');
           const assert=require('node:assert/strict');
           (async()=>{
             const b=await chromium.launch();
             try{
-              const date=new Date(Date.now()+86400000).toISOString().slice(0,10);
-              const offers=await searchMappy(b,{origin:'Annecy Gare',destination:'Lyon Part-Dieu',date,time:'05:00'});
-              console.log(JSON.stringify(offers,null,2));
-              assert.ok(offers.length,'No dated fares returned');
-              assert.ok(offers.every(x=>x.origin==='FRNCY'&&x.destination==='FRLPD'&&x.departure.startsWith(date+'-')&&x.cents>0));
+              const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()+86400000));
+              const origin=process.env.ORIGIN,destination=process.env.DESTINATION;
+              const from=resolveStation(origin,stations),to=resolveStation(destination,stations);
+              assert.ok(from&&to,'Unresolved requested stations');
+              const offers=await searchMappyExact(b,{origin,destination,date,time:process.env.SEARCH_TIME},{onAttempt:attempt=>console.log('STATION_ATTEMPT',JSON.stringify(attempt))});
+              const summary=offers.map(o=>({departure:o.departure,arrivalTime:o.arrivalTime,origin:o.originName,destination:o.destinationName,originCode:o.origin,destinationCode:o.destination,cents:o.cents,connections:o.connections,viaVerified:!!matchFareByUic([o],{...o,originUic:from.uic,destinationUic:to.uic,originCode:from.commercialCode,destinationCode:to.commercialCode})}));
+              console.log('MAPPY_PUBLIC_OFFERS',JSON.stringify({date,origin,destination,offers:summary}));
+              assert.ok(offers.length,'No dated fares for exact requested stations');
+              assert.ok(offers.every(x=>x.origin===from.commercialCode&&x.destination===to.commercialCode&&x.departure.startsWith(date+'-')&&x.cents>0));
+              // Extracted fares and fares safe to assign to an existing itinerary are separate.
+              // Do not infer the intermediate station when a Mappy offer has a connection.
+              assert.ok(summary.every(x=>x.connections===0?x.viaVerified:!x.viaVerified));
             }finally{await b.close();}
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS

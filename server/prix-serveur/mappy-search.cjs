@@ -3,50 +3,65 @@ const {parseFare}=require('./mappy-fare.cjs');
 const {identifyOffer,resolveStation}=require('./station-codes.cjs');
 const {sameStation}=require('./mappy-match.cjs');
 const stations=require('./stations-sncf.json');
+// Read the actual Mappy card together with its reservation link; never open it.
+function parseMappyCard(description,href,date){
+ const fare=parseFare(href);
+ if(!fare||!fare.departure.startsWith(date+'-'))return null;
+ const line=String(description||'').replace(/\s+/g,' ').trim();
+ const m=/Départ\s+(.+?)\s*-\s*(\d{2})h(\d{2})\s+de\s+(.+?)\s+Arrivée\s+(.+?)\s*-\s*(\d{2})h(\d{2})\s+à\s+(.+?)\s+2(?:ème|e)\s+classe\s*-\s*(Direct|\d+\s+correspondances?)/i.exec(line);
+ if(!m||m[1].trim()!==m[5].trim()||fare.departure!==date+'-'+m[2]+'-'+m[3])return null;
+ return {...fare,originName:m[4].trim(),destinationName:m[8].trim(),arrivalTime:m[6]+':'+m[7],connections:m[9].toLowerCase()==='direct'?0:parseInt(m[9],10),description};
+}
+async function dismissMappyOverlays(p){
+ // Both the primary Mappy consent and the optional Gimii prompt were observed live.
+ for(let i=0;i<3;i++){
+  const reject=p.getByRole('button',{name:/^(Continue without agreeing|Continuer sans accepter|Tout refuser|Refuser tout|I refuse|Je refuse)$/i});
+  if(await reject.count()===1){await reject.click({timeout:3000});continue;}
+  const tip=p.locator('.ReactModal__Overlay:visible').filter({hasText:'Le saviez-vous ?'});
+  if(await tip.locator('button:visible').count()===1){await tip.locator('button:visible').click({timeout:3000});continue;}
+  break;
+ }
+}
 async function searchMappy(browser,{origin,destination,date,time,maxOffers=12}){
  if(!origin||!destination||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time))throw Error('Invalid train search');
  const context=await browser.newContext({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width:1440,height:1000}});
  try{
  const p=await context.newPage();
+ // Search stays on Mappy; no partner booking page is opened.
+ await p.route('**/*',route=>{
+  const req=route.request();
+  if(req.isNavigationRequest()&&req.frame()===p.mainFrame()&&new URL(req.url()).hostname!=='fr.mappy.com')return route.abort();
+  return route.continue();
+ });
  await p.goto('https://fr.mappy.com/itineraire#/train/'+encodeURIComponent(origin)+'/'+encodeURIComponent(destination)+'/train',{waitUntil:'domcontentloaded',timeout:30000});
  await p.waitForTimeout(8000);
- const tip=p.locator('.ReactModal__Overlay:visible').filter({hasText:'Le saviez-vous ?'});
- if(await tip.locator('button:visible').count()===1)await tip.locator('button:visible').click();
+ await dismissMappyOverlays(p);
  await p.getByText('Partir maintenant',{exact:true}).click({timeout:10000});
  await p.getByText('On part plus tard...',{exact:true}).click({timeout:10000});
  await p.locator('input[type=date]:visible').fill(date);
  await p.locator('input[type=time]:visible').fill(time);
  await p.getByText('Valider',{exact:true}).filter({visible:true}).click();
  await p.waitForTimeout(8000);
+ await dismissMappyOverlays(p);
  await p.locator('[title="Train"]:visible').click({timeout:15000});
  await p.waitForTimeout(8000);
- const cards=p.locator('li').filter({hasText:/Départ (aujourd'hui|demain|le )/});
+ await dismissMappyOverlays(p);
+ const cards=p.locator('li').filter({hasText:/Départ (aujourd['’]hui|demain|le )/i});
  await cards.first().waitFor({state:'visible',timeout:15000}).catch(()=>{});
  const offers=[];
  for(let i=0,n=Math.min(await cards.count(),Math.max(1,Math.min(30,Number(maxOffers)||12)));i<n;i++){
  const card=cards.nth(i),link=card.locator('a[href*="price="]').first();
  if(!await link.count())await card.click({timeout:5000}).catch(()=>{});
  await link.waitFor({state:'attached',timeout:5000}).catch(()=>{});
- const detail=card.getByText('Voir détails',{exact:true});
- if(await detail.count()===1){
-  await detail.click({timeout:5000}).catch(e=>{if(process.env.MAPPY_DIAG==='1')console.log('DETAIL_CLICK',String(e.message).slice(0,300));});
-  if(process.env.MAPPY_DIAG==='1'){await p.waitForTimeout(1500);console.log('DETAIL_BODY', (await p.locator('body').innerText()).slice(0,14000));}
- }
+ // The details button opens a different Mappy route and does not expose
+ // the intermediate rail station in the observed Lyon–Grenoble offer.
+ // Keep the offer card intact. Connections without a verified via remain unpriced.
  const description=await card.innerText();
- for(const href of await card.locator('a').evaluateAll(es=>es.map(e=>e.href))){
- const fare=parseFare(href);
- if(fare&&fare.departure.startsWith(date+'-')){
- const arrival=/Arrivée([^\n]*?) - (\d{2})h(\d{2}) à /i.exec(description);
- const departureLabel=/Départ([^\n]*?) - (\d{2})h(\d{2}) de /i.exec(description);
- const changes=/2ème classe - (Direct|\d+ correspondances?)/i.exec(description);
- const originName=/Départ[^\n]*? - \d{2}h\d{2} de ([^\n]+)/i.exec(description)?.[1]?.trim();
- const destinationName=/Arrivée[^\n]*? - \d{2}h\d{2} à ([^\n]+)/i.exec(description)?.[1]?.trim();
- if(arrival&&departureLabel&&fare.departure===date+'-'+departureLabel[2]+'-'+departureLabel[3]&&arrival[1].trim()===departureLabel[1].trim()&&changes&&originName&&destinationName){
- const candidate={...fare,originName,destinationName,arrivalTime:arrival[2]+':'+arrival[3],arrivalLabel:arrival[0],connections:changes[1].toLowerCase()==='direct'?0:parseInt(changes[1],10),description};
- if(!offers.some(x=>['departure','arrivalTime','connections','cents','origin','destination','originName','destinationName'].every(k=>x[k]===candidate[k])))offers.push(candidate);
+ for(const href of await card.getByRole('link',{name:'Réserver',exact:true}).evaluateAll(es=>es.map(e=>e.href))){
+  const candidate=parseMappyCard(description,href,date);
+  if(candidate&&!offers.some(x=>['departure','arrivalTime','connections','cents','origin','destination','originName','destinationName'].every(k=>x[k]===candidate[k])))offers.push(candidate);
  }
- }
- }
+
  }
  return offers.map(offer=>({...offer,stationIdentity:identifyOffer(offer,stations)}));
  }finally{await context.close();}
@@ -84,14 +99,14 @@ async function searchMappyExact(browser,args,{searcher=searchMappy,rows=stations
  if(!hadResponse&&lastError)throw lastError;
  return [];
 }
-module.exports={searchMappy,searchMappyExact,stationPairQueries};
+module.exports={searchMappy,searchMappyExact,stationPairQueries,parseMappyCard};
 if(require.main===module){
  const a=require('node:assert/strict');
  (async()=>{
   const rows=[{name:'Lyon Perrache',uic:'87722025'},{name:'Lyon-Saint-Exupéry TGV',uic:'87762906'},{name:'Grenoble',uic:'87747006'}];
   const args={origin:'Lyon Perrache Gare',destination:'Grenoble Gare',date:'2027-01-02',time:'08:00'};
   const wrong={originName:'Lyon-Saint-Exupéry TGV',destinationName:'Grenoble',origin:'FRJDQ',destination:'FRGNB',stationIdentity:{originUic:'87762906',destinationUic:'87747006'}};
-  const correct={...wrong,originName:'Lyon Perrache',origin:'FRXXX',stationIdentity:{originUic:'87722025',destinationUic:'87747006'}};
+  const correct={...wrong,originName:'Lyon Perrache',origin:'FRLPE',stationIdentity:{originUic:'87722025',destinationUic:'87747006'}};
   const calls=[];
   const result=await searchMappyExact(null,args,{rows,searcher:async(_,q)=>{calls.push([q.origin,q.destination]);return calls.length===1?[wrong]:[wrong,correct];}});
   a.deepEqual(calls,[['Lyon Perrache Gare','Grenoble Gare'],['Gare de Lyon Perrache','Gare de Grenoble']]);
@@ -102,7 +117,20 @@ if(require.main===module){
   a.equal(stationPairQueries('Lyon','Grenoble',rows),null);
   a.deepEqual(stationPairQueries('87722025','87747006',rows).queries,[['Gare de Lyon Perrache','Gare de Grenoble']]);
   a.equal(stationPairQueries('Lyon Perrache','Lyon Perrache',rows),null);
-  console.log('Exact station search and bounded fallback tests passed');
+  // Live Mappy card observed 2027-01-01. No ticket purchase or SNCF API call.
+  const text='en TER 1 min Départ demain - 11h57 de Lyon Perrache Arrivée demain - 13h39 à Grenoble 2ème classe - 1 correspondance';
+  const href='https://clk.tradedoubler.com/click?a=2942000&url=https://www.sncf-connect.com/redirect?redirection_type=SEARCH&origin_transporter_code=FRLPE&destination_transporter_code=FRGNB&nb_pax=1&outward_date=2027-01-02-11-57&price=2790';
+  const offer=parseMappyCard(text,href,'2027-01-02');
+  a.equal(offer.cents,2790);a.equal(offer.originName,'Lyon Perrache');a.equal(offer.destinationName,'Grenoble');a.equal(offer.arrivalTime,'13:39');a.equal(offer.connections,1);
+  a.equal(parseMappyCard(text,href,'2027-01-03'),null);
+  a.equal(parseMappyCard(text.replace('Arrivée demain','Arrivée le 3 janvier'),href,'2027-01-02'),null);
+  a.equal(parseMappyCard(text.replace('11h57','12h57'),href,'2027-01-02'),null);
+  const {matchFareByUic}=require('./mappy-match.cjs');
+  const identified={...offer,stationIdentity:identifyOffer(offer,rows)};
+  a.ok(identified.stationIdentity);
+  a.equal(matchFareByUic([identified],{...offer,originUic:'87722025',destinationUic:'87747006',via:['Lyon Part Dieu']}),null);
+  a.equal(identifyOffer({...offer,origin:'FRLPD'},rows),null);
+  console.log('Exact station search, live Mappy card regression and bounded fallback tests passed');
  })().catch(e=>{console.error(e);process.exitCode=1;});
 }
 
