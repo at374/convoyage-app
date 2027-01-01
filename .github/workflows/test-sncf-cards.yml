@@ -1,0 +1,47 @@
+name: SNCF public fare controls
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['.github/workflows/test-sncf-cards.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const p=await b.newPage({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width:1440,height:1000}});
+              await p.goto('https://fr.mappy.com/itineraire#/train/Annecy%20Gare/Lyon%20Part-Dieu/train',{waitUntil:'domcontentloaded'});
+              await p.waitForTimeout(8000);
+              const tip=p.locator('.ReactModal__Overlay:visible').filter({hasText:'Le saviez-vous ?'});
+              if(await tip.locator('button:visible').count()===1)await tip.locator('button:visible').click();
+              const a=p.getByText('Réserver',{exact:true}).filter({visible:true}).first();await a.waitFor({timeout:20000});const href=await a.getAttribute('href');const u=new URL(href);const target=new URL(u.searchParams.get('url'));if(target.hostname!=='www.sncf-connect.com')throw Error('Unexpected target');await p.goto(target.href,{waitUntil:'domcontentloaded'});await p.waitForTimeout(10000);console.log('SNCF URL',p.url());console.log('SNCF PAGE',(await p.locator('body').innerText()).slice(0,20000));console.log('CONTROLS',await p.locator('button:visible,input:visible,select:visible').evaluateAll(es=>es.map(e=>({text:e.innerText,aria:e.getAttribute('aria-label'),placeholder:e.getAttribute('placeholder')}))));return;
+              await p.getByText('On part plus tard...',{exact:true}).click({timeout:10000});
+              await p.waitForTimeout(1500);
+              console.log('PAGE',await p.locator('body').innerText());
+              console.log('CONTROLS',await p.locator('input:visible,select:visible,button:visible,[role=dialog]:visible').evaluateAll(es=>es.map(e=>e.outerHTML.slice(0,2500))));
+              const v=p.getByText('Valider',{exact:true}).filter({visible:true});
+              if(await v.count()===1)console.log('PANEL',await v.evaluate(e=>e.parentElement.parentElement.parentElement.outerHTML.slice(0,40000)));
+              const d=p.locator('input[type=date]:visible'),t=p.locator('input[type=time]:visible');
+              if(await d.count()===1&&await t.count()===1){
+                await d.fill(new Date(Date.now()+86400000).toISOString().slice(0,10));await t.fill('05:00');
+                await v.click();await p.waitForTimeout(8000);
+                await p.locator('[title="Train"]:visible').click({timeout:15000});await p.waitForTimeout(8000);
+                console.log('RESULT',await p.locator('body').innerText());
+                const cards=p.locator('li').filter({hasText:/Départ (aujourd'hui|demain|le )/});const n=await cards.count();for(let i=0;i<Math.min(n,3);i++){await cards.nth(i).click();await p.waitForTimeout(700);console.log('OFFER',await cards.nth(i).innerText(),await cards.nth(i).locator('a').evaluateAll(es=>es.map(e=>e.href)));}
+              }
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
