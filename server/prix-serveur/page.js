@@ -16,7 +16,7 @@ window.__prixFiltrer = async function ({ missions, reglages, home }) {
 };
 
 // Aller (domicile → prise en charge) et retour (livraison → domicile) d'une mission, avec le moins cher des prix connus.
-window.__prixChercher = async function ({ mission: m, nextMission, home, carte, cartes, marche, trottinette }) {
+window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction = false, home, carte, cartes, marche, trottinette }) {
   const G = window.CPGeo, C = window.CPCalc, Hub = window.CPTransportHub;
   // The worker has a hard 200 s deadline. Return already-known prices before that deadline.
   const stopAt=Date.now()+185000;
@@ -56,7 +56,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, home, carte, 
   const debut = Date.parse(m.pickup_start || ''), lieu = c => [m[c]?.street, m[c]?.city].filter(Boolean).join(', ') || (c === 'origin' ? m.from_city : m.to_city);
   const tasks = [], res = { cherche: [] };
   const km = (a, b) => G.routeKm(a, b);
-  if (sur(o)) {
+  if (!onlyJunction && sur(o)) {
     if (km(home, o) === 0 && exact(home) && exact(o)) { res.aller = { prix: 0, minutes: 0, lignes: ['sur place'], plafond: false }; res.cherche.push('aller'); }
     else tasks.push({ label: 'Aller', from: pt(home), to: pt(o), marginMinutes: 15, exactTarget: exact(o), approximateEndpoint: !exact(o), fromName: 'Domicile', toName: lieu('origin'),
       latestArrival: new Date(Date.parse(m.pickup_end || '') || debut).toISOString(),
@@ -64,7 +64,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, home, carte, 
       ...(Date.parse(m.pickup_end || '') > debut ? { windowKind: 'arrival', windowStartMs: debut, windowEndMs: Date.parse(m.pickup_end) - 900000 } : {}),
       ...G.departVeille(pt(home), pt(o), new Date(Date.parse(m.pickup_end || '') || debut).toISOString(), 15) });
   }
-  if (sur(d)) {
+  if (!onlyJunction && sur(d)) {
     if (km(d, home) === 0 && exact(home) && exact(d)) { res.retour = { prix: 0, minutes: 0, lignes: ['sur place'], plafond: false }; res.cherche.push('retour'); }
     else tasks.push({ label: 'Retour', from: pt(d), to: pt(home), marginMinutes: 5, approximateEndpoint: !exact(d), fromName: lieu('destination'), toName: 'Domicile',
       earliestDeparture: new Date(C.finMission(m)).toISOString() });
