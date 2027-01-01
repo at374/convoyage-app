@@ -3476,7 +3476,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   function routesFrais(missions) {
     return missions.map(m => { const r = routesDe(m), d = CALC.devisHiflow(m); if (!r || !d || CALC.sansRemiseCarburant(m)) return r;
       const avec = c => c && { ...c, ...(d.carburant != null ? { carburant: d.carburant } : {}) };
-      return { avec: avec({ ...r.avec, ...(d.peage != null ? { peage: d.peage } : {}) }), sans: avec(r.sans) }; });
+      return { avec: avec({ ...r.avec, ...(d.peage != null ? { peage: d.peage } : {}) }), sans: r.sans }; });
   }
   function contenuFrais(cle) {
     const b = blocsFrais.get(cle); if (!b) return '';
