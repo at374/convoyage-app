@@ -1,0 +1,14 @@
+name: Multi-card unit tests
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['server/prix-serveur/multicarte.cjs', '.github/workflows/test-multicarte.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: node server/prix-serveur/multicarte.cjs
