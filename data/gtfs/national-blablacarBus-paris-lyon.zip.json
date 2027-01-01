@@ -1,8 +1,8 @@
 {
   "operator": "blablacarBus",
   "file": "national-blablacarBus-paris-lyon.zip",
-  "sha256": "9084ce1342d8dcf9eeda760f67252c34c8e189a325e71b99ec68bf1a43356cd7",
-  "bytes": 33232,
+  "sha256": "d85a89d099903ab0e1971d8f34ebf7e3ff7168864488fdf058f5d96e5cb1b8f2",
+  "bytes": 32757,
   "bounds": [
     45.55,
     2.15,
@@ -11,11 +11,11 @@
   ],
   "source": "https://drive.google.com/uc?export=download&id=1VXd01yQl2Mb67C9bkrx0P8sqNIL532_o",
   "scope": "Static GTFS slice for paris-lyon; no live ticket prices or seat availability",
-  "excludedOutOfRegionDetourTrips": 12,
+  "excludedOutOfRegionDetourTrips": 13,
   "keepsCompleteTrips": false,
   "details": {
-    "routes": 411,
-    "trips": 411,
+    "routes": 410,
+    "trips": 410,
     "stops": 19,
     "fares": false,
     "bounds": [
@@ -26,7 +26,7 @@
     ],
     "lastServiceDate": "2027-01-04",
     "minimumValidityDays": 2,
-    "validityHorizonDays": 4,
+    "validityHorizonDays": 3,
     "validityWarning": "Rolling booking window: refresh before the recorded last service date"
   }
 }

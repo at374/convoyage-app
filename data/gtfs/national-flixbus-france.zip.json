@@ -1,7 +1,7 @@
 {
   "operator": "flixbus",
   "file": "national-flixbus-france.zip",
-  "sha256": "d006b70588430b4e4f72205d12b54d4c2e135b826fd12b9a8f7ecfba6e660cc1",
+  "sha256": "3152c2d94e1186e4ec4a4c86fea7c37f9c19a3850f7c223e0cd6d5e3f7760b03",
   "bytes": 933267,
   "bounds": [
     41.3,
@@ -26,7 +26,7 @@
     ],
     "lastServiceDate": "2027-06-26",
     "minimumValidityDays": 30,
-    "validityHorizonDays": 177,
+    "validityHorizonDays": 176,
     "validityWarning": null
   }
 }

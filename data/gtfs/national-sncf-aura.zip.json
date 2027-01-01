@@ -1,8 +1,8 @@
 {
   "operator": "sncf",
   "file": "national-sncf-aura.zip",
-  "sha256": "d1cb315c833b0639babce61a624bd99e8c6ada0cf595a859eedd943d044c9436",
-  "bytes": 804964,
+  "sha256": "f01d8d4f396b333c4b24c9570bb994d64d2148db7c18d773ac2d0edb620742fb",
+  "bytes": 807242,
   "bounds": [
     44.0,
     3.6,
@@ -15,8 +15,8 @@
   "keepsCompleteTrips": false,
   "details": {
     "routes": 144,
-    "trips": 7207,
-    "stops": 1318,
+    "trips": 7361,
+    "stops": 1317,
     "fares": false,
     "bounds": [
       44.0,
@@ -24,7 +24,7 @@
       46.7,
       7.4
     ],
-    "lastServiceDate": "2027-06-28",
+    "lastServiceDate": "2027-06-29",
     "minimumValidityDays": 30,
     "validityHorizonDays": 179,
     "validityWarning": null

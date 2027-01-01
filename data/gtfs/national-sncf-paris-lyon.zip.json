@@ -1,8 +1,8 @@
 {
   "operator": "sncf",
   "file": "national-sncf-paris-lyon.zip",
-  "sha256": "a69e97310f543f3efae741bfd0dfd6f42cdd2ff1f3791e2a54e61de5d8afa215",
-  "bytes": 852554,
+  "sha256": "1e49e38cb4fb18d724a4cf5ad1c828158b68503868c5d0e62d657e678af1886c",
+  "bytes": 855642,
   "bounds": [
     45.55,
     2.15,
@@ -11,11 +11,11 @@
   ],
   "source": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
   "scope": "Static GTFS slice for paris-lyon; no live ticket prices or seat availability",
-  "excludedOutOfRegionDetourTrips": 486,
+  "excludedOutOfRegionDetourTrips": 487,
   "keepsCompleteTrips": false,
   "details": {
     "routes": 200,
-    "trips": 9028,
+    "trips": 9144,
     "stops": 1214,
     "fares": false,
     "bounds": [
@@ -24,7 +24,7 @@
       49.05,
       5.45
     ],
-    "lastServiceDate": "2027-06-28",
+    "lastServiceDate": "2027-06-29",
     "minimumValidityDays": 30,
     "validityHorizonDays": 179,
     "validityWarning": null
