@@ -39,6 +39,7 @@ jobs:
               const offers=await searchMappy(b,{origin:process.env.ORIGIN,destination:process.env.DESTINATION,date,time:'08:00'});
               console.log(JSON.stringify({origin:process.env.ORIGIN,destination:process.env.DESTINATION,offers},null,2));
               if(!offers.length)throw Error('No verified offers extracted');
+              if(!offers.some(o=>o.stationIdentity?.originUic&&o.stationIdentity?.destinationUic))throw Error('No official station identities matched');
             }finally{await b.close();}
           })().catch(e=>{console.error(e);process.exitCode=1});
           JS
