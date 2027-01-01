@@ -5877,7 +5877,8 @@ async function completeTerPrice(j){
  }
  if(fares.some(f=>f&&f.aConfirmer)||Object.keys(price.amounts||{}).some(c=>c!=='EUR'))return null;
  const missing=legs.map((l,i)=>i).filter(i=>legs[i].kind!=='walk'&&legs[i].kind!=='scooter'&&!fares[i]);
- if(!missing.length||!missing.every(i=>isTerLeg(legs[i])))return null;
+ if(!missing.length)return null;
+ if(!missing.every(i=>isTerLeg(legs[i]))){j.terRaison='autre tronçon sans tarif';return null;}
  let sum=price.amounts?.EUR||0,ancien=false;const legFares=legs.map((l,i)=>fares[i]||null);
  for(const c of terChains(legs).values()){
   const indexes=c.indexes;
@@ -5885,13 +5886,14 @@ async function completeTerPrice(j){
   if(!indexes.every(i=>missing.includes(i)))return null;
   const asked=askTer(c);if(!asked)return null;
   const answer=await asked.data.catch(()=>null);
-  if(!answer)return null;
+  if(!answer){j.terRaison='comparateur injoignable';return null;}
   // 31/12/2026 (Laurent : « oui ») : tant que le tarif 2027 n'est pas publié, celui de 2026 est compté, avec la mention.
   const vieux=!!answer.tarif2026&&asked.day>='2027-01-01';
   // Les cartes illico ne valent qu'en Auvergne-Rhône-Alpes (seule réponse sans région) : ailleurs, plein tarif.
   const carte=answer.region?null:asked.card;
   const amount=terAmount(answer.prix||[],indexes.slice(1).map(i=>legs[i].from),!!carte);
-  if(!(amount>0))return null;
+  // La raison est gardée pour le diagnostic : noms de gares et prix publics seulement.
+  if(!(amount>0)){j.terRaison=c.from+' → '+c.to+' : '+((answer.prix||[]).length?(answer.prix||[]).map(p=>p.via+' '+p.plein).join(', '):answer.raison||'aucun prix');return null;}
   sum+=amount;
   missing.splice(0,missing.length,...missing.filter(i=>!indexes.includes(i)));
   indexes.forEach((i,k)=>{legFares[i]={amount:k?0:amount,covered:k>0,currency:'EUR',network:'TER '+(answer.region||'Auvergne-Rhône-Alpes'),source:'Comparateur officiel TER'+(carte?' · carte '+carte:' · plein tarif')+(vieux?' · tarif 2026':''),...(vieux?{tarif2026:true}:{})};});
