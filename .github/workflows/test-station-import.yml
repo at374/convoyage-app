@@ -1,0 +1,26 @@
+name: Full SNCF station import
+on:
+  push:
+    branches: ['test/mappy-train-diagnostic']
+    paths: ['.github/workflows/test-station-import.yml','server/prix-serveur/import-stations.cjs']
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: server/prix-serveur
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node server/prix-serveur/import-stations.cjs
+          node -e "const a=require('./server/prix-serveur/stations-sncf.json'); for(const n of ['Annecy','Lyon Part Dieu','Lyon Perrache','Amiens']) console.log(n,a.filter(x=>x.name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()===n.toLowerCase())); console.log('Missing trigrams',a.filter(x=>!x.trigram).length)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stations-sncf
+          path: server/prix-serveur/stations-sncf.json
+          retention-days: 7
