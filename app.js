@@ -3295,7 +3295,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     if(comptePrix()!==compte||prixServeurCompte!==compte)return null;
     return H.cachedMappyQuote(prixServeur?.values()||[],H.mappyQuoteKey(leg));
   };
-  const auServeur = m => ['Hiflow', 'DriiveMe'].includes(m.platform) && m.kind === 'disponible' && !liees(m).avant && !liees(m).apres;
+  const auServeur = m => ['Hiflow', 'DriiveMe', 'Otoqi', 'PopValet', 'DeliveryCar', 'MyExpress'].includes(m.platform) && (m.kind === 'disponible' || acceptee(m)) && !liees(m).avant && !liees(m).apres;
   function billetsDuServeur(m) {
     if(comptePrix()!==prixServeurCompte)return null;
     const v = prixServeur?.get(m.platform + '|' + m.external_id), b = v?.billets, x = b?.ref, home = domicileRenta();
