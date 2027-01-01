@@ -140,8 +140,10 @@ async function main() {
         // Jamais calculées d'abord, les plus récentes en tête.
         .sort((a, b) => Number(!!a.l) - Number(!!b.l) || Date.parse(b.m.first_seen_at) - Date.parse(a.m.first_seen_at));
       bilan.filtrees += gardees.size; bilan.aCalculer += file.length;
+      const jonctionsActives = process.env.PRIX_JONCTIONS_ACTIF === '1';
+      const reserveJonctions = jonctionsActives ? Math.min(600000, Math.floor(DUREE_MAX / 2)) : 0;
       const ouvrier = async page => {
-        while (file.length && Date.now() - debut < DUREE_MAX) {
+        while (file.length && Date.now() - debut < DUREE_MAX - reserveJonctions - (jonctionsActives ? 200000 : 0)) {
           const { m, sig } = file.shift();
           try {
             const billets = await Promise.race([page.evaluate(a => window.__prixChercher(a), { mission: m, home, carte, cartes, marche, trottinette }),
@@ -162,7 +164,9 @@ async function main() {
       const pages = [premiere]; while (pages.length < Math.min(PARALLELE, file.length)) pages.push(await ouvrir());
       await Promise.all(pages.map(ouvrier));
       // Experimental junction pass, after ordinary mission prices, opt-in only.
-      if (process.env.PRIX_JONCTIONS_ACTIF === '1' && Date.now()-debut < DUREE_MAX-200000) {
+      if (jonctionsActives && Date.now()-debut >= DUREE_MAX-200000) bilan.jonctionsSansTemps = (bilan.jonctionsSansTemps || 0) + 1;
+      if (jonctionsActives && Date.now()-debut < DUREE_MAX-200000) {
+        bilan.phasesJonctions = (bilan.phasesJonctions || 0) + 1;
         const {junctionCandidates}=require('./junction-candidates.cjs');
         const {junctionKey}=require('./junction-key.cjs');
         const {junctionTicket}=require('./junction-ticket.cjs');
@@ -176,6 +180,7 @@ async function main() {
             const finish=await jp.evaluate(m=>Number(window.CPCalc.finMission(m)),m);
             for(const next of junctionCandidates(m,eligible,{finish})){
               if(Date.now()-debut>DUREE_MAX-200000)break outer;
+              bilan.candidatsJonctions = (bilan.candidatsJonctions || 0) + 1;
               const sig=junctionKey({userId:r.user_id,first:m,second:next,cards:cartes|| (carte?[{code:carte}]:[]),walkMaxKm:marche,scooter:trottinette,earliestDeparture:new Date(finish).toISOString(),latestArrival:next.pickup_end||next.pickup_start});
               if(!sig)continue;
               const previous=cache.get(pair(m,next));
