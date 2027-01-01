@@ -48,7 +48,7 @@ async function servir(route) {
   try { return await route.fulfill({ status: 200, contentType: TYPES[path.extname(f)] || 'application/octet-stream', body: await fs.promises.readFile(f) }); }
   catch (_) { return route.fulfill({ status: 404, body: '' }); }
 }
-const signature = (m, home, carte, marche, cartes, trottinette) => crypto.createHash('sha1').update(JSON.stringify(['v7', m.pickup_start, m.pickup_end, m.delivery_start, m.delivery_end, m.origin, m.destination, m.origin_address, m.destination_address, home.lat, home.lng, carte, marche, cartes, trottinette])).digest('hex');
+const signature = (m, home, carte, marche, cartes, trottinette) => crypto.createHash('sha1').update(JSON.stringify(['v8', m.pickup_start, m.pickup_end, m.delivery_start, m.delivery_end, m.origin, m.destination, m.origin_address, m.destination_address, home.lat, home.lng, carte, marche, cartes, trottinette])).digest('hex');
 // À refaire : jamais calculée, mission ou domicile changés, plus de 24 h, ou un côté sans prix depuis plus de 3 h.
 function aRefaire(ligne, sig, maintenant) {
   if (!ligne || ligne.signature !== sig) return true;
@@ -74,7 +74,7 @@ async function main() {
       if (!plateformes.length) continue;
       // Filtre « depuis ma position » : le serveur ne connaît pas la position du téléphone, il ne l'applique pas.
       if (r.filtre_pos_source !== 'domicile') { if (!(r.filtre_zones || []).length) continue; r.filtre_pos_max_km = 0; }
-      const a = r.reglages_appareil || {}, marche = a.cp_marche_max_km != null && a.cp_marche_max_km !== '' && Number.isFinite(Number(a.cp_marche_max_km)) && Number(a.cp_marche_max_km) >= 0 ? Number(a.cp_marche_max_km) : 3.5;
+      const a = r.reglages_appareil || {}, marche = a.cp_marche_max_km != null && a.cp_marche_max_km !== '' && Number.isFinite(Number(a.cp_marche_max_km)) && Number(a.cp_marche_max_km) >= 0 ? Number(a.cp_marche_max_km) : 3;
       const trottinette = r.trottinette ? { enabled: true, maxKm: Number(a.cp_trot_max_km) || 10, speedKmh: Number(a.cp_trot_vitesse_kmh) || 15 } : null;
       const u = 'user_id=eq.' + r.user_id;
       const missions = await lire('missions?' + u + '&platform=in.(' + plateformes.join(',') + ')&kind=eq.disponible&status=eq.disponible&pickup_start=gt.' + new Date().toISOString() +
