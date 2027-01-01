@@ -271,7 +271,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   // seule session du convoyeur, web comme application ») : copie locale + colonne reglages.reglages_appareil
   // (une ligne par convoyeur, protégée par RLS). Le serveur fait foi au chargement, sauf envoi resté en échec.
   const CLES_REGLAGES = ['cp_depuis', 'cp_marche_max_km', 'cp_trot_max_km', 'cp_trot_vitesse_kmh', 'cp_bus_actif', 'cp_transport', 'cp_marge_courte_gps', 'cp_pause', 'cp_notif', 'cp_preferences'];
-  const REGLAGES_INITIAUX = { cp_marche_max_km: 3.5, cp_trot_max_km: 10, cp_trot_vitesse_kmh: 15, cp_bus_actif: false, cp_transport: 'moyenne', cp_marge_courte_gps: false };
+  const REGLAGES_INITIAUX = { cp_marche_max_km: 3, cp_trot_max_km: 10, cp_trot_vitesse_kmh: 15, cp_bus_actif: false, cp_transport: 'moyenne', cp_marge_courte_gps: false };
   let reglagesLus = false, envoiPrevu = null;
   function planifierEnvoiReglages() { clearTimeout(envoiPrevu); envoiPrevu = setTimeout(() => envoyerReglagesAppareil(), 800); }
   const reglagesAppareil = () => Object.fromEntries(CLES_REGLAGES.map(k => [k, lireLocal(k, null)]).filter(([, v]) => v !== null));
