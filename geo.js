@@ -384,6 +384,9 @@
     const nomRefCorrespond = refNom => { const n = normCommune(nom); if (normCommune(refNom) === n || nomAbrege(n, normCommune(refNom))) return true; const i = String(refNom).indexOf(','); return i > -1 && normCommune(String(refNom).slice(0, i)) === n; };
     const lieux = index.get(clePostale(pays, postal)) || [];
     if (lieux.some(v => nomRefCorrespond(v.nom))) return true;
+    // 01/01/2027 : en Italie, les villes découpées en zones gardent leur code générique « xx100 » (Ferrara 44100).
+    const generique = String(pays).toUpperCase() === 'IT' && !lieux.length && /^(\d\d)100$/.exec(normaliserPostalEurope(postal));
+    if (generique && [...index].some(([cle, rows]) => String(cle).startsWith(generique[1]) && rows.some(v => nomRefCorrespond(v.nom)))) return true;
     // 29/12/2026 (Laurent : « on doit toutes les trouver ») : le code postal désigne souvent un hameau, une zone
     // d'activité ou la commune voisine (Caselle di Sommacampagna, Diegem pour Machelen).
     const voulu = motsVille(nom);
@@ -483,6 +486,19 @@
     const rad = x => x * Math.PI / 180;
     const vol = a => 12742 * Math.asin(Math.sqrt(Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2));
     const ok = candidates.filter(code => (indexEurope.get(code).get(normCommune(nom)) || []).some(v => { const d = vol(v); return d <= km && d >= km * 0.6; }));
+    return ok.length === 1 ? ok[0] : null;
+  }
+  // 01/01/2027 : homonymes sans code postal (trois « Halle » en Belgique) : la distance de la carte désigne la seule
+  // commune située entre 60 % et 100 % de cette distance, à vol d'oiseau, de l'autre adresse (en France).
+  function homonymeParDistance(m, cote, nom, pays) {
+    const km = Number(m.distance_km), autre = cote === 'origin' ? 'destination' : 'origin', pre = cote === 'origin' ? 'to' : 'from';
+    const cp = String(m[autre]?.postal_code || ''), ville = m[pre + '_city'] || m[autre]?.city;
+    const b = km > 0 && /^\d{5}$/.test(cp) && ville ? trouverVille(ville, departementDuCodePostal(cp)) : null;
+    if (!b) return null;
+    const toutes = indexEurope.get(pays)?.get(normCommune(nom)) || [];
+    // Le nom officiel passe avant les autres appellations (« Halet » se dit aussi « Halle »).
+    const officielles = toutes.filter(v => normCommune(v.nom) === normCommune(nom));
+    const ok = (officielles.length ? officielles : toutes).filter(v => { const d = volOiseauKm(b, v); return d <= km && d >= km * 0.6; });
     return ok.length === 1 ? ok[0] : null;
   }
   async function chargerPaysEuropeMission(m, cote, fetchFn) {
@@ -1112,7 +1128,8 @@
       const postal = p?.postal_code || cpDans(m[cote + '_address']);
       if (verifierCodePostalEurope(nom, pays, postal) === false) return null;
       // Plusieurs homonymes (Caselle…) : la localité du code postal qui porte ce nom les départage.
-      const v = accorderAuPostal(trouverVilleEurope(nom, pays, postal) || villeDuPostalEurope(nom, pays, postal), pays, postal);
+      const v = accorderAuPostal(trouverVilleEurope(nom, pays, postal) || villeDuPostalEurope(nom, pays, postal), pays, postal)
+        || (!postal && homonymeParDistance(m, cote, nom, pays));
       return v ? {lat:v.lat, lng:v.lng, precision:'ville'} : null;
     }
     const connue = communeParPostal(m, cote), ville = connue && trouverVille(connue.nom, connue.dep);

@@ -26,3 +26,16 @@ test('Halle sans code postal : la distance de la carte désigne la Belgique', as
   assert.strictEqual(G.paysMission(m, 'origin'), 'BE');
   assert.strictEqual(G.alerteVilleIncertaine(m, 'origin'), false);
 });
+
+test('Halle (trois homonymes belges) est placée d’après la distance de la carte, Ferrara 44100 est reconnue', async () => {
+  const halle = { platform: 'MyExpress', from_city: 'Halle', to_city: 'Andilly', distance_km: 293, origin: { city: 'Halle', postal_code: null }, destination: { city: 'Andilly', postal_code: '95580' } };
+  await G.chargerPaysEuropeMission(halle, 'origin', lire);
+  await G.chargerCommunesEurope('BE', lire);
+  const p = G.coordonnees(halle, 'origin');
+  assert.strictEqual(p?.precision, 'ville');
+  assert.ok(Math.abs(p.lat - 50.73) < 0.05);
+  await G.chargerCommunesEurope('IT', lire);
+  await G.chargerCodesPostauxEurope('IT', lire);
+  assert.strictEqual(G.verifierCodePostalEurope('Ferrara', 'IT', '44100'), true);
+  assert.strictEqual(G.verifierCodePostalEurope('Milano', 'IT', '44100'), false);
+});
