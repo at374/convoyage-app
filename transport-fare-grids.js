@@ -786,6 +786,21 @@ function idfRailFare(leg){
   combined:{amount:prix[1],covers:IDF_RESEAU,label:'ticket Paris Région <> Aéroports'},source:'Ticket Paris Région <> Aéroports, plein tarif · '+source};
  return {amount:prix[0],currency:'EUR',network:IDF_RESEAU,validityMinutes:120,source:'Ticket Métro-Train-RER, plein tarif · '+source};
 }
+// Île-de-France : ticket Bus-Tram (bus, tram, Tzen, Noctilien bus, TAD, cars express, câble C1, funiculaire ; 1 h 30).
+// Orlybus, Roissybus → ticket Aéroports (couvert par idfRailFare). OrlyVal → pas un bus/tram.
+// Sources : iledefrance-mobilites.fr tarifs 2026 et 2027, ratp.fr/titres-et-tarifs/ticket-bus-tram, CGVU ticket Bus-Tram juin 2026.
+const IDF_BUS_PRIX={'2026':2.05,'2027':2.10};
+function idfBusTramFare(leg){
+ if(!leg||leg.kind==='walk'||typeof leg.departure!=='string')return null;
+ const m=leg.mode;if(m!=='Bus'&&m!=='Tram'&&m!=='Trolleybus'&&m!=='Funicular'&&m!=='Cable car')return null;
+ const id=String(leg.gtfsRaw?.networkId||leg.networkId||'');
+ if(!/^idfm[_-]/.test(id))return null;
+ const line=String(leg.line||'').trim();
+ if(/orlybus|roissybus/i.test(line))return null;
+ const prix=IDF_BUS_PRIX[leg.departure.slice(0,4)];if(!prix)return null;
+ const source='https://www.iledefrance-mobilites.fr/tarifs-titres-de-transport-en-commun';
+ return {amount:prix,currency:'EUR',network:'Île-de-France · Bus-Tram',validityMinutes:90,source:'Ticket Bus-Tram, plein tarif · '+source};
+}
 // 30/12/2026 (Laurent : « oui ») : TGV INOUI, OUIGO, Intercités → prix maximum officiel du plein tarif en 2de classe.
 let plafonds=null;
 function setPlafonds(d){plafonds=d;}
@@ -848,6 +863,7 @@ function fareFor(leg,grids){
  const lm230=lemanMultizone230Fare(leg);if(lm230)return lm230;
  const z10=zone10Fare(leg);if(z10)return z10;
  const idf=idfRailFare(leg);if(idf)return idf;
+ const idfbt=idfBusTramFare(leg);if(idfbt)return idfbt;
  if(!leg||leg.kind==='walk'||typeof leg.provider!=='string'||!leg.provider.trim())return null;
  if(Object.hasOwn(ALIAS_RESEAUX,leg.provider.trim()))leg={...leg,provider:ALIAS_RESEAUX[leg.provider.trim()]};
  // Official departmental GTFS agency names carry a REGION prefix.
