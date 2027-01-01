@@ -3368,7 +3368,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   if (typeof window !== 'undefined' && typeof window.setInterval === 'function' && typeof document.querySelectorAll === 'function') window.setInterval(billetsDeLaListe, 5000);
   async function chercherBillets(m, depuis) {
     const cle = missionTiming(m).key, Hub = window.CPTransportHub;
-    if (billetsSession?.cle === cle || !Hub?.createSession || billetsTel(m) || serveurComplet(m)) return;
+    if (billetsSession?.cle === cle || !Hub?.createSession || billetsTel(m) || serveurComplet(m) || (!depuis && CALC.devisHiflow(m)?.transports != null)) return;
     arreterBillets();
     const debut = Date.parse(m.pickup_start || ''), home = domicileRenta();
     if (!home || !(debut > Date.now())) return;
