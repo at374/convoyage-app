@@ -2037,14 +2037,14 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   const kmEntreMissions = pl => Math.round(pl.trajets.reduce((a, t) => a + (t.de.cle !== 'domicile' && t.vers.cle !== 'domicile' ? Number(t.km) || 0 : 0), 0));
   const planOuverts = new Set();
   function suivreOuverture(details, cle) { details.addEventListener('toggle', () => { if (details.open) planOuverts.add(cle); else planOuverts.delete(cle); }); }
-  function comparerPlansConseilles(pa, pb) {
-    const score = pl => {
+  function scorePlanConseil(pl) {
       const f = fraisDuPlan(pl), x = netAffiche(pl);
       const impossible = pl.trajets.some(t => t.verif?.etat === 'aucun');
       const complet = !!f && f.avec.borne !== 'mieux' && x.exact && pl.trajets.every(t => t.verif?.etat === 'ok');
       return { niveau: impossible ? 2 : complet ? 0 : 1, net: f ? f.avec.net : x.net };
-    };
-    const a = score(pa), b = score(pb);
+  }
+  function comparerPlansConseilles(pa, pb) {
+    const a = scorePlanConseil(pa), b = scorePlanConseil(pb);
     return a.niveau - b.niveau || (a.niveau === 0 ? b.net - a.net : 0);
   }
   let rafraichirRangsPlans = () => {};
@@ -2090,7 +2090,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         return `<h3 class="mjJour"><span>Jour ${ij + 1}</span> ${esc(new Date(j.t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }))}${(res.feries || []).some(f => f.date === new Date(j.t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' })) ? ' · 🎌 férié, repos' : ''}</h3><ol class="mjFrise">${lignes}</ol>`;
       }).join('');
       const tuile = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
-      return `<details class="carte mjPlan" id="plan${ip}"${planOuverts.has(signaturePlan(pl)) ? ' open' : ''}><summary><span class="mjRang">${rangs.includes(ip) && ordre === 'reco' && ip === rangs[0] ? '⭐ Recommandée' : 'Proposition ' + (rangs.includes(ip) ? rangs.indexOf(ip) + 1 : ip + 1)}</span><span class="mjNet" data-net-plan="${ip}">${netEnTete(pl)}</span><span class="mjRoute">${etapesVilles.map(esc).join(' → ')}<br><small>${kmEntreMissions(pl)} km entre missions</small></span>
+      return `<details class="carte mjPlan" id="plan${ip}"${planOuverts.has(signaturePlan(pl)) ? ' open' : ''}><summary><span class="mjRang">${rangs.includes(ip) && ordre === 'reco' && ip === rangs[0] && scorePlanConseil(pl).niveau === 0 && scorePlanConseil(pl).net > 0 ? '⭐ Recommandée' : 'Proposition ' + (rangs.includes(ip) ? rangs.indexOf(ip) + 1 : ip + 1)}</span><span class="mjNet" data-net-plan="${ip}">${netEnTete(pl)}</span><span class="mjRoute">${etapesVilles.map(esc).join(' → ')}<br><small>${kmEntreMissions(pl)} km entre missions</small></span>
         <span class="mjTuiles">${tuile(pl.etapes.length, 'mission' + (pl.etapes.length > 1 ? 's' : ''))}${tuile(pl.nuits, 'nuit' + (pl.nuits > 1 ? 's' : '') + ' dehors')}<span class="mjRapports" data-rapports="${ip}">${rapportsPlan(pl)}</span></span></summary>
         ${pl.trajets.length ? `<button class="second mjVerif" type="button" data-verif-plan="${ip}">🔎 Vérifier les transports réels</button><div data-verif-bilan="${ip}">${verifBilanHtml(pl)}</div>` : ''}
         ${jours}
@@ -2123,11 +2123,12 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const ancre = cartes[cartes.length - 1].nextSibling;
       const avant = rangs.join(',');
       rangs.sort((a,b) => comparerPlansConseilles(res.plans[a],res.plans[b]) || a-b);
-      if (avant === rangs.join(',')) return;
+      const change = avant !== rangs.join(',');
       rangs.forEach((ip, n) => {
         const c = box.querySelector('#plan' + ip);
-        box.insertBefore(c, ancre);
-        c.querySelector('.mjRang').textContent = n === 0 ? '⭐ Recommandée' : 'Proposition ' + (n + 1);
+        if (change) box.insertBefore(c, ancre);
+        const score = scorePlanConseil(res.plans[ip]);
+        c.querySelector('.mjRang').textContent = n === 0 && score.niveau === 0 && score.net > 0 ? '⭐ Recommandée' : 'Proposition ' + (n + 1);
       });
     };
     afficherTousPlannings(res, box, cartePlan, autoVerif);
