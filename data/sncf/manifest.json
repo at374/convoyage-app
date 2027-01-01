@@ -2,106 +2,96 @@
   "schemaVersion": 1,
   "source": "SNCF Voyageurs / GTFS",
   "sourceUrl": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
-  "sourceSha256": "20dbdebc1e1f994715eca8a7af35aa19f13800ac03c759ca87e76414907ebcc5",
-  "sourceVersion": "2026-12-30",
+  "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
+  "sourceVersion": "2026-12-31",
   "feedValidity": [
-    "20261230",
+    "20261231",
     "20270630"
   ],
-  "generatedAt": "2026-12-31T10:56:50.683532+00:00",
+  "generatedAt": "2027-01-01T11:05:58.786520+00:00",
   "license": "ODbL — SNCF conditions apply",
   "licenseUrl": "https://data.sncf.com/explore/dataset/horaires-sncf/",
   "scope": "scheduled railway station-to-station only; no realtime, fares or walking",
   "dates": {
-    "2026-12-30": {
-      "file": "sncf-2026-12-30.json",
-      "sha256": "e5f8fc7e23bfb47854c91b309bcef7ffecfb724d41d34a8c0d71a16fd750295a",
-      "bytes": 3045214,
-      "sourceSha256": "20dbdebc1e1f994715eca8a7af35aa19f13800ac03c759ca87e76414907ebcc5",
-      "trips": 8736,
-      "stations": 2764,
-      "excludedTrips": 0,
-      "builtOn": "2026-12-31"
-    },
     "2026-12-31": {
       "file": "sncf-2026-12-31.json",
-      "sha256": "cac0b45d63f93b3e6c4c62d7a2d2794fe81694bca810a253de4a4977a0184d38",
-      "bytes": 3055090,
-      "sourceSha256": "20dbdebc1e1f994715eca8a7af35aa19f13800ac03c759ca87e76414907ebcc5",
-      "trips": 8768,
-      "stations": 2764,
+      "sha256": "61d508440318437f187b2aae62f450ab5433b229921d13ef5b1520e3b4797f4d",
+      "bytes": 3024734,
+      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
+      "trips": 8644,
+      "stations": 2765,
       "excludedTrips": 0,
-      "builtOn": "2026-12-31"
+      "builtOn": "2027-01-01"
     },
     "2027-01-01": {
       "file": "sncf-2027-01-01.json",
-      "sha256": "cfb93a4c7a92e6c1ea1e6ccbc9b1e5ea5a5fe617ccb01be9a520cc53d4377f56",
-      "bytes": 1797133,
-      "sourceSha256": "20dbdebc1e1f994715eca8a7af35aa19f13800ac03c759ca87e76414907ebcc5",
-      "trips": 4774,
-      "stations": 2764,
+      "sha256": "2ea484ff1e898f99a2cbd35077b1c097763b80ca5d98abbe5185e8646aacf21d",
+      "bytes": 1832099,
+      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
+      "trips": 4864,
+      "stations": 2765,
       "excludedTrips": 0,
-      "builtOn": "2026-12-31"
+      "builtOn": "2027-01-01"
     },
     "2027-01-02": {
       "file": "sncf-2027-01-02.json",
-      "sha256": "1d49ccea4753aa108a110cd9492cd537a9b5e8b1416178f8d2153e0efc43cfca",
-      "bytes": 2063760,
-      "sourceSha256": "20dbdebc1e1f994715eca8a7af35aa19f13800ac03c759ca87e76414907ebcc5",
-      "trips": 5578,
-      "stations": 2764,
+      "sha256": "2a63dfb5c28e06ab0327773df236d3a02debf39fd64bc2ab17a1c568535905ba",
+      "bytes": 2088064,
+      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
+      "trips": 5621,
+      "stations": 2765,
       "excludedTrips": 0,
-      "builtOn": "2026-12-31"
+      "builtOn": "2027-01-01"
     },
     "2027-01-03": {
       "file": "sncf-2027-01-03.json",
-      "sha256": "825d7e9de9116c0f30e5ac773802705b3ea5258029e6f99d783771099ad1b432",
-      "bytes": 1891996,
-      "sourceSha256": "20dbdebc1e1f994715eca8a7af35aa19f13800ac03c759ca87e76414907ebcc5",
-      "trips": 5093,
-      "stations": 2764,
+      "sha256": "41448669c1f63c13f9d9a8bcbcc5c2308787e69adfdb2b392a6e9624a0ff4088",
+      "bytes": 1893737,
+      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
+      "trips": 5102,
+      "stations": 2765,
       "excludedTrips": 0,
-      "builtOn": "2026-12-31"
+      "builtOn": "2027-01-01"
     },
     "2027-01-04": {
       "file": "sncf-2027-01-04.json",
-      "sha256": "16ce63ee0c6f0a39072fbc118060d09a209d83daf2860a9dce1e129cea9278ec",
-      "bytes": 3315111,
-      "sourceSha256": "20dbdebc1e1f994715eca8a7af35aa19f13800ac03c759ca87e76414907ebcc5",
-      "trips": 9638,
-      "stations": 2764,
+      "sha256": "39ab9d7ac6f2c6f509506fd5a3ffd02659b0eb7dd77b064fda612fd29ef3ea8c",
+      "bytes": 3317517,
+      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
+      "trips": 9650,
+      "stations": 2765,
       "excludedTrips": 0,
-      "builtOn": "2026-12-31"
+      "builtOn": "2027-01-01"
     },
     "2027-01-05": {
       "file": "sncf-2027-01-05.json",
-      "sha256": "5fe77ff371499d482d7fdd9bd0df295d1e28969c08bf095aabda84c9c6c228da",
-      "bytes": 3344327,
-      "sourceSha256": "20dbdebc1e1f994715eca8a7af35aa19f13800ac03c759ca87e76414907ebcc5",
+      "sha256": "933b5f511d33d73e8ff57db6d0843f422f1156dc2e669ea55d7683274c30b849",
+      "bytes": 3344381,
+      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
       "trips": 9745,
-      "stations": 2764,
+      "stations": 2765,
       "excludedTrips": 0,
-      "builtOn": "2026-12-31"
+      "builtOn": "2027-01-01"
     },
     "2027-01-06": {
       "file": "sncf-2027-01-06.json",
-      "sha256": "d2dbda4b804706a6c75a4629adf3358ec71254ef75318a0bdacfa1df63750639",
-      "bytes": 3345791,
-      "sourceSha256": "20dbdebc1e1f994715eca8a7af35aa19f13800ac03c759ca87e76414907ebcc5",
+      "sha256": "011011c10515bd6f4e1202ffe3be1615cd32c6a5cace60e7a4b8b57809317981",
+      "bytes": 3345845,
+      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
       "trips": 9749,
-      "stations": 2764,
+      "stations": 2765,
       "excludedTrips": 0,
-      "builtOn": "2026-12-31"
+      "builtOn": "2027-01-01"
     },
     "2027-01-07": {
       "file": "sncf-2027-01-07.json",
-      "sha256": "988084c96a6951e3e5751f074a3362932a6510367d1328cda86bde78eaa047a1",
-      "bytes": 3344791,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9748,
-      "stations": 2762,
+      "sha256": "e1965c0fb1af403b65ffc5e59dd21aeb75561de762d48c04af5013de240cfd1d",
+      "bytes": 3332095,
+      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
+      "trips": 9713,
+      "stations": 2765,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-01"
     },
     "2027-01-08": {
       "file": "sncf-2027-01-08.json",
@@ -462,6 +452,16 @@
       "stations": 2764,
       "excludedTrips": 0,
       "builtOn": "2026-12-31"
+    },
+    "2027-02-13": {
+      "file": "sncf-2027-02-13.json",
+      "sha256": "9b86b3b83794578d7380b97fdd3a06bcde2640070fe2c383915f0aa27145095f",
+      "bytes": 2092235,
+      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
+      "trips": 5692,
+      "stations": 2765,
+      "excludedTrips": 0,
+      "builtOn": "2027-01-01"
     }
   }
 }
