@@ -1,10 +1,10 @@
 # Surveillance des tarifs officiels
 
-Exécution du 01/01/2027. 131 sources suivies, 78 lues.
+Exécution du 02/01/2027. 162 sources suivies, 81 lues.
 
 ## Sources modifiées, à relire
 
-- https://eboutique.tisseo.fr/fr/produits/1-deplacement-pour-tous-occ (depuis le 2027-01-01)
+- https://eboutique.tisseo.fr/fr/produits/1-deplacement-pour-tous-occ (depuis le 2027-01-02)
 - https://tcat.fr/titres-et-tarifs/la-gamme-tarifaire/ (depuis le 2027-01-01)
 - https://www.orizo.fr/ (depuis le 2026-12-29)
 - https://www.reso-m.fr/67-un-tarif-pour-chacun.htm (depuis le 2026-12-31)
@@ -39,7 +39,6 @@ Exécution du 01/01/2027. 131 sources suivies, 78 lues.
 - 2027-01-31 : https://philibert-transport.fr/wp-content/uploads/2017/08/TAM-TARIFS-2026.pdf
 - 2027-01-31 : https://sylvia.saint-die-des-vosges.fr/mon-voyage/nos-tarifs/
 - 2027-01-31 : https://sylvia.saint-die-des-vosges.fr/mon-voyage/nos-tarifs/?ligne=interurbain
-- 2027-01-31 : https://tcat.fr/titres-et-tarifs/la-gamme-tarifaire/
 - 2027-01-31 : https://www.agglo-sarreguemines.fr/transports-urbains-et-suburbains/
 - 2027-01-31 : https://www.auxrmlebus.com/tarifs/
 - 2027-01-31 : https://www.bus-tub.com/titres-tarifs/
@@ -59,6 +58,34 @@ Exécution du 01/01/2027. 131 sources suivies, 78 lues.
 - 2027-01-31 : https://www.reseau-stan.com/titres-tarifs/tous-les-titres
 - 2027-01-31 : https://www.rezo-grandverdun.fr/titres-de-transport/
 - 2027-01-31 : https://www.ritmo.fr/choisir-mon-titre
+- 2027-01-31 : https://www.sncf-connect.com/app/catalogue/description/reseau-orizo
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-agglobus
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-bastibus
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-brevibus
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-bus
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-choletbus
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-dinamo
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-dkbus
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-elios
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-evidence
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-filbleu
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-horizon
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-ibus
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-imagin
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-lagglo-en-bus
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-lib-bus
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-libellus
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-lineotim
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-maybus
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-optymo
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-setram
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-tanlib
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-tic
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-tmm
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-tohm
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-tub
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-twisto
+- 2027-01-31 : https://www.sncf-connect.com/catalogue/description/reseau-vitobus
 - 2027-01-31 : https://www.solea.info/1-voyage-1-heure-solea
 - 2027-01-31 : https://www.taneo-bus.fr/titres-tarifs/tarifs-et-titres-de-transport
 - 2027-01-31 : https://www.trace-colmar.fr/acheter/titres-de-transport/billets-et-abonnements/
@@ -67,12 +94,12 @@ Exécution du 01/01/2027. 131 sources suivies, 78 lues.
 - 2027-01-31 : https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/mobigo-ticket-unitaire/467
 - 2027-01-31 : https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/mobigo-ticket-unitaire/476
 - 2027-01-31 : https://www.viamobigo.fr/fr/titres-et-tarifs/7/Fare/moova-ticket-unite/303
-- 2027-01-31 : ligne 16
 - 2027-01-31 : ligne 17
 - 2027-01-31 : ligne 18
 - 2027-01-31 : ligne 19
 - 2027-01-31 : ligne 20
 - 2027-01-31 : ligne 21
+- 2027-01-31 : ligne 22
 
 ## Sources injoignables depuis le serveur
 
@@ -99,11 +126,38 @@ Exécution du 01/01/2027. 131 sources suivies, 78 lues.
 - https://www.sankeo.com/ : HTTP Error 403: Forbidden
 - https://www.sibra.fr/… : 'ascii' codec can't encode character '\u2026' in position 5: ordinal not in range(128)
 - https://www.sitac.net/billet-1-voyage : HTTP Error 404: Not Found
+- https://www.sncf-connect.com/app/catalogue/description/reseau-orizo : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-agglobus : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-bastibus : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-brevibus : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-bus : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-choletbus : HTTP Error 403: Forbidden
 - https://www.sncf-connect.com/catalogue/description/reseau-cote-bus : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-dinamo : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-dkbus : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-elios : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-evidence : HTTP Error 403: Forbidden
 - https://www.sncf-connect.com/catalogue/description/reseau-evolity : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-filbleu : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-horizon : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-ibus : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-imagin : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-lagglo-en-bus : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-lib-bus : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-libellus : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-lineotim : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-maybus : HTTP Error 403: Forbidden
 - https://www.sncf-connect.com/catalogue/description/reseau-optymo : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-setram : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-tanlib : HTTP Error 403: Forbidden
 - https://www.sncf-connect.com/catalogue/description/reseau-tao : HTTP Error 403: Forbidden
 - https://www.sncf-connect.com/catalogue/description/reseau-tedbus : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-tic : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-tmm : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-tohm : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-tub : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-twisto : HTTP Error 403: Forbidden
+- https://www.sncf-connect.com/catalogue/description/reseau-vitobus : HTTP Error 403: Forbidden
 - https://www.star.fr/ : HTTP Error 403: Forbidden
 - https://www.tcl.fr/sites/default/files/2026-05/TCL_Campagne_Unification_Guide_Tarifaire_Mai2026_W.pdf : HTTP Error 403: Forbidden
 - https://www.tpg.ch/sites/default/files/2026-11/LIT_grille_tarifaire_20261213_20271211.pdf : HTTP Error 403: Forbidden
@@ -132,3 +186,4 @@ Exécution du 01/01/2027. 131 sources suivies, 78 lues.
 - https://www.star-t.fr/titres-abonnements/titres-abonnements
 - https://www.tam-voyages.com/
 - https://www.tangobus.fr/
+- https://www.transbus.org/reseaux/73320.html

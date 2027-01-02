@@ -11,8 +11,8 @@
  },
  "https://eboutique.tisseo.fr/fr/produits/1-deplacement-pour-tous-occ": {
   "a_relire": true,
-  "depuis": "2027-01-01",
-  "empreinte": "03757d5f289c63a7eec1da36936e7e81e0bedf9da1f19c60e5f5014781e71a88"
+  "depuis": "2027-01-02",
+  "empreinte": "672fd528108ca4afa26f1fbe6bac62baeca385acbfa976482189406cbc7dcd57"
  },
  "https://files.tac-mobilites.fr/s3fs-public/documents/Guide%20des%20tarifs%20-%20d%C3%A9cembre%202026_0.pdf": {
   "a_relire": false,
@@ -179,6 +179,11 @@
   "depuis": "2026-12-25",
   "empreinte": "a8f6790cd973478b1278974f248bdf3be61b0c8e899108a45c3981478a5bda69"
  },
+ "https://www.atmb.com/telepeage-tarifs/les-tarifs-au-tunnel-du-mont-blanc-pour-les-vehicules-legers/": {
+  "a_relire": false,
+  "depuis": "2027-01-02",
+  "empreinte": "e57cf99e5cbde4d72be609e4b1b4b82a12db3aef4a671f1a39072df65a3c829c"
+ },
  "https://www.atmb.com/telepeage-tarifs/tarifs-peage-autoroute-blanche-a40-vehicules-legers/": {
   "a_relire": false,
   "depuis": "2026-12-25",
@@ -253,6 +258,11 @@
   "a_relire": false,
   "depuis": "2026-12-25",
   "empreinte": "dd47bbb03e7a287bf6a76c65ab9571de311b6a486583fa8d0d5e5bd288e66a13"
+ },
+ "https://www.laregionvoustransporte.fr/actualites/du-nouveau-sur-votre-reseau-en-isere-au-1er-janvier-2027/": {
+  "a_relire": false,
+  "depuis": "2027-01-02",
+  "empreinte": "12c437ea5dc97f9fa9dac8cb690d232b2f699a29de45894203c19d959e0e72a5"
  },
  "https://www.laregionvoustransporte.fr/cars-region/cars-region-de-la-loire/infos-et-services-cars-region-de-la-loire/titres-et-tarifs-loire/": {
   "a_relire": false,
@@ -358,6 +368,11 @@
   "a_relire": false,
   "depuis": "2026-12-25",
   "empreinte": "dc458e2878cb20eef7ab0450e0cde7d7114ac77e4c590a1562a4cb574f6f3478"
+ },
+ "https://www.sftrf.fr/wp-content/uploads/2026/12/Tarifs_tunnel_2027_FR.pdf": {
+  "a_relire": false,
+  "depuis": "2027-01-02",
+  "empreinte": "800c2b6f3e9e1249284c49c6bd9b90413c92b4d3eba11d70a221cbc2ba847f7f"
  },
  "https://www.sibra.fr/app/uploads/2026/07/Reglement_BUS_CARS_CGV_01072026_3.pdf": {
   "a_relire": false,

@@ -1,20 +1,22 @@
 # Rafraîchissement des réseaux importés
 
-Exécution du 01/01/2027 20:59 (UTC).
+Exécution du 02/01/2027 08:28 (UTC).
 
-actualisé : 24 · inchangé : 322 · conservé : 10 · manuel : 39
+actualisé : 155 · inchangé : 189 · conservé : 12 · manuel : 39
 
 ## Ancien fichier conservé
 
-- `bretagne-auraybus` : aucune agence correspondante (motif '^(?:auray\\ bus\\ \\(auray\\))$' ; agences présentes : Ar Bus (Communauté de Communes du Pays de Landerneau-Daoulas), Belle Île Bus (Belle île en mer), Bibus (Bres
+- `bretagne-auraybus` : aucune agence correspondante (motif '^(?:auray\\ bus\\ \\(auray\\))$' ; agences présentes : (agency.txt vide ou absent))
 - `bretagne-distribus-lamballe` : agence trouvée mais aucune course
 - `envibus-antibes` : source injoignable ou illisible : <urlopen error timed out>
 - `fluo-grand-est` : source injoignable ou illisible : HTTP Error 403: Forbidden
 - `idfm-idfm-operator-1047-route-idfm-c02469` : agence trouvée mais aucune course
-- `jvmalin-linead-dreux` : aucune agence correspondante (motif '^(?:linead\\ \\(dreux\\))$' ; agences présentes : (agency.txt vide ou absent))
+- `idfm-idfm-operator-1057` : agence trouvée mais aucune course
+- `jvmalin-linead-dreux` : aucune agence correspondante (motif '^(?:linead\\ \\(dreux\\))$' ; agences présentes : Agglobus (Bourges), Amelys (Montargis), Azalys (Blois), Fil Bleu (Tours), Filibus (Chartres), HORIZON (CHATEAUROU
 - `mistral-telepherique-faron` : aucune course dans les 14 prochains jours
 - `palm-a-la-demande` : les tarifs publiés disparaîtraient
-- `pdl-tul-laval` : aucune agence correspondante (motif '^(?:tul)$' ; agences présentes : Aléop Lignes Express régionales, Aléop TER, Aléop Yeu-Continent, Aléop en Loire-Atlantique, Aléop en Maine-et-Loire, Aléop en Maye
+- `pdl-heoh-clisson` : agence trouvée mais aucune course
+- `pdl-tul-laval` : aucune agence correspondante (motif '^(?:tul)$' ; agences présentes : (agency.txt vide ou absent))
 - `reseau-interurbain-mobigo` : source injoignable ou illisible : <urlopen error timed out>
 
 ## À suivre à la main
@@ -61,27 +63,158 @@ actualisé : 24 · inchangé : 322 · conservé : 10 · manuel : 39
 
 ## Actualisés
 
-- `cff` : 1 lignes, 61 courses
-- `jvmalin-agglobus-bourges` : 101 lignes, 3932 courses
-- `jvmalin-amelys-montargis` : 26 lignes, 1603 courses
-- `jvmalin-azalys-blois` : 72 lignes, 2290 courses
-- `jvmalin-filibus-chartres` : 80 lignes, 11015 courses
-- `jvmalin-horizon-chateauroux` : 14 lignes, 1069 courses
-- `jvmalin-le-bus-amboise` : 1 lignes, 16 courses
-- `jvmalin-move-vendomois` : 11 lignes, 640 courses
-- `jvmalin-nosbus-nogent` : 3 lignes, 148 courses
-- `jvmalin-remi-18` : 11 lignes, 921 courses
-- `jvmalin-remi-28` : 27 lignes, 1014 courses
-- `jvmalin-remi-36` : 11 lignes, 1539 courses
-- `jvmalin-remi-37` : 26 lignes, 734 courses
-- `jvmalin-remi-41` : 28 lignes, 997 courses
-- `jvmalin-tigr-issoudun` : 4 lignes, 3 courses
-- `jvmalin-vib-vierzon` : 8 lignes, 235 courses
-- `neobus` : 1 lignes, 166 courses
-- `reseau-interurbain-fluo-grand-est-aube-10` : 12 lignes, 144 courses
-- `reseau-interurbain-fluo-grand-est-haute-marne-52` : 198 lignes, 569 courses
-- `reseau-interurbain-fluo-grand-est-moselle-57` : 423 lignes, 2729 courses
-- `reseau-national-trenitalia-france` : 27 lignes, 1054 courses
+- `aleop-ter` : 3 lignes, 84 courses
+- `bretagne-aleop-cotes-armor` : 33 lignes, 941 courses
+- `bretagne-aleop-finistere` : 80 lignes, 2151 courses
+- `bretagne-aleop-ille-et-vilaine` : 22 lignes, 1458 courses
+- `bretagne-aleop-morbihan` : 18 lignes, 524 courses
+- `bretagne-arbus-landerneau` : 6 lignes, 195 courses
+- `bretagne-bibus-brest` : 67 lignes, 7252 courses
+- `bretagne-coralie-concarneau` : 42 lignes, 541 courses
+- `bretagne-guingamp-paimpol` : 6 lignes, 195 courses
+- `bretagne-izilo-lorient` : 132 lignes, 3471 courses
+- `bretagne-kiceo-vannes` : 199 lignes, 2579 courses
+- `bretagne-lineotim-morlaix` : 8 lignes, 334 courses
+- `bretagne-lineotim-periurbain` : 10 lignes, 94 courses
+- `bretagne-mat-saint-malo` : 65 lignes, 4643 courses
+- `bretagne-pondibus-pontivy` : 5 lignes, 183 courses
+- `bretagne-qub-quimper` : 60 lignes, 1961 courses
+- `bretagne-riv-ploermel` : 5 lignes, 50 courses
+- `bretagne-surf-fougeres` : 6 lignes, 566 courses
+- `bretagne-tbk-quimperle` : 52 lignes, 391 courses
+- `bretagne-tilt-lannion` : 10 lignes, 173 courses
+- `bretagne-tub-saint-brieuc` : 92 lignes, 1663 courses
+- `bretagne-tudbus-douarnenez` : 9 lignes, 127 courses
+- `hdf-corolis-cars` : 27 lignes, 230 courses
+- `hdf-hopbus-regulier` : 10 lignes, 145 courses
+- `hdf-nord-cambresis` : 28 lignes, 456 courses
+- `idfm-idfm-1046` : 6 lignes, 455 courses
+- `idfm-idfm-1048` : 35 lignes, 1441 courses
+- `idfm-idfm-1049` : 18 lignes, 3507 courses
+- `idfm-idfm-1050` : 33 lignes, 1884 courses
+- `idfm-idfm-1051` : 88 lignes, 4181 courses
+- `idfm-idfm-1052` : 64 lignes, 3060 courses
+- `idfm-idfm-1054` : 53 lignes, 6536 courses
+- `idfm-idfm-1055` : 56 lignes, 6186 courses
+- `idfm-idfm-1056` : 65 lignes, 2021 courses
+- `idfm-idfm-1057` : 46 lignes, 3787 courses
+- `idfm-idfm-1058` : 42 lignes, 937 courses
+- `idfm-idfm-1059` : 47 lignes, 1640 courses
+- `idfm-idfm-1060` : 53 lignes, 6558 courses
+- `idfm-idfm-1061` : 34 lignes, 2115 courses
+- `idfm-idfm-1062` : 19 lignes, 2705 courses
+- `idfm-idfm-1063` : 8 lignes, 2366 courses
+- `idfm-idfm-1064` : 9 lignes, 832 courses
+- `idfm-idfm-1065` : 28 lignes, 14896 courses
+- `idfm-idfm-1068` : 51 lignes, 6949 courses
+- `idfm-idfm-1069` : 22 lignes, 9024 courses
+- `idfm-idfm-1070` : 54 lignes, 1398 courses
+- `idfm-idfm-1071` : 65 lignes, 7019 courses
+- `idfm-idfm-1072` : 47 lignes, 2766 courses
+- `idfm-idfm-1073` : 14 lignes, 840 courses
+- `idfm-idfm-1074` : 50 lignes, 1882 courses
+- `idfm-idfm-1075` : 37 lignes, 986 courses
+- `idfm-idfm-1076` : 66 lignes, 8096 courses
+- `idfm-idfm-1077` : 36 lignes, 6276 courses
+- `idfm-idfm-1078` : 48 lignes, 1403 courses
+- `idfm-idfm-1079` : 16 lignes, 1420 courses
+- `idfm-idfm-1080` : 45 lignes, 7028 courses
+- `idfm-idfm-1081` : 107 lignes, 3203 courses
+- `idfm-idfm-1082` : 32 lignes, 7755 courses
+- `idfm-idfm-1083` : 26 lignes, 941 courses
+- `idfm-idfm-1085` : 2 lignes, 132 courses
+- `idfm-idfm-1086` : 39 lignes, 5535 courses
+- `idfm-idfm-1087` : 62 lignes, 10091 courses
+- `idfm-idfm-1088` : 9 lignes, 1407 courses
+- `idfm-idfm-1089` : 4 lignes, 1156 courses
+- `idfm-idfm-1090` : 20 lignes, 11276 courses
+- `idfm-idfm-1091` : 30 lignes, 14635 courses
+- `idfm-idfm-1092` : 20 lignes, 8884 courses
+- `idfm-idfm-1093` : 18 lignes, 8792 courses
+- `idfm-idfm-1094` : 19 lignes, 16161 courses
+- `idfm-idfm-1095` : 31 lignes, 17042 courses
+- `idfm-idfm-1096` : 38 lignes, 22532 courses
+- `idfm-idfm-1097` : 23 lignes, 17134 courses
+- `idfm-idfm-1098` : 29 lignes, 19023 courses
+- `idfm-idfm-1099` : 41 lignes, 21494 courses
+- `idfm-idfm-1100` : 25 lignes, 17654 courses
+- `idfm-idfm-593` : 2 lignes, 137 courses
+- `idfm-idfm-64` : 37 lignes, 4265 courses
+- `idfm-idfm-71` : 4 lignes, 1581 courses
+- `idfm-idfm-78` : 39 lignes, 3468 courses
+- `idfm-idfm-885` : 22 lignes, 443 courses
+- `idfm-idfm-operator-043` : 3 lignes, 1028 courses
+- `idfm-idfm-operator-100-route-idfm-c01371` : 1 lignes, 5622 courses
+- `idfm-idfm-operator-100-route-idfm-c01372` : 1 lignes, 2338 courses
+- `idfm-idfm-operator-100-route-idfm-c01373` : 1 lignes, 1892 courses
+- `idfm-idfm-operator-100-route-idfm-c01374` : 1 lignes, 3131 courses
+- `idfm-idfm-operator-100-route-idfm-c01375` : 1 lignes, 2402 courses
+- `idfm-idfm-operator-100-route-idfm-c01376` : 1 lignes, 1941 courses
+- `idfm-idfm-operator-100-route-idfm-c01377` : 1 lignes, 2053 courses
+- `idfm-idfm-operator-100-route-idfm-c01378` : 1 lignes, 1732 courses
+- `idfm-idfm-operator-100-route-idfm-c01379` : 1 lignes, 2503 courses
+- `idfm-idfm-operator-100-route-idfm-c01380` : 1 lignes, 1346 courses
+- `idfm-idfm-operator-100-route-idfm-c01381` : 1 lignes, 2050 courses
+- `idfm-idfm-operator-100-route-idfm-c01382` : 1 lignes, 2203 courses
+- `idfm-idfm-operator-100-route-idfm-c01383` : 1 lignes, 3468 courses
+- `idfm-idfm-operator-100-route-idfm-c01384` : 1 lignes, 3206 courses
+- `idfm-idfm-operator-100-route-idfm-c01385` : 1 lignes, 1170 courses
+- `idfm-idfm-operator-100-route-idfm-c01386` : 1 lignes, 1512 courses
+- `idfm-idfm-operator-100-route-idfm-c01387` : 1 lignes, 1629 courses
+- `idfm-idfm-operator-100-route-idfm-c01388` : 1 lignes, 433 courses
+- `idfm-idfm-operator-100-route-idfm-c01389` : 1 lignes, 1389 courses
+- `idfm-idfm-operator-100-route-idfm-c01390` : 1 lignes, 1064 courses
+- `idfm-idfm-operator-100-route-idfm-c01391` : 1 lignes, 1094 courses
+- `idfm-idfm-operator-100-route-idfm-c01679` : 1 lignes, 1028 courses
+- `idfm-idfm-operator-100-route-idfm-c01684` : 1 lignes, 1370 courses
+- `idfm-idfm-operator-100-route-idfm-c01774` : 1 lignes, 626 courses
+- `idfm-idfm-operator-100-route-idfm-c01794` : 1 lignes, 629 courses
+- `idfm-idfm-operator-100-route-idfm-c01795` : 1 lignes, 1300 courses
+- `idfm-idfm-operator-100-route-idfm-c02534` : 1 lignes, 918 courses
+- `idfm-idfm-operator-1042` : 4 lignes, 3607 courses
+- `idfm-idfm-operator-1044` : 15 lignes, 461 courses
+- `idfm-idfm-operator-1047-route-idfm-c02344` : 1 lignes, 351 courses
+- `idfm-idfm-operator-1047-route-idfm-c02529` : 1 lignes, 627 courses
+- `idfm-idfm-operator-1054` : 5 lignes, 846 courses
+- `idfm-idfm-operator-1055-route-idfm-c02896` : 1 lignes, 28 courses
+- `idfm-idfm-operator-231` : 3 lignes, 58 courses
+- `lignes-d-azur` : 112 lignes, 31916 courses
+- `lio-interurbain-occitanie` : 313 lignes, 5812 courses
+- `pdl-aleop-ler` : 7 lignes, 265 courses
+- `pdl-aleop-loire-atlantique` : 29 lignes, 1404 courses
+- `pdl-aleop-maine-et-loire` : 35 lignes, 723 courses
+- `pdl-aleop-mayenne` : 37 lignes, 605 courses
+- `pdl-aleop-sarthe` : 18 lignes, 530 courses
+- `pdl-aleop-vendee` : 12 lignes, 140 courses
+- `pdl-brevibus` : 3 lignes, 76 courses
+- `pdl-choletbus` : 19 lignes, 1386 courses
+- `pdl-illygo` : 9 lignes, 196 courses
+- `pdl-impulsyon-la-roche` : 20 lignes, 1750 courses
+- `pdl-irigo-angers` : 104 lignes, 5123 courses
+- `pdl-oleane-les-sables` : 14 lignes, 362 courses
+- `pdl-reso-sable` : 3 lignes, 74 courses
+- `pdl-sovetours` : 2 lignes, 33 courses
+- `pdl-yceo-saint-nazaire` : 123 lignes, 1026 courses
+- `reseau-interurbain-pas-de-calais-62` : 36 lignes, 1157 courses
+- `reseau-interurbain-savoie-73` : 26 lignes, 890 courses
 - `reseau-paco` : 14 lignes, 46 courses
-- `ter` : 10 lignes, 1377 courses
-- `tmr-sa` : 1 lignes, 22 courses
+- `reseau-scolaire-interurbain-zou` : 526 lignes, 3339 courses
+- `reseau-urbain-axo` : 24 lignes, 885 courses
+- `reseau-urbain-et-tad-zonal-libellule` : 2 lignes, 26 courses
+- `reseau-urbain-ginko` : 181 lignes, 17174 courses
+- `reseau-urbain-hopla` : 2 lignes, 30 courses
+- `reseau-urbain-le-bus` : 5 lignes, 310 courses
+- `reseau-urbain-lib-bus` : 9 lignes, 248 courses
+- `reseau-urbain-passthelle-bus` : 2 lignes, 93 courses
+- `reseau-urbain-pays-des-ecrins` : 6 lignes, 132 courses
+- `reseau-urbain-sablons-bus` : 5 lignes, 136 courses
+- `reseau-urbain-stas` : 83 lignes, 25179 courses
+- `savoie-s61` : 26 lignes, 890 courses
+- `savoie-s62` : 26 lignes, 890 courses
+- `savoie-s82-s83` : 26 lignes, 890 courses
+- `tadao-lens` : 318 lignes, 9607 courses
+- `ter` : 10 lignes, 1259 courses
+- `zou-express-paca` : 23 lignes, 645 courses
+- `zou-intermetropole` : 1 lignes, 1819 courses
+- `zou-proximite-paca` : 135 lignes, 3604 courses
+- `zou-ter` : 35 lignes, 1768 courses
