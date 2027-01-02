@@ -62,13 +62,15 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
   };
   window.CP_CARTE_SNCF = () => carte;
   window.CP_CARTES_SNCF = day => Hub.activeSncfCardCodes(cartes,day);
-  let mappyUnavailable = false, quoteDeadline=stopAt;
+  let mappyUnavailable = false, quoteDeadline=stopAt,activeCote=null;
   const mappyDiag={};
   const countMappy=k=>{if(mappySeul)mappyDiag[k]=(mappyDiag[k]||0)+1;};
-  const mappyQuotes=new Map(), mappyRequests=new Map(), mappyRailOffers=new Map(),mappyObservations=new Map();
+  const mappyQuotes=new Map(), mappyRequests=new Map(), mappyRailOffers=new Map(),mappyObservations=new Map(),pendingObservations=new Map();
+  const recordObservation=(localKey,cote)=>{const o=pendingObservations.get(localKey);if(o&&['aller','retour','jonction'].includes(cote)&&mappyObservations.size<12)mappyObservations.set(cote+'|'+o.key,{...o,cote});};
   const railKey=leg=>{const key=Hub.mappyQuoteKey(leg);return key?JSON.stringify([key,Hub.pt(leg.fromPoint),Hub.pt(leg.toPoint)]):null;};
   window.CP_MAPPY_QUOTE = async leg => {
     countMappy('quoteInvocations');
+    const coteObservation=activeCote;
     if(leg.mode!=='Train'){countMappy('quoteNotRail');return null;}
     const parts = value => {
       const d=new Date(value);if(!Number.isFinite(d.getTime()))return null;
@@ -85,7 +87,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
     const originPoint=Hub.pt(leg.fromPoint),destinationPoint=Hub.pt(leg.toPoint);
     const localKey=railKey(leg);
     if(mappyQuotes.has(localKey)){countMappy('quoteCacheHits');return mappyQuotes.get(localKey);}
-    if(mappyRequests.has(localKey)){countMappy('quoteDeduplicated');return mappyRequests.get(localKey);}
+    if(mappyRequests.has(localKey)){countMappy('quoteDeduplicated');return mappyRequests.get(localKey).then(q=>{recordObservation(localKey,coteObservation);return q;});}
     const direct=mappyRailOffers.get(localKey),now=Date.now();
     if(Hub.validMappyQuote(direct)&&Number.isFinite(direct.observedAt)&&direct.observedAt<=now&&now-direct.observedAt<3*3600000){
       const record={key,cents:direct.cents,source:'mappy',cardCode:null,observedAt:direct.observedAt};
@@ -102,7 +104,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
           if(o?.kind==='mappy_timetable_observation'&&o.priceVerified===false&&Number.isSafeInteger(o.observedCents)&&o.observedCents>0&&Number.isFinite(o.observedAt)&&o.observedAt<=Date.now()&&Date.now()-o.observedAt<3*3600000&&o.date===dep.date&&o.departure===dep.time&&o.arrival===arr.time&&['correlated_unique','ambiguous'].includes(o.viaStatus)&&mappyObservations.size<12){
             // Store separately; never insert into mappyQuotes or the fare total.
             const canonicalKey=Hub.mappyQuoteKey({...leg,from:o.origin,to:o.destination,via:[o.requestedVia]});
-            if(canonicalKey)mappyObservations.set(canonicalKey,{...o,key:canonicalKey});
+            if(canonicalKey&&pendingObservations.size<12)pendingObservations.set(localKey,{...o,key:canonicalKey});
             countMappy('quoteTimetableObservation');
           }
           countMappy('quoteNoMatch');return null;
@@ -118,7 +120,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
         mappyQuotes.set(localKey,record);return record;
       }catch(_){countMappy('quoteFetchError');return null;}
     })();
-    mappyRequests.set(localKey,promise);return promise;
+    mappyRequests.set(localKey,promise);return promise.then(q=>{recordObservation(localKey,coteObservation);return q;});
   };
   for (const cote of ['origin', 'destination']) {
     try { const r = await G.chercherPoint(m, cote, u => fetch(u)); if (r && r.trouve) G.POINTS[r.cle] = r.point; } catch (_) { }
@@ -218,6 +220,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
   }
   for (const t of tasks) {
     const cote = t.label.toLowerCase(), v = vues.get(t.label), all = v ? Hub.trajetsEnregistres(v) : [];
+    activeCote=cote;
     const trajets=all.filter(j=>{
       const direct=j.source==='SNCF · Mappy'||j.sources?.includes('SNCF · Mappy');
       if(!mappyRouteActif||!direct)return true;

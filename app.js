@@ -3341,7 +3341,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       if(!Object.entries(r.first).every(([k,v])=>k==='external_id'?String(first[k])===v:same(first[k],v))||!Object.entries(r.second).every(([k,v])=>k==='external_id'?String(second[k])===v:same(second[k],v)))return null;
       const h=domicileRenta(); if(!h||!Number.isFinite(h.lat)||Math.abs(h.lat-r.home.lat)>0.005||Math.abs((h.lon??h.lng)-r.home.lng)>0.005)return null;
       if(!same(r.carte,window.CP_CARTE_SNCF?.())||!same(r.cartes,Array.isArray(etat.reglages?.cartes_sncf)?etat.reglages.cartes_sncf:null)||r.marche!==limitesAcces().pied||!same(r.trottinette,trotSession()))return null;
-      return c;
+      return {...c,mappyObservations:(b.mappyObservations||[]).filter(o=>o.cote==='jonction')};
     } catch (_) {return null;}
   }
   // Ce que le téléphone a cherché passe devant, le serveur complète les côtés qu'il n'a pas.
@@ -3544,8 +3544,40 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     return CALC.fraisNonRembourses([['transports', manque ? (x.nonCouvert || null) : x.nonCouvert || 0],
       ['péage', r.peageAbsent ? null : r.peageCharge || 0], ['carburant', r.carburantACharge ? null : 0]]);
   }
+  // A timetable observation is a displayed alternative, never a priced ticket or a net input.
+  function mappyObservationRows(billets, now=Date.now()) {
+    const seen=new Set(), out=[];
+    for(const o of Array.isArray(billets?.mappyObservations)?billets.mappyObservations:[]){
+      if(o?.kind!=='mappy_timetable_observation'||o.priceVerified!==false||!Number.isSafeInteger(o.observedCents)||o.observedCents<=0||
+         !Number.isFinite(o.observedAt)||o.observedAt>now||now-o.observedAt>=3*3600000||
+         !['correlated_unique','ambiguous'].includes(o.viaStatus)||!['aller','retour','jonction',undefined].includes(o.cote)||
+         !/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')||![o.departure,o.arrival].every(t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t||''))||o.departure>=o.arrival||
+         ![o.origin,o.destination,o.requestedVia].every(s=>typeof s==='string'&&s.trim()&&s.length<=160)||
+         !Array.isArray(o.candidateStations)||!o.candidateStations.length||o.candidateStations.length>30||
+         !o.candidateStations.every(s=>typeof s==='string'&&s.trim()&&s.length<=160)||!o.candidateStations.includes(o.requestedVia))continue;
+      if(o.viaStatus==='correlated_unique'&&o.candidateStations.length!==1)continue;
+      if(o.viaStatus==='ambiguous'&&o.candidateStations.length<2)continue;
+      const k=JSON.stringify([o.cote,o.origin,o.destination,o.date,o.departure,o.arrival,o.requestedVia,o.observedCents]);
+      if(seen.has(k))continue;seen.add(k);
+      out.push(o);if(out.length>=12)break;
+    }
+    return out;
+  }
+  function mappyObservationsHtml(billets, compact=false, now=Date.now()){
+    const rows=mappyObservationRows(billets,now);
+    if(!rows.length)return '';
+    const tag=compact?'span':'div';
+    const direction={aller:'Aller',retour:'Retour',jonction:'Jonction'};
+    return '<'+tag+' class="rentaNote rentaManque">💶 Offres Mappy observées · plein tarif · non confirmées, hors calcul du net</'+tag+'>'+
+      rows.slice(0,compact?2:12).map(o=>{
+        const date=o.date.slice(8,10)+'/'+o.date.slice(5,7)+'/'+o.date.slice(0,4);
+        const label=(direction[o.cote]?direction[o.cote]+' · ':'')+o.origin+' → '+o.destination+' · '+date+' '+o.departure+'–'+o.arrival+' · '+euros(o.observedCents/100)+' · '+(o.viaStatus==='ambiguous'?'Correspondances possibles : '+o.candidateStations.join(', '):'Horaire recoupé via '+o.requestedVia)+' (billet à confirmer)';
+        return '<'+tag+' class="rentaNote">'+esc(label)+'</'+tag+'>';
+      }).join('')+(compact&&rows.length>2?'<span class="rentaNote doux">Autres offres dans la fiche.</span>':'');
+  }
   function tuilesRenta(x, m, r) {
-    if (!x.connu) return '';
+    const observations=m?mappyObservationsHtml(billetsDuServeur(m),true):'';
+    if (!x.connu) return observations;
     const nets = m ? netsMission(m, r, x) : null;
     const noteIndicative = x.tarifsIndicatifs ? '<span class="rentaNote rentaManque">Net indicatif : tarif transport à confirmer.</span>' : '';
     if (nets) {
@@ -3553,7 +3585,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const t = (c, nom) => { const e = c.estime; return '<span class="misTuile ' + (e.net <= 0 || c.interdit ? 'ko' : e.borne === 'mieux' ? 'attente' : rentableOk(e) ? 'ok' : 'ko') + '"><b>' + esc(euros(e.net)) + '</b><small>' + esc((PREFIXE_NET[e.borne] + nom).trim()) + (e.parHeure != null ? ' · ' + esc(euros(e.parHeure)) + '/h' : '') + '</small></span>'; };
       const liste = f => cols.map(([nom, c]) => nom + ' ' + f(c)).join(' · ');
       const trous = [nets.avec.estime.transportsIncomplets && 'transports', nets.avec.estime.peage == null && 'péage', nets.avec.estime.carburant == null && 'carburant'].filter(Boolean);
-      return noteIndicative + '<span class="rentaNote doux">Tous frais déduits : ' + esc(liste(c => euros(c.estime.total))) + '</span><span class="misTuiles">' + cols.map(([nom, c]) => t(c, c.interdit ? '⚠️ sans péage non toléré' : nom)).join('') + '</span>' +
+      return observations + noteIndicative + '<span class="rentaNote doux">Tous frais déduits : ' + esc(liste(c => euros(c.estime.total))) + '</span><span class="misTuiles">' + cols.map(([nom, c]) => t(c, c.interdit ? '⚠️ sans péage non toléré' : nom)).join('') + '</span>' +
         (nets.avec.estime.recettes != null ? '' : '<span class="rentaNote doux">Après remboursements : ' + esc(liste(c => euros(c.net))) + '</span>') + (m && (liees(m).avant || liees(m).apres) ? '<span class="rentaNote doux">🔗 Transport réduit : liaison avec une mission acceptée.</span>' : '') + (trous.length ? '<span class="rentaNote">Non chiffré : ' + esc(trous.join(', ')) + '.</span>' : '');
     }
     const cls = x.net <= 0 ? 'ko' : x.borne === 'mieux' ? 'attente' : rentableOk(x) ? 'ok' : 'ko';
@@ -3562,14 +3594,16 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     if (x.parHeure != null) t.push(tuile(euros(x.parHeure) + '/h', PREFIXE_NET[x.parHeureBorne] + 'par heure'));
     const note = x.rembourse && x.manquants.some(k => !['peage', 'carburant'].includes(k)) ? 'Transports remboursés par Hiflow' : x.manquants.length ? manqueTexte(x)
       : x.rembourse ? 'Transports remboursés par Hiflow' : (x.devis?.transports != null ? 'Transports du devis : ' : 'Transports au prix trouvé : ') + euros(x.transports);
-    return noteIndicative + (r ? '<span class="rentaNote doux">Non remboursé : ' + esc(nonRembourseSimple(r, x).texte) + '</span>' : '') + '<span class="misTuiles">' + t.join('') + '</span><span class="rentaNote' + (x.manquants.length && !x.rembourse ? '' : ' doux') + '">' + esc(note) + '</span>';
+    return observations + noteIndicative + (r ? '<span class="rentaNote doux">Non remboursé : ' + esc(nonRembourseSimple(r, x).texte) + '</span>' : '') + '<span class="misTuiles">' + t.join('') + '</span><span class="rentaNote' + (x.manquants.length && !x.rembourse ? '' : ' doux') + '">' + esc(note) + '</span>';
   }
   function blocRenta(m, r, frais, dv, depuis) {
-    if (!r.connu) return '<div id="rentaFiche">' + bk('bkRen', 'RENTABILITÉ', '<div class="doux">Prix non connu.</div>') + '</div>';
+    const observations=depuis?'':mappyObservationsHtml(billetsDuServeur(m));
+    if (!r.connu) return '<div id="rentaFiche">' + bk('bkRen', 'RENTABILITÉ', '<div class="doux">Prix non connu.</div>'+observations) + '</div>';
     const x = rentaReelle(m, r, depuis);
     const row = (a, b, c) => '<div class="rd' + (c ? ' ' + c : '') + '"><span>' + a + '</span><span>' + b + '</span></div>';
     const L = [];
     if(x.tarifsIndicatifs) L.push('<div class="rentaNote rentaManque">Net indicatif : tarif transport à confirmer.</div>');
+    if(observations)L.push(observations);
     // 31/12/2026 (Laurent, captures « Résumé de votre devis ») : devis accepté repris ligne par ligne, comme sur Hiflow.
     const detaille = x.devis?.complet ? x.devis : null;
     if (dv) L.push('<div class="petit">📄 Montants de ton devis Hiflow n° ' + esc(dv.n) + ' (' + (dv.accepte ? 'accepté' : 'envoyé, en attente') + ')' + (dv.total != null ? ' — total ' + esc(euros(dv.total)) : '') + '</div>');
@@ -4185,6 +4219,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
             const euros=n=>Number.isSafeInteger(n)?(n/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}):'non confirmé';
             p.textContent='Comparaison serveur : direct '+euros(c.directCents)+' · via domicile '+euros(c.viaHomeCents)+' · économie '+euros(c.economieTransportCents)+' · marche '+(c.directWalkMeters??'inconnue')+' m'+(c.directWalkEligible===false?' (plafond dépassé)':'')+' · hors nuitées et frais de mission';
             path.after(p);
+            const observations=mappyObservationsHtml(c);
+            if(observations)p.insertAdjacentHTML('afterend',observations);
           });
         }
         if(typeof pliable==='function')pliable(section,heading);

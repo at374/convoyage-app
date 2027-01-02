@@ -213,6 +213,7 @@ async function main() {
             connues.set(m.platform+'|'+m.external_id,{signature:sig,billets,calcule_le:new Date().toISOString()});
             collectMappy('missions',billets);
             bilan.mappy.quotesMissions+=(billets.mappyQuotes||[]).length;
+            bilan.mappy.observationsMissions=(bilan.mappy.observationsMissions||0)+(billets.mappyObservations||[]).length;
             bilan.calculees++; if (billets.aller || billets.retour) bilan.avecPrix++;
             const {junctionTicket: normaliserBillet}=require('./junction-ticket.cjs');
             const allerVerifie=normaliserBillet(billets.aller).verified, retourVerifie=normaliserBillet(billets.retour).verified;
@@ -273,6 +274,7 @@ async function main() {
                 if(!response.ok)throw Error('junction write '+response.status);
                 collectMappy('jonctions',billets);
                 bilan.mappy.quotesJonctions+=(billets.mappyQuotes||[]).length;
+                bilan.mappy.observationsJonctions=(bilan.mappy.observationsJonctions||0)+(billets.mappyObservations||[]).length;
                 bilan.jonctions=(bilan.jonctions||0)+1;
               } catch (_) {bilan.erreursJonctions=(bilan.erreursJonctions||0)+1;await jp.close().catch(()=>{});if(Date.now()>limiteCompte-200000)break outer;jp=await ouvrir();}
             }

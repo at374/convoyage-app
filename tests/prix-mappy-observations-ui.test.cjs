@@ -1,0 +1,18 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const app=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8');
+const start=app.indexOf('  function mappyObservationRows('),end=app.indexOf('  function tuilesRenta(',start);
+assert.ok(start>0&&end>start);
+const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const ctx=vm.createContext({esc,euros:n=>n.toFixed(2).replace('.',',')+' €'});
+vm.runInContext(app.slice(start,end)+';this.render=mappyObservationsHtml;this.read=mappyObservationRows;',ctx);
+const now=Date.now(),base={kind:'mappy_timetable_observation',priceVerified:false,observedCents:3490,observedAt:now,date:'2027-01-05',departure:'07:43',arrival:'09:52',origin:'Annecy',destination:'Lyon Part Dieu',requestedVia:'Aix-les-Bains le Revard',candidateStations:['Aix-les-Bains le Revard'],viaStatus:'correlated_unique',cote:'jonction'};
+const render=(o,compact=false)=>ctx.render({mappyObservations:[o]},compact,now);
+const html=render(base);assert.match(html,/34,90 €/);assert.match(html,/Jonction/);assert.match(html,/plein tarif/);assert.match(html,/hors calcul du net/);assert.match(html,/Aix-les-Bains/);
+for(const bad of [{priceVerified:true},{observedAt:now-10800000},{observedAt:now+1},{observedCents:0},{date:'invalid'},{departure:'10:00'},{candidateStations:[]},{viaStatus:'confirmed'},{cote:'invalide'},{candidateStations:['Chambéry']}])assert.equal(render({...base,...bad}),'');
+const ambiguous=render({...base,viaStatus:'ambiguous',candidateStations:[base.requestedVia,'Chambéry']});assert.match(ambiguous,/Correspondances possibles/);assert.match(ambiguous,/Chambéry/);
+assert.match(render({...base,origin:'<img src=x>'}),/&lt;img src=x&gt;/);
+assert.equal(ctx.read({mappyObservations:[base,base]},now).length,1);
+assert.match(ctx.render({mappyObservations:[base,{...base,cote:'aller'},{...base,cote:'retour'}]},true,now),/Autres offres dans la fiche/);
+assert.equal(ctx.render({mappyQuotes:[base]},false,now),'');
+console.log('Mappy mission observation display regressions passed');

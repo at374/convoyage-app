@@ -1,0 +1,46 @@
+name: Mappy GTFS mission observations (read only)
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/mappy-train-diagnostic]
+    paths:
+      - '.github/workflows/mappy-gtfs-missions.yml'
+      - 'tests/prix-mappy-observations-ui.test.cjs'
+permissions:
+  contents: read
+jobs:
+  mission-diagnostic:
+    if: github.ref == 'refs/heads/test/mappy-train-diagnostic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate mission display and timetable isolation
+        run: |
+          node --check app.js
+          node --check server/prix-serveur/page.js
+          node --check server/prix-serveur/run.cjs
+          node tests/prix-mappy-observations-ui.test.cjs
+          node server/prix-serveur/test-mappy-gtfs.cjs
+      - name: Download public SNCF GTFS (no fares)
+        run: curl --fail --location --retry 2 --max-time 180 -o /tmp/sncf-gtfs.zip 'https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip'
+      - name: Install Playwright
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Read-only filtered mission diagnostic (aggregate counts only)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          PRIX_GTFS_ARCHIVE: /tmp/sncf-gtfs.zip
+          PRIX_LECTURE_SEULE: '1'
+          PRIX_MAPPY_ACTIF: '1'
+          PRIX_MAPPY_SEUL: '1'
+          PRIX_MAPPY_MISSIONS: '1'
+          PRIX_DUREE_MS: '360000'
+        run: node server/prix-serveur/run.cjs
