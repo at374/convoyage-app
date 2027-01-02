@@ -1,7 +1,7 @@
 {
   "operator": "alsa",
   "file": "national-alsa-france.zip",
-  "sha256": "65737a9c05ba789a133d5122a230ce0141362958aca4f5bb5c800ae64c21dbee",
+  "sha256": "9e777d600e2e778847e6465273ec9364dc1630d8f0d1acac613badfb6643fa71",
   "bytes": 11152,
   "bounds": [
     41.3,
