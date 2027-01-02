@@ -35,7 +35,12 @@ function createMappyCache({searcher=searchMappyExact,rows=stations,clock=Date.no
   if(info?.originMethod==='alias'||info?.destinationMethod==='alias')count(stats,'resolvedByAlias');
   const now=clock(),target=info?.target,prior=exactCached(target,now);
   if(prior){count(stats,'reusedOffers');return Promise.resolve([prior]);}
-  const key=JSON.stringify([args.origin,args.destination,args.date,args.time]);
+  // Different exact targets can share the same access window (notably 00:00).
+  // Do not let an empty/partial answer for one train suppress the other
+  // train's target-specific closer-window search. Exact offers are still
+  // pooled independently by exactCached, including across search windows.
+  const key=JSON.stringify([args.origin,args.destination,args.date,args.time,target?
+   [target.originUic,target.destinationUic,target.departure,target.arrivalTime,target.connections,target.via]:null]);
   const clientBudget=Number.isFinite(a.budgetMs)?Math.max(0,Math.floor(a.budgetMs)):maxRequestMs;
   const budget=Math.min(maxRequestMs,clientBudget),deadline=now+budget;
   const old=entries.get(key);
@@ -57,9 +62,9 @@ function createMappyCache({searcher=searchMappyExact,rows=stations,clock=Date.no
    if(started-now>maxQueueMs){count(stats,'queueExpired');return [];}
    if(deadline-started<minSearchMs){count(stats,'budgetTooShort');return [];}
    let completedAttempts=0,attemptErrors=0;
-   const search=async(query)=>{
+   const search=async(query,searchDeadline=deadline)=>{
     count(stats,'searches');
-    const found=await searcher(browser,{...query,...(target?{targetTrain:target}:{})},{rows,deadlineMs:deadline,onAttempt:x=>{
+    const found=await searcher(browser,{...query,...(target?{targetTrain:target}:{})},{rows,deadlineMs:searchDeadline,onAttempt:x=>{
      count(stats,'stationAttempts');
      if(x.error){attemptErrors++;count(stats,x.timedOut?'deadlineExpired':'stationAttemptErrors');}
      else {completedAttempts++;if(!x.observed?.length)count(stats,'noPublicOffers');else if(!x.accepted)count(stats,'otherStations');}
@@ -72,26 +77,31 @@ function createMappyCache({searcher=searchMappyExact,rows=stations,clock=Date.no
     count(stats,'exactStationOffers',offers.length);
     return offers;
    };
-   let offers=await search(args);
-   // Mappy may display only a few trains per search window. If the stations
-   // are correct but the requested departure is absent, try once 10 minutes
-   // before the exact departure, preserving the original ticket identity.
-   // No retry for an already observed matching connection without a proven via.
+   const [h,m]=a.time.split(':').map(Number),minute=Math.max(0,h*60+m-10);
+   const closerTime=String(Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0');
+   const differentWindow=!!target&&closerTime!==args.time;
+   // Preserve the first UI/manual-station fallbacks when time is short,
+   // but reserve one usable public search when the request allows both.
+   const reserve=differentWindow&&deadline-started>=2*minSearchMs+10000?minSearchMs:0;
+   let offers=[],firstError=null,closerError=null,triedCloser=false;
+   try{offers=await search(args,deadline-reserve);}
+   catch(e){firstError=e;attemptErrors++;count(stats,'firstWindowErrors');}
+   // A valid but empty primary window can also miss the exact departure.
+   // Never retry merely to relabel an already observed unresolved connection.
    const observedSameTimes=target&&offers.some(o=>o.departure===target.departure&&o.arrivalTime===target.arrivalTime&&o.connections===target.connections);
-   if(target&&offers.length&&!matchFareByUic(offers,target)&&!observedSameTimes){
-    const [h,m]=a.time.split(':').map(Number),minute=Math.max(0,h*60+m-10);
-    const time=String(Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0');
-    if(time!==args.time&&deadline-clock()>=minSearchMs){
-     count(stats,'closerWindowAttempts');
-     try{
-      const later=await search({...args,time});
-      if(matchFareByUic(later,target))count(stats,'closerWindowMatches');
-      offers=[...later,...offers];
-     }catch(_){count(stats,'closerWindowErrors');}
-    }
+   const closerNeeded=differentWindow&&!matchFareByUic(offers,target)&&!observedSameTimes;
+   if(closerNeeded&&deadline-clock()>=minSearchMs){
+    count(stats,'closerWindowAttempts');if(!offers.length)count(stats,'emptyWindowRetries');
+    triedCloser=true;
+    try{
+     const later=await search({...args,time:closerTime});
+     if(matchFareByUic(later,target))count(stats,'closerWindowMatches');
+     offers=[...later,...offers];
+    }catch(e){closerError=e;attemptErrors++;count(stats,'closerWindowErrors');}
    }
+   if(!offers.length&&!completedAttempts&&(firstError||closerError))throw firstError||closerError;
    if(offers.length){entry.offers=offers;entry.until=clock()+ttlMs;}
-   else if(completedAttempts>0&&attemptErrors===0&&negativeTtlMs>0){
+   else if(completedAttempts>0&&attemptErrors===0&&negativeTtlMs>0&&(!closerNeeded||triedCloser)){
     // Briefly reuse a completed public response with no exact offer.
     // Not a fare, not a proof of absence of trains, and not persisted.
     // A real quote found in another search always takes precedence.
@@ -151,34 +161,65 @@ if(require.main===module){
   const connStats={},conn=createMappyCache({rows,clock:()=>now,searcher:async()=>[{...offer('06:52','08:53',3490),connections:1}]});
   a.equal(matchRequestedMappyFare(await conn.get(null,req('06:52','08:53',{train:{...r1.train,connections:1,via:['Aix-les-Bains']}}),connStats),{...r1,train:{...r1.train,connections:1,via:['Aix-les-Bains']}},rows),null);
   a.equal(connStats.searches,1);
+  // A completed empty primary window retries closer, reserving its time
+  // budget; the exact ticket identity and public station checks are unchanged.
+  const emptyRetryStats={},emptyWindows=[],emptyDeadlines=[];
+  const emptyRetry=createMappyCache({rows,clock:()=>now,searcher:async(_,q,{deadlineMs,onAttempt})=>{
+   emptyWindows.push(q.time);emptyDeadlines.push(deadlineMs);
+   const found=emptyWindows.length===1?[]:[offer('06:52','08:53',3490)];
+   onAttempt({observed:found,accepted:found.length});return found;
+  }});
+  a.equal(matchRequestedMappyFare(await emptyRetry.get(null,r1,emptyRetryStats),r1,rows).cents,3490);
+  a.deepEqual(emptyWindows,['06:07','06:42']);a.equal(emptyRetryStats.emptyWindowRetries,1);
+  a.equal(emptyDeadlines[1]-emptyDeadlines[0],25000);
+  const retryAfterError=createMappyCache({rows,clock:()=>now,searcher:async(_,q)=>{if(q.time==='06:07')throw Error('timeout');return [offer('06:52','08:53',3490)];}});
+  a.equal(matchRequestedMappyFare(await retryAfterError.get(null,r1,{}),r1,rows).cents,3490);
   // A completed public search may be cached briefly as empty, never as a fare.
   const negativeStats={};let emptyCalls=0,negativeNow=100000;
   const negative=createMappyCache({rows,clock:()=>negativeNow,negativeTtlMs:90000,searcher:async(_,q,{onAttempt})=>{
-   emptyCalls++;onAttempt({observed:[],accepted:0});return emptyCalls===2?[offer('06:52','08:53',3490)]:[];
+   emptyCalls++;onAttempt({observed:[],accepted:0});return emptyCalls===3?[offer('06:52','08:53',3490)]:[];
   }});
   a.deepEqual(await negative.get(null,r1,negativeStats),[]);
-  a.deepEqual(await negative.get(null,r1,negativeStats),[]);a.equal(emptyCalls,1);a.equal(negativeStats.negativeCacheHits,1);
+  a.deepEqual(await negative.get(null,r1,negativeStats),[]);a.equal(emptyCalls,2);a.equal(negativeStats.negativeCacheHits,1);
   negativeNow+=90001;
-  a.equal(matchRequestedMappyFare(await negative.get(null,r1,negativeStats),r1,rows).cents,3490);a.equal(emptyCalls,2);
+  a.equal(matchRequestedMappyFare(await negative.get(null,r1,negativeStats),r1,rows).cents,3490);a.equal(emptyCalls,3);
   // A timeout or incomplete response is never saved as an absence.
   let errors=0;const timeoutStats={};const timeout=createMappyCache({rows,clock:()=>negativeNow,searcher:async(_,q,{onAttempt})=>{
    errors++;onAttempt({error:'timeout',timedOut:true});return [];
   }});
   a.deepEqual(await timeout.get(null,r1,timeoutStats),[]);a.deepEqual(await timeout.get(null,r1,timeoutStats),[]);
-  a.equal(errors,2);a.equal(timeoutStats.negativeCached,undefined);
+  a.equal(errors,4);a.equal(timeoutStats.negativeCached,undefined);
   let mixedCalls=0;const mixed=createMappyCache({rows,clock:()=>negativeNow,searcher:async(_,q,{onAttempt})=>{
    mixedCalls++;onAttempt({observed:[],accepted:0});onAttempt({error:'timeout',timedOut:true});return [];
   }});
-  await mixed.get(null,r1,{});await mixed.get(null,r1,{});a.equal(mixedCalls,2);
+  await mixed.get(null,r1,{});await mixed.get(null,r1,{});a.equal(mixedCalls,4);
   let scope=0;const scoped=createMappyCache({rows,clock:()=>negativeNow,searcher:async(_,q,{onAttempt})=>{scope++;onAttempt({accepted:0,observed:[]});return [];}});
-  await scoped.get(null,r1,{});await scoped.get(null,r2,{});await scoped.get(null,{...r1,destination:'Lyon Perrache'},{});a.equal(scope,3);
+  await scoped.get(null,r1,{});await scoped.get(null,r2,{});await scoped.get(null,{...r1,destination:'Lyon Perrache'},{});a.equal(scope,6);
   // Positive cache from a different window must override the temporary negative.
   let acrossCalls=0;const across=createMappyCache({rows,clock:()=>negativeNow,searcher:async(_,q,{onAttempt})=>{
-   acrossCalls++;onAttempt({accepted:acrossCalls===1?0:2,observed:acrossCalls===1?[]:[{},{}]});
-   return acrossCalls===1?[]:[offer('06:52','08:53',3490),offer('11:23','12:30',3590)];
+   acrossCalls++;onAttempt({accepted:acrossCalls<=2?0:2,observed:acrossCalls<=2?[]:[{},{}]});
+   return acrossCalls<=2?[]:[offer('06:52','08:53',3490),offer('11:23','12:30',3590)];
   }});
   await across.get(null,r1,{});await across.get(null,r2,{});
-  a.equal(matchRequestedMappyFare(await across.get(null,r1,{}),r1,rows).cents,3490);a.equal(acrossCalls,2);
+  a.equal(matchRequestedMappyFare(await across.get(null,r1,{}),r1,rows).cents,3490);a.equal(acrossCalls,3);
+  // Two distinct departures before 00:45 share the initial 00:00 window.
+  // An empty result for the first must not prevent the second's own lookup.
+  const nightA=req('00:20','01:20'),nightB=req('00:30','01:40'),nightCalls=[];
+  const midnight=createMappyCache({rows,clock:()=>negativeNow,searcher:async(_,q,{onAttempt})=>{
+   nightCalls.push([q.targetTrain.departure,q.time]);
+   const found=q.time==='00:20'?[offer('00:30','01:40',1900)]:[];
+   onAttempt({accepted:found.length,observed:found});return found;
+  }});
+  a.deepEqual(await midnight.get(null,nightA,{}),[]);
+  a.equal(matchRequestedMappyFare(await midnight.get(null,nightB,{}),nightB,rows).cents,1900);
+  a.deepEqual(nightCalls.map(c=>c[1]),['00:00','00:10','00:00','00:20']);
+  const shortStats={};let shortCalls=0;
+  const short=createMappyCache({rows,clock:()=>negativeNow,searcher:async(_,q,{onAttempt})=>{
+   shortCalls++;negativeNow+=10000;onAttempt({accepted:0,observed:[]});return [];
+  }});
+  await short.get(null,{...r1,budgetMs:30000},shortStats);
+  await short.get(null,{...r1,budgetMs:30000},shortStats);
+  a.equal(shortCalls,2);a.equal(shortStats.negativeCached,undefined);
   console.log('Mappy cross-window exact-offer cache and bounded queue tests passed');
  })().catch(e=>{console.error(e);process.exitCode=1;});
 }

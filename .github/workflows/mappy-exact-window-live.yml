@@ -1,0 +1,63 @@
+name: Mappy public exact target windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/mappy-train-diagnostic]
+    paths:
+      - '.github/workflows/mappy-exact-window-live.yml'
+      - 'server/prix-serveur/test-mappy-window-live.cjs'
+      - 'server/prix-serveur/mappy-cache.cjs'
+permissions:
+  contents: read
+jobs:
+  public-target:
+    if: github.ref == 'refs/heads/test/mappy-train-diagnostic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - origin: Lyon Perrache
+            destination: Grenoble
+            date: '2027-01-03'
+            departure: '16:57'
+            arrival: '18:39'
+            via: La Verpillière
+          - origin: Annecy
+            destination: Lyon Part Dieu
+            date: '2027-01-05'
+            departure: '10:55'
+            arrival: '12:53'
+            via: ''
+          - origin: Amiens
+            destination: Paris Nord
+            date: '2027-01-03'
+            departure: '08:37'
+            arrival: '09:58'
+            via: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate cache and strict target matching
+        run: |
+          node server/prix-serveur/mappy-cache.cjs
+          node server/prix-serveur/mappy-quote.cjs
+          node --check server/prix-serveur/test-mappy-window-live.cjs
+      - name: Install Playwright
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Check actual public Mappy target
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          PUBLIC_DATE: ${{ matrix.date }}
+          ORIGIN: ${{ matrix.origin }}
+          DESTINATION: ${{ matrix.destination }}
+          TRAIN_DEPARTURE: ${{ matrix.departure }}
+          TRAIN_ARRIVAL: ${{ matrix.arrival }}
+          VIA: ${{ matrix.via }}
+        run: node server/prix-serveur/test-mappy-window-live.cjs
