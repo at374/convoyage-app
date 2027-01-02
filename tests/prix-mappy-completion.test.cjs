@@ -133,3 +133,16 @@ test('cars SNCF avec plusieurs correspondances : observations individuelles uniq
   a.equal(calls.length,0);
  }finally{delete global.CP_MAPPY_QUOTE;}
 });
+
+test('la recherche de billet utilise le callback de son propre côté, sans emprunter le contexte global',async()=>{
+ const first={...train,to:'Aix-les-Bains',arrival:'2027-01-02T06:24:00Z'};
+ const last={...train,from:'Aix-les-Bains',departure:'2027-01-02T06:41:00Z'};
+ const j={legs:[first,last],price:{status:'unknown',amounts:{}}};
+ const calls=[];global.CP_MAPPY_QUOTE=async()=>{throw Error('wrong quote context');};
+ try{
+  const p=await H.completeMappyPrice(j,async l=>{
+   calls.push(l.connections);return l.connections?null:{cents:1000,source:'mappy',cardCode:null};
+  });
+  a.deepEqual(calls,[1,0,0]);a.equal(p.status,'plafond');a.equal(p.amounts.EUR,20);
+ }finally{delete global.CP_MAPPY_QUOTE;}
+});

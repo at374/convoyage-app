@@ -203,10 +203,15 @@ async function main() {
       const reserveJonctions = jonctionsActives ? Math.min(600000, Math.floor(Math.max(0, limiteCompte - Date.now()) / 2)) : 0;
       const ouvrier = async page => {
         while (file.length && Date.now() < (jonctionsActives ? limiteCompte - reserveJonctions - missionBudgetMs : debut + DUREE_MAX)) {
+          // A diagnostic must not start a full new mission past the account
+          // budget. Keep a last useful shortened slot or leave it untested.
+          const limiteMission=mappySeul?Math.min(missionBudgetMs,Math.floor(limiteCompte-Date.now()-reserveJonctions-10000)):missionBudgetMs;
+          if(mappySeul&&limiteMission<140000){bilan.missionsSansTemps=(bilan.missionsSansTemps||0)+file.length;break;}
           const { m, sig } = file.shift();
           try {
-            const billets = await Promise.race([page.evaluate(a => window.__prixChercher(a), { mission: m, home, carte, cartes, marche, trottinette, mappySeul, mappyRouteActif, missionBudgetMs }),
-              new Promise((_, ko) => setTimeout(() => ko(new Error('trop long')), missionBudgetMs).unref())]);
+            let chrono;
+            const billets = await Promise.race([page.evaluate(a => window.__prixChercher(a), { mission: m, home, carte, cartes, marche, trottinette, mappySeul, mappyRouteActif, missionBudgetMs:limiteMission }),
+              new Promise((_, ko) => {chrono=setTimeout(() => ko(new Error('trop long')), limiteMission).unref();})]).finally(()=>clearTimeout(chrono));
             for (const [c, d] of Object.entries(billets.diag || {})) { const k = bilan.cotes[c] = bilan.cotes[c] || { cherches: 0, sansTrajet: 0, sansPrix: 0, avecPrix: 0 }; k.cherches++; k[!d.trajets ? 'sansTrajet' : !d.prix ? 'sansPrix' : 'avecPrix']++; }
             if (lectureSeule) {
               const counts=bilan.reseauxSansPrix||(bilan.reseauxSansPrix={});

@@ -43,6 +43,9 @@ jobs:
           PRIX_LECTURE_SEULE: '1'
           PRIX_MAPPY_ACTIF: '1'
           PRIX_MAPPY_SEUL: '1'
+          # Diagnostic only: a public Mappy direct alternative competes with
+          # the usual local suppliers, under the same exact walking/time checks.
+          PRIX_MAPPY_ROUTE_ACTIF: '1'
           PRIX_MAPPY_MISSIONS: '6'
           PRIX_MAPPY_SAMPLE_SPREAD: '1'
           PRIX_MAPPY_MISSION_BUDGET_MS: '320000'

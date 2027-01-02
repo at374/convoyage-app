@@ -44,6 +44,22 @@ function mappyEligibility(j,Hub){
  return {reason:'coachObservationEligible',priority:0.5};
 }
 
+// Plan across every direction, before spending any of the fare budget.
+// Direct rail prices first, then through or split tickets, and only then
+// diagnostic coach observations. Equal priorities alternate by direction.
+function mappyCandidatePlan(groups,diagnostic){
+ const plan=groups.flatMap((g,groupIndex)=>{
+  const sorted=diagnostic?g.candidates.filter(x=>x.priority>0).sort((a,b)=>b.priority-a.priority):g.candidates;
+  const rankByPriority=new Map();
+  return sorted.slice(0,15).map(x=>{
+   const rank=rankByPriority.get(x.priority)||0;
+   rankByPriority.set(x.priority,rank+1);
+   return {...x,cote:g.cote,groupIndex,rank};
+  });
+ });
+ return diagnostic?plan.sort((a,b)=>b.priority-a.priority||a.rank-b.rank||a.groupIndex-b.groupIndex):plan;
+}
+
 // A new Mappy candidate must pass the real hub's itinerary checks before
 // its exact rail ticket can enter a mission's profitability calculation.
 function mappyRouteUsable(j,task,walkKm,Hub){
@@ -62,8 +78,9 @@ function mappyRouteUsable(j,task,walkKm,Hub){
 // Aller (domicile → prise en charge) et retour (livraison → domicile) d'une mission, avec le moins cher des prix connus.
 window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction = false, home, carte, cartes, marche, trottinette, mappySeul = false, mappyRouteActif = false, missionBudgetMs=200000 }) {
   const G = window.CPGeo, C = window.CPCalc, Hub = window.CPTransportHub;
-  // The worker has a hard 200 s deadline. Return already-known prices before that deadline.
-  const stopAt=Date.now()+Math.max(185000,Math.min(345000,Number(missionBudgetMs)-15000||185000));
+  // Return completed results before the worker's deadline. A shortened
+  // read-only diagnostic slot must also respect its actual allocated time.
+  const stopAt=Date.now()+Math.max(mappySeul?125000:185000,Math.min(345000,Number(missionBudgetMs)-15000||185000));
   const remaining=()=>Math.max(0,stopAt-Date.now());
   const within=async (work,cap)=>{
     const budget=Math.min(cap,remaining());if(budget<=0)return null;
@@ -71,15 +88,14 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
   };
   window.CP_CARTE_SNCF = () => carte;
   window.CP_CARTES_SNCF = day => Hub.activeSncfCardCodes(cartes,day);
-  let mappyUnavailable = false, quoteDeadline=stopAt,activeCote=null;
+  let mappyUnavailable = false;
   const mappyDiag={};
   const countMappy=k=>{if(mappySeul)mappyDiag[k]=(mappyDiag[k]||0)+1;};
   const mappyQuotes=new Map(), mappyRequests=new Map(), mappyRailOffers=new Map(),mappyObservations=new Map(),pendingObservations=new Map();
   const recordObservation=(localKey,cote)=>{const o=pendingObservations.get(localKey);if(o&&['aller','retour','jonction'].includes(cote)&&mappyObservations.size<12)mappyObservations.set(cote+'|'+o.key,{...o,cote});};
   const railKey=leg=>{const key=Hub.mappyQuoteKey(leg);return key?JSON.stringify([key,Hub.pt(leg.fromPoint),Hub.pt(leg.toPoint),leg.mappyObservationOnly===true]):null;};
-  window.CP_MAPPY_QUOTE = async leg => {
+  const quoteMappyLeg = async (leg,coteObservation=null,quoteDeadline=stopAt) => {
     countMappy('quoteInvocations');
-    const coteObservation=activeCote;
     const observationOnly=leg.mappyObservationOnly===true;
     if(observationOnly){if(![0,1].includes(leg.connections)||!Hub.isSncfLeg(leg)){countMappy('quoteNotRail');return null;}countMappy('quoteCoachObservation');}
     else if(leg.mode!=='Train'){countMappy('quoteNotRail');return null;}
@@ -105,11 +121,14 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
       countMappy('directQuoteUsed');mappyQuotes.set(localKey,record);return record;
     }
     if (mappyUnavailable){countMappy('relayUnavailable');return null;}
-    if(quoteDeadline-Date.now()<1000){countMappy('quoteDeadlineReached');return null;}
+    const timeLeft=quoteDeadline-Date.now();
+    if(timeLeft<1000){countMappy('quoteDeadlineReached');return null;}
+    const budgetMs=timeLeft<25000?0:Math.min(90000,timeLeft);
+    if(!budgetMs)countMappy('quoteCacheOnly');
     const promise=(async()=>{
       try{
         countMappy('quoteFetches');
-        const response=await fetch(session.url+'/functions/v1/mappy-train',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:leg.from,destination:leg.to,originPoint,destinationPoint,date:dep.date,time:dep.time,observationOnly,budgetMs:Math.max(0,Math.min(90000,quoteDeadline-Date.now())),train:{departure:dep.date+'-'+dep.time.replace(':','-'),arrivalTime:arr.time,connections:Number.isSafeInteger(leg.connections)?leg.connections:0,via:leg.via||[]}})});
+        const response=await fetch(session.url+'/functions/v1/mappy-train',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:leg.from,destination:leg.to,originPoint,destinationPoint,date:dep.date,time:dep.time,observationOnly,budgetMs,train:{departure:dep.date+'-'+dep.time.replace(':','-'),arrivalTime:arr.time,connections:Number.isSafeInteger(leg.connections)?leg.connections:0,via:leg.via||[]}})});
         if ([403,404,501].includes(response.status)) mappyUnavailable = true;
         const payload=response.ok?await response.json():{},quote=payload.quote,o=payload.observation;
         if(observationOnly||!Hub.validMappyQuote(quote)){
@@ -132,8 +151,15 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
         mappyQuotes.set(localKey,record);return record;
       }catch(_){countMappy('quoteFetchError');return null;}
     })();
-    mappyRequests.set(localKey,promise);return promise.then(q=>{recordObservation(localKey,coteObservation);return q;});
+    mappyRequests.set(localKey,promise);return promise.then(q=>{
+      recordObservation(localKey,coteObservation);
+      if(!budgetMs&&!q&&!pendingObservations.has(localKey)&&mappyRequests.get(localKey)===promise)mappyRequests.delete(localKey);
+      return q;
+    });
   };
+  // Standalone bridge/phone-compatible entry; candidate work below passes a
+  // scoped quote callback so late work cannot inherit another direction.
+  window.CP_MAPPY_QUOTE = leg=>quoteMappyLeg(leg);
   for (const cote of ['origin', 'destination']) {
     try { const r = await G.chercherPoint(m, cote, u => fetch(u)); if (r && r.trouve) G.POINTS[r.cle] = r.point; } catch (_) { }
   }
@@ -230,9 +256,9 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
     await lancer([{ ...aller, earliestDeparture: new Date(midi.getTime() - (h - 5) * 3600000).toISOString(), multiDay: true, maxEarlyArrivalMinutes: 1800, siteCloseMinutes: undefined }]);
     veille = true;
   }
+  const groups=[];
   for (const t of tasks) {
     const cote = t.label.toLowerCase(), v = vues.get(t.label), all = v ? Hub.trajetsEnregistres(v) : [];
-    activeCote=cote;
     const trajets=all.filter(j=>{
       const direct=j.source==='SNCF · Mappy'||j.sources?.includes('SNCF · Mappy');
       if(!mappyRouteActif||!direct)return true;
@@ -240,29 +266,33 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
       countMappy('directProviderRejected');return false;
     });
     const candidats=trajets.filter(j => j.price?.tarif2026 === true || !['verified', 'free', 'plafond'].includes(j.price?.status));
-    let aTarifer=candidats;
-    if(mappySeul){
-      const scores=new Map();
-      for(const j of trajets){
-        countMappy('journeys');
-        if(j.source==='SNCF · Mappy'||j.sources?.includes('SNCF · Mappy'))countMappy('directProviderJourneyAccepted');
-        const info=mappyEligibility(j,Hub);countMappy(info.reason);scores.set(j,info.priority);
-      }
-      aTarifer=candidats.filter(j=>scores.get(j)>0).sort((a,b)=>scores.get(b)-scores.get(a));
+    const scores=new Map();
+    if(mappySeul)for(const j of trajets){
+      countMappy('journeys');
+      if(j.source==='SNCF · Mappy'||j.sources?.includes('SNCF · Mappy'))countMappy('directProviderJourneyAccepted');
+      const info=mappyEligibility(j,Hub);countMappy(info.reason);scores.set(j,info.priority);
     }
-    for (const j of aTarifer.slice(0, 15)) {
-      countMappy('candidateAttempts');
-      if(remaining()<1000){countMappy('deadlineReached');res.tarifsIncomplets=true;break;}
-      const p=mappySeul?null:await within(()=>Hub.completeTerPrice(j),20000);
-      if(p)j.price=p;
-      if((!p||p.status==='unknown')&&(!mappyUnavailable||mappyRouteActif)&&Hub.completeMappyPrice){
-        if(remaining()<1000){res.tarifsIncomplets=true;break;}
-        quoteDeadline=Math.min(stopAt,Date.now()+92000);
-        const q=await within(()=>Hub.completeMappyPrice(j),95000);
-        if(q){countMappy('candidatePriceAdded');j.price=q;}
-      }
-      if(remaining()<1000)res.tarifsIncomplets=true;
+    groups.push({t,cote,v,trajets,candidates:candidats.map(j=>({j,priority:scores.get(j)||0}))});
+  }
+  for(const {j,cote,priority} of mappyCandidatePlan(groups,mappySeul)){
+    if(remaining()<1000){countMappy('deadlineReached');res.tarifsIncomplets=true;break;}
+    countMappy('candidateAttempts');
+    countMappy('attempt_'+cote);
+    const p=mappySeul?null:await within(()=>Hub.completeTerPrice(j),20000);
+    if(p)j.price=p;
+    if((!p||p.status==='unknown')&&(!mappyUnavailable||mappyRouteActif)&&Hub.completeMappyPrice){
+      if(remaining()<1000){res.tarifsIncomplets=true;break;}
+      // Diagnostic observations have a shorter slot than exact train fares.
+      // Scope the deadline and side per candidate, even if a timed-out
+      // asynchronous chain finishes after the next side has started.
+      const cap=mappySeul&&priority<0.75?55000:95000;
+      const deadline=Math.min(stopAt,Date.now()+cap-3000);
+      const q=await within(()=>Hub.completeMappyPrice(j,l=>quoteMappyLeg(l,cote,deadline)),cap);
+      if(q){countMappy('candidatePriceAdded');j.price=q;}
     }
+    if(remaining()<1000)res.tarifsIncomplets=true;
+  }
+  for(const {t,cote,v,trajets} of groups){
     res[cote] = C.meilleurBillet(trajets); res.cherche.push(cote);
     // Le billet part la veille : la nuit sur place n'est pas comptée, on le dit.
     const b = res[cote];

@@ -6038,13 +6038,13 @@ async function completeSncfPrice(j){
  return completeMappyPrice(j).catch(()=>null);
 }
 // Un billet vendu par SNCF (TER, TGV, Intercités), hors trains suisses et Léman Express.
-async function completeMappyPrice(j){
+async function completeMappyPrice(j,quoteFor=root.CP_MAPPY_QUOTE){
  const legs=j?.legs||[],price=j?.price;
  if(!price||['verified','free','plafond'].includes(price.status)||legs.some(l=>l.aChoisir))return null;
  const fares=legs.map((l,i)=>price.legFares?.[i]||null);
  if(fares.some(f=>f?.aConfirmer)||Object.keys(price.amounts||{}).some(c=>c!=='EUR'))return null;
  const missing=legs.map((l,i)=>i).filter(i=>!['walk','scooter'].includes(legs[i].kind)&&!fares[i]);
- if(!missing.length||typeof root.CP_MAPPY_QUOTE!=='function')return null;
+ if(!missing.length||typeof quoteFor!=='function')return null;
  const chains=[...terChains(legs,isSncfLeg).values()].filter(c=>c.indexes.every(i=>missing.includes(i)));
  let added=0,sum=price.amounts?.EUR||0;
  for(const c of chains){
@@ -6053,11 +6053,11 @@ async function completeMappyPrice(j){
   const throughKey=mappyQuoteKey(l);
   // SNCF coach or mixed chains may yield a timetable observation, never a rail fare.
   if(l.mappyObservationOnly){
-   if(throughKey&&[0,1].includes(l.connections))await root.CP_MAPPY_QUOTE(l).catch(()=>null);
-   else for(const single of mappyCoachObservationLegs(legs,c))await root.CP_MAPPY_QUOTE(single).catch(()=>null);
+   if(throughKey&&[0,1].includes(l.connections))await quoteFor(l).catch(()=>null);
+   else for(const single of mappyCoachObservationLegs(legs,c))await quoteFor(single).catch(()=>null);
    continue;
   }
-  const quote=throughKey?await root.CP_MAPPY_QUOTE(l).catch(()=>null):null;
+  const quote=throughKey?await quoteFor(l).catch(()=>null):null;
   if(validMappyQuote(quote)){
    const amount=quote.cents/100;
    const observedAt=Number.isFinite(quote.observedAt)?quote.observedAt:Date.now();
@@ -6073,7 +6073,7 @@ async function completeMappyPrice(j){
   if(!singles)continue;
   const split=[];
   for(const {i,leg} of singles){
-   const q=await root.CP_MAPPY_QUOTE(leg).catch(()=>null);
+   const q=await quoteFor(leg).catch(()=>null);
    if(!validMappyQuote(q))break;
    split.push({i,amount:q.cents/100,observedAt:Number.isFinite(q.observedAt)?q.observedAt:Date.now()});
   }

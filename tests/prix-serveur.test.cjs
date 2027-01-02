@@ -149,3 +149,22 @@ test('le classement serveur conserve les alternatives bus, car et tram face au t
  const mix=journey('Train',12,{legs:[{mode:'Bus'},{mode:'Train'},{mode:'Tram'}]});
  assert.deepEqual(best([train,mix],now).lignes,['Bus','Train','Tram']);
 });
+
+test('budget du diagnostic : prix directs des deux côtés avant correspondances et observations',()=>{
+ const source=lire('server/prix-serveur/page.js'), start=source.indexOf('function mappyCandidatePlan('),end=source.indexOf('// A new Mappy candidate',start);
+ assert.ok(start>=0&&end>start);
+ const plan=new Function(source.slice(start,end)+';return mappyCandidatePlan;')();
+ const c=(id,priority)=>({j:{id},priority});
+ const groups=[{cote:'aller',candidates:[c('car-A',.25),c('train-A1',2),c('train-A2',2),c('via-A',1)]},
+  {cote:'retour',candidates:[c('train-R1',2),c('ineligible',0),c('via-R',1),c('car-R',.5)]}];
+ assert.deepEqual(plan(groups,true).map(x=>[x.cote,x.j.id]),[
+  ['aller','train-A1'],['retour','train-R1'],['aller','train-A2'],['aller','via-A'],['retour','via-R'],['retour','car-R'],['aller','car-A']
+ ]);
+ assert.deepEqual(plan(groups,false).map(x=>x.j.id),['car-A','train-A1','train-A2','via-A','train-R1','ineligible','via-R','car-R']);
+ assert.equal(plan([{cote:'jonction',candidates:Array.from({length:20},(_,i)=>c(i,2))}],true).length,15);
+ assert.match(source,/Hub\.completeMappyPrice\(j,l=>quoteMappyLeg\(l,cote,deadline\)\)/);
+ assert.ok(!source.includes('activeCote'));
+ assert.match(source,/budgetMs=timeLeft<25000\?0/);
+ assert.match(job,/limiteMission<140000/);
+ assert.match(job,/missionBudgetMs:limiteMission/);
+});
