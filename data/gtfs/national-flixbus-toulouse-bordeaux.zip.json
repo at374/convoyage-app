@@ -1,7 +1,7 @@
 {
   "operator": "flixbus",
   "file": "national-flixbus-toulouse-bordeaux.zip",
-  "sha256": "0cdf5d497cfbb6d185376fee54b1e521b0cfc61c8a24b81260a25b8e499119ac",
+  "sha256": "c221d5f1dfb77ed81b91aae15185bcb97825f49d1494d69a5e34c7ba9d87e720",
   "bytes": 49468,
   "bounds": [
     43.35,
@@ -26,7 +26,8 @@
     ],
     "lastServiceDate": "2027-06-26",
     "minimumValidityDays": 30,
-    "validityHorizonDays": 176,
+    "validityHorizonDays": 175,
+    "fareFiles": [],
     "validityWarning": null
   }
 }

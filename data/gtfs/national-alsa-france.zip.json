@@ -1,0 +1,33 @@
+{
+  "operator": "alsa",
+  "file": "national-alsa-france.zip",
+  "sha256": "7b94b133063b98188f0b7b360280977c454551411ebd79ed27b74e149ec98643",
+  "bytes": 502882,
+  "bounds": [
+    41.3,
+    -5.2,
+    51.15,
+    9.6
+  ],
+  "source": "https://files.mobilitydatabase.org/mdb-2825/latest.zip",
+  "scope": "Static GTFS slice for france; no live ticket prices or seat availability",
+  "excludedOutOfRegionDetourTrips": 0,
+  "keepsCompleteTrips": true,
+  "details": {
+    "routes": 455,
+    "trips": 3497,
+    "stops": 2452,
+    "fares": false,
+    "bounds": [
+      41.3,
+      -5.2,
+      51.15,
+      9.6
+    ],
+    "lastServiceDate": "2027-02-01",
+    "minimumValidityDays": 14,
+    "validityHorizonDays": 30,
+    "fareFiles": [],
+    "validityWarning": null
+  }
+}

@@ -1,8 +1,8 @@
 {
   "operator": "sncf",
   "file": "national-sncf-paris-lyon.zip",
-  "sha256": "1e49e38cb4fb18d724a4cf5ad1c828158b68503868c5d0e62d657e678af1886c",
-  "bytes": 855642,
+  "sha256": "2a5b90ead6efab0a64b4e1f717370aae2dd0d5032cc8946e56346878c13d5999",
+  "bytes": 846904,
   "bounds": [
     45.55,
     2.15,
@@ -15,7 +15,7 @@
   "keepsCompleteTrips": false,
   "details": {
     "routes": 200,
-    "trips": 9144,
+    "trips": 9096,
     "stops": 1214,
     "fares": false,
     "bounds": [
@@ -24,9 +24,10 @@
       49.05,
       5.45
     ],
-    "lastServiceDate": "2027-06-29",
+    "lastServiceDate": "2027-06-30",
     "minimumValidityDays": 30,
     "validityHorizonDays": 179,
+    "fareFiles": [],
     "validityWarning": null
   }
 }
