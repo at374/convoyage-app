@@ -1,0 +1,56 @@
+name: Mappy weekday station and connection diagnostic
+on:
+  push:
+    branches: [test/mappy-train-diagnostic]
+    paths: ['.github/workflows/test-mappy-weekday.yml','server/prix-serveur/mappy-connection-live.cjs']
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - origin: Lyon Perrache Gare
+            destination: Grenoble Gare
+            time: '06:30'
+            diag: '0'
+          - origin: Lyon Perrache Gare
+            destination: Grenoble Gare
+            time: '10:00'
+            diag: '0'
+          - origin: Annecy
+            destination: Lyon Part Dieu
+            time: '06:30'
+            diag: '1'
+          - origin: split
+            destination: split
+            time: '05:45'
+            diag: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Choose next Tuesday in Paris
+        run: |
+          echo "PUBLIC_DATE=$(TZ=Europe/Paris date -d 'next Tuesday' +%F)" >> "$GITHUB_ENV"
+          echo "UTC_OFFSET=$(TZ=Europe/Paris date -d 'next Tuesday' +%:z)" >> "$GITHUB_ENV"
+      - name: Test public direct trains
+        if: matrix.origin != 'split'
+        env:
+          DISCOVER_DIRECT: '1'
+          REQUIRE_DIRECT: '0'
+          DISCOVERY_TIME: ${{ matrix.time }}
+          MAPPY_CARD_DIAG: ${{ matrix.diag }}
+          ORIGIN: ${{ matrix.origin }}
+          DESTINATION: ${{ matrix.destination }}
+        run: node server/prix-serveur/test-mappy-e2e.cjs
+      - name: Test exact separate rail tickets
+        if: matrix.origin == 'split'
+        run: node server/prix-serveur/mappy-connection-live.cjs

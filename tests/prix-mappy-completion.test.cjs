@@ -52,3 +52,24 @@ test('un prix SNCF connu reste affichable même si le bus est sans prix, sans to
   a.equal(old.price.status,'unknown');a.equal(old.price.amounts.EUR,0);a.equal(old.price.legFares[0],null);
  }finally{delete global.CP_MAPPY_QUOTE;}
 });
+
+test('correspondance sans billet unique : seuls tous les billets séparés exacts donnent un plafond',async()=>{
+ const first={...train,to:'Aix-les-Bains',arrival:'2027-01-02T06:24:00Z',tripId:'a'};
+ const last={...train,from:'Aix-les-Bains',departure:'2027-01-02T06:41:00Z',tripId:'b'};
+ const j={legs:[first,last],price:{status:'unknown',amounts:{}},departure:first.departure,arrival:last.arrival,feasible:true};
+ const calls=[];const now=Date.now();
+ global.CP_MAPPY_QUOTE=async l=>{calls.push([l.from,l.to,l.connections]);if(l.connections)return null;return {cents:l.from==='Annecy'?1400:2100,source:'mappy',cardCode:null,observedAt:l.from==='Annecy'?now-1000:now};};
+ try{
+  const p=await H.completeMappyPrice(j);
+  a.deepEqual(calls,[['Annecy','Lyon Part Dieu',1],['Annecy','Aix-les-Bains',0],['Aix-les-Bains','Lyon Part Dieu',0]]);
+  a.equal(p.status,'plafond');a.equal(p.amounts.EUR,35);a.match(p.label,/billets séparés/);a.equal(p.legFares[0].amount,14);a.equal(p.legFares[1].amount,21);
+  const b=require('../calc.js').meilleurBillet([{...j,price:p}],0);
+  a.equal(b.plafond,true);a.equal(b.billetsSepares,true);a.match(b.lignes[0],/non protégée/);
+  const expired=H.expireMappyPrice({...j,price:p},now+3*3600000-500);
+  a.equal(expired.price.amounts.EUR,0);a.equal(expired.price.legFares[1],null);
+  global.CP_MAPPY_QUOTE=async l=>!l.connections&&l.from==='Annecy'?{cents:1400,source:'mappy',cardCode:null}:null;
+  a.equal(await H.completeMappyPrice(j),null);
+  const partial=await H.completeMappyPrice({...j,legs:[first,{...last,mode:'Car'}]});
+  a.equal(partial.status,'unknown');a.equal(partial.legFares[1],null);
+ }finally{delete global.CP_MAPPY_QUOTE;}
+});

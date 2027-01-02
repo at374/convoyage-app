@@ -264,8 +264,10 @@
       if (j.latenessMinutes > 0 || !(Date.parse(j.departure) > maintenant)) continue;
       const minutes = Number.isFinite(j.durationMinutes) ? j.durationMinutes : Math.ceil((Date.parse(j.arrival) - Date.parse(j.departure)) / 60000);
       const lignes = [...new Set((j.legs || []).filter(l => l.kind !== 'walk' && l.kind !== 'scooter').map(l => [l.mode, l.line].filter(Boolean).join(' ')).filter(Boolean))];
+      const billetsSepares = (p.legFares||[]).some(f=>f?.mappySeparate);
+      if(billetsSepares) lignes.unshift('Billets séparés · correspondance non protégée');
       const marcheMesuree = !j.computing && Number.isFinite(j.walkMeters) && j.walkMeters >= 0 && Array.isArray(j.legs) && !j.legs.some(l => l.kind === 'walk' && !Number.isFinite(l.distanceMeters)) && !(j.missing || []).some(r => /marche.*(?:non calcul|en cours|sans dur)/i.test(r));
-      bons.push({ prix: a.EUR, statutTarif: p.status, arrivee: j.arrival, walkMeters: marcheMesuree ? j.walkMeters : null, plafond: p.status === 'plafond', ...(p.tarif2026 ? { tarif2026: true } : {}), aConfirmer: /à confirmer/i.test(p.label || ''), minutes: Number.isFinite(minutes) ? minutes : null, lignes, depart: j.departure, trajetAConfirmer: !(j.feasible || j.scheduled || j.toVerify) });
+      bons.push({ prix: a.EUR, statutTarif: p.status, arrivee: j.arrival, walkMeters: marcheMesuree ? j.walkMeters : null, plafond: p.status === 'plafond', ...(billetsSepares?{billetsSepares:true}:{}), ...(p.tarif2026 ? { tarif2026: true } : {}), aConfirmer: /à confirmer/i.test(p.label || ''), minutes: Number.isFinite(minutes) ? minutes : null, lignes, depart: j.departure, trajetAConfirmer: !(j.feasible || j.scheduled || j.toVerify) });
     }
     bons.sort((x, y) => x.trajetAConfirmer - y.trajetAConfirmer || Number(!!x.tarif2026 || x.aConfirmer) - Number(!!y.tarif2026 || y.aConfirmer) || x.prix - y.prix || (x.minutes ?? 1e9) - (y.minutes ?? 1e9));
     return bons[0] || null;

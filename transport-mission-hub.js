@@ -5986,7 +5986,9 @@ function cachedMappyQuote(rows,key,now=Date.now()){
 // A cached public fare must not remain marked as a current price in a saved journey after expiry.
 function expireMappyPrice(j,now=Date.now()){
  const p=j?.price;if(!p?.legFares)return j;
- const expired=f=>f&&/^Mappy ·/.test(f.source||'')&&(!Number.isFinite(f.mappyObservedAt)||f.mappyObservedAt>now||now-f.mappyObservedAt>=MAPPY_MAX_AGE);
+ const old=f=>f&&/^Mappy ·/.test(f.source||'')&&(!Number.isFinite(f.mappyObservedAt)||f.mappyObservedAt>now||now-f.mappyObservedAt>=MAPPY_MAX_AGE);
+ const groups=new Set(p.legFares.filter(f=>old(f)&&f.mappySeparate).map(f=>f.mappySplitGroup));
+ const expired=f=>old(f)||(f?.mappySeparate&&groups.has(f.mappySplitGroup));
  if(!p.legFares.some(expired))return j;
  const removed=p.legFares.filter(expired).reduce((sum,f)=>sum+(f.covered?0:f.amount),0);
  const amounts={...(p.amounts||{})};
@@ -6014,21 +6016,43 @@ async function completeMappyPrice(j){
   const l=mappyChainLeg(legs,c);
   if(!l||!mappyQuoteKey(l))continue;
   const quote=await root.CP_MAPPY_QUOTE(l).catch(()=>null);
-  if(!validMappyQuote(quote))continue;
-  const amount=quote.cents/100;
-  const observedAt=Number.isFinite(quote.observedAt)?quote.observedAt:Date.now();
-  added++;sum+=amount;
-  fares[c.indexes[0]]={amount,currency:'EUR',source:'Mappy · plein tarif',network:'SNCF',mappyObservedAt:observedAt};
-  for(const k of c.indexes.slice(1))fares[k]={amount:0,currency:'EUR',source:'Mappy · correspondance incluse',network:'SNCF',covered:true,mappyObservedAt:observedAt};
+  if(validMappyQuote(quote)){
+   const amount=quote.cents/100;
+   const observedAt=Number.isFinite(quote.observedAt)?quote.observedAt:Date.now();
+   added++;sum+=amount;
+   fares[c.indexes[0]]={amount,currency:'EUR',source:'Mappy · plein tarif',network:'SNCF',mappyObservedAt:observedAt};
+   for(const k of c.indexes.slice(1))fares[k]={amount:0,currency:'EUR',source:'Mappy · correspondance incluse',network:'SNCF',covered:true,mappyObservedAt:observedAt};
+   continue;
+  }
+  // An unverified through-ticket is not a valid quote. As an alternative,
+  // price each distinct rail leg exactly, never reusing the whole-trip fare.
+  // Only commit the result if every leg has its own confirmed public price.
+  const rides=c.indexes.map(i=>legs[i]);
+  if(rides.length<2||rides.length>3||rides.some(x=>x.mode!=='Train')||rides.some((x,i)=>i>0&&x.tripId&&x.tripId===rides[i-1].tripId))continue;
+  const split=[];
+  for(const i of c.indexes){
+   const single=mappyChainLeg(legs,{indexes:[i],via:[]});
+   if(!single||!mappyQuoteKey(single))break;
+   const q=await root.CP_MAPPY_QUOTE(single).catch(()=>null);
+   if(!validMappyQuote(q))break;
+   split.push({i,amount:q.cents/100,observedAt:Number.isFinite(q.observedAt)?q.observedAt:Date.now()});
+  }
+  if(split.length!==c.indexes.length)continue;
+  for(const f of split){
+   sum+=f.amount;
+   fares[f.i]={amount:f.amount,currency:'EUR',source:'Mappy · plein tarif (billet séparé)',network:'SNCF',plafond:true,mappySeparate:true,mappySplitGroup:c.indexes[0],mappyObservedAt:f.observedAt};
+  }
+  added++;
  }
  if(!added)return null;
  sum=Math.round(sum*100)/100;
  const remaining=missing.filter(i=>!fares[i]),cap=fares.some(f=>f?.plafond),stale=fares.some(f=>f?.tarif2026);
- const sources=[...new Set([...(price.sources||[]),'Mappy · plein tarif'])],amounts={EUR:sum},label=sum.toFixed(2).replace('.',',')+' €';
+ const separate=fares.some(f=>f?.mappySeparate);
+ const sources=[...new Set([...(price.sources||[]),'Mappy · plein tarif',...(separate?['Mappy · billets séparés (correspondance non protégée)']:[])])],amounts={EUR:sum},label=sum.toFixed(2).replace('.',',')+' €';
  // A known SNCF fare is still shown under its schedule when a separate bus or tram fare is missing.
  // Never present a partial amount as the total or use it for profitability.
  if(remaining.length)return {status:'unknown',amounts,label:'Prix à confirmer',partial:label,missingSources:[...new Set(remaining.map(i=>[legs[i].provider||'opérateur inconnu',legs[i].line].filter(Boolean).join(' ')))],sources,legFares:fares,...(stale?{tarif2026:true}:{})};
- return {status:cap?'plafond':'verified',amounts,label:(cap?'au plus ':'')+label+(stale?' · Attention : tarif 2026 à confirmer pour 2027':''),missingSources:[],sources,legFares:fares,...(stale?{tarif2026:true}:{})};
+ return {status:cap?'plafond':'verified',amounts,label:(cap?'au plus ':'')+label+(separate?' · billets séparés, correspondance non protégée':'')+(stale?' · Attention : tarif 2026 à confirmer pour 2027':''),missingSources:[],sources,legFares:fares,...(stale?{tarif2026:true}:{})};
 }
 function isSncfLeg(l){
  if(isTerLeg(l))return true;
