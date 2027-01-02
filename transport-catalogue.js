@@ -130,7 +130,9 @@ async function fetchSwissGTFSResources(fetcher,{signal}={}){
 const NATIONAL_OPERATORS=Object.freeze({
  sncf:/\b(?:sncf|tgv|intercit[eé]s|ter)\b/i,
  blablacarBus:/blablacar[\s-]*bus/i,
- flixbus:/\bflix(?:bus|train)\b/i
+ flixbus:/\bflix(?:bus|train)\b/i,
+ // 02/01/2027 : ALSA (et Rede Expressos) lancent ~60 lignes en France en janvier 2027 ; « Alsace » n'est pas pris.
+ alsa:/\balsa\b/i
 });
 function nationalOperatorGTFS(datasets){
  const rows=Array.isArray(datasets)?datasets:[];

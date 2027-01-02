@@ -95,7 +95,13 @@ def main():
     if date.today() > date(2027, 1, 6):
         operators = [o for o in operators if o != 'blablacarBus']
     for operator in operators:
-        feeds = FIXED_FEEDS.get(operator) or audit.get('operators', {}).get(operator, {}).get('feeds', [])
+        feeds = audit.get('operators', {}).get(operator, {}).get('feeds', [])
+        if operator == 'alsa':
+            if args.region != 'france':
+                report['results'][operator] = {'status': 'skipped', 'reason': 'ALSA : France entière seulement'}
+                continue
+            # Flux ALSA publié au point d'accès français (s'il existe) d'abord, puis le GTFS espagnol.
+            feeds = [f for f in (feeds if isinstance(feeds, list) else []) if isinstance(f, dict)] + FIXED_FEEDS['alsa']
         if not isinstance(feeds, list):
             report['results'][operator] = {'status': 'invalid-audit', 'attempts': 0, 'errors': ['Feeds must be an array']}
             continue
@@ -134,7 +140,7 @@ def main():
         else:
             report['results'][operator] = {'status': 'unavailable', 'attempts': len(feeds), 'errors': errors}
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    if any(x['status'] != 'built' for x in report['results'].values()):
+    if any(x['status'] not in ('built', 'skipped') for x in report['results'].values()):
         raise SystemExit(2)
 
 

@@ -69,6 +69,42 @@ def last_service_date(archive):
     return last if last != date.min else None
 
 
+def in_france_side(lat, lon):
+    """Approximation of the Franco-Spanish border (Pyrenees), metropolitan France only."""
+    if not (41.3 <= lat <= 51.15 and -5.2 <= lon <= 9.6):
+        return False
+    return ((lon >= -1.78 and lat >= 43.36) or (lon >= -1.2 and lat >= 43.0) or
+            (lon >= 0.5 and lat >= 42.8) or (lon >= 1.75 and lat >= 42.5) or (lon >= 2.6 and lat >= 42.44))
+
+
+def keep_trips_touching_france(source):
+    from build_regional_gtfs import write_table
+    _, stops = read_table(source, 'stops.txt')
+    french = set()
+    for stop in stops:
+        try:
+            if in_france_side(float(stop.get('stop_lat') or 'nan'), float(stop.get('stop_lon') or 'nan')):
+                french.add(stop['stop_id'])
+        except (TypeError, ValueError, KeyError):
+            pass
+    fields_times, times = read_table(source, 'stop_times.txt')
+    keep = {row['trip_id'] for row in times if row['stop_id'] in french}
+    if not keep:
+        raise SystemExit('No ALSA trip serves a French stop')
+    filtered = io.BytesIO()
+    with zipfile.ZipFile(filtered, 'w', zipfile.ZIP_DEFLATED) as safe:
+        for name in source.namelist():
+            if name == 'stop_times.txt':
+                write_table(safe, name, fields_times, [row for row in times if row['trip_id'] in keep])
+            elif name == 'trips.txt':
+                fields, rows = read_table(source, name)
+                write_table(safe, name, fields, [row for row in rows if row['trip_id'] in keep])
+            elif not name.endswith('/'):
+                safe.writestr(name, source.read(name))
+    filtered.seek(0)
+    return zipfile.ZipFile(filtered)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--input', required=True, help='Official GTFS archive downloaded server-side')
@@ -96,6 +132,10 @@ def main():
         if sum(item.file_size for item in entries) > 1024 * 1024 * 1024:
             raise SystemExit('GTFS archive expands beyond 1 GiB safety limit')
         validate(source)
+        if args.operator == 'alsa':
+            # 02/01/2027 : le GTFS ALSA couvre surtout l'Espagne ; le rectangle « France » contient aussi le nord de
+            # l'Espagne. On ne garde que les courses qui desservent au moins un arrêt côté français (entières).
+            source = keep_trips_touching_france(source)
         if complete_trips:
             data, info = filter_by_bounds(source, filter_spec)
         else:
