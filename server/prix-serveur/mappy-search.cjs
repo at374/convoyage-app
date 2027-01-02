@@ -44,10 +44,15 @@ function hasMappyDate(url,date,time){
 }
 // If the result list is extended in place, avoid re-opening previously
 // harvested cards. A replacement or reorder must be read from its beginning.
+function safeMoreLink(href,target){
+ if(target&&target.toLowerCase()!=='_self')return false;
+ if(!href)return true;
+ try{return new URL(href).hostname==='fr.mappy.com'&&new URL(href).protocol==='https:';}catch{return false;}
+}
 function moreCardStart(before,after){
  return after.length>before.length&&before.every((x,i)=>x===after[i])?before.length:0;
 }
-async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,prefill=false,signal,targetTrain}){
+async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,prefill=false,signal,targetTrain,attemptDeadlineMs=Infinity}){
  if(!origin||!destination||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time))throw Error('Invalid train search');
  if(signal?.aborted)throw Error('Mappy search deadline reached');
  const context=await browser.newContext({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width:1440,height:1000}});
@@ -60,10 +65,13 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
  try{
  if(signal?.aborted){await close();throw Error('Mappy search deadline reached');}
  const p=await context.newPage();
- // Search stays on Mappy; no partner booking page is opened.
- await p.route('**/*',route=>{
+ // Limit top-level navigation for every page, including a newly opened tab.
+ await context.route('**/*',route=>{
   const req=route.request();
-  if(req.isNavigationRequest()&&req.frame()===p.mainFrame()&&new URL(req.url()).hostname!=='fr.mappy.com')return route.abort();
+  if(req.isNavigationRequest()&&new URL(req.url()).hostname!=='fr.mappy.com'){
+   let top=true;try{top=!req.frame().parentFrame();}catch(_){}
+   if(top)return route.abort();
+  }
   return route.continue();
  });
  if(prefill){
@@ -90,7 +98,16 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
   catch(e){
    if(process.env.MAPPY_CARD_DIAG==='1'||process.env.MAPPY_TRAIN_DIAG==='1')console.log('MAPPY_TRAIN_TAB_DIAG',JSON.stringify({origin,destination,date,time,url:p.url(),cardCount:await cards.count().catch(()=>0),body:(await p.locator('body').innerText().catch(()=> '')).slice(0,6000)}));
    // A concurrent render may have exposed the cards during the click.
-   if(!await cards.first().isVisible().catch(()=>false))throw e;
+   if(!await cards.first().isVisible().catch(()=>false)){
+    // Confirmed public car-route screen, with the requested date retained
+    // and no Train tab: this is no rail offer, not an automation failure.
+    const carPage=hasMappyDate(p.url(),date,time)&&/\/voiture\//.test(new URL(p.url()).hash)&&await p.getByText('Sans péage',{exact:true}).isVisible().catch(()=>false);
+    if(carPage){
+     if(process.env.MAPPY_CARD_DIAG==='1'||process.env.MAPPY_TRAIN_DIAG==='1')console.log('MAPPY_NO_RAIL_MODE',JSON.stringify({origin,destination,date,time}));
+     return [];
+    }
+    throw e;
+   }
   }
  }
  await dismissMappyOverlays(p);
@@ -101,8 +118,9 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
  if(!cardsVisible&&(process.env.MAPPY_CARD_DIAG==='1'||process.env.MAPPY_TRAIN_DIAG==='1'))console.log('MAPPY_EMPTY_DIAG',JSON.stringify({origin,destination,date,time,url:p.url(),cardCount:await cards.count(),body:(await p.locator('body').innerText().catch(()=> '')).slice(0,6000)}));
  const offers=[];let detailCaptured=false;
  const limit=Math.max(1,Math.min(30,Number(maxOffers)||12));
- const collect=async(start=0)=>{
+ const collect=async(start=0,extra=false)=>{
  for(let i=start,n=Math.min(await cards.count(),limit);i<n&&offers.length<limit;i++){
+ if(extra&&attemptDeadlineMs-Date.now()<12000)break;
  const card=cards.nth(i),link=card.locator('a[href*="price="]').first();
  if(!await link.count())await card.click({timeout:5000}).catch(()=>{});
  await link.waitFor({state:'attached',timeout:5000}).catch(()=>{});
@@ -145,19 +163,28 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
  // expose the missing departure. Retain all earlier offers and verify
  // the same date and station identity as before. No open booking links.
  const hasTarget=targetTrain&&matchFareByUic(offers.map(o=>({...o,stationIdentity:identifyOffer(o,stations)})),targetTrain);
- if(cardsVisible&&offers.length<limit&&!hasTarget&&!signal?.aborted){
+ if(cardsVisible&&offers.length<limit&&!hasTarget&&!signal?.aborted&&attemptDeadlineMs-Date.now()>=16000){
   const more=p.getByText('Voir plus de trajets',{exact:true}).filter({visible:true});
   if(await more.count()===1){
+   const control=await more.evaluate(e=>{const a=e.closest('a');return {href:a?.href||null,target:a?.target||null,tag:e.tagName};});
+   if(!safeMoreLink(control.href,control.target)){
+    if(process.env.MAPPY_CARD_DIAG==='1'||process.env.MAPPY_PAGINATION_DIAG==='1')console.log('MAPPY_MORE_EXTERNAL_SKIPPED',JSON.stringify({tag:control.tag,host:control.href?new URL(control.href).hostname:null}));
+   }else{
    const initialOffers=offers.length,before=await cards.allTextContents();
    try{
     await more.click({timeout:3000});
-    await p.waitForTimeout(1600);
+    // Wait for new/reordered public cards, not an arbitrary fixed sleep.
+    await p.waitForFunction(previous=>{
+     const list=Array.from(document.querySelectorAll('li')).filter(e=>/Départ (aujourd['’]hui|demain|le )/i.test(e.textContent||'')).map(e=>e.textContent||'');
+     return list.length!==previous.length||list.some((text,i)=>text!==previous[i]);
+    },before,{timeout:4000}).catch(()=>{});
     await dismissMappyOverlays(p);
     if(prefill&&!hasMappyDate(p.url(),date,time))throw Error('More journeys changed search date/time');
     const after=await cards.allTextContents();
-    await collect(moreCardStart(before,after));
+    if(after.length!==before.length||after.some((x,i)=>x!==before[i]))await collect(moreCardStart(before,after),true);
     if(process.env.MAPPY_CARD_DIAG==='1'||process.env.MAPPY_PAGINATION_DIAG==='1')console.log('MAPPY_MORE_DIAG',JSON.stringify({origin,destination,date,time,before:before.length,after:after.length,offersBefore:initialOffers,offersAfter:offers.length}));
    }catch(e){if(process.env.MAPPY_CARD_DIAG==='1'||process.env.MAPPY_PAGINATION_DIAG==='1')console.log('MAPPY_MORE_DIAG_ERROR',String(e.message||e).slice(0,300));}
+   }
   }
  }
  if(cardsVisible&&!offers.length&&process.env.MAPPY_CARD_DIAG==='1')console.log('MAPPY_UNPARSED_DIAG',JSON.stringify({origin,destination,date,time,cardCount:await cards.count(),cards:(await cards.allTextContents()).slice(0,5).map(s=>s.slice(0,1000))}));
@@ -207,7 +234,7 @@ async function searchMappyExact(browser,args,{searcher=searchMappy,rows=stations
   const started=Date.now();
   const timer=Number.isFinite(attemptBudget)?setTimeout(()=>controller.abort(),attemptBudget):null;
   try{
-   const offers=await searcher(browser,{...args,origin,destination,signal:controller.signal});
+   const offers=await searcher(browser,{...args,origin,destination,signal:controller.signal,attemptDeadlineMs:started+attemptBudget});
    if(controller.signal.aborted)throw Error('Mappy search deadline reached');
    hadResponse=true;
    const accepted=offers.filter(exact);
@@ -221,7 +248,7 @@ async function searchMappyExact(browser,args,{searcher=searchMappy,rows=stations
  if(!hadResponse&&lastError)throw lastError;
  return [];
 }
-module.exports={searchMappy,searchMappyExact,stationPairQueries,parseMappyCard,mappyDatedUrl,hasMappyDate,moreCardStart};
+module.exports={searchMappy,searchMappyExact,stationPairQueries,parseMappyCard,mappyDatedUrl,hasMappyDate,moreCardStart,safeMoreLink};
 if(require.main===module){
  const a=require('node:assert/strict');
  (async()=>{
@@ -246,6 +273,10 @@ if(require.main===module){
   const started=Date.now();
   await a.rejects(()=>searchMappyExact(null,args,{rows,deadlineMs:started+30,searcher:(_,q)=>new Promise((resolve,reject)=>q.signal.addEventListener('abort',()=>reject(Error('timeout')),{once:true})),onAttempt:x=>deadlineAttempts.push(x)}),/timeout/);
   a.equal(deadlineAttempts.length,1);a.equal(deadlineAttempts[0].timedOut,true);
+  a.equal(safeMoreLink('https://www.sncf-connect.com/redirect','_self'),false);
+  a.equal(safeMoreLink('https://fr.mappy.com/itineraire','_blank'),false);
+  a.equal(safeMoreLink('https://fr.mappy.com/itineraire',''),true);
+  a.equal(safeMoreLink(null,null),true);
   a.equal(moreCardStart(['a','b'],['a','b','c']),2);
   a.equal(moreCardStart(['a','b'],['b','c']),0);
   a.equal(moreCardStart(['a','b'],['a','b']),0);
