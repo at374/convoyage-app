@@ -17,6 +17,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Synthetic timetable matching regressions
         run: python3 server/prix-serveur/test-gtfs-via.py
+      - name: Node observation isolation regressions
+        run: node server/prix-serveur/test-mappy-gtfs.cjs
       - name: Download official SNCF public GTFS (no fares)
         run: |
           curl --fail --location --retry 2 --max-time 180 -o /tmp/sncf-gtfs.zip 'https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip'
@@ -25,3 +27,7 @@ jobs:
         run: python3 server/prix-serveur/gtfs-via.py /tmp/sncf-gtfs.zip 2027-01-03 87722025 87747006 16:57 18:39
       - name: Find Annecy to Lyon one-transfer candidates (rail only)
         run: python3 server/prix-serveur/gtfs-via.py /tmp/sncf-gtfs.zip 2027-01-05 87746008 87723197 07:43 09:52
+      - name: Replay previously observed Mappy fare against the real timetable (not a live price query)
+        env:
+          PRIX_GTFS_ARCHIVE: /tmp/sncf-gtfs.zip
+        run: node server/prix-serveur/test-mappy-gtfs.cjs

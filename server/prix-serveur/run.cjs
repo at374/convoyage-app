@@ -5,6 +5,7 @@ const {matchRequestedMappyFare}=require('./mappy-quote.cjs');
 const {junctionTicket}=require('./junction-ticket.cjs');
 const mappyCache=createMappyCache();
 const mappyRailSearch=createMappyRailSearch();
+const observeGtfs=require('./mappy-gtfs.cjs').createGtfsObservation();
 // 31/12/2026 (Laurent : « oui on ne cherche que celles des filtres ») : prix des transports des missions Hiflow et DriiveMe
 // calculés sur le serveur. Les journaux sont publics : uniquement des nombres, jamais d'adresse, de compte ni de mission.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -125,7 +126,9 @@ async function main() {
             if (a.train) {
               const quote=matchRequestedMappyFare(offers,a);
               bilan.mappy[quote?'matched':'unmatched']++;
-              return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({quote})});
+              const observation=quote?null:await observeGtfs(offers,a).catch(()=>null);
+              if(observation)bilan.mappy.gtfsObservations=(bilan.mappy.gtfsObservations||0)+1;
+              return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({quote,observation})});
             }
             return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ offers }) });
           } catch (_) {
