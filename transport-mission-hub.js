@@ -5844,10 +5844,12 @@ function terAmount(prices,via,card){
  const key=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
  const value=p=>card?p.carte:p.plein;
  const names=via.map(key).filter(Boolean);
- const routes=names.length?prices.filter(p=>key(p.via)!=='DIRECT'&&names.every(name=>key(p.via).includes(name))):prices.filter(p=>key(p.via)==='DIRECT');
- // Un direct ne remplace jamais une correspondance non identifiée.
- if(names.length&&!routes.length)return null;
- const all=[...new Set((routes.length?routes:prices).map(value))];
+ const exactName=(route,name)=>(' '+key(route)+' ').includes(' '+name+' ');
+ const routes=names.length?prices.filter(p=>key(p.via)!=='DIRECT'&&names.every(name=>exactName(p.via,name))):prices.filter(p=>key(p.via)==='DIRECT');
+ // Un direct ne remplace jamais une correspondance non identifiée et inversement.
+ // Le calculateur retourne parfois une seule ligne sans libellé (direct implicite).
+ const selected=routes.length?routes:!names.length&&prices.length===1&&!key(prices[0].via)?prices:[];
+ const all=[...new Set(selected.map(value))];
  return all.length===1&&Number.isFinite(all[0])?all[0]:null;
 }
 // 01/01/2027 : les cars TER de la ligne K23 s'arrêtent à « Lyon-Part-Dieu Gare Routière », le comparateur ne connaît

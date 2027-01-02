@@ -47,7 +47,7 @@ function mappyRouteUsable(j,task,walkKm,Hub){
  const earliest=Date.parse(task.earliestDeparture||''),latest=Date.parse(task.latestArrival||'');
  if(!Number.isFinite(Date.parse(j.departure))||!Number.isFinite(Date.parse(j.arrival)))return false;
  if(Number.isFinite(earliest)&&Date.parse(j.departure)<earliest)return false;
- if(Number.isFinite(latest)&&Date.parse(j.arrival)+Math.max(0,Number(j.marginMinutes)||0)*60000>latest)return false;
+ if(Number.isFinite(latest)&&Date.parse(j.arrival)+Math.max(0,Number(j.marginMinutes)||0,Number(task.marginMinutes)||0)*60000>latest)return false;
  return true;
 }
 // Aller (domicile → prise en charge) et retour (livraison → domicile) d'une mission, avec le moins cher des prix connus.
@@ -142,7 +142,9 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
     const target = G.coordonnees(nextMission, 'origin');
     const start = C.finMission(m), end = Date.parse(nextMission.pickup_end || nextMission.pickup_start || '');
     if (sur(target) && Number.isFinite(Number(start)) && Number.isFinite(end) && end - Number(start) >= 900000) {
-      tasks.push({label:'Jonction',from:pt(d),to:pt(target),marginMinutes:15,exactTarget:exact(target),approximateEndpoint:!exact(target),fromName:lieu('destination'),toName:[nextMission.origin?.street,nextMission.origin?.city].filter(Boolean).join(', ') || nextMission.from_city,earliestDeparture:new Date(start).toISOString(),latestArrival:new Date(end).toISOString()});
+      const jourParis = value => new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date(value));
+      const multiDay = jourParis(start) !== jourParis(end);
+      tasks.push({label:'Jonction',...(multiDay?{multiDay:true,maxEarlyArrivalMinutes:Math.ceil((end-Number(start))/60000)}:{}),from:pt(d),to:pt(target),marginMinutes:15,exactTarget:exact(target),approximateEndpoint:!exact(target),fromName:lieu('destination'),toName:[nextMission.origin?.street,nextMission.origin?.city].filter(Boolean).join(', ') || nextMission.from_city,earliestDeparture:new Date(start).toISOString(),latestArrival:new Date(end).toISOString()});
     }
   }
   if (!tasks.length){countMappy('noTask');return res;}
@@ -242,6 +244,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
     // Le billet part la veille : la nuit sur place n'est pas comptée, on le dit.
     const b = res[cote];
     if (cote === 'aller' && veille && b?.depart && new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date(b.depart)) < new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date(t.latestArrival))) b.lignes = [...(b.lignes || []), 'départ la veille, nuit non comptée'];
+    if (cote === 'jonction' && t.multiDay && b?.arrivee && new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date(b.arrivee)) < new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date(t.latestArrival))) b.lignes = [...(b.lignes || []), 'arrivée avant le jour de prise en charge, hébergement non chiffré'];
     // Comptes seulement : trajets trouvés et trajets avec un prix.
     (res.diag = res.diag || {})[cote] = { trajets: trajets.length, prix: trajets.filter(j => ['verified', 'free', 'plafond'].includes(j.price?.status)).length,
       // Réseaux des trajets restés sans prix (noms de lignes seulement, aucune adresse) : pour savoir quel tarif manque.

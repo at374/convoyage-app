@@ -63,3 +63,10 @@ test('multicarte TER : compare plein tarif et seules cartes configurées',async(
  assert.deepEqual(calls.sort(),['','illico_liberte','illico_liberte_jeunes']);
  }finally{globalThis.fetch=saved.fetch;globalThis.CP_SESSION_RELAIS=saved.s;globalThis.CP_CARTES_SNCF=saved.c;}
 });
+
+ test('TER : un tarif VIA ne peut pas être utilisé pour un direct ni pour une gare partiellement identifiée',()=>{
+ const p=[{via:'VIA LYON PART DIEU',plein:27.9,carte:21}];
+ assert.equal(H.terAmount(p,[],false),null);
+ assert.equal(H.terAmount(p,['Lyon Part Die'],false),null);
+ assert.equal(H.terAmount([{via:'',plein:27.9,carte:21}],[],false),27.9);
+ });

@@ -9,7 +9,8 @@ async function get(path){const r=await fetch(site+path,{signal:AbortSignal.timeo
 if(mode==='public'){
  const stations=gares(await get('/')),depart=trouverGare(stations,from),arrivee=trouverGare(stations,to);
  console.log('STATIONS',JSON.stringify({depart,arrivee,lyon:[...stations.values()].filter(s=>/LYON/i.test(s)),grenoble:[...stations.values()].filter(s=>/GRENOBLE/i.test(s))}));
- assert.ok(depart&&arrivee,'Requested stations absent');
+ assert.equal(depart,'LYON PERRACHE','Wrong origin station');
+ assert.equal(arrivee,'GRENOBLE','Wrong destination station');
  const result=[];
  for(const period of ['1','2'])for(const [code,card] of cards){
   const q=new URLSearchParams({depart,arrivee,profile:card.profile,frequency:'3',class:'2',period,...(card.card?{card:card.card}:{})});
