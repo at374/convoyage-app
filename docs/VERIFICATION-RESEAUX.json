@@ -1,10 +1,10 @@
 {
- "generatedAt": "2027-01-01T11:35:54.176Z",
- "ok": 1771,
- "expired": 50,
- "failed": 3,
+ "generatedAt": "2027-01-02T10:44:26.974Z",
+ "ok": 1783,
+ "expired": 33,
+ "failed": 7,
  "unchecked": 0,
- "total": 1824,
+ "total": 1823,
  "problems": [
   {
    "id": "pays_de_gex",
@@ -49,94 +49,10 @@
    "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
   },
   {
-   "id": "aura-montbus",
-   "file": "reseau-urbain-mont-bus.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
-   "id": "reseau-urbain-et-interurbain-trans-agglo",
-   "file": "reseau-urbain-et-interurbain-trans-agglo.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
-   "id": "reseau-urbain-trans-cove",
-   "file": "reseau-urbain-trans-cove.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
-   "id": "reseau-urbain-uggo",
-   "file": "reseau-urbain-uggo.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
-   "id": "reseau-urbain-fablio",
-   "file": "reseau-urbain-fablio.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
-   "id": "reseau-urbain-mio",
-   "file": "reseau-urbain-mio.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
-   "id": "reseau-urbain-libellus",
-   "file": "reseau-urbain-libellus.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
-   "id": "reseau-urbain-zoom",
-   "file": "reseau-urbain-zoom.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
-   "id": "paca-sud-sainte-baume",
-   "file": "reseau-urbain-sud-sainte-baume.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
-   "id": "bretagne-red-redon",
-   "file": "reseau-urbain-red.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
-   "id": "reseau-urbain-nemus",
-   "file": "reseau-urbain-nemus.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
-   "id": "normandie-lbus-lisieux",
-   "file": "reseau-urbain-l-bus.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
-   "id": "reseau-urbain-neobus",
-   "file": "reseau-urbain-neobus.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
    "id": "reseau-urbain-villeo-retzeo",
    "file": "reseau-urbain-villeo-retzeo.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
-   "id": "navettes-aeroport-de-lille",
-   "file": "navettes-aeroport-de-lille.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
+   "statut": "ÉCHEC",
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 0/98 courses ; arrêts dans emprise : 64/64 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20270227 ; emprise réelle : [49.175477, 3.074476, 49.262983, 3.12909]"
   },
   {
    "id": "via-bastia",
@@ -193,18 +109,6 @@
    "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
   },
   {
-   "id": "ge_isibus",
-   "file": "ge-isibus.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
-   "id": "twisto_caen",
-   "file": "twisto-caen.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
    "id": "tulle_agglo",
    "file": "tulle-agglo.zip",
    "statut": "EXPIRÉ",
@@ -229,16 +133,28 @@
    "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
   },
   {
+   "id": "na_grand_dax",
+   "file": "na-grand-dax.zip",
+   "statut": "ÉCHEC",
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 0/534 courses ; arrêts dans emprise : 440/440 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20270103 ; emprise réelle : [43.666351, -1.111668, 43.781788, -0.987185]"
+  },
+  {
    "id": "na_marsan",
    "file": "na-marsan.zip",
    "statut": "EXPIRÉ",
    "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
   },
   {
-   "id": "aura-coqueligo-tad",
-   "file": "aura-coqueligo-tad.zip",
+   "id": "na_royan",
+   "file": "na-royan.zip",
+   "statut": "ÉCHEC",
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 0/1035 courses ; arrêts dans emprise : 1189/1189 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20270103 ; emprise réelle : [45.449707, -1.176769, 45.846775, -0.723135]"
+  },
+  {
+   "id": "coqueligo",
+   "file": "reseau-urbain-coqueligo.zip",
    "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
+   "detail": "Dernière date de validité publiée : 20270102 ; aucun trajet validé"
   },
   {
    "id": "cherpa_issoire",
@@ -249,12 +165,6 @@
   {
    "id": "cotebus_beaune",
    "file": "cotebus-beaune.zip",
-   "statut": "EXPIRÉ",
-   "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
-  },
-  {
-   "id": "intercom_sens",
-   "file": "intercom-sens.zip",
    "statut": "EXPIRÉ",
    "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
   },
@@ -277,16 +187,10 @@
    "detail": "Dernière date de validité publiée : 20261128 ; aucun trajet validé"
   },
   {
-   "id": "idfm-idfm-1046",
-   "file": "idfm-idfm-1046.zip",
-   "statut": "ÉCHEC",
-   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 132/466 courses ; arrêts dans emprise : 312/312 ; courses actives avec deux arrêts : 132 ; dernière date publiée : 20270130 ; emprise réelle : [48.00672778886036, 1.3710627915334217, 49.147958558429266, 3.4094551756509444]"
-  },
-  {
-   "id": "idfm-idfm-71",
-   "file": "idfm-idfm-71.zip",
-   "statut": "ÉCHEC",
-   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 338/1596 courses ; arrêts dans emprise : 250/250 ; courses actives avec deux arrêts : 338 ; dernière date publiée : 20270130 ; emprise réelle : [48.427506301897594, 2.007537675249471, 49.26428583193278, 2.7594994877417056]"
+   "id": "jvmalin-tao-orleans_part_6",
+   "file": "jvmalin-tao-orleans-part-06.zip",
+   "statut": "EXPIRÉ",
+   "detail": "Dernière date de validité publiée : 20270102 ; aucun trajet validé"
   },
   {
    "id": "jvmalin-tigr-issoudun",
@@ -307,6 +211,12 @@
    "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
   },
   {
+   "id": "bretagne-lineotim-morlaix",
+   "file": "bretagne-lineotim-morlaix.zip",
+   "statut": "ÉCHEC",
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 0/334 courses ; arrêts dans emprise : 310/310 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20270507 ; emprise réelle : [48.534459, -3.866818, 48.612128, -3.790099]"
+  },
+  {
    "id": "uggo-gard-rhodanien",
    "file": "uggo-gard-rhodanien.zip",
    "statut": "EXPIRÉ",
@@ -323,6 +233,18 @@
    "file": "mio-millau.zip",
    "statut": "EXPIRÉ",
    "detail": "Dernière date de validité publiée : 20261231 ; aucun trajet validé"
+  },
+  {
+   "id": "yego-macs",
+   "file": "yego-macs.zip",
+   "statut": "ÉCHEC",
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 0/371 courses ; arrêts dans emprise : 325/325 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20270103 ; emprise réelle : [43.558454, -1.4702775, 43.852104, -1.229251]"
+  },
+  {
+   "id": "carabus-royan",
+   "file": "carabus-royan.zip",
+   "statut": "ÉCHEC",
+   "detail": "aucune course dans l’emprise sur 21 jours ; services actifs : 0/1035 courses ; arrêts dans emprise : 866/1189 ; courses actives avec deux arrêts : 0 ; dernière date publiée : 20270103 ; emprise réelle : [45.449707, -1.176769, 45.846775, -0.723135]"
   }
  ],
  "fareGaps": [
@@ -487,6 +409,11 @@
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 7 ligne(s))"
   },
   {
+   "id": "aura-montbus",
+   "file": "reseau-urbain-mont-bus.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 1 ligne(s))"
+  },
+  {
    "id": "aura-montenbus",
    "file": "reseau-urbain-mont-en-bus.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 1 ligne(s))"
@@ -505,6 +432,26 @@
    "id": "reseau-urbain-cmonbus",
    "file": "reseau-urbain-cmonbus.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 12 ligne(s))"
+  },
+  {
+   "id": "reseau-urbain-et-interurbain-trans-agglo",
+   "file": "reseau-urbain-et-interurbain-trans-agglo.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 41 ligne(s))"
+  },
+  {
+   "id": "reseau-urbain-trans-cove",
+   "file": "reseau-urbain-trans-cove.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 17 ligne(s))"
+  },
+  {
+   "id": "reseau-urbain-uggo",
+   "file": "reseau-urbain-uggo.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 43 ligne(s))"
+  },
+  {
+   "id": "reseau-urbain-fablio",
+   "file": "reseau-urbain-fablio.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 10 ligne(s))"
   },
   {
    "id": "reseau-urbain-passthelle-bus",
@@ -552,9 +499,24 @@
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 123 ligne(s))"
   },
   {
+   "id": "reseau-urbain-mio",
+   "file": "reseau-urbain-mio.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 4 ligne(s))"
+  },
+  {
+   "id": "reseau-urbain-libellus",
+   "file": "reseau-urbain-libellus.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 12 ligne(s))"
+  },
+  {
    "id": "reseau-urbain-monrezo",
    "file": "reseau-urbain-monrezo.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 8 ligne(s))"
+  },
+  {
+   "id": "reseau-urbain-zoom",
+   "file": "reseau-urbain-zoom.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 41 ligne(s))"
   },
   {
    "id": "reseau-urbain-moova",
@@ -599,6 +561,11 @@
   {
    "id": "reseau-urbain-transavold",
    "file": "reseau-urbain-transavold.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 13 ligne(s))"
+  },
+  {
+   "id": "paca-sud-sainte-baume",
+   "file": "reseau-urbain-sud-sainte-baume.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 13 ligne(s))"
   },
   {
@@ -667,6 +634,11 @@
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 1 ligne(s))"
   },
   {
+   "id": "bretagne-red-redon",
+   "file": "reseau-urbain-red.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 4 ligne(s))"
+  },
+  {
    "id": "pdl-cbus-chateaubriant",
    "file": "transport-urbain-c-bus.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 5 ligne(s))"
@@ -695,6 +667,11 @@
    "id": "reseau-urbain-mat",
    "file": "reseau-urbain-mat.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 65 ligne(s))"
+  },
+  {
+   "id": "reseau-urbain-nemus",
+   "file": "reseau-urbain-nemus.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 3 ligne(s))"
   },
   {
    "id": "reseau-urbain-yole",
@@ -750,6 +727,11 @@
    "id": "bretagne-orain",
    "file": "orain.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 24 ligne(s))"
+  },
+  {
+   "id": "normandie-lbus-lisieux",
+   "file": "reseau-urbain-l-bus.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 1 ligne(s))"
   },
   {
    "id": "pdl-maybus-mayenne",
@@ -822,6 +804,11 @@
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 2 ligne(s))"
   },
   {
+   "id": "reseau-urbain-neobus",
+   "file": "reseau-urbain-neobus.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 4 ligne(s))"
+  },
+  {
    "id": "reseau-urbain-parc-d-activites-du-val-drouette",
    "file": "reseau-urbain-parc-d-activites-du-val-drouette.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 1 ligne(s))"
@@ -865,6 +852,11 @@
    "id": "reseau-mobilifees",
    "file": "reseau-mobilifees.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 6 ligne(s))"
+  },
+  {
+   "id": "navettes-aeroport-de-lille",
+   "file": "navettes-aeroport-de-lille.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 2 ligne(s))"
   },
   {
    "id": "cars-perdigeon",
@@ -1347,6 +1339,11 @@
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 13 ligne(s))"
   },
   {
+   "id": "ge_tcat",
+   "file": "ge-tcat.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 58 ligne(s))"
+  },
+  {
    "id": "ge_sylvia",
    "file": "ge-sylvia.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 88 ligne(s))"
@@ -1355,6 +1352,11 @@
    "id": "ge_tub",
    "file": "ge-tub.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 16 ligne(s))"
+  },
+  {
+   "id": "twisto_caen",
+   "file": "twisto-caen.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 67 ligne(s))"
   },
   {
    "id": "setram_lemans",
@@ -1537,11 +1539,6 @@
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 11 ligne(s))"
   },
   {
-   "id": "na_grand_dax",
-   "file": "na-grand-dax.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 7 ligne(s))"
-  },
-  {
    "id": "na_libournais",
    "file": "na-libournais.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 14 ligne(s))"
@@ -1570,11 +1567,6 @@
    "id": "na_niortais",
    "file": "na-niortais.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 23 ligne(s))"
-  },
-  {
-   "id": "na_royan",
-   "file": "na-royan.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 76 ligne(s))"
   },
   {
    "id": "na_bressuirais",
@@ -1742,6 +1734,11 @@
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 20 ligne(s))"
   },
   {
+   "id": "aura-coqueligo-tad",
+   "file": "aura-coqueligo-tad.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 4 ligne(s))"
+  },
+  {
    "id": "na-30direct-bordeaux",
    "file": "na-30direct-bordeaux.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 1 ligne(s))"
@@ -1755,11 +1752,6 @@
    "id": "hdf-hopbus-regulier",
    "file": "hdf-hopbus-regulier.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 10 ligne(s))"
-  },
-  {
-   "id": "coqueligo",
-   "file": "reseau-urbain-coqueligo.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 4 ligne(s))"
   },
   {
    "id": "toutenbus",
@@ -1944,7 +1936,7 @@
   {
    "id": "idfm_paris",
    "file": "idfm-paris.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 243 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 259 ligne(s))"
   },
   {
    "id": "transilien_idf",
@@ -1969,7 +1961,7 @@
   {
    "id": "tadao-lens",
    "file": "tadao-lens.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 336 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 318 ligne(s))"
   },
   {
    "id": "papillon-cosne",
@@ -2432,6 +2424,16 @@
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 1 ligne(s))"
   },
   {
+   "id": "idfm-idfm-1046",
+   "file": "idfm-idfm-1046.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 6 ligne(s))"
+  },
+  {
+   "id": "idfm-idfm-71",
+   "file": "idfm-idfm-71.zip",
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 4 ligne(s))"
+  },
+  {
    "id": "mistral-telepherique-faron",
    "file": "mistral-telepherique-faron.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 1 ligne(s))"
@@ -2767,11 +2769,6 @@
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 3 ligne(s))"
   },
   {
-   "id": "bretagne-lineotim-morlaix",
-   "file": "bretagne-lineotim-morlaix.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 8 ligne(s))"
-  },
-  {
    "id": "lisatis-lavaur",
    "file": "lisatis-lavaur.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 3 ligne(s))"
@@ -2825,11 +2822,6 @@
    "id": "proxbus-jalle",
    "file": "proxbus-jalle.zip",
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 1 ligne(s))"
-  },
-  {
-   "id": "yego-macs",
-   "file": "yego-macs.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 12 ligne(s))"
   },
   {
    "id": "figeac-le-bus",
@@ -2967,14 +2959,9 @@
    "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 7 ligne(s))"
   },
   {
-   "id": "carabus-royan",
-   "file": "carabus-royan.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 76 ligne(s))"
-  },
-  {
    "id": "amp-referentiel",
    "file": "amp-referentiel.zip",
-   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 588 ligne(s))"
+   "detail": "aucune règle GRIDS/spéciale ni GTFS Fares V1 ne correspond (testé sur 587 ligne(s))"
   }
  ]
 }
