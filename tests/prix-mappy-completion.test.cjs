@@ -85,3 +85,34 @@ test('recognized SNCF coaches and mixed chains are searched only for observation
   calls=[];a.equal(await H.completeMappyPrice({...j,legs:[first]}),null);a.equal(calls.length,1);a.equal(calls[0].connections,0);a.equal(calls[0].mappyObservationOnly,true);
  }finally{delete global.CP_MAPPY_QUOTE;}
 });
+
+test('jonction multi-jour : billets individuels sur leurs dates Paris, jamais un billet unique inventé',async()=>{
+ const first={...train,to:'Aix-les-Bains',departure:'2027-01-02T21:15:00Z',arrival:'2027-01-02T22:24:00Z',tripId:'overnight-a'};
+ const last={...train,from:'Aix-les-Bains',departure:'2027-01-02T23:41:00Z',arrival:'2027-01-03T00:55:00Z',sncfTripId:'overnight-b'};
+ const j={legs:[first,last],price:{status:'unknown',amounts:{}},departure:first.departure,arrival:last.arrival,feasible:true};
+ const chain=[...H.terChains(j.legs,H.isSncfLeg).values()][0];
+ a.equal(H.mappyQuoteKey(H.mappyChainLeg(j.legs,chain)),null);
+ const calls=[],now=Date.now();
+ global.CP_MAPPY_QUOTE=async l=>{const key=JSON.parse(H.mappyQuoteKey(l));calls.push(key);return {cents:l.from==='Annecy'?1400:2100,source:'mappy',cardCode:null,observedAt:now};};
+ try{
+  const p=await H.completeMappyPrice(j);
+  a.deepEqual(calls.map(k=>[k[2],k[5]]),[['2027-01-02',[]],['2027-01-03',[]]]);
+  a.equal(p.status,'plafond');a.equal(p.amounts.EUR,35);a.match(p.label,/correspondance non protégée/);
+  const b=require('../calc.js').meilleurBillet([{...j,price:p}],0);
+  a.equal(b.prix,35);a.equal(b.billetsSepares,true);
+  global.CP_MAPPY_QUOTE=async l=>{calls.push(l);return l.from==='Annecy'?{cents:1400,source:'mappy',cardCode:null}:null;};
+  calls.length=0;
+  a.equal(await H.completeMappyPrice(j),null);a.equal(calls.length,2);
+  // A single overnight train, repeated physical train, discontinuity, or coach
+  // is not eligible. No external quote request for these invalid chains.
+  for(const legs of [
+   [{...first,arrival:last.arrival}],
+   [first,{...last,sncfTripId:first.tripId}],
+   [first,{...last,from:'Chambéry'}],
+   [first,{...last,mode:'Car',line:'K23'}],
+   [first,{...last,arrival:'2027-01-04T00:55:00Z'}]
+  ]){
+   calls.length=0;a.equal(await H.completeMappyPrice({...j,legs}),null);a.equal(calls.length,0);
+  }
+ }finally{delete global.CP_MAPPY_QUOTE;}
+});

@@ -32,11 +32,15 @@ function mappyEligibility(j,Hub){
  const complete=eligible.map(c=>Hub.mappyChainLeg(legs,c)).filter(Boolean);
  if(!complete.length)return {reason:'chainDiscontinuousOrUnordered',priority:0};
  const dated=complete.filter(l=>Hub.mappyQuoteKey(l));
- if(!dated.length)return {reason:'invalidRailIdentityOrTimes',priority:0};
  const valid=dated.filter(l=>!l.mappyObservationOnly||l.connections<=1);
+ // Same-day through fares first; across Paris midnight search only valid,
+ // distinct train tickets dated independently, never a fabricated through fare.
+ if(valid.some(l=>l.connections===0&&!l.mappyObservationOnly))return {reason:'directEligible',priority:2};
+ if(valid.some(l=>!l.mappyObservationOnly))return {reason:'connectionEligible',priority:1};
+ if(eligible.some(c=>Hub.mappySplitLegs(legs,c)))return {reason:'splitEligible',priority:0.75};
+ if(!dated.length)return {reason:'invalidRailIdentityOrTimes',priority:0};
  if(!valid.length)return {reason:'coachMultiTransferUnsupported',priority:0};
- // Prefer a complete unpriced direct train because connections currently lack a verified via in Mappy.
- return valid.some(l=>l.connections===0&&!l.mappyObservationOnly)?{reason:'directEligible',priority:2}:valid.some(l=>!l.mappyObservationOnly)?{reason:'connectionEligible',priority:1}:{reason:'coachObservationEligible',priority:0.5};
+ return {reason:'coachObservationEligible',priority:0.5};
 }
 
 // A new Mappy candidate must pass the real hub's itinerary checks before

@@ -123,6 +123,10 @@ test('diagnostic Mappy : classe les trajets SNCF réellement tarifables avant le
  assert.deepEqual(eligibility({...journey,legs:[coach]},H),{reason:'coachObservationEligible',priority:0.5});
  assert.equal(eligibility({...journey,legs:[{...train,arrival:'2027-01-03T07:53:00Z'}]},H).reason,'invalidRailIdentityOrTimes');
  assert.equal(eligibility({legs:[first,{...last,from:'Chambéry'}],price:{status:'unknown',amounts:{}}},H).reason,'chainDiscontinuousOrUnordered');
+ const nightFirst={...first,departure:'2027-01-02T21:15:00Z',arrival:'2027-01-02T22:24:00Z'};
+ const nightLast={...last,departure:'2027-01-02T23:41:00Z',arrival:'2027-01-03T00:55:00Z'};
+ assert.deepEqual(eligibility({legs:[nightFirst,nightLast],price:{status:'unknown',amounts:{}}},H),{reason:'splitEligible',priority:0.75});
+ assert.equal(eligibility({legs:[nightFirst,{...nightLast,mode:'Car',line:'K23'}],price:{status:'unknown',amounts:{}}},H).reason,'invalidRailIdentityOrTimes');
 });
 
 
