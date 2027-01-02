@@ -18,7 +18,15 @@ const iso=t=>new Date(date+'T'+t+':00'+offset).toISOString();
  const browser=await chromium.launch();
  try{
   async function search(origin,destination,time){
-   const offers=await searchMappyExact(browser,{origin,destination,date,time,prefill:true},{deadlineMs:Date.now()+95000,onAttempt:a=>console.log('SPLIT_STATION_ATTEMPT',JSON.stringify(a))});
+   const run=prefill=>searchMappyExact(browser,{origin,destination,date,time,prefill},{deadlineMs:Date.now()+95000,onAttempt:a=>console.log('SPLIT_STATION_ATTEMPT',JSON.stringify(a))});
+   let offers=[],firstError=null;
+   try{offers=await run(true);}catch(e){firstError=e;console.log('SPLIT_PREFILL_ERROR',String(e.message||e).slice(0,300));}
+   // Diagnostic only: try the date controls in the public interface if
+   // the prefilled route has no accepted railway offer.
+   if(!offers.length){
+    console.log('SPLIT_MANUAL_FALLBACK',JSON.stringify({origin,destination,date,time}));
+    try{offers=await run(false);}catch(e){console.log('SPLIT_MANUAL_ERROR',String(e.message||e).slice(0,300));if(firstError)throw new AggregateError([firstError,e],'Both public search methods failed');}
+   }
    console.log('SPLIT_OFFERS',JSON.stringify({origin,destination,date,time,offers:offers.map(o=>({departure:o.departure,arrivalTime:o.arrivalTime,connections:o.connections,cents:o.cents,origin:o.originName,destination:o.destinationName}))}));
    return offers;
   }

@@ -2,13 +2,16 @@ name: Mappy weekday station and connection diagnostic
 on:
   push:
     branches: [test/mappy-train-diagnostic]
-    paths: ['.github/workflows/test-mappy-weekday.yml','server/prix-serveur/mappy-connection-live.cjs']
+    paths: ['.github/workflows/test-mappy-weekday.yml','server/prix-serveur/mappy-connection-live.cjs','server/prix-serveur/mappy-search.cjs']
 permissions:
   contents: read
 jobs:
   public:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
+    env:
+      MAPPY_TRAIN_DIAG: '1'
+      MAPPY_PAGINATION_DIAG: '1'
     strategy:
       fail-fast: false
       matrix:

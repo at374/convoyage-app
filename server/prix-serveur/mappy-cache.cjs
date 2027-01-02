@@ -58,7 +58,7 @@ function createMappyCache({searcher=searchMappyExact,rows=stations,clock=Date.no
    if(deadline-started<minSearchMs){count(stats,'budgetTooShort');return [];}
    const search=async(query)=>{
     count(stats,'searches');
-    const found=await searcher(browser,query,{rows,deadlineMs:deadline,onAttempt:x=>{
+    const found=await searcher(browser,{...query,...(target?{targetTrain:target}:{})},{rows,deadlineMs:deadline,onAttempt:x=>{
      count(stats,'stationAttempts');
      if(x.error)count(stats,x.timedOut?'deadlineExpired':'stationAttemptErrors');
      else if(!x.observed?.length)count(stats,'noPublicOffers');

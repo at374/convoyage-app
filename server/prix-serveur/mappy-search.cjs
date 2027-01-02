@@ -1,7 +1,7 @@
 'use strict';
 const {parseFare}=require('./mappy-fare.cjs');
 const {identifyOffer,resolveStation}=require('./station-codes.cjs');
-const {sameStation}=require('./mappy-match.cjs');
+const {sameStation,matchFareByUic}=require('./mappy-match.cjs');
 const stations=require('./stations-sncf.json');
 // Read the actual Mappy card together with its reservation link; never open it.
 function unavailableTrain(description){
@@ -42,7 +42,12 @@ function hasMappyDate(url,date,time){
   return u.hostname==='fr.mappy.com'&&new URLSearchParams(u.hash.split('?')[1]||'').get('departureDateTime')===date+'T'+time;
  }catch{return false;}
 }
-async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,prefill=false,signal}){
+// If the result list is extended in place, avoid re-opening previously
+// harvested cards. A replacement or reorder must be read from its beginning.
+function moreCardStart(before,after){
+ return after.length>before.length&&before.every((x,i)=>x===after[i])?before.length:0;
+}
+async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,prefill=false,signal,targetTrain}){
  if(!origin||!destination||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time))throw Error('Invalid train search');
  if(signal?.aborted)throw Error('Mappy search deadline reached');
  const context=await browser.newContext({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width:1440,height:1000}});
@@ -77,16 +82,27 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
   await p.waitForTimeout(8000);
   await dismissMappyOverlays(p);
  }
- await p.locator('[title="Train"]:visible').click({timeout:15000});
- await dismissMappyOverlays(p);
  const cards=p.locator('li').filter({hasText:/Départ (aujourd['’]hui|demain|le )/i});
+ // The dated URL can already be in rail mode. Do not require a separate
+ // tab click when actual train cards are already visible.
+ if(!await cards.first().isVisible()){
+  try{await p.locator('[title="Train"]:visible').click({timeout:15000});}
+  catch(e){
+   if(process.env.MAPPY_CARD_DIAG==='1'||process.env.MAPPY_TRAIN_DIAG==='1')console.log('MAPPY_TRAIN_TAB_DIAG',JSON.stringify({origin,destination,date,time,url:p.url(),cardCount:await cards.count().catch(()=>0),body:(await p.locator('body').innerText().catch(()=> '')).slice(0,6000)}));
+   // A concurrent render may have exposed the cards during the click.
+   if(!await cards.first().isVisible().catch(()=>false))throw e;
+  }
+ }
+ await dismissMappyOverlays(p);
  let cardsVisible=true;
  await cards.first().waitFor({state:'visible',timeout:23000}).catch(()=>{cardsVisible=false;});
  await dismissMappyOverlays(p);
  if(prefill&&!hasMappyDate(p.url(),date,time))throw Error('Mappy did not retain the requested departure date/time');
- if(!cardsVisible&&process.env.MAPPY_CARD_DIAG==='1')console.log('MAPPY_EMPTY_DIAG',JSON.stringify({origin,destination,date,time,url:p.url(),cardCount:await cards.count(),body:(await p.locator('body').innerText().catch(()=> '')).slice(0,6000)}));
+ if(!cardsVisible&&(process.env.MAPPY_CARD_DIAG==='1'||process.env.MAPPY_TRAIN_DIAG==='1'))console.log('MAPPY_EMPTY_DIAG',JSON.stringify({origin,destination,date,time,url:p.url(),cardCount:await cards.count(),body:(await p.locator('body').innerText().catch(()=> '')).slice(0,6000)}));
  const offers=[];let detailCaptured=false;
- for(let i=0,n=Math.min(await cards.count(),Math.max(1,Math.min(30,Number(maxOffers)||12)));i<n;i++){
+ const limit=Math.max(1,Math.min(30,Number(maxOffers)||12));
+ const collect=async(start=0)=>{
+ for(let i=start,n=Math.min(await cards.count(),limit);i<n&&offers.length<limit;i++){
  const card=cards.nth(i),link=card.locator('a[href*="price="]').first();
  if(!await link.count())await card.click({timeout:5000}).catch(()=>{});
  await link.waitFor({state:'attached',timeout:5000}).catch(()=>{});
@@ -122,6 +138,27 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
   }
  }
 
+ }
+ };
+ await collect();
+ // Mappy initially lists only a few trains. One extra public page can
+ // expose the missing departure. Retain all earlier offers and verify
+ // the same date and station identity as before. No open booking links.
+ const hasTarget=targetTrain&&matchFareByUic(offers.map(o=>({...o,stationIdentity:identifyOffer(o,stations)})),targetTrain);
+ if(cardsVisible&&offers.length<limit&&!hasTarget&&!signal?.aborted){
+  const more=p.getByText('Voir plus de trajets',{exact:true}).filter({visible:true});
+  if(await more.count()===1){
+   const initialOffers=offers.length,before=await cards.allTextContents();
+   try{
+    await more.click({timeout:3000});
+    await p.waitForTimeout(1600);
+    await dismissMappyOverlays(p);
+    if(prefill&&!hasMappyDate(p.url(),date,time))throw Error('More journeys changed search date/time');
+    const after=await cards.allTextContents();
+    await collect(moreCardStart(before,after));
+    if(process.env.MAPPY_CARD_DIAG==='1'||process.env.MAPPY_PAGINATION_DIAG==='1')console.log('MAPPY_MORE_DIAG',JSON.stringify({origin,destination,date,time,before:before.length,after:after.length,offersBefore:initialOffers,offersAfter:offers.length}));
+   }catch(e){if(process.env.MAPPY_CARD_DIAG==='1'||process.env.MAPPY_PAGINATION_DIAG==='1')console.log('MAPPY_MORE_DIAG_ERROR',String(e.message||e).slice(0,300));}
+  }
  }
  if(cardsVisible&&!offers.length&&process.env.MAPPY_CARD_DIAG==='1')console.log('MAPPY_UNPARSED_DIAG',JSON.stringify({origin,destination,date,time,cardCount:await cards.count(),cards:(await cards.allTextContents()).slice(0,5).map(s=>s.slice(0,1000))}));
  return offers.map(offer=>({...offer,stationIdentity:identifyOffer(offer,stations)}));
@@ -184,7 +221,7 @@ async function searchMappyExact(browser,args,{searcher=searchMappy,rows=stations
  if(!hadResponse&&lastError)throw lastError;
  return [];
 }
-module.exports={searchMappy,searchMappyExact,stationPairQueries,parseMappyCard,mappyDatedUrl,hasMappyDate};
+module.exports={searchMappy,searchMappyExact,stationPairQueries,parseMappyCard,mappyDatedUrl,hasMappyDate,moreCardStart};
 if(require.main===module){
  const a=require('node:assert/strict');
  (async()=>{
@@ -209,6 +246,9 @@ if(require.main===module){
   const started=Date.now();
   await a.rejects(()=>searchMappyExact(null,args,{rows,deadlineMs:started+30,searcher:(_,q)=>new Promise((resolve,reject)=>q.signal.addEventListener('abort',()=>reject(Error('timeout')),{once:true})),onAttempt:x=>deadlineAttempts.push(x)}),/timeout/);
   a.equal(deadlineAttempts.length,1);a.equal(deadlineAttempts[0].timedOut,true);
+  a.equal(moreCardStart(['a','b'],['a','b','c']),2);
+  a.equal(moreCardStart(['a','b'],['b','c']),0);
+  a.equal(moreCardStart(['a','b'],['a','b']),0);
   a.equal(stationPairQueries('Lyon','Grenoble',rows),null);
   a.deepEqual(stationPairQueries('87722025','87747006',rows).queries,[['Gare de Lyon Perrache','Gare de Grenoble'],['Lyon Perrache Gare','Grenoble Gare']]);
   a.equal(stationPairQueries('Lyon Perrache','Lyon Perrache',rows),null);
