@@ -127,6 +127,9 @@ test('diagnostic Mappy : classe les trajets SNCF réellement tarifables avant le
  const nightLast={...last,departure:'2027-01-02T23:41:00Z',arrival:'2027-01-03T00:55:00Z'};
  assert.deepEqual(eligibility({legs:[nightFirst,nightLast],price:{status:'unknown',amounts:{}}},H),{reason:'splitEligible',priority:0.75});
  assert.equal(eligibility({legs:[nightFirst,{...nightLast,mode:'Car',line:'K23'}],price:{status:'unknown',amounts:{}}},H).reason,'invalidRailIdentityOrTimes');
+ const mid={...last,to:'Culoz',arrival:'2027-01-02T07:00:00Z'};
+ const lastCoach={...last,mode:'Car',line:'K23',from:'Culoz',departure:'2027-01-02T07:12:00Z'};
+ assert.deepEqual(eligibility({legs:[first,mid,lastCoach],price:{status:'unknown',amounts:{}}},H),{reason:'coachMultiLegObservationEligible',priority:0.25});
 });
 
 

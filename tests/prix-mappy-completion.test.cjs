@@ -116,3 +116,20 @@ test('jonction multi-jour : billets individuels sur leurs dates Paris, jamais un
   }
  }finally{delete global.CP_MAPPY_QUOTE;}
 });
+
+test('cars SNCF avec plusieurs correspondances : observations individuelles uniquement, aucun total',async()=>{
+ const first={...train,mode:'Car',line:'K21',to:'Aix-les-Bains',arrival:'2027-01-02T06:24:00Z'};
+ const mid={...train,from:'Aix-les-Bains',to:'Culoz',departure:'2027-01-02T06:41:00Z',arrival:'2027-01-02T07:00:00Z'};
+ const last={...train,mode:'Car',line:'K23',from:'Culoz',departure:'2027-01-02T07:12:00Z'};
+ const j={legs:[first,mid,last],price:{status:'unknown',amounts:{}}};
+ const calls=[];global.CP_MAPPY_QUOTE=async l=>{calls.push(l);return {cents:1000,source:'mappy',cardCode:null};};
+ try{
+  a.equal(await H.completeMappyPrice(j),null);
+  a.deepEqual(calls.map(l=>[l.from,l.to,l.connections,l.mappyObservationOnly]),[
+   ['Annecy','Aix-les-Bains',0,true],['Aix-les-Bains','Culoz',0,true],['Culoz','Lyon Part Dieu',0,true]
+  ]);
+  calls.length=0;
+  a.equal(await H.completeMappyPrice({...j,legs:[first,{...mid,from:'Chambéry'},last]}),null);
+  a.equal(calls.length,0);
+ }finally{delete global.CP_MAPPY_QUOTE;}
+});

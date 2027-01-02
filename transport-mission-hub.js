@@ -5986,6 +5986,24 @@ function mappySplitLegs(legs,c){
  }
  return split;
 }
+// A multi-transfer SNCF coach/mixed chain cannot prove its commercial
+// through fare using the one-transfer/zero-transfer GTFS corroborator.
+// Seek only standalone timetable observations; never a sum or verified quote.
+function mappyCoachObservationLegs(legs,c){
+ const chain=mappyChainLeg(legs,c);
+ if(!chain?.mappyObservationOnly||chain.connections<2||!mappyQuoteKey(chain)||c.indexes.length>4)return [];
+ const seen=new Set(),out=[];
+ for(const i of c.indexes){
+  const ride=legs[i];
+  if(!isSncfLeg(ride)||ride.aChoisir)return [];
+  const leg=mappyChainLeg(legs,{indexes:[i],via:[]});
+  const key=leg&&mappyQuoteKey(leg);
+  if(!key||seen.has(key))return [];
+  seen.add(key);
+  out.push({...leg,mappyObservationOnly:true});
+ }
+ return out;
+}
 const MAPPY_MAX_AGE=3*3600000;
 function validMappyQuote(q){
  return q?.source==='mappy'&&q.cardCode===null&&Number.isSafeInteger(q.cents)&&q.cents>0;
@@ -6034,7 +6052,11 @@ async function completeMappyPrice(j){
   if(!l)continue;
   const throughKey=mappyQuoteKey(l);
   // SNCF coach or mixed chains may yield a timetable observation, never a rail fare.
-  if(l.mappyObservationOnly){if(throughKey&&[0,1].includes(l.connections))await root.CP_MAPPY_QUOTE(l).catch(()=>null);continue;}
+  if(l.mappyObservationOnly){
+   if(throughKey&&[0,1].includes(l.connections))await root.CP_MAPPY_QUOTE(l).catch(()=>null);
+   else for(const single of mappyCoachObservationLegs(legs,c))await root.CP_MAPPY_QUOTE(single).catch(()=>null);
+   continue;
+  }
   const quote=throughKey?await root.CP_MAPPY_QUOTE(l).catch(()=>null):null;
   if(validMappyQuote(quote)){
    const amount=quote.cents/100;
@@ -9502,7 +9524,7 @@ function render(host,v,walkMaxKm){
 const prixActuel=j=>{j=expireMappyPrice(j);if(['verified','free','plafond'].includes(j?.price?.status))return j;
  const p=priceOf(j,root.CPTransportFareGrids?.fareFor);return p.status==='verified'||p.status==='free'?{...j,price:p}:j;};
 const trajetsEnregistres=v=>v?(cartesDeLaListe(enforceWalkingLimit(v),null)||[]).map(prixActuel):[];
-const api={VERSION,trajetsEnregistres,isSncfLeg,releveBloc,releveTexte,relevePrix,terChains,terText,terAmount,activeSncfCardCodes,quoteTerChain,terChainLabel,completeTerPrice,completeMappyPrice,completeSncfPrice,mappyQuoteKey,mappyChainLeg,mappySplitLegs,cachedMappyQuote,validMappyQuote,expireMappyPrice,mappyUrl,setMesPrix,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,trajetsEnregistres,isSncfLeg,releveBloc,releveTexte,relevePrix,terChains,terText,terAmount,activeSncfCardCodes,quoteTerChain,terChainLabel,completeTerPrice,completeMappyPrice,completeSncfPrice,mappyQuoteKey,mappyChainLeg,mappySplitLegs,mappyCoachObservationLegs,cachedMappyQuote,validMappyQuote,expireMappyPrice,mappyUrl,setMesPrix,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,scheduleSourceCandidatesForLeg,dayScheduleForLeg,flixbusCityId,flixbusSearchUrl,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;

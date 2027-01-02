@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/mappy-gtfs-missions.yml'
       - 'tests/prix-mappy-observations-ui.test.cjs'
+      - 'tests/prix-mappy-completion.test.cjs'
+      - 'server/prix-serveur/page.js'
 permissions:
   contents: read
 jobs:

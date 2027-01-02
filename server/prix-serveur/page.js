@@ -39,6 +39,7 @@ function mappyEligibility(j,Hub){
  if(valid.some(l=>!l.mappyObservationOnly))return {reason:'connectionEligible',priority:1};
  if(eligible.some(c=>Hub.mappySplitLegs(legs,c)))return {reason:'splitEligible',priority:0.75};
  if(!dated.length)return {reason:'invalidRailIdentityOrTimes',priority:0};
+ if(!valid.length&&eligible.some(c=>Hub.mappyCoachObservationLegs(legs,c).length))return {reason:'coachMultiLegObservationEligible',priority:0.25};
  if(!valid.length)return {reason:'coachMultiTransferUnsupported',priority:0};
  return {reason:'coachObservationEligible',priority:0.5};
 }
@@ -104,6 +105,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
       countMappy('directQuoteUsed');mappyQuotes.set(localKey,record);return record;
     }
     if (mappyUnavailable){countMappy('relayUnavailable');return null;}
+    if(quoteDeadline-Date.now()<1000){countMappy('quoteDeadlineReached');return null;}
     const promise=(async()=>{
       try{
         countMappy('quoteFetches');
