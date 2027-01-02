@@ -7,7 +7,7 @@ const stations=require('./stations-sncf.json');
 // A Mappy search can contain several public train offers. Reuse an exact
 // match from any recent query before opening another browser page. A different
 // departure, destination, class or unverified transfer never inherits a fare.
-function createMappyCache({searcher=searchMappyExact,rows=stations,clock=Date.now,ttlMs=15*60000,maxEntries=500,maxRequestMs=90000,maxQueueMs=15000,minSearchMs=25000}={}){
+function createMappyCache({searcher=searchMappyExact,rows=stations,clock=Date.now,ttlMs=15*60000,negativeTtlMs=90000,maxEntries=500,maxRequestMs=90000,maxQueueMs=15000,minSearchMs=25000}={}){
  const entries=new Map();let queue=Promise.resolve();
  const count=(stats,key,n=1)=>{stats[key]=(stats[key]||0)+n;};
  const remove=(key,entry)=>{if(entries.get(key)===entry)entries.delete(key);};
@@ -41,7 +41,7 @@ function createMappyCache({searcher=searchMappyExact,rows=stations,clock=Date.no
   const old=entries.get(key);
   if(old&&old.until>now){
    count(stats,'cacheHits');
-   if(old.offers)return old.promise;
+   if(old.offers){if(old.negative)count(stats,'negativeCacheHits');return old.promise;}
    if(!budget){count(stats,'budgetTooShort');return Promise.resolve([]);}
    // A repeat client may have less time available than the original caller.
    // Return at its own deadline without cancelling the shared in-flight search.
@@ -56,13 +56,13 @@ function createMappyCache({searcher=searchMappyExact,rows=stations,clock=Date.no
    if(prior){count(stats,'reusedOffers');return [prior];}
    if(started-now>maxQueueMs){count(stats,'queueExpired');return [];}
    if(deadline-started<minSearchMs){count(stats,'budgetTooShort');return [];}
+   let completedAttempts=0,attemptErrors=0;
    const search=async(query)=>{
     count(stats,'searches');
     const found=await searcher(browser,{...query,...(target?{targetTrain:target}:{})},{rows,deadlineMs:deadline,onAttempt:x=>{
      count(stats,'stationAttempts');
-     if(x.error)count(stats,x.timedOut?'deadlineExpired':'stationAttemptErrors');
-     else if(!x.observed?.length)count(stats,'noPublicOffers');
-     else if(!x.accepted)count(stats,'otherStations');
+     if(x.error){attemptErrors++;count(stats,x.timedOut?'deadlineExpired':'stationAttemptErrors');}
+     else {completedAttempts++;if(!x.observed?.length)count(stats,'noPublicOffers');else if(!x.accepted)count(stats,'otherStations');}
      if(x.unidentified>0)count(stats,'unidentifiedOffers',x.unidentified);
      if(x.substituted>0)count(stats,'substitutedOffers',x.substituted);
      if(x.codeMismatch>0)count(stats,'codeMismatchOffers',x.codeMismatch);
@@ -91,10 +91,16 @@ function createMappyCache({searcher=searchMappyExact,rows=stations,clock=Date.no
     }
    }
    if(offers.length){entry.offers=offers;entry.until=clock()+ttlMs;}
+   else if(completedAttempts>0&&attemptErrors===0&&negativeTtlMs>0){
+    // Briefly reuse a completed public response with no exact offer.
+    // Not a fare, not a proof of absence of trains, and not persisted.
+    // A real quote found in another search always takes precedence.
+    entry.offers=[];entry.negative=true;entry.until=clock()+Math.min(negativeTtlMs,ttlMs);count(stats,'negativeCached');
+   }
    return offers;
   });
   entry.promise=promise;entries.set(key,entry);queue=promise.catch(()=>{});
-  promise.then(offers=>{if(!entry.offers||!offers.length)remove(key,entry);},()=>{count(stats,'searchErrors');remove(key,entry);});
+  promise.then(()=>{if(!entry.offers)remove(key,entry);},()=>{count(stats,'searchErrors');remove(key,entry);});
   while(entries.size>maxEntries)entries.delete(entries.keys().next().value);
   return promise;
  }
@@ -145,6 +151,34 @@ if(require.main===module){
   const connStats={},conn=createMappyCache({rows,clock:()=>now,searcher:async()=>[{...offer('06:52','08:53',3490),connections:1}]});
   a.equal(matchRequestedMappyFare(await conn.get(null,req('06:52','08:53',{train:{...r1.train,connections:1,via:['Aix-les-Bains']}}),connStats),{...r1,train:{...r1.train,connections:1,via:['Aix-les-Bains']}},rows),null);
   a.equal(connStats.searches,1);
+  // A completed public search may be cached briefly as empty, never as a fare.
+  const negativeStats={};let emptyCalls=0,negativeNow=100000;
+  const negative=createMappyCache({rows,clock:()=>negativeNow,negativeTtlMs:90000,searcher:async(_,q,{onAttempt})=>{
+   emptyCalls++;onAttempt({observed:[],accepted:0});return emptyCalls===2?[offer('06:52','08:53',3490)]:[];
+  }});
+  a.deepEqual(await negative.get(null,r1,negativeStats),[]);
+  a.deepEqual(await negative.get(null,r1,negativeStats),[]);a.equal(emptyCalls,1);a.equal(negativeStats.negativeCacheHits,1);
+  negativeNow+=90001;
+  a.equal(matchRequestedMappyFare(await negative.get(null,r1,negativeStats),r1,rows).cents,3490);a.equal(emptyCalls,2);
+  // A timeout or incomplete response is never saved as an absence.
+  let errors=0;const timeoutStats={};const timeout=createMappyCache({rows,clock:()=>negativeNow,searcher:async(_,q,{onAttempt})=>{
+   errors++;onAttempt({error:'timeout',timedOut:true});return [];
+  }});
+  a.deepEqual(await timeout.get(null,r1,timeoutStats),[]);a.deepEqual(await timeout.get(null,r1,timeoutStats),[]);
+  a.equal(errors,2);a.equal(timeoutStats.negativeCached,undefined);
+  let mixedCalls=0;const mixed=createMappyCache({rows,clock:()=>negativeNow,searcher:async(_,q,{onAttempt})=>{
+   mixedCalls++;onAttempt({observed:[],accepted:0});onAttempt({error:'timeout',timedOut:true});return [];
+  }});
+  await mixed.get(null,r1,{});await mixed.get(null,r1,{});a.equal(mixedCalls,2);
+  let scope=0;const scoped=createMappyCache({rows,clock:()=>negativeNow,searcher:async(_,q,{onAttempt})=>{scope++;onAttempt({accepted:0,observed:[]});return [];}});
+  await scoped.get(null,r1,{});await scoped.get(null,r2,{});await scoped.get(null,{...r1,destination:'Lyon Perrache'},{});a.equal(scope,3);
+  // Positive cache from a different window must override the temporary negative.
+  let acrossCalls=0;const across=createMappyCache({rows,clock:()=>negativeNow,searcher:async(_,q,{onAttempt})=>{
+   acrossCalls++;onAttempt({accepted:acrossCalls===1?0:2,observed:acrossCalls===1?[]:[{},{}]});
+   return acrossCalls===1?[]:[offer('06:52','08:53',3490),offer('11:23','12:30',3590)];
+  }});
+  await across.get(null,r1,{});await across.get(null,r2,{});
+  a.equal(matchRequestedMappyFare(await across.get(null,r1,{}),r1,rows).cents,3490);a.equal(acrossCalls,2);
   console.log('Mappy cross-window exact-offer cache and bounded queue tests passed');
  })().catch(e=>{console.error(e);process.exitCode=1;});
 }

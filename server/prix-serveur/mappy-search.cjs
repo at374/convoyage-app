@@ -114,7 +114,7 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
  let cardsVisible=true;
  await cards.first().waitFor({state:'visible',timeout:23000}).catch(()=>{cardsVisible=false;});
  await dismissMappyOverlays(p);
- if(prefill&&!hasMappyDate(p.url(),date,time))throw Error('Mappy did not retain the requested departure date/time');
+ if(!hasMappyDate(p.url(),date,time))throw Error('Mappy did not retain the requested departure date/time');
  if(!cardsVisible&&(process.env.MAPPY_CARD_DIAG==='1'||process.env.MAPPY_TRAIN_DIAG==='1'))console.log('MAPPY_EMPTY_DIAG',JSON.stringify({origin,destination,date,time,url:p.url(),cardCount:await cards.count(),body:(await p.locator('body').innerText().catch(()=> '')).slice(0,6000)}));
  const offers=[];let detailCaptured=false;
  const limit=Math.max(1,Math.min(30,Number(maxOffers)||12));
@@ -179,7 +179,7 @@ async function searchMappy(browser,{origin,destination,date,time,maxOffers=12,pr
      return list.length!==previous.length||list.some((text,i)=>text!==previous[i]);
     },before,{timeout:4000}).catch(()=>{});
     await dismissMappyOverlays(p);
-    if(prefill&&!hasMappyDate(p.url(),date,time))throw Error('More journeys changed search date/time');
+    if(!hasMappyDate(p.url(),date,time))throw Error('More journeys changed search date/time');
     const after=await cards.allTextContents();
     if(after.length!==before.length||after.some((x,i)=>x!==before[i]))await collect(moreCardStart(before,after),true);
     if(process.env.MAPPY_CARD_DIAG==='1'||process.env.MAPPY_PAGINATION_DIAG==='1')console.log('MAPPY_MORE_DIAG',JSON.stringify({origin,destination,date,time,before:before.length,after:after.length,offersBefore:initialOffers,offersAfter:offers.length}));
@@ -222,8 +222,14 @@ async function searchMappyExact(browser,args,{searcher=searchMappy,rows=stations
  let lastError=null,hadResponse=false;
  // A dated page needs unambiguous station names as early as possible.
  // Keep the older UI method's order, and the original alternatives as a fallback.
- const queries=args.prefill?[pair.official,...pair.queries.filter(q=>q.some((v,i)=>v.toLowerCase()!==pair.official[i].toLowerCase()))]:pair.queries;
- for(const [index,[origin,destination]] of queries.entries()){
+ // The public manual date control can return exact station offers that
+ // the prefilled URL does not expose (observed Lyon Perrache–Grenoble).
+ // Use the alternate station wording in that manual search, within the
+ // same two-attempt and wall-clock budget. No station validation changes.
+ const alternative=pair.queries.find(q=>q.some((v,i)=>v.toLowerCase()!==pair.official[i].toLowerCase()))||pair.official;
+ const queries=args.prefill?[{pair:pair.official,prefill:true},{pair:alternative,prefill:false}]:pair.queries.map(pair=>({pair,prefill:false}));
+ for(const [index,attempt] of queries.entries()){
+  const [origin,destination]=attempt.pair,prefill=attempt.prefill;
   const remaining=deadlineMs-Date.now();
   // A second wording is useful only when enough time remains for a real page
   // search. Never allow fallbacks to run after the requesting mission's budget.
@@ -234,15 +240,15 @@ async function searchMappyExact(browser,args,{searcher=searchMappy,rows=stations
   const started=Date.now();
   const timer=Number.isFinite(attemptBudget)?setTimeout(()=>controller.abort(),attemptBudget):null;
   try{
-   const offers=await searcher(browser,{...args,origin,destination,signal:controller.signal,attemptDeadlineMs:started+attemptBudget});
+   const offers=await searcher(browser,{...args,origin,destination,prefill,signal:controller.signal,attemptDeadlineMs:started+attemptBudget});
    if(controller.signal.aborted)throw Error('Mappy search deadline reached');
    hadResponse=true;
    const accepted=offers.filter(exact);
    const unidentified=offers.filter(o=>!o.stationIdentity).length;
    const substituted=offers.filter(o=>o.stationIdentity&&(!sameStation(o.stationIdentity.originUic,pair.from.uic)||!sameStation(o.stationIdentity.destinationUic,pair.to.uic))).length;
-   onAttempt({origin,destination,prefill:!!args.prefill,elapsedMs:Date.now()-started,observed:offers.map(o=>({origin:o.originName,destination:o.destinationName,connections:o.connections})),accepted:accepted.length,unidentified,substituted,codeMismatch:Math.max(0,offers.length-unidentified-substituted-accepted.length)});
+   onAttempt({origin,destination,prefill,elapsedMs:Date.now()-started,observed:offers.map(o=>({origin:o.originName,destination:o.destinationName,connections:o.connections})),accepted:accepted.length,unidentified,substituted,codeMismatch:Math.max(0,offers.length-unidentified-substituted-accepted.length)});
    if(accepted.length)return accepted;
-  }catch(e){lastError=e;onAttempt({origin,destination,prefill:!!args.prefill,elapsedMs:Date.now()-started,timedOut:controller.signal.aborted,error:String(e.message||e).slice(0,200)});}
+  }catch(e){lastError=e;onAttempt({origin,destination,prefill,elapsedMs:Date.now()-started,timedOut:controller.signal.aborted,error:String(e.message||e).slice(0,200)});}
   finally{clearTimeout(timer);}
  }
  if(!hadResponse&&lastError)throw lastError;
@@ -266,6 +272,9 @@ if(require.main===module){
   calls.length=0;
   a.deepEqual(await searchMappyExact(null,{...args,prefill:true},{rows,searcher:async(_,q)=>{calls.push([q.origin,q.destination]);return calls.length===1?[wrong]:[correct];}}),[correct]);
   a.deepEqual(calls,[['Gare de Lyon Perrache','Gare de Grenoble'],['Lyon Perrache Gare','Grenoble Gare']]);
+  const methods=[];
+  const fromManual=await searchMappyExact(null,{...args,prefill:true},{rows,searcher:async(_,q)=>{methods.push(q.prefill);return q.prefill?[]:[wrong,correct];}});
+  a.deepEqual(methods,[true,false]);a.deepEqual(fromManual,[correct]);
   a.deepEqual(await searchMappyExact(null,args,{rows,searcher:async()=>[wrong]}),[]);
   let n=0;
   a.deepEqual(await searchMappyExact(null,args,{rows,searcher:async()=>{n++;return [correct];}}),[correct]);a.equal(n,1);

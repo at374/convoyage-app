@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {searchMappyExact}=require('./mappy-search.cjs');
+const {createMappyCache}=require('./mappy-cache.cjs');
 const {matchRequestedMappyFare}=require('./mappy-quote.cjs');
 const {resolveStation}=require('./station-codes.cjs');
 const rows=require('./stations-sncf.json');
@@ -17,15 +18,19 @@ const iso=t=>new Date(date+'T'+t+':00'+offset).toISOString();
 (async()=>{
  const browser=await chromium.launch();
  try{
+  const stats={};
+  const cache=createMappyCache({searcher:(browser,args,opts)=>searchMappyExact(browser,{...args,prefill:true},{...opts,onAttempt:a=>{opts.onAttempt(a);console.log('SPLIT_STATION_ATTEMPT',JSON.stringify(a));}})});
   async function search(origin,destination,time){
-   const run=prefill=>searchMappyExact(browser,{origin,destination,date,time,prefill},{deadlineMs:Date.now()+95000,onAttempt:a=>console.log('SPLIT_STATION_ATTEMPT',JSON.stringify(a))});
-   let offers=[],firstError=null;
-   try{offers=await run(true);}catch(e){firstError=e;console.log('SPLIT_PREFILL_ERROR',String(e.message||e).slice(0,300));}
-   // Diagnostic only: try the date controls in the public interface if
-   // the prefilled route has no accepted railway offer.
-   if(!offers.length){
-    console.log('SPLIT_MANUAL_FALLBACK',JSON.stringify({origin,destination,date,time}));
-    try{offers=await run(false);}catch(e){console.log('SPLIT_MANUAL_ERROR',String(e.message||e).slice(0,300));if(firstError)throw new AggregateError([firstError,e],'Both public search methods failed');}
+   const request={origin,destination,date,time};
+   const existing=stats.negativeCached||0;
+   const offers=await cache.get(browser,request,stats);
+   // Both public search methods are handled in searchMappyExact.
+   // Verify short-lived negative caching only after an observed response.
+   if(!offers.length&&(stats.negativeCached||0)>existing){
+    const searches=stats.searches,hits=stats.negativeCacheHits||0;
+    assert.deepEqual(await cache.get(browser,request,stats),[]);
+    assert.equal(stats.searches,searches);assert.equal(stats.negativeCacheHits,hits+1);
+    console.log('SPLIT_NEGATIVE_CACHE_VERIFIED',JSON.stringify({origin,destination,date,time,searches,negativeCacheHits:stats.negativeCacheHits}));
    }
    console.log('SPLIT_OFFERS',JSON.stringify({origin,destination,date,time,offers:offers.map(o=>({departure:o.departure,arrivalTime:o.arrivalTime,connections:o.connections,cents:o.cents,origin:o.originName,destination:o.destinationName}))}));
    return offers;
