@@ -26,6 +26,7 @@ on:
           - sncf
           - blablacarBus
           - flixbus
+          - alsa
 
 permissions:
   contents: write
@@ -127,7 +128,7 @@ jobs:
         run: |
           set -o pipefail
           : > national-france-report.log
-          for op in flixbus blablacarBus; do
+          for op in flixbus blablacarBus alsa; do
             if [ "$OPERATOR" != all ] && [ "$OPERATOR" != "$op" ]; then continue; fi
             python3 scripts/build_national_from_catalogue.py --audit docs/audit-national-operators.json --region france --out data/gtfs --operator "$op" | tee "national-france-$op-report.json"
           done

@@ -27,10 +27,10 @@ REGIONS = {
     # 29/12/2026 : filet pour tout le reste de la métropole (Ouest, Nord, Est, Centre, Côte d'Azur).
     'france': (41.3, -5.2, 51.15, 9.6),
 }
-OPERATORS = ('sncf', 'blablacarBus', 'flixbus')
+OPERATORS = ('sncf', 'blablacarBus', 'flixbus', 'alsa')
 # BlaBlaCar Bus publishes a rolling booking window, shorter than a week around
 # New Year (31/12/2026). The refresh is daily: rejecting it only froze older data.
-MINIMUM_VALIDITY_DAYS = {'sncf': 30, 'blablacarBus': 2, 'flixbus': 30}
+MINIMUM_VALIDITY_DAYS = {'sncf': 30, 'blablacarBus': 2, 'flixbus': 30, 'alsa': 14}
 MAX_OUTPUT = 12 * 1024 * 1024
 
 
@@ -157,6 +157,9 @@ def main():
         info['lastServiceDate'] = last_day.isoformat()
         info['minimumValidityDays'] = minimum_days
         info['validityHorizonDays'] = horizon_days
+        # 02/01/2027 (ALSA) : on note si le flux officiel publie des tarifs GTFS ; aucun prix n'est déduit sinon.
+        info['fareFiles'] = sorted(n for n in check.namelist() if n in (
+            'fare_attributes.txt', 'fare_rules.txt', 'fare_products.txt', 'fare_leg_rules.txt'))
         info['validityWarning'] = (
             'Rolling booking window: refresh before the recorded last service date'
             if horizon_days < 30 else None

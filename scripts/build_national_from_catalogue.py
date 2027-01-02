@@ -14,12 +14,19 @@ import urllib.parse
 
 from build_national_gtfs_aura import REGIONS
 
-OPERATORS = ('sncf', 'blablacarBus', 'flixbus')
+OPERATORS = ('sncf', 'blablacarBus', 'flixbus', 'alsa')
+# 02/01/2027 (Laurent : « intègre la recherche de cars ALSA à la place de BlaBlaCar ») : ALSA n'est pas au catalogue
+# français ; son GTFS officiel vient du point d'accès national espagnol (NAP, MITMA), copie publique hébergée par
+# la Mobility Database (flux mdb-2825). Adresse stable d'abord, puis la dernière copie datée vue le 02/01/2027.
+FIXED_FEEDS = {'alsa': [
+    {'id': 'mdb-2825-latest', 'url': 'https://files.mobilitydatabase.org/mdb-2825/latest.zip'},
+    {'id': 'mdb-2825-202701020052', 'url': 'https://files.mobilitydatabase.org/mdb-2825/mdb-2825-202701020052/mdb-2825-202701020052.zip'},
+]}
 MAX_DOWNLOAD = 250 * 1024 * 1024
 
 
 ALLOWED_SOURCE_HOSTS = {
-    'eu.ftp.opendatasoft.com', 'drive.google.com', 'gtfs.gis.flix.tech'
+    'eu.ftp.opendatasoft.com', 'drive.google.com', 'gtfs.gis.flix.tech', 'files.mobilitydatabase.org'
 }
 
 
@@ -34,6 +41,8 @@ def trusted_download_url(url, redirect=False):
         return True
     # Google Drive may redirect through docs.google.com before a temporary
     # googleusercontent.com download URL. Restrict this exception to redirects.
+    if redirect and host == 'storage.googleapis.com':
+        return True
     return redirect and (host in ('docs.google.com', 'drive.usercontent.google.com',
                                   'googleusercontent.com') or
                          host.endswith('.googleusercontent.com'))
@@ -77,15 +86,16 @@ def main():
         audit = json.load(source)
     if not isinstance(audit, dict):
         parser.error('Audit must be a JSON object')
-    if audit.get('source') != 'https://transport.data.gouv.fr/api/datasets':
+    if audit.get('source') != 'https://transport.data.gouv.fr/api/datasets' and args.operator != 'alsa':
         parser.error('Audit provenance does not match the public catalogue')
-    operators = (args.operator,) if args.operator else OPERATORS
+    # ALSA ne se construit que sur la France entière, à la demande explicite (--operator alsa).
+    operators = (args.operator,) if args.operator else tuple(o for o in OPERATORS if o != 'alsa')
     report = {'sourceAudit': args.audit, 'results': {}}
     # 31/12/2026 (Laurent) : BlaBlaCar Bus s'arrête le 6/01/2027 ; on ne le reconstruit plus ensuite (pas d'alerte quotidienne).
     if date.today() > date(2027, 1, 6):
         operators = [o for o in operators if o != 'blablacarBus']
     for operator in operators:
-        feeds = audit.get('operators', {}).get(operator, {}).get('feeds', [])
+        feeds = FIXED_FEEDS.get(operator) or audit.get('operators', {}).get(operator, {}).get('feeds', [])
         if not isinstance(feeds, list):
             report['results'][operator] = {'status': 'invalid-audit', 'attempts': 0, 'errors': ['Feeds must be an array']}
             continue
@@ -114,7 +124,7 @@ def main():
                     fetch(url, archive)
                     command = [sys.executable, os.path.join(os.path.dirname(__file__), 'build_national_gtfs_aura.py'),
                                '--input', archive, '--operator', operator, '--region', args.region, '--out', args.out, '--source-url', url]
-                    output = subprocess.run(command, capture_output=True, text=True, timeout=180)
+                    output = subprocess.run(command, capture_output=True, text=True, timeout=900 if operator == 'alsa' else 180)
                     if output.returncode:
                         raise RuntimeError(output.stderr.strip() or output.stdout.strip() or 'GTFS slice failed')
                     report['results'][operator] = {'status': 'built', 'data': json.loads(output.stdout)}
