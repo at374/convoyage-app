@@ -3281,7 +3281,8 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   const CLE_BILLETS = 'cp_renta_billets';
   let billetsSession = null;
   const domicileRenta = () => domicilePrecis() || RT.domicile(etat.reglages);
-  const sigBillets = m => [m.pickup_start, m.pickup_end, m.delivery_end || m.delivery_start, adresse(m, 'origin'), adresse(m, 'destination'), domicileRenta()?.lat, domicileRenta()?.lon ?? domicileRenta()?.lng, liees(m).avant?.external_id, liees(m).apres?.external_id, window.CP_CARTE_SNCF?.(), JSON.stringify(etat.reglages?.cartes_sncf??null), limitesAcces().pied, JSON.stringify(trotSession()), 'sncf2027-v2'].join('|');
+  const refLiaisonBillets = z => z ? [z.platform,z.external_id,z.pickup_start,z.pickup_end,z.delivery_start,z.delivery_end,adresse(z,'origin'),adresse(z,'destination')] : null;
+  const sigBillets = m => [m.pickup_start, m.pickup_end, m.delivery_end || m.delivery_start, adresse(m, 'origin'), adresse(m, 'destination'), domicileRenta()?.lat, domicileRenta()?.lon ?? domicileRenta()?.lng, JSON.stringify(refLiaisonBillets(liees(m).avant)), JSON.stringify(refLiaisonBillets(liees(m).apres)), window.CP_CARTE_SNCF?.(), JSON.stringify(etat.reglages?.cartes_sncf??null), limitesAcces().pied, JSON.stringify(trotSession()), 'sncf2027-v3'].join('|');
   const billetsTel = m => { const v = (lireLocal(CLE_BILLETS, {}) || {})[missionTiming(m).key]; return v && v.sig === sigBillets(m) && Date.now() - v.le < 3 * 3600000 ? v : null; };
   // 31/12/2026 (Laurent : « oui on ne cherche que celles des filtres ») : pour Hiflow et DriiveMe, le serveur cherche les
   // prix (table prix_transports_missions). Ils ne valent que pour la même mission, le même domicile et la même carte, et
@@ -3402,6 +3403,14 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
       const t = l.apres ? fiche('Retour', l.apres, 'origin', d, false) : { label: 'Retour', from: pt(d), to: pt(home), marginMinutes: 15, approximateEndpoint: !exact(d) || !exact(home), fromName: adresse(m, 'destination'), toName: 'Domicile' };
       if (t) tasks.push({ ...t, earliestDeparture: new Date(fin).toISOString(), ...(l.apres ? { latestArrival: new Date(Date.parse(l.apres.pickup_end || l.apres.pickup_start)).toISOString() } : {}) });
     }
+    // Les jonctions avec une mission acceptée peuvent commencer la veille ou plus tôt.
+    const jourParisBillet = value => new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date(value));
+    for (const t of tasks) {
+      const debutLiaison=Date.parse(t.earliestDeparture), finLiaison=Date.parse(t.latestArrival);
+      if(Number.isFinite(debutLiaison)&&Number.isFinite(finLiaison)&&finLiaison-debutLiaison>=900000&&jourParisBillet(debutLiaison)!==jourParisBillet(finLiaison)){
+        t.multiDay=true;t.maxEarlyArrivalMinutes=Math.ceil((finLiaison-debutLiaison)/60000);
+      }
+    }
     if (!tasks.length) { billetsSession = null; return; }
     mien.cotes = tasks.map(t => t.label.toLowerCase());
     const vues = new Map();
@@ -3421,6 +3430,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
         // Les TER sans prix en grille sont demandés au comparateur officiel (les quinze premiers trajets).
         for (const j of trajets.filter(j => j.price?.tarif2026 || !['verified', 'free', 'plafond'].includes(j.price?.status)).slice(0, 15)) { const p = await Hub.completeSncfPrice?.(j).catch(() => null); if (p) j.price = p; }
         res[cote] = CALC.meilleurBillet(trajets); res.cherche.push(cote);
+        const b=res[cote];if(t.multiDay&&b?.arrivee&&jourParisBillet(b.arrivee)<jourParisBillet(t.latestArrival)) b.lignes=[...(b.lignes||[]),'arrivée avant le jour de prise en charge, hébergement non chiffré'];
       }
       if (billetsSession !== mien) return;
       garder(res); arreterBillets(); majRentaFiche(cle);
@@ -3537,12 +3547,13 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
   function tuilesRenta(x, m, r) {
     if (!x.connu) return '';
     const nets = m ? netsMission(m, r, x) : null;
+    const noteIndicative = x.tarifsIndicatifs ? '<span class="rentaNote rentaManque">Net indicatif : tarif transport à confirmer.</span>' : '';
     if (nets) {
       const cols = [['avec péage', nets.avec], ['sans péage', nets.sans]].filter(([, c]) => c);
       const t = (c, nom) => { const e = c.estime; return '<span class="misTuile ' + (e.net <= 0 || c.interdit ? 'ko' : e.borne === 'mieux' ? 'attente' : rentableOk(e) ? 'ok' : 'ko') + '"><b>' + esc(euros(e.net)) + '</b><small>' + esc((PREFIXE_NET[e.borne] + nom).trim()) + (e.parHeure != null ? ' · ' + esc(euros(e.parHeure)) + '/h' : '') + '</small></span>'; };
       const liste = f => cols.map(([nom, c]) => nom + ' ' + f(c)).join(' · ');
       const trous = [nets.avec.estime.transportsIncomplets && 'transports', nets.avec.estime.peage == null && 'péage', nets.avec.estime.carburant == null && 'carburant'].filter(Boolean);
-      return '<span class="rentaNote doux">Tous frais déduits : ' + esc(liste(c => euros(c.estime.total))) + '</span><span class="misTuiles">' + cols.map(([nom, c]) => t(c, c.interdit ? '⚠️ sans péage non toléré' : nom)).join('') + '</span>' +
+      return noteIndicative + '<span class="rentaNote doux">Tous frais déduits : ' + esc(liste(c => euros(c.estime.total))) + '</span><span class="misTuiles">' + cols.map(([nom, c]) => t(c, c.interdit ? '⚠️ sans péage non toléré' : nom)).join('') + '</span>' +
         (nets.avec.estime.recettes != null ? '' : '<span class="rentaNote doux">Après remboursements : ' + esc(liste(c => euros(c.net))) + '</span>') + (m && (liees(m).avant || liees(m).apres) ? '<span class="rentaNote doux">🔗 Transport réduit : liaison avec une mission acceptée.</span>' : '') + (trous.length ? '<span class="rentaNote">Non chiffré : ' + esc(trous.join(', ')) + '.</span>' : '');
     }
     const cls = x.net <= 0 ? 'ko' : x.borne === 'mieux' ? 'attente' : rentableOk(x) ? 'ok' : 'ko';
@@ -3551,13 +3562,14 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     if (x.parHeure != null) t.push(tuile(euros(x.parHeure) + '/h', PREFIXE_NET[x.parHeureBorne] + 'par heure'));
     const note = x.rembourse && x.manquants.some(k => !['peage', 'carburant'].includes(k)) ? 'Transports remboursés par Hiflow' : x.manquants.length ? manqueTexte(x)
       : x.rembourse ? 'Transports remboursés par Hiflow' : (x.devis?.transports != null ? 'Transports du devis : ' : 'Transports au prix trouvé : ') + euros(x.transports);
-    return (r ? '<span class="rentaNote doux">Non remboursé : ' + esc(nonRembourseSimple(r, x).texte) + '</span>' : '') + '<span class="misTuiles">' + t.join('') + '</span><span class="rentaNote' + (x.manquants.length && !x.rembourse ? '' : ' doux') + '">' + esc(note) + '</span>';
+    return noteIndicative + (r ? '<span class="rentaNote doux">Non remboursé : ' + esc(nonRembourseSimple(r, x).texte) + '</span>' : '') + '<span class="misTuiles">' + t.join('') + '</span><span class="rentaNote' + (x.manquants.length && !x.rembourse ? '' : ' doux') + '">' + esc(note) + '</span>';
   }
   function blocRenta(m, r, frais, dv, depuis) {
     if (!r.connu) return '<div id="rentaFiche">' + bk('bkRen', 'RENTABILITÉ', '<div class="doux">Prix non connu.</div>') + '</div>';
     const x = rentaReelle(m, r, depuis);
     const row = (a, b, c) => '<div class="rd' + (c ? ' ' + c : '') + '"><span>' + a + '</span><span>' + b + '</span></div>';
     const L = [];
+    if(x.tarifsIndicatifs) L.push('<div class="rentaNote rentaManque">Net indicatif : tarif transport à confirmer.</div>');
     // 31/12/2026 (Laurent, captures « Résumé de votre devis ») : devis accepté repris ligne par ligne, comme sur Hiflow.
     const detaille = x.devis?.complet ? x.devis : null;
     if (dv) L.push('<div class="petit">📄 Montants de ton devis Hiflow n° ' + esc(dv.n) + ' (' + (dv.accepte ? 'accepté' : 'envoyé, en attente') + ')' + (dv.total != null ? ' — total ' + esc(euros(dv.total)) : '') + '</div>');

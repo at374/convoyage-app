@@ -267,7 +267,7 @@
       const marcheMesuree = !j.computing && Number.isFinite(j.walkMeters) && j.walkMeters >= 0 && Array.isArray(j.legs) && !j.legs.some(l => l.kind === 'walk' && !Number.isFinite(l.distanceMeters)) && !(j.missing || []).some(r => /marche.*(?:non calcul|en cours|sans dur)/i.test(r));
       bons.push({ prix: a.EUR, statutTarif: p.status, arrivee: j.arrival, walkMeters: marcheMesuree ? j.walkMeters : null, plafond: p.status === 'plafond', ...(p.tarif2026 ? { tarif2026: true } : {}), aConfirmer: /à confirmer/i.test(p.label || ''), minutes: Number.isFinite(minutes) ? minutes : null, lignes, depart: j.departure, trajetAConfirmer: !(j.feasible || j.scheduled || j.toVerify) });
     }
-    bons.sort((x, y) => x.trajetAConfirmer - y.trajetAConfirmer || x.prix - y.prix || (x.minutes ?? 1e9) - (y.minutes ?? 1e9));
+    bons.sort((x, y) => x.trajetAConfirmer - y.trajetAConfirmer || Number(!!x.tarif2026 || x.aConfirmer) - Number(!!y.tarif2026 || y.aConfirmer) || x.prix - y.prix || (x.minutes ?? 1e9) - (y.minutes ?? 1e9));
     return bons[0] || null;
   }
   // r : résultat de rentabiliteComplete (sert aux montants sûrs : prestation, cotisations, péage, frais).
@@ -305,7 +305,8 @@
     const borne = bloquants.length ? 'mieux' : !duDevis && !rembourse && (aller?.plafond || retour?.plafond) && nonCouvert > 0 ? 'moins' : 'exact';
     const dureesConnues = !!(aller && retour && aller.minutes != null && retour.minutes != null);
     const heures = r.heuresMission == null ? null : arr(r.heuresMission + (dureesConnues ? (aller.minutes + retour.minutes) / 60 : 0));
-    return { connu: true, net, borne, manquants, rembourse, transports, nonCouvert, aller, retour, heures, dureesConnues, ...(devis ? { devis } : {}),
+    const tarifsIndicatifs = !duDevis && cotes.some(([,b])=>b&&(b.tarif2026||b.aConfirmer||b.trajetAConfirmer));
+    return { connu: true, net, borne, manquants, rembourse, transports, nonCouvert, aller, retour, heures, dureesConnues, tarifsIndicatifs, ...(devis ? { devis } : {}),
       parHeure: heures ? arr(net / heures) : null, parHeureBorne: !dureesConnues || borne === 'mieux' ? 'mieux' : borne };
   }
   // V142 : péage estimé par catégorie de véhicule (classes des autoroutes françaises). Base : voiture (classe 1) ≈ 0,09 €/km à péage

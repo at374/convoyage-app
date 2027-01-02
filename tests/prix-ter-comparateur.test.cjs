@@ -70,3 +70,14 @@ test('multicarte TER : compare plein tarif et seules cartes configurées',async(
  assert.equal(H.terAmount(p,['Lyon Part Die'],false),null);
  assert.equal(H.terAmount([{via:'',plein:27.9,carte:21}],[],false),27.9);
  });
+
+test('Rentabilité : tarif courant prioritaire ; ancien prix conservé mais indicatif si seul disponible',()=>{
+ const C=require('../calc.js');const j=(amount,ancien)=>({price:{status:'verified',amounts:{EUR:amount},tarif2026:ancien},departure:'2027-01-05T07:00:00+01:00',arrival:'2027-01-05T08:00:00+01:00',feasible:true,legs:[]});
+ const now=Date.parse('2027-01-02T00:00:00Z');
+ const ancien=C.meilleurBillet([j(21,true)],now);assert.equal(ancien.prix,21);assert.equal(ancien.tarif2026,true);
+ assert.equal(C.meilleurBillet([j(21,true),j(23,false)],now).prix,23);
+ const r={connu:true,net:100,heuresMission:3,transportNonCouvert:0};
+ const x=C.rentabiliteReelle(r,{aller:ancien,retour:{prix:0,minutes:0}});
+ assert.equal(x.net,79);assert.equal(x.tarifsIndicatifs,true);
+ assert.equal(C.rentabiliteReelle(r,{aller:ancien,retour:{prix:0,minutes:0},devis:{transports:10}}).tarifsIndicatifs,false);
+});
