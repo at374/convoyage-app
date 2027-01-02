@@ -1,8 +1,8 @@
 {
   "operator": "alsa",
   "file": "national-alsa-france.zip",
-  "sha256": "7b94b133063b98188f0b7b360280977c454551411ebd79ed27b74e149ec98643",
-  "bytes": 502882,
+  "sha256": "65737a9c05ba789a133d5122a230ce0141362958aca4f5bb5c800ae64c21dbee",
+  "bytes": 11152,
   "bounds": [
     41.3,
     -5.2,
@@ -14,9 +14,9 @@
   "excludedOutOfRegionDetourTrips": 0,
   "keepsCompleteTrips": true,
   "details": {
-    "routes": 455,
-    "trips": 3497,
-    "stops": 2452,
+    "routes": 11,
+    "trips": 57,
+    "stops": 58,
     "fares": false,
     "bounds": [
       41.3,
