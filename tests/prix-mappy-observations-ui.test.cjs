@@ -15,4 +15,6 @@ assert.match(render({...base,origin:'<img src=x>'}),/&lt;img src=x&gt;/);
 assert.equal(ctx.read({mappyObservations:[base,base]},now).length,1);
 assert.match(ctx.render({mappyObservations:[base,{...base,cote:'aller'},{...base,cote:'retour'}]},true,now),/Autres offres dans la fiche/);
 assert.equal(ctx.render({mappyQuotes:[base]},false,now),'');
+const direct={...base,viaStatus:'direct_timetable',requestedVia:null,candidateStations:[],modeUnconfirmed:true};
+assert.match(render(direct),/Horaire direct recoupé/);assert.match(render(direct),/mode train\/car à confirmer/);assert.equal(render({...direct,modeUnconfirmed:false}),'');
 console.log('Mappy mission observation display regressions passed');

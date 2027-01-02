@@ -82,6 +82,6 @@ test('recognized SNCF coaches and mixed chains are searched only for observation
   const j={legs:[first,last],price:{status:'unknown',amounts:{}}};
   a.equal(await H.completeMappyPrice(j),null);a.equal(calls.length,1);a.equal(calls[0].mappyObservationOnly,true);
   calls=[];a.equal(await H.completeMappyPrice({...j,legs:[{...first,mode:'Train'},last]}),null);a.equal(calls.length,1);a.equal(calls[0].mappyObservationOnly,true);
-  calls=[];a.equal(await H.completeMappyPrice({...j,legs:[first]}),null);a.equal(calls.length,0);
+  calls=[];a.equal(await H.completeMappyPrice({...j,legs:[first]}),null);a.equal(calls.length,1);a.equal(calls[0].connections,0);a.equal(calls[0].mappyObservationOnly,true);
  }finally{delete global.CP_MAPPY_QUOTE;}
 });

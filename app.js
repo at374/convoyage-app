@@ -3550,11 +3550,13 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     for(const o of Array.isArray(billets?.mappyObservations)?billets.mappyObservations:[]){
       if(o?.kind!=='mappy_timetable_observation'||o.priceVerified!==false||!Number.isSafeInteger(o.observedCents)||o.observedCents<=0||
          !Number.isFinite(o.observedAt)||o.observedAt>now||now-o.observedAt>=3*3600000||
-         !['correlated_unique','ambiguous'].includes(o.viaStatus)||!['aller','retour','jonction',undefined].includes(o.cote)||
+         !['direct_timetable','correlated_unique','ambiguous'].includes(o.viaStatus)||!['aller','retour','jonction',undefined].includes(o.cote)||
          !/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')||![o.departure,o.arrival].every(t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t||''))||o.departure>=o.arrival||
-         ![o.origin,o.destination,o.requestedVia].every(s=>typeof s==='string'&&s.trim()&&s.length<=160)||
-         !Array.isArray(o.candidateStations)||!o.candidateStations.length||o.candidateStations.length>30||
-         !o.candidateStations.every(s=>typeof s==='string'&&s.trim()&&s.length<=160)||!o.candidateStations.includes(o.requestedVia))continue;
+         ![o.origin,o.destination].every(s=>typeof s==='string'&&s.trim()&&s.length<=160)||
+         !Array.isArray(o.candidateStations)||o.candidateStations.length>30||
+         !o.candidateStations.every(s=>typeof s==='string'&&s.trim()&&s.length<=160))continue;
+      if(o.viaStatus==='direct_timetable'){if(o.modeUnconfirmed!==true||o.requestedVia!==null||o.candidateStations.length)continue;}
+      else if(typeof o.requestedVia!=='string'||!o.candidateStations.includes(o.requestedVia))continue;
       if(o.viaStatus==='correlated_unique'&&o.candidateStations.length!==1)continue;
       if(o.viaStatus==='ambiguous'&&o.candidateStations.length<2)continue;
       const k=JSON.stringify([o.cote,o.origin,o.destination,o.date,o.departure,o.arrival,o.requestedVia,o.observedCents]);
@@ -3571,7 +3573,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     return '<'+tag+' class="rentaNote rentaManque">💶 Offres Mappy observées · plein tarif · non confirmées, hors calcul du net</'+tag+'>'+
       rows.slice(0,compact?2:12).map(o=>{
         const date=o.date.slice(8,10)+'/'+o.date.slice(5,7)+'/'+o.date.slice(0,4);
-        const label=(direction[o.cote]?direction[o.cote]+' · ':'')+o.origin+' → '+o.destination+' · '+date+' '+o.departure+'–'+o.arrival+' · '+euros(o.observedCents/100)+' · '+(o.viaStatus==='ambiguous'?'Correspondances possibles : '+o.candidateStations.join(', '):'Horaire recoupé via '+o.requestedVia)+(o.modeUnconfirmed===true?' · mode train/car à confirmer':'')+' (billet à confirmer)';
+        const label=(direction[o.cote]?direction[o.cote]+' · ':'')+o.origin+' → '+o.destination+' · '+date+' '+o.departure+'–'+o.arrival+' · '+euros(o.observedCents/100)+' · '+(o.viaStatus==='direct_timetable'?'Horaire direct recoupé':o.viaStatus==='ambiguous'?'Correspondances possibles : '+o.candidateStations.join(', '):'Horaire recoupé via '+o.requestedVia)+(o.modeUnconfirmed===true?' · mode train/car à confirmer':'')+' (billet à confirmer)';
         return '<'+tag+' class="rentaNote">'+esc(label)+'</'+tag+'>';
       }).join('')+(compact&&rows.length>2?'<span class="rentaNote doux">Autres offres dans la fiche.</span>':'');
   }

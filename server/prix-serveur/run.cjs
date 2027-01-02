@@ -182,12 +182,22 @@ async function main() {
         const h = (Date.parse(m.pickup_start) - Date.now()) / 3600000;
         return !Number.isFinite(h) || h < 0 ? 4 : h < 2 ? 0 : h < 24 ? 1 : h < 48 ? 2 : 3;
       };
-      const file = missions.filter(m => gardees.has(m.platform + '|' + m.external_id) && maPart(m))
+      const fileCandidates = missions.filter(m => gardees.has(m.platform + '|' + m.external_id) && maPart(m))
         .map(m => ({ m, sig: signature(m, home, carte, marche, cartes, trottinette), l: connues.get(m.platform + '|' + m.external_id) }))
         .filter(x => (mappySeul && lectureSeule) || aRefaire(x.l, x.sig, Date.now(), mappySeul))
         // Jamais calculées d'abord, puis les calculs les plus anciens pour éviter la famine.
         .sort((a, b) => (mappySeul ? prioriteMappy(a.m) - prioriteMappy(b.m) : 0) || Number(!!a.l) - Number(!!b.l) || (Date.parse(a.l?.calcule_le) || 0) - (Date.parse(b.l?.calcule_le) || 0) || Date.parse(b.m.first_seen_at) - Date.parse(a.m.first_seen_at))
-        .slice(0,mappySeul?mappyMissionLimit:undefined);
+        ;
+      // Diagnostic only: diversify dates instead of repeatedly selecting the same imminent pickups.
+      let file=fileCandidates;
+      if(mappySeul){
+        if(process.env.PRIX_MAPPY_SAMPLE_SPREAD==='1'){
+          const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}),seen=new Set(),picked=[];
+          for(const x of fileCandidates){const date=new Date(x.m.pickup_start);if(!Number.isFinite(date.getTime())||date.getTime()<=Date.now())continue;const key=day.format(date);if(seen.has(key))continue;seen.add(key);picked.push(x);if(picked.length>=mappyMissionLimit)break;}
+          const chosen=new Set(picked);file=[...picked,...fileCandidates.filter(x=>!chosen.has(x))].slice(0,mappyMissionLimit);
+          bilan.mappySampleDays=(bilan.mappySampleDays||0)+seen.size;
+        }else file=fileCandidates.slice(0,mappyMissionLimit);
+      }
       bilan.filtrees += gardees.size; bilan.aCalculer += file.length;
       const jonctionsActives = process.env.PRIX_JONCTIONS_ACTIF === '1';
       const reserveJonctions = jonctionsActives ? Math.min(600000, Math.floor(Math.max(0, limiteCompte - Date.now()) / 2)) : 0;

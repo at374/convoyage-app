@@ -6016,7 +6016,7 @@ async function completeMappyPrice(j){
   const l=mappyChainLeg(legs,c);
   if(!l||!mappyQuoteKey(l))continue;
   // SNCF coach or mixed chains may yield a timetable observation, never a rail fare.
-  if(l.mappyObservationOnly){if(l.connections===1)await root.CP_MAPPY_QUOTE(l).catch(()=>null);continue;}
+  if(l.mappyObservationOnly){if([0,1].includes(l.connections))await root.CP_MAPPY_QUOTE(l).catch(()=>null);continue;}
   const quote=await root.CP_MAPPY_QUOTE(l).catch(()=>null);
   if(validMappyQuote(quote)){
    const amount=quote.cents/100;

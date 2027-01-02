@@ -119,6 +119,10 @@ test('diagnostic Mappy : classe les trajets SNCF réellement tarifables avant le
  const first={...train,to:'Aix-les-Bains',arrival:'2027-01-02T06:24:00Z'};
  const last={...train,from:'Aix-les-Bains',departure:'2027-01-02T06:41:00Z'};
  assert.deepEqual(eligibility({legs:[first,last],price:{status:'unknown',amounts:{}}},H),{reason:'connectionEligible',priority:1});
+ const coach={...train,mode:'Car',line:'K21'};
+ assert.deepEqual(eligibility({...journey,legs:[coach]},H),{reason:'coachObservationEligible',priority:0.5});
+ assert.equal(eligibility({...journey,legs:[{...train,arrival:'2027-01-03T07:53:00Z'}]},H).reason,'invalidRailIdentityOrTimes');
+ assert.equal(eligibility({legs:[first,{...last,from:'Chambéry'}],price:{status:'unknown',amounts:{}}},H).reason,'chainDiscontinuousOrUnordered');
 });
 
 

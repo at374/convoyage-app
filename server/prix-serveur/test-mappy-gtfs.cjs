@@ -25,6 +25,14 @@ const result={source:'SNCF GTFS theoretical timetable',price_verified:false,date
  const coach=createGtfsObservation({archive:'synthetic',clock:()=>now,runner:async args=>{assert.equal(args.at(-1),'--include-coach');return {...result,scope:'rail_and_coach'};}});
  const co=await coach([offer],{...req,observationOnly:true});assert.equal(co.modeUnconfirmed,true);assert.equal(co.priceVerified,false);
  assert.equal(await observe([offer],{...req,observationOnly:true}),null);
+ const directReq={...req,observationOnly:true,train:{...req.train,connections:0,via:[]}};
+ const directOffer={...offer,connections:0};
+ const coachDirect=createGtfsObservation({archive:'synthetic',clock:()=>now,runner:async()=>({...result,scope:'rail_and_coach',direct_trips:['service'],candidate_stations:[],candidates:[]})});
+ const d=await coachDirect([directOffer],directReq);
+ assert.equal(d.viaStatus,'direct_timetable');assert.equal(d.requestedVia,null);assert.deepEqual(d.candidateStations,[]);assert.equal(d.priceVerified,false);assert.equal(d.modeUnconfirmed,true);
+ assert.equal(await coachDirect([directOffer],{...directReq,observationOnly:false}),null);
+ assert.equal(await coach([directOffer],directReq),null);
+ assert.equal(await coachDirect([offer],directReq),null);
  console.log('GTFS observation isolation regressions passed');
  if(process.env.PRIX_GTFS_ARCHIVE){
   // Replay the previously observed public Mappy fare, not a fresh commercial query.

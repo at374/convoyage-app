@@ -29,10 +29,14 @@ function mappyEligibility(j,Hub){
  const chains=[...Hub.terChains(legs,Hub.isSncfLeg).values()];
  const eligible=chains.filter(c=>c.indexes.every(i=>missing.includes(i)));
  if(!eligible.length)return {reason:'noCompleteUnpricedRailChain',priority:0};
- const valid=eligible.map(c=>Hub.mappyChainLeg(legs,c)).filter(l=>l&&Hub.mappyQuoteKey(l)&&(!l.mappyObservationOnly||l.connections===1));
- if(!valid.length)return {reason:'invalidRailIdentityOrTimes',priority:0};
+ const complete=eligible.map(c=>Hub.mappyChainLeg(legs,c)).filter(Boolean);
+ if(!complete.length)return {reason:'chainDiscontinuousOrUnordered',priority:0};
+ const dated=complete.filter(l=>Hub.mappyQuoteKey(l));
+ if(!dated.length)return {reason:'invalidRailIdentityOrTimes',priority:0};
+ const valid=dated.filter(l=>!l.mappyObservationOnly||l.connections<=1);
+ if(!valid.length)return {reason:'coachMultiTransferUnsupported',priority:0};
  // Prefer a complete unpriced direct train because connections currently lack a verified via in Mappy.
- return valid.some(l=>l.connections===0&&!l.mappyObservationOnly)?{reason:'directEligible',priority:3}:valid.some(l=>!l.mappyObservationOnly)?{reason:'connectionEligible',priority:2}:{reason:'coachObservationEligible',priority:1};
+ return valid.some(l=>l.connections===0&&!l.mappyObservationOnly)?{reason:'directEligible',priority:2}:valid.some(l=>!l.mappyObservationOnly)?{reason:'connectionEligible',priority:1}:{reason:'coachObservationEligible',priority:0.5};
 }
 
 // A new Mappy candidate must pass the real hub's itinerary checks before
@@ -72,7 +76,7 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
     countMappy('quoteInvocations');
     const coteObservation=activeCote;
     const observationOnly=leg.mappyObservationOnly===true;
-    if(observationOnly){if(leg.connections!==1||!Hub.isSncfLeg(leg)){countMappy('quoteNotRail');return null;}countMappy('quoteCoachObservation');}
+    if(observationOnly){if(![0,1].includes(leg.connections)||!Hub.isSncfLeg(leg)){countMappy('quoteNotRail');return null;}countMappy('quoteCoachObservation');}
     else if(leg.mode!=='Train'){countMappy('quoteNotRail');return null;}
     const parts = value => {
       const d=new Date(value);if(!Number.isFinite(d.getTime()))return null;
@@ -103,9 +107,9 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
         if ([403,404,501].includes(response.status)) mappyUnavailable = true;
         const payload=response.ok?await response.json():{},quote=payload.quote,o=payload.observation;
         if(observationOnly||!Hub.validMappyQuote(quote)){
-          if(o?.kind==='mappy_timetable_observation'&&o.priceVerified===false&&Number.isSafeInteger(o.observedCents)&&o.observedCents>0&&Number.isFinite(o.observedAt)&&o.observedAt<=Date.now()&&Date.now()-o.observedAt<3*3600000&&o.date===dep.date&&o.departure===dep.time&&o.arrival===arr.time&&['correlated_unique','ambiguous'].includes(o.viaStatus)&&mappyObservations.size<12){
+          if(o?.kind==='mappy_timetable_observation'&&o.priceVerified===false&&Number.isSafeInteger(o.observedCents)&&o.observedCents>0&&Number.isFinite(o.observedAt)&&o.observedAt<=Date.now()&&Date.now()-o.observedAt<3*3600000&&o.date===dep.date&&o.departure===dep.time&&o.arrival===arr.time&&['direct_timetable','correlated_unique','ambiguous'].includes(o.viaStatus)&&((o.viaStatus==='direct_timetable'&&observationOnly&&leg.connections===0&&o.requestedVia===null&&o.modeUnconfirmed===true)||(o.viaStatus!=='direct_timetable'&&leg.connections===1&&typeof o.requestedVia==='string'))&&mappyObservations.size<12){
             // Store separately; never insert into mappyQuotes or the fare total.
-            const canonicalKey=Hub.mappyQuoteKey({...leg,from:o.origin,to:o.destination,via:[o.requestedVia]});
+            const canonicalKey=Hub.mappyQuoteKey({...leg,from:o.origin,to:o.destination,via:o.viaStatus==='direct_timetable'?[]:[o.requestedVia]});
             if(canonicalKey&&pendingObservations.size<12)pendingObservations.set(localKey,{...o,key:canonicalKey});
             countMappy('quoteTimetableObservation');
           }

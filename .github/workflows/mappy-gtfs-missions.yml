@@ -41,7 +41,8 @@ jobs:
           PRIX_LECTURE_SEULE: '1'
           PRIX_MAPPY_ACTIF: '1'
           PRIX_MAPPY_SEUL: '1'
-          PRIX_MAPPY_MISSIONS: '2'
+          PRIX_MAPPY_MISSIONS: '6'
+          PRIX_MAPPY_SAMPLE_SPREAD: '1'
           PRIX_MAPPY_MISSION_BUDGET_MS: '320000'
-          PRIX_DUREE_MS: '690000'
+          PRIX_DUREE_MS: '720000'
         run: node server/prix-serveur/run.cjs
