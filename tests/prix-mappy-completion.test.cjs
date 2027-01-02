@@ -73,3 +73,15 @@ test('correspondance sans billet unique : seuls tous les billets séparés exact
   a.equal(partial.status,'unknown');a.equal(partial.legFares[1],null);
  }finally{delete global.CP_MAPPY_QUOTE;}
 });
+
+test('recognized SNCF coaches and mixed chains are searched only for observations',async()=>{
+ const first={...train,mode:'Car',provider:'SNCF',line:'K21',to:'Aix-les-Bains',arrival:'2027-01-02T06:24:00Z'};
+ const last={...train,mode:'Car',provider:'SNCF',line:'K23',from:'Aix-les-Bains',departure:'2027-01-02T06:41:00Z'};
+ let calls=[];global.CP_MAPPY_QUOTE=async l=>{calls.push(l);return {cents:3490,source:'mappy',cardCode:null};};
+ try{
+  const j={legs:[first,last],price:{status:'unknown',amounts:{}}};
+  a.equal(await H.completeMappyPrice(j),null);a.equal(calls.length,1);a.equal(calls[0].mappyObservationOnly,true);
+  calls=[];a.equal(await H.completeMappyPrice({...j,legs:[{...first,mode:'Train'},last]}),null);a.equal(calls.length,1);a.equal(calls[0].mappyObservationOnly,true);
+  calls=[];a.equal(await H.completeMappyPrice({...j,legs:[first]}),null);a.equal(calls.length,0);
+ }finally{delete global.CP_MAPPY_QUOTE;}
+});

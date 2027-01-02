@@ -5967,7 +5967,7 @@ function mappyChainLeg(legs,c){
   if(i&&(d<ms(rides[i-1].arrival)||gareCle(gareTer(rides[i-1].to))!==gareCle(gareTer(l.from))))return null;
  }
  const first=rides[0],last=rides.at(-1);
- return {...first,to:last.to,toPoint:last.toPoint,arrival:last.arrival,connections:rides.length-1,via:c.via};
+ return {...first,to:last.to,toPoint:last.toPoint,arrival:last.arrival,connections:rides.length-1,via:c.via,mappyObservationOnly:rides.some(l=>l.mode!=='Train')};
 }
 const MAPPY_MAX_AGE=3*3600000;
 function validMappyQuote(q){
@@ -6015,6 +6015,8 @@ async function completeMappyPrice(j){
  for(const c of chains){
   const l=mappyChainLeg(legs,c);
   if(!l||!mappyQuoteKey(l))continue;
+  // SNCF coach or mixed chains may yield a timetable observation, never a rail fare.
+  if(l.mappyObservationOnly){if(l.connections===1)await root.CP_MAPPY_QUOTE(l).catch(()=>null);continue;}
   const quote=await root.CP_MAPPY_QUOTE(l).catch(()=>null);
   if(validMappyQuote(quote)){
    const amount=quote.cents/100;

@@ -17,6 +17,7 @@ const lectureSeule = process.env.PRIX_LECTURE_SEULE === '1';
 const mappySeul = process.env.PRIX_MAPPY_SEUL === '1';
 const mappyRouteActif = process.env.PRIX_MAPPY_ROUTE_ACTIF === '1';
 const mappyMissionLimit=Math.max(1,Math.min(8,Number(process.env.PRIX_MAPPY_MISSIONS)||3));
+const missionBudgetMs=lectureSeule&&mappySeul?Math.max(200000,Math.min(360000,Number(process.env.PRIX_MAPPY_MISSION_BUDGET_MS)||200000)):200000;
 const DUREE_MAX = Number(process.env.PRIX_DUREE_MS) || 20 * 60000, PARALLELE = mappySeul ? 1 : 5, PARTS = Number(process.env.PRIX_PARTS) || 1, PART = Number(process.env.PRIX_PART) || 0,
   maPart = m => crypto.createHash('sha1').update(m.platform + '|' + m.external_id).digest()[0] % PARTS === PART, FAUX_RELAIS = 'https://relais.invalid';
 if (!URL_BASE || !CLE || (mappySeul&&(!lectureSeule||process.env.PRIX_MAPPY_ACTIF!=='1')) || (mappyRouteActif&&(!lectureSeule||!mappySeul))) { console.error('Configuration absente ou diagnostic Mappy non autorisé.'); process.exit(1); }
@@ -124,7 +125,7 @@ async function main() {
             if (![a.origin,a.destination].every(x => typeof x === 'string' && x.length > 0 && x.length <= 160)) throw Error('Invalid stations');
             const offers = await mappyCache.get(navigateur, a, bilan.mappy);
             if (a.train) {
-              const quote=matchRequestedMappyFare(offers,a);
+              const quote=a.observationOnly===true?null:matchRequestedMappyFare(offers,a);
               bilan.mappy[quote?'matched':'unmatched']++;
               const observation=quote?null:await observeGtfs(offers,a).catch(()=>null);
               if(observation)bilan.mappy.gtfsObservations=(bilan.mappy.gtfsObservations||0)+1;
@@ -191,11 +192,11 @@ async function main() {
       const jonctionsActives = process.env.PRIX_JONCTIONS_ACTIF === '1';
       const reserveJonctions = jonctionsActives ? Math.min(600000, Math.floor(Math.max(0, limiteCompte - Date.now()) / 2)) : 0;
       const ouvrier = async page => {
-        while (file.length && Date.now() < (jonctionsActives ? limiteCompte - reserveJonctions - 200000 : debut + DUREE_MAX)) {
+        while (file.length && Date.now() < (jonctionsActives ? limiteCompte - reserveJonctions - missionBudgetMs : debut + DUREE_MAX)) {
           const { m, sig } = file.shift();
           try {
-            const billets = await Promise.race([page.evaluate(a => window.__prixChercher(a), { mission: m, home, carte, cartes, marche, trottinette, mappySeul, mappyRouteActif }),
-              new Promise((_, ko) => setTimeout(() => ko(new Error('trop long')), 200000).unref())]);
+            const billets = await Promise.race([page.evaluate(a => window.__prixChercher(a), { mission: m, home, carte, cartes, marche, trottinette, mappySeul, mappyRouteActif, missionBudgetMs }),
+              new Promise((_, ko) => setTimeout(() => ko(new Error('trop long')), missionBudgetMs).unref())]);
             for (const [c, d] of Object.entries(billets.diag || {})) { const k = bilan.cotes[c] = bilan.cotes[c] || { cherches: 0, sansTrajet: 0, sansPrix: 0, avecPrix: 0 }; k.cherches++; k[!d.trajets ? 'sansTrajet' : !d.prix ? 'sansPrix' : 'avecPrix']++; }
             if (lectureSeule) {
               const counts=bilan.reseauxSansPrix||(bilan.reseauxSansPrix={});
@@ -228,8 +229,8 @@ async function main() {
       const pages = [premiere]; while (pages.length < Math.min(PARALLELE, file.length)) pages.push(await ouvrir());
       await Promise.all(pages.map(ouvrier));
       // Experimental junction pass, after ordinary mission prices, opt-in only.
-      if (jonctionsActives && Date.now() >= limiteCompte-200000) bilan.jonctionsSansTemps = (bilan.jonctionsSansTemps || 0) + 1;
-      if (jonctionsActives && Date.now() < limiteCompte-200000) {
+      if (jonctionsActives && Date.now() >= limiteCompte-missionBudgetMs) bilan.jonctionsSansTemps = (bilan.jonctionsSansTemps || 0) + 1;
+      if (jonctionsActives && Date.now() < limiteCompte-missionBudgetMs) {
         bilan.phasesJonctions = (bilan.phasesJonctions || 0) + 1;
         const {junctionCandidates}=require('./junction-candidates.cjs');
         const limiteDemandee=Number(process.env.PRIX_JONCTIONS_CANDIDATS || 5);
@@ -247,7 +248,7 @@ async function main() {
             const finish=await jp.evaluate(m=>{const f=window.CPCalc.finMission(m);return f==null||f===''?null:Number(f);},m);
             if(!Number.isFinite(finish)||finish<=0){bilan.jonctionsFinInvalide=(bilan.jonctionsFinInvalide||0)+1;continue;}
             for(const next of junctionCandidates(m,eligible,{finish,limit:limiteCandidats})){
-              if(Date.now()>limiteCompte-200000)break outer;
+              if(Date.now()>limiteCompte-missionBudgetMs)break outer;
               bilan.candidatsJonctions = (bilan.candidatsJonctions || 0) + 1;
               const sig=junctionKey({userId:r.user_id,first:m,second:next,cards:cartes|| (carte?[{code:carte}]:[]),walkMaxKm:marche,scooter:trottinette,earliestDeparture:new Date(finish).toISOString(),latestArrival:next.pickup_end||next.pickup_start});
               if(!sig){bilan.jonctionsSignatureInvalide=(bilan.jonctionsSignatureInvalide||0)+1;continue;}
@@ -255,7 +256,7 @@ async function main() {
               if(!mappySeul && !aRefaire(previous,sig,Date.now()) && previous?.billets?.comparaisonTransport?.version===3){bilan.jonctionsCache=(bilan.jonctionsCache||0)+1;continue;}
               bilan.jonctionsRecherchees=(bilan.jonctionsRecherchees||0)+1;
               try {
-                let timer; const billets=await Promise.race([jp.evaluate(a=>window.__prixChercher(a),{mission:m,nextMission:next,onlyJunction:true,home,carte,cartes,marche,trottinette,mappySeul,mappyRouteActif}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('junction timeout')),200000);})]).finally(()=>clearTimeout(timer));
+                let timer; const billets=await Promise.race([jp.evaluate(a=>window.__prixChercher(a),{mission:m,nextMission:next,onlyJunction:true,home,carte,cartes,marche,trottinette,mappySeul,mappyRouteActif,missionBudgetMs}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('junction timeout')),missionBudgetMs);})]).finally(()=>clearTimeout(timer));
                 const fresh=m=>{const x=connues.get(m.platform+'|'+m.external_id);return x&&!aRefaire(x,signature(m,home,carte,marche,cartes,trottinette),Date.now(),mappySeul)?x.billets:{};};
                 const a=fresh(m),b=fresh(next);
                 const direct=[a.aller,billets.jonction,b.retour].map(junctionTicket);
@@ -276,7 +277,7 @@ async function main() {
                 bilan.mappy.quotesJonctions+=(billets.mappyQuotes||[]).length;
                 bilan.mappy.observationsJonctions=(bilan.mappy.observationsJonctions||0)+(billets.mappyObservations||[]).length;
                 bilan.jonctions=(bilan.jonctions||0)+1;
-              } catch (_) {bilan.erreursJonctions=(bilan.erreursJonctions||0)+1;await jp.close().catch(()=>{});if(Date.now()>limiteCompte-200000)break outer;jp=await ouvrir();}
+              } catch (_) {bilan.erreursJonctions=(bilan.erreursJonctions||0)+1;await jp.close().catch(()=>{});if(Date.now()>limiteCompte-missionBudgetMs)break outer;jp=await ouvrir();}
             }
           }
         } finally {await jp.close().catch(()=>{});}

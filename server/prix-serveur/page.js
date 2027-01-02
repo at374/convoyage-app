@@ -29,10 +29,10 @@ function mappyEligibility(j,Hub){
  const chains=[...Hub.terChains(legs,Hub.isSncfLeg).values()];
  const eligible=chains.filter(c=>c.indexes.every(i=>missing.includes(i)));
  if(!eligible.length)return {reason:'noCompleteUnpricedRailChain',priority:0};
- const valid=eligible.map(c=>Hub.mappyChainLeg(legs,c)).filter(l=>l&&Hub.mappyQuoteKey(l));
+ const valid=eligible.map(c=>Hub.mappyChainLeg(legs,c)).filter(l=>l&&Hub.mappyQuoteKey(l)&&(!l.mappyObservationOnly||l.connections===1));
  if(!valid.length)return {reason:'invalidRailIdentityOrTimes',priority:0};
  // Prefer a complete unpriced direct train because connections currently lack a verified via in Mappy.
- return valid.some(l=>l.connections===0)?{reason:'directEligible',priority:2}:{reason:'connectionEligible',priority:1};
+ return valid.some(l=>l.connections===0&&!l.mappyObservationOnly)?{reason:'directEligible',priority:3}:valid.some(l=>!l.mappyObservationOnly)?{reason:'connectionEligible',priority:2}:{reason:'coachObservationEligible',priority:1};
 }
 
 // A new Mappy candidate must pass the real hub's itinerary checks before
@@ -51,10 +51,10 @@ function mappyRouteUsable(j,task,walkKm,Hub){
  return true;
 }
 // Aller (domicile → prise en charge) et retour (livraison → domicile) d'une mission, avec le moins cher des prix connus.
-window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction = false, home, carte, cartes, marche, trottinette, mappySeul = false, mappyRouteActif = false }) {
+window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction = false, home, carte, cartes, marche, trottinette, mappySeul = false, mappyRouteActif = false, missionBudgetMs=200000 }) {
   const G = window.CPGeo, C = window.CPCalc, Hub = window.CPTransportHub;
   // The worker has a hard 200 s deadline. Return already-known prices before that deadline.
-  const stopAt=Date.now()+185000;
+  const stopAt=Date.now()+Math.max(185000,Math.min(345000,Number(missionBudgetMs)-15000||185000));
   const remaining=()=>Math.max(0,stopAt-Date.now());
   const within=async (work,cap)=>{
     const budget=Math.min(cap,remaining());if(budget<=0)return null;
@@ -67,11 +67,13 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
   const countMappy=k=>{if(mappySeul)mappyDiag[k]=(mappyDiag[k]||0)+1;};
   const mappyQuotes=new Map(), mappyRequests=new Map(), mappyRailOffers=new Map(),mappyObservations=new Map(),pendingObservations=new Map();
   const recordObservation=(localKey,cote)=>{const o=pendingObservations.get(localKey);if(o&&['aller','retour','jonction'].includes(cote)&&mappyObservations.size<12)mappyObservations.set(cote+'|'+o.key,{...o,cote});};
-  const railKey=leg=>{const key=Hub.mappyQuoteKey(leg);return key?JSON.stringify([key,Hub.pt(leg.fromPoint),Hub.pt(leg.toPoint)]):null;};
+  const railKey=leg=>{const key=Hub.mappyQuoteKey(leg);return key?JSON.stringify([key,Hub.pt(leg.fromPoint),Hub.pt(leg.toPoint),leg.mappyObservationOnly===true]):null;};
   window.CP_MAPPY_QUOTE = async leg => {
     countMappy('quoteInvocations');
     const coteObservation=activeCote;
-    if(leg.mode!=='Train'){countMappy('quoteNotRail');return null;}
+    const observationOnly=leg.mappyObservationOnly===true;
+    if(observationOnly){if(leg.connections!==1||!Hub.isSncfLeg(leg)){countMappy('quoteNotRail');return null;}countMappy('quoteCoachObservation');}
+    else if(leg.mode!=='Train'){countMappy('quoteNotRail');return null;}
     const parts = value => {
       const d=new Date(value);if(!Number.isFinite(d.getTime()))return null;
       const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));
@@ -86,10 +88,10 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
     // mission addresses. They stay inside the intercepted server relay.
     const originPoint=Hub.pt(leg.fromPoint),destinationPoint=Hub.pt(leg.toPoint);
     const localKey=railKey(leg);
-    if(mappyQuotes.has(localKey)){countMappy('quoteCacheHits');return mappyQuotes.get(localKey);}
+    if(!observationOnly&&mappyQuotes.has(localKey)){countMappy('quoteCacheHits');return mappyQuotes.get(localKey);}
     if(mappyRequests.has(localKey)){countMappy('quoteDeduplicated');return mappyRequests.get(localKey).then(q=>{recordObservation(localKey,coteObservation);return q;});}
     const direct=mappyRailOffers.get(localKey),now=Date.now();
-    if(Hub.validMappyQuote(direct)&&Number.isFinite(direct.observedAt)&&direct.observedAt<=now&&now-direct.observedAt<3*3600000){
+    if(!observationOnly&&Hub.validMappyQuote(direct)&&Number.isFinite(direct.observedAt)&&direct.observedAt<=now&&now-direct.observedAt<3*3600000){
       const record={key,cents:direct.cents,source:'mappy',cardCode:null,observedAt:direct.observedAt};
       countMappy('directQuoteUsed');mappyQuotes.set(localKey,record);return record;
     }
@@ -97,10 +99,10 @@ window.__prixChercher = async function ({ mission: m, nextMission, onlyJunction 
     const promise=(async()=>{
       try{
         countMappy('quoteFetches');
-        const response=await fetch(session.url+'/functions/v1/mappy-train',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:leg.from,destination:leg.to,originPoint,destinationPoint,date:dep.date,time:dep.time,budgetMs:Math.max(0,Math.min(90000,quoteDeadline-Date.now())),train:{departure:dep.date+'-'+dep.time.replace(':','-'),arrivalTime:arr.time,connections:Number.isSafeInteger(leg.connections)?leg.connections:0,via:leg.via||[]}})});
+        const response=await fetch(session.url+'/functions/v1/mappy-train',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:leg.from,destination:leg.to,originPoint,destinationPoint,date:dep.date,time:dep.time,observationOnly,budgetMs:Math.max(0,Math.min(90000,quoteDeadline-Date.now())),train:{departure:dep.date+'-'+dep.time.replace(':','-'),arrivalTime:arr.time,connections:Number.isSafeInteger(leg.connections)?leg.connections:0,via:leg.via||[]}})});
         if ([403,404,501].includes(response.status)) mappyUnavailable = true;
         const payload=response.ok?await response.json():{},quote=payload.quote,o=payload.observation;
-        if(!Hub.validMappyQuote(quote)){
+        if(observationOnly||!Hub.validMappyQuote(quote)){
           if(o?.kind==='mappy_timetable_observation'&&o.priceVerified===false&&Number.isSafeInteger(o.observedCents)&&o.observedCents>0&&Number.isFinite(o.observedAt)&&o.observedAt<=Date.now()&&Date.now()-o.observedAt<3*3600000&&o.date===dep.date&&o.departure===dep.time&&o.arrival===arr.time&&['correlated_unique','ambiguous'].includes(o.viaStatus)&&mappyObservations.size<12){
             // Store separately; never insert into mappyQuotes or the fare total.
             const canonicalKey=Hub.mappyQuoteKey({...leg,from:o.origin,to:o.destination,via:[o.requestedVia]});

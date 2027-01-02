@@ -3571,7 +3571,7 @@ const ecrireLocal = (k, v) => { if (CLES_REGLAGES.includes(k)) planifierEnvoiReg
     return '<'+tag+' class="rentaNote rentaManque">💶 Offres Mappy observées · plein tarif · non confirmées, hors calcul du net</'+tag+'>'+
       rows.slice(0,compact?2:12).map(o=>{
         const date=o.date.slice(8,10)+'/'+o.date.slice(5,7)+'/'+o.date.slice(0,4);
-        const label=(direction[o.cote]?direction[o.cote]+' · ':'')+o.origin+' → '+o.destination+' · '+date+' '+o.departure+'–'+o.arrival+' · '+euros(o.observedCents/100)+' · '+(o.viaStatus==='ambiguous'?'Correspondances possibles : '+o.candidateStations.join(', '):'Horaire recoupé via '+o.requestedVia)+' (billet à confirmer)';
+        const label=(direction[o.cote]?direction[o.cote]+' · ':'')+o.origin+' → '+o.destination+' · '+date+' '+o.departure+'–'+o.arrival+' · '+euros(o.observedCents/100)+' · '+(o.viaStatus==='ambiguous'?'Correspondances possibles : '+o.candidateStations.join(', '):'Horaire recoupé via '+o.requestedVia)+(o.modeUnconfirmed===true?' · mode train/car à confirmer':'')+' (billet à confirmer)';
         return '<'+tag+' class="rentaNote">'+esc(label)+'</'+tag+'>';
       }).join('')+(compact&&rows.length>2?'<span class="rentaNote doux">Autres offres dans la fiche.</span>':'');
   }

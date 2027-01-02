@@ -12,7 +12,7 @@ jobs:
   mission-diagnostic:
     if: github.ref == 'refs/heads/test/mappy-train-diagnostic'
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 24
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,6 +41,7 @@ jobs:
           PRIX_LECTURE_SEULE: '1'
           PRIX_MAPPY_ACTIF: '1'
           PRIX_MAPPY_SEUL: '1'
-          PRIX_MAPPY_MISSIONS: '1'
-          PRIX_DUREE_MS: '360000'
+          PRIX_MAPPY_MISSIONS: '2'
+          PRIX_MAPPY_MISSION_BUDGET_MS: '320000'
+          PRIX_DUREE_MS: '690000'
         run: node server/prix-serveur/run.cjs

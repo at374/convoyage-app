@@ -22,6 +22,9 @@ const result={source:'SNCF GTFS theoretical timetable',price_verified:false,date
  const direct=createGtfsObservation({archive:'synthetic',clock:()=>now,runner:async()=>({...result,direct_trips:['direct']})});
  assert.equal(await direct([offer],req),null);
  assert.equal(await createGtfsObservation({archive:'',runner:async()=>result})([offer],req),null);
+ const coach=createGtfsObservation({archive:'synthetic',clock:()=>now,runner:async args=>{assert.equal(args.at(-1),'--include-coach');return {...result,scope:'rail_and_coach'};}});
+ const co=await coach([offer],{...req,observationOnly:true});assert.equal(co.modeUnconfirmed,true);assert.equal(co.priceVerified,false);
+ assert.equal(await observe([offer],{...req,observationOnly:true}),null);
  console.log('GTFS observation isolation regressions passed');
  if(process.env.PRIX_GTFS_ARCHIVE){
   // Replay the previously observed public Mappy fare, not a fresh commercial query.

@@ -31,3 +31,5 @@ jobs:
         env:
           PRIX_GTFS_ARCHIVE: /tmp/sncf-gtfs.zip
         run: node server/prix-serveur/test-mappy-gtfs.cjs
+      - name: Check wider rail and coach timetable scope for Annecy to Lyon
+        run: python3 server/prix-serveur/gtfs-via.py /tmp/sncf-gtfs.zip 2027-01-05 87746008 87723197 07:43 09:52 --include-coach

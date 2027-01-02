@@ -36,7 +36,7 @@ def active_services(z, day):
                 elif r["exception_type"] == "2": services.discard(r["service_id"])
     return services
 
-def inspect_timetable(z, day, origin, destination, departure, arrival):
+def inspect_timetable(z, day, origin, destination, departure, arrival, include_coach=False):
     services = active_services(z, day)
     if not services:
         raise ValueError("No active services for requested date; feed coverage not established")
@@ -47,8 +47,9 @@ def inspect_timetable(z, day, origin, destination, departure, arrival):
             found = re.findall(r"(?<!\d)\d{8}(?!\d)", key)
             if len(set(found)) == 1: return found[0]
         return None
-    rail_routes = {r["route_id"] for r in rows(z, "routes.txt")
-                   if r["route_type"] == "2" or r["route_type"] in {str(n) for n in range(100, 118)}}
+    allowed = {"2"} | {str(n) for n in range(100, 118)}
+    if include_coach: allowed |= {"3"} | {str(n) for n in range(200, 210)} | {str(n) for n in range(700, 717)}
+    rail_routes = {r["route_id"] for r in rows(z, "routes.txt") if r["route_type"] in allowed}
     trips = {r["trip_id"]:r for r in rows(z, "trips.txt")
              if r["service_id"] in services and r["route_id"] in rail_routes}
     if not trips: raise ValueError("No active rail trips in feed")
@@ -90,7 +91,7 @@ def inspect_timetable(z, day, origin, destination, departure, arrival):
             "candidate_stations":vias, "candidate_count":len(candidates), "direct_trips":sorted(direct),
             "candidates": candidates, "status": "unique_timetable_station" if len(vias)==1 and not direct else
             "ambiguous" if vias else "no_one_transfer_candidate",
-            "source": "SNCF GTFS theoretical timetable", "price_verified": False}
+            "source": "SNCF GTFS theoretical timetable", "scope": "rail_and_coach" if include_coach else "rail", "price_verified": False}
 
 def main():
     p = argparse.ArgumentParser()
@@ -100,12 +101,13 @@ def main():
     p.add_argument("destination")
     p.add_argument("departure")
     p.add_argument("arrival")
+    p.add_argument("--include-coach", action="store_true")
     a = p.parse_args()
     if not all(re.fullmatch(r"\d{8}", s) for s in (a.origin,a.destination)) or a.origin == a.destination:
         p.error("Distinct station UICs required")
     if not all(re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d",s) for s in (a.departure,a.arrival)) or a.departure >= a.arrival:
         p.error("Only same-day chronological HH:MM requests supported")
     with zipfile.ZipFile(a.archive) as z:
-        print("GTFS_VIA_RESULT", json.dumps(inspect_timetable(z,a.date,a.origin,a.destination,a.departure,a.arrival),ensure_ascii=False))
+        print("GTFS_VIA_RESULT", json.dumps(inspect_timetable(z,a.date,a.origin,a.destination,a.departure,a.arrival,a.include_coach),ensure_ascii=False))
 
 if __name__ == "__main__": main()

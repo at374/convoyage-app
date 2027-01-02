@@ -52,6 +52,13 @@ class Tests(unittest.TestCase):
         with fixture() as z:
             r=m.inspect_timetable(z,DAY,O,D,"16:58","18:39")
             self.assertEqual(r["status"],"no_one_transfer_candidate")
+    def test_coach_scope(self):
+        with fixture() as z:
+            r=m.inspect_timetable(z,DAY,O,D,"16:57","18:39",include_coach=True)
+            self.assertIn("bus",r["direct_trips"])
+            self.assertEqual(r["scope"],"rail_and_coach")
+            self.assertEqual(r["status"],"ambiguous")
+            self.assertFalse(r["price_verified"])
     def test_wrong_station(self):
         with fixture() as z:
             r=m.inspect_timetable(z,DAY,W,D,"16:57","18:39")

@@ -35,7 +35,7 @@ function createGtfsObservation({archive=process.env.PRIX_GTFS_ARCHIVE,rows=stati
   const via=resolveStation(t.via[0],rows);
   if(!offer||!via||!/^\d{8}$/.test(via.uic))return null;
   // Only public station ids and a dated timetable cross this boundary.
-  const args=[a.date,t.originUic,t.destinationUic,a.time,t.arrivalTime],key=JSON.stringify(args);
+  const args=[a.date,t.originUic,t.destinationUic,a.time,t.arrivalTime,...(a.observationOnly===true?['--include-coach']:[])],key=JSON.stringify(args);
   let entry=cache.get(key);
   if(!entry||clock()-entry.at>=MAX_AGE){
    if(cache.size>=100)cache.delete(cache.keys().next().value);
@@ -46,7 +46,7 @@ function createGtfsObservation({archive=process.env.PRIX_GTFS_ARCHIVE,rows=stati
    promise.then(x=>{if(!x&&cache.get(key)===entry)cache.delete(key);});
   }
   const x=await entry.promise;
-  if(!x||x.source!=='SNCF GTFS theoretical timetable'||x.price_verified!==false||x.date!==a.date||x.origin_uic!==t.originUic||x.destination_uic!==t.destinationUic||x.departure!==a.time||x.arrival!==t.arrivalTime||
+  if(!x||(a.observationOnly===true&&x.scope!=='rail_and_coach')||x.source!=='SNCF GTFS theoretical timetable'||x.price_verified!==false||x.date!==a.date||x.origin_uic!==t.originUic||x.destination_uic!==t.destinationUic||x.departure!==a.time||x.arrival!==t.arrivalTime||
     !Array.isArray(x.candidates)||!Array.isArray(x.candidate_stations)||!Array.isArray(x.direct_trips)||x.direct_trips.length)return null;
   const candidates=x.candidates.filter(c=>c.via_uic===via.uic);
   if(!candidates.length||!x.candidate_stations.includes(via.uic)||clock()-offer.observedAt>=MAX_AGE)return null;
@@ -55,7 +55,7 @@ function createGtfsObservation({archive=process.env.PRIX_GTFS_ARCHIVE,rows=stati
    origin:info.from.name,destination:info.to.name,date:a.date,departure:a.time,arrival:t.arrivalTime,
    requestedVia:via.name,viaStatus:x.candidate_stations.length===1?'correlated_unique':'ambiguous',
    candidateStations:x.candidate_stations.map(u=>rows.find(r=>sameStation(r.uic,u))?.name||u),
-   priceVerified:false};
+   modeUnconfirmed:a.observationOnly===true,priceVerified:false};
  };
 }
 module.exports={createGtfsObservation,selectUnresolvedOffer};
