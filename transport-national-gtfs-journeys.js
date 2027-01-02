@@ -3,7 +3,7 @@
 'use strict';
 const indexer=typeof module==='object'&&module.exports?require('./transport-gtfs-index.js'):root.CPGTFSIndex;
 const loader=typeof module==='object'&&module.exports?require('./transport-gtfs-loader.js'):root.CPGTFSLoader;
-const OPERATORS=new Set(['sncf','blablacarBus','flixbus']);
+const OPERATORS=new Set(['sncf','blablacarBus','flixbus','alsa']);
 // Les fenêtres d’une même mission partagent les trajets directs de la journée.
 const directByIndex=new WeakMap();
 function lowMemory(){try{return root.__cpGtfsLowMemory===true||root.CPNatif?.modeMemoireReduite?.()===true||(Number(root.navigator?.deviceMemory)>0&&Number(root.navigator?.deviceMemory)<=3);}catch(_){return false;}}

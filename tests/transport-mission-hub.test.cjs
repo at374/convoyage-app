@@ -637,7 +637,7 @@ test('quota piéton : FlixBus et BlaBlaCar Bus prioritaires avant les bus locaux
 test('quotas cars : réserver quatre couples piétons par opérateur indépendamment du quota local',()=>{
  const fs=require('node:fs');
  const source=fs.readFileSync(require.resolve('../transport-mission-hub.js'),'utf8');
- assert.match(source,/coachWalkPairs:\{flixbus:0,blablacarBus:0\}/);
+ assert.match(source,/coachWalkPairs:\{flixbus:0,blablacarBus:0,alsa:0\}/);
  assert.match(source,/selectWithinBudget\(toWalk\.filter\(t=>!railDone\.has\(t\)\),coachSource\?4:8\)/);
  assert.match(source,/s\.walkPairs\.size-before/);
  assert.match(source,/coachKey\?s\.coachWalkPairs\[coachKey\]:s\.regularWalkPairs/);

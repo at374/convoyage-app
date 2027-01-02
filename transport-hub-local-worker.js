@@ -2,7 +2,7 @@
    se font ICI, hors du fil de l'écran (l'application ne se fige plus pendant le calcul). Résultat identique au calcul
    sur le fil principal : mêmes fonctions (transport-gtfs-loader / -index / -fares). */
 'use strict';
-importScripts('transport-catalogue.js','transport-gtfs-index.js?v=tad-20261227','transport-gtfs-time.js','transport-gtfs-federation.js?v=savoie-relais-20261213','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=low-memory-20261204','transport-gtfs-flex-courses.js?v=zones-20261213');
+importScripts('transport-catalogue.js','transport-gtfs-index.js?v=tad-20261227','transport-gtfs-time.js','transport-gtfs-federation.js?v=savoie-relais-20261213','transport-gtfs-loader.js','transport-gtfs-fares.js','transport-national-gtfs-journeys.js?v=alsa-20270102','transport-gtfs-flex-courses.js?v=zones-20261213');
 importScripts('transport-moteur.js?v=marge-20270101');
 const feeds=new Map();
 // 11/12/2026 (Laurent : « worker de calcul en échec » répété, confirmé sur bonne connexion — donc pas un

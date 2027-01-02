@@ -444,7 +444,7 @@ function fromGTFS(rows,network='Réseau local'){
 /* National GTFS provides scheduled candidates, not live service or ticket inventory.
  * GTFS service day is Europe/Paris, including 24+:xx overnight times. */
 function fromNationalGTFS(rows,operator,resource){
- const names={sncf:'SNCF',blablacarBus:'BlaBlaCar Bus',flixbus:'FlixBus'};
+ const names={sncf:'SNCF',blablacarBus:'BlaBlaCar Bus',flixbus:'FlixBus',alsa:'ALSA'};
  if(!Object.prototype.hasOwnProperty.call(names,operator))return [];
  const localTime=(date,time)=>{
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||!/^\d{1,3}:[0-5]\d(?::[0-5]\d)?$/.test(time||''))return null;
@@ -3536,7 +3536,7 @@ function makeProviders(r,opts={}){
    clearTimeout(idleTimer);idleTimer=null;
    if(workerDisposed){reject(new Error('Recherche transport annulée'));return;}
    if(!worker){
-    try{worker=new r.Worker('transport-hub-local-worker.js?v=marge-20270101');}
+    try{worker=new r.Worker('transport-hub-local-worker.js?v=alsa-20270102');}
     catch(e){r.__cpHubWorkerOffUntil=Date.now()+10000;noteWorkerFail('construction: '+(e&&e.message||e));reject(e);return;}
     const activeWorker=worker;
     const fail=(reason)=>{
@@ -4076,7 +4076,7 @@ function makeProviders(r,opts={}){
      if(!Number.isFinite(debut))return [];
      const nets=pickFeeds(task).filter(n=>n!==sncfFeed).map(([,name,file])=>({network:name,urls:urlsFor(file)}));
      // 29/12/2026 (Laurent : « il n'y a pas de Flixbus ou BlaBlaCar ? ») : les cars longue distance sont aussi enchaînés avec les bus locaux.
-     for(const [operateur,nom] of [['flixbus','FlixBus'],['blablacarBus','BlaBlaCar Bus']]){
+     for(const [operateur,nom] of [['flixbus','FlixBus'],['blablacarBus','BlaBlaCar Bus'],['alsa','ALSA']]){
       const car=operateur==='blablacarBus'&&blablacarArrete(debut)?null:nationalResourceForTrip(opts.nationalGTFSResources,operateur,pt(task.from),pt(task.to));
       if(car)nets.push({network:nom,urls:[car.url]});
      }
@@ -4096,7 +4096,7 @@ function makeProviders(r,opts={}){
      if(!res.trajets.length&&!(task.trottinetteMaxMeters>0)&&!signal?.aborted){res=await chercher(debut,latest,10000);relais=true;}
      if(signal?.aborted)return [];
      const at=s=>new Date(res.minuit+s*1000).toISOString();
-     const modeDe=e=>{if(e.network==='FlixBus'||e.network==='BlaBlaCar Bus')return 'Car';if(e.network==='SNCF')return /^[CK]\d|car/i.test(e.line||'')?'Car':'Train';const n=Number(e.type);return n===0||(n>=900&&n<1000)?'Tram':n===1||(n>=400&&n<500)?'Métro':n===2||(n>=100&&n<200)?'Train':'Bus';};
+     const modeDe=e=>{if(e.network==='FlixBus'||e.network==='BlaBlaCar Bus'||e.network==='ALSA')return 'Car';if(e.network==='SNCF')return /^[CK]\d|car/i.test(e.line||'')?'Car':'Train';const n=Number(e.type);return n===0||(n>=900&&n<1000)?'Tram':n===1||(n>=400&&n<500)?'Métro':n===2||(n>=100&&n<200)?'Train':'Bus';};
      const alerts=res.manquants.length?['⚠ Horaires non chargés pour : '+res.manquants.join(', ')+' — d’autres trajets peuvent exister.']:[];
      return res.trajets.map(t=>({...journey('Moteur Convoyage Ultra',t.etapes.map((e,i)=>{
       const nomDe=i===0?(task.fromName||'Départ'):e.from?.name,nomA=i===t.etapes.length-1?(task.toName||'Arrivée'):e.to?.name;
@@ -4376,12 +4376,12 @@ function makeProviders(r,opts={}){
   const resources=opts.nationalGTFSResources||{};
   for(const [key,resource] of Object.entries(resources)){
    const operator=resource?.operator||key;
-   if(!['sncf','blablacarBus','flixbus'].includes(operator))continue;
+   if(!['sncf','blablacarBus','flixbus','alsa'].includes(operator))continue;
    if(!resource||!/^https:\/\//i.test(resource.url||''))continue;
-   const name={sncf:'SNCF GTFS',blablacarBus:'BlaBlaCar Bus GTFS',flixbus:'FlixBus GTFS'}[operator]+
+   const name={sncf:'SNCF GTFS',blablacarBus:'BlaBlaCar Bus GTFS',flixbus:'FlixBus GTFS',alsa:'ALSA GTFS'}[operator]+
     (resource.area?' · '+resource.area:'');
    const file=new URL(resource.url).pathname.split('/').pop();
-   const bytes=opts.feedSizes?.get(file)||resource.bytes||({sncf:1024*1024,flixbus:256*1024,blablacarBus:128*1024})[operator];
+   const bytes=opts.feedSizes?.get(file)||resource.bytes||({sncf:1024*1024,flixbus:256*1024,blablacarBus:128*1024,alsa:256*1024})[operator];
    const budget=bytes<=512*1024?35000:bytes<=2*1024*1024?55000:bytes<=8*1024*1024?85000:120000;
    // Calcul hors du fil de l'écran (Web Worker) ; fetcher/signal ne sont pas clonables vers le worker
    // (le worker utilise son propre cache hors ligne, et n'a jamais pris en charge l'annulation, comme
@@ -5521,8 +5521,8 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   // Réserver un petit budget par compagnie de cars : les autres moteurs
   // arrivent en parallèle et peuvent avoir déjà consommé le quota commun.
   // Un budget local ne doit pas dépendre de l'ordre des réponses réseau.
-  const coachSource=/(?:flixbus|blablacar\s*(?:bus|coach)|blablacarbus|ouibus)/i.test(source);
-  const coachKey=coachSource?(/flixbus/i.test(source)?'flixbus':'blablacarBus'):null;
+  const coachSource=/(?:flixbus|blablacar\s*(?:bus|coach)|blablacarbus|ouibus|\balsa\b)/i.test(source);
+  const coachKey=coachSource?(/flixbus/i.test(source)?'flixbus':/\balsa\b/i.test(source)?'alsa':'blablacarBus'):null;
   // Les compteurs sont communs à toute la section, même quand plusieurs fournisseurs
   // répondent en parallèle. Un couple déjà réservé peut être réutilisé gratuitement.
   const selectWithinBudget=(list,limit)=>{
@@ -5744,7 +5744,7 @@ function createSession({tasks=[],providers={},router=null,scooterRouter=null,sco
   emit(label);
  };
  for(const task of tasks){
-  const label=task.label;state[label]={task,items:[],pending:0,errors:{},skipped:{},received:{},discarded:{},bySignature:new Map(),byTimeKey:new Map(),walkPairs:new Set(),regularWalkPairs:0,coachWalkPairs:{flixbus:0,blablacarBus:0}};
+  const label=task.label;state[label]={task,items:[],pending:0,errors:{},skipped:{},received:{},discarded:{},bySignature:new Map(),byTimeKey:new Map(),walkPairs:new Set(),regularWalkPairs:0,coachWalkPairs:{flixbus:0,blablacarBus:0,alsa:0}};
   if(task.extraOnly)continue;
   if(task.lazy){state[label].pending=1;lazy[label]=()=>{state[label].pending--;launch(task);};continue;}
   launch(task);
@@ -6139,6 +6139,7 @@ const TICKET_LINKS=[
  [/sncf|\bter\b|tgv|intercit|ouigo|l[ée]man express/i,'SNCF Connect','https://www.sncf-connect.com/'],
  [/flixbus/i,'FlixBus','https://www.flixbus.fr/'],
  [/blablacar(?:\s+bus|bus)|ouibus/i,'BlaBlaCar Bus','https://www.blablacar.fr/bus'],
+ [/\balsa\b/i,'ALSA','https://www.alsa.com/fr/'],
  [/blablacar|covoiturage|carpool/i,'BlaBlaCar covoiturage','https://www.blablacar.fr/'],
  [/^(sbb|cff|ffs)\b|postauto|car postal|\bbls\b|\bmbc\b|\btl\b|travys|\btpn\b|\bcgn\b/i,'CFF','https://www.sbb.ch/fr'],
  // Retiré « ^but$ » (29/11/2026) : ce code était censé reconnaître un éventuel short-code TPG, mais il
@@ -6339,7 +6340,7 @@ function scheduleSourceCandidatesForLeg(l,useRaw=true){
  const fromPoint=pt(l.fromPoint),toPoint=pt(l.toPoint);
  if(!date||!l.line)return [];
  const name=String(l.provider||'');
- const national=/sncf|\bter\b/i.test(name)?'sncf':/flixbus/i.test(name)?'flixbus':/blablacar.*bus/i.test(name)?'blablacarBus':null;
+ const national=/sncf|\bter\b/i.test(name)?'sncf':/flixbus/i.test(name)?'flixbus':/blablacar.*bus/i.test(name)?'blablacarBus':/\balsa\b/i.test(name)?'alsa':null;
  const resource=nationalResourceForTrip(root.CP_NATIONAL_GTFS_RESOURCES,national,fromPoint,toPoint)||
   root.CP_NATIONAL_GTFS_RESOURCES?.[national];
  if(scheduleLabel(l.line)==='c'&&thononCStops(l)){

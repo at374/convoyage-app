@@ -9,7 +9,7 @@ function ressources(){
 }
 test('chaque extrait national déclaré existe sur le disque',()=>{
   const r=ressources(),liste=Object.entries(r).filter(([k])=>/_(france|toulouse_bordeaux)$/.test(k));
-  assert.equal(liste.length,5);
+  assert.equal(liste.length,6); // + ALSA France–Espagne (02/01/2027)
   for(const [k] of liste){const [op,...zone]=k.split('_');assert.ok(fs.existsSync(path.join(racine,'data/gtfs','national-'+op+'-'+zone.join('-')+'.zip')),k);}
 });
 test('France entière vient après les axes et couvre Nantes–Rennes, hors de tout axe',()=>{
