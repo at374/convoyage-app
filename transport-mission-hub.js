@@ -942,6 +942,18 @@ function monPrix(c,ter){
  if(!r||!(Number(r.prix)>0))return null;
  return {amount:Number(r.prix),currency:'EUR',network:'SNCF',validityMinutes:null,releve:true,source:'Prix saisi par vous · '+(r.carte==='aucune'?'plein tarif':'carte '+RELEVE_CARTES[r.carte])};
 }
+// 02/01/2027 (Laurent : « bouton Kombo ») : cars longue distance (FlixBus, BlaBlaCar Bus, ALSA…). Le convoyeur lit
+// le prix sur Kombo et le saisit ; même table que les prix SNCF relevés, clés préfixées « CAR » (plein tarif).
+const CAR_LD=/flixbus|blablacar|ouibus|\balsa\b|rede expressos/i;
+function isCarLongueDistance(l){return !!l&&!isFoot(l)&&(l.mode==='Car'||l.mode==='Bus')&&CAR_LD.test(String(l.provider||'')+' '+String(l.line||''));}
+const carCle=s=>'CAR '+gareCle(s);
+function monPrixCar(l){
+ const day=parisDayParts(l.departure)?.day;if(!day||!mesPrix.length)return null;
+ const de=carCle(l.from).slice(0,120),vers=carCle(l.to).slice(0,120),heure=clock(l.departure);
+ const r=mesPrix.find(x=>x.de_cle===de&&x.vers_cle===vers&&x.date_voyage===day&&x.heure===heure&&x.carte==='aucune');
+ if(!r||!(Number(r.prix)>0))return null;
+ return {amount:Number(r.prix),currency:'EUR',network:String(l.provider||'Car'),validityMinutes:null,releve:true,source:'Prix relevé sur Kombo par vous'};
+}
 function priceOf(j,fareFor){
  // Une marche issue d'un fournisseur tiers peut ne pas avoir le drapeau walkOnly.
  // La tarification doit rester gratuite si toutes les étapes sont piétonnes.
@@ -978,6 +990,7 @@ function priceOf(j,fareFor){
   const saisi=monPrix(c,c.indexes.every(i=>isTerLeg(j.legs[i])));
   if(saisi)c.indexes.forEach((i,k)=>{found[i]=k?{...saisi,amount:0,covered:true}:saisi;});
  }
+ j.legs.forEach((l,i)=>{if(!found[i]&&isCarLongueDistance(l)){const saisi=monPrixCar(l);if(saisi)found[i]=saisi;}});
  // Titre combiné officiel (ex. ligne 272 « Parcours + zone 10 », Léman Pass multizones) : quand le même trajet
  // emprunte aussi le réseau que ce titre couvre, on compte le titre combiné une fois et les portions couvertes
  // ne se repaient pas — on n'additionne jamais deux titres là où la grille officielle en prévoit un seul.
@@ -5987,6 +6000,37 @@ function releveBloc(doc,c){
  lire();
  return box;
 }
+function komboBloc(doc,l){
+ const day=parisDayParts(l.departure)?.day,heure=clock(l.departure);
+ const box=el(doc,'div','cp-hub-note');
+ const lien=el(doc,'a','cp-hub-ticket','🚌 Voir le prix sur Kombo');
+ lien.href='https://www.kombo.co/fr/bus';lien.target='_blank';lien.rel='noopener noreferrer';
+ if(lien.addEventListener)lien.addEventListener('click',e=>e.stopPropagation());
+ box.appendChild(lien);
+ if(!day)return box;
+ box.appendChild(el(doc,'div',null,(l.provider||'Car')+' · '+(l.from||'?')+' → '+(l.to||'?')+' · '+day.slice(8,10)+'/'+day.slice(5,7)+' à '+heure));
+ if(!(typeof root.CP_SESSION_RELAIS==='function'&&root.CP_SESSION_RELAIS()?.accessToken))return box;
+ const de=carCle(l.from).slice(0,120),vers=carCle(l.to).slice(0,120);
+ const liste=el(doc,'div',null);box.appendChild(liste);
+ const lire=()=>releveAppel('rpc/prix_releves_lire',{p_de:de,p_vers:vers,p_carte:'aucune'})?.then(rows=>{
+  liste.textContent='';for(const texte of releveTexte(rows))liste.appendChild(el(doc,'div',null,texte.replace(' plein tarif','')));
+ }).catch(()=>{liste.textContent='Prix relevés : indisponibles pour le moment.';});
+ const champ=el(doc,'input',null);champ.type='text';champ.inputMode='decimal';champ.placeholder='Prix lu (€)';champ.size=9;champ.setAttribute('aria-label','Prix lu sur Kombo, en euros');
+ const ok=el(doc,'button','cp-hub-ticket','Enregistrer le prix');ok.type='button';
+ const etatNote=el(doc,'div',null);
+ ok.addEventListener('click',e=>{
+  e?.stopPropagation?.();
+  const prix=relevePrix(champ.value);
+  if(prix==null){etatNote.textContent='Saisissez un prix, par exemple 25,50.';return;}
+  etatNote.textContent='Enregistrement…';
+  const envoi=releveAppel('prix_releves?on_conflict=user_id,de_cle,vers_cle,date_voyage,heure,carte',
+   {de_cle:de,vers_cle:vers,date_voyage:day,heure,carte:'aucune',prix,releve_le:new Date().toISOString()},'resolution=merge-duplicates,return=minimal');
+  envoi?.then(()=>{etatNote.textContent='✅ Prix enregistré. Actualisez la recherche pour le voir dans le total.';champ.value='';mesPrixLus=0;chargerMesPrix();lire();}).catch(()=>{etatNote.textContent='Le prix n’a pas été enregistré. Réessayez.';});
+ });
+ for(const x of [champ,ok,etatNote])box.appendChild(x);
+ lire();
+ return box;
+}
 function flixbusCheck(doc,l){
  const box=el(doc,'div','cp-hub-note','⚠ Vérifiez l’arrêt sur flixbus.fr : certains jours il n’est pas vendu. ');
  const link=el(doc,'a','cp-hub-ticket','Vérifier sur FlixBus');
@@ -6811,6 +6855,7 @@ function card(doc,j,labels,expanded=false,task=null){
   if(sncfByStart.has(legIndex)&&(!j.price?.legFares?.[legIndex]||j.price.legFares[legIndex].plafond))li.appendChild(mappyLien(doc,sncfByStart.get(legIndex)));
   if(sncfByStart.has(legIndex))li.appendChild(releveBloc(doc,sncfByStart.get(legIndex)));
   if(/flixbus/i.test(String(l.provider||'')))li.appendChild(flixbusCheck(doc,l));
+  if(isCarLongueDistance(l))li.appendChild(komboBloc(doc,l));
   if(l.gtfsLineNotices&&Date.now()-l.gtfsLineNotices.timestamp<=BOARDING_REALTIME_MAX_AGE){
    const notes=el(doc,'details','cp-hub-steps');
    notes.appendChild(el(doc,'summary',null,'Informations de ligne et d’arrêt ('+l.gtfsLineNotices.messages.length+')'));
@@ -9330,7 +9375,7 @@ function render(host,v,walkMaxKm){
 const prixActuel=j=>{if(['verified','free','plafond'].includes(j?.price?.status))return j;
  const p=priceOf(j,root.CPTransportFareGrids?.fareFor);return p.status==='verified'||p.status==='free'?{...j,price:p}:j;};
 const trajetsEnregistres=v=>v?(cartesDeLaListe(enforceWalkingLimit(v),null)||[]).map(prixActuel):[];
-const api={VERSION,trajetsEnregistres,isSncfLeg,releveBloc,releveTexte,relevePrix,terChains,terText,completeTerPrice,mappyUrl,setMesPrix,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
+const api={VERSION,isCarLongueDistance,monPrixCar,trajetsEnregistres,isSncfLeg,releveBloc,releveTexte,relevePrix,terChains,terText,completeTerPrice,mappyUrl,setMesPrix,flixbusTrip,compacterVue,alerteTad,bookingNote,extraWalksComplete,enforceWalkingLimit,gtfsLineNotices,noticesAtDeparture,departureNotices,noticeRoute,combinedSnapshot,gtfsRealtimeDepartures,gtfsBoardingUpdate,selectJourneyCards,allBeforeDeadline,cartesDeLaListe,missingWalkLabels,walkStatusLabel,retryMissingWalks,walkingEndpoint,directionForLeg,previousArrivalJourneys,previousOnly,nextDepartureAfterMiss,flexBookingCheck,nearP21,retaillerP21,estArretAeroportGeneve,GENEVE_AEROPORT_TERMINAL,P21_POINT,completeWalks,scooterOnly,accessFor,LYON_COACH_ANCHORS,ticketLink,ticketLinks,tadFor,cachedRouter,pt,meters,ms,fromSwiss,fromTripGo,fromRegional,fromSNCF,fromGTFS,ojpMode,fromOJP,attachGTFSFares,walkDetour,excessiveDetour,fromNationalGTFS,completeWalks,walkOnly,priceOf,assess,rank,
  marginFor,queryWindow,inSwissArea,makeProviders,createSession,render,scheduleSourceForLeg,scheduleSourceCandidatesForLeg,dayScheduleForLeg,flixbusCityId,flixbusSearchUrl,gtfsTablesForDaySchedule,hmFromSeconds,boardingKey,extraJourneysAtEdge};
 if(typeof module==='object'&&module.exports)module.exports=api;
 root.CPTransportHub=api;

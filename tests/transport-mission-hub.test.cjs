@@ -2962,3 +2962,15 @@ test('25/12/2026 : un centre-ville approximatif rend le trajet « à vérifier �
  assert.equal(ok.feasible,false);assert.equal(ok.scheduled,false);assert.equal(ok.toVerify,true);
  assert.equal(H.assess(j,{...task,latestArrival:at(10,10)}).toVerify,false);
 });
+
+test('02/01/2027 (bouton Kombo) : un prix de car relevé sur Kombo compte dans le total, au départ exact seulement',()=>{
+ const l={kind:'transit',mode:'Car',provider:'ALSA',line:'X',from:'Paris Bercy',to:'Lyon Perrache',departure:'2027-01-05T07:05:00+01:00',arrival:'2027-01-05T12:05:00+01:00'};
+ assert.equal(H.isCarLongueDistance(l),true);
+ assert.equal(H.isCarLongueDistance({...l,provider:'TCL'}),false);
+ H.setMesPrix([{de_cle:'CAR PARIS BERCY',vers_cle:'CAR LYON PERRACHE',date_voyage:'2027-01-05',heure:'07:05',carte:'aucune',prix:19.99}]);
+ const p=H.priceOf({legs:[l]},()=>null);
+ assert.equal(p.amounts.EUR,19.99);
+ assert.match(p.sources.join(' '),/Kombo/);
+ assert.equal(H.monPrixCar({...l,departure:'2027-01-05T09:05:00+01:00'}),null);
+ H.setMesPrix([]);
+});
