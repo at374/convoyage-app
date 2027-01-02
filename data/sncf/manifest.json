@@ -2,406 +2,396 @@
   "schemaVersion": 1,
   "source": "SNCF Voyageurs / GTFS",
   "sourceUrl": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
-  "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
-  "sourceVersion": "2026-12-31",
+  "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+  "sourceVersion": "2027-01-01",
   "feedValidity": [
-    "20261231",
+    "20270101",
     "20270630"
   ],
-  "generatedAt": "2027-01-01T11:05:58.786520+00:00",
+  "generatedAt": "2027-01-02T10:24:30.814051+00:00",
   "license": "ODbL — SNCF conditions apply",
   "licenseUrl": "https://data.sncf.com/explore/dataset/horaires-sncf/",
   "scope": "scheduled railway station-to-station only; no realtime, fares or walking",
   "dates": {
-    "2026-12-31": {
-      "file": "sncf-2026-12-31.json",
-      "sha256": "61d508440318437f187b2aae62f450ab5433b229921d13ef5b1520e3b4797f4d",
-      "bytes": 3024734,
-      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
-      "trips": 8644,
-      "stations": 2765,
-      "excludedTrips": 0,
-      "builtOn": "2027-01-01"
-    },
     "2027-01-01": {
       "file": "sncf-2027-01-01.json",
-      "sha256": "2ea484ff1e898f99a2cbd35077b1c097763b80ca5d98abbe5185e8646aacf21d",
-      "bytes": 1832099,
-      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
-      "trips": 4864,
-      "stations": 2765,
+      "sha256": "af59c1430c278e8e7e5706d69cd8efc71e7abbd532be12478d685ba05407f9e6",
+      "bytes": 1828149,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 4849,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2027-01-01"
+      "builtOn": "2027-01-02"
     },
     "2027-01-02": {
       "file": "sncf-2027-01-02.json",
-      "sha256": "2a63dfb5c28e06ab0327773df236d3a02debf39fd64bc2ab17a1c568535905ba",
-      "bytes": 2088064,
-      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
+      "sha256": "d48c6d29ec2f3a2199e6191509363ecf48224a57d3c4fc30800f529d7ff697cc",
+      "bytes": 2087796,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
       "trips": 5621,
-      "stations": 2765,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2027-01-01"
+      "builtOn": "2027-01-02"
     },
     "2027-01-03": {
       "file": "sncf-2027-01-03.json",
-      "sha256": "41448669c1f63c13f9d9a8bcbcc5c2308787e69adfdb2b392a6e9624a0ff4088",
-      "bytes": 1893737,
-      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
+      "sha256": "0b42b1514bb39c90ca1d19369bcd87675d0044a7f1f610ee582904db0088dece",
+      "bytes": 1893409,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
       "trips": 5102,
-      "stations": 2765,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2027-01-01"
+      "builtOn": "2027-01-02"
     },
     "2027-01-04": {
       "file": "sncf-2027-01-04.json",
-      "sha256": "39ab9d7ac6f2c6f509506fd5a3ffd02659b0eb7dd77b064fda612fd29ef3ea8c",
-      "bytes": 3317517,
-      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
+      "sha256": "4ef2643a77bd53ab324db90baa7713ac7f610ae0a3631dcd94d3438dffd9aecb",
+      "bytes": 3317249,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
       "trips": 9650,
-      "stations": 2765,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2027-01-01"
+      "builtOn": "2027-01-02"
     },
     "2027-01-05": {
       "file": "sncf-2027-01-05.json",
-      "sha256": "933b5f511d33d73e8ff57db6d0843f422f1156dc2e669ea55d7683274c30b849",
-      "bytes": 3344381,
-      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
+      "sha256": "e5ca40af1048d9020039cd9126700312f01207412ad454a56f2e29266a124a02",
+      "bytes": 3344113,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
       "trips": 9745,
-      "stations": 2765,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2027-01-01"
+      "builtOn": "2027-01-02"
     },
     "2027-01-06": {
       "file": "sncf-2027-01-06.json",
-      "sha256": "011011c10515bd6f4e1202ffe3be1615cd32c6a5cace60e7a4b8b57809317981",
-      "bytes": 3345845,
-      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
+      "sha256": "ae063fc365380cce5f692002fd7a5ac200dc1c17ce6fe8992d75bbfe93279dff",
+      "bytes": 3345577,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
       "trips": 9749,
-      "stations": 2765,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2027-01-01"
+      "builtOn": "2027-01-02"
     },
     "2027-01-07": {
       "file": "sncf-2027-01-07.json",
-      "sha256": "e1965c0fb1af403b65ffc5e59dd21aeb75561de762d48c04af5013de240cfd1d",
-      "bytes": 3332095,
-      "sourceSha256": "5594c07e2bf304c5c0cc6a9114725a8db0fe624a46f600dcb61ee963b6df588c",
-      "trips": 9713,
-      "stations": 2765,
+      "sha256": "d049834b8cd336fed0448e72eb81de97ea07c257126a235445345550524c4746",
+      "bytes": 3345782,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9750,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2027-01-01"
+      "builtOn": "2027-01-02"
     },
     "2027-01-08": {
       "file": "sncf-2027-01-08.json",
-      "sha256": "7036d296e34314266b3bc9fba62ce6421e2ffb04953e538babfd5ad6a6f07055",
-      "bytes": 3413180,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9962,
-      "stations": 2762,
+      "sha256": "adf7804fbecce0a0dc21f98bd828052d9f0a1c4f59ba8348870c1146cfe645c2",
+      "bytes": 3414912,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9967,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-09": {
       "file": "sncf-2027-01-09.json",
-      "sha256": "8299bc4f745edb5afe77d9e03e78217ec242e310fb7081922744321f3193c969",
-      "bytes": 2126345,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
+      "sha256": "82b15c1c6cd44bbc4bd9bc4dda659c5e903cfc3c4195bf8da4df2bffca8bf61c",
+      "bytes": 2125918,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
       "trips": 5748,
-      "stations": 2762,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-10": {
       "file": "sncf-2027-01-10.json",
-      "sha256": "e8b02f5eabb78087cc2139dc7814ede95e5b80c1b4d8faac5e556abc59e6081c",
-      "bytes": 1889971,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
+      "sha256": "930d30ae408ffe72958ea5d3f76c7a415048f519f0df385f73e6c4906d1a8431",
+      "bytes": 1889859,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
       "trips": 5103,
-      "stations": 2762,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-11": {
       "file": "sncf-2027-01-11.json",
-      "sha256": "b5d8a5577ee5871ffad0705137c6a6eb05625750e29e5f8182c9ca98e2c93450",
-      "bytes": 3348278,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9752,
-      "stations": 2762,
+      "sha256": "55fb066a1191b4e4852c916e2dfc3e17af406b8f3cb15b75413a5d63eaf6389b",
+      "bytes": 3349426,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9755,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-12": {
       "file": "sncf-2027-01-12.json",
-      "sha256": "3bdfa889016c4d3b3c7583fcfcd06eaf9c01a5e2e2d9eb0a2cd2259f0f03a69f",
-      "bytes": 3337366,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9732,
-      "stations": 2762,
+      "sha256": "c54e37b6e267801665ea73c2356c9946ab6f794aba6ebe8a6d8d225c25d2afaf",
+      "bytes": 3338887,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9735,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-13": {
       "file": "sncf-2027-01-13.json",
-      "sha256": "f366c426efc507d5fcd8ed4ef4c63d4bb67a505eb3814c10f31688516f217aa4",
-      "bytes": 3338859,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9737,
-      "stations": 2762,
+      "sha256": "73d1453517f8f7ed4429f445ae4ba665318d0adc4eee1905d3634c76033c0a5a",
+      "bytes": 3339592,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9738,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-14": {
       "file": "sncf-2027-01-14.json",
-      "sha256": "c6400c69f64f03a54bb7d14be866bfe1a44dd4e7900c5366aacb9a2239a03407",
-      "bytes": 3339418,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9738,
-      "stations": 2762,
+      "sha256": "fce251015b84af3d0fad30e27a39bb6e26ba58708f97c45e451f757395e651c7",
+      "bytes": 3340126,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9739,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-15": {
       "file": "sncf-2027-01-15.json",
-      "sha256": "b88ed630518bc9f79b9073402e751fbc7527221ab3443b411ae26faf43844e42",
-      "bytes": 3406205,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9943,
-      "stations": 2762,
+      "sha256": "6bad823845ff25f8b4b62fd89bc58787673a94d883b91226f75f8a1a82e83ef2",
+      "bytes": 3407707,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9947,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-16": {
       "file": "sncf-2027-01-16.json",
-      "sha256": "c84a712f6d8052d76cbfb1f9d10b60d6a33914e463675209897ddde377b7e195",
-      "bytes": 2117364,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
+      "sha256": "2def3c54b7aa93505410ee8aa129c0712e26ecc191bb751ae7608541a07b5d1f",
+      "bytes": 2116939,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
       "trips": 5730,
-      "stations": 2762,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-17": {
       "file": "sncf-2027-01-17.json",
-      "sha256": "a5872e69a98359df3aa3602a4f6e26b01e973480c0a29c5ed43d1e1fc65eb271",
-      "bytes": 1881775,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
+      "sha256": "60658d618082e7ae3d2099a93c3ea69db91914ba326cf8ed635a5a16afc4236c",
+      "bytes": 1881732,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
       "trips": 5082,
-      "stations": 2762,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-18": {
       "file": "sncf-2027-01-18.json",
-      "sha256": "b3529cd3318469cf6f6ac6ac437bf5783d57cfb238253b4f147c11c82a413c38",
-      "bytes": 3348715,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9784,
-      "stations": 2762,
+      "sha256": "8adca834ee3897cc76f131fe015456b88c4ce05c13e771aa30260f70cba1c6a8",
+      "bytes": 3349543,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9786,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-19": {
       "file": "sncf-2027-01-19.json",
-      "sha256": "f735b00e58e623f5212a585c24f13091ccc8241007e29e51785e6ec2e5b920ee",
-      "bytes": 3338596,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9761,
-      "stations": 2762,
+      "sha256": "76f40e6eaf710cb61d251968d2c531601f3643e48a707f56cfd5dd6840271511",
+      "bytes": 3339028,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9762,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-20": {
       "file": "sncf-2027-01-20.json",
-      "sha256": "e6538e6fd1a4a456ead78e2199cf7606c1e96676eef89f2b414e2a91b0431016",
-      "bytes": 3338201,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9763,
-      "stations": 2762,
+      "sha256": "2f91fb4c8a6b895c0b46c02ffd77d93d5de7368eccf78cfcd66f99741de0058a",
+      "bytes": 3339055,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9766,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-21": {
       "file": "sncf-2027-01-21.json",
-      "sha256": "c1617ef25bd105dfc4350d4815bc12fa0252a2376a263d5ac753eefda5bd2537",
-      "bytes": 3316189,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9789,
-      "stations": 2762,
+      "sha256": "4deab37aee7d175192a5360a13012513525f9d3d55e54c6d62ff9f4ebd535dba",
+      "bytes": 3316621,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9790,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-22": {
       "file": "sncf-2027-01-22.json",
-      "sha256": "2dc6c284d6b14b84d14ec4014cc82c51d0dfafe26500fcd9407653df61dc3e23",
-      "bytes": 3381839,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 10001,
-      "stations": 2762,
+      "sha256": "979d5c1facd184f4081324c21040fb3fc62192085cea8c86f3b2315463ea1a12",
+      "bytes": 3383487,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 10007,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-23": {
       "file": "sncf-2027-01-23.json",
-      "sha256": "fc4ae41aaa4be1e4fc14ad28eac8e1d836f66dff1e722e45a0bab94c4e646c00",
-      "bytes": 2050322,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
+      "sha256": "cbf41ab478963c87ff90f226afe700d4e8c74f297cf35d9a6056450c97d129b6",
+      "bytes": 2049895,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
       "trips": 5668,
-      "stations": 2762,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-24": {
       "file": "sncf-2027-01-24.json",
-      "sha256": "ad46d7a50b19282ee1a634f773729d5fb1bbd04a798fa028e7da6c0ca5ce67f4",
-      "bytes": 1826641,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
+      "sha256": "bbe3e534b36915755bdd9b9502cf3fd8b6085c29618fe14e8cc0f89c4bf93d68",
+      "bytes": 1826529,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
       "trips": 5039,
-      "stations": 2762,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-25": {
       "file": "sncf-2027-01-25.json",
-      "sha256": "d33eeaf45f05c6ecacba289e1fb579f7cf43f8d6b7da14023bb7525039e9d5b2",
-      "bytes": 3350095,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9793,
-      "stations": 2762,
+      "sha256": "c6e074ded33cda89d6f2ec9de592a0a9e1b69313abcd99f738e5117846081ed2",
+      "bytes": 3351199,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9796,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-26": {
       "file": "sncf-2027-01-26.json",
-      "sha256": "2d9af119be1ff067059fa90ac28364f1f70cbd36e9cce3bf7fa4baf11ee8c558",
-      "bytes": 3338133,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9757,
-      "stations": 2762,
+      "sha256": "3f0f5742518eb1fb8819df4828a1aeb5b9a0f6d44b94076d4d5be1797bf6de2d",
+      "bytes": 3339193,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9761,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-27": {
       "file": "sncf-2027-01-27.json",
-      "sha256": "9c6ffb8387f539ce48944f5602c401b62c37a295266cac416f8c2d17f1d49c4f",
-      "bytes": 3337790,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9759,
-      "stations": 2762,
+      "sha256": "696bd445171f7d259873b1a26f9450b8feddd5446b37f6b88534791e4be2403b",
+      "bytes": 3338595,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9762,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-28": {
       "file": "sncf-2027-01-28.json",
-      "sha256": "79966d1777121788487a5d87f89ce1362ae6ae16d6a68598a5db6afdaa63d466",
-      "bytes": 3338404,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9760,
-      "stations": 2762,
+      "sha256": "c9ebdb8472b521e28dad57ab3c5134a71f60d995d09bd0b016de468cf76e91cc",
+      "bytes": 3339209,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9763,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-29": {
       "file": "sncf-2027-01-29.json",
-      "sha256": "6899d2de4de2f6f8c58e952976bb8d7342c060284fe3f639ce28fcb35012c79b",
-      "bytes": 3405632,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9968,
-      "stations": 2762,
+      "sha256": "485d6abe05a902bdb059819036c411e6048f5233d49f16f6efb6ab5ee3bcba44",
+      "bytes": 3406862,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9972,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-30": {
       "file": "sncf-2027-01-30.json",
-      "sha256": "053324fb12627802f1718f77836540be782a3089b3530280fe1ed7da1bd4e898",
-      "bytes": 2107355,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 5679,
-      "stations": 2762,
+      "sha256": "f628c38aa6ee203f9d6a6c0b943ab0992017ff8cfc7d13ec682621a91b10c694",
+      "bytes": 2107744,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 5683,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-01-31": {
       "file": "sncf-2027-01-31.json",
-      "sha256": "3c4adddf24f99e7733609b454570e84a3cd87a55895a9ab7cd420416186783ed",
-      "bytes": 1876626,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
+      "sha256": "55c268c2b6925fc17b4d35b4f63125c0dfe3cf7b41bf400d84d43984e9976e6c",
+      "bytes": 1876514,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
       "trips": 5048,
-      "stations": 2762,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-02-01": {
       "file": "sncf-2027-02-01.json",
-      "sha256": "eb8d6f89bdb1ff9a2ddcf453a0ed6b4702c6133564a44e7c3a3dc410b2964f96",
-      "bytes": 3331276,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9733,
-      "stations": 2762,
+      "sha256": "e10f1ff5a2dc68eeca878cccb1f69ee7afc46ba4a4d627887998b458ce045ffb",
+      "bytes": 3332334,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9735,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-02-02": {
       "file": "sncf-2027-02-02.json",
-      "sha256": "624807278e47747421ab8555c7a968f2543de447dc5bc305d7baa1fa65f034d0",
-      "bytes": 3318402,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9701,
-      "stations": 2762,
+      "sha256": "4f4b13a49fdc5f13c33ca88c0a520582e0e3f4c0842cd62ad821f0c1a1923ae8",
+      "bytes": 3319416,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9704,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-02-03": {
       "file": "sncf-2027-02-03.json",
-      "sha256": "b8c47f4079e604e6495d7a7ec3173a3f1b66dd6dbfd9ba19030b496f4cb4159b",
-      "bytes": 3318193,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9701,
-      "stations": 2762,
+      "sha256": "1348b5882cffb497ab0e5ebff93c5ad9ec34c40252cc301f37f325fcbe75d2a2",
+      "bytes": 3319415,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9704,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-02-04": {
       "file": "sncf-2027-02-04.json",
-      "sha256": "b5dc429cf7053644fed5864f18e1fa7f62298dd7dea3e60730e9d18e03a7264a",
-      "bytes": 3318516,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9701,
-      "stations": 2762,
+      "sha256": "6e3abfd6b63c7190bc97bf238bfc7e5f166b6ba84564127fad85eb98fc4275a4",
+      "bytes": 3319738,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9704,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-02-05": {
       "file": "sncf-2027-02-05.json",
-      "sha256": "131b89223c976c7879edd0ec602ec66d7ff03ea298aaa5409cd3e94b5b37e57c",
-      "bytes": 3391108,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 9929,
-      "stations": 2762,
+      "sha256": "aec0890f527096652542859f27ff905ad71028acef0bf414182142da8eb57e1b",
+      "bytes": 3392684,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 9933,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-02-06": {
       "file": "sncf-2027-02-06.json",
-      "sha256": "0960d9faa9ed407b4290f1b166f70aa8670637551d69412f320014c00f7da865",
-      "bytes": 2120207,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
-      "trips": 5717,
-      "stations": 2762,
+      "sha256": "c1b58034bafa311f0b81450e8128b805524578cff12d9b7b30a8322cc172fd80",
+      "bytes": 2120349,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 5718,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-02-07": {
       "file": "sncf-2027-02-07.json",
-      "sha256": "d2293387525ac10f9f96540c374089040e2f18577f29ff57881050da4db553bc",
-      "bytes": 1878666,
-      "sourceSha256": "d969cc3111a50ccbce044cd297c4e365dcc8fbacf7372f1864fb24a23ff3f8a5",
+      "sha256": "780b728b6c2dc3fe5aa5dbc75adf7f7cf0ee6e3875e8bbb72f7aaf5eb97bd12d",
+      "bytes": 1878623,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
       "trips": 5065,
-      "stations": 2762,
+      "stations": 2761,
       "excludedTrips": 0,
-      "builtOn": "2026-12-26"
+      "builtOn": "2027-01-02"
     },
     "2027-02-08": {
       "file": "sncf-2027-02-08.json",
@@ -462,6 +452,16 @@
       "stations": 2765,
       "excludedTrips": 0,
       "builtOn": "2027-01-01"
+    },
+    "2027-02-14": {
+      "file": "sncf-2027-02-14.json",
+      "sha256": "95e4dae6e6bf1e9ff8e7807009bf24f54fdc0d736e75f23786e9ed45d5ff590c",
+      "bytes": 1866388,
+      "sourceSha256": "15b16acbc025b031ff431ac4b4e595ef8f77a33ba00110d6884277b8ff355c69",
+      "trips": 5052,
+      "stations": 2761,
+      "excludedTrips": 0,
+      "builtOn": "2027-01-02"
     }
   }
 }
